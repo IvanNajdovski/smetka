@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Token set and mechanism mirror apps/mobile's tailwind.config.js and
+   preprop's apps/web/globals.css — same variable names across both, only the
+   palette differs. See .claude/rules/theming.md before touching any of this. */
+:root {
+  /* fixed brand-accent pair (CTA buttons, the hero panel) — deliberately does
+     NOT flip with theme, only shifts shade for dark-mode contrast; see
+     --background/--foreground for the page-level colors that do flip */
+  --ink: #1b2420;
+  --ink-hover: #24312b;
+  --paper: #faf7f0;
+
+  /* page-level colors that flip with theme */
+  --background: #faf7f0;
+  --foreground: #1b2420;
+  --ink-2: #24312b;
+  --slate: #6b7570;
+  --teal: #1f9d7c;
+  --amber: #e0a53d;
+  --danger: #dc2626;
+  --surface: #ffffff;
+  color-scheme: light;
+}
+
+/* web is a static landing page for v1 (no theme toggle) — prefers-color-scheme
+   only. If apps/web ever grows real app screens, switch this to preprop's
+   .dark-class + ThemeProvider pattern instead; see theming.md. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #202a25;
+    --ink-hover: #2b3830;
+    --paper: #faf7f0;
+
+    --background: #121613;
+    --foreground: #f2efe7;
+    --ink-2: #e4e6de;
+    --slate: #98a39c;
+    --teal: #34c39a;
+    --amber: #eab659;
+    --danger: #f87171;
+    --surface: #1a201c;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-paper: var(--paper);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ink-2: var(--ink-2);
+  --color-slate: var(--slate);
+  --color-teal: var(--teal);
+  --color-amber: var(--amber);
+  --color-danger: var(--danger);
+  --color-surface: var(--surface);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}

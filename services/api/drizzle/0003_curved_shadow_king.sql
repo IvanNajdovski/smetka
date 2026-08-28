@@ -1,0 +1,1 @@
+ALTER TABLE "price_observations" ALTER COLUMN "unit_price" DROP NOT NULL;

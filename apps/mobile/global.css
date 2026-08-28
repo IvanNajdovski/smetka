@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Token set and mechanism mirror apps/web's globals.css — same variable
+   names across both, only the runtime differs (NativeWind compiles these at
+   build time; there's no manual dark-mode toggle in either app yet, both
+   follow the OS scheme). See .claude/rules/theming.md before touching this. */
+:root {
+  --ink: #1b2420;
+  --ink-hover: #24312b;
+  --paper: #faf7f0;
+
+  --background: #faf7f0;
+  --foreground: #1b2420;
+  --ink-2: #24312b;
+  --slate: #6b7570;
+  --teal: #1f9d7c;
+  --amber: #e0a53d;
+  --danger: #dc2626;
+  --surface: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #202a25;
+    --ink-hover: #2b3830;
+    --paper: #faf7f0;
+
+    --background: #121613;
+    --foreground: #f2efe7;
+    --ink-2: #e4e6de;
+    --slate: #98a39c;
+    --teal: #34c39a;
+    --amber: #eab659;
+    --danger: #f87171;
+    --surface: #1a201c;
+  }
+}

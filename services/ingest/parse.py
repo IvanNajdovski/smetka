@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""
+Read archived blobs (via their day's manifest) and write price_observations
+rows to Postgres, with product_id left NULL — matching is a separate later
+phase (docs/SPEC.md §4), this is pure extraction.
+
+Idempotent and re-runnable over any date range: writes upsert on the
+(store_id, raw_string, observed_on) unique index, so replaying a parser fix
+over already-parsed days updates existing rows rather than erroring or
+duplicating them — product_id is deliberately excluded from the upsert's
+UPDATE SET, so a re-parse never clobbers a match the matching pipeline made.
+
+**Bulk-loaded, not row-by-row.** A single chain/day can be >100k rows (KAM
+alone: ~1,700 items x 86 stores) — one round trip per INSERT doesn't keep up
+at that volume (confirmed: a naive per-row version was still running after
+several minutes on one day's archive). Every chain/day batch is COPYed into
+an unlogged staging table, then upserted into price_observations in one
+statement.
+
+**Prerequisite: seed_stores.py must have been run first.** price_observations
+.store_id is NOT NULL — a manifest entry for a store not yet in the `stores`
+table is skipped with a warning, not silently dropped, but nothing gets
+written for it either.
+
+Run:
+    uv run parse.py                    # today's manifest only
+    uv run parse.py 2026-08-20 2026-08-28   # inclusive date range
+"""
+
+import json
+import re
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import db
+from parsers import kam, ramstore, vero
+
+ROOT = Path("../../data/archive")
+BLOBS = ROOT / "blobs"
+MANIFESTS = ROOT / "manifests"
+
+PARSERS = {
+    "vero": vero.parse,
+    "kam": kam.parse,
+    "ramstore": ramstore.parse,
+}
+
+# matches "100" out of vero's "store=100&page=1", "73" out of kam's
+# "store=73 (Радовиш)", and the whole slug out of ramstore's
+# "store=ramstore-vardar" (no trailing "&"/" " to stop at) — not digits-only,
+# ramstore's external_id is a WordPress slug, not a number
+_STORE_LABEL_RE = re.compile(r"store=([^\s&]+)")
+
+_STAGING_COLUMNS = (
+    "store_id",
+    "raw_string",
+    "price",
+    "unit_price",
+    "is_promo",
+    "regular_price",
+    "discount_pct",
+    "promo_start",
+    "promo_end",
+    "in_stock",
+    "observed_on",
+)
+
+_CREATE_STAGING_SQL = """
+create temporary table if not exists price_observations_staging (
+    store_id uuid not null,
+    raw_string varchar(400) not null,
+    price numeric(10,2) not null,
+    unit_price numeric(10,2),
+    is_promo boolean not null,
+    regular_price numeric(10,2),
+    discount_pct numeric(5,2),
+    promo_start date,
+    promo_end date,
+    in_stock boolean not null,
+    observed_on date not null
+)
+"""
+
+_UPSERT_FROM_STAGING_SQL = f"""
+insert into price_observations ({", ".join(_STAGING_COLUMNS)})
+select {", ".join(_STAGING_COLUMNS)} from price_observations_staging
+on conflict (store_id, raw_string, observed_on) do update set
+    price = excluded.price,
+    unit_price = excluded.unit_price,
+    is_promo = excluded.is_promo,
+    regular_price = excluded.regular_price,
+    discount_pct = excluded.discount_pct,
+    promo_start = excluded.promo_start,
+    promo_end = excluded.promo_end,
+    in_stock = excluded.in_stock
+"""
+
+
+def load_blob(sha256: str) -> bytes:
+    return (BLOBS / sha256[:2] / sha256[2:4] / sha256).read_bytes()
+
+
+def store_lookup(conn, chain_slug: str) -> dict[str, str]:
+    """{external_id: store_id} for one chain — one query, not N+1 per file."""
+    rows = conn.execute(
+        """
+        select s.external_id, s.id
+        from stores s
+        join chains c on c.id = s.chain_id
+        where c.slug = %s
+        """,
+        (chain_slug,),
+    ).fetchall()
+    return {external_id: store_id for external_id, store_id in rows}
+
+
+def upsert_batch(conn, rows: list[tuple], observed_on: date) -> None:
+    if not rows:
+        return
+    conn.execute("truncate price_observations_staging")
+    with conn.cursor().copy(
+        f"copy price_observations_staging ({', '.join(_STAGING_COLUMNS)}) from stdin"
+    ) as copy:
+        for row in rows:
+            copy.write_row(row)
+    conn.execute(_UPSERT_FROM_STAGING_SQL)
+
+
+def parse_day(conn, day: date) -> None:
+    manifest_path = MANIFESTS / f"{day.isoformat()}.json"
+    if not manifest_path.exists():
+        print(f"{day}: no manifest, skipping")
+        return
+
+    manifest = json.loads(manifest_path.read_text())
+    for chain_slug, entry in manifest["chains"].items():
+        parser = PARSERS.get(chain_slug)
+        if parser is None:
+            print(f"{day} {chain_slug}: no parser registered, skipping")
+            continue
+
+        stores = store_lookup(conn, chain_slug)
+        # keyed by (store_id, raw_string) — the same conflict key as the DB's
+        # unique index. A single COPY+ON CONFLICT statement can't touch the
+        # same key twice, and real duplicates do occur (confirmed: ~0.3% of
+        # one Vero store's rows repeat the same name across two of its pages
+        # — a genuine chain-side catalog duplicate, not a parsing bug). Last
+        # occurrence wins, same as a row-by-row upsert would do in order.
+        batch: dict[tuple[str, str], tuple] = {}
+        skipped_stores = set()
+
+        for f in entry["files"]:
+            m = _STORE_LABEL_RE.match(f["label"])
+            if not m:
+                continue  # e.g. vero's "index" label — not a per-store file
+            external_id = m.group(1)
+            store_id = stores.get(external_id)
+            if store_id is None:
+                skipped_stores.add(external_id)
+                continue
+
+            blob = load_blob(f["sha256"])
+            for row in parser(blob):
+                batch[(store_id, row["raw_string"])] = (
+                    store_id,
+                    row["raw_string"],
+                    row["price"],
+                    row["unit_price"],
+                    row["is_promo"],
+                    row["regular_price"],
+                    row["discount_pct"],
+                    row["promo_start"],
+                    row["promo_end"],
+                    row["in_stock"],
+                    day,
+                )
+
+        upsert_batch(conn, list(batch.values()), day)
+
+        if skipped_stores:
+            print(
+                f"{day} {chain_slug}: {len(skipped_stores)} store(s) not in "
+                f"`stores` table yet, skipped — run seed_stores.py "
+                f"(ids: {sorted(skipped_stores)})"
+            )
+        print(f"{day} {chain_slug}: {len(batch)} price_observations upserted")
+
+
+def run(start: date, end: date) -> None:
+    with db.connect() as conn:
+        conn.execute(_CREATE_STAGING_SQL)
+        day = start
+        while day <= end:
+            parse_day(conn, day)
+            day += timedelta(days=1)
+        conn.commit()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        today = date.today()
+        run(today, today)
+    elif len(sys.argv) == 3:
+        run(
+            datetime.strptime(sys.argv[1], "%Y-%m-%d").date(),
+            datetime.strptime(sys.argv[2], "%Y-%m-%d").date(),
+        )
+    else:
+        raise SystemExit("usage: parse.py [start-date end-date]  (YYYY-MM-DD)")
