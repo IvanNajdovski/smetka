@@ -18,7 +18,7 @@ Run:
 import httpx
 
 import db
-from adapters import kam, ramstore, vero
+from adapters import kam, kipper, ramstore, stokomak, vero
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
@@ -102,6 +102,14 @@ def run() -> None:
             ramstore_chain_id = upsert_chain(conn, "ramstore", "Ramstore")
             n = upsert_stores(conn, ramstore_chain_id, ramstore.list_stores(client))
             print(f"ramstore: {n} stores")
+
+            kipper_chain_id = upsert_chain(conn, "kipper", "Kipper")
+            n = upsert_stores(conn, kipper_chain_id, kipper.list_stores(client))
+            print(f"kipper: {n} stores")
+
+            stokomak_chain_id = upsert_chain(conn, "stokomak", "Stokomak")
+            n = upsert_stores(conn, stokomak_chain_id, stokomak.list_stores(client))
+            print(f"stokomak: {n} stores")
         conn.commit()
 
 

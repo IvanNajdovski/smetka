@@ -31,7 +31,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import kam, ramstore, vero
+from adapters import kam, kipper, ramstore, stokomak, vero
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
 BLOBS = ROOT / "blobs"
@@ -49,9 +49,9 @@ CHAINS = {
     "vero": vero.discover,
     "kam": kam.discover,
     "ramstore": ramstore.discover,
+    "kipper": kipper.discover,
+    "stokomak": stokomak.discover,
     # "tinex": tinex.discover,
-    # "kipper": kipper.discover,
-    # "stokomak": stokomak.discover,
     # "zito": zito.discover,
     # "kitgo": kitgo.discover,
 }
@@ -66,11 +66,11 @@ def store_blob(content: bytes) -> str:
     return digest
 
 
-def fetch(client: httpx.Client, url: str) -> bytes:
+def fetch(client: httpx.Client, url: str, post_data: dict | None = None) -> bytes:
     last: Exception | None = None
     for attempt in range(RETRIES):
         try:
-            r = client.get(url)
+            r = client.post(url, data=post_data) if post_data else client.get(url)
             r.raise_for_status()
             return r.content
         except Exception as e:  # noqa: BLE001
@@ -103,9 +103,10 @@ def run() -> None:
                 manifest["chains"][name] = entry
                 continue
 
-            for label, url in targets:
+            for label, url, *rest in targets:
+                post_data = rest[0] if rest else None
                 try:
-                    content = fetch(client, url)
+                    content = fetch(client, url, post_data)
                     digest = hashlib.sha256(content).hexdigest()
                     existed = (BLOBS / digest[:2] / digest[2:4] / digest).exists()
                     store_blob(content)

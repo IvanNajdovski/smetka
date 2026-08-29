@@ -167,8 +167,8 @@ structure, the Drizzle/migration workflow, and the Fastify-vs-Express and
 
 The full daily pipeline (`run_daily.py`: archive -> reseed stores -> parse)
 is built and verified against real data, not just scaffolded — one
-adapter/parser module pair per chain (`vero`, `kam` so far). See
-`services/ingest/CLAUDE.md`.
+adapter/parser module pair per chain (`vero`, `kam`, `ramstore`, `kipper`,
+`stokomak` so far). See `services/ingest/CLAUDE.md`.
 
 ### apps/web (Next.js — landing page only for v1)
 
@@ -194,27 +194,32 @@ Expo has changed significantly since older training data.
 Per `docs/SCAFFOLD.md` §8 — scaffolding is done (everything above):
 
 0. **Archiver, seeding, and parsing — done and verified end-to-end against
-   real data (2026-08-28) for Vero, KAM, and Ramstore.**
+   real data for five chains: Vero, KAM, Ramstore, Kipper, Stokomak.**
    `services/ingest/run_daily.py` runs `archiver.py` -> `seed_stores.py` ->
-   `parse.py` daily. 139 real stores seeded (17 Vero, 86 KAM with real
-   coordinates, 36 Ramstore). Vero+KAM alone: 372,850 `price_observations`
-   rows/day, independently re-verified idempotent (a second full run
-   produced identical counts, not duplicates); Ramstore adds substantially
-   more (one store alone had 16,745 products — bigger than any single
-   Vero/KAM store). See `services/ingest/CLAUDE.md` for each chain's
-   discovery mechanism and real column layout — all three have turned out
-   completely different from each other, don't assume a fourth will match
-   any of them. Still needed: backfilling KAM from 2025-04-18; Kipper and
-   Stokomak (both grocery, both in `docs/SCAFFOLD.md`'s original list, both
-   still need live investigation — initial recon found no obvious
-   pricelist/PDF markers, likely JS-rendered like KAM); Tinex/Zito/Kitgo
-   (grocery, not investigated at all yet); **pharmacies are explicitly in
-   scope, not just groceries** (see "What this is" above) — Zegin confirmed
-   live (per-branch PDFs at a discoverable URL pattern, a Drupal site),
-   Aptekieurofarm and dm.mk not yet investigated — deliberately deferred
-   until the grocery chains are further along; and actually wiring the
-   cron/DSM Task Scheduler trigger (the script is ready, see
-   `services/ingest/README.md`).
+   `parse.py` daily. 384 real stores seeded (17 Vero, 86 KAM with real
+   coordinates, 36 Ramstore, 164 Kipper, 81 Stokomak). 1,213,135
+   `price_observations` rows across both archived days (2026-08-28:
+   Vero/KAM/Ramstore/Kipper; 2026-08-29: Stokomak, a separate manifest day —
+   see `services/ingest/CLAUDE.md`'s "Manifests are per-day" note), 518MB;
+   idempotency independently re-verified (a second full run produced
+   identical counts, not duplicates). See `services/ingest/CLAUDE.md` for
+   each chain's discovery mechanism and real column layout — **all five have
+   turned out completely different from each other**, don't assume a sixth
+   will match any of them; also documents a real design mistake worth not
+   repeating (Stokomak's first `discover()` cut probed page-by-page and ran
+   for nearly an hour before being killed — fixed by computing page counts
+   instead of probing). Stokomak's price-check tool turned out to be a
+   separate third-party platform (`stokomak.proverkanaceni.mk`) iframed into
+   its own site, not self-hosted — worth checking whether the same vendor
+   covers other still-unbuilt chains before assuming each needs its own
+   from-scratch investigation. Still needed: backfilling KAM from
+   2025-04-18; Tinex/Zito/Kitgo (grocery, not investigated at all yet);
+   **pharmacies are explicitly in scope, not just groceries** (see "What
+   this is" above) — Zegin confirmed live (per-branch PDFs at a discoverable
+   URL pattern, a Drupal site), Aptekieurofarm and dm.mk not yet
+   investigated — deliberately deferred until the grocery chains are further
+   along; and actually wiring the cron/DSM Task Scheduler trigger (the
+   script is ready, see `services/ingest/README.md`).
 1. Receipt capture (QR + on-device OCR) in `apps/mobile` -> `receipts`,
    `receipt_lines`; spending screens. Within-chain only (via `chainSku`, see
    `docs/receipt-format.md`) — useful with one user and zero product mapping.

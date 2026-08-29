@@ -19,15 +19,38 @@ Per `docs/SCAFFOLD.md` §5:
 1. **`archiver.py`** — fetch raw files from every chain, store them
    content-addressed by sha256 under `ARCHIVE_ROOT/blobs/`, write
    `ARCHIVE_ROOT/manifests/{date}.json`. **No parsing.** Wired to
-   `adapters/vero.py` + `adapters/kam.py` via the `CHAINS` dict. Exits
+   `adapters/vero.py` + `adapters/kam.py` + `adapters/ramstore.py` +
+   `adapters/kipper.py` + `adapters/stokomak.py` via the `CHAINS` dict. Exits
    non-zero (after writing the manifest) if any chain returns zero files, so
-   a cron failure is visible. Verified live 2026-08-28: 480 Vero files + 86
-   KAM files, 0 errors.
+   a cron failure is visible. Verified live: 480 Vero + 86 KAM + 37 Ramstore +
+   164 Kipper files 2026-08-28 (0 errors); 2,232 Stokomak files 2026-08-29 (0
+   errors — this one straddled midnight, see "spans two manifest days" below).
+   A target is normally `(label, url)` for a plain GET, but **Kipper's price
+   data needs a POST body** (confirmed live: an identical request as GET
+   returns zero rows — its admin-ajax.php DataTables endpoint only reads
+   `$_POST`) — see `adapters/base.py`'s 3-tuple `(label, url, post_data)`
+   extension and `fetch()`'s `client.post(...) if post_data else
+   client.get(...)` branch. When adding a 6th chain, check whether its price
+   endpoint is a plain GET before assuming the 2-tuple form is enough.
+   **`discover()` doing real content-based checks (not just existence) is
+   expensive — compute counts, don't probe.** First cut of
+   `adapters/stokomak.py::discover()` GET-fetched every single page just to
+   check for an empty-state marker, then `archiver.py` fetched every real
+   page *again* right after — for ~81 stores with dozens of pages each, that
+   ran for **almost an hour before it was killed for making no visible
+   progress** (not hung — just genuinely that expensive by design). Fixed by
+   reading each store's own "showing X of Y items" total off page 1 (one
+   request per store) and computing the page count directly — discovery
+   dropped to 27 seconds for all 81 stores. Compare `adapters/vero.py`, which
+   gets away with real per-page HEAD probing specifically because HEAD is
+   cheap and Vero 404s on a missing page — neither is true here. Check which
+   category a new chain falls into before writing `discover()`, not after.
 2. **`parse.py`** — read blobs (via that day's manifest), produce
    `price_observations` rows (`product_id` left `NULL` — matching is
-   separate, later), write to Postgres via `parsers/vero.py`/`parsers/kam.py`.
-   Idempotent and re-runnable over any date range (`ON CONFLICT
-   (store_id, raw_string, observed_on) DO UPDATE`, `product_id` excluded from
+   separate, later), write to Postgres via `parsers/vero.py`/`parsers/kam.py`/
+   `parsers/ramstore.py`/`parsers/kipper.py`. Idempotent and re-runnable over
+   any date range (`ON CONFLICT (store_id, raw_string, observed_on) DO
+   UPDATE`, `product_id` excluded from
    the update so a re-parse never clobbers a match). **Bulk-loaded, not
    row-by-row**: a naive per-row `INSERT` was still running after several
    minutes on one day's archive (~373k rows across both chains) — every
@@ -49,12 +72,15 @@ Per `docs/SCAFFOLD.md` §5:
 
 ## Adapters contain no business logic
 
-`adapters/base.py` documents the contract:
-`discover(client: httpx.Client) -> list[tuple[str, str]]` (label, url).
-Fetching, retrying, and storage all live in `archiver.py`; parsing a blob into
-rows will live in `parse.py` once it exists. An adapter should never grow a
+`adapters/base.py` documents the contract: `discover(client: httpx.Client)
+-> list[Target]`, `Target` = `(label, url)` for a plain GET or `(label, url,
+post_data)` for a POST (only `kipper.py` needs the latter — see the archiver
+section above). Fetching, retrying, and storage all live in `archiver.py`;
+parsing a blob into rows lives in `parse.py`. An adapter should never grow a
 `fetch`/`save`/`parse` method of its own — if you're tempted to add one,
-that logic belongs in the shared file instead, one level up.
+that logic belongs in the shared file instead, one level up. **Four chains
+in, four different formats** — don't assume a fifth will resemble any of
+these; verify live before writing anything, the way every one of these was.
 
 - `adapters/vero.py` — static HTML, discovers store ids from `index.html`
   then walks `{store}_{page}.html` until a 404.
@@ -65,7 +91,7 @@ that logic belongs in the shared file instead, one level up.
   `POST https://kam.com.mk/ShopsWeb/LoadShopList` (no auth, verified live
   2026-08-28), which `discover()` calls directly. That response also carries
   each store's Name/Address/City/Coordinates — not persisted anywhere by
-  this adapter (adapters only return `(label, url)` pairs, per the contract
+  this adapter (`discover()` only returns fetch targets, per the contract
   above), but worth remembering when the manual price-list-id ->
   physical-store cross-referencing in `docs/SPEC.md` §5 gets built; KAM may
   turn out to need much less manual work than Vero there. `discover()` takes
@@ -74,6 +100,48 @@ that logic belongs in the shared file instead, one level up.
   `archiver.py`'s generic `discover(client)` call still works since
   `for_date` defaults to today (in which case it trusts the API's own file
   listing exactly, rather than reconstructing a path).
+- `adapters/ramstore.py` — one giant unpaginated price-list HTML page per
+  store (no probing, no API), store roster scraped from a static
+  `/marketet/` listing page. 36 stores, one store alone had 16,745 products
+  — verify with `pandas.read_html`'s row count before assuming a page is
+  small enough to eyeball.
+- `adapters/kipper.py` — store roster from paginating `/marketet/{n}/`
+  (plain GET, not the "Load More" button's own AJAX call — that page-numbered
+  URL is what the button wraps client-side, and fetching it directly needs
+  no JS). **Verify pagination stability by continuing past where it looks
+  done**: an in-browser "Load More" click-loop that stopped growing for 2
+  consecutive clicks reported 150 stores; directly paginating and checking 5
+  extra empty pages past the last new one found the real, stable count is
+  164 — the browser test's stability threshold was too short. Each listing
+  card's `<article class="... post-{ID} ...">` class carries the WordPress
+  post id `get_products_data` needs, so no per-store page visit is required
+  for discovery — but that also means **no street address is available**
+  (see `kipper.list_stores()`'s docstring for why the obvious fallbacks —
+  visiting all 164 store pages, or the site's own `/wp-json/wp/v2/posts`
+  REST API — both turned out worse than just accepting the gap for now).
+- `adapters/stokomak.py` — **not hosted on stokomak.com.mk at all.** That
+  site just iframes `stokomak.proverkanaceni.mk`, a separate third-party
+  price-check platform — worth checking whether any of the still-uninvestigated
+  chains (Tinex, Zito, Kitgo) embed the same "proverkanaceni.mk" vendor
+  before assuming each one needs a from-scratch investigation the way this
+  one did. Store roster from a `<select name="org">` (ids not dense — jumps
+  14 -> 16, no address available, same gap as `kipper.py`). Price data is a
+  paginated HTML table capped at 100 items/page server-side (unlike Kipper,
+  an oversized `perPage` doesn't return everything at once) — see the
+  archiver section above for why `discover()` computes the page count from
+  page 1's "showing X of Y" text instead of probing.
+
+## Manifests are per-day; a run spanning midnight writes two
+
+`archiver.TODAY` is `date.today()` evaluated once at process start, not
+re-checked per chain. A single `archiver.py` run started before midnight and
+still running after it keeps writing to the *original* day's manifest (correct
+— that's still one coherent run), but two *separate* invocations that happen
+to straddle midnight (e.g. testing one chain at a time interactively, the way
+Stokomak's ~40-minute archive did) land in two different manifest files. Nothing
+to fix — `parse.py` operates per-date already — just don't be surprised that
+`data/archive/manifests/` has more date files than you have distinct "days"
+of actual daily-cron runs.
 
 ## KAM backfill
 

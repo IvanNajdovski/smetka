@@ -34,7 +34,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
-from parsers import kam, ramstore, vero
+from parsers import kam, kipper, ramstore, stokomak, vero
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -44,6 +44,8 @@ PARSERS = {
     "vero": vero.parse,
     "kam": kam.parse,
     "ramstore": ramstore.parse,
+    "kipper": kipper.parse,
+    "stokomak": stokomak.parse,
 }
 
 # matches "100" out of vero's "store=100&page=1", "73" out of kam's
