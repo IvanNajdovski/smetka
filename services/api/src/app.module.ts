@@ -1,9 +1,26 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+import { AuthModule } from './modules/auth/auth.module.js';
+import { CatalogAdminModule } from './modules/catalog-admin/catalog-admin.module.js';
+import { CategoryReviewModule } from './modules/category-review/category-review.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { IngestSchedulerModule } from './modules/ingest-scheduler/ingest-scheduler.module.js';
+import { MergeReviewModule } from './modules/merge-review/merge-review.module.js';
+import { ReceiptsModule } from './modules/receipts/receipts.module.js';
+import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), HealthModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    HealthModule,
+    AuthModule,
+    IngestSchedulerModule,
+    ReceiptsModule,
+    WatchlistModule,
+    MergeReviewModule,
+    CatalogAdminModule,
+    CategoryReviewModule,
+  ],
 })
 export class AppModule {}

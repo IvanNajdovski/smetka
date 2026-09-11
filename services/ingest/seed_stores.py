@@ -18,7 +18,7 @@ Run:
 import httpx
 
 import db
-from adapters import kam, kipper, ramstore, stokomak, vero
+from adapters import dim, kam, kipper, ramstore, spar, stokomak, vero, zito, zurmarket
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
@@ -110,6 +110,28 @@ def run() -> None:
             stokomak_chain_id = upsert_chain(conn, "stokomak", "Stokomak")
             n = upsert_stores(conn, stokomak_chain_id, stokomak.list_stores(client))
             print(f"stokomak: {n} stores")
+
+            zito_chain_id = upsert_chain(conn, "zito", "Zito")
+            n = upsert_stores(conn, zito_chain_id, zito.list_stores(client))
+            print(f"zito: {n} stores")
+
+            zurmarket_chain_id = upsert_chain(conn, "zurmarket", "Zurmarket")
+            n = upsert_stores(conn, zurmarket_chain_id, zurmarket.list_stores(client))
+            print(f"zurmarket: {n} stores")
+
+            dim_chain_id = upsert_chain(conn, "dim", "Dim")
+            n = upsert_stores(conn, dim_chain_id, dim.list_stores(client))
+            print(f"dim: {n} stores")
+
+            # a REAL separate chain, not covered by dim above — see
+            # archiver.py's CHAINS dict comment for the full "spar.mk
+            # redirects to dim.mk" correction. Seeding stores here is cheap
+            # (one API call) and safe to do even before Spar's own
+            # archiver.py entry is enabled — nothing downstream reads
+            # spar_chain_id until real price_observations exist to link to it
+            spar_chain_id = upsert_chain(conn, "spar", "Spar")
+            n = upsert_stores(conn, spar_chain_id, spar.list_stores(client))
+            print(f"spar: {n} stores")
         conn.commit()
 
 

@@ -23,6 +23,12 @@ _UNIT_PRICE_RE = re.compile(r"=\s*([\d.,]+)")
 _DISCOUNT_PRICE_PCT_RE = re.compile(r"([\d.,]+)\s*-([\d.,]+)\s*%")
 
 
+def _clean(value) -> str | None:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    return str(value).strip() or None
+
+
 def _num(value) -> float | None:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
@@ -59,18 +65,24 @@ def _split_period(value) -> tuple[date | None, date | None]:
         return None, None
 
 
-def parse(html: bytes) -> list[dict]:
+def parse(html: bytes) -> tuple[list[dict], int]:
+    """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
+    docstring for what this reports and why."""
     tables = [t for t in pd.read_html(io.BytesIO(html)) if t.shape[1] >= 8]
     if not tables:
-        return []
+        return [], 0
     df = max(tables, key=lambda t: t.shape[1])
 
     rows = []
+    unavailable = 0
     for _, r in df.iterrows():
         name = str(r.get("НАЗИВ НА ПРОИЗВОД", "")).strip()
         price = _num(r.get("ПРОДАЖНА ЦЕНА"))
         if not name or price is None:
             continue  # can't record a price observation without these
+        if str(r.get("ДОСТАПНОСТ НА ПРОИЗВОД", "")).strip() != "ДА":
+            unavailable += 1
+            continue
         promo_type = r.get("ТИП НА АКЦИЈА")
         promo_start, promo_end = _split_period(r.get("ВРЕМЕТРАЕЊЕ НА АКЦИЈА"))
         has_promo_type = isinstance(promo_type, str) and promo_type.strip() != ""
@@ -81,13 +93,13 @@ def parse(html: bytes) -> list[dict]:
                 # chain-provided, inconsistent unit basis and sometimes just
                 # wrong — see parsers/vero.py's same caveat
                 "unit_price": _unit_price(r.get("ЕДИНЕЧНА ЦЕНА")),
+                "description": _clean(r.get("ОПИС НА ПРОИЗВОД")),
                 "is_promo": has_promo_type or promo_start is not None,
                 "regular_price": _num(r.get("РЕДОВНА ЦЕНА")),
                 "discount_pct": _discount_pct(r.get("ЦЕНА СО ПОПУСТ")),
                 "promo_start": promo_start,
                 "promo_end": promo_end,
-                "in_stock": str(r.get("ДОСТАПНОСТ НА ПРОИЗВОД", "")).strip()
-                == "ДА",
+                "in_stock": True,  # already filtered to available items above
             }
         )
-    return rows
+    return rows, unavailable

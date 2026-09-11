@@ -1,8 +1,11 @@
 """Stokomak: not hosted on stokomak.com.mk at all — that site just iframes
 `stokomak.proverkanaceni.mk`, a separate shared price-check platform
-(confirmed live 2026-08-28; worth checking whether other still-uninvestigated
-chains embed the same "proverkanaceni.mk" vendor under their own subdomain
-before assuming a fifth chain needs a from-scratch investigation).
+(confirmed live 2026-08-28). **Confirmed a second chain on the same vendor**
+(2026-08-29): Zito is `zito.proverkanaceni.mk`, byte-for-byte identical
+mechanism — see adapters/zito.py, which reuses list_stores()/discover() here
+via the `base` parameter rather than duplicating this file. Worth checking
+any future chain for the same vendor under its own subdomain before assuming
+a from-scratch investigation is needed.
 
 Store roster: `<select name="org">` on the bare `/` page, ids not a dense
 sequence (jumps 14 -> 16). Price data: paginated HTML table,
@@ -32,11 +35,14 @@ PER_PAGE = 100
 _TOTAL_ITEMS_RE = re.compile(r"Прикажи\s+[\d,]+\s*-\s*[\d,]+\s+од\s+([\d,]+)\s+артикли")
 
 
-def list_stores(client: httpx.Client) -> list[dict]:
+def list_stores(client: httpx.Client, base: str = BASE) -> list[dict]:
     """Store id/name from the `org` select — no address available on this
     platform either (same gap as adapters/kipper.py; names are mostly Skopje
-    municipality/neighborhood names, not full street addresses)."""
-    resp = client.get(f"{BASE}/")
+    municipality/neighborhood names, not full street addresses).
+
+    `base` defaults to Stokomak's own domain — adapters/zito.py calls this
+    with its own subdomain instead of duplicating the function."""
+    resp = client.get(f"{base}/")
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "lxml")
     select = soup.find("select", attrs={"name": "org"})
@@ -53,10 +59,10 @@ def list_stores(client: httpx.Client) -> list[dict]:
     return stores
 
 
-def discover(client: httpx.Client) -> list[tuple[str, str]]:
+def discover(client: httpx.Client, base: str = BASE) -> list[tuple[str, str]]:
     targets: list[tuple[str, str]] = []
-    for store in list_stores(client):
-        first_url = f"{BASE}/?org={store['external_id']}&search=&perPage={PER_PAGE}&page=1"
+    for store in list_stores(client, base):
+        first_url = f"{base}/?org={store['external_id']}&search=&perPage={PER_PAGE}&page=1"
         resp = client.get(first_url)
         resp.raise_for_status()
         m = _TOTAL_ITEMS_RE.search(resp.text)
@@ -65,6 +71,6 @@ def discover(client: httpx.Client) -> list[tuple[str, str]]:
 
         targets.append((f"store={store['external_id']}&page=1", first_url))
         for page in range(2, num_pages + 1):
-            url = f"{BASE}/?org={store['external_id']}&search=&perPage={PER_PAGE}&page={page}"
+            url = f"{base}/?org={store['external_id']}&search=&perPage={PER_PAGE}&page={page}"
             targets.append((f"store={store['external_id']}&page={page}", url))
     return targets

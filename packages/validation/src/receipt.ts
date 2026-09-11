@@ -1,0 +1,17 @@
+import { z } from 'zod';
+
+// The mobile app does OCR/QR-scan on-device and sends only the raw
+// recognized text — no photo upload, no parsing on the client. See
+// services/api's receipts module (receipt-parser.helpers.ts) for why all
+// structured parsing/validation lives server-side instead: one tested,
+// authoritative parser rather than duplicating docs/receipt-format.md's
+// regex logic in both Expo and NestJS.
+export const uploadReceiptSchema = z.object({
+  // raw QR payload bytes, base64-encoded — docs/receipt-format.md: "read as
+  // bytes, not a decoded string" (trailing non-UTF8 bytes), so this can't
+  // just be a plain string field.
+  qrPayloadBase64: z.string().min(1),
+  // one array entry per OCR-recognized line, in on-page order
+  ocrLines: z.array(z.string()).min(1),
+});
+export type TUploadReceiptInput = z.infer<typeof uploadReceiptSchema>;

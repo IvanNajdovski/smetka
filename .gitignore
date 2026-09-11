@@ -65,3 +65,13 @@ __pycache__/
 
 # raw archive - never committed, see services/ingest/CLAUDE.md
 /data/archive
+
+# Postgres snapshots - never committed, see root CLAUDE.md's "Database snapshots" section
+/data/db-snapshots
+
+# cron job logs - see services/ingest/README.md's "Automation (cron)" section
+/data/logs
+
+# manually-uploaded brand logo images - see services/api/src/main.ts's
+# static-serving setup and catalog-admin's brand upload endpoint
+/data/uploads

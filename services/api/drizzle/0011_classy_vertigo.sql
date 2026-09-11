@@ -1,0 +1,2 @@
+DROP INDEX "rs_price_observations_identity_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "rs_price_observations_identity_idx" ON "rs_price_observations" USING btree ("trader","trader_format","barcode","observed_on");

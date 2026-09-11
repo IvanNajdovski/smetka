@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "canonical_name_en" varchar(240);

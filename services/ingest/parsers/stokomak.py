@@ -59,10 +59,12 @@ def _split_period(value) -> tuple[date | None, date | None]:
         return None, None
 
 
-def parse(html: bytes) -> list[dict]:
+def parse(html: bytes) -> tuple[list[dict], int]:
+    """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
+    docstring for what this reports and why. Reused by parsers/zito.py."""
     tables = [t for t in pd.read_html(io.BytesIO(html)) if t.shape[1] >= 8]
     if not tables:
-        return []
+        return [], 0
     df = max(tables, key=lambda t: t.shape[1])
     # header is a 2-row MultiIndex (a "Промотивна или попустна цена" group
     # header spans 3 sub-columns) — flatten to just the sub-column names,
@@ -71,11 +73,15 @@ def parse(html: bytes) -> list[dict]:
     df.columns = [c[-1] if isinstance(c, tuple) else c for c in df.columns]
 
     rows = []
+    unavailable = 0
     for _, r in df.iterrows():
         name = _clean(r.get("Назив на стока-производ"))
         price = _num(r.get("Продажна цена"))
         if not name or price is None:
             continue  # can't record a price observation without these
+        if _clean(r.get("Достапност во продажен објект")) != "Да":
+            unavailable += 1
+            continue
         promo_start, promo_end = _split_period(r.get("Времетраење на промоција"))
         discount_match = _DISCOUNT_RE.search(_clean(r.get("Цена со попуст")))
         rows.append(
@@ -85,13 +91,14 @@ def parse(html: bytes) -> list[dict]:
                 # chain-provided, inconsistent unit basis and sometimes just
                 # wrong — see parsers/vero.py's same caveat, applies here too
                 "unit_price": _unit_price(r.get("Единечна цена")),
+                "description": _clean(r.get("Опис на стока")) or None,
                 "is_promo": bool(_clean(r.get("Вид на продажно поттикнување")))
                 or promo_start is not None,
                 "regular_price": _num(r.get("Редовна цена")),
                 "discount_pct": float(discount_match.group(1)) if discount_match else None,
                 "promo_start": promo_start,
                 "promo_end": promo_end,
-                "in_stock": _clean(r.get("Достапност во продажен објект")) == "Да",
+                "in_stock": True,  # already filtered to available items above
             }
         )
-    return rows
+    return rows, unavailable

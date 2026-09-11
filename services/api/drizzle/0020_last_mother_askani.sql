@@ -1,0 +1,2 @@
+DROP INDEX "hr_price_observations_identity_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "hr_price_observations_identity_idx" ON "hr_price_observations" USING btree ("chain",coalesce("store_label", ''),coalesce("sku", ''),coalesce("barcode", ''),"observed_on");

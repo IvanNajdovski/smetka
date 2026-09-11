@@ -1,0 +1,1 @@
+ALTER TABLE "brands" ADD COLUMN "website_url" varchar(512);

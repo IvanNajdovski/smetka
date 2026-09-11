@@ -2,12 +2,13 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    shm_size: '256mb'
     environment:
       POSTGRES_USER: smetka
       POSTGRES_PASSWORD: smetka
       POSTGRES_DB: smetka
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - smetka-postgres-data:/var/lib/postgresql/data
 

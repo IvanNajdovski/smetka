@@ -28,13 +28,14 @@ Run:
 """
 
 import json
+import os
 import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
-from parsers import kam, kipper, ramstore, stokomak, vero
+from parsers import dim, kam, kipper, ramstore, spar, stokomak, vero, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -46,6 +47,13 @@ PARSERS = {
     "ramstore": ramstore.parse,
     "kipper": kipper.parse,
     "stokomak": stokomak.parse,
+    "zito": zito.parse,
+    "zurmarket": zurmarket.parse,
+    "dim": dim.parse,
+    # spar.parse is ready but harmless to register early — see
+    # archiver.py's CHAINS dict for why "spar" isn't archived yet (no
+    # archived blobs means this entry is simply never invoked until then)
+    "spar": spar.parse,
 }
 
 # matches "100" out of vero's "store=100&page=1", "73" out of kam's
@@ -59,6 +67,7 @@ _STAGING_COLUMNS = (
     "raw_string",
     "price",
     "unit_price",
+    "description",
     "is_promo",
     "regular_price",
     "discount_pct",
@@ -74,6 +83,7 @@ create temporary table if not exists price_observations_staging (
     raw_string varchar(400) not null,
     price numeric(10,2) not null,
     unit_price numeric(10,2),
+    description varchar(200),
     is_promo boolean not null,
     regular_price numeric(10,2),
     discount_pct numeric(5,2),
@@ -90,6 +100,7 @@ select {", ".join(_STAGING_COLUMNS)} from price_observations_staging
 on conflict (store_id, raw_string, observed_on) do update set
     price = excluded.price,
     unit_price = excluded.unit_price,
+    description = excluded.description,
     is_promo = excluded.is_promo,
     regular_price = excluded.regular_price,
     discount_pct = excluded.discount_pct,
@@ -129,7 +140,7 @@ def upsert_batch(conn, rows: list[tuple], observed_on: date) -> None:
     conn.execute(_UPSERT_FROM_STAGING_SQL)
 
 
-def parse_day(conn, day: date) -> None:
+def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
     manifest_path = MANIFESTS / f"{day.isoformat()}.json"
     if not manifest_path.exists():
         print(f"{day}: no manifest, skipping")
@@ -137,6 +148,8 @@ def parse_day(conn, day: date) -> None:
 
     manifest = json.loads(manifest_path.read_text())
     for chain_slug, entry in manifest["chains"].items():
+        if chains and chain_slug not in chains:
+            continue
         parser = PARSERS.get(chain_slug)
         if parser is None:
             print(f"{day} {chain_slug}: no parser registered, skipping")
@@ -151,6 +164,7 @@ def parse_day(conn, day: date) -> None:
         # occurrence wins, same as a row-by-row upsert would do in order.
         batch: dict[tuple[str, str], tuple] = {}
         skipped_stores = set()
+        total_unavailable = 0
 
         for f in entry["files"]:
             m = _STORE_LABEL_RE.match(f["label"])
@@ -163,12 +177,15 @@ def parse_day(conn, day: date) -> None:
                 continue
 
             blob = load_blob(f["sha256"])
-            for row in parser(blob):
+            rows, unavailable = parser(blob)
+            total_unavailable += unavailable
+            for row in rows:
                 batch[(store_id, row["raw_string"])] = (
                     store_id,
                     row["raw_string"],
                     row["price"],
                     row["unit_price"],
+                    row.get("description"),
                     row["is_promo"],
                     row["regular_price"],
                     row["discount_pct"],
@@ -179,6 +196,12 @@ def parse_day(conn, day: date) -> None:
                 )
 
         upsert_batch(conn, list(batch.values()), day)
+        # commit per chain/day, not once at the end of the whole run() call —
+        # a multi-day, multi-chain run can take 20-30+ minutes; committing
+        # only at the very end means nothing is visible (or durable against a
+        # crash/interrupt) until the entire run finishes. See root
+        # CLAUDE.md's "Database snapshots — write, confirm, back up" section.
+        conn.commit()
 
         if skipped_stores:
             print(
@@ -186,27 +209,43 @@ def parse_day(conn, day: date) -> None:
                 f"`stores` table yet, skipped — run seed_stores.py "
                 f"(ids: {sorted(skipped_stores)})"
             )
-        print(f"{day} {chain_slug}: {len(batch)} price_observations upserted")
+        # unavailable-item count: policy decision 2026-09-01 (don't ingest
+        # unavailable items at all — see parsers/vero.py's parse() for the
+        # real motivating case, a stale "PIVO SKOPSKO 1.5L" listing at Spar)
+        # means these rows never reach `batch` at all, so this count is the
+        # only visibility into how many a chain's raw feed actually carried
+        print(
+            f"{day} {chain_slug}: {len(batch)} price_observations upserted "
+            f"({total_unavailable} unavailable item(s) filtered)"
+        )
 
 
-def run(start: date, end: date) -> None:
+def run(start: date, end: date, chains: set[str] | None = None) -> None:
+    # each chain/day batch commits itself inside parse_day() — nothing left
+    # to commit here, this connection just outlives the whole date range
     with db.connect() as conn:
         conn.execute(_CREATE_STAGING_SQL)
+        conn.commit()
         day = start
         while day <= end:
-            parse_day(conn, day)
+            parse_day(conn, day, chains)
             day += timedelta(days=1)
-        conn.commit()
 
 
 if __name__ == "__main__":
+    # CHAINS=zito,zurmarket,dim uv run parse.py   — restricts to a subset,
+    # same idea as archiver.py's positional chain args (an env var here
+    # instead, since parse.py's own positional args are already the date
+    # range)
+    _chains = {c.strip() for c in os.environ["CHAINS"].split(",")} if "CHAINS" in os.environ else None
     if len(sys.argv) == 1:
         today = date.today()
-        run(today, today)
+        run(today, today, _chains)
     elif len(sys.argv) == 3:
         run(
             datetime.strptime(sys.argv[1], "%Y-%m-%d").date(),
             datetime.strptime(sys.argv[2], "%Y-%m-%d").date(),
+            _chains,
         )
     else:
         raise SystemExit("usage: parse.py [start-date end-date]  (YYYY-MM-DD)")

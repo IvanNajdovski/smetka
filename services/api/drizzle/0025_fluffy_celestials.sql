@@ -1,0 +1,1 @@
+ALTER TABLE "brands" ADD COLUMN "check_related_products" boolean DEFAULT false NOT NULL;

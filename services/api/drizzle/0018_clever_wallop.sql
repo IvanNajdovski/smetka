@@ -1,0 +1,1 @@
+CREATE INDEX "price_observations_raw_string_trgm_idx" ON "price_observations" USING gin ("raw_string" gin_trgm_ops);

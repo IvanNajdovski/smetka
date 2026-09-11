@@ -10,7 +10,9 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "db:up": "docker compose up -d",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:snapshot": "bash scripts/db-snapshot.sh",
+    "db:restore": "bash scripts/db-restore.sh"
   },
   "keywords": [],
   "author": "",

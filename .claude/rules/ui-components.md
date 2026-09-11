@@ -4,11 +4,11 @@ Applies to `apps/web` and `apps/mobile`. This mirrors the sibling `preprop`
 project's convention (see its root `CLAUDE.md`, "Component file organization"
 and "React component structure") — follow it rather than inventing a
 different shape, so the convention doesn't have to be re-learned per project.
-Neither app has a real `components/` tree yet (`apps/web` is one static page,
-`apps/mobile` is the scaffold's demo screen) — this is the convention to
-start from the moment a second component exists, not something to
-pre-scaffold as empty folders now. Keep this file updated per the root
-`CLAUDE.md`'s clause if the convention changes once real components exist.
+`apps/web` now has a real `components/` tree (auth/login, the admin
+merge-review UI added 2026-09-02, and the admin catalog-browser UI added
+the same day); `apps/mobile` is still just the scaffold's demo screen. Keep
+this file updated per the root `CLAUDE.md`'s clause if the convention
+changes as more real components get built.
 
 ## Component file organization
 
@@ -25,6 +25,17 @@ kind-by-kind to what each app actually ends up needing):
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators
+- `components/cards/` — self-contained review/display units that don't
+  compose into a form or a page shell (added 2026-09-02 for
+  `merge-candidate-card`, the admin merge-review UI's per-candidate unit —
+  the first component that didn't fit `buttons`/`inputs`/`layouts`/`forms`/
+  `indicators`; same day, the admin catalog UI added `catalog-product-card`
+  and `category-suggestion-card` to the same bucket; `brand-admin-card`
+  added 2026-09-04 for the admin Brands page — website URL edit + image
+  upload per brand; `category-review-card` added 2026-09-07 for the admin
+  category-review page — a single flagged listing + suggested replacement
+  category, approve/reject, the category-audit sibling of
+  `merge-candidate-card`)
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.
@@ -103,6 +114,16 @@ using a `Base*` primitive directly in a form.
 UI. When the first real form gets built there, make a deliberate choice
 (document it here) rather than defaulting to whatever the first tutorial
 found suggests.
+
+**One deliberate exception so far**: `components/inputs/category-select`
+(the admin catalog UI's main→sub category picker, added 2026-09-02) is a
+plain native `<select>` + checkbox list, not a `Base*`/`Form*` pair —
+`apps/web` had no select/combobox primitive at all yet, and a single
+cascading picker on one admin page didn't earn introducing one. The next
+component that needs a real select/combobox should build the `Base*`/
+`Form*` pair properly (on headlessui's `Combobox`/`Listbox`) rather than
+copying this one-off — this exception doesn't set the pattern, it's just
+the gap before the real one exists.
 
 ## Modal registry (`apps/web`, once modals exist)
 

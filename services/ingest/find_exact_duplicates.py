@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Finds single-chain products that share the EXACT SAME canonical_name text
+within the same (unitType, size, packCount) block — a much safer signal
+than fuzzy text similarity (no false-positive risk the way the rejected
+fuzzy-pre-filter had, since there's no ambiguity in an identical string) —
+and queues each group as a `merge_candidates` row for a human admin to
+approve/reject (see services/api's merge-review module). Never merges
+anything itself — approval is what actually runs the merge SQL, in
+services/api's MergeReviewService.approve().
+
+Real motivating case, found live 2026-09-02 inspecting Schweppes:
+"Швепс Пинк Грејпфрут 1л" existed as TWO separate products with the
+identical canonical_name (one at {kipper,vero}, one at {ramstore,zito}) —
+cross_chain_merge()'s LLM pass hadn't reached that pair yet. An exact-text
+match needs no LLM judgment at all to be confident it's the same real
+product.
+
+Deliberately does NOT block by category_id (unlike cross_chain_merge()'s
+group_merge_candidates()): a second real case, found live the same day,
+reviewing a still/sparkling water table — two Evian still-water listings
+had byte-identical canonical_name and identical parsed size, but sat in
+two different SIBLING categories ("Ароматизирана вода"/Flavored Water vs
+"Other Beverages" — a categorize.py misclassification, same parent) and
+were invisible to every category-blocked detector. Once text is
+byte-identical, category adds no distinguishing signal — dropping it can
+only surface MORE true positives, never introduce a false one. 147 more
+exact-text pairs were split this same way across the whole catalog.
+
+Reuses llm_match.py's single_chain_products(require_category=False) for
+the candidate pool. Idempotent: before queueing a group, skips it if a
+pending OR rejected merge_candidates row already exists covering the exact
+same member-product-id set — don't re-flag something an admin already
+said no to, and don't duplicate a still-pending row on a second run.
+
+Run:
+    uv run find_exact_duplicates.py                # writes + prints a summary
+    uv run find_exact_duplicates.py --dry-run       # prints only, no writes
+    uv run find_exact_duplicates.py --like Швепс
+"""
+
+import argparse
+from collections import defaultdict
+
+import db
+from llm_match import single_chain_products
+
+
+def find_exact_duplicate_groups(rows: list[tuple]) -> list[list[tuple]]:
+    """Within each (unitType, size, packCount) block — NOT category, see
+    module docstring — groups by exact canonical_name text; returns only
+    groups with 2+ members."""
+    blocks: dict[tuple, list[tuple]] = defaultdict(list)
+    for row in rows:
+        _, _, _, _, unit_type, size_value, package_count, _ = row
+        key = (unit_type, float(size_value) if size_value is not None else None, package_count or 1)
+        blocks[key].append(row)
+
+    exact_groups = []
+    for block in blocks.values():
+        by_name: dict[str, list[tuple]] = {}
+        for row in block:
+            name = row[1]
+            by_name.setdefault(name, []).append(row)
+        for name, members in by_name.items():
+            if len(members) >= 2:
+                exact_groups.append(members)
+    return exact_groups
+
+
+def already_queued(conn, product_ids: list[str]) -> bool:
+    """True if a pending or rejected merge_candidates row already covers
+    exactly this same set of product ids — checked via array_agg(... order
+    by product_id) equality against the sorted input, so it only matches an
+    EXACT set, not a subset/superset."""
+    sorted_ids = sorted(product_ids, key=str)
+    row = conn.execute(
+        """
+        select 1
+        from merge_candidates mc
+        join merge_candidate_members mcm on mcm.merge_candidate_id = mc.id
+        where mc.status in ('pending', 'rejected')
+        group by mc.id
+        having array_agg(mcm.product_id order by mcm.product_id) = %s::uuid[]
+        """,
+        (sorted_ids,),
+    ).fetchone()
+    return row is not None
+
+
+def enqueue_candidate(conn, product_ids: list[str]) -> None:
+    row = conn.execute(
+        "insert into merge_candidates (source, status) values ('exact_duplicate', 'pending') returning id"
+    ).fetchone()
+    candidate_id = row[0]
+    for pid in product_ids:
+        conn.execute(
+            "insert into merge_candidate_members (merge_candidate_id, product_id) values (%s, %s)",
+            (candidate_id, pid),
+        )
+    conn.commit()
+
+
+def run(like: str | None = None, dry_run: bool = False) -> None:
+    with db.connect() as conn:
+        rows = single_chain_products(conn, like, require_category=False)
+        print(f"{len(rows)} single-chain product(s) to check")
+        groups = find_exact_duplicate_groups(rows)
+        print(f"{len(groups)} exact-duplicate group(s) found\n")
+
+        chain_slugs = {str(r[0]): r[1] for r in conn.execute("select id, slug from chains").fetchall()}
+
+        queued = skipped = 0
+        for members in groups:
+            name = members[0][1]
+            name_en = members[0][2]
+            chains = sorted({chain_slugs.get(str(row[7]), str(row[7])) for row in members})
+            product_ids = [str(row[0]) for row in members]
+
+            if dry_run:
+                print(f'"{name}" ({name_en!r}) — {len(members)} product(s), chains: {chains}')
+                for pid in product_ids:
+                    print(f"    id={pid}")
+                continue
+
+            if already_queued(conn, product_ids):
+                skipped += 1
+                continue
+
+            enqueue_candidate(conn, product_ids)
+            queued += 1
+            print(f'queued "{name}" ({name_en!r}) — {len(members)} product(s), chains: {chains}')
+
+        if dry_run:
+            print(f"\n{len(groups)} group(s) total (dry run — nothing written)")
+        else:
+            print(f"\n{queued} candidate(s) queued, {skipped} already queued/reviewed, skipped")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--like", help="only check canonical_names containing this substring")
+    parser.add_argument("--dry-run", action="store_true", help="print candidates only, no writes")
+    args = parser.parse_args()
+    run(args.like, args.dry_run)
