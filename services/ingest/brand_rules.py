@@ -18,8 +18,14 @@ strings genuinely belong to two brands depending on the product. Found
 - "GOLD" is Gold coffee (cappuccino) and a separate frozen-chicken line;
   "LUKS"/"LUKSI" is Unilever Lux shower gel and a separate paper-goods
   brand (split 2026-09-29).
-- "FIT" is a cereal brand, Penti's FIT tights line, and a cigarette brand
-  (split 2026-09-29).
+- "ФИГАРО" is a shaving-foam brand, Leona's "Figaro" cookie line, and the
+  Macedonian word for a curling iron (appliance rows belong to the maker
+  named in the row — Adler, Mesko, Bauer, MAX).
+- "GRAND" alone resolves to Grand Kafa (coffee); Grand Pek's frozen burek,
+  banička and kolpidi also say just "GRAND" at Spar (2026-09-29).
+- "FIT" is Nestlé Fitness cereal, Penti's FIT tights line, and a cigarette
+  brand (split 2026-09-29). The "Fit" brand itself holds no rows — it only
+  keeps the "FIT" alias so these rules can route each product.
 
 Each rule: (brand the alias resolved to, regex on the raw product string,
 brand to use instead) — brands are named by `canonical_name_en`, which is
@@ -47,13 +53,17 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Rio", r"туна|tuna", "Rio Mare"),
     (
         "Twins",
-        r"^(?!.*(пирошк|piroшk|pirošk|пица|pica|баница|banica|сендвич|пита|pita)).*"
+        r"^(?!.*(пирошк|piroшk|pirošk|пица|pica|баница|banica|сендвич|пита|pita|лепче|lepče|lepче|lepчe)).*"
         r"(сирење|sirewe|sirenje|едамер|edamer|гауда|gauda|кашкавал|kaшkaval|kaškaval)",
         "Twins (cheese)",
     ),
     ("Twins", r"кори за|kori za|ролат|rolat|баница|banica", "Twins (pastry)"),
     ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер", "Gold (poultry)"),
     ("Lux", r"luksi|лукси", "Luksi"),
+    # (?<!\w): whole-word starts only, so "ПИТА" matches but "КАПИТАЛ" doesn't
+    ("Grand Kafa", r"(?<!\w)(бурек|burek|баничк|banič|baniч|колпид|kolpid|пита|pita|урда|urda)", "Grand Pek"),
+    ("Figaro", r"колач|kolač|kolaч|леона|leona", "Leona"),
+    ("Fit", r"cerali|ceral|житарк|zitark|žitark|fitness|фитнес", "Nestlé"),
     ("Fit", r"хулахоп|hulahop|penti|пенти", "Penti"),
     ("Fit", r"цигар|cigar|регулар|regular|тутун|tutun", "Fit (cigarettes)"),
 ]

@@ -61,6 +61,11 @@ export interface ICategoryReviewCandidate {
   currentCategoryPath: string;
   suggestedCategoryId: string;
   suggestedCategoryPath: string;
+  /** the product's CURRENT brand (brands.canonicalName), looked up live at
+   *  list time — absent when the product has no brand. Shown so a reviewer
+   *  can tell "ЕТИ ЏИН" (an Eti biscuit) from gin, "Magnum" ice cream from
+   *  a Mars bar, etc. */
+  brandName?: string;
   kind: CategoryReviewKindEnum;
   status: MergeCandidateStatusEnum;
   reviewedBy?: string;

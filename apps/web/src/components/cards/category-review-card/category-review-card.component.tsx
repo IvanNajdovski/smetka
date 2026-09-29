@@ -36,6 +36,14 @@ export const CategoryReviewCard = ({ candidate }: ICategoryReviewCardProps) => {
 
       <div className="text-sm">
         <span className="font-medium text-foreground">{candidate.rawText}</span>
+        <div className="mt-1 text-xs text-slate">
+          Brand:{' '}
+          {candidate.brandName ? (
+            <span className="font-medium text-ink-2">{candidate.brandName}</span>
+          ) : (
+            <span className="italic">no brand</span>
+          )}
+        </div>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-md border border-danger/30 bg-danger/10 px-2 py-1 text-danger">
             {candidate.currentCategoryPath}

@@ -3234,6 +3234,16 @@ Greek genitive; biscuits and rusks are one company.) Rules name brands by
 `canonical_name_en` and only fire when the alias already resolved to the
 `from` brand. Add a rule there instead of re-pointing a shared alias.
 
+The rules only run when a row gets its brand, so **after adding a rule, run
+`reapply_brand_rules.py`**. It's a dry run by default and `--apply` commits.
+It passes every row of each rule's `from` brand through the rules again,
+moves the rows that change, lets gold follow when all members agree, and
+rebuilds the moved rows' names. Read the dry run before applying: its first
+run caught a Twins garlic bread ("…ЛЕПЧЕ … КАШКАВАЛ") that the cheese rule
+would have moved to Twins (cheese), and the rule was tightened. Match whole
+word starts (`(?<!\w)…`) so a short pattern like "пита" doesn't fire inside
+"КАПИТАЛ".
+
 **brand_status is kept in sync (2026-09-28):** `matched` whenever brand_id is
 set; `unbranded` = confirmed no brand in the raw text (the model answered and
 found none, or a reviewed junk/book row) — `backfill_silver_brands.py` never
@@ -3377,6 +3387,44 @@ Results:
   - Фреш lost its fish rows.
 
   `brand_rules.py` covers both splits.
+
+**Stuck "no brand" rows (2026-09-29).** `backfill_silver_brands.py` skips every
+id in `data/logs/brand_extract_no_brand.txt`. That log predates
+`brand_status`, so 2,353 rows answered "no brand" by an older extraction sat
+`undetermined` and were never re-asked or closed. `--recheck-no-brand`
+re-asks them. On `gemini-3.1-flash-lite` the in-scope `undetermined` count
+went 2,463 → 16: 214 rows got a brand and ~2,270 were marked `unbranded`.
+
+About half of the **new** brands it created were still junk: codes (А-942),
+flavours or types (Кимчи, Срирача, Шманд, Рустик), nouns (Ранец, Ролон, Плус),
+or product lines of existing brands (Ишлери → Swisslion, Чоко Кексичи →
+Štark, Леден Свет → Disney). Review new brands after every run; the
+blocklist only stops names already seen.
+
+**Empty gold products deleted (2026-09-29).** 553 `gold_products` had no
+member rows. They came from a Sept 15–16 gold build that covered some
+Ramstore and Spar rows; the audit reset then re-imported those silver rows
+without a gold link. Gold currently covers only Vero and KAM (the 41.7k
+Ramstore/Spar silver rows are gold-built later, by design). Nothing
+referenced them except 20 pending merge suggestions. They're logged in
+`data/logs/gold_orphans_deleted_2026_09_29.tsv`.
+
+**Gotcha:** pending `gold_merge_candidates` have `keeper_gold_product_id =
+NULL`, so any "member ≠ keeper" test is NULL-false for every pending row. A
+clean-up using it deleted all 148 suggestions; they were restored from the
+snapshot minus the 19 left with fewer than 2 products.
+
+**`audit_category_words.py` — misfiled departments, no model calls.** It
+learns which department each head word (first token, or second after a
+brand, filler or adjective) almost always belongs to: ≥12 rows, ≥90% in one
+department. Rows filed elsewhere are queued in `category_review_candidates`
+with the word's commonest subcategory as the suggestion. The pet, baby and
+automotive departments are skipped (they legitimately hold every product
+type), and "Останато" is never suggested. A hand check of 60 found ~60%
+clearly right, ~15% debatable and ~25% wrong: ambiguous words (ВОДА ЗА УСТА
+→ water, ЕТИ ЏИН → gin) and legitimate special categories (gluten-free,
+instant noodles). 650 rows were queued on 2026-09-29. Reviewed pairs are never
+re-queued, so re-running after new ingests is safe.
 
 A brand named like a common word is not automatically junk: Водавода,
 Кристал (Libertas), Чипси, Супер Алва and Ideal Šipka (a dairy, not rosehip)

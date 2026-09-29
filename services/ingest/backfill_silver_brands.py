@@ -72,7 +72,7 @@ NO_BRAND_PROGRESS = Path(__file__).resolve().parents[2] / "data" / "logs" / "bra
 
 
 def target_rows(conn, include_unextracted: bool, like: str | None, limit: int | None, chains: list[str] | None = None,
-                ids: list[str] | None = None):
+                ids: list[str] | None = None, recheck_no_brand: bool = False):
     # comparison scope (2026-09-26, see categorize.OUT_OF_SCOPE_MAIN_CATEGORIES):
     # non-food rows stop at silver — no brand work. They carry their
     # department (a main category) as category_id; NULL-category rows are
@@ -106,15 +106,20 @@ def target_rows(conn, include_unextracted: bool, like: str | None, limit: int | 
     with conn.cursor() as cur:
         cur.execute(sql, params)
         rows = cur.fetchall()
+    if recheck_no_brand:
+        # the log predates brand_status: rows in it were answered "no brand"
+        # by an older extraction but never marked 'unbranded', so they sat
+        # 'undetermined' and were skipped forever (2,353 rows on 2026-09-29)
+        return rows
     no_brand = set(NO_BRAND_PROGRESS.read_text().split()) if NO_BRAND_PROGRESS.exists() else set()
     return [r for r in rows if r[0] not in no_brand]
 
 
 def run(provider: str, include_unextracted: bool, like: str | None, limit: int | None, dry_run: bool,
-        chains: list[str] | None = None, ids: list[str] | None = None) -> None:
+        chains: list[str] | None = None, ids: list[str] | None = None, recheck_no_brand: bool = False) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
-        targets = target_rows(conn, include_unextracted, like, limit, chains, ids)
+        targets = target_rows(conn, include_unextracted, like, limit, chains, ids, recheck_no_brand)
         print(f"{len(targets)} silver_products row(s) with no brand_id"
               f"{' (incl. unextracted)' if include_unextracted else ' (brand_raw already set only)'}")
         if not targets:
@@ -287,9 +292,11 @@ if __name__ == "__main__":
     parser.add_argument("--like", help="only process rows whose raw_string contains this substring")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--recheck-no-brand", action="store_true",
+                        help="also re-ask rows in the old no-brand log that are still 'undetermined'")
     parser.add_argument("--chains", help="comma-separated chain slugs to limit to, e.g. ramstore,spar")
     parser.add_argument("--ids-file", help="only these silver_products ids (one per line)")
     args = parser.parse_args()
     ids = [l.strip() for l in open(args.ids_file) if l.strip()] if args.ids_file else None
     run(args.provider, args.include_unextracted, args.like, args.limit, args.dry_run,
-        args.chains.split(",") if args.chains else None, ids)
+        args.chains.split(",") if args.chains else None, ids, args.recheck_no_brand)

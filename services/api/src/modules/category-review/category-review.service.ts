@@ -5,7 +5,7 @@ import { desc, eq, inArray, sql } from 'drizzle-orm';
 import type { ICategoryReviewCandidate } from '@smetka/shared-types';
 import { CategoryReviewKindEnum, MergeCandidateStatusEnum, OUT_OF_SCOPE_MAIN_CATEGORY_NAMES } from '@smetka/shared-types';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { categories, categoryReviewCandidates, silverProducts } from '../database/schema.js';
+import { brands, categories, categoryReviewCandidates, silverProducts } from '../database/schema.js';
 
 /** "this product is probably in the wrong category, here's the suggested
  *  correct one" — the category-audit counterpart to MergeReviewService,
@@ -34,6 +34,7 @@ export class CategoryReviewService {
     }
 
     const infoById = await this.categoryInfo();
+    const brandByProductId = await this.brandNames(rows.map((row) => row.productId));
     const candidates = rows.map((row) => ({
       id: row.id,
       productTable: row.productTable,
@@ -43,6 +44,7 @@ export class CategoryReviewService {
       currentCategoryPath: infoById.get(row.currentCategoryId)?.path ?? '(unknown category)',
       suggestedCategoryId: row.suggestedCategoryId,
       suggestedCategoryPath: infoById.get(row.suggestedCategoryId)?.path ?? '(unknown category)',
+      brandName: brandByProductId.get(row.productId),
       kind: this.kindOf(row.currentCategoryId, row.suggestedCategoryId, infoById),
       status: row.status,
       reviewedBy: row.reviewedBy ?? undefined,
@@ -209,5 +211,20 @@ export class CategoryReviewService {
         : { path: node.name, department: node.name });
     }
     return info;
+  }
+
+  /** product id -> its current brand's canonical name, for the given
+   *  silver_products ids — one query for the whole page rather than a join
+   *  per candidate. Products without a brand are simply absent. */
+  private async brandNames(productIds: string[]): Promise<Map<string, string>> {
+    if (productIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.db
+      .select({ id: silverProducts.id, brandName: brands.canonicalName })
+      .from(silverProducts)
+      .innerJoin(brands, eq(brands.id, silverProducts.brandId))
+      .where(inArray(silverProducts.id, productIds));
+    return new Map(rows.map((r) => [r.id, r.brandName]));
   }
 }

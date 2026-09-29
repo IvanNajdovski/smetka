@@ -524,6 +524,13 @@ they were synced by hand). Both now call `syncGoldCategory()`, which moves
 each linked gold product to the approved category — only when every silver
 member of that gold product agrees, so one chain's listing can't drag it.
 
+**Brand shown on each card (2026-09-29).** `list()` also returns
+`brandName`, the product's CURRENT brand from `silver_products.brand_id`,
+looked up in one query for the whole page (`brandNames()`), and
+`CategoryReviewCard` shows it (or "no brand") under the raw text. Asked for
+by the user while reviewing: product words alone are ambiguous ("ЕТИ ЏИН" is
+an Eti biscuit, not gin), and the brand settles most of them.
+
 **No polymorphic FK, by design — same shape `IBrandProduct`/
 `getBrandProducts()` already established for "this row might live in
 either structured-catalog table."** `category_review_candidates.productId`
