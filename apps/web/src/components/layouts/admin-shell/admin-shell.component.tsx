@@ -28,6 +28,15 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
           <Link href="/admin/brands" className="text-slate hover:text-foreground">
             Brands
           </Link>
+          <Link href="/admin/manufacturers" className="text-slate hover:text-foreground">
+            Manufacturers
+          </Link>
+          <Link href="/admin/resolve" className="text-slate hover:text-foreground">
+            Resolve
+          </Link>
+          <Link href="/admin/chains" className="text-slate hover:text-foreground">
+            Chains
+          </Link>
         </nav>
       </header>
       <main className={`mx-auto px-6 py-8 sm:px-10 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>{children}</main>

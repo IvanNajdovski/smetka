@@ -43,7 +43,7 @@ def detect_watermark(image_bytes: bytes, mime_type: str) -> bool:
     b64 = base64.b64encode(image_bytes).decode()
     resp = _post_with_retry(
         GEMINI_URL.format(model=GEMINI_MODEL),
-        params={"key": _require_gemini_key()},
+        headers={"x-goog-api-key": _require_gemini_key()},  # header, not ?key= — the URL (and its key) is printed in every HTTP error
         json={
             "contents": [
                 {
@@ -74,11 +74,6 @@ def rows_with_images(conn, brand_name: str) -> list[tuple[str, str, str, str]]:
             (bid,),
         )
         rows = [(str(rid), "silver_products", text, url) for rid, text, url in cur.fetchall()]
-        cur.execute(
-            "select id, canonical_name, image_url from catalog_products where brand_id = %s and image_url is not null",
-            (bid,),
-        )
-        rows += [(str(rid), "catalog_products", text, url) for rid, text, url in cur.fetchall()]
     return rows
 
 

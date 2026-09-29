@@ -75,3 +75,9 @@ __pycache__/
 # manually-uploaded brand logo images - see services/api/src/main.ts's
 # static-serving setup and catalog-admin's brand upload endpoint
 /data/uploads
+
+# gold_products images sourced from external retailers during manual/LLM
+# image-matching passes - downloaded locally first, then uploaded to
+# Cloudflare R2 by upload_gold_images_to_r2.py once credentials exist, see
+# services/ingest/CLAUDE.md
+/data/gold_product_images

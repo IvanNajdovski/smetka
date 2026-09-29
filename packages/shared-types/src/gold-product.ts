@@ -1,0 +1,73 @@
+import type { SaleTypeEnum } from './product';
+
+/** the GOLD layer's canonical, cross-chain-matched product — what a user
+ *  actually compares prices against. See root CLAUDE.md's medallion-
+ *  architecture note and services/api's schema.ts for the full reasoning:
+ *  silver_products is validated PER-CHAIN data, deliberately not matched
+ *  across chains; this is the layer that does that matching. */
+export interface IGoldProduct {
+  id: string;
+  brand?: string;
+  brandId?: string;
+  /** native-language (Macedonian Cyrillic) name — this is the North
+   *  Macedonia market, never translated. */
+  canonicalName: string;
+  canonicalNameEn?: string;
+  categoryId?: string;
+  variant?: string;
+  sizeValue?: number;
+  sizeUnit?: string;
+  unitType?: string;
+  packageSize: number;
+  /** inherited from its member silver_products rows when they agree — see
+   *  SaleTypeEnum's own comment. */
+  saleType: SaleTypeEnum;
+  barcode?: string;
+  imageUrl?: string;
+  /** how many silver_products rows (across chains) this gold product
+   *  currently aggregates — for admin triage, not persisted on the row
+   *  itself. */
+  memberCount: number;
+}
+
+/** one silver_products row linked to a gold product — the relation
+ *  table's own row, hydrated with enough of the member's own data
+ *  (raw text, chain) for an admin to judge whether the match is right,
+ *  same "the raw text is what a reviewer actually needs" reasoning
+ *  IProductAliasSummary/IBrandProduct already document. */
+export interface IGoldProductMember {
+  id: string;
+  silverProductId: string;
+  rawString: string;
+  chainSlug: string;
+  /** this member's OWN latest observed price (not the gold product's
+   *  aggregate) — lets an admin compare per-chain prices side by side,
+   *  same reasoning IProductAliasSummary.price documents. null if never
+   *  observed. */
+  price: string | null;
+  confidence: number;
+  source: string;
+}
+
+/** a gold product hydrated with its members and latest observed price —
+ *  the Catalog admin page's per-row shape. */
+export interface IGoldProductWithMembers extends IGoldProduct {
+  members: IGoldProductMember[];
+  price: string | null;
+}
+
+/** GET /admin/catalog/categories/:id/suggestions' response shape for the
+ *  GOLD layer — a gold product NOT currently in the category, suggested
+ *  because it's textually close to one that IS. Mirrors ICategorySuggestion. */
+export interface IGoldCategorySuggestion {
+  product: IGoldProductWithMembers;
+  matchedProduct: IGoldProduct;
+  score: number;
+}
+
+/** GET /admin/catalog/products/:id/similar's response shape for the GOLD
+ *  layer — mirrors ISimilarProduct. */
+export interface ISimilarGoldProduct {
+  product: IGoldProductWithMembers;
+  score: number;
+}

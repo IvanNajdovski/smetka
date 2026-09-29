@@ -1,6 +1,6 @@
-import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 
-import { MergeCandidateStatusEnum } from '@smetka/shared-types';
+import { CategoryReviewKindEnum, MergeCandidateStatusEnum } from '@smetka/shared-types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -13,8 +13,17 @@ export class CategoryReviewController {
   constructor(private readonly categoryReviewService: CategoryReviewService) {}
 
   @Get()
-  async list(@Query('status') status?: MergeCandidateStatusEnum) {
-    return this.categoryReviewService.list(status);
+  async list(@Query('status') status?: MergeCandidateStatusEnum, @Query('kind') kind?: CategoryReviewKindEnum) {
+    return this.categoryReviewService.list(status, kind);
+  }
+
+  /** declared before ':id/approve' so "bulk-approve" is never read as an id */
+  @Post('bulk-approve')
+  async bulkApprove(@CurrentUser() user: IAuthenticatedUser, @Body() body: { kind?: CategoryReviewKindEnum }) {
+    if (!body?.kind || !Object.values(CategoryReviewKindEnum).includes(body.kind)) {
+      throw new BadRequestException('kind is required');
+    }
+    return this.categoryReviewService.bulkApprove(body.kind, user.sub);
   }
 
   @Post(':id/approve')

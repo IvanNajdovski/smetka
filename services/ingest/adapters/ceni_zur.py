@@ -1,11 +1,15 @@
 """Shared helper for chains hosted on ceni.zur.mk (WordPress/Elementor) —
 confirmed live 2026-08-29 to host at least Zurmarket (its own site root) and
-Dim/ДИМ Маркети (`/dim/` — also what spar.mk fully redirects to; Spar and
-Dim are the same operator/site, not two chains to build separately, so
-there is no adapters/spar.py). Not the same vendor as proverkanaceni.mk (see
+Dim/ДИМ Маркети (`/dim/`). Not the same vendor as proverkanaceni.mk (see
 adapters/stokomak.py/adapters/zito.py) — different domain, different
 response shape (an HTML fragment embedded in JSON here, not a raw HTML
 table page).
+
+Spar is NOT covered by this platform, despite spar.mk's marketing site
+redirecting to dim.mk (same operator) — its real product/price data lives
+on a completely separate, live API (api.prod.spar.mk). See
+adapters/spar.py's own module docstring; this file used to (wrongly) claim
+Spar and Dim were the same chain, before that was found to be false.
 
 Each chain has its own WordPress admin-ajax `action` name
 (`load_prices_data` for Zurmarket, `load_dimceni_prices_data` for Dim —

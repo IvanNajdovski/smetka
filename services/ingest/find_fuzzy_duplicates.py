@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
-"""Finds NEAR-duplicate (not exact-text) single-chain products within the
-same (category, unitType, size, packCount) block, and queues each pair as a
-`merge_candidates` row (source='fuzzy_suggestion') for a human admin to
-review — never merges anything itself.
+"""Finds NEAR-duplicate (not exact-text) single-chain gold_products within
+the same (category, unitType, size, packageSize) block, and queues each
+pair as a `gold_merge_candidates` row (source='fuzzy_suggestion') for a
+human admin to review — never merges anything itself.
+
+Gold-layer port, 2026-09-19, of the original products/product_aliases-based
+version — see services/ingest/CLAUDE.md's "products/productAliases
+retired" note. Same detection logic, just targeting gold_products (via
+build_gold_products.py's single_chain_gold_products()/
+group_merge_candidates(), the gold-layer equivalents of the old
+llm_match.py functions this file used to import) and
+gold_merge_candidates/gold_merge_candidate_members instead of the old
+tables.
 
 This is the resurrection of a fuzzy-similarity pre-filter built earlier
 this session for cross_chain_merge()'s AUTO-merge path, then fully
@@ -13,15 +22,15 @@ AUTO-merging without a human in the loop — since a human now reviews every
 suggestion here (see services/api's merge-review module), the same scoring
 approach is safe to reuse, just as a suggestion, not a decision.
 
-Threshold is deliberately set ABOVE llm_match.py's own
-STRAGGLER_FUZZY_MERGE_THRESHOLD (92) even though this reuses the exact same
-rapidfuzz.fuzz.token_sort_ratio scorer: that constant's 92 is proven safe
-under a NARROWER block (find_fuzzy_candidate() also blocks by the chain's
-own raw description text) — this scan uses the same broad (category, size)
-blocking group_merge_candidates()/cross_chain_merge() do, the exact scope
-92 was already proven UNSAFE at, live, this session. FUZZY_SUGGEST_
-THRESHOLD=95 is a deliberately higher bar to compensate for that looser
-blocking.
+Threshold is deliberately set ABOVE the STRAGGLER_FUZZY_MERGE_THRESHOLD
+(92) a narrower, differently-blocked safety net elsewhere in this pipeline
+uses, even though this reuses the exact same rapidfuzz.fuzz.token_sort_ratio
+scorer: that narrower threshold is proven safe under a much tighter block
+(also blocked by the chain's own raw description text) — this scan uses
+the same broad (category, size) blocking group_merge_candidates() does,
+the exact scope 92 was already proven UNSAFE at, live, this session.
+FUZZY_SUGGEST_THRESHOLD=95 is a deliberately higher bar to compensate for
+that looser blocking.
 
 Pairwise, not transitive: each qualifying PAIR (score in
 [FUZZY_SUGGEST_THRESHOLD, 100)) becomes its own 2-member candidate, rather
@@ -51,8 +60,8 @@ import re
 from rapidfuzz import fuzz
 
 import db
-from find_exact_duplicates import already_queued
-from llm_match import group_merge_candidates, single_chain_products
+from build_gold_products import group_merge_candidates, single_chain_gold_products
+from find_exact_duplicates import already_queued, member_chain_slugs
 
 FUZZY_SUGGEST_THRESHOLD = 95
 
@@ -95,7 +104,7 @@ MAX_BLOCK_SIZE = 300
 
 
 def find_fuzzy_pairs(rows: list[tuple]) -> tuple[list[tuple], int]:
-    """Within each (category, unitType, size, packCount) block, returns
+    """Within each (category, unitType, size, packageSize) block, returns
     [(row_a, row_b, score), ...] for every pair scoring in
     [FUZZY_SUGGEST_THRESHOLD, 100) — excludes exact-text matches (100),
     already find_exact_duplicates.py's job. Also returns how many
@@ -128,50 +137,47 @@ def find_fuzzy_pairs(rows: list[tuple]) -> tuple[list[tuple], int]:
     return pairs, oversized_skipped
 
 
-def enqueue_candidate(conn, product_ids: list[str], score: float) -> None:
+def enqueue_candidate(conn, gold_product_ids: list[str], score: float) -> None:
     row = conn.execute(
-        "insert into merge_candidates (source, status, score) values ('fuzzy_suggestion', 'pending', %s) returning id",
+        "insert into gold_merge_candidates (source, status, score) values ('fuzzy_suggestion', 'pending', %s) returning id",
         (score,),
     ).fetchone()
     candidate_id = row[0]
-    for pid in product_ids:
+    for gid in gold_product_ids:
         conn.execute(
-            "insert into merge_candidate_members (merge_candidate_id, product_id) values (%s, %s)",
-            (candidate_id, pid),
+            "insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id) values (%s, %s)",
+            (candidate_id, gid),
         )
     conn.commit()
 
 
 def run(like: str | None = None, dry_run: bool = False) -> None:
     with db.connect() as conn:
-        rows = single_chain_products(conn, like)
-        print(f"{len(rows)} single-chain product(s) to check")
+        rows = single_chain_gold_products(conn, like)
+        print(f"{len(rows)} single-chain gold product(s) to check")
         pairs, oversized_skipped = find_fuzzy_pairs(rows)
         print(
             f"{len(pairs)} fuzzy-duplicate pair(s) found (score >= {FUZZY_SUGGEST_THRESHOLD}), "
             f"{oversized_skipped} oversized block(s) skipped (> {MAX_BLOCK_SIZE} members)\n"
         )
 
-        chain_slugs = {str(r[0]): r[1] for r in conn.execute("select id, slug from chains").fetchall()}
-
         queued = skipped = 0
         for a, b, score in pairs:
-            product_ids = [str(a[0]), str(b[0])]
+            gold_product_ids = [str(a[0]), str(b[0])]
 
             if dry_run:
-                chains_ab = sorted(
-                    {chain_slugs.get(str(a[7]), str(a[7])), chain_slugs.get(str(b[7]), str(b[7]))}
-                )
+                chains_by_id = member_chain_slugs(conn, gold_product_ids)
+                chains_ab = sorted({slug for slugs in chains_by_id.values() for slug in slugs})
                 print(f'{score:.0f}  "{a[1]}"  <->  "{b[1]}"  chains: {chains_ab}')
-                for pid in product_ids:
-                    print(f"    id={pid}")
+                for gid in gold_product_ids:
+                    print(f"    id={gid}")
                 continue
 
-            if already_queued(conn, product_ids):
+            if already_queued(conn, gold_product_ids):
                 skipped += 1
                 continue
 
-            enqueue_candidate(conn, product_ids, score)
+            enqueue_candidate(conn, gold_product_ids, score)
             queued += 1
             print(f'queued ({score:.0f}) "{a[1]}"  <->  "{b[1]}"')
 

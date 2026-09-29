@@ -9,19 +9,27 @@ import { Cron } from '@nestjs/schedule';
 
 /**
  * Spawns services/ingest's own scripts on a schedule — this is the ONLY
- * thing this module does; all real pipeline logic (archiving, parsing,
- * LLM matching/categorization/audits) stays in Python, in services/ingest,
- * completely unaware NestJS is the one calling it now. Replaces the plain
- * OS crontab this repo ran with briefly (2026-08-31) once it was decided
- * the backend, not the host machine, should own scheduling once deployed —
- * see services/ingest/README.md's "Automation" section for the history and
- * why the two jobs stay on separate schedules rather than one combined run.
+ * thing this module does; all real pipeline logic (archiving, parsing)
+ * stays in Python, in services/ingest, completely unaware NestJS is the
+ * one calling it now. Replaces the plain OS crontab this repo ran with
+ * briefly (2026-08-31) once it was decided the backend, not the host
+ * machine, should own scheduling once deployed — see
+ * services/ingest/README.md's "Automation" section for the history.
+ *
+ * A THIRD job, `run_llm_pipeline.py` (LLM matching/categorization/audits
+ * against the old products/product_aliases tables), used to run here at
+ * 12:00 — retired 2026-09-19 alongside those tables, see
+ * services/ingest/CLAUDE.md's "products/productAliases retired" note.
+ * The silver/gold pipeline's own scripts (build_silver_products.py,
+ * build_gold_products.py) are deliberately NOT scheduled here yet — the
+ * user's own framing is a chain-by-chain, deliberately-paced rollout, not
+ * a blind nightly cron that would burn LLM quota against every chain at
+ * once. Add a real schedule once that pacing is actually decided.
  */
 @Injectable()
 export class IngestSchedulerService {
   private readonly logger = new Logger(IngestSchedulerService.name);
   private dailyRunning = false;
-  private llmPipelineRunning = false;
   private rsDailyRunning = false;
 
   constructor(private readonly config: ConfigService) {}
@@ -40,25 +48,6 @@ export class IngestSchedulerService {
       await this.runScript('run_daily.py', 'run_daily.log');
     } finally {
       this.dailyRunning = false;
-    }
-  }
-
-  // 12:00 — 90 minutes after the daily job, giving archive+parse room to
-  // finish first. Costs real LLM API quota/time (can run for hours) — see
-  // run_llm_pipeline.py's own docstring for why every step inside it is
-  // independently resumable, so a run cut short by quota or a crash here
-  // just means less progress, never lost work.
-  @Cron('0 12 * * *', { name: 'ingest-run-llm-pipeline' })
-  async runLlmPipeline(): Promise<void> {
-    if (this.llmPipelineRunning) {
-      this.logger.warn('run_llm_pipeline.py already in progress — skipping this trigger');
-      return;
-    }
-    this.llmPipelineRunning = true;
-    try {
-      await this.runScript('run_llm_pipeline.py', 'run_llm_pipeline.log');
-    } finally {
-      this.llmPipelineRunning = false;
     }
   }
 
@@ -102,7 +91,12 @@ export class IngestSchedulerService {
 
     this.logger.log(`starting ${script} (cwd=${ingestDir})`);
     await new Promise<void>((resolvePromise) => {
-      const child = spawn(uvBin, ['run', script], { cwd: ingestDir });
+      // SMETKA_ACTOR makes services/ingest's db.connect() record the ingest
+      // scheduler system user (not Claude Code) as created_by/updated_by
+      const child = spawn(uvBin, ['run', script], {
+        cwd: ingestDir,
+        env: { ...process.env, SMETKA_ACTOR: 'ingest-scheduler' },
+      });
       child.stdout.pipe(out, { end: false });
       child.stderr.pipe(out, { end: false });
       child.on('close', (code) => {

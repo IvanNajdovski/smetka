@@ -19,34 +19,60 @@ export interface IBrand {
    *  products — only ever populated for brands that already have
    *  websiteUrl set, same "don't guess" discipline as logoUrl/imageUrl. */
   description?: string;
+  /** free-form manual admin annotation — always human-written, distinct
+   *  from `description` (always LLM-generated). Records findings a
+   *  structured field can't capture, e.g. "confirmed real brand, no
+   *  official website exists" — so a later pass doesn't re-investigate
+   *  the same brand from scratch. */
+  notes?: string;
   /** manual admin flag — set when reviewing this brand's website/images
    *  and noticing a linked product looks like it doesn't actually belong
    *  (see getBrandProducts()); doesn't itself change any product, just
    *  marks the brand for a later look. */
   checkRelatedProducts: boolean;
-  /** count of catalog_products + silver_products rows using this brand —
-   *  for sorting/triage in the admin Brands page, not persisted on the
-   *  brand itself. */
+  /** the company that makes this brand (see IManufacturer) — unset for
+   *  most brands until an admin fills it in. */
+  manufacturerId?: string;
+  manufacturerName?: string;
+  /** store brand: the chain this brand is the own label of (KAM's "Spirit
+   *  One"). Set only from the chain's own statements, never inferred from a
+   *  brand selling at one chain only. manufacturerId stays unset for these. */
+  privateLabelChainId?: string;
+  privateLabelChainName?: string;
+  /** count of silver_products rows using this brand — for sorting/triage
+   *  in the admin Brands page, not persisted on the brand itself. */
   productCount: number;
 }
 
-/** one product linked to a brand, for the admin Brands page's per-brand
- *  product list — deliberately a lightweight, display-only shape (not the
- *  full IProduct/IProductWithAliases hydration used elsewhere), since this
- *  spans TWO source tables that don't share a row shape: `source`
- *  distinguishes which. `catalog_products` rows have no raw chain string of
- *  their own (canonicalName is the closest thing); `silver_products` rows
- *  keep both their own canonicalName AND the original per-chain rawString,
- *  which is often the more informative field for spotting a wrongly-merged
- *  brand — see the root CLAUDE.md's medallion-architecture note for why
- *  these two tables coexist. */
+/** one silver_products row linked to a brand, for the admin Brands page's
+ *  per-brand product list — deliberately a lightweight, display-only shape
+ *  (not the full IGoldProductWithMembers hydration used elsewhere), since
+ *  this exists purely so an admin can eyeball "does this brand's product
+ *  list make sense" before merging. Keeps both canonicalName AND the
+ *  original per-chain rawString, since the raw text is often the more
+ *  informative field for spotting a wrongly-merged brand. */
 export interface IBrandProduct {
   id: string;
-  source: 'catalog' | 'silver';
   canonicalName: string;
-  /** silver_products only — the original per-chain listing text. */
-  rawString?: string;
-  /** silver_products only — which chain this row came from. */
-  chainSlug?: string;
+  rawString: string;
+  chainSlug: string;
   categoryName?: string;
+}
+
+/** the company behind one or more brands — Pomurske mlekarne makes
+ *  "Livada", Podravka makes "Lino" and "Vegeta". Deliberately NOT a brand
+ *  row: many makers never appear on a pack, and brands is the list the
+ *  ingest brand matcher trusts. Mirrors services/api's `manufacturers`. */
+export interface IManufacturer {
+  id: string;
+  name: string;
+  nameEn?: string;
+  country?: string;
+  websiteUrl?: string;
+  logoUrl?: string;
+  /** GS1 company prefix — the start of this maker's barcodes */
+  gs1Prefix?: string;
+  notes?: string;
+  /** count of brands linked to this manufacturer, for the admin list */
+  brandCount: number;
 }

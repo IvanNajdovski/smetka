@@ -3,8 +3,8 @@
 Generalized version of match_fino_images.py's approach — scrapes EVERY
 brand with a real `websiteUrl` (30 as of 2026-09-06, mostly manufacturer
 sites: Nivea, Dove, Milka, Colgate, Nescafé, plus several MK-local ones)
-and LLM-matches its product listings against that brand's silver_products/
-catalog_products rows, same as the Fino pilot.
+and LLM-matches its product listings against that brand's silver_products
+rows, same as the Fino pilot.
 
 Deliberately NOT per-site-tuned regexes like match_fino_images.py's —
 30 different sites cannot each get hand-written scraping code in one
@@ -220,19 +220,14 @@ def scrape_brand_catalog(page: Page, base_url: str) -> list[dict]:
 
 
 def target_rows(conn, brand_id: str) -> list[tuple[str, str, str]]:
-    """[(id, table, text), ...] — every silver_products/catalog_products
-    row for this brand with no image yet."""
+    """[(id, table, text), ...] — every silver_products row for this brand
+    with no image yet (catalog_products was dropped 2026-09-15)."""
     with conn.cursor() as cur:
         cur.execute(
             "select id, raw_string from silver_products where brand_id = %s and image_url is null",
             (brand_id,),
         )
         rows = [(str(rid), "silver_products", raw) for rid, raw in cur.fetchall()]
-        cur.execute(
-            "select id, canonical_name from catalog_products where brand_id = %s and image_url is null",
-            (brand_id,),
-        )
-        rows += [(str(rid), "catalog_products", name) for rid, name in cur.fetchall()]
     return rows
 
 

@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/indicators/status-badge/status-badge.c
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
+import { CATEGORY_REVIEW_KIND_LABELS } from './category-review-card.constants';
 import type { ICategoryReviewCardProps } from './category-review-card.types';
 
 // One flagged listing + one suggested replacement category — simpler than
@@ -28,14 +29,14 @@ export const CategoryReviewCard = ({ candidate }: ICategoryReviewCardProps) => {
     <div className="rounded-lg border border-ink-2/10 bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs uppercase tracking-wide text-slate">
-          {candidate.productTable.replace(/_/g, ' ')}
+          {CATEGORY_REVIEW_KIND_LABELS[candidate.kind]}
         </span>
         <StatusBadge status={candidate.status} />
       </div>
 
       <div className="text-sm">
         <span className="font-medium text-foreground">{candidate.rawText}</span>
-        <div className="mt-2 flex items-center gap-2 text-xs">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-md border border-danger/30 bg-danger/10 px-2 py-1 text-danger">
             {candidate.currentCategoryPath}
           </span>

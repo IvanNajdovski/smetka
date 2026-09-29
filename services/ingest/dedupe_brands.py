@@ -95,8 +95,6 @@ def find_conflict_groups(conn) -> list[dict]:
                     (bid,),
                 )
                 examples = [r[0] for r in cur.fetchall()]
-                cur.execute("select count(*) from catalog_products where brand_id = %s", (bid,))
-                catalog_count = cur.fetchone()[0]
                 cur.execute("select count(*) from silver_products where brand_id = %s", (bid,))
                 silver_count = cur.fetchone()[0]
                 entities.append(
@@ -104,7 +102,6 @@ def find_conflict_groups(conn) -> list[dict]:
                         "brand_id": str(bid),
                         "canonical_name": canonical_name,
                         "examples": examples,
-                        "catalog_count": catalog_count,
                         "silver_count": silver_count,
                     }
                 )
@@ -138,7 +135,6 @@ def parse_response(text: str) -> dict[int, tuple[bool, str | None]]:
 
 def merge_brand(conn, winner_id: str, loser_id: str, canonical_name: str | None) -> None:
     with conn.cursor() as cur:
-        cur.execute("update catalog_products set brand_id = %s where brand_id = %s", (winner_id, loser_id))
         cur.execute("update silver_products set brand_id = %s where brand_id = %s", (winner_id, loser_id))
         # repoint the loser's aliases too, then drop conflicts with an
         # alias text the winner already has (raw_text is globally unique)
@@ -188,14 +184,11 @@ def run(provider: str, dry_run: bool) -> None:
             if not same_brand:
                 kept_separate += 1
                 continue
-            # winner = whichever entity has more real usage (silver_products
-            # first, since that's the live pipeline; catalog_products as
-            # tie-break) — not just "first in the list", so the surviving
-            # row is the one actually referenced by data.
+            # winner = whichever entity has more real silver_products usage
+            # — not just "first in the list", so the surviving row is the
+            # one actually referenced by data.
             a, b = entities
-            a_weight = (a["silver_count"], a["catalog_count"])
-            b_weight = (b["silver_count"], b["catalog_count"])
-            winner, loser = (a, b) if a_weight >= b_weight else (b, a)
+            winner, loser = (a, b) if a["silver_count"] >= b["silver_count"] else (b, a)
             print(
                 f"  GROUP {i} ({g['norm']!r}): merging {loser['canonical_name']!r} -> "
                 f"{winner['canonical_name']!r}"

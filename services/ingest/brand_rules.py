@@ -1,0 +1,108 @@
+"""Product-level brand overrides applied after the brand_aliases lookup.
+
+brand_aliases maps a raw brand string to exactly one brand, but a few raw
+strings genuinely belong to two brands depending on the product. Found
+2026-09-28 during the manual brand clean-up:
+
+- "МАКС" on dry goods at Ramstore (pepper, beans, semolina, gelatine…)
+  is a food packing line, not MAX bicycles/small appliances
+  (max.com.mk).
+- "ГРАНДЕ" is KAM's wine; the pasta at Vero/Ramstore is a different
+  Grande (split 2026-09-29).
+- "РИО" is KAM's drinks/syrups line; "РИО КУБАНИТА"/coffee is Rio Caffe and
+  "РИО ТУНА" is Rio Mare (split 2026-09-29).
+- "ТВИНС" is Velmar Foods' frozen pizza/пирошки/sandwich line; plain cheese
+  sold as Twins is another maker (Velmar's catalogue has none) — but
+  пирошки/pizza *with* cheese stay Twins; fresh pastry sheets, banica and
+  the lemon roll are a third Twins (split 2026-09-29).
+- "GOLD" is Gold coffee (cappuccino) and a separate frozen-chicken line;
+  "LUKS"/"LUKSI" is Unilever Lux shower gel and a separate paper-goods
+  brand (split 2026-09-29).
+- "FIT" is a cereal brand, Penti's FIT tights line, and a cigarette brand
+  (split 2026-09-29).
+
+Each rule: (brand the alias resolved to, regex on the raw product string,
+brand to use instead) — brands are named by `canonical_name_en`, which is
+stable across the Cyrillic `canonical_name` renames. A rule only fires
+when the alias lookup already landed on the `from` brand, so it can never
+brand an otherwise unbranded row.
+"""
+
+import re
+
+BRAND_RULES: list[tuple[str, str, str]] = [
+    (
+        "Max",
+        r"^(?!.*(апарат|aparat)).*(бибер|biber|грав|grav|гриз|griz|пире во|презла|prezla|сода|soda|желатин|"
+        r"želatin|лимонтус|limontus|ванилин|vanilin|винобран|vinobran|конзерванс|кокос|kokos|сусам|susam|"
+        r"грозје|palent|палента|нишесте|шекер|шеќер|лук во|ловоров|леќа|пипер|seme|семе)",
+        "Max (food)",
+    ),
+    (
+        "Grande",
+        r"тестенин|testenin|фиде|fide|шпагет|špaget|spaget|макарон|makaron|навиханчки|перешники|дурум|durum",
+        "Grande (pasta)",
+    ),
+    ("Rio", r"кафе|kafe|caffe|кубанита|kubanita", "Rio Caffe"),
+    ("Rio", r"туна|tuna", "Rio Mare"),
+    (
+        "Twins",
+        r"^(?!.*(пирошк|piroшk|pirošk|пица|pica|баница|banica|сендвич|пита|pita)).*"
+        r"(сирење|sirewe|sirenje|едамер|edamer|гауда|gauda|кашкавал|kaшkaval|kaškaval)",
+        "Twins (cheese)",
+    ),
+    ("Twins", r"кори за|kori za|ролат|rolat|баница|banica", "Twins (pastry)"),
+    ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер", "Gold (poultry)"),
+    ("Lux", r"luksi|лукси", "Luksi"),
+    ("Fit", r"хулахоп|hulahop|penti|пенти", "Penti"),
+    ("Fit", r"цигар|cigar|регулар|regular|тутун|tutun", "Fit (cigarettes)"),
+]
+
+_COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
+
+
+def apply_brand_rules(conn, raw_string: str, brand_id: str | None) -> str | None:
+    """Return the brand_id to store for this product — `brand_id` unchanged
+    unless a rule for that brand matches `raw_string`."""
+    if not brand_id:
+        return brand_id
+    with conn.cursor() as cur:
+        cur.execute("select canonical_name_en from brands where id = %s", (brand_id,))
+        row = cur.fetchone()
+        if not row:
+            return brand_id
+        for frm, rx, to in _COMPILED:
+            if row[0] == frm and rx.search(raw_string):
+                cur.execute("select id from brands where canonical_name_en = %s", (to,))
+                target = cur.fetchone()
+                if target:
+                    return str(target[0])
+    return brand_id
+
+
+# --- blocked names for model-proposed NEW brands ---------------------------
+# A resolve step that creates a brand from a model answer re-created ~60 junk
+# "brands" on 2026-09-28 (Ouzo, Premium, Vkusno, "М", Toscana…) right after a
+# manual clean-up had removed them. data/blocked_brand_names.txt holds the
+# reviewed junk list + generic words; a proposed name matching it (or a
+# 1-character name) is treated as "not a brand" instead of minting a row.
+from pathlib import Path
+
+_BLOCKED_FILE = Path(__file__).resolve().parent / "data" / "blocked_brand_names.txt"
+_blocked: set[str] | None = None
+
+
+def _norm(name: str) -> str:
+    from categorize import _script_normalize
+    return " ".join(_script_normalize(name).split())
+
+
+def is_blocked_brand_name(name: str | None) -> bool:
+    global _blocked
+    if not name:
+        return True
+    if _blocked is None:
+        lines = _BLOCKED_FILE.read_text().splitlines() if _BLOCKED_FILE.exists() else []
+        _blocked = {_norm(l) for l in lines if l.strip() and not l.startswith("#")}
+    n = _norm(name)
+    return len(n.replace(" ", "")) <= 1 or n in _blocked

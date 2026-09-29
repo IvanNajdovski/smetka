@@ -6,22 +6,31 @@ import type { FastifyRequest } from 'fastify';
 import {
   assignCategorySchema,
   attachAliasSchema,
+  createBrandSchema,
+  createManufacturerSchema,
   mergeBrandsSchema,
   mergeProductsSchema,
+  resolveBrandSchema,
+  setSaleTypeSchema,
   updateBrandSchema,
+  updateManufacturerSchema,
 } from '@smetka/validation';
 import type {
   TAssignCategoryInput,
   TAttachAliasInput,
+  TCreateBrandInput,
+  TCreateManufacturerInput,
   TMergeBrandsInput,
   TMergeProductsInput,
+  TResolveBrandInput,
+  TSetSaleTypeInput,
   TUpdateBrandInput,
+  TUpdateManufacturerInput,
 } from '@smetka/validation';
 import { ALLOWED_IMAGE_MIME_TYPES, saveResizedImage, saveSanitizedSvg } from '../../common/storage/image-storage.helpers.js';
-import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
-import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { JwtAuthGuard, type IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { CatalogAdminService } from './catalog-admin.service.js';
 
@@ -44,14 +53,17 @@ export class CatalogAdminController {
     return this.catalogAdminService.listCategories();
   }
 
+  // Catalog page routes — GOLD layer (silver_products/gold_products), not
+  // the old products/productAliases tables. See CatalogAdminService's own
+  // "GOLD layer" section comment for the full reasoning and what changed.
   @Get('categories/:id/suggestions')
   async categorySuggestions(@Param('id') id: string, @Query('limit') limit?: string) {
-    return this.catalogAdminService.categorySuggestions(id, limit ? Number(limit) : undefined);
+    return this.catalogAdminService.goldCategorySuggestions(id, limit ? Number(limit) : undefined);
   }
 
   @Get('products/:id/similar')
   async similarProducts(@Param('id') id: string, @Query('limit') limit?: string) {
-    return this.catalogAdminService.similarProducts(id, limit ? Number(limit) : undefined);
+    return this.catalogAdminService.similarGoldProducts(id, limit ? Number(limit) : undefined);
   }
 
   @Get('products')
@@ -64,7 +76,7 @@ export class CatalogAdminController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
-    return this.catalogAdminService.listProducts({
+    return this.catalogAdminService.listGoldProducts({
       categoryId,
       subcategoryIds: subcategoryIds ? subcategoryIds.split(',').filter(Boolean) : undefined,
       search,
@@ -81,12 +93,15 @@ export class CatalogAdminController {
     @Query('search') search?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.catalogAdminService.searchUnmatched({ chainId, search, limit: limit ? Number(limit) : undefined });
+    return this.catalogAdminService.searchUnmatchedSilver({ chainId, search, limit: limit ? Number(limit) : undefined });
   }
 
+  // route params stay named productId/aliasId for URL/frontend compat —
+  // they now address a gold_products id and a silver_products_gold_product
+  // member id respectively.
   @Delete('products/:productId/aliases/:aliasId')
   async removeAlias(@Param('productId') productId: string, @Param('aliasId') aliasId: string) {
-    return this.catalogAdminService.removeAlias(productId, aliasId);
+    return this.catalogAdminService.removeGoldMember(productId, aliasId);
   }
 
   @Post('products/:productId/aliases')
@@ -94,15 +109,15 @@ export class CatalogAdminController {
     @Param('productId') productId: string,
     @Body(new ZodValidationPipe(attachAliasSchema)) body: TAttachAliasInput,
   ) {
-    return this.catalogAdminService.attachAlias(productId, body);
+    return this.catalogAdminService.attachGoldMember(productId, body);
   }
 
+  // no merge-candidates-style audit trail for gold merges — see
+  // CatalogAdminService.mergeGoldProducts' own docstring for why.
   @Post('products/merge')
-  async mergeProducts(
-    @CurrentUser() user: IAuthenticatedUser,
-    @Body(new ZodValidationPipe(mergeProductsSchema)) body: TMergeProductsInput,
-  ) {
-    return this.catalogAdminService.mergeAdHoc(body.keeperProductId, body.memberProductIds, user.sub);
+  async mergeProducts(@Body(new ZodValidationPipe(mergeProductsSchema)) body: TMergeProductsInput) {
+    await this.catalogAdminService.mergeGoldProducts(body.keeperProductId, body.memberProductIds);
+    return { keeperProductId: body.keeperProductId };
   }
 
   @Patch('products/:id/category')
@@ -110,7 +125,47 @@ export class CatalogAdminController {
     @Param('id') id: string,
     @Body(new ZodValidationPipe(assignCategorySchema)) body: TAssignCategoryInput,
   ) {
-    return this.catalogAdminService.assignCategory(id, body.categoryId);
+    return this.catalogAdminService.assignGoldCategory(id, body.categoryId);
+  }
+
+  // the resolution queue (brandStatus/saleType undetermined rows) — see
+  // CatalogAdminService.listUnresolvedProducts' own docstring for why
+  // `kind` picks one axis at a time rather than listing both together.
+  @Get('products/unresolved')
+  async listUnresolvedProducts(
+    @Query('kind') kind: 'brand' | 'saleType' = 'brand',
+    @Query('categoryId') categoryId?: string,
+    @Query('chainId') chainId?: string,
+    @Query('search') search?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.catalogAdminService.listUnresolvedProducts({
+      kind,
+      categoryId,
+      chainId,
+      search,
+      limit: limit ? Number(limit) : undefined,
+      offset: offset ? Number(offset) : undefined,
+    });
+  }
+
+  @Post('products/:id/resolve-brand')
+  async resolveBrand(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(resolveBrandSchema)) body: TResolveBrandInput,
+  ) {
+    return this.catalogAdminService.resolveBrand(id, body, user.sub);
+  }
+
+  @Patch('products/:id/sale-type')
+  async setSaleType(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setSaleTypeSchema)) body: TSetSaleTypeInput,
+  ) {
+    return this.catalogAdminService.setSaleType(id, body.saleType, user.sub);
   }
 
   @Get('brands')
@@ -166,8 +221,47 @@ export class CatalogAdminController {
   }
 
   @Post('brands/merge')
-  async mergeBrands(@Body(new ZodValidationPipe(mergeBrandsSchema)) body: TMergeBrandsInput) {
-    return this.catalogAdminService.mergeBrands(body.keeperBrandId, body.memberBrandIds);
+  async mergeBrands(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Body(new ZodValidationPipe(mergeBrandsSchema)) body: TMergeBrandsInput,
+  ) {
+    return this.catalogAdminService.mergeBrands(body.keeperBrandId, body.memberBrandIds, user.sub);
+  }
+
+  @Get('manufacturers')
+  async listManufacturers(
+    @Query('search') search?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.catalogAdminService.listManufacturers({
+      search: search || undefined,
+      limit: limit ? Number(limit) : undefined,
+      offset: offset ? Number(offset) : undefined,
+    });
+  }
+
+  @Post('manufacturers')
+  async createManufacturer(@Body(new ZodValidationPipe(createManufacturerSchema)) body: TCreateManufacturerInput) {
+    return this.catalogAdminService.createManufacturer(body);
+  }
+
+  @Patch('manufacturers/:id')
+  async updateManufacturer(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateManufacturerSchema)) body: TUpdateManufacturerInput,
+  ) {
+    return this.catalogAdminService.updateManufacturer(id, body);
+  }
+
+  @Get('manufacturers/:id/brands')
+  async manufacturerBrands(@Param('id') id: string) {
+    return this.catalogAdminService.getManufacturerBrands(id);
+  }
+
+  @Post('brands')
+  async createBrand(@Body(new ZodValidationPipe(createBrandSchema)) body: TCreateBrandInput) {
+    return this.catalogAdminService.createBrand(body);
   }
 
   // @fastify/multipart is registered globally in main.ts — NestJS's own

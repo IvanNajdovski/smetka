@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
-from parsers import dim, kam, kipper, ramstore, spar, stokomak, vero, zito, zurmarket
+from parsers import dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -54,6 +54,10 @@ PARSERS = {
     # archiver.py's CHAINS dict for why "spar" isn't archived yet (no
     # archived blobs means this entry is simply never invoked until then)
     "spar": spar.parse,
+    "viola": viola.parse,
+    "zegin": zegin.parse,
+    "eurofarm": eurofarm.parse,
+    "dm_mk": dm_mk.parse,
 }
 
 # matches "100" out of vero's "store=100&page=1", "73" out of kam's

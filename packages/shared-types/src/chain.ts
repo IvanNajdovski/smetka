@@ -2,6 +2,18 @@ export interface IChain {
   id: string;
   slug: string;
   name: string;
+  /** manual admin entry only — services/ingest never guesses this, same
+   *  discipline as IBrand.websiteUrl. */
+  websiteUrl?: string;
+  /** the clean chain mark/icon (favicon-style, small/iconic). */
+  logoUrl?: string;
+  /** a broader representative image (storefront photo, banner) —
+   *  deliberately separate from logoUrl, same split as IBrand. */
+  imageUrl?: string;
+  /** admin on/off switch for surfacing this chain's data in the app.
+   *  Does NOT affect services/ingest's own archive/parse/match pipeline —
+   *  see schema.ts's own comment on this column. */
+  enabled: boolean;
 }
 
 export interface IStore {

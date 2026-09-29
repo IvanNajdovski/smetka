@@ -1,4 +1,4 @@
-import type { IProductWithAliases } from './product';
+import type { IGoldProductWithMembers } from './gold-product';
 
 export enum MergeCandidateSourceEnum {
   ExactDuplicate = 'exact_duplicate',
@@ -18,9 +18,11 @@ export enum MergeCandidateStatusEnum {
   Rejected = 'rejected',
 }
 
-/** A group of `products` rows suspected to be the same real product,
+/** A group of `gold_products` rows suspected to be the same real product,
  *  queued for a human admin to approve (merge) or reject — never merged
- *  automatically. See IMergeCandidateMember for the group's members. */
+ *  automatically. See IMergeCandidateMember for the group's members.
+ *  Gold-layer successor to the old products/productAliases-based table,
+ *  retired 2026-09-19 — same shape, just repointed at gold products. */
 export interface IMergeCandidate {
   id: string;
   source: MergeCandidateSourceEnum;
@@ -45,14 +47,15 @@ export interface IMergeCandidateMember {
 }
 
 /** GET /admin/merge-candidates' response shape — a candidate with its full
- *  member products hydrated in (not just their ids), each carrying its raw
- *  per-chain alias string(s) alongside the generated canonicalName/
- *  canonicalNameEn, plus its latest observed price — just enough for a
- *  reviewer to sanity-check the two look like the same real item. null if
- *  the product has no price_observations yet. Same shape catalog-admin's
- *  product listings use — see IProductWithAliases. */
+ *  member gold products hydrated in (not just their ids), each carrying
+ *  its raw per-chain member string(s) alongside the generated
+ *  canonicalName/canonicalNameEn, plus its latest observed price — just
+ *  enough for a reviewer to sanity-check the two look like the same real
+ *  item. null if the gold product has no price_observations yet. Same
+ *  shape catalog-admin's product listings use — see
+ *  IGoldProductWithMembers. */
 export interface IMergeCandidateWithMembers extends IMergeCandidate {
-  members: IProductWithAliases[];
+  members: IGoldProductWithMembers[];
 }
 
 /** GET /admin/merge-candidates/products/:id/aliases' response shape — the

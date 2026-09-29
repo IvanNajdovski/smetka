@@ -8,9 +8,10 @@ import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   fiscalDevices,
-  productAliases,
   receiptLines,
   receipts,
+  silverProducts,
+  silverProductsGoldProduct,
   stores,
   userProductStats,
 } from '../database/schema.js';
@@ -80,16 +81,16 @@ export class ReceiptsService {
     // format.md's footer/QR serial) -> the store it's registered to; null
     // until that lookup succeeds, same as schema.ts's own comment on
     // receipts.storeId. Without a store, we also don't know the chain, so
-    // every line below stays unmatched (productId null) for this receipt —
-    // acceptable: the receipt/lines still get stored, matching can catch up
-    // later once the device is registered.
+    // every line below stays unmatched (goldProductId null) for this
+    // receipt — acceptable: the receipt/lines still get stored, matching
+    // can catch up later once the device is registered.
     const [device] = await this.db
       .select({ storeId: fiscalDevices.storeId, chainId: stores.chainId })
       .from(fiscalDevices)
       .innerJoin(stores, eq(stores.id, fiscalDevices.storeId))
       .where(eq(fiscalDevices.serial, qr.deviceSerial));
 
-    const resolvedLines = await this.resolveLines(body.lines, device?.chainId);
+    const resolvedLines = await this.resolveLines(body.lines, device?.chainId, userId);
 
     const total = body.total ?? sum(resolvedLines.map((l) => l.lineTotal));
     const vatTotal = sum(resolvedLines.map((l) => deriveLineVat(l.lineTotal, l.vatClass)));
@@ -131,7 +132,7 @@ export class ReceiptsService {
             unitPrice: line.unitPrice.toFixed(2),
             lineTotal: line.lineTotal.toFixed(2),
             vatClass: line.vatClass,
-            productId: line.productId,
+            goldProductId: line.goldProductId,
           })),
         );
       }
@@ -143,7 +144,9 @@ export class ReceiptsService {
     // itself, the receipt/lines are already durably stored either way
     await this.recomputeStats(
       userId,
-      resolvedLines.filter((l): l is typeof l & { productId: string } => l.productId != null),
+      resolvedLines.filter(
+        (l): l is typeof l & { goldProductId: string } => l.goldProductId != null,
+      ),
       receipt.purchasedAt,
     ).catch(() => undefined);
 
@@ -155,45 +158,56 @@ export class ReceiptsService {
    * docs/receipt-format.md's "no fuzzy matching needed" design. Falls back
    * to an exact rawString match only when the SKU itself isn't already
    * known for this chain, and on a rawString hit with no chainSku recorded
-   * yet, WRITES the SKU back onto that alias — every subsequent receipt
-   * with the same SKU then hits the fast path, so the mapping gets richer
-   * purely from real user scans, with no LLM call in this request path.
-   * Fuzzy/LLM matching for anything neither lookup catches stays offline in
-   * services/ingest, same separation of concerns as the rest of this repo.
+   * yet, WRITES the SKU back onto that silver row — every subsequent
+   * receipt with the same SKU then hits the fast path, so the mapping gets
+   * richer purely from real user scans, with no LLM call in this request
+   * path. Fuzzy/LLM matching for anything neither lookup catches stays
+   * offline in services/ingest, same separation of concerns as the rest of
+   * this repo.
+   *
+   * Resolves to a GOLD product id, not a silver one: a silver row is
+   * per-chain ("what does this chain call this item"), but a user's own
+   * purchase history/stats need to be chain-agnostic (the same real
+   * product bought at two different chains must count as the same
+   * product) — see userProductStats.goldProductId. A silver row not yet
+   * linked into a gold product (silverProducts is currently Vero+KAM only,
+   * see build_silver_products.py's own docstring) resolves to no gold id
+   * at all; the line is still stored, just left out of stats.
    */
   private async resolveLines(
     lines: IParsedReceiptLine[],
     chainId: string | undefined,
-  ): Promise<(IParsedReceiptLine & { productId?: string })[]> {
+    userId: string,
+  ): Promise<(IParsedReceiptLine & { goldProductId?: string })[]> {
     if (!chainId) {
       return lines.map((line) => ({ ...line }));
     }
 
-    const resolved: (IParsedReceiptLine & { productId?: string })[] = [];
+    const resolved: (IParsedReceiptLine & { goldProductId?: string })[] = [];
     for (const line of lines) {
-      let productId: string | undefined;
+      let silverProductId: string | undefined;
 
       if (line.chainSku) {
         const [bySku] = await this.db
-          .select({ id: productAliases.id, productId: productAliases.productId })
-          .from(productAliases)
+          .select({ id: silverProducts.id })
+          .from(silverProducts)
           .where(
-            and(eq(productAliases.chainId, chainId), eq(productAliases.chainSku, line.chainSku)),
+            and(eq(silverProducts.chainId, chainId), eq(silverProducts.chainSku, line.chainSku)),
           );
         if (bySku) {
-          productId = bySku.productId;
+          silverProductId = bySku.id;
         }
       }
 
-      if (!productId) {
+      if (!silverProductId) {
         const [byRaw] = await this.db
-          .select({ id: productAliases.id, productId: productAliases.productId })
-          .from(productAliases)
+          .select({ id: silverProducts.id })
+          .from(silverProducts)
           .where(
-            and(eq(productAliases.chainId, chainId), eq(productAliases.rawString, line.rawString)),
+            and(eq(silverProducts.chainId, chainId), eq(silverProducts.rawString, line.rawString)),
           );
         if (byRaw) {
-          productId = byRaw.productId;
+          silverProductId = byRaw.id;
           if (line.chainSku) {
             // NOT YET VERIFIED: this whole chainSku-learning design assumes
             // a chain's SKU is the same for a product across every branch
@@ -202,15 +216,15 @@ export class ReceiptsService {
             // there's no real receipt data yet to confirm it for MK fiscal
             // registers specifically. If it's actually store-specific, two
             // different stores' same-numbered-but-different products will
-            // eventually collide on product_aliases' (chainId, chainSku)
+            // eventually collide on silver_products' (chainId, chainSku)
             // unique index right here — catch that loudly-but-gracefully
             // (skip the write-back, keep the correct rawString-based match)
             // rather than crashing the whole receipt upload over one line.
             try {
               await this.db
-                .update(productAliases)
-                .set({ chainSku: line.chainSku })
-                .where(eq(productAliases.id, byRaw.id));
+                .update(silverProducts)
+                .set({ chainSku: line.chainSku, updatedBy: userId, updatedByProvider: null, updatedByModel: null })
+                .where(eq(silverProducts.id, byRaw.id));
             } catch (error) {
               if (!isUniqueViolation(error)) {
                 throw error;
@@ -220,14 +234,23 @@ export class ReceiptsService {
         }
       }
 
-      resolved.push({ ...line, productId });
+      let goldProductId: string | undefined;
+      if (silverProductId) {
+        const [link] = await this.db
+          .select({ goldProductId: silverProductsGoldProduct.goldProductId })
+          .from(silverProductsGoldProduct)
+          .where(eq(silverProductsGoldProduct.silverProductId, silverProductId));
+        goldProductId = link?.goldProductId;
+      }
+
+      resolved.push({ ...line, goldProductId });
     }
     return resolved;
   }
 
   private async recomputeStats(
     userId: string,
-    lines: (IParsedReceiptLine & { productId: string })[],
+    lines: (IParsedReceiptLine & { goldProductId: string })[],
     purchasedAt: Date,
   ): Promise<void> {
     for (const line of lines) {
@@ -235,13 +258,16 @@ export class ReceiptsService {
         .select()
         .from(userProductStats)
         .where(
-          and(eq(userProductStats.userId, userId), eq(userProductStats.productId, line.productId)),
+          and(
+            eq(userProductStats.userId, userId),
+            eq(userProductStats.goldProductId, line.goldProductId),
+          ),
         );
 
       if (!existing) {
         await this.db.insert(userProductStats).values({
           userId,
-          productId: line.productId,
+          goldProductId: line.goldProductId,
           purchaseCount: 1,
           lastPurchasedAt: purchasedAt,
           avgPricePaid: line.unitPrice.toFixed(2),
@@ -278,7 +304,10 @@ export class ReceiptsService {
           updatedAt: new Date(),
         })
         .where(
-          and(eq(userProductStats.userId, userId), eq(userProductStats.productId, line.productId)),
+          and(
+            eq(userProductStats.userId, userId),
+            eq(userProductStats.goldProductId, line.goldProductId),
+          ),
         );
     }
   }

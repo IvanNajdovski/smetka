@@ -2,16 +2,31 @@ import type {
   IAppUser,
   IBrand,
   IBrandProduct,
+  IChain,
   ICategoryReviewCandidate,
-  ICategorySuggestion,
   ICategoryTreeNode,
+  IGoldCategorySuggestion,
+  IGoldProductWithMembers,
+  IManufacturer,
   IMergeCandidateWithMembers,
   IProductAliasWithChain,
-  IProductWithAliases,
-  ISimilarProduct,
+  ISimilarGoldProduct,
+  IUnresolvedProduct,
+  CategoryReviewKindEnum,
   MergeCandidateStatusEnum,
 } from '@smetka/shared-types';
-import type { TAttachAliasInput, TLoginInput, TRegisterInput, TUpdateBrandInput } from '@smetka/validation';
+import type {
+  TAttachAliasInput,
+  TCreateBrandInput,
+  TCreateManufacturerInput,
+  TLoginInput,
+  TRegisterInput,
+  TResolveBrandInput,
+  TSetSaleTypeInput,
+  TUpdateBrandInput,
+  TUpdateChainInput,
+  TUpdateManufacturerInput,
+} from '@smetka/validation';
 
 export interface IApiClientOptions {
   baseUrl: string;
@@ -122,11 +137,11 @@ export class ApiClient {
     return this.get('/admin/catalog/categories');
   }
 
-  getCategorySuggestions(categoryId: string): Promise<ICategorySuggestion[]> {
+  getCategorySuggestions(categoryId: string): Promise<IGoldCategorySuggestion[]> {
     return this.get(`/admin/catalog/categories/${categoryId}/suggestions`);
   }
 
-  getSimilarProducts(productId: string): Promise<ISimilarProduct[]> {
+  getSimilarProducts(productId: string): Promise<ISimilarGoldProduct[]> {
     return this.get(`/admin/catalog/products/${productId}/similar`);
   }
 
@@ -138,7 +153,7 @@ export class ApiClient {
     sizeUnit?: string;
     limit?: number;
     offset?: number;
-  }): Promise<IProductWithAliases[]> {
+  }): Promise<IGoldProductWithMembers[]> {
     const query = new URLSearchParams();
     if (params.categoryId) query.set('categoryId', params.categoryId);
     if (params.subcategoryIds && params.subcategoryIds.length > 0) {
@@ -164,22 +179,19 @@ export class ApiClient {
     return this.get(`/admin/catalog/unmatched${qs ? `?${qs}` : ''}`);
   }
 
-  removeProductAlias(productId: string, aliasId: string): Promise<IProductWithAliases> {
+  removeProductAlias(productId: string, aliasId: string): Promise<IGoldProductWithMembers> {
     return this.delete(`/admin/catalog/products/${productId}/aliases/${aliasId}`);
   }
 
-  attachToProduct(productId: string, body: TAttachAliasInput): Promise<IProductWithAliases> {
+  attachToProduct(productId: string, body: TAttachAliasInput): Promise<IGoldProductWithMembers> {
     return this.post(`/admin/catalog/products/${productId}/aliases`, body);
   }
 
-  mergeProducts(
-    keeperProductId: string,
-    memberProductIds: string[],
-  ): Promise<{ id: string; status: MergeCandidateStatusEnum; keeperProductId: string }> {
+  mergeProducts(keeperProductId: string, memberProductIds: string[]): Promise<{ keeperProductId: string }> {
     return this.post('/admin/catalog/products/merge', { keeperProductId, memberProductIds });
   }
 
-  assignCategory(productId: string, categoryId: string): Promise<IProductWithAliases> {
+  assignCategory(productId: string, categoryId: string): Promise<IGoldProductWithMembers> {
     return this.patch(`/admin/catalog/products/${productId}/category`, { categoryId });
   }
 
@@ -260,9 +272,19 @@ export class ApiClient {
     return this.uploadBrandAsset(brandId, file, 'image');
   }
 
-  listCategoryReviewCandidates(status?: MergeCandidateStatusEnum): Promise<ICategoryReviewCandidate[]> {
-    const query = status ? `?status=${status}` : '';
-    return this.get(`/admin/category-candidates${query}`);
+  listCategoryReviewCandidates(
+    status?: MergeCandidateStatusEnum,
+    kind?: CategoryReviewKindEnum,
+  ): Promise<ICategoryReviewCandidate[]> {
+    const query = new URLSearchParams();
+    if (status) query.set('status', status);
+    if (kind) query.set('kind', kind);
+    const qs = query.toString();
+    return this.get(`/admin/category-candidates${qs ? `?${qs}` : ''}`);
+  }
+
+  bulkApproveCategoryReviewCandidates(kind: CategoryReviewKindEnum): Promise<{ approved: number }> {
+    return this.post('/admin/category-candidates/bulk-approve', { kind });
   }
 
   approveCategoryReviewCandidate(id: string): Promise<{ id: string; status: MergeCandidateStatusEnum }> {
@@ -271,5 +293,89 @@ export class ApiClient {
 
   rejectCategoryReviewCandidate(id: string): Promise<{ id: string; status: MergeCandidateStatusEnum }> {
     return this.post(`/admin/category-candidates/${id}/reject`);
+  }
+
+  createBrand(body: TCreateBrandInput): Promise<IBrand> {
+    return this.post('/admin/catalog/brands', body);
+  }
+
+  listManufacturers(params: { search?: string; limit?: number; offset?: number } = {}): Promise<IManufacturer[]> {
+    const search = new URLSearchParams();
+    if (params.search) search.set('search', params.search);
+    if (params.limit !== undefined) search.set('limit', String(params.limit));
+    if (params.offset !== undefined) search.set('offset', String(params.offset));
+    const qs = search.toString();
+    return this.get(`/admin/catalog/manufacturers${qs ? `?${qs}` : ''}`);
+  }
+
+  createManufacturer(body: TCreateManufacturerInput): Promise<IManufacturer> {
+    return this.post('/admin/catalog/manufacturers', body);
+  }
+
+  updateManufacturer(manufacturerId: string, body: TUpdateManufacturerInput): Promise<IManufacturer> {
+    return this.patch(`/admin/catalog/manufacturers/${manufacturerId}`, body);
+  }
+
+  getManufacturerBrands(manufacturerId: string): Promise<IBrand[]> {
+    return this.get(`/admin/catalog/manufacturers/${manufacturerId}/brands`);
+  }
+
+  listUnresolvedProducts(params: {
+    kind: 'brand' | 'saleType';
+    categoryId?: string;
+    chainId?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<IUnresolvedProduct[]> {
+    const query = new URLSearchParams();
+    query.set('kind', params.kind);
+    if (params.categoryId) query.set('categoryId', params.categoryId);
+    if (params.chainId) query.set('chainId', params.chainId);
+    if (params.search) query.set('search', params.search);
+    if (params.limit != null) query.set('limit', String(params.limit));
+    if (params.offset != null) query.set('offset', String(params.offset));
+    return this.get(`/admin/catalog/products/unresolved?${query.toString()}`);
+  }
+
+  resolveBrand(productId: string, body: TResolveBrandInput): Promise<IUnresolvedProduct> {
+    return this.post(`/admin/catalog/products/${productId}/resolve-brand`, body);
+  }
+
+  setSaleType(productId: string, body: TSetSaleTypeInput): Promise<IUnresolvedProduct> {
+    return this.patch(`/admin/catalog/products/${productId}/sale-type`, body);
+  }
+
+  listChains(): Promise<IChain[]> {
+    return this.get('/admin/chains');
+  }
+
+  updateChain(chainId: string, body: TUpdateChainInput): Promise<IChain> {
+    return this.patch(`/admin/chains/${chainId}`, body);
+  }
+
+  // same multipart-bypass reasoning as uploadBrandAsset above.
+  private async uploadChainAsset(chainId: string, file: File, path: 'logo' | 'image'): Promise<IChain> {
+    const token = await this.options.getAuthToken?.();
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch(`${this.options.baseUrl}/admin/chains/${chainId}/${path}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: form,
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => undefined);
+      throw new ApiError(res.status, body);
+    }
+    return res.json() as Promise<IChain>;
+  }
+
+  uploadChainLogo(chainId: string, file: File): Promise<IChain> {
+    return this.uploadChainAsset(chainId, file, 'logo');
+  }
+
+  uploadChainImage(chainId: string, file: File): Promise<IChain> {
+    return this.uploadChainAsset(chainId, file, 'image');
   }
 }

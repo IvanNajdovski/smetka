@@ -1,9 +1,9 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, desc, eq, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { products, userProductStats } from '../database/schema.js';
+import { brands, goldProducts, silverProductsGoldProduct, userProductStats } from '../database/schema.js';
 
 // a chain-wide daily ingest (services/ingest/run_daily.py) is the normal
 // cadence, so a genuinely current product should reappear well within a
@@ -11,14 +11,6 @@ import { products, userProductStats } from '../database/schema.js';
 // that store rather than a trustworthy "current" price. See
 // cheapestStores()'s own comment for the real bug this prevents.
 const FRESHNESS_WINDOW_DAYS = 7;
-
-// services/ingest/llm_match.py's backfill-brand writes this sentinel (not
-// NULL) when the LLM confirms a product genuinely has no brand, so a
-// future backfill run doesn't re-ask about it forever -- but it's purely
-// an ingest-internal detail, so every direct-select-of-products.brand
-// site (unlike CatalogAdminService.toIProduct(), the one place that
-// already normalizes this) needs to map it back to null itself.
-const brandColumn = sql<string | null>`nullif(${products.brand}, 'brand_missing')`;
 
 /**
  * "Watchlist" isn't a separate table — it's every userProductStats row for
@@ -29,6 +21,12 @@ const brandColumn = sql<string | null>`nullif(${products.brand}, 'brand_missing'
  * removing from the watchlist just flips muted rather than deleting
  * purchase history personal-inflation math still needs regardless of a
  * user's notification preference.
+ *
+ * Keyed on goldProducts, not silverProducts: a user's own purchase history
+ * needs to be chain-agnostic (the same real product bought at two
+ * different chains must count as the same product), which is exactly what
+ * the gold layer represents — see userProductStats.goldProductId's own
+ * schema comment.
  */
 @Injectable()
 export class WatchlistService {
@@ -37,43 +35,49 @@ export class WatchlistService {
   async list(userId: string) {
     return this.db
       .select({
-        productId: userProductStats.productId,
-        canonicalName: products.canonicalName,
-        canonicalNameEn: products.canonicalNameEn,
-        brand: brandColumn,
-        categoryId: products.categoryId,
+        goldProductId: userProductStats.goldProductId,
+        canonicalName: goldProducts.canonicalName,
+        canonicalNameEn: goldProducts.canonicalNameEn,
+        brand: brands.canonicalName,
+        categoryId: goldProducts.categoryId,
         purchaseCount: userProductStats.purchaseCount,
         avgIntervalDays: userProductStats.avgIntervalDays,
         lastPurchasedAt: userProductStats.lastPurchasedAt,
         avgPricePaid: userProductStats.avgPricePaid,
       })
       .from(userProductStats)
-      .innerJoin(products, eq(products.id, userProductStats.productId))
+      .innerJoin(goldProducts, eq(goldProducts.id, userProductStats.goldProductId))
+      .leftJoin(brands, eq(brands.id, goldProducts.brandId))
       .where(and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false)))
       .orderBy(desc(userProductStats.lastPurchasedAt));
   }
 
-  async remove(userId: string, productId: string) {
-    const result = await this.setMuted(userId, productId, true);
+  async remove(userId: string, goldProductId: string) {
+    const result = await this.setMuted(userId, goldProductId, true);
     if (!result) {
       throw new NotFoundException('Product is not in this user’s purchase history');
     }
     return result;
   }
 
-  async restore(userId: string, productId: string) {
-    const result = await this.setMuted(userId, productId, false);
+  async restore(userId: string, goldProductId: string) {
+    const result = await this.setMuted(userId, goldProductId, false);
     if (!result) {
       throw new NotFoundException('Product is not in this user’s purchase history');
     }
     return result;
   }
 
-  private async setMuted(userId: string, productId: string, muted: boolean) {
+  private async setMuted(userId: string, goldProductId: string, muted: boolean) {
     const [row] = await this.db
       .update(userProductStats)
       .set({ muted, updatedAt: new Date() })
-      .where(and(eq(userProductStats.userId, userId), eq(userProductStats.productId, productId)))
+      .where(
+        and(
+          eq(userProductStats.userId, userId),
+          eq(userProductStats.goldProductId, goldProductId),
+        ),
+      )
       .returning();
     return row;
   }
@@ -89,23 +93,52 @@ export class WatchlistService {
    * up (itemsMatched < itemsTotal) rather than being silently excluded —
    * the caller decides whether a partial basket is still useful, this
    * endpoint doesn't hide the gap.
+   *
+   * price_observations only carries a silverProductId, not a
+   * goldProductId (see that table's own schema comment) — there's no
+   * direct column to filter by gold id. Each watchlisted gold product's
+   * member silver rows are resolved first (silverProductsGoldProduct),
+   * then price_observations is filtered by that set and mapped back up to
+   * its gold product via an inline VALUES table. A store belongs to
+   * exactly one chain, and a chain contributes at most one silver member
+   * per gold product (silverProducts is unique on (chainId, rawString)),
+   * so DISTINCT ON (store_id, gold_id) is safe — a store can't match two
+   * different silver rows of the same gold product.
    */
   async cheapestStores(userId: string, categoryId?: string) {
     const watchlist = await this.db
-      .select({ productId: userProductStats.productId })
+      .select({ goldProductId: userProductStats.goldProductId })
       .from(userProductStats)
-      .innerJoin(products, eq(products.id, userProductStats.productId))
+      .innerJoin(goldProducts, eq(goldProducts.id, userProductStats.goldProductId))
       .where(
         and(
           eq(userProductStats.userId, userId),
           eq(userProductStats.muted, false),
-          categoryId ? eq(products.categoryId, categoryId) : undefined,
+          categoryId ? eq(goldProducts.categoryId, categoryId) : undefined,
         ),
       );
-    const productIds = watchlist.map((w) => w.productId);
-    if (productIds.length === 0) {
+    const goldProductIds = watchlist.map((w) => w.goldProductId);
+    if (goldProductIds.length === 0) {
       return [];
     }
+
+    const members = await this.db
+      .select({
+        silverProductId: silverProductsGoldProduct.silverProductId,
+        goldProductId: silverProductsGoldProduct.goldProductId,
+      })
+      .from(silverProductsGoldProduct)
+      .where(inArray(silverProductsGoldProduct.goldProductId, goldProductIds));
+    if (members.length === 0) {
+      // no member is silver-resolved yet for any watchlisted gold product
+      // (silverProducts currently only covers Vero+KAM) — nothing to price
+      return [];
+    }
+
+    const mapValues = sql.join(
+      members.map((m) => sql`(${m.silverProductId}::uuid, ${m.goldProductId}::uuid)`),
+      sql`, `,
+    );
 
     const rows = await this.db.execute<{
       store_id: string;
@@ -117,11 +150,11 @@ export class WatchlistService {
       select s.id as store_id, s.name as store_name, s.chain_id as chain_id,
              sum(latest.price) as total, count(*)::int as items_matched
       from (
-        select distinct on (po.store_id, po.product_id)
-          po.store_id, po.product_id, po.price
+        select distinct on (po.store_id, map.gold_id)
+          po.store_id, map.gold_id, po.price
         from price_observations po
-        where po.product_id in ${productIds}
-          and po.in_stock = true
+        join (values ${mapValues}) as map(silver_id, gold_id) on map.silver_id = po.silver_product_id
+        where po.in_stock = true
           -- a product not re-observed in a while is stale, not current —
           -- real bug class found live 2026-08-31 comparing against
           -- pazarluk.mk (a stale fresh-strawberry listing, out of season):
@@ -132,7 +165,7 @@ export class WatchlistService {
           -- long-lived connection/prepared statement can't pin this to a
           -- stale "now" — see FRESHNESS_WINDOW_DAYS below.
           and po.observed_on >= current_timestamp - make_interval(days => ${FRESHNESS_WINDOW_DAYS})
-        order by po.store_id, po.product_id, po.observed_on desc
+        order by po.store_id, map.gold_id, po.observed_on desc
       ) latest
       join stores s on s.id = latest.store_id
       group by s.id, s.name, s.chain_id
@@ -145,7 +178,7 @@ export class WatchlistService {
       chainId: row.chain_id,
       total: Number(row.total),
       itemsMatched: row.items_matched,
-      itemsTotal: productIds.length,
+      itemsTotal: goldProductIds.length,
     }));
   }
 
@@ -153,33 +186,34 @@ export class WatchlistService {
    *  watchlist — a lightweight "you could also consider" surface, not a
    *  real recommendation engine (no ranking beyond category membership
    *  yet; revisit once there's usage data to rank by). */
-  async similar(userId: string, productId: string, limit = 10) {
+  async similar(userId: string, goldProductId: string, limit = 10) {
     const [target] = await this.db
-      .select({ categoryId: products.categoryId })
-      .from(products)
-      .where(eq(products.id, productId));
+      .select({ categoryId: goldProducts.categoryId })
+      .from(goldProducts)
+      .where(eq(goldProducts.id, goldProductId));
     if (!target?.categoryId) {
       return [];
     }
 
     const watchlisted = this.db
-      .select({ productId: userProductStats.productId })
+      .select({ goldProductId: userProductStats.goldProductId })
       .from(userProductStats)
       .where(and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false)));
 
     return this.db
       .select({
-        id: products.id,
-        canonicalName: products.canonicalName,
-        canonicalNameEn: products.canonicalNameEn,
-        brand: brandColumn,
+        id: goldProducts.id,
+        canonicalName: goldProducts.canonicalName,
+        canonicalNameEn: goldProducts.canonicalNameEn,
+        brand: brands.canonicalName,
       })
-      .from(products)
+      .from(goldProducts)
+      .leftJoin(brands, eq(brands.id, goldProducts.brandId))
       .where(
         and(
-          eq(products.categoryId, target.categoryId),
-          ne(products.id, productId),
-          sql`${products.id} not in ${watchlisted}`,
+          eq(goldProducts.categoryId, target.categoryId),
+          ne(goldProducts.id, goldProductId),
+          sql`${goldProducts.id} not in ${watchlisted}`,
         ),
       )
       .limit(limit);

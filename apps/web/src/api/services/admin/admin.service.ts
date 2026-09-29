@@ -1,5 +1,14 @@
-import type { MergeCandidateStatusEnum } from '@smetka/shared-types';
-import type { TAttachAliasInput, TUpdateBrandInput } from '@smetka/validation';
+import type { CategoryReviewKindEnum, MergeCandidateStatusEnum } from '@smetka/shared-types';
+import type {
+  TAttachAliasInput,
+  TCreateBrandInput,
+  TCreateManufacturerInput,
+  TResolveBrandInput,
+  TSetSaleTypeInput,
+  TUpdateBrandInput,
+  TUpdateChainInput,
+  TUpdateManufacturerInput,
+} from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -71,9 +80,45 @@ export const getBrandProducts = (brandId: string) => apiClient.getBrandProducts(
 export const mergeBrands = (keeperBrandId: string, memberBrandIds: string[]) =>
   apiClient.mergeBrands(keeperBrandId, memberBrandIds);
 
-export const listCategoryReviewCandidates = (status?: MergeCandidateStatusEnum) =>
-  apiClient.listCategoryReviewCandidates(status);
+export const listCategoryReviewCandidates = (status?: MergeCandidateStatusEnum, kind?: CategoryReviewKindEnum) =>
+  apiClient.listCategoryReviewCandidates(status, kind);
+
+export const bulkApproveCategoryReviewCandidates = (kind: CategoryReviewKindEnum) =>
+  apiClient.bulkApproveCategoryReviewCandidates(kind);
 
 export const approveCategoryReviewCandidate = (id: string) => apiClient.approveCategoryReviewCandidate(id);
 
 export const rejectCategoryReviewCandidate = (id: string) => apiClient.rejectCategoryReviewCandidate(id);
+
+export const createBrand = (body: TCreateBrandInput) => apiClient.createBrand(body);
+
+export const listManufacturers = (params: { search?: string; limit?: number; offset?: number }) =>
+  apiClient.listManufacturers(params);
+
+export const createManufacturer = (body: TCreateManufacturerInput) => apiClient.createManufacturer(body);
+
+export const updateManufacturer = (manufacturerId: string, body: TUpdateManufacturerInput) =>
+  apiClient.updateManufacturer(manufacturerId, body);
+
+export const getManufacturerBrands = (manufacturerId: string) => apiClient.getManufacturerBrands(manufacturerId);
+
+export const listUnresolvedProducts = (params: {
+  kind: 'brand' | 'saleType';
+  categoryId?: string;
+  chainId?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}) => apiClient.listUnresolvedProducts(params);
+
+export const resolveBrand = (productId: string, body: TResolveBrandInput) => apiClient.resolveBrand(productId, body);
+
+export const setSaleType = (productId: string, body: TSetSaleTypeInput) => apiClient.setSaleType(productId, body);
+
+export const listChains = () => apiClient.listChains();
+
+export const updateChain = (chainId: string, body: TUpdateChainInput) => apiClient.updateChain(chainId, body);
+
+export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
+
+export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);

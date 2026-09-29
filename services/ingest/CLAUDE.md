@@ -200,9 +200,9 @@ these; verify live before writing anything, the way every one of these was.
   archived and stored the same as everything else, no special-casing.
 - `adapters/ceni_zur.py` — shared platform for **Zurmarket and Dim**
   (`ceni.zur.mk`, WordPress/Elementor — a different vendor from
-  `proverkanaceni.mk`, confirmed by comparing mechanisms live). **Spar is
-  not a separate chain**: `spar.mk` fully redirects to `dim.mk`, same
-  operator — there is no `adapters/spar.py`, `adapters/dim.py` covers it.
+  `proverkanaceni.mk`, confirmed by comparing mechanisms live). Spar is
+  NOT on this platform — see `adapters/spar.py` below; this file used to
+  wrongly claim Spar had no separate chain, corrected 2026-09-01.
   Zurmarket is hosted at the platform's own site root; Dim at `/dim/`, but
   the WordPress admin-ajax endpoint itself is always at the site root
   regardless of which chain's page the `org` list came from (confirmed:
@@ -236,6 +236,179 @@ these; verify live before writing anything, the way every one of these was.
   does use comma-as-decimal (verified originally for KAM/Stokomak) — this
   platform is the one exception found so far, so check a new chain's own
   number format live rather than assuming it matches.
+- `adapters/spar.py` — a real, live, completely separate JSON API
+  (`api.prod.spar.mk`), confirmed 2026-09-01 — NOT the same data source as
+  Dim, despite spar.mk's marketing site redirecting to dim.mk in a browser
+  (that redirect is real, but only for the marketing site; the actual
+  product/price backend is a distinct, actively maintained Laravel-shaped
+  JSON API with its own 58 stores, confirmed to share zero store names
+  with `dim`). Discovered via a URL the user found and pasted, not by this
+  codebase's own search. `GET {API}/pricelists-web` lists every store
+  directly (id/name/city/products_count), no HTML scraping needed;
+  `GET {API}/pricelists-web/{store_id}/products?page=&per_page=` is plain
+  GET/JSON with Laravel-style pagination (`meta.last_page`), `PER_PAGE=500`
+  confirmed as the real server max. **`name` is YUSCII-encoded, not real
+  UTF-8 Cyrillic** (7-bit ASCII substitution, e.g. `^ORAPI MA[KI` =
+  `ЧОРАПИ МАШКИ`) — decoded via `_YUSCII_TABLE` in `parsers/spar.py`, not
+  here (adapters do no parsing). `category` is machine-translated into
+  broken English/Albanian nonsense, useless as a category signal —
+  `parsers/spar.py` doesn't pass it through as `description`. No
+  server-side `available` filter works (`?available=1` silently ignored),
+  so availability filtering happens client-side in `parsers/spar.py`.
+  First full archive run: 8,633 files, 8,633 new, 15 errors (0.17%, all
+  one store's later pages shifting mid-run on a ~2.5-hour archive — not a
+  code bug).
+- `adapters/viola.py` — a pharmacy chain, and a THIRD chain confirmed live
+  2026-09-18 on the same `proverkanaceni.mk` platform as Stokomak/Zito
+  (found via Viola's own site linking out to `viola.proverkanaceni.mk` as
+  its "Проверка на цени"/price-check page — the same national
+  price-transparency law applies to pharmacies too, see root `CLAUDE.md`'s
+  "What this is"). Reuses `adapters/stokomak.py`'s `list_stores()`/
+  `discover()` via the `base` parameter, zero new adapter logic, same as
+  `adapters/zito.py`. 15 real stores, org ids a dense 1..15 sequence
+  (unlike Stokomak/Zito's sparse ids). `parsers/viola.py` reuses
+  `parsers/stokomak.py`'s `parse()` directly — verified live against a
+  real store's page 1 (42 available + 58 unavailable rows parsed
+  correctly from a single real request).
+- `adapters/zegin.py` — a pharmacy chain, per-branch PDF price lists on a
+  Drupal site, confirmed live 2026-09-18 (this is the "Zegin confirmed
+  live" reference root `CLAUDE.md`'s "What this is" section already
+  pointed at, now actually built). Two listing pages carry the full
+  national roster between them — `/mk/apteki-vo-skopje` (Skopje
+  branches) and `/mk/apteki-niz-makedonija` (every other city), zero
+  overlap — 78 real branch PDFs combined, each linked as
+  `/sites/default/files/pricelists/{store_id}_{BRANCH_NAME}.pdf`, which
+  doubles as a free, real external_id+name pair for `list_stores()` — no
+  separate store roster API/page needed. The site's own `/mk/cenovnici`
+  page additionally links two non-branch price lists ("Zegin Online",
+  "K-beauty") — deliberately NOT included, since neither maps to a real
+  physical store and `price_observations.store_id` is `NOT NULL`, so
+  they'd just be archived and never parsed.
+
+  **PDF table extraction via pdfplumber, same technique as
+  `parsers/kam.py`, but real, confirmed format differences** (verified
+  against a real 1.55MB/91-page branch PDF, 5,910 rows, 417 real promos):
+  the 2-row header ("Назив на стока-производ" / "Попуст (%)" etc.) only
+  appears on SOME pages, not every page the way KAM's repeats on all 162
+  — handled by skipping on content match rather than assuming a fixed
+  repeat pattern, so it works either way. Promo period is
+  "dd/mm/yyyy до dd/mm/yyyy" (slash-separated), NOT KAM's
+  "dd.mm.yyyy до dd.mm.yyyy" (dot-separated). Discount is a bare "15%" in
+  its own cell, not KAM's "Попуст: 15%" text merged into the promo-price
+  cell. Availability is "ДА" (all-caps), not KAM's "Да". No "100 гр = X"
+  unit-price prefix to strip — the cell is already a plain number.
+  **Real, unexplained data quirk, not a parsing bug**: some real promo
+  rows have `promo_start` printed AFTER `promo_end` in the source PDF
+  itself (e.g. "01/10/2026 до 06/09/2026") — parsed exactly as printed
+  rather than guessed-and-swapped, consistent across every sample
+  checked; flagged here rather than silently "corrected" one way or the
+  other.
+- `adapters/eurofarm.py` — a pharmacy chain, and a real pivot from the
+  Zegin/Viola pattern: `eurofarm.com.mk` (the name in root `CLAUDE.md`'s
+  "not yet investigated" list) turned out to be Eurofarm's corporate
+  brand-portfolio site, not retail — the real retail domain is
+  `aptekieurofarm.com.mk` (122 physical pharmacies, found via a web
+  search after the corporate site's sitemap came up empty of anything
+  pricing-related). That real retail site has **no discoverable
+  per-branch price-disclosure page at all** (checked its sitemap and
+  footer directly) — a real possible compliance gap on their end, not
+  something to fake a workaround for.
+
+  Found instead: `e-eurofarmapteka.mk`, a separate online-storefront
+  subdomain with a genuine custom AJAX JSON API (`akcija.php`, action
+  `osveziProizvodi`) — traced live 2026-09-18 through the site's own JS
+  (`js/classes/proizvodi.js` + `js/app.js`'s `ajaxRequest` helper, whose
+  `pustiBaranje()` reveals the real POST shape: form-encoded, a single
+  `data` field whose VALUE is a JSON string, not a JSON request body
+  directly — `{"akcija": "osveziProizvodi", "stranica": N, "limit": 100}`).
+  Server caps `limit` at 100 regardless of what's requested (confirmed
+  live: 500/1000/5000 all returned exactly 100) — 24 pages, 2,344 real
+  products. Richer per-item data than any other chain here: brand
+  (`brend_ime`) and category (`kategorija_ime`) come pre-resolved from
+  the source, not raw text needing later LLM classification.
+
+  **This is a single online storefront, not per-branch pricing** —
+  captured as ONE synthetic "online" store (`list_stores()` returns
+  exactly one row) rather than pretending it maps to real branches, at
+  the user's own explicit decision after this tradeoff was surfaced —
+  same shape as dm.hr/dm.mk's one uniform national price regardless of
+  branch, just via a live API instead of a static file.
+
+  **Real pricing-field quirk confirmed live**: `acena` (action/discount
+  price) is 0 for the vast majority of items regardless of the
+  `promocija`/`vo_popust` flags — neither flag reliably indicates an
+  active discount (`vo_popust` is true on ~94% of a real sample,
+  `promocija` doesn't correlate with `acena` being set either). The only
+  reliable signal is `acena > 0 and acena < cena`, confirmed against real
+  discounted rows. No promo start/end dates exposed by this API at all.
+  `kategorija_ime` sometimes concatenates two category names with no
+  separator (e.g. "Дигестивен трактГасови и Грчеви...") — confirmed
+  present in the raw source JSON itself, stored as-is.
+- `adapters/dm_mk.py` + `parsers/dm_mk.py` — dm.mk (German drugstore
+  chain), the first source in this pipeline with no machine-readable
+  text at all: price disclosure is a Publitas digital flipbook
+  (`view.publitas.com`), each category a sequence of rendered,
+  image-only pages. Investigated once already this session and initially
+  deferred (an LLM vision call seemed like the only option); revisited
+  at the user's own request, specifically **without relying on an LLM**
+  — built as local OCR instead (`pytesseract` + the system `tesseract-ocr`
+  package with `mkd`/`srp` language data, installed via `sudo apt-get
+  install tesseract-ocr tesseract-ocr-mkd tesseract-ocr-srp` — no
+  network call, no quota, runs entirely offline).
+
+  **Discovery, confirmed live 2026-09-18**: 14 real categories (scraped
+  once from dm.mk's own `/pretstavuvanje-na-ceni-2858352` page, hardcoded
+  in `adapters/dm_mk.py` — this list changes rarely and scraping it needs
+  a third domain beyond Publitas). Publitas's `spreads.json?version=X&page=1`
+  endpoint returns **every page's real, directly-fetchable (no signing,
+  no session) image URL for the whole category in ONE response** — `page`
+  is a required query param but NOT real pagination (`page=0`/`page=2`
+  both 400 "Invalid page"; `page=1` always returns the complete array
+  regardless of the category's real page count). The `version` value
+  looks edition-specific (a 40-char hex-like string) but is confirmed
+  live to be reusable across every edition on the account. Found by
+  watching real network requests while paging through a category in a
+  live browser — the `og:image` meta tag's own signed
+  `view-private.publitas.com` URL (found first) needs session/signing
+  params and just hangs on a bare request; `spreads.json` doesn't. 233
+  total real pages across all 14 categories.
+
+  **OCR column-reconstruction, not just text extraction** — the real
+  engineering problem here isn't reading the text (`pytesseract`'s plain
+  `image_to_string` already gets most of it right), it's knowing which
+  price belongs to which product. `parsers/dm_mk.py` uses
+  `pytesseract.image_to_data()` for per-word bounding boxes, buckets
+  words into table columns by x-position, and groups them into rows by
+  y-position. **Column boundaries were found by clustering real word
+  x-positions across hundreds of real data-row tokens, not from the
+  header row's own label positions** — confirmed live the header labels
+  don't reliably predict where data cells start (e.g. "ДОСТАПНОСТ" sits
+  at x=1215, but the real availability text starts anywhere from
+  x=900-990 depending on how long the preceding unit-price value is).
+  `unit_price` and `availability` share one wide bucket with no reliable
+  x-gap between them, split by CONTENT instead — the first token
+  containing "сите" or "дроге" marks the boundary.
+
+  **Real OCR quirks confirmed live**: `%` is consistently misread as the
+  literal digits `96` (e.g. "Попуст: 30 96" for "30%") — matched
+  explicitly rather than trying to retrain Tesseract. SKU/name cells
+  often pick up a stray leading `(`/`|` (a misread cell-border line) —
+  stripped. **Most notably**: the "во сите dm дрогерии" availability
+  phrase itself sometimes OCRs into something unrecognizable (a real
+  example reduced to just "Мак") — checked across 150+ real rows
+  spanning two different categories and never once found a genuine "NOT
+  available" row, meaning this column looks like a fixed legal-disclosure
+  phrase rather than real per-row stock data (unlike every other chain's
+  own availability column). Gating a row on this OCR-fragile phrase being
+  legible would silently drop real, correctly-priced rows exactly when
+  OCR struggles most — so this parser trusts any row with a real name +
+  price instead, `unavailable_count` is always 0.
+
+  Verified live against two real pages from two different categories
+  (73 and 53 real rows extracted, including real promo rows with correct
+  regular/discounted prices and discount percentages) before trusting
+  the column-boundary logic generalizes beyond the first page it was
+  tuned against.
 
 ## Manifests are per-day; a run spanning midnight writes two
 
@@ -248,6 +421,26 @@ Stokomak's ~40-minute archive did) land in two different manifest files. Nothing
 to fix — `parse.py` operates per-date already — just don't be surprised that
 `data/archive/manifests/` has more date files than you have distinct "days"
 of actual daily-cron runs.
+
+**Real, separate bug found and fixed live 2026-09-18: two archiver.py
+processes running CONCURRENTLY for the SAME day (not spanning midnight —
+just overlapping in time) could silently lose one chain's manifest entry
+entirely.** The merge logic used to read the manifest once at process
+start, keep it in memory for the whole run, and write it back once at
+the end — fine for the documented sequential-re-run case, but a real
+race under real concurrent usage: running Viola+Zegin+Eurofarm's
+archiver (a ~50-minute run, Viola's own pagination is large) at the same
+time as a separate scoped dm_mk archiver run, the SHORTER dm_mk run
+finished and wrote its entry first, but when the LONGER run finished
+afterward it wrote back its own stale in-memory snapshot (taken before
+dm_mk's entry existed), silently erasing it — confirmed live, `dm_mk`
+vanished from that day's manifest, and a re-parse against it produced
+zero rows with no error. Fixed by only collecting each run's OWN chain
+results in memory, then re-reading the manifest fresh under an `fcntl`
+exclusive lock immediately before merging and writing — the lock is
+only held for that brief read-merge-write, not the whole archive run,
+so overlapping chain-scoped runs are now genuinely safe to run at the
+same time, not just sequentially.
 
 ## KAM backfill
 
@@ -1135,6 +1328,23 @@ has to mean EVERY id a write touches, not just the ones an author happens
 to think of first.
 
 ## build_catalog.py — new structured catalog (brands/catalog_products), piloted against Vero + KAM, 2026-09-03
+
+**Dropped 2026-09-15 — do not re-run this script.** `catalog_products` (and
+`price_observations.catalogProductId`) were removed from `services/api`'s
+schema; this script would now fail immediately (the table it writes to no
+longer exists). It was never wired into `run_daily.py`/`run_llm_pipeline.py`
+(no scheduler ever called it), so nothing else needs updating to stop
+calling it. Superseded by `build_silver_products.py`'s `silver_products`
+table — see that section below and root `CLAUDE.md`'s `brands`/
+`silverProducts` schema comments for why the two tables coexisted and why
+this one lost: scoped to the same Vero+KAM data as `silver_products`, never
+grew beyond it, its exact-tuple matching underperformed the LLM-clustering
+approach `silver_products`'s pipeline uses (94 vs 231 matches on the same
+chain pair), and the two tables sharing one `brands` registry had already
+caused real duplicate-brand-entity bugs. The section below is kept as
+history of what this script did and found, not as active documentation —
+its own real crashes/fixes (the hallucinated-category_id guard, etc.) are
+still useful reading for `build_silver_products.py`'s own design.
 
 A deliberate inversion of `llm_match.py`'s own order, built after a long
 design discussion converged on a real, diagnosed problem: `products
@@ -2184,6 +2394,1357 @@ whipping WITH SUGAR" = "ХОПЛА СО ШЕЌЕР", 12 rows, `website_url`
 split-and-delete pattern as "Лукс"/"Копан Голд" above — create the real
 brand, reassign by exact row id, unbrand what can't be confirmed, delete
 the empty shell brand (cleaning its `brand_aliases` rows first).
+
+## Gold-product image sourcing — manual pass, 2026-09-18, R2 migration in progress
+
+`match_gold_images.py` (`target_rows()`/`write_image()`, cross-chain-only by
+default — see its own module docstring) is the automated LLM pipeline
+(translate -> DuckDuckGo image search -> verify), but it has never
+successfully run at scale in practice: both Gemini and OpenRouter were
+quota-exhausted every time it was attempted. **All 52 gold_products images
+that exist as of this writing were sourced manually instead** — Claude's own
+WebSearch/WebFetch, or `ddg_image_search()` from `match_image_search.py`
+called directly, followed by downloading each candidate and visually
+inspecting it before accepting. This is slow (a few products per pass) but
+far more reliable than trusting an LLM's text-only judgement of a product
+photo — real rejected-candidate patterns worth remembering for future
+passes:
+
+- **Multi-pack bundle vs. single-unit mismatch** — retailer photos
+  frequently show a "Pack of 4"/"LOT x3" bundle when a single-unit photo is
+  needed, or vice versa (e.g. Tuc Crackers 3x100g set vs. a single 100g
+  pack; Palmolive 750ml single bottle vs. an Amazon 4-pack bundle shot).
+  Only visual inspection catches this — the title alone isn't reliable.
+- **Wrong regional variant/tier** — searching in English/international
+  terms often surfaces a different region's packaging or a different
+  product tier than what MK actually stocks (Veet "Professional" tier vs.
+  plain; Nestle Corn Flakes' Asian "Econo Pack" vs. standard EU box).
+  Searching in Macedonian/Cyrillic and targeting real MK or Balkan-regional
+  retailer sites directly (bigshop.mk, pazarluk.mk, marketonline.mk,
+  paket.mk, kam.com.mk, cenoteka.rs, dm.rs) consistently produces
+  higher-confidence matches than generic English search.
+- **Cigarette listings on MK retailer sites use a generic warning
+  placeholder, not a real pack photo** — found live checking a "Lucky
+  Strike Апsajzed/Upsized Red 20/1" match: bigshop.mk's own "Lucky Strike
+  20/1 Red" product image turned out to be just the generic Macedonian
+  health-warning box ("Пушењето е штетно за вас и за луѓето околу вас"),
+  reused across every cigarette listing on the site — not a real pack
+  photo at all (likely a tobacco-advertising-restriction workaround on the
+  retailer's end, not specific to this one product). International
+  retailer photos exist for Lucky Strike but couldn't be confirmed to be
+  the same regional pack format ("Upsized" isn't a format name that turned
+  up confirmed anywhere) — left unmatched rather than guess. **General
+  takeaway: don't assume a chain's own product photo is real without
+  checking it — for a whole product category (tobacco), it may
+  structurally never be.**
+- **A chain's own site image can still be wrong** — KAM's own product photo
+  for a "СИРУП ОД УРМА" (date syrup) listing turned out to be a completely
+  different brand ("Lux Nuts", not the raw text's "Bako") — a chain's own
+  CMS-hosted image is a strong signal but not infallible; still verify the
+  brand name printed on the pack, not just the source's trustworthiness.
+- **gs1katalog.mk (Macedonia's GS1 barcode registry)** — a genuinely useful
+  fallback for real, barcode-registered MK products with no photo anywhere
+  else (a KAM 90ml mayo food-service sachet, never individually
+  photographed by any retailer or the manufacturer's own site). Lookup is
+  by GTIN only (`GTINPrikaz.aspx?GTIN=<barcode>`, image at
+  `slikiProizvodi/<barcode>.png`, 302-redirects) — not searchable by name,
+  so only useful when `silver_products.barcode` is already known.
+
+**Storage: external URL was the original approach, now moving to
+Cloudflare R2** — every image was first stored as the sourced retailer's
+own URL directly in `gold_products.image_url` (matching this repo's
+established "store the URL, not the bytes" convention for
+`brands.logoUrl`/`imageUrl`/`products.imageUrl`). The user decided
+2026-09-18 to move to re-hosting on Cloudflare R2 instead (so the app isn't
+dependent on external URLs staying alive), but R2 credentials weren't set
+up yet at that point — `download_gold_images.py` was built as the
+intermediate step: downloads every `gold_products.image_url` to
+`../../data/gold_product_images/<gold_product_id>.<ext>` (gitignored,
+idempotent — skips any id that already has a local file regardless of
+extension), so image-sourcing isn't blocked on R2 setup, and so the upload
+step doesn't have to re-fetch from external (sometimes slow/rate-limited)
+retailer URLs a second time. **`upload_gold_images_to_r2.py` (uploads the
+local files to R2 and rewrites `image_url` to the R2 public URL) is not
+built yet** — waiting on the user to create an R2 bucket + API token and
+fill in `R2_ACCOUNT_ID`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`/
+`R2_BUCKET_NAME`/`R2_PUBLIC_BASE_URL` in `services/ingest/.env` (template
+in `.env.example`). Once that script exists and runs, re-check this note —
+`image_url` will no longer be an external retailer URL for gold_products
+specifically, a deliberate divergence from the brands/products convention
+above, worth not assuming still holds without checking.
+
+## `trim_existing()`'s fuzzy scoring never transliterated script — real, high-impact category/gold-merge quality bug, 2026-09-24
+
+Found by digging into a real quality complaint, not by inspection: a
+category-backfill spot-check kept surfacing the same recurring pattern
+(T-shirts and caps landing in "Women's Underwear Spring-Summer") plus a
+handful of outright-wrong ones (a pepper spice → "bottle cooler", an
+energy drink → "non-food other", a whiskey bottle → "cups for water").
+Traced to the root cause: `categorize.py`'s `trim_existing()` (which caps
+the ~1,614-subcategory taxonomy down to `MAX_EXISTING_SHOWN=60` per
+request, ranked by `rapidfuzz.fuzz.token_set_ratio` relevance to the
+current chunk's own raw text) never normalized script before scoring.
+Confirmed live: a raw string like `"MAICA ЖENSKA PEPERMINT"` (Latin
+transliteration, very common from ramstore/spar) scored a flat **0.0**
+against its own genuinely-correct category `"Маица"` (Cyrillic,
+"T-shirt") — literally zero character overlap at the codepoint level —
+while scoring **18.2** against the completely unrelated `"Car Engine
+Accessories"`, purely from incidental shared Latin letters. The
+genuinely-correct category was being silently excluded from the shown
+candidate list on every Latin-script raw string, while irrelevant ones
+were included instead — the model was never given the right answer to
+choose, on a large and common fraction of this corpus. Applying
+`brand_logos.py`'s existing `cyrillic_to_latin()` (the same
+transliteration `audit_silver_products.py`'s grounding check already
+relies on) before scoring turned that same 0.0 into a perfect **100.0**.
+Verified live with the real failing example: "Маица" and "Женска облека"
+(Women's general clothing) both now correctly appear in the trimmed
+candidate list for that raw string, where neither did before.
+
+**The exact same bug, same root cause, existed in a second, independent
+`trim_existing()` in `build_gold_products.py`** (candidate-trimming for
+cross-chain-merge groups, `canonical_name` vs. raw `item.raw_string`) —
+same shape (score raw item text against a Cyrillic display name), same
+exposure, fixed the same way. Neither file's `trim_existing()` shared any
+code before this — each carries its own now-identical `_script_normalize()`
+helper rather than a forced-shared abstraction across genuinely different
+call shapes (one scores `(id, name)` tuples for subcategories, the other
+scores `ExistingGoldProduct` dataclass instances) — same "duplicate a
+small helper rather than force an awkward shared shape" precedent
+`categorize.py`'s own module docstring already sets for
+`CategoryCluster`/`parse_category_response` vs. `llm_match.py`'s
+`Cluster`/`parse_response`.
+
+**Practical implication — this generalizes past the clothing pattern
+that surfaced it.** Any script in this file that fuzzy-scores a raw,
+often-Latin-transliterated string against a Cyrillic display name (a
+category, a brand, a canonical product name) for relevance-ranking
+purposes has the same exposure unless it already normalizes script
+first — `audit_silver_products.py`'s own grounding check already does
+this correctly (that's where `cyrillic_to_latin()` was borrowed from
+for this fix); worth auditing any FUTURE fuzzy-relevance-ranking
+function added to this directory for the same gap before it ships,
+rather than rediscovering this live again. **Not yet re-run against the
+full corpus** — this fixes the mechanism going forward; the ~19,600
+still-NULL category rows and the not-yet-attempted gold cross-chain-merge
+pass will both benefit on their next real run, but rows already
+mis-classified under the old, unnormalized ranking are not automatically
+corrected — would need a fresh audit pass (same shape as
+`generate_category_suggestions.py`'s existing flagged-outlier
+re-classification) to find and fix those retroactively.
+
+## Comparison scope — non-food stops at silver, 2026-09-24
+
+User decision (see root `CLAUDE.md`'s "What this is"): the app compares food
+and the everyday supermarket basket. `categorize.OUT_OF_SCOPE_MAIN_CATEGORIES`
+lists the 7 main departments that stop at `silver_products` (clothing,
+office, toys, furniture/decor, kitchen & yard, automotive, "Other" —
+electronics was briefly on the list and moved back in by the user the same
+day; 21 electronics rows that had already been given department-only
+categories were reset to null so they get a real subcategory); `out_of_scope_main_ids()` resolves them and raises if one was
+renamed. How each pass applies it:
+- **Classify** (`classify_products_two_stage()`, used by both
+  `build_silver_products.py` and `backfill_silver_categories.py`): every
+  product still gets a department in stage A — that's how food vs non-food
+  is decided — but an out-of-scope product skips stage B and gets the
+  department id itself as `category_id`. Deliberately not left null: a null
+  row is re-classified by every future backfill run, spending quota forever.
+  So a `silver_products.category_id` can now point at a MAIN category, for
+  out-of-scope rows only.
+- **Gold cross-chain merge** (`single_chain_gold_products()`, also feeding
+  `find_fuzzy_duplicates.py`): excludes gold products whose category's
+  department is out of scope. Measured the day it landed: 35,773 -> 21,405
+  candidates, 1,324 -> 755 requests.
+- **`backfill_silver_brands.py`** (2026-09-26): skips rows whose category
+  (or its department) is out of scope; NULL-category rows stay in.
+- **Not yet applied**: the image scripts still process every row — filter
+  them the same way before their next run.
+- **`recheck_out_of_scope_categories.py`** re-runs only the department step
+  (`categorize.classify_departments()`) on rows the OLD flat classify put in
+  an out-of-scope department — a sample found real food misfiled there
+  (Jacobs coffee, wine, vodka, beer, water, yogurt under "Ладник за
+  шише"/bottle cooler, pulled in by packaging words STAKLO/ШИШЕ/ЧАША).
+  Still non-food -> category set to the department; in scope -> set to NULL
+  for `backfill_silver_categories.py`; no confident answer -> untouched.
+  Resumable with no progress file (a not-yet-rechecked row still points at
+  a subcategory inside an out-of-scope department). 22,671 rows / 227
+  requests when first launched; stops a pass after 5 consecutive failed
+  chunks (a throttled provider otherwise burns ~30s of retries per chunk).
+
+At the time, 23,622 silver rows (29%) were already classified into
+out-of-scope departments.
+
+## Two-stage category classify (main department -> subcategory), 2026-09-24
+
+Follow-up to the `trim_existing()` section above: even with script
+normalization, pure `fuzz.token_set_ratio` ranking of all ~1,614
+subcategories still let incidental tokens win (a pepper spice ranked
+"Стакло и тегли"/Glass & Jars first because of the word STAKLO; a sports
+drink never had "Спортски пијалоци" in its top 15). `categorize.py`'s
+`classify_products_two_stage()` now classifies into one of the ~25 main
+categories first (`_MAIN_CLASSIFY_SYSTEM_PROMPT`, full list, no trimming),
+then only ranks/shows that department's own subcategories — 19 of 27 main
+categories have under 60 subs, so stage B is usually untrimmed.
+**Both `backfill_silver_categories.py` and `build_silver_products.py` use
+it** (the latter's inline per-chunk classify was the old flat pass until
+the same day — a spot-check of its real output had trousers and a L'Oreal
+shampoo in "Kids Sand Toy", Ballantine's in "semi-finished bread").
+
+**Real bug caught in the first cut of that function, worth remembering**:
+it validated LLM-returned ids against a set of psycopg `uuid.UUID` objects,
+so `cat_id in valid_ids` was always False and every result silently came
+back None — the exact UUID-vs-string trap the "Category hierarchy" section
+of this file already documents. An end-to-end test returned all-null *with
+no exception*, which was first misread as throttling. Fixed by comparing
+`str()` forms; main ids from stage A are also validated before reaching
+SQL, and a failing stage-B call for one department no longer discards the
+rest of the batch.
+
+**Verified live (Groq, 8 real previously-misclassified products)**: pepper
+spice -> Spices/Црвен пипер (was "Bottle cooler"), sports drink ->
+Beverages/Спортски пијалоци (was "non-food"), Johnnie Walker -> Alcoholic
+drinks/Виски (was "Cups for water"), L'Oreal shampoo -> Personal
+care/Шампон (was "Kids Sand Toy"). That same test had two stage-A
+(department-level) misses — a t-shirt ("MAICA ... PEPERMINT") went to
+Personal care, pulled by the word "peppermint"; Ballantine's whisky went to
+"Пијалоци" (non-alcoholic Beverages) instead of Alcoholic drinks.
+
+**Stage A fixed the same day**: `_MAIN_CLASSIFY_SYSTEM_PROMPT` now says to
+judge by the product's type noun and ignore flavor/scent/color/variant
+words, to read Latin-transliterated Macedonian as Macedonian (a short
+glossary: MAICA = маица, ШALVARI, KILOTI, ...), and that anything
+alcoholic goes to "Алкохолни пијалоци", never "Пијалоци"; stage A also
+now shows "Macedonian / English" department labels (`categories.name_en`)
+instead of the Macedonian name alone. Verified live on Gemini: 15/15
+correct departments — both earlier misses plus ten products deliberately
+NOT named in the prompt's glossary/examples (a shirt, a tracksuit, beer,
+vodka, lavender shower gel, vanilla pudding, lemon dish detergent, mint
+candies, orange juice, lemon-ginger tea), to check the rules generalize
+rather than just patching the two failures. Not yet re-verified on Groq
+(throttled at test time), which is where the original misses happened.
+**Rows classified before this change are not retroactively fixed.**
+
+**Packed stage B + short prompt ids, same day.** The first two-stage cut
+made one stage-B request per department in the chunk — ~12-16 API calls
+per 100-product chunk instead of 1 — and the first real backfill run
+managed 106 rows in 15 minutes before free-tier request limits stopped
+it. Stage B now packs departments into as few requests as fit
+`STAGE_B_MAX_CHARS` (9000 — sized for Groq's ~8k tokens/minute cap and
+Cloudflare's 32k context), each department as its own section; a product
+may only take a subcategory from its own section, enforced when mapping
+the answer back (a cross-section or made-up id is rejected — verified
+with a deterministic fake-LLM test). All prompts now use short local ids
+(`p0`, `d3`, `c12`) instead of 36-char UUIDs, the single biggest token
+cost. Verified live on OpenRouter: 12 previously-misclassified products,
+7 departments, **3 API calls, 12/12 correct** (t-shirt -> Маица, trousers
+-> Женска облека, Ballantine's -> Виски, men's shirt -> Кошула, fabric
+softener -> Омекнувач за ткаенини).
+
+**`backfill_silver_categories.py` was classifying on `canonical_name`,
+not `raw_string` — real bug, fixed 2026-09-24.** Found investigating
+whether "no subcategory fits" results needed new categories: 2,710
+null-category rows have a canonical_name collapsed to just "(unbranded)"
+(+ size), so the model was asked to classify the literal word
+"(unbranded)" — while their raw strings were perfectly classifiable
+("ПРЕСА ЗА ЛУК", "КАРИ ЗАЧИН 50ГР", "СИЛИКОНСКА РАКАВИЦА ЗА ТОПЛО").
+canonical_name also drops the product type for many branded rows
+("Nena", "AGROKREM BLOK"). `build_silver_products.py` already classified
+on raw_string; the backfill now matches it. Live check on 15 such rows:
+previously unclassifiable, now e.g. artificial flowers -> Вештачко
+цвеќе, oven mitt -> Ракавици за топло, kids' ski gloves -> Ракавици.
+Before building any "create a subcategory when nothing fits" pass,
+re-measure what is still null after this fix — the null pool was
+inflated by this bug, and a shape check found only ~3.7% of it
+code-like junk that should stay null.
+
+**Fixing category misses, three layers (2026-09-25).** Per-model
+spot-check accuracy that day: Gemini ~28/30, OpenRouter `glm-5.2` ~24/30,
+Groq weaker, Cloudflare and dots-3 bad (see below). (1) Prompts:
+`_MAIN_CLASSIFY_SYSTEM_PROMPT`/`_SECTIONED_CLASSIFY_SYSTEM_PROMPT` gained
+"read the WHOLE name" examples for the single-word traps actually seen
+("МОЛИВ ЗА УСНИ" lip pencil -> not stationery, "ТАКО ШКОЛКИ" taco shells ->
+not seafood, "МОДАР ДОМАТ" = aubergine) and "Other is never a fallback for
+food". (2) `recheck_out_of_scope_categories.py --department NAME` re-checks
+rows already confirmed as an out-of-scope department — the harmful miss,
+since those rows silently leave comparison; resumable via
+`data/logs/recheck_department_progress.txt`. (3)
+`second_opinion_categories.py`: re-classifies rows whose `updated_by_model`
+is a weaker model with Gemini and queues DISAGREEMENTS to
+`category_review_candidates` (the existing `/admin/category-review` UI) —
+never overwrites; progress in `data/logs/second_opinion_progress.txt`.
+
+**Don't use Cloudflare Workers AI (`@cf/qwen/qwen3-30b-a3b-fp8`) for
+category classification — found 2026-09-25.** It had the cleanest brand
+extraction of the four providers (0 grounding flags / 732 rows), but a
+spot-check of 22 of its 1,319 two-stage classifications had ~10 wrong,
+including food pushed into non-food departments where the scope rule
+would silently exclude it (stuffed zucchini -> Office supplies, Trolli
+candy -> Automotive, eggs -> "Household baskets"), versus 28/30 correct
+for Gemini on the same kind of check. The actor-provenance columns made
+the fix exact: the 1,233 rows it classified that hadn't since been
+touched again were reset to NULL (`updated_by_provider = 'workers_ai'
+and updated_at > '2026-09-25 09:25'`) for Gemini/OpenRouter to redo.
+Switching to a bigger Workers AI model (gpt-oss-120b, llama-3.3-70b...)
+was considered and rejected by the user: they drain the same 10k-neuron
+daily allowance several times faster. **Its free allowance resets on a
+rolling 24 hours from use, not at midnight UTC** — confirmed: capped at
+04:06 UTC, back at 09:25 UTC, ~24h after the previous day's 09:00-09:38
+UTC use.
+
+**Groq's real limit, finally read from its own error body**: the free
+tier gives `openai/gpt-oss-120b` **200,000 tokens per DAY** (rolling
+window), per model. That — not per-minute throttling — is why every
+Groq run all day died around chunk 17-20 while tiny health checks kept
+passing. Other Groq models have their own separate daily buckets.
+
+It also has an **8,000 tokens-per-MINUTE cap that applies to a single
+request** (input + `max_tokens`): a bigger request fails with `413 Payload
+Too Large` ("Request too large ... on tokens per minute (TPM): Limit 8000,
+Requested 8612"), not a 429, and retrying never helps. Found 2026-09-26: a
+fresh-quota backfill pass on the last ~240 null rows lost most of its
+stage-B packs to 413s (`STAGE_B_MAX_CHARS=9000` plus `call_groq`'s
+`_estimate_max_tokens` goes over 8k). **Fixed the same day**:
+`llm_match._groq_max_tokens()` fits `max_tokens` under
+`GROQ_REQUEST_TOKEN_LIMIT` (8000) minus the estimated input;
+`call_groq.stage_b_max_chars = 4000` makes `categorize.py` pack stage B
+smaller for Groq only (any caller can set that attribute); and
+`backfill_silver_categories.py --chunk 40` shrinks stage A. Verified: no
+413s afterwards.
+
+Groq models tested that day on 40 null-category rows each (both ~70-75%
+right, weaker than Gemini, so both are on `second_opinion_categories.py`'s
+`DEFAULT_WEAK_MODELS`): `openai/gpt-oss-120b` 23 classified (creatine ->
+"Other", an Essence concealer -> office supplies, anti-snoring nose strips
+-> nose scissors); `qwen/qwen3.8-27b` (`LLM_MATCH_GROQ_MODEL`, own daily
+token bucket) 19 classified (coffee filters -> tea filters, a makeup
+highlighter -> hair spray). Groq's model list had no Llama chat model then,
+only the `llama-prompt-guard` filters. **Don't use Groq for brand
+extraction**: a 30-row test called "CELER" (celery) and "БАМБОО" (bamboo)
+brands; OpenRouter's nemotron-3-ultra got 14/16 on branded rows and
+correctly left produce unbranded.
+
+## Cloudflare Workers AI — `max_tokens` had no idea about the model's own context window, 2026-09-24
+
+Real bug found live running the category backfill's `workers_ai` shard:
+100% of a real 81-chunk shard failed with `400 Bad Request`, not
+throttling. Raw error body from Cloudflare was explicit once actually
+read: `"This model's maximum context length is 32768 tokens. However,
+you requested 32768 output tokens and your prompt contains 13986
+characters (more than 0 characters, which is the upper bound for 0 input
+tokens)."` — `@cf/qwen/qwen3-30b-a3b-fp8`'s 32,768-token limit is the
+TOTAL context window (input+output combined), not an output-only cap.
+`_estimate_max_tokens()` (this file's shared, provider-agnostic ceiling
+function, see its own docstring above `call_gemini()`) was never told
+about any per-model context-window limit and happily requested 32,768
+OUTPUT tokens alone for a real 100-item classify prompt — leaving
+literally zero budget for the actual input, guaranteeing a 400 on any
+non-trivial request. A tiny isolated test call (short prompt, well under
+whatever ceiling) passed cleanly, which is exactly why this wasn't
+caught before a real sharded run — same "a small test can't prove
+sustained/full-size behavior" lesson this file has hit repeatedly
+elsewhere (the embedded-429 minimax-m3 incident, the CHUNK_SIZE
+truncation bisection).
+
+Fixed with a workers_ai-specific `_workers_ai_max_tokens()` (NOT a change
+to the shared `_estimate_max_tokens()`, which other providers' own much
+larger context windows don't need this correction for): estimates real
+input tokens from `len(prompt)` at the same ~1.4 chars/token density this
+file's Cyrillic-tokenization findings already established (rounded
+generous, erring toward UNDER-estimating available headroom rather than
+over), reserves a 1000-token safety margin, and caps the result — first
+cut at `[1024, 8192]` (the same 8192 ceiling already proven safe
+elsewhere in this file for models prone to truncating on a bigger ask).
+Verified live: the exact same real 100-item classify prompt that 400'd
+before now computes `max_tokens=8192` and returns a clean, fully-parsed
+100-result response.
+
+**That 8192 cap was itself wrong for this model, found the SAME day
+running a real 81-chunk shard**: the 400 was gone, but most chunks now
+failed a DIFFERENT way — truncating mid-JSON (`"Unterminated string
+starting at..."`), because real observed `prompt_tokens` for this
+workload run ~7,700-9,200, leaving ~22,000-24,000 tokens of genuine
+headroom that the flat 8192 cap never used. Also found the SAME
+diagnostic print meant to help debug this was itself misleading — its
+`max_tokens=` label still called the shared `_estimate_max_tokens(prompt)`
+(always 32768 for a prompt this size) instead of the value actually sent,
+so it looked like the fix hadn't applied at all when it had; fixed to
+print `_workers_ai_max_tokens(prompt, system_prompt)` instead. Raised the
+cap to `[1024, 16384]` — roughly half the real observed headroom, not the
+full amount, specifically BECAUSE `@cf/qwen/qwen3-30b-a3b-fp8` is a
+confirmed reasoning model (see `call_workers_ai()`'s own comment — real
+`reasoning`/`reasoning_content` fields burning completion tokens even on
+trivial prompts), and this file's own `nemotron-3-ultra-550b-a55b:free`
+incident (see the OpenRouter section above) already documents a bigger
+ceiling turning a reasoning model's truncation into a genuine HANG past
+its client timeout instead — a strictly worse failure mode. **Not fully
+live-verified at 16384 specifically — the OpenRouter/Workers AI account
+was mid-throttle (429) at the moment this was tested**, so watch the next
+real run for either continued truncation (raise further) or a request
+stalling near `call_workers_ai()`'s 90s timeout (drop back down,
+same "don't re-raise without confirming live" discipline the
+`_estimate_max_tokens()` floor's own docstring already established).
+
+## Actor provenance: who and which provider, 2026-09-24
+
+**`source_provider` (below) was renamed `created_by_provider`** and joined
+by `created_by`, `updated_by`, `updated_by_provider`, `updated_at` on the
+silver tables — see `services/api/CLAUDE.md`'s "Actor provenance" note for
+the design (seeded system users with fixed ids, a `stamp_row_actor()`
+trigger). What it means for scripts here: **`db.connect(provider)` stamps
+the connection** with the actor (`SMETKA_ACTOR`, default `claude-code`;
+the API's scheduler sets `ingest-scheduler`) and the LLM provider, and the
+trigger attributes every insert/update on those tables from that — no
+script sets the columns by hand. The concrete model is recorded too
+(`*_by_model`, from `llm_match.PROVIDER_MODELS`, which reflects env
+overrides such as `LLM_MATCH_OPENROUTER_MODEL`) — so a test run of an
+alternative model is distinguishable from the default in the data. LLM scripts pass their `--provider`
+(`build_silver_products.py`, `backfill_silver_categories.py`,
+`backfill_silver_brands.py`, `recheck_out_of_scope_categories.py`); other
+writers get the actor with a NULL provider. `promote_silver_staging.py`
+copies the staging row's own `created_by`/`created_by_provider` into the
+real table. Gold products and brands get the same columns next.
+
+## `silver_products.source_provider` — per-row LLM provenance, added 2026-09-22 (renamed `created_by_provider` 2026-09-24)
+
+Spot-checking a 60-row random sample of the ramstore+spar
+`build_silver_products.py` backlog (run live, not a `--dry-run`) surfaced
+several real quality issues — generic descriptive words extracted as
+`brand` instead of null (e.g. "BRIШAЧ POMEKS" → brand "BRIШAЧ", literally
+"wiper", instead of the real brand "Pomeks" sitting right in the text),
+~45-50% of sampled rows with `category_id` still null, a few outright
+wrong categories (a pencil classified as canned peas; fusilli pasta as
+"Eyebrow Lift Gel"), canonical names that drop the actual product identity
+(a whipped-cream spray's canonical name became just "DESPAR Лименка" —
+"Despar can"), and one real unit-parsing bug (150L trash bags converted to
+150,000ml with a nonsensical "Пластично шише"/plastic-bottle suffix). None
+of this was pinned to one provider before now — this session ran the
+ramstore+spar backlog across Gemini/Groq/OpenRouter/Workers AI
+interchangeably (see the shard-orchestration notes throughout this
+session), so there was no way to tell whether a bad row came from a
+prompt-level bug (shared across every provider) or a specific provider's
+own weaker instruction-following.
+
+Added `silver_products.source_provider` (nullable `varchar(20)`,
+migration `0034_source_provider.sql` — hand-written directly against the
+live DB, `drizzle-kit generate`/`push` still hit the same TTY-prompt
+blocker this file's "Migration tooling note" already documents in
+`services/api/CLAUDE.md`) — stores whichever `--provider` value
+(`gemini`/`groq`/`openrouter`/`grok`/`mistral`/`workers_ai`) actually
+produced that row's extract/classify/brand-resolve calls.
+`insert_silver_product()` now takes it as a parameter, threaded straight
+from `run()`'s own `provider` argument at its one call site. **Only set
+going forward from 2026-09-22** — every row imported before this column
+existed (all of Vero+KAM, and most of the ramstore+spar backlog already
+landed by the time this was added) has `source_provider = NULL`, with no
+way to recover which provider actually produced it retroactively. The
+`on conflict (chain_id, raw_string) do update set raw_string =
+excluded.raw_string` upsert deliberately does NOT also update
+`source_provider` on a conflict — same "first writer wins" attribution
+every other column on this row already gets (brand/category/canonical
+name aren't overwritten by a second concurrent insert either), so a row's
+`source_provider` always reflects whichever provider's process actually
+won the race to create it, not whichever last touched it.
+
+**Intended use**: once the ramstore+spar backlog finishes, group the
+quality-audit findings above by `source_provider` — if the bad rows
+cluster on one provider, the fix is a provider choice (or a
+provider-specific prompt adjustment); if they're evenly spread, it's a
+shared-prompt bug in `build_silver_products.py`'s extract/classify system
+prompts themselves and needs fixing there instead.
+
+## Full-corpus quality audit + the `brand_aliases` cache-poisoning gotcha — 2026-09-23
+
+Direct follow-up once the ramstore+spar backlog above hit 100%
+(41,725/41,725). `audit_silver_products.py` (new — `grounding`/
+`categories`/`summary` subcommands) is the detector-only script the
+`source_provider` section above was built for. Real calibration finding,
+worth remembering before writing any similar check: comparing just the
+resolved `brand` name against `raw_string` (via `rapidfuzz.fuzz
+.partial_ratio` on Cyrillic-transliterated, lowercased, alnum-only forms
+— reuses `brand_logos.py`'s existing `cyrillic_to_latin()`, not a new
+transliteration table) was **useless** — confirmed real cross-row content
+swaps scored 57-66 (looks "grounded") while confirmed legitimate brand
+resolutions (Zott for a "Monte" dessert, "Lighthouse" for the phonetic
+Cyrillic "Лајтхаус") scored 50-54 (looks "ungrounded") — short brand
+strings produce coincidental character alignment regardless of real
+semantic relationship. Comparing the FULL `canonical_name` against
+`raw_string` instead gave real separation (confirmed bugs 38-48,
+confirmed legitimate matches 72-90) — `GROUNDING_THRESHOLD = 55` sits in
+that gap. Excludes `canonical_name ilike '(unbranded)%'` — those
+trivially never match raw_string and aren't a bug, just a correctly-empty
+field.
+
+**Full-corpus run: 1,204 / 77,320 rows flagged (1.6%)**, roughly
+proportional across `source_provider` (no outlier provider). Real
+confirmed severe cross-row content swaps found (canonical_name/brand
+entirely from a DIFFERENT, unrelated product — worse than the
+already-known identity-loss pattern): Nutella biscuits → "Moët &
+Chandon" champagne (×3), an Opal baking-dish set → "Сазио" wax crayons
+while the real Сазио markers row in the same batch → "Сајкебон" beef
+noodles, balsamic vinegar → an apple/cholesterol supplement, a
+nacho-cheese snack → "Podravka KREKER MEDITERAN", an air freshener →
+a New Year's helicopter toy, a pot set → "Tomezza" ketchup+mayo, every
+sampled Amadori chicken product → brand "Davena" (systematic, not a
+one-off). All 1,204 flagged rows deleted via `audit_silver_products.py
+grounding --apply` (real FK handling required — confirmed live via
+`pg_constraint` that both `price_observations.silver_product_id` and
+`silver_products_gold_product.silver_product_id` are `NO ACTION` not
+`CASCADE`, so those references are cleared/removed before the
+`silver_products` delete, never the other way around).
+
+**The real, generalizable root cause, found reprocessing those 1,204
+rows**: the identical "Nutela → Moët & Chandon" wrong mapping recurred
+verbatim across both Gemini and Groq — too consistent to be per-run model
+confusion. Traced to `brand_aliases`: a stale row (`raw_text = "Nutela"`
+→ Moët & Chandon's `brand_id`) left over from the original bad
+extraction run. `known_brand_id()` checks this cache BEFORE ever calling
+an LLM, so any future row whose extracted `brand_raw` matches exactly
+gets the same wrong brand forever, regardless of provider — **deleting
+the bad `silver_products` rows alone never touches this cache**, so the
+bug recurs on every reprocessing attempt until the alias itself is fixed.
+
+**This generalizes past Nutela.** Several already-documented historical
+brand-conflation fixes elsewhere in this file (Fino/Pedigree in
+`match_fino_images.py`'s section, the Nena/Маја and Amadori/Davena-class
+findings in `audit_brands.py`'s section, a Stolichnaya/Diplomático mixup)
+corrected the affected PRODUCT rows at the time but never cleaned the
+underlying `brand_aliases` CACHE entry — so the exact same wrong
+resolution is still sitting there, ready to poison any new raw string
+with matching brand text, indefinitely. Ran the identical grounding check
+against `brand_aliases.raw_text` vs. its resolved brand's
+`canonical_name` (same check, different table): **99 / 9,412 rows
+flagged.** Built `fix_brand_alias_cache.py` (a one-off remediation
+script, not a recurring audit subcommand — this class of fix shouldn't
+recur once the underlying scripts stop leaving stale aliases behind) —
+deletes every flagged alias except a small hand-verified whitelist
+(same-brand-different-script matches: Хајнц/Heinz, Ајфон/iPhone,
+Неквик/Nesquik, Бејлис/Baileys, etc.; the Disney-franchise-character
+pattern — Mickey Mouse/Lilo & Stitch/Frozen/Winnie the Pooh all correctly
+resolve to brand "Дизни", flagged only because a character name shares
+no text with the studio name; Zott/Monte; Ferrero Rocher/Рафаело; the
+documented intentional Eco York→Dove fix). **Deliberately delete-by-
+default rather than flag-only**, unlike this file's other audit
+scripts — the risk here is asymmetric: a wrongly-deleted good alias costs
+one extra LLM brand-resolve call next time it's seen; a wrongly-KEPT bad
+one silently corrupts data forever. **58 aliases deleted.**
+
+**Practical implication for any future brand-conflation fix in this
+codebase**: fixing the affected product rows is not sufficient on its
+own — the `brand_aliases` cache entry that caused the bad resolution has
+to be found and removed too, or the identical mistake resurfaces the
+next time a chain publishes a raw string with matching brand text. Add
+this as an explicit step to any future brand-fix pass rather than
+re-discovering the gap again.
+
+## `silver_products_staging` — verify-before-promote workflow for new chains, added 2026-09-23
+
+Direct process fix for the exact incident the grounding-audit section
+above describes, at the user's own explicit request: "when we import new
+chain import in silver temp table when we are sure data is good then
+migrate it to the real silver table." Before this, `build_silver_products.py`
+wrote straight into the real `silver_products` table (and the real, shared
+`brand_aliases` cache) on every run — which is how the 1,204-row cross-row-
+content-swap bug and the `brand_aliases` cache-poisoning bug both reached
+production data undetected in the first place. Staging closes that gap for
+any FUTURE chain import; it doesn't retroactively change how Vero/KAM/
+ramstore/spar were already imported.
+
+**Two new tables, exact schema mirrors of `silver_products`/`brand_aliases`**
+(`services/api/src/modules/database/schema.ts`'s `silverProductsStaging`/
+`brandAliasesStaging`, migration `services/api/drizzle/0035_silver_staging.sql`,
+hand-written directly against the live DB — a pure two-CREATE-TABLE diff,
+so it didn't hit the drop+add TTY-prompt issue documented elsewhere in this
+file for `drizzle-kit push`/`generate`). Deliberately separate tables, not
+an `isStaging` boolean column on the real ones — a bad staging run can be
+wholesale truncated with zero risk of an unindexed filter leaking a
+staging row into a real query, and staging rows never touch
+`price_observations`/`silver_products_gold_product` FKs at all until
+promotion.
+
+**`build_silver_products.py --staging`**: every write point
+(`insert_silver_product`/`known_brand_id`/`write_brand_alias`/
+`already_done_pairs`/`target_rows`) takes a `staging: bool` parameter and
+redirects to the staging tables when set. Two things are DIFFERENT from a
+non-staging run, not just table-swapped:
+- `backfill_price_observations()` is skipped entirely in staging mode —
+  linking `price_observations.silver_product_id` to an unverified staging
+  row would make it visible through the real join before the grounding
+  audit ever looks at it. That linkage happens only at promotion.
+- `known_brand_id()` in staging mode checks the real `brand_aliases` first
+  (safe — already verified by a prior promotion), then falls back to
+  `brand_aliases_staging` (this run's own not-yet-verified resolutions) so
+  a repeated brand string within one staging run doesn't re-ask the LLM.
+  `write_brand_alias()` writes ONLY to `brand_aliases_staging` in staging
+  mode — never the real cache. **`resolve_brand_id()`'s new-brand-row
+  creation is the one exception, deliberately NOT staged**: a brand row
+  with zero products pointing at it is inert, trivially-cleanable clutter
+  (same shape as the orphaned-gold-products cleanup elsewhere in this
+  file) if it turns out to be wrong, unlike a bad alias in the shared
+  cache, which actively poisons every future lookup of that raw text —
+  that asymmetry is why only the alias write needed staging, not the
+  brand row itself.
+
+**`promote_silver_staging.py`**: reuses `audit_silver_products.py`'s own
+`is_grounded()` (same `GROUNDING_THRESHOLD=55`, canonical_name-vs-
+raw_string comparison — not brand-vs-raw_string, that file's own
+calibration notes already found that useless) rather than a second,
+drifting copy of the same check. For every staged row: grounded rows are
+upserted into the real `silver_products` (via `build_silver_products.py`'s
+own `insert_silver_product()`, imported directly — same upsert, same
+function, not reimplemented), their `price_observations` backfilled, and
+their `brand_aliases_staging` entry copied into the real `brand_aliases`
+**only if that raw_text isn't already cached there**. Ungrounded rows are
+just never copied anywhere — this is the entire point: no separate
+"hunt down the poisoned alias" step is needed the way
+`fix_brand_alias_cache.py` needed one for the real table's own historical
+mistakes, because the bad resolution never reached the shared cache in
+the first place. Every reviewed staging row (both promoted and dropped)
+is deleted from `silver_products_staging` afterward, except one whose
+promotion itself hit a real DB error (left in place so a re-run retries
+it, not lost) — a dropped (ungrounded) row is NOT retried in place; a
+later `build_silver_products.py --staging` run regenerates it fresh from
+`price_observations` if it's still there. Also prunes
+`brand_aliases_staging` rows no longer referenced by any remaining
+staging row.
+
+Run:
+```
+uv run build_silver_products.py --chains newchain --staging
+uv run promote_silver_staging.py --chains newchain             # report only
+uv run promote_silver_staging.py --chains newchain --apply     # promote good, drop bad
+```
+
+**Verified live 2026-09-23** with a real single-row round trip (not just
+type/logic-checked): staged a real Vero raw string
+("ПИВО СКОПСКО ЛИМЕНКА 8Х0.33Л 7+1 ГРАТИС") via `--staging`, confirmed it
+landed only in `silver_products_staging` (brand correctly resolved from
+the existing real `brand_aliases` cache, `price_observations` correctly
+NOT yet linked), then ran `promote_silver_staging.py --apply`: the row
+passed the grounding check, was upserted into the real `silver_products`,
+17 real `price_observations` rows got linked, and `silver_products_staging`
+was empty again afterward.
+
+**Not retroactively applied to any chain already imported directly**
+(Vero, KAM, ramstore, spar) — this is a process fix for future imports,
+not a redo of past ones; those four chains' existing data was already
+covered by the separate grounding-audit remediation above.
+
+## `backfill_silver_categories.py` / `backfill_silver_brands.py` — filling the real gaps `products`/`productAliases`' retirement left, 2026-09-23/24
+
+Two real, NOT-silently-dropped gaps flagged (but not fixed) by the
+"`products`/`productAliases` retired" section below: no
+`silver_products`-targeted equivalent of the old direct-by-name
+classification pass existed, and (found later, spot-checking category
+quality) `brandId` coverage had a real gap too — 30,607 / 82,408 rows
+(37.1%) had no `brandId`. Both scripts follow the same shape: reuse the
+existing extract/classify/resolve machinery
+(`categorize.py`'s classify helpers; `build_silver_products.py`'s own
+`known_brand_id()`/`resolve_brand_id()`/`write_brand_alias()`/
+`build_brand_prompt()`/`parse_brand_response()`; `build_catalog.py`'s
+extraction prompt) rather than writing new prompts, and re-query their
+NULL target column fresh every run so a killed/throttled run just picks
+back up — no separate progress-tracking file needed.
+
+**`backfill_silver_brands.py` has two cohorts of very different cost**,
+split by whether `brandRaw` is already set: **1,610 rows had `brandRaw`
+but no `brandId`** (the original per-chunk brand-resolve call failed for
+that chunk at import time) — cheap, `known_brand_id()` is a pure cache
+lookup first, only genuinely new brand text needs an LLM call. **28,997
+rows had NEITHER** (extraction itself never produced a brand) — needs a
+fresh extract call per row, same cost order as the original chain
+import; deliberately NOT the default, opt-in via `--include-unextracted`.
+First real run 2026-09-26, scoped with `--chains ramstore,spar` (2,963
+in-scope rows; a sample showed ~half genuinely have a missed brand —
+Podravka, Coca-Cola, Pastela — and ~half are truly unbranded: a broom, a
+rolling pin). Rows an extract call answers with no brand are recorded in
+`data/logs/brand_extract_no_brand.txt` and skipped on later runs (delete
+the file to re-extract); 5 consecutive failed extract chunks stop the pass.
+
+**Real bug found live running the cheap cohort**: aggregating every
+unresolved brand string across the WHOLE target pool up front (unlike
+`build_silver_products.py`'s own brand-resolve, which only ever sees the
+handful of unique strings surfacing from one 15-row extraction chunk)
+hit a real `413 Payload Too Large` on Groq. Lowering this script's own
+batch size (150 → 60 → 20) made zero difference — the actual bulk turns
+out to be `trim_existing()`'s own `MAX_EXISTING_SHOWN=60` existing-brand
+list, which stays constant regardless of how small the NEW-string batch
+is. **Not yet fixed at the root** — 1,212 of 1,610 resolved before
+hitting this wall consistently on the remaining 398; a real fix would
+need a smaller existing-brand cap for this specific call site (or a
+provider with a bigger payload limit), not more batch-size tuning.
+
+**Category backfill, real numbers across several bounded passes
+2026-09-23**: 26,968 → 25,380 NULL rows (~1,588 classified) before
+consistently hitting each provider's own soft-throttle wall (Groq: fails
+every chunk after ~17-20 in a row, even right after an isolated test
+call succeeds cleanly — the real constraint is sustained-request-rate,
+not a single-call health check; Gemini: same shape, further out, ~46
+chunks before throttling). **Spot-check of 40 random newly-classified
+rows found the classifications themselves are genuinely good** (ajvar →
+Ajvar, Domestos → Toilet Cleaners, gummy candy → Gummy Candies, etc.) —
+no repeat of the severe cross-row content-swap bug — but surfaced one
+real, recurring pattern worth a closer look before trusting Clothing
+categories broadly: **T-shirts/tank tops ("МАЈЦА") and panties
+("КИЛОТИ") repeatedly land in Underwear/Pajamas subcategories** instead
+of general clothing — happened 3 times in one 40-row sample, looks
+systematic rather than a one-off.
+
+**`OPENROUTER_MODEL`'s default was silently dead for an unknown stretch
+of this session — found live 2026-09-23 debugging the category
+backfill's 95% chunk-failure rate.** `llm_match.py`'s
+`OPENROUTER_MODEL` default (`inclusionai/ling-3.0-flash-vl:free`, the
+model verified and set as default back when this section first covered
+OpenRouter — see that entry above) had been discontinued from
+OpenRouter's free tier entirely; every call 404'd with an explicit body
+message pointing at the paid replacement slug. Free-tier model
+availability on OpenRouter isn't a stable, set-once decision — this is
+the second time this file has had to replace a "verified working"
+default after it silently died (the first was the embedded-429/`401`/
+`402`/`502` transience already documented, but this is a different,
+permanent failure class: the model itself stopped existing on the free
+tier). **Also found live the same session: OpenRouter's own
+`free_model_daily_requests` field (`GET /api/v1/key`) is a real,
+enforced account-wide daily cap that WAS hit** (803/1000 used from a
+single day's heavy testing) — this directly contradicts this file's own
+earlier finding (2026-09-02, in the OpenRouter section above) that the
+documented 1,000/day cap "does NOT match observed real-world
+enforcement." Either OpenRouter's enforcement changed since that
+finding, or the earlier finding was measuring something else — don't
+fully trust either claim without re-checking `GET /api/v1/key` live,
+since this file now has two contradictory data points on the same
+question. Reset to `0/1000` the next calendar day (confirmed live
+2026-09-24), consistent with it genuinely being a daily cap.
+
+Replacement, found by testing ~10 currently-listed free models live:
+several 429'd immediately (contended shared upstream, matching the
+`limit_source: "upstream_provider_shared_pool"` pattern already
+documented for Gemma above); `nex-agi/nex-n2.5-mini:free` had a real,
+structural problem, not transient noise — it went into runaway
+reasoning and returned truncated output with literally no content at
+all (`finish_reason="length"` at 17,949 completion tokens for a 15-item
+classify request); `z-ai/glm-5.2:free` (one of the SAME two models this
+file's own 2026-08-31 entry already found 429ing on the shared Google
+pool) responded correctly on one isolated test call, so it was set as
+the default.
+
+**That did NOT hold up — found immediately running a real 3-way
+sharded backfill the same day.** glm-5.2's OpenRouter shard failed
+EVERY chunk from the first one — 3 direct, repeated retries against a
+real classify-shaped payload all came back the identical `429
+Too Many Requests`, `"z-ai/glm-5.2:free is temporarily rate-limited
+upstream"`, `provider_name: "Decart"`,
+`limit_source: "upstream_provider_shared_pool"`. The one earlier
+isolated success was luck (a brief gap in an otherwise persistently
+overloaded shared pool), not a real signal the model had become
+reliable — the same contention this file's own 2026-08-31 entry already
+found on this exact model, just not verified again before being trusted
+as a default. **No currently-tested free OpenRouter model has proven
+reliable under sustained load as of 2026-09-24.** Kept as the default
+anyway (strictly better than the previous permanently-404ing one, and it
+does sometimes work), but don't trust an OpenRouter shard's quiet
+completion as evidence of real progress — check DB row counts directly,
+same as every other provider. **Lesson, worth remembering for the next
+model swap**: one successful isolated call is NOT enough verification
+for a free-tier model on this platform — this file's own
+`llm_match.py`/`build_silver_products.py` sections already document
+needing a REAL sustained-load run to surface throttling that a single
+call hides (the embedded-429 minimax-m3 incident, the CHUNK_SIZE
+truncation bisection) — this OpenRouter-model pick skipped that step
+and paid for it within the same session.
+
+**Update 2026-09-25: the free glm-5.2 variant is gone.** It did recover
+and classified ~1,400 silver categories on 2026-09-25 (~35/40 correct on
+spot-checks), then that evening every call started returning `404` "This
+model is unavailable for free. The paid version is available now - use
+this slug instead: z-ai/glm-5.2". The default was left pointing at the
+dead slug on purpose (user decision: finish the category backfill on
+Gemini instead of switching models), so **the `openrouter` provider fails
+instantly until a replacement is chosen**. Candidates on the free list
+then were `qwen/qwen3.8-27b:free` and `google/gemma-4-31b-it:free`; neither
+has been spot-checked, and per the lesson above one good call isn't enough.
+Also: `backfill_silver_categories.py` prints "0 classified, 0 still null"
+when every chunk fails but fewer than 5 fail — the failures only show in
+the unfiltered output, so a wrapper that greps just the summary lines
+hides a dead provider.
+
+## `brand_cleanup/` — reviewed brand clean-up, 2026-09-27
+
+Ramstore/Spar brand work surfaced a dirty brand table (junk "brands" such as
+"MAICA", "JORGAN", SKU codes; the same brand in several spellings, mostly
+Cyrillic vs Latin). The matcher reuses whatever is in the table, so junk and
+duplicates kept spreading. `apply_brand_cleanup.py <plan.json>` applies a
+reviewed plan in one transaction (dry run by default; `--skip`/`--also` take
+the review page's unticked/ticked ids): merges (products, gold products,
+aliases move to the kept brand, web fields copied if missing, rename that
+collides with an existing brand merges into it), part-of moves (abbreviations
+like "СЛ" -> Swisslion, "Мач 3" -> Gillette), renames, and not-brand removals
+(products un-branded with `brand_raw` cleared so re-extraction reads the full
+name; `--unbranded-out` writes their ids for `backfill_silver_brands.py
+--ids-file`).
+
+Plans applied 2026-09-27 (7,299 -> 5,753 brands): `plan_2026_09_27.json`
+(762 not-brands, 624 merges, 61 part-of, Bic rename), `..._followup.json`
+(41 duplicates of brands the re-check rescued), `..._new_brands.json` (the day's
+new brands: 47 junk, 17 merges, ZLN/ZILAN/codes -> Zilan). The un-branded food
+products were re-extracted: 634 went to existing brands, 55 to 36 new ones —
+about half of the NEW brands were junk again, so new brands from a run need a
+look before they're trusted.
+
+**Lessons, all from this run:**
+- Judge "is this a brand" from its products, never the name alone. The
+  name-only validity check flagged DET, Faner, Duks, Taze as junk; the
+  duplicate check's `not_brands` flagged Kotanyi and Franck (it likely mixed
+  up entries across clusters in a batch). A product-aware re-check put 380
+  back, and a hand read found 14 more.
+- Transliterate before fuzzy-matching names (`categorize._script_normalize`
+  plus c->k, w->v, x->ks): the plain duplicate check never compared
+  "Кока Кола" with "Coca-Cola".
+- Brands with a website/logo are never removed automatically (user rule).
+- When a flagged brand is rescued, re-run the duplicate grouping for it —
+  "Котани" (113 products) stayed separate from "Kotanyi" because it was
+  flagged when the merge groups were built.
+- A bare generic word as an alias ("Ексклузив" -> Чоко Ексклузив) turns every
+  "exclusive" product into that brand; delete such aliases.
+- `data/flagged_invalid_brand_ids.txt` (skip list for the web search) is
+  appended by the validity check — fix it when a flag turns out wrong (264
+  real brands were taken back out).
+
+**Manual follow-up, 2026-09-28** (logs in `data/logs/brand_*_2026_09_28*`):
+every brand now has `canonical_name` in Macedonian Cyrillic and
+`canonical_name_en` in the official English/Latin spelling, title case with
+abbreviations kept upper (PIK, B.U.); every old spelling went into
+`brand_aliases`. Keep that shape for new brands. Since 2026-09-29 the
+brand-resolve prompt (`build_silver_products.py`, shared by
+`backfill_silver_brands.py`) asks for both `canonical_name` (Cyrillic) and
+`canonical_name_en` (official Latin). `resolve_brand_id()` matches on
+either, creates new brands with both, and fills a missing English name on
+an existing brand. SPAR North Macedonia's own
+brands (Viva Fresh group, ex-Kit-Go — Economic, Italiano, Deluxe, Soft, Club,
+Buna, Det, Fruita, Giga, Melons, Sweet Wafer) are marked via
+`private_label_chain_id` from the group's own list
+(vivafresh-rks.com/en/private-labels/).
+
+`brand_rules.py` — product-level overrides applied right after the
+`brand_aliases` lookup in `build_silver_products.py` and
+`backfill_silver_brands.py`, for raw brand strings that belong to two brands
+depending on the product (an alias can only point at one): "МАКС" on dry
+goods -> Max (food), not MAX appliances/bicycles. (A Papadopoulou/Papadopoulos
+rusk rule was added and removed the same day — "Papadopoulou" is just the
+Greek genitive; biscuits and rusks are one company.) Rules name brands by
+`canonical_name_en` and only fire when the alias already resolved to the
+`from` brand. Add a rule there instead of re-pointing a shared alias.
+
+**brand_status is kept in sync (2026-09-28):** `matched` whenever brand_id is
+set; `unbranded` = confirmed no brand in the raw text (the model answered and
+found none, or a reviewed junk/book row) — `backfill_silver_brands.py` never
+re-asks those; `undetermined` = not resolved yet (failed call, or a junk brand
+removed while the row may still carry a real one). Both Gemini scripts write it.
+
+**Blocked names for new brands:** `data/blocked_brand_names.txt` (+
+`brand_rules.is_blocked_brand_name`). The first Gemini re-brand run
+(2026-09-28, 6,397 rows) minted 115 brands of which 98 were junk (Ouzo,
+Premium, "М", Vkusno, Toscana…), many just removed by hand the same day. A
+model-proposed NEW brand whose name is on that list (script/case-insensitive)
+or is 1 character is now treated as "not a brand". `resolve_brand_id` also
+matches `canonical_name_en` and aliases, since `canonical_name` is Cyrillic and
+a Latin model answer used to mint a duplicate. Append to the list whenever a
+review removes a junk brand.
+
+**Gemini re-brand results (2026-09-28/29, `backfill_silver_brands.py
+--include-unextracted`, in-scope `undetermined` rows only):** run 1
+(`gemini-3.5-flash-lite`, 6,397 rows) branded 853, marked ~5,300 `unbranded`,
+then hit free-tier 429s (26 of 407 batches failed). Re-runs on
+`gemini-3.5-flash-lite` throttled again; `gemini-2.5-flash` 404s for this key,
+`gemini-3.5-flash`/`3.6-flash`/`flash-latest` returned 503, `gemma-4-31b-it`
+500, `gemini-3-flash-preview` malformed JSON — **`gemini-3.1-flash-lite` worked**
+(`LLM_MATCH_GEMINI_MODEL=gemini-3.1-flash-lite`); list models with
+`GET /v1beta/models` before guessing. It processed the remaining 349 rows
+(18 branded, ~330 `unbranded`, 16 rows left in one failed batch).
+
+Hand review of all 331 rows it marked `unbranded`: ~97% correct (bin bags,
+bath mats, acrylic organisers, lighters, loose spices, unnamed cakes, bulk
+cheese). The 10 misses were all brands that read like ordinary words — Spar's
+own "ITALIANO" (5 sauce/spice rows), "FREŠ EKSPRES" wipes (Fresh), "ЧИЛИ ФРЕШ"
+(Chilly), "РОЛЕТИ" kitchen towels (Roleti). Expect the same blind spot on
+private labels; spot-check `unbranded` rows at a chain with own brands.
+The review also surfaced misfiled categories, fixed by hand: the "Апостолки"
+subcategory (47 sandals) sat under Слатки и десерти — re-parented to Облека и
+обувки; electric coffee pots were under sun protection, a sous-vide pork
+knuckle under salami, etc.
+
+**Rusk category (2026-09-29):** new subcategory Двопек / Rusks under Леб и
+пекарски производи; 68 rusk rows moved there with `move_products.py`
+(toasters, Bake Rolls and Krambals stay where they were).
+
+**Website link audit (2026-09-29, log `data/logs/brand_url_fixes_2026_09_29.md`):**
+every `brands.website_url` was fetched. **Gotcha: this machine's network
+drops under a burst.** 40 parallel requests turned ~840 live sites into
+connection errors. Re-check at 2–5 parallel requests, and treat
+`000`/ConnectError as inconclusive, not dead (absolutvodka.com, aviko.com
+"failed"). Only real 404/410/402 answers got fixed (~40: moved sub-pages
+→ root domain or the brand's current page, plus a few wrong targets such as
+Merix → pazarluk.mk). Links kept on purpose:
+- KAM's `manufacturer-products` page for KAM private labels (it is their
+  only official page).
+- Facebook/Instagram pages for small MK makers with no website (Perex,
+  Aleksandros, FI-SA, Furna Dime…).
+- Registry pages (GS1, CompanyWall) where web search found no website
+  (Aster, Novito).
+
+**Mixed-up brands split (2026-09-29).** Four brands held two or more makers
+because one alias pointed at the wrong brand:
+- Гранде → wine (KAM) + Гранде (тестенини).
+- Рио → KAM drinks + Рио Кафе (Rio Caffe, coffee) + Рио Маре (tuna).
+- Солеа → Солеа (Serbian cosmetics) + Солета (MK meats; the СОЛЕТА aliases
+  had pointed at Солеа).
+- Твинс → Velmar Foods' pizza/пирошки + Твинс (сирење) (plain cheese; Velmar's
+  catalogue has none).
+- Фит → cereals (Фит) + Penti's FIT tights (to Пенти) + Фит (цигари).
+
+Об and О.Б. were both o.b. tampons; they were merged into О.Б. (site
+ob-tampons.com). Its "Про комфорт"/"Pro Comfort" aliases were removed:
+they're ordinary words, and they had branded a steering-wheel cover o.b.
+
+`brand_rules.py` keeps these apart on future builds. The same pass found
+Lavazza capsules under Рио Кафе (raw "КАФЕ ЛАВАЗА…", alias ЛАВАЗА added), and
+generic-word aliases on Солета ("GRADI", "КИЧЕВСКИ"), now removed. A
+disambiguating suffix like "(тестенини)" stays out of product names; see below.
+
+## `rebuild_silver_names.py` — no more "(unbranded)" names, 2026-09-29
+
+`build_catalog.build_canonical_name` used to fall back to the literal
+"(unbranded)" + size when the model gave no variant. That produced 5,284
+silver names like "(unbranded) 270g" for "СОЛЕТА СВИНСКА КОБАСИЦА СРПСКА ТЕНКА
+270Г". It now takes `raw_string`/`brand_words` and builds the descriptive
+part with `name_from_raw()`, which:
+- drops size, pack and article-code tokens (DU-307, АЏ806190);
+- drops brand words;
+- converts Spar's legacy Latin keyboard encoding back to Cyrillic
+  (SIREWE → сирење, SPANA] → спанаќ, SKARAXISKA → скараџиска);
+- writes the result in sentence case.
+
+When a row has a brand, only the resolved brand's own words are dropped
+from the name. The extracted `brand_raw` is often a product line that
+belongs in the name ("ЕВРОКРЕМ" under Swisslion, "PRALINE" under Evropa).
+
+`rebuild_silver_names.py` applies the same logic to existing rows. With no
+arguments it renames rows still carrying "(unbranded)". With `--brand NAME`
+it renames every row of a brand. Run it after moving rows between brands by
+hand: a silver name keeps the brand it was built with, so moved rows still
+read "Solea …" until rebuilt. `--stale` finds, across the whole corpus, every row whose name
+doesn't start with its current brand; 3,336 rows were renamed on
+2026-09-29. It makes no model calls and doesn't touch gold names. Each run
+logs to `data/logs/silver_names_rebuilt_*.json`.
+
+**Brand-vs-raw audit (2026-09-29).** 1,055 branded rows had raw text that
+never mentions their brand. Most were fine: a maker over its product lines
+(Сириус/Деспина → Vitaminka, Еурокрем → Swisslion, Дивали → Luminarc), or
+short brands (Фа, К2, ОБ) that a substring check can't see. The real errors
+were:
+- whole groups under the wrong brand: 36 Pedigree rows under Фино, Amadori
+  under Давена, Пардон under Président, Libresse pads under Swisslion;
+- about 30 single rows under an unrelated brand, e.g. a cushion under
+  Peroni, cups under Philadelphia, Paulaner under Paşabahçe, Divella
+  vinegar under Mirinda;
+- supplier codes read as brands (HB, BH, К.Х, JB-5550, "ВП" = vacuum pack).
+
+The code-like names are now in `blocked_brand_names.txt`.
+
+The worst case was a brand called **"Флипс"** (flips), whose alias "ФЛИПС"
+caught 88 rows from ~20 real brands (Stobi, Štark Smoki, Marbo Klipsi,
+Agroplod, Bel France, Nongshim…). A generic product word used as an alias
+catches every row that starts with it. 66 rows went back to their brands;
+22 with no existing brand (Lay's, Pom-Bär, Viko, Colid…) are `undetermined`
+for the next Gemini pass. The aliases were removed and the word blocked.
+
+**Generic-word scan (2026-09-29).** Two checks catch this pattern:
+1. Find aliases that aren't a spelling of their own brand but appear as a
+   word in rows of 3+ other brands.
+2. Find brands whose own name appears across many other brands.
+
+Results:
+- **92 generic aliases removed**, logged in
+  `data/logs/brand_aliases_removed_generic_2026_09_29.tsv`. Examples:
+  "БОБ" (beans) → SpongeBob, "DIWA" (melon) → Diva, "Мајчина" (thyme) →
+  Kotányi, "ТИСЈУ" → Duni. Rows these aliases had already mis-assigned
+  were fixed: 13 Magnum ice creams under Mars, gins under "Џин", Fa
+  deodorants under Dettol.
+- **23 junk brands deleted** (Love, Натурал, Океан, Бела, Пауер, Протект,
+  Пјур…); their rows went back to `undetermined`.
+- **Mixed brands with websites were split, not deleted:**
+  - Голд → Gold coffee + Голд (живина) (frozen chicken).
+  - Лукс → Unilever Lux shower gel + Лукси (paper goods).
+  - Фреш lost its fish rows.
+
+  `brand_rules.py` covers both splits.
+
+A brand named like a common word is not automatically junk: Водавода,
+Кристал (Libertas), Чипси, Супер Алва and Ideal Šipka (a dairy, not rosehip)
+are real. Check the rows before deleting.
+
+**Gotcha: a move by regex checks the whole brand, not the reviewed list.**
+Patterns like "." or "КАРПЕКС" also caught rows that DO name the brand
+(Bee Baby, Vanish Carpex, Gusto pastrmajlija); 18 rows had to be put back.
+Before moving by regex, compare the count with the reviewed list, or move
+by exact raw_string.
+
+## Ramstore/Spar brand verification + web presence, set up 2026-09-26
+
+Before this, 4,381 brands on Ramstore/Spar food and basket products, with 940
+websites, 370 logos and 57 images. Changes, so the job can run unattended:
+- `audit_brands.py validity --chains ramstore,spar`: now most-used brands first,
+  resumable (`data/logs/brand_validity_progress.txt`), 5-failure stop, and
+  writes as it goes: flagged ids append to `data/flagged_invalid_brand_ids.txt`
+  (the file `populate_brand_web_presence.py` already skips — before this it
+  was a hand-made copy of printed output, last refreshed 2026-09-07) and
+  flags with reasons to `data/logs/brand_validity_flags.jsonl` for review.
+  Flagging doesn't unlink or delete anything; cleaning junk brands off
+  products is a separate, reviewed step.
+- `populate_brand_web_presence.py --chains ramstore,spar`: only brands on
+  food/basket products at those chains, most-used first, skipping flagged
+  ones. Targets then: 3,441 missing website, 4,011 logo, 4,324 image. Note
+  `--dry-run` still runs every DuckDuckGo search (it only skips the LLM and
+  writes), so don't use it just to count — call `brands_missing()` directly.
+  ~12k searches in total, so it takes several days of runs; order means the
+  top brands land first.
+
+**Brand matching reads the product now (2026-09-27).** The resolve step
+(`build_silver_products._BRAND_SYSTEM_PROMPT` / `build_brand_prompt`, shared
+by `backfill_silver_brands.py`, `build_silver_products.py` and
+`build_catalog.py`) used to see only the brand string and a fuzzy shortlist of
+existing brands, so "MAKS" on a food preservative matched the marker-pen brand
+"Макс (маркер)". It now gets up to two example listings per string, and may
+answer `not_a_brand: true` for SKU codes and generic words — callers then
+write no alias and create no brand (`backfill_silver_brands.py` also clears
+`brand_raw` and records the rows as no-brand so they aren't re-asked). Tested
+on that morning's failures: MAKS and the codes (CAN208210, DY-39) came out
+right; generic words that already EXIST as junk brands (Durum, Kubeti,
+Aroma) and duplicates (Кока Кола vs Coca-Cola, SL vs Svislion) still match —
+the model trusts the list. So a clean brand list is part of the fix: the
+validity audit + a reviewed clean-up (unlink/merge) has to follow.
+
+**Restarted 2026-09-27 (user request), after three fixes found in a 5-brand
+test:** (1) the website query appended the department name, which is
+Macedonian since the 2026-09-26 taxonomy cleanup — "Essence Лична нега и
+козметика company" returned zero results for every brand, so websites came
+back 0/N; `brand_main_category()` now returns the English `name_en` too, and
+each brand is searched twice (user request): Latin name + English department
++ "company", and its Cyrillic spelling (own name or most-used Cyrillic alias)
++ Macedonian department; results are merged before verification. (2)
+DuckDuckGo's bot-check page (HTTP 202, "anomaly") was parsed as "no results"
+— a blocked run silently logged "found 0"; it now raises `DdgBlocked`, the
+run waits 10 min ×4 then stops (resumable), and queries are spaced 3 s (0.5 s
+triggered the block within a few dozen). (3) The `logo`/`image` fields here
+verify DDG image results by TITLE only — the test wrote a shop's "free
+delivery" banner as Flormar's logo and images from pngwing, a Russian calorie
+site and pazarluk.mk (a competitor); those were reverted. Logos now come only
+from `backfill_brand_images_from_website.py` (the brand's verified own site,
+vision-checked); don't run `--field logo/image` here without a real image
+check. Runner: `data/logs/brand-web-2026-09-27/run.sh`, in this order:
+(1) `find_manufacturer_websites.py` — maker websites first (744 makers had
+none; LLM picks the company's own site against its brands' products), then
+each brand's page on its maker's site via "<brand> site:<maker domain>",
+accepted only when on that domain and naming the brand (no LLM — correct by
+construction); (2) the per-brand search above for every brand still missing
+a website, brands created in the last 7 days first so new ingest brands don't
+wait behind the backlog; (3) the vision-checked logo pass. Only ~357 of the
+~1,400 brands with a maker lacked a website, so (2) remains the main route —
+most of the ~3,300 missing are brands with no known maker. Each DDG step
+retries every 20 min while blocked.
+
+## More Gemini capacity: other Gemini models, 2026-09-26
+
+Each Gemini model has its own free daily quota on the same key, and the model
+is chosen per run with `LLM_MATCH_GEMINI_MODEL` (actor provenance records it
+in `*_by_model`). Probed that afternoon: gemini-3.8/3.7/3.6/3.5-flash,
+3.1-flash-lite and gemma-4-31b-it all answer on this key; the 2.5 models 404
+("no longer available to new users"). The flash models returned 503
+(overloaded) under load that Saturday afternoon; **gemini-3.1-flash-lite**
+worked and classified 40/40 leftovers every free model had failed on (~35/40
+right; misses: Durex -> misc hygiene instead of Condoms, a perfume -> misc).
+It took the null-category pool from 176 to 7.
+
+The Gemini API key now goes in the `x-goog-api-key` header, not `?key=` —
+httpx puts the full URL in every HTTP error message, so the key had been
+printed into 19 logs under data/logs (gitignored, never committed; redacted).
+
+**Gotcha found the same run:** in 100-row batches, perfumes and deodorants
+kept coming back with no category, but classified fine in a batch of their
+own. Stage B trims a department's subcategory list by fuzzy relevance to the
+batch (`trim_existing`); in a mixed personal-care batch the perfume/deodorant
+subcategories got trimmed out, so the model had nothing to pick. Workaround:
+`backfill_silver_categories.py --chunk 5` for the tail. The real fix (not
+done) is trimming per product, or not trimming departments that fit whole.
+
+## Brand manufacturers — `find_brand_manufacturers.py` / `apply_brand_manufacturers.py`, 2026-09-27
+
+Fills `brands.manufacturer_id` (see services/api/CLAUDE.md "Manufacturers").
+`find_brand_manufacturers.py` asks Gemini (3.1-flash-lite) who owns each
+brand with 3+ products, showing its products; it writes proposals to
+`data/logs/brand_manufacturer_proposals.jsonl` and touches no table
+(resumable via `brand_manufacturer_progress.txt`). First run: 2,553 brands,
+1,735 with a proposed maker, 62 private labels, the rest unknown.
+
+The proposals were then reviewed one by one (web-searched where unsure) —
+**about 1 in 10 brand/maker pairs where the names differ was wrong**, mostly
+confident guesses for regional brands: Propomint → Alkaloid (really Esensa),
+Viva juice → Knjaz Miloš (Vivaks, Skopje), Gud peanuts → Atlantic (Marbo),
+Boss cigarettes → Austria Tabak (Imperial Tobako TKS), Saikebon → Nissin
+(Star/GBfoods), plus stale ownership (Finlandia, Leerdammer, Lipton, the
+Unilever ice creams now The Magnum Ice Cream Company, J&J consumer → Kenvue).
+Many "brands" also turned out to be mixed groupings (Bibi i Bobi, Капри,
+Hello, Banat…) and get no maker. The review lives in
+`data/logs/brand_manufacturer_review_decisions.jsonl` (brand → maker or null,
+with the reason) and company-name spelling merges in
+`brand_manufacturer_merges.json`; `apply_brand_manufacturers.py` applies
+proposals → decisions → merges, dry run by default. Don't apply raw
+proposals without a review. Gotcha fixed there: normalizing names to ASCII
+dropped Cyrillic entirely, so every Cyrillic-named maker collapsed into one
+key — transliterate (`brand_logos.cyrillic_to_latin`) before normalizing.
+
+**Store brands (built 2026-09-27).** `brands.private_label_chain_id` marks a
+brand as a retail chain's own label; its `manufacturer_id` stays null (the
+contract producer is unknown). **User rule: a brand being sold at one chain
+only is NOT evidence** — only the chain's own statements count (its site,
+LinkedIn, press interviews), or the brand carrying the chain's name. Proven
+right immediately: KAM names Gusto, Milord and Sunny Fantasy as its own even
+though they appeared at Vero/Ramstore too — and those Vero/Ramstore rows
+turned out to be brand mix-ups (Milford tea, Gusto vegan cheese, Stela i Sani
+books), since unlinked. Marked (24): KAM — Lalin, Лалин Сан, Alpiko, Bella
+Farm, Solis, LeBon, Gusto, Milord, Сани Фантази, Saluti, Fiesta, Камко, Sechi
+Pechi, Ома, Чардак, Gaja, Amia, Каза Кам, Dentamed, Клинко (sources: KAM's
+"Наши марки" pages, its LinkedIn brand list, Club 200 interview); Spar —
+Спар, Despar; Vero; Ramstore. Left unmarked on purpose: Spirit One, Rancho,
+Lulu, Sanavit (KAM-only but no KAM statement), "Vita"/"Рио"/"Grande" brand
+rows (mixed makers — KAM's own Vita/Rio/Grande need their rows split first),
+Бел Франс (Belle France, a French brand). Kipper says it has 16 own brands
+but names none; Ramstore/Vero name none beyond their own name; Stokomak's
+"Del Gusto" and Žito's "5-ка", and dm's own brands (Balea, alverde, Denkmit,
+babylove, Profissimo, Sundance, ebelin, SEINZ, Mivolis, dmBio...) are
+confirmed but have no brand rows yet (those chains aren't in silver) — mark
+them when they are. Admin: "Store brand of" picker on each Brands card.
+Still to build (with the comparison screens): store-brand badge and a
+"cheaper store-brand alternative at <chain>" hint.
+
+## `move_products.py` — hand corrections that keep gold in step, 2026-09-27
+
+For one-off corrections an admin points out ("this is shoe polish", "these
+are Easter decorations"): `--to "<category>"` (a department for non-food, per
+the scope rule) with `--name` / `--like`, optional `--gold-to` for a
+subcategory inside a non-food department. It moves the silver rows, moves the
+linked gold product when all its members agree, closes pending review items,
+and records the change as the admin (`--as`, default test@example.com).
+Fixing silver alone is not enough — gold keeps its own `category_id` (see
+services/api/CLAUDE.md "Gold follows silver on approval").
+
+Pattern seen in those corrections: supermarket basket items (bags, sealers,
+shoe polish, egg dyes, bins) filed under Kitchen & yard or "Останато" drop
+out of comparison entirely; the same product type is often split across 5-9
+subcategories, so fix the group, not just the one listing.
+
+User decision 2026-09-27: party/table basics people buy with groceries are
+compared, as their own subcategories under "Домаќинство и чистење" — "Бои за
+јајца" (moved from bakery), "Свеќи за торта", "Еднократни чинии", "Еднократни
+чаши", "Еднократен прибор и садови" (formerly "Прибор и садови за еднократна
+употреба" under Кујна и двор). Reusable glasses, kids' cups, cupcake cases and
+decorative/scented candles stay in the out-of-scope departments.
+
+## `category_cleanup/` — hand-written taxonomy cleanups, 2026-09-26
+
+The 2026-08-31 pass that invented subcategories left the taxonomy messy:
+1,614 subcategories, many near-duplicates ("Чоколада" / "Чоколади" /
+"Чоколадни табла"; "Чоко кремови" / "Какао крем" / "Крем за какао и
+лешник"), 169 English-only names inside food/basket departments, garbage
+names ("Мраз (сув мраз/ледено оцет)" = "icy vinegar"; Флипс with name_en
+"Flip-flops"; "Сокови 30Ю- 50Ю" typed on a Cyrillic layout), a "Trash Can"
+row that is its own parent (so its products sat in no department), and a
+3-level "Cap" tree. The duplicates also hurt classification: a model picking
+between three spread subcategories filed Karuzo cream pastries as a spread.
+
+Convention since: `categories.name` is always Macedonian, `name_en` always
+English. `category_cleanup/plan_2026_09_26.py` is the plan, written by hand
+after reading every in-scope subcategory with sample products (renames,
+merges within and across departments, non-food moved out, structure fixes).
+`category_cleanup/apply_category_cleanup.py <plan>` dry-runs by default,
+`--json` writes the resolved plan for review, `--apply` runs it in one
+transaction: each dropped subcategory's silver/staging/gold products,
+category_aliases and review items move to the kept one, then the row is
+deleted; renames run after merges; pending review items whose current and
+suggested categories become equal are auto-closed. Take a snapshot before `--apply`, and pause anything that writes
+`category_id` while it runs (a concurrent write to a subcategory being merged
+makes the delete fail and rolls the whole plan back).
+
+Applied 2026-09-26 in two parts: `plan_2026_09_26.py` (food/basket: 1,614 ->
+1,305 subcategories, 8,679 products re-filed, 159 pending review items closed
+as moot) and `plan_2026_09_26_nonfood.py` (the 7 non-food departments: 571 ->
+389; their subcategories still matter because ~14k gold products built before
+the scope decision sit in them). Result: 1,123 subcategories, every one with a
+Macedonian `name` and an English `name_en`, no 3-level or self-parented rows.
+The non-food plan also sets `SILVER_OUT_OF_SCOPE_TO_DEPARTMENT`, which moves
+any non-food silver row still pointing at a subcategory to its department
+(47 rows, all under "Капи"), and it moved food that had landed in
+"Останато" (olives, canned vegetables, chia, winter preserves) into the
+matching food subcategories. Planned "deletes" of empty subcategories must be
+merges if they still have `category_aliases` (FK) — "Лепило за тост" had one.
+
+## `products`/`product_aliases` retired, 2026-09-19 — the old pipeline is gone
+
+The medallion `silver_products` -> `gold_products` pipeline (see the
+`build_silver_products.py`/`build_gold_products.py` references throughout
+this file) was always meant to REPLACE the older `products`/
+`product_aliases` tables `llm_match.py`/`match.py` built — until
+2026-09-19 both existed in parallel, with `products` still covering all 13
+ingested chains (99,218 products, 124,457 aliases, 13,043 already
+cross-chain-matched) while silver/gold covered only Vero+KAM (40,683
+silver rows, 36,694 gold rows, 380 cross-chain-matched). A long-stuck
+`llm_match.py cross-chain-merge` backlog run against the old table was
+mid-flight when the user clarified the real intent: `products` isn't a
+raw/staging table, it's the thing silver/gold replaces — confirmed live
+that `receipt_lines`/`receipts`/`user_product_stats` were all genuinely
+empty (0 rows, pre-launch), so the cutover was a clean drop, not a data
+migration. `products`, `product_aliases`, `merge_candidates`,
+`merge_candidate_members` tables are dropped; `price_observations
+.product_id`, `receipt_lines.product_id`, `user_product_stats.product_id`,
+`notification_log.product_id` columns are dropped in favor of
+`silver_product_id`/`goldProductId`-based equivalents (`goldProductId` for
+the three user-facing tables specifically — a user's own purchase
+history/stats need to be chain-agnostic, which is what gold represents,
+not silver). See `services/api/CLAUDE.md` for the schema/service-layer
+side of this migration.
+
+**`llm_match.py` is now PURE shared LLM-provider plumbing, not a matching
+pipeline.** It used to also BE the actual `products`/`product_aliases`
+matching pipeline (block-building, prompt construction, cluster parsing,
+the `sync`/`consolidate`/`cross-chain-merge`/`backfill-en`/`backfill-brand`
+CLI subcommands) — all of that is deleted, ~1,300 of the file's ~2,000
+lines. What survived: `_PROVIDERS`/`call_llm`/`call_gemini`/
+`call_openrouter`/`_post_with_retry`/`_estimate_max_tokens`/`_chunks` and
+the three providers' constants (`MODEL`/`GEMINI_MODEL`/`GEMINI_URL`/
+`OPENROUTER_MODEL`/`OPENROUTER_URL`/etc.) — confirmed via a real grep of
+every `from llm_match import` in this directory before cutting anything,
+since nearly every current script (`build_silver_products.py`,
+`build_gold_products.py`, `categorize.py`, `audit_categories.py`,
+`audit_brands.py`, `generate_category_suggestions.py`,
+`generate_brand_descriptions.py`, `populate_brand_web_presence.py`, and
+others) depends on this plumbing, not the old matching logic. The three
+`call_*` functions' `system_prompt` parameter lost its default value
+(used to default to `_SYSTEM_PROMPT`, the old product-matching prompt) —
+confirmed live that every real caller already passes its own system
+prompt explicitly (the exact fix `audit_brand_consistency.py`'s own
+CLAUDE.md section already documents needing), so the default was
+genuinely dead weight, not a real behavior anyone relied on.
+
+**`match.py` deleted outright** — its `Catalog`/`Product`/`create_product`/
+`load_catalog`/`unaliased_strings`/`write_alias`/`apply_known_aliases`
+were all `products`-table-specific, and once `llm_match.py`'s own import
+of it and `run_daily.py`'s `apply_known_aliases()` call were both removed,
+nothing referenced it at all.
+
+**`run_daily.py`** no longer calls `apply_known_aliases()`/
+`apply_known_categories()` — no silver/gold equivalent needed:
+`build_silver_products.py` resolves each chain's own rows directly at
+classification time, it doesn't need a daily "apply already-known"
+inheritance pass the way the old per-alias-cache design required.
+`run_daily.py` is now just archive -> reseed stores -> parse, matching its
+own docstring's original "cheap, unconditional" framing more literally
+than before.
+
+**`run_llm_pipeline.py` deleted outright** — every step it chained
+(`llm_match.py sync`/`consolidate`/`backfill-en`, `categorize.py`
+`apply_known_categories`, `llm_match.py cross-chain-merge`,
+`audit_price_outliers.py`, `audit_brand_consistency.py`,
+`audit_en_names.py`) was old-table code, now gone. The
+`services/api`/`ingest-scheduler` module's 12:00 daily trigger for it is
+also removed (see `services/api/CLAUDE.md`). Deliberately NOT replaced
+with a new scheduled job for `build_silver_products.py`/
+`build_gold_products.py` — the user's own framing ("chain by chain as time
+passes") describes a deliberately-paced, manually-invoked rollout, not a
+blind nightly cron that would burn LLM quota against every chain at once.
+Add real scheduling once that pacing is actually decided — flagged as
+follow-up, not silently skipped.
+
+**`categorize.py`**: `apply_known_categories()` (the
+`products.categoryId`-via-cross-chain-match-inheritance backfill) and
+`uncategorized_products()`/`classify_products()` (the direct-by-name
+classification pass for products with no category) are both removed —
+both queried/wrote the old `products` table directly, with no silver/gold
+target that makes the same shape of sense (`build_silver_products.py`
+already classifies every silver row fresh at creation time, no
+inheritance step needed). **Known, real, NOT silently dropped gap**: there
+is currently no silver_products-targeted equivalent of the old
+"classify whatever still has no category, directly by name" pass — 988
+`silver_products` rows have `category_id is null` as of 2026-09-19.
+Flagged as real follow-up work (would need a `classify_products()`
+rebuilt against `silver_products`, reusing the still-shared
+`build_classify_prompt()`/`parse_classify_response()`/
+`load_subcategories()`/`trim_existing()`/`_CLASSIFY_SYSTEM_PROMPT` this
+file keeps for exactly that reuse — `generate_category_suggestions.py`
+and `build_silver_products.py` already import all five directly, don't
+remove them just because their old caller is gone).
+
+**Real, separate bug found and fixed in the same pass, not just a
+deletion**: `consolidate_subcategories()` (still-live, still-shared
+category-taxonomy maintenance, called from `categorize.py`'s own CLI —
+NOT retired, this one's genuinely still needed) had a stray
+`update products set category_id = ... where category_id = any(...)`
+left over from before the silver/gold split existed — harmless while
+`products` still existed alongside silver/gold, but would have thrown a
+bare SQL error the next time two subcategories got merged, now that the
+table is gone. Fixed by reassigning both `silver_products.category_id`
+AND `gold_products.category_id` instead — subcategory merges need to
+repoint whichever of the two tables currently reference the
+merged-away category, not just one.
+
+**`find_exact_duplicates.py`/`find_fuzzy_duplicates.py` ported to the gold
+layer, not just retired** — these two are what keeps `apps/web`'s
+`/admin/merge-candidates` review queue populated (see
+`services/api/CLAUDE.md`'s Merge review section), so simply deleting them
+would have silently dropped a real safety-net feature the user explicitly
+valued enough to build a whole review UI around (a real bad
+0.95-confidence auto-merge was found live earlier this project). Both now
+target `gold_products` (via `build_gold_products.py`'s own
+`single_chain_gold_products()`/`group_merge_candidates()` — the gold-layer
+equivalents of the old `llm_match.py` functions these files used to
+import) and write to the new `gold_merge_candidates`/
+`gold_merge_candidate_members` tables (see `services/api/CLAUDE.md`)
+instead of the old ones. `find_exact_duplicates.py` additionally gained
+`member_chain_slugs()` (a small helper resolving a gold product's already-
+linked chains via `silver_products_gold_product`, for the same
+reviewer-context display the old version got for free from `product_
+aliases.chain_id` — a gold product has no chain of its own, so this has
+to be a join through its members instead), reused by
+`find_fuzzy_duplicates.py`'s own dry-run output too. **Verified live, not
+just type/import-checked**: a real `--dry-run` found 148 exact-duplicate
+gold-product groups (including genuine cross-chain cases the old pipeline
+hadn't caught yet, e.g. "Острило за ножеви"/knife sharpener at both
+kam+vero as two separate gold products with identical text — exactly the
+class of gap this detector exists to catch) and a real non-dry-run queued
+all 148 into `gold_merge_candidates`/`gold_merge_candidate_members`
+correctly; a second run confirmed idempotency (0 queued, 148 already-
+queued skipped). `find_fuzzy_duplicates.py --dry-run` found 227 real fuzzy
+pairs (score >= 95), including the same known adjective-only false-
+positive class (garment sizes, egg sizes, product-line color variants)
+the original version's own docstring already documents as an accepted
+tradeoff — a human reviews every suggestion, nothing here auto-merges.
+
+**`audit_price_outliers.py`/`audit_brand_consistency.py`/
+`audit_en_names.py` retired (stopped running/scheduling), NOT ported.**
+All three are `products`-table-specific — confirmed each still imports
+cleanly (they only ever needed `llm_match.py`'s shared plumbing, which
+survived the cut), so the files are left in place as historical reference
+rather than deleted outright, same precedent `build_catalog.py`'s own
+"dropped, do not re-run" note already set — but their actual SQL still
+targets the now-dropped `products` table, so running any of them would
+just error. Unlike the merge-candidate detectors above, none of these
+three feed a live `apps/web` UI surface tied to their SPECIFIC output
+table (they only ever downgraded confidence for `llm_match.py`'s own
+`reresolve()`, which is also gone) — building real gold-layer equivalents
+(a price-outlier audit against `gold_products`+`silver_products_gold_
+product`+`price_observations.silver_product_id`, a brand-consistency
+audit against `silver_products.brand_id`, an English-name audit against
+`silver_products.canonical_name_en`/`gold_products.canonical_name_en`) is
+real, valuable follow-up work — flagged here explicitly rather than
+silently losing the capability.
 
 ## reference/
 

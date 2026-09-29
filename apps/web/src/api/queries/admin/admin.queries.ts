@@ -1,7 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { MergeCandidateStatusEnum } from '@smetka/shared-types';
-import type { TAttachAliasInput, TUpdateBrandInput } from '@smetka/validation';
+import type { CategoryReviewKindEnum, MergeCandidateStatusEnum } from '@smetka/shared-types';
+import type {
+  TAttachAliasInput,
+  TCreateBrandInput,
+  TCreateManufacturerInput,
+  TResolveBrandInput,
+  TSetSaleTypeInput,
+  TUpdateBrandInput,
+  TUpdateChainInput,
+  TUpdateManufacturerInput,
+} from '@smetka/validation';
 
 import * as adminService from '@/api/services/admin/admin.service';
 
@@ -10,7 +19,10 @@ const CATALOG_CATEGORIES_QUERY_KEY = ['catalog-categories'];
 const CATALOG_PRODUCTS_QUERY_KEY = ['catalog-products'];
 const CATEGORY_SUGGESTIONS_QUERY_KEY = ['category-suggestions'];
 const BRANDS_QUERY_KEY = ['brands'];
+const MANUFACTURERS_QUERY_KEY = ['manufacturers'];
 const CATEGORY_REVIEW_CANDIDATES_QUERY_KEY = ['category-review-candidates'];
+const UNRESOLVED_PRODUCTS_QUERY_KEY = ['unresolved-products'];
+const CHAINS_QUERY_KEY = ['chains'];
 
 export const useMergeCandidatesQuery = (status?: MergeCandidateStatusEnum) =>
   useQuery({
@@ -172,7 +184,10 @@ export const useUpdateBrandMutation = () => {
   return useMutation({
     mutationFn: ({ brandId, body }: { brandId: string; body: TUpdateBrandInput }) =>
       adminService.updateBrand(brandId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+    },
   });
 };
 
@@ -227,10 +242,143 @@ export const useApproveCategoryReviewCandidateMutation = () => {
   });
 };
 
+export const useBulkApproveCategoryReviewCandidatesMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (kind: CategoryReviewKindEnum) => adminService.bulkApproveCategoryReviewCandidates(kind),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_REVIEW_CANDIDATES_QUERY_KEY }),
+  });
+};
+
 export const useRejectCategoryReviewCandidateMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => adminService.rejectCategoryReviewCandidate(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_REVIEW_CANDIDATES_QUERY_KEY }),
+  });
+};
+
+export const useCreateBrandMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TCreateBrandInput) => adminService.createBrand(body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+  });
+};
+
+export const useUnresolvedProductsQuery = (params: {
+  kind: 'brand' | 'saleType';
+  categoryId?: string;
+  chainId?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}) =>
+  useQuery({
+    queryKey: [...UNRESOLVED_PRODUCTS_QUERY_KEY, params],
+    queryFn: () => adminService.listUnresolvedProducts(params),
+  });
+
+export const useResolveBrandMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, body }: { productId: string; body: TResolveBrandInput }) =>
+      adminService.resolveBrand(productId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: UNRESOLVED_PRODUCTS_QUERY_KEY }),
+  });
+};
+
+export const useSetSaleTypeMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, body }: { productId: string; body: TSetSaleTypeInput }) =>
+      adminService.setSaleType(productId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: UNRESOLVED_PRODUCTS_QUERY_KEY }),
+  });
+};
+
+// lazy variant of useBrandsQuery for the resolution queue's "link to
+// brand" combobox — only ONE card is ever in link-mode at a time (see
+// UnresolvedProductCard), so `enabled` keeps every other rendered card
+// from also firing a search query.
+export const useBrandSearchQuery = (search: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...BRANDS_QUERY_KEY, 'search', search],
+    queryFn: () => adminService.listBrands({ search: search || undefined, limit: 20 }),
+    enabled,
+  });
+
+export const useManufacturersQuery = (params: { search?: string; limit?: number; offset?: number }) =>
+  useQuery({
+    queryKey: [...MANUFACTURERS_QUERY_KEY, params],
+    queryFn: () => adminService.listManufacturers(params),
+  });
+
+// lazy variant for the brand card's manufacturer picker — only fetched
+// while that card's picker is open, same reasoning as useBrandSearchQuery.
+export const useManufacturerSearchQuery = (search: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...MANUFACTURERS_QUERY_KEY, 'search', search],
+    queryFn: () => adminService.listManufacturers({ search: search || undefined, limit: 20 }),
+    enabled,
+  });
+
+// lazy — only fetched once a manufacturer's brand list is expanded
+export const useManufacturerBrandsQuery = (manufacturerId: string, expanded: boolean) =>
+  useQuery({
+    queryKey: [...MANUFACTURERS_QUERY_KEY, 'brands', manufacturerId],
+    queryFn: () => adminService.getManufacturerBrands(manufacturerId),
+    enabled: expanded,
+  });
+
+// a brand's manufacturer shows on both pages, so both lists refresh
+export const useCreateManufacturerMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TCreateManufacturerInput) => adminService.createManufacturer(body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY }),
+  });
+};
+
+export const useUpdateManufacturerMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ manufacturerId, body }: { manufacturerId: string; body: TUpdateManufacturerInput }) =>
+      adminService.updateManufacturer(manufacturerId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+    },
+  });
+};
+
+export const useChainsQuery = () =>
+  useQuery({
+    queryKey: CHAINS_QUERY_KEY,
+    queryFn: () => adminService.listChains(),
+  });
+
+export const useUpdateChainMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chainId, body }: { chainId: string; body: TUpdateChainInput }) =>
+      adminService.updateChain(chainId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+  });
+};
+
+export const useUploadChainLogoMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainLogo(chainId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+  });
+};
+
+export const useUploadChainImageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainImage(chainId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
   });
 };

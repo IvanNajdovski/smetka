@@ -6,9 +6,9 @@ raw text) and no idea what the CORRECT category should be. This script:
 
 1. Reads data/category_audit_progress.jsonl, keeps flagged rows only.
 2. Resolves each outlier's raw text back to a real product row — checked
-   against BOTH silver_products (raw_string) and catalog_products
-   (canonical_name), the two structured-catalog tables that carry
-   category_id (see root CLAUDE.md's medallion-architecture note). A raw
+   against silver_products (raw_string), the structured-catalog table that
+   carries category_id (catalog_products, a second such table, was dropped
+   2026-09-15 — see root CLAUDE.md's medallion-architecture note). A raw
    string can resolve to more than one row (the same text can appear at
    more than one chain) — every matching row is a separate target. A
    product not found (data moved on since the audit ran) is skipped, not
@@ -90,18 +90,16 @@ def load_flagged_outliers(like: str | None = None) -> list[tuple[str, str, str]]
 
 def resolve_target(conn, category_id: str, raw: str) -> list[tuple[str, str, str, str | None]]:
     """[(product_table, product_id, canonical_name, canonical_name_en), ...]
-    — every silver_products/catalog_products row currently in category_id
-    whose own text matches raw exactly. Usually 0 or 1 rows; can be more
-    than 1 if the same raw text is sold by more than one chain."""
+    — every silver_products row currently in category_id whose own text
+    matches raw exactly (catalog_products was dropped 2026-09-15). Usually
+    0 or 1 rows; can be more than 1 if the same raw text is sold by more
+    than one chain."""
     rows = conn.execute(
         """
         select 'silver_products', id::text, canonical_name, canonical_name_en
         from silver_products where category_id = %s and raw_string = %s
-        union all
-        select 'catalog_products', id::text, canonical_name, canonical_name_en
-        from catalog_products where category_id = %s and canonical_name = %s
         """,
-        (category_id, raw, category_id, raw),
+        (category_id, raw),
     ).fetchall()
     return [(table, pid, name, name_en) for table, pid, name, name_en in rows]
 

@@ -24,6 +24,7 @@ Cron (mandate says prices updated by 10:00):
 """
 
 import concurrent.futures
+import fcntl
 import hashlib
 import json
 import os
@@ -34,7 +35,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import dim, kam, kipper, ramstore, spar, stokomak, vero, zito, zurmarket
+from adapters import dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
 BLOBS = ROOT / "blobs"
@@ -69,6 +70,29 @@ CHAINS = {
     # 8,648 total requests for a full 58-store archive, the largest chain
     # in this pipeline (previous largest: Zito, ~4,482).
     "spar": spar.discover,
+    # Viola (pharmacy chain) — a third chain on the proverkanaceni.mk
+    # platform (see adapters/viola.py), found via its own site's
+    # "Проверка на цени" link, confirmed live 2026-09-18. 19 stores.
+    "viola": viola.discover,
+    # Zegin (pharmacy chain) — per-branch PDF price lists on a Drupal
+    # site, confirmed live 2026-09-18 (see adapters/zegin.py's module
+    # docstring). 78 real branches.
+    "zegin": zegin.discover,
+    # Eurofarm (pharmacy chain) — a single online-storefront JSON API,
+    # captured as one synthetic "online" store rather than per-branch
+    # data (the real retail site has no discoverable per-branch price
+    # disclosure) — see adapters/eurofarm.py's module docstring, and the
+    # user's own explicit decision to build it this way. 24 pages, 2,344
+    # real products, confirmed live 2026-09-18.
+    "eurofarm": eurofarm.discover,
+    # dm.mk (German drugstore chain) — a Publitas image-only flipbook,
+    # OCR-parsed locally (pytesseract, no LLM) rather than through a
+    # normal machine-readable format — see parsers/dm_mk.py's module
+    # docstring for the full mechanism and real OCR quirks found live.
+    # 233 pages across 14 categories, captured as one synthetic
+    # "national" store (dm's own page states prices apply uniformly
+    # across every store in Macedonia).
+    "dm_mk": dm_mk.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,
 }
@@ -149,21 +173,31 @@ def run(chains: list[str] | None = None) -> None:
     earlier today followed by a scoped re-run must not erase the earlier
     chains' manifest entries (the blobs themselves are always safe,
     content-addressed, but the manifest is the only record of "this chain
-    was archived today" that parse.py reads)."""
+    was archived today" that parse.py reads).
+
+    **The merge itself is lock-protected against CONCURRENT archiver.py
+    processes, not just sequential re-runs** — a real bug found live
+    2026-09-18: this used to read the manifest once at process start,
+    keep it in memory for the whole run, and write it back once at the
+    end. Two archiver.py invocations for different chain subsets running
+    at the same time (nothing here ever documented that as unsupported —
+    only the midnight-spanning case was) raced on that read-modify-write:
+    the longer-running one's stale in-memory copy silently overwrote
+    whatever the shorter one had already written, losing its chain's
+    entry entirely (confirmed live: a scoped re-run for one chain
+    vanished from the manifest after a ~50-minute concurrent run for
+    other chains finished and did its own final write). Fixed by only
+    collecting THIS run's own chain results in memory, then re-reading
+    the manifest fresh under an `flock` exclusive lock immediately before
+    merging and writing — the lock is only held for that brief
+    read-merge-write, not the whole archive run, so concurrent chain
+    subsets no longer need to avoid overlapping in time."""
     BLOBS.mkdir(parents=True, exist_ok=True)
     MANIFESTS.mkdir(parents=True, exist_ok=True)
 
     manifest_path = MANIFESTS / f"{TODAY}.json"
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
-        manifest.setdefault("chains", {})
-    else:
-        manifest = {
-            "date": TODAY.isoformat(),
-            "started_at": datetime.now(timezone.utc).isoformat(),
-            "chains": {},
-        }
     failures = []
+    own_entries: dict[str, dict] = {}
 
     selected = {name: fn for name, fn in CHAINS.items() if not chains or name in chains}
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(selected)) as pool:
@@ -172,7 +206,7 @@ def run(chains: list[str] | None = None) -> None:
         # interleaved output from 5 threads printing at once
         for future in concurrent.futures.as_completed(futures):
             name, entry = future.result()
-            manifest["chains"][name] = entry
+            own_entries[name] = entry
             if not entry["files"]:
                 # discovery failures append a str to entry["errors"] (fetch
                 # failures append a dict) — surface that specific message in
@@ -187,8 +221,24 @@ def run(chains: list[str] | None = None) -> None:
                 f"{entry['new_blobs']} new, {len(entry['errors'])} errors"
             )
 
-    manifest["finished_at"] = datetime.now(timezone.utc).isoformat()
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
+    lock_path = MANIFESTS / f"{TODAY}.lock"
+    with open(lock_path, "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        try:
+            if manifest_path.exists():
+                manifest = json.loads(manifest_path.read_text())
+                manifest.setdefault("chains", {})
+            else:
+                manifest = {
+                    "date": TODAY.isoformat(),
+                    "started_at": datetime.now(timezone.utc).isoformat(),
+                    "chains": {},
+                }
+            manifest["chains"].update(own_entries)
+            manifest["finished_at"] = datetime.now(timezone.utc).isoformat()
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
+        finally:
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
     if failures:
         # wire this to email / Telegram / whatever you actually read

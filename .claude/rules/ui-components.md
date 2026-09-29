@@ -35,7 +35,8 @@ kind-by-kind to what each app actually ends up needing):
   upload per brand; `category-review-card` added 2026-09-07 for the admin
   category-review page — a single flagged listing + suggested replacement
   category, approve/reject, the category-audit sibling of
-  `merge-candidate-card`)
+  `merge-candidate-card`; `manufacturer-admin-card` added 2026-09-27 for
+  the admin Manufacturers page)
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.

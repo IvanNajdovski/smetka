@@ -124,7 +124,7 @@ def verify_is_logo(image_bytes: bytes, mime_type: str, brand_name: str) -> bool:
     b64 = base64.b64encode(image_bytes).decode()
     resp = _post_with_retry(
         GEMINI_URL.format(model=GEMINI_MODEL),
-        params={"key": _require_gemini_key()},
+        headers={"x-goog-api-key": _require_gemini_key()},  # header, not ?key= — the URL (and its key) is printed in every HTTP error
         json={
             "contents": [
                 {
@@ -258,10 +258,7 @@ def brands_missing_logo(
             sql += " and b.canonical_name ilike %s"
             params.append(f"%{like}%")
         sql += """
-            order by (
-                (select count(*) from silver_products sp where sp.brand_id = b.id) +
-                (select count(*) from catalog_products cp where cp.brand_id = b.id)
-            ) desc
+            order by (select count(*) from silver_products sp where sp.brand_id = b.id) desc
         """
         with conn.cursor() as cur:
             cur.execute(sql, params)

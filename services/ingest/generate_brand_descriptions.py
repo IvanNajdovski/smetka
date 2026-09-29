@@ -99,12 +99,6 @@ def brand_sample_products(conn, brand_id: str) -> list[str]:
             (brand_id, PRODUCT_SAMPLE_SIZE),
         )
         names = [r[0] for r in cur.fetchall()]
-        if len(names) < PRODUCT_SAMPLE_SIZE:
-            cur.execute(
-                "select canonical_name from catalog_products where brand_id = %s limit %s",
-                (brand_id, PRODUCT_SAMPLE_SIZE - len(names)),
-            )
-            names += [r[0] for r in cur.fetchall()]
     return names
 
 
@@ -121,10 +115,7 @@ def brands_missing_description(
             sql += " and b.canonical_name ilike %s"
             params.append(f"%{like}%")
         sql += """
-            order by (
-                (select count(*) from silver_products sp where sp.brand_id = b.id) +
-                (select count(*) from catalog_products cp where cp.brand_id = b.id)
-            ) desc
+            order by (select count(*) from silver_products sp where sp.brand_id = b.id) desc
         """
         with conn.cursor() as cur:
             cur.execute(sql, params)

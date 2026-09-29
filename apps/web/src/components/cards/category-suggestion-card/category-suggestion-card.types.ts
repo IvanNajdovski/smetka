@@ -1,7 +1,7 @@
-import type { ICategorySuggestion } from '@smetka/shared-types';
+import type { IGoldCategorySuggestion } from '@smetka/shared-types';
 
 export interface ICategorySuggestionCardProps {
-  suggestion: ICategorySuggestion;
+  suggestion: IGoldCategorySuggestion;
   categoryId: string;
   onDismiss: () => void;
 }

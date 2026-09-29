@@ -29,6 +29,19 @@ could I have found this cheaper" is the actual product framing, not
 "groceries" narrowly. `docs/SPEC.md`'s "grocery spending tracker" framing
 predates that decision — don't take it as a scope boundary.
 
+**Comparison scope, decided 2026-09-24: food and the everyday supermarket
+basket — not everything a chain sells.** In scope: food, drinks, alcohol,
+coffee/tea, household & cleaning, personal care & cosmetics (which is what
+keeps pharmacy chains relevant), baby, pet, tobacco, electronics & appliances
+(batteries, bulbs, small appliances — briefly out, moved back in the same day). **Out of scope, kept in
+`silver_products` but processed no further** (no subcategory, no gold
+cross-chain merge, no brand/image work): clothing & footwear, office &
+school supplies, toys, furniture & home decor, kitchen & yard,
+automotive & bicycle, and "Other". The list lives
+in code as `services/ingest/categorize.py`'s `OUT_OF_SCOPE_MAIN_CATEGORIES`
+— that constant is the source of truth, see `services/ingest/CLAUDE.md`'s
+"Comparison scope" section for how each pass applies it.
+
 **Differentiator:** existing competitors (pazarluk.mk, najdicena.mk) are
 anonymous, stateless, web-only comparison sites. They cannot personalise
 because they don't know what any specific person buys. This product does,
@@ -220,7 +233,9 @@ Domain types mirroring `services/api`'s Drizzle schema
 (`product.ts` — `ICategory`/`ICategoryAlias` added 2026-08-31, not a fixed
 enum by design, see `services/ingest/CLAUDE.md`'s `categorize.py` section);
 `IPriceObservation` (`price.ts`) — the irreplaceable asset described in
-`docs/SPEC.md` §4/`docs/SCAFFOLD.md` §4; `IAppUser` (`user.ts`, deliberately
+`docs/SPEC.md` §4/`docs/SCAFFOLD.md` §4; `IBrand`, `IBrandProduct`, `IManufacturer` (`brand.ts` — manufacturers added
+2026-09-27, the company behind a brand, see `services/api/CLAUDE.md`);
+`IAppUser` (`user.ts`, deliberately
 excludes `passwordHash`/`verificationToken`, same public/auth-only split as
 preprop's `IUser`); `IReceipt`, `IReceiptLine`, `ReceiptParseStatusEnum`,
 `VatClassEnum` (`receipt.ts`, see `docs/receipt-format.md`); `IUserProductStat`,
@@ -374,15 +389,44 @@ Per `docs/SCAFFOLD.md` §8 — scaffolding is done (everything above):
    platform, `ceni.zur.mk` (WordPress admin-ajax) — see
    `services/ingest/CLAUDE.md`'s `adapters/ceni_zur.py` note for the
    `is_promo`-isn't-trustworthy and no-promo_start data quirks found on
-   that platform. **Spar is not a separate chain** — `spar.mk` redirects
-   entirely to `dim.mk`, same operator, so there is no `adapters/spar.py`.
-   Still needed: backfilling KAM from 2025-04-18; Tinex/Kitgo (grocery,
+   that platform. **Spar turned out to be a real, separate 9th chain,
+   correcting the claim this file made here until 2026-09-01** — `spar.mk`'s
+   marketing site redirects to `dim.mk` (same operator), but its actual
+   product/price data lives on a completely different, live API
+   (`api.prod.spar.mk`), confirmed live: `adapters/spar.py` + `parsers/spar.py`
+   are built and archiving for real (58 stores, ~8,633 files on the first
+   full run). See `adapters/spar.py`'s own module docstring for the full
+   story. Still needed: backfilling KAM from 2025-04-18; Tinex/Kitgo (grocery,
    not investigated at all yet); **pharmacies are explicitly in scope, not just groceries**
-   (see "What this is" above) — Zegin confirmed live (per-branch PDFs at a
-   discoverable URL pattern, a Drupal site), Aptekieurofarm and dm.mk (the
+   (see "What this is" above) — **Zegin and Viola both built and archiving
+   for real, 2026-09-18** (see `services/ingest/CLAUDE.md`'s own sections:
+   Zegin is 78 real per-branch PDFs on a Drupal site, pdfplumber-parsed
+   same as KAM but with real confirmed format differences; Viola turned
+   out to be a third chain on the `proverkanaceni.mk` platform Stokomak/
+   Zito already use, 15 stores, effectively free to add). **dm.mk (the
    German drugstore chain — unrelated to the dim.mk grocery chain above,
-   despite the similar domain name) not yet investigated — deliberately
-   deferred until the grocery chains are further along. **Scheduling is
+   despite the similar domain name) also built, 2026-09-18** — its price
+   disclosure page is a Publitas image-only flipbook with no accessible
+   text layer (the first source in this pipeline with no machine-readable
+   text at all), so this one uses local OCR (`pytesseract` +
+   `tesseract-ocr`'s `mkd`/`srp` language data) instead of every other
+   chain's plain text parsing — no LLM, no network call, no quota, at the
+   user's own explicit request to avoid relying on one. See
+   `services/ingest/CLAUDE.md`'s own section for the real column-
+   reconstruction mechanism and OCR quirks found live (`%` misread as
+   `96`, the availability phrase itself sometimes unrecognizable). 233
+   pages across 14 categories, captured as one synthetic "national" store.
+   **Eurofarm also built, 2026-09-18** — real retail
+   domain (`aptekieurofarm.com.mk`, 122 pharmacies — `eurofarm.com.mk` is
+   just their unrelated corporate/brand-portfolio site) has no
+   per-branch price-disclosure page anywhere (a possible real compliance
+   gap on their end), so this instead captures their separate
+   online-storefront JSON API (`e-eurofarmapteka.mk`) as one synthetic
+   "online" store, at the user's own explicit decision — 2,344 real
+   products, richer per-item data than any other chain here (brand/
+   category pre-resolved, not raw text needing later classification).
+   See `services/ingest/CLAUDE.md`'s own section for the full mechanism.
+   **Scheduling is
    wired** (2026-08-31 — see `services/ingest/README.md`'s "Automation"
    section): `run_daily.py` daily at 10:35, plus a separate
    `run_llm_pipeline.py` (chains every LLM-quota-gated matching/

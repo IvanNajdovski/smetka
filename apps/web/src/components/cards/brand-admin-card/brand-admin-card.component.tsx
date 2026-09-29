@@ -11,25 +11,26 @@ import {
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
+import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IBrandAdminCardProps } from './brand-admin-card.types';
 
-// one asset slot (logo OR image) — same thumbnail + hidden-file-input +
-// "Upload" trigger shape for both, just pointed at a different field and
-// mutation. Kept as an inline sub-component rather than its own file:
-// nothing outside this card renders one on its own.
-const AssetSlot = ({
+// small "current thumbnail + change" control, used twice (logo/image) —
+// unlike the old side-by-side AssetSlot this doesn't own its own label
+// column, it's meant to sit inline in a compact row within the card.
+const AssetPicker = ({
   label,
   url,
-  brandName,
+  entityName,
   onUpload,
   uploading,
 }: {
   label: string;
   url: string | undefined;
-  brandName: string;
+  entityName: string;
   onUpload: (file: File) => void;
   uploading: boolean;
 }) => {
@@ -43,14 +44,12 @@ const AssetSlot = ({
   };
 
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-2/10 bg-background">
+    <div className="flex items-center gap-1.5">
+      <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded border border-ink-2/10 bg-background">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
-          <img src={resolveAssetUrl(url)} alt={`${brandName} ${label}`} className="h-full w-full object-contain" />
-        ) : (
-          <span className="text-[10px] text-slate">No {label}</span>
-        )}
+          <img src={resolveAssetUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
+        ) : null}
       </div>
       <input
         ref={fileInputRef}
@@ -65,18 +64,17 @@ const AssetSlot = ({
         disabled={uploading}
         className="text-[11px] text-teal hover:underline disabled:opacity-50"
       >
-        {uploading ? 'Uploading…' : label}
+        {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
       </button>
     </div>
   );
 };
 
-// one brand in the admin Brands page: separate logo (clean brand mark)
-// and image (broader representative photo) slots, plus an editable
-// website URL — the "collect what automation missed by hand" flow the
-// user asked for, per this session's brand-verification discussion
-// (services/ingest/brand_logos.py covers the automated side, this covers
-// the manual one).
+// one brand as a self-contained card in the Brands page's grid — logo
+// avatar + name up top, editable website, compact logo/image pickers, the
+// flag-for-review checkbox, and an expandable product list. The
+// "collect what automation missed by hand" flow the user asked for
+// (services/ingest/brand_logos.py covers the automated side).
 // initial render cap for a brand's product list — real perf issue found
 // live 2026-09-05: a high-count brand (Nivea, 525 products) rendered
 // every row into the DOM at once inside a fixed-height scroll container,
@@ -104,85 +102,102 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
   };
 
   return (
-    <div className="flex items-start gap-4 rounded-lg border border-ink-2/10 bg-surface p-4">
-      <input
-        type="checkbox"
-        checked={selected}
-        onChange={onToggleSelect}
-        className="mt-1"
-        aria-label={`Select ${brand.canonicalName} for merge`}
-      />
-      <AssetSlot
-        label="logo"
-        url={brand.logoUrl}
-        brandName={brand.canonicalName}
-        uploading={uploadLogoMutation.isPending}
-        onUpload={(file) => uploadLogoMutation.mutate({ brandId: brand.id, file })}
-      />
-      <AssetSlot
-        label="image"
-        url={brand.imageUrl}
-        brandName={brand.canonicalName}
-        uploading={uploadImageMutation.isPending}
-        onUpload={(file) => uploadImageMutation.mutate({ brandId: brand.id, file })}
-      />
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="font-medium text-foreground">{brand.canonicalName}</span>
-          <span className="text-xs text-slate">{brand.productCount} product{brand.productCount === 1 ? '' : 's'}</span>
+    <div className="flex flex-col gap-3 rounded-lg border border-ink-2/10 bg-surface p-4">
+      <div className="flex items-start gap-2.5">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggleSelect}
+          className="mt-3.5 shrink-0"
+          aria-label={`Select ${brand.canonicalName} for merge`}
+        />
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-2/10 bg-background">
+          {brand.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
+            <img src={resolveAssetUrl(brand.logoUrl)} alt={brand.canonicalName} className="h-full w-full object-contain" />
+          ) : (
+            <span className="text-sm font-semibold text-ink-2/40">{brand.canonicalName.charAt(0)}</span>
+          )}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <input
-            type="text"
-            value={websiteUrl}
-            onChange={(e) => setWebsiteUrl(e.target.value)}
-            placeholder="https://brand-website.com"
-            className="w-64 rounded-md border border-ink-2/20 bg-background px-2 py-1 text-xs text-foreground focus:border-teal focus:outline-none"
-          />
-          {isDirty ? (
-            <ActionButton variant="approve" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
-              Save
-            </ActionButton>
-          ) : null}
-        </div>
-        <label className="mt-1.5 flex w-fit items-center gap-1.5 text-xs text-slate">
-          <input
-            type="checkbox"
-            checked={brand.checkRelatedProducts}
-            onChange={(e) => updateMutation.mutate({ brandId: brand.id, body: { checkRelatedProducts: e.target.checked } })}
-          />
-          Flag for product review
-        </label>
-        {error ? (
-          <div className="mt-1.5">
-            <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="truncate font-medium text-foreground" title={brand.canonicalName}>
+            {brand.canonicalName}
           </div>
-        ) : null}
+          <div className="text-xs text-slate">
+            {brand.productCount} product{brand.productCount === 1 ? '' : 's'}
+          </div>
+        </div>
+      </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="text"
+          value={websiteUrl}
+          onChange={(e) => setWebsiteUrl(e.target.value)}
+          placeholder="https://brand-website.com"
+          className="w-full min-w-0 flex-1 rounded-md border border-ink-2/20 bg-background px-2 py-1 text-xs text-foreground focus:border-teal focus:outline-none"
+        />
+        {isDirty ? (
+          <ActionButton variant="approve" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
+            Save
+          </ActionButton>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <AssetPicker
+          label="logo"
+          url={brand.logoUrl}
+          entityName={brand.canonicalName}
+          uploading={uploadLogoMutation.isPending}
+          onUpload={(file) => uploadLogoMutation.mutate({ brandId: brand.id, file })}
+        />
+        <AssetPicker
+          label="image"
+          url={brand.imageUrl}
+          entityName={brand.canonicalName}
+          uploading={uploadImageMutation.isPending}
+          onUpload={(file) => uploadImageMutation.mutate({ brandId: brand.id, file })}
+        />
+      </div>
+
+      <ManufacturerPicker brandId={brand.id} manufacturerId={brand.manufacturerId} manufacturerName={brand.manufacturerName} />
+      <StoreBrandPicker brandId={brand.id} chainId={brand.privateLabelChainId} chainName={brand.privateLabelChainName} />
+
+      <label className="flex w-fit items-center gap-1.5 text-xs text-slate">
+        <input
+          type="checkbox"
+          checked={brand.checkRelatedProducts}
+          onChange={(e) => updateMutation.mutate({ brandId: brand.id, body: { checkRelatedProducts: e.target.checked } })}
+        />
+        Flag for product review
+      </label>
+
+      {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner> : null}
+
+      <div className="border-t border-ink-2/10 pt-2">
         <button
           type="button"
           onClick={() => {
             setShowProducts((v) => !v);
             setProductsShown(PRODUCTS_PAGE_SIZE);
           }}
-          className="mt-2 text-xs text-teal hover:underline"
+          className="text-xs text-teal hover:underline"
         >
           {showProducts ? 'Hide products' : `Show products (${brand.productCount})`}
         </button>
 
         {showProducts ? (
-          <div className="mt-2 max-h-64 overflow-y-auto border-t border-ink-2/10 pt-2">
+          <div className="mt-2 max-h-64 overflow-y-auto">
             <ul className="space-y-1">
               {productsQuery.isLoading ? (
                 <li className="text-xs text-slate">Loading…</li>
               ) : productsQuery.data && productsQuery.data.length > 0 ? (
                 productsQuery.data.slice(0, productsShown).map((product) => (
-                  <li key={`${product.source}-${product.id}`} className="text-xs text-slate">
-                    <span className="font-mono uppercase text-ink-2">{product.source}</span>
-                    {product.chainSlug ? <span className="ml-1 font-mono uppercase">{product.chainSlug}</span> : null}
+                  <li key={product.id} className="text-xs text-slate">
+                    <span className="font-mono uppercase text-ink-2">{product.chainSlug}</span>
                     <span className="ml-1.5 text-foreground">{product.canonicalName}</span>
-                    {product.rawString ? <span className="ml-1.5 italic">({product.rawString})</span> : null}
+                    <span className="ml-1.5 italic">({product.rawString})</span>
                     {product.categoryName ? <span className="ml-1.5">— {product.categoryName}</span> : null}
                   </li>
                 ))

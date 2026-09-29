@@ -1,0 +1,1 @@
+CREATE INDEX "gold_products_canonical_name_trgm_idx" ON "gold_products" USING gist ("canonical_name" gist_trgm_ops);

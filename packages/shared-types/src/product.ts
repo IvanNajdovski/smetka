@@ -10,48 +10,40 @@ export enum ProductAliasSourceEnum {
   UserCorrection = 'user_correction',
 }
 
-export interface IProduct {
-  id: string;
-  brand?: string;
-  /** native-language (Macedonian Cyrillic) name — this is the North
-   *  Macedonia market, never translated. */
-  canonicalName: string;
-  /** English rendering, nullable — added alongside canonicalName, not
-   *  instead of it. Not backfilled for products matched before this field
-   *  existed. */
-  canonicalNameEn?: string;
-  /** normalised to g / ml / count, per unitType. Nullable as a set (never
-   *  just one of the three) — real raw strings sometimes have no parseable
-   *  size at all (gift vouchers, items dimensioned in cm). */
-  sizeValue?: number;
-  sizeUnit?: string;
-  unitType?: ProductUnitTypeEnum;
-  /** e.g. 8 for an "8X15ГР" multipack — sizeValue is the PER-UNIT size (15),
-   *  not the multiplied total; undefined means not a multipack, never 1. */
-  packageCount?: number;
-  /** only set for alcoholic drinks */
-  alcoholPct?: number;
-  /** raw passthrough of whichever contributing chain's own description text
-   *  happened to create this product — kept for debugging/audit, NOT the
-   *  canonical category (categoryId is). */
-  category?: string;
-  /** nullable — only chains with real per-chain category text ever
-   *  originate a classification; see services/ingest/CLAUDE.md's
-   *  categorize.py section for which chains and why, and how a
-   *  category-less-chain's alias (e.g. KAM) still inherits this for free
-   *  once cross-chain product matching links it to a classified sibling. */
-  categoryId?: string;
-  imageUrl?: string;
-  /** real EAN/UPC — a GLOBAL identifier, unlike IProductAlias.chainSku
-   *  (chain-local). Never present in MK's own price-list data or receipts;
-   *  the intended source is matching against services/ingest's RS-sourced
-   *  data, which has 100% real EAN coverage, for products MK and RS share. */
-  barcode?: string;
+/** silverProducts.brandStatus — disambiguates "no brand, confirmed" from
+ *  "not resolved yet", since brandId alone can't: a null brandId used to
+ *  mean either, which meant a genuinely-unbranded commodity (a raw butcher
+ *  cut sold by weight) and a real, not-yet-matched brand (e.g. a raw
+ *  string naming "Перутнина"/Perutnina Ptuj that brand extraction missed)
+ *  were indistinguishable in an "unbranded" search — silently burying the
+ *  second, actionable case under the first, much larger one. Default
+ *  `Undetermined`; only ever moves to `Matched` (brandId set) or
+ *  `Unbranded` (confirmed via review/classification that no producer is
+ *  identifiable in the raw text) — never guessed. */
+export enum BrandMatchStatusEnum {
+  Matched = 'matched',
+  Unbranded = 'unbranded',
+  Undetermined = 'undetermined',
+}
+
+/** silverProducts.saleType — orthogonal to categoryId: a category like
+ *  "Пилешко месо" genuinely contains both a raw cut sold by weight
+ *  ("ГРАДИ ФАРМА ПИЛЕШКИ РЕФУС") and a cooked, ready-to-eat item
+ *  ("ПИЛЕ ГРИЛ") — the category tree answers "what kind of food is this",
+ *  this answers "what state is it in / how should it be compared" (a raw
+ *  bulk item compares by category+price-per-kg across chains; a prepared
+ *  item mostly doesn't). Default `Undetermined`, same "never guessed"
+ *  discipline as BrandMatchStatusEnum. */
+export enum SaleTypeEnum {
+  RawBulk = 'raw_bulk',
+  Prepared = 'prepared',
+  Packaged = 'packaged',
+  Undetermined = 'undetermined',
 }
 
 /** canonical grocery category (e.g. "Fresh Fruit", "Instant Coffee") — NOT a
  *  fixed enum, deliberately: an LLM clustering pass discovers and names
- *  these from real per-chain category strings, same design as IProduct
+ *  these from real per-chain category strings, same design as IGoldProduct
  *  itself, rather than a taxonomy hand-guessed in advance. */
 export interface ICategory {
   id: string;
@@ -67,9 +59,9 @@ export interface ICategory {
 
 /** maps one chain's raw category/description string to a canonical
  *  category — same (chainId, rawString) -> canonical-row shape as
- *  IProductAlias, deliberately: identical clustering problem at a much
- *  smaller scale. rawString here is price_observations.description (or
- *  IProduct.category, same text), NOT the product's own raw_string. */
+ *  silverProducts, deliberately: identical clustering problem at a much
+ *  smaller scale. rawString here is price_observations.description, NOT
+ *  the product's own raw_string. */
 export interface ICategoryAlias {
   id: string;
   chainId: string;
@@ -78,44 +70,6 @@ export interface ICategoryAlias {
   confidence: number;
   source: ProductAliasSourceEnum;
   createdAt: string;
-}
-
-/** maps one chain's raw catalogue/receipt string to a canonical product. UNIQUE(chainId, rawString) is the lookup that makes matching cheap — never recompute a string once aliased. */
-export interface IProductAlias {
-  id: string;
-  chainId: string;
-  rawString: string;
-  /** e.g. Vero "J6301170" — nullable, not every chain's raw string carries a SKU */
-  chainSku?: string;
-  productId: string;
-  confidence: number;
-  source: ProductAliasSourceEnum;
-  createdAt: string;
-}
-
-/** one member product's real per-chain raw string(s) — the text an admin
- *  actually needs to judge a merge/category assignment by, since
- *  IProduct.canonicalName is already-normalized and can paper over a real
- *  difference. Shared by the merge-review and catalog-admin response
- *  shapes rather than redefined per module. */
-export interface IProductAliasSummary {
-  id: string;
-  chainSlug: string;
-  rawString: string;
-  /** this alias's OWN latest observed price (not the product's aggregate
-   *  price) — lets an admin compare per-chain prices side by side when
-   *  judging a merge/attach, the way this session's manual Кожувчанка
-   *  corrections needed to. null if never observed. */
-  price: string | null;
-}
-
-/** a product hydrated with its per-chain raw aliases and latest observed
- *  price (not a full history — just enough to sanity-check "is this the
- *  same real item"). Shared shape: merge-review's candidate members, and
- *  catalog-admin's category/search product listings, are both this. */
-export interface IProductWithAliases extends IProduct {
-  aliases: IProductAliasSummary[];
-  price: string | null;
 }
 
 /** GET /admin/catalog/categories' response shape — a category with a live
@@ -131,23 +85,20 @@ export interface ICategoryTreeNode extends ICategory {
   subcategories: ICategoryTreeNode[];
 }
 
-/** GET /admin/catalog/categories/:id/suggestions' response shape — a
- *  product NOT currently in the category, suggested because it's textually
- *  close to one that IS (matchedProduct), via pg_trgm similarity. Never
- *  auto-applied — an admin accepts (PATCH .../category) or dismisses. */
-export interface ICategorySuggestion {
-  product: IProductWithAliases;
-  matchedProduct: IProduct;
-  score: number;
-}
-
-/** GET /admin/catalog/products/:id/similar's response shape — a product
- *  NOT already merged with this one, found by trigram distance on
- *  canonicalName, REGARDLESS of category (unlike suggestions above, which
- *  are scoped to one category) — the point is surfacing cross-category
- *  duplicates that browsing-by-category would never put side by side.
- *  Never auto-applied; an admin merges or ignores each candidate. */
-export interface ISimilarProduct {
-  product: IProductWithAliases;
-  score: number;
+/** GET /admin/catalog/products/unresolved's response shape — one
+ *  silver_products row still needing a human decision on brandStatus
+ *  and/or saleType (see BrandMatchStatusEnum/SaleTypeEnum). This is a
+ *  review queue over silver_products directly, not the cross-chain-matched
+ *  gold_products table. */
+export interface IUnresolvedProduct {
+  id: string;
+  rawString: string;
+  chainSlug: string;
+  categoryName?: string;
+  saleType: SaleTypeEnum;
+  brandStatus: BrandMatchStatusEnum;
+  /** the LLM/ingest-extracted brand-looking text, if any — the whole
+   *  reason this row needs a human look rather than staying undetermined
+   *  forever (e.g. "Перутнина", "Копан Голд"). */
+  brandRaw?: string;
 }

@@ -30,19 +30,20 @@ docker compose exec -T postgres pg_dump -U smetka -Fc smetka > "$OUT_FILE"
   docker compose exec -T postgres psql -U smetka -d smetka -t -A -F' | ' -c "
     select 'chains', count(*) from chains
     union all select 'stores', count(*) from stores
-    union all select 'products', count(*) from products
-    union all select 'product_aliases', count(*) from product_aliases
     union all select 'categories', count(*) from categories
     union all select 'category_aliases', count(*) from category_aliases
     union all select 'brands', count(*) from brands
-    union all select 'catalog_products', count(*) from catalog_products
+    union all select 'silver_products', count(*) from silver_products
+    union all select 'gold_products', count(*) from gold_products
+    union all select 'silver_products_gold_product', count(*) from silver_products_gold_product
+    union all select 'gold_merge_candidates', count(*) from gold_merge_candidates
     union all select 'price_observations', count(*) from price_observations
     union all select 'rs_price_observations', count(*) from rs_price_observations
     union all select 'hr_price_observations', count(*) from hr_price_observations
     union all select 'app_users', count(*) from app_users
     union all select 'receipts', count(*) from receipts
     order by 1;
-  " 2>/dev/null | sed 's/^/  /'
+  " | sed 's/^/  /'
 } > "$INFO_FILE"
 
 echo "Snapshot written to $OUT_FILE ($(du -h "$OUT_FILE" | cut -f1))"

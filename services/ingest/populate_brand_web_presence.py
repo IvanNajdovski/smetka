@@ -84,6 +84,8 @@ import httpx
 from bs4 import BeautifulSoup
 
 import db
+from brand_logos import cyrillic_to_latin
+from categorize import OUT_OF_SCOPE_MAIN_CATEGORIES
 from llm_match import _PROVIDERS
 
 # Our own tracked retail chains' domains (see adapters/*.py) and Facebook's
@@ -122,7 +124,9 @@ WEB_CANDIDATES = 10
 IMAGE_CANDIDATES = 8
 VERIFY_CHUNK_SIZE = 30  # brands per LLM call — each carries up to 8 candidates, so this stays well under any output-token cap (see match_image_search.py's MAX_TOKENS incident)
 PRODUCT_SAMPLE_SIZE = 5  # real product names per brand shown to the verifier, so it can catch a name collision with a different kind of product entirely (see the Таргет/target.com incident)
-REQUEST_DELAY_SEC = 0.5  # politeness on DDG requests, no documented rate limit to target
+DDG_BLOCK_WAIT_SEC = 600  # a bot-check block lifted within ~10-20 min in practice
+DDG_BLOCK_RETRIES = 4
+REQUEST_DELAY_SEC = 3  # was 0.5; that pace hit DuckDuckGo's bot-check within a few dozen queries  # politeness on DDG requests, no documented rate limit to target
 FLAGGED_INVALID_IDS_PATH = Path(__file__).parent / "data" / "flagged_invalid_brand_ids.txt"
 
 _AUDIT_WEBSITE_SYSTEM_PROMPT = """\
@@ -218,12 +222,33 @@ def _chunks(items: list, n: int):
         yield items[i : i + n]
 
 
+# Full browser-like headers: with a bare "Mozilla/5.0" User-Agent DuckDuckGo
+# answered every query with its bot-check page (found 2026-09-27 — the user
+# could search fine in a browser from the same machine); with these it
+# returns normal results.
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,mk;q=0.8",
+    "Referer": "https://html.duckduckgo.com/",
+}
+
+
+class DdgBlocked(Exception):
+    """DuckDuckGo answered with its bot-check page instead of results."""
+
+
 def ddg_web_search(client: httpx.Client, query: str, n: int = WEB_CANDIDATES) -> list[dict]:
-    """[{url, title}, ...] via DuckDuckGo's plain HTML search."""
+    """[{url, title}, ...] via DuckDuckGo's plain HTML search. Raises
+    DdgBlocked on the bot-check page (HTTP 202, "anomaly") — found
+    2026-09-27: it used to read as "no results", so a blocked run logged
+    "found 0/N" and looked like it worked."""
     try:
         resp = client.get("https://html.duckduckgo.com/html/", params={"q": query}, timeout=DDG_TIMEOUT)
     except httpx.HTTPError:
         return []
+    if resp.status_code == 202 or "anomaly" in resp.text[:20000].lower():
+        raise DdgBlocked(query)
     soup = BeautifulSoup(resp.text, "html.parser")
     results = []
     for a in soup.select("a.result__a"):
@@ -286,50 +311,70 @@ def parse_verify_response(text: str) -> dict[str, int | None]:
 
 def brand_sample_products(conn, brand_id: str) -> list[str]:
     """Up to PRODUCT_SAMPLE_SIZE real raw product names for this brand,
-    across both silver_products and catalog_products — grounds the
-    verify prompt in what the brand actually sells (see the Таргет/
-    target.com incident this docstring's module-level comment covers)."""
+    from silver_products (catalog_products, a second table this used to
+    also sample from, was dropped 2026-09-15) — grounds the verify prompt
+    in what the brand actually sells (see the Таргет/target.com incident
+    this docstring's module-level comment covers)."""
     with conn.cursor() as cur:
         cur.execute(
             "select raw_string from silver_products where brand_id = %s limit %s",
             (brand_id, PRODUCT_SAMPLE_SIZE),
         )
         names = [r[0] for r in cur.fetchall()]
-        if len(names) < PRODUCT_SAMPLE_SIZE:
-            cur.execute(
-                "select canonical_name from catalog_products where brand_id = %s limit %s",
-                (brand_id, PRODUCT_SAMPLE_SIZE - len(names)),
-            )
-            names += [r[0] for r in cur.fetchall()]
     return names
 
 
-def brand_main_category(conn, brand_id: str) -> str | None:
+def brand_main_category(conn, brand_id: str) -> tuple[str, str] | None:
     """This brand's single most common MAIN (parent) category name across
-    its products, across both silver_products and catalog_products —
-    added to the website search query itself (not just the verify
-    prompt) so a search for e.g. a meat-brand named "Agro" reads
-    "Agro meat company" instead of a bare "Agro company", cutting down
-    how often an unrelated same-named company dominates the results in
-    the first place (per the user's own framing, 2026-09-07)."""
+    its silver_products rows — added to the website search query itself
+    (not just the verify prompt) so a search for e.g. a meat-brand named
+    "Agro" reads "Agro meat company" instead of a bare "Agro company",
+    cutting down how often an unrelated same-named company dominates the
+    results in the first place (per the user's own framing, 2026-09-07).
+    Returns the ENGLISH name: since the 2026-09-26 taxonomy cleanup
+    categories.name is Macedonian, and a query like "Essence Лична нега и
+    козметика company" returned zero DuckDuckGo results for every brand —
+    the website step silently found 0/N."""
     with conn.cursor() as cur:
         cur.execute(
             """
-            select m.name, count(*) as n from (
+            select m.name, coalesce(m.name_en, m.name), count(*) as n from (
                 select category_id from silver_products where brand_id = %s and category_id is not null
-                union all
-                select category_id from catalog_products where brand_id = %s and category_id is not null
             ) x
             join categories c on c.id = x.category_id
             join categories m on m.id = c.parent_id
-            group by m.name
+            group by 1, 2
             order by n desc
             limit 1
             """,
-            (brand_id, brand_id),
+            (brand_id,),
         )
         row = cur.fetchone()
-    return row[0] if row else None
+    return (row[0], row[1]) if row else None
+
+
+_CYRILLIC = re.compile(r"[\u0400-\u04FF]")
+
+
+def brand_search_names(conn, brand_id: str, name: str) -> tuple[str | None, str]:
+    """(Cyrillic spelling or None, Latin spelling) for this brand — the user
+    asked 2026-09-27 for a Cyrillic AND an English search per brand, since
+    local brands are often only findable in one script (Златиборац,
+    Витаминка) and international ones in the other. The Cyrillic form is the
+    name itself if Cyrillic, else the most-used Cyrillic alias seen on
+    products; the Latin form is the name if Latin, else its transliteration."""
+    latin = name if not _CYRILLIC.search(name) else cyrillic_to_latin(name)
+    if _CYRILLIC.search(name):
+        return name, latin
+    with conn.cursor() as cur:
+        cur.execute(
+            """select a.raw_text from brand_aliases a where a.brand_id = %s and a.raw_text ~ '[А-Яа-яЃЌЅЈЉЊЏѓќѕјљњџ]'
+               order by (select count(*) from silver_products sp where sp.brand_id = a.brand_id and sp.brand_raw = a.raw_text) desc
+               limit 1""",
+            (brand_id,),
+        )
+        row = cur.fetchone()
+    return (row[0] if row else None), latin
 
 
 def build_audit_prompt(batch: list[tuple[str, str, list[str], str]]) -> str:
@@ -411,14 +456,42 @@ def audit_existing(conn, provider: str, like: str | None, dry_run: bool) -> None
 
 
 def brands_missing(
-    conn, field: str, like: str | None, limit: int | None, by_product_count: bool = False
+    conn, field: str, like: str | None, limit: int | None, by_product_count: bool = False,
+    chains: list[str] | None = None,
 ) -> list[tuple[str, str]]:
     column = {"website": "website_url", "logo": "logo_url", "image": "image_url"}[field]
+    if chains:
+        # 2026-09-26: only brands on food/basket products at these chains
+        # (non-food brands get no web work — comparison scope), most-used first
+        sql = f"""
+            select b.id, b.canonical_name from brands b
+            join silver_products sp on sp.brand_id = b.id
+            join chains ch on ch.id = sp.chain_id
+            left join categories c on c.id = sp.category_id
+            left join categories p on p.id = c.parent_id
+            where b.{column} is null and ch.slug = any(%s)
+              and coalesce(p.name, c.name, '') <> all(%s)
+        """
+        params: list = [chains, list(OUT_OF_SCOPE_MAIN_CATEGORIES)]
+        if like:
+            sql += " and b.canonical_name = %s"
+            params.append(like)
+        # brands created in the last 7 days first (new brands from ingest
+        # shouldn't wait behind the old backlog — user request 2026-09-27),
+        # then most-used first
+        sql += (" group by b.id, b.canonical_name"
+                " order by (max(b.created_at) > now() - interval '7 days') desc, count(*) desc")
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+            rows = [(str(bid), name) for bid, name in cur.fetchall()]
+        flagged = load_flagged_invalid_ids()
+        filtered = [(bid, name) for bid, name in rows if bid not in flagged]
+        return filtered[:limit] if limit else filtered
     if by_product_count:
-        # highest-impact-first — same "sort by catalog_products count"
-        # convention the /admin/brands page already uses, so a bounded
-        # --limit run fixes the brands touching the most real listings
-        # first instead of an arbitrary alphabetical slice.
+        # highest-impact-first — same "sort by product count" convention
+        # the /admin/brands page already uses, so a bounded --limit run
+        # fixes the brands touching the most real listings first instead
+        # of an arbitrary alphabetical slice.
         sql = f"""
             select b.id, b.canonical_name from brands b
             where b.{column} is null
@@ -428,10 +501,7 @@ def brands_missing(
             sql += " and b.canonical_name = %s"
             params.append(like)
         sql += """
-            order by (
-                (select count(*) from silver_products sp where sp.brand_id = b.id) +
-                (select count(*) from catalog_products cp where cp.brand_id = b.id)
-            ) desc
+            order by (select count(*) from silver_products sp where sp.brand_id = b.id) desc
         """
         with conn.cursor() as cur:
             cur.execute(sql, params)
@@ -455,14 +525,15 @@ def brands_missing(
 
 
 def run(
-    field: str, provider: str, like: str | None, dry_run: bool, limit: int | None, by_product_count: bool = False
+    field: str, provider: str, like: str | None, dry_run: bool, limit: int | None, by_product_count: bool = False,
+    chains: list[str] | None = None,
 ) -> None:
     caller = _PROVIDERS[provider]
     fields = ["website", "logo", "image"] if field == "all" else [field]
     with db.connect() as conn:
-        with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
+        with httpx.Client(headers=BROWSER_HEADERS, follow_redirects=True) as client:
             for f in fields:
-                targets = brands_missing(conn, f, like, limit, by_product_count)
+                targets = brands_missing(conn, f, like, limit, by_product_count, chains)
                 print(f"\n=== {f}: {len(targets)} brand(s) missing ===", flush=True)
                 column = {"website": "website_url", "logo": "logo_url", "image": "image_url"}[f]
 
@@ -474,8 +545,30 @@ def run(
                     for bid, name in chunk:
                         if f == "website":
                             category = brand_main_category(conn, bid)
-                            query = f"{name} {category} company" if category else f"{name} company"
-                            candidates = ddg_web_search(client, query)
+                            cat_mk, cat_en = category if category else ("", "")
+                            cyr, lat = brand_search_names(conn, bid, name)
+                            queries = [f"{lat} {cat_en} company".strip()]
+                            if cyr:
+                                queries.append(f"{cyr} {cat_mk}".strip())
+                            candidates = []
+                            for query in queries:
+                                found = None
+                                for attempt in range(DDG_BLOCK_RETRIES):
+                                    try:
+                                        found = ddg_web_search(client, query)
+                                        break
+                                    except DdgBlocked:
+                                        print(f"  DuckDuckGo bot-check — waiting {DDG_BLOCK_WAIT_SEC // 60} min "
+                                              f"(attempt {attempt + 1}/{DDG_BLOCK_RETRIES})", flush=True)
+                                        time.sleep(DDG_BLOCK_WAIT_SEC)
+                                if found is None:
+                                    conn.commit()
+                                    raise SystemExit("DuckDuckGo still blocking — stopped; re-run later to resume "
+                                                     "(brands already found are saved)")
+                                seen = {c["url"] for c in candidates}
+                                candidates += [c for c in found if c["url"] not in seen]
+                                time.sleep(REQUEST_DELAY_SEC)
+                            candidates = candidates[:WEB_CANDIDATES + 4]
                         elif f == "logo":
                             candidates = ddg_image_search(client, f"{name} logo")
                         else:
@@ -551,6 +644,7 @@ if __name__ == "__main__":
         "products, instead of populating brands missing it — catches stale bad matches from the original "
         "naive-text-match version",
     )
+    parser.add_argument("--chains", help="comma-separated chain slugs: only food/basket brands sold there, most-used first")
     args = parser.parse_args()
     if args.audit_existing:
         if args.field != "website":
@@ -558,4 +652,5 @@ if __name__ == "__main__":
         with db.connect() as conn:
             audit_existing(conn, args.provider, args.like, args.dry_run)
     else:
-        run(args.field, args.provider, args.like, args.dry_run, args.limit, args.by_product_count)
+        run(args.field, args.provider, args.like, args.dry_run, args.limit, args.by_product_count,
+            args.chains.split(",") if args.chains else None)

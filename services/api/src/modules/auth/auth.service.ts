@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 
+import { UserRoleEnum } from '@smetka/shared-types';
 import type { TLoginInput, TRegisterInput } from '@smetka/validation';
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -38,7 +39,10 @@ export class AuthService {
 
   async login(input: TLoginInput) {
     const user = await this.findByEmail(input.email);
-    if (!user) {
+    // system accounts (Claude Code, ingest scheduler) exist only to be
+    // recorded as createdBy/updatedBy — never allowed to sign in, whatever
+    // their stored password hash is
+    if (!user || user.role === UserRoleEnum.System) {
       throw new UnauthorizedException('Invalid credentials');
     }
 

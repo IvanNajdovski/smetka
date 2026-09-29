@@ -23,12 +23,13 @@ Three subcommands, run independently:
 
     uv run audit_brands.py consistency --provider openrouter
         LLM pass, the direct generalization of the manual Fino/Pedigree
-        find: for every brand with 2+ distinct raw listings (across
-        BOTH silver_products and catalog_products — the two structured-
-        catalog tables that carry brand_id, see root CLAUDE.md's
-        medallion-architecture note), checks whether every listing
-        really is that brand. Flags (prints, doesn't move) any brand +
-        the specific raw string(s) that look like they belong elsewhere.
+        find: for every brand with 2+ distinct raw listings in
+        silver_products (the structured-catalog table that carries
+        brand_id — catalog_products, a second such table, was dropped
+        2026-09-15, see root CLAUDE.md's medallion-architecture note),
+        checks whether every listing really is that brand. Flags (prints,
+        doesn't move) any brand + the specific raw string(s) that look
+        like they belong elsewhere.
 
 Reuses llm_match.py's provider plumbing (_PROVIDERS, call_gemini/
 call_openrouter/call_llm) rather than duplicating it.
@@ -36,6 +37,7 @@ call_openrouter/call_llm) rather than duplicating it.
 
 import argparse
 import json
+from pathlib import Path
 
 import db
 from llm_match import _PROVIDERS
@@ -175,16 +177,33 @@ Include every input id exactly once.
 """
 
 
-def brands_for_validity(conn, like: str | None = None) -> list[tuple[str, str]]:
-    sql = "select id, canonical_name from brands"
-    params: tuple = ()
+# validity results persist as they arrive (2026-09-26): flagged ids go straight
+# into the file populate_brand_web_presence.py already skips, every checked id
+# into a progress file so a throttled run resumes instead of starting over,
+# and flags with reasons into a JSONL for review. Delete the progress file to
+# re-check everything.
+FLAGGED_INVALID_IDS_PATH = Path(__file__).parent / "data" / "flagged_invalid_brand_ids.txt"
+VALIDITY_PROGRESS = Path(__file__).resolve().parents[2] / "data" / "logs" / "brand_validity_progress.txt"
+VALIDITY_FLAGS_LOG = Path(__file__).resolve().parents[2] / "data" / "logs" / "brand_validity_flags.jsonl"
+
+
+def brands_for_validity(conn, like: str | None = None, chains: list[str] | None = None) -> list[tuple[str, str]]:
+    sql = "select b.id, b.canonical_name from brands b where true"
+    params: list = []
     if like:
-        sql += " where canonical_name ilike %s"
-        params = (f"%{like}%",)
-    sql += " order by canonical_name"
+        sql += " and b.canonical_name ilike %s"
+        params.append(f"%{like}%")
+    if chains:
+        sql += """ and exists (select 1 from silver_products sp join chains ch on ch.id = sp.chain_id
+                               where sp.brand_id = b.id and ch.slug = any(%s))"""
+        params.append(chains)
+    # most-used brands first, so a partial run covers what matters most
+    sql += " order by (select count(*) from silver_products sp where sp.brand_id = b.id) desc, b.canonical_name"
     with conn.cursor() as cur:
         cur.execute(sql, params)
-        return [(str(bid), name) for bid, name in cur.fetchall()]
+        rows = [(str(bid), name) for bid, name in cur.fetchall()]
+    done = set(VALIDITY_PROGRESS.read_text().split()) if VALIDITY_PROGRESS.exists() else set()
+    return [r for r in rows if r[0] not in done]
 
 
 def build_validity_prompt(batch: list[tuple[str, str]]) -> str:
@@ -204,15 +223,16 @@ def _chunks(items: list, n: int):
         yield items[i : i + n]
 
 
-def run_validity(provider: str, like: str | None, dry_run: bool) -> None:
+def run_validity(provider: str, like: str | None, dry_run: bool, chains: list[str] | None = None) -> None:
     caller = _PROVIDERS[provider]
     with db.connect() as conn:
-        targets = brands_for_validity(conn, like)
+        targets = brands_for_validity(conn, like, chains)
         print(f"{len(targets)} brand(s) to classify")
         chunks = list(_chunks(targets, VALIDITY_CHUNK))
         print(f"{len(chunks)} request(s)")
 
         flagged: list[tuple[str, str, str | None]] = []
+        consecutive_failures = 0
         for i, chunk in enumerate(chunks):
             prompt = build_validity_prompt(chunk)
             if dry_run:
@@ -223,12 +243,23 @@ def run_validity(provider: str, like: str | None, dry_run: bool) -> None:
             by_id = {bid: name for bid, name in chunk}
             try:
                 results = parse_validity_response(caller(prompt, _VALIDITY_SYSTEM_PROMPT))
+                consecutive_failures = 0
             except Exception as e:  # noqa: BLE001
                 print(f"  FAILED, skipping: {e}")
+                consecutive_failures += 1
+                if consecutive_failures >= 5:
+                    print("5 consecutive failures — provider throttled, stopping this pass (safe to resume)")
+                    break
                 continue
-            for bid, valid, reason in results:
-                if bid in by_id and not valid:
-                    flagged.append((bid, by_id[bid], reason))
+            new_flags = [(bid, by_id[bid], reason) for bid, valid, reason in results if bid in by_id and not valid]
+            flagged += new_flags
+            with FLAGGED_INVALID_IDS_PATH.open("a") as f:
+                f.writelines(f"{bid}\n" for bid, _, _ in new_flags)
+            with VALIDITY_FLAGS_LOG.open("a") as f:
+                f.writelines(json.dumps({"id": bid, "name": name, "reason": reason}, ensure_ascii=False) + "\n"
+                             for bid, name, reason in new_flags)
+            with VALIDITY_PROGRESS.open("a") as f:
+                f.writelines(f"{bid}\n" for bid, _, _ in results if bid in by_id)
 
         if not dry_run:
             print(f"\n{len(flagged)} brand(s) flagged as likely not real brands:\n")
@@ -266,15 +297,13 @@ empty) for a consistent brand.
 
 def brands_with_listings(conn, like: str | None = None) -> list[tuple[str, str, list[str]]]:
     """[(brand_id, brand_name, [raw_string, ...]), ...] — every brand with
-    2+ distinct raw listings across silver_products + catalog_products
-    (both structured-catalog tables that carry brand_id)."""
+    2+ distinct raw listings in silver_products (catalog_products, the
+    other table that used to carry brand_id, was dropped 2026-09-15)."""
     sql = """
         select b.id, b.canonical_name, x.raw
         from brands b
         join (
             select brand_id, raw_string as raw from silver_products where brand_id is not null
-            union
-            select brand_id, canonical_name as raw from catalog_products where brand_id is not null
         ) x on x.brand_id = b.id
     """
     params: tuple = ()
@@ -369,6 +398,7 @@ if __name__ == "__main__":
     p_val.add_argument("--like")
     p_val.add_argument("--provider", choices=sorted(_PROVIDERS), default="openrouter")
     p_val.add_argument("--dry-run", action="store_true")
+    p_val.add_argument("--chains", help="comma-separated chain slugs: only brands with products at these chains")
 
     p_con = sub.add_parser("consistency")
     p_con.add_argument("--like")
@@ -382,6 +412,6 @@ if __name__ == "__main__":
         if args.verify and pairs:
             verify_duplicates(args.provider, pairs)
     elif args.command == "validity":
-        run_validity(args.provider, args.like, args.dry_run)
+        run_validity(args.provider, args.like, args.dry_run, args.chains.split(",") if args.chains else None)
     elif args.command == "consistency":
         run_consistency(args.provider, args.like, args.dry_run)

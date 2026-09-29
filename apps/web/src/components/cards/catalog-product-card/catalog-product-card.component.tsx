@@ -132,18 +132,18 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
           ) : null}
 
           <ul className="mt-2 space-y-1 border-t border-ink-2/10 pt-2">
-            {product.aliases.map((alias) => (
-              <li key={alias.id} className="flex items-center justify-between gap-2 text-xs text-slate">
+            {product.members.map((member) => (
+              <li key={member.id} className="flex items-center justify-between gap-2 text-xs text-slate">
                 <span>
-                  <span className="font-mono uppercase">{alias.chainSlug}</span>: {alias.rawString}
-                  {alias.price != null ? <span className="ml-1.5 text-teal">{alias.price} ден</span> : null}
+                  <span className="font-mono uppercase">{member.chainSlug}</span>: {member.rawString}
+                  {member.price != null ? <span className="ml-1.5 text-teal">{member.price} ден</span> : null}
                 </span>
                 <button
                   type="button"
-                  onClick={() => removeMutation.mutate({ productId: product.id, aliasId: alias.id })}
+                  onClick={() => removeMutation.mutate({ productId: product.id, aliasId: member.id })}
                   disabled={removeMutation.isPending}
                   className="shrink-0 text-danger hover:underline disabled:opacity-50"
-                  aria-label={`Remove ${alias.rawString}`}
+                  aria-label={`Remove ${member.rawString}`}
                 >
                   remove
                 </button>
@@ -189,9 +189,9 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
                         <span className="ml-1.5 font-medium text-teal">{candidate.product.price} ден</span>
                       ) : null}
                       <span className="ml-1.5 text-slate">{Math.round(candidate.score * 100)}% similar</span>
-                      {candidate.product.aliases.length > 0 ? (
+                      {candidate.product.members.length > 0 ? (
                         <span className="ml-1.5 text-slate">
-                          ({candidate.product.aliases.map((a) => a.chainSlug).join(', ')})
+                          ({candidate.product.members.map((m) => m.chainSlug).join(', ')})
                         </span>
                       ) : null}
                     </div>

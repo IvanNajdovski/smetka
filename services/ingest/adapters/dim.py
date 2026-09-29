@@ -1,8 +1,13 @@
 """Dim (ДИМ Маркети): hosted on ceni.zur.mk under `/dim/` — see
 adapters/ceni_zur.py for the shared platform mechanism this delegates to.
-spar.mk fully redirects to dim.mk (same operator/site), so Spar is not a
-separate chain — this adapter covers both. 25 real stores, org ids not
-dense (17, 18, 22, 23, 24...).
+25 real stores, org ids not dense (17, 18, 22, 23, 24...).
+
+**Spar is a separate chain, not covered by this adapter** — spar.mk's
+marketing site redirects to dim.mk (same operator), but its actual
+product/price data lives on a completely different, live API
+(api.prod.spar.mk), confirmed 2026-09-01. See adapters/spar.py's own
+module docstring for the full story; this file used to (wrongly) claim
+Spar had no separate chain, before that was found to be false.
 """
 
 import httpx

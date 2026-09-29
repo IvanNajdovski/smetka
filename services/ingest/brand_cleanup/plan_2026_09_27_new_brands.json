@@ -1,0 +1,718 @@
+{
+"not_brand": [
+{
+"id": "4cd6f9fd-7d99-4235-8e05-a5ef5bb987cc",
+"n": "BGEZ",
+"s": 1,
+"x": [
+"ТОПЕР ЗА УШИ 1/1BGEZ-007"
+],
+"r": "not a brand",
+"rid": "N1"
+},
+{
+"id": "1a604ac2-fbd9-4b21-9236-ce7c4d8b7314",
+"n": "BJRY",
+"s": 1,
+"x": [
+"ДАСКА ЗА ПЕГЛАЊЕ МИНИ 60*36ЦМ BJRY-010"
+],
+"r": "not a brand",
+"rid": "N2"
+},
+{
+"id": "d33c7743-7471-442e-95b8-cb0baf465d98",
+"n": "BQ",
+"s": 1,
+"x": [
+"ПАТНА ПЕГЛА СО СПРЕЈ BQ-0001"
+],
+"r": "not a brand",
+"rid": "N3"
+},
+{
+"id": "10270a56-95f4-42b3-8f6d-f902bf7441ce",
+"n": "DR556",
+"s": 1,
+"x": [
+"DR556 ОСВЕЖУВАЧ ГРАНУЛАТ - ЛИМОН"
+],
+"r": "not a brand",
+"rid": "N4"
+},
+{
+"id": "d01d2e6e-d872-4c46-8bb5-345d8a9841f2",
+"n": "Edra",
+"s": 1,
+"x": [
+"SOL REFUS EDRA"
+],
+"r": "not a brand",
+"rid": "N5"
+},
+{
+"id": "639709ed-8f58-4355-aa64-3a21e25cd2da",
+"n": "LHX",
+"s": 1,
+"x": [
+"КРПА ЗА КУЈНА LHX-01"
+],
+"r": "not a brand",
+"rid": "N6"
+},
+{
+"id": "2baf929c-9cad-4546-b3f1-529966c4e2ba",
+"n": "MLCJ",
+"s": 1,
+"x": [
+"МАТАЛКА ЗА НЕСКАФЕ MLCJ-013"
+],
+"r": "not a brand",
+"rid": "N7"
+},
+{
+"id": "e2c06313-b808-479e-938e-a8629db67794",
+"n": "MS",
+"s": 1,
+"x": [
+"БЛЕНДЕР СТОЕЧКИ MS 4079"
+],
+"r": "not a brand",
+"rid": "N8"
+},
+{
+"id": "4ae37f22-ba2f-48a6-9eb7-6f25ddc6666e",
+"n": "Maшroom",
+"s": 1,
+"x": [
+"MAШROOM 10 GR DN.DOZA MALENA"
+],
+"r": "not a brand",
+"rid": "N9"
+},
+{
+"id": "490eb2ce-8bf7-48de-9633-6d3e130a405e",
+"n": "Pakams",
+"s": 1,
+"x": [
+"KRUШA PAKAMS REFUS"
+],
+"r": "not a brand",
+"rid": "N10"
+},
+{
+"id": "25aaaeed-5040-4594-8bc9-1d1ae521fd79",
+"n": "Prottem",
+"s": 1,
+"x": [
+"MUSLI GRANOLA PROT.TEM.ЧOKOL+ШUMSKO 300G"
+],
+"r": "not a brand",
+"rid": "N11"
+},
+{
+"id": "9ed65bc0-ac25-4eb2-a9a2-56850bc31a41",
+"n": "RFS",
+"s": 1,
+"x": [
+"MORTADELA RUSTIKA SO PRШUT I F'STACI RFS"
+],
+"r": "not a brand",
+"rid": "N12"
+},
+{
+"id": "cd091d9a-3b21-40c1-a3b1-d339d0ac706c",
+"n": "SHD",
+"s": 1,
+"x": [
+"PEGLA ZA KOSA SO POLNAЧ SHD-1742"
+],
+"r": "not a brand",
+"rid": "N13"
+},
+{
+"id": "3b20790a-9889-4450-936c-e21a0be9eb10",
+"n": "Santa Maria",
+"s": 1,
+"x": [
+"KRUШA SANTA MARIJA REFUS"
+],
+"r": "not a brand",
+"rid": "N14"
+},
+{
+"id": "7df515ee-1ac9-4e85-9da9-b910c0a3ab41",
+"n": "Sunset Red",
+"s": 1,
+"x": [
+"ШEJK MILKШEJK SUNSET RED 230ML"
+],
+"r": "not a brand",
+"rid": "N15"
+},
+{
+"id": "9ac2f565-f7d0-49cd-bd87-53db62fa3c54",
+"n": "TAB24X7",
+"s": 1,
+"x": [
+"СТРАНИЧНА МАСА СО ЛЕД ЛЕНТА 38.5*38.5*42ЦМ TAB24X7"
+],
+"r": "not a brand",
+"rid": "N16"
+},
+{
+"id": "bc1c6924-1c56-4fc2-a10e-e5cc1e3c0a3e",
+"n": "Tartuf",
+"s": 2,
+"x": [
+"TARTUF BEL KREM 80 GR",
+"TARTUF CRN KREM 80 GR"
+],
+"r": "not a brand",
+"rid": "N17"
+},
+{
+"id": "60a63297-5e26-4766-80d9-9265ee7cc4d4",
+"n": "Terapi",
+"s": 1,
+"x": [
+"NAP.ЧIA TERAPI 500ML JABOLKO SO VIT.C"
+],
+"r": "not a brand",
+"rid": "N18"
+},
+{
+"id": "6604d419-4e4f-4844-8288-08b6de3da7a2",
+"n": "WQ",
+"s": 3,
+"x": [
+"ДЕКОРАЦИЈА ЗА ТОРТА СО СИРЕНА WQ-11",
+"ДЕКОРАЦИЈА ЗА ТОРТА ХЕПИ БРДЕЈ WQ-17",
+"ДЕКОРАЦИЈА ЗА ТОРТА СО ПЕПЕРУТКИ WQ-10"
+],
+"r": "not a brand",
+"rid": "N19"
+},
+{
+"id": "89538644-0408-41f6-b1d8-81e1e2547503",
+"n": "YYGY",
+"s": 2,
+"x": [
+"ДЕТСКА ЧЕТКА ЗА КОСА 1/1YYGY-002",
+"ДЕТСКА ЧЕТКА ЗА КОСА 1/1YYGY-003"
+],
+"r": "not a brand",
+"rid": "N20"
+},
+{
+"id": "f0e23443-8632-4a2c-83f4-82052bf53041",
+"n": "АФРО",
+"s": 1,
+"x": [
+"БЕБЕ АФРО SM020040'20"
+],
+"r": "not a brand",
+"rid": "N21"
+},
+{
+"id": "0292e486-ff3c-4d8f-a3db-a5e2b4a79043",
+"n": "Алу Грил",
+"s": 1,
+"x": [
+"ТОРТИЉА АЛУ ГРИЛ 8/1 520ГР"
+],
+"r": "not a brand",
+"rid": "N22"
+},
+{
+"id": "ccc8c1ac-595f-4cda-a08f-bf55dfc46cb5",
+"n": "Барселона",
+"s": 1,
+"x": [
+"ШИШЕ ЗА ВОДА АЛУМИНУМСКО БАРСЕЛОНА 600МЛ МИКС 3985"
+],
+"r": "not a brand",
+"rid": "N23"
+},
+{
+"id": "906b25c4-1309-43b9-8dc9-be9a3bfc320b",
+"n": "Близнаци",
+"s": 1,
+"x": [
+"ЛЕБ БЛИЗНАЦИ 470ГР.."
+],
+"r": "not a brand",
+"rid": "N24"
+},
+{
+"id": "fccdd50e-215c-4d5b-a4f5-04d44b75a3fa",
+"n": "Винка Саздова",
+"s": 1,
+"x": [
+"ЈУ-ПОСЛЕДНИОТ ЧАЈ – ВИНКА САЗДОВА"
+],
+"r": "not a brand",
+"rid": "N25"
+},
+{
+"id": "5d1b68a8-7d5e-4979-bdb8-81e90b615448",
+"n": "Гранки",
+"s": 1,
+"x": [
+"ГРАНКИ НАТУРАЛ СУШЕНИ D22701100"
+],
+"r": "not a brand",
+"rid": "N26"
+},
+{
+"id": "585ec0db-6048-4492-8c91-b52a1e61cfab",
+"n": "Ексклузив",
+"s": 1,
+"x": [
+"ГОЛЕМА КЕСА ЕКСКЛУЗИВ 4114"
+],
+"r": "not a brand",
+"rid": "N27"
+},
+{
+"id": "5732f528-4e8e-4e44-ae40-5cd1dc804adc",
+"n": "Класик",
+"s": 1,
+"x": [
+"КЛАСИК ПЕЛИНКОВAЦ ГОРКИ 1Л"
+],
+"r": "not a brand",
+"rid": "N28"
+},
+{
+"id": "5b5c0c01-659a-4077-950c-0221a2d8c5d9",
+"n": "Коник",
+"s": 1,
+"x": [
+"ЛАМБА КОНИК *КРЕМ"
+],
+"r": "not a brand",
+"rid": "N29"
+},
+{
+"id": "d0113dc0-4119-4281-9d53-11f0172df373",
+"n": "Мемори",
+"s": 1,
+"x": [
+"САЛФЕТИ ДИЗАЈНИРАНИ МЕМОРИ33*33 20/1"
+],
+"r": "not a brand",
+"rid": "N30"
+},
+{
+"id": "ab8bab79-f6ef-4c7d-a446-9bfcedb2b854",
+"n": "Мултикватро",
+"s": 1,
+"x": [
+"МУЛТИКВАТРО ПОВЕЌЕНАМЕНСКА КРПА 4/1"
+],
+"r": "not a brand",
+"rid": "N31"
+},
+{
+"id": "3d7b3374-96de-4121-bdfe-fdf39ae907f4",
+"n": "ПАК",
+"s": 1,
+"x": [
+"ПЛАСТИК ПАК ЦРНИ ВРЕЌИ 35Л. 20/1"
+],
+"r": "not a brand",
+"rid": "N32"
+},
+{
+"id": "222732ee-b733-4403-8baa-979b5caed7e2",
+"n": "Пармиџиано Реџиано",
+"s": 1,
+"x": [
+"ПАРМЕЗАН БИО ПАРМИГИАНО РЕЏИАНО-ОРГАНСКИ150ГР"
+],
+"r": "not a brand",
+"rid": "N33"
+},
+{
+"id": "9941970c-9329-4c3f-b92e-0b1eba924fb4",
+"n": "Попит",
+"s": 1,
+"x": [
+"МОДЛИ ЗА МАФИНИ 1/6 ПОПИТ"
+],
+"r": "not a brand",
+"rid": "N34"
+},
+{
+"id": "e49e3f97-6f65-474d-afe2-68821a2c2320",
+"n": "Рајс Блу",
+"s": 1,
+"x": [
+"ХАРТИЕНА ЧИНИЈА 22ЦМ. 10/1 РАЈС БЛУ"
+],
+"r": "not a brand",
+"rid": "N35"
+},
+{
+"id": "e8c8c1c2-c66b-4332-bf59-e42a07bb445c",
+"n": "Рајс Грин",
+"s": 1,
+"x": [
+"ХАРТИЕНА ЧИНИЈА 22ЦМ 10/1 РАЈС ГРИН"
+],
+"r": "not a brand",
+"rid": "N36"
+},
+{
+"id": "df832d84-1352-45c3-9641-2f2f4d948876",
+"n": "Силінг",
+"s": 1,
+"x": [
+"СИЛИНГ РАКАВИЦИ ЗА ПИЛИНГ"
+],
+"r": "not a brand",
+"rid": "N37"
+},
+{
+"id": "b640f0bb-81ef-4167-83f6-0edc3c23e7d5",
+"n": "Специјал Кол",
+"s": 1,
+"x": [
+"СПЕЦИЈАЛ КОЛ ПИТА СО ЗЕЛКА 250Г"
+],
+"r": "not a brand",
+"rid": "N38"
+},
+{
+"id": "1e86bee1-7691-49f4-8a45-f500dc8a6132",
+"n": "Срирача",
+"s": 1,
+"x": [
+"СРИРАЧА ЧИЛИ СОС 535 ГР"
+],
+"r": "not a brand",
+"rid": "N39"
+},
+{
+"id": "c9a1977b-f579-467c-9c48-fdef451b9e2c",
+"n": "Стевиа",
+"s": 1,
+"x": [
+"СТЕВИА ЗАСЛАДУВАЧ ЗА НАПИТОЦИ 40 X 1 ГР"
+],
+"r": "not a brand",
+"rid": "N40"
+},
+{
+"id": "8d9cd6ae-7e8a-45eb-bda5-6725c6e588b0",
+"n": "Чокол",
+"s": 1,
+"x": [
+"СТАПЧИЊА ЧОКОЛ 150 ГР"
+],
+"r": "not a brand",
+"rid": "N41"
+},
+{
+"id": "fb7a7367-106a-450f-b12f-54fd197d7b63",
+"n": "Флеши",
+"s": 3,
+"x": [
+"ФЛЕШИ ЗДЕЛА 50 ЦЛ ЧОКО",
+"ФЛЕШИ ШОЉА ЛАТЕ 25 ЦЛ",
+"ФЛЕШИ ШОЉА ЛАВАНДА 25 ЦЛ"
+],
+"r": "not a brand",
+"rid": "N42"
+},
+{
+"id": "21fb0a16-8616-4084-91b6-5cb6f40ae479",
+"n": "Sobre",
+"s": 1,
+"x": [
+"SOBRE SAЧINON EKSTRA SLAJS 100GR"
+],
+"r": "not a brand",
+"rid": "N43"
+},
+{
+"id": "7c2f3881-b04a-412a-9568-fd430ae5c7ec",
+"n": "Bio",
+"s": 2,
+"x": [
+"BIO DNEVNA KREMA 50 ML LIFT ADVANS 55+",
+"BIO DNEVNA KREMA 50 ML LIFT ADVANS 65+"
+],
+"r": "not a brand",
+"rid": "N44"
+},
+{
+"id": "c3c25b0d-9807-484c-b921-a4e6fc13627e",
+"n": "Grana Padano",
+"s": 1,
+"x": [
+"PARMEZAN GRANA PADANO 150GR"
+],
+"r": "not a brand",
+"rid": "N45"
+},
+{
+"id": "1b1ad19c-9fe4-45ef-9921-289ed964ecd4",
+"n": "Vini Pu",
+"s": 3,
+"x": [
+"JORGAN SO PERNICA ZA BEBE VINI PU ROZE",
+"JORGAN I PERNICA ZA BEBE VINI PU LILA",
+"JORGAN SO PERNICA ZA BEBE VINI PU PLAVA"
+],
+"r": "not a brand",
+"rid": "N46"
+},
+{
+"id": "f97a6ee6-3ffa-4f74-93b9-869bf29b20f6",
+"n": "Rich In Love",
+"s": 1,
+"x": [
+"GIFT SET RIЧ IN LOV (PARF 100+GEL 250)ЖE"
+],
+"r": "not a brand",
+"rid": "N47"
+},
+{
+"id": "142c0d10-a215-4e38-a08b-23849b5fc335",
+"n": "Најт Кањон",
+"s": 1,
+"x": [
+"ПАРФЕМ НАЈТ КАЊОН 100МЛ"
+],
+"r": "not a brand",
+"rid": "N48"
+},
+{
+"id": "6206c2a7-69de-426f-961e-e272daee17d3",
+"n": "Прити Лејди",
+"s": 1,
+"x": [
+"СЕТ СПЕШЛ ПРИТИ ЛЕЈДИ ЕДТ 75МЛ+ДЕО СПРЕЈ 100МЛ"
+],
+"r": "not a brand",
+"rid": "N49"
+}
+],
+"check_first": [],
+"merges": [],
+"part_of": [
+{
+"id": "3448c573-6c1c-4f28-ae18-b31aa0168bd7",
+"n": "Xem Kim",
+"s": 1,
+"x": [
+"XEM KIM 660GR JAGODA"
+],
+"target": "601ec76b-3ca1-430d-bbed-72aa51a6ddf5",
+"tn": "Ким",
+"rid": "P1"
+},
+{
+"id": "8411644a-6517-4d72-879d-cbda30aa2d6a",
+"n": "Temen Vinchini",
+"s": 1,
+"x": [
+"ROLAT 300GR VIШNA TEMEN VINЧINI"
+],
+"target": "0a341908-3130-49d6-a0dd-119526f4d9be",
+"tn": "Vinčini",
+"rid": "P2"
+},
+{
+"id": "5eacfa34-323d-44d8-beb6-54e2391d2a26",
+"n": "Golden Rose Expert",
+"s": 1,
+"x": [
+"GR EKSPERT LAK ZA NOKTI 37"
+],
+"target": "2c961265-af26-4cfb-8f09-c32d47f6e3b3",
+"tn": "Golden Rose",
+"rid": "P3"
+},
+{
+"id": "383a6344-7f2d-4aeb-9c52-154211abbd2e",
+"n": "Satin Ker",
+"s": 1,
+"x": [
+"ЖILETE BRIЧ SATIN KER 1/1 ЖENSKI."
+],
+"target": "1de07f08-ae14-41d1-a3f0-c264010cc632",
+"tn": "Gillette",
+"rid": "P4"
+},
+{
+"id": "45eb8147-984c-40df-a876-7e77797c3568",
+"n": "Nutri Shake",
+"s": 1,
+"x": [
+"NUTRI SHAKE ЧOKOLADA 500 GR"
+],
+"target": "dd5e5d94-a786-46a3-a339-fef6f4ba013e",
+"tn": "Natura Terapi",
+"rid": "P5"
+},
+{
+"id": "3093c06e-182a-4b32-bae8-9205654776a7",
+"n": "Бјутифул Лав",
+"s": 2,
+"x": [
+"МОШУС ПАРФЕМНО МАСЛО БЈУТИФУЛ ЛАВ ЗА ЖЕНИ 12 МЛ",
+"МОШУС ПАРФЕМ БЈУТИФУЛ ЛАВ ЗА ЖЕНИ 45МЛ"
+],
+"target": "c68d63ea-be84-4333-b057-942c14d0713b",
+"tn": "Mosus",
+"rid": "P6"
+},
+{
+"id": "5668de38-42e1-40d1-ba45-b4aa7aa3fa35",
+"n": "Gjejd Aroma",
+"s": 2,
+"x": [
+"OSVEЖUVAЧ GJEJD AROMA HPPS 18ML REFIL",
+"OSVEЖUVAЧ GJEJD AROMA ZEN 18ML REFIL"
+],
+"target": "01f9c9ef-cea8-4e13-8cb2-e16390e03424",
+"tn": "Glade",
+"rid": "P7"
+},
+{
+"id": "8a3df88f-257e-464a-a410-2834f3d9f4a0",
+"n": "Центи Колор",
+"s": 1,
+"x": [
+"МЕТЛА ЦЕНТИ КОЛОР + ДРШКА"
+],
+"target": "c7a48a7e-5d6c-496b-a309-6d4160ab40d7",
+"tn": "Centi",
+"rid": "P8"
+},
+{
+"id": "8f04c229-e93d-4d1a-a220-4621d3bcf50a",
+"n": "ГФ",
+"s": 3,
+"x": [
+"ВЦ ОСВЕЖУВАЧ ГФ (САПУНЧЕ) 2Х30Г",
+"ВЦ ОСВЕЖУВАЧ ГФ ЗА КАЗАНЧЕ-ОКЕАН 2*40Г.",
+"ВЦ ОСВЕЖУВАЧ ГФ ЗА КАЗАНЧЕ -ШУМСКО 2*40Г."
+],
+"target": "408afd30-efd3-4894-a198-4421ebdd53d1",
+"tn": "General Fresh",
+"rid": "P9"
+},
+{
+"id": "d7b0e214-dbb6-41f5-873f-02d84d8feec4",
+"n": "Жито Ориз",
+"s": 1,
+"x": [
+"LEB R'ЖAN ЖITO ORIZ OKRUGOL NA PARЧIWA"
+],
+"target": "e670aab0-e2a9-4ade-9026-c78f2ba04aa5",
+"tn": "Žito",
+"rid": "P10"
+},
+{
+"id": "e3578f68-a13e-4d7b-ac5c-fbd0d0466638",
+"n": "Супер",
+"s": 4,
+"x": [
+"СУПЕР АЛВА КАКАО 50 ГР",
+"СУПЕР АЛВА ВАНИЛА 250 ГР",
+"СУПЕР АЛВА ВАНИЛА 700 ГР"
+],
+"target": "28d92c5d-d547-422a-adfa-5d5d95f0f0d6",
+"tn": "Супер Алва",
+"rid": "P11"
+},
+{
+"id": "17b185ac-8c65-45cd-8726-c5531dbbf1b3",
+"n": "ZLN0829",
+"s": 1,
+"x": [
+"TOSTER SENDVIЧ ZLN0829"
+],
+"target": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"tn": "Zilan",
+"rid": "P12"
+},
+{
+"id": "44172d47-c9e9-438a-8720-f343a2830def",
+"n": "ZLN3928",
+"s": 1,
+"x": [
+"TRIMER  ZLN3928"
+],
+"target": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"tn": "Zilan",
+"rid": "P13"
+},
+{
+"id": "cd272e49-bc1f-4733-ba8b-0077b2685377",
+"n": "ZLN9273",
+"s": 1,
+"x": [
+"MAШINA ZA KAFE ZLN9273"
+],
+"target": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"tn": "Zilan",
+"rid": "P14"
+},
+{
+"id": "7e0b33b1-cda9-4ccc-b95f-918b2455e4c1",
+"n": "ZLN3628",
+"s": 1,
+"x": [
+"\\EZVE ELEKTRIЧNO 800W ZLN3628"
+],
+"target": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"tn": "Zilan",
+"rid": "P15"
+},
+{
+"id": "bbe9f1a2-a83f-41f3-85f0-78d3f63e6d5b",
+"n": "ZILAN",
+"s": 9,
+"x": [
+"BLENDER ZLN3079 ZILAN",
+"BOKAL ELEKTRIЧEN ZLN3864 ZILAN",
+"SECKO ZA HRANA ZLN3042 ZILAN"
+],
+"target": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"tn": "Zilan",
+"rid": "P16"
+},
+{
+"id": "79073c18-909a-47de-969b-19dcf272525f",
+"n": "Žitolux",
+"s": 11,
+"x": [
+"ГРИЗ ЖИТОЛУКС ПЧЕНИЧЕН Т-400 500Г",
+"БРАШНО ЕКСТРА БЕЛО ЖИТОЛУКС Т-400 1КГ",
+"БРАШНО ЕКСТРА БЕЛО ЖИТОЛУКС Т-400 2КГ"
+],
+"target": "dc40a56e-ea53-48c8-b630-eb8f69f45f8c",
+"tn": "Жито Лукс",
+"rid": "P17"
+}
+],
+"renames": [
+{
+"id": "fc563bb2-0bf7-4a00-ae37-3a6e02682cc5",
+"n": "ZLN",
+"s": 30,
+"x": [
+"BLENDER RAЧEN SO DRЖAЧ ZLN3081",
+"KASEROLA 26SM ZLN0850",
+"BOKAL ELEK.1,8L ZLN2768"
+],
+"to": "Zilan",
+"rid": "R1"
+}
+]
+}

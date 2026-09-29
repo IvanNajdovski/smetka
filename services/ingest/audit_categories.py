@@ -60,16 +60,14 @@ leave empty) for a consistent category.
 
 def categories_with_listings(conn, like: str | None = None) -> list[tuple[str, str, str, list[str]]]:
     """[(category_id, category_name, main_category_name, [raw, ...]), ...]
-    for every subcategory with at least 1 product, across BOTH
-    silver_products and catalog_products."""
+    for every subcategory with at least 1 product, from silver_products
+    (catalog_products was dropped 2026-09-15)."""
     sql = """
         select c.id, c.name, coalesce(m.name, '(no main category)'), x.raw
         from categories c
         left join categories m on m.id = c.parent_id
         join (
             select category_id, raw_string as raw from silver_products where category_id is not null
-            union
-            select category_id, canonical_name as raw from catalog_products where category_id is not null
         ) x on x.category_id = c.id
         where c.parent_id is not null
     """

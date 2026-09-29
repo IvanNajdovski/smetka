@@ -141,13 +141,13 @@ const BrandsPage = () => {
       </div>
 
       {brandsQuery.isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
         </div>
       ) : brandsQuery.data && brandsQuery.data.length > 0 ? (
-        <div className="space-y-3 pb-20">
+        <div className="grid grid-cols-1 gap-4 pb-20 sm:grid-cols-2 xl:grid-cols-3">
           {brandsQuery.data.map((brand) => (
             <BrandAdminCard
               key={brand.id}

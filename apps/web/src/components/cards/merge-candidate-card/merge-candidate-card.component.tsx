@@ -110,12 +110,14 @@ export const MergeCandidateCard = ({ candidate }: IMergeCandidateCardProps) => {
                   {member.brand ? (
                     <span className="block text-xs text-slate">Brand: {member.brand}</span>
                   ) : null}
-                  {member.aliases.length > 0 ? (
+                  {member.members.length > 0 ? (
                     <ul className="mt-1.5 space-y-0.5 border-t border-ink-2/10 pt-1.5">
-                      {member.aliases.map((alias, i) => (
-                        <li key={i} className="text-xs text-slate">
-                          <span className="font-mono uppercase">{alias.chainSlug}</span>: {alias.rawString}
-                          {alias.price != null ? <span className="ml-1.5 text-teal">{alias.price} ден</span> : null}
+                      {member.members.map((silverMember) => (
+                        <li key={silverMember.id} className="text-xs text-slate">
+                          <span className="font-mono uppercase">{silverMember.chainSlug}</span>: {silverMember.rawString}
+                          {silverMember.price != null ? (
+                            <span className="ml-1.5 text-teal">{silverMember.price} ден</span>
+                          ) : null}
                         </li>
                       ))}
                     </ul>

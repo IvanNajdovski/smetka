@@ -1,0 +1,337 @@
+{
+"merges": [
+{
+"rid": "X1",
+"keep": "03d40b38-33b8-41cb-a0c4-8eb0e120a3d5",
+"drop": [
+"5af97014-ecdf-4966-99dc-7d366a94a64a"
+],
+"name": null
+},
+{
+"rid": "X2",
+"keep": "e0453cbf-b551-4067-80cd-4efea71ccc11",
+"drop": [
+"ec640ce4-bb51-4cfc-b63e-6217eccba03e"
+],
+"name": null
+},
+{
+"rid": "X3",
+"keep": "f5293f00-ac7c-4107-84b3-84f952796bbe",
+"drop": [
+"5d46aaec-0bf4-4a9c-b50e-d19fa20e9cde"
+],
+"name": null
+},
+{
+"rid": "X4",
+"keep": "e61ab4b0-39df-4b6f-8c50-838f03e71304",
+"drop": [
+"f51ae105-0cdf-4086-bed0-adba2390ef02"
+],
+"name": null
+},
+{
+"rid": "X5",
+"keep": "732564dd-5e99-47fc-b82a-065123c9749e",
+"drop": [
+"413c8a44-b1f5-485c-b8fa-d6378dff4e67",
+"b3670000-368f-47f4-ba3d-31069398f582"
+],
+"name": null
+},
+{
+"rid": "X6",
+"keep": "447e794a-d43b-4a4c-80a2-6429bc411541",
+"drop": [
+"8337e278-579f-4ca8-a6dd-b584b0de1858"
+],
+"name": null
+},
+{
+"rid": "X7",
+"keep": "0dbbf6cd-b759-46f2-81bc-fddb54c19145",
+"drop": [
+"0343e846-4ffa-4a1f-a29d-3cfaa67f6b70"
+],
+"name": null
+},
+{
+"rid": "X8",
+"keep": "77862293-83f6-4143-bc28-f0bc252f0dc9",
+"drop": [
+"4a51033f-384f-4e83-b093-910a286df29c"
+],
+"name": null
+},
+{
+"rid": "X9",
+"keep": "8f109d54-3874-47e0-b13b-79589b9c6eda",
+"drop": [
+"e93b939c-2a19-4da1-8f11-109436fde958"
+],
+"name": null
+},
+{
+"rid": "X10",
+"keep": "b3c20ab2-b025-4d6b-be3b-851a7be8aa7a",
+"drop": [
+"6157ad03-5e0a-4647-bfe5-ac0808000702"
+],
+"name": null
+},
+{
+"rid": "X11",
+"keep": "64cde235-9240-427b-a7bb-08a27de47554",
+"drop": [
+"3e32b2fa-7c23-4109-95b2-a3cd2e126798"
+],
+"name": null
+},
+{
+"rid": "X12",
+"keep": "1e9d003d-7c8a-4944-b32b-a0e707c48885",
+"drop": [
+"1c4cbb08-fff4-416b-a234-b3470dff0b82"
+],
+"name": null
+},
+{
+"rid": "X13",
+"keep": "71156327-de2b-4814-862f-428b7eba83df",
+"drop": [
+"45b1a86f-96e3-4044-8d2b-588cd48d4fdd"
+],
+"name": null
+},
+{
+"rid": "X14",
+"keep": "248d614a-0995-4a4f-9003-35a540214575",
+"drop": [
+"e4931c39-6a79-4e2f-9ae7-156db075eb21"
+],
+"name": null
+},
+{
+"rid": "X15",
+"keep": "b05730e6-c88f-4bef-bbcc-e73ca342a145",
+"drop": [
+"739f8821-d2dd-4a57-96e1-1d30b09d7c81"
+],
+"name": null
+},
+{
+"rid": "X16",
+"keep": "0e87608a-fe1a-4000-a1eb-c26f06d757b6",
+"drop": [
+"831caf81-2a2f-476c-8ecf-97534869cc76"
+],
+"name": null
+},
+{
+"rid": "X17",
+"keep": "69a0727d-3d2f-46a1-92a3-72df1ea52ea5",
+"drop": [
+"ea0110a6-182a-4062-958d-82954ae4d28a"
+],
+"name": null
+},
+{
+"rid": "X18",
+"keep": "817c10f8-ed2b-49d4-88f9-d95047288070",
+"drop": [
+"452a6d66-f93f-4919-bec6-0f6ce6b7e039"
+],
+"name": null
+},
+{
+"rid": "X19",
+"keep": "79e35834-c666-44ab-a577-1d991b77ca5e",
+"drop": [
+"290c4647-2b5f-4031-b6bb-a43d74c0ea90"
+],
+"name": null
+},
+{
+"rid": "X20",
+"keep": "2c06030d-83bc-4de2-b29f-4b776f804571",
+"drop": [
+"c3978106-ac1e-4c73-8bc7-da0e80a68402"
+],
+"name": null
+},
+{
+"rid": "X21",
+"keep": "8c3bd9ef-7af7-404e-b68c-23ff56ba1162",
+"drop": [
+"03b6d803-3b78-4bbd-9edf-6b7a635193ea"
+],
+"name": null
+},
+{
+"rid": "X22",
+"keep": "381b39f9-ec0b-4b4a-9501-ebb0fa51d800",
+"drop": [
+"d9af5756-5fd3-4bac-8202-f9e699713bfb"
+],
+"name": null
+},
+{
+"rid": "X23",
+"keep": "037526e1-cd63-4fe5-abfd-41fc82989991",
+"drop": [
+"996108cc-330f-40ea-83ad-d989c6d7d17c"
+],
+"name": null
+},
+{
+"rid": "X24",
+"keep": "8c3b1f0b-d4ec-4652-be31-52603809681c",
+"drop": [
+"da6fc38c-4f7f-41cc-a2ed-077014d9e39a"
+],
+"name": null
+},
+{
+"rid": "X25",
+"keep": "faf8abd5-94e2-4927-827a-deab87ce0f8f",
+"drop": [
+"45eeeb26-6cba-447a-8c47-09b56c5c35b7"
+],
+"name": null
+},
+{
+"rid": "X26",
+"keep": "a76f40a0-60b3-4426-9e7a-068b8e458350",
+"drop": [
+"43456fb8-6e76-4615-aff3-331dea7cf67a"
+],
+"name": null
+},
+{
+"rid": "X27",
+"keep": "44f9d32b-7e5b-4680-8680-f2e65647600e",
+"drop": [
+"295073ad-2846-4196-ae95-74c748cf2c00"
+],
+"name": null
+},
+{
+"rid": "X28",
+"keep": "cea687fb-6098-45bf-91eb-422e8353fd07",
+"drop": [
+"6ac10289-47b6-451b-be86-d5e8e5593acc"
+],
+"name": null
+},
+{
+"rid": "X29",
+"keep": "aa07c720-897e-4b36-a42e-f21f2e4fabd3",
+"drop": [
+"c29dd49b-b12a-422f-b96b-c507d069baa4"
+],
+"name": null
+},
+{
+"rid": "X30",
+"keep": "341ef0b3-92ab-4b10-8e25-23ab559c9f14",
+"drop": [
+"45106069-f4d9-472d-9df0-df9a8448e28e"
+],
+"name": null
+},
+{
+"rid": "X31",
+"keep": "bc288f76-8efa-4f0b-8243-f1b787176cc8",
+"drop": [
+"c2ffeb29-37c5-4088-9854-dd416e911043"
+],
+"name": null
+},
+{
+"rid": "X32",
+"keep": "05925bc5-b719-4c7a-9448-be7ac0e7ec70",
+"drop": [
+"7cd51a94-b0e8-465b-b4a6-d6b4bbf211d0"
+],
+"name": null
+},
+{
+"rid": "X33",
+"keep": "970a8175-ead9-4e55-aea9-7bf14bb16ca4",
+"drop": [
+"dd5af27b-73a8-46be-ac90-86ac0a3eaf51"
+],
+"name": null
+},
+{
+"rid": "X34",
+"keep": "d58e4df0-9574-411d-a8f2-9bd32855242f",
+"drop": [
+"ec6918ba-9fa5-40a2-bc9c-457ae696469c"
+],
+"name": null
+},
+{
+"rid": "X35",
+"keep": "2e1fb16d-2c9e-4609-8d4f-53678e5bec0e",
+"drop": [
+"5ad33d4d-9eec-45c1-8e92-78b27ece556b"
+],
+"name": null
+},
+{
+"rid": "X36",
+"keep": "813b8a66-b56d-4f10-9d05-d38c68da831f",
+"drop": [
+"f0cddca3-b86d-4eca-944a-0ccea4fb4c1a"
+],
+"name": null
+},
+{
+"rid": "X37",
+"keep": "b1d62d45-1ab0-473a-a4bc-e334013a0089",
+"drop": [
+"7a664671-da23-4747-bccc-f7c4fa1b3531"
+],
+"name": null
+},
+{
+"rid": "X38",
+"keep": "c901be7c-bcd5-4ead-898a-8e9fc2b4d44d",
+"drop": [
+"f808066a-5caf-40c8-b763-9ed7e054ee54"
+],
+"name": null
+},
+{
+"rid": "X39",
+"keep": "85aa2ceb-e7cd-46be-a9a4-9ae382f3d2ab",
+"drop": [
+"544737e3-0e89-41cb-a611-c74152937ef9"
+],
+"name": null
+},
+{
+"rid": "X40",
+"keep": "7de93d60-3264-4836-bd61-a1a512bff65c",
+"drop": [
+"4b8b2fe6-e4c3-4757-849e-a705d501f599"
+],
+"name": null
+},
+{
+"rid": "X41",
+"keep": "58cc8bd2-d9f2-47b2-b8cc-0a99bd940be1",
+"drop": [
+"4f54e2b0-b996-49fb-af7f-846c340a8367"
+],
+"name": null
+}
+],
+"part_of": [],
+"renames": [],
+"not_brand": [],
+"check_first": []
+}
