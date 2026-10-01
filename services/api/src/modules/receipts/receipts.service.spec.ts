@@ -1,0 +1,276 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
+
+import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
+
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { ReceiptsService } from './receipts.service.js';
+
+/**
+ * Minimal stand-in for Drizzle's fluent query builder: every chained call
+ * (from/where/leftJoin/orderBy/limit/...) returns the same builder, and
+ * awaiting it resolves to the next queued result. Enough to test the
+ * service's own logic (ownership checks, mapping, pagination, dedup) with
+ * no Postgres; the SQL itself is checked against a real database instead
+ * (see services/api/CLAUDE.md's Receipts section).
+ */
+function createFakeDb(results: unknown[][]) {
+  const queue = [...results];
+  const calls: { method: string; args: unknown[] }[] = [];
+
+  const builder = (): unknown => {
+    const target = {} as Record<string, unknown>;
+    const proxy: unknown = new Proxy(target, {
+      get(_, prop: string) {
+        if (prop === 'then') {
+          const next = queue.shift() ?? [];
+          return (resolve: (v: unknown) => void) => resolve(next);
+        }
+        return (...args: unknown[]) => {
+          calls.push({ method: prop, args });
+          return proxy;
+        };
+      },
+    });
+    return proxy;
+  };
+
+  const db = {
+    select: (...args: unknown[]) => {
+      calls.push({ method: 'select', args });
+      return builder();
+    },
+    insert: (...args: unknown[]) => {
+      calls.push({ method: 'insert', args });
+      return builder();
+    },
+    update: (...args: unknown[]) => {
+      calls.push({ method: 'update', args });
+      return builder();
+    },
+    delete: (...args: unknown[]) => {
+      calls.push({ method: 'delete', args });
+      return builder();
+    },
+    transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+  };
+
+  return { db: db as unknown as TDrizzleDB, calls };
+}
+
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const OTHER_USER_ID = '22222222-2222-4222-8222-222222222222';
+const RECEIPT_ID = '33333333-3333-4333-8333-333333333333';
+
+const receiptRow = (overrides: Record<string, unknown> = {}) => ({
+  id: RECEIPT_ID,
+  userId: USER_ID,
+  storeId: null,
+  deviceSerial: 'AC123456789',
+  receiptNumber: '42',
+  purchasedAt: new Date('2026-09-30T10:00:00.000Z'),
+  total: '79.00',
+  vatTotal: '12.05',
+  parseStatus: ReceiptParseStatusEnum.Ok,
+  createdAt: new Date('2026-09-30T10:05:00.000Z'),
+  ...overrides,
+});
+
+const summaryRow = (overrides: Record<string, unknown> = {}) => ({
+  ...receiptRow(),
+  storeName: 'Vero 89',
+  chainName: 'Vero',
+  lineCount: 1,
+  ...overrides,
+});
+
+// 'AC123456789AC123456789AC42' + two non-UTF8 trailing bytes
+const QR_BASE64 = Buffer.concat([
+  Buffer.from('AC123456789AC123456789AC42', 'latin1'),
+  Buffer.from([0xff, 0xfe]),
+]).toString('base64');
+
+const OK_LINES = [
+  'J6301170                 1 x 79,00',
+  'SAPUN ZA PRAVEWE BAL        79,00 A',
+  'ВКУПЕН ПРОМЕТ 79,00',
+  'ДАТУМ 30-09-2026 12:00:00',
+];
+
+describe('ReceiptsService.list', () => {
+  it('maps numeric strings to numbers and reports hasMore from the extra row', async () => {
+    const { db, calls } = createFakeDb([[summaryRow(), summaryRow({ id: 'second' })]]);
+    const service = new ReceiptsService(db);
+
+    const page = await service.list(USER_ID, { limit: 1, offset: 0 });
+
+    expect(page.hasMore).toBe(true);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toEqual({
+      id: RECEIPT_ID,
+      userId: USER_ID,
+      storeId: undefined,
+      deviceSerial: 'AC123456789',
+      receiptNumber: '42',
+      purchasedAt: '2026-09-30T10:00:00.000Z',
+      total: 79,
+      vatTotal: 12.05,
+      parseStatus: ReceiptParseStatusEnum.Ok,
+      storeName: 'Vero 89',
+      chainName: 'Vero',
+      lineCount: 1,
+    });
+    // limit + 1 so the next page's existence is known without a count query
+    expect(calls.find((c) => c.method === 'limit')?.args).toEqual([2]);
+    expect(calls.find((c) => c.method === 'offset')?.args).toEqual([0]);
+  });
+
+  it('reports no further page when fewer rows than the limit come back', async () => {
+    const { db } = createFakeDb([[summaryRow()]]);
+    const page = await new ReceiptsService(db).list(USER_ID, { limit: 20, offset: 40 });
+    expect(page).toMatchObject({ hasMore: false, limit: 20, offset: 40 });
+  });
+});
+
+describe('ReceiptsService.get', () => {
+  it('returns the receipt with mapped lines', async () => {
+    const { db } = createFakeDb([
+      [summaryRow({ storeName: null, chainName: null })],
+      [
+        {
+          id: 'line-1',
+          receiptId: RECEIPT_ID,
+          chainSku: 'J6301170',
+          rawString: 'SAPUN ZA PRAVEWE BAL',
+          qty: '1.000',
+          unitPrice: '79.00',
+          lineTotal: '79.00',
+          vatClass: VatClassEnum.Standard,
+          goldProductId: null,
+          productName: null,
+        },
+      ],
+    ]);
+
+    const receipt = await new ReceiptsService(db).get(USER_ID, RECEIPT_ID);
+
+    expect(receipt.storeName).toBeUndefined();
+    expect(receipt.lines).toEqual([
+      {
+        id: 'line-1',
+        receiptId: RECEIPT_ID,
+        chainSku: 'J6301170',
+        rawString: 'SAPUN ZA PRAVEWE BAL',
+        qty: 1,
+        unitPrice: 79,
+        lineTotal: 79,
+        vatClass: VatClassEnum.Standard,
+        goldProductId: undefined,
+        productName: undefined,
+      },
+    ]);
+  });
+
+  it("404s when the receipt doesn't exist or isn't the user's", async () => {
+    // the query filters on (id, userId) together, so both cases look the same
+    const { db } = createFakeDb([[]]);
+    await expect(new ReceiptsService(db).get(USER_ID, RECEIPT_ID)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+});
+
+describe('ReceiptsService.spending', () => {
+  it('maps months and top products to numbers', async () => {
+    const { db } = createFakeDb([
+      [{ month: '2026-09', total: '1234.50', receiptCount: 3 }],
+      [
+        { goldProductId: 'gold-1', name: 'Milk 1L', total: '300.00', qty: '5.000', lineCount: 5 },
+        { goldProductId: null, name: 'SAPUN ZA PRAVEWE BAL', total: '79.00', qty: '1.000', lineCount: 1 },
+      ],
+    ]);
+
+    const summary = await new ReceiptsService(db).spending(USER_ID);
+
+    expect(summary).toEqual({
+      months: [{ month: '2026-09', total: 1234.5, receiptCount: 3 }],
+      topProducts: [
+        { goldProductId: 'gold-1', name: 'Milk 1L', total: 300, qty: 5, lineCount: 5 },
+        { goldProductId: undefined, name: 'SAPUN ZA PRAVEWE BAL', total: 79, qty: 1, lineCount: 1 },
+      ],
+    });
+  });
+});
+
+describe('ReceiptsService.upload', () => {
+  it('returns the existing ok receipt on a re-scan without inserting', async () => {
+    const { db, calls } = createFakeDb([[receiptRow()]]);
+
+    const receipt = await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: QR_BASE64,
+      ocrLines: OK_LINES,
+    });
+
+    expect(receipt.id).toBe(RECEIPT_ID);
+    expect(receipt.total).toBe(79);
+    expect(calls.some((c) => c.method === 'insert')).toBe(false);
+  });
+
+  it("refuses a receipt another account already uploaded instead of returning that user's row", async () => {
+    const { db } = createFakeDb([[receiptRow({ userId: OTHER_USER_ID })]]);
+
+    await expect(
+      new ReceiptsService(db).upload(USER_ID, { qrPayloadBase64: QR_BASE64, ocrLines: OK_LINES }),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('replaces an earlier total_mismatch upload of the same receipt (the retake)', async () => {
+    const { db, calls } = createFakeDb([
+      [receiptRow({ parseStatus: ReceiptParseStatusEnum.TotalMismatch })], // dedup lookup
+      [], // fiscal device lookup: unregistered
+      [], // delete old lines
+      [], // delete old receipt
+      [receiptRow({ id: 'new-id' })], // insert receipt ... returning
+      [], // insert lines
+    ]);
+
+    const receipt = await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: QR_BASE64,
+      ocrLines: OK_LINES,
+    });
+
+    expect(receipt.id).toBe('new-id');
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(2);
+    const insertedReceipt = calls.filter((c) => c.method === 'values')[0].args[0] as {
+      parseStatus: ReceiptParseStatusEnum;
+      total: string;
+    };
+    expect(insertedReceipt).toMatchObject({ parseStatus: ReceiptParseStatusEnum.Ok, total: '79.00' });
+  });
+
+  it('stores a mismatching parse as total_mismatch and skips stats', async () => {
+    const { db, calls } = createFakeDb([
+      [], // no existing
+      [], // device lookup
+      [receiptRow({ parseStatus: ReceiptParseStatusEnum.TotalMismatch })],
+      [],
+    ]);
+    const service = new ReceiptsService(db);
+    const recompute = vi.spyOn(
+      service as unknown as { recomputeStats: () => Promise<void> },
+      'recomputeStats',
+    );
+
+    const receipt = await service.upload(USER_ID, {
+      qrPayloadBase64: QR_BASE64,
+      ocrLines: [OK_LINES[0], OK_LINES[1], 'ВКУПЕН ПРОМЕТ 99,00'],
+    });
+
+    expect(receipt.parseStatus).toBe(ReceiptParseStatusEnum.TotalMismatch);
+    const inserted = calls.filter((c) => c.method === 'values')[0].args[0] as {
+      parseStatus: ReceiptParseStatusEnum;
+    };
+    expect(inserted.parseStatus).toBe(ReceiptParseStatusEnum.TotalMismatch);
+    expect(recompute).not.toHaveBeenCalled();
+  });
+});

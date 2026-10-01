@@ -1,13 +1,27 @@
-import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 
 import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
-import type { TUploadReceiptInput } from '@smetka/validation';
-import { and, eq } from 'drizzle-orm';
+import type {
+  IReceipt,
+  IReceiptPage,
+  IReceiptWithLines,
+  ISpendingSummary,
+} from '@smetka/shared-types';
+import type { TListReceiptsQuery, TUploadReceiptInput } from '@smetka/validation';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
+  chains,
   fiscalDevices,
+  goldProducts,
   receiptLines,
   receipts,
   silverProducts,
@@ -21,6 +35,7 @@ import {
   parseQrPayload,
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
+import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -44,11 +59,15 @@ function deriveLineVat(lineTotal: number, vatClass: VatClassEnum): number {
 // discrepancy — anything bigger is a genuine total_mismatch
 const TOTAL_TOLERANCE = 0.02;
 
+// how many months / products GET /receipts/spending returns
+const SPENDING_MONTHS = 12;
+const SPENDING_TOP_PRODUCTS = 10;
+
 @Injectable()
 export class ReceiptsService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
-  async upload(userId: string, input: TUploadReceiptInput) {
+  async upload(userId: string, input: TUploadReceiptInput): Promise<IReceipt> {
     let qr;
     try {
       qr = parseQrPayload(Buffer.from(input.qrPayloadBase64, 'base64'));
@@ -71,9 +90,18 @@ export class ReceiptsService {
           eq(receipts.receiptNumber, qr.receiptNumber),
         ),
       );
-    if (existing) {
-      return existing;
+    // a receipt is one physical piece of paper — if another account already
+    // uploaded it, don't hand this user someone else's row (the dedup key
+    // is global, not per-user)
+    if (existing && existing.userId !== userId) {
+      throw new ConflictException('This receipt was already added by another account');
     }
+    if (existing && existing.parseStatus === ReceiptParseStatusEnum.Ok) {
+      return toReceipt(existing);
+    }
+    // existing but not ok (total_mismatch / manual): this upload is the
+    // retake the app asks for, so it replaces the earlier bad parse below
+    // instead of being swallowed by the dedup check
 
     const body = parseReceiptBody(input.ocrLines);
 
@@ -108,6 +136,11 @@ export class ReceiptsService {
     }
 
     const receipt = await this.db.transaction(async (tx) => {
+      if (existing) {
+        await tx.delete(receiptLines).where(eq(receiptLines.receiptId, existing.id));
+        await tx.delete(receipts).where(eq(receipts.id, existing.id));
+      }
+
       const [inserted] = await tx
         .insert(receipts)
         .values({
@@ -140,17 +173,152 @@ export class ReceiptsService {
       return inserted;
     });
 
-    // best-effort — a stats-recompute failure shouldn't fail the upload
-    // itself, the receipt/lines are already durably stored either way
-    await this.recomputeStats(
-      userId,
-      resolvedLines.filter(
-        (l): l is typeof l & { goldProductId: string } => l.goldProductId != null,
-      ),
-      receipt.purchasedAt,
-    ).catch(() => undefined);
+    // only an ok receipt counts toward userProductStats — a total_mismatch/
+    // manual one is waiting for a retake (which replaces it, see above), so
+    // counting it now would double-count once the retake lands.
+    // Best-effort — a stats-recompute failure shouldn't fail the upload
+    // itself, the receipt/lines are already durably stored either way.
+    if (parseStatus === ReceiptParseStatusEnum.Ok) {
+      await this.recomputeStats(
+        userId,
+        resolvedLines.filter(
+          (l): l is typeof l & { goldProductId: string } => l.goldProductId != null,
+        ),
+        receipt.purchasedAt,
+      ).catch(() => undefined);
+    }
 
-    return receipt;
+    return toReceipt(receipt);
+  }
+
+  /** The user's receipts, newest purchase first. Fetches one extra row to know whether another page exists. */
+  async list(userId: string, query: TListReceiptsQuery): Promise<IReceiptPage> {
+    const rows = await this.db
+      .select(this.summaryColumns())
+      .from(receipts)
+      .leftJoin(stores, eq(stores.id, receipts.storeId))
+      .leftJoin(chains, eq(chains.id, stores.chainId))
+      .where(eq(receipts.userId, userId))
+      .orderBy(desc(receipts.purchasedAt), desc(receipts.createdAt))
+      .limit(query.limit + 1)
+      .offset(query.offset);
+
+    return {
+      items: rows.slice(0, query.limit).map(toReceiptSummary),
+      limit: query.limit,
+      offset: query.offset,
+      hasMore: rows.length > query.limit,
+    };
+  }
+
+  /** One receipt with its lines. 404 (not 403) for someone else's receipt, so ids can't be probed. */
+  async get(userId: string, receiptId: string): Promise<IReceiptWithLines> {
+    const [row] = await this.db
+      .select(this.summaryColumns())
+      .from(receipts)
+      .leftJoin(stores, eq(stores.id, receipts.storeId))
+      .leftJoin(chains, eq(chains.id, stores.chainId))
+      .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
+    if (!row) {
+      throw new NotFoundException('Receipt not found');
+    }
+
+    // receipt_lines has no position column, so this order isn't guaranteed
+    // to match the printed order — see services/api/CLAUDE.md's Receipts
+    // section
+    const lines = await this.db
+      .select({
+        id: receiptLines.id,
+        receiptId: receiptLines.receiptId,
+        chainSku: receiptLines.chainSku,
+        rawString: receiptLines.rawString,
+        qty: receiptLines.qty,
+        unitPrice: receiptLines.unitPrice,
+        lineTotal: receiptLines.lineTotal,
+        vatClass: receiptLines.vatClass,
+        goldProductId: receiptLines.goldProductId,
+        productName: goldProducts.canonicalName,
+      })
+      .from(receiptLines)
+      .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
+      .where(eq(receiptLines.receiptId, receiptId));
+
+    return { ...toReceiptSummary(row), lines: lines.map(toReceiptLine) };
+  }
+
+  /**
+   * Spend per month and the top products by spend, from the user's own ok
+   * receipts only. Lines that never resolved to a gold product are grouped
+   * by their raw receipt text, so they still show up.
+   */
+  async spending(userId: string): Promise<ISpendingSummary> {
+    const ownOkReceipts = and(
+      eq(receipts.userId, userId),
+      eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
+    );
+
+    const month = sql<string>`to_char(date_trunc('month', ${receipts.purchasedAt}), 'YYYY-MM')`;
+    const months = await this.db
+      .select({
+        month,
+        total: sql<string>`sum(${receipts.total})`,
+        receiptCount: sql<number>`count(*)::int`,
+      })
+      .from(receipts)
+      .where(ownOkReceipts)
+      .groupBy(month)
+      .orderBy(desc(month))
+      .limit(SPENDING_MONTHS);
+
+    const name = sql<string>`coalesce(${goldProducts.canonicalName}, ${receiptLines.rawString})`;
+    const lineSpend = sql<string>`sum(${receiptLines.lineTotal})`;
+    const topProducts = await this.db
+      .select({
+        goldProductId: receiptLines.goldProductId,
+        name,
+        total: lineSpend,
+        qty: sql<string>`sum(${receiptLines.qty})`,
+        lineCount: sql<number>`count(*)::int`,
+      })
+      .from(receiptLines)
+      .innerJoin(receipts, eq(receipts.id, receiptLines.receiptId))
+      .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
+      .where(ownOkReceipts)
+      .groupBy(receiptLines.goldProductId, name)
+      .orderBy(desc(lineSpend))
+      .limit(SPENDING_TOP_PRODUCTS);
+
+    return {
+      months: months.map((m) => ({
+        month: m.month,
+        total: Number(m.total),
+        receiptCount: Number(m.receiptCount),
+      })),
+      topProducts: topProducts.map((p) => ({
+        goldProductId: p.goldProductId ?? undefined,
+        name: p.name,
+        total: Number(p.total),
+        qty: Number(p.qty),
+        lineCount: Number(p.lineCount),
+      })),
+    };
+  }
+
+  private summaryColumns() {
+    return {
+      id: receipts.id,
+      userId: receipts.userId,
+      storeId: receipts.storeId,
+      deviceSerial: receipts.deviceSerial,
+      receiptNumber: receipts.receiptNumber,
+      purchasedAt: receipts.purchasedAt,
+      total: receipts.total,
+      vatTotal: receipts.vatTotal,
+      parseStatus: receipts.parseStatus,
+      storeName: stores.name,
+      chainName: chains.name,
+      lineCount: sql<number>`(select count(*)::int from ${receiptLines} where ${receiptLines.receiptId} = ${receipts.id})`,
+    };
   }
 
   /**

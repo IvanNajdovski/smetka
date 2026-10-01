@@ -1,0 +1,83 @@
+import type {
+  IReceipt,
+  IReceiptLineWithProduct,
+  IReceiptSummary,
+  ReceiptParseStatusEnum,
+  VatClassEnum,
+} from '@smetka/shared-types';
+
+/**
+ * Drizzle row -> @smetka/shared-types DTO. `numeric` columns come back from
+ * postgres-js as strings and timestamps as Date; the shared types promise
+ * numbers and ISO strings, so every receipt route maps through here rather
+ * than returning raw rows.
+ */
+
+export interface IReceiptRow {
+  id: string;
+  userId: string;
+  storeId: string | null;
+  deviceSerial: string;
+  receiptNumber: string;
+  purchasedAt: Date;
+  total: string;
+  vatTotal: string;
+  parseStatus: ReceiptParseStatusEnum;
+}
+
+export interface IReceiptSummaryRow extends IReceiptRow {
+  storeName: string | null;
+  chainName: string | null;
+  lineCount: number | string;
+}
+
+export interface IReceiptLineRow {
+  id: string;
+  receiptId: string;
+  chainSku: string | null;
+  rawString: string;
+  qty: string;
+  unitPrice: string;
+  lineTotal: string;
+  vatClass: VatClassEnum;
+  goldProductId: string | null;
+  productName: string | null;
+}
+
+export function toReceipt(row: IReceiptRow): IReceipt {
+  return {
+    id: row.id,
+    userId: row.userId,
+    storeId: row.storeId ?? undefined,
+    deviceSerial: row.deviceSerial,
+    receiptNumber: row.receiptNumber,
+    purchasedAt: row.purchasedAt.toISOString(),
+    total: Number(row.total),
+    vatTotal: Number(row.vatTotal),
+    parseStatus: row.parseStatus,
+  };
+}
+
+export function toReceiptSummary(row: IReceiptSummaryRow): IReceiptSummary {
+  return {
+    ...toReceipt(row),
+    storeName: row.storeName ?? undefined,
+    chainName: row.chainName ?? undefined,
+    lineCount: Number(row.lineCount),
+  };
+}
+
+export function toReceiptLine(row: IReceiptLineRow): IReceiptLineWithProduct {
+  return {
+    id: row.id,
+    receiptId: row.receiptId,
+    chainSku: row.chainSku ?? undefined,
+    rawString: row.rawString,
+    qty: Number(row.qty),
+    unitPrice: Number(row.unitPrice),
+    lineTotal: Number(row.lineTotal),
+    vatClass: row.vatClass,
+    goldProductId: row.goldProductId ?? undefined,
+    productName: row.productName ?? undefined,
+  };
+}
