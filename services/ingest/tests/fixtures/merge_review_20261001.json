@@ -1115,5 +1115,2610 @@
   "same_product": false,
   "why": "lean peas (грашок) vs lean beans (грав)",
   "odd_one_out": "KAM"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНДТ ЈАГОДА 200ГР",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONB. LINDT 200GR LINDOR KORNET JAGODA",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "ЦИГАРИ ХЕЕТС СИЕНА",
+    "brand": "Хитс",
+    "brand_en": "Heets",
+    "manufacturer": "Philip Morris International"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ХЕЕТС СИЕНА СЕЛЕКШН",
+    "brand": "Хитс",
+    "brand_en": "Heets",
+    "manufacturer": "Philip Morris International"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "CIGARI TEREA SIENA",
+    "brand": "Тереа",
+    "brand_en": "Terea",
+    "manufacturer": "Philip Morris International"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ДОМАЌИНСКИ КАЈМАК 60 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 60GR KAJMAK",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ДОМАЌИНСКИ КАЈМАК 60Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ДОМАЌИНСКИ ФЕТА 60 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 60GR DOMAKINSKI SIREWE",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ДОМАЌИНСКИ ФЕТА 60Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА БРИЏЕРТОН РОУЗ МЕРИНГЕ 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО РОСЕ МЕРИНГУЕ БРИДГЕРТОН 4,8Г",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "БАДЕЛ РУМБА РУМ 0.1Л",
+    "brand": "Румба",
+    "brand_en": "Rumba",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RUM RUMBA 100ML BADEL",
+    "brand": "Румба",
+    "brand_en": "Rumba",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "РУМ БАДЕЛ ДОМАШЕН 0.1Л",
+    "brand": "Бадел",
+    "brand_en": "Badel",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ВИНО ЕЛ МИРИКАЛ ЦРВЕНО 0.75Л",
+    "brand": "Ел Миракл Кава",
+    "brand_en": "El Miracle Cava",
+    "manufacturer": "Vicente Gandía"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛ МИРАКЛ БР. 1 ЦРВЕНО 0.75Л",
+    "brand": "Ел Миракл",
+    "brand_en": "El Miracle",
+    "manufacturer": "Vicente Gandía"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО СОЛЕН 140Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС КЛАСИК 140 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАЈА ВОДА СТАКЛО 0.25 Л ГАЗИРАНА",
+    "brand": "Маја",
+    "brand_en": "Maja",
+    "manufacturer": null
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ВОДА МАЈА НЕГАЗИРАНА СТАКЛО 0.25Л",
+    "brand": "Маја",
+    "brand_en": "Maja",
+    "manufacturer": null
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "КЛИПСИ ПУКАНКИ СОЛЕНИ 115Г",
+    "brand": "Клипси",
+    "brand_en": "Klipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KLIPSI PUKANKI SOLENI 115 GR",
+    "brand": "Клипси",
+    "brand_en": "Klipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПУКАНКИ МАРБО КЛИПСИ СОЛЕНИ 115Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА ДИЗНИ ЛУБЕНИЦА ПРИНЦЕЗА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ДИЗНИ ВОТЕРМЕЛОН ПРИНЦЕС 4.8ГР",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПЕДИГРИ СУВА ХРАНА ПИЛЕШКО И ЗЕЛЕНЧУК 500 ГР.",
+    "brand": "Педигре",
+    "brand_en": "Pedigree",
+    "manufacturer": "Mars"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PEDIGRE SUVA 500GR GOVEDS+ЖIVI 181127",
+    "brand": "Педигре",
+    "brand_en": "Pedigree",
+    "manufacturer": "Mars"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДАМЛА ГУМЕНИ БОНБОНИ КИСЕЛИ ЦРВИ 80ГР",
+    "brand": "Дамла",
+    "brand_en": "Damla",
+    "manufacturer": "Kervan Gıda"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "GUMENI  BON.BEBETO 80g.SOUR VORMS CRVI",
+    "brand": "Бебето",
+    "brand_en": "Bebeto",
+    "manufacturer": "Kervan Gıda"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "НЕКТАР ЛАЈФ ВИШНА 50% 1Л",
+    "brand": "Нектар",
+    "brand_en": "Nektar",
+    "manufacturer": "Nectar"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOK NEKTAR LAJF 1L VIШNA",
+    "brand": "Нектар Лајф",
+    "brand_en": "Nektar Life",
+    "manufacturer": "Nectar"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛИКЕР ПЕЛИНКОВЕЦ ПОРТОКАЛ 1 Л",
+    "brand": "Антик",
+    "brand_en": "Antik",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "LIKER PELINKOVAC ORANЖ 1L",
+    "brand": "Пелинковац",
+    "brand_en": "Pelinkovac",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА ВАНИЛА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ВАНИЛА 4.8ГР",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ДОМАЌИНСКИ КАЈМАК 145 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 145GR DOMAKINSKI KAJMAK",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ДОМАЌИНСКИ КАЈМАК 145ГР",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС СОЛЕН РЕБРАСТ 210 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI SOLEN REBRAST 210GR.",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ РЕБРАСТ 210Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛИКЕР ПЕЛИНКОВЕЦ АНТИК 0.7Л",
+    "brand": "Антик",
+    "brand_en": "Antik",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "LIKER PELINKOVAC 0,7L ANTIK",
+    "brand": "Пелинковац",
+    "brand_en": "Pelinkovac",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС СОЛЕН 60 ГР.",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 60GR SOLEN",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ СОЛЕН 60Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СУШЕНО ОВОШЈЕ НУТИНИ СУВО ГРОЗЈЕ ЦРНО 100Г",
+    "brand": "Нутини",
+    "brand_en": "Zip Nutini",
+    "manufacturer": "Čeza Komerc"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НУТИНИ СУВО ГРОЗЈЕ ЦРНО 100ГР",
+    "brand": "Нутини",
+    "brand_en": "Zip Nutini",
+    "manufacturer": "Čeza Komerc"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SUVO GROZJE CRNO 100GR ЧEZA",
+    "brand": "Чеза",
+    "brand_en": "Čeza",
+    "manufacturer": "Čeza Komerc"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО СОЛЕН РЕБРАСТ МЕГА 280Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС РЕБРАСТ МЕГА 280 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ПИКАНТ ПИПЕРКА 140 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI PIKANT PIPERKA 140GR",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ПИКАНТ ПИПЕРКА 140Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС СОЛЕН 95 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 95GR SOLEN",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО СОЛЕН 95Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС РЕБРАСТ 140 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 140GR REBRAST.",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ХХЛ РЕБРАСТ 140Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СОЛЕНКИ ПРИМА ПОЛНЕТИ СО КИКИРИКИ 40Г",
+    "brand": "Прима",
+    "brand_en": "Prima",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOLENKI PRIMA 40GR SO KIKIRITKI ШTARK",
+    "brand": "Прима",
+    "brand_en": "Prima",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "СОКО ШТАРК ПРИМА ПОЛНЕТИ СОЛЕНИ СТАПЧИЊА 40ГР",
+    "brand": "Штарк",
+    "brand_en": "Štark",
+    "manufacturer": "Atlantic Grupa"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА ДИЗНИ ЦРЕША ЈАБОЛКО ПРИНЦЕЗА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ДИЗНИ ЧЕРИ АПЛ ПРИНЦЕС 4.8ГР",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СИРЕЊЕ ОВЧО БУЧЕН КОЗЈАК ВАКУМ",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУЧЕН КОЗЈАК ОВЧО СИРЕЊЕ БЕЛО ВАКУМ КГ",
+    "brand": "Бучен",
+    "brand_en": "Bučen",
+    "manufacturer": "Buchen Kozjak"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИЛИ РЕБРАСТ 25Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ РЕБРАСТ ЧИЛИ ЧИПС 25 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА ДИЗНИ ЈАГОДА ПРИНЦЕЗА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ДИЗНИ СТРОУБЕРИ ПРИНЦЕС 4.8ГР",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУЧЕН КОЗЈАК ЈОГУРТ ПРОБИОТСКИ 1КГ",
+    "brand": "Бучен",
+    "brand_en": "Bučen",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT PROBIOTSKI  BUЧEN KOZJAK 1kg",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ЧИЛИ РЕБРАСТ 140Г",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 140GR+28GR REBRAST. ЧILI",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ЧИЛИ РЕБРАСТ 140ГР + 28ГР ГРАТИС",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНД КОРНЕТ 200ГР АСОРТИ",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONBOWERA LINDT200GR LINDOR KORNET ASORT",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МИЛКА ЛЕШНИК КРЕМ 350 ГР",
+    "brand": "Милка",
+    "brand_en": "Milka",
+    "manufacturer": "Mondelez International"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KREM MILKA 350GR LEШNIK TEGLA",
+    "brand": "Милка",
+    "brand_en": "Milka",
+    "manufacturer": "Mondelez International"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КРЕМ МИЛКА ЧОКОЛАДЕН 350ГР",
+    "brand": "Милка",
+    "brand_en": "Milka",
+    "manufacturer": "Mondelez International"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНДТ 337ГР. МИКС",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONB. LINDT 337GR LINDOR KORNET ASORTID",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПАТРОНИ ЖИЛЕТТЕ СЕНЗОР КОМФОРТ РЕЗЕРВИ +8",
+    "brand": "Сензор",
+    "brand_en": "Sensor",
+    "manufacturer": "Procter & Gamble"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЖИЛЕТ СЕНЗОР КОМФОРТ + 8 ПАТРОНИ",
+    "brand": "Жилет",
+    "brand_en": "Gillette",
+    "manufacturer": "Procter & Gamble"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕО СПРЕЈ БИЈУ ФЕРИ СИКРЕТ 150МЛ",
+    "brand": "Бију",
+    "brand_en": "Biju",
+    "manufacturer": "Sarantis"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУ ДЕЗОДОРАНС ФЕЈРИ СИКРЕТ 150МЛ.",
+    "brand": "Б.У.",
+    "brand_en": "B.U.",
+    "manufacturer": "Sarantis"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КАША БИБИ И БОБИ ЗА ДЕЦА МАЛИНА 180ГР",
+    "brand": "Биби и Боби",
+    "brand_en": "Bibi i Bobi",
+    "manufacturer": null
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "DETSKA KAШA ЧOKO 180GR BIBI I BOBI",
+    "brand": "Биби и Боби",
+    "brand_en": "Bibi i Bobi",
+    "manufacturer": null
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "ЦИГАРИ ХЕЕТС СИЛВЕР",
+    "brand": "Хитс",
+    "brand_en": "Heets",
+    "manufacturer": "Philip Morris International"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ХЕЕТС СИЛВЕР СЕЛЕКШН",
+    "brand": "Хитс",
+    "brand_en": "Heets",
+    "manufacturer": "Philip Morris International"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "CIGARI TEREA SILVER",
+    "brand": "Тереа",
+    "brand_en": "Terea",
+    "manufacturer": "Philip Morris International"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛИКЕР ПЕЛИНКОВАЦ ГОРКИ 0.7Л",
+    "brand": "Пелинковац",
+    "brand_en": "Pelinkovac",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "LIKER PELINKOVAC GORKI 0.7L",
+    "brand": "Горки Лист",
+    "brand_en": "Gorki List",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "КИСЕЛО МЛЕКО ОВЧО БУЧЕН КОЗЈАК 400Г",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КИСЕЛО МЛЕКО БУЧЕН КОЗЈАК ОВЧО 400Г",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУЧЕН КОЗЈАК ОВЧО КИСЕЛО МЛЕКО КАНЧЕ 400Г",
+    "brand": "Бучен",
+    "brand_en": "Bučen",
+    "manufacturer": "Buchen Kozjak"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС СОЛЕН РЕБРАСТ 140 Г + 28 Г ПОДАРОК",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 140GR SOLEN",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ СОЛЕН 140ГР + 28ГР ГРАТИС",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "КЛИПСИ ПУКАНКИ СОЛЕНИ 70ГР",
+    "brand": "Клипси",
+    "brand_en": "Klipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KLIPSI PUKANKI SOLENI 70 GR",
+    "brand": "Клипси",
+    "brand_en": "Klipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПУКАНКИ МАРБО КЛИПСИ СОЛЕНИ 70Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ГОРКИ ЛИСТ- ХЕРБАЛЕН ЛИКЕР 0.1Л",
+    "brand": "Горки Лист",
+    "brand_en": "Gorki List",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "LIKER PELINKOVAC GORKI 0.1L",
+    "brand": "Горки Лист",
+    "brand_en": "Gorki List",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЛИКЕР ПЕЛИНКОВЕЦ ГОРКИ 0.1Л",
+    "brand": "Антик",
+    "brand_en": "Antik",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БИСКВИТИ ПИШКОТИ 210Г СОКО ШТАРК",
+    "brand": "Соко Штарк",
+    "brand_en": "Soko Štark",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PIШKOTI 210GR ШTARK",
+    "brand": "Штарк",
+    "brand_en": "Štark",
+    "manufacturer": "Atlantic Grupa"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "МУСЛИ КРАНЧИ ВИТАЛИА БАНАНА/ЧОК. ТЕЈК АВЕЈ 90Г",
+    "brand": "Виталија",
+    "brand_en": "Vitalia",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "MUSLI TEJK AVEJ 90GR KRANЧI BANANA ЧOKOL",
+    "brand": "Виталија",
+    "brand_en": "Vitalia",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ВИТАЛИА МУСЛИ ЧОКОЛ. ТЕЈК 90Г СО МЛЕКО 20Г",
+    "brand": "Виталија",
+    "brand_en": "Vitalia",
+    "manufacturer": "Vitalia"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СИРЕЊЕ БУЧЕН КОЗЈАК ОВЧО ЖОЛТО ВАКУМ",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУЧЕН КОЗЈАК КРАВЈО СИРЕЊЕ ЖОЛТО КГ",
+    "brand": "Бучен",
+    "brand_en": "Bučen",
+    "manufacturer": "Buchen Kozjak"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КИСЕЛО МЛЕКО БУЧЕН КОЗЈАК КРАВЈО 400Г",
+    "brand": "Бучен Козјак",
+    "brand_en": "Bučen Kozjak",
+    "manufacturer": "Buchen Kozjak"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУЧЕН КОЗЈАК КРАВЈО КИСЕЛО МЛЕКО 400Г",
+    "brand": "Бучен",
+    "brand_en": "Bučen",
+    "manufacturer": "Buchen Kozjak"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "НЕКТАР ЛАЈФ ПРЕМИУМ БОРОВНИЦА 1Л.",
+    "brand": "Нектар Лајф",
+    "brand_en": "Nektar Life",
+    "manufacturer": "Nectar"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOK NEKTAR LAJF 1L BOROVNICA",
+    "brand": "Нектар Лајф",
+    "brand_en": "Nektar Life",
+    "manufacturer": "Nectar"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "НЕКТАР ЛАЈФ БОРОВНИЦА 40% 1Л",
+    "brand": "Нектар",
+    "brand_en": "Nektar",
+    "manufacturer": "Nectar"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СОЛЕНКИ ПРИМА КЛАСИК 220Г",
+    "brand": "Прима",
+    "brand_en": "Prima",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПРИМА СОЛЕНИ СТАПЧИЊА 220ГР",
+    "brand": "Прима",
+    "brand_en": "Prima",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOLENKI PRIMA 220GR ШTARK",
+    "brand": "Штарк",
+    "brand_en": "Štark",
+    "manufacturer": "Atlantic Grupa"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ВЕТ ХЕНКИС ВЛАЖНИ МАРАМИЦИ ЗЕЛЕНО ЈАБОЛКО 15/1*4",
+    "brand": "Вет Хенкис",
+    "brand_en": "Wet Hankies",
+    "manufacturer": "Megadis"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "MARAMICI VET HENKIS 15/1*4 LIMON",
+    "brand": "Вет Хенкис",
+    "brand_en": "Wet Hankies",
+    "manufacturer": "Megadis"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЈАЛОК ФРУКТАЛ ПОРТОКАЛ 50% 200МЛ",
+    "brand": "Фруктал",
+    "brand_en": "Fruktal",
+    "manufacturer": "Fructal"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРУКТАЛ СОК ОД ПОРТОКАЛ 50% 0.2Л",
+    "brand": "Фруктал",
+    "brand_en": "Fruktal",
+    "manufacturer": "Fructal"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOK FRUKTAL 200ML PORTOKAL 50%",
+    "brand": "Фруктал",
+    "brand_en": "Fruktal",
+    "manufacturer": "Fructal"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "СОК ФРУК. ПОРТ.100%200 МЛ",
+    "brand": "Фрук",
+    "brand_en": "Fruc",
+    "manufacturer": "Fructal"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "KAM"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "НЕКТАР ЛАЈФ ПРЕМИУМ ЈАБОЛКО 100 % 1Л",
+    "brand": "Нектар Лајф",
+    "brand_en": "Nektar Life",
+    "manufacturer": "Nectar"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SOK NEKTAR LAJF 1L JABOLKO 100%",
+    "brand": "Нектар",
+    "brand_en": "Nektar",
+    "manufacturer": "Nectar"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЖILETE VENUS OKEANA 3+1BR",
+    "brand": "Жилет",
+    "brand_en": "Gillette",
+    "manufacturer": "Procter & Gamble"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "Венус Океаниа 3+1",
+    "brand": "Венус",
+    "brand_en": "Venus",
+    "manufacturer": "Procter & Gamble"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ФРЕШМАТИК ЕР ВИК РЕФИЛ МАГНОЛИА 250МЛ",
+    "brand": "Фрешматик",
+    "brand_en": "Freshmatic",
+    "manufacturer": "Reckitt Benckiser"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕРВИК ФРЕШ МАТИК РЕФИЛ МАГНОЛИЈА&ШЕРИ 250МЛ",
+    "brand": "Ер Вик",
+    "brand_en": "Air Wick",
+    "manufacturer": "Reckitt Benckiser"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧОКОЛАДО ЛИНДОР 100ГР ТЕМНА 60% КАКАО",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛИНДТ ЧОКОЛАДА ЛИНДОР ТЕМНА 60% КАКАО 100Г",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧOKOLADO LINDT 100GR EKSELENS 70% KAKAO",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ФРЕШМАТИК ЕР ВИК РЕФИЛ САТЕН/ЉУБИЧИЦА 250МЛ",
+    "brand": "Фрешматик",
+    "brand_en": "Freshmatic",
+    "manufacturer": "Reckitt Benckiser"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕРВИК ФРЕШ МАТИК РИФИЛ САТЕН И ЉУБИЧИЦА 250МЛ",
+    "brand": "Ер Вик",
+    "brand_en": "Air Wick",
+    "manufacturer": "Reckitt Benckiser"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНДТ 337ГР.МЛЕЧНО ЧОКОЛАДО",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONB. LINDT 337GR LINDOR KORNET MLEЧEN",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА БРИЏЕРТОН ВАНИЛА КАРАМЕЛ БИСКВИТ 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ВАНИЛА КАРАМЕЛ БРИДГЕРТОН 4,8Г",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНД КОРНЕТ 200ГР МЛЕЧНА",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONBOWERA LINDT 200GR LINDOR KORNET MLEЧ",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ СОЛЕН 25 ГР.",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 25GR SOLEN",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО КЛАСИК СОЛЕН 25Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ГРЧКА САЛАТА 60 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 60GR GRЧKI",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ЦАЅИКИ 60Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД ФРИКОМ КИНГ МАЏЕСТИК 81ГР",
+    "brand": "Фриком",
+    "brand_en": "Frikom",
+    "manufacturer": "Nomad Foods"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "КИНГ МАЏЕСТИК СЛАДОЛЕД 81Г",
+    "brand": "Кинг",
+    "brand_en": "King",
+    "manufacturer": "Nomad Foods"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА ДИЗНИ ВАНИЛА ПУТЕР КРЕМ ПРИНЦЕЗА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ДИЗНИ ВАНИЛА БАТЕРКРИМ ПРИНЦЕС 4.8ГР",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ФЛИПС МАРБО КЛИПСИ МИКС 85Г",
+    "brand": "Клипси",
+    "brand_en": "Klipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KLIPSI MIKS BAGLS 85GR MARBO",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИЛИ РЕБРАСТ 95 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 95GR ЧILI PIPERKA",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ЧИЛИ 95Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БОНБОНИЕРА ЛИНД КОРНЕТ МЛЕЧНА 137ГР",
+    "brand": "Линдт",
+    "brand_en": "Lindt",
+    "manufacturer": "Lindt & Sprungli"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "BONBOWERA LINDT 137GR LINDOR KORNET MLEЧ",
+    "brand": "Линдор",
+    "brand_en": "Lindor",
+    "manufacturer": "Lindt & Sprungli"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЛАБЕЛО НИВЕА БРИЏЕРТОН ЧАЈ ОД ПРАСКА 4.8ГР",
+    "brand": "Нивеа",
+    "brand_en": "Nivea",
+    "manufacturer": "Beiersdorf"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛАБЕЛО ЧАЈ ОД ПРАСКА БРИДГЕРТОН 4,8Г",
+    "brand": "Лабело",
+    "brand_en": "Labello",
+    "manufacturer": "Beiersdorf"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КОЛАЧИ ОРЕО 110ГР",
+    "brand": "Орео",
+    "brand_en": "Oreo",
+    "manufacturer": "Mondelez International"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КОЛАЧИ ОРЕО 110ГР (КРАТОК РОК)",
+    "brand": "Орео",
+    "brand_en": "Oreo",
+    "manufacturer": "Mondelez International"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KOLAЧI  MILKA 110GR OREO",
+    "brand": "Милка",
+    "brand_en": "Milka",
+    "manufacturer": "Mondelez International"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ДОМАЌИНСКИ ФЕТА 145 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 145GR DOMAKINSKI FETA",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ДОМАЌИНСКИ ФЕТА 145ГР",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СОК ФРУКТАЛ ПОРТОКАЛ 100% 1Л",
+    "brand": "Фруктал",
+    "brand_en": "Fruktal",
+    "manufacturer": "Fructal"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "СОК ФРУК.ПОРТОКАЛ 100% 1Л",
+    "brand": "Фрук",
+    "brand_en": "Fruc",
+    "manufacturer": "Fructal"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "ВОДА НЕГАЗИРАНА РОСА 1.5 Л",
+    "brand": "Роса",
+    "brand_en": "Rosa",
+    "manufacturer": "Coca-Cola HBC"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "РОСА 1.5Л",
+    "brand": "Роса",
+    "brand_en": "Rosa",
+    "manufacturer": "Coca-Cola HBC"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "VODA ROSA NEGAZIRANA 1.5L",
+    "brand": "Роса",
+    "brand_en": "Rosa",
+    "manufacturer": "Coca-Cola HBC"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ВОДА РОСА ГАЗИРАНА 1.5Л",
+    "brand": "Роса",
+    "brand_en": "Rosa",
+    "manufacturer": "Coca-Cola HBC"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД ФРИКОМ КИНГ ЧОКО ОПСЕСИЈА 86ГР",
+    "brand": "Фриком",
+    "brand_en": "Frikom",
+    "manufacturer": "Nomad Foods"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРИКОМ КИНГ СЛАДОЛЕД ЧОКОЛАДНА ОПСЕСИЈА 86Г",
+    "brand": "Кинг",
+    "brand_en": "King",
+    "manufacturer": "Nomad Foods"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИЛИ РЕБРАСТ ЧИПС 60 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 60GR ЧILI PIPERKA",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ЧИЛИ 60Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ КЛАСИК 210Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС КЛАСИК 210 ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧОКОЛИНО БЕБИ 210ГР",
+    "brand": "Чоколино",
+    "brand_en": "Čokolino",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "HRANA ЧOKOLINO BEJBI 210GR PODRAVKA",
+    "brand": "Чоколино",
+    "brand_en": "Čokolino",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛИНО ЧОКОЛИНО БЕЈБИ 210ГР",
+    "brand": "Лино",
+    "brand_en": "Lino",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "БАДЕЛ РУМБА 0.5Л",
+    "brand": "Румба",
+    "brand_en": "Rumba",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RUM RUMBA 500ML BADEL",
+    "brand": "Румба",
+    "brand_en": "Rumba",
+    "manufacturer": "Badel 1862"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "РУМ БАДЕЛ ДОМАШЕН 0.5Л",
+    "brand": "Бадел",
+    "brand_en": "Badel",
+    "manufacturer": "Badel 1862"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИПСИ ЧИПС ГРЧКА САЛАТА 140ГР",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIPSI 140GR GRЧKA SALATA",
+    "brand": "Чипси",
+    "brand_en": "Čipsi",
+    "manufacturer": "PepsiCo"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС МАРБО ЧИПСИ ЦАЅИКИ 140Г",
+    "brand": "Марбо",
+    "brand_en": "Marbo",
+    "manufacturer": "PepsiCo"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАГНУМ СЛАДОЛЕД ДВОЈНО ЧОКОЛАДО 95МЛ",
+    "brand": "Магнум",
+    "brand_en": "Magnum",
+    "manufacturer": "The Magnum Ice Cream Company"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED MAGNUM DABL 95ML ЧOKOLADO",
+    "brand": "Магнум",
+    "brand_en": "Magnum",
+    "manufacturer": "The Magnum Ice Cream Company"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД МАГНУМ ДАБЛ ЧОКО 95МЛ",
+    "brand": "Алгида",
+    "brand_en": "Algida",
+    "manufacturer": "The Magnum Ice Cream Company"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЏИН БИФИТЕР 0.70Л",
+    "brand": "Бифитер",
+    "brand_en": "Bifiter",
+    "manufacturer": "Pernod Ricard"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАЛФИ ЏИН ОРИГИНАЛ 0.7Л",
+    "brand": "Малфи",
+    "brand_en": "Malfi",
+    "manufacturer": "Pernod Ricard"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "БИСКВИТИ ПИШКОТИ 105Г СОКО ШТАРК",
+    "brand": "Соко Штарк",
+    "brand_en": "Soko Štark",
+    "manufacturer": "Atlantic Grupa"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PIШKOTI 105GR ШTARK",
+    "brand": "Штарк",
+    "brand_en": "Štark",
+    "manufacturer": "Atlantic Grupa"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЖILETE FUЖN DRШKA SO DVE REZERVI",
+    "brand": "Жилет",
+    "brand_en": "Gillette",
+    "manufacturer": "Procter & Gamble"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЖИЛЕТ ФЈУЖН 2 РЕЗЕРВИ",
+    "brand": "Жилет",
+    "brand_en": "Gillette",
+    "manufacturer": "Procter & Gamble"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПАТРОНИ ЖИЛЕТЕ ПРОГЛАЈД ФЈУЖН МАНУАЛ ЦРТ2 П&Г",
+    "brand": "Проглајд",
+    "brand_en": "ProGlide",
+    "manufacturer": "Procter & Gamble"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД ФРИКОМ КИНГ ДАБЛ 86ГР",
+    "brand": "Фриком",
+    "brand_en": "Frikom",
+    "manufacturer": "Nomad Foods"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРИКОМ КИНГ СЛАДОЛЕД ДАБЛ 86Г",
+    "brand": "Фриком",
+    "brand_en": "Frikom",
+    "manufacturer": "Nomad Foods"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED KING 86GR DABL",
+    "brand": "Кинг",
+    "brand_en": "King",
+    "manufacturer": "Nomad Foods"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА СУВ КВАСЕЦ 7Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KVASEC SUV DOLЧELA 7GR PODRAVKA",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КВАСЕЦ СУВ ИНСТАНТ 7Г ПОДРАВКА (КРАТОК РОК)",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КВАСЕЦ СУВ ИНСТАНТ 7Г ПОДРАВКА",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ БИТОЛСКИ 2.8% 250ГР",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8%ММ 250Г",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 250gr 2.8% PET",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ТИКВЕШ КУМОВА БЕЛА РАКИЈА ВО КУТИЈА 50% 0.7Л",
+    "brand": "Кумова",
+    "brand_en": "Kumova",
+    "manufacturer": "Tikveš"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RAKIJA KUMOVA BELA  0.7L 40% TIKVEШ",
+    "brand": "Кумова",
+    "brand_en": "Kumova",
+    "manufacturer": "Tikveš"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ ВЕМИЛК 2.8% 180ГР",
+    "brand": "Вемилк",
+    "brand_en": "Vemilk",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 180GR. 2.8% ЧAШKA.",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СОС ДЕЛИШ ШУМАДИЈСКИ ЗА СКАРА 250ГР",
+    "brand": "Делиш",
+    "brand_en": "Deliš",
+    "manufacturer": "Gurman"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ШUMADIJSKI SOS SKARA 250GR GURMAN",
+    "brand": "Гурман",
+    "brand_en": "Gurman",
+    "manufacturer": "Gurman"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПУДИНГ ПОДРАВКА ВАНИЛА 37Г",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PUDING VANILA 37GR PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ПУДИНГ ВАНИЛА 37Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН ВЕГЕТА ЗЕЛЕН БИБЕР ВО ЗРНО 20Г",
+    "brand": "Вегета",
+    "brand_en": "Vegeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА ЗЕЛЕН БИБЕР ВО ЗРНО 20G",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЛЕШКИ КОЦКИ ВИНДИЈА ПАНИРАНИ 600ГР",
+    "brand": "Виндија",
+    "brand_en": "Vindija",
+    "manufacturer": "Vindija"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PILEШKI KOCKI PANIRANI 600GR CEKIN",
+    "brand": "Цекин",
+    "brand_en": "Cekin",
+    "manufacturer": "Vindija"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ БИТОЛСКИ 2.8% 500ГР",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8%ММ 500Г",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 500gr 2.8%.PET",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ШЛАГ КРЕМ ВАНИЛА 45Г ПОДРАВКА",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ШLAG KREM 45GR VANILA PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ШЛАГ КРЕМ ВАНИЛА 45 ГР",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ 1.45КГ 2.8% БИТОЛСКИ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ ГУСТ 1.45КГ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK GUSTI 2.8% 1,45KG",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАРТИНИ ВЕРМУТ ФИЕРО 14.9% 1Л",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "VERMUT MARTINI 1L FIERO 1L 14.9%",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ВЕРМУТ МАРТИНИ ФИЕРО 15% 1Л",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧОКОЛАДО ДОРИНА ЗА ГОТВЕЊЕ 100ГР КРАШ",
+    "brand": "Дорина",
+    "brand_en": "Dorina",
+    "manufacturer": "Kraš"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОРИНА ЗА ГОТВЕЊЕ 100ГР",
+    "brand": "Дорина",
+    "brand_en": "Dorina",
+    "manufacturer": "Kraš"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧOKOLADO ZA GOTVEWE 100GR KRAШ",
+    "brand": "Краш",
+    "brand_en": "Kraš",
+    "manufacturer": "Kraš"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПЛОЧКА НЕСТЛЕ МУСЛИ ЧОКОЛОДО 23.5Г",
+    "brand": "Нестле",
+    "brand_en": "Nestlé",
+    "manufacturer": "Nestle"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФИТНЕС ЧОКО ЖИТНИ ПЛОЧКИ 23.5 ГР",
+    "brand": "Фитнес",
+    "brand_en": "Fitness",
+    "manufacturer": "Nestle"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ТЕСТЕНИНИ ТАЛИАНЕТА НАПОЛИТАНА 160Г ПОДР",
+    "brand": "Талианета",
+    "brand_en": "Talianeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "MAKARONI TALIANETA 160GR NAPOLITANA PODR",
+    "brand": "Талианета",
+    "brand_en": "Talianeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА МАКАРОНИ НАПОЛИТАНА СОС 160Г",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ 2.8% 1КГ БИТОЛСКИ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8% 1КГ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 1kg  2.8 %",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ПУДИНГ ЧОКОЛАДА 45Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PUDING ЧOKOLADO 45GR PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "МЛЕКО О ПЛАНТ ОД ОВЕС, РАСТИТЕЛНО 1Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "О'ПЛАНТ РАСТИТЕЛНО МЛЕКО ОД ОВЕС 1 Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RASTITELNO MLEKO OD OVES 1L PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЛЕШКИ ЛЕНТИ ВИНДИЈА ПАНИРАНИ 600ГР",
+    "brand": "Виндија",
+    "brand_en": "Vindija",
+    "manufacturer": "Vindija"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЦЕКИН ПАНИРАНИ ПИЛЕШКИ ЛЕНТИ ЗАМРЗНАТИ 600Г",
+    "brand": "Цекин",
+    "brand_en": "Cekin",
+    "manufacturer": "Vindija"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "BRENDI NAPOLEON 0.7L 37.5%",
+    "brand": "Наполеон",
+    "brand_en": "Napoleon",
+    "manufacturer": null
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НАПОЛЕОН КОРОНИЕР БРЕНДИ 40% 0.7Л",
+    "brand": "Наполеон",
+    "brand_en": "Napoleon",
+    "manufacturer": null
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "О'ПЛАНТ РАСТИТЕЛНО МЛЕКО ОД БАДЕМИ 1 Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RASTITELNO MLEKO OD BADEMI 1L PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕТСКА ХР. БЕБИВИТА БАНАНА И КАКАО 190ГР",
+    "brand": "Бебивита",
+    "brand_en": "BebiVita",
+    "manufacturer": "HiPP"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KAШA HIP 190GR NO]NA KAKAO BANANA 5513",
+    "brand": "Хип",
+    "brand_en": "HiPP",
+    "manufacturer": "HiPP"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ОВОШЕН ЈОГУРТ ЈОГОБЕЛА 0,1% 150Г",
+    "brand": "Јогобела",
+    "brand_en": "Jogobela",
+    "manufacturer": "Zott"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЈОГОБЕЛА ОВОШЕН ЈОГУРТ 0%ММ 150Г",
+    "brand": "Јогобела",
+    "brand_en": "Jogobela",
+    "manufacturer": "Zott"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КИСЕЛО МЛЕКО КРАВЈО 3.2% 400ГР КОРАБ ТРНИЦА",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KRAVJO KISELO MLEKO 400GR KORAB TRNICA",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "КОРАБ ТРНИЦА КРАВЈО КИСЕЛО МЛЕКО 3.5%MM 400Г",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН ВЕГЕТА КУРКУМА 110Г",
+    "brand": "Вегета",
+    "brand_en": "Vegeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА КУРКУМА 110 ГР",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КОРНФЛЕКС ВИТАЛИА БЕЗ ШЕЌЕР ГО НУТРИ 250Г",
+    "brand": "Го Нутри",
+    "brand_en": "Go Nutri",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ГО НУТРИ КОРНФЛЕКС БЕЗ ШЕЌЕР 250 ГР",
+    "brand": "Го Нутри",
+    "brand_en": "Go Nutri",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "HEQDA ZRNO 250GR VITALIA",
+    "brand": "Виталија",
+    "brand_en": "Vitalia",
+    "manufacturer": "Vitalia"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИВО СКОПСКО СМУТ 4,5% 0,5Л",
+    "brand": "Скопско",
+    "brand_en": "Skopsko",
+    "manufacturer": "Pivara Skopje"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ПИВО СВЕТЛО СКОПСКО СМУТ 500МЛ 4.9%АЛК",
+    "brand": "Скопско",
+    "brand_en": "Skopsko",
+    "manufacturer": "Pivara Skopje"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
  }
 ]

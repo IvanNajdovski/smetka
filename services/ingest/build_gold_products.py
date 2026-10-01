@@ -73,6 +73,7 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.distance import OSA
 
 import db
+import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
 from llm_match import (
@@ -560,12 +561,28 @@ def _majority_sale_type(items: list[SilverItem]) -> str:
 # compatible, so different companies never merge but a maker and its own
 # line can (2026-09-30, after the product-line-is-the-brand split).
 _BRAND_FAMILY: dict[str, str] = {}
+# brand id -> every name it goes by (canonical, English, aliases), for the
+# cross-chain brand-line rule (variant_guard.brands_conflict)
+_BRAND_NAMES: dict[str, tuple[str, ...]] = {}
+# brand ids whose name is their manufacturer's (see variant_guard.brands_conflict)
+_MAKER_LEVEL: set[str] = set()
 
 
 def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
-    for bid, fam in conn.execute("select id::text, coalesce(manufacturer_id, id)::text from brands"):
+    _BRAND_NAMES.clear()
+    _MAKER_LEVEL.clear()
+    for bid, fam, names, maker_names in conn.execute(
+        """select b.id::text, coalesce(b.manufacturer_id, b.id)::text,
+                  array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
+                  coalesce((select array_agg(a.raw_text) from brand_aliases a where a.brand_id = b.id), '{}'),
+                  array_remove(array[m.name, m.name_en], null)
+           from brands b left join manufacturers m on m.id = b.manufacturer_id"""
+    ):
         _BRAND_FAMILY[bid] = fam
+        _BRAND_NAMES[bid] = tuple(names)
+        if variant_guard.is_maker_level(names[:2], maker_names):
+            _MAKER_LEVEL.add(bid)
     _CHAIN_NAME.clear()
     for cid, name in conn.execute("select id::text, name from chains"):
         _CHAIN_NAME[cid] = name
@@ -622,6 +639,20 @@ def _same_listing(a: str, b: str) -> bool:
 
 def _family(brand_id: str | None) -> str | None:
     return _BRAND_FAMILY.get(brand_id, brand_id) if brand_id else None
+
+
+def _listing(i: SilverItem) -> variant_guard.Listing:
+    return variant_guard.Listing(i.chain_id, i.raw_string, i.brand_id,
+                                  _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else (), i.brand_id in _MAKER_LEVEL)
+
+
+def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
+    """Split one same-family, same-size group on what differs ACROSS chains:
+    two different brands neither listing names (brand-line rule), then
+    conflicting variant words (variant_guard). Unbranded rows ride with the
+    biggest group."""
+    idx = variant_guard.split_cross_chain([_listing(i) for i in items])
+    return [[items[k] for k in grp] for grp in idx]
 
 
 def _agreed_brand_id(items: list[SilverItem]) -> str | None:
@@ -698,7 +729,8 @@ def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
         elif unbranded:
             branded.append(unbranded)
         for group in branded:
-            groups.extend(_split_same_chain(group))
+            for same_chain_ok in _split_same_chain(group):
+                groups.extend(_split_cross_chain(same_chain_ok))
     return sorted(groups, key=len, reverse=True)
 
 
@@ -759,7 +791,12 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     if len(keys) > 1 or any(_size_key(i) not in keys for i in items):
         return False
     families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
-    return len(families) <= 1
+    if len(families) > 1:
+        return False
+    # across chains: two brands neither listing names, and conflicting variant
+    # words (грашок vs грав), are different products (variant_guard)
+    return not any(variant_guard.brands_conflict(_listing(m), _listing(i)) or
+                   variant_guard.variant_conflict(m.raw_string, i.raw_string) for m in members for i in items)
 
 
 def link_member(conn, gold_product_id: str, silver_product_id: str, confidence: float, source: str = "auto") -> None:
@@ -1501,6 +1538,89 @@ def multi_chain_merge(provider: str, like: str | None = None, limit: int | None 
             print(f"{total_groups_merged} group(s) merged, {total_merged} gold product(s) consolidated")
 
 
+RECHECK_LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
+
+
+def record_rejected_pair(conn, a: str, b: str) -> None:
+    """A split is a person-grade decision: remember it so apply_gold_merge()
+    never re-merges the pair (see rejected_pair)."""
+    cid = conn.execute("insert into gold_merge_candidates (source, status) values ('manual', 'rejected') returning id").fetchone()[0]
+    for g in (a, b):
+        conn.execute("insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id) values (%s, %s)", (cid, g))
+
+
+def recheck_merges(conn, apply: bool = False) -> list[dict]:
+    """Retro-check of existing multi-chain gold products against the
+    cross-chain rules (brand lines, variant words): listings that fail are
+    split into their own gold products, each split recorded as a rejected
+    pair. Skips what a person approved — approved merge candidates and
+    gold products marked ok in quality_reviews — same as
+    split_bad_gold_groups.py. Returns the plan/log; commits only on apply."""
+    rows = conn.execute(
+        """select l.gold_product_id::text, s.id::text, s.chain_id::text, s.raw_string, s.brand_id::text,
+                  s.unit_type, s.size_value, s.size_unit, s.package_size, ch.name, s.canonical_name
+           from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+           join chains ch on ch.id = s.chain_id
+           where l.gold_product_id in (select l2.gold_product_id from silver_products_gold_product l2
+                                       join silver_products s2 on s2.id = l2.silver_product_id
+                                       group by 1 having count(distinct s2.chain_id) > 1)
+             and l.gold_product_id not in (select keeper_gold_product_id from gold_merge_candidates
+                                           where status = 'approved' and keeper_gold_product_id is not null)
+             and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')
+           order by l.gold_product_id, l.created_at, s.id""").fetchall()
+    by_gold: dict[str, list[tuple]] = defaultdict(list)
+    for r in rows:
+        by_gold[r[0]].append(r)
+    load_brand_families(conn)
+    log: list[dict] = []
+    for gold_id, ms in by_gold.items():
+        items = [SilverItem(id=m[1], chain_id=m[2], raw_string=m[3], category_id="", unit_type=m[5], size_value=m[6],
+                            size_unit=m[7], package_size=m[8], brand_id=m[4], brand_raw=None, sale_type="") for m in ms]
+        parts = _split_cross_chain(items)
+        if len(parts) < 2:
+            continue
+        chain_name = {m[1]: m[9] for m in ms}
+        entry = {"gold_product_id": gold_id, "keep": [f"{chain_name[i.id]}: {i.raw_string}" for i in parts[0]], "split": []}
+        for part in parts[1:]:
+            new_id = None
+            if apply:
+                new_id = conn.execute(
+                    """insert into gold_products (brand_id, category_id, size_value, size_unit, unit_type, package_size,
+                                                  sale_type, canonical_name)
+                       select %s, category_id, size_value, size_unit, unit_type, package_size, sale_type, %s
+                       from gold_products where id = %s returning id::text""",
+                    (None, next(m[10] for m in ms if m[1] == part[0].id), gold_id),
+                ).fetchone()[0]
+                conn.execute("update silver_products_gold_product set gold_product_id = %s, source = 'manual' where silver_product_id = any(%s::uuid[])",
+                             (new_id, [i.id for i in part]))
+                record_rejected_pair(conn, gold_id, new_id)
+                recompute_gold_attributes(conn, new_id)
+            entry["split"].append({"new_gold_product_id": new_id, "listings": [f"{chain_name[i.id]}: {i.raw_string}" for i in part]})
+        if apply:
+            recompute_gold_attributes(conn, gold_id)
+        log.append(entry)
+    if apply:
+        conn.commit()
+    return log
+
+
+def recheck_merges_cli(apply: bool) -> None:
+    from datetime import datetime, timezone
+
+    with db.connect() as conn:
+        log = recheck_merges(conn, apply)
+    n = sum(len(e["split"]) for e in log)
+    print(f"{len(log)} gold product(s) fail the cross-chain rules, {n} listing group(s) {'split off' if apply else 'would be split off'}")
+    for e in log[:20]:
+        print("  KEEP:", " ¦ ".join(e["keep"])[:160])
+        for sp in e["split"]:
+            print("   NEW:", " ¦ ".join(sp["listings"])[:160])
+    RECHECK_LOG_DIR.mkdir(parents=True, exist_ok=True)
+    out = RECHECK_LOG_DIR / f"recheck_merges_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
+    out.write_text(json.dumps({"applied": apply, "products": log}, ensure_ascii=False, indent=2))
+    print(f"log: {out}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1527,8 +1647,14 @@ if __name__ == "__main__":
     p_multi.add_argument("--limit", type=int, help="only send this many requests")
     p_multi.add_argument("--dry-run", action="store_true", help="build the prompts, print a sample, make no calls")
 
+    p_recheck = sub.add_parser("recheck-merges", help="split existing multi-chain gold products that fail the cross-chain rules")
+    p_recheck.add_argument("--dry-run", action="store_true", help="the default: list what would be split")
+    p_recheck.add_argument("--apply", action="store_true")
+
     args = parser.parse_args()
-    if args.command == "multi-chain-merge":
+    if args.command == "recheck-merges":
+        recheck_merges_cli(args.apply and not args.dry_run)
+    elif args.command == "multi-chain-merge":
         multi_chain_merge(args.provider, args.like, args.limit, args.dry_run)
     elif args.command == "sync":
         sync(args.provider, args.like, args.limit, args.dry_run)
