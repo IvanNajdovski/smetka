@@ -34,7 +34,7 @@ on purpose (see the root CLAUDE.md, "Auth").
 
 ## Deliverable
 
-- Branch `web-signup` from `catalog-quality-2026-09-30`.
+- Branch `web-signup` from `master`.
 - A PR into that branch. Don't merge it.
 - `pnpm build` and `pnpm run lint` must pass.
 - Update the root CLAUDE.md's `apps/web` section; it currently says there's

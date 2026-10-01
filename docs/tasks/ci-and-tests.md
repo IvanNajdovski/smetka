@@ -54,7 +54,7 @@ the PR.
 
 ## Deliverable
 
-- Branch `ci-and-tests` from `catalog-quality-2026-09-30`.
+- Branch `ci-and-tests` from `master`.
 - A PR into that branch. Don't merge it.
 - CI must be green on the PR. If something can't pass, explain why.
 - Add a short "Tests and CI" section to the root `CLAUDE.md`.

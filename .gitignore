@@ -81,3 +81,6 @@ __pycache__/
 # Cloudflare R2 by upload_gold_images_to_r2.py once credentials exist, see
 # services/ingest/CLAUDE.md
 /data/gold_product_images
+
+# Catalog fixture export (pushed to the db-fixture branch, not here)
+data/db-fixture/

@@ -13,17 +13,31 @@ coming back and writes a short report. It makes **no LLM calls**, **no
 writes** to any table, and no network calls. Today these checks are done
 by hand in Claude sessions; this replaces that.
 
-## Important: no real database in the cloud
+## Data: a real partial fixture, plus synthetic tests
 
-The real Postgres lives only on the owner's machine, and its snapshots are
-gitignored. You can't query real data. So:
+The full database lives only on the owner's machine. A real extract sits
+on the `db-fixture` branch (`git fetch origin db-fixture`). It holds
+silver, gold, their links, and one row per (chain, raw_string) from
+`price_observations`, with a median price and no stores or dates. Its
+`README.md` explains how to load it.
 
-- Build the schema in a throwaway Postgres: `apt` or Docker, whichever the
-  environment allows. Apply `services/api/drizzle/*.sql` in order.
-- Write **synthetic** seed rows that trigger each check, plus clean rows
-  that must not trigger it. Use these in tests.
-- The owner runs it against real data locally afterwards. Keep thresholds
-  as named constants at the top so they're easy to tune then.
+It has **no** brands, categories, aliases or manufacturers. So:
+
+- Build the schema in a throwaway Postgres (`apt` or Docker, whichever
+  works). Apply `services/api/drizzle/*.sql` in order and load the
+  fixture.
+- Run every check that only needs silver, gold, links and prices on the
+  fixture. Put the real counts and a few real examples per check in the
+  PR. Tune thresholds against them, and keep them as named constants at
+  the top.
+- Checks that need brand or category tables (names, the category tree,
+  manufacturers, aliases) are tested on **synthetic** rows only, with
+  rows that trigger the check and clean rows that must not. The owner
+  runs those on real data locally afterwards.
+- Every check also gets a synthetic test, so CI doesn't depend on the
+  fixture.
+- If the `db-fixture` branch doesn't exist, say so in the PR and fall back
+  to synthetic data only.
 
 ## Output
 
@@ -91,8 +105,9 @@ The names here come from documentation and may be slightly off.
 24. Members with different size, unit type or pack count.
 25. Two members from the same chain that aren't the same listing (reuse
     `build_gold_products._same_listing`).
-26. Price spread above 2× between member chains, from the latest
-    `price_observations` per chain.
+26. Price spread above 2× between member chains. Locally, use the latest
+    `price_observations` per chain. On the fixture, use `raw_entries`.
+    Write the query so it works against either source.
 27. `gold_products.brand_id` differs from the brand shared by all members.
 
 If a check needs a helper that drags in heavy imports or a provider key at
@@ -107,7 +122,7 @@ import time, factor out the pure function rather than duplicating it.
 
 ## Deliverable
 
-- Branch `data-quality-checks` from `catalog-quality-2026-09-30`.
+- Branch `data-quality-checks` from `master`.
 - A PR into that branch. Don't merge it.
 - Add a "quality_checks.py" section to `services/ingest/CLAUDE.md`.
 - The PR description lists every check, which ones are tested, and anything
