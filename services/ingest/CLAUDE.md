@@ -4120,7 +4120,7 @@ the rest alone. It adds no parallel merge path:
 - `run_gold_daily.sh` runs it right after `cross-chain-merge`, under the
   same "sync finished" condition.
 
-**Limit worth knowing.** `_fits_existing` only refuses a *same-chain*
+**Limit worth knowing** (partly closed by "Cross-chain variant guard" below, which refuses conflicting variant words and sibling product lines across chains). `_fits_existing` only refused a *same-chain*
 different listing. Two products on **disjoint** chains that are different
 variants of the same brand and size (Nivea plain vs Deep Men) look identical
 to the guard; only the model and the prompt's variant rules stop them. Run
@@ -4129,3 +4129,63 @@ to the guard; only the model and the prompt's variant rules stop them. Run
 Tests: `tests/test_multi_chain_merge.py` (fake caller, no network). It creates
 `gold_merge_candidates`/`gold_merge_candidate_members` itself because the
 drizzle migrations don't (see "Price outliers and rejected pairs").
+
+## Cross-chain variant guard, 2026-10-01
+
+**The gap.** The same-chain rule (`_same_listing`) can't see variants that
+sit on *different* chains. The first `multi-chain-merge` run (2,360 merges)
+had about 4% wrong on a hand-reviewed sample, all one kind: same brand
+family, same size, different product (Lino with rice vs whole grains;
+Nektar Life vs Family; lean peas vs lean beans). The 75 reviewed results are
+`tests/fixtures/merge_review_20261001.json` (3 wrong with `odd_one_out`, 72
+right).
+
+**Two deterministic rules, no model call**, both applied by
+`_fits_existing()` (so `sync`, `cross-chain-merge` and `multi-chain-merge`
+get them through `apply_gold_merge()`/`apply_group`) and, for the groups a
+model cluster is cut into, by `compatible_groups()` via `_split_cross_chain()`:
+
+- **Brand line rule** (`_MAKER_LEVEL`, `load_brand_families()`). Different
+  resolved brands in one family are allowed only if at most one of them is a
+  product line. A brand is *maker-level* when its name (either script)
+  equals its manufacturer's name (Бако of manufacturer Бако), or it has no
+  manufacturer. So Бако + Супремо joins, Лајф + Фемили (two lines of one
+  maker) doesn't. Name equality was chosen over "the brand the family
+  resolves to": a family is `coalesce(manufacturer_id, id)`, a *manufacturers*
+  id, so no brand row is ever "the family". A maker brand under a
+  differently-spelled manufacturer name (a missing alias) counts as a line
+  until the names are fixed.
+- **Variant-token rule** (`variant_guard.py`). Curated groups of mutually
+  exclusive members (grains, legumes, flavors/scents, chocolate type,
+  colors, meats, oils, sparkling vs still, and the Life/Family product
+  line). Two listings conflict when, in one group, each names a member the
+  other doesn't. A missing word is never a conflict, nor is a shared one.
+  Text is folded first (`variant_guard.fold`: Spar's Latin and Cyrillic to one
+  ASCII alphabet, ш/с -> s, ч/ц -> c, ...; `categorize._script_normalize`
+  isn't used because it maps ш to "sh" while Spar writes "S", and it glues
+  words around punctuation). Stems under 4 letters match whole words only.
+  `split_variant_conflicts()` returns the biggest cluster first, with
+  listings that name no variant riding along, so a lone odd listing is the one
+  split off. Add a group member only with a real conflicting pair, and
+  run `tests/test_variant_guard.py`: none of the 72 correct fixture merges
+  may be refused.
+
+**Fixture result**: 3 of 3 wrong merges refused, each split off at its
+`odd_one_out` listing (Ramstore, Vero, KAM); 0 of 72 correct merges refused.
+On the `db-fixture` extract (no brands, so only the variant rule), 10 of
+4,396 existing multi-chain gold products are flagged; the one clear false
+positive (вишна vs цреша, both cherry) was fixed by making them one member.
+
+**`build_gold_products.py recheck-merges [--dry-run | --apply]`** runs both
+rules over existing multi-chain gold products (dry run by default). Listings
+that fail go to new gold products (the part with the most chains stays),
+each split is recorded as a rejected `gold_merge_candidates` pair
+(`record_rejected_pair`, so `rejected_pair()` blocks re-merging) and logged to
+`data/logs/recheck_merges_<ts>.json`. Gold products with an approved merge
+candidate or an ok `quality_reviews` verdict are skipped, as in
+`split_bad_gold_groups.py`. Run `--dry-run` on the real data and read the
+log before `--apply`.
+
+Tests: `tests/test_variant_guard.py` (fixture, pure),
+`tests/test_cross_chain_guard_db.py` (brand lines, recheck; creates
+`gold_merge_candidates` itself, see "Price outliers and rejected pairs").
