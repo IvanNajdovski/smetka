@@ -93,6 +93,7 @@ _DEFAULT_STARTS = {
 }
 
 _NUM_RE = re.compile(r"[\d.,]+")
+_OCR_THOUSANDS_RE = re.compile(r"^(\d{1,3}(?:\.\d{3})+)(\.\d{1,2})?$")
 _PERCENT_RE = re.compile(r"Попуст:\s*([\d.,]+)\s*(?:%|96)")
 _SKU_RE = re.compile(r"\d{4,8}")
 # OCR sometimes misreads the cell-border line as "Ј" instead of "(" / "|" —
@@ -118,8 +119,15 @@ def _num(text: str) -> float | None:
     m = _NUM_RE.search(text.replace(",", ""))
     if not m or not any(c.isdigit() for c in m.group()):
         return None  # OCR sometimes yields a bare "." with no digits at all
+    s = m.group().strip(".")
+    # OCR also reads the thousands comma as a period: "2.999" (Oral-B Pro,
+    # stored as 3.00 den next to its 1499.50 unit price, 2026-09-30) — a
+    # 3-digit group after a period is thousands; a trailing ".00" stays
+    g = _OCR_THOUSANDS_RE.match(s)
+    if g:
+        s = g.group(1).replace(".", "") + (g.group(2) or "")
     try:
-        return float(m.group().strip("."))
+        return float(s)
     except ValueError:
         return None
 

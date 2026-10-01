@@ -474,7 +474,8 @@ def build_canonical_name(
         parts.append(packaging_label)
     name = " ".join(parts) if parts else "(unbranded)"
     if size_value is not None and size_unit:
-        value = int(size_value) if float(size_value).is_integer() else size_value
+        # :g, not the raw value — a Decimal from Postgres prints as "41.500"
+        value = int(size_value) if float(size_value).is_integer() else f"{float(size_value):g}"
         name = f"{name} {value}{size_unit}"
     # real live gap found 2026-09-03: without this, a single can and a
     # 4-pack of the same can rendered as the IDENTICAL name despite being

@@ -136,7 +136,7 @@ OPENROUTER_MIN_INTERVAL_SEC = 3.5
 # tried this file (minimax-m3, the nemotron family) accepted it fine, so
 # this defaults to sending it and only omits it for a named exception,
 # rather than the other way around.
-_OPENROUTER_NO_JSON_MODE = {"inclusionai/ling-3.0-flash-vl:free"}
+_OPENROUTER_NO_JSON_MODE = {"inclusionai/ling-3.0-flash-vl:free", "inclusionai/ling-3.0-flash-sante:free"}
 
 # xAI's Grok, added 2026-09-19 at the user's own request (a real paid key,
 # not a free tier this file has had to work around quota/congestion for
@@ -304,13 +304,20 @@ def _post_with_retry(url: str, **kwargs) -> httpx.Response:
     """Both providers' free/low tiers 429 under any real concurrency, and
     Gemini's free tier is also just slow enough to occasionally blow a 60s
     read timeout outright — retry both rather than failing a whole request
-    (and losing every other item's progress in the same run) over either."""
-    for attempt in range(4):
+    (and losing every other item's progress in the same run) over either.
+    Gemini's 503 "high demand" (2026-09-30: over half of all requests on
+    gemini-3.6-flash) is transient too — retried with a longer backoff."""
+    for attempt in range(5):
         try:
             resp = httpx.post(url, **kwargs)
         except httpx.TransportError as e:
             wait = 2**attempt * 2
             print(f"  {e.__class__.__name__}, retrying in {wait}s...")
+            time.sleep(wait)
+            continue
+        if resp.status_code in (500, 502, 503, 504):
+            wait = 2**attempt * 5
+            print(f"  server error {resp.status_code}, retrying in {wait}s...")
             time.sleep(wait)
             continue
         if resp.status_code != 429 and _embedded_error_code(resp) != 429:
@@ -332,6 +339,15 @@ def call_llm(prompt: str, system_prompt: str) -> str:
         timeout=60,
     )
     return resp.json()["content"][0]["text"]
+
+
+def _gemini_max_tokens(prompt: str) -> int:
+    """Non-lite Gemini models think before answering, and thinking tokens
+    count against maxOutputTokens. On 2026-09-30, gemini-3-flash-preview hit
+    MAX_TOKENS with only 3,432 of a 13,866 cap left for the JSON. So they
+    get a flat thinking allowance on top of the answer estimate."""
+    extra = 0 if "lite" in GEMINI_MODEL else 16384
+    return min(_estimate_max_tokens(prompt) + extra, 65536)
 
 
 def _require_gemini_key() -> str:
@@ -361,10 +377,10 @@ def call_gemini(prompt: str, system_prompt: str) -> str:
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "maxOutputTokens": _estimate_max_tokens(prompt),
+                "maxOutputTokens": _gemini_max_tokens(prompt),
             },
         },
-        timeout=90,
+        timeout=180,
     )
     _last_gemini_call = time.monotonic()
     body = resp.json()
@@ -376,7 +392,8 @@ def call_gemini(prompt: str, system_prompt: str) -> str:
             f"  [diagnostic] finishReason={finish_reason} "
             f"promptTokens={usage.get('promptTokenCount')} "
             f"outputTokens={usage.get('candidatesTokenCount')} "
-            f"maxOutputTokens={_estimate_max_tokens(prompt)}"
+            f"thoughtsTokens={usage.get('thoughtsTokenCount')} "
+            f"maxOutputTokens={_gemini_max_tokens(prompt)}"
         )
     return candidate["content"]["parts"][0]["text"]
 

@@ -389,6 +389,15 @@ these; verify live before writing anything, the way every one of these was.
   x-gap between them, split by CONTENT instead — the first token
   containing "сите" or "дроге" marks the boundary.
 
+  **Price OCR (2026-09-30)**: the thousands comma is sometimes read as a
+  period ("2.999" for 2,999 — Oral-B stored as 3.00 den). `_num()` now
+  treats a 3-digit group after a period as thousands, and the archive was
+  re-parsed. A few prices are misread beyond recovery: Beauty of Joseon
+  1.50 against a 2998/100ml unit price, Aroksol 1.00. Before dm joins
+  gold, sanity-check price against unit price and drop an obvious misread
+  rather than trusting it. (KAM had the same thousands bug in plain text:
+  "1.199ден." = 1199; fixed in `parsers/kam.py` and re-parsed.)
+
   **Real OCR quirks confirmed live**: `%` is consistently misread as the
   literal digits `96` (e.g. "Попуст: 30 96" for "30%") — matched
   explicitly rather than trying to retrain Tesseract. SKU/name cells
@@ -3346,6 +3355,18 @@ doesn't start with its current brand; 3,336 rows were renamed on
 2026-09-29. It makes no model calls and doesn't touch gold names. Each run
 logs to `data/logs/silver_names_rebuilt_*.json`.
 
+**Prefer `--stale` over `--brand` (2026-09-30).** `--brand` renames every
+row of a brand, not just the moved ones, and a rebuilt name loses earlier
+fixes. It re-derives Spar words from the raw string, so words that
+`cyrillize_spar_names.py` had converted come back Latin ("вакум" → VAKUM).
+It also drops words the model had kept ("Ритуал"). After a `--brand` run
+on a brand with Spar rows, run `cyrillize_spar_names.py --apply`. On
+2026-09-30, 1,483 renames needed 229 Cyrillic words restored from the
+pre-rebuild names; the log is
+`data/logs/silver_names_cyrillic_restored_20260930.json`. The same day's
+fix: sizes are formatted with `:g`, because a Postgres `Decimal` printed
+"41.5g" as "41.500g" (33 names fixed).
+
 **Brand-vs-raw audit (2026-09-29).** 1,055 branded rows had raw text that
 never mentions their brand. Most were fine: a maker over its product lines
 (Сириус/Деспина → Vitaminka, Еурокрем → Swisslion, Дивали → Luminarc), or
@@ -3425,6 +3446,53 @@ clearly right, ~15% debatable and ~25% wrong: ambiguous words (ВОДА ЗА У�
 → water, ЕТИ ЏИН → gin) and legitimate special categories (gluten-free,
 instant noodles). 650 rows were queued on 2026-09-29. Reviewed pairs are never
 re-queued, so re-running after new ingests is safe.
+
+**`cyrillize_spar_names.py` — Spar's Latin-typed Macedonian → Cyrillic
+(2026-09-29).** Spar types Macedonian on a Latin layout (MAICA MAШKA, SIREWE,
+SPANA]), so ~14,300 of its 17,400 silver names mixed scripts. It makes no
+model calls. A Latin word is converted only when its Cyrillic reading occurs
+at least twice in the other chains' Cyrillic raw strings, so the corpus
+decides what counts as Macedonian. These are left as written:
+- the row's own brand words, and any word that is some brand's name
+  ("Milka Oreo" stays)
+- size codes (AAA, XXL, LR)
+- two-letter tokens other than prepositions (AA/DK/AD are codes)
+- a Title-case first word, which is a brand left in an old name ("Sprint")
+
+8,433 names were changed; the log is `data/logs/spar_names_cyrillized_*.json`.
+It's conservative on purpose: unknown words stay Latin. Re-run it after a
+Spar re-ingest; it's idempotent.
+
+**`audit_category_words.py` second run (same day):** after the manual
+clean-up it flagged only 15 rows, 14 of them known false alarms (Fructis
+"SOS" hair line, plastic knives, Nestlé muesli bars, distilled water). They
+were recorded as rejected, so future runs skip them. The detector has
+converged for the current data.
+
+**First Ramstore/Spar gold build (`build_gold_products.py sync`, 2026-09-29).**
+Gold covered only Vero and KAM; Ramstore and Spar (41.7k silver rows) had
+never been gold-built. Three fixes came out of three 400-row test runs, each
+undone before the next:
+1. **Scope filter in `sync`.** Only `cross-chain-merge` skipped out-of-scope
+   departments, so `sync` would have matched 12,233 clothing, toy etc. rows
+   that are never compared. `unmatched_silver_products()` now filters them
+   (31,198 rows → 864 requests instead of 43,431 → 1,292).
+2. **Backslash-safe parsing.** Spar writes some letters as a bare backslash
+   ("MOLIV ZA VE\I" = веѓи). The model echoes it as one, two or three
+   backslashes, and a single one makes the whole JSON response invalid (2 of
+   11 requests failed; their items were then blind-created). `parse_response()`
+   now reads escape pairs properly and doubles only a lone backslash, and
+   member matching uses `_bs_key()`, which treats any run of backslashes as one.
+3. **Hard size/brand guard, `compatible_groups()` / `_fits_existing()`.** One
+   request holds several size blocks, and the model merged across them (Aster
+   salad by the kilo with the 350 g and 800 g packs, Duni 24×24 with 33×33)
+   and across brands (Stileto toothpicks into Samurai). Every model cluster
+   is now split into groups with the same unit type, pack count and size and
+   at most one resolved brand (an unbranded member joins the one branded group
+   of its size, if there is exactly one). The largest group keeps the model's
+   name and existing-product match; an existing match is refused when its
+   size or brand differs. Test 3: 400/400 matched, 0 failed, 6 bad existing
+   matches refused, 38 joined another chain's product.
 
 A brand named like a common word is not automatically junk: Водавода,
 Кристал (Libertas), Чипси, Супер Алва and Ideal Šipka (a dairy, not rosehip)
@@ -3799,3 +3867,89 @@ silently losing the capability.
 `reference/vero_scrape.py` is pre-repo exploratory code, not wired into
 anything — see `reference/README.md` for what it's kept for (the real
 Cyrillic column-header mapping and size regex, needed by `parse.py`).
+
+## Product line is the brand, 2026-09-30
+
+User decision: a maker's named product line is the brand, and the maker
+is its `manufacturer_id`. Examples: Activia and Actimel (Danone), Belriso
+and Monte (Zott), Bajadera and Dorina (Kraš), Eurokrem (Swisslion-Takovo),
+Lindor (Lindt), Plazma (Bambi), Elseve (L'Oréal), Kumova (Tikveš). A
+generic descriptor is not a line: Grand's "ИНСТАНТ" and Insta Grand stay
+under Гранд Кафа, and the Инстагранд brand was merged into it.
+
+Why this matters: chains write "DANONE AKTIVIA", "АКТИВИА", "ЗОТТ БЕЛРИСО"
+or "БЕЛРИСО ЗОТТ". When one chain lands on the maker and another on the
+line, the gold builder's brand guard refuses the cross-chain match. During
+the 2026-09-30 sync, most refusals traced back to exactly this.
+
+What was done:
+- A scan for rows filed under a maker brand whose raw text names another
+  brand of the same manufacturer moved 495 rows into 87 line brands. The
+  log is `data/logs/brand_maker_to_line_*.json`.
+- Pairs that only matched on a generic word were skipped: "шумско" ≠
+  Šumi, "rajs kejk", "газоза", and a plain Carlsberg can ≠ Tuborg.
+- Maker → line routes for future ingests live in `brand_rules.py`.
+- A second scan for names or aliases shared by two brands found about 130
+  conflicts. Fixes: Jogobella/Jogood off "Јого", Raffaello off Ferrero
+  Rocher, Chips Way off PepsiCo's Čipsi. Gurman (Serbian ketchup) and
+  Gurmano (Krivogaštani ajvar) are two companies whose names had been
+  swapped.
+
+## Gold size/brand guard hardening, 2026-09-30
+
+Most bad gold groups came from missing sizes rather than from the model:
+- `normalize.parse_size` only knew Cyrillic units. Spar's "250GR", "1.5L"
+  and "500ML" parsed to no size at all, and ~9k silver rows had
+  `size_value` NULL. The guard treats two NULL sizes as equal, so six
+  margarine brands, mince and mushrooms merged. Latin units (G/GR/KG/ML/L)
+  and Spar's "6h0.33l" multipack sign are now parsed. 9,539 rows were
+  backfilled; the log is `data/logs/silver_sizes_backfilled_*`.
+- Promotional multipacks now set `package_count`: "5+1 ГРАТИС", "4+2", "1/6"
+  and an "N/1" (2-24) next to a real weight or volume ("18Г 8/1",
+  "СЕТ … 4/1 0.5Л"). Count sizes like "ВЛАЖНИ 72/1" are untouched.
+- `_fits_existing` now checks the rows already in the gold product, not
+  only its own brand and size columns. An unbranded, sizeless product
+  had been taking every branded row offered in later requests.
+- Brands are compared by family, `coalesce(manufacturer_id, id)`. A maker
+  and its lines (Bako/Supremo, Štark/Soko Štark) can share a product, but
+  different companies never do. This keeps the product-line-is-the-brand
+  policy from blocking real matches. Set `manufacturer_id` on a new line
+  brand, or the guard won't know it belongs to its maker.
+- `apply_group` gives the existing-product match to whichever split part
+  fits it, not only the largest part.
+- `sync` aborts after 2 consecutive quota 429s and never blind-creates
+  after an abort. Uncovered items stay unmatched for the next run.
+- `llm_match._post_with_retry` retries 5xx errors, and non-lite Gemini
+  models get 16k of thinking headroom in `maxOutputTokens`.
+
+## Variants are separate gold products, 2026-10-01
+
+This was a user decision. A gold product is one exact variant: scents,
+flavors, colors, fat %, sparkling vs still, size grade, red vs white, and
+refill vs device are all different products. Enforced in two places:
+- **The prompt.** Each listing is shown with its `[chain]`, plus explicit
+  variant examples and the rule that a chain lists a product once.
+- **The guard.** `_split_same_chain` (inside `compatible_groups`) and
+  `_fits_existing` refuse two rows from the same chain in one gold
+  product unless `_same_listing` says they're the same listing: same
+  words in any order, after dropping promo words (АКЦИЈА, ГРАТИС,
+  (КРАТОК РОК), parentheses) and bare units (КГ, ГР); abbreviations
+  ("ЦРВ."); one typo or swapped letter pair in a 5+ letter word.
+  "газирана" vs "негазирана" stays different.
+
+The cleanup split 2,194 variants out of 1,866 existing gold products,
+logged in `data/logs/gold_variants_split_*.json`. The part kept is always
+the one with the most chains, so no cross-chain comparison was lost.
+The same day the 129 old `gold_merge_candidates` were reviewed one by one
+with the user: 16 merged, 113 rejected
+(`data/logs/merge_pairs_reviewed_*.json`).
+
+**Maintenance scripts added 2026-10-01.** These are the tools behind the
+cleanups above, now in the repo:
+- `split_bad_gold_groups.py`: brand-family, size, category, price and
+  catch-all splits.
+- `split_gold_variants.py`: one gold product per variant.
+- `brand_fix_ops.py`: brand moves, merges, renames and aliases from a
+  JSON list.
+
+All three dry-run by default and log to `data/logs`.

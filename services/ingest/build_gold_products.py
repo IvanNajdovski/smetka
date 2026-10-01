@@ -69,6 +69,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz, process
+from rapidfuzz.distance import OSA
 
 import db
 from brand_logos import cyrillic_to_latin
@@ -185,18 +186,26 @@ class Block:
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
     """Candidates for sync() — category_id required (see module docstring
     for why: same discipline llm_match.py's single_chain_products()
-    already established), and not already linked to a gold product."""
+    already established), and not already linked to a gold product.
+
+    Out-of-scope departments (categorize.OUT_OF_SCOPE_MAIN_CATEGORIES:
+    clothing, toys, office, furniture, kitchen & yard, automotive, other)
+    stop at silver — no gold, no cross-chain comparison — so they're
+    skipped here too, same as cross_chain_merge() already did. Found
+    2026-09-29 before the first Ramstore/Spar gold build: without this,
+    12,233 of its 43,431 candidates were out of scope."""
     sql = """
         select sp.id::text, sp.chain_id::text, sp.raw_string, sp.category_id::text,
                sp.unit_type, sp.size_value, sp.size_unit, sp.package_size,
                sp.brand_id::text, sp.brand_raw, sp.sale_type
         from silver_products sp
-        where sp.category_id is not null
+        join categories c on c.id = sp.category_id
+        where not (coalesce(c.parent_id, c.id)::text = any(%s))
           and not exists (
             select 1 from silver_products_gold_product m where m.silver_product_id = sp.id
           )
     """
-    params: list = []
+    params: list = [list(out_of_scope_main_ids(conn))]
     if like:
         sql += " and sp.raw_string ilike %s"
         params.append(f"%{like}%")
@@ -384,7 +393,16 @@ Rules:
 word order, spelling, abbreviation, or which chain wrote it.
 - A different flavor or variant is a DIFFERENT cluster even if the strings \
 are otherwise nearly identical (e.g. "ЛУНГО" vs "КАПУЧИНО" vs "НАПОЛИ" are \
-different clusters).
+different clusters). Variants include: scent (Nivea "Pearl & Beauty" vs \
+"Aqua Cool"), flavor (2U "кикирики и карамел" vs "кокос"), color or shade \
+(hair dye 7.13 vs 6.0), fat % (1% vs 3.2%), sparkling vs still water \
+("газирана" vs "негазирана"), size grade (olives 121-140 vs 141-160), \
+red vs white, root vs stalk, and a set with a different add-on. A generic \
+unbranded listing is NOT the same product as a branded one.
+- Each listing shows its CHAIN in brackets. A chain lists a given product \
+once, so two listings from the SAME chain are almost always different \
+products (different variants) — only cluster them together when the text \
+is the same apart from promo words like АКЦИЈА, ГРАТИС or (КРАТОК РОК).
 - If EXISTING GOLD PRODUCTS are given, reuse an existing one's id for a \
 cluster that is the same real product instead of describing it again — set \
 existing_gold_product_id to that id. Otherwise set it to null.
@@ -420,7 +438,7 @@ def build_prompt(group: list[Block], candidates: list[ExistingGoldProduct]) -> s
         for item in block.items:
             brand_hint = item.brand_raw or None
             hint = f" (brand hint: {brand_hint})" if brand_hint else ""
-            lines.append(f"- {item.raw_string}{hint}")
+            lines.append(f"- [{_CHAIN_NAME.get(item.chain_id, '?')}] {item.raw_string}{hint}")
         lines.append("")
 
     if candidates:
@@ -447,8 +465,22 @@ def _strip_fence(text: str) -> str:
     return text
 
 
+# a JSON escape pair, or a lone backslash that starts none
+_ESCAPE = re.compile(r'\\(["\\/bfnrt]|u[0-9a-fA-F]{4})?')
+_BARE_ID = re.compile(r'("existing_gold_product_id"\s*:\s*)([0-9a-fA-F][0-9a-fA-F-]{6,35})(?=\s*[,}\n])')
+
+
 def parse_response(text: str) -> list[Cluster]:
-    text = _strip_fence(text)
+    # Spar's raw strings use a bare backslash for a letter ("MOLIV ZA VE\I" =
+    # веѓи); the model echoes it unescaped and json.loads rejects the whole
+    # response (2 of 11 requests in the first Ramstore/Spar test, 2026-09-29).
+    # Doubling a backslash that doesn't start a valid JSON escape gives back
+    # the original single backslash, so the member still matches raw_string.
+    text = _ESCAPE.sub(lambda m: m.group(0) if m.group(1) else "\\\\", _strip_fence(text))
+    # gemini-3.5-flash-lite sometimes writes the id unquoted
+    # ("existing_gold_product_id": a7bbca93-...), which sinks the whole
+    # response (2026-09-30) — quote a bare hex/uuid value back
+    text = _BARE_ID.sub(r'\1"\2"', text)
     try:
         payload = json.loads(text)
     except json.JSONDecodeError as e:
@@ -506,6 +538,76 @@ def _majority_sale_type(items: list[SilverItem]) -> str:
     return max(counts.items(), key=lambda kv: kv[1])[0]
 
 
+# brand id -> its manufacturer id (or itself when it has none). A maker and
+# its product lines — Bako and Supremo, Štark and Soko Štark, Šabac and
+# Popi — are one "brand family": the size/brand guard treats them as
+# compatible, so different companies never merge but a maker and its own
+# line can (2026-09-30, after the product-line-is-the-brand split).
+_BRAND_FAMILY: dict[str, str] = {}
+
+
+def load_brand_families(conn) -> None:
+    _BRAND_FAMILY.clear()
+    for bid, fam in conn.execute("select id::text, coalesce(manufacturer_id, id)::text from brands"):
+        _BRAND_FAMILY[bid] = fam
+    _CHAIN_NAME.clear()
+    for cid, name in conn.execute("select id::text, name from chains"):
+        _CHAIN_NAME[cid] = name
+
+
+# chain id -> name, shown to the model beside each listing
+_CHAIN_NAME: dict[str, str] = {}
+
+# Variants are separate gold products (user decision, 2026-10-01). A chain
+# lists a product once, so two rows from the SAME chain in one gold product
+# are almost always variants (Nivea's six scents, Pelisterka sparkling and
+# still) — allowed only when the text matches apart from promo words.
+_PROMO_WORDS = re.compile(r"\(?\s*КРАТОК\s+РОК\s*\)?|АКЦИЈА|AKCIJA|ГРАТИС|GRATIS|ПОПУСТ|\(.*?\)", re.I)
+
+
+_DIMENSION_X = re.compile(r"(\d)\s*[xXхХ*Џџ]\s*(\d)")
+_BARE_UNITS = {"kg", "g", "gr", "l", "ml", "par", "kom", "sht", "pak"}
+
+
+def _variant_words(raw: str) -> list[str]:
+    from categorize import _script_normalize
+    text = _DIMENSION_X.sub(r"\1x\2", _PROMO_WORDS.sub(" ", raw))
+    words = re.split(r"[^0-9a-z]+", _script_normalize(text))
+    return sorted(w for w in words if w and w not in _BARE_UNITS)
+
+
+def _word_match(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    if any(c.isdigit() for c in a + b):
+        return False
+    short, long_ = sorted((a, b), key=len)
+    if len(short) >= 3 and long_.startswith(short):
+        return True  # "ЦРВ." abbreviates "ЦРВЕН"
+    return len(short) >= 5 and OSA.distance(a, b) <= 1  # one typo or swapped pair
+
+
+def _same_listing(a: str, b: str) -> bool:
+    """Same words in any order, allowing one typo or a swapped letter pair
+    in a 5+ letter word, an abbreviated word, and a stray bare unit ("КГ").
+    "газирана" vs "негазирана" differ by two letters, so sparkling and still
+    stay different."""
+    wa, wb = _variant_words(a), _variant_words(b)
+    if len(wa) != len(wb):
+        return False
+    unmatched = list(wb)
+    for w in wa:
+        hit = next((u for u in unmatched if _word_match(u, w)), None)
+        if hit is None:
+            return False
+        unmatched.remove(hit)
+    return True
+
+
+def _family(brand_id: str | None) -> str | None:
+    return _BRAND_FAMILY.get(brand_id, brand_id) if brand_id else None
+
+
 def _agreed_brand_id(items: list[SilverItem]) -> str | None:
     """Only ever sets brandId when every member that HAS a resolved brand
     agrees on the same one — never picks a majority/plurality, since a
@@ -541,6 +643,109 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
         return cur.fetchone()[0]
 
 
+def _size_key(item: SilverItem) -> tuple:
+    size = round(float(item.size_value), 1) if item.size_value is not None else None
+    return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+
+
+def _bs_key(text: str) -> str:
+    """Member-matching key: the model sometimes echoes Spar's single
+    backslash as two or three, so any run of backslashes counts as one."""
+    return re.sub(r"\\+", "\\\\", text)
+
+
+def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
+    """Split one model cluster into groups that can really be the same
+    product — a hard check the model can't talk its way past. Found in the
+    first Ramstore/Spar test batch (2026-09-29): one request holds several
+    size blocks, and the model merged across them (Aster chicken salad by the
+    kilo with the 350 g and 800 g packs; Duni 24x24 with 33x33 napkins) and
+    across brands (Stileto toothpicks into Samurai; Duni and Violeta napkins
+    into a generic "Салфетки 50 парчиња").
+
+    Rules: members must share unit type, pack count and size; two different
+    resolved brands never share a gold product. A member without a brand
+    joins the branded group of its size when there is exactly one, else it
+    stays in an unbranded group of its own."""
+    by_size: dict[tuple, list[SilverItem]] = defaultdict(list)
+    for item in items:
+        by_size[_size_key(item)].append(item)
+    groups: list[list[SilverItem]] = []
+    for size_items in by_size.values():
+        by_brand: dict[str | None, list[SilverItem]] = defaultdict(list)
+        for item in size_items:
+            by_brand[_family(item.brand_id)].append(item)
+        unbranded = by_brand.pop(None, [])
+        branded = list(by_brand.values())
+        if len(branded) == 1:
+            branded[0].extend(unbranded)
+        elif unbranded:
+            branded.append(unbranded)
+        for group in branded:
+            groups.extend(_split_same_chain(group))
+    return sorted(groups, key=len, reverse=True)
+
+
+def _split_same_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
+    """One listing per chain per product: a second row from the same chain
+    goes to its own group unless it's the same listing (see _same_listing)."""
+    groups: list[list[SilverItem]] = []
+    for item in items:
+        home = next(
+            (
+                g
+                for g in groups
+                if all(m.chain_id != item.chain_id or _same_listing(m.raw_string, item.raw_string) for m in g)
+            ),
+            None,
+        )
+        if home is None:
+            groups.append([item])
+        else:
+            home.append(item)
+    return groups
+
+
+def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
+    """Can `items` join existing gold product `gold_id` under the same rules
+    as compatible_groups()?"""
+    with conn.cursor() as cur:
+        cur.execute(
+            "select unit_type, package_size, size_value, size_unit, brand_id::text from gold_products where id = %s",
+            (gold_id,),
+        )
+        row = cur.fetchone()
+    if not row:
+        return False
+    unit_type, package_size, size_value, size_unit, brand_id = row
+    probe = SilverItem(id="", chain_id="", raw_string="", category_id="", unit_type=unit_type,
+                       size_value=size_value, size_unit=size_unit, package_size=package_size,
+                       brand_id=None, brand_raw=None, sale_type="")
+    # compare against the rows already in the product too, not just its own
+    # columns: an unbranded, sizeless gold product ("Маргарин универзален")
+    # otherwise took Dijamant, Bords Eve and Italijano in later requests
+    # (2026-09-30)
+    with conn.cursor() as cur:
+        cur.execute(
+            """select s.unit_type, s.package_size, s.size_value, s.size_unit, s.brand_id::text,
+                      s.chain_id::text, s.raw_string
+               from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+               where l.gold_product_id = %s""",
+            (gold_id,),
+        )
+        members = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id="", unit_type=ut, size_value=sv,
+                              size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="")
+                   for ut, ps, sv, su, b, ch, raw in cur.fetchall()]
+    # a chain already in the product only joins again with the same listing
+    if any(m.chain_id == i.chain_id and not _same_listing(m.raw_string, i.raw_string) for m in members for i in items):
+        return False
+    keys = {_size_key(m) for m in members} or {_size_key(probe)}
+    if len(keys) > 1 or any(_size_key(i) not in keys for i in items):
+        return False
+    families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
+    return len(families) <= 1
+
+
 def link_member(conn, gold_product_id: str, silver_product_id: str, confidence: float, source: str = "auto") -> None:
     with conn.cursor() as cur:
         cur.execute(
@@ -574,32 +779,52 @@ def apply_group(
     by_raw_string: dict[str, list[SilverItem]] = defaultdict(list)
     for block in group:
         for item in block.items:
-            by_raw_string[item.raw_string].append(item)
+            by_raw_string[_bs_key(item.raw_string)].append(item)
     covered: set[str] = set()
 
     created = linked = 0
     for cluster in clusters:
-        member_items = [i for m in cluster.members for i in by_raw_string.get(m, [])]
+        member_items = [i for m in cluster.members for i in by_raw_string.get(_bs_key(m), [])]
         if not member_items:
             continue  # model echoed a string that wasn't in the input — skip, don't guess
-        covered.update(cluster.members)
+        covered.update(_bs_key(m) for m in cluster.members)
 
         existing_id = cluster.existing_gold_product_id
         if existing_id and valid_candidate_ids is not None and existing_id not in valid_candidate_ids:
             print(f"  ignoring hallucinated existing_gold_product_id {existing_id!r} (not in candidates shown) — creating new instead")
             existing_id = None
 
+        # the model's cluster is only a proposal: split it into groups that can
+        # really be one product (same size/pack, no two brands) — the largest
+        # group keeps the model's name; any other group becomes its own gold
+        # product named after its own listing. The existing-product match goes
+        # to whichever group actually fits it (2026-09-30: a Vitalia +
+        # Good Nature tea cluster matched to a Vitalia gold product sent the
+        # Vitalia row to a NEW duplicate, since only the largest group was
+        # ever tried against the match)
+        parts = compatible_groups(member_items)
+        match_idx = None
         if existing_id:
-            gold_product_id = existing_id
-            confidence = 0.95
-        else:
-            gold_product_id = create_gold_product(conn, cluster, member_items)
-            created += 1
-            confidence = 0.6 if cluster.ambiguous else 0.9
-
-        for item in member_items:
-            link_member(conn, gold_product_id, item.id, confidence)
-            linked += 1
+            match_idx = next((k for k, p in enumerate(parts) if _fits_existing(conn, existing_id, p)), None)
+            if match_idx is None:
+                print(f"  refusing existing match {existing_id}: size/brand differ — creating new instead")
+        for n, part in enumerate(parts):
+            if n == 0:
+                part_cluster = cluster
+            else:
+                part_cluster = Cluster(canonical_name=part[0].raw_string, canonical_name_en=None,
+                                       existing_gold_product_id=None, ambiguous=True,
+                                       members=[i.raw_string for i in part])
+            if n == match_idx:
+                gold_product_id = existing_id
+                confidence = 0.95
+            else:
+                gold_product_id = create_gold_product(conn, part_cluster, part)
+                created += 1
+                confidence = 0.6 if (part_cluster.ambiguous or n > 0) else 0.9
+            for item in part:
+                link_member(conn, gold_product_id, item.id, confidence)
+                linked += 1
 
     uncovered = [item for raw, items in by_raw_string.items() if raw not in covered for item in items]
     return created, linked, uncovered
@@ -665,6 +890,7 @@ def blind_create(conn, items: list[SilverItem]) -> int:
 def sync(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
+        load_brand_families(conn)
         items = unmatched_silver_products(conn, like, limit)
         print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched")
         if not items:
@@ -675,7 +901,8 @@ def sync(provider: str, like: str | None = None, limit: int | None = None, dry_r
         groups = group_blocks(blocks)
         print(f"-> {len(groups)} request(s)")
 
-        total_created = total_linked = consecutive_failures = 0
+        total_created = total_linked = consecutive_failures = consecutive_quota = 0
+        aborted = False
         all_uncovered: list[SilverItem] = []
         for i, group in enumerate(groups):
             candidates: list[ExistingGoldProduct] = []
@@ -700,11 +927,14 @@ def sync(provider: str, like: str | None = None, limit: int | None = None, dry_r
                 print(f"  FAILED, skipping this request: {e}")
                 conn.rollback()
                 consecutive_failures += 1
-                if consecutive_failures >= 5:
-                    print(f"5 consecutive failures — aborting rest of the run ({len(groups) - i - 1} requests left unprocessed, safe to resume later)")
+                consecutive_quota = consecutive_quota + 1 if "429" in str(e) else 0
+                if consecutive_failures >= 5 or consecutive_quota >= 2:
+                    why = "daily quota exhausted (429)" if consecutive_quota >= 2 else "5 consecutive failures"
+                    print(f"{why} — aborting rest of the run ({len(groups) - i - 1} requests left unprocessed, safe to resume later)")
+                    aborted = True
                     break
                 continue
-            consecutive_failures = 0
+            consecutive_failures = consecutive_quota = 0
             conn.commit()
 
             total_created += created
@@ -712,7 +942,12 @@ def sync(provider: str, like: str | None = None, limit: int | None = None, dry_r
             all_uncovered.extend(uncovered)
 
         total_blind = 0
-        if not dry_run and all_uncovered:
+        # after an abort (quota gone, API down) the retry would fail too and
+        # every uncovered item would be blind-created at 0.4 — leave them
+        # unmatched instead; the next run picks them up
+        if aborted and all_uncovered:
+            print(f"leaving {len(all_uncovered)} uncovered item(s) unmatched for the next run (run aborted)")
+        elif not dry_run and all_uncovered:
             print(f"retrying {len(all_uncovered)} item(s) not covered on the first pass...", flush=True)
             r_created, r_linked, still_uncovered = retry_uncovered(conn, caller, all_uncovered)
             total_created += r_created
@@ -959,6 +1194,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
 def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
+        load_brand_families(conn)
         rows = single_chain_gold_products(conn, like)
         print(f"{len(rows)} single-chain gold product(s) to check")
         groups = group_merge_candidates(rows, require_brand=brand_only)
