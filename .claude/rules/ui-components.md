@@ -36,7 +36,13 @@ kind-by-kind to what each app actually ends up needing):
   category-review page — a single flagged listing + suggested replacement
   category, approve/reject, the category-audit sibling of
   `merge-candidate-card`; `manufacturer-admin-card` added 2026-09-27 for
-  the admin Manufacturers page)
+  the admin Manufacturers page). On 2026-09-30 the Merge review and
+  Category review pages were removed, along with `merge-candidate-card` and
+  `category-review-card`. `gold-review-card` and `silver-review-card`
+  (the Quality review page, `/admin/review`) replace them: sampled
+  spot-checks showing each chain's raw text, instead of queues. The API
+  endpoints and tables behind the removed pages are still there. Resolve's
+  brand controls live on as `components/inputs/brand-picker`.
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.

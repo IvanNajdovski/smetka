@@ -27,6 +27,13 @@ strings genuinely belong to two brands depending on the product. Found
   brand (split 2026-09-29). The "Fit" brand itself holds no rows — it only
   keeps the "FIT" alias so these rules can route each product.
 
+- A maker's named product line is the brand, and the maker is its
+  manufacturer: Activia and Actimel (Danone), Belriso and Monte (Zott),
+  Bajadera (Kraš), Eurokrem (Swisslion-Takovo). User decision, 2026-09-30.
+  The rules below route "DANONE AKTIVIA"-style rows to the line. A generic
+  descriptor is not a line: Grand's "ИНСТАНТ" / Insta Grand coffee stays
+  under Grand Kafa.
+
 Each rule: (brand the alias resolved to, regex on the raw product string,
 brand to use instead) — brands are named by `canonical_name_en`, which is
 stable across the Cyrillic `canonical_name` renames. A rule only fires
@@ -66,6 +73,20 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Fit", r"cerali|ceral|житарк|zitark|žitark|fitness|фитнес", "Nestlé"),
     ("Fit", r"хулахоп|hulahop|penti|пенти", "Penti"),
     ("Fit", r"цигар|cigar|регулар|regular|тутун|tutun", "Fit (cigarettes)"),
+    # maker named first, product line after ("DANONE AKTIVIA", "ЗОТТ БЕЛРИСО")
+    # — the line is the brand, so the same product matches across chains
+    ("Danone", r"активиа|aktivia|activia", "Activia"),
+    ("Danone", r"актимел|aktimel|actimel", "Actimel"),
+    ("Zott", r"белрисо|belriso", "Belriso"),
+    ("Zott", r"(?<!\w)(монте|monte)(?!\w)", "Monte"),
+    ("Kraš", r"бајадер|bajader", "Bajadera"),
+    ("Swisslion", r"еурокрем|eurokrem", "Eurokrem"),
+    ("Takovo", r"еурокрем|eurokrem", "Eurokrem"),
+    # "ЧИПСИ ВЕЈ ЧИПС" is Chips Way (chipsway.rs), not PepsiCo's Čipsi
+    ("Čipsi", r"(?<!\w)(веј|vej)(?!\w)", "Vej"),
+    # Bajadera liqueur is Badel's, the cappuccino Franck's (2026-09-30)
+    ("Bajadera", r"ликер|liker", "Badel"),
+    ("Bajadera", r"капучино|kapuчino|kapucino", "Frank"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

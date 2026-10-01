@@ -1080,6 +1080,25 @@ export const categoryReviewCandidates = pgTable(
   ],
 );
 
+// an admin's spot-check verdict on one gold or silver product, from the
+// /admin/review page (added 2026-09-30). One row per product — a re-review
+// overwrites it. `layer` names the table productId points into (no real FK,
+// same polymorphic reasoning as categoryReviewCandidates.productTable);
+// reviewed products are left out of later review samples.
+export const qualityReviews = pgTable(
+  'quality_reviews',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    layer: varchar('layer', { length: 10 }).notNull(), // 'gold' | 'silver'
+    productId: uuid('product_id').notNull(),
+    verdict: varchar('verdict', { length: 16 }).notNull(), // 'ok' | 'wrong'
+    note: varchar('note', { length: 400 }),
+    reviewedBy: uuid('reviewed_by').references(() => appUsers.id),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('quality_reviews_layer_product_id_idx').on(table.layer, table.productId)],
+);
+
 // UNIQUE(deviceSerial, receiptNumber), both from the receipt's QR payload, is the deduplication key
 export const receipts = pgTable(
   'receipts',

@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogAdminModule } from './modules/catalog-admin/catalog-admin.module.js';
 import { CategoryReviewModule } from './modules/category-review/category-review.module.js';
+import { QualityReviewModule } from './modules/quality-review/quality-review.module.js';
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { IngestSchedulerModule } from './modules/ingest-scheduler/ingest-scheduler.module.js';
@@ -22,6 +23,7 @@ import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
     MergeReviewModule,
     CatalogAdminModule,
     CategoryReviewModule,
+    QualityReviewModule,
     ChainsAdminModule,
   ],
 })

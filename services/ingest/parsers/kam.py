@@ -38,11 +38,23 @@ _DISCOUNT_RE = re.compile(r"Попуст:\s*([\d.,]+)\s*%")
 _UNIT_PRICE_RE = re.compile(r"=\s*([\d.,]+)")
 
 
+# KAM groups thousands with a period: "1.199ден." is 1199 den, not 1.199
+# (found 2026-09-30 — Jameson 0.7L stored as 1.20 den next to its own
+# "1 мл = 1712.85" unit price; 5,388 observations). A 3-digit group after
+# the period is thousands; "59.50" stays a decimal.
+_THOUSANDS_RE = re.compile(r"^\d{1,3}(\.\d{3})+$")
+
+
 def _num(text) -> float | None:
     if not text:
         return None
     m = _NUM_RE.search(str(text).replace(",", "."))
-    return float(m.group()) if m else None
+    if not m:
+        return None
+    s = m.group().rstrip(".")
+    if _THOUSANDS_RE.match(s):
+        s = s.replace(".", "")
+    return float(s)
 
 
 def _unit_price(text) -> float | None:

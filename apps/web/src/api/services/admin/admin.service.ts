@@ -1,4 +1,9 @@
-import type { CategoryReviewKindEnum, MergeCandidateStatusEnum } from '@smetka/shared-types';
+import type {
+  GoldReviewModeEnum,
+  QualityReviewLayerEnum,
+  QualityReviewVerdictEnum,
+  SilverReviewModeEnum,
+} from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
   TCreateBrandInput,
@@ -11,14 +16,6 @@ import type {
 } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
-
-export const listMergeCandidates = (status?: MergeCandidateStatusEnum) =>
-  apiClient.listMergeCandidates(status);
-
-export const approveMergeCandidate = (id: string, keeperProductId: string, memberProductIds: string[]) =>
-  apiClient.approveMergeCandidate(id, keeperProductId, memberProductIds);
-
-export const rejectMergeCandidate = (id: string) => apiClient.rejectMergeCandidate(id);
 
 export const listCatalogCategories = () => apiClient.listCatalogCategories();
 
@@ -80,16 +77,6 @@ export const getBrandProducts = (brandId: string) => apiClient.getBrandProducts(
 export const mergeBrands = (keeperBrandId: string, memberBrandIds: string[]) =>
   apiClient.mergeBrands(keeperBrandId, memberBrandIds);
 
-export const listCategoryReviewCandidates = (status?: MergeCandidateStatusEnum, kind?: CategoryReviewKindEnum) =>
-  apiClient.listCategoryReviewCandidates(status, kind);
-
-export const bulkApproveCategoryReviewCandidates = (kind: CategoryReviewKindEnum) =>
-  apiClient.bulkApproveCategoryReviewCandidates(kind);
-
-export const approveCategoryReviewCandidate = (id: string) => apiClient.approveCategoryReviewCandidate(id);
-
-export const rejectCategoryReviewCandidate = (id: string) => apiClient.rejectCategoryReviewCandidate(id);
-
 export const createBrand = (body: TCreateBrandInput) => apiClient.createBrand(body);
 
 export const listManufacturers = (params: { search?: string; limit?: number; offset?: number }) =>
@@ -102,15 +89,6 @@ export const updateManufacturer = (manufacturerId: string, body: TUpdateManufact
 
 export const getManufacturerBrands = (manufacturerId: string) => apiClient.getManufacturerBrands(manufacturerId);
 
-export const listUnresolvedProducts = (params: {
-  kind: 'brand' | 'saleType';
-  categoryId?: string;
-  chainId?: string;
-  search?: string;
-  limit?: number;
-  offset?: number;
-}) => apiClient.listUnresolvedProducts(params);
-
 export const resolveBrand = (productId: string, body: TResolveBrandInput) => apiClient.resolveBrand(productId, body);
 
 export const setSaleType = (productId: string, body: TSetSaleTypeInput) => apiClient.setSaleType(productId, body);
@@ -122,3 +100,21 @@ export const updateChain = (chainId: string, body: TUpdateChainInput) => apiClie
 export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
 
 export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);
+
+export const sampleGoldForReview = (mode: GoldReviewModeEnum, chain?: string) =>
+  apiClient.sampleGoldForReview(mode, chain);
+
+export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string) =>
+  apiClient.sampleSilverForReview(mode, chain);
+
+export const getReviewCounts = () => apiClient.getReviewCounts();
+
+export const markReviewed = (
+  layer: QualityReviewLayerEnum,
+  productId: string,
+  verdict: QualityReviewVerdictEnum,
+  note?: string,
+) => apiClient.markReviewed(layer, productId, verdict, note);
+
+export const setSilverCategory = (silverProductId: string, categoryId: string) =>
+  apiClient.setSilverCategory(silverProductId, categoryId);

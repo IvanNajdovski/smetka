@@ -50,13 +50,21 @@ _UNIT_TO_TYPE = {
     "ПАРЧЕ": ("count", 1.0),
     "КАПСУЛИ": ("count", 1.0),
     "ПАР": ("count", 1.0),  # "пар" = pairs, e.g. "6пар", "102 ПАР."
+    # Spar writes its units in Latin ("250GR", "1.5L", "500ML") — without
+    # these, ~13k Spar rows parsed no size at all and the gold size guard
+    # saw every one of them as "same size" (2026-09-30)
+    "KG": ("weight", 1000.0),
+    "G": ("weight", 1.0),
+    "GR": ("weight", 1.0),
+    "L": ("volume", 1000.0),
+    "ML": ("volume", 1.0),
 }
 _UNIT_ALTERNATION = "|".join(sorted(_UNIT_TO_TYPE, key=len, reverse=True))
 
 # "8X15ГР" / "10X8ГР" / "3 Х120МЛ" / "10*70МЛ" — qty, multiply sign (Latin X,
 # Cyrillic Х, or *), each-unit amount, unit token
 _MULTIPACK_RE = re.compile(
-    rf"(\d+(?:[.,]\d+)?)\s*[xXхХ*]\s*(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b",
+    rf"(\d+(?:[.,]\d+)?)\s*[xXхХ*hH]\s*(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b",
     re.IGNORECASE,
 )
 # plain "270ГР" / "75 ГР" / "190ГР." / "16,5 ГР" — not preceded by a "%" run
@@ -118,6 +126,33 @@ def _to_float_scaled(value_str: str, to_base: float) -> float:
     return _to_float(value_str) * to_base
 
 
+# "1,5Л 5+1 ГРАТИС" (six bottles) and "0,75Л 1/6" (a six-pack) — a pack of
+# the plain size, not the single bottle; without this the gold size guard
+# let the 6-pack join the single (2026-09-30: Maja, Izvorska)
+_PLUS_PACK_RE = re.compile(r"(?<![\d.,/])(\d{1,2})\s*\+\s*(\d{1,2})(?![\d%])")
+_ONE_OF_N_RE = re.compile(r"(?<![\d.,])1\s*/\s*(\d{1,2})(?!\d)")
+
+
+# "18Г 8/1", "СЕТ ПИВО 4/1 0.5Л", "1/2" beside a weight/volume: N pieces of
+# that size. Only 2-24 and only next to a real weight/volume (parse_size's
+# plain branch), so a count size like "ВЛАЖНИ 72/1" is untouched
+_N_OF_ONE_RE = re.compile(r"(?<![\d.,/])([2-9]|1\d|2[0-4])\s*/\s*1(?![\d.,])")
+
+
+def _promo_pack_count(raw_string: str) -> int | None:
+    m = _PLUS_PACK_RE.search(raw_string)
+    if m:
+        n = int(m.group(1)) + int(m.group(2))
+        return n if n > 1 else None
+    m = _ONE_OF_N_RE.search(raw_string)
+    if m and int(m.group(1)) > 1:
+        return int(m.group(1))
+    m = _N_OF_ONE_RE.search(raw_string)
+    if m:
+        return int(m.group(1))
+    return None
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
     m = _MULTIPACK_RE.search(raw_string)
     if m:
@@ -138,6 +173,7 @@ def parse_size(raw_string: str) -> ParsedSize | None:
             value=_to_float_scaled(value, to_base),
             unit="count" if unit_type == "count" else ("g" if unit_type == "weight" else "ml"),
             unit_type=unit_type,
+            package_count=_promo_pack_count(raw_string) if unit_type != "count" else None,
         )
 
     m = _PACK_COUNT_RE.search(raw_string)

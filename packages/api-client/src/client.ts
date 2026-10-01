@@ -12,8 +12,14 @@ import type {
   IProductAliasWithChain,
   ISimilarGoldProduct,
   IUnresolvedProduct,
+  IReviewGoldProduct,
+  IReviewSilverProduct,
   CategoryReviewKindEnum,
+  GoldReviewModeEnum,
   MergeCandidateStatusEnum,
+  QualityReviewLayerEnum,
+  QualityReviewVerdictEnum,
+  SilverReviewModeEnum,
 } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
@@ -293,6 +299,37 @@ export class ApiClient {
 
   rejectCategoryReviewCandidate(id: string): Promise<{ id: string; status: MergeCandidateStatusEnum }> {
     return this.post(`/admin/category-candidates/${id}/reject`);
+  }
+
+  sampleGoldForReview(mode: GoldReviewModeEnum, chain?: string, limit?: number): Promise<IReviewGoldProduct[]> {
+    const query = new URLSearchParams({ mode });
+    if (chain) query.set('chain', chain);
+    if (limit) query.set('limit', String(limit));
+    return this.get(`/admin/review/gold?${query.toString()}`);
+  }
+
+  sampleSilverForReview(mode: SilverReviewModeEnum, chain?: string, limit?: number): Promise<IReviewSilverProduct[]> {
+    const query = new URLSearchParams({ mode });
+    if (chain) query.set('chain', chain);
+    if (limit) query.set('limit', String(limit));
+    return this.get(`/admin/review/silver?${query.toString()}`);
+  }
+
+  setSilverCategory(silverProductId: string, categoryId: string): Promise<IReviewSilverProduct> {
+    return this.post(`/admin/review/silver/${silverProductId}/category`, { categoryId });
+  }
+
+  getReviewCounts(): Promise<Record<string, number>> {
+    return this.get('/admin/review/counts');
+  }
+
+  markReviewed(
+    layer: QualityReviewLayerEnum,
+    productId: string,
+    verdict: QualityReviewVerdictEnum,
+    note?: string,
+  ): Promise<{ productId: string; verdict: QualityReviewVerdictEnum }> {
+    return this.post(`/admin/review/${layer}/${productId}`, { verdict, note });
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

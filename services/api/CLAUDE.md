@@ -362,6 +362,30 @@ exists for this), comments/reviews on chains and products, and a
 barcode-scan → ingredient/nutrition → basket health-score feature (would
 build on `products.barcode`, likely via Open Food Facts' public API).
 
+### Quality review (`src/modules/quality-review`, added 2026-09-30)
+
+`/admin/review` spot-checks the pipeline by random samples, not queues:
+- `GET /admin/review/gold?mode=random|low_confidence|cross_chain|price_spread&chain=`
+  returns gold products with every member's silver row and raw string.
+- `GET /admin/review/silver?mode=random|undetermined_brand|unmatched&chain=`
+  returns silver rows.
+- `POST /admin/review/:layer/:id` with `{verdict: ok|wrong}` stores a
+  verdict in `quality_reviews`. Reviewed products never come back in a
+  sample.
+- `POST /admin/review/silver/:id/category` moves a silver row to another
+  category. The gold product follows once all its members agree, using
+  the same write path as category-review approve.
+
+Out-of-scope departments are left out of both samples. Migration
+`drizzle/0040_quality_reviews.sql` is hand-written like 0034-0039.
+The Merge review, Category review and Resolve **web pages** were removed
+the same day, as Quality review replaces them. The silver cards now carry
+Resolve's controls: link, create or mark-unbranded a brand (the shared
+`components/inputs/brand-picker`, over the unchanged
+`POST /admin/catalog/products/:id/resolve-brand`), and set the sale type.
+There's also a "No sale type decided" sample. The removed pages' API
+modules and tables are kept, so the pages can come back.
+
 ### Merge review (`src/modules/merge-review`)
 
 Added 2026-09-02 — a human-in-the-loop replacement for letting
