@@ -24,8 +24,10 @@ punctuation.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections import defaultdict
-from typing import Callable, Sequence
+from dataclasses import dataclass
+from typing import Sequence
 
 _CYR = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "з": "z", "и": "i", "ј": "j", "к": "k",
@@ -38,7 +40,11 @@ _LATIN = {"w": "n", "q": "l"}
 
 
 def fold(text: str) -> str:
-    return "".join(_CYR.get(ch, _LATIN.get(ch, ch)) for ch in text.lower())
+    # strip Latin diacritics first (Štark, Čipsi, Đuvec) so brand names typed
+    # with them meet Cyrillic and Spar's diacritic-less spelling
+    text = unicodedata.normalize("NFKD", text.lower().replace("đ", "d"))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return "".join(_CYR.get(ch, _LATIN.get(ch, ch)) for ch in text)
 
 
 def tokens(raw: str) -> list[str]:
@@ -64,13 +70,17 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
                ("слив",), ("чоко",), ("бадем",), ("лешник",),
                ("пиперк", "паприк"), ("кечап",), ("кромид",), ("сирењ",), ("билк", "тревк"), ("домат",),
                ("ким",), ("лук",), ("оригано",), ("барбек",), ("печурк", "шампињон"),
-               ("лаванд",), ("камилиц",), ("орхид",), ("бамбус",), ("алое",), ("јасмин",)],
+               ("лаванд",), ("грчк",), ("цаѕик", "цазик", "цацик", "цаџик", "tzatziki"), ("камилиц",), ("орхид",), ("бамбус",), ("алое",), ("јасмин",)],
     "chocolate-type": [("темн",), ("млеч", "млек")],
     "color": [("црвен",), ("црн", "црна", "црно", "црни"), ("бел", "бела", "бело", "бели"), ("зелен",),
               ("жолт",), ("син", "сина", "сино", "сини"), ("розев",)],
     "meat": [("пилеш", "пилешк", "пил"), ("телеш",), ("свинск", "свињск"), ("говедск", "говед"),
              ("јагнеш",), ("ќурк",)],
     "oil": [("сончоглед",), ("маслинов",), ("репичин",), ("кокос",)],
+    # sheep/cow/goat milk cheeses and dairy (Бучен Козјак овчо vs кравјо). Only
+    # the adjective forms: "козјак" is a brand, not a goat.
+    "milk-animal": [("овчо", "овчи", "овча", "овчј", "овчк"), ("кравјо", "кравји", "кравја", "кравје", "кравј"),
+                    ("козјо", "козји", "козја", "козје")],
     "carbonation": [("негазир",), ("газир",)],
     # Life vs Family (Nektar): two product lines of one maker whose text is
     # the only evidence when the brand column is empty. Only lines seen
@@ -83,10 +93,23 @@ GROUPS: dict[str, list[tuple[str, ...]]] = {
 }
 
 
+# Juice strength: "50%" vs "100%" fruit are different products. Any explicit
+# percentage counts (fat and cocoa percentages differ the same way); one
+# side not stating one is not a conflict.
+_PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+
+
+def percent_values(raw: str) -> frozenset[int]:
+    return frozenset(round(float(m.replace(",", ".")) * 100) for m in _PERCENT.findall(raw))
+
+
 def variant_members(raw: str) -> dict[str, frozenset[int]]:
     """group -> indices of the members the listing names."""
     toks = tokens(raw)
     out: dict[str, frozenset[int]] = {}
+    pct = percent_values(raw)
+    if pct:
+        out["percent"] = pct
     for g, members in GROUPS.items():
         hit = frozenset(i for i, stems in enumerate(members) if any(_stem_match(t, s) for t in toks for s in stems))
         if hit:
@@ -136,22 +159,107 @@ def split_variant_conflicts(listings: Sequence[tuple[str, str]]) -> list[list[in
         groups.sort(key=lambda c: (-len({listings[i][0] for i in c}), -len(c), min(c)))
 
 
-def normalize_name(name: str | None) -> str:
-    return re.sub(r"[^0-9a-z]", "", fold(name or ""))
+@dataclass(frozen=True)
+class Listing:
+    """One silver listing as the brand rule sees it. `brand_id` is the
+    resolved brand (None = unresolved), `brand_names` every name that brand
+    goes by: canonical_name, canonical_name_en, brand_aliases.raw_text."""
+    chain_id: str
+    raw: str
+    brand_id: str | None = None
+    brand_names: tuple[str, ...] = ()
 
 
-def is_maker_level(brand_names: Sequence[str | None], manufacturer_names: Sequence[str | None]) -> bool:
-    """A brand is the maker's own when its name (either script) equals the
-    manufacturer's name. See build_gold_products.load_brand_families()."""
-    b = {normalize_name(n) for n in brand_names if n}
-    m = {normalize_name(n) for n in manufacturer_names if n}
-    return bool((b - {""}) & (m - {""}))
+def _name_tokens(names: Sequence[str | None]) -> set[str]:
+    out: set[str] = set()
+    for n in names:
+        toks = tokens(n or "")
+        out.update(t for t in toks if len(t) >= 3 or len(toks) == 1)
+        if len(toks) > 1:
+            out.add("".join(toks))  # "Б.У." is one name, not two letters
+    return out
 
 
-def brand_lines_conflict(brand_ids: Sequence[str | None], maker_level: Callable[[str], bool]) -> bool:
-    """Different resolved brands in one family are fine only while at most
-    one of them is a product line: maker + line (Бако + Супремо) joins, line
-    + line (Лајф + Фемили) doesn't. Brand ids of different families are the
-    caller's concern."""
-    lines = {b for b in brand_ids if b and not maker_level(b)}
-    return len(lines) > 1
+def _near(a: str, b: str) -> bool:
+    """At most one edit apart (insert, delete, substitute)."""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    return a[i + 1:] == b[i + 1:] or a[i:] == b[i + 1:]
+
+
+def _token_names(rt: str, nt: str) -> bool:
+    """A listing word names a brand word: equal, an inflection or a longer
+    form of it ("ЛАЈФ" / "ЛАЈФОВИ"), a clipped one ("ЧИПС" for "Чипси"), or a
+    one-letter misspelling in a long word (ПЕЛИНКОВЕЦ / Pelinkovac)."""
+    if rt == nt:
+        return True
+    if len(nt) >= 4 and rt.startswith(nt):
+        return True
+    if len(rt) >= 4 and nt.startswith(rt) and len(nt) - len(rt) <= 2:
+        return True
+    return len(rt) >= 6 and len(nt) >= 6 and _near(rt, nt)
+
+
+def _squeeze(token: str) -> str:
+    # Labello vs ЛАБЕЛО: a doubled letter in one script is single in the other
+    return re.sub(r"(.)\1+", r"\1", token)
+
+
+def mentions_brand(raw: str, brand_names: Sequence[str | None]) -> bool:
+    """Does the listing's own text name this brand (after script folding)?
+    Any word of any of the brand's names counts, so "Soko Štark" is named by
+    "ШТАРК" and "Life Premium" by "ЛАЈФ"."""
+    raw_toks = [_squeeze(t) for t in tokens(raw)]
+    return any(_token_names(rt, nt) for nt in {_squeeze(t) for t in _name_tokens(brand_names)} for rt in raw_toks)
+
+
+def brands_conflict(a: Listing, b: Listing) -> bool:
+    """Brand-line rule. Chains file one product under the maker at one chain
+    and under its product line at another (Vero "ЧИПС МАРБО ЧИПСИ" is brand
+    Marbo, Ramstore's is brand Čipsi), so two different resolved brands are
+    not by themselves a conflict. They are when NEITHER listing's text
+    mentions the other's brand: Vero's text names Čipsi, so it is the same
+    product; "TEREA" and "ХЕЕТС" (or Life and Family) name only their own.
+    Callers apply this inside one brand family; different families are
+    refused earlier."""
+    if not a.brand_id or not b.brand_id or a.brand_id == b.brand_id:
+        return False
+    return not (mentions_brand(a.raw, b.brand_names) or mentions_brand(b.raw, a.brand_names))
+
+
+def split_brand_conflicts(listings: Sequence[Listing]) -> list[list[int]]:
+    """Index groups with no conflicting pair inside. Listings are placed
+    biggest brand first (by chains, then rows), each into the first group it
+    doesn't conflict with; unresolved-brand listings ride with the first."""
+    by_brand: dict[str, list[int]] = defaultdict(list)
+    rest = []
+    for i, l in enumerate(listings):
+        (by_brand[l.brand_id] if l.brand_id else rest).append(i)
+    order = sorted(by_brand.values(), key=lambda idx: (-len({listings[i].chain_id for i in idx}), -len(idx), idx[0]))
+    groups: list[list[int]] = []
+    for idx in order:
+        for i in idx:
+            home = next((g for g in groups if not any(brands_conflict(listings[i], listings[j]) for j in g)), None)
+            if home is None:
+                groups.append([i])
+            else:
+                home.append(i)
+    if not groups:
+        return [sorted(rest)] if rest else []
+    groups[0].extend(rest)
+    return [sorted(g) for g in groups]
+
+
+def split_cross_chain(listings: Sequence[Listing]) -> list[list[int]]:
+    """Brand-line split, then variant-word split inside each part. Biggest
+    group (by chains, then rows) first."""
+    out: list[list[int]] = []
+    for part in split_brand_conflicts(listings):
+        for grp in split_variant_conflicts([(listings[i].chain_id, listings[i].raw) for i in part]):
+            out.append([part[k] for k in grp])
+    return sorted(out, key=lambda g: (-len({listings[i].chain_id for i in g}), -len(g), min(g)))

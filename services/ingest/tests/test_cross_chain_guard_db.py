@@ -1,4 +1,4 @@
-"""Brand-line rule in _fits_existing()/compatible_groups(), the variant rule
+"""Brand-line rule (neither side names the other's brand) in _fits_existing()/compatible_groups(), the variant rule
 through apply_gold_merge(), and `recheck-merges`. Synthetic rows in a
 throwaway schema (see conftest)."""
 
@@ -45,14 +45,36 @@ def w(conn, seed):
     return W()
 
 
-def test_maker_level_flag_from_manufacturer_name(w):
-    assert bgp._MAKER_LEVEL[w.maker] is True
-    assert bgp._MAKER_LEVEL[w.line_a] is False and bgp._MAKER_LEVEL[w.line_b] is False
+def test_brand_names_include_aliases(w):
+    w.s.alias(w.line_a, "LAJF PREMIUM")
+    bgp.load_brand_families(w.c)
+    assert set(bgp._BRAND_NAMES[w.line_a]) == {"Лајф", "Life", "LAJF PREMIUM"}
+    assert bgp._BRAND_NAMES[w.other] == ("Друг", "Other")
 
 
-def test_maker_and_line_merge(w):
+def test_maker_filed_listing_naming_the_line_merges(w):
     a = w.gold("kam", "НЕКТАР ЛАЈФ 1Л", w.maker)
     b = w.gold("vero", "НЕКТАР ЛАЈФ 1Л", w.line_a)
+    assert w.merged(a, b)
+
+
+def test_maker_and_line_neither_names_the_other_refused(w):
+    a = w.gold("kam", "НЕКТАР 1Л", w.maker)
+    b = w.gold("vero", "НЕКТАР 1Л", w.line_a)
+    assert not w.merged(a, b)
+
+
+def test_one_side_naming_the_other_brand_is_enough(w):
+    a = w.gold("kam", "НЕКТАР ФЕМИЛИ ЛАЈФ 1Л", w.line_b)
+    b = w.gold("vero", "НЕКТАР 1Л", w.line_a)
+    assert w.merged(a, b)
+
+
+def test_brand_alias_counts_as_a_mention(w):
+    w.s.alias(w.line_a, "LAJF PREMIUM")
+    bgp.load_brand_families(w.c)
+    a = w.gold("kam", "NEKTAR LAJF PREMIUM 1L", w.line_b)
+    b = w.gold("vero", "НЕКТАР 1Л", w.line_a)
     assert w.merged(a, b)
 
 
@@ -75,6 +97,15 @@ def test_unbranded_side_unchanged(w):
     assert w.merged(a, b)
 
 
+def test_milk_animal_and_percent_refuse_a_merge(w):
+    a = w.gold("kam", "СИРЕЊЕ ОВЧО 400ГР", None, size_value=400, size_unit="g", unit_type="weight")
+    b = w.gold("vero", "СИРЕЊЕ КРАВЈО 400ГР", None, size_value=400, size_unit="g", unit_type="weight")
+    assert not w.merged(a, b)
+    c = w.gold("kam", "СОК ПОРТОКАЛ 50% 1Л", None)
+    d = w.gold("vero", "СОК ПОРТОКАЛ 100% 1Л", None)
+    assert not w.merged(c, d)
+
+
 def test_variant_words_refuse_a_merge_without_brands(w):
     a = w.gold("kam", "ГРАШОК ПОСЕН 400ГР", None, size_value=400, size_unit="g", unit_type="weight")
     b = w.gold("vero", "ГРАВ ПОСЕН 400ГР", None, size_value=400, size_unit="g", unit_type="weight")
@@ -83,7 +114,7 @@ def test_variant_words_refuse_a_merge_without_brands(w):
 
 def test_compatible_groups_splits_lines_and_variants(w):
     items = [w.item("kam", "НЕКТАР ЛАЈФ 1Л", w.line_a), w.item("ramstore", "НЕКТАР ЛАЈФ ПРЕМИУМ 1Л", w.line_a),
-             w.item("vero", "НЕКТАР ФЕМИЛИ 1Л", w.line_b), w.item("spar", "NEKTAR 1L", w.maker)]
+             w.item("vero", "НЕКТАР ФЕМИЛИ 1Л", w.line_b), w.item("spar", "NEKTAR LAJF 1L", w.maker)]
     groups = compatible_groups(items)
     assert [sorted(i.chain_id for i in g) for g in groups] == [
         sorted([w.chains["kam"], w.chains["ramstore"], w.chains["spar"]]), [w.chains["vero"]]]

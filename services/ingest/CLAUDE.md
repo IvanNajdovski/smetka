@@ -4136,7 +4136,7 @@ drizzle migrations don't (see "Price outliers and rejected pairs").
 sit on *different* chains. The first `multi-chain-merge` run (2,360 merges)
 had about 4% wrong on a hand-reviewed sample, all one kind: same brand
 family, same size, different product (Lino with rice vs whole grains;
-Nektar Life vs Family; lean peas vs lean beans). The 75 reviewed results are
+Nektar Life vs Family; lean peas vs lean beans). The first 75 reviewed results are
 `tests/fixtures/merge_review_20261001.json` (3 wrong with `odd_one_out`, 72
 right).
 
@@ -4145,20 +4145,28 @@ right).
 get them through `apply_gold_merge()`/`apply_group`) and, for the groups a
 model cluster is cut into, by `compatible_groups()` via `_split_cross_chain()`:
 
-- **Brand line rule** (`_MAKER_LEVEL`, `load_brand_families()`). Different
-  resolved brands in one family are allowed only if at most one of them is a
-  product line. A brand is *maker-level* when its name (either script)
-  equals its manufacturer's name (Бако of manufacturer Бако), or it has no
-  manufacturer. So Бако + Супремо joins, Лајф + Фемили (two lines of one
-  maker) doesn't. Name equality was chosen over "the brand the family
-  resolves to": a family is `coalesce(manufacturer_id, id)`, a *manufacturers*
-  id, so no brand row is ever "the family". A maker brand under a
-  differently-spelled manufacturer name (a missing alias) counts as a line
-  until the names are fixed.
+- **Brand line rule** (`variant_guard.brands_conflict`, names from
+  `_BRAND_NAMES` in `load_brand_families()`). Two *different* resolved brands
+  in one family are refused only when **neither** listing's text mentions the
+  other's brand (canonical_name, canonical_name_en or any
+  `brand_aliases.raw_text`, script-folded; any word of a name counts, with
+  inflections, a clipped form like ЧИПС for Чипси, doubled letters and a
+  one-letter slip in 6+ letter words tolerated). The first version
+  ("maker-level = brand name equals manufacturer's") gave ~65 false alarms
+  on a real dry run, because chains file one product under the maker at one
+  chain and under the line at another (Vero "ЧИПС МАРБО ЧИПСИ" = Marbo,
+  Ramstore = Čipsi; Nivea/Labello, Lindt/Lindor, Life/Life Premium). Now
+  Vero's text names Čipsi, so it merges; TEREA vs ХЕЕТС, Beefeater vs Malfy,
+  Life vs Family name only their own brand and are refused. Placement in
+  `split_brand_conflicts()`: biggest brand first, each listing into the first
+  group it doesn't conflict with, unbranded listings ride with the first.
+  Known gap: if a line-brand listing names the maker, the pair merges even
+  when the line differs (Badel Rumba vs Badel domestic rum).
 - **Variant-token rule** (`variant_guard.py`). Curated groups of mutually
   exclusive members (grains, legumes, flavors/scents, chocolate type,
-  colors, meats, oils, sparkling vs still, and the Life/Family product
-  line). Two listings conflict when, in one group, each names a member the
+  colors, meats, oils, sparkling vs still, sheep/cow/goat milk, and the
+  Life/Family product line), plus juice strength: differing explicit `N%`
+  values (50% vs 100%) conflict, a side without one doesn't. Two listings conflict when, in one group, each names a member the
   other doesn't. A missing word is never a conflict, nor is a shared one.
   Text is folded first (`variant_guard.fold`: Spar's Latin and Cyrillic to one
   ASCII alphabet, ш/с -> s, ч/ц -> c, ...; `categorize._script_normalize`
@@ -4167,14 +4175,22 @@ model cluster is cut into, by `compatible_groups()` via `_split_cross_chain()`:
   `split_variant_conflicts()` returns the biggest cluster first, with
   listings that name no variant riding along, so a lone odd listing is the one
   split off. Add a group member only with a real conflicting pair, and
-  run `tests/test_variant_guard.py`: none of the 72 correct fixture merges
+  run `tests/test_variant_guard.py`: no correct fixture merge
   may be refused.
 
-**Fixture result**: 3 of 3 wrong merges refused, each split off at its
-`odd_one_out` listing (Ramstore, Vero, KAM); 0 of 72 correct merges refused.
-On the `db-fixture` extract (no brands, so only the variant rule), 10 of
-4,396 existing multi-chain gold products are flagged; the one clear false
-positive (вишна vs цреша, both cherry) was fixed by making them one member.
+**Fixture result** (158 cases: 24 wrong, 134 right; the 83 added on
+2026-10-01 carry brand/brand_en/manufacturer and exercise both rules): 20 of
+24 wrong merges refused, each split at its `odd_one_out`; 133 of 134 correct
+merges kept. The 5 misses are `xfail(strict)` in
+`tests/test_variant_guard.py::IMPOSSIBLE` with reasons: Badel Rumba x2,
+Milka-Oreo vs Oreo, Gillette ProGlide vs Fusion (a line word only one side
+has, and the other side names the maker), and Бију vs Б.У. (one brand, two
+spellings; refused wrongly, a brand-alias fix). On the `db-fixture` extract
+(no brands, so only the variant rule), 10 of 4,396 existing multi-chain gold
+products were flagged; the one clear false positive (вишна vs цреша) was
+fixed by making them one member. The first real dry run, with the old
+brand rule, flagged 89; ~65 were false alarms, the variant rule alone flagged
+7, all correct.
 
 **`build_gold_products.py recheck-merges [--dry-run | --apply]`** runs both
 rules over existing multi-chain gold products (dry run by default). Listings
@@ -4186,6 +4202,6 @@ candidate or an ok `quality_reviews` verdict are skipped, as in
 `split_bad_gold_groups.py`. Run `--dry-run` on the real data and read the
 log before `--apply`.
 
-Tests: `tests/test_variant_guard.py` (fixture, pure),
-`tests/test_cross_chain_guard_db.py` (brand lines, recheck; creates
+Tests: `tests/test_variant_guard.py` (fixture, pure, brand-line and word rules),
+`tests/test_cross_chain_guard_db.py` (brand names/mentions, recheck; creates
 `gold_merge_candidates` itself, see "Price outliers and rejected pairs").

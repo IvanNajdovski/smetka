@@ -561,27 +561,22 @@ def _majority_sale_type(items: list[SilverItem]) -> str:
 # compatible, so different companies never merge but a maker and its own
 # line can (2026-09-30, after the product-line-is-the-brand split).
 _BRAND_FAMILY: dict[str, str] = {}
-_MAKER_LEVEL: dict[str, bool] = {}
+# brand id -> every name it goes by (canonical, English, aliases), for the
+# cross-chain brand-line rule (variant_guard.brands_conflict)
+_BRAND_NAMES: dict[str, tuple[str, ...]] = {}
 
 
 def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
-    _MAKER_LEVEL.clear()
-    for bid, fam, mk_id, names in conn.execute(
-        """select b.id::text, coalesce(b.manufacturer_id, b.id)::text, b.manufacturer_id,
-                  array[b.canonical_name, b.canonical_name_en, m.name, m.name_en]
-           from brands b left join manufacturers m on m.id = b.manufacturer_id"""
+    _BRAND_NAMES.clear()
+    for bid, fam, names in conn.execute(
+        """select b.id::text, coalesce(b.manufacturer_id, b.id)::text,
+                  array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
+                  coalesce((select array_agg(a.raw_text) from brand_aliases a where a.brand_id = b.id), '{}')
+           from brands b"""
     ):
         _BRAND_FAMILY[bid] = fam
-        # A maker-level brand is the maker's own name on a shelf ("Бако" of
-        # manufacturer Бако), as opposed to one of its product lines
-        # ("Супремо", "Лајф", "Фемили"). Product line is the brand
-        # (2026-09-30), so a line has its own brand row under the same
-        # manufacturer_id; the only data that tells the two apart is that the
-        # maker-level brand's name equals its manufacturer's. A brand with no
-        # manufacturer is its own family: nothing else can share it, so the
-        # flag never matters there.
-        _MAKER_LEVEL[bid] = mk_id is None or variant_guard.is_maker_level(names[:2], names[2:])
+        _BRAND_NAMES[bid] = tuple(names)
     _CHAIN_NAME.clear()
     for cid, name in conn.execute("select id::text, name from chains"):
         _CHAIN_NAME[cid] = name
@@ -640,31 +635,17 @@ def _family(brand_id: str | None) -> str | None:
     return _BRAND_FAMILY.get(brand_id, brand_id) if brand_id else None
 
 
-def _brand_lines_conflict(brand_ids) -> bool:
-    return variant_guard.brand_lines_conflict(list(brand_ids), lambda b: _MAKER_LEVEL.get(b, True))
+def _listing(i: SilverItem) -> variant_guard.Listing:
+    return variant_guard.Listing(i.chain_id, i.raw_string, i.brand_id, _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else ())
 
 
 def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
     """Split one same-family, same-size group on what differs ACROSS chains:
-    two product lines of one maker (brand-line rule), then conflicting
-    variant words (variant_guard). Maker-level and unbranded rows ride with
-    the biggest line."""
-    lines = list(dict.fromkeys(i.brand_id for i in items if i.brand_id and not _MAKER_LEVEL.get(i.brand_id, True)))
-    if len(lines) > 1:
-        parts: dict[str, list[SilverItem]] = {b: [] for b in lines}
-        rest = []
-        for i in items:
-            (parts[i.brand_id] if i.brand_id in parts else rest).append(i)
-        biggest = max(lines, key=lambda b: (len({i.chain_id for i in parts[b]}), len(parts[b])))
-        parts[biggest].extend(rest)
-        by_line = list(parts.values())
-    else:
-        by_line = [items]
-    out: list[list[SilverItem]] = []
-    for part in by_line:
-        idx = variant_guard.split_variant_conflicts([(i.chain_id, i.raw_string) for i in part])
-        out.extend([part[k] for k in grp] for grp in idx)
-    return sorted(out, key=lambda g: (-len({i.chain_id for i in g}), -len(g)))
+    two different brands neither listing names (brand-line rule), then
+    conflicting variant words (variant_guard). Unbranded rows ride with the
+    biggest group."""
+    idx = variant_guard.split_cross_chain([_listing(i) for i in items])
+    return [[items[k] for k in grp] for grp in idx]
 
 
 def _agreed_brand_id(items: list[SilverItem]) -> str | None:
@@ -805,11 +786,10 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
     if len(families) > 1:
         return False
-    # across chains: two product lines of one maker, and conflicting variant
+    # across chains: two brands neither listing names, and conflicting variant
     # words (грашок vs грав), are different products (variant_guard)
-    if _brand_lines_conflict([i.brand_id for i in (*items, *members)] + [brand_id]):
-        return False
-    return not any(variant_guard.variant_conflict(m.raw_string, i.raw_string) for m in members for i in items)
+    return not any(variant_guard.brands_conflict(_listing(m), _listing(i)) or
+                   variant_guard.variant_conflict(m.raw_string, i.raw_string) for m in members for i in items)
 
 
 def link_member(conn, gold_product_id: str, silver_product_id: str, confidence: float, source: str = "auto") -> None:
