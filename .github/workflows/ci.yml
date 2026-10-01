@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Node (build, lint, typecheck, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm version comes from "packageManager" in the root package.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      # services/api's specs mock the database, so no Postgres service here.
+      # Add one (as in the python job) when a spec needs a real connection.
+      - run: pnpm run test
+
+  python:
+    name: Python (services/ingest pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: smetka
+          POSTGRES_PASSWORD: smetka
+          POSTGRES_DB: smetka
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smetka"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://smetka:smetka@localhost:5432/smetka
+    defaults:
+      run:
+        working-directory: services/ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: services/ingest/uv.lock
+      - run: uv sync --frozen
+      - name: Apply services/api/drizzle migrations
+        working-directory: .
+        run: |
+          for f in services/api/drizzle/*.sql; do
+            echo "applying $f"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: pytest (a skip here means the database wasn't reached)
+        run: uv run pytest -v -rs
