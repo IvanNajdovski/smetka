@@ -130,8 +130,14 @@ def _num(value, max_abs: float = 10**8):
     if "," in value and "." in value:
         value = value.replace(",", "")
     elif "," in value:
+        # a lone comma is always a decimal comma in the HR files: "0,45" and
+        # "0,9" (Lidl's anchor price), "1,5l" and "4,015l" (unit text). A
+        # survey of every archived 2026-09-03 file found no thousands comma
+        # anywhere (Konzum and dm write periods). The old "2 digits = decimal,
+        # else thousands" rule from parse_rs.py stored 8,816 Lidl anchor
+        # prices like "0,9" as 9.00 (fixed 2026-10-01).
         head, _, tail = value.rpartition(",")
-        value = f"{head}.{tail}" if len(tail) == 2 else head.replace(",", "") + tail
+        value = f"{head.replace(',', '')}.{tail}"
     try:
         parsed = float(value)
     except ValueError:

@@ -73,11 +73,8 @@ def test_kam_num_no_digits_returns_none():
     assert kam._num("ден.") is None
 
 
-@pytest.mark.xfail(
-    reason="parse_hr._num treats a one-digit comma tail as thousands, so '0,5' "
-    "(a Lidl NETO_KOLIČINA like half a litre) gives 5.0, not 0.5. "
-    "Behavior left as is per the task brief",
-    strict=True,
-)
 def test_parse_hr_num_one_digit_decimal_comma():
+    # Lidl anchor prices like "0,9" were stored as 9.00 until 2026-10-01
     assert parse_hr._num("0,5") == 0.5
+    assert parse_hr._num("0,9") == 0.9
+    assert parse_hr._num("4,015") == 4.015
