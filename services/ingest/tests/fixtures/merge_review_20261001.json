@@ -3076,5 +3076,649 @@
   ],
   "same_product": true,
   "source": "recheck-merges dry run 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА СУВ КВАСЕЦ 7Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KVASEC SUV DOLЧELA 7GR PODRAVKA",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КВАСЕЦ СУВ ИНСТАНТ 7Г ПОДРАВКА (КРАТОК РОК)",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КВАСЕЦ СУВ ИНСТАНТ 7Г ПОДРАВКА",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ БИТОЛСКИ 2.8% 250ГР",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8%ММ 250Г",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 250gr 2.8% PET",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ТИКВЕШ КУМОВА БЕЛА РАКИЈА ВО КУТИЈА 50% 0.7Л",
+    "brand": "Кумова",
+    "brand_en": "Kumova",
+    "manufacturer": "Tikveš"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RAKIJA KUMOVA BELA  0.7L 40% TIKVEШ",
+    "brand": "Кумова",
+    "brand_en": "Kumova",
+    "manufacturer": "Tikveš"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ ВЕМИЛК 2.8% 180ГР",
+    "brand": "Вемилк",
+    "brand_en": "Vemilk",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 180GR. 2.8% ЧAШKA.",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "СОС ДЕЛИШ ШУМАДИЈСКИ ЗА СКАРА 250ГР",
+    "brand": "Делиш",
+    "brand_en": "Deliš",
+    "manufacturer": "Gurman"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ШUMADIJSKI SOS SKARA 250GR GURMAN",
+    "brand": "Гурман",
+    "brand_en": "Gurman",
+    "manufacturer": "Gurman"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПУДИНГ ПОДРАВКА ВАНИЛА 37Г",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PUDING VANILA 37GR PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ПУДИНГ ВАНИЛА 37Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН ВЕГЕТА ЗЕЛЕН БИБЕР ВО ЗРНО 20Г",
+    "brand": "Вегета",
+    "brand_en": "Vegeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА ЗЕЛЕН БИБЕР ВО ЗРНО 20G",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЛЕШКИ КОЦКИ ВИНДИЈА ПАНИРАНИ 600ГР",
+    "brand": "Виндија",
+    "brand_en": "Vindija",
+    "manufacturer": "Vindija"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PILEШKI KOCKI PANIRANI 600GR CEKIN",
+    "brand": "Цекин",
+    "brand_en": "Cekin",
+    "manufacturer": "Vindija"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ БИТОЛСКИ 2.8% 500ГР",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8%ММ 500Г",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 500gr 2.8%.PET",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ШЛАГ КРЕМ ВАНИЛА 45Г ПОДРАВКА",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ШLAG KREM 45GR VANILA PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ШЛАГ КРЕМ ВАНИЛА 45 ГР",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ 1.45КГ 2.8% БИТОЛСКИ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ ГУСТ 1.45КГ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK GUSTI 2.8% 1,45KG",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАРТИНИ ВЕРМУТ ФИЕРО 14.9% 1Л",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "VERMUT MARTINI 1L FIERO 1L 14.9%",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ВЕРМУТ МАРТИНИ ФИЕРО 15% 1Л",
+    "brand": "Мартини",
+    "brand_en": "Martini",
+    "manufacturer": "Bacardi"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЧОКОЛАДО ДОРИНА ЗА ГОТВЕЊЕ 100ГР КРАШ",
+    "brand": "Дорина",
+    "brand_en": "Dorina",
+    "manufacturer": "Kraš"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОРИНА ЗА ГОТВЕЊЕ 100ГР",
+    "brand": "Дорина",
+    "brand_en": "Dorina",
+    "manufacturer": "Kraš"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "ЧOKOLADO ZA GOTVEWE 100GR KRAШ",
+    "brand": "Краш",
+    "brand_en": "Kraš",
+    "manufacturer": "Kraš"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПЛОЧКА НЕСТЛЕ МУСЛИ ЧОКОЛОДО 23.5Г",
+    "brand": "Нестле",
+    "brand_en": "Nestlé",
+    "manufacturer": "Nestle"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФИТНЕС ЧОКО ЖИТНИ ПЛОЧКИ 23.5 ГР",
+    "brand": "Фитнес",
+    "brand_en": "Fitness",
+    "manufacturer": "Nestle"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ТЕСТЕНИНИ ТАЛИАНЕТА НАПОЛИТАНА 160Г ПОДР",
+    "brand": "Талианета",
+    "brand_en": "Talianeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "MAKARONI TALIANETA 160GR NAPOLITANA PODR",
+    "brand": "Талианета",
+    "brand_en": "Talianeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА МАКАРОНИ НАПОЛИТАНА СОС 160Г",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ 2.8% 1КГ БИТОЛСКИ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БИТОЛСКИ ЈОГУРТ 2.8% 1КГ",
+    "brand": "Битолско",
+    "brand_en": "Bitolsko",
+    "manufacturer": "Bimilk"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT BIMILK 1kg  2.8 %",
+    "brand": "Бимилк",
+    "brand_en": "Bimilk",
+    "manufacturer": "Bimilk"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ПУДИНГ ЧОКОЛАДА 45Г",
+    "brand": "Долчела",
+    "brand_en": "Dolcela",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "PUDING ЧOKOLADO 45GR PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "МЛЕКО О ПЛАНТ ОД ОВЕС, РАСТИТЕЛНО 1Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "О'ПЛАНТ РАСТИТЕЛНО МЛЕКО ОД ОВЕС 1 Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RASTITELNO MLEKO OD OVES 1L PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЛЕШКИ ЛЕНТИ ВИНДИЈА ПАНИРАНИ 600ГР",
+    "brand": "Виндија",
+    "brand_en": "Vindija",
+    "manufacturer": "Vindija"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЦЕКИН ПАНИРАНИ ПИЛЕШКИ ЛЕНТИ ЗАМРЗНАТИ 600Г",
+    "brand": "Цекин",
+    "brand_en": "Cekin",
+    "manufacturer": "Vindija"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "BRENDI NAPOLEON 0.7L 37.5%",
+    "brand": "Наполеон",
+    "brand_en": "Napoleon",
+    "manufacturer": null
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НАПОЛЕОН КОРОНИЕР БРЕНДИ 40% 0.7Л",
+    "brand": "Наполеон",
+    "brand_en": "Napoleon",
+    "manufacturer": null
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "О'ПЛАНТ РАСТИТЕЛНО МЛЕКО ОД БАДЕМИ 1 Л",
+    "brand": "Оплант",
+    "brand_en": "Oplant",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "RASTITELNO MLEKO OD BADEMI 1L PODRAVKA",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕТСКА ХР. БЕБИВИТА БАНАНА И КАКАО 190ГР",
+    "brand": "Бебивита",
+    "brand_en": "BebiVita",
+    "manufacturer": "HiPP"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KAШA HIP 190GR NO]NA KAKAO BANANA 5513",
+    "brand": "Хип",
+    "brand_en": "HiPP",
+    "manufacturer": "HiPP"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ОВОШЕН ЈОГУРТ ЈОГОБЕЛА 0,1% 150Г",
+    "brand": "Јогобела",
+    "brand_en": "Jogobela",
+    "manufacturer": "Zott"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЈОГОБЕЛА ОВОШЕН ЈОГУРТ 0%ММ 150Г",
+    "brand": "Јогобела",
+    "brand_en": "Jogobela",
+    "manufacturer": "Zott"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КИСЕЛО МЛЕКО КРАВЈО 3.2% 400ГР КОРАБ ТРНИЦА",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "KRAVJO KISELO MLEKO 400GR KORAB TRNICA",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "КОРАБ ТРНИЦА КРАВЈО КИСЕЛО МЛЕКО 3.5%MM 400Г",
+    "brand": "Кораб Трница",
+    "brand_en": "Korab Trnica",
+    "manufacturer": "Korab Trnica"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН ВЕГЕТА КУРКУМА 110Г",
+    "brand": "Вегета",
+    "brand_en": "Vegeta",
+    "manufacturer": "Podravka"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПОДРАВКА КУРКУМА 110 ГР",
+    "brand": "Подравка",
+    "brand_en": "Podravka",
+    "manufacturer": "Podravka"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "КОРНФЛЕКС ВИТАЛИА БЕЗ ШЕЌЕР ГО НУТРИ 250Г",
+    "brand": "Го Нутри",
+    "brand_en": "Go Nutri",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ГО НУТРИ КОРНФЛЕКС БЕЗ ШЕЌЕР 250 ГР",
+    "brand": "Го Нутри",
+    "brand_en": "Go Nutri",
+    "manufacturer": "Vitalia"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "HEQDA ZRNO 250GR VITALIA",
+    "brand": "Виталија",
+    "brand_en": "Vitalia",
+    "manufacturer": "Vitalia"
+   }
+  ],
+  "same_product": false,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed",
+  "odd_one_out": "Spar"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Vero",
+    "raw_string": "ПИВО СКОПСКО СМУТ 4,5% 0,5Л",
+    "brand": "Скопско",
+    "brand_en": "Skopsko",
+    "manufacturer": "Pivara Skopje"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ПИВО СВЕТЛО СКОПСКО СМУТ 500МЛ 4.9%АЛК",
+    "brand": "Скопско",
+    "brand_en": "Skopsko",
+    "manufacturer": "Pivara Skopje"
+   }
+  ],
+  "same_product": true,
+  "source": "recheck-merges dry run #2 2026-10-01, hand-reviewed"
  }
 ]
