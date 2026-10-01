@@ -1,0 +1,20 @@
+import { Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import type { IScreenShellProps } from './screen-shell.types';
+
+export const ScreenShell = ({ title, headerRight, edges = ['top', 'bottom'], children }: IScreenShellProps) => {
+  return (
+    <SafeAreaView edges={edges} className="flex-1 bg-background">
+      {title ? (
+        <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
+          <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
+            {title}
+          </Text>
+          {headerRight}
+        </View>
+      ) : null}
+      <View className="flex-1">{children}</View>
+    </SafeAreaView>
+  );
+};
