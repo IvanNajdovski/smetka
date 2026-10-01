@@ -1,0 +1,1119 @@
+[
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MORTADELA SO FSTAK 125GR ZLATIBORAC"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЗЛАТИБОРАЦ МОРТАДЕЛА СО ФСТАК СЛАЈС 125Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МОРТАДЕЛА ЗЛАТИБОРАЦ СО Ф‘СТАК СЛАЈС 125ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "AROKSOL SPREJ 300ML LETEЧKI INSEKTI"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "АРКОСОЛ СПРЕЈ ЗА ЛЕТЕЧКИ ИНСЕКТИ 300МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СПРЕЈ АРОКСОЛ ЗА ЛЕТЕЧКИ ИНСЕКТИ 300МЛ."
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "NIVEA MIC.VODA 400ML+MIC.VODA 200 ML"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НИВЕА МИЦЕРАЛНА ВОДА 400МЛ+200МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОЛЧЕЛА ЧОКОЛАДНИ МАФИНИ 350ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СМЕСА ЗА ПОДГОТОВКА НА ЧОКОЛАДНИ МАФИНИ 350ГР ДОЛЧЕЛА"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SUPA JUMIS 65GR ШKOLSKA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЈУМИС СУПА ШКОЛСКА 65 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СУПА ШКОЛСКА ЈУМИС 65Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "LENOR BASE LAVANDA&KAMILICA1872ML-87 PER"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ОМЕКНУВАЧ ЛЕНОР ЛАВАНДА И КАМИЛИЦА 1872МЛ =82 ПЕРЕЊА"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПАТРОН СИЛВЕР ТЕКИЛА 0.7Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ТЕКИЛА ПАТРОН СИЛВЕР 0,70Л 40%"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MASLO ZA KOSA 100ml ELSEVE EKSTROADOR"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МАСЛО ЕЛСЕВЕ ЕКСТРА 100МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KOLGEJT PASTA 100ML TOTAL FREШ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПАСТА ЗА ЗАБИ КОЛГЕЈТ ТОТАЛ ФРЕШ 100МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛЕНОР ГРАНУЛИ ГОЛД ОРХИДЕА 495Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ОМЕКНУВАЧ ЛЕНОР ПЕРЛИ ГОЛД ОРХИД 495ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ZAMRZNATA ZLATNA MEШAVINA 400GR FRIGLO"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ФРИГЛО ЗЛАТНА МЕШАВИНА 400ГР 25/1"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "JOGURT GRЧKI 700GR TRNICA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "КОРАБ ТРНИЦА ГРЧКИ ЈОГУРТ 700ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЈОГУРТ ТРНИЦА ГРЧКИ ТИП 700ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "АРГЕТА ПАШТЕТА ЛОВЕЧКА 95 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "АРГЕТА 95ГР ЛОВАЧКА ПАШТЕТА"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED METROPOLI 1L ЧOKOLADO TRIPL"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЦЕРМАТ МЕТРОПОЛИ СЛАДОЛЕД ТРИПЛ ЧОКОЛ. 1000МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД МЕТРОПОЛИ ЧОКО/ТРИПЛ 1000МЛ ЦЕРМАТ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРИКОМ КАПРИ СЛАДОЛЕД 900МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД ФРИКОМ КАПРИ 900МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "КАНДИТ МЛЕЧНО ЧОКОЛАДО 80ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧОКОЛАДО КАНДИ МЛЕЧНО 80ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ШVEPS TONIK 1L"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ПИЈАЛОК ШВЕПС ТОНИК 1Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ШВЕПС ТОНИК 1Л ПЕТ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "DOMESTOS 1L ATLANTIK"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СРЕДСТВО ДОМЕСТОС АТЛАНТИК 1Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MORTADELA ITALIJANA 150GR SLAJS MEIN"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МОРТАДЕЛА ИТАЛИЈАНА 150ГР ЕКСТРА МЕИН"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ДОВЕ ДЕО АОБ БАМБУС И АЛОЕ ЗА МАЖИ 150МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕО СПРЕЈ ДОВЕ ЗА ЦЕЛО ТЕЛО БАМБУС И АЛОЕ ЗА МАЖИ 150МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GEL ZA TUШIRAWE STR8 400ML AHEAD"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "СТР8 ГЕЛ ЗА ТУШИРАЊЕ АХЕД 400МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ГЕЛ ЗА ТУШИРАЊЕ СТР8 АХЕАД 400МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KAFE JAKOBS MONARH 200GR STAKLO"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЈАКОБС МОНАРХ 200ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KEFIR ZA PIEWE JAGODA 330ML OLIMPUS"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КЕФИР ОЛИМПУС СО ЈАГОДА 330МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ZAMRZNATA RUSKA SALATA 400GR GARDENIA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ГАРДЕНИА РУСКА САЛАТА 400Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "РУСКА САЛАТА ГАРДЕНИА 400ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "КОРЛАТ ЛОЗОВА РАКИЈА БАРИК 0.7Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "РАКИЈА КОРЛАТ ЛОЗА БАРИК 0.7Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "LENOR OMEKNUVAЧ SPRING 2650ML-126 PEREWA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛЕНОР ОМЕКНУВАЧ СПРИНГ 2650МЛ, 126 ПЕРЕЊА"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ОМЕКНУВАЧ ЛЕНОР СПРИНГ 2.65Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KIKIRIKI PEЧENI GUD 180GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ГУД КИКИРИКИ ПЕЧЕНИ 180 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КИКИРИКИ ГУД ПЕЧЕНИ 180ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SOK NEKTAR FEMILI 1L BANANA I JAGODA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НЕКТАР ФЕМИЛИ БАНАНА И ЈАГОДА 1Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЈАЛАК НЕКТАР ФЕМИЛИ БАНАНА И ЈАГОДА 1Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧAJ PODRAVKA 40GR ZELEN SO LIMON"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧАЈ ПОДРАВКА ЗЕЛЕН СО ЛИМОН 40 ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "ДЕТЕРГЕНТ ТЕЧЕН ПЕРВОЛ ТЕМНИ 2Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕТЕРГЕНТ ПЕРВОЛ ТЕЧЕН ЦРН 2Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЏАМБО ФАНТАЗИЈА МИКС 75 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ГРИЦКИ ЏАМБО ФАНТАЗИЈА МИКС 75ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "РАЈСКА ГРАДИНА ОРИГАНО 40 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН РАЈСКА ГРАДИНА ОРИГАНО 40Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KAШA LINO 190GR OVOШJE SO ORIZ"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЛИНО ОВОШЈЕ СО ИНТЕГ. ЖИТАРИЦИ 190ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КАШИЧКА ЛИНО ОВОШЈЕ СО ОРИЗ 190Г"
+   }
+  ],
+  "same_product": false,
+  "why": "variant: fruit with rice vs fruit with whole grains",
+  "odd_one_out": "Ramstore"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SUVO GROZJE FRUITS 100GR POLUBELO BAKO"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ГРОЗЈЕ БАКО ПОЛУБЕЛО СУВО 100ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "МОРАНДО ХРАНА ЗА КУЧЕ ПИЛЕШ/МИСИР.405ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ХР.ЗА КУЧИЊА МОРАНДО ПИЛ/МИСИР. 405Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SUPA MAGI KREM SO PEЧURKI 57 GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАГИ КРЕМ СУПА ОД ШАМПИЊОНИ 57ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КРЕМ СУПА МАГИ СО ПЕЧУРКИ 57Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SOK FRUKTAL 200ML DVOJNI C ACE"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРУКТАЛ ДВОЈНО Ц АЦЕ 0.2Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЈАЛОК ФРУКТАЛ ДВОЈНО Ц АЦЕ 0.2Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "BISKVITI MARIA BEZ GLUTEN 125GR DR.ШER"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "МАРИЈА БИСКВИТИ БЕЗ ГЛУТЕН 125 ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "БУМ БОКС СМУТИ ЈАБОЛКО БАНАНА МАЛИНА КАПИНА 200 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СМУТИ БУМ БОКС ЈАБОЛКО, БАНАНА, МАЛИНА, КАПИНА 200Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ТУК КРЕКЕР СИРЕЊЕ 100 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КРЕКЕРИ ТУК СИРЕЊЕ 100Г МОНДЕЛЕЗ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ВЕГЕТА МАЕСТРО БОСИЛЕК СУШЕН СО ПОСИПАЧ 14ГР."
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЗАЧИН ВЕГЕТА БОСИЛЕК СУШЕН 14Г СТАКЛО"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧOKOLADO NAJLEPШE ЖEQE MINI 150GR MLEKO"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "НАЈЛЕПШЕ ЖЕЉЕ МИНИ МЛЕЧНИ ЧОКОЛАДЦА 150Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED NESKVIK MULTIPAK 9*43ML"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НЕСКВИК СЛАДОЛЕД МУЛТИПАК 9X43МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД НЕСКВИК ЗА ДЕЦА СО ПРИРОДНА АРОМА 9Х43МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ШAMPON VOШ&GO 675ML KAMILICA"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ШАМПОН ВОШ ЕНД ГО КАМИЛИЦА 675МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GEL MERIKS 3.96L GORSKA SVEЖINA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "МЕРИКС ТЕЧЕН ДЕТЕРГЕНТ ШУМСКА СВЕЖИНА 3,96Л 88ПЕРЕ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДЕТЕРГЕНТ МЕРИКС ГЕЛ ГОРСКА СВЕЖИНА 3.96Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED OREO SENDVIЧ 4*110ML MULTIPAK"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ОРЕО СЛАДОЛЕД СЕНДВИЧ МУЛТИПАК 4*110МЛ"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД ОРЕО СЕНДВИЧ МУЛТИПАК 4Х110МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ФРАНКА ГОВЕДСКА ПРШУТА СЛАЈС 100Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПРШУТ ФРАНКА ГОВЕДСКИ СЛАЈС 100ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "РЕС КОМ МЕД ЛИВАДСКИ 720Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МЕД РЕСКО ЛИВАДСКИ 720Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SOK NEKTAR LAJF 1L ANANAS 70%"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "НЕКТАР ЛАЈФ ПРЕМИУМ АНАНАС 1Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ПИЈАЛАК НЕКТАР ФЕМИЛИ АНАНАС 1Л"
+   }
+  ],
+  "same_product": false,
+  "why": "different line of the same maker: Life vs Family nectar",
+  "odd_one_out": "Vero"
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "SLADOLED MARS  6H40GR MULTIPAK"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "СЛАДОЛЕД МАРС МУЛТИПАК 6Х40ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "OCET VINSKI 1L CRVENO GROZJE 6%BRILIJANT"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БРИЛИЈАНТ ВИНСКИ ОЦЕТ ОД ЦРВЕНО ГРОЗЈЕ 6% 1Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MASLINOVO MASLO BRILIJANT EV 0.75L"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БРИЛИЈАНТ МАСЛИНОВО МАСЛО ЕКСТРА ВИРЏИН0.750Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МАСЛИНОВО МАСЛО ЕКСТРА ВИРЏИН БРИЛИЈАНТ 750МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MASLO BRILIJANT 1L"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "БРИЛИЈАНТ СОНЧОГЛЕДОВО МАСЛО 1Л"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "МАСЛО БРИЛИЈАНТ 1Л"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МАСЛО СОНЧОГЛЕДОВО БРИЛИЈАНТ 1Л"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ШAMPON GLIS 400ml SPLIT I MIRAKLE"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ШАМПОН ГЛИС СПЛИТ ЕНД МИРАКЛ 400МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "MASKA GLIS 400ml 4vo1 ШAJN"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "МАСКА ГЛИС ЗА КОСА ШАЈН 4ВО1 400МЛ"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIO 130GR CRVENA PIPERKA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИО ЧИПС ЦРВЕНА ПИПЕРКА 130 ГР"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ЧИПС ПИПЕРКА ЧИО 130ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО ЦРВЕНА ПИПЕРКА 130Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIO 130GR KREM + KROMID"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИО ЧИПС ПАВЛАКА И КРОМИД 130 ГР"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ЧИПС ПАВЛАКА И КРОМИД ЧИО 130ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО ПАВЛАКА И КРОМИД 130Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИО ЧИПС КЕЧАП 80 ГР"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ЧИПС ЧИО РЕДИ КЕЧАП 80ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО КЕЧАП 80Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIO 80GR CRVENA PIPERKA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЧИО ЧИПС ЦРВЕНА ПИПЕРКА 80 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО ЦРВЕНА ПИПЕРКА 80Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIO 120GR KREM+ZAЧIN"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО ПАВЛАКА И БИЛКИ 120ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧIPS ЧIO 120GR KREM+PIPERKA"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ЧИПС ЧИО КРЕМАСТА ПИПЕРКА 120ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "DVOPEK ELIT SO SUSAM 160 GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛИТ ДВОПЕК СО СУСАМ 160Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДВОПЕК ЕЛИТЕ СУСАМ 160ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "DVOPEK ELIT SO SUSAM I PROSO 160 GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛИТ ДВОПЕК СО СУСАМ И ПРОСО 160Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДВОПЕК ЕЛИТЕ СУСАМ-ПРОСО 160ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "DVOPEK ELIT 250g ЖITO LUKS"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛИТ ДВОПЕК 250Г"
+   },
+   {
+    "chain": "KAM",
+    "raw_string": "ДВОПЕК ПЧЕНИЧЕН ЕЛИТ 250Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДВОПЕК ЕЛИТ 250Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "DVOPEK ELIT 125G ЖITO LUKS"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛИТЕ ДВОПЕК ПЧЕНИЧЕН 125Г"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ДВОПЕК ЕЛИТ 125Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПЕЛИТО КИКИРИКИ СО ОРИГАНО 110 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КИКИРИКИ ПЕЛИТО СО ОРИГАНО 110ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "KIKIRIKI BARBEKJU/110GR PELITO"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПЕЛИТО КИКИРИКИ БАРБЕКЈУ 110 ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПЕЛИТО КИКИРИКИ ПЕЧЕНИ И СОЛЕНИ 150 ГР"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "КИКИРИКИ ПЕЛИТО ПЕЧЕНИ И СОЛЕНИ 150ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "LOV KOCKI OVES/MALINA/BADEM 70GR PELITO"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ПЕЛИТО ЛАВ КОЦКИ ОВЕС МАЛИНИ БАДЕМ 70 ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "ЧOKOLADO TEMNO BADEM 85g ELIT"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛИТ ТЕМНО ЧОКОЛАДО БАДЕМ 85ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GRICKI ELEFANT 70GR DOMAT I BILKI"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛЕФАНТ КРЕКЕР СО ДОМАТ И ТРЕВКИ 70Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GRICKI ELEFANT TVIST SO KAR.KROMID 80 GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛЕФАНТ КРЕКЕР ТВИСТ КАРАМЕЛ. КРОМИД 80 ГР"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GRICKI ELEFANT SO DOMAT I KIM 80 GR"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛЕФАНТ КРЕКЕР ТВИСТ ДОМАТИ И КИМ 80 ГР."
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "Spar",
+    "raw_string": "GRICKI ELEFANT 80GR SO MIKS OD SEMIWA"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "ЕЛЕФАНТ КРЕКЕР СО МИКС СЕМИЊА 80Г"
+   }
+  ],
+  "same_product": true
+ },
+ {
+  "listings": [
+   {
+    "chain": "KAM",
+    "raw_string": "ГРАШОК ПОСЕН КАРНЕКС 400ГР"
+   },
+   {
+    "chain": "Ramstore",
+    "raw_string": "КАРНЕКС ГРАВ ПОСЕН 400 ГР"
+   },
+   {
+    "chain": "Spar",
+    "raw_string": "GOTOVO JADEWE GRAV POSEN 400GR KARNEKS"
+   },
+   {
+    "chain": "Vero",
+    "raw_string": "ГРАВ КАРНЕКС ПОСЕН 400ГР"
+   }
+  ],
+  "same_product": false,
+  "why": "lean peas (грашок) vs lean beans (грав)",
+  "odd_one_out": "KAM"
+ }
+]
