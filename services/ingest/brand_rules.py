@@ -137,3 +137,45 @@ def is_blocked_brand_name(name: str | None) -> bool:
         _blocked = {_norm(l) for l in lines if l.strip() and not l.startswith("#")}
     n = _norm(name)
     return len(n.replace(" ", "")) <= 1 or n in _blocked
+
+
+# --- what may be cached in brand_aliases -------------------------------------
+# A brand_aliases row is a GLOBAL rule: any later listing whose extracted brand
+# text matches it gets that brand with no model look. On 2026-10-01 the daily
+# quality report found 104 such rules made from answers that were right for
+# the one listing they came from but wrong as a rule: "GR" -> Golden Rose (a
+# Spar lipstick abbreviation; "GR" is also grams), "ВОДА" -> Водавода,
+# "ALOE VERA" -> Garnier, "Bejk" -> 7Days. 85 were removed. Only text that
+# spells the brand's own name is cached now; anything else is still matched
+# by the model every time, just not remembered.
+
+ALIAS_SPELLING_MIN_RATIO = 80
+ALIAS_MIN_KEY_LEN = 3
+
+
+def brand_name_key(text: str) -> str:
+    """Script- and spelling-insensitive brand key: transliterate, then c->k,
+    w->v, x->ks, so "Кока Кола" and "Coca-Cola" both become "kokakola"."""
+    from categorize import _script_normalize
+    return _script_normalize(text).replace("c", "k").replace("w", "v").replace("x", "ks").replace(" ", "")
+
+
+def is_alias_spelling(raw_text: str, brand_names: list[str | None]) -> bool:
+    """True when raw_text spells one of the brand's names ("ZOTT DOO" for
+    Zott, "Кока Кола" for Coca-Cola). A bare part of the name ("ЕКСКЛУЗИВ"
+    for Чоко Ексклузив, "ВОДА" for Водавода) is not a spelling."""
+    from rapidfuzz import fuzz
+    key = brand_name_key(raw_text)
+    names = [brand_name_key(n) for n in brand_names if n]
+    return any(n and (n in key or fuzz.ratio(key, n) >= ALIAS_SPELLING_MIN_RATIO) for n in names)
+
+
+def is_cacheable_alias(conn, raw_text: str, brand_id: str) -> bool:
+    """Whether raw_text -> brand_id may be stored as a global brand_aliases
+    rule. Codes of 1-2 characters never are, nor is text that doesn't spell
+    the brand's own name."""
+    if len(brand_name_key(raw_text)) < ALIAS_MIN_KEY_LEN:
+        return False
+    row = conn.execute("select canonical_name, canonical_name_en from brands where id = %s",
+                       (brand_id,)).fetchone()
+    return bool(row) and is_alias_spelling(raw_text, list(row))

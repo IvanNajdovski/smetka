@@ -3993,6 +3993,28 @@ Decisions worth knowing:
   those are non-food gold in food categories, 4 are plain mismatches.
 - **c04** strips only plural endings plus the feminine "а", not "о"/"е",
   so "Слатки" (sweets) and "Слатко" (jam) aren't reported as duplicates.
+
+**Brand alias cache only stores spellings (2026-10-01).** b13 found 104
+aliases like "GR" -> Golden Rose, "ВОДА" -> Водавода, "ALOE VERA" -> Garnier,
+"Bejk" -> 7Days. Each was right for the listing it came from: the model
+matched it with that product in front of it. But `brand_aliases` is a
+global rule with no chain or product context, so `known_brand_id()` then
+gave that brand to every later listing with the same text, without asking
+the model. 85 were removed (log
+`data/logs/brand_aliases_removed_generic_20261001.json`). 19 were kept on
+purpose: SL/СЛ, VITAM., Перут., DR.Š, H$Š, MAČ/FJUЖN and the Disney
+characters, so b13 sits at 19.
+
+`write_brand_alias()` now calls `brand_rules.is_cacheable_alias()`. It
+caches only text that spells the brand's own name, using the same
+`is_alias_spelling()` that b13 uses, and never 1-2 character codes. Anything
+else is still matched by the model on every run, just not remembered.
+Reviewed scripts that write aliases on purpose (`brand_fix_ops.py`,
+`brand_cleanup/`) don't go through this check. Of the 11,407 aliases left,
+777 wouldn't pass today. Many are fine product lines ("Ред Лабел" -> Johnnie
+Walker) or spellings the ratio misses ("Čibo" -> Tchibo), but some look
+wrong ("Ема" -> Ева, "ШТИП" -> Млекара Штип). They're untouched; b13 only
+flags those that show up across 3+ other brands.
 - **b13** treats an alias as a spelling of its brand only if it contains the
   brand's name or is within `ALIAS_SPELLING_MIN_RATIO`. A bare part of the
   name ("ЕКСКЛУЗИВ" for Чоко Ексклузив, "БОБ" for SpongeBob) is exactly the

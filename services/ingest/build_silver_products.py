@@ -77,7 +77,7 @@ import argparse
 import hashlib
 
 import db
-from brand_rules import apply_brand_rules, is_blocked_brand_name
+from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
 from build_catalog import (
     _EXTRACT_SYSTEM_PROMPT,
     _PACKAGING_LABEL_MK,
@@ -442,6 +442,12 @@ def resolve_brand_id(conn, canonical_name: str, canonical_name_en: str | None = 
 
 
 def write_brand_alias(conn, brand_id: str, raw_text: str, staging: bool = False) -> None:
+    """Cache raw_text -> brand_id, but only when raw_text spells the brand's
+    own name (brand_rules.is_cacheable_alias). Short codes and partial words
+    ("GR", "ВОДА", "ALOE VERA") are matched by the model each time instead:
+    the cache has no chain or product context, so they mis-brand other rows."""
+    if not is_cacheable_alias(conn, raw_text, brand_id):
+        return
     table = "brand_aliases_staging" if staging else "brand_aliases"
     with conn.cursor() as cur:
         cur.execute(

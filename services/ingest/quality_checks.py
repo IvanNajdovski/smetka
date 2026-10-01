@@ -29,13 +29,12 @@ from pathlib import Path
 from typing import Callable
 
 from psycopg.rows import dict_row
-from rapidfuzz import fuzz
 
 import db
 from audit_silver_products import is_grounded
-from brand_rules import is_blocked_brand_name
+from brand_rules import brand_name_key, is_alias_spelling, is_blocked_brand_name
 from build_gold_products import _same_listing
-from categorize import _script_normalize, out_of_scope_main_ids
+from categorize import out_of_scope_main_ids
 from normalize import parse_size
 from rebuild_silver_names import stale_ids
 
@@ -49,7 +48,6 @@ MAX_CATEGORY_DEPTH = 2
 GENERIC_ALIAS_MIN_OTHER_BRANDS = 3
 # check 13: an alias this close to its brand's name (after transliteration)
 # is just a spelling of it ("Nutela" / "Nutella"), never generic
-ALIAS_SPELLING_MIN_RATIO = 80
 # check 26: max/min of member chains' prices above this is suspicious. On the
 # fixture: >1.5x 366, >2x 99, >2.5x 23, >3x 11 of 4,396 compared products;
 # 2x keeps the list readable and still catches deposit-only prices (5 ден
@@ -104,7 +102,7 @@ def _name_key(text: str) -> str:
     """Script- and spelling-insensitive brand key, as in the brand_cleanup/
     CLAUDE.md section: transliterate, then c->k, w->v, x->ks, so "Кока Кола"
     and "Coca-Cola" both become "kokakola"."""
-    return _script_normalize(text).replace("c", "k").replace("w", "v").replace("x", "ks").replace(" ", "")
+    return brand_name_key(text)
 
 
 def _words(text: str) -> list[str]:
@@ -323,11 +321,10 @@ def b13_generic_aliases(conn):
         select a.id, a.raw_text, a.brand_id::text as brand_id, b.canonical_name, b.canonical_name_en
         from brand_aliases a join brands b on b.id = a.brand_id order by a.raw_text
     """):
-        key = _name_key(a["raw_text"])
-        names = [_name_key(n) for n in (a["canonical_name"], a["canonical_name_en"]) if n]
         # "ZOTT DOO" spells Zott; a bare part of the name ("ЕКСКЛУЗИВ" for
-        # Чоко Ексклузив, "БОБ" for SpongeBob) doesn't, it's the risky kind
-        if not key or any(n and (n in key or fuzz.ratio(key, n) >= ALIAS_SPELLING_MIN_RATIO) for n in names):
+        # Чоко Ексклузив, "БОБ" for SpongeBob) doesn't, it's the risky kind.
+        # Same rule write_brand_alias uses to decide what may be cached.
+        if not _name_key(a["raw_text"]) or is_alias_spelling(a["raw_text"], [a["canonical_name"], a["canonical_name_en"]]):
             continue
         phrase = _words(a["raw_text"])
         if not phrase:
