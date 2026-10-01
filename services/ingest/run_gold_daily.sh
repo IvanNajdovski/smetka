@@ -3,7 +3,8 @@
 # cron at 09:07, after Gemini's free quota resets at 09:00:
 #   1. sync: match unmatched silver rows into gold. It stops itself on quota
 #      429s and never blind-creates after an abort.
-#   2. cross-chain-merge, only when sync finished all its requests.
+#   2. cross-chain-merge, then multi-chain-merge (gold products whose chain
+#      sets don't overlap), only when sync finished all its requests.
 #   3. Deterministic cleanups: split variants, then split bad groups (both
 #      skip anything a person approved), then sync gold brands from members.
 #   4. Read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
@@ -24,6 +25,8 @@ cd "$ROOT/services/ingest" || exit 1
   if ! grep -q "aborting rest of the run" <<<"$SYNC_LOG_TAIL"; then
     echo "=== cross-chain-merge $(date -Is)"
     uv run python build_gold_products.py cross-chain-merge --provider gemini
+    echo "=== multi-chain-merge $(date -Is)"
+    uv run python build_gold_products.py multi-chain-merge --provider gemini
   else
     echo "=== sync aborted on quota — skipping cross-chain-merge today"
   fi

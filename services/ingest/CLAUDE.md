@@ -4076,3 +4076,56 @@ clean rows that must not, plus runner/report tests.
 - **Croatian decimal comma.** `parse_hr._num` read "0,9" as 9. Every comma
   number in the HR files is a decimal, and 8,816 Lidl anchor prices were
   10× too high. Fixed, and the archive was re-parsed.
+
+## `multi-chain-merge` — gold products that already span chains, 2026-10-01
+
+**The gap.** `cross-chain-merge` only considers single-chain gold products
+(`single_chain_gold_products()`). Once two chains share a product, say Vero
++ Ramstore, it can never join KAM's or Spar's product for the same thing,
+and two partial groups never merge. A check that day found 442 KAM branded
+products with a same-brand, same-size twin at all three other chains, and
+for 151 of them those twins were already matched, into different gold
+products (Brilijant sunflower oil 1 L, Gliss Oil Nutritive 400 ml, Chio
+paprika chips 130 g, Elit rye rusks 180 g). Only 12 products spanned all
+four chains.
+
+**The pass.** `build_gold_products.py multi-chain-merge [--provider] [--like]
+[--limit N] [--dry-run]` merges gold products whose chain sets don't overlap
+({kam, spar} + {vero, ramstore}, or {kam} + {vero, ramstore}) and leaves
+the rest alone. It adds no parallel merge path:
+- **Candidates**: `gold_products_with_chains()` (every in-scope gold product
+  with at least one member, same out-of-scope filter as
+  `single_chain_gold_products()`, plus its chain set and every `[chain] raw`
+  listing), blocked by `group_merge_candidates(require_brand=True,
+  brand_key=_family)`: category + unit type + size + package size + brand
+  **family** (`coalesce(manufacturer_id, id)`). Brandless products are never
+  candidates. `multi_chain_groups()` then drops any product with no
+  chain-disjoint partner in its block, so a product that shares a chain with
+  everything else is never sent to the model.
+- **Judgment**: `pack_merge_groups`, the provider call and
+  `parse_merge_response` are the existing ones. The prompt is
+  `_MERGE_SYSTEM_PROMPT` plus a paragraph saying products may list several
+  chains and only chain-disjoint products can merge; `build_multi_merge_prompt`
+  shows each product's chain count and every raw listing with its chain.
+- **Applying**: `apply_multi_chain_merge()` keeps the product with the most
+  chains (not necessarily the model's `keep_id`), re-reads chain sets from the
+  database (earlier merges in the same request change them), skips anything
+  whose chains overlap the keeper's, and calls `apply_gold_merge()` one
+  product at a time, so `rejected_pair` and `_fits_existing` still apply.
+- **Safety**: stops after 2 consecutive 429s (or 5 consecutive failures),
+  commits per request, and writes
+  `data/logs/multi_chain_merge_<timestamp>.json` with each merge's
+  before/after listings. `--dry-run` prints the first 3 prompts and makes no
+  calls.
+- `run_gold_daily.sh` runs it right after `cross-chain-merge`, under the
+  same "sync finished" condition.
+
+**Limit worth knowing.** `_fits_existing` only refuses a *same-chain*
+different listing. Two products on **disjoint** chains that are different
+variants of the same brand and size (Nivea plain vs Deep Men) look identical
+to the guard; only the model and the prompt's variant rules stop them. Run
+`--dry-run` and a small `--like`/`--limit` pass first, and review the log.
+
+Tests: `tests/test_multi_chain_merge.py` (fake caller, no network). It creates
+`gold_merge_candidates`/`gold_merge_candidate_members` itself because the
+drizzle migrations don't (see "Price outliers and rejected pairs").
