@@ -245,7 +245,7 @@ Added 2026-08-31 — implements root `CLAUDE.md`'s Build order step 1
 (`{ qrPayloadBase64: string; ocrLines: string[] }`).
 
 **On-device OCR + QR-scan, server-side parsing** — deliberate split, not
-just "OCR is easier on-device": the mobile app (not yet built) does zero
+just "OCR is easier on-device": the mobile app (`apps/mobile`) does zero
 structured parsing, it ships raw recognized text lines and the raw QR
 bytes (base64, since `docs/receipt-format.md`'s QR payload has trailing
 non-UTF8 bytes and must be read as bytes, not a decoded string). All
@@ -294,6 +294,67 @@ same separation of concerns as the rest of this repo. `products.barcode`
 `chainSku`, never populated from receipts (MK receipts don't print a
 barcode); the intended source is matching against `services/ingest`'s
 RS-sourced data, which has 100% real EAN coverage.
+
+**Read endpoints (added 2026-10-01, for `apps/mobile`)**, all JWT-guarded
+and scoped to the caller:
+
+- `GET /receipts?limit=&offset=` → `IReceiptPage` (`items`, `limit`,
+  `offset`, `hasMore`). Newest `purchasedAt` first; query validated by
+  `@smetka/validation`'s `listReceiptsQuerySchema` (limit 1–100, default
+  20). Fetches `limit + 1` rows to know `hasMore` without a count query.
+  Each item is an `IReceiptSummary`: the receipt plus `storeName`/
+  `chainName` when `storeId` resolved, and `lineCount`.
+- `GET /receipts/:id` → `IReceiptWithLines` (lines carry the gold
+  product's `canonicalName` as `productName` when matched). 404 for a
+  receipt that isn't the caller's, same as a missing one. **Line order
+  isn't guaranteed to match the printed order** — `receipt_lines` has no
+  position column; add one if the UI ever needs the exact printed order.
+- `GET /receipts/spending` → `ISpendingSummary`: last 12 months
+  (`YYYY-MM`, grouped in the DB session's time zone) and top 10 products
+  by spend. **`ok` receipts only** — a `total_mismatch`/`manual` receipt
+  is never counted as spending. Lines without a gold match are grouped by
+  `rawString`. Declared before `:id` in the controller so `spending`
+  isn't parsed as an id.
+
+Every receipt route (upload included) maps rows through
+`receipt-mappers.helpers.ts` so responses match `@smetka/shared-types`:
+`numeric` columns become numbers, timestamps ISO strings (postgres-js
+returns numerics as strings). The upload used to return the raw row.
+
+**Upload fixes found 2026-10-01**, while wiring the mobile retake flow:
+
+- **`POST /receipts` rejected every upload with 400** ("Required,
+  Required") since it was written. A method-level
+  `@UsePipes(new ZodValidationPipe(...))` runs on *every* parameter,
+  including the `@CurrentUser()` custom decorator, so the user object was
+  validated against `uploadReceiptSchema`. Found by actually calling the
+  route (it had only ever been unit-tested at the parser level). Fixed by
+  putting the pipe on `@Body(...)`, the way catalog-admin already does.
+  **Don't combine a method-level `@UsePipes` with `@CurrentUser()`** —
+  attach the pipe to the `@Body()`/`@Query()` parameter instead.
+- **A retake was impossible.** The dedup check returned the existing row
+  for any re-upload, so after a `total_mismatch` the user could never
+  replace it. Now: an existing `ok` receipt is returned as before; an
+  existing non-`ok` receipt of the same user is deleted (with its lines)
+  and replaced inside the insert transaction.
+- **Another account's receipt leaked.** The dedup key
+  `(deviceSerial, receiptNumber)` is global, and a second user scanning the
+  same paper got the first user's row back. Now 409.
+- **`userProductStats` only counts `ok` receipts.** It used to recompute
+  for any status, so a mismatched receipt plus its retake would have
+  double-counted.
+
+Tests: `receipts.service.spec.ts` covers list/get/spending/upload with a
+fake Drizzle builder (no DB). The SQL was also run against a throwaway
+local Postgres 16 created with `drizzle-kit push` from `schema.ts`, with
+synthetic receipts (register → upload mismatch → retake → list/detail/
+spending, a second user for 404/409). **Not tested against real receipt
+data.** Note that a fresh `pnpm db:migrate` does NOT reproduce
+`schema.ts`: the 2026-09-19 gold cutover below was applied by push/hand
+SQL and never committed as a migration, so the migrated DB still has
+`receipt_lines.product_id` and no `gold_product_id` — every receipt query
+fails there. Use `db:push` (or write the missing migration) for a new
+database.
 
 ### Watchlist (`src/modules/watchlist`)
 

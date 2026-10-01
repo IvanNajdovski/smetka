@@ -6,9 +6,10 @@ and "React component structure") — follow it rather than inventing a
 different shape, so the convention doesn't have to be re-learned per project.
 `apps/web` now has a real `components/` tree (auth/login, the admin
 merge-review UI added 2026-09-02, and the admin catalog-browser UI added
-the same day); `apps/mobile` is still just the scaffold's demo screen. Keep
-this file updated per the root `CLAUDE.md`'s clause if the convention
-changes as more real components get built.
+the same day); `apps/mobile` got its own tree on 2026-10-01 (auth, receipt
+capture, receipts, spending — see "`apps/mobile`" below). Keep this file
+updated per the root `CLAUDE.md`'s clause if the convention changes as more
+real components get built.
 
 ## Component file organization
 
@@ -50,11 +51,10 @@ closest-but-wrong bucket — add a new top-level kind-folder for it.
 Each component lives in its own kebab-case folder named after the component,
 holding only that component's own files, split by role:
 
-- Component: `<kebab-name>.component.tsx` (`apps/web`) — Next.js App Router
-  page/layout files (`page.tsx`, `layout.tsx`) are the one exception, since
-  the framework requires those exact filenames. `apps/mobile` doesn't use
-  file-based routing yet, so its components should follow the same
-  `<kebab-name>.component.tsx` shape once they exist.
+- Component: `<kebab-name>.component.tsx` — Next.js App Router page/layout
+  files (`page.tsx`, `layout.tsx`) and Expo Router route files in
+  `apps/mobile/src/app/` (`_layout.tsx`, `login.tsx`, `[id].tsx`, ...) are
+  the exceptions, since each framework requires its own filenames.
 - Types: `<kebab-name>.types.ts`
 - Helpers: `<kebab-name>.helpers.ts`, or `.helpers.tsx` if a helper itself
   returns JSX
@@ -80,8 +80,9 @@ same-bucket sibling imports stay relative.
 
 Components are declared as `const` arrow functions, not `function`
 declarations — `export const CtaButton = ({ label }: ICtaButtonProps) => { ... };`.
-Always named exports, never `export default` — the one exception is Next.js
-App Router files, which the framework requires to default-export.
+Always named exports, never `export default` — the exceptions are Next.js
+App Router files and Expo Router route files, which the frameworks require
+to default-export (declare the `const` arrow, then `export default` it).
 
 Inside every function component, declare hooks/values in this order, top to
 bottom. Don't interleave sections (no `useState` appearing after a
@@ -117,10 +118,13 @@ needs a real form — extend the `Base*` set before reaching for a new one-off
 input, and keep new form fields going through a `Form*` wrapper rather than
 using a `Base*` primitive directly in a form.
 
-`apps/mobile` has no equivalent decision yet — React Native has no Headless
-UI. When the first real form gets built there, make a deliberate choice
-(document it here) rather than defaulting to whatever the first tutorial
-found suggests.
+`apps/mobile` (decided 2026-10-01, with its first forms): the same
+two-layer split, built on React Native's core `TextInput` — no headless or
+form library. `components/inputs/base-input` is the styled `TextInput`,
+`components/inputs/form-field` adds the visible label and error text, and
+forms only use `FormField`. Fields carry a label instead of a placeholder
+(a placeholder color would need a raw color value, see
+`.claude/rules/theming.md`).
 
 **One deliberate exception so far**: `components/inputs/category-select`
 (the admin catalog UI's main→sub category picker, added 2026-09-02) is a
@@ -140,3 +144,19 @@ rather than ad hoc `useState<boolean>` + inline `<Modal>` per trigger: a
 single `ModalRenderer` that `switch`es on the active type and lazy-loads
 each modal component. See preprop's root `CLAUDE.md`, "`components/modals/`
 — the modal registry" section, for the exact file layout.
+
+## `apps/mobile`
+
+Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
+`indicators`, `cards`, `providers`), plus one new kind:
+
+- `components/steps/` — one full-screen step of a multi-step flow, driven
+  by a parent screen's state machine (added 2026-10-01 for the receipt
+  capture flow: `qr-scan-step`, `photo-step`, `review-step`,
+  `result-step`, switched on by `app/capture.tsx` from
+  `hooks/use-capture-flow`). Not a form (no schema submit) and not a
+  layout (it doesn't wrap other screens).
+
+`components/layouts/` also holds the navigation pieces: `root-navigator`
+(the `Stack.Protected` auth gate), `app-tab-bar` (custom tab bar) and
+`camera-permission-gate`. Imports use the `@/` alias, same as `apps/web`.
