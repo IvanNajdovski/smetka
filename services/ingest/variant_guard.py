@@ -93,10 +93,13 @@ GROUPS: dict[str, list[tuple[str, ...]]] = {
 }
 
 
-# Juice strength: "50%" vs "100%" fruit are different products. Any explicit
-# percentage counts (fat and cocoa percentages differ the same way); one
-# side not stating one is not a conflict.
+# Strength percentages: "50%" vs "100%" fruit juice, 40% vs 50% rakija are
+# different products. Chains report the same product loosely (vermouth 14.9
+# vs 15, yogurt fat 3.2 vs 3.5, 0.1 vs 0, beer 4.5 vs 4.9), so two listings
+# conflict only when every value on one side is at least 2 points away from
+# every value on the other. One side not stating a percentage is no conflict.
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
+_PERCENT_GAP = 200  # hundredths of a point
 
 
 def percent_values(raw: str) -> frozenset[int]:
@@ -118,7 +121,14 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
 
 
 def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> list[str]:
-    return [g for g in a.keys() & b.keys() if a[g] - b[g] and b[g] - a[g]]
+    out = []
+    for g in a.keys() & b.keys():
+        if g == "percent":
+            if all(abs(x - y) >= _PERCENT_GAP for x in a[g] for y in b[g]):
+                out.append(g)
+        elif a[g] - b[g] and b[g] - a[g]:
+            out.append(g)
+    return out
 
 
 def variant_conflict(a: str, b: str) -> bool:
@@ -168,6 +178,7 @@ class Listing:
     raw: str
     brand_id: str | None = None
     brand_names: tuple[str, ...] = ()
+    maker_level: bool = False
 
 
 def _name_tokens(names: Sequence[str | None]) -> set[str]:
@@ -225,9 +236,14 @@ def brands_conflict(a: Listing, b: Listing) -> bool:
     not by themselves a conflict. They are when NEITHER listing's text
     mentions the other's brand: Vero's text names Čipsi, so it is the same
     product; "TEREA" and "ХЕЕТС" (or Life and Family) name only their own.
-    Callers apply this inside one brand family; different families are
-    refused earlier."""
+    A maker-level brand (its name is its manufacturer's: Podravka, Bimilk,
+    Vindija) never conflicts with a sibling line: chains file Dolcela
+    pudding under Podravka at Spar and under Dolcela at Ramstore without
+    either text naming the other. Callers apply this inside one brand
+    family; different families are refused earlier."""
     if not a.brand_id or not b.brand_id or a.brand_id == b.brand_id:
+        return False
+    if a.maker_level or b.maker_level:
         return False
     return not (mentions_brand(a.raw, b.brand_names) or mentions_brand(b.raw, a.brand_names))
 
@@ -263,3 +279,10 @@ def split_cross_chain(listings: Sequence[Listing]) -> list[list[int]]:
         for grp in split_variant_conflicts([(listings[i].chain_id, listings[i].raw) for i in part]):
             out.append([part[k] for k in grp])
     return sorted(out, key=lambda g: (-len({listings[i].chain_id for i in g}), -len(g), min(g)))
+
+
+def is_maker_level(brand_names: Sequence[str | None], manufacturer_names: Sequence[str | None]) -> bool:
+    """A brand is the maker's own when one of its names equals the
+    manufacturer's, compared after script folding."""
+    norm = lambda ns: {re.sub(r"[^0-9a-z]", "", fold(n or "")) for n in ns} - {""}
+    return bool(norm(brand_names) & norm(manufacturer_names))

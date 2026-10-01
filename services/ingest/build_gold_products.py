@@ -564,19 +564,25 @@ _BRAND_FAMILY: dict[str, str] = {}
 # brand id -> every name it goes by (canonical, English, aliases), for the
 # cross-chain brand-line rule (variant_guard.brands_conflict)
 _BRAND_NAMES: dict[str, tuple[str, ...]] = {}
+# brand ids whose name is their manufacturer's (see variant_guard.brands_conflict)
+_MAKER_LEVEL: set[str] = set()
 
 
 def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
     _BRAND_NAMES.clear()
-    for bid, fam, names in conn.execute(
+    _MAKER_LEVEL.clear()
+    for bid, fam, names, maker_names in conn.execute(
         """select b.id::text, coalesce(b.manufacturer_id, b.id)::text,
                   array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
-                  coalesce((select array_agg(a.raw_text) from brand_aliases a where a.brand_id = b.id), '{}')
-           from brands b"""
+                  coalesce((select array_agg(a.raw_text) from brand_aliases a where a.brand_id = b.id), '{}'),
+                  array_remove(array[m.name, m.name_en], null)
+           from brands b left join manufacturers m on m.id = b.manufacturer_id"""
     ):
         _BRAND_FAMILY[bid] = fam
         _BRAND_NAMES[bid] = tuple(names)
+        if variant_guard.is_maker_level(names[:2], maker_names):
+            _MAKER_LEVEL.add(bid)
     _CHAIN_NAME.clear()
     for cid, name in conn.execute("select id::text, name from chains"):
         _CHAIN_NAME[cid] = name
@@ -636,7 +642,8 @@ def _family(brand_id: str | None) -> str | None:
 
 
 def _listing(i: SilverItem) -> variant_guard.Listing:
-    return variant_guard.Listing(i.chain_id, i.raw_string, i.brand_id, _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else ())
+    return variant_guard.Listing(i.chain_id, i.raw_string, i.brand_id,
+                                  _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else (), i.brand_id in _MAKER_LEVEL)
 
 
 def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:

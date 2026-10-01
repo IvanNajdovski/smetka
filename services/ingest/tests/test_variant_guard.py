@@ -25,6 +25,11 @@ IMPOSSIBLE = {
                          "Milka-Oreo vs Oreo is a product-line difference only a catalog knows",
     "ЖILETE FUЖN DRШKA SO DVE REZERVI": "Vero's 'ЖИЛЕТЕ ПРОГЛАЈД ФЈУЖН' names Gillette, and ProGlide vs plain Fusion "
                                          "is a word one side lacks (Vero names both lines)",
+    "ЈОГУРТ ВЕМИЛК 2.8% 180ГР": "Vemilk vs Bimilk: Bimilk is maker-level, which never conflicts with a sibling line "
+                                "(needed for Dolcela/Podravka, Bitolsko/Bimilk, Cekin/Vindija); no text tells them apart",
+    "СОС ДЕЛИШ ШУМАДИЈСКИ ЗА СКАРА 250ГР": "Delish vs Gurman (maker-level), same trade-off as Vemilk",
+    "ДЕТСКА ХР. БЕБИВИТА БАНАНА И КАКАО 190ГР": "Bebivita vs HiPP (maker-level), same trade-off as Vemilk",
+    "КОРНФЛЕКС ВИТАЛИА БЕЗ ШЕЌЕР ГО НУТРИ 250Г": "Go Nutri vs Vitalia (maker-level), same trade-off as Vemilk",
     "ДЕО СПРЕЈ БИЈУ ФЕРИ СИКРЕТ 150МЛ": "right merge refused: brands 'Бију' and 'Б.У.' are one brand spelled two "
                                         "ways, neither text names the other's spelling (a brand-alias gap)",
 }
@@ -41,7 +46,9 @@ def _split(case):
     from the first review have no brand fields and exercise the variant rule
     alone."""
     listings = [vg.Listing(l["chain"], l["raw_string"], l.get("brand"),
-                           tuple(n for n in (l.get("brand"), l.get("brand_en")) if n)) for l in case["listings"]]
+                           tuple(n for n in (l.get("brand"), l.get("brand_en")) if n),
+                           vg.is_maker_level([l.get("brand"), l.get("brand_en")], [l.get("manufacturer")]))
+                for l in case["listings"]]
     family = [(l.get("manufacturer") or l.get("brand")) for l in case["listings"]]
     fams: dict[str, list[int]] = {}
     rest = []
@@ -57,7 +64,7 @@ def _split(case):
 
 
 def test_fixture_counts():
-    assert (len(CASES), len(WRONG), len(RIGHT)) == (158, 24, 134)
+    assert (len(CASES), len(WRONG), len(RIGHT)) == (185, 30, 155)
 
 
 def _marked(cases):
@@ -95,6 +102,8 @@ def _l(raw, brand, *names, chain="x"):
     (_l("ЦИГАРИ ХЕЕТС СИЕНА", "heets", "Heets"), _l("CIGARI TEREA SIENA", "terea", "Terea"), True),
     (_l("НЕКТАР ЛАЈФ 1Л", "life", "Лајф"), _l("НЕКТАР ФЕМИЛИ 1Л", "family", "Фемили"), True),
     # same brand or an unresolved one never conflicts
+    # a maker-level brand (name = manufacturer's) never conflicts with a sibling
+    (_l("ПУДИНГ ВАНИЛА", "dolcela", "Долчела"), vg.Listing("x", "PUDING PODRAVKA", "podravka", ("Подравка",), True), False),
     (_l("A", "life", "Лајф"), _l("B", "life", "Лајф"), False),
     (_l("A", "life", "Лајф"), _l("B", None), False),
 ])
@@ -159,3 +168,9 @@ def test_fold_handles_sparish_latin():
 def test_tie_keeps_first_cluster_deterministic():
     groups = vg.split_variant_conflicts([("kam", "ГРАВ"), ("vero", "ГРАШОК")])
     assert groups == [[0], [1]]
+
+
+def test_is_maker_level():
+    assert vg.is_maker_level(["Подравка", "Podravka"], ["Podravka"])
+    assert not vg.is_maker_level(["Долчела", "Dolcela"], ["Podravka"])
+    assert not vg.is_maker_level(["Brand"], [None])

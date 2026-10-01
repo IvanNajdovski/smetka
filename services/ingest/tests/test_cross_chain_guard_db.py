@@ -58,10 +58,15 @@ def test_maker_filed_listing_naming_the_line_merges(w):
     assert w.merged(a, b)
 
 
-def test_maker_and_line_neither_names_the_other_refused(w):
+def test_maker_level_flag_from_manufacturer_name(w):
+    assert w.maker in bgp._MAKER_LEVEL
+    assert w.line_a not in bgp._MAKER_LEVEL and w.other not in bgp._MAKER_LEVEL
+
+
+def test_maker_level_brand_never_conflicts_with_a_line(w):
     a = w.gold("kam", "НЕКТАР 1Л", w.maker)
     b = w.gold("vero", "НЕКТАР 1Л", w.line_a)
-    assert not w.merged(a, b)
+    assert w.merged(a, b)
 
 
 def test_one_side_naming_the_other_brand_is_enough(w):
