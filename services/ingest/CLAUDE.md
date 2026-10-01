@@ -3985,7 +3985,14 @@ at the top.
 Decisions worth knowing:
 - **c08** skips gold whose category is a subcategory of the department its
   members point at. Out-of-scope silver sits on the department and pre-scope
-  gold kept its subcategory, by design (see "Comparison scope" above).
+  gold kept its subcategory, by design (see "Comparison scope" above). It
+  also skips out-of-scope members whose gold sits in any out-of-scope
+  department (never compared). It still flags gold in an in-scope category
+  over out-of-scope members, because that puts non-food into comparisons.
+  On the real database (2026-10-01) this took c08 from 2,469 to 22: 18 of
+  those are non-food gold in food categories, 4 are plain mismatches.
+- **c04** strips only plural endings plus the feminine "а", not "о"/"е",
+  so "Слатки" (sweets) and "Слатко" (jam) aren't reported as duplicates.
 - **b13** treats an alias as a spelling of its brand only if it contains the
   brand's name or is within `ALIAS_SPELLING_MIN_RATIO`. A bare part of the
   name ("ЕКСКЛУЗИВ" for Чоко Ексклузив, "БОБ" for SpongeBob) is exactly the

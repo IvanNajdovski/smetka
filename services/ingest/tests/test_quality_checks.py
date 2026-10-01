@@ -52,6 +52,8 @@ def test_c04_duplicate_subcategories(conn, seed):
     seed.category("Бонбони", sweets)
     seed.category("Сок", drinks)
     seed.category("Сокови", seed.category("Овошје"))  # same key, other department
+    seed.category("Слатки", sweets)  # sweets vs jam: not the same thing
+    seed.category("Слатко", sweets)
     res = qc.c04_duplicate_subcategories(conn)
     assert res["count"] == 1
     assert {str(s["id"]) for s in res["examples"][0]["subcategories"]} == {a, b}
@@ -99,11 +101,13 @@ def test_c07_null_category(conn, seed):
 
 
 def test_c08_gold_category_mismatch(conn, seed):
+    oos = seed.out_of_scope_departments()
     vero, kam = seed.chain("vero"), seed.chain("kam")
     drinks = seed.category("Пијалоци")
     juice, water = seed.category("Сокови", drinks), seed.category("Вода", drinks)
-    clothes = seed.category("Облека и обувки")
+    clothes, toys = oos["Облека и обувки"], oos["Играчки"]
     caps = seed.category("Капи", clothes)
+    albums = seed.category("Албуми", toys)
     bad = seed.gold("Сок", [seed.silver(vero, "СОК", category_id=juice),
                             seed.silver(kam, "СОК", category_id=juice)], category_id=water)
     seed.gold("Сок 2", [seed.silver(vero, "СОК 2", category_id=juice)], category_id=juice)
@@ -112,7 +116,14 @@ def test_c08_gold_category_mismatch(conn, seed):
                          seed.silver(kam, "X", category_id=water)], category_id=drinks)
     # out-of-scope member on the department, gold in a subcategory under it: by design
     seed.gold("Капа", [seed.silver(vero, "КАПА", category_id=clothes)], category_id=caps)
-    assert ids(qc.c08_gold_category_mismatch(conn)) == {bad}
+    # out-of-scope member, gold under ANOTHER out-of-scope department: never
+    # compared, not flagged
+    seed.gold("Сликовница", [seed.silver(vero, "СЛИКОВНИЦА", category_id=clothes)], category_id=albums)
+    # out-of-scope member, gold in a food category: non-food in comparisons
+    leak = seed.gold("Маица", [seed.silver(kam, "МАИЦА", category_id=clothes)], category_id=juice)
+    # gold with no category at all
+    uncategorized = seed.gold("Шапка", [seed.silver(kam, "ШАПКА", category_id=clothes)])
+    assert ids(qc.c08_gold_category_mismatch(conn)) == {bad, leak, uncategorized}
 
 
 # --- brands ----------------------------------------------------------------

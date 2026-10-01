@@ -112,7 +112,10 @@ def _words(text: str) -> list[str]:
     return [k for k in (_name_key(w) for w in re.split(r"\W+", text)) if k]
 
 
-_SINGULAR_ENDINGS = ("ови", "еви", "и", "а", "е", "о")
+# plural endings plus the feminine singular "а", so Чоколада/Чоколади and
+# Сок/Сокови collide. Not "о"/"е": Слатко (jam) and Слатки (sweets) are
+# different things, and that one ending is all that tells them apart.
+_SINGULAR_ENDINGS = ("ови", "еви", "и", "а")
 
 
 def _category_key(name: str) -> str:
@@ -225,8 +228,9 @@ def c07_null_category(conn):
     return _result(rows, count=sum(r["count"] for r in rows))
 
 
-@check("c08_gold_category_mismatch", "categories", "gold category differs from the one all its members share")
+@check("c08_gold_category_mismatch", "categories", "gold category differs from the one all its members share", needs=("categories",))
 def c08_gold_category_mismatch(conn):
+    oos = list(out_of_scope_main_ids(conn))
     rows = _rows(conn, """
         with m as (
             select l.gold_product_id, count(*) as n, count(s.category_id) as n_set,
@@ -244,8 +248,15 @@ def c08_gold_category_mismatch(conn):
           -- out-of-scope silver points at the department; gold built before
           -- the scope decision keeps its subcategory under it (by design)
           and gc.parent_id is distinct from m.category_id::uuid
+          -- members on an out-of-scope department whose gold also sits in
+          -- an out-of-scope department: never compared, so not worth a
+          -- flag. Gold in an IN-scope category stays flagged: that's
+          -- non-food showing up in comparisons.
+          -- (a gold with no category at all stays flagged)
+          and not (mc.parent_id is null
+                   and coalesce(coalesce(gc.parent_id, gc.id)::text = any(%s), false))
         order by g.canonical_name
-    """)
+    """, (oos,))
     return _result(rows)
 
 
