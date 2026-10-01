@@ -1171,6 +1171,21 @@ def recompute_gold_attributes(conn, gold_product_id: str) -> None:
         )
 
 
+def rejected_pair(conn, a: str, b: str) -> bool:
+    """True when a person rejected merging gold products a and b: a reviewed
+    gold_merge_candidates row with status 'rejected' holding both. Added
+    2026-10-01 after the daily quality report showed the cross-chain merge
+    had no memory of reviews: the 113 pairs rejected by hand that day, and
+    splits of wrong matches, could be merged straight back the next run."""
+    return conn.execute(
+        """select 1 from gold_merge_candidates c
+           join gold_merge_candidate_members m1 on m1.merge_candidate_id = c.id and m1.gold_product_id = %s
+           join gold_merge_candidate_members m2 on m2.merge_candidate_id = c.id and m2.gold_product_id = %s
+           where c.status = 'rejected' limit 1""",
+        (a, b),
+    ).fetchone() is not None
+
+
 def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
     """Reassigns every silver_products_gold_product member from merge_ids
     onto keep_id and deletes the now-empty gold_products rows — same
@@ -1193,6 +1208,9 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
         with conn.cursor() as cur:
             cur.execute("select 1 from gold_products where id = %s", (merge_id,))
             if not cur.fetchone():
+                continue
+            if rejected_pair(conn, keep_id, merge_id):
+                print(f"  refusing merge {merge_id} -> {keep_id}: a person rejected this pair")
                 continue
             # same guard as sync (2026-10-01): the merged-in product's rows
             # must fit the keeper — size, brand family, one listing per chain

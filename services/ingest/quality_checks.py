@@ -537,10 +537,13 @@ def g25_same_chain_variants(conn):
 # silver_product_id, which is unset on most price rows (on the fixture,
 # 22k of 162k raw entries carry it). raw_entries (the db-fixture extract)
 # already holds exactly one such median per (chain, raw_string).
+# regular price, not the current one: a promo isn't a quality problem (it's
+# the tip the app exists for), and split_bad_gold_groups.py compares regular
+# prices too. With current prices, 27 of the first 99 flags were promos only.
 _PRICES_FROM_OBSERVATIONS = """
-    select silver_product_id, percentile_cont(0.5) within group (order by price) as price
+    select silver_product_id, percentile_cont(0.5) within group (order by coalesce(regular_price, price)) as price
     from (
-        select s.id as silver_product_id, po.price, po.observed_on,
+        select s.id as silver_product_id, po.price, po.regular_price, po.observed_on,
                max(po.observed_on) over (partition by s.id) as last_day
         from silver_products_gold_product l
         join silver_products s on s.id = l.silver_product_id
@@ -551,7 +554,7 @@ _PRICES_FROM_OBSERVATIONS = """
     group by 1
 """
 _PRICES_FROM_RAW_ENTRIES = """
-    select s.id as silver_product_id, percentile_cont(0.5) within group (order by r.price) as price
+    select s.id as silver_product_id, percentile_cont(0.5) within group (order by coalesce(r.regular_price, r.price)) as price
     from raw_entries r
     join chains ch on ch.slug = r.chain_slug
     join silver_products s on s.chain_id = ch.id and s.raw_string = r.raw_string
