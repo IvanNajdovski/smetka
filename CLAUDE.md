@@ -470,6 +470,34 @@ email-verify/password-reset flow yet).
 5. Public product pages with price history — only once months of archive
    exist.
 
+## Tests and CI
+
+`.github/workflows/ci.yml` runs on every push and pull request, two jobs:
+
+- **node**: `pnpm install --frozen-lockfile`, `build`, `lint`, `typecheck`,
+  `test` (Node 22; pnpm version from `packageManager`). `services/api`'s
+  specs mock the database, so this job has no Postgres.
+- **python**: `uv sync --frozen` + `uv run pytest` in `services/ingest`, with
+  a `postgres:17-alpine` service container and `services/api/drizzle/*.sql`
+  applied by `psql`, `DATABASE_URL` pointing at it. Without that database the
+  DB-backed tests (`quality_checks`, brand alias cache) skip locally, never
+  fail; in CI a skip means the setup broke, so read the `-rs` output.
+
+No secrets, no LLM or provider calls: every test passes offline. Locally:
+`cd services/ingest && uv run pytest` (set `DATABASE_URL` to a throwaway
+Postgres with the migrations applied to include the DB tests).
+
+`services/ingest/tests/` also holds table-driven unit tests for the small pure
+functions most past bugs lived in: per-chain `_num` number formats
+(`test_number_parsing.py`), `normalize.parse_size` (`test_normalize_size.py`),
+`name_from_raw`/`build_canonical_name` (`test_naming.py`),
+`_same_listing`/`parse_response` (`test_gold_listing.py`), and
+`_embedded_error_code`/`is_grounded`/the barcode `parse_response`
+(`test_llm_helpers.py`). When a bug is fixed in one of these, add the real
+example to its table. Where code disagrees with what `services/ingest/CLAUDE.md`
+describes, the test is `xfail(strict=True)` with the reason: fix the code, then
+remove the marker.
+
 ## TypeScript naming conventions
 
 Applies everywhere in the monorepo (`apps/*`, `packages/*`, `services/api`):
