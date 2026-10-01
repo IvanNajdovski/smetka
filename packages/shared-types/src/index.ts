@@ -8,3 +8,4 @@ export * from './merge-candidate';
 export * from './brand';
 export * from './category-review';
 export * from './gold-product';
+export * from './quality-review';

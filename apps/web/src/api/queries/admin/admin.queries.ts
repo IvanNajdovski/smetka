@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { CategoryReviewKindEnum, MergeCandidateStatusEnum } from '@smetka/shared-types';
+import type {
+  GoldReviewModeEnum,
+  QualityReviewLayerEnum,
+  QualityReviewVerdictEnum,
+  SilverReviewModeEnum,
+} from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
   TCreateBrandInput,
@@ -14,49 +19,13 @@ import type {
 
 import * as adminService from '@/api/services/admin/admin.service';
 
-const MERGE_CANDIDATES_QUERY_KEY = ['merge-candidates'];
 const CATALOG_CATEGORIES_QUERY_KEY = ['catalog-categories'];
 const CATALOG_PRODUCTS_QUERY_KEY = ['catalog-products'];
 const CATEGORY_SUGGESTIONS_QUERY_KEY = ['category-suggestions'];
 const BRANDS_QUERY_KEY = ['brands'];
 const MANUFACTURERS_QUERY_KEY = ['manufacturers'];
-const CATEGORY_REVIEW_CANDIDATES_QUERY_KEY = ['category-review-candidates'];
-const UNRESOLVED_PRODUCTS_QUERY_KEY = ['unresolved-products'];
 const CHAINS_QUERY_KEY = ['chains'];
-
-export const useMergeCandidatesQuery = (status?: MergeCandidateStatusEnum) =>
-  useQuery({
-    queryKey: [...MERGE_CANDIDATES_QUERY_KEY, status ?? 'pending'],
-    queryFn: () => adminService.listMergeCandidates(status),
-  });
-
-export const useApproveMergeCandidateMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      id,
-      keeperProductId,
-      memberProductIds,
-    }: {
-      id: string;
-      keeperProductId: string;
-      memberProductIds: string[];
-    }) => adminService.approveMergeCandidate(id, keeperProductId, memberProductIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: MERGE_CANDIDATES_QUERY_KEY });
-    },
-  });
-};
-
-export const useRejectMergeCandidateMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => adminService.rejectMergeCandidate(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: MERGE_CANDIDATES_QUERY_KEY });
-    },
-  });
-};
+const QUALITY_REVIEW_QUERY_KEY = ['quality-review'];
 
 export const useCatalogCategoriesQuery = () =>
   useQuery({
@@ -228,36 +197,6 @@ export const useMergeBrandsMutation = () => {
   });
 };
 
-export const useCategoryReviewCandidatesQuery = (status?: MergeCandidateStatusEnum) =>
-  useQuery({
-    queryKey: [...CATEGORY_REVIEW_CANDIDATES_QUERY_KEY, status ?? 'pending'],
-    queryFn: () => adminService.listCategoryReviewCandidates(status),
-  });
-
-export const useApproveCategoryReviewCandidateMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => adminService.approveCategoryReviewCandidate(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_REVIEW_CANDIDATES_QUERY_KEY }),
-  });
-};
-
-export const useBulkApproveCategoryReviewCandidatesMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (kind: CategoryReviewKindEnum) => adminService.bulkApproveCategoryReviewCandidates(kind),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_REVIEW_CANDIDATES_QUERY_KEY }),
-  });
-};
-
-export const useRejectCategoryReviewCandidateMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => adminService.rejectCategoryReviewCandidate(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_REVIEW_CANDIDATES_QUERY_KEY }),
-  });
-};
-
 export const useCreateBrandMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -266,25 +205,12 @@ export const useCreateBrandMutation = () => {
   });
 };
 
-export const useUnresolvedProductsQuery = (params: {
-  kind: 'brand' | 'saleType';
-  categoryId?: string;
-  chainId?: string;
-  search?: string;
-  limit?: number;
-  offset?: number;
-}) =>
-  useQuery({
-    queryKey: [...UNRESOLVED_PRODUCTS_QUERY_KEY, params],
-    queryFn: () => adminService.listUnresolvedProducts(params),
-  });
-
 export const useResolveBrandMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ productId, body }: { productId: string; body: TResolveBrandInput }) =>
       adminService.resolveBrand(productId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: UNRESOLVED_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => invalidateCatalog(queryClient),
   });
 };
 
@@ -293,7 +219,7 @@ export const useSetSaleTypeMutation = () => {
   return useMutation({
     mutationFn: ({ productId, body }: { productId: string; body: TSetSaleTypeInput }) =>
       adminService.setSaleType(productId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: UNRESOLVED_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => invalidateCatalog(queryClient),
   });
 };
 
@@ -380,5 +306,57 @@ export const useUploadChainImageMutation = () => {
   return useMutation({
     mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainImage(chainId, file),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+  });
+};
+
+// Review samples are random: a refetch would reshuffle the page under the
+// reviewer, so they're fetched once and only replaced on "New sample"
+// (refetch). Marking or unlinking updates the page locally instead.
+export const useGoldReviewSampleQuery = (mode: GoldReviewModeEnum, chain?: string) =>
+  useQuery({
+    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'gold', mode, chain ?? 'all'],
+    queryFn: () => adminService.sampleGoldForReview(mode, chain),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useSilverReviewSampleQuery = (mode: SilverReviewModeEnum, chain?: string) =>
+  useQuery({
+    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'silver', mode, chain ?? 'all'],
+    queryFn: () => adminService.sampleSilverForReview(mode, chain),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useReviewCountsQuery = () =>
+  useQuery({
+    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'counts'],
+    queryFn: () => adminService.getReviewCounts(),
+  });
+
+export const useMarkReviewedMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      layer,
+      productId,
+      verdict,
+      note,
+    }: {
+      layer: QualityReviewLayerEnum;
+      productId: string;
+      verdict: QualityReviewVerdictEnum;
+      note?: string;
+    }) => adminService.markReviewed(layer, productId, verdict, note),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'counts'] }),
+  });
+};
+
+export const useSetSilverCategoryMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ silverProductId, categoryId }: { silverProductId: string; categoryId: string }) =>
+      adminService.setSilverCategory(silverProductId, categoryId),
+    onSuccess: () => invalidateCatalog(queryClient),
   });
 };

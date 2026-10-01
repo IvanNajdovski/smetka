@@ -16,11 +16,8 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
           <span className="text-sm font-semibold text-foreground">{title}</span>
         </div>
         <nav className="flex items-center gap-4 text-sm">
-          <Link href="/admin/merge-candidates" className="text-slate hover:text-foreground">
-            Merge review
-          </Link>
-          <Link href="/admin/category-review" className="text-slate hover:text-foreground">
-            Category review
+          <Link href="/admin/review" className="text-slate hover:text-foreground">
+            Quality review
           </Link>
           <Link href="/admin/catalog" className="text-slate hover:text-foreground">
             Catalog
@@ -30,9 +27,6 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
           </Link>
           <Link href="/admin/manufacturers" className="text-slate hover:text-foreground">
             Manufacturers
-          </Link>
-          <Link href="/admin/resolve" className="text-slate hover:text-foreground">
-            Resolve
           </Link>
           <Link href="/admin/chains" className="text-slate hover:text-foreground">
             Chains
