@@ -10,6 +10,10 @@ import type {
   IManufacturer,
   IMergeCandidateWithMembers,
   IProductAliasWithChain,
+  IReceipt,
+  IReceiptPage,
+  IReceiptWithLines,
+  ISpendingSummary,
   ISimilarGoldProduct,
   IUnresolvedProduct,
   IReviewGoldProduct,
@@ -25,6 +29,7 @@ import type {
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TListReceiptsQueryInput,
   TLoginInput,
   TRegisterInput,
   TResolveBrandInput,
@@ -32,6 +37,7 @@ import type {
   TUpdateBrandInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
+  TUploadReceiptInput,
 } from '@smetka/validation';
 
 export interface IApiClientOptions {
@@ -116,6 +122,27 @@ export class ApiClient {
 
   getMe(): Promise<IAppUser> {
     return this.get('/auth/me');
+  }
+
+  /** Raw QR bytes (base64) + OCR lines; the server parses both. Check `parseStatus` on the result — only `ok` is a usable receipt. */
+  uploadReceipt(input: TUploadReceiptInput): Promise<IReceipt> {
+    return this.post('/receipts', input);
+  }
+
+  listReceipts(params: TListReceiptsQueryInput = {}): Promise<IReceiptPage> {
+    const query = new URLSearchParams();
+    if (params.limit != null) query.set('limit', String(params.limit));
+    if (params.offset != null) query.set('offset', String(params.offset));
+    const qs = query.toString();
+    return this.get(`/receipts${qs ? `?${qs}` : ''}`);
+  }
+
+  getReceipt(receiptId: string): Promise<IReceiptWithLines> {
+    return this.get(`/receipts/${encodeURIComponent(receiptId)}`);
+  }
+
+  getSpendingSummary(): Promise<ISpendingSummary> {
+    return this.get('/receipts/spending');
   }
 
   listMergeCandidates(status?: MergeCandidateStatusEnum): Promise<IMergeCandidateWithMembers[]> {
