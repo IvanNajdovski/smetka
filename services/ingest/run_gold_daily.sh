@@ -6,7 +6,8 @@
 #   2. cross-chain-merge, only when sync finished all its requests.
 #   3. Deterministic cleanups: split variants, then split bad groups (both
 #      skip anything a person approved), then sync gold brands from members.
-#   4. Snapshot and keep the last 3.
+#   4. Read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
+#   5. Snapshot and keep the last 3.
 # Everything is logged to data/logs/gold_daily_<date>.log.
 set -uo pipefail
 
@@ -45,6 +46,7 @@ cd "$ROOT/services/ingest" || exit 1
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
     where n >= 2 group by n order by n"
 
+  echo "=== quality checks $(date -Is)"; uv run python quality_checks.py
   echo "=== snapshot $(date -Is)"
   cd "$ROOT" && pnpm db:snapshot
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done

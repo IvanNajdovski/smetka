@@ -3960,3 +3960,73 @@ quota errors), then `cross-chain-merge` if sync finished, then the variant
 and bad-group splits (both skip anything a person approved), the gold
 brand sync, the counts and a snapshot (last 3 kept). It logs to
 `data/logs/gold_daily_<date>.log`. Check that log, not a session.
+
+## `quality_checks.py` — daily read-only quality report, 2026-10-01
+
+Replaces the by-hand checks Claude sessions used to run. `run_gold_daily.sh`
+runs it before the snapshot. It writes `data/logs/quality_<YYYYMMDD>.json`
+(per check: count, up to 20 examples with ids and readable fields) and
+`quality_<YYYYMMDD>.md` (one line per check, change vs the most recent
+earlier report, grown checks first, errors above everything). It makes no
+LLM or network calls, and the connection is set `read_only`. A failing
+check is recorded as an error and the rest still run. A check whose
+table is empty is marked "skipped", not 0. The script always exits 0.
+
+27 checks, keyed `c01`-`c08` (categories), `b09`-`b15` (brands),
+`s16`-`s21` (silver), `g22`-`g27` (gold). Each one reuses the existing helper
+instead of copying it: `categorize.out_of_scope_main_ids` (c05/c06 report an
+error, not 0, if a department was renamed), `_script_normalize` + c->k,
+w->v, x->ks (b11/b13), `brand_rules.is_blocked_brand_name` (b12),
+`rebuild_silver_names.stale_ids` (s18), `normalize.parse_size` (s19),
+`audit_silver_products.is_grounded` (s20) and
+`build_gold_products._same_listing` (g25). Thresholds are named constants
+at the top.
+
+Decisions worth knowing:
+- **c08** skips gold whose category is a subcategory of the department its
+  members point at. Out-of-scope silver sits on the department and pre-scope
+  gold kept its subcategory, by design (see "Comparison scope" above). It
+  also skips out-of-scope members whose gold sits in any out-of-scope
+  department (never compared). It still flags gold in an in-scope category
+  over out-of-scope members, because that puts non-food into comparisons.
+  On the real database (2026-10-01) this took c08 from 2,469 to 22: 18 of
+  those are non-food gold in food categories, 4 are plain mismatches.
+- **c04** strips only plural endings plus the feminine "а", not "о"/"е",
+  so "Слатки" (sweets) and "Слатко" (jam) aren't reported as duplicates.
+- **b13** treats an alias as a spelling of its brand only if it contains the
+  brand's name or is within `ALIAS_SPELLING_MIN_RATIO`. A bare part of the
+  name ("ЕКСКЛУЗИВ" for Чоко Ексклузив, "БОБ" for SpongeBob) is exactly the
+  risky kind, so it's checked.
+- **b15** counts distinct non-null manufacturers per normalized URL, so
+  KAM's private labels sharing KAM's own page aren't flagged.
+- **s21** ignores words with digits (article codes like "20ЦМSCW018").
+- **g26** joins prices on silver's identity `(chain, raw_string)`, not
+  `silver_product_id`: on the fixture only 22k of 162k raw entries carry
+  that id. It reads `price_observations` (median across stores on the
+  latest day) when that table has rows, else `raw_entries` (the db-fixture
+  extract). It also reports `compared`, the number of gold products priced
+  at 2+ chains.
+
+**First run, on the `db-fixture` extract (2026-10-01; no brands, categories,
+aliases or manufacturers, so c01-c06, b09-b15 and s18 were skipped):**
+c07 0, c08 12,824*, s16 0, s17 0, s19 0, s20 384, s21 1,099, g22 0,
+g23 43*, g24 0, g25 0, g26 99 of 4,396 compared, g27 0. *Inflated by the
+missing tables:
+- c08: 12,820 of the 12,824 are single-department member categories,
+  almost certainly the 7 out-of-scope departments. The exclusion above
+  needs the categories table, which the fixture doesn't have.
+- g23: brand family falls back to `brand_id` with no manufacturers table,
+  so maker/line pairs (Podravka/Dolcela) count. Some hits are real anyway:
+  HiPP vs Bebivita, Tikveš Лозова vs Кумова.
+
+s20's 384 are real: packaging words turned into names ("Пластично шише"
+for PVC boxes, "Шише" for jugs), plus the Nena/Маја pan mix-up. Most of s21
+is Spar words `cyrillize_spar_names.py` left Latin, plus homoglyphs
+("Бананa" with a Latin a, "Пralini").
+
+Tests: `uv run pytest` (pytest is a dev dependency). Each test builds a
+throwaway schema copying the real tables without foreign keys, first on
+the search_path, so it never sees or touches real rows. Tests need
+`DATABASE_URL` with the drizzle migrations applied and are skipped
+without it. There's one test per check, with rows that trigger it and
+clean rows that must not, plus runner/report tests.
