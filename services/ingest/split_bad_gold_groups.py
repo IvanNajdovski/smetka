@@ -26,7 +26,12 @@ with db.connect() as c:
       from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id
       join chains ch on ch.id=s.chain_id join gold_products gp on gp.id=l.gold_product_id
       left join px on px.sid=s.id
-      where l.gold_product_id in (select gold_product_id from silver_products_gold_product group by 1 having count(*)>1)""").fetchall()
+      where l.gold_product_id in (select gold_product_id from silver_products_gold_product group by 1 having count(*)>1)
+        -- a person already approved these: merges reviewed one by one, and
+        -- gold products marked ok on /admin/review — never split them
+        and l.gold_product_id not in (select keeper_gold_product_id from gold_merge_candidates
+                                      where status = 'approved' and keeper_gold_product_id is not null)
+        and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')""").fetchall()
     groups = collections.defaultdict(list)
     for r in rows: groups[r[1]].append(r)
 

@@ -496,6 +496,16 @@ def parse_response(text: str) -> list[Cluster]:
     return _clusters_from_payload(payload)
 
 
+def _strip_chain_prefix(member: str) -> str:
+    """Drop a leading "[Ramstore] " the model echoed from the prompt. Only
+    real chain names count — Spar writes ѓ and ќ as "[" and "]", so a raw
+    string may itself start with a bracket."""
+    m = re.match(r"\s*\[([^\]]{1,30})\]\s*", member)
+    if m and m.group(1) in set(_CHAIN_NAME.values()) | {"?"}:
+        return member[m.end():]
+    return member
+
+
 def _clusters_from_payload(payload: dict) -> list[Cluster]:
     """Real bug found live 2026-09-16, first big overnight run: an
     occasional cluster comes back with canonical_name explicitly null (not
@@ -513,6 +523,11 @@ def _clusters_from_payload(payload: dict) -> list[Cluster]:
     for c in payload["clusters"]:
         canonical_name = c.get("canonical_name")
         members = c.get("members")
+        if isinstance(members, list):
+            # listings are shown as "[Chain] RAW" and the model often echoes
+            # the prefix back — strip it or no member matches its raw string
+            # (2026-10-01: 2,521 of ~2,550 items went uncovered before this)
+            members = [_strip_chain_prefix(m) if isinstance(m, str) else m for m in members]
         if not canonical_name or not isinstance(members, list) or not members:
             print(f"  skipping malformed cluster (no usable canonical_name/members): {c!r}")
             continue
@@ -1045,7 +1060,10 @@ real-world product — same brand, same specific variety/flavor, not just \
 the same category/size — just discovered separately in different chains' \
 data. Group those together. A DIFFERENT brand or variety (e.g. "Gala \
 apples" vs "Granny Smith apples", even at the same size) is NOT a match, \
-even if the names look superficially similar — do not merge those.
+even if the names look superficially similar — do not merge those. The same \
+goes for any variant: scent, flavor, color or shade, fat %, sparkling vs \
+still, size grade, red vs white. A generic unbranded product is not the \
+same as a branded one.
 
 Respond with ONLY a JSON object, no prose, matching this shape:
 {"merges": [{"keep_id": "<one product id to keep>", \
@@ -1175,6 +1193,20 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
         with conn.cursor() as cur:
             cur.execute("select 1 from gold_products where id = %s", (merge_id,))
             if not cur.fetchone():
+                continue
+            # same guard as sync (2026-10-01): the merged-in product's rows
+            # must fit the keeper — size, brand family, one listing per chain
+            cur.execute(
+                """select s.chain_id::text, s.raw_string, s.unit_type, s.size_value, s.size_unit, s.package_size, s.brand_id::text
+                   from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+                   where l.gold_product_id = %s""",
+                (merge_id,),
+            )
+            incoming = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id="", unit_type=ut, size_value=sv,
+                                   size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="")
+                        for ch, raw, ut, sv, su, ps, b in cur.fetchall()]
+            if not _fits_existing(conn, keep_id, incoming):
+                print(f"  refusing merge {merge_id} -> {keep_id}: size/brand/variant differ")
                 continue
             # raw_text-style uniqueness doesn't apply here (silver_product_id
             # is unique per row, not per gold_product), so no conflict-
