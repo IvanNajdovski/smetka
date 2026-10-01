@@ -6,5 +6,7 @@ const ME_QUERY_KEY = ['me'];
 
 export const useLoginMutation = () => useMutation({ mutationFn: authService.login });
 
+export const useRegisterMutation = () => useMutation({ mutationFn: authService.register });
+
 export const useMeQuery = (enabled: boolean) =>
   useQuery({ queryKey: ME_QUERY_KEY, queryFn: authService.getMe, enabled });

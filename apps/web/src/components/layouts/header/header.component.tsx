@@ -37,9 +37,14 @@ export const Header = () => {
             </button>
           </>
         ) : (
-          <LinkButton href="/login" variant="ghost">
-            Log in
-          </LinkButton>
+          <>
+            <LinkButton href="/login" variant="ghost">
+              Log in
+            </LinkButton>
+            <LinkButton href="/signup" variant="secondary">
+              Sign up
+            </LinkButton>
+          </>
         )}
       </div>
     </header>
