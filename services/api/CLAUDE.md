@@ -245,7 +245,7 @@ Added 2026-08-31 — implements root `CLAUDE.md`'s Build order step 1
 (`{ qrPayloadBase64: string; ocrLines: string[] }`).
 
 **On-device OCR + QR-scan, server-side parsing** — deliberate split, not
-just "OCR is easier on-device": the mobile app (not yet built) does zero
+just "OCR is easier on-device": the mobile app (`apps/mobile`) does zero
 structured parsing, it ships raw recognized text lines and the raw QR
 bytes (base64, since `docs/receipt-format.md`'s QR payload has trailing
 non-UTF8 bytes and must be read as bytes, not a decoded string). All
@@ -294,6 +294,108 @@ same separation of concerns as the rest of this repo. `products.barcode`
 `chainSku`, never populated from receipts (MK receipts don't print a
 barcode); the intended source is matching against `services/ingest`'s
 RS-sourced data, which has 100% real EAN coverage.
+
+**Read endpoints (added 2026-10-01, for `apps/mobile`)**, all JWT-guarded
+and scoped to the caller:
+
+- `GET /receipts?limit=&offset=` → `IReceiptPage` (`items`, `limit`,
+  `offset`, `hasMore`). Newest `purchasedAt` first; query validated by
+  `@smetka/validation`'s `listReceiptsQuerySchema` (limit 1–100, default
+  20). Fetches `limit + 1` rows to know `hasMore` without a count query.
+  Each item is an `IReceiptSummary`: the receipt plus `storeName`/
+  `chainName` when `storeId` resolved, and `lineCount`.
+- `GET /receipts/:id` → `IReceiptWithLines` (lines carry the gold
+  product's `canonicalName` as `productName` when matched). 404 for a
+  receipt that isn't the caller's, same as a missing one. **Line order
+  isn't guaranteed to match the printed order** — `receipt_lines` has no
+  position column; add one if the UI ever needs the exact printed order.
+- `GET /receipts/spending` → `ISpendingSummary`: last 12 months
+  (`YYYY-MM` Skopje calendar months — see "Time zone" below) and top 10 products
+  by spend. **`ok` receipts only** — a `total_mismatch`/`manual` receipt
+  is never counted as spending. Lines without a gold match are grouped by
+  `rawString`. Declared before `:id` in the controller so `spending`
+  isn't parsed as an id.
+
+Every receipt route (upload included) maps rows through
+`receipt-mappers.helpers.ts` so responses match `@smetka/shared-types`:
+`numeric` columns become numbers, timestamps ISO strings (postgres-js
+returns numerics as strings). The upload used to return the raw row.
+
+**Upload fixes found 2026-10-01**, while wiring the mobile retake flow:
+
+- **`POST /receipts` rejected every upload with 400** ("Required,
+  Required") since it was written. A method-level
+  `@UsePipes(new ZodValidationPipe(...))` runs on *every* parameter,
+  including the `@CurrentUser()` custom decorator, so the user object was
+  validated against `uploadReceiptSchema`. Found by actually calling the
+  route (it had only ever been unit-tested at the parser level). Fixed by
+  putting the pipe on `@Body(...)`, the way catalog-admin already does.
+  **Don't combine a method-level `@UsePipes` with `@CurrentUser()`** —
+  attach the pipe to the `@Body()`/`@Query()` parameter instead.
+- **A retake was impossible.** The dedup check returned the existing row
+  for any re-upload, so after a `total_mismatch` the user could never
+  replace it. Now: an existing `ok` receipt is returned as before; an
+  existing non-`ok` receipt of the same user is deleted (with its lines)
+  and replaced inside the insert transaction.
+- **Another account's receipt leaked.** The dedup key
+  `(deviceSerial, receiptNumber)` is global, and a second user scanning the
+  same paper got the first user's row back. Now 409.
+- **`userProductStats` only counts `ok` receipts.** It used to recompute
+  for any status, so a mismatched receipt plus its retake would have
+  double-counted.
+
+**OCR tolerance and time zone (2026-10-01, from review):**
+
+- **Cyrillic markers read by a Latin-only OCR.** The mobile app's ML Kit
+  OCR has no Cyrillic model, so `ВКУПЕН ПРОМЕТ`/`ДАТУМ` arrive as
+  `BKYNEH NPOMET`, `DATYM` or a script mix. `normalizeMarkerText()`
+  uppercases a *copy* of each line and maps Latin look-alikes to Cyrillic
+  (A/B/E/K/M/H/O/P/C/T/X/Y homoglyphs, plus the OCR-specific N→П, D→Д,
+  U→У) before `TOTAL_RE`/`DATE_RE` run; both regexes also allow a missing
+  space. `rawString` is never normalized — item names stay exactly as
+  read. The mappings are reasoned, not observed: check them against real
+  ML Kit output when a real receipt is available.
+- **VAT letter look-alikes.** A line whose VAT letter wasn't exactly
+  A/Б/В/Г used to be dropped, which turned the whole receipt into
+  `total_mismatch` (seen live: `MLEKO 3,2% 1L  55,50 B` with a Latin B).
+  `normalizeVatLetter()` maps Latin B/Cyrillic в → В, Cyrillic А/а and
+  Latin a → A (the enum's `Standard` is a *Latin* A), and б/г → Б/Г.
+  **Б and Г have no Latin look-alike mapped on purpose** (a Latin-only OCR
+  might return "6"/"b" or "r"/"T", but there's no evidence which), so
+  such lines are still dropped rather than assigned a guessed VAT rate.
+  Lowercase Latin b is left unmapped too (it looks more like Б than В).
+  Add mappings once a real receipt shows the actual misreads.
+- **Time zone.** Receipts print Skopje local time with no zone.
+  `parseReceiptBody()` used `new Date('yyyy-mm-ddThh:mm:ss')`, which
+  reads it in the *server's* zone — 1-2h off on a UTC server.
+  `zonedWallTimeToDate()` now converts from `RECEIPT_TIME_ZONE`
+  (`Europe/Skopje`) using only `Intl`, DST-aware. A nonexistent
+  spring-forward time moves forward an hour; an ambiguous fall-back time
+  resolves to the later, winter-time instant. `spending()` buckets months
+  with `purchased_at AT TIME ZONE 'Europe/Skopje'`, not the DB session's
+  zone (UTC): a 00:30 purchase on 1 October was being counted in
+  September. The zone is inlined with `sql.raw` because the expression
+  appears in both SELECT and GROUP BY, and two bound `$n` params would
+  make Postgres reject the GROUP BY.
+
+These three were checked with unit tests, including runs with the
+server's `TZ` set to UTC and Pacific/Auckland. They were also checked
+live: the built API ran with `TZ=UTC` against a throwaway Postgres with
+`timezone=UTC`. An all-Latin-OCR receipt with a Latin-B VAT line parsed
+`ok` with VAT В. A 1 Oct 00:30 purchase bucketed into `2026-10`, and a
+30 Sep 23:59 one into `2026-09`.
+
+Tests: `receipts.service.spec.ts` covers list/get/spending/upload with a
+fake Drizzle builder (no DB). The SQL was also run against a throwaway
+local Postgres 16 created with `drizzle-kit push` from `schema.ts`, with
+synthetic receipts (register → upload mismatch → retake → list/detail/
+spending, a second user for 404/409). **Not tested against real receipt
+data.** Note that a fresh `pnpm db:migrate` does NOT reproduce
+`schema.ts`: the 2026-09-19 gold cutover below was applied by push/hand
+SQL and never committed as a migration, so the migrated DB still has
+`receipt_lines.product_id` and no `gold_product_id` — every receipt query
+fails there. Use `db:push` (or write the missing migration) for a new
+database.
 
 ### Watchlist (`src/modules/watchlist`)
 

@@ -1,8 +1,9 @@
 # Macedonian fiscal receipt format
 
-Verified against Vero receipts. Referenced by `services/api`'s (not yet built)
-receipt-parsing module and `apps/mobile`'s (not yet built) camera/OCR flow —
-see `docs/SCAFFOLD.md` §6 for the source of this note and the build order.
+Verified against Vero receipts. Referenced by `services/api`'s receipt
+parser (`src/modules/receipts/receipt-parser.helpers.ts`) and `apps/mobile`'s
+capture flow — see `docs/SCAFFOLD.md` §6 for the source of this note and the
+build order.
 
 ## Layout
 
@@ -31,6 +32,11 @@ Footer: `ВКУПЕН ПРОМЕТ` (total), VAT breakdown,
 bytes, not a decoded string.** Gives store identity (via `fiscalDevices`) and
 deduplication (`receipts` is unique on `(deviceSerial, receiptNumber)`) — no
 line items, no total. Those come from OCR over the printed body.
+
+In practice the mobile app can't get the bytes: expo-camera hands over a
+decoded string only. `apps/mobile` re-encodes it so the ASCII prefix is
+exact, but the trailing bytes may be lost — see `apps/mobile/CLAUDE.md`,
+"QR: no raw bytes available".
 
 ## Validation gate
 

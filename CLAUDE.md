@@ -86,7 +86,8 @@ read of `docs/SPEC.md`/`docs/SCAFFOLD.md` doesn't contradict the actual code:
   types, see below), `packages/validation` (Zod schemas — `registerSchema`/
   `loginSchema` so far, `packages/validation/src/user.ts`), `packages/api-client`
   (typed fetch client wrapping `fetch`, `ApiClient`/`ApiError`, consumed by
-  `apps/web`'s `src/api/api-client.ts`). Extend `packages/validation` and
+  `apps/web`'s and `apps/mobile`'s `src/api/api-client.ts`; has its own
+  vitest specs, `src/*.spec.ts`, excluded from the `tsc` build). Extend `packages/validation` and
   `packages/api-client` in the same change whenever `services/api` grows a
   new route `apps/mobile`/`apps/web` needs to call, rather than having a
   consumer call `fetch` directly.
@@ -126,7 +127,7 @@ pnpm install          # install and link the workspace
 pnpm dev               # turbo run dev — starts api/web/mobile dev servers
 pnpm build             # turbo run build
 pnpm run lint          # turbo run lint
-pnpm run typecheck     # turbo run typecheck (only packages/* define this script)
+pnpm run typecheck     # turbo run typecheck (packages/* and apps/mobile define this script)
 pnpm run test          # turbo run test
 pnpm db:up              # docker compose up -d — local Postgres for services/api
 pnpm db:down            # docker compose down
@@ -135,7 +136,8 @@ pnpm db:restore -- <file> # scripts/db-restore.sh — restore a snapshot (destru
 ```
 
 Use `pnpm --filter <package-name> <script>` to target one workspace member
-(names: `api`, `web`, `mobile`, `@smetka/shared-types`), e.g.
+(names: `api`, `web`, `mobile`, `@smetka/shared-types`, `@smetka/validation`,
+`@smetka/api-client`), e.g.
 `pnpm --filter api db:migrate`. See `services/api/CLAUDE.md` for
 `services/api`-specific commands (`db:*`, the required `.env`).
 
@@ -326,14 +328,24 @@ test user via `curl`, or build the signup page next following this same
 
 ### apps/mobile (Expo — the primary app)
 
-Expo SDK 57 (managed), TypeScript, styled with NativeWind (Tailwind for React
-Native) — see `.claude/rules/theming.md` for the token contract (same
-variable names as `apps/web`, different runtime) and
-`.claude/rules/ui-components.md` for component organization. Currently just
-the scaffold's demo screen (`App.tsx`) proving the theming pipeline works —
-no camera/OCR/receipt-capture code yet (see Build order below).
-`apps/mobile/CLAUDE.md` points to `apps/mobile/AGENTS.md`, which flags that
-Expo has changed significantly since older training data.
+Expo SDK 57 (managed, development build — not Expo Go), TypeScript,
+Expo Router (`src/app`), styled with NativeWind (Tailwind for React Native) —
+see `.claude/rules/theming.md` for the token contract (same variable names
+as `apps/web`, different runtime) and `.claude/rules/ui-components.md` for
+component organization. **Build order step 1 is built (2026-10-01)**:
+email/password login + register (token in `expo-secure-store`,
+`AuthProvider`/`useFormSubmit` mirroring `apps/web`), receipt capture
+(QR via `expo-camera`, body photo, on-device OCR via ML Kit, review, upload
+to `POST /receipts`, retake on `total_mismatch`), a paginated receipts
+list, receipt detail, and a simple spending screen (monthly totals, top
+products). **Never run on a device yet** — bundling, prebuild and
+autolinking were checked, a native compile wasn't. Two known risks, both
+documented in `apps/mobile/CLAUDE.md`: expo-camera only gives the QR as a
+decoded string (no raw bytes), and ML Kit's on-device OCR is Latin-only
+while the receipt's total/date markers are Cyrillic.
+`apps/mobile/CLAUDE.md` has the architecture, the OCR library choice and
+how to make a dev build; it also includes `apps/mobile/AGENTS.md`, which
+flags that Expo has changed significantly since older training data.
 
 ## Build order
 
@@ -446,6 +458,10 @@ email-verify/password-reset flow yet).
 1. Receipt capture (QR + on-device OCR) in `apps/mobile` -> `receipts`,
    `receipt_lines`; spending screens. Within-chain only (via `chainSku`, see
    `docs/receipt-format.md`) — useful with one user and zero product mapping.
+   **Built 2026-10-01** (see the `apps/mobile` section above), plus
+   `GET /receipts`, `GET /receipts/:id` and `GET /receipts/spending` in
+   `services/api`. Not yet verified against a real receipt or on a real
+   device.
 2. Personal inflation: same basket, now vs. 3/6/12 months ago, from a user's
    own receipts.
 3. Product mapping: ~300 staples by hand, then demand-driven from real

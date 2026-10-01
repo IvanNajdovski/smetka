@@ -15,3 +15,11 @@ export const uploadReceiptSchema = z.object({
   ocrLines: z.array(z.string()).min(1),
 });
 export type TUploadReceiptInput = z.infer<typeof uploadReceiptSchema>;
+
+// GET /receipts query string. Query params arrive as strings, hence coerce.
+export const listReceiptsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type TListReceiptsQueryInput = z.input<typeof listReceiptsQuerySchema>;
+export type TListReceiptsQuery = z.infer<typeof listReceiptsQuerySchema>;

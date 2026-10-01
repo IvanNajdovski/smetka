@@ -62,13 +62,33 @@ uses `className="bg-background text-foreground"` etc. on core RN components
 directly (no `styled()` wrapper needed, that's a NativeWind v2/v3-API
 pattern this version doesn't use).
 
+`apps/mobile` specifics (2026-10-01):
+
+- **No `/opacity` modifiers** (`bg-teal/10`, `border-danger/30`). The
+  tokens are plain `var(--x)` colors without Tailwind v3's `<alpha-value>`
+  placeholder, so Tailwind can't apply an alpha to them. Use border-only
+  tones instead (`border border-teal` + `text-teal`), which is also what
+  "prefer transparent/bordered surfaces" above asks for. `apps/web`
+  (Tailwind v4) doesn't have this limit.
+- **Props that take a raw color** (`tabBarActiveTintColor`,
+  `headerTintColor`, `placeholderTextColor`, `RefreshControl`'s
+  `tintColor`, ...) can't use the tokens. Avoid them: the tab bar is a
+  custom component styled with classes, native stack headers get React
+  Navigation's own `DefaultTheme`/`DarkTheme` (switched on
+  `useColorScheme()` in `components/providers`), and inputs use labels
+  instead of placeholders. `ActivityIndicator` is fine —
+  NativeWind maps `text-*` onto its `color` prop.
+- `app.json` has `userInterfaceStyle: "automatic"` (it was `"light"`,
+  which pinned the app to light mode and made the dark tokens dead code),
+  and Android needs `expo-system-ui` installed for that setting to apply.
+
+
 ## No manual dark-mode toggle yet, in either app
 
 Both apps currently follow the OS color scheme only
 (`prefers-color-scheme`/NativeWind's default media-based `dark:` variant) —
 there's no theme-preference UI or persisted override. This is deliberate for
-now: `apps/web` is a single static landing page and `apps/mobile` has no
-settings screen yet. If either app needs a manual toggle later (a settings
+now: neither app has a settings screen yet. If either app needs a manual toggle later (a settings
 screen is the natural trigger), copy preprop's pattern rather than inventing
 a new one: a `Theme` context (`context/theme/Theme.context.ts` +
 `.context.provider.tsx` + `.context.types.ts` + `useTheme.hook.ts`, per
