@@ -321,10 +321,15 @@ now that a real component tree exists:
   yet — see `.claude/rules/theming.md`'s "no manual toggle yet" note, still
   true here).
 
-No signup page yet — registration exists on the backend
-(`POST /auth/register`) but there's no `apps/web` UI for it yet (create a
-test user via `curl`, or build the signup page next following this same
-`login-form`/`AuthShell` shape).
+Signup page (`src/app/signup/page.tsx`, `components/forms/signup-form`) is
+built the same way as login: `registerSchema` + `useRegisterMutation`.
+`POST /auth/register` returns the public user, not a token, so
+`auth.service.ts`'s `register` logs in right after and returns the access
+token (login's `onSuccess` path is reused). A 409 ("Email already
+registered") is shown as a field error on email. `/login` and `/signup`
+link to each other via `AuthShell`'s `footer`, and the header shows
+"Sign up" beside "Log in" when signed out. The optional `homeCity` field
+isn't in the form yet.
 
 ### apps/mobile (Expo — the primary app)
 
@@ -453,7 +458,7 @@ out of order relative to this list** — receipt capture (step 1) needs an
 authenticated user to attach receipts to regardless of platform, so it was
 pulled forward rather than waiting for a numbered step of its own. See the
 Auth decisions note above and `services/api/CLAUDE.md`/this file's
-`apps/web` section for what's built vs. deferred (no signup UI, no
+`apps/web` section for what's built vs. deferred (no
 email-verify/password-reset flow yet).
 1. Receipt capture (QR + on-device OCR) in `apps/mobile` -> `receipts`,
    `receipt_lines`; spending screens. Within-chain only (via `chainSku`, see
