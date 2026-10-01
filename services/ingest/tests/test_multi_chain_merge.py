@@ -1,0 +1,235 @@
+"""multi-chain-merge: merges gold products whose chain sets don't overlap.
+A fake LLM caller stands in for the provider; no network."""
+
+import contextlib
+import json
+
+import pytest
+
+import build_gold_products as bgp
+import db
+from build_gold_products import (
+    apply_gold_merge,
+    apply_multi_chain_merge, build_multi_merge_prompt, gold_products_with_chains,
+    multi_chain_groups, multi_chain_merge,
+)
+
+BRILIJANT = "ОЛО БРИЛИЈАНТ 1Л"
+
+
+class World:
+    """One in-scope category, one brand, four chains."""
+
+    def __init__(self, conn, seed):
+        self.conn, self.seed = conn, seed
+        self.oos = seed.out_of_scope_departments()  # the scope filter raises without them
+        self.cat = seed.category("Масло")
+        self.brand = seed.brand("Брилијант", "Brilijant")
+        self.chain = {s: seed.chain(s) for s in ("kam", "vero", "ramstore", "spar")}
+        # the drizzle migrations don't create these (a documented drift from the
+        # real database), and apply_gold_merge()'s rejected_pair() reads them
+        conn.execute("""create table if not exists gold_merge_candidates (
+            id uuid primary key default gen_random_uuid(), source text not null, status text not null)""")
+        conn.execute("""create table if not exists gold_merge_candidate_members (
+            id uuid primary key default gen_random_uuid(), merge_candidate_id uuid not null, gold_product_id uuid not null)""")
+        bgp.load_brand_families(conn)
+
+    def product(self, chains: dict[str, str], name="Масло", **cols):
+        """chains: slug -> raw string. Returns the gold product id."""
+        defaults = dict(category_id=self.cat, brand_id=self.brand, unit_type="volume", size_value=1000,
+                        size_unit="ml", package_size=1)
+        defaults.update(cols)
+        silvers = [self.seed.silver(self.chain[c], raw, **{k: v for k, v in defaults.items()})
+                   for c, raw in chains.items()]
+        gold_cols = {k: defaults[k] for k in ("category_id", "brand_id", "unit_type", "size_value", "package_size")}
+        return self.seed.gold(name, silvers, **gold_cols)
+
+    def members(self, gid):
+        return self.conn.execute("select count(*) from silver_products_gold_product where gold_product_id = %s", (gid,)).fetchone()[0]
+
+    def exists(self, gid):
+        return self.conn.execute("select count(*) from gold_products where id = %s", (gid,)).fetchone()[0] == 1
+
+
+@pytest.fixture
+def world(conn, seed):
+    return World(conn, seed)
+
+
+def test_two_partial_groups_merge_into_four_chain_product(conn, world):
+    a = world.product({"kam": BRILIJANT, "spar": "BRILIJANT OLO 1L"})
+    b = world.product({"vero": "ОЛО БРИЛИЈАНТ 1 Л", "ramstore": "BRILIJANT OLO 1 L"})
+    rows = gold_products_with_chains(conn)
+    assert {r[0]: r[8] for r in rows} == {a: frozenset({world.chain["kam"], world.chain["spar"]}),
+                                          b: frozenset({world.chain["vero"], world.chain["ramstore"]})}
+    groups = multi_chain_groups(rows)
+    assert [sorted(r[0] for r in g) for g in groups] == [sorted([a, b])]
+
+    log = []
+    assert apply_multi_chain_merge(conn, a, [b], log) == 1
+    assert not world.exists(b) and world.members(a) == 4
+    assert len(bgp._gold_chains(conn, a)) == 4
+    assert log[0]["keep_id"] == a and len(log[0]["after"]) == 4 and b in log[0]["before"]
+
+
+def test_single_chain_product_joins_a_larger_group_and_biggest_is_kept(conn, world):
+    big = world.product({"vero": BRILIJANT, "ramstore": BRILIJANT})
+    small = world.product({"kam": BRILIJANT})
+    # the model named the single-chain product as keeper; the 2-chain one still wins
+    assert apply_multi_chain_merge(conn, small, [big]) == 1
+    assert world.exists(big) and not world.exists(small) and world.members(big) == 3
+
+
+def test_overlapping_chain_sets_are_never_grouped_or_sent(conn, world):
+    world.product({"kam": BRILIJANT, "vero": BRILIJANT})
+    world.product({"kam": "ОЛО БРИЛИЈАНТ 1Л ПЕТ", "spar": "BRILIJANT"})
+    assert multi_chain_groups(gold_products_with_chains(conn)) == []
+
+
+def test_overlapping_member_is_pruned_but_disjoint_pair_stays(conn, world):
+    a = world.product({"kam": BRILIJANT})
+    b = world.product({"kam": "ОЛО БРИЛИЈАНТ 1Л ПЕТ"})   # overlaps a, partner of c
+    c = world.product({"vero": BRILIJANT})
+    ids = [r[0] for g in multi_chain_groups(gold_products_with_chains(conn)) for r in g]
+    assert sorted(ids) == sorted([a, b, c])
+    # applying a model answer that groups all three must not put a and b together
+    assert apply_multi_chain_merge(conn, a, [b, c]) == 1
+    assert world.exists(b) and not world.exists(c) and world.members(a) == 2
+
+
+def test_variants_with_same_brand_and_size_stay_apart(conn, world):
+    gliss = "ШАМПОН ГЛИС ОИЛ НУТРИТИВ 400МЛ"
+    a = world.product({"kam": gliss, "vero": gliss}, size_value=400)
+    b = world.product({"kam": "ШАМПОН ГЛИС ОЛЕО КЕРАТИН 400МЛ", "ramstore": "ШАМПОН ГЛИС ОЛЕО КЕРАТИН 400МЛ"}, size_value=400)
+    # the fake model merges them anyway. Both chains overlap, so the wrapper never passes b on...
+    assert apply_multi_chain_merge(conn, a, [b]) == 0
+    # ...and the underlying guard refuses on its own: kam lists a different variant
+    assert apply_gold_merge(conn, a, [b]) == 0
+    assert world.exists(a) and world.exists(b) and world.members(a) == 2 and world.members(b) == 2
+
+
+def test_same_listing_in_another_chain_is_not_a_variant(conn, world):
+    a = world.product({"kam": "ШАМПОН ГЛИС 400МЛ (АКЦИЈА)"}, size_value=400)
+    b = world.product({"vero": "ШАМПОН ГЛИС 400МЛ"}, size_value=400)
+    assert apply_multi_chain_merge(conn, a, [b]) == 1
+
+
+def test_different_brand_family_is_never_blocked_together_and_guard_refuses(conn, world):
+    other = world.seed.brand("Друг", "Other")
+    a = world.product({"kam": BRILIJANT})
+    b = world.product({"vero": BRILIJANT}, brand_id=other)
+    assert multi_chain_groups(gold_products_with_chains(conn)) == []
+    assert apply_multi_chain_merge(conn, a, [b]) == 0 and world.exists(b)
+
+
+def test_same_manufacturer_brands_share_a_block(conn, world):
+    maker = world.seed.manufacturer("Макер")
+    line = world.seed.brand("Линија", "Line", manufacturer_id=maker)
+    parent = world.seed.brand("Брилијант 2", "Brilijant2", manufacturer_id=maker)
+    a = world.product({"kam": BRILIJANT}, brand_id=line)
+    b = world.product({"vero": BRILIJANT}, brand_id=parent)
+    bgp.load_brand_families(conn)
+    assert len(multi_chain_groups(gold_products_with_chains(conn))) == 1
+
+
+def test_rejected_pair_is_refused(conn, world):
+    from test_gold_merge_rejected import _reject  # tables already created by World
+    a = world.product({"kam": BRILIJANT})
+    b = world.product({"vero": BRILIJANT})
+    _reject(conn, a, b)
+    assert apply_multi_chain_merge(conn, a, [b]) == 0
+    assert world.exists(a) and world.exists(b)
+
+
+def test_out_of_scope_and_brandless_are_never_candidates(conn, world):
+    oos = world.oos
+    a = world.product({"kam": BRILIJANT})
+    b = world.product({"vero": BRILIJANT})
+    # same everything, but filed under an out-of-scope department
+    world.product({"kam": "МАИЦА"}, category_id=next(iter(oos.values())))
+    world.product({"vero": "МАИЦА"}, category_id=next(iter(oos.values())))
+    # same category and size, no resolved brand
+    world.product({"kam": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
+    world.product({"vero": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
+    rows = gold_products_with_chains(conn)
+    assert len(rows) == 4  # out-of-scope pair dropped, brandless pair still listed...
+    groups = multi_chain_groups(rows)
+    assert [sorted(r[0] for r in g) for g in groups] == [sorted([a, b])]  # ...but never grouped
+
+
+def test_prompt_shows_every_listing_with_its_chain(conn, world):
+    world.product({"kam": BRILIJANT, "spar": "BRILIJANT OLO 1L"})
+    world.product({"vero": "ОЛО БРИЛИЈАНТ 1 Л"})
+    prompt = build_multi_merge_prompt(pack := bgp.pack_merge_groups(multi_chain_groups(gold_products_with_chains(conn)))[0])
+    assert "SECTION 1:" in prompt and "chains=2" in prompt and "chains=1" in prompt
+    for chain, raw in (("kam", BRILIJANT), ("spar", "BRILIJANT OLO 1L"), ("vero", "ОЛО БРИЛИЈАНТ 1 Л")):
+        assert f"[{chain}] {raw!r}" in prompt
+
+
+# ------------------------------------------------------------- end to end
+
+
+@pytest.fixture
+def run(conn, monkeypatch, tmp_path):
+    @contextlib.contextmanager
+    def fake_connect(*a, **k):
+        yield conn
+    monkeypatch.setattr(db, "connect", fake_connect)
+    monkeypatch.setattr(bgp, "MULTI_MERGE_LOG_DIR", tmp_path)
+
+    def go(answers, **kw):
+        calls = []
+
+        def caller(prompt, system):
+            calls.append((prompt, system))
+            r = answers(len(calls), prompt)
+            if isinstance(r, Exception):
+                raise r
+            return json.dumps({"merges": r})
+
+        monkeypatch.setitem(bgp._LOCAL_PROVIDERS, "fake", caller)
+        multi_chain_merge("fake", **kw)
+        return calls
+    go.logs = lambda: sorted(tmp_path.glob("multi_chain_merge_*.json"))
+    return go
+
+
+def test_end_to_end_merges_and_writes_log(conn, world, run):
+    a = world.product({"kam": BRILIJANT, "spar": "BRILIJANT OLO 1L"})
+    b = world.product({"vero": "ОЛО БРИЛИЈАНТ 1 Л", "ramstore": "BRILIJANT OLO 1 L"})
+    calls = run(lambda n, p: [{"keep_id": b, "merge_ids": [a, "not-an-id"]}])
+    assert len(calls) == 1 and "IMPORTANT" in calls[0][1]
+    assert world.members(a) + world.members(b) == 4 and world.exists(a) != world.exists(b)
+    (log,) = run.logs()
+    entry = json.loads(log.read_text())[0]
+    assert len(entry["after"]) == 4 and len(entry["before"]) == 2
+
+
+def test_dry_run_makes_no_calls(conn, world, run):
+    world.product({"kam": BRILIJANT})
+    world.product({"vero": BRILIJANT})
+    assert run(lambda n, p: pytest.fail("called"), dry_run=True) == []
+    assert run.logs() == []
+
+
+def test_like_and_limit(conn, world, run):
+    world.product({"kam": BRILIJANT}, name="Масло А")
+    world.product({"vero": BRILIJANT}, name="Масло А")
+    assert run(lambda n, p: [], like="нема-такво") == []
+    assert run(lambda n, p: [], limit=0) == []
+    assert len(run(lambda n, p: [], like="Масло")) == 1
+
+
+def test_stops_after_two_consecutive_429s(conn, world, run):
+    # four size groups, packed two products per request -> four requests
+    for i, size in enumerate((100, 200, 300, 400)):
+        world.product({"kam": f"{BRILIJANT} {size}"}, name="Масло", size_value=size)
+        world.product({"vero": f"{BRILIJANT} {size}"}, name="Масло", size_value=size)
+    import functools
+    orig = bgp.pack_merge_groups
+    bgp.pack_merge_groups = functools.partial(orig, max_items=2)
+    try:
+        calls = run(lambda n, p: RuntimeError("429 Too Many Requests"))
+    finally:
+        bgp.pack_merge_groups = orig
+    assert len(calls) == 2
