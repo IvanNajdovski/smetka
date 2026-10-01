@@ -4052,3 +4052,27 @@ the search_path, so it never sees or touches real rows. Tests need
 `DATABASE_URL` with the drizzle migrations applied and are skipped
 without it. There's one test per check, with rows that trigger it and
 clean rows that must not, plus runner/report tests.
+
+## Price outliers and rejected pairs, 2026-10-01
+
+- **g26 compares regular prices.** With the current price, 27 of the first
+  99 flags were just promos. Of the 76 left, a by-hand review split 58
+  wrong matches into 63 new gold products and kept 18 real price
+  differences. Typical wrong matches: a 5-den bottle deposit matched to the
+  beer, generic names ("Чадор", "Шнола"), unbranded vs branded, gift box or
+  2-pack vs single. The log is
+  `data/logs/gold_price_outliers_split_20261001.json`.
+- **Merges respect rejected pairs.** `apply_gold_merge()` refuses a pair
+  that a person rejected (`gold_merge_candidates` with status `rejected`,
+  `build_gold_products.rejected_pair()`). Each split above is recorded that
+  way. Before this, the daily cross-chain merge could re-merge any reviewed
+  pair.
+- **The drizzle migrations don't match the real database.** A database built
+  from `services/api/drizzle/*.sql` (CI, `smetka_qc_test`) has no
+  `gold_merge_candidates`/`gold_merge_candidate_members`, and still has the
+  dropped `products`, `product_aliases` and `merge_candidates`. Some changes
+  were applied to the real database by hand without a migration. Fix this
+  with a catch-up migration before relying on a fresh setup.
+- **Croatian decimal comma.** `parse_hr._num` read "0,9" as 9. Every comma
+  number in the HR files is a decimal, and 8,816 Lidl anchor prices were
+  10× too high. Fixed, and the archive was re-parsed.
