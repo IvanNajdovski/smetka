@@ -1,0 +1,406 @@
+"""One synthetic test per quality check: seeded rows that trigger it, and
+clean rows next to them that must not. See tests/conftest.py for the
+database setup (skipped without DATABASE_URL)."""
+
+import json
+from datetime import date
+
+import quality_checks as qc
+
+
+def ids(result, key="id"):
+    return {str(r[key]) for r in result["examples"]}
+
+
+# --- categories ------------------------------------------------------------
+
+def test_c01_category_tree(conn, seed):
+    main = seed.category("Пијалоци")
+    sub = seed.category("Сокови", main)
+    too_deep = seed.category("Јаболко", sub)
+    self_parent = "5b6c0a3e-0000-4000-8000-000000000001"
+    seed.category("Канта", self_parent, id=self_parent)
+    res = qc.c01_category_tree(conn)
+    assert ids(res) == {too_deep, self_parent}
+
+
+def test_c02_category_names(conn, seed):
+    seed.category("Пијалоци", name_en="Drinks")
+    seed.category("LED сијалици", name_en="LED bulbs")
+    latin = seed.category("Trash Can", name_en="Trash Can")
+    no_en = seed.category("Чоколади", name_en=None)
+    blank_en = seed.category("Бонбони", name_en=" ")
+    assert ids(qc.c02_category_names(conn)) == {latin, no_en, blank_en}
+
+
+def test_c03_empty_subcategories(conn, seed):
+    ch = seed.chain("vero")
+    main = seed.category("Пијалоци")
+    used_by_silver = seed.category("Сокови", main)
+    used_by_gold = seed.category("Вода", main)
+    empty = seed.category("Пиво", main)
+    seed.silver(ch, "СОК 1Л", category_id=used_by_silver)
+    seed.gold("Вода", category_id=used_by_gold)
+    assert ids(qc.c03_empty_subcategories(conn)) == {empty}
+
+
+def test_c04_duplicate_subcategories(conn, seed):
+    sweets = seed.category("Слатки")
+    drinks = seed.category("Пијалоци")
+    a = seed.category("Чоколада", sweets)
+    b = seed.category(" чоколади", sweets)
+    seed.category("Бонбони", sweets)
+    seed.category("Сок", drinks)
+    seed.category("Сокови", seed.category("Овошје"))  # same key, other department
+    res = qc.c04_duplicate_subcategories(conn)
+    assert res["count"] == 1
+    assert {str(s["id"]) for s in res["examples"][0]["subcategories"]} == {a, b}
+
+
+def test_c05_in_scope_on_department(conn, seed):
+    oos = seed.out_of_scope_departments()
+    ch = seed.chain("vero")
+    food = seed.category("Пијалоци")
+    juice = seed.category("Сокови", food)
+    bad = seed.silver(ch, "СОК 1Л", category_id=food)
+    seed.silver(ch, "СОК 2Л", category_id=juice)
+    seed.silver(ch, "МАИЦА", category_id=oos["Облека и обувки"])
+    assert ids(qc.c05_in_scope_on_department(conn)) == {bad}
+
+
+def test_c05_renamed_department_is_an_error_not_a_zero(conn, seed):
+    seed.category("Пијалоци")
+    results = qc.run_checks(conn, only=["c05_in_scope_on_department"])
+    assert results["c05_in_scope_on_department"]["count"] is None
+    assert "not found" in results["c05_in_scope_on_department"]["error"]
+
+
+def test_c06_out_of_scope_on_subcategory(conn, seed):
+    oos = seed.out_of_scope_departments()
+    ch = seed.chain("vero")
+    caps = seed.category("Капи", oos["Облека и обувки"])
+    juice = seed.category("Сокови", seed.category("Пијалоци"))
+    bad = seed.silver(ch, "КАПА", category_id=caps)
+    seed.silver(ch, "МАИЦА", category_id=oos["Облека и обувки"])
+    seed.silver(ch, "СОК", category_id=juice)
+    assert ids(qc.c06_out_of_scope_on_subcategory(conn)) == {bad}
+
+
+def test_c07_null_category(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    cat = seed.category("Сокови", seed.category("Пијалоци"))
+    seed.silver(vero, "A")
+    seed.silver(vero, "B")
+    seed.silver(kam, "C")
+    seed.silver(kam, "D", category_id=cat)
+    res = qc.c07_null_category(conn)
+    assert res["count"] == 3
+    assert {r["chain"]: r["count"] for r in res["examples"]} == {"vero": 2, "kam": 1}
+
+
+def test_c08_gold_category_mismatch(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    drinks = seed.category("Пијалоци")
+    juice, water = seed.category("Сокови", drinks), seed.category("Вода", drinks)
+    clothes = seed.category("Облека и обувки")
+    caps = seed.category("Капи", clothes)
+    bad = seed.gold("Сок", [seed.silver(vero, "СОК", category_id=juice),
+                            seed.silver(kam, "СОК", category_id=juice)], category_id=water)
+    seed.gold("Сок 2", [seed.silver(vero, "СОК 2", category_id=juice)], category_id=juice)
+    # members disagree: no shared category, not flagged
+    seed.gold("Мешано", [seed.silver(vero, "X", category_id=juice),
+                         seed.silver(kam, "X", category_id=water)], category_id=drinks)
+    # out-of-scope member on the department, gold in a subcategory under it: by design
+    seed.gold("Капа", [seed.silver(vero, "КАПА", category_id=clothes)], category_id=caps)
+    assert ids(qc.c08_gold_category_mismatch(conn)) == {bad}
+
+
+# --- brands ----------------------------------------------------------------
+
+def test_b09_unused_brands(conn, seed):
+    ch = seed.chain("vero")
+    unused = seed.brand("Празен", "Prazen")
+    in_silver = seed.brand("Зот", "Zott")
+    in_gold = seed.brand("Данон", "Danone")
+    seed.silver(ch, "ЗОТ", brand_id=in_silver)
+    seed.gold("Данон", brand_id=in_gold)
+    assert ids(qc.b09_unused_brands(conn)) == {unused}
+
+
+def test_b10_brand_names(conn, seed):
+    seed.brand("Кока-Кола", "Coca-Cola")
+    latin = seed.brand("Milka", "Milka")
+    no_en = seed.brand("Зот", None)
+    assert ids(qc.b10_brand_names(conn)) == {latin, no_en}
+
+
+def test_b11_duplicate_brands(conn, seed):
+    a = seed.brand("Кока Кола", None)
+    b = seed.brand("Coca-Cola", None)
+    c = seed.brand("Котани", "Kotanyi")
+    d = seed.brand("Kotanyi GmbH", "Kotanyi")
+    seed.brand("Пепси", "Pepsi")
+    seed.brand("Вивакс", "Vivaks")
+    res = qc.b11_duplicate_brands(conn)
+    groups = {frozenset(str(x["id"]) for x in g["brands"]) for g in res["examples"]}
+    assert groups == {frozenset({a, b}), frozenset({c, d})}
+    assert res["count"] == 2
+
+
+def test_b12_blocked_brand_names(conn, seed):
+    blocked = seed.brand("Премиум", "Premium")
+    one_char = seed.brand("М", "M")
+    seed.brand("Зот", "Zott")
+    assert ids(qc.b12_blocked_brand_names(conn)) == {blocked, one_char}
+
+
+def test_b13_generic_aliases(conn, seed):
+    ch = seed.chain("vero")
+    choko = seed.brand("Чоко Ексклузив", "Choko Exclusive")
+    generic = seed.alias(choko, "ЕКСКЛУЗИВ")   # part of its brand's name, not a spelling
+    seed.alias(choko, "CHOCO EXCLUSIVE")       # a spelling (c->k, x->ks)
+    zott = seed.brand("Зот", "Zott")
+    seed.alias(zott, "ZOTT DOO")               # contains its brand: a spelling
+    seed.alias(zott, "БЕЛРИСО")                # a product line, only in its own rows
+    for i, name in enumerate(["Стоби", "Штарк", "Марбо"]):
+        b = seed.brand(name, name)
+        seed.silver(ch, f"{name.upper()} ЕКСКЛУЗИВ БИСКВИТ {i}", brand_id=b)
+        seed.silver(ch, f"{name.upper()} CHOCO EXCLUSIVE {i}", brand_id=b)
+        seed.silver(ch, f"ZOTT DOO {name.upper()} {i}", brand_id=b)
+    seed.silver(ch, "БЕЛРИСО ЗОТ", brand_id=zott)
+    seed.silver(ch, "ЕКСКЛУЗИВНИ ЧАШИ", brand_id=zott)  # a longer word, not the alias
+    res = qc.b13_generic_aliases(conn)
+    assert ids(res) == {generic}
+    assert res["examples"][0]["other_brands"] == 3
+
+
+def test_b13_needs_three_other_brands(conn, seed):
+    ch = seed.chain("vero")
+    gold = seed.brand("Голд", "Gold")
+    seed.alias(gold, "ПИЛЕШКО")
+    for name in ["Стоби", "Штарк"]:
+        seed.silver(ch, f"ПИЛЕШКО {name}", brand_id=seed.brand(name, name))
+    assert qc.b13_generic_aliases(conn)["count"] == 0
+
+
+def test_b14_private_label_with_maker(conn, seed):
+    kam = seed.chain("kam")
+    maker = seed.manufacturer("Swisslion-Takovo")
+    bad = seed.brand("Густо", "Gusto", private_label_chain_id=kam, manufacturer_id=maker)
+    seed.brand("Лалин", "Lalin", private_label_chain_id=kam)
+    seed.brand("Еурокрем", "Eurokrem", manufacturer_id=maker)
+    assert ids(qc.b14_private_label_with_maker(conn)) == {bad}
+
+
+def test_b15_shared_website(conn, seed):
+    m1, m2 = seed.manufacturer("Danone"), seed.manufacturer("Zott")
+    seed.brand("Активиа", "Activia", website_url="https://www.danone.com/", manufacturer_id=m1)
+    seed.brand("Монте", "Monte", website_url="http://danone.com", manufacturer_id=m2)
+    seed.brand("Актимел", "Actimel", website_url="https://zott.de", manufacturer_id=m2)
+    seed.brand("Белрисо", "Belriso", website_url="https://zott.de/", manufacturer_id=m2)
+    # KAM's private labels share KAM's page and have no maker: not flagged
+    seed.brand("Лалин", "Lalin", website_url="https://kam.com.mk/manufacturer-products")
+    seed.brand("Алпико", "Alpiko", website_url="https://kam.com.mk/manufacturer-products")
+    res = qc.b15_shared_website(conn)
+    assert [r["url"] for r in res["examples"]] == ["danone.com"]
+
+
+# --- silver ----------------------------------------------------------------
+
+def test_s16_brand_status_mismatch(conn, seed):
+    ch = seed.chain("vero")
+    b = seed.brand("Зот", "Zott")
+    matched_no_brand = seed.silver(ch, "A", brand_status="matched")
+    brand_not_matched = seed.silver(ch, "B", brand_id=b, brand_status="undetermined")
+    seed.silver(ch, "C", brand_id=b)
+    seed.silver(ch, "D", brand_status="unbranded")
+    seed.silver(ch, "E")
+    assert ids(qc.s16_brand_status_mismatch(conn)) == {matched_no_brand, brand_not_matched}
+
+
+def test_s17_unbranded_names(conn, seed):
+    ch = seed.chain("vero")
+    bad = seed.silver(ch, "КОБАСИЦА 270Г", "(unbranded) 270g")
+    seed.silver(ch, "КОБАСИЦА 300Г", "Кобасица 300g")
+    assert ids(qc.s17_unbranded_names(conn)) == {bad}
+
+
+def test_s18_stale_names(conn, seed):
+    ch = seed.chain("vero")
+    soleta = seed.brand("Солета", "Soleta")
+    seed.alias(soleta, "СОЛЕТА")
+    stale = seed.silver(ch, "СОЛЕТА КОБАСИЦА", "Solea Кобасица", brand_id=soleta)
+    seed.silver(ch, "СОЛЕТА САЛАМА", "Солета Салама", brand_id=soleta)
+    seed.silver(ch, "SOLETA PASTET", "Soleta Паштета", brand_id=soleta)
+    seed.silver(ch, "КОБАСИЦА", "Кобасица")  # unbranded: out of scope for this check
+    res = qc.s18_stale_names(conn)
+    assert ids(res) == {stale} and res["count"] == 1
+
+
+def test_s19_missing_size(conn, seed):
+    ch = seed.chain("spar")
+    bad = seed.silver(ch, "MARGARIN 250GR")
+    seed.silver(ch, "MARGARIN 500GR", size_value=500, size_unit="g", unit_type="weight")
+    seed.silver(ch, "ТАВА МАЈА")
+    res = qc.s19_missing_size(conn)
+    assert ids(res) == {bad}
+    assert res["examples"][0]["parsed"] == "250g"
+
+
+def test_s20_ungrounded(conn, seed):
+    ch = seed.chain("vero")
+    bad = seed.silver(ch, "НУТЕЛА БИСКВИТ 304Г", "Moët & Chandon шампањ")
+    seed.silver(ch, "НУТЕЛА БИСКВИТ 166Г", "Нутела бисквит 166g")
+    seed.silver(ch, "SAVEKS PRASOK 3KG", "Савекс прашок 3000g")
+    seed.silver(ch, "КОБАСИЦА 270Г", "(unbranded) 270g")
+    assert ids(qc.s20_ungrounded(conn)) == {bad}
+
+
+def test_s21_mixed_script(conn, seed):
+    ch = seed.chain("kam")
+    bad = seed.silver(ch, "ТОРТИНА ЧОКО", "Тortina Чоко лешник 360g")
+    homoglyph = seed.silver(ch, "КРЕМ БАНАНА", "Флеш Бананa 300g")  # Latin "a"
+    seed.silver(ch, "МИЛКА ОРЕО", "Milka Oreo чоколадо 100g")
+    seed.silver(ch, "ТАМПОНИ", "Тампони за уши 4count")
+    res = qc.s21_mixed_script(conn)
+    assert ids(res) == {bad, homoglyph}
+
+
+# --- gold ------------------------------------------------------------------
+
+def test_g22_empty_gold(conn, seed):
+    ch = seed.chain("vero")
+    empty = seed.gold("Празен")
+    seed.gold("Полн", [seed.silver(ch, "A")])
+    assert ids(qc.g22_empty_gold(conn)) == {empty}
+
+
+def test_g23_mixed_brand_family(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    swisslion = seed.manufacturer("Swisslion-Takovo")
+    sl = seed.brand("Свислион", "Swisslion", manufacturer_id=swisslion)
+    eurokrem = seed.brand("Еурокрем", "Eurokrem", manufacturer_id=swisslion)
+    hipp, bebivita = seed.brand("Хип", "HiPP"), seed.brand("Бебивита", "Bebivita")
+    bad = seed.gold("Каша", [seed.silver(vero, "КАША БЕБИВИТА", brand_id=bebivita),
+                             seed.silver(kam, "KASHA HIP", brand_id=hipp)])
+    # maker and its line: one family
+    seed.gold("Еурокрем", [seed.silver(vero, "ЕВРОКРЕМ", brand_id=eurokrem),
+                           seed.silver(kam, "СЛ ЕВРОКРЕМ", brand_id=sl)])
+    # an unbranded member doesn't count as a second family
+    seed.gold("Хип", [seed.silver(vero, "ХИП", brand_id=hipp), seed.silver(kam, "ХИП КАША")])
+    assert ids(qc.g23_mixed_brand_family(conn)) == {bad}
+
+
+def test_g24_mixed_size(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    w = dict(size_unit="g", unit_type="weight")
+    size = seed.gold("Салата", [seed.silver(vero, "A 350Г", size_value=350, **w),
+                                seed.silver(kam, "A 800Г", size_value=800, **w)])
+    pack = seed.gold("Пиво", [seed.silver(vero, "B 0.5Л", size_value=500, size_unit="ml", unit_type="volume"),
+                              seed.silver(kam, "B 6x0.5Л", size_value=500, size_unit="ml", unit_type="volume",
+                                          package_size=6)])
+    null_vs_set = seed.gold("Маргарин", [seed.silver(vero, "C", **w),
+                                         seed.silver(kam, "C 250Г", size_value=250, **w)])
+    seed.gold("Ок", [seed.silver(vero, "D 250Г", size_value=250, **w),
+                     seed.silver(kam, "D 250ГР", size_value=250, **w)])
+    assert ids(qc.g24_mixed_size(conn)) == {size, pack, null_vs_set}
+
+
+def test_g25_same_chain_variants(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    bad = seed.gold("Пелистерка", [seed.silver(vero, "ВОДА ПЕЛИСТЕРКА ГАЗИРАНА 1.5Л"),
+                                   seed.silver(vero, "ВОДА ПЕЛИСТЕРКА НЕГАЗИРАНА 1.5Л"),
+                                   seed.silver(kam, "ПЕЛИСТЕРКА 1.5Л")])
+    seed.gold("Ресана", [seed.silver(vero, "БИСКВИТИ РЕСАНА 500Г"),
+                         seed.silver(vero, "БИСКВИТИ РЕСАНА 500Г (КРАТОК РОК)"),
+                         seed.silver(kam, "РЕСАНА 500Г")])
+    res = qc.g25_same_chain_variants(conn)
+    assert ids(res) == {bad} and res["count"] == 1
+
+
+def _spread_gold(seed):
+    vero, kam, spar = seed.chain("vero"), seed.chain("kam"), seed.chain("spar")
+    bad = seed.gold("Златен Даб", [seed.silver(vero, "ЗЛАТЕН ДАБ 0.5Л"), seed.silver(spar, "ZLATEN DAB 0.5L")])
+    ok = seed.gold("Млеко", [seed.silver(vero, "МЛЕКО 1Л"), seed.silver(kam, "МЛЕКО 1Л")])
+    one_chain = seed.gold("Леб", [seed.silver(vero, "ЛЕБ")])
+    return (vero, kam, spar), bad, ok, one_chain
+
+
+def test_g26_price_spread_raw_entries(conn, seed):
+    _, bad, ok, _ = _spread_gold(seed)
+    conn.execute("""insert into raw_entries (chain_slug, raw_string, price) values
+        ('vero', 'ЗЛАТЕН ДАБ 0.5Л', 5), ('spar', 'ZLATEN DAB 0.5L', 53),
+        ('vero', 'МЛЕКО 1Л', 60), ('kam', 'МЛЕКО 1Л', 70), ('vero', 'ЛЕБ', 30)""")
+    res = qc.g26_price_spread(conn)
+    assert res["price_source"] == "raw_entries"
+    assert ids(res) == {bad}
+    assert res["compared"] == 2
+    assert res["examples"][0]["ratio"] == 10.6
+
+
+def test_g26_price_spread_price_observations(conn, seed):
+    (vero, kam, spar), bad, ok, _ = _spread_gold(seed)
+    sv, sk, ss = seed.store(vero), seed.store(kam), seed.store(spar)
+    sv2 = seed.store(vero)
+    # raw_entries content must be ignored once price_observations has rows
+    conn.execute("insert into raw_entries (chain_slug, raw_string, price) values ('vero', 'МЛЕКО 1Л', 1)")
+    for store, raw, price, day in [
+        (sv, "ЗЛАТЕН ДАБ 0.5Л", 50, "2026-09-01"),  # older day: ignored
+        (sv, "ЗЛАТЕН ДАБ 0.5Л", 20, "2026-09-30"),
+        (sv2, "ЗЛАТЕН ДАБ 0.5Л", 22, "2026-09-30"),
+        (ss, "ZLATEN DAB 0.5L", 53, "2026-09-30"),
+        (sv, "МЛЕКО 1Л", 60, "2026-09-30"),
+        (sk, "МЛЕКО 1Л", 70, "2026-09-29"),
+    ]:
+        conn.execute("insert into price_observations (store_id, raw_string, price, observed_on) values (%s, %s, %s, %s)",
+                     (store, raw, price, day))
+    res = qc.g26_price_spread(conn)
+    assert res["price_source"] == "price_observations"
+    assert ids(res) == {bad}
+    assert res["examples"][0]["prices"] == {"vero": 21.0, "spar": 53.0}
+
+
+def test_g27_gold_brand_mismatch(conn, seed):
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    zott, danone = seed.brand("Зот", "Zott"), seed.brand("Данон", "Danone")
+    bad = seed.gold("Монте", [seed.silver(vero, "МОНТЕ", brand_id=zott),
+                              seed.silver(kam, "MONTE", brand_id=zott)], brand_id=danone)
+    unset = seed.gold("Белрисо", [seed.silver(vero, "БЕЛРИСО", brand_id=zott)])
+    seed.gold("Ок", [seed.silver(kam, "ЗОТ", brand_id=zott)], brand_id=zott)
+    seed.gold("Делумно", [seed.silver(vero, "АКТИВИА", brand_id=danone), seed.silver(kam, "АКТИВИА")])
+    assert ids(qc.g27_gold_brand_mismatch(conn)) == {bad, unset}
+
+
+# --- runner ----------------------------------------------------------------
+
+def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
+    ch = seed.chain("vero")
+    seed.silver(ch, "A", "(unbranded) A")
+    conn.commit()
+    conn.read_only = True
+    results = qc.run_checks(conn)
+    assert len(results) == 27
+    assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
+    assert results["c01_category_tree"]["count"] is None
+    assert results["s17_unbranded_names"]["count"] == 1
+    assert not [k for k, r in results.items() if r.get("error")]
+
+
+def test_report_files_and_deltas(tmp_path):
+    def res(count, **kw):
+        return {"group": "g", "title": "t", "count": count, "examples": [], **kw}
+
+    yesterday = {"checks": {"a": res(5), "b": res(10), "c": res(3)}}
+    (tmp_path / "quality_20260930.json").write_text(json.dumps(yesterday))
+    (tmp_path / "quality_20261005.json").write_text(json.dumps({"checks": {"a": res(999)}}))  # later: ignored
+    today = {"a": res(5), "b": res(22), "c": res(1), "d": res(None, error="boom"), "e": res(None, skipped="no rows")}
+    json_path, md_path = qc.write_report(today, tmp_path, date(2026, 10, 1))
+    assert json_path.name == "quality_20261001.json"
+    assert json.loads(json_path.read_text())["checks"]["b"]["count"] == 22
+    lines = [l for l in md_path.read_text().splitlines() if l.startswith("- ")]
+    assert "Compared with 20260930." in md_path.read_text()
+    assert lines[0].startswith("- **d** ERROR")
+    assert lines[1] == "- **b** 22 (+12) — t"
+    assert "- **a** 5 (=) — t" in lines
+    assert "- **c** 1 (-2) — t" in lines
+    assert any(l.startswith("- **e** skipped") for l in lines)
