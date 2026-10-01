@@ -31,6 +31,7 @@ import {
 } from '../database/schema.js';
 import {
   IParsedReceiptLine,
+  RECEIPT_TIME_ZONE,
   ReceiptParseError,
   parseQrPayload,
   parseReceiptBody,
@@ -257,7 +258,12 @@ export class ReceiptsService {
       eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
     );
 
-    const month = sql<string>`to_char(date_trunc('month', ${receipts.purchasedAt}), 'YYYY-MM')`;
+    // bucket by the Skopje calendar month, not the DB session's zone (UTC):
+    // a purchase at 00:30 on 1 Oct Skopje time is 22:30 UTC on 30 Sep.
+    // sql.raw, not a bound parameter: the same expression appears in SELECT
+    // and GROUP BY, and two different $n params would make Postgres reject
+    // the GROUP BY. The value is a constant, never user input.
+    const month = sql<string>`to_char(date_trunc('month', ${receipts.purchasedAt} at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)}), 'YYYY-MM')`;
     const months = await this.db
       .select({
         month,

@@ -1,4 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import type { SQL } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
@@ -199,6 +201,21 @@ describe('ReceiptsService.spending', () => {
         { goldProductId: undefined, name: 'SAPUN ZA PRAVEWE BAL', total: 79, qty: 1, lineCount: 1 },
       ],
     });
+  });
+});
+
+describe('ReceiptsService.spending month buckets', () => {
+  it('groups by the Skopje calendar month with an inline zone, not a bound parameter', async () => {
+    const { db, calls } = createFakeDb([[], []]);
+    await new ReceiptsService(db).spending(USER_ID);
+
+    const groupBy = calls.find((c) => c.method === 'groupBy');
+    const rendered = new PgDialect().sqlToQuery(groupBy?.args[0] as SQL);
+    expect(rendered.sql).toBe(
+      `to_char(date_trunc('month', "receipts"."purchased_at" at time zone 'Europe/Skopje'), 'YYYY-MM')`,
+    );
+    // a bound $n here would differ between SELECT and GROUP BY and break the query
+    expect(rendered.params).toEqual([]);
   });
 });
 

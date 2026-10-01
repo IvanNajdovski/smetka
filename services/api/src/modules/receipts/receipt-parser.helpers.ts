@@ -51,14 +51,126 @@ function parseMkNumber(raw: string): number | null {
 }
 
 const CHAIN_SKU_RE = /^([A-Za-zА-Яа-я])(\d{7})\s+([\d.,]+)\s*[xXхХ]\s*([\d.,]+)\s*$/;
-const LINE_TOTAL_RE = /^(.+?)\s+([\d.,]+)\s+([A-ZА-Я])\s*$/;
-const TOTAL_RE = /ВКУПЕН\s+ПРОМЕТ[^\d]*([\d.,]+)/i;
-const DATE_RE = /ДАТУМ\s+(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/i;
+// the VAT letter is matched loosely (any letter) and then normalized —
+// see normalizeVatLetter
+const LINE_TOTAL_RE = /^(.+?)\s+([\d.,]+)\s+([A-Za-zА-Яа-я])\s*$/;
+// matched against normalizeMarkerText(line), so only Cyrillic forms are
+// needed here; \s* because OCR often drops or doubles the space
+const TOTAL_RE = /ВКУПЕН\s*ПРОМЕТ[^\d]*([\d.,]+)/;
+const DATE_RE = /ДАТУМ\s*(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/;
 
-const VAT_CLASS_VALUES = new Set(Object.values(VatClassEnum) as string[]);
+/**
+ * Latin -> Cyrillic look-alikes, applied (after uppercasing) only to the
+ * copy of a line used for MARKER matching (ВКУПЕН ПРОМЕТ, ДАТУМ) — never
+ * to rawString. The mobile app's OCR (Google ML Kit) has a Latin-only
+ * model, so it reads Cyrillic as the nearest Latin shapes: "ВКУПЕН
+ * ПРОМЕТ" typically comes back as "BKYNEH NPOMET" or a Latin/Cyrillic mix.
+ * A/B/E/K/M/H/O/P/C/T/X/Y are the standard homoglyph pairs (identical
+ * uppercase shapes). Three are OCR-specific, not homoglyphs:
+ * - N -> П: П has no Latin twin; a Latin-only model's closest uppercase
+ *   is N (and lowercase n, which uppercasing folds into N).
+ * - D -> Д: Д has no Latin twin either; D is the nearest uppercase shape
+ *   and is how a transliterating reader would spell it ("DATYM").
+ * - U -> У: У is often read as Y, sometimes as U.
+ * None of these letters need to survive in the markers' Latin form, so
+ * mapping them can't break a match. Unverified against real ML Kit output.
+ */
+const MARKER_HOMOGLYPHS: Record<string, string> = {
+  A: 'А',
+  B: 'В',
+  E: 'Е',
+  K: 'К',
+  M: 'М',
+  H: 'Н',
+  O: 'О',
+  P: 'Р',
+  C: 'С',
+  T: 'Т',
+  X: 'Х',
+  Y: 'У',
+  U: 'У',
+  N: 'П',
+  D: 'Д',
+};
 
-function isVatClass(letter: string): letter is VatClassEnum {
-  return VAT_CLASS_VALUES.has(letter);
+export function normalizeMarkerText(line: string): string {
+  return Array.from(line.toUpperCase(), (char) => MARKER_HOMOGLYPHS[char] ?? char).join('');
+}
+
+/**
+ * The printed VAT letter -> VatClassEnum, tolerating OCR look-alikes.
+ * VatClassEnum.Standard is a LATIN "A"; Б/В/Г are Cyrillic. Mapped:
+ * - Cyrillic А/а and Latin a -> Latin A (18%)
+ * - Latin B -> Cyrillic В (10%) — identical shape, the most likely thing a
+ *   Latin-only OCR returns for В; Cyrillic в -> В
+ * - Cyrillic б -> Б, г -> Г (case only)
+ * Deliberately NOT mapped, for lack of evidence about what ML Kit returns:
+ * Б (could plausibly come back as "6" or "b") and Г (maybe "r" or "T").
+ * Guessing wrong there would silently assign the wrong VAT rate, so those
+ * lines are still dropped until a real receipt shows the actual misreads.
+ * Lowercase Latin b is not mapped to В for the same reason (it looks more
+ * like Б).
+ */
+const VAT_LETTER_ALIASES: Record<string, VatClassEnum> = {
+  A: VatClassEnum.Standard,
+  a: VatClassEnum.Standard,
+  А: VatClassEnum.Standard,
+  а: VatClassEnum.Standard,
+  B: VatClassEnum.Reduced10,
+  В: VatClassEnum.Reduced10,
+  в: VatClassEnum.Reduced10,
+  Б: VatClassEnum.Reduced5,
+  б: VatClassEnum.Reduced5,
+  Г: VatClassEnum.Zero,
+  г: VatClassEnum.Zero,
+};
+
+export function normalizeVatLetter(letter: string): VatClassEnum | undefined {
+  return VAT_LETTER_ALIASES[letter];
+}
+
+/** Fiscal receipts print local Macedonian time with no zone marker. */
+export const RECEIPT_TIME_ZONE = 'Europe/Skopje';
+
+// timeZone's UTC offset at a given instant, in ms (local minus UTC)
+function timeZoneOffsetMs(instant: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(instant));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return asUtc - Math.floor(instant / 1000) * 1000;
+}
+
+/**
+ * A wall-clock time in `timeZone` -> the real instant, DST-aware, using only
+ * Intl (no tz library). Guess the offset at the wall time read as UTC, then
+ * re-check it at the resulting instant (they differ only near a DST switch).
+ * A nonexistent spring-forward time (02:30 on the last Sunday of March)
+ * resolves forward by an hour; an ambiguous fall-back time (02:30 on the
+ * last Sunday of October) resolves to the later, winter-time instant.
+ */
+export function zonedWallTimeToDate(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+  timeZone: string = RECEIPT_TIME_ZONE,
+): Date {
+  const wallAsUtc = Date.UTC(year, month - 1, day, hour, minute, second);
+  const firstOffset = timeZoneOffsetMs(wallAsUtc, timeZone);
+  const secondOffset = timeZoneOffsetMs(wallAsUtc - firstOffset, timeZone);
+  return new Date(wallAsUtc - secondOffset);
 }
 
 /**
@@ -98,16 +210,19 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
   for (let i = 0; i < ocrLines.length; i++) {
     const line = ocrLines[i];
 
-    const totalMatch = TOTAL_RE.exec(line);
+    const markerLine = normalizeMarkerText(line);
+
+    const totalMatch = TOTAL_RE.exec(markerLine);
     if (totalMatch) {
       total = parseMkNumber(totalMatch[1]) ?? undefined;
       continue;
     }
 
-    const dateMatch = DATE_RE.exec(line);
+    const dateMatch = DATE_RE.exec(markerLine);
     if (dateMatch) {
-      const [, dd, mm, yyyy, hh, min, ss] = dateMatch;
-      purchasedAt = new Date(`${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}`);
+      const [dd, mm, yyyy, hh, min, ss] = dateMatch.slice(1).map(Number);
+      // printed in Skopje local time, whatever zone the server runs in
+      purchasedAt = zonedWallTimeToDate(yyyy, mm, dd, hh, min, ss);
       continue;
     }
 
@@ -121,14 +236,15 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
         const qty = parseMkNumber(qtyRaw);
         const unitPrice = parseMkNumber(unitPriceRaw);
         const lineTotal = parseMkNumber(lineTotalRaw);
-        if (qty !== null && unitPrice !== null && lineTotal !== null && isVatClass(vatLetter)) {
+        const vatClass = normalizeVatLetter(vatLetter);
+        if (qty !== null && unitPrice !== null && lineTotal !== null && vatClass) {
           lines.push({
             chainSku: `${letter}${digits}`,
             rawString: rawString.trim(),
             qty,
             unitPrice,
             lineTotal,
-            vatClass: vatLetter,
+            vatClass,
           });
           i++; // consumed the paired line too
         }

@@ -61,3 +61,100 @@ describe('parseQrPayload', () => {
     expect(() => parseQrPayload(Buffer.from('not a receipt', 'latin1'))).toThrow();
   });
 });
+
+const ITEM = ['J6301170                 1 x 79,00', 'SAPUN ZA PRAVEWE BAL        79,00 A'];
+
+describe('markers read by a Latin-only OCR', () => {
+  it.each([
+    'ВКУПЕН ПРОМЕТ 79,00',
+    'BKYNEH NPOMET 79,00', // all Latin look-alikes
+    'BKYПEH ПPOMET 79,00', // mixed scripts
+    'ВКУПЕН ПРОMET 79,00',
+    'BKYNEHNPOMET 79,00', // space dropped
+    'BKYNEH    NPOMET:   79,00', // extra spaces and punctuation
+    'bkyneh npomet 79,00', // lowercase
+  ])('finds the total in %j', (totalLine) => {
+    expect(parseReceiptBody([...ITEM, totalLine]).total).toBe(79);
+  });
+
+  it.each(['ДАТУМ 28-08-2026 14:35:02', 'DATYM 28-08-2026 14:35:02', 'ДATYM 28-08-2026 14:35:02', 'DATUM 28-08-2026 14:35:02'])(
+    'finds the date in %j',
+    (dateLine) => {
+      expect(parseReceiptBody([dateLine]).purchasedAt?.toISOString()).toBe('2026-08-28T12:35:02.000Z');
+    },
+  );
+
+  it('keeps the item name exactly as read (normalization is only for markers)', () => {
+    const result = parseReceiptBody(['J6301170 1 x 79,00', 'MOTOR OIL BOX 79,00 A']);
+    expect(result.lines[0].rawString).toBe('MOTOR OIL BOX');
+  });
+});
+
+describe('VAT letter look-alikes', () => {
+  const lineWithVat = (letter: string) => parseReceiptBody(['J6301170 1 x 55,50', `MLEKO 3,2% 1L        55,50 ${letter}`]).lines;
+
+  it.each([
+    ['A', VatClassEnum.Standard], // Latin A, the enum's own value
+    ['А', VatClassEnum.Standard], // Cyrillic А
+    ['a', VatClassEnum.Standard],
+    ['B', VatClassEnum.Reduced10], // Latin B, looks identical to Cyrillic В
+    ['В', VatClassEnum.Reduced10],
+    ['в', VatClassEnum.Reduced10],
+    ['Б', VatClassEnum.Reduced5],
+    ['б', VatClassEnum.Reduced5],
+    ['Г', VatClassEnum.Zero],
+    ['г', VatClassEnum.Zero],
+  ])('maps %j to %j', (letter, expected) => {
+    const lines = lineWithVat(letter);
+    expect(lines).toHaveLength(1);
+    expect(lines[0].vatClass).toBe(expected);
+  });
+
+  it('keeps a Latin-B line that used to be dropped, so the total checks out', () => {
+    const result = parseReceiptBody([
+      'J6301170 1 x 55,50',
+      'MLEKO 3,2% 1L        55,50 B',
+      'BKYNEH NPOMET 55,50',
+    ]);
+    expect(result.lines.map((l) => l.lineTotal)).toEqual([55.5]);
+    expect(result.total).toBe(55.5);
+  });
+
+  it.each(['Q', 'b', '6', 'r'])('still drops a line with an unmapped letter %j rather than guess its VAT rate', (letter) => {
+    expect(lineWithVat(letter)).toEqual([]);
+  });
+});
+
+describe('receipt time zone (Europe/Skopje)', () => {
+  const at = (dateLine: string) => parseReceiptBody([dateLine]).purchasedAt?.toISOString();
+
+  it('reads summer time as UTC+2 and winter time as UTC+1', () => {
+    expect(at('ДАТУМ 15-07-2026 12:00:00')).toBe('2026-07-15T10:00:00.000Z');
+    expect(at('ДАТУМ 15-01-2026 12:00:00')).toBe('2026-01-15T11:00:00.000Z');
+  });
+
+  it('switches offset across the spring-forward night (29 March 2026)', () => {
+    expect(at('ДАТУМ 29-03-2026 01:30:00')).toBe('2026-03-29T00:30:00.000Z'); // still CET
+    expect(at('ДАТУМ 29-03-2026 03:30:00')).toBe('2026-03-29T01:30:00.000Z'); // CEST
+  });
+
+  it('switches offset across the fall-back night (25 October 2026)', () => {
+    expect(at('ДАТУМ 25-10-2026 01:30:00')).toBe('2026-10-24T23:30:00.000Z'); // still CEST
+    expect(at('ДАТУМ 25-10-2026 04:00:00')).toBe('2026-10-25T03:00:00.000Z'); // CET
+  });
+
+  it('keeps a just-after-midnight purchase on 1 October in UTC September', () => {
+    // which is why spending() buckets months AT TIME ZONE 'Europe/Skopje'
+    expect(at('ДАТУМ 01-10-2026 00:30:00')).toBe('2026-09-30T22:30:00.000Z');
+  });
+
+  it('does not depend on the server process time zone', () => {
+    const original = process.env.TZ;
+    try {
+      process.env.TZ = 'America/New_York';
+      expect(at('ДАТУМ 28-08-2026 14:35:02')).toBe('2026-08-28T12:35:02.000Z');
+    } finally {
+      process.env.TZ = original;
+    }
+  });
+});

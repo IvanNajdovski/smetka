@@ -310,7 +310,7 @@ and scoped to the caller:
   isn't guaranteed to match the printed order** — `receipt_lines` has no
   position column; add one if the UI ever needs the exact printed order.
 - `GET /receipts/spending` → `ISpendingSummary`: last 12 months
-  (`YYYY-MM`, grouped in the DB session's time zone) and top 10 products
+  (`YYYY-MM` Skopje calendar months — see "Time zone" below) and top 10 products
   by spend. **`ok` receipts only** — a `total_mismatch`/`manual` receipt
   is never counted as spending. Lines without a gold match are grouped by
   `rawString`. Declared before `:id` in the controller so `spending`
@@ -343,6 +343,47 @@ returns numerics as strings). The upload used to return the raw row.
 - **`userProductStats` only counts `ok` receipts.** It used to recompute
   for any status, so a mismatched receipt plus its retake would have
   double-counted.
+
+**OCR tolerance and time zone (2026-10-01, from review):**
+
+- **Cyrillic markers read by a Latin-only OCR.** The mobile app's ML Kit
+  OCR has no Cyrillic model, so `ВКУПЕН ПРОМЕТ`/`ДАТУМ` arrive as
+  `BKYNEH NPOMET`, `DATYM` or a script mix. `normalizeMarkerText()`
+  uppercases a *copy* of each line and maps Latin look-alikes to Cyrillic
+  (A/B/E/K/M/H/O/P/C/T/X/Y homoglyphs, plus the OCR-specific N→П, D→Д,
+  U→У) before `TOTAL_RE`/`DATE_RE` run; both regexes also allow a missing
+  space. `rawString` is never normalized — item names stay exactly as
+  read. The mappings are reasoned, not observed: check them against real
+  ML Kit output when a real receipt is available.
+- **VAT letter look-alikes.** A line whose VAT letter wasn't exactly
+  A/Б/В/Г used to be dropped, which turned the whole receipt into
+  `total_mismatch` (seen live: `MLEKO 3,2% 1L  55,50 B` with a Latin B).
+  `normalizeVatLetter()` maps Latin B/Cyrillic в → В, Cyrillic А/а and
+  Latin a → A (the enum's `Standard` is a *Latin* A), and б/г → Б/Г.
+  **Б and Г have no Latin look-alike mapped on purpose** (a Latin-only OCR
+  might return "6"/"b" or "r"/"T", but there's no evidence which), so
+  such lines are still dropped rather than assigned a guessed VAT rate.
+  Lowercase Latin b is left unmapped too (it looks more like Б than В).
+  Add mappings once a real receipt shows the actual misreads.
+- **Time zone.** Receipts print Skopje local time with no zone.
+  `parseReceiptBody()` used `new Date('yyyy-mm-ddThh:mm:ss')`, which
+  reads it in the *server's* zone — 1-2h off on a UTC server.
+  `zonedWallTimeToDate()` now converts from `RECEIPT_TIME_ZONE`
+  (`Europe/Skopje`) using only `Intl`, DST-aware. A nonexistent
+  spring-forward time moves forward an hour; an ambiguous fall-back time
+  resolves to the later, winter-time instant. `spending()` buckets months
+  with `purchased_at AT TIME ZONE 'Europe/Skopje'`, not the DB session's
+  zone (UTC): a 00:30 purchase on 1 October was being counted in
+  September. The zone is inlined with `sql.raw` because the expression
+  appears in both SELECT and GROUP BY, and two bound `$n` params would
+  make Postgres reject the GROUP BY.
+
+These three were checked with unit tests, including runs with the
+server's `TZ` set to UTC and Pacific/Auckland. They were also checked
+live: the built API ran with `TZ=UTC` against a throwaway Postgres with
+`timezone=UTC`. An all-Latin-OCR receipt with a Latin-B VAT line parsed
+`ok` with VAT В. A 1 Oct 00:30 purchase bucketed into `2026-10`, and a
+30 Sep 23:59 one into `2026-09`.
 
 Tests: `receipts.service.spec.ts` covers list/get/spending/upload with a
 fake Drizzle builder (no DB). The SQL was also run against a throwaway

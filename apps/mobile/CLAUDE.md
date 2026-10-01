@@ -150,10 +150,13 @@ It needs `expo-image` installed (a peer of `@infinitered/react-native-mlkit-core
 receipts mix Latin item names (`SAPUN ZA PRAVEWE BAL`) with Cyrillic
 markers the server looks for: `ВКУПЕН ПРОМЕТ` (total), `ДАТУМ` (date), and
 the VAT letters `Б`/`В`/`Г`. Expect those to come back as Latin look-alikes
-(`BKYNEH NPOMET`) or garbled, which would make every receipt `manual`
-(no total found). This is the first thing to test on a real receipt. If it
-fails, the fixes are either server-side tolerance for Latin look-alikes in
-`receipt-parser.helpers.ts`, or a different engine for Cyrillic (Apple
+(`BKYNEH NPOMET`) or garbled. The server now tolerates the likely Latin
+look-alikes for the total/date markers and for VAT В/A (see
+`services/api/CLAUDE.md`, Receipts, "OCR tolerance"), but Б and Г VAT
+letters still have no mapping, and none of it has been checked against
+real ML Kit output. This is the first thing to test on a real receipt. If
+the look-alike tolerance isn't enough, the fallback is a different engine
+for Cyrillic (Apple
 Vision on iOS supports Russian/Ukrainian; there's no Cyrillic ML Kit model
 on Android — Tesseract with `mkd` data, as `services/ingest` uses for dm.mk,
 is the on-device fallback).
