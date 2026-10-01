@@ -65,6 +65,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -1021,7 +1022,7 @@ def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
         return cur.fetchall()
 
 
-def group_merge_candidates(rows: list[tuple], require_brand: bool = False) -> list[list[tuple]]:
+def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand_key=None) -> list[list[tuple]]:
     """require_brand=True additionally blocks by brand_id (and drops any
     row with no resolved brand) — a much tighter, higher-precision subset
     of the same candidates: real live evidence (the brand+category+size
@@ -1029,15 +1030,18 @@ def group_merge_candidates(rows: list[tuple], require_brand: bool = False) -> li
     same-brand+size+category+unit+package pairs are a smaller set than the
     unblocked backlog but still need the LLM's flavor/variant judgment
     (confirmed false positives even within a shared brand — Activia
-    flavors, Aquafresh flavors, Alpski Megle fat%, Benlian flavors)."""
+    flavors, Aquafresh flavors, Alpski Megle fat%, Benlian flavors).
+    Rows may carry extra trailing columns (multi-chain-merge adds the chain
+    set and listings). brand_key maps a brand_id to what the block compares
+    (multi-chain-merge passes _family)."""
     groups: dict[tuple, list[tuple]] = defaultdict(list)
     for row in rows:
-        _, _, _, category_id, unit_type, size_value, package_size, brand_id = row
+        category_id, unit_type, size_value, package_size, brand_id = row[3:8]
         if require_brand and brand_id is None:
             continue
         key = (category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
         if require_brand:
-            key = (*key, brand_id)
+            key = (*key, brand_key(brand_id) if brand_key else brand_id)
         groups[key].append(row)
     return [g for g in groups.values() if len(g) >= 2]
 
@@ -1297,6 +1301,206 @@ def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = Fa
             print(f"{total_groups_merged} group(s) merged, {total_merged} gold product(s) consolidated")
 
 
+# ------------------------------------------------- multi-chain merge (2026-10-01)
+#
+# cross_chain_merge() only sees single-chain gold products, so once two chains
+# share one it can never join a third chain's product, and two partial groups
+# never merge. multi_chain_merge() takes every in-scope gold product and merges
+# those whose chain sets don't overlap. Judgment, packing, parsing and applying
+# are the same functions cross_chain_merge() uses.
+
+
+MULTI_MERGE_LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
+
+
+def gold_products_with_chains(conn, like: str | None = None) -> list[tuple]:
+    """Same 8 leading columns as single_chain_gold_products(), plus
+    chains (frozenset of chain ids) and listings (sorted [(chain name, raw
+    string)]) — for every in-scope gold product, whatever its chain count."""
+    sql = """
+        select gp.id::text, gp.canonical_name, gp.canonical_name_en, gp.category_id::text,
+               gp.unit_type, gp.size_value, gp.package_size, gp.brand_id::text
+        from gold_products gp
+        where exists (select 1 from silver_products_gold_product m where m.gold_product_id = gp.id)
+          and not exists (
+            select 1 from categories c
+            where c.id = gp.category_id and coalesce(c.parent_id, c.id)::text = any(%s)
+          )
+    """
+    params: list = [list(out_of_scope_main_ids(conn))]
+    if like:
+        sql += " and gp.canonical_name ilike %s"
+        params.append(f"%{like}%")
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        rows = cur.fetchall()
+        members: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+        cur.execute(
+            """select m.gold_product_id::text, sp.chain_id::text, sp.raw_string
+               from silver_products_gold_product m join silver_products sp on sp.id = m.silver_product_id
+               where m.gold_product_id = any(%s)""",
+            ([r[0] for r in rows],),
+        )
+        for gid, chain_id, raw in cur.fetchall():
+            members[gid].append((chain_id, raw))
+    out = []
+    for row in rows:
+        ms = members[row[0]]
+        listings = sorted((_CHAIN_NAME.get(c, c), raw) for c, raw in ms)
+        out.append((*row, frozenset(c for c, _ in ms), listings))
+    return out
+
+
+def multi_chain_groups(rows: list[tuple]) -> list[list[tuple]]:
+    """Blocks by category + unit type + size + package size + brand family
+    (products without a resolved brand are dropped), then drops every product
+    that has no chain-disjoint partner in its block — products sharing a chain
+    are never the same listing, so they are never sent to the model together
+    unless some other product in the block could pair with them."""
+    out = []
+    for group in group_merge_candidates(rows, require_brand=True, brand_key=_family):
+        kept = [r for r in group if any(not (r[8] & o[8]) for o in group if o is not r)]
+        if len(kept) >= 2:
+            out.append(kept)
+    return out
+
+
+_MULTI_MERGE_SYSTEM_PROMPT = _MERGE_SYSTEM_PROMPT + """
+IMPORTANT, this request differs from the description above: a product may \
+already list SEVERAL chains, each shown as "[chain] raw text" with every \
+raw string. Propose a merge only when the products' chains do not overlap \
+(a chain lists a product once, so two products that both have the same \
+chain are different products) and the raw strings of ALL listings show the \
+same exact variant.
+"""
+
+
+def build_multi_merge_prompt(sections: list[list[tuple]]) -> str:
+    lines = []
+    for section_num, group in enumerate(sections, start=1):
+        lines.append(f"SECTION {section_num}:")
+        for row in group:
+            lines.append(f'id="{row[0]}" chains={len(row[8])}')
+            lines.extend(f"  [{chain}] {raw!r}" for chain, raw in row[9])
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _gold_chains(conn, gold_id: str) -> set[str]:
+    return {r[0] for r in conn.execute(
+        """select distinct sp.chain_id::text from silver_products_gold_product m
+           join silver_products sp on sp.id = m.silver_product_id where m.gold_product_id = %s""",
+        (gold_id,),
+    )}
+
+
+def _gold_listings(conn, gold_id: str) -> list[list[str]]:
+    return [[_CHAIN_NAME.get(r[0], r[0]), r[1]] for r in conn.execute(
+        """select sp.chain_id::text, sp.raw_string from silver_products_gold_product m
+           join silver_products sp on sp.id = m.silver_product_id where m.gold_product_id = %s
+           order by 1, 2""",
+        (gold_id,),
+    )]
+
+
+def apply_multi_chain_merge(conn, keep_id: str, merge_ids: list[str], log: list[dict] | None = None) -> int:
+    """The keeper is the product with the most chains, whichever the model
+    named. Only products whose chains don't overlap the keeper's (or each
+    other's) are passed on, read fresh from the database since earlier
+    merges in the same request change them; apply_gold_merge() then still
+    applies the rejected-pair and size/brand/variant guards."""
+    ids = list(dict.fromkeys([keep_id, *merge_ids]))
+    chains = {i: _gold_chains(conn, i) for i in ids}
+    ids = [i for i in ids if chains[i]]
+    if len(ids) < 2:
+        return 0
+    ids.sort(key=lambda i: -len(chains[i]))  # stable: the model's keeper wins ties
+    keeper, union, picked = ids[0], set(chains[ids[0]]), []
+    for i in ids[1:]:
+        if chains[i] & union:
+            continue
+        union |= chains[i]
+        picked.append(i)
+    if not picked:
+        return 0
+    before = {i: _gold_listings(conn, i) for i in [keeper, *picked]}
+    done = [i for i in picked if apply_gold_merge(conn, keeper, [i])]
+    if done and log is not None:
+        log.append({"keep_id": keeper, "merged_ids": done,
+                    "before": {i: before[i] for i in [keeper, *done]},
+                    "after": _gold_listings(conn, keeper)})
+    return len(done)
+
+
+def multi_chain_merge(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
+    from datetime import datetime, timezone
+
+    caller = _LOCAL_PROVIDERS[provider]
+    with db.connect() as conn:
+        load_brand_families(conn)
+        rows = gold_products_with_chains(conn, like)
+        print(f"{len(rows)} in-scope gold product(s)")
+        groups = multi_chain_groups(rows)
+        print(f"grouped into {len(groups)} same-brand-family+category/size group(s) with chain-disjoint candidates")
+        requests = pack_merge_groups(groups)
+        if limit is not None:
+            requests = requests[:limit]
+        print(f"-> {len(requests)} request(s)")
+
+        log: list[dict] = []
+        total_merged = total_groups_merged = consecutive_failures = consecutive_quota = 0
+        try:
+            for i, sections in enumerate(requests):
+                chunk = [row for group in sections for row in group]
+                prompt = build_multi_merge_prompt(sections)
+                if dry_run:
+                    print(f"\n--- request {i + 1}/{len(requests)} ({len(sections)} section(s), {len(chunk)} products) ---")
+                    if i < 3:
+                        print(prompt)
+                    continue
+
+                print(f"request {i + 1}/{len(requests)} ({len(sections)} section(s), {len(chunk)} products) -> {provider}...", flush=True)
+                try:
+                    merges = parse_merge_response(caller(prompt, _MULTI_MERGE_SYSTEM_PROMPT))
+                except Exception as e:
+                    print(f"  FAILED, skipping this request: {e}")
+                    consecutive_failures += 1
+                    consecutive_quota = consecutive_quota + 1 if "429" in str(e) else 0
+                    if consecutive_failures >= 5 or consecutive_quota >= 2:
+                        why = "daily quota exhausted (429)" if consecutive_quota >= 2 else "5 consecutive failures"
+                        print(f"{why} — aborting rest of the run ({len(requests) - i - 1} requests left unprocessed, safe to resume later)")
+                        break
+                    continue
+                consecutive_failures = consecutive_quota = 0
+
+                sections_of = {row[0]: n for n, group in enumerate(sections) for row in group}
+                for keep_id, merge_ids in merges:
+                    # same SECTION only, and only ids this request showed
+                    filtered = [m for m in merge_ids if m in sections_of and sections_of.get(keep_id) == sections_of[m]]
+                    if not filtered:
+                        continue
+                    try:
+                        n = apply_multi_chain_merge(conn, keep_id, filtered, log)
+                    except Exception as e:
+                        print(f"  merge into {keep_id} FAILED, skipping: {e}")
+                        conn.rollback()
+                        continue
+                    if n:
+                        print(f"  merged {n} gold product(s) into {keep_id}")
+                        total_merged += n
+                        total_groups_merged += 1
+                conn.commit()
+        finally:
+            if log:
+                out = MULTI_MERGE_LOG_DIR / f"multi_chain_merge_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(log, ensure_ascii=False, indent=2))
+                print(f"log: {out}")
+
+        if not dry_run:
+            print(f"{total_groups_merged} group(s) merged, {total_merged} gold product(s) consolidated")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1317,8 +1521,16 @@ if __name__ == "__main__":
         help="scope to groups that also share brand_id — a smaller, higher-precision subset of the full backlog, cheap to run first",
     )
 
+    p_multi = sub.add_parser("multi-chain-merge", help="merge gold products with non-overlapping chain sets (any chain count)")
+    p_multi.add_argument("--provider", choices=sorted(_LOCAL_PROVIDERS), default="gemini")
+    p_multi.add_argument("--like", help="only gold products whose canonical_name matches this (ILIKE)")
+    p_multi.add_argument("--limit", type=int, help="only send this many requests")
+    p_multi.add_argument("--dry-run", action="store_true", help="build the prompts, print a sample, make no calls")
+
     args = parser.parse_args()
-    if args.command == "sync":
+    if args.command == "multi-chain-merge":
+        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run)
+    elif args.command == "sync":
         sync(args.provider, args.like, args.limit, args.dry_run)
     elif args.command == "cross-chain-merge":
         cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only)
