@@ -1,0 +1,65 @@
+/**
+ * QR payload -> the base64 bytes `POST /receipts` expects
+ * (`qrPayloadBase64`, see docs/receipt-format.md: "read as bytes, not a
+ * decoded string").
+ *
+ * LIMITATION: expo-camera does not expose the raw QR bytes on either
+ * platform (checked in expo-camera 57's source, 2026-10-01). Its
+ * `BarcodeScanningResult.data` is already a decoded string. Android's
+ * hidden `raw` field is ML Kit's `rawValue`, or `String(rawBytes)`, which is
+ * a lossy UTF-8 decode. So the receipt's trailing non-UTF8 bytes can't be
+ * recovered exactly. What we can do:
+ *
+ * - Characters U+0000–U+00FF are written back as one byte each. If the
+ *   scanner decoded the payload as ISO-8859-1 (the QR spec's default for
+ *   byte mode without an ECI header), this gives back the original bytes
+ *   exactly.
+ * - Anything above U+00FF (e.g. U+FFFD from a lossy UTF-8 decode) is
+ *   written as its UTF-8 bytes. The original byte is lost there.
+ *
+ * The server only reads the ASCII `AC{serial}AC{serial}AC{receiptNo}`
+ * prefix (receipt-parser.helpers.ts `parseQrPayload`), and that prefix
+ * comes through byte-for-byte either way. Verify against a real receipt
+ * before relying on the trailing bytes for anything.
+ */
+
+const FISCAL_QR_PREFIX_RE = /^AC\d+AC\d+AC[A-Za-z0-9]+/;
+
+/** True for a Macedonian fiscal receipt QR (`AC{serial}AC{serial}AC{receiptNo}…`), so other QR codes in view can be ignored. */
+export const isFiscalReceiptQr = (data: string): boolean => FISCAL_QR_PREFIX_RE.test(data);
+
+/** See the module comment for why this isn't a plain UTF-8 encode. */
+export const qrStringToBytes = (data: string): Uint8Array => {
+  const bytes: number[] = [];
+  for (const char of data) {
+    const codePoint = char.codePointAt(0) ?? 0;
+    if (codePoint <= 0xff) {
+      bytes.push(codePoint);
+    } else {
+      bytes.push(...new TextEncoder().encode(char));
+    }
+  }
+  return Uint8Array.from(bytes);
+};
+
+const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+// hand-rolled rather than btoa(): btoa only takes a "binary string", and
+// this keeps the helper free of any runtime-specific global so it runs the
+// same in Hermes and in the Node test runner
+export const bytesToBase64 = (bytes: Uint8Array): string => {
+  let output = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i];
+    const b = bytes[i + 1];
+    const c = bytes[i + 2];
+    const triple = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+    output += BASE64_ALPHABET[(triple >> 18) & 0x3f];
+    output += BASE64_ALPHABET[(triple >> 12) & 0x3f];
+    output += b === undefined ? '=' : BASE64_ALPHABET[(triple >> 6) & 0x3f];
+    output += c === undefined ? '=' : BASE64_ALPHABET[triple & 0x3f];
+  }
+  return output;
+};
+
+export const qrPayloadToBase64 = (data: string): string => bytesToBase64(qrStringToBytes(data));
