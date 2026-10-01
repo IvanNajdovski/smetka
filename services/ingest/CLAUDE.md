@@ -3953,3 +3953,10 @@ cleanups above, now in the repo:
   JSON list.
 
 All three dry-run by default and log to `data/logs`.
+
+**Daily gold run, from 2026-10-01**: `run_gold_daily.sh` is in the user's
+crontab at 09:07 and needs no Claude session. It runs sync (stops itself on
+quota errors), then `cross-chain-merge` if sync finished, then the variant
+and bad-group splits (both skip anything a person approved), the gold
+brand sync, the counts and a snapshot (last 3 kept). It logs to
+`data/logs/gold_daily_<date>.log`. Check that log, not a session.
