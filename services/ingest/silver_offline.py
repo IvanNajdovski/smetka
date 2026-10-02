@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""
+Build silver rows with a model that can't reach the database: a Claude Code
+cloud session (paid from cloud credits, no API key, no Gemini quota).
+
+    export  writes the inputs: the chain's distinct product names not yet in
+            staging, every brand (aliases + maker) and the category tree.
+            Read-only.
+    import  reads the session's answers and writes them to
+            silver_products_staging the same way build_silver_products.run()
+            does: the brand cache wins over the answer, brand_rules and the
+            block list still apply, every brand/category id is checked
+            against the real tables, and out-of-scope products get their
+            department id. Promote with promote_silver_staging.py as usual.
+
+The session's instructions are docs/tasks/silver-offline.md. Inputs and
+answers travel on the `silver-input` branch (see that doc), never on master.
+
+    uv run silver_offline.py export --chain zito --out ../../data/silver-input
+    uv run silver_offline.py export --chain zito --sample 45 --seed 20261003 --out ...
+    uv run silver_offline.py import --chain zito --names <dir>/names.jsonl --answers <answers.jsonl>   # dry run
+    uv run silver_offline.py import ... --apply
+"""
+
+import argparse
+import json
+import random
+from pathlib import Path
+
+import db
+from brand_rules import apply_brand_rules, is_blocked_brand_name
+from build_catalog import build_canonical_name
+from build_silver_products import (
+    already_done_pairs,
+    insert_silver_product,
+    known_brand_id,
+    resolve_brand_id,
+    write_brand_alias,
+)
+from categorize import out_of_scope_main_ids
+import normalize
+
+PROVIDER = "claude-cloud"
+BATCH_SIZE = 2000
+
+
+def export(chain: str, out: Path, sample: int | None, seed: int | None) -> None:
+    with db.connect() as conn:
+        conn.read_only = True
+        raws = [r[0] for r in conn.execute(
+            """select distinct po.raw_string from price_observations po
+               join stores st on st.id = po.store_id join chains ch on ch.id = st.chain_id
+               where ch.slug = %s order by 1""", (chain,))]
+        if sample:
+            # same draw as the provider comparison (scratchpad compare_silver.py)
+            random.seed(seed)
+            raws = random.sample(raws, sample)
+        else:
+            done = {raw for _, raw in already_done_pairs(conn, [chain], staging=True)}
+            raws = [r for r in raws if r not in done]
+
+        aliases: dict[str, list[str]] = {}
+        for bid, raw in conn.execute("select brand_id, raw_text from brand_aliases order by raw_text"):
+            aliases.setdefault(str(bid), []).append(raw)
+        brands = [
+            {"id": str(bid), "name": name, "name_en": name_en, "maker": maker,
+             **({"aliases": aliases[str(bid)][:8]} if str(bid) in aliases else {})}
+            for bid, name, name_en, maker in conn.execute(
+                """select b.id, b.canonical_name, b.canonical_name_en, m.name from brands b
+                   left join manufacturers m on m.id = b.manufacturer_id order by b.canonical_name""")
+        ]
+        out_ids = out_of_scope_main_ids(conn)
+        depts = []
+        for did, name, name_en in conn.execute(
+                "select id, name, name_en from categories where parent_id is null order by name"):
+            subs = [] if str(did) in out_ids else [
+                {"id": str(sid), "name": sn, "name_en": se}
+                for sid, sn, se in conn.execute(
+                    "select id, name, name_en from categories where parent_id = %s order by name", (did,))]
+            depts.append({"id": str(did), "name": name, "name_en": name_en,
+                          "out_of_scope": str(did) in out_ids, "subcategories": subs})
+
+    out.mkdir(parents=True, exist_ok=True)
+    width = len(str(len(raws)))
+    batches = [raws[i:i + BATCH_SIZE] for i in range(0, len(raws), BATCH_SIZE)]
+    for b, batch in enumerate(batches, 1):
+        name = "names.jsonl" if len(batches) == 1 else f"names_{b:02d}.jsonl"
+        with open(out / name, "w") as f:
+            for i, raw in enumerate(batch):
+                f.write(json.dumps({"id": f"{chain}-{(b - 1) * BATCH_SIZE + i:0{width}d}", "raw": raw},
+                                   ensure_ascii=False) + "\n")
+    json.dump(brands, open(out / "brands.json", "w"), ensure_ascii=False, indent=0)
+    json.dump(depts, open(out / "categories.json", "w"), ensure_ascii=False, indent=1)
+    print(f"{len(raws)} names in {len(batches)} file(s), {len(brands)} brands, {len(depts)} departments -> {out}")
+
+
+def _load_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in open(path) if line.strip()]
+
+
+def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool) -> None:
+    names = {r["id"]: r["raw"] for r in _load_jsonl(names_path)}
+    answers = {a["id"]: a for a in _load_jsonl(answers_path)}
+    missing = [i for i in names if i not in answers]
+    unknown = [i for i in answers if i not in names]
+    print(f"{len(names)} names, {len(answers)} answers, {len(missing)} unanswered, {len(unknown)} unknown ids")
+
+    stats = {"inserted": 0, "brand_cache": 0, "brand_existing": 0, "brand_new": 0, "not_a_brand": 0,
+             "bad_brand_id": 0, "no_category": 0, "bad_category_id": 0, "failed": 0}
+    with db.connect(PROVIDER) as conn:
+        chain_id = str(conn.execute("select id from chains where slug = %s", (chain,)).fetchone()[0])
+        parent = {str(cid): (str(pid) if pid else None) for cid, pid in conn.execute("select id, parent_id from categories")}
+        out_ids = out_of_scope_main_ids(conn)
+        brand_ids = {str(r[0]) for r in conn.execute("select id from brands")}
+
+        for aid, raw in names.items():
+            a = answers.get(aid)
+            if a is None:
+                continue  # stays out of staging; a later export picks it up again
+            try:
+                brand_raw = (a.get("brand_raw") or "").strip() or None
+                brand_id = known_brand_id(conn, brand_raw, staging=True) if brand_raw else None
+                if brand_id:
+                    stats["brand_cache"] += 1
+                elif brand_raw and not a.get("not_a_brand"):
+                    eid = a.get("existing_brand_id")
+                    if eid and eid not in brand_ids:
+                        stats["bad_brand_id"] += 1
+                        eid = None
+                    if eid:
+                        brand_id = eid
+                        stats["brand_existing"] += 1
+                    elif a.get("new_brand") and not is_blocked_brand_name(a["new_brand"]):
+                        brand_id = resolve_brand_id(conn, a["new_brand"], a.get("new_brand_en"))
+                        stats["brand_new"] += 1
+                    if brand_id:
+                        write_brand_alias(conn, brand_id, brand_raw, staging=True)
+                elif brand_raw:
+                    stats["not_a_brand"] += 1
+                brand_id = apply_brand_rules(conn, raw, brand_id)
+
+                cid = a.get("category_id")
+                if cid and cid not in parent:
+                    stats["bad_category_id"] += 1
+                    cid = None
+                if cid:
+                    dept = parent[cid] or cid
+                    if dept in out_ids:
+                        cid = dept  # out of scope: department only, as classify_products_two_stage does
+                    elif parent[cid] is None:
+                        cid = None  # an in-scope product needs a subcategory
+                if not cid:
+                    stats["no_category"] += 1
+
+                parsed = normalize.parse_size(raw)
+                size_value = parsed.value if parsed else None
+                size_unit = parsed.unit if parsed else None
+                package_size = parsed.package_count if parsed and parsed.package_count else 1
+                brand_name = None
+                if brand_id:
+                    brand_name = conn.execute("select canonical_name from brands where id = %s", (brand_id,)).fetchone()[0]
+                variant, packaging = a.get("variant") or None, a.get("packaging") or None
+                canonical_name = build_canonical_name(
+                    brand_name, variant, packaging, size_value, size_unit, package_size,
+                    raw_string=raw, brand_words=[brand_raw or ""],
+                )
+                insert_silver_product(
+                    conn, chain_id, raw, None, brand_id, brand_raw, variant, packaging,
+                    size_value, size_unit, parsed.unit_type if parsed else None, package_size,
+                    cid, None, canonical_name, PROVIDER, staging=True,
+                )
+                stats["inserted"] += 1
+                if apply:
+                    conn.commit()
+            except Exception as e:  # noqa: BLE001
+                conn.rollback()
+                stats["failed"] += 1
+                print(f"  FAILED {aid} {raw!r}: {e}")
+        if not apply:
+            conn.rollback()
+    print(json.dumps(stats, indent=1))
+    print("applied to silver_products_staging" if apply else "dry run, rolled back (pass --apply to write)")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("export")
+    e.add_argument("--chain", required=True)
+    e.add_argument("--out", required=True, type=Path)
+    e.add_argument("--sample", type=int, help="random sample size (for a quality test)")
+    e.add_argument("--seed", type=int, default=20261003)
+    i = sub.add_parser("import")
+    i.add_argument("--chain", required=True)
+    i.add_argument("--names", required=True, type=Path)
+    i.add_argument("--answers", required=True, type=Path)
+    i.add_argument("--apply", action="store_true")
+    args = p.parse_args()
+    if args.cmd == "export":
+        export(args.chain, args.out, args.sample, args.seed)
+    else:
+        import_answers(args.chain, args.names, args.answers, args.apply)
