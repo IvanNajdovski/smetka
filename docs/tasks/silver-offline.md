@@ -64,6 +64,15 @@ file). One line per input id, every id exactly once:
   Match an existing brand whenever it is truly the same brand. Before
   proposing a new one, search `brands.json` for both scripts and the
   aliases.
+- Also check every **other** proper-noun word in the name against
+  `brands.json`, not just the first one. The brand is often at the end or
+  after a product code: "ЗДЕЛА ТОЛЕДО 23см" is the existing Толедо (Arc
+  International); "ПЕШКИР 35*75 ЛУЕРЕ ЕК556-5" is the existing Луере. A
+  word in the name that is an existing brand is that brand unless the
+  example clearly doesn't fit the brand's products.
+- Prefer an existing brand that contains the name over a new longer one:
+  "СИРЕЊЕ КРАВЈО ЗДРАВЈЕ" is the dairy Здравје Радово ("кравјо" means
+  cow's milk), not a new brand "Кравјо Здравје".
 - `variant`, `packaging`: as the extraction prompt defines them.
 - `category_id`: a **subcategory** id for in-scope products. For a product
   in an out-of-scope department, use the department id. Use null only when
