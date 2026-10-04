@@ -14,12 +14,11 @@ import { Cron } from '@nestjs/schedule';
  * one calling it now. Replaces the plain OS crontab this repo ran with
  * briefly (2026-08-31) once it was decided the backend, not the host
  * machine, should own scheduling once deployed — see
- * services/ingest/README.md's "Automation" section for the history.
+ * services/ingest/README.md's "Scheduling" section.
  *
  * A THIRD job, `run_llm_pipeline.py` (LLM matching/categorization/audits
  * against the old products/product_aliases tables), used to run here at
- * 12:00 — retired 2026-09-19 alongside those tables, see
- * services/ingest/CLAUDE.md's "products/productAliases retired" note.
+ * 12:00 — retired 2026-09-19 alongside those tables.
  * The silver/gold pipeline's own scripts (build_silver_products.py,
  * build_gold_products.py) are deliberately NOT scheduled here yet — the
  * user's own framing is a chain-by-chain, deliberately-paced rollout, not
@@ -35,8 +34,8 @@ export class IngestSchedulerService {
   constructor(private readonly config: ConfigService) {}
 
   // 10:35 — right after the legal 10:00 daily price-list publish mandate.
-  // Cheap: archive -> reseed stores -> parse -> backfill known aliases/
-  // categories, no LLM calls, safe to run unattended every day.
+  // Cheap: archive -> reseed stores -> parse, no LLM calls, safe to run
+  // unattended every day.
   @Cron('35 10 * * *', { name: 'ingest-run-daily' })
   async runDaily(): Promise<void> {
     if (this.dailyRunning) {

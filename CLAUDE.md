@@ -147,7 +147,7 @@ Use `pnpm --filter <package-name> <script>` to target one workspace member
 ## Database snapshots — write, confirm, back up
 
 **Every costly data-producing run (a full/partial ingest —
-`archiver.py`/`parse.py` — a `normalize.py`/`match.py`/`llm_match.py`
+`archiver.py`/`parse.py` — a `build_silver_products.py`/`build_gold_products.py`
 matching pass, or anything else that's slow/expensive to reproduce: hits
 live external sites, burns LLM API quota, or just takes real wall-clock
 time) is not done when the script exits 0. It's done after all three of
@@ -252,26 +252,14 @@ structure, the Drizzle/migration workflow, and the Fastify-vs-Express and
 
 ### services/ingest (Python, uv)
 
-The full daily MK pipeline (`run_daily.py`: archive -> reseed stores ->
-parse) is built and verified against real data — one adapter/parser
-module pair per chain, all 8 (`vero`, `kam`, `ramstore`, `kipper`,
-`stokomak`, `zito`, `zurmarket`, `dim`). RS (Serbia) ingestion
-(`rs_fetch.py` + `parse_rs.py`, a separate bulk pull, not part of the
-daily MK cadence) has also run at full scale: 1,190,556 rows across 24
-traders. **HR (Croatia) ingestion is new (2026-09-03)**: `hr_fetch.py` +
-`parse_hr.py` against three real chains (Konzum, Lidl HR, dm.hr) — a
-third genuinely separate country under its own price-transparency law
-(NN 75/2025, the same per-store daily mechanism MK's own law uses),
-3,213,258 rows on the first real run, and — unlike RS or MK — the source
-data itself carries real brand+barcode on the vast majority of rows
-(98-100% coverage across all three chains), a much stronger foundation
-for the structured brand/attribute normalization idea than either MK's
-free-text-only data or RS's own often-unreliable brand field. Not yet
-scheduled (`dm.hr`'s daily URL still needs manual discovery each run —
-see `services/ingest/CLAUDE.md`'s HR section for why). LLM-based product
-matching (`llm_match.py`) is in progress, gated on external API quota —
-see `services/ingest/CLAUDE.md` for real numbers on all of the above,
-plus the RS-barcode/MK-product enrichment idea it unblocks.
+The data pipeline: archive every chain's daily price lists, parse them into
+`price_observations`, then build `silver_products` (per-chain listings with
+brand, size and category, via LLM) and `gold_products` (one product across
+chains). 13 MK sources (9 grocery chains, the Zegin, Viola and Eurofarm
+pharmacies, and the dm.mk drugstore via OCR), plus separate Serbia (`rs_*`)
+and Croatia (`hr_*`) price tables. See `services/ingest/CLAUDE.md` for how
+each stage works and its gotchas, and `services/ingest/README.md` for
+commands.
 
 ### apps/web (Next.js — landing page + auth for v1)
 
@@ -356,103 +344,17 @@ flags that Expo has changed significantly since older training data.
 
 Per `docs/SCAFFOLD.md` §8 — scaffolding is done (everything above):
 
-0. **Archiver, seeding, and parsing — done and verified end-to-end against
-   real data for all eight chains: Vero, KAM, Ramstore, Kipper, Stokomak,
-   Zito, Zurmarket, Dim (Dim also covers Spar).** `services/ingest/run_daily.py`
-   runs `archiver.py` -> `seed_stores.py` -> `parse.py` daily; `archiver.py`
-   and `parse.py` both also take an optional chain filter (positional args
-   for `archiver.py`, a `CHAINS=a,b,c` env var for `parse.py`, since its own
-   positional args are the date range) for re-archiving/re-parsing a subset
-   without touching the rest — `archiver.py`'s manifest write merges into
-   the day's existing manifest rather than replacing it, specifically so a
-   scoped re-run doesn't erase chains archived earlier the same day. The
-   original five: 384 real stores seeded (17 Vero, 86 KAM with real
-   coordinates, 36 Ramstore, 164 Kipper, 81 Stokomak), 1,213,135
-   `price_observations` rows across both archived days (2026-08-28:
-   Vero/KAM/Ramstore/Kipper; 2026-08-29: Stokomak, a separate manifest day —
-   see `services/ingest/CLAUDE.md`'s "Manifests are per-day" note), 518MB;
-   idempotency independently re-verified (a second full run produced
-   identical counts, not duplicates); re-run 2026-08-29 for a fresh day
-   across all five — 0 errors. The three new chains ran for real 2026-08-29
-   too: 0 errors archiving (900 Dim + 1,090 Zurmarket + 4,482 Zito files),
-   68,641 Dim + 76,283 Zurmarket + 353,528 Zito `price_observations` rows —
-   **table total is now 2,708,058 rows across all eight chains.** One real
-   bug caught parsing the new chains' real data, not hypothetical: the
-   `ceni_zur.py` platform (Zurmarket/Dim) uses comma as a **thousands**
-   separator, not a Macedonian-style decimal comma the way every other
-   chain in this repo formats numbers ("2,900.00" is a real unit price — a
-   3g superglue tube's per-100g equivalent — not "2.900.00"/2900 mis-parsed
-   by blindly converting every comma to a decimal point). Fixed in
-   `parsers/ceni_zur.py::_num()`; worth checking a new chain's own number
-   format live rather than assuming it matches the others. See
-   `services/ingest/CLAUDE.md` for
-   each chain's discovery mechanism and real column layout — **no two of
-   the eight chains share identical code**, even where two turned out to
-   share a hosting *platform* (see below) — don't assume a new chain will
-   match any existing one until verified live. Also documents a real
-   design mistake worth not repeating (Stokomak's first `discover()` cut
-   probed page-by-page and ran for nearly an hour before being killed —
-   fixed by computing page counts instead of probing) and, from this
-   session, a second one (`archiver.py` fetching all chains fully
-   sequentially took 65-75 minutes for ~3,000 requests — fixed by running
-   chains concurrently, one thread + `httpx.Client` each, see
-   `services/ingest/CLAUDE.md`'s archiver section).
-   **Two of the three new chains turned out to share a hosting platform
-   with an existing chain or each other** — Zito is the exact same
-   `proverkanaceni.mk` vendor Stokomak already uses (byte-for-byte
-   identical mechanism, just a different subdomain — confirms the hunch
-   recorded here after Stokomak was built, worth checking again for any
-   future chain); Zurmarket and Dim are both on a *different* shared
-   platform, `ceni.zur.mk` (WordPress admin-ajax) — see
-   `services/ingest/CLAUDE.md`'s `adapters/ceni_zur.py` note for the
-   `is_promo`-isn't-trustworthy and no-promo_start data quirks found on
-   that platform. **Spar turned out to be a real, separate 9th chain,
-   correcting the claim this file made here until 2026-09-01** — `spar.mk`'s
-   marketing site redirects to `dim.mk` (same operator), but its actual
-   product/price data lives on a completely different, live API
-   (`api.prod.spar.mk`), confirmed live: `adapters/spar.py` + `parsers/spar.py`
-   are built and archiving for real (58 stores, ~8,633 files on the first
-   full run). See `adapters/spar.py`'s own module docstring for the full
-   story. Still needed: backfilling KAM from 2025-04-18; Tinex/Kitgo (grocery,
-   not investigated at all yet); **pharmacies are explicitly in scope, not just groceries**
-   (see "What this is" above) — **Zegin and Viola both built and archiving
-   for real, 2026-09-18** (see `services/ingest/CLAUDE.md`'s own sections:
-   Zegin is 78 real per-branch PDFs on a Drupal site, pdfplumber-parsed
-   same as KAM but with real confirmed format differences; Viola turned
-   out to be a third chain on the `proverkanaceni.mk` platform Stokomak/
-   Zito already use, 15 stores, effectively free to add). **dm.mk (the
-   German drugstore chain — unrelated to the dim.mk grocery chain above,
-   despite the similar domain name) also built, 2026-09-18** — its price
-   disclosure page is a Publitas image-only flipbook with no accessible
-   text layer (the first source in this pipeline with no machine-readable
-   text at all), so this one uses local OCR (`pytesseract` +
-   `tesseract-ocr`'s `mkd`/`srp` language data) instead of every other
-   chain's plain text parsing — no LLM, no network call, no quota, at the
-   user's own explicit request to avoid relying on one. See
-   `services/ingest/CLAUDE.md`'s own section for the real column-
-   reconstruction mechanism and OCR quirks found live (`%` misread as
-   `96`, the availability phrase itself sometimes unrecognizable). 233
-   pages across 14 categories, captured as one synthetic "national" store.
-   **Eurofarm also built, 2026-09-18** — real retail
-   domain (`aptekieurofarm.com.mk`, 122 pharmacies — `eurofarm.com.mk` is
-   just their unrelated corporate/brand-portfolio site) has no
-   per-branch price-disclosure page anywhere (a possible real compliance
-   gap on their end), so this instead captures their separate
-   online-storefront JSON API (`e-eurofarmapteka.mk`) as one synthetic
-   "online" store, at the user's own explicit decision — 2,344 real
-   products, richer per-item data than any other chain here (brand/
-   category pre-resolved, not raw text needing later classification).
-   See `services/ingest/CLAUDE.md`'s own section for the full mechanism.
-   **Scheduling is
-   wired** (2026-08-31 — see `services/ingest/README.md`'s "Automation"
-   section): `run_daily.py` daily at 10:35, plus a separate
-   `run_llm_pipeline.py` (chains every LLM-quota-gated matching/
-   categorization/audit pass) daily at 12:00. A bare OS crontab ran this
-   briefly first, then was replaced same-day by `services/api`'s own
-   `IngestSchedulerModule` (`@nestjs/schedule`, spawns the same two Python
-   scripts) — the backend, not the host machine, is meant to own this once
-   deployed, so it only actually fires while `services/api` is running
-   (no production deployment of `services/api` exists yet).
+0. **Archiver, seeding and parsing: done, verified against real data.**
+   `services/ingest/run_daily.py` (archive -> reseed stores -> parse) covers
+   Vero, KAM, Ramstore, Kipper, Stokomak, Zito, Zurmarket, Dim, Spar, the
+   Zegin/Viola/Eurofarm pharmacies and dm.mk. `services/api`'s
+   `IngestSchedulerModule` runs it daily at 10:35 and the Serbia pull at
+   11:15, only while `services/api` is running (no production deployment
+   yet); the gold pipeline runs from `run_gold_daily.sh`. Still to do:
+   backfilling KAM from 2025-04-18, Tinex/Kitgo (not investigated). Chain
+   details, real numbers and past incidents: `services/ingest/CLAUDE.md` and
+   its git history. No two chains have shared code unless they share a
+   hosting platform; verify a new chain live.
 **Auth (`services/api`'s auth module + `apps/web`'s login page) was built
 out of order relative to this list** — receipt capture (step 1) needs an
 authenticated user to attach receipts to regardless of platform, so it was
