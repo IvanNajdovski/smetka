@@ -116,6 +116,8 @@ docs/
   SPEC.md            original product/technical brief
   SCAFFOLD.md         original scaffolding brief (build order, repo layout)
   receipt-format.md  Macedonian fiscal receipt layout (QR + OCR body)
+  tasks/             briefs for Claude Code cloud sessions; delete one once
+                     its work has merged (git keeps it)
 ```
 
 ## Commands
