@@ -4,12 +4,10 @@ Applies to `apps/web` and `apps/mobile`. This mirrors the sibling `preprop`
 project's convention (see its root `CLAUDE.md`, "Component file organization"
 and "React component structure") — follow it rather than inventing a
 different shape, so the convention doesn't have to be re-learned per project.
-`apps/web` now has a real `components/` tree (auth/login, the admin
-merge-review UI added 2026-09-02, and the admin catalog-browser UI added
-the same day); `apps/mobile` got its own tree on 2026-10-01 (auth, receipt
-capture, receipts, spending — see "`apps/mobile`" below). Keep this file
-updated per the root `CLAUDE.md`'s clause if the convention changes as more
-real components get built.
+Both apps have a real `components/` tree: `apps/web` (auth and the
+`/admin` pages) and `apps/mobile` (auth, receipt capture, receipts,
+spending — see "`apps/mobile`" below). Keep this file updated per the root
+`CLAUDE.md`'s clause if the convention changes.
 
 ## Component file organization
 
@@ -27,23 +25,10 @@ kind-by-kind to what each app actually ends up needing):
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators
 - `components/cards/` — self-contained review/display units that don't
-  compose into a form or a page shell (added 2026-09-02 for
-  `merge-candidate-card`, the admin merge-review UI's per-candidate unit —
-  the first component that didn't fit `buttons`/`inputs`/`layouts`/`forms`/
-  `indicators`; same day, the admin catalog UI added `catalog-product-card`
-  and `category-suggestion-card` to the same bucket; `brand-admin-card`
-  added 2026-09-04 for the admin Brands page — website URL edit + image
-  upload per brand; `category-review-card` added 2026-09-07 for the admin
-  category-review page — a single flagged listing + suggested replacement
-  category, approve/reject, the category-audit sibling of
-  `merge-candidate-card`; `manufacturer-admin-card` added 2026-09-27 for
-  the admin Manufacturers page). On 2026-09-30 the Merge review and
-  Category review pages were removed, along with `merge-candidate-card` and
-  `category-review-card`. `gold-review-card` and `silver-review-card`
-  (the Quality review page, `/admin/review`) replace them: sampled
-  spot-checks showing each chain's raw text, instead of queues. The API
-  endpoints and tables behind the removed pages are still there. Resolve's
-  brand controls live on as `components/inputs/brand-picker`.
+  compose into a form or a page shell: one admin item with its own actions
+  (`catalog-product-card`, `brand-admin-card`, `manufacturer-admin-card`,
+  `chain-admin-card`, `category-suggestion-card`, and the Quality review
+  page's `gold-review-card`/`silver-review-card`).
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.

@@ -245,10 +245,13 @@ preprop's `IUser`); `IReceipt`, `IReceiptLine`, `ReceiptParseStatusEnum`,
 
 ### services/api (NestJS + Fastify + Drizzle)
 
-Scaffolded with only a DB-backed `/health` endpoint — no business logic yet
-(see Build order below). See `services/api/CLAUDE.md` for the module
-structure, the Drizzle/migration workflow, and the Fastify-vs-Express and
-`incremental`/`deleteOutDir` gotchas already headed off in this scaffold.
+Modules: `auth`, `receipts` (upload, list, spending), `watchlist`, the admin
+`catalog-admin`/`chains-admin`/`quality-review` endpoints behind `apps/web`'s
+`/admin` pages, `merge-review`/`category-review` (kept without a web page),
+`health`, and `ingest-scheduler` (spawns `services/ingest`'s daily jobs). See
+`services/api/CLAUDE.md` for each module, the Drizzle/migration workflow
+(migrations don't yet reproduce the real schema) and the Fastify/ESM
+gotchas.
 
 ### services/ingest (Python, uv)
 
