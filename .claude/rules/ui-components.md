@@ -1,3 +1,9 @@
+---
+paths:
+  - "apps/web/**"
+  - "apps/mobile/**"
+---
+
 # UI components
 
 Applies to `apps/web` and `apps/mobile`. This mirrors the sibling `preprop`

@@ -1,3 +1,9 @@
+---
+paths:
+  - "apps/web/**"
+  - "apps/mobile/**"
+---
+
 # Theming
 
 Applies to `apps/web` and `apps/mobile`. Keep this file updated the same way
