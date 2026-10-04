@@ -1,76 +1,29 @@
 #!/usr/bin/env python3
 """
-SILVER-layer population pass (medallion architecture, adopted 2026-09-04 —
-see services/api's schema.ts, silver_products' own comment, and CLAUDE.md's
-Build order note) — scoped to Vero + KAM only, same two-chain pilot scope
-as the now-superseded catalog_products pass.
+Silver layer: one silver_products row per (chain_id, raw_string), with brand,
+variant, packaging, size, a freshly classified category and a Macedonian
+canonical_name. No cross-chain matching here; that's gold
+(build_gold_products.py).
 
-Why this exists instead of extending build_catalog.py: that script's own
-output was assessed live as "not reliable and not good enough" — its
-exact-tuple CROSS-CHAIN matching underperformed the older LLM-clustering
-`products` table on the same Vero+KAM scope (94 matches vs 231). This
-script deliberately does NOT attempt cross-chain matching at all (that's
-GOLD, a separate, not-yet-built layer needing real LLM/human judgment) —
-it produces exactly one row per (chain_id, raw_string), the same identity
-unit product_aliases already uses, with two real fixes over build_catalog.py:
+Per chunk of CHUNK_SIZE rows: extract (build_catalog's prompt) -> resolve
+new brand strings -> two-stage classify -> insert + link price_observations,
+committed before the next chunk, so a crash or quota wall loses at most one
+chunk. already_done_pairs() makes re-runs resume.
 
-1. **Brand resolution is case-insensitive.** A live scan found real
-   case-duplicate brand rows (e.g. "Камко" vs "КАМКО", "Мамас" vs "МАМАС")
-   born from build_catalog.py's exact-text lookup/insert — fixed at the
-   data level (merged, see git history around 2026-09-04) but the
-   underlying cause was the lookup itself, not the data. known_brand_id()/
-   resolve_brand_id() here compare on lower() so a same-brand different-
-   casing string always resolves to the SAME existing row instead of
-   minting a near-duplicate.
-2. **Category is FRESHLY classified for every row, not inherited.** A
-   scan of catalog_products' inherited categories found real
-   misclassifications (a beer-with-wine-flavor filed under "Вино", a real
-   beer product filed under "Кригла"/Mug) that had propagated silently
-   from the OLD pipeline. silver_products.categoryId always comes from a
-   fresh categorize.py-style classification call against raw_string
-   itself; silver_products.categoryRaw keeps products.category (the old
-   inherited value) purely as an audit-trail passthrough, never as the
-   assigned category.
-
-Reuses rather than duplicates: build_catalog.py's extraction prompt/
-parsing/canonical-name-template (_EXTRACT_SYSTEM_PROMPT, build_extract_
-prompt, parse_extract_response, _sanitize, build_canonical_name,
-_PACKAGING_LABEL_MK — the extraction step itself has no known reliability
-problem, only the matching step that consumed its output did), categorize.
-py's classify-by-existing-taxonomy helpers, normalize.py's parse_size(),
-llm_match.py's provider plumbing (_PROVIDERS, _chunks).
-
-Processes per-CHUNK (extract + brand-resolve + classify + insert, all for
-the same ~100-row slice, committed together), not per-PASS across the
-whole target pool — real need found live 2026-09-05: an earlier per-pass
-version ran all ~407 extraction requests, then all ~407 classify requests,
-and only wrote anything to silver_products in a final pass after BOTH
-fully completed. Every one of that night's several interrupted runs (a
-provider stall, a Gemini daily-quota wall hit twice, a couple of
-deliberate restarts) had gotten nowhere near that final pass, so each
-one threw away 100% of its progress — dozens of paid-in-wall-clock-time
-LLM calls repeated from request 1 for no reason. Chunking the whole
-pipeline (not just extraction) means a chunk fully lands in the database
-before the next one starts, so a crash/kill/quota-wall loses at most the
-one in-flight chunk — already_done_pairs() picks up exactly where a
-restart left off.
+- Brand lookup prefers an exact alias and falls back to case-insensitive
+  only when every case variant agrees.
+- Category is always classified from raw_string, never inherited.
 
 Run:
     uv run build_silver_products.py --chains vero,kam --dry-run
     uv run build_silver_products.py --chains vero,kam --like "скопско"
     uv run build_silver_products.py --chains vero,kam
 
-For a NEW chain not yet verified against real data, add --staging (writes
-to silver_products_staging/brand_aliases_staging, no price_observations
-linkage) and run promote_silver_staging.py once the staged rows have been
-checked — see that script's own module docstring, and
-services/ingest/CLAUDE.md's "silver_products_staging" section, for why:
-this session found a bad extraction run land 1,204 cross-row-content-
-swapped rows directly in the real table, AND poison the shared
-brand_aliases cache, before anyone looked at the data:
+New chains go through staging first (no price_observations link, aliases in
+brand_aliases_staging), then promote_silver_staging.py:
     uv run build_silver_products.py --chains newchain --staging
     uv run promote_silver_staging.py --chains newchain          # report only
-    uv run promote_silver_staging.py --chains newchain --apply  # promote good rows, drop bad ones
+    uv run promote_silver_staging.py --chains newchain --apply
 """
 
 import argparse
@@ -94,54 +47,9 @@ from categorize import (
 from llm_match import _PROVIDERS, _chunks
 import normalize
 
-# Lowered from 100 to 40 to 20, found live 2026-09-19 running the first
-# real Ramstore+Spar import. At 100: ~80% of extract requests hit
-# finish_reason="length" (completion_tokens truncated at whatever
-# _estimate_max_tokens(prompt) computed, typically 10-12k for a 100-item
-# batch) — root cause: _estimate_max_tokens scales its ceiling off INPUT
-# prompt character count (correct for llm_match.py's own clustering task,
-# where output echoes input text back), but this file's extract step
-# emits a roughly FIXED-size JSON object per item (id/brand/packaging/
-# variant) regardless of how long the item's raw string is, so output
-# need doesn't track input length the same way. Made worse by
-# target_rows() switching alias_id from a real ~36-char UUID to a short
-# sequential integer (see that function's own docstring) — the shorter id
-# shrank the input prompt's character count, which shrank the
-# input-based ceiling proportionally, even though the real per-item output
-# cost didn't change. First cut lowered to 40, assuming that would drop
-# real per-batch need below _estimate_max_tokens' 8192 floor — WRONG,
-# found live on the very next run: a real, verified minority of 40-item
-# batches still hit finish_reason="length" at EXACTLY
-# completion_tokens=8192 max_tokens=8192 (the floor itself, not the
-# input-scaled multiplier — confirmed via the diagnostic print, prompt_
-# tokens ~1600 there, well under what would make the multiplier the
-# binding constraint). Real per-item output need is NOT constant — some
-# raw strings need much more explanation (longer/more ambiguous variant
-# text) than others, so no fixed chunk size guarantees zero truncation,
-# only a lower failure rate. Lowered further to 20 on that evidence rather
-# than raising the shared _estimate_max_tokens floor itself: that
-# function's own docstring documents a real hang found raising it for the
-# OLD reasoning model (nemotron-3-ultra) — the CURRENT default model
-# (inclusionai/ling-3.0-flash-vl:free) doesn't have that specific problem
-# verified, but the floor is shared by every other script importing
-# _PROVIDERS (build_gold_products.py, categorize.py, the audit scripts),
-# so raising it needs its own live verification across those call sites
-# too, not just this one — deferred rather than risked without that.
-# Lowered further, 20 -> 15, 2026-09-22, after _EXTRACT_SYSTEM_PROMPT
-# (build_catalog.py) grew substantially longer (negative examples, a
-# product-line-vs-parent-manufacturer tie-breaker, explicit spelling-
-# preservation rules — see that file's own comment for why) to fix real
-# brand-extraction bugs found auditing the ramstore+spar backlog. A real,
-# reproducible regression was found live rolling that prompt out: a
-# 20-item chunk at production scale hit finish_reason="length" at exactly
-# completion_tokens=8192 (the same floor documented above), even AFTER
-# removing a "gloss" scratch-reasoning field that was the first suspected
-# cause — the longer prompt itself (not any specific added output field)
-# is enough to push the model toward longer per-item completions at 20
-# items. Bisected live: 10 items succeeded cleanly, 15 succeeded cleanly,
-# 20 truncated — 15 chosen with a safety margin under the confirmed
-# boundary rather than the exact edge. Re-verify this number again if
-# _EXTRACT_SYSTEM_PROMPT grows further.
+# Extract output is roughly fixed per item, so big chunks truncate at
+# max_tokens (finish_reason="length"). Bisected on the current, longer
+# extract prompt: 20 truncated, 15 didn't. Re-check if the prompt grows.
 CHUNK_SIZE = 15
 BRAND_CHUNK = 150
 
@@ -191,18 +99,8 @@ Every input raw_text must appear exactly once in the output.
 
 
 def already_done_pairs(conn, chains: list[str], staging: bool = False) -> set[tuple[str, str]]:
-    """{(chain_id, raw_string), ...} already in silver_products (or
-    silver_products_staging, when --staging) — the unique index on
-    (chain_id, raw_string) is the natural "done" check here, no separate
-    marker column needed (unlike build_catalog.py, which had to check
-    price_observations.catalog_product_id since catalog_products itself
-    doesn't carry chain_id). A --staging run is resumable against its own
-    staging table only — it deliberately does NOT also exclude rows
-    already promoted into the real silver_products, since re-staging a
-    raw_string that's already confirmed-good is harmless (the promotion
-    step's own upsert is idempotent) and this keeps staging/production
-    "done" tracking fully independent, simpler to reason about than a
-    union of two tables."""
+    """{(chain_id, raw_string)} already in silver_products, or in
+    silver_products_staging for a --staging run (each tracks its own)."""
     table = "silver_products_staging" if staging else "silver_products"
     with conn.cursor() as cur:
         cur.execute(
@@ -218,10 +116,8 @@ def already_done_pairs(conn, chains: list[str], staging: bool = False) -> set[tu
 
 
 def _in_shard(chain_id: str, raw: str, shard_index: int, shard_count: int) -> bool:
-    """Same stable hash-based partition as build_catalog.py — lets two
-    (or more) concurrent instances split one target pool with zero
-    overlap regardless of chain size imbalance (Vero: 37,029 vs KAM:
-    3,654)."""
+    """Stable hash partition, so concurrent runs split one pool with no
+    overlap."""
     digest = hashlib.md5(f"{chain_id}:{raw}".encode()).hexdigest()
     return int(digest, 16) % shard_count == shard_index
 
@@ -235,26 +131,9 @@ def target_rows(
     staging: bool = False,
 ) -> list[tuple[str, str, str, str, str | None, str | None]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
-    category_raw), ...] — one row per distinct (chain, raw_string).
-
-    Sources directly from price_observations (the real raw layer), not the
-    old products/product_aliases tables (dropped 2026-09-19 — see
-    services/ingest/CLAUDE.md's "products/productAliases retired" note).
-    The old query used product_aliases purely as a convenient
-    already-deduplicated (chain_id, raw_string) list with a free
-    category_raw passthrough riding along (products.category, via
-    product_aliases.product_id) — neither needs the old table specifically:
-    price_observations already IS the primitive (chain_id, raw_string)
-    source (deduplicated here via `distinct on`), and category_raw was
-    only ever an audit-trail passthrough anyway (never the assigned
-    category, see module docstring) — no silver/gold equivalent exists to
-    pass through, so it's always None now. alias_id is a synthesized
-    sequential index (as a string), unique across this call's whole
-    result set — nothing downstream uses it as a real FK, only as an
-    opaque per-row id the LLM echoes back in extract/classify responses
-    (see build_extract_prompt()'s plain `f"{aid}: {raw}"` format), so a
-    short synthetic id is both correct and cheaper on prompt tokens than
-    a real UUID or a composite chain_id:raw_string string would be."""
+    category_raw)], one per distinct (chain, raw_string) in price_observations
+    not yet done. alias_id is a short sequential id the model echoes back
+    (cheaper than a UUID); chain_sku and category_raw are always None now."""
     done = already_done_pairs(conn, chains, staging=staging)
     sql = """
         select distinct on (s.chain_id, po.raw_string)
@@ -281,30 +160,11 @@ def target_rows(
 
 
 def known_brand_id(conn, raw_text: str, staging: bool = False) -> str | None:
-    """Exact match first, case-insensitive fallback only when unambiguous
-    — real bug found live 2026-09-05: the OLD (pre-existing, from
-    build_catalog.py) brand_aliases data already contains conflicting
-    case-variant rows for the same text pointing at DIFFERENT brands
-    (e.g. "ДОВЕ" -> the wrong brand "Eco York" from 2026-09-03, "Дове" ->
-    the correct "Dove" from 2026-09-04) — a pure case-insensitive lookup
-    with no ORDER BY returned whichever row Postgres happened to find
-    first, which was consistently the older, wrong one. Preferring an
-    EXACT match avoids this whenever a correct exact alias already
-    exists; falling back to case-insensitive ONLY when every case
-    variant agrees on the same brand_id avoids ever silently picking an
-    arbitrary side of a real conflict.
-
-    In --staging mode, ALSO checks brand_aliases_staging (this run's own
-    not-yet-verified resolutions) after the real cache — so a repeated
-    brand string within one staging run doesn't ask the LLM to resolve it
-    twice, without ever writing an unverified resolution into the real,
-    shared brand_aliases cache (see the schema.ts comment on
-    brandAliasesStaging for why: the whole point of staging is that a bad
-    resolution here must be discardable by just never promoting it, not
-    something that has to be hunted down and removed from the shared
-    cache later — see services/ingest/CLAUDE.md's alias-cache-poisoning
-    section for exactly that class of cleanup this is meant to avoid
-    needing again)."""
+    """Exact alias match first; case-insensitive only when every case
+    variant points at the same brand (old data has conflicting variants).
+    In --staging mode, also checks brand_aliases_staging after the real
+    cache, so a run doesn't re-ask the model for a string it just resolved,
+    without writing unverified aliases to the shared cache."""
     with conn.cursor() as cur:
         cur.execute("select brand_id from brand_aliases where raw_text = %s", (raw_text,))
         row = cur.fetchone()
@@ -343,9 +203,9 @@ def existing_brands(conn) -> list[tuple[str, str]]:
 def build_brand_prompt(
     batch: list[str], existing: list[tuple[str, str]], examples: dict[str, list[str]] | None = None
 ) -> str:
-    """`examples`: raw brand string -> product listings it came from (added
-    2026-09-26 — with the brand string alone the model matched "MAKS" on a
-    food preservative to the marker-pen brand "Макс (маркер)")."""
+    """`examples`: raw brand string -> listings it came from, so the model
+    judges the brand by its product ("MAKS" on a preservative isn't the
+    marker-pen brand)."""
     lines = ["EXISTING BRANDS:"]
     for bid, name in existing:
         lines.append(f'- id="{bid}" name={name!r}')
@@ -358,15 +218,8 @@ def build_brand_prompt(
 
 
 def _sanitize_id(value) -> str | None:
-    """Real crash found live 2026-09-05: the model returned the literal
-    STRING "null" for existing_brand_id (valid JSON per the response
-    schema, but not the JSON null the prompt asked for) — that string is
-    truthy in Python, so it reached the UUID-validation query unchanged
-    and crashed the whole process with psycopg.errors.
-    InvalidTextRepresentation instead of falling through to the
-    name-based lookup-or-create path the code already has for a
-    genuinely hallucinated id. Treat any non-UUID-shaped value the same
-    way as a hallucinated id: None."""
+    """Treat anything that isn't UUID-shaped (the model sometimes sends the
+    string "null") as no id, so it falls through to name-based lookup."""
     if not isinstance(value, str):
         return value
     value = value.strip()
@@ -400,23 +253,12 @@ def parse_brand_response(text: str) -> list[tuple[str, str | None, str | None, s
 
 
 def resolve_brand_id(conn, canonical_name: str, canonical_name_en: str | None = None) -> str:
-    """Get-or-create by canonical_name, case-insensitively (module
-    docstring point 1) — an existing "Камко" is reused for a resolved
-    name of "камко" or "КАМКО" rather than minting a new row.
-
-    Always writes to the real `brands` table, even in --staging mode —
-    deliberately NOT staged itself. A brand row with zero silver_products
-    (or silver_products_staging) rows pointing at it is inert clutter,
-    trivially cleanable later (same shape as the orphaned-gold-products
-    cleanup elsewhere in this pipeline), unlike a bad brand_ALIAS entry in
-    the shared cache, which actively poisons every future lookup of that
-    raw text — that asymmetry is why only the alias write is staged, not
-    the brand row itself."""
+    """Get-or-create a brand, case-insensitively. Always writes the real
+    `brands` table, even in --staging mode: an unused brand row is harmless,
+    unlike a bad alias in the shared cache."""
     with conn.cursor() as cur:
-        # canonical_name is Cyrillic since the 2026-09-28 naming pass, so a
-        # model's Latin/English answer ("Gold", "Urban") must also match
-        # canonical_name_en and the alias table — otherwise it mints a
-        # duplicate of a brand that already exists under its Cyrillic name
+        # canonical_name is Cyrillic, so a Latin answer must also match
+        # canonical_name_en and aliases, or it mints a duplicate
         names = [n for n in (canonical_name, canonical_name_en) if n]
         cur.execute(
             """select id from brands where lower(canonical_name) = any(%s) or lower(canonical_name_en) = any(%s)
@@ -425,8 +267,7 @@ def resolve_brand_id(conn, canonical_name: str, canonical_name_en: str | None = 
         )
         row = cur.fetchone()
         if row:
-            # every brand gets a Cyrillic canonical_name + official English
-            # canonical_name_en (2026-09-28 convention); fill a missing one
+            # fill a missing official English name
             if canonical_name_en:
                 cur.execute(
                     "update brands set canonical_name_en = %s where id = %s and canonical_name_en is null",
@@ -503,18 +344,9 @@ def insert_silver_product(
             ),
         )
         row_id = str(cur.fetchone()[0])
-        # ON CONFLICT DO UPDATE (a cheap no-op: raw_string set to its own
-        # value) rather than DO NOTHING, on purpose — real gap found live
-        # 2026-09-04 when a second concurrent run (different provider,
-        # overlapping target snapshot) was about to start: DO NOTHING
-        # returns no row on conflict, so backfill_price_observations()
-        # below would silently never run for a row the OTHER process won
-        # the race on, leaving its price_observations.silver_product_id
-        # permanently null even though the silver_products row exists.
-        # DO UPDATE always returns a row (existing or new) so backfill
-        # always fires regardless of which process actually inserted it.
-        # silver_products_staging has no brand_status column — the real
-        # table's default ('undetermined') applies on promotion there.
+        # DO UPDATE (a no-op), not DO NOTHING: it always returns the id, so
+        # price_observations still get linked when a concurrent run inserted
+        # the row first. Staging has no brand_status column.
         if brand_status and not staging:
             cur.execute(
                 "update silver_products set brand_status = %s where id = %s and brand_status = 'undetermined'",
@@ -603,16 +435,9 @@ def run(
                         brand_examples.setdefault(brand, []).append(raw_by_id[aid])
                 for batch in _chunks(unresolved, BRAND_CHUNK):
                     try:
-                        # trimmed to this batch's own strings — see the
-                        # identical fix/reasoning on the classify call
-                        # below (existing_brands_cache is unbounded, ~2,980
-                        # brands unfiltered was the actual root cause of
-                        # the Groq 413s, bigger than the category list).
-                        # The hallucinated-id guard below re-checks against
-                        # the real `brands` table directly (a DB query, not
-                        # a pre-loaded Python set), so trimming what's
-                        # SHOWN in the prompt doesn't weaken that check at
-                        # all.
+                        # show only brands relevant to this batch (the full
+                        # list caused 413s); the id check below queries
+                        # `brands` directly, so trimming doesn't weaken it
                         trimmed_brands = trim_existing(batch, existing_brands_cache)
                         results = parse_brand_response(
                             caller(build_brand_prompt(batch, trimmed_brands, brand_examples), _BRAND_SYSTEM_PROMPT)
@@ -630,30 +455,14 @@ def run(
                             write_brand_alias(conn, brand_id, raw_text, staging=staging)
                         conn.commit()
                     except Exception as e:  # noqa: BLE001
-                        # non-fatal — these brand strings just stay
-                        # unresolved for this chunk's insert (brand_raw is
-                        # still kept), not worth losing the whole chunk
-                        # over. Covers the whole per-entry loop, not just
-                        # the LLM call itself — a real crash found live
-                        # 2026-09-05 (psycopg.errors.
-                        # InvalidTextRepresentation from a malformed
-                        # existing_brand_id) happened in this per-entry
-                        # code, outside what used to be the only guarded
-                        # region, and took down the entire multi-hour run.
+                        # non-fatal: these strings stay unresolved
+                        # (brand_raw is kept); covers the whole per-entry loop
                         conn.rollback()
                         print(f"  brand-resolve FAILED, leaving these unresolved: {e}")
                         continue
                 existing_brands_cache = existing_brands(conn)  # refresh so later chunks see new brands
 
-            # --- FRESH classification for this chunk (never inherited — module docstring point 2) ---
-            # Two-stage (main department -> subcategory within it) since
-            # 2026-09-24 — the old single flat pass fuzzy-trimmed all ~1,614
-            # subcategories to 60 and routinely excluded the correct one
-            # (trousers -> "Kids Sand Toy", whisky -> "semi-finished bread"
-            # in a real spot-check of this script's own output). See
-            # categorize.classify_products_two_stage()'s docstring. That
-            # function validates every id against the real category set
-            # itself, so a hallucinated id still can't reach the insert.
+            # --- classify this chunk (two-stage; validates ids itself) ---
             classify_batch = [(aid, chunk_by_id[aid][2], None) for aid in chunk_by_id]
             classified: dict[str, str | None] = {}
             try:
@@ -665,13 +474,8 @@ def run(
                 print(f"  classify FAILED, this chunk's rows will have no category: {e}")
 
             # --- insert silver_products, backfill price_observations ---
-            # commits per-row (not once for the whole chunk) on purpose:
-            # a failed statement aborts the whole Postgres transaction
-            # until rolled back, so a per-row try/except that rolled back
-            # a chunk-wide transaction would silently discard every
-            # earlier row already inserted in this same chunk. Per-row
-            # commit means one bad row's rollback only ever undoes that
-            # row's own (nothing-yet-committed) statements.
+            # commit per row: a failed statement aborts the transaction, and a
+            # chunk-wide rollback would discard the rows before it
             for aid, (chain_id, slug, raw, chain_sku, category_raw) in chunk_by_id.items():
                 try:
                     brand_raw, packaging, variant = extracted.get(aid, (None, None, None))
@@ -711,20 +515,12 @@ def run(
                         staging=staging, brand_status=brand_status,
                     )
                     total_processed += 1
-                    # price_observations linkage happens only on promotion
-                    # for a staging row — see promote_silver_staging.py.
-                    # Linking it now would make unverified staging data
-                    # visible through the real silver_product_id join
-                    # before the grounding audit ever looks at it.
+                    # staging rows get linked only on promotion
                     if not staging:
                         total_po += backfill_price_observations(conn, chain_id, raw, silver_id)
                     conn.commit()
                 except Exception as e:  # noqa: BLE001
-                    # one malformed row (e.g. a value too long for a
-                    # column) shouldn't take down the whole run — skip it,
-                    # a re-run picks it back up since nothing committed
-                    # for it (already_done_pairs() only excludes rows
-                    # that made it into silver_products).
+                    # skip one bad row; a re-run picks it up
                     conn.rollback()
                     print(f"  insert FAILED for {raw!r}, skipping this row: {e}")
             print(

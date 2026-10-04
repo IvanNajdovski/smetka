@@ -109,32 +109,20 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-// row-insert time only, no updatedAt — for tables that are written once and
-// never mutated in place (or whose "last changed" isn't meaningful yet).
-// Deliberately not createdBy/updatedBy: almost every write in this schema is
-// system-authored (parsers, matching, recompute jobs), not a user action, so
-// a "who" column would be nullable-everywhere noise. The one place
-// attribution will matter — product_aliases, once the review-queue feature
-// exists — gets it added there specifically, not here.
+// row-insert time only, for tables written once. No createdBy: almost every
+// write here is system-authored; attribution lives in actorProvenance below.
 const createdAt = {
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
 };
 
-// Who created / last changed a row, and with which LLM provider — added
-// 2026-09-24 at the user's request, silver tables first (gold + brands
-// next). createdBy/updatedBy always point at a real app_users row: an admin
-// for UI edits, or a seeded system user (SYSTEM_USER_IDS in
-// @smetka/shared-types — Claude Code, or the ingest scheduler) for
-// automated writes, following preprop's "real seeded system-user row, not a
-// nullable column" pattern. *_by_provider is the LLM provider behind an
-// automated write (null for human edits). A Postgres trigger
-// (stamp_row_actor(), migration 0036) fills these from the connection's
-// session settings when the writer doesn't set them explicitly, so every
-// services/ingest script — and ad-hoc SQL — is attributed without each one
-// having to remember; the API sets updatedBy explicitly per request instead.
-// updatedAt/updatedBy stay NULL until the row's first real change.
+// Who created / last changed a row, and with which LLM provider and model
+// (silver tables). createdBy/updatedBy point at an app_users row: an admin,
+// or a seeded system user (SYSTEM_USER_IDS) for automated writes. The
+// stamp_row_actor() trigger (migration 0036) fills them from the connection's
+// smetka.actor_* settings; the API sets updatedBy explicitly per request.
+// updatedAt/updatedBy stay NULL until the first real change.
 const actorProvenance = {
   createdBy: uuid('created_by')
     .notNull()
@@ -161,12 +149,7 @@ export const chains = pgTable('chains', {
   // field doing double duty, same reasoning as brands' own split.
   logoUrl: varchar('logo_url', { length: 512 }),
   imageUrl: varchar('image_url', { length: 512 }),
-  // admin on/off switch for surfacing this chain's data in the app —
-  // does NOT stop services/ingest from archiving/parsing/matching this
-  // chain's data (that's a separate, unrelated pipeline this flag has no
-  // wiring into yet); it only gates admin-facing/user-facing display.
-  // Defaults true so every existing chain stays visible until an admin
-  // deliberately turns one off.
+  // admin switch for showing this chain in the app; doesn't affect ingest
   enabled: boolean('enabled').notNull().default(true),
   ...createdAt,
 });
@@ -231,24 +214,16 @@ export const categories = pgTable(
     // English rendering, nullable, added alongside name not instead of it
     // — same pattern as products.canonicalNameEn
     nameEn: varchar('name_en', { length: 120 }),
-    // nullable self-reference: null means this IS a main/top-level
-    // category (e.g. "Alcoholic Drinks"); non-null means this is a
-    // subcategory under that main one (e.g. "Vodka"). Two levels in
-    // practice (a subcategory's own parent is never itself a
-    // subcategory), not enforced at the schema level — see
-    // services/ingest/categorize.py's assign_category_parents().
+    // null = main department, set = subcategory under it. Two levels in
+    // practice; not enforced by the schema.
     parentId: uuid('parent_id').references((): AnyPgColumn => categories.id),
     ...createdAt,
   },
   (table) => [index('categories_parent_id_idx').on(table.parentId)],
 );
 
-// maps one chain's raw category/description string to a canonical category
-// — same (chainId, rawString) -> canonical-row shape as productAliases,
-// deliberately: it's the identical clustering problem at a much smaller
-// scale (thousands of distinct strings, not 100k+), no reason to invent a
-// different mapping shape. rawString here is price_observations.description
-// (or products.category, same text), NOT the product's own raw_string.
+// one chain's raw category string (price_observations.description, not the
+// product's raw_string) -> canonical category
 export const categoryAliases = pgTable(
   'category_aliases',
   {
@@ -275,21 +250,11 @@ export const categoryAliases = pgTable(
   ],
 );
 
-// Real entity + alias table for brands, same shape as categories/
-// categoryAliases — deliberately NOT a free-text column like the
-// existing products.brand, which has no dedup mechanism at all (two rows
-// for the same real brand can carry different spelling/casing/script
-// with nothing tying them together, confirmed live 2026-09-02/03). Part
-// of the structured silverProducts model below, not used by the old
-// products table.
-// the company that MAKES a brand (added 2026-09-27, user decision) — kept
-// out of `brands` on purpose: many makers aren't brands a shopper sees
-// (Pomurske mlekarne behind "Livada", Mondelez behind "Milka"), and brands
-// is the list services/ingest's brand matcher trusts, so company rows there
-// would become wrong answers it can pick. A company that is also a
-// consumer brand (Podravka) appears once in each table — two roles, not a
-// duplicate. gs1Prefix is the GS1 company prefix (barcode start), for
-// looking makers up from barcodes later (gs1katalog.mk).
+// the company that makes a brand, kept out of `brands` on purpose: many makers
+// aren't brands a shopper sees (Mondelez behind Milka), and `brands` is the
+// list the ingest brand matcher trusts. A company that is also a brand
+// (Podravka) has a row in each table. gs1Prefix (barcode start) is for later
+// lookups via gs1katalog.mk.
 export const manufacturers = pgTable('manufacturers', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: varchar('name', { length: 160 }).notNull().unique(),
@@ -306,61 +271,33 @@ export const brands = pgTable('brands', {
   id: uuid('id').primaryKey().defaultRandom(),
   canonicalName: varchar('canonical_name', { length: 120 }).notNull().unique(),
   canonicalNameEn: varchar('canonical_name_en', { length: 120 }),
-  // populated by services/ingest/brand_logos.py — an LLM-guessed real
-  // domain per brand, checked against Google's favicon service (a
-  // live-derived placeholder fingerprint distinguishes a real logo from
-  // Google's generic no-favicon-found globe icon; see that script's own
-  // CLAUDE.md section). Stores the live favicon URL directly, not a
-  // downloaded copy. Nullable — many brands won't resolve to a real logo
-  // (private-label/generic names, or ones the model isn't confident
-  // guessing a domain for) and are deliberately left null rather than
-  // storing a wrong guess.
+  // an external URL (automated scripts) or a relative /uploads/ path (admin
+  // upload); null rather than a wrong guess
   // the clean brand mark/icon — a favicon-style image, small and iconic
   logoUrl: varchar('logo_url', { length: 512 }),
-  // a broader representative image (a product photo, hero banner, a
-  // site's own og:image) — deliberately a SEPARATE field from logoUrl,
-  // not the same slot: an og:image is often marketing photography, not
-  // the clean brand mark logoUrl is meant to hold. Added 2026-09-04
-  // alongside logoUrl, at the user's own request to keep the two
-  // distinct rather than one field doing double duty.
+  // a broader representative image (product photo, og:image), separate from
+  // the clean brand mark in logoUrl
   imageUrl: varchar('image_url', { length: 512 }),
   // manual admin entry (catalog-admin's new Brands page) — the brand's
   // real official site, distinct from logoUrl/imageUrl's own source (an
   // automated favicon/og:image guess); nullable, same "don't guess"
   // discipline as those two.
   websiteUrl: varchar('website_url', { length: 512 }),
-  // manual admin flag, added 2026-09-05 — while attaching a website/image
-  // by hand, an admin can notice a product linked to this brand looks
-  // like it doesn't actually belong (a wrong cross-chain merge, or a
-  // brand-resolution mistake upstream in services/ingest — see
-  // audit_brand_consistency.py's own note on this exact failure class).
-  // This just marks the brand for a later look via
-  // getBrandProducts()/listBrands()'s filter — it doesn't itself move or
-  // unmerge anything.
+  // admin triage flag: "some products under this brand look wrong"; filters
+  // listBrands(), changes nothing by itself
   checkRelatedProducts: boolean('check_related_products').notNull().default(false),
-  // LLM-generated (services/ingest/generate_brand_descriptions.py), from
-  // the brand's own websiteUrl content plus a sample of its real catalog
-  // products — only ever populated for brands that already have
-  // websiteUrl set (no domain-guessing here, same "don't guess" policy
-  // as logoUrl/imageUrl). Nullable; a brand can also have a websiteUrl
-  // with no description yet if the script hasn't reached it.
+  // LLM-written from the brand's own website + sample products
+  // (generate_brand_descriptions.py); only for brands with websiteUrl
   description: text('description'),
-  // free-form manual admin annotation — added 2026-09-12 for cases the
-  // structured fields above can't capture: e.g. "confirmed real brand,
-  // no official website exists" (Alfol), or any other finding worth
-  // recording so a later pass doesn't re-investigate the same brand from
-  // scratch. Deliberately separate from `description` (which is always
-  // LLM-generated from a real websiteUrl) — this is always human-written.
+  // human-written findings (e.g. "real brand, no website exists"), so a later
+  // pass doesn't re-investigate; never LLM-generated
   notes: text('notes'),
   // who makes this brand — nullable, most brands don't have one recorded
   // yet; filled by hand on the admin Brands page (see manufacturers above)
   manufacturerId: uuid('manufacturer_id').references(() => manufacturers.id, { onDelete: 'set null' }),
-  // store brand: the retail chain this brand is the own label of (KAM's
-  // "Spirit One", Spar's "Despar"). Added 2026-09-27. Only set when the chain
-  // itself says so (its site / press) — NOT inferred from a brand being sold
-  // at one chain only: plenty of real brands are exclusive to one chain and
-  // still aren't its own label. manufacturerId stays null for these (the
-  // real contract producer is unknown).
+  // the chain whose own label this is (Spar's "Despar"). Set only from the
+  // chain's own statements, never from "sold at one chain only";
+  // manufacturerId stays null (the contract producer is unknown).
   privateLabelChainId: uuid('private_label_chain_id').references(() => chains.id, { onDelete: 'set null' }),
   ...createdAt,
 });
@@ -385,38 +322,9 @@ export const brandAliases = pgTable(
   (table) => [index('brand_aliases_brand_id_idx').on(table.brandId)],
 );
 
-// SILVER layer (medallion-architecture terms, adopted 2026-09-04) —
-// validated, PER-CHAIN structured data, one row per distinct
-// (chainId, rawString) — same identity unit product_aliases already
-// uses, deliberately NOT per-store/per-day (no price here at all, that
-// stays in price_observations). Brand/category are resolved/classified
-// HERE, not deferred to a later cross-chain step — brand recognition and
-// category classification aren't cross-chain problems, they're "what is
-// this real-world thing" problems that apply even within one chain's own
-// data. Cross-chain MATCHING (deciding two chains' silver rows are the
-// same real product) is deliberately NOT this table's job — that's GOLD,
-// a separate, not-yet-built layer.
-//
-// This used to sit alongside an older, independently-populated
-// `catalog_products` table (the original "gold"-style structured-product
-// attempt, template-built canonicalName off brand/variant/size columns).
-// Dropped 2026-09-15: it was scoped to Vero+KAM only, same as this table,
-// never grew beyond that, its exact-tuple matching underperformed the
-// LLM-clustering approach this table uses (94 vs 231 matches on the same
-// chain pair), and the two tables sharing one `brands` registry had
-// already caused real duplicate-brand-entity bugs (same real brand
-// resolved twice under the two independent pipelines). See git history
-// for the removed table's schema if it's ever needed for reference.
-// services/ingest/match_image_search.py (2026-09-06) — real product
-// image sourcing via translate+search+verify — currently writes
-// silverProducts.imageUrl directly, one search per (chainId, rawString)
-// row. That's the wrong granularity once GOLD exists: the same
-// real-world product gets independently searched once per chain that
-// sells it, wasting LLM/search budget and risking two chains' aliases
-// for one product ending up with two different images. Re-scope that
-// pipeline to target GOLD directly once it's built, per that file's own
-// CLAUDE.md note, rather than backfilling gold from silver's images
-// after the fact.
+// SILVER: validated per-chain data, one row per (chainId, rawString), no
+// prices (those stay in price_observations). Brand and category are resolved
+// here; matching across chains is GOLD's job (goldProducts).
 export const silverProducts = pgTable(
   'silver_products',
   {
@@ -427,20 +335,11 @@ export const silverProducts = pgTable(
     rawString: varchar('raw_string', { length: 400 }).notNull(),
     chainSku: varchar('chain_sku', { length: 60 }),
     brandId: uuid('brand_id').references(() => brands.id),
-    // the raw extracted brand text, kept alongside the resolved id —
-    // real need found live 2026-09-04: when brand extraction/resolution
-    // is inconsistent (the "Ливада" cheese case — same real product,
-    // brand landed as "Ливада" on one raw string and the actual
-    // manufacturer "Помурска Млекара" on another), having the raw text
-    // is what lets a later consolidation pass fix it without
-    // re-running extraction from scratch.
+    // the extracted brand text, kept so a later pass can re-resolve the
+    // brand without re-extracting
     brandRaw: varchar('brand_raw', { length: 120 }),
-    // added 2026-09-15 — see BrandMatchStatusEnum's own comment for why
-    // brandId alone (null vs set) can't distinguish "confirmed no brand
-    // applies" (a raw butcher cut) from "not resolved yet" (a real brand
-    // name sitting in raw_string that extraction missed, e.g. "Перутнина").
-    // Default undetermined; only a review/classification pass moves it to
-    // matched or unbranded, never a guess.
+    // matched / unbranded (confirmed no brand) / undetermined (not resolved
+    // yet); brandId alone can't tell the last two apart. Never guessed.
     brandStatus: brandMatchStatusEnum('brand_status').notNull().default(BrandMatchStatusEnum.Undetermined),
     // added 2026-09-15 — see SaleTypeEnum's own comment: orthogonal to
     // categoryId, since one category can hold both a raw-bulk item and a
@@ -485,23 +384,11 @@ export const silverProducts = pgTable(
   ],
 );
 
-// STAGING mirror of silverProducts, added 2026-09-23 at the user's own
-// request after this session's grounding-audit incident (see
-// services/ingest/CLAUDE.md's "Full-corpus quality audit + the
-// brand_aliases cache-poisoning gotcha" section — a bad extraction run
-// landed 1,204 cross-row-content-swapped rows directly in the real
-// silver_products table, and poisoned brand_aliases in the process,
-// before anyone looked at the data). Same exact column set as
-// silverProducts (see that table's own comments for what each column
-// means) so promotion is a straight column-for-column copy, no mapping
-// logic to drift out of sync — deliberately NOT the same table with an
-// `isStaging` flag: a genuinely separate table means a bad staging run
-// can be wholesale truncated without any risk of an unindexed filter
-// leaking a staging row into a real query, and it never touches
-// priceObservations/silverProductsGoldProduct FKs at all until promotion
-// (see below). No brandStatus/saleType columns — build_silver_products.py
-// never sets those regardless of staging/non-staging, they're populated by
-// a later review pass this table doesn't participate in.
+// STAGING copy of silverProducts for new chains: checked by
+// promote_silver_staging.py (grounding audit) before rows reach the real
+// table. Same columns, so promotion is a straight copy; a separate table (not
+// a flag) so a bad run can be truncated and nothing links to it until
+// promotion. No brandStatus/saleType (set by later passes).
 export const silverProductsStaging = pgTable(
   'silver_products_staging',
   {
@@ -537,17 +424,9 @@ export const silverProductsStaging = pgTable(
   ],
 );
 
-// STAGING mirror of brandAliases, added alongside silverProductsStaging
-// above for the exact same reason — a new brand-alias resolution written
-// during a staging run must NOT reach the real, shared brand_aliases
-// cache until the silver_products_staging row it was resolved for has
-// actually passed the grounding audit. known_brand_id() in staging mode
-// checks brandAliases (real, already-verified) first, then this table
-// (this run's own not-yet-verified resolutions) — see
-// services/ingest/promote_silver_staging.py for the promotion step that
-// copies a surviving row's alias into the real table (only if raw_text
-// isn't already cached there) and discards the rest by simply never
-// copying them.
+// STAGING copy of brandAliases: aliases resolved during a staging run reach
+// the shared cache only when their row is promoted (and the text isn't cached
+// yet). known_brand_id() checks brandAliases first, then this table.
 export const brandAliasesStaging = pgTable(
   'brand_aliases_staging',
   {
@@ -562,23 +441,9 @@ export const brandAliasesStaging = pgTable(
   (table) => [index('brand_aliases_staging_brand_id_idx').on(table.brandId)],
 );
 
-// GOLD layer (medallion architecture, added 2026-09-15) — the canonical
-// cross-chain product silverProducts' own comment reserves this name for:
-// silverProducts is validated PER-CHAIN data (one row per (chainId,
-// rawString)), deliberately NOT cross-chain-matched. This table is what a
-// user actually compares prices against — "Кожувчанка 1.5л" at Vero and
-// "KOЖUVЧANKA 1.5L" at KAM converge on one goldProducts row so their
-// prices are comparable at all.
-//
-// Matching algorithm ported from services/ingest/llm_match.py's own
-// cross_chain_merge() — the ONE pass in that file proven to need
-// category-gated blocking (unit_type + size + package_count alone was
-// measured too loose once every category mixes together, e.g. 500g flour
-// grouped with 500g cheese) — not its looser sync() pass. brandId is
-// deliberately NOT a blocking key (only ~53% of silver_products currently
-// has a resolved brandId — hard-requiring brand equality would silently
-// miss real matches where only one chain's row is resolved), just
-// informational context the LLM sees alongside category/size/unit.
+// GOLD: one row per real product across chains, what users compare prices
+// on ("Кожувчанка 1.5л" at Vero and "KOЖUVЧANKA 1.5L" at KAM). Built by
+// services/ingest/build_gold_products.py; one exact variant per row.
 export const goldProducts = pgTable(
   'gold_products',
   {
@@ -608,27 +473,15 @@ export const goldProducts = pgTable(
   (table) => [
     index('gold_products_brand_id_idx').on(table.brandId),
     index('gold_products_category_id_idx').on(table.categoryId),
-    // GiST, not GIN — this index backs the Catalog page's "similar
-    // products" `<->` KNN trigram search (same shape
-    // products_canonical_name_trgm_idx already serves for the old table).
-    // GIN only supports the `%` bitmap-filter operator, not index-backed
-    // `<->` ordering — see that index's own comment for the real
-    // ~375ms-per-lookup regression this distinction caused live 2026-09-02
-    // before it was caught with EXPLAIN ANALYZE.
+    // GiST, not GIN: backs the `<->` KNN "similar products" search; GIN only
+    // serves `%` filtering
     index('gold_products_canonical_name_trgm_idx').using('gist', sql`${table.canonicalName} gist_trgm_ops`),
   ],
 );
 
-// the relation table connecting many silverProducts rows to one
-// goldProducts row — deliberately NOT a bare goldProductId column on
-// silverProducts, to match this codebase's own established "raw/per-scope
-// thing -> canonical thing" convention (brandAliases, categoryAliases,
-// productAliases all use a separate relation table with confidence/
-// source, never a plain FK column on the raw side) — same reasoning, not
-// a new one. The unique index on silverProductId is what makes this
-// one-to-many rather than many-to-many: one silver row can belong to at
-// most one gold product, but a gold product can (and should) have one
-// member per chain that sells it.
+// silver -> gold links, as a relation table (with confidence/source) like the
+// alias tables. Unique on silverProductId: a silver row is in at most one
+// gold product; a gold product has one member per chain.
 export const silverProductsGoldProduct = pgTable(
   'silver_products_gold_product',
   {
@@ -673,12 +526,8 @@ export const priceObservations = pgTable(
     // present is on an inconsistent basis (per-100g vs per-piece vs a
     // seemingly wrong value) — see services/ingest/parsers/*.py
     unitPrice: numeric('unit_price', { precision: 10, scale: 2 }),
-    // raw passthrough of the chain's own "Опис на стока" column — a real
-    // category for Vero/Ramstore/Stokomak/Kipper, but confirmed live to
-    // actually be a reformatted product name (not a category) for KAM. Used
-    // as services/ingest/match.py's blocking key. A proper canonical
-    // category taxonomy (ProductCategoryEnum) is deferred — see
-    // services/ingest/CLAUDE.md.
+    // the chain's own "Опис на стока" column: a category for some chains,
+    // a reformatted product name for KAM
     description: varchar('description', { length: 200 }),
     isPromo: boolean('is_promo').notNull().default(false),
     regularPrice: numeric('regular_price', { precision: 10, scale: 2 }),
@@ -699,15 +548,8 @@ export const priceObservations = pgTable(
       table.rawString,
       table.observedOn,
     ),
-    // catalog-admin's "attach item" search (searchUnmatched) filters
-    // raw_string with an ILIKE '%term%' pattern across all 2M+ rows here —
-    // real live bug found 2026-09-03: with no index at all, that was a
-    // parallel seq scan over the full table (confirmed via EXPLAIN ANALYZE,
-    // ~1.5s+ per query, worse under concurrent background ingest load),
-    // which read as the search box just not working from the UI. Unlike
-    // products.canonical_name's trigram index above, this one only ever
-    // needs the `%` pattern-match operator (no `<->` KNN ordering here) —
-    // GIN's gin_trgm_ops is the right operator class for that, not GiST.
+    // GIN trigram: backs catalog-admin's ILIKE '%term%' search over 2M+ rows
+    // (a seq scan took 1.5s+ per keystroke)
     index('price_observations_raw_string_trgm_idx').using(
       'gin',
       sql`${table.rawString} gin_trgm_ops`,
@@ -724,21 +566,9 @@ export const priceObservations = pgTable(
   ],
 );
 
-// Serbia (RS) — genuinely separate from the MK tables above, not a shared
-// `country` column on `priceObservations`/`stores` (deliberate decision,
-// not an oversight — see services/ingest/CLAUDE.md's RS section). Real
-// structural differences drove this, confirmed live against data.gov.rs,
-// not assumed from the original brief:
-// - No store/outlet identity at all. `Naziv trgovca - formata` (traderFormat
-//   below) is a price-list FORMAT/TIER label ("IDEA MARKETI _ Cenovnik I0"
-//   vs "...Rplus"), not a physical store — RS's national portal publishes
-//   at trader+format granularity, not per-store like every MK chain does.
-//   So there's no `rsStores` table mirroring MK's `stores` — nothing real
-//   to put in it.
-// - Real EAN barcodes exist (`barcode` below) — MK's `rawString` free-text
-//   matching pipeline has no equivalent here, and doesn't need one; barcode
-//   is exact-match product identity for RS, once matching is ever built for
-//   this side.
+// Serbia (RS): separate from the MK tables on purpose (no shared country
+// column). No per-store data: traderFormat is a price-list tier ("IDEA MARKETI
+// _ Cenovnik I0"), so there's no stores table. Real EAN barcodes on rows.
 export const rsPriceObservations = pgTable(
   'rs_price_observations',
   {
@@ -781,45 +611,11 @@ export const rsPriceObservations = pgTable(
     ...createdAt,
   },
   (table) => [
-    // traderFormat is part of identity, not just a descriptive column —
-    // confirmed live 2026-08-30 that a real trader (IDEA) publishes the
-    // SAME barcode+product under multiple format variants in one file
-    // (I0/Iminus/Iplus/Rbase/Rplus — different store-format price tiers),
-    // and a first cut of this index (without traderFormat) crashed the
-    // upsert with "ON CONFLICT DO UPDATE command cannot affect row a
-    // second time": all 5 rows collided as "the same row" within one
-    // insert batch even though they can carry genuinely different real
-    // prices per format. barcode/traderFormat can both be null (not every
-    // row has one) — Postgres treats each NULL as distinct in a unique
-    // index, so rows missing either fall back to uniqueness on whatever
-    // columns remain automatically.
-    // productName deliberately dropped from this index 2026-09-01 — real
-    // bug confirmed live: parse_file()'s in-memory "last occurrence wins"
-    // dedup (see services/ingest/CLAUDE.md's RS section) is keyed WITHOUT
-    // priceListDate/productName, collapsing a file's weekly repeats down
-    // to one row per (trader, traderFormat, barcode). With productName
-    // still part of THIS index, two separate parse_rs.py runs picking
-    // slightly different "latest" rows for the same identity (different
-    // priceListDate, and often a slightly different productName that goes
-    // with it) landed as two distinct rows instead of one being updated —
-    // confirmed live: one Gomex barcode had 4 rows, same observedOn,
-    // 4 different priceListDates, from repeated runs over time. 195,159
-    // excess rows found and deleted the same day this was fixed. Matching
-    // this index exactly to the in-memory dedup key means a later run's
-    // differently-worded "latest" pick now correctly UPDATEs the existing
-    // row via ON CONFLICT instead of inserting a duplicate.
-    //
-    // traderFormat/barcode wrapped in COALESCE(..., '') — real second bug
-    // found live the SAME day, testing the fix above: Postgres never
-    // treats two NULLs as equal in a plain unique index, so any trader
-    // whose file has a null traderFormat (real: domaca-trgovina-doo,
-    // bb-trade-doo, lidl, and others — 113,266 rows) bypassed uniqueness
-    // entirely regardless of the fix above, and a live re-parse
-    // immediately re-accumulated 49,317 fresh duplicates among exactly
-    // those rows to prove it. COALESCE to '' makes every null collapse to
-    // the same sentinel value, so two rows that are both missing a
-    // traderFormat/barcode now correctly collide (and update) instead of
-    // silently coexisting forever.
+    // Identity = (trader, traderFormat, barcode, observedOn), matching
+    // parse_rs.py's in-memory dedup key exactly (one trader lists the same
+    // barcode under several tiers; productName is not identity). traderFormat
+    // and barcode are coalesced to '' because Postgres never treats two NULLs
+    // as equal in a unique index (that let duplicates pile up).
     uniqueIndex('rs_price_observations_identity_idx').on(
       table.trader,
       sql`coalesce(${table.traderFormat}, '')`,
@@ -834,23 +630,9 @@ export const rsPriceObservations = pgTable(
   ],
 );
 
-// Croatia (HR) — a third, genuinely separate country ingest, same
-// "separate tables per country, not a shared country column" decision
-// already made for rs_price_observations above (see that table's own
-// comment). Unlike RS, HR's own price-transparency law (NN 75/2025,
-// "Odluka o objavi cjenika...", effective 2026-05-15 — the same "Israeli
-// model" mechanism MK's own law uses, just newer) mandates brand AND
-// barcode as required fields on every published record — confirmed live
-// 2026-09-03 against real Konzum/Lidl HR/dm.hr files, both are populated
-// on the vast majority of rows, unlike RS where barcode is real but brand
-// is often a garbage placeholder (Lidl RS: literally "Brend" on every
-// row) and MK where neither exists in the source at all. Deliberately
-// flat like rs_price_observations (chain/storeLabel as plain text, not
-// FKs into a chains/stores table) rather than MK's fuller relational
-// shape — Konzum/Lidl HR do have real per-store identity (unlike RS), but
-// nothing in this product yet needs per-store HR features (a "cheapest
-// store near me" for Croatia isn't in scope), so normalizing into real
-// store rows would be speculative; revisit if that changes.
+// Croatia (HR): separate tables like RS. HR's law (NN 75/2025) requires brand
+// and barcode, and both are filled on most rows. Flat (chain/storeLabel as
+// text) since nothing needs per-store HR features yet.
 export const hrPriceObservations = pgTable(
   'hr_price_observations',
   {
@@ -859,12 +641,8 @@ export const hrPriceObservations = pgTable(
     // reasoning as rs_price_observations.trader: a 4th/5th chain
     // shouldn't need a migration to add.
     chain: varchar('chain', { length: 40 }).notNull(),
-    // raw per-store label straight from the source filename (Konzum:
-    // "SUPERMARKET,ŽITNA 1A 10310 IVANIĆ GRAD,0204,92925"; Lidl HR:
-    // "Supermarket 239_Ulica Poduzetnika_3_52470_Umag-Umago_1") — null for
-    // dm.hr, which publishes ONE national price list, confirmed live
-    // (dm's own page: "cijene ... primjenjuju se u svim dm prodavaonicama
-    // ... cijene su jedinstvene u svim gradovima/mjestima").
+    // per-store label from the source filename; null for dm.hr (one national
+    // price list)
     storeLabel: varchar('store_label', { length: 300 }),
     productName: varchar('product_name', { length: 400 }).notNull(),
     // the chain's own product code ("ŠIFRA"/"šifra") — not a barcode,
@@ -895,20 +673,9 @@ export const hrPriceObservations = pgTable(
     ...createdAt,
   },
   (table) => [
-    // same COALESCE-null lesson rs_price_observations_identity_idx already
-    // documents learning the hard way — applied here from the start rather
-    // than waiting to hit the same duplicate-rows bug again. sku is scoped
-    // per (chain, storeLabel) per day, dm.hr included (storeLabel null for
-    // every dm row, so its skus collide against each other correctly).
-    // barcode included too — real gap found live 2026-09-03: Lidl HR
-    // "sort." (assortment) SKUs list several flavor sub-variants under one
-    // sku ("Nescafé Cappuccino sort.", 4 rows, same price, different
-    // unit_price per variant's real weight) but ALSO reuse the same sku
-    // across genuinely different products in rare cases — sku alone
-    // wasn't a reliable per-row identity; sku+barcode together cover all
-    // but the assortment case, which parse_hr.py's loader additionally
-    // dedupes in-memory (last-occurrence-wins, same pattern already
-    // proven for RS's own multi-row-per-identity quirk).
+    // COALESCE for NULL-safety, as in rs_price_observations. barcode is in the
+    // key because Lidl reuses one sku across products; its "sort." rows (one
+    // sku+barcode, several variants) are deduped by parse_hr.py.
     uniqueIndex('hr_price_observations_identity_idx').on(
       table.chain,
       sql`coalesce(${table.storeLabel}, '')`,
@@ -943,20 +710,10 @@ export const appUsers = pgTable('app_users', {
     .defaultNow(),
 });
 
-// A group of `goldProducts` rows suspected to be the same real product,
-// queued for a human admin to approve (merge) or reject — see
-// services/api/src/modules/merge-review and services/ingest/
-// find_exact_duplicates.py/find_fuzzy_duplicates.py, the writers of this
-// table. Gold-layer successor to the old `merge_candidates`/
-// `merge_candidate_members` (products/productAliases-based, retired
-// 2026-09-19 — see services/ingest/CLAUDE.md) — identical shape, just
-// repointed at goldProducts, since the review workflow itself (a real bad
-// 0.95-confidence auto-merge was found live earlier this project) is still
-// exactly as necessary at the gold layer.
-// keeperGoldProductId/reviewedBy/reviewedAt are deliberately nullable and
-// only set at review time, not at candidate-creation time: the detector
-// that creates a candidate has no basis to prefer one member over another,
-// only the reviewing admin does.
+// Groups of goldProducts suspected to be one product, queued for an admin to
+// merge or reject (merge-review module; written by find_exact_duplicates.py /
+// find_fuzzy_duplicates.py, and by recorded rejections that stop re-merging).
+// keeperGoldProductId/reviewedBy/reviewedAt are set at review time only.
 export const goldMergeCandidates = pgTable(
   'gold_merge_candidates',
   {
@@ -967,12 +724,8 @@ export const goldMergeCandidates = pgTable(
     status: mergeCandidateStatusEnum('status')
       .notNull()
       .default(MergeCandidateStatusEnum.Pending),
-    // set null, not cascade — same reasoning the old mergeCandidates'
-    // keeperProductId comment documented: a gold product that wins one
-    // merge can later be absorbed into another, bigger merge itself: set
-    // null keeps this audit row (reasoning/reviewedBy/reviewedAt intact)
-    // and just drops the now-stale pointer to a keeper that's no longer a
-    // real gold product.
+    // set null, not cascade: a keeper can later be merged away itself, and
+    // the audit row should survive
     keeperGoldProductId: uuid('keeper_gold_product_id').references(
       () => goldProducts.id,
       { onDelete: 'set null' },
@@ -997,13 +750,8 @@ export const goldMergeCandidateMembers = pgTable(
     mergeCandidateId: uuid('merge_candidate_id')
       .notNull()
       .references(() => goldMergeCandidates.id),
-    // cascade: a merge deletes the losing gold product outright (see
-    // MergeReviewService.approve()) — this row's only job was recording
-    // which candidate that gold product belonged to, and the real audit
-    // trail lives in silverProductsGoldProduct (reassigned onto the
-    // survivor, not deleted), so losing this row when its gold product is
-    // gone is correct, not a leak — same reasoning the old table's
-    // productId column documented.
+    // cascade: a merge deletes the losing gold product; the real trail is
+    // silverProductsGoldProduct (reassigned, not deleted)
     goldProductId: uuid('gold_product_id')
       .notNull()
       .references(() => goldProducts.id, { onDelete: 'cascade' }),
@@ -1020,40 +768,20 @@ export const goldMergeCandidateMembers = pgTable(
   ],
 );
 
-// A single "this product is probably in the wrong category, move it here
-// instead" suggestion, queued for human review — the category-audit
-// counterpart to mergeCandidates above, added 2026-09-07 right after
-// audit_categories.py's consistency audit gave the user a real number
-// (457/1456 subcategories flagged) but no actionable next step: that
-// audit only flags outlier RAW TEXT, it has no product row id and no idea
-// what the correct category should be. services/ingest/
-// generate_category_suggestions.py resolves each flagged outlier back to
-// a real row and classifies it against the existing taxonomy
-// (categorize.py's classify-products machinery), then writes one row here
-// per accepted suggestion. Never applied automatically — approval (see
-// services/api/src/modules/category-review) is what actually writes the
-// product's categoryId.
+// One "move this product to that category" suggestion for human review,
+// written by the ingest category detectors (generate_category_suggestions.py,
+// audit_category_words.py, second_opinion_categories.py). Only approval
+// (category-review module) changes the product.
 export const categoryReviewCandidates = pgTable(
   'category_review_candidates',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // no real FK here — productId historically could point into EITHER
-    // silver_products OR catalog_products depending on productTable
-    // (Postgres has no polymorphic-FK construct); catalog_products was
-    // dropped 2026-09-15, so productTable's 'catalog_products' enum value
-    // now only ever labels old, already-reviewed (approved/rejected) rows
-    // — nothing queues new ones. Approval re-validates the row still
-    // exists in the named table before reassigning its categoryId (see
-    // CategoryReviewService.approve()) rather than relying
-    // on referential integrity to catch a dangling reference.
+    // no FK: productTable names the table (old rows may say catalog_products,
+    // now dropped). Approval re-checks the row exists.
     productTable: categoryReviewProductTableEnum('product_table').notNull(),
     productId: uuid('product_id').notNull(),
-    // the raw listing text at suggestion-generation time, kept alongside
-    // productId so the suggestion still reads meaningfully even if the
-    // underlying row changes or disappears before review — same reasoning
-    // mergeCandidates' member rows lean on IProductWithAliases hydration
-    // for, just inlined here instead of a join since there's no separate
-    // members table for a single-product suggestion.
+    // the listing text at suggestion time, so it still reads if the row
+    // changes
     rawText: varchar('raw_text', { length: 400 }).notNull(),
     currentCategoryId: uuid('current_category_id')
       .notNull()
