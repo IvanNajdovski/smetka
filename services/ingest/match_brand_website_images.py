@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Generalized version of match_fino_images.py's approach — scrapes EVERY
+Generalized version of the Fino pilot (match_fino_images.py, a one-off
+proof of concept since removed) — scrapes EVERY
 brand with a real `websiteUrl` (30 as of 2026-09-06, mostly manufacturer
 sites: Nivea, Dove, Milka, Colgate, Nescafé, plus several MK-local ones)
 and LLM-matches its product listings against that brand's silver_products
