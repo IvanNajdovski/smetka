@@ -136,3 +136,6 @@ Per `docs/SCAFFOLD.md` §8.
 Everything runs offline (no secrets, no LLM calls). Table-driven tests in
 `services/ingest/tests/` hold real past bugs; add yours when fixing one.
 `xfail(strict=True)` marks code that disagrees with its docs.
+
+PRs open with `.github/pull_request_template.md`; keep its review checklist
+in step with this file, `.claude/rules/` and the module `CLAUDE.md`s.
