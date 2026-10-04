@@ -313,7 +313,7 @@ now that a real component tree exists:
   only once the backend grows a refresh-token endpoint (see the Auth
   decisions note above).
 - `api/api-client.ts` instantiates `@smetka/api-client`'s `ApiClient` with
-  `NEXT_PUBLIC_API_URL` (`.env.local`, see `.env.local.example`) and a
+  `NEXT_PUBLIC_API_URL` (`.env.local`; defaults to `http://localhost:3001`) and a
   `getAuthToken` reading from `session.services.ts`; `api/services/auth` and
   `api/queries/auth` are the service/react-query-hook layers preprop splits
   into, `components/providers/providers.component.tsx` wires
