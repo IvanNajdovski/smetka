@@ -34,7 +34,7 @@ import io
 import os
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from zipfile import ZipFile
 

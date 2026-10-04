@@ -80,7 +80,6 @@ import db
 from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
 from build_catalog import (
     _EXTRACT_SYSTEM_PROMPT,
-    _PACKAGING_LABEL_MK,
     _sanitize,
     build_canonical_name,
     build_extract_prompt,

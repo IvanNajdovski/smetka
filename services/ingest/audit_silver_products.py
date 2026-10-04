@@ -171,8 +171,6 @@ def audit_grounding(conn, chains: list[str] | None, limit: int | None, apply: bo
 
     return flagged
 
-    return flagged
-
 
 def audit_categories(conn, chains: list[str] | None) -> None:
     with conn.cursor() as cur:
