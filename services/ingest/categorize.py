@@ -1132,8 +1132,7 @@ def classify_departments(
     confidently placed (missing = unsure/hallucinated id). Shown with
     "Macedonian / English" labels — found live 2026-09-24 that bare
     Macedonian names let "Пијалоци" (non-alcoholic beverages) swallow a
-    whisky. Short local ids (`p0`, `d3`), mapped back here. Also used on its
-    own by recheck_out_of_scope_categories.py."""
+    whisky. Short local ids (`p0`, `d3`), mapped back here."""
     product_by_alias = {f"p{i}": item for i, item in enumerate(batch)}
     name_en_by_id = {
         str(cid): en
