@@ -1,0 +1,80 @@
+"""parsers/atanasovski.py against a real copy of Месара Атанасовски's
+company-wide price list (tests/fixtures/atanasovski_cenovnik.pdf, the
+23/09/2026 09:10 update, supplied by the user 2026-10-04)."""
+
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from parsers import atanasovski
+
+FIXTURE = Path(__file__).parent / "fixtures" / "atanasovski_cenovnik.pdf"
+
+
+@pytest.fixture(scope="module")
+def parsed():
+    return atanasovski.parse(FIXTURE.read_bytes())
+
+
+@pytest.fixture(scope="module")
+def by_name(parsed):
+    rows, _ = parsed
+    return {r["raw_string"]: r for r in rows}
+
+
+def test_row_count(parsed):
+    rows, unavailable = parsed
+    # 208 data rows; code 351 has a price but no name and is skipped
+    assert len(rows) == 207
+    assert unavailable == 0
+
+
+def test_comma_is_thousands_separator(by_name):
+    assert by_name["JUNEШKI BIFTEK"]["price"] == 1300.0
+
+
+def test_yuscii_stand_ins_take_the_word_case(by_name):
+    assert "UШTIPCI" in by_name                     # U{TIPCI: lowercase stand-in in an ALL-CAPS word
+    assert "RIBA OSLIЌ 800GR METRO" in by_name      # ]
+    assert "ЌUMUR ZA SKARA 2/1" in by_name          # } at the start of a word
+    assert "Pileшka шunka 400gr" in by_name         # [ and { in mixed-case words
+    assert "Kravjo sirenje kanчe 1/1" in by_name    # ^ in a lowercase word
+
+
+def test_letter_stand_ins_are_left_for_later_cyrillization(by_name):
+    # W/Q/X are also real Latin letters, so the parser doesn't guess
+    assert "OVЧO SIREWE-vak smojm" in by_name
+    assert "S MEDAQONI" in by_name
+
+
+def test_blank_availability_counts_as_in_stock(by_name):
+    # appended rows with only code/name/price/unit filled in
+    row = by_name["Dimen Vrat ind"]
+    assert row["in_stock"] is True
+    assert row["price"] == 469.0
+    assert row["regular_price"] is None
+
+
+def test_regular_row_shape(by_name):
+    assert by_name["S POLUTKA DRANA SO GLAVA"] == {
+        "raw_string": "S POLUTKA DRANA SO GLAVA",
+        "price": 200.0,
+        "unit_price": 200.0,
+        "description": None,
+        "is_promo": False,
+        "regular_price": 200.0,
+        "discount_pct": None,
+        "promo_start": None,
+        "promo_end": None,
+        "in_stock": True,
+    }
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("01/10/2026 до 15/10/2026", (date(2026, 10, 1), date(2026, 10, 15))),
+    ("01.10.2026 до 15.10.2026", (date(2026, 10, 1), date(2026, 10, 15))),
+    ("", (None, None)),
+])
+def test_split_period(text, expected):
+    assert atanasovski._split_period(text) == expected
