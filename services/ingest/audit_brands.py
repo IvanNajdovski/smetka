@@ -3,8 +3,8 @@
 Brand-quality audit, three independent detector passes over `brands` —
 built at the user's request 2026-09-05, direct follow-up to manually
 finding the Fino/Pedigree brand mismerge earlier this session. DETECTOR
-ONLY, same philosophy as find_exact_duplicates.py/find_fuzzy_duplicates.py/
-audit_brand_consistency.py — prints/flags for human review, never merges
+ONLY, same philosophy as find_exact_duplicates.py/find_fuzzy_duplicates.py
+— prints/flags for human review, never merges
 or reassigns anything itself.
 
 Three subcommands, run independently:
@@ -44,7 +44,7 @@ from llm_match import _PROVIDERS
 
 DUPLICATE_THRESHOLD = 88  # rapidfuzz token_sort_ratio, 0-100
 VALIDITY_CHUNK = 150
-CONSISTENCY_CHUNK = 20  # brands per request — same as audit_brand_consistency.py's PRODUCTS_PER_REQUEST
+CONSISTENCY_CHUNK = 20  # brands per request
 
 
 # ---------------------------------------------------------------- duplicates

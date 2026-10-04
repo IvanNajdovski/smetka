@@ -497,8 +497,7 @@ functions most past bugs lived in: per-chain `_num` number formats
 (`test_number_parsing.py`), `normalize.parse_size` (`test_normalize_size.py`),
 `name_from_raw`/`build_canonical_name` (`test_naming.py`),
 `_same_listing`/`parse_response` (`test_gold_listing.py`), and
-`_embedded_error_code`/`is_grounded`/the barcode `parse_response`
-(`test_llm_helpers.py`). When a bug is fixed in one of these, add the real
+`_embedded_error_code`/`is_grounded` (`test_llm_helpers.py`). When a bug is fixed in one of these, add the real
 example to its table. Where code disagrees with what `services/ingest/CLAUDE.md`
 describes, the test is `xfail(strict=True)` with the reason: fix the code, then
 remove the marker.
