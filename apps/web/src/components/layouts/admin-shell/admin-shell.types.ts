@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 export interface IAdminShellProps {
   title: string;
   children: ReactNode;
-  /** the catalog browser needs more horizontal room than the single-column
-   *  merge-review card list (category picker + product grid side by side) —
-   *  default stays the original narrower width so merge-review is unaffected. */
+  /** max-w-6xl instead of max-w-3xl, for pages with side-by-side panels
+   *  (catalog, brands, manufacturers, chains). */
   wide?: boolean;
 }
