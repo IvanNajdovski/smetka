@@ -518,6 +518,16 @@ component structure) and `.claude/rules/theming.md` (the semantic color
 token contract shared by `apps/web` and `apps/mobile`) before writing any UI
 code in either app.
 
+## Handoff notes (`/handoff` skill)
+
+`.claude/skills/handoff/SKILL.md`: `/handoff` writes a dated note on the
+work so far to `.claude/handoffs/YYYY-MM-DD-<topic>.md` (status, decisions,
+blockers, next steps, checked against git and the PR, not memory) and
+commits and pushes it, so the context can be cleared and a later session,
+on a fresh container, can continue. `/handoff resume` reads the newest note,
+re-verifies it and carries on. Durable gotchas still go in the relevant
+`CLAUDE.md`; a note points to them. Delete a note once its work has merged.
+
 ## Other CLAUDE.md files
 
 - `services/api/CLAUDE.md` — module structure, Drizzle/migration workflow,
