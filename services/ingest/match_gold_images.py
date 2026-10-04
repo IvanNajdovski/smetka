@@ -42,7 +42,6 @@ from match_image_search import ddg_image_search
 SEARCH_CANDIDATES = 5
 TRANSLATE_CHUNK_SIZE = 100
 VERIFY_CHUNK_SIZE = 50
-DDG_TIMEOUT = 15
 
 _TRANSLATE_SYSTEM_PROMPT = """\
 You translate Macedonian retail product names into clean English search \

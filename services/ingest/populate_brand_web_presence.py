@@ -78,7 +78,7 @@ import json
 import re
 import time
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote
 
 import httpx
 from bs4 import BeautifulSoup

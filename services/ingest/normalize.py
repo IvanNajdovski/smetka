@@ -75,21 +75,6 @@ _PLAIN_RE = re.compile(
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
-# bare percentage, no marker required — real data shows the "%АЛК"/"%VOL"
-# marker is inconsistent (~half the real alcoholic-drink samples checked had
-# none: "РАКИЈА ЧАРДАК ЛОЗ.40% 1Л", "БОТАНИСТ ЏИН 46% 0.7Л", "ВОДКА ВИГОР 1Л
-# 37.5%"), so parse_alcohol_pct gates on an alcohol-category keyword
-# elsewhere in the string instead (see _ALCOHOL_KEYWORDS) rather than
-# requiring the number itself to be marked — that's what distinguishes it
-# from a fat-content "%" like "БИТОЛСКО МЛЕКО 2.8% 1л"
-_PCT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
-_ALCOHOL_KEYWORDS = re.compile(
-    r"\b(?:ВИСКИ|ВОДКА|ЏИН|РАКИЈА|ВИНО|ПИВО|ЛИКЕР|РУМ|УЗО|КОЊАК|БУРБОН|"
-    r"ТЕКИЛА|ВЕРМУТ|ШАМПАЊ|ПРОСЕКО|АЛКОХОЛ)",
-    re.IGNORECASE,
-)
-
-
 @dataclass
 class ParsedSize:
     value: float  # per-unit size — see module docstring on multipacks
@@ -181,10 +166,3 @@ def parse_size(raw_string: str) -> ParsedSize | None:
         return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
 
     return None
-
-
-def parse_alcohol_pct(raw_string: str) -> float | None:
-    if not _ALCOHOL_KEYWORDS.search(raw_string):
-        return None
-    m = _PCT_RE.search(raw_string)
-    return _to_float(m.group(1)) if m else None
