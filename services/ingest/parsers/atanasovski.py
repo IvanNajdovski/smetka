@@ -114,6 +114,11 @@ def parse(pdf_bytes: bytes) -> tuple[list[dict], int]:
     docstring for what this reports and why."""
     rows = []
     unavailable = 0
+    if not pdf_bytes.startswith(b"%PDF"):
+        # the Google Sheets export answers with a sign-in page when the sheet
+        # isn't shared publicly — see adapters/atanasovski.py
+        print("atanasovski: archived blob is not a PDF (sheet not public?), skipped")
+        return rows, unavailable
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         for page in pdf.pages:
             for table in page.extract_tables():

@@ -93,11 +93,12 @@ CHAINS = {
     # "national" store (dm's own page states prices apply uniformly
     # across every store in Macedonia).
     "dm_mk": dm_mk.discover,
-    # Месара Атанасовски (butcher shop chain) — one company-wide Google
-    # Sheets PDF price list, captured as one synthetic "company" store.
+    # Месара Атанасовски (butcher shop chain) — one company-wide price list
+    # in a live Google Sheet (the homepage's "Ценовник" button), fetched as
+    # that sheet's PDF export and captured as one synthetic "company" store.
     # Parser verified 2026-10-04 against a real copy of the PDF (207 items);
-    # discover() is NOT yet verified live (the site was unreachable from the
-    # dev environment) — see adapters/atanasovski.py's module docstring.
+    # discover() is NOT yet verified live (site and docs.google.com were
+    # unreachable from the dev environment) — see adapters/atanasovski.py.
     "atanasovski": atanasovski.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,

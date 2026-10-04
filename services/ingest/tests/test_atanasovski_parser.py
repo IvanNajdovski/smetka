@@ -5,8 +5,10 @@ company-wide price list (tests/fixtures/atanasovski_cenovnik.pdf, the
 from datetime import date
 from pathlib import Path
 
+import httpx
 import pytest
 
+from adapters import atanasovski as adapter
 from parsers import atanasovski
 
 FIXTURE = Path(__file__).parent / "fixtures" / "atanasovski_cenovnik.pdf"
@@ -78,3 +80,48 @@ def test_regular_row_shape(by_name):
 ])
 def test_split_period(text, expected):
     assert atanasovski._split_period(text) == expected
+
+
+def test_non_pdf_blob_is_skipped_not_crashed():
+    # Google's sign-in page, when the sheet isn't shared publicly
+    assert atanasovski.parse(b"<!doctype html><html>Sign in</html>") == ([], 0)
+
+
+# the real "Ценовник" button from atanasovski.com.mk's homepage (pasted by
+# the user 2026-10-04)
+BUTTON_HTML = """
+<a class="elementor-button elementor-button-link elementor-size-sm" href="https://docs.google.com/spreadsheets/d/1f-RHXYmF5IYiM31NbU5MBqGkHwwrgCv0DVcRa6NHxCw/edit?gid=1398233423#gid=1398233423" target="_blank" rel="noopener">
+  <span class="elementor-button-content-wrapper">
+    <span class="elementor-button-text">Ценовник</span>
+  </span>
+</a>
+"""
+
+
+def _client(html: str) -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text=html)))
+
+
+def test_discover_turns_the_sheet_link_into_its_pdf_export():
+    assert adapter.discover(_client(f"<a href='/kontakt'>Контакт</a>{BUTTON_HTML}")) == [(
+        "store=company",
+        "https://docs.google.com/spreadsheets/d/1f-RHXYmF5IYiM31NbU5MBqGkHwwrgCv0DVcRa6NHxCw"
+        "/export?format=pdf&gid=1398233423",
+    )]
+
+
+@pytest.mark.parametrize("href, expected", [
+    ("https://docs.google.com/spreadsheets/d/abc_-1/edit#gid=42",
+     "https://docs.google.com/spreadsheets/d/abc_-1/export?format=pdf&gid=42"),
+    ("https://docs.google.com/spreadsheets/d/abc/edit",
+     "https://docs.google.com/spreadsheets/d/abc/export?format=pdf&gid=0"),
+    ("https://atanasovski.com.mk/Kompanija_Atanasovski_Cenovnik.pdf",
+     "https://atanasovski.com.mk/Kompanija_Atanasovski_Cenovnik.pdf"),
+])
+def test_export_url(href, expected):
+    assert adapter._export_url(href) == expected
+
+
+def test_discover_fails_loudly_without_the_button():
+    with pytest.raises(RuntimeError, match="no price-list link"):
+        adapter.discover(_client("<a href='/kontakt'>Контакт</a>"))
