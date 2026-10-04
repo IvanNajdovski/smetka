@@ -26,6 +26,9 @@ don't append a diary entry.
   (`pnpm db:snapshot`); see the root `CLAUDE.md`.
 - Most write scripts are a dry run by default and need `--apply`. Read the
   dry run before applying.
+- Step-by-step workflows are skills in `.claude/skills/`: `add-chain`,
+  `silver-for-chain`, `brand-fix-pass`, `data-snapshot`, `gold-daily-check`.
+  Keep the steps there and the rules here.
 
 ## The pipeline
 
@@ -252,8 +255,7 @@ keys live in `.env` (ask before adding one).
   logo are never removed automatically (user rule). A whole brand flagged as
   inconsistent usually means a diverse maker, not a bug; a minority of odd
   rows is the pattern worth acting on.
-- Tools: `brand_fix_ops.py ops.json` (moves, merges, renames, aliases; then
-  `rebuild_silver_names.py --stale` and `cyrillize_spar_names.py --apply`),
+- Tools (steps in the `brand-fix-pass` skill): `brand_fix_ops.py ops.json`,
   `brand_cleanup/apply_brand_cleanup.py <plan.json>` (a reviewed bulk plan),
   `dedupe_brands.py`, `audit_brands.py duplicates|validity|consistency`
   (flags only; `validity` appends to `data/flagged_invalid_brand_ids.txt`).
