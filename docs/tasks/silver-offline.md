@@ -38,9 +38,9 @@ They are what the model normally gets. Follow them exactly.
 
 Also read these sections of `services/ingest/CLAUDE.md`:
 
-- "Product line is the brand": Activia, Eurokrem and Bajadera are brands;
-  the maker is a separate field.
-- "Comparison scope — non-food stops at silver".
+- "Brands" (a product line is the brand: Activia, Eurokrem and Bajadera
+  are brands; the maker is a separate field).
+- "Categories" (the comparison scope: non-food stops at silver).
 
 A chain's own label, such as Zito's "5-ка", is a real brand.
 

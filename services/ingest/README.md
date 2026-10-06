@@ -46,6 +46,8 @@ Every script documents its flags in its own docstring.
 
 ## Adding a chain
 
+Full steps: the `add-chain` skill (`.claude/skills/add-chain/SKILL.md`). In short:
+
 1. Inspect the chain's real price-list source; don't assume it matches another
    chain.
 2. Add `adapters/<chain>.py` with `discover(client) -> list[Target]` (and
