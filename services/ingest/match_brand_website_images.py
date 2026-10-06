@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Generalized version of the Fino pilot (match_fino_images.py, a one-off
-proof of concept since removed) — scrapes EVERY
+Generalized version of an earlier single-brand pilot (Fino) — scrapes EVERY
 brand with a real `websiteUrl` (30 as of 2026-09-06, mostly manufacturer
 sites: Nivea, Dove, Milka, Colgate, Nescafé, plus several MK-local ones)
 and LLM-matches its product listings against that brand's silver_products
 rows, same as the Fino pilot.
 
-Deliberately NOT per-site-tuned regexes like match_fino_images.py's —
+Deliberately NOT per-site-tuned regexes like that pilot's —
 30 different sites cannot each get hand-written scraping code in one
 pass. Instead a generic extraction: JSON-LD schema.org Product markup
 (`<script type="application/ld+json">` with "@type": "Product") — the de
@@ -32,13 +31,13 @@ directly on nivea.co.uk: httpx got a shell page with no product links;
 Playwright rendering the same URL found 18 real product links, and a
 product page's JSON-LD (name, image, GTIN, brand, SKU — a completely
 real, complete Product record) only appears post-render. Every other
-scraper in this repo (services/ingest/adapters/*, match_fino_images.py)
+scraper in this repo (services/ingest/adapters/*)
 deliberately avoids this class of dependency — worth it here because the
 plain-HTTP approach measurably found nothing on real sites, not a
 convenience choice.
 
 BFS-crawls same-domain links a few levels deep (capped per brand) from
-the homepage, exactly like match_fino_images.py's crawl — a homepage-
+the homepage, as the Fino pilot did — a homepage-
 only fetch already proved insufficient there (the curated/featured-
 products trap). Tolerant of total failure per brand (a gateway/market-
 selector page like nivea.com, or a brand with no real catalog at all)
@@ -61,7 +60,7 @@ from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sy
 import db
 from llm_match import _PROVIDERS
 
-# lower than match_fino_images.py's plain-HTTP crawl — a real browser
+# lower than a plain-HTTP crawl would allow — a real browser
 # navigation is much slower per page (real finding live: ~2-5s/page vs
 # httpx's ~0.5-1s), so the same page budget would take far longer across
 # 30 brands. A per-brand wall-clock cap (BRAND_TIME_BUDGET_SEC) matters

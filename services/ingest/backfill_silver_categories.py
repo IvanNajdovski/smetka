@@ -158,7 +158,7 @@ def run(
                 consecutive_failures += 1
                 # a throttled provider costs ~30s of retries per chunk —
                 # stop the pass instead (resumable; same guard as
-                # recheck_out_of_scope_categories.py / build_gold_products.py)
+                # build_gold_products.py)
                 if consecutive_failures >= 5:
                     print("  5 consecutive failures — provider throttled, stopping this pass (safe to resume)")
                     break
