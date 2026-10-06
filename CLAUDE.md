@@ -112,8 +112,9 @@ cd services/ingest && uv sync && uv run pytest -q
 
 Per `docs/SCAFFOLD.md` §8.
 
-0. **Price archive, seeding, parsing: done** for 13 MK sources (9 grocery
-   chains, 3 pharmacies, dm.mk via OCR) plus Serbia and Croatia tables.
+0. **Price archive, seeding, parsing: done** for 14 MK sources (9 grocery
+   chains, 3 pharmacies, dm.mk via OCR, 1 butcher chain) plus Serbia and
+   Croatia tables.
    `run_daily.py` runs from `services/api`'s scheduler; gold runs from
    `run_gold_daily.sh`. Still to do: KAM backfill from 2025-04-18,
    Tinex/Kitgo. Auth was pulled forward ahead of step 1.
