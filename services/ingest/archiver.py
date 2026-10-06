@@ -35,7 +35,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
 BLOBS = ROOT / "blobs"
@@ -93,6 +93,12 @@ CHAINS = {
     # "national" store (dm's own page states prices apply uniformly
     # across every store in Macedonia).
     "dm_mk": dm_mk.discover,
+    # Месара Атанасовски (butcher shop chain) — one company-wide price list
+    # in a live Google Sheet (the homepage's "Ценовник" button), fetched as
+    # that sheet's PDF export and captured as one synthetic "company" store.
+    # Sheet link and PDF export verified live 2026-10-06 (207 items) — see
+    # adapters/atanasovski.py for why discover() prefers the sheet link.
+    "atanasovski": atanasovski.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,
 }

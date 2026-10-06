@@ -2,8 +2,8 @@
 into price_observations-shaped dicts.
 
 Column layout confirmed live 2026-08-28 against a real archived page —
-adapted from reference/vero_scrape.py's COLS/normalise() rather than
-re-derived, but note the real header text has single spaces
+adapted from a pre-repo scrape script's COLS/normalise() (since removed),
+but note the real header text has single spaces
 ("Продажна цена (со ДДВ)"), not that script's double/triple-space variants —
 whichever version of the site generated those, match against a real archived
 blob if this stops matching again rather than guessing.

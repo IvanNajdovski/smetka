@@ -1,66 +1,29 @@
 #!/usr/bin/env python3
 """
-GOLD layer builder — the cross-chain product matching pass silver_products'
-own schema comment reserves this name for (see services/api's schema.ts:
-goldProducts/silverProductsGoldProduct). silver_products is validated
-PER-CHAIN data (one row per (chain_id, raw_string)), deliberately not
-matched across chains; this script is what makes "Кожувчанка 1.5л" at Vero
-and "KOЖUVЧANKA 1.5L" at KAM the SAME comparable product.
+Gold layer: one gold_products row per real product across chains
+("Кожувчанка 1.5л" at Vero and "KOЖUVЧANKA 1.5L" at KAM), linked to its
+silver rows through silver_products_gold_product.
 
-Ports llm_match.py's already-proven cross-chain matching approach rather
-than reinventing it — see that file's own module docstring/CLAUDE.md
-section for the real failure modes this was learned from (same-brand-
-different-variant collisions, multipack-vs-single mis-merges, models
-silently dropping 10-25% of a cluster response's input items). Two real
-differences from that file, both improvements enabled by silver_products
-already carrying structured columns build_silver_products.py extracted:
+Size, unit, pack size, category and brand come from silver's columns. Blocks
+are (category, unit type, pack size, chained size tolerance), so a row with
+no category never enters blind size blocking. Brand isn't a blocking key
+(many rows have none); it's shown to the model and enforced by the guards
+(compatible_groups, _fits_existing, variant_guard). A gold product is one
+exact variant.
 
-1. No raw-text size parsing needed — size_value/size_unit/unit_type/
-   package_size/category_id/brand_id are read directly off silver_products.
-2. Blocking is category-gated from the START, not just in a later
-   retroactive pass. llm_match.py's own sync() blocks by (unit_type,
-   package_count, size) alone and only cross_chain_merge() adds
-   category_id — proven necessary there (size-only blocking across a full
-   mixed-category catalog groups unrelated products that happen to share a
-   size, e.g. 500g flour with 500g cheese). This file blocks by
-   (category_id, unit_type, package_size, size-chained-tolerance) from the
-   first pass, since category_id is already resolved on every candidate
-   row (required, same as llm_match.py's single_chain_products()
-   require_category=True default) — never sends a category-less row
-   through blind size blocking.
-
-brand_id is deliberately NOT part of the blocking key (informational only,
-shown to the LLM) — only ~53% of silver_products has a resolved brand as
-of 2026-09-15, so requiring brand equality would silently miss real
-matches where just one side is resolved.
-
-Two commands:
-    uv run build_gold_products.py sync --provider gemini --dry-run
-    uv run build_gold_products.py sync --provider gemini --limit 200
-    uv run build_gold_products.py sync --provider gemini
-        Blocks not-yet-gold-matched silver_products rows (category_id
-        required), clusters same-real-product listings within a block,
-        reusing an existing gold_products row when a cluster matches one
-        already known. Creates gold_products rows / attaches
-        silver_products_gold_product rows. Every candidate row ends up
-        represented in gold_products by the end of a run, even one with
-        no real cross-chain sibling yet — a normal single-member cluster
-        already gets its own gold product; an item the LLM's response
-        drops entirely gets one retry, then a low-confidence blind-create
-        as a last resort (see BLIND_CREATE_CONFIDENCE) rather than being
-        left un-golded indefinitely.
-
-    uv run build_gold_products.py cross-chain-merge --provider gemini --dry-run
-    uv run build_gold_products.py cross-chain-merge --provider gemini
-        Retroactive pass: sync() only ever compares whatever's in its own
-        backlog at once, so a chain's item matched in one run and another
-        chain's identical item entering the queue later never get
-        directly compared — same real gap llm_match.py's own
-        cross_chain_merge() exists to fix, ported here for gold_products
-        currently backed by exactly one chain.
+Subcommands (all take --dry-run; try --like/--limit first):
+    sync                 cluster silver rows not yet in gold, reusing an existing
+                         gold product when one matches. A dropped item gets one
+                         retry, then a low-confidence blind-create, so every
+                         row ends up in gold.
+    cross-chain-merge    merge single-chain gold products that sync never
+                         compared (they entered the queue on different days).
+    multi-chain-merge    merge gold products whose chain sets don't overlap.
+    recheck-merges       re-run the cross-chain guards over existing products.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -85,18 +48,8 @@ from llm_match import (
     _require_openrouter_key,
 )
 
-# some free OpenRouter models 400 on ANY response_format (confirmed live
-# 2026-09-16: "does not support feature: structured-outputs") but still
-# follow the system prompt's own "respond with ONLY a JSON object"
-# instruction correctly on real clustering-sized prompts — inclusionai/
-# ling-3.0-flash-vl:free was the first model tried (of 9) that both
-# responds quickly AND doesn't burn its whole token budget on chain-of-
-# thought before emitting the answer (nemotron-3-super-120b and
-# cohere/north-mini-code both did, hitting finish_reason=length on every
-# real-sized request in this session's own live testing). This is
-# llm_match.py's own call_openrouter() minus the response_format field,
-# with its own separate rate-limit pacing rather than sharing that
-# module's global (different call site, no reason to couple them).
+# call_openrouter() without response_format, for free models that 400 on it
+# but still follow "respond with ONLY JSON"; its own rate-limit pacing
 _last_openrouter_plain_call = 0.0
 
 
@@ -185,29 +138,30 @@ class Block:
         return min(sized), max(sized)
 
 
-def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
-    """Candidates for sync() — category_id required (see module docstring
-    for why: same discipline llm_match.py's single_chain_products()
-    already established), and not already linked to a gold product.
+# Chains whose silver rows sync() leaves out of gold until a person has
+# checked them (user rule). Remove a slug once its silver is reviewed. The
+# merge passes only see gold products, so holding sync holds the chain.
+GOLD_HOLD_CHAINS = frozenset({"kipper", "stokomak", "atanasovski"})
 
-    Out-of-scope departments (categorize.OUT_OF_SCOPE_MAIN_CATEGORIES:
-    clothing, toys, office, furniture, kitchen & yard, automotive, other)
-    stop at silver — no gold, no cross-chain comparison — so they're
-    skipped here too, same as cross_chain_merge() already did. Found
-    2026-09-29 before the first Ramstore/Spar gold build: without this,
-    12,233 of its 43,431 candidates were out of scope."""
+
+def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
+    """Candidates for sync(): silver rows with a category, not yet in gold,
+    not in an out-of-scope department (those stop at silver) and not from a
+    chain in GOLD_HOLD_CHAINS."""
     sql = """
         select sp.id::text, sp.chain_id::text, sp.raw_string, sp.category_id::text,
                sp.unit_type, sp.size_value, sp.size_unit, sp.package_size,
                sp.brand_id::text, sp.brand_raw, sp.sale_type
         from silver_products sp
         join categories c on c.id = sp.category_id
+        join chains ch on ch.id = sp.chain_id
         where not (coalesce(c.parent_id, c.id)::text = any(%s))
+          and not (ch.slug = any(%s))
           and not exists (
             select 1 from silver_products_gold_product m where m.silver_product_id = sp.id
           )
     """
-    params: list = [list(out_of_scope_main_ids(conn))]
+    params: list = [list(out_of_scope_main_ids(conn)), sorted(GOLD_HOLD_CHAINS)]
     if like:
         sql += " and sp.raw_string ilike %s"
         params.append(f"%{like}%")
@@ -237,14 +191,10 @@ def unmatched_silver_products(conn, like: str | None = None, limit: int | None =
 
 
 def build_blocks(items: list[SilverItem]) -> list[Block]:
-    """Groups by (category_id, unit_type, package_size) exactly, then
-    chains size_value within a running tolerance inside each group — same
-    tolerance-chaining shape as llm_match.py's build_blocks() (15g/15.5g/
-    16g land together even though 15g and 16g alone might exceed
-    tolerance), just with category_id added to the outer key from the
-    start (see module docstring). Sizeless items each get their own
-    singleton block — nothing safe to cluster them against, but still
-    worth sending through for a clean name / existing-product attach."""
+    """Group by (category_id, unit_type, package_size), then chain
+    size_value within a running tolerance (15g/15.5g/16g land together).
+    Sizeless items get singleton blocks: still sent, for a clean name or an
+    existing-product match."""
     by_key: dict[tuple[str, str | None, int], list[SilverItem]] = defaultdict(list)
     sizeless: list[SilverItem] = []
     for item in items:
@@ -348,15 +298,9 @@ def existing_candidates(conn, block: Block) -> list[ExistingGoldProduct]:
 
 
 def _script_normalize(text: str) -> str:
-    """Cyrillic->Latin transliteration before fuzzy scoring — same real
-    bug found live 2026-09-24 in categorize.py's own trim_existing() (see
-    that function's own docstring for the full incident: an unnormalized
-    `fuzz.token_set_ratio` on a Latin-script raw string like "MAICA
-    ЖENSKA..." against a Cyrillic canonical_name scores a flat 0.0, WORSE
-    than a genuinely unrelated candidate that happens to share a few
-    letters). Same fix, same reused `cyrillic_to_latin()` — this function
-    has the identical shape (score raw item text against candidate
-    display names) so it has the identical exposure."""
+    """Cyrillic->Latin normalized text for fuzzy scoring, same as
+    categorize._script_normalize() (Latin raw text vs Cyrillic names
+    otherwise scores 0)."""
     return re.sub(r"[^a-z0-9 ]", "", cyrillic_to_latin(text.lower()))
 
 
@@ -509,18 +453,9 @@ def _strip_chain_prefix(member: str) -> str:
 
 
 def _clusters_from_payload(payload: dict) -> list[Cluster]:
-    """Real bug found live 2026-09-16, first big overnight run: an
-    occasional cluster comes back with canonical_name explicitly null (not
-    missing — `c["canonical_name"]` doesn't raise KeyError for that, it
-    just returns None), which used to reach create_gold_product()'s
-    INSERT and hit gold_products' NOT NULL constraint. That exception
-    propagated all the way up and rolled back the WHOLE request's
-    transaction — including every OTHER cluster in the same response that
-    parsed and matched correctly, wasting real good matches over one bad
-    one. Now a malformed cluster (no usable canonical_name or members) is
-    just skipped — same "don't guess, don't let one bad item sink the
-    batch" discipline apply_group() already uses for an unmatched member —
-    its raw strings simply stay uncovered for the retry/blind-create path."""
+    """Skips a malformed cluster (null canonical_name or no members) instead
+    of letting one bad cluster roll back the whole request; its items stay
+    uncovered for the retry/blind-create path."""
     clusters = []
     for c in payload["clusters"]:
         canonical_name = c.get("canonical_name")
@@ -702,18 +637,11 @@ def _bs_key(text: str) -> str:
 
 
 def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
-    """Split one model cluster into groups that can really be the same
-    product — a hard check the model can't talk its way past. Found in the
-    first Ramstore/Spar test batch (2026-09-29): one request holds several
-    size blocks, and the model merged across them (Aster chicken salad by the
-    kilo with the 350 g and 800 g packs; Duni 24x24 with 33x33 napkins) and
-    across brands (Stileto toothpicks into Samurai; Duni and Violeta napkins
-    into a generic "Салфетки 50 парчиња").
-
-    Rules: members must share unit type, pack count and size; two different
-    resolved brands never share a gold product. A member without a brand
-    joins the branded group of its size when there is exactly one, else it
-    stays in an unbranded group of its own."""
+    """Split one model cluster into groups that can really be one product,
+    a hard check the model can't talk past (it merged sizes and brands that
+    shared a request). Members must share unit type, pack count and size,
+    and at most one brand family; an unbranded member joins the one branded
+    group of its size, if there is exactly one."""
     by_size: dict[tuple, list[SilverItem]] = defaultdict(list)
     for item in items:
         by_size[_size_key(item)].append(item)
@@ -814,20 +742,10 @@ def link_member(conn, gold_product_id: str, silver_product_id: str, confidence: 
 def apply_group(
     conn, group: list[Block], clusters: list[Cluster], candidates: list[ExistingGoldProduct] | None = None
 ) -> tuple[int, int, list[SilverItem]]:
-    """Returns (gold_products_created, members_linked, uncovered_items) —
-    same shape/semantics as llm_match.py's apply_block().
-
-    `candidates` is the exact set of existing-gold-product ids offered in
-    THIS prompt — real bug found live 2026-09-16 (509 requests into the
-    first overnight run): a cluster came back with existing_gold_product_id
-    truncated to 8 hex chars ("ffdb20e0", not a real UUID at all), which
-    reached a raw SQL parameter and crashed the whole request with an
-    'invalid input syntax for type uuid' error — losing every OTHER
-    cluster in that same response along with it (same class of bug the
-    null-canonical_name fix above already fixed, different trigger). Same
-    "never trust an LLM-provided id blindly" discipline categorize.py's
-    classify_products() already documents: an id not in the candidate set
-    shown is treated as no-match (create new) rather than crashing."""
+    """Returns (gold_products_created, members_linked, uncovered_items).
+    `candidates` is the set of existing gold ids shown in this prompt; any
+    other id the model returns (e.g. a truncated UUID) counts as no match
+    instead of crashing the request."""
     valid_candidate_ids = {c.id for c in candidates} if candidates is not None else None
     by_raw_string: dict[str, list[SilverItem]] = defaultdict(list)
     for block in group:
@@ -848,13 +766,8 @@ def apply_group(
             existing_id = None
 
         # the model's cluster is only a proposal: split it into groups that can
-        # really be one product (same size/pack, no two brands) — the largest
-        # group keeps the model's name; any other group becomes its own gold
-        # product named after its own listing. The existing-product match goes
-        # to whichever group actually fits it (2026-09-30: a Vitalia +
-        # Good Nature tea cluster matched to a Vitalia gold product sent the
-        # Vitalia row to a NEW duplicate, since only the largest group was
-        # ever tried against the match)
+        # really be one product. The largest keeps the model's name; the
+        # existing-product match goes to whichever group fits it.
         parts = compatible_groups(member_items)
         match_idx = None
         if existing_id:
@@ -922,12 +835,8 @@ def retry_uncovered(conn, caller, items: list[SilverItem]) -> tuple[int, int, li
 
 
 def blind_create(conn, items: list[SilverItem]) -> int:
-    """Last resort for items still uncovered after a retry — each gets its
-    OWN gold_products row rather than staying stuck in limbo indefinitely.
-    Ported from llm_match.py's own blind-create fallback (same reasoning:
-    a real gold match with genuinely no cross-chain sibling yet is still a
-    real, useful gold product — it just needs low-confidence flagging so a
-    future pass knows to double-check it, not to leave it unrepresented)."""
+    """Last resort after a retry: each uncovered item gets its own gold
+    product at low confidence, so a later pass knows to double-check it."""
     n = 0
     for item in items:
         gold_id = create_gold_product(
@@ -1025,13 +934,9 @@ def sync(provider: str, like: str | None = None, limit: int | None = None, dry_r
 
 def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
     """(id, canonical_name, canonical_name_en, category_id, unit_type,
-    size_value, package_size, brand_id) for every gold_product currently
-    backed by exactly one chain's silver_products — candidates for
-    cross-chain-merge. Same real gap llm_match.py's cross_chain_merge()
-    exists to fix: sync() only ever compares whatever's in ITS OWN backlog
-    at once. brand_id is trailing (not a blocking key by default, see
-    group_merge_candidates' own require_brand parameter) so it doesn't
-    disturb the existing positional unpacking at other call sites."""
+    size_value, package_size, brand_id) for every in-scope gold product
+    backed by exactly one chain: the cross-chain-merge candidates. brand_id
+    is last so positional unpacking elsewhere keeps working."""
     sql = """
         select gp.id::text, gp.canonical_name, gp.canonical_name_en, gp.category_id::text,
                gp.unit_type, gp.size_value, gp.package_size, gp.brand_id::text
@@ -1060,16 +965,10 @@ def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
 
 
 def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand_key=None) -> list[list[tuple]]:
-    """require_brand=True additionally blocks by brand_id (and drops any
-    row with no resolved brand) — a much tighter, higher-precision subset
-    of the same candidates: real live evidence (the brand+category+size
-    SQL cross-check this session ran directly, 567 vero/kam pairs) showed
-    same-brand+size+category+unit+package pairs are a smaller set than the
-    unblocked backlog but still need the LLM's flavor/variant judgment
-    (confirmed false positives even within a shared brand — Activia
-    flavors, Aquafresh flavors, Alpski Megle fat%, Benlian flavors).
-    Rows may carry extra trailing columns (multi-chain-merge adds the chain
-    set and listings). brand_key maps a brand_id to what the block compares
+    """Blocks by category/unit/size/pack. require_brand=True also blocks by
+    brand (dropping brandless rows); same-brand pairs still need the model's
+    variant judgment (Activia flavors, Megle fat %). Rows may carry extra
+    trailing columns; brand_key maps a brand_id to what the block compares
     (multi-chain-merge passes _family)."""
     groups: dict[tuple, list[tuple]] = defaultdict(list)
     for row in rows:
@@ -1131,15 +1030,9 @@ def pack_merge_groups(
     max_chars: int = MAX_GROUP_CHARS,
     max_sections: int = MAX_SECTIONS_PER_GROUP,
 ) -> list[list[list[tuple]]]:
-    """Bin-packs same-category/size groups into requests, each group its
-    own SECTION — never merges group CONTENTS together (a cluster still
-    can't span two different real-world sizes/categories), only packs
-    several small groups' PROMPT TEXT into one request. Pure request-count
-    packing, same reasoning as sync()'s own group_blocks(): most groups
-    here are only 2-4 products, so one request per group (the old
-    behavior) wasted the vast majority of every request's budget against
-    a DAILY REQUEST-COUNT quota (Gemini free tier: 500/day) — the real
-    constraint, not token volume."""
+    """Bin-pack small groups into requests, one SECTION each (never merging
+    group contents). The free tiers limit requests per day, not tokens, so
+    one request per 2-4-product group wasted most of the budget."""
     requests: list[list[list[tuple]]] = []
     current: list[list[tuple]] = []
     current_items = current_chars = 0
@@ -1167,6 +1060,43 @@ def pack_merge_groups(
     return requests
 
 
+CHECKED_SECTIONS_DIR = Path(__file__).resolve().parents[2] / "data" / "gold_merge_checked"
+
+
+def section_key(build_prompt, section: list[tuple]) -> str:
+    """A section's identity is the exact prompt text the model saw for it, so
+    any change (a product added, merged away, renamed, or a new chain listing)
+    makes it a new section that gets asked again."""
+    return hashlib.sha1(build_prompt([section]).encode()).hexdigest()
+
+
+def load_checked_sections(pass_name: str) -> set[str]:
+    path = CHECKED_SECTIONS_DIR / f"{pass_name}.txt"
+    return set(path.read_text().split()) if path.exists() else set()
+
+
+def record_checked_sections(pass_name: str, keys: list[str]) -> None:
+    CHECKED_SECTIONS_DIR.mkdir(parents=True, exist_ok=True)
+    with open(CHECKED_SECTIONS_DIR / f"{pass_name}.txt", "a") as f:
+        f.write("".join(k + "\n" for k in keys))
+
+
+def unchecked_sections(
+    groups: list[list[tuple]], build_prompt, checked: set[str], max_items: int = MERGE_ITEMS_PER_REQUEST
+) -> tuple[list[list[tuple]], int]:
+    """Slices groups into sections of at most max_items (rows sorted by id so
+    the slices are stable between runs) and drops the sections already
+    answered. Without this the daily merge passes re-asked the same first
+    ~430 requests every day and never reached the rest of the backlog.
+    Returns (sections to ask, count skipped)."""
+    sections = []
+    for group in groups:
+        group = sorted(group, key=lambda r: r[0])
+        sections.extend(group[i : i + max_items] for i in range(0, len(group), max_items))
+    fresh = [s for s in sections if section_key(build_prompt, s) not in checked]
+    return fresh, len(sections) - len(fresh)
+
+
 def parse_merge_response(text: str) -> list[tuple[str, list[str]]]:
     text = _strip_fence(text)
     try:
@@ -1178,17 +1108,9 @@ def parse_merge_response(text: str) -> list[tuple[str, list[str]]]:
 
 
 def recompute_gold_attributes(conn, gold_product_id: str) -> None:
-    """Re-derives category_id and brand_id from the CURRENT full set of
-    member silver_products, same "only set it when every member that HAS a
-    value agrees" discipline as _agreed_brand_id() — called after
-    apply_gold_merge() changes a gold product's membership, since a merge
-    can bring in a member with a real category/brand the keeper never had
-    (or, less often, two disagreeing values), and neither case should be
-    left silently stuck at whatever the keeper happened to have before the
-    merge. Real bug found live: a KAM-only "salmon fillets" gold product
-    (brand_id NULL — its lone member's raw text had no brand at all) had a
-    branded Vero "Метро" member merged into it later, but brand_id stayed
-    NULL forever because apply_gold_merge() never re-checked it."""
+    """Re-derive category_id and brand_id from the current members (set
+    only when every member with a value agrees). Called after a merge, which
+    can bring in a member with a value the keeper never had."""
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -1228,15 +1150,9 @@ def rejected_pair(conn, a: str, b: str) -> bool:
 
 
 def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
-    """Reassigns every silver_products_gold_product member from merge_ids
-    onto keep_id and deletes the now-empty gold_products rows — same
-    existence-recheck-before-reassigning discipline llm_match.py's
-    apply_cross_chain_merge() already established (a single LLM response
-    can contain internally-chained merge instructions, so both keep_id AND
-    each merge_id need re-checking, not just merge_ids). Calls
-    recompute_gold_attributes() on keep_id afterward so category_id/
-    brand_id reflect the merged-in members too, not just whatever the
-    keeper had before the merge."""
+    """Move every member of merge_ids onto keep_id and delete the emptied
+    gold products. Re-checks that keep_id and each merge_id still exist (one
+    answer can chain merges), then recomputes keep_id's category/brand."""
     with conn.cursor() as cur:
         cur.execute("select 1 from gold_products where id = %s", (keep_id,))
         if not cur.fetchone():
@@ -1282,7 +1198,9 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
     return n
 
 
-def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False) -> None:
+def cross_chain_merge(
+    provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False, recheck: bool = False
+) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
         load_brand_families(conn)
@@ -1292,8 +1210,10 @@ def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = Fa
         scope = "same-brand+category/size" if brand_only else "same-category/size"
         print(f"grouped into {len(groups)} {scope} group(s) with 2+ candidates")
 
-        requests = pack_merge_groups(groups)
-        print(f"-> {len(requests)} request(s), packed from {len(groups)} group(s)")
+        checked = set() if recheck else load_checked_sections("cross-chain-merge")
+        fresh, skipped = unchecked_sections(groups, build_merge_prompt, checked)
+        requests = pack_merge_groups(fresh)
+        print(f"-> {len(requests)} request(s), packed from {len(fresh)} section(s); {skipped} unchanged section(s) already checked")
 
         total_merged = total_groups_merged = consecutive_failures = 0
         for i, sections in enumerate(requests):
@@ -1316,6 +1236,7 @@ def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = Fa
                     break
                 continue
             consecutive_failures = 0
+            record_checked_sections("cross-chain-merge", [section_key(build_merge_prompt, s) for s in sections])
 
             valid_ids = {row[0] for row in chunk}
             for keep_id, merge_ids in merges:
@@ -1469,7 +1390,9 @@ def apply_multi_chain_merge(conn, keep_id: str, merge_ids: list[str], log: list[
     return len(done)
 
 
-def multi_chain_merge(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
+def multi_chain_merge(
+    provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False, recheck: bool = False
+) -> None:
     from datetime import datetime, timezone
 
     caller = _LOCAL_PROVIDERS[provider]
@@ -1479,10 +1402,12 @@ def multi_chain_merge(provider: str, like: str | None = None, limit: int | None 
         print(f"{len(rows)} in-scope gold product(s)")
         groups = multi_chain_groups(rows)
         print(f"grouped into {len(groups)} same-brand-family+category/size group(s) with chain-disjoint candidates")
-        requests = pack_merge_groups(groups)
+        checked = set() if recheck else load_checked_sections("multi-chain-merge")
+        fresh, skipped = unchecked_sections(groups, build_multi_merge_prompt, checked)
+        requests = pack_merge_groups(fresh)
         if limit is not None:
             requests = requests[:limit]
-        print(f"-> {len(requests)} request(s)")
+        print(f"-> {len(requests)} request(s); {skipped} unchanged section(s) already checked")
 
         log: list[dict] = []
         total_merged = total_groups_merged = consecutive_failures = consecutive_quota = 0
@@ -1509,6 +1434,7 @@ def multi_chain_merge(provider: str, like: str | None = None, limit: int | None 
                         break
                     continue
                 consecutive_failures = consecutive_quota = 0
+                record_checked_sections("multi-chain-merge", [section_key(build_multi_merge_prompt, s) for s in sections])
 
                 sections_of = {row[0]: n for n, group in enumerate(sections) for row in group}
                 for keep_id, merge_ids in merges:
@@ -1640,12 +1566,14 @@ if __name__ == "__main__":
         action="store_true",
         help="scope to groups that also share brand_id — a smaller, higher-precision subset of the full backlog, cheap to run first",
     )
+    p_merge.add_argument("--recheck", action="store_true", help="also re-ask sections already answered and unchanged since")
 
     p_multi = sub.add_parser("multi-chain-merge", help="merge gold products with non-overlapping chain sets (any chain count)")
     p_multi.add_argument("--provider", choices=sorted(_LOCAL_PROVIDERS), default="gemini")
     p_multi.add_argument("--like", help="only gold products whose canonical_name matches this (ILIKE)")
     p_multi.add_argument("--limit", type=int, help="only send this many requests")
     p_multi.add_argument("--dry-run", action="store_true", help="build the prompts, print a sample, make no calls")
+    p_multi.add_argument("--recheck", action="store_true", help="also re-ask sections already answered and unchanged since")
 
     p_recheck = sub.add_parser("recheck-merges", help="split existing multi-chain gold products that fail the cross-chain rules")
     p_recheck.add_argument("--dry-run", action="store_true", help="the default: list what would be split")
@@ -1655,8 +1583,8 @@ if __name__ == "__main__":
     if args.command == "recheck-merges":
         recheck_merges_cli(args.apply and not args.dry_run)
     elif args.command == "multi-chain-merge":
-        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run)
+        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
     elif args.command == "sync":
         sync(args.provider, args.like, args.limit, args.dry_run)
     elif args.command == "cross-chain-merge":
-        cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only)
+        cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)

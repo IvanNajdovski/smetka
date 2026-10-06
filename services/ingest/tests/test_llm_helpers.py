@@ -2,7 +2,6 @@ import httpx
 import pytest
 
 from audit_silver_products import is_grounded
-from enrich_barcodes import parse_response as parse_barcode_response
 from llm_match import _embedded_error_code
 
 
@@ -23,15 +22,6 @@ def _resp(status: int, body) -> httpx.Response:
 ])
 def test_embedded_error_code(resp, expected):
     assert _embedded_error_code(resp) == expected
-
-
-def test_barcode_parse_response_extra_data_recovery():
-    good = '{"matches":[{"mk_id":"a","rs_barcode":"123"}]}'
-    assert parse_barcode_response(good) == [("a", "123")]
-    assert parse_barcode_response(good + "\nExplanation: ...") == [("a", "123")]
-    assert parse_barcode_response("```json\n" + good + "\n```") == [("a", "123")]
-    with pytest.raises(ValueError):
-        parse_barcode_response("{broken")
 
 
 @pytest.mark.parametrize("candidate, raw", [

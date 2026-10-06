@@ -1,49 +1,22 @@
 #!/usr/bin/env python3
-"""LLM-based clustering of raw per-chain category strings into a canonical,
-two-level `categories` taxonomy — main category (e.g. "Алкохолни пијалоци"
-/ "Alcoholic Drinks") with subcategories under it (e.g. "Вотка" / "Vodka").
-Same block-based clustering idea as llm_match.py's product matching, at a
-much smaller scale (thousands of distinct strings, not 100k+) and simpler
-(no size-based blocking — a category string has no physical size to block
-on, so this just chunks flatly).
+"""The two-level category taxonomy (main department -> subcategory) and the
+classifiers built on it.
 
-Reuses llm_match.py's provider plumbing (_PROVIDERS, _post_with_retry,
-call_gemini/call_openrouter/call_llm) but NOT its Cluster/parse_response —
-the hierarchical response shape here (main category name/id alongside the
-subcategory) doesn't match products' shape closely enough to share without
-polluting that dataclass with category-only fields, so this file has its
-own CategoryCluster/parse_category_response, same fenced-code-block/
-JSON-error-diagnostic handling, deliberately duplicated rather than forced
-through a shared shape.
+- classify_products_two_stage(): what build_silver_products.py and the
+  backfill/audit scripts use to file a product.
+- OUT_OF_SCOPE_MAIN_CATEGORIES / out_of_scope_main_ids(): the comparison
+  scope.
+- The `sync`/`assign-parents`/`consolidate-*`/`force-seed` subcommands
+  maintain the taxonomy itself from raw per-chain category strings (only
+  ramstore, kipper, stokomak, vero and zito have real category text; KAM's
+  "description" is a product name, dim/zurmarket have none).
 
-**Scope: only ramstore, kipper, stokomak, vero, zito ever originate a
-classification.** Confirmed live 2026-08-31: KAM's own "description" field
-is a reformatted product name, not a category (real samples: "SPRITE
-ПИЈАЛАК ГАЗИРАН", "KINDER ЧОКОЛАДО МЛЕЧНО" — these are products, not
-shelf categories) — classifying it would be meaningless. dim/zurmarket
-have zero category data extracted at all (0 of ~145k rows, a real gap in
-that platform's parser, not something this script can fix).
-
-**apply_known_categories()/classify_products() (the old `products`-table-
-specific inheritance/direct-classify backfills) were retired 2026-09-19
-alongside the `products`/`product_aliases` tables** — see
-services/ingest/CLAUDE.md's "products/productAliases retired" note.
-silver_products gets its own fresh classification per row at creation
-time (build_silver_products.py), no inheritance step needed the old
-products table required; as of the same date there's no silver_products-
-targeted equivalent of the old "classify whatever still has no category"
-direct-by-name pass — a real, known gap (988 silver_products rows with no
-category_id as of 2026-09-19), flagged as follow-up work, not silently
-dropped. build_classify_prompt()/parse_classify_response()/
-load_subcategories()/trim_existing()/_CLASSIFY_SYSTEM_PROMPT below are
-still real, reused directly by generate_category_suggestions.py and
-build_silver_products.py — don't remove those just because their old
-products-table caller is gone.
+CategoryCluster/parse_category_response are deliberately separate from any
+product-matching shapes.
 
 Run:
-    uv run categorize.py sync --provider openrouter --dry-run   # preview, no writes
-    uv run categorize.py sync --provider openrouter             # real run
-    uv run categorize.py assign-parents --provider openrouter    # backfill a main category for any still-unparented subcategory
+    uv run categorize.py sync --provider openrouter --dry-run
+    uv run categorize.py assign-parents --provider openrouter
 """
 
 import argparse
@@ -59,11 +32,8 @@ from llm_match import _PROVIDERS
 
 CATEGORY_CHAINS = {"ramstore", "kipper", "stokomak", "vero", "zito"}
 
-# categories are short strings with no size to block on — just chunk flatly.
-# Kept well under llm_match.py's MAX_GROUP_CHARS-style limits since there's
-# no per-item overhead concern here (no size/description sub-fields to echo
-# back), but still bounded so one request's output can't blow the token
-# ceiling the way an ungated product block did (see llm_match.py's history).
+# category strings have no size to block on, so chunk flatly; bounded so one
+# answer can't overflow the token ceiling
 MAX_STRINGS_PER_REQUEST = 150
 MAX_EXISTING_SHOWN = 60
 FUZZY_MERGE_THRESHOLD = 90
@@ -248,16 +218,11 @@ Respond with ONLY a JSON object, no prose, matching this shape:
 Every input product id must appear exactly once in "assignments".
 """
 
-# Food-comparison scope — user decision 2026-09-24: the app compares food
-# (plus the everyday supermarket basket: drinks, alcohol, household &
-# cleaning, personal care, baby, pet, tobacco). Products in these main
-# departments are kept in silver_products but NOT processed further — no
-# subcategory classification (their category_id is set to the department
-# itself, so they stop being retried), no gold cross-chain merge, no
-# brand/image work. Matched by exact Macedonian name; out_of_scope_main_ids()
-# fails loudly if one of these no longer exists, since a silently renamed
-# department would put non-food back into every downstream pass.
-# Mirrored for the admin UI as packages/shared-types OUT_OF_SCOPE_MAIN_CATEGORY_NAMES — change both together.
+# Comparison scope (user decision 2026-09-24): rows in these departments stay
+# in silver with category_id = the department itself (so no pass retries
+# them) and get no subcategory, gold merge or brand/image work. Matched by
+# exact name; out_of_scope_main_ids() fails loudly if one is renamed.
+# Mirrored as packages/shared-types OUT_OF_SCOPE_MAIN_CATEGORY_NAMES: change both.
 OUT_OF_SCOPE_MAIN_CATEGORIES = frozenset({
     "Облека и обувки",
     "Канцелариски и училишен прибор",
@@ -383,42 +348,17 @@ def load_main_categories(conn) -> list[tuple[str, str]]:
 
 
 def _script_normalize(text: str) -> str:
-    """Cyrillic->Latin transliteration before fuzzy scoring — real,
-    high-impact bug found live 2026-09-24 auditing category-backfill
-    quality: raw strings from several chains (ramstore/spar especially)
-    are routinely written in Latin script ("MAICA ЖENSKA PEPERMINT"), but
-    every subcategory name in the taxonomy is Cyrillic ("Маица"). Plain
-    `fuzz.token_set_ratio` on unnormalized text scores that real pair at a
-    flat 0.0 (zero character overlap at the codepoint level) — WORSE than
-    a genuinely unrelated category like "Car Engine Accessories" (18.2,
-    from incidental shared letters) — so `trim_existing()` was silently
-    excluding the actually-correct category from its top-60 shown list on
-    every Latin-script raw string, and including irrelevant ones instead.
-    Confirmed live: normalizing both sides first turns that same 0.0 into
-    a perfect 100.0 match. Reuses `brand_logos.py`'s existing
-    `cyrillic_to_latin()` (already the same normalization
-    `audit_silver_products.py`'s grounding check relies on) rather than a
-    second transliteration table. Strips to alnum+space only — the same
-    scope `audit_silver_products.py`'s own `_normalize()` uses, sufficient
-    for a scorer that already tokenizes on whitespace."""
+    """Cyrillic->Latin, lowercased, alnum-only text for fuzzy scoring.
+    Raw strings are often Latin ("MAICA") while names are Cyrillic
+    ("Маица"); unnormalized, that pair scores 0 and the right category
+    gets trimmed away. Uses brand_logos.cyrillic_to_latin()."""
     return re.sub(r"[^a-z0-9 ]", "", cyrillic_to_latin(text.lower()))
 
 
 def trim_existing(strings: list[str], existing: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Same problem/fix as llm_match.py's trim_existing — once the count
-    passes MAX_EXISTING_SHOWN, showing an arbitrary/fixed slice means later
-    requests can't see most already-existing rows and re-create duplicates.
-    Confirmed live 2026-08-31: real duplicate categories ("Underwear" x3,
-    "Frozen Vegetables" x2, "Vodka" x2, "Bleach" x2) from exactly this —
-    the original version sliced load_categories()'s raw DB order instead of
-    ranking by relevance. Rank by fuzzy similarity to the current chunk's
-    own strings instead, same fix as the product-matching version.
-
-    Scores against SCRIPT-NORMALIZED text (see _script_normalize()), not
-    the raw strings — see that function's own docstring for the real bug
-    this fixes. `existing` tuples themselves are returned unmodified
-    (original Cyrillic display names), only the scoring input is
-    normalized."""
+    """The MAX_EXISTING_SHOWN entries most relevant to this chunk, ranked
+    by fuzzy similarity on script-normalized text (an arbitrary slice made
+    the model re-create existing categories). Returns the original tuples."""
     if len(existing) <= MAX_EXISTING_SHOWN:
         return existing
     chunk_text = _script_normalize(" ".join(strings))
@@ -434,23 +374,16 @@ def get_or_create_main_category(
     conn, main_category_id: str | None, name: str | None, name_en: str | None
 ) -> str:
     if main_category_id:
-        # never trust an LLM-provided id blindly — a real crash live
-        # 2026-08-31 (ForeignKeyViolation) confirmed the model can
-        # hallucinate a plausible-looking UUID that was never actually
-        # shown to it as an existing category, instead of correctly
-        # returning null + a name for a new one. Fall through to the
-        # name-based lookup-or-create path if it doesn't check out.
+        # the model can invent a plausible id it was never shown: fall back
+        # to name-based lookup-or-create when it doesn't check out
         real = conn.execute(
             "select 1 from categories where id = %s and parent_id is null", (main_category_id,)
         ).fetchone()
         if real:
             return main_category_id
     if not name:
-        # the id didn't validate (or was never given) and no name either —
-        # the model didn't follow the "null id -> provide a name" contract.
-        # categories.name is NOT NULL, so inserting here would just trade
-        # one crash for another; raise instead so the caller's existing
-        # try/except treats this like any other malformed response.
+        # no valid id and no name: raise ValueError so the caller skips this
+        # cluster (categories.name is NOT NULL)
         raise ValueError(
             f"no valid main_category_id ({main_category_id!r}) and no main_category_name given"
         )
@@ -525,24 +458,9 @@ def _chunks(items: list, n: int):
 
 
 def _resolve_category_id(conn, cluster: CategoryCluster) -> str:
-    """Never trust an LLM-provided existing_category_id blindly either —
-    same hallucination risk as main_category_id (see
-    get_or_create_main_category's docstring), just not yet caught live for
-    this field specifically. Validated defensively anyway rather than
-    waiting for a second crash to prove it can happen.
-
-    Real crash found live 2026-09-01: cluster.name came back null/empty
-    from the model for one cluster in an otherwise-fine response, and
-    nothing here checked for that before handing it to
-    create_subcategory()'s raw INSERT — Postgres's own NOT NULL constraint
-    caught it, but as a psycopg.errors.NotNullViolation, not the ValueError
-    run()'s per-cluster try/except was actually watching for. That
-    mismatch meant the "defensive, one bad cluster can't lose the batch"
-    design this file already has for get_or_create_main_category() didn't
-    actually apply here — the raw DB error propagated all the way up and
-    killed the whole process instead of just skipping this one cluster.
-    Fixed by validating up front and raising the ValueError type the
-    caller already expects, same pattern as everywhere else in this file."""
+    """Validate the model's existing_category_id, and raise ValueError (the
+    type the caller skips on) for a missing name instead of letting the NOT
+    NULL constraint kill the whole run."""
     if cluster.existing_category_id:
         real = conn.execute(
             "select 1 from categories where id = %s and parent_id is not null",
@@ -757,15 +675,9 @@ once, across every group.
 """
 
 
-# A curated, bounded set — not organic LLM discovery like everything else
-# in this file. Free-form clustering (consolidate_main_categories, above)
-# converged to 104 main categories, confirmed live 2026-08-31: real but
-# too granular for actual browsing/navigation (the point categories exist
-# for at all — see root CLAUDE.md's Products nav section). Based on what
-# this session has actually observed in the real data across all 5
-# category-having chains (not guessed in advance) — extend this list, in
-# code, if a genuinely new top-level department turns up; don't let
-# force_consolidate_to_seed()'s own LLM call invent one.
+# The curated department list (free-form clustering produced 104, too many
+# to browse). Extend it here when a real new department appears; never let
+# a model invent one.
 SEED_MAIN_CATEGORIES: list[tuple[str, str]] = [
     ("Млечни производи", "Dairy Products"),
     ("Месо", "Meat"),
@@ -900,16 +812,8 @@ def force_consolidate_to_seed(provider: str, dry_run: bool = False) -> None:
 
 
 def consolidate_main_categories(provider: str, dry_run: bool = False) -> None:
-    """One-time (also safe to re-run) cleanup for main categories already
-    created as near-duplicates of each other — confirmed live 2026-08-31:
-    a first assign_category_parents() run (before its own relevance-
-    ranking fix existed) created 81 main categories including 6+ separate
-    "cleaning products" ones that should have been one. That fix stops
-    FUTURE fragmentation; this cleans up what already happened. All
-    existing main categories are small enough in number to send in one or
-    a few requests (no per-chunk relevance-ranking needed the way
-    run()/assign_category_parents() need it for their much larger inputs).
-    """
+    """Merge near-duplicate main categories (safe to re-run). All of them
+    fit in a few requests, so no relevance ranking is needed."""
     caller = _PROVIDERS[provider]
     with db.connect() as conn:
         mains = load_main_categories(conn)
@@ -946,17 +850,8 @@ def consolidate_main_categories(provider: str, dry_run: bool = False) -> None:
                 continue
             consecutive_failures = 0
 
-            # str(): psycopg returns uuid columns as real uuid.UUID objects,
-            # not strings — a real bug live 2026-08-31, comparing those
-            # against the LLM's JSON-string ids via plain `in` on a set
-            # silently matched nothing every time (0 merges applied,
-            # twice in a row, on a response independently confirmed
-            # correct) rather than raising, since `UUID(...) == "same
-            # string"` is just False, not an error. SQL parameter binding
-            # elsewhere in this file (e.g. get_or_create_main_category's
-            # existence checks) doesn't have this problem — psycopg
-            # coerces a str parameter for a uuid column automatically
-            # there; this is specifically a pure-Python membership check.
+            # str(): psycopg returns uuid.UUID, the model returns strings, and
+            # UUID == str is silently False in a Python `in` check
             valid_ids = {str(category_id) for category_id, _ in group}
             for g in result_groups:
                 member_ids = [m for m in g.get("member_ids", []) if m in valid_ids]
@@ -1014,22 +909,9 @@ def subcategories_of(conn, main_category_id: str) -> list[tuple[str, str]]:
 
 
 def consolidate_subcategories(provider: str, dry_run: bool = False) -> None:
-    """Same idea as consolidate_main_categories, one level down — real
-    live duplicates found 2026-08-31 while checking whether a product
-    could land under inconsistent categories: "Other Spices" and "Spices
-    & Seasonings" both under "Зачини и додатоци", created from different
-    chains'/runs' wording for the same real subcategory. Batched by main
-    category (not flat MAX_STRINGS_PER_REQUEST chunks like
-    consolidate_main_categories) — a real duplicate pair always shares a
-    parent by construction, so this is a natural, correct grouping that
-    also keeps each request small (currently at most ~65 subcategories
-    under any one main category).
-
-    On merge, reassigns category_aliases.category_id AND both
-    silver_products.category_id/gold_products.category_id from the
-    duplicates to the keeper (subcategories never have children of their
-    own in this two-level design, unlike consolidate_main_categories which
-    also has to move subcategories off a merged-away main category)."""
+    """Merge duplicate subcategories, batched per main category (duplicates
+    always share a parent). Moves category_aliases, silver_products and
+    gold_products to the keeper."""
     caller = _PROVIDERS[provider]
     with db.connect() as conn:
         mains = load_main_categories(conn)
@@ -1127,13 +1009,10 @@ def classify_departments(
     batch: list[tuple[str, str, str | None]],
     main_categories: list[tuple[str, str]],
 ) -> dict[str, str]:
-    """Stage A of classify_products_two_stage() on its own: one request,
-    returns {product_id: main_category_id} for the products the model
-    confidently placed (missing = unsure/hallucinated id). Shown with
-    "Macedonian / English" labels — found live 2026-09-24 that bare
-    Macedonian names let "Пијалоци" (non-alcoholic beverages) swallow a
-    whisky. Short local ids (`p0`, `d3`), mapped back here. Also used on its
-    own by recheck_out_of_scope_categories.py."""
+    """Stage A on its own: {product_id: main_category_id} for products the
+    model placed confidently. Departments are shown as "Macedonian /
+    English" (bare Macedonian let "Пијалоци" swallow whisky); short local
+    ids (`p0`, `d3`) are mapped back here."""
     product_by_alias = {f"p{i}": item for i, item in enumerate(batch)}
     name_en_by_id = {
         str(cid): en
@@ -1163,75 +1042,21 @@ def classify_products_two_stage(
     main_categories: list[tuple[str, str]],
     out_of_scope: set[str] | frozenset[str] = frozenset(),
 ) -> dict[str, str | None]:
-    """Two-stage classify (main department -> subcategory within it).
-    Products whose department is in `out_of_scope` (main-category ids, see
-    OUT_OF_SCOPE_MAIN_CATEGORIES) skip stage B and get the department id
-    itself as their category — enough to know they're non-food, no quota
-    spent choosing a subcategory nobody will use.
+    """Classify into a main department first, then into a subcategory of
+    that department only. Ranking all ~1,100 subcategories at once let
+    incidental words win (a pepper spice -> bottle cooler); within one
+    department the right one is usually shown untrimmed.
 
-    Replaces the old single flat-1614-subcategory fuzzy-trimmed pass —
-    replacing the old single flat-1614-subcategory fuzzy-trimmed pass —
-    real bug found live 2026-09-24 auditing category-backfill quality:
-    `trim_existing()`'s pure `fuzz.token_set_ratio` relevance ranking
-    across ALL subcategories, even after fixing its separate
-    script-normalization bug (see that function's own docstring), still
-    let incidental token overlap in a long/verbose raw string outrank the
-    genuinely correct subcategory — confirmed live, "Спортски пијалоци"
-    (Sports Drinks) didn't even make the top 15 candidates shown for a
-    real sports-drink product, beaten by things like "hair spray/gel"
-    purely on unrelated shared letters. Stripping size/packaging noise
-    tokens first (also tried live) didn't fix it either — the underlying
-    problem is comparing a long string against 1,614 short, semantically
-    UNRELATED candidates at once, not any specific noise source.
+    - Out-of-scope products skip stage B and get the department id.
+    - Stage B packs several departments into as few requests as fit
+      STAGE_B_MAX_CHARS (a caller can lower it via `stage_b_max_chars`, as
+      call_groq does), each in its own section. A product may only take a
+      subcategory from its own section, enforced when mapping back.
+    - Prompts use short local ids (`p0`, `d3`, `c12`) instead of UUIDs.
+    - Ids are compared as str (psycopg returns uuid.UUID).
 
-    This narrows that comparison to something semantically meaningful
-    instead: classify into ONE of the ~25-27 real main categories first
-    (`_MAIN_CLASSIFY_SYSTEM_PROMPT`, reusing `build_classify_prompt()`/
-    `parse_classify_response()` as-is — both already generic over
-    "a list of (id, name) existing categories", no new prompt-building
-    code needed for stage A), then only fuzzy-rank/show subcategories
-    that actually belong under THAT main category
-    (`load_subcategories_for_main()`) for stage B. Real DB check
-    2026-09-24: 19 of 27 main categories have under 60 subcategories of
-    their own, meaning stage B often needs no trimming AT ALL — the
-    correct subcategory is guaranteed visible, not just more likely to
-    be. `trim_existing()` (still used for the handful of main categories
-    that DO exceed 60 subs — Лична нега и козметика/201, Кујна и двор/155,
-    etc.) is now ranking within a semantically-correct, much smaller,
-    much more homogeneous pool, where incidental token overlap is far
-    less likely to cross department lines.
-
-    Returns {product_id: subcategory_id_or_None} for the whole batch —
-    an item whose stage-A call fails, returns null, or resolves to a main
-    category with zero real subcategories gets None (same "leave it null,
-    a later run retries" contract every other classify call site already
-    has), never a hard error for the whole batch.
-
-    **Stage B is packed, not one request per department** — the first cut
-    sent one stage-B request per department present in the chunk, and a
-    real 100-product chunk spans ~10-15 departments, so every chunk cost
-    ~12-16 API calls instead of the old single-stage pass's 1. Found live
-    2026-09-24 on the first real two-stage backfill: 106 rows in 15 minutes,
-    Gemini fully throttled after 1 chunk, because free tiers limit REQUESTS
-    per minute/day. Departments are now packed into as few stage-B requests
-    as fit `STAGE_B_MAX_CHARS`, each as its own section (a product may only
-    take a subcategory from its own section — enforced on the way back, not
-    just asked for) — typically 2-4 calls per chunk. A size budget, not one
-    giant request: Groq's free tier caps a request at ~8k tokens/minute and
-    Cloudflare's model has a 32k-token context window.
-
-    **Short local ids in every prompt** (`p0`, `d3`, `c12`), mapped back to
-    real UUIDs here — a 36-char UUID costs ~20+ tokens and there are
-    hundreds per request (products + every shown category), by far the
-    biggest part of these prompts. Shorter, distinct ids should also make
-    it harder for a model to attach an answer to the wrong item (a real
-    stage-A test on Groq put a men's shirt in "Alcoholic drinks" — most
-    likely exactly that kind of mis-attribution).
-
-    psycopg returns uuid columns as uuid.UUID while every alias map here is
-    keyed on str() — a first cut compared raw UUIDs against LLM strings, so
-    every result silently came back None (the exact trap documented in
-    services/ingest/CLAUDE.md's "Category hierarchy" section)."""
+    Returns {product_id: subcategory_id or None}. A failed or unsure item
+    gets None for a later run to retry; nothing raises for the whole batch."""
     final: dict[str, str | None] = {pid: None for pid, _, _ in batch}
     product_by_alias = {f"p{i}": item for i, item in enumerate(batch)}
     product_line = _product_line

@@ -78,7 +78,7 @@ import json
 import re
 import time
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote
 
 import httpx
 from bs4 import BeautifulSoup
@@ -100,7 +100,7 @@ from llm_match import _PROVIDERS
 # several earlier batches — see services/ingest/CLAUDE.md.
 _EXCLUDED_WEBSITE_HOSTS = re.compile(
     r"(kam\.com\.mk|vero\.com\.mk|kipper\.mk|ramstore\.com\.mk|"
-    r"stokomak|proverkanaceni\.mk|zur\.mk|dim\.mk|spar\.mk|"
+    r"stokomak|proverkanaceni\.mk|zur\.mk|dim\.mk|spar\.mk|atanasovski\.com\.mk|"
     # martineli.com is an unrelated Bulgarian furniture/interior-design
     # company that the verify step confidently (and wrongly) matched to
     # the Macedonian deli-meats brand "Мартинели" TWICE across two
