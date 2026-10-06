@@ -26,8 +26,8 @@ For each row in silver_products_staging (optionally filtered by --chains/
     scoped to staging in the first place, simply never promoting it means
     the wrong resolution never reaches the shared cache. This is the
     entire point of staging: no separate "hunt down the poisoned alias"
-    step is needed here the way fix_brand_alias_cache.py needed one for
-    the real table's own historical mistakes.
+    step is needed, unlike the one-off clean-up the real table once
+    needed for its own historical mistakes.
 
 Every staging row this run looked at (both promoted and dropped) is
 deleted from silver_products_staging afterward — a dropped row isn't
