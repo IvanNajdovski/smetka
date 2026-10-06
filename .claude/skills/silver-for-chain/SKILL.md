@@ -5,11 +5,24 @@ description: Build silver_products rows for one chain through staging, check the
 
 # Build silver for a chain (staging first)
 
-Work in `services/ingest`. This spends LLM quota: run small first.
+Work in `services/ingest`. Two routes; both end in staging, then promotion.
 
-1. **Pick the provider.** Gemini is the default
-   (`LLM_MATCH_GEMINI_MODEL=gemini-3.1-flash-lite`). Not Workers AI for
-   categories, not Groq for brands (see CLAUDE.md "LLM providers").
+- **Main route for a new chain: a Claude cloud session, no API quota.**
+  `uv run silver_offline.py export --chain <chain> --out ../../data/silver-input`
+  writes names, brands and categories; push them to the `silver-input`
+  branch, and a cloud session follows `docs/tasks/silver-offline.md` to
+  answer. Then `uv run silver_offline.py import --chain <chain> --names <dir>/names.jsonl --answers <answers.jsonl>`
+  (dry run), then `--apply`, which writes `silver_products_staging`.
+  Continue at step 4.
+- **API route** (`build_silver_products.py`), steps 1-3 below. It spends
+  LLM quota, so run small first.
+
+1. **Pick the provider.** Gemini with
+   `LLM_MATCH_GEMINI_MODEL=gemini-3.5-flash-lite`. Each Gemini model has its
+   own free daily quota, and `gemini-3.1-flash-lite` (the default) is what
+   the 09:07 `run_gold_daily.sh` job spends; a silver run on it starves that
+   day's gold merges. Not Workers AI for categories, not Groq for brands
+   (see CLAUDE.md "LLM providers").
 2. **Small slice**: `uv run build_silver_products.py --chains <chain> --staging --provider gemini --like "<common word>"`.
    Read 20 staged rows: brand, variant, size, category, `canonical_name`.
 3. **Full run**: same without `--like`. It's resumable; if it stops on quota,
@@ -18,7 +31,8 @@ Work in `services/ingest`. This spends LLM quota: run small first.
    read the dropped (ungrounded) rows, then `--apply`.
 5. **Fill gaps** (both resume on their own):
    `uv run backfill_silver_categories.py --provider gemini` and
-   `uv run backfill_silver_brands.py --provider gemini --chains <chain>`.
+   `uv run backfill_silver_brands.py --provider gemini --chains <chain>`,
+   with the same `LLM_MATCH_GEMINI_MODEL=gemini-3.5-flash-lite`.
    Use `--chunk 5` for a stubborn category tail.
 6. **Review new brands** the run created (about half are usually junk):
    add junk names to `data/blocked_brand_names.txt` and fix with the

@@ -19,7 +19,12 @@ A clean exit code is not proof the data landed. After every costly run:
    compare with what you expected. Investigate before going on if it's off.
 2. **Snapshot** from the repo root: `pnpm db:snapshot`. It writes
    `data/db-snapshots/smetka-<UTC>.dump` plus an `.info.txt` with row counts.
-3. Report the before/after counts and the snapshot file name in one line.
+3. **Keep the last 3** (same as `run_gold_daily.sh`), deleting each older
+   dump with its `.info.txt`:
+   ```
+   ls -t data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
+   ```
+4. Report the before/after counts and the snapshot file name in one line.
 
 Not needed for schema migrations or ordinary app work. Restoring
 (`pnpm db:restore -- <file>`) drops everything first: ask before running it.
