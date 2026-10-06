@@ -23,6 +23,7 @@ Subcommands (all take --dry-run; try --like/--limit first):
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -1050,6 +1051,43 @@ def pack_merge_groups(
     return requests
 
 
+CHECKED_SECTIONS_DIR = Path(__file__).resolve().parents[2] / "data" / "gold_merge_checked"
+
+
+def section_key(build_prompt, section: list[tuple]) -> str:
+    """A section's identity is the exact prompt text the model saw for it, so
+    any change (a product added, merged away, renamed, or a new chain listing)
+    makes it a new section that gets asked again."""
+    return hashlib.sha1(build_prompt([section]).encode()).hexdigest()
+
+
+def load_checked_sections(pass_name: str) -> set[str]:
+    path = CHECKED_SECTIONS_DIR / f"{pass_name}.txt"
+    return set(path.read_text().split()) if path.exists() else set()
+
+
+def record_checked_sections(pass_name: str, keys: list[str]) -> None:
+    CHECKED_SECTIONS_DIR.mkdir(parents=True, exist_ok=True)
+    with open(CHECKED_SECTIONS_DIR / f"{pass_name}.txt", "a") as f:
+        f.write("".join(k + "\n" for k in keys))
+
+
+def unchecked_sections(
+    groups: list[list[tuple]], build_prompt, checked: set[str], max_items: int = MERGE_ITEMS_PER_REQUEST
+) -> tuple[list[list[tuple]], int]:
+    """Slices groups into sections of at most max_items (rows sorted by id so
+    the slices are stable between runs) and drops the sections already
+    answered. Without this the daily merge passes re-asked the same first
+    ~430 requests every day and never reached the rest of the backlog.
+    Returns (sections to ask, count skipped)."""
+    sections = []
+    for group in groups:
+        group = sorted(group, key=lambda r: r[0])
+        sections.extend(group[i : i + max_items] for i in range(0, len(group), max_items))
+    fresh = [s for s in sections if section_key(build_prompt, s) not in checked]
+    return fresh, len(sections) - len(fresh)
+
+
 def parse_merge_response(text: str) -> list[tuple[str, list[str]]]:
     text = _strip_fence(text)
     try:
@@ -1151,7 +1189,9 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
     return n
 
 
-def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False) -> None:
+def cross_chain_merge(
+    provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False, recheck: bool = False
+) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
         load_brand_families(conn)
@@ -1161,8 +1201,10 @@ def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = Fa
         scope = "same-brand+category/size" if brand_only else "same-category/size"
         print(f"grouped into {len(groups)} {scope} group(s) with 2+ candidates")
 
-        requests = pack_merge_groups(groups)
-        print(f"-> {len(requests)} request(s), packed from {len(groups)} group(s)")
+        checked = set() if recheck else load_checked_sections("cross-chain-merge")
+        fresh, skipped = unchecked_sections(groups, build_merge_prompt, checked)
+        requests = pack_merge_groups(fresh)
+        print(f"-> {len(requests)} request(s), packed from {len(fresh)} section(s); {skipped} unchanged section(s) already checked")
 
         total_merged = total_groups_merged = consecutive_failures = 0
         for i, sections in enumerate(requests):
@@ -1185,6 +1227,7 @@ def cross_chain_merge(provider: str, like: str | None = None, dry_run: bool = Fa
                     break
                 continue
             consecutive_failures = 0
+            record_checked_sections("cross-chain-merge", [section_key(build_merge_prompt, s) for s in sections])
 
             valid_ids = {row[0] for row in chunk}
             for keep_id, merge_ids in merges:
@@ -1338,7 +1381,9 @@ def apply_multi_chain_merge(conn, keep_id: str, merge_ids: list[str], log: list[
     return len(done)
 
 
-def multi_chain_merge(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
+def multi_chain_merge(
+    provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False, recheck: bool = False
+) -> None:
     from datetime import datetime, timezone
 
     caller = _LOCAL_PROVIDERS[provider]
@@ -1348,10 +1393,12 @@ def multi_chain_merge(provider: str, like: str | None = None, limit: int | None 
         print(f"{len(rows)} in-scope gold product(s)")
         groups = multi_chain_groups(rows)
         print(f"grouped into {len(groups)} same-brand-family+category/size group(s) with chain-disjoint candidates")
-        requests = pack_merge_groups(groups)
+        checked = set() if recheck else load_checked_sections("multi-chain-merge")
+        fresh, skipped = unchecked_sections(groups, build_multi_merge_prompt, checked)
+        requests = pack_merge_groups(fresh)
         if limit is not None:
             requests = requests[:limit]
-        print(f"-> {len(requests)} request(s)")
+        print(f"-> {len(requests)} request(s); {skipped} unchanged section(s) already checked")
 
         log: list[dict] = []
         total_merged = total_groups_merged = consecutive_failures = consecutive_quota = 0
@@ -1378,6 +1425,7 @@ def multi_chain_merge(provider: str, like: str | None = None, limit: int | None 
                         break
                     continue
                 consecutive_failures = consecutive_quota = 0
+                record_checked_sections("multi-chain-merge", [section_key(build_multi_merge_prompt, s) for s in sections])
 
                 sections_of = {row[0]: n for n, group in enumerate(sections) for row in group}
                 for keep_id, merge_ids in merges:
@@ -1509,12 +1557,14 @@ if __name__ == "__main__":
         action="store_true",
         help="scope to groups that also share brand_id — a smaller, higher-precision subset of the full backlog, cheap to run first",
     )
+    p_merge.add_argument("--recheck", action="store_true", help="also re-ask sections already answered and unchanged since")
 
     p_multi = sub.add_parser("multi-chain-merge", help="merge gold products with non-overlapping chain sets (any chain count)")
     p_multi.add_argument("--provider", choices=sorted(_LOCAL_PROVIDERS), default="gemini")
     p_multi.add_argument("--like", help="only gold products whose canonical_name matches this (ILIKE)")
     p_multi.add_argument("--limit", type=int, help="only send this many requests")
     p_multi.add_argument("--dry-run", action="store_true", help="build the prompts, print a sample, make no calls")
+    p_multi.add_argument("--recheck", action="store_true", help="also re-ask sections already answered and unchanged since")
 
     p_recheck = sub.add_parser("recheck-merges", help="split existing multi-chain gold products that fail the cross-chain rules")
     p_recheck.add_argument("--dry-run", action="store_true", help="the default: list what would be split")
@@ -1524,8 +1574,8 @@ if __name__ == "__main__":
     if args.command == "recheck-merges":
         recheck_merges_cli(args.apply and not args.dry_run)
     elif args.command == "multi-chain-merge":
-        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run)
+        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
     elif args.command == "sync":
         sync(args.provider, args.like, args.limit, args.dry_run)
     elif args.command == "cross-chain-merge":
-        cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only)
+        cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)

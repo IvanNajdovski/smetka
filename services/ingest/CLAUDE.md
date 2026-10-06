@@ -329,6 +329,12 @@ keeps the product with the most chains), `recheck-merges` (re-run the guards
 over existing multi-chain products). All take `--dry-run`; run a small
 `--like`/`--limit` pass and read the log before a full run.
 
+The two merge passes remember answered sections in
+`data/gold_merge_checked/<pass>.txt` (a hash of each section's prompt text)
+and skip them while unchanged, so each day's quota goes to the backlog;
+`--recheck` re-asks them (after a prompt or model change). Delete the file
+to start over.
+
 Every merge goes through deterministic guards, whatever the model said:
 
 - **Size and brand**: `compatible_groups()` splits a model cluster into

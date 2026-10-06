@@ -176,6 +176,7 @@ def run(conn, monkeypatch, tmp_path):
         yield conn
     monkeypatch.setattr(db, "connect", fake_connect)
     monkeypatch.setattr(bgp, "MULTI_MERGE_LOG_DIR", tmp_path)
+    monkeypatch.setattr(bgp, "CHECKED_SECTIONS_DIR", tmp_path / "checked")
 
     def go(answers, **kw):
         calls = []
@@ -233,3 +234,15 @@ def test_stops_after_two_consecutive_429s(conn, world, run):
     finally:
         bgp.pack_merge_groups = orig
     assert len(calls) == 2
+
+
+def test_answered_sections_are_skipped_until_they_change(conn, world, run):
+    # the daily job used to re-ask the same first ~430 requests every day
+    world.product({"kam": BRILIJANT})
+    world.product({"vero": BRILIJANT})
+    assert len(run(lambda n, p: RuntimeError("503"))) == 1  # a failed request isn't recorded
+    assert len(run(lambda n, p: [])) == 1
+    assert run(lambda n, p: pytest.fail("re-asked an unchanged section")) == []
+    assert len(run(lambda n, p: [], recheck=True)) == 1
+    world.product({"ramstore": BRILIJANT})  # the section changes, so it's asked again
+    assert len(run(lambda n, p: [])) == 1
