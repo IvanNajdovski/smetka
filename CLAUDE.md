@@ -104,6 +104,10 @@ cd services/ingest && uv sync && uv run pytest -q
 - Repeatable workflows are skills in `.claude/skills/` (adding a chain,
   building silver for a chain, a brand fix pass, snapshotting); use them
   instead of rediscovering the steps.
+- Before clearing the context, `/handoff` writes a dated note to
+  `.claude/handoffs/` (checked against git, not memory) and pushes it;
+  `/handoff resume` picks it up in a new session. Delete a note once its
+  work has merged.
 - Don't spawn subagents for work you can do with a few direct tool calls.
 - Write docs as current state plus gotchas. Don't add dated incident logs;
   put the story in the commit message.
