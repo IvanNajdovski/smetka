@@ -106,7 +106,7 @@ live before assuming it matches anything here.
 | Chain | Source | Notes |
 |---|---|---|
 | `vero` | static HTML pages per store | Store list from `index.html`, walk pages until 404. Includes 3 "Џамбо" stores. No coordinates. |
-| `kam` | dated PDF per store | Store roster and file paths from `POST kam.com.mk/ShopsWeb/LoadShopList` (has city and coordinates). pdfplumber tables. |
+| `kam` | dated PDF per store | Store roster and file paths from `POST kam.com.mk/ShopsWeb/LoadShopList` (has city and coordinates). pdfplumber tables. PDFs list in-stock items only (no "Не" rows): a product missing from a KAM day doesn't mean KAM stopped selling it, and the archive has gaps in September. |
 | `ramstore` | one big HTML page per store | Roster from `/marketet/`. A page can hold 16k+ rows. |
 | `kipper` | WordPress admin-ajax (POST) | Roster from paginated `/marketet/{n}/`; post ids come from the listing cards. Keep paginating past the apparent end (150 looked final; 164 is real). No addresses. |
 | `stokomak`, `zito`, `viola` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. |
@@ -210,8 +210,9 @@ keys live in `.env` (ask before adding one).
     hand-written plan of renames and merges in one transaction (snapshot
     first; pause anything writing `category_id`). A "delete" of a
     subcategory that still has `category_aliases` must be a merge.
-  - Detectors that queue `category_review_candidates` for
-    `/admin/category-review`, never writing categories:
+  - Detectors that write `category_review_candidates`, never categories
+    themselves. The review page was removed 2026-09-30, so the queue has no
+    UI; the API (`/admin/category-candidates`) is kept so it can come back:
     `audit_categories.py` + `generate_category_suggestions.py`,
     `audit_category_words.py` (no model; head word decisive for a
     department), `second_opinion_categories.py` (re-asks Gemini about rows a
@@ -346,9 +347,10 @@ Every merge goes through deterministic guards, whatever the model said:
 
 Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 `split_bad_gold_groups.py` (both skip anything a person approved),
-`find_exact_duplicates.py`/`find_fuzzy_duplicates.py` (queue
-`gold_merge_candidates` for `/admin/merge-candidates`; fuzzy at 95 with a
-number-mismatch guard, pairwise only).
+`find_exact_duplicates.py`/`find_fuzzy_duplicates.py` (write
+`gold_merge_candidates`; fuzzy at 95 with a number-mismatch guard, pairwise
+only). The merge-review page was removed 2026-09-30, so these queues have no
+UI; the API (`/admin/merge-candidates`) and table are kept.
 
 **`quality_checks.py`**: the daily read-only report (27 checks: `c` categories,
 `b` brands, `s` silver, `g` gold). Writes `data/logs/quality_<date>.json` and
