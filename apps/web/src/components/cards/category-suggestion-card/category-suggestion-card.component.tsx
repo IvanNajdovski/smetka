@@ -8,8 +8,7 @@ import type { ICategorySuggestionCardProps } from './category-suggestion-card.ty
 
 // "maybe belongs here" — a product NOT in this category, textually close
 // (pg_trgm similarity) to one that IS. Never auto-applied: an admin
-// accepts (assigns the category) or dismisses, same human-in-the-loop
-// shape as merge-review's candidates.
+// accepts (assigns the category) or dismisses.
 export const CategorySuggestionCard = ({ suggestion, categoryId, onDismiss }: ICategorySuggestionCardProps) => {
   const assignMutation = useAssignCategoryMutation();
 

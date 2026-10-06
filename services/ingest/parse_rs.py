@@ -37,7 +37,6 @@ import gzip
 import io
 import json
 import os
-import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path

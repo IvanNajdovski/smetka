@@ -26,7 +26,6 @@ Run:
 """
 
 import argparse
-import json
 import re
 import time
 from urllib.parse import urlparse
