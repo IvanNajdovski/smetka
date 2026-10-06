@@ -322,6 +322,10 @@ A gold product is **one exact variant** of one product: a different scent,
 flavor, color, fat %, sparkling vs still, or size is a different product
 (user decision).
 
+`GOLD_HOLD_CHAINS` (top of `build_gold_products.py`) lists chains whose
+silver `sync` keeps out of gold until a person has checked it (user rule for
+new chains); remove a slug once its silver is reviewed.
+
 Subcommands: `sync` (cluster silver rows not yet in gold), `cross-chain-merge`
 (single-chain gold products, blocked by category + size), `multi-chain-merge`
 (gold products whose chain sets don't overlap, blocked by brand family;

@@ -138,21 +138,30 @@ class Block:
         return min(sized), max(sized)
 
 
+# Chains whose silver rows sync() leaves out of gold until a person has
+# checked them (user rule). Remove a slug once its silver is reviewed. The
+# merge passes only see gold products, so holding sync holds the chain.
+GOLD_HOLD_CHAINS = frozenset({"kipper", "stokomak", "atanasovski"})
+
+
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
     """Candidates for sync(): silver rows with a category, not yet in gold,
-    and not in an out-of-scope department (those stop at silver)."""
+    not in an out-of-scope department (those stop at silver) and not from a
+    chain in GOLD_HOLD_CHAINS."""
     sql = """
         select sp.id::text, sp.chain_id::text, sp.raw_string, sp.category_id::text,
                sp.unit_type, sp.size_value, sp.size_unit, sp.package_size,
                sp.brand_id::text, sp.brand_raw, sp.sale_type
         from silver_products sp
         join categories c on c.id = sp.category_id
+        join chains ch on ch.id = sp.chain_id
         where not (coalesce(c.parent_id, c.id)::text = any(%s))
+          and not (ch.slug = any(%s))
           and not exists (
             select 1 from silver_products_gold_product m where m.silver_product_id = sp.id
           )
     """
-    params: list = [list(out_of_scope_main_ids(conn))]
+    params: list = [list(out_of_scope_main_ids(conn)), sorted(GOLD_HOLD_CHAINS)]
     if like:
         sql += " and sp.raw_string ilike %s"
         params.append(f"%{like}%")
