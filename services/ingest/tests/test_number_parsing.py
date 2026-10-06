@@ -4,7 +4,7 @@ keeps its own _num and each gets its own table."""
 
 import pytest
 
-from parsers import ceni_zur, dm_mk, kam
+from parsers import atanasovski, ceni_zur, dm_mk, kam
 import parse_hr
 
 
@@ -19,6 +19,18 @@ import parse_hr
 ])
 def test_ceni_zur_num(text, expected):
     assert ceni_zur._num(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1,300.00 ден", 1300.0),  # comma is THOUSANDS here, like ceni_zur
+    ("200.00 ден", 200.0),
+    ("399.00 den", 399.0),     # Latin-typed currency suffix on some rows
+    ("220", 220.0),            # one real row has a bare number
+    ("", None),
+    (None, None),
+])
+def test_atanasovski_num(text, expected):
+    assert atanasovski._num(text) == expected
 
 
 @pytest.mark.parametrize("text, expected", [
