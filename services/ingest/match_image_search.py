@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Product-image sourcing via image search — a fundamentally different
-approach from match_fino_images.py/match_brand_website_images.py, tried
+approach from per-site scraping (match_brand_website_images.py), tried
 after real live testing 2026-09-06 showed per-brand-website scraping
 doesn't scale (every brand needed its own multi-round debugging: hand-
 tuned regexes, exact subpage discovery, headless-browser lazy-load
