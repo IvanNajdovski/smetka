@@ -71,6 +71,8 @@ __pycache__/
 
 # cron job logs - see services/ingest/README.md's "Automation (cron)" section
 /data/logs
+# merge passes' answered-section hashes: local run state for this database
+/data/gold_merge_checked
 
 # manually-uploaded brand logo images - see services/api/src/main.ts's
 # static-serving setup and catalog-admin's brand upload endpoint
