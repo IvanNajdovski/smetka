@@ -98,8 +98,52 @@ BUTTON_HTML = """
 """
 
 
+# a homepage menu link to the WordPress page /ценовник/ — four of these come
+# before the sheet button on the live site (confirmed 2026-10-06)
+MENU_LINK = '<a href="https://atanasovski.com.mk/%d1%86%d0%b5%d0%bd%d0%be%d0%b2%d0%bd%d0%b8%d0%ba/">ЦЕНОВНИК</a>'
+SHEET_EXPORT = (
+    "https://docs.google.com/spreadsheets/d/1f-RHXYmF5IYiM31NbU5MBqGkHwwrgCv0DVcRa6NHxCw"
+    "/export?format=pdf&gid=1398233423"
+)
+
+
 def _client(html: str) -> httpx.Client:
     return httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text=html)))
+
+
+def _site(homepage: str, cenovnik_page: str | None) -> httpx.Client:
+    """Serve the homepage at / and the /ценовник/ page (404 when None)."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/":
+            return httpx.Response(200, text=homepage)
+        if cenovnik_page is None:
+            return httpx.Response(404)
+        return httpx.Response(200, text=cenovnik_page)
+
+    return httpx.Client(transport=httpx.MockTransport(handler), base_url="https://atanasovski.com.mk")
+
+
+def test_discover_prefers_the_sheet_over_earlier_menu_links():
+    homepage = MENU_LINK * 4 + BUTTON_HTML
+    assert adapter.discover(_site(homepage, None)) == [("store=company", SHEET_EXPORT)]
+
+
+def test_discover_finds_the_sheet_on_the_cenovnik_page():
+    cenovnik_page = BUTTON_HTML.replace(">Ценовник<", ">КОН ЦЕНОВНИКОТ!<")
+    assert adapter.discover(_site(MENU_LINK * 4, cenovnik_page)) == [("store=company", SHEET_EXPORT)]
+
+
+def test_discover_never_archives_a_listing_page():
+    with pytest.raises(RuntimeError, match="no price-list link"):
+        adapter.discover(_site(MENU_LINK * 4, MENU_LINK))
+
+
+def test_discover_falls_back_to_a_hosted_price_list_file():
+    pdf_link = '<a href="/wp-content/uploads/Kompanija_Atanasovski_Cenovnik.pdf">Ценовник</a>'
+    assert adapter.discover(_site(MENU_LINK + pdf_link, None)) == [
+        ("store=company", "https://atanasovski.com.mk/wp-content/uploads/Kompanija_Atanasovski_Cenovnik.pdf")
+    ]
 
 
 def test_discover_turns_the_sheet_link_into_its_pdf_export():

@@ -96,9 +96,8 @@ CHAINS = {
     # Месара Атанасовски (butcher shop chain) — one company-wide price list
     # in a live Google Sheet (the homepage's "Ценовник" button), fetched as
     # that sheet's PDF export and captured as one synthetic "company" store.
-    # Parser verified 2026-10-04 against a real copy of the PDF (207 items);
-    # discover() is NOT yet verified live (site and docs.google.com were
-    # unreachable from the dev environment) — see adapters/atanasovski.py.
+    # Sheet link and PDF export verified live 2026-10-06 (207 items) — see
+    # adapters/atanasovski.py for why discover() prefers the sheet link.
     "atanasovski": atanasovski.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,

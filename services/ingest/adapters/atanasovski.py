@@ -20,23 +20,27 @@ Google Sheets PDF export (letter, portrait, 2 pages), which is what that URL
 returns by default, so parsers/atanasovski.py's tested table layout applies.
 A link that isn't a Google Sheet is fetched as-is.
 
-**Not verified live yet**: atanasovski.com.mk and docs.google.com were both
-blocked by the development environment's network policy. If the button
-isn't found, discovery fails, archiver.py records "discovery failed" for
-this chain, and the run exits non-zero. On the first real run, check that the
-archived blob is a PDF (it starts with `%PDF`). An HTML blob means the sheet
-isn't shared publicly ("anyone with the link") and the export got
-redirected to a Google sign-in page.
+**Verified live 2026-10-06** (from a machine that can reach the site): the
+sheet link resolves, its PDF export is public (200 application/pdf, ~130 KB)
+and parses to 207 rows, the same as the fixture. The homepage's "ЦЕНОВНИК"
+menu links to /ценовник/ come before the sheet button, which is why
+discover() prefers the sheet link over a text match. If no link is found,
+discovery fails, archiver.py records "discovery failed" for this chain, and
+the run exits non-zero. An HTML blob reaching the parser (e.g. the sheet made
+private, so Google returns a sign-in page) is skipped with a warning.
 """
 
 import re
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
 
 BASE = "https://atanasovski.com.mk"
-LISTING_PAGES = ["/"]
+# the homepage carries the "Ценовник" button; the WordPress page /ценовник/
+# (percent-encoded here) carries the same sheet link as "КОН ЦЕНОВНИКОТ!".
+# Both are checked so a redesign of either one is covered.
+LISTING_PAGES = ["/", "/%d1%86%d0%b5%d0%bd%d0%be%d0%b2%d0%bd%d0%b8%d0%ba/"]
 COMPANY_STORE_ID = "company"
 
 _PRICE_LIST_RE = re.compile(r"cenovnik|ценовник", re.IGNORECASE)
@@ -70,12 +74,44 @@ def list_stores(client: httpx.Client) -> list[dict]:
     ]
 
 
+def _is_listing_page(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.netloc.endswith("atanasovski.com.mk") and unquote(parsed.path).rstrip("/") in {
+        unquote(p).rstrip("/") for p in LISTING_PAGES
+    }
+
+
 def discover(client: httpx.Client) -> list[tuple[str, str]]:
+    """The Google Sheets link wins on any listing page. The homepage's
+    "ЦЕНОВНИК" menu links point at /ценовник/ (an HTML page) and come before
+    the sheet button, so a plain first-match on the link text archives that
+    page instead: confirmed live 2026-10-06, 0 rows a day. The text/href
+    match is only a fallback for a directly hosted file, and never one of the
+    listing pages themselves."""
+    fallback = None
+    errors = []
     for path in LISTING_PAGES:
-        resp = client.get(f"{BASE}{path}")
-        resp.raise_for_status()
+        try:
+            resp = client.get(f"{BASE}{path}")
+            resp.raise_for_status()
+        except httpx.HTTPError as e:
+            errors.append(f"{path}: {e}")
+            continue
         soup = BeautifulSoup(resp.text, "lxml")
         for a in soup.find_all("a", href=True):
-            if _PRICE_LIST_RE.search(a["href"]) or _PRICE_LIST_RE.search(a.get_text()):
-                return [(f"store={COMPANY_STORE_ID}", _export_url(urljoin(str(resp.url), a["href"])))]
-    raise RuntimeError(f"no price-list link found on {', '.join(LISTING_PAGES)} — see adapters/atanasovski.py")
+            href = urljoin(str(resp.url), a["href"])
+            if _SHEET_RE.search(href):
+                return [(f"store={COMPANY_STORE_ID}", _export_url(href))]
+            if (
+                fallback is None
+                and (_PRICE_LIST_RE.search(unquote(href)) or _PRICE_LIST_RE.search(a.get_text()))
+                and not _is_listing_page(href)
+            ):
+                fallback = href
+    if fallback:
+        return [(f"store={COMPANY_STORE_ID}", fallback)]
+    raise RuntimeError(
+        f"no price-list link found on {', '.join(LISTING_PAGES)}"
+        + (f" ({'; '.join(errors)})" if errors else "")
+        + " — see adapters/atanasovski.py"
+    )
