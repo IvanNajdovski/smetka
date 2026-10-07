@@ -24,6 +24,9 @@ logo; a product line is its own brand with `manufacturer_id` set.
    `brand_rules.py` and run `uv run reapply_brand_rules.py` (dry run, then
    `--apply`). Add junk names to `data/blocked_brand_names.txt`.
 4. **Names**: `uv run rebuild_silver_names.py --stale --dry-run`, then without
-   `--dry-run`. Prefer `--stale` over `--brand`. If Spar rows changed, run
+   `--dry-run`. Prefer `--stale` over `--brand`. A merge makes the old name
+   an alias of the target, so `--stale` misses merged rows (and rows whose
+   brand you removed): pass their ids with `--ids FILE` instead. Read the
+   whole `--stale` dry run; it also picks up old unrelated rows. If Spar rows changed, run
    `uv run python cyrillize_spar_names.py --apply`.
 5. Check `uv run quality_checks.py` (b-checks) and snapshot (`data-snapshot`).
