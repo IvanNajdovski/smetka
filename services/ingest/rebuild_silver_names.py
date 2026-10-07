@@ -11,6 +11,10 @@ Two targets:
   --stale        every branded row whose name doesn't start with its current
                  brand (canonical_name, canonical_name_en or an alias,
                  script-insensitive) — the corpus-wide version of --brand.
+  --ids FILE     exactly these silver_products ids (one per line). After a
+                 merge the old name is an alias of the new brand, so --stale
+                 no longer sees those rows; neither does it see rows whose
+                 brand was removed.
 
 No model calls. Gold names are separate and untouched.
 
@@ -54,6 +58,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--brand", action="append", default=[], help="brands.canonical_name; rebuild all its rows")
     ap.add_argument("--stale", action="store_true", help="rows whose name doesn't start with their brand")
+    ap.add_argument("--ids", type=Path, help="file of silver_products ids, one per line")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -63,7 +68,9 @@ def main() -> None:
             "set_config('smetka.actor_model','',false)",
             (SYSTEM_ACTOR,),
         )
-        if args.brand:
+        if args.ids:
+            where, params = "s.id = any(%s::uuid[])", [args.ids.read_text().split()]
+        elif args.brand:
             where, params = "b.canonical_name = any(%s)", [args.brand]
         elif args.stale:
             where, params = "s.id = any(%s)", [stale_ids(conn)]
