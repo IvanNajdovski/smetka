@@ -84,6 +84,9 @@ def promote_row(conn, row) -> str:
         brand_raw, variant, packaging, size_value, size_unit, unit_type,
         package_size, str(category_id) if category_id else None, category_raw,
         canonical_name, created_by_provider, staging=False, created_by=str(created_by),
+        # staging has no brand_status column; without this every promoted
+        # branded row stayed 'undetermined' (quality check s16)
+        brand_status="matched" if brand_id else None,
     )
     backfill_price_observations(conn, str(chain_id), raw, silver_id)
 
