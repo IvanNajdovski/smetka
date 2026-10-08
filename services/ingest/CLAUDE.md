@@ -311,6 +311,14 @@ and `build_catalog.build_canonical_name()`.
   row and loses earlier fixes. `cyrillize_spar_names.py` converts a Latin
   word only when its Cyrillic reading appears in other chains' raw strings;
   re-run it after a Spar re-ingest or a `--brand` rebuild.
+- **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
+  мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
+  both. `silver_names_backfill.py` (no model) copies English and clean names
+  from gold and makes units Cyrillic. `translate_silver_names.py` translates
+  the rest and stores `canonical_name_en_confidence` + `canonical_name_en_review`
+  (NULL = no review needed); how it scores is in its docstring. Its second
+  opinion must be a different model family: Groq and Workers both serve
+  gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
   multipacks ("5+1 ГРАТИС", "18Г 8/1"); percentages and cm dimensions are
   deliberately not sizes. A NULL size defeats the gold size guard, so a
