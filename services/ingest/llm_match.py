@@ -524,6 +524,22 @@ def call_workers_ai(prompt: str, system_prompt: str) -> str:
     return choice["message"]["content"]
 
 
+WORKERS_AI_EMBED_MODEL = os.environ.get("LLM_MATCH_WORKERS_AI_EMBED_MODEL", "@cf/baai/bge-m3")
+
+
+def embed_workers_ai(texts: list[str]) -> list[list[float]]:
+    """One vector per text from a Workers AI embedding model (free tier,
+    multilingual bge-m3 by default)."""
+    api_key, account_id = _require_workers_ai_credentials()
+    resp = _post_with_retry(
+        f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{WORKERS_AI_EMBED_MODEL}",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json={"text": texts},
+        timeout=60,
+    )
+    return resp.json()["result"]["data"]
+
+
 _PROVIDERS = {
     "anthropic": call_llm,
     "gemini": call_gemini,

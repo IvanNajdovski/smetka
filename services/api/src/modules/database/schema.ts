@@ -359,6 +359,11 @@ export const silverProducts = pgTable(
     categoryRaw: varchar('category_raw', { length: 200 }),
     canonicalName: varchar('canonical_name', { length: 400 }).notNull(),
     canonicalNameEn: varchar('canonical_name_en', { length: 400 }),
+    // how sure translate_silver_names.py is of canonicalNameEn (0-1), and
+    // why a row needs a person's review (NULL = no review needed). Set by
+    // the translation pass; a person's edit clears the reason. 2026-10-08.
+    canonicalNameEnConfidence: numeric('canonical_name_en_confidence', { precision: 3, scale: 2 }),
+    canonicalNameEnReview: varchar('canonical_name_en_review', { length: 200 }),
     barcode: varchar('barcode', { length: 20 }),
     imageUrl: varchar('image_url', { length: 512 }),
     // createdByProvider (was `source_provider`, renamed 2026-09-24): which
