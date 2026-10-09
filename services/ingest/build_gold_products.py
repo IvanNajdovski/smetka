@@ -29,7 +29,7 @@ import os
 import re
 import time
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz, process
@@ -503,6 +503,26 @@ _BRAND_NAMES: dict[str, tuple[str, ...]] = {}
 _MAKER_LEVEL: set[str] = set()
 
 
+# category id -> its department (main category). multi-chain-merge blocks on
+# the department, not the subcategory (it also blocks by brand family, which
+# keeps blocks small): chains classified in different runs
+# put the same product in sibling subcategories (Elephant crackers: "Барови,
+# галети, чипс" at Zito, "Останати грицки" at Spar), and 1,646 of 5,739 Zito/
+# Kipper/Stokomak rows matching a gold product did (2026-10-09), so a
+# subcategory block never let the model compare them.
+_DEPARTMENT: dict[str, str] = {}
+
+
+def load_departments(conn) -> None:
+    _DEPARTMENT.clear()
+    for cid, dept in conn.execute("select id::text, coalesce(parent_id, id)::text from categories"):
+        _DEPARTMENT[cid] = dept
+
+
+def _department(category_id: str | None) -> str | None:
+    return _DEPARTMENT.get(category_id, category_id) if category_id else None
+
+
 def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
     _BRAND_NAMES.clear()
@@ -964,18 +984,21 @@ def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
         return cur.fetchall()
 
 
-def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand_key=None) -> list[list[tuple]]:
+def group_merge_candidates(
+    rows: list[tuple], require_brand: bool = False, brand_key=None, category_key=None
+) -> list[list[tuple]]:
     """Blocks by category/unit/size/pack. require_brand=True also blocks by
     brand (dropping brandless rows); same-brand pairs still need the model's
     variant judgment (Activia flavors, Megle fat %). Rows may carry extra
     trailing columns; brand_key maps a brand_id to what the block compares
-    (multi-chain-merge passes _family)."""
+    (multi-chain-merge passes _family), category_key a category_id
+    (multi-chain-merge passes _department)."""
     groups: dict[tuple, list[tuple]] = defaultdict(list)
     for row in rows:
         category_id, unit_type, size_value, package_size, brand_id = row[3:8]
         if require_brand and brand_id is None:
             continue
-        key = (category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
+        key = (category_key(category_id) if category_key else category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
         if require_brand:
             key = (*key, brand_key(brand_id) if brand_key else brand_id)
         groups[key].append(row)
@@ -985,8 +1008,9 @@ def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand
 _MERGE_SYSTEM_PROMPT = """\
 You review lists of EXISTING gold products from a Macedonian retail \
 matching pipeline. The input is organized into numbered SECTIONs — every \
-product within a SECTION shares the exact same category, unit type, size, \
-and pack count (they were grouped together for that reason), and each \
+product within a SECTION shares the same department (main category; \
+chains may file the same product under different subcategories of it), \
+unit type, size, and pack count (they were grouped together for that reason), and each \
 currently has listings from only ONE supermarket chain (matched \
 independently, possibly in different runs, so genuine cross-chain \
 duplicates never got the chance to be compared against each other until \
@@ -1107,16 +1131,32 @@ def parse_merge_response(text: str) -> list[tuple[str, list[str]]]:
     return [(m["keep_id"], m["merge_ids"]) for m in payload["merges"]]
 
 
+def majority_category(member_categories: list[str | None], current: str | None = None) -> str | None:
+    """Most common non-NULL category; on a tie the current one if it's among
+    the leaders, else the smallest id (stable between runs)."""
+    counts = Counter(c for c in member_categories if c)
+    if not counts:
+        return None
+    top = max(counts.values())
+    leaders = sorted(c for c, n in counts.items() if n == top)
+    return current if current in leaders else leaders[0]
+
+
 def recompute_gold_attributes(conn, gold_product_id: str) -> None:
-    """Re-derive category_id and brand_id from the current members (set
-    only when every member with a value agrees). Called after a merge, which
-    can bring in a member with a value the keeper never had."""
+    """Re-derive category_id and brand_id from the current members. Brand is
+    set only when every member with one agrees. Category is the members'
+    most common one (ties keep the gold product's current category):
+    multi-chain-merge blocks by department, so members can sit in sibling
+    subcategories, and "only when all agree" left such a gold product with
+    no category. Called after a merge, which can bring in a member with a
+    value the keeper never had."""
     with conn.cursor() as cur:
         cur.execute(
             """
-            select sp.category_id::text, sp.brand_id::text
+            select sp.category_id::text, sp.brand_id::text, gp.category_id::text
             from silver_products_gold_product m
             join silver_products sp on sp.id = m.silver_product_id
+            join gold_products gp on gp.id = m.gold_product_id
             where m.gold_product_id = %s
             """,
             (gold_product_id,),
@@ -1124,9 +1164,8 @@ def recompute_gold_attributes(conn, gold_product_id: str) -> None:
         rows = cur.fetchall()
         if not rows:
             return
-        categories = {r[0] for r in rows if r[0]}
         brands = {r[1] for r in rows if r[1]}
-        new_category = categories.pop() if len(categories) == 1 else None
+        new_category = majority_category([r[0] for r in rows], current=rows[0][2])
         new_brand = brands.pop() if len(brands) == 1 else None
         cur.execute(
             "update gold_products set category_id = %s, brand_id = %s where id = %s",
@@ -1206,6 +1245,9 @@ def cross_chain_merge(
         load_brand_families(conn)
         rows = single_chain_gold_products(conn, like)
         print(f"{len(rows)} single-chain gold product(s) to check")
+        # subcategory, not department: with no brand in the key a department
+        # block reached 3,437 products, cut into 30-item sections by id, so
+        # two matches almost never shared a section (2026-10-09)
         groups = group_merge_candidates(rows, require_brand=brand_only)
         scope = "same-brand+category/size" if brand_only else "same-category/size"
         print(f"grouped into {len(groups)} {scope} group(s) with 2+ candidates")
@@ -1310,13 +1352,13 @@ def gold_products_with_chains(conn, like: str | None = None) -> list[tuple]:
 
 
 def multi_chain_groups(rows: list[tuple]) -> list[list[tuple]]:
-    """Blocks by category + unit type + size + package size + brand family
+    """Blocks by department + unit type + size + package size + brand family
     (products without a resolved brand are dropped), then drops every product
     that has no chain-disjoint partner in its block — products sharing a chain
     are never the same listing, so they are never sent to the model together
     unless some other product in the block could pair with them."""
     out = []
-    for group in group_merge_candidates(rows, require_brand=True, brand_key=_family):
+    for group in group_merge_candidates(rows, require_brand=True, brand_key=_family, category_key=_department):
         kept = [r for r in group if any(not (r[8] & o[8]) for o in group if o is not r)]
         if len(kept) >= 2:
             out.append(kept)
@@ -1398,10 +1440,11 @@ def multi_chain_merge(
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
         load_brand_families(conn)
+        load_departments(conn)
         rows = gold_products_with_chains(conn, like)
         print(f"{len(rows)} in-scope gold product(s)")
         groups = multi_chain_groups(rows)
-        print(f"grouped into {len(groups)} same-brand-family+category/size group(s) with chain-disjoint candidates")
+        print(f"grouped into {len(groups)} same-brand-family+department/size group(s) with chain-disjoint candidates")
         checked = set() if recheck else load_checked_sections("multi-chain-merge")
         fresh, skipped = unchecked_sections(groups, build_multi_merge_prompt, checked)
         requests = pack_merge_groups(fresh)

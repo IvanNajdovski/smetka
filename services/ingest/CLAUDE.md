@@ -335,9 +335,10 @@ silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed.
 
 Subcommands: `sync` (cluster silver rows not yet in gold), `cross-chain-merge`
-(single-chain gold products, blocked by category + size), `multi-chain-merge`
-(gold products whose chain sets don't overlap, blocked by brand family;
-keeps the product with the most chains), `recheck-merges` (re-run the guards
+(single-chain gold products, blocked by subcategory + size), `multi-chain-merge`
+(gold products whose chain sets don't overlap, blocked by brand family +
+**department** + size, since chains file one product under sibling
+subcategories; keeps the product with the most chains), `recheck-merges` (re-run the guards
 over existing multi-chain products). All take `--dry-run`; run a small
 `--like`/`--limit` pass and read the log before a full run.
 
@@ -362,6 +363,9 @@ Every merge goes through deterministic guards, whatever the model said:
   brands of one family conflict unless one listing names the other, with
   maker-named brands exempt). Add a variant member only for a real
   conflicting pair, and run `tests/test_variant_guard.py`.
+- **Category after a merge**: `recompute_gold_attributes()` takes the
+  members' most common category (ties keep the current one); brand still
+  needs every member to agree.
 - **Rejected pairs**: `apply_gold_merge()` refuses any pair a person
   rejected (`rejected_pair()`); splits are recorded the same way.
 - `parse_response()` must cope with Spar's bare backslashes in echoed text.

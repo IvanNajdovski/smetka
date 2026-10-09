@@ -33,6 +33,7 @@ class World:
         conn.execute("""create table if not exists gold_merge_candidate_members (
             id uuid primary key default gen_random_uuid(), merge_candidate_id uuid not null, gold_product_id uuid not null)""")
         bgp.load_brand_families(conn)
+        bgp.load_departments(conn)
 
     def product(self, chains: dict[str, str], name="Масло", **cols):
         """chains: slug -> raw string. Returns the gold product id."""
@@ -246,3 +247,41 @@ def test_answered_sections_are_skipped_until_they_change(conn, world, run):
     assert len(run(lambda n, p: [], recheck=True)) == 1
     world.product({"ramstore": BRILIJANT})  # the section changes, so it's asked again
     assert len(run(lambda n, p: [])) == 1
+
+
+def test_sibling_subcategories_are_grouped_by_department(conn, seed, world):
+    # Elephant crackers, 2026-10-09: Zito filed them under "Барови, галети,
+    # чипс", Spar under "Останати грицки" — both in "Снек производи"
+    snacks = seed.category("Снек производи")
+    bars = seed.category("Барови, галети, чипс", parent_id=snacks)
+    other = seed.category("Останати грицки", parent_id=snacks)
+    drinks = seed.category("Пијалоци")
+    juice = seed.category("Сокови", parent_id=drinks)
+    a = world.product({"kam": "КРЕКЕР ЕЛЕФАНТ 80гр"}, category_id=bars)
+    b = world.product({"spar": "GRICKI ELEFANT 80GR"}, category_id=other)
+    world.product({"vero": "ЕЛЕФАНТ 80Г"}, category_id=juice)  # another department: never with a/b
+    bgp.load_departments(conn)
+    groups = multi_chain_groups(gold_products_with_chains(conn))
+    assert [sorted(r[0] for r in g) for g in groups] == [sorted([a, b])]
+
+
+def test_merge_across_subcategories_keeps_the_majority_category(conn, seed, world):
+    snacks = seed.category("Снек производи")
+    bars = seed.category("Барови, галети, чипс", parent_id=snacks)
+    other = seed.category("Останати грицки", parent_id=snacks)
+    keep = world.product({"ramstore": "ЕЛЕФАНТ КРЕКЕР 80Г", "spar": "GRICKI ELEFANT 80GR"}, category_id=other)
+    new = world.product({"kam": "КРЕКЕР ЕЛЕФАНТ 80гр"}, category_id=bars)
+    assert apply_multi_chain_merge(conn, keep, [new]) == 1
+    got = conn.execute("select category_id::text from gold_products where id = %s", (keep,)).fetchone()[0]
+    assert got == other  # 2 members vs 1; before, mixed members left the category NULL
+
+
+@pytest.mark.parametrize("members, current, expected", [
+    (["a", "a", "b"], "b", "a"),     # majority wins over the current category
+    (["a", "b"], "b", "b"),          # tie: keep the current one
+    (["b", "a"], None, "a"),         # tie, no current: smallest id
+    ([None, "a"], None, "a"),        # members without a category don't count
+    ([None, None], "a", None),
+])
+def test_majority_category(members, current, expected):
+    assert bgp.majority_category(members, current) == expected
