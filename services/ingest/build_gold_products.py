@@ -1237,6 +1237,18 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
     return n
 
 
+def groups_with_unbranded(groups: list[list[tuple]]) -> list[list[tuple]]:
+    """cross-chain-merge only sends blocks holding at least one product with
+    no brand (row[7]); the branded rest of the block stays in, since an
+    unbranded listing's match may be a branded one. Every branded pair is
+    already multi-chain-merge's (it covers single-chain products too, blocked
+    by brand family, and shows every raw listing), so asking both passes
+    spent Gemini twice: 167 of 185 cross-chain merges on 2026-10-09 were
+    same-brand-family pairs; a full cycle drops from ~1,341 requests to ~753.
+    Two brand rows for one real brand are a brand fix, not this pass's job."""
+    return [g for g in groups if any(r[7] is None for r in g)]
+
+
 def cross_chain_merge(
     provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False, recheck: bool = False
 ) -> None:
@@ -1249,7 +1261,9 @@ def cross_chain_merge(
         # block reached 3,437 products, cut into 30-item sections by id, so
         # two matches almost never shared a section (2026-10-09)
         groups = group_merge_candidates(rows, require_brand=brand_only)
-        scope = "same-brand+category/size" if brand_only else "same-category/size"
+        if not brand_only:
+            groups = groups_with_unbranded(groups)
+        scope = "same-brand+category/size" if brand_only else "same-category/size, with an unbranded product,"
         print(f"grouped into {len(groups)} {scope} group(s) with 2+ candidates")
 
         checked = set() if recheck else load_checked_sections("cross-chain-merge")

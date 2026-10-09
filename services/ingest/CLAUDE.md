@@ -335,7 +335,8 @@ silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed.
 
 Subcommands: `sync` (cluster silver rows not yet in gold), `cross-chain-merge`
-(single-chain gold products, blocked by subcategory + size), `multi-chain-merge`
+(single-chain gold products, blocked by subcategory + size; only blocks
+holding an unbranded product, since branded pairs are multi-chain's), `multi-chain-merge`
 (gold products whose chain sets don't overlap, blocked by brand family +
 **department** + size, since chains file one product under sibling
 subcategories; keeps the product with the most chains), `recheck-merges` (re-run the guards
