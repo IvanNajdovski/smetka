@@ -99,10 +99,18 @@ create temporary table if not exists price_observations_staging (
 )
 """
 
+# silver_product_id is looked up here by silver's own key (chain, raw_string):
+# build_silver_products.py links only the days that exist when a row is
+# built, so without this every later day stayed unlinked (1.67M rows by
+# 2026-10-08) and readers going through the link saw month-old prices.
 _UPSERT_FROM_STAGING_SQL = f"""
-insert into price_observations ({", ".join(_STAGING_COLUMNS)})
-select {", ".join(_STAGING_COLUMNS)} from price_observations_staging
+insert into price_observations ({", ".join(_STAGING_COLUMNS)}, silver_product_id)
+select {", ".join("s." + c for c in _STAGING_COLUMNS)}, sp.id
+from price_observations_staging s
+join stores st on st.id = s.store_id
+left join silver_products sp on sp.chain_id = st.chain_id and sp.raw_string = s.raw_string
 on conflict (store_id, raw_string, observed_on) do update set
+    silver_product_id = coalesce(excluded.silver_product_id, price_observations.silver_product_id),
     price = excluded.price,
     unit_price = excluded.unit_price,
     description = excluded.description,

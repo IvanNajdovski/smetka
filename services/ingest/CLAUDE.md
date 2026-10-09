@@ -84,7 +84,9 @@ fetched that day.
   bulk-loads through a temp table with `COPY`, then one upsert on
   `(store_id, raw_string, observed_on)`. It **commits after each chain/day**
   so a long run is visible and survives a crash. KAM's pdfplumber pass makes
-  a full day CPU-bound (~15 min).
+  a full day CPU-bound (~15 min). The upsert also sets `silver_product_id`
+  from silver's `(chain, raw_string)`; silver builds link only the days that
+  exist when a row is built.
 - `price_observations.store_id` is NOT NULL: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts
