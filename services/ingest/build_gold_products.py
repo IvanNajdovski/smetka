@@ -1366,13 +1366,22 @@ def gold_products_with_chains(conn, like: str | None = None) -> list[tuple]:
 
 
 def multi_chain_groups(rows: list[tuple]) -> list[list[tuple]]:
-    """Blocks by department + unit type + size + package size + brand family
-    (products without a resolved brand are dropped), then drops every product
-    that has no chain-disjoint partner in its block — products sharing a chain
-    are never the same listing, so they are never sent to the model together
-    unless some other product in the block could pair with them."""
+    """Blocks branded products by department + unit type + size + package
+    size + brand family, and unbranded ones (row[7] NULL) by subcategory +
+    unit type + size + package size; then drops every product that has no
+    chain-disjoint partner in its block — products sharing a chain are never
+    the same listing, so they are never sent to the model together unless
+    some other product in the block could pair with them.
+
+    Unbranded products were left out until 2026-10-09, and cross-chain-merge
+    only takes single-chain ones, so an unbranded product at two chains was
+    never compared again (Gala apples at KAM+Vero never met Spar's)."""
+    branded = [r for r in rows if r[7] is not None]
+    unbranded = [r for r in rows if r[7] is None]
+    blocks = (group_merge_candidates(branded, require_brand=True, brand_key=_family, category_key=_department)
+              + group_merge_candidates(unbranded))
     out = []
-    for group in group_merge_candidates(rows, require_brand=True, brand_key=_family, category_key=_department):
+    for group in blocks:
         kept = [r for r in group if any(not (r[8] & o[8]) for o in group if o is not r)]
         if len(kept) >= 2:
             out.append(kept)
@@ -1458,7 +1467,7 @@ def multi_chain_merge(
         rows = gold_products_with_chains(conn, like)
         print(f"{len(rows)} in-scope gold product(s)")
         groups = multi_chain_groups(rows)
-        print(f"grouped into {len(groups)} same-brand-family+department/size group(s) with chain-disjoint candidates")
+        print(f"grouped into {len(groups)} brand-family+department/size or unbranded category/size group(s) with chain-disjoint candidates")
         checked = set() if recheck else load_checked_sections("multi-chain-merge")
         fresh, skipped = unchecked_sections(groups, build_multi_merge_prompt, checked)
         requests = pack_merge_groups(fresh)

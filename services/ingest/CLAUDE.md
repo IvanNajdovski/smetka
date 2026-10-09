@@ -46,8 +46,8 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
-  Gemini's free quota resets): gold `sync`, then `cross-chain-merge` and
-  `multi-chain-merge` only if sync finished, then `split_gold_variants.py`
+  Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
+  if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
@@ -334,12 +334,13 @@ flavor, color, fat %, sparkling vs still, or size is a different product
 silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed.
 
-Subcommands: `sync` (cluster silver rows not yet in gold), `cross-chain-merge`
-(single-chain gold products, blocked by subcategory + size; only blocks
-holding an unbranded product, since branded pairs are multi-chain's), `multi-chain-merge`
-(gold products whose chain sets don't overlap, blocked by brand family +
-**department** + size, since chains file one product under sibling
-subcategories; keeps the product with the most chains), `recheck-merges` (re-run the guards
+Subcommands: `sync` (cluster silver rows not yet in gold), `multi-chain-merge`
+(the daily merge: gold products whose chain sets don't overlap, single-chain
+ones included; branded ones blocked by brand family + **department** + size,
+since chains file one product under sibling subcategories; unbranded ones by
+subcategory + size; shows every raw listing; keeps the product with the most
+chains), `cross-chain-merge` (older, single-chain only, names only, blocks
+with an unbranded product; no longer in the daily run), `recheck-merges` (re-run the guards
 over existing multi-chain products). All take `--dry-run`; run a small
 `--like`/`--limit` pass and read the log before a full run.
 

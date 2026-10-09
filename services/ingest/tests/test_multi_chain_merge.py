@@ -142,7 +142,7 @@ def test_rejected_pair_is_refused(conn, world):
     assert world.exists(a) and world.exists(b)
 
 
-def test_out_of_scope_and_brandless_are_never_candidates(conn, world):
+def test_out_of_scope_never_candidates_and_brandless_kept_apart(conn, world):
     oos = world.oos
     a = world.product({"kam": BRILIJANT})
     b = world.product({"vero": BRILIJANT})
@@ -150,12 +150,13 @@ def test_out_of_scope_and_brandless_are_never_candidates(conn, world):
     world.product({"kam": "МАИЦА"}, category_id=next(iter(oos.values())))
     world.product({"vero": "МАИЦА"}, category_id=next(iter(oos.values())))
     # same category and size, no resolved brand
-    world.product({"kam": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
-    world.product({"vero": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
+    c = world.product({"kam": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
+    d = world.product({"vero": "ОЛО БЕЗ БРЕНД"}, brand_id=None)
     rows = gold_products_with_chains(conn)
-    assert len(rows) == 4  # out-of-scope pair dropped, brandless pair still listed...
+    assert len(rows) == 4  # out-of-scope pair dropped
     groups = multi_chain_groups(rows)
-    assert [sorted(r[0] for r in g) for g in groups] == [sorted([a, b])]  # ...but never grouped
+    # brandless products get their own block (since 2026-10-09), never mixed with branded ones
+    assert sorted(sorted(r[0] for r in g) for g in groups) == sorted([sorted([a, b]), sorted([c, d])])
 
 
 def test_prompt_shows_every_listing_with_its_chain(conn, world):
@@ -285,3 +286,26 @@ def test_merge_across_subcategories_keeps_the_majority_category(conn, seed, worl
 ])
 def test_majority_category(members, current, expected):
     assert bgp.majority_category(members, current) == expected
+
+
+def test_unbranded_multi_chain_product_meets_another_chain(conn, seed, world):
+    # Gala apples, 2026-10-09: KAM+Vero's gold product never met Spar's
+    # (cross-chain only takes single-chain products, multi-chain needed a brand)
+    apples = seed.category("Јаболка")
+    kw = dict(category_id=apples, brand_id=None, unit_type="weight", size_value=1000)
+    a = world.product({"kam": "ЈАБОЛКО ГАЛА КГ", "vero": "ЈАБОЛКА ГАЛА КГ"}, **kw)
+    b = world.product({"spar": "JABOLKA GALA KG"}, **kw)
+    world.product({"ramstore": "ЈАБОЛКА ГАЛА КГ"}, category_id=apples, unit_type="weight", size_value=1000)  # branded: other block
+    bgp.load_departments(conn)
+    groups = multi_chain_groups(gold_products_with_chains(conn))
+    assert [sorted(r[0] for r in g) for g in groups] == [sorted([a, b])]
+
+
+def test_unbranded_products_are_blocked_by_subcategory_not_department(conn, seed, world):
+    fruit = seed.category("Овошје и зеленчук")
+    apples = seed.category("Јаболка", parent_id=fruit)
+    pears = seed.category("Круши", parent_id=fruit)
+    world.product({"kam": "ЈАБОЛКО КГ"}, category_id=apples, brand_id=None, unit_type="weight", size_value=1000)
+    world.product({"spar": "KRUSI KG"}, category_id=pears, brand_id=None, unit_type="weight", size_value=1000)
+    bgp.load_departments(conn)
+    assert multi_chain_groups(gold_products_with_chains(conn)) == []
