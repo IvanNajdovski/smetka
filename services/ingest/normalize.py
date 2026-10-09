@@ -72,10 +72,11 @@ _PLAIN_RE = re.compile(
     rf"(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
-# a bare "КГ"/"KG" word with no number: priced per kg (see parse_size). Not
+# a bare "КГ"/"KG" word with no number, or "РЕФУС"/"REFUS" (loose, sold by
+# weight: Spar's "DOMATI REFUS"): priced per kg (see parse_size). Not
 # a weight class ("16+кг", "(4-8)КГ" on diapers) or a code ("KG-6", "КГ - 03"
 # on slippers and hats); a "-50%" discount after it is fine
-_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?:КГ|KG)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
+_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?:КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 

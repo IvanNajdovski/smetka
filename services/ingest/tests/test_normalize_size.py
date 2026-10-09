@@ -19,6 +19,7 @@ from normalize import parse_size
     ("BANANI KG", 1000.0, "g", "weight"),
     ("ГРАШОК КГ. -50%", 1000.0, "g", "weight"),
     ("ОКТОПОД 4+ КГ", 1000.0, "g", "weight"),
+    ("DOMATI REFUS", 1000.0, "g", "weight"),  # Spar: рефус = loose, by weight
     ("ЈАБОЛКА ГАЛА 1КГ (Р)", 1000.0, "g", "weight"),
 ])
 def test_plain_sizes(raw, value, unit, unit_type):

@@ -321,7 +321,7 @@ and `build_catalog.build_canonical_name()`.
   gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
   multipacks ("5+1 ГРАТИС", "18Г 8/1"). A bare "КГ" (no number: "ДОМАТ
-  КГ") is 1000 g, the same as Ramstore's "1КГ"; a name with no unit stays
+  КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g, the same as Ramstore's "1КГ"; a name with no unit stays
   without a size (it may be sold by the piece). Percentages and cm dimensions are
   deliberately not sizes. A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
@@ -367,6 +367,10 @@ Every merge goes through deterministic guards, whatever the model said:
   brands of one family conflict unless one listing names the other, with
   maker-named brands exempt). Add a variant member only for a real
   conflicting pair, and run `tests/test_variant_guard.py`.
+- **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_key()` counts an
+  unbranded product with no size as 1 kg, so KAM's unit-less produce meets
+  the others; the multi-chain prompt tells the model these spellings are
+  one product.
 - **Category after a merge**: `recompute_gold_attributes()` takes the
   members' most common category (ties keep the current one); brand still
   needs every member to agree.

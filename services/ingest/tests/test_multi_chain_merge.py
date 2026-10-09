@@ -309,3 +309,24 @@ def test_unbranded_products_are_blocked_by_subcategory_not_department(conn, seed
     world.product({"spar": "KRUSI KG"}, category_id=pears, brand_id=None, unit_type="weight", size_value=1000)
     bgp.load_departments(conn)
     assert multi_chain_groups(gold_products_with_chains(conn)) == []
+
+
+def test_sizeless_unbranded_counts_as_one_kg(conn, seed, world):
+    # KAM writes loose produce with no unit ("ЈАБОЛКО ГАЛА", 39 ден/kg),
+    # Ramstore "ЈАБОЛКА ГАЛА 1КГ (Р)": the same goods
+    apples = seed.category("Јаболка")
+    kam = world.product({"kam": "ЈАБОЛКО ГАЛА"}, category_id=apples, brand_id=None,
+                        unit_type=None, size_value=None, size_unit=None)
+    ram = world.product({"ramstore": "ЈАБОЛКА ГАЛА 1КГ (Р)"}, category_id=apples, brand_id=None,
+                        unit_type="weight", size_value=1000, size_unit="g")
+    bgp.load_departments(conn)
+    groups = multi_chain_groups(gold_products_with_chains(conn))
+    assert [sorted(r[0] for r in g) for g in groups] == [sorted([kam, ram])]
+    assert apply_multi_chain_merge(conn, ram, [kam]) == 1  # the size guard agrees
+
+
+def test_sizeless_branded_product_is_not_one_kg(conn, world):
+    sizeless = world.product({"kam": "ОЛО БРИЛИЈАНТ"}, unit_type=None, size_value=None, size_unit=None)
+    one_kg = world.product({"vero": "ОЛО БРИЛИЈАНТ 1КГ"}, unit_type="weight", size_value=1000, size_unit="g")
+    assert multi_chain_groups(gold_products_with_chains(conn)) == []
+    assert apply_multi_chain_merge(conn, one_kg, [sizeless]) == 0

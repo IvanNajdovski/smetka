@@ -645,7 +645,17 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
         return cur.fetchone()[0]
 
 
+# Loose goods sold by the kg are written three ways: "1КГ" (Ramstore, 1000 g),
+# "КГ"/"REFUS" (Vero, Spar: 1000 g via parse_size) and nothing at all (KAM's
+# "ЈАБОЛКО ГАЛА", 39 ден/kg). So for an UNBRANDED product "no size" counts
+# as 1 kg (2026-10-09). The model still judges the raw listings, and
+# split_bad_gold_groups.py catches a by-the-piece item by its price.
+_KG_KEY = ("weight", 1, 1000.0, "g")
+
+
 def _size_key(item: SilverItem) -> tuple:
+    if item.size_value is None and item.unit_type is None and item.brand_id is None:
+        return _KG_KEY
     size = round(float(item.size_value), 1) if item.size_value is not None else None
     return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
 
@@ -985,7 +995,7 @@ def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
 
 
 def group_merge_candidates(
-    rows: list[tuple], require_brand: bool = False, brand_key=None, category_key=None
+    rows: list[tuple], require_brand: bool = False, brand_key=None, category_key=None, sizeless_as_kg: bool = False
 ) -> list[list[tuple]]:
     """Blocks by category/unit/size/pack. require_brand=True also blocks by
     brand (dropping brandless rows); same-brand pairs still need the model's
@@ -998,6 +1008,8 @@ def group_merge_candidates(
         category_id, unit_type, size_value, package_size, brand_id = row[3:8]
         if require_brand and brand_id is None:
             continue
+        if sizeless_as_kg and brand_id is None and size_value is None and unit_type is None:
+            unit_type, size_value, package_size = _KG_KEY[0], _KG_KEY[2], _KG_KEY[1]  # see _size_key
         key = (category_key(category_id) if category_key else category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
         if require_brand:
             key = (*key, brand_key(brand_id) if brand_key else brand_id)
@@ -1379,7 +1391,7 @@ def multi_chain_groups(rows: list[tuple]) -> list[list[tuple]]:
     branded = [r for r in rows if r[7] is not None]
     unbranded = [r for r in rows if r[7] is None]
     blocks = (group_merge_candidates(branded, require_brand=True, brand_key=_family, category_key=_department)
-              + group_merge_candidates(unbranded))
+              + group_merge_candidates(unbranded, sizeless_as_kg=True))
     out = []
     for group in blocks:
         kept = [r for r in group if any(not (r[8] & o[8]) for o in group if o is not r)]
@@ -1395,6 +1407,14 @@ raw string. Propose a merge only when the products' chains do not overlap \
 (a chain lists a product once, so two products that both have the same \
 chain are different products) and the raw strings of ALL listings show the \
 same exact variant.
+
+Loose goods sold by weight (fruit, vegetables, deli cheese and meat) are \
+written differently by each chain but are the same product: "КГ", "1КГ", \
+"1КГ (Р)", "РЕФУС"/"REFUS" and no unit at all all mean "priced per kg". \
+Spelling, singular/plural, Latin vs Cyrillic letters and words like \
+"ЕКСТРА", "А КЛАСА" or "УВОЗ" don't make a different product; a different \
+variety (Gala vs Granny Smith, cherry vs rose tomato), "ОРГАНСКИ" or a \
+fixed pack ("ВО МРЕЖА", "ПАКУВАН 2.5") does.
 """
 
 
