@@ -12,6 +12,9 @@ from normalize import parse_size
     ("ВОДА 500МЛ", 500.0, "ml", "volume"),
     ("БРАШНО 2КГ", 2000.0, "g", "weight"),
     ("КОКА КОЛА 1.750МЛ", 1750.0, "ml", "volume"),  # period = thousands on ml/g
+    # Zito: lowercase unit run into the next word
+    ("КРЕКЕР ЕЛЕФАНТ ТВИСТ 80грКРОМИД КАРАМЕЛ.", 80.0, "g", "weight"),
+    ("ВИНО ТИКВЕШ 187млТЕМЈАНИКА-СПЕЦ. СЕЛЕКШН", 187.0, "ml", "volume"),
 ])
 def test_plain_sizes(raw, value, unit, unit_type):
     size = parse_size(raw)
@@ -22,6 +25,7 @@ def test_plain_sizes(raw, value, unit, unit_type):
 @pytest.mark.parametrize("raw, value, count", [
     ("6h0.33l", 330.0, 6),
     ("САПУН 3x100ГР", 100.0, 3),
+    ("ВИНДИНО ДЕСЕРТ МЛЕЧЕН 4*125грЛЕШНИК-ЧОКО", 125.0, 4),
 ])
 def test_multipack(raw, value, count):
     size = parse_size(raw)

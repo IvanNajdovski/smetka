@@ -320,8 +320,8 @@ and `build_catalog.build_canonical_name()`.
   opinion must be a different model family: Groq and Workers both serve
   gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
-  multipacks ("5+1 ГРАТИС", "18Г 8/1"); percentages and cm dimensions are
-  deliberately not sizes. A NULL size defeats the gold size guard, so a
+  multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД");
+  percentages and cm dimensions are deliberately not sizes. A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
 ## Gold (`build_gold_products.py`)
