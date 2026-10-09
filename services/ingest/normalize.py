@@ -72,6 +72,10 @@ _PLAIN_RE = re.compile(
     rf"(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
+# a bare "КГ"/"KG" word with no number: priced per kg (see parse_size). Not
+# a weight class ("16+кг", "(4-8)КГ" on diapers) or a code ("KG-6", "КГ - 03"
+# on slippers and hats); a "-50%" discount after it is fine
+_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?:КГ|KG)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -160,6 +164,14 @@ def parse_size(raw_string: str) -> ParsedSize | None:
             unit_type=unit_type,
             package_count=_promo_pack_count(raw_string) if unit_type != "count" else None,
         )
+
+    # "ДОМАТ ЦРВЕН КГ", "ГАУДА ПАЛАДИН 48% КГ": sold by the kg, priced per
+    # kg. Ramstore writes "1КГ" for the same goods (1000 g above), so without
+    # this the size guard kept every chain's loose produce apart from
+    # Ramstore's (2026-10-09). Only an explicit КГ: a row with no unit at all
+    # may be sold by the piece.
+    if _BARE_KG_RE.search(raw_string):
+        return ParsedSize(value=1000.0, unit="g", unit_type="weight")
 
     m = _PACK_COUNT_RE.search(raw_string)
     if m:

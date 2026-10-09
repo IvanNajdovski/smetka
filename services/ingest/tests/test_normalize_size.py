@@ -12,6 +12,14 @@ from normalize import parse_size
     ("ВОДА 500МЛ", 500.0, "ml", "volume"),
     ("БРАШНО 2КГ", 2000.0, "g", "weight"),
     ("КОКА КОЛА 1.750МЛ", 1750.0, "ml", "volume"),  # period = thousands on ml/g
+    # a bare КГ: sold by the kg, same as Ramstore's "1КГ"
+    ("ДОМАТ ЦРВЕН КГ", 1000.0, "g", "weight"),
+    ("ГАУДА ПАЛАДИН 48% КГ", 1000.0, "g", "weight"),
+    ("ПЕКАРСКИ КОМПИР КГ.,", 1000.0, "g", "weight"),
+    ("BANANI KG", 1000.0, "g", "weight"),
+    ("ГРАШОК КГ. -50%", 1000.0, "g", "weight"),
+    ("ОКТОПОД 4+ КГ", 1000.0, "g", "weight"),
+    ("ЈАБОЛКА ГАЛА 1КГ (Р)", 1000.0, "g", "weight"),
 ])
 def test_plain_sizes(raw, value, unit, unit_type):
     size = parse_size(raw)
@@ -48,3 +56,15 @@ def test_count_size_is_not_a_multipack():
 def test_no_size():
     assert parse_size("ХЛЕБ БЕЛ") is None
     assert parse_size("ПЕЛЕНИ 4+2") is None  # pack words without a size: nothing to multiply
+
+
+@pytest.mark.parametrize("raw", [
+    "ЛУБЕНИЦА",               # no unit: may be sold by the piece, stays unknown
+    "МАГДОНОС ВРСКА",
+    "КГМ ПЛОЧКИ",             # КГ inside a word
+    "PAPUЧI DETSKI KG-6 09/24",          # a code, not a unit
+    "ДЕТСКА КАПА КГ - 03",
+    "ПЕЛЕНИ ВИОЛЕТА ДК ЕРДРАЈ 16+кг ВЛ.МАРАМ.",  # a diaper weight class
+])
+def test_no_explicit_unit_has_no_size(raw):
+    assert parse_size(raw) is None

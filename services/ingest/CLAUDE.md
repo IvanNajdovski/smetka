@@ -320,7 +320,9 @@ and `build_catalog.build_canonical_name()`.
   opinion must be a different model family: Groq and Workers both serve
   gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
-  multipacks ("5+1 ГРАТИС", "18Г 8/1"); percentages and cm dimensions are
+  multipacks ("5+1 ГРАТИС", "18Г 8/1"). A bare "КГ" (no number: "ДОМАТ
+  КГ") is 1000 g, the same as Ramstore's "1КГ"; a name with no unit stays
+  without a size (it may be sold by the piece). Percentages and cm dimensions are
   deliberately not sizes. A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
