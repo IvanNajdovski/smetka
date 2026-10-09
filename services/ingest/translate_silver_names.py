@@ -204,6 +204,12 @@ def checks(name: str, ben: str | None, bcn: str | None, raw: str, en: str,
     translit = [w for w in content if len(w) >= 4 and fold(cyrillic_to_latin(w)) in en_words]
     if translit:
         flags.append("transliterated: " + ",".join(translit))
+    # a Cyrillic word the model passed through ("Fresh pork пафлак", "Marlboro
+    # TAЧ"); codes with digits ("АСР2012", "П.12п") are model numbers, not words
+    left = [t for t in en.split() if re.search(r"[Ѐ-ӿ]", t) and not re.search(r"\d", t)
+            and len(re.sub(r"[^\w]", "", t)) >= 3]
+    if left:
+        flags.append("cyrillic left: " + ",".join(left))
     raw_content = [w for w in CYR_WORD.findall(raw or "") if w.lower() not in brand_words]
     if len(content) <= 1 and len(raw_content) <= 1:
         flags.append("vague name")
@@ -254,7 +260,7 @@ def translate(provider: str, batch: list[dict], glossary: dict, model: str | Non
 
 
 STOP = {"with", "and", "for", "of", "the", "in", "a", "an", "set", "pcs", "no", "number", "ml", "l", "g", "kg", "cm", "mm", "x"}
-HARD_FLAGS = ("number not in listing", "glossary")   # a second opinion can't clear these; "transliterated"
+HARD_FLAGS = ("number not in listing", "glossary", "cyrillic left")   # a second opinion can't clear these; "transliterated"
 # stays soft: product lines are often loanwords (Platinum, Zero, Aurora)
 
 

@@ -57,3 +57,15 @@ def test_glossary_ignores_digits_glued_to_a_word():
 def test_implied_one_is_not_an_invented_number():
     flags = checks("Печени несолени кг", None, None, "ПЕЧЕНИ НЕСОЛЕНИ КГ", "Roasted unsalted hazelnuts 1kg")
     assert not any(f.startswith("number") for f in flags)
+
+
+@pytest.mark.parametrize("name,en,left", [
+    ("Пафлак свеж", "Fresh pork пафлак", True),
+    ("Марлборо TAЧ 6MG", "Marlboro TAЧ 6MG", True),               # Latin T, A + Cyrillic Ч
+    ("Бум Бокс ШУМ.ОВ.КОК 300г", "Boom Box oat granola ШУМ.ОВ.КОК 300g", True),
+    ("ЗА АЛАТ АСР2012 16", "Tool storage box АСР2012 16", False),  # a model code
+    ("Коро Кеса П.12п", "Koro small bag П.12п", False),
+])
+def test_cyrillic_left_in_english(name, en, left):
+    flags = checks(name, None, None, name.upper(), en)
+    assert any(f.startswith("cyrillic left") for f in flags) is left
