@@ -644,6 +644,69 @@ def g27_gold_brand_mismatch(conn):
     return _result(rows)
 
 
+
+# --- prices -------------------------------------------------------------------
+# Price rows link to silver by (chain, raw_string): parse.py sets the link as
+# it loads, build_silver_products.py when it creates a row. Counted per
+# listing, not per row. Chains with no silver yet are left out.
+
+@check("p28_unlinked_prices", "prices", "price rows with no silver link although the silver row exists",
+       needs=("price_observations", "silver_products"))
+def p28_unlinked_prices(conn):
+    return _result(_rows(conn, """
+        select ch.slug as chain, po.raw_string, count(*) as rows, min(po.observed_on) as first_day
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        join silver_products sp on sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
+        where po.silver_product_id is null
+        group by 1, 2 order by rows desc
+    """))
+
+
+@check("p29_wrong_price_link", "prices", "price rows linked to another chain's or another listing's silver row",
+       needs=("price_observations", "silver_products"))
+def p29_wrong_price_link(conn):
+    return _result(_rows(conn, """
+        select ch.slug as chain, po.raw_string, sp.raw_string as linked_to, count(*) as rows
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        join silver_products sp on sp.id = po.silver_product_id
+        where sp.chain_id <> st.chain_id or sp.raw_string <> po.raw_string
+        group by 1, 2, 3 order by rows desc
+    """))
+
+
+@check("p30_silver_without_prices", "prices", "silver products no price row points to",
+       needs=("price_observations", "silver_products"))
+def p30_silver_without_prices(conn):
+    return _result(_rows(conn, """
+        select sp.id, ch.slug as chain, sp.raw_string
+        from silver_products sp join chains ch on ch.id = sp.chain_id
+        where not exists (select 1 from price_observations po where po.silver_product_id = sp.id)
+        order by 2, 3
+    """))
+
+
+@check("p31_waiting_for_silver", "prices", "listings with prices but no silver row yet (new products; a to-do, not an error)",
+       needs=("price_observations", "silver_products"))
+def p31_waiting_for_silver(conn):
+    # new_listings.py builds these daily; a count that stays up means that
+    # step failed. Per chain, since the examples would all be one chain
+    rows = _rows(conn, """
+        select ch.slug as chain, count(distinct po.raw_string) as listings, min(po.observed_on) as first_day
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        where po.silver_product_id is null
+          and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
+          and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+        group by 1 order by 2 desc
+    """)
+    return _result(rows, count=sum(r["listings"] for r in rows))
+
+
 # --- runner ----------------------------------------------------------------
 
 def _error(e: BaseException) -> str:

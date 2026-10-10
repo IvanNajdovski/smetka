@@ -42,7 +42,13 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
   `IngestSchedulerModule` at 10:35): `archiver.py` -> `seed_stores.py` ->
-  `parse.py` for today. No LLM calls.
+  `parse.py` for today (links each price row to its silver row) ->
+  `new_listings.py`: listings seen for the first time, at chains that
+  already have silver, get silver (`build_silver_products --since`, which
+  links their prices) and English names, and a report in
+  `data/logs/new_products_<date>.md` (what came in, what needs a person).
+  Next morning's gold job matches them. Price imports are paused until gold
+  is done; quality check `p31` counts listings still waiting for silver.
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
@@ -398,8 +404,8 @@ Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 only). The merge-review page was removed 2026-09-30, so these queues have no
 UI; the API (`/admin/merge-candidates`) and table are kept.
 
-**`quality_checks.py`**: the daily read-only report (28 checks: `c` categories,
-`b` brands, `s` silver, `g` gold). Writes `data/logs/quality_<date>.json` and
+**`quality_checks.py`**: the daily read-only report (32 checks: `c` categories,
+`b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;

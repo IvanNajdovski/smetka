@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""
+The daily new-products step, run by run_daily.py right after parse.py
+(added 2026-10-10, for when price imports restart).
+
+parse.py links each price row to its silver product by (chain, raw_string).
+A listing seen for the first time has no silver row, so its prices stay
+unlinked and gold never sees it. This step:
+
+  1. finds the day's new listings: price rows with no silver link, at
+     chains that already have silver (chains without silver are set up
+     by hand with the `silver-for-chain` skill, not here);
+  2. builds silver for just those (build_silver_products --since the day,
+     which also links their price rows);
+  3. writes their English names (translate_silver_names.py: Nemotron, Groq
+     second opinion);
+  4. writes data/logs/new_products_<date>.md: what came in per chain, and
+     what needs a person (no brand, no category, an English name to review,
+     listings still without silver).
+
+Tomorrow's 09:07 gold job (run_gold_daily.sh) matches the new silver rows
+into gold. A renamed listing arrives as a new one; gold sync attaches it to
+the existing product. A listing that disappears is never deleted (KAM lists
+only what's in stock). Volume is small (tens a day), so free providers do.
+
+    uv run new_listings.py              # today
+    uv run new_listings.py 2026-10-12   # one day
+    uv run new_listings.py --dry-run    # only list the new listings
+"""
+
+import subprocess
+import sys
+from collections import Counter
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import build_silver_products
+import db
+
+ROOT = Path(__file__).resolve().parents[2]
+LOG_DIR = ROOT / "data" / "logs"
+SILVER_PROVIDER = "openrouter"
+TRANSLATE_ARGS = ["--provider", "openrouter", "--model", "nvidia/nemotron-3-super-120b-a12b:free",
+                  "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
+
+
+def new_listings(conn, day: date) -> list[tuple[str, str]]:
+    """[(chain_slug, raw_string)] seen on `day` with no silver row yet, at
+    chains that have silver."""
+    return conn.execute(
+        """select distinct c.slug, po.raw_string
+           from price_observations po
+           join stores st on st.id = po.store_id
+           join chains c on c.id = st.chain_id
+           where po.observed_on = %s and po.silver_product_id is null
+             and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
+             and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+           order by 1, 2""",
+        (day,),
+    ).fetchall()
+
+
+def link_day(conn, day: date) -> int:
+    """Link the day's price rows to silver rows that exist now (the silver
+    build links what it inserts; this catches anything it skipped)."""
+    n = conn.execute(
+        """update price_observations po set silver_product_id = sp.id
+           from stores st, silver_products sp
+           where st.id = po.store_id and sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
+             and po.observed_on = %s and po.silver_product_id is null""",
+        (day,),
+    ).rowcount
+    conn.commit()
+    return n
+
+
+def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]]) -> Path:
+    rows = conn.execute(
+        """select c.slug, sp.raw_string, sp.canonical_name, coalesce(b.canonical_name, ''), sp.brand_status::text,
+                  coalesce(cat.name, ''), coalesce(sp.canonical_name_en, ''), coalesce(sp.canonical_name_en_review, '')
+           from silver_products sp join chains c on c.id = sp.chain_id
+           left join brands b on b.id = sp.brand_id left join categories cat on cat.id = sp.category_id
+           where sp.created_at >= %s order by 1, 2""",
+        (started,),
+    ).fetchall()
+    per_chain = Counter(r[0] for r in rows)
+    lines = [f"# New products {day}", "",
+             f"{len(rows)} new silver product(s): " + (", ".join(f"{c} {n}" for c, n in per_chain.most_common()) or "none"), ""]
+    attention = [r for r in rows if r[4] == "undetermined" or not r[5] or r[7]]
+    if waiting:
+        lines += [f"## Still without silver: {len(waiting)}", "",
+                  "The silver build failed or skipped these; their prices stay unlinked.", ""]
+        lines += [f"- {c}: `{raw}`" for c, raw in waiting[:50]] + [""]
+    if attention:
+        lines += [f"## Needs a look: {len(attention)}", ""]
+        for c, raw, name, brand, bstatus, cat, en, review in attention:
+            why = [w for w, bad in (("no brand decided", bstatus == "undetermined"), ("no category", not cat),
+                                    (f"English: {review}", bool(review))) if bad]
+            lines.append(f"- {c}: `{raw}` → {name} ({'; '.join(why)})")
+        lines.append("")
+    lines += ["## All new", "", "| chain | listing | name | brand | category | English |", "|---|---|---|---|---|---|"]
+    lines += [f"| {c} | {raw} | {name} | {brand} | {cat} | {en} |" for c, raw, name, brand, _s, cat, en, _r in rows]
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    out = LOG_DIR / f"new_products_{day:%Y%m%d}.md"
+    out.write_text("\n".join(lines) + "\n")
+    return out
+
+
+def run(day: date, dry_run: bool = False) -> None:
+    started = datetime.now(timezone.utc)
+    with db.connect() as conn:
+        found = new_listings(conn, day)
+    per_chain = Counter(c for c, _ in found)
+    print(f"{day}: {len(found)} new listing(s) " + str(dict(per_chain)))
+    if dry_run or not found:
+        return
+
+    for chain in sorted(per_chain):
+        try:
+            build_silver_products.run([chain], SILVER_PROVIDER, since=day)
+        except Exception as e:  # noqa: BLE001 — one chain failing must not stop the rest
+            print(f"  silver build FAILED for {chain}: {e}")
+
+    with db.connect() as conn:
+        print(f"  linked {link_day(conn, day)} more price row(s)")
+    # English names for the new rows (and any earlier ones still without)
+    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS],
+                   cwd=Path(__file__).resolve().parent, check=False)
+    with db.connect() as conn:
+        out = report(conn, day, started, new_listings(conn, day))
+    print(f"  report: {out}")
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    run(datetime.strptime(args[0], "%Y-%m-%d").date() if args else date.today(), dry_run="--dry-run" in sys.argv)

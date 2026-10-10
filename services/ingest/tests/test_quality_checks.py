@@ -395,6 +395,33 @@ def test_g27_gold_brand_mismatch(conn, seed):
     assert ids(qc.g27_gold_brand_mismatch(conn)) == {bad, unset}
 
 
+# --- prices -----------------------------------------------------------------
+
+def _price(conn, store, raw, silver=None, day="2026-10-10"):
+    conn.execute("""insert into price_observations (store_id, raw_string, price, is_promo, in_stock, observed_on, silver_product_id)
+                    values (%s, %s, 99, false, true, %s, %s)""", (store, raw, day, silver))
+
+
+def test_price_link_checks(conn, seed):
+    vero, kam, dm = seed.chain("vero"), seed.chain("kam"), seed.chain("dm_mk")
+    vs, ks, ds = seed.store(vero), seed.store(kam), seed.store(dm)
+    linked = seed.silver(vero, "ЛОСОС СВЕЖ")
+    unlinked = seed.silver(vero, "ПАСТРМКА")
+    kam_salmon = seed.silver(kam, "ЛОСОС СВЕЖ")
+    seed.silver(kam, "БЕЗ ЦЕНА")                       # no price row points to it
+    _price(conn, vs, "ЛОСОС СВЕЖ", linked)
+    _price(conn, vs, "ПАСТРМКА")                         # p28: silver exists, no link
+    _price(conn, ks, "ЛОСОС СВЕЖ", linked)               # p29: KAM price linked to Vero's row
+    _price(conn, vs, "НОВ ПРОИЗВОД")                     # p31: new product
+    _price(conn, ds, "DM ARTIKAL")                       # chain without silver: left out
+    assert [r["raw_string"] for r in qc.p28_unlinked_prices(conn)["examples"]] == ["ПАСТРМКА"]
+    assert [r["chain"] for r in qc.p29_wrong_price_link(conn)["examples"]] == ["kam"]
+    assert {r["raw_string"] for r in qc.p30_silver_without_prices(conn)["examples"]} == {"БЕЗ ЦЕНА", "ЛОСОС СВЕЖ", "ПАСТРМКА"}
+    waiting = qc.p31_waiting_for_silver(conn)
+    assert waiting["count"] == 1 and waiting["examples"][0]["chain"] == "vero"
+    assert unlinked and kam_salmon
+
+
 # --- runner ----------------------------------------------------------------
 
 def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
@@ -403,7 +430,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 28
+    assert len(results) == 32
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1
