@@ -93,6 +93,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # toilet paper vs tissues, 2026-10-10)
     "paper-type": [("тоалетн", "toalet"), ("марамчињ", "марамиц", "марамц", "maramcin", "maramic"),
                    ("брисач", "brisac"), ("салфет", "салвет", "salfet", "salvet")],
+    # AA vs AAA batteries (Energizer, 2026-10-10); short stems match whole words only
+    "battery-size": [("aa", "lr6"), ("aaa", "lr03")],
     # Gliss Total Repair vs Ultimate Repair (2026-10-10)
     "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate")],
 }

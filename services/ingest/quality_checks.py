@@ -496,6 +496,18 @@ def g22_empty_gold(conn):
     return _result(rows)
 
 
+def _approved_gold(conn) -> set:
+    """Gold products a person approved (an approved merge candidate's keeper,
+    or marked ok on /admin/review): the size and price checks skip them, as
+    split_bad_gold_groups.py does. gold_merge_candidates isn't in the
+    drizzle migrations, so it may be missing."""
+    ids = {r["product_id"] for r in _rows(conn, "select product_id from quality_reviews where layer = 'gold' and verdict = 'ok'")}
+    if _rows(conn, "select to_regclass('gold_merge_candidates') is not null as ok")[0]["ok"]:
+        ids |= {r["id"] for r in _rows(conn, """select keeper_gold_product_id as id from gold_merge_candidates
+                                                where status = 'approved' and keeper_gold_product_id is not null""")}
+    return ids
+
+
 def _members_sql(having: str) -> str:
     return f"""
         select g.id, g.canonical_name,
@@ -532,11 +544,12 @@ def g24_mixed_size(conn):
     # a listing with no size beside 1 kg is goods sold by weight (KAM's
     # "ДОМАТ" vs Vero's "ДОМАТ КГ"), not a mix: same rule as
     # split_bad_gold_groups.py
-    return _result(_rows(conn, _members_sql(
+    approved = _approved_gold(conn)
+    return _result([r for r in _rows(conn, _members_sql(
         f"count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) > 1"
         f" or (bool_or({_SIZELESS}) and count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) = 1"
         f"     and not bool_and({_ONE_KG}) filter (where not {_SIZELESS}))"
-    )))
+    )) if r["id"] not in approved])
 
 
 @check("g25_same_chain_variants", "gold", "two members from one chain that aren't the same listing")
@@ -621,7 +634,9 @@ def g26_price_spread(conn):
         having count(*) > 1 and min(pc.price) > 0
         order by 3 desc, g.canonical_name
     """)
-    flagged = [{**r, "ratio": round(r["ratio"], 2)} for r in rows if r["ratio"] > PRICE_SPREAD_MAX_RATIO]
+    approved = _approved_gold(conn)
+    flagged = [{**r, "ratio": round(r["ratio"], 2)} for r in rows
+               if r["ratio"] > PRICE_SPREAD_MAX_RATIO and r["id"] not in approved]
     # compared = gold products with prices from 2+ chains, for scale
     return _result(flagged, price_source=source, compared=len(rows))
 
