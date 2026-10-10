@@ -49,6 +49,11 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   `data/logs/new_products_<date>.md` (what came in, what needs a person).
   Next morning's gold job matches them. Price imports are paused until gold
   is done; quality check `p31` counts listings still waiting for silver.
+  **Known backlog (left for the re-ingest):** ~2,965 listings have prices but
+  no silver; Vero/Ramstore have no parsed days between 2026-09-01 and 09-28,
+  so a month of additions shows up on 09-28. When re-ingest fills that gap,
+  build silver once over the whole range, not day by day (each day would
+  re-count the same listings as new).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
