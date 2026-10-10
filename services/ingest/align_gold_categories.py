@@ -21,7 +21,7 @@ Single models made real mistakes in a 50-product trial (gpt-oss put a bath
 foam under gift sets; Gemini is best but its free quota ran out after one
 batch), hence two.
 
-    uv run align_gold_categories.py --provider groq --second-provider openrouter   # dry run: plan + report
+    uv run align_gold_categories.py               # dry run: plan + report (Nemotron + Poolside Laguna on OpenRouter)
     uv run align_gold_categories.py --apply       # same, then write
     uv run align_gold_categories.py --apply --plan data/logs/align_gold_categories_<ts>.json
                                                   # write a saved plan, no model calls
@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import db
+import llm_match
 from llm_match import _PROVIDERS, _chunks
 from categorize import _parse_json
 
@@ -86,10 +87,18 @@ def build_prompt(batch: list[tuple[str, dict]], names: dict) -> tuple[str, dict]
     return "\n".join(lines), keys
 
 
-def decide(golds: dict, names: dict, provider: str) -> dict[str, str]:
+def decide(golds: dict, names: dict, provider: str, model: str | None) -> dict[str, str]:
+    """{gold id: category id}. Each model's answers are saved after every
+    batch, so a run stopped by a quota picks up where it left off."""
+    if model:
+        setattr(llm_match, f"{provider.upper()}_MODEL", model)
+    used = model or getattr(llm_match, f"{provider.upper()}_MODEL", provider)
+    cache = LOG_DIR / f"align_gold_categories_picks_{provider}_{re.sub(r'[^a-z0-9.-]+', '_', used.lower())}.json"
+    saved: dict[str, str] = json.loads(cache.read_text()) if cache.exists() else {}
     call = _PROVIDERS[provider]
-    picks: dict[str, str] = {}
-    items = list(golds.items())
+    picks = {gid: cid for gid, cid in saved.items() if gid in golds}
+    items = [(gid, g) for gid, g in golds.items() if gid not in picks]
+    print(f"{provider} {used}: {len(picks)} already answered, {len(items)} to ask")
     for n, batch in enumerate(_chunks(items, CHUNK)):
         prompt, keys = build_prompt(batch, names)
         try:
@@ -99,7 +108,8 @@ def decide(golds: dict, names: dict, provider: str) -> dict[str, str]:
             continue
         for p, (gid, opts) in keys.items():
             if answer.get(p) in opts:
-                picks[gid] = opts[answer[p]]
+                picks[gid] = saved[gid] = opts[answer[p]]
+        cache.write_text(json.dumps(saved))
         print(f"  batch {n + 1}/{-(-len(items) // CHUNK)}: {len(picks)} decided")
     return picks
 
@@ -175,8 +185,10 @@ def apply(conn, entries: list[dict]) -> tuple[int, int]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", default="groq")
+    ap.add_argument("--provider", default="openrouter")
+    ap.add_argument("--model", default="nvidia/nemotron-3-super-120b-a12b:free")
     ap.add_argument("--second-provider", default="openrouter")
+    ap.add_argument("--second-model", default="poolside/laguna-s-2.1:free")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--plan", help="a saved plan JSON to apply (skips the model)")
     ap.add_argument("--limit", type=int)
@@ -193,7 +205,9 @@ def main() -> None:
             if args.limit:
                 golds = dict(list(golds.items())[: args.limit])
             print(f"{len(golds)} gold product(s) with listings in different subcategories")
-            entries = plan(golds, decide(golds, names, args.provider), decide(golds, names, args.second_provider), names)
+            first = decide(golds, names, args.provider, args.model)
+            second = decide(golds, names, args.second_provider, args.second_model)
+            entries = plan(golds, first, second, names)
             (LOG_DIR / f"align_gold_categories_{stamp}.json").write_text(json.dumps(entries, ensure_ascii=False))
         print(f"report: {report(entries, names, stamp)}")
         print(dict(Counter(e["kind"] for e in entries)))
