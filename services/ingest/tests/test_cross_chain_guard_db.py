@@ -159,3 +159,24 @@ def test_recheck_skips_what_a_person_approved(w):
     gold2, _ = _seed_bad(w, " 2")
     w.c.execute("insert into quality_reviews (layer, product_id, verdict) values ('gold', %s, 'ok')", (gold2,))
     assert [e["gold_product_id"] for e in recheck_merges(w.c, apply=False)] == []
+
+
+def test_store_brand_never_shares_gold_with_another_chain(w):
+    # 2026-10-10: Spar's DE LUKS banichki had joined Ramstore's own "ДЕ ЛУКС"
+    deluks = w.s.brand("Делукс", "Deluks", private_label_chain_id=w.chains["spar"])
+    bgp.load_brand_families(w.c)
+    a = w.gold("spar", "BANIЧKI SO PRAZ DE LUKS", deluks)
+    b = w.gold("ramstore", "ДЕ ЛУКС БАНИЧКА СО ПРАЗ", None)
+    assert not w.merged(a, b)
+    items = [w.item("spar", "BANIЧKI SO PRAZ DE LUKS", deluks), w.item("ramstore", "ДЕ ЛУКС БАНИЧКА СО ПРАЗ", None)]
+    assert sorted(len(g) for g in compatible_groups(items)) == [1, 1]
+
+
+def test_store_brand_cleared_from_other_chains(w):
+    # "VITA" is KAM's Вита and also Spar's "JUNIOR VITA" crayons
+    vita = w.s.brand("Вита", "Vita", private_label_chain_id=w.chains["kam"])
+    kam = w.s.silver(w.chains["kam"], "ПРОСО ВИТА 400 ГР", brand_id=vita)
+    spar = w.s.silver(w.chains["spar"], "DRVENI BOICI JUNIOR VITA", brand_id=vita)
+    assert bgp.drop_foreign_store_brands(w.c) == 1
+    brands = dict(w.c.execute("select id::text, brand_id::text from silver_products where id = any(%s::uuid[])", ([kam, spar],)).fetchall())
+    assert brands == {kam: vita, spar: None}

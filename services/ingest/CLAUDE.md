@@ -251,7 +251,11 @@ keys live in `.env` (ask before adding one).
   brand. A generic descriptor ("ИНСТАНТ") isn't a line.
 - **Store brands**: `brands.private_label_chain_id`, manufacturer left NULL.
   Only the chain's own statements count as evidence, never "sold at one
-  chain only".
+  chain only" (KAM's list: kam.com.mk/nasi-marki.nspx, names in a JSON blob
+  in the HTML). A store brand stays at its chain: `sync` first clears it from
+  other chains' listings (`drop_foreign_store_brands()`, since an alias like
+  "VITA" also hits Spar's "JUNIOR VITA"), and gold never puts it beside
+  another chain's listing (`_store_brand_conflict()`). Check `b14b`.
 - **Judge a brand from its products, never its name alone.** Name-only
   checks flagged real brands (DET, Kotanyi) as junk; brands with a website or
   logo are never removed automatically (user rule). A whole brand flagged as
@@ -390,7 +394,7 @@ Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 only). The merge-review page was removed 2026-09-30, so these queues have no
 UI; the API (`/admin/merge-candidates`) and table are kept.
 
-**`quality_checks.py`**: the daily read-only report (27 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (28 checks: `c` categories,
 `b` brands, `s` silver, `g` gold). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.

@@ -501,6 +501,10 @@ _BRAND_FAMILY: dict[str, str] = {}
 _BRAND_NAMES: dict[str, tuple[str, ...]] = {}
 # brand ids whose name is their manufacturer's (see variant_guard.brands_conflict)
 _MAKER_LEVEL: set[str] = set()
+# store brand id -> its chain id: sold at that chain only, so a gold product
+# holding one never takes another chain's listing (2026-10-10: Spar's DE LUKS
+# banichki had joined Ramstore's own "ДЕ ЛУКС", Vero's "МУСАКА ВЕРО" Ramstore's)
+_STORE_BRAND: dict[str, str] = {}
 
 
 # category id -> its department (main category). multi-chain-merge blocks on
@@ -527,6 +531,9 @@ def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
     _BRAND_NAMES.clear()
     _MAKER_LEVEL.clear()
+    _STORE_BRAND.clear()
+    for bid, chain in conn.execute("select id::text, private_label_chain_id::text from brands where private_label_chain_id is not null"):
+        _STORE_BRAND[bid] = chain
     for bid, fam, names, maker_names in conn.execute(
         """select b.id::text, coalesce(b.manufacturer_id, b.id)::text,
                   array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
@@ -601,11 +608,26 @@ def _listing(i: SilverItem) -> variant_guard.Listing:
                                   _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else (), i.brand_id in _MAKER_LEVEL)
 
 
+def _store_chain(items) -> str | None:
+    """The chain whose store brand one of `items` carries, if any."""
+    return next((_STORE_BRAND[i.brand_id] for i in items if i.brand_id in _STORE_BRAND), None)
+
+
+def _store_brand_conflict(items) -> bool:
+    own = _store_chain(items)
+    return own is not None and any(i.chain_id != own for i in items)
+
+
 def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
     """Split one same-family, same-size group on what differs ACROSS chains:
-    two different brands neither listing names (brand-line rule), then
+    a store brand never shares a product with another chain, then two
+    different brands neither listing names (brand-line rule), then
     conflicting variant words (variant_guard). Unbranded rows ride with the
     biggest group."""
+    own = _store_chain(items)
+    if own is not None and any(i.chain_id != own for i in items):
+        parts = [[i for i in items if i.chain_id == own], [i for i in items if i.chain_id != own]]
+        return [g for part in parts for g in _split_cross_chain(part)]
     idx = variant_guard.split_cross_chain([_listing(i) for i in items])
     return [[items[k] for k in grp] for grp in idx]
 
@@ -763,6 +785,8 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
     if len(families) > 1:
         return False
+    if _store_brand_conflict([*members, *items]):
+        return False
     # across chains: two brands neither listing names, and conflicting variant
     # words (грашок vs грав), are different products (variant_guard)
     return not any(variant_guard.brands_conflict(_listing(m), _listing(i)) or
@@ -891,9 +915,25 @@ def blind_create(conn, items: list[SilverItem]) -> int:
     return n
 
 
+def drop_foreign_store_brands(conn) -> int:
+    """A store brand is sold at its own chain only. A brand alias can't know
+    that ("VITA" is KAM's Вита and also Spar's "JUNIOR VITA" crayons), so
+    clear it from other chains' listings before they reach gold. One
+    statement covers every path that sets a brand (silver build, backfills,
+    offline import)."""
+    n = conn.execute(
+        """update silver_products s set brand_id = null, brand_status = 'undetermined'
+           from brands b where b.id = s.brand_id and b.private_label_chain_id is not null
+             and s.chain_id <> b.private_label_chain_id""").rowcount
+    conn.commit()
+    return n
+
+
 def sync(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
+        if not dry_run and (n := drop_foreign_store_brands(conn)):
+            print(f"cleared a store brand from {n} other-chain listing(s)")
         load_brand_families(conn)
         items = unmatched_silver_products(conn, like, limit)
         print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched")

@@ -203,6 +203,14 @@ def test_b14_private_label_with_maker(conn, seed):
     assert ids(qc.b14_private_label_with_maker(conn)) == {bad}
 
 
+def test_b14b_store_brand_elsewhere(conn, seed):
+    kam, spar = seed.chain("kam"), seed.chain("spar")
+    vita = seed.brand("Вита", "Vita", private_label_chain_id=kam)
+    seed.silver(kam, "ПРОСО ВИТА 400 ГР", brand_id=vita)
+    bad = seed.silver(spar, "DRVENI BOICI JUNIOR VITA", brand_id=vita)
+    assert ids(qc.b14b_store_brand_elsewhere(conn)) == {bad}
+
+
 def test_b15_shared_website(conn, seed):
     m1, m2 = seed.manufacturer("Danone"), seed.manufacturer("Zott")
     seed.brand("Активиа", "Activia", website_url="https://www.danone.com/", manufacturer_id=m1)
@@ -390,7 +398,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 27
+    assert len(results) == 28
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1

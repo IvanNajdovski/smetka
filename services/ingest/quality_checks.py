@@ -357,6 +357,23 @@ def b14_private_label_with_maker(conn):
     return _result(rows)
 
 
+@check("b14b_store_brand_elsewhere", "brands", "listing at another chain carrying a chain's store brand",
+       needs=("brands", "silver_products"))
+def b14b_store_brand_elsewhere(conn):
+    # build_gold_products.drop_foreign_store_brands() clears these before
+    # each gold sync; a count here means a brand alias keeps re-adding them
+    rows = _rows(conn, """
+        select s.id, b.canonical_name as brand, own.slug as store_brand_of, ch.slug as chain, s.raw_string
+        from silver_products s
+        join brands b on b.id = s.brand_id
+        join chains own on own.id = b.private_label_chain_id
+        join chains ch on ch.id = s.chain_id
+        where s.chain_id <> b.private_label_chain_id
+        order by b.canonical_name, ch.slug, s.raw_string
+    """)
+    return _result(rows)
+
+
 @check("b15_shared_website", "brands", "same website_url on brands from different manufacturers", needs=("brands",))
 def b15_shared_website(conn):
     rows = _rows(conn, """
