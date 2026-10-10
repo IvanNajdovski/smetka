@@ -647,17 +647,30 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
 
 # Loose goods sold by the kg are written three ways: "1КГ" (Ramstore, 1000 g),
 # "КГ"/"REFUS" (Vero, Spar: 1000 g via parse_size) and nothing at all (KAM's
-# "ЈАБОЛКО ГАЛА", 39 ден/kg). So for an UNBRANDED product "no size" counts
-# as 1 kg (2026-10-09). The model still judges the raw listings, and
-# split_bad_gold_groups.py catches a by-the-piece item by its price.
+# "ЈАБОЛКО ГАЛА", 39 ден/kg). So an UNBRANDED product with no size counts as
+# 1 kg (2026-10-09), but only beside a real 1 kg listing: an unbranded
+# candle or brush still meets a branded one with no size (_size_keys). The
+# model still judges the raw listings, and split_bad_gold_groups.py catches
+# a by-the-piece item by its price.
 _KG_KEY = ("weight", 1, 1000.0, "g")
 
 
+def _loose(item: SilverItem) -> bool:
+    return item.size_value is None and item.unit_type is None and item.brand_id is None
+
+
 def _size_key(item: SilverItem) -> tuple:
-    if item.size_value is None and item.unit_type is None and item.brand_id is None:
-        return _KG_KEY
     size = round(float(item.size_value), 1) if item.size_value is not None else None
     return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+
+
+def _size_keys(items: list[SilverItem]) -> list[tuple]:
+    """_size_key of each item, with loose items counted as 1 kg when another
+    item in the same set really is 1 kg."""
+    keys = [_size_key(i) for i in items]
+    if any(k == _KG_KEY for k in keys):
+        keys = [_KG_KEY if _loose(i) else k for i, k in zip(items, keys)]
+    return keys
 
 
 def _bs_key(text: str) -> str:
@@ -673,8 +686,8 @@ def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
     and at most one brand family; an unbranded member joins the one branded
     group of its size, if there is exactly one."""
     by_size: dict[tuple, list[SilverItem]] = defaultdict(list)
-    for item in items:
-        by_size[_size_key(item)].append(item)
+    for item, key in zip(items, _size_keys(items)):
+        by_size[key].append(item)
     groups: list[list[SilverItem]] = []
     for size_items in by_size.values():
         by_brand: dict[str | None, list[SilverItem]] = defaultdict(list)
@@ -745,8 +758,7 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     # a chain already in the product only joins again with the same listing
     if any(m.chain_id == i.chain_id and not _same_listing(m.raw_string, i.raw_string) for m in members for i in items):
         return False
-    keys = {_size_key(m) for m in members} or {_size_key(probe)}
-    if len(keys) > 1 or any(_size_key(i) not in keys for i in items):
+    if len(set(_size_keys([*(members or [probe]), *items]))) > 1:
         return False
     families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
     if len(families) > 1:

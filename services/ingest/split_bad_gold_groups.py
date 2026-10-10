@@ -1,5 +1,5 @@
 """Split bad gold groups (2026-09-30): for each gold product whose members
-mix brand families, sizes or categories, have a cross-chain price spread
+mix brand families, sizes or departments, have a cross-chain price spread
 above 2x, or form a catch-all bucket of 7+ rows, keep the majority part
 (single packs preferred) and unlink the rest so the next sync re-matches
 them. Dry run writes data/logs/split_bad_gold_groups_dryrun.json.
@@ -21,8 +21,14 @@ with db.connect() as c:
       with px as (select distinct on (silver_product_id) silver_product_id sid, coalesce(regular_price, price) p
                   from price_observations where silver_product_id in (select silver_product_id from silver_products_gold_product)
                   order by silver_product_id, observed_on desc)
-      select l.id, l.gold_product_id, s.id, (select coalesce(b.manufacturer_id, b.id) from brands b where b.id=s.brand_id), (s.size_value, s.size_unit, s.package_size)::text, s.category_id,
-             case when px.p > 5 then px.p end, ch.name, s.raw_string, gp.canonical_name
+      select l.id, l.gold_product_id, s.id, (select coalesce(b.manufacturer_id, b.id) from brands b where b.id=s.brand_id),
+             (s.size_value, s.size_unit, s.package_size)::text,
+             -- the department, not the subcategory: multi-chain-merge blocks
+             -- by department because chains file one product in sibling
+             -- subcategories; gold keeps the majority category
+             (select coalesce(cat.parent_id, cat.id) from categories cat where cat.id = s.category_id),
+             case when px.p > 5 then px.p end, ch.name, s.raw_string, gp.canonical_name,
+             s.size_value is null and s.unit_type is null
       from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id
       join chains ch on ch.id=s.chain_id join gold_products gp on gp.id=l.gold_product_id
       left join px on px.sid=s.id
@@ -34,6 +40,16 @@ with db.connect() as c:
         and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')""").fetchall()
     groups = collections.defaultdict(list)
     for r in rows: groups[r[1]].append(r)
+    # goods sold by weight: a listing with no size counts as 1 kg beside a real
+    # 1 kg one (KAM's "ДОМАТ" vs Vero's "ДОМАТ КГ", Vero's "КАШКАВАЛ ...
+    # ВАКУМ" vs Ramstore's "... КГ"). Looser than build_gold_products.
+    # _size_keys (unbranded only) on purpose: these merges already exist and
+    # the bare-КГ backfill (2026-10-09) gave only one side its 1000 g; the
+    # price check below still catches a piece priced against a kg
+    KG = "(1000.000,g,1)"
+    for g, ms in groups.items():
+        if any(m[4] == KG for m in ms):
+            groups[g] = [(*m[:4], KG, *m[5:]) if m[10] else m for m in ms]
 
     detach, report, reasons = [], [], collections.Counter()
     for g, ms in groups.items():

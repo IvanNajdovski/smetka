@@ -367,10 +367,15 @@ Every merge goes through deterministic guards, whatever the model said:
   brands of one family conflict unless one listing names the other, with
   maker-named brands exempt). Add a variant member only for a real
   conflicting pair, and run `tests/test_variant_guard.py`.
-- **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_key()` counts an
-  unbranded product with no size as 1 kg, so KAM's unit-less produce meets
-  the others; the multi-chain prompt tells the model these spellings are
-  one product.
+- **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_keys()` counts an
+  unbranded product with no size as 1 kg when a real 1 kg listing is beside
+  it, so KAM's unit-less produce meets the others while an unbranded candle
+  still meets a branded sizeless one; the multi-chain prompt tells the model
+  these spellings are one product.
+- **`split_bad_gold_groups.py` must follow the merge rules**: it compares
+  departments (not subcategories) and lets any sizeless listing sit beside
+  1 kg. When it used subcategories it unlinked 2,496 of one day's
+  department-level merges; change both together.
 - **Category after a merge**: `recompute_gold_attributes()` takes the
   members' most common category (ties keep the current one); brand still
   needs every member to agree.
