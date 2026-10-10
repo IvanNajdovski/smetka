@@ -9,6 +9,7 @@ import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js
 import { HealthModule } from './modules/health/health.module.js';
 import { IngestSchedulerModule } from './modules/ingest-scheduler/ingest-scheduler.module.js';
 import { MergeReviewModule } from './modules/merge-review/merge-review.module.js';
+import { ReviewQueueModule } from './modules/review-queue/review-queue.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 
@@ -24,6 +25,7 @@ import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
     CatalogAdminModule,
     CategoryReviewModule,
     QualityReviewModule,
+    ReviewQueueModule,
     ChainsAdminModule,
   ],
 })

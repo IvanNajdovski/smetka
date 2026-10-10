@@ -4,7 +4,7 @@
 
 Next.js (App Router): the marketing page (`src/app/page.tsx`), login and
 sign-up against `services/api`'s auth module, and the `/admin` pages
-(catalog, brands, manufacturers, chains, quality review). Tailwind v4 with
+(to review, catalog, brands, manufacturers, chains, quality review). Tailwind v4 with
 CSS-first config in `src/app/globals.css`; colors only through the tokens in
 `.claude/rules/theming.md`. Component layout and hook order:
 `.claude/rules/ui-components.md`. Both follow the sibling preprop project's

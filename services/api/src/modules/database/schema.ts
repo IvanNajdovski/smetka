@@ -813,6 +813,25 @@ export const categoryReviewCandidates = pgTable(
   ],
 );
 
+// The models' answer for a gold product whose silver members sit in
+// different subcategories, written by services/ingest/align_gold_categories.py
+// when it can't settle the product itself (the two models disagree, they go
+// against a clear majority, or pick a gift-set category for a plain
+// product). The conflict itself is live (members' categories); this only
+// adds the suggestion and why it wasn't applied. /admin/to-review reads it.
+export const goldCategoryHints = pgTable('gold_category_hints', {
+  goldProductId: uuid('gold_product_id')
+    .primaryKey()
+    .references(() => goldProducts.id, { onDelete: 'cascade' }),
+  suggestedCategoryId: uuid('suggested_category_id').references(() => categories.id),
+  secondCategoryId: uuid('second_category_id').references(() => categories.id),
+  reason: varchar('reason', { length: 40 }).notNull(),
+  ...createdAt,
+}, (table) => [
+  index('gold_category_hints_suggested_category_id_idx').on(table.suggestedCategoryId),
+  index('gold_category_hints_second_category_id_idx').on(table.secondCategoryId),
+]);
+
 // an admin's spot-check verdict on one gold or silver product, from the
 // /admin/review page (added 2026-09-30). One row per product — a re-review
 // overwrites it. `layer` names the table productId points into (no real FK,

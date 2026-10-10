@@ -16,6 +16,9 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
           <span className="text-sm font-semibold text-foreground">{title}</span>
         </div>
         <nav className="flex items-center gap-4 text-sm">
+          <Link href="/admin/to-review" className="text-slate hover:text-foreground">
+            To review
+          </Link>
           <Link href="/admin/review" className="text-slate hover:text-foreground">
             Quality review
           </Link>

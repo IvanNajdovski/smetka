@@ -76,7 +76,7 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 `categories`/`categoryAliases`, `brands`/`brandAliases`, `manufacturers`,
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),
 `goldProducts`, `silverProductsGoldProduct`, `goldMergeCandidates`/
-`goldMergeCandidateMembers`, `categoryReviewCandidates`, `qualityReviews`,
+`goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
 `notificationLog`. What each column means is commented in `schema.ts`; how
 the data gets there is `services/ingest/CLAUDE.md`.
@@ -200,6 +200,23 @@ Random spot-check samples instead of queues: `GET gold?mode=random|low_confidenc
 reviewed items never come back), `POST silver/:id/category`. Out-of-scope
 departments are excluded. A gold product follows a silver category change
 only when all its members agree.
+
+### To review (`review-queue`, `/admin/to-review`)
+
+Queues of decisions `services/ingest` left for a person, each with a count
+(`GET counts`):
+- `GET categories` / `POST categories/:goldProductId {categoryId}`: gold
+  products whose silver members sit in different subcategories (live query),
+  with the models' pick from `gold_category_hints` when
+  `align_gold_categories.py` couldn't settle it; those come first. Settling
+  moves every member and the gold product and drops the hint.
+- `GET english-names` / `POST english-names/:id {canonicalNameEn?}`: rows
+  with `canonical_name_en_review` set, gold-linked first. Settling keeps or
+  replaces the name, clears the flag and sets confidence 1.
+- Brands: the count only; the page samples them through Quality review's
+  `undetermined_brand` mode.
+Both lists are `limit`/`offset` paged. `SECOND` is a reserved word in
+Postgres: don't use it as a column alias.
 
 ### Merge review and category review (no web page)
 

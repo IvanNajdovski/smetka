@@ -220,6 +220,12 @@ keys live in `.env` (ask before adding one).
   work around it.
 - Fixing categories:
   - `backfill_silver_categories.py` fills NULL `category_id`.
+  - `align_gold_categories.py`: gold products whose listings sit in
+    different subcategories. Two models pick one of the listings' own
+    categories; it writes only when both agree and don't overrule a clear
+    majority, never a "Сет -" category for a plain product. The rest get a
+    `gold_category_hints` row and wait in `/admin/to-review`. Dry run
+    first; `--apply --plan <json>` writes a saved plan without model calls.
   - `move_products.py --to ... --name/--like` for hand corrections; it moves
     the linked gold product when all its members agree. Fixing silver alone
     leaves gold behind.
