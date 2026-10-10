@@ -521,11 +521,21 @@ def g23_mixed_brand_family(conn):
     return _result(_rows(conn, _members_sql("count(distinct coalesce(b.manufacturer_id, s.brand_id)) > 1")))
 
 
+_SIZE_KEY = ("concat_ws('|', coalesce(s.size_value::text, '-'), coalesce(s.size_unit, '-'),"
+             " coalesce(s.unit_type::text, '-'), s.package_size)")
+_SIZELESS = "(s.size_value is null and s.unit_type is null)"
+_ONE_KG = "(s.size_value = 1000 and s.size_unit = 'g' and coalesce(s.package_size, 1) = 1)"
+
+
 @check("g24_mixed_size", "gold", "members with different size, unit type or pack count")
 def g24_mixed_size(conn):
+    # a listing with no size beside 1 kg is goods sold by weight (KAM's
+    # "ДОМАТ" vs Vero's "ДОМАТ КГ"), not a mix: same rule as
+    # split_bad_gold_groups.py
     return _result(_rows(conn, _members_sql(
-        "count(distinct concat_ws('|', coalesce(s.size_value::text, '-'), coalesce(s.size_unit, '-'),"
-        " coalesce(s.unit_type::text, '-'), s.package_size)) > 1"
+        f"count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) > 1"
+        f" or (bool_or({_SIZELESS}) and count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) = 1"
+        f"     and not bool_and({_ONE_KG}) filter (where not {_SIZELESS}))"
     )))
 
 

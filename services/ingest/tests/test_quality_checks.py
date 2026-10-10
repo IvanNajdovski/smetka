@@ -322,7 +322,12 @@ def test_g24_mixed_size(conn, seed):
                                          seed.silver(kam, "C 250Г", size_value=250, **w)])
     seed.gold("Ок", [seed.silver(vero, "D 250Г", size_value=250, **w),
                      seed.silver(kam, "D 250ГР", size_value=250, **w)])
-    assert ids(qc.g24_mixed_size(conn)) == {size, pack, null_vs_set}
+    # sold by weight: no size beside 1 kg is not a mix, beside 500 g it is
+    seed.gold("Домат", [seed.silver(vero, "ДОМАТ КГ", size_value=1000, package_size=1, **w),
+                        seed.silver(kam, "ДОМАТ")])
+    half = seed.gold("Сирење", [seed.silver(vero, "СИРЕЊЕ 500Г", size_value=500, package_size=1, **w),
+                                seed.silver(kam, "СИРЕЊЕ")])
+    assert ids(qc.g24_mixed_size(conn)) == {size, pack, null_vs_set, half}
 
 
 def test_g25_same_chain_variants(conn, seed):
