@@ -84,7 +84,9 @@ fetched that day.
   bulk-loads through a temp table with `COPY`, then one upsert on
   `(store_id, raw_string, observed_on)`. It **commits after each chain/day**
   so a long run is visible and survives a crash. KAM's pdfplumber pass makes
-  a full day CPU-bound (~15 min).
+  a full day CPU-bound (~15 min). The upsert also sets `silver_product_id`
+  from silver's `(chain, raw_string)`; silver builds link only the days that
+  exist when a row is built.
 - `price_observations.store_id` is NOT NULL: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts
@@ -324,9 +326,11 @@ and `build_catalog.build_canonical_name()`.
   opinion must be a different model family: Groq and Workers both serve
   gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
-  multipacks ("5+1 ГРАТИС", "18Г 8/1"). A bare "КГ" (no number: "ДОМАТ
-  КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g, the same as Ramstore's "1КГ"; a name with no unit stays
-  without a size (it may be sold by the piece). Percentages and cm dimensions are
+  multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД").
+  A bare "КГ" (no number: "ДОМАТ КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g,
+  the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
+  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml);
+  "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 

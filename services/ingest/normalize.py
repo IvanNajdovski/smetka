@@ -169,10 +169,15 @@ def _promo_pack_count(raw_string: str) -> int | None:
 # "Ф50+50МЛ", "SPF50+50ML": an SPF mark glued to the size; spaced out so the
 # "+" reads as a mark, not a bonus pack (100 ml)
 _SPF_RE = re.compile(r"((?:SPF|СПФ|[FФ])\s?\d{1,2})\+(?=\d)", re.IGNORECASE)
+# Zito runs a lowercase unit straight into the next word ("80грКРОМИД",
+# "750млВРАНЕЦ"), so the unit's \b never matches: 227 silver rows had no
+# size. A lowercase unit before an uppercase letter is a word break.
+_UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кгр|кг|гр|г|мл|лит|л|ком)(?=[А-ЯЀ-ЏA-Z])")
 
 
 def parse_size(raw_string: str) -> ParsedSize | None:
     raw_string = _SPF_RE.sub(r"\1+ ", raw_string)
+    raw_string = _UNIT_RUN_ON_RE.sub(r"\1 ", raw_string)
     m = _MULTIPACK_RE.search(raw_string)
     if m:
         qty, each, unit = m.groups()
