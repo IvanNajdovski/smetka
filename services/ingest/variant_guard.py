@@ -89,6 +89,10 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # the only evidence when the brand column is empty. Only lines seen
     # conflicting in real data go here; the brand-line rule covers the rest.
     "product-line": [("лајф", "life"), ("фемили", "фамили", "family")],
+    # paper goods of one brand, scent and pack (Violeta camomile 10/1 3-ply
+    # toilet paper vs tissues, 2026-10-10)
+    "paper-type": [("тоалетн", "toalet"), ("марамчињ", "марамиц", "марамц", "maramcin", "maramic"),
+                   ("брисач", "brisac"), ("салфет", "салвет", "salfet", "salvet")],
     # Gliss Total Repair vs Ultimate Repair (2026-10-10)
     "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate")],
 }

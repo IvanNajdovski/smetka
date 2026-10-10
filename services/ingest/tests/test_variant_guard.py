@@ -158,6 +158,7 @@ def test_same_variant_is_not_a_conflict(a, b):
     ("ВОДА ГАЗИРАНА", "ВОДА НЕГАЗИРАНА"),
     ("ЧОКОЛАДО ТЕМНО", "ЧОКОЛАДО МЛЕЧНО"),
     ("ГЛИСС ШАМПОН 400МЛ ТОТАЛ РИПЕР", "ШAMPON GLIS 400ML ULTIMEJT RIPER"),
+    ("ВИОЛЕТА ТОАЛЕТНА ХАРТИЈА КАМИЛИЦА 3СЛ. 10/1", "МАРАМЧИЊА ВИОЛЕТА КАМИЛИЦА 10/1 3СЛ"),
     # Ledena vs chocolate-raspberry Bananica: the Ledena side named no
     # flavour the other lacked, so it read as a shortened listing (2026-10-09)
     ("СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР", "ЧOKOLADNA BANANICA 30GR ЧOKO+MALIN ШTARK"),
