@@ -159,6 +159,7 @@ def test_same_variant_is_not_a_conflict(a, b):
     ("ЧОКОЛАДО ТЕМНО", "ЧОКОЛАДО МЛЕЧНО"),
     ("ГЛИСС ШАМПОН 400МЛ ТОТАЛ РИПЕР", "ШAMPON GLIS 400ML ULTIMEJT RIPER"),
     ("ВИОЛЕТА ТОАЛЕТНА ХАРТИЈА КАМИЛИЦА 3СЛ. 10/1", "МАРАМЧИЊА ВИОЛЕТА КАМИЛИЦА 10/1 3СЛ"),
+    ("ДУНИ САЛВЕТИ ТИСЈУ 24Х24СМ 3СЛ, 20/1 ГЛАМУР", "САЛФЕТИ ДУНИ ТИСЈУ ГЛАМУР 33Х33 3СЛ. 20/1"),
     # Ledena vs chocolate-raspberry Bananica: the Ledena side named no
     # flavour the other lacked, so it read as a shortened listing (2026-10-09)
     ("СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР", "ЧOKOLADNA BANANICA 30GR ЧOKO+MALIN ШTARK"),
@@ -181,3 +182,16 @@ def test_is_maker_level():
     assert vg.is_maker_level(["Подравка", "Podravka"], ["Podravka"])
     assert not vg.is_maker_level(["Долчела", "Dolcela"], ["Podravka"])
     assert not vg.is_maker_level(["Brand"], [None])
+
+
+@pytest.mark.parametrize("a,b", [
+    ("НАВЛАКА ЗА ДАСКА ЗА ПЕГЛАЊЕ 50х140", "КОЛОМБО ПЛАТНО ЗА ДАСКА ЗА ПЕГЛАЊЕ 50*140 ЦМ"),
+    ("ПЕШКИР 140X70", "ПЕШКИР 70x140 ЦМ"),                    # order
+    ("САЛФЕТИ 33Х33 20/1", "САЛФЕТИ 20/1"),                   # one side gives none
+    ("ЧОКОЛАДО 6X15ГР", "ЧОКОЛАДО 8X15ГР"),                    # multipacks are not dimensions
+    ("ГЕВРЕК 4х110гр", "ГЕВРЕК 5х110гр"),
+    ("ПИВО 6x0.5L", "ПИВО 4x0.5L"),
+    ("СЕТ ВЛАЖНИ МАРАМЧИЊА БЕКУТАН АКВА 3Х48/1", "БЕКУТАН ВЛАЖНИ МАРАМЧИЊА АКВА 48/1*3"),
+])
+def test_dimensions_not_a_conflict(a, b):
+    assert not vg.variant_conflict(a, b)

@@ -115,6 +115,25 @@ def percent_values(raw: str) -> frozenset[int]:
     return frozenset(round(float(m.replace(",", ".")) * 100) for m in _PERCENT.findall(raw))
 
 
+# W x H sizes: Duni napkins 24Х24СМ vs 33Х33 are different products
+# (2026-10-10). Not a multipack ("6X15ГР", "4х110гр", "6x0.5L"): a weight,
+# volume or count unit after the second number rules it out, and so does a
+# "/" on either side (wipes "3Х48/1", "48/1*3"). Order doesn't
+# matter (50x140 = 140x50); listings conflict only when both give sizes and
+# none is shared.
+_DIMENSION = re.compile(
+    r"(?<![\d.,/])(\d{1,3}(?:[.,]\d)?)\s*[xXхХ*]\s*(\d{1,3}(?:[.,]\d)?)(?![\d.,/])"
+    r"(?!\s*(?:г|гр|грам|кг|мл|л|ком|пар|g|gr|kg|ml|l|kom|par|pcs)(?![a-zа-ш]))", re.I)
+
+
+def dimension_values(raw: str) -> frozenset[int]:
+    out = set()
+    for a, b in _DIMENSION.findall(raw):
+        w, h = sorted(round(float(x.replace(",", ".")) * 10) for x in (a, b))
+        out.add(w * 100000 + h)
+    return frozenset(out)
+
+
 def variant_members(raw: str) -> dict[str, frozenset[int]]:
     """group -> indices of the members the listing names."""
     toks = tokens(raw)
@@ -122,6 +141,9 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
     pct = percent_values(raw)
     if pct:
         out["percent"] = pct
+    dim = dimension_values(raw)
+    if dim:
+        out["dimension"] = dim
     for g, members in GROUPS.items():
         hit = frozenset(i for i, stems in enumerate(members) if any(_stem_match(t, s) for t in toks for s in stems))
         if hit:
@@ -134,6 +156,9 @@ def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> li
     for g in a.keys() & b.keys():
         if g == "percent":
             if all(abs(x - y) >= _PERCENT_GAP for x in a[g] for y in b[g]):
+                out.append(g)
+        elif g == "dimension":
+            if not a[g] & b[g]:
                 out.append(g)
         elif a[g] - b[g] and b[g] - a[g]:
             out.append(g)
