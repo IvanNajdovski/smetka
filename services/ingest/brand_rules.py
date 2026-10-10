@@ -87,6 +87,22 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     # Bajadera liqueur is Badel's, the cappuccino Franck's (2026-09-30)
     ("Bajadera", r"ликер|liker", "Badel"),
     ("Bajadera", r"капучино|kapuчino|kapucino", "Frank"),
+    # "ВИВА" is Vivaks' juice and iced tea (vivaks.com.mk lists nothing
+    # else); Vileda's Viva ironing boards and drying racks, Aqua Viva water,
+    # Viva la Cucina ketchup and sauces and KAM's Vivaldi cheese (typed
+    # "ВИВАЛАДИ") say just "ВИВА" too (2026-10-10)
+    ("Viva", r"даска|daska|подлога за пегл|podloga za pegl|сушар|suшar|sušar", "Vileda"),
+    ("Viva", r"аква вива|akva viva", "Aqua Viva"),
+    ("Viva", r"^(?!.*(сок|sok|\+)).*(кечап|keчap|kečap|(?<!\w)(сос|sos)(?!\w)|кучина|kuчina|kučina)", "Viva la Cucina"),
+    ("Viva", r"вивалад|vivalad", "Vivaldi"),
+    # "КЕНДИ" is Kandit's Kandi chocolate; the egg dyes and cake gel are
+    # another maker's, KENDI NUT is Candy Nut (2026-10-10)
+    ("Candy", r"боја за ја|боја за јаца|boja za ja|гел во туб|gel vo tub", "Kendi (decor)"),
+    ("Candy", r"(?<!\w)(нут|nut)(?!\w)", "Candy Nut"),
+    ("Stella", r"артоа|artoa|artois", "Stella Artois"),
+    ("Link", r"линко|linko", "Linko"),
+    # Ülker's Çizi is crackers; the chicken parizer is another Čizi
+    ("Çizi", r"паризер|parizer", "Čizi (parizer)"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

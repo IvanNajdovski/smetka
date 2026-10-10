@@ -1,0 +1,32 @@
+# Brand pairs that look alike to b11_duplicate_brands (same key after
+# transliteration) but were checked and are different brands. One pair per
+# line, canonical names separated by " | ". b11 skips a group whose every
+# pair is listed here. Reviewed 2026-10-10 from each brand's listings.
+А-1 | А1
+Аја | Ајша
+Boni | Бони
+Дели | Делиш
+Дајмонд | Диамонд
+Ед | Жед
+Farma | Фарма
+Флерт | Флирт
+Франка | Франца
+Helo | Хело
+Херо | Херој
+Жи-Ва | Ива
+Изи | Чизи
+Јона | Јонча
+Xambo | Џамбо
+Крок | Сирок
+Kvin | Квин
+Линк | Линц
+Л.Л. | ЛЛ
+МК | МЦ
+М&Мс | ММС
+Момент | Момент Стокомак
+Ники | Ничи
+Ники | Нишки
+Ничи | Нишки
+Ломжа | Ома
+Софт | Софт Омекнувач
+Вики | Вици

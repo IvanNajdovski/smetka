@@ -158,6 +158,16 @@ def test_b11_duplicate_brands(conn, seed):
     assert res["count"] == 2
 
 
+def test_b11_skips_reviewed_distinct_pairs(conn, seed, monkeypatch):
+    # Ед (pads) and Жед look alike once Ж is dropped; a person checked them
+    seed.brand("Ед", "Ed")
+    seed.brand("Жед", "Žed")
+    monkeypatch.setattr(qc, "_distinct_brand_pairs", lambda: {frozenset({"Ед", "Жед"})})
+    assert qc.b11_duplicate_brands(conn)["count"] == 0
+    monkeypatch.setattr(qc, "_distinct_brand_pairs", lambda: set())
+    assert qc.b11_duplicate_brands(conn)["count"] == 1
+
+
 def test_b12_blocked_brand_names(conn, seed):
     blocked = seed.brand("Премиум", "Premium")
     one_char = seed.brand("М", "M")

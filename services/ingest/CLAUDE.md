@@ -256,6 +256,12 @@ keys live in `.env` (ask before adding one).
   (or 1 character long) is treated as not a brand. Append whenever a review
   removes a junk brand. About half the new brands from any run are junk
   (codes, flavours, nouns, product lines of existing brands): review them.
+- `data/distinct_brands.txt`: pairs that look alike to check b11 (Ед/Жед,
+  Вики/Вици) but were checked and are different brands. Add a pair only
+  after reading both brands' listings; a real duplicate gets merged instead.
+- `rebuild_silver_names.py` on a row whose brand was removed drops the
+  brand word and falls back to the raw text in capitals ("6x ЛЕБ ЗА
+  ХАМБУРГЕР 50g"): leave those names alone.
 - `silver_products.brand_status`: `matched` (brand set), `unbranded`
   (confirmed none; never re-asked), `undetermined` (not resolved yet).
 - **A product line is the brand**; its maker is `manufacturer_id` (Activia

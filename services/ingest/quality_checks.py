@@ -278,8 +278,21 @@ def b10_brand_names(conn):
     return _result(rows)
 
 
+_DISTINCT_BRANDS = Path(__file__).resolve().parent / "data" / "distinct_brands.txt"
+
+
+def _distinct_brand_pairs() -> set[frozenset]:
+    """Pairs a person checked and found to be different brands."""
+    if not _DISTINCT_BRANDS.exists():
+        return set()
+    return {frozenset(p.strip() for p in line.split("|"))
+            for line in _DISTINCT_BRANDS.read_text(encoding="utf-8").splitlines()
+            if "|" in line and not line.lstrip().startswith("#")}
+
+
 @check("b11_duplicate_brands", "brands", "brands whose names are equal after transliteration (count = groups)", needs=("brands",))
 def b11_duplicate_brands(conn):
+    distinct = _distinct_brand_pairs()
     by_key: dict[str, dict] = defaultdict(dict)
     for r in _rows(conn, "select id, canonical_name, canonical_name_en from brands order by canonical_name"):
         for name in (r["canonical_name"], r["canonical_name_en"]):
@@ -291,6 +304,9 @@ def b11_duplicate_brands(conn):
         ids = frozenset(brands)
         if len(ids) > 1 and ids not in seen:
             seen.add(ids)
+            names = sorted(b["canonical_name"] for b in brands.values())
+            if all(frozenset(pair) in distinct for pair in combinations(names, 2)):
+                continue
             rows.append({"key": key, "brands": list(brands.values())})
     return _result(rows)
 
