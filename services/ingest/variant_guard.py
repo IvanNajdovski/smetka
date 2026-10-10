@@ -89,6 +89,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # the only evidence when the brand column is empty. Only lines seen
     # conflicting in real data go here; the brand-line rule covers the rest.
     "product-line": [("лајф", "life"), ("фемили", "фамили", "family")],
+    # Gliss Total Repair vs Ultimate Repair (2026-10-10)
+    "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate")],
 }
 
 GROUPS: dict[str, list[tuple[str, ...]]] = {

@@ -157,6 +157,7 @@ def test_same_variant_is_not_a_conflict(a, b):
     ("ЈОГУРТ ЈАГОДА БАНАНА", "ЈОГУРТ ЈАГОДА МАЛИНА"),       # neither side a subset
     ("ВОДА ГАЗИРАНА", "ВОДА НЕГАЗИРАНА"),
     ("ЧОКОЛАДО ТЕМНО", "ЧОКОЛАДО МЛЕЧНО"),
+    ("ГЛИСС ШАМПОН 400МЛ ТОТАЛ РИПЕР", "ШAMPON GLIS 400ML ULTIMEJT RIPER"),
     # Ledena vs chocolate-raspberry Bananica: the Ledena side named no
     # flavour the other lacked, so it read as a shortened listing (2026-10-09)
     ("СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР", "ЧOKOLADNA BANANICA 30GR ЧOKO+MALIN ШTARK"),
