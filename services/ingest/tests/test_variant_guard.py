@@ -143,6 +143,8 @@ def test_milk_animal_and_percent_not_conflicts(a, b):
     ("ЧИПС ПАВЛАКА И КРОМИД", "ЧИПС КРОМИД"),                # a chain dropped a word
     ("ЛЕНОР ОРХИДЕА", "ОМЕКНУВАЧ ЛЕНОР ПЕРЛИ ГОЛД ОРХИД"),   # stem + extra words
     ("СОК ЈАГОДА БАНАНА", "СОК БАНАНА ЈАГОДА"),            # word order
+    ("ЧOKOLADNA BANANICA 30GR LEDENA ШTARK", "СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР"),
+    ("ЛЕДЕН ЧАЈ ПРАСКА 1.5Л", "ЧАЈ ПРАСКА 1.5Л"),            # a chain dropped "ледени"
 ])
 def test_same_variant_is_not_a_conflict(a, b):
     assert not vg.variant_conflict(a, b)
@@ -155,6 +157,13 @@ def test_same_variant_is_not_a_conflict(a, b):
     ("ЈОГУРТ ЈАГОДА БАНАНА", "ЈОГУРТ ЈАГОДА МАЛИНА"),       # neither side a subset
     ("ВОДА ГАЗИРАНА", "ВОДА НЕГАЗИРАНА"),
     ("ЧОКОЛАДО ТЕМНО", "ЧОКОЛАДО МЛЕЧНО"),
+    ("ГЛИСС ШАМПОН 400МЛ ТОТАЛ РИПЕР", "ШAMPON GLIS 400ML ULTIMEJT RIPER"),
+    ("ВИОЛЕТА ТОАЛЕТНА ХАРТИЈА КАМИЛИЦА 3СЛ. 10/1", "МАРАМЧИЊА ВИОЛЕТА КАМИЛИЦА 10/1 3СЛ"),
+    ("ДУНИ САЛВЕТИ ТИСЈУ 24Х24СМ 3СЛ, 20/1 ГЛАМУР", "САЛФЕТИ ДУНИ ТИСЈУ ГЛАМУР 33Х33 3СЛ. 20/1"),
+    ("ЕНЕРГИЗЕР БАТЕРИИ АА 4/1", "BATERII ENERXAJZER PAUER AAA LR03 4/1."),
+    # Ledena vs chocolate-raspberry Bananica: the Ledena side named no
+    # flavour the other lacked, so it read as a shortened listing (2026-10-09)
+    ("СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР", "ЧOKOLADNA BANANICA 30GR ЧOKO+MALIN ШTARK"),
 ])
 def test_different_variants_conflict(a, b):
     assert vg.variant_conflict(a, b)
@@ -174,3 +183,17 @@ def test_is_maker_level():
     assert vg.is_maker_level(["Подравка", "Podravka"], ["Podravka"])
     assert not vg.is_maker_level(["Долчела", "Dolcela"], ["Podravka"])
     assert not vg.is_maker_level(["Brand"], [None])
+
+
+@pytest.mark.parametrize("a,b", [
+    ("НАВЛАКА ЗА ДАСКА ЗА ПЕГЛАЊЕ 50х140", "КОЛОМБО ПЛАТНО ЗА ДАСКА ЗА ПЕГЛАЊЕ 50*140 ЦМ"),
+    ("ПЕШКИР 140X70", "ПЕШКИР 70x140 ЦМ"),                    # order
+    ("САЛФЕТИ 33Х33 20/1", "САЛФЕТИ 20/1"),                   # one side gives none
+    ("ЧОКОЛАДО 6X15ГР", "ЧОКОЛАДО 8X15ГР"),                    # multipacks are not dimensions
+    ("ГЕВРЕК 4х110гр", "ГЕВРЕК 5х110гр"),
+    ("ПИВО 6x0.5L", "ПИВО 4x0.5L"),
+    ("ВАРТА АЛКАЛНИ БАТЕРИИ ААА 4/1", "БАТЕРИЈА ВАРТА АЛКАЛНА 4/1 ААА"),
+    ("СЕТ ВЛАЖНИ МАРАМЧИЊА БЕКУТАН АКВА 3Х48/1", "БЕКУТАН ВЛАЖНИ МАРАМЧИЊА АКВА 48/1*3"),
+])
+def test_dimensions_not_a_conflict(a, b):
+    assert not vg.variant_conflict(a, b)

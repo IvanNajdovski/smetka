@@ -58,6 +58,16 @@ _UNIT_TO_TYPE = {
     "GR": ("weight", 1.0),
     "L": ("volume", 1000.0),
     "ML": ("volume", 1.0),
+    # 2026-10-10, ~220 in-scope rows had no size: KAM/Stokomak "1кгр",
+    # "0,5ЛИТ", Latin "22 KOM", Ramstore's mixed-script "300MЛ" (Latin M),
+    # and "370 ЦЦ" (cc = ml, cup capacity)
+    "КГР": ("weight", 1000.0),
+    "ЛИТ": ("volume", 1000.0),
+    "ЛТ": ("volume", 1000.0),
+    "KOM": ("count", 1.0),
+    "MЛ": ("volume", 1.0),
+    "МL": ("volume", 1.0),
+    "ЦЦ": ("volume", 1.0),
 }
 _UNIT_ALTERNATION = "|".join(sorted(_UNIT_TO_TYPE, key=len, reverse=True))
 
@@ -68,10 +78,25 @@ _MULTIPACK_RE = re.compile(
     re.IGNORECASE,
 )
 # plain "270ГР" / "75 ГР" / "190ГР." / "16,5 ГР" — not preceded by a "%" run
+# not mid-number, and not the bonus half of "250+50MЛ" (_BONUS_RE reads
+# those). A "+" with a space after it is an age or SPF mark ("SPF50+ 50ML",
+# "6+ 50МЛ"), not a bonus, so the plain size after it still counts.
 _PLAIN_RE = re.compile(
-    rf"(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
+    rf"(?<!\d)(?<!\d\+)(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
+# "500+250МЛ ГРАТИС", "400+100GR", "250+120+20ML", "5+1 ЛИТ": a bonus pack,
+# sized as its total (2026-10-10: these read as the bonus part alone, 250 ml).
+# Not after F/Ф: "Ф50+50МЛ" is SPF50+ and 50 ml
+_BONUS_RE = re.compile(
+    rf"(?<![\d.,FfФф])((?:\d+(?:[.,]\d+)?\+)+\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
+    re.IGNORECASE,
+)
+# a bare "КГ"/"KG" word with no number, or "РЕФУС"/"REFUS" (loose, sold by
+# weight: Spar's "DOMATI REFUS"): priced per kg (see parse_size). Not
+# a weight class ("16+кг", "(4-8)КГ" on diapers) or a code ("KG-6", "КГ - 03"
+# on slippers and hats); a "-50%" discount after it is fine
+_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?:КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -114,7 +139,10 @@ def _to_float_scaled(value_str: str, to_base: float) -> float:
 # "1,5Л 5+1 ГРАТИС" (six bottles) and "0,75Л 1/6" (a six-pack) — a pack of
 # the plain size, not the single bottle; without this the gold size guard
 # let the 6-pack join the single (2026-09-30: Maja, Izvorska)
-_PLUS_PACK_RE = re.compile(r"(?<![\d.,/])(\d{1,2})\s*\+\s*(\d{1,2})(?![\d%])")
+# "5+1", "4 + 1 ГРАТИС", "1+ 1": not "SPF50+ 50ML" / "6+ 50МЛ", where a
+# unit follows the second number (an age or SPF mark, then the size)
+_PLUS_PACK_RE = re.compile(
+    rf"(?<![\d.,/])(\d{{1,2}})\s*\+\s*(\d{{1,2}})(?![\d%])(?!\s*(?:{_UNIT_ALTERNATION})\b)", re.IGNORECASE)
 _ONE_OF_N_RE = re.compile(r"(?<![\d.,])1\s*/\s*(\d{1,2})(?!\d)")
 
 
@@ -138,13 +166,17 @@ def _promo_pack_count(raw_string: str) -> int | None:
     return None
 
 
+# "Ф50+50МЛ", "SPF50+50ML": an SPF mark glued to the size; spaced out so the
+# "+" reads as a mark, not a bonus pack (100 ml)
+_SPF_RE = re.compile(r"((?:SPF|СПФ|[FФ])\s?\d{1,2})\+(?=\d)", re.IGNORECASE)
 # Zito runs a lowercase unit straight into the next word ("80грКРОМИД",
 # "750млВРАНЕЦ"), so the unit's \b never matches: 227 silver rows had no
 # size. A lowercase unit before an uppercase letter is a word break.
-_UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кг|гр|г|мл|л|ком)(?=[А-ЯЀ-ЏA-Z])")
+_UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кгр|кг|гр|г|мл|лит|л|ком)(?=[А-ЯЀ-ЏA-Z])")
 
 
 def parse_size(raw_string: str) -> ParsedSize | None:
+    raw_string = _SPF_RE.sub(r"\1+ ", raw_string)
     raw_string = _UNIT_RUN_ON_RE.sub(r"\1 ", raw_string)
     m = _MULTIPACK_RE.search(raw_string)
     if m:
@@ -157,6 +189,16 @@ def parse_size(raw_string: str) -> ParsedSize | None:
             package_count=int(_to_float(qty)),
         )
 
+    m = _BONUS_RE.search(raw_string)
+    if m:
+        parts, unit = m.groups()
+        unit_type, to_base = _UNIT_TO_TYPE[unit.upper()]
+        return ParsedSize(
+            value=sum(_to_float_scaled(p, to_base) for p in parts.split("+")),
+            unit="count" if unit_type == "count" else ("g" if unit_type == "weight" else "ml"),
+            unit_type=unit_type,
+        )
+
     m = _PLAIN_RE.search(raw_string)
     if m:
         value, unit = m.groups()
@@ -167,6 +209,14 @@ def parse_size(raw_string: str) -> ParsedSize | None:
             unit_type=unit_type,
             package_count=_promo_pack_count(raw_string) if unit_type != "count" else None,
         )
+
+    # "ДОМАТ ЦРВЕН КГ", "ГАУДА ПАЛАДИН 48% КГ": sold by the kg, priced per
+    # kg. Ramstore writes "1КГ" for the same goods (1000 g above), so without
+    # this the size guard kept every chain's loose produce apart from
+    # Ramstore's (2026-10-09). Only an explicit КГ: a row with no unit at all
+    # may be sold by the piece.
+    if _BARE_KG_RE.search(raw_string):
+        return ParsedSize(value=1000.0, unit="g", unit_type="weight")
 
     m = _PACK_COUNT_RE.search(raw_string)
     if m:

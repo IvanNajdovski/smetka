@@ -158,6 +158,16 @@ def test_b11_duplicate_brands(conn, seed):
     assert res["count"] == 2
 
 
+def test_b11_skips_reviewed_distinct_pairs(conn, seed, monkeypatch):
+    # Ед (pads) and Жед look alike once Ж is dropped; a person checked them
+    seed.brand("Ед", "Ed")
+    seed.brand("Жед", "Žed")
+    monkeypatch.setattr(qc, "_distinct_brand_pairs", lambda: {frozenset({"Ед", "Жед"})})
+    assert qc.b11_duplicate_brands(conn)["count"] == 0
+    monkeypatch.setattr(qc, "_distinct_brand_pairs", lambda: set())
+    assert qc.b11_duplicate_brands(conn)["count"] == 1
+
+
 def test_b12_blocked_brand_names(conn, seed):
     blocked = seed.brand("Премиум", "Premium")
     one_char = seed.brand("М", "M")
@@ -201,6 +211,14 @@ def test_b14_private_label_with_maker(conn, seed):
     seed.brand("Лалин", "Lalin", private_label_chain_id=kam)
     seed.brand("Еурокрем", "Eurokrem", manufacturer_id=maker)
     assert ids(qc.b14_private_label_with_maker(conn)) == {bad}
+
+
+def test_b14b_store_brand_elsewhere(conn, seed):
+    kam, spar = seed.chain("kam"), seed.chain("spar")
+    vita = seed.brand("Вита", "Vita", private_label_chain_id=kam)
+    seed.silver(kam, "ПРОСО ВИТА 400 ГР", brand_id=vita)
+    bad = seed.silver(spar, "DRVENI BOICI JUNIOR VITA", brand_id=vita)
+    assert ids(qc.b14b_store_brand_elsewhere(conn)) == {bad}
 
 
 def test_b15_shared_website(conn, seed):
@@ -314,7 +332,12 @@ def test_g24_mixed_size(conn, seed):
                                          seed.silver(kam, "C 250Г", size_value=250, **w)])
     seed.gold("Ок", [seed.silver(vero, "D 250Г", size_value=250, **w),
                      seed.silver(kam, "D 250ГР", size_value=250, **w)])
-    assert ids(qc.g24_mixed_size(conn)) == {size, pack, null_vs_set}
+    # sold by weight: no size beside 1 kg is not a mix, beside 500 g it is
+    seed.gold("Домат", [seed.silver(vero, "ДОМАТ КГ", size_value=1000, package_size=1, **w),
+                        seed.silver(kam, "ДОМАТ")])
+    half = seed.gold("Сирење", [seed.silver(vero, "СИРЕЊЕ 500Г", size_value=500, package_size=1, **w),
+                                seed.silver(kam, "СИРЕЊЕ")])
+    assert ids(qc.g24_mixed_size(conn)) == {size, pack, null_vs_set, half}
 
 
 def test_g25_same_chain_variants(conn, seed):
@@ -382,6 +405,33 @@ def test_g27_gold_brand_mismatch(conn, seed):
     assert ids(qc.g27_gold_brand_mismatch(conn)) == {bad, unset}
 
 
+# --- prices -----------------------------------------------------------------
+
+def _price(conn, store, raw, silver=None, day="2026-10-10"):
+    conn.execute("""insert into price_observations (store_id, raw_string, price, is_promo, in_stock, observed_on, silver_product_id)
+                    values (%s, %s, 99, false, true, %s, %s)""", (store, raw, day, silver))
+
+
+def test_price_link_checks(conn, seed):
+    vero, kam, dm = seed.chain("vero"), seed.chain("kam"), seed.chain("dm_mk")
+    vs, ks, ds = seed.store(vero), seed.store(kam), seed.store(dm)
+    linked = seed.silver(vero, "ЛОСОС СВЕЖ")
+    unlinked = seed.silver(vero, "ПАСТРМКА")
+    kam_salmon = seed.silver(kam, "ЛОСОС СВЕЖ")
+    seed.silver(kam, "БЕЗ ЦЕНА")                       # no price row points to it
+    _price(conn, vs, "ЛОСОС СВЕЖ", linked)
+    _price(conn, vs, "ПАСТРМКА")                         # p28: silver exists, no link
+    _price(conn, ks, "ЛОСОС СВЕЖ", linked)               # p29: KAM price linked to Vero's row
+    _price(conn, vs, "НОВ ПРОИЗВОД")                     # p31: new product
+    _price(conn, ds, "DM ARTIKAL")                       # chain without silver: left out
+    assert [r["raw_string"] for r in qc.p28_unlinked_prices(conn)["examples"]] == ["ПАСТРМКА"]
+    assert [r["chain"] for r in qc.p29_wrong_price_link(conn)["examples"]] == ["kam"]
+    assert {r["raw_string"] for r in qc.p30_silver_without_prices(conn)["examples"]} == {"БЕЗ ЦЕНА", "ЛОСОС СВЕЖ", "ПАСТРМКА"}
+    waiting = qc.p31_waiting_for_silver(conn)
+    assert waiting["count"] == 1 and waiting["examples"][0]["chain"] == "vero"
+    assert unlinked and kam_salmon
+
+
 # --- runner ----------------------------------------------------------------
 
 def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
@@ -390,7 +440,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 27
+    assert len(results) == 32
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1

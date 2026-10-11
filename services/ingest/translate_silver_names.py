@@ -204,6 +204,12 @@ def checks(name: str, ben: str | None, bcn: str | None, raw: str, en: str,
     translit = [w for w in content if len(w) >= 4 and fold(cyrillic_to_latin(w)) in en_words]
     if translit:
         flags.append("transliterated: " + ",".join(translit))
+    # a Cyrillic word the model passed through ("Fresh pork пафлак", "Marlboro
+    # TAЧ"); codes with digits ("АСР2012", "П.12п") are model numbers, not words
+    left = [t for t in en.split() if re.search(r"[Ѐ-ӿ]", t) and not re.search(r"\d", t)
+            and len(re.sub(r"[^\w]", "", t)) >= 3]
+    if left:
+        flags.append("cyrillic left: " + ",".join(left))
     raw_content = [w for w in CYR_WORD.findall(raw or "") if w.lower() not in brand_words]
     if len(content) <= 1 and len(raw_content) <= 1:
         flags.append("vague name")
@@ -254,7 +260,7 @@ def translate(provider: str, batch: list[dict], glossary: dict, model: str | Non
 
 
 STOP = {"with", "and", "for", "of", "the", "in", "a", "an", "set", "pcs", "no", "number", "ml", "l", "g", "kg", "cm", "mm", "x"}
-HARD_FLAGS = ("number not in listing", "glossary")   # a second opinion can't clear these; "transliterated"
+HARD_FLAGS = ("number not in listing", "glossary", "cyrillic left")   # a second opinion can't clear these; "transliterated"
 # stays soft: product lines are often loanwords (Platinum, Zero, Aurora)
 
 
@@ -357,6 +363,73 @@ def run_batch(args, batch: list[dict], glossary: dict) -> dict[str, tuple[str, f
     return out
 
 
+def second_opinion_batch(args, batch: list[dict], glossary: dict) -> dict[str, tuple[float, str | None]]:
+    """--second-opinion-since: rows already translated by one model alone.
+    The stored English and confidence stand in for the first answer; the
+    second model's answer only moves the confidence and the review reason,
+    never the English (a disagreement goes to review with both)."""
+    got = {r["id"]: {"en": r["old_en"], "confidence": float(r["conf"]), "unclear": ""} for r in batch}
+    second = translate(args.second_provider, batch, glossary, args.second_model)
+    ids = [r["id"] for r in batch if r["id"] in second]
+    sims = dict(zip(ids, similarities([(got[i]["en"], second[i]["en"]) for i in ids])))
+    return {r["id"]: score(r, got[r["id"]], second[r["id"]], glossary, sims.get(r["id"])) for r in batch if r["id"] in second}
+
+
+def run_second_opinion(conn, args) -> None:
+    every = args.every_row_in.split(",") if args.every_row_in else []
+    rows = [dict(zip(("id", "name", "bcn", "ben", "old_en", "raw", "cat", "conf"), r)) for r in conn.execute("""
+        select s.id::text, s.canonical_name, b.canonical_name, b.canonical_name_en, s.canonical_name_en, s.raw_string,
+               cat.name_en, s.canonical_name_en_confidence
+        from silver_products s left join brands b on b.id = s.brand_id
+        left join categories cat on cat.id = s.category_id
+        left join categories dept on dept.id = coalesce(cat.parent_id, cat.id)
+        where s.canonical_name_en is not null and s.canonical_name_en_review is null
+          and s.canonical_name_en_confidence is not null and s.updated_at >= %s
+          and (dept.name_en = any(%s) or s.canonical_name_en_confidence < %s)
+        order by s.id""", (args.second_opinion_since, every, args.second_below)).fetchall()]
+    # an agreeing answer leaves no mark on the row, so resume from the logs
+    done = {r["id"] for f in LOG_DIR.glob("translate_silver_names_second_apply_*.json")
+            for r in json.loads(f.read_text())}
+    rows = [r for r in rows if r["id"] not in done]
+    if args.limit:
+        random.seed(args.limit)
+        rows = random.sample(rows, min(args.limit, len(rows)))
+    glossary = build_glossary(conn, set())
+    print(f"{len(rows)} row(s) -> second opinion {args.second_provider}")
+    results, failures = [], 0
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    log_path = LOG_DIR / f"translate_silver_names_second_{'apply' if args.apply else 'plan'}_{stamp}.json"
+    for start in range(0, len(rows), BATCH):
+        batch = rows[start:start + BATCH]
+        try:
+            got = second_opinion_batch(args, batch, glossary)
+            failures = 0
+        except Exception as e:  # noqa: BLE001
+            print(f"  batch {start // BATCH + 1} FAILED: {e}")
+            failures += 1
+            if failures >= MAX_FAILURES:
+                print(f"stopping after {failures} failed batches in a row (quota?); re-run to resume")
+                break
+            continue
+        flagged = sum(1 for _c, rv in got.values() if rv)
+        print(f"  batch {start // BATCH + 1}: {len(got)}/{len(batch)}, {flagged} to review")
+        results += [{**r, "confidence": got[r["id"]][0], "review": got[r["id"]][1]} for r in batch if r["id"] in got]
+        if args.apply and got:
+            with conn.cursor() as cur:
+                cur.executemany("""update silver_products set canonical_name_en_confidence = %s, canonical_name_en_review = %s
+                                   where id = %s and canonical_name_en_review is null""",
+                                [(conf, review, sid) for sid, (conf, review) in got.items()])
+            conn.commit()
+            log_path.write_text(json.dumps(results, ensure_ascii=False, indent=1, default=str))
+    for r in results:
+        if r["review"]:
+            print(f"  {r['confidence']:.2f} {r['name'][:40]:40} -> {r['old_en']}\n         review: {r['review']}")
+    print(f"\n{sum(not r['review'] for r in results)} ok, {sum(bool(r['review']) for r in results)} to review")
+    log_path.write_text(json.dumps(results, ensure_ascii=False, indent=1, default=str))
+    print(f"results: {log_path}")
+
+
 def main() -> None:
     providers = ["groq", "workers_ai", "openrouter", "gemini", "anthropic"]
     ap = argparse.ArgumentParser()
@@ -372,7 +445,22 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--chains", help="comma-separated chain slugs")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--second-opinion-since", metavar="TIMESTAMP",
+                    help="ask --second-provider about rows translated since then and not in review; "
+                         "rescores them, never changes the English")
+    ap.add_argument("--every-row-in", metavar="DEPARTMENTS",
+                    help="with --second-opinion-since: comma-separated department name_en checked in full; "
+                         "other rows only below --second-below")
     args = ap.parse_args()
+    if args.second_opinion_since:
+        if not args.second_provider:
+            ap.error("--second-opinion-since needs --second-provider")
+        with db.connect(args.second_provider) as conn:
+            conn.execute("select set_config('smetka.actor_id', %s, false)", (SYSTEM_ACTOR,))
+            if args.second_model:
+                conn.execute("select set_config('smetka.actor_model', %s, false)", (args.second_model,))
+            run_second_opinion(conn, args)
+        return
 
     with db.connect(args.provider) as conn:
         conn.execute("select set_config('smetka.actor_id', %s, false)", (SYSTEM_ACTOR,))

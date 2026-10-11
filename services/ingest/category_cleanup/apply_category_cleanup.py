@@ -8,7 +8,7 @@ plan_2026_09_26.py — the 2026-08-31 subcategory-invention pass had left
 
 A merge moves every reference from each dropped subcategory to the kept one —
 silver_products, silver_products_staging, gold_products, category_aliases,
-category_review_candidates (current and suggested) — then deletes the dropped
+category_review_candidates (current and suggested), gold_category_hints — then deletes the dropped
 row. Pending review items whose current and suggested category end up equal
 are auto-approved (the question no longer exists). Renames run after all
 merges, so a kept row can take a dropped row's name. One transaction; any
@@ -36,6 +36,8 @@ REF_TABLES = [
     ("category_aliases", "category_id"),
     ("category_review_candidates", "current_category_id"),
     ("category_review_candidates", "suggested_category_id"),
+    ("gold_category_hints", "suggested_category_id"),
+    ("gold_category_hints", "second_category_id"),
 ]
 
 

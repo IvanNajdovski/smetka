@@ -18,6 +18,9 @@ import type {
   IUnresolvedProduct,
   IReviewGoldProduct,
   IReviewSilverProduct,
+  ICategoryConflict,
+  IEnglishNameReview,
+  IReviewQueueCounts,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
   MergeCandidateStatusEnum,
@@ -33,6 +36,8 @@ import type {
   TLoginInput,
   TRegisterInput,
   TResolveBrandInput,
+  TResolveCategoryConflictInput,
+  TResolveEnglishNameInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -281,6 +286,14 @@ export class ApiClient {
   // bypasses request()'s own JSON Content-Type header on purpose — a
   // multipart upload needs the browser to set its own Content-Type with
   // the form boundary; setting it manually here would break that.
+  /** "limit=..&offset=.." for the paged admin queues (empty when neither) */
+  private page(limit?: number, offset?: number): string {
+    const query = new URLSearchParams();
+    if (limit) query.set('limit', String(limit));
+    if (offset) query.set('offset', String(offset));
+    return query.toString();
+  }
+
   private async uploadBrandAsset(brandId: string, file: File, path: 'logo' | 'image'): Promise<IBrand> {
     const token = await this.options.getAuthToken?.();
     const form = new FormData();
@@ -357,6 +370,26 @@ export class ApiClient {
     note?: string,
   ): Promise<{ productId: string; verdict: QualityReviewVerdictEnum }> {
     return this.post(`/admin/review/${layer}/${productId}`, { verdict, note });
+  }
+
+  getReviewQueueCounts(): Promise<IReviewQueueCounts> {
+    return this.get('/admin/to-review/counts');
+  }
+
+  listCategoryConflicts(limit?: number, offset?: number): Promise<ICategoryConflict[]> {
+    return this.get(`/admin/to-review/categories?${this.page(limit, offset)}`);
+  }
+
+  resolveCategoryConflict(goldProductId: string, body: TResolveCategoryConflictInput): Promise<{ moved: number }> {
+    return this.post(`/admin/to-review/categories/${goldProductId}`, body);
+  }
+
+  listEnglishNameReviews(limit?: number, offset?: number): Promise<IEnglishNameReview[]> {
+    return this.get(`/admin/to-review/english-names?${this.page(limit, offset)}`);
+  }
+
+  resolveEnglishName(silverProductId: string, body: TResolveEnglishNameInput): Promise<{ id: string }> {
+    return this.post(`/admin/to-review/english-names/${silverProductId}`, body);
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

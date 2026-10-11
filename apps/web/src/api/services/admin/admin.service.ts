@@ -9,6 +9,8 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TResolveBrandInput,
+  TResolveCategoryConflictInput,
+  TResolveEnglishNameInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -118,3 +120,15 @@ export const markReviewed = (
 
 export const setSilverCategory = (silverProductId: string, categoryId: string) =>
   apiClient.setSilverCategory(silverProductId, categoryId);
+
+export const getReviewQueueCounts = () => apiClient.getReviewQueueCounts();
+
+export const listCategoryConflicts = (limit?: number, offset?: number) => apiClient.listCategoryConflicts(limit, offset);
+
+export const resolveCategoryConflict = (goldProductId: string, body: TResolveCategoryConflictInput) =>
+  apiClient.resolveCategoryConflict(goldProductId, body);
+
+export const listEnglishNameReviews = (limit?: number, offset?: number) => apiClient.listEnglishNameReviews(limit, offset);
+
+export const resolveEnglishName = (silverProductId: string, body: TResolveEnglishNameInput) =>
+  apiClient.resolveEnglishName(silverProductId, body);

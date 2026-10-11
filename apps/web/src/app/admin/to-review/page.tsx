@@ -1,0 +1,129 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
+import {
+  useCatalogCategoriesQuery,
+  useCategoryConflictsQuery,
+  useEnglishNameReviewsQuery,
+  useReviewQueueCountsQuery,
+  useSilverReviewSampleQuery,
+} from '@/api/queries/admin/admin.queries';
+
+import { SilverReviewModeEnum } from '@smetka/shared-types';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { CategoryConflictCard } from '@/components/cards/category-conflict-card/category-conflict-card.component';
+import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
+import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
+import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { AdminShell } from '@/components/layouts/admin-shell/admin-shell.component';
+
+import { QUEUE_PAGE_SIZE, QUEUE_TABS } from './to-review.constants';
+import type { TQueueTab } from './to-review.constants';
+
+// Everything services/ingest left for a person, one queue per tab with its
+// count. A page is drawn once and settled items drop out locally; "Refresh"
+// draws the same page again (settled ones are gone server-side), "Skip
+// page" moves on past items you'd rather leave for later.
+const ToReviewPage = () => {
+  const [tab, setTab] = useState<TQueueTab>('categories');
+  const [page, setPage] = useState<Record<TQueueTab, number>>({ categories: 0, englishNames: 0, brands: 0 });
+  const [done, setDone] = useState<Set<string>>(new Set());
+
+  const { data: counts } = useReviewQueueCountsQuery();
+  const { data: categories } = useCatalogCategoriesQuery();
+  const conflictsQuery = useCategoryConflictsQuery(page.categories, QUEUE_PAGE_SIZE);
+  const namesQuery = useEnglishNameReviewsQuery(page.englishNames, QUEUE_PAGE_SIZE);
+  const brandsQuery = useSilverReviewSampleQuery(SilverReviewModeEnum.UndeterminedBrand);
+
+  const conflicts = useMemo(
+    () => (conflictsQuery.data ?? []).filter((c) => !done.has(c.goldProductId)),
+    [conflictsQuery.data, done],
+  );
+  const names = useMemo(() => (namesQuery.data ?? []).filter((n) => !done.has(n.id)), [namesQuery.data, done]);
+  const brandRows = useMemo(() => (brandsQuery.data ?? []).filter((s) => !done.has(s.id)), [brandsQuery.data, done]);
+  const activeQuery = tab === 'categories' ? conflictsQuery : tab === 'englishNames' ? namesQuery : brandsQuery;
+  const activeHint = QUEUE_TABS.find((t) => t.tab === tab)?.hint;
+  const activeCount = { categories: conflicts.length, englishNames: names.length, brands: brandRows.length }[tab];
+
+  const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
+  const skipPage = () => setPage((prev) => ({ ...prev, [tab]: prev[tab] + 1 }));
+
+  const pillClass = (active: boolean) =>
+    `rounded-full border px-3 py-1 text-sm transition-colors ${
+      active ? 'border-foreground bg-foreground text-background' : 'border-ink-2/15 text-foreground hover:border-ink-2/40'
+    }`;
+
+  return (
+    <AdminShell title="To review" wide>
+      <div className="mb-6">
+        <h1 className="text-lg font-semibold text-foreground">To review</h1>
+        <p className="mt-1 text-sm text-slate">
+          Decisions the pipeline left for a person. Each item disappears once you settle it.
+        </p>
+      </div>
+
+      <div className="mb-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Queue">
+          {QUEUE_TABS.map((t) => (
+            <button key={t.tab} type="button" className={pillClass(tab === t.tab)} onClick={() => setTab(t.tab)}>
+              {t.label}
+              {counts ? ` · ${counts[t.tab].toLocaleString()}` : ''}
+            </button>
+          ))}
+          <span className="ml-auto flex gap-2">
+            <ActionButton variant="neutral" onClick={() => activeQuery.refetch()} loading={activeQuery.isFetching}>
+              Refresh
+            </ActionButton>
+            {tab !== 'brands' ? (
+              <ActionButton variant="neutral" onClick={skipPage}>
+                Skip page
+              </ActionButton>
+            ) : null}
+          </span>
+        </div>
+        <p className="text-sm text-slate">
+          {activeHint}
+          {tab !== 'brands' && page[tab] > 0 ? (
+            <button
+              type="button"
+              onClick={() => setPage((prev) => ({ ...prev, [tab]: 0 }))}
+              className="ml-2 underline hover:text-foreground"
+            >
+              back to the first page
+            </button>
+          ) : null}
+        </p>
+      </div>
+
+      {activeQuery.isLoading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      ) : activeCount === 0 ? (
+        <p className="text-sm text-slate">Nothing left on this page — refresh or skip to the next.</p>
+      ) : tab === 'categories' ? (
+        <div className="space-y-4">
+          {conflicts.map((c) => (
+            <CategoryConflictCard key={c.goldProductId} conflict={c} categories={categories ?? []} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'englishNames' ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {names.map((n) => (
+            <EnglishNameCard key={n.id} item={n} onResolved={settle} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {brandRows.map((s) => (
+            <SilverReviewCard key={s.id} product={s} categories={categories ?? []} onReviewed={settle} />
+          ))}
+        </div>
+      )}
+    </AdminShell>
+  );
+};
+
+export default ToReviewPage;

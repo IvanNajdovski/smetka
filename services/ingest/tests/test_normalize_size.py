@@ -12,6 +12,23 @@ from normalize import parse_size
     ("ВОДА 500МЛ", 500.0, "ml", "volume"),
     ("БРАШНО 2КГ", 2000.0, "g", "weight"),
     ("КОКА КОЛА 1.750МЛ", 1750.0, "ml", "volume"),  # period = thousands on ml/g
+    # a bare КГ: sold by the kg, same as Ramstore's "1КГ"
+    ("ДОМАТ ЦРВЕН КГ", 1000.0, "g", "weight"),
+    ("ГАУДА ПАЛАДИН 48% КГ", 1000.0, "g", "weight"),
+    ("ПЕКАРСКИ КОМПИР КГ.,", 1000.0, "g", "weight"),
+    ("BANANI KG", 1000.0, "g", "weight"),
+    ("ГРАШОК КГ. -50%", 1000.0, "g", "weight"),
+    ("ОКТОПОД 4+ КГ", 1000.0, "g", "weight"),
+    ("DOMATI REFUS", 1000.0, "g", "weight"),  # Spar: рефус = loose, by weight
+    ("ЈАБОЛКА ГАЛА 1КГ (Р)", 1000.0, "g", "weight"),
+    ("СОЛ СИТНА 1кгр. ЕВРОСОЛ", 1000.0, "g", "weight"),
+    ("БПИ ПИЛЕШКО ИНЕРФИЛЕ СОЛЕНО 2кгр", 2000.0, "g", "weight"),
+    ("ПИЈАЛОК ЕНЕРГЕТСКИ ГУАРАНА 0,5ЛИТ", 500.0, "ml", "volume"),
+    ("ДЕСТИЛИРАНА ВОД 2 ЛИТ. АРЕОН 8231249", 2000.0, "ml", "volume"),
+    ("KAPSULI ESPRESO 22 KOM SPAR N*1", 22.0, "count", "count"),
+    ("ИНТЕСА ЛАК ЗА КОСА 300MЛ", 300.0, "ml", "volume"),      # Latin M
+    ("ЧАША СО ЦЕВКА 370 ЦЦ", 370.0, "ml", "volume"),
+    ("ЛЕГЕН КРУГ 10ЛТ", 10000.0, "ml", "volume"),
     # Zito: lowercase unit run into the next word
     ("КРЕКЕР ЕЛЕФАНТ ТВИСТ 80грКРОМИД КАРАМЕЛ.", 80.0, "g", "weight"),
     ("ВИНО ТИКВЕШ 187млТЕМЈАНИКА-СПЕЦ. СЕЛЕКШН", 187.0, "ml", "volume"),
@@ -52,3 +69,45 @@ def test_count_size_is_not_a_multipack():
 def test_no_size():
     assert parse_size("ХЛЕБ БЕЛ") is None
     assert parse_size("ПЕЛЕНИ 4+2") is None  # pack words without a size: nothing to multiply
+
+
+@pytest.mark.parametrize("raw", [
+    "ЛУБЕНИЦА",               # no unit: may be sold by the piece, stays unknown
+    "МАГДОНОС ВРСКА",
+    "КГМ ПЛОЧКИ",             # КГ inside a word
+    "PAPUЧI DETSKI KG-6 09/24",          # a code, not a unit
+    "ДЕТСКА КАПА КГ - 03",
+    "ПЕЛЕНИ ВИОЛЕТА ДК ЕРДРАЈ 16+кг ВЛ.МАРАМ.",  # a diaper weight class
+    "КОМПЛЕТ 2 ЛИТИЈУМСКИ",   # ЛИТ inside a word
+    "KOMPAKT PRAV",          # KOM inside a word
+])
+def test_no_explicit_unit_has_no_size(raw):
+    assert parse_size(raw) is None
+
+
+@pytest.mark.parametrize("raw, value, unit", [
+    # a bonus pack is its total (these read as the bonus part: 250 ml)
+    ("ЏОНСОН БЕБИ ШАМПОН КАМИЛИЦА 500+250МЛ ГРАТИС", 750.0, "ml"),
+    ("KREJZI BI FRUIT 400+100GR GRATIS", 500.0, "g"),
+    ("SET AFRODITA MEN SENZITIV 250+120+20ML", 390.0, "ml"),
+    ("ДЕСТИЛИРАНА ВОДА 5+1Л", 6000.0, "ml"),
+    ("TOALETNA HARTIJA EKONOMIK 2 SL 8+2 KOM", 10.0, "count"),
+])
+def test_bonus_pack_is_its_total(raw, value, unit):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, unit, None)
+
+
+@pytest.mark.parametrize("raw, value, count", [
+    # an age or SPF mark is not a pack: "65+ 50МЛ" read as a pack of 115
+    ("НИВЕА ДНЕВНА КРЕМА ПРОТИВ БРЧКИ 65+ 50 МЛ.", 50.0, None),
+    ("KAROTEN KREMA ZA LICE SPF50+ 50ML SENZIT", 50.0, None),
+    ("ЛАКАЛУТ ТИНС 8+ 50МЛ", 50.0, None),
+    ("КАРОТЕН КРЕМА ЗА ЛИЦЕ ФЛУИД МАТ Ф50+50МЛ", 50.0, None),   # SPF50+, no space
+    # ...but a promo pack still is
+    ("ВИТАМИНКА ЦИМЕТ СЕТ 4 + 1 ГРАТИС 25 ГР", 25.0, 5),
+    ("ВИРШЛИ ПЕРУТНИНА 250Г 1+ 1 ГРАТИС", 250.0, 2),
+])
+def test_plus_marks_and_promo_packs(raw, value, count):
+    size = parse_size(raw)
+    assert (size.value, size.package_count) == (value, count)

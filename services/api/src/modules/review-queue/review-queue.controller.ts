@@ -1,0 +1,61 @@
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+
+import { resolveCategoryConflictSchema, resolveEnglishNameSchema } from '@smetka/validation';
+import type { TResolveCategoryConflictInput, TResolveEnglishNameInput } from '@smetka/validation';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { AdminGuard } from '../../common/guards/admin.guard.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+import { ReviewQueueService } from './review-queue.service.js';
+
+const MAX_LIMIT = 100;
+
+@Controller('admin/to-review')
+@UseGuards(JwtAuthGuard, AdminGuard)
+export class ReviewQueueController {
+  constructor(private readonly reviewQueueService: ReviewQueueService) {}
+
+  @Get('counts')
+  async counts() {
+    return this.reviewQueueService.counts();
+  }
+
+  @Get('categories')
+  async categoryConflicts(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.categoryConflicts(this.limit(limit, 20), this.offset(offset));
+  }
+
+  @Post('categories/:goldProductId')
+  async resolveCategoryConflict(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('goldProductId', ParseUUIDPipe) goldProductId: string,
+    @Body(new ZodValidationPipe(resolveCategoryConflictSchema)) body: TResolveCategoryConflictInput,
+  ) {
+    return this.reviewQueueService.resolveCategoryConflict(goldProductId, body.categoryId, user.sub);
+  }
+
+  @Get('english-names')
+  async englishNames(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.englishNames(this.limit(limit, 30), this.offset(offset));
+  }
+
+  @Post('english-names/:id')
+  async resolveEnglishName(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(resolveEnglishNameSchema)) body: TResolveEnglishNameInput,
+  ) {
+    return this.reviewQueueService.resolveEnglishName(id, user.sub, body.canonicalNameEn);
+  }
+
+  private limit(raw: string | undefined, fallback: number): number {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_LIMIT) : fallback;
+  }
+
+  private offset(raw: string | undefined): number {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+}

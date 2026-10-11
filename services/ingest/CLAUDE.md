@@ -42,12 +42,23 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
   `IngestSchedulerModule` at 10:35): `archiver.py` -> `seed_stores.py` ->
-  `parse.py` for today. No LLM calls.
+  `parse.py` for today (links each price row to its silver row) ->
+  `new_listings.py`: listings seen for the first time, at chains that
+  already have silver, get silver (`build_silver_products --since`, which
+  links their prices) and English names, and a report in
+  `data/logs/new_products_<date>.md` (what came in, what needs a person).
+  Next morning's gold job matches them. Price imports are paused until gold
+  is done; quality check `p31` counts listings still waiting for silver.
+  **Known backlog (left for the re-ingest):** ~2,965 listings have prices but
+  no silver; Vero/Ramstore have no parsed days between 2026-09-01 and 09-28,
+  so a month of additions shows up on 09-28. When re-ingest fills that gap,
+  build silver once over the whole range, not day by day (each day would
+  re-count the same listings as new).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
-  Gemini's free quota resets): gold `sync`, then `cross-chain-merge` and
-  `multi-chain-merge` only if sync finished, then `split_gold_variants.py`
+  Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
+  if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
@@ -209,6 +220,12 @@ keys live in `.env` (ask before adding one).
   work around it.
 - Fixing categories:
   - `backfill_silver_categories.py` fills NULL `category_id`.
+  - `align_gold_categories.py`: gold products whose listings sit in
+    different subcategories. Two models pick one of the listings' own
+    categories; it writes only when both agree and don't overrule a clear
+    majority, never a "Сет -" category for a plain product. The rest get a
+    `gold_category_hints` row and wait in `/admin/to-review`. Dry run
+    first; `--apply --plan <json>` writes a saved plan without model calls.
   - `move_products.py --to ... --name/--like` for hand corrections; it moves
     the linked gold product when all its members agree. Fixing silver alone
     leaves gold behind.
@@ -245,6 +262,12 @@ keys live in `.env` (ask before adding one).
   (or 1 character long) is treated as not a brand. Append whenever a review
   removes a junk brand. About half the new brands from any run are junk
   (codes, flavours, nouns, product lines of existing brands): review them.
+- `data/distinct_brands.txt`: pairs that look alike to check b11 (Ед/Жед,
+  Вики/Вици) but were checked and are different brands. Add a pair only
+  after reading both brands' listings; a real duplicate gets merged instead.
+- `rebuild_silver_names.py` on a row whose brand was removed drops the
+  brand word and falls back to the raw text in capitals ("6x ЛЕБ ЗА
+  ХАМБУРГЕР 50g"): leave those names alone.
 - `silver_products.brand_status`: `matched` (brand set), `unbranded`
   (confirmed none; never re-asked), `undetermined` (not resolved yet).
 - **A product line is the brand**; its maker is `manufacturer_id` (Activia
@@ -253,7 +276,11 @@ keys live in `.env` (ask before adding one).
   brand. A generic descriptor ("ИНСТАНТ") isn't a line.
 - **Store brands**: `brands.private_label_chain_id`, manufacturer left NULL.
   Only the chain's own statements count as evidence, never "sold at one
-  chain only".
+  chain only" (KAM's list: kam.com.mk/nasi-marki.nspx, names in a JSON blob
+  in the HTML). A store brand stays at its chain: `sync` first clears it from
+  other chains' listings (`drop_foreign_store_brands()`, since an alias like
+  "VITA" also hits Spar's "JUNIOR VITA"), and gold never puts it beside
+  another chain's listing (`_store_brand_conflict()`). Check `b14b`.
 - **Judge a brand from its products, never its name alone.** Name-only
   checks flagged real brands (DET, Kotanyi) as junk; brands with a website or
   logo are never removed automatically (user rule). A whole brand flagged as
@@ -322,8 +349,12 @@ and `build_catalog.build_canonical_name()`.
   opinion must be a different model family: Groq and Workers both serve
   gpt-oss-120b, and the same model agrees with its own mistakes.
 - `normalize.parse_size()` knows Cyrillic and Latin units and promo
-  multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД");
-  percentages and cm dimensions are deliberately not sizes. A NULL size defeats the gold size guard, so a
+  multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД").
+  A bare "КГ" (no number: "ДОМАТ КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g,
+  the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
+  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml);
+  "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
+  deliberately not sizes. A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
 ## Gold (`build_gold_products.py`)
@@ -336,10 +367,13 @@ flavor, color, fat %, sparkling vs still, or size is a different product
 silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed.
 
-Subcommands: `sync` (cluster silver rows not yet in gold), `cross-chain-merge`
-(single-chain gold products, blocked by category + size), `multi-chain-merge`
-(gold products whose chain sets don't overlap, blocked by brand family;
-keeps the product with the most chains), `recheck-merges` (re-run the guards
+Subcommands: `sync` (cluster silver rows not yet in gold), `multi-chain-merge`
+(the daily merge: gold products whose chain sets don't overlap, single-chain
+ones included; branded ones blocked by brand family + **department** + size,
+since chains file one product under sibling subcategories; unbranded ones by
+subcategory + size; shows every raw listing; keeps the product with the most
+chains), `cross-chain-merge` (older, single-chain only, names only, blocks
+with an unbranded product; no longer in the daily run), `recheck-merges` (re-run the guards
 over existing multi-chain products). All take `--dry-run`; run a small
 `--like`/`--limit` pass and read the log before a full run.
 
@@ -364,6 +398,18 @@ Every merge goes through deterministic guards, whatever the model said:
   brands of one family conflict unless one listing names the other, with
   maker-named brands exempt). Add a variant member only for a real
   conflicting pair, and run `tests/test_variant_guard.py`.
+- **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_keys()` counts an
+  unbranded product with no size as 1 kg when a real 1 kg listing is beside
+  it, so KAM's unit-less produce meets the others while an unbranded candle
+  still meets a branded sizeless one; the multi-chain prompt tells the model
+  these spellings are one product.
+- **`split_bad_gold_groups.py` must follow the merge rules**: it compares
+  departments (not subcategories) and lets any sizeless listing sit beside
+  1 kg. When it used subcategories it unlinked 2,496 of one day's
+  department-level merges; change both together.
+- **Category after a merge**: `recompute_gold_attributes()` takes the
+  members' most common category (ties keep the current one); brand still
+  needs every member to agree.
 - **Rejected pairs**: `apply_gold_merge()` refuses any pair a person
   rejected (`rejected_pair()`); splits are recorded the same way.
 - `parse_response()` must cope with Spar's bare backslashes in echoed text.
@@ -375,8 +421,8 @@ Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 only). The merge-review page was removed 2026-09-30, so these queues have no
 UI; the API (`/admin/merge-candidates`) and table are kept.
 
-**`quality_checks.py`**: the daily read-only report (27 checks: `c` categories,
-`b` brands, `s` silver, `g` gold). Writes `data/logs/quality_<date>.json` and
+**`quality_checks.py`**: the daily read-only report (32 checks: `c` categories,
+`b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;

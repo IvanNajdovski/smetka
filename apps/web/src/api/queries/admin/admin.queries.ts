@@ -11,6 +11,8 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TResolveBrandInput,
+  TResolveCategoryConflictInput,
+  TResolveEnglishNameInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -358,5 +360,52 @@ export const useSetSilverCategoryMutation = () => {
     mutationFn: ({ silverProductId, categoryId }: { silverProductId: string; categoryId: string }) =>
       adminService.setSilverCategory(silverProductId, categoryId),
     onSuccess: () => invalidateCatalog(queryClient),
+  });
+};
+
+const REVIEW_QUEUE_QUERY_KEY = ['review-queue'];
+
+export const useReviewQueueCountsQuery = () =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'],
+    queryFn: () => adminService.getReviewQueueCounts(),
+  });
+
+// queue pages are drawn once and shrink locally as items are settled (the
+// same as the Quality review samples); "Next page" draws again
+export const useCategoryConflictsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'categories', page],
+    queryFn: () => adminService.listCategoryConflicts(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useEnglishNameReviewsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'english-names', page],
+    queryFn: () => adminService.listEnglishNameReviews(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveCategoryConflictMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldProductId, body }: { goldProductId: string; body: TResolveCategoryConflictInput }) =>
+      adminService.resolveCategoryConflict(goldProductId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
+
+export const useResolveEnglishNameMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ silverProductId, body }: { silverProductId: string; body: TResolveEnglishNameInput }) =>
+      adminService.resolveEnglishName(silverProductId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
   });
 };

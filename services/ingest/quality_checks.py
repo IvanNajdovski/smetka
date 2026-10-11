@@ -278,8 +278,21 @@ def b10_brand_names(conn):
     return _result(rows)
 
 
+_DISTINCT_BRANDS = Path(__file__).resolve().parent / "data" / "distinct_brands.txt"
+
+
+def _distinct_brand_pairs() -> set[frozenset]:
+    """Pairs a person checked and found to be different brands."""
+    if not _DISTINCT_BRANDS.exists():
+        return set()
+    return {frozenset(p.strip() for p in line.split("|"))
+            for line in _DISTINCT_BRANDS.read_text(encoding="utf-8").splitlines()
+            if "|" in line and not line.lstrip().startswith("#")}
+
+
 @check("b11_duplicate_brands", "brands", "brands whose names are equal after transliteration (count = groups)", needs=("brands",))
 def b11_duplicate_brands(conn):
+    distinct = _distinct_brand_pairs()
     by_key: dict[str, dict] = defaultdict(dict)
     for r in _rows(conn, "select id, canonical_name, canonical_name_en from brands order by canonical_name"):
         for name in (r["canonical_name"], r["canonical_name_en"]):
@@ -291,6 +304,9 @@ def b11_duplicate_brands(conn):
         ids = frozenset(brands)
         if len(ids) > 1 and ids not in seen:
             seen.add(ids)
+            names = sorted(b["canonical_name"] for b in brands.values())
+            if all(frozenset(pair) in distinct for pair in combinations(names, 2)):
+                continue
             rows.append({"key": key, "brands": list(brands.values())})
     return _result(rows)
 
@@ -353,6 +369,23 @@ def b14_private_label_with_maker(conn):
         left join manufacturers m on m.id = b.manufacturer_id
         where b.private_label_chain_id is not null and b.manufacturer_id is not null
         order by b.canonical_name
+    """)
+    return _result(rows)
+
+
+@check("b14b_store_brand_elsewhere", "brands", "listing at another chain carrying a chain's store brand",
+       needs=("brands", "silver_products"))
+def b14b_store_brand_elsewhere(conn):
+    # build_gold_products.drop_foreign_store_brands() clears these before
+    # each gold sync; a count here means a brand alias keeps re-adding them
+    rows = _rows(conn, """
+        select s.id, b.canonical_name as brand, own.slug as store_brand_of, ch.slug as chain, s.raw_string
+        from silver_products s
+        join brands b on b.id = s.brand_id
+        join chains own on own.id = b.private_label_chain_id
+        join chains ch on ch.id = s.chain_id
+        where s.chain_id <> b.private_label_chain_id
+        order by b.canonical_name, ch.slug, s.raw_string
     """)
     return _result(rows)
 
@@ -479,6 +512,18 @@ def g22_empty_gold(conn):
     return _result(rows)
 
 
+def _approved_gold(conn) -> set:
+    """Gold products a person approved (an approved merge candidate's keeper,
+    or marked ok on /admin/review): the size and price checks skip them, as
+    split_bad_gold_groups.py does. gold_merge_candidates isn't in the
+    drizzle migrations, so it may be missing."""
+    ids = {r["product_id"] for r in _rows(conn, "select product_id from quality_reviews where layer = 'gold' and verdict = 'ok'")}
+    if _rows(conn, "select to_regclass('gold_merge_candidates') is not null as ok")[0]["ok"]:
+        ids |= {r["id"] for r in _rows(conn, """select keeper_gold_product_id as id from gold_merge_candidates
+                                                where status = 'approved' and keeper_gold_product_id is not null""")}
+    return ids
+
+
 def _members_sql(having: str) -> str:
     return f"""
         select g.id, g.canonical_name,
@@ -504,12 +549,23 @@ def g23_mixed_brand_family(conn):
     return _result(_rows(conn, _members_sql("count(distinct coalesce(b.manufacturer_id, s.brand_id)) > 1")))
 
 
+_SIZE_KEY = ("concat_ws('|', coalesce(s.size_value::text, '-'), coalesce(s.size_unit, '-'),"
+             " coalesce(s.unit_type::text, '-'), s.package_size)")
+_SIZELESS = "(s.size_value is null and s.unit_type is null)"
+_ONE_KG = "(s.size_value = 1000 and s.size_unit = 'g' and coalesce(s.package_size, 1) = 1)"
+
+
 @check("g24_mixed_size", "gold", "members with different size, unit type or pack count")
 def g24_mixed_size(conn):
-    return _result(_rows(conn, _members_sql(
-        "count(distinct concat_ws('|', coalesce(s.size_value::text, '-'), coalesce(s.size_unit, '-'),"
-        " coalesce(s.unit_type::text, '-'), s.package_size)) > 1"
-    )))
+    # a listing with no size beside 1 kg is goods sold by weight (KAM's
+    # "ДОМАТ" vs Vero's "ДОМАТ КГ"), not a mix: same rule as
+    # split_bad_gold_groups.py
+    approved = _approved_gold(conn)
+    return _result([r for r in _rows(conn, _members_sql(
+        f"count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) > 1"
+        f" or (bool_or({_SIZELESS}) and count(distinct {_SIZE_KEY}) filter (where not {_SIZELESS}) = 1"
+        f"     and not bool_and({_ONE_KG}) filter (where not {_SIZELESS}))"
+    )) if r["id"] not in approved])
 
 
 @check("g25_same_chain_variants", "gold", "two members from one chain that aren't the same listing")
@@ -594,7 +650,9 @@ def g26_price_spread(conn):
         having count(*) > 1 and min(pc.price) > 0
         order by 3 desc, g.canonical_name
     """)
-    flagged = [{**r, "ratio": round(r["ratio"], 2)} for r in rows if r["ratio"] > PRICE_SPREAD_MAX_RATIO]
+    approved = _approved_gold(conn)
+    flagged = [{**r, "ratio": round(r["ratio"], 2)} for r in rows
+               if r["ratio"] > PRICE_SPREAD_MAX_RATIO and r["id"] not in approved]
     # compared = gold products with prices from 2+ chains, for scale
     return _result(flagged, price_source=source, compared=len(rows))
 
@@ -615,6 +673,69 @@ def g27_gold_brand_mismatch(conn):
         order by g.canonical_name
     """)
     return _result(rows)
+
+
+
+# --- prices -------------------------------------------------------------------
+# Price rows link to silver by (chain, raw_string): parse.py sets the link as
+# it loads, build_silver_products.py when it creates a row. Counted per
+# listing, not per row. Chains with no silver yet are left out.
+
+@check("p28_unlinked_prices", "prices", "price rows with no silver link although the silver row exists",
+       needs=("price_observations", "silver_products"))
+def p28_unlinked_prices(conn):
+    return _result(_rows(conn, """
+        select ch.slug as chain, po.raw_string, count(*) as rows, min(po.observed_on) as first_day
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        join silver_products sp on sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
+        where po.silver_product_id is null
+        group by 1, 2 order by rows desc
+    """))
+
+
+@check("p29_wrong_price_link", "prices", "price rows linked to another chain's or another listing's silver row",
+       needs=("price_observations", "silver_products"))
+def p29_wrong_price_link(conn):
+    return _result(_rows(conn, """
+        select ch.slug as chain, po.raw_string, sp.raw_string as linked_to, count(*) as rows
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        join silver_products sp on sp.id = po.silver_product_id
+        where sp.chain_id <> st.chain_id or sp.raw_string <> po.raw_string
+        group by 1, 2, 3 order by rows desc
+    """))
+
+
+@check("p30_silver_without_prices", "prices", "silver products no price row points to",
+       needs=("price_observations", "silver_products"))
+def p30_silver_without_prices(conn):
+    return _result(_rows(conn, """
+        select sp.id, ch.slug as chain, sp.raw_string
+        from silver_products sp join chains ch on ch.id = sp.chain_id
+        where not exists (select 1 from price_observations po where po.silver_product_id = sp.id)
+        order by 2, 3
+    """))
+
+
+@check("p31_waiting_for_silver", "prices", "listings with prices but no silver row yet (new products; a to-do, not an error)",
+       needs=("price_observations", "silver_products"))
+def p31_waiting_for_silver(conn):
+    # new_listings.py builds these daily; a count that stays up means that
+    # step failed. Per chain, since the examples would all be one chain
+    rows = _rows(conn, """
+        select ch.slug as chain, count(distinct po.raw_string) as listings, min(po.observed_on) as first_day
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        where po.silver_product_id is null
+          and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
+          and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+        group by 1 order by 2 desc
+    """)
+    return _result(rows, count=sum(r["listings"] for r in rows))
 
 
 # --- runner ----------------------------------------------------------------

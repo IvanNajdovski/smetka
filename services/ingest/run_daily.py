@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-The daily MK job: archive -> reseed stores -> parse today. No LLM calls.
+The daily MK job: archive -> reseed stores -> parse today -> new products
+(new_listings.py: silver + English names for listings seen for the first
+time; free providers, tens of rows a day).
 
 seed_stores.py runs every day, before parse.py: archiver.py discovers a
 chain's new stores on its own, but parse.py skips any store not yet in
@@ -15,6 +17,7 @@ This is what the scheduler calls (services/api's IngestSchedulerModule,
 from datetime import date
 
 import archiver
+import new_listings
 import parse
 import seed_stores
 
@@ -23,3 +26,4 @@ if __name__ == "__main__":
     seed_stores.run()
     today = date.today()
     parse.run(today, today)
+    new_listings.run(today)

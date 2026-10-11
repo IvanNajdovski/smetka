@@ -129,6 +129,7 @@ def target_rows(
     shard_index: int | None = None,
     shard_count: int | None = None,
     staging: bool = False,
+    since=None,
 ) -> list[tuple[str, str, str, str, str | None, str | None]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
     category_raw)], one per distinct (chain, raw_string) in price_observations
@@ -147,6 +148,11 @@ def target_rows(
     if like:
         sql += " and po.raw_string ilike %s"
         params.append(f"%{like}%")
+    if since:
+        # the daily new-listings step (new_listings.py): only the day's
+        # prices, not a chain's whole history
+        sql += " and po.observed_on >= %s"
+        params.append(since)
     sql += " order by s.chain_id, po.raw_string"
     with conn.cursor() as cur:
         cur.execute(sql, params)
@@ -377,10 +383,11 @@ def run(
     shard_index: int | None = None,
     shard_count: int | None = None,
     staging: bool = False,
+    since=None,
 ) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
-        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging)
+        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since)
         if staging:
             print("--staging: writing to silver_products_staging / brand_aliases_staging, "
                   "NOT the real tables — run promote_silver_staging.py once this looks good")

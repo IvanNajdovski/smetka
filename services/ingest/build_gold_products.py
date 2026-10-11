@@ -29,7 +29,7 @@ import os
 import re
 import time
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz, process
@@ -501,12 +501,39 @@ _BRAND_FAMILY: dict[str, str] = {}
 _BRAND_NAMES: dict[str, tuple[str, ...]] = {}
 # brand ids whose name is their manufacturer's (see variant_guard.brands_conflict)
 _MAKER_LEVEL: set[str] = set()
+# store brand id -> its chain id: sold at that chain only, so a gold product
+# holding one never takes another chain's listing (2026-10-10: Spar's DE LUKS
+# banichki had joined Ramstore's own "ДЕ ЛУКС", Vero's "МУСАКА ВЕРО" Ramstore's)
+_STORE_BRAND: dict[str, str] = {}
+
+
+# category id -> its department (main category). multi-chain-merge blocks on
+# the department, not the subcategory (it also blocks by brand family, which
+# keeps blocks small): chains classified in different runs
+# put the same product in sibling subcategories (Elephant crackers: "Барови,
+# галети, чипс" at Zito, "Останати грицки" at Spar), and 1,646 of 5,739 Zito/
+# Kipper/Stokomak rows matching a gold product did (2026-10-09), so a
+# subcategory block never let the model compare them.
+_DEPARTMENT: dict[str, str] = {}
+
+
+def load_departments(conn) -> None:
+    _DEPARTMENT.clear()
+    for cid, dept in conn.execute("select id::text, coalesce(parent_id, id)::text from categories"):
+        _DEPARTMENT[cid] = dept
+
+
+def _department(category_id: str | None) -> str | None:
+    return _DEPARTMENT.get(category_id, category_id) if category_id else None
 
 
 def load_brand_families(conn) -> None:
     _BRAND_FAMILY.clear()
     _BRAND_NAMES.clear()
     _MAKER_LEVEL.clear()
+    _STORE_BRAND.clear()
+    for bid, chain in conn.execute("select id::text, private_label_chain_id::text from brands where private_label_chain_id is not null"):
+        _STORE_BRAND[bid] = chain
     for bid, fam, names, maker_names in conn.execute(
         """select b.id::text, coalesce(b.manufacturer_id, b.id)::text,
                   array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
@@ -581,11 +608,26 @@ def _listing(i: SilverItem) -> variant_guard.Listing:
                                   _BRAND_NAMES.get(i.brand_id, ()) if i.brand_id else (), i.brand_id in _MAKER_LEVEL)
 
 
+def _store_chain(items) -> str | None:
+    """The chain whose store brand one of `items` carries, if any."""
+    return next((_STORE_BRAND[i.brand_id] for i in items if i.brand_id in _STORE_BRAND), None)
+
+
+def _store_brand_conflict(items) -> bool:
+    own = _store_chain(items)
+    return own is not None and any(i.chain_id != own for i in items)
+
+
 def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
     """Split one same-family, same-size group on what differs ACROSS chains:
-    two different brands neither listing names (brand-line rule), then
+    a store brand never shares a product with another chain, then two
+    different brands neither listing names (brand-line rule), then
     conflicting variant words (variant_guard). Unbranded rows ride with the
     biggest group."""
+    own = _store_chain(items)
+    if own is not None and any(i.chain_id != own for i in items):
+        parts = [[i for i in items if i.chain_id == own], [i for i in items if i.chain_id != own]]
+        return [g for part in parts for g in _split_cross_chain(part)]
     idx = variant_guard.split_cross_chain([_listing(i) for i in items])
     return [[items[k] for k in grp] for grp in idx]
 
@@ -625,9 +667,32 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
         return cur.fetchone()[0]
 
 
+# Loose goods sold by the kg are written three ways: "1КГ" (Ramstore, 1000 g),
+# "КГ"/"REFUS" (Vero, Spar: 1000 g via parse_size) and nothing at all (KAM's
+# "ЈАБОЛКО ГАЛА", 39 ден/kg). So an UNBRANDED product with no size counts as
+# 1 kg (2026-10-09), but only beside a real 1 kg listing: an unbranded
+# candle or brush still meets a branded one with no size (_size_keys). The
+# model still judges the raw listings, and split_bad_gold_groups.py catches
+# a by-the-piece item by its price.
+_KG_KEY = ("weight", 1, 1000.0, "g")
+
+
+def _loose(item: SilverItem) -> bool:
+    return item.size_value is None and item.unit_type is None and item.brand_id is None
+
+
 def _size_key(item: SilverItem) -> tuple:
     size = round(float(item.size_value), 1) if item.size_value is not None else None
     return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+
+
+def _size_keys(items: list[SilverItem]) -> list[tuple]:
+    """_size_key of each item, with loose items counted as 1 kg when another
+    item in the same set really is 1 kg."""
+    keys = [_size_key(i) for i in items]
+    if any(k == _KG_KEY for k in keys):
+        keys = [_KG_KEY if _loose(i) else k for i, k in zip(items, keys)]
+    return keys
 
 
 def _bs_key(text: str) -> str:
@@ -643,8 +708,8 @@ def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
     and at most one brand family; an unbranded member joins the one branded
     group of its size, if there is exactly one."""
     by_size: dict[tuple, list[SilverItem]] = defaultdict(list)
-    for item in items:
-        by_size[_size_key(item)].append(item)
+    for item, key in zip(items, _size_keys(items)):
+        by_size[key].append(item)
     groups: list[list[SilverItem]] = []
     for size_items in by_size.values():
         by_brand: dict[str | None, list[SilverItem]] = defaultdict(list)
@@ -715,11 +780,12 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     # a chain already in the product only joins again with the same listing
     if any(m.chain_id == i.chain_id and not _same_listing(m.raw_string, i.raw_string) for m in members for i in items):
         return False
-    keys = {_size_key(m) for m in members} or {_size_key(probe)}
-    if len(keys) > 1 or any(_size_key(i) not in keys for i in items):
+    if len(set(_size_keys([*(members or [probe]), *items]))) > 1:
         return False
     families = {_family(i.brand_id) for i in (*items, *members) if i.brand_id} | ({_family(brand_id)} if brand_id else set())
     if len(families) > 1:
+        return False
+    if _store_brand_conflict([*members, *items]):
         return False
     # across chains: two brands neither listing names, and conflicting variant
     # words (грашок vs грав), are different products (variant_guard)
@@ -849,9 +915,25 @@ def blind_create(conn, items: list[SilverItem]) -> int:
     return n
 
 
+def drop_foreign_store_brands(conn) -> int:
+    """A store brand is sold at its own chain only. A brand alias can't know
+    that ("VITA" is KAM's Вита and also Spar's "JUNIOR VITA" crayons), so
+    clear it from other chains' listings before they reach gold. One
+    statement covers every path that sets a brand (silver build, backfills,
+    offline import)."""
+    n = conn.execute(
+        """update silver_products s set brand_id = null, brand_status = 'undetermined'
+           from brands b where b.id = s.brand_id and b.private_label_chain_id is not null
+             and s.chain_id <> b.private_label_chain_id""").rowcount
+    conn.commit()
+    return n
+
+
 def sync(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
+        if not dry_run and (n := drop_foreign_store_brands(conn)):
+            print(f"cleared a store brand from {n} other-chain listing(s)")
         load_brand_families(conn)
         items = unmatched_silver_products(conn, like, limit)
         print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched")
@@ -964,18 +1046,23 @@ def single_chain_gold_products(conn, like: str | None = None) -> list[tuple]:
         return cur.fetchall()
 
 
-def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand_key=None) -> list[list[tuple]]:
+def group_merge_candidates(
+    rows: list[tuple], require_brand: bool = False, brand_key=None, category_key=None, sizeless_as_kg: bool = False
+) -> list[list[tuple]]:
     """Blocks by category/unit/size/pack. require_brand=True also blocks by
     brand (dropping brandless rows); same-brand pairs still need the model's
     variant judgment (Activia flavors, Megle fat %). Rows may carry extra
     trailing columns; brand_key maps a brand_id to what the block compares
-    (multi-chain-merge passes _family)."""
+    (multi-chain-merge passes _family), category_key a category_id
+    (multi-chain-merge passes _department)."""
     groups: dict[tuple, list[tuple]] = defaultdict(list)
     for row in rows:
         category_id, unit_type, size_value, package_size, brand_id = row[3:8]
         if require_brand and brand_id is None:
             continue
-        key = (category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
+        if sizeless_as_kg and brand_id is None and size_value is None and unit_type is None:
+            unit_type, size_value, package_size = _KG_KEY[0], _KG_KEY[2], _KG_KEY[1]  # see _size_key
+        key = (category_key(category_id) if category_key else category_id, unit_type, float(size_value) if size_value is not None else None, package_size)
         if require_brand:
             key = (*key, brand_key(brand_id) if brand_key else brand_id)
         groups[key].append(row)
@@ -985,8 +1072,9 @@ def group_merge_candidates(rows: list[tuple], require_brand: bool = False, brand
 _MERGE_SYSTEM_PROMPT = """\
 You review lists of EXISTING gold products from a Macedonian retail \
 matching pipeline. The input is organized into numbered SECTIONs — every \
-product within a SECTION shares the exact same category, unit type, size, \
-and pack count (they were grouped together for that reason), and each \
+product within a SECTION shares the same department (main category; \
+chains may file the same product under different subcategories of it), \
+unit type, size, and pack count (they were grouped together for that reason), and each \
 currently has listings from only ONE supermarket chain (matched \
 independently, possibly in different runs, so genuine cross-chain \
 duplicates never got the chance to be compared against each other until \
@@ -1107,16 +1195,32 @@ def parse_merge_response(text: str) -> list[tuple[str, list[str]]]:
     return [(m["keep_id"], m["merge_ids"]) for m in payload["merges"]]
 
 
+def majority_category(member_categories: list[str | None], current: str | None = None) -> str | None:
+    """Most common non-NULL category; on a tie the current one if it's among
+    the leaders, else the smallest id (stable between runs)."""
+    counts = Counter(c for c in member_categories if c)
+    if not counts:
+        return None
+    top = max(counts.values())
+    leaders = sorted(c for c, n in counts.items() if n == top)
+    return current if current in leaders else leaders[0]
+
+
 def recompute_gold_attributes(conn, gold_product_id: str) -> None:
-    """Re-derive category_id and brand_id from the current members (set
-    only when every member with a value agrees). Called after a merge, which
-    can bring in a member with a value the keeper never had."""
+    """Re-derive category_id and brand_id from the current members. Brand is
+    set only when every member with one agrees. Category is the members'
+    most common one (ties keep the gold product's current category):
+    multi-chain-merge blocks by department, so members can sit in sibling
+    subcategories, and "only when all agree" left such a gold product with
+    no category. Called after a merge, which can bring in a member with a
+    value the keeper never had."""
     with conn.cursor() as cur:
         cur.execute(
             """
-            select sp.category_id::text, sp.brand_id::text
+            select sp.category_id::text, sp.brand_id::text, gp.category_id::text
             from silver_products_gold_product m
             join silver_products sp on sp.id = m.silver_product_id
+            join gold_products gp on gp.id = m.gold_product_id
             where m.gold_product_id = %s
             """,
             (gold_product_id,),
@@ -1124,9 +1228,8 @@ def recompute_gold_attributes(conn, gold_product_id: str) -> None:
         rows = cur.fetchall()
         if not rows:
             return
-        categories = {r[0] for r in rows if r[0]}
         brands = {r[1] for r in rows if r[1]}
-        new_category = categories.pop() if len(categories) == 1 else None
+        new_category = majority_category([r[0] for r in rows], current=rows[0][2])
         new_brand = brands.pop() if len(brands) == 1 else None
         cur.execute(
             "update gold_products set category_id = %s, brand_id = %s where id = %s",
@@ -1198,6 +1301,18 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
     return n
 
 
+def groups_with_unbranded(groups: list[list[tuple]]) -> list[list[tuple]]:
+    """cross-chain-merge only sends blocks holding at least one product with
+    no brand (row[7]); the branded rest of the block stays in, since an
+    unbranded listing's match may be a branded one. Every branded pair is
+    already multi-chain-merge's (it covers single-chain products too, blocked
+    by brand family, and shows every raw listing), so asking both passes
+    spent Gemini twice: 167 of 185 cross-chain merges on 2026-10-09 were
+    same-brand-family pairs; a full cycle drops from ~1,341 requests to ~753.
+    Two brand rows for one real brand are a brand fix, not this pass's job."""
+    return [g for g in groups if any(r[7] is None for r in g)]
+
+
 def cross_chain_merge(
     provider: str, like: str | None = None, dry_run: bool = False, brand_only: bool = False, recheck: bool = False
 ) -> None:
@@ -1206,8 +1321,13 @@ def cross_chain_merge(
         load_brand_families(conn)
         rows = single_chain_gold_products(conn, like)
         print(f"{len(rows)} single-chain gold product(s) to check")
+        # subcategory, not department: with no brand in the key a department
+        # block reached 3,437 products, cut into 30-item sections by id, so
+        # two matches almost never shared a section (2026-10-09)
         groups = group_merge_candidates(rows, require_brand=brand_only)
-        scope = "same-brand+category/size" if brand_only else "same-category/size"
+        if not brand_only:
+            groups = groups_with_unbranded(groups)
+        scope = "same-brand+category/size" if brand_only else "same-category/size, with an unbranded product,"
         print(f"grouped into {len(groups)} {scope} group(s) with 2+ candidates")
 
         checked = set() if recheck else load_checked_sections("cross-chain-merge")
@@ -1310,13 +1430,22 @@ def gold_products_with_chains(conn, like: str | None = None) -> list[tuple]:
 
 
 def multi_chain_groups(rows: list[tuple]) -> list[list[tuple]]:
-    """Blocks by category + unit type + size + package size + brand family
-    (products without a resolved brand are dropped), then drops every product
-    that has no chain-disjoint partner in its block — products sharing a chain
-    are never the same listing, so they are never sent to the model together
-    unless some other product in the block could pair with them."""
+    """Blocks branded products by department + unit type + size + package
+    size + brand family, and unbranded ones (row[7] NULL) by subcategory +
+    unit type + size + package size; then drops every product that has no
+    chain-disjoint partner in its block — products sharing a chain are never
+    the same listing, so they are never sent to the model together unless
+    some other product in the block could pair with them.
+
+    Unbranded products were left out until 2026-10-09, and cross-chain-merge
+    only takes single-chain ones, so an unbranded product at two chains was
+    never compared again (Gala apples at KAM+Vero never met Spar's)."""
+    branded = [r for r in rows if r[7] is not None]
+    unbranded = [r for r in rows if r[7] is None]
+    blocks = (group_merge_candidates(branded, require_brand=True, brand_key=_family, category_key=_department)
+              + group_merge_candidates(unbranded, sizeless_as_kg=True))
     out = []
-    for group in group_merge_candidates(rows, require_brand=True, brand_key=_family):
+    for group in blocks:
         kept = [r for r in group if any(not (r[8] & o[8]) for o in group if o is not r)]
         if len(kept) >= 2:
             out.append(kept)
@@ -1330,6 +1459,14 @@ raw string. Propose a merge only when the products' chains do not overlap \
 (a chain lists a product once, so two products that both have the same \
 chain are different products) and the raw strings of ALL listings show the \
 same exact variant.
+
+Loose goods sold by weight (fruit, vegetables, deli cheese and meat) are \
+written differently by each chain but are the same product: "КГ", "1КГ", \
+"1КГ (Р)", "РЕФУС"/"REFUS" and no unit at all all mean "priced per kg". \
+Spelling, singular/plural, Latin vs Cyrillic letters and words like \
+"ЕКСТРА", "А КЛАСА" or "УВОЗ" don't make a different product; a different \
+variety (Gala vs Granny Smith, cherry vs rose tomato), "ОРГАНСКИ" or a \
+fixed pack ("ВО МРЕЖА", "ПАКУВАН 2.5") does.
 """
 
 
@@ -1398,10 +1535,11 @@ def multi_chain_merge(
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
         load_brand_families(conn)
+        load_departments(conn)
         rows = gold_products_with_chains(conn, like)
         print(f"{len(rows)} in-scope gold product(s)")
         groups = multi_chain_groups(rows)
-        print(f"grouped into {len(groups)} same-brand-family+category/size group(s) with chain-disjoint candidates")
+        print(f"grouped into {len(groups)} brand-family+department/size or unbranded category/size group(s) with chain-disjoint candidates")
         checked = set() if recheck else load_checked_sections("multi-chain-merge")
         fresh, skipped = unchecked_sections(groups, build_multi_merge_prompt, checked)
         requests = pack_merge_groups(fresh)
