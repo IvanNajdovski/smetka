@@ -138,7 +138,14 @@ def _promo_pack_count(raw_string: str) -> int | None:
     return None
 
 
+# Zito runs a lowercase unit straight into the next word ("80грКРОМИД",
+# "750млВРАНЕЦ"), so the unit's \b never matches: 227 silver rows had no
+# size. A lowercase unit before an uppercase letter is a word break.
+_UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кг|гр|г|мл|л|ком)(?=[А-ЯЀ-ЏA-Z])")
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
+    raw_string = _UNIT_RUN_ON_RE.sub(r"\1 ", raw_string)
     m = _MULTIPACK_RE.search(raw_string)
     if m:
         qty, each, unit = m.groups()
