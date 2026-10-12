@@ -213,6 +213,8 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None) -> str | None:
     from categorize import _script_normalize
     drop = {_script_normalize(w) for w in (drop_words or []) for w in w.split() if w}
     kept = []
+    # "КОСА200МЛ": a word glued to its size loses the word with the size
+    raw = re.sub(r"(?<=[^\W\d_]{3})(?=\d)", " ", raw)
     toks = [t.strip(".;:()") for t in raw.replace(",", " ").split()]
     skip_next = False
     for i, bare in enumerate(toks):
@@ -401,13 +403,17 @@ def build_canonical_name(
     if brand_name:
         # "Гранде (тестенини)": the parenthetical only disambiguates brands
         brand_name = re.sub(r"\s*\([^)]*\)$", "", brand_name)
-    # brand_words (the extracted brand_raw) only matter when there is no
-    # resolved brand: for a branded row brand_raw is often a product LINE
-    # ("ЕВРОКРЕМ" under Swisslion, "PRALINE" under Evropa) that belongs in
-    # the name
-    drop = [brand_name] if brand_name else list(brand_words or [])
-    if not variant and raw_string:
-        variant = name_from_raw(raw_string, drop)
+    # Only a resolved brand is dropped from the text: an extracted brand_raw
+    # with no brand behind it is usually a product word ("ЌЕБЕ МИКРОСОФТ",
+    # a microfibre blanket), and for a branded row it is often a product
+    # LINE ("ЕВРОКРЕМ" under Swisslion) that belongs in the name.
+    drop = [brand_name] if brand_name else []
+    # The descriptive part comes from the chain's own text when there is one:
+    # the model's variant leaves out the product type ("ЛЕБ БЕЛ СЕЧЕН ЖИТО
+    # ЛУКС" became "Бел Сечен", 2026-10-12: about 1 in 4 new KAM names), so
+    # it's only the fallback.
+    if raw_string:
+        variant = name_from_raw(raw_string, drop) or variant
     if brand_name and variant:
         # "Рио Кафе" + "Кафе Екстра" -> "Рио Кафе Екстра"; "ПКБ" + "PILEШКА
         # VAKUM PKB" -> "ПКБ PILEШКА VAKUM" — brand words dropped anywhere in
@@ -418,8 +424,9 @@ def build_canonical_name(
         variant = " ".join(words) or (name_from_raw(raw_string, drop) if raw_string else None)
     parts = [p for p in (brand_name, variant) if p]
     packaging_label = _PACKAGING_LABEL_MK.get(packaging, packaging) if packaging else None
-    if packaging_label:
-        parts.append(packaging_label)
+    from categorize import _script_normalize as _norm
+    if packaging_label and _norm(packaging_label) not in {_norm(w) for p in parts for w in p.split()}:
+        parts.append(packaging_label)  # not "Сад Стаклен ... Стаклен"
     name = " ".join(parts) if parts else "(unbranded)"
     if size_value is not None and size_unit:
         # :g, not the raw value — a Decimal from Postgres prints as "41.500"

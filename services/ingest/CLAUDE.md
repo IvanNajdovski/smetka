@@ -346,9 +346,12 @@ and `build_catalog.build_canonical_name()`.
   150ml"). `build_catalog.format_product_name()` does it; silver build, the
   English translator and gold `sync` call it, and `format_product_names.py`
   (dry run, `--apply`) re-formats existing silver and gold rows after any
-  script that writes names. With no variant, `name_from_raw()` builds the
-  descriptive part from the raw text (size/codes and brand words dropped,
-  Spar's Latin keyboard text turned back into Cyrillic). Sizes print with
+  script that writes names. The descriptive part comes from the raw text
+  (`name_from_raw()`: size/codes and the resolved brand's words dropped,
+  Spar's Latin keyboard text turned back into Cyrillic); the model's
+  `variant` is only the fallback, because it leaves out the product type
+  ("ЛЕБ БЕЛ СЕЧЕН ЖИТО ЛУКС" became "Бел Сечен"). An unresolved `brand_raw`
+  stays in the name (it's usually a product word). Sizes print with
   `:g` (a Postgres Decimal prints "41.500").
   `rebuild_silver_names.py --stale` renames rows whose name doesn't start
   with their current brand; prefer it over `--brand`, which re-derives every
