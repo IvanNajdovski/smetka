@@ -11,6 +11,7 @@ import {
 import { QualityReviewLayerEnum, QualityReviewVerdictEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrandPicker } from '@/components/inputs/brand-picker/brand-picker.component';
+import { CategoryPicker } from '@/components/inputs/category-picker/category-picker.component';
 import type { IBrandPickerResult } from '@/components/inputs/brand-picker/brand-picker.types';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
@@ -95,25 +96,15 @@ export const SilverReviewCard = ({ product, categories, onReviewed }: ISilverRev
         <dd className="flex flex-wrap items-center gap-2 text-ink-2">
           {current.categoryPath ?? <span className="italic text-amber">none</span>}
           {picking ? (
-            <select
-              value=""
-              onChange={(e) => e.target.value && changeCategory(e.target.value)}
-              disabled={categoryMutation.isPending}
-              className="max-w-56 rounded-md border border-ink-2/15 bg-surface px-1 py-0.5 text-xs text-foreground"
-              aria-label="Change category"
-              autoFocus
-            >
-              <option value="">{categoryMutation.isPending ? 'Moving…' : 'Pick a category…'}</option>
-              {categories.map((dept) => (
-                <optgroup key={dept.id} label={dept.name}>
-                  {dept.subcategories.map((sub) => (
-                    <option key={sub.id} value={sub.id}>
-                      {sub.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <div className="w-72">
+              <CategoryPicker
+                categories={categories}
+                onPick={changeCategory}
+                disabled={categoryMutation.isPending}
+                placeholder={categoryMutation.isPending ? 'Moving…' : 'Search categories…'}
+                autoFocus
+              />
+            </div>
           ) : (
             <button type="button" onClick={() => setPicking(true)} className="text-slate underline hover:text-foreground">
               change

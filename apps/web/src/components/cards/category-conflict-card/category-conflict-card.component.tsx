@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { useResolveCategoryConflictMutation } from '@/api/queries/admin/admin.queries';
 
+import { CategoryPicker } from '@/components/inputs/category-picker/category-picker.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
@@ -13,7 +14,7 @@ import type { ICategoryConflictCardProps } from './category-conflict-card.types'
 // One gold product whose chains file it under different subcategories:
 // every listing with its current category, then one button per category
 // they use (the models' pick marked). Picking one moves every listing and
-// the gold product there; "none of these" opens the full tree.
+// the gold product there; "none of these" opens a search over the full tree.
 export const CategoryConflictCard = ({ conflict, categories, onResolved }: ICategoryConflictCardProps) => {
   const resolveMutation = useResolveCategoryConflictMutation();
 
@@ -66,25 +67,15 @@ export const CategoryConflictCard = ({ conflict, categories, onResolved }: ICate
           );
         })}
         {picking ? (
-          <select
-            value=""
-            onChange={(e) => e.target.value && resolve(e.target.value)}
-            disabled={resolveMutation.isPending}
-            className="max-w-64 rounded-md border border-ink-2/15 bg-surface px-1 py-0.5 text-xs text-foreground"
-            aria-label="Pick another category"
-            autoFocus
-          >
-            <option value="">{resolveMutation.isPending ? 'Moving…' : 'Pick a category…'}</option>
-            {categories.map((dept) => (
-              <optgroup key={dept.id} label={dept.name}>
-                {dept.subcategories.map((sub) => (
-                  <option key={sub.id} value={sub.id}>
-                    {sub.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <div className="w-72">
+            <CategoryPicker
+              categories={categories}
+              onPick={resolve}
+              disabled={resolveMutation.isPending}
+              placeholder={resolveMutation.isPending ? 'Moving…' : 'Search categories…'}
+              autoFocus
+            />
+          </div>
         ) : (
           <button type="button" onClick={() => setPicking(true)} className="text-xs text-slate underline hover:text-foreground">
             none of these
