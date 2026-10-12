@@ -239,6 +239,146 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None) -> str | None:
     return text[0].upper() + text[1:]
 
 
+# --- display form ------------------------------------------------------------
+# User rule (2026-10-12), Macedonian and English names alike: the brand first,
+# in capitals, then every word capitalized ("ДАВ Оригинал 150мл", "НИВЕА Гел
+# За Туширање Актив Клин Мен 250мл"). Tokens with a digit (sizes, counts,
+# percentages, codes) keep their spelling, with size units lowercased; a pack
+# count moves next to the size ("4x200g").
+_UPPER_WORDS = ({w.upper() for w in _KEEP_LATIN if len(w) > 1} - {"BIO", "EKO"}) | {"ЛЕД", "УХТ", "СПФ", "ДВД", "УСБ", "ТВ"}
+_PACK = re.compile(r"^\d+[xх]$", re.IGNORECASE)
+_COUNT_UNITS = {"pcs", "pc", "ком", "kom", "цм", "лст"}
+# unit and number abbreviations: lowercase wherever they stand ("КГ", "БР. 6")
+_ABBREV_LOWER = {"кг", "kg", "гр", "gr", "мл", "ml", "цм", "см", "cm", "мм", "mm", "лст", "ком", "бр", "вел", "пак", "pcs"}
+# short English words a model writes in capitals that aren't acronyms
+_EN_SMALL = {"OF", "AND", "THE", "FOR", "IN", "ON", "TO", "AT", "BY", "OR", "A", "AN", "WITH", "NO", "FIT", "BIG", "RED",
+             "NEW", "MIX", "HOT", "DRY", "OIL", "TEA", "BOX", "SET", "CAN", "LID", "ONE", "TWO", "CAT", "DOG",
+             "ICE", "RAW", "WET", "MEN", "KID", "BAG", "CUP", "JAR", "PAN", "POT", "TOY", "FUN", "SUN", "MAX"}
+_DASH = re.compile(r"([-‑–&/,+])")
+
+
+def _cap(token: str, keep_acronyms: bool, after_number: bool = False, english: bool = False) -> str:
+    bare = token.strip(".,;:()\"'«»„“")
+    if re.search(r"\d", token):
+        return token.lower() if _SIZE_TOKEN.match(bare) else token
+    if after_number and (_SIZE_TOKEN.match("1" + bare) or bare.lower() in _COUNT_UNITS):
+        return token.lower()  # "150 мл", "2 pcs"
+    if bare.lower() in _ABBREV_LOWER:
+        return token.lower()
+    up = bare.upper()
+    if not english and re.fullmatch(r"[A-Z]{2,3}", bare):
+        return token  # Latin codes in a Macedonian name: AD, ICC, AAA
+    # ВЦ, ПВЦ: a short Cyrillic word with no vowel is an abbreviation; р
+    # doesn't count, since it is the vowel in брз, црн, прв
+    # English acronyms are short (UHT, ICC, XO); a long all-caps word is just
+    # shouting (EXTRA, ORIGINAL), whatever the rest of the name looks like
+    if up in _UPPER_WORDS or (keep_acronyms and 1 < len(bare) <= 3 and bare.isupper() and up not in _EN_SMALL) \
+            or (2 <= len(bare) <= 4 and re.fullmatch(r"[бвгдѓжзѕјклљмнњпстќфхцчџш]+", bare.lower())):
+        return token.upper()
+
+    def cap_part(part: str) -> str:
+        if keep_acronyms and part.isupper() and (len(part) <= 3 and part not in _EN_SMALL
+                                                 or re.fullmatch(r"[B-DF-HJ-NP-TV-XZ]{4,5}", part)):
+            return part  # USB-C, S-XXL, A+C+E; GSBH, PVTC
+        m = re.search(r"[^\W\d_]", part)
+        return part if not m else part[:m.start()] + part[m.start()].upper() + part[m.start() + 1:].lower()
+    return "".join(cap_part(p) for p in _DASH.split(token))
+
+
+def _size_of(token: str):
+    from normalize import parse_size
+    bare = token.strip(".,;:()")
+    if not re.search(r"\d", bare) or not (_SIZE_TOKEN.match(bare) or re.fullmatch(r"\d+/\d+", bare)):
+        return None
+    return parse_size(bare)
+
+
+def _dedupe_sizes(toks: list[str]) -> list[str]:
+    """"450г 450г", "800г Вакум 800г", "1кг 1000г", "12/1 12ком": a size the
+    name prints twice (the raw text's and the parsed one) is kept once, at
+    its last place."""
+    keys = [(p.value, p.unit, p.package_count) if (p := _size_of(t)) else None for t in toks]
+    return [t for i, (t, k) in enumerate(zip(toks, keys)) if k is None or k not in keys[i + 1:]]
+
+
+def format_product_name(name: str | None, brand: str | None, english: bool = False,
+                        spellings: list[str] | None = None) -> str | None:
+    """Puts a product name in display form (see above). The brand's words, and
+    those of its other spellings (the other-language name, aliases), are
+    removed wherever they appear (the whole brand as a run first, else word
+    by word; script-, accent- and one-typo-insensitive), and the brand goes
+    first in capitals. english=True keeps the model's acronyms (UHT, LED);
+    Macedonian listings are all caps, so there only known ones survive."""
+    if not name or name == "(unbranded)":
+        return name
+    import unicodedata
+    from categorize import _script_normalize
+    from rapidfuzz.distance import OSA
+
+    def norm(w: str) -> str:  # "Ülker" = "Ulker"
+        return _script_normalize("".join(c for c in unicodedata.normalize("NFKD", w) if not unicodedata.combining(c)))
+
+    def same(a: str, b: str) -> bool:  # "Садиа" = "Садија", but "Clean" isn't "Clear"
+        return a == b or (min(len(a), len(b)) >= 5 and abs(len(a) - len(b)) == 1 and OSA.distance(a, b) == 1)
+    toks = name.split()
+    pack = toks.pop(0) if len(toks) > 1 and _PACK.match(toks[0]) else None
+    toks = _dedupe_sizes(toks)
+    if pack:  # "2x … 2х700мл Шише 700мл": one size, with the count by it
+        packed = [t for t in toks if (ps := _size_of(t)) and ps.package_count == int(pack[:-1])]
+        rest = [t for t in toks if t not in packed]
+        if packed and any(_size_of(t) for t in rest):
+            toks = rest
+        elif packed:
+            pack = None
+        n = pack[:-1] if pack else None  # "4x … 4/1", "10x … 1/10": the count again
+        toks = [t for t in toks if not n or t.strip(".,") not in (f"{n}/1", f"1/{n}")]
+    is_english = english
+    if brand:
+        brand = re.sub(r"\s*\([^)]*\)$", "", brand).strip()
+        from rapidfuzz import fuzz
+        spellings = [re.sub(r"\s*\([^)]*\)$", "", sp) for sp in (spellings or []) if sp]
+        # an alias that isn't a spelling of the brand ("ДУКАТЕЛА" under Дукат,
+        # "РИО КАФЕ КУБАНИТА") would delete product words
+        forms = [brand] + [sp for sp in spellings
+                           if max(fuzz.ratio(norm(sp), norm(b)) for b in [brand, *spellings[:1]]) >= 80 or sp == spellings[0]]
+        keys = [norm(t) for t in toks]
+        removed = False
+        for form in forms:  # the whole brand, in any spelling, as a run (every copy)
+            bw = [norm(w) for w in form.split() if norm(w)]
+            run = next((i for i in range(len(keys) - len(bw) + 1)
+                        if all(same(k, b) for k, b in zip(keys[i:i + len(bw)], bw))), None) if bw else None
+            width = len(bw)
+            if run is None and bw:  # "7Days" = "7 Days", "Ер Вик" = "Ервик"
+                joined = "".join(bw)
+                run, width = next(((i, n) for n in (1, 2, 3) for i in range(len(keys) - n + 1)
+                                   if n != len(bw) and same("".join(keys[i:i + n]), joined)), (None, 0))
+            while run is not None:
+                toks, keys = toks[:run] + toks[run + width:], keys[:run] + keys[run + width:]
+                removed = True
+                # a one-word brand is often a common noun ("Olive" … "Olive Oil"): only its first copy goes
+                run = next((i for i in range(len(keys) - width + 1)
+                            if all(same(k, b) for k, b in zip(keys[i:i + width], bw))), None) if width == len(bw) > 1 else None
+            if removed:
+                break
+        if not removed:  # word by word: the brand and its other-language name only, never aliases
+            words = {norm(w) for f in forms[:1] + spellings[:1] for w in f.split()} - {""}
+            kept = [(t, k) for t, k in zip(toks, keys) if not any(same(k, w) for w in words)]
+            toks = [t for t, _ in kept]
+    words = []
+    for i, t in enumerate(toks):
+        if t.lower() in ("x", "х") and words and words[-1][-1:].isdigit() and i + 1 < len(toks) and toks[i + 1][:1].isdigit():
+            words.append(t.lower())  # "2 x 700 ml"; "Винстон Х Стил" keeps its X
+            continue
+        words.append(_cap(t, english, after_number=bool(words) and words[-1][-1:].isdigit(), english=is_english))
+    if pack:
+        pack = pack[:-1].lower() + "x"
+        if words and _SIZE_TOKEN.match(words[-1].strip(".,;:()")) and not words[-1][:1].isalpha():
+            words[-1] = pack + words[-1]
+        else:
+            words.append(pack)
+    return " ".join(([brand.upper()] if brand else []) + words) or name
+
+
 def build_canonical_name(
     brand_name: str | None,
     variant: str | None,
@@ -282,4 +422,4 @@ def build_canonical_name(
     # tuple) — confusing for anyone actually reading the name.
     if package_size > 1:
         name = f"{package_size}x {name}"
-    return name
+    return format_product_name(name, brand_name)

@@ -46,6 +46,7 @@ from rapidfuzz import fuzz
 import db
 import llm_match
 from brand_logos import cyrillic_to_latin
+from build_catalog import format_product_name
 from categorize import out_of_scope_main_ids
 from llm_match import _PROVIDERS, embed_workers_ai
 
@@ -513,10 +514,12 @@ def main() -> None:
                                     "second": second["en"] if second else None, "first_raw": first,
                                     "second_raw": second})
             if args.apply and not args.test and got:
+                brands = {r["id"]: (r["ben"], r["bcn"]) for r in batch}
                 with conn.cursor() as cur:
                     cur.executemany("""update silver_products set canonical_name_en = %s, canonical_name_en_confidence = %s,
                                        canonical_name_en_review = %s where id = %s and canonical_name_en is null""",
-                                    [(en, conf, review, sid) for sid, (en, conf, review, _s, _f) in got.items()])
+                                    [(format_product_name(en, brands[sid][0], english=True, spellings=[brands[sid][1]]), conf, review, sid)
+                                     for sid, (en, conf, review, _s, _f) in got.items()])
                 conn.commit()
                 done += len(got)
 
