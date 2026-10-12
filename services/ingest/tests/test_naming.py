@@ -97,6 +97,11 @@ def test_canonical_name_from_raw_never_unbranded(raw):
     ("PFANNER Cocktail C+D+A 2l", "Pfanner", True, "PFANNER Cocktail C+D+A 2l"),
     ("NEXT Joy Sour Cherry Nectar 1.5l PET", "Next", True, "NEXT Joy Sour Cherry Nectar 1.5l PET"),
     ("Hula Hoop For Women GSBH 5 Days", None, True, "Hula Hoop For Women GSBH 5 Days"),
+    # found in the random check after the full run, 2026-10-12
+    ("Имлек -ЧОКОЛАДО 40г", "Имлек", False, "ИМЛЕК Чоколадо 40г"),
+    ("Есенс GLOSY JELLY-Есенс", "Есенс", False, "ЕСЕНС Glosy Jelly"),
+    ("Стикери -Благодарам-", None, False, "Стикери Благодарам"),
+    ("Зимско средство за стакло -20С 5л", None, False, "Зимско Средство За Стакло -20С 5л"),
     ("Bella Farm Milk 1.5% UHT", "Bella Farm", True, "BELLA FARM Milk 1.5% UHT"),
     ("BOMBAY SAPPHIRE Star OF 0.7l", "Bombay Sapphire", True, "BOMBAY SAPPHIRE Star Of 0.7l"),
 ])

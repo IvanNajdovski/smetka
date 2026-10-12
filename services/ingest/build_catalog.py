@@ -320,7 +320,9 @@ def format_product_name(name: str | None, brand: str | None, english: bool = Fal
 
     def same(a: str, b: str) -> bool:  # "Садиа" = "Садија", but "Clean" isn't "Clear"
         return a == b or (min(len(a), len(b)) >= 5 and abs(len(a) - len(b)) == 1 and OSA.distance(a, b) == 1)
-    toks = name.split()
+    # a dash left at a word's edge by an older name ("-Чоколадо", "500мл-"); "-20С" keeps it
+    toks = [re.sub(r"(?<=[^\W_])[-‑–]+$", "", re.sub(r"^[-‑–]+(?=[^\W\d_])", "", t)) for t in name.split()]
+    toks = [t for t in toks if t]
     pack = toks.pop(0) if len(toks) > 1 and _PACK.match(toks[0]) else None
     toks = _dedupe_sizes(toks)
     if pack:  # "2x … 2х700мл Шише 700мл": one size, with the count by it
@@ -364,6 +366,13 @@ def format_product_name(name: str | None, brand: str | None, english: bool = Fal
             words = {norm(w) for f in forms[:1] + spellings[:1] for w in f.split()} - {""}
             kept = [(t, k) for t, k in zip(toks, keys) if not any(same(k, w) for w in words)]
             toks = [t for t, _ in kept]
+        # the brand stuck to a word with a hyphen: "JELLY-Есенс"
+        whole = {norm(f) for f in forms[:1] + spellings[:1]} - {""}
+        for i, t in enumerate(toks):
+            parts = re.split(r"[-‑–]", t)
+            rest = [p for p in parts if not any(same(norm(p), w) for w in whole)]
+            if len(parts) > 1 and rest and len(rest) < len(parts):
+                toks[i] = "-".join(rest)
     words = []
     for i, t in enumerate(toks):
         if t.lower() in ("x", "х") and words and words[-1][-1:].isdigit() and i + 1 < len(toks) and toks[i + 1][:1].isdigit():
