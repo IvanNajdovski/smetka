@@ -16,6 +16,9 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   `Base*` wraps one `@headlessui/react` primitive, `Form*` adds label and
   error; forms only use `Form*`. `category-select` is a known one-off native
   `<select>`; the next select/combobox should be a real `Base*`/`Form*` pair.
+  `category-picker` (the review cards' searchable subcategory pick, filtered
+  client-side over the tree in both languages) and `brand-picker` build on
+  `base-combobox`.
 - **Layouts**: `header` (reads `useAuth()`, rendered per page, not in the root
   layout), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
   `admin-shell` (`wide` for side-by-side panels).
