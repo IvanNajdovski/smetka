@@ -330,3 +330,35 @@ def test_sizeless_branded_product_is_not_one_kg(conn, world):
     one_kg = world.product({"vero": "ОЛО БРИЛИЈАНТ 1КГ"}, unit_type="weight", size_value=1000, size_unit="g")
     assert multi_chain_groups(gold_products_with_chains(conn)) == []
     assert apply_multi_chain_merge(conn, one_kg, [sizeless]) == 0
+
+
+def _english(conn, gid, kam=None, vero=None):
+    for slug, en in (("kam", kam), ("vero", vero)):
+        if en is not None:
+            text, conf, review = en
+            conn.execute("""update silver_products s set canonical_name_en = %s, canonical_name_en_confidence = %s,
+                            canonical_name_en_review = %s from silver_products_gold_product m, chains c
+                            where m.silver_product_id = s.id and m.gold_product_id = %s and c.id = s.chain_id and c.slug = %s""",
+                         (text, conf, review, gid, slug))
+
+
+def gold_en(conn, gid):
+    return conn.execute("select canonical_name_en from gold_products where id = %s", (gid,)).fetchone()[0]
+
+
+def test_fill_gold_english_takes_the_best_unflagged_member(conn, world):
+    # splits and sync's fallback created 2,872 gold products with no English (2026-10-12)
+    gid = world.product({"kam": BRILIJANT, "vero": "ОЛО БРИЛИЈАНТ 1 Л"})
+    _english(conn, gid, kam=("brilijant oil 1l", 0.6, None), vero=("Brilijant sunflower oil 1l", 0.95, None))
+    bgp.fill_gold_english(conn, [gid])
+    assert gold_en(conn, gid) == "BRILIJANT Sunflower Oil 1l"
+
+
+def test_fill_gold_english_leaves_flagged_and_bad_sizes_for_a_person(conn, world):
+    flagged = world.product({"kam": BRILIJANT})
+    _english(conn, flagged, kam=("Brilijant oil 1l", 0.4, "second opinion: olive oil"))
+    wrong_size = world.product({"vero": "ОЛО БРИЛИЈАНТ 5Л"}, size_value=5000)
+    _english(conn, wrong_size, vero=("Brilijant oil 2l", 0.9, None))
+    plan = bgp.fill_gold_english(conn, [flagged, wrong_size])
+    assert gold_en(conn, flagged) is None and gold_en(conn, wrong_size) is None
+    assert {f for p in plan for f in p["flags"]} == {"only flagged members", "size differs"}

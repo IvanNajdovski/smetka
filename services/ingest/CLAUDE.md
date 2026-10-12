@@ -382,6 +382,13 @@ flavor, color, fat %, sparkling vs still, or size is a different product
 silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed.
 
+**English names**: splits and `sync`'s fallback create gold products with
+the Macedonian name only. `fill_gold_english()` gives them one from their
+best unflagged silver member (display form, gold brand first); the split
+paths call it and the daily job runs `build_gold_products.py fill-english`
+after the brand sync. Products whose only candidates are flagged for review,
+keep Cyrillic or disagree with the gold size stay empty for a person.
+
 Subcommands: `sync` (cluster silver rows not yet in gold), `multi-chain-merge`
 (the daily merge: gold products whose chain sets don't overlap, single-chain
 ones included; branded ones blocked by brand family + **department** + size,
