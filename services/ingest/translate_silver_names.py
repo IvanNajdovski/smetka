@@ -11,13 +11,16 @@ when a person should look at it, a reason (canonical_name_en_review):
   2. Checks lower it: a glossary word missing from the English (hard: always
      reviewed), a number that's in neither the name nor the listing (hard),
      the brand's Latin name missing, a word left transliterated, a name with
-     one content word or fewer.
+     one content word or fewer, an English word whose usual Macedonian
+     source isn't in the name or listing (hard: "Јаже жичано" -> "wire rake";
+     see build_lexicon).
   3. --second-provider/--second-model translates too (a different model
      family: the same model repeats its own mistakes). The two agree when the
      words match (agree()) or the meanings do (bge-m3 cosine >= EMBED_AGREE_AT).
      Agreement raises the score; disagreement caps it at 0.5 unless both
      models are sure and no check objects.
-Rows below REVIEW_BELOW get a review reason. Out-of-scope departments are
+Codes found only in the listing (supplier/stock codes) are dropped from the
+English (strip_codes). Rows below REVIEW_BELOW get a review reason. Out-of-scope departments are
 skipped unless --include-out-of-scope. Tested 2026-10-08 on 120 rows that had
 English: 20% sent to review, a few single-noun swaps passed.
 
@@ -28,6 +31,7 @@ model without that cap:
         --second-provider workers_ai --second-model @cf/qwen/qwen3-30b-a3b-fp8 --second-below 1.01 --apply
     ... --test 120    # rows that already have English: compare, no writes
     ... --limit 200   # without --apply: print, no writes
+    ... --order desc  # a second worker on another provider takes the rows from the other end
 """
 
 import argparse
@@ -46,6 +50,7 @@ from rapidfuzz import fuzz
 import db
 import llm_match
 from brand_logos import cyrillic_to_latin
+from build_catalog import format_product_name
 from categorize import out_of_scope_main_ids
 from llm_match import _PROVIDERS, embed_workers_ai
 
@@ -64,6 +69,12 @@ SURE_DESPITE_DISAGREEING = 0.9   # both models at least this sure: a disagreemen
 GLOSSARY_MIN_ROWS = 10
 GLOSSARY_SHARE = 0.75   # бигор=limescale is 35/45
 GLOSSARY_MAX_PER_BATCH = 80
+# build_lexicon, tuned 2026-10-12 on 918 model translations: 27% flagged (a
+# third of the flags real errors, half of those not caught by anything else)
+LEXICON_MIN_EN = 8       # an English word needs this many trusted rows to be checked
+LEXICON_MIN_PAIR = 3
+LEXICON_SHARE = 0.5      # its Macedonian sources: stems in this share of its rows
+LEXICON_FWD_SHARE = 0.3  # a stem "gives" an English word found in this share of the stem's rows
 
 SYSTEM_PROMPT = """\
 You translate Macedonian grocery/retail product names into English for a
@@ -87,7 +98,9 @@ For each line write the English product name:
   product lines and dishes that have no English word (ajvar, burek, tahini)
   in their usual English spelling.
 - Keep sizes and counts, written g, kg, ml, l, cm, mm, pcs ("500мл" -> 500ml,
-  "10ком" -> 10 pcs). Keep codes and model numbers as printed.
+  "10ком" -> 10 pcs). Keep codes and model numbers that are in the
+  Macedonian name as printed; leave out codes found only in the listing
+  (supplier and stock codes like "CY4656080", "S0525", "АЏ718632").
 - Do not add facts that aren't in the name or the listing.
 - "рефус" means sold loose, not a product word; "шише" is the bottle.
 
@@ -173,6 +186,99 @@ def glossary_hits(text: str, glossary: dict) -> dict[str, tuple[str, list[str]]]
     return {st: glossary[st] for w in CYR_WORD.findall(text or "") if (st := stem(w)) in glossary}
 
 
+def build_lexicon(conn, exclude: set[str]) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Which Macedonian words an English word comes from, learned from rows
+    whose English was copied from gold (no model confidence, no provider).
+    Returns (sources: English word -> stems, gives: stem -> English words).
+    An English word is checked when it's common enough to know its sources;
+    rare words pass. `exclude` is a --test sample."""
+    n_en: collections.Counter = collections.Counter()
+    n_mk: collections.Counter = collections.Counter()
+    pair: collections.Counter = collections.Counter()
+    for sid, name, raw, en, ben in conn.execute("""
+            select s.id::text, s.canonical_name, s.raw_string, s.canonical_name_en, b.canonical_name_en
+            from silver_products s left join brands b on b.id = s.brand_id
+            where s.canonical_name_en is not null and s.canonical_name_en_confidence is null
+              and s.updated_by_provider is null"""):
+        if sid in exclude:
+            continue
+        stems = mk_stems(f"{name} {raw}")
+        n_mk.update(stems)
+        for e in en_words(en, ben):
+            n_en[e] += 1
+            for st in stems:
+                pair[e, st] += 1
+    sources: dict[str, set[str]] = collections.defaultdict(set)
+    gives: dict[str, set[str]] = collections.defaultdict(set)
+    for (e, st), n in pair.items():
+        if n_en[e] >= LEXICON_MIN_EN and n >= LEXICON_MIN_PAIR and n / n_en[e] >= LEXICON_SHARE:
+            sources[e].add(st)
+        if n >= 2 and n / n_mk[st] >= LEXICON_FWD_SHARE:
+            gives[st].add(e)
+    return dict(sources), dict(gives)
+
+
+def mk_stems(text: str) -> set[str]:
+    return {st for w in CYR_WORD.findall(text or "") if len(st := stem(w)) >= 3}
+
+
+def en_words(en: str, ben: str | None) -> set[str]:
+    drop = set(fold(ben or "").split()) | STOP
+    return {en_token(w) for w in fold(en).split()
+            if len(w) >= 3 and w not in drop and not any(c.isdigit() for c in w)}
+
+
+def unsupported(name: str, raw: str, en: str, ben: str | None, cat: str | None, lexicon) -> list[str]:
+    """English words whose usual Macedonian source isn't in the name or the
+    listing ("Јаже жичано" -> "rake": rope is јаже, a rake is гребло). A
+    source matches on its first 4 letters anywhere (годи in новогодишен);
+    the category's own words, words a stem in the text usually gives
+    (свеќник -> holder) and words carried over in Latin count as support."""
+    sources, gives = lexicon
+    text = f"{name} {raw}".lower()
+    cat_words = {en_token(w) for w in fold(cat or "").split()}
+    given = set().union(*(gives.get(st, set()) for st in mk_stems(f"{name} {raw}")))
+    # carried over, not translated: Latin words and transliterations (VITALIA, Суммер, PROFESIONAL)
+    carried = {w for w in fold(f"{name} {raw} {cyrillic_to_latin(name)} {cyrillic_to_latin(raw or '')}").split()
+               if len(w) >= 4}
+    return sorted(e for e in en_words(en, ben) if e in sources and e not in cat_words and e not in given
+                  and not any(src[:4] in text for src in sources[e])
+                  and not any(c[:5] == e[:5] for c in carried))
+
+
+_N = r"\d{1,4}(?:[.,]\d+)?"
+SIZE_TOKEN = re.compile(rf"""(?:
+      [\d.,/*x×х-]*\d\s?(?:g|gr|kg|ml|l|lt|cl|cm|mm|m|sm|pcs|gb|tb|mah|w|v|%)\.?   # 500g, 2.25L, 45SM, 128GB
+    | ø?{_N}(?:[x×х*/]ø?{_N})+                                    # 40x60, 1/6, 5×Ø22
+    | \d{{1,3}}(?:[.,]\d+)?-\d{{1,3}}(?:[.,]\d+)?                     # 25-30, 4.5-9
+    | ø\d+ | \d+-in-\d+ )""", re.I | re.X)
+UNIT = re.compile(r"^(?:g|gr|kg|ml|l|lt|cl|cm|mm|m|pcs|pc|pieces|%)\.?$", re.I)
+COUNT_WORDS = {"no", "no.", "nr", "nr.", "number", "size", "of", "x"}
+
+
+def strip_codes(en: str, name: str) -> str:
+    """Drop codes the model copied from the listing but the Macedonian name
+    doesn't have ("Flower plate CY4656080", "Girls shoes 25-30 S95-72"): a
+    token with digits stays when all its numbers are in the name, or it's a
+    size, dimension or range, or a bare number before a unit or after
+    "No."/"size"."""
+    keep_nums = numbers(name)
+    words = en.split()
+    out = []
+    for i, w in enumerate(words):
+        core = w.strip("()[],;:")
+        if not re.search(r"\d", core):
+            out.append(w)
+            continue
+        nums = numbers(core)
+        next_unit = i + 1 < len(words) and UNIT.match(words[i + 1].strip("(),"))
+        after_count = i > 0 and words[i - 1].lower() in COUNT_WORDS
+        if (nums and nums <= keep_nums) or SIZE_TOKEN.fullmatch(core) or next_unit or after_count:
+            out.append(w)
+    cleaned = re.sub(r"\(\s*\)", "", " ".join(out))
+    return re.sub(r"\s+", " ", cleaned).strip(" -,") or en
+
+
 def has_word(en: str, want: str) -> bool:
     """want in en, allowing word forms (mechanism/mechanical) and compounds
     (eye shadow/eyeshadow)."""
@@ -186,7 +292,7 @@ def has_word(en: str, want: str) -> bool:
 
 
 def checks(name: str, ben: str | None, bcn: str | None, raw: str, en: str,
-           glossary: dict | None = None) -> list[str]:
+           glossary: dict | None = None, lexicon=None, cat: str | None = None) -> list[str]:
     flags = []
     brand_mk = {stem(w) for w in (bcn or "").split()}
     missed = [f"{w}={'/'.join(es)}" for st, (w, es) in glossary_hits(name, glossary or {}).items()
@@ -196,6 +302,8 @@ def checks(name: str, ben: str | None, bcn: str | None, raw: str, en: str,
     invented = numbers(en) - numbers(name) - numbers(raw) - {"1"}   # "кг" -> "1kg" is fine
     if invented:
         flags.append("number not in listing: " + ",".join(sorted(invented)))
+    if lexicon and (extra := unsupported(name, raw, en, ben, cat, lexicon)):
+        flags.append("word not in listing: " + ",".join(extra))
     if ben and fold(ben) not in fold(en):
         flags.append("brand missing")
     brand_words = {w.lower() for b in (bcn, ben) if b for w in b.split()}
@@ -215,6 +323,8 @@ def checks(name: str, ben: str | None, bcn: str | None, raw: str, en: str,
         flags.append("vague name")
     return flags
 
+
+LEXICON: tuple[dict, dict] | None = None   # build_lexicon, loaded once by main()
 
 MODEL_SETTING = {"groq": "GROQ_MODEL", "workers_ai": "WORKERS_AI_MODEL",
                  "openrouter": "OPENROUTER_MODEL", "gemini": "GEMINI_MODEL"}
@@ -251,6 +361,7 @@ def translate(provider: str, batch: list[dict], glossary: dict, model: str | Non
         en = (it.get("en") or "").strip()
         if not (idx.isdigit() and int(idx) < len(rows) and en):
             continue
+        en = strip_codes(en, batch[int(idx)]["name"])
         try:
             conf = min(1.0, max(0.0, float(it.get("confidence", 0.5))))
         except (TypeError, ValueError):
@@ -260,7 +371,7 @@ def translate(provider: str, batch: list[dict], glossary: dict, model: str | Non
 
 
 STOP = {"with", "and", "for", "of", "the", "in", "a", "an", "set", "pcs", "no", "number", "ml", "l", "g", "kg", "cm", "mm", "x"}
-HARD_FLAGS = ("number not in listing", "glossary", "cyrillic left")   # a second opinion can't clear these; "transliterated"
+HARD_FLAGS = ("number not in listing", "word not in listing", "glossary", "cyrillic left")   # a second opinion can't clear these; "transliterated"
 # stays soft: product lines are often loanwords (Platinum, Zero, Aurora)
 
 
@@ -316,7 +427,7 @@ def similarities(pairs: list[tuple[str, str]]) -> list[float | None]:
 def score(row: dict, got: dict, second: dict | None, glossary: dict,
           sim: float | None = None) -> tuple[float, str | None]:
     """Final confidence and review reason for one row."""
-    flags = checks(row["name"], row["ben"], row["bcn"], row["raw"], got["en"], glossary)
+    flags = checks(row["name"], row["ben"], row["bcn"], row["raw"], got["en"], glossary, LEXICON, row.get("cat"))
     reasons = list(flags)
     if got["unclear"]:
         reasons.insert(0, "model: " + got["unclear"])
@@ -352,6 +463,10 @@ def run_batch(args, batch: list[dict], glossary: dict) -> dict[str, tuple[str, f
         except Exception as e:  # noqa: BLE001
             print(f"    second opinion FAILED: {e}")
         print(f"    second opinion: {len(second)}/{len(need)}")
+        if not second:
+            # don't write one model's answers as if checked (2026-10-12: Workers AI's
+            # quota ran out and ~720 rows went in unchecked); the batch counts as failed
+            raise RuntimeError("no second opinion")
     ids = [r["id"] for r in batch if r["id"] in got and r["id"] in second]
     sims = dict(zip(ids, similarities([(got[i]["en"], second[i]["en"]) for i in ids])))
     out = {}
@@ -395,6 +510,8 @@ def run_second_opinion(conn, args) -> None:
         random.seed(args.limit)
         rows = random.sample(rows, min(args.limit, len(rows)))
     glossary = build_glossary(conn, set())
+    global LEXICON
+    LEXICON = build_lexicon(conn, set())
     print(f"{len(rows)} row(s) -> second opinion {args.second_provider}")
     results, failures = [], 0
     LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -444,6 +561,9 @@ def main() -> None:
     ap.add_argument("--test", type=int, help="translate N rows that already have English and compare")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--chains", help="comma-separated chain slugs")
+    ap.add_argument("--order", choices=("asc", "desc", "random"), default="asc",
+                    help="row order; with --apply, workers on other providers can share the rows "
+                         "(each batch skips rows another worker translated meanwhile)")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--second-opinion-since", metavar="TIMESTAMP",
                     help="ask --second-provider about rows translated since then and not in review; "
@@ -480,20 +600,31 @@ def main() -> None:
                    cat.name_en
             from silver_products s join chains c on c.id = s.chain_id left join brands b on b.id = s.brand_id
             left join categories cat on cat.id = s.category_id
-            where {where} order by s.id""", params).fetchall()]
+            where {where} order by s.id{" desc" if args.order == "desc" else ""}""", params).fetchall()]
+        if args.order == "random" and not args.test:
+            random.shuffle(rows)
         if args.test:
             random.seed(args.test)
             rows = random.sample(rows, min(args.test, len(rows)))
         elif args.limit:
             rows = rows[: args.limit]
         glossary = build_glossary(conn, {r["id"] for r in rows} if args.test else set())
-        print(f"glossary: {len(glossary)} word(s)")
+        global LEXICON
+        LEXICON = build_lexicon(conn, {r["id"] for r in rows} if args.test else set())
+        print(f"glossary: {len(glossary)} word(s), lexicon: {len(LEXICON[0])} word(s)")
         print(f"{len(rows)} row(s) -> {args.provider}" + (f", second opinion {args.second_provider}" if args.second_provider else ""))
         results = []
         done = 0
         failures = 0
         for start in range(0, len(rows), BATCH):
             batch = rows[start:start + BATCH]
+            if args.apply and not args.test:
+                still = {i for (i,) in conn.execute("""select id::text from silver_products
+                                                       where id::text = any(%s) and canonical_name_en is null""",
+                                                    ([r["id"] for r in batch],)).fetchall()}
+                batch = [r for r in batch if r["id"] in still]
+                if not batch:
+                    continue
             try:
                 got = run_batch(args, batch, glossary)
                 failures = 0
@@ -513,10 +644,12 @@ def main() -> None:
                                     "second": second["en"] if second else None, "first_raw": first,
                                     "second_raw": second})
             if args.apply and not args.test and got:
+                brands = {r["id"]: (r["ben"], r["bcn"]) for r in batch}
                 with conn.cursor() as cur:
                     cur.executemany("""update silver_products set canonical_name_en = %s, canonical_name_en_confidence = %s,
                                        canonical_name_en_review = %s where id = %s and canonical_name_en is null""",
-                                    [(en, conf, review, sid) for sid, (en, conf, review, _s, _f) in got.items()])
+                                    [(format_product_name(en, brands[sid][0], english=True, spellings=[brands[sid][1]]), conf, review, sid)
+                                     for sid, (en, conf, review, _s, _f) in got.items()])
                 conn.commit()
                 done += len(got)
 

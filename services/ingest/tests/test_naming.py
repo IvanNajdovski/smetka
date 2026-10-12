@@ -1,6 +1,6 @@
 import pytest
 
-from build_catalog import build_canonical_name, name_from_raw
+from build_catalog import build_canonical_name, format_product_name, name_from_raw
 
 
 def test_name_from_raw_drops_size_and_codes():
@@ -20,21 +20,21 @@ def test_name_from_raw_all_codes_falls_back_to_raw():
 
 
 def test_canonical_name_has_size_and_no_raw_size_text():
-    assert build_canonical_name(None, None, None, 250, "g", raw_string="SIREWE BELO 250GR") == "Сирење бело 250g"
+    assert build_canonical_name(None, None, None, 250, "g", raw_string="SIREWE BELO 250GR") == "Сирење Бело 250g"
 
 
 def test_canonical_name_brand_words_dropped_from_variant():
-    assert build_canonical_name("Рио Кафе", "Кафе Екстра", None, 200, "g") == "Рио Кафе Екстра 200g"
+    assert build_canonical_name("Рио Кафе", "Кафе Екстра", None, 200, "g") == "РИО КАФЕ Екстра 200g"
 
 
-def test_canonical_name_multipack_prefix():
+def test_canonical_name_multipack_next_to_size():
     name = build_canonical_name("Рио Кафе", None, None, 200, "g", 4, raw_string="КАФЕ ЕКСТРА РИО 200Г")
-    assert name == "4x Рио Кафе Екстра 200g"
+    assert name == "РИО КАФЕ Екстра 4x200g"
 
 
 def test_canonical_name_decimal_size_not_padded():
     from decimal import Decimal
-    assert build_canonical_name("Бренд", "Мляко", None, Decimal("41.500"), "ml") == "Бренд Мляко 41.5ml"
+    assert build_canonical_name("Бренд", "Мляко", None, Decimal("41.500"), "ml") == "БРЕНД Мляко 41.5ml"
 
 
 def test_canonical_name_without_raw_text_is_unbranded_placeholder():
@@ -46,3 +46,84 @@ def test_canonical_name_without_raw_text_is_unbranded_placeholder():
 @pytest.mark.parametrize("raw", ["SIREWE BELO 200GR", "ЦРВЕН СИРЕЊЕ 400Г DU-307", "ФАУ-2"])
 def test_canonical_name_from_raw_never_unbranded(raw):
     assert "(unbranded)" not in build_canonical_name(None, None, None, None, None, raw_string=raw)
+
+
+# display form (user rule 2026-10-12): brand first in capitals, every other
+# word capitalized, sizes/codes as written with units lowercased
+@pytest.mark.parametrize("name, brand, english, expected", [
+    ("Дав Оригинал 150мл", "Дав", False, "ДАВ Оригинал 150мл"),
+    ("Пауланер пиво буре 5.5% 5Л", "Пауланер", False, "ПАУЛАНЕР Пиво Буре 5.5% 5л"),
+    ("Ким 30г Рајска Градина", "Рајска Градина", False, "РАЈСКА ГРАДИНА Ким 30г"),
+    ("Улкер чизи биг бенг со кикирики", "Улкер", False, "УЛКЕР Чизи Биг Бенг Со Кикирики"),
+    ("Пешкир за на плажа 90х170", None, False, "Пешкир За На Плажа 90х170"),
+    ("4x Прилепска Пиварница Газоза 1250ml", "Прилепска Пиварница", False, "ПРИЛЕПСКА ПИВАРНИЦА Газоза 4x1250ml"),
+    ("Чоко-банана десерт", "Хит (сладолед)", False, "ХИТ Чоко-Банана Десерт"),
+    ("ЛЕД сијалица USB", "Брајтрон", False, "БРАЈТРОН ЛЕД Сијалица USB"),
+    ("Dove Original deodorant spray 150ml", "Dove", True, "DOVE Original Deodorant Spray 150ml"),
+    ("Ulker Cheesy Big Bang peanut crackers", "Ülker", True, "ÜLKER Cheesy Big Bang Peanut Crackers"),
+    ("LED bulb 11W Brajtron", "Brajtron", True, "BRAJTRON LED Bulb 11W"),
+    ("(unbranded)", None, False, "(unbranded)"),
+    # the brand in the other script, an accent or one typo still counts as the brand
+    ("Maks Polenta 450g", "Max", True, "MAX Polenta 450g"),
+    ("Садиа пилешки џигер 1кг", "Садија", False, "САДИЈА Пилешки Џигер 1кг"),
+    ("Тафт балзам за коса 150 мл", "Тафт", False, "ТАФТ Балзам За Коса 150 мл"),
+    ("Round hair combs 2 pcs", None, True, "Round Hair Combs 2 pcs"),
+    ("Клинко ВЦ гел", "Клинко", False, "КЛИНКО ВЦ Гел"),
+    ("Фа део спреј Фреш&Фри 150мл", "Фа", False, "ФА Део Спреј Фреш&Фри 150мл"),
+    # found in the 100-row trial, 2026-10-12
+    ("Јунешко мелено свежо 450г 450г", None, False, "Јунешко Мелено Свежо 450г"),
+    ("Перутнина Птуј Со надкоп. Перут. 1кг 1000г", "Перутнина Птуј", False, "ПЕРУТНИНА ПТУЈ Со Надкоп. Перут. 1000г"),
+    ("Кариока 12/1 12ком", "Кариока", False, "КАРИОКА 12ком"),
+    ("2x Даблинер Мед 2х700мл Шише 700мл", "Даблинер", False, "ДАБЛИНЕР Мед Шише 2x700мл"),
+    ("Whisky The Dubliner Honey 2 x 700 ml", "Dubliner", True, "DUBLINER Whisky The Honey 2 x 700 ml"),
+    ("VITAMINKA ORIGINAL CAESAR SAUCE 330G", "Vitaminka", True, "VITAMINKA Original Caesar Sauce 330g"),
+    ("7 Days Croissant Mini Cherry", "7Days", True, "7DAYS Croissant Mini Cherry"),
+    ("Адлер БЛЕНДЕР СЕЦКО AD 4082", "Адлер", False, "АДЛЕР Блендер Сецко AD 4082"),
+    ("Чаша ЛЕД 15 ЦМ", None, False, "Чаша ЛЕД 15 цм"),
+    ("Полнач Брз Двоен 38В", None, False, "Полнач Брз Двоен 38В"),  # р is a vowel
+    ("ЕМГ ЦРН ЧАЈ 400г", "ЕМГ", False, "ЕМГ Црн Чај 400г"),
+    ("Натура Терапи TURMERIC Натура Терапи", "Натура Терапи", False, "НАТУРА ТЕРАПИ Turmeric"),
+    ("15х15х10 плетена,платно,метал", None, False, "15х15х10 Плетена,Платно,Метал"),
+    ("Винстон Х Стил Силвер", "Винстон", False, "ВИНСТОН Х Стил Силвер"),
+    ("TORTIQA MEXICANA FIT 390G", "Tortina", True, "TORTINA Tortiqa Mexicana Fit 390g"),
+    ("4x Синалко Кола 4/1 1250мл", "Синалко", False, "СИНАЛКО Кола 4x1250мл"),
+    ("Кикирики Бако непечени кг", "Бако", False, "БАКО Кикирики Непечени кг"),
+    ("Кеса за пијалок бр. 6 Унивел", "Унивел", False, "УНИВЕЛ Кеса За Пијалок бр. 6"),
+    ("Olive extra virgin glass olive oil 1L", "Olive", True, "OLIVE Extra Virgin Glass Olive Oil 1l"),
+    ("Clear Active Clean Men Shampoo 360ml", "Clear", True, "CLEAR Active Clean Men Shampoo 360ml"),
+    ("PALETTE ICC RF3", "Palette", True, "PALETTE ICC RF3"),
+    ("BUSY USB-C Charger 25W", "Busy", True, "BUSY USB-C Charger 25W"),
+    ("Womens Summer Pajama Set XL-XXL", None, True, "Womens Summer Pajama Set XL-XXL"),
+    ("PFANNER Cocktail C+D+A 2l", "Pfanner", True, "PFANNER Cocktail C+D+A 2l"),
+    ("NEXT Joy Sour Cherry Nectar 1.5l PET", "Next", True, "NEXT Joy Sour Cherry Nectar 1.5l PET"),
+    ("Hula Hoop For Women GSBH 5 Days", None, True, "Hula Hoop For Women GSBH 5 Days"),
+    # found in the random check after the full run, 2026-10-12
+    ("Имлек -ЧОКОЛАДО 40г", "Имлек", False, "ИМЛЕК Чоколадо 40г"),
+    ("Есенс GLOSY JELLY-Есенс", "Есенс", False, "ЕСЕНС Glosy Jelly"),
+    ("Стикери -Благодарам-", None, False, "Стикери Благодарам"),
+    ("Зимско средство за стакло -20С 5л", None, False, "Зимско Средство За Стакло -20С 5л"),
+    ("Bella Farm Milk 1.5% UHT", "Bella Farm", True, "BELLA FARM Milk 1.5% UHT"),
+    ("BOMBAY SAPPHIRE Star OF 0.7l", "Bombay Sapphire", True, "BOMBAY SAPPHIRE Star Of 0.7l"),
+])
+def test_format_product_name(name, brand, english, expected):
+    spellings = {"Max": ["Макс"], "Садија": ["Sadia"]}.get(brand)
+    assert format_product_name(name, brand, english, spellings) == expected
+
+
+@pytest.mark.parametrize("name, brand, english", [
+    ("4x Прилепска Пиварница Газоза 1250ml", "Прилепска Пиварница", False),
+    # found by a second full pass, 2026-10-12: the capital brand made the whole name look all-caps
+    ("Palette ICC RF3", "Palette", True),
+    ("Rémy Martin XO 0.7l", "Rémy Martin", True),
+    ("VITAMINKA ORIGINAL CAESAR SAUCE 330G", "Vitaminka", True),
+])
+def test_format_product_name_is_idempotent(name, brand, english):
+    once = format_product_name(name, brand, english)
+    assert format_product_name(once, brand, english) == once
+
+
+def test_alias_that_is_not_a_spelling_keeps_product_words():
+    # "РИО КАФЕ КУБАНИТА" cached as an alias of Рио Кафе deleted "Cubanita"
+    got = format_product_name("Rio Cubanita Coffee 200g", "Rio Caffe", True, ["Рио Кафе", "РИО КАФЕ КУБАНИТА"])
+    assert got == "RIO CAFFE Cubanita Coffee 200g"
+    assert format_product_name("Дукатела Млечен Класик", "Дукат", False, ["Dukat", "ДУКАТЕЛА"]) == "ДУКАТ Дукатела Млечен Класик"

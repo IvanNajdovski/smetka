@@ -291,6 +291,14 @@ keys live in `.env` (ask before adding one).
   `dedupe_brands.py`, `audit_brands.py duplicates|validity|consistency`
   (flags only; `validity` appends to `data/flagged_invalid_brand_ids.txt`).
   Before moving rows by regex, compare the count with the reviewed list.
+- Misspelled brand names: `audit_brand_names.py` (read-only) proposes
+  official English spellings when two of the brand's website domain, the
+  Croatian `hr_price_observations.brand` field and the translator's spelling
+  agree (Feri -> Fairy), and Macedonian ones from the chains' listings. The
+  Macedonian name is the brand's own name in Cyrillic, not the chains'
+  spelling (user rule: keep Гарние, Швеппес), so read those against that;
+  a maker's site (Bambi for Zlatni Pek) is not the brand's. Apply the
+  reviewed list with `brand_fix_ops.py` and add the old spellings as aliases.
 - Manufacturers: `find_brand_manufacturers.py` writes proposals only;
   about 1 in 10 differing brand/maker pairs was wrong, so review them, then
   `apply_brand_manufacturers.py`. Transliterate before normalizing names
@@ -331,10 +339,17 @@ and `build_catalog.build_canonical_name()`.
   `--recheck-no-brand` re-asks old "no brand" answers),
   `backfill_silver_categories.py`. Both re-query their NULL column each run,
   so they resume on their own.
-- **Names**: `canonical_name` is Macedonian, brand first. With no variant,
-  `name_from_raw()` builds it from the raw text (size/codes and brand words
-  dropped, Spar's Latin keyboard text turned back into Cyrillic, sentence
-  case). Sizes print with `:g` (a Postgres Decimal prints "41.500").
+- **Names**: `canonical_name` is Macedonian, `canonical_name_en` English,
+  both in display form (user rule): brand first in capitals, every other
+  word capitalized, sizes/codes as written with units lowercase, pack count
+  by the size ("РИО КАФЕ Екстра 4x200g", "DOVE Original Deodorant Spray
+  150ml"). `build_catalog.format_product_name()` does it; silver build, the
+  English translator and gold `sync` call it, and `format_product_names.py`
+  (dry run, `--apply`) re-formats existing silver and gold rows after any
+  script that writes names. With no variant, `name_from_raw()` builds the
+  descriptive part from the raw text (size/codes and brand words dropped,
+  Spar's Latin keyboard text turned back into Cyrillic). Sizes print with
+  `:g` (a Postgres Decimal prints "41.500").
   `rebuild_silver_names.py --stale` renames rows whose name doesn't start
   with their current brand; prefer it over `--brand`, which re-derives every
   row and loses earlier fixes. `cyrillize_spar_names.py` converts a Latin

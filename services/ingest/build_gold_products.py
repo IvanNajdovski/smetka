@@ -642,7 +642,12 @@ def _agreed_brand_id(items: list[SilverItem]) -> str | None:
 
 
 def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) -> str:
+    from build_catalog import format_product_name
     representative = member_items[0]
+    brand_id = _agreed_brand_id(member_items)
+    bcn = ben = None
+    if brand_id:
+        bcn, ben = conn.execute("select canonical_name, canonical_name_en from brands where id = %s", (brand_id,)).fetchone()
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -653,15 +658,15 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
             returning id::text
             """,
             (
-                _agreed_brand_id(member_items),
+                brand_id,
                 representative.category_id,
                 representative.size_value,
                 representative.size_unit,
                 representative.unit_type,
                 representative.package_size,
                 _majority_sale_type(member_items),
-                cluster.canonical_name,
-                cluster.canonical_name_en,
+                format_product_name(cluster.canonical_name, bcn, spellings=[ben]),
+                format_product_name(cluster.canonical_name_en, ben, english=True, spellings=[bcn]),
             ),
         )
         return cur.fetchone()[0]
