@@ -43,6 +43,7 @@ with db.connect() as c:
                                   values (%s,%s,%s,%s,%s,%s,%s) returning id::text""", (first[7], first[8], first[9], first[10], first[11], first[12], first[6])).fetchone()[0]
             c.execute("update silver_products_gold_product set gold_product_id=%s, source='manual' where id = any(%s::uuid[])", (new_id, [m[0] for m in grp]))
             log.append({"from_gold": g, "new_gold": new_id, "rows": [m[5] for m in grp]})
+    b.fill_gold_english(c, [l["new_gold"] for l in log])  # the insert copies only the Macedonian name
     c.commit()
 out = Path(__file__).resolve().parents[2] / 'data' / 'logs' / f"gold_variants_split_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
 out.write_text(json.dumps(log, ensure_ascii=False, indent=1)); print("split", len(log), "log", out)

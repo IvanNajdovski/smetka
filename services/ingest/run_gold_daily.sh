@@ -8,7 +8,8 @@
 #      finished all its requests. cross-chain-merge isn't run: since
 #      2026-10-09 multi-chain covers everything it did, with more evidence.
 #   3. Deterministic cleanups: split variants, then split bad groups (both
-#      skip anything a person approved), then sync gold brands from members.
+#      skip anything a person approved), then sync gold brands from members,
+#      then give new gold products an English name from their silver members.
 #   4. Read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
 #   5. Snapshot and keep the last 3.
 # Everything is logged to data/logs/gold_daily_<date>.log.
@@ -41,6 +42,8 @@ cd "$ROOT/services/ingest" || exit 1
       from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
       group by 1 having count(distinct s.brand_id) = 1) x
     where gp.id = x.g and gp.brand_id is distinct from x.b;"
+  # after the brand sync: the English name puts the gold brand first
+  uv run python build_gold_products.py fill-english
 
   echo "=== counts $(date -Is)"
   docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka -At -c "

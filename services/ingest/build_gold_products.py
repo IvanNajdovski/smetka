@@ -23,6 +23,7 @@ Subcommands (all take --dry-run; try --like/--limit first):
 """
 
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -670,6 +671,72 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
             ),
         )
         return cur.fetchone()[0]
+
+
+_CYRILLIC = re.compile(r"[А-Яа-яЃЌЉЊЏЅЈѓќљњџѕј]")
+
+
+def fill_gold_english(conn, gold_ids: list[str] | None = None, dry_run: bool = False) -> list[dict]:
+    """Gives gold products without an English name one from their silver
+    members, in display form with the gold brand. The pick: a member whose
+    English has no review flag, highest confidence first (NULL confidence =
+    copied or set by a person, the most trusted). Skipped, for a person:
+    only flagged members, Cyrillic left in the English, or no number in it
+    matching the gold size. Splits and sync's fallback create gold products
+    with the Macedonian name only (2,872 had none on 2026-10-12), so the
+    split paths call this and the daily job runs `fill-english`.
+    Returns the plan (written unless dry_run; the caller commits)."""
+    from build_catalog import format_product_name
+    sql = """
+        select g.id::text, g.canonical_name, g.size_value, b.canonical_name, b.canonical_name_en,
+               s.canonical_name_en, s.canonical_name_en_confidence, s.canonical_name_en_review
+        from gold_products g
+        join silver_products_gold_product m on m.gold_product_id = g.id
+        join silver_products s on s.id = m.silver_product_id
+        left join brands b on b.id = g.brand_id
+        where g.canonical_name_en is null and s.canonical_name_en is not null"""
+    params: list = []
+    if gold_ids is not None:
+        if not gold_ids:
+            return []
+        sql += " and g.id = any(%s::uuid[])"
+        params.append(gold_ids)
+    best: dict = {}
+    for gid, gname, size, bcn, ben, en, conf, review in conn.execute(sql, params):
+        rank = (review is None, conf is None, conf or 0)
+        if gid not in best or rank > best[gid][0]:
+            best[gid] = (rank, gname, size, bcn, ben, en, review)
+    plan = []
+    for gid, (_, gname, size, bcn, ben, en, review) in best.items():
+        new = format_product_name(en, ben, english=True, spellings=[bcn])
+        flags = []
+        if review is not None:
+            flags.append("only flagged members")
+        if _CYRILLIC.search(new):
+            flags.append("cyrillic left")
+        if size is not None:
+            nums = {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", new)}
+            if nums and not nums & {f"{float(size):g}", f"{float(size) / 1000:g}"}:  # 1000g may print as 1kg
+                flags.append("size differs")
+        plan.append({"id": gid, "gold": gname, "en": new, "flags": flags})
+        if not flags and not dry_run:
+            conn.execute("update gold_products set canonical_name_en = %s where id = %s and canonical_name_en is null", (new, gid))
+    return plan
+
+
+def fill_gold_english_cli(dry_run: bool) -> None:
+    from datetime import datetime, timezone
+    with db.connect() as conn:
+        plan = fill_gold_english(conn, dry_run=dry_run)
+        conn.commit()
+    flags = collections.Counter(f for p in plan for f in p["flags"])
+    done = sum(not p["flags"] for p in plan)
+    print(f"{len(plan)} gold product(s) without English have a silver member with it; "
+          f"{'would fill' if dry_run else 'filled'} {done}; left for a person: {dict(flags)}")
+    if plan:
+        out = RECHECK_LOG_DIR / f"fill_gold_english_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+        out.write_text(json.dumps(plan, ensure_ascii=False, indent=1))
+        print(f"log: {out}")
 
 
 # Loose goods sold by the kg are written three ways: "1КГ" (Ramstore, 1000 g),
@@ -1664,6 +1731,7 @@ def recheck_merges(conn, apply: bool = False) -> list[dict]:
                              (new_id, [i.id for i in part]))
                 record_rejected_pair(conn, gold_id, new_id)
                 recompute_gold_attributes(conn, new_id)
+                fill_gold_english(conn, [new_id])
             entry["split"].append({"new_gold_product_id": new_id, "listings": [f"{chain_name[i.id]}: {i.raw_string}" for i in part]})
         if apply:
             recompute_gold_attributes(conn, gold_id)
@@ -1718,12 +1786,17 @@ if __name__ == "__main__":
     p_multi.add_argument("--dry-run", action="store_true", help="build the prompts, print a sample, make no calls")
     p_multi.add_argument("--recheck", action="store_true", help="also re-ask sections already answered and unchanged since")
 
+    p_fill = sub.add_parser("fill-english", help="give gold products without an English name one from their silver members")
+    p_fill.add_argument("--dry-run", action="store_true")
+
     p_recheck = sub.add_parser("recheck-merges", help="split existing multi-chain gold products that fail the cross-chain rules")
     p_recheck.add_argument("--dry-run", action="store_true", help="the default: list what would be split")
     p_recheck.add_argument("--apply", action="store_true")
 
     args = parser.parse_args()
-    if args.command == "recheck-merges":
+    if args.command == "fill-english":
+        fill_gold_english_cli(args.dry_run)
+    elif args.command == "recheck-merges":
         recheck_merges_cli(args.apply and not args.dry_run)
     elif args.command == "multi-chain-merge":
         multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
