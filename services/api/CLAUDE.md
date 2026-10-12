@@ -26,8 +26,8 @@ pnpm db:studio
 
 `.env` (copy `.env.example`) needs `DATABASE_URL`, `JWT_SECRET`,
 `JWT_EXPIRATION`; `ConfigService.getOrThrow` fails fast if one is missing,
-on purpose. `INGEST_DIR`, `INGEST_LOGS_DIR`, `INGEST_UV_BIN` are optional
-(ingest scheduler). The `db:*` scripts use `node --env-file-if-exists=.env`
+on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
+`INGEST_UV_BIN` are optional (ingest scheduler). The `db:*` scripts use `node --env-file-if-exists=.env`
 rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 
 ## Conventions and gotchas
@@ -245,6 +245,8 @@ modules and tables are kept on purpose so the pages can come back.**
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s `run_daily.py`
 (10:35) and `run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`,
 with an in-memory flag so a slow run isn't started twice. All pipeline
-logic stays in Python. It only fires while the API runs (no production
+logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
+starting the API for admin work doesn't import prices; the startup log says
+which. It only fires while the API runs (no production
 deployment yet). Don't add OS cron entries for the same scripts. Silver and
 gold builds are deliberately not scheduled here.

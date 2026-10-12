@@ -3,7 +3,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 
@@ -24,20 +24,35 @@ import { Cron } from '@nestjs/schedule';
  * user's own framing is a chain-by-chain, deliberately-paced rollout, not
  * a blind nightly cron that would burn LLM quota against every chain at
  * once. Add a real schedule once that pacing is actually decided.
+ *
+ * Off unless INGEST_SCHEDULER_ENABLED=true: running the API locally (e.g. for
+ * /admin tools) must not start a price import as a side effect.
  */
 @Injectable()
-export class IngestSchedulerService {
+export class IngestSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(IngestSchedulerService.name);
+  private readonly enabled: boolean;
   private dailyRunning = false;
   private rsDailyRunning = false;
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(private readonly config: ConfigService) {
+    this.enabled = this.config.get<string>('INGEST_SCHEDULER_ENABLED') === 'true';
+  }
+
+  onModuleInit(): void {
+    if (this.enabled) {
+      this.logger.log('ingest scheduler enabled: run_daily.py 10:35, run_rs_daily.py 11:15');
+    } else {
+      this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
+    }
+  }
 
   // 10:35 — right after the legal 10:00 daily price-list publish mandate.
   // Cheap: archive -> reseed stores -> parse, no LLM calls, safe to run
   // unattended every day.
   @Cron('35 10 * * *', { name: 'ingest-run-daily' })
   async runDaily(): Promise<void> {
+    if (!this.enabled) return;
     if (this.dailyRunning) {
       this.logger.warn('run_daily.py already in progress — skipping this trigger');
       return;
@@ -60,6 +75,7 @@ export class IngestSchedulerService {
   // schedule," but that schedule was never actually created before now.
   @Cron('15 11 * * *', { name: 'ingest-run-rs-daily' })
   async runRsDaily(): Promise<void> {
+    if (!this.enabled) return;
     if (this.rsDailyRunning) {
       this.logger.warn('run_rs_daily.py already in progress — skipping this trigger');
       return;
