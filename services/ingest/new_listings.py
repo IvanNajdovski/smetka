@@ -25,6 +25,7 @@ only what's in stock). Volume is small (tens a day), so free providers do.
 
     uv run new_listings.py              # today
     uv run new_listings.py 2026-10-12   # one day
+    uv run new_listings.py 2026-09-01 2026-10-12   # a whole range in one pass
     uv run new_listings.py --dry-run    # only list the new listings
 """
 
@@ -40,41 +41,42 @@ import db
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
 SILVER_PROVIDER = "openrouter"
-TRANSLATE_ARGS = ["--provider", "openrouter", "--model", "nvidia/nemotron-3-super-120b-a12b:free",
+# every new product gets English, in scope or not (user, 2026-10-12)
+TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "openrouter", "--model", "nvidia/nemotron-3-super-120b-a12b:free",
                   "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
 
 
-def new_listings(conn, day: date) -> list[tuple[str, str]]:
-    """[(chain_slug, raw_string)] seen on `day` with no silver row yet, at
-    chains that have silver."""
+def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, str]]:
+    """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
+    `until`) with no silver row yet, at chains that have silver."""
     return conn.execute(
         """select distinct c.slug, po.raw_string
            from price_observations po
            join stores st on st.id = po.store_id
            join chains c on c.id = st.chain_id
-           where po.observed_on = %s and po.silver_product_id is null
+           where po.observed_on between %s and %s and po.silver_product_id is null
              and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
              and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
            order by 1, 2""",
-        (day,),
+        (day, until or day),
     ).fetchall()
 
 
-def link_day(conn, day: date) -> int:
+def link_day(conn, day: date, until: date | None = None) -> int:
     """Link the day's price rows to silver rows that exist now (the silver
     build links what it inserts; this catches anything it skipped)."""
     n = conn.execute(
         """update price_observations po set silver_product_id = sp.id
            from stores st, silver_products sp
            where st.id = po.store_id and sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
-             and po.observed_on = %s and po.silver_product_id is null""",
-        (day,),
+             and po.observed_on between %s and %s and po.silver_product_id is null""",
+        (day, until or day),
     ).rowcount
     conn.commit()
     return n
 
 
-def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]]) -> Path:
+def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], until: date | None = None) -> Path:
     rows = conn.execute(
         """select c.slug, sp.raw_string, sp.canonical_name, coalesce(b.canonical_name, ''), sp.brand_status::text,
                   coalesce(cat.name, ''), coalesce(sp.canonical_name_en, ''), coalesce(sp.canonical_name_en_review, '')
@@ -84,7 +86,8 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]]) -
         (started,),
     ).fetchall()
     per_chain = Counter(r[0] for r in rows)
-    lines = [f"# New products {day}", "",
+    span = f"{day} to {until}" if until and until != day else f"{day}"
+    lines = [f"# New products {span}", "",
              f"{len(rows)} new silver product(s): " + (", ".join(f"{c} {n}" for c, n in per_chain.most_common()) or "none"), ""]
     attention = [r for r in rows if r[4] == "undetermined" or not r[5] or r[7]]
     if waiting:
@@ -101,17 +104,20 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]]) -
     lines += ["## All new", "", "| chain | listing | name | brand | category | English |", "|---|---|---|---|---|---|"]
     lines += [f"| {c} | {raw} | {name} | {brand} | {cat} | {en} |" for c, raw, name, brand, _s, cat, en, _r in rows]
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    out = LOG_DIR / f"new_products_{day:%Y%m%d}.md"
+    out = LOG_DIR / (f"new_products_{day:%Y%m%d}_{until:%Y%m%d}.md" if until and until != day else f"new_products_{day:%Y%m%d}.md")
     out.write_text("\n".join(lines) + "\n")
     return out
 
 
-def run(day: date, dry_run: bool = False) -> None:
+def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
+    """One day, or every day from `day` to `until` in one pass (a re-ingest
+    of a gap: day by day, each day would count the same listings as new)."""
     started = datetime.now(timezone.utc)
     with db.connect() as conn:
-        found = new_listings(conn, day)
+        found = new_listings(conn, day, until)
     per_chain = Counter(c for c, _ in found)
-    print(f"{day}: {len(found)} new listing(s) " + str(dict(per_chain)))
+    span = f"{day}..{until}" if until and until != day else f"{day}"
+    print(f"{span}: {len(found)} new listing(s) " + str(dict(per_chain)))
     if dry_run or not found:
         return
 
@@ -122,15 +128,18 @@ def run(day: date, dry_run: bool = False) -> None:
             print(f"  silver build FAILED for {chain}: {e}")
 
     with db.connect() as conn:
-        print(f"  linked {link_day(conn, day)} more price row(s)")
-    # English names for the new rows (and any earlier ones still without)
-    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS],
+        print(f"  linked {link_day(conn, day, until)} more price row(s)")
+    # English names for just the rows built above (the out-of-scope backlog
+    # has its own translation run)
+    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS, "--created-since", started.isoformat()],
                    cwd=Path(__file__).resolve().parent, check=False)
     with db.connect() as conn:
-        out = report(conn, day, started, new_listings(conn, day))
+        out = report(conn, day, started, new_listings(conn, day, until), until)
     print(f"  report: {out}")
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    run(datetime.strptime(args[0], "%Y-%m-%d").date() if args else date.today(), dry_run="--dry-run" in sys.argv)
+    parse_day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()
+    run(parse_day(args[0]) if args else date.today(), dry_run="--dry-run" in sys.argv,
+        until=parse_day(args[1]) if len(args) > 1 else None)

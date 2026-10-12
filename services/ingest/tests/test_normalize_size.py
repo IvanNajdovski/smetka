@@ -10,6 +10,7 @@ from normalize import parse_size
     ("СОК 1,5Л", 1500.0, "ml", "volume"),
     ("ВОДА 500ML", 500.0, "ml", "volume"),
     ("ВОДА 500МЛ", 500.0, "ml", "volume"),
+    ("СЕТ ЧАШИ ,4/1,540МЛ,ЦРН ЕФЕКТ", 540.0, "ml", "volume"),  # the comma isn't a decimal (read 1.54 ml)
     ("БРАШНО 2КГ", 2000.0, "g", "weight"),
     ("КОКА КОЛА 1.750МЛ", 1750.0, "ml", "volume"),  # period = thousands on ml/g
     # a bare КГ: sold by the kg, same as Ramstore's "1КГ"
@@ -80,6 +81,9 @@ def test_no_size():
     "ПЕЛЕНИ ВИОЛЕТА ДК ЕРДРАЈ 16+кг ВЛ.МАРАМ.",  # a diaper weight class
     "КОМПЛЕТ 2 ЛИТИЈУМСКИ",   # ЛИТ inside a word
     "KOMPAKT PRAV",          # KOM inside a word
+    # new KAM listings, 2026-10-12
+    "КНИГА ДЕТСКА 7-12Г",     # ages 7-12, read as 12 g
+    "ТЕТРАТКА А5 УНИЛАЈН 40Л ЛИНИИ",  # 40 листа (sheets), read as 40 litres
 ])
 def test_no_explicit_unit_has_no_size(raw):
     assert parse_size(raw) is None

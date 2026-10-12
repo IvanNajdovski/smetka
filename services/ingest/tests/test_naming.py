@@ -127,3 +127,21 @@ def test_alias_that_is_not_a_spelling_keeps_product_words():
     got = format_product_name("Rio Cubanita Coffee 200g", "Rio Caffe", True, ["Рио Кафе", "РИО КАФЕ КУБАНИТА"])
     assert got == "RIO CAFFE Cubanita Coffee 200g"
     assert format_product_name("Дукатела Млечен Класик", "Дукат", False, ["Dukat", "ДУКАТЕЛА"]) == "ДУКАТ Дукатела Млечен Класик"
+
+
+@pytest.mark.parametrize("brand, variant, raw, expected", [
+    # the model's variant left out the product type (new KAM listings, 2026-10-12)
+    ("Жито Лукс", "Бел Сечен", "ЛЕБ БЕЛ СЕЧЕН 470ГР ЖИТО ЛУКС", "ЖИТО ЛУКС Леб Бел Сечен"),
+    ("Прего", "Со Фаш.шницла", "ГРАШАК СО ФАШ.ШНИЦЛА ПРЕГО 400ГР", "ПРЕГО Грашак Со Фаш.шницла"),
+    # an unresolved brand_raw is a product word ("ЌЕБЕ МИКРОСОФТ" = a microfibre blanket)
+    (None, "110*140см", "ЌЕБЕ МИКРОСОФТ 110*140СМ", "Ќебе Микрософт"),
+    # a word glued to its size keeps the word
+    ("Дав", None, "РЕГЕНЕРАТОР ЗА КОСА200МЛ КОЛОР КЕР", "ДАВ Регенератор За Коса Колор Кер"),
+])
+def test_canonical_name_keeps_the_product_word(brand, variant, raw, expected):
+    assert build_canonical_name(brand, variant, None, None, None, raw_string=raw, brand_words=["МИКРОСОФТ"]) == expected
+
+
+def test_packaging_label_not_repeated():
+    name = build_canonical_name(None, None, "Стаклен", 1000, "ml", raw_string="САД СТАКЛЕН СО КАПАК 1000ЦЦ")
+    assert name.count("Стаклен") == 1

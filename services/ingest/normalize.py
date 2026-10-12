@@ -81,8 +81,9 @@ _MULTIPACK_RE = re.compile(
 # not mid-number, and not the bonus half of "250+50MЛ" (_BONUS_RE reads
 # those). A "+" with a space after it is an age or SPF mark ("SPF50+ 50ML",
 # "6+ 50МЛ"), not a bonus, so the plain size after it still counts.
+# (?<!\d-): the end of a range is not a size ("КНИГА ДЕТСКА 7-12Г" is ages 7-12)
 _PLAIN_RE = re.compile(
-    rf"(?<!\d)(?<!\d\+)(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
+    rf"(?<!\d)(?<!\d\+)(?<!\d-)(?<!\d–)(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
 # "500+250МЛ ГРАТИС", "400+100GR", "250+120+20ML", "5+1 ЛИТ": a bonus pack,
@@ -175,7 +176,18 @@ _SPF_RE = re.compile(r"((?:SPF|СПФ|[FФ])\s?\d{1,2})\+(?=\d)", re.IGNORECASE)
 _UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кгр|кг|гр|г|мл|лит|л|ком)(?=[А-ЯЀ-ЏA-Z])")
 
 
+_PACK_COMMA_RE = re.compile(r"(\d+/\d+),(?=\d)")
+_STATIONERY_RE = re.compile(r"(?<!\w)(ТЕТРАТКА|ТЕТРАТКИ|БЛОК|НОТЕС|TETRATKA|NOTES)(?!\w)", re.IGNORECASE)
+_SHEETS_RE = re.compile(r"(\d+)\s*(Л|L)\.?(?!\w)", re.IGNORECASE)
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
+    # "СЕТ ЧАШИ ,4/1,540МЛ": the comma separates the pack count from the
+    # size, it isn't a decimal (it read 1.54 ml)
+    raw_string = _PACK_COMMA_RE.sub(r"\1 ", raw_string)
+    # a notebook's "40Л" is 40 листа (sheets), not 40 litres
+    if _STATIONERY_RE.search(raw_string):
+        raw_string = _SHEETS_RE.sub(r"\1 ЛИСТА", raw_string)
     raw_string = _SPF_RE.sub(r"\1+ ", raw_string)
     raw_string = _UNIT_RUN_ON_RE.sub(r"\1 ", raw_string)
     m = _MULTIPACK_RE.search(raw_string)

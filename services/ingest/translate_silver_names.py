@@ -561,6 +561,8 @@ def main() -> None:
     ap.add_argument("--test", type=int, help="translate N rows that already have English and compare")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--chains", help="comma-separated chain slugs")
+    ap.add_argument("--created-since", metavar="TIMESTAMP",
+                    help="only silver rows created at or after this (new_listings.py: just the new products)")
     ap.add_argument("--order", choices=("asc", "desc", "random"), default="asc",
                     help="row order; with --apply, workers on other providers can share the rows "
                          "(each batch skips rows another worker translated meanwhile)")
@@ -595,6 +597,9 @@ def main() -> None:
         if args.chains:
             where += " and c.slug = any(%s)"
             params.append(args.chains.split(","))
+        if args.created_since:
+            where += " and s.created_at >= %s"
+            params.append(args.created_since)
         rows = [dict(zip(("id", "name", "bcn", "ben", "old_en", "raw", "cat"), r)) for r in conn.execute(f"""
             select s.id::text, s.canonical_name, b.canonical_name, b.canonical_name_en, s.canonical_name_en, s.raw_string,
                    cat.name_en
