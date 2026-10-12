@@ -40,7 +40,8 @@ GEMINI_MIN_INTERVAL_SEC = 4.5
 # withdrawn 2026-09-25 and now 404s, so the provider fails until a new model
 # is chosen. One good call proves nothing; verify a model on a sustained
 # slice, and check DB row counts rather than a quiet run.
-OPENROUTER_MODEL = os.environ.get("LLM_MATCH_OPENROUTER_MODEL", "z-ai/glm-5.2:free")
+# free models come and go: glm-5.2:free was gone (404) by 2026-10-12
+OPENROUTER_MODEL = os.environ.get("LLM_MATCH_OPENROUTER_MODEL", "nvidia/nemotron-3-super-120b-a12b:free")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MIN_INTERVAL_SEC = 3.5
 
