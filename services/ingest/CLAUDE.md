@@ -446,7 +446,17 @@ Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 only). The merge-review page was removed 2026-09-30, so these queues have no
 UI; the API (`/admin/merge-candidates`) and table are kept.
 
-**`quality_checks.py`**: the daily read-only report (32 checks: `c` categories,
+**Wrong department**: multi-chain-merge never compares across departments,
+so one chain's listing in the wrong one keeps a product from ever matching.
+`find_cross_department.py` (read-only; `--write` saves the full list as
+JSONL) flags gold pairs with the same brand family and size, no shared
+chain, different departments and names ≥ 85 alike once the leading brand
+words are dropped (family members name different lines: ПОДРАВКА/ЛИНО
+Ванилино). Quality check g32 counts them. They're candidates, not verdicts:
+some are different products one word apart, so judge each (several
+independent runs, act on agreement) before moving categories or merging.
+
+**`quality_checks.py`**: the daily read-only report (33 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
