@@ -205,7 +205,9 @@ keys live in `.env` (ask before adding one).
   `category_id` (not NULL, which every backfill would retry forever). Gold
   `sync`, `cross-chain-merge`, `multi-chain-merge`, `find_fuzzy_duplicates.py`
   and `backfill_silver_brands.py` skip out-of-scope rows. The image scripts
-  don't yet.
+  don't yet. **Gold holds no out-of-scope product** (user rule): a listing
+  moved out of scope after it reached gold has to leave gold too (unlink
+  it; delete the gold product if it empties). Quality check g33 flags any.
 - **`classify_products_two_stage()`** is the only classifier to use: stage A
   picks a department from the full list (labels shown as "Macedonian /
   English"), stage B picks a subcategory from that department only, packed
@@ -366,6 +368,10 @@ and `build_catalog.build_canonical_name()`.
   brand word went in, the noun is still missing, a word repeats, or the old
   name doesn't match the listing. Those catch about half of the ~5% wrong
   results in the hand-graded samples; the rest are mostly clumsy, not wrong.
+  Gold names it can't fix by rule go through `rename_gold_missing_words.py`
+  (model rewrite + checks + a second family's judge; resumable, state in
+  `data/logs/gold_rename/`). It spends Gemini quota: run it after the 09:07
+  gold job, and it stops by itself when the quota runs out.
 - **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
   мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
   both. `silver_names_backfill.py` (no model) copies English and clean names
@@ -464,7 +470,7 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (33 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (34 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.

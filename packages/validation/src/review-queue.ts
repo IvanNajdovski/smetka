@@ -13,3 +13,10 @@ export const resolveEnglishNameSchema = z.object({
   canonicalNameEn: z.string().trim().min(1).max(400).optional(),
 });
 export type TResolveEnglishNameInput = z.infer<typeof resolveEnglishNameSchema>;
+
+// /admin/to-review: accept a flagged Macedonian name as it is (no
+// canonicalName) or replace it; either way the review flag is cleared
+export const resolveProductNameSchema = z.object({
+  canonicalName: z.string().trim().min(1).max(400).optional(),
+});
+export type TResolveProductNameInput = z.infer<typeof resolveProductNameSchema>;

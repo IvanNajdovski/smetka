@@ -6,6 +6,7 @@ import {
   useCatalogCategoriesQuery,
   useCategoryConflictsQuery,
   useEnglishNameReviewsQuery,
+  useProductNameReviewsQuery,
   useReviewQueueCountsQuery,
   useSilverReviewSampleQuery,
 } from '@/api/queries/admin/admin.queries';
@@ -14,6 +15,7 @@ import { SilverReviewModeEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { CategoryConflictCard } from '@/components/cards/category-conflict-card/category-conflict-card.component';
 import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
+import { ProductNameCard } from '@/components/cards/product-name-card/product-name-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
 import { AdminShell } from '@/components/layouts/admin-shell/admin-shell.component';
@@ -27,12 +29,13 @@ import type { TQueueTab } from './to-review.constants';
 // page" moves on past items you'd rather leave for later.
 const ToReviewPage = () => {
   const [tab, setTab] = useState<TQueueTab>('categories');
-  const [page, setPage] = useState<Record<TQueueTab, number>>({ categories: 0, englishNames: 0, brands: 0 });
+  const [page, setPage] = useState<Record<TQueueTab, number>>({ categories: 0, names: 0, englishNames: 0, brands: 0 });
   const [done, setDone] = useState<Set<string>>(new Set());
 
   const { data: counts } = useReviewQueueCountsQuery();
   const { data: categories } = useCatalogCategoriesQuery();
   const conflictsQuery = useCategoryConflictsQuery(page.categories, QUEUE_PAGE_SIZE);
+  const productNamesQuery = useProductNameReviewsQuery(page.names, QUEUE_PAGE_SIZE);
   const namesQuery = useEnglishNameReviewsQuery(page.englishNames, QUEUE_PAGE_SIZE);
   const brandsQuery = useSilverReviewSampleQuery(SilverReviewModeEnum.UndeterminedBrand);
 
@@ -40,11 +43,25 @@ const ToReviewPage = () => {
     () => (conflictsQuery.data ?? []).filter((c) => !done.has(c.goldProductId)),
     [conflictsQuery.data, done],
   );
+  const productNames = useMemo(
+    () => (productNamesQuery.data ?? []).filter((n) => !done.has(n.id)),
+    [productNamesQuery.data, done],
+  );
   const names = useMemo(() => (namesQuery.data ?? []).filter((n) => !done.has(n.id)), [namesQuery.data, done]);
   const brandRows = useMemo(() => (brandsQuery.data ?? []).filter((s) => !done.has(s.id)), [brandsQuery.data, done]);
-  const activeQuery = tab === 'categories' ? conflictsQuery : tab === 'englishNames' ? namesQuery : brandsQuery;
+  const activeQuery = {
+    categories: conflictsQuery,
+    names: productNamesQuery,
+    englishNames: namesQuery,
+    brands: brandsQuery,
+  }[tab];
   const activeHint = QUEUE_TABS.find((t) => t.tab === tab)?.hint;
-  const activeCount = { categories: conflicts.length, englishNames: names.length, brands: brandRows.length }[tab];
+  const activeCount = {
+    categories: conflicts.length,
+    names: productNames.length,
+    englishNames: names.length,
+    brands: brandRows.length,
+  }[tab];
 
   const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
   const skipPage = () => setPage((prev) => ({ ...prev, [tab]: prev[tab] + 1 }));
@@ -107,6 +124,12 @@ const ToReviewPage = () => {
         <div className="space-y-4">
           {conflicts.map((c) => (
             <CategoryConflictCard key={c.goldProductId} conflict={c} categories={categories ?? []} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'names' ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {productNames.map((n) => (
+            <ProductNameCard key={n.id} item={n} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'englishNames' ? (

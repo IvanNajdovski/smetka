@@ -440,6 +440,18 @@ def test_g32_cross_department(conn, seed):
         frozenset((a, b)), frozenset((c, d))}
 
 
+def test_g33_out_of_scope_gold(conn, seed):
+    oos = seed.out_of_scope_departments()
+    vero = seed.chain("vero")
+    food = seed.category("Храна")
+    toys_sub = seed.category("Коли", oos["Играчки"])
+    filed = seed.gold("Кола", [seed.silver(vero, "КОЛА ИГРАЧКА", category_id=toys_sub)], category_id=toys_sub)
+    # the gold product looks in scope, but a listing was moved out of scope
+    member = seed.gold("Топка", [seed.silver(vero, "ТОПКА", category_id=oos["Играчки"])], category_id=food)
+    seed.gold("Леб", [seed.silver(vero, "ЛЕБ", category_id=food)], category_id=food)
+    assert ids(qc.g33_out_of_scope_gold(conn)) == {filed, member}
+
+
 # --- prices -----------------------------------------------------------------
 
 def _price(conn, store, raw, silver=None, day="2026-10-10"):
@@ -475,7 +487,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 33
+    assert len(results) == 34
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1

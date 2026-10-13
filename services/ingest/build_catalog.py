@@ -424,6 +424,11 @@ def build_canonical_name(
         variant = " ".join(words) or (name_from_raw(raw_string, drop) if raw_string else None)
     parts = [p for p in (brand_name, variant) if p]
     packaging_label = _PACKAGING_LABEL_MK.get(packaging, packaging) if packaging else None
+    # the model tags anything made of plastic "plastic"; "Пластично шише"
+    # only fits a drink-like liquid, not a PVC cup, box or folder
+    # ("КУТИЈА-ДОСИЕ ПВЦ" became "Досие Со Ластик Пластично Шише")
+    if packaging == "plastic" and (size_unit != "ml" or re.search(r"ПВЦ|PVC", raw_string or "", re.I)):
+        packaging_label = None
     from categorize import _script_normalize as _norm
     if packaging_label and _norm(packaging_label) not in {_norm(w) for p in parts for w in p.split()}:
         parts.append(packaging_label)  # not "Сад Стаклен ... Стаклен"
