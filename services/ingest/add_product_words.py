@@ -159,8 +159,14 @@ def has_product_noun(name: str, brand_names: list[str], v: Vocabulary) -> bool:
     return any(v.is_noun(key(t)) and key(t) not in bw for t in o[_brand_lead(o):])
 
 
-def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tuple[str, list[str], list[str]] | None:
-    """(new name, inserted words, review reasons), or None when nothing is missing."""
+def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary,
+              allowed: set[str] | None = None) -> tuple[str, list[str], list[str]] | None:
+    """(new name, inserted words, review reasons), or None when nothing is
+    missing. `allowed` (keys) limits which words may go in: gold products
+    from several chains take only words two chains' listings agree on."""
+    # a gift or second item after "ПОДАРОК" / "+" isn't the product
+    # ("ЗАМРЗНУВАЧ 142 Л + ПОДАРОК ПРАВОСМУКАЛКА")
+    raw = re.split(r"\s\+\s*|\bПОДАРОК\b|\bPODAROK\b", raw, maxsplit=1, flags=re.I)[0].strip() or raw
     dotted = {key(m) for m in re.findall(r"([^\W\d_]+)\.", raw)}
     desc = name_from_raw(re.sub(r"(?<=[^\W\d_]{3})\.(?=[^\W\d_]{3})", ". ", raw), brand_names)
     if not desc:
@@ -171,6 +177,12 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
     old_keys = [p for ps in parts for p in ps if len(p) >= 4]
     present = [next((j for j, ps in enumerate(parts) if any(same_word(key(t), p) for p in ps)), None) if key(t) else -1
                for t in d]
+    # a hyphen-joined listing word goes in only whole: none of it in the name
+    # ("ПИЖАМИ-САТЕН" beside "Сатен")
+    for x, t in enumerate(d):
+        if present[x] is None and "-" in t and any(
+                same_word(key(h), p) for h in t.split("-") if key(h) for ps in parts for p in ps):
+            present[x] = -1
     ins = [p is None and (_insertable(t, v) or (x == 0 and key(t) in PACKAGING and v.is_noun(key(t))))
            and key(t) not in dotted
            and not any(fuzz.ratio(key(t), p) >= 75 for p in old_keys) for x, (p, t) in enumerate(zip(present, d))]
@@ -237,10 +249,13 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
         for t in d[x:y]:
             kt = key(t)
             if kt not in LINKS and (kt in seen or _repeats(t, old_words, v)
-                                    or any(fuzz.ratio(kt, p) >= 75 for p in old_keys)):
+                                    or any(fuzz.ratio(kt, p) >= 75 for p in old_keys)
+                                    or (allowed is not None and kt not in allowed)):
                 continue
             seen.add(kt)
             run.append(t[:1].upper() + t[1:].lower())
+        while run and key(run[0]) in LINKS:
+            run.pop(0)
         # a link at the end stays only if the word after it is in the name
         while run and key(run[-1]) in LINKS and (y >= len(d) or present[y] in (None, -1)):
             run.pop()
@@ -393,6 +408,51 @@ def judge(log_path: Path, provider: str, per_chain_sample: int, seed: int, recor
     print(f"recorded {len(updates)} verdict(s) in canonical_name_review")
 
 
+def gold_changes(conn, v: Vocabulary, strict: bool) -> list[dict]:
+    """Same insertion on gold names. A gold product from one chain takes
+    what its listing gives; one from several chains only words the listings
+    of 2+ chains give (one chain's odd wording stays out of the shared name).
+    Rows with review reasons are reported, not changed (gold has no review
+    column)."""
+    golds = conn.execute(
+        """select g.id::text, g.canonical_name,
+                  array_remove(array[b.canonical_name, b.canonical_name_en], null) ||
+                  coalesce((select array_agg(raw_text) from brand_aliases a where a.brand_id = b.id), '{}'),
+                  array_agg(ch.slug order by ch.slug, s.raw_string), array_agg(s.raw_string order by ch.slug, s.raw_string)
+           from gold_products g
+           join silver_products_gold_product l on l.gold_product_id = g.id
+           join silver_products s on s.id = l.silver_product_id
+           join chains ch on ch.id = s.chain_id
+           left join brands b on b.id = g.brand_id
+           group by g.id, b.id"""
+    ).fetchall()
+    out = []
+    for gid, name, brand_names, chains, raws in golds:
+        names = [n for n in brand_names if n]
+        if strict and has_product_noun(name, names, v):
+            continue
+        allowed = None
+        if len(set(chains)) > 1:
+            by_key: dict[str, set[str]] = collections.defaultdict(set)
+            for chain, raw in zip(chains, raws):
+                r = add_words(name, raw, names, v)
+                for w in (r[1] if r else []):
+                    by_key[key(w)].add(chain)
+            allowed = {k for k, cs in by_key.items() if len(cs) >= 2}
+            if not allowed:
+                continue
+        best = None
+        for chain, raw in zip(chains, raws):  # the listing that gives the most
+            r = add_words(name, raw, names, v, allowed)
+            if r and r[0] != name and (best is None or len(r[1]) > len(best[0][1])):
+                best = (r, chain, raw)
+        if best:
+            (new, added, reasons), chain, raw = best
+            out.append({"id": gid, "chain": "+".join(sorted(set(chains))), "raw": " | ".join(raws)[:300],
+                        "old": name, "new": new, "added": added, "review": "; ".join(reasons)[:200] or None})
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true")
@@ -401,11 +461,37 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="write every change as JSONL here (dry run too)")
     ap.add_argument("--chains", help="comma-separated chain slugs (default: all)")
     ap.add_argument("--strict", action="store_true", help="only names that hold no product noun yet")
+    ap.add_argument("--gold", action="store_true", help="gold names instead of silver (flagged ones left unchanged)")
     ap.add_argument("--judge", type=Path, metavar="LOG", help="grade an apply log with a model; no writes")
     ap.add_argument("--provider", default="gemini")
     ap.add_argument("--judge-sample", type=int, default=100, help="unflagged rows judged per chain")
     ap.add_argument("--record", action="store_true", help="with --judge: add the verdicts to canonical_name_review")
     args = ap.parse_args()
+    if args.gold:
+        with db.connect() as conn:
+            v = Vocabulary(conn)
+            changes = gold_changes(conn, v, args.strict)
+            flagged = [c for c in changes if c["review"]]
+            ok = [c for c in changes if not c["review"]]
+            multi = sum(1 for c in changes if "+" in c["chain"])
+            print(f"{len(changes)} gold name(s) to change ({multi} multi-chain), "
+                  f"{len(flagged)} flagged (left unchanged)")
+            rnd = random.Random(args.seed)
+            for c in rnd.sample(changes, min(args.sample, len(changes))):
+                print(f"  [{c['chain']}] {c['old']}  =>  {c['new']}" + (f"   [{c['review']}]" if c["review"] else ""))
+            if args.out:
+                args.out.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in changes))
+            if not args.apply:
+                return
+            with conn.cursor() as cur:
+                cur.executemany("update gold_products set canonical_name = %s where id = %s and canonical_name = %s",
+                                [(c["new"], c["id"], c["old"]) for c in ok])
+            conn.commit()
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        log = LOG_DIR / f"product_words_gold_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+        log.write_text(json.dumps({"changed": ok, "flagged_unchanged": flagged}, ensure_ascii=False, indent=1))
+        print(f"changed {len(ok)} gold name(s); {len(flagged)} flagged left as they are; log {log}")
+        return
     if args.judge:
         judge(args.judge, args.provider, args.judge_sample, args.seed, args.record)
         return
