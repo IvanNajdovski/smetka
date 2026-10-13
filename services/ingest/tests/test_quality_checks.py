@@ -405,6 +405,41 @@ def test_g27_gold_brand_mismatch(conn, seed):
     assert ids(qc.g27_gold_brand_mismatch(conn)) == {bad, unset}
 
 
+def test_g32_cross_department(conn, seed):
+    oos = seed.out_of_scope_departments()
+    vero, kam = seed.chain("vero"), seed.chain("kam")
+    sweets, snacks = seed.category("Слатки"), seed.category("Снек")
+    biscuits, crackers = seed.category("Колачи", sweets), seed.category("Крекери", snacks)
+    podravka = seed.manufacturer("Podravka")
+    pod = seed.brand("Подравка", "Podravka", manufacturer_id=podravka)
+    lino = seed.brand("Лино", "Lino", manufacturer_id=podravka)
+    sandej, other = seed.brand("Сандеј", "Sandej"), seed.brand("Друг", "Other")
+    g = dict(size_value=350, unit_type="weight")
+
+    def gold(name, chain, category, brand, raw=None, **cols):
+        return seed.gold(name, [seed.silver(chain, raw or name, category_id=category, brand_id=brand)],
+                         category_id=category, brand_id=brand, **{**g, **cols})
+
+    # same product, two departments
+    a = gold("САНДЕЈ Пиварки 350г", vero, biscuits, sandej)
+    b = gold("САНДЕЈ Пиварки 350г", kam, crackers, sandej, raw="ПИВАРКИ САНДЕЈ")
+    # one family, different line names: compared without the brand words
+    c = gold("ПОДРАВКА Ванилино 350г", vero, biscuits, pod, raw="ВАНИЛИНО ПОДРАВКА")
+    d = gold("ЛИНО Ванилино 350г", kam, crackers, lino, raw="ЛИНО ВАНИЛИНО")
+    # not flagged: same department, shared chain, other size, other brand,
+    # unlike names, out of scope
+    gold("САНДЕЈ Стапчиња 350г", vero, seed.category("Бисквити", sweets), sandej, raw="СТАПЧИЊА")
+    gold("САНДЕЈ Стапчиња 350г", kam, biscuits, sandej, raw="СТАПЧИЊА САНДЕЈ")
+    gold("САНДЕЈ Пиварки 350г", vero, crackers, sandej, raw="ПИВАРКИ 350")
+    gold("САНДЕЈ Пиварки 200г", kam, crackers, sandej, raw="ПИВАРКИ 200", size_value=200)
+    gold("ДРУГ Пиварки 350г", kam, crackers, other)
+    gold("САНДЕЈ Чоколадни Топчиња 350г", kam, crackers, sandej)
+    gold("САНДЕЈ Пиварки 350г", kam, oos["Играчки"], sandej, raw="ИГРАЧКА")
+    res = qc.g32_cross_department(conn)
+    assert {frozenset((r["a_gold"], r["b_gold"])) for r in res["examples"]} == {
+        frozenset((a, b)), frozenset((c, d))}
+
+
 # --- prices -----------------------------------------------------------------
 
 def _price(conn, store, raw, silver=None, day="2026-10-10"):
@@ -440,7 +475,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 32
+    assert len(results) == 33
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1

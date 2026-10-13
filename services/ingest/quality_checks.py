@@ -35,6 +35,7 @@ from audit_silver_products import is_grounded
 from brand_rules import brand_name_key, is_alias_spelling, is_blocked_brand_name
 from build_gold_products import _same_listing
 from categorize import out_of_scope_main_ids
+from find_cross_department import cross_department_pairs
 from normalize import parse_size
 from rebuild_silver_names import stale_ids
 
@@ -674,6 +675,15 @@ def g27_gold_brand_mismatch(conn):
     """)
     return _result(rows)
 
+
+@check("g32_cross_department", "gold", "same brand family + size, no shared chain, alike names, different departments",
+       needs=("categories", "brands"))
+def g32_cross_department(conn):
+    # multi-chain-merge compares within a department only, so these never
+    # meet; candidates for review, some are genuinely different products
+    return _result([{"score": p["score"], "a": p["a"]["name"], "a_category": p["a"]["category"],
+                     "b": p["b"]["name"], "b_category": p["b"]["category"],
+                     "a_gold": p["a_gold"], "b_gold": p["b_gold"]} for p in cross_department_pairs(conn)])
 
 
 # --- prices -------------------------------------------------------------------
