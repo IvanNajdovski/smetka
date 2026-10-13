@@ -219,8 +219,10 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
         while y < len(d) and ins[y]:
             y += 1
         # "ГРАДИНАРСКО [ЛОПАТЧЕ]": the word after an adjective is its noun
+        # (4+ letters: Spar's Latin codes come out of name_from_raw as short
+        # Cyrillic "words", "WPO" -> "Њпо")
         if (y < len(d) and present[y] is None and _plain(d[y], v) and key(d[y]) not in dotted
-                and _ADJECTIVE.search(key(d[y - 1]))):
+                and len(re.findall(r"[^\W\d_]", d[y])) >= 4 and _ADJECTIVE.search(key(d[y - 1]))):
             ins[y] = True
             y += 1
         # "ПАТНИЧКИ [КУФЕР]": the adjective before an inserted noun comes too
