@@ -48,7 +48,12 @@ BRAND_RULES: list[tuple[str, str, str]] = [
         "Max",
         r"^(?!.*(апарат|aparat)).*(бибер|biber|грав|grav|гриз|griz|пире во|презла|prezla|сода|soda|желатин|"
         r"želatin|лимонтус|limontus|ванилин|vanilin|винобран|vinobran|конзерванс|кокос|kokos|сусам|susam|"
-        r"грозје|palent|палента|нишесте|шекер|шеќер|лук во|ловоров|леќа|пипер|seme|семе)",
+        r"грозје|palent|палента|нишесте|шекер|шеќер|лук во|ловоров|леќа|пипер|seme|семе|"
+        # 2026-10-13: Spar's Latin spellings and more of the line (50 rows were left on Max)
+        r"afion|афион|цимет|cimet|какао|kakao|ориган|origan|ориз|oriz|пециво|pecivo|магдонос|магданос|magdanos|"
+        r"мрвици|mrvici|пуканки|pukanki|pчenk|брашно|braшno|сончоглед|sonчogled|ванила|vanila|брусница|нане|"
+        r"чубрика|чubrika|густин|gustin|лимонтоз|ше\]er|le\]a|lovorov|bukovec|konzervans|pire|grozje|piper|"
+        r"(?<!\w)ким(?!\w))",
         "Max (food)",
     ),
     (
@@ -66,6 +71,11 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ),
     ("Twins", r"кори за|kori za|ролат|rolat|баница|banica", "Twins (pastry)"),
     ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер", "Gold (poultry)"),
+    ("Gold", r"туна|tuna|сардин|sardin|пченка|pчenka|pčenka", "Gold (canned)"),
+    # aroma.bg cosmetics vs an air-freshener line and a spice/vinegar maker (2026-10-13)
+    ("Aroma", r"освежув|osveжuv|osvežuv|гардероб|гардраробер", "Aroma Car"),
+    ("Aroma", r"оцет|ocet|пипер|piper|буковец|bukovec", "Aroma (food)"),
+    ("Fresh", r"фуд|(?<!\w)fud(?!\w)", "Fresh Food"),
     ("Lux", r"luksi|лукси", "Luksi"),
     # (?<!\w): whole-word starts only, so "ПИТА" matches but "КАПИТАЛ" doesn't
     ("Grand Kafa", r"(?<!\w)(бурек|burek|баничк|banič|baniч|колпид|kolpid|пита|pita|урда|urda)", "Grand Pek"),
