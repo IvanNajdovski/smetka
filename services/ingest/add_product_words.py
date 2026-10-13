@@ -164,7 +164,8 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
     if not desc:
         return None
     o, d = old.split(), desc.split()
-    parts = [[key(p) for p in re.split(r"[,/.-]", t) if key(p)] or [key(t)] for t in o]
+    # each old word as a whole ("Сет-М") and in its pieces ("Метал,Платно")
+    parts = [[key(t)] + [key(p) for p in re.split(r"[,/.-]", t) if key(p)] for t in o]
     old_keys = [p for ps in parts for p in ps if len(p) >= 4]
     present = [next((j for j, ps in enumerate(parts) if any(same_word(key(t), p) for p in ps)), None) if key(t) else -1
                for t in d]
