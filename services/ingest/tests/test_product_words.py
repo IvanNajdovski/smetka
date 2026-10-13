@@ -77,3 +77,13 @@ def test_review_reasons(old, raw, brands, reason):
 def test_good_insert_is_not_flagged():
     _, _, reasons = apw.add_words("ГРАНДЕ Бело Шише 1500мл", "ВИНО ГРАНДЕ БЕЛО 1.5Л", ["Гранде"], V)
     assert reasons == []
+
+
+@pytest.mark.parametrize("name, brands, expected", [
+    ("ПОДРАВКА Супа Алпска 67г", ["Подравка"], True),
+    ("ПОДРАВКА Алпска 67г", ["Подравка"], False),
+    # the brand's own words don't count
+    ("ВИНО ГРАНДЕ Бело", ["Вино Гранде"], False),
+])
+def test_has_product_noun(name, brands, expected):
+    assert apw.has_product_noun(name, brands, V) is expected

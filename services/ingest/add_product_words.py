@@ -149,6 +149,13 @@ def _repeats(word: str, others: list[str], v: Vocabulary) -> bool:
     return any(len(a) >= 5 and len(key(o)) >= 5 and a[:5] == key(o)[:5] for o in others if key(o) != a)
 
 
+def has_product_noun(name: str, brand_names: list[str], v: Vocabulary) -> bool:
+    """The name (past its brand) already holds a product noun."""
+    bw = {key(w) for n in brand_names for w in n.split()}
+    o = name.split()
+    return any(v.is_noun(key(t)) and key(t) not in bw for t in o[_brand_lead(o):])
+
+
 def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tuple[str, list[str], list[str]] | None:
     """(new name, inserted words, review reasons), or None when nothing is missing."""
     dotted = {key(m) for m in re.findall(r"([^\W\d_]+)\.", raw)}
@@ -387,6 +394,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", type=Path, help="write every change as JSONL here (dry run too)")
     ap.add_argument("--chains", help="comma-separated chain slugs (default: all)")
+    ap.add_argument("--strict", action="store_true", help="only names that hold no product noun yet")
     ap.add_argument("--judge", type=Path, metavar="LOG", help="grade an apply log with a model; no writes")
     ap.add_argument("--provider", default="gemini")
     ap.add_argument("--judge-sample", type=int, default=100, help="unflagged rows judged per chain")
@@ -411,7 +419,13 @@ def main() -> None:
         ).fetchall()
         changes = []
         for sid, chain, raw, old, brand_names in rows:
-            r = add_words(old, raw, [n for n in brand_names if n], v)
+            names = [n for n in brand_names if n]
+            # --strict: only names with no product noun at all. Where the
+            # model already named the product (most of Ramstore), the raw's
+            # other words are mostly synonyms of it ("Овошни" beside "Фрутс")
+            if args.strict and has_product_noun(old, names, v):
+                continue
+            r = add_words(old, raw, names, v)
             if r and r[0] != old:
                 changes.append({"id": sid, "chain": chain, "raw": raw, "old": old, "new": r[0],
                                 "added": r[1], "review": "; ".join(r[2])[:200] or None})
