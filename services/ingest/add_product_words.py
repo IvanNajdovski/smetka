@@ -24,6 +24,15 @@ No model calls. English names and gold are untouched.
     uv run python add_product_words.py                 # dry run: counts, samples
     uv run python add_product_words.py --sample 100 --seed 7
     uv run python add_product_words.py --apply         # writes + logs old names
+    uv run python add_product_words.py --chains kipper,kam --apply
+    uv run python add_product_words.py --judge data/logs/product_words_<ts>.json
+
+--judge asks a model (default gemini) to grade an apply log: every flagged
+row plus --judge-sample unflagged ones per chain. It reports better / same /
+worse per chain and saves the verdicts (with any name the model proposes);
+with --record it adds each verdict (and the model's name) to the row's
+canonical_name_review, except a "better" on an unflagged row. Roll out
+chain by chain and judge each.
 
 The log (data/logs/product_words_<ts>.json) holds every old name for undo.
 """
@@ -42,7 +51,6 @@ import db
 from audit_category_words import head_word
 from build_catalog import name_from_raw
 from categorize import _script_normalize as norm
-from translate_silver_names import CYR_WORD, build_glossary, stem
 
 LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
 # a word that starts this many listings is a product noun
@@ -100,10 +108,10 @@ class Vocabulary:
         # in, but is flagged
         self.any_brand_word = self.brand_words & self.nouns
         self.brand_words -= self.nouns
-        self.glossary = build_glossary(conn, set())
 
     def is_noun(self, w: str) -> bool:
-        return w in self.nouns or (len(w) >= 4 and w[:-1] in self.stems)
+        # "штрафцигери" is the plural of "штрафцигер"
+        return w in self.nouns or (len(w) >= 4 and (w[:-1] in self.stems or w[:-1] in self.nouns))
 
 
 def _plain(tok: str, v: Vocabulary) -> bool:
@@ -114,7 +122,7 @@ def _plain(tok: str, v: Vocabulary) -> bool:
 
 def _insertable(tok: str, v: Vocabulary) -> bool:
     w = key(tok)
-    if not w or len(w) < 3 or "." in tok.strip(".") or re.search(r"[\da-zA-Z&]", tok):
+    if not w or len(re.findall(r"[^\W\d_]", tok)) < 3 or "." in tok.strip(".") or re.search(r"[\da-zA-Z&]", tok):
         return False
     return w not in UNITS | PACKAGING and w not in v.brand_words and v.is_noun(w)
 
@@ -132,6 +140,15 @@ def _brand_lead(o: list[str]) -> int:
     return lead
 
 
+def _repeats(word: str, others: list[str], v: Vocabulary) -> bool:
+    """word says what one of others already says: they share their first 5
+    letters ("Марамици"/"Марамчиња", "Бричење"/"Бричеви"). Not the glossary:
+    it links words that merely appear together (Сладолед/Ајс, Вода/
+    Негазирана) and blocked good inserts."""
+    a = key(word)
+    return any(len(a) >= 5 and len(key(o)) >= 5 and a[:5] == key(o)[:5] for o in others if key(o) != a)
+
+
 def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tuple[str, list[str], list[str]] | None:
     """(new name, inserted words, review reasons), or None when nothing is missing."""
     dotted = {key(m) for m in re.findall(r"([^\W\d_]+)\.", raw)}
@@ -143,8 +160,13 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
     old_keys = [p for ps in parts for p in ps if len(p) >= 4]
     present = [next((j for j, ps in enumerate(parts) if any(same_word(key(t), p) for p in ps)), None) if key(t) else -1
                for t in d]
-    ins = [p is None and _insertable(t, v) and key(t) not in dotted
-           and not any(fuzz.ratio(key(t), p) >= 75 for p in old_keys) for p, t in zip(present, d)]
+    ins = [p is None and (_insertable(t, v) or (x == 0 and key(t) in PACKAGING and v.is_noun(key(t))))
+           and key(t) not in dotted
+           and not any(fuzz.ratio(key(t), p) >= 75 for p in old_keys) for x, (p, t) in enumerate(zip(present, d))]
+    old_words = [w for t in o for w in re.split(r"[,/.-]", t) if w]
+    for x, t in enumerate(d):  # never a second word for something the name says
+        if ins[x] and key(t) not in LINKS and _repeats(t, old_words, v):
+            ins[x] = False
     for x in range(1, len(d)):  # the object of a link never goes in alone
         if ins[x] and key(d[x - 1]) in LINKS and present[x - 1] is None and not ins[x - 1]:
             y = x
@@ -180,6 +202,11 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
         y = x
         while y < len(d) and ins[y]:
             y += 1
+        # "ГРАДИНАРСКО [ЛОПАТЧЕ]": the word after an adjective is its noun
+        if (y < len(d) and present[y] is None and _plain(d[y], v) and key(d[y]) not in dotted
+                and _ADJECTIVE.search(key(d[y - 1]))):
+            ins[y] = True
+            y += 1
         run = [t[:1].upper() + t[1:].lower() for t in d[x:y]]
         prev = next((present[z] for z in range(x - 1, -1, -1) if present[z] not in (None, -1)), None)
         pos = prev + 1 if prev is not None else lead
@@ -209,13 +236,10 @@ def review_reasons(old, new, desc, added, brand_names, cut_short, v: Vocabulary)
     result in the hand-graded samples (2026-10-13)."""
     reasons = []
     added_keys = {key(w) for w in added if key(w) not in LINKS}
-    others = [key(w) for w in new.split() if key(w) not in added_keys and len(key(w)) >= 3]
-    # "Део … Дезодоранс", "Темно … Црно": same English, or nearly the same word
-    gl = lambda w: set(v.glossary.get(stem(w), ("", []))[1]) if CYR_WORD.fullmatch(w) else set()
-    for w in added_keys:
-        en = gl(w)
-        if any((en and en & gl(o)) or (len(w) >= 5 and len(o) >= 5 and w[:5] == o[:5]) for o in others):
-            reasons.append(f"repeats a word: {w}")
+    # inserted phrases can still repeat each other ("Део … Дезодоранс")
+    for w in added:
+        if key(w) not in LINKS and _repeats(w, [x for x in new.split() if x is not w and len(key(x)) >= 3], v):
+            reasons.append(f"repeats a word: {key(w)}")
             break
     if cut_short:
         reasons.append("noun after the inserted words still missing")
@@ -225,7 +249,10 @@ def review_reasons(old, new, desc, added, brand_names, cut_short, v: Vocabulary)
     if head and len(head) >= 4 and v.is_noun(head) and not any(same_word(head, key(w)) or fuzz.ratio(head, key(w)) >= 75
                                            for w in new.split()):
         reasons.append(f"product word still missing: {head}")
-    brandish = sorted(w for w in added_keys if w in v.any_brand_word)
+    # a brand word that starts the listing is its product noun ("ЧИПС …",
+    # "ЛУК …" have junk brands of their own); one further in is the brand
+    first = key(desc.split()[0]) if desc.split() else ""
+    brandish = sorted(w for w in added_keys if w in v.any_brand_word and w != first)
     if brandish:
         reasons.append(f"inserted a brand word: {', '.join(brandish)}")
     # "МЕЏИК СЕЈВЕР Бистра Пилешка Супа" for a vacuum bag: old words the
@@ -241,14 +268,109 @@ def review_reasons(old, new, desc, added, brand_names, cut_short, v: Vocabulary)
     return reasons
 
 
+JUDGE_BATCH = 40
+JUDGE_SYSTEM_PROMPT = """\
+You check product display names in a Macedonian grocery catalog. Each item \
+has the chain's RAW listing text (all caps, sometimes Latin-keyboard \
+Macedonian), the OLD display name and the NEW one, which only inserted \
+words taken from the raw text. Display names put the brand first in \
+capitals, then the product words capitalized, then the size.
+
+For each item decide whether NEW is a better name for the product in RAW \
+than OLD:
+  "better": NEW says more clearly what the product is, and reads correctly;
+  "same":   no real difference, or better in one way and worse in another;
+  "worse":  NEW is wrong: a word is repeated or contradicts another, a \
+brand/maker word was inserted as if it were a product word, words are in \
+a misleading order, or an adjective was added without its noun.
+When the verdict isn't "better", give "fixed": the name you would use \
+(same style, only words supported by RAW or OLD), else null.
+
+Answer JSON only: {"results": [{"id": "r0", "verdict": "better", "fixed": null}, ...]}"""
+
+
+def judge(log_path: Path, provider: str, per_chain_sample: int, seed: int, record: bool = False) -> None:
+    from llm_match import _PROVIDERS
+
+    changes = json.loads(log_path.read_text())
+    rnd = random.Random(seed)
+    by_chain = collections.defaultdict(list)
+    for c in changes:
+        by_chain[c["chain"]].append(c)
+    picked = []
+    for chain, cs in sorted(by_chain.items()):
+        flagged = [c for c in cs if c["review"]]
+        clean = [c for c in cs if not c["review"]]
+        picked += [{**c, "group": "flagged"} for c in flagged]
+        picked += [{**c, "group": "sample"} for c in rnd.sample(clean, min(per_chain_sample, len(clean)))]
+    print(f"judging {len(picked)} row(s) with {provider}")
+    verdicts = {}
+    for start in range(0, len(picked), JUDGE_BATCH):
+        batch = picked[start:start + JUDGE_BATCH]
+        prompt = "\n".join(
+            json.dumps({"id": f"r{i}", "raw": c["raw"], "old": c["old"], "new": c["new"]}, ensure_ascii=False)
+            for i, c in enumerate(batch))
+        try:
+            text = _PROVIDERS[provider](prompt, JUDGE_SYSTEM_PROMPT)
+            text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
+            results = json.loads(text)["results"]
+        except Exception as e:  # noqa: BLE001 - a failed batch is reported, the rest go on
+            print(f"  batch {start // JUDGE_BATCH + 1} FAILED: {e}")
+            continue
+        for r in results:
+            i = int(str(r.get("id", "")).lstrip("r") or -1) if str(r.get("id", "")).lstrip("r").isdigit() else -1
+            if 0 <= i < len(batch) and r.get("verdict") in ("better", "same", "worse"):
+                verdicts[batch[i]["id"]] = {"verdict": r["verdict"], "fixed": r.get("fixed")}
+        print(f"  batch {start // JUDGE_BATCH + 1}: {len(results)}/{len(batch)}")
+    out = []
+    tally = collections.defaultdict(collections.Counter)
+    for c in picked:
+        v = verdicts.get(c["id"])
+        tally[c["chain"], c["group"]][v["verdict"] if v else "no answer"] += 1
+        out.append({**c, **(v or {"verdict": None, "fixed": None})})
+    for (chain, group), t in sorted(tally.items()):
+        n = sum(t.values())
+        print(f"  {chain:9} {group:8} {n:5}  " + "  ".join(f"{k} {v} ({100 * v / n:.0f}%)" for k, v in t.most_common()))
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    path = LOG_DIR / f"product_words_judge_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    print(f"verdicts: {path}")
+    if not record:
+        return
+    # the verdict goes beside the row's own reasons; an unflagged row the
+    # model calls better stays unflagged
+    updates = []
+    for c in out:
+        if not c["verdict"] or (c["verdict"] == "better" and not c["review"]):
+            continue
+        note = f"llm {c['verdict']}" + (f": {c['fixed']}" if c.get("fixed") else "")
+        updates.append(("; ".join(x for x in (c["review"], note) if x)[:200], c["id"], c["new"]))
+    with db.connect(provider) as conn:
+        with conn.cursor() as cur:
+            # only rows still holding the name this log gave them
+            cur.executemany("update silver_products set canonical_name_review = %s where id = %s and canonical_name = %s",
+                            updates)
+        conn.commit()
+    print(f"recorded {len(updates)} verdict(s) in canonical_name_review")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--sample", type=int, default=25, help="print this many random changes")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", type=Path, help="write every change as JSONL here (dry run too)")
+    ap.add_argument("--chains", help="comma-separated chain slugs (default: all)")
+    ap.add_argument("--judge", type=Path, metavar="LOG", help="grade an apply log with a model; no writes")
+    ap.add_argument("--provider", default="gemini")
+    ap.add_argument("--judge-sample", type=int, default=100, help="unflagged rows judged per chain")
+    ap.add_argument("--record", action="store_true", help="with --judge: add the verdicts to canonical_name_review")
     args = ap.parse_args()
+    if args.judge:
+        judge(args.judge, args.provider, args.judge_sample, args.seed, args.record)
+        return
 
+    chains = args.chains.split(",") if args.chains else None
     with db.connect() as conn:
         v = Vocabulary(conn)
         rows = conn.execute(
@@ -257,8 +379,9 @@ def main() -> None:
                       coalesce((select array_agg(a.raw_text) from brand_aliases a where a.brand_id = b.id), '{}')
                from silver_products s join chains ch on ch.id = s.chain_id
                left join brands b on b.id = s.brand_id
-               where s.canonical_name is not null and ch.slug <> all(%s)""",
-            (list(SKIP_CHAINS),),
+               where s.canonical_name is not null and ch.slug <> all(%s)
+                 and (%s::text[] is null or ch.slug = any(%s))""",
+            (list(SKIP_CHAINS), chains, chains),
         ).fetchall()
         changes = []
         for sid, chain, raw, old, brand_names in rows:
