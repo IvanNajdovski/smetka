@@ -358,6 +358,14 @@ and `build_catalog.build_canonical_name()`.
   row and loses earlier fixes. `cyrillize_spar_names.py` converts a Latin
   word only when its Cyrillic reading appears in other chains' raw strings;
   re-run it after a Spar re-ingest or a `--brand` rebuild.
+- **Missing product words**: `add_product_words.py` (dry run, `--apply`)
+  inserts the raw listing's missing product nouns into existing names
+  ("ПОДРАВКА Алпска …" -> "ПОДРАВКА Супа Алпска …") and changes nothing
+  else. Rules and limits in its docstring. It sets
+  `canonical_name_review` (NULL = fine) where a person should look: a
+  brand word went in, the noun is still missing, a word repeats, or the old
+  name doesn't match the listing. Those catch about half of the ~5% wrong
+  results in the hand-graded samples; the rest are mostly clumsy, not wrong.
 - **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
   мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
   both. `silver_names_backfill.py` (no model) copies English and clean names
