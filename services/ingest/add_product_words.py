@@ -127,9 +127,10 @@ def _insertable(tok: str, v: Vocabulary) -> bool:
     return w not in UNITS | PACKAGING and w not in v.brand_words and v.is_noun(w)
 
 
-def _brand_lead(o: list[str]) -> int:
-    """How many leading words are the brand in capitals ("САНИ И СТЕЛА")."""
-    cap = lambda t: t.isupper() and _LETTERS2.search(t) and not re.search(r"\d", t)
+def _brand_lead(o: list[str], brand_words: set[str] = frozenset()) -> int:
+    """How many leading words are the brand in capitals ("САНИ И СТЕЛА");
+    a word of the row's own brand counts even with digits ("СТР8")."""
+    cap = lambda t: t.isupper() and _LETTERS2.search(t) and (not re.search(r"\d", t) or key(t) in brand_words)
     lead = 0
     while lead < len(o) and cap(o[lead]):
         lead += 1
@@ -203,7 +204,7 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
     if not any(ins):
         return None
 
-    lead = _brand_lead(o)
+    lead = _brand_lead(o, {key(w) for n in brand_names for w in n.split()})
     inserts: dict[int, list[str]] = collections.defaultdict(list)
     added: list[str] = []
     cut_short = False
