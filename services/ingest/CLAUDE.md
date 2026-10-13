@@ -205,7 +205,9 @@ keys live in `.env` (ask before adding one).
   `category_id` (not NULL, which every backfill would retry forever). Gold
   `sync`, `cross-chain-merge`, `multi-chain-merge`, `find_fuzzy_duplicates.py`
   and `backfill_silver_brands.py` skip out-of-scope rows. The image scripts
-  don't yet.
+  don't yet. **Gold holds no out-of-scope product** (user rule): a listing
+  moved out of scope after it reached gold has to leave gold too (unlink
+  it; delete the gold product if it empties). Quality check g33 flags any.
 - **`classify_products_two_stage()`** is the only classifier to use: stage A
   picks a department from the full list (labels shown as "Macedonian /
   English"), stage B picks a subcategory from that department only, packed
@@ -464,7 +466,7 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (33 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (34 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.

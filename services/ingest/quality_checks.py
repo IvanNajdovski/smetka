@@ -686,6 +686,24 @@ def g32_cross_department(conn):
                      "a_gold": p["a_gold"], "b_gold": p["b_gold"]} for p in cross_department_pairs(conn)])
 
 
+@check("g33_out_of_scope_gold", "gold", "gold product in, or holding a listing in, an out-of-scope department",
+       needs=("categories",))
+def g33_out_of_scope_gold(conn):
+    # out-of-scope products stay in silver (user rule 2026-10-13); sync skips
+    # them, so one here was re-categorized after it reached gold
+    oos = list(out_of_scope_main_ids(conn))
+    rows = _rows(conn, """
+        select distinct g.id, g.canonical_name, c.name as category
+        from gold_products g
+        join silver_products_gold_product l on l.gold_product_id = g.id
+        join silver_products s on s.id = l.silver_product_id
+        join categories c on c.id in (g.category_id, s.category_id)
+        where coalesce(c.parent_id, c.id)::text = any(%s)
+        order by g.canonical_name
+    """, (oos,))
+    return _result(rows)
+
+
 # --- prices -------------------------------------------------------------------
 # Price rows link to silver by (chain, raw_string): parse.py sets the link as
 # it loads, build_silver_products.py when it creates a row. Counted per
