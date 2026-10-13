@@ -63,7 +63,7 @@ UNITS = {norm(w) for w in "гр г кг кгр мл л цм см мм ком п�
 PACKAGING = {norm(w) for w in "тегла шише кеса лименка стакло пет блистер пакување".split()}
 _LETTERS2 = re.compile(r"[^\W\d_]{2}")
 # Macedonian adjective endings, on script_normalize'd (Latin) keys
-_ADJECTIVE = re.compile(r"(ski|ska|sko|chki|chka|chko|en|ena|eno|eni|ni|na)$")
+_ADJECTIVE = re.compile(r"(ski|ska|sko|chki|chka|chko|en|ena|eno|eni|ni|na|livo|liva|livi|liv|ovi|ova|ovo)$")
 # words build_catalog appends from the packaging field ("Пластично Шише")
 PACKAGING_LABEL = {norm(w) for w in "пластично шише лименка стаклено кеса кутија тетрапак".split()}
 
@@ -164,6 +164,11 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
            and key(t) not in dotted
            and not any(fuzz.ratio(key(t), p) >= 75 for p in old_keys) for x, (p, t) in enumerate(zip(present, d))]
     old_words = [w for t in o for w in re.split(r"[,/.-]", t) if w]
+    # another spelling of the brand ("ВИВАХ" beside ВИВАКС) never goes in
+    brand_keys = {key(w) for n in brand_names for w in n.split() if len(key(w)) >= 4}
+    for x, t in enumerate(d):
+        if ins[x] and any(fuzz.ratio(key(t), b) >= 75 for b in brand_keys):
+            ins[x] = False
     for x, t in enumerate(d):  # never a second word for something the name says
         if ins[x] and key(t) not in LINKS and _repeats(t, old_words, v):
             ins[x] = False
@@ -184,8 +189,9 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
             if x + 1 < y < len(d) and present[y] is None and _plain(d[y], v):
                 for z in range(x + 1, y + 1):
                     ins[z] = True
-    for x in range(1, len(d) - 1):  # "Гел За Туш"
-        if present[x] is None and key(d[x]) in LINKS and ins[x - 1] and ins[x + 1]:
+    for x in range(1, len(d) - 1):  # "Гел За Туш", "Галети Со [Сол]"
+        if (present[x] is None and key(d[x]) in LINKS and ins[x - 1]
+                and (ins[x + 1] or present[x + 1] not in (None, -1))):
             ins[x] = True
     if not any(ins):
         return None
@@ -194,6 +200,7 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
     inserts: dict[int, list[str]] = collections.defaultdict(list)
     added: list[str] = []
     cut_short = False
+    seen: set[str] = set()
     x = 0
     while x < len(d):
         if not ins[x]:
@@ -207,7 +214,26 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary) -> tupl
                 and _ADJECTIVE.search(key(d[y - 1]))):
             ins[y] = True
             y += 1
-        run = [t[:1].upper() + t[1:].lower() for t in d[x:y]]
+        # "ПАТНИЧКИ [КУФЕР]": the adjective before an inserted noun comes too
+        if (x > 0 and present[x - 1] is None and not ins[x - 1] and _plain(d[x - 1], v)
+                and key(d[x - 1]) not in dotted and _ADJECTIVE.search(key(d[x - 1]))):
+            x -= 1
+        # every word once, and never a second spelling of one the name has
+        # ("О'ДОР Кафе Голд Кафе", "Бастумчиња Бастунчиња"), whichever rule added it
+        run = []
+        for t in d[x:y]:
+            kt = key(t)
+            if kt not in LINKS and (kt in seen or _repeats(t, old_words, v)
+                                    or any(fuzz.ratio(kt, p) >= 75 for p in old_keys)):
+                continue
+            seen.add(kt)
+            run.append(t[:1].upper() + t[1:].lower())
+        # a link at the end stays only if the word after it is in the name
+        while run and key(run[-1]) in LINKS and (y >= len(d) or present[y] in (None, -1)):
+            run.pop()
+        if not [t for t in run if key(t) not in LINKS]:
+            x = y
+            continue
         prev = next((present[z] for z in range(x - 1, -1, -1) if present[z] not in (None, -1)), None)
         pos = prev + 1 if prev is not None else lead
         if pos == len(o) and pos > lead and re.search(r"\d", o[-1]):
