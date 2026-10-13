@@ -129,9 +129,15 @@ def _insertable(tok: str, v: Vocabulary) -> bool:
     return w not in UNITS | PACKAGING | MATERIALS and w not in v.brand_words and v.is_noun(w)
 
 
-def _brand_lead(o: list[str], brand_words: set[str] = frozenset()) -> int:
+def _brand_lead(o: list[str], brand_words: set[str] = frozenset(), brand_names: list[str] = ()) -> int:
     """How many leading words are the brand in capitals ("САНИ И СТЕЛА");
-    a word of the row's own brand counts even with digits ("СТР8")."""
+    a word of the row's own brand counts even with digits ("СТР8").
+    The row's own brand name or alias as a whole prefix wins: "МОЕТ &
+    ШАНДОН", "К. ПЕТКОВСКИ", "4 ЈУ" fail the capitals test word by word."""
+    whole = [k for k in range(len(o), 0, -1)
+             if any(norm(" ".join(o[:k])) == norm(n) for n in brand_names if n and norm(n))]
+    if whole:
+        return whole[0]
     cap = lambda t: t.isupper() and _LETTERS2.search(t) and (not re.search(r"\d", t) or key(t) in brand_words)
     lead = 0
     while lead < len(o) and cap(o[lead]):
@@ -219,7 +225,7 @@ def add_words(old: str, raw: str, brand_names: list[str], v: Vocabulary,
     if not any(ins):
         return None
 
-    lead = _brand_lead(o, {key(w) for n in brand_names for w in n.split()})
+    lead = _brand_lead(o, {key(w) for n in brand_names for w in n.split()}, brand_names)
     inserts: dict[int, list[str]] = collections.defaultdict(list)
     added: list[str] = []
     cut_short = False
