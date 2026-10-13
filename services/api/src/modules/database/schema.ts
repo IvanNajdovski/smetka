@@ -364,6 +364,10 @@ export const silverProducts = pgTable(
     // the translation pass; a person's edit clears the reason. 2026-10-08.
     canonicalNameEnConfidence: numeric('canonical_name_en_confidence', { precision: 3, scale: 2 }),
     canonicalNameEnReview: varchar('canonical_name_en_review', { length: 200 }),
+    // why a person should check canonicalName (NULL = no review needed):
+    // add_product_words.py sets it when it inserts words from the raw
+    // listing; a person's edit clears it. 2026-10-13.
+    canonicalNameReview: varchar('canonical_name_review', { length: 200 }),
     barcode: varchar('barcode', { length: 20 }),
     imageUrl: varchar('image_url', { length: 512 }),
     // createdByProvider (was `source_provider`, renamed 2026-09-24): which

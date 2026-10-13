@@ -1,0 +1,73 @@
+"""add_product_words.add_words on real names from the 2026-10-13 graded
+samples, with a fixed vocabulary instead of one learned from the database."""
+
+import pytest
+
+import add_product_words as apw
+from categorize import _script_normalize as norm
+
+
+class FakeVocabulary(apw.Vocabulary):
+    def __init__(self):
+        self.nouns = {norm(w) for w in (
+            "супа вино водка боја гел пудра вреќи маица женска душек подлога "
+            "обувки кеса вакум маса пластична пижами јогурт сламки чаши кутија "
+            "музички мешавина сад стик").split()}
+        self.stems = {w[:-1] for w in self.nouns if len(w) >= 4}
+        self.brand_words = {norm("Подравка")}
+        self.any_brand_word = {norm("Ети")}
+        self.nouns.add(norm("Ети"))
+        self.glossary = {}
+
+
+V = FakeVocabulary()
+
+
+@pytest.mark.parametrize("old, raw, brands, expected", [
+    # the product noun goes right after the brand
+    ("ПОДРАВКА Алпска Со Кокошкино Месо 67г", "СУПА ПОДРАВКА АЛПСКА СО КОКОШКИНО МЕСО 67Г", ["Подравка"],
+     "ПОДРАВКА Супа Алпска Со Кокошкино Месо 67г"),
+    # a noun keeps its "За ..." phrase
+    ("ЕСЕНС 130", "PUDRA ZA LICE STIK 130-ESSENCE", ["Есенс"], "ЕСЕНС Пудра За Лице Стик 130"),
+    # links chain
+    ("бр. 37-38", "ОБУВКИ ЗА ВО ВОДА бр:37-38", [], "Обувки За Во Вода бр. 37-38"),
+    # packaging after an inserted noun is part of the name
+    ("За Облека", "ВАКУМ КЕСА ЗА ОБЛЕКА", [], "Вакум Кеса За Облека"),
+    # a word glued by a dot is split; the object of a link never goes in alone
+    ("Новогодишна 1ком", "ПРИНТ.ПОДЛОГА ЗА МАСА 1/1(НОВОГОДИШНА)", [], "Подлога За Маса Новогодишна 1ком"),
+    # a leading product code is not the brand
+    ("S0224 2112-04 A", "MAICA ЖENSKA S0224 2112-04 A", [], "Маица Женска S0224 2112-04 A"),
+    # never inside the packaging label
+    ("Флуорес. 7023 Пластично Шише 100ком", "ПЛАСТИЧНИ СЛАМКИ ФЛУОРЕС.100/1 7023", [],
+     "Флуорес. 7023 Сламки Пластично Шише 100ком"),
+])
+def test_add_words(old, raw, brands, expected):
+    assert apw.add_words(old, raw, brands, V)[0] == expected
+
+
+@pytest.mark.parametrize("old, raw", [
+    # already complete
+    ("ПОДРАВКА Супа Алпска 67г", "СУПА ПОДРАВКА АЛПСКА 67Г"),
+    # another spelling of a word the name has ("Сунгер"/"Сунѓер")
+    ("ЈОРК Сунѓер За Бањање 1106", "СУНГЕР ЗА БАЊАЊЕ ЈОРК 1106"),
+    # an abbreviation ("ДЕТ.") never goes in
+    ("Подлога За Тоалет", "ДЕТ. ПОДЛОГА ЗА ТОАЛЕТ"),
+])
+def test_nothing_to_add(old, raw):
+    assert apw.add_words(old, raw, [], V) is None
+
+
+@pytest.mark.parametrize("old, raw, brands, reason", [
+    ("ПОП КЕК Лимон 144г", "ЕТИ ПОП КЕК ЛИМОН 144 ГР", ["Поп Кек"], "inserted a brand word"),
+    ("Гитара", "МУЗИЧКИ ИНСТРУМЕНТ ГИТАРА", [], "noun after the inserted words still missing"),
+    ("МЕЏИК СЕЈВЕР Бистра Пилешка Супа", "МАЏИК СЕЈВЕР ВАКУМ КЕСА 90*55ЦМ", ["Меџик Сејвер"],
+     "old name has words the listing doesn't"),
+])
+def test_review_reasons(old, raw, brands, reason):
+    _, _, reasons = apw.add_words(old, raw, brands, V)
+    assert any(r.startswith(reason) for r in reasons)
+
+
+def test_good_insert_is_not_flagged():
+    _, _, reasons = apw.add_words("ГРАНДЕ Бело Шише 1500мл", "ВИНО ГРАНДЕ БЕЛО 1.5Л", ["Гранде"], V)
+    assert reasons == []
