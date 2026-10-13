@@ -72,8 +72,6 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Twins", r"кори за|kori za|ролат|rolat|баница|banica", "Twins (pastry)"),
     ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер", "Gold (poultry)"),
     ("Gold", r"туна|tuna|сардин|sardin|пченка|pчenka|pčenka", "Gold (canned)"),
-    # "ПИКНИК" ham and cold cuts are Soleta's (user, 2026-10-13); the rest is picnic gear
-    ("Piknik", r"шунка|шunka|šunka|нарезок|narezok", "Soleta"),
     # aroma.bg cosmetics vs an air-freshener line and a spice/vinegar maker (2026-10-13)
     ("Aroma", r"освежув|osveжuv|osvežuv|гардероб|гардраробер", "Aroma Car"),
     ("Aroma", r"оцет|ocet|пипер|piper|буковец|bukovec", "Aroma (food)"),
