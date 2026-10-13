@@ -9,6 +9,8 @@ export interface IReviewQueueCounts {
   englishNames: number;
   /** in-scope silver rows with no brand decided */
   brands: number;
+  /** silver rows whose Macedonian name was flagged for a person */
+  names: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */
@@ -58,6 +60,18 @@ export interface IEnglishNameReview {
   canonicalNameEn?: string;
   confidence?: number;
   /** why it was flagged: a check's name, or "second opinion: <other name>" */
+  review: string;
+  goldProductName?: string;
+}
+
+/** A silver row whose Macedonian name a person should check (set by
+ *  services/ingest/add_product_words.py: the reason, and the judge model's
+ *  verdict with the name it would use, e.g. "repeats a word: x; llm worse: Y"). */
+export interface IProductNameReview {
+  id: string;
+  chainSlug: string;
+  rawString: string;
+  canonicalName: string;
   review: string;
   goldProductName?: string;
 }

@@ -213,9 +213,13 @@ Queues of decisions `services/ingest` left for a person, each with a count
 - `GET english-names` / `POST english-names/:id {canonicalNameEn?}`: rows
   with `canonical_name_en_review` set, gold-linked first. Settling keeps or
   replaces the name, clears the flag and sets confidence 1.
+- `GET names` / `POST names/:id {canonicalName?}`: rows with
+  `canonical_name_review` set (by `add_product_words.py`, with the judge
+  model's verdict and name), gold-linked and "llm worse" first. Settling
+  keeps or replaces the Macedonian name and clears the flag.
 - Brands: the count only; the page samples them through Quality review's
   `undetermined_brand` mode.
-Both lists are `limit`/`offset` paged. `SECOND` is a reserved word in
+The lists are `limit`/`offset` paged. `SECOND` is a reserved word in
 Postgres: don't use it as a column alias.
 
 ### Merge review and category review (no web page)

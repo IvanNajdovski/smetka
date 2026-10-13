@@ -7,6 +7,7 @@ import type {
   CategoryHintReasonEnum,
   ICategoryConflict,
   IEnglishNameReview,
+  IProductNameReview,
   IReviewQueueCounts,
 } from '@smetka/shared-types';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -43,13 +44,14 @@ export class ReviewQueueService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   async counts(): Promise<IReviewQueueCounts> {
-    const [row] = await this.db.execute<{ categories: number; english_names: number; brands: number }>(sql`
+    const [row] = await this.db.execute<{ categories: number; english_names: number; brands: number; names: number }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
         (select count(*)::int from silver_products where coalesce(canonical_name_en_review, '') <> '') english_names,
-        (select count(*)::int ${UNDECIDED_BRANDS}) brands
+        (select count(*)::int ${UNDECIDED_BRANDS}) brands,
+        (select count(*)::int from silver_products where coalesce(canonical_name_review, '') <> '') names
     `);
-    return { categories: row.categories, englishNames: row.english_names, brands: row.brands };
+    return { categories: row.categories, englishNames: row.english_names, brands: row.brands, names: row.names };
   }
 
   /** Conflicts the models couldn't settle come first (they have a hint),
@@ -169,6 +171,49 @@ export class ReviewQueueService {
       update silver_products
       set canonical_name_en = coalesce(${canonicalNameEn ?? null}, canonical_name_en),
         canonical_name_en_review = null, canonical_name_en_confidence = 1,
+        updated_by = ${reviewerId}, updated_by_provider = null, updated_by_model = null
+      where id = ${id}
+      returning id
+    `);
+    if ([...updated].length === 0) throw new NotFoundException('Silver product not found');
+    return { id };
+  }
+
+  /** Rows linked to gold first, then those the judge model called worse. */
+  async productNames(limit: number, offset: number): Promise<IProductNameReview[]> {
+    const rows = await this.db.execute<{
+      id: string;
+      slug: string;
+      raw_string: string;
+      canonical_name: string;
+      review: string;
+      gold_name: string | null;
+    }>(sql`
+      select s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_review review, g.canonical_name gold_name
+      from silver_products s
+      join chains ch on ch.id = s.chain_id
+      left join silver_products_gold_product l on l.silver_product_id = s.id
+      left join gold_products g on g.id = l.gold_product_id
+      where coalesce(s.canonical_name_review, '') <> ''
+      order by (g.id is null), (s.canonical_name_review not like '%llm worse%'), ch.slug, s.canonical_name
+      limit ${limit} offset ${offset}
+    `);
+    return [...rows].map((r) => ({
+      id: r.id,
+      chainSlug: r.slug,
+      rawString: r.raw_string,
+      canonicalName: r.canonical_name,
+      review: r.review,
+      goldProductName: r.gold_name ?? undefined,
+    }));
+  }
+
+  /** Keeps (or replaces) the Macedonian name and clears the flag. */
+  async resolveProductName(id: string, reviewerId: string, canonicalName?: string): Promise<{ id: string }> {
+    const updated = await this.db.execute<{ id: string }>(sql`
+      update silver_products
+      set canonical_name = coalesce(${canonicalName ?? null}, canonical_name),
+        canonical_name_review = null,
         updated_by = ${reviewerId}, updated_by_provider = null, updated_by_model = null
       where id = ${id}
       returning id

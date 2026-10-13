@@ -20,6 +20,7 @@ import type {
   IReviewSilverProduct,
   ICategoryConflict,
   IEnglishNameReview,
+  IProductNameReview,
   IReviewQueueCounts,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
@@ -38,6 +39,7 @@ import type {
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
+  TResolveProductNameInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -390,6 +392,14 @@ export class ApiClient {
 
   resolveEnglishName(silverProductId: string, body: TResolveEnglishNameInput): Promise<{ id: string }> {
     return this.post(`/admin/to-review/english-names/${silverProductId}`, body);
+  }
+
+  listProductNameReviews(limit?: number, offset?: number): Promise<IProductNameReview[]> {
+    return this.get(`/admin/to-review/names?${this.page(limit, offset)}`);
+  }
+
+  resolveProductName(silverProductId: string, body: TResolveProductNameInput): Promise<{ id: string }> {
+    return this.post(`/admin/to-review/names/${silverProductId}`, body);
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

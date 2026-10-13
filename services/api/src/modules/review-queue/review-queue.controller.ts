@@ -1,7 +1,11 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 
-import { resolveCategoryConflictSchema, resolveEnglishNameSchema } from '@smetka/validation';
-import type { TResolveCategoryConflictInput, TResolveEnglishNameInput } from '@smetka/validation';
+import { resolveCategoryConflictSchema, resolveEnglishNameSchema, resolveProductNameSchema } from '@smetka/validation';
+import type {
+  TResolveCategoryConflictInput,
+  TResolveEnglishNameInput,
+  TResolveProductNameInput,
+} from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -47,6 +51,20 @@ export class ReviewQueueController {
     @Body(new ZodValidationPipe(resolveEnglishNameSchema)) body: TResolveEnglishNameInput,
   ) {
     return this.reviewQueueService.resolveEnglishName(id, user.sub, body.canonicalNameEn);
+  }
+
+  @Get('names')
+  async productNames(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.productNames(this.limit(limit, 30), this.offset(offset));
+  }
+
+  @Post('names/:id')
+  async resolveProductName(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(resolveProductNameSchema)) body: TResolveProductNameInput,
+  ) {
+    return this.reviewQueueService.resolveProductName(id, user.sub, body.canonicalName);
   }
 
   private limit(raw: string | undefined, fallback: number): number {

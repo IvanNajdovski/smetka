@@ -11,6 +11,7 @@ import type {
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
+  TResolveProductNameInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -132,3 +133,8 @@ export const listEnglishNameReviews = (limit?: number, offset?: number) => apiCl
 
 export const resolveEnglishName = (silverProductId: string, body: TResolveEnglishNameInput) =>
   apiClient.resolveEnglishName(silverProductId, body);
+
+export const listProductNameReviews = (limit?: number, offset?: number) => apiClient.listProductNameReviews(limit, offset);
+
+export const resolveProductName = (silverProductId: string, body: TResolveProductNameInput) =>
+  apiClient.resolveProductName(silverProductId, body);
