@@ -145,3 +145,13 @@ def test_canonical_name_keeps_the_product_word(brand, variant, raw, expected):
 def test_packaging_label_not_repeated():
     name = build_canonical_name(None, None, "Стаклен", 1000, "ml", raw_string="САД СТАКЛЕН СО КАПАК 1000ЦЦ")
     assert name.count("Стаклен") == 1
+
+
+def test_plastic_label_only_on_liquids_not_pvc_items():
+    # the model tags every plastic thing "plastic"; "Пластично шише" fits a drink only
+    assert "Шише" not in build_canonical_name(None, None, "plastic", None, None,
+                                              raw_string="КУТИЈА-ДОСИЕ ПВЦ СО ЛАСТИК 33х25")
+    assert "Шише" not in build_canonical_name(None, None, "plastic", 6500, "ml",
+                                              raw_string="КУТИЈА ПВЦ ЗА СКЛАДИРАЊЕ 6.5л")
+    assert "Пластично Шише" in build_canonical_name("Кока Кола", None, "plastic", 1500, "ml",
+                                                    raw_string="КОКА КОЛА 1.5Л")
