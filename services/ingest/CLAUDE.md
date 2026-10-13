@@ -368,6 +368,10 @@ and `build_catalog.build_canonical_name()`.
   brand word went in, the noun is still missing, a word repeats, or the old
   name doesn't match the listing. Those catch about half of the ~5% wrong
   results in the hand-graded samples; the rest are mostly clumsy, not wrong.
+  Gold names it can't fix by rule go through `rename_gold_missing_words.py`
+  (model rewrite + checks + a second family's judge; resumable, state in
+  `data/logs/gold_rename/`). It spends Gemini quota: run it after the 09:07
+  gold job, and it stops by itself when the quota runs out.
 - **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
   мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
   both. `silver_names_backfill.py` (no model) copies English and clean names
