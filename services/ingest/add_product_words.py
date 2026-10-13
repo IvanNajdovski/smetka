@@ -61,6 +61,8 @@ SKIP_CHAINS = ("atanasovski",)
 LINKS = {norm(w) for w in "за со од на и во пред до по без кон преку".split()}
 UNITS = {norm(w) for w in "гр г кг кгр мл л цм см мм ком пар парчиња ден".split()}
 PACKAGING = {norm(w) for w in "тегла шише кеса лименка стакло пет блистер пакување".split()}
+# materials, never product words ("ПВЦ" came out as "Пвц Пластично Шише")
+MATERIALS = {norm(w) for w in "пвц пвц-е пластика инокс".split()}
 _LETTERS2 = re.compile(r"[^\W\d_]{2}")
 # Macedonian adjective endings, on script_normalize'd (Latin) keys
 _ADJECTIVE = re.compile(r"(ski|ska|sko|chki|chka|chko|en|ena|eno|eni|ni|na|livo|liva|livi|liv|ovi|ova|ovo)$")
@@ -117,14 +119,14 @@ class Vocabulary:
 def _plain(tok: str, v: Vocabulary) -> bool:
     w = key(tok)
     return (len(w) >= 3 and not re.search(r"[\da-zA-Z&.]", tok)
-            and w not in UNITS | LINKS | PACKAGING and w not in v.brand_words)
+            and w not in UNITS | LINKS | PACKAGING | MATERIALS and w not in v.brand_words)
 
 
 def _insertable(tok: str, v: Vocabulary) -> bool:
     w = key(tok)
     if not w or len(re.findall(r"[^\W\d_]", tok)) < 3 or "." in tok.strip(".") or re.search(r"[\da-zA-Z&]", tok):
         return False
-    return w not in UNITS | PACKAGING and w not in v.brand_words and v.is_noun(w)
+    return w not in UNITS | PACKAGING | MATERIALS and w not in v.brand_words and v.is_noun(w)
 
 
 def _brand_lead(o: list[str], brand_words: set[str] = frozenset()) -> int:
