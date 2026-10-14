@@ -77,7 +77,6 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Žito", r"жито\s*ориз|жito\s*oriz|žito\s*oriz", "Žito Oriz"),
     ("Žito", r"жито\s*полог|жito\s*polog|žito\s*polog", "Zito Polog"),
     ("Žito", r"жито\s*центар|жito\s*centar|žito\s*centar", "Žito Centar"),
-    ("Žito", r"гриз.*жито|griz.*жito", "Žito Luks"),
     # aroma.bg cosmetics vs an air-freshener line and a spice/vinegar maker (2026-10-13)
     ("Aroma", r"освежув|osveжuv|osvežuv|гардероб|гардраробер", "Aroma Car"),
     ("Aroma", r"оцет|ocet|пипер|piper|буковец|bukovec", "Aroma (food)"),
