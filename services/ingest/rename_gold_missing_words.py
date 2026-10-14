@@ -7,6 +7,8 @@ names change: the app shows them, and matching reads raw listings.
   PYTHONPATH=. uv run python rename_gold_missing_words.py sample N   plan for a sample (60% multi-chain)
   PYTHONPATH=. uv run python rename_gold_missing_words.py all        plan for every candidate
   PYTHONPATH=. uv run python rename_gold_missing_words.py apply PLAN write the plan's approved rows
+  ... --silver                                                      same for silver (silver_candidates.json,
+                                                                    held chains' in-scope names, 2026-10-14)
 
 Inputs and state live in data/logs/gold_rename/: candidates.json (gold names
 missing every member's head word, from the 2026-10-13 scan), and per-model
@@ -80,8 +82,13 @@ def lead(name):
 
 def check(old, new):
     flags = []
-    if lead(old) and not new.startswith(lead(old)):
+    if lead(new) != lead(old):  # capitals read as the brand: never add, drop or grow them
         flags.append("brand lead changed")
+    rest_old = [norm(w) for w in old.split()[len(lead(old).split()):]]
+    rest_new = [norm(w) for w in new.split()[len(lead(new).split()):]]
+    if any(fuzz.ratio(norm(b), w) >= 80 and not any(fuzz.ratio(norm(b), x) >= 80 for x in rest_old)
+           for b in lead(old).split() if len(b) >= 3 for w in rest_new):
+        flags.append("brand repeated")
     sizes = [t for t in old.split() if re.search(r"\d", t)]
     if any(t not in new.split() for t in sizes):
         flags.append("size or code changed")
@@ -95,9 +102,14 @@ def check(old, new):
     return flags
 
 
+SILVER = "--silver" in sys.argv  # silver names of chains held out of gold (they seed gold names on sync)
+TABLE = "silver_products" if SILVER else "gold_products"
+PREFIX = "silver_" if SILVER else ""
+
+
 def plan(cands):
     with db.connect() as c:
-        info = {r[0]: r[1:] for r in c.execute("""select g.id::text, b.canonical_name, g.canonical_name from gold_products g
+        info = {r[0]: r[1:] for r in c.execute(f"""select g.id::text, b.canonical_name, g.canonical_name from {TABLE} g
             left join brands b on b.id=g.brand_id where g.id::text = any(%s)""", ([x["id"] for x in cands],))}
     cands = [x for x in cands if x["id"] in info and info[x["id"]][1] == x["name"]]  # unchanged since the scan
     items = [{"id": f"g{k}", "key": x["id"] + "|" + x["name"], "name": x["name"], "brand": info[x["id"]][0], "listings": [r[:120] for r in x["raws"][:4]]}
@@ -122,24 +134,24 @@ def plan(cands):
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    cands = json.load(open(SP / "candidates.json"))
+    cands = json.load(open(SP / f"{PREFIX}candidates.json"))
     if cmd == "apply":
         pl = json.load(open(sys.argv[2]))
         with db.connect() as c:
-            n = sum(c.execute("update gold_products set canonical_name=%s where id=%s and canonical_name=%s",
+            n = sum(c.execute(f"update {TABLE} set canonical_name=%s where id=%s and canonical_name=%s",
                               (p["new"], p["id"], p["old"])).rowcount for p in pl if p["apply"])
             c.commit()
-        out = LOGS / f"gold_rename_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
+        out = LOGS / f"{PREFIX}gold_rename_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
         out.write_text(json.dumps([p for p in pl if p["apply"]], ensure_ascii=False, indent=0))
-        print(n, "gold names written; log", out); sys.exit()
+        print(n, TABLE, "names written; log", out); sys.exit()
     if cmd == "sample":
         random.seed(13)
         n = int(sys.argv[2])
-        multi = [x for x in cands if x["chains"] > 1]
+        multi = [x for x in cands if x["chains"] > 1] or cands[:0]
         single = [x for x in cands if x["chains"] == 1]
         cands = random.sample(multi, int(n * .6)) + random.sample(single, n - int(n * .6))
     pl = plan(cands)
-    path = SP / f"plan_{cmd}.json"
+    path = SP / f"{PREFIX}plan_{cmd}.json"
     path.write_text(json.dumps(pl, ensure_ascii=False, indent=0))
     import collections
     print({"fine": sum(p["verdict"] == "fine" for p in pl), "rewritten": sum(bool(p["new"]) for p in pl),
