@@ -523,7 +523,7 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
 - HR isn't scheduled (dm.hr URL); RS history is discarded; KAM isn't
   backfilled.
 - Image scripts don't apply the comparison scope; the R2 upload isn't built.
-- Silver isn't scheduled. Vero, KAM, Ramstore, Spar and Kipper reach gold;
-  Zito, Stokomak and Atanasovski have silver but stay in `GOLD_HOLD_CHAINS`.
+- Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak and
+  Atanasovski reach gold; Zito has silver but stays in `GOLD_HOLD_CHAINS`.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).
