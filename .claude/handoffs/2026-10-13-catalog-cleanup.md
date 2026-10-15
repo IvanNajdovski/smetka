@@ -5,11 +5,10 @@ Clean the catalog the app shows: Macedonian names missing their product word, ju
 miscategorized products, gold English names, and (user rule) no out-of-scope products in gold.
 
 ## Where things are
-- Repo / branch: `smetka` / `claude/product-words` (pushed: yes; master merged in, 0 behind)
-- PR: https://github.com/IvanNajdovski/smetka/pull/35 — open, CI green (Node + Python), CLEAN to merge.
-  Carries migration `services/api/drizzle/0043_silver_name_review.sql` (already applied locally).
-- Last commit: `b27fb7a rename_gold_missing_words.py: model rewrite of gold names missing their product word`
-- Latest DB snapshot: `data/db-snapshots/smetka-20261013T203725Z.dump` (after all of today's writes)
+- Repo / branch: `smetka` / `claude/catalog-followups` (this note only; code is on master)
+- PR #35 MERGED 2026-10-13 (merge `2e6ace6`), incl. migration `0043_silver_name_review.sql`
+  (already applied locally). Local checkout is on master + this note, so the 09:07 cron runs merged code.
+- Latest DB snapshot: `data/db-snapshots/smetka-20261013T205809Z.dump` (after all of today's writes)
 
 ## Done (all verified by querying the DB; undo logs in data/logs/)
 - Silver names: product words inserted chain by chain (42,387), brand-lead repair for "&"/initial/digit
@@ -28,6 +27,9 @@ miscategorized products, gold English names, and (user rule) no out-of-scope pro
   quality check g33 guards it (f811a0b, test run against a scratch DB: 454 passed).
 - Gold English: 343 in-scope names filled (`gold_english_llm_20261013T200812Z.json`); 1 left.
 - Gold renames: sample of 100 run, 67 applied (`gold_rename_20261013T203519Z.json`).
+- Mixed brands split (b02e711, d2c00d7; logs `brand_conflict_fixes_*`, `brand_unbrand_*`): Max food -> Макс
+  (прехрана) (rule widened), Aroma fresheners -> Арома Кар, spices/vinegar -> new Арома (храна), Gold canned ->
+  new Голд (конзерви), Фреш Фуд; Пикник brand deleted + blocklisted (a product word of 9+ makers).
 
 ## In progress
 - `services/ingest/rename_gold_missing_words.py` over ~3,500 remaining candidates
@@ -36,16 +38,17 @@ miscategorized products, gold English names, and (user rule) no out-of-scope pro
 ## Next steps
 1. After the 09:07 gold job: `cd services/ingest && PYTHONPATH=. uv run python rename_gold_missing_words.py all`,
    read `data/logs/gold_rename/plan_all.json` samples, then `... apply ../../data/logs/gold_rename/plan_all.json`, snapshot.
-2. User merges PR #35.
+2. Vero "ПИКНИК СЕТ 4 X МЕСЕН НАРЕЗОК 100ГР" sits on Soleta; may be Carnex's (ask the user).
 3. Chocolate: re-judge the 202 disagreements when Groq quota is back.
 4. Atanasovski: 21 listings with unknown makers ("TRN." cheeses, "DAČ" kulen, Svit, VP, Sec, Mestro).
-5. Mixed brands (Голд, Фреш, Макс, Тропикал, Арома; Пикник has a website: ask first).
+5. Held chains (Kipper, Stokomak, Atanasovski, Zito) out of gold, 425 new brands to review.
 6. Review queues: /admin/to-review Names 765, English names 6,587; 63 flagged gold names (log only).
 
 ## Decisions (user's, with reasons)
 - Out-of-scope products stay in silver, never in gold.
 - Maker stays a separate field (brands.manufacturer_id), not in names; dropping repeated maker words
   from ~460 names: "leave it for now".
+- "ПИКНИК" ham belongs to Soleta (the brand), not a "Пикник" line.
 - Atanasovski's own unbranded products are the Атанасовски store brand; third-party goods get real brands.
 - Price ingest stays paused; never fire cloud routines on the default account.
 
@@ -55,6 +58,6 @@ miscategorized products, gold English names, and (user rule) no out-of-scope pro
 - `rebuild_silver_names.py --stale` would have rewritten 158 good names badly; use `--ids`.
 
 ## Verify on resume
-- `gh pr view 35 --json state -q .state` — OPEN (or MERGED)
+- `git log --oneline -1 origin/master` — at or after `2e6ace6` (PR #35 merge)
 - `docker exec smetka-postgres-1 psql -U smetka -d smetka -Atc "select count(*) from gold_products"` — ~41,265
 - quality report g33 — 0
