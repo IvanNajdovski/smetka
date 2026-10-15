@@ -116,6 +116,13 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Candy", r"(?<!\w)(нут|nut)(?!\w)", "Candy Nut"),
     ("Stella", r"артоа|artoa|artois", "Stella Artois"),
     ("Link", r"линко|linko", "Linko"),
+    # "ХЕПИ" is Happy wet wipes (happy.com.al); Vitaminka's Happy chocolate,
+    # Rauch's Happy Day juice, Neho's Happy Family ice cream and Next's
+    # lemonade say just "ХЕПИ" too (2026-10-15)
+    ("Hepi", r"чоколад|čokolad|чokolad", "Happy (chocolate)"),
+    ("Hepi", r"(?<!\w)(деј|dej)(?!\w)", "Happy Day"),
+    ("Hepi", r"femili|фемили", "Happy Family"),
+    ("Hepi", r"nekst|некст", "Next"),
     # Ülker's Çizi is crackers; the chicken parizer is another Čizi
     ("Çizi", r"паризер|parizer", "Čizi (parizer)"),
 ]
