@@ -84,7 +84,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # the adjective forms: "козјак" is a brand, not a goat.
     "milk-animal": [("овчо", "овчи", "овча", "овчј", "овчк"), ("кравјо", "кравји", "кравја", "кравје", "кравј"),
                     ("козјо", "козји", "козја", "козје")],
-    "carbonation": [("негазир",), ("газир",)],
+    # Vero abbreviates still water "НЕГАЗ." (Kožuvčanka, 2026-10-15)
+    "carbonation": [("негазир", "негаз"), ("газир",)],
     # Life vs Family (Nektar): two product lines of one maker whose text is
     # the only evidence when the brand column is empty. Only lines seen
     # conflicting in real data go here; the brand-line rule covers the rest.

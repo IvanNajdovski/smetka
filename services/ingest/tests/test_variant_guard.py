@@ -197,3 +197,9 @@ def test_is_maker_level():
 ])
 def test_dimensions_not_a_conflict(a, b):
     assert not vg.variant_conflict(a, b)
+
+
+def test_abbreviated_still_water_conflicts_with_sparkling():
+    # Kipper's sparkling Kožuvčanka merged with Vero's "НЕГАЗ." still water (2026-10-15)
+    assert vg.variant_conflict("КОЖУВЧАНКА ГАЗИРАНА ВОДА 1,5л", "ВОДА КОЖУВЧАНКА НЕГАЗ. 1,5Л")
+    assert not vg.variant_conflict("ВОДА КОЖУВЧАНКА НЕГАЗ. 1,5Л", "КОЖУВЧАНКА НЕГАЗИРАНА ВОДА 1.5Л")
