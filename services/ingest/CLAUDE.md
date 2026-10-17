@@ -126,7 +126,7 @@ live before assuming it matches anything here.
 | `ramstore` | one big HTML page per store | Roster from `/marketet/`. A page can hold 16k+ rows. |
 | `kipper` | WordPress admin-ajax (POST) | Roster from paginated `/marketet/{n}/`; post ids come from the listing cards. Keep paginating past the apparent end (150 looked final; 164 is real). No addresses. |
 | `stokomak`, `zito`, `viola` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. |
-| `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. |
+| `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. Names are typed in the old Macedonian keyboard setting (`` ` ``=Ж, `]`/`}`=Ќ, `|`/`\`=Ѓ, `£`=Ч, stray `?`/`!`); `clean_name()` maps them back. |
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
 | `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). |
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
@@ -524,6 +524,7 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   backfilled.
 - Image scripts don't apply the comparison scope; the R2 upload isn't built.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski and Zito reach gold; `GOLD_HOLD_CHAINS` is empty.
+  Atanasovski and Zito reach gold. Dim, Zurmarket, dm and Zegin are in
+  `GOLD_HOLD_CHAINS` while their silver is built and checked.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).
