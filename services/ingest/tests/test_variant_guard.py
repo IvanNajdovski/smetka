@@ -197,3 +197,48 @@ def test_is_maker_level():
 ])
 def test_dimensions_not_a_conflict(a, b):
     assert not vg.variant_conflict(a, b)
+
+
+def test_abbreviated_still_water_conflicts_with_sparkling():
+    # Kipper's sparkling Kožuvčanka merged with Vero's "НЕГАЗ." still water (2026-10-15)
+    assert vg.variant_conflict("КОЖУВЧАНКА ГАЗИРАНА ВОДА 1,5л", "ВОДА КОЖУВЧАНКА НЕГАЗ. 1,5Л")
+    assert not vg.variant_conflict("ВОДА КОЖУВЧАНКА НЕГАЗ. 1,5Л", "КОЖУВЧАНКА НЕГАЗИРАНА ВОДА 1.5Л")
+
+
+@pytest.mark.parametrize("a,b", [
+    # wrong merges from the 2026-10-16 review of the day's multi-chain run
+    ("ГУМИ ЗА ЏВАКАЊЕ ОРБИТ ЕУКАЛИПТУС ДРАЖЕИ 14ГР", "ОРБИТ БЛУБЕРИ ДРжЕИ 14гр"),
+    ("СУШЕНО ОВОШЈЕ БАКО БРУСНИЦА 100Г", "СУШЕНО ОВОШЈЕ КИВИ 100 ГР БАКО"),
+    ("ЕТИ ПОП КЕК БАНАНА 45ГР", "ТОРТИЦА СО КАКАО ФИЛ 45гр ПОП КЕК"),
+    ("ШУНКА АМАДОРИ ПИЛЕШКА 100ГР", "МИСИРКИНА ШУНКА 100гр АМАДОРИ"),
+    ("МИЛКА БАБЛ БЕЛО 95Г", "ЧОКОЛАДО БАБЛИ МЛЕЧНО 95гр. МИЛКА"),
+    ("СИНАЛКО КОЛА СЕТ 4Х 1.25Л", "ГАЗИРАН СОК СИНАЛКО ФРЕСКО 4*1.25Л"),
+    ("ПАЛОМА ТОАЛЕТНА ХАРТИЈА НАТУРАЛ БЕЛА 10/1", "ТОАЛЕТНА ХАРТИЈА ДЕЛУКС 3сл.10/1 ПАЛОМА"),
+    ("ПИЈАЛОК ШВЕПС БИТЕР ЛЕМОН ЗЕРО ЛИМЕНКА 330МЛ", "ШВЕПС БИТЕР ЛЕМ. 330мл"),
+    ("КОКА КОЛА ЗЕРО ЛИМЕНКА 6*330МЛ", "ПИЈАЛОК КОКА КОЛА ЛИМЕНКА 330МЛ 6/1"),
+    ("ОРБИТ СПЕАРМИНТ ДРАЖЕИ 14г.", "ОРБИТ ПЕПЕРМИНТ ДРАЖЕИ 14г."),
+])
+def test_stokomak_release_variant_words_conflict(a, b):
+    assert vg.variant_conflict(a, b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("SOK PEPSI ZERO 0,33L LIMENKA", "ПЕПСИ ЗЕРО сок газиран без шеќер 330 МЛ"),   # both Zero
+    ("ЧОКОЛАДО МИЛКА БАБЛИ БЕЛО 95 Г", "МИЛКА БАБЛ БЕЛО 95Г"),
+    ("ВИТАМИНКА БРАУНИ СО ЧОКОЛАДЕН КРЕМ 40ГР", "БРАУНИ СО КАКАО КРЕМ 40ГР ВИТАМИНКА"),  # cocoa = chocolate
+    ("АМАДОРИ МИСИРКИНИ ГРАДИ ЧАДЕНИ 300ГР", "МИСИРКИНО АМАДОРИ ЧАДЕНО 300ГР"),
+    ("SINALKO KOLA 1.25L", "СИНАЛКО КОЛА 1.25Л"),
+    ("ЧАЈ ОЛИМПУС ЗЕЛЕН ЈАГОДА НАНЕ ХИБИСКУС 500МЛ", "ZELEN ЧAJ OLIMPUS 500ML JAGODA SPEARMINT"),  # нане = spearmint
+    ("ОЛИМПУС ЛЕДЕН ЧАЈ ЈАГОДА ЗЕРО ПЕТ 0.5Л", "ZELEN ЧAJ OLIMPUS 500ML JAGODA SPEARMINT"),       # леден чај = iced tea
+])
+def test_stokomak_release_variant_words_not_conflict(a, b):
+    assert not vg.variant_conflict(a, b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("КОКА КОЛА ЗЕРО1.25Л ПЕТ", "KOKA KOLA 1.25L ZERO"),                      # size glued on
+    ("МОНСТЕР УЛТРА ВАЈТ ЗЕРО ЛИМ. 0.5Л", "ЕНЕРГЕТСКИ ПИЈАЛОК МОНСТЕР УЛТРА ВАЈТ 0.5Л"),  # not a soda
+    ("ОЛИМПУС ЛЕДЕН ЧАЈ ТРОПИКАЛ ЗЕРО ПЕТ 0.5Л", "ЧАЈ ЗЕЛЕН ТРОПИКАЛ 500МЛ ОЛИМПУС"),
+])
+def test_zero_only_conflicts_for_sodas(a, b):
+    assert not vg.variant_conflict(a, b)

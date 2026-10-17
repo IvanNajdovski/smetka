@@ -66,29 +66,36 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # грашок vs грав was the Karneks case
     "legume": [("грав",), ("грашок",), ("леќа", "леќи"), ("наут",), ("боран",), ("сочиво",)],
     "flavor": [("ананас",), ("банан",), ("јагод",), ("малин",), ("капин",), ("јаболк",), ("портокал",),
-               ("лимон",), ("праск",), ("боровин",), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
-               ("слив",), ("чоко",), ("бадем",), ("лешник",),
+               ("лимон",), ("праск",), ("боровин", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
+               ("слив",), ("чоко", "какао"), ("бадем",), ("лешник",),
+               # Stokomak names flavours other chains spell or drop (2026-10-16)
+               ("еукалипт",), ("брусниц",), ("спеармин", "спирмин", "нане"), ("пепермин",),
                # "ЛЕДЕНА БАНАНИЦА" (Štark's ice-cream one) is its own
                # flavour, not a plain bananica the other chain shortened
                ("леден",),
                ("пиперк", "паприк"), ("кечап",), ("кромид",), ("сирењ",), ("билк", "тревк"), ("домат",),
                ("ким",), ("лук",), ("оригано",), ("барбек",), ("печурк", "шампињон"),
                ("лаванд",), ("грчк",), ("цаѕик", "цазик", "цацик", "цаџик", "tzatziki"), ("камилиц",), ("орхид",), ("бамбус",), ("алое",), ("јасмин",)],
-    "chocolate-type": [("темн",), ("млеч", "млек")],
+    # Milka Bubbly white vs milk (2026-10-16): "бело" alone is white chocolate
+    "chocolate-type": [("темн",), ("млеч", "млек"), ("бел", "бело", "бела", "бели")],
     "color": [("црвен",), ("црн", "црна", "црно", "црни"), ("бел", "бела", "бело", "бели"), ("зелен",),
               ("жолт",), ("син", "сина", "сино", "сини"), ("розев",)],
     "meat": [("пилеш", "пилешк", "пил"), ("телеш",), ("свинск", "свињск"), ("говедск", "говед"),
-             ("јагнеш",), ("ќурк",)],
+             ("јагнеш",), ("ќурк", "мисирк")],
     "oil": [("сончоглед",), ("маслинов",), ("репичин",), ("кокос",)],
     # sheep/cow/goat milk cheeses and dairy (Бучен Козјак овчо vs кравјо). Only
     # the adjective forms: "козјак" is a brand, not a goat.
     "milk-animal": [("овчо", "овчи", "овча", "овчј", "овчк"), ("кравјо", "кравји", "кравја", "кравје", "кравј"),
                     ("козјо", "козји", "козја", "козје")],
-    "carbonation": [("негазир",), ("газир",)],
+    # Vero abbreviates still water "НЕГАЗ." (Kožuvčanka, 2026-10-15)
+    "carbonation": [("негазир", "негаз"), ("газир",)],
     # Life vs Family (Nektar): two product lines of one maker whose text is
     # the only evidence when the brand column is empty. Only lines seen
     # conflicting in real data go here; the brand-line rule covers the rest.
     "product-line": [("лајф", "life"), ("фемили", "фамили", "family")],
+    # Sinalco Fresco vs Cola, Paloma Deluxe vs Natural (2026-10-16)
+    "soda-line": [("фреско", "fresko"), ("кола", "kola", "cola")],
+    "paper-line": [("делукс", "deluks"), ("натурал", "natural")],
     # paper goods of one brand, scent and pack (Violeta camomile 10/1 3-ply
     # toilet paper vs tissues, 2026-10-10)
     "paper-type": [("тоалетн", "toalet"), ("марамчињ", "марамиц", "марамц", "maramcin", "maramic"),
@@ -136,9 +143,25 @@ def dimension_values(raw: str) -> frozenset[int]:
     return frozenset(out)
 
 
+# Sugar-free "Zero" soda: a chain never drops it from a cola or Schweppes, so
+# Zero vs a listing without it is a conflict even though only one side names
+# it (Coca-Cola Zero vs KAM's regular 6-pack, Schweppes Bitter Lemon Zero vs
+# Kipper's regular, 2026-10-16). Every other group needs both sides to speak.
+# Only for sodas: Monster Ultra and Olympus Zero teas are listed without
+# "Zero" by some chains, so outside sodas the word is as droppable as any.
+_ZERO_SCOPE = ("kola", "cola", "pepsi", "sveps", "schwep", "fanta", "sprajt")
+
+
+def _zero(toks: list[str]) -> bool:
+    # prefix, not whole word: Vero glues the size on ("ЗЕРО1.25Л")
+    return any(t.startswith("zero") for t in toks) and any(t.startswith(s) for t in toks for s in _ZERO_SCOPE)
+
+
 def variant_members(raw: str) -> dict[str, frozenset[int]]:
     """group -> indices of the members the listing names."""
     toks = tokens(raw)
+    # "леден чај" is iced tea, not the "ледена" flavour of Štark's Bananica
+    toks = [t for i, t in enumerate(toks) if not (t.startswith("leden") and toks[i + 1:i + 2] and toks[i + 1].startswith("caj"))]
     out: dict[str, frozenset[int]] = {}
     pct = percent_values(raw)
     if pct:
@@ -146,6 +169,8 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
     dim = dimension_values(raw)
     if dim:
         out["dimension"] = dim
+    if any(t.startswith(s) for t in toks for s in _ZERO_SCOPE):
+        out["soda"] = frozenset({1 if _zero(toks) else 0})
     for g, members in GROUPS.items():
         hit = frozenset(i for i, stems in enumerate(members) if any(_stem_match(t, s) for t in toks for s in stems))
         if hit:
@@ -155,6 +180,8 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
 
 def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> list[str]:
     out = []
+    if "soda" in a and "soda" in b and a["soda"] != b["soda"]:
+        out.append("soda")
     for g in a.keys() & b.keys():
         if g == "percent":
             if all(abs(x - y) >= _PERCENT_GAP for x in a[g] for y in b[g]):
