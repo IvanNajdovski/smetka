@@ -45,6 +45,22 @@ _DISCOUNT_RE = re.compile(r"Попуст:\s*(-?[\d.,]+)\s*%")
 _UNTIL_RE = re.compile(r"Важи до:\s*<br\s*/?>\s*(\d{2}\.\d{2}\.\d{4})", re.IGNORECASE)
 _LEADING_NUM_RE = re.compile(r"^\s*([\d.,]+)")
 
+# Names on this platform were typed with the old Macedonian keyboard/font
+# setting (YUSCII), which stores some Cyrillic letters as ASCII punctuation:
+# "ОРАН`" = ОРАНЖ, "ШЕ]ЕР"/"ШЕ}ЕР" = ШЕЌЕР, "|УМБИР"/"\УМБИР" = ЃУМБИР,
+# "КОЛА£И" = КОЛАЧИ (seen as "£" here, "^"/"~" in the code page). "?" and
+# "!" stand where a separator or a mark like ® was ("НЕСКАФЕ? КЛАСИК",
+# "ЛЕОНА!! СПОРТ") and become a space.
+_MKSCII = str.maketrans({
+    "@": "Ж", "`": "Ж", "[": "Ш", "{": "Ш", "\\": "Ѓ", "|": "Ѓ",
+    "]": "Ќ", "}": "Ќ", "^": "Ч", "~": "Ч", "£": "Ч",
+})
+_JUNK_RE = re.compile(r"[?!]+")
+
+
+def clean_name(name: str) -> str:
+    return " ".join(_JUNK_RE.sub(" ", name.translate(_MKSCII)).split())
+
 
 def _num(text: str) -> float | None:
     # comma is a thousands separator on this platform, not a decimal comma
@@ -81,7 +97,7 @@ def parse(blob: bytes) -> tuple[list[dict], int]:
         if len(tds) < 10:
             continue  # malformed/partial row — skip rather than guess
 
-        name = tds[1].get_text(strip=True)
+        name = clean_name(tds[1].get_text(strip=True))
         price = _num(tds[2].get_text())
         if not name or price is None:
             continue  # can't record a price observation without these
