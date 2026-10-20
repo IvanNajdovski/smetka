@@ -408,6 +408,21 @@ def build_canonical_name(
     # a microfibre blanket), and for a branded row it is often a product
     # LINE ("ЕВРОКРЕМ" under Swisslion) that belongs in the name.
     drop = [brand_name] if brand_name else []
+    # The chain's own spelling of a resolved brand goes too ("ГО ОН" for Гоу
+    # Он, "КАНДИ" for Кенди), but only when it is a spelling of the brand: a
+    # product line or an extra word in brand_raw (ДУКАТЕЛА under Дукат, "АКВА
+    # ДЕЈОН ПЛУС") stays in the name.
+    spellings = []
+    if brand_name:
+        from categorize import _script_normalize
+        from rapidfuzz import fuzz
+
+        def bare(s: str) -> str:
+            return re.sub(r"[\W_]", "", _script_normalize(s))
+        spellings = [w for w in (brand_words or []) if bare(w or "")
+                     and abs(len(bare(w)) - len(bare(brand_name))) <= 2
+                     and fuzz.ratio(bare(w), bare(brand_name)) >= 80]
+        drop += spellings
     # The descriptive part comes from the chain's own text when there is one:
     # the model's variant leaves out the product type ("ЛЕБ БЕЛ СЕЧЕН ЖИТО
     # ЛУКС" became "Бел Сечен", 2026-10-12: about 1 in 4 new KAM names), so
@@ -443,4 +458,4 @@ def build_canonical_name(
     # tuple) — confusing for anyone actually reading the name.
     if package_size > 1:
         name = f"{package_size}x {name}"
-    return format_product_name(name, brand_name)
+    return format_product_name(name, brand_name, spellings=[brand_name, *spellings] if brand_name else None)
