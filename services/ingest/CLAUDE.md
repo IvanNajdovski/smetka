@@ -161,7 +161,7 @@ to MK data, by design.
 
 `llm_match.py` is only shared provider plumbing now: `_PROVIDERS`
 (`anthropic`, `gemini`, `openrouter`, `grok`, `groq`, `mistral`,
-`workers_ai`), `_post_with_retry`, `_estimate_max_tokens`, `_chunks`,
+`nvidia`, `workers_ai`), `_post_with_retry`, `_estimate_max_tokens`, `_chunks`,
 `PROVIDER_MODELS`. Every `call_*(prompt, system_prompt)` takes the caller's
 own system prompt. Models are set per run with `LLM_MATCH_<PROVIDER>_MODEL`;
 keys live in `.env` (ask before adding one).
@@ -184,6 +184,12 @@ keys live in `.env` (ask before adding one).
   output (`_workers_ai_max_tokens()`); a reasoning model; the allowance
   resets 24 h after use. **Don't use it for categories** (~half wrong in a
   spot check, food pushed into non-food).
+- **NVIDIA** (`google/gemma-4-31b-it` on build.nvidia.com, free): the only
+  backup that came close to Gemini on silver brands (~7% wrong vs Gemini's
+  ~4%), but very slow: ~100 s per extract chunk, ~80 min for 90 silver rows
+  with all three calls. The other NVIDIA models timed out or answered empty;
+  SambaNova's key has no free credit; Cohere Command A and Groq Qwen 3.8
+  got ~1 brand in 5 wrong.
 - `_post_with_retry` retries 429 and 5xx. Batch scripts stop a pass after a
   few consecutive failures (usually 5; gold `sync` after 2 quota 429s) and
   are resumable.

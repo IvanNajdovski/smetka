@@ -10,3 +10,4 @@ export * from './category-review';
 export * from './gold-product';
 export * from './quality-review';
 export * from './review-queue';
+export * from './product-data';

@@ -379,8 +379,6 @@ ZW-801
 Жeleтin
 ЖEWE
 Жewe
-ЖILET
-Жilet
 Жitarici
 ЖITARICI
 Жардиера
@@ -932,8 +930,6 @@ Mlečen Prsten
 Kibrit
 HB
 ХБ
-JB
-ЈБ
 Ab
 Аб
 BH
@@ -1167,3 +1163,52 @@ Grav Bel
 Боролета
 Гратис
 Крисмас
+Вајсбир
+Weissbier
+Глуе
+Glue
+Сет
+ММ2
+Трук
+Трак Сити
+Пауер Трак
+Грл Фешн
+Бјути Грл
+Фешн Мејк Ап
+Еднорог Дино
+Венче Мини
+Ватер Колор Пен
+Фармер Кар
+Герман
+Цархна
+Атикај
+Модаакс
+Брег
+Breg
+# Shop/supplier codes and generic words on Dim/Zurmarket listings (2026-10-21)
+АЛ
+АЛК.
+ТФ
+БР
+АТ
+СА
+ТИ
+КМ
+И.М.
+7А
+АНЛ
+Х20
+ХФ-6006
+Ц009043
+ПРОБИОТИК
+ОРЗО
+ПВЦ
+ЛИМОН
+БЕЛИ
+# Junk brand names from the Zegin silver trial (2026-10-21)
+Бра
+BRA
+Н.В.
+Неуро
+СД Диџиа Флор
+SD Digia Flore

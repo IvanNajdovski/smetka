@@ -75,7 +75,8 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 `priceObservations` (plus `rsPriceObservations`, `hrPriceObservations`),
 `categories`/`categoryAliases`, `brands`/`brandAliases`, `manufacturers`,
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),
-`goldProducts`, `silverProductsGoldProduct`, `goldMergeCandidates`/
+`goldProducts`, `silverProductsGoldProduct`, `goldProductBarcodes`, `productData`,
+`goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
 `notificationLog`. What each column means is commented in `schema.ts`; how

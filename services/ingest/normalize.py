@@ -176,6 +176,23 @@ _SPF_RE = re.compile(r"((?:SPF|СПФ|[FФ])\s?\d{1,2})\+(?=\d)", re.IGNORECASE)
 _UNIT_RUN_ON_RE = re.compile(r"(?<=\d)(кгр|кг|гр|г|мл|лит|л|ком)(?=[А-ЯЀ-ЏA-Z])")
 
 
+# dm.mk's names come from OCR of a flipbook, which reads 0 as О and 3 as З
+# right before a unit: "44ОМЛ" (440), "ЗОМЛ" (30), "з00МЛ" (300), "8оомл"
+# (800). 658 of 22,493 dm listings (2026-10-21). Only a run touching the unit
+# and not inside a word, holding a real digit or starting with З; one that
+# would start with 0 ("ООМЛ") stays unreadable.
+_OCR_SIZE_RE = re.compile(
+    rf"(?<![^\W\d_])([0-9ОоOoЗз]*[0-9][0-9ОоOoЗз]*|[Зз][0-9ОоOo]+)(?=\s?(?:{_UNIT_ALTERNATION})\b)", re.IGNORECASE)
+_OCR_DIGIT = str.maketrans("ОоOoЗз", "000033")
+
+
+def _fix_ocr_size(raw_string: str) -> str:
+    def fix(m: re.Match) -> str:
+        digits = m.group(1).translate(_OCR_DIGIT)
+        return digits if digits[0] != "0" else m.group(1)
+    return _OCR_SIZE_RE.sub(fix, raw_string)
+
+
 _PACK_COMMA_RE = re.compile(r"(\d+/\d+),(?=\d)")
 _STATIONERY_RE = re.compile(r"(?<!\w)(ТЕТРАТКА|ТЕТРАТКИ|БЛОК|НОТЕС|TETRATKA|NOTES)(?!\w)", re.IGNORECASE)
 _SHEETS_RE = re.compile(r"(\d+)\s*(Л|L)\.?(?!\w)", re.IGNORECASE)
@@ -185,6 +202,7 @@ def parse_size(raw_string: str) -> ParsedSize | None:
     # "СЕТ ЧАШИ ,4/1,540МЛ": the comma separates the pack count from the
     # size, it isn't a decimal (it read 1.54 ml)
     raw_string = _PACK_COMMA_RE.sub(r"\1 ", raw_string)
+    raw_string = _fix_ocr_size(raw_string)
     # a notebook's "40Л" is 40 листа (sheets), not 40 litres
     if _STATIONERY_RE.search(raw_string):
         raw_string = _SHEETS_RE.sub(r"\1 ЛИСТА", raw_string)

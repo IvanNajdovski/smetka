@@ -67,6 +67,14 @@ MISTRAL_MODEL = os.environ.get("LLM_MATCH_MISTRAL_MODEL", "mistral-medium-latest
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MISTRAL_MIN_INTERVAL_SEC = 1.0
 
+# NVIDIA build.nvidia.com (NIM), OpenAI-compatible, free tier. gemma-4-31b-it
+# was the only model there that answered the silver extract reliably
+# (2026-10-20); the bigger ones timed out or came back empty. ~100 s per
+# 15-row chunk, so the timeout is long.
+NVIDIA_MODEL = os.environ.get("LLM_MATCH_NVIDIA_MODEL", "google/gemma-4-31b-it")
+NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+NVIDIA_MIN_INTERVAL_SEC = 1.5
+
 # Cloudflare Workers AI: per-account endpoint (needs CLOUDFLARE_ACCOUNT_ID)
 # and an OpenAI-shaped answer nested in body["result"]. The free tier bills in
 # "neurons"; qwen3-30b beat the cheaper granite-4.0-h-micro, which corrupted
@@ -456,6 +464,53 @@ def call_mistral(prompt: str, system_prompt: str) -> str:
     return choice["message"]["content"]
 
 
+def _require_nvidia_key() -> str:
+    api_key = os.environ.get("NVIDIA_API_KEY")
+    if not api_key:
+        raise SystemExit(
+            "NVIDIA_API_KEY is not set — add it to .env (create a key at "
+            "build.nvidia.com) before running with --provider nvidia"
+        )
+    return api_key
+
+
+_last_nvidia_call = 0.0
+
+
+def call_nvidia(prompt: str, system_prompt: str) -> str:
+    global _last_nvidia_call
+    wait = NVIDIA_MIN_INTERVAL_SEC - (time.monotonic() - _last_nvidia_call)
+    if wait > 0:
+        time.sleep(wait)
+
+    resp = _post_with_retry(
+        NVIDIA_URL,
+        headers={
+            "Authorization": f"Bearer {_require_nvidia_key()}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": NVIDIA_MODEL,
+            "max_tokens": _estimate_max_tokens(prompt),
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
+        },
+        timeout=300,
+    )
+    _last_nvidia_call = time.monotonic()
+    body = resp.json()
+    if "choices" not in body:
+        print(f"  [diagnostic] no 'choices' in response body: {json.dumps(body)[:500]}")
+    choice = body["choices"][0]
+    finish_reason = choice.get("finish_reason")
+    if finish_reason and finish_reason != "stop":
+        print(f"  [diagnostic] finish_reason={finish_reason} max_tokens={_estimate_max_tokens(prompt)}")
+    return choice["message"]["content"]
+
+
 def _require_workers_ai_credentials() -> tuple[str, str]:
     api_key = os.environ.get("WORKERS_AI_CLOUDFLARE_API_KEY")
     account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
@@ -548,6 +603,7 @@ _PROVIDERS = {
     "grok": call_grok,
     "groq": call_groq,
     "mistral": call_mistral,
+    "nvidia": call_nvidia,
     "workers_ai": call_workers_ai,
 }
 
@@ -561,6 +617,7 @@ PROVIDER_MODELS = {
     "grok": GROK_MODEL,
     "groq": GROQ_MODEL,
     "mistral": MISTRAL_MODEL,
+    "nvidia": NVIDIA_MODEL,
     "workers_ai": WORKERS_AI_MODEL,
 }
 

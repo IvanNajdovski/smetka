@@ -1,6 +1,9 @@
 # Barcodes and product data — plan
 
-Status: planned (2026-10-19). Nothing here is built yet. Update this file as
+Status: planned (2026-10-19). Tables built 2026-10-21 (migration 0044):
+`gold_product_barcodes` (several barcodes per gold product, one product per
+barcode) and `product_data` (per barcode and source); both empty, no
+importer yet. Update this file as
 steps land; delete a step's detail once it's done and documented in the
 module's `CLAUDE.md`.
 

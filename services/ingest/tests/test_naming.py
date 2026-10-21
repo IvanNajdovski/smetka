@@ -142,6 +142,19 @@ def test_canonical_name_keeps_the_product_word(brand, variant, raw, expected):
     assert build_canonical_name(brand, variant, None, None, None, raw_string=raw, brand_words=["МИКРОСОФТ"]) == expected
 
 
+@pytest.mark.parametrize("brand, brand_raw, raw, expected", [
+    # the chain spells the brand its own way (Dim/Zurmarket, 2026-10-20: "ГОУ ОН Го Протеински Бар")
+    ("Гоу Он", "ГО ОН", "ГО ОН ПРОТЕИНСКИ БАР 33% ЧОКОЛАДО 50ГР", "ГОУ ОН Протеински Бар 33% Чоколадо"),
+    ("Швеппес", "ШВЕПС", "ШВЕПС ТОНИК 1Л", "ШВЕППЕС Тоник"),
+    ("Био Космос", "БИОКОСМОС", "ПУТЕР ОД КИКИРИКИ БИОКОСМОС 200Г", "БИО КОСМОС Путер Од Кикирики"),
+    # not a spelling of the brand: a product line, or an extra product word
+    ("Дукат", "ДУКАТЕЛА", "ДУКАТЕЛА МЛЕЧЕН КЛАСИК", "ДУКАТ Дукатела Млечен Класик"),
+    ("Аква Дејон", "АКВА ДЕЈОН ПЛУС", "АКВА ДЕЈОН ДЕСТИЛИРАНА ВОДА ПЛУС", "АКВА ДЕЈОН Дестилирана Вода Плус"),
+])
+def test_canonical_name_drops_the_chains_brand_spelling(brand, brand_raw, raw, expected):
+    assert build_canonical_name(brand, None, None, None, None, raw_string=raw, brand_words=[brand_raw]) == expected
+
+
 def test_packaging_label_not_repeated():
     name = build_canonical_name(None, None, "Стаклен", 1000, "ml", raw_string="САД СТАКЛЕН СО КАПАК 1000ЦЦ")
     assert name.count("Стаклен") == 1

@@ -242,3 +242,22 @@ def test_stokomak_release_variant_words_not_conflict(a, b):
 ])
 def test_zero_only_conflicts_for_sodas(a, b):
     assert not vg.variant_conflict(a, b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("СЕТ ЛА РИВ КЕШ МАШКИ ЕДТ 100мл+ ГЕЛ 100м", "ПАРФЕМ ЛА РИВ БРЕЈВ МЕН ЕДТ 100МЛ"),      # scent
+    ("СЕТ ЛА РИВ КЕШ ЖЕНСКИ", "ЛА РИВЕ СЕТ КЕШ МЕН + ГЕЛ ЗА ТУШИРАЊЕ"),                    # women vs men
+    ("ЛА РИВЕ СЕТ КЕШ МЕН + ГЕЛ ЗА ТУШИРАЊЕ", "SET LA RIVE M KEШ EDT+DEO"),                # gel vs deo set
+    ("ГЕЛ ЗА ТУШ ОЛД СПАЈС 150мл КОЛД СПАЈС", "ОЛД СПАЈС ДЕО КОЛД СПАЈС 150МЛ"),
+])
+def test_fragrance_scent_gender_and_set_part_conflict(a, b):
+    assert vg.variant_conflict(a, b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("ЛА РИВЕ ТОАЛЕТНА ВОДА ЗА МАЖИ БРЕЈВ МЕН 100МЛ", "PARFEM LA RIVE M 100ML BREJV MEN"),  # one side silent on gender
+    ("СЕТ ЛА РИВ КЕШ ЕДТ 100МЛ + ГЕЛ ЗА ТУШИРАЊЕ 100МЛ ЗА МАЖИ", "СЕТ ЛА РИВ КЕШ МАШКИ ЕДТ 100мл+ ГЕЛ 100м"),
+    ("ДЕО СПРЕЈ ЗА МАЖИ И ЖЕНИ 150МЛ", "ДЕО СПРЕЈ ЗА ЖЕНИ 150МЛ"),                         # unisex names both
+])
+def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
+    assert not vg.variant_conflict(a, b)

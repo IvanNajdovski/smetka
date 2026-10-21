@@ -69,6 +69,13 @@ SURE_DESPITE_DISAGREEING = 0.9   # both models at least this sure: a disagreemen
 GLOSSARY_MIN_ROWS = 10
 GLOSSARY_SHARE = 0.75   # бигор=limescale is 35/45
 GLOSSARY_MAX_PER_BATCH = 80
+# Pairs the counting learns wrongly (word -> English it is not), found by the
+# Dim/Zur Market review sessions (2026-10-21): ФСТАК rows teach стак=pistachio
+# (СТАК is glass), the brand Еверидеј teaches alkaline, toothpaste rows teach
+# паста=toothpaste for pasta and spreads, and so on.
+GLOSSARY_WRONG = [("стак", "pistachio"), ("евридеј", "alkaline"), ("паста", "toothpaste"),
+                  ("пилсенер", "can"), ("кафена", "brown"), ("кронат", "gold"), ("кофа", "bucket"),
+                  ("сир", "cheese"), ("твист", "cracker")]
 # build_lexicon, tuned 2026-10-12 on 918 model translations: 27% flagged (a
 # third of the flags real errors, half of those not caught by anything else)
 LEXICON_MIN_EN = 8       # an English word needs this many trusted rows to be checked
@@ -173,7 +180,10 @@ def build_glossary(conn, exclude: set[str]) -> dict[str, tuple[str, list[str]]]:
             for e in ens:
                 n_pair[st, e] += 1
     best: dict[str, list[str]] = collections.defaultdict(list)
+    wrong = {(stem(w), en_token(e)) for w, e in GLOSSARY_WRONG}
     for (st, e), n in n_pair.items():
+        if (st, e) in wrong:
+            continue
         # an English word that is the Macedonian one transliterated is a
         # name (пелинковец/pelinkovac), not a translation to check
         if (n_mk[st] >= GLOSSARY_MIN_ROWS and n / n_mk[st] >= GLOSSARY_SHARE
