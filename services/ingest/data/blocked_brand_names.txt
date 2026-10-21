@@ -1189,3 +1189,23 @@ Glue
 Модаакс
 Брег
 Breg
+# Shop/supplier codes and generic words on Dim/Zurmarket listings (2026-10-21)
+АЛ
+АЛК.
+ТФ
+БР
+АТ
+СА
+ТИ
+КМ
+И.М.
+7А
+АНЛ
+Х20
+ХФ-6006
+Ц009043
+ПРОБИОТИК
+ОРЗО
+ПВЦ
+ЛИМОН
+БЕЛИ
