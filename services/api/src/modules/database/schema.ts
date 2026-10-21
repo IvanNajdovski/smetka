@@ -4,10 +4,12 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -16,11 +18,13 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import {
+  BarcodeSourceEnum,
   BrandMatchStatusEnum,
   CategoryReviewProductTableEnum,
   MergeCandidateSourceEnum,
   MergeCandidateStatusEnum,
   ProductAliasSourceEnum,
+  ProductDataSourceEnum,
   ProductUnitTypeEnum,
   ReceiptParseStatusEnum,
   SaleTypeEnum,
@@ -95,6 +99,14 @@ export const receiptParseStatusEnum = pgEnum(
 export const vatClassEnum = pgEnum(
   'vat_class',
   Object.values(VatClassEnum) as [VatClassEnum, ...VatClassEnum[]],
+);
+export const barcodeSourceEnum = pgEnum(
+  'barcode_source',
+  Object.values(BarcodeSourceEnum) as [BarcodeSourceEnum, ...BarcodeSourceEnum[]],
+);
+export const productDataSourceEnum = pgEnum(
+  'product_data_source',
+  Object.values(ProductDataSourceEnum) as [ProductDataSourceEnum, ...ProductDataSourceEnum[]],
 );
 
 // row-insert bookkeeping only — for tables that are genuinely re-mutated
@@ -512,6 +524,68 @@ export const silverProductsGoldProduct = pgTable(
     uniqueIndex('silver_products_gold_product_silver_product_id_idx').on(table.silverProductId),
     index('silver_products_gold_product_gold_product_id_idx').on(table.goldProductId),
   ],
+);
+
+// a gold product's barcodes (GTINs). Several per product (country packs,
+// promo packs, repackaging); one product per barcode, so a barcode that
+// would join two products marks a wrong merge. gold_products.barcode stays
+// the primary one (shown, used for the image), filled from here. No MK chain
+// publishes barcodes: they are matched from rs/hr_price_observations or the
+// MK GS1 registry (docs/barcodes-and-product-data.md).
+export const goldProductBarcodes = pgTable(
+  'gold_product_barcodes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id),
+    barcode: varchar('barcode', { length: 20 }).notNull().unique(),
+    source: barcodeSourceEnum('source').notNull(),
+    // the RS/HR listing or registry entry it was matched from (provenance)
+    matchedFrom: varchar('matched_from', { length: 400 }),
+    // matcher score, 0-1; 1 for manual
+    confidence: numeric('confidence', { precision: 4, scale: 3 }),
+    ...createdAt,
+  },
+  (table) => [index('gold_product_barcodes_gold_product_id_idx').on(table.goldProductId)],
+);
+
+// product data (nutrition, processing level, allergens, image) per barcode
+// and source, stored rather than fetched live: basket scores must be fast
+// and not depend on an outside service. Joined by barcode, no FK to gold, so
+// data can be fetched before a barcode is matched and every barcode of a
+// product shares it. Nutrients are per 100 g/ml. `raw` keeps the full
+// record so scores can be recomputed without re-fetching. Open Food Facts
+// data is ODbL: credit it wherever a score built from it is shown.
+export const productData = pgTable(
+  'product_data',
+  {
+    barcode: varchar('barcode', { length: 20 }).notNull(),
+    source: productDataSourceEnum('source').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+    // the source's own last-change time (OFF last_modified_t), for refreshes
+    sourceLastModified: timestamp('source_last_modified', { withTimezone: true }),
+    // as the source names it, to check a match
+    productName: varchar('product_name', { length: 400 }),
+    brands: varchar('brands', { length: 400 }),
+    quantity: varchar('quantity', { length: 100 }),
+    energyKcal: numeric('energy_kcal', { precision: 8, scale: 2 }),
+    fat: numeric('fat', { precision: 7, scale: 3 }),
+    saturatedFat: numeric('saturated_fat', { precision: 7, scale: 3 }),
+    carbohydrates: numeric('carbohydrates', { precision: 7, scale: 3 }),
+    sugars: numeric('sugars', { precision: 7, scale: 3 }),
+    fiber: numeric('fiber', { precision: 7, scale: 3 }),
+    proteins: numeric('proteins', { precision: 7, scale: 3 }),
+    salt: numeric('salt', { precision: 7, scale: 3 }),
+    // NOVA processing group 1-4
+    novaGroup: smallint('nova_group'),
+    nutriscoreGrade: varchar('nutriscore_grade', { length: 1 }),
+    allergens: text('allergens').array(),
+    ingredientsText: text('ingredients_text'),
+    imageUrl: varchar('image_url', { length: 512 }),
+    raw: jsonb('raw'),
+  },
+  (table) => [primaryKey({ columns: [table.barcode, table.source] })],
 );
 
 // one chain's published price for one item at one store on one day. This
