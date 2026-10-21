@@ -3,6 +3,7 @@
 
 import pytest
 
+import translate_silver_names as T
 from translate_silver_names import agree, checks, content, has_word, strip_codes, unsupported
 
 AGREE = [
@@ -127,3 +128,20 @@ def test_category_words_count_as_support():
 def test_unsupported_word_is_a_hard_flag():
     assert "word not in listing: rake" in checks("Јаже жичано", None, None, "ЈАЖЕ Жичано 10М.", "Wire rake 10m",
                                                  lexicon=LEXICON)
+
+
+class _Rows:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def execute(self, *_):
+        return self.rows
+
+
+def test_glossary_skips_known_wrong_pairs():
+    # 12 rows teach стак -> pistachio and glass alike; only the wrong pair
+    # (GLOSSARY_WRONG, from the 2026-10-21 review) is dropped
+    rows = [(str(i), "Стак Чаша 200мл", "Pistachio Glass 200ml", None, None) for i in range(12)]
+    g = T.build_glossary(_Rows(rows), set())
+    assert T.en_token("pistachio") not in g[T.stem("стак")][1]
+    assert T.en_token("glass") in g[T.stem("стак")][1]

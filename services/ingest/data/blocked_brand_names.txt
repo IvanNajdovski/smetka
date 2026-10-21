@@ -379,8 +379,6 @@ ZW-801
 Жeleтin
 ЖEWE
 Жewe
-ЖILET
-Жilet
 Жitarici
 ЖITARICI
 Жардиера
@@ -932,8 +930,6 @@ Mlečen Prsten
 Kibrit
 HB
 ХБ
-JB
-ЈБ
 Ab
 Аб
 BH
