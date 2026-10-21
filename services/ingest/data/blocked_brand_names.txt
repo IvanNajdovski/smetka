@@ -1205,3 +1205,10 @@ Breg
 ПВЦ
 ЛИМОН
 БЕЛИ
+# Junk brand names from the Zegin silver trial (2026-10-21)
+Бра
+BRA
+Н.В.
+Неуро
+СД Диџиа Флор
+SD Digia Flore
