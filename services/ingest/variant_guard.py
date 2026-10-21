@@ -104,6 +104,16 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     "battery-size": [("aa", "lr6"), ("aaa", "lr03")],
     # Gliss Total Repair vs Ultimate Repair (2026-10-10)
     "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate")],
+    # La Rive Cash set vs Brave Men EDT, women's Cash set vs the men's
+    # (2026-10-21). Only whole words: Zito's lone "м"/"ж" and Spar's "M"/"Ж"
+    # are too short to trust.
+    "gender": [("маж", "мажи", "машк", "мен", "men", "man"), ("жен", "жени", "женск", "вумен", "воман", "women", "woman")],
+    "fragrance-line": [("кеш", "cash"), ("брејв", "бреив", "brave", "браве"), ("хероик", "heroik"), ("пасворд",),
+                       ("екстрим", "ekstrim"), ("апсолут", "абсолут"), ("престиж",), ("квин", "куин"),
+                       ("чојс", "чоис", "choice"), ("дона",), ("харизм",), ("дестин",), ("еликсир",), ("блури",),
+                       ("амбер",), ("глоу",), ("џаст", "jast"), ("елегант",)],
+    # what a gift set adds: La Rive Cash EDT + shower gel vs EDT + deo
+    "set-part": [("гел", "gel"), ("део", "deo", "дезодоранс")],
 }
 
 GROUPS: dict[str, list[tuple[str, ...]]] = {
