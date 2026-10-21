@@ -115,3 +115,24 @@ def test_bonus_pack_is_its_total(raw, value, unit):
 def test_plus_marks_and_promo_packs(raw, value, count):
     size = parse_size(raw)
     assert (size.value, size.package_count) == (value, count)
+
+
+@pytest.mark.parametrize("raw, value, unit", [
+    # dm.mk's OCR reads 0 as О and 3 as З right before the unit (2026-10-21)
+    ("САЈОС ШАМПОН КЕРАТИН ПЕРФЕКШН 44ОМЛ", 440.0, "ml"),
+    ("ЗИАЈА ЛОСИОН ТЕЛО ПУТЕР И ПОРТОКАЛ 40оМЛ", 400.0, "ml"),
+    ("БЈУТИ ОФ ЏОСЕОН ГЛОУ СЕРУМ ПРОПОЛИС ЗОМЛ", 30.0, "ml"),
+    ("БАЛЕА ЛАК ЗА КОСА ПРИТИ ПИЧ з00МЛ", 300.0, "ml"),
+    ("СПИН ЗА САДОВИ КАМИЛИЦА 8оомл", 800.0, "ml"),
+])
+def test_ocr_letters_in_a_size(raw, value, unit):
+    size = parse_size(raw)
+    assert (size.value, size.unit) == (value, unit)
+
+
+@pytest.mark.parametrize("raw", [
+    "ЕДП ВОМАН ООМЛ",              # would start with 0: unreadable, no size
+    "ПРОЗО ГЕЛ",                    # no unit after it
+])
+def test_ocr_fix_leaves_other_text(raw):
+    assert parse_size(raw) is None
