@@ -619,6 +619,11 @@ export const priceObservations = pgTable(
     promoEnd: timestamp('promo_end', { withTimezone: true }),
     // Vero's "Достапност во продажен објект" (Да/Не) — never recommend an out-of-stock item
     inStock: boolean('in_stock').notNull().default(true),
+    // the listing's barcode and the chain's own product code, as that day's
+    // price list prints them; only chains that publish them (Montenegro).
+    // The silver build copies them onto silverProducts. Migration 0045.
+    barcode: varchar('barcode', { length: 20 }),
+    chainSku: varchar('chain_sku', { length: 60 }),
     observedOn: timestamp('observed_on', {
       withTimezone: true,
       mode: 'date',

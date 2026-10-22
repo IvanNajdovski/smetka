@@ -116,7 +116,7 @@ cd services/ingest && uv sync && uv run pytest -q
 
 Per `docs/SCAFFOLD.md` §8.
 
-0. **Price archive, seeding, parsing: done** for 14 MK sources (9 grocery
+0. **Price archive, seeding, parsing: done** for 15 MK sources (10 grocery
    chains, 3 pharmacies, dm.mk via OCR, 1 butcher chain) plus Serbia and
    Croatia tables.
    `run_daily.py` runs from `services/api`'s scheduler; gold runs from

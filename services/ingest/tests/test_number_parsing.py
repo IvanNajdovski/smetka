@@ -90,3 +90,25 @@ def test_parse_hr_num_one_digit_decimal_comma():
     assert parse_hr._num("0,5") == 0.5
     assert parse_hr._num("0,9") == 0.9
     assert parse_hr._num("4,015") == 4.015
+
+
+def test_montenegro_parse_promo_and_plain_rows():
+    # Montenegro's API gives integer MKD prices and dd.mm.yyyy promo dates
+    # (real rows from ceni.montenegrofoods.mk, 2026-10-22)
+    import json
+    from datetime import date
+    from parsers import montenegro
+    blob = json.dumps({"products": [
+        {"sifra": "000208", "ime": "КУЛЕН СОЛЕТА РЕФУС", "barkod": "", "cena": 599, "opis": "КУЛЕН СВИНСКИ",
+         "dostapnost": True, "edm": "KG", "tezina": 1000, "akciskaCena": 599, "staraCena": 735,
+         "akcijaOd": "22.10.2026", "akcijaDo": "05.11.2026", "akcijaVid": "Промотивна цена"},
+        {"sifra": "000038", "ime": "ОВЧО СИРЕЊЕ В. ОСОГОВО", "barkod": "5319991393134", "cena": 525,
+         "opis": "СИРЕЊЕ ОВЧО", "dostapnost": True, "edm": "KG", "tezina": 1000},
+        {"sifra": "1", "ime": "НЕДОСТАПНО", "cena": 10, "dostapnost": False},
+    ]}).encode()
+    rows, unavailable = montenegro.parse(blob)
+    assert unavailable == 1
+    promo, plain = rows
+    assert (promo["price"], promo["regular_price"], promo["discount_pct"]) == (599.0, 735.0, 18.5)
+    assert (promo["promo_start"], promo["promo_end"]) == (date(2026, 10, 22), date(2026, 11, 5))
+    assert plain["is_promo"] is False and plain["regular_price"] == 525.0 and plain["promo_start"] is None

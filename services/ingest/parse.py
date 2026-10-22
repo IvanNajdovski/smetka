@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
-from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -59,6 +59,7 @@ PARSERS = {
     "eurofarm": eurofarm.parse,
     "dm_mk": dm_mk.parse,
     "atanasovski": atanasovski.parse,
+    "montenegro": montenegro.parse,
 }
 
 # matches "100" out of vero's "store=100&page=1", "73" out of kam's
@@ -79,6 +80,8 @@ _STAGING_COLUMNS = (
     "promo_start",
     "promo_end",
     "in_stock",
+    "barcode",
+    "chain_sku",
     "observed_on",
 )
 
@@ -95,6 +98,8 @@ create temporary table if not exists price_observations_staging (
     promo_start date,
     promo_end date,
     in_stock boolean not null,
+    barcode varchar(20),
+    chain_sku varchar(60),
     observed_on date not null
 )
 """
@@ -119,7 +124,9 @@ on conflict (store_id, raw_string, observed_on) do update set
     discount_pct = excluded.discount_pct,
     promo_start = excluded.promo_start,
     promo_end = excluded.promo_end,
-    in_stock = excluded.in_stock
+    in_stock = excluded.in_stock,
+    barcode = excluded.barcode,
+    chain_sku = excluded.chain_sku
 """
 
 
@@ -205,6 +212,8 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
                     row["promo_start"],
                     row["promo_end"],
                     row["in_stock"],
+                    row.get("barcode"),
+                    row.get("chain_sku"),
                     day,
                 )
 

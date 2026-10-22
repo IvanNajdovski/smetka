@@ -27,13 +27,15 @@ const CONFLICTS = sql`
 `;
 
 // in-scope rows whose brand nobody has decided yet (the Brands tab samples
-// them through QualityReviewService's undetermined_brand mode)
+// them through QualityReviewService's undetermined_brand mode, which skips
+// rows already given a verdict, so the count must too)
 const UNDECIDED_BRANDS = sql`
   from silver_products s
   left join categories c on c.id = s.category_id
   left join categories pc on pc.id = c.parent_id
   where s.brand_status = 'undetermined'
     and coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}
+    and not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)
 `;
 
 /** Queues for /admin/to-review: decisions services/ingest left for a

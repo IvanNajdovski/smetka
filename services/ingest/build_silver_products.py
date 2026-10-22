@@ -306,6 +306,22 @@ def write_brand_alias(conn, brand_id: str, raw_text: str, staging: bool = False)
         )
 
 
+def listing_codes(conn, chain_id: str, raw_string: str) -> tuple[str | None, str | None]:
+    """(barcode, chain_sku) from the listing's latest price observation that
+    has them (migration 0045; only chains that publish them, e.g. Montenegro)."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            select po.barcode, po.chain_sku from price_observations po join stores s on s.id = po.store_id
+            where s.chain_id = %s and po.raw_string = %s and (po.barcode is not null or po.chain_sku is not null)
+            order by po.observed_on desc limit 1
+            """,
+            (chain_id, raw_string),
+        )
+        row = cur.fetchone()
+    return (row[0], row[1]) if row else (None, None)
+
+
 def insert_silver_product(
     conn,
     chain_id: str,
@@ -331,20 +347,30 @@ def insert_silver_product(
     # connection's actor (db.connect()); promote_silver_staging.py passes
     # the staging row's own created_by through instead
     table = "silver_products_staging" if staging else "silver_products"
+    barcode, obs_sku = listing_codes(conn, chain_id, raw_string)
+    chain_sku = chain_sku or obs_sku
     with conn.cursor() as cur:
+        # (chain_id, chain_sku) is unique on silver: a chain that renames a
+        # listing but keeps its code would collide, so the code goes only on
+        # the first row that claims it
+        if chain_sku and not staging:
+            cur.execute("select 1 from silver_products where chain_id = %s and chain_sku = %s and raw_string <> %s",
+                        (chain_id, chain_sku, raw_string))
+            if cur.fetchone():
+                chain_sku = None
         cur.execute(
             f"""
             insert into {table}
-              (chain_id, raw_string, chain_sku, brand_id, brand_raw, variant,
+              (chain_id, raw_string, chain_sku, barcode, brand_id, brand_raw, variant,
                packaging, size_value, size_unit, unit_type, package_size,
                category_id, category_raw, canonical_name, created_by_provider, created_by)
-            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             on conflict (chain_id, raw_string)
             do update set raw_string = excluded.raw_string
             returning id
             """,
             (
-                chain_id, raw_string, chain_sku, brand_id, brand_raw, variant,
+                chain_id, raw_string, chain_sku, barcode, brand_id, brand_raw, variant,
                 packaging, size_value, size_unit, unit_type, package_size,
                 category_id, category_raw, canonical_name, created_by_provider, created_by,
             ),
