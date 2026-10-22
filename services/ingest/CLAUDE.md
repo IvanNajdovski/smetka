@@ -132,7 +132,7 @@ live before assuming it matches anything here.
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
 | `dm_mk` (drugstore) | Publitas image flipbook | Local OCR (`pytesseract`, `tesseract-ocr` + `mkd`/`srp` data, no LLM by user request). `spreads.json?page=1` lists every page image. Columns come from word x-positions clustered on real data; `%` reads as `96`; availability is a fixed phrase, so every row counts as available. Sanity-check price against unit price before dm joins gold. One synthetic national store. |
 | `atanasovski` (butcher) | Google Sheet, fetched as its PDF export (`/export?format=pdf&gid=`) | The homepage's "Ценовник" button links to the sheet; `discover()` prefers a sheet link on `/` or `/ценовник/` over the "ЦЕНОВНИК" menu links to the `/ценовник/` HTML page (those come first, verified live). One synthetic "company" store. Thousands comma. Names are Latin-typed Macedonian with YUSCII punctuation stand-ins (Spar's table plus `]`/`}` = Ќ/ќ); W/Q/X left as typed. Blank availability = in stock. No category column. A non-PDF blob (sheet made private) is skipped with a warning. |
-| `montenegro` | JSON API `ceni.montenegrofoods.mk` | `/api/oe` lists the 10 Gostivar stores (no coordinates); `/api/products?oe=<id>&limit=10000` gives a store in one request (`total` sets the page count; the largest store needs 2). Integer MKD prices, real Cyrillic, chain category in `opis`. Promo rows add `staraCena` (regular) and `akcijaOd`/`akcijaDo` (dd.mm.yyyy). `barkod` on ~96% of packaged goods (MK GTINs): kept in the blob, not in `price_observations`. Also a distributor: its catalog site feeds `match_montenegro_images.py`. |
+| `montenegro` | JSON API `ceni.montenegrofoods.mk` | `/api/oe` lists the 10 Gostivar stores (no coordinates); `/api/products?oe=<id>&limit=10000` gives a store in one request (`total` sets the page count; the largest store needs 2). Integer MKD prices, real Cyrillic, chain category in `opis`. Promo rows add `staraCena` (regular) and `akcijaOd`/`akcijaDo` (dd.mm.yyyy). `barkod` (~97% of rows; MK, RS, HR and EU GTINs) and `sifra` go to `price_observations.barcode`/`chain_sku`; code to name is 1:1. A store's list holds listings the chain-wide `/api/products` (no `oe`) doesn't. Also a distributor: its catalog site feeds `match_montenegro_images.py`. |
 
 ## RS (Serbia) and HR (Croatia)
 
@@ -330,6 +330,12 @@ One row per `(chain, raw_string)`. Per chunk: an extract call
 (shown example listings; may answer `not_a_brand`), the two-stage classify,
 and `build_catalog.build_canonical_name()`.
 
+- **Barcodes and chain codes**: chains that publish them (Montenegro) fill
+  `price_observations.barcode`/`chain_sku` in their parser (migration 0045);
+  `insert_silver_product()` copies the listing's latest pair onto the silver
+  or staging row (`listing_codes()`). `(chain_id, chain_sku)` is unique on
+  silver, so a code already held by another listing of the chain (a renamed
+  listing) is left off.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `price_observations`. `promote_silver_staging.py --chains X [--apply]`

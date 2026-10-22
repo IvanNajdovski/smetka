@@ -11,10 +11,11 @@ over a plain JSON API, confirmed live 2026-10-22:
   from `total` in case a store outgrows PER_PAGE. Without `oe` it returns
   the whole assortment (10,486), which isn't a store, so it isn't archived.
 
-Each product carries the chain's own code (`sifra`) and, for ~96% of
-packaged goods, a barcode (`barkod`, mostly MK GTINs starting 531): the
-first MK chain to publish them. They stay in the archived blob for the
-barcode work (docs/barcodes-and-product-data.md).
+Each product carries the chain's own code (`sifra`) and, on ~97% of rows,
+a barcode (`barkod`; MK, RS, HR and other EU GTINs): the first MK chain to
+publish them. parsers/montenegro.py writes both to price_observations
+(barcode, chain_sku) for the silver build and the barcode work
+(docs/barcodes-and-product-data.md).
 """
 
 import httpx

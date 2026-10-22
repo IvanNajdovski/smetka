@@ -8,7 +8,7 @@ from parse import _CREATE_STAGING_SQL, upsert_batch
 
 
 def _row(store_id, raw, price, day):
-    return (store_id, raw, price, None, None, False, None, None, None, None, True, day)
+    return (store_id, raw, price, None, None, False, None, None, None, None, True, None, None, day)
 
 
 def _link(conn, store_id, raw, day):
