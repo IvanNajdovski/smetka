@@ -9,10 +9,13 @@ A post gives its first gallery image to one gold product, only when:
   - its brand category resolves to one of our brands (TAG_FIX maps the site's
     spellings), and the gold product's brand is in that brand's family
     (coalesce(manufacturer_id, id));
-  - the size parsed from the post title equals the gold product's total size;
-  - every word of the title (3+ letters, not GENERIC) appears in the gold name
-    or one member listing, so "намаз билки" can't take "намаз чили" and
-    "мега бургер" can't take "бургер";
+  - the size parsed from the post title is within 3% of the gold product's
+    total size (labels round: 620 vs 630 g), or both are loose goods (no size,
+    or 1 kg from "рефус"/"кг");
+  - every word of one name (3+ letters, not GENERIC) appears in the other:
+    the title's words in the gold name or a member listing, or the gold name's
+    words in the title ("Сендвич" and "Сендвич Слајс"). So "намаз билки"
+    can't take "намаз чили" and "мега бургер" can't take "бургер";
   - variant_guard finds no conflict with any member listing;
   - the best match beats the runner-up by 5 points.
 Only gold products without an image are written. A wrong image is worse than
@@ -46,7 +49,12 @@ GENERIC = {"gr", "so", "od", "za", "vo", "refus", "klasa", "priroden", "tegla", 
 # best match (regular vs mega bun, dairy vs plant cheese, plain vs sweet
 # pepper, plain vs grain bread)
 EXCLUDE = {"КВИКБЕРИ Бургер лепчиња 300 гр", "МАЕСТРО ТОПЕНО СИРЕЊЕ 250 ГР",
-           "МАЕСТРО Пиперка во павлака 400 гр", "КВИКБЕРИ Јаус Леб црн 500 гр"}
+           "МАЕСТРО Пиперка во павлака 400 гр", "КВИКБЕРИ Јаус Леб црн 500 гр",
+           # the gold name doesn't say which grade/heat it is
+           "ГРИН ДЕЛИ КОРНИШОНИ ЕКСТРА КЛАСА 680 ГР", "ГРИН ДЕЛИ КОРНИШОНИ ПРВА КЛАСА 690 ГР",
+           "ГРИН ДЕЛИ КОРНИШОНИ ВТОРА КЛАСА 690 ГР", "ГРИН ДЕЛИ БЛАГА ПИПЕРКА ВО КРЕМА 700 ГР",
+           "ГРИН ДЕЛИ ЛУТА ПИПЕРКА ВО КРЕМА 700 ГР", "Маестро Пиперка во павлака лута 670 гр",
+           "МАЕСТРО Пиперка во павлака блага 670 ГР"}
 SIZE_WORDS = re.compile(r"\d+([.,]\d+)?\s*(гр|г|кг|мл|л|ml|g|kg|l|gr)\b\.?|\d+\s*[xх/]\s*\d+", re.I)
 IMG_RE = re.compile(r"""(?:href|src)=['"](https://montenegrofoods\.mk/wp-content/uploads/[^'"]+\.(?:jpe?g|png|webp))['"]""")
 
@@ -77,7 +85,24 @@ def words(text: str, drop: set[str]) -> str:
 
 
 def size_key(value, unit, pack):
-    return None if value is None else (unit, round(float(value) * (pack or 1), 1))
+    if value is None:
+        return set()
+    return {(unit, round(float(value) * (pack or 1), 1)), (unit, round(float(value), 1))}
+
+
+def same_size(a, b) -> bool:
+    """a, b: sets of (unit, total) readings of one size. "6/1 300гр" is read
+    both as 6 x 300 and as 300 in all, since chains and the catalog write
+    pack sizes both ways."""
+    loose = lambda k: not k or ("g", 1000.0) in k
+    if loose(a) and loose(b):
+        return True
+    return any(x[0] == y[0] and abs(x[1] - y[1]) <= 0.03 * max(x[1], y[1]) for x in (a or ()) for y in (b or ()))
+
+
+def covers(need: list[str], text: str) -> bool:
+    tt = text.split()
+    return all(any(x[:4] == w[:4] for x in tt) for w in need)
 
 
 def main() -> None:
@@ -93,21 +118,28 @@ def main() -> None:
         family: dict[str, list[str]] = defaultdict(list)
         for b in brands:
             family[b[3]].append(b[0])
+            # "Маестро (тестенини)" is a namesake kept apart from the dairy;
+            # a qualified name never answers for the site's plain brand tag
             for n in (b[1], b[2]):
-                if n:
+                if n and "(" not in b[1]:
                     by_key[brand_name_key(n)].append(b)
 
         out, matched = [], {}
         for p in posts:
             tag = next((TAG_FIX.get(t, t) for t in p["tags"] if t != "Некатегоризирано"), None)
+            if not tag:
+                # older posts carry no brand category but start with the brand
+                # ("ДУЛЧЕСОЛ ТОРТИЉА 360ГР", "Нуткао 400г какао")
+                first = p["title"].split()
+                tag = next((" ".join(first[:n]) for n in (2, 1)
+                            if len(first) >= n and by_key.get(brand_name_key(" ".join(first[:n])))), None)
             hits = by_key.get(brand_name_key(tag)) if tag else None
-            ps = parse_size(p["title"])
-            if not tag or not hits or not ps:
-                why = "no brand tag" if not tag else "brand not in catalog" if not hits else "no size in title"
-                out.append((p["title"], tag or "", why, "", ""))
+            if not tag or not hits:
+                out.append((p["title"], tag or "", "no brand tag" if not tag else "brand not in catalog", "", ""))
                 continue
             bids = [bid for f in {h[3] for h in hits} for bid in family[f]]
-            pkey = (ps.unit, round(ps.value * (ps.package_count or 1), 1))
+            ps = parse_size(p["title"])
+            pkey = size_key(ps.value, ps.unit, ps.package_count) if ps else set()
             drop = {w for h in hits for n in (h[1], h[2]) if n for w in words(n, set()).split()}
             title = words(p["title"], drop)
             need = [w for w in title.split() if len(w) >= 3 and w not in GENERIC]
@@ -118,10 +150,10 @@ def main() -> None:
                     from gold_products g join silver_products_gold_product l on l.gold_product_id = g.id
                     join silver_products s on s.id = l.silver_product_id
                     where g.brand_id = any(%s::uuid[]) group by g.id""", (bids,)):
-                if size_key(sv, su, pk) != pkey or any(variant_conflict(p["title"], r) for r in raws):
+                if not same_size(pkey, size_key(sv, su, pk)) or any(variant_conflict(p["title"], r) for r in raws):
                     continue
-                texts = [t for t in (words(x, drop) for x in [name, *raws])
-                         if all(any(x[:4] == w[:4] for x in t.split()) for w in need)]
+                texts = [t for t in (words(x, drop) for x in [name, *raws]) if covers(need, t) or covers(
+                    [w for w in t.split() if len(w) >= 3 and w not in GENERIC], title)]
                 if texts:
                     scored.append((max(fuzz.token_sort_ratio(title, t) for t in texts), gid, name, img))
             scored.sort(reverse=True)
