@@ -18,7 +18,7 @@ Run:
 import httpx
 
 import db
-from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
@@ -152,6 +152,10 @@ def run() -> None:
             atanasovski_chain_id = upsert_chain(conn, "atanasovski", "Atanasovski")
             n = upsert_stores(conn, atanasovski_chain_id, atanasovski.list_stores(client))
             print(f"atanasovski: {n} stores")
+
+            montenegro_chain_id = upsert_chain(conn, "montenegro", "Montenegro")
+            n = upsert_stores(conn, montenegro_chain_id, montenegro.list_stores(client))
+            print(f"montenegro: {n} stores")
         conn.commit()
 
 

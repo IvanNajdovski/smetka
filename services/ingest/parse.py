@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
-from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -59,6 +59,7 @@ PARSERS = {
     "eurofarm": eurofarm.parse,
     "dm_mk": dm_mk.parse,
     "atanasovski": atanasovski.parse,
+    "montenegro": montenegro.parse,
 }
 
 # matches "100" out of vero's "store=100&page=1", "73" out of kam's

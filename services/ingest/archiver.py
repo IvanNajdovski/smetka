@@ -35,7 +35,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
 BLOBS = ROOT / "blobs"
@@ -99,6 +99,9 @@ CHAINS = {
     # Sheet link and PDF export verified live 2026-10-06 (207 items) — see
     # adapters/atanasovski.py for why discover() prefers the sheet link.
     "atanasovski": atanasovski.discover,
+    # Montenegro (Gostivar markets): JSON API at ceni.montenegrofoods.mk,
+    # one request per store, barcodes in every row (adapters/montenegro.py).
+    "montenegro": montenegro.discover,
     # "tinex": tinex.discover,
     # "kitgo": kitgo.discover,
 }
