@@ -83,6 +83,9 @@ __pycache__/
 # Cloudflare R2 by upload_gold_images_to_r2.py once credentials exist, see
 # services/ingest/CLAUDE.md
 /data/gold_product_images
+# Open Food Facts bulk export (~8 GB), re-downloaded by hand; see
+# services/ingest/import_open_food_facts.py
+/data/openfoodfacts
 
 # Catalog fixture export (pushed to the db-fixture branch, not here)
 data/db-fixture/

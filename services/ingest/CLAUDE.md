@@ -490,6 +490,18 @@ check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;
 b13 flags non-spelling aliases used across 3+ brands.
 
+## Product data (Open Food Facts)
+
+`import_open_food_facts.py` matches every barcode we hold (silver, staging,
+`price_observations`) against Open Food Facts' nightly Parquet export,
+downloaded by hand to the gitignored `data/openfoodfacts/food.parquet`
+(~8 GB; DuckDB reads it in seconds), and upserts `product_data`
+(source `open_food_facts`): nutrients per 100 g, NOVA, Nutri-Score,
+allergens, ingredients, front-photo URL. Use the export, not the API: the API
+allows 15 product reads a minute and answers 429 above that (a 59-barcode
+API test lost 34 to 429s). Data is ODbL and photos CC BY-SA, so the app must
+credit Open Food Facts where it shows them.
+
 ## Images
 
 - Products: `match_image_search.py` / `match_gold_images.py` (translate to an
