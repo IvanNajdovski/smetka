@@ -345,6 +345,13 @@ and `build_catalog.build_canonical_name()`.
   aren't staged (an unused brand is harmless; a bad alias isn't).
 - `silver_offline.py export|import` builds staging rows from a Claude cloud
   session instead of an API; instructions in `docs/tasks/silver-offline.md`.
+  The alias cache normally wins over the session's brand; a generic word
+  cached as an alias (ЕЛКА on Christmas trees, КИНДЕР on socks) then
+  brands the wrong rows. `import --answers-win` lets the session's answer
+  win where the two disagree and logs every override to
+  `data/logs/silver_offline_overrides_<chain>_<file>.json`. Read the log:
+  sessions also invent duplicates of existing brands (Коро Чај, Штарк, Шар);
+  pass those cached brands with `--keep-cache NAME` and re-run.
 - `audit_silver_products.py grounding|categories|summary` checks existing
   rows. Comparing only the brand to the raw string is useless; compare the
   full `canonical_name`. FKs from `price_observations` and the gold link
