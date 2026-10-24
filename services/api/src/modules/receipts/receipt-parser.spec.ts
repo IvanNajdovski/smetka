@@ -195,3 +195,50 @@ describe('Spar receipts (no SKU line, wrapped item name)', () => {
     expect(result.lines[0].rawString).toBe('ЛЕБ БЕЛ 500ГР');
   });
 });
+
+describe('Spar receipt with quantities (real, SPAR M.75, 2026-10-24)', () => {
+  const spar = [
+    'ДДВ БРОЈ: МК4029992100497',
+    'КЕСА ЗА ПАЗАРУВАЊЕ',
+    'ПЛАСТИК                      6,00 А',
+    'СТОБИ ФЛИПС МАГНУС 200ГР',
+    'ЕКСТРА ЛУТ                  77,00 В',
+    'ПИВО СКОПСКО 1.35Л         106,00 А',
+    'ПИВО СКОПСКО СМУТ 1.35Л    106,00 А',
+    'ШВЕПС ТОНИК 1Л              65,00 А',
+    'КРОФНИ СО ШЕЌЕР          2 x 25,00',
+    '50гр СТОКСОН                50,00 Б',
+    'ГУМЕНИ БОНБОНИ ФИНИ',
+    '100ГР МАГИЧНИ КИЛИМИ        75,00 В',
+    'ГУМЕНИ БОНБОНИ ФИНИ',
+    '100ГР ПРСТЕНИ ПРАСКА        75,00 В',
+    'ЏЕМ ЈАГОДА 360 ГР СПАР      85,00 Б',
+    'ЛАЗАЊИ ДИВЕЛА 500ГР 109    125,00 Б',
+    'ШАМПИЊОНИ СВЕЖИ 400ГР',
+    'ЕКСТРА ФУНГИ               125,00 Б',
+    'ТУЛУМБИ САНДЕЈ 500ГР       169,00 Б',
+    'ЧИЛИТО ЧИЛИ СОС ЛУТ',
+    '300ГР ДОЈПАК ГУРМАН        112,00 Б',
+    '-------------------------------',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР.   311,00',
+    'ВКУПНО ДДВ А=18,00%          9,92',
+    'ВКУПЕН ПРОМЕТ             1176,00',
+    'НА КРЕДИТ                 1176,00',
+  ];
+
+  it('reads every item, with the quantity line', () => {
+    const result = parseReceiptBody(spar);
+    expect(result.total).toBe(1176);
+    expect(result.lines).toHaveLength(13);
+    expect(result.lines.reduce((s, l) => s + l.lineTotal, 0)).toBe(1176);
+    expect(result.lines[5]).toEqual({
+      rawString: 'КРОФНИ СО ШЕЌЕР 50гр СТОКСОН',
+      qty: 2,
+      unitPrice: 25,
+      lineTotal: 50,
+      vatClass: VatClassEnum.Reduced5,
+    });
+    expect(result.lines.map((l) => l.rawString)).toContain('ПИВО СКОПСКО 1.35Л');
+    expect(result.lines.map((l) => l.rawString)).toContain('ЧИЛИТО ЧИЛИ СОС ЛУТ 300ГР ДОЈПАК ГУРМАН');
+  });
+});

@@ -147,9 +147,13 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   fuzzy matching in the request path; an unmatched line keeps
   `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
-- Real Spar receipts (2026-10-24) print no SKU/quantity line: a wrapped
-  item name, then `<name tail>  59,00 Б`. The parser joins the name's first
-  line and reads one unit; `receipt-parser.spec.ts` holds the real lines.
+- Real Spar receipts (2026-10-24) print no SKU line: a wrapped item name,
+  then `<name tail>  59,00 Б`; a quantity ends the name's first line
+  (`КРОФНИ СО ШЕЌЕР   2 x 25,00`). The parser joins the two lines and reads
+  quantity and unit price from that tail (else one unit);
+  `receipt-parser.spec.ts` holds two real receipts. Spar's receipt text is
+  usually its price-list text in Cyrillic (12 of 13 lines matched by key),
+  but not always ("КРОФНИ" on the receipt, "KROFNA" in the list).
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,

@@ -56,6 +56,8 @@ const CHAIN_SKU_RE = /^([A-Za-zА-Яа-я])(\d{7})\s+([\d.,]+)\s*[xXхХ]\s*([\d
 const LINE_TOTAL_RE = /^(.+?)\s+([\d.,]+)\s+([A-Za-zА-Яа-я])\s*$/;
 // matched against normalizeMarkerText(line), so only Cyrillic forms are
 // needed here; \s* because OCR often drops or doubles the space
+// Spar: "<name start>   2 x 25,00" (quantity and unit price after the name)
+const QTY_TAIL_RE = /^(.*?\S)\s+(\d+(?:[.,]\d+)?)\s*[xXхХ]\s*([\d.,]+)\s*$/;
 const TOTAL_RE = /ВКУПЕН\s*ПРОМЕТ[^\d]*([\d.,]+)/;
 const DATE_RE = /ДАТУМ\s*(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/;
 
@@ -238,14 +240,27 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
       const vatClass = itemMatch ? normalizeVatLetter(itemMatch[3]) : undefined;
       const lineTotal = itemMatch ? parseMkNumber(itemMatch[2]) : null;
       if (itemMatch && vatClass && lineTotal !== null) {
-        const prev = i - 1 > lastConsumed ? ocrLines[i - 1]?.trim() : undefined;
+        let prev = i - 1 > lastConsumed ? ocrLines[i - 1]?.trim() : undefined;
         const prevIsName =
           !!prev && /[A-Za-zА-Яа-я]/.test(prev) && !prev.includes(':') && !/^[-=_\s]+$/.test(prev) &&
           !LINE_TOTAL_RE.test(prev) && !CHAIN_SKU_RE.test(prev);
+        // a quantity ends the name's first line: "КРОФНИ СО ШЕЌЕР   2 x 25,00"
+        let qty = 1;
+        let unitPrice = lineTotal;
+        const qtyMatch = prevIsName && prev ? QTY_TAIL_RE.exec(prev) : null;
+        if (qtyMatch) {
+          const q = parseMkNumber(qtyMatch[2]);
+          const u = parseMkNumber(qtyMatch[3]);
+          if (q !== null && u !== null) {
+            prev = qtyMatch[1].trim();
+            qty = q;
+            unitPrice = u;
+          }
+        }
         lines.push({
           rawString: (prevIsName ? `${prev} ${itemMatch[1].trim()}` : itemMatch[1].trim()).replace(/\s+/g, ' '),
-          qty: 1,
-          unitPrice: lineTotal,
+          qty,
+          unitPrice,
           lineTotal,
           vatClass,
         });
