@@ -206,6 +206,7 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
   const lines: IParsedReceiptLine[] = [];
   let total: number | undefined;
   let purchasedAt: Date | undefined;
+  let lastConsumed = -1; // last line index already used by an item
 
   for (let i = 0; i < ocrLines.length; i++) {
     const line = ocrLines[i];
@@ -228,6 +229,30 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
 
     const skuMatch = CHAIN_SKU_RE.exec(line);
     const nextLine = ocrLines[i + 1];
+    // Spar's receipts (real one, 2026-10-24) print no SKU/quantity line:
+    // the item name, wrapped over two lines, then "<name tail>  59,00 Б".
+    // One unit; the line before is part of the name unless it is a header
+    // ("ДДВ БРОЈ: ..."), a separator or an earlier item's total line.
+    if (!skuMatch) {
+      const itemMatch = LINE_TOTAL_RE.exec(line);
+      const vatClass = itemMatch ? normalizeVatLetter(itemMatch[3]) : undefined;
+      const lineTotal = itemMatch ? parseMkNumber(itemMatch[2]) : null;
+      if (itemMatch && vatClass && lineTotal !== null) {
+        const prev = i - 1 > lastConsumed ? ocrLines[i - 1]?.trim() : undefined;
+        const prevIsName =
+          !!prev && /[A-Za-zА-Яа-я]/.test(prev) && !prev.includes(':') && !/^[-=_\s]+$/.test(prev) &&
+          !LINE_TOTAL_RE.test(prev) && !CHAIN_SKU_RE.test(prev);
+        lines.push({
+          rawString: (prevIsName ? `${prev} ${itemMatch[1].trim()}` : itemMatch[1].trim()).replace(/\s+/g, ' '),
+          qty: 1,
+          unitPrice: lineTotal,
+          lineTotal,
+          vatClass,
+        });
+        lastConsumed = i;
+        continue;
+      }
+    }
     if (skuMatch && nextLine) {
       const totalMatch2 = LINE_TOTAL_RE.exec(nextLine);
       if (totalMatch2) {
@@ -247,6 +272,7 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
             vatClass,
           });
           i++; // consumed the paired line too
+          lastConsumed = i;
         }
       }
     }

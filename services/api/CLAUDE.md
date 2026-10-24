@@ -140,9 +140,16 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   retake); another user's is a 409. `parseStatus` is `ok` only when line
   totals add up to the total. VAT is derived from line VAT classes.
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
-  exact `(chainId, rawString)` (learning the SKU back onto the row), then to
-  gold via `silverProductsGoldProduct`. No fuzzy matching in the request
-  path; an unmatched line keeps `goldProductId: null`.
+  exact `(chainId, rawString)` (learning the SKU back onto the row), then by
+  a script-blind key (`receipt-match-key.helpers.ts`: Spar prints Cyrillic
+  receipts but publishes a Latin-typed price list) when exactly one listing
+  of the chain matches, then to gold via `silverProductsGoldProduct`. No
+  fuzzy matching in the request path; an unmatched line keeps
+  `goldProductId: null`. The key lookup scans the chain's silver rows; add
+  an expression index if receipts get slow.
+- Real Spar receipts (2026-10-24) print no SKU/quantity line: a wrapped
+  item name, then `<name tail>  59,00 Б`. The parser joins the name's first
+  line and reads one unit; `receipt-parser.spec.ts` holds the real lines.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,

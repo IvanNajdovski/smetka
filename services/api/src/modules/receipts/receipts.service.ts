@@ -37,6 +37,7 @@ import {
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
+import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -404,6 +405,27 @@ export class ReceiptsService {
                 throw error;
               }
             }
+          }
+        }
+      }
+
+      if (!silverProductId) {
+        // same name in another script (Spar: Cyrillic receipt, Latin-typed
+        // price list); used only when exactly one listing of the chain matches
+        const key = receiptMatchKey(line.rawString);
+        if (key.length >= 6) {
+          const byKey = await this.db
+            .select({ id: silverProducts.id })
+            .from(silverProducts)
+            .where(
+              and(
+                eq(silverProducts.chainId, chainId),
+                sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g') = ${key}`,
+              ),
+            )
+            .limit(2);
+          if (byKey.length === 1) {
+            silverProductId = byKey[0].id;
           }
         }
       }

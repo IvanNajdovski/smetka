@@ -158,3 +158,40 @@ describe('receipt time zone (Europe/Skopje)', () => {
     }
   });
 });
+
+describe('Spar receipts (no SKU line, wrapped item name)', () => {
+  // OCR lines of a real Spar receipt, SPAR M.75 Скопје-Аеродром, 2026-10-24
+  const spar = [
+    'СПАР НОРТХ МАЦЕДОНИА ДООЕЛ',
+    'СПАР М.75 СКОПЈЕ-АЕРОДРОМ',
+    'МАТЕЈА МАТЕВСКИ 20А',
+    'ДАН.БРОЈ: 4029992100497',
+    'ДДВ БРОЈ: МК4029992100497',
+    'ЧОКОЛАДЕН МАФИН СО ЧОКО',
+    'ПАРЧ.100грСТОКСО            59,00 Б',
+    '-------------------------------',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР.     0,00',
+    'ВКУПНО ДДВ А=18,00%          0,00',
+    'ВКУПЕН ПРОМЕТ               59,00',
+    'НА КРЕДИТ                   59,00',
+  ];
+
+  it('joins the wrapped name and reads one unit', () => {
+    const result = parseReceiptBody(spar);
+    expect(result.total).toBe(59);
+    expect(result.lines).toEqual([
+      {
+        rawString: 'ЧОКОЛАДЕН МАФИН СО ЧОКО ПАРЧ.100грСТОКСО',
+        qty: 1,
+        unitPrice: 59,
+        lineTotal: 59,
+        vatClass: VatClassEnum.Reduced5,
+      },
+    ]);
+  });
+
+  it('does not take a header line into a one-line item name', () => {
+    const result = parseReceiptBody(['ДДВ БРОЈ: МК4029992100497', 'ЛЕБ БЕЛ 500ГР          39,00 Б']);
+    expect(result.lines[0].rawString).toBe('ЛЕБ БЕЛ 500ГР');
+  });
+});
