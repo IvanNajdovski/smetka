@@ -143,9 +143,11 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   exact `(chainId, rawString)` (learning the SKU back onto the row), then by
   a script-blind key (`receipt-match-key.helpers.ts`: Spar prints Cyrillic
   receipts but publishes a Latin-typed price list) when exactly one listing
-  of the chain matches, then to gold via `silverProductsGoldProduct`. No
-  fuzzy matching in the request path; an unmatched line keeps
-  `goldProductId: null`. The key lookup scans the chain's silver rows; add
+  of the chain matches, then by a strict near match for small wording
+  changes (`receipt-near-match.helpers.ts`: word stems of 5 letters must
+  match both ways, numbers must be identical, one winner only; КРОФНИ vs
+  KROFNA), then to gold via `silverProductsGoldProduct`. No model calls in
+  the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
 - Real Spar receipts (2026-10-24) print no SKU line: a wrapped item name,
   then `<name tail>  59,00 Б`; a quantity ends the name's first line
@@ -153,7 +155,8 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   quantity and unit price from that tail (else one unit);
   `receipt-parser.spec.ts` holds two real receipts. Spar's receipt text is
   usually its price-list text in Cyrillic (12 of 13 lines matched by key),
-  but not always ("КРОФНИ" on the receipt, "KROFNA" in the list).
+  but not always ("КРОФНИ" on the receipt, "KROFNA" in the list): the near
+  match catches that one; all 14 real lines resolve to the right listing.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,

@@ -38,6 +38,7 @@ import {
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
+import { isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -426,6 +427,31 @@ export class ReceiptsService {
             .limit(2);
           if (byKey.length === 1) {
             silverProductId = byKey[0].id;
+          }
+        }
+      }
+
+      if (!silverProductId) {
+        // near match for small wording changes (КРОФНИ vs KROFNA); the SQL
+        // shortlist needs the longest word's stem and every number
+        const tokens = nearMatchTokens(line.rawString);
+        const stem = shortlistStem(tokens);
+        if (stem && stem.length >= 4) {
+          const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+          const candidates = await this.db
+            .select({ id: silverProducts.id, rawString: silverProducts.rawString })
+            .from(silverProducts)
+            .where(
+              and(
+                eq(silverProducts.chainId, chainId),
+                sql`${normalized} like ${`%${stem}%`}`,
+                ...[...tokens.numbers].map((n) => sql`${normalized} like ${`%${n}%`}`),
+              ),
+            )
+            .limit(50);
+          const hits = candidates.filter((c) => isNearMatch(tokens, nearMatchTokens(c.rawString)));
+          if (hits.length === 1) {
+            silverProductId = hits[0].id;
           }
         }
       }
