@@ -58,9 +58,10 @@ function deriveLineVat(lineTotal: number, vatClass: VatClassEnum): number {
   return lineTotal - lineTotal / (1 + rate);
 }
 
-// small absolute tolerance for OCR rounding noise, not a real accounting
-// discrepancy — anything bigger is a genuine total_mismatch
-const TOTAL_TOLERANCE = 0.02;
+// KAM rounds the receipt total to the whole denar (lines 909,75 -> total
+// 910,00; 220,16 -> 220,00), so allow half a denar; anything bigger is a
+// genuine total_mismatch
+const TOTAL_TOLERANCE = 0.5;
 
 // how many months / products GET /receipts/spending returns
 const SPENDING_MONTHS = 12;
