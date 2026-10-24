@@ -147,7 +147,10 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   of the chain matches, then by a strict near match for small wording
   changes (`receipt-near-match.helpers.ts`: word stems of 5 letters must
   match both ways, numbers must be identical, one winner only; КРОФНИ vs
-  KROFNA), then to gold via `silverProductsGoldProduct`. No model calls in
+  KROFNA), then by a cut-off name (`matchByPrefixAndPrice`: listings
+  whose key starts with the receipt's, kept only if their price on the
+  latest archived day up to 14 days before the purchase, at the receipt's
+  store when known, equals the unit price; one left only), then to gold via `silverProductsGoldProduct`. No model calls in
   the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
 - Item layouts the parser reads (items start after `ДДВ БРОЈ`, end at a
@@ -164,8 +167,10 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   Cyrillic (key match), and the near match covers small wording changes;
   all 14 real Spar lines resolve. KAM's 18 real lines: 16 resolve, and the
   other 2 aren't in its price list in that wording. Vero prints names cut
-  to about 20 characters (`ВИНО СТОБИ АНТИГОНА` = white, rosé or red) and
-  its price list has no SKUs, so only full-length names match (1 of 8).
+  to about 20 characters and its price list has no SKUs; the cut-name pass
+  brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
+  Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
+  prices, so this pass needs daily ingest to work well.
   Zegin and dm have no promoted silver yet.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
