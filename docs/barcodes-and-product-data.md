@@ -125,6 +125,9 @@ Two layers, because nutrient data will stay partial:
    stored nutrients (Nutri-Score-style), versioned so formula changes never
    mix old and new scores.
 
+Per-product suggestions built on this score (healthier or cheaper
+alternatives to what a user buys): `docs/healthier-alternatives.md`.
+
 ## Open questions
 
 - Category → quality group mapping: whose judgement / which guideline.
