@@ -158,3 +158,139 @@ describe('receipt time zone (Europe/Skopje)', () => {
     }
   });
 });
+
+describe('Spar receipts (no SKU line, wrapped item name)', () => {
+  // OCR lines of a real Spar receipt, SPAR M.75 Скопје-Аеродром, 2026-10-24
+  const spar = [
+    'СПАР НОРТХ МАЦЕДОНИА ДООЕЛ',
+    'СПАР М.75 СКОПЈЕ-АЕРОДРОМ',
+    'МАТЕЈА МАТЕВСКИ 20А',
+    'ДАН.БРОЈ: 4029992100497',
+    'ДДВ БРОЈ: МК4029992100497',
+    'ЧОКОЛАДЕН МАФИН СО ЧОКО',
+    'ПАРЧ.100грСТОКСО            59,00 Б',
+    '-------------------------------',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР.     0,00',
+    'ВКУПНО ДДВ А=18,00%          0,00',
+    'ВКУПЕН ПРОМЕТ               59,00',
+    'НА КРЕДИТ                   59,00',
+  ];
+
+  it('joins the wrapped name and reads one unit', () => {
+    const result = parseReceiptBody(spar);
+    expect(result.total).toBe(59);
+    expect(result.lines).toEqual([
+      {
+        rawString: 'ЧОКОЛАДЕН МАФИН СО ЧОКО ПАРЧ.100грСТОКСО',
+        qty: 1,
+        unitPrice: 59,
+        lineTotal: 59,
+        vatClass: VatClassEnum.Reduced5,
+      },
+    ]);
+  });
+
+  it('does not take a header line into a one-line item name', () => {
+    const result = parseReceiptBody(['ДДВ БРОЈ: МК4029992100497', 'ЛЕБ БЕЛ 500ГР          39,00 Б']);
+    expect(result.lines[0].rawString).toBe('ЛЕБ БЕЛ 500ГР');
+  });
+});
+
+describe('Spar receipt with quantities (real, SPAR M.75, 2026-10-24)', () => {
+  const spar = [
+    'ДДВ БРОЈ: МК4029992100497',
+    'КЕСА ЗА ПАЗАРУВАЊЕ',
+    'ПЛАСТИК                      6,00 А',
+    'СТОБИ ФЛИПС МАГНУС 200ГР',
+    'ЕКСТРА ЛУТ                  77,00 В',
+    'ПИВО СКОПСКО 1.35Л         106,00 А',
+    'ПИВО СКОПСКО СМУТ 1.35Л    106,00 А',
+    'ШВЕПС ТОНИК 1Л              65,00 А',
+    'КРОФНИ СО ШЕЌЕР          2 x 25,00',
+    '50гр СТОКСОН                50,00 Б',
+    'ГУМЕНИ БОНБОНИ ФИНИ',
+    '100ГР МАГИЧНИ КИЛИМИ        75,00 В',
+    'ГУМЕНИ БОНБОНИ ФИНИ',
+    '100ГР ПРСТЕНИ ПРАСКА        75,00 В',
+    'ЏЕМ ЈАГОДА 360 ГР СПАР      85,00 Б',
+    'ЛАЗАЊИ ДИВЕЛА 500ГР 109    125,00 Б',
+    'ШАМПИЊОНИ СВЕЖИ 400ГР',
+    'ЕКСТРА ФУНГИ               125,00 Б',
+    'ТУЛУМБИ САНДЕЈ 500ГР       169,00 Б',
+    'ЧИЛИТО ЧИЛИ СОС ЛУТ',
+    '300ГР ДОЈПАК ГУРМАН        112,00 Б',
+    '-------------------------------',
+    'ПРОМЕТ ОД МАКЕДОНСКИ ПР.   311,00',
+    'ВКУПНО ДДВ А=18,00%          9,92',
+    'ВКУПЕН ПРОМЕТ             1176,00',
+    'НА КРЕДИТ                 1176,00',
+  ];
+
+  it('reads every item, with the quantity line', () => {
+    const result = parseReceiptBody(spar);
+    expect(result.total).toBe(1176);
+    expect(result.lines).toHaveLength(13);
+    expect(result.lines.reduce((s, l) => s + l.lineTotal, 0)).toBe(1176);
+    expect(result.lines[5]).toEqual({
+      rawString: 'КРОФНИ СО ШЕЌЕР 50гр СТОКСОН',
+      qty: 2,
+      unitPrice: 25,
+      lineTotal: 50,
+      vatClass: VatClassEnum.Reduced5,
+    });
+    expect(result.lines.map((l) => l.rawString)).toContain('ПИВО СКОПСКО 1.35Л');
+    expect(result.lines.map((l) => l.rawString)).toContain('ЧИЛИТО ЧИЛИ СОС ЛУТ 300ГР ДОЈПАК ГУРМАН');
+  });
+});
+
+describe('real receipts from five chains (2026-10-24)', () => {
+  const H = 'ДДВ БРОЈ: МК4030008017957';
+  const sep = '- - - - - - - - - - - - - - - - -';
+  const names = (ocr: string[]) => parseReceiptBody(ocr).lines.map((l) => [l.rawString, l.qty, l.unitPrice, l.lineTotal, l.vatClass]);
+
+  it('Zegin: quantity line above the item', () => {
+    const r = parseReceiptBody([H, '2 x 109,00', 'ПАК-СЛЕЕПИ АЦУА ЦАРЕ БАБИ   218,00 А', '1 x 64,00', 'ПАК-ЛИТТЛЕ АНГЕЛ РОСИЕ ОР    64,00 Б', sep,
+      'ПРОМЕТ ОД МАКЕДОНСКИ ПР.     0,00', 'ВКУПЕН ПРОМЕТ   282,00', 'Vrab:906166', 'СО КАРТИЧКА   282,00', '0003300   ДАТУМ 11-09-2026   14:13:14']);
+    expect(r.lines.map((l) => [l.rawString, l.qty, l.unitPrice, l.lineTotal])).toEqual([
+      ['ПАК-СЛЕЕПИ АЦУА ЦАРЕ БАБИ', 2, 109, 218],
+      ['ПАК-ЛИТТЛЕ АНГЕЛ РОСИЕ ОР', 1, 64, 64],
+    ]);
+    expect(r.total).toBe(282);
+    expect(r.purchasedAt).toBeDefined();
+  });
+
+  it('dm: name over two lines, total on its own line too', () => {
+    expect(names([H, 'ГОРСКА НЕГАЗИРАНА ВОДА 1Л    23,00 А', 'БЕБИЛОВЕ ПЕЛ. Г.5+', '11-18КГ 34ПАР          399,00 Б', sep])).toEqual([
+      ['ГОРСКА НЕГАЗИРАНА ВОДА 1Л', 1, 23, 23, VatClassEnum.Standard],
+      ['БЕБИЛОВЕ ПЕЛ. Г.5+ 11-18КГ 34ПАР', 1, 399, 399, VatClassEnum.Reduced5],
+    ]);
+    expect(names([H, 'ЕСЕНС ЛЕ ЧЕТКА/РУМЕНИЛО', 'ГЛИМЕ ИБ', '229,00 А', 'БАЛЕА УРЕА СТИК ЗА НЕГА', '50Г     245,00 А', sep])).toEqual([
+      ['ЕСЕНС ЛЕ ЧЕТКА/РУМЕНИЛО ГЛИМЕ ИБ', 1, 229, 229, VatClassEnum.Standard],
+      ['БАЛЕА УРЕА СТИК ЗА НЕГА 50Г', 1, 245, 245, VatClassEnum.Standard],
+    ]);
+  });
+
+  it('KAM: weighed goods and quantities, total rounded to the denar', () => {
+    const r = parseReceiptBody([H, '0,784 x 75,00', 'КРАСТАВИЦА      58,80 Б', 'ПИПЕРКА ЦРВЕНА      0,314 x 95,00', 'КАПИЈА     29,83 Б',
+      'МАЈОНЕЗ ТОМИ ДОЈПАК 380ГР   149,00 В', 'ТЕСТЕНИНИ ФУСИЛИ РЕГИА', '500Г СПИРАЛИ    44,00 Б', 'СУНЃЕР ЗА САДОВИ АНТЕСТО', '10/1     45,00 А',
+      '0,218 x 129,00', 'ДОМАТ РОЗЕ     28,12 Б', 'ЈОГУРТ ИМБ 2.8% 250ГР    25,00 Б', 'ЈОГУРТ ИМБ 2.8%       5 x 25,00', '250ГР    125,00 Б',
+      'КЕСИ ЗА СЕНДВИЧИ КАЗАКАМ', '100/1     35,00 А', 'СОС ЛУТ ЧИЛИ ГУРМАН 250Г    75,00 Б', 'МЛЕКО КОНДЕНЗ 7.5%     57,00 Б', 'МЛЕКО КОНДЕНЗ 7.5%     57,00 Б',
+      'МАЛИНА ЗАМРЗНАТА КАНЧЕ', '250ГР САНИ Ф    129,00 Б', 'ГУМЕНИ БОН.ОВОШНО ПОЛ. И', 'ЈОГУРТ ШТОРК90Г    52,00 В', sep, 'ВКУПЕН ПРОМЕТ   910,00']);
+    expect(r.lines).toHaveLength(14);
+    expect(r.lines[0]).toMatchObject({ rawString: 'КРАСТАВИЦА', qty: 0.784, unitPrice: 75, lineTotal: 58.8 });
+    expect(r.lines[1]).toMatchObject({ rawString: 'ПИПЕРКА ЦРВЕНА КАПИЈА', qty: 0.314, unitPrice: 95, lineTotal: 29.83 });
+    expect(r.lines[7]).toMatchObject({ rawString: 'ЈОГУРТ ИМБ 2.8% 250ГР', qty: 5, unitPrice: 25, lineTotal: 125 });
+    const sum = r.lines.reduce((s, l) => s + l.lineTotal, 0);
+    expect(Math.abs(sum - (r.total as number))).toBeLessThanOrEqual(0.5);
+  });
+
+  it('Vero: 8-digit SKU line, "ДАТУМ ... ЧАС ..."', () => {
+    const r = parseReceiptBody(['[101-578230]', 'ДДВ БРОЈ: МК4030996253296', '25768671          1 x 65,00', 'ШВЕПС ЗЕРО ТОНИК 1Л     65,00 А',
+      '06101022          1 x 59,00', 'ЈОГУРТ КРИ КРИ ГРЧКИ    59,00 Б', sep, '[101-578230] Поени+:40', 'ВКУПЕН ПРОМЕТ   124,00', '0467808  ДАТУМ 21-10-2026 ЧАС 18:42:38']);
+    expect(r.lines).toEqual([
+      { chainSku: '25768671', rawString: 'ШВЕПС ЗЕРО ТОНИК 1Л', qty: 1, unitPrice: 65, lineTotal: 65, vatClass: VatClassEnum.Standard },
+      { chainSku: '06101022', rawString: 'ЈОГУРТ КРИ КРИ ГРЧКИ', qty: 1, unitPrice: 59, lineTotal: 59, vatClass: VatClassEnum.Reduced5 },
+    ]);
+    expect(r.purchasedAt).toBeDefined();
+  });
+});

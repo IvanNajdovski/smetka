@@ -1,6 +1,6 @@
 """Split bad gold groups (2026-09-30): for each gold product whose members
 mix brand families, sizes or departments, have a cross-chain price spread
-above 2x, or form a catch-all bucket of 7+ rows, keep the majority part
+above 2x, or form a catch-all bucket (7+ rows, over two per chain), keep the majority part
 (single packs preferred) and unlink the rest so the next sync re-matches
 them. Dry run writes data/logs/split_bad_gold_groups_dryrun.json.
 
@@ -12,7 +12,15 @@ from pathlib import Path
 import db
 
 APPLY = "--apply" in sys.argv
+# a catch-all bucket: 7+ rows and more than two per chain on average. A
+# product sold at every chain has 7+ rows but one or two per chain (a
+# short-dated copy, a reworded duplicate), so the row count alone split the
+# most widely sold products every morning
 BIG = 7
+
+
+def is_bucket(ms) -> bool:
+    return len(ms) >= BIG and len(ms) > 2 * len({m[7] for m in ms})
 import re
 MULTI = re.compile(r"\d+\s?\+\s?\d+|гратис|gratis|\*\s?\d|(?<![\d/])[2-9]\s?/\s?1(?!\d)|(?<!\w)(сет|set)(?!\w)|(?<!\d)[2-9]\s?[xхXХ]\s?\d{2,3}(?!\d)|[xх]\s?\d+\s?(г|гр|мл|л|g|ml)", re.I)
 with db.connect() as c:
@@ -59,7 +67,7 @@ with db.connect() as c:
         if len({m[5] for m in ms}) > 1: why.append("category")
         ps = [m[6] for m in ms if m[6]]
         if len(ps) >= 2 and max(ps) / min(ps) > 2: why.append("price")
-        if len(ms) >= BIG: why.append("big")
+        if is_bucket(ms): why.append("big")
         if not why: continue
         keep = ms
         for idx in (3, 4, 5):
@@ -80,7 +88,7 @@ with db.connect() as c:
         if len(ps) >= 2:
             med = statistics.median(ps)
             keep = [m for m in keep if not m[6] or med / 1.8 <= float(m[6]) <= med * 1.8]
-        if "big" in why and len(keep) >= BIG:
+        if "big" in why and is_bucket(keep):
             # a catch-all bucket: nothing is trustworthy, keep only the first-linked row
             keep = keep[:1]
         if not keep: keep = ms[:1]

@@ -56,8 +56,19 @@ const CHAIN_SKU_RE = /^([A-Za-zА-Яа-я])(\d{7})\s+([\d.,]+)\s*[xXхХ]\s*([\d
 const LINE_TOTAL_RE = /^(.+?)\s+([\d.,]+)\s+([A-Za-zА-Яа-я])\s*$/;
 // matched against normalizeMarkerText(line), so only Cyrillic forms are
 // needed here; \s* because OCR often drops or doubles the space
+// Spar: "<name start>   2 x 25,00" (quantity and unit price after the name)
+const QTY_TAIL_RE = /^(.*?\S)\s+(\d+(?:[.,]\d+)?)\s*[xXхХ]\s*([\d.,]+)\s*$/;
+// KAM/Zegin: "0,574 x 55,00" or "2 x 109,00" alone above the item
+const QTY_ONLY_RE = /^(\d+(?:[.,]\d+)?)\s*[xXхХ]\s*([\d.,]+)$/;
+// Vero: "25768671   1 x 65,00" (an 8-digit code, leading zeros kept)
+const DIGIT_SKU_RE = /^(\d{6,13})\s+(\d+(?:[.,]\d+)?)\s*[xXхХ]\s*([\d.,]+)$/;
+// dm, when OCR splits the total off a wrapped name: "229,00 А"
+const TOTAL_ONLY_RE = /^([\d.,]+)\s+([A-Za-zА-Яа-я])$/;
+const SEPARATOR_RE = /^[-=_.\s]{5,}$/;
+const HEADER_END_RE = /ДДВ\s*БРОЈ/;
 const TOTAL_RE = /ВКУПЕН\s*ПРОМЕТ[^\d]*([\d.,]+)/;
-const DATE_RE = /ДАТУМ\s*(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/;
+// Vero prints "ДАТУМ 21-10-2026 ЧАС 18:42:38"
+const DATE_RE = /ДАТУМ\s*(\d{2})-(\d{2})-(\d{4})\s+(?:ЧАС\s*)?(\d{2}):(\d{2}):(\d{2})/;
 
 /**
  * Latin -> Cyrillic look-alikes, applied (after uppercasing) only to the
@@ -207,17 +218,31 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
   let total: number | undefined;
   let purchasedAt: Date | undefined;
 
-  for (let i = 0; i < ocrLines.length; i++) {
-    const line = ocrLines[i];
+  // Item layouts seen on real receipts (2026-10-24):
+  //   Spar   name wrapped over two lines, "<tail>  59,00 Б"; a quantity ends
+  //          the first name line: "КРОФНИ СО ШЕЌЕР   2 x 25,00"
+  //   KAM    "0,574 x 55,00" above "ЛИМОН  31,57 Б" (weighed), or the Spar way
+  //   Zegin  "2 x 109,00" above "ПАК-СЛЕЕПИ АЦУА ЦАРЕ БАБИ  218,00 А"
+  //   Vero   "25768671   1 x 65,00" (SKU) above "ШВЕПС ЗЕРО ТОНИК 1Л  65,00 А"
+  //   dm     name over two lines; OCR may leave the total alone: "229,00 А"
+  // Items start after the "ДДВ БРОЈ" header line; a pending quantity/SKU and
+  // up to three name lines are collected until a line closes the item with
+  // "<price> <VAT letter>". A separator line ends the item section.
+  let inItems = !ocrLines.some((l) => HEADER_END_RE.test(normalizeMarkerText(l)));
+  let done = false;
+  let pending: { chainSku?: string; qty: number; unitPrice: number } | undefined;
+  let names: string[] = [];
 
+  for (const rawLine of ocrLines) {
+    const line = rawLine.trim();
     const markerLine = normalizeMarkerText(line);
 
     const totalMatch = TOTAL_RE.exec(markerLine);
     if (totalMatch) {
       total = parseMkNumber(totalMatch[1]) ?? undefined;
+      done = true;
       continue;
     }
-
     const dateMatch = DATE_RE.exec(markerLine);
     if (dateMatch) {
       const [dd, mm, yyyy, hh, min, ss] = dateMatch.slice(1).map(Number);
@@ -225,30 +250,76 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
       purchasedAt = zonedWallTimeToDate(yyyy, mm, dd, hh, min, ss);
       continue;
     }
+    if (!inItems) {
+      if (HEADER_END_RE.test(markerLine)) {
+        inItems = true;
+      }
+      continue;
+    }
+    if (done || !line) {
+      continue;
+    }
+    if (SEPARATOR_RE.test(line)) {
+      if (lines.length > 0 || names.length > 0 || pending) {
+        done = true;
+      }
+      continue;
+    }
 
-    const skuMatch = CHAIN_SKU_RE.exec(line);
-    const nextLine = ocrLines[i + 1];
-    if (skuMatch && nextLine) {
-      const totalMatch2 = LINE_TOTAL_RE.exec(nextLine);
-      if (totalMatch2) {
-        const [, letter, digits, qtyRaw, unitPriceRaw] = skuMatch;
-        const [, rawString, lineTotalRaw, vatLetter] = totalMatch2;
-        const qty = parseMkNumber(qtyRaw);
-        const unitPrice = parseMkNumber(unitPriceRaw);
-        const lineTotal = parseMkNumber(lineTotalRaw);
-        const vatClass = normalizeVatLetter(vatLetter);
-        if (qty !== null && unitPrice !== null && lineTotal !== null && vatClass) {
+    const letterSku = CHAIN_SKU_RE.exec(line);
+    const digitSku = letterSku ? null : DIGIT_SKU_RE.exec(line);
+    const qtyOnly = letterSku || digitSku ? null : QTY_ONLY_RE.exec(line);
+    if (letterSku || digitSku || qtyOnly) {
+      const [qtyRaw, unitRaw] = letterSku
+        ? [letterSku[3], letterSku[4]]
+        : digitSku
+          ? [digitSku[2], digitSku[3]]
+          : [qtyOnly![1], qtyOnly![2]];
+      const qty = parseMkNumber(qtyRaw);
+      const unitPrice = parseMkNumber(unitRaw);
+      if (qty !== null && unitPrice !== null) {
+        const chainSku = letterSku ? `${letterSku[1]}${letterSku[2]}` : digitSku ? digitSku[1] : undefined;
+        pending = { chainSku, qty, unitPrice };
+      }
+      continue;
+    }
+
+    const itemMatch = LINE_TOTAL_RE.exec(line) ?? TOTAL_ONLY_RE.exec(line);
+    const isTotalOnly = !LINE_TOTAL_RE.test(line) && !!itemMatch;
+    if (itemMatch) {
+      const vatClass = normalizeVatLetter(isTotalOnly ? itemMatch[2] : itemMatch[3]);
+      const lineTotal = parseMkNumber(isTotalOnly ? itemMatch[1] : itemMatch[2]);
+      if (vatClass && lineTotal !== null) {
+        const nameParts = isTotalOnly ? names : [...names, itemMatch[1].trim()];
+        const rawString = nameParts.join(' ').replace(/\s+/g, ' ').trim();
+        if (rawString) {
           lines.push({
-            chainSku: `${letter}${digits}`,
-            rawString: rawString.trim(),
-            qty,
-            unitPrice,
+            ...(pending?.chainSku ? { chainSku: pending.chainSku } : {}),
+            rawString,
+            qty: pending?.qty ?? 1,
+            unitPrice: pending?.unitPrice ?? lineTotal,
             lineTotal,
             vatClass,
           });
-          i++; // consumed the paired line too
         }
+        pending = undefined;
+        names = [];
+        continue;
       }
+    }
+
+    // a name line; a quantity may end it ("КРОФНИ СО ШЕЌЕР   2 x 25,00")
+    if (/[A-Za-zА-Яа-яЃЌЉЊЏЅЈѓќљњџѕј]/.test(line) && !line.includes(':')) {
+      const tail = QTY_TAIL_RE.exec(line);
+      const qty = tail ? parseMkNumber(tail[2]) : null;
+      const unitPrice = tail ? parseMkNumber(tail[3]) : null;
+      if (tail && qty !== null && unitPrice !== null) {
+        pending = { ...pending, qty, unitPrice };
+        names.push(tail[1].trim());
+      } else {
+        names.push(line);
+      }
+      names = names.slice(-3);
     }
   }
 

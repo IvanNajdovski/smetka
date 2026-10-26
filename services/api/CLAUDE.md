@@ -127,8 +127,8 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 `GET /receipts/spending`, `GET /receipts/:id` — all scoped to the caller.
 
 - The phone sends raw OCR lines and QR text; all parsing is server-side in
-  `receipt-parser.helpers.ts`, so it lives in one place. **Not yet verified
-  against a real receipt**; it's built from `docs/receipt-format.md`.
+  `receipt-parser.helpers.ts`, so it lives in one place. It's tested on
+  real receipts from Spar, Zegin, dm, KAM and Vero (`receipt-parser.spec.ts`).
 - The parser tolerates a Latin-only OCR: `normalizeMarkerText()` maps Latin
   look-alikes to Cyrillic on a copy of each line before matching
   `ВКУПЕН ПРОМЕТ`/`ДАТУМ`; `normalizeVatLetter()` maps VAT-letter
@@ -138,11 +138,40 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
   retake); another user's is a 409. `parseStatus` is `ok` only when line
-  totals add up to the total. VAT is derived from line VAT classes.
+  totals add up to the total within 0.5 ден (KAM rounds the total to the
+  whole denar). VAT is derived from line VAT classes.
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
-  exact `(chainId, rawString)` (learning the SKU back onto the row), then to
-  gold via `silverProductsGoldProduct`. No fuzzy matching in the request
-  path; an unmatched line keeps `goldProductId: null`.
+  exact `(chainId, rawString)` (learning the SKU back onto the row), then by
+  a script-blind key (`receipt-match-key.helpers.ts`: Spar prints Cyrillic
+  receipts but publishes a Latin-typed price list) when exactly one listing
+  of the chain matches, then by a strict near match for small wording
+  changes (`receipt-near-match.helpers.ts`: word stems of 5 letters must
+  match both ways, numbers must be identical, one winner only; КРОФНИ vs
+  KROFNA), then by a cut-off name (`matchByPrefixAndPrice`: listings
+  whose key starts with the receipt's, kept only if their price on the
+  latest archived day up to 14 days before the purchase, at the receipt's
+  store when known, equals the unit price; one left only), then to gold via `silverProductsGoldProduct`. No model calls in
+  the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
+  an expression index if receipts get slow.
+- Item layouts the parser reads (items start after `ДДВ БРОЈ`, end at a
+  dashed separator or `ВКУПЕН ПРОМЕТ`). A line with a price and a VAT letter
+  closes an item; the name is that line's text plus up to 3 name lines above:
+  - Spar: no SKU; a quantity can end the name's first line
+    (`КРОФНИ СО ШЕЌЕР   2 x 25,00`), else one unit.
+  - KAM/Zegin: a standalone `0,574 x 55,00` line above the name (weighed
+    goods, multiples).
+  - Vero: `25768671   1 x 65,00` above the name (8-digit SKU, kept as
+    `chainSku`); date line is `ДАТУМ 21-10-2026 ЧАС 18:42:38`.
+  - dm: two-line names, and the price can sit on its own line (`229,00 А`).
+- What matches: Spar's receipt text is usually its price-list text in
+  Cyrillic (key match), and the near match covers small wording changes;
+  all 14 real Spar lines resolve. KAM's 18 real lines: 16 resolve, and the
+  other 2 aren't in its price list in that wording. Vero prints names cut
+  to about 20 characters and its price list has no SKUs; the cut-name pass
+  brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
+  Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
+  prices, so this pass needs daily ingest to work well.
+  Zegin and dm have no promoted silver yet.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,

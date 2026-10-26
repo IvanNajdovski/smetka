@@ -345,6 +345,13 @@ and `build_catalog.build_canonical_name()`.
   aren't staged (an unused brand is harmless; a bad alias isn't).
 - `silver_offline.py export|import` builds staging rows from a Claude cloud
   session instead of an API; instructions in `docs/tasks/silver-offline.md`.
+  The alias cache normally wins over the session's brand; a generic word
+  cached as an alias (ЕЛКА on Christmas trees, КИНДЕР on socks) then
+  brands the wrong rows. `import --answers-win` lets the session's answer
+  win where the two disagree and logs every override to
+  `data/logs/silver_offline_overrides_<chain>_<file>.json`. Read the log:
+  sessions also invent duplicates of existing brands (Коро Чај, Штарк, Шар);
+  pass those cached brands with `--keep-cache NAME` and re-run.
 - `audit_silver_products.py grounding|categories|summary` checks existing
   rows. Comparing only the brand to the raw string is useless; compare the
   full `canonical_name`. FKs from `price_observations` and the gold link
@@ -489,6 +496,18 @@ independent runs, act on agreement) before moving categories or merging.
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;
 b13 flags non-spelling aliases used across 3+ brands.
+
+## Product data (Open Food Facts)
+
+`import_open_food_facts.py` matches every barcode we hold (silver, staging,
+`price_observations`) against Open Food Facts' nightly Parquet export,
+downloaded by hand to the gitignored `data/openfoodfacts/food.parquet`
+(~8 GB; DuckDB reads it in seconds), and upserts `product_data`
+(source `open_food_facts`): nutrients per 100 g, NOVA, Nutri-Score,
+allergens, ingredients, front-photo URL. Use the export, not the API: the API
+allows 15 product reads a minute and answers 429 above that (a 59-barcode
+API test lost 34 to 429s). Data is ODbL and photos CC BY-SA, so the app must
+credit Open Food Facts where it shows them.
 
 ## Images
 

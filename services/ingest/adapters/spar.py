@@ -68,27 +68,71 @@ knowing about if a future run shows a similar small error cluster
 concentrated on one store's higher page numbers.
 """
 
+import re
+
 import httpx
 
 API = "https://api.prod.spar.mk/api"
 PER_PAGE = 500
 
 
+# Store names are Latin-typed Macedonian with YUSCII stand-ins ("SPAR M.1
+# [tip Centar", "Ko~ani", "Taftalixe", "Sewak"); the city field is plain
+# ASCII ("Kocani"). Both become Cyrillic for the stores table, like every
+# other chain's; "SPAR M.<n>" stays as Spar's own label.
+_STORE_LETTERS = {
+    "[": "Ш", "{": "ш", "^": "Ч", "~": "ч", "@": "Ж", "`": "ж", "]": "Ќ", "}": "ќ", "|": "Ѓ", "\\": "ѓ",
+    "x": "џ", "w": "њ", "q": "љ", "y": "ј",
+    "a": "а", "b": "б", "c": "ц", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х", "i": "и", "j": "ј",
+    "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "r": "р", "s": "с", "t": "т", "u": "у",
+    "v": "в", "z": "з",
+}
+_SPAR_CITIES = {
+    "Berovo": "Берово", "Bitola": "Битола", "Bosilovo": "Босилово", "Dabile": "Дабиле", "Delcevo": "Делчево",
+    "Gevgelija": "Гевгелија", "Kamenica": "Македонска Каменица", "Kavadarci": "Кавадарци", "Kocani": "Кочани",
+    "Kumanovo": "Куманово", "Negotino": "Неготино", "Pehcevo": "Пехчево", "Probistip": "Пробиштип",
+    "Radovis": "Радовиш", "Rusinovo": "Русиново", "Skopje": "Скопје", "Stip": "Штип", "Struga": "Струга",
+    "Strumica": "Струмица", "Tetovo": "Тетово", "Veles": "Велес", "Zrnovci": "Зрновци",
+}
+
+
+def _cyrillic_store_name(name: str) -> str:
+    m = re.match(r"(SPAR M\.\d+)\s*(.*)", name.strip())
+    label, rest = (m.group(1), m.group(2)) if m else ("", name.strip())
+
+    def word(w: str) -> str:
+        lower = w.isupper() and len(w) > 1  # "TETOVO", "VELES" -> title case
+        out = []
+        for ch in w:
+            cy = _STORE_LETTERS.get(ch) or _STORE_LETTERS.get(ch.lower())
+            if cy is None:
+                out.append(ch)
+            elif ch in _STORE_LETTERS or not ch.isalpha():
+                out.append(cy)
+            else:
+                out.append(cy.upper())
+        s = "".join(out)
+        return s[:1] + s[1:].lower() if lower else s
+
+    rest = " ".join(word(w) for w in rest.split())
+    return f"{label} {rest}".strip()
+
+
 def list_stores(client: httpx.Client) -> list[dict]:
     """id/name/city straight from the API — no HTML scraping, no address
     (this platform doesn't expose street addresses any more than
-    kipper.py/stokomak.py's platforms do). `name` is YUSCII-encoded, same
-    as every raw_string this adapter's targets eventually parse — decode in
-    parsers/spar.py at parse time, not here."""
+    kipper.py/stokomak.py's platforms do). Names and cities are turned into
+    Cyrillic here (_cyrillic_store_name, _SPAR_CITIES); product names are
+    decoded in parsers/spar.py at parse time."""
     resp = client.get(f"{API}/pricelists-web")
     resp.raise_for_status()
     stores = resp.json()["data"]
     return [
         {
             "external_id": str(s["id"]),
-            "name": s["name"],
-            "city": s["city"] or "",
-            "address": s["name"],  # no separate street address on this platform
+            "name": _cyrillic_store_name(s["name"]),
+            "city": _SPAR_CITIES.get((s["city"] or "").strip().title(), (s["city"] or "").strip()),
+            "address": _cyrillic_store_name(s["name"]),  # no separate street address on this platform
         }
         for s in stores
         if s.get("active")

@@ -2,8 +2,13 @@
 
 Status: planned (2026-10-19). Tables built 2026-10-21 (migration 0044):
 `gold_product_barcodes` (several barcodes per gold product, one product per
-barcode) and `product_data` (per barcode and source); both empty, no
-importer yet. Update this file as
+barcode) and `product_data` (per barcode and source).
+Barcodes: Montenegro prints one on ~97% of its listings; they land in
+`price_observations.barcode` (migration 0045) and silver `barcode`.
+`product_data`: `import_open_food_facts.py` fills it from Open Food Facts'
+bulk Parquet export (3,630 of 19,109 barcodes, 2026-10-23; best for
+HR/imported brands, ~12% of MK 531 codes). `gold_product_barcodes` is still
+empty. Update this file as
 steps land; delete a step's detail once it's done and documented in the
 module's `CLAUDE.md`.
 
@@ -119,6 +124,9 @@ Two layers, because nutrient data will stay partial:
    category (high-sugar vs plain yogurt) using our own score computed from
    stored nutrients (Nutri-Score-style), versioned so formula changes never
    mix old and new scores.
+
+Per-product suggestions built on this score (healthier or cheaper
+alternatives to what a user buys): `docs/healthier-alternatives.md`.
 
 ## Open questions
 

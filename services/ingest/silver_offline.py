@@ -98,7 +98,8 @@ def _load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in open(path) if line.strip()]
 
 
-def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool) -> None:
+def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool, answers_win: bool = False,
+                   keep_cache: frozenset[str] = frozenset()) -> None:
     names = {r["id"]: r["raw"] for r in _load_jsonl(names_path)}
     answers = {a["id"]: a for a in _load_jsonl(answers_path)}
     missing = [i for i in names if i not in answers]
@@ -106,7 +107,8 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
     print(f"{len(names)} names, {len(answers)} answers, {len(missing)} unanswered, {len(unknown)} unknown ids")
 
     stats = {"inserted": 0, "brand_cache": 0, "brand_existing": 0, "brand_new": 0, "not_a_brand": 0,
-             "bad_brand_id": 0, "no_category": 0, "bad_category_id": 0, "failed": 0}
+             "bad_brand_id": 0, "no_category": 0, "bad_category_id": 0, "failed": 0, "answer_over_cache": 0}
+    overrides: list[dict] = []
     with db.connect(PROVIDER) as conn:
         chain_id = str(conn.execute("select id from chains where slug = %s", (chain,)).fetchone()[0])
         parent = {str(cid): (str(pid) if pid else None) for cid, pid in conn.execute("select id, parent_id from categories")}
@@ -120,6 +122,17 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
             try:
                 brand_raw = (a.get("brand_raw") or "").strip() or None
                 brand_id = known_brand_id(conn, brand_raw, staging=True) if brand_raw else None
+                # --answers-win: the session judged the product with the whole
+                # brand list in front of it; the cache only knows the word. A
+                # generic word cached as an alias (ЕЛКА, ЕЛЕН) loses to the
+                # session's "not a brand" or its own pick, logged for review.
+                cached_name = conn.execute("select canonical_name from brands where id = %s", (brand_id,)).fetchone()[0] if brand_id else None
+                if brand_id and answers_win and cached_name not in keep_cache and (a.get("not_a_brand") or a.get("new_brand")
+                                                 or (a.get("existing_brand_id") and a["existing_brand_id"] != str(brand_id))):
+                    overrides.append({"raw": raw, "cache": str(brand_id), "answer": {k: a.get(k) for k in
+                                      ("existing_brand_id", "new_brand", "not_a_brand")}})
+                    stats["answer_over_cache"] += 1
+                    brand_id = None
                 if brand_id:
                     stats["brand_cache"] += 1
                 elif brand_raw and not a.get("not_a_brand"):
@@ -179,6 +192,10 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
         if not apply:
             conn.rollback()
     print(json.dumps(stats, indent=1))
+    if overrides:
+        log = Path(__file__).resolve().parents[2] / "data" / "logs" / f"silver_offline_overrides_{chain}_{answers_path.stem}.json"
+        log.write_text(json.dumps(overrides, ensure_ascii=False, indent=1))
+        print(f"{len(overrides)} cache brands overruled by the answers -> {log}")
     print("applied to silver_products_staging" if apply else "dry run, rolled back (pass --apply to write)")
 
 
@@ -195,8 +212,12 @@ if __name__ == "__main__":
     i.add_argument("--names", required=True, type=Path)
     i.add_argument("--answers", required=True, type=Path)
     i.add_argument("--apply", action="store_true")
+    i.add_argument("--answers-win", action="store_true",
+                   help="the session's brand answer beats the alias cache where they disagree (logged)")
+    i.add_argument("--keep-cache", action="append", default=[],
+                   help="with --answers-win: a cached brand (canonical name) that still wins (repeatable)")
     args = p.parse_args()
     if args.cmd == "export":
         export(args.chain, args.out, args.sample, args.seed)
     else:
-        import_answers(args.chain, args.names, args.answers, args.apply)
+        import_answers(args.chain, args.names, args.answers, args.apply, args.answers_win, frozenset(args.keep_cache))

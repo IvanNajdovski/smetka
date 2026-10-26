@@ -14,7 +14,7 @@ import type {
   ISpendingSummary,
 } from '@smetka/shared-types';
 import type { TListReceiptsQuery, TUploadReceiptInput } from '@smetka/validation';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -22,6 +22,7 @@ import {
   chains,
   fiscalDevices,
   goldProducts,
+  priceObservations,
   receiptLines,
   receipts,
   silverProducts,
@@ -37,6 +38,8 @@ import {
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
+import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
+import { isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -56,11 +59,18 @@ function deriveLineVat(lineTotal: number, vatClass: VatClassEnum): number {
   return lineTotal - lineTotal / (1 + rate);
 }
 
-// small absolute tolerance for OCR rounding noise, not a real accounting
-// discrepancy — anything bigger is a genuine total_mismatch
-const TOTAL_TOLERANCE = 0.02;
+// KAM rounds the receipt total to the whole denar (lines 909,75 -> total
+// 910,00; 220,16 -> 220,00), so allow half a denar; anything bigger is a
+// genuine total_mismatch
+const TOTAL_TOLERANCE = 0.5;
 
 // how many months / products GET /receipts/spending returns
+// cut-name match (matchByPrefixAndPrice): the shortest key worth trying, how
+// many listings may start with it, and how far back a price still counts
+// (the archive can lag the receipt by days)
+const PREFIX_MIN_KEY = 10;
+const PREFIX_MAX_CANDIDATES = 20;
+const PRICE_LOOKBACK_DAYS = 14;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
 
@@ -119,7 +129,10 @@ export class ReceiptsService {
       .innerJoin(stores, eq(stores.id, fiscalDevices.storeId))
       .where(eq(fiscalDevices.serial, qr.deviceSerial));
 
-    const resolvedLines = await this.resolveLines(body.lines, device?.chainId, userId);
+    const resolvedLines = await this.resolveLines(body.lines, device?.chainId, userId, {
+      storeId: device?.storeId ?? undefined,
+      purchasedAt: body.purchasedAt ?? new Date(),
+    });
 
     const total = body.total ?? sum(resolvedLines.map((l) => l.lineTotal));
     const vatTotal = sum(resolvedLines.map((l) => deriveLineVat(l.lineTotal, l.vatClass)));
@@ -352,6 +365,7 @@ export class ReceiptsService {
     lines: IParsedReceiptLine[],
     chainId: string | undefined,
     userId: string,
+    at: { storeId?: string; purchasedAt: Date },
   ): Promise<(IParsedReceiptLine & { goldProductId?: string })[]> {
     if (!chainId) {
       return lines.map((line) => ({ ...line }));
@@ -408,6 +422,60 @@ export class ReceiptsService {
         }
       }
 
+      if (!silverProductId) {
+        // same name in another script (Spar: Cyrillic receipt, Latin-typed
+        // price list); used only when exactly one listing of the chain matches
+        const key = receiptMatchKey(line.rawString);
+        if (key.length >= 6) {
+          const byKey = await this.db
+            .select({ id: silverProducts.id })
+            .from(silverProducts)
+            .where(
+              and(
+                eq(silverProducts.chainId, chainId),
+                sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g') = ${key}`,
+              ),
+            )
+            .limit(2);
+          if (byKey.length === 1) {
+            silverProductId = byKey[0].id;
+          }
+        }
+      }
+
+      if (!silverProductId) {
+        // near match for small wording changes (КРОФНИ vs KROFNA); the SQL
+        // shortlist needs the longest word's stem and every number
+        const tokens = nearMatchTokens(line.rawString);
+        const stem = shortlistStem(tokens);
+        if (stem && stem.length >= 4) {
+          const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+          const candidates = await this.db
+            .select({ id: silverProducts.id, rawString: silverProducts.rawString })
+            .from(silverProducts)
+            .where(
+              and(
+                eq(silverProducts.chainId, chainId),
+                sql`${normalized} like ${`%${stem}%`}`,
+                ...[...tokens.numbers].map((n) => sql`${normalized} like ${`%${n}%`}`),
+              ),
+            )
+            .limit(50);
+          const hits = candidates.filter((c) => isNearMatch(tokens, nearMatchTokens(c.rawString)));
+          if (hits.length === 1) {
+            silverProductId = hits[0].id;
+          }
+        }
+      }
+
+      if (!silverProductId) {
+        // a name the register cut short (Vero prints ~20 characters: "ВИНО
+        // СТОБИ АНТИГОНА" = white, rosé or red): listings starting with it,
+        // narrowed to the ones priced at what the receipt shows on the
+        // receipt date; used only when exactly one is left
+        silverProductId = await this.matchByPrefixAndPrice(line, chainId, at);
+      }
+
       let goldProductId: string | undefined;
       if (silverProductId) {
         const [link] = await this.db
@@ -420,6 +488,51 @@ export class ReceiptsService {
       resolved.push({ ...line, goldProductId });
     }
     return resolved;
+  }
+
+  private async matchByPrefixAndPrice(
+    line: IParsedReceiptLine,
+    chainId: string,
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<string | undefined> {
+    const key = receiptMatchKey(line.rawString);
+    if (key.length < PREFIX_MIN_KEY) {
+      return undefined;
+    }
+    const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+    const candidates = await this.db
+      .select({ id: silverProducts.id })
+      .from(silverProducts)
+      .where(and(eq(silverProducts.chainId, chainId), sql`${normalized} like ${`${key}%`}`))
+      .limit(PREFIX_MAX_CANDIDATES + 1);
+    if (candidates.length === 0 || candidates.length > PREFIX_MAX_CANDIDATES) {
+      return undefined;
+    }
+    // each candidate's prices on its latest archived day up to the purchase
+    // (at the receipt's store when known, else any store of the chain)
+    const since = new Date(at.purchasedAt.getTime() - PRICE_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
+    const store = at.storeId ? sql`and p2.store_id = ${at.storeId}` : sql``;
+    const storeOuter = at.storeId ? eq(priceObservations.storeId, at.storeId) : undefined;
+    const hits = await this.db
+      .selectDistinct({ id: priceObservations.silverProductId })
+      .from(priceObservations)
+      .where(
+        and(
+          inArray(
+            priceObservations.silverProductId,
+            candidates.map((c) => c.id),
+          ),
+          storeOuter,
+          eq(priceObservations.price, line.unitPrice.toFixed(2)),
+          sql`${priceObservations.observedOn} = (
+            select max(p2.observed_on) from price_observations p2
+            where p2.silver_product_id = ${priceObservations.silverProductId} ${store}
+              and p2.observed_on <= ${at.purchasedAt.toISOString()}::timestamptz
+              and p2.observed_on > ${since.toISOString()}::timestamptz)`,
+        ),
+      )
+      .limit(2);
+    return hits.length === 1 ? (hits[0].id ?? undefined) : undefined;
   }
 
   private async recomputeStats(
