@@ -465,7 +465,10 @@ Every merge goes through deterministic guards, whatever the model said:
 - **`split_bad_gold_groups.py` must follow the merge rules**: it compares
   departments (not subcategories) and lets any sizeless listing sit beside
   1 kg. When it used subcategories it unlinked 2,496 of one day's
-  department-level merges; change both together.
+  department-level merges; change both together. Its catch-all rule
+  (`is_bucket()`: 7+ rows and more than two per chain) is table-tested in
+  `tests/test_split_bad_gold_groups.py`; a plain row count split products
+  sold at every chain each morning.
 - **Category after a merge**: `recompute_gold_attributes()` takes the
   members' most common category (ties keep the current one); brand still
   needs every member to agree.
