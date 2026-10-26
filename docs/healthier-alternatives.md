@@ -23,8 +23,8 @@ products, but only we know what this user puts in their basket.
 | … with a Nutri-Score grade | 1,408 (NOVA group: 1,310) |
 | Gold products with any health data | **0** |
 
-Barcodes reach gold only through member listings, and Montenegro is still in
-`GOLD_HOLD_CHAINS`. `gold_product_barcodes` (migration 0044) exists but is
+Barcodes reach gold only through member listings; Montenegro was released to
+gold on 2026-10-26, so its barcodes arrive as the daily sync matches it. `gold_product_barcodes` (migration 0044) exists but is
 empty. One barcode on one Montenegro listing would cover that gold product
 at every chain.
 
