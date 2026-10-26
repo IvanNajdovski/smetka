@@ -274,8 +274,10 @@ def b09_unused_brands(conn):
 
 @check("b10_brand_names", "brands", "brand canonical_name isn't Cyrillic, or canonical_name_en missing", needs=("brands",))
 def b10_brand_names(conn):
+    # a name with no letters ("48" hand cream, "505" sweets) has no script to check
     rows = [r for r in _rows(conn, "select id, canonical_name, canonical_name_en from brands order by canonical_name")
-            if not _is_cyrillic(r["canonical_name"]) or not (r["canonical_name_en"] or "").strip()]
+            if (not _is_cyrillic(r["canonical_name"]) and (_CYR.search(r["canonical_name"] or "") or _LAT.search(r["canonical_name"] or "")))
+            or not (r["canonical_name_en"] or "").strip()]
     return _result(rows)
 
 
