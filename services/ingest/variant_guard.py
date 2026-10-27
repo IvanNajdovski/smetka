@@ -121,6 +121,9 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # Swisslion Čoko Mališani vs the milk-and-cocoa wafer, both 180 g (user,
     # 2026-10-27)
     "biscuit-line": [("малишан", "malisan"), ("наполитанк", "еуровафел", "napolitank", "eurovafel")],
+    # Divella тарана 72 (pasta) vs палента vs кускус, all 500 g (user, 2026-10-27).
+    # Montenegro's "ТАРАНА КУС КУС" names two and conflicts with neither.
+    "milled-grain": [("палент", "palent"), ("тарана", "tarana"), ("кускус", "kuskus", "кус")],
     # Chupa Chups Surprise box vs XXL vs the plain lollipop (user, 2026-10-27)
     "lollipop-line": [("сапрајс", "saprajs", "surprise"), ("ххл", "xxl", "hhl"), ("мелоди", "melodi"),
                       ("крејзи", "krejzi", "crazy"), ("скелет", "skelet")],

@@ -310,6 +310,10 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("ЛИЖАВЧЕ ЧУПА ЧУПС САПРАЈС", "LIЖAVKA ЧUPA ЧUPS XXL", True),
     ("ЛИЖАЛЧИЊА ЧУПА ЧУПС САПРАЈС КУТИЈА", "ЛИЖАВЧЕ ЧУПА ЧУПС САПРАЈС", False),
     ("ЧУПА ЧУПС ХХЛ СО МАСТИКА", "LIЖAVKA ЧUPA ЧUPS XXL", False),
+    # Divella tarana (pasta) vs polenta (user, 2026-10-27)
+    ("ДИВЕЛА ТАРАНА 72 500 ГР.", "ДИВЕЛЛА ПAЛЕНТА 500 ГР", True),
+    ("ДИВЕЛА ТАРАНА 72 500 ГР.", "ДИВЕЛА ТАРАНА 72 МЕЛОНЕ 500ГР", False),
+    ("ДИВЕЛА ТАРАНА КУС КУС 500 ГР.", "KUSKUS DIVELA 500GR", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict
