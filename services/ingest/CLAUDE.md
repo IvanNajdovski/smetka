@@ -499,12 +499,13 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (34 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (35 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;
-b13 flags non-spelling aliases used across 3+ brands.
+b13 flags non-spelling aliases used across 3+ brands; p32 counts zero
+prices, which `parse.fix_zero_price()` turns into the regular price or drops.
 
 ## Product data (Open Food Facts)
 

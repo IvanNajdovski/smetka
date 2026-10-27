@@ -160,6 +160,20 @@ def upsert_batch(conn, rows: list[tuple], observed_on: date) -> None:
     conn.execute(_UPSERT_FROM_STAGING_SQL)
 
 
+def fix_zero_price(row: dict) -> dict | None:
+    """A price of 0 is never a real shelf price. Zito (one whole day,
+    2026-08-31) and Kipper print 0 with the real price as the regular price:
+    take that. With no regular price it's a freebie ("ТОРБА ... ГРАТИС"), a
+    deposit item or an unreadable row: drop it (2026-10-27: 17,686 such
+    rows pulled averages down and made chains look cheapest)."""
+    if row["price"] is None or row["price"] > 0:
+        return row
+    regular = row.get("regular_price")
+    if regular and regular > 0:
+        return {**row, "price": regular, "is_promo": False, "discount_pct": None}
+    return None
+
+
 def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
     manifest_path = MANIFESTS / f"{day.isoformat()}.json"
     if not manifest_path.exists():
@@ -200,6 +214,9 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
             rows, unavailable = parser(blob)
             total_unavailable += unavailable
             for row in rows:
+                row = fix_zero_price(row)
+                if row is None:
+                    continue
                 batch[(store_id, row["raw_string"])] = (
                     store_id,
                     row["raw_string"],
