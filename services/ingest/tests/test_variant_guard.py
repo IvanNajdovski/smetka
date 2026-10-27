@@ -289,6 +289,8 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     # yellow vs white goat cheese, Osogovo (user, 2026-10-27)
     ("КАШКАВАЛ ОСОГОВСКИ КОЗЈИ вакум", "КОЗЈО СИРЕЊЕ ОСОГОВСКО ВАКУМ", True),
     ("КАШКАВАЛ КОЗЈИ ОСОГОВО", "СИРЕЊЕ КОЗЈО ОСОГОВСКО ВАКУМ", True),
+    ("БУЧЕН КОЗЈАК КРАВЈИ КАШКАВАЛ КГ", "URDA KANTA 1KG BUЧEN KOZJAK", True),
+    ("УРДА 1 КГ. БУЧЕН КОЗЈАК", "URDA KANTA 1KG BUЧEN KOZJAK", False),
     # processed cheese and cheese-flavoured products stay together
     ("КАШКАВАЛ ТОПЕН/КРЕМ СИР ПРЕЗИД.140Г", "KREM SIREWE PREZIDENT 140GR KLASIK", False),
     ("ДВОПЕК КРАМБЛС ТОПЕН КАШКАВАЛ 70ГР", "КРАМБАЛС БРУСКЕТИ ТОПЕНО СИРЕЊЕ 70ГР", False),

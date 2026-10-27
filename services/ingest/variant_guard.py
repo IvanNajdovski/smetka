@@ -117,7 +117,9 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # yellow vs white cheese: Osogovo goat кашкавал vs козјо сирење (user,
     # 2026-10-27). A listing naming both ("сирење кашкавал") conflicts with
     # neither, as in every group.
-    "cheese-type": [("кашкавал", "kaskaval"), ("сирењ", "sirew", "siren")],
+    "cheese-type": [("кашкавал", "kaskaval"), ("сирењ", "sirew", "siren"),
+                    # Bučen Kozjak кашкавал vs урда (user, 2026-10-27)
+                    ("урда", "urda")],
     # Swisslion Čoko Mališani vs the milk-and-cocoa wafer, both 180 g (user,
     # 2026-10-27)
     "biscuit-line": [("малишан", "malisan"), ("наполитанк", "еуровафел", "napolitank", "eurovafel")],
