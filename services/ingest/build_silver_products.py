@@ -122,6 +122,22 @@ def _in_shard(chain_id: str, raw: str, shard_index: int, shard_count: int) -> bo
     return int(digest, 16) % shard_count == shard_index
 
 
+# Zegin types Macedonian in Latin with YUSCII stand-ins ("MAJ^INA DU[ICA
+# filter ~aj"); decoded to Latin letters, since the rest of its text is Latin
+_YUSCII_LATIN = str.maketrans({"^": "Č", "~": "č", "[": "Š", "{": "š", "@": "Ž", "`": "ž",
+                               "]": "Ć", "}": "ć", "\\": "Đ", "|": "đ"})
+
+
+def product_text(slug: str, raw: str, description: str | None) -> str:
+    """The text the models and parsers read for a listing; raw_string stays
+    the key. Zegin's name column is cut at ~18 characters with no size
+    ("WELEDA skin food"); its description column holds the full name
+    ("WELEDA skin food krem LIGHT 75ml"), so silver reads that."""
+    if slug == "zegin" and description and len(description) > len(raw):
+        return description.translate(_YUSCII_LATIN)
+    return raw
+
+
 def target_rows(
     conn,
     chains: list[str],
@@ -130,21 +146,31 @@ def target_rows(
     shard_count: int | None = None,
     staging: bool = False,
     since=None,
-) -> list[tuple[str, str, str, str, str | None, str | None]]:
+    min_days: int | None = None,
+) -> list[tuple[str, str, str, str, str | None, str | None, str]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
-    category_raw)], one per distinct (chain, raw_string) in price_observations
-    not yet done. alias_id is a short sequential id the model echoes back
-    (cheaper than a UUID); chain_sku and category_raw are always None now."""
+    category_raw, text)], one per distinct (chain, raw_string) in
+    price_observations not yet done. alias_id is a short sequential id the
+    model echoes back (cheaper than a UUID); chain_sku and category_raw are
+    always None now; text is product_text(). min_days keeps listings seen on
+    at least that many days: dm's OCR misreads a name differently from day
+    to day, and a one-day reading is usually a misread."""
     done = already_done_pairs(conn, chains, staging=staging)
     sql = """
         select distinct on (s.chain_id, po.raw_string)
-            s.chain_id, c.slug, po.raw_string
+            s.chain_id, c.slug, po.raw_string, po.description
         from price_observations po
         join stores s on s.id = po.store_id
         join chains c on c.id = s.chain_id
         where c.slug = any(%s)
     """
     params: list = [chains]
+    if min_days:
+        sql += """ and (s.chain_id, po.raw_string) in (
+            select s2.chain_id, po2.raw_string from price_observations po2 join stores s2 on s2.id = po2.store_id
+            join chains c2 on c2.id = s2.chain_id where c2.slug = any(%s)
+            group by 1, 2 having count(distinct po2.observed_on) >= %s)"""
+        params += [chains, min_days]
     if like:
         sql += " and po.raw_string ilike %s"
         params.append(f"%{like}%")
@@ -153,16 +179,17 @@ def target_rows(
         # prices, not a chain's whole history
         sql += " and po.observed_on >= %s"
         params.append(since)
-    sql += " order by s.chain_id, po.raw_string"
+    sql += " order by s.chain_id, po.raw_string, po.observed_on desc"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         filtered = [
-            (str(cid), slug, raw)
-            for cid, slug, raw in cur.fetchall()
+            (str(cid), slug, raw, desc)
+            for cid, slug, raw, desc in cur.fetchall()
             if (str(cid), raw) not in done
             and (shard_count is None or _in_shard(str(cid), raw, shard_index, shard_count))
         ]
-        return [(str(i), cid, slug, raw, None, None) for i, (cid, slug, raw) in enumerate(filtered)]
+        return [(str(i), cid, slug, raw, None, None, product_text(slug, raw, desc))
+                for i, (cid, slug, raw, desc) in enumerate(filtered)]
 
 
 def known_brand_id(conn, raw_text: str, staging: bool = False) -> str | None:
@@ -410,10 +437,11 @@ def run(
     shard_count: int | None = None,
     staging: bool = False,
     since=None,
+    min_days: int | None = None,
 ) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
-        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since)
+        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since, min_days=min_days)
         if staging:
             print("--staging: writing to silver_products_staging / brand_aliases_staging, "
                   "NOT the real tables — run promote_silver_staging.py once this looks good")
@@ -430,8 +458,9 @@ def run(
 
         total_processed = total_po = 0
         for i, chunk in enumerate(chunks):
-            chunk_by_id = {aid: (cid, slug, raw, sku, cat_raw) for aid, cid, slug, raw, sku, cat_raw in chunk}
-            extract_batch = [(aid, raw) for aid, _, _, raw, _, _ in chunk]
+            chunk_by_id = {aid: (cid, slug, raw, sku, cat_raw) for aid, cid, slug, raw, sku, cat_raw, _ in chunk}
+            text_by_id = {aid: text for aid, *_, text in chunk}
+            extract_batch = [(aid, text) for aid, *_, text in chunk]
 
             # --- extract brand + packaging + variant for this chunk ---
             extract_prompt = build_extract_prompt(extract_batch)
@@ -496,7 +525,7 @@ def run(
                 existing_brands_cache = existing_brands(conn)  # refresh so later chunks see new brands
 
             # --- classify this chunk (two-stage; validates ids itself) ---
-            classify_batch = [(aid, chunk_by_id[aid][2], None) for aid in chunk_by_id]
+            classify_batch = [(aid, text_by_id[aid], None) for aid in chunk_by_id]
             classified: dict[str, str | None] = {}
             try:
                 classified = classify_products_two_stage(conn, caller, classify_batch, main_categories, out_of_scope)
@@ -513,7 +542,8 @@ def run(
                 try:
                     brand_raw, packaging, variant = extracted.get(aid, (None, None, None))
                     brand_id = known_brand_id(conn, brand_raw, staging=staging) if brand_raw else None
-                    brand_id = apply_brand_rules(conn, raw, brand_id)
+                    text = text_by_id[aid]
+                    brand_id = apply_brand_rules(conn, text, brand_id)
                     # brand_status (see BrandMatchStatusEnum): matched when a
                     # brand resolved; unbranded when the model answered for
                     # this row and said there is no brand (no brand string, or
@@ -526,7 +556,7 @@ def run(
                     else:
                         brand_status = "undetermined"
                     category_id = classified.get(aid)
-                    parsed = normalize.parse_size(raw)
+                    parsed = normalize.parse_size(text)
                     size_value = parsed.value if parsed else None
                     size_unit = parsed.unit if parsed else None
                     unit_type = parsed.unit_type if parsed else None
@@ -539,7 +569,7 @@ def run(
                             brand_name = row[0] if row else None
                     canonical_name = build_canonical_name(
                         brand_name, variant, packaging, size_value, size_unit, package_size,
-                        raw_string=raw, brand_words=[brand_raw or ""],
+                        raw_string=text, brand_words=[brand_raw or ""],
                     )
                     silver_id = insert_silver_product(
                         conn, chain_id, raw, chain_sku, brand_id, brand_raw, variant,
@@ -581,10 +611,11 @@ if __name__ == "__main__":
         "tables — no price_observations linkage either. Run promote_silver_staging.py "
         "--apply once a grounding-audit pass on the staged rows looks clean."
     )
+    parser.add_argument("--min-days", type=int, help="only listings seen on at least this many days (dm: skips one-day OCR misreads)")
     args = parser.parse_args()
     if (args.shard_index is None) != (args.shard_count is None):
         parser.error("--shard-index and --shard-count must be given together")
     run(
         args.chains.split(","), args.provider, args.like, args.dry_run,
-        args.shard_index, args.shard_count, staging=args.staging,
+        args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
     )
