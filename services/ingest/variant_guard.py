@@ -136,7 +136,14 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     "fragrance-line": [("кеш", "cash"), ("брејв", "бреив", "brave", "браве"), ("хероик", "heroik"), ("пасворд",),
                        ("екстрим", "ekstrim"), ("апсолут", "абсолут"), ("престиж",), ("квин", "куин"),
                        ("чојс", "чоис", "choice"), ("дона",), ("харизм",), ("дестин",), ("еликсир",), ("блури",),
-                       ("амбер",), ("глоу",), ("џаст", "jast"), ("елегант",)],
+                       ("амбер",), ("глоу",), ("џаст", "jast"), ("елегант",),
+                       # STR8 lines (user, 2026-10-27: Faith and Game were one product)
+                       ("гејм", "gejm", "game"), ("феит", "фејт", "feit", "faith"), ("ахед", "ахеад", "ahead"),
+                       ("фрик", "фр34к", "frik", "freak", "fr34k"), ("рајс", "rise"), ("херо", "hero")],
+    # what a fragrance product is: STR8 EDT vs after-shave lotion vs roll-on
+    # were merged both ways (2026-10-27)
+    "fragrance-form": [("едт", "edt", "тоалетн", "toaletn"), ("лосион", "losion", "асл", "asl", "афтер", "after"),
+                       ("ролон", "rolon")],
     # what a gift set adds: La Rive Cash EDT + shower gel vs EDT + deo
     "set-part": [("гел", "gel"), ("део", "deo", "дезодоранс")],
 }

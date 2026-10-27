@@ -298,6 +298,14 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("ЧOKO MALIШANI 180GR SL.", "СЛ ЕУРОВАФЕЛ СО МЛЕКО И КАКАО 180 ГР", True),
     ("ЧОКО МАЛИШАНИ 180 ГР. КЕСА СЛ", "НАПОЛИТАНКА СВИСЛИОН МЛЕКО И КАКАО 180ГР", True),
     ("ЧОКО МАЛИШАНИ 180 ГР. КЕСА СЛ", "ЧOKO MALIШANI 180GR SL.", False),
+    # STR8 Faith vs Game, EDT vs after-shave vs roll-on (user, 2026-10-27)
+    ("TOALETNA VODA STR8 50ML FEIT", "ТОАЛЕТНА ВОДА СТР8 ГЕЈМ 50МЛ", True),
+    ("ЛОСИОН СТР8 АСЛ 100мл ФЕИТ", "LOSION STR8 100ML AHEAD", True),
+    ("СТР8 ЕДТ ГЕЈМ 100МЛ", "ЛОСИОН СТР8 ЗА ПОСЛЕ БРИЧЕЊЕ ГЕЈМ 100МЛ", True),
+    ("LOSION STR 50ML GEJM", "ДЕО РОЛОН СТР8 ГЕЈМ 50МЛ", True),
+    ("СТР8 ЕДТ ГЕЈМ 50МЛ", "TOALETNA VODA STR8 50ML GEJM", False),
+    ("СТР 8 АФТЕР ШЕЈВ ГЕЈМ 100 МЛ.", "ЛОСИОН СТР8 100мл ГЕЈМ", False),
+    ("СТР8 ЕДТ ФР34К 100МЛ", "TOALETNA VODA STR8 100ML FRIK", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict
