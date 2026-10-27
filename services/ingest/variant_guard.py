@@ -65,9 +65,11 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
               ("јачмен",), ("ржан", "ржен"), ("просо",), ("сусам",)],
     # грашок vs грав was the Karneks case
     "legume": [("грав",), ("грашок",), ("леќа", "леќи"), ("наут",), ("боран",), ("сочиво",)],
-    "flavor": [("ананас",), ("банан",), ("јагод",), ("малин",), ("капин",), ("јаболк",), ("портокал",),
-               ("лимон",), ("праск",), ("боровин", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
+    "flavor": [("ананас",), ("банан",), ("јагод",), ("малин",), ("капин",), ("јаболк",), ("портокал", "оранж"),
+               ("лимон",), ("праск",), ("боровин", "боровниц", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
                ("слив",), ("чоко", "какао"), ("бадем",), ("лешник",),
+               # Fruktal juices merged across flavours (Montenegro release, 2026-10-27)
+               ("арониј",), ("рибизл",), ("круш",),
                # Stokomak names flavours other chains spell or drop (2026-10-16)
                ("еукалипт",), ("брусниц",), ("спеармин", "спирмин", "нане"), ("пепермин",),
                # "ЛЕДЕНА БАНАНИЦА" (Štark's ice-cream one) is its own
@@ -103,7 +105,23 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # AA vs AAA batteries (Energizer, 2026-10-10); short stems match whole words only
     "battery-size": [("aa", "lr6"), ("aaa", "lr03")],
     # Gliss Total Repair vs Ultimate Repair (2026-10-10)
-    "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate")],
+    "repair-line": [("тотал", "total"), ("ултимејт", "ultimejt", "ultimate"),
+                    # Gliss Split & Miracle vs Oil Nutritive (2026-10-27)
+                    ("сплит", "split"), ("нутрит", "nutrit"), ("суприм", "супрем", "suprim", "suprem")],
+    # what a hair product is: Gliss 4in1 mask vs Total Repair shampoo (2026-10-27)
+    "hair-product": [("шампон", "шапон", "sampon"), ("маска", "maska"),
+                     ("регенератор", "regener", "балзам", "балсам", "кондиционер")],
+    # Lindt Lindor cornet milk vs assorted (2026-10-27): only the adjective
+    # forms, "млеко" (milk the drink) is too common
+    "assortment": [("млечен", "млечна", "млечно", "mlecen", "mlecna"), ("асорт", "asort")],
+    # Raid mosquito coils vs cockroach traps (2026-10-27)
+    "pest-form": [("спирал",), ("стапиц",), ("спреј", "sprej")],
+    # Nestle Corn Flakes honey vs Nesquik cereal (2026-10-27)
+    "cereal-line": [("корнфлекс", "kornfleks"), ("несквик", "neskvik")],
+    # Colgate Advance Soft 360 vs Slim Soft (2026-10-27)
+    "toothbrush-line": [("адванс", "advans"), ("слим", "slim"), ("трипл", "tripl")],
+    # L'Oreal Men Expert Thermic vs Shirt Protect (2026-10-27)
+    "deo-line": [("терми",), ("ширт", "шрт", "shirt")],
     # La Rive Cash set vs Brave Men EDT, women's Cash set vs the men's
     # (2026-10-21). Only whole words: Zito's lone "м"/"ж" and Spar's "M"/"Ж"
     # are too short to trust.
@@ -145,6 +163,20 @@ _DIMENSION = re.compile(
     r"(?!\s*(?:г|гр|грам|кг|мл|л|ком|пар|g|gr|kg|ml|l|kom|par|pcs)(?![a-zа-ш]))", re.I)
 
 
+# Hair-dye shades: Garnier Color Naturals 8N vs 9N, Color Sensation 3.16 vs
+# 4.60 (2026-10-27). Only in a hair-dye listing, so "1.5" litres or a "5N"
+# elsewhere never count; both sides must state a shade and share none.
+_DYE_WORDS = ("kolor", "color", "boja", "farba", "naturals", "senzejsn")
+_SHADE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s*[nн](?![a-zа-ш])|(?<![\d.,])(\d{1,2}[.,]\d{1,2})(?![\d.,%])(?!\s*(?:г|гр|кг|мл|л|g|gr|kg|ml|l)(?![a-zа-ш]))", re.I)
+
+
+def shade_values(raw: str) -> frozenset[str]:
+    toks = tokens(raw)
+    if not any(t.startswith(w) for t in toks for w in _DYE_WORDS):
+        return frozenset()
+    return frozenset((a or b).replace(",", ".") for a, b in _SHADE.findall(raw))
+
+
 def dimension_values(raw: str) -> frozenset[int]:
     out = set()
     for a, b in _DIMENSION.findall(raw):
@@ -179,6 +211,9 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
     dim = dimension_values(raw)
     if dim:
         out["dimension"] = dim
+    shade = shade_values(raw)
+    if shade:
+        out["shade"] = shade
     if any(t.startswith(s) for t in toks for s in _ZERO_SCOPE):
         out["soda"] = frozenset({1 if _zero(toks) else 0})
     for g, members in GROUPS.items():
@@ -196,7 +231,7 @@ def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> li
         if g == "percent":
             if all(abs(x - y) >= _PERCENT_GAP for x in a[g] for y in b[g]):
                 out.append(g)
-        elif g == "dimension":
+        elif g in ("dimension", "shade"):
             if not a[g] & b[g]:
                 out.append(g)
         elif a[g] - b[g] and b[g] - a[g]:
