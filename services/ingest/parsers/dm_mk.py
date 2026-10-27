@@ -103,7 +103,11 @@ _SKU_RE = re.compile(r"\d{4,8}")
 # punctuation despite being a real Cyrillic letter — the tradeoff (a
 # genuinely Ј-initial product name would lose that first letter) is
 # accepted since the border-misread case is the far more common one.
-_LEADING_JUNK_RE = re.compile(r"^[|(Ј\s]+")
+# A quote-shaped border misread comes with at most one Ј/Џ glyph after it
+# ('"ЈШАУМА' is Schauma, '"ЏБАТИСТЕ' Batiste, '"ЏЈОАНА' Joanna, '"ДМБИО'
+# dmBio): 837 of 22,493 names on 2026-10-27, and they hid the brand from the
+# silver build. Only that one glyph goes, so Joanna keeps its Ј.
+_LEADING_JUNK_RE = re.compile(r'^[|(\s]*(?:["„“”]+[ЈЏ]?|Ј*)\s*')
 
 
 def _num(text: str) -> float | None:

@@ -59,6 +59,19 @@ def test_dm_mk_num(text, expected):
     assert dm_mk._num(text) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ('"ЈШАУМА ШАМПОН 400МЛ', "ШАУМА ШАМПОН 400МЛ"),
+    ('"ЏБАТИСТЕ СУВ ШАМПОН ФРЕШ 200МЛ', "БАТИСТЕ СУВ ШАМПОН ФРЕШ 200МЛ"),
+    ('"ЏЈОАНА КОЛОР ШАМПОН ПЛАВА 35Г', "ЈОАНА КОЛОР ШАМПОН ПЛАВА 35Г"),  # only the glyph after the quote goes
+    ('"ДМБИО НАПИТОК', "ДМБИО НАПИТОК"),
+    ("|ЈАХАРА", "АХАРА"),
+    ("(ЈАХАРА", "АХАРА"),
+    ("ЏЕМ ОД ЈАГОДИ", "ЏЕМ ОД ЈАГОДИ"),  # a real Џ without a quote stays
+])
+def test_dm_mk_leading_junk(text, expected):
+    assert dm_mk._clean(text) == expected
+
+
 @pytest.mark.parametrize("value, expected", [
     ("2,99", 2.99),         # Lidl HR: comma decimal
     ("12,00", 12.0),
