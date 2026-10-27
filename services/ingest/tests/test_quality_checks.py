@@ -142,6 +142,7 @@ def test_b10_brand_names(conn, seed):
     seed.brand("Кока-Кола", "Coca-Cola")
     latin = seed.brand("Milka", "Milka")
     no_en = seed.brand("Зот", None)
+    seed.brand("48", "48")  # number-only brand names have no script
     assert ids(qc.b10_brand_names(conn)) == {latin, no_en}
 
 

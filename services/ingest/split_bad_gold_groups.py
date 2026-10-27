@@ -6,7 +6,7 @@ them. Dry run writes data/logs/split_bad_gold_groups_dryrun.json.
 
     PYTHONPATH=. uv run python split_bad_gold_groups.py [--apply]
 """
-import collections, json, statistics, sys
+import collections, json, re, statistics, sys
 from datetime import datetime, timezone
 from pathlib import Path
 import db
@@ -21,94 +21,102 @@ BIG = 7
 
 def is_bucket(ms) -> bool:
     return len(ms) >= BIG and len(ms) > 2 * len({m[7] for m in ms})
-import re
-MULTI = re.compile(r"\d+\s?\+\s?\d+|гратис|gratis|\*\s?\d|(?<![\d/])[2-9]\s?/\s?1(?!\d)|(?<!\w)(сет|set)(?!\w)|(?<!\d)[2-9]\s?[xхXХ]\s?\d{2,3}(?!\d)|[xх]\s?\d+\s?(г|гр|мл|л|g|ml)", re.I)
-with db.connect() as c:
-    c.execute("select set_config('smetka.actor_id','9df8c26c-fcb8-4988-b061-c797610e0a92',false), set_config('smetka.actor_provider','',false), set_config('smetka.actor_model','',false)")
-    rows = c.execute("""
-      with px as (select distinct on (silver_product_id) silver_product_id sid, coalesce(regular_price, price) p
-                  from price_observations where silver_product_id in (select silver_product_id from silver_products_gold_product)
-                  order by silver_product_id, observed_on desc)
-      select l.id, l.gold_product_id, s.id, (select coalesce(b.manufacturer_id, b.id) from brands b where b.id=s.brand_id),
-             (s.size_value, s.size_unit, s.package_size)::text,
-             -- the department, not the subcategory: multi-chain-merge blocks
-             -- by department because chains file one product in sibling
-             -- subcategories; gold keeps the majority category
-             (select coalesce(cat.parent_id, cat.id) from categories cat where cat.id = s.category_id),
-             case when px.p > 5 then px.p end, ch.name, s.raw_string, gp.canonical_name,
-             s.size_value is null and s.unit_type is null
-      from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id
-      join chains ch on ch.id=s.chain_id join gold_products gp on gp.id=l.gold_product_id
-      left join px on px.sid=s.id
-      where l.gold_product_id in (select gold_product_id from silver_products_gold_product group by 1 having count(*)>1)
-        -- a person already approved these: merges reviewed one by one, and
-        -- gold products marked ok on /admin/review — never split them
-        and l.gold_product_id not in (select keeper_gold_product_id from gold_merge_candidates
-                                      where status = 'approved' and keeper_gold_product_id is not null)
-        and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')""").fetchall()
-    groups = collections.defaultdict(list)
-    for r in rows: groups[r[1]].append(r)
-    # goods sold by weight: a listing with no size counts as 1 kg beside a real
-    # 1 kg one (KAM's "ДОМАТ" vs Vero's "ДОМАТ КГ", Vero's "КАШКАВАЛ ...
-    # ВАКУМ" vs Ramstore's "... КГ"). Looser than build_gold_products.
-    # _size_keys (unbranded only) on purpose: these merges already exist and
-    # the bare-КГ backfill (2026-10-09) gave only one side its 1000 g; the
-    # price check below still catches a piece priced against a kg
-    KG = "(1000.000,g,1)"
-    for g, ms in groups.items():
-        if any(m[4] == KG for m in ms):
-            groups[g] = [(*m[:4], KG, *m[5:]) if m[10] else m for m in ms]
 
-    detach, report, reasons = [], [], collections.Counter()
-    for g, ms in groups.items():
-        why = []
-        if len({m[3] for m in ms if m[3]}) > 1: why.append("brands")
-        if len({m[4] for m in ms}) > 1: why.append("size")
-        if len({m[5] for m in ms}) > 1: why.append("category")
-        ps = [m[6] for m in ms if m[6]]
-        if len(ps) >= 2 and max(ps) / min(ps) > 2: why.append("price")
-        if is_bucket(ms): why.append("big")
-        if not why: continue
-        keep = ms
-        for idx in (3, 4, 5):
-            vals = [m[idx] for m in keep if m[idx] is not None]
-            if vals:
-                cnt = collections.Counter(vals)
-                if idx == 4:
-                    # ties: prefer a parsed size over none, a single over a pack
-                    mode = max(cnt, key=lambda k: (cnt[k], not k.startswith("(,"), k.endswith(",1)")))
-                    keep = [m for m in keep if m[idx] == mode]
-                else:
-                    mode = cnt.most_common(1)[0][0]
-                    keep = [m for m in keep if m[idx] is None or m[idx] == mode]
-        if "price" in why:
-            single = [m for m in keep if not MULTI.search(m[8])]
-            if single and len(single) < len(keep): keep = single
-        ps = [float(m[6]) for m in keep if m[6]]
-        if len(ps) >= 2:
-            med = statistics.median(ps)
-            keep = [m for m in keep if not m[6] or med / 1.8 <= float(m[6]) <= med * 1.8]
-        if "big" in why and is_bucket(keep):
-            # a catch-all bucket: nothing is trustworthy, keep only the first-linked row
-            keep = keep[:1]
-        if not keep: keep = ms[:1]
-        kid = {m[0] for m in keep}
-        out = [m for m in ms if m[0] not in kid]
-        if out:
-            for w in why: reasons[w] += 1
-            detach += [m[0] for m in out]
-            report.append({"gold": ms[0][9], "why": why, "keep": [f"{m[7]}:{m[8]}" for m in keep],
-                           "unlink": [f"{m[7]}:{m[8]}" for m in out]})
-    print(f"{len(report)} gold group(s) to split, {len(detach)} link(s) to remove; reasons {dict(reasons)}")
-    if not APPLY:
-        import random; random.seed(3)
-        for r in random.sample(report, min(25, len(report))):
-            print(f"\n[{','.join(r['why'])}] {r['gold']}\n  keep:   {' ¦ '.join(r['keep'])[:230]}\n  unlink: {' ¦ '.join(r['unlink'])[:230]}")
-        Path(str(Path(__file__).resolve().parents[2] / 'data' / 'logs' / 'split_bad_gold_groups_dryrun.json')).write_text(json.dumps(report, ensure_ascii=False, indent=1))
-        sys.exit()
-    c.execute("delete from silver_products_gold_product where id = any(%s)", (detach,))
-    gone = c.execute("delete from gold_products gp where not exists (select 1 from silver_products_gold_product l where l.gold_product_id=gp.id) returning id").rowcount
-    c.commit()
-out = Path(__file__).resolve().parents[2] / "data" / "logs" / f"gold_groups_split_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
-out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
-print(f"removed {len(detach)} link(s), {gone} emptied gold product(s) deleted; log {out}")
+
+MULTI = re.compile(r"\d+\s?\+\s?\d+|гратис|gratis|\*\s?\d|(?<![\d/])[2-9]\s?/\s?1(?!\d)|(?<!\w)(сет|set)(?!\w)|(?<!\d)[2-9]\s?[xхXХ]\s?\d{2,3}(?!\d)|[xх]\s?\d+\s?(г|гр|мл|л|g|ml)", re.I)
+
+
+def main() -> None:
+    with db.connect() as c:
+        c.execute("select set_config('smetka.actor_id','9df8c26c-fcb8-4988-b061-c797610e0a92',false), set_config('smetka.actor_provider','',false), set_config('smetka.actor_model','',false)")
+        rows = c.execute("""
+          with px as (select distinct on (silver_product_id) silver_product_id sid, coalesce(regular_price, price) p
+                      from price_observations where silver_product_id in (select silver_product_id from silver_products_gold_product)
+                      order by silver_product_id, observed_on desc)
+          select l.id, l.gold_product_id, s.id, (select coalesce(b.manufacturer_id, b.id) from brands b where b.id=s.brand_id),
+                 (s.size_value, s.size_unit, s.package_size)::text,
+                 -- the department, not the subcategory: multi-chain-merge blocks
+                 -- by department because chains file one product in sibling
+                 -- subcategories; gold keeps the majority category
+                 (select coalesce(cat.parent_id, cat.id) from categories cat where cat.id = s.category_id),
+                 case when px.p > 5 then px.p end, ch.name, s.raw_string, gp.canonical_name,
+                 s.size_value is null and s.unit_type is null
+          from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id
+          join chains ch on ch.id=s.chain_id join gold_products gp on gp.id=l.gold_product_id
+          left join px on px.sid=s.id
+          where l.gold_product_id in (select gold_product_id from silver_products_gold_product group by 1 having count(*)>1)
+            -- a person already approved these: merges reviewed one by one, and
+            -- gold products marked ok on /admin/review — never split them
+            and l.gold_product_id not in (select keeper_gold_product_id from gold_merge_candidates
+                                          where status = 'approved' and keeper_gold_product_id is not null)
+            and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')""").fetchall()
+        groups = collections.defaultdict(list)
+        for r in rows: groups[r[1]].append(r)
+        # goods sold by weight: a listing with no size counts as 1 kg beside a real
+        # 1 kg one (KAM's "ДОМАТ" vs Vero's "ДОМАТ КГ", Vero's "КАШКАВАЛ ...
+        # ВАКУМ" vs Ramstore's "... КГ"). Looser than build_gold_products.
+        # _size_keys (unbranded only) on purpose: these merges already exist and
+        # the bare-КГ backfill (2026-10-09) gave only one side its 1000 g; the
+        # price check below still catches a piece priced against a kg
+        KG = "(1000.000,g,1)"
+        for g, ms in groups.items():
+            if any(m[4] == KG for m in ms):
+                groups[g] = [(*m[:4], KG, *m[5:]) if m[10] else m for m in ms]
+
+        detach, report, reasons = [], [], collections.Counter()
+        for g, ms in groups.items():
+            why = []
+            if len({m[3] for m in ms if m[3]}) > 1: why.append("brands")
+            if len({m[4] for m in ms}) > 1: why.append("size")
+            if len({m[5] for m in ms}) > 1: why.append("category")
+            ps = [m[6] for m in ms if m[6]]
+            if len(ps) >= 2 and max(ps) / min(ps) > 2: why.append("price")
+            if is_bucket(ms): why.append("big")
+            if not why: continue
+            keep = ms
+            for idx in (3, 4, 5):
+                vals = [m[idx] for m in keep if m[idx] is not None]
+                if vals:
+                    cnt = collections.Counter(vals)
+                    if idx == 4:
+                        # ties: prefer a parsed size over none, a single over a pack
+                        mode = max(cnt, key=lambda k: (cnt[k], not k.startswith("(,"), k.endswith(",1)")))
+                        keep = [m for m in keep if m[idx] == mode]
+                    else:
+                        mode = cnt.most_common(1)[0][0]
+                        keep = [m for m in keep if m[idx] is None or m[idx] == mode]
+            if "price" in why:
+                single = [m for m in keep if not MULTI.search(m[8])]
+                if single and len(single) < len(keep): keep = single
+            ps = [float(m[6]) for m in keep if m[6]]
+            if len(ps) >= 2:
+                med = statistics.median(ps)
+                keep = [m for m in keep if not m[6] or med / 1.8 <= float(m[6]) <= med * 1.8]
+            if "big" in why and is_bucket(keep):
+                # a catch-all bucket: nothing is trustworthy, keep only the first-linked row
+                keep = keep[:1]
+            if not keep: keep = ms[:1]
+            kid = {m[0] for m in keep}
+            out = [m for m in ms if m[0] not in kid]
+            if out:
+                for w in why: reasons[w] += 1
+                detach += [m[0] for m in out]
+                report.append({"gold": ms[0][9], "why": why, "keep": [f"{m[7]}:{m[8]}" for m in keep],
+                               "unlink": [f"{m[7]}:{m[8]}" for m in out]})
+        print(f"{len(report)} gold group(s) to split, {len(detach)} link(s) to remove; reasons {dict(reasons)}")
+        if not APPLY:
+            import random; random.seed(3)
+            for r in random.sample(report, min(25, len(report))):
+                print(f"\n[{','.join(r['why'])}] {r['gold']}\n  keep:   {' ¦ '.join(r['keep'])[:230]}\n  unlink: {' ¦ '.join(r['unlink'])[:230]}")
+            Path(str(Path(__file__).resolve().parents[2] / 'data' / 'logs' / 'split_bad_gold_groups_dryrun.json')).write_text(json.dumps(report, ensure_ascii=False, indent=1))
+            sys.exit()
+        c.execute("delete from silver_products_gold_product where id = any(%s)", (detach,))
+        gone = c.execute("delete from gold_products gp where not exists (select 1 from silver_products_gold_product l where l.gold_product_id=gp.id) returning id").rowcount
+        c.commit()
+    out = Path(__file__).resolve().parents[2] / "data" / "logs" / f"gold_groups_split_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    print(f"removed {len(detach)} link(s), {gone} emptied gold product(s) deleted; log {out}")
+
+
+if __name__ == "__main__":
+    main()
