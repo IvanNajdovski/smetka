@@ -306,6 +306,10 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("СТР8 ЕДТ ГЕЈМ 50МЛ", "TOALETNA VODA STR8 50ML GEJM", False),
     ("СТР 8 АФТЕР ШЕЈВ ГЕЈМ 100 МЛ.", "ЛОСИОН СТР8 100мл ГЕЈМ", False),
     ("СТР8 ЕДТ ФР34К 100МЛ", "TOALETNA VODA STR8 100ML FRIK", False),
+    # Chupa Chups Surprise vs XXL (user, 2026-10-27)
+    ("ЛИЖАВЧЕ ЧУПА ЧУПС САПРАЈС", "LIЖAVKA ЧUPA ЧUPS XXL", True),
+    ("ЛИЖАЛЧИЊА ЧУПА ЧУПС САПРАЈС КУТИЈА", "ЛИЖАВЧЕ ЧУПА ЧУПС САПРАЈС", False),
+    ("ЧУПА ЧУПС ХХЛ СО МАСТИКА", "LIЖAVKA ЧUPA ЧUPS XXL", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict

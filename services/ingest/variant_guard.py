@@ -121,6 +121,9 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # Swisslion Čoko Mališani vs the milk-and-cocoa wafer, both 180 g (user,
     # 2026-10-27)
     "biscuit-line": [("малишан", "malisan"), ("наполитанк", "еуровафел", "napolitank", "eurovafel")],
+    # Chupa Chups Surprise box vs XXL vs the plain lollipop (user, 2026-10-27)
+    "lollipop-line": [("сапрајс", "saprajs", "surprise"), ("ххл", "xxl", "hhl"), ("мелоди", "melodi"),
+                      ("крејзи", "krejzi", "crazy"), ("скелет", "skelet")],
     # Raid mosquito coils vs cockroach traps (2026-10-27)
     "pest-form": [("спирал",), ("стапиц",), ("спреј", "sprej")],
     # Nestle Corn Flakes honey vs Nesquik cereal (2026-10-27)
