@@ -69,19 +69,25 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
                ("лимон",), ("праск",), ("боровин", "боровниц", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
                ("слив",), ("чоко", "какао"), ("бадем",), ("лешник",),
                # Fruktal juices merged across flavours (Montenegro release, 2026-10-27)
-               ("арониј",), ("рибизл",), ("круш",),
+               ("арониј",), ("рибизл", "касис"), ("круш",),
+               # wrong merges in the 2026-10-27 run: Olympus pomegranate vs
+               # orange, FA bergamot vs pistachio, Duck ocean vs mint, Kim
+               # burger sauce vs ketchup. "Оригинал" and "млечно" were tried
+               # and dropped: chains add them to the plain product.
+               ("калин",), ("бергамот",), ("фстак", "фстац", "фтац", "фкстак", "пистач", "пистац", "pistach"),
+               ("океан", "okean", "ocean"), ("бургер", "burger"),
                # Stokomak names flavours other chains spell or drop (2026-10-16)
-               ("еукалипт",), ("брусниц",), ("спеармин", "спирмин", "нане"), ("пепермин",),
+               ("еукалипт",), ("брусниц",), ("спеармин", "спирмин", "нане", "минт", "mint"), ("пепермин",),
                # "ЛЕДЕНА БАНАНИЦА" (Štark's ice-cream one) is its own
                # flavour, not a plain bananica the other chain shortened
                ("леден",),
-               ("пиперк", "паприк"), ("кечап",), ("кромид",), ("сирењ",), ("билк", "тревк"), ("домат",),
+               ("пиперк", "паприк", "чили"), ("кечап",), ("кромид",), ("сирењ",), ("билк", "тревк"), ("домат",),
                ("ким",), ("лук",), ("оригано",), ("барбек",), ("печурк", "шампињон"),
                ("лаванд",), ("грчк",), ("цаѕик", "цазик", "цацик", "цаџик", "tzatziki"), ("камилиц",), ("орхид",), ("бамбус",), ("алое",), ("јасмин",)],
     # Milka Bubbly white vs milk (2026-10-16): "бело" alone is white chocolate
     "chocolate-type": [("темн",), ("млеч", "млек"), ("бел", "бело", "бела", "бели")],
     "color": [("црвен",), ("црн", "црна", "црно", "црни"), ("бел", "бела", "бело", "бели"), ("зелен",),
-              ("жолт",), ("син", "сина", "сино", "сини"), ("розев",)],
+              ("жолт",), ("син", "сина", "сино", "сини", "блу", "blu"), ("розев",)],
     "meat": [("пилеш", "пилешк", "пил"), ("телеш",), ("свинск", "свињск"), ("говедск", "говед"),
              ("јагнеш",), ("ќурк", "мисирк")],
     "oil": [("сончоглед",), ("маслинов",), ("репичин",), ("кокос",)],
@@ -154,6 +160,25 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
                        ("ролон", "rolon")],
     # what a gift set adds: La Rive Cash EDT + shower gel vs EDT + deo
     "set-part": [("гел", "gel"), ("део", "deo", "дезодоранс")],
+    # 2026-10-27 merge review: B.U. Vibe vs One Love, Ekstrim Black Opium vs
+    # Black Style, Tesori musk vs Ayurveda
+    "scent-line": [("вајб", "vajb", "vibe"), ("сикрет", "sikret", "secret"), ("парадај", "paradaj", "paradise"),
+                   ("опиум", "opium"), ("мошус", "mosus"), ("ајурвед", "ajurved")],
+    # Wash&Go Normal vs anti-dandruff, Violeta Air Fit Normal vs Super, Biotén
+    # micellar Normal vs Sensitive, Always Platinum night vs S1
+    "skin-hair-type": [("нормал", "normal"), ("супер", "super"), ("најт", "ноќн", "najt", "night"),
+                       ("сензит", "senzit"), ("првут", "прврут", "перут", "prvut")],
+    # Violeta Cotton Super vs Air Fit Super
+    "pad-line": [("котон", "koton"), ("аир", "air")],
+    # Nila Color vs Delicates, Ariel Color vs Mountain Spring
+    "laundry-line": [("колор", "kolor", "color"), ("деликат", "delikat"), ("маунт", "mount")],
+    # Vileda: board vs dryer, sponge cloth vs gloves, sponge vs steel scourer
+    "cleaning-tool": [("крпа", "krpa"), ("сунѓер", "сунгер", "sunger"), ("ракавиц", "rakavic"), ("даска", "daska"),
+                      ("сушар", "susar"), ("жица", "инокс", "zica", "inoks")],
+    # frozen vegetable mixes (Polar, Frikom): Russian salad vs Carska vs Đuveč
+    "veg-mix": [("царск", "carsk"), ("руск", "rusk"), ("ѓувеч", "guvec")],
+    # Karneks beans: fasting vs with smoked meat
+    "fasting": [("посн", "посен", "posn", "posen"), ("димен", "чаден", "месо", "dimen", "caden", "meso")],
 }
 
 GROUPS: dict[str, list[tuple[str, ...]]] = {
@@ -168,6 +193,10 @@ GROUPS: dict[str, list[tuple[str, ...]]] = {
 # every value on the other. One side not stating a percentage is no conflict.
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 _PERCENT_GAP = 200  # hundredths of a point
+# milk and dairy fat is stated tightly: Bitolsko 1.5% vs 2.8% were merged
+# (2026-10-27), while 3.9% vs 4% is one yogurt
+_DAIRY_GAP = 100
+_DAIRY_WORDS = ("mleko", "jogurt", "pavlak", "kisel")
 
 
 def percent_values(raw: str) -> frozenset[int]:
@@ -188,15 +217,16 @@ _DIMENSION = re.compile(
 # Hair-dye shades: Garnier Color Naturals 8N vs 9N, Color Sensation 3.16 vs
 # 4.60 (2026-10-27). Only in a hair-dye listing, so "1.5" litres or a "5N"
 # elsewhere never count; both sides must state a shade and share none.
-_DYE_WORDS = ("kolor", "color", "boja", "farba", "naturals", "senzejsn")
-_SHADE = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s*[nн](?![a-zа-ш])|(?<![\d.,])(\d{1,2}[.,]\d{1,2})(?![\d.,%])(?!\s*(?:г|гр|кг|мл|л|g|gr|kg|ml|l)(?![a-zа-ш]))", re.I)
+_DYE_WORDS = ("kolor", "color", "boja", "farba", "naturals", "senzejsn", "palet")
+# Syoss "7-5", Palette "N3" and "555" (2026-10-27)
+_SHADE = re.compile(r"(?<![\d.,/-])(\d{1,2}-\d{1,2})(?![\d.,/-])|(?<![a-zа-ш])[nн](\d{1,2})(?![\d.,])|(?<![\d.,])(\d{3})(?![\d.,%])(?!\s*(?:г|гр|кг|мл|л|g|gr|kg|ml|l|cc|сс|ц)(?![a-zа-ш]))|(?<![\d.,])(\d{1,2}(?:[.,]\d{1,2})?)\s*[nн](?![a-zа-ш])|(?<![\d.,])(\d{1,2}[.,]\d{1,2})(?![\d.,%])(?!\s*(?:г|гр|кг|мл|л|g|gr|kg|ml|l)(?![a-zа-ш]))", re.I)
 
 
 def shade_values(raw: str) -> frozenset[str]:
     toks = tokens(raw)
     if not any(t.startswith(w) for t in toks for w in _DYE_WORDS):
         return frozenset()
-    return frozenset((a or b).replace(",", ".") for a, b in _SHADE.findall(raw))
+    return frozenset("".join(m).replace(",", ".") for m in _SHADE.findall(raw))
 
 
 def dimension_values(raw: str) -> frozenset[int]:
@@ -226,10 +256,15 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
     toks = tokens(raw)
     # "леден чај" is iced tea, not the "ледена" flavour of Štark's Bananica
     toks = [t for i, t in enumerate(toks) if not (t.startswith("leden") and toks[i + 1:i + 2] and toks[i + 1].startswith("caj"))]
+    # pistachio is "Ф'СТАК" / "Ф ‘СТАК" / "F'TACI" / "ФСТАК": glue the lone "ф" back on
+    toks = [t + toks[i + 1] if t == "f" and toks[i + 1:i + 2] and toks[i + 1].startswith(("sta", "ta")) else t
+            for i, t in enumerate(toks) if not (i and toks[i - 1] == "f" and t.startswith(("sta", "ta")))]
     out: dict[str, frozenset[int]] = {}
     pct = percent_values(raw)
     if pct:
         out["percent"] = pct
+        if any(t.startswith(_DAIRY_WORDS) for t in toks):
+            out["dairy"] = frozenset({1})
     dim = dimension_values(raw)
     if dim:
         out["dimension"] = dim
@@ -259,7 +294,8 @@ def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> li
         out.append("soda")
     for g in a.keys() & b.keys():
         if g == "percent":
-            if all(abs(x - y) >= _PERCENT_GAP for x in a[g] for y in b[g]):
+            gap = _DAIRY_GAP if "dairy" in a and "dairy" in b else _PERCENT_GAP
+            if all(abs(x - y) >= gap for x in a[g] for y in b[g]):
                 out.append(g)
         elif g in ("dimension", "shade"):
             if not a[g] & b[g]:
