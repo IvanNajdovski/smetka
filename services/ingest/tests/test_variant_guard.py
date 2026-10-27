@@ -286,6 +286,18 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("РЕКСОНА ДЕО ТЕРМОКУЛ ЛИМОН 150 МЛ.", "РЕКСОНА ДЕО АДВАНС ТЕРМО КУЛ ЛИМОН ЗА МАЖИ 150МЛ", False),
     ("ГАРНИЕ КОЛОР НАТУРАЛ 9Н", "БОЈА ЗА КОСА ГАРНИЕР КОЛОР НАТУРАЛС 9Н", False),
     ("ВИВА ПОРТОКАЛ 100% 0.2 Л.", "ВИВА ПОРТОКАЛ НЕКТАР 0.2Л", False),
+    # yellow vs white goat cheese, Osogovo (user, 2026-10-27)
+    ("КАШКАВАЛ ОСОГОВСКИ КОЗЈИ вакум", "КОЗЈО СИРЕЊЕ ОСОГОВСКО ВАКУМ", True),
+    ("КАШКАВАЛ КОЗЈИ ОСОГОВО", "СИРЕЊЕ КОЗЈО ОСОГОВСКО ВАКУМ", True),
+    # processed cheese and cheese-flavoured products stay together
+    ("КАШКАВАЛ ТОПЕН/КРЕМ СИР ПРЕЗИД.140Г", "KREM SIREWE PREZIDENT 140GR KLASIK", False),
+    ("ДВОПЕК КРАМБЛС ТОПЕН КАШКАВАЛ 70ГР", "КРАМБАЛС БРУСКЕТИ ТОПЕНО СИРЕЊЕ 70ГР", False),
+    ("МЕДАЉОНИ ВАЛДОР ПИЛЕШКИ СО КАШКАВАЛ ЗАМРЗНАТИ 480ГР", "МЕДАЛЈОН ПИЛЕШКИ СО СИРЕЊЕ 480 ГР", False),
+    ("СОС ЕЛ САБОР СИРЕЊЕ ЗА ЧИПС 300Г", "ЕЛ САБОР СОС КАШКАВАЛ ДИП 300 ГР", False),
+    # Swisslion Čoko Mališani vs the milk-and-cocoa wafer (user, 2026-10-27)
+    ("ЧOKO MALIШANI 180GR SL.", "СЛ ЕУРОВАФЕЛ СО МЛЕКО И КАКАО 180 ГР", True),
+    ("ЧОКО МАЛИШАНИ 180 ГР. КЕСА СЛ", "НАПОЛИТАНКА СВИСЛИОН МЛЕКО И КАКАО 180ГР", True),
+    ("ЧОКО МАЛИШАНИ 180 ГР. КЕСА СЛ", "ЧOKO MALIШANI 180GR SL.", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict

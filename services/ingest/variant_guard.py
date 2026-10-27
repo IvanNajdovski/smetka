@@ -114,6 +114,13 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # Lindt Lindor cornet milk vs assorted (2026-10-27): only the adjective
     # forms, "млеко" (milk the drink) is too common
     "assortment": [("млечен", "млечна", "млечно", "mlecen", "mlecna"), ("асорт", "asort")],
+    # yellow vs white cheese: Osogovo goat кашкавал vs козјо сирење (user,
+    # 2026-10-27). A listing naming both ("сирење кашкавал") conflicts with
+    # neither, as in every group.
+    "cheese-type": [("кашкавал", "kaskaval"), ("сирењ", "sirew", "siren")],
+    # Swisslion Čoko Mališani vs the milk-and-cocoa wafer, both 180 g (user,
+    # 2026-10-27)
+    "biscuit-line": [("малишан", "malisan"), ("наполитанк", "еуровафел", "napolitank", "eurovafel")],
     # Raid mosquito coils vs cockroach traps (2026-10-27)
     "pest-form": [("спирал",), ("стапиц",), ("спреј", "sprej")],
     # Nestle Corn Flakes honey vs Nesquik cereal (2026-10-27)
@@ -220,6 +227,14 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
         hit = frozenset(i for i, stems in enumerate(members) if any(_stem_match(t, s) for t in toks for s in stems))
         if hit:
             out[g] = hit
+    # кашкавал vs сирење only tells two plain cheeses apart: processed cheese
+    # is "топен кашкавал" at one chain and "крем сирење" at another, and a
+    # product only flavoured with cheese says "со кашкавал"/"со сирење" or is
+    # a sauce or dip
+    if "cheese-type" in out and (any(t.startswith(("topen", "krem", "sos", "dip")) for t in toks)
+                                 or any(a in ("so", "za") and b.startswith(("kaskaval", "sire", "siren"))
+                                        for a, b in zip(toks, toks[1:]))):
+        del out["cheese-type"]
     return out
 
 
