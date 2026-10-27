@@ -336,6 +336,12 @@ and `build_catalog.build_canonical_name()`.
   or staging row (`listing_codes()`). `(chain_id, chain_sku)` is unique on
   silver, so a code already held by another listing of the chain (a renamed
   listing) is left off.
+- **Product text vs key**: `product_text()` is what the models, `parse_size()`
+  and the name builder read; `raw_string` stays the key. For Zegin it's the
+  description column (YUSCII decoded to Latin), because the name column is
+  cut at ~18 characters with no size. dm's OCR misreads names from day to
+  day (13,344 of 22,493 seen on one day only): build its silver with
+  `--min-days 2`.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `price_observations`. `promote_silver_staging.py --chains X [--apply]`
