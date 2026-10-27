@@ -316,6 +316,11 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("ДИВЕЛА ТАРАНА 72 500 ГР.", "ДИВЕЛЛА ПAЛЕНТА 500 ГР", True),
     ("ДИВЕЛА ТАРАНА 72 500 ГР.", "ДИВЕЛА ТАРАНА 72 МЕЛОНЕ 500ГР", False),
     ("ДИВЕЛА ТАРАНА КУС КУС 500 ГР.", "KUSKUS DIVELA 500GR", False),
+    # Sintagma cake cream vs white cooking chocolate (user, 2026-10-27)
+    ("СИНТАГМА МЛЕЧЕН КРЕМ ТОРТИ БЕЛА 100г", "СИНТАГМА БЕЛО ЧОКОЛАДО ЗА ГОТВЕЊЕ 100Г", True),
+    ("СИНТАГМА ЗА ТОРТИ БЕЛА 100 Г.", "ЧOKOLADO ZA GOTVEWE SINTAGMA 100GR BELO", True),
+    ("СИНТАГМА ЗА ТОРТИ БЕЛА 100 Г.", "СИНТАГМА МЛЕЧЕН КРЕМ ТОРТИ БЕЛА 100г", False),
+    ("ЧОКОЛ ЗА ГОТВЕЊЕ СИНТАГМА 100гр БЕЛА", "ЧOKOLADO ZA GOTVEWE SINTAGMA 100GR BELO", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict
