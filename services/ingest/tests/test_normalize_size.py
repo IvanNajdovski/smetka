@@ -61,6 +61,29 @@ def test_promo_and_n_of_one_packs(raw, count):
     assert size.package_count == count
 
 
+# razor refills counted by name; model numbers and razor+cartridge sets aren't counts
+@pytest.mark.parametrize("raw, value", [
+    ("ЖИЛЕТ МАК3 ЈАГЛЕН 4 РЕЗЕРВИ", 4.0),
+    ("ЖИЛЕТ МАK 3 РЕГУЛАР 2 РЕЗЕРВИ", 2.0),
+    ("МАХ 3 РЕГУЛАР 8 ПАТРОНИ", 8.0),
+    ("ЖИЛЕТ МАК 3 4РЕФИЛ", 4.0),
+    ("ЖИЛЕТИ ЖИЛЕТ МАЧ 3 ЧАРКИ 4ЦТС", 4.0),
+    ("ЖILETE MAЧ 3 REZERVA 4 PATRONA.", 4.0),
+    ("ЖИЛЕТ МАХ 3 РЕЗЕРВИ", None),
+    ("ЖИЛЕТЕ МАХ 3 ДРШКА СО 2 ПАТРОНИ", None),
+    ("ЖИЛЕТИ ЖИЛЕТЕ МАК 3СТАРТ РАЧКА+3 РЕЗЕРВИ", None),
+    ("ЖILETE MAЧ 3 DRШKA 2 PATRONA.", None),
+    ("ЖИЛЕТ СО 2 РЕЗЕРВИ-АЛОЕ ВЕРА", None),
+    ("ЖИЛЕТ СЕНЗОР КОМФОРТ + 8 ПАТРОНИ", None),
+    ("ЖИЛЕТ ВЕНУС ТРЕЖР ПИНК 3ЦТС", 3.0),
+])
+def test_refill_counts(raw, value):
+    size = parse_size(raw)
+    assert (size.value if size else None) == value
+    if size:
+        assert (size.unit, size.unit_type, size.package_count) == ("count", "count", None)
+
+
 def test_count_size_is_not_a_multipack():
     size = parse_size("ВЛАЖНИ 72/1")
     assert (size.value, size.unit, size.unit_type) == (72.0, "count", "count")

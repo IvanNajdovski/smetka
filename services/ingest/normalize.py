@@ -193,6 +193,31 @@ def _fix_ocr_size(raw_string: str) -> str:
     return _OCR_SIZE_RE.sub(fix, raw_string)
 
 
+# razor refills counted by name: "МАК3 ЈАГЛЕН 4 РЕЗЕРВИ", "МАХ 3 РЕГУЛАР 8
+# ПАТРОНИ", "МАК 3 4РЕФИЛ", Zito's "ЧАРКИ 4ЦТС" (2026-10-27: unparsed, so
+# the size guard put 2-, 4- and 8-packs in one gold product). Not a model
+# number ("МАХ 3 РЕЗЕРВИ" is Mach3 refills, count unknown), and not a razor
+# sold with cartridges ("ДРШКА СО 2 ПАТРОНИ"), which must not meet a 2-refill pack
+_REFILL_COUNT_RE = re.compile(
+    r"(?<![\d.,/+])(\d+)\s*(?:РЕЗЕРВИ|РЕЗЕРВА|ПАТРОНИ|ПАТРОНА|РЕФИЛ|ЦТС|REZERVI|REZERVA|PATRONI|PATRONA|REFIL)(?!\w)",
+    re.IGNORECASE)
+_RAZOR_MODEL_RE = re.compile(r"(?:МАХ|МАК|МАЧ|МАЏ|МАКС|MACH|MAH|MAЧ|MAK|ФЈУЖН|FUSION|СЕНЗОР|SENSOR)\s*$", re.IGNORECASE)
+_RAZOR_HANDLE_RE = re.compile(r"(?<!\w)(?:РАЧКА|ДРШКА|ДРЖАЧ|РАЗОР|РЕЈЗОР|RAZOR|RAЧKA|DRШKA|БРИЧ|СТАРТ)", re.IGNORECASE)
+# "ЖИЛЕТ СО 2 РЕЗЕРВИ", "СЕНЗОР КОМФОРТ + 8 ПАТРОНИ": refills that come with
+# a razor or a roller, not a refill pack
+_WITH_RE = re.compile(r"(?:(?<!\w)(?:СО|SO)|\+)\s*$", re.IGNORECASE)
+
+
+def _refill_count(raw_string: str) -> int | None:
+    if _RAZOR_HANDLE_RE.search(raw_string):
+        return None
+    for m in _REFILL_COUNT_RE.finditer(raw_string):
+        before = raw_string[:m.start()]
+        if not _RAZOR_MODEL_RE.search(before) and not _WITH_RE.search(before):
+            return int(m.group(1))
+    return None
+
+
 _PACK_COMMA_RE = re.compile(r"(\d+/\d+),(?=\d)")
 _STATIONERY_RE = re.compile(r"(?<!\w)(ТЕТРАТКА|ТЕТРАТКИ|БЛОК|НОТЕС|TETRATKA|NOTES)(?!\w)", re.IGNORECASE)
 _SHEETS_RE = re.compile(r"(\d+)\s*(Л|L)\.?(?!\w)", re.IGNORECASE)
@@ -251,5 +276,9 @@ def parse_size(raw_string: str) -> ParsedSize | None:
     m = _PACK_COUNT_RE.search(raw_string)
     if m:
         return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
+
+    n = _refill_count(raw_string)
+    if n:
+        return ParsedSize(value=float(n), unit="count", unit_type="count")
 
     return None
