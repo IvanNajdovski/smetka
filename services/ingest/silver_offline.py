@@ -31,6 +31,7 @@ import db
 from brand_rules import apply_brand_rules, is_blocked_brand_name
 from build_catalog import build_canonical_name
 from build_silver_products import (
+    product_text,
     already_done_pairs,
     insert_silver_product,
     known_brand_id,
@@ -44,13 +45,22 @@ PROVIDER = "claude-cloud"
 BATCH_SIZE = 2000
 
 
-def export(chain: str, out: Path, sample: int | None, seed: int | None) -> None:
+def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days: int | None = None) -> None:
     with db.connect() as conn:
         conn.read_only = True
-        raws = [r[0] for r in conn.execute(
-            """select distinct po.raw_string from price_observations po
+        # the latest description too: product_text() reads Zegin's, since its
+        # name column is cut short (build_silver_products.product_text)
+        desc = dict(conn.execute(
+            """select distinct on (po.raw_string) po.raw_string, po.description from price_observations po
                join stores st on st.id = po.store_id join chains ch on ch.id = st.chain_id
-               where ch.slug = %s order by 1""", (chain,))]
+               where ch.slug = %s order by po.raw_string, po.observed_on desc""", (chain,)))
+        raws = sorted(desc)
+        if min_days:
+            seen = dict(conn.execute(
+                """select po.raw_string, count(distinct po.observed_on) from price_observations po
+                   join stores st on st.id = po.store_id join chains ch on ch.id = st.chain_id
+                   where ch.slug = %s group by 1""", (chain,)))
+            raws = [r for r in raws if seen.get(r, 0) >= min_days]
         if sample:
             # same draw as the provider comparison (scratchpad compare_silver.py)
             random.seed(seed)
@@ -87,8 +97,13 @@ def export(chain: str, out: Path, sample: int | None, seed: int | None) -> None:
         name = "names.jsonl" if len(batches) == 1 else f"names_{b:02d}.jsonl"
         with open(out / name, "w") as f:
             for i, raw in enumerate(batch):
-                f.write(json.dumps({"id": f"{chain}-{(b - 1) * BATCH_SIZE + i:0{width}d}", "raw": raw},
-                                   ensure_ascii=False) + "\n")
+                # "raw" is what the session reads; "key" is the listing's
+                # raw_string when that differs (Zegin), so import can find it
+                text = product_text(chain, raw, desc.get(raw))
+                row = {"id": f"{chain}-{(b - 1) * BATCH_SIZE + i:0{width}d}", "raw": text}
+                if text != raw:
+                    row["key"] = raw
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
     json.dump(brands, open(out / "brands.json", "w"), ensure_ascii=False, indent=0)
     json.dump(depts, open(out / "categories.json", "w"), ensure_ascii=False, indent=1)
     print(f"{len(raws)} names in {len(batches)} file(s), {len(brands)} brands, {len(depts)} departments -> {out}")
@@ -100,7 +115,9 @@ def _load_jsonl(path: Path) -> list[dict]:
 
 def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool, answers_win: bool = False,
                    keep_cache: frozenset[str] = frozenset()) -> None:
-    names = {r["id"]: r["raw"] for r in _load_jsonl(names_path)}
+    rows = _load_jsonl(names_path)
+    names = {r["id"]: r.get("key", r["raw"]) for r in rows}   # the listing's raw_string
+    texts = {r["id"]: r["raw"] for r in rows}                  # what the session read
     answers = {a["id"]: a for a in _load_jsonl(answers_path)}
     missing = [i for i in names if i not in answers]
     unknown = [i for i in answers if i not in names]
@@ -150,7 +167,8 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
                         write_brand_alias(conn, brand_id, brand_raw, staging=True)
                 elif brand_raw:
                     stats["not_a_brand"] += 1
-                brand_id = apply_brand_rules(conn, raw, brand_id)
+                text = texts[aid]
+                brand_id = apply_brand_rules(conn, text, brand_id)
 
                 cid = a.get("category_id")
                 if cid and cid not in parent:
@@ -165,7 +183,7 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
                 if not cid:
                     stats["no_category"] += 1
 
-                parsed = normalize.parse_size(raw)
+                parsed = normalize.parse_size(text)
                 size_value = parsed.value if parsed else None
                 size_unit = parsed.unit if parsed else None
                 package_size = parsed.package_count if parsed and parsed.package_count else 1
@@ -175,7 +193,7 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
                 variant, packaging = a.get("variant") or None, a.get("packaging") or None
                 canonical_name = build_canonical_name(
                     brand_name, variant, packaging, size_value, size_unit, package_size,
-                    raw_string=raw, brand_words=[brand_raw or ""],
+                    raw_string=text, brand_words=[brand_raw or ""], keep_latin=chain == "zegin",
                 )
                 insert_silver_product(
                     conn, chain_id, raw, None, brand_id, brand_raw, variant, packaging,
@@ -207,6 +225,7 @@ if __name__ == "__main__":
     e.add_argument("--out", required=True, type=Path)
     e.add_argument("--sample", type=int, help="random sample size (for a quality test)")
     e.add_argument("--seed", type=int, default=20261003)
+    e.add_argument("--min-days", type=int, help="only listings seen on at least this many days (dm's OCR names)")
     i = sub.add_parser("import")
     i.add_argument("--chain", required=True)
     i.add_argument("--names", required=True, type=Path)
@@ -218,6 +237,6 @@ if __name__ == "__main__":
                    help="with --answers-win: a cached brand (canonical name) that still wins (repeatable)")
     args = p.parse_args()
     if args.cmd == "export":
-        export(args.chain, args.out, args.sample, args.seed)
+        export(args.chain, args.out, args.sample, args.seed, args.min_days)
     else:
         import_answers(args.chain, args.names, args.answers, args.apply, args.answers_win, frozenset(args.keep_cache))
