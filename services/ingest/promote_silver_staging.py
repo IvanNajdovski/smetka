@@ -47,7 +47,7 @@ import argparse
 
 import db
 from audit_silver_products import is_grounded
-from build_silver_products import backfill_price_observations, insert_silver_product
+from build_silver_products import backfill_price_observations, insert_silver_product, product_text
 
 
 def target_rows(conn, chains: list[str] | None, like: str | None):
@@ -72,6 +72,22 @@ def target_rows(conn, chains: list[str] | None, like: str | None):
     with conn.cursor() as cur:
         cur.execute(sql, params)
         return cur.fetchall()
+
+
+def latest_descriptions(conn, chain_ids: set) -> dict[tuple[str, str], str | None]:
+    """(chain_id, raw_string) -> the latest price row's description, so the
+    grounding check reads the same product_text() the silver build read
+    (Zegin's names come from its description, longer than raw_string)."""
+    if not chain_ids:
+        return {}
+    with conn.cursor() as cur:
+        cur.execute("""
+            select distinct on (st.chain_id, po.raw_string) st.chain_id::text, po.raw_string, po.description
+            from price_observations po join stores st on st.id = po.store_id
+            where st.chain_id = any(%s::uuid[]) and po.description is not null
+            order by st.chain_id, po.raw_string, po.observed_on desc
+        """, ([str(c) for c in chain_ids],))
+        return {(cid, raw): desc for cid, raw, desc in cur.fetchall()}
 
 
 def promote_row(conn, row) -> str:
@@ -132,12 +148,14 @@ def run(chains: list[str] | None, like: str | None, apply: bool) -> None:
             return
 
         good, bad = [], []
+        descriptions = latest_descriptions(conn, {row[1] for row in rows if row[2] == "zegin"})
         for row in rows:
             raw_string, canonical_name = row[3], row[15]
             if canonical_name is None or canonical_name.lower().startswith("(unbranded)"):
                 good.append(row)
                 continue
-            grounded, score = is_grounded(canonical_name, raw_string)
+            text = product_text(row[2], raw_string, descriptions.get((str(row[1]), raw_string)))
+            grounded, score = is_grounded(canonical_name, text)
             if grounded:
                 good.append(row)
             else:
