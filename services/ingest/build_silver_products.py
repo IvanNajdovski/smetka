@@ -133,8 +133,11 @@ def product_text(slug: str, raw: str, description: str | None) -> str:
     the key. Zegin's name column is cut at ~18 characters with no size
     ("WELEDA skin food"); its description column holds the full name
     ("WELEDA skin food krem LIGHT 75ml"), so silver reads that."""
-    if slug == "zegin" and description and len(description) > len(raw):
-        return description.translate(_YUSCII_LATIN)
+    if slug == "zegin":
+        # since 2026-10-28 the parser keys Zegin on the description itself,
+        # so raw is usually that text already; decode it either way
+        text = description if description and len(description) > len(raw) else raw
+        return text.translate(_YUSCII_LATIN)
     return raw
 
 
