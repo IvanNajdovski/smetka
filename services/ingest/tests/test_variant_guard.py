@@ -321,6 +321,10 @@ def test_fragrance_scent_gender_and_set_part_not_conflict(a, b):
     ("СИНТАГМА ЗА ТОРТИ БЕЛА 100 Г.", "ЧOKOLADO ZA GOTVEWE SINTAGMA 100GR BELO", True),
     ("СИНТАГМА ЗА ТОРТИ БЕЛА 100 Г.", "СИНТАГМА МЛЕЧЕН КРЕМ ТОРТИ БЕЛА 100г", False),
     ("ЧОКОЛ ЗА ГОТВЕЊЕ СИНТАГМА 100гр БЕЛА", "ЧOKOLADO ZA GOTVEWE SINTAGMA 100GR BELO", False),
+    # Elefant pizza grissini vs Tvist sea salt & honey (2026-10-28)
+    ("ГРИСИНИ ПИЦА ЕЛЕФАНТ 70 Г.", "КРЕКЕР ЕЛЕФАНТ ТВИСТ 70гр.МОРСКА СОЛ,МЕД", True),
+    ("ГРИСИНИ ПИЦА ЕЛЕФАНТ 70 Г.", "GRICKI ELEFANT TVIST 70GR MOR. SOL I MED", True),
+    ("KREKER ELEFANT PICA 70GR", "ГРИСИНИ ПИЦА ЕЛЕФАНТ 70 Г.", False),
 ])
 def test_montenegro_release_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict
