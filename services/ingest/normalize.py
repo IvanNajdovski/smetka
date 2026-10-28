@@ -81,9 +81,11 @@ _MULTIPACK_RE = re.compile(
 # not mid-number, and not the bonus half of "250+50MЛ" (_BONUS_RE reads
 # those). A "+" with a space after it is an age or SPF mark ("SPF50+ 50ML",
 # "6+ 50МЛ"), not a bonus, so the plain size after it still counts.
-# (?<!\d-): the end of a range is not a size ("КНИГА ДЕТСКА 7-12Г" is ages 7-12)
+# (?<!\d-): the end of a range is not a size ("КНИГА ДЕТСКА 7-12Г" is ages 7-12);
+# (?<!mg/): nor is a dose ratio ("BISOLVON 4 mg/5 ml sirup 200ml" is 200 ml);
+# only after mg: "100/110ML" and "4/354МЛ" are real sizes
 _PLAIN_RE = re.compile(
-    rf"(?<!\d)(?<!\d\+)(?<!\d-)(?<!\d–)(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
+    rf"(?<!\d)(?<!\d\+)(?<!\d-)(?<!\d–)(?<!mg/)(?<!mg/ )(?<!мг/)(?<!мг/ )(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
 # "500+250МЛ ГРАТИС", "400+100GR", "250+120+20ML", "5+1 ЛИТ": a bonus pack,
@@ -208,6 +210,24 @@ _RAZOR_HANDLE_RE = re.compile(r"(?<!\w)(?:РАЧКА|ДРШКА|ДРЖАЧ|РА�
 _WITH_RE = re.compile(r"(?:(?<!\w)(?:СО|SO)|\+)\s*$", re.IGNORECASE)
 
 
+# pharmacy pack counts (Zegin, 2026-10-28: 1,576 of 2,025 staged rows had no
+# size): "x 30tbl.", "30 tableti", "x 20 kesicki", "cps.x30", "amp X 20",
+# "10 kaps". A dosage ("200 mg") is not a size and isn't read here. Only
+# when no weight or volume is printed: "30 ТАБЛЕТИ 540Г" is 540 g in all.
+_DOSE_FORM = r"(?:tbl|tab|tablet\w*|табл|таблет\w*|cps|caps\w*|kaps\w*|капс\w*|kesic\w*|kes|кесич\w*|amp\w*|ампул\w*|supp\w*|супоз\w*|drg|пастил\w*|pastil\w*|sachet\w*|sase\w*)"
+_DOSE_COUNT_RE = re.compile(rf"(?<![\d.,])(\d+)\s*(?:film\.?\s*obl\.?\s*)?{_DOSE_FORM}\.?(?![\w])", re.IGNORECASE)
+_DOSE_FORM_X_RE = re.compile(rf"(?<!\w){_DOSE_FORM}\.?\s*[xх*]\s*(\d+)(?![\d.,])", re.IGNORECASE)
+_X_COUNT_FORM_RE = re.compile(rf"(?<!\w)[xх*]\s*(\d+)\s*{_DOSE_FORM}\.?(?![\w])", re.IGNORECASE)
+
+
+def _dose_count(raw_string: str) -> int | None:
+    for rx in (_X_COUNT_FORM_RE, _DOSE_FORM_X_RE, _DOSE_COUNT_RE):
+        m = rx.search(raw_string)
+        if m and int(m.group(1)) > 0:
+            return int(m.group(1))
+    return None
+
+
 def _refill_count(raw_string: str) -> int | None:
     if _RAZOR_HANDLE_RE.search(raw_string):
         return None
@@ -278,6 +298,10 @@ def parse_size(raw_string: str) -> ParsedSize | None:
         return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
 
     n = _refill_count(raw_string)
+    if n:
+        return ParsedSize(value=float(n), unit="count", unit_type="count")
+
+    n = _dose_count(raw_string)
     if n:
         return ParsedSize(value=float(n), unit="count", unit_type="count")
 

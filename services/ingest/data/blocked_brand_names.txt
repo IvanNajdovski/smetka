@@ -1274,3 +1274,18 @@ SD Digia Flore
 Мега Т.
 Орион Т.
 Феит
+# Zegin distributor/article codes proposed as brands (2026-10-28 offline import)
+Боне
+Про3
+Палк
+АФ
+Џиан
+Спан
+Омис
+Алфа1
+БТФ
+Риф1
+Тара
+Вемакс
+Полф
+Акермансија

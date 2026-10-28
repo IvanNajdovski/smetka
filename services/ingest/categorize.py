@@ -703,6 +703,10 @@ SEED_MAIN_CATEGORIES: list[tuple[str, str]] = [
     ("Мебел и декор за дом", "Furniture & Home Decor"),
     ("Тутун и пушачки производи", "Tobacco Products"),
     ("Автомобилски и велосипедски производи", "Automotive & Bicycle"),
+    # pharmacies (Zegin): OTC medicines, syrups, medical aids and meters had
+    # no department; in scope (user, 2026-10-28). Vitamins, first aid and
+    # condoms stay under Лична нега и козметика
+    ("Здравје", "Health"),
     ("Останато", "Other"),
 ]
 

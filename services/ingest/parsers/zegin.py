@@ -64,9 +64,15 @@ def parse(pdf_bytes: bytes) -> tuple[list[dict], int]:
                         continue
                     promo_start, promo_end = _split_period(row[8])
                     discount_match = _DISCOUNT_RE.search(_clean(row[6]))
+                    # the name column is cut at ~18 characters, so it isn't
+                    # unique: "DR.THEISS LACALUT" covers 36 products, and
+                    # (store, raw_string, day) kept one price per group
+                    # (2026-10-28). The description holds the fuller name.
+                    desc = _clean(row[3])
+                    key = desc if desc and len(desc) > len(name) else name
                     rows.append(
                         {
-                            "raw_string": name,
+                            "raw_string": key,
                             "price": price,
                             "unit_price": _num(row[2]),
                             "description": _clean(row[3]) or None,
