@@ -128,7 +128,7 @@ live before assuming it matches anything here.
 | `stokomak`, `zito`, `viola` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. |
 | `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. Names are typed in the old Macedonian keyboard setting (`` ` ``=Ж, `]`/`}`=Ќ, `|`/`\`=Ѓ, `£`=Ч, stray `?`/`!`); `clean_name()` maps them back. |
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
-| `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). |
+| `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). The name column is cut at ~18 characters and isn't unique ("DR.THEISS LACALUT" covered 36 products), so `raw_string` is the description column; text is Latin with YUSCII stand-ins (`^`=Č, `~`=č, `[`=Š, `@`=Ž). Medicines go to the department Здравје. |
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
 | `dm_mk` (drugstore) | Publitas image flipbook | Local OCR (`pytesseract`, `tesseract-ocr` + `mkd`/`srp` data, no LLM by user request). `spreads.json?page=1` lists every page image. Columns come from word x-positions clustered on real data; `%` reads as `96`; availability is a fixed phrase, so every row counts as available. Sanity-check price against unit price before dm joins gold. One synthetic national store. |
 | `atanasovski` (butcher) | Google Sheet, fetched as its PDF export (`/export?format=pdf&gid=`) | The homepage's "Ценовник" button links to the sheet; `discover()` prefers a sheet link on `/` or `/ценовник/` over the "ЦЕНОВНИК" menu links to the `/ценовник/` HTML page (those come first, verified live). One synthetic "company" store. Thousands comma. Names are Latin-typed Macedonian with YUSCII punctuation stand-ins (Spar's table plus `]`/`}` = Ќ/ќ); W/Q/X left as typed. Blank availability = in stock. No category column. A non-PDF blob (sheet made private) is skipped with a warning. |
@@ -338,8 +338,9 @@ and `build_catalog.build_canonical_name()`.
   listing) is left off.
 - **Product text vs key**: `product_text()` is what the models, `parse_size()`
   and the name builder read; `raw_string` stays the key. For Zegin it's the
-  description column (YUSCII decoded to Latin), because the name column is
-  cut at ~18 characters with no size. dm's OCR misreads names from day to
+  description (the parser's key since 2026-10-28) with YUSCII decoded to
+  Latin; Zegin names keep that Latin text after the Cyrillic brand
+  (`keep_latin`), pending a Macedonian rewrite. dm's OCR misreads names from day to
   day (13,344 of 22,493 seen on one day only): build its silver with
   `--min-days 2`.
 - **New chains go through staging**: `--staging` writes
