@@ -171,9 +171,17 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
   Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
   prices, so this pass needs daily ingest to work well.
-  Zegin and dm have no promoted silver yet.
+  Zegin has silver (2026-10-28) but is held from gold; dm has no silver yet.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
+- **Cut names the user picks**: `GET /receipts/:id/lines/:lineId/suggestions`
+  lists the chain's listings that start with an unmatched line's text (the
+  same prefix search as the automatic cut-name pass), with gold name and
+  latest price, price matches first. `POST .../match {silverProductId}` takes
+  the pick (same chain only, must be in gold): sets the line's gold product,
+  writes the receipt's code onto the listing when it has none, and counts an
+  `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
+  flavours (Stobi Antigona, Nimm2) can only be told apart this way.
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't

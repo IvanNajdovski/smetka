@@ -36,3 +36,24 @@ export const useUploadReceiptMutation = () => {
     },
   });
 };
+
+/** Listings an unmatched line could be; fetched only once the user opens the line's picker. */
+export const useReceiptLineSuggestionsQuery = (receiptId: string, lineId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...RECEIPTS_QUERY_KEY, receiptId, 'lines', lineId, 'suggestions'],
+    queryFn: () => receiptsService.getReceiptLineSuggestions(receiptId, lineId),
+    enabled,
+  });
+
+/** The user's pick for a line: refreshes the receipt and the spending summary it now counts in. */
+export const useMatchReceiptLineMutation = (receiptId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lineId, silverProductId }: { lineId: string; silverProductId: string }) =>
+      receiptsService.matchReceiptLine(receiptId, lineId, { silverProductId }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [...RECEIPTS_QUERY_KEY, receiptId] });
+      void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+    },
+  });
+};

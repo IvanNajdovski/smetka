@@ -36,6 +36,9 @@ kind-by-kind to what each app actually ends up needing):
   `chain-admin-card`, `category-suggestion-card`, and the Quality review
   page's `gold-review-card`/`silver-review-card`).
 
+- `components/lists/` — a list that loads and acts on its own data inside
+  another component (mobile `receipt-line-suggestions`).
+
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.
 

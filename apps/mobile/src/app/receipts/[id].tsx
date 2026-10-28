@@ -71,7 +71,9 @@ const ReceiptDetailScreen = () => {
             ) : null}
           </View>
         }
-        renderItem={({ item }) => <ReceiptLineCard line={item} />}
+        renderItem={({ item }) => (
+          <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.storeId)} />
+        )}
         ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">No items were read.</Text>}
       />
     </SafeAreaView>

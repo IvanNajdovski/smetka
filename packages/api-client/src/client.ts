@@ -12,6 +12,8 @@ import type {
   IProductAliasWithChain,
   IReceipt,
   IReceiptPage,
+  IReceiptLineSuggestion,
+  IReceiptLineWithProduct,
   IReceiptWithLines,
   ISpendingSummary,
   ISimilarGoldProduct,
@@ -44,6 +46,7 @@ import type {
   TUpdateBrandInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
+  TMatchReceiptLineInput,
   TUploadReceiptInput,
 } from '@smetka/validation';
 
@@ -146,6 +149,25 @@ export class ApiClient {
 
   getReceipt(receiptId: string): Promise<IReceiptWithLines> {
     return this.get(`/receipts/${encodeURIComponent(receiptId)}`);
+  }
+
+  /** Listings an unmatched line could be (the register cut its name short), closest price first. */
+  getReceiptLineSuggestions(receiptId: string, lineId: string): Promise<IReceiptLineSuggestion[]> {
+    return this.get(
+      `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/suggestions`,
+    );
+  }
+
+  /** The user's pick from the suggestions: the line gets that product, and the chain's code on the receipt is learned. */
+  matchReceiptLine(
+    receiptId: string,
+    lineId: string,
+    input: TMatchReceiptLineInput,
+  ): Promise<IReceiptLineWithProduct> {
+    return this.post(
+      `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/match`,
+      input,
+    );
   }
 
   getSpendingSummary(): Promise<ISpendingSummary> {

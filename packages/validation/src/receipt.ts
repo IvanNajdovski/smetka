@@ -23,3 +23,10 @@ export const listReceiptsQuerySchema = z.object({
 });
 export type TListReceiptsQueryInput = z.input<typeof listReceiptsQuerySchema>;
 export type TListReceiptsQuery = z.infer<typeof listReceiptsQuerySchema>;
+
+// POST /receipts/:id/lines/:lineId/match: the listing the user picked from
+// the line's suggestions
+export const matchReceiptLineSchema = z.object({
+  silverProductId: z.string().uuid(),
+});
+export type TMatchReceiptLineInput = z.infer<typeof matchReceiptLineSchema>;
