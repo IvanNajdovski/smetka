@@ -569,7 +569,7 @@ def run(
                             brand_name = row[0] if row else None
                     canonical_name = build_canonical_name(
                         brand_name, variant, packaging, size_value, size_unit, package_size,
-                        raw_string=text, brand_words=[brand_raw or ""],
+                        raw_string=text, brand_words=[brand_raw or ""], keep_latin=slug == "zegin",
                     )
                     silver_id = insert_silver_product(
                         conn, chain_id, raw, chain_sku, brand_id, brand_raw, variant,
