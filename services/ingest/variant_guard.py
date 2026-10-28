@@ -132,6 +132,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # Divella тарана 72 (pasta) vs палента vs кускус, all 500 g (user, 2026-10-27).
     # Montenegro's "ТАРАНА КУС КУС" names two and conflicts with neither.
     "milled-grain": [("палент", "palent"), ("тарана", "tarana"), ("кускус", "kuskus", "кус")],
+    # Elefant grissini pizza vs Tvist sea salt & honey, both 70 g (2026-10-28)
+    "snack-flavor": [("пица", "pica"), ("мед", "med")],
     # Sintagma white cooking chocolate vs its "млечен крем за торти" (user,
     # 2026-10-27)
     "baking-use": [("готвењ", "gotvew"), ("торт", "tort")],

@@ -336,6 +336,12 @@ and `build_catalog.build_canonical_name()`.
   or staging row (`listing_codes()`). `(chain_id, chain_sku)` is unique on
   silver, so a code already held by another listing of the chain (a renamed
   listing) is left off.
+- **Product text vs key**: `product_text()` is what the models, `parse_size()`
+  and the name builder read; `raw_string` stays the key. For Zegin it's the
+  description column (YUSCII decoded to Latin), because the name column is
+  cut at ~18 characters with no size. dm's OCR misreads names from day to
+  day (13,344 of 22,493 seen on one day only): build its silver with
+  `--min-days 2`.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `price_observations`. `promote_silver_staging.py --chains X [--apply]`
@@ -493,12 +499,13 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (34 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (35 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;
-b13 flags non-spelling aliases used across 3+ brands.
+b13 flags non-spelling aliases used across 3+ brands; p32 counts zero
+prices, which `parse.fix_zero_price()` turns into the regular price or drops.
 
 ## Product data (Open Food Facts)
 

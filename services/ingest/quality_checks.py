@@ -768,6 +768,20 @@ def p31_waiting_for_silver(conn):
     return _result(rows, count=sum(r["listings"] for r in rows))
 
 
+@check("p32_zero_prices", "prices", "price rows with a price of 0 (parse.fix_zero_price() should stop them)",
+       needs=("price_observations",))
+def p32_zero_prices(conn):
+    rows = _rows(conn, """
+        select ch.slug as chain, count(*) as count, min(po.observed_on) as first_day, max(po.observed_on) as last_day
+        from price_observations po
+        join stores st on st.id = po.store_id
+        join chains ch on ch.id = st.chain_id
+        where po.price <= 0
+        group by 1 order by 2 desc
+    """)
+    return _result(rows, count=sum(r["count"] for r in rows))
+
+
 # --- runner ----------------------------------------------------------------
 
 def _error(e: BaseException) -> str:

@@ -209,7 +209,11 @@ def _to_cyrillic(token: str) -> str:
     return "".join(_LAT2CYR.get(ch, ch) for ch in low)
 
 
-def name_from_raw(raw: str, drop_words: list[str] | None = None) -> str | None:
+def name_from_raw(raw: str, drop_words: list[str] | None = None, keep_latin: bool = False) -> str | None:
+    """keep_latin: the text is ordinary Latin (Zegin's international product
+    names), not Spar's Macedonian-on-a-Latin-keyboard, so it isn't mapped to
+    Cyrillic (W=њ turned WELEDA into "Њеледа"). Those names get a Macedonian
+    rewrite later."""
     from categorize import _script_normalize
     drop = {_script_normalize(w) for w in (drop_words or []) for w in w.split() if w}
     kept = []
@@ -233,7 +237,7 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None) -> str | None:
             continue
         if _script_normalize(bare) in drop:
             continue
-        kept.append(_to_cyrillic(bare))
+        kept.append(bare if keep_latin else _to_cyrillic(bare))
     if not kept:
         # everything looked like a code ("ФАУ-2") — better than nothing
         kept = [raw.strip()]
@@ -399,6 +403,7 @@ def build_canonical_name(
     package_size: int = 1,
     raw_string: str | None = None,
     brand_words: list[str] | None = None,
+    keep_latin: bool = False,
 ) -> str:
     if brand_name:
         # "Гранде (тестенини)": the parenthetical only disambiguates brands
@@ -428,7 +433,7 @@ def build_canonical_name(
     # ЛУКС" became "Бел Сечен", 2026-10-12: about 1 in 4 new KAM names), so
     # it's only the fallback.
     if raw_string:
-        variant = name_from_raw(raw_string, drop) or variant
+        variant = name_from_raw(raw_string, drop, keep_latin) or variant
     if brand_name and variant:
         # "Рио Кафе" + "Кафе Екстра" -> "Рио Кафе Екстра"; "ПКБ" + "PILEШКА
         # VAKUM PKB" -> "ПКБ PILEШКА VAKUM" — brand words dropped anywhere in
@@ -436,7 +441,7 @@ def build_canonical_name(
         from categorize import _script_normalize
         bwords = {_script_normalize(w) for w in brand_name.split()} - {""}
         words = [w for w in variant.split() if _script_normalize(w) not in bwords]
-        variant = " ".join(words) or (name_from_raw(raw_string, drop) if raw_string else None)
+        variant = " ".join(words) or (name_from_raw(raw_string, drop, keep_latin) if raw_string else None)
     parts = [p for p in (brand_name, variant) if p]
     packaging_label = _PACKAGING_LABEL_MK.get(packaging, packaging) if packaging else None
     # the model tags anything made of plastic "plastic"; "Пластично шише"

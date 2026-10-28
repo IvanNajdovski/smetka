@@ -59,6 +59,19 @@ def test_dm_mk_num(text, expected):
     assert dm_mk._num(text) == expected
 
 
+@pytest.mark.parametrize("text, expected", [
+    ('"ЈШАУМА ШАМПОН 400МЛ', "ШАУМА ШАМПОН 400МЛ"),
+    ('"ЏБАТИСТЕ СУВ ШАМПОН ФРЕШ 200МЛ', "БАТИСТЕ СУВ ШАМПОН ФРЕШ 200МЛ"),
+    ('"ЏЈОАНА КОЛОР ШАМПОН ПЛАВА 35Г', "ЈОАНА КОЛОР ШАМПОН ПЛАВА 35Г"),  # only the glyph after the quote goes
+    ('"ДМБИО НАПИТОК', "ДМБИО НАПИТОК"),
+    ("|ЈАХАРА", "АХАРА"),
+    ("(ЈАХАРА", "АХАРА"),
+    ("ЏЕМ ОД ЈАГОДИ", "ЏЕМ ОД ЈАГОДИ"),  # a real Џ without a quote stays
+])
+def test_dm_mk_leading_junk(text, expected):
+    assert dm_mk._clean(text) == expected
+
+
 @pytest.mark.parametrize("value, expected", [
     ("2,99", 2.99),         # Lidl HR: comma decimal
     ("12,00", 12.0),
@@ -112,3 +125,17 @@ def test_montenegro_parse_promo_and_plain_rows():
     assert (promo["price"], promo["regular_price"], promo["discount_pct"]) == (599.0, 735.0, 18.5)
     assert (promo["promo_start"], promo["promo_end"]) == (date(2026, 10, 22), date(2026, 11, 5))
     assert plain["is_promo"] is False and plain["regular_price"] == 525.0 and plain["promo_start"] is None
+
+
+# a price of 0 is never a shelf price (2026-10-27: 17,686 rows)
+@pytest.mark.parametrize("price, regular, expected", [
+    (0, 167.0, 167.0),     # Zito 2026-08-31: КИНДЕР КАРДС 0 / 167
+    (0.0, 92.0, 92.0),     # Kipper
+    (0, 0, None),          # Dim/Zurmarket "ТОРБА ПИНК СТАФ ГРАТИС"
+    (0, None, None),       # Zegin row with no price
+    (129.0, 149.0, 129.0), # a real promo stays as it is
+])
+def test_fix_zero_price(price, regular, expected):
+    from parse import fix_zero_price
+    row = fix_zero_price({"price": price, "regular_price": regular, "is_promo": True, "discount_pct": 10})
+    assert (row["price"] if row else None) == expected
