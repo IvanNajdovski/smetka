@@ -84,6 +84,30 @@ def test_refill_counts(raw, value):
         assert (size.unit, size.unit_type, size.package_count) == ("count", "count", None)
 
 
+# pharmacy pack counts (Zegin); a printed weight or volume still wins
+@pytest.mark.parametrize("raw, value, unit", [
+    ("AUFIMIL EPB x 30tbl. (blister 3x10)", 30.0, "count"),
+    ("ATENSA DIREKT 28mg x 10 kesicki", 10.0, "count"),
+    ("ARTHROKOM cps.x30 (TARA)", 30.0, "count"),
+    ("ALOE ROYAL amp X 20 (MARNY)", 20.0, "count"),
+    ("BEDOXIN 20 mg 20 tableti (blister 2 h", 20.0, "count"),
+    ("DIAVRON 600 x 30tbl.", 30.0, "count"),
+    ("BRUFEN 400 mg 30 film obl.tbl", 30.0, "count"),
+    ("CANESTEN 3 200 mg 3 tableti", 3.0, "count"),
+    ("BISOLVON 4 mg/5 ml sirup 200ml", 200.0, "ml"),
+    ("ФИНИШ КВАНТУМ 30 ТАБЛЕТИ 540Г", 540.0, "g"),
+    ("ТАБЛЕТИ ЗА МАШИНА ФИНИШ 40 ТАБЛЕТИ", 40.0, "count"),
+    ("ЧИНИЈА ЕВЕ 10175 ТАБЛА 9050 ХОМАКС", None, None),
+])
+def test_dose_form_counts(raw, value, unit):
+    size = parse_size(raw)
+    assert ((size.value, size.unit, size.package_count) if size else (None, None, None)) == (value, unit, None)
+
+
+def test_dosage_alone_is_not_a_size():
+    assert parse_size("CANESTEN 1 500 mg") is None
+
+
 def test_count_size_is_not_a_multipack():
     size = parse_size("ВЛАЖНИ 72/1")
     assert (size.value, size.unit, size.unit_type) == (72.0, "count", "count")
