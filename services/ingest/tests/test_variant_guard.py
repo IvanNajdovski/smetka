@@ -145,6 +145,8 @@ def test_milk_animal_and_percent_not_conflicts(a, b):
     ("СОК ЈАГОДА БАНАНА", "СОК БАНАНА ЈАГОДА"),            # word order
     ("ЧOKOLADNA BANANICA 30GR LEDENA ШTARK", "СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР"),
     ("ЛЕДЕН ЧАЈ ПРАСКА 1.5Л", "ЧАЈ ПРАСКА 1.5Л"),            # a chain dropped "ледени"
+    ("РИБА ПАСТРМКА СВЕЖО ОБЕСКОСТЕНА ФИЛЕТА", "PASTRMKA FILE"),  # both fillets
+    ("СРЕДСТВО ЗА ЧИСТЕЊЕ", "СРЕДСТВО ЗА ЧИСТЕЊЕ ПОДОВИ"),  # cleaning is not a fish cut
 ])
 def test_same_variant_is_not_a_conflict(a, b):
     assert not vg.variant_conflict(a, b)
@@ -164,6 +166,9 @@ def test_same_variant_is_not_a_conflict(a, b):
     # Ledena vs chocolate-raspberry Bananica: the Ledena side named no
     # flavour the other lacked, so it read as a shortened listing (2026-10-09)
     ("СОКО ШТАРК КРЕМ БАНАНА ЛЕДЕНА БАНАНИЦА 30 ГР", "ЧOKOLADNA BANANICA 30GR ЧOKO+MALIN ШTARK"),
+    # KAM receipt #0293: boneless trout fillet vs the cleaned boneless trout (user, 2026-10-29)
+    ("РИБА ПАСТРМКА СВЕЖО ОБЕСКОСТЕНА ФИЛЕТА", "РИБА ПАСТРМКА СВЕЖО ОБЕСКОСТЕНА"),
+    ("ПАСТРМКА ФИЛЕ", "РИБА ПАСТРМКА ЦРВЕНА СВЕЖО ЧИСТЕНА"),
 ])
 def test_different_variants_conflict(a, b):
     assert vg.variant_conflict(a, b)

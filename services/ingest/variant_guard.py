@@ -184,6 +184,10 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     "veg-mix": [("царск", "carsk"), ("руск", "rusk"), ("ѓувеч", "guvec")],
     # Karneks beans: fasting vs with smoked meat
     "fasting": [("посн", "посен", "posn", "posen"), ("димен", "чаден", "месо", "dimen", "caden", "meso")],
+    # KAM's cleaned (boneless) trout vs its trout fillet (user, 2026-10-29).
+    # The fillet is "ОБЕСКОСТЕНА ФИЛЕТА" and names both, so a fillet wins
+    # (variant_members). Adjective forms only: "чистење" is cleaning.
+    "fish-cut": [("филе", "file"), ("чистена", "чистено", "чистени", "обескост", "obeskost")],
 }
 
 GROUPS: dict[str, list[tuple[str, ...]]] = {
@@ -290,6 +294,8 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
                                  or any(a in ("so", "za") and b.startswith(("kaskaval", "sire", "siren"))
                                         for a, b in zip(toks, toks[1:]))):
         del out["cheese-type"]
+    if out.get("fish-cut") == frozenset({0, 1}):
+        out["fish-cut"] = frozenset({0})
     return out
 
 
