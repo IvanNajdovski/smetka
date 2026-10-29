@@ -61,6 +61,24 @@ export interface IReceiptLineWithProduct extends IReceiptLine {
   productName?: string;
 }
 
+/**
+ * A listing an unmatched receipt line could be (`GET /receipts/:id/lines/:lineId/suggestions`):
+ * the chain's listings whose name starts with the printed text the register cut short
+ * ("ВИНО СТОБИ АНТИГОНА" = white, rosé or red). Closest price first.
+ */
+export interface IReceiptLineSuggestion {
+  silverProductId: string;
+  /** the chain's own listing text */
+  rawString: string;
+  /** the gold product's name when the listing is in gold */
+  productName?: string;
+  goldProductId?: string;
+  /** the listing's latest archived price up to the purchase date, at the receipt's store when known */
+  latestPrice?: number;
+  /** latestPrice equals the price on the receipt */
+  priceMatches: boolean;
+}
+
 /** `GET /receipts/:id` response. */
 export interface IReceiptWithLines extends IReceiptSummary {
   lines: IReceiptLineWithProduct[];

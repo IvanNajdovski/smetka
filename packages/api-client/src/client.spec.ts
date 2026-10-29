@@ -61,6 +61,21 @@ describe('ApiClient receipt methods', () => {
     expect(lastCall().url).toBe(`${BASE_URL}/receipts/abc%2Fdef`);
   });
 
+  it('getReceiptLineSuggestions hits the line suggestions path', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse([]));
+    await client.getReceiptLineSuggestions('r1', 'l1');
+    expect(lastCall().url).toBe(`${BASE_URL}/receipts/r1/lines/l1/suggestions`);
+  });
+
+  it('matchReceiptLine posts the picked listing', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: 'l1' }));
+    await client.matchReceiptLine('r1', 'l1', { silverProductId: 's1' });
+    const { url, init } = lastCall();
+    expect(url).toBe(`${BASE_URL}/receipts/r1/lines/l1/match`);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ silverProductId: 's1' });
+  });
+
   it('getSpendingSummary hits /receipts/spending', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ months: [], topProducts: [] }));
     await expect(client.getSpendingSummary()).resolves.toEqual({ months: [], topProducts: [] });

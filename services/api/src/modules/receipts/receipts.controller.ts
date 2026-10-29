@@ -9,8 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { listReceiptsQuerySchema, uploadReceiptSchema } from '@smetka/validation';
-import type { TListReceiptsQuery, TUploadReceiptInput } from '@smetka/validation';
+import { listReceiptsQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
+import type { TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -51,5 +51,24 @@ export class ReceiptsController {
   @Get(':id')
   async get(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.receiptsService.get(user.sub, id);
+  }
+
+  @Get(':id/lines/:lineId/suggestions')
+  async lineSuggestions(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('lineId', ParseUUIDPipe) lineId: string,
+  ) {
+    return this.receiptsService.lineSuggestions(user.sub, id, lineId);
+  }
+
+  @Post(':id/lines/:lineId/match')
+  async matchLine(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('lineId', ParseUUIDPipe) lineId: string,
+    @Body(new ZodValidationPipe(matchReceiptLineSchema)) body: TMatchReceiptLineInput,
+  ) {
+    return this.receiptsService.matchLine(user.sub, id, lineId, body);
   }
 }

@@ -91,7 +91,9 @@ src/
 - **API:** only through `@smetka/api-client` (`api/api-client.ts`), never
   `fetch` directly. Query keys: `['me']`, `['receipts']`,
   `['receipts', id]`, `['spending']`; an upload invalidates receipts and
-  spending.
+  spending. An unmatched line on the receipt screen has "Choose product"
+  (`components/lists/receipt-line-suggestions`): suggestions load on open,
+  a pick invalidates that receipt and spending.
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
   (`components/layouts/app-tab-bar`), and the one native header (receipt

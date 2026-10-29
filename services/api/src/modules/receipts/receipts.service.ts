@@ -9,11 +9,13 @@ import {
 import { ReceiptParseStatusEnum, VatClassEnum } from '@smetka/shared-types';
 import type {
   IReceipt,
+  IReceiptLineSuggestion,
+  IReceiptLineWithProduct,
   IReceiptPage,
   IReceiptWithLines,
   ISpendingSummary,
 } from '@smetka/shared-types';
-import type { TListReceiptsQuery, TUploadReceiptInput } from '@smetka/validation';
+import type { TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
@@ -261,6 +263,144 @@ export class ReceiptsService {
   }
 
   /**
+   * Listings an unmatched line could be: the register cut its name short and
+   * several of the chain's listings start with it (flavours, colours,
+   * sizes at one price). Closest price first, so the user's pick is usually
+   * the top row.
+   */
+  async lineSuggestions(userId: string, receiptId: string, lineId: string): Promise<IReceiptLineSuggestion[]> {
+    const { receipt, line } = await this.ownedLine(userId, receiptId, lineId);
+    if (!receipt.chainId) {
+      return [];
+    }
+    const at = { storeId: receipt.storeId ?? undefined, purchasedAt: receipt.purchasedAt };
+    const candidates = await this.prefixCandidates(line.rawString, receipt.chainId);
+    if (candidates.length === 0) {
+      return [];
+    }
+    const ids = candidates.map((c) => c.id);
+    const prices = await this.latestPrices(ids, at);
+    const gold = await this.db
+      .select({
+        silverProductId: silverProductsGoldProduct.silverProductId,
+        goldProductId: goldProducts.id,
+        name: goldProducts.canonicalName,
+      })
+      .from(silverProductsGoldProduct)
+      .innerJoin(goldProducts, eq(goldProducts.id, silverProductsGoldProduct.goldProductId))
+      .where(inArray(silverProductsGoldProduct.silverProductId, ids));
+    const goldBySilver = new Map(gold.map((g) => [g.silverProductId, g]));
+    const unitPrice = Number(line.unitPrice);
+    return candidates
+      .map((c) => {
+        const seen = prices.get(c.id) ?? [];
+        // the store price closest to what the receipt shows
+        const latestPrice = seen.length
+          ? seen.reduce((best, p) => (Math.abs(p - unitPrice) < Math.abs(best - unitPrice) ? p : best))
+          : undefined;
+        const g = goldBySilver.get(c.id);
+        return {
+          silverProductId: c.id,
+          rawString: c.rawString,
+          productName: g?.name ?? undefined,
+          goldProductId: g?.goldProductId ?? undefined,
+          latestPrice,
+          priceMatches: latestPrice === unitPrice,
+        };
+      })
+      .sort(compareSuggestions(unitPrice));
+  }
+
+  /**
+   * The user's pick from a line's suggestions. The line gets that listing's
+   * gold product, and the chain's code printed on the receipt is written
+   * onto the listing, so the next receipt with it matches by code.
+   */
+  async matchLine(
+    userId: string,
+    receiptId: string,
+    lineId: string,
+    input: TMatchReceiptLineInput,
+  ): Promise<IReceiptLineWithProduct> {
+    const { receipt, line } = await this.ownedLine(userId, receiptId, lineId);
+    const [silver] = await this.db
+      .select({ id: silverProducts.id, chainId: silverProducts.chainId, chainSku: silverProducts.chainSku })
+      .from(silverProducts)
+      .where(eq(silverProducts.id, input.silverProductId));
+    // only a listing of the receipt's own chain can be what was bought
+    if (!silver || !receipt.chainId || silver.chainId !== receipt.chainId) {
+      throw new UnprocessableEntityException('That product is not sold by this store');
+    }
+    const [link] = await this.db
+      .select({ goldProductId: silverProductsGoldProduct.goldProductId, name: goldProducts.canonicalName })
+      .from(silverProductsGoldProduct)
+      .innerJoin(goldProducts, eq(goldProducts.id, silverProductsGoldProduct.goldProductId))
+      .where(eq(silverProductsGoldProduct.silverProductId, silver.id));
+    if (!link) {
+      throw new UnprocessableEntityException('That product is not in the catalog yet');
+    }
+
+    if (line.chainSku && !silver.chainSku) {
+      // same caveat as resolveLines: a code already learned for another
+      // listing of the chain is left alone
+      try {
+        await this.db
+          .update(silverProducts)
+          .set({ chainSku: line.chainSku, updatedBy: userId, updatedByProvider: null, updatedByModel: null })
+          .where(eq(silverProducts.id, silver.id));
+      } catch (error) {
+        if (!isUniqueViolation(error)) {
+          throw error;
+        }
+      }
+    }
+
+    const wasUnmatched = line.goldProductId == null;
+    await this.db
+      .update(receiptLines)
+      .set({ goldProductId: link.goldProductId })
+      .where(eq(receiptLines.id, line.id));
+
+    // a line that was unmatched never reached the stats; count it now (a
+    // re-pick of an already matched line would count it twice)
+    if (wasUnmatched && receipt.parseStatus === ReceiptParseStatusEnum.Ok) {
+      await this.recomputeStats(
+        userId,
+        [{ ...toParsedLine(line), goldProductId: link.goldProductId }],
+        receipt.purchasedAt,
+      ).catch(() => undefined);
+    }
+
+    return toReceiptLine({ ...line, goldProductId: link.goldProductId, productName: link.name });
+  }
+
+  /** The receipt (with its store's chain) and one of its lines; 404 for someone else's receipt, as get() does. */
+  private async ownedLine(userId: string, receiptId: string, lineId: string) {
+    const [receipt] = await this.db
+      .select({
+        id: receipts.id,
+        storeId: receipts.storeId,
+        chainId: stores.chainId,
+        purchasedAt: receipts.purchasedAt,
+        parseStatus: receipts.parseStatus,
+      })
+      .from(receipts)
+      .leftJoin(stores, eq(stores.id, receipts.storeId))
+      .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
+    if (!receipt) {
+      throw new NotFoundException('Receipt not found');
+    }
+    const [line] = await this.db
+      .select()
+      .from(receiptLines)
+      .where(and(eq(receiptLines.id, lineId), eq(receiptLines.receiptId, receiptId)));
+    if (!line) {
+      throw new NotFoundException('Line not found');
+    }
+    return { receipt, line };
+  }
+
+  /**
    * Spend per month and the top products by spend, from the user's own ok
    * receipts only. Lines that never resolved to a gold product are grouped
    * by their raw receipt text, so they still show up.
@@ -495,44 +635,65 @@ export class ReceiptsService {
     chainId: string,
     at: { storeId?: string; purchasedAt: Date },
   ): Promise<string | undefined> {
-    const key = receiptMatchKey(line.rawString);
-    if (key.length < PREFIX_MIN_KEY) {
+    const candidates = await this.prefixCandidates(line.rawString, chainId);
+    if (candidates.length === 0) {
       return undefined;
+    }
+    const prices = await this.latestPrices(candidates.map((c) => c.id), at);
+    const hits = candidates.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
+    return hits.length === 1 ? hits[0].id : undefined;
+  }
+
+  /** The chain's listings whose name starts with a receipt name the register cut short; none when the key is too short or too many listings start with it. */
+  private async prefixCandidates(
+    rawString: string,
+    chainId: string,
+  ): Promise<{ id: string; rawString: string }[]> {
+    const key = receiptMatchKey(rawString);
+    if (key.length < PREFIX_MIN_KEY) {
+      return [];
     }
     const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
     const candidates = await this.db
-      .select({ id: silverProducts.id })
+      .select({ id: silverProducts.id, rawString: silverProducts.rawString })
       .from(silverProducts)
       .where(and(eq(silverProducts.chainId, chainId), sql`${normalized} like ${`${key}%`}`))
       .limit(PREFIX_MAX_CANDIDATES + 1);
-    if (candidates.length === 0 || candidates.length > PREFIX_MAX_CANDIDATES) {
-      return undefined;
+    return candidates.length > PREFIX_MAX_CANDIDATES ? [] : candidates;
+  }
+
+  /** Each listing's price on its latest archived day up to the purchase (at the receipt's store when known, else any store of the chain). */
+  private async latestPrices(
+    silverIds: string[],
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<Map<string, number[]>> {
+    if (silverIds.length === 0) {
+      return new Map();
     }
-    // each candidate's prices on its latest archived day up to the purchase
-    // (at the receipt's store when known, else any store of the chain)
     const since = new Date(at.purchasedAt.getTime() - PRICE_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
     const store = at.storeId ? sql`and p2.store_id = ${at.storeId}` : sql``;
     const storeOuter = at.storeId ? eq(priceObservations.storeId, at.storeId) : undefined;
-    const hits = await this.db
-      .selectDistinct({ id: priceObservations.silverProductId })
+    const rows = await this.db
+      .selectDistinct({ id: priceObservations.silverProductId, price: priceObservations.price })
       .from(priceObservations)
       .where(
         and(
-          inArray(
-            priceObservations.silverProductId,
-            candidates.map((c) => c.id),
-          ),
+          inArray(priceObservations.silverProductId, silverIds),
           storeOuter,
-          eq(priceObservations.price, line.unitPrice.toFixed(2)),
           sql`${priceObservations.observedOn} = (
             select max(p2.observed_on) from price_observations p2
             where p2.silver_product_id = ${priceObservations.silverProductId} ${store}
               and p2.observed_on <= ${at.purchasedAt.toISOString()}::timestamptz
               and p2.observed_on > ${since.toISOString()}::timestamptz)`,
         ),
-      )
-      .limit(2);
-    return hits.length === 1 ? (hits[0].id ?? undefined) : undefined;
+      );
+    // without a store, several stores can disagree on the same day: keep them all
+    const prices = new Map<string, number[]>();
+    for (const row of rows) {
+      if (!row.id) continue;
+      prices.set(row.id, [...(prices.get(row.id) ?? []), Number(row.price)]);
+    }
+    return prices;
   }
 
   private async recomputeStats(
@@ -602,4 +763,25 @@ export class ReceiptsService {
 
 function sum(values: number[]): number {
   return values.reduce((a, b) => a + b, 0);
+}
+
+/** Price matches first, then the closest price, listings without a price last. */
+export function compareSuggestions(unitPrice: number) {
+  return (a: IReceiptLineSuggestion, b: IReceiptLineSuggestion): number => {
+    if (a.priceMatches !== b.priceMatches) return a.priceMatches ? -1 : 1;
+    const da = a.latestPrice === undefined ? Infinity : Math.abs(a.latestPrice - unitPrice);
+    const db = b.latestPrice === undefined ? Infinity : Math.abs(b.latestPrice - unitPrice);
+    return da - db || a.rawString.localeCompare(b.rawString);
+  };
+}
+
+function toParsedLine(row: typeof receiptLines.$inferSelect): IParsedReceiptLine {
+  return {
+    chainSku: row.chainSku ?? undefined,
+    rawString: row.rawString,
+    qty: Number(row.qty),
+    unitPrice: Number(row.unitPrice),
+    lineTotal: Number(row.lineTotal),
+    vatClass: row.vatClass,
+  };
 }
