@@ -66,7 +66,7 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # грашок vs грав was the Karneks case
     "legume": [("грав",), ("грашок",), ("леќа", "леќи"), ("наут",), ("боран",), ("сочиво",)],
     "flavor": [("ананас",), ("банан",), ("јагод",), ("малин",), ("капин",), ("јаболк",), ("портокал", "оранж"),
-               ("лимон",), ("праск",), ("боровин", "боровниц", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
+               ("лимон", "цитрус", "citrus"), ("праск", "peach"), ("боровин", "боровниц", "блубер"), ("цреш", "вишн"), ("кајсиј",), ("манго",), ("киви",), ("грозј",),
                ("слив",), ("чоко", "какао"), ("бадем",), ("лешник",),
                # Fruktal juices merged across flavours (Montenegro release, 2026-10-27)
                ("арониј",), ("рибизл", "касис"), ("круш",),
@@ -173,6 +173,9 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
     # micellar Normal vs Sensitive, Always Platinum night vs S1
     "skin-hair-type": [("нормал", "normal"), ("супер", "super"), ("најт", "ноќн", "najt", "night"),
                        ("сензит", "senzit"), ("првут", "прврут", "перут", "prvut")],
+    # day vs night face cream (Biotén, 2026-10-30); not in the group above,
+    # since a day cream can also be "for normal skin"
+    "day-night": [("дневн", "dnevn"), ("ноќн", "најт", "najt", "night")],
     # Violeta Cotton Super vs Air Fit Super
     "pad-line": [("котон", "koton"), ("аир", "air")],
     # Nila Color vs Delicates, Ariel Color vs Mountain Spring

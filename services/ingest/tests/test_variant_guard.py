@@ -378,3 +378,20 @@ def test_montenegro_release_variants(a, b, conflict):
 ])
 def test_merge_review_2026_10_27_variants(a, b, conflict):
     assert vg.variant_conflict(a, b) is conflict
+
+
+@pytest.mark.parametrize("a,b,conflict", [
+    # recheck-merges dry run, 2026-10-30: day vs night cream, peach vs citrus Tic Tac
+    ("БИОТЕН ХИДР. ДНЕВНА КРЕМА НОРМ./КОМБ.КОЖА50МЛ", "КРЕМА БИОТЕН 50мл НОЌНА ХИЛАРОН ГОЛД", True),
+    ("БИОТЕН ХИДР. ДНЕВНА КРЕМА НОРМ./КОМБ.КОЖА50МЛ", "КРЕМА БИОТЕН ХИДРАНТНА ДНЕВНА ЗА НОРМАЛНА КОЖА 50МЛ", False),
+    ("ТИК ТАК ПРАСКА Т110 54ГР", "БОНБОНИ ТИК ТАК 54гр ЦИТРУС МИКС", True),
+    ("ФРОШ ТЕЧНО АБРАЗИВНО СРЕДСТВО ЛИМОН 500МЛ", "СРЕДСТВО АБРАЗИВНО ФРОШ ЦИТРУС 500МЛ", False),
+    ("ТИК ТАК ПРАСКА Т110 54ГР", "TIK-TAK PEACH PASSION FRUIT MINT 54 GR", False),
+])
+def test_recheck_2026_10_30_variants(a, b, conflict):
+    assert vg.variant_conflict(a, b) is conflict
+
+
+def test_day_cream_for_normal_skin_is_one_product():
+    assert not vg.variant_conflict("БИОТЕН ДНЕВНА КРЕМА X-CELL КОМБИНИРАНА КОЖА 50МЛ",
+                                   "КРЕМ БИОТЕН ХИДРО СЕЛ ЗА НОРМАЛНА И КОМБИНИРАНА КОЖА 50МЛ")
