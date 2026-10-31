@@ -104,6 +104,39 @@ def test_dose_form_counts(raw, value, unit):
     assert ((size.value, size.unit, size.package_count) if size else (None, None, None)) == (value, unit, None)
 
 
+# a count printed last with no unit, and dm's "ПАРЧИЊА" (2026-10-30); a
+# printed weight still wins
+@pytest.mark.parametrize("raw, value, unit", [
+    ("ЕБЕЛИН СТЕГАЧИ ЗА КОСА ЦРНИ 9 ПАРЧИЊА", 9.0, "count"),
+    ("БЕБИЛОВЕ ПЕЛЕНИ ГОЛЕМИНА 7 16-КГ 30 ПАРЧИЊА", 30.0, "count"),  # read 1 kg
+    ("ГУМИ ЗА ЏВАКАЊЕ ОРБИТ ФРЕШ МИНТ ШИШЕ 46 ПАРЧИЊА (64ГР)", 64.0, "g"),
+    ("ТОРТИЉА 6 ПАРЧИЊА 390 ГР", 390.0, "g"),
+    ("АЛКАЛОИД ПЛАНИНСКИ ЧАЈ ФИЛТЕР 20 КЕСИ", 20.0, "count"),
+    ("UTIEMANOZ DIREKT prasok x 10 kesi", 10.0, "count"),
+    ("CRANBERY CONCETRATE cps.100 x 700", 100.0, "count"),  # 100 capsules of 700 mg
+    ("VITAMIN K-2 MK-7 cps.60 x 100 mg", 60.0, "count"),   # read 7
+    ("DEFRINOL film obl.tbl. 30/200mg 20 tbl", 20.0, "count"),
+    ("BIOASTIN cps.4 mg x 60 (TRIM)", 60.0, "count"),  # 4 mg is a dose
+    ("PARACETAMOL ALKALOID 120 mg/5 ml", None, None),  # a dose ratio
+    ("MEDICUBE ZERO PORE pads x 70", 70.0, "count"),
+    ("ZAVOJ KALIKO FY1104 (8cmx5m) x 12", 12.0, "count"),
+    ("КОЛГЕЈТ ЧЕТКА ЗА ЗАБИ ЦРНА 360* Х2", 2.0, "count"),
+    ("LIBRESSE CLASSIC DEO sek.vl./50", 50.0, "count"),
+    ("MOLFIX 4 (7-14kg.) MAXI/80 GIGA", 80.0, "count"),
+    ("NITRILNI RAKAVICI BEZ TALK - M/100", 100.0, "count"),
+    ("MEDICUBE AGE-R BOOSTER X2 PINK", None, None),  # a product name, not a count
+    ("КЕСА ХАРТИЕНА ЗА ПОДАРОК 40х50", None, None),  # dimensions
+    ("DREAMIES GRICKI ZA MAЧKI SO PILEШKO 6*60", None, None),  # 6 x 60 g, unit not printed
+    ("ЗДЕЛА ЛУМИНАРК ЛОТУСИА 25ЦМ Х1396", None, None),  # codes
+    ("ЕЛ, ЦЕДАЛКА БХ/9717 САХАРА", None, None),
+    ("ОСРАМ ЛЕД СИЈАЛИЦА 6В/865", None, None),  # 6 W, 865 = colour code
+    ("ПАЛАДИН ЕДАМЕР КАШКАВАЛ 40%-РЕФУС", 1000.0, "g"),  # loose, still 1 kg
+])
+def test_trailing_and_piece_counts(raw, value, unit):
+    size = parse_size(raw)
+    assert ((size.value, size.unit) if size else (None, None)) == (value, unit)
+
+
 def test_dosage_alone_is_not_a_size():
     assert parse_size("CANESTEN 1 500 mg") is None
 

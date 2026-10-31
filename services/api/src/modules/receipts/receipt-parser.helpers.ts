@@ -67,6 +67,10 @@ const TOTAL_ONLY_RE = /^([\d.,]+)\s+([A-Za-zА-Яа-я])$/;
 const SEPARATOR_RE = /^[-=_.\s]{5,}$/;
 const HEADER_END_RE = /ДДВ\s*БРОЈ/;
 const TOTAL_RE = /ВКУПЕН\s*ПРОМЕТ[^\d]*([\d.,]+)/;
+// KAM can print the footer amounts a line below their labels: "ВКУПЕН ПРОМЕТ"
+// alone, then "ВКУПНО ДДВ   2090,00" (the total), so take the next line's last amount
+const TOTAL_LABEL_RE = /ВКУПЕН\s*ПРОМЕТ\s*$/;
+const LAST_AMOUNT_RE = /(\d[\d.,]*[.,]\d{2})\s*$/;
 // Vero prints "ДАТУМ 21-10-2026 ЧАС 18:42:38"
 const DATE_RE = /ДАТУМ\s*(\d{2})-(\d{2})-(\d{4})\s+(?:ЧАС\s*)?(\d{2}):(\d{2}):(\d{2})/;
 
@@ -232,11 +236,25 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
   let done = false;
   let pending: { chainSku?: string; qty: number; unitPrice: number } | undefined;
   let names: string[] = [];
+  let totalOnNextLine = false;
 
   for (const rawLine of ocrLines) {
     const line = rawLine.trim();
     const markerLine = normalizeMarkerText(line);
 
+    if (totalOnNextLine && line) {
+      totalOnNextLine = false;
+      const amount = LAST_AMOUNT_RE.exec(line);
+      if (amount) {
+        total = parseMkNumber(amount[1]) ?? undefined;
+        continue;
+      }
+    }
+    if (TOTAL_LABEL_RE.test(markerLine)) {
+      totalOnNextLine = true;
+      done = true;
+      continue;
+    }
     const totalMatch = TOTAL_RE.exec(markerLine);
     if (totalMatch) {
       total = parseMkNumber(totalMatch[1]) ?? undefined;

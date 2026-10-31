@@ -97,9 +97,9 @@ _BONUS_RE = re.compile(
 )
 # a bare "КГ"/"KG" word with no number, or "РЕФУС"/"REFUS" (loose, sold by
 # weight: Spar's "DOMATI REFUS"): priced per kg (see parse_size). Not
-# a weight class ("16+кг", "(4-8)КГ" on diapers) or a code ("KG-6", "КГ - 03"
+# a weight class ("16+кг", "(4-8)КГ", dm's "16-КГ" on diapers) or a code ("KG-6", "КГ - 03"
 # on slippers and hats); a "-50%" discount after it is fine
-_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?:КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
+_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?<!\d-)(?:КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -212,12 +212,32 @@ _WITH_RE = re.compile(r"(?:(?<!\w)(?:СО|SO)|\+)\s*$", re.IGNORECASE)
 
 # pharmacy pack counts (Zegin, 2026-10-28: 1,576 of 2,025 staged rows had no
 # size): "x 30tbl.", "30 tableti", "x 20 kesicki", "cps.x30", "amp X 20",
-# "10 kaps". A dosage ("200 mg") is not a size and isn't read here. Only
+# "10 kaps"; dm's "50 ПАРЧИЊА" (2026-10-30: 874 rows). A dosage ("200 mg") is not a size and isn't read here. Only
 # when no weight or volume is printed: "30 ТАБЛЕТИ 540Г" is 540 g in all.
-_DOSE_FORM = r"(?:tbl|tab|tablet\w*|табл|таблет\w*|cps|caps\w*|kaps\w*|капс\w*|kesic\w*|kes|кесич\w*|amp\w*|ампул\w*|supp\w*|супоз\w*|drg|пастил\w*|pastil\w*|sachet\w*|sase\w*)"
+_DOSE_FORM = r"(?:tbl|tab|tablet\w*|табл|таблет\w*|cps|caps\w*|kaps\w*|капс\w*|kesic\w*|kesi\w*|kes|кесич\w*|кеси\w*|парчиња|amp\w*|ампул\w*|supp\w*|супоз\w*|drg|пастил\w*|pastil\w*|sachet\w*|sase\w*)"
 _DOSE_COUNT_RE = re.compile(rf"(?<![\d.,])(\d+)\s*(?:film\.?\s*obl\.?\s*)?{_DOSE_FORM}\.?(?![\w])", re.IGNORECASE)
-_DOSE_FORM_X_RE = re.compile(rf"(?<!\w){_DOSE_FORM}\.?\s*[xх*]\s*(\d+)(?![\d.,])", re.IGNORECASE)
+# "cps.x30" and "cps.100 x 700" (100 capsules of 700 mg), not "tbl. 30/200mg"
+# or "cps.4 mg x 60" (a dose)
+_DOSE_FORM_X_RE = re.compile(rf"(?<!\w){_DOSE_FORM}(?:\.?\s*[xх*]|\.(?=\d))\s*(\d+)(?![\d.,])(?!\s*(?:mg|мг|mcg|g|г|ml|мл)\b)", re.IGNORECASE)
 _X_COUNT_FORM_RE = re.compile(rf"(?<!\w)[xх*]\s*(\d+)\s*{_DOSE_FORM}\.?(?![\w])", re.IGNORECASE)
+
+
+# a count printed last with no unit (Zegin and dm, 2026-10-30): "pads x 70",
+# "sek.vl./50", "(9-14kg)/40 MAXI". Only at the end ("X2 PINK" is a product
+# name), not after a digit ("40х50" is a dimension, "6*60" may be grams,
+# "KG-6 09/24" a code), and under 1000 ("Х1396", "БХ/9717" are codes)
+_TRAILING_X_RE = re.compile(r"(?<![\w.,])(?<!\d\s)[xх*]\s*(\d{1,3})\s*(?:\([^)]*\)\s*)?$", re.IGNORECASE)
+_TRAILING_SLASH_RE = re.compile(r"(?:(?<=[^\W\d_])|(?<=[.)]))(?<!\d[^\W\d_])\s*/\s*(\d{1,3})(?:\s+(?!(?:mg|мг|g|г|ml|мл|l|л)\b)[^\W\d_]+)?\s*$", re.IGNORECASE)
+
+
+def _trailing_count(raw_string: str) -> ParsedSize | None:
+    m = _TRAILING_X_RE.search(raw_string)
+    if m and int(m.group(1)) > 0:
+        return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
+    m = _TRAILING_SLASH_RE.search(raw_string)
+    if m and int(m.group(1)) > 1:
+        return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
+    return None
 
 
 def _dose_count(raw_string: str) -> int | None:
@@ -305,4 +325,4 @@ def parse_size(raw_string: str) -> ParsedSize | None:
     if n:
         return ParsedSize(value=float(n), unit="count", unit_type="count")
 
-    return None
+    return _trailing_count(raw_string)

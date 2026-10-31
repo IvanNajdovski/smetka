@@ -159,7 +159,8 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   - Spar: no SKU; a quantity can end the name's first line
     (`КРОФНИ СО ШЕЌЕР   2 x 25,00`), else one unit.
   - KAM/Zegin: a standalone `0,574 x 55,00` line above the name (weighed
-    goods, multiples).
+    goods, multiples). KAM can print footer amounts a line below their
+    labels (`ВКУПЕН ПРОМЕТ` alone, the total on the next line).
   - Vero: `25768671   1 x 65,00` above the name (8-digit SKU, kept as
     `chainSku`); date line is `ДАТУМ 21-10-2026 ЧАС 18:42:38`.
   - dm: two-line names, and the price can sit on its own line (`229,00 А`).
