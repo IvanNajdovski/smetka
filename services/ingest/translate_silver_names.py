@@ -576,6 +576,8 @@ def main() -> None:
     ap.add_argument("--order", choices=("asc", "desc", "random"), default="asc",
                     help="row order; with --apply, workers on other providers can share the rows "
                          "(each batch skips rows another worker translated meanwhile)")
+    ap.add_argument("--exclude-ids", metavar="FILE",
+                    help="skip the silver ids in FILE (one per line), e.g. rows sent to a Claude session")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--second-opinion-since", metavar="TIMESTAMP",
                     help="ask --second-provider about rows translated since then and not in review; "
@@ -610,6 +612,9 @@ def main() -> None:
         if args.created_since:
             where += " and s.created_at >= %s"
             params.append(args.created_since)
+        if args.exclude_ids:
+            where += " and not (s.id::text = any(%s))"
+            params.append([l.strip() for l in open(args.exclude_ids) if l.strip()])
         rows = [dict(zip(("id", "name", "bcn", "ben", "old_en", "raw", "cat"), r)) for r in conn.execute(f"""
             select s.id::text, s.canonical_name, b.canonical_name, b.canonical_name_en, s.canonical_name_en, s.raw_string,
                    cat.name_en
