@@ -30,6 +30,36 @@ Spar (94%), Montenegro, dm, Eurofarm and Atanasovski have only 1–3 parsed
 days, so nothing repeats yet. The ratio falls with every parsed day: the old
 layout grows by ~2M rows per day, the new one by the price changes only.
 
+## Expected growth
+
+Measured on parsed days at most 2 days apart (2–8 pairs per chain), the
+share of a day's rows that start a new span: Kipper 0.75%, Stokomak 0.9%,
+KAM 2.4%, Vero 2.8%, Ramstore 3.9%, Zito 24%, Dim 31%, Zurmarket 37%;
+~8% weighted over the ~2.56M rows of an MK day (chains without close days
+assumed 5%). With ~526 bytes per old row and ~328 per span (indexes
+included):
+
+| | Old layout | Spans |
+|---|---|---|
+| Per parsed day | ~1.35 GB | ~65 MB |
+| Per year | ~490 GB | ~24 GB |
+| Full archive (~560 days) | ~750 GB, ~1.4B rows | ~37 GB, ~110M spans |
+
+About 45% of Zito's, Dim's and Zurmarket's new spans repeat the previous
+span's values: the listing was missing from one store file and came back.
+Two refinements, not built:
+
+1. **Bridge absences**: continue a span when a listing returns with the
+   same values, and treat the missing days as unknown (KAM's absence never
+   meant "not sold"). ~5.5% per day, ~45 MB/day, ~17 GB/year. Cheap to do
+   when `parse.py` moves to spans.
+2. **Store groups**: chains mostly price nationally (only ~7% of a day's
+   rows differ across stores), so one span could cover a group of stores
+   with identical prices, cutting growth another 5–10×. More complex (a
+   store that differs splits off its group); only if growth demands it.
+
+Re-measure after a week of daily parsing; promotions move these rates.
+
 ## Why
 
 `price_observations` keeps one row per `(store, raw_string, day)`, with the
