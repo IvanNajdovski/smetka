@@ -98,6 +98,17 @@ fetched that day.
   a full day CPU-bound (~15 min). The upsert also sets `silver_product_id`
   from silver's `(chain, raw_string)`; silver builds link only the days that
   exist when a row is built.
+- **Price storage is moving** (`docs/price-storage.md`): `raw_products`
+  (one row per listing), `prices` (one row per distinct price of a
+  listing), `price_stores` (one row per unchanged period of a price at a
+  store, keyed by `stores.store_no`) and `store_days` (each parsed store
+  file). 14× smaller, faster writes. A listing missing from a store's file
+  ends its span (user decision). The tables are filled and verified, but
+  `price_observations` is still what every script, check and API route reads
+  and `parse.py` writes. Until the switch, re-run `migrate_price_spans.py
+  --chains X` after parsing chain X and `--sync-silver` after a silver build.
+  `bench_price_storage.py --layout old|new` measures both. Don't start the
+  full-archive re-ingest on the old table (~2M rows per day).
 - `price_observations.store_id` is NOT NULL: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts
@@ -571,7 +582,8 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   backfilled.
 - Image scripts don't apply the comparison scope; the R2 upload isn't built.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito and Montenegro reach gold. Dim, Zurmarket, dm and Zegin
-  are in `GOLD_HOLD_CHAINS` while their silver is built and checked.
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm and Zegin reach gold.
+  Viola and Eurofarm are in `GOLD_HOLD_CHAINS` while their silver is built
+  and checked.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).

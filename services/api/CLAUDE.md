@@ -72,7 +72,10 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 
 `src/modules/database/schema.ts` is the source of truth, mirrored 1:1 by
 `@smetka/shared-types`. Main tables: `chains`, `stores`, `fiscalDevices`,
-`priceObservations` (plus `rsPriceObservations`, `hrPriceObservations`),
+`priceObservations` (plus `rsPriceObservations`, `hrPriceObservations`;
+being replaced by `rawProducts`/`prices`/`priceStores`/`storeDays` and
+`stores.storeNo`, see `docs/price-storage.md`: services still read
+`priceObservations`),
 `categories`/`categoryAliases`, `brands`/`brandAliases`, `manufacturers`,
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),
 `goldProducts`, `silverProductsGoldProduct`, `goldProductBarcodes`, `productData`,

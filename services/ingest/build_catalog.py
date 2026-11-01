@@ -199,6 +199,9 @@ _SIZE_TOKEN = re.compile(
 # Spar (and some Ramstore) rows: Macedonian typed on a Latin layout, with
 # Ш/Ч/Ж already Cyrillic and W=њ, Q=љ, X=џ, ]=ќ, [=ѓ, Y=ѕ.
 _LAT2CYR = dict(zip("abvgdezijklmnoprstufhcwqx][y", "абвгдезијклмнопрстуфхцњљџќѓѕ"))
+# Chains whose listings are ordinary Latin text (international product names),
+# not Spar's keyboard Latin: names keep those words as written.
+LATIN_TEXT_CHAINS = frozenset({"zegin", "eurofarm", "viola"})
 _KEEP_LATIN = {"usb", "led", "spf", "xl", "xxl", "l", "m", "s", "tv", "dvd", "pvc", "ph", "uv", "bio", "eko"}
 
 

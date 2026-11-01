@@ -125,6 +125,8 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Hepi", r"nekst|некст", "Next"),
     # Ülker's Çizi is crackers; the chicken parizer is another Čizi
     ("Çizi", r"паризер|parizer", "Čizi (parizer)"),
+    # Fila's Giotto is stationery; Ferrero's Giotto is chocolate (2026-11-01)
+    ("Giotto", r"чокол|čokol|чokol|вафел|vafel|wafer|ферер|ferrer|(?<!\w)t5", "Giotto (chocolate)"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

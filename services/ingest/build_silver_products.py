@@ -32,6 +32,7 @@ import hashlib
 import db
 from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
 from build_catalog import (
+    LATIN_TEXT_CHAINS,
     _EXTRACT_SYSTEM_PROMPT,
     _sanitize,
     build_canonical_name,
@@ -572,7 +573,7 @@ def run(
                             brand_name = row[0] if row else None
                     canonical_name = build_canonical_name(
                         brand_name, variant, packaging, size_value, size_unit, package_size,
-                        raw_string=text, brand_words=[brand_raw or ""], keep_latin=slug == "zegin",
+                        raw_string=text, brand_words=[brand_raw or ""], keep_latin=slug in LATIN_TEXT_CHAINS,
                     )
                     silver_id = insert_silver_product(
                         conn, chain_id, raw, chain_sku, brand_id, brand_raw, variant,
