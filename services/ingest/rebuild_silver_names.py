@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import db
-from build_catalog import build_canonical_name
+from build_catalog import LATIN_TEXT_CHAINS, build_canonical_name
 
 SYSTEM_ACTOR = "9df8c26c-fcb8-4988-b061-c797610e0a92"
 LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
@@ -78,19 +78,20 @@ def main() -> None:
             where, params = "s.canonical_name ilike '%%(unbranded)%%'", []
         rows = conn.execute(
             f"""select s.id, s.raw_string, s.canonical_name, b.canonical_name, s.brand_raw, s.variant,
-                       s.packaging, s.size_value, s.size_unit, s.package_size
+                       s.packaging, s.size_value, s.size_unit, s.package_size, ch.slug
                 from silver_products s left join brands b on b.id = s.brand_id
+                join chains ch on ch.id = s.chain_id
                 where {where}""",
             params,
         ).fetchall()
 
         changes = []
-        for sid, raw, old, brand, brand_raw, variant, packaging, sv, su, ps in rows:
+        for sid, raw, old, brand, brand_raw, variant, packaging, sv, su, ps, slug in rows:
             # a stored variant only exists for model-named rows; the unbranded
             # fallback rows have none, so they're rebuilt from raw_string
             new = build_canonical_name(
                 brand, variant, packaging, sv, su, ps or 1,
-                raw_string=raw, brand_words=[brand_raw or ""],
+                raw_string=raw, brand_words=[brand_raw or ""], keep_latin=slug in LATIN_TEXT_CHAINS,
             )
             if new != old:
                 changes.append({"id": str(sid), "raw": raw, "old": old, "new": new})
