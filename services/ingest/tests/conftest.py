@@ -20,7 +20,7 @@ load_dotenv()
 
 TABLES = [
     "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
-    "silver_products", "gold_products", "silver_products_gold_product", "price_observations",
+    "silver_products", "silver_products_staging", "gold_products", "silver_products_gold_product", "price_observations",
 ]
 
 
@@ -42,8 +42,9 @@ def conn():
     for t in TABLES:
         c.execute(f"create table {schema}.{t} (like public.{t} including all)")
     # filled by the stamp_row_actor() trigger in the real schema
-    c.execute(f"alter table {schema}.silver_products alter column created_by"
-              f" set default '{SYSTEM_USER_IDS['claude-code']}'")
+    for t in ("silver_products", "silver_products_staging"):
+        c.execute(f"alter table {schema}.{t} alter column created_by"
+                  f" set default '{SYSTEM_USER_IDS['claude-code']}'")
     c.execute(f"""create table {schema}.raw_entries (chain_slug text, raw_string text, description text,
         silver_product_id uuid, price numeric(10,2), regular_price numeric(10,2),
         unit_price numeric(10,2), is_promo boolean)""")

@@ -29,7 +29,7 @@ from pathlib import Path
 
 import db
 from brand_rules import apply_brand_rules, is_blocked_brand_name
-from build_catalog import build_canonical_name
+from build_catalog import LATIN_TEXT_CHAINS, build_canonical_name
 from build_silver_products import (
     product_text,
     already_done_pairs,
@@ -43,6 +43,14 @@ import normalize
 
 PROVIDER = "claude-cloud"
 BATCH_SIZE = 2000
+
+
+def pending_raws(conn, chain: str, raws: list[str]) -> list[str]:
+    """Listings with no row yet in silver or staging, so a chain already in
+    silver (Spar, Vero) exports only its new listings."""
+    done = {raw for _, raw in already_done_pairs(conn, [chain])}
+    done |= {raw for _, raw in already_done_pairs(conn, [chain], staging=True)}
+    return [r for r in raws if r not in done]
 
 
 def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days: int | None = None) -> None:
@@ -66,8 +74,7 @@ def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days
             random.seed(seed)
             raws = random.sample(raws, sample)
         else:
-            done = {raw for _, raw in already_done_pairs(conn, [chain], staging=True)}
-            raws = [r for r in raws if r not in done]
+            raws = pending_raws(conn, chain, raws)
 
         aliases: dict[str, list[str]] = {}
         for bid, raw in conn.execute("select brand_id, raw_text from brand_aliases order by raw_text"):
@@ -193,7 +200,7 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
                 variant, packaging = a.get("variant") or None, a.get("packaging") or None
                 canonical_name = build_canonical_name(
                     brand_name, variant, packaging, size_value, size_unit, package_size,
-                    raw_string=text, brand_words=[brand_raw or ""], keep_latin=chain == "zegin",
+                    raw_string=text, brand_words=[brand_raw or ""], keep_latin=chain in LATIN_TEXT_CHAINS,
                 )
                 insert_silver_product(
                     conn, chain_id, raw, None, brand_id, brand_raw, variant, packaging,
