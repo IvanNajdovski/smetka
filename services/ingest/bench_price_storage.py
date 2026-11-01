@@ -21,8 +21,13 @@ LOGS = Path(__file__).resolve().parents[2] / "data" / "logs"
 # Tables each layout keeps prices in (sizes include their indexes and TOAST).
 TABLES = {
     "old": ["price_observations"],
-    "new": ["raw_products", "prices"],
+    "new": ["raw_products", "store_days", "prices", "price_stores"],
 }
+
+# joins shared by the "new" queries: store span -> price -> listing
+SPANS = """price_stores l join prices pp on pp.id = l.price_id
+           join raw_products r on r.id = pp.raw_product_id"""
+STORE_NO = "(select store_no from stores where id = %(store_id)s)"
 
 # One SQL per query and layout. %(...)s parameters come from sample().
 QUERIES = {
@@ -32,7 +37,7 @@ QUERIES = {
             select distinct on (po.silver_product_id) po.silver_product_id, po.price
             from price_observations po
             where po.silver_product_id = any(%(silver_ids)s::uuid[]) and po.store_id = %(store_id)s
-              and po.observed_on <= %(day)s::date + 1 and po.observed_on > %(day)s::date - 30
+              and po.observed_on < %(day)s::date + 1 and po.observed_on > %(day)s::date - 30
             order by po.silver_product_id, po.observed_on desc""",
         # watchlist.service: latest in-stock price per store for one gold product's members
         "watchlist_gold": """
@@ -56,32 +61,29 @@ QUERIES = {
             where st.chain_id = %(chain_id)s group by 1 order by 1""",
     },
     "new": {
-        "receipt_match": """
-            select distinct on (r.silver_product_id) r.silver_product_id, p.price
-            from prices p join raw_products r on r.id = p.raw_product_id
-            where r.silver_product_id = any(%(silver_ids)s::uuid[]) and p.store_id = %(store_id)s
-              and p.first_seen <= %(day)s::date and p.last_seen > %(day)s::date - 30
-            order by r.silver_product_id, p.last_seen desc""",
-        "watchlist_gold": """
-            select distinct on (p.store_id) p.store_id, p.price
-            from prices p join raw_products r on r.id = p.raw_product_id
+        "receipt_match": f"""
+            select distinct on (r.silver_product_id) r.silver_product_id, pp.price from {SPANS}
+            where r.silver_product_id = any(%(silver_ids)s::uuid[]) and l.store_no = {STORE_NO}
+              and l.first_seen <= %(day)s::date and l.last_seen > %(day)s::date - 30
+            order by r.silver_product_id, l.last_seen desc""",
+        "watchlist_gold": f"""
+            select distinct on (l.store_no) l.store_no, pp.price from {SPANS}
             join silver_products_gold_product m on m.silver_product_id = r.silver_product_id
-            where m.gold_product_id = %(gold_id)s and p.in_stock and p.last_seen > %(day)s::date - 30
-            order by p.store_id, p.last_seen desc""",
-        "latest_price_page": """
-            select distinct on (r.silver_product_id) r.silver_product_id, p.price
-            from prices p join raw_products r on r.id = p.raw_product_id
+            where m.gold_product_id = %(gold_id)s and pp.in_stock and l.last_seen > %(day)s::date - 30
+            order by l.store_no, l.last_seen desc""",
+        "latest_price_page": f"""
+            select distinct on (r.silver_product_id) r.silver_product_id, pp.price from {SPANS}
             where r.silver_product_id = any(%(silver_ids)s::uuid[])
-            order by r.silver_product_id, p.last_seen desc""",
-        "product_history": """
-            select d.day, min(p.price), max(p.price), count(*)
-            from prices p join raw_products r on r.id = p.raw_product_id
-            join store_days d on d.store_id = p.store_id and d.day between p.first_seen and p.last_seen
+            order by r.silver_product_id, l.last_seen desc""",
+        "product_history": f"""
+            select d.day, min(pp.price), max(pp.price), count(*) from {SPANS}
+            join store_days d on d.store_no = l.store_no and d.day between l.first_seen and l.last_seen
             where r.silver_product_id = %(silver_id)s group by 1 order by 1""",
         "chain_daily_avg": """
-            select d.day, avg(p.price), count(*)
-            from prices p join store_days d on d.store_id = p.store_id and d.day between p.first_seen and p.last_seen
-            where p.chain_id = %(chain_id)s group by 1 order by 1""",
+            select d.day, avg(pp.price), count(*)
+            from price_stores l join prices pp on pp.id = l.price_id
+            join store_days d on d.store_no = l.store_no and d.day between l.first_seen and l.last_seen
+            where pp.chain_id = %(chain_id)s group by 1 order by 1""",
     },
 }
 
@@ -137,33 +139,39 @@ SPAN_VALUES = "price, unit_price, regular_price, discount_pct, is_promo, promo_s
 
 
 def write_test_new(conn, chain_id: str) -> dict:
-    """Undo the chain's last day in prices/store_days, then write it again the
-    way parse.py will (store_days, extend unchanged spans, insert the rest),
-    all rolled back."""
-    day = conn.execute("select max(d.day) from store_days d join stores st on st.id = d.store_id where st.chain_id = %s",
+    """Undo the chain's last day, then write it again the way parse.py will:
+    store_days, new prices (on conflict do nothing), extend each store span
+    that ended on the store's previous parsed day at the same price, insert
+    the rest. Rolled back."""
+    day = conn.execute("select max(d.day) from store_days d join stores st on st.store_no = d.store_no where st.chain_id = %s",
                        (chain_id,)).fetchone()[0]
     p = {"c": chain_id, "d": day}
+    vals = SPAN_VALUES.split(", ")
+    chain_stores = "(select store_no from stores where chain_id = %(c)s)"
+    prev_day = "(select max(day) from store_days d where d.store_no = {0}.store_no and d.day < %(d)s)"
     with conn.transaction(force_rollback=True):
         conn.execute(f"""create temp table bench_day on commit drop as
-                         select store_id, raw_product_id, {SPAN_VALUES} from price_observations_v v
-                         join stores st on st.id = v.store_id where st.chain_id = %(c)s and v.observed_on::date = %(d)s""", p)
+                         select store_no, raw_product_id, {SPAN_VALUES} from price_observations_v
+                         where store_no in {chain_stores} and observed_on::date = %(d)s""", p)
         # undo the day: spans that started on it go, spans that ran through it end the day before
-        conn.execute("delete from prices where chain_id = %(c)s and first_seen = %(d)s", p)
-        conn.execute("""update prices p set last_seen = (select max(day) from store_days d where d.store_id = p.store_id and d.day < %(d)s)
-                        where chain_id = %(c)s and last_seen = %(d)s""", p)
-        conn.execute("delete from store_days where day = %(d)s and store_id in (select id from stores where chain_id = %(c)s)", p)
+        conn.execute(f"delete from price_stores where first_seen = %(d)s and store_no in {chain_stores}", p)
+        conn.execute(f"update price_stores l set last_seen = {prev_day.format('l')} where last_seen = %(d)s and store_no in {chain_stores}", p)
+        conn.execute(f"delete from store_days where day = %(d)s and store_no in {chain_stores}", p)
         t = time.perf_counter()
-        conn.execute("insert into store_days select distinct store_id, %(d)s::date from bench_day", p)
-        cmp = " and ".join(f"p.{v} is not distinct from b.{v}" for v in SPAN_VALUES.split(", "))
+        conn.execute("insert into store_days select distinct store_no, %(d)s::date from bench_day", p)
+        conn.execute(f"""insert into prices (raw_product_id, chain_id, {SPAN_VALUES})
+                         select distinct raw_product_id, %(c)s::uuid, {SPAN_VALUES} from bench_day on conflict do nothing""", p)
+        conn.execute(f"""create temp table bench_link on commit drop as
+                         select b.store_no, pp.id price_id from bench_day b join prices pp
+                         on pp.raw_product_id = b.raw_product_id and {" and ".join(f"pp.{x} is not distinct from b.{x}" for x in vals)}""")
         extended = conn.execute(f"""
-            update prices p set last_seen = %(d)s from bench_day b
-            where p.chain_id = %(c)s and p.store_id = b.store_id and p.raw_product_id = b.raw_product_id and {cmp}
-              and p.last_seen = (select max(day) from store_days d where d.store_id = b.store_id and d.day < %(d)s)""", p).rowcount
-        inserted = conn.execute(f"""
-            insert into prices (raw_product_id, store_id, chain_id, {SPAN_VALUES}, first_seen, last_seen)
-            select b.raw_product_id, b.store_id, %(c)s, {", ".join("b." + v for v in SPAN_VALUES.split(", "))}, %(d)s, %(d)s
-            from bench_day b where not exists (select 1 from prices p where p.store_id = b.store_id
-                and p.raw_product_id = b.raw_product_id and p.last_seen = %(d)s)""", p).rowcount
+            update price_stores l set last_seen = %(d)s from bench_link b
+            where l.price_id = b.price_id and l.store_no = b.store_no and l.last_seen = {prev_day.format('b')}""", p).rowcount
+        inserted = conn.execute("""
+            insert into price_stores (price_id, store_no, first_seen, last_seen)
+            select b.price_id, b.store_no, %(d)s, %(d)s from bench_link b
+            where not exists (select 1 from price_stores l where l.price_id = b.price_id
+                              and l.store_no = b.store_no and l.last_seen = %(d)s)""", p).rowcount
         ms = (time.perf_counter() - t) * 1000
         rows = conn.execute("select count(*) from bench_day").fetchone()[0]
     return {"day": str(day), "rows": rows, "extended": extended, "inserted": inserted, "ms": round(ms, 1)}
@@ -182,7 +190,7 @@ def main() -> None:
         for name, sql in QUERIES[args.layout].items():
             report["queries"][name] = time_query(conn, sql, params, args.runs)
             print(f"{name:18} {report['queries'][name]}")
-        write_test = write_test_old if args.layout == "old" else write_test_new
+        write_test = {"old": write_test_old, "new": write_test_new}[args.layout]
         report["write_one_chain_day"] = write_test(conn, params["chain_id"])
         print("write", report["write_one_chain_day"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

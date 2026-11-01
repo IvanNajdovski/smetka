@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
   AnyPgColumn,
-  bigint,
   boolean,
   check,
   date,
@@ -15,6 +14,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -187,6 +187,9 @@ export const stores = pgTable(
       precision: 3,
       scale: 2,
     }),
+    // small number for the narrow price tables (priceStores, storeDays);
+    // migration 0046. The uuid stays the key other tables reference.
+    storeNo: integer('store_no').notNull().generatedAlwaysAsIdentity(),
     ...createdAt,
   },
   (table) => [
@@ -194,6 +197,7 @@ export const stores = pgTable(
       table.chainId,
       table.externalId,
     ),
+    uniqueIndex('stores_store_no_idx').on(table.storeNo),
   ],
 );
 
@@ -657,9 +661,10 @@ export const priceObservations = pgTable(
   ],
 );
 
-// Price storage in spans (migration 0046, docs/price-storage.md). Filled
-// from priceObservations by services/ingest/migrate_price_spans.py; replaces
-// it once every reader has moved.
+// Price storage (migration 0046, docs/price-storage.md): rawProducts,
+// storeDays, prices and priceStores. Filled from priceObservations by
+// services/ingest/migrate_price_spans.py; replaces it once every reader has
+// moved.
 // One row per listing a chain publishes: the text is stored once here
 // instead of on every price row, and so is the silver link.
 export const rawProducts = pgTable(
@@ -691,28 +696,23 @@ export const rawProducts = pgTable(
 export const storeDays = pgTable(
   'store_days',
   {
-    storeId: uuid('store_id')
+    storeNo: integer('store_no')
       .notNull()
-      .references(() => stores.id),
+      .references(() => stores.storeNo),
     day: date('day', { mode: 'string' }).notNull(),
   },
-  (table) => [primaryKey({ columns: [table.storeId, table.day] })],
+  (table) => [primaryKey({ columns: [table.storeNo, table.day] })],
 );
 
-// A span: the listing was seen at the store with exactly these values on
-// every storeDays day from firstSeen to lastSeen. The price on day D is the
-// span with firstSeen <= D <= lastSeen.
+// Each distinct price of a listing, once: shared by every store and period
+// that had exactly these values.
 export const prices = pgTable(
   'prices',
   {
-    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
     rawProductId: uuid('raw_product_id')
       .notNull()
       .references(() => rawProducts.id),
-    storeId: uuid('store_id')
-      .notNull()
-      .references(() => stores.id),
-    // denormalized from the store, for per-chain filtering
     chainId: uuid('chain_id')
       .notNull()
       .references(() => chains.id),
@@ -724,14 +724,44 @@ export const prices = pgTable(
     promoStart: timestamp('promo_start', { withTimezone: true }),
     promoEnd: timestamp('promo_end', { withTimezone: true }),
     inStock: boolean('in_stock').notNull().default(true),
+  },
+  (table) => [
+    unique('prices_listing_values_key')
+      .on(
+        table.rawProductId,
+        table.price,
+        table.unitPrice,
+        table.regularPrice,
+        table.discountPct,
+        table.isPromo,
+        table.promoStart,
+        table.promoEnd,
+        table.inStock,
+      )
+      .nullsNotDistinct(),
+    index('prices_chain_id_idx').on(table.chainId),
+  ],
+);
+
+// A span: the store listed this price on every storeDays day from
+// firstSeen to lastSeen. A day the listing was missing ends the span; the
+// price on day D is the span with firstSeen <= D <= lastSeen.
+export const priceStores = pgTable(
+  'price_stores',
+  {
+    priceId: integer('price_id')
+      .notNull()
+      .references(() => prices.id),
+    storeNo: integer('store_no')
+      .notNull()
+      .references(() => stores.storeNo),
     firstSeen: date('first_seen', { mode: 'string' }).notNull(),
     lastSeen: date('last_seen', { mode: 'string' }).notNull(),
   },
   (table) => [
-    uniqueIndex('prices_listing_store_first_seen_idx').on(table.rawProductId, table.storeId, table.firstSeen),
-    index('prices_store_listing_last_seen_idx').on(table.storeId, table.rawProductId, table.lastSeen),
-    index('prices_chain_first_seen_idx').on(table.chainId, table.firstSeen),
-    check('prices_span_order', sql`${table.firstSeen} <= ${table.lastSeen}`),
+    primaryKey({ columns: [table.priceId, table.storeNo, table.firstSeen] }),
+    index('price_stores_store_last_seen_idx').on(table.storeNo, table.lastSeen),
+    check('price_stores_span_order', sql`${table.firstSeen} <= ${table.lastSeen}`),
   ],
 );
 

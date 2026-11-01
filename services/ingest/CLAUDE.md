@@ -98,15 +98,17 @@ fetched that day.
   a full day CPU-bound (~15 min). The upsert also sets `silver_product_id`
   from silver's `(chain, raw_string)`; silver builds link only the days that
   exist when a row is built.
-- **Price storage is moving to spans** (`docs/price-storage.md`):
-  `raw_products` (one row per listing), `store_days` (each parsed store
-  file) and `prices` (one row per unchanged price period), 4.6× smaller,
-  with faster writes and aggregates. The tables are filled and verified, but
+- **Price storage is moving** (`docs/price-storage.md`): `raw_products`
+  (one row per listing), `prices` (one row per distinct price of a
+  listing), `price_stores` (one row per unchanged period of a price at a
+  store, keyed by `stores.store_no`) and `store_days` (each parsed store
+  file). 14× smaller, faster writes. A listing missing from a store's file
+  ends its span (user decision). The tables are filled and verified, but
   `price_observations` is still what every script, check and API route reads
-  and `parse.py` writes. Until the switch, refill with
-  `migrate_price_spans.py` after a parse and `--sync-silver` after a silver
-  build. `bench_price_storage.py --layout old|new` measures both. Don't
-  start the full-archive re-ingest on the old table (~2M rows per day).
+  and `parse.py` writes. Until the switch, re-run `migrate_price_spans.py
+  --chains X` after parsing chain X and `--sync-silver` after a silver build.
+  `bench_price_storage.py --layout old|new` measures both. Don't start the
+  full-archive re-ingest on the old table (~2M rows per day).
 - `price_observations.store_id` is NOT NULL: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts

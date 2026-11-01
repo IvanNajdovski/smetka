@@ -1,4 +1,4 @@
-"""Fill raw_products, store_days and prices (migration 0046,
+"""Fill raw_products, store_days, prices and price_stores (migration 0046,
 docs/price-storage.md) from price_observations, one chain at a time, and
 verify each chain: the price_observations_v view must give back every
 (store, raw_string, day) with the same values, compared both ways.
@@ -14,9 +14,10 @@ read. Commits per chain; a chain that fails verification is rolled back.
 import argparse, time
 import db
 
-# the values a span holds; a change in any of them starts a new span
+# the values of a price; any difference makes it another prices row
 VALUES = ["price", "unit_price", "regular_price", "discount_pct", "is_promo", "promo_start", "promo_end", "in_stock"]
 COLS = ", ".join(VALUES)
+SAME = " and ".join(f"p.{v} is not distinct from po.{v}" for v in VALUES)
 
 
 def chain_ids(conn, slugs: list[str] | None) -> list[tuple[str, str]]:
@@ -29,8 +30,9 @@ def chain_ids(conn, slugs: list[str] | None) -> list[tuple[str, str]]:
 def fill(conn, chain_id: str) -> None:
     stores = "(select id from stores where chain_id = %(c)s)"
     p = {"c": chain_id}
-    conn.execute(f"delete from prices where chain_id = %(c)s", p)
-    conn.execute(f"delete from store_days where store_id in {stores}", p)
+    conn.execute("delete from price_stores where price_id in (select id from prices where chain_id = %(c)s)", p)
+    conn.execute("delete from prices where chain_id = %(c)s", p)
+    conn.execute("delete from store_days where store_no in (select store_no from stores where chain_id = %(c)s)", p)
     conn.execute("delete from raw_products where chain_id = %(c)s", p)
     # one row per listing: its latest description and codes, its silver row, first and last day
     conn.execute(f"""
@@ -42,26 +44,32 @@ def fill(conn, chain_id: str) -> None:
               from price_observations where store_id in {stores}
               order by raw_string, observed_on desc, store_id) l using (raw_string)
         left join silver_products s on s.chain_id = %(c)s and s.raw_string = a.raw_string""", p)
-    conn.execute(f"""insert into store_days (store_id, day)
-                     select distinct store_id, observed_on::date from price_observations where store_id in {stores}""", p)
-    # gaps and islands: a span continues while the values are equal and the
-    # listing was seen on the store's next parsed day
-    lagged = ", ".join(f"lag({v}) over w" for v in VALUES)
+    conn.execute(f"""insert into store_days (store_no, day)
+                     select distinct st.store_no, po.observed_on::date from price_observations po
+                     join stores st on st.id = po.store_id where po.store_id in {stores}""", p)
+    # every distinct price of a listing, once
     conn.execute(f"""
-        with sd as (select store_id, day, row_number() over (partition by store_id order by day) idx
-                    from store_days where store_id in {stores}),
-        x as (select po.store_id, r.id raw_id, sd.day, sd.idx, {", ".join("po." + v for v in VALUES)}
+        insert into prices (raw_product_id, chain_id, {COLS})
+        select distinct r.id, %(c)s::uuid, {", ".join("po." + v for v in VALUES)}
+        from price_observations po join raw_products r on r.chain_id = %(c)s and r.raw_string = po.raw_string
+        where po.store_id in {stores}""", p)
+    # gaps and islands: a store's span of one price continues while the
+    # listing is seen at that price on the store's next parsed day
+    conn.execute(f"""
+        with sd as (select store_no, day, row_number() over (partition by store_no order by day) idx
+                    from store_days where store_no in (select store_no from stores where chain_id = %(c)s)),
+        x as (select st.store_no, r.id raw_id, p.id price_id, sd.day, sd.idx
               from price_observations po
+              join stores st on st.id = po.store_id
               join raw_products r on r.chain_id = %(c)s and r.raw_string = po.raw_string
-              join sd on sd.store_id = po.store_id and sd.day = po.observed_on::date
+              join prices p on p.raw_product_id = r.id and p.price = po.price and {SAME}
+              join sd on sd.store_no = st.store_no and sd.day = po.observed_on::date
               where po.store_id in {stores}),
-        y as (select *, case when lag(idx) over w = idx - 1 and ({lagged}) is not distinct from ({COLS})
-                             then 0 else 1 end brk
-              from x window w as (partition by store_id, raw_id order by day)),
-        z as (select *, sum(brk) over (partition by store_id, raw_id order by day) grp from y)
-        insert into prices (raw_product_id, store_id, chain_id, {COLS}, first_seen, last_seen)
-        select raw_id, store_id, %(c)s, {COLS}, min(day), max(day)
-        from z group by raw_id, store_id, grp, {COLS}""", p)
+        y as (select *, case when lag(idx) over w = idx - 1 and lag(price_id) over w = price_id then 0 else 1 end brk
+              from x window w as (partition by store_no, raw_id order by day)),
+        z as (select *, sum(brk) over (partition by store_no, raw_id order by day) grp from y)
+        insert into price_stores (price_id, store_no, first_seen, last_seen)
+        select price_id, store_no, min(day), max(day) from z group by store_no, raw_id, grp, price_id""", p)
 
 
 def verify(conn, chain_id: str) -> dict:
@@ -79,7 +87,9 @@ def verify(conn, chain_id: str) -> dict:
         "silver_diff": conn.execute(f"""
             select count(*) from price_observations po join raw_products r on r.chain_id = %(c)s and r.raw_string = po.raw_string
             where po.store_id in {stores} and po.silver_product_id is distinct from r.silver_product_id""", p).fetchone()[0],
-        "spans": conn.execute("select count(*) from prices where chain_id = %(c)s", p).fetchone()[0],
+        "prices": conn.execute("select count(*) from prices where chain_id = %(c)s", p).fetchone()[0],
+        "spans": conn.execute("select count(*) from price_stores where price_id in (select id from prices where chain_id = %(c)s)",
+                              p).fetchone()[0],
         "listings": conn.execute("select count(*) from raw_products where chain_id = %(c)s", p).fetchone()[0],
     }
     out["ok"] = out["old_rows"] == out["new_rows"] and out["missing"] == 0 and out["extra"] == 0
@@ -111,8 +121,9 @@ def main() -> None:
                 fill(conn, cid)
             v = verify(conn, cid)
             secs = time.perf_counter() - t
-            print(f"{slug:12} {v['old_rows']:>10,} rows -> {v['spans']:>9,} spans ({100 * v['spans'] / max(v['old_rows'], 1):.1f}%), "
-                  f"{v['listings']:>6,} listings; missing {v['missing']}, extra {v['extra']}, silver diff {v['silver_diff']}; "
+            print(f"{slug:12} {v['old_rows']:>10,} rows -> {v['prices']:>8,} prices, {v['spans']:>9,} store spans "
+                  f"({100 * v['spans'] / max(v['old_rows'], 1):.1f}%), {v['listings']:>6,} listings; "
+                  f"missing {v['missing']}, extra {v['extra']}, silver diff {v['silver_diff']}; "
                   f"{'OK' if v['ok'] else 'FAILED'} {secs:.0f}s", flush=True)
             if v["ok"]:
                 conn.commit()
