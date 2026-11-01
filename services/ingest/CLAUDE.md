@@ -571,7 +571,8 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   backfilled.
 - Image scripts don't apply the comparison scope; the R2 upload isn't built.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito and Montenegro reach gold. Dim, Zurmarket, dm and Zegin
-  are in `GOLD_HOLD_CHAINS` while their silver is built and checked.
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm and Zegin reach gold.
+  Viola and Eurofarm are in `GOLD_HOLD_CHAINS` while their silver is built
+  and checked.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).
