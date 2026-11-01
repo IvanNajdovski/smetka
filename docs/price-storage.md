@@ -50,9 +50,11 @@ span's values: the listing was missing from one store file and came back.
 Two refinements, not built:
 
 1. **Bridge absences**: continue a span when a listing returns with the
-   same values, and treat the missing days as unknown (KAM's absence never
-   meant "not sold"). ~5.5% per day, ~45 MB/day, ~17 GB/year. Cheap to do
-   when `parse.py` moves to spans.
+   same values, and treat the missing days as unknown. ~5.5% per day,
+   ~45 MB/day, ~17 GB/year. **Not doing it (user decision, 2026-11-01)**:
+   a listing missing from a store's file gets no row, and when it comes
+   back a new span starts, so `prices` alone says exactly when it was
+   listed. ~7 GB/year more is acceptable for that.
 2. **Store groups**: chains mostly price nationally (only ~7% of a day's
    rows differ across stores), so one span could cover a group of stores
    with identical prices, cutting growth another 5–10×. More complex (a
