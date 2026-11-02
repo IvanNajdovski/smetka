@@ -585,5 +585,13 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm and Zegin reach gold.
   Viola and Eurofarm are in `GOLD_HOLD_CHAINS` while their silver is built
   and checked.
+- **Store addresses**: only KAM (with coordinates), Ramstore, Vero and
+  Montenegro have street addresses in `stores`; Spar and Kipper have a name
+  and town, and Zito, Stokomak, Zegin, Dim, Zurmarket and Viola only branch
+  names. Receipts find their store by address
+  (`services/api` `matchStoreByAddress`), so these chains' receipts get a
+  chain but no store. To do: read branch addresses (and coordinates) from
+  each chain's own store-locator page in its adapter's `list_stores()`,
+  verified live per chain.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).

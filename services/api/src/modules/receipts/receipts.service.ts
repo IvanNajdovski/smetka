@@ -21,6 +21,7 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
+  chainTaxNumbers,
   chains,
   fiscalDevices,
   goldProducts,
@@ -42,6 +43,7 @@ import {
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
 import { isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
+import { matchStoreByAddress } from './receipt-store-match.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -118,18 +120,11 @@ export class ReceiptsService {
 
     const body = parseReceiptBody(input.ocrLines);
 
-    // resolved via the fiscal device printed on the receipt (docs/receipt-
-    // format.md's footer/QR serial) -> the store it's registered to; null
-    // until that lookup succeeds, same as schema.ts's own comment on
-    // receipts.storeId. Without a store, we also don't know the chain, so
-    // every line below stays unmatched (goldProductId null) for this
-    // receipt — acceptable: the receipt/lines still get stored, matching
-    // can catch up later once the device is registered.
-    const [device] = await this.db
-      .select({ storeId: fiscalDevices.storeId, chainId: stores.chainId })
-      .from(fiscalDevices)
-      .innerJoin(stores, eq(stores.id, fiscalDevices.storeId))
-      .where(eq(fiscalDevices.serial, qr.deviceSerial));
+    // the store and chain: from the fiscal device in the QR when we know it,
+    // else the chain from the printed tax number and the store from the
+    // header address. Without a chain every line stays unmatched; the
+    // receipt and lines are still stored.
+    const device = await this.resolveStore(qr.deviceSerial, body.taxNumbers, body.headerLines);
 
     const resolvedLines = await this.resolveLines(body.lines, device?.chainId, userId, {
       storeId: device?.storeId ?? undefined,
@@ -162,6 +157,7 @@ export class ReceiptsService {
         .values({
           userId,
           storeId: device?.storeId,
+          chainId: device?.chainId,
           deviceSerial: qr.deviceSerial,
           receiptNumber: qr.receiptNumber,
           purchasedAt: body.purchasedAt ?? new Date(),
@@ -213,7 +209,7 @@ export class ReceiptsService {
       .select(this.summaryColumns())
       .from(receipts)
       .leftJoin(stores, eq(stores.id, receipts.storeId))
-      .leftJoin(chains, eq(chains.id, stores.chainId))
+      .leftJoin(chains, eq(chains.id, receipts.chainId))
       .where(eq(receipts.userId, userId))
       .orderBy(desc(receipts.purchasedAt), desc(receipts.createdAt))
       .limit(query.limit + 1)
@@ -233,7 +229,7 @@ export class ReceiptsService {
       .select(this.summaryColumns())
       .from(receipts)
       .leftJoin(stores, eq(stores.id, receipts.storeId))
-      .leftJoin(chains, eq(chains.id, stores.chainId))
+      .leftJoin(chains, eq(chains.id, receipts.chainId))
       .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
     if (!row) {
       throw new NotFoundException('Receipt not found');
@@ -374,13 +370,51 @@ export class ReceiptsService {
     return toReceiptLine({ ...line, goldProductId: link.goldProductId, productName: link.name });
   }
 
+  /**
+   * The receipt's store and chain. A known fiscal device gives both. Else the
+   * printed tax number gives the chain (when it names exactly one) and the
+   * header address the store; a store found that way is remembered for the
+   * device, so the next receipt from that till resolves directly.
+   */
+  private async resolveStore(
+    deviceSerial: string,
+    taxNumbers: string[],
+    headerLines: string[],
+  ): Promise<{ storeId?: string; chainId: string } | undefined> {
+    const [device] = await this.db
+      .select({ storeId: fiscalDevices.storeId, chainId: stores.chainId })
+      .from(fiscalDevices)
+      .innerJoin(stores, eq(stores.id, fiscalDevices.storeId))
+      .where(eq(fiscalDevices.serial, deviceSerial));
+    if (device) return device;
+    if (taxNumbers.length === 0) return undefined;
+
+    const chainRows = await this.db
+      .select({ chainId: chainTaxNumbers.chainId })
+      .from(chainTaxNumbers)
+      .where(inArray(chainTaxNumbers.taxNumber, taxNumbers));
+    const chainIds = [...new Set(chainRows.map((r) => r.chainId))];
+    if (chainIds.length !== 1) return undefined;
+    const chainId = chainIds[0];
+
+    const chainStores = await this.db
+      .select({ id: stores.id, address: stores.address })
+      .from(stores)
+      .where(eq(stores.chainId, chainId));
+    const storeId = matchStoreByAddress(headerLines, chainStores);
+    if (storeId) {
+      await this.db.insert(fiscalDevices).values({ serial: deviceSerial, storeId }).onConflictDoNothing();
+    }
+    return { storeId, chainId };
+  }
+
   /** The receipt (with its store's chain) and one of its lines; 404 for someone else's receipt, as get() does. */
   private async ownedLine(userId: string, receiptId: string, lineId: string) {
     const [receipt] = await this.db
       .select({
         id: receipts.id,
         storeId: receipts.storeId,
-        chainId: stores.chainId,
+        chainId: receipts.chainId,
         purchasedAt: receipts.purchasedAt,
         parseStatus: receipts.parseStatus,
       })

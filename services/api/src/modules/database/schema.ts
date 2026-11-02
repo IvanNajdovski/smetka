@@ -218,6 +218,23 @@ export const fiscalDevices = pgTable(
   (table) => [index('fiscal_devices_store_id_idx').on(table.storeId)],
 );
 
+// The seller's 13-digit tax number printed on receipts ("ДАН.БРОЈ" / "ДДВ
+// БРОЈ", without "MK") -> chain, for receipts from a fiscal device we don't
+// know yet. A chain can print two (KAM: company and VAT number). Migration 0047.
+export const chainTaxNumbers = pgTable(
+  'chain_tax_numbers',
+  {
+    taxNumber: varchar('tax_number', { length: 13 }).primaryKey(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    // where the number was read, for checking it later
+    source: varchar('source', { length: 200 }),
+    ...createdAt,
+  },
+  (table) => [index('chain_tax_numbers_chain_id_idx').on(table.chainId)],
+);
+
 // canonical grocery category (e.g. "Fresh Fruit", "Instant Coffee") — NOT a
 // fixed enum, deliberately: same design as `products` itself, an LLM
 // clustering pass discovers and names these from real per-chain category
@@ -1053,8 +1070,12 @@ export const receipts = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => appUsers.id),
-    // resolved via fiscalDevices.serial -> store; null until that lookup succeeds
+    // resolved via fiscalDevices.serial -> store, else from the header
+    // address; null until one of them succeeds
     storeId: uuid('store_id').references(() => stores.id),
+    // the store's chain, or the chain of the tax number printed on the
+    // receipt when the store isn't known (migration 0047)
+    chainId: uuid('chain_id').references(() => chains.id),
     deviceSerial: varchar('device_serial', { length: 40 }).notNull(),
     receiptNumber: varchar('receipt_number', { length: 60 }).notNull(),
     purchasedAt: timestamp('purchased_at', { withTimezone: true }).notNull(),
@@ -1075,6 +1096,7 @@ export const receipts = pgTable(
     // a user's receipt list/history — the main query the receipts screen runs
     index('receipts_user_id_idx').on(table.userId),
     index('receipts_store_id_idx').on(table.storeId),
+    index('receipts_chain_id_idx').on(table.chainId),
   ],
 );
 

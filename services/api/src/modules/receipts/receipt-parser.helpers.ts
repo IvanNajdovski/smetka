@@ -36,6 +36,12 @@ export interface IParsedReceiptBody {
   lines: IParsedReceiptLine[];
   total?: number;
   purchasedAt?: Date;
+  // the seller's 13-digit tax numbers ("ДАН.БРОЈ: 4030999361839", "ДДВ БРОЈ:
+  // MK4430005100312"; a chain can print two different ones), without "MK"
+  taxNumbers: string[];
+  // the lines above the tax numbers: company, shop name and address, used to
+  // find the store when the fiscal device isn't known yet
+  headerLines: string[];
 }
 
 // Macedonian-style decimal comma ("79,00"), same convention as every MK
@@ -66,6 +72,9 @@ const DIGIT_SKU_RE = /^(\d{6,13})\s+(\d+(?:[.,]\d+)?)\s*[xXхХ]\s*([\d.,]+)$/;
 const TOTAL_ONLY_RE = /^([\d.,]+)\s+([A-Za-zА-Яа-я])$/;
 const SEPARATOR_RE = /^[-=_.\s]{5,}$/;
 const HEADER_END_RE = /ДДВ\s*БРОЈ/;
+const TAX_NUMBER_RE = /(?:ДАН|ДДВ)\.?\s*БРОЈ\s*:?\s*(?:MK|МК)?\s*(\d{13})/;
+// receipt title and number above the seller's name ("ФИСКАЛНА СМЕТКА", "#0286")
+const HEADER_NOISE_RE = /^(ФИСКАЛНА\s*СМЕТКА|#\s*\d+)$/;
 const TOTAL_RE = /ВКУПЕН\s*ПРОМЕТ[^\d]*([\d.,]+)/;
 // KAM can print the footer amounts a line below their labels: "ВКУПЕН ПРОМЕТ"
 // alone, then "ВКУПНО ДДВ   2090,00" (the total), so take the next line's last amount
@@ -97,6 +106,7 @@ const MARKER_HOMOGLYPHS: Record<string, string> = {
   K: 'К',
   M: 'М',
   H: 'Н',
+  J: 'Ј',
   O: 'О',
   P: 'Р',
   C: 'С',
@@ -341,5 +351,25 @@ export function parseReceiptBody(ocrLines: string[]): IParsedReceiptBody {
     }
   }
 
-  return { lines, total, purchasedAt };
+  return { lines, total, purchasedAt, ...parseReceiptHeader(ocrLines) };
+}
+
+/** The seller's tax numbers and the header lines above them (company, shop, address). */
+export function parseReceiptHeader(ocrLines: string[]): { taxNumbers: string[]; headerLines: string[] } {
+  const taxNumbers: string[] = [];
+  const headerLines: string[] = [];
+  let inHeader = true;
+  for (const raw of ocrLines) {
+    const line = raw.trim();
+    const marker = normalizeMarkerText(line);
+    const tax = TAX_NUMBER_RE.exec(marker);
+    if (tax) {
+      if (!taxNumbers.includes(tax[1])) taxNumbers.push(tax[1]);
+      inHeader = false;
+      continue;
+    }
+    if (HEADER_END_RE.test(marker)) break;
+    if (inHeader && line && !HEADER_NOISE_RE.test(marker)) headerLines.push(line);
+  }
+  return { taxNumbers, headerLines };
 }

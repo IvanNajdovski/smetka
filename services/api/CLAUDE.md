@@ -138,6 +138,18 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   look-alikes (no guess for Б/Г). Item text is never normalized. Receipt
   times are Skopje wall time (`zonedWallTimeToDate()`); spending months
   bucket `AT TIME ZONE 'Europe/Skopje'`.
+- **Chain and store**: a known fiscal device (`fiscalDevices.serial`, from
+  the QR) gives both. Otherwise the seller's tax number printed on the
+  receipt (`ДАН.БРОЈ`/`ДДВ БРОЈ`, parsed as `taxNumbers`) gives the chain
+  through `chainTaxNumbers` (migration 0047, seeded from real receipts; KAM
+  prints two numbers), and the header address gives the store
+  (`matchStoreByAddress`: street and house number, exactly one match). A
+  store found that way is saved for the device. `receipts.chainId` keeps
+  the chain when no store is found: only KAM, Ramstore, Vero and Montenegro
+  have street addresses in `stores`; Zegin's branches are names (one is
+  called "МОЈА АПТЕКА", printed on every Moja Apteka receipt, which is why
+  addresses without a house number are ignored). Add a chain's tax number
+  from its first real receipt.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
   retake); another user's is a 409. `parseStatus` is `ok` only when line
@@ -175,7 +187,7 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
   Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
   prices, so this pass needs daily ingest to work well.
-  Zegin has silver (2026-10-28) but is held from gold; dm has no silver yet.
+  Zegin and dm reach gold since 2026-11-01 (matching still catching up).
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - **Cut names the user picks**: `GET /receipts/:id/lines/:lineId/suggestions`
