@@ -127,6 +127,9 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Çizi", r"паризер|parizer", "Čizi (parizer)"),
     # Fila's Giotto is stationery; Ferrero's Giotto is chocolate (2026-11-01)
     ("Giotto", r"чокол|čokol|чokol|вафел|vafel|wafer|ферер|ferrer|(?<!\w)t5", "Giotto (chocolate)"),
+    # Spar's store brand Ekonomik vs the perfume brand Economic
+    # (economicparfemi.mk) that dm sells as "ЕКОНОМИК ЕДП ..." (2026-11-02)
+    ("Economic", r"(?<!\w)(едп|edp|едт|edt|парфем|parfem|parfum)(?!\w)", "Economic (perfumes)"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
