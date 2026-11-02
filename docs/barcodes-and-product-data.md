@@ -4,7 +4,7 @@ Status: planned (2026-10-19). Tables built 2026-10-21 (migration 0044):
 `gold_product_barcodes` (several barcodes per gold product, one product per
 barcode) and `product_data` (per barcode and source).
 Barcodes: Montenegro prints one on ~97% of its listings; they land in
-`price_observations.barcode` (migration 0045) and silver `barcode`.
+`raw_products.barcode` (migration 0045, moved in 0046) and silver `barcode`.
 `product_data`: `import_open_food_facts.py` fills it from Open Food Facts'
 bulk Parquet export (3,630 of 19,109 barcodes, 2026-10-23; best for
 HR/imported brands, ~12% of MK 531 codes). `gold_product_barcodes` is still

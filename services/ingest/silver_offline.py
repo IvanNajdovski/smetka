@@ -59,14 +59,13 @@ def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days
         # the latest description too: product_text() reads Zegin's, since its
         # name column is cut short (build_silver_products.product_text)
         desc = dict(conn.execute(
-            """select distinct on (po.raw_string) po.raw_string, po.description from price_observations po
-               join stores st on st.id = po.store_id join chains ch on ch.id = st.chain_id
-               where ch.slug = %s order by po.raw_string, po.observed_on desc""", (chain,)))
+            """select r.raw_string, r.description from raw_products r join chains ch on ch.id = r.chain_id
+               where ch.slug = %s""", (chain,)))
         raws = sorted(desc)
         if min_days:
             seen = dict(conn.execute(
-                """select po.raw_string, count(distinct po.observed_on) from price_observations po
-                   join stores st on st.id = po.store_id join chains ch on ch.id = st.chain_id
+                """select v.raw_string, count(distinct v.observed_on) from price_observations_v v
+                   join stores st on st.id = v.store_id join chains ch on ch.id = st.chain_id
                    where ch.slug = %s group by 1""", (chain,)))
             raws = [r for r in raws if seen.get(r, 0) >= min_days]
         if sample:

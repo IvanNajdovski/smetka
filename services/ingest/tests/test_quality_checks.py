@@ -6,6 +6,7 @@ import json
 from datetime import date
 
 import quality_checks as qc
+from price_store import write_chain_day
 
 
 def ids(result, key="id"):
@@ -373,24 +374,33 @@ def test_g26_price_spread_raw_entries(conn, seed):
     assert res["examples"][0]["ratio"] == 10.6
 
 
-def test_g26_price_spread_price_observations(conn, seed):
+def _write(conn, rows):
+    """rows: (store, raw, price, day); written one chain-day at a time, as parse.py does."""
+    days = {}
+    for store, raw, price, day in rows:
+        chain = conn.execute("select chain_id::text from stores where id = %s", (store,)).fetchone()[0]
+        days.setdefault((chain, day), []).append({"store_id": store, "raw_string": raw, "price": price,
+                                                  "is_promo": False, "in_stock": True})
+    for (chain, day), day_rows in sorted(days.items(), key=lambda kv: kv[0][1]):
+        write_chain_day(conn, chain, date.fromisoformat(day), day_rows, {r["store_id"] for r in day_rows})
+
+
+def test_g26_price_spread_prices(conn, seed):
     (vero, kam, spar), bad, ok, _ = _spread_gold(seed)
     sv, sk, ss = seed.store(vero), seed.store(kam), seed.store(spar)
     sv2 = seed.store(vero)
-    # raw_entries content must be ignored once price_observations has rows
+    # raw_entries content must be ignored once prices has rows
     conn.execute("insert into raw_entries (chain_slug, raw_string, price) values ('vero', 'МЛЕКО 1Л', 1)")
-    for store, raw, price, day in [
+    _write(conn, [
         (sv, "ЗЛАТЕН ДАБ 0.5Л", 50, "2026-09-01"),  # older day: ignored
         (sv, "ЗЛАТЕН ДАБ 0.5Л", 20, "2026-09-30"),
         (sv2, "ЗЛАТЕН ДАБ 0.5Л", 22, "2026-09-30"),
         (ss, "ZLATEN DAB 0.5L", 53, "2026-09-30"),
         (sv, "МЛЕКО 1Л", 60, "2026-09-30"),
         (sk, "МЛЕКО 1Л", 70, "2026-09-29"),
-    ]:
-        conn.execute("insert into price_observations (store_id, raw_string, price, observed_on) values (%s, %s, %s, %s)",
-                     (store, raw, price, day))
+    ])
     res = qc.g26_price_spread(conn)
-    assert res["price_source"] == "price_observations"
+    assert res["price_source"] == "prices"
     assert ids(res) == {bad}
     assert res["examples"][0]["prices"] == {"vero": 21.0, "spar": 53.0}
 
@@ -456,8 +466,10 @@ def test_g33_out_of_scope_gold(conn, seed):
 # --- prices -----------------------------------------------------------------
 
 def _price(conn, store, raw, silver=None, day="2026-10-10"):
-    conn.execute("""insert into price_observations (store_id, raw_string, price, is_promo, in_stock, observed_on, silver_product_id)
-                    values (%s, %s, 99, false, true, %s, %s)""", (store, raw, day, silver))
+    """A price row whose listing links to `silver` (None: unlinked)."""
+    _write(conn, [(store, raw, 99, day)])
+    conn.execute("""update raw_products set silver_product_id = %s
+                    where chain_id = (select chain_id from stores where id = %s) and raw_string = %s""", (silver, store, raw))
 
 
 def test_price_link_checks(conn, seed):

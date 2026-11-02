@@ -34,7 +34,8 @@ don't append a diary entry.
 
 ```
 archiver.py  ->  data/archive (raw files, content-addressed)
-parse.py     ->  price_observations         one row per (store, raw_string, day)
+parse.py     ->  raw_products, prices,      one row per listing, per distinct price,
+                 price_stores, store_days   per unchanged span at a store, per store file
 build_silver_products.py -> silver_products one row per (chain, raw_string):
                                             brand, variant, size, category, name
 build_gold_products.py   -> gold_products   one row per real product across chains
@@ -98,18 +99,18 @@ fetched that day.
   a full day CPU-bound (~15 min). The upsert also sets `silver_product_id`
   from silver's `(chain, raw_string)`; silver builds link only the days that
   exist when a row is built.
-- **Price storage is moving** (`docs/price-storage.md`): `raw_products`
-  (one row per listing), `prices` (one row per distinct price of a
-  listing), `price_stores` (one row per unchanged period of a price at a
+- **Price storage** (`docs/price-storage.md`): `raw_products` (one row per
+  listing, holds the silver link), `prices` (one row per distinct price of
+  a listing), `price_stores` (one row per unchanged period of a price at a
   store, keyed by `stores.store_no`) and `store_days` (each parsed store
-  file). 14× smaller, faster writes. A listing missing from a store's file
-  ends its span (user decision). The tables are filled and verified, but
-  `price_observations` is still what every script, check and API route reads
-  and `parse.py` writes. Until the switch, re-run `migrate_price_spans.py
-  --chains X` after parsing chain X and `--sync-silver` after a silver build.
-  `bench_price_storage.py --layout old|new` measures both. Don't start the
-  full-archive re-ingest on the old table (~2M rows per day).
-- `price_observations.store_id` is NOT NULL: a store missing from `stores`
+  file). `parse.py` writes them with `price_store.write_chain_day`, one call
+  per chain-day: it replaces that day for the stores given, so never split
+  a store's rows across calls. A listing missing from a store's file ends
+  its span (user decision). Daily rows in the old shape: the view
+  `price_observations_v`. `price_observations` itself is frozen and unread;
+  `migrate_price_spans.py` refuses to fill from it without
+  `--overwrite-from-old`.
+- Prices need a known store: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts
   on `chains.slug` and `stores.(chain_id, external_id)` and never deletes a
@@ -342,7 +343,7 @@ One row per `(chain, raw_string)`. Per chunk: an extract call
 and `build_catalog.build_canonical_name()`.
 
 - **Barcodes and chain codes**: chains that publish them (Montenegro) fill
-  `price_observations.barcode`/`chain_sku` in their parser (migration 0045);
+  `raw_products.barcode`/`chain_sku` in their parser (migration 0045);
   `insert_silver_product()` copies the listing's latest pair onto the silver
   or staging row (`listing_codes()`). `(chain_id, chain_sku)` is unique on
   silver, so a code already held by another listing of the chain (a renamed
@@ -356,7 +357,7 @@ and `build_catalog.build_canonical_name()`.
   `--min-days 2`.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
-  `price_observations`. `promote_silver_staging.py --chains X [--apply]`
+  `raw_products`. `promote_silver_staging.py --chains X [--apply]`
   copies grounded rows (`audit_silver_products.is_grounded`, threshold 55,
   full name vs raw string) into the real tables, links prices, and promotes
   aliases not already cached. Ungrounded rows are dropped. New brand rows
@@ -372,7 +373,7 @@ and `build_catalog.build_canonical_name()`.
   pass those cached brands with `--keep-cache NAME` and re-run.
 - `audit_silver_products.py grounding|categories|summary` checks existing
   rows. Comparing only the brand to the raw string is useless; compare the
-  full `canonical_name`. FKs from `price_observations` and the gold link
+  full `canonical_name`. FKs from `raw_products` and the gold link
   table are NO ACTION: clear them before deleting silver rows.
 - Gap fillers: `backfill_silver_brands.py` (rows with `brand_raw` but no
   brand; `--include-unextracted` re-extracts rows with neither;
@@ -522,7 +523,7 @@ prices, which `parse.fix_zero_price()` turns into the regular price or drops.
 ## Product data (Open Food Facts)
 
 `import_open_food_facts.py` matches every barcode we hold (silver, staging,
-`price_observations`) against Open Food Facts' nightly Parquet export,
+`raw_products`) against Open Food Facts' nightly Parquet export,
 downloaded by hand to the gitignored `data/openfoodfacts/food.parquet`
 (~8 GB; DuckDB reads it in seconds), and upserts `product_data`
 (source `open_food_facts`): nutrients per 100 g, NOVA, Nutri-Score,

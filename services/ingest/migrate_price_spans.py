@@ -10,6 +10,10 @@ verify each chain: the price_observations_v view must give back every
 
 Re-running a chain deletes its new rows first. price_observations is only
 read. Commits per chain; a chain that fails verification is rolled back.
+
+Since the switch (2026-11-03) parse.py writes the new tables and
+price_observations is frozen, so filling or syncing from it would throw
+away newer prices and silver links: both need --overwrite-from-old.
 """
 import argparse, time
 import db
@@ -109,7 +113,12 @@ def main() -> None:
     ap.add_argument("--chains", help="comma-separated slugs (default: every chain with prices)")
     ap.add_argument("--verify-only", action="store_true")
     ap.add_argument("--sync-silver", action="store_true")
+    ap.add_argument("--overwrite-from-old", action="store_true",
+                    help="really replace the new tables' rows from the frozen price_observations")
     args = ap.parse_args()
+    if not args.verify_only and not args.overwrite_from_old:
+        raise SystemExit("parse.py writes the new tables now; filling from price_observations would lose newer data. "
+                         "Use --verify-only, or --overwrite-from-old if that is really meant.")
     with db.connect() as conn:
         if args.sync_silver:
             print(f"{sync_silver(conn)} raw_products silver link(s) updated")

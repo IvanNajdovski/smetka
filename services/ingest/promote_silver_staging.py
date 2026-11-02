@@ -18,7 +18,7 @@ produce coincidental alignment regardless of real correctness).
 For each row in silver_products_staging (optionally filtered by --chains/
 --like):
   - grounded  -> promoted: upserted into silver_products, its
-    price_observations backfilled (the linkage build_silver_products.py
+    listing (raw_products) linked (the linkage build_silver_products.py
     --staging deliberately skipped), its brand_aliases_staging entry (if
     any, and if not already cached) copied into the real brand_aliases.
   - not grounded -> dropped: reported, never copied anywhere. Nothing to
@@ -33,7 +33,7 @@ Every staging row this run looked at (both promoted and dropped) is
 deleted from silver_products_staging afterward — a dropped row isn't
 meant to be retried as-is; re-running build_silver_products.py --staging
 for that chain will regenerate it fresh (possibly from a different
-provider/prompt state) if it's still in price_observations. Also prunes
+provider/prompt state) if it's still in raw_products. Also prunes
 any now-orphaned brand_aliases_staging rows (raw_text no longer
 referenced by any remaining staging row) after the delete.
 
@@ -47,7 +47,7 @@ import argparse
 
 import db
 from audit_silver_products import is_grounded
-from build_silver_products import backfill_price_observations, insert_silver_product, product_text
+from build_silver_products import insert_silver_product, link_raw_product, product_text
 
 
 def target_rows(conn, chains: list[str] | None, like: str | None):
@@ -82,10 +82,8 @@ def latest_descriptions(conn, chain_ids: set) -> dict[tuple[str, str], str | Non
         return {}
     with conn.cursor() as cur:
         cur.execute("""
-            select distinct on (st.chain_id, po.raw_string) st.chain_id::text, po.raw_string, po.description
-            from price_observations po join stores st on st.id = po.store_id
-            where st.chain_id = any(%s::uuid[]) and po.description is not null
-            order by st.chain_id, po.raw_string, po.observed_on desc
+            select chain_id::text, raw_string, description from raw_products
+            where chain_id = any(%s::uuid[]) and description is not null
         """, ([str(c) for c in chain_ids],))
         return {(cid, raw): desc for cid, raw, desc in cur.fetchall()}
 
@@ -104,7 +102,7 @@ def promote_row(conn, row) -> str:
         # branded row stayed 'undetermined' (quality check s16)
         brand_status="matched" if brand_id else None,
     )
-    backfill_price_observations(conn, str(chain_id), raw, silver_id)
+    link_raw_product(conn, str(chain_id), raw, silver_id)
 
     if brand_raw:
         with conn.cursor() as cur:

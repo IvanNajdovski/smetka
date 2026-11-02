@@ -42,7 +42,8 @@ const SILVER_COLUMNS = sql`
   b.canonical_name as brand_name, s.brand_status, s.brand_raw, s.sale_type,
   case when pc.name is not null then pc.name || ' › ' || c.name else c.name end as category_path,
   s.size_value, s.size_unit, s.package_size,
-  (select po.price from price_observations po where po.silver_product_id = s.id order by po.observed_on desc limit 1) as price,
+  (select pp.price from raw_products r join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
+    where r.silver_product_id = s.id order by ps.last_seen desc limit 1) as price,
   l.gold_product_id, g.canonical_name as gold_product_name, l.id as member_id, l.confidence, l.source
 `;
 const SILVER_JOINS = sql`
@@ -86,8 +87,9 @@ export class QualityReviewService {
         join chains ch on ch.id = s.chain_id
         ${
           needPrices
-            ? sql`left join lateral (select coalesce(po.regular_price, po.price) p from price_observations po
-                   where po.silver_product_id = s.id and po.price > 5 order by po.observed_on desc limit 1) px on true`
+            ? sql`left join lateral (select coalesce(pp.regular_price, pp.price) p from raw_products r
+                   join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
+                   where r.silver_product_id = s.id and pp.price > 5 order by ps.last_seen desc limit 1) px on true`
             : sql``
         }
         group by l.gold_product_id

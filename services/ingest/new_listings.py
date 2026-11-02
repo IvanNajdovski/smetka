@@ -50,26 +50,25 @@ def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, 
     """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
     `until`) with no silver row yet, at chains that have silver."""
     return conn.execute(
-        """select distinct c.slug, po.raw_string
-           from price_observations po
-           join stores st on st.id = po.store_id
-           join chains c on c.id = st.chain_id
-           where po.observed_on between %s and %s and po.silver_product_id is null
-             and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
-             and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+        """select c.slug, r.raw_string
+           from raw_products r
+           join chains c on c.id = r.chain_id
+           where r.last_seen between %s and %s and r.silver_product_id is null
+             and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
+             and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
            order by 1, 2""",
         (day, until or day),
     ).fetchall()
 
 
 def link_day(conn, day: date, until: date | None = None) -> int:
-    """Link the day's price rows to silver rows that exist now (the silver
+    """Link the day's listings to silver rows that exist now (the silver
     build links what it inserts; this catches anything it skipped)."""
     n = conn.execute(
-        """update price_observations po set silver_product_id = sp.id
-           from stores st, silver_products sp
-           where st.id = po.store_id and sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
-             and po.observed_on between %s and %s and po.silver_product_id is null""",
+        """update raw_products r set silver_product_id = sp.id
+           from silver_products sp
+           where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string
+             and r.last_seen between %s and %s and r.silver_product_id is null""",
         (day, until or day),
     ).rowcount
     conn.commit()

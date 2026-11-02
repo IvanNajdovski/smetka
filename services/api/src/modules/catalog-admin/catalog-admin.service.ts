@@ -251,10 +251,12 @@ export class CatalogAdminService {
       silverProductIds.length === 0
         ? []
         : await this.db.execute<{ silver_product_id: string; price: string }>(sql`
-            select distinct on (silver_product_id) silver_product_id, price
-            from price_observations
-            where silver_product_id in ${silverProductIds}
-            order by silver_product_id, observed_on desc
+            select distinct on (r.silver_product_id) r.silver_product_id, pp.price
+            from raw_products r
+            join prices pp on pp.raw_product_id = r.id
+            join price_stores ps on ps.price_id = pp.id
+            where r.silver_product_id in ${silverProductIds}
+            order by r.silver_product_id, ps.last_seen desc
           `);
     const priceBySilverProduct = new Map<string, string>();
     for (const row of memberPriceRows) {
@@ -278,19 +280,20 @@ export class CatalogAdminService {
 
     // gold product's own latest price — the same DISTINCT ON pattern,
     // scoped by every member silver_product_id at once rather than one
-    // product_id column (gold_products has no direct price_observations
-    // pointer, deliberately — see schema.ts's own comment on why only
-    // silverProducts.goldProductId-via-relation-table exists, not a
-    // second denormalized pointer on price_observations).
+    // product_id column (gold_products has no direct pointer from the
+    // price tables, deliberately — prices reach gold only through
+    // raw_products.silver_product_id and the relation table).
     const priceRows =
       silverProductIds.length === 0
         ? []
         : await this.db.execute<{ silver_product_id: string; gold_product_id: string; price: string }>(sql`
-            select distinct on (m.gold_product_id) m.gold_product_id, po.silver_product_id, po.price
-            from price_observations po
-            join ${silverProductsGoldProduct} m on m.silver_product_id = po.silver_product_id
+            select distinct on (m.gold_product_id) m.gold_product_id, r.silver_product_id, pp.price
+            from raw_products r
+            join prices pp on pp.raw_product_id = r.id
+            join price_stores ps on ps.price_id = pp.id
+            join ${silverProductsGoldProduct} m on m.silver_product_id = r.silver_product_id
             where m.gold_product_id in ${goldProductIds}
-            order by m.gold_product_id, po.observed_on desc
+            order by m.gold_product_id, ps.last_seen desc
           `);
     const priceByGoldProduct = new Map<string, string>();
     for (const row of priceRows) {

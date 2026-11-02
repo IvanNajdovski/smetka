@@ -10,7 +10,8 @@ A clean exit code is not proof the data landed. After every costly run:
 1. **Confirm** with the counts that run should have changed, e.g.
    ```
    docker compose exec -T postgres psql -U smetka -d smetka -At -c "
-     select 'price_observations', count(*) from price_observations
+     select 'prices', count(*) from prices
+     union all select 'price_stores', count(*) from price_stores
      union all select 'silver_products', count(*) from silver_products
      union all select 'silver_products_staging', count(*) from silver_products_staging
      union all select 'gold_products', count(*) from gold_products"

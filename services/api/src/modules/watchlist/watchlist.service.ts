@@ -94,12 +94,12 @@ export class WatchlistService {
    * the caller decides whether a partial basket is still useful, this
    * endpoint doesn't hide the gap.
    *
-   * price_observations only carries a silverProductId, not a
-   * goldProductId (see that table's own schema comment) — there's no
-   * direct column to filter by gold id. Each watchlisted gold product's
-   * member silver rows are resolved first (silverProductsGoldProduct),
-   * then price_observations is filtered by that set and mapped back up to
-   * its gold product via an inline VALUES table. A store belongs to
+   * raw_products only carries a silverProductId, not a goldProductId —
+   * there's no direct column to filter by gold id. Each watchlisted gold
+   * product's member silver rows are resolved first
+   * (silverProductsGoldProduct), then the listings' price spans are
+   * filtered by that set and mapped back up to its gold product via an
+   * inline VALUES table. A store belongs to
    * exactly one chain, and a chain contributes at most one silver member
    * per gold product (silverProducts is unique on (chainId, rawString)),
    * so DISTINCT ON (store_id, gold_id) is safe — a store can't match two
@@ -150,22 +150,25 @@ export class WatchlistService {
       select s.id as store_id, s.name as store_name, s.chain_id as chain_id,
              sum(latest.price) as total, count(*)::int as items_matched
       from (
-        select distinct on (po.store_id, map.gold_id)
-          po.store_id, map.gold_id, po.price
-        from price_observations po
-        join (values ${mapValues}) as map(silver_id, gold_id) on map.silver_id = po.silver_product_id
-        where po.in_stock = true
+        select distinct on (ps.store_no, map.gold_id)
+          st.id as store_id, map.gold_id, pp.price
+        from raw_products r
+        join (values ${mapValues}) as map(silver_id, gold_id) on map.silver_id = r.silver_product_id
+        join prices pp on pp.raw_product_id = r.id
+        join price_stores ps on ps.price_id = pp.id
+        join stores st on st.store_no = ps.store_no
+        where pp.in_stock = true
           -- a product not re-observed in a while is stale, not current —
           -- real bug class found live 2026-08-31 comparing against
           -- pazarluk.mk (a stale fresh-strawberry listing, out of season):
-          -- without this cutoff, DISTINCT ON ... ORDER BY observed_on desc
+          -- without this cutoff, DISTINCT ON ... ORDER BY last_seen desc
           -- happily returns whatever the LATEST observation ever was, no
           -- matter how old, and confidently presents it as a current price.
           -- CURRENT_TIMESTAMP, not a value bound once per request, so a
           -- long-lived connection/prepared statement can't pin this to a
           -- stale "now" — see FRESHNESS_WINDOW_DAYS below.
-          and po.observed_on >= current_timestamp - make_interval(days => ${FRESHNESS_WINDOW_DAYS})
-        order by po.store_id, map.gold_id, po.observed_on desc
+          and (ps.last_seen::timestamp at time zone 'UTC') >= current_timestamp - make_interval(days => ${FRESHNESS_WINDOW_DAYS})
+        order by ps.store_no, map.gold_id, ps.last_seen desc
       ) latest
       join stores s on s.id = latest.store_id
       group by s.id, s.name, s.chain_id

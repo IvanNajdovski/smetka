@@ -94,18 +94,18 @@ def reset_flagged(conn, flagged: list[tuple]) -> None:
     wouldn't make the row eligible for reprocessing; it has to actually be
     removed. confdeltype is NO ACTION (not CASCADE) for both FKs into this
     table (confirmed live via pg_constraint before writing this), so the
-    referencing rows have to be cleared first: price_observations
-    .silver_product_id back to NULL (safe/expected — backfill_price_
-    observations() re-sets it on the re-run), and any
+    referencing rows have to be cleared first: raw_products
+    .silver_product_id back to NULL (safe/expected — link_raw_product()
+    re-sets it on the re-run), and any
     silver_products_gold_product link deleted outright (the gold product
     itself is left alone — it may still be correctly linked via other
     chains' members, only this one bad link is removed). Never touches
-    price_observations.raw_string/other columns — the raw layer this all
+    raw_products.raw_string/other columns — the raw layer this all
     re-derives from is untouched."""
     ids = [row[0] for row in flagged]
     with conn.cursor() as cur:
         cur.execute(
-            "update price_observations set silver_product_id = null where silver_product_id = any(%s)",
+            "update raw_products set silver_product_id = null where silver_product_id = any(%s)",
             (ids,),
         )
         po_cleared = cur.rowcount
@@ -118,7 +118,7 @@ def reset_flagged(conn, flagged: list[tuple]) -> None:
         deleted = cur.rowcount
     conn.commit()
     print(f"\nreset complete: {deleted} silver_products row(s) deleted, "
-          f"{po_cleared} price_observations row(s) unlinked, "
+          f"{po_cleared} raw_products row(s) unlinked, "
           f"{gold_links_removed} gold-product link(s) removed")
 
 

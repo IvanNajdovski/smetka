@@ -1,10 +1,11 @@
 # Price storage: listings, prices and store spans
 
-Status (2026-11-01): migration 0046 is applied and its tables are filled from
-`price_observations` for all 15 chains, verified row for row. Every writer
-and reader still uses `price_observations`; step 6 below moves them. This
-replaces `price_observations` before price imports restart and the archive
-(from 2025-04-18) is parsed in full.
+Status (2026-11-03): the new tables are the price store. `parse.py` writes
+them through `services/ingest/price_store.py`, and every reader (API
+services, quality checks, ingest scripts, `scripts/db-fixture.sh`) reads
+them. `price_observations` is frozen at the 2026-11-01 backfill, read by
+nothing but `migrate_price_spans.py --verify-only` and the benchmark, and
+waits to be dropped (step 7).
 
 ## The layout
 
@@ -105,9 +106,29 @@ backfill) has to split or merge spans around it. Tests first: price change,
 listing missing for a day, a store's first day, a new store, out-of-order
 day, re-parse of the same day.
 
+## Writing
+
+`price_store.write_chain_day(conn, chain_id, day, rows, parsed_store_ids)`
+writes one chain's parsed day (`parse.py` calls it once per chain and day).
+It upserts `raw_products` (first/last seen; description and codes from the
+latest day; the silver link by `(chain, raw_string)`, never cleared), adds
+new `prices`, records `store_days` for every store file read (an empty file
+too), then per store:
+
+- day after the store's last parsed day (daily): extend the spans of
+  unchanged prices that ended on the previous parsed day, open `[D, D]` for
+  the rest;
+- re-parse or out-of-order day (backfill): expand the spans around D back
+  into days, replace D's rows and rebuild the runs, so the result equals
+  parsing every day in order (`tests/test_price_store.py` checks random
+  histories in any order).
+
+One call replaces the whole day for the stores it's given: a store's rows
+must come in one call.
+
 ## Reading
 
-| Reader | Today | New |
+| Reader | Before | Now |
 |---|---|---|
 | receipts (date-price match) | latest row ≤ purchase date at the store | the store's span covering the date |
 | watchlist, catalog admin, quality review | `distinct on ... order by observed_on desc` | span with the latest `last_seen` |
@@ -128,13 +149,15 @@ shape, so readers can move one at a time.
    alone 17: a slow join plan in this one-off backfill, not in daily writes).
 4. Done: every chain verified. The view returns exactly the rows of
    `price_observations` (`except all` both ways), with no missing or extra
-   rows and no silver link differences. Re-run with `--verify-only`. Until
-   step 6, new silver links go to `price_observations` only: run
-   `migrate_price_spans.py --sync-silver` after a silver build, and the
-   chain's migration again after new prices are parsed.
+   rows and no silver link differences. `--verify-only` still compares; a
+   fill or `--sync-silver` now needs `--overwrite-from-old`, since it would
+   replace newer prices and links with the frozen table's.
 5. Done: `bench_price_storage.py --layout old|new` (Results above).
-6. Move writers (`parse.py`, `new_listings.py`, silver/staging linking) and
-   readers (API services, `quality_checks.py`, ingest scripts, tests).
+6. Done: writers (`parse.py` via `price_store.write_chain_day`,
+   `new_listings.py`, silver/staging linking on `raw_products`) and readers
+   (API services, `quality_checks.py`, ingest scripts, tests). Checked live:
+   receipt date-price matches and latest prices agree with the old table,
+   and the price quality checks give the nightly report's counts.
    `packages/shared-types` gets the new tables' types with the first route
    that reads them.
 7. Drop `price_observations` once nothing reads it; the snapshot and
