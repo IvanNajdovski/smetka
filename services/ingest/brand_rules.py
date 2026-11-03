@@ -136,6 +136,9 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     # Soft&Sicher, toilet paper Sanft&Sicher, kitchen towels Saugstark&Sicher (dm.de)
     ("Soft&Sicher", r"тоалетн|toilet", "Sanft&Sicher"),
     ("Soft&Sicher", r"кујнск|бришач|kitchen", "Saugstark&Sicher"),
+    # Natura is mostly oats and seeds; Mlekara Tetovo's vegetable-fat line is
+    # also Natura (Fetino, Cream, Delikates; its catalogue, 2026-11-03)
+    ("Natura", r"фетин|fetin|тетов|tetov|делика|delika", "Natura (Mlekara Tetovo)"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
