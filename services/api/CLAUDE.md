@@ -211,7 +211,9 @@ No table of its own: the watchlist is a user's `userProductStats` rows with
 mutes, `POST .../restore` unmutes (404 if never bought).
 `GET /watchlist/cheapest-stores` ranks stores for the user's basket from
 each store's latest in-stock price within `FRESHNESS_WINDOW_DAYS` (7);
-stores with partial coverage are included. `GET /watchlist/:productId/similar`
+stores with partial coverage are included. Vero's prices count whatever
+their `in_stock` says (its "Не" isn't "not sold"), and
+`stores.excluded_from_comparison` stores are left out. `GET /watchlist/:productId/similar`
 is same-category gold products. Raw `sql` is used where the builder can't
 express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
 promo matching, push notifications.
@@ -301,15 +303,19 @@ modules and tables are kept on purpose so the pages can come back.**
 
 ### Ingest scheduler (`ingest-scheduler`)
 
-`@nestjs/schedule` crons that `spawn()` `services/ingest`'s `run_daily.py`
-(11:00) and `run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`,
-with an in-memory flag so a slow run isn't started twice. All pipeline
+`@nestjs/schedule` crons that `spawn()` `services/ingest`'s
+`poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
+their list is out), `run_daily.py` (11:00: the chains without one) and
+`run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`. In-memory
+flags keep a slow run from being started twice, and the two MK jobs go
+through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting the API for admin work doesn't import prices; the startup log says
 which. It only fires while the API runs (no production
 deployment yet). Don't add OS cron entries for the same scripts.
 The scripts are child processes of the API: **a `start:dev` reload (any
-edit under `services/api/src`) kills a running ingest**, so don't edit the
-API between 11:00 and the end of `run_daily.py`. They run with
+edit under `services/api/src`) kills a running ingest**, so check
+`ps aux | grep -E 'poll_daily|run_daily'` before editing the API (a poll can
+run at any half hour; Spar's takes ~40 min). They run with
 `PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Silver and
 gold builds are deliberately not scheduled here.

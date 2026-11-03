@@ -6,7 +6,7 @@ then ingest each chain as soon as its prices for the day are out (poll every
 30 min) instead of one fixed 11:00 run.
 
 ## Where things are
-- Repo / branch: `smetka` / `claude/poll-scheduler` (from master, holds only this note)
+- Repo / branch: `smetka` / `claude/poll-scheduler` (from master; scheduler PR)
 - PRs merged today: #51 (span-table switch), #52 (brand rules, review card,
   unbuffered logs), #53 (`check_price_store.py`), #54 (freshness probes,
   `poll_daily.py`, parallel archiver, Vero availability, Џамбо excluded)
@@ -25,8 +25,7 @@ then ingest each chain as soon as its prices for the day are out (poll every
 
 ## Next steps
 1. **Snapshot** — `pnpm db:snapshot`; none since the 09:07 gold job (latest dump `smetka-20261103T095626Z`). User takes snapshots themselves; ask or remind.
-2. Schedule `poll_daily.py` every 30 min in `services/api/src/modules/ingest-scheduler/` (keep `run_daily.py` for chains without a probe, excluding the probed ones). Editing the API restarts the dev server and kills a running ingest: do it when no ingest runs.
-3. Same API change: watchlist `cheapest-stores` (`watchlist.service.ts`, `pp.in_stock = true`) must ignore in_stock for Vero; filter `stores.excluded_from_comparison`.
+2. Done on this branch: `poll_daily.py` every 30 min 06:00-21:30 from the API scheduler (one queue with `run_daily.py`, which now skips probed chains); 16:00 fallback ingests a probed chain still not out; watchlist ignores Vero's in_stock and excluded stores. **Check the first day (2026-11-04)**: `data/logs/poll_daily.log`, `poll_state_20261104.json`, 690 store_days.
 4. **2026-11-04 after the ingest**: compare Vero's "Не" flags (Gala, Грини Смит at Веро 9) with 11-03 — memory `vero_availability_ignored.md`.
 5. New-listings silver backlog continues on the next run (Gemini `3.5-flash-lite` quota resets ~09:00): ~6,600 real listings (Vero 5,063 after the Џамбо skip; dm's 7,976 one-day OCR readings wait for a second day).
 6. **On/after 2026-11-10**: `uv run check_price_store.py --days 7`, then drop `price_observations` with user OK — `docs/price-storage.md` step 7.
