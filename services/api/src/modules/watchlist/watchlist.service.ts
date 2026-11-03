@@ -157,7 +157,12 @@ export class WatchlistService {
         join prices pp on pp.raw_product_id = r.id
         join price_stores ps on ps.price_id = pp.id
         join stores st on st.store_no = ps.store_no
-        where pp.in_stock = true
+        join chains c on c.id = st.chain_id
+        -- Vero marks products "Не" that its stores sell (services/ingest
+        -- CLAUDE.md, Availability), so its in_stock = false isn't "not sold";
+        -- excluded stores (Vero's Џамбо toy/decor shops) aren't compared
+        where (pp.in_stock = true or c.slug = 'vero')
+          and not st.excluded_from_comparison
           -- a product not re-observed in a while is stale, not current —
           -- real bug class found live 2026-08-31 comparing against
           -- pazarluk.mk (a stale fresh-strawberry listing, out of season):

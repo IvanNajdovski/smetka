@@ -33,7 +33,12 @@ export class IngestSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(IngestSchedulerService.name);
   private readonly enabled: boolean;
   private dailyRunning = false;
+  private pollRunning = false;
   private rsDailyRunning = false;
+  // run_daily.py and poll_daily.py both parse MK days and end with
+  // new_listings.py's silver step; run them one after the other, never
+  // side by side
+  private mkQueue: Promise<void> = Promise.resolve();
 
   constructor(private readonly config: ConfigService) {
     this.enabled = this.config.get<string>('INGEST_SCHEDULER_ENABLED') === 'true';
@@ -41,28 +46,53 @@ export class IngestSchedulerService implements OnModuleInit {
 
   onModuleInit(): void {
     if (this.enabled) {
-      this.logger.log('ingest scheduler enabled: run_daily.py 11:00, run_rs_daily.py 11:15');
+      this.logger.log(
+        'ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_rs_daily.py 11:15',
+      );
     } else {
       this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
     }
   }
 
-  // 11:00 — an hour after the legal 10:00 daily price-list publish mandate.
-  // Cheap: archive -> reseed stores -> parse, no LLM calls, safe to run
-  // unattended every day.
+  // 11:00 — an hour after the legal 10:00 daily price-list publish mandate,
+  // for the chains that print no update time (run_daily.py skips the ones
+  // poll_daily.py covers). archive -> reseed stores -> parse -> new listings.
   @Cron('0 11 * * *', { name: 'ingest-run-daily' })
   async runDaily(): Promise<void> {
     if (!this.enabled) return;
     if (this.dailyRunning) {
-      this.logger.warn('run_daily.py already in progress — skipping this trigger');
+      this.logger.warn('run_daily.py already queued or running — skipping this trigger');
       return;
     }
     this.dailyRunning = true;
     try {
-      await this.runScript('run_daily.py', 'run_daily.log');
+      await this.inMkQueue(() => this.runScript('run_daily.py', 'run_daily.log'));
     } finally {
       this.dailyRunning = false;
     }
+  }
+
+  // every 30 min from 06:00 to 21:30: probes the chains that print an
+  // update time and ingests each one whose list for today is out
+  // (docs/chain-freshness.md); a poll with nothing new takes a few seconds.
+  // They publish 04:00-13:20, so nothing is polled at night. A poll still
+  // queued or running (a Spar archive takes ~40 min) makes the next skip.
+  @Cron('*/30 6-21 * * *', { name: 'ingest-poll-daily' })
+  async pollDaily(): Promise<void> {
+    if (!this.enabled) return;
+    if (this.pollRunning) return;
+    this.pollRunning = true;
+    try {
+      await this.inMkQueue(() => this.runScript('poll_daily.py', 'poll_daily.log'));
+    } finally {
+      this.pollRunning = false;
+    }
+  }
+
+  private inMkQueue(job: () => Promise<void>): Promise<void> {
+    const run = this.mkQueue.then(job);
+    this.mkQueue = run.catch(() => undefined);
+    return run;
   }
 
   // 11:15 — RS is a bulk portal pull (conditional-GET, not a same-day-

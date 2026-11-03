@@ -38,6 +38,15 @@ that moves with the clock is the page's render time, not an update time.
   (e.g. 20:00) after which today's list is archived anyway and flagged.
 - dm publishes a flyer, not a daily list: fresh means a new revision.
 
+## What runs now
+
+`services/ingest/poll_daily.py`, every 30 minutes 06:00-21:30 from `services/api`'s
+ingest scheduler, covers the stamp chains (`freshness.PROBES`). From 16:00
+Skopje (`DEADLINE_HOUR`) a stamp chain not yet ingested that day is
+archived anyway (stale stamp or none found), so a stuck stamp can't cost a
+day; the stamp stored with it shows it was stale. Every other chain still
+goes through `run_daily.py` at 11:00 until it has a price-change probe.
+
 ## Known stale days in the archive
 
 KAM's printed date shows lists stored under a later date: 2026-09-03 and

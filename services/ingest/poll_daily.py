@@ -10,7 +10,12 @@ newer than the one already ingested today, archive that chain, reseed
 stores, parse it for today and remember the stamp. A chain that publishes
 again later the same day is ingested again, except ONCE_A_DAY chains. New listings get silver at the
 end if anything was ingested. Chains without a probe still go through
-run_daily.py.
+run_daily.py (which skips the probed ones).
+
+From DEADLINE_HOUR on, a chain not ingested yet today is ingested whatever
+its stamp says (stale, or no stamp found): a day with the previous list
+beats a day with none, which is what the fixed 11:00 run used to store. A
+fresh stamp later that day is newer, so it is ingested over it.
 
 State per day: data/logs/poll_state_<date>.json ({chain: stamp ingested}).
 """
@@ -29,32 +34,40 @@ STATE_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
 # (Spar's updated_at moved 11:18 -> 13:16 on 2026-11-03; a second ~40 min
 # download for a few changed prices isn't worth it)
 ONCE_A_DAY = {"spar"}
+# Skopje hour after which a chain still not out today is taken as it is
+DEADLINE_HOUR = 16
 
 
 def main(chains: list[str] | None = None, silver: bool = True) -> None:
-    today = datetime.now(freshness.SKOPJE).date()
+    now = datetime.now(freshness.SKOPJE)
+    today = now.date()
     state_path = STATE_DIR / f"poll_state_{today:%Y%m%d}.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     if archiver.TODAY != today:
         raise SystemExit(f"archiver date {archiver.TODAY} is not today {today} (run started before midnight?)")
 
+    past_deadline = now.hour >= DEADLINE_HOUR
     due = []
     for r in freshness.probe(chains):
-        if r["error"]:
-            print(f"{r['chain']:11} probe failed: {r['error']}")
-        elif not r["fresh"]:
-            print(f"{r['chain']:11} not out yet (latest {r['as_of']})")
-        elif state.get(r["chain"]) == r["as_of"] or (r["chain"] in ONCE_A_DAY and r["chain"] in state):
+        if r["chain"] in state and (state[r["chain"]] == r["as_of"] or r["chain"] in ONCE_A_DAY):
             print(f"{r['chain']:11} already ingested today ({state[r['chain']]})")
-        else:
+        elif r["fresh"]:
             due.append(r)
+        elif past_deadline and r["chain"] not in state:
+            why = r["error"] or f"latest {r['as_of']}"
+            print(f"{r['chain']:11} past {DEADLINE_HOUR}:00 and not out today ({why}): ingesting what is published")
+            due.append({**r, "as_of": r["as_of"] or "deadline"})
+        elif r["error"]:
+            print(f"{r['chain']:11} probe failed: {r['error']}")
+        else:
+            print(f"{r['chain']:11} not out yet (latest {r['as_of']})")
     if not due:
         return
 
     seed_stores.run([r["chain"] for r in due])  # a chain can open a store the same day it lists it
     for r in due:
         slug = r["chain"]
-        print(f"{slug:11} fresh as of {r['as_of']}: archiving", flush=True)
+        print(f"{slug:11} as of {r['as_of']}: archiving", flush=True)
         try:
             archiver.run([slug])
         except SystemExit as e:  # archiver exits non-zero when the chain returned no files
