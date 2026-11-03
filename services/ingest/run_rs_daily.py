@@ -6,7 +6,7 @@ schedule — see services/ingest/CLAUDE.md's "RS ingest" section: this is a
 bulk portal pull (conditional-GET against data.gov.rs, one dataset file
 per trader, months-deep time series collapsed to "latest observation
 wins"), not a same-day-publication race the way MK's archiver.py is, so
-there's no reason to run it at MK's 10:35 mandate-driven time or interleave
+there's no reason to run it at MK's 11:00 run or interleave
 it with MK's own pipeline.
 
 Added 2026-09-01 — wired into services/api's IngestSchedulerService the

@@ -60,7 +60,7 @@ Full steps: the `add-chain` skill (`.claude/skills/add-chain/SKILL.md`). In shor
 ## Scheduling
 
 `services/api`'s `IngestSchedulerModule` (`@nestjs/schedule`) spawns
-`run_daily.py` at 10:35 (just after the legal 10:00 publish deadline) and
+`run_daily.py` at 11:00 (an hour after the legal 10:00 publish deadline) and
 `run_rs_daily.py` at 11:15, logging to `data/logs/`. It only fires while
 `services/api` is running; don't add OS crontab entries for these two, or they
 run twice. `INGEST_DIR`, `INGEST_UV_BIN` and `INGEST_LOGS_DIR` in

@@ -2,8 +2,8 @@
 # Export a small catalog fixture for cloud sessions and CI (added 2026-10-01).
 # Only three tables, plus one derived table, as gzipped CSV:
 #   silver_products, gold_products, silver_products_gold_product
-#   raw_entries: one row per (chain, raw_string) from price_observations,
-#     with no store and no date. The price is the median across stores on
+#   raw_entries: one row per (chain, raw_string) from raw_products and its
+#     prices, with no store and no date. The price is the median across stores on
 #     the latest day that string was seen.
 # No brands, categories, stores, users or receipts. Load it with
 # data/db-fixture/README.md's instructions.
@@ -25,25 +25,18 @@ psql_copy "select * from silver_products order by id" silver_products
 psql_copy "select * from gold_products order by id" gold_products
 psql_copy "select * from silver_products_gold_product order by 1, 2" silver_products_gold_product
 psql_copy "
-  with latest as (
-    select c.slug as chain_slug, po.raw_string, max(po.observed_on) as d
-    from price_observations po
-    join stores s on s.id = po.store_id
-    join chains c on c.id = s.chain_id
-    group by 1, 2)
-  select l.chain_slug, l.raw_string,
-         min(po.description) as description,
-         min(po.silver_product_id::text) as silver_product_id,
-         percentile_cont(0.5) within group (order by po.price)::numeric(10,2) as price,
-         percentile_cont(0.5) within group (order by coalesce(po.regular_price, po.price))::numeric(10,2) as regular_price,
-         percentile_cont(0.5) within group (order by po.unit_price)::numeric(10,2) as unit_price,
-         bool_or(po.is_promo) as is_promo
-  from latest l
-  join chains c on c.slug = l.chain_slug
-  join stores s on s.chain_id = c.id
-  join price_observations po
-    on po.store_id = s.id and po.raw_string = l.raw_string and po.observed_on = l.d
-  group by 1, 2
+  select c.slug as chain_slug, r.raw_string,
+         r.description,
+         r.silver_product_id::text as silver_product_id,
+         percentile_cont(0.5) within group (order by pp.price)::numeric(10,2) as price,
+         percentile_cont(0.5) within group (order by coalesce(pp.regular_price, pp.price))::numeric(10,2) as regular_price,
+         percentile_cont(0.5) within group (order by pp.unit_price)::numeric(10,2) as unit_price,
+         bool_or(pp.is_promo) as is_promo
+  from raw_products r
+  join chains c on c.id = r.chain_id
+  join prices pp on pp.raw_product_id = r.id
+  join price_stores ps on ps.price_id = pp.id and ps.last_seen = r.last_seen
+  group by 1, 2, 3, 4
   order by 1, 2" raw_entries
 
 git -C "$ROOT" rev-parse --short HEAD > "$OUT/SOURCE_COMMIT"

@@ -37,6 +37,10 @@ docker compose exec -T postgres pg_dump -U smetka -Fc smetka > "$OUT_FILE"
     union all select 'gold_products', count(*) from gold_products
     union all select 'silver_products_gold_product', count(*) from silver_products_gold_product
     union all select 'gold_merge_candidates', count(*) from gold_merge_candidates
+    union all select 'raw_products', count(*) from raw_products
+    union all select 'prices', count(*) from prices
+    union all select 'price_stores', count(*) from price_stores
+    union all select 'store_days', count(*) from store_days
     union all select 'price_observations', count(*) from price_observations
     union all select 'rs_price_observations', count(*) from rs_price_observations
     union all select 'hr_price_observations', count(*) from hr_price_observations

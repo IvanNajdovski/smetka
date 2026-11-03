@@ -39,7 +39,7 @@ at every chain.
    piece) so sizes compare fairly; skip candidates more than ~3× or less
    than ~⅓ the size (a 5 kg sack is not an alternative to 500 g).
 3. **Availability**: only stores the user has receipts from, at the latest
-   archived price there (`price_observations`, no older than ~14 days). Needs
+   archived price there (`price_stores`, no older than ~14 days). Needs
    the daily archive running; see the receipt date-price note.
 4. **Health score** per gold product, from `product_data` of its members'
    barcodes:

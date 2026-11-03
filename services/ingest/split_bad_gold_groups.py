@@ -30,9 +30,10 @@ def main() -> None:
     with db.connect() as c:
         c.execute("select set_config('smetka.actor_id','9df8c26c-fcb8-4988-b061-c797610e0a92',false), set_config('smetka.actor_provider','',false), set_config('smetka.actor_model','',false)")
         rows = c.execute("""
-          with px as (select distinct on (silver_product_id) silver_product_id sid, coalesce(regular_price, price) p
-                      from price_observations where silver_product_id in (select silver_product_id from silver_products_gold_product)
-                      order by silver_product_id, observed_on desc)
+          with px as (select distinct on (r.silver_product_id) r.silver_product_id sid, coalesce(pp.regular_price, pp.price) p
+                      from raw_products r join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
+                      where r.silver_product_id in (select silver_product_id from silver_products_gold_product)
+                      order by r.silver_product_id, ps.last_seen desc)
           select l.id, l.gold_product_id, s.id, (select coalesce(b.manufacturer_id, b.id) from brands b where b.id=s.brand_id),
                  (s.size_value, s.size_unit, s.package_size)::text,
                  -- the department, not the subcategory: multi-chain-merge blocks

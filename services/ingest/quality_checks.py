@@ -602,14 +602,16 @@ def g25_same_chain_variants(conn):
 _PRICES_FROM_OBSERVATIONS = """
     select silver_product_id, percentile_cont(0.5) within group (order by coalesce(regular_price, price)) as price
     from (
-        select s.id as silver_product_id, po.price, po.regular_price, po.observed_on,
-               max(po.observed_on) over (partition by s.id) as last_day
+        select s.id as silver_product_id, pp.price, pp.regular_price, ps.store_no, ps.first_seen, ps.last_seen,
+               max(ps.last_seen) over (partition by s.id) as last_day
         from silver_products_gold_product l
         join silver_products s on s.id = l.silver_product_id
-        join stores st on st.chain_id = s.chain_id
-        join price_observations po on po.store_id = st.id and po.raw_string = s.raw_string
+        join raw_products r on r.chain_id = s.chain_id and r.raw_string = s.raw_string
+        join prices pp on pp.raw_product_id = r.id
+        join price_stores ps on ps.price_id = pp.id
     ) x
-    where observed_on = last_day
+    where last_day between first_seen and last_seen
+      and exists (select 1 from store_days sd where sd.store_no = x.store_no and sd.day = x.last_day)
     group by 1
 """
 _PRICES_FROM_RAW_ENTRIES = """
@@ -622,13 +624,13 @@ _PRICES_FROM_RAW_ENTRIES = """
 
 
 def price_source(conn) -> str:
-    """price_observations when it has rows (the real database), else
-    raw_entries when that table exists (the db-fixture extract)."""
-    if conn.execute("select exists (select 1 from price_observations)").fetchone()[0]:
-        return "price_observations"
+    """prices when it has rows (the real database), else raw_entries when
+    that table exists (the db-fixture extract)."""
+    if conn.execute("select exists (select 1 from prices)").fetchone()[0]:
+        return "prices"
     if conn.execute("select to_regclass('raw_entries') is not null").fetchone()[0]:
         return "raw_entries"
-    return "price_observations"
+    return "prices"
 
 
 @check("g26_price_spread", "gold", "member chains' prices differ by more than 2x")
@@ -707,76 +709,73 @@ def g33_out_of_scope_gold(conn):
 
 
 # --- prices -------------------------------------------------------------------
-# Price rows link to silver by (chain, raw_string): parse.py sets the link as
-# it loads, build_silver_products.py when it creates a row. Counted per
-# listing, not per row. Chains with no silver yet are left out.
+# Listings (raw_products) link to silver by (chain, raw_string): parse.py
+# sets the link as it loads, build_silver_products.py when it creates a row.
+# Chains with no silver yet are left out.
 
-@check("p28_unlinked_prices", "prices", "price rows with no silver link although the silver row exists",
-       needs=("price_observations", "silver_products"))
+@check("p28_unlinked_prices", "prices", "listings with no silver link although the silver row exists",
+       needs=("raw_products", "silver_products"))
 def p28_unlinked_prices(conn):
     return _result(_rows(conn, """
-        select ch.slug as chain, po.raw_string, count(*) as rows, min(po.observed_on) as first_day
-        from price_observations po
-        join stores st on st.id = po.store_id
-        join chains ch on ch.id = st.chain_id
-        join silver_products sp on sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
-        where po.silver_product_id is null
-        group by 1, 2 order by rows desc
+        select ch.slug as chain, r.raw_string, r.first_seen as first_day
+        from raw_products r
+        join chains ch on ch.id = r.chain_id
+        join silver_products sp on sp.chain_id = r.chain_id and sp.raw_string = r.raw_string
+        where r.silver_product_id is null
+        order by 1, 2
     """))
 
 
-@check("p29_wrong_price_link", "prices", "price rows linked to another chain's or another listing's silver row",
-       needs=("price_observations", "silver_products"))
+@check("p29_wrong_price_link", "prices", "listings linked to another chain's or another listing's silver row",
+       needs=("raw_products", "silver_products"))
 def p29_wrong_price_link(conn):
     return _result(_rows(conn, """
-        select ch.slug as chain, po.raw_string, sp.raw_string as linked_to, count(*) as rows
-        from price_observations po
-        join stores st on st.id = po.store_id
-        join chains ch on ch.id = st.chain_id
-        join silver_products sp on sp.id = po.silver_product_id
-        where sp.chain_id <> st.chain_id or sp.raw_string <> po.raw_string
-        group by 1, 2, 3 order by rows desc
+        select ch.slug as chain, r.raw_string, sp.raw_string as linked_to
+        from raw_products r
+        join chains ch on ch.id = r.chain_id
+        join silver_products sp on sp.id = r.silver_product_id
+        where sp.chain_id <> r.chain_id or sp.raw_string <> r.raw_string
+        order by 1, 2
     """))
 
 
-@check("p30_silver_without_prices", "prices", "silver products no price row points to",
-       needs=("price_observations", "silver_products"))
+@check("p30_silver_without_prices", "prices", "silver products no listing points to",
+       needs=("raw_products", "silver_products"))
 def p30_silver_without_prices(conn):
     return _result(_rows(conn, """
         select sp.id, ch.slug as chain, sp.raw_string
         from silver_products sp join chains ch on ch.id = sp.chain_id
-        where not exists (select 1 from price_observations po where po.silver_product_id = sp.id)
+        where not exists (select 1 from raw_products r where r.silver_product_id = sp.id)
         order by 2, 3
     """))
 
 
 @check("p31_waiting_for_silver", "prices", "listings with prices but no silver row yet (new products; a to-do, not an error)",
-       needs=("price_observations", "silver_products"))
+       needs=("raw_products", "silver_products"))
 def p31_waiting_for_silver(conn):
     # new_listings.py builds these daily; a count that stays up means that
     # step failed. Per chain, since the examples would all be one chain
     rows = _rows(conn, """
-        select ch.slug as chain, count(distinct po.raw_string) as listings, min(po.observed_on) as first_day
-        from price_observations po
-        join stores st on st.id = po.store_id
-        join chains ch on ch.id = st.chain_id
-        where po.silver_product_id is null
-          and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
-          and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+        select ch.slug as chain, count(*) as listings, min(r.first_seen) as first_day
+        from raw_products r
+        join chains ch on ch.id = r.chain_id
+        where r.silver_product_id is null
+          and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
+          and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
         group by 1 order by 2 desc
     """)
     return _result(rows, count=sum(r["listings"] for r in rows))
 
 
-@check("p32_zero_prices", "prices", "price rows with a price of 0 (parse.fix_zero_price() should stop them)",
-       needs=("price_observations",))
+@check("p32_zero_prices", "prices", "prices of 0 (parse.fix_zero_price() should stop them)",
+       needs=("prices",))
 def p32_zero_prices(conn):
     rows = _rows(conn, """
-        select ch.slug as chain, count(*) as count, min(po.observed_on) as first_day, max(po.observed_on) as last_day
-        from price_observations po
-        join stores st on st.id = po.store_id
-        join chains ch on ch.id = st.chain_id
-        where po.price <= 0
+        select ch.slug as chain, count(*) as count, min(ps.first_seen) as first_day, max(ps.last_seen) as last_day
+        from prices pp
+        join price_stores ps on ps.price_id = pp.id
+        join chains ch on ch.id = pp.chain_id
+        where pp.price <= 0
         group by 1 order by 2 desc
     """)
     return _result(rows, count=sum(r["count"] for r in rows))

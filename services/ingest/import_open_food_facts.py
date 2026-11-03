@@ -7,7 +7,7 @@ the Parquet export (Hugging Face `openfoodfacts/product-database`,
 `product_data` row per barcode we know (source `open_food_facts`).
 
 Barcodes come from `silver_products.barcode`, `silver_products_staging.barcode`
-and `price_observations.barcode` (Montenegro prints one on every listing).
+and `raw_products.barcode` (Montenegro prints one on every listing).
 Codes are compared without leading zeros (an EAN-13 and its UPC-12 differ by
 one). Nutrients are per 100 g/ml; the front image URL is built the way OFF
 serves it: images/products/<3>/<3>/<3>/<rest>/<front_xx>.<rev>.400.jpg.
@@ -43,7 +43,7 @@ def our_barcodes(conn) -> set[str]:
     rows = conn.execute("""
         select barcode from silver_products where barcode is not null
         union select barcode from silver_products_staging where barcode is not null
-        union select distinct barcode from price_observations where barcode is not null""").fetchall()
+        union select barcode from raw_products where barcode is not null""").fetchall()
     return {r[0].strip() for r in rows if r[0] and r[0].strip().isdigit() and len(r[0].strip()) >= 8}
 
 

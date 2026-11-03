@@ -6,7 +6,7 @@ canonical_name. No cross-chain matching here; that's gold
 (build_gold_products.py).
 
 Per chunk of CHUNK_SIZE rows: extract (build_catalog's prompt) -> resolve
-new brand strings -> two-stage classify -> insert + link price_observations,
+new brand strings -> two-stage classify -> insert + link the listing (raw_products),
 committed before the next chunk, so a crash or quota wall loses at most one
 chunk. already_done_pairs() makes re-runs resume.
 
@@ -19,7 +19,7 @@ Run:
     uv run build_silver_products.py --chains vero,kam --like "скопско"
     uv run build_silver_products.py --chains vero,kam
 
-New chains go through staging first (no price_observations link, aliases in
+New chains go through staging first (no listing link, aliases in
 brand_aliases_staging), then promote_silver_staging.py:
     uv run build_silver_products.py --chains newchain --staging
     uv run promote_silver_staging.py --chains newchain          # report only
@@ -154,36 +154,34 @@ def target_rows(
 ) -> list[tuple[str, str, str, str, str | None, str | None, str]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
     category_raw, text)], one per distinct (chain, raw_string) in
-    price_observations not yet done. alias_id is a short sequential id the
+    raw_products not yet done. alias_id is a short sequential id the
     model echoes back (cheaper than a UUID); chain_sku and category_raw are
     always None now; text is product_text(). min_days keeps listings seen on
     at least that many days: dm's OCR misreads a name differently from day
     to day, and a one-day reading is usually a misread."""
     done = already_done_pairs(conn, chains, staging=staging)
     sql = """
-        select distinct on (s.chain_id, po.raw_string)
-            s.chain_id, c.slug, po.raw_string, po.description
-        from price_observations po
-        join stores s on s.id = po.store_id
-        join chains c on c.id = s.chain_id
+        select r.chain_id, c.slug, r.raw_string, r.description
+        from raw_products r
+        join chains c on c.id = r.chain_id
         where c.slug = any(%s)
     """
     params: list = [chains]
     if min_days:
-        sql += """ and (s.chain_id, po.raw_string) in (
-            select s2.chain_id, po2.raw_string from price_observations po2 join stores s2 on s2.id = po2.store_id
+        sql += """ and r.id in (
+            select v.raw_product_id from price_observations_v v join stores s2 on s2.id = v.store_id
             join chains c2 on c2.id = s2.chain_id where c2.slug = any(%s)
-            group by 1, 2 having count(distinct po2.observed_on) >= %s)"""
+            group by 1 having count(distinct v.observed_on) >= %s)"""
         params += [chains, min_days]
     if like:
-        sql += " and po.raw_string ilike %s"
+        sql += " and r.raw_string ilike %s"
         params.append(f"%{like}%")
     if since:
-        # the daily new-listings step (new_listings.py): only the day's
-        # prices, not a chain's whole history
-        sql += " and po.observed_on >= %s"
+        # the daily new-listings step (new_listings.py): listings seen since
+        # that day, not a chain's whole history
+        sql += " and r.last_seen >= %s"
         params.append(since)
-    sql += " order by s.chain_id, po.raw_string, po.observed_on desc"
+    sql += " order by r.chain_id, r.raw_string"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         filtered = [
@@ -343,9 +341,8 @@ def listing_codes(conn, chain_id: str, raw_string: str) -> tuple[str | None, str
     with conn.cursor() as cur:
         cur.execute(
             """
-            select po.barcode, po.chain_sku from price_observations po join stores s on s.id = po.store_id
-            where s.chain_id = %s and po.raw_string = %s and (po.barcode is not null or po.chain_sku is not null)
-            order by po.observed_on desc limit 1
+            select barcode, chain_sku from raw_products
+            where chain_id = %s and raw_string = %s and (barcode is not null or chain_sku is not null)
             """,
             (chain_id, raw_string),
         )
@@ -408,7 +405,7 @@ def insert_silver_product(
         )
         row_id = str(cur.fetchone()[0])
         # DO UPDATE (a no-op), not DO NOTHING: it always returns the id, so
-        # price_observations still get linked when a concurrent run inserted
+        # the listing still gets linked when a concurrent run inserted
         # the row first. Staging has no brand_status column.
         if brand_status and not staging:
             cur.execute(
@@ -418,15 +415,12 @@ def insert_silver_product(
         return row_id
 
 
-def backfill_price_observations(conn, chain_id: str, raw_string: str, silver_product_id: str) -> int:
+def link_raw_product(conn, chain_id: str, raw_string: str, silver_product_id: str) -> int:
+    """Links the listing (raw_products) to its silver row: every price of the
+    listing, past and future, follows it."""
     with conn.cursor() as cur:
         cur.execute(
-            """
-            update price_observations po
-            set silver_product_id = %s
-            from stores s
-            where s.id = po.store_id and s.chain_id = %s and po.raw_string = %s
-            """,
+            "update raw_products set silver_product_id = %s where chain_id = %s and raw_string = %s",
             (silver_product_id, chain_id, raw_string),
         )
         return cur.rowcount
@@ -539,7 +533,7 @@ def run(
                 # done for them.
                 print(f"  classify FAILED, this chunk's rows will have no category: {e}")
 
-            # --- insert silver_products, backfill price_observations ---
+            # --- insert silver_products, link the listings ---
             # commit per row: a failed statement aborts the transaction, and a
             # chunk-wide rollback would discard the rows before it
             for aid, (chain_id, slug, raw, chain_sku, category_raw) in chunk_by_id.items():
@@ -584,7 +578,7 @@ def run(
                     total_processed += 1
                     # staging rows get linked only on promotion
                     if not staging:
-                        total_po += backfill_price_observations(conn, chain_id, raw, silver_id)
+                        total_po += link_raw_product(conn, chain_id, raw, silver_id)
                     conn.commit()
                 except Exception as e:  # noqa: BLE001
                     # skip one bad row; a re-run picks it up
@@ -592,10 +586,10 @@ def run(
                     print(f"  insert FAILED for {raw!r}, skipping this row: {e}")
             print(
                 f"  chunk {i + 1}/{len(chunks)} done — {total_processed} processed, "
-                f"{total_po} price_observations backfilled so far"
+                f"{total_po} listings linked so far"
             )
 
-        print(f"done — {total_processed} silver_products row(s) processed, {total_po} price_observations row(s) backfilled")
+        print(f"done — {total_processed} silver_products row(s) processed, {total_po} listing(s) linked")
 
 
 if __name__ == "__main__":
@@ -612,7 +606,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--staging", action="store_true",
         help="write to silver_products_staging/brand_aliases_staging instead of the real "
-        "tables — no price_observations linkage either. Run promote_silver_staging.py "
+        "tables — no listing linkage either. Run promote_silver_staging.py "
         "--apply once a grounding-audit pass on the staged rows looks clean."
     )
     parser.add_argument("--min-days", type=int, help="only listings seen on at least this many days (dm: skips one-day OCR misreads)")

@@ -25,7 +25,6 @@ import {
   chains,
   fiscalDevices,
   goldProducts,
-  priceObservations,
   receiptLines,
   receipts,
   silverProducts,
@@ -705,22 +704,28 @@ export class ReceiptsService {
       return new Map();
     }
     const since = new Date(at.purchasedAt.getTime() - PRICE_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
-    const store = at.storeId ? sql`and p2.store_id = ${at.storeId}` : sql``;
-    const storeOuter = at.storeId ? eq(priceObservations.storeId, at.storeId) : undefined;
-    const rows = await this.db
-      .selectDistinct({ id: priceObservations.silverProductId, price: priceObservations.price })
-      .from(priceObservations)
-      .where(
-        and(
-          inArray(priceObservations.silverProductId, silverIds),
-          storeOuter,
-          sql`${priceObservations.observedOn} = (
-            select max(p2.observed_on) from price_observations p2
-            where p2.silver_product_id = ${priceObservations.silverProductId} ${store}
-              and p2.observed_on <= ${at.purchasedAt.toISOString()}::timestamptz
-              and p2.observed_on > ${since.toISOString()}::timestamptz)`,
-        ),
-      );
+    const until = sql`${at.purchasedAt.toISOString()}::timestamptz`;
+    const from = sql`${since.toISOString()}::timestamptz`;
+    const store = at.storeId ? sql`and st.id = ${at.storeId}` : sql``;
+    // spans that overlap the window, expanded into the store's parsed days
+    // (an archived day is midnight UTC, as price_observations.observed_on was)
+    const rows = await this.db.execute<{ id: string; price: string }>(sql`
+      with days as (
+        select r.silver_product_id as id, pp.price, d.day,
+               max(d.day) over (partition by r.silver_product_id) as last_day
+        from raw_products r
+        join prices pp on pp.raw_product_id = r.id
+        join price_stores ps on ps.price_id = pp.id
+        join stores st on st.store_no = ps.store_no ${store}
+        join store_days d on d.store_no = ps.store_no and d.day between ps.first_seen and ps.last_seen
+        where r.silver_product_id in ${silverIds}
+          and ps.first_seen <= (${until} at time zone 'UTC')::date
+          and ps.last_seen >= (${from} at time zone 'UTC')::date
+          and (d.day::timestamp at time zone 'UTC') <= ${until}
+          and (d.day::timestamp at time zone 'UTC') > ${from}
+      )
+      select distinct id, price from days where day = last_day
+    `);
     // without a store, several stores can disagree on the same day: keep them all
     const prices = new Map<string, number[]>();
     for (const row of rows) {

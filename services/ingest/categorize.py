@@ -298,20 +298,19 @@ def parse_category_response(text: str) -> list[CategoryCluster]:
 
 
 def unclassified_category_strings(conn, like: str | None = None) -> list[tuple[str, str]]:
-    """[(chain_id, raw_string), ...] — raw_string is price_observations
-    .description, not the product's own raw_string. Scoped to
+    """[(chain_id, raw_string), ...] — raw_string is raw_products
+    .description (the listing's latest), not the product's own raw_string. Scoped to
     CATEGORY_CHAINS only (see module docstring for why)."""
     sql = """
-        select distinct po.description, s.chain_id
-        from price_observations po
-        join stores s on s.id = po.store_id
-        join chains c on c.id = s.chain_id
+        select distinct po.description, po.chain_id
+        from raw_products po
+        join chains c on c.id = po.chain_id
         where c.slug = any(%s)
           and po.description is not null
           and po.description != ''
           and not exists (
             select 1 from category_aliases ca
-            where ca.chain_id = s.chain_id and ca.raw_string = po.description
+            where ca.chain_id = po.chain_id and ca.raw_string = po.description
           )
     """
     params: tuple = (list(CATEGORY_CHAINS),)

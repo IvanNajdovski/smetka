@@ -8,6 +8,7 @@ rows in public (e.g. the db-fixture extract) are never seen or touched.
 """
 
 import os
+from pathlib import Path
 import uuid
 
 import psycopg
@@ -21,7 +22,13 @@ load_dotenv()
 TABLES = [
     "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
     "silver_products", "silver_products_staging", "gold_products", "silver_products_gold_product", "price_observations",
+    "raw_products", "prices", "price_stores", "store_days",
 ]
+
+# price_observations_v as migration 0046 defines it, recreated in the scratch
+# schema so it reads the scratch tables
+_MIGRATION_0046 = Path(__file__).resolve().parents[3] / "services" / "api" / "drizzle" / "0046_price_spans.sql"
+PRICE_VIEW_SQL = _MIGRATION_0046.read_text().split("CREATE OR REPLACE VIEW", 1)[1].split(";", 1)[0]
 
 
 @pytest.fixture
@@ -49,6 +56,7 @@ def conn():
         silver_product_id uuid, price numeric(10,2), regular_price numeric(10,2),
         unit_price numeric(10,2), is_promo boolean)""")
     c.execute(f"set search_path = {schema}, public")
+    c.execute(f"create view {schema}.{PRICE_VIEW_SQL.strip()}")
     c.commit()
     try:
         yield c

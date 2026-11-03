@@ -29,20 +29,27 @@ only what's in stock). Volume is small (tens a day), so free providers do.
     uv run new_listings.py --dry-run    # only list the new listings
 """
 
+import os
 import subprocess
 import sys
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-import build_silver_products
-import db
+# gemini-3.5-flash-lite: its own free quota, apart from the 3.1 model the
+# 09:07 gold job spends (OpenRouter's free nemotron-3-super was withdrawn
+# 2026-11; its successor took ~1 min a row)
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
+
+import build_silver_products  # noqa: E402 — reads the model at import
+import db  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
-SILVER_PROVIDER = "openrouter"
+SILVER_PROVIDER = "gemini"
 # every new product gets English, in scope or not (user, 2026-10-12)
-TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "openrouter", "--model", "nvidia/nemotron-3-super-120b-a12b:free",
+TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", GEMINI_MODEL,
                   "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
 
 
@@ -50,26 +57,25 @@ def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, 
     """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
     `until`) with no silver row yet, at chains that have silver."""
     return conn.execute(
-        """select distinct c.slug, po.raw_string
-           from price_observations po
-           join stores st on st.id = po.store_id
-           join chains c on c.id = st.chain_id
-           where po.observed_on between %s and %s and po.silver_product_id is null
-             and exists (select 1 from silver_products sp where sp.chain_id = st.chain_id)
-             and not exists (select 1 from silver_products sp where sp.chain_id = st.chain_id and sp.raw_string = po.raw_string)
+        """select c.slug, r.raw_string
+           from raw_products r
+           join chains c on c.id = r.chain_id
+           where r.last_seen between %s and %s and r.silver_product_id is null
+             and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
+             and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
            order by 1, 2""",
         (day, until or day),
     ).fetchall()
 
 
 def link_day(conn, day: date, until: date | None = None) -> int:
-    """Link the day's price rows to silver rows that exist now (the silver
+    """Link the day's listings to silver rows that exist now (the silver
     build links what it inserts; this catches anything it skipped)."""
     n = conn.execute(
-        """update price_observations po set silver_product_id = sp.id
-           from stores st, silver_products sp
-           where st.id = po.store_id and sp.chain_id = st.chain_id and sp.raw_string = po.raw_string
-             and po.observed_on between %s and %s and po.silver_product_id is null""",
+        """update raw_products r set silver_product_id = sp.id
+           from silver_products sp
+           where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string
+             and r.last_seen between %s and %s and r.silver_product_id is null""",
         (day, until or day),
     ).rowcount
     conn.commit()
@@ -109,6 +115,9 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], u
     return out
 
 
+MIN_DAYS = {"dm_mk": 2}
+
+
 def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     """One day, or every day from `day` to `until` in one pass (a re-ingest
     of a gap: day by day, each day would count the same listings as new)."""
@@ -123,7 +132,9 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
 
     for chain in sorted(per_chain):
         try:
-            build_silver_products.run([chain], SILVER_PROVIDER, since=day)
+            # dm's OCR misreads names differently from day to day: wait until
+            # a reading comes back on a second day (dm silver was built the same way)
+            build_silver_products.run([chain], SILVER_PROVIDER, since=day, min_days=MIN_DAYS.get(chain))
         except Exception as e:  # noqa: BLE001 — one chain failing must not stop the rest
             print(f"  silver build FAILED for {chain}: {e}")
 
