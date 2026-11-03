@@ -44,6 +44,7 @@ os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 
 import build_silver_products  # noqa: E402 — reads the model at import
 import db  # noqa: E402
+from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
@@ -55,7 +56,8 @@ TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", G
 
 def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, str]]:
     """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
-    `until`) with no silver row yet, at chains that have silver."""
+    `until`) with no silver row yet, at chains that have silver; listings
+    only ever at excluded stores (Vero's Џамбо) are left out."""
     return conn.execute(
         """select c.slug, r.raw_string
            from raw_products r
@@ -63,6 +65,7 @@ def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, 
            where r.last_seen between %s and %s and r.silver_product_id is null
              and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
              and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
+             and """ + SOLD_AT_COMPARED_STORE + """
            order by 1, 2""",
         (day, until or day),
     ).fetchall()

@@ -55,6 +55,15 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   so a month of additions shows up on 09-28. When re-ingest fills that gap,
   build silver once over the whole range, not day by day (each day would
   re-count the same listings as new).
+- **Freshness polling** (`poll_daily.py`, being introduced; spec in
+  `docs/chain-freshness.md`): every 30 min, `freshness.py` probes the chains
+  that print an update time (KAM, Ramstore, Vero, Montenegro, Zur, Dim,
+  Spar); a chain whose stamp is from today and not yet ingested is
+  archived, reseeded and parsed on its own, and the stamp is kept in
+  `data/logs/poll_state_<date>.json` (a re-run skips it in ~2 s). Spar
+  republishes during the day, so it is ingested once a day (`ONCE_A_DAY`).
+  A fixed time can't suit them all: a 00:30 run stored the previous day's
+  KAM and Montenegro lists, and Spar updated at 11:18.
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
@@ -83,8 +92,13 @@ fetched that day.
   of Y" from page 1 took 27 seconds. Probing is fine only where it's cheap
   (Vero answers HEAD and 404s past the end).
 - **Chains fetch concurrently**, one thread and one `httpx.Client` each.
-  Within a chain requests stay serial with `DELAY` (1 s). Only the main
-  thread prints.
+  Within a chain, `WORKERS[chain]` threads fetch in parallel (default 1),
+  each keeping `DELAY` (1 s) between its own requests: Spar 4 (~2.7 h ->
+  ~40 min), 2 for Zito/Stokomak/Viola (one proverkanaceni.mk server) and
+  Dim/Zur (one ceni.zur.mk server), Vero and Kipper. A 429/503 pauses all
+  of a chain's workers (`Retry-After`, else 5/10/20/40 s). File order in
+  the manifest is kept: the parser's "last occurrence wins" relies on it.
+  Only the main thread prints.
 - **Manifest writes merge under an `fcntl` lock**: each run keeps only its
   own chains in memory and re-reads the manifest just before writing, so
   scoped runs (`archiver.py vero kam`) can overlap safely. `archiver.TODAY`
@@ -113,6 +127,17 @@ fetched that day.
   tables against the archive: coverage, sampled stores re-parsed vs the
   view, overlapping spans, growth, a rolled-back re-write. Run it after the
   day's ingest has finished, or files fetched after the parse will differ.
+- **Availability**: rows a chain marks unavailable are dropped, except
+  Vero's: Vero marks products "Не" that its stores sell (Gala at Веро 9,
+  2026-11-03), so `parsers/vero.py` keeps them with `in_stock = false`.
+  Never read Vero's `in_stock = false` as "not sold".
+- **`stores.excluded_from_comparison`** (migration 0048): Vero's three
+  Џамбо stores (toys, decor, household). Still archived and parsed, but
+  left out of store rankings (`category_counts.py`) and of silver: a
+  listing only ever seen at excluded stores gets none
+  (`price_store.SOLD_AT_COMPARED_STORE`, also used by p31).
+- `seed_stores.run(chains)` seeds the given chains (all by default); a
+  chain whose store list fails is reported and keeps its stores.
 - Prices need a known store: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts

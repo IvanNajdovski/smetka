@@ -50,15 +50,15 @@ def _split_period(value) -> tuple[date | None, date | None]:
 
 
 def parse(html: bytes) -> tuple[list[dict], int]:
-    """Returns (rows, unavailable_count) — the latter lets parse.py report
-    how many raw listings a chain published that were filtered out for
-    being unavailable (policy decision 2026-09-01: don't ingest unavailable
-    items at all, not just flag them in_stock=False — see parse.py's own
-    parse_day() for how this is surfaced). Real motivating case: Spar's own
-    catalog carries a stale "PIVO SKOPSKO 1.5L" listing (a package size not
-    produced in years) alongside the correct, available "PIVO SKOPSKO SMUT
-    1.35L" — unavailable rows on these platforms are often exactly this
-    kind of never-cleaned-up ghost SKU, not a real temporary stockout."""
+    """Returns (rows, unavailable_count). Vero's "Достапност" column is kept
+    as in_stock but no longer filters rows (user decision 2026-11-03): Vero
+    marks products "Не" that its stores do have on the shelf (Gala and
+    Granny Smith at Веро 9 on 2026-11-03), so dropping them lost real
+    products, and an item always marked "Не" never reached raw_products at
+    all. Readers that show "where to buy" must not treat Vero's in_stock =
+    false as "not sold". The 2026-09-01 drop-unavailable rule still holds
+    for the other chains (Spar's ~4M "unavailable" rows a day really are
+    items a store doesn't carry). unavailable_count counts the "Не" rows."""
     tables = [t for t in pd.read_html(io.BytesIO(html)) if t.shape[1] >= 8]
     if not tables:
         return [], 0
@@ -71,9 +71,9 @@ def parse(html: bytes) -> tuple[list[dict], int]:
         price = _num(r.get("Продажна цена (со ДДВ)"))
         if not name or price is None:
             continue  # can't record a price observation without these
-        if str(r.get("Достапност во продажен објект", "")).strip() != "Да":
+        available = str(r.get("Достапност во продажен објект", "")).strip() == "Да"
+        if not available:
             unavailable += 1
-            continue
         promo_start, promo_end = _split_period(
             r.get("Времетраење на промоција или попуст")
         )
@@ -92,7 +92,7 @@ def parse(html: bytes) -> tuple[list[dict], int]:
                 "discount_pct": _num(r.get("Попуст (%)")),
                 "promo_start": promo_start,
                 "promo_end": promo_end,
-                "in_stock": True,  # already filtered to available items above
+                "in_stock": available,  # Vero's own flag, unreliable: see the docstring
             }
         )
     return rows, unavailable

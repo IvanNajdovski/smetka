@@ -50,3 +50,16 @@ def test_silver_targets_since_a_day_and_min_days(conn, seed):
     assert sorted(r[3] for r in rows) == ["ДВА ДЕНА", "ЕДЕН ДЕН"]
     rows = build_silver_products.target_rows(conn, ["dm_mk"], None, None, None, since=DAY, min_days=2)
     assert [r[3] for r in rows] == ["ДВА ДЕНА"]
+
+
+def test_listings_only_at_excluded_stores_get_no_silver(conn, seed):
+    # Vero's Џамбо stores (toys, decor) are excluded from comparison: their
+    # own listings wait until a regular store lists them (2026-11-03)
+    vero = seed.chain("vero")
+    seed.silver(vero, "ЛОСОС СВЕЖ")
+    jambo, regular = seed.store(vero), seed.store(vero)
+    conn.execute("update stores set excluded_from_comparison = true where id = %s", (jambo,))
+    _price(conn, jambo, "КОЛИЧКА ИГРАЧКА")
+    assert new_listings.new_listings(conn, DAY) == []
+    _price(conn, regular, "КОЛИЧКА ИГРАЧКА")  # a regular store lists it too
+    assert new_listings.new_listings(conn, DAY) == [("vero", "КОЛИЧКА ИГРАЧКА")]

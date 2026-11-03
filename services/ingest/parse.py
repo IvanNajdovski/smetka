@@ -179,7 +179,7 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
         print(
             f"{day} {chain_slug}: {len(batch)} rows from {len(parsed_stores)} store file(s); "
             f"{counts.get('new_prices', 0)} new prices, {counts.get('extended', 0)} spans extended, "
-            f"{counts.get('inserted', 0)} started ({total_unavailable} unavailable item(s) filtered)"
+            f"{counts.get('inserted', 0)} started ({total_unavailable} marked unavailable)"
         )
 
 
