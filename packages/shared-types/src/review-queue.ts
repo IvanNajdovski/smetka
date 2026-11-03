@@ -62,6 +62,8 @@ export interface IEnglishNameReview {
   /** why it was flagged: a check's name, or "second opinion: <other name>" */
   review: string;
   goldProductName?: string;
+  /** the other listings in the same gold product, as each chain publishes them */
+  goldMembers: { chainSlug: string; rawString: string }[];
 }
 
 /** A silver row whose Macedonian name a person should check (set by

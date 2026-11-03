@@ -265,7 +265,8 @@ Queues of decisions `services/ingest` left for a person, each with a count
   `align_gold_categories.py` couldn't settle it; those come first. Settling
   moves every member and the gold product and drops the hint.
 - `GET english-names` / `POST english-names/:id {canonicalNameEn?}`: rows
-  with `canonical_name_en_review` set, gold-linked first. Settling keeps or
+  with `canonical_name_en_review` set, gold-linked first, each with the raw
+  names of the other listings in its gold product. Settling keeps or
   replaces the name, clears the flag and sets confidence 1.
 - `GET names` / `POST names/:id {canonicalName?}`: rows with
   `canonical_name_review` set (by `add_product_words.py`, with the judge
