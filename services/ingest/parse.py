@@ -97,6 +97,49 @@ def fix_zero_price(row: dict) -> dict | None:
     return None
 
 
+def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | None, dict, set[str], set[str], int]:
+    """Parses one chain's files of a manifest day, without writing:
+    (chain_id, {(store_id, raw_string): row}, store ids read, unknown
+    external ids, unavailable-item count). check_price_store.py reuses it to
+    compare the archive with what was stored."""
+    chain_id, stores = store_lookup(conn, chain_slug)
+    # one row per (store_id, raw_string): real duplicates do occur
+    # (~0.3% of one Vero store's rows repeat the same name across two of
+    # its pages, a chain-side catalog duplicate). Last occurrence wins.
+    batch: dict[tuple[str, str], dict] = {}
+    # every store file read, even one with no rows: a day the store's
+    # list was read but a listing wasn't on it ends that listing's span
+    parsed_stores: set[str] = set()
+    skipped_stores = set()
+    total_unavailable = 0
+
+    for f in entry["files"]:
+        m = _STORE_LABEL_RE.match(f["label"])
+        if not m:
+            continue  # e.g. vero's "index" label — not a per-store file
+        external_id = m.group(1)
+        store_id = stores.get(external_id)
+        if store_id is None:
+            skipped_stores.add(external_id)
+            continue
+
+        blob = load_blob(f["sha256"])
+        parsed_stores.add(store_id)
+        rows, unavailable = parser(blob)
+        total_unavailable += unavailable
+        for row in rows:
+            row = fix_zero_price(row)
+            if row is None:
+                continue
+            batch[(store_id, row["raw_string"])] = {
+                "store_id": store_id,
+                **{k: row.get(k) for k in ("raw_string", "price", "unit_price", "regular_price", "discount_pct",
+                                           "is_promo", "promo_start", "promo_end", "in_stock", "description",
+                                           "barcode", "chain_sku")},
+            }
+    return chain_id, batch, parsed_stores, skipped_stores, total_unavailable
+
+
 def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
     manifest_path = MANIFESTS / f"{day.isoformat()}.json"
     if not manifest_path.exists():
@@ -112,41 +155,7 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
             print(f"{day} {chain_slug}: no parser registered, skipping")
             continue
 
-        chain_id, stores = store_lookup(conn, chain_slug)
-        # one row per (store_id, raw_string): real duplicates do occur
-        # (~0.3% of one Vero store's rows repeat the same name across two of
-        # its pages, a chain-side catalog duplicate). Last occurrence wins.
-        batch: dict[tuple[str, str], dict] = {}
-        # every store file read, even one with no rows: a day the store's
-        # list was read but a listing wasn't on it ends that listing's span
-        parsed_stores: set[str] = set()
-        skipped_stores = set()
-        total_unavailable = 0
-
-        for f in entry["files"]:
-            m = _STORE_LABEL_RE.match(f["label"])
-            if not m:
-                continue  # e.g. vero's "index" label — not a per-store file
-            external_id = m.group(1)
-            store_id = stores.get(external_id)
-            if store_id is None:
-                skipped_stores.add(external_id)
-                continue
-
-            blob = load_blob(f["sha256"])
-            parsed_stores.add(store_id)
-            rows, unavailable = parser(blob)
-            total_unavailable += unavailable
-            for row in rows:
-                row = fix_zero_price(row)
-                if row is None:
-                    continue
-                batch[(store_id, row["raw_string"])] = {
-                    "store_id": store_id,
-                    **{k: row.get(k) for k in ("raw_string", "price", "unit_price", "regular_price", "discount_pct",
-                                               "is_promo", "promo_start", "promo_end", "in_stock", "description",
-                                               "barcode", "chain_sku")},
-                }
+        chain_id, batch, parsed_stores, skipped_stores, total_unavailable = read_chain_day(conn, chain_slug, entry, parser)
 
         counts = write_chain_day(conn, chain_id, day, list(batch.values()), parsed_stores) if parsed_stores else {}
         # commit per chain/day, not once at the end of the whole run() call —

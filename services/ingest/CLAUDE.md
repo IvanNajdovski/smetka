@@ -109,7 +109,10 @@ fetched that day.
   its span (user decision). Daily rows in the old shape: the view
   `price_observations_v`. `price_observations` itself is frozen and unread;
   `migrate_price_spans.py` refuses to fill from it without
-  `--overwrite-from-old`.
+  `--overwrite-from-old`. `check_price_store.py` (read-only) checks the
+  tables against the archive: coverage, sampled stores re-parsed vs the
+  view, overlapping spans, growth, a rolled-back re-write. Run it after the
+  day's ingest has finished, or files fetched after the parse will differ.
 - Prices need a known store: a store missing from `stores`
   is skipped with a warning. That's why **`seed_stores.py` runs every day
   before `parse.py`**: it picks up stores a chain opened today. It upserts
