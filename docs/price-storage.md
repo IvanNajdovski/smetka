@@ -160,7 +160,11 @@ shape, so readers can move one at a time.
    and the price quality checks give the nightly report's counts.
    `packages/shared-types` gets the new tables' types with the first route
    that reads them.
-7. Drop `price_observations` once nothing reads it; the snapshot and
+7. **Due on or after 2026-11-10** (a week of daily runs on the new tables):
+   `uv run check_price_store.py --days 7` in `services/ingest`, after that
+   day's ingest has finished. If every check passes, snapshot (keep that
+   dump: the last one with the old table) and drop `price_observations`
+   in a small PR. Nothing reads it since 2026-11-03; the snapshot and
    `data/archive` stay the way back. The raw archive is the source of
    truth, so both layouts can be rebuilt from it.
 
