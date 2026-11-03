@@ -181,7 +181,7 @@ def target_rows(
         # that day, not a chain's whole history
         sql += " and r.last_seen >= %s"
         params.append(since)
-    sql += " order by s.chain_id, po.raw_string, po.observed_on desc"
+    sql += " order by r.chain_id, r.raw_string"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         filtered = [

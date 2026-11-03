@@ -10,7 +10,7 @@ chain's new stores on its own, but parse.py skips any store not yet in
 until someone re-ran it. It costs a couple of seconds.
 
 This is what the scheduler calls (services/api's IngestSchedulerModule,
-10:35 daily), not archiver.py alone:
+11:00 daily), not archiver.py alone:
     uv run run_daily.py
 """
 
@@ -22,8 +22,16 @@ import parse
 import seed_stores
 
 if __name__ == "__main__":
-    archiver.run()
+    # archiver exits non-zero when a chain fails (a site down): still parse
+    # the chains that archived, then fail the run so the log shows it
+    try:
+        archiver.run()
+        archive_failed = None
+    except SystemExit as e:
+        archive_failed = e
     seed_stores.run()
     today = date.today()
     parse.run(today, today)
     new_listings.run(today)
+    if archive_failed is not None:
+        raise archive_failed

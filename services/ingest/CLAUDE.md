@@ -42,7 +42,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 ```
 
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
-  `IngestSchedulerModule` at 10:35): `archiver.py` -> `seed_stores.py` ->
+  `IngestSchedulerModule` at 11:00): `archiver.py` -> `seed_stores.py` ->
   `parse.py` for today (links each price row to its silver row) ->
   `new_listings.py`: listings seen for the first time, at chains that
   already have silver, get silver (`build_silver_products --since`, which

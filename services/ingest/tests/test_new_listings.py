@@ -35,3 +35,18 @@ def test_link_day_links_prices_once_silver_exists(conn, seed):
     assert new_listings.link_day(conn, DAY) == 1
     assert conn.execute("select silver_product_id::text from raw_products").fetchone()[0] == sid
     assert new_listings.new_listings(conn, DAY) == []
+
+
+def test_silver_targets_since_a_day_and_min_days(conn, seed):
+    # the query new_listings.run hands to build_silver_products (broke once, unseen)
+    import build_silver_products
+    dm = seed.chain("dm_mk")
+    ds = seed.store(dm)
+    seed.silver(dm, "СТАРО")
+    _price(conn, ds, "ДВА ДЕНА", day=date(2026, 10, 9))
+    write_chain_day(conn, str(dm), DAY, [{"store_id": ds, "raw_string": raw, "price": 99, "is_promo": False, "in_stock": True}
+                                         for raw in ("ДВА ДЕНА", "ЕДЕН ДЕН")], {ds})
+    rows = build_silver_products.target_rows(conn, ["dm_mk"], None, None, None, since=DAY)
+    assert sorted(r[3] for r in rows) == ["ДВА ДЕНА", "ЕДЕН ДЕН"]
+    rows = build_silver_products.target_rows(conn, ["dm_mk"], None, None, None, since=DAY, min_days=2)
+    assert [r[3] for r in rows] == ["ДВА ДЕНА"]

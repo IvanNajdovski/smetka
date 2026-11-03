@@ -108,6 +108,9 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], u
     return out
 
 
+MIN_DAYS = {"dm_mk": 2}
+
+
 def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     """One day, or every day from `day` to `until` in one pass (a re-ingest
     of a gap: day by day, each day would count the same listings as new)."""
@@ -122,7 +125,9 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
 
     for chain in sorted(per_chain):
         try:
-            build_silver_products.run([chain], SILVER_PROVIDER, since=day)
+            # dm's OCR misreads names differently from day to day: wait until
+            # a reading comes back on a second day (dm silver was built the same way)
+            build_silver_products.run([chain], SILVER_PROVIDER, since=day, min_days=MIN_DAYS.get(chain))
         except Exception as e:  # noqa: BLE001 — one chain failing must not stop the rest
             print(f"  silver build FAILED for {chain}: {e}")
 

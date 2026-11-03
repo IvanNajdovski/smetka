@@ -301,7 +301,7 @@ modules and tables are kept on purpose so the pages can come back.**
 ### Ingest scheduler (`ingest-scheduler`)
 
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s `run_daily.py`
-(10:35) and `run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`,
+(11:00) and `run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`,
 with an in-memory flag so a slow run isn't started twice. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting the API for admin work doesn't import prices; the startup log says

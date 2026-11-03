@@ -41,16 +41,16 @@ export class IngestSchedulerService implements OnModuleInit {
 
   onModuleInit(): void {
     if (this.enabled) {
-      this.logger.log('ingest scheduler enabled: run_daily.py 10:35, run_rs_daily.py 11:15');
+      this.logger.log('ingest scheduler enabled: run_daily.py 11:00, run_rs_daily.py 11:15');
     } else {
       this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
     }
   }
 
-  // 10:35 — right after the legal 10:00 daily price-list publish mandate.
+  // 11:00 — an hour after the legal 10:00 daily price-list publish mandate.
   // Cheap: archive -> reseed stores -> parse, no LLM calls, safe to run
   // unattended every day.
-  @Cron('35 10 * * *', { name: 'ingest-run-daily' })
+  @Cron('0 11 * * *', { name: 'ingest-run-daily' })
   async runDaily(): Promise<void> {
     if (!this.enabled) return;
     if (this.dailyRunning) {
