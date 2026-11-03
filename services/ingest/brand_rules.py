@@ -141,6 +141,8 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Natura", r"фетин|fetin|тетов|tetov|делика|delika|јогурт|jogurt|крем намаз|krem namaz", "Natura (Mlekara Tetovo)"),
     ("Natura", r"сапун|sapun", "Natura (Papoutsanis)"),
     ("Natura", r"(?<!\w)(млеко|mleko)(?!\w)", "Mig Natura"),
+    # Ferrero's Kinder is chocolate; Doppelherz sells "Kinder" supplements (Omega-3 syrup)
+    ("Kinder", r"omega|омега|sirup|сируп|vitamin|витамин", "Doppelherz"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
