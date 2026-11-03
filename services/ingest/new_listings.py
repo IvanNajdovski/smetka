@@ -29,20 +29,27 @@ only what's in stock). Volume is small (tens a day), so free providers do.
     uv run new_listings.py --dry-run    # only list the new listings
 """
 
+import os
 import subprocess
 import sys
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-import build_silver_products
-import db
+# gemini-3.5-flash-lite: its own free quota, apart from the 3.1 model the
+# 09:07 gold job spends (OpenRouter's free nemotron-3-super was withdrawn
+# 2026-11; its successor took ~1 min a row)
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
+
+import build_silver_products  # noqa: E402 — reads the model at import
+import db  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
-SILVER_PROVIDER = "openrouter"
+SILVER_PROVIDER = "gemini"
 # every new product gets English, in scope or not (user, 2026-10-12)
-TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "openrouter", "--model", "nvidia/nemotron-3-super-120b-a12b:free",
+TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", GEMINI_MODEL,
                   "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
 
 
