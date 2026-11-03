@@ -307,5 +307,9 @@ with an in-memory flag so a slow run isn't started twice. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting the API for admin work doesn't import prices; the startup log says
 which. It only fires while the API runs (no production
-deployment yet). Don't add OS cron entries for the same scripts. Silver and
+deployment yet). Don't add OS cron entries for the same scripts.
+The scripts are child processes of the API: **a `start:dev` reload (any
+edit under `services/api/src`) kills a running ingest**, so don't edit the
+API between 11:00 and the end of `run_daily.py`. They run with
+`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Silver and
 gold builds are deliberately not scheduled here.
