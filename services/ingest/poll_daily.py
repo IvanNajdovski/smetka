@@ -1,0 +1,72 @@
+"""Ingest each chain as soon as its prices for today are out
+(docs/chain-freshness.md). Meant to run every 30 minutes:
+
+    uv run poll_daily.py                # every chain with a freshness probe
+    uv run poll_daily.py montenegro dim # just these
+    uv run poll_daily.py --no-silver    # skip the new-listings silver step (LLM quota)
+
+For each chain: probe it (freshness.py); if its stamp is from today and
+newer than the one already ingested today, archive that chain, reseed
+stores, parse it for today and remember the stamp. A chain that publishes
+again later the same day is ingested again, except ONCE_A_DAY chains. New listings get silver at the
+end if anything was ingested. Chains without a probe still go through
+run_daily.py.
+
+State per day: data/logs/poll_state_<date>.json ({chain: stamp ingested}).
+"""
+import json, sys
+from datetime import datetime
+from pathlib import Path
+
+import archiver
+import freshness
+import new_listings
+import parse
+import seed_stores
+
+STATE_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
+# chains that republish during the day: take the first fresh list only
+# (Spar's updated_at moved 11:18 -> 13:16 on 2026-11-03; a second ~40 min
+# download for a few changed prices isn't worth it)
+ONCE_A_DAY = {"spar"}
+
+
+def main(chains: list[str] | None = None, silver: bool = True) -> None:
+    today = datetime.now(freshness.SKOPJE).date()
+    state_path = STATE_DIR / f"poll_state_{today:%Y%m%d}.json"
+    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    if archiver.TODAY != today:
+        raise SystemExit(f"archiver date {archiver.TODAY} is not today {today} (run started before midnight?)")
+
+    due = []
+    for r in freshness.probe(chains):
+        if r["error"]:
+            print(f"{r['chain']:11} probe failed: {r['error']}")
+        elif not r["fresh"]:
+            print(f"{r['chain']:11} not out yet (latest {r['as_of']})")
+        elif state.get(r["chain"]) == r["as_of"] or (r["chain"] in ONCE_A_DAY and r["chain"] in state):
+            print(f"{r['chain']:11} already ingested today ({state[r['chain']]})")
+        else:
+            due.append(r)
+    if not due:
+        return
+
+    seed_stores.run([r["chain"] for r in due])  # a chain can open a store the same day it lists it
+    for r in due:
+        slug = r["chain"]
+        print(f"{slug:11} fresh as of {r['as_of']}: archiving", flush=True)
+        try:
+            archiver.run([slug])
+        except SystemExit as e:  # archiver exits non-zero when the chain returned no files
+            print(f"{slug:11} archive failed ({e}); will retry next poll")
+            continue
+        parse.run(today, today, {slug})
+        state[slug] = r["as_of"]
+        state_path.write_text(json.dumps(state, indent=1))  # after each chain: a crash keeps what's done
+    if silver:
+        new_listings.run(today)
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if a != "--no-silver"]
+    main(args or None, silver="--no-silver" not in sys.argv)

@@ -29,6 +29,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -45,6 +46,15 @@ TODAY = date.today()
 DELAY = 1.0  # seconds between requests, per chain
 TIMEOUT = 60
 RETRIES = 3
+# 429/503 ("too many requests", "overloaded"): wait Retry-After or back off
+# 5, 10, 20, 40 s, pausing every worker of the chain meanwhile
+THROTTLE_RETRIES = 4
+THROTTLE_BACKOFF = 5.0
+# parallel workers per chain, each keeping DELAY between its own requests.
+# Chains on one server share it: Zito, Stokomak and Viola are all
+# proverkanaceni.mk, Dim and Zur both ceni.zur.mk. Spar's API answers in
+# ~0.2 s, so 4 workers take it from ~2.7 h to ~40 min (2026-11-03).
+WORKERS = {"spar": 4, "zito": 2, "stokomak": 2, "viola": 2, "zurmarket": 2, "dim": 2, "vero": 2, "kipper": 2}
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
 # One adapter per chain, each exposing discover(client) -> [(label, url), ...].
@@ -116,26 +126,78 @@ def store_blob(content: bytes) -> str:
     return digest
 
 
-def fetch(client: httpx.Client, url: str, post_data: dict | None = None) -> bytes:
+class Throttle:
+    """One per chain: a 429/503 from any worker pauses them all."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._until = 0.0
+
+    def wait(self) -> None:
+        while (left := self._until - time.monotonic()) > 0:
+            time.sleep(left)
+
+    def pause(self, seconds: float) -> None:
+        with self._lock:
+            self._until = max(self._until, time.monotonic() + seconds)
+
+
+def _retry_after(r: httpx.Response, attempt: int) -> float:
+    try:
+        return min(float(r.headers.get("retry-after", "")), 300.0)
+    except ValueError:
+        return THROTTLE_BACKOFF * 2**attempt
+
+
+def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttle: Throttle | None = None) -> bytes:
+    throttle = throttle or Throttle()
     last: Exception | None = None
-    for attempt in range(RETRIES):
+    errors = throttled = 0
+    while errors < RETRIES:
+        throttle.wait()
         try:
             r = client.post(url, data=post_data) if post_data else client.get(url)
+            if r.status_code in (429, 503) and throttled < THROTTLE_RETRIES:
+                throttle.pause(_retry_after(r, throttled))
+                throttled += 1
+                continue
             r.raise_for_status()
             return r.content
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(2**attempt)
+            errors += 1
+            time.sleep(2**errors)
     raise last  # type: ignore[misc]
+
+
+def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: float = 0.0) -> list[tuple[bytes | None, Exception | None]]:
+    """Fetches targets with `workers` threads, each waiting `delay` between
+    its requests; results come back in the targets' order."""
+    throttle = Throttle()
+
+    def one(target) -> tuple[bytes | None, Exception | None]:
+        _label, url, *rest = target
+        try:
+            return fetch(client, url, rest[0] if rest else None, throttle), None
+        except Exception as e:  # noqa: BLE001
+            return None, e
+        finally:
+            time.sleep(delay)
+
+    if workers <= 1:
+        return [one(t) for t in targets]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(one, targets))
 
 
 def archive_chain(name: str, discover) -> tuple[str, dict]:
     """One chain's full discover+fetch loop, own httpx.Client. Runs inside a
-    worker thread — see run()'s docstring note on why this is per-chain
-    parallel but still per-request serial within a chain."""
+    worker thread; within the chain WORKERS[name] threads fetch in parallel
+    (default 1 = serial), each keeping DELAY between its own requests."""
     entry: dict = {"files": [], "errors": [], "new_blobs": 0}
     with httpx.Client(
-        headers={"User-Agent": UA}, timeout=TIMEOUT, follow_redirects=True
+        headers={"User-Agent": UA}, timeout=TIMEOUT, follow_redirects=True,
+        limits=httpx.Limits(max_connections=max(10, WORKERS.get(name, 1) * 2)),
     ) as client:
         try:
             targets = discover(client)
@@ -143,21 +205,16 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
             entry["errors"].append(f"discovery failed: {e}")
             return name, entry
 
-        for label, url, *rest in targets:
-            post_data = rest[0] if rest else None
-            try:
-                content = fetch(client, url, post_data)
-                digest = hashlib.sha256(content).hexdigest()
-                existed = (BLOBS / digest[:2] / digest[2:4] / digest).exists()
-                store_blob(content)
-                entry["files"].append(
-                    {"label": label, "url": url, "sha256": digest, "bytes": len(content)}
-                )
-                if not existed:
-                    entry["new_blobs"] += 1
-            except Exception as e:  # noqa: BLE001
-                entry["errors"].append({"url": url, "error": str(e)})
-            time.sleep(DELAY)
+        for (label, url, *_), (content, error) in zip(targets, fetch_all(client, targets, WORKERS.get(name, 1), DELAY)):
+            if error is not None:
+                entry["errors"].append({"url": url, "error": str(error)})
+                continue
+            digest = hashlib.sha256(content).hexdigest()
+            existed = (BLOBS / digest[:2] / digest[2:4] / digest).exists()
+            store_blob(content)
+            entry["files"].append({"label": label, "url": url, "sha256": digest, "bytes": len(content)})
+            if not existed:
+                entry["new_blobs"] += 1
 
     return name, entry
 
