@@ -130,6 +130,8 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     # Spar's store brand Ekonomik vs the perfume brand Economic
     # (economicparfemi.mk) that dm sells as "ЕКОНОМИК ЕДП ..." (2026-11-02)
     ("Economic", r"(?<!\w)(едп|edp|едт|edt|парфем|parfem|parfum)(?!\w)", "Economic (perfumes)"),
+    # Gordon's is gin; Zito's "ВИНО ГОРДОН 2л ... Б&Б" is a Tikveš wine (user, 2026-11-03)
+    ("Gordon's", r"(?<!\w)(вино|vino|wine)(?!\w)", "Tikveš"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
