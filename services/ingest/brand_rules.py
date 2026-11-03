@@ -130,6 +130,19 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     # Spar's store brand Ekonomik vs the perfume brand Economic
     # (economicparfemi.mk) that dm sells as "ЕКОНОМИК ЕДП ..." (2026-11-02)
     ("Economic", r"(?<!\w)(едп|edp|едт|edt|парфем|parfem|parfum)(?!\w)", "Economic (perfumes)"),
+    # Gordon's is gin; Zito's "ВИНО ГОРДОН 2л ... Б&Б" is a Tikveš wine (user, 2026-11-03)
+    ("Gordon's", r"(?<!\w)(вино|vino|wine)(?!\w)", "Tikveš"),
+    # dm's OCR reads all three dm "…&Sicher" brands as С"С: tissues are
+    # Soft&Sicher, toilet paper Sanft&Sicher, kitchen towels Saugstark&Sicher (dm.de)
+    ("Soft&Sicher", r"тоалетн|toilet", "Sanft&Sicher"),
+    ("Soft&Sicher", r"кујнск|бришач|kitchen", "Saugstark&Sicher"),
+    # Natura is mostly oats and seeds; Mlekara Tetovo's vegetable-fat line is
+    # also Natura (Fetino, Cream, Delikates; its catalogue, 2026-11-03)
+    ("Natura", r"фетин|fetin|тетов|tetov|делика|delika|јогурт|jogurt|крем намаз|krem namaz", "Natura (Mlekara Tetovo)"),
+    ("Natura", r"сапун|sapun", "Natura (Papoutsanis)"),
+    ("Natura", r"(?<!\w)(млеко|mleko)(?!\w)", "Mig Natura"),
+    # Ferrero's Kinder is chocolate; Doppelherz sells "Kinder" supplements (Omega-3 syrup)
+    ("Kinder", r"omega|омега|sirup|сируп|vitamin|витамин", "Doppelherz"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

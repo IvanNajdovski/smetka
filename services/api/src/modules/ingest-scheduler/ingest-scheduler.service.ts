@@ -107,10 +107,12 @@ export class IngestSchedulerService implements OnModuleInit {
     this.logger.log(`starting ${script} (cwd=${ingestDir})`);
     await new Promise<void>((resolvePromise) => {
       // SMETKA_ACTOR makes services/ingest's db.connect() record the ingest
-      // scheduler system user (not Claude Code) as created_by/updated_by
+      // scheduler system user (not Claude Code) as created_by/updated_by.
+      // PYTHONUNBUFFERED: Python buffers stdout written to a pipe, so the
+      // log stayed empty until a run ended (or lost the tail on a crash)
       const child = spawn(uvBin, ['run', script], {
         cwd: ingestDir,
-        env: { ...process.env, SMETKA_ACTOR: 'ingest-scheduler' },
+        env: { ...process.env, SMETKA_ACTOR: 'ingest-scheduler', PYTHONUNBUFFERED: '1' },
       });
       child.stdout.pipe(out, { end: false });
       child.stderr.pipe(out, { end: false });

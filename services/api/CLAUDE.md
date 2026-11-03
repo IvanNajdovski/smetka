@@ -265,7 +265,8 @@ Queues of decisions `services/ingest` left for a person, each with a count
   `align_gold_categories.py` couldn't settle it; those come first. Settling
   moves every member and the gold product and drops the hint.
 - `GET english-names` / `POST english-names/:id {canonicalNameEn?}`: rows
-  with `canonical_name_en_review` set, gold-linked first. Settling keeps or
+  with `canonical_name_en_review` set, gold-linked first, each with the raw
+  names of the other listings in its gold product. Settling keeps or
   replaces the name, clears the flag and sets confidence 1.
 - `GET names` / `POST names/:id {canonicalName?}`: rows with
   `canonical_name_review` set (by `add_product_words.py`, with the judge
@@ -306,5 +307,9 @@ with an in-memory flag so a slow run isn't started twice. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting the API for admin work doesn't import prices; the startup log says
 which. It only fires while the API runs (no production
-deployment yet). Don't add OS cron entries for the same scripts. Silver and
+deployment yet). Don't add OS cron entries for the same scripts.
+The scripts are child processes of the API: **a `start:dev` reload (any
+edit under `services/api/src`) kills a running ingest**, so don't edit the
+API between 11:00 and the end of `run_daily.py`. They run with
+`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Silver and
 gold builds are deliberately not scheduled here.

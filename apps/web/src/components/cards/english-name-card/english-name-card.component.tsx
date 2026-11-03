@@ -13,7 +13,8 @@ import { secondOpinionName } from './english-name-card.helpers';
 import type { IEnglishNameCardProps } from './english-name-card.types';
 
 // One silver row whose English name the translation pass flagged: the raw
-// listing, the Macedonian name, the English one and why it was flagged.
+// listing, the Macedonian name, the English one, why it was flagged, and the
+// raw names of the other chains' listings in its gold product.
 // Keep it, take the second model's name, or type a better one.
 export const EnglishNameCard = ({ item, onResolved }: IEnglishNameCardProps) => {
   const resolveMutation = useResolveEnglishNameMutation();
@@ -31,11 +32,12 @@ export const EnglishNameCard = ({ item, onResolved }: IEnglishNameCardProps) => 
 
   return (
     <div className="rounded-lg border border-ink-2/10 bg-surface p-4 text-sm">
-      <div className="text-foreground">
-        <span className="mr-2 font-mono text-xs uppercase text-slate">{item.chainSlug}</span>
-        {item.rawString}
-      </div>
-      <dl className="mt-2 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
+      <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
+        <dt className="text-slate">Raw</dt>
+        <dd className="text-sm text-foreground">
+          <span className="mr-2 font-mono text-xs uppercase text-slate">{item.chainSlug}</span>
+          {item.rawString}
+        </dd>
         <dt className="text-slate">Name</dt>
         <dd className="text-ink-2">{item.canonicalName}</dd>
         <dt className="text-slate">English</dt>
@@ -47,6 +49,21 @@ export const EnglishNameCard = ({ item, onResolved }: IEnglishNameCardProps) => 
         <dd className="text-amber">{item.review}</dd>
         <dt className="text-slate">Gold</dt>
         <dd className="text-ink-2">{item.goldProductName ?? <span className="italic">not matched yet</span>}</dd>
+        {item.goldMembers.length > 0 ? (
+          <>
+            <dt className="text-slate">Other chains</dt>
+            <dd className="text-ink-2">
+              <ul className="space-y-0.5">
+                {item.goldMembers.map((m) => (
+                  <li key={`${m.chainSlug}:${m.rawString}`}>
+                    <span className="mr-2 font-mono uppercase text-slate">{m.chainSlug}</span>
+                    {m.rawString}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        ) : null}
       </dl>
 
       <div className="mt-3">

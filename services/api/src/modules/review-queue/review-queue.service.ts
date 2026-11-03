@@ -143,9 +143,15 @@ export class ReviewQueueService {
       confidence: string | null;
       review: string;
       gold_name: string | null;
+      members: { chainSlug: string; rawString: string }[] | null;
     }>(sql`
       select s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_en,
-        s.canonical_name_en_confidence confidence, s.canonical_name_en_review review, g.canonical_name gold_name
+        s.canonical_name_en_confidence confidence, s.canonical_name_en_review review, g.canonical_name gold_name,
+        (select json_agg(json_build_object('chainSlug', mch.slug, 'rawString', ms.raw_string) order by mch.slug, ms.raw_string)
+         from silver_products_gold_product ml
+         join silver_products ms on ms.id = ml.silver_product_id
+         join chains mch on mch.id = ms.chain_id
+         where ml.gold_product_id = g.id and ms.id <> s.id) members
       from silver_products s
       join chains ch on ch.id = s.chain_id
       left join silver_products_gold_product l on l.silver_product_id = s.id
@@ -163,6 +169,7 @@ export class ReviewQueueService {
       confidence: r.confidence === null ? undefined : Number(r.confidence),
       review: r.review,
       goldProductName: r.gold_name ?? undefined,
+      goldMembers: r.members ?? [],
     }));
   }
 
