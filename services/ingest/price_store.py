@@ -16,6 +16,15 @@ file ends it (user decision 2026-11-01). Writing day D for a store:
 """
 from datetime import date
 
+# raw_products r was listed at a store that counts for comparison. Listings
+# only ever seen at excluded stores (Vero's Џамбо: toys, decor, household;
+# stores.excluded_from_comparison, migration 0048) get no silver
+# (user decision 2026-11-03); they get it once a regular store lists them.
+SOLD_AT_COMPARED_STORE = """exists (select 1 from prices pp_c
+    join price_stores ps_c on ps_c.price_id = pp_c.id
+    join stores st_c on st_c.store_no = ps_c.store_no and not st_c.excluded_from_comparison
+    where pp_c.raw_product_id = r.id)"""
+
 VALUES = ["price", "unit_price", "regular_price", "discount_pct", "is_promo", "promo_start", "promo_end", "in_stock"]
 COLS = ", ".join(VALUES)
 ROW_COLUMNS = ["store_id", "raw_string", *VALUES, "description", "barcode", "chain_sku"]

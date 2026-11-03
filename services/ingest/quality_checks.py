@@ -31,6 +31,7 @@ from typing import Callable
 from psycopg.rows import dict_row
 
 import db
+from price_store import SOLD_AT_COMPARED_STORE
 from audit_silver_products import is_grounded
 from brand_rules import brand_name_key, is_alias_spelling, is_blocked_brand_name
 from build_gold_products import _same_listing
@@ -762,6 +763,7 @@ def p31_waiting_for_silver(conn):
         where r.silver_product_id is null
           and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
           and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
+          and """ + SOLD_AT_COMPARED_STORE + """
         group by 1 order by 2 desc
     """)
     return _result(rows, count=sum(r["listings"] for r in rows))

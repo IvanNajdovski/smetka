@@ -18,6 +18,7 @@ One PASS/WARN/FAIL line per check, exit code 1 on any FAIL:
 """
 import argparse, json, random, statistics
 from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import db
@@ -74,8 +75,13 @@ def check_coverage(conn, days: list[date], since: date) -> None:
         report("PASS", "coverage", f"since {since}: every archived chain-day stored")
 
 
+def _num(v) -> Decimal:
+    # numeric(10,2) rounds half up (1.275 -> 1.28); Python's round() on a float gives 1.27
+    return Decimal(str(v)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def _key(row: dict) -> tuple:
-    return (row["raw_string"],) + tuple(None if row.get(k) is None else (bool(row[k]) if k in ("is_promo", "in_stock") else round(float(row[k]), 2))
+    return (row["raw_string"],) + tuple(None if row.get(k) is None else (bool(row[k]) if k in ("is_promo", "in_stock") else _num(row[k]))
                                         for k in COMPARED)
 
 

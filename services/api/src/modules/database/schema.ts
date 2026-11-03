@@ -190,6 +190,10 @@ export const stores = pgTable(
     // small number for the narrow price tables (priceStores, storeDays);
     // migration 0046. The uuid stays the key other tables reference.
     storeNo: integer('store_no').notNull().generatedAlwaysAsIdentity(),
+    // stores kept in the archive but left out of store-level comparisons
+    // (rankings, highlights, "cheapest store"): Vero's Џамбо stores sell
+    // toys and household goods, not groceries (migration 0048)
+    excludedFromComparison: boolean('excluded_from_comparison').notNull().default(false),
     ...createdAt,
   },
   (table) => [

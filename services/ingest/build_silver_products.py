@@ -30,6 +30,7 @@ import argparse
 import hashlib
 
 import db
+from price_store import SOLD_AT_COMPARED_STORE
 from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
 from build_catalog import (
     LATIN_TEXT_CHAINS,
@@ -164,7 +165,7 @@ def target_rows(
         select r.chain_id, c.slug, r.raw_string, r.description
         from raw_products r
         join chains c on c.id = r.chain_id
-        where c.slug = any(%s)
+        where c.slug = any(%s) and """ + SOLD_AT_COMPARED_STORE + """
     """
     params: list = [chains]
     if min_days:

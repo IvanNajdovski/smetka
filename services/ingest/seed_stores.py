@@ -88,74 +88,43 @@ def kam_stores(client: httpx.Client) -> list[dict]:
     return out
 
 
-def run() -> None:
+# slug, display name, store-list function
+SOURCES = [
+    ("vero", "Vero", vero.list_stores),
+    ("kam", "KAM", kam_stores),
+    ("ramstore", "Ramstore", ramstore.list_stores),
+    ("kipper", "Kipper", kipper.list_stores),
+    ("stokomak", "Stokomak", stokomak.list_stores),
+    ("zito", "Zito", zito.list_stores),
+    ("zurmarket", "Zurmarket", zurmarket.list_stores),
+    ("dim", "Dim", dim.list_stores),
+    # a real chain of its own, not Dim (see archiver.py's CHAINS note)
+    ("spar", "Spar", spar.list_stores),
+    ("viola", "Viola", viola.list_stores),
+    ("zegin", "Zegin", zegin.list_stores),
+    ("eurofarm", "Eurofarm", eurofarm.list_stores),
+    ("dm_mk", "dm", dm_mk.list_stores),
+    ("atanasovski", "Atanasovski", atanasovski.list_stores),
+    ("montenegro", "Montenegro", montenegro.list_stores),
+]
+
+
+def run(chains: list[str] | None = None) -> None:
+    """Upserts each chain's stores (only `chains` if given). A chain whose
+    store list can't be fetched (site down, timeout) is reported and keeps
+    its stores; the rest still seed (it used to stop the whole daily run)."""
     with db.connect() as conn:
         with httpx.Client(headers={"User-Agent": UA}, timeout=60) as client:
-            vero_chain_id = upsert_chain(conn, "vero", "Vero")
-            n = upsert_stores(conn, vero_chain_id, vero.list_stores(client))
-            print(f"vero: {n} stores")
-
-            kam_chain_id = upsert_chain(conn, "kam", "KAM")
-            n = upsert_stores(conn, kam_chain_id, kam_stores(client))
-            print(f"kam: {n} stores")
-
-            ramstore_chain_id = upsert_chain(conn, "ramstore", "Ramstore")
-            n = upsert_stores(conn, ramstore_chain_id, ramstore.list_stores(client))
-            print(f"ramstore: {n} stores")
-
-            kipper_chain_id = upsert_chain(conn, "kipper", "Kipper")
-            n = upsert_stores(conn, kipper_chain_id, kipper.list_stores(client))
-            print(f"kipper: {n} stores")
-
-            stokomak_chain_id = upsert_chain(conn, "stokomak", "Stokomak")
-            n = upsert_stores(conn, stokomak_chain_id, stokomak.list_stores(client))
-            print(f"stokomak: {n} stores")
-
-            zito_chain_id = upsert_chain(conn, "zito", "Zito")
-            n = upsert_stores(conn, zito_chain_id, zito.list_stores(client))
-            print(f"zito: {n} stores")
-
-            zurmarket_chain_id = upsert_chain(conn, "zurmarket", "Zurmarket")
-            n = upsert_stores(conn, zurmarket_chain_id, zurmarket.list_stores(client))
-            print(f"zurmarket: {n} stores")
-
-            dim_chain_id = upsert_chain(conn, "dim", "Dim")
-            n = upsert_stores(conn, dim_chain_id, dim.list_stores(client))
-            print(f"dim: {n} stores")
-
-            # a REAL separate chain, not covered by dim above — see
-            # archiver.py's CHAINS dict comment for the full "spar.mk
-            # redirects to dim.mk" correction. Seeding stores here is cheap
-            # (one API call) and safe to do even before Spar's own
-            # archiver.py entry is enabled — nothing downstream reads
-            # spar_chain_id until real price_observations exist to link to it
-            spar_chain_id = upsert_chain(conn, "spar", "Spar")
-            n = upsert_stores(conn, spar_chain_id, spar.list_stores(client))
-            print(f"spar: {n} stores")
-
-            viola_chain_id = upsert_chain(conn, "viola", "Viola")
-            n = upsert_stores(conn, viola_chain_id, viola.list_stores(client))
-            print(f"viola: {n} stores")
-
-            zegin_chain_id = upsert_chain(conn, "zegin", "Zegin")
-            n = upsert_stores(conn, zegin_chain_id, zegin.list_stores(client))
-            print(f"zegin: {n} stores")
-
-            eurofarm_chain_id = upsert_chain(conn, "eurofarm", "Eurofarm")
-            n = upsert_stores(conn, eurofarm_chain_id, eurofarm.list_stores(client))
-            print(f"eurofarm: {n} stores")
-
-            dm_mk_chain_id = upsert_chain(conn, "dm_mk", "dm")
-            n = upsert_stores(conn, dm_mk_chain_id, dm_mk.list_stores(client))
-            print(f"dm_mk: {n} stores")
-
-            atanasovski_chain_id = upsert_chain(conn, "atanasovski", "Atanasovski")
-            n = upsert_stores(conn, atanasovski_chain_id, atanasovski.list_stores(client))
-            print(f"atanasovski: {n} stores")
-
-            montenegro_chain_id = upsert_chain(conn, "montenegro", "Montenegro")
-            n = upsert_stores(conn, montenegro_chain_id, montenegro.list_stores(client))
-            print(f"montenegro: {n} stores")
+            for slug, name, list_stores in SOURCES:
+                if chains and slug not in chains:
+                    continue
+                chain_id = upsert_chain(conn, slug, name)
+                try:
+                    stores = list_stores(client)
+                except Exception as e:  # noqa: BLE001
+                    print(f"{slug}: store list failed, keeping known stores ({type(e).__name__}: {str(e)[:120]})")
+                    continue
+                print(f"{slug}: {upsert_stores(conn, chain_id, stores)} stores")
         conn.commit()
 
 
