@@ -28,6 +28,9 @@ brand_aliases_staging), then promote_silver_staging.py:
 
 import argparse
 import hashlib
+import json
+from datetime import date
+from pathlib import Path
 
 import db
 from price_store import SOLD_AT_COMPARED_STORE
@@ -159,7 +162,9 @@ def target_rows(
     model echoes back (cheaper than a UUID); chain_sku and category_raw are
     always None now; text is product_text(). min_days keeps listings seen on
     at least that many days: dm's OCR misreads a name differently from day
-    to day, and a one-day reading is usually a misread."""
+    to day, and a one-day reading is usually a misread. Only days with a
+    new set of archived files count (revision_days()): an unchanged flyer
+    OCRs to the same misreadings every day."""
     done = already_done_pairs(conn, chains, staging=staging)
     sql = """
         select r.chain_id, c.slug, r.raw_string, r.description
@@ -172,8 +177,9 @@ def target_rows(
         sql += """ and r.id in (
             select v.raw_product_id from price_observations_v v join stores s2 on s2.id = v.store_id
             join chains c2 on c2.id = s2.chain_id where c2.slug = any(%s)
+              and (v.observed_on at time zone 'Europe/Skopje')::date = any(%s::date[])
             group by 1 having count(distinct v.observed_on) >= %s)"""
-        params += [chains, min_days]
+        params += [chains, sorted(revision_days(chains)), min_days]
     if like:
         sql += " and r.raw_string ilike %s"
         params.append(f"%{like}%")
@@ -193,6 +199,28 @@ def target_rows(
         ]
         return [(str(i), cid, slug, raw, None, None, product_text(slug, raw, desc))
                 for i, (cid, slug, raw, desc) in enumerate(filtered)]
+
+
+def revision_days(chains: list[str], manifests: Path | None = None) -> set[date]:
+    """First day of each distinct set of archived files of these chains (one
+    set per chain per day, from the archive manifests). dm re-publishes the
+    same flyer for days (2026-11-02..04: the same 353 images), and the
+    same image always OCRs to the same text, so a repeat day is no second
+    reading. A set that comes back later counts once."""
+    if manifests is None:
+        import archiver  # heavy (every adapter); only min_days runs need it
+        manifests = archiver.MANIFESTS
+    seen: set[tuple[str, frozenset]] = set()
+    days: set[date] = set()
+    for path in sorted(manifests.glob("*.json")):
+        by_chain = json.loads(path.read_text()).get("chains", {})
+        for slug in chains:
+            files = (by_chain.get(slug) or {}).get("files") or []
+            key = (slug, frozenset(f["sha256"] for f in files if f.get("sha256")))
+            if key[1] and key not in seen:
+                seen.add(key)
+                days.add(date.fromisoformat(path.stem))
+    return days
 
 
 def known_brand_id(conn, raw_text: str, staging: bool = False) -> str | None:

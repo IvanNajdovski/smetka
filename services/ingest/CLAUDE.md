@@ -389,7 +389,10 @@ and `build_catalog.build_canonical_name()`.
   Latin; Zegin names keep that Latin text after the Cyrillic brand
   (`keep_latin`), pending a Macedonian rewrite. dm's OCR misreads names from day to
   day (13,344 of 22,493 seen on one day only): build its silver with
-  `--min-days 2`.
+  `--min-days 2` (`new_listings.MIN_DAYS` does). It counts flyer
+  revisions, not days (`revision_days()`: days whose archived file set is
+  new): dm keeps one flyer for days and the same image OCRs to the same
+  misreading, so on 2026-11-04 a day count passed all 7,976 readings.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `raw_products`. `promote_silver_staging.py --chains X [--apply]`
