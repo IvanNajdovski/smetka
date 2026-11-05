@@ -147,8 +147,10 @@ GOLD_HOLD_CHAINS: frozenset[str] = frozenset({"viola", "eurofarm"})
 
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
     """Candidates for sync(): silver rows with a category, not yet in gold,
-    not in an out-of-scope department (those stop at silver) and not from a
-    chain in GOLD_HOLD_CHAINS."""
+    not in an out-of-scope department (those stop at silver), not from a
+    chain in GOLD_HOLD_CHAINS and with at least one price (gifts and
+    vouchers have none once parse.fix_zero_price() drops their placeholder
+    prices)."""
     sql = """
         select sp.id::text, sp.chain_id::text, sp.raw_string, sp.category_id::text,
                sp.unit_type, sp.size_value, sp.size_unit, sp.package_size,
@@ -160,6 +162,10 @@ def unmatched_silver_products(conn, like: str | None = None, limit: int | None =
           and not (ch.slug = any(%s))
           and not exists (
             select 1 from silver_products_gold_product m where m.silver_product_id = sp.id
+          )
+          and exists (
+            select 1 from raw_products r join prices p on p.raw_product_id = r.id
+            where r.chain_id = sp.chain_id and r.raw_string = sp.raw_string
           )
     """
     params: list = [list(out_of_scope_main_ids(conn)), sorted(GOLD_HOLD_CHAINS)]

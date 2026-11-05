@@ -181,6 +181,36 @@ _PACKAGING_LABEL_MK = {
     "plastic": "Пластично шише",
     "tetra": "Тетрапак",
 }
+# The model guesses packaging (wine is "glass" because wine is bottled) and
+# means the material: "glass" covered jars, drinking glasses and vases,
+# "plastic" vacuum packs and fridge boxes (2026-11-05: 3,199 of 3,923
+# "Шише" names had no bottle in the listing). So a label goes in only when
+# the listing says it, a glass bottle or PET only on a liquid, and a glass
+# food jar is a "Тегла"
+_STATED = {
+    "can": re.compile(r"(?<!\w)(?:ЛИМЕНК\w*|LIMENK\w*|ЛИМ|LIM|КАН|CAN)(?!\w)", re.I),  # "ЛИМ." = лименка
+    "tetra": re.compile(r"(?<!\w)(?:ТЕТРА\w*|TETRA\w*)(?!\w)", re.I),
+    "plastic": re.compile(r"(?<!\w)(?:ПЕТ|PET|ПЛАСТИЧН\w*|ПЛАСТИКА|PLASTI\w*)(?!\w)", re.I),
+    "glass": re.compile(r"(?<!\w)(?:СТАКЛ\w*|СТАК|STAKL\w*|STAK|GLASS)(?!\w)", re.I),
+}
+_JAR_RE = re.compile(r"(?<!\w)(?:ТЕГЛ\w*|TEGL\w*|СТАКЛЕНК\w*|STAKLENK\w*)(?!\w)", re.I)
+# the product is itself a container or tableware: "СТАКЛЕНА ЧАША", "КУТИЈА ФРИГО",
+# "ИЗОТЕРМИЧКО ШИШЕ ПВЦ" (the listing's own "шише" stays in the name)
+_CONTAINER_ITEM_RE = re.compile(
+    r"(?<!\w)(?:ЧАШ|САД(?!\w)|ВАЗН|БОКАЛ|ЗДЕЛ|КУТИЈ|ЧИНИЈ|ТАЊИР|ПОСУД|ТЕРМОС|ФЛАШ|ШИШ|ДОЗ[АИ]|ПВЦ|PVC"
+    r"|ČAŠ|ЧAШ|CAS[AI]|VAZN|BOKAL|POSUD|KUTIJ|SIS[EI]|ŠIŠ)", re.I)
+
+
+def packaging_label(packaging: str | None, raw_string: str | None, size_unit: str | None) -> str | None:
+    """The packaging word a name gets, or None."""
+    raw = raw_string or ""
+    if packaging not in _STATED or _CONTAINER_ITEM_RE.search(raw):
+        return None
+    if packaging == "glass" and (_JAR_RE.search(raw) or (size_unit == "g" and _STATED["glass"].search(raw))):
+        return "Тегла"
+    if not _STATED[packaging].search(raw) or (packaging in ("glass", "plastic") and size_unit != "ml"):
+        return None
+    return _PACKAGING_LABEL_MK[packaging]
 
 
 # --- name from raw text -------------------------------------------------------
@@ -445,21 +475,20 @@ def build_canonical_name(
         bwords = {_script_normalize(w) for w in brand_name.split()} - {""}
         words = [w for w in variant.split() if _script_normalize(w) not in bwords]
         variant = " ".join(words) or (name_from_raw(raw_string, drop, keep_latin) if raw_string else None)
+    label = packaging_label(packaging, raw_string, size_unit)
+    if label and variant:
+        # the label replaces the listing's word: "Битер Пет Пластично Шише" -> "Битер Пластично Шише"
+        variant = re.sub(r"\s{2,}", " ", _STATED[packaging].sub("", variant)).strip() or None
     parts = [p for p in (brand_name, variant) if p]
-    packaging_label = _PACKAGING_LABEL_MK.get(packaging, packaging) if packaging else None
-    # the model tags anything made of plastic "plastic"; "Пластично шише"
-    # only fits a drink-like liquid, not a PVC cup, box or folder
-    # ("КУТИЈА-ДОСИЕ ПВЦ" became "Досие Со Ластик Пластично Шише")
-    if packaging == "plastic" and (size_unit != "ml" or re.search(r"ПВЦ|PVC", raw_string or "", re.I)):
-        packaging_label = None
     from categorize import _script_normalize as _norm
-    if packaging_label and _norm(packaging_label) not in {_norm(w) for p in parts for w in p.split()}:
-        parts.append(packaging_label)  # not "Сад Стаклен ... Стаклен"
+    if label and _norm(label) not in {_norm(w) for p in parts for w in p.split()}:
+        parts.append(label)  # not "Сад Стаклен ... Стаклен"
     name = " ".join(parts) if parts else "(unbranded)"
     if size_value is not None and size_unit:
         # :g, not the raw value — a Decimal from Postgres prints as "41.500"
         value = int(size_value) if float(size_value).is_integer() else f"{float(size_value):g}"
-        name = f"{name} {value}{size_unit}"
+        # "count" is a unit code, not a word: "Чаша 4count" -> "Чаша 4ком"
+        name = f"{name} {value}{'ком' if size_unit == 'count' else size_unit}"
     # real live gap found 2026-09-03: without this, a single can and a
     # 4-pack of the same can rendered as the IDENTICAL name despite being
     # correctly separate rows (package_size is already part of the match

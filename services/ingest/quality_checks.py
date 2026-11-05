@@ -769,17 +769,21 @@ def p31_waiting_for_silver(conn):
     return _result(rows, count=sum(r["listings"] for r in rows))
 
 
-@check("p32_zero_prices", "prices", "prices of 0 (parse.fix_zero_price() should stop them)",
+@check("p32_zero_prices", "prices", "prices of 0 or placeholders up to 0.11 (parse.fix_zero_price() should stop them)",
        needs=("prices",))
 def p32_zero_prices(conn):
+    from parse import PLACEHOLDER_PRICE_MAX
+    # parse._UNIT_DOSE in Postgres syntax
+    unit_dose = r"(^|[^0-9.,])1\s?(ml|мл|g|gr|г|гр)\M"
     rows = _rows(conn, """
         select ch.slug as chain, count(*) as count, min(ps.first_seen) as first_day, max(ps.last_seen) as last_day
         from prices pp
         join price_stores ps on ps.price_id = pp.id
         join chains ch on ch.id = pp.chain_id
-        where pp.price <= 0
+        join raw_products r on r.id = pp.raw_product_id
+        where pp.price <= %s and not (pp.price > 0.01 and r.raw_string ~* %s)
         group by 1 order by 2 desc
-    """)
+    """, (PLACEHOLDER_PRICE_MAX, unit_dose))
     return _result(rows, count=sum(r["count"] for r in rows))
 
 

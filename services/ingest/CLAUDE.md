@@ -437,6 +437,13 @@ and `build_catalog.build_canonical_name()`.
   row and loses earlier fixes. `cyrillize_spar_names.py` converts a Latin
   word only when its Cyrillic reading appears in other chains' raw strings;
   re-run it after a Spar re-ingest or a `--brand` rebuild.
+- **Packaging words** (`build_catalog.packaging_label()`): the model's
+  `packaging` is a guess and means the material, so a name gets "Лименка",
+  "Тетрапак", "Шише" or "Пластично Шише" only when the listing says so
+  (ЛИМ., ПЕТ, СТАКЛО...), a bottle only on a liquid (ml), a glass food jar
+  is "Тегла", and tableware/containers ("СТАКЛЕНА ЧАША", "КУТИЈА ФРИГО") get
+  none. Gold matching ignores packaging, so a 330 ml can and a 330 ml glass
+  bottle can share a gold product.
 - **Missing product words**: `add_product_words.py` (dry run, `--apply`)
   inserts the raw listing's missing product nouns into existing names
   ("ПОДРАВКА Алпска …" -> "ПОДРАВКА Супа Алпска …") and changes nothing
@@ -463,7 +470,10 @@ and `build_catalog.build_canonical_name()`.
   the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
   may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml);
   "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
-  deliberately not sizes. A NULL size defeats the gold size guard, so a
+  deliberately not sizes. Article codes ending in Л/L aren't litres
+  ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
+  freezers count: a "400Л" shower gel or "200Л" fairy lights get no size,
+  since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
 ## Gold (`build_gold_products.py`)
@@ -474,7 +484,9 @@ flavor, color, fat %, sparkling vs still, or size is a different product
 
 `GOLD_HOLD_CHAINS` (top of `build_gold_products.py`) lists chains whose
 silver `sync` keeps out of gold until a person has checked it (user rule for
-new chains); remove a slug once its silver is reviewed.
+new chains); remove a slug once its silver is reviewed. `sync` also skips
+silver rows with no price at all, so gifts and vouchers (whose placeholder
+prices are dropped) stay out of gold.
 
 **English names**: splits and `sync`'s fallback create gold products with
 the Macedonian name only. `fill_gold_english()` gives them one from their
@@ -555,8 +567,11 @@ independent runs, act on agreement) before moving categories or merging.
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
 Notable: g26 compares regular (not promo) prices by `(chain, raw_string)`;
-b13 flags non-spelling aliases used across 3+ brands; p32 counts zero
-prices, which `parse.fix_zero_price()` turns into the regular price or drops.
+b13 flags non-spelling aliases used across 3+ brands; p32 counts zero and
+placeholder prices (up to 0.11 ден: Zegin's 0.01 gifts, Zito's 0.10
+vouchers), which `parse.fix_zero_price()` turns into the regular price or
+drops. Real prices that low exist: Viola's per-ml/gram chemicals ("AQUA
+DESTILATA 1ml" 0.02, kept), Montenegro's 0.43 cup. Don't use "under 1 ден".
 
 ## Product data (Open Food Facts)
 
