@@ -37,9 +37,11 @@ def test_link_day_links_prices_once_silver_exists(conn, seed):
     assert new_listings.new_listings(conn, DAY) == []
 
 
-def test_silver_targets_since_a_day_and_min_days(conn, seed):
+def test_silver_targets_since_a_day_and_min_days(conn, seed, monkeypatch):
     # the query new_listings.run hands to build_silver_products (broke once, unseen)
     import build_silver_products
+    # both days are flyer revisions (tests/test_silver_revision_days.py)
+    monkeypatch.setattr(build_silver_products, "revision_days", lambda chains: {date(2026, 10, 9), DAY})
     dm = seed.chain("dm_mk")
     ds = seed.store(dm)
     seed.silver(dm, "СТАРО")
@@ -50,6 +52,9 @@ def test_silver_targets_since_a_day_and_min_days(conn, seed):
     assert sorted(r[3] for r in rows) == ["ДВА ДЕНА", "ЕДЕН ДЕН"]
     rows = build_silver_products.target_rows(conn, ["dm_mk"], None, None, None, since=DAY, min_days=2)
     assert [r[3] for r in rows] == ["ДВА ДЕНА"]
+    # the same flyer again on 10-09: one reading, not two
+    monkeypatch.setattr(build_silver_products, "revision_days", lambda chains: {DAY})
+    assert build_silver_products.target_rows(conn, ["dm_mk"], None, None, None, since=DAY, min_days=2) == []
 
 
 def test_listings_only_at_excluded_stores_get_no_silver(conn, seed):
