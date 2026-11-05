@@ -41,7 +41,7 @@ def main() -> None:
                  -- subcategories; gold keeps the majority category
                  (select coalesce(cat.parent_id, cat.id) from categories cat where cat.id = s.category_id),
                  case when px.p > 5 then px.p end, ch.name, s.raw_string, gp.canonical_name,
-                 s.size_value is null and s.unit_type is null
+                 s.size_value is null and s.unit_type is null, l.source
           from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id
           join chains ch on ch.id=s.chain_id join gold_products gp on gp.id=l.gold_product_id
           left join px on px.sid=s.id
@@ -98,7 +98,10 @@ def main() -> None:
                 keep = keep[:1]
             if not keep: keep = ms[:1]
             kid = {m[0] for m in keep}
-            out = [m for m in ms if m[0] not in kid]
+            # a link a person (or a reviewed fix) set by hand stays: Ramstore's
+            # Nivea balm + deo set and Vero's Tofifi "5/1" were unlinked by
+            # size/price the morning after they were placed (2026-11-05)
+            out = [m for m in ms if m[0] not in kid and m[11] != "manual"]
             if out:
                 for w in why: reasons[w] += 1
                 detach += [m[0] for m in out]
@@ -112,6 +115,14 @@ def main() -> None:
             Path(str(Path(__file__).resolve().parents[2] / 'data' / 'logs' / 'split_bad_gold_groups_dryrun.json')).write_text(json.dumps(report, ensure_ascii=False, indent=1))
             sys.exit()
         c.execute("delete from silver_products_gold_product where id = any(%s)", (detach,))
+        # an emptied product's barcodes follow the listing that carries them
+        # (gold_product_barcodes, 2026-11-05); any left without one go
+        c.execute("""update gold_product_barcodes gb set gold_product_id = l.gold_product_id
+                     from silver_products s join silver_products_gold_product l on l.silver_product_id = s.id
+                     where s.barcode = gb.barcode
+                       and not exists (select 1 from silver_products_gold_product x where x.gold_product_id = gb.gold_product_id)""")
+        c.execute("""delete from gold_product_barcodes gb
+                     where not exists (select 1 from silver_products_gold_product x where x.gold_product_id = gb.gold_product_id)""")
         gone = c.execute("delete from gold_products gp where not exists (select 1 from silver_products_gold_product l where l.gold_product_id=gp.id) returning id").rowcount
         c.commit()
     out = Path(__file__).resolve().parents[2] / "data" / "logs" / f"gold_groups_split_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"

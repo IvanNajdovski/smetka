@@ -7,8 +7,18 @@ Barcodes: Montenegro prints one on ~97% of its listings; they land in
 `raw_products.barcode` (migration 0045, moved in 0046) and silver `barcode`.
 `product_data`: `import_open_food_facts.py` fills it from Open Food Facts'
 bulk Parquet export (3,630 of 19,109 barcodes, 2026-10-23; best for
-HR/imported brands, ~12% of MK 531 codes). `gold_product_barcodes` is still
-empty. Update this file as
+HR/imported brands, ~12% of MK 531 codes). `gold_product_barcodes` holds
+Montenegro's barcodes (source `chain`, 12,690 on 2026-11-05).
+
+**dm pilot (2026-11-05)**: scratch matcher (brand, size incl. pack count, shade/
+model numbers, "2 во 1", set vs single, an MK→SC glossary for product and
+flavour words, every MK flavour/line word named on the other side, at most
+one unmatched MK word, none for a short foreign name; best score ≥ 80 and
+10 ahead of the next). 791 of 10,465 dm.mk listings accepted, ~97% right in a
+60-row sample; 718 barcodes written to silver (35 claimed by two listings
+left out). 20 dm/Montenegro gold duplicates merged through the guards on the
+barcode link. Next: promote the matcher into the repo, widen coverage
+(5,900 unsure, 2,470 brands not found by name). Update this file as
 steps land; delete a step's detail once it's done and documented in the
 module's `CLAUDE.md`.
 

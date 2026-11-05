@@ -11,7 +11,7 @@ with db.connect() as c:
     c.execute("select set_config('smetka.actor_id','9df8c26c-fcb8-4988-b061-c797610e0a92',false), set_config('smetka.actor_provider','',false), set_config('smetka.actor_model','',false)")
     rows = c.execute("""
       select l.id::text, l.gold_product_id::text, s.id::text, s.chain_id::text, ch.name, s.raw_string, s.canonical_name,
-             s.brand_id, s.category_id, s.size_value, s.size_unit, s.unit_type, s.package_size, l.created_at
+             s.brand_id, s.category_id, s.size_value, s.size_unit, s.unit_type, s.package_size, l.created_at, l.source, s.barcode
       from silver_products_gold_product l join silver_products s on s.id=l.silver_product_id join chains ch on ch.id=s.chain_id
       where l.gold_product_id in (select gold_product_id from silver_products_gold_product l2 join silver_products s2 on s2.id=l2.silver_product_id
                                    group by 1 having count(*) > count(distinct s2.chain_id))
@@ -20,6 +20,16 @@ with db.connect() as c:
     for r in rows: by_gold[r[1]].append(r)
     plan = []
     for g, ms in by_gold.items():
+        # two listings of one chain that share a barcode are one product
+        # relisted (Montenegro's "ХАРИБО ... 100 ГР." and "... ГУМЕНИ
+        # БОМБОНИ"), and a link set by hand is a person's call (2026-11-05)
+        per_chain = collections.defaultdict(list)
+        for m in ms: per_chain[m[3]].append(m)
+        dup = [m for rows_ in per_chain.values() if len(rows_) > 1 for m in rows_]
+        if any(m[14] == "manual" for m in dup):
+            continue
+        if all(len({m[15] for m in rows_}) == 1 and rows_[0][15] for rows_ in per_chain.values() if len(rows_) > 1):
+            continue
         items = [b.SilverItem(id=m[0], chain_id=m[3], raw_string=m[5], category_id="", unit_type=None, size_value=None,
                               size_unit=None, package_size=1, brand_id=None, brand_raw=None, sale_type="") for m in ms]
         groups = b._split_same_chain(items)

@@ -26,7 +26,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Sequence
 
 _CYR = {
@@ -165,6 +165,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
                        ("ролон", "rolon")],
     # what a gift set adds: La Rive Cash EDT + shower gel vs EDT + deo
     "set-part": [("гел", "gel"), ("део", "deo", "дезодоранс")],
+    # after-shave balm vs lotion (Nivea Sensitive, 2026-11-05)
+    "care-form": [("балзам", "балсам", "balzam", "balsam", "balm"), ("лосион", "losion", "lotion")],
     # 2026-10-27 merge review: B.U. Vibe vs One Love, Ekstrim Black Opium vs
     # Black Style, Tesori musk vs Ayurveda
     "scent-line": [("вајб", "vajb", "vibe"), ("сикрет", "sikret", "secret"), ("парадај", "paradaj", "paradise"),
@@ -258,6 +260,40 @@ def dimension_values(raw: str) -> frozenset[int]:
 _ZERO_SCOPE = ("kola", "cola", "pepsi", "sveps", "schwep", "fanta", "sprajt")
 
 
+# A gift set never shares a product with one of its parts: La Rive Brave set
+# (EDT + shower gel) vs the EDT alone, Nivea balm + deo vs the balm
+# (2026-11-05). What counts is an added item: "+ ГЕЛ", "/ШГ", "СО 2 ЧАШИ",
+# "+ПОДАРОК ФИЛЏАН". The bare word "СЕТ" says nothing either way: chains put
+# it on things that are always sets (manicure kits, hair-dye kits, Nivea gift
+# boxes) and leave it off the same product (74 wrong splits in the
+# 2026-11-05 review), so such a listing doesn't speak. Bonus packs ("+ 28 Г
+# ПОДАРОК") and multipacks ("3+1", "2*1.75Л") aren't sets.
+_SET_WORDS = ("set", "komplet", "gift", "podarok", "poklon")
+_PART = "|".join((
+    "гел", "gel", "део", "deo", "дез", "dez", "пена", "pena", "шампон", "sampon", "šampon", "балзам", "балсам", "balzam",
+    "balsam", "крем", "krem", "лосион", "losion", "асл", "asl", "едт", "edt", "торб", "torb", "несесер", "neseser",
+    "чаш", "cas", "čaš", "чaш", "филџан", "шољ", "шолј", "четк", "cetk", "паст", "past", "сапун", "sapun", "ролон", "rolon",
+    "шг", "sg", "šg"))
+_COUNT = r"(?:\d+\s*|две\s+|dve\s+|една\s+|edna\s+)?"
+# "/" only before shower gel (Zito's "ЕДТ/ШГ"): "ТОПЕН/КРЕМ СИР" is one cheese
+_SET_PLUS = re.compile(r"\+\s*" + _COUNT + r"(?:подарок\s+|podarok\s+)?(?:" + _PART + r")|/\s*(?:шг|sg|šg)(?![^\W\d_])", re.I)
+_BONUS = re.compile(r"\+?\s*\d+(?:[.,]\d+)?\s*(?:мл|ml|гр|г|gr|g|кг|kg|ком|kom)?\.?\s*(?:подарок|podarok|поклон|poklon|гратис|gratis)", re.I)
+_MULTIPACK = re.compile(r"\d+\s*[xXхХ*]\s*\d+|\d+\s*/\s*\d+|\d+\s*\+\s*\d+", re.I)
+# "УЗО МИНИ СО 1 ЧАША", "SO DVE ЧAШI", "СО ПОДАРОК ШОЉА"
+_SET_WITH = re.compile(r"(?<![^\W\d_])(?:со|so)\s+" + _COUNT + r"(?:подарок\s+|podarok\s+)?(?:чаш|cas|čaš|чaш|филџан|шољ|шолј|несесер|neseser|торб|torb)", re.I)
+
+
+def is_set(raw: str) -> bool | None:
+    """True: names an added item. False: a single product. None: says "СЕТ"
+    but no item, which can be either."""
+    stripped = _MULTIPACK.sub(" ", raw)
+    if _SET_PLUS.search(_BONUS.sub(" ", stripped)) or _SET_WITH.search(raw):
+        return True
+    if any(t == "set" or t.startswith(_SET_WORDS[1:]) for t in tokens(_BONUS.sub(" ", raw))):
+        return None
+    return False
+
+
 def _zero(toks: list[str]) -> bool:
     # prefix, not whole word: Vero glues the size on ("ЗЕРО1.25Л")
     return any(t.startswith("zero") for t in toks) and any(t.startswith(s) for t in toks for s in _ZERO_SCOPE)
@@ -285,6 +321,9 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
         out["shade"] = shade
     if any(t.startswith(s) for t in toks for s in _ZERO_SCOPE):
         out["soda"] = frozenset({1 if _zero(toks) else 0})
+    gift = is_set(raw)
+    if gift is not None:
+        out["set"] = frozenset({1 if gift else 0})
     for g, members in GROUPS.items():
         hit = frozenset(i for i, stems in enumerate(members) if any(_stem_match(t, s) for t in toks for s in stems))
         if hit:
@@ -304,8 +343,9 @@ def variant_members(raw: str) -> dict[str, frozenset[int]]:
 
 def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> list[str]:
     out = []
-    if "soda" in a and "soda" in b and a["soda"] != b["soda"]:
-        out.append("soda")
+    for g in ("soda", "set"):
+        if g in a and g in b and a[g] != b[g]:
+            out.append(g)
     for g in a.keys() & b.keys():
         if g == "percent":
             gap = _DAIRY_GAP if "dairy" in a and "dairy" in b else _PERCENT_GAP
@@ -314,6 +354,8 @@ def _conflicts(a: dict[str, frozenset[int]], b: dict[str, frozenset[int]]) -> li
         elif g in ("dimension", "shade"):
             if not a[g] & b[g]:
                 out.append(g)
+        elif g in ("soda", "set"):
+            continue
         elif a[g] - b[g] and b[g] - a[g]:
             out.append(g)
     return out
@@ -474,3 +516,209 @@ def is_maker_level(brand_names: Sequence[str | None], manufacturer_names: Sequen
     manufacturer's, compared after script folding."""
     norm = lambda ns: {re.sub(r"[^0-9a-z]", "", fold(n or "")) for n in ns} - {""}
     return bool(norm(brand_names) & norm(manufacturer_names))
+
+
+# --- Line words learned from the data (2026-11-05) --------------------------
+# The groups above are hand-written, so every new brand line slipped past
+# them: Dove Pear vs Fresh, STR8 Wild Beat vs Red Code, Rexona Cotton vs
+# Quantum, Bi-Ju Vibe vs Heartbeat, Essence shade 03 vs 08 were all merged
+# on 2026-11-04/05. The chains already tell us which words are variants: a
+# chain that lists one brand twice at one size lists two products, and the
+# words that tell those two listings apart are that brand's line words. Two
+# listings of the brand conflict when each names a line word the other
+# lacks and some chain lists those two words as separate products ("contrast"
+# pairs). Requiring the contrast keeps chain wording ("ТУШ ГЕЛ" vs "ГЕЛ ЗА
+# ТУШИРАЊЕ") out: no chain sells those side by side.
+_LINE_DROP = re.compile(
+    r"\(?\s*КРАТОК\s+РОК\s*\)?|\(.*?\)|\d+(?:[.,]\d+)?\s*%|\d+[.,]\d+|\d+\s*/\s*\d+|\d+(?:[.,]\d+)?\s*[xXхХ*]\s*\d+(?:[.,]\d+)?"
+    r"|\d+(?:[.,]\d+)?\s*(?:мл|ml|лит|лт|л|l|гр|г|gr|g|кг|kg|ком|kom|пар|par|см|cm|мм|mm|cc|сс)(?![a-zа-ш])\.?", re.I)
+# chain wording, gender (the "gender" group handles it), product types and
+# promo words: never a line, however chains word them
+_LINE_STOP = frozenset(fold(w) for w in (
+    "за", "со", "од", "на", "во", "и", "или", "без", "sa", "za", "so", "od", "na", "vo", "i",
+    "део", "деo", "deo", "дезодоранс", "dezodorans", "антиперспирант", "спреј", "sprej", "spray",
+    "мажи", "маж", "машки", "машка", "мен", "men", "man", "жени", "жена", "женски", "женска", "women", "woman", "lady",
+    "едт", "edt", "едп", "edp", "тоалетна", "toaletna", "вода", "voda", "парфем", "парфемска",
+    "ново", "нов", "нова", "new", "пак", "пакет", "акција", "akcija", "гратис", "gratis", "попуст", "мини",
+    "сет", "set", "подарок", "podarok", "поклон", "бонбониера", "бомбониера", "бонбони",
+    # what the product is, which chains word freely (2026-11-05 review: БОЈА
+    # vs КОСА, СОК vs НЕКТАР, ГЕЛ vs САДОВИ were wrong splits)
+    "коса", "kosa", "боја", "boja", "фарба", "farba", "farbi", "сок", "sok", "пијалок", "pijalok", "напиток",
+    "чај", "caj", "филтер", "filter", "вино", "vino", "ликер", "liker", "ракија", "rakija", "виски", "viski",
+    "паста", "pasta", "заби", "zabi", "храна", "hrana", "детергент", "deterdzent", "детерџент", "садови", "sadovi",
+    "средство", "sredstvo", "производ", "светлина", "svetlina", "тацна", "tacna", "салама", "salama",
+    "сос", "sos", "мајонез", "majonez", "преливот", "прелив", "preliv", "мачки", "кучиња", "кучe",
+))
+# one word, chains' spellings (ПАУЕР/ПОВЕР, КЕАР/КЕР) and synonyms (УСТА/УСНИ,
+# ФАРБА/БОЈА, СТАПЧЕ/СТИК, НЕКТАР/СОК, ЛОСИОН/МЛЕКО for body care)
+_LINE_SYN = {fold(a): fold(b) for a, b in (
+    ("повер", "пауер"), ("павер", "пауер"), ("power", "пауер"), ("кер", "кеар"), ("care", "кеар"), ("kare", "кеар"),
+    ("уста", "усни"), ("стапче", "стик"), ("стапчиња", "стик"), ("stick", "стик"), ("нектар", "сок"),
+    ("лосион", "млеко"), ("milk", "млеко"), ("хани", "мед"), ("honey", "мед"), ("кокошкина", "пилешка"),
+    ("кокошја", "пилешка"), ("кокошји", "пилешки"), ("секојдневни", "дневни"), ("секојд", "дневни"),
+    ("ноисет", "лешник"), ("сечени", "сечен"), ("слајс", "сечен"), ("шише", "стакло"), ("стак", "стакло"),
+)}
+
+
+def _words(raw: str) -> list[str]:
+    # tokens with digits split off letters: "2ЧАШИ" is "2" + "чаши"; a number
+    # glued to one letter is a code ("В25" Glade season, "Н4" shade: the
+    # shade group handles dyes), not a line number
+    out = []
+    for t in tokens(raw):
+        parts = re.findall(r"\d+|[a-z]+", t)
+        if len(parts) == 2 and len(parts[0]) == 1 and parts[1].isdigit():
+            continue
+        out.extend(_LINE_SYN.get(w, w) for w in parts)
+    return out
+
+
+def line_tokens(raw: str, brand_names: Sequence[str | None] = ()) -> frozenset[str]:
+    """The words of a listing that could name its line: sizes, percents,
+    promo words, the brand's own words and stop words dropped; numbers of up
+    to 3 digits kept (shades "03", models "PCM 301")."""
+    brand = {t for n in brand_names for t in tokens(n or "")}
+    out = set()
+    for t in _words(_LINE_DROP.sub(" ", raw)):
+        if t in _LINE_STOP or t in brand or any(len(b) >= 4 and same_word(t, b) for b in brand):
+            continue
+        if t.isdigit():
+            if len(t) <= 3:
+                out.add(t.lstrip("0") or "0")
+        elif len(t) >= 3:
+            out.add(t)
+    return frozenset(out)
+
+
+def _latin_fold(t: str) -> str:
+    # Zegin and dm write brand lines in Latin: QUANTUM, COTTON
+    for a, b in (("qu", "kv"), ("ck", "k"), ("th", "t"), ("ph", "f"), ("tt", "t"), ("y", "i")):
+        t = t.replace(a, b)
+    return t
+
+
+def same_word(a: str, b: str) -> bool:
+    """Two spellings of one word across chains: equal, an abbreviation
+    ("сенз." for "сензитив"), or one or two typos ("инвизибал"/"инвизибл")."""
+    if a == b:
+        return True
+    if a.isdigit() or b.isdigit():
+        return False
+    a, b = _latin_fold(a), _latin_fold(b)
+    if a == b:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    # "реф." for "рефил", "туш" beside "туширање"
+    if len(short) >= 3 and long_.startswith(short):
+        return True
+    # adjective endings: бела/бело/бели, млечна/млечно
+    if len(short) >= 4 and len(long_) - len(short) <= 1 and short[:-1] == long_[:len(short) - 1]:
+        return True
+    if len(short) >= 5:
+        from rapidfuzz import fuzz
+        from rapidfuzz.distance import OSA
+        # dm's "улитмејт репеар" for Gliss "ултимате рипер", "протекшн"/"протект"
+        return (OSA.distance(a, b) <= (2 if len(short) >= 8 else 1) or a[:5] == b[:5]
+                or fuzz.ratio(a, b) >= 75)
+    return False
+
+
+@dataclass
+class LineIndex:
+    """One brand family's learned line words: `words` every word that took
+    part in a contrast, `contrast` the pairs sold apart at two or more chains
+    (shade and model numbers at one: chains rarely stock the same shades)."""
+    words: frozenset[str] = frozenset()
+    contrast: frozenset[frozenset[str]] = frozenset()
+    _memo: dict[str, str | None] = field(default_factory=dict, repr=False, compare=False)
+
+    def canonical(self, t: str) -> str | None:
+        if t in self.words:
+            return t
+        if t not in self._memo:
+            # a 3-letter abbreviation is too loose to name a line ("сок" is not "соката")
+            self._memo[t] = None if len(t) < 4 or t.isdigit() else next(
+                (w for w in self.words if len(w) >= 4 and same_word(t, w)), None)
+        return self._memo[t]
+
+
+def learn_lines(sibling_groups: Sequence[tuple[str, Sequence[frozenset[str]]]]) -> LineIndex:
+    """`sibling_groups`: (chain, line tokens of one family's listings), one
+    group per (chain, size). Two listings of a group that are the same words
+    but one or two each (Dove deo КРУША / ФРЕШ, Rexona КВАНТУМ / КОТОН) are
+    two versions of one thing: each word one has is contrasted with each the
+    other has.
+    A contrast seen at one chain only can be that chain's wording, so it
+    counts from two chains up, except numbers (shade 03 vs 08)."""
+    seen: dict[frozenset[str], set[str]] = defaultdict(set)
+    bare: set[frozenset[str]] = set()  # seen only between listings sharing no word
+    for chain, group in sibling_groups:
+        uniq = list(set(group))
+        if len(uniq) < 2:
+            continue
+        for i, p in enumerate(uniq):
+            for q in uniq[i + 1:]:
+                only_p, only_q = p - q, q - p
+                if not only_p or not only_q:
+                    continue  # one is just a longer wording of the other
+                # one word each ("ДЕО СПРЕЈ РЕКСОНА КВАНТУМ" / "КОТОН"), or two
+                # with something shared; anything wider is two unrelated products
+                if len(only_p) > 2 or len(only_q) > 2 or len(p & q) < max(len(only_p), len(only_q)) - 1:
+                    continue
+                for x in only_p:
+                    for y in only_q:
+                        if not same_word(x, y):
+                            k = frozenset((x, y))
+                            if k not in seen and not (p & q):
+                                bare.add(k)
+                            elif p & q:
+                                bare.discard(k)
+                            seen[k].add(chain)
+    # a pair seen only as the whole difference of two bare listings
+    # ("СОК ФАНТА" / "ФАНТА ПЕТ") is often wording: three chains for those
+    contrast = frozenset(k for k, chains in seen.items()
+                         if len(chains) >= (3 if k in bare else 2) or all(w.isdigit() for w in k))
+    return LineIndex(frozenset(w for k in contrast for w in k), contrast)
+
+
+def _line_words(toks: frozenset[str], index: LineIndex) -> dict[str, str]:
+    """token -> its learned line word, for the tokens that are one."""
+    out = {}
+    for t in toks:
+        w = index.canonical(t)
+        if w is not None:
+            out[t] = w
+    return out
+
+
+def line_conflict(a_raw: str, b_raw: str, index: LineIndex | None, brand_names: Sequence[str | None] = ()) -> bool:
+    """True when each listing names a line word the other doesn't, and some
+    chain sold those two words as separate products."""
+    if index is None or not index.contrast:
+        return False
+    ta, tb = line_tokens(a_raw, brand_names), line_tokens(b_raw, brand_names)
+    wa, wb = _line_words(ta, index), _line_words(tb, index)
+    all_a, all_b = set(_words(a_raw)), set(_words(b_raw))
+    only_a = {w for t, w in wa.items() if not any(same_word(t, u) for u in all_b)}
+    only_b = {w for t, w in wb.items() if not any(same_word(t, u) for u in all_a)}
+    return any(frozenset((x, y)) in index.contrast for x in only_a for y in only_b)
+
+
+def missing_line(raw: str, others: Sequence[str], index: LineIndex | None, brand_names: Sequence[str | None] = ()) -> bool:
+    """A listing that names no line word at all ("ДЕО РЕКСОНА ЗА МАЖИ 150МЛ")
+    joining listings that all name the same line word (КВАНТУМ): it can't say
+    it's that line. Only this narrow case: a plain listing beside listings
+    that just word the product more fully (Jameson 0.7 vs "ИРСКО ВИСКИ") is
+    the usual chain habit, so the shared word must be a line word that some
+    chain sold apart from another."""
+    if index is None or not index.contrast or not others:
+        return False
+    if _line_words(line_tokens(raw, brand_names), index):
+        return False
+    shared = None
+    for o in others:
+        ws = set(_line_words(line_tokens(o, brand_names), index).values())
+        shared = ws if shared is None else shared & ws
+        if not shared:
+            return False
+    return True

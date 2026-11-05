@@ -228,13 +228,55 @@ def _extract_table_rows(image_bytes: bytes) -> list[dict]:
     return out
 
 
+_PRICE_OK_RE = re.compile(r"\d")
+
+
+def _reading_quality(cells: dict) -> tuple:
+    """Which of two OCR readings of one row to keep: a real price, then a
+    name with fewer stray characters, then the longer name."""
+    name = cells.get("name", "")
+    junk = sum(1 for ch in name if not (ch.isalnum() or ch in " .,/-%&+'"))
+    return (_num(cells.get("price", "")) is not None, -junk, len(name))
+
+
+def dedupe_rows(rows: list[dict]) -> list[dict]:
+    """dm.mk's own table lists every product twice, on consecutive lines
+    (2026-11-05: 85 rows, 43 SKUs on one page), and OCR reads the two copies
+    differently ("ЏОАНА"/"ЈОАНА", "85 ден."/"Во ден."), so each copy became a
+    listing of its own. Keep one row per SKU (the best reading). A row whose
+    SKU OCR missed (category and code glued into the name, "КОСА П16а479-"
+    ЏОАНА ...") goes only when its name repeats a kept row's, so a product
+    listed once with an unreadable code stays."""
+    from rapidfuzz import fuzz
+    by_sku: dict[str, dict] = {}
+    order: list = []
+    no_sku: list[dict] = []
+    for cells in rows:
+        sku = cells.get("sku")
+        if not sku:
+            no_sku.append(cells)
+            continue
+        if sku not in by_sku:
+            order.append(sku)
+            by_sku[sku] = cells
+        elif _reading_quality(cells) > _reading_quality(by_sku[sku]):
+            by_sku[sku] = cells
+    kept = [by_sku[k] for k in order]
+    names = [_clean(c["name"]) for c in kept]
+    for cells in no_sku:
+        name = _clean(cells["name"])
+        if not any(fuzz.partial_ratio(n, name) >= 90 for n in names if n):
+            kept.append(cells)
+    return kept
+
+
 def parse(image_bytes: bytes) -> tuple[list[dict], int]:
     """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
     docstring for what this reports and why. `unavailable_count` is
     always 0 here — see module docstring for why this parser doesn't gate
     on the availability column."""
     rows = []
-    for cells in _extract_table_rows(image_bytes):
+    for cells in dedupe_rows(_extract_table_rows(image_bytes)):
         name = _clean(cells["name"])
         price = _num(cells["price"])
         if not name or price is None:
@@ -256,6 +298,10 @@ def parse(image_bytes: bytes) -> tuple[list[dict], int]:
                 "promo_start": None,  # not exposed by this source (see adapters/dm_mk.py)
                 "promo_end": None,
                 "in_stock": True,
+                # dm.mk's own article number: local (not dm.hr's), but stable
+                # across OCR misreadings of the name; it is OCR'd too, so a
+                # code another listing holds is left off (insert_silver_product)
+                "chain_sku": cells.get("sku"),
             }
         )
     return rows, 0
