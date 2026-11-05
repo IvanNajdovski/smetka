@@ -395,3 +395,67 @@ def test_recheck_2026_10_30_variants(a, b, conflict):
 def test_day_cream_for_normal_skin_is_one_product():
     assert not vg.variant_conflict("БИОТЕН ДНЕВНА КРЕМА X-CELL КОМБИНИРАНА КОЖА 50МЛ",
                                    "КРЕМ БИОТЕН ХИДРО СЕЛ ЗА НОРМАЛНА И КОМБИНИРАНА КОЖА 50МЛ")
+
+
+@pytest.mark.parametrize("a,b,conflict", [
+    # 2026-11-05: a gift set is not one of its parts
+    ("СЕТ ЛА РИВ БРЕИВ МЕН ЕДТ/ШГ", "LA RIVE BRAVE MEN eau de toalete", True),
+    ("BALZAM NIVEA AШ 100ML SENZ.+DEO 550809", "БАЛЗАМ А/Ш НИВЕА СЕНЗИТИВ 100МЛ", True),
+    ("ЛА РИВЕ СЕТ БРЕИВ МЕН + ГЕЛ ЗА ТУШИРАЊЕ", "LA RIVE M BRAVE GIFT SET 100ML EDP+Ш.G", False),
+    ("СЕТ УЗО МИНИ 0.7Л СО 1 ЧАША", "УЗО МИНИ СО 1 ЧАША 40% 0.7Л", False),
+    ("КАФЕ ГРАНД ГОЛД 2X200ГР СО ПОДАРОК ШОЉА СО ТАЦНА", "СЕТ ГРАНД КАФЕ ГОЛД 2 Х 200 Г + ПОДАРОК ФИЛЏАН", False),
+    # bonus packs and multipacks are not gift sets
+    ("СЕТ ПОДРАВКА ПАШТЕТА ПИЛЕШКА 95ГР 3+1 ГРАТИС", "ПОДРАВКА ПИЛЕШКА ПАШТЕТА 95ГР 3+1ПОДАРОК", False),
+    ("СЕТ СОК ФАНТА 2*1.75л", "ФАНТА ОРАНЖ 2Х1,75Л ПЕТ", False),
+    ("РЕКСОНА ДЕО АКТИВ ПРО.+ИНВИЗИБЛ 150МЛ", "DEZODORANS REKSONA 150ML AKT.PROT.INVIZ", False),
+    # after-shave balm vs lotion
+    ("НИВЕА МЕН ЛОСИОН ПОСЛЕ БРИЧЕЊЕ СЕНЗИТИВ 100МЛ", "НИВЕА МЕН БАЛСАМ ПОСЛЕ БРИЧЕЊЕ СЕНЗИТИВ 100МЛ", True),
+])
+def test_sets_and_care_forms_2026_11_05(a, b, conflict):
+    assert vg.variant_conflict(a, b) is conflict
+
+
+@pytest.mark.parametrize("a,b,same", [
+    ("bela", "belo", True), ("ref", "refil", True), ("tus", "tusirane", True), ("invizibl", "invizibal", True),
+    ("kvantum", "quantum", True), ("protekt", "proteksn", True), ("krusa", "fres", False), ("3", "8", False),
+    ("red", "rebrast", False),
+])
+def test_same_word(a, b, same):
+    assert vg.same_word(a, b) is same
+
+
+# Line words learned from one chain's siblings (2026-11-05): Vero and
+# Montenegro both sell Dove deo 150 ml as КРУША and ФРЕШ, so a Pear listing
+# at another chain is never the Fresh product; chain wording is no line.
+_DOVE = [(chain, [vg.line_tokens(r, ("Дав", "DOVE")) for r in raws]) for chain, raws in (
+    ("vero", ["ДЕО СПРЕЈ ДОВЕ КРУША АДВАНС 150МЛ", "ДЕО СПРЕЈ ДОВЕ ФРЕШ АДВАНС 150МЛ", "ДЕО СПРЕЈ ДОВЕ КАЛИНКА АДВАНС 150МЛ"]),
+    ("montenegro", ["ДОВЕ ДЕО АДВАНС КРУША 150МЛ", "ДОВЕ ДЕО АДВАНС ФРЕШ 150МЛ", "ДОВЕ ДЕО АДВАНС КАЛИНКА 150МЛ."]),
+    ("ramstore", ["ДОВЕ ДЕО АДВАНС ФРЕШ 150МЛ", "ДОВЕ ГЕЛ ЗА ТУШИРАЊЕ ФРЕШ 150МЛ", "ДОВЕ ТУШ ГЕЛ ФРЕШ 150МЛ"]),
+)]
+
+
+@pytest.mark.parametrize("a,b,conflict", [
+    ("DEZODORANS DOVE 150ML ADVANS KRUШA", "ДОВЕ ДЕО АДВАНС БЈУТИ ФРЕШ 150МЛ", True),
+    ("DEZODORANS DOVE 150ML ADVANS KRUШA", "ДЕО ДОВЕ ж 150мл КРУША", False),
+    ("ДЕО СПРЕЈ ДОВЕ КРУША АДВАНС 150МЛ", "DEZODORANS DOVE 150ML ADVANS FREШ", True),
+    # learned at one chain only: chain wording, not a line
+    ("ДОВЕ ГЕЛ ЗА ТУШИРАЊЕ ФРЕШ 150МЛ", "ДОВЕ ТУШ ГЕЛ ФРЕШ 150МЛ", False),
+])
+def test_learned_line_conflict(a, b, conflict):
+    index = vg.learn_lines(_DOVE)
+    assert vg.line_conflict(a, b, index, ("Дав", "DOVE")) is conflict
+
+
+def test_shade_numbers_learned_at_one_chain():
+    raws = ["ЕСЕНСЕ ХИДРАКИС СЈАЈ ЗА УСНИ МАСЛО 03", "ЕСЕНСЕ ХИДРАКИС СЈАЈ ЗА УСНИ МАСЛО 08"]
+    index = vg.learn_lines([("ramstore", [vg.line_tokens(r, ("Есенс",)) for r in raws])])
+    assert vg.line_conflict("ЕСЕНС МАСЛО ЗА УСНИ ХИДРА КИС 08", raws[0], index, ("Есенс",))
+    assert not vg.line_conflict("ЕСЕНС МАСЛО ЗА УСНИ ХИДРА КИС 08", raws[1], index, ("Есенс",))
+
+
+def test_missing_line_only_beside_one_shared_line():
+    raws = ["ДЕО СПРЕЈ РЕКСОНА КВАНТУМ 150МЛ", "ДЕО СПРЕЈ РЕКСОНА КОТОН 150МЛ"]
+    groups = [(c, [vg.line_tokens(r, ("Рексона",)) for r in raws]) for c in ("vero", "ramstore", "spar")]
+    index = vg.learn_lines(groups)
+    assert vg.missing_line("ДЕО РЕКСОНА ЗА МАЖИ 150МЛ", ["РЕКСОНА ДЕО КВАНТУМ 150МЛ", "DEZODORANS REKSONA 150ML KVANTUM"], index, ("Рексона",))
+    assert not vg.missing_line("ДЕО РЕКСОНА ЗА МАЖИ 150МЛ", ["РЕКСОНА ДЕО КВАНТУМ 150МЛ", "РЕКСОНА ДЕО 150МЛ"], index, ("Рексона",))

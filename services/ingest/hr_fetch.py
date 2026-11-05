@@ -39,8 +39,9 @@ dm.hr's own page (`dm.hr/novo/promocije/nove-oznake-cijena-i-vazeci-cjenik-
 u-dm-u-2906632`) is a pure client-side SPA shell — confirmed live the raw
 HTTP response has zero price-list content, and a captured network trace
 during page load showed no XHR/API call carrying the link either (only
-static asset requests) — so unlike Konzum/Lidl, the daily blob URL/hash
-CANNOT currently be discovered by plain httpx+BeautifulSoup. This file
+static asset requests). The CMS behind it does serve the article as plain
+content (`?json`, found 2026-11-05), links included: `dm_discover()` takes
+the highest-numbered "cijenik-N" from it. This file
 takes it as a `--dm-url` override instead of auto-discovering it; fixing
 that for real automation needs either a headless browser (a new class of
 dependency this codebase has avoided everywhere else) or reverse-engineering
@@ -60,6 +61,7 @@ parse_hr.py). Re-running skips files already downloaded.
 Run:
     uv run hr_fetch.py                          # konzum + lidl_hr, today
     uv run hr_fetch.py --chains konzum           # just one chain
+    uv run hr_fetch.py --chains dm_hr           # dm.hr's newest list, found via its CMS
     uv run hr_fetch.py --dm-url "https://content.services.dmtech.com/.../data.xlsx"
 """
 
@@ -189,15 +191,36 @@ def lidl_run(client: httpx.Client, only_date: date | None) -> dict:
     return entry
 
 
+# dm.hr's page is a client-rendered SPA, but the CMS behind it serves the
+# same article as plain content (found 2026-11-05): its links to the
+# numbered price lists ("vlada-oznacavanje-cijena-cijenik-540-data.xlsx")
+# are in the response; the highest number is the current one
+DM_CMS = ("https://content.services.dmtech.com/rootpage-dm-shop-hr-hr/novo/promocije/"
+          "nove-oznake-cijena-i-vazeci-cjenik-u-dm-u-2906632?json")
+_DM_BLOB = re.compile(r"resource/blob/\d+/[0-9a-f]+/[^\"\s]*?cijenik-(\d+)-data\.xlsx")
+
+
+def dm_discover(client: httpx.Client) -> str | None:
+    text = fetch(client, DM_CMS).decode("utf-8", "replace")
+    found = {m.group(0): int(m.group(1)) for m in _DM_BLOB.finditer(text)}
+    if not found:
+        return None
+    return "https://content.services.dmtech.com/rootpage-dm-shop-hr-hr/" + max(found, key=found.get)
+
+
 def dm_run(client: httpx.Client, dm_url: str | None) -> dict:
-    """See module docstring — dm.hr's page is a pure client-rendered SPA,
-    no plain-httpx discovery path found yet. dm_url must be supplied
-    (found by hand: open the article page in a real browser, read the
-    "Preuzimanje: Važeći cjenik..." link's href)."""
+    """dm.hr's one national XLSX: `dm_url` if given, else the newest one
+    the CMS lists (dm_discover)."""
     entry: dict = {"files": [], "errors": []}
     if not dm_url:
-        entry["errors"].append("no --dm-url supplied — see module docstring, discovery not automated yet")
-        return entry
+        try:
+            dm_url = dm_discover(client)
+        except Exception as e:  # noqa: BLE001
+            entry["errors"].append({"url": DM_CMS, "error": str(e)})
+            return entry
+        if not dm_url:
+            entry["errors"].append("dm.hr CMS listed no price list")
+            return entry
     try:
         content = fetch(client, dm_url)
         filename = unquote(dm_url.rsplit("/", 1)[-1])
@@ -215,7 +238,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--chains", help="comma-separated subset of: konzum,lidl_hr,dm_hr")
     parser.add_argument("--date", help="YYYY-MM-DD, defaults to today (konzum/lidl_hr only)")
-    parser.add_argument("--dm-url", help="today's dm.hr XLSX blob URL, found by hand — see docstring")
+    parser.add_argument("--dm-url", help="a dm.hr XLSX blob URL; default: the newest the CMS lists (dm_discover)")
     args = parser.parse_args()
 
     only_date = date.fromisoformat(args.date) if args.date else TODAY

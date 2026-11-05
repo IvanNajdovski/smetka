@@ -508,10 +508,81 @@ _BRAND_FAMILY: dict[str, str] = {}
 _BRAND_NAMES: dict[str, tuple[str, ...]] = {}
 # brand ids whose name is their manufacturer's (see variant_guard.brands_conflict)
 _MAKER_LEVEL: set[str] = set()
+# brand id -> its manufacturer's names, dropped from line words ("ЛОРЕАЛ ЕЛСЕВ")
+_MAKER_NAMES: dict[str, tuple[str, ...]] = {}
 # store brand id -> its chain id: sold at that chain only, so a gold product
 # holding one never takes another chain's listing (2026-10-10: Spar's DE LUKS
 # banichki had joined Ramstore's own "ДЕ ЛУКС", Vero's "МУСАКА ВЕРО" Ramstore's)
 _STORE_BRAND: dict[str, str] = {}
+
+
+# brand family -> line words learned from the family's own listings
+# (variant_guard.learn_lines): the words one chain uses to tell two of the
+# family's same-size listings apart
+_LINES: dict[str, variant_guard.LineIndex] = {}
+
+
+def load_lines(conn) -> None:
+    """Learn each brand family's line words from same-chain, same-size
+    siblings (variant_guard, 2026-11-05)."""
+    _LINES.clear()
+    groups: dict[str, dict[tuple, list[frozenset[str]]]] = defaultdict(lambda: defaultdict(list))
+    for bid, chain, raw, ut, sv, su, ps in conn.execute(
+            """select brand_id::text, chain_id::text, raw_string, unit_type, size_value, size_unit, package_size
+               from silver_products where brand_id is not null"""):
+        key = (chain, ut, float(sv) if sv is not None else None, su, ps)
+        groups[_family(bid)][key].append(variant_guard.line_tokens(raw, _brand_words(_Brand(bid))))
+    for fam, by_key in groups.items():
+        index = variant_guard.learn_lines([(key[0], toks) for key, toks in by_key.items()])
+        if index.contrast:
+            _LINES[fam] = index
+
+
+@dataclass
+class _Brand:
+    brand_id: str
+
+
+def _line_index(*items: "SilverItem") -> variant_guard.LineIndex | None:
+    fam = next((_family(i.brand_id) for i in items if i.brand_id), None)
+    return _LINES.get(fam) if fam else None
+
+
+def _brand_words(*items: "SilverItem") -> tuple[str, ...]:
+    """The brand's own words, dropped from line words: canonical names, the
+    maker's names, and one-word aliases (Spar's "SAJOS" for Сиосс). Longer
+    aliases stay out: they hold line names too ("Red Kod" for STR8)."""
+    out = []
+    for i in items:
+        if not i.brand_id:
+            continue
+        names = _BRAND_NAMES.get(i.brand_id, ())
+        out.extend(names[:2])
+        out.extend(n for n in names[2:] if n and len(variant_guard.tokens(n)) == 1)
+        out.extend(_MAKER_NAMES.get(i.brand_id, ()))
+    return tuple(out)
+
+
+def _lines_conflict(a: "SilverItem", b: "SilverItem") -> bool:
+    return variant_guard.line_conflict(a.raw_string, b.raw_string, _line_index(a, b), _brand_words(a, b))
+
+
+def _missing_line(item: "SilverItem", others: list["SilverItem"]) -> bool:
+    return variant_guard.missing_line(item.raw_string, [o.raw_string for o in others if o.brand_id],
+                                      _line_index(item, *others), _brand_words(item, *others))
+
+
+def _split_lines(items: list["SilverItem"]) -> list[list["SilverItem"]]:
+    """Split on learned line words (Dove Pear vs Fresh), most-specific
+    listings first so a plain one doesn't seed a group."""
+    groups: list[list[SilverItem]] = []
+    for item in sorted(items, key=lambda i: -len(variant_guard.line_tokens(i.raw_string, _brand_words(i)))):
+        home = next((g for g in groups if not any(_lines_conflict(m, item) for m in g)), None)
+        if home is None:
+            groups.append([item])
+        else:
+            home.append(item)
+    return groups
 
 
 # category id -> its department (main category). multi-chain-merge blocks on
@@ -539,6 +610,7 @@ def load_brand_families(conn) -> None:
     _BRAND_NAMES.clear()
     _MAKER_LEVEL.clear()
     _STORE_BRAND.clear()
+    _MAKER_NAMES.clear()
     for bid, chain in conn.execute("select id::text, private_label_chain_id::text from brands where private_label_chain_id is not null"):
         _STORE_BRAND[bid] = chain
     for bid, fam, names, maker_names in conn.execute(
@@ -550,11 +622,13 @@ def load_brand_families(conn) -> None:
     ):
         _BRAND_FAMILY[bid] = fam
         _BRAND_NAMES[bid] = tuple(names)
+        _MAKER_NAMES[bid] = tuple(maker_names)
         if variant_guard.is_maker_level(names[:2], maker_names):
             _MAKER_LEVEL.add(bid)
     _CHAIN_NAME.clear()
     for cid, name in conn.execute("select id::text, name from chains"):
         _CHAIN_NAME[cid] = name
+    load_lines(conn)
 
 
 # chain id -> name, shown to the model beside each listing
@@ -636,7 +710,8 @@ def _split_cross_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
         parts = [[i for i in items if i.chain_id == own], [i for i in items if i.chain_id != own]]
         return [g for part in parts for g in _split_cross_chain(part)]
     idx = variant_guard.split_cross_chain([_listing(i) for i in items])
-    return [[items[k] for k in grp] for grp in idx]
+    out = [part for grp in idx for part in _split_lines([items[k] for k in grp])]
+    return sorted(out, key=lambda g: (-len({i.chain_id for i in g}), -len(g)))
 
 
 def _agreed_brand_id(items: list[SilverItem]) -> str | None:
@@ -847,14 +922,14 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     with conn.cursor() as cur:
         cur.execute(
             """select s.unit_type, s.package_size, s.size_value, s.size_unit, s.brand_id::text,
-                      s.chain_id::text, s.raw_string
+                      s.chain_id::text, s.raw_string, s.category_id::text
                from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
                where l.gold_product_id = %s""",
             (gold_id,),
         )
-        members = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id="", unit_type=ut, size_value=sv,
+        members = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id=cat or "", unit_type=ut, size_value=sv,
                               size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="")
-                   for ut, ps, sv, su, b, ch, raw in cur.fetchall()]
+                   for ut, ps, sv, su, b, ch, raw, cat in cur.fetchall()]
     # a chain already in the product only joins again with the same listing
     if any(m.chain_id == i.chain_id and not _same_listing(m.raw_string, i.raw_string) for m in members for i in items):
         return False
@@ -864,6 +939,19 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     if len(families) > 1:
         return False
     if _store_brand_conflict([*members, *items]):
+        return False
+    # one department: Samurai straws had taken a Gillette razor (2026-11-05);
+    # multi-chain-merge blocks on it, the sync path didn't check it
+    if not _DEPARTMENT:
+        load_departments(conn)
+    depts = {_department(i.category_id) for i in (*members, *items) if i.category_id}
+    if len(depts) > 1:
+        return False
+    # learned brand lines, and a listing naming no line joining a product
+    # whose listings do (variant_guard.line_conflict / names_no_line)
+    if any(_lines_conflict(m, i) for m in members for i in items):
+        return False
+    if any(_missing_line(i, members) for i in items):
         return False
     # across chains: two brands neither listing names, and conflicting variant
     # words (грашок vs грав), are different products (variant_guard)
@@ -1372,6 +1460,8 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
                 "update silver_products_gold_product set gold_product_id = %s where gold_product_id = %s",
                 (keep_id, merge_id),
             )
+            # barcodes follow their product (gold_product_barcodes, 2026-11-05)
+            cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
             cur.execute("delete from gold_products where id = %s", (merge_id,))
         n += 1
     if n:
@@ -1691,16 +1781,19 @@ def record_rejected_pair(conn, a: str, b: str) -> None:
         conn.execute("insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id) values (%s, %s)", (cid, g))
 
 
-def recheck_merges(conn, apply: bool = False) -> list[dict]:
+def recheck_merges(conn, apply: bool = False, only: dict[str, dict] | None = None) -> list[dict]:
     """Retro-check of existing multi-chain gold products against the
     cross-chain rules (brand lines, variant words): listings that fail are
     split into their own gold products, each split recorded as a rejected
-    pair. Skips what a person approved — approved merge candidates and
-    gold products marked ok in quality_reviews — same as
-    split_bad_gold_groups.py. Returns the plan/log; commits only on apply."""
+    pair. Skips what a person approved — approved merge candidates and gold
+    products marked ok in quality_reviews — and never moves a manual link
+    (a person's, or a barcode-confirmed one) out of its product. `only`: gold id -> the plan a
+    person reviewed ({"keep": [...], "split": [{"listings": [...]}]}); just
+    those are split, and only while today's plan still matches the reviewed
+    one. Returns the plan/log; commits only on apply."""
     rows = conn.execute(
         """select l.gold_product_id::text, s.id::text, s.chain_id::text, s.raw_string, s.brand_id::text,
-                  s.unit_type, s.size_value, s.size_unit, s.package_size, ch.name, s.canonical_name
+                  s.unit_type, s.size_value, s.size_unit, s.package_size, ch.name, s.canonical_name, l.source
            from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
            join chains ch on ch.id = s.chain_id
            where l.gold_product_id in (select l2.gold_product_id from silver_products_gold_product l2
@@ -1716,12 +1809,24 @@ def recheck_merges(conn, apply: bool = False) -> list[dict]:
     load_brand_families(conn)
     log: list[dict] = []
     for gold_id, ms in by_gold.items():
+        if only is not None and gold_id not in only:
+            continue
         items = [SilverItem(id=m[1], chain_id=m[2], raw_string=m[3], category_id="", unit_type=m[5], size_value=m[6],
                             size_unit=m[7], package_size=m[8], brand_id=m[4], brand_raw=None, sale_type="") for m in ms]
         parts = _split_cross_chain(items)
         if len(parts) < 2:
             continue
+        # a link a person set, or one its barcode confirms, never moves out
+        manual = {m[1] for m in ms if m[11] == "manual"}
+        if any(i.id in manual for part in parts[1:] for i in part):
+            continue
         chain_name = {m[1]: m[9] for m in ms}
+        if only is not None:
+            seen = (sorted(f"{chain_name[i.id]}: {i.raw_string}" for i in parts[0]),
+                    sorted(sorted(f"{chain_name[i.id]}: {i.raw_string}" for i in p) for p in parts[1:]))
+            want = (sorted(only[gold_id]["keep"]), sorted(sorted(p["listings"]) for p in only[gold_id]["split"]))
+            if seen != want:
+                continue  # the listings changed since the review
         entry = {"gold_product_id": gold_id, "keep": [f"{chain_name[i.id]}: {i.raw_string}" for i in parts[0]], "split": []}
         for part in parts[1:]:
             new_id = None

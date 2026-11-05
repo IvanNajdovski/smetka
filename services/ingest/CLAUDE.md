@@ -202,8 +202,9 @@ to MK data, by design.
   leading `'`, `'--` means no value, read by column position). Brand and
   barcode are on almost every row. Every comma in HR numbers is a decimal.
   Lidl "sort." rows repeat one sku+barcode, so `_dedupe()` keeps the last per
-  identity. **dm.hr's URL can't be discovered** (client-side SPA): pass it
-  with `--dm-url`. That's the blocker to scheduling HR.
+  identity. dm.hr's page is a client-side SPA, but its CMS serves the
+  article with the price-list links (`hr_fetch.dm_discover()`, newest
+  "cijenik-N"); `--dm-url` still overrides. HR isn't scheduled yet.
 
 ## LLM providers (`llm_match.py`)
 
@@ -526,6 +527,41 @@ Every merge goes through deterministic guards, whatever the model said:
   brands of one family conflict unless one listing names the other, with
   maker-named brands exempt). Add a variant member only for a real
   conflicting pair, and run `tests/test_variant_guard.py`.
+- **Learned brand lines** (`variant_guard.learn_lines`, loaded per run by
+  `load_lines()`, ~12 s): a chain listing one brand family twice at one
+  size, the two listings differing by a word or two each, sells two
+  products, so those words are the family's line words (Dove КРУША / ФРЕШ,
+  STR8 ВАЈЛД БИТ / РЕД КОД, Essence shade 03 / 08). Two listings conflict
+  when each names a line word the other lacks and that pair was sold apart
+  at 2+ chains (3+ when the two listings shared no other word; numbers at
+  one). Chain wording never conflicts because no chain sells "ТУШ ГЕЛ" and
+  "ГЕЛ ЗА ТУШИРАЊЕ" side by side; `same_word()` folds spellings, word
+  endings (бела/бело) and abbreviations. `_fits_existing()` also refuses a
+  listing naming no line beside listings that all share one ("ДЕО РЕКСОНА ЗА
+  МАЖИ" beside КВАНТУМ), and a second department. A gift set never joins a
+  single item (`is_set()`): it takes an added item ("+ ГЕЛ", "/ШГ", "СО 2
+  ЧАШИ", "+ПОДАРОК ФИЛЏАН"); a bare "СЕТ" doesn't speak, since chains put it
+  on kits that are always sets and leave it off the same product. Product
+  words chains word freely (БОЈА, СОК, ЧАЈ, САЛАМА...) are no line, and
+  `_LINE_SYN` folds synonyms (УСТА/УСНИ, ПАУЕР/ПОВЕР, СТАПЧЕ/СТИК). Measured
+  2026-11-05: refuses 17 of 26 bad merges people split by hand (old rules 8);
+  a `recheck-merges` dry run flags 525 existing products, hand-reviewed at
+  72% needing the split (334 yes, 127 no, 64 unclear), so don't run it with
+  `--apply` unreviewed; `recheck_merges(only=...)` applies just a reviewed
+  plan, and never moves a manual link out).
+- **Manual links are anchors**: `source = 'manual'` is a person's link, a
+  reviewed fix, or one its barcode confirms. `split_bad_gold_groups.py` never
+  unlinks one, `split_gold_variants.py` skips a product whose same-chain
+  rows include one or share a barcode, and `recheck-merges` never moves one
+  out (the cleanups had undone hand fixes the next morning).
+- **Barcodes** (`gold_product_barcodes`, one product per barcode): Montenegro's
+  printed ones (source `chain`, ~12.7k) and dm.mk's matched to dm.hr / dm
+  Serbia (silver `barcode`, log `data/logs/dm_barcodes_*.json`; see
+  `docs/barcodes-and-product-data.md`). A merge moves the merged product's
+  barcodes to the keeper; the cleanup moves an emptied product's barcodes
+  after their listing (the FK cascades as a backstop). Montenegro reuses a
+  barcode across sizes and variants, so a shared barcode still has to pass
+  the size and variant guards.
 - **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_keys()` counts an
   unbranded product with no size as 1 kg when a real 1 kg listing is beside
   it, so KAM's unit-less produce meets the others while an unbranded candle
