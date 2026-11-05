@@ -32,6 +32,11 @@ def test_canonical_name_multipack_next_to_size():
     assert name == "РИО КАФЕ Екстра 4x200g"
 
 
+def test_canonical_name_count_unit_is_kom():
+    # 1,450 silver names ended "...66count" (2026-11-04)
+    assert build_canonical_name("Персил", "Капсули Пауер", None, 66, "count") == "ПЕРСИЛ Капсули Пауер 66ком"
+
+
 def test_canonical_name_decimal_size_not_padded():
     from decimal import Decimal
     assert build_canonical_name("Бренд", "Мляко", None, Decimal("41.500"), "ml") == "БРЕНД Мляко 41.5ml"
@@ -167,4 +172,26 @@ def test_plastic_label_only_on_liquids_not_pvc_items():
     assert "Шише" not in build_canonical_name(None, None, "plastic", 6500, "ml",
                                               raw_string="КУТИЈА ПВЦ ЗА СКЛАДИРАЊЕ 6.5л")
     assert "Пластично Шише" in build_canonical_name("Кока Кола", None, "plastic", 1500, "ml",
-                                                    raw_string="КОКА КОЛА 1.5Л")
+                                                    raw_string="КОКА КОЛА 1.5Л ПЕТ")
+
+
+# 2026-11-05: 3,199 of 3,923 "Шише" names had no bottle in the listing: the
+# model's "glass"/"plastic" is the material, and it guesses
+@pytest.mark.parametrize("brand, packaging, size, unit, raw, expected", [
+    ("Венец", "glass", 750, "ml", "ВЕНЕЦ ТЕМЈАНИКА КОРИА 0.75Л", "ВЕНЕЦ Темјаника Кориа 750ml"),
+    ("Елеа", "glass", 1000, "ml", "МАСЛО МАСЛИНОВО ЕЛЕА 1Л СТАКЛО", "ЕЛЕА Масло Маслиново Шише 1000ml"),
+    ("Швепс", "plastic", 500, "ml", "ШВЕПС БИТЕР ПЕТ 0,5Л", "ШВЕПС Битер Пластично Шише 500ml"),
+    ("Скопско", "can", 500, "ml", "СКОПСКО ПИВО ЛИМЕНКА 0.5Л", "СКОПСКО Пиво Лименка 500ml"),
+    ("Олимп", "glass", 700, "g", "ОЛИМП ЦРНИ МАСЛИНКИ ТЕГЛА 700ГР", "ОЛИМП Црни Маслинки Тегла 700g"),
+    ("Котањи", "glass", 45, "g", "ЦИМЕТ МЕЛЕН КОТАЊИ 45Г СТАКЛЕНКА", "КОТАЊИ Цимет Мелен Тегла 45g"),
+    ("Ким", "glass", 360, "g", "КИМ ЏЕМ ОД ШИПИНКА 360 ГР", "КИМ Џем Од Шипинка 360g"),
+    ("Спар", "plastic", None, None, "SIREWE BIENO SPAR VAKUM", "СПАР Сирење Биено Вакум"),
+    (None, "glass", None, None, "МИНИ СТАКЛЕНА ЧАША ЗА АКРИЛ ГЕЛ", "Мини Стаклена Чаша За Акрил Гел"),
+    ("Бурдем", "plastic", 2500, "ml", "КУТИЈА ФРИГО 2.5 Л Д-287 3785 БУРДЕМ", None),
+])
+def test_packaging_label_only_when_stated(brand, packaging, size, unit, raw, expected):
+    name = build_canonical_name(brand, None, packaging, size, unit, raw_string=raw, brand_words=[brand or ""])
+    if expected is None:
+        assert "Шише" not in name
+    else:
+        assert name == expected

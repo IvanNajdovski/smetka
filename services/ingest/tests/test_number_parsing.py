@@ -134,8 +134,23 @@ def test_montenegro_parse_promo_and_plain_rows():
     (0, 0, None),          # Dim/Zurmarket "ТОРБА ПИНК СТАФ ГРАТИС"
     (0, None, None),       # Zegin row with no price
     (129.0, 149.0, 129.0), # a real promo stays as it is
+    (0.01, None, None),    # Zegin "GRATIS HIPP CASKA (HIPP)" (2026-11-04)
+    (0.10, 0.10, None),    # Zito "ВАУЧЕР КОЛА 1000ден."
+    (0.43, None, 0.43),    # Montenegro "ЧАШИ ПЛАСТИЧНИ 0.2 Л.", one cup
 ])
 def test_fix_zero_price(price, regular, expected):
     from parse import fix_zero_price
     row = fix_zero_price({"price": price, "regular_price": regular, "is_promo": True, "discount_pct": 10})
+    assert (row["price"] if row else None) == expected
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("AQUA DESTILATA 1ml *HEMIKALII*", 0.02),  # Viola sells it by the ml
+    ("URIAGE XEMOSE stik za usni 4gr GRATIS", None),
+    ("FREZ.SIV NESESER 2023 (FREZ1)", None),
+])
+def test_placeholder_price_keeps_unit_doses(raw, expected):
+    from parse import fix_zero_price
+    price = 0.02 if expected else 0.10
+    row = fix_zero_price({"raw_string": raw, "price": price, "regular_price": None})
     assert (row["price"] if row else None) == expected

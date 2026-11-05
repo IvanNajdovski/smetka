@@ -83,16 +83,29 @@ def store_lookup(conn, chain_slug: str) -> tuple[str | None, dict[str, str]]:
     return chain_id, {external_id: str(store_id) for _, external_id, store_id in rows if store_id}
 
 
+# Prices up to this are placeholders, not shelf prices: Zegin's 0.01 gifts
+# ("GRATIS HIPP CASKA", "FREZ.BEAUTY BLENDER"), Zito's 0.10 vouchers, Viola's
+# 0.10 boxes and samples. None of the 471 such rows (2026-11-04) ever had a
+# real price.
+PLACEHOLDER_PRICE_MAX = 0.11
+# ...except a single gram or ml sold by the unit (Viola "AQUA DESTILATA 1ml"
+# 0.02); 0.01 is always a placeholder ("TESTER-FREZ.COLOR EYE BALM 1ml.")
+_UNIT_DOSE = re.compile(r"(?<![\d.,])1\s?(ml|мл|g|gr|г|гр)\b", re.I)
+
+
 def fix_zero_price(row: dict) -> dict | None:
-    """A price of 0 is never a real shelf price. Zito (one whole day,
-    2026-08-31) and Kipper print 0 with the real price as the regular price:
-    take that. With no regular price it's a freebie ("ТОРБА ... ГРАТИС"), a
-    deposit item or an unreadable row: drop it (2026-10-27: 17,686 such
-    rows pulled averages down and made chains look cheapest)."""
-    if row["price"] is None or row["price"] > 0:
+    """A price of 0 (or a placeholder up to PLACEHOLDER_PRICE_MAX) is never a
+    real shelf price. Zito (one whole day, 2026-08-31) and Kipper print 0
+    with the real price as the regular price: take that. With no regular
+    price it's a freebie ("ТОРБА ... ГРАТИС"), a voucher, a deposit item or an
+    unreadable row: drop it (2026-10-27: 17,686 such rows pulled averages
+    down and made chains look cheapest)."""
+    if row["price"] is None or row["price"] > PLACEHOLDER_PRICE_MAX:
+        return row
+    if row["price"] > 0.01 and _UNIT_DOSE.search(row.get("raw_string") or ""):
         return row
     regular = row.get("regular_price")
-    if regular and regular > 0:
+    if regular and regular > PLACEHOLDER_PRICE_MAX:
         return {**row, "price": regular, "is_promo": False, "discount_pct": None}
     return None
 

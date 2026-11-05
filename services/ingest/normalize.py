@@ -259,11 +259,45 @@ def _refill_count(raw_string: str) -> int | None:
 
 
 _PACK_COMMA_RE = re.compile(r"(\d+/\d+),(?=\d)")
-_STATIONERY_RE = re.compile(r"(?<!\w)(ТЕТРАТКА|ТЕТРАТКИ|БЛОК|НОТЕС|TETRATKA|NOTES)(?!\w)", re.IGNORECASE)
+_STATIONERY_RE = re.compile(r"(?<!\w)(ТЕТРАТКА|ТЕТРАТКИ|БЛОК|НОТЕС|TETRATKA|NOTES|ХАРТИЈА|HARTIJA)(?!\w)", re.IGNORECASE)
 _SHEETS_RE = re.compile(r"(\d+)\s*(Л|L)\.?(?!\w)", re.IGNORECASE)
 
 
+# article codes ending in Л/L, not litres (2026-11-05: 145 rows over 100 l):
+# letters glued to 3+ digits ("Р51810Л", "ЦЊ302480Л", "СА103Л-2", "СК-160Л-НБ",
+# "DM-3405 L"), a code that starts with the unit after a space ("Л-248",
+# "3/1 L-00901"; glued to a size it's a model: "15.3л-345", "15Л-7004" are
+# litres)
+_LITRE_CODE_RE = re.compile(
+    r"(?<![^\W\d_])(?:[^\W\d_]{1,3}-?\d{3,}(?:[.,]\d+)?\s?[ЛL](?![^\W\d_])(?:-\w+)?|(?<![\d.,])[ЛL]-\d+)",
+    re.IGNORECASE)
+_LITRES_RE = re.compile(r"\d+(?:[.,]\d+)?\s?(?:ЛИТ|ЛТ|Л|L)\.?(?!\w)", re.IGNORECASE)
+# over 100 l only bags, bins, boxes and freezers are real ("ВРЕЌИ 120Л");
+# anything else is a code or a typo ("ШАМПОН 950Л", "СИЈАЛИЧКИ 200Л" lamps,
+# "ХУЛАХОПКИ 134Л ЛЛ"), and nothing sold here holds 1000 l
+_LARGE_VOLUME_ML = 100_000
+_MAX_VOLUME_ML = 1_000_000
+_LARGE_CONTAINER_RE = re.compile(
+    r"(?<!\w)(?:ВРЕЌ|ВРЕК|КЕС|VRE]|VREĆ|VREC|KES|КУТИЈ|САНДАК|ТОРБ|КАНТ|KANT|КОНТЕЈНЕР|ЗАМРЗНУВАЧ|ФРИЖИДЕР|ЛАДИЛНИК)",
+    re.IGNORECASE)
+
+
+def _implausible(size: ParsedSize | None, raw_string: str) -> bool:
+    return bool(size and size.unit == "ml" and size.value > _LARGE_VOLUME_ML and (
+        size.value > _MAX_VOLUME_ML or not _LARGE_CONTAINER_RE.search(raw_string)))
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
+    size = _parse_size(raw_string)
+    if _implausible(size, raw_string):
+        # read the rest without the litres: "BRISAЧI PERFEKS 1/1 3sl 150L" is 1 piece
+        size = _parse_size(_LITRES_RE.sub(" ", raw_string))
+        return None if _implausible(size, raw_string) else size
+    return size
+
+
+def _parse_size(raw_string: str) -> ParsedSize | None:
+    raw_string = _LITRE_CODE_RE.sub(" ", raw_string)
     # "СЕТ ЧАШИ ,4/1,540МЛ": the comma separates the pack count from the
     # size, it isn't a decimal (it read 1.54 ml)
     raw_string = _PACK_COMMA_RE.sub(r"\1 ", raw_string)

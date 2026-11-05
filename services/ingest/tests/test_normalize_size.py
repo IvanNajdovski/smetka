@@ -216,3 +216,34 @@ def test_ocr_letters_in_a_size(raw, value, unit):
 ])
 def test_ocr_fix_leaves_other_text(raw):
     assert parse_size(raw) is None
+
+
+# 2026-11-05: 145 rows claimed over 100 l. Article codes ending in Л/L, and
+# litres written for ml or lamps on goods that can't hold that much
+@pytest.mark.parametrize("raw, value, unit", [
+    ("НОЖИЦИ СА103Л-2 ПВЦ", None, None),
+    ("АПАРАТ ЗА ПОТШИШУВАЊЕ РОСБЕРГ Р51810Л 10 В", None, None),
+    ("ПОЛИЦА 29.1Х23.5Х80 ЦМ ЦЊ302480Л", None, None),
+    ("GUMA DM-3405 L-326 KOLOR 9041", None, None),
+    ("КУТИЈА ЗА ЛУК Л-248 Л-394  0744 БУРДЕМ", None, None),
+    ("СЕРВИС ЗА КАФЕ СК-160Л-НБ 9492 9491 9493", None, None),
+    ("УКРАСНА КОРПА БИЗОТО 381001 Л", None, None),
+    ("СИЈАЛИЧКИ 200Л. ЛЕД БЕЛИ  РОНА Т.", None, None),
+    ("ДОВЕ ГЕЛ ЗА ТУШИРАЊЕ ГЛОУИНГ ГЕЛ 400Л", None, None),
+    ("ХУЛАХОПКИ ГОЛДЕН ЛЕЈДИ ПИУМА 134Л ЛЛ", None, None),
+    ("ПАНДА Т.ХАРТИЈА 3СЛ 8+2 140Л БЕЛА", None, None),  # sheets
+    ("ШТИПКИ ЗА КОСА 4/1 СА21010Л", 4.0, "count"),
+    ("ЛУКС ЗАКАЧАЛКА ЛЕО 3/1 L-00901", 3.0, "count"),
+    ("BRISAЧI PERFEKS 1/1 3sl 150L", 1.0, "count"),
+    # real: bags, boxes and freezers over 100 l, and litres glued to a model code
+    ("ВРЕЌИ ЗА ЃУБРЕ 250Л 90Х125", 250000.0, "ml"),
+    ("KESE ZA \\UBRE 120L GIGA 10/1", 120000.0, "ml"),
+    ("КУТИЈА ЗА СКЛАДИРАЊЕ 280Л 118*45*56ЦМ", 280000.0, "ml"),
+    ("ГОРЕЊЕ ЗАМРЗНУВАЧ 142 Л + ПОДАРОК ПРАВОСМУКАЛКА", 142000.0, "ml"),
+    ("САКСИЈА ЗА ЦВЕЌЕ ПВЦ 15.3л-345 89678", 15300.0, "ml"),
+    ("КОФА +ЦЕДАЛКА 15Л-7004", 15000.0, "ml"),
+    ("ЧAJNIK SET ЧELIЧEN 0.65L-1.1L", 650.0, "ml"),
+])
+def test_litre_codes_and_implausible_volumes(raw, value, unit):
+    size = parse_size(raw)
+    assert (size.value if size else None, size.unit if size else None) == (value, unit)
