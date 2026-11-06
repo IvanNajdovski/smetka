@@ -40,6 +40,9 @@ type TRunKind = 'ingest' | 'gold';
 export class IngestSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(IngestSchedulerService.name);
   private readonly enabled: boolean;
+  // Serbia's daily pull is off unless INGEST_RS_ENABLED=true: the app
+  // compares MK prices only for now (user decision 2026-11-06)
+  private readonly rsEnabled: boolean;
   private dailyRunning = false;
   private pollRunning = false;
   private rsDailyRunning = false;
@@ -54,13 +57,15 @@ export class IngestSchedulerService implements OnModuleInit {
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
   ) {
     this.enabled = this.config.get<string>('INGEST_SCHEDULER_ENABLED') === 'true';
+    this.rsEnabled = this.config.get<string>('INGEST_RS_ENABLED') === 'true';
   }
 
   async onModuleInit(): Promise<void> {
     await this.markInterruptedRuns();
     if (this.enabled) {
       this.logger.log(
-        'ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_rs_daily.py 11:15, run_gold_daily.sh 09:07',
+        `ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_gold_daily.sh 09:07, ` +
+          (this.rsEnabled ? 'run_rs_daily.py 11:15' : 'run_rs_daily.py off (INGEST_RS_ENABLED)'),
       );
     } else {
       this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
@@ -118,7 +123,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // schedule," but that schedule was never actually created before now.
   @Cron('15 11 * * *', { name: 'ingest-run-rs-daily' })
   async runRsDaily(): Promise<void> {
-    if (!this.enabled) return;
+    if (!this.enabled || !this.rsEnabled) return;
     if (this.rsDailyRunning) {
       this.logger.warn('run_rs_daily.py already in progress — skipping this trigger');
       return;
