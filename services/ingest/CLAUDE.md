@@ -78,6 +78,8 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   published (stale stamp or none), so a stuck stamp can't cost a day.
   `run_daily.py` skips the probed chains (`--all` takes every chain).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
+  Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
+  `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
 - **Gold daily** (`run_gold_daily.sh`, the API scheduler at 09:07, after
   Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only

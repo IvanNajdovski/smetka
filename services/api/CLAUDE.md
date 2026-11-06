@@ -26,7 +26,7 @@ pnpm db:studio
 
 `.env` (copy `.env.example`) needs `DATABASE_URL`, `JWT_SECRET`,
 `JWT_EXPIRATION`; `ConfigService.getOrThrow` fails fast if one is missing,
-on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
+on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_RS_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
 `INGEST_UV_BIN` are optional (ingest scheduler). The `db:*` scripts use `node --env-file-if-exists=.env`
 rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 
@@ -309,7 +309,8 @@ modules and tables are kept on purpose so the pages can come back.**
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
 their list is out), `run_daily.py` (11:00: the chains without one) and
-`run_rs_daily.py` (11:15) with `uv`, and `run_gold_daily.sh` (09:07, outside
+`run_rs_daily.py` (11:15, only with `INGEST_RS_ENABLED=true`: off, MK
+only for now) with `uv`, and `run_gold_daily.sh` (09:07, outside
 the MK queue: it takes hours), logging to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
