@@ -1,19 +1,15 @@
-import { IngestChainOutcomeEnum } from '@smetka/shared-types';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { formatRunDuration, formatRunTime } from '@/utils/helpers/run-time.helpers';
 
-import { INGEST_JOB_LABELS, OUTCOME_LABELS } from './ingest-run-card.constants';
+import { INGEST_JOB_LABELS, PROBE_LABELS, STAGE_STYLES } from './ingest-run-card.constants';
+import { isWorkedChain } from './ingest-run-card.helpers';
 import type { IIngestRunCardProps } from './ingest-run-card.types';
 
-// one ingest run: what happened to each chain. Chains that were only
-// "not out yet" / "already in" are folded into one line; they're most of
-// every poll.
+// one ingest run: start, progress, and per chain the archive and parse
+// stages (in progress, done, failed) with their counts
 export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
-  const acted = run.chains.filter(
-    (c) => c.outcome !== IngestChainOutcomeEnum.NotOut && c.outcome !== IngestChainOutcomeEnum.Already,
-  );
-  const waiting = run.chains.filter((c) => c.outcome === IngestChainOutcomeEnum.NotOut).map((c) => c.chain);
-  const already = run.chains.filter((c) => c.outcome === IngestChainOutcomeEnum.Already).map((c) => c.chain);
+  const worked = run.chains.filter(isWorkedChain);
+  const idle = run.chains.filter((c) => !isWorkedChain(c));
 
   return (
     <div className="rounded-lg border border-ink-2/15 p-4">
@@ -21,30 +17,66 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
         <span className="text-sm font-semibold text-foreground">{INGEST_JOB_LABELS[run.job] ?? run.job}</span>
         <RunStatusBadge status={run.status} />
         <span className="text-sm text-slate">
-          {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
+          started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
         </span>
-        {run.exitCode !== null && run.exitCode !== 0 && (
-          <span className="text-sm text-danger">exit {run.exitCode}</span>
-        )}
-        <span className="ml-auto text-sm text-slate">{run.ingestedCount} ingested</span>
+        {run.exitCode !== null && run.exitCode !== 0 && <span className="text-sm text-danger">exit {run.exitCode}</span>}
+        <span className="ml-auto text-sm text-slate">
+          {run.ingestedCount} chain{run.ingestedCount === 1 ? '' : 's'} ingested
+        </span>
       </div>
-      {acted.length > 0 && (
-        <ul className="mt-3 space-y-1 text-sm">
-          {acted.map((c) => (
-            <li key={c.chain} className="flex flex-wrap gap-x-3">
-              <span className="w-28 font-medium text-foreground">{c.chain}</span>
-              <span className={OUTCOME_LABELS[c.outcome]?.className}>{OUTCOME_LABELS[c.outcome]?.label ?? c.outcome}</span>
-              {c.asOf && <span className="text-slate">as of {c.asOf}</span>}
-              {c.newListings !== null && <span className="text-slate">{c.newListings} new listings</span>}
-              {c.error && <span className="text-danger">{c.error}</span>}
-            </li>
-          ))}
-        </ul>
+
+      {worked.length > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs text-slate">
+              <tr>
+                <th className="py-1 pr-3 font-normal">Chain</th>
+                <th className="py-1 pr-3 font-normal">Archive</th>
+                <th className="py-1 pr-3 font-normal">Parse</th>
+                <th className="py-1 pr-3 text-right font-normal">Rows</th>
+                <th className="py-1 pr-3 text-right font-normal">New prices</th>
+                <th className="py-1 text-right font-normal">New listings</th>
+              </tr>
+            </thead>
+            <tbody>
+              {worked.map((c) => (
+                <tr key={c.chain} className="border-t border-ink-2/10 align-top">
+                  <td className="py-1.5 pr-3">
+                    <span className="font-medium text-foreground">{c.chain}</span>
+                    {c.asOf && <span className="block text-xs text-slate">as of {c.asOf}</span>}
+                  </td>
+                  <td className="py-1.5 pr-3">
+                    <span className={STAGE_STYLES[c.archiveStatus]?.className}>{STAGE_STYLES[c.archiveStatus]?.label}</span>
+                    {c.archiveFiles !== null && (
+                      <span className="block text-xs text-slate">
+                        {c.archiveFiles} files, {c.archiveNewFiles ?? 0} new
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-1.5 pr-3">
+                    <span className={STAGE_STYLES[c.parseStatus]?.className}>{STAGE_STYLES[c.parseStatus]?.label}</span>
+                    {c.parseStores !== null && <span className="block text-xs text-slate">{c.parseStores} stores</span>}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right text-foreground">{c.parseRows?.toLocaleString() ?? '–'}</td>
+                  <td className="py-1.5 pr-3 text-right text-foreground">{c.newPrices?.toLocaleString() ?? '–'}</td>
+                  <td className="py-1.5 text-right text-foreground">{c.newListings?.toLocaleString() ?? '–'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {worked
+            .filter((c) => c.error)
+            .map((c) => (
+              <p key={c.chain} className="mt-1 text-xs text-danger">
+                {c.chain}: {c.error}
+              </p>
+            ))}
+        </div>
       )}
-      {(waiting.length > 0 || already.length > 0) && (
+
+      {idle.length > 0 && (
         <p className="mt-2 text-xs text-slate">
-          {waiting.length > 0 && `Not out yet: ${waiting.join(', ')}. `}
-          {already.length > 0 && `Already in today: ${already.join(', ')}.`}
+          {idle.map((c) => `${c.chain} ${c.probe ? PROBE_LABELS[c.probe] : ''}`.trim()).join(' · ')}
         </p>
       )}
       {run.logFile && <p className="mt-2 text-xs text-slate">Log: {run.logFile}</p>}

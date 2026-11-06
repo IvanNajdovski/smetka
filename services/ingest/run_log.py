@@ -1,15 +1,24 @@
-"""Pipeline run rows for the admin panel's Runs page (ingest_runs,
-silver_runs, gold_runs; migration 0049).
+"""Pipeline run rows for the admin panel's Runs page (migration 0049):
+ingest_runs + ingest_run_chains, silver_runs, gold_runs.
 
-services/api's IngestSchedulerService opens an ingest or gold row, passes
+services/api's IngestSchedulerService opens an ingest or gold run, passes
 its id as SMETKA_RUN_ID and closes it (status, exit code) when the script
-exits. The scripts add what they did through this module. Without
-SMETKA_RUN_ID (a run from the shell) the ingest and gold calls do nothing;
-silver rows are written either way, linked to the ingest run when there is
-one.
+exits. The scripts add what they did through this module:
 
-Writing a run row must never stop a pipeline run: every call catches its
-own errors and prints a warning.
+- ingest: one ingest_run_chains row per chain, filled stage by stage
+  (poll_daily's probe, archiver.py's archive, parse.py's parse), so the page
+  shows a chain archiving, parsing, done or failed while the run goes on;
+- silver: new_listings.py opens and closes its own silver_runs row, also on
+  a manual run (linked to the ingest run when there is one);
+- gold: run_gold_daily.sh records each step and, at the end, the counts.
+
+A run's silver rows and gold links aren't copied here: they are the rows
+created (links: or moved, see silver_products_gold_product.moved_at)
+between the run's started_at and finished_at.
+
+Without SMETKA_RUN_ID (a run from the shell) the ingest and gold calls do
+nothing. Writing a run row must never stop a pipeline run: every call
+catches its own errors and prints a warning.
 
 run_gold_daily.sh calls the CLI:
     uv run python run_log.py gold-step <name>
@@ -40,39 +49,85 @@ def _safe(fn):
     return wrapper
 
 
+def _upsert_chain(conn, rid: str, chain: str, cols: dict) -> None:
+    names = list(cols)
+    conn.execute(
+        f"""insert into ingest_run_chains (ingest_run_id, chain, {', '.join(names)})
+            values (%s, %s, {', '.join(['%s'] * len(names))})
+            on conflict (ingest_run_id, chain) do update set
+            {', '.join(f'{n} = excluded.{n}' for n in names)}""",
+        (rid, chain, *cols.values()),
+    )
+
+
 @_safe
-def ingest_chain(chain: str, outcome: str, as_of: str | None = None, error: str | None = None,
-                 day: date | None = None) -> None:
-    """One chain's outcome in this ingest run: ingested | archive_failed |
-    not_out | already | probe_failed. An ingested chain gets the number of
-    listings first seen that day."""
+def chain_probe(chain: str, probe: str, as_of: str | None = None, error: str | None = None) -> None:
+    """poll_daily's verdict: due | deadline | not_out | already | probe_failed.
+    A chain that isn't due skips both stages."""
     rid = run_id()
     if not rid:
         return
+    cols = {"probe": probe, "as_of": as_of, "error": error}
+    if probe not in ("due", "deadline"):
+        cols |= {"archive_status": "skipped", "parse_status": "skipped"}
     with db.connect() as conn:
-        new = None
-        if outcome == "ingested":
-            new = conn.execute(
-                """select count(*) from raw_products r join chains c on c.id = r.chain_id
-                   where c.slug = %s and r.first_seen = %s""",
-                (chain, day or date.today()),
-            ).fetchone()[0]
-        entry = {"chain": chain, "outcome": outcome, "asOf": as_of, "newListings": new, "error": error}
-        conn.execute(
-            """update ingest_runs set chains = chains || %s::jsonb,
-                      ingested_count = ingested_count + %s
-               where id = %s""",
-            (json.dumps([entry]), 1 if outcome == "ingested" else 0, rid),
-        )
+        _upsert_chain(conn, rid, chain, cols)
 
 
 @_safe
-def silver_start(day: date, until: date | None, per_chain: dict[str, int]) -> str:
+def chain_archive(chain: str, status: str, files: int | None = None, new_files: int | None = None,
+                  error: str | None = None) -> None:
+    """archiver.py: running when it starts the chain, then ok | failed."""
+    rid = run_id()
+    if not rid:
+        return
+    now = datetime.now(timezone.utc)
+    cols = {"archive_status": status}
+    if status == "running":
+        cols["archive_started_at"] = now
+    else:
+        cols |= {"archive_finished_at": now, "archive_files": files, "archive_new_files": new_files}
+        if status == "failed":
+            cols |= {"parse_status": "skipped", "error": error}
+    with db.connect() as conn:
+        _upsert_chain(conn, rid, chain, cols)
+
+
+@_safe
+def chain_parse(chain: str, status: str, day: date | None = None, rows: int | None = None,
+                stores: int | None = None, new_prices: int | None = None, error: str | None = None) -> None:
+    """parse.py: running, then ok (with its counts and the listings first
+    seen that day) | failed. An ok parse counts the chain as ingested."""
+    rid = run_id()
+    if not rid:
+        return
+    now = datetime.now(timezone.utc)
+    with db.connect() as conn:
+        cols = {"parse_status": status}
+        if status == "running":
+            cols["parse_started_at"] = now
+        else:
+            cols |= {"parse_finished_at": now, "parse_rows": rows, "parse_stores": stores, "new_prices": new_prices}
+            if status == "failed":
+                cols["error"] = error
+            else:
+                cols["new_listings"] = conn.execute(
+                    """select count(*) from raw_products r join chains c on c.id = r.chain_id
+                       where c.slug = %s and r.first_seen = %s""",
+                    (chain, day or date.today()),
+                ).fetchone()[0]
+        _upsert_chain(conn, rid, chain, cols)
+        if status == "ok":
+            conn.execute("update ingest_runs set ingested_count = ingested_count + 1 where id = %s", (rid,))
+
+
+@_safe
+def silver_start(day: date, until: date | None, found: int) -> str:
     with db.connect() as conn:
         return str(conn.execute(
-            """insert into silver_runs (ingest_run_id, day, until_day, listings_found, per_chain)
-               values (%s, %s, %s, %s, %s::jsonb) returning id""",
-            (run_id(), day, until, sum(per_chain.values()), json.dumps(per_chain)),
+            """insert into silver_runs (ingest_run_id, day, until_day, listings_found)
+               values (%s, %s, %s, %s) returning id""",
+            (run_id(), day, until, found),
         ).fetchone()[0])
 
 
@@ -106,17 +161,19 @@ def gold_step(step: str) -> None:
 
 @_safe
 def gold_finish(sync_aborted: bool) -> None:
-    """Counted from the database: gold products and silver links created
-    since the run started, gold products by number of chains, and the
-    files the run wrote."""
+    """Counts since the run started: gold products created, silver links
+    created and moved; gold products by number of chains; the files the
+    run wrote."""
     rid = run_id()
     if not rid:
         return
     with db.connect() as conn:
         started = conn.execute("select started_at from gold_runs where id = %s", (rid,)).fetchone()[0]
         created = conn.execute("select count(*) from gold_products where created_at >= %s", (started,)).fetchone()[0]
-        linked = conn.execute("select count(*) from silver_products_gold_product where created_at >= %s",
-                              (started,)).fetchone()[0]
+        linked, moved = conn.execute(
+            """select count(*) filter (where created_at >= %s),
+                      count(*) filter (where created_at < %s and moved_at >= %s)
+               from silver_products_gold_product""", (started, started, started)).fetchone()
         multi = dict(conn.execute(
             """select n::text, count(*) from (
                  select count(distinct s.chain_id) n from silver_products_gold_product l
@@ -127,9 +184,9 @@ def gold_finish(sync_aborted: bool) -> None:
         snapshot = snaps[-1] if snaps and snaps[-1].stat().st_mtime >= started.timestamp() else None
         conn.execute(
             """update gold_runs set sync_aborted = %s, gold_created = %s, silver_linked = %s,
-                      multi_chain = %s::jsonb, quality_report = %s, snapshot_file = %s
+                      silver_moved = %s, multi_chain = %s::jsonb, quality_report = %s, snapshot_file = %s
                where id = %s""",
-            (sync_aborted, created, linked, json.dumps(multi),
+            (sync_aborted, created, linked, moved, json.dumps(multi),
              str(quality.relative_to(ROOT)) if quality.exists() else None,
              str(snapshot.relative_to(ROOT)) if snapshot else None, rid),
         )

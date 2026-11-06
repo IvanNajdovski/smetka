@@ -9,7 +9,7 @@ import { Cron } from '@nestjs/schedule';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { goldRuns, ingestRuns, silverRuns } from '../database/schema.js';
+import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 
 type TRunKind = 'ingest' | 'gold';
 
@@ -162,10 +162,19 @@ export class IngestSchedulerService implements OnModuleInit {
         .where(and(eq(ingestRuns.status, 'running'), isNull(ingestRuns.finishedAt)))
         .returning({ id: ingestRuns.id });
       if (stale.length) {
+        const ids = stale.map((r) => r.id);
+        await this.db
+          .update(ingestRunChains)
+          .set({ archiveStatus: 'interrupted' })
+          .where(and(inArray(ingestRunChains.ingestRunId, ids), eq(ingestRunChains.archiveStatus, 'running')));
+        await this.db
+          .update(ingestRunChains)
+          .set({ parseStatus: 'interrupted' })
+          .where(and(inArray(ingestRunChains.ingestRunId, ids), inArray(ingestRunChains.parseStatus, ['running', 'pending'])));
         await this.db
           .update(silverRuns)
           .set(done)
-          .where(and(eq(silverRuns.status, 'running'), inArray(silverRuns.ingestRunId, stale.map((r) => r.id))));
+          .where(and(eq(silverRuns.status, 'running'), inArray(silverRuns.ingestRunId, ids)));
       }
       await this.db
         .update(goldRuns)

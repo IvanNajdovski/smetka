@@ -82,8 +82,10 @@ being replaced by `rawProducts`/`prices`/`priceStores`/`storeDays` and
 `goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
-`notificationLog`, and the pipeline run tables `ingestRuns`, `silverRuns`,
-`goldRuns` (migration 0049). What each column means is commented in `schema.ts`; how
+`notificationLog`, and the pipeline run tables `ingestRuns` (+
+`ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
+`silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
+a trigger whenever a link is re-pointed (merge, split, admin move). What each column means is commented in `schema.ts`; how
 the data gets there is `services/ingest/CLAUDE.md`.
 
 - **Migrations don't reproduce the real database.** Several changes
@@ -323,13 +325,22 @@ run at any half hour; Spar's takes ~40 min). They run with
 silver for a chain is not scheduled here (new listings get silver inside
 each MK ingest).
 Each run gets an `ingest_runs`/`gold_runs` row: opened before the spawn,
-its id passed as `SMETKA_RUN_ID` (`services/ingest/run_log.py` adds
-per-chain outcomes, gold steps and counts; `new_listings.py` writes
-`silver_runs`), closed with the exit code. On startup rows still `running`
-become `interrupted`: a restart killed their script.
+its id passed as `SMETKA_RUN_ID` (`services/ingest/run_log.py` fills
+`ingest_run_chains` stage by stage, gold steps and counts; `new_listings.py`
+writes `silver_runs`), closed with the exit code. On startup rows (and chain
+stages) still `running` become `interrupted`: a restart killed their script.
+Serbia's run has a row but no per-chain stages.
 
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 
-Read-only lists of `ingest_runs` (`?job=&activeOnly=true` hides polls that
-ingested nothing and didn't fail), `silver_runs` and `gold_runs`, newest
-first, `limit`/`offset` paged. The web page polls every 30 s.
+Read-only, newest first, `limit`/`offset` paged; the web page polls every
+30 s and has a tab per kind:
+- `GET ingest?job=&activeOnly=true`: runs with their chains' probe, archive
+  and parse stages (`activeOnly` hides polls where nothing was due).
+- `GET silver`, `GET silver/:id/items`: the silver rows created between the
+  run's start and finish (or now), with brand, category, size, variant.
+- `GET gold`, `GET gold/:id/items?kind=new_gold|joined|moved`: links created
+  or moved in the run's window, with the gold product and where a moved one
+  came from (null name: the merge deleted it).
+Items are read by time window, not stored per run: a manual silver or gold
+job in the same window shows up in it too.
