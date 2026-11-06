@@ -1,5 +1,5 @@
-"""Checks the span price tables (docs/price-storage.md) before
-price_observations is dropped. Read-only: the re-parse check runs inside a
+"""Checks the span price tables (docs/price-storage.md) against the
+archive. Read-only: the re-parse check runs inside a
 transaction that is rolled back.
 
     uv run check_price_store.py               # last 7 parsed days

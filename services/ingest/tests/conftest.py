@@ -21,7 +21,7 @@ load_dotenv()
 
 TABLES = [
     "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
-    "silver_products", "silver_products_staging", "gold_products", "silver_products_gold_product", "price_observations",
+    "silver_products", "silver_products_staging", "gold_products", "silver_products_gold_product",
     "raw_products", "prices", "price_stores", "store_days",
     "ingest_runs", "ingest_run_chains", "silver_runs", "gold_runs",
 ]
