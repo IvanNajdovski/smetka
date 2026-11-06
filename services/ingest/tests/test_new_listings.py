@@ -68,3 +68,24 @@ def test_listings_only_at_excluded_stores_get_no_silver(conn, seed):
     assert new_listings.new_listings(conn, DAY) == []
     _price(conn, regular, "КОЛИЧКА ИГРАЧКА")  # a regular store lists it too
     assert new_listings.new_listings(conn, DAY) == [("vero", "КОЛИЧКА ИГРАЧКА")]
+
+
+def test_daily_quota_stops_silver_for_the_other_chains(monkeypatch, capsys):
+    """2026-11-06: each chain's build backed off on every chunk of an exhausted
+    daily quota and held the price import for hours; now the first one stops all"""
+    import contextlib
+    from llm_match import DailyQuotaExhausted
+    built = []
+
+    def fake_run(chains, *a, **k):
+        built.append(chains[0])
+        raise DailyQuotaExhausted("429 daily quota exhausted")
+    monkeypatch.setattr(new_listings, "new_listings", lambda conn, day, until=None: [("ramstore", "A"), ("spar", "B"), ("vero", "C")])
+    monkeypatch.setattr(new_listings.build_silver_products, "run", fake_run)
+    monkeypatch.setattr(new_listings.db, "connect", lambda *a, **k: contextlib.nullcontext())
+    monkeypatch.setattr(new_listings, "link_day", lambda conn, day, until=None: 0)
+    monkeypatch.setattr(new_listings, "report", lambda *a, **k: "report.md")
+    monkeypatch.setattr(new_listings.subprocess, "run", lambda *a, **k: None)
+    new_listings.run(DAY)
+    assert built == ["ramstore"]
+    assert "left for later: ramstore, spar, vero" in capsys.readouterr().out

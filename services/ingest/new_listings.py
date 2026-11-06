@@ -43,6 +43,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 
 import build_silver_products  # noqa: E402 — reads the model at import
+from llm_match import DailyQuotaExhausted  # noqa: E402
 import db  # noqa: E402
 from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
@@ -138,6 +139,14 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
             # dm's OCR misreads names differently from day to day: wait until
             # a reading comes back on a second day (dm silver was built the same way)
             build_silver_products.run([chain], SILVER_PROVIDER, since=day, min_days=MIN_DAYS.get(chain))
+        except DailyQuotaExhausted:
+            # the other chains would fail the same way; the price import that
+            # called this must not wait on LLM quota (a 2026-11-06 poll spent
+            # 2h40m backing off on every chunk and held up run_daily.py).
+            # Listings still on sale come back as new tomorrow (no silver yet)
+            print(f"  silver stopped at {chain}: daily LLM quota exhausted; "
+                  f"left for later: {', '.join(c for c in sorted(per_chain) if c >= chain)}")
+            break
         except Exception as e:  # noqa: BLE001 — one chain failing must not stop the rest
             print(f"  silver build FAILED for {chain}: {e}")
 

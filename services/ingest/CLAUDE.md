@@ -49,6 +49,11 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   already have silver, get silver (`build_silver_products --since`, which
   links their prices) and English names, and a report in
   `data/logs/new_products_<date>.md` (what came in, what needs a person).
+  It runs on `gemini-3.5-flash-lite` (500 free requests a day); on a daily
+  429 it stops silver for every chain and the import carries on. Listings
+  still on sale count as new again the next day, so they get silver then.
+  A busy morning (Vero's ~3,900 decor listings, 2026-11-06) can spend the
+  whole day's quota, so don't plan other silver runs on that model.
   Next morning's gold job matches them. Price imports are paused until gold
   is done; quality check `p31` counts listings still waiting for silver.
   **Known backlog (left for the re-ingest):** ~2,965 listings have prices but
@@ -239,9 +244,14 @@ keys live in `.env` (ask before adding one).
   with all three calls. The other NVIDIA models timed out or answered empty;
   SambaNova's key has no free credit; Cohere Command A and Groq Qwen 3.8
   got ~1 brand in 5 wrong.
-- `_post_with_retry` retries 429 and 5xx. Batch scripts stop a pass after a
-  few consecutive failures (usually 5; gold `sync` after 2 quota 429s) and
-  are resumable.
+- `_post_with_retry` retries 429 and 5xx, except a **per-day** 429 (the body
+  says "per day" / `PerDay`: Gemini's free tier, Groq's TPD, OpenRouter's
+  free-models-per-day), which raises `DailyQuotaExhausted` on the first one:
+  no retry helps before the reset, and backing off on every chunk held a
+  price import for hours. Catch-all `except Exception` blocks in a request
+  loop must re-raise it (silver and stage-B classify do). Batch scripts stop
+  a pass after a few consecutive failures (usually 5; gold `sync` after 2
+  quota 429s) and are resumable.
 - **A quiet exit isn't progress.** Some scripts print "0 classified" when
   every chunk failed. Check row counts in the database.
 - `--dry-run` never calls a provider, so it can't prove a prompt reaches the
