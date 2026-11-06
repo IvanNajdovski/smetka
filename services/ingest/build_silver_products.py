@@ -155,6 +155,7 @@ def target_rows(
     staging: bool = False,
     since=None,
     min_days: int | None = None,
+    first_seen_since=None,
 ) -> list[tuple[str, str, str, str, str | None, str | None, str]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
     category_raw, text)], one per distinct (chain, raw_string) in
@@ -188,7 +189,14 @@ def target_rows(
         # that day, not a chain's whole history
         sql += " and r.last_seen >= %s"
         params.append(since)
-    sql += " order by r.chain_id, r.raw_string"
+    if first_seen_since:
+        # new_listings.py's window: listings first seen lately, newest first,
+        # so a day's quota goes to new products before older ones
+        sql += " and r.first_seen >= %s"
+        params.append(first_seen_since)
+        sql += " order by r.first_seen desc, r.chain_id, r.raw_string"
+    else:
+        sql += " order by r.chain_id, r.raw_string"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         filtered = [
@@ -465,10 +473,12 @@ def run(
     staging: bool = False,
     since=None,
     min_days: int | None = None,
+    first_seen_since=None,
 ) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
-        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since, min_days=min_days)
+        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since,
+                              min_days=min_days, first_seen_since=first_seen_since)
         if staging:
             print("--staging: writing to silver_products_staging / brand_aliases_staging, "
                   "NOT the real tables — run promote_silver_staging.py once this looks good")
