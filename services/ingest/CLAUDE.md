@@ -85,6 +85,11 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
+- **Run log**: `run_log.py` writes what each run did to `ingest_runs`,
+  `silver_runs` and `gold_runs` (the admin Runs page). The scheduler opens
+  and closes ingest/gold rows and passes `SMETKA_RUN_ID`; without it (a
+  shell run) only `new_listings.py`'s silver row is written. Every write
+  is best-effort: a failed one prints a warning and the run goes on.
 - **Silver**: new listings get silver at the end of each MK ingest
   (`new_listings.py`, above). Bulk silver for a whole chain is by hand
   (`silver-for-chain` skill); it spends LLM quota.

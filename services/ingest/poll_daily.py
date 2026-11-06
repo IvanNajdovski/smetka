@@ -27,6 +27,7 @@ import archiver
 import freshness
 import new_listings
 import parse
+import run_log
 import seed_stores
 
 STATE_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
@@ -51,6 +52,7 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
     for r in freshness.probe(chains):
         if r["chain"] in state and (state[r["chain"]] == r["as_of"] or r["chain"] in ONCE_A_DAY):
             print(f"{r['chain']:11} already ingested today ({state[r['chain']]})")
+            run_log.ingest_chain(r["chain"], "already", as_of=state[r["chain"]])
         elif r["fresh"]:
             due.append(r)
         elif past_deadline and r["chain"] not in state:
@@ -59,8 +61,10 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
             due.append({**r, "as_of": r["as_of"] or "deadline"})
         elif r["error"]:
             print(f"{r['chain']:11} probe failed: {r['error']}")
+            run_log.ingest_chain(r["chain"], "probe_failed", error=r["error"])
         else:
             print(f"{r['chain']:11} not out yet (latest {r['as_of']})")
+            run_log.ingest_chain(r["chain"], "not_out", as_of=r["as_of"])
     if not due:
         return
 
@@ -72,8 +76,10 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
             archiver.run([slug])
         except SystemExit as e:  # archiver exits non-zero when the chain returned no files
             print(f"{slug:11} archive failed ({e}); will retry next poll")
+            run_log.ingest_chain(slug, "archive_failed", as_of=r["as_of"], error=f"archiver exit {e.code}")
             continue
         parse.run(today, today, {slug})
+        run_log.ingest_chain(slug, "ingested", as_of=r["as_of"], day=today)
         state[slug] = r["as_of"]
         state_path.write_text(json.dumps(state, indent=1))  # after each chain: a crash keeps what's done
     if silver:

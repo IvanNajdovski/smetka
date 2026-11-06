@@ -50,6 +50,7 @@ os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 import build_silver_products  # noqa: E402 — reads the model at import
 from llm_match import DailyQuotaExhausted  # noqa: E402
 import db  # noqa: E402
+import run_log  # noqa: E402
 from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +91,10 @@ def link_day(conn, day: date, until: date | None = None) -> int:
     ).rowcount
     conn.commit()
     return n
+
+
+def created_since(conn, started: datetime) -> int:
+    return conn.execute("select count(*) from silver_products where created_at >= %s", (started,)).fetchone()[0]
 
 
 def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], until: date | None = None) -> Path:
@@ -147,6 +152,8 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))
     if dry_run or not found:
         return
+    silver_run = run_log.silver_start(day, until, dict(per_chain))
+    status, chains_left, errors = "ok", [], []
 
     # one pass over every chain, newest first; chains with a min_days rule
     # (dm's OCR misreads names differently from day to day: wait until a
@@ -164,19 +171,27 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
             # Listings still on sale come back tomorrow (no silver yet)
             left = [c for cs, _ in passes[n:] for c in cs]
             print(f"  silver stopped: daily LLM quota exhausted; left for later: {', '.join(left)}")
+            status, chains_left = "quota", left
             break
         except Exception as e:  # noqa: BLE001 — one pass failing must not stop the rest
             print(f"  silver build FAILED for {', '.join(chains)}: {e}")
+            status = "failed"
+            errors.append(f"{', '.join(chains)}: {e}"[:500])
 
     with db.connect() as conn:
-        print(f"  linked {link_day(conn, day, until)} more price row(s)")
+        linked = link_day(conn, day, until)
+        print(f"  linked {linked} more price row(s)")
     # English names for just the rows built above (the out-of-scope backlog
     # has its own translation run)
     subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS, "--created-since", started.isoformat()],
                    cwd=Path(__file__).resolve().parent, check=False)
     with db.connect() as conn:
-        out = report(conn, day, started, new_listings(conn, day, until), until)
+        waiting = new_listings(conn, day, until)
+        out = report(conn, day, started, waiting, until)
+        created = created_since(conn, started)
     print(f"  report: {out}")
+    run_log.silver_finish(silver_run, status, created=created, linked=linked, still_without=len(waiting),
+                          chains_left=chains_left, errors=errors, report_file=os.path.relpath(out, ROOT))
 
 
 if __name__ == "__main__":

@@ -12,7 +12,9 @@
 #      then give new gold products an English name from their silver members.
 #   4. Read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
 #   5. Snapshot and keep the last 3.
-# Everything is logged to data/logs/gold_daily_<date>.log.
+# Everything is logged to data/logs/gold_daily_<date>.log. Under the
+# scheduler (SMETKA_RUN_ID set) run_log.py also records each step and the
+# run's counts in gold_runs, for the admin Runs page.
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/snap/code/current/.local/bin:$HOME/.nvm/versions/node/v22.17.1/bin:/usr/local/bin:/usr/bin:/bin"
@@ -23,16 +25,21 @@ cd "$ROOT/services/ingest" || exit 1
 
 {
   echo "=== gold daily $(date -Is)"
+  uv run python run_log.py gold-step sync
   uv run python build_gold_products.py sync --provider gemini
   SYNC_LOG_TAIL="$(tail -n 5 "$LOG")"
+  SYNC_ABORTED=""
   if ! grep -q "aborting rest of the run" <<<"$SYNC_LOG_TAIL"; then
     echo "=== multi-chain-merge $(date -Is)"
+    uv run python run_log.py gold-step multi-chain-merge
     uv run python build_gold_products.py multi-chain-merge --provider gemini
   else
     echo "=== sync aborted on quota — skipping multi-chain-merge today"
+    SYNC_ABORTED="--sync-aborted"
   fi
 
   echo "=== cleanup $(date -Is)"
+  uv run python run_log.py gold-step cleanup
   PYTHONPATH=. uv run python split_gold_variants.py --apply
   PYTHONPATH=. uv run python split_bad_gold_groups.py --apply
   docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka -c "
@@ -52,9 +59,12 @@ cd "$ROOT/services/ingest" || exit 1
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
     where n >= 2 group by n order by n"
 
-  echo "=== quality checks $(date -Is)"; uv run python quality_checks.py
+  echo "=== quality checks $(date -Is)"; uv run python run_log.py gold-step quality-checks
+  uv run python quality_checks.py
   echo "=== snapshot $(date -Is)"
+  uv run python run_log.py gold-step snapshot
   cd "$ROOT" && pnpm db:snapshot
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
+  cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"
 } >>"$LOG" 2>&1
