@@ -452,3 +452,24 @@ export const useGoldRunsQuery = (page: number, pageSize: number) =>
     queryFn: () => adminService.listGoldRuns(pageSize, page * pageSize),
     refetchInterval: RUNS_REFETCH_MS,
   });
+
+// a run's items load when its card is opened
+export const useSilverRunItemsQuery = (runId: string, page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver-items', runId, page],
+    queryFn: () => adminService.listSilverRunItems(runId, pageSize, page * pageSize),
+    enabled,
+  });
+
+export const useGoldRunItemsQuery = (
+  runId: string,
+  page: number,
+  pageSize: number,
+  kind: string | undefined,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold-items', runId, page, kind],
+    queryFn: () => adminService.listGoldRunItems(runId, { limit: pageSize, offset: page * pageSize, kind }),
+    enabled,
+  });

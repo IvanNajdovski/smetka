@@ -152,7 +152,7 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))
     if dry_run or not found:
         return
-    silver_run = run_log.silver_start(day, until, dict(per_chain))
+    silver_run = run_log.silver_start(day, until, len(found))
     status, chains_left, errors = "ok", [], []
 
     # one pass over every chain, newest first; chains with a min_days rule

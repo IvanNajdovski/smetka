@@ -1,4 +1,4 @@
-import { IngestChainOutcomeEnum, IngestJobEnum } from '@smetka/shared-types';
+import { IngestJobEnum, IngestProbeEnum, IngestStageStatusEnum } from '@smetka/shared-types';
 
 export const INGEST_JOB_LABELS: Record<IngestJobEnum, string> = {
   [IngestJobEnum.PollDaily]: 'Poll',
@@ -6,10 +6,19 @@ export const INGEST_JOB_LABELS: Record<IngestJobEnum, string> = {
   [IngestJobEnum.RunRsDaily]: 'Serbia (11:15)',
 };
 
-export const OUTCOME_LABELS: Record<IngestChainOutcomeEnum, { label: string; className: string }> = {
-  [IngestChainOutcomeEnum.Ingested]: { label: 'ingested', className: 'text-teal' },
-  [IngestChainOutcomeEnum.ArchiveFailed]: { label: 'archive failed', className: 'text-danger' },
-  [IngestChainOutcomeEnum.ProbeFailed]: { label: 'probe failed', className: 'text-danger' },
-  [IngestChainOutcomeEnum.NotOut]: { label: 'not out yet', className: 'text-slate' },
-  [IngestChainOutcomeEnum.Already]: { label: 'already in', className: 'text-slate' },
+export const PROBE_LABELS: Record<IngestProbeEnum, string> = {
+  [IngestProbeEnum.Due]: 'out today',
+  [IngestProbeEnum.Deadline]: 'past 16:00',
+  [IngestProbeEnum.NotOut]: 'not out yet',
+  [IngestProbeEnum.Already]: 'already in',
+  [IngestProbeEnum.ProbeFailed]: 'probe failed',
+};
+
+export const STAGE_STYLES: Record<IngestStageStatusEnum, { label: string; className: string }> = {
+  [IngestStageStatusEnum.Pending]: { label: 'waiting', className: 'text-slate' },
+  [IngestStageStatusEnum.Running]: { label: 'in progress', className: 'text-foreground font-medium' },
+  [IngestStageStatusEnum.Ok]: { label: 'done', className: 'text-teal' },
+  [IngestStageStatusEnum.Failed]: { label: 'failed', className: 'text-danger font-medium' },
+  [IngestStageStatusEnum.Skipped]: { label: '–', className: 'text-slate' },
+  [IngestStageStatusEnum.Interrupted]: { label: 'interrupted', className: 'text-amber' },
 };

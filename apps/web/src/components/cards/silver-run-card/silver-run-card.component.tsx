@@ -1,12 +1,16 @@
+import { useState } from 'react';
+
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
+import { SilverRunItems } from '@/components/lists/silver-run-items/silver-run-items.component';
 import { formatRunDuration, formatRunTime } from '@/utils/helpers/run-time.helpers';
 
 import type { ISilverRunCardProps } from './silver-run-card.types';
 
 // one new_listings.py run: listings that had no silver, what got built,
-// what a quota stop left for later
+// what a quota stop left for later; opens to the silver rows it created
 export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
-  const perChain = Object.entries(run.perChain).sort((a, b) => b[1] - a[1]);
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="rounded-lg border border-ink-2/15 p-4">
@@ -17,7 +21,7 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
         </span>
         <RunStatusBadge status={run.status} />
         <span className="text-sm text-slate">
-          {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
+          started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
         </span>
         {!run.ingestRunId && <span className="text-xs text-slate">manual run</span>}
       </div>
@@ -39,9 +43,6 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
           <dd className="font-medium text-foreground">{run.stillWithout.toLocaleString()}</dd>
         </div>
       </dl>
-      {perChain.length > 0 && (
-        <p className="mt-2 text-xs text-slate">{perChain.map(([chain, n]) => `${chain} ${n}`).join(' · ')}</p>
-      )}
       {run.chainsLeft.length > 0 && (
         <p className="mt-2 text-sm text-amber">Daily quota hit; left for later: {run.chainsLeft.join(', ')}</p>
       )}
@@ -51,6 +52,14 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
         </p>
       ))}
       {run.reportFile && <p className="mt-2 text-xs text-slate">Report: {run.reportFile}</p>}
+      {(run.silverCreated > 0 || !run.finishedAt) && (
+        <div className="mt-3">
+          <ActionButton variant="neutral" onClick={() => setOpen((o) => !o)}>
+            {open ? 'Hide silver rows' : 'Show silver rows'}
+          </ActionButton>
+        </div>
+      )}
+      {open && <SilverRunItems runId={run.id} />}
     </div>
   );
 };

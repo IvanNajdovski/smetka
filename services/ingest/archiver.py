@@ -37,6 +37,7 @@ from pathlib import Path
 import httpx
 
 from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+import run_log
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
 BLOBS = ROOT / "blobs"
@@ -219,10 +220,6 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
     return name, entry
 
 
-# the failures of the last run() in this process, "chain: why"
-LAST_FAILURES: list[str] = []
-
-
 def run(chains: list[str] | None = None) -> None:
     """Chains run concurrently (one thread + one httpx.Client each); within
     a chain, requests stay fully serial with DELAY between them, same as
@@ -270,6 +267,8 @@ def run(chains: list[str] | None = None) -> None:
     own_entries: dict[str, dict] = {}
 
     selected = {name: fn for name, fn in CHAINS.items() if not chains or name in chains}
+    for name in selected:
+        run_log.chain_archive(name, "running")
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(selected)) as pool:
         futures = [pool.submit(archive_chain, name, discover) for name, discover in selected.items()]
         # print() from the main thread only, as each chain finishes — avoids
@@ -290,6 +289,9 @@ def run(chains: list[str] | None = None) -> None:
                 f"{name}: {len(entry['files'])} files, "
                 f"{entry['new_blobs']} new, {len(entry['errors'])} errors"
             )
+            run_log.chain_archive(name, "ok" if entry["files"] else "failed", files=len(entry["files"]),
+                                  new_files=entry["new_blobs"],
+                                  error=None if entry["files"] else failures[-1].split(": ", 1)[1])
 
     lock_path = MANIFESTS / f"{TODAY}.lock"
     with open(lock_path, "w") as lock_file:
@@ -313,7 +315,6 @@ def run(chains: list[str] | None = None) -> None:
     if failures:
         # wire this to email / Telegram / whatever you actually read
         print("ALERT:\n" + "\n".join(failures), file=sys.stderr)
-        LAST_FAILURES[:] = failures  # "chain: why", for run_daily's run log
         sys.exit(1)
 
 

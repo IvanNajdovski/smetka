@@ -89,13 +89,13 @@ def test_daily_quota_stops_silver_for_the_other_chains(monkeypatch, capsys):
     monkeypatch.setattr(new_listings.subprocess, "run", lambda *a, **k: None)
     monkeypatch.setattr(new_listings, "created_since", lambda conn, started: 0)
     logged = {}
-    monkeypatch.setattr(new_listings.run_log, "silver_start", lambda day, until, per_chain: logged.update(found=per_chain) or "run-1")
+    monkeypatch.setattr(new_listings.run_log, "silver_start", lambda day, until, found: logged.update(found=found) or "run-1")
     monkeypatch.setattr(new_listings.run_log, "silver_finish", lambda rid, status, **k: logged.update(rid=rid, status=status, **k))
     new_listings.run(DAY)
     assert built == [["ramstore", "spar", "vero"]]  # one pass, dm's own pass never starts
     assert "left for later: ramstore, spar, vero, dm_mk" in capsys.readouterr().out
     # the admin Runs page shows the quota stop and what it left
-    assert logged["found"] == {"dm_mk": 1, "ramstore": 1, "spar": 1, "vero": 1}
+    assert logged["found"] == 4
     assert (logged["rid"], logged["status"]) == ("run-1", "quota")
     assert logged["chains_left"] == ["ramstore", "spar", "vero", "dm_mk"]
 
