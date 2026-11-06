@@ -1,9 +1,8 @@
 """Measure price storage: table sizes and the read/write queries the app runs
-(docs/price-storage.md). Run it before and after the migration and compare
-the two reports.
+(docs/price-storage.md). The old price_observations layout was measured
+against this one (docs/price-storage.md "Results") and dropped 2026-11-06.
 
-    uv run bench_price_storage.py --layout old [--runs 7]
-    uv run bench_price_storage.py --layout new
+    uv run bench_price_storage.py [--runs 7]
 
 Read-only except the write test, which runs in a transaction that is rolled
 back. Samples are drawn with a fixed seed, so both layouts query the same
@@ -20,7 +19,6 @@ LOGS = Path(__file__).resolve().parents[2] / "data" / "logs"
 
 # Tables each layout keeps prices in (sizes include their indexes and TOAST).
 TABLES = {
-    "old": ["price_observations"],
     "new": ["raw_products", "store_days", "prices", "price_stores"],
 }
 
@@ -31,35 +29,6 @@ STORE_NO = "(select store_no from stores where id = %(store_id)s)"
 
 # One SQL per query and layout. %(...)s parameters come from sample().
 QUERIES = {
-    "old": {
-        # receipts.service: latest price per product at the receipt's store, on or before the purchase date
-        "receipt_match": """
-            select distinct on (po.silver_product_id) po.silver_product_id, po.price
-            from price_observations po
-            where po.silver_product_id = any(%(silver_ids)s::uuid[]) and po.store_id = %(store_id)s
-              and po.observed_on < %(day)s::date + 1 and po.observed_on > %(day)s::date - 30
-            order by po.silver_product_id, po.observed_on desc""",
-        # watchlist.service: latest in-stock price per store for one gold product's members
-        "watchlist_gold": """
-            select distinct on (po.store_id) po.store_id, po.price
-            from price_observations po join silver_products_gold_product m on m.silver_product_id = po.silver_product_id
-            where m.gold_product_id = %(gold_id)s and po.in_stock and po.observed_on > %(day)s::date - 30
-            order by po.store_id, po.observed_on desc""",
-        # catalog-admin.service: latest price for a page of silver products
-        "latest_price_page": """
-            select distinct on (silver_product_id) silver_product_id, price
-            from price_observations where silver_product_id = any(%(silver_ids)s::uuid[])
-            order by silver_product_id, observed_on desc""",
-        # product page (planned): daily price history of one product across all stores
-        "product_history": """
-            select observed_on::date, min(price), max(price), count(*)
-            from price_observations where silver_product_id = %(silver_id)s group by 1 order by 1""",
-        # personal inflation (planned): one chain's average shelf price per day
-        "chain_daily_avg": """
-            select po.observed_on::date, avg(po.price), count(*)
-            from price_observations po join stores st on st.id = po.store_id
-            where st.chain_id = %(chain_id)s group by 1 order by 1""",
-    },
     "new": {
         "receipt_match": f"""
             select distinct on (r.silver_product_id) r.silver_product_id, pp.price from {SPANS}
@@ -120,24 +89,6 @@ def time_query(conn, sql: str, params: dict, runs: int) -> dict:
     return {"median_ms": round(statistics.median(ms), 2), "max_ms": round(max(ms), 2), "rows": n}
 
 
-def write_test_old(conn, chain_id: str) -> dict:
-    """Re-insert one chain-day the way parse.py does (temp table + one insert), rolled back."""
-    day = conn.execute("""select max(po.observed_on)::date from price_observations po join stores st on st.id = po.store_id
-                          where st.chain_id = %s""", (chain_id,)).fetchone()[0]
-    with conn.transaction(force_rollback=True):
-        conn.execute("""create temp table bench_day on commit drop as
-                        select po.* from price_observations po join stores st on st.id = po.store_id
-                        where st.chain_id = %s and po.observed_on::date = %s""", (chain_id, day))
-        conn.execute("delete from price_observations po using bench_day b where po.id = b.id")
-        t = time.perf_counter()
-        n = conn.execute("insert into price_observations select * from bench_day").rowcount
-        ms = (time.perf_counter() - t) * 1000
-    return {"day": str(day), "rows": n, "ms": round(ms, 1)}
-
-
-SPAN_VALUES = "price, unit_price, regular_price, discount_pct, is_promo, promo_start, promo_end, in_stock"
-
-
 def write_test_new(conn, chain_id: str) -> dict:
     """Undo the chain's last day, then write it again the way parse.py will:
     store_days, new prices (on conflict do nothing), extend each store span
@@ -179,7 +130,7 @@ def write_test_new(conn, chain_id: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--layout", choices=list(TABLES), required=True)
+    ap.add_argument("--layout", choices=list(TABLES), default="new")
     ap.add_argument("--runs", type=int, default=7)
     args = ap.parse_args()
     with db.connect() as conn:
@@ -190,7 +141,7 @@ def main() -> None:
         for name, sql in QUERIES[args.layout].items():
             report["queries"][name] = time_query(conn, sql, params, args.runs)
             print(f"{name:18} {report['queries'][name]}")
-        write_test = {"old": write_test_old, "new": write_test_new}[args.layout]
+        write_test = {"new": write_test_new}[args.layout]
         report["write_one_chain_day"] = write_test(conn, params["chain_id"])
         print("write", report["write_one_chain_day"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

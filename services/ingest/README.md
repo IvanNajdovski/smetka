@@ -27,8 +27,8 @@ Runs three steps in order (each also runs on its own):
    `manifests/{date}.json`. No parsing.
 2. `seed_stores.py`: re-syncs `chains`/`stores` from each chain's live store
    list, so a new store is known before parsing.
-3. `parse.py [start end]`: turns archived files into `price_observations`
-   rows. `CHAINS=vero,kam uv run parse.py 2026-08-01 2026-08-28` re-parses a
+3. `parse.py [start end]`: turns archived files into the price tables
+   (`raw_products`, `prices`, `price_stores`, `store_days`). `CHAINS=vero,kam uv run parse.py 2026-08-01 2026-08-28` re-parses a
    subset over a date range.
 
 ## Other entry points

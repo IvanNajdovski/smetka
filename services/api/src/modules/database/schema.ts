@@ -621,76 +621,10 @@ export const productData = pgTable(
   (table) => [primaryKey({ columns: [table.barcode, table.source] })],
 );
 
-// one chain's published price for one item at one store on one day. This
-// table is the irreplaceable asset — everything else is derived from or
-// rebuildable against it. See docs/SPEC.md §4.
-export const priceObservations = pgTable(
-  'price_observations',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    storeId: uuid('store_id')
-      .notNull()
-      .references(() => stores.id),
-    rawString: varchar('raw_string', { length: 400 }).notNull(),
-    // the SILVER-layer pointer (see silverProducts' own comment above) —
-    // null until services/ingest/build_silver_products.py has run for this
-    // chain (currently Vero + KAM only, see that script's own docstring).
-    silverProductId: uuid('silver_product_id').references(() => silverProducts.id),
-    price: numeric('price', { precision: 10, scale: 2 }).notNull(),
-    // nullable: confirmed against real archived Vero/KAM data that a chain's
-    // own "unit price" column is sometimes blank outright, and even when
-    // present is on an inconsistent basis (per-100g vs per-piece vs a
-    // seemingly wrong value) — see services/ingest/parsers/*.py
-    unitPrice: numeric('unit_price', { precision: 10, scale: 2 }),
-    // the chain's own "Опис на стока" column: a category for some chains,
-    // a reformatted product name for KAM
-    description: varchar('description', { length: 200 }),
-    isPromo: boolean('is_promo').notNull().default(false),
-    regularPrice: numeric('regular_price', { precision: 10, scale: 2 }),
-    discountPct: numeric('discount_pct', { precision: 5, scale: 2 }),
-    promoStart: timestamp('promo_start', { withTimezone: true }),
-    promoEnd: timestamp('promo_end', { withTimezone: true }),
-    // Vero's "Достапност во продажен објект" (Да/Не) — never recommend an out-of-stock item
-    inStock: boolean('in_stock').notNull().default(true),
-    // the listing's barcode and the chain's own product code, as that day's
-    // price list prints them; only chains that publish them (Montenegro).
-    // The silver build copies them onto silverProducts. Migration 0045.
-    barcode: varchar('barcode', { length: 20 }),
-    chainSku: varchar('chain_sku', { length: 60 }),
-    observedOn: timestamp('observed_on', {
-      withTimezone: true,
-      mode: 'date',
-    }).notNull(),
-    ...createdAt,
-  },
-  (table) => [
-    uniqueIndex('price_observations_store_raw_string_observed_on_idx').on(
-      table.storeId,
-      table.rawString,
-      table.observedOn,
-    ),
-    // GIN trigram: backs catalog-admin's ILIKE '%term%' search over 2M+ rows
-    // (a seq scan took 1.5s+ per keystroke)
-    index('price_observations_raw_string_trgm_idx').using(
-      'gin',
-      sql`${table.rawString} gin_trgm_ops`,
-    ),
-    // price history for a product across stores/time — the core comparison
-    // query, now keyed on the silver-layer pointer since gold-level lookups
-    // (watchlist, receipts stats) resolve a gold product's member
-    // silverProductIds first, then filter this table by that set — see
-    // watchlist.service.ts's cheapestStores().
-    index('price_observations_silver_product_id_observed_on_idx').on(
-      table.silverProductId,
-      table.observedOn,
-    ),
-  ],
-);
-
 // Price storage (migration 0046, docs/price-storage.md): rawProducts,
-// storeDays, prices and priceStores. Filled from priceObservations by
-// services/ingest/migrate_price_spans.py; replaces it once every reader has
-// moved.
+// storeDays, prices and priceStores. They replaced price_observations
+// (dropped in migration 0050); the price_observations_v view reads them in
+// its old row shape.
 // One row per listing a chain publishes: the text is stored once here
 // instead of on every price row, and so is the silver link.
 export const rawProducts = pgTable(
