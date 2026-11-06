@@ -25,6 +25,7 @@ import archiver
 import freshness
 import new_listings
 import parse
+import run_log
 import seed_stores
 
 if __name__ == "__main__":
@@ -39,6 +40,12 @@ if __name__ == "__main__":
     seed_stores.run(chains)
     today = date.today()
     parse.run(today, today, set(chains) if chains else None)
+    failed = {f.split(":", 1)[0]: f.split(":", 1)[1].strip() for f in archiver.LAST_FAILURES}
+    for chain in chains or list(archiver.CHAINS):
+        if chain in failed:
+            run_log.ingest_chain(chain, "archive_failed", error=failed[chain])
+        else:
+            run_log.ingest_chain(chain, "ingested", day=today)
     new_listings.run(today)
     if archive_failed is not None:
         raise archive_failed

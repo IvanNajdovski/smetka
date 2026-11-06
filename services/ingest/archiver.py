@@ -219,6 +219,10 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
     return name, entry
 
 
+# the failures of the last run() in this process, "chain: why"
+LAST_FAILURES: list[str] = []
+
+
 def run(chains: list[str] | None = None) -> None:
     """Chains run concurrently (one thread + one httpx.Client each); within
     a chain, requests stay fully serial with DELAY between them, same as
@@ -309,6 +313,7 @@ def run(chains: list[str] | None = None) -> None:
     if failures:
         # wire this to email / Telegram / whatever you actually read
         print("ALERT:\n" + "\n".join(failures), file=sys.stderr)
+        LAST_FAILURES[:] = failures  # "chain: why", for run_daily's run log
         sys.exit(1)
 
 

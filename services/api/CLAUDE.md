@@ -82,7 +82,8 @@ being replaced by `rawProducts`/`prices`/`priceStores`/`storeDays` and
 `goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
-`notificationLog`. What each column means is commented in `schema.ts`; how
+`notificationLog`, and the pipeline run tables `ingestRuns`, `silverRuns`,
+`goldRuns` (migration 0049). What each column means is commented in `schema.ts`; how
 the data gets there is `services/ingest/CLAUDE.md`.
 
 - **Migrations don't reproduce the real database.** Several changes
@@ -306,7 +307,8 @@ modules and tables are kept on purpose so the pages can come back.**
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
 their list is out), `run_daily.py` (11:00: the chains without one) and
-`run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`. In-memory
+`run_rs_daily.py` (11:15) with `uv`, and `run_gold_daily.sh` (09:07, outside
+the MK queue: it takes hours), logging to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
@@ -317,5 +319,17 @@ The scripts are child processes of the API: **a `start:dev` reload (any
 edit under `services/api/src`) kills a running ingest**, so check
 `ps aux | grep -E 'poll_daily|run_daily'` before editing the API (a poll can
 run at any half hour; Spar's takes ~40 min). They run with
-`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Silver and
-gold builds are deliberately not scheduled here.
+`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Bulk
+silver for a chain is not scheduled here (new listings get silver inside
+each MK ingest).
+Each run gets an `ingest_runs`/`gold_runs` row: opened before the spawn,
+its id passed as `SMETKA_RUN_ID` (`services/ingest/run_log.py` adds
+per-chain outcomes, gold steps and counts; `new_listings.py` writes
+`silver_runs`), closed with the exit code. On startup rows still `running`
+become `interrupted`: a restart killed their script.
+
+### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
+
+Read-only lists of `ingest_runs` (`?job=&activeOnly=true` hides polls that
+ingested nothing and didn't fail), `silver_runs` and `gold_runs`, newest
+first, `limit`/`offset` paged. The web page polls every 30 s.

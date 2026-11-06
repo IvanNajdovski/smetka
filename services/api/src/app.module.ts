@@ -6,6 +6,7 @@ import { CatalogAdminModule } from './modules/catalog-admin/catalog-admin.module
 import { CategoryReviewModule } from './modules/category-review/category-review.module.js';
 import { QualityReviewModule } from './modules/quality-review/quality-review.module.js';
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
+import { PipelineRunsAdminModule } from './modules/pipeline-runs-admin/pipeline-runs-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { IngestSchedulerModule } from './modules/ingest-scheduler/ingest-scheduler.module.js';
 import { MergeReviewModule } from './modules/merge-review/merge-review.module.js';
@@ -27,6 +28,7 @@ import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
     QualityReviewModule,
     ReviewQueueModule,
     ChainsAdminModule,
+    PipelineRunsAdminModule,
   ],
 })
 export class AppModule {}

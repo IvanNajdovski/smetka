@@ -138,3 +138,10 @@ export const listProductNameReviews = (limit?: number, offset?: number) => apiCl
 
 export const resolveProductName = (silverProductId: string, body: TResolveProductNameInput) =>
   apiClient.resolveProductName(silverProductId, body);
+
+export const listIngestRuns = (opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean }) =>
+  apiClient.listIngestRuns(opts);
+
+export const listSilverRuns = (limit?: number, offset?: number) => apiClient.listSilverRuns(limit, offset);
+
+export const listGoldRuns = (limit?: number, offset?: number) => apiClient.listGoldRuns(limit, offset);
