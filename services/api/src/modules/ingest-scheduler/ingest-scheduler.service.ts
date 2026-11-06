@@ -19,11 +19,9 @@ import { Cron } from '@nestjs/schedule';
  * A THIRD job, `run_llm_pipeline.py` (LLM matching/categorization/audits
  * against the old products/product_aliases tables), used to run here at
  * 12:00 — retired 2026-09-19 alongside those tables.
- * The silver/gold pipeline's own scripts (build_silver_products.py,
- * build_gold_products.py) are deliberately NOT scheduled here yet — the
- * user's own framing is a chain-by-chain, deliberately-paced rollout, not
- * a blind nightly cron that would burn LLM quota against every chain at
- * once. Add a real schedule once that pacing is actually decided.
+ * Silver for new listings runs at the end of every MK ingest
+ * (new_listings.py); gold runs once a day from run_gold_daily.sh at 09:07.
+ * Bulk silver for a whole chain stays manual (silver-for-chain skill).
  *
  * Off unless INGEST_SCHEDULER_ENABLED=true: running the API locally (e.g. for
  * /admin tools) must not start a price import as a side effect.
@@ -35,6 +33,7 @@ export class IngestSchedulerService implements OnModuleInit {
   private dailyRunning = false;
   private pollRunning = false;
   private rsDailyRunning = false;
+  private goldRunning = false;
   // run_daily.py and poll_daily.py both parse MK days and end with
   // new_listings.py's silver step; run them one after the other, never
   // side by side
@@ -47,7 +46,7 @@ export class IngestSchedulerService implements OnModuleInit {
   onModuleInit(): void {
     if (this.enabled) {
       this.logger.log(
-        'ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_rs_daily.py 11:15',
+        'ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_rs_daily.py 11:15, run_gold_daily.sh 09:07',
       );
     } else {
       this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
@@ -118,7 +117,27 @@ export class IngestSchedulerService implements OnModuleInit {
     }
   }
 
-  private async runScript(script: string, logFile: string): Promise<void> {
+  // 09:07, after Gemini's free quota resets at 09:00. Gold sync, merges,
+  // cleanups, quality report and a snapshot; 1.5-6 hours. Not in the MK
+  // queue: it would hold up the polls for hours, and it spends a different
+  // Gemini model's quota than new_listings.py's silver. The script logs to
+  // data/logs/gold_daily_<date>.log itself.
+  @Cron('7 9 * * *', { name: 'ingest-run-gold-daily' })
+  async runGoldDaily(): Promise<void> {
+    if (!this.enabled) return;
+    if (this.goldRunning) {
+      this.logger.warn('run_gold_daily.sh still running — skipping this trigger');
+      return;
+    }
+    this.goldRunning = true;
+    try {
+      await this.runScript('run_gold_daily.sh', 'gold_daily_scheduler.log', 'bash');
+    } finally {
+      this.goldRunning = false;
+    }
+  }
+
+  private async runScript(script: string, logFile: string, runner?: 'bash'): Promise<void> {
     // defaults assume the monorepo's standard layout (services/api and
     // services/ingest as siblings) and that Nest starts from services/api/
     // (true for both `pnpm start:dev` and `node dist/main.js` run there) —
@@ -140,7 +159,8 @@ export class IngestSchedulerService implements OnModuleInit {
       // scheduler system user (not Claude Code) as created_by/updated_by.
       // PYTHONUNBUFFERED: Python buffers stdout written to a pipe, so the
       // log stayed empty until a run ended (or lost the tail on a crash)
-      const child = spawn(uvBin, ['run', script], {
+      const [cmd, args] = runner === 'bash' ? ['bash', [script]] : [uvBin, ['run', script]];
+      const child = spawn(cmd, args, {
         cwd: ingestDir,
         env: { ...process.env, SMETKA_ACTOR: 'ingest-scheduler', PYTHONUNBUFFERED: '1' },
       });
