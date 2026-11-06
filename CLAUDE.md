@@ -119,8 +119,8 @@ Per `docs/SCAFFOLD.md` §8.
 0. **Price archive, seeding, parsing: done** for 15 MK sources (10 grocery
    chains, 3 pharmacies, dm.mk via OCR, 1 butcher chain) plus Serbia and
    Croatia tables.
-   `run_daily.py` runs from `services/api`'s scheduler; gold runs from
-   `run_gold_daily.sh`. Still to do: KAM backfill from 2025-04-18,
+   `services/api`'s scheduler runs the ingest (with silver for new
+   listings) and gold (`run_gold_daily.sh`, 09:07). Still to do: KAM backfill from 2025-04-18,
    Tinex/Kitgo. Auth was pulled forward ahead of step 1.
 1. **Receipt capture + spending screens: built 2026-10-01** (`apps/mobile`,
    `services/api` receipts). Not yet tried with a real receipt or device.

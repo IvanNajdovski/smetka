@@ -79,14 +79,15 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   `run_daily.py` skips the probed chains (`--all` takes every chain).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
+- **Gold daily** (`run_gold_daily.sh`, the API scheduler at 09:07, after
   Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
-- **Silver** is built chain by chain, by hand, on purpose (it spends LLM
-  quota). It isn't scheduled.
+- **Silver**: new listings get silver at the end of each MK ingest
+  (`new_listings.py`, above). Bulk silver for a whole chain is by hand
+  (`silver-for-chain` skill); it spends LLM quota.
 
 ## Archiving and parsing
 
