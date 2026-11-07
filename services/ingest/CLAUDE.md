@@ -72,6 +72,9 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   archived, reseeded and parsed on its own, and the stamp is kept in
   `data/logs/poll_state_<date>.json` (a re-run skips it in ~2 s). Spar
   republishes during the day, so it is ingested once a day (`ONCE_A_DAY`).
+  KAM prints its stamp per store and one store's list can stick (store 73
+  stayed at 11-04 for days), so `probe_kam` reads three stores across the
+  roster and takes the middle stamp (`median_stamp`).
   A fixed time can't suit them all: a 00:30 run stored the previous day's
   KAM and Montenegro lists, and Spar updated at 11:18. From 16:00
   (`DEADLINE_HOUR`) a probed chain not yet ingested today is taken as

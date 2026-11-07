@@ -63,11 +63,27 @@ def parse_zur(text: str) -> datetime | None:
     return _local(m[1], "%Y-%m-%d %H:%M:%S") if m else None
 
 
+# KAM prints the stamp per store, and one store's list can stop updating
+# (store 73, first in the roster, stuck at 2026-11-04 while the rest moved on):
+# read a few stores spread over the roster and take the middle stamp, so one
+# stuck store can't hold the chain back and one early store can't start it
+KAM_SAMPLE = 3
+
+
+def median_stamp(stamps: list[datetime | None]) -> datetime | None:
+    found = sorted(s for s in stamps if s)
+    return found[(len(found) - 1) // 2] if found else None
+
+
 def probe_kam(c: httpx.Client) -> datetime | None:
-    # the store list names today's file; its first page prints the stamp
-    path = next(f["RelativePath"] for s in kam.list_shops(c) for f in (s.get("ShopFiles") or []))
-    with pdfplumber.open(io.BytesIO(c.get(f"{kam.BASE}/{path}").content)) as pdf:
-        return parse_kam(pdf.pages[0].extract_text() or "")
+    # the store list names today's files; each first page prints its stamp
+    paths = [f["RelativePath"] for s in kam.list_shops(c) for f in (s.get("ShopFiles") or [])]
+    step = max(1, len(paths) // KAM_SAMPLE)
+    stamps = []
+    for path in paths[::step][:KAM_SAMPLE]:
+        with pdfplumber.open(io.BytesIO(c.get(f"{kam.BASE}/{path}").content)) as pdf:
+            stamps.append(parse_kam(pdf.pages[0].extract_text() or ""))
+    return median_stamp(stamps)
 
 
 def probe_ramstore(c: httpx.Client) -> datetime | None:
