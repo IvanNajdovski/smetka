@@ -18,6 +18,7 @@ What still has Latin words after that is reported, not guessed.
 
     uv run python silver_names_backfill.py            # dry run: counts + samples, plan in data/logs
     uv run python silver_names_backfill.py --apply
+    uv run python silver_names_backfill.py --steps 1,4 --apply   # only these steps
 """
 
 import argparse
@@ -99,7 +100,11 @@ def spar_cyrillize(name: str, vocab: collections.Counter, keep: set[str]) -> str
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--steps", default="1,2,3,4,5",
+                    help="which of the numbered steps to run, e.g. 1,4 (2026-11-07: steps 2, 3 and 5 made "
+                         "some names worse: doubled brands, half-Latin words)")
     args = ap.parse_args()
+    run_steps = {int(x) for x in args.steps.split(",")}
 
     with db.connect() as conn:
         conn.execute("select set_config('smetka.actor_id', %s, false), set_config('smetka.actor_provider','',false), "
@@ -127,7 +132,7 @@ def main() -> None:
         left = collections.Counter()
         for sid, slug, raw, name, en, bcn, ben, aliases, gname, gen in rows:
             new, new_en = name, en
-            if not new_en and gen:
+            if 1 in run_steps and not new_en and gen:
                 new_en = gen
                 steps["1 english from gold"] += 1
                 samples["1 english from gold"].append((name, new_en))
@@ -135,22 +140,22 @@ def main() -> None:
                 fixed = EN_COUNT.sub(" pcs", new_en)
                 if fixed != new_en:
                     new_en = fixed
-            if name_problem(new, raw, bcn) and gname and not name_problem(gname, raw, bcn):
+            if 2 in run_steps and name_problem(new, raw, bcn) and gname and not name_problem(gname, raw, bcn):
                 samples["2 name from gold"].append((new, gname))
                 new = gname
                 steps["2 name from gold"] += 1
             latin_names = [n for n in (ben, *aliases) if n and re.search(r"[A-Za-z]", n)]
-            swapped = swap_latin_brand(new or "", bcn, latin_names)
+            swapped = swap_latin_brand(new or "", bcn, latin_names) if 3 in run_steps else (new or "")
             if swapped != (new or ""):
                 samples["3 latin brand -> cyrillic"].append((new, swapped))
                 steps["3 latin brand -> cyrillic"] += 1
                 new = swapped
-            united = cyrillic_units(new or "")
+            united = cyrillic_units(new or "") if 4 in run_steps else (new or "")
             if united != (new or ""):
                 samples["4 units -> cyrillic"].append((new, united))
                 steps["4 units -> cyrillic"] += 1
                 new = united
-            if slug == "spar" and latin_words(new):
+            if 5 in run_steps and slug == "spar" and latin_words(new):
                 keep = {norm(w) for n in (bcn, ben, *aliases) if n for w in n.split()} | all_brand_words
                 cyr = spar_cyrillize(new, vocab, keep)
                 if cyr != new:

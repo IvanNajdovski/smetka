@@ -247,3 +247,47 @@ def test_ocr_fix_leaves_other_text(raw):
 def test_litre_codes_and_implausible_volumes(raw, value, unit):
     size = parse_size(raw)
     assert (size.value if size else None, size.unit if size else None) == (value, unit)
+
+
+# 2026-11-07: in-scope rows with no size. A bottle/can size with no unit is
+# litres (only the usual sizes); Zurmarket's bare "КГР." is per kg; dm's OCR
+# "ЌЕСИЧКИ" is кесички; "КАПСУЛИ 1/16" is 16 capsules. A bare "250" (g or
+# ml?) and a unitless multipack stay unread.
+@pytest.mark.parametrize("raw, value, unit, count", [
+    ("АЛЕКСАНДРИЈА 0.75 ЦРВЕНА", 750.0, "ml", None),
+    ("КОКА КОЛА ЛИМЕНКА 0.33", 330.0, "ml", None),
+    ("БРАВО ВИШНА ЛИМЕНКА 0.25", 250.0, "ml", None),
+    ("БОВИН РАЈНСКИ РИЗЛИНГ 0.75", 750.0, "ml", None),
+    ("СКОПСКО ПИВО РАДЛЕР 0.5 ЛИМЕНКА", 500.0, "ml", None),
+    ("ЛЕДЕН ЧАЈ ФЈУЗ 0.5 ШИШЕ ПВЦ", 500.0, "ml", None),
+    ("СПРАЈТ 6Х 0.33 5+1 ПОДАРОК", 330.0, "ml", 6),
+    ("КАШКАВАЛ ЛИВАДА 45% КГР.", 1000.0, "g", None),
+    ("ГУД НАТУРЕ ЧАЈ МАГДОНОС 20 ЌЕСИЧКИ", 20.0, "count", None),
+    ("КАФЕ ЛАВАЗА ПАСИОН КАПСУЛИ 1/16", 16.0, "count", None),
+])
+def test_unitless_bottle_sizes_and_count_forms(raw, value, unit, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, unit, count)
+
+
+@pytest.mark.parametrize("raw", [
+    "VITALIA STEVIA ZA GOTVENJE 250",  # g or ml: not guessed
+    "KUTIJA ZA HRANA 0.8 903",
+    "TAVA 20.5*16.5SM",
+    "ПИВО 6X0.5",
+    "ЧЕТКА ЗА ФАРБАЊЕ СР153 1.5“",  # inches
+    "ПОДВОДНИК ЗА КУЧЕ 1.5 М ЈАЖЕ",  # metres
+    "МЛЕКО АЛПСКО БЕЗ ЛАКТОЗА 1.5ММ",  # 1.5% fat (млечна маст)
+    "ЗИН СПЕАРМИНТ 1.5МГ",  # nicotine
+    "ВАРТА БАТЕРИИ ЛЛ 1,5В ААА",  # volts
+    "УКРАСНА ХАРТИКА ДИЗНИ 2 Х 0,7МЕТ",  # metres
+    "KAШKAVAL MEШAN EKO ШAR 0.5 VAKUM",  # 0.5 kg, not 0.5 l
+    "ХРА.ЗА КУЧЕ ПЕДИ. ВИТАЛ ЈУНИОР СУВО 0.5",
+    "RINOBACT 1 mg/ml +0,5 mg/ml , sprej",  # a dose
+    "ВИЛУШКИ ПВЦ 1/10 006645",
+    "OCILA ZA CITANJE SO DIOPTER -0.75",  # a dioptre
+    "ПЕТ-ТРАНСПОРТЕР ЗА МИЛЕНИЦИ-НОМАД 1 2397",
+    "НУК ФЦ+ ЦУЦЛА ЗА ШИШЕ 1/М СИЛИКОН",
+])
+def test_ambiguous_numbers_stay_unread(raw):
+    assert parse_size(raw) is None

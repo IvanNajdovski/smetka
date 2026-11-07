@@ -99,7 +99,7 @@ _BONUS_RE = re.compile(
 # weight: Spar's "DOMATI REFUS"): priced per kg (see parse_size). Not
 # a weight class ("16+кг", "(4-8)КГ", dm's "16-КГ" on diapers) or a code ("KG-6", "КГ - 03"
 # on slippers and hats); a "-50%" discount after it is fine
-_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?<!\d-)(?:КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
+_BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?<!\d-)(?:КГР|КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -214,7 +214,7 @@ _WITH_RE = re.compile(r"(?:(?<!\w)(?:СО|SO)|\+)\s*$", re.IGNORECASE)
 # size): "x 30tbl.", "30 tableti", "x 20 kesicki", "cps.x30", "amp X 20",
 # "10 kaps"; dm's "50 ПАРЧИЊА" (2026-10-30: 874 rows). A dosage ("200 mg") is not a size and isn't read here. Only
 # when no weight or volume is printed: "30 ТАБЛЕТИ 540Г" is 540 g in all.
-_DOSE_FORM = r"(?:tbl|tab|tablet\w*|табл|таблет\w*|cps|caps\w*|kaps\w*|капс\w*|kesic\w*|kesi\w*|kes|кесич\w*|кеси\w*|парчиња|amp\w*|ампул\w*|supp\w*|супоз\w*|drg|пастил\w*|pastil\w*|sachet\w*|sase\w*)"
+_DOSE_FORM = r"(?:tbl|tab|tablet\w*|табл|таблет\w*|cps|caps\w*|kaps\w*|капс\w*|kesic\w*|kesi\w*|kes|кесич\w*|кеси\w*|ќесич\w*|парчиња|amp\w*|ампул\w*|supp\w*|супоз\w*|drg|пастил\w*|pastil\w*|sachet\w*|sase\w*)"
 _DOSE_COUNT_RE = re.compile(rf"(?<![\d.,])(\d+)\s*(?:film\.?\s*obl\.?\s*)?{_DOSE_FORM}\.?(?![\w])", re.IGNORECASE)
 # "cps.x30" and "cps.100 x 700" (100 capsules of 700 mg), not "tbl. 30/200mg"
 # or "cps.4 mg x 60" (a dose)
@@ -359,4 +359,32 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
     if n:
         return ParsedSize(value=float(n), unit="count", unit_type="count")
 
+    m = _CAPSULES_ONE_OF_N_RE.search(raw_string)
+    if m:
+        return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
+
+    m = _BARE_LITRE_RE.search(raw_string) or (_CONTAINER_RE.search(raw_string) and _BARE_LITRE_CONTAINER_RE.search(raw_string))
+    if m:
+        pack = _BARE_LITRE_PACK_RE.search(raw_string[: m.start()])
+        return ParsedSize(value=_to_float_scaled(m.group(1), 1000.0), unit="ml", unit_type="volume",
+                          package_count=int(pack.group(1)) if pack else _promo_pack_count(raw_string))
+
     return _trailing_count(raw_string)
+
+
+# 2026-11-07, in-scope rows with no size: a bottle or can size with no unit
+# is litres. 0.2/0.25/0.33/0.7/0.75 are only ever bottles and cans
+# ("АЛЕКСАНДРИЈА 0.75 ЦРВЕНА", "КОКА КОЛА ЛИМЕНКА 0.33"); 0.5/1.5 also
+# mean 0.5 kg of cheese or a 1.5 V battery, so they count only beside a
+# container word ("ЛЕДЕН ЧАЈ 0.5 ШИШЕ"). Never before a unit of something
+# else (В, МГ, МЕТ, М, ММ: "1.5МГ" nicotine, "1.5ММ" is fat %), never a
+# dose ("+0,5 mg/ml"). A bare "250" or "500" (g or ml) stays unread.
+_NOT_A_UNIT_AFTER = r"(?![\d.,%\x22\x27\u201c\u201d\u2033])(?!\s*[xXхХ*])(?!\s*(?:ММ|М|MM|M|СМ|CM|ЦМ|SM|МГ|MG|МЕТ|MET|В|V)(?!\w))"
+_BARE_LITRE_RE = re.compile(rf"(?<![\w.,*/+-])(0[.,](?:2|25|33|7|75)){_NOT_A_UNIT_AFTER}", re.IGNORECASE)
+_BARE_LITRE_CONTAINER_RE = re.compile(rf"(?<![\w.,*/+-])(0[.,]5|1[.,]5)(?!\s*/){_NOT_A_UNIT_AFTER}", re.IGNORECASE)
+# drink containers only: ПВЦ/ПЕТ also name plastic goods and pet products
+_CONTAINER_RE = re.compile(r"(?<!\w)(?:ЛИМЕНКА|LIMENKA|ШИШЕ|СТАКЛО|STAKLO|КЕН)(?!\w)", re.IGNORECASE)
+# "СПРАЈТ 6Х 0.33": six cans
+_BARE_LITRE_PACK_RE = re.compile(r"(?<![\d.,])(\d{1,2})\s*[xXхХ*]\s*$")
+# "КАФЕ ЛАВАЗА ПАСИОН КАПСУЛИ 1/16": 16 capsules
+_CAPSULES_ONE_OF_N_RE = re.compile(r"(?:КАПСУЛ\w*|CAPS\w*|KAPS\w*)\.?\s*1\s*/\s*(\d{1,3})(?!\d)", re.IGNORECASE)
