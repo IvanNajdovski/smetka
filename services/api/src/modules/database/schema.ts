@@ -417,8 +417,13 @@ export const silverProducts = pgTable(
     // (Vero+KAM, most of ramstore+spar) — not recoverable retroactively.
     ...actorProvenance,
     ...createdAt,
+    // the silver run that built the row (migration 0051, stamped by a
+    // trigger from the writer's session); null before 0051 and for rows
+    // built outside a run. References silverRuns, declared further down.
+    silverRunId: uuid('silver_run_id').references((): AnyPgColumn => silverRuns.id, { onDelete: 'set null' }),
   },
   (table) => [
+    index('silver_products_silver_run_id_idx').on(table.silverRunId),
     uniqueIndex('silver_products_chain_id_raw_string_idx').on(table.chainId, table.rawString),
     // mirrors product_aliases' own (chainId, chainSku) unique index — needed
     // for receipts.service.ts's chainSku-learning lookup (see that module's
@@ -518,8 +523,11 @@ export const goldProducts = pgTable(
     barcode: varchar('barcode', { length: 20 }).unique(),
     imageUrl: varchar('image_url', { length: 512 }),
     ...createdAt,
+    // the gold run that created it (migration 0051, stamped by a trigger)
+    goldRunId: uuid('gold_run_id').references((): AnyPgColumn => goldRuns.id, { onDelete: 'set null' }),
   },
   (table) => [
+    index('gold_products_gold_run_id_idx').on(table.goldRunId),
     index('gold_products_brand_id_idx').on(table.brandId),
     index('gold_products_category_id_idx').on(table.categoryId),
     // GiST, not GIN: backs the `<->` KNN "similar products" search; GIN only
@@ -552,8 +560,15 @@ export const silverProductsGoldProduct = pgTable(
     // a merge deletes the gold product it merged away
     movedAt: timestamp('moved_at', { withTimezone: true }),
     previousGoldProductId: uuid('previous_gold_product_id'),
+    // the gold runs that made / last moved the link (migration 0051,
+    // stamped by triggers from the writer's session); null before 0051 and
+    // for API (admin) writes. References goldRuns, declared further down.
+    goldRunId: uuid('gold_run_id').references((): AnyPgColumn => goldRuns.id, { onDelete: 'set null' }),
+    movedByGoldRunId: uuid('moved_by_gold_run_id').references((): AnyPgColumn => goldRuns.id, { onDelete: 'set null' }),
   },
   (table) => [
+    index('silver_products_gold_product_gold_run_id_idx').on(table.goldRunId),
+    index('silver_products_gold_product_moved_by_gold_run_id_idx').on(table.movedByGoldRunId),
     uniqueIndex('silver_products_gold_product_silver_product_id_idx').on(table.silverProductId),
     index('silver_products_gold_product_gold_product_id_idx').on(table.goldProductId),
   ],
@@ -643,8 +658,12 @@ export const rawProducts = pgTable(
     firstSeen: date('first_seen', { mode: 'string' }).notNull(),
     lastSeen: date('last_seen', { mode: 'string' }).notNull(),
     ...createdAt,
+    // the ingest run that first saw the listing (migration 0051, set by
+    // price_store.py's insert from the session)
+    ingestRunId: uuid('ingest_run_id').references((): AnyPgColumn => ingestRuns.id, { onDelete: 'set null' }),
   },
   (table) => [
+    index('raw_products_ingest_run_id_idx').on(table.ingestRunId),
     uniqueIndex('raw_products_chain_raw_string_idx').on(table.chainId, table.rawString),
     index('raw_products_silver_product_id_idx').on(table.silverProductId),
     index('raw_products_raw_string_trgm_idx').using('gin', sql`${table.rawString} gin_trgm_ops`),
@@ -1194,6 +1213,8 @@ export const silverRuns = pgTable(
     finishedAt: timestamp('finished_at', { withTimezone: true }),
     // running | ok | quota | failed | interrupted
     status: varchar('status', { length: 16 }).notNull().default('running'),
+    // ingest (new_listings.py inside an ingest run) | manual (a build run by hand)
+    source: varchar('source', { length: 16 }).notNull().default('ingest'),
     listingsFound: integer('listings_found').notNull().default(0),
     silverCreated: integer('silver_created').notNull().default(0),
     pricesLinked: integer('prices_linked').notNull().default(0),
@@ -1218,6 +1239,8 @@ export const goldRuns = pgTable(
     // running | ok | failed | interrupted
     status: varchar('status', { length: 16 }).notNull().default('running'),
     exitCode: integer('exit_code'),
+    // scheduler (run_gold_daily.sh) | manual (build_gold_products.py by hand)
+    source: varchar('source', { length: 16 }).notNull().default('scheduler'),
     // [{step, startedAt}] in the order run_gold_daily.sh reached them
     steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
     syncAborted: boolean('sync_aborted'),

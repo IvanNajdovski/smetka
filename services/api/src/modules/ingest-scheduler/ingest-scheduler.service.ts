@@ -30,7 +30,8 @@ type TRunKind = 'ingest' | 'gold';
  * Bulk silver for a whole chain stays manual (silver-for-chain skill).
  *
  * Each run gets an ingest_runs or gold_runs row (the admin Runs page): opened
- * here, its id passed to the script as SMETKA_RUN_ID (services/ingest's
+ * here, its id passed to the script as SMETKA_INGEST_RUN_ID or
+ * SMETKA_GOLD_RUN_ID (services/ingest's
  * run_log.py adds what the script did), closed here with the exit code.
  *
  * Off unless INGEST_SCHEDULER_ENABLED=true: running the API locally (e.g. for
@@ -255,7 +256,8 @@ export class IngestSchedulerService implements OnModuleInit {
           ...process.env,
           SMETKA_ACTOR: 'ingest-scheduler',
           PYTHONUNBUFFERED: '1',
-          ...(runId ? { SMETKA_RUN_ID: runId } : {}),
+          // db.connect() stamps it on the rows the script creates
+          ...(runId ? { [opts.run === 'gold' ? 'SMETKA_GOLD_RUN_ID' : 'SMETKA_INGEST_RUN_ID']: runId } : {}),
         },
       });
       child.stdout.pipe(out, { end: false });

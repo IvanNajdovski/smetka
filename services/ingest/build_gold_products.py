@@ -1905,13 +1905,17 @@ if __name__ == "__main__":
     p_recheck.add_argument("--apply", action="store_true")
 
     args = parser.parse_args()
-    if args.command == "fill-english":
-        fill_gold_english_cli(args.dry_run)
-    elif args.command == "recheck-merges":
-        recheck_merges_cli(args.apply and not args.dry_run)
-    elif args.command == "multi-chain-merge":
-        multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
-    elif args.command == "sync":
-        sync(args.provider, args.like, args.limit, args.dry_run)
-    elif args.command == "cross-chain-merge":
-        cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)
+    import run_log  # a run by hand gets a gold run of its own (the Runs page)
+
+    writes = not getattr(args, "dry_run", False) and (args.command != "recheck-merges" or args.apply)
+    with run_log.manual_run("gold", enabled=writes):
+        if args.command == "fill-english":
+            fill_gold_english_cli(args.dry_run)
+        elif args.command == "recheck-merges":
+            recheck_merges_cli(args.apply and not args.dry_run)
+        elif args.command == "multi-chain-merge":
+            multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
+        elif args.command == "sync":
+            sync(args.provider, args.like, args.limit, args.dry_run)
+        elif args.command == "cross-chain-merge":
+            cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)

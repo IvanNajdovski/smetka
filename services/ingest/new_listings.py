@@ -93,10 +93,6 @@ def link_day(conn, day: date, until: date | None = None) -> int:
     return n
 
 
-def created_since(conn, started: datetime) -> int:
-    return conn.execute("select count(*) from silver_products where created_at >= %s", (started,)).fetchone()[0]
-
-
 def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], until: date | None = None) -> Path:
     rows = conn.execute(
         """select c.slug, sp.raw_string, sp.canonical_name, coalesce(b.canonical_name, ''), sp.brand_status::text,
@@ -188,8 +184,8 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     with db.connect() as conn:
         waiting = new_listings(conn, day, until)
         out = report(conn, day, started, waiting, until)
-        created = created_since(conn, started)
     print(f"  report: {out}")
+    created = run_log.silver_created(silver_run) or 0
     run_log.silver_finish(silver_run, status, created=created, linked=linked, still_without=len(waiting),
                           chains_left=chains_left, errors=errors, report_file=os.path.relpath(out, ROOT))
 
