@@ -100,6 +100,12 @@ _BONUS_RE = re.compile(
 # a weight class ("16+кг", "(4-8)КГ", dm's "16-КГ" on diapers) or a code ("KG-6", "КГ - 03"
 # on slippers and hats); a "-50%" discount after it is fine
 _BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?<!\d-)(?:КГР|КГ|KG|РЕФУС|REFUS)(?!\w)(?!\s*-\s*\d+(?![\d%]))", re.IGNORECASE)
+# "BECUTAN 6 SET (2x32) JUNIOR 16+ kg": on diapers "16+ kg" is the baby's
+# weight class, not "sold by the kg" ("ОКТОПОД 4+ КГ" still is, 2026-11-07)
+_DIAPER_WEIGHT_CLASS_RE = re.compile(
+    # diaper words and brands only: "МАКСИ" also names a sausage sold by the kg
+    r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|GAKICK\w*|PANTS|ПЕНТС|BECUTAN|БЕЦУТАН|БЕКУТАН|PAMPERS|ПАМПЕРС|HUGGIES|ХАГИС)(?!\w)",
+    re.IGNORECASE)
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -144,8 +150,11 @@ def _to_float_scaled(value_str: str, to_base: float) -> float:
 # let the 6-pack join the single (2026-09-30: Maja, Izvorska)
 # "5+1", "4 + 1 ГРАТИС", "1+ 1": not "SPF50+ 50ML" / "6+ 50МЛ", where a
 # unit follows the second number (an age or SPF mark, then the size)
+# Not "0.7Л22 + 2 ЧАШИ" (2026-11-07: read as 24 bottles): a number glued to a
+# letter is a code, and "+ 2 ЧАШИ" is two free glasses
 _PLUS_PACK_RE = re.compile(
-    rf"(?<![\d.,/])(\d{{1,2}})\s*\+\s*(\d{{1,2}})(?![\d%])(?!\s*(?:{_UNIT_ALTERNATION})\b)", re.IGNORECASE)
+    rf"(?<![\w.,/])(\d{{1,2}})\s*\+\s*(\d{{1,2}})(?![\d%])(?!\s*(?:{_UNIT_ALTERNATION})\b)"
+    r"(?!\s*(?:ЧАШ|CHAS|ČAŠ|ЧAШ)\w*)", re.IGNORECASE)
 _ONE_OF_N_RE = re.compile(r"(?<![\d.,])1\s*/\s*(\d{1,2})(?!\d)")
 
 
@@ -344,7 +353,7 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
     # this the size guard kept every chain's loose produce apart from
     # Ramstore's (2026-10-09). Only an explicit КГ: a row with no unit at all
     # may be sold by the piece.
-    if _BARE_KG_RE.search(raw_string):
+    if _BARE_KG_RE.search(raw_string) and not _DIAPER_WEIGHT_CLASS_RE.search(raw_string):
         return ParsedSize(value=1000.0, unit="g", unit_type="weight")
 
     m = _PACK_COUNT_RE.search(raw_string)

@@ -427,6 +427,9 @@ def format_product_name(name: str | None, brand: str | None, english: bool = Fal
     return " ".join(([brand.upper()] if brand else []) + words) or name
 
 
+_CYRILLIC_UNIT = {"count": "ком", "g": "г", "ml": "мл", "kg": "кг", "l": "л"}
+
+
 def build_canonical_name(
     brand_name: str | None,
     variant: str | None,
@@ -487,8 +490,10 @@ def build_canonical_name(
     if size_value is not None and size_unit:
         # :g, not the raw value — a Decimal from Postgres prints as "41.500"
         value = int(size_value) if float(size_value).is_integer() else f"{float(size_value):g}"
-        # "count" is a unit code, not a word: "Чаша 4count" -> "Чаша 4ком"
-        name = f"{name} {value}{'ком' if size_unit == 'count' else size_unit}"
+        # unit codes, not words: "Чаша 4count" -> "Чаша 4ком"; and the
+        # Macedonian name's units are Cyrillic ("250g" -> "250г", 2026-11-07:
+        # every new row came out Latin and needed silver_names_backfill step 4)
+        name = f"{name} {value}{_CYRILLIC_UNIT.get(size_unit, size_unit)}"
     # real live gap found 2026-09-03: without this, a single can and a
     # 4-pack of the same can rendered as the IDENTICAL name despite being
     # correctly separate rows (package_size is already part of the match

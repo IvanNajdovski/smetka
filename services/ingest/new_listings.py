@@ -17,8 +17,10 @@ unlinked and gold never sees it. This step:
   2. builds silver for just those, newest first across all chains, so
      the day's quota reaches new products before older ones
      (build_silver_products --since, which also links their price rows);
-  3. writes their English names (translate_silver_names.py: Nemotron, Groq
-     second opinion);
+  3. writes English names for the newest in-scope rows that have none,
+     TRANSLATE_LIMIT a run, today's first (translate_silver_names.py,
+     Gemini with a Groq second opinion), so a backlog from runs that hit
+     the quota or rows built elsewhere catches up over the days;
   4. writes data/logs/new_products_<date>.md: what came in per chain, and
      what needs a person (no brand, no category, an English name to review,
      listings still without silver).
@@ -57,7 +59,12 @@ ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
 SILVER_PROVIDER = "gemini"
 # every new product gets English, in scope or not (user, 2026-10-12)
-TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", GEMINI_MODEL,
+# The newest rows without English, a few batches per run (2026-11-07: with
+# --created-since <this run> only, rows built anywhere else, or by a run
+# whose translation hit the quota, never got English: 7,039 of 7,279
+# in-scope rows built 11-03..11-07). In scope only: out-of-scope rows stop at silver.
+TRANSLATE_LIMIT = 100
+TRANSLATE_ARGS = ["--order", "newest", "--limit", str(TRANSLATE_LIMIT), "--provider", "gemini", "--model", GEMINI_MODEL,
                   "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
 
 
@@ -179,7 +186,7 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
         print(f"  linked {linked} more price row(s)")
     # English names for just the rows built above (the out-of-scope backlog
     # has its own translation run)
-    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS, "--created-since", started.isoformat()],
+    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS],
                    cwd=Path(__file__).resolve().parent, check=False)
     with db.connect() as conn:
         waiting = new_listings(conn, day, until)

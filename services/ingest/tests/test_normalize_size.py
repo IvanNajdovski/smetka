@@ -264,6 +264,9 @@ def test_litre_codes_and_implausible_volumes(raw, value, unit):
     ("КАШКАВАЛ ЛИВАДА 45% КГР.", 1000.0, "g", None),
     ("ГУД НАТУРЕ ЧАЈ МАГДОНОС 20 ЌЕСИЧКИ", 20.0, "count", None),
     ("КАФЕ ЛАВАЗА ПАСИОН КАПСУЛИ 1/16", 16.0, "count", None),
+    ("РОЈАЛ БРЕНД ВАП 37.5%АЛ 0.7Л22 + 2 ЧАШИ", 700.0, "ml", None),  # two free glasses, not 24 bottles
+    ("ОКТОПОД 4+ КГ", 1000.0, "g", None),  # a size class, still sold by the kg
+    ("ЧАЈНА КОБАСИЦА ГАВРИЛОВИЧ МАКСИ РЕФУС / КГ", 1000.0, "g", None),
 ])
 def test_unitless_bottle_sizes_and_count_forms(raw, value, unit, count):
     size = parse_size(raw)
@@ -286,6 +289,7 @@ def test_unitless_bottle_sizes_and_count_forms(raw, value, unit, count):
     "RINOBACT 1 mg/ml +0,5 mg/ml , sprej",  # a dose
     "ВИЛУШКИ ПВЦ 1/10 006645",
     "OCILA ZA CITANJE SO DIOPTER -0.75",  # a dioptre
+    "BECUTAN 6 SET (2x32) JUNIOR 16+ kg",  # a diaper weight class
     "ПЕТ-ТРАНСПОРТЕР ЗА МИЛЕНИЦИ-НОМАД 1 2397",
     "НУК ФЦ+ ЦУЦЛА ЗА ШИШЕ 1/М СИЛИКОН",
 ])
