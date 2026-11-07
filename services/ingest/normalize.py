@@ -106,6 +106,32 @@ _DIAPER_WEIGHT_CLASS_RE = re.compile(
     # diaper words and brands only: "МАКСИ" also names a sausage sold by the kg
     r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|GAKICK\w*|PANTS|ПЕНТС|BECUTAN|БЕЦУТАН|БЕКУТАН|PAMPERS|ПАМПЕРС|HUGGIES|ХАГИС)(?!\w)",
     re.IGNORECASE)
+# Diapers sell by the piece; the "4-9кг" on them is the baby's weight class
+# and "МАКСИ 4" the size number (2026-11-07: 84 rows had the weight class
+# stored as grams, e.g. 9000 g). Counts as the chains print them: "56пар",
+# "90п", "56 ПАРЧИЊА", "56/1", "/ 78", "(2x56)", "6-56пар" (size 6, 56
+# pieces), or a trailing "48". Two or three digits, never followed by кг.
+_DIAPER_PACKS_RE = re.compile(r"(\d{1,2})\s*[xXхХ]\s*(\d{2,3})(?!\d)")
+_DIAPER_COUNT_RES = [
+    re.compile(r"(?<!\d)(\d{2,3})\s*(?:ПАРЧ\w*|ПАР|ПЦС|PCS|KOM|КОМ|П)\.?(?!\w)", re.IGNORECASE),
+    re.compile(r"(?<![\d.,])(\d{2,3})\s*/\s*1(?![\d.,])"),
+    re.compile(r"/\s*(\d{2,3})(?![\d.,])(?!\s*(?:КГ|KG)\b)", re.IGNORECASE),
+    re.compile(r"(?<![\d.,\-–])(\d{2,3})\s*$"),
+]
+
+
+def _diaper_count(raw_string: str) -> "ParsedSize | None":
+    text = re.sub(r"\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:КГ|KG)\.?", " ", raw_string, flags=re.IGNORECASE)
+    m = _DIAPER_PACKS_RE.search(text)
+    if m:
+        return ParsedSize(value=float(m.group(2)), unit="count", unit_type="count", package_count=int(m.group(1)))
+    for rx in _DIAPER_COUNT_RES:
+        m = rx.search(text)
+        if m and 10 <= int(m.group(1)) <= 300:
+            return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
+    return None
+
+
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
 _PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
 
@@ -305,7 +331,22 @@ def parse_size(raw_string: str) -> ParsedSize | None:
     return size
 
 
+# the brands alone also sell teas, soaps and capsules ("БЕКУТАН ЧАЈ 20
+# ПАРЧИЊА 5Г", "BECUTAN 4252 kapsuli"): count those only beside a weight class
+_DIAPER_WORD_RE = re.compile(r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|GAKICK\w*|PANTS|ПЕНТС)(?!\w)", re.IGNORECASE)
+_WEIGHT_CLASS_RE = re.compile(r"\d\s*(?:[-–]\s*\d+\s*|\+\s*)(?:КГ|KG)(?!\w)", re.IGNORECASE)
+
+
+def _is_diaper(raw_string: str) -> bool:
+    return bool(_DIAPER_WORD_RE.search(raw_string)
+                or (_DIAPER_WEIGHT_CLASS_RE.search(raw_string) and _WEIGHT_CLASS_RE.search(raw_string)))
+
+
 def _parse_size(raw_string: str) -> ParsedSize | None:
+    if _is_diaper(raw_string):
+        size = _diaper_count(raw_string)
+        if size:
+            return size
     raw_string = _LITRE_CODE_RE.sub(" ", raw_string)
     # "СЕТ ЧАШИ ,4/1,540МЛ": the comma separates the pack count from the
     # size, it isn't a decimal (it read 1.54 ml)
