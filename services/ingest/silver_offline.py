@@ -53,6 +53,31 @@ def pending_raws(conn, chain: str, raws: list[str]) -> list[str]:
     return [r for r in raws if r not in done]
 
 
+def reference_data(conn) -> tuple[list[dict], list[dict]]:
+    """Every brand (aliases + maker) and the category tree, as the session reads them."""
+    aliases: dict[str, list[str]] = {}
+    for bid, raw in conn.execute("select brand_id, raw_text from brand_aliases order by raw_text"):
+        aliases.setdefault(str(bid), []).append(raw)
+    brands = [
+        {"id": str(bid), "name": name, "name_en": name_en, "maker": maker,
+         **({"aliases": aliases[str(bid)][:8]} if str(bid) in aliases else {})}
+        for bid, name, name_en, maker in conn.execute(
+            """select b.id, b.canonical_name, b.canonical_name_en, m.name from brands b
+               left join manufacturers m on m.id = b.manufacturer_id order by b.canonical_name""")
+    ]
+    out_ids = out_of_scope_main_ids(conn)
+    depts = []
+    for did, name, name_en in conn.execute(
+            "select id, name, name_en from categories where parent_id is null order by name"):
+        subs = [] if str(did) in out_ids else [
+            {"id": str(sid), "name": sn, "name_en": se}
+            for sid, sn, se in conn.execute(
+                "select id, name, name_en from categories where parent_id = %s order by name", (did,))]
+        depts.append({"id": str(did), "name": name, "name_en": name_en,
+                      "out_of_scope": str(did) in out_ids, "subcategories": subs})
+    return brands, depts
+
+
 def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days: int | None = None) -> None:
     with db.connect() as conn:
         conn.read_only = True
@@ -75,26 +100,7 @@ def export(chain: str, out: Path, sample: int | None, seed: int | None, min_days
         else:
             raws = pending_raws(conn, chain, raws)
 
-        aliases: dict[str, list[str]] = {}
-        for bid, raw in conn.execute("select brand_id, raw_text from brand_aliases order by raw_text"):
-            aliases.setdefault(str(bid), []).append(raw)
-        brands = [
-            {"id": str(bid), "name": name, "name_en": name_en, "maker": maker,
-             **({"aliases": aliases[str(bid)][:8]} if str(bid) in aliases else {})}
-            for bid, name, name_en, maker in conn.execute(
-                """select b.id, b.canonical_name, b.canonical_name_en, m.name from brands b
-                   left join manufacturers m on m.id = b.manufacturer_id order by b.canonical_name""")
-        ]
-        out_ids = out_of_scope_main_ids(conn)
-        depts = []
-        for did, name, name_en in conn.execute(
-                "select id, name, name_en from categories where parent_id is null order by name"):
-            subs = [] if str(did) in out_ids else [
-                {"id": str(sid), "name": sn, "name_en": se}
-                for sid, sn, se in conn.execute(
-                    "select id, name, name_en from categories where parent_id = %s order by name", (did,))]
-            depts.append({"id": str(did), "name": name, "name_en": name_en,
-                          "out_of_scope": str(did) in out_ids, "subcategories": subs})
+        brands, depts = reference_data(conn)
 
     out.mkdir(parents=True, exist_ok=True)
     width = len(str(len(raws)))
