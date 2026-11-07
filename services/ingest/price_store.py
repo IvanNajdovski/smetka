@@ -61,8 +61,10 @@ def write_chain_day(conn, chain_id: str, day: date, rows: list[dict], parsed_sto
 
     # listings: first/last seen, the latest day's description and codes, the silver link
     conn.execute("""
-        insert into raw_products (chain_id, raw_string, description, barcode, chain_sku, silver_product_id, first_seen, last_seen)
-        select distinct on (d.raw_string) %(c)s, d.raw_string, d.description, d.barcode, d.chain_sku, sp.id, %(d)s, %(d)s
+        insert into raw_products (chain_id, raw_string, description, barcode, chain_sku, silver_product_id, first_seen, last_seen,
+                                  ingest_run_id)
+        select distinct on (d.raw_string) %(c)s, d.raw_string, d.description, d.barcode, d.chain_sku, sp.id, %(d)s, %(d)s,
+               nullif(current_setting('smetka.ingest_run_id', true), '')::uuid
         from price_day d left join silver_products sp on sp.chain_id = %(c)s and sp.raw_string = d.raw_string
         order by d.raw_string, d.store_id
         on conflict (chain_id, raw_string) do update set

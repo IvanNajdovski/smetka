@@ -85,7 +85,11 @@ migration 0050), `rsPriceObservations`, `hrPriceObservations`,
 `notificationLog`, and the pipeline run tables `ingestRuns` (+
 `ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
 `silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
-a trigger whenever a link is re-pointed (merge, split, admin move). What each column means is commented in `schema.ts`; how
+a trigger whenever a link is re-pointed (merge, split, admin move). The run
+that made a record (migration 0051): `rawProducts.ingestRunId`,
+`silverProducts.silverRunId`, `goldProducts.goldRunId`, links'
+`goldRunId`/`movedByGoldRunId`, set by services/ingest from its session
+(the API sets none). What each column means is commented in `schema.ts`; how
 the data gets there is `services/ingest/CLAUDE.md`.
 
 - **Migrations don't reproduce the real database.** Several changes
@@ -326,7 +330,7 @@ run at any half hour; Spar's takes ~40 min). They run with
 silver for a chain is not scheduled here (new listings get silver inside
 each MK ingest).
 Each run gets an `ingest_runs`/`gold_runs` row: opened before the spawn,
-its id passed as `SMETKA_RUN_ID` (`services/ingest/run_log.py` fills
+its id passed as `SMETKA_INGEST_RUN_ID`/`SMETKA_GOLD_RUN_ID` (`services/ingest/run_log.py` fills
 `ingest_run_chains` stage by stage, gold steps and counts; `new_listings.py`
 writes `silver_runs`), closed with the exit code. On startup rows (and chain
 stages) still `running` become `interrupted`: a restart killed their script.
@@ -343,5 +347,6 @@ Read-only, newest first, `limit`/`offset` paged; the web page polls every
 - `GET gold`, `GET gold/:id/items?kind=new_gold|joined|moved`: links created
   or moved in the run's window, with the gold product and where a moved one
   came from (null name: the merge deleted it).
-Items are read by time window, not stored per run: a manual silver or gold
-job in the same window shows up in it too.
+Items are the rows carrying the run's id. Runs from before migration 0051
+have none; for them the rows created (or moved) in the run's time window
+are shown. Silver and gold runs have a `source` (ingest/scheduler/manual).

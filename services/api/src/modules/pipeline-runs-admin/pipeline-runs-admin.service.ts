@@ -14,6 +14,7 @@ import type {
   IngestJobEnum,
   IngestProbeEnum,
   IngestStageStatusEnum,
+  PipelineRunSourceEnum,
   PipelineRunStatusEnum,
 } from '@smetka/shared-types';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -23,9 +24,9 @@ const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
 /** Reads the pipeline run tables for /admin/runs. Written by
  *  IngestSchedulerService and services/ingest's run_log.py; read-only here.
- *  A run's silver rows and gold links aren't stored with it: they are the
- *  rows created (links: or moved) between its start and finish, so a
- *  manual run in the same window shows up too. */
+ *  A run's silver rows and gold links are the ones carrying its id
+ *  (migration 0051). Runs from before that have no tagged rows; for them
+ *  the rows created (links: or moved) in the run's time window are shown. */
 @Injectable()
 export class PipelineRunsAdminService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -107,6 +108,7 @@ export class PipelineRunsAdminService {
       chainsLeft: r.chainsLeft,
       errors: r.errors,
       reportFile: r.reportFile,
+      source: r.source as PipelineRunSourceEnum,
     }));
   }
 
@@ -114,6 +116,12 @@ export class PipelineRunsAdminService {
   async silverRunItems(runId: string, limit: number, offset: number): Promise<ISilverRunItem[]> {
     const [run] = await this.db.select().from(silverRuns).where(eq(silverRuns.id, runId));
     if (!run) throw new NotFoundException('Silver run not found');
+    const [tagged] = await this.db.execute<{ n: boolean }>(
+      sql`select exists (select 1 from silver_products where silver_run_id = ${runId}) as n`,
+    );
+    const inRun = tagged?.n
+      ? sql`sp.silver_run_id = ${runId}`
+      : sql`sp.created_at >= ${run.startedAt} and sp.created_at <= coalesce(${run.finishedAt}, now())`;
     const rows = await this.db.execute<{
       id: string;
       slug: string;
@@ -142,7 +150,7 @@ export class PipelineRunsAdminService {
       left join brands b on b.id = sp.brand_id
       left join categories cat on cat.id = sp.category_id
       left join categories parent on parent.id = cat.parent_id
-      where sp.created_at >= ${run.startedAt} and sp.created_at <= coalesce(${run.finishedAt}, now())
+      where ${inRun}
       order by c.slug, sp.canonical_name
       limit ${limit} offset ${offset}`);
     return rows.map((r) => ({
@@ -181,6 +189,7 @@ export class PipelineRunsAdminService {
       qualityReport: r.qualityReport,
       snapshotFile: r.snapshotFile,
       logFile: r.logFile,
+      source: r.source as PipelineRunSourceEnum,
     }));
   }
 
@@ -189,6 +198,17 @@ export class PipelineRunsAdminService {
     const [run] = await this.db.select().from(goldRuns).where(eq(goldRuns.id, runId));
     if (!run) throw new NotFoundException('Gold run not found');
     const until = sql`coalesce(${run.finishedAt}, now())`;
+    const [tagged] = await this.db.execute<{ n: boolean }>(sql`
+      select exists (select 1 from silver_products_gold_product
+                     where gold_run_id = ${runId} or moved_by_gold_run_id = ${runId}) as n`);
+    // made = linked by this run; moved = re-pointed by it (and not made by it)
+    const made = tagged?.n
+      ? sql`l.gold_run_id = ${runId}`
+      : sql`(l.created_at >= ${run.startedAt} and l.created_at <= ${until})`;
+    const moved = tagged?.n
+      ? sql`l.moved_by_gold_run_id = ${runId}`
+      : sql`(l.moved_at >= ${run.startedAt} and l.moved_at <= ${until})`;
+    const newGold = tagged?.n ? sql`g.gold_run_id = ${runId}` : sql`g.created_at >= ${run.startedAt}`;
     const rows = await this.db.execute<{
       silver_product_id: string;
       slug: string;
@@ -207,19 +227,17 @@ export class PipelineRunsAdminService {
                g.id as gold_product_id, g.canonical_name as gold_name,
                (select count(distinct s2.chain_id)::int from silver_products_gold_product l2
                 join silver_products s2 on s2.id = l2.silver_product_id where l2.gold_product_id = g.id) as gold_chains,
-               case when l.created_at >= ${run.startedAt}
-                    then case when g.created_at >= ${run.startedAt} then 'new_gold' else 'joined' end
+               case when ${made} then case when ${newGold} then 'new_gold' else 'joined' end
                     else 'moved' end as kind,
-               case when l.created_at < ${run.startedAt} then l.previous_gold_product_id end as previous_gold_product_id,
-               case when l.created_at < ${run.startedAt} then pg.canonical_name end as previous_gold_name,
-               case when l.created_at >= ${run.startedAt} then l.created_at else l.moved_at end as at
+               case when not (${made}) then l.previous_gold_product_id end as previous_gold_product_id,
+               case when not (${made}) then pg.canonical_name end as previous_gold_name,
+               case when ${made} then l.created_at else l.moved_at end as at
         from silver_products_gold_product l
         join silver_products sp on sp.id = l.silver_product_id
         join chains c on c.id = sp.chain_id
         join gold_products g on g.id = l.gold_product_id
         left join gold_products pg on pg.id = l.previous_gold_product_id
-        where (l.created_at >= ${run.startedAt} and l.created_at <= ${until})
-           or (l.moved_at >= ${run.startedAt} and l.moved_at <= ${until})
+        where ${made} or ${moved}
       ) x
       where ${kind ?? null}::text is null or x.kind = ${kind ?? null}
       order by x.gold_name, x.slug

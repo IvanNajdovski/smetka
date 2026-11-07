@@ -1,4 +1,5 @@
-"""run_log.py: the rows the admin Runs page reads (migration 0049)."""
+"""run_log.py and db.run_id: the rows the admin Runs page reads, and the run
+ids stamped on records (migrations 0049, 0051)."""
 import contextlib
 from datetime import date
 
@@ -7,6 +8,13 @@ import pytest
 import run_log
 
 DAY = date(2026, 11, 6)
+RUN_ENV = ("SMETKA_INGEST_RUN_ID", "SMETKA_SILVER_RUN_ID", "SMETKA_GOLD_RUN_ID", "SMETKA_RUN_ID")
+
+
+@pytest.fixture(autouse=True)
+def no_run_env(monkeypatch):
+    for k in RUN_ENV:
+        monkeypatch.delenv(k, raising=False)
 
 
 @pytest.fixture
@@ -19,7 +27,7 @@ def logged(conn, monkeypatch):
 @pytest.fixture
 def ingest_run(logged, monkeypatch):
     rid = logged.execute("insert into ingest_runs (job) values ('poll_daily') returning id").fetchone()[0]
-    monkeypatch.setenv("SMETKA_RUN_ID", str(rid))
+    monkeypatch.setenv("SMETKA_INGEST_RUN_ID", str(rid))
     return rid
 
 
@@ -31,9 +39,10 @@ def chain_rows(conn, rid):
 
 def test_each_chain_goes_through_probe_archive_parse(logged, seed, ingest_run):
     kam = seed.chain("kam")
-    for raw, first in (("НОВО", DAY), ("СТАРО", date(2026, 10, 1))):
-        logged.execute("insert into raw_products (chain_id, raw_string, first_seen, last_seen) values (%s, %s, %s, %s)",
-                       (kam, raw, first, DAY))
+    # price_store.py's insert tags a listing with the run that first saw it
+    for raw, first, rid in (("НОВО", DAY, ingest_run), ("СТАРО", date(2026, 10, 1), None)):
+        logged.execute("insert into raw_products (chain_id, raw_string, first_seen, last_seen, ingest_run_id)"
+                       " values (%s, %s, %s, %s, %s)", (kam, raw, first, DAY, rid))
     run_log.chain_probe("spar", "not_out", as_of="2026-11-05")
     run_log.chain_probe("kam", "due", as_of="2026-11-06 08:00")
     run_log.chain_archive("kam", "running")
@@ -59,7 +68,6 @@ def test_failed_archive_skips_parse_and_failed_parse_keeps_the_error(logged, ing
 
 
 def test_no_run_id_writes_nothing_and_errors_never_raise(logged, monkeypatch, capsys):
-    monkeypatch.delenv("SMETKA_RUN_ID", raising=False)
     run_log.chain_parse("kam", "ok", day=DAY)
     run_log.gold_step("sync")
     assert logged.execute("select count(*) from ingest_run_chains").fetchone()[0] == 0
@@ -69,26 +77,33 @@ def test_no_run_id_writes_nothing_and_errors_never_raise(logged, monkeypatch, ca
     assert "silver_start failed (db down)" in capsys.readouterr().err
 
 
-def test_silver_run_links_to_the_ingest_run(logged, ingest_run):
+def test_silver_run_links_to_the_ingest_run_and_tags_what_follows(logged, seed, ingest_run):
     sid = run_log.silver_start(DAY, None, 5)
+    # the silver rows built next carry it (db.connect stamps it, a trigger copies it)
+    assert run_log.db.run_id("silver") == sid
+    seed.silver(seed.chain("kam"), "НОВО", silver_run_id=sid)
+    assert run_log.silver_created(sid) == 1
     run_log.silver_finish(sid, "quota", created=1, linked=4, still_without=4, chains_left=["vero"])
-    row = logged.execute("""select ingest_run_id, listings_found, status, silver_created, chains_left, finished_at is not null
+    row = logged.execute("""select ingest_run_id, listings_found, status, silver_created, chains_left,
+                                   finished_at is not null, source
                             from silver_runs where id = %s""", (sid,)).fetchone()
-    assert row == (ingest_run, 5, "quota", 1, ["vero"], True)
+    assert row == (ingest_run, 5, "quota", 1, ["vero"], True, "ingest")
+    assert run_log.db.run_id("silver") is None  # finished: later builds aren't its
 
 
 def test_gold_finish_counts_what_the_run_created_and_moved(logged, seed, monkeypatch):
     a, b = seed.chain("kam"), seed.chain("vero")
     moved_silver = seed.silver(b, "M")
     old = seed.gold("Старо", [seed.silver(a, "A"), moved_silver])
-    logged.execute("update gold_products set created_at = now() - interval '2 days' where id = %s", (old,))
-    logged.execute("update silver_products_gold_product set created_at = now() - interval '2 days'")
     rid = logged.execute("insert into gold_runs default values returning id").fetchone()[0]
-    new = seed.gold("Ново", [seed.silver(a, "B"), seed.silver(b, "C")])
-    # what the migration's trigger stamps when a merge re-points a link
-    logged.execute("""update silver_products_gold_product set gold_product_id = %s, previous_gold_product_id = %s,
-                      moved_at = now() where silver_product_id = %s""", (new, old, moved_silver))
-    monkeypatch.setenv("SMETKA_RUN_ID", str(rid))
+    new = seed.gold("Ново", [seed.silver(a, "B"), seed.silver(b, "C")], gold_run_id=rid)
+    # what the triggers stamp: the run on its new gold product and links,
+    # and on a link a merge re-pointed
+    logged.execute("update silver_products_gold_product set gold_run_id = %s where gold_product_id = %s", (rid, new))
+    logged.execute("update silver_products_gold_product set gold_product_id = %s, previous_gold_product_id = %s,"
+                   " moved_at = now(), moved_by_gold_run_id = %s where silver_product_id = %s",
+                   (new, old, rid, moved_silver))
+    monkeypatch.setenv("SMETKA_GOLD_RUN_ID", str(rid))
     run_log.gold_step("sync")
     run_log.gold_finish(sync_aborted=True)
     steps, aborted, created, linked, moved, multi = logged.execute(
@@ -96,3 +111,35 @@ def test_gold_finish_counts_what_the_run_created_and_moved(logged, seed, monkeyp
         (rid,)).fetchone()
     assert [s["step"] for s in steps] == ["sync"]
     assert (aborted, created, linked, moved, multi) == (True, 1, 2, 1, {"2": 1})
+
+
+def test_run_id_reads_the_kind_and_the_old_name(monkeypatch):
+    import db
+    gold, old = "8f0e8a3c-1a2b-4c3d-9e8f-001122334455", "8f0e8a3c-1a2b-4c3d-9e8f-00112233aaaa"
+    monkeypatch.setenv("SMETKA_GOLD_RUN_ID", gold)
+    monkeypatch.setenv("SMETKA_RUN_ID", old)
+    assert db.run_id("gold") == gold
+    # what the scheduler set before 2026-11-07, for ingest and gold only
+    assert db.run_id("ingest") == old
+    assert db.run_id("silver") is None
+    monkeypatch.setenv("SMETKA_SILVER_RUN_ID", "not-a-uuid")  # never reaches a ::uuid cast
+    assert db.run_id("silver") is None
+
+
+def test_manual_run_opens_and_closes_its_own_run(monkeypatch):
+    calls = []
+    monkeypatch.setattr(run_log, "_open_manual", lambda kind: calls.append(("open", kind)) or "x")
+    monkeypatch.setattr(run_log, "_close_manual", lambda kind, rid, status, code: calls.append(("close", status, code)))
+    with pytest.raises(SystemExit):
+        with run_log.manual_run("silver"):
+            raise SystemExit("stopped: 429 daily quota exhausted")
+    assert calls == [("open", "silver"), ("close", "quota", 1)]
+    calls.clear()
+    # under a run already (the scheduler) or a dry run: nothing opened
+    monkeypatch.setenv("SMETKA_GOLD_RUN_ID", "8f0e8a3c-1a2b-4c3d-9e8f-00112233aaaa")
+    with run_log.manual_run("gold"):
+        pass
+    monkeypatch.delenv("SMETKA_GOLD_RUN_ID")
+    with run_log.manual_run("gold", enabled=False):
+        pass
+    assert calls == []
