@@ -351,7 +351,20 @@ def dedupe_rows(rows: list[dict], printed: set | None = None) -> list[dict]:
     return kept
 
 
+_OCR_MEMO: dict[tuple, list[dict]] = {}
+_OCR_MEMO_SIZE = 1000  # dm keeps one flyer for days: a range re-parse OCRs each image once
+
+
 def parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], int]:
+    key = (hashlib.sha256(image_bytes).hexdigest(), tuple(sorted(printed)) if printed is not None else None)
+    if key not in _OCR_MEMO:
+        if len(_OCR_MEMO) >= _OCR_MEMO_SIZE:
+            _OCR_MEMO.clear()
+        _OCR_MEMO[key] = _parse(image_bytes, printed)[0]
+    return [dict(r) for r in _OCR_MEMO[key]], 0
+
+
+def _parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], int]:
     """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
     docstring for what this reports and why. `unavailable_count` is
     always 0 here — see module docstring for why this parser doesn't gate
