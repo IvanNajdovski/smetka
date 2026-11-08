@@ -61,12 +61,21 @@ one bucket and then split at the first token containing "сите" or
   real name + price instead, `unavailable_count` is always 0.
 """
 
+import hashlib
 import io
 import re
 
-import pytesseract
-from PIL import Image
+import statistics
 
+import pytesseract
+from PIL import Image, ImageOps
+
+from parsers import dm_text
+
+# Pixel values below are for the 2275 px wide page (Publitas's "at2000");
+# _extract_table_rows scales them by the page's real width (2026-11-08: the
+# adapter takes "at2400", 2730 px, where OCR reads ~97% of SKUs vs ~45%)
+_BASE_WIDTH = 2275
 _HEADER_BOTTOM = 215  # rows above this y are the (sometimes multi-line) header, always skipped
 _ROW_Y_TOLERANCE = 6  # px — words within this y-distance are treated as the same table row
 
@@ -140,11 +149,11 @@ def _clean(text: str) -> str:
     return _LEADING_JUNK_RE.sub("", text).strip().rstrip(".")
 
 
-def _find_header_columns(data: dict, n: int) -> dict[str, int]:
+def _find_header_columns(data: dict, n: int, header_bottom: int = _HEADER_BOTTOM) -> dict[str, int]:
     found: dict[str, int] = {}
     for i in range(n):
         token = data["text"][i].strip()
-        if data["top"][i] >= _HEADER_BOTTOM:
+        if data["top"][i] >= header_bottom:
             continue
         for anchor, col in _HEADER_ANCHORS:
             if anchor in token:
@@ -155,7 +164,7 @@ def _find_header_columns(data: dict, n: int) -> dict[str, int]:
     return found
 
 
-def _resolve_column_starts(header_cols: dict[str, int]) -> dict[str, int]:
+def _resolve_column_starts(header_cols: dict[str, int], k: float = 1.0) -> dict[str, int]:
     """Fills in any column whose header label wasn't detected on this page
     by interpolating between neighboring detected columns, scaled by this
     file's own default relative spacing — see module docstring."""
@@ -171,12 +180,71 @@ def _resolve_column_starts(header_cols: dict[str, int]) -> dict[str, int]:
             frac = (_DEFAULT_STARTS[col] - prev_default) / (next_default - prev_default)
             resolved[col] = round(prev_x + frac * (next_x - prev_x))
         else:
-            resolved[col] = _DEFAULT_STARTS[col]
+            resolved[col] = round(_DEFAULT_STARTS[col] * k)
     return resolved
 
 
+_SKU_TOKEN_RE = re.compile(r"\W*\d{4,8}\W*")
+
+
+def column_skus(img: Image.Image, x_left: int, k: float, top: int) -> list[tuple[float, str]]:
+    """A digits-only OCR pass over just the SKU column, enlarged 3x:
+    [(row y in `img` pixels, sku)]. The page pass reads with the Macedonian
+    model, which turns digits into letters (0->О, 3->З); this one can't."""
+    x0 = max(0, int(x_left - 8 * k))
+    col = img.crop((x0, top, int(x0 + 56 * k), img.size[1])).convert("L")
+    col = col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS).point(lambda p: 255 if p > 165 else 0)
+    col = ImageOps.expand(col, border=25, fill=255)
+    d = pytesseract.image_to_data(col, config="--psm 6 -c tessedit_char_whitelist=0123456789",
+                                  output_type=pytesseract.Output.DICT)
+    return [((d["top"][i] - 25) / 3 + top, d["text"][i].strip()) for i in range(len(d["text"]))
+            if re.fullmatch(r"\d{4,8}", d["text"][i].strip())]
+
+
+def agreed_sku(page: str | None, column: str | None) -> str | None:
+    """Keep a SKU only when the two reads agree; when only one read found
+    one, keep it if it has dm's usual six digits. Two different reads
+    ("158177"/"188177") mean neither can be trusted."""
+    if page and column:
+        return page if page == column else None
+    one = page or column
+    return one if one and len(one) == 6 else None
+
+
+def _split_pre(pre: str) -> tuple[str, str | None, str]:
+    """(description, sku, name) from the text left of the price column: the
+    first SKU-shaped token splits the category label from the product name."""
+    tokens = pre.split()
+    i = next((i for i, tok in enumerate(tokens) if _SKU_RE.search(tok)), None)
+    if i is None:
+        return "", None, pre
+    return " ".join(tokens[:i]), _SKU_RE.search(tokens[i]).group(), " ".join(tokens[i + 1:])
+
+
+def _strip_rows(img: Image.Image, right: int, top: int, tolerance: int) -> list[tuple[int, str]]:
+    """The description/SKU/name strip of a full-size page read on its own:
+    [(row y in `img` pixels, text)]. Small print reads far better at 2730 px
+    than at 2275 (2026-11-08: SKUs 84 of 84 vs 66 on one page)."""
+    d = pytesseract.image_to_data(img.crop((0, top, right, img.size[1])), lang="mkd",
+                                  output_type=pytesseract.Output.DICT)
+    rows: dict[int, list[tuple[int, str]]] = {}
+    for i in range(len(d["text"])):
+        token = d["text"][i].strip()
+        if not token:
+            continue
+        y = d["top"][i] + top
+        key = next((ry for ry in rows if abs(ry - y) <= tolerance), y)
+        rows.setdefault(key, []).append((d["left"][i], token))
+    return [(y, " ".join(t for _, t in sorted(toks))) for y, toks in sorted(rows.items())]
+
+
 def _extract_table_rows(image_bytes: bytes) -> list[dict]:
-    img = Image.open(io.BytesIO(image_bytes))
+    big = Image.open(io.BytesIO(image_bytes))
+    k = big.size[0] / _BASE_WIDTH
+    # The column layout below is tuned on 2275 px pages; a larger page
+    # (adapters/dm_mk.py takes "at2400") is read at that size for the table,
+    # and at full size only for the description/SKU/name strip
+    img = big if k < 1.05 else big.resize((_BASE_WIDTH, round(big.size[1] / k)), Image.LANCZOS)
     data = pytesseract.image_to_data(img, lang="mkd", output_type=pytesseract.Output.DICT)
     n = len(data["text"])
 
@@ -203,21 +271,32 @@ def _extract_table_rows(image_bytes: bytes) -> list[dict]:
             rows[row_key] = {}
         rows[row_key].setdefault(column_for_x(x), []).append((x, token))
 
+    # full-size reads, mapped back to this page's row positions
+    strip, second = [], []
+    sku_xs = [data["left"][i] for i in range(n) if data["top"][i] >= _HEADER_BOTTOM
+              and data["left"][i] < starts["price"] and _SKU_TOKEN_RE.fullmatch(data["text"][i])]
+    if k >= 1.05:
+        strip = [(y / k, t) for y, t in _strip_rows(big, int(starts["price"] * k) - 4, round(_HEADER_BOTTOM * k),
+                                                      round(_ROW_Y_TOLERANCE * k))]
+    if sku_xs:
+        second = [(y / k, v) for y, v in column_skus(big, statistics.median(sku_xs) * k, k, round(_HEADER_BOTTOM * k))]
+
+    def nearest(reads: list[tuple[float, str]], y: int) -> str | None:
+        near = [v for ry, v in reads if abs(ry - y) <= _ROW_Y_TOLERANCE + 2]
+        return near[0] if len(near) == 1 else None
+
     out = []
     for row_key in sorted(rows):
         row = rows[row_key]
         cells = {col: " ".join(t for _, t in sorted(row.get(col, []))) for col, _ in columns}
 
         pre = cells.pop("pre_price")
-        tokens = pre.split()
-        sku_idx = next((i for i, tok in enumerate(tokens) if _SKU_RE.search(tok)), None)
-        if sku_idx is not None:
-            cells["description"] = " ".join(tokens[:sku_idx])
-            cells["sku"] = _SKU_RE.search(tokens[sku_idx]).group()
-            cells["name"] = " ".join(tokens[sku_idx + 1 :])
-        else:
-            cells["description"] = ""
-            cells["name"] = pre
+        full = nearest(strip, row_key)
+        description, page_sku, name = _split_pre(full if full else pre)
+        if full and not name.strip():
+            description, page_sku, name = _split_pre(pre)
+        cells["description"], cells["name"] = description, name
+        cells["sku"] = agreed_sku(page_sku, nearest(second, row_key))
 
         combined = cells.pop("unit_avail")
         u_tokens = combined.split()
@@ -231,15 +310,17 @@ def _extract_table_rows(image_bytes: bytes) -> list[dict]:
 _PRICE_OK_RE = re.compile(r"\d")
 
 
-def _reading_quality(cells: dict) -> tuple:
-    """Which of two OCR readings of one row to keep: a real price, then a
-    name with fewer stray characters, then the longer name."""
+def _reading_quality(cells: dict, printed: set | None = None) -> tuple:
+    """Which of two OCR readings of one row to keep: a price printed on the
+    page (when the page text is known), a real price, then a name with
+    fewer stray characters, then the longer name."""
     name = cells.get("name", "")
     junk = sum(1 for ch in name if not (ch.isalnum() or ch in " .,/-%&+'"))
-    return (_num(cells.get("price", "")) is not None, -junk, len(name))
+    price = _num(cells.get("price", ""))
+    return (printed is not None and price in printed, price is not None, -junk, len(name))
 
 
-def dedupe_rows(rows: list[dict]) -> list[dict]:
+def dedupe_rows(rows: list[dict], printed: set | None = None) -> list[dict]:
     """dm.mk's own table lists every product twice, on consecutive lines
     (2026-11-05: 85 rows, 43 SKUs on one page), and OCR reads the two copies
     differently ("ЏОАНА"/"ЈОАНА", "85 ден."/"Во ден."), so each copy became a
@@ -259,7 +340,7 @@ def dedupe_rows(rows: list[dict]) -> list[dict]:
         if sku not in by_sku:
             order.append(sku)
             by_sku[sku] = cells
-        elif _reading_quality(cells) > _reading_quality(by_sku[sku]):
+        elif _reading_quality(cells, printed) > _reading_quality(by_sku[sku], printed):
             by_sku[sku] = cells
     kept = [by_sku[k] for k in order]
     names = [_clean(c["name"]) for c in kept]
@@ -270,13 +351,13 @@ def dedupe_rows(rows: list[dict]) -> list[dict]:
     return kept
 
 
-def parse(image_bytes: bytes) -> tuple[list[dict], int]:
+def parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], int]:
     """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
     docstring for what this reports and why. `unavailable_count` is
     always 0 here — see module docstring for why this parser doesn't gate
     on the availability column."""
     rows = []
-    for cells in dedupe_rows(_extract_table_rows(image_bytes)):
+    for cells in dedupe_rows(_extract_table_rows(image_bytes), printed):
         name = _clean(cells["name"])
         price = _num(cells["price"])
         if not name or price is None:
@@ -305,3 +386,56 @@ def parse(image_bytes: bytes) -> tuple[list[dict], int]:
             }
         )
     return rows, 0
+
+
+# --- exact names from the Publitas text index (parsers/dm_text.py) ---
+
+_LABEL_RE = re.compile(r"category=([^&]+)&page=(\d+)")
+_TEXT_CACHE: dict[str, dict] = {}
+
+
+def text_label(category: str, part: int) -> str:
+    """The archive label of one spreads.json response of a category
+    (adapters/dm_mk.py); the parts hold the page texts."""
+    return f"text&category={category}&part={part}"
+
+
+def _page_text(label: str, load) -> "dm_text.PageText | None":
+    m = _LABEL_RE.search(label)
+    if not m:
+        return None
+    blobs = []
+    while (blob := load(text_label(m.group(1), len(blobs) + 1))) is not None:
+        blobs.append(blob)
+    if not blobs:
+        return None
+    key = hashlib.sha256(b"".join(blobs)).hexdigest()
+    if key not in _TEXT_CACHE:
+        _TEXT_CACHE.clear()  # one category at a time is enough
+        _TEXT_CACHE[key] = {"texts": dm_text.page_texts(blobs), "pages": {}}
+    entry = _TEXT_CACHE[key]
+    page = int(m.group(2))
+    if page not in entry["pages"]:
+        text = entry["texts"].get(page)
+        entry["pages"][page] = dm_text.PageText(text) if text else None
+    return entry["pages"][page]
+
+
+def parse_with_context(image_bytes: bytes, label: str, load) -> tuple[list[dict], int]:
+    """parse() with the category's archived page text when the day has one
+    (`load(label)` gives another file of the same chain-day, or None):
+    exact names and SKUs (dm_text.correct_rows), and no price that isn't
+    printed on the page. OCR misreads ~16% of prices ("16" for a 145 ден.
+    ring, 2026-11-08); of a product's two rows the copy with a printed price
+    is kept, and a row with none is skipped, since a wrong price is worse
+    than none. Days archived before the text files keep plain OCR."""
+    page = _page_text(label, load)
+    if page is None:
+        return parse(image_bytes)
+    rows, unavailable = parse(image_bytes, page.prices)
+    rows = [r for r in rows if r["price"] in page.prices]
+    rows, _how = dm_text.correct_rows(rows, page)
+    return rows, unavailable
+
+
+parse.with_context = parse_with_context

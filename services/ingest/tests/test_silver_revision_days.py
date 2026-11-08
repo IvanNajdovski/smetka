@@ -27,3 +27,11 @@ def test_any_new_page_is_a_revision(tmp_path):
     write(tmp_path, "2026-11-02", {"dm_mk": ["a", "b"]})
     write(tmp_path, "2026-11-05", {"dm_mk": ["a", "c"]})
     assert revision_days(["dm_mk"], tmp_path) == {date(2026, 11, 2), date(2026, 11, 5)}
+
+
+def test_text_files_are_no_revision(tmp_path):
+    (tmp_path / "2026-11-08.json").write_text(json.dumps({"chains": {"dm_mk": {"files": [
+        {"label": "store=national&category=k&page=1", "sha256": "a"}, {"label": "text&category=k&part=1", "sha256": "t1"}]}}}))
+    (tmp_path / "2026-11-09.json").write_text(json.dumps({"chains": {"dm_mk": {"files": [
+        {"label": "store=national&category=k&page=1", "sha256": "a"}, {"label": "text&category=k&part=1", "sha256": "t2"}]}}}))
+    assert revision_days(["dm_mk"], tmp_path) == {date(2026, 11, 8)}

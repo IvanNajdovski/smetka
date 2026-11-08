@@ -85,6 +85,7 @@ def test_daily_quota_stops_silver_for_the_other_chains(monkeypatch, capsys):
     monkeypatch.setattr(new_listings.build_silver_products, "run", fake_run)
     monkeypatch.setattr(new_listings.db, "connect", lambda *a, **k: contextlib.nullcontext())
     monkeypatch.setattr(new_listings, "link_day", lambda conn, day, until=None: 0)
+    monkeypatch.setattr(new_listings.dm_snap, "run", lambda since, apply: [])
     monkeypatch.setattr(new_listings, "report", lambda *a, **k: "report.md")
     monkeypatch.setattr(new_listings.subprocess, "run", lambda *a, **k: None)
     monkeypatch.setattr(new_listings.run_log, "silver_created", lambda rid: 0)

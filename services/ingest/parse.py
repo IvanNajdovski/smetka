@@ -127,6 +127,14 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | No
     skipped_stores = set()
     total_unavailable = 0
 
+    # files that belong to no store (dm's text index) are context for a
+    # parser that asks for it (`parser.with_context`)
+    extras = {f["label"]: f["sha256"] for f in entry["files"] if not _STORE_LABEL_RE.match(f["label"])}
+    with_context = getattr(parser, "with_context", None)
+
+    def load_extra(label: str) -> bytes | None:
+        return load_blob(extras[label]) if label in extras else None
+
     for f in entry["files"]:
         m = _STORE_LABEL_RE.match(f["label"])
         if not m:
@@ -139,7 +147,7 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | No
 
         blob = load_blob(f["sha256"])
         parsed_stores.add(store_id)
-        rows, unavailable = parser(blob)
+        rows, unavailable = with_context(blob, f["label"], load_extra) if with_context else parser(blob)
         total_unavailable += unavailable
         for row in rows:
             row = fix_zero_price(row)

@@ -52,6 +52,7 @@ os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 import build_silver_products  # noqa: E402 — reads the model at import
 from llm_match import DailyQuotaExhausted  # noqa: E402
 import db  # noqa: E402
+import dm_snap  # noqa: E402
 import run_log  # noqa: E402
 from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
@@ -150,6 +151,13 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     started = datetime.now(timezone.utc)
     with db.connect() as conn:
         found = new_listings(conn, day, until)
+    if not dry_run and any(c == "dm_mk" for c, _ in found):
+        # dm's OCR misreads known products as new listings: link those to
+        # their silver row first, without a model call (dm_snap.py)
+        snapped = dm_snap.run(window_start(day), apply=True)
+        print(f"  dm: {len(snapped)} reading(s) linked to known silver rows")
+        with db.connect() as conn:
+            found = new_listings(conn, day, until)
     per_chain = Counter(c for c, _ in found)
     span = f"{day}..{until}" if until and until != day else f"{day}"
     print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))

@@ -211,7 +211,7 @@ live before assuming it matches anything here.
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
 | `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). The name column is cut at ~18 characters and isn't unique ("DR.THEISS LACALUT" covered 36 products), so `raw_string` is the description column; text is Latin with YUSCII stand-ins (`^`=Č, `~`=č, `[`=Š, `@`=Ž). Medicines go to the department Здравје. |
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
-| `dm_mk` (drugstore) | Publitas image flipbook | Local OCR (`pytesseract`, `tesseract-ocr` + `mkd`/`srp` data, no LLM by user request). `spreads.json?page=1` lists every page image. Columns come from word x-positions clustered on real data; `%` reads as `96`; availability is a fixed phrase, so every row counts as available. Sanity-check price against unit price before dm joins gold. One synthetic national store. |
+| `dm_mk` (drugstore) | Publitas image flipbook + its page text | `spreads.json?version=&page=N` lists the page images, **80 pages a response** (decorative cosmetics has 147; pages 81+ went unarchived until 2026-11-08; past the end it answers 400). The same responses carry each page's PDF text, one table cell a line; the adapter archives them too (`text&category=X&part=N`). OCR (`pytesseract`, `mkd`, no LLM by user request) on the `at2400` image gives rows, prices and SKUs (read twice, kept when the two reads agree); `parsers/dm_text.py` then swaps in the exact name for the row's SKU (SKU and name columns line up on ~97% of pages) or the closest name line, and fills a missing SKU. `parse.py` hands it the day's text files (`parser.with_context`). Prices stay OCR's: the text's price column doesn't line up with rows. `%` OCRs as `96`; availability is a fixed phrase, so every row counts as available. One synthetic national store. |
 | `atanasovski` (butcher) | Google Sheet, fetched as its PDF export (`/export?format=pdf&gid=`) | The homepage's "Ценовник" button links to the sheet; `discover()` prefers a sheet link on `/` or `/ценовник/` over the "ЦЕНОВНИК" menu links to the `/ценовник/` HTML page (those come first, verified live). One synthetic "company" store. Thousands comma. Names are Latin-typed Macedonian with YUSCII punctuation stand-ins (Spar's table plus `]`/`}` = Ќ/ќ); W/Q/X left as typed. Blank availability = in stock. No category column. A non-PDF blob (sheet made private) is skipped with a warning. |
 | `montenegro` | JSON API `ceni.montenegrofoods.mk` | `/api/oe` lists the 10 Gostivar stores (no coordinates); `/api/products?oe=<id>&limit=10000` gives a store in one request (`total` sets the page count; the largest store needs 2). Integer MKD prices, real Cyrillic, chain category in `opis`. Promo rows add `staraCena` (regular) and `akcijaOd`/`akcijaDo` (dd.mm.yyyy). `barkod` (~97% of rows; MK, RS, HR and EU GTINs) and `sifra` go to `price_observations.barcode`/`chain_sku`; code to name is 1:1. A store's list holds listings the chain-wide `/api/products` (no `oe`) doesn't. Also a distributor: its catalog site feeds `match_montenegro_images.py`. |
 
@@ -430,9 +430,14 @@ and `build_catalog.build_canonical_name()`.
   (`keep_latin`), pending a Macedonian rewrite. dm's OCR misreads names from day to
   day (13,344 of 22,493 seen on one day only): build its silver with
   `--min-days 2` (`new_listings.MIN_DAYS` does). It counts flyer
-  revisions, not days (`revision_days()`: days whose archived file set is
-  new): dm keeps one flyer for days and the same image OCRs to the same
-  misreading, so on 2026-11-04 a day count passed all 7,976 readings.
+  revisions, not days (`revision_days()`: days whose archived image set is
+  new; the `text&` files don't count): dm keeps one flyer for days and the
+  same image OCRs to the same misreading, so on 2026-11-04 a day count
+  passed all 7,976 readings. Before silver, `new_listings.py` runs
+  `dm_snap.py`: a reading whose SKU belongs to one known silver row (and
+  still looks like it), or whose text is near-identical to one known
+  listing with the same numbers and every word matched (`words_agree`:
+  ОВЕС/МАНГО or СПРЕЈ/РОЛ ОН never link), joins that row with no model call.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `raw_products`. `promote_silver_staging.py --chains X [--apply]`
