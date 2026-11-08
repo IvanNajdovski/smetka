@@ -252,7 +252,8 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None, keep_latin: boo
     kept = []
     # "КОСА200МЛ": a word glued to its size loses the word with the size
     raw = re.sub(r"(?<=[^\W\d_]{3})(?=\d)", " ", raw)
-    toks = [t.strip(".;:()") for t in raw.replace(",", " ").split()]
+    # a decimal comma stays ("0,5Л" is one size, not "0" and "5Л")
+    toks = [t.strip(".;:()") for t in re.sub(r",(?!\d)|(?<!\d),", " ", raw).split()]
     skip_next = False
     for i, bare in enumerate(toks):
         if skip_next:
@@ -261,7 +262,9 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None, keep_latin: boo
         if not bare or _SIZE_TOKEN.match(bare) or re.fullmatch(r"\d+/\d+", bare) or bare.lower() in ("x", "х", "*"):
             continue
         # "400 Г", "1.5 Л": number and unit written apart
-        if re.fullmatch(r"\d+([.,]\d+)?", bare) and i + 1 < len(toks) and _SIZE_TOKEN.match("1" + toks[i + 1]):
+        # (the next token a bare unit: in "КАФЕНА 11 35Г" the 11 is a shade)
+        if (re.fullmatch(r"\d+([.,]\d+)?", bare) and i + 1 < len(toks) and not re.search(r"\d", toks[i + 1])
+                and _SIZE_TOKEN.match("1" + toks[i + 1])):
             skip_next = True
             continue
         # supplier/article codes (DU-307, CC7000340, АЏ806190) — letters+digits,

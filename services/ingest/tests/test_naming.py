@@ -195,3 +195,10 @@ def test_packaging_label_only_when_stated(brand, packaging, size, unit, raw, exp
         assert "Шише" not in name
     else:
         assert name == expected
+
+
+def test_name_from_raw_keeps_a_shade_number_before_the_size():
+    # dm 2026-11-08: "11" read as the number of "35Г" ("1" + "35Г" is a size)
+    assert name_from_raw("ЈОАНА КОЛОР ШАМПОН КАФЕНА 11 35Г", ["ЈОАНА"]) == "Колор шампон кафена 11"
+    # number and unit written apart still go
+    assert name_from_raw("ЛЕБ БЕЛ 400 Г") == "Леб бел"
