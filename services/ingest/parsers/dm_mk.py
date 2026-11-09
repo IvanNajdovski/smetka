@@ -201,6 +201,34 @@ def column_skus(img: Image.Image, x_left: int, k: float, top: int) -> list[tuple
             if re.fullmatch(r"\d{4,8}", d["text"][i].strip())]
 
 
+def column_prices(img: Image.Image, x_left: int, x_right: int, top: int) -> list[tuple[float, float]]:
+    """A digits-only OCR pass over just the current-price column, enlarged
+    3x: [(row y in `img` pixels, price)]. The page pass misreads ~16% of
+    prices ("16" for 145, "5" for 105; 2026-11-08), mostly digits the
+    Macedonian model takes for letters. "ден." can't be read with this
+    whitelist, so a cell reads as the price and some stray digits after it;
+    the first number on the line is the price."""
+    col = img.crop((max(0, x_left - 6), top, x_right, img.size[1])).convert("L")
+    col = col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS).point(lambda p: 255 if p > 165 else 0)
+    col = ImageOps.expand(col, border=25, fill=255)
+    d = pytesseract.image_to_data(col, config="--psm 6 -c tessedit_char_whitelist=0123456789.,",
+                                  output_type=pytesseract.Output.DICT)
+    lines: dict[tuple, tuple[int, str]] = {}
+    for i, t in enumerate(d["text"]):
+        t = t.strip().strip(".,")
+        if not re.fullmatch(r"\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\d+(?:\.\d{2})?", t):
+            continue
+        key = (d["block_num"][i], d["par_num"][i], d["line_num"][i])
+        if key not in lines or d["left"][i] < lines[key][0]:
+            lines[key] = (d["left"][i], t, d["top"][i])
+    out = []
+    for _x, t, y in lines.values():
+        v = _num(t)
+        if v is not None:
+            out.append(((y - 25) / 3 + top, v))
+    return out
+
+
 def agreed_sku(page: str | None, column: str | None) -> str | None:
     """Keep a SKU only when the two reads agree; when only one read found
     one, keep it if it has dm's usual six digits. Two different reads
@@ -280,6 +308,8 @@ def _extract_table_rows(image_bytes: bytes) -> list[dict]:
                                                       round(_ROW_Y_TOLERANCE * k))]
     if sku_xs:
         second = [(y / k, v) for y, v in column_skus(big, statistics.median(sku_xs) * k, k, round(_HEADER_BOTTOM * k))]
+    prices2 = [(y / k, v) for y, v in column_prices(big, int(starts["price"] * k), int(starts["unit_avail"] * k),
+                                                     round(_HEADER_BOTTOM * k))]
 
     def nearest(reads: list[tuple[float, str]], y: int) -> str | None:
         near = [v for ry, v in reads if abs(ry - y) <= _ROW_Y_TOLERANCE + 2]
@@ -297,6 +327,7 @@ def _extract_table_rows(image_bytes: bytes) -> list[dict]:
             description, page_sku, name = _split_pre(pre)
         cells["description"], cells["name"] = description, name
         cells["sku"] = agreed_sku(page_sku, nearest(second, row_key))
+        cells["price_column"] = nearest(prices2, row_key)
 
         combined = cells.pop("unit_avail")
         u_tokens = combined.split()
@@ -370,7 +401,15 @@ def _parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], 
     always 0 here — see module docstring for why this parser doesn't gate
     on the availability column."""
     rows = []
-    for cells in dedupe_rows(_extract_table_rows(image_bytes), printed):
+    read = _extract_table_rows(image_bytes)
+    if printed is not None:
+        # the page text says which prices exist: the column re-read wins
+        # when only it is printed on the page
+        for cells in read:
+            first, second = _num(cells["price"]), cells.get("price_column")
+            if first not in printed and second in printed:
+                cells["price"] = f"{second:.2f}"
+    for cells in dedupe_rows(read, printed):
         name = _clean(cells["name"])
         price = _num(cells["price"])
         if not name or price is None:
