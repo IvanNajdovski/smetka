@@ -96,12 +96,16 @@ def plan(conn, exact: dict[str, str]) -> list[dict]:
     silver_by_raw = {s[1]: sid for sid, s in silver.items()}
 
     groups = []
+    # a listing or silver row named exactly as another SKU is that product,
+    # however alike the two names are (ГАЗИРАНА / НЕГАЗИРАНА ВОДА, АА / ААА
+    # БАТЕРИЈА: 2026-11-09, six such pairs swapped one row on every run)
+    exact_names = set(exact.values())
     for sku, name in exact.items():
         group = {r[0]: r for r in by_raw.get(name, [])}
         for r in by_sku.get(sku, []):
-            if fuzz.token_set_ratio(norm(r[1]), norm(name)) >= SKU_NAME_RATIO:
+            if r[1] not in exact_names and fuzz.token_set_ratio(norm(r[1]), norm(name)) >= SKU_NAME_RATIO:
                 group[r[0]] = r
-        sids = {r[3] for r in group.values() if r[3]}
+        sids = {r[3] for r in group.values() if r[3] and (silver[r[3]][1] == name or silver[r[3]][1] not in exact_names)}
         if name in silver_by_raw:
             sids.add(silver_by_raw[name])
         if not sids:
