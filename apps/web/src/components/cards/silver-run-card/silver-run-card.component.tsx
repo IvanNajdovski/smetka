@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { PipelineRunSourceEnum } from '@smetka/shared-types';
+
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { SilverRunItems } from '@/components/lists/silver-run-items/silver-run-items.component';
@@ -23,7 +25,7 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
         <span className="text-sm text-slate">
           started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
         </span>
-        {!run.ingestRunId && <span className="text-xs text-slate">manual run</span>}
+        {run.source === PipelineRunSourceEnum.Manual && <span className="text-xs text-slate">manual run</span>}
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
         <div>

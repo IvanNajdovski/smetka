@@ -12,11 +12,13 @@ exits. The scripts add what they did through this module:
   a manual run (linked to the ingest run when there is one);
 - gold: run_gold_daily.sh records each step and, at the end, the counts.
 
-A run's silver rows and gold links aren't copied here: they are the rows
-created (links: or moved, see silver_products_gold_product.moved_at)
-between the run's started_at and finished_at.
+Records carry the run that made them (migration 0051): db.connect() puts
+the run ids in session settings and triggers stamp raw_products.ingest_run_id,
+silver_products.silver_run_id, gold_products.gold_run_id and the links'
+gold_run_id / moved_by_gold_run_id. A build run by hand opens a run of its
+own (manual_run), so its records are tagged too.
 
-Without SMETKA_RUN_ID (a run from the shell) the ingest and gold calls do
+Without a run id (a run from the shell) the ingest and gold calls do
 nothing. Writing a run row must never stop a pipeline run: every call
 catches its own errors and prints a warning.
 
@@ -27,6 +29,7 @@ run_gold_daily.sh calls the CLI:
 import json
 import os
 import sys
+from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -35,8 +38,8 @@ import db
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run_id() -> str | None:
-    return os.environ.get("SMETKA_RUN_ID") or None
+def run_id(kind: str = "ingest") -> str | None:
+    return db.run_id(kind)
 
 
 def _safe(fn):
@@ -110,11 +113,11 @@ def chain_parse(chain: str, status: str, day: date | None = None, rows: int | No
             cols |= {"parse_finished_at": now, "parse_rows": rows, "parse_stores": stores, "new_prices": new_prices}
             if status == "failed":
                 cols["error"] = error
-            else:
+            else:  # listings this run saw first
                 cols["new_listings"] = conn.execute(
                     """select count(*) from raw_products r join chains c on c.id = r.chain_id
-                       where c.slug = %s and r.first_seen = %s""",
-                    (chain, day or date.today()),
+                       where c.slug = %s and r.ingest_run_id = %s""",
+                    (chain, rid),
                 ).fetchone()[0]
         _upsert_chain(conn, rid, chain, cols)
         if status == "ok":
@@ -122,19 +125,35 @@ def chain_parse(chain: str, status: str, day: date | None = None, rows: int | No
 
 
 @_safe
-def silver_start(day: date, until: date | None, found: int) -> str:
+def silver_start(day: date, until: date | None, found: int, source: str | None = None) -> str:
+    """Opens a silver run and makes it this process's silver run
+    (SMETKA_SILVER_RUN_ID), so the silver rows built next carry its id."""
+    ingest = run_id("ingest")
     with db.connect() as conn:
-        return str(conn.execute(
-            """insert into silver_runs (ingest_run_id, day, until_day, listings_found)
-               values (%s, %s, %s, %s) returning id""",
-            (run_id(), day, until, found),
+        sid = str(conn.execute(
+            """insert into silver_runs (ingest_run_id, day, until_day, listings_found, source)
+               values (%s, %s, %s, %s, %s) returning id""",
+            (ingest, day, until, found, source or ("ingest" if ingest else "manual")),
         ).fetchone()[0])
+    os.environ["SMETKA_SILVER_RUN_ID"] = sid
+    return sid
+
+
+@_safe
+def silver_created(silver_run_id: str | None) -> int:
+    if not silver_run_id:
+        return 0
+    with db.connect() as conn:
+        return conn.execute("select count(*) from silver_products where silver_run_id = %s",
+                            (silver_run_id,)).fetchone()[0]
 
 
 @_safe
 def silver_finish(silver_run_id: str | None, status: str, *, created: int = 0, linked: int = 0,
                   still_without: int = 0, chains_left: list[str] | None = None,
                   errors: list[str] | None = None, report_file: str | None = None) -> None:
+    if os.environ.get("SMETKA_SILVER_RUN_ID") == silver_run_id:
+        del os.environ["SMETKA_SILVER_RUN_ID"]
     if not silver_run_id:
         return
     with db.connect() as conn:
@@ -150,7 +169,7 @@ def silver_finish(silver_run_id: str | None, status: str, *, created: int = 0, l
 
 @_safe
 def gold_step(step: str) -> None:
-    rid = run_id()
+    rid = run_id("gold")
     if not rid:
         return
     entry = {"step": step, "startedAt": datetime.now(timezone.utc).isoformat()}
@@ -161,19 +180,20 @@ def gold_step(step: str) -> None:
 
 @_safe
 def gold_finish(sync_aborted: bool) -> None:
-    """Counts since the run started: gold products created, silver links
+    """What the run made (by run id): gold products created, silver links
     created and moved; gold products by number of chains; the files the
     run wrote."""
-    rid = run_id()
+    rid = run_id("gold")
     if not rid:
         return
     with db.connect() as conn:
         started = conn.execute("select started_at from gold_runs where id = %s", (rid,)).fetchone()[0]
-        created = conn.execute("select count(*) from gold_products where created_at >= %s", (started,)).fetchone()[0]
+        created = conn.execute("select count(*) from gold_products where gold_run_id = %s", (rid,)).fetchone()[0]
         linked, moved = conn.execute(
-            """select count(*) filter (where created_at >= %s),
-                      count(*) filter (where created_at < %s and moved_at >= %s)
-               from silver_products_gold_product""", (started, started, started)).fetchone()
+            """select count(*) filter (where gold_run_id = %s),
+                      count(*) filter (where moved_by_gold_run_id = %s and gold_run_id is distinct from %s)
+               from silver_products_gold_product
+               where gold_run_id = %s or moved_by_gold_run_id = %s""", (rid, rid, rid, rid, rid)).fetchone()
         multi = dict(conn.execute(
             """select n::text, count(*) from (
                  select count(distinct s.chain_id) n from silver_products_gold_product l
@@ -190,6 +210,59 @@ def gold_finish(sync_aborted: bool) -> None:
              str(quality.relative_to(ROOT)) if quality.exists() else None,
              str(snapshot.relative_to(ROOT)) if snapshot else None, rid),
         )
+
+
+@contextmanager
+def manual_run(kind: str, enabled: bool = True):
+    """A silver or gold build started by hand: open a run of its own
+    (source manual) so its records carry an id and the Runs page shows it,
+    and close it with the outcome. Under a run already (the scheduler,
+    new_listings) or when not enabled (a dry run) it does nothing."""
+    if not enabled or run_id(kind):
+        yield None
+        return
+    rid = _open_manual(kind)
+    status, code = "ok", 0
+    try:
+        yield rid
+    except SystemExit as e:
+        code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        status = "ok" if code == 0 else ("quota" if kind == "silver" and "quota" in str(e.code) else "failed")
+        raise
+    except BaseException:
+        status, code = "failed", 1
+        raise
+    finally:
+        if rid:
+            _close_manual(kind, rid, status, code)
+
+
+@_safe
+def _open_manual(kind: str) -> str:
+    with db.connect() as conn:
+        if kind == "silver":
+            rid = conn.execute("insert into silver_runs (day, source) values (current_date, 'manual') returning id").fetchone()[0]
+        else:
+            rid = conn.execute("insert into gold_runs (source) values ('manual') returning id").fetchone()[0]
+    os.environ[f"SMETKA_{kind.upper()}_RUN_ID"] = str(rid)
+    return str(rid)
+
+
+@_safe
+def _close_manual(kind: str, rid: str, status: str, code: int) -> None:
+    os.environ.pop(f"SMETKA_{kind.upper()}_RUN_ID", None)
+    with db.connect() as conn:
+        if kind == "silver":
+            conn.execute("""update silver_runs set finished_at = now(), status = %s,
+                              silver_created = (select count(*) from silver_products where silver_run_id = %s)
+                            where id = %s""", (status, rid, rid))
+        else:
+            conn.execute("""update gold_runs set finished_at = now(), status = %s, exit_code = %s,
+                              gold_created = (select count(*) from gold_products where gold_run_id = %s),
+                              silver_linked = (select count(*) from silver_products_gold_product where gold_run_id = %s),
+                              silver_moved = (select count(*) from silver_products_gold_product
+                                              where moved_by_gold_run_id = %s and gold_run_id is distinct from %s)
+                            where id = %s""", (status, code, rid, rid, rid, rid, rid))
 
 
 if __name__ == "__main__":

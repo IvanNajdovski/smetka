@@ -11,6 +11,16 @@ export enum PipelineRunStatusEnum {
   Interrupted = 'interrupted',
 }
 
+/** Who started a silver or gold run. */
+export enum PipelineRunSourceEnum {
+  /** new_listings.py at the end of an ingest run (silver) */
+  Ingest = 'ingest',
+  /** run_gold_daily.sh from the API scheduler (gold) */
+  Scheduler = 'scheduler',
+  /** build_silver_products.py / build_gold_products.py run by hand */
+  Manual = 'manual',
+}
+
 export enum IngestJobEnum {
   PollDaily = 'poll_daily',
   RunDaily = 'run_daily',
@@ -89,9 +99,10 @@ export interface ISilverRun {
   chainsLeft: string[];
   errors: string[];
   reportFile: string | null;
+  source: PipelineRunSourceEnum;
 }
 
-/** A silver row created during a silver run (read live by time window). */
+/** A silver row a silver run built (by run id; by time window for older runs). */
 export interface ISilverRunItem {
   silverProductId: string;
   chain: string;
@@ -133,6 +144,7 @@ export interface IGoldRun {
   qualityReport: string | null;
   snapshotFile: string | null;
   logFile: string | null;
+  source: PipelineRunSourceEnum;
 }
 
 export enum GoldRunItemKindEnum {
@@ -144,7 +156,7 @@ export enum GoldRunItemKindEnum {
   Moved = 'moved',
 }
 
-/** A silver product a gold run put into gold or moved (read live by time window). */
+/** A silver product a gold run put into gold or moved (by run id; by time window for older runs). */
 export interface IGoldRunItem {
   silverProductId: string;
   chain: string;

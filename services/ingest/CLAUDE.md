@@ -91,9 +91,18 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   page: `ingest_run_chains` (poll's probe, `archiver.py`'s archive and
   `parse.py`'s parse, per chain, as they happen), `silver_runs`
   (`new_listings.py`) and `gold_runs` (`run_gold_daily.sh`). The scheduler
-  opens and closes ingest/gold runs and passes `SMETKA_RUN_ID`; without it
-  (a shell run) only the silver row is written. Writes are best-effort: a
-  failed one prints a warning and the run goes on.
+  opens and closes ingest/gold runs and passes `SMETKA_INGEST_RUN_ID` /
+  `SMETKA_GOLD_RUN_ID`; `new_listings.py` sets `SMETKA_SILVER_RUN_ID` for
+  its silver step; `build_silver_products.py` and `build_gold_products.py`
+  run by hand open a `manual` run of their own (`run_log.manual_run`).
+  Writes are best-effort: a failed one prints a warning and the run goes on.
+- **Run ids on records** (migration 0051): `db.connect()` puts those ids in
+  session settings (only ids whose run exists), and triggers copy them onto
+  new `silver_products.silver_run_id`, `gold_products.gold_run_id` and
+  links' `gold_run_id`; a link a merge or split re-points gets
+  `moved_by_gold_run_id`. `price_store.py`'s insert gives a new listing
+  `raw_products.ingest_run_id`. `promote_silver_staging.py` and the API's
+  admin edits write no run id.
 - **parse.py isolates chains**: a chain whose parse throws is rolled back,
   the others go on, and `run()` exits non-zero at the end naming it.
   poll_daily then leaves that chain un-done so the next poll retries it.

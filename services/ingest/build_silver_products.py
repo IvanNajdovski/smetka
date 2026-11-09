@@ -659,11 +659,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if (args.shard_index is None) != (args.shard_count is None):
         parser.error("--shard-index and --shard-count must be given together")
-    try:
-        run(
-            args.chains.split(","), args.provider, args.like, args.dry_run,
-            args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
-        )
-    except DailyQuotaExhausted as e:
-        # every committed row stays; a re-run after the reset picks up the rest
-        raise SystemExit(f"stopped: {e}")
+    import run_log  # a run by hand gets a silver run of its own (the Runs page)
+
+    with run_log.manual_run("silver", enabled=not args.dry_run):
+        try:
+            run(
+                args.chains.split(","), args.provider, args.like, args.dry_run,
+                args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
+            )
+        except DailyQuotaExhausted as e:
+            # every committed row stays; a re-run after the reset picks up the rest
+            raise SystemExit(f"stopped: {e}")

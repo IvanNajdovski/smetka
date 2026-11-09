@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { PipelineRunStatusEnum } from '@smetka/shared-types';
+import { PipelineRunSourceEnum, PipelineRunStatusEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { GoldRunItems } from '@/components/lists/gold-run-items/gold-run-items.component';
@@ -21,6 +21,7 @@ export const GoldRunCard = ({ run }: IGoldRunCardProps) => {
     <div className="rounded-lg border border-ink-2/15 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">Gold</span>
+        {run.source === PipelineRunSourceEnum.Manual && <span className="text-xs text-slate">manual run</span>}
         <RunStatusBadge status={run.status} />
         <span className="text-sm text-slate">
           started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}
