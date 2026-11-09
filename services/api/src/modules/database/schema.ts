@@ -547,6 +547,11 @@ export const silverProductsGoldProduct = pgTable(
     confidence: numeric('confidence', { precision: 4, scale: 3 }).notNull(),
     source: productAliasSourceEnum('source').notNull(),
     ...createdAt,
+    // set by the silver_products_gold_product_moved trigger when a merge or
+    // split re-points the link (migration 0049); no FK on the previous id:
+    // a merge deletes the gold product it merged away
+    movedAt: timestamp('moved_at', { withTimezone: true }),
+    previousGoldProductId: uuid('previous_gold_product_id'),
   },
   (table) => [
     uniqueIndex('silver_products_gold_product_silver_product_id_idx').on(table.silverProductId),
@@ -1187,4 +1192,109 @@ export const notificationLog = pgTable(
       table.storeId,
     ),
   ],
+);
+
+// Pipeline runs for the admin Runs page (migration 0049). IngestSchedulerService
+// opens and closes ingest/gold runs and passes the id to the script as
+// SMETKA_RUN_ID; services/ingest/run_log.py records what the script did.
+// new_listings.py writes its own silver run, manual runs included. A run's
+// silver rows and gold links are the ones created (links: or moved) between
+// its startedAt and finishedAt; they aren't copied.
+export const ingestRuns = pgTable(
+  'ingest_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // poll_daily | run_daily | run_rs_daily
+    job: varchar('job', { length: 32 }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    // running | ok | failed | interrupted
+    status: varchar('status', { length: 16 }).notNull().default('running'),
+    exitCode: integer('exit_code'),
+    // chains archived and parsed in this run
+    ingestedCount: integer('ingested_count').notNull().default(0),
+    logFile: text('log_file'),
+  },
+  (table) => [index('ingest_runs_started_at_idx').on(table.startedAt.desc())],
+);
+
+// one row per chain an ingest run looked at: the probe, then the archive and
+// parse stages, each pending | running | ok | failed | skipped
+export const ingestRunChains = pgTable(
+  'ingest_run_chains',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ingestRunId: uuid('ingest_run_id')
+      .notNull()
+      .references(() => ingestRuns.id, { onDelete: 'cascade' }),
+    chain: varchar('chain', { length: 32 }).notNull(),
+    // poll only: due | deadline | not_out | already | probe_failed
+    probe: varchar('probe', { length: 16 }),
+    asOf: text('as_of'),
+    archiveStatus: varchar('archive_status', { length: 16 }).notNull().default('pending'),
+    archiveStartedAt: timestamp('archive_started_at', { withTimezone: true }),
+    archiveFinishedAt: timestamp('archive_finished_at', { withTimezone: true }),
+    archiveFiles: integer('archive_files'),
+    archiveNewFiles: integer('archive_new_files'),
+    parseStatus: varchar('parse_status', { length: 16 }).notNull().default('pending'),
+    parseStartedAt: timestamp('parse_started_at', { withTimezone: true }),
+    parseFinishedAt: timestamp('parse_finished_at', { withTimezone: true }),
+    parseRows: integer('parse_rows'),
+    parseStores: integer('parse_stores'),
+    newPrices: integer('new_prices'),
+    // listings first seen that day
+    newListings: integer('new_listings'),
+    error: text('error'),
+  },
+  (table) => [unique('ingest_run_chains_run_chain_key').on(table.ingestRunId, table.chain)],
+);
+
+export const silverRuns = pgTable(
+  'silver_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    ingestRunId: uuid('ingest_run_id').references(() => ingestRuns.id, { onDelete: 'set null' }),
+    day: date('day').notNull(),
+    untilDay: date('until_day'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    // running | ok | quota | failed | interrupted
+    status: varchar('status', { length: 16 }).notNull().default('running'),
+    listingsFound: integer('listings_found').notNull().default(0),
+    silverCreated: integer('silver_created').notNull().default(0),
+    pricesLinked: integer('prices_linked').notNull().default(0),
+    stillWithout: integer('still_without').notNull().default(0),
+    // chains a daily LLM quota 429 left for a later run
+    chainsLeft: text('chains_left').array().notNull().default(sql`'{}'`),
+    errors: text('errors').array().notNull().default(sql`'{}'`),
+    reportFile: text('report_file'),
+  },
+  (table) => [
+    index('silver_runs_started_at_idx').on(table.startedAt.desc()),
+    index('silver_runs_ingest_run_id_idx').on(table.ingestRunId),
+  ],
+);
+
+export const goldRuns = pgTable(
+  'gold_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    // running | ok | failed | interrupted
+    status: varchar('status', { length: 16 }).notNull().default('running'),
+    exitCode: integer('exit_code'),
+    // [{step, startedAt}] in the order run_gold_daily.sh reached them
+    steps: jsonb('steps').notNull().default(sql`'[]'::jsonb`),
+    syncAborted: boolean('sync_aborted'),
+    goldCreated: integer('gold_created'),
+    silverLinked: integer('silver_linked'),
+    silverMoved: integer('silver_moved'),
+    // {"2": n, "3": n, ...}: gold products by number of chains
+    multiChain: jsonb('multi_chain'),
+    qualityReport: text('quality_report'),
+    snapshotFile: text('snapshot_file'),
+    logFile: text('log_file'),
+  },
+  (table) => [index('gold_runs_started_at_idx').on(table.startedAt.desc())],
 );

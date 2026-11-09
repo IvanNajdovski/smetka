@@ -27,6 +27,7 @@ import archiver
 import freshness
 import new_listings
 import parse
+import run_log
 import seed_stores
 
 STATE_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
@@ -51,16 +52,21 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
     for r in freshness.probe(chains):
         if r["chain"] in state and (state[r["chain"]] == r["as_of"] or r["chain"] in ONCE_A_DAY):
             print(f"{r['chain']:11} already ingested today ({state[r['chain']]})")
+            run_log.chain_probe(r["chain"], "already", as_of=state[r["chain"]])
         elif r["fresh"]:
             due.append(r)
+            run_log.chain_probe(r["chain"], "due", as_of=r["as_of"])
         elif past_deadline and r["chain"] not in state:
             why = r["error"] or f"latest {r['as_of']}"
             print(f"{r['chain']:11} past {DEADLINE_HOUR}:00 and not out today ({why}): ingesting what is published")
             due.append({**r, "as_of": r["as_of"] or "deadline"})
+            run_log.chain_probe(r["chain"], "deadline", as_of=r["as_of"], error=r["error"])
         elif r["error"]:
             print(f"{r['chain']:11} probe failed: {r['error']}")
+            run_log.chain_probe(r["chain"], "probe_failed", error=r["error"])
         else:
             print(f"{r['chain']:11} not out yet (latest {r['as_of']})")
+            run_log.chain_probe(r["chain"], "not_out", as_of=r["as_of"])
     if not due:
         return
 
@@ -73,7 +79,11 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
         except SystemExit as e:  # archiver exits non-zero when the chain returned no files
             print(f"{slug:11} archive failed ({e}); will retry next poll")
             continue
-        parse.run(today, today, {slug})
+        try:
+            parse.run(today, today, {slug})
+        except SystemExit as e:  # the chain's parse failed: not marked done, so the next poll retries it
+            print(f"{slug:11} {e}; will retry next poll")
+            continue
         state[slug] = r["as_of"]
         state_path.write_text(json.dumps(state, indent=1))  # after each chain: a crash keeps what's done
     if silver:

@@ -1,0 +1,241 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+
+import { and, asc, desc, eq, gt, inArray, ne, or, sql } from 'drizzle-orm';
+
+import type {
+  GoldRunItemKindEnum,
+  IGoldRun,
+  IGoldRunItem,
+  IGoldRunStep,
+  IIngestRun,
+  IIngestRunChain,
+  ISilverRun,
+  ISilverRunItem,
+  IngestJobEnum,
+  IngestProbeEnum,
+  IngestStageStatusEnum,
+  PipelineRunStatusEnum,
+} from '@smetka/shared-types';
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
+
+const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
+
+/** Reads the pipeline run tables for /admin/runs. Written by
+ *  IngestSchedulerService and services/ingest's run_log.py; read-only here.
+ *  A run's silver rows and gold links aren't stored with it: they are the
+ *  rows created (links: or moved) between its start and finish, so a
+ *  manual run in the same window shows up too. */
+@Injectable()
+export class PipelineRunsAdminService {
+  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+
+  /** `activeOnly` drops the half-hourly polls that found nothing to ingest
+   *  and didn't fail (most of them); a running one is kept. */
+  async ingestRuns(limit: number, offset: number, job?: string, activeOnly = false): Promise<IIngestRun[]> {
+    const filters = [
+      job ? eq(ingestRuns.job, job) : undefined,
+      activeOnly
+        ? or(
+            gt(ingestRuns.ingestedCount, 0),
+            ne(ingestRuns.status, 'ok'),
+            sql`exists (select 1 from ingest_run_chains c where c.ingest_run_id = ${ingestRuns.id}
+                        and (c.archive_status not in ('skipped', 'pending') or c.parse_status = 'failed'))`,
+          )
+        : undefined,
+    ].filter((f) => f !== undefined);
+    const runs = await this.db
+      .select()
+      .from(ingestRuns)
+      .where(filters.length ? and(...filters) : undefined)
+      .orderBy(desc(ingestRuns.startedAt))
+      .limit(limit)
+      .offset(offset);
+    const chains = runs.length
+      ? await this.db
+          .select()
+          .from(ingestRunChains)
+          .where(inArray(ingestRunChains.ingestRunId, runs.map((r) => r.id)))
+          .orderBy(asc(ingestRunChains.chain))
+      : [];
+    return runs.map((r) => ({
+      id: r.id,
+      job: r.job as IngestJobEnum,
+      startedAt: r.startedAt.toISOString(),
+      finishedAt: iso(r.finishedAt),
+      status: r.status as PipelineRunStatusEnum,
+      exitCode: r.exitCode,
+      ingestedCount: r.ingestedCount,
+      logFile: r.logFile,
+      chains: chains.filter((c) => c.ingestRunId === r.id).map(
+        (c): IIngestRunChain => ({
+          chain: c.chain,
+          probe: c.probe as IngestProbeEnum | null,
+          asOf: c.asOf,
+          archiveStatus: c.archiveStatus as IngestStageStatusEnum,
+          archiveStartedAt: iso(c.archiveStartedAt),
+          archiveFinishedAt: iso(c.archiveFinishedAt),
+          archiveFiles: c.archiveFiles,
+          archiveNewFiles: c.archiveNewFiles,
+          parseStatus: c.parseStatus as IngestStageStatusEnum,
+          parseStartedAt: iso(c.parseStartedAt),
+          parseFinishedAt: iso(c.parseFinishedAt),
+          parseRows: c.parseRows,
+          parseStores: c.parseStores,
+          newPrices: c.newPrices,
+          newListings: c.newListings,
+          error: c.error,
+        }),
+      ),
+    }));
+  }
+
+  async silverRuns(limit: number, offset: number): Promise<ISilverRun[]> {
+    const rows = await this.db.select().from(silverRuns).orderBy(desc(silverRuns.startedAt)).limit(limit).offset(offset);
+    return rows.map((r) => ({
+      id: r.id,
+      ingestRunId: r.ingestRunId,
+      day: r.day,
+      untilDay: r.untilDay,
+      startedAt: r.startedAt.toISOString(),
+      finishedAt: iso(r.finishedAt),
+      status: r.status as PipelineRunStatusEnum,
+      listingsFound: r.listingsFound,
+      silverCreated: r.silverCreated,
+      pricesLinked: r.pricesLinked,
+      stillWithout: r.stillWithout,
+      chainsLeft: r.chainsLeft,
+      errors: r.errors,
+      reportFile: r.reportFile,
+    }));
+  }
+
+  /** silver rows created while the run ran (until now if it still runs) */
+  async silverRunItems(runId: string, limit: number, offset: number): Promise<ISilverRunItem[]> {
+    const [run] = await this.db.select().from(silverRuns).where(eq(silverRuns.id, runId));
+    if (!run) throw new NotFoundException('Silver run not found');
+    const rows = await this.db.execute<{
+      id: string;
+      slug: string;
+      raw_string: string;
+      canonical_name: string;
+      canonical_name_en: string | null;
+      brand: string | null;
+      brand_status: string;
+      variant: string | null;
+      packaging: string | null;
+      size_value: string | null;
+      size_unit: string | null;
+      sale_type: string | null;
+      category: string | null;
+      barcode: string | null;
+      created_at: Date | string;
+    }>(sql`
+      select sp.id, c.slug, sp.raw_string, sp.canonical_name, sp.canonical_name_en,
+             b.canonical_name as brand, sp.brand_status::text as brand_status, sp.variant, sp.packaging,
+             sp.size_value::text as size_value, sp.size_unit::text as size_unit, sp.sale_type::text as sale_type,
+             case when cat.id is null then null
+                  when parent.id is null then cat.name else parent.name || ' › ' || cat.name end as category,
+             sp.barcode, sp.created_at
+      from silver_products sp
+      join chains c on c.id = sp.chain_id
+      left join brands b on b.id = sp.brand_id
+      left join categories cat on cat.id = sp.category_id
+      left join categories parent on parent.id = cat.parent_id
+      where sp.created_at >= ${run.startedAt} and sp.created_at <= coalesce(${run.finishedAt}, now())
+      order by c.slug, sp.canonical_name
+      limit ${limit} offset ${offset}`);
+    return rows.map((r) => ({
+      silverProductId: r.id,
+      chain: r.slug,
+      rawString: r.raw_string,
+      canonicalName: r.canonical_name,
+      canonicalNameEn: r.canonical_name_en,
+      brand: r.brand,
+      brandStatus: r.brand_status,
+      variant: r.variant,
+      packaging: r.packaging,
+      sizeValue: r.size_value === null ? null : Number(r.size_value),
+      sizeUnit: r.size_unit,
+      saleType: r.sale_type,
+      category: r.category,
+      barcode: r.barcode,
+      createdAt: new Date(r.created_at).toISOString(),
+    }));
+  }
+
+  async goldRuns(limit: number, offset: number): Promise<IGoldRun[]> {
+    const rows = await this.db.select().from(goldRuns).orderBy(desc(goldRuns.startedAt)).limit(limit).offset(offset);
+    return rows.map((r) => ({
+      id: r.id,
+      startedAt: r.startedAt.toISOString(),
+      finishedAt: iso(r.finishedAt),
+      status: r.status as PipelineRunStatusEnum,
+      exitCode: r.exitCode,
+      steps: r.steps as IGoldRunStep[],
+      syncAborted: r.syncAborted,
+      goldCreated: r.goldCreated,
+      silverLinked: r.silverLinked,
+      silverMoved: r.silverMoved,
+      multiChain: r.multiChain as Record<string, number> | null,
+      qualityReport: r.qualityReport,
+      snapshotFile: r.snapshotFile,
+      logFile: r.logFile,
+    }));
+  }
+
+  /** silver -> gold links created or moved while the run ran */
+  async goldRunItems(runId: string, limit: number, offset: number, kind?: string): Promise<IGoldRunItem[]> {
+    const [run] = await this.db.select().from(goldRuns).where(eq(goldRuns.id, runId));
+    if (!run) throw new NotFoundException('Gold run not found');
+    const until = sql`coalesce(${run.finishedAt}, now())`;
+    const rows = await this.db.execute<{
+      silver_product_id: string;
+      slug: string;
+      raw_string: string;
+      silver_name: string;
+      gold_product_id: string;
+      gold_name: string;
+      gold_chains: number;
+      kind: string;
+      previous_gold_product_id: string | null;
+      previous_gold_name: string | null;
+      at: Date | string;
+    }>(sql`
+      select * from (
+        select l.silver_product_id, c.slug, sp.raw_string, sp.canonical_name as silver_name,
+               g.id as gold_product_id, g.canonical_name as gold_name,
+               (select count(distinct s2.chain_id)::int from silver_products_gold_product l2
+                join silver_products s2 on s2.id = l2.silver_product_id where l2.gold_product_id = g.id) as gold_chains,
+               case when l.created_at >= ${run.startedAt}
+                    then case when g.created_at >= ${run.startedAt} then 'new_gold' else 'joined' end
+                    else 'moved' end as kind,
+               case when l.created_at < ${run.startedAt} then l.previous_gold_product_id end as previous_gold_product_id,
+               case when l.created_at < ${run.startedAt} then pg.canonical_name end as previous_gold_name,
+               case when l.created_at >= ${run.startedAt} then l.created_at else l.moved_at end as at
+        from silver_products_gold_product l
+        join silver_products sp on sp.id = l.silver_product_id
+        join chains c on c.id = sp.chain_id
+        join gold_products g on g.id = l.gold_product_id
+        left join gold_products pg on pg.id = l.previous_gold_product_id
+        where (l.created_at >= ${run.startedAt} and l.created_at <= ${until})
+           or (l.moved_at >= ${run.startedAt} and l.moved_at <= ${until})
+      ) x
+      where ${kind ?? null}::text is null or x.kind = ${kind ?? null}
+      order by x.gold_name, x.slug
+      limit ${limit} offset ${offset}`);
+    return rows.map((r) => ({
+      silverProductId: r.silver_product_id,
+      chain: r.slug,
+      rawString: r.raw_string,
+      silverName: r.silver_name,
+      goldProductId: r.gold_product_id,
+      goldName: r.gold_name,
+      goldChains: Number(r.gold_chains),
+      kind: r.kind as GoldRunItemKindEnum,
+      previousGoldProductId: r.previous_gold_product_id,
+      previousGoldName: r.previous_gold_name,
+      at: new Date(r.at).toISOString(),
+    }));
+  }
+}

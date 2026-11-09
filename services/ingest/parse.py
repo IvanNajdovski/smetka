@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import db
+import run_log
 from price_store import write_chain_day
 from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
 
@@ -153,11 +154,14 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | No
     return chain_id, batch, parsed_stores, skipped_stores, total_unavailable
 
 
-def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
+def parse_day(conn, day: date, chains: set[str] | None = None) -> list[str]:
+    """Parse each chain's files for `day`. A chain that fails is rolled
+    back and the others go on; returns the failed chains."""
+    failed = []
     manifest_path = MANIFESTS / f"{day.isoformat()}.json"
     if not manifest_path.exists():
         print(f"{day}: no manifest, skipping")
-        return
+        return failed
 
     manifest = json.loads(manifest_path.read_text())
     for chain_slug, entry in manifest["chains"].items():
@@ -168,9 +172,16 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
             print(f"{day} {chain_slug}: no parser registered, skipping")
             continue
 
-        chain_id, batch, parsed_stores, skipped_stores, total_unavailable = read_chain_day(conn, chain_slug, entry, parser)
-
-        counts = write_chain_day(conn, chain_id, day, list(batch.values()), parsed_stores) if parsed_stores else {}
+        run_log.chain_parse(chain_slug, "running")
+        try:
+            chain_id, batch, parsed_stores, skipped_stores, total_unavailable = read_chain_day(conn, chain_slug, entry, parser)
+            counts = write_chain_day(conn, chain_id, day, list(batch.values()), parsed_stores) if parsed_stores else {}
+        except Exception as e:  # noqa: BLE001 — one chain failing must not stop the others
+            conn.rollback()
+            print(f"{day} {chain_slug}: parse FAILED: {e!r}")
+            run_log.chain_parse(chain_slug, "failed", error=repr(e)[:500])
+            failed.append(chain_slug)
+            continue
         # commit per chain/day, not once at the end of the whole run() call —
         # a multi-day, multi-chain run can take 20-30+ minutes; committing
         # only at the very end means nothing is visible (or durable against a
@@ -194,16 +205,22 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> None:
             f"{counts.get('new_prices', 0)} new prices, {counts.get('extended', 0)} spans extended, "
             f"{counts.get('inserted', 0)} started ({total_unavailable} marked unavailable)"
         )
+        run_log.chain_parse(chain_slug, "ok", day=day, rows=len(batch), stores=len(parsed_stores),
+                            new_prices=counts.get("new_prices", 0))
+    return failed
 
 
 def run(start: date, end: date, chains: set[str] | None = None) -> None:
     # each chain/day batch commits itself inside parse_day() — nothing left
     # to commit here, this connection just outlives the whole date range
+    failed = []
     with db.connect() as conn:
         day = start
         while day <= end:
-            parse_day(conn, day, chains)
+            failed += [f"{day} {c}" for c in parse_day(conn, day, chains)]
             day += timedelta(days=1)
+    if failed:
+        raise SystemExit(f"parse failed for: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

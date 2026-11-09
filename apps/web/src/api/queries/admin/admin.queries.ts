@@ -427,3 +427,49 @@ export const useResolveEnglishNameMutation = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
   });
 };
+
+const PIPELINE_RUNS_QUERY_KEY = ['pipeline-runs'];
+// a running job changes its row as it goes: poll while the page is open
+const RUNS_REFETCH_MS = 30_000;
+
+export const useIngestRunsQuery = (page: number, pageSize: number, job?: string, activeOnly = false) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'ingest', page, job, activeOnly],
+    queryFn: () => adminService.listIngestRuns({ limit: pageSize, offset: page * pageSize, job, activeOnly }),
+    refetchInterval: RUNS_REFETCH_MS,
+  });
+
+export const useSilverRunsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver', page],
+    queryFn: () => adminService.listSilverRuns(pageSize, page * pageSize),
+    refetchInterval: RUNS_REFETCH_MS,
+  });
+
+export const useGoldRunsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold', page],
+    queryFn: () => adminService.listGoldRuns(pageSize, page * pageSize),
+    refetchInterval: RUNS_REFETCH_MS,
+  });
+
+// a run's items load when its card is opened
+export const useSilverRunItemsQuery = (runId: string, page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver-items', runId, page],
+    queryFn: () => adminService.listSilverRunItems(runId, pageSize, page * pageSize),
+    enabled,
+  });
+
+export const useGoldRunItemsQuery = (
+  runId: string,
+  page: number,
+  pageSize: number,
+  kind: string | undefined,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold-items', runId, page, kind],
+    queryFn: () => adminService.listGoldRunItems(runId, { limit: pageSize, offset: page * pageSize, kind }),
+    enabled,
+  });

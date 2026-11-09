@@ -26,7 +26,7 @@ pnpm db:studio
 
 `.env` (copy `.env.example`) needs `DATABASE_URL`, `JWT_SECRET`,
 `JWT_EXPIRATION`; `ConfigService.getOrThrow` fails fast if one is missing,
-on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
+on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_RS_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
 `INGEST_UV_BIN` are optional (ingest scheduler). The `db:*` scripts use `node --env-file-if-exists=.env`
 rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 
@@ -82,7 +82,10 @@ being replaced by `rawProducts`/`prices`/`priceStores`/`storeDays` and
 `goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
-`notificationLog`. What each column means is commented in `schema.ts`; how
+`notificationLog`, and the pipeline run tables `ingestRuns` (+
+`ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
+`silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
+a trigger whenever a link is re-pointed (merge, split, admin move). What each column means is commented in `schema.ts`; how
 the data gets there is `services/ingest/CLAUDE.md`.
 
 - **Migrations don't reproduce the real database.** Several changes
@@ -306,7 +309,9 @@ modules and tables are kept on purpose so the pages can come back.**
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
 their list is out), `run_daily.py` (11:00: the chains without one) and
-`run_rs_daily.py` (11:15) with `uv`, logging to `data/logs/`. In-memory
+`run_rs_daily.py` (11:15, only with `INGEST_RS_ENABLED=true`: off, MK
+only for now) with `uv`, and `run_gold_daily.sh` (09:07, outside
+the MK queue: it takes hours), logging to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
@@ -317,5 +322,26 @@ The scripts are child processes of the API: **a `start:dev` reload (any
 edit under `services/api/src`) kills a running ingest**, so check
 `ps aux | grep -E 'poll_daily|run_daily'` before editing the API (a poll can
 run at any half hour; Spar's takes ~40 min). They run with
-`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Silver and
-gold builds are deliberately not scheduled here.
+`PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Bulk
+silver for a chain is not scheduled here (new listings get silver inside
+each MK ingest).
+Each run gets an `ingest_runs`/`gold_runs` row: opened before the spawn,
+its id passed as `SMETKA_RUN_ID` (`services/ingest/run_log.py` fills
+`ingest_run_chains` stage by stage, gold steps and counts; `new_listings.py`
+writes `silver_runs`), closed with the exit code. On startup rows (and chain
+stages) still `running` become `interrupted`: a restart killed their script.
+Serbia's run has a row but no per-chain stages.
+
+### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
+
+Read-only, newest first, `limit`/`offset` paged; the web page polls every
+30 s and has a tab per kind:
+- `GET ingest?job=&activeOnly=true`: runs with their chains' probe, archive
+  and parse stages (`activeOnly` hides polls where nothing was due).
+- `GET silver`, `GET silver/:id/items`: the silver rows created between the
+  run's start and finish (or now), with brand, category, size, variant.
+- `GET gold`, `GET gold/:id/items?kind=new_gold|joined|moved`: links created
+  or moved in the run's window, with the gold product and where a moved one
+  came from (null name: the merge deleted it).
+Items are read by time window, not stored per run: a manual silver or gold
+job in the same window shows up in it too.

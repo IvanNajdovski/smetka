@@ -30,6 +30,11 @@ import type {
   QualityReviewLayerEnum,
   QualityReviewVerdictEnum,
   SilverReviewModeEnum,
+  IGoldRun,
+  IGoldRunItem,
+  IIngestRun,
+  ISilverRun,
+  ISilverRunItem,
 } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
@@ -394,6 +399,31 @@ export class ApiClient {
     note?: string,
   ): Promise<{ productId: string; verdict: QualityReviewVerdictEnum }> {
     return this.post(`/admin/review/${layer}/${productId}`, { verdict, note });
+  }
+
+  listIngestRuns(opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean } = {}): Promise<IIngestRun[]> {
+    const query = new URLSearchParams(this.page(opts.limit, opts.offset));
+    if (opts.job) query.set('job', opts.job);
+    if (opts.activeOnly) query.set('activeOnly', 'true');
+    return this.get(`/admin/runs/ingest?${query.toString()}`);
+  }
+
+  listSilverRuns(limit?: number, offset?: number): Promise<ISilverRun[]> {
+    return this.get(`/admin/runs/silver?${this.page(limit, offset)}`);
+  }
+
+  listGoldRuns(limit?: number, offset?: number): Promise<IGoldRun[]> {
+    return this.get(`/admin/runs/gold?${this.page(limit, offset)}`);
+  }
+
+  listSilverRunItems(runId: string, limit?: number, offset?: number): Promise<ISilverRunItem[]> {
+    return this.get(`/admin/runs/silver/${runId}/items?${this.page(limit, offset)}`);
+  }
+
+  listGoldRunItems(runId: string, opts: { limit?: number; offset?: number; kind?: string } = {}): Promise<IGoldRunItem[]> {
+    const query = new URLSearchParams(this.page(opts.limit, opts.offset));
+    if (opts.kind) query.set('kind', opts.kind);
+    return this.get(`/admin/runs/gold/${runId}/items?${query.toString()}`);
   }
 
   getReviewQueueCounts(): Promise<IReviewQueueCounts> {

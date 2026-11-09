@@ -1,0 +1,162 @@
+/** The /admin/runs page: one table per kind of pipeline run
+ *  (ingest_runs, silver_runs, gold_runs; migration 0049). */
+
+export enum PipelineRunStatusEnum {
+  Running = 'running',
+  Ok = 'ok',
+  Failed = 'failed',
+  /** silver only: a daily LLM quota 429 stopped it, the rest waits */
+  Quota = 'quota',
+  /** the API restarted while the script ran (it was its child process) */
+  Interrupted = 'interrupted',
+}
+
+export enum IngestJobEnum {
+  PollDaily = 'poll_daily',
+  RunDaily = 'run_daily',
+  RunRsDaily = 'run_rs_daily',
+}
+
+/** poll_daily's verdict on a chain (run_daily doesn't probe). */
+export enum IngestProbeEnum {
+  Due = 'due',
+  /** past 16:00 and still not out today: ingested as published */
+  Deadline = 'deadline',
+  NotOut = 'not_out',
+  Already = 'already',
+  ProbeFailed = 'probe_failed',
+}
+
+/** One stage (archive, parse) of one chain in an ingest run. */
+export enum IngestStageStatusEnum {
+  Pending = 'pending',
+  Running = 'running',
+  Ok = 'ok',
+  Failed = 'failed',
+  Skipped = 'skipped',
+  Interrupted = 'interrupted',
+}
+
+/** What one ingest run did with one chain, stage by stage. */
+export interface IIngestRunChain {
+  chain: string;
+  probe: IngestProbeEnum | null;
+  /** the chain's own update stamp, when it prints one */
+  asOf: string | null;
+  archiveStatus: IngestStageStatusEnum;
+  archiveStartedAt: string | null;
+  archiveFinishedAt: string | null;
+  archiveFiles: number | null;
+  archiveNewFiles: number | null;
+  parseStatus: IngestStageStatusEnum;
+  parseStartedAt: string | null;
+  parseFinishedAt: string | null;
+  parseRows: number | null;
+  parseStores: number | null;
+  newPrices: number | null;
+  /** listings first seen that day */
+  newListings: number | null;
+  error: string | null;
+}
+
+export interface IIngestRun {
+  id: string;
+  job: IngestJobEnum;
+  startedAt: string;
+  finishedAt: string | null;
+  status: PipelineRunStatusEnum;
+  exitCode: number | null;
+  chains: IIngestRunChain[];
+  /** chains archived and parsed (a poll with nothing due has none) */
+  ingestedCount: number;
+  logFile: string | null;
+}
+
+export interface ISilverRun {
+  id: string;
+  ingestRunId: string | null;
+  day: string;
+  untilDay: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  status: PipelineRunStatusEnum;
+  /** listings without silver when the run started */
+  listingsFound: number;
+  silverCreated: number;
+  pricesLinked: number;
+  stillWithout: number;
+  /** chains a daily quota stop left for a later run */
+  chainsLeft: string[];
+  errors: string[];
+  reportFile: string | null;
+}
+
+/** A silver row created during a silver run (read live by time window). */
+export interface ISilverRunItem {
+  silverProductId: string;
+  chain: string;
+  rawString: string;
+  canonicalName: string;
+  canonicalNameEn: string | null;
+  brand: string | null;
+  brandStatus: string;
+  variant: string | null;
+  packaging: string | null;
+  sizeValue: number | null;
+  sizeUnit: string | null;
+  saleType: string | null;
+  /** "Department › Subcategory" */
+  category: string | null;
+  barcode: string | null;
+  createdAt: string;
+}
+
+export interface IGoldRunStep {
+  step: string;
+  startedAt: string;
+}
+
+export interface IGoldRun {
+  id: string;
+  startedAt: string;
+  finishedAt: string | null;
+  status: PipelineRunStatusEnum;
+  exitCode: number | null;
+  steps: IGoldRunStep[];
+  /** sync stopped on quota, so multi-chain-merge was skipped */
+  syncAborted: boolean | null;
+  goldCreated: number | null;
+  silverLinked: number | null;
+  silverMoved: number | null;
+  /** gold products by number of chains, {"2": n, "3": n} */
+  multiChain: Record<string, number> | null;
+  qualityReport: string | null;
+  snapshotFile: string | null;
+  logFile: string | null;
+}
+
+export enum GoldRunItemKindEnum {
+  /** linked to a gold product this run created */
+  NewGold = 'new_gold',
+  /** linked to a gold product that already existed */
+  Joined = 'joined',
+  /** a merge or split moved it from another gold product */
+  Moved = 'moved',
+}
+
+/** A silver product a gold run put into gold or moved (read live by time window). */
+export interface IGoldRunItem {
+  silverProductId: string;
+  chain: string;
+  rawString: string;
+  silverName: string;
+  goldProductId: string;
+  goldName: string;
+  /** chains in that gold product now */
+  goldChains: number;
+  kind: GoldRunItemKindEnum;
+  /** moved only; the name is null when the merge deleted that gold product */
+  previousGoldProductId: string | null;
+  previousGoldName: string | null;
+  at: string;
+}

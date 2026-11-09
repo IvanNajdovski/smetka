@@ -78,15 +78,28 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   published (stale stamp or none), so a stuck stamp can't cost a day.
   `run_daily.py` skips the probed chains (`--all` takes every chain).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
+  Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
+  `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the user's crontab at 09:07, after
+- **Gold daily** (`run_gold_daily.sh`, the API scheduler at 09:07, after
   Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
-- **Silver** is built chain by chain, by hand, on purpose (it spends LLM
-  quota). It isn't scheduled.
+- **Run log**: `run_log.py` writes what each run did for the admin Runs
+  page: `ingest_run_chains` (poll's probe, `archiver.py`'s archive and
+  `parse.py`'s parse, per chain, as they happen), `silver_runs`
+  (`new_listings.py`) and `gold_runs` (`run_gold_daily.sh`). The scheduler
+  opens and closes ingest/gold runs and passes `SMETKA_RUN_ID`; without it
+  (a shell run) only the silver row is written. Writes are best-effort: a
+  failed one prints a warning and the run goes on.
+- **parse.py isolates chains**: a chain whose parse throws is rolled back,
+  the others go on, and `run()` exits non-zero at the end naming it.
+  poll_daily then leaves that chain un-done so the next poll retries it.
+- **Silver**: new listings get silver at the end of each MK ingest
+  (`new_listings.py`, above). Bulk silver for a whole chain is by hand
+  (`silver-for-chain` skill); it spends LLM quota.
 
 ## Archiving and parsing
 
