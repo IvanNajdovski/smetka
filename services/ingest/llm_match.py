@@ -13,6 +13,7 @@ Keys (ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, ...) live in
 
 import json
 import os
+import re
 import time
 
 import httpx
@@ -132,9 +133,31 @@ def _embedded_error_code(resp: httpx.Response) -> int | None:
     return None
 
 
+class DailyQuotaExhausted(RuntimeError):
+    """A 429 for a per-day quota: no retry helps until the provider's reset
+    (Gemini's free tier resets at midnight Pacific, 09:00 in Skopje).
+    Raised on the first one, so a run stops in one request instead of
+    backing off on every remaining chunk. Callers that loop over requests
+    stop on it; "429" is in the message, so build_gold_products' own
+    quota check still matches it."""
+
+
+# Gemini: "Generate content requests per day limit exceeded" and quotaId
+# "GenerateRequestsPerDayPerProjectPerModel-FreeTier"; Groq: "tokens per
+# day (TPD)"; OpenRouter: "free-models-per-day"
+_PER_DAY = re.compile(r"per[\s_-]?day", re.I)
+
+
+def _is_daily_quota(resp: httpx.Response) -> bool:
+    if resp.status_code != 429 and _embedded_error_code(resp) != 429:
+        return False
+    return bool(_PER_DAY.search(resp.text))
+
+
 def _post_with_retry(url: str, **kwargs) -> httpx.Response:
     """Retry 429 (real or embedded), 5xx and transport errors with
-    backoff, so one flaky call doesn't lose a batch."""
+    backoff, so one flaky call doesn't lose a batch. A per-day 429 raises
+    DailyQuotaExhausted at once."""
     for attempt in range(5):
         try:
             resp = httpx.post(url, **kwargs)
@@ -151,10 +174,14 @@ def _post_with_retry(url: str, **kwargs) -> httpx.Response:
         if resp.status_code != 429 and _embedded_error_code(resp) != 429:
             resp.raise_for_status()
             return resp
+        if _is_daily_quota(resp):
+            raise DailyQuotaExhausted(f"429 daily quota exhausted: {resp.text[:300]}")
         wait = 2**attempt * 2
         print(f"  rate limited, retrying in {wait}s...")
         time.sleep(wait)
     resp = httpx.post(url, **kwargs)
+    if _is_daily_quota(resp):
+        raise DailyQuotaExhausted(f"429 daily quota exhausted: {resp.text[:300]}")
     resp.raise_for_status()
     return resp
 

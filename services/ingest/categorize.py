@@ -28,7 +28,7 @@ from rapidfuzz import fuzz, process
 
 import db
 from brand_logos import cyrillic_to_latin
-from llm_match import _PROVIDERS
+from llm_match import _PROVIDERS, DailyQuotaExhausted
 
 CATEGORY_CHAINS = {"ramstore", "kipper", "stokomak", "vero", "zito"}
 
@@ -1121,6 +1121,8 @@ def classify_products_two_stage(
             lines.append("")
         try:
             results = parse_classify_response(caller("\n".join(lines), _SECTIONED_CLASSIFY_SYSTEM_PROMPT))
+        except DailyQuotaExhausted:
+            raise
         except Exception as e:  # noqa: BLE001
             # one packed request failing (throttling, truncation) shouldn't
             # discard the other requests' results in this batch

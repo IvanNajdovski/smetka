@@ -45,10 +45,19 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   `IngestSchedulerModule` at 11:00, for the chains without a freshness
   probe): `archiver.py` -> `seed_stores.py` ->
   `parse.py` for today (links each price row to its silver row) ->
-  `new_listings.py`: listings seen for the first time, at chains that
-  already have silver, get silver (`build_silver_products --since`, which
-  links their prices) and English names, and a report in
+  `new_listings.py`: listings without silver, at chains that already have
+  silver, seen that day and first seen in the last `WINDOW_DAYS` (7), get
+  silver (`build_silver_products.run(since=, first_seen_since=)`,
+  newest first in one pass over all chains, dm's `min_days` pass after;
+  it links their prices) and English names, and a report in
   `data/logs/new_products_<date>.md` (what came in, what needs a person).
+  It runs on `gemini-3.5-flash-lite` (500 free requests a day, ~2,000
+  listings); on a daily 429 it stops silver and the import carries on, and
+  the window gives a missed listing six more days. Older listings without
+  silver are backlog for a run of their own: before the window, 3,388 of
+  Vero's 3,480 listings in the step on 2026-11-06 were from 09-28..11-02
+  and spent the morning's quota ahead of the day's new products. Don't
+  plan other silver runs on that model.
   Next morning's gold job matches them. Price imports are paused until gold
   is done; quality check `p31` counts listings still waiting for silver.
   **Known backlog (left for the re-ingest):** ~2,965 listings have prices but
@@ -239,9 +248,14 @@ keys live in `.env` (ask before adding one).
   with all three calls. The other NVIDIA models timed out or answered empty;
   SambaNova's key has no free credit; Cohere Command A and Groq Qwen 3.8
   got ~1 brand in 5 wrong.
-- `_post_with_retry` retries 429 and 5xx. Batch scripts stop a pass after a
-  few consecutive failures (usually 5; gold `sync` after 2 quota 429s) and
-  are resumable.
+- `_post_with_retry` retries 429 and 5xx, except a **per-day** 429 (the body
+  says "per day" / `PerDay`: Gemini's free tier, Groq's TPD, OpenRouter's
+  free-models-per-day), which raises `DailyQuotaExhausted` on the first one:
+  no retry helps before the reset, and backing off on every chunk held a
+  price import for hours. Catch-all `except Exception` blocks in a request
+  loop must re-raise it (silver and stage-B classify do). Batch scripts stop
+  a pass after a few consecutive failures (usually 5; gold `sync` after 2
+  quota 429s) and are resumable.
 - **A quiet exit isn't progress.** Some scripts print "0 classified" when
   every chunk failed. Check row counts in the database.
 - `--dry-run` never calls a provider, so it can't prove a prompt reaches the

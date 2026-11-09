@@ -7,11 +7,16 @@ parse.py links each price row to its silver product by (chain, raw_string).
 A listing seen for the first time has no silver row, so its prices stay
 unlinked and gold never sees it. This step:
 
-  1. finds the day's new listings: price rows with no silver link, at
-     chains that already have silver (chains without silver are set up
-     by hand with the `silver-for-chain` skill, not here);
-  2. builds silver for just those (build_silver_products --since the day,
-     which also links their price rows);
+  1. finds the day's listings without silver: seen that day, first seen
+     in the last WINDOW_DAYS days, at chains that already have silver
+     (chains without silver are set up by hand with the `silver-for-chain`
+     skill, not here). The window gives a listing that missed its first
+     day (quota, a failed chunk, dm's second reading) more tries, and keeps
+     an old backlog (a gap re-ingest, an outage) from spending each
+     morning's quota: that one is cleared by a run of its own;
+  2. builds silver for just those, newest first across all chains, so
+     the day's quota reaches new products before older ones
+     (build_silver_products --since, which also links their price rows);
   3. writes their English names (translate_silver_names.py: Nemotron, Groq
      second opinion);
   4. writes data/logs/new_products_<date>.md: what came in per chain, and
@@ -26,14 +31,14 @@ only what's in stock). Volume is small (tens a day), so free providers do.
     uv run new_listings.py              # today
     uv run new_listings.py 2026-10-12   # one day
     uv run new_listings.py 2026-09-01 2026-10-12   # a whole range in one pass
-    uv run new_listings.py --dry-run    # only list the new listings
+    uv run new_listings.py --dry-run    # only list the listings without silver
 """
 
 import os
 import subprocess
 import sys
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # gemini-3.5-flash-lite: its own free quota, apart from the 3.1 model the
@@ -43,6 +48,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 
 import build_silver_products  # noqa: E402 — reads the model at import
+from llm_match import DailyQuotaExhausted  # noqa: E402
 import db  # noqa: E402
 from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
@@ -56,18 +62,19 @@ TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", G
 
 def new_listings(conn, day: date, until: date | None = None) -> list[tuple[str, str]]:
     """[(chain_slug, raw_string)] seen on `day` (or any day from `day` to
-    `until`) with no silver row yet, at chains that have silver; listings
-    only ever at excluded stores (Vero's Џамбо) are left out."""
+    `until`), first seen WINDOW_DAYS before `day` or later, with no silver
+    row yet, at chains that have silver; listings only ever at excluded
+    stores (Vero's Џамбо) are left out."""
     return conn.execute(
         """select c.slug, r.raw_string
            from raw_products r
            join chains c on c.id = r.chain_id
-           where r.last_seen between %s and %s and r.silver_product_id is null
+           where r.last_seen between %s and %s and r.first_seen >= %s and r.silver_product_id is null
              and exists (select 1 from silver_products sp where sp.chain_id = r.chain_id)
              and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
              and """ + SOLD_AT_COMPARED_STORE + """
            order by 1, 2""",
-        (day, until or day),
+        (day, until or day, window_start(day)),
     ).fetchall()
 
 
@@ -119,6 +126,14 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], u
 
 
 MIN_DAYS = {"dm_mk": 2}
+# how long a listing stays in the daily step: older ones without silver are
+# backlog (2026-11-06: 3,388 of Vero's 3,480 were from 09-28..11-02 and
+# spent the morning's quota before the day's new products)
+WINDOW_DAYS = 7
+
+
+def window_start(day: date) -> date:
+    return day - timedelta(days=WINDOW_DAYS)
 
 
 def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
@@ -129,17 +144,29 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
         found = new_listings(conn, day, until)
     per_chain = Counter(c for c, _ in found)
     span = f"{day}..{until}" if until and until != day else f"{day}"
-    print(f"{span}: {len(found)} new listing(s) " + str(dict(per_chain)))
+    print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))
     if dry_run or not found:
         return
 
-    for chain in sorted(per_chain):
+    # one pass over every chain, newest first; chains with a min_days rule
+    # (dm's OCR misreads names differently from day to day: wait until a
+    # reading comes back on a second day) get their own pass after it
+    plain = sorted(c for c in per_chain if c not in MIN_DAYS)
+    passes = ([(plain, None)] if plain else []) + [([c], MIN_DAYS[c]) for c in sorted(per_chain) if c in MIN_DAYS]
+    for n, (chains, min_days) in enumerate(passes):
         try:
-            # dm's OCR misreads names differently from day to day: wait until
-            # a reading comes back on a second day (dm silver was built the same way)
-            build_silver_products.run([chain], SILVER_PROVIDER, since=day, min_days=MIN_DAYS.get(chain))
-        except Exception as e:  # noqa: BLE001 — one chain failing must not stop the rest
-            print(f"  silver build FAILED for {chain}: {e}")
+            build_silver_products.run(chains, SILVER_PROVIDER, since=day, min_days=min_days,
+                                      first_seen_since=window_start(day))
+        except DailyQuotaExhausted:
+            # the next pass would fail the same way; the price import that
+            # called this must not wait on LLM quota (a 2026-11-06 poll spent
+            # 2h40m backing off on every chunk and held up run_daily.py).
+            # Listings still on sale come back tomorrow (no silver yet)
+            left = [c for cs, _ in passes[n:] for c in cs]
+            print(f"  silver stopped: daily LLM quota exhausted; left for later: {', '.join(left)}")
+            break
+        except Exception as e:  # noqa: BLE001 — one pass failing must not stop the rest
+            print(f"  silver build FAILED for {', '.join(chains)}: {e}")
 
     with db.connect() as conn:
         print(f"  linked {link_day(conn, day, until)} more price row(s)")

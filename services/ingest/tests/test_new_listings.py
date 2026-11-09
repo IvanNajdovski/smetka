@@ -1,7 +1,7 @@
 """new_listings.py (2026-10-10): the daily step that finds listings seen for
 the first time and links the day's prices once silver exists."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import new_listings
 from price_store import write_chain_day
@@ -68,3 +68,45 @@ def test_listings_only_at_excluded_stores_get_no_silver(conn, seed):
     assert new_listings.new_listings(conn, DAY) == []
     _price(conn, regular, "КОЛИЧКА ИГРАЧКА")  # a regular store lists it too
     assert new_listings.new_listings(conn, DAY) == [("vero", "КОЛИЧКА ИГРАЧКА")]
+
+
+def test_daily_quota_stops_silver_for_the_other_chains(monkeypatch, capsys):
+    """2026-11-06: each chain's build backed off on every chunk of an exhausted
+    daily quota and held the price import for hours; now the first one stops all"""
+    import contextlib
+    from llm_match import DailyQuotaExhausted
+    built = []
+
+    def fake_run(chains, *a, **k):
+        built.append(chains)
+        raise DailyQuotaExhausted("429 daily quota exhausted")
+    monkeypatch.setattr(new_listings, "new_listings", lambda conn, day, until=None:
+                        [("dm_mk", "D"), ("ramstore", "A"), ("spar", "B"), ("vero", "C")])
+    monkeypatch.setattr(new_listings.build_silver_products, "run", fake_run)
+    monkeypatch.setattr(new_listings.db, "connect", lambda *a, **k: contextlib.nullcontext())
+    monkeypatch.setattr(new_listings, "link_day", lambda conn, day, until=None: 0)
+    monkeypatch.setattr(new_listings, "report", lambda *a, **k: "report.md")
+    monkeypatch.setattr(new_listings.subprocess, "run", lambda *a, **k: None)
+    new_listings.run(DAY)
+    assert built == [["ramstore", "spar", "vero"]]  # one pass, dm's own pass never starts
+    assert "left for later: ramstore, spar, vero, dm_mk" in capsys.readouterr().out
+
+
+
+def test_window_keeps_old_backlog_out_and_newest_go_first(conn, seed):
+    """2026-11-06: 3,388 of Vero's 3,480 listings without silver were first
+    seen 09-28..11-02; in the daily step they spent the morning's quota
+    before the day's new products"""
+    import build_silver_products
+    vero = seed.chain("vero")
+    seed.silver(vero, "СТАРО")
+    vs = seed.store(vero)
+    old_day = new_listings.window_start(DAY) - timedelta(days=1)
+    for raw, first in (("ЗАОСТАНАТО", old_day), ("ОД ПРЕД НЕДЕЛА", new_listings.window_start(DAY)),
+                       ("АА ОД ВЧЕРА", DAY - timedelta(days=1))):
+        _price(conn, vs, raw, day=first)
+    for raw in ("ЗАОСТАНАТО", "ОД ПРЕД НЕДЕЛА", "АА ОД ВЧЕРА", "НОВО"):
+        _price(conn, vs, raw)                                  # all on sale today
+    assert sorted(r for _, r in new_listings.new_listings(conn, DAY)) == ["АА ОД ВЧЕРА", "НОВО", "ОД ПРЕД НЕДЕЛА"]
+    rows = build_silver_products.target_rows(conn, ["vero"], since=DAY, first_seen_since=new_listings.window_start(DAY))
+    assert [r[3] for r in rows] == ["НОВО", "АА ОД ВЧЕРА", "ОД ПРЕД НЕДЕЛА"]  # newest first, not by name

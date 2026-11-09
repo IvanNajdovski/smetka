@@ -49,7 +49,7 @@ from categorize import (
     out_of_scope_main_ids,
     trim_existing,
 )
-from llm_match import _PROVIDERS, _chunks
+from llm_match import _PROVIDERS, DailyQuotaExhausted, _chunks
 import normalize
 
 # Extract output is roughly fixed per item, so big chunks truncate at
@@ -155,6 +155,7 @@ def target_rows(
     staging: bool = False,
     since=None,
     min_days: int | None = None,
+    first_seen_since=None,
 ) -> list[tuple[str, str, str, str, str | None, str | None, str]]:
     """[(alias_id, chain_id, chain_slug, raw_string, chain_sku,
     category_raw, text)], one per distinct (chain, raw_string) in
@@ -188,7 +189,14 @@ def target_rows(
         # that day, not a chain's whole history
         sql += " and r.last_seen >= %s"
         params.append(since)
-    sql += " order by r.chain_id, r.raw_string"
+    if first_seen_since:
+        # new_listings.py's window: listings first seen lately, newest first,
+        # so a day's quota goes to new products before older ones
+        sql += " and r.first_seen >= %s"
+        params.append(first_seen_since)
+        sql += " order by r.first_seen desc, r.chain_id, r.raw_string"
+    else:
+        sql += " order by r.chain_id, r.raw_string"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         filtered = [
@@ -465,10 +473,12 @@ def run(
     staging: bool = False,
     since=None,
     min_days: int | None = None,
+    first_seen_since=None,
 ) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
-        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since, min_days=min_days)
+        targets = target_rows(conn, chains, like, shard_index, shard_count, staging=staging, since=since,
+                              min_days=min_days, first_seen_since=first_seen_since)
         if staging:
             print("--staging: writing to silver_products_staging / brand_aliases_staging, "
                   "NOT the real tables — run promote_silver_staging.py once this looks good")
@@ -503,6 +513,8 @@ def run(
                 for aid, brand, packaging, variant in results:
                     if aid in ids_in_batch:
                         extracted[aid] = (brand, packaging, variant)
+            except DailyQuotaExhausted:
+                raise
             except Exception as e:  # noqa: BLE001
                 # extraction failed outright — skip the WHOLE chunk (don't
                 # insert with guaranteed-empty brand/variant data); nothing
@@ -543,6 +555,9 @@ def run(
                             brand_id = existing_brand_id or resolve_brand_id(conn, canonical_name, canonical_name_en)
                             write_brand_alias(conn, brand_id, raw_text, staging=staging)
                         conn.commit()
+                    except DailyQuotaExhausted:
+                        conn.rollback()
+                        raise
                     except Exception as e:  # noqa: BLE001
                         # non-fatal: these strings stay unresolved
                         # (brand_raw is kept); covers the whole per-entry loop
@@ -556,6 +571,8 @@ def run(
             classified: dict[str, str | None] = {}
             try:
                 classified = classify_products_two_stage(conn, caller, classify_batch, main_categories, out_of_scope)
+            except DailyQuotaExhausted:
+                raise
             except Exception as e:  # noqa: BLE001
                 # non-fatal — this chunk's rows just insert with no
                 # category rather than losing the extraction work already
@@ -642,7 +659,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if (args.shard_index is None) != (args.shard_count is None):
         parser.error("--shard-index and --shard-count must be given together")
-    run(
-        args.chains.split(","), args.provider, args.like, args.dry_run,
-        args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
-    )
+    try:
+        run(
+            args.chains.split(","), args.provider, args.like, args.dry_run,
+            args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
+        )
+    except DailyQuotaExhausted as e:
+        # every committed row stays; a re-run after the reset picks up the rest
+        raise SystemExit(f"stopped: {e}")
