@@ -148,9 +148,9 @@ fetched that day.
   a store's rows across calls. Re-parsing a day that already exists takes
   the rebuild path and is several times slower than a new day. A listing missing from a store's file ends
   its span (user decision). Daily rows in the old shape: the view
-  `price_observations_v`. `price_observations` itself is frozen and unread;
-  `migrate_price_spans.py` refuses to fill from it without
-  `--overwrite-from-old`. `check_price_store.py` (read-only) checks the
+  `price_observations_v`. The old `price_observations` table was dropped
+  2026-11-06 (migration 0050; the last snapshot with it is in
+  `data/db-snapshots/keep/`). `check_price_store.py` (read-only) checks the
   tables against the archive: coverage, sampled stores re-parsed vs the
   view, overlapping spans, growth, a rolled-back re-write. Run it after the
   day's ingest has finished, or files fetched after the parse will differ.

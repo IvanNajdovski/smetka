@@ -1,11 +1,9 @@
 # Price storage: listings, prices and store spans
 
-Status (2026-11-03): the new tables are the price store. `parse.py` writes
+Status (2026-11-06): the new tables are the price store. `parse.py` writes
 them through `services/ingest/price_store.py`, and every reader (API
 services, quality checks, ingest scripts, `scripts/db-fixture.sh`) reads
-them. `price_observations` is frozen at the 2026-11-01 backfill, read by
-nothing but `migrate_price_spans.py --verify-only` and the benchmark, and
-waits to be dropped (step 7).
+them. The old `price_observations` table was dropped on 2026-11-06 (step 7).
 
 ## The layout
 
@@ -160,13 +158,13 @@ shape, so readers can move one at a time.
    and the price quality checks give the nightly report's counts.
    `packages/shared-types` gets the new tables' types with the first route
    that reads them.
-7. **Due on or after 2026-11-10** (a week of daily runs on the new tables):
-   `uv run check_price_store.py --days 7` in `services/ingest`, after that
-   day's ingest has finished. If every check passes, snapshot (keep that
-   dump: the last one with the old table) and drop `price_observations`
-   in a small PR. Nothing reads it since 2026-11-03; the snapshot and
-   `data/archive` stay the way back. The raw archive is the source of
-   truth, so both layouts can be rebuilt from it.
+7. Done 2026-11-06: `check_price_store.py --days 7` passed on four daily
+   days (coverage, archive, spans 13.5%, growth 30.5 MB/day, reparse), and
+   migration 0050 dropped `price_observations` (6.2 GB, 11,858,228 rows).
+   The last snapshot with it is
+   `data/db-snapshots/keep/smetka-20261106T093948Z.dump`; `data/archive`
+   can rebuild any day. `migrate_price_spans.py` was deleted with it (in
+   git history).
 
 ## Open questions
 
