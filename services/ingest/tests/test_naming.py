@@ -202,3 +202,20 @@ def test_name_from_raw_keeps_a_shade_number_before_the_size():
     assert name_from_raw("ЈОАНА КОЛОР ШАМПОН КАФЕНА 11 35Г", ["ЈОАНА"]) == "Колор шампон кафена 11"
     # number and unit written apart still go
     assert name_from_raw("ЛЕБ БЕЛ 400 Г") == "Леб бел"
+
+
+@pytest.mark.parametrize("raw,keep_latin,expected", [
+    ("Акција БУКОВКА СВЕЖА 300 ГР", False, "Буковка свежа"),
+    ("МОРКОВИ МЛАДИ ПАРЧЕ (Р)", False, "Моркови млади парче"),
+    ("*ГРАНД АРОМА 500Г КАФЕ", False, "Гранд арома кафе"),
+    ("СОМУН ТРКАЛЕЗЕН 160гр -50%", False, "Сомун тркалезен"),
+    ("МЛЕКО 2-3% 1Л", False, "Млеко 2-3%"),
+    ("ROK 12.2026 HOLLE 7351 POWER", True, "Holle power"),
+    ("ROK BEB.1402 MESANO OVOSJE kasa", True, "Mesano ovosje kasa"),
+    ("ROKFOR SIR 100g", True, "Rokfor sir"),
+    ("МАЈОНЕЗ КИМ 50МЛ КЕСА(КРАТОК РОК)", False, "Мајонез ким кеса"),
+    ("(КРАТОК РОК) ЧОКОЛАДНИ ПРАЛИНИ ПЕРГАЛЕ 117ГР ОВОШЕН МИКС", False, "Чоколадни пралини пергале овошен микс"),
+    ("КРАТОК РОКЕР ЏЕМ", False, "Краток рокер џем"),
+])
+def test_name_from_raw_drops_shelf_notes(raw, keep_latin, expected):
+    assert name_from_raw(raw, keep_latin=keep_latin) == expected

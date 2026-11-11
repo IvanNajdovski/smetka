@@ -242,6 +242,13 @@ def _to_cyrillic(token: str) -> str:
     return "".join(_LAT2CYR.get(ch, ch) for ch in low)
 
 
+# Shelf notes that aren't part of the product: a promo word ("Акција БУКОВКА"),
+# a leading star, Ramstore's "(Р)" for loose goods, Zito's near-expiry "-50%".
+_PROMO_NOISE = re.compile(r"^\s*\*+|(?<![^\W\d_])(?:акција|akcija)(?![^\W\d_])|\(\s*[РP]\s*\)|\(?\s*(?<![^\W\d_])краток\s+рок(?![^\W\d_])\s*\)?|\s*-\s*\d{2}\s*%\s*$", re.I)
+# Zegin marks short-dated stock: "ROK 12.2026 HOLLE ...", "ROK HIP...."
+_ZEGIN_EXPIRY = re.compile(r"^\s*ROK\s+(?:\d{2}\.\d{4}\s+)?", re.I)
+
+
 def name_from_raw(raw: str, drop_words: list[str] | None = None, keep_latin: bool = False) -> str | None:
     """keep_latin: the text is ordinary Latin (Zegin's international product
     names), not Spar's Macedonian-on-a-Latin-keyboard, so it isn't mapped to
@@ -250,6 +257,9 @@ def name_from_raw(raw: str, drop_words: list[str] | None = None, keep_latin: boo
     from categorize import _script_normalize
     drop = {_script_normalize(w) for w in (drop_words or []) for w in w.split() if w}
     kept = []
+    raw = _PROMO_NOISE.sub(" ", raw)
+    if keep_latin:
+        raw = _ZEGIN_EXPIRY.sub("", raw)
     # "КОСА200МЛ": a word glued to its size loses the word with the size
     raw = re.sub(r"(?<=[^\W\d_]{3})(?=\d)", " ", raw)
     # a decimal comma stays ("0,5Л" is one size, not "0" and "5Л")
