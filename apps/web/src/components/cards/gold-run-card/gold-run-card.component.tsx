@@ -18,7 +18,7 @@ export const GoldRunCard = ({ run }: IGoldRunCardProps) => {
   const multi = Object.entries(run.multiChain ?? {}).sort((a, b) => Number(a[0]) - Number(b[0]));
 
   return (
-    <div className="rounded-lg border border-ink-2/15 p-4">
+    <div className="rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">Gold</span>
         {run.source === PipelineRunSourceEnum.Manual && <span className="text-xs text-slate">manual run</span>}

@@ -13,7 +13,7 @@ export const CategorySuggestionCard = ({ suggestion, categoryId, onDismiss }: IC
   const assignMutation = useAssignCategoryMutation();
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-amber/30 bg-amber/10 px-3 py-2 text-sm">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-sm">
       <div>
         <span className="font-medium text-foreground">{suggestion.product.canonicalName}</span>
         {suggestion.product.price != null ? (

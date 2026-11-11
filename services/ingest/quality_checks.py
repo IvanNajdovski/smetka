@@ -735,7 +735,10 @@ def p29_wrong_price_link(conn):
         from raw_products r
         join chains ch on ch.id = r.chain_id
         join silver_products sp on sp.id = r.silver_product_id
-        where sp.chain_id <> r.chain_id or sp.raw_string <> r.raw_string
+        where sp.chain_id <> r.chain_id
+           -- dm's OCR misreadings join their product's row on purpose
+           -- (dm_snap.py, dm_fix_names.py)
+           or (sp.raw_string <> r.raw_string and ch.slug <> 'dm_mk')
         order by 1, 2
     """))
 

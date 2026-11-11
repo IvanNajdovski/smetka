@@ -6,12 +6,20 @@ import { join, resolve } from 'node:path';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 
 type TRunKind = 'ingest' | 'gold';
+
+// catch-up gives up after this many starts of one job in a day, so a job
+// that crashes the API on every start can't loop
+const MAX_CATCH_UP_STARTS = 3;
+// gold normally starts when run_daily.py ends; at this hour it starts anyway
+// if it hasn't run today (the import failed to start, or is still going)
+const GOLD_FALLBACK_HOUR = 14;
+const TIME_ZONE = 'Europe/Skopje';
 
 /**
  * Spawns services/ingest's own scripts on a schedule — this is the ONLY
@@ -26,7 +34,10 @@ type TRunKind = 'ingest' | 'gold';
  * against the old products/product_aliases tables), used to run here at
  * 12:00 — retired 2026-09-19 alongside those tables.
  * Silver for new listings runs at the end of every MK ingest
- * (new_listings.py); gold runs once a day from run_gold_daily.sh at 09:07.
+ * (new_listings.py); gold (run_gold_daily.sh) runs once a day, right after
+ * the 11:00 import ends, so a listing that got its silver row today is
+ * matched today. The 14:00 trigger is the fallback for a day the import
+ * didn't finish.
  * Bulk silver for a whole chain stays manual (silver-for-chain skill).
  *
  * Each run gets an ingest_runs or gold_runs row (the admin Runs page): opened
@@ -35,7 +46,19 @@ type TRunKind = 'ingest' | 'gold';
  * run_log.py adds what the script did), closed here with the exit code.
  *
  * Off unless INGEST_SCHEDULER_ENABLED=true: running the API locally (e.g. for
- * /admin tools) must not start a price import as a side effect.
+ * /admin tools) must not start a price import as a side effect. When the API
+ * runs as several instances, set it on exactly one: nothing else stops two
+ * from starting the same job, and a starting instance marks every `running`
+ * row as interrupted.
+ *
+ * INGEST_CATCH_UP_ENABLED=true (meant for the deployed server, not for
+ * `start:dev`, where every file edit restarts the API): on startup, a daily
+ * job whose time has passed and that has no finished run today is started,
+ * so a deploy or crash during the 11:00 import or the gold run doesn't cost
+ * the day. Both scripts pick up where the killed run stopped.
+ *
+ * ALERT_WEBHOOK_URL (optional): where the 22:00 check posts `{ text }` when
+ * a chain that published during the last week has no price list today.
  */
 @Injectable()
 export class IngestSchedulerService implements OnModuleInit {
@@ -44,6 +67,8 @@ export class IngestSchedulerService implements OnModuleInit {
   // Serbia's daily pull is off unless INGEST_RS_ENABLED=true: the app
   // compares MK prices only for now (user decision 2026-11-06)
   private readonly rsEnabled: boolean;
+  private readonly catchUpEnabled: boolean;
+  private readonly alertWebhookUrl: string | undefined;
   private dailyRunning = false;
   private pollRunning = false;
   private rsDailyRunning = false;
@@ -59,15 +84,23 @@ export class IngestSchedulerService implements OnModuleInit {
   ) {
     this.enabled = this.config.get<string>('INGEST_SCHEDULER_ENABLED') === 'true';
     this.rsEnabled = this.config.get<string>('INGEST_RS_ENABLED') === 'true';
+    this.catchUpEnabled = this.config.get<string>('INGEST_CATCH_UP_ENABLED') === 'true';
+    this.alertWebhookUrl = this.config.get<string>('ALERT_WEBHOOK_URL') || undefined;
   }
 
   async onModuleInit(): Promise<void> {
-    await this.markInterruptedRuns();
     if (this.enabled) {
+      // only the instance that runs the jobs may call their rows dead
+      await this.markInterruptedRuns();
       this.logger.log(
-        `ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_gold_daily.sh 09:07, ` +
-          (this.rsEnabled ? 'run_rs_daily.py 11:15' : 'run_rs_daily.py off (INGEST_RS_ENABLED)'),
+        `ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_gold_daily.sh after it (14:00 at the latest), ` +
+          (this.rsEnabled ? 'run_rs_daily.py 11:15' : 'run_rs_daily.py off (INGEST_RS_ENABLED)') +
+          `, missed-day check 22:00 (${this.alertWebhookUrl ? 'webhook set' : 'log only'})`,
       );
+      if (this.catchUpEnabled) {
+        // not awaited: startup must not wait for an hours-long run
+        void this.catchUp();
+      }
     } else {
       this.logger.warn('ingest scheduler disabled (set INGEST_SCHEDULER_ENABLED=true to run it)');
     }
@@ -76,7 +109,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // 11:00 — an hour after the legal 10:00 daily price-list publish mandate,
   // for the chains that print no update time (run_daily.py skips the ones
   // poll_daily.py covers). archive -> reseed stores -> parse -> new listings.
-  @Cron('0 11 * * *', { name: 'ingest-run-daily' })
+  @Cron('0 11 * * *', { name: 'ingest-run-daily', timeZone: TIME_ZONE })
   async runDaily(): Promise<void> {
     if (!this.enabled) return;
     if (this.dailyRunning) {
@@ -89,6 +122,9 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.dailyRunning = false;
     }
+    // whatever the import's exit code: the polls have ingested most chains
+    // by now, and gold only reads what is in the database
+    await this.startGoldIfDue('run_daily.py ended');
   }
 
   // every 30 min from 06:00 to 21:30: probes the chains that print an
@@ -96,7 +132,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // (docs/chain-freshness.md); a poll with nothing new takes a few seconds.
   // They publish 04:00-13:20, so nothing is polled at night. A poll still
   // queued or running (a Spar archive takes ~40 min) makes the next skip.
-  @Cron('*/30 6-21 * * *', { name: 'ingest-poll-daily' })
+  @Cron('*/30 6-21 * * *', { name: 'ingest-poll-daily', timeZone: TIME_ZONE })
   async pollDaily(): Promise<void> {
     if (!this.enabled) return;
     if (this.pollRunning) return;
@@ -122,7 +158,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // pipeline had only ever run once (2026-08-30's historical pull) —
   // services/ingest/CLAUDE.md described it as meant to run "on its own
   // schedule," but that schedule was never actually created before now.
-  @Cron('15 11 * * *', { name: 'ingest-run-rs-daily' })
+  @Cron('15 11 * * *', { name: 'ingest-run-rs-daily', timeZone: TIME_ZONE })
   async runRsDaily(): Promise<void> {
     if (!this.enabled || !this.rsEnabled) return;
     if (this.rsDailyRunning) {
@@ -137,12 +173,31 @@ export class IngestSchedulerService implements OnModuleInit {
     }
   }
 
-  // 09:07, after Gemini's free quota resets at 09:00. Gold sync, merges,
-  // cleanups, quality report and a snapshot; 1.5-6 hours. Not in the MK
-  // queue: it would hold up the polls for hours, and it spends a different
-  // Gemini model's quota than new_listings.py's silver. The script logs to
+  // 14:00 — only does something on a day the 11:00 import didn't hand over
+  // to gold (it never started, or is still running)
+  @Cron(`0 ${GOLD_FALLBACK_HOUR} * * *`, { name: 'ingest-run-gold-fallback', timeZone: TIME_ZONE })
+  async goldFallback(): Promise<void> {
+    await this.startGoldIfDue(`${GOLD_FALLBACK_HOUR}:00 fallback`);
+  }
+
+  // once a day: skipped when a gold run already finished or is running today
+  private async startGoldIfDue(why: string): Promise<void> {
+    if (!this.enabled || this.goldRunning) return;
+    try {
+      if (!(await this.needsRun('gold', 'gold', this.skopjeNow().dayStart))) return;
+    } catch (err) {
+      this.logger.warn(`could not check today's gold runs (${(err as Error).message}) — starting gold anyway`);
+    }
+    this.logger.log(`starting gold: ${why}`);
+    await this.runGoldDaily();
+  }
+
+  // Gold sync, merges, cleanups, quality report and a snapshot; 1.5-6
+  // hours. Not in the MK queue: it would hold up the polls for hours, and
+  // it spends a different Gemini model's quota than new_listings.py's
+  // silver (both reset at 09:00, so a manual backfill on gold's model in
+  // the morning takes quota from this run). The script logs to
   // data/logs/gold_daily_<date>.log itself.
-  @Cron('7 9 * * *', { name: 'ingest-run-gold-daily' })
   async runGoldDaily(): Promise<void> {
     if (!this.enabled) return;
     if (this.goldRunning) {
@@ -154,6 +209,94 @@ export class IngestSchedulerService implements OnModuleInit {
       await this.runScript('run_gold_daily.sh', 'gold_daily_scheduler.log', { run: 'gold', job: 'gold', bash: true });
     } finally {
       this.goldRunning = false;
+    }
+  }
+
+  // a daily job whose time has passed today and that has no finished or
+  // still-running run today is started now. The polls need none of this:
+  // the next half hour's poll ingests whatever a missed one would have.
+  private async catchUp(): Promise<void> {
+    try {
+      const now = this.skopjeNow();
+      if (now.minutes >= 11 * 60 && (await this.needsRun('ingest', 'run_daily', now.dayStart))) {
+        // gold follows when it ends
+        this.logger.warn('catch-up: no finished run_daily today — starting run_daily.py');
+        void this.runDaily();
+      } else if (now.minutes >= 11 * 60 && (await this.needsRun('gold', 'gold', now.dayStart))) {
+        // the import is done (or gave up) and gold never finished
+        this.logger.warn('catch-up: no finished gold run today — starting run_gold_daily.sh');
+        void this.runGoldDaily();
+      }
+    } catch (err) {
+      this.logger.warn(`catch-up check failed: ${(err as Error).message}`);
+    }
+  }
+
+  private skopjeNow(): { day: string; minutes: number; dayStart: Date } {
+    const now = new Date();
+    const day = now.toLocaleDateString('sv-SE', { timeZone: TIME_ZONE });
+    const [h, m] = now
+      .toLocaleTimeString('sv-SE', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' })
+      .split(':')
+      .map(Number);
+    const minutes = (h ?? 0) * 60 + (m ?? 0);
+    return { day, minutes, dayStart: new Date(now.getTime() - (minutes * 60 + now.getSeconds()) * 1000) };
+  }
+
+  private async needsRun(kind: TRunKind, job: string, dayStart: Date): Promise<boolean> {
+    const rows =
+      kind === 'ingest'
+        ? await this.db
+            .select({ status: ingestRuns.status })
+            .from(ingestRuns)
+            .where(and(eq(ingestRuns.job, job), gte(ingestRuns.startedAt, dayStart)))
+        : await this.db.select({ status: goldRuns.status }).from(goldRuns).where(gte(goldRuns.startedAt, dayStart));
+    if (rows.some((r) => r.status === 'ok' || r.status === 'running')) return false;
+    if (rows.length >= MAX_CATCH_UP_STARTS) {
+      this.logger.error(`catch-up: ${job} was started ${rows.length} times today without finishing — not trying again`);
+      return false;
+    }
+    return true;
+  }
+
+  // 22:00, after the last poll (21:30): a chain with price lists on any of
+  // the last 7 days and none today missed its day. Logged, and posted to
+  // ALERT_WEBHOOK_URL when one is set.
+  @Cron('0 22 * * *', { name: 'ingest-missed-day-check', timeZone: TIME_ZONE })
+  async checkMissedDay(): Promise<void> {
+    if (!this.enabled) return;
+    try {
+      const { day } = this.skopjeNow();
+      const result = await this.db.execute<{ slug: string }>(sql`
+        select c.slug
+        from chains c
+        where exists (
+          select 1 from store_days d join stores s on s.store_no = d.store_no
+          where s.chain_id = c.id and d.day >= ${day}::date - 7 and d.day < ${day}::date
+        )
+        and not exists (
+          select 1 from store_days d join stores s on s.store_no = d.store_no
+          where s.chain_id = c.id and d.day = ${day}::date
+        )
+        order by c.slug`);
+      const rows = Array.isArray(result) ? result : ((result as { rows?: { slug: string }[] }).rows ?? []);
+      const missing = rows.map((r) => r.slug);
+      if (missing.length === 0) {
+        this.logger.log(`missed-day check ${day}: every chain has today's price list`);
+        return;
+      }
+      const text = `Сметка ingest ${day}: no price list today for ${missing.join(', ')}`;
+      this.logger.error(text);
+      if (this.alertWebhookUrl) {
+        const res = await fetch(this.alertWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+        });
+        if (!res.ok) this.logger.warn(`alert webhook answered ${res.status}`);
+      }
+    } catch (err) {
+      this.logger.warn(`missed-day check failed: ${(err as Error).message}`);
     }
   }
 
@@ -238,7 +381,7 @@ export class IngestSchedulerService implements OnModuleInit {
     await mkdir(logsDir, { recursive: true });
     const out = createWriteStream(join(logsDir, logFile), { flags: 'a' });
     // gold writes its own dated log; the others append to logFile
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' }).replaceAll('-', '');
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: TIME_ZONE }).replaceAll('-', '');
     const shownLog = opts.run === 'gold' ? `data/logs/gold_daily_${today}.log` : `data/logs/${logFile}`;
     const runId = await this.openRun(opts.run, opts.job, shownLog);
 

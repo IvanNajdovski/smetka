@@ -26,12 +26,26 @@ value that should stay in sync).
 | `amber` | Warning / promo highlight. Flips with theme. |
 | `danger` | Error / price-increase. Flips with theme. |
 | `surface` | Input/card fill (replaces raw white/black). Flips with theme. |
+| `line` | Hairline borders and dividers. Flips with theme. |
+| `teal-soft` / `amber-soft` / `danger-soft` | Tinted fills behind a badge or banner of that color (mobile can't use `/opacity`). Flip with theme. |
 | `ink` / `ink-hover` / `paper` | Fixed brand-accent pair for CTA buttons — dark surface + light text-on-it. **Deliberately does not flip with theme** (only its shade shifts slightly in dark mode, for separation from the also-dark page background). Never use these for normal page content — use `foreground`/`background` for that. |
 
 This is the same token *set* (names and roles) as the sibling `preprop`
 project's `apps/web/globals.css` uses, deliberately kept identical so the
 convention itself doesn't have to be re-learned per project — only the
 palette differs.
+
+## What the colors mean, and corners
+
+Color carries meaning, so don't use these decoratively: `teal` is the brand
+and "cheaper / saved", `danger` is "more expensive" and errors, `amber` is a
+promotion. Text and main buttons are `ink`; everything else stays neutral,
+since product photos and chain logos bring their own color.
+
+Corners are rounded but moderate, the same two sizes in both apps:
+`rounded-card` (14 px) for cards and product tiles, `rounded-control`
+(10 px) for buttons and inputs, `rounded-full` for chips, badges and price
+tags. The `/admin` pages are denser and use `rounded-lg` (8 px).
 
 ## The rule
 

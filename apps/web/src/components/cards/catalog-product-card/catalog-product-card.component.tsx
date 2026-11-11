@@ -83,7 +83,7 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
   }));
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-5">
+    <div className="rounded-lg border border-line bg-surface p-5">
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -131,7 +131,7 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
             </div>
           ) : null}
 
-          <ul className="mt-2 space-y-1 border-t border-ink-2/10 pt-2">
+          <ul className="mt-2 space-y-1 border-t border-line pt-2">
             {product.members.map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-2 text-xs text-slate">
                 <span>
@@ -152,7 +152,7 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
           </ul>
 
           {attaching ? (
-            <div className="mt-2 border-t border-ink-2/10 pt-2">
+            <div className="mt-2 border-t border-line pt-2">
               <BaseCombobox
                 value=""
                 query={search}
@@ -174,14 +174,14 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
           ) : null}
 
           {showSimilar ? (
-            <div className="mt-2 space-y-1.5 border-t border-ink-2/10 pt-2">
+            <div className="mt-2 space-y-1.5 border-t border-line pt-2">
               {similarQuery.isLoading ? (
                 <span className="text-xs text-slate">Searching…</span>
               ) : similarQuery.data && similarQuery.data.length > 0 ? (
                 similarQuery.data.map((candidate) => (
                   <div
                     key={candidate.product.id}
-                    className="flex items-center justify-between gap-2 rounded border border-ink-2/10 px-2 py-1.5 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-md border border-line px-2 py-1.5 text-xs"
                   >
                     <div>
                       <span className="text-foreground">{candidate.product.canonicalName}</span>

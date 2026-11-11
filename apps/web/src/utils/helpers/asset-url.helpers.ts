@@ -10,3 +10,15 @@ export const resolveAssetUrl = (url: string): string => {
   const base = process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_BASE_URL;
   return `${base}${url}`;
 };
+
+// every raster the API or the R2 upload stores has a small copy beside it,
+// `<name>-thumb.webp` (logos 128 px, images and product photos 320 px).
+// Only our own .webp files have one (a relative /uploads/ path, or a URL
+// under NEXT_PUBLIC_IMAGES_URL once images are on R2): an SVG or any other
+// external URL is returned as-is.
+export const resolveThumbUrl = (url: string): string => {
+  const imagesBase = process.env.NEXT_PUBLIC_IMAGES_URL;
+  const isOurs = url.startsWith('/uploads/') || (!!imagesBase && url.startsWith(imagesBase));
+  if (!isOurs || !url.endsWith('.webp') || url.endsWith('-thumb.webp')) return resolveAssetUrl(url);
+  return resolveAssetUrl(url.replace(/\.webp$/, '-thumb.webp'));
+};

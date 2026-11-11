@@ -15,7 +15,7 @@ that moves with the clock is the page's render time, not an update time.
 
 | Chain | Signal | Where | Seen 2026-11-03 (Skopje) | Confidence |
 |---|---|---|---|---|
-| KAM | printed "Датум и време на последно ажурирање на цените: 03.11.2026 5:52:24AM" | top of each store PDF (`kam.com.mk/YYYY/MM/DD/<store>.pdf`) | 05:45–06:00 per store, the same pattern since August | high |
+| KAM | printed "Датум и време на последно ажурирање на цените: 03.11.2026 5:52:24AM" | top of each store PDF (`kam.com.mk/YYYY/MM/DD/<store>.pdf`) | 05:45–06:00 per store, the same pattern since August | high (read from 3 stores, middle stamp: one store's list can stick) |
 | Ramstore | printed "Датум и време на последно ажурирање на цените: 03.11.2026 4:00AM" | top of each store page (`ramstore.com.mk/marketi/<store>/`) | 04:00 | high |
 | Vero | page text "Последно ажурирање: 3/11/2026 8:02" and HTTP `Last-Modified` (agree) | bottom of each page (`pricelist.vero.com.mk/<store>_<page>.html`) | 08:02 | high |
 | Montenegro | API field `timestamp` ("2026-11-03T07:00:13Z") | `ceni.montenegrofoods.mk/api/products?oe=<id>` | 08:00 | high |

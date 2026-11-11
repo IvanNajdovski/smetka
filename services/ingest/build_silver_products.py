@@ -224,7 +224,9 @@ def revision_days(chains: list[str], manifests: Path | None = None) -> set[date]
         by_chain = json.loads(path.read_text()).get("chains", {})
         for slug in chains:
             files = (by_chain.get(slug) or {}).get("files") or []
-            key = (slug, frozenset(f["sha256"] for f in files if f.get("sha256")))
+            # dm's text files (spreads.json, label "text&...") aren't readings
+            key = (slug, frozenset(f["sha256"] for f in files
+                                   if f.get("sha256") and not f.get("label", "").startswith("text&")))
             if key[1] and key not in seen:
                 seen.add(key)
                 days.add(date.fromisoformat(path.stem))

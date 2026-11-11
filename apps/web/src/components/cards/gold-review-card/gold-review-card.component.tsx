@@ -33,7 +33,7 @@ export const GoldReviewCard = ({ product, onReviewed, onMemberUnlinked }: IGoldR
     );
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-5">
+    <div className="rounded-lg border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="font-medium text-foreground">{product.canonicalName}</div>
@@ -44,13 +44,13 @@ export const GoldReviewCard = ({ product, onReviewed, onMemberUnlinked }: IGoldR
           </div>
         </div>
         <div className="flex gap-2 text-xs">
-          <span className="rounded-md border border-ink-2/15 px-2 py-1 text-ink-2">
+          <span className="rounded-lg border border-line px-2 py-1 text-ink-2">
             {product.chainCount} {product.chainCount === 1 ? 'chain' : 'chains'}
           </span>
           {product.priceRatio !== undefined ? (
             <span
-              className={`rounded-md border px-2 py-1 ${
-                spreadTooWide ? 'border-danger/30 bg-danger/10 text-danger' : 'border-ink-2/15 text-ink-2'
+              className={`rounded-lg border px-2 py-1 ${
+                spreadTooWide ? 'border-danger/30 bg-danger/10 text-danger' : 'border-line text-ink-2'
               }`}
             >
               price ×{product.priceRatio.toFixed(1)}

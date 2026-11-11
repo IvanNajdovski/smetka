@@ -41,7 +41,7 @@ import {
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
-import { isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
+import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
@@ -74,6 +74,9 @@ const TOTAL_TOLERANCE = 0.5;
 const PREFIX_MIN_KEY = 10;
 const PREFIX_MAX_CANDIDATES = 20;
 const PRICE_LOOKBACK_DAYS = 14;
+// receipt-longer-than-listing match (matchByContainedAndPrice): how many
+// listings the SQL shortlist may return before the word check
+const CONTAINED_MAX_CANDIDATES = 200;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
 
@@ -649,6 +652,13 @@ export class ReceiptsService {
         silverProductId = await this.matchByPrefixAndPrice(line, chainId, at);
       }
 
+      if (!silverProductId) {
+        // the receipt adds a size or a word the price list leaves out (KAM:
+        // "... ОБЕСКОСТЕНА ФИЛЕТА" vs "... ОБЕСКОСТЕНА"); kept only when the
+        // archived price equals the receipt's and exactly one listing is left
+        silverProductId = await this.matchByContainedAndPrice(line, chainId, at);
+      }
+
       let goldProductId: string | undefined;
       if (silverProductId) {
         const [link] = await this.db
@@ -672,9 +682,60 @@ export class ReceiptsService {
     if (candidates.length === 0) {
       return undefined;
     }
-    const prices = await this.latestPrices(candidates.map((c) => c.id), at);
+    const prices = await this.storeOrChainPrices(candidates.map((c) => c.id), at);
     const hits = candidates.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
     return hits.length === 1 ? hits[0].id : undefined;
+  }
+
+  private async matchByContainedAndPrice(
+    line: IParsedReceiptLine,
+    chainId: string,
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<string | undefined> {
+    const tokens = nearMatchTokens(line.rawString);
+    const stems = [...tokens.stems].filter((s) => s.length >= 3);
+    if (stems.length < 3) {
+      return undefined;
+    }
+    // shortlist: listings holding at least 3 of the receipt's word stems
+    const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+    const hitsSql = sql.join(
+      stems.map((s) => sql`(${normalized} like ${`%${s}%`})::int`),
+      sql` + `,
+    );
+    const shortlist = await this.db
+      .select({ id: silverProducts.id, rawString: silverProducts.rawString })
+      .from(silverProducts)
+      .where(and(eq(silverProducts.chainId, chainId), sql`(${hitsSql}) >= 3`))
+      .limit(CONTAINED_MAX_CANDIDATES);
+    const candidates = shortlist.filter((c) => isContainedMatch(tokens, nearMatchTokens(c.rawString)));
+    if (candidates.length === 0) {
+      return undefined;
+    }
+    const prices = await this.storeOrChainPrices(candidates.map((c) => c.id), at);
+    const hits = candidates.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
+    return hits.length === 1 ? hits[0].id : undefined;
+  }
+
+  /**
+   * latestPrices at the receipt's store, and for a listing that store's list
+   * doesn't have in the window, the chain's other stores on their latest day.
+   * KAM leaves items off a store's list while they're on its shelf (trout at
+   * store 24: last listed 11 Sep, sold 9 Nov, listed at 29 other stores at
+   * the receipt's price).
+   */
+  private async storeOrChainPrices(
+    silverIds: string[],
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<Map<string, number[]>> {
+    const prices = await this.latestPrices(silverIds, at);
+    const missing = silverIds.filter((id) => !prices.has(id));
+    if (at.storeId && missing.length) {
+      for (const [id, values] of await this.latestPrices(missing, { purchasedAt: at.purchasedAt })) {
+        prices.set(id, values);
+      }
+    }
+    return prices;
   }
 
   /** The chain's listings whose name starts with a receipt name the register cut short; none when the key is too short or too many listings start with it. */

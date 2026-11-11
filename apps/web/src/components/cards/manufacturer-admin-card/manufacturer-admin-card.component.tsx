@@ -13,7 +13,7 @@ import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import type { IManufacturerAdminCardProps } from './manufacturer-admin-card.types';
 
 const INPUT_CLASS =
-  'w-full min-w-0 rounded-md border border-ink-2/20 bg-background px-2 py-1 text-xs text-foreground focus:border-teal focus:outline-none';
+  'w-full min-w-0 rounded-lg border border-line bg-background px-2 py-1 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20';
 
 // one manufacturer on the Manufacturers page — editable details plus the
 // brands it makes (expand to load). Brands are linked from the Brands page's
@@ -45,14 +45,14 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-ink-2/10 bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <div>
         <input
           id={`manufacturer-name-${manufacturer.id}`}
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label="Name"
-          className="w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 font-medium text-foreground hover:border-ink-2/20 focus:border-teal focus:outline-none"
+          className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-medium text-foreground hover:border-ink-2/20 outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         <div className="px-1 text-xs text-slate">
           {manufacturer.brandCount} brand{manufacturer.brandCount === 1 ? '' : 's'}
@@ -92,7 +92,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
         <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(updateMutation.error, 'Could not save — try again.')}</FormBanner>
       ) : null}
 
-      <div className="border-t border-ink-2/10 pt-2">
+      <div className="border-t border-line pt-2">
         <button type="button" onClick={() => setShowBrands((v) => !v)} className="text-xs text-teal hover:underline">
           {showBrands ? 'Hide brands' : `Show brands (${manufacturer.brandCount})`}
         </button>

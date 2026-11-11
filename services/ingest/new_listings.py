@@ -17,13 +17,16 @@ unlinked and gold never sees it. This step:
   2. builds silver for just those, newest first across all chains, so
      the day's quota reaches new products before older ones
      (build_silver_products --since, which also links their price rows);
-  3. writes their English names (translate_silver_names.py: Nemotron, Groq
-     second opinion);
+  3. writes English names for the newest in-scope rows that have none,
+     TRANSLATE_LIMIT a run, today's first (translate_silver_names.py,
+     Gemini with a Groq second opinion), so a backlog from runs that hit
+     the quota or rows built elsewhere catches up over the days;
   4. writes data/logs/new_products_<date>.md: what came in per chain, and
      what needs a person (no brand, no category, an English name to review,
      listings still without silver).
 
-Tomorrow's 09:07 gold job (run_gold_daily.sh) matches the new silver rows
+The gold job (run_gold_daily.sh) starts when run_daily.py ends and matches
+the new silver rows
 into gold. A renamed listing arrives as a new one; gold sync attaches it to
 the existing product. A listing that disappears is never deleted (KAM lists
 only what's in stock). Volume is small (tens a day), so free providers do.
@@ -42,7 +45,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # gemini-3.5-flash-lite: its own free quota, apart from the 3.1 model the
-# 09:07 gold job spends (OpenRouter's free nemotron-3-super was withdrawn
+# daily gold job spends (OpenRouter's free nemotron-3-super was withdrawn
 # 2026-11; its successor took ~1 min a row)
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
@@ -50,6 +53,7 @@ os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
 import build_silver_products  # noqa: E402 — reads the model at import
 from llm_match import DailyQuotaExhausted  # noqa: E402
 import db  # noqa: E402
+import dm_snap  # noqa: E402
 import run_log  # noqa: E402
 from price_store import SOLD_AT_COMPARED_STORE  # noqa: E402
 
@@ -57,7 +61,12 @@ ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "data" / "logs"
 SILVER_PROVIDER = "gemini"
 # every new product gets English, in scope or not (user, 2026-10-12)
-TRANSLATE_ARGS = ["--include-out-of-scope", "--provider", "gemini", "--model", GEMINI_MODEL,
+# The newest rows without English, a few batches per run (2026-11-07: with
+# --created-since <this run> only, rows built anywhere else, or by a run
+# whose translation hit the quota, never got English: 7,039 of 7,279
+# in-scope rows built 11-03..11-07). In scope only: out-of-scope rows stop at silver.
+TRANSLATE_LIMIT = 100
+TRANSLATE_ARGS = ["--order", "newest", "--limit", str(TRANSLATE_LIMIT), "--provider", "gemini", "--model", GEMINI_MODEL,
                   "--second-provider", "groq", "--second-model", "qwen/qwen3.8-27b", "--second-below", "1.01", "--apply"]
 
 
@@ -143,6 +152,13 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     started = datetime.now(timezone.utc)
     with db.connect() as conn:
         found = new_listings(conn, day, until)
+    if not dry_run and any(c == "dm_mk" for c, _ in found):
+        # dm's OCR misreads known products as new listings: link those to
+        # their silver row first, without a model call (dm_snap.py)
+        snapped = dm_snap.run(window_start(day), apply=True)
+        print(f"  dm: {len(snapped)} reading(s) linked to known silver rows")
+        with db.connect() as conn:
+            found = new_listings(conn, day, until)
     per_chain = Counter(c for c, _ in found)
     span = f"{day}..{until}" if until and until != day else f"{day}"
     print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))
@@ -179,7 +195,7 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
         print(f"  linked {linked} more price row(s)")
     # English names for just the rows built above (the out-of-scope backlog
     # has its own translation run)
-    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS, "--created-since", started.isoformat()],
+    subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS],
                    cwd=Path(__file__).resolve().parent, check=False)
     with db.connect() as conn:
         waiting = new_listings(conn, day, until)

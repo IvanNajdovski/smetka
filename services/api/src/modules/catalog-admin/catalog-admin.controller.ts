@@ -27,7 +27,13 @@ import type {
   TUpdateBrandInput,
   TUpdateManufacturerInput,
 } from '@smetka/validation';
-import { ALLOWED_IMAGE_MIME_TYPES, saveResizedImage, saveSanitizedSvg } from '../../common/storage/image-storage.helpers.js';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  removeOtherVersions,
+  saveResizedImage,
+  saveSanitizedSvg,
+} from '../../common/storage/image-storage.helpers.js';
+import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard, type IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
@@ -42,6 +48,9 @@ const UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'brands')
 // preprop's own avatar uploads use; images are broader photography and
 // get real room, same cap preprop's property-photo uploads use.
 const MAX_DIMENSION_PX = { logo: 512, image: 1600 } as const;
+// the small copy saved beside each raster upload (`<name>-thumb.webp`),
+// for lists; SVGs scale on their own and get none.
+const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
 
 @Controller('admin/catalog')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -302,13 +311,17 @@ export class CatalogAdminController {
     // to webp (ported from preprop) regardless of its original
     // format/extension — a high-res upload is auto-shrunk to a sane cap
     // rather than stored as-is.
-    const filename =
+    const stored =
       file.mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
-        : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind]);
+        : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
+    await mirrorToR2('brands', UPLOADS_DIR, stored.files);
     // relative path, not a full URL — the API doesn't know its own public
     // base URL reliably; apps/web prefixes this with NEXT_PUBLIC_API_URL
     // when rendering, same as every other API-served asset reference.
-    return this.catalogAdminService.updateBrandAsset(id, field, `/uploads/brands/${filename}`);
+    const updated = await this.catalogAdminService.updateBrandAsset(id, field, `/uploads/brands/${stored.filename}`);
+    // the old version goes only once nothing points at it any more
+    await deleteFromR2('brands', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));
+    return updated;
   }
 }

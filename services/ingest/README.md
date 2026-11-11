@@ -63,7 +63,7 @@ Full steps: the `add-chain` skill (`.claude/skills/add-chain/SKILL.md`). In shor
 `poll_daily.py` every 30 minutes from 06:00 to 21:30 (chains that print an update time, each
 ingested once its list for today is out), `run_daily.py` at 11:00 (the other
 chains, an hour after the legal 10:00 publish deadline), `run_rs_daily.py`
-at 11:15 (only with `INGEST_RS_ENABLED=true`; off) and `run_gold_daily.sh` at 09:07, logging to `data/logs/`. It only fires while `services/api` is
+at 11:15 (only with `INGEST_RS_ENABLED=true`; off) and `run_gold_daily.sh` when `run_daily.py` ends (14:00 at the latest), logging to `data/logs/`. It only fires while `services/api` is
 running; don't add OS crontab entries for these, or they run twice. `INGEST_DIR`, `INGEST_UV_BIN` and `INGEST_LOGS_DIR` in
 `services/api`'s `.env` override where it looks. Gold logs to its own
 `data/logs/gold_daily_<date>.log`, and it runs alongside the MK jobs, not

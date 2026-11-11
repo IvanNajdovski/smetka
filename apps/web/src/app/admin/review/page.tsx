@@ -59,13 +59,13 @@ const ReviewPage = () => {
 
   const pillClass = (active: boolean) =>
     `rounded-full border px-3 py-1 text-sm transition-colors ${
-      active ? 'border-foreground bg-foreground text-background' : 'border-ink-2/15 text-foreground hover:border-ink-2/40'
+      active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
   return (
     <AdminShell title="Quality review">
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-foreground">Quality review</h1>
+        <h1 className="text-xl font-semibold text-foreground">Quality review</h1>
         <p className="mt-1 text-sm text-slate">
           Spot-check what the pipeline made of each chain&apos;s listings. Mark products that look right, flag wrong
           ones, and unlink a row that doesn&apos;t belong in its gold product.
@@ -89,7 +89,7 @@ const ReviewPage = () => {
           <select
             value={chain}
             onChange={(e) => setChain(e.target.value)}
-            className="ml-auto rounded-md border border-ink-2/15 bg-surface px-2 py-1 text-sm text-foreground"
+            className="ml-auto rounded-lg border border-line bg-surface px-2 py-1 text-sm text-foreground"
             aria-label="Chain"
           >
             <option value="">All chains</option>

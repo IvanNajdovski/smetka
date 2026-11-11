@@ -29,7 +29,7 @@ export const CategoryConflictCard = ({ conflict, categories, onResolved }: ICate
     );
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-4 text-sm">
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm">
       <div className="font-medium text-foreground">{conflict.goldName}</div>
       {conflict.reason ? (
         <p className="mt-1 text-xs text-amber">Left for you: {HINT_REASON_LABELS[conflict.reason]}.</p>
@@ -55,10 +55,10 @@ export const CategoryConflictCard = ({ conflict, categories, onResolved }: ICate
               type="button"
               onClick={() => resolve(o.categoryId)}
               disabled={resolveMutation.isPending}
-              className={`rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-50 ${
+              className={`rounded-lg border px-2.5 py-1 text-xs transition-colors disabled:opacity-50 ${
                 suggested
                   ? 'border-teal/40 bg-teal/10 text-teal hover:border-teal'
-                  : 'border-ink-2/15 text-foreground hover:border-ink-2/40'
+                  : 'border-line text-foreground hover:border-ink-2/40'
               }`}
             >
               {o.path} · {o.votes}

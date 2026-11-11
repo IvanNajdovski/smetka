@@ -247,3 +247,83 @@ def test_ocr_fix_leaves_other_text(raw):
 def test_litre_codes_and_implausible_volumes(raw, value, unit):
     size = parse_size(raw)
     assert (size.value if size else None, size.unit if size else None) == (value, unit)
+
+
+# 2026-11-07: in-scope rows with no size. A bottle/can size with no unit is
+# litres (only the usual sizes); Zurmarket's bare "КГР." is per kg; dm's OCR
+# "ЌЕСИЧКИ" is кесички; "КАПСУЛИ 1/16" is 16 capsules. A bare "250" (g or
+# ml?) and a unitless multipack stay unread.
+@pytest.mark.parametrize("raw, value, unit, count", [
+    ("АЛЕКСАНДРИЈА 0.75 ЦРВЕНА", 750.0, "ml", None),
+    ("КОКА КОЛА ЛИМЕНКА 0.33", 330.0, "ml", None),
+    ("БРАВО ВИШНА ЛИМЕНКА 0.25", 250.0, "ml", None),
+    ("БОВИН РАЈНСКИ РИЗЛИНГ 0.75", 750.0, "ml", None),
+    ("СКОПСКО ПИВО РАДЛЕР 0.5 ЛИМЕНКА", 500.0, "ml", None),
+    ("ЛЕДЕН ЧАЈ ФЈУЗ 0.5 ШИШЕ ПВЦ", 500.0, "ml", None),
+    ("СПРАЈТ 6Х 0.33 5+1 ПОДАРОК", 330.0, "ml", 6),
+    ("КАШКАВАЛ ЛИВАДА 45% КГР.", 1000.0, "g", None),
+    ("ГУД НАТУРЕ ЧАЈ МАГДОНОС 20 ЌЕСИЧКИ", 20.0, "count", None),
+    ("КАФЕ ЛАВАЗА ПАСИОН КАПСУЛИ 1/16", 16.0, "count", None),
+    ("РОЈАЛ БРЕНД ВАП 37.5%АЛ 0.7Л22 + 2 ЧАШИ", 700.0, "ml", None),  # two free glasses, not 24 bottles
+    ("ОКТОПОД 4+ КГ", 1000.0, "g", None),  # a size class, still sold by the kg
+    ("ЧАЈНА КОБАСИЦА ГАВРИЛОВИЧ МАКСИ РЕФУС / КГ", 1000.0, "g", None),
+])
+def test_unitless_bottle_sizes_and_count_forms(raw, value, unit, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, unit, count)
+
+
+@pytest.mark.parametrize("raw", [
+    "VITALIA STEVIA ZA GOTVENJE 250",  # g or ml: not guessed
+    "KUTIJA ZA HRANA 0.8 903",
+    "TAVA 20.5*16.5SM",
+    "ПИВО 6X0.5",
+    "ЧЕТКА ЗА ФАРБАЊЕ СР153 1.5“",  # inches
+    "ПОДВОДНИК ЗА КУЧЕ 1.5 М ЈАЖЕ",  # metres
+    "МЛЕКО АЛПСКО БЕЗ ЛАКТОЗА 1.5ММ",  # 1.5% fat (млечна маст)
+    "ЗИН СПЕАРМИНТ 1.5МГ",  # nicotine
+    "ВАРТА БАТЕРИИ ЛЛ 1,5В ААА",  # volts
+    "УКРАСНА ХАРТИКА ДИЗНИ 2 Х 0,7МЕТ",  # metres
+    "KAШKAVAL MEШAN EKO ШAR 0.5 VAKUM",  # 0.5 kg, not 0.5 l
+    "ХРА.ЗА КУЧЕ ПЕДИ. ВИТАЛ ЈУНИОР СУВО 0.5",
+    "RINOBACT 1 mg/ml +0,5 mg/ml , sprej",  # a dose
+    "ВИЛУШКИ ПВЦ 1/10 006645",
+    "OCILA ZA CITANJE SO DIOPTER -0.75",  # a dioptre
+    "ПЕТ-ТРАНСПОРТЕР ЗА МИЛЕНИЦИ-НОМАД 1 2397",
+    "НУК ФЦ+ ЦУЦЛА ЗА ШИШЕ 1/М СИЛИКОН",
+])
+def test_ambiguous_numbers_stay_unread(raw):
+    assert parse_size(raw) is None
+
+
+# 2026-11-07: diapers sell by the piece; the weight class ("4-9кг") and the
+# size number ("МАКСИ 4") are never the size. 84 rows had the weight class
+# stored as grams.
+@pytest.mark.parametrize("raw, value, count", [
+    ("ПЕЛЕНИ БЕЈБИЛИНО СЕНЗИТИВ БР.3 4-9кг/56", 56.0, None),
+    ("ПЕЛЕНИ БЕКУТАН МАКСИ 4 90п 7-18кг", 90.0, None),
+    ("ПЕЛЕНИ ВИОЛЕТА ДК ЕР ДРАЈ 4+ 56/1(9-20КГ)", 56.0, None),
+    ("ПЕЛЕНИ ПАМПЕРС АБ ГП 6-56пар", 56.0, None),
+    ("ПЕЛЕНИ ПУФИС СЕНЗИТИВ ЈУНИОР (5) 11-18КГ 48", 48.0, None),
+    ("BECUTAN 3 / 56 MIDI 4-9 kg (2x56)", 56.0, 2),
+    ("PELENI BEKUTAN MINI 2 3-6KG 20/1", 20.0, None),
+    ("BECUTAN 6 SET (2x32) JUNIOR 16+ kg", 32.0, 2),
+    ("БЕБИЛОВЕ ПЕЛЕНИ ГОЛЕМИНА 7 16-КГ 30 ПАРЧИЊА", 30.0, None),
+])
+def test_diapers_are_counted_not_weighed(raw, value, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, "count", count)
+
+
+def test_diapers_without_a_count_have_no_size():
+    assert parse_size("ПЕЛЕНИ ПЈУР 3 МИДИ 4-10кг") is None
+
+
+@pytest.mark.parametrize("raw, value, unit, count", [
+    ("БЕКУТАН ЧАЈ ДОБРА НОЌ 20 ПАРЧИЊА“5Г", 5.0, "g", None),  # a diaper brand's tea
+    ("БЕКУТАН ДЕТСКИ САПУН 90г", 90.0, "g", None),
+    ("ПЕЛЕНИ МАКСИ МАКПЕЛ 3 95КГ 15ПАР", 15.0, "count", None),
+])
+def test_diaper_brands_other_products(raw, value, unit, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, unit, count)

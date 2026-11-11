@@ -573,7 +573,7 @@ def main() -> None:
     ap.add_argument("--chains", help="comma-separated chain slugs")
     ap.add_argument("--created-since", metavar="TIMESTAMP",
                     help="only silver rows created at or after this (new_listings.py: just the new products)")
-    ap.add_argument("--order", choices=("asc", "desc", "random"), default="asc",
+    ap.add_argument("--order", choices=("asc", "desc", "random", "newest"), default="asc",
                     help="row order; with --apply, workers on other providers can share the rows "
                          "(each batch skips rows another worker translated meanwhile)")
     ap.add_argument("--exclude-ids", metavar="FILE",
@@ -620,7 +620,7 @@ def main() -> None:
                    cat.name_en
             from silver_products s join chains c on c.id = s.chain_id left join brands b on b.id = s.brand_id
             left join categories cat on cat.id = s.category_id
-            where {where} order by s.id{" desc" if args.order == "desc" else ""}""", params).fetchall()]
+            where {where} order by {"s.created_at desc, s.id" if args.order == "newest" else "s.id"}{" desc" if args.order == "desc" else ""}""", params).fetchall()]
         if args.order == "random" and not args.test:
             random.shuffle(rows)
         if args.test:
@@ -648,6 +648,10 @@ def main() -> None:
             try:
                 got = run_batch(args, batch, glossary)
                 failures = 0
+            except llm_match.DailyQuotaExhausted as e:
+                # the day's quota is gone: every later batch would fail too
+                print(f"  batch {start // BATCH + 1}: daily quota exhausted ({e}); re-run tomorrow to resume")
+                break
             except Exception as e:  # noqa: BLE001
                 print(f"  batch {start // BATCH + 1} FAILED: {e}")
                 failures += 1

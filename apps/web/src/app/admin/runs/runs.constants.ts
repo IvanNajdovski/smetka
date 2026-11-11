@@ -18,7 +18,7 @@ export const RUNS_TABS: { tab: TRunsTab; label: string; hint: string }[] = [
   {
     tab: 'gold',
     label: 'Gold',
-    hint: 'The 09:07 gold job: sync, multi-chain merge, cleanups, quality report and snapshot.',
+    hint: 'The daily gold job (starts when the 11:00 import ends): sync, multi-chain merge, cleanups, quality report and snapshot.',
   },
 ];
 

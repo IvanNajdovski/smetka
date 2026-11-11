@@ -41,6 +41,14 @@ build_silver_products.py -> silver_products one row per (chain, raw_string):
 build_gold_products.py   -> gold_products   one row per real product across chains
 ```
 
+- **Daily order: ingest → silver → gold**, one after another, never side
+  by side. `run_daily.py` (11:00) archives and parses the price lists, then
+  builds silver for that day's new listings (`new_listings.py`); when it
+  exits, the API scheduler starts `run_gold_daily.sh`, so the new silver
+  rows reach gold the same day (14:00 fallback if gold hasn't started).
+  The 30-minute polls (`poll_daily.py`) also build silver for their new
+  listings; their rows reach gold in that day's gold run if they came
+  before it, otherwise the next day.
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
   `IngestSchedulerModule` at 11:00, for the chains without a freshness
   probe): `archiver.py` -> `seed_stores.py` ->
@@ -72,6 +80,9 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   archived, reseeded and parsed on its own, and the stamp is kept in
   `data/logs/poll_state_<date>.json` (a re-run skips it in ~2 s). Spar
   republishes during the day, so it is ingested once a day (`ONCE_A_DAY`).
+  KAM prints its stamp per store and one store's list can stick (store 73
+  stayed at 11-04 for days), so `probe_kam` reads three stores across the
+  roster and takes the middle stamp (`median_stamp`).
   A fixed time can't suit them all: a 00:30 run stored the previous day's
   KAM and Montenegro lists, and Spar updated at 11:18. From 16:00
   (`DEADLINE_HOUR`) a probed chain not yet ingested today is taken as
@@ -81,8 +92,8 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
   `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the API scheduler at 09:07, after
-  Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
+- **Gold daily** (`run_gold_daily.sh`, the API scheduler, when the 11:00
+  import ends; 14:00 at the latest): gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
@@ -208,7 +219,7 @@ live before assuming it matches anything here.
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
 | `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). The name column is cut at ~18 characters and isn't unique ("DR.THEISS LACALUT" covered 36 products), so `raw_string` is the description column; text is Latin with YUSCII stand-ins (`^`=Č, `~`=č, `[`=Š, `@`=Ž). Medicines go to the department Здравје. |
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
-| `dm_mk` (drugstore) | Publitas image flipbook | Local OCR (`pytesseract`, `tesseract-ocr` + `mkd`/`srp` data, no LLM by user request). `spreads.json?page=1` lists every page image. Columns come from word x-positions clustered on real data; `%` reads as `96`; availability is a fixed phrase, so every row counts as available. Sanity-check price against unit price before dm joins gold. One synthetic national store. |
+| `dm_mk` (drugstore) | Publitas image flipbook + its page text | `spreads.json?version=&page=N` lists the page images, **80 pages a response** (decorative cosmetics has 147; pages 81+ went unarchived until 2026-11-08; past the end it answers 400). The same responses carry each page's PDF text, one table cell a line; the adapter archives them too (`text&category=X&part=N`). OCR (`pytesseract`, `mkd`, no LLM by user request) on the `at2400` image gives rows, prices and SKUs (read twice, kept when the two reads agree); `parsers/dm_text.py` then swaps in the exact name for the row's SKU (SKU and name columns line up on ~97% of pages) or the closest name line, and fills a missing SKU. `parse.py` hands it the day's text files (`parser.with_context`). Prices are OCR's, read twice (the page pass, then a digits-only pass over the price column); with the page text, the read printed on the page wins and a row with neither is skipped (the text's own price column doesn't line up with rows). `%` OCRs as `96`; availability is a fixed phrase, so every row counts as available. One synthetic national store. |
 | `atanasovski` (butcher) | Google Sheet, fetched as its PDF export (`/export?format=pdf&gid=`) | The homepage's "Ценовник" button links to the sheet; `discover()` prefers a sheet link on `/` or `/ценовник/` over the "ЦЕНОВНИК" menu links to the `/ценовник/` HTML page (those come first, verified live). One synthetic "company" store. Thousands comma. Names are Latin-typed Macedonian with YUSCII punctuation stand-ins (Spar's table plus `]`/`}` = Ќ/ќ); W/Q/X left as typed. Blank availability = in stock. No category column. A non-PDF blob (sheet made private) is skipped with a warning. |
 | `montenegro` | JSON API `ceni.montenegrofoods.mk` | `/api/oe` lists the 10 Gostivar stores (no coordinates); `/api/products?oe=<id>&limit=10000` gives a store in one request (`total` sets the page count; the largest store needs 2). Integer MKD prices, real Cyrillic, chain category in `opis`. Promo rows add `staraCena` (regular) and `akcijaOd`/`akcijaDo` (dd.mm.yyyy). `barkod` (~97% of rows; MK, RS, HR and EU GTINs) and `sifra` go to `price_observations.barcode`/`chain_sku`; code to name is 1:1. A store's list holds listings the chain-wide `/api/products` (no `oe`) doesn't. Also a distributor: its catalog site feeds `match_montenegro_images.py`. |
 
@@ -427,9 +438,14 @@ and `build_catalog.build_canonical_name()`.
   (`keep_latin`), pending a Macedonian rewrite. dm's OCR misreads names from day to
   day (13,344 of 22,493 seen on one day only): build its silver with
   `--min-days 2` (`new_listings.MIN_DAYS` does). It counts flyer
-  revisions, not days (`revision_days()`: days whose archived file set is
-  new): dm keeps one flyer for days and the same image OCRs to the same
-  misreading, so on 2026-11-04 a day count passed all 7,976 readings.
+  revisions, not days (`revision_days()`: days whose archived image set is
+  new; the `text&` files don't count): dm keeps one flyer for days and the
+  same image OCRs to the same misreading, so on 2026-11-04 a day count
+  passed all 7,976 readings. Before silver, `new_listings.py` runs
+  `dm_snap.py`: a reading whose SKU belongs to one known silver row (and
+  still looks like it), or whose text is near-identical to one known
+  listing with the same numbers and every word matched (`words_agree`:
+  ОВЕС/МАНГО or СПРЕЈ/РОЛ ОН never link), joins that row with no model call.
 - **New chains go through staging**: `--staging` writes
   `silver_products_staging`/`brand_aliases_staging` and doesn't link
   `raw_products`. `promote_silver_staging.py --chains X [--apply]`
@@ -491,8 +507,8 @@ and `build_catalog.build_canonical_name()`.
   results in the hand-graded samples; the rest are mostly clumsy, not wrong.
   Gold names it can't fix by rule go through `rename_gold_missing_words.py`
   (model rewrite + checks + a second family's judge; resumable, state in
-  `data/logs/gold_rename/`). It spends Gemini quota: run it after the 09:07
-  gold job, and it stops by itself when the quota runs out.
+  `data/logs/gold_rename/`). It spends Gemini quota: run it after the daily
+  gold job (a morning run takes the quota gold needs at midday), and it stops by itself when the quota runs out.
 - **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
   мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
   both. `silver_names_backfill.py` (no model) copies English and clean names
@@ -509,7 +525,7 @@ and `build_catalog.build_canonical_name()`.
   "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. Article codes ending in Л/L aren't litres
   ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
-  freezers count: a "400Л" shower gel or "200Л" fairy lights get no size,
+  freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams). A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
@@ -664,8 +680,19 @@ credit Open Food Facts where it shows them.
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
   at the image, not its title. Most gold images were picked by hand.
 - `download_gold_images.py` saves gold images to `data/gold_product_images/`
-  for a planned move to Cloudflare R2; the upload script isn't built (needs R2
-  credentials in `.env`).
+  for the move to Cloudflare R2. `upload_images_to_r2.py` (dry run, `--apply`,
+  `--rewrite-urls`) sends those (as WebP: `products/<gold id>-<hash>.webp` at
+  1600 px and a 320 px `products/<gold id>-<hash>-thumb.webp`, which has no
+  column of its own; the hash is of the source file) and
+  `data/uploads/{brands,chains}/` up (the API's admin upload already copies
+  those itself), skips keys already in the bucket, and logs every URL it
+  rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
+  fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
+  immutable` and a changed image gets a new key. Links aren't rewritten yet:
+  the database still points at local copies. The bucket still holds 576
+  unfingerprinted `products/<gold id>.webp`/`-thumb.webp` objects from the
+  first upload, which nothing references. Remote brand logos (Google favicons, brand sites)
+  aren't downloaded by it.
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it
   distributes; brand family + size + every title word must match. Dry run
@@ -706,11 +733,10 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   those tables themselves. Needs a catch-up migration.
 - HR isn't scheduled (dm.hr URL); RS history is discarded; KAM isn't
   backfilled.
-- Image scripts don't apply the comparison scope; the R2 upload isn't built.
+- Image scripts don't apply the comparison scope; R2 holds the images but `--rewrite-urls` hasn't run.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm and Zegin reach gold.
-  Viola and Eurofarm are in `GOLD_HOLD_CHAINS` while their silver is built
-  and checked.
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin and Eurofarm reach
+  gold. Viola is in `GOLD_HOLD_CHAINS` until its silver is built and checked.
 - **Store addresses**: only KAM (with coordinates), Ramstore, Vero and
   Montenegro have street addresses in `stores`; Spar and Kipper have a name
   and town, and Zito, Stokomak, Zegin, Dim, Zurmarket and Viola only branch

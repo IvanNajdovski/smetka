@@ -36,7 +36,7 @@ export const SilverRunItems = ({ runId }: ISilverRunItemsProps) => {
           </thead>
           <tbody>
             {data.map((r) => (
-              <tr key={r.silverProductId} className="border-t border-ink-2/10 align-top">
+              <tr key={r.silverProductId} className="border-t border-line align-top">
                 <td className="py-1.5 pr-3 text-slate">{r.chain}</td>
                 <td className="py-1.5 pr-3 font-mono text-xs text-foreground">{r.rawString}</td>
                 <td className="py-1.5 pr-3 text-foreground">

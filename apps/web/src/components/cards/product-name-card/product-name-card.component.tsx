@@ -31,7 +31,7 @@ export const ProductNameCard = ({ item, onResolved }: IProductNameCardProps) => 
     );
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-4 text-sm">
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm">
       <div className="text-foreground">
         <span className="mr-2 font-mono text-xs uppercase text-slate">{item.chainSlug}</span>
         {item.rawString}

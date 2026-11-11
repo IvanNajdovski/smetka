@@ -1,13 +1,10 @@
 """dm.mk (German drugstore chain, North Macedonia): price disclosure is a
-Publitas digital flipbook (`view.publitas.com`), not a plain HTML/JSON/PDF
-source like every other chain here — each category's price list is a
-sequence of rendered, image-only pages with no accessible text layer, so
-this is the first chain in this pipeline whose `parse()` step needs a
-vision LLM call rather than pure text parsing (see `parse_dm_mk.py`, not
-`parsers/`, for that half — the extraction step needs its own
-provider/retry plumbing the way `services/ingest/build_silver_products.py`
-does, not the synchronous-per-blob shape `parse.py`'s `PARSERS` dict
-assumes).
+Publitas digital flipbook (`view.publitas.com`). Each category's price list
+is a sequence of rendered page images, read by local OCR
+(`parsers/dm_mk.py`), plus the PDF text Publitas keeps for each page in the
+same `spreads.json` responses, one table cell a line (`parsers/dm_text.py`:
+exact names and SKUs). Both are archived: the images as `store=...` files,
+the `spreads.json` responses as `text&category=X&part=N`.
 
 **Category list**: scraped from dm.mk's own `/pretstavuvanje-na-ceni-2858352`
 page (14 real categories, confirmed live 2026-09-18) — hardcoded below
@@ -46,8 +43,9 @@ import httpx
 ACCOUNT = "dm-drogerie-markt-makedonia"
 BASE = "https://view.publitas.com"
 VERSION = "YWZkMWU0OTBhY2QyY2M1MDVmNDI5N2E2M2MyZjYwMDQ2MjQ3NjU4Mw=="
-IMAGE_RESOLUTION = "at2000"  # 2275x1758 — sharp enough for a vision model to read small SKU/price text reliably
+IMAGE_RESOLUTION = "at2400"  # 2730x2110; at2000 (2275 px) left ~55% of SKUs unread (2026-11-08)
 NATIONAL_STORE_ID = "national"
+MAX_SPREADS_PARTS = 5  # 80 pages a part; the largest category has 147 pages
 
 CATEGORIES = {
     "negha-na-kosa": "negha-na-kosa-dm-makedonija",
@@ -76,11 +74,28 @@ def list_stores(client: httpx.Client) -> list[dict]:
     return [{"external_id": NATIONAL_STORE_ID, "name": "dm National", "address": "National", "city": "National"}]
 
 
-def _category_page_urls(client: httpx.Client, slug: str) -> list[str]:
-    resp = client.get(f"{BASE}/{ACCOUNT}/{slug}/spreads.json", params={"version": VERSION, "page": 1})
-    resp.raise_for_status()
-    spreads = resp.json()
-    return [f"{BASE}{spread['pages'][0]['images'][IMAGE_RESOLUTION]}" for spread in spreads]
+def _spreads_urls(slug: str) -> list[str]:
+    return [f"{BASE}/{ACCOUNT}/{slug}/spreads.json?version={VERSION}&page={n}" for n in range(1, MAX_SPREADS_PARTS + 1)]
+
+
+def _category_pages(client: httpx.Client, slug: str) -> tuple[list[str], list[str]]:
+    """(page image urls, spreads.json urls that hold them). spreads.json is
+    paged, 80 pages a response: decorative cosmetics has 147, and before
+    2026-11-08 pages 81-147 were never archived. Past the last part it
+    answers 400 "Invalid page"."""
+    images: list[str] = []
+    parts: list[str] = []
+    for n, url in enumerate(_spreads_urls(slug), start=1):
+        resp = client.get(url)
+        if n > 1 and resp.status_code == 400:
+            break
+        resp.raise_for_status()
+        spreads = resp.json() if resp.content.strip() else []
+        if not spreads:
+            break
+        parts.append(url)
+        images += [f"{BASE}{page['images'][IMAGE_RESOLUTION]}" for spread in spreads for page in spread["pages"]]
+    return images, parts
 
 
 def discover(client: httpx.Client) -> list[tuple[str, str]]:
@@ -92,7 +107,11 @@ def discover(client: httpx.Client) -> list[tuple[str, str]]:
     identification only (never parsed back out)."""
     targets: list[tuple[str, str]] = []
     for category_id, slug in CATEGORIES.items():
-        urls = _category_page_urls(client, slug)
-        for page_num, url in enumerate(urls, start=1):
+        images, parts = _category_pages(client, slug)
+        for page_num, url in enumerate(images, start=1):
             targets.append((f"store={NATIONAL_STORE_ID}&category={category_id}&page={page_num}", url))
+        # the same responses again, archived for their page texts
+        # (parsers/dm_text.py: exact names and SKUs)
+        for n, url in enumerate(parts, start=1):
+            targets.append((f"text&category={category_id}&part={n}", url))
     return targets

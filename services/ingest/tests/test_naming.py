@@ -20,16 +20,16 @@ def test_name_from_raw_all_codes_falls_back_to_raw():
 
 
 def test_canonical_name_has_size_and_no_raw_size_text():
-    assert build_canonical_name(None, None, None, 250, "g", raw_string="SIREWE BELO 250GR") == "Сирење Бело 250g"
+    assert build_canonical_name(None, None, None, 250, "g", raw_string="SIREWE BELO 250GR") == "Сирење Бело 250г"
 
 
 def test_canonical_name_brand_words_dropped_from_variant():
-    assert build_canonical_name("Рио Кафе", "Кафе Екстра", None, 200, "g") == "РИО КАФЕ Екстра 200g"
+    assert build_canonical_name("Рио Кафе", "Кафе Екстра", None, 200, "g") == "РИО КАФЕ Екстра 200г"
 
 
 def test_canonical_name_multipack_next_to_size():
     name = build_canonical_name("Рио Кафе", None, None, 200, "g", 4, raw_string="КАФЕ ЕКСТРА РИО 200Г")
-    assert name == "РИО КАФЕ Екстра 4x200g"
+    assert name == "РИО КАФЕ Екстра 4x200г"
 
 
 def test_canonical_name_count_unit_is_kom():
@@ -39,7 +39,7 @@ def test_canonical_name_count_unit_is_kom():
 
 def test_canonical_name_decimal_size_not_padded():
     from decimal import Decimal
-    assert build_canonical_name("Бренд", "Мляко", None, Decimal("41.500"), "ml") == "БРЕНД Мляко 41.5ml"
+    assert build_canonical_name("Бренд", "Мляко", None, Decimal("41.500"), "ml") == "БРЕНД Мляко 41.5мл"
 
 
 def test_canonical_name_without_raw_text_is_unbranded_placeholder():
@@ -61,15 +61,15 @@ def test_canonical_name_from_raw_never_unbranded(raw):
     ("Ким 30г Рајска Градина", "Рајска Градина", False, "РАЈСКА ГРАДИНА Ким 30г"),
     ("Улкер чизи биг бенг со кикирики", "Улкер", False, "УЛКЕР Чизи Биг Бенг Со Кикирики"),
     ("Пешкир за на плажа 90х170", None, False, "Пешкир За На Плажа 90х170"),
-    ("4x Прилепска Пиварница Газоза 1250ml", "Прилепска Пиварница", False, "ПРИЛЕПСКА ПИВАРНИЦА Газоза 4x1250ml"),
+    ("4x Прилепска Пиварница Газоза 1250мл", "Прилепска Пиварница", False, "ПРИЛЕПСКА ПИВАРНИЦА Газоза 4x1250мл"),
     ("Чоко-банана десерт", "Хит (сладолед)", False, "ХИТ Чоко-Банана Десерт"),
     ("ЛЕД сијалица USB", "Брајтрон", False, "БРАЈТРОН ЛЕД Сијалица USB"),
-    ("Dove Original deodorant spray 150ml", "Dove", True, "DOVE Original Deodorant Spray 150ml"),
+    ("Dove Original deodorant spray 150мл", "Dove", True, "DOVE Original Deodorant Spray 150мл"),
     ("Ulker Cheesy Big Bang peanut crackers", "Ülker", True, "ÜLKER Cheesy Big Bang Peanut Crackers"),
     ("LED bulb 11W Brajtron", "Brajtron", True, "BRAJTRON LED Bulb 11W"),
     ("(unbranded)", None, False, "(unbranded)"),
     # the brand in the other script, an accent or one typo still counts as the brand
-    ("Maks Polenta 450g", "Max", True, "MAX Polenta 450g"),
+    ("Maks Polenta 450г", "Max", True, "MAX Polenta 450г"),
     ("Садиа пилешки џигер 1кг", "Садија", False, "САДИЈА Пилешки Џигер 1кг"),
     ("Тафт балзам за коса 150 мл", "Тафт", False, "ТАФТ Балзам За Коса 150 мл"),
     ("Round hair combs 2 pcs", None, True, "Round Hair Combs 2 pcs"),
@@ -95,7 +95,7 @@ def test_canonical_name_from_raw_never_unbranded(raw):
     ("Кикирики Бако непечени кг", "Бако", False, "БАКО Кикирики Непечени кг"),
     ("Кеса за пијалок бр. 6 Унивел", "Унивел", False, "УНИВЕЛ Кеса За Пијалок бр. 6"),
     ("Olive extra virgin glass olive oil 1L", "Olive", True, "OLIVE Extra Virgin Glass Olive Oil 1l"),
-    ("Clear Active Clean Men Shampoo 360ml", "Clear", True, "CLEAR Active Clean Men Shampoo 360ml"),
+    ("Clear Active Clean Men Shampoo 360мл", "Clear", True, "CLEAR Active Clean Men Shampoo 360мл"),
     ("PALETTE ICC RF3", "Palette", True, "PALETTE ICC RF3"),
     ("BUSY USB-C Charger 25W", "Busy", True, "BUSY USB-C Charger 25W"),
     ("Womens Summer Pajama Set XL-XXL", None, True, "Womens Summer Pajama Set XL-XXL"),
@@ -116,7 +116,7 @@ def test_format_product_name(name, brand, english, expected):
 
 
 @pytest.mark.parametrize("name, brand, english", [
-    ("4x Прилепска Пиварница Газоза 1250ml", "Прилепска Пиварница", False),
+    ("4x Прилепска Пиварница Газоза 1250мл", "Прилепска Пиварница", False),
     # found by a second full pass, 2026-10-12: the capital brand made the whole name look all-caps
     ("Palette ICC RF3", "Palette", True),
     ("Rémy Martin XO 0.7l", "Rémy Martin", True),
@@ -129,8 +129,8 @@ def test_format_product_name_is_idempotent(name, brand, english):
 
 def test_alias_that_is_not_a_spelling_keeps_product_words():
     # "РИО КАФЕ КУБАНИТА" cached as an alias of Рио Кафе deleted "Cubanita"
-    got = format_product_name("Rio Cubanita Coffee 200g", "Rio Caffe", True, ["Рио Кафе", "РИО КАФЕ КУБАНИТА"])
-    assert got == "RIO CAFFE Cubanita Coffee 200g"
+    got = format_product_name("Rio Cubanita Coffee 200г", "Rio Caffe", True, ["Рио Кафе", "РИО КАФЕ КУБАНИТА"])
+    assert got == "RIO CAFFE Cubanita Coffee 200г"
     assert format_product_name("Дукатела Млечен Класик", "Дукат", False, ["Dukat", "ДУКАТЕЛА"]) == "ДУКАТ Дукатела Млечен Класик"
 
 
@@ -178,13 +178,13 @@ def test_plastic_label_only_on_liquids_not_pvc_items():
 # 2026-11-05: 3,199 of 3,923 "Шише" names had no bottle in the listing: the
 # model's "glass"/"plastic" is the material, and it guesses
 @pytest.mark.parametrize("brand, packaging, size, unit, raw, expected", [
-    ("Венец", "glass", 750, "ml", "ВЕНЕЦ ТЕМЈАНИКА КОРИА 0.75Л", "ВЕНЕЦ Темјаника Кориа 750ml"),
-    ("Елеа", "glass", 1000, "ml", "МАСЛО МАСЛИНОВО ЕЛЕА 1Л СТАКЛО", "ЕЛЕА Масло Маслиново Шише 1000ml"),
-    ("Швепс", "plastic", 500, "ml", "ШВЕПС БИТЕР ПЕТ 0,5Л", "ШВЕПС Битер Пластично Шише 500ml"),
-    ("Скопско", "can", 500, "ml", "СКОПСКО ПИВО ЛИМЕНКА 0.5Л", "СКОПСКО Пиво Лименка 500ml"),
-    ("Олимп", "glass", 700, "g", "ОЛИМП ЦРНИ МАСЛИНКИ ТЕГЛА 700ГР", "ОЛИМП Црни Маслинки Тегла 700g"),
-    ("Котањи", "glass", 45, "g", "ЦИМЕТ МЕЛЕН КОТАЊИ 45Г СТАКЛЕНКА", "КОТАЊИ Цимет Мелен Тегла 45g"),
-    ("Ким", "glass", 360, "g", "КИМ ЏЕМ ОД ШИПИНКА 360 ГР", "КИМ Џем Од Шипинка 360g"),
+    ("Венец", "glass", 750, "ml", "ВЕНЕЦ ТЕМЈАНИКА КОРИА 0.75Л", "ВЕНЕЦ Темјаника Кориа 750мл"),
+    ("Елеа", "glass", 1000, "ml", "МАСЛО МАСЛИНОВО ЕЛЕА 1Л СТАКЛО", "ЕЛЕА Масло Маслиново Шише 1000мл"),
+    ("Швепс", "plastic", 500, "ml", "ШВЕПС БИТЕР ПЕТ 0,5Л", "ШВЕПС Битер Пластично Шише 500мл"),
+    ("Скопско", "can", 500, "ml", "СКОПСКО ПИВО ЛИМЕНКА 0.5Л", "СКОПСКО Пиво Лименка 500мл"),
+    ("Олимп", "glass", 700, "g", "ОЛИМП ЦРНИ МАСЛИНКИ ТЕГЛА 700ГР", "ОЛИМП Црни Маслинки Тегла 700г"),
+    ("Котањи", "glass", 45, "g", "ЦИМЕТ МЕЛЕН КОТАЊИ 45Г СТАКЛЕНКА", "КОТАЊИ Цимет Мелен Тегла 45г"),
+    ("Ким", "glass", 360, "g", "КИМ ЏЕМ ОД ШИПИНКА 360 ГР", "КИМ Џем Од Шипинка 360г"),
     ("Спар", "plastic", None, None, "SIREWE BIENO SPAR VAKUM", "СПАР Сирење Биено Вакум"),
     (None, "glass", None, None, "МИНИ СТАКЛЕНА ЧАША ЗА АКРИЛ ГЕЛ", "Мини Стаклена Чаша За Акрил Гел"),
     ("Бурдем", "plastic", 2500, "ml", "КУТИЈА ФРИГО 2.5 Л Д-287 3785 БУРДЕМ", None),
@@ -195,3 +195,27 @@ def test_packaging_label_only_when_stated(brand, packaging, size, unit, raw, exp
         assert "Шише" not in name
     else:
         assert name == expected
+
+
+def test_name_from_raw_keeps_a_shade_number_before_the_size():
+    # dm 2026-11-08: "11" read as the number of "35Г" ("1" + "35Г" is a size)
+    assert name_from_raw("ЈОАНА КОЛОР ШАМПОН КАФЕНА 11 35Г", ["ЈОАНА"]) == "Колор шампон кафена 11"
+    # number and unit written apart still go
+    assert name_from_raw("ЛЕБ БЕЛ 400 Г") == "Леб бел"
+
+
+@pytest.mark.parametrize("raw,keep_latin,expected", [
+    ("Акција БУКОВКА СВЕЖА 300 ГР", False, "Буковка свежа"),
+    ("МОРКОВИ МЛАДИ ПАРЧЕ (Р)", False, "Моркови млади парче"),
+    ("*ГРАНД АРОМА 500Г КАФЕ", False, "Гранд арома кафе"),
+    ("СОМУН ТРКАЛЕЗЕН 160гр -50%", False, "Сомун тркалезен"),
+    ("МЛЕКО 2-3% 1Л", False, "Млеко 2-3%"),
+    ("ROK 12.2026 HOLLE 7351 POWER", True, "Holle power"),
+    ("ROK BEB.1402 MESANO OVOSJE kasa", True, "Mesano ovosje kasa"),
+    ("ROKFOR SIR 100g", True, "Rokfor sir"),
+    ("МАЈОНЕЗ КИМ 50МЛ КЕСА(КРАТОК РОК)", False, "Мајонез ким кеса"),
+    ("(КРАТОК РОК) ЧОКОЛАДНИ ПРАЛИНИ ПЕРГАЛЕ 117ГР ОВОШЕН МИКС", False, "Чоколадни пралини пергале овошен микс"),
+    ("КРАТОК РОКЕР ЏЕМ", False, "Краток рокер џем"),
+])
+def test_name_from_raw_drops_shelf_notes(raw, keep_latin, expected):
+    assert name_from_raw(raw, keep_latin=keep_latin) == expected

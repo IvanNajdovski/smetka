@@ -36,3 +36,11 @@ def test_api_stamps_are_utc():
     # Montenegro's "timestamp" and Spar's "updated_at" are UTC; 07:00Z is 08:00 in Skopje
     assert f._utc("2026-11-03T07:00:13.006Z") == at(2026, 11, 3, 8, 0, 13, 6000)
     assert f._utc("2026-11-03T10:18:40.000000Z").hour == 11
+
+
+def test_kam_median_ignores_one_stuck_store():
+    # 2026-11-07: store 73's list was stuck at 11-04 while the others were today's
+    stuck, today = at(2026, 11, 4, 6, 10, 1), at(2026, 11, 7, 5, 49, 13)
+    assert f.median_stamp([stuck, today, at(2026, 11, 7, 6, 20, 7)]) == today
+    assert f.median_stamp([None, today]) == today
+    assert f.median_stamp([None, None]) is None

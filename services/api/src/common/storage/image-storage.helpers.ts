@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import sanitizeHtml from 'sanitize-html';
@@ -31,19 +32,33 @@ export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 const IMAGE_OUTPUT_QUALITY = 80;
 
-/** Resizes/re-encodes `buffer` to webp and writes it to `dir/filenameBase
- *  .webp`, returning that filename. `maxDimension` caps the longest side
- *  (px) — the other side scales to preserve aspect ratio; an original
- *  already smaller than this is left at its own size, never upscaled. */
-export async function saveResizedImage(
-  buffer: Buffer,
-  dir: string,
-  filenameBase: string,
-  maxDimension: number,
-): Promise<string> {
-  await mkdir(dir, { recursive: true });
-  const filename = `${filenameBase}.webp`;
-  await sharp(buffer)
+/** Suffix of the small copy saved beside every raster upload:
+ *  `<name>.webp` has its thumbnail at `<name>-thumb.webp`. No column holds
+ *  it; clients derive it from the full image's URL (apps/web's
+ *  `resolveThumbUrl()`), and services/ingest's upload_images_to_r2.py
+ *  uses the same suffix for product photos. */
+export const THUMB_SUFFIX = '-thumb';
+
+/** What an upload wrote: `filename` is the one the database points at,
+ *  `files` every file written (it plus its thumbnail, if any). */
+export interface IStoredImage {
+  filename: string;
+  files: string[];
+}
+
+/** Every stored name carries a fingerprint of the file's content
+ *  (`<id>-logo-<hash>.webp`), so a replaced image gets a new name and URL
+ *  and no cache (browser, CDN, R2's immutable copies) can show the old
+ *  one. Older uploads have no fingerprint (`<id>-logo.webp`); they are
+ *  never rewritten in place, so they are just as safe to cache. */
+const FINGERPRINT_LENGTH = 10;
+
+function fingerprint(body: Buffer | string): string {
+  return createHash('sha256').update(body).digest('hex').slice(0, FINGERPRINT_LENGTH);
+}
+
+async function encodeWebp(buffer: Buffer, maxDimension: number): Promise<Buffer> {
+  return sharp(buffer)
     .rotate()
     .resize({
       width: maxDimension,
@@ -52,8 +67,51 @@ export async function saveResizedImage(
       withoutEnlargement: true,
     })
     .webp({ quality: IMAGE_OUTPUT_QUALITY })
-    .toFile(join(dir, filename));
-  return filename;
+    .toBuffer();
+}
+
+/** Resizes/re-encodes `buffer` to webp and writes it to `dir/filenameBase-
+ *  <hash>.webp`. `maxDimension` caps the longest side (px) — the other
+ *  side scales to preserve aspect ratio; an original already smaller than
+ *  this is left at its own size, never upscaled. With `thumbDimension` it
+ *  also writes `filenameBase-<hash>-thumb.webp`, capped at that size, for
+ *  lists. */
+export async function saveResizedImage(
+  buffer: Buffer,
+  dir: string,
+  filenameBase: string,
+  maxDimension: number,
+  thumbDimension?: number,
+): Promise<IStoredImage> {
+  await mkdir(dir, { recursive: true });
+  const full = await encodeWebp(buffer, maxDimension);
+  const name = `${filenameBase}-${fingerprint(full)}`;
+  const filename = `${name}.webp`;
+  await writeFile(join(dir, filename), full);
+  const files = [filename];
+  if (thumbDimension) {
+    const thumbName = `${name}${THUMB_SUFFIX}.webp`;
+    await writeFile(join(dir, thumbName), await encodeWebp(buffer, thumbDimension));
+    files.push(thumbName);
+  }
+  return { filename, files };
+}
+
+/** Deletes the other versions of `filenameBase` in `dir` (`filenameBase.
+ *  <ext>`, `filenameBase-<anything>`) except `keep`, once the database
+ *  points at the new one; returns the names removed. `<id>-logo` and
+ *  `<id>-image` never match each other. */
+export async function removeOtherVersions(dir: string, filenameBase: string, keep: string[]): Promise<string[]> {
+  const names = await readdir(dir).catch(() => [] as string[]);
+  const old = names.filter(
+    (name) =>
+      !keep.includes(name) &&
+      (name.startsWith(`${filenameBase}-`) || name.startsWith(`${filenameBase}.`)),
+  );
+  for (const name of old) {
+    await unlink(join(dir, name)).catch(() => undefined);
+  }
+  return old;
 }
 
 // An uploaded SVG is untrusted input served straight back out over
@@ -87,7 +145,7 @@ const SVG_ALLOWED_ATTRS = {
 };
 
 /** Strips scripting/event-handlers/external references from an uploaded
- *  SVG and writes the sanitized result to `dir/filenameBase.svg`. Real
+ *  SVG and writes the sanitized result to `dir/filenameBase-<hash>.svg`. Real
  *  vector logos are stored as-is (never rasterized — see the module
  *  comment on ALLOWED_IMAGE_MIME_TYPES) precisely because sharp can't
  *  meaningfully "resize" a vector, so this is the only guard between an
@@ -96,7 +154,7 @@ export async function saveSanitizedSvg(
   buffer: Buffer,
   dir: string,
   filenameBase: string,
-): Promise<string> {
+): Promise<IStoredImage> {
   await mkdir(dir, { recursive: true });
   const clean = sanitizeHtml(buffer.toString('utf8'), {
     allowedTags: SVG_ALLOWED_TAGS,
@@ -113,7 +171,7 @@ export async function saveSanitizedSvg(
     // SVG's case-sensitive names survive.
     parser: { xmlMode: true },
   });
-  const filename = `${filenameBase}.svg`;
+  const filename = `${filenameBase}-${fingerprint(clean)}.svg`;
   await writeFile(join(dir, filename), clean, 'utf8');
-  return filename;
+  return { filename, files: [filename] };
 }
