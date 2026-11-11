@@ -220,7 +220,29 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
     return name, entry
 
 
-def run(chains: list[str] | None = None) -> None:
+def _merge_manifest(manifest_path: Path, entries: dict[str, dict]) -> None:
+    """Merges `entries` into today's manifest under the flock (see run())."""
+    lock_path = MANIFESTS / f"{TODAY}.lock"
+    with open(lock_path, "w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        try:
+            if manifest_path.exists():
+                manifest = json.loads(manifest_path.read_text())
+                manifest.setdefault("chains", {})
+            else:
+                manifest = {
+                    "date": TODAY.isoformat(),
+                    "started_at": datetime.now(timezone.utc).isoformat(),
+                    "chains": {},
+                }
+            manifest["chains"].update(entries)
+            manifest["finished_at"] = datetime.now(timezone.utc).isoformat()
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
+        finally:
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def run(chains: list[str] | None = None, on_chain_done=None) -> None:
     """Chains run concurrently (one thread + one httpx.Client each); within
     a chain, requests stay fully serial with DELAY between them, same as
     before. This was originally one client looping over all 5 chains
@@ -258,7 +280,12 @@ def run(chains: list[str] | None = None) -> None:
     the manifest fresh under an `flock` exclusive lock immediately before
     merging and writing — the lock is only held for that brief
     read-merge-write, not the whole archive run, so concurrent chain
-    subsets no longer need to avoid overlapping in time."""
+    subsets no longer need to avoid overlapping in time.
+
+    Each chain's entry is merged as soon as that chain finishes, then
+    `on_chain_done(name)` is called (from the main thread), so run_daily.py
+    parses a chain without waiting for the slowest one (Zito: ~4,450
+    files)."""
     BLOBS.mkdir(parents=True, exist_ok=True)
     MANIFESTS.mkdir(parents=True, exist_ok=True)
 
@@ -292,25 +319,13 @@ def run(chains: list[str] | None = None) -> None:
             run_log.chain_archive(name, "ok" if entry["files"] else "failed", files=len(entry["files"]),
                                   new_files=entry["new_blobs"],
                                   error=None if entry["files"] else failures[-1].split(": ", 1)[1])
+            # this chain's files are in today's manifest now, so the caller
+            # can parse it while the slower chains are still downloading
+            _merge_manifest(manifest_path, {name: entry})
+            if on_chain_done is not None:
+                on_chain_done(name)
 
-    lock_path = MANIFESTS / f"{TODAY}.lock"
-    with open(lock_path, "w") as lock_file:
-        fcntl.flock(lock_file, fcntl.LOCK_EX)
-        try:
-            if manifest_path.exists():
-                manifest = json.loads(manifest_path.read_text())
-                manifest.setdefault("chains", {})
-            else:
-                manifest = {
-                    "date": TODAY.isoformat(),
-                    "started_at": datetime.now(timezone.utc).isoformat(),
-                    "chains": {},
-                }
-            manifest["chains"].update(own_entries)
-            manifest["finished_at"] = datetime.now(timezone.utc).isoformat()
-            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
-        finally:
-            fcntl.flock(lock_file, fcntl.LOCK_UN)
+    _merge_manifest(manifest_path, own_entries)
 
     if failures:
         # wire this to email / Telegram / whatever you actually read

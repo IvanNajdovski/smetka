@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -16,9 +16,19 @@ type TRunKind = 'ingest' | 'gold';
 // catch-up gives up after this many starts of one job in a day, so a job
 // that crashes the API on every start can't loop
 const MAX_CATCH_UP_STARTS = 3;
-// gold normally starts when run_daily.py ends; at this hour it starts anyway
-// if it hasn't run today (the import failed to start, or is still going)
-const GOLD_FALLBACK_HOUR = 14;
+// the day's gold job (the passes across chains) normally starts once every
+// chain is in (day_complete.py, asked after each import and poll); at this
+// hour it starts anyway if it hasn't run today. After poll_daily's 16:00
+// deadline, when every probed chain is ingested whatever its stamp says
+const GOLD_FALLBACK_HOUR = 17;
+// gold_runs.source of the day's job; per-chain syncs (chain_pipeline.py)
+// record 'chain_sync' and manual runs 'manual', and must not count
+const GOLD_DAILY_SOURCE = 'scheduler';
+// services/ingest's freshness_trial.py: could Viola/Stokomak/Zito start at
+// 10:05 instead of 11:00? Sample at 10:05, compare after run_daily.py, up to
+// and including this day; then remove the trial (verdicts in
+// data/logs/freshness_trial.md)
+const FRESHNESS_TRIAL_UNTIL = '2026-11-16';
 const TIME_ZONE = 'Europe/Skopje';
 
 /**
@@ -33,11 +43,12 @@ const TIME_ZONE = 'Europe/Skopje';
  * A THIRD job, `run_llm_pipeline.py` (LLM matching/categorization/audits
  * against the old products/product_aliases tables), used to run here at
  * 12:00 — retired 2026-09-19 alongside those tables.
- * Silver for new listings runs at the end of every MK ingest
- * (new_listings.py); gold (run_gold_daily.sh) runs once a day, right after
- * the 11:00 import ends, so a listing that got its silver row today is
- * matched today. The 14:00 trigger is the fallback for a day the import
- * didn't finish.
+ * Each chain gets silver for its new listings and its own gold sync right
+ * after its parse, inside run_daily.py and poll_daily.py
+ * (chain_pipeline.py). The passes across chains (run_gold_daily.sh: merges,
+ * splits, quality report, snapshot) run once a day, once every chain is in:
+ * after each import and poll this asks day_complete.py and starts gold on
+ * the first yes. 17:00 is the fallback for a day a chain never came in.
  * Bulk silver for a whole chain stays manual (silver-for-chain skill).
  *
  * Each run gets an ingest_runs or gold_runs row (the admin Runs page): opened
@@ -93,7 +104,7 @@ export class IngestSchedulerService implements OnModuleInit {
       // only the instance that runs the jobs may call their rows dead
       await this.markInterruptedRuns();
       this.logger.log(
-        `ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_gold_daily.sh after it (14:00 at the latest), ` +
+        `ingest scheduler enabled: poll_daily.py every 30 min 06:00-21:30, run_daily.py 11:00, run_gold_daily.sh once every chain is in (${GOLD_FALLBACK_HOUR}:00 at the latest), ` +
           (this.rsEnabled ? 'run_rs_daily.py 11:15' : 'run_rs_daily.py off (INGEST_RS_ENABLED)') +
           `, missed-day check 22:00 (${this.alertWebhookUrl ? 'webhook set' : 'log only'})`,
       );
@@ -122,9 +133,48 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.dailyRunning = false;
     }
-    // whatever the import's exit code: the polls have ingested most chains
-    // by now, and gold only reads what is in the database
-    await this.startGoldIfDue('run_daily.py ended');
+    if (this.inFreshnessTrial()) {
+      await this.runPlainScript('freshness_trial.py', ['compare'], 'freshness_trial.log');
+    }
+    // whatever the import's exit code (a site down mustn't hold gold back)
+    await this.startGoldIfDayComplete('run_daily.py ended');
+  }
+
+  // 10:05, during the trial only: the biggest Viola/Stokomak/Zito store's
+  // list, to compare with what 11:00 gets (~10 min, one request at a time)
+  @Cron('5 10 * * *', { name: 'ingest-freshness-trial', timeZone: TIME_ZONE })
+  async freshnessTrial(): Promise<void> {
+    if (!this.enabled || !this.inFreshnessTrial()) return;
+    await this.runPlainScript('freshness_trial.py', ['fetch'], 'freshness_trial.log');
+  }
+
+  private inFreshnessTrial(): boolean {
+    return this.skopjeNow().day <= FRESHNESS_TRIAL_UNTIL;
+  }
+
+  // a helper script with no run row of its own, appending to logFile
+  private async runPlainScript(script: string, args: string[], logFile: string): Promise<void> {
+    const { ingestDir, logsDir, uvBin } = this.ingestPaths();
+    await mkdir(logsDir, { recursive: true });
+    const out = createWriteStream(join(logsDir, logFile), { flags: 'a' });
+    await new Promise<void>((resolvePromise) => {
+      const child = spawn(uvBin, ['run', script, ...args], {
+        cwd: ingestDir,
+        env: { ...process.env, SMETKA_ACTOR: 'ingest-scheduler', PYTHONUNBUFFERED: '1' },
+      });
+      child.stdout.pipe(out, { end: false });
+      child.stderr.pipe(out, { end: false });
+      child.on('close', (code) => {
+        out.end();
+        if (code !== 0) this.logger.warn(`${script} ${args.join(' ')} exited with code ${code} — see ${logFile}`);
+        resolvePromise();
+      });
+      child.on('error', (err) => {
+        out.end();
+        this.logger.warn(`${script} failed to start: ${err.message}`);
+        resolvePromise();
+      });
+    });
   }
 
   // every 30 min from 06:00 to 21:30: probes the chains that print an
@@ -142,6 +192,7 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.pollRunning = false;
     }
+    await this.startGoldIfDayComplete('every chain is in');
   }
 
   private inMkQueue(job: () => Promise<void>): Promise<void> {
@@ -173,11 +224,37 @@ export class IngestSchedulerService implements OnModuleInit {
     }
   }
 
-  // 14:00 — only does something on a day the 11:00 import didn't hand over
-  // to gold (it never started, or is still running)
+  // 17:00 — only does something on a day gold hasn't started yet (a chain
+  // never came in, or the import is still running)
   @Cron(`0 ${GOLD_FALLBACK_HOUR} * * *`, { name: 'ingest-run-gold-fallback', timeZone: TIME_ZONE })
   async goldFallback(): Promise<void> {
     await this.startGoldIfDue(`${GOLD_FALLBACK_HOUR}:00 fallback`);
+  }
+
+  // the day's gold job once every chain is in; a no-op once it ran today
+  private async startGoldIfDayComplete(why: string): Promise<void> {
+    if (!this.enabled || this.goldRunning) return;
+    try {
+      if (!(await this.needsRun('gold', 'gold', this.skopjeNow().dayStart))) return;
+    } catch {
+      return; // the 17:00 fallback still runs
+    }
+    if (await this.dayComplete()) {
+      await this.startGoldIfDue(why);
+    }
+  }
+
+  // services/ingest's day_complete.py: exit 0 when run_daily.py has finished
+  // today and every probed chain was ingested. Any error counts as "not yet"
+  private dayComplete(): Promise<boolean> {
+    const { ingestDir, uvBin } = this.ingestPaths();
+    return new Promise((resolvePromise) => {
+      execFile(uvBin, ['run', 'day_complete.py'], { cwd: ingestDir, timeout: 120_000 }, (err, stdout) => {
+        const said = stdout.trim().split('\n').pop();
+        if (said) this.logger.log(`day_complete.py: ${said}`);
+        resolvePromise(!err);
+      });
+    });
   }
 
   // once a day: skipped when a gold run already finished or is running today
@@ -222,8 +299,12 @@ export class IngestSchedulerService implements OnModuleInit {
         // gold follows when it ends
         this.logger.warn('catch-up: no finished run_daily today — starting run_daily.py');
         void this.runDaily();
-      } else if (now.minutes >= 11 * 60 && (await this.needsRun('gold', 'gold', now.dayStart))) {
-        // the import is done (or gave up) and gold never finished
+      } else if (
+        now.minutes >= 11 * 60 &&
+        (await this.needsRun('gold', 'gold', now.dayStart)) &&
+        (now.minutes >= GOLD_FALLBACK_HOUR * 60 || (await this.dayComplete()))
+      ) {
+        // every chain is in (or it's past the fallback) and gold never finished
         this.logger.warn('catch-up: no finished gold run today — starting run_gold_daily.sh');
         void this.runGoldDaily();
       }
@@ -250,7 +331,10 @@ export class IngestSchedulerService implements OnModuleInit {
             .select({ status: ingestRuns.status })
             .from(ingestRuns)
             .where(and(eq(ingestRuns.job, job), gte(ingestRuns.startedAt, dayStart)))
-        : await this.db.select({ status: goldRuns.status }).from(goldRuns).where(gte(goldRuns.startedAt, dayStart));
+        : await this.db
+            .select({ status: goldRuns.status })
+            .from(goldRuns)
+            .where(and(eq(goldRuns.source, GOLD_DAILY_SOURCE), gte(goldRuns.startedAt, dayStart)));
     if (rows.some((r) => r.status === 'ok' || r.status === 'running')) return false;
     if (rows.length >= MAX_CATCH_UP_STARTS) {
       this.logger.error(`catch-up: ${job} was started ${rows.length} times today without finishing — not trying again`);
@@ -361,6 +445,14 @@ export class IngestSchedulerService implements OnModuleInit {
     }
   }
 
+  private ingestPaths(): { ingestDir: string; logsDir: string; uvBin: string } {
+    return {
+      ingestDir: resolve(this.config.get<string>('INGEST_DIR') ?? join(process.cwd(), '..', 'ingest')),
+      logsDir: resolve(this.config.get<string>('INGEST_LOGS_DIR') ?? join(process.cwd(), '..', '..', 'data', 'logs')),
+      uvBin: this.config.get<string>('INGEST_UV_BIN') ?? 'uv',
+    };
+  }
+
   private async runScript(
     script: string,
     logFile: string,
@@ -370,13 +462,7 @@ export class IngestSchedulerService implements OnModuleInit {
     // services/ingest as siblings) and that Nest starts from services/api/
     // (true for both `pnpm start:dev` and `node dist/main.js` run there) —
     // overridable via env for a deployment that doesn't match that shape.
-    const ingestDir = resolve(
-      this.config.get<string>('INGEST_DIR') ?? join(process.cwd(), '..', 'ingest'),
-    );
-    const logsDir = resolve(
-      this.config.get<string>('INGEST_LOGS_DIR') ?? join(process.cwd(), '..', '..', 'data', 'logs'),
-    );
-    const uvBin = this.config.get<string>('INGEST_UV_BIN') ?? 'uv';
+    const { ingestDir, logsDir, uvBin } = this.ingestPaths();
 
     await mkdir(logsDir, { recursive: true });
     const out = createWriteStream(join(logsDir, logFile), { flags: 'a' });

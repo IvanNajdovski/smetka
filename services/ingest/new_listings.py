@@ -102,7 +102,7 @@ def link_day(conn, day: date, until: date | None = None) -> int:
     return n
 
 
-def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], until: date | None = None) -> Path:
+def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], until: date | None = None, tag: str | None = None) -> Path:
     rows = conn.execute(
         """select c.slug, sp.raw_string, sp.canonical_name, coalesce(b.canonical_name, ''), sp.brand_status::text,
                   coalesce(cat.name, ''), coalesce(sp.canonical_name_en, ''), coalesce(sp.canonical_name_en_review, '')
@@ -130,7 +130,8 @@ def report(conn, day: date, started: datetime, waiting: list[tuple[str, str]], u
     lines += ["## All new", "", "| chain | listing | name | brand | category | English |", "|---|---|---|---|---|---|"]
     lines += [f"| {c} | {raw} | {name} | {brand} | {cat} | {en} |" for c, raw, name, brand, _s, cat, en, _r in rows]
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    out = LOG_DIR / (f"new_products_{day:%Y%m%d}_{until:%Y%m%d}.md" if until and until != day else f"new_products_{day:%Y%m%d}.md")
+    stem = f"new_products_{day:%Y%m%d}_{until:%Y%m%d}" if until and until != day else f"new_products_{day:%Y%m%d}"
+    out = LOG_DIR / (f"{stem}_{tag}.md" if tag else f"{stem}.md")  # one report per chain when run per chain
     out.write_text("\n".join(lines) + "\n")
     return out
 
@@ -146,19 +147,25 @@ def window_start(day: date) -> date:
     return day - timedelta(days=WINDOW_DAYS)
 
 
-def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
+def _only(found: list[tuple[str, str]], chains: list[str] | None) -> list[tuple[str, str]]:
+    return [f for f in found if f[0] in chains] if chains else found
+
+
+def run(day: date, dry_run: bool = False, until: date | None = None, chains: list[str] | None = None) -> None:
     """One day, or every day from `day` to `until` in one pass (a re-ingest
-    of a gap: day by day, each day would count the same listings as new)."""
+    of a gap: day by day, each day would count the same listings as new).
+    `chains` limits it to those chains (chain_pipeline.py, right after a
+    chain is parsed)."""
     started = datetime.now(timezone.utc)
     with db.connect() as conn:
-        found = new_listings(conn, day, until)
+        found = _only(new_listings(conn, day, until), chains)
     if not dry_run and any(c == "dm_mk" for c, _ in found):
         # dm's OCR misreads known products as new listings: link those to
         # their silver row first, without a model call (dm_snap.py)
         snapped = dm_snap.run(window_start(day), apply=True)
         print(f"  dm: {len(snapped)} reading(s) linked to known silver rows")
         with db.connect() as conn:
-            found = new_listings(conn, day, until)
+            found = _only(new_listings(conn, day, until), chains)
     per_chain = Counter(c for c, _ in found)
     span = f"{day}..{until}" if until and until != day else f"{day}"
     print(f"{span}: {len(found)} listing(s) without silver " + str(dict(per_chain)))
@@ -198,8 +205,8 @@ def run(day: date, dry_run: bool = False, until: date | None = None) -> None:
     subprocess.run([sys.executable, "translate_silver_names.py", *TRANSLATE_ARGS],
                    cwd=Path(__file__).resolve().parent, check=False)
     with db.connect() as conn:
-        waiting = new_listings(conn, day, until)
-        out = report(conn, day, started, waiting, until)
+        waiting = _only(new_listings(conn, day, until), chains)
+        out = report(conn, day, started, waiting, until, tag="-".join(chains) if chains else None)
     print(f"  report: {out}")
     created = run_log.silver_created(silver_run) or 0
     run_log.silver_finish(silver_run, status, created=created, linked=linked, still_without=len(waiting),

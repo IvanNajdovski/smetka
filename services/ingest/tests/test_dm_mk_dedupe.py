@@ -20,3 +20,12 @@ def test_unreadable_code_dropped_only_when_it_repeats_a_row():
             _row(None, "ГЛАММ ЧЕШЕЛ ЗА КОСА СО ГУМИРАНА РАЧКА")]
     out = dedupe_rows(rows)
     assert [r["name"] for r in out] == ["ЏОАНА КОЛОР ШАМПОН КОСТЕН КАФЕНА 10 35/", "ГЛАММ ЧЕШЕЛ ЗА КОСА СО ГУМИРАНА РАЧКА"]
+
+
+def test_name_fragments_are_not_products():
+    """69 silver rows were OCR pieces of two-line names (cleaned 2026-11-11)."""
+    from parsers.dm_mk import is_name_fragment
+    for junk in ["-", '-" ЗА 1', "1 ПАРЧЕ 40", "200МЛ", "ДОМАЌИНСТВО ЗА", "2026 ФУДБАЛ 2/1", "65: 5071", "Л", "30 ТАБЛЕТИ"]:
+        assert is_name_fragment(junk), junk
+    for real in ["ЛЕКАДОЛ +Ц 10Х5ГР", "ДЕЗИНТАЛ 0,256 950МЛ", "АЛОЕ 250МЛ", "ДМ БИО МУСЛИ 600Г", "АХЕД"]:
+        assert not is_name_fragment(real), real

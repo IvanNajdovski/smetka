@@ -213,15 +213,18 @@ def gold_finish(sync_aborted: bool) -> None:
 
 
 @contextmanager
-def manual_run(kind: str, enabled: bool = True):
+def manual_run(kind: str, enabled: bool = True, source: str = "manual"):
     """A silver or gold build started by hand: open a run of its own
     (source manual) so its records carry an id and the Runs page shows it,
     and close it with the outcome. Under a run already (the scheduler,
-    new_listings) or when not enabled (a dry run) it does nothing."""
+    new_listings) or when not enabled (a dry run) it does nothing. A gold
+    sync for one chain (chain_pipeline.py) passes source "chain_sync": the
+    API scheduler counts only its own runs when it decides whether today's
+    gold job has run."""
     if not enabled or run_id(kind):
         yield None
         return
-    rid = _open_manual(kind)
+    rid = _open_manual(kind, source)
     status, code = "ok", 0
     try:
         yield rid
@@ -238,12 +241,12 @@ def manual_run(kind: str, enabled: bool = True):
 
 
 @_safe
-def _open_manual(kind: str) -> str:
+def _open_manual(kind: str, source: str = "manual") -> str:
     with db.connect() as conn:
         if kind == "silver":
-            rid = conn.execute("insert into silver_runs (day, source) values (current_date, 'manual') returning id").fetchone()[0]
+            rid = conn.execute("insert into silver_runs (day, source) values (current_date, %s) returning id", (source,)).fetchone()[0]
         else:
-            rid = conn.execute("insert into gold_runs (source) values ('manual') returning id").fetchone()[0]
+            rid = conn.execute("insert into gold_runs (source) values (%s) returning id", (source,)).fetchone()[0]
     os.environ[f"SMETKA_{kind.upper()}_RUN_ID"] = str(rid)
     return str(rid)
 

@@ -337,9 +337,14 @@ modules and tables are kept on purpose so the pages can come back.**
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
 their list is out), `run_daily.py` (11:00: the chains without one) and
 `run_rs_daily.py` (11:15, only with `INGEST_RS_ENABLED=true`: off, MK
-only for now) with `uv`, and `run_gold_daily.sh` (started when `run_daily.py` ends, whatever its
-exit code, so today's new silver rows reach gold today; 14:00 fallback
-if no gold run started; outside the MK queue: it takes hours), logging to `data/logs/`. In-memory
+only for now) with `uv`, and `run_gold_daily.sh` (the passes across chains;
+each chain already had silver and its own gold sync inside the import).
+Gold starts once every chain is in: after each `run_daily.py` and
+`poll_daily.py` it runs `day_complete.py` (exit 0 = today's run_daily
+finished and every probed chain was ingested) and starts gold on the first
+yes, 17:00 fallback; only `gold_runs` with source `scheduler` count as
+"ran today" (per-chain syncs are `chain_sync`). Outside the MK queue: it
+takes hours. Logs go to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
@@ -351,7 +356,8 @@ For the deployed server (not deployed yet):
   `INGEST_SCHEDULER_ENABLED=true` on exactly one; only that instance marks
   `running` rows as interrupted on startup.
 - **`INGEST_CATCH_UP_ENABLED=true`**: on startup, `run_daily.py` (after
-  11:00, gold follows it) or, when that already finished, the gold run is
+  11:00, gold follows it) or, when that already finished and every chain is
+  in (or it's past 17:00), the gold run is
   started if today has no finished or running run of it, at most 3 starts a day. Leave it off with
   `start:dev`, where every edit restarts the API. Polls need no catch-up.
 - **Missed-day check** at 22:00: chains with price lists in the last 7 days

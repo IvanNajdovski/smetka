@@ -128,7 +128,7 @@ def test_run_id_reads_the_kind_and_the_old_name(monkeypatch):
 
 def test_manual_run_opens_and_closes_its_own_run(monkeypatch):
     calls = []
-    monkeypatch.setattr(run_log, "_open_manual", lambda kind: calls.append(("open", kind)) or "x")
+    monkeypatch.setattr(run_log, "_open_manual", lambda kind, source="manual": calls.append(("open", kind)) or "x")
     monkeypatch.setattr(run_log, "_close_manual", lambda kind, rid, status, code: calls.append(("close", status, code)))
     with pytest.raises(SystemExit):
         with run_log.manual_run("silver"):

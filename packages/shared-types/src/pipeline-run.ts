@@ -19,6 +19,8 @@ export enum PipelineRunSourceEnum {
   Scheduler = 'scheduler',
   /** build_silver_products.py / build_gold_products.py run by hand */
   Manual = 'manual',
+  /** one chain's gold sync right after its parse (chain_pipeline.py) */
+  ChainSync = 'chain_sync',
 }
 
 export enum IngestJobEnum {

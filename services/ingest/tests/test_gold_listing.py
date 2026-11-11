@@ -60,3 +60,10 @@ def test_parse_response_quotes_bare_id():
 def test_parse_response_garbage_raises():
     with pytest.raises(ValueError):
         parse_response("not json at all")
+
+
+def test_zegin_expiry_prefix_is_the_same_listing():
+    """Zegin lists short-dated stock as "ROK 12.2026 <name>" beside the plain row (2026-11-11)."""
+    assert _same_listing("ROK 12.2026 HOLLE 7009 RED BEE", "HOLLE 7009 RED BEE")
+    assert _same_listing("ROK HIP.8604 BOROVINKI SO JABOLKO", "HIP.8604 BOROVINKI SO JABOLKO")
+    assert not _same_listing("ROK 12.2026 HOLLE 7009 RED BEE", "HOLLE 7399 TROPIC")

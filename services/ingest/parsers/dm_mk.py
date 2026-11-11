@@ -145,6 +145,17 @@ def _num(text: str) -> float | None:
         return None
 
 
+# OCR reads the second line of a two-line name (or a lone size or count) as
+# a row of its own: "1 ПАРЧЕ 40", "-\" ЗА", "200МЛ", "ДОМАЌИНСТВО". A name
+# with no word of 3+ letters besides these fillers is such a fragment.
+_FRAGMENT_FILLERS = {"ПАРЧЕ", "ПАРЧИЊА", "ПАРЧЕЈ", "ДОМАЌИНСТВО", "ФУДБАЛ", "ТАБЛЕТИ", "КАПСУЛИ", "КОМАДИ", "БЕЖ", "БАР", "КРЕМА", "ПВ", "ЗА"}
+_WORD_RE = re.compile(r"[^\W\d_]{3,}")
+
+
+def is_name_fragment(name: str) -> bool:
+    return not any(w.upper() not in _FRAGMENT_FILLERS for w in _WORD_RE.findall(name))
+
+
 def _clean(text: str) -> str:
     return _LEADING_JUNK_RE.sub("", text).strip().rstrip(".")
 
@@ -414,6 +425,8 @@ def _parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], 
         price = _num(cells["price"])
         if not name or price is None:
             continue  # can't record a price observation without these
+        if is_name_fragment(name):
+            continue  # a piece of another row's name, not a product
 
         regular_price = _num(cells["regular_price"]) or price
         pct_match = _PERCENT_RE.search(cells["discount_price"])

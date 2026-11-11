@@ -41,14 +41,27 @@ build_silver_products.py -> silver_products one row per (chain, raw_string):
 build_gold_products.py   -> gold_products   one row per real product across chains
 ```
 
-- **Daily order: ingest → silver → gold**, one after another, never side
-  by side. `run_daily.py` (11:00) archives and parses the price lists, then
-  builds silver for that day's new listings (`new_listings.py`); when it
-  exits, the API scheduler starts `run_gold_daily.sh`, so the new silver
-  rows reach gold the same day (14:00 fallback if gold hasn't started).
-  The 30-minute polls (`poll_daily.py`) also build silver for their new
-  listings; their rows reach gold in that day's gold run if they came
-  before it, otherwise the next day.
+- **Daily order, per chain: ingest → silver → gold sync**, then once a
+  day the passes across chains. As soon as a chain's download ends,
+  `run_daily.py` reseeds and parses it (parse thread), then
+  `chain_pipeline.after_parse()` builds silver for its new listings
+  (`new_listings.run(day, chains=[c])`) and runs gold `sync --chains c`
+  (enrich thread). One chain at a time per thread, so a slow silver step
+  never holds up the next parse; `poll_daily.py` does the same per polled
+  chain. Once **every chain is in** (`day_complete.py`: today's
+  `run_daily.py` finished and every probed chain is in today's poll state;
+  normally by ~16:30, after the 16:00 deadline) the API scheduler starts
+  `run_gold_daily.sh` (merges, splits, report, snapshot), 17:00 at the
+  latest. A chain that republishes later still gets its own sync; its
+  cross-chain merge waits a day.
+- **One gold writer**: per-chain syncs and `run_gold_daily.sh` share
+  `data/logs/gold.lock`. The gold job waits for it; a per-chain sync never
+  does (a poll mustn't sit behind a 1.5-6 h gold run) and skips, leaving
+  its rows to the gold job's own `sync`. Per-chain syncs open `gold_runs`
+  with source `chain_sync`; the scheduler only counts `scheduler` runs as
+  "gold ran today". Gold's model is `gemini-3.1-flash-lite`
+  (`chain_pipeline.GOLD_MODEL`), set for the child process, since
+  `new_listings` puts silver's model in the environment.
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
   `IngestSchedulerModule` at 11:00, for the chains without a freshness
   probe): `archiver.py` -> `seed_stores.py` ->
@@ -88,12 +101,18 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   (`DEADLINE_HOUR`) a probed chain not yet ingested today is taken as
   published (stale stamp or none), so a stuck stamp can't cost a day.
   `run_daily.py` skips the probed chains (`--all` takes every chain).
+  proverkanaceni.mk (Viola, Stokomak, Zito) prints no real update time (its
+  "последно ажурирање" stamp is the render time), so they stay at 11:00.
+  **Trial to 2026-11-16**: `freshness_trial.py fetch` at 10:05 (biggest store
+  per chain) and `compare` after `run_daily.py`, verdicts in
+  `data/logs/freshness_trial.md`; if 10:05 always matches 11:00, start those
+  three earlier and remove the trial (script + the API's 10:05 cron).
 - **RS daily** (`run_rs_daily.py`, 11:15): `rs_fetch.py` -> `parse_rs.py`.
   Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
   `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the API scheduler, when the 11:00
-  import ends; 14:00 at the latest): gold `sync`, then `multi-chain-merge` only
+- **Gold daily** (`run_gold_daily.sh`, the API scheduler, once every chain
+  is in; 17:00 at the latest): gold `sync` (what per-chain syncs left), then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
