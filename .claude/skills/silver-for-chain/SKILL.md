@@ -20,7 +20,7 @@ Work in `services/ingest`. Two routes; both end in staging, then promotion.
 1. **Pick the provider.** Gemini with
    `LLM_MATCH_GEMINI_MODEL=gemini-3.5-flash-lite`. Each Gemini model has its
    own free daily quota, and `gemini-3.1-flash-lite` (the default) is what
-   the 09:07 `run_gold_daily.sh` job spends; a silver run on it starves that
+   the daily `run_gold_daily.sh` job spends; a silver run on it starves that
    day's gold merges. Not Workers AI for categories, not Groq for brands
    (see CLAUDE.md "LLM providers").
 2. **Small slice**: `uv run build_silver_products.py --chains <chain> --staging --provider gemini --like "<common word>"`.

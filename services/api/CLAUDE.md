@@ -172,7 +172,13 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   KROFNA), then by a cut-off name (`matchByPrefixAndPrice`: listings
   whose key starts with the receipt's, kept only if their price on the
   latest archived day up to 14 days before the purchase, at the receipt's
-  store when known, equals the unit price; one left only), then to gold via `silverProductsGoldProduct`. No model calls in
+  store when known, equals the unit price; one left only), then by a
+  receipt name longer than the listing (`matchByContainedAndPrice`: every
+  word and number of a 3+-word listing is on the receipt, which adds at most
+  2 words; any extra numbers; same price rule, one left only; KAM adds sizes
+  and words like ФИЛЕТА). Both price checks fall back to the chain's other
+  stores when the receipt's store didn't list that item in the window
+  (`storeOrChainPrices`): KAM drops shelf items from a store's list. Then to gold via `silverProductsGoldProduct`. No model calls in
   the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
 - Item layouts the parser reads (items start after `ДДВ БРОЈ`, end at a
@@ -189,7 +195,10 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 - What matches: Spar's receipt text is usually its price-list text in
   Cyrillic (key match), and the near match covers small wording changes;
   all 14 real Spar lines resolve. KAM's 18 real lines: 16 resolve, and the
-  other 2 aren't in its price list in that wording. Vero prints names cut
+  other 2 aren't in its price list in that wording. Two more KAM receipts
+  (store 24, Nov 2026): 21 of 24 with the purchase-day archive; left are a
+  different size (ПЕЧУРКИ 300ГР vs 400ГР), a pack KAM doesn't list (Haribo
+  185ГР) and a reworded name (БИСКВИТ vs КЕКС). Vero prints names cut
   to about 20 characters and its price list has no SKUs; the cut-name pass
   brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
   Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
@@ -244,11 +253,25 @@ Gold-layer catalog surgery for `apps/web`'s admin pages:
 
 Uploads (`common/storage/image-storage.helpers.ts`): rasters go through
 `sharp` (EXIF rotate, fit inside 512 px for logos / 1600 px for images, no
-upscaling, WebP); SVGs are sanitized with `sanitize-html` in `xmlMode` to an
-allowlist (no scripts, handlers or external refs) and stored as-is. Files
-land in the repo's gitignored `data/uploads/`; a column holds either an
-external URL or a relative `/uploads/...` path, and `apps/web`'s
-`resolveAssetUrl()` tells them apart.
+upscaling, WebP) and get a small copy beside them, `<name>-thumb.webp`
+(128 px for logos, 320 px for images; no column, derived from the URL by
+`apps/web`'s `resolveThumbUrl()`); SVGs are sanitized with `sanitize-html` in `xmlMode` to an
+allowlist (no scripts, handlers or external refs) and stored as-is. Names
+carry a content fingerprint, `<id>-logo-<10 hex>.webp`, so a replaced image
+gets a new URL and every cache can keep files for good; uploads from before
+2026-11-11 have none and are never overwritten. Files land in the repo's
+gitignored `data/uploads/`, and once the database points at the new one the
+other versions of that file are deleted. A column holds either an external
+URL or a relative `/uploads/...` path, and `apps/web`'s `resolveAssetUrl()`
+tells them apart.
+- **R2 copy** (`r2-mirror.helpers.ts`): with the four `CLOUDFLARE_R2_*`
+  settings in `.env`, each upload is also put to the bucket as
+  `<brands|chains>/<same name>` (`Cache-Control: public, max-age=31536000,
+  immutable`) and old versions are deleted there too. The database keeps
+  the local path; switching links to R2 is `services/ingest`'s
+  `upload_images_to_r2.py --rewrite-urls`. A failed copy only logs a
+  warning (the script sends what's missing); without the settings uploads
+  stay local.
 
 ### Chains admin (`chains-admin`, `/admin/chains`)
 
@@ -314,14 +337,26 @@ modules and tables are kept on purpose so the pages can come back.**
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
 their list is out), `run_daily.py` (11:00: the chains without one) and
 `run_rs_daily.py` (11:15, only with `INGEST_RS_ENABLED=true`: off, MK
-only for now) with `uv`, and `run_gold_daily.sh` (09:07, outside
-the MK queue: it takes hours), logging to `data/logs/`. In-memory
+only for now) with `uv`, and `run_gold_daily.sh` (started when `run_daily.py` ends, whatever its
+exit code, so today's new silver rows reach gold today; 14:00 fallback
+if no gold run started; outside the MK queue: it takes hours), logging to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting the API for admin work doesn't import prices; the startup log says
-which. It only fires while the API runs (no production
-deployment yet). Don't add OS cron entries for the same scripts.
+which. Every cron is pinned to Europe/Skopje, so the server's own time zone
+doesn't matter. Don't add OS cron entries for the same scripts.
+For the deployed server (not deployed yet):
+- **One scheduler instance.** If the API runs as several instances, set
+  `INGEST_SCHEDULER_ENABLED=true` on exactly one; only that instance marks
+  `running` rows as interrupted on startup.
+- **`INGEST_CATCH_UP_ENABLED=true`**: on startup, `run_daily.py` (after
+  11:00, gold follows it) or, when that already finished, the gold run is
+  started if today has no finished or running run of it, at most 3 starts a day. Leave it off with
+  `start:dev`, where every edit restarts the API. Polls need no catch-up.
+- **Missed-day check** at 22:00: chains with price lists in the last 7 days
+  and none today are logged as an error and, with `ALERT_WEBHOOK_URL` set,
+  posted there as `{ text }`.
 The scripts are child processes of the API: **a `start:dev` reload (any
 edit under `services/api/src`) kills a running ingest**, so check
 `ps aux | grep -E 'poll_daily|run_daily'` before editing the API (a poll can

@@ -41,6 +41,14 @@ build_silver_products.py -> silver_products one row per (chain, raw_string):
 build_gold_products.py   -> gold_products   one row per real product across chains
 ```
 
+- **Daily order: ingest → silver → gold**, one after another, never side
+  by side. `run_daily.py` (11:00) archives and parses the price lists, then
+  builds silver for that day's new listings (`new_listings.py`); when it
+  exits, the API scheduler starts `run_gold_daily.sh`, so the new silver
+  rows reach gold the same day (14:00 fallback if gold hasn't started).
+  The 30-minute polls (`poll_daily.py`) also build silver for their new
+  listings; their rows reach gold in that day's gold run if they came
+  before it, otherwise the next day.
 - **MK daily** (`run_daily.py`, scheduled by `services/api`'s
   `IngestSchedulerModule` at 11:00, for the chains without a freshness
   probe): `archiver.py` -> `seed_stores.py` ->
@@ -84,8 +92,8 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
   `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the API scheduler at 09:07, after
-  Gemini's free quota resets): gold `sync`, then `multi-chain-merge` only
+- **Gold daily** (`run_gold_daily.sh`, the API scheduler, when the 11:00
+  import ends; 14:00 at the latest): gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
@@ -499,8 +507,8 @@ and `build_catalog.build_canonical_name()`.
   results in the hand-graded samples; the rest are mostly clumsy, not wrong.
   Gold names it can't fix by rule go through `rename_gold_missing_words.py`
   (model rewrite + checks + a second family's judge; resumable, state in
-  `data/logs/gold_rename/`). It spends Gemini quota: run it after the 09:07
-  gold job, and it stops by itself when the quota runs out.
+  `data/logs/gold_rename/`). It spends Gemini quota: run it after the daily
+  gold job (a morning run takes the quota gold needs at midday), and it stops by itself when the quota runs out.
 - **Both names, both clean**: `canonical_name` fully Cyrillic (units г, кг,
   мл, л, см, мм, ком) and `canonical_name_en` English, so gold can inherit
   both. `silver_names_backfill.py` (no model) copies English and clean names
@@ -672,8 +680,19 @@ credit Open Food Facts where it shows them.
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
   at the image, not its title. Most gold images were picked by hand.
 - `download_gold_images.py` saves gold images to `data/gold_product_images/`
-  for a planned move to Cloudflare R2; the upload script isn't built (needs R2
-  credentials in `.env`).
+  for the move to Cloudflare R2. `upload_images_to_r2.py` (dry run, `--apply`,
+  `--rewrite-urls`) sends those (as WebP: `products/<gold id>-<hash>.webp` at
+  1600 px and a 320 px `products/<gold id>-<hash>-thumb.webp`, which has no
+  column of its own; the hash is of the source file) and
+  `data/uploads/{brands,chains}/` up (the API's admin upload already copies
+  those itself), skips keys already in the bucket, and logs every URL it
+  rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
+  fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
+  immutable` and a changed image gets a new key. Links aren't rewritten yet:
+  the database still points at local copies. The bucket still holds 576
+  unfingerprinted `products/<gold id>.webp`/`-thumb.webp` objects from the
+  first upload, which nothing references. Remote brand logos (Google favicons, brand sites)
+  aren't downloaded by it.
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it
   distributes; brand family + size + every title word must match. Dry run
@@ -714,11 +733,10 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   those tables themselves. Needs a catch-up migration.
 - HR isn't scheduled (dm.hr URL); RS history is discarded; KAM isn't
   backfilled.
-- Image scripts don't apply the comparison scope; the R2 upload isn't built.
+- Image scripts don't apply the comparison scope; R2 holds the images but `--rewrite-urls` hasn't run.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm and Zegin reach gold.
-  Viola and Eurofarm are in `GOLD_HOLD_CHAINS` while their silver is built
-  and checked.
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin and Eurofarm reach
+  gold. Viola is in `GOLD_HOLD_CHAINS` until its silver is built and checked.
 - **Store addresses**: only KAM (with coordinates), Ramstore, Vero and
   Montenegro have street addresses in `stores`; Spar and Kipper have a name
   and town, and Zito, Stokomak, Zegin, Dim, Zurmarket and Viola only branch
