@@ -86,7 +86,7 @@ const CatalogPage = () => {
   return (
     <AdminShell title="Catalog" wide>
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-foreground">Product catalog</h1>
+        <h1 className="text-xl font-semibold text-foreground">Product catalog</h1>
         <p className="mt-1 text-sm text-slate">
           Browse by category, split or attach raw per-chain items on a product, merge duplicates.
         </p>
@@ -103,14 +103,16 @@ const CatalogPage = () => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search products…"
-          className="rounded-md border border-ink-2/20 bg-surface px-3 py-2 text-sm text-foreground focus:border-teal focus:outline-none"
+          aria-label="Search products"
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         <input
           type="text"
           value={sizeFilterText}
           onChange={(e) => setSizeFilterText(e.target.value)}
           placeholder="Size, e.g. 500ml or 1kg"
-          className="w-40 rounded-md border border-ink-2/20 bg-surface px-3 py-2 text-sm text-foreground focus:border-teal focus:outline-none"
+          aria-label="Size filter"
+          className="w-40 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         {sizeFilterText && !parseSizeFilter(sizeFilterText) ? (
           <span className="text-xs text-slate">Format: 500ml, 1kg, 330g, 0.5l</span>
@@ -138,7 +140,9 @@ const CatalogPage = () => {
           <Skeleton className="h-24 w-full" />
         </div>
       ) : !categorySelection.categoryId && !search && !sizeFilter ? (
-        <p className="text-sm text-slate">Pick a category or search to browse products.</p>
+        <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center text-sm text-slate">
+          Pick a category or search to browse products.
+        </div>
       ) : productsQuery.data && productsQuery.data.length > 0 ? (
         <div className="space-y-3 pb-20">
           {productsQuery.data.map((product) => (
@@ -151,17 +155,19 @@ const CatalogPage = () => {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-slate">No products found.</p>
+        <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center text-sm text-slate">
+          No products match.
+        </div>
       )}
 
       {selectedIds.size >= 2 ? (
-        <div className="fixed inset-x-0 bottom-0 border-t border-ink-2/10 bg-background px-6 py-4 sm:px-10">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
-            <span className="text-sm text-slate">{selectedIds.size} selected</span>
+        <div className="fixed inset-x-0 bottom-4 z-20 flex justify-center px-4 lg:left-56">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-lg">
+            <span className="text-sm font-medium text-foreground">{selectedIds.size} selected</span>
             <select
               value={keeperId ?? ''}
               onChange={(e) => setKeeperId(e.target.value)}
-              className="rounded-md border border-ink-2/20 bg-surface px-2 py-1 text-sm text-foreground"
+              className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-foreground"
             >
               {Array.from(selectedIds).map((id) => {
                 const product = productsQuery.data?.find((p) => p.id === id);
@@ -172,7 +178,7 @@ const CatalogPage = () => {
                 );
               })}
             </select>
-            <ActionButton variant="approve" onClick={handleMerge} loading={mergeMutation.isPending} disabled={!canMerge}>
+            <ActionButton variant="primary" onClick={handleMerge} loading={mergeMutation.isPending} disabled={!canMerge}>
               Merge selected
             </ActionButton>
             <ActionButton variant="neutral" onClick={() => setSelectedIds(new Set())}>

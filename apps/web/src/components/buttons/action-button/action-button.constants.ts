@@ -1,7 +1,8 @@
 import type { TActionButtonVariant } from './action-button.types';
 
 export const ACTION_BUTTON_VARIANT_CLASSES: Record<TActionButtonVariant, string> = {
-  approve: 'border border-teal/30 bg-teal/10 text-teal hover:bg-teal/20',
-  reject: 'border border-danger/30 bg-danger/10 text-danger hover:bg-danger/20',
-  neutral: 'border border-ink-2/20 bg-surface text-foreground hover:bg-ink-2/10',
+  primary: 'bg-ink text-paper hover:bg-ink-hover',
+  approve: 'border border-teal/20 bg-teal-soft text-teal hover:border-teal/40',
+  reject: 'border border-danger/20 bg-danger-soft text-danger hover:border-danger/40',
+  neutral: 'border border-line bg-surface text-foreground hover:bg-ink-2/5',
 };

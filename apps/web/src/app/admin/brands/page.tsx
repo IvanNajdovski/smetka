@@ -9,6 +9,7 @@ import { AdminShell } from '@/components/layouts/admin-shell/admin-shell.compone
 import { BrandAdminCard } from '@/components/cards/brand-admin-card/brand-admin-card.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
@@ -53,6 +54,12 @@ const BrandsPage = () => {
     });
   };
 
+  // changing a filter starts the list again from the first page
+  const withReset = (set: (value: boolean) => void) => (value: boolean) => {
+    set(value);
+    setLimit(PAGE_SIZE);
+  };
+
   const canMerge = selectedIds.size >= 2 && Boolean(keeperId);
 
   const handleMerge = () => {
@@ -70,81 +77,42 @@ const BrandsPage = () => {
 
   return (
     <AdminShell title="Brands" wide>
-      <div className="mb-6">
-        <h1 className="text-lg font-semibold text-foreground">Brands</h1>
-        <p className="mt-1 text-sm text-slate">
-          Manually add a website URL or upload a brand image for anything the automated pass
-          (services/ingest/brand_logos.py) couldn&apos;t verify. Sorted by product count — highest-impact
-          brands first. Select two or more to merge duplicates (e.g. casing/script variants of the same
-          real brand).
+      <div className="mb-5">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-xl font-semibold text-foreground">Brands</h1>
+          <span className="rounded-full bg-ink-2/5 px-2.5 py-0.5 text-xs text-slate">
+            {countQuery.isLoading ? 'counting…' : `${(countQuery.data?.count ?? 0).toLocaleString()} brands`}
+          </span>
+        </div>
+        <p className="mt-1 max-w-2xl text-sm text-slate">
+          Add a website, logo or cover image where the automated pass found none. Most-used brands come first.
+          Select two or more to merge duplicates.
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-4">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
         <input
-          type="text"
+          type="search"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setLimit(PAGE_SIZE);
           }}
           placeholder="Search brands…"
-          className="w-72 rounded-md border border-ink-2/20 bg-surface px-3 py-2 text-sm text-foreground focus:border-teal focus:outline-none"
+          aria-label="Search brands"
+          className="mr-2 w-72 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
-        <label className="flex items-center gap-1.5 text-sm text-slate">
-          <input
-            type="checkbox"
-            checked={flaggedOnly}
-            onChange={(e) => {
-              setFlaggedOnly(e.target.checked);
-              setLimit(PAGE_SIZE);
-            }}
-          />
-          Flagged for review only
-        </label>
-        <label className="flex items-center gap-1.5 text-sm text-slate">
-          <input
-            type="checkbox"
-            checked={missingWebsite}
-            onChange={(e) => {
-              setMissingWebsite(e.target.checked);
-              setLimit(PAGE_SIZE);
-            }}
-          />
-          Missing website
-        </label>
-        <label className="flex items-center gap-1.5 text-sm text-slate">
-          <input
-            type="checkbox"
-            checked={missingLogo}
-            onChange={(e) => {
-              setMissingLogo(e.target.checked);
-              setLimit(PAGE_SIZE);
-            }}
-          />
-          Missing logo
-        </label>
-        <label className="flex items-center gap-1.5 text-sm text-slate">
-          <input
-            type="checkbox"
-            checked={missingImage}
-            onChange={(e) => {
-              setMissingImage(e.target.checked);
-              setLimit(PAGE_SIZE);
-            }}
-          />
-          Missing image
-        </label>
-        <span className="text-sm text-slate">
-          {countQuery.isLoading ? 'counting…' : `${countQuery.data?.count ?? 0} total`}
-        </span>
+        <FilterChip label="Flagged for review" checked={flaggedOnly} onChange={withReset(setFlaggedOnly)} />
+        <FilterChip label="No website" checked={missingWebsite} onChange={withReset(setMissingWebsite)} />
+        <FilterChip label="No logo" checked={missingLogo} onChange={withReset(setMissingLogo)} />
+        <FilterChip label="No image" checked={missingImage} onChange={withReset(setMissingImage)} />
       </div>
 
       {brandsQuery.isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-56 w-full rounded-lg" />
+          <Skeleton className="h-56 w-full rounded-lg" />
+          <Skeleton className="h-56 w-full rounded-lg" />
         </div>
       ) : brandsQuery.data && brandsQuery.data.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 pb-20 sm:grid-cols-2 xl:grid-cols-3">
@@ -158,7 +126,9 @@ const BrandsPage = () => {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-slate">No brands found.</p>
+        <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center text-sm text-slate">
+          No brands match these filters.
+        </div>
       )}
 
       {brandsQuery.data && brandsQuery.data.length >= limit ? (
@@ -170,13 +140,14 @@ const BrandsPage = () => {
       ) : null}
 
       {selectedIds.size >= 2 ? (
-        <div className="fixed inset-x-0 bottom-0 border-t border-ink-2/10 bg-background px-6 py-4 sm:px-10">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
-            <span className="text-sm text-slate">{selectedIds.size} selected</span>
+        <div className="fixed inset-x-0 bottom-4 z-20 flex justify-center px-4 lg:left-56">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-lg">
+            <span className="text-sm font-medium text-foreground">{selectedIds.size} selected</span>
             <select
               value={keeperId ?? ''}
               onChange={(e) => setKeeperId(e.target.value)}
-              className="rounded-md border border-ink-2/20 bg-surface px-2 py-1 text-sm text-foreground"
+              aria-label="Brand to keep"
+              className="rounded-lg border border-line bg-background px-2 py-1.5 text-sm text-foreground"
             >
               {Array.from(selectedIds).map((id) => {
                 const brand = brandsQuery.data?.find((b) => b.id === id);
@@ -187,7 +158,7 @@ const BrandsPage = () => {
                 );
               })}
             </select>
-            <ActionButton variant="approve" onClick={handleMerge} loading={mergeMutation.isPending} disabled={!canMerge}>
+            <ActionButton variant="primary" onClick={handleMerge} loading={mergeMutation.isPending} disabled={!canMerge}>
               Merge selected
             </ActionButton>
             <ActionButton variant="neutral" onClick={() => setSelectedIds(new Set())}>

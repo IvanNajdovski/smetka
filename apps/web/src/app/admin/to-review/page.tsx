@@ -68,13 +68,13 @@ const ToReviewPage = () => {
 
   const pillClass = (active: boolean) =>
     `rounded-full border px-3 py-1 text-sm transition-colors ${
-      active ? 'border-foreground bg-foreground text-background' : 'border-ink-2/15 text-foreground hover:border-ink-2/40'
+      active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
   return (
     <AdminShell title="To review" wide>
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-foreground">To review</h1>
+        <h1 className="text-xl font-semibold text-foreground">To review</h1>
         <p className="mt-1 text-sm text-slate">
           Decisions the pipeline left for a person. Each item disappears once you settle it.
         </p>

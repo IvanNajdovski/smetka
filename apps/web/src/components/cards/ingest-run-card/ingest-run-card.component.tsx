@@ -12,7 +12,7 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
   const idle = run.chains.filter((c) => !isWorkedChain(c));
 
   return (
-    <div className="rounded-lg border border-ink-2/15 p-4">
+    <div className="rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">{INGEST_JOB_LABELS[run.job] ?? run.job}</span>
         <RunStatusBadge status={run.status} />
@@ -40,7 +40,7 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
             </thead>
             <tbody>
               {worked.map((c) => (
-                <tr key={c.chain} className="border-t border-ink-2/10 align-top">
+                <tr key={c.chain} className="border-t border-line align-top">
                   <td className="py-1.5 pr-3">
                     <span className="font-medium text-foreground">{c.chain}</span>
                     {c.asOf && <span className="block text-xs text-slate">as of {c.asOf}</span>}

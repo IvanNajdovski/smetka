@@ -15,7 +15,7 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="rounded-lg border border-ink-2/15 p-4">
+    <div className="rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">
           {run.day}

@@ -14,7 +14,7 @@ import { FormBanner } from '@/components/inputs/form-banner/form-banner.componen
 import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
 import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
-import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IBrandAdminCardProps } from './brand-admin-card.types';
 
@@ -44,12 +44,14 @@ const AssetPicker = ({
   };
 
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded border border-ink-2/10 bg-background">
+    <div className="flex items-center gap-2">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
-          <img src={resolveAssetUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
-        ) : null}
+          <img src={resolveThumbUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
+        ) : (
+          <span aria-hidden className="text-xs text-slate/50">–</span>
+        )}
       </div>
       <input
         ref={fileInputRef}
@@ -62,7 +64,7 @@ const AssetPicker = ({
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={uploading}
-        className="text-[11px] text-teal hover:underline disabled:opacity-50"
+        className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
       >
         {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
       </button>
@@ -97,24 +99,34 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
   const error = updateMutation.error ?? uploadLogoMutation.error ?? uploadImageMutation.error;
   const isDirty = websiteUrl !== (brand.websiteUrl ?? '');
 
+  const missing = [
+    brand.websiteUrl ? null : 'website',
+    brand.logoUrl ? null : 'logo',
+    brand.imageUrl ? null : 'image',
+  ].filter((part): part is string => part !== null);
+
   const handleSaveWebsite = () => {
     updateMutation.mutate({ brandId: brand.id, body: { websiteUrl: websiteUrl.trim() || null } });
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-ink-2/10 bg-surface p-4">
+    <div
+      className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 transition-colors ${
+        selected ? 'border-teal ring-2 ring-teal/20' : 'border-line'
+      }`}
+    >
       <div className="flex items-start gap-2.5">
         <input
           type="checkbox"
           checked={selected}
           onChange={onToggleSelect}
-          className="mt-3.5 shrink-0"
+          className="mt-3.5 shrink-0 accent-teal"
           aria-label={`Select ${brand.canonicalName} for merge`}
         />
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-2/10 bg-background">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
-            <img src={resolveAssetUrl(brand.logoUrl)} alt={brand.canonicalName} className="h-full w-full object-contain" />
+            <img src={resolveThumbUrl(brand.logoUrl)} alt={brand.canonicalName} className="h-full w-full object-contain" />
           ) : (
             <span className="text-sm font-semibold text-ink-2/40">{brand.canonicalName.charAt(0)}</span>
           )}
@@ -123,22 +135,28 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
           <div className="truncate font-medium text-foreground" title={brand.canonicalName}>
             {brand.canonicalName}
           </div>
-          <div className="text-xs text-slate">
-            {brand.productCount} product{brand.productCount === 1 ? '' : 's'}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate">
+            <span>
+              {brand.productCount.toLocaleString()} product{brand.productCount === 1 ? '' : 's'}
+            </span>
+            {missing.length > 0 ? (
+              <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] text-foreground">no {missing.join(', ')}</span>
+            ) : null}
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <input
-          type="text"
+          type="url"
+          aria-label={`${brand.canonicalName} website`}
           value={websiteUrl}
           onChange={(e) => setWebsiteUrl(e.target.value)}
           placeholder="https://brand-website.com"
-          className="w-full min-w-0 flex-1 rounded-md border border-ink-2/20 bg-background px-2 py-1 text-xs text-foreground focus:border-teal focus:outline-none"
+          className="w-full min-w-0 flex-1 rounded-lg border border-line bg-background px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         {isDirty ? (
-          <ActionButton variant="approve" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
+          <ActionButton variant="primary" size="sm" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
             Save
           </ActionButton>
         ) : null}
@@ -167,6 +185,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
       <label className="flex w-fit items-center gap-1.5 text-xs text-slate">
         <input
           type="checkbox"
+          className="accent-teal"
           checked={brand.checkRelatedProducts}
           onChange={(e) => updateMutation.mutate({ brandId: brand.id, body: { checkRelatedProducts: e.target.checked } })}
         />
@@ -175,7 +194,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
 
       {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner> : null}
 
-      <div className="border-t border-ink-2/10 pt-2">
+      <div className="mt-auto border-t border-line pt-2">
         <button
           type="button"
           onClick={() => {

@@ -5,9 +5,10 @@ import { useRef, useState } from 'react';
 import { useUpdateChainMutation, useUploadChainImageMutation, useUploadChainLogoMutation } from '@/api/queries/admin/admin.queries';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
-import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IChainAdminCardProps } from './chain-admin-card.types';
 
@@ -38,12 +39,14 @@ const AssetPicker = ({
   };
 
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded border border-ink-2/10 bg-background">
+    <div className="flex items-center gap-2">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-background">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
-          <img src={resolveAssetUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
-        ) : null}
+          <img src={resolveThumbUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
+        ) : (
+          <span aria-hidden className="text-xs text-slate/50">–</span>
+        )}
       </div>
       <input
         ref={fileInputRef}
@@ -56,7 +59,7 @@ const AssetPicker = ({
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={uploading}
-        className="text-[11px] text-teal hover:underline disabled:opacity-50"
+        className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
       >
         {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
       </button>
@@ -86,12 +89,16 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
   };
 
   return (
-    <div className={`flex flex-col gap-3 rounded-lg border border-ink-2/10 bg-surface p-4 ${chain.enabled ? '' : 'opacity-60'}`}>
+    <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <div className="flex items-start gap-2.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-ink-2/10 bg-background">
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background ${
+            chain.enabled ? '' : 'opacity-50 grayscale'
+          }`}
+        >
           {chain.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
-            <img src={resolveAssetUrl(chain.logoUrl)} alt={chain.name} className="h-full w-full object-contain" />
+            <img src={resolveThumbUrl(chain.logoUrl)} alt={chain.name} className="h-full w-full object-contain" />
           ) : (
             <span className="text-sm font-semibold text-ink-2/40">{chain.name.charAt(0)}</span>
           )}
@@ -100,9 +107,7 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
           <div className="flex items-center gap-2">
             <span className="truncate font-medium text-foreground">{chain.name}</span>
             {!chain.enabled ? (
-              <span className="shrink-0 rounded-full bg-ink-2/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate">
-                Disabled
-              </span>
+              <span className="shrink-0 rounded-full bg-ink-2/10 px-2 py-0.5 text-[11px] text-slate">Hidden</span>
             ) : null}
           </div>
           <div className="text-xs text-slate">{chain.slug}</div>
@@ -111,14 +116,15 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
 
       <div className="flex flex-wrap items-center gap-2">
         <input
-          type="text"
+          type="url"
+          aria-label={`${chain.name} website`}
           value={websiteUrl}
           onChange={(e) => setWebsiteUrl(e.target.value)}
           placeholder="https://chain-website.com"
-          className="w-full min-w-0 flex-1 rounded-md border border-ink-2/20 bg-background px-2 py-1 text-xs text-foreground focus:border-teal focus:outline-none"
+          className="w-full min-w-0 flex-1 rounded-lg border border-line bg-background px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         {isDirty ? (
-          <ActionButton variant="approve" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
+          <ActionButton variant="primary" size="sm" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
             Save
           </ActionButton>
         ) : null}
@@ -141,14 +147,13 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
         />
       </div>
 
-      <label className="flex w-fit items-center gap-1.5 text-xs text-slate">
-        <input
-          type="checkbox"
+      <div className="mt-auto border-t border-line pt-3">
+        <FilterChip
+          label={chain.enabled ? 'Shown in the app' : 'Hidden from the app'}
           checked={chain.enabled}
-          onChange={(e) => updateMutation.mutate({ chainId: chain.id, body: { enabled: e.target.checked } })}
+          onChange={(enabled) => updateMutation.mutate({ chainId: chain.id, body: { enabled } })}
         />
-        Enabled in the application
-      </label>
+      </div>
 
       {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner> : null}
     </div>

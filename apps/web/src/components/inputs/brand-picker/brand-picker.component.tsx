@@ -104,7 +104,7 @@ export const BrandPicker = ({ productId, brandRaw, onResolved, onCancel }: IBran
             value={newBrandName}
             onChange={(e) => setNewBrandName(e.target.value)}
             placeholder="Brand name"
-            className="w-48 rounded-md border border-ink-2/20 bg-background px-2 py-1.5 text-sm text-foreground focus:border-teal focus:outline-none"
+            className="w-48 rounded-lg border border-line bg-background px-2 py-1.5 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
           />
           <ActionButton
             variant="approve"

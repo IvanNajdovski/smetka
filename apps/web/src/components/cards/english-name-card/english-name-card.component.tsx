@@ -31,7 +31,7 @@ export const EnglishNameCard = ({ item, onResolved }: IEnglishNameCardProps) => 
     );
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-4 text-sm">
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm">
       <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
         <dt className="text-slate">Raw</dt>
         <dd className="text-sm text-foreground">

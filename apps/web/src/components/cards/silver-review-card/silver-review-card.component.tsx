@@ -62,7 +62,7 @@ export const SilverReviewCard = ({ product, categories, onReviewed }: ISilverRev
     );
 
   return (
-    <div className="rounded-lg border border-ink-2/10 bg-surface p-4 text-sm">
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm">
       <div className="text-foreground">
         <span className="mr-2 font-mono text-xs uppercase text-slate">{product.chainSlug}</span>
         {product.rawString}
@@ -120,10 +120,10 @@ export const SilverReviewCard = ({ product, categories, onReviewed }: ISilverRev
               title={option.hint}
               onClick={() => setSaleType(option.value)}
               disabled={saleTypeMutation.isPending}
-              className={`rounded-md border px-2 py-0.5 ${
+              className={`rounded-lg border px-2 py-0.5 ${
                 current.saleType === option.value
                   ? 'border-teal/40 bg-teal/10 text-teal'
-                  : 'border-ink-2/15 text-slate hover:border-ink-2/40 hover:text-foreground'
+                  : 'border-line text-slate hover:border-ink-2/40 hover:text-foreground'
               }`}
             >
               {option.label}

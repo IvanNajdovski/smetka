@@ -19,7 +19,7 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
 
   const pillClass = (active: boolean) =>
     `rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
-      active ? 'border-foreground bg-foreground text-background' : 'border-ink-2/15 text-foreground hover:border-ink-2/40'
+      active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
   return (
@@ -56,7 +56,7 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
             </thead>
             <tbody>
               {data.map((r) => (
-                <tr key={r.silverProductId} className="border-t border-ink-2/10 align-top">
+                <tr key={r.silverProductId} className="border-t border-line align-top">
                   <td className="py-1.5 pr-3 text-foreground">
                     {r.goldName}
                     <span className="block text-xs text-slate">

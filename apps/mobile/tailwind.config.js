@@ -17,6 +17,16 @@ module.exports = {
         amber: 'var(--amber)',
         danger: 'var(--danger)',
         surface: 'var(--surface)',
+        line: 'var(--line)',
+        'teal-soft': 'var(--teal-soft)',
+        'amber-soft': 'var(--amber-soft)',
+        'danger-soft': 'var(--danger-soft)',
+      },
+      // same two corner sizes as apps/web's globals.css (--radius-card,
+      // --radius-control); chips and badges are rounded-full
+      borderRadius: {
+        card: '14px',
+        control: '10px',
       },
     },
   },

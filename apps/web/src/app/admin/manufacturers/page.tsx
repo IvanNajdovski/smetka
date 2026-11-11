@@ -31,7 +31,7 @@ const ManufacturersPage = () => {
   return (
     <AdminShell title="Manufacturers" wide>
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-foreground">Manufacturers</h1>
+        <h1 className="text-xl font-semibold text-foreground">Manufacturers</h1>
         <p className="mt-1 text-sm text-slate">
           The companies behind brands — Pomurske mlekarne makes Livada, Podravka makes Lino and Vegeta. Link a
           brand to its maker with “Made by” on the Brands page; the brand itself stays what shoppers see on the pack.
@@ -48,7 +48,7 @@ const ManufacturersPage = () => {
             setLimit(PAGE_SIZE);
           }}
           placeholder="Search manufacturers…"
-          className="w-72 rounded-md border border-ink-2/20 bg-surface px-3 py-2 text-sm text-foreground focus:border-teal focus:outline-none"
+          className="w-72 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
         />
         <div className="flex items-center gap-2">
           <input
@@ -60,7 +60,7 @@ const ManufacturersPage = () => {
               if (e.key === 'Enter') handleCreate();
             }}
             placeholder="New manufacturer name"
-            className="w-60 rounded-md border border-ink-2/20 bg-surface px-3 py-2 text-sm text-foreground focus:border-teal focus:outline-none"
+            className="w-60 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
           />
           <ActionButton variant="approve" onClick={handleCreate} disabled={!newName.trim()} loading={createMutation.isPending}>
             Add
