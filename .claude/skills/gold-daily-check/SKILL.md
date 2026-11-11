@@ -5,7 +5,7 @@ description: Check how the unattended daily gold run and quality report went, an
 
 # Daily gold check
 
-`run_gold_daily.sh` runs from cron at 09:07 with no session. Read its output
+`run_gold_daily.sh` runs from the API scheduler when the 11:00 import ends (14:00 at the latest), with no session. Read its output
 cheaply:
 
 1. `tail -n 60 data/logs/gold_daily_$(date +%Y%m%d).log`: did sync finish or

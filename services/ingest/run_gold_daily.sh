@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Daily gold pipeline without a Claude session. Run from
-# services/api's scheduler at 09:07, after Gemini's free quota resets at 09:00:
+# services/api's scheduler when the 11:00 import ends (14:00 at the latest):
 #   1. sync: match unmatched silver rows into gold. It stops itself on quota
 #      429s and never blind-creates after an abort.
 #   2. multi-chain-merge (gold products whose chain sets don't overlap,

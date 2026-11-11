@@ -25,7 +25,8 @@ unlinked and gold never sees it. This step:
      what needs a person (no brand, no category, an English name to review,
      listings still without silver).
 
-Tomorrow's 09:07 gold job (run_gold_daily.sh) matches the new silver rows
+The gold job (run_gold_daily.sh) starts when run_daily.py ends and matches
+the new silver rows
 into gold. A renamed listing arrives as a new one; gold sync attaches it to
 the existing product. A listing that disappears is never deleted (KAM lists
 only what's in stock). Volume is small (tens a day), so free providers do.
@@ -44,7 +45,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 # gemini-3.5-flash-lite: its own free quota, apart from the 3.1 model the
-# 09:07 gold job spends (OpenRouter's free nemotron-3-super was withdrawn
+# daily gold job spends (OpenRouter's free nemotron-3-super was withdrawn
 # 2026-11; its successor took ~1 min a row)
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 os.environ.setdefault("LLM_MATCH_GEMINI_MODEL", GEMINI_MODEL)
