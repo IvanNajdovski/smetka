@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Daily gold pipeline without a Claude session. Run from
-# services/api's scheduler when the 11:00 import ends (14:00 at the latest):
-#   1. sync: match unmatched silver rows into gold. It stops itself on quota
+# services/api's scheduler once every chain is in for the day (day_complete.py;
+# 17:00 at the latest). Each chain already had its own gold sync right after
+# its parse (chain_pipeline.py); this run does the passes across chains.
+# It holds data/logs/gold.lock for the whole run, so a per-chain sync never
+# writes gold beside it (that sync skips while the lock is held).
+#   1. sync: match unmatched silver rows into gold (what the per-chain syncs
+#      left: skipped, quota, held chains). It stops itself on quota
 #      429s and never blind-creates after an abort.
 #   2. multi-chain-merge (gold products whose chain sets don't overlap,
 #      single-chain ones included, branded and unbranded), only when sync
@@ -22,6 +27,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOG="$ROOT/data/logs/gold_daily_$(date +%Y%m%d).log"
 mkdir -p "$ROOT/data/logs"
 cd "$ROOT/services/ingest" || exit 1
+# wait for a per-chain sync that is writing gold right now (minutes)
+exec 9>"$ROOT/data/logs/gold.lock"
+flock 9
 
 {
   echo "=== gold daily $(date -Is)"

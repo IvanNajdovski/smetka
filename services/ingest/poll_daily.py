@@ -7,9 +7,9 @@
 
 For each chain: probe it (freshness.py); if its stamp is from today and
 newer than the one already ingested today, archive that chain, reseed
-stores, parse it for today and remember the stamp. A chain that publishes
-again later the same day is ingested again, except ONCE_A_DAY chains. New listings get silver at the
-end if anything was ingested. Chains without a probe still go through
+stores, parse it for today and remember the stamp, then silver for its new
+listings and its gold sync (chain_pipeline.py). A chain that publishes
+again later the same day is ingested again, except ONCE_A_DAY chains. Chains without a probe still go through
 run_daily.py (which skips the probed ones).
 
 From DEADLINE_HOUR on, a chain not ingested yet today is ingested whatever
@@ -24,8 +24,8 @@ from datetime import datetime
 from pathlib import Path
 
 import archiver
+import chain_pipeline
 import freshness
-import new_listings
 import parse
 import run_log
 import seed_stores
@@ -86,8 +86,8 @@ def main(chains: list[str] | None = None, silver: bool = True) -> None:
             continue
         state[slug] = r["as_of"]
         state_path.write_text(json.dumps(state, indent=1))  # after each chain: a crash keeps what's done
-    if silver:
-        new_listings.run(today)
+        # silver for its new listings and its gold sync, before the next chain
+        chain_pipeline.after_parse(slug, today, silver)
 
 
 if __name__ == "__main__":

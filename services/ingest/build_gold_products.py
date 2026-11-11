@@ -145,7 +145,8 @@ class Block:
 GOLD_HOLD_CHAINS: frozenset[str] = frozenset({"viola"})
 
 
-def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None) -> list[SilverItem]:
+def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None,
+                              chains: list[str] | None = None) -> list[SilverItem]:
     """Candidates for sync(): silver rows with a category, not yet in gold,
     not in an out-of-scope department (those stop at silver), not from a
     chain in GOLD_HOLD_CHAINS and with at least one price (gifts and
@@ -172,6 +173,9 @@ def unmatched_silver_products(conn, like: str | None = None, limit: int | None =
     if like:
         sql += " and sp.raw_string ilike %s"
         params.append(f"%{like}%")
+    if chains:
+        sql += " and ch.slug = any(%s)"
+        params.append(list(chains))
     sql += " order by sp.category_id, sp.unit_type, sp.package_size, sp.size_value nulls last"
     if limit:
         sql += " limit %s"
@@ -355,7 +359,8 @@ unbranded listing is NOT the same product as a branded one.
 - Each listing shows its CHAIN in brackets. A chain lists a given product \
 once, so two listings from the SAME chain are almost always different \
 products (different variants) — only cluster them together when the text \
-is the same apart from promo words like АКЦИЈА, ГРАТИС or (КРАТОК РОК).
+is the same apart from promo words like АКЦИЈА, ГРАТИС or (КРАТОК РОК), \
+or a leading expiry note like "ROK 12.2026" (Zegin's short-dated stock).
 - If EXISTING GOLD PRODUCTS are given, reuse an existing one's id for a \
 cluster that is the same real product instead of describing it again — set \
 existing_gold_product_id to that id. Otherwise set it to null.
@@ -638,7 +643,7 @@ _CHAIN_NAME: dict[str, str] = {}
 # lists a product once, so two rows from the SAME chain in one gold product
 # are almost always variants (Nivea's six scents, Pelisterka sparkling and
 # still) — allowed only when the text matches apart from promo words.
-_PROMO_WORDS = re.compile(r"\(?\s*КРАТОК\s+РОК\s*\)?|АКЦИЈА|AKCIJA|ГРАТИС|GRATIS|ПОПУСТ|\(.*?\)", re.I)
+_PROMO_WORDS = re.compile(r"^\s*ROK\s+(?:\d{2}\.\d{4}\s+)?|\(?\s*КРАТОК\s+РОК\s*\)?|АКЦИЈА|AKCIJA|ГРАТИС|GRATIS|ПОПУСТ|\(.*?\)", re.I)
 
 
 _DIMENSION_X = re.compile(r"(\d)\s*[xXхХ*Џџ]\s*(\d)")
@@ -1095,14 +1100,16 @@ def drop_foreign_store_brands(conn) -> int:
     return n
 
 
-def sync(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False) -> None:
+def sync(provider: str, like: str | None = None, limit: int | None = None, dry_run: bool = False,
+         chains: list[str] | None = None) -> None:
     caller = _LOCAL_PROVIDERS[provider]
     with db.connect() as conn:
         if not dry_run and (n := drop_foreign_store_brands(conn)):
             print(f"cleared a store brand from {n} other-chain listing(s)")
         load_brand_families(conn)
-        items = unmatched_silver_products(conn, like, limit)
-        print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched")
+        items = unmatched_silver_products(conn, like, limit, chains)
+        print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched"
+              + (f" ({', '.join(chains)})" if chains else ""))
         if not items:
             return
 
@@ -1878,6 +1885,7 @@ if __name__ == "__main__":
     p_sync.add_argument("--like", help="only rows whose raw_string matches this (ILIKE)")
     p_sync.add_argument("--limit", type=int, help="only process this many rows")
     p_sync.add_argument("--dry-run", action="store_true")
+    p_sync.add_argument("--chains", help="only these chains' rows, comma-separated (chain_pipeline.py's per-chain sync)")
 
     p_merge = sub.add_parser("cross-chain-merge", help="retroactively merge single-chain gold products discovered separately")
     p_merge.add_argument("--provider", choices=sorted(_LOCAL_PROVIDERS), default="gemini")
@@ -1908,7 +1916,8 @@ if __name__ == "__main__":
     import run_log  # a run by hand gets a gold run of its own (the Runs page)
 
     writes = not getattr(args, "dry_run", False) and (args.command != "recheck-merges" or args.apply)
-    with run_log.manual_run("gold", enabled=writes):
+    sync_chains = [c.strip() for c in args.chains.split(",")] if getattr(args, "chains", None) else None
+    with run_log.manual_run("gold", enabled=writes, source="chain_sync" if sync_chains else "manual"):
         if args.command == "fill-english":
             fill_gold_english_cli(args.dry_run)
         elif args.command == "recheck-merges":
@@ -1916,6 +1925,6 @@ if __name__ == "__main__":
         elif args.command == "multi-chain-merge":
             multi_chain_merge(args.provider, args.like, args.limit, args.dry_run, args.recheck)
         elif args.command == "sync":
-            sync(args.provider, args.like, args.limit, args.dry_run)
+            sync(args.provider, args.like, args.limit, args.dry_run, sync_chains)
         elif args.command == "cross-chain-merge":
             cross_chain_merge(args.provider, args.like, args.dry_run, args.brand_only, args.recheck)

@@ -22,6 +22,7 @@ export const GoldRunCard = ({ run }: IGoldRunCardProps) => {
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">Gold</span>
         {run.source === PipelineRunSourceEnum.Manual && <span className="text-xs text-slate">manual run</span>}
+        {run.source === PipelineRunSourceEnum.ChainSync && <span className="text-xs text-slate">one chain&apos;s sync</span>}
         <RunStatusBadge status={run.status} />
         <span className="text-sm text-slate">
           started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}

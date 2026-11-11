@@ -31,7 +31,7 @@ def poll(monkeypatch, tmp_path):
         monkeypatch.setattr(poll_daily.seed_stores, "run", lambda chains: None)
         monkeypatch.setattr(poll_daily.archiver, "run", lambda chains: ingested.extend(chains))
         monkeypatch.setattr(poll_daily.parse, "run", lambda *a: None)
-        monkeypatch.setattr(poll_daily.new_listings, "run", lambda day: None)
+        monkeypatch.setattr(poll_daily.chain_pipeline, "after_parse", lambda chain, day, silver: None)
         path = tmp_path / "poll_state_20261104.json"
         path.unlink(missing_ok=True)
         if state:
