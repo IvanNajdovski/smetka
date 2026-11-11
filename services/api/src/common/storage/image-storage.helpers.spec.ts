@@ -1,0 +1,53 @@
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import sharp from 'sharp';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { removeOtherVersions, saveResizedImage, saveSanitizedSvg } from './image-storage.helpers.js';
+
+const png = (color: string) =>
+  sharp({ create: { width: 600, height: 400, channels: 3, background: color } }).png().toBuffer();
+
+describe('image storage', () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'smetka-uploads-'));
+  });
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('names a raster upload by its content, with the thumbnail beside it', async () => {
+    const stored = await saveResizedImage(await png('#ff0000'), dir, 'b1-logo', 512, 128);
+    expect(stored.filename).toMatch(/^b1-logo-[0-9a-f]{10}\.webp$/);
+    expect(stored.files).toEqual([stored.filename, stored.filename.replace(/\.webp$/, '-thumb.webp')]);
+    expect((await readdir(dir)).sort()).toEqual([...stored.files].sort());
+  });
+
+  it('gives the same picture the same name and a different one a new name', async () => {
+    const a = await saveResizedImage(await png('#ff0000'), dir, 'b1-logo', 512);
+    const again = await saveResizedImage(await png('#ff0000'), dir, 'b1-logo', 512);
+    const b = await saveResizedImage(await png('#0000ff'), dir, 'b1-logo', 512);
+    expect(again.filename).toBe(a.filename);
+    expect(b.filename).not.toBe(a.filename);
+  });
+
+  it('fingerprints a sanitized SVG too', async () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>');
+    const stored = await saveSanitizedSvg(svg, dir, 'b1-logo');
+    expect(stored.filename).toMatch(/^b1-logo-[0-9a-f]{10}\.svg$/);
+    expect(stored.files).toEqual([stored.filename]);
+  });
+
+  it('removes older versions of that file only, legacy names included', async () => {
+    for (const name of ['b1-logo.webp', 'b1-logo-thumb.webp', 'b1-logo-0123456789.svg', 'b1-image.webp', 'b10-logo.webp']) {
+      await writeFile(join(dir, name), 'x');
+    }
+    const stored = await saveResizedImage(await png('#00ff00'), dir, 'b1-logo', 512, 128);
+    const removed = await removeOtherVersions(dir, 'b1-logo', stored.files);
+    expect(removed.sort()).toEqual(['b1-logo-0123456789.svg', 'b1-logo-thumb.webp', 'b1-logo.webp']);
+    expect((await readdir(dir)).sort()).toEqual(['b1-image.webp', 'b10-logo.webp', ...stored.files].sort());
+  });
+});

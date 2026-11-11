@@ -5,7 +5,13 @@ import type { FastifyRequest } from 'fastify';
 
 import { updateChainSchema } from '@smetka/validation';
 import type { TUpdateChainInput } from '@smetka/validation';
-import { ALLOWED_IMAGE_MIME_TYPES, saveResizedImage, saveSanitizedSvg } from '../../common/storage/image-storage.helpers.js';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  removeOtherVersions,
+  saveResizedImage,
+  saveSanitizedSvg,
+} from '../../common/storage/image-storage.helpers.js';
+import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
@@ -14,6 +20,9 @@ import { ChainsAdminService } from './chains-admin.service.js';
 // same repo-root data/ convention as catalog-admin's brand uploads.
 const UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'chains');
 const MAX_DIMENSION_PX = { logo: 512, image: 1600 } as const;
+// the small copy saved beside each raster upload (`<name>-thumb.webp`),
+// for lists; SVGs scale on their own and get none.
+const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
 
 @Controller('admin/chains')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -53,10 +62,14 @@ export class ChainsAdminController {
       throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
     }
     const buffer = await file.toBuffer();
-    const filename =
+    const stored =
       file.mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
-        : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind]);
-    return this.chainsAdminService.updateAsset(id, field, `/uploads/chains/${filename}`);
+        : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
+    await mirrorToR2('chains', UPLOADS_DIR, stored.files);
+    const updated = await this.chainsAdminService.updateAsset(id, field, `/uploads/chains/${stored.filename}`);
+    // the old version goes only once nothing points at it any more
+    await deleteFromR2('chains', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));
+    return updated;
   }
 }
