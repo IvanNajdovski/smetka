@@ -374,7 +374,25 @@ _PACK_AFTER_RE = re.compile(
     re.IGNORECASE)
 
 
+# a spirit's age is not grams: "ХАЈЛАНД ПАРК 15Г ВИСКИ 0.7Л" is 15 years, and
+# beside a bottle size no other grams are its size ("ЏОНИ ВОКЕР ... 200Г. 0.7Л")
+_SPIRITS_RE = re.compile(
+    r"(?<!\w)(?:ВИСКИ|VISKI|WHISKY|WHISKEY|ВОТКА|VODKA|ЏИН|D[ZŽ]IN|GIN|РУМ|RUM|КОЊАК|KONJAK|COGNAC|БРЕНДИ|BRANDY|"
+    r"ТЕКИЛА|TEKILA|TEQUILA|ЛИКЕР|LIKER|РАКИЈА|RAKIJA|ЛОЗА|LOZA|"
+    # brands Ramstore lists without the word ("ЧИВАС РЕГАЛ 12 Г 0,7Л"), or an abv
+    r"ЧИВАС|CHIVAS|БАЛАНТАЈН\w*|BALLANTINE\w*|ХАВАНА|HAVANA|ГЛЕН\w+|GLEN\w+|ЏЕМСОН|JAMESON|МАКАЛАН|MACALLAN|"
+    r"ЏОНИ|JOHNNIE|ТАЛАМОР|TULLAMORE|БУШМИЛС|BUSHMILLS|[34]\d(?:[.,]\d)?\s?%)(?!\w)", re.IGNORECASE)
+_BOTTLE_LITRES_RE = re.compile(r"(?<![\w.,])\d?[.,]?\d+\s?(?:Л|L|ЛИТ|ЛТ)\.?(?!\w)", re.IGNORECASE)
+_SPIRIT_GRAMS_RE = re.compile(r"(?<![\w.,])\d+\s?(?:Г|G|ГОД|GOD)\.?(?!\w)", re.IGNORECASE)
+# hours of protection on a deodorant or cream: "ROLL-ON 96H 50ML" is one
+# 50 ml roll-on, not 96 of them (Spar's "6H0.5L" for 6 x 0.5 l is untouched)
+_HOURS_RE = re.compile(r"(?<![\w.,])(?:24|48|72|96|120)\s?(?:H|Ч|ЧАСА|HRS?)(?!\w)", re.IGNORECASE)
+
+
 def _not_sizes(raw_string: str) -> str:
+    if _SPIRITS_RE.search(raw_string) and _BOTTLE_LITRES_RE.search(raw_string):
+        raw_string = _SPIRIT_GRAMS_RE.sub(" ", raw_string)
+    raw_string = _HOURS_RE.sub(" ", raw_string)
     if _BRANDY_RE.search(raw_string):
         raw_string = _STAR_RATING_RE.sub("", raw_string)
     if _N_IN_ONE_GOODS_RE.search(raw_string):
@@ -384,8 +402,45 @@ def _not_sizes(raw_string: str) -> str:
     return raw_string
 
 
+# Waste, freezer and food bags are counted, never measured (user decision
+# 2026-11-12): "KESE ZA \\UBRE 35L 30/1" is 30 bags; the litres, the kg a
+# freezer bag holds, its cm dimensions and microns stay in the name as the
+# variant. With no count printed the volume stays the size: a NULL size
+# would switch off gold's size guard and merge a 35 l bag with a 120 l one.
+_BAG_RE = re.compile(r"(?<!\w)(?:ВРЕЌ\w*|ВРЕК\w*|[КЌ]ЕС[ЕИА]|КЕИ|KES[EIA]|VRE[\]ĆC]\w*)(?!\w)", re.IGNORECASE)  # Ramstore's "КЕИ", "ЌЕСИ"
+_BAG_USE_RE = re.compile(  # what the bag is for; not "ЗАМРЗНАТ" (frozen food sold in a КЕСА)
+    r"(?:ОТПАД|ОДПАД|ФРИЖИДЕР|ЛЕНТА|LENTA|ЃУБРЕ|ГУБРЕ|\\UBRE|ĐUBRE|DJUBRE|OTPAD|СМЕТ|ЗАМРЗНУВ\w*|ZAMRZNUV\w*|(?:ЗА|ZA)\s+(?:ХРАНА|HRANA))",
+    re.IGNORECASE)
+_BAG_LITRES = r"\d+(?:[.,]\d+)?\s?(?:ЛИТ|ЛТ|Л|L)\.?"
+# the count beside the litres: "35Л/15", "60Л/15К.", "120Л.10 ПАРЧИЊА", "120л/8/25" (8 bags),
+# "30*35L" and "35/35L" (30 and 35 bags)
+_BAG_COUNT_AFTER_RE = re.compile(rf"({_BAG_LITRES})(?:\s?/\s?|(?<=\.))(\d{{1,3}})(?!\d)", re.IGNORECASE)
+_BAG_COUNT_BEFORE_RE = re.compile(rf"(?<![\d.,])(\d{{1,3}})\s?[*/]\s?(?={_BAG_LITRES}(?!\w))", re.IGNORECASE)
+_BAG_COUNT_WORD_RE = re.compile(
+    r"(?<![\w.,])(\d{1,3})\s?(?:ПАРЧ\w*|ПАЧИЊ\w*|ПАР|PAR|PAK|PCS|ПЦС|КОМ|KOM|К)\.?(?![^\W\d_])", re.IGNORECASE)
+_BAG_MEASURE_RE = re.compile(
+    rf"{_BAG_LITRES}(?!\w)|\d+(?:[.,]\d+)?\s?(?:КГ|KG|МИК(?:РОН\w*)?|MIK(?:RON\w*)?)\.?(?!\w)"
+    r"|(?<![\d.,])[2-9]\d{1,2}\s?[xXхХ*]\s?[2-9]\d{1,2}(?![\d.,])\.?(?:\s?(?:СМ|CM|ЦМ|SM)(?!\w))?|\d+/\d+/\d+",
+    re.IGNORECASE)
+
+
+def _bag_count(raw_string: str) -> "ParsedSize | None":
+    rest = _BAG_COUNT_AFTER_RE.sub(r"\1 \2 ПАР ", raw_string)
+    rest = _BAG_COUNT_BEFORE_RE.sub(r"\1 ПАР ", rest)
+    rest = _BAG_COUNT_WORD_RE.sub(r"\1 ПАР ", rest)
+    rest = _BAG_MEASURE_RE.sub(" ", rest)
+    rest = re.sub(r"(?<!\w)(?:СМ|CM|ЦМ|SM)(?!\w)", " ", rest, flags=re.IGNORECASE)
+    size = _parse_size(rest)
+    if not size or size.unit != "count":
+        return None
+    return ParsedSize(value=size.value * (size.package_count or 1), unit="count", unit_type="count")
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
     raw_string = _not_sizes(raw_string)
+    if _BAG_RE.search(raw_string) and _BAG_USE_RE.search(raw_string):
+        if size := _bag_count(raw_string):
+            return size
     size = _pack_after(_parse_size(raw_string), raw_string)
     return _checked_size(size, raw_string)
 
@@ -466,6 +521,8 @@ _DIAPER_WORD_RE_EN = re.compile(r"(?<!\w)DIAPERS(?!\w)", re.IGNORECASE)
 
 def _is_diaper(raw_string: str) -> bool:
     return bool(_DIAPER_WORD_RE.search(raw_string) or _DIAPER_WORD_RE_EN.search(raw_string)
+                # "PAM.1 NEW BORN PREM.2-5 kg /50": a diaper brand beside a weight class
+                or (_DIAPER_BRAND_RE.search(raw_string) and _WEIGHT_CLASS_RE.search(raw_string))
                 or (_DIAPER_WEIGHT_CLASS_RE.search(raw_string) and _WEIGHT_CLASS_RE.search(raw_string))
                 or (_DIAPER_BRAND_RE.search(raw_string) and _DIAPER_LINE_RE.search(raw_string)
                     and not _NOT_DIAPER_RE.search(raw_string)))

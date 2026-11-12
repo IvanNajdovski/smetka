@@ -237,7 +237,7 @@ def test_ocr_fix_leaves_other_text(raw):
     ("BRISAЧI PERFEKS 1/1 3sl 150L", 1.0, "count"),
     # real: bags, boxes and freezers over 100 l, and litres glued to a model code
     ("ВРЕЌИ ЗА ЃУБРЕ 250Л 90Х125", 250000.0, "ml"),
-    ("KESE ZA \\UBRE 120L GIGA 10/1", 120000.0, "ml"),
+    ("KESE ZA \\UBRE 120L GIGA 10/1", 10.0, "count"),  # a bag pack is counted (2026-11-12)
     ("КУТИЈА ЗА СКЛАДИРАЊЕ 280Л 118*45*56ЦМ", 280000.0, "ml"),
     ("ГОРЕЊЕ ЗАМРЗНУВАЧ 142 Л + ПОДАРОК ПРАВОСМУКАЛКА", 142000.0, "ml"),
     ("САКСИЈА ЗА ЦВЕЌЕ ПВЦ 15.3л-345 89678", 15300.0, "ml"),
@@ -546,3 +546,58 @@ def test_not_sizes_and_pack_after(raw, expected):
 
 def test_pack_after_needs_a_weight_or_volume():
     assert parse_size("ДЕФЕНДИЛ П4Х Д3 капсули x 30").package_count is None
+
+
+@pytest.mark.parametrize("raw, expected", [
+    # a diaper brand beside a weight class is a diaper, counted (read 1000 g)
+    ("PAM.1 NEW BORN PREM.2-5 kg /50", (50.0, "count", None)),
+    ("PAM.2 PREM.3-6 kg / 23 SMP (*ST2)", (23.0, "count", None)),
+    # a spirit's age is not grams
+    ("ХАЈЛАНД ПАРК 15Г ВИСКИ 0.7Л", (700.0, "ml", None)),
+    ("ВИСКИ ЏОНИ ВОКЕР БЛЕК ЛЕЈБЛ 200Г. 0.7Л", (700.0, "ml", None)),
+    ("РУМ ХАВАНА КЛУБ АЊЕХО 7Г 0.7Л", (700.0, "ml", None)),
+    # hours of protection are not a pack; Spar's "6H0.5L" still is
+    ("VICHY DEO CLINICAL CONTROL ROLL-ON 96H 50ML", (50.0, "ml", None)),
+    ("PIVO SKOPSKO 6H0.5L LIMENKA 6/1", (500.0, "ml", 6)),
+])
+def test_diaper_brand_spirit_age_and_hours(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected
+
+
+@pytest.mark.parametrize("raw, count", [
+    # bags are counted (user decision 2026-11-12); litres, kg, cm, microns are the variant
+    ("KESE ZA \\UBRE FINO 35L 30/1 CRNI", 30),
+    ("KESE ZA \\UBRE 60L GIGA 10/1", 10),
+    ("ВРЕЌИ ЗА ОТПАД ВЕРО 10/1 120ЛИТ. 70 Х 110 СМ,", 10),
+    ("ВРЕЌИ ЗА ОТПАД ПАКЛАН ПРЕМИУМ 35 ЛИТ.Х 15 ПАР", 15),
+    ("КЕСЕ ЗАМРЗНУВАЧ 2кг 1/33 18мик 1424", 33),
+    ("KESE ZA ZAMRZNUVAЧ FINO 3L 50/1 25*35.", 50),
+    ("KESE ZA \\UBRE SVIRL 70L 8/1 70/8/20", 8),
+    ("ФИНО ГРИН ЛАЈФ КЕСИ ЗА ЃУБРЕ КЛАСИК 35Л/15", 15),
+    ("ВРЕЌИ ЗА ОТПАД СО ВРВКА 60Л/15К. АЛУФИКС", 15),
+    ("ВРЕЌИ ЗА СМЕТ 120Л.10 ПАРЧИЊА", 10),
+    ("СВИРЛ ВРЕЌИ ЗА ОТПАД ВРВКА БЕЛА 60 ЛИТ.8", 8),
+    ("ВРЕЌИ ЗА ОТПАД 35л. 26парч. ВИ-ГО", 26),
+    ("ЛИВРОЛА КЕСИ ЗА ЗАМРЗНУВАЊЕ 3л 30к", 30),
+    ("ФОЛИСТАР ВРЕКИ ЗА ОТПАД СО РАЧКИ ВО БОЈА 10Л/40ПЦС", 40),
+    ("VRE]I ZA OTPAD ALUFIKS 60L 20pak", 20),
+    ("VRE]I ZA OTPAD 53*60SM 30*35L", 30),
+    ("КЕСИ ЗА ОТПАДОЦИ 3х15пар", 45),
+    ("ВРЕЌИ ЗА ОТПАД ДИМ 50Х60 40Л 10/1 ЕКСТА ЈАКИ", 10),
+])
+def test_bags_are_counted(raw, count):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == (float(count), "count", None)
+
+
+@pytest.mark.parametrize("raw, expected", [
+    # no count printed: the volume stays, so gold keeps 35 l and 120 l apart
+    ("ВРЕЌИ ЗА СМЕТ 150Л.", (150000.0, "ml", None)),
+    # frozen food sold in a bag is not a bag
+    ("ПИЛЕШКО ФИЛЕ ЦЕКИН 1кг КЕСЕ ЗАМРЗНАТО", (1000.0, "g", None)),
+    ("ХРАНА ЗА МАЧКИ ШЕБА ЛОСОС ВО СОС 85Г КЕСА ПЕГАСУС", (85.0, "g", None)),
+])
+def test_bags_without_a_count_and_not_bags(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected

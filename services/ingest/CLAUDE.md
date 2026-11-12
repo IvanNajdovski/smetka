@@ -567,7 +567,14 @@ and `build_catalog.build_canonical_name()`.
   ("3ВО1") text can't tell a box from a sachet: Jacobs "24/1" and Zito's
   "КУТИЈА 28*16.5гр" sell at 15-23 den (one sachet), Stokomak's "24/1" and
   Spar's "28*8gr KUTIJA" at 169-462 den (a real box). The parser keeps the
-  pack and the single-sachet rows are fixed by hand from the price. A "400Л" shower gel or "200Л" fairy lights get no size,
+  pack and the single-sachet rows are fixed by hand from the price. Waste,
+  freezer and food bags are counted (user decision): "35L 30/1", "35Л/15",
+  "60Л/15К.", "26парч." are 30, 15, 15, 26 bags; litres, kg, cm and microns
+  stay in the name (`_bag_count()`). With no count printed the volume stays,
+  since a NULL size would let gold merge a 35 l bag with a 120 l one. A
+  spirit's "15Г" beside a litre size is its age, "96H" on a deodorant hours,
+  and a diaper brand beside a weight class ("PAM.1 ... 2-5 kg /50") a diaper
+  count. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
