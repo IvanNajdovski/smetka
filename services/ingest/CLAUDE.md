@@ -555,7 +555,13 @@ and `build_catalog.build_canonical_name()`.
   (capsule boxes keep it). "1/N" is N pieces except on `_FRACTION_GOODS_RE`
   (pie slices, a cheese-wheel cut "ПАРМЕЗАН 1/8", a 3-in-1 cable): then no
   size at all. The 1 of "20/1 Г.Г." or "76/1 ПАР" is not 1 g / 1 piece; on
-  eggs L/M/XL is the size class, never litres. A "400Л" shower gel or "200Л" fairy lights get no size,
+  eggs L/M/XL is the size class, never litres. `_not_sizes()` strips text
+  that only looks like a size before parsing: a brandy's stars ("METAXA 5*"),
+  "2/1"/"3/1" on shampoos and micellar water (2-in-1, not a pack), and a
+  needle's gauge ("23G" beside ИГЛА is not 23 g). `_pack_after()` reads
+  "SIZE x N" as a pack of N for grams and ml only ("15ml x 10"; "капсули x 30"
+  stays a count). Buns, flatbreads, doughnuts, muffins and eclairs print the
+  pack total too (`_TOTAL_WEIGHT_GOODS_RE`). A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 

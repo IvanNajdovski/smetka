@@ -527,3 +527,22 @@ def test_weight_beside_pack_count(raw, expected):
 def test_one_of_pack_count_is_not_a_size(raw, expected):
     p = parse_size(raw)
     assert (p.value, p.unit, p.package_count) == expected
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("БРЕНДИ МЕТАКСА 5* 700МЛ", (700.0, "ml", None)),        # star rating
+    ("ИПЕК ШАМПОН КОЛОР 2/1 600МЛ", (600.0, "ml", None)),     # 2-in-1
+    ("EUCERIN 63997 Micelarna voda 3/1 200ml", (200.0, "ml", None)),
+    ("IGLA 22G (1 1/2'') x 0,70x40mm /100", (100.0, "count", None)),  # gauge
+    ("ЏЕК ДАНИЕЛС 0,5Л Х 2 ТВИН БОКС", (500.0, "ml", 2)),     # pack after the size
+    ("ПАЛОМИТАС ПУКАНКИ ЗА МИКРОБРА. СОЛЕНИ 100ГР*3", (100.0, "g", 3)),
+    ("ЖИТО ЛУКС ЗЕМИЧКИ ЗА БУРГЕР 4/1 320Г", (80.0, "g", 4)),  # buns print the total
+    ("УНИ ЛУКС ЛАЈБИЦИ 6/1 300Г", (50.0, "g", 6)),
+])
+def test_not_sizes_and_pack_after(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected
+
+
+def test_pack_after_needs_a_weight_or_volume():
+    assert parse_size("ДЕФЕНДИЛ П4Х Д3 капсули x 30").package_count is None

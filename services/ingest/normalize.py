@@ -358,8 +358,50 @@ def _implausible(size: ParsedSize | None, raw_string: str) -> bool:
         size.value > _MAX_VOLUME_ML or not _LARGE_CONTAINER_RE.search(raw_string)))
 
 
+# Not sizes or packs (2026-11-12 review of names): a brandy's star rating
+# ("МЕТАКСА 5* 700МЛ" is one bottle), "2/1"/"3/1" on a shampoo or micellar
+# water (2-in-1, 3-in-1: "ИПЕК ШАМПОН 2/1 600МЛ" is 125 ден), a needle's gauge
+# ("IGLA 22G ... /100" is 100 needles, not 22 g)
+_STAR_RATING_RE = re.compile(r"(?<=\d)\*(?=\s)")
+_BRANDY_RE = re.compile(r"(?<!\w)(?:МЕТАКСА|METAXA|БРЕНДИ|BRANDY|КОЊАК|KONJAK)(?!\w)", re.IGNORECASE)
+_N_IN_ONE_RE = re.compile(r"(?<![\d.,/])([23])\s?/\s?1(?![\d.,/])")
+_N_IN_ONE_GOODS_RE = re.compile(r"(?<!\w)(?:ШАМПОН\w*|[SŠ]AMPON\w*|МИЦЕЛАР\w*|MICELAR\w*)", re.IGNORECASE)
+_NEEDLE_RE = re.compile(r"(?<!\w)(?:ИГЛ[АИ]|IGL[AI])(?!\w)", re.IGNORECASE)
+_GAUGE_RE = re.compile(r"(?<![\w.,])\d{2}\s?[GГ](?!\w)", re.IGNORECASE)
+# a pack written after the size: "0,5Л Х 2", "100ГР*3"
+_PACK_AFTER_RE = re.compile(
+    rf"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\.?\s*[xXхХ*]\s*(\d{{1,2}})(?![\d.,])(?!\s*(?:{_UNIT_ALTERNATION})(?!\w))",
+    re.IGNORECASE)
+
+
+def _not_sizes(raw_string: str) -> str:
+    if _BRANDY_RE.search(raw_string):
+        raw_string = _STAR_RATING_RE.sub("", raw_string)
+    if _N_IN_ONE_GOODS_RE.search(raw_string):
+        raw_string = _N_IN_ONE_RE.sub(r"\1ВО1", raw_string)
+    if _NEEDLE_RE.search(raw_string):
+        raw_string = _GAUGE_RE.sub(" ", raw_string)
+    return raw_string
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
-    size = _parse_size(raw_string)
+    raw_string = _not_sizes(raw_string)
+    size = _pack_after(_parse_size(raw_string), raw_string)
+    return _checked_size(size, raw_string)
+
+
+def _pack_after(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | None":
+    if not size or size.package_count or size.unit == "count":
+        return size
+    m = _PACK_AFTER_RE.search(raw_string)
+    if m and int(m.group(3)) > 1:
+        one = _parse_size(m.group(1) + m.group(2))
+        if one and one.unit == size.unit and abs(one.value - size.value) < 1e-6:
+            return ParsedSize(size.value, size.unit, size.unit_type, int(m.group(3)))
+    return size
+
+
+def _checked_size(size: "ParsedSize | None", raw_string: str) -> ParsedSize | None:
     if size and size.unit == "ml" and _EGGS_RE.search(raw_string):
         # drop the size class, keep the count: "ЈАЈЦА 10/1 Л" -> "ЈАЈЦА 10/1"
         size = _parse_size(_EGG_CLASS_RE.sub(" ", raw_string))
@@ -378,7 +420,8 @@ def parse_size(raw_string: str) -> ParsedSize | None:
 # "ЧАЈ ФРАНК 20/1 20Г" 20 x 1 g); any other grams with N >= 12 is a carton
 # quantity on one item ("КОЛБАС ЗЛАТИБОРАЦ 100Г 15/1", "ЏАМБО ЕНЕРЏИ МИКС 75ГР 24/1")
 _TOTAL_WEIGHT_GOODS_RE = re.compile(
-    r"(?<!\w)(?:ТОРТИЉ\w*|TORTIL\w*|ТОСТ|TOST|ЛЕБ|LEB|ЛЕПЧИЊ\w*|LEP[CČ]IN\w*|ПИТ[АИ]|PIT[AI]|ШКОЛКИ|[SŠ]KOLKI|ЧАЈ|[CČ]AJ)(?!\w)",
+    r"(?<!\w)(?:ТОРТИЉ\w*|TORTIL\w*|ТОСТ|TOST|ЛЕБ|LEB|ЛЕПЧИЊ\w*|LEP[CČ]IN\w*|ПИТ[АИ]|PIT[AI]|ШКОЛКИ|[SŠ]KOLKI|ЧАЈ|[CČ]AJ|"
+    r"ЗЕМИЧК\w*|ЛЕПИЊ\w*|ЛАЈБИЦ\w*|КРОФН\w*|МАФИН\w*|ЕКЛЕР\w*|РОЛАТ\w*)(?!\w)",
     re.IGNORECASE)
 _TIMES_RE = re.compile(r"\d\s*[xXхХ*]\s*\d")
 # a box of capsules prints one capsule's weight ("КАПСУЛИ САВЕКС 19гр 18/1"
