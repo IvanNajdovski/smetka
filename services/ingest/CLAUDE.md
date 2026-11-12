@@ -544,7 +544,10 @@ and `build_catalog.build_canonical_name()`.
   "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. Article codes ending in Л/L aren't litres
   ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
-  freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams). A "400Л" shower gel or "200Л" fairy lights get no size,
+  freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams); a count range ("PAM.5/111-112") is
+  left unread. Wipes (`_wipes_size()`) read packs as "3Х48", "48/1*3", "48х3",
+  "72/1 СЕТ 3/1", "72/1 1/3", "56/1 ДУО ПАК"/"ТРИОПАК", "72/1 2+1" (3 packs) and
+  "SET x 3"; wipes given away with another product ("+2 МАРАМИЦИ") aren't wipes. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
@@ -639,8 +642,12 @@ Every merge goes through deterministic guards, whatever the model said:
   still meets a branded sizeless one; the multi-chain prompt tells the model
   these spellings are one product.
 - **`split_bad_gold_groups.py` must follow the merge rules**: it compares
-  departments (not subcategories) and lets any sizeless listing sit beside
-  1 kg. When it used subcategories it unlinked 2,496 of one day's
+  departments (not subcategories), and a listing with no size never splits
+  a group (a gap, not a conflict: `size_keys()`; beside 1 kg it counts as
+  1 kg). Only two stated sizes that differ split. Its price rule (more than 2x
+  apart) skips groups with one brand family and one stated size on every
+  member (`price_vouched()`): chains really price one product 2x apart (Dim's
+  Milka at half the others'). When it used subcategories it unlinked 2,496 of one day's
   department-level merges; change both together. Its catch-all rule
   (`is_bucket()`: 7+ rows and more than two per chain) is table-tested in
   `tests/test_split_bad_gold_groups.py`; a plain row count split products

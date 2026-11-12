@@ -104,27 +104,41 @@ _BARE_KG_RE = re.compile(r"(?<![\w.,+)])(?<!\d-)(?:КГР|КГ|KG|РЕФУС|REF
 # weight class, not "sold by the kg" ("ОКТОПОД 4+ КГ" still is, 2026-11-07)
 _DIAPER_WEIGHT_CLASS_RE = re.compile(
     # diaper words and brands only: "МАКСИ" also names a sausage sold by the kg
-    r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|GAKICK\w*|PANTS|ПЕНТС|BECUTAN|БЕЦУТАН|БЕКУТАН|PAMPERS|ПАМПЕРС|HUGGIES|ХАГИС)(?!\w)",
+    r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|GAKICK\w*|PANTS|ПЕНТС|BECUTAN|БЕЦУТАН|БЕКУТАН|PAMPERS|ПАМПЕРС|HUGGIES|ХАГИС"
+    r"|PUFIES|ПУФИС|VIOLETA|ВИОЛЕТА|SLEEPY|СЛИПИ|CANBEBE|BABYLINO|БЕЈБИЛИНО)(?!\w)",
     re.IGNORECASE)
 # Diapers sell by the piece; the "4-9кг" on them is the baby's weight class
 # and "МАКСИ 4" the size number (2026-11-07: 84 rows had the weight class
 # stored as grams, e.g. 9000 g). Counts as the chains print them: "56пар",
 # "90п", "56 ПАРЧИЊА", "56/1", "/ 78", "(2x56)", "6-56пар" (size 6, 56
 # pieces), or a trailing "48". Two or three digits, never followed by кг.
-_DIAPER_PACKS_RE = re.compile(r"(\d{1,2})\s*[xXхХ]\s*(\d{2,3})(?!\d)")
+# packs bracketed or glued to the x ("(2x56)", "2Х32 ПАРЧИЊА"); spaced apart
+# the first number is the size ("PAMPERS ACTIVE GP 4 X 76", "GP 8 x38")
+_DIAPER_PACKS_RE = re.compile(r"\(\s*(\d{1,2})\s*[xXхХ]\s*(\d{2,3})(?!\d)|(?<![\d.])(\d{1,2})[xXхХ]\s*(\d{2,3})(?!\d)")
 _DIAPER_COUNT_RES = [
     re.compile(r"(?<!\d)(\d{2,3})\s*(?:ПАРЧ\w*|ПАР|ПЦС|PCS|KOM|КОМ|П)\.?(?!\w)", re.IGNORECASE),
     re.compile(r"(?<![\d.,])(\d{2,3})\s*/\s*1(?![\d.,])"),
     re.compile(r"/\s*(\d{2,3})(?![\d.,])(?!\s*(?:КГ|KG)\b)", re.IGNORECASE),
+    # "ВП 4 МАКСИ (52)", "МИНИ(46)": the count in brackets at the end (on
+    # other goods a bracketed number is a shade: "КАРМИН (021)")
+    re.compile(r"\(\s*(\d{2,3})\s*\)\s*$"),
     re.compile(r"(?<![\d.,\-–])(\d{2,3})\s*$"),
 ]
 
 
+_DIAPER_COUNT_RANGE_RE = re.compile(r"(?<![\d.,])\d{2,3}\s*[-–]\s*\d{2,3}(?![\d.,])")
+
+
 def _diaper_count(raw_string: str) -> "ParsedSize | None":
     text = re.sub(r"\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*(?:КГ|KG)\.?", " ", raw_string, flags=re.IGNORECASE)
+    # a count range ("PAM.5/111-112", "6 / 48-50") states no one count: the
+    # pack differs by market, and Eurofarm's "(110)" is likely the same box
+    if _DIAPER_COUNT_RANGE_RE.search(text):
+        return None
     m = _DIAPER_PACKS_RE.search(text)
     if m:
-        return ParsedSize(value=float(m.group(2)), unit="count", unit_type="count", package_count=int(m.group(1)))
+        packs, each = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        return ParsedSize(value=float(each), unit="count", unit_type="count", package_count=int(packs))
     for rx in _DIAPER_COUNT_RES:
         m = rx.search(text)
         if m and 10 <= int(m.group(1)) <= 300:
@@ -133,7 +147,19 @@ def _diaper_count(raw_string: str) -> "ParsedSize | None":
 
 
 # SPEC.md's "76/1" / "8/1" pack-count notation — count of 1-unit items
-_PACK_COUNT_RE = re.compile(r"(\d+)\s*/\s*1\b")
+# Not after a model code: "ERSA-510/1" is a hosiery model, not 510 pieces
+# (3+ digits after a letter and a hyphen); "М-30/1" is still 30 eggs
+_PACK_COUNT_RE = re.compile(r"(?<!\d)(?:(?<![^\W\d_]-)(\d+)|(?<=[^\W\d_]-)(\d{1,2}))\s*/\s*1\b")
+# "ХАРТИЈА ЗА ПЕЧЕЊЕ 1/50 95070", "ЧАШИ КАРТОН 1/10": one pack of N pieces
+# (Montenegro, stock codes after it). Not 1/2 (half a cake) or a fraction
+_ONE_OF_N_COUNT_RE = re.compile(r"(?<![\w.,/-])1\s*/\s*(\d{1,3})(?![\d.,/])(?!\s*(?:M|М|MM|ММ|CM|СМ|ЦМ|\x22|ЦОЛ)(?!\w))", re.IGNORECASE)
+# ...but a fraction of a pie or a flatbread ("ПИТА ВРТЕНА СО СИРЕЊЕ 1/4",
+# "БУРЕК ... 1/4"), a 1/4" bit or chuck; nor a carton quantity on a single
+# item ("ГАЈБА 1/20 (ПРАЗНА)" is one crate, "ПЕПЕЉАРА ... 1/24" one ashtray,
+# "СЛАДОЛЕД ... 1/20" one ice cream, "ПАЛМИНО МАСЛО 1/20 ЛИМЕНКА" a 20 l can)
+_FRACTION_GOODS_RE = re.compile(
+    r"(?<!\w)(?:ПИТ[АИ]|PIT[AI]|БУРЕК|BUREK|ТОРТ\w*|TORT\w*|ПАРЧЕ|ЛАЈБИЦ\w*|БИТ|BIT|ФУТЕР|"
+    r"ГАЈБ\w*|ПЕПЕЉАР\w*|ПЕПЕЛНИК|ТАБАКЕР\w*|ЧОКАН|СТЕГАЧ|ЦИЛИНДАР|СЛАДОЛЕД|МАСЛО|ЛИМЕНКА|КАНТА)(?!\w)", re.IGNORECASE)
 
 @dataclass
 class ParsedSize:
@@ -162,12 +188,13 @@ def _to_float(s: str) -> float:
 # implausible for anything sold in a grocery store). Units with to_base=1000
 # (КГ, Л) are untouched — 3 decimal places there ("1.350КГ" = 1.35kg) is
 # normal precision, not a grouping artifact.
-_THOUSANDS_GROUPED_RE = re.compile(r"^\d{1,3}\.\d{3}$")
+# "1,750Г" is the same with a comma (Zbregov yoghurt, 2026-11-12)
+_THOUSANDS_GROUPED_RE = re.compile(r"^\d{1,3}[.,]\d{3}$")  # with a comma only one leading digit: "Ф20,150МЛ" is SPF 20, 150 ml
 
 
 def _to_float_scaled(value_str: str, to_base: float) -> float:
-    if to_base == 1.0 and _THOUSANDS_GROUPED_RE.match(value_str):
-        return float(value_str.replace(".", ""))
+    if to_base == 1.0 and _THOUSANDS_GROUPED_RE.match(value_str) and ("." in value_str or value_str[0] != "0" and len(value_str) == 5):
+        return float(value_str.replace(".", "").replace(",", ""))
     return _to_float(value_str) * to_base
 
 
@@ -337,9 +364,65 @@ _DIAPER_WORD_RE = re.compile(r"(?<!\w)(?:ПЕЛЕН\w*|PELEN\w*|ГАЌИЧК\w*|
 _WEIGHT_CLASS_RE = re.compile(r"\d\s*(?:[-–]\s*\d+\s*|\+\s*)(?:КГ|KG)(?!\w)", re.IGNORECASE)
 
 
+# "PAMPERS PREMIUM MB 7 (64)", "PAM.5/88 PREMIUM JUNIOR": no diaper word, but
+# a diaper brand with one of its diaper lines or sizes; never beside a word
+# for the brand's other goods (wipes, toilet paper, shampoo, cream)
+_DIAPER_BRAND_RE = re.compile(r"(?<!\w)(?:PAMPERS|ПАМПЕРС|PAM\.|PUFIES|ПУФИС|SLEEPY|СЛИПИ|CANBEBE|BABYLINO|БЕЈБИЛИНО|HUGGIES|ХАГИС)",
+                              re.IGNORECASE)
+_DIAPER_LINE_RE = re.compile(
+    r"(?<!\w)(?:PREMIUM|ПРЕМИУМ|VP|ВП|GP|ГП|GPP|MB|AB|АБ|JUNIOR|ЈУНИОР|MAXI|МАКСИ|MIDI|МИДИ|MINI|МИНИ|NEWBORN|"
+    r"ЛАРЏ|XL|XXL|DIAPERS|AIR\s?DRY)(?!\w)", re.IGNORECASE)
+_NOT_DIAPER_RE = re.compile(
+    r"(?<!\w)(?:ВЛАЖН\w*|VLA[ZŽ]N\w*|VL\.|МАРАМ\w*|MARAM\w*|WIPES|ТОАЛЕТН\w*|TOALET\w*|ХАРТИ\w*|ШАМПОН|[SŠ]AMPON|"
+    r"КРЕМ\w*|KREM\w*|САПУН|SAPUN|ЧАЈ|SUN|ПАСТА|PASTA|ВАУЧЕР|SPLASH\w*|СПЛЕШ)(?!\w)", re.IGNORECASE)
+_DIAPER_WORD_RE_EN = re.compile(r"(?<!\w)DIAPERS(?!\w)", re.IGNORECASE)
+
+
 def _is_diaper(raw_string: str) -> bool:
-    return bool(_DIAPER_WORD_RE.search(raw_string)
-                or (_DIAPER_WEIGHT_CLASS_RE.search(raw_string) and _WEIGHT_CLASS_RE.search(raw_string)))
+    return bool(_DIAPER_WORD_RE.search(raw_string) or _DIAPER_WORD_RE_EN.search(raw_string)
+                or (_DIAPER_WEIGHT_CLASS_RE.search(raw_string) and _WEIGHT_CLASS_RE.search(raw_string))
+                or (_DIAPER_BRAND_RE.search(raw_string) and _DIAPER_LINE_RE.search(raw_string)
+                    and not _NOT_DIAPER_RE.search(raw_string)))
+
+
+# baby wipes: "ВЛАЖНИ МАРАМИЦИ СЕНЗИТИВ 3Х80" is 3 packs of 80, no unit
+_WIPES_RE = re.compile(r"(?<!\w)(?:МАРАМИЦ\w*|МАРАМЧИЊ\w*|MARAMIC\w*|MARAMC\w*|WIPES|VL\.\s?MAR\w*|(?:ВЛАЖНИ|ВЛ\.)\s?МАРАМ\.?)", re.IGNORECASE)
+_WIPES_PACK_RE = re.compile(r"(?<![\d.,])(\d{1,2})\s*[xXхХ*]\s*(\d{2,3})(?![\d.,])(?!\s*(?:ГР?|G|GR|МЛ|ML|КГ|KG|СМ|CM|ЦМ|SM)\b)",
+                            re.IGNORECASE)
+
+
+# the count first: "48/1*3", "48/1x3 (KALV)", "48х3", "15*4" (packs: one digit)
+_WIPES_PACK_REV_RE = re.compile(r"(?<![\d.,])(\d{2,3})(?:\s*/\s*1)?\s*[xXхХ*]\s*([2-9])(?![\d.,])")
+# "БАДЕМ 56/1 ДУО ПАК" is two packs of 56 (Ramstore prints it "2Х56/1")
+_WIPES_MULTI_WORD_RE = re.compile(r"(?<!\w)(?:(ДУО|DUO)|(ТРИО|TRIO))(?:\s?(?:ПАК|PAK|PACK))?(?!\w)", re.IGNORECASE)
+# after the count, the packs as a second fraction: "72/1 1/3", "72/1 СЕТ 3/1"
+_WIPES_SECOND_PACK_RE = re.compile(r"(?<![\d.,/])(?:1\s*/\s*([2-9])|([2-9])\s*/\s*1)(?![\d.,/])")
+_WIPES_COUNT_RE = re.compile(r"(?<![\d.,])(\d{2,3})\s*/\s*1(?![\d.,])|(?<![\d.,])/\s*(\d{2,3})(?![\d.,])")
+# "72/1 2+1 ГРАТИС" is three packs, one free; "(SET x 3 vl.mar.) /72"
+_WIPES_PROMO_PACK_RE = re.compile(r"(?<![\d.,])([1-5])\s*\+\s*([1-3])(?![\d.,%])|(?<!\w)(?:SET|СЕТ)\s*[xXхХ]\s*([2-9])(?!\d)", re.IGNORECASE)
+
+
+# wipes as a gift on another product: "ЛЕНТИ ЗА НАДУСНИЦИ 10*2 +2 МАРАМИЦИ"
+_WIPES_ADDON_RE = re.compile(r"\+\s*\d*\s*(?:МАРАМ|MARAM)", re.IGNORECASE)
+
+
+def _wipes_size(raw_string: str) -> "ParsedSize | None":
+    if _WIPES_ADDON_RE.search(raw_string):
+        return None
+    if m := _WIPES_PACK_RE.search(raw_string):
+        packs, each = int(m.group(1)), m.group(2)
+    elif m := _WIPES_PACK_REV_RE.search(raw_string):
+        packs, each = int(m.group(2)), m.group(1)
+    elif (m := _WIPES_COUNT_RE.search(raw_string)) and (k := _WIPES_SECOND_PACK_RE.search(raw_string, m.end())):
+        packs, each = int(k.group(1) or k.group(2)), m.group(1) or m.group(2)
+    # "2+1" only beside "72/1": in "2+1 /180 ПАРЧИЊА" the 180 is the total
+    elif (m := _WIPES_COUNT_RE.search(raw_string)) and (k := _WIPES_PROMO_PACK_RE.search(raw_string)) and (m.group(1) or k.group(3)):
+        packs, each = (int(k.group(1)) + int(k.group(2)) if k.group(1) else int(k.group(3))), m.group(1) or m.group(2)
+    elif (w := _WIPES_MULTI_WORD_RE.search(raw_string)) and (m := _WIPES_COUNT_RE.search(raw_string)):
+        packs, each = (2 if w.group(1) else 3), m.group(1) or m.group(2)
+    else:
+        return None
+    return ParsedSize(value=float(each), unit="count", unit_type="count", package_count=packs if packs > 1 else None)
 
 
 def _parse_size(raw_string: str) -> ParsedSize | None:
@@ -347,6 +430,8 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
         size = _diaper_count(raw_string)
         if size:
             return size
+    if _WIPES_RE.search(raw_string) and (size := _wipes_size(raw_string)):
+        return size
     raw_string = _LITRE_CODE_RE.sub(" ", raw_string)
     # "СЕТ ЧАШИ ,4/1,540МЛ": the comma separates the pack count from the
     # size, it isn't a decimal (it read 1.54 ml)
@@ -399,6 +484,10 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
 
     m = _PACK_COUNT_RE.search(raw_string)
     if m:
+        return ParsedSize(value=float(m.group(1) or m.group(2)), unit="count", unit_type="count")
+
+    m = _ONE_OF_N_COUNT_RE.search(raw_string)
+    if m and int(m.group(1)) >= 3 and not _FRACTION_GOODS_RE.search(raw_string):
         return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
 
     n = _refill_count(raw_string)

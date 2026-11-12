@@ -287,7 +287,6 @@ def test_unitless_bottle_sizes_and_count_forms(raw, value, unit, count):
     "KAШKAVAL MEШAN EKO ШAR 0.5 VAKUM",  # 0.5 kg, not 0.5 l
     "ХРА.ЗА КУЧЕ ПЕДИ. ВИТАЛ ЈУНИОР СУВО 0.5",
     "RINOBACT 1 mg/ml +0,5 mg/ml , sprej",  # a dose
-    "ВИЛУШКИ ПВЦ 1/10 006645",
     "OCILA ZA CITANJE SO DIOPTER -0.75",  # a dioptre
     "ПЕТ-ТРАНСПОРТЕР ЗА МИЛЕНИЦИ-НОМАД 1 2397",
     "НУК ФЦ+ ЦУЦЛА ЗА ШИШЕ 1/М СИЛИКОН",
@@ -327,3 +326,156 @@ def test_diapers_without_a_count_have_no_size():
 def test_diaper_brands_other_products(raw, value, unit, count):
     size = parse_size(raw)
     assert (size.value, size.unit, size.package_count) == (value, unit, count)
+
+
+# 2026-11-12, found building the hand-labelled reference set
+# (tests/fixtures/reference_silver.json, reference_gold.json). Marked
+# Gold merged Pampers 7 x42 with 4 x52 because neither had a size.
+
+
+@pytest.mark.parametrize("raw, value, unit, count", [
+    # a diaper count in brackets at the end (Zito, Viola, Eurofarm)
+    pytest.param("ПЕЛЕНИ ПАМПЕРС ПРЕМИУМ ВП 4 МАКСИ (52)", 52.0, "count", None),
+    pytest.param("ПЕЛЕНИ ПАМПЕРС ПРЕМИУМ ВП 2 МИНИ(46)", 46.0, "count", None),
+    pytest.param("ПЕЛЕНИ ПАМПЕРС ПЕНТС ГП 6(48)", 48.0, "count", None),
+    pytest.param("PAMPERS AB peleni 7(52)", 52.0, "count", None),
+    # diapers named by brand and line only, no "ПЕЛЕНИ" (Zegin, Viola, Eurofarm)
+    pytest.param("PAMPERS PREMIUM MB 7 (64)", 64.0, "count", None),
+    pytest.param("Pampers AB MB junior 5 (110)", 110.0, "count", None),
+    pytest.param("PAM.5/88 PREMIUM JUNIOR MEGA PACK", 88.0, "count", None),
+    pytest.param("PAMPERS PREMIUM pel VP 7/32", 32.0, "count", None),
+    pytest.param("GRATIS PAMPERS PREMIUM VP 3 / 60", 60.0, "count", None),
+    pytest.param("PUFIES SENSITIVE SET 6/42 (13+kg)", 42.0, "count", None),
+    pytest.param("VIOLETA 6/44 (16+kg) PREM.AIRDRY", 44.0, "count", None),
+    pytest.param("PUFIES DIAPERS SENSITIVE 4/54 (9-", 54.0, "count", None),
+    # wipes: packs x sheets, no unit
+    pytest.param("ПАМПЕРС ВЛАЖНИ МАРАМИЦИ СЕНЗИТИВ 3Х80", 80.0, "count", 3),
+    pytest.param("ВЛАЖНИ МАРАМЧИЊА ПАМПЕРС ВОТЕР 3Х60", 60.0, "count", 3),
+    # an olive grade (pieces per kg) beside КГ: sold by the kg (already read right;
+    # silver rows built before that still hold 100000 g)
+    ("МАСЛИНКИ КИСИ ЦРНИ 91-100 КГ", 1000.0, "g", None),
+    ("ПРИНЦИП МАСЛИНКИ СУПЕР МАМУТ 91-100 КГ", 1000.0, "g", None),
+    # a comma as the thousands separator on grams/ml, like "1.750МЛ"
+    pytest.param("ЈОГУРТ ЗБРЕГОВ 2,8% 1,750Г", 1750.0, "g", None),
+    # Montenegro's "1/50" with stock codes after it: 50 pieces
+    pytest.param("ХАРТИЈА ЗА ПЕЧЕЊЕ 1/50  95070 95069", 50.0, "count", None),
+    pytest.param("ЧАШИ КАРТОН 1/10 42774", 10.0, "count", None),
+    ("ВИЛУШКИ ПВЦ 1/10 006645", 10.0, "count", None),  # unread until 2026-11-12: 10 forks
+    pytest.param("ШТИПКИ КРОКОДИЛ 1/24 ЕМО 2011", 24.0, "count", None),
+    pytest.param("ЧЕПКАЛКИ ЗА ЗАБИ ХЕНД 1/200", 200.0, "count", None),
+    pytest.param("ПАРЕКС ТРЕНС СУНЃЕР КОЛОР 1/10 2107974", 10.0, "count", None),
+    # already right, must stay so
+    ("ПАМПЕРС ВЛАЖНИ МАРАМИЦИ ФРЕШ КЛИН 52/1", 52.0, "count", None),
+    ("СЕТ КОКА КОЛА 330мл 6/1 МУЛТИПАК", 330.0, "ml", 6),
+    ("СОК 1,5Л", 1500.0, "ml", None),
+])
+def test_reference_set_sizes(raw, value, unit, count):
+    size = parse_size(raw)
+    assert size and (size.value, size.unit, size.package_count) == (value, unit, count)
+
+
+@pytest.mark.parametrize("raw", [
+    pytest.param("NAD KOLENKA ERSA-510/1 (5)"),   # a hosiery model code, not 510 pieces
+    pytest.param("HULAHOPKI ERSA-508/1 (6)"),
+    "ФЛОРМАР КИС МИ МОР КАРМИН (021)",   # a shade number in brackets
+    "ФЛОРМАР ФУЛ КОЛОР ЛАК ЗА НОКТИ (78)",
+    "ТОРТА ОПЕРА 1/2 ЗАФИР",             # half a cake
+])
+def test_reference_set_stay_unread(raw):
+    assert parse_size(raw) is None
+
+
+@pytest.mark.parametrize("raw, value", [
+    ("ВИОЛЕТА ТОАЛЕТНА ХАРТИЈА СТАНДАРД 3СЛ.12/1", 12.0),   # a count glued to a word still counts
+    ("KAPSULI ZA ALIШTA VIOLETA14/1 KOLOR", 14.0),
+    ("ЧАРШАВ ЗА МАСА12/1 ЕДНА УПОТР.96Х100СМ.", 12.0),
+])
+def test_glued_pack_counts(raw, value):
+    size = parse_size(raw)
+    assert (size.value, size.unit) == (value, "count")
+
+
+@pytest.mark.parametrize("raw", [
+    "ПИТА ВРТЕНА СО СИРЕЊЕ 1/4",                 # a quarter of a pie
+    "БУРЕК СО МЕСО АЛГОМАК 1/4 (ЗА ПРИЕМ)",
+    "ПРОДОЛЖЕН КАБЕЛ СО БИТ 1/4 Т15 ТМП 9823",   # a 1/4" bit
+])
+def test_fractions_are_not_counts(raw):
+    assert parse_size(raw) is None
+
+
+def test_comma_after_spf_is_not_thousands():
+    assert parse_size("КАРОТЕН МАСЛО Ф20,150МЛ").value != 20150.0
+
+
+@pytest.mark.parametrize("raw, value, count", [
+    ("РЕГИНА НОВОГОДИШНИ САЛВЕТИ 3СЛ, 33*33 -20/1", 20.0, None),
+    ("РЕГИНА МЕСЕ ДЕТСКИ САЛФЕТИ 1СЛ,45/1", 45.0, None),
+    ("PAMPERS ACTIVE GP 4 X 76", 76.0, None),          # size 4, 76 diapers
+    ("RISPET XL 54/1 20*22SM VLAЖNI MARAMICI", 54.0, None),  # 20x22 cm sheets
+])
+def test_counts_beside_other_numbers(raw, value, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, "count", count)
+
+
+@pytest.mark.parametrize("raw, value, count", [
+    ("БЕБИЛОВЕ ПЕЛЕНИ ЏАМБО ПАК ГОЛЕМИНА 6 ХХЛ 2Х32 ПАРЧИЊА", 32.0, 2),   # two packs
+    ("СЕТ КАН БЕБЕ ПЕЛЕНИ 5 2Х60/1 + ЈОРГАНЧЕ", 60.0, 2),
+    ("PAMPERS PANTS GP 8 x38", 38.0, None),                             # size 8
+    ("VIOLETA peleni maxi br.4 x92", 92.0, None),
+    ("ЕКОНОМИЧНО ПАКУВАЊЕ ЈАЈЦА М-30/1", 30.0, None),
+    ("ВЛАЖНИ МАРАМ.ЗА МИЛЕНИЦИ-40/1 УНИВЕРЗАЛ.", 40.0, None),
+])
+def test_diaper_packs_and_hyphen_counts(raw, value, count):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, "count", count)
+
+
+@pytest.mark.parametrize("raw", [
+    "ГАЈБА 1/20 (ПРАЗНА) 6020",              # one crate (carton quantity)
+    "ПЕПЕЉАРА 60055 ЦРНА 1/24 10037",
+    "ТАБАКЕРА ХРОМ 1/12 806020",
+    "СЛАДОЛЕД ФУДБАЛ ТОПЧЕ 2014 1/20",
+    "ПАЛМИНО МАСЛО 1/20 ЛИМЕНКА",            # a 20 l can
+    "ЧЕТКА ЖОЛТА СО ПЛАСТ Р 1/25мм ЕТ 6169",  # a 25 mm brush
+    "ФУТЕР САМОСТЕЗЕН 1/4 0.3-6.5ММ 10338",   # a 1/4" chuck
+])
+def test_one_of_n_that_is_not_a_count(raw):
+    size = parse_size(raw)
+    assert size is None or size.unit != "count"
+
+
+@pytest.mark.parametrize("raw, expected", [
+    # 2026-11-12: the count first, then the packs (Ramstore, Zegin, Eurofarm, dm)
+    ("БЕКУТАН ВЛАЖНИ МАРАМЧИЊА АКВА 48/1*3", (48.0, "count", 3)),
+    ("BECUTAN vl.maramcinja 48/1x3 (KALV)", (48.0, "count", 3)),
+    ("БЕКУТАН марамици бадем 48х3", (48.0, "count", 3)),
+    ("ВЕТ ХЕНКИС ВЛАЖНИ МАРАМИЦИ ЛИМОН 15*4", (15.0, "count", 4)),
+    ("СЕТ ВЛАЖНИ МАРАМЧИЊА БЕКУТАН АКВА 72/1 x3", (72.0, "count", 3)),
+    # duo / trio packs: Ramstore prints the same product "2Х56/1"
+    ("ВИОЛЕТА ВЛ.МАРАМИЦИ БАДЕМ 56/1 ДУО ПАК", (56.0, "count", 2)),
+    ("ВИОЛЕТА ВЛАЖНИ МАРАМИЦИ БАДЕМ ДУО 56/1", (56.0, "count", 2)),
+    ("VIOLETA WATERCARE MARAMICI 56/1 triopack", (56.0, "count", 3)),
+    ("БЕКУТАН ВЛАЖНИ МАРАМЧИЊА ВОДА 72/1 1/3", (72.0, "count", 3)),
+    ("БЕКУТАН ВЛ.МАРАМИЦИ АКВА 72/1 СЕТ 3/1", (72.0, "count", 3)),
+    ("ВИОЛЕТА СОФТ ВЛ.МАРАМИЦИ 72/1 2+1 ГРАТИС", (72.0, "count", 3)),
+    ("СЕТ ВЛАЖНИ МАРАМ ВИОЛЕТА 72/1 2+1КОЗ.М", (72.0, "count", 3)),
+    ("VIOLETA HIGI (SET x 3 vl.mar.) /72", (72.0, "count", 3)),
+    ("ПАМПЕРС ВЛАЖНИ МАРАМИЦИ 99% 2+1 /180 ПАРЧИЊА", (180.0, "count", None)),
+    ("VLAЖNI MARAMICI  VIOLETA badem 56/1", (56.0, "count", None)),
+])
+def test_wipes_packs_count_first_and_duo(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected
+
+
+@pytest.mark.parametrize("raw", [
+    # a count range states no one count (Eurofarm's same box says 110)
+    "PAM.5/111-112 JUNIOR AB MEGA BOX",
+    "PAM.6 / 48-50 PANTS XL-GP (*ST1)",
+    # wipes as a gift on another product
+    "ЛЕНТИ ЗА НАДУСНИЦИ 10*2 +2 МАРАМИЦИ",
+])
+def test_no_single_count(raw):
+    assert parse_size(raw) is None
