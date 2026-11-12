@@ -598,6 +598,32 @@ export const goldProductBarcodes = pgTable(
   (table) => [index('gold_product_barcodes_gold_product_id_idx').on(table.goldProductId)],
 );
 
+// several images per gold product, in display order. gold_products.image_url
+// stays as the primary (position 0) and is kept in sync with this table by
+// the API and services/ingest/gold_images.py. `source`: legacy (before this
+// table), upload, url (added by URL on /admin), search, montenegro,
+// brand_site, off. `sourceUrl` is the page or file it came from.
+export const goldProductImages = pgTable(
+  'gold_product_images',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    url: varchar('url', { length: 512 }).notNull(),
+    position: smallint('position').notNull().default(0),
+    source: varchar('source', { length: 30 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    createdBy: uuid('created_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    unique('gold_product_images_gold_product_id_url_unique').on(table.goldProductId, table.url),
+    index('gold_product_images_gold_product_id_idx').on(table.goldProductId),
+    index('gold_product_images_created_by_idx').on(table.createdBy),
+  ],
+);
+
 // product data (nutrition, processing level, allergens, image) per barcode
 // and source, stored rather than fetched live: basket scores must be fast
 // and not depend on an outside service. Joined by barcode, no FK to gold, so

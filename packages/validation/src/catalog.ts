@@ -66,6 +66,22 @@ export const setSaleTypeSchema = z.object({
 });
 export type TSetSaleTypeInput = z.infer<typeof setSaleTypeSchema>;
 
+// a gold product image added by URL on /admin (stored as given, not
+// downloaded); `primary` puts it first, making it gold_products.image_url
+export const addGoldImageSchema = z.object({
+  url: z.string().url().max(512),
+  sourceUrl: z.string().url().max(1024).optional(),
+  primary: z.boolean().default(false),
+});
+export type TAddGoldImageInput = z.input<typeof addGoldImageSchema>;
+
+// every image id of the product, in the new display order; the first
+// becomes the primary
+export const orderGoldImagesSchema = z.object({
+  imageIds: z.array(z.string().uuid()).min(1),
+});
+export type TOrderGoldImagesInput = z.infer<typeof orderGoldImagesSchema>;
+
 // same admin-picked-subset shape as mergeProductsSchema above, applied to
 // brands instead — real need found live 2026-09-05: a scan of brand_aliases
 // turned up dozens of pre-existing duplicate brand entities (case/script

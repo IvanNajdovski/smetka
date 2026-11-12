@@ -50,6 +50,8 @@ import type {
   TResolveProductNameInput,
   TResolveSizeReviewInput,
   TSetSaleTypeInput,
+  TAddGoldImageInput,
+  TOrderGoldImagesInput,
   TUpdateBrandInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
@@ -250,6 +252,35 @@ export class ApiClient {
 
   removeProductAlias(productId: string, aliasId: string): Promise<IGoldProductWithMembers> {
     return this.delete(`/admin/catalog/products/${productId}/aliases/${aliasId}`);
+  }
+
+  // same multipart-bypass reasoning as uploadBrandAsset below.
+  async uploadGoldImage(productId: string, file: File): Promise<IGoldProductWithMembers> {
+    const token = await this.options.getAuthToken?.();
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch(`${this.options.baseUrl}/admin/catalog/products/${productId}/images`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: form,
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => undefined);
+      throw new ApiError(res.status, body);
+    }
+    return res.json() as Promise<IGoldProductWithMembers>;
+  }
+
+  addGoldImageUrl(productId: string, body: TAddGoldImageInput): Promise<IGoldProductWithMembers> {
+    return this.post(`/admin/catalog/products/${productId}/images/url`, body);
+  }
+
+  orderGoldImages(productId: string, body: TOrderGoldImagesInput): Promise<IGoldProductWithMembers> {
+    return this.patch(`/admin/catalog/products/${productId}/images/order`, body);
+  }
+
+  deleteGoldImage(productId: string, imageId: string): Promise<IGoldProductWithMembers> {
+    return this.delete(`/admin/catalog/products/${productId}/images/${imageId}`);
   }
 
   attachToProduct(productId: string, body: TAttachAliasInput): Promise<IGoldProductWithMembers> {

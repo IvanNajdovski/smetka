@@ -742,23 +742,29 @@ credit Open Food Facts where it shows them.
 
 ## Images
 
+- A gold product has several images (`gold_product_images`, by `position`);
+  `gold_products.image_url` is the first one's URL. Write them only through
+  `gold_images.py` (`add_gold_image`, `remove_gold_image`,
+  `replace_gold_image_url`), which keeps `image_url` in sync; the matchers
+  append, they no longer overwrite. Rows from before the table have source
+  `legacy`.
 - Products: `match_image_search.py` / `match_gold_images.py` (translate to an
   English query -> DuckDuckGo image search -> LLM verify), then
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
   at the image, not its title. Most gold images were picked by hand.
-- `download_gold_images.py` saves gold images to `data/gold_product_images/`
-  for the move to Cloudflare R2. `upload_images_to_r2.py` (dry run, `--apply`,
-  `--rewrite-urls`) sends those (as WebP: `products/<gold id>-<hash>.webp` at
-  1600 px and a 320 px `products/<gold id>-<hash>-thumb.webp`, which has no
-  column of its own; the hash is of the source file) and
-  `data/uploads/{brands,chains}/` up (the API's admin upload already copies
-  those itself), skips keys already in the bucket, and logs every URL it
+- `download_gold_images.py` saves every gold image to
+  `data/gold_product_images/<image id>.<ext>` for the move to Cloudflare R2.
+  `upload_images_to_r2.py` (dry run, `--apply`, `--rewrite-urls`) sends those
+  (as WebP: `products/<image id>-<hash>.webp` at 1600 px and a 320 px
+  `products/<image id>-<hash>-thumb.webp`, which has no column of its own;
+  the hash is of the source file) and `data/uploads/{brands,chains,products}/`
+  up (the API's admin upload already copies those itself), skips keys already in the bucket, and logs every URL it
   rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
   fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
   immutable` and a changed image gets a new key. Links aren't rewritten yet:
-  the database still points at local copies. The bucket still holds 576
-  unfingerprinted `products/<gold id>.webp`/`-thumb.webp` objects from the
-  first upload, which nothing references. Remote brand logos (Google favicons, brand sites)
+  the database still points at local copies. The bucket still holds
+  `products/<gold id>-...` objects from earlier uploads (named by gold id,
+  before images had their own ids), which nothing references. Remote brand logos (Google favicons, brand sites)
   aren't downloaded by it.
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it

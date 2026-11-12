@@ -1,27 +1,32 @@
-import { join } from 'node:path';
+import { unlink } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 
 import {
+  addGoldImageSchema,
   assignCategorySchema,
   attachAliasSchema,
   createBrandSchema,
   createManufacturerSchema,
   mergeBrandsSchema,
   mergeProductsSchema,
+  orderGoldImagesSchema,
   resolveBrandSchema,
   setSaleTypeSchema,
   updateBrandSchema,
   updateManufacturerSchema,
 } from '@smetka/validation';
 import type {
+  TAddGoldImageInput,
   TAssignCategoryInput,
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
   TMergeBrandsInput,
   TMergeProductsInput,
+  TOrderGoldImagesInput,
   TResolveBrandInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
@@ -29,6 +34,8 @@ import type {
 } from '@smetka/validation';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_RASTER_MIME_TYPES,
+  THUMB_SUFFIX,
   removeOtherVersions,
   saveResizedImage,
   saveSanitizedSvg,
@@ -51,6 +58,11 @@ const MAX_DIMENSION_PX = { logo: 512, image: 1600 } as const;
 // the small copy saved beside each raster upload (`<name>-thumb.webp`),
 // for lists; SVGs scale on their own and get none.
 const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
+// gold product photos uploaded on /admin: served at /uploads/products/*,
+// beside services/ingest's R2 product keys (products/<id>-<hash>.webp)
+const PRODUCT_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'products');
+const PRODUCT_MAX_DIMENSION_PX = 1600;
+const PRODUCT_THUMB_DIMENSION_PX = 320;
 
 @Controller('admin/catalog')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -135,6 +147,77 @@ export class CatalogAdminController {
     @Body(new ZodValidationPipe(assignCategorySchema)) body: TAssignCategoryInput,
   ) {
     return this.catalogAdminService.assignGoldCategory(id, body.categoryId);
+  }
+
+  // several images per gold product (gold_product_images); the first is
+  // gold_products.image_url. Every route returns the hydrated product.
+  @Post('products/:id/images')
+  async uploadGoldImage(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: FastifyRequest,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    const file = await req.file();
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+    // raster only: a product photo is never a vector
+    if (!ALLOWED_RASTER_MIME_TYPES.has(file.mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+    }
+    const stored = await saveResizedImage(
+      await file.toBuffer(),
+      PRODUCT_UPLOADS_DIR,
+      id,
+      PRODUCT_MAX_DIMENSION_PX,
+      PRODUCT_THUMB_DIMENSION_PX,
+    );
+    await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
+    return this.catalogAdminService.addGoldImage(
+      id,
+      { url: `/uploads/products/${stored.filename}`, source: 'upload' },
+      user.sub,
+    );
+  }
+
+  @Post('products/:id/images/url')
+  async addGoldImageUrl(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(addGoldImageSchema)) body: TAddGoldImageInput,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    return this.catalogAdminService.addGoldImage(
+      id,
+      { url: body.url, source: 'url', sourceUrl: body.sourceUrl, primary: body.primary },
+      user.sub,
+    );
+  }
+
+  @Patch('products/:id/images/order')
+  async orderGoldImages(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(orderGoldImagesSchema)) body: TOrderGoldImagesInput,
+  ) {
+    return this.catalogAdminService.orderGoldImages(id, body.imageIds);
+  }
+
+  @Delete('products/:id/images/:imageId')
+  async deleteGoldImage(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('imageId', ParseUUIDPipe) imageId: string,
+  ) {
+    const { product, url } = await this.catalogAdminService.deleteGoldImage(id, imageId);
+    // an uploaded file goes with its row (a URL added from elsewhere is
+    // only forgotten); the name is fingerprinted, so no other row shares it
+    if (url.startsWith('/uploads/products/')) {
+      const name = basename(url);
+      const files = [name, name.replace(/\.webp$/, `${THUMB_SUFFIX}.webp`)];
+      for (const f of files) {
+        await unlink(join(PRODUCT_UPLOADS_DIR, f)).catch(() => undefined);
+      }
+      await deleteFromR2('products', files);
+    }
+    return product;
   }
 
   // the resolution queue (brandStatus/saleType undetermined rows) — see

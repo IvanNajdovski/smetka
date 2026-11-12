@@ -5,6 +5,7 @@ import type {
   SilverReviewModeEnum,
 } from '@smetka/shared-types';
 import type {
+  TAddGoldImageInput,
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
@@ -13,6 +14,7 @@ import type {
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -39,6 +41,16 @@ export const listCatalogProducts = (params: {
 
 export const searchUnmatched = (params: { chainId?: string; search?: string; limit?: number }) =>
   apiClient.searchUnmatched(params);
+
+export const uploadGoldImage = (productId: string, file: File) => apiClient.uploadGoldImage(productId, file);
+
+export const addGoldImageUrl = (productId: string, body: TAddGoldImageInput) =>
+  apiClient.addGoldImageUrl(productId, body);
+
+export const orderGoldImages = (productId: string, body: TOrderGoldImagesInput) =>
+  apiClient.orderGoldImages(productId, body);
+
+export const deleteGoldImage = (productId: string, imageId: string) => apiClient.deleteGoldImage(productId, imageId);
 
 export const removeProductAlias = (productId: string, aliasId: string) =>
   apiClient.removeProductAlias(productId, aliasId);

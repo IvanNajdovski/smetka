@@ -94,7 +94,7 @@ const ToReviewPage = () => {
           {QUEUE_TABS.map((t) => (
             <button key={t.tab} type="button" className={pillClass(tab === t.tab)} onClick={() => setTab(t.tab)}>
               {t.label}
-              {counts ? ` · ${counts[t.tab].toLocaleString()}` : ''}
+              {counts ? ` · ${(counts[t.tab] ?? 0).toLocaleString()}` : ''}
             </button>
           ))}
           <span className="ml-auto flex gap-2">

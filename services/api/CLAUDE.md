@@ -272,6 +272,15 @@ tells them apart.
   `upload_images_to_r2.py --rewrite-urls`. A failed copy only logs a
   warning (the script sends what's missing); without the settings uploads
   stay local.
+- **Gold product images** (`gold_product_images`, several per product, in
+  `position` order): `POST /admin/catalog/products/:id/images` (multipart,
+  raster only, 1600/320 px into `data/uploads/products/<gold id>-<hash>.webp`,
+  R2 folder `products/`), `POST .../images/url` (`{url, primary?}`, stored as
+  given), `PATCH .../images/order` (`{imageIds}`: every image once),
+  `DELETE .../images/:imageId` (an uploaded file goes with it). Each returns
+  the hydrated product, which carries `images`. `gold_products.image_url`
+  is always the first image's URL (null when none): every write re-syncs
+  it, here and in `services/ingest/gold_images.py`; never write it alone.
 
 ### Chains admin (`chains-admin`, `/admin/chains`)
 
