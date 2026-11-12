@@ -1323,7 +1323,7 @@
      "field": "brand",
      "verdict": "wrong",
      "note": "Неда is the bakery; ШТАРК at the end is the maker",
-     "expected": "Штарк"
+     "expected": "Соко Штарк"
     }
    ]
   },
