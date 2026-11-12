@@ -40,6 +40,7 @@ import db
 import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
+from normalize import bag_litres
 from llm_match import (
     OPENROUTER_MIN_INTERVAL_SEC,
     OPENROUTER_URL,
@@ -854,7 +855,10 @@ def _loose(item: SilverItem) -> bool:
 
 def _size_key(item: SilverItem) -> tuple:
     size = round(float(item.size_value), 1) if item.size_value is not None else None
-    return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+    key = (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+    # a bag's size is its count; its litres tell a 20 l from a 35 l pack of 30
+    litres = bag_litres(item.raw_string) if item.size_unit == "count" else None
+    return key + (litres,) if litres is not None else key
 
 
 def _size_keys(items: list[SilverItem]) -> list[tuple]:

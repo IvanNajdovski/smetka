@@ -436,6 +436,17 @@ def _bag_count(raw_string: str) -> "ParsedSize | None":
     return ParsedSize(value=size.value * (size.package_count or 1), unit="count", unit_type="count")
 
 
+def bag_litres(raw_string: str) -> float | None:
+    """A rubbish/freezer bag's litres ("35Л", "20ЛИТ"), None for anything
+    else. A bag's size is its piece count, so the litres live only in the
+    name; gold's size guard adds them (build_gold_products._size_key) so a
+    20 l and a 35 l bag of 30 never merge."""
+    if not (_BAG_RE.search(raw_string) and _BAG_USE_RE.search(raw_string)):
+        return None
+    m = re.search(_BAG_LITRES + r"(?!\w)", raw_string, re.IGNORECASE)
+    return float(re.match(r"[\d.,]+", m.group(0)).group(0).replace(",", ".")) if m else None
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
     raw_string = _not_sizes(raw_string)
     if _BAG_RE.search(raw_string) and _BAG_USE_RE.search(raw_string):
