@@ -42,6 +42,7 @@ import httpx
 from rapidfuzz import fuzz
 
 import db
+from gold_images import move_gold_images
 import normalize
 from adapters import dm_mk as adapter
 from build_catalog import build_canonical_name
@@ -163,6 +164,8 @@ def apply(conn, groups: list[dict]) -> Counter:
                     {"g": gid}).fetchone()[0]
                 if left == 0 and not used:
                     conn.execute("update gold_merge_candidates set keeper_gold_product_id = null where keeper_gold_product_id = %s", (gid,))
+                    with conn.cursor() as cur:
+                        move_gold_images(cur, gid, g["keep_gold"])
                     conn.execute("delete from gold_products where id = %s", (gid,))
                     n["gold_deleted"] += 1
                 elif left:

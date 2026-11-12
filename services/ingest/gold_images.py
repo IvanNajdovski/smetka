@@ -65,3 +65,22 @@ def replace_gold_image_url(cur, image_id: str, new_url: str) -> str | None:
     if row:
         sync_primary(cur, row[0])
     return row[0] if row else None
+
+
+def move_gold_images(cur, from_gold_id: str, to_gold_id: str) -> None:
+    """On a merge: the merged-away product's images move after the keeper's,
+    keeping their ids (local files and R2 keys are named by image id); an
+    URL the keeper already has is dropped. Call before deleting the product,
+    or its images cascade away."""
+    cur.execute(
+        """delete from gold_product_images f where f.gold_product_id = %(from)s
+           and exists (select 1 from gold_product_images k where k.gold_product_id = %(to)s and k.url = f.url)""",
+        {"from": from_gold_id, "to": to_gold_id})
+    cur.execute(
+        """with base as (select coalesce(max(position) + 1, 0) b from gold_product_images where gold_product_id = %(to)s),
+                ordered as (select id, row_number() over (order by position, created_at) - 1 n
+                            from gold_product_images where gold_product_id = %(from)s)
+           update gold_product_images i set gold_product_id = %(to)s, position = base.b + o.n
+           from ordered o, base where o.id = i.id""",
+        {"from": from_gold_id, "to": to_gold_id})
+    sync_primary(cur, to_gold_id)

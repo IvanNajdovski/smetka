@@ -597,8 +597,20 @@ export class CatalogAdminService {
           .update(silverProductsGoldProduct)
           .set({ goldProductId: keeperGoldProductId })
           .where(eq(silverProductsGoldProduct.goldProductId, memberId));
+        // images follow too, after the keeper's (as services/ingest's
+        // move_gold_images): deleting the member would cascade them away
+        await tx.execute(sql`
+          delete from gold_product_images f where f.gold_product_id = ${memberId}
+          and exists (select 1 from gold_product_images k where k.gold_product_id = ${keeperGoldProductId} and k.url = f.url)`);
+        await tx.execute(sql`
+          with base as (select coalesce(max(position) + 1, 0) b from gold_product_images where gold_product_id = ${keeperGoldProductId}),
+               ordered as (select id, row_number() over (order by position, created_at) - 1 n
+                           from gold_product_images where gold_product_id = ${memberId})
+          update gold_product_images i set gold_product_id = ${keeperGoldProductId}, position = base.b + o.n
+          from ordered o, base where o.id = i.id`);
         await tx.delete(goldProducts).where(eq(goldProducts.id, memberId));
       }
+      await this.syncPrimaryImage(tx, keeperGoldProductId);
     });
   }
 

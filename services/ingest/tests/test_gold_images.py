@@ -1,7 +1,7 @@
 """gold_images: several images per gold product, gold_products.image_url
 always the first one."""
 
-from gold_images import add_gold_image, remove_gold_image
+from gold_images import add_gold_image, move_gold_images, remove_gold_image
 
 
 def _state(conn, gid):
@@ -30,3 +30,16 @@ def test_primary_moves_to_front_and_removal_promotes_the_next(conn, seed):
     remove_gold_image(conn, gid, "https://a/1.jpg")
     remove_gold_image(conn, gid, "https://a/2.jpg")
     assert _state(conn, gid) == ([], None)
+
+
+def test_merge_moves_images_after_the_keepers(conn, seed):
+    keep, gone = seed.gold("Јогурт 1кг"), seed.gold("Јогурт 1кг")
+    add_gold_image(conn, keep, "https://a/1.jpg", "search")
+    for u in ("https://a/1.jpg", "https://a/2.jpg", "https://a/3.jpg"):
+        add_gold_image(conn, gone, u, "search")
+    moved_id = conn.execute("select id from gold_product_images where url = 'https://a/2.jpg'").fetchone()[0]
+    with conn.cursor() as cur:
+        move_gold_images(cur, gone, keep)
+    assert _state(conn, keep) == (["https://a/1.jpg", "https://a/2.jpg", "https://a/3.jpg"], "https://a/1.jpg")
+    assert _state(conn, gone) == ([], "https://a/1.jpg")  # the product's own image_url, deleted next anyway
+    assert conn.execute("select gold_product_id::text from gold_product_images where id = %s", (moved_id,)).fetchone()[0] == keep

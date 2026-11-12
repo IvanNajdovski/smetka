@@ -27,6 +27,8 @@ def test_name_size_reads_the_last_size():
     assert name_size("Вреќи 60л 10ком") == (10.0, "count", 1, "ком")
     assert name_size("Кафе 24x18г") == (18.0, "g", 24, "г")
     assert name_size("Кафе") is None
+    assert name_size("ЕМСАЛ Средство За Паркет 750мл + 250мл") == (1000.0, "ml", 1, "мл")
+    assert name_size("ЈУМИС Пуканки Кофа 200гр+40гр") == (240.0, "g", 1, "гр")
 
 
 def test_options_are_distinct_and_labelled():

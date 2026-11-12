@@ -452,8 +452,46 @@ def parse_size(raw_string: str) -> ParsedSize | None:
     if _BAG_RE.search(raw_string) and _BAG_USE_RE.search(raw_string):
         if size := _bag_count(raw_string):
             return size
-    size = _pack_after(_parse_size(raw_string), raw_string)
+    size = _bonus_total(_pack_after(_parse_size(raw_string), raw_string), raw_string)
     return _checked_size(size, raw_string) or _fallback_size(raw_string)
+
+
+# A bonus pack's size is the total (user decision 2026-11-12): "ПУКАНКИ 200ГР+40ГР"
+# is 240 g, "ЕМСАЛ 750МЛ+250МЛ" 1000 ml, "САЛАМА 800Г + 200Г ГРАТИС" 1000 g.
+# Only a plain A+B in one unit where the extra is no bigger than the first
+# part: "500мл + 500мл ГРАТИС" is 1000 ml, "СЕТ ЧИПС 140гр+28гр" 168 g; a set
+# whose second part is bigger is different things ("СЕТ 90МЛ+100МЛ Ш.Г",
+# "КАФЕ СЕТ 100ГР+200ГР") and keeps its first size, as do "3Х75Г+20Г+ЧИНИЈА"
+# and "0.7Л +2Х50МЛ" miniatures.
+_BONUS_TOTAL_UNITS = {"г": ("g", 1), "гр": ("g", 1), "g": ("g", 1), "gr": ("g", 1), "кг": ("g", 1000), "kg": ("g", 1000),
+                "мл": ("ml", 1), "ml": ("ml", 1), "л": ("ml", 1000), "l": ("ml", 1000)}
+_BONUS_TOTAL_RE = re.compile(
+    r"(?<![\w.,/x×хXХ*+])(?<!\+\s)(\d+(?:[.,]\d+)?)\s*(кг|kg|гр|gr|г|g|мл|ml|л|l)?\.?\s*\+\s*"
+    r"(\d+(?:[.,]\d+)?)\s*(кг|kg|гр|gr|г|g|мл|ml|л|l)\.?(?![\w+])(?!\s*\+)", re.IGNORECASE)
+# containers and appliances: the numbers are capacities of two items
+# ("КУТИЈА ФРИГО ПЛУС 0.9Л+0.5Л", "BOKAL ELEKTRIЧEN 1.8L+1.2L")
+_BONUS_SET_RE = re.compile(
+    r"(?<!\w)(?:БОЈА\s+ЗА\s+КОСА|ЕДП|ЕДТ|EDP|EDT|ЧИНИЈ\w*|ЧАШ\w*|ČAŠ\w*|КУТИ\w*|KUTI\w*|FRIGO|ФРИГО|ФРЕСКО|FRESKO"
+    r"|BOKAL\w*|БОКАЛ\w*|TEGL\w*|ТЕГЛ\w*)(?!\w)", re.IGNORECASE)
+
+
+def _bonus_total(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | None":
+    if not size or size.package_count or size.unit == "count" or _BONUS_SET_RE.search(raw_string):
+        return size
+    ms = list(_BONUS_TOTAL_RE.finditer(raw_string))
+    if len(ms) != 1:
+        return size
+    m = ms[0]
+    b_unit, b_mult = _BONUS_TOTAL_UNITS[m.group(4).lower()]
+    a_unit, a_mult = _BONUS_TOTAL_UNITS[m.group(2).lower()] if m.group(2) else (b_unit, b_mult)
+    # "SPF 50+ 50МЛ", "РЕТИНОЛ 50+ 50МЛ": a unitless "50+" glued to its plus is a
+    # rating or an age, not a first part
+    if not m.group(2) and re.match(r"\+\s", raw_string[m.end(1):]):
+        return size
+    a, b = _to_float(m.group(1)) * a_mult, _to_float(m.group(3)) * b_mult
+    if a_unit != b_unit or b_unit != size.unit or abs(a - size.value) > 1e-6 or not 0 < b <= a:
+        return size
+    return ParsedSize(a + b, size.unit, size.unit_type, None)
 
 
 # Read only when nothing else parsed:

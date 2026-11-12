@@ -635,3 +635,31 @@ def test_multipack_totals_and_fallback_sizes(raw, value, unit, pack):
 def test_fallback_sizes_leave_these_alone(raw):
     size = parse_size(raw)
     assert size is None or size.unit != "count" and size.value not in (2, 381, 35, 200, 1000, 500, 412)
+
+
+# a bonus pack's size is the total, with a unit on both numbers too
+# (user decision 2026-11-12); capacities of two containers are not added,
+# nor a bigger second part (different things)
+@pytest.mark.parametrize("raw, value, unit", [
+    ("ПУКАНКИ ЈУМИС КОФА 200ГР+40ГР", 240.0, "g"),
+    ("СРЕДСТВО ЕМСАЛ ЗА ДРВЕНИ ПОВРШИНИ 750МЛ+250МЛ", 1000.0, "ml"),
+    ("САЛАМА ПЕРУТНИНА ПИЛЕШКА 800Г + 200Г ГРАТИС ВАКУМ", 1000.0, "g"),
+    ("ПРОДЕРМ 300 МЛ. + 50 МЛ. ГРАТИС", 350.0, "ml"),
+    ("ФАКС ДЕТЕРГЕНТ АКВАМАРИН 6КГ+2КГ ГРАТИС", 8000.0, "g"),
+    ("ХАЗЕЛМАН ЧОКО СВИТЗЗ 1кг+200г", 1200.0, "g"),
+    ("СЕТ ЧИПС ЧИПСИ 140гр+28гр ЧИЛИ РЕБРАСТ", 168.0, "g"),
+    ("ЧИПСИ ЧИПС СОЛЕН РЕБРАСТ 140 Г + 28 Г ПОДАРОК", 168.0, "g"),
+    ("СЕТ ПАЛМОЛАЈВ КУПКА 500мл + 500мл ГРАТИС", 1000.0, "ml"),
+    ("ЕЛИТ КАФЕ СЕТ 100ГР+200ГР СО ПОДАРОК", 100.0, "g"),
+    ("EUCERIN крем за лице spf 50+  50мл", 50.0, "ml"),
+    ("САНДЕНС СЕРУМ ЗА ЛИЦЕ ХИДРО ЗФ 50+ 50МЛ", 50.0, "ml"),
+    ("БОЈА ЗА КОСА ПАЛЕТЕ ИЦЦ ЛГ5 СВЕТ НОУГАТ 50МЛ.+50МЛ", 50.0, "ml"),
+    ("АДА СРЕД. ЗА СТАКЛО 750 + 750МЛ.", 1500.0, "ml"),
+    ("ЛА РИВЕ ТАЧ ОФ ВОМЕН СЕТ 90МЛ+100МЛ Ш.Г", 90.0, "ml"),
+    ("КУТИЈА ФРИГО ПЛУС 0.9Л+0.5Л 302505 ОРИОН", 900.0, "ml"),
+    ("BOKAL ELEKTRIЧEN 1.8L+1.2L K.H47-48", 1800.0, "ml"),
+    ("ЏОНИ ВОКЕР БЛЕК ЛАБЕЛ 0.7Л +2ХЏОНИ ВОКЕР 50МЛ", 700.0, "ml"),
+])
+def test_bonus_pack_is_the_total(raw, value, unit):
+    ps = parse_size(raw)
+    assert (ps.value, ps.unit) == (value, unit)

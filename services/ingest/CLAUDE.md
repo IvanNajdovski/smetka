@@ -547,8 +547,13 @@ and `build_catalog.build_canonical_name()`.
   multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД").
   A bare "КГ" (no number: "ДОМАТ КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g,
   the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
-  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml);
-  "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
+  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml,
+  "200гр+40гр" = 240 g, "500мл+500мл ГРАТИС" = 1000 ml; user decision
+  2026-11-12, so price per kg/l is right): only one "A+B", same unit, B no
+  bigger than A, no container, glass, perfume or hair-dye kit words; a set of
+  different things ("+ 2 ЧАШИ", "0.7Л + 2X50МЛ", "100ГР+200ГР") keeps its
+  first size. A bonus pack is its own gold product, never merged with the
+  plain one. "65+ 50МЛ" / "Ф50+50МЛ" / "SPF 50+ 50ml" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. Article codes ending in Л/L aren't litres
   ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
   freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams); a count range ("PAM.5/111-112") is
@@ -745,9 +750,11 @@ credit Open Food Facts where it shows them.
 - A gold product has several images (`gold_product_images`, by `position`);
   `gold_products.image_url` is the first one's URL. Write them only through
   `gold_images.py` (`add_gold_image`, `remove_gold_image`,
-  `replace_gold_image_url`), which keeps `image_url` in sync; the matchers
-  append, they no longer overwrite. Rows from before the table have source
-  `legacy`.
+  `replace_gold_image_url`, `move_gold_images`), which keeps `image_url` in
+  sync; the matchers append, they no longer overwrite. Rows from before the
+  table have source `legacy`. A gold merge must call `move_gold_images`
+  before deleting the merged product (images cascade on delete);
+  `build_gold_products.py` merges, `dm_fix_names.py` and the API's merge do.
 - Products: `match_image_search.py` / `match_gold_images.py` (translate to an
   English query -> DuckDuckGo image search -> LLM verify), then
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
@@ -761,8 +768,10 @@ credit Open Food Facts where it shows them.
   up (the API's admin upload already copies those itself), skips keys already in the bucket, and logs every URL it
   rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
   fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
-  immutable` and a changed image gets a new key. Links aren't rewritten yet:
-  the database still points at local copies. The bucket still holds
+  immutable` and a changed image gets a new key. `--products-only` skips brands and chains. Gold
+  product images point at R2 (all 307 rewritten 2026-11-12); brand and chain
+  links still point at local copies. Web lists show R2 thumbnails only with
+  `NEXT_PUBLIC_IMAGES_URL` (the R2 public base) in `apps/web/.env.local`. The bucket still holds
   `products/<gold id>-...` objects from earlier uploads (named by gold id,
   before images had their own ids), which nothing references. Remote brand logos (Google favicons, brand sites)
   aren't downloaded by it.

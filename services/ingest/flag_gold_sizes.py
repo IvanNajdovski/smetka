@@ -56,7 +56,14 @@ def name_size(name: str):
         return None
     m = ms[-1]
     unit, mult = _UNITS[m.group(3).lower()]
-    return float(m.group(2).replace(",", ".")) * mult, unit, int(m.group(1)) if m.group(1) else 1, m.group(3).lower()
+    value = float(m.group(2).replace(",", ".")) * mult
+    # a bonus pack "750мл + 250мл" is its total (normalize._bonus_total)
+    if len(ms) > 1 and not m.group(1) and not ms[-2].group(1) and re.fullmatch(r"\s*\+\s*", name[ms[-2].end():m.start()]):
+        first_unit, first_mult = _UNITS[ms[-2].group(3).lower()]
+        first = float(ms[-2].group(2).replace(",", ".")) * first_mult
+        if first_unit == unit and 0 < value < first:
+            return first + value, unit, 1, ms[-2].group(3).lower()
+    return value, unit, int(m.group(1)) if m.group(1) else 1, m.group(3).lower()
 
 
 def _close(a: float, b: float) -> bool:

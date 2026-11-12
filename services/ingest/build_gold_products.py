@@ -40,6 +40,7 @@ import db
 import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
+from gold_images import move_gold_images
 from normalize import bag_litres
 from llm_match import (
     OPENROUTER_MIN_INTERVAL_SEC,
@@ -1486,6 +1487,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             )
             # barcodes follow their product (gold_product_barcodes, 2026-11-05)
             cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
+            move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
             cur.execute("delete from gold_products where id = %s", (merge_id,))
         n += 1
     if n:
