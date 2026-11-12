@@ -48,6 +48,7 @@ const SIZE_REASON_ORDER = [
   'unit_differs',
   'pack_differs',
   'total_not_split',
+  'price_outlier',
   'note_no_size',
   'note',
   'latin_unit',

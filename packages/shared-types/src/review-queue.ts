@@ -87,6 +87,8 @@ export enum SizeReviewReasonEnum {
   UnitDiffers = 'unit_differs',
   PackDiffers = 'pack_differs',
   TotalNotSplit = 'total_not_split',
+  /** the name agrees, but the price per kg / l / piece is over 30x off typical */
+  PriceOutlier = 'price_outlier',
   NoteNoSize = 'note_no_size',
   Note = 'note',
   LatinUnit = 'latin_unit',

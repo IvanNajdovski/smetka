@@ -9,6 +9,11 @@ text, each with its price per kg/l/piece and the category's typical one.
 An option is marked suggested only when all options share a unit, it alone
 is within x2 of typical, and every other is at least x3 off.
 
+A gold product whose name agrees with its size is flagged too when its
+price per kg/l/piece is over 30x off the category's typical one
+(`price_outlier`): an item code read as a piece count, a wine set stored
+as 0.75ml.
+
 A row settled on the page (resolved_at set) is left alone while the gold
 size and name are still what the reviewer saw; once either changes and the
 product still disagrees, it is opened again. Open rows that no longer
@@ -36,7 +41,12 @@ _NOTE_RE = re.compile(r"(?<![\w.,/])(\d{1,3})\s?/\s?1(?![\d\w])|(?<![\w.,/])1\s?
 _LATIN_UNITS = {"g", "gr", "ml", "l", "kg"}
 
 # most likely to be a wrong size first; the page orders by this
-REASONS = ("value_differs", "unit_differs", "pack_differs", "total_not_split", "note_no_size", "note", "latin_unit")
+REASONS = ("value_differs", "unit_differs", "pack_differs", "total_not_split", "price_outlier",
+           "note_no_size", "note", "latin_unit")
+# a name that agrees with its size is still flagged when the price per
+# kg/l/piece is this many times off the category's typical one (as
+# quality_checks.PPU_OUTLIER_RATIO); about half of those are wrong sizes
+PRICE_OUTLIER_RATIO = 30.0
 
 
 def name_size(name: str):
@@ -125,6 +135,11 @@ def mark_suggested(opts: list[dict], price, typical: dict) -> None:
         o["suggested"] = one_unit and len(near) == 1 and far and i == near[0] and len(opts) > 1
 
 
+def price_outlier(price, value, unit, pack, typical: dict) -> bool:
+    ppu, t = price_per_unit(price, float(value) if value else None, unit, pack), typical.get(unit)
+    return bool(ppu and t) and max(ppu / t, t / ppu) > PRICE_OUTLIER_RATIO
+
+
 def seen_size(value, unit, pack) -> str:
     """As the API writes it on settling: Postgres's text of numeric(12,3)
     ("18.000 g x24"); `value` is the Decimal straight from the database."""
@@ -168,6 +183,8 @@ def main() -> None:
         flags = {}
         for gid, name, value, unit, pack, raws, cid, price in golds:
             reason = classify(name, value, unit, pack)
+            if not reason and price_outlier(float(price) if price else None, value, unit, pack, typical.get(cid, {})):
+                reason = "price_outlier"
             if reason:
                 opts = options(name, (value, unit, pack), raws)
                 mark_suggested(opts, float(price) if price else None, typical.get(cid, {}))

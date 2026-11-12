@@ -601,3 +601,37 @@ def test_bags_are_counted(raw, count):
 def test_bags_without_a_count_and_not_bags(raw, expected):
     p = parse_size(raw)
     assert (p.value, p.unit, p.package_count) == expected
+
+
+@pytest.mark.parametrize("raw, value, unit, pack", [
+    # a multipack prints its total (2026-11-12)
+    ("МАРС СЛАДОЛЕД БАР МУЛТИПАК 6/1 240 ГР", 40.0, "g", 6),
+    ("КОЛАЧИ ХАЛЕЈ ЧОКОЛАДО ПАСТА 240ГР 8/1", 30.0, "g", 8),
+    ("SLADOLED SNIKERS 6*41.8gr MULTIPAK", 41.8, "g", 6),
+    # read only when nothing else parsed: a lone П is pieces
+    ("ВЛОШКИ БОНИ 10п СО МРЕЖА", 10.0, "count", None),
+    ("ВИОЛЕТА ВЛАЖНА ТОАЛ.ХАРТИЈА 60П 99% ВОДА", 60.0, "count", None),
+    ("ПРОФИСИМО ЧАДОР ТРАНСПАРЕНТЕН 1П", 1.0, "count", None),
+    # a cut-off мл at the end, common volumes only
+    ("ЕНЕРГ.ПИЈАЛОК МОНСТЕР 500М", 500.0, "ml", None),
+    ("ФРОШ ТЕЧНОСТ ЗА ЧИСТЕЊЕ НА СТАКЛЕНИ ПОВРШИНИ 750 М", 750.0, "ml", None),
+    # a battery pack
+    ("БАТЕРИИ ДУРАЦЕЛ РИЧАРЏ ААА К4 12М", 4.0, "count", None),
+])
+def test_multipack_totals_and_fallback_sizes(raw, value, unit, pack):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, unit, pack)
+
+
+@pytest.mark.parametrize("raw", [
+    "ЖИЛЕТЕ ВЕНУС ДИСП ХРДЦ СИМПЛИ 2 П&Г",  # P&G, not pieces
+    "ФАСЦИНО ДОКОЛЕНКИ 20 ДЕН ЦРНИ 35/381П",  # sizes 35/38, then 1П
+    "НИЛА ТЕЧЕН ДЕТЕРГЕНТ СЕНЗУАЛ БЛЕК 1,89 35П",  # 35 washes
+    "ТЕО СТРЕЧ ФОЛИЈА 200М",  # metres
+    "КОТА МАШКИ БОКСЕРКИ 1000 М",
+    "АПАРАТ ЗА ШЕЌЕРНА ВОЛНА ЦЦМ-500М",  # a model
+    "СПОЈКА 1/2 К412 ЗА ЦРЕВО",
+])
+def test_fallback_sizes_leave_these_alone(raw):
+    size = parse_size(raw)
+    assert size is None or size.unit != "count" and size.value not in (2, 381, 35, 200, 1000, 500, 412)

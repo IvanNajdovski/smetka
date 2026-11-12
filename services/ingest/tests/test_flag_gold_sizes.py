@@ -3,7 +3,7 @@ readings offered on the /admin/to-review Sizes tab."""
 
 import pytest
 
-from flag_gold_sizes import classify, mark_suggested, name_size, options
+from flag_gold_sizes import classify, mark_suggested, name_size, options, price_outlier
 
 
 @pytest.mark.parametrize("name, value, unit, pack, reason", [
@@ -58,3 +58,12 @@ def test_suggested_only_for_a_clear_winner():
             {"value": 60000.0, "unit": "ml", "packageSize": 1, "source": "name"}]
     mark_suggested(opts, 100.0, {})
     assert not any(o["suggested"] for o in opts)
+
+
+def test_price_outlier():
+    # wine set stored as 0.75ml at 2,245 ден: 2,993,333 ден/l against 665
+    assert price_outlier(2245.0, 0.75, "ml", 1, {"ml": 665.0})
+    # pumpkin oil at 17x sunflower oil: a real price gap, not flagged
+    assert not price_outlier(469.0, 250.0, "ml", 1, {"ml": 108.5})
+    assert not price_outlier(None, 250.0, "ml", 1, {"ml": 108.5})
+    assert not price_outlier(100.0, 250.0, "ml", 1, {})

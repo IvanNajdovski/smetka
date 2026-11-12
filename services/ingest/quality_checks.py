@@ -55,6 +55,13 @@ GENERIC_ALIAS_MIN_OTHER_BRANDS = 3
 # 2x keeps the list readable and still catches deposit-only prices (5 ден
 # beer) and catch-all names ("Чадор", "Крпа")
 PRICE_SPREAD_MAX_RATIO = 2.0
+# check g34: a gold price per kg/l/piece this many times off its category's
+# median (same unit), in categories with at least PPU_MIN_PEERS sized gold.
+# At 5-20x most hits are real price gaps (luxury cosmetics, sachets, pumpkin
+# oil among sunflower oils); from 30x about half are wrong sizes.
+# flag_gold_sizes.PRICE_OUTLIER_RATIO uses the same bar.
+PPU_OUTLIER_RATIO = 30.0
+PPU_MIN_PEERS = 10
 
 LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
 
@@ -708,6 +715,43 @@ def g33_out_of_scope_gold(conn):
     """, (oos,))
     return _result(rows)
 
+
+
+@check("g34_price_per_unit_outlier", "gold",
+       "price per kg/l/piece over 30x off the category's median: often a wrong size (fix on /admin/to-review Sizes)")
+def g34_price_per_unit_outlier(conn):
+    source = price_source(conn)
+    prices = _PRICES_FROM_RAW_ENTRIES if source == "raw_entries" else _PRICES_FROM_OBSERVATIONS
+    rows = _rows(conn, f"""
+        with prices as ({prices}),
+        ppu as (
+            select g.id, g.canonical_name, g.category_id, g.size_unit, g.size_value, g.package_size,
+                   percentile_cont(0.5) within group (order by p.price) as price,
+                   percentile_cont(0.5) within group (order by p.price)
+                     / (g.size_value * coalesce(g.package_size, 1))
+                     * case when g.size_unit in ('g', 'ml') then 1000 else 1 end as per_unit
+            from gold_products g
+            join silver_products_gold_product l on l.gold_product_id = g.id
+            join prices p on p.silver_product_id = l.silver_product_id
+            where g.size_value > 0 and g.category_id is not null and p.price > 0
+            group by g.id
+        ),
+        typical as (
+            select category_id, size_unit, percentile_cont(0.5) within group (order by per_unit) as median
+            from ppu group by 1, 2 having count(*) >= %s
+        )
+        select x.id, x.canonical_name, c.name as category, x.size_value::float as size_value, x.size_unit,
+               x.package_size, round(x.price::numeric, 2)::float as price,
+               round(x.per_unit::numeric, 1)::float as per_unit, round(t.median::numeric, 1)::float as typical,
+               round(greatest(x.per_unit / t.median, t.median / x.per_unit)::numeric, 1)::float as ratio
+        from ppu x
+        join typical t on t.category_id = x.category_id and t.size_unit = x.size_unit
+        join categories c on c.id = x.category_id
+        where greatest(x.per_unit / t.median, t.median / x.per_unit) > %s
+        order by ratio desc, x.canonical_name
+    """, (PPU_MIN_PEERS, PPU_OUTLIER_RATIO))
+    approved = _approved_gold(conn)
+    return _result([r for r in rows if r["id"] not in approved], price_source=source)
 
 # --- prices -------------------------------------------------------------------
 # Listings (raw_products) link to silver by (chain, raw_string): parse.py

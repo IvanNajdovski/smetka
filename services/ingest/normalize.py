@@ -442,7 +442,35 @@ def parse_size(raw_string: str) -> ParsedSize | None:
         if size := _bag_count(raw_string):
             return size
     size = _pack_after(_parse_size(raw_string), raw_string)
-    return _checked_size(size, raw_string)
+    return _checked_size(size, raw_string) or _fallback_size(raw_string)
+
+
+# Read only when nothing else parsed:
+# - "ВЛОШКИ БОНИ 10п", "ВЛАЖНА ТОАЛ.ХАРТИЈА 60П": a number with a lone П is pieces
+# - "МОНСТЕР 500М", "ФРОШ ... 500М": a cut-off "мл" at the end, common volumes
+#   only ("ЦЦМ-500М" is a model, a battery's "12М" its months)
+# - "БАТЕРИИ ДУРАЦЕЛ ... ААА К4": a battery pack of 4
+# not "П&Г" (P&G), not after "/" or "+" ("35/381П" socks, "4+2П" blades)
+_LONE_P_COUNT_RE = re.compile(r"(?<![\w.,/+])(\d{1,3})\s?П\.?(?![\w&])", re.IGNORECASE)
+# a liquid detergent's "35П" is washes, not pieces
+_WASHES_RE = re.compile(r"(?<!\w)(?:ТЕЧЕН|ТЕЧНОСТ|TE[CČ]EN|GEL|ГЕЛ)(?!\w)", re.IGNORECASE)
+# sold by the metre: "ТЕО СТРЕЧ ФОЛИЈА 200М"; clothing: "БОКСЕРКИ 1000 М"
+_METRE_GOODS_RE = re.compile(r"(?<!\w)(?:ФОЛИЈ\w*|FOLIJ\w*|КОНЕЦ\w*|ЛЕНТ[АИ]|КАБЕЛ\w*|ЦРЕВО|БОКСЕРК\w*|ЧОРАП\w*)(?!\w)", re.IGNORECASE)
+_CUT_ML_RE = re.compile(r"(?<![\w.,\-])(\d{3,4})\s?М\.?\s*$", re.IGNORECASE)
+_CUT_ML_VOLUMES = {200, 250, 300, 330, 350, 400, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000}
+_BATTERY_RE = re.compile(r"(?<!\w)(?:БАТЕРИ\w*|BATERI\w*)", re.IGNORECASE)
+_BATTERY_PACK_RE = re.compile(r"(?<!\w)[КK]\s?(\d{1,2})(?!\w)")
+
+
+def _fallback_size(raw_string: str) -> "ParsedSize | None":
+    if (m := _LONE_P_COUNT_RE.search(raw_string)) and not _WASHES_RE.search(raw_string):
+        return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count", package_count=None)
+    if ((m := _CUT_ML_RE.search(raw_string)) and int(m.group(1)) in _CUT_ML_VOLUMES
+            and not _METRE_GOODS_RE.search(raw_string)):
+        return ParsedSize(value=float(m.group(1)), unit="ml", unit_type="volume", package_count=None)
+    if _BATTERY_RE.search(raw_string) and (m := _BATTERY_PACK_RE.search(raw_string)):
+        return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count", package_count=None)
+    return None
 
 
 def _pack_after(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | None":
@@ -476,7 +504,10 @@ def _checked_size(size: "ParsedSize | None", raw_string: str) -> ParsedSize | No
 # quantity on one item ("КОЛБАС ЗЛАТИБОРАЦ 100Г 15/1", "ЏАМБО ЕНЕРЏИ МИКС 75ГР 24/1")
 _TOTAL_WEIGHT_GOODS_RE = re.compile(
     r"(?<!\w)(?:ТОРТИЉ\w*|TORTIL\w*|ТОСТ|TOST|ЛЕБ|LEB|ЛЕПЧИЊ\w*|LEP[CČ]IN\w*|ПИТ[АИ]|PIT[AI]|ШКОЛКИ|[SŠ]KOLKI|ЧАЈ|[CČ]AJ|"
-    r"ЗЕМИЧК\w*|ЛЕПИЊ\w*|ЛАЈБИЦ\w*|КРОФН\w*|МАФИН\w*|ЕКЛЕР\w*|РОЛАТ\w*)(?!\w)",
+    r"ЗЕМИЧК\w*|ЛЕПИЊ\w*|ЛАЈБИЦ\w*|КРОФН\w*|МАФИН\w*|ЕКЛЕР\w*|РОЛАТ\w*|"
+    # a multipack prints its total ("МАРС СЛАДОЛЕД БАР МУЛТИПАК 6/1 240 ГР"
+    # is 6 x 40 g), so do Halej cakes ("ХАЛЕЈ ... 240ГР 8/1", 8 x 30 g)
+    r"МУЛТИПАК|MULTIPAK|ХАЛЕЈ|HALEJ)(?!\w)",
     re.IGNORECASE)
 _TIMES_RE = re.compile(r"\d\s*[xXхХ*]\s*\d")
 # a box of capsules prints one capsule's weight ("КАПСУЛИ САВЕКС 19гр 18/1"

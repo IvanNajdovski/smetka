@@ -582,6 +582,12 @@ and `build_catalog.build_canonical_name()`.
   count. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
+- **Multipacks and last-resort readings.** "МУЛТИПАК 6/1 240 ГР" and Halej's
+  "240ГР 8/1" print the pack total (6 x 40 g), like bread and tea. When
+  nothing else parses (`_fallback_size()`): a number with a lone П is pieces
+  ("ВЛОШКИ 10п", dm's "1П"), but not "П&Г", not after "/" or "+", and not
+  a liquid detergent's washes; a trailing "500М" is a cut-off мл for common
+  volumes only, never film, cable or clothing (metres); "БАТЕРИИ ... К4" is 4.
 
 ## Gold (`build_gold_products.py`)
 
@@ -708,7 +714,7 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (35 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (36 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
