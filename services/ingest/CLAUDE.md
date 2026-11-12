@@ -547,7 +547,15 @@ and `build_catalog.build_canonical_name()`.
   freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams); a count range ("PAM.5/111-112") is
   left unread. Wipes (`_wipes_size()`) read packs as "3Х48", "48/1*3", "48х3",
   "72/1 СЕТ 3/1", "72/1 1/3", "56/1 ДУО ПАК"/"ТРИОПАК", "72/1 2+1" (3 packs) and
-  "SET x 3"; wipes given away with another product ("+2 МАРАМИЦИ") aren't wipes. A "400Л" shower gel or "200Л" fairy lights get no size,
+  "SET x 3"; wipes given away with another product ("+2 МАРАМИЦИ") aren't wipes.
+  "N/1" beside grams (`_weight_beside_pack()`, user decision): drinks, sachets
+  and cans print one piece ("ТУНА 170Г 3/1"); bread, tortillas, pita, taco
+  shells and tea print the pack total ("ТОРТИЉА 6/1 360ГР" = 6 x 60 g); other
+  grams with N >= 12 is a carton note on one item, so the pack is dropped
+  (capsule boxes keep it). "1/N" is N pieces except on `_FRACTION_GOODS_RE`
+  (pie slices, a cheese-wheel cut "ПАРМЕЗАН 1/8", a 3-in-1 cable): then no
+  size at all. The 1 of "20/1 Г.Г." or "76/1 ПАР" is not 1 g / 1 piece; on
+  eggs L/M/XL is the size class, never litres. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 

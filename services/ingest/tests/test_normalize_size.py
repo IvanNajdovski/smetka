@@ -476,6 +476,54 @@ def test_wipes_packs_count_first_and_duo(raw, expected):
     "PAM.6 / 48-50 PANTS XL-GP (*ST1)",
     # wipes as a gift on another product
     "ЛЕНТИ ЗА НАДУСНИЦИ 10*2 +2 МАРАМИЦИ",
+    # 1/N is a cut of a cheese wheel, a 3-in-1 cable, an olive tub
+    "ПАРМЕЗАН РЕЏИАНО 1/8",
+    "GRANA PADANO 1/8 VIRXILIO",
+    "СИРЕЊЕ БРАНЗИ ЗАНЕТИ 1/4",
+    "КАБЕЛ УСБ 1/3 СА/868",
+    "УСБ КАБЕЛ ЛДНИО 1/3 ТИП Ц АНДРОИД 156368",
+    "MASLINKI CRNI 91-100 OLIMP 1/7 KISI",
 ])
 def test_no_single_count(raw):
     assert parse_size(raw) is None
+
+
+@pytest.mark.parametrize("raw, expected", [
+    # 2026-11-12, user decision: bread, tortillas, pita, taco shells and tea
+    # print the pack's total beside N/1
+    ("ТОРТИЉА ЕЛ ГРИТО ПЧЕНИЧНА КЛАСИК 6/1 360ГР", (60.0, "g", 6)),
+    ("ЧАЈ ФРАНК КАМИЛИЦА 20/1 20Г", (1.0, "g", 20)),
+    ("TOST TEMEN 8/1 500 GR", (62.5, "g", 8)),
+    ("ЈАУС МЕГА БУРГЕР 4/1 ЛЕПЧИЊА 300ГР", (75.0, "g", 4)),
+    # ...other grams with N >= 12 is a carton quantity on one item
+    ("ШПАГЕТИ ДАНУБИУС ДУРУМ 500ГР 24/1", (500.0, "g", None)),
+    ("КОЛБАС ЗЛАТИБОРАЦ ГОВЕДСКИ ЛУТ 100Г 15/1", (100.0, "g", None)),
+    ("ЧАЈНА ЗЛАТИБОРАЦ 100ГР 15/1", (100.0, "g", None)),
+    # but a box of capsules is a box of N
+    ("КАПСУЛИ САВЕКС 19гр 18/1 КОЛОР", (19.0, "g", 18)),
+    ("ДОЛЧЕ ГУСТО ФЛЕТ ВАЈТ 16/1 16ГР.", (16.0, "g", 16)),
+    # per piece: liquids, sachets, cans, an N x W form, small N
+    ("СЕТ ФАНТА ОРАНЖ 330мл 6/1 МУЛТИПАК", (330.0, "ml", 6)),
+    ("ВИНОБРАН 10 гр 5/1", (10.0, "g", 5)),
+    ("ЧАЈ НАНЕ СЕТ ФИЛТЕР 20Х1.5Г 2/1", (1.5, "g", 20)),
+])
+def test_weight_beside_pack_count(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected
+
+
+@pytest.mark.parametrize("raw, expected", [
+    # the 1 of N/1 is not a size before Г or ПАР
+    ("САЛВЕТИ ТИСЈУ 33ЦМ 20/1 Г.Г.КРЕМ 201235", (20.0, "count", None)),
+    ("РАКАВИЦИ ЛАТЕКС ЛОГЕКС 0702В03 100/1 Г", (100.0, "count", None)),
+    ("АРИЕЛ КАПСУЛИ КОЛОР 76/1 ПАР", (76.0, "count", None)),
+    # ...but a litre or kg after it is ("5 x 1 l" of vinegar)
+    ("КОРО КИС ОЦЕТ 9% 5/1 Л", (1000.0, "ml", 5)),
+    ("БАТАК БИБО КРАТОК СМРЗНАТ 1/1КГ", (1000.0, "g", None)),
+    # L on eggs is the size class
+    ("ЈАЈЦА ФРЕШ ФАРМ 10/1 Л", (10.0, "count", None)),
+    ("JAJCA VEZEШARI 10/1 L", (10.0, "count", None)),
+])
+def test_one_of_pack_count_is_not_a_size(raw, expected):
+    p = parse_size(raw)
+    assert (p.value, p.unit, p.package_count) == expected

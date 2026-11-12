@@ -83,9 +83,11 @@ _MULTIPACK_RE = re.compile(
 # "6+ 50МЛ"), not a bonus, so the plain size after it still counts.
 # (?<!\d-): the end of a range is not a size ("КНИГА ДЕТСКА 7-12Г" is ages 7-12);
 # (?<!mg/): nor is a dose ratio ("BISOLVON 4 mg/5 ml sirup 200ml" is 200 ml);
-# only after mg: "100/110ML" and "4/354МЛ" are real sizes
+# only after mg: "100/110ML" and "4/354МЛ" are real sizes. The 1 of a
+# pack count is not a size: "САЛВЕТИ 20/1 Г.Г.КРЕМ" is not 1 g, "АРИЕЛ
+# КАПСУЛИ 76/1 ПАР" not 1 piece (a litre or kg after it is: "ОЦЕТ 5/1 Л")
 _PLAIN_RE = re.compile(
-    rf"(?<!\d)(?<!\d\+)(?<!\d-)(?<!\d–)(?<!mg/)(?<!mg/ )(?<!мг/)(?<!мг/ )(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
+    rf"(?<!\d)(?!(?<=\d/)1\s*(?:Г|G|ПАР)\b)(?<!\d\+)(?<!\d-)(?<!\d–)(?<!mg/)(?<!mg/ )(?<!мг/)(?<!мг/ )(\d+(?:[.,]\d+)?)\s*({_UNIT_ALTERNATION})\b(?!\s*%)",
     re.IGNORECASE,
 )
 # "500+250МЛ ГРАТИС", "400+100GR", "250+120+20ML", "5+1 ЛИТ": a bonus pack,
@@ -156,10 +158,12 @@ _ONE_OF_N_COUNT_RE = re.compile(r"(?<![\w.,/-])1\s*/\s*(\d{1,3})(?![\d.,/])(?!\s
 # ...but a fraction of a pie or a flatbread ("ПИТА ВРТЕНА СО СИРЕЊЕ 1/4",
 # "БУРЕК ... 1/4"), a 1/4" bit or chuck; nor a carton quantity on a single
 # item ("ГАЈБА 1/20 (ПРАЗНА)" is one crate, "ПЕПЕЉАРА ... 1/24" one ashtray,
-# "СЛАДОЛЕД ... 1/20" one ice cream, "ПАЛМИНО МАСЛО 1/20 ЛИМЕНКА" a 20 l can)
+# "СЛАДОЛЕД ... 1/20" one ice cream, "ПАЛМИНО МАСЛО 1/20 ЛИМЕНКА" a 20 l can),
+# a cut of a cheese wheel ("ПАРМЕЗАН РЕЏИАНО 1/8"), a 3-in-1 cable, olive tubs
 _FRACTION_GOODS_RE = re.compile(
     r"(?<!\w)(?:ПИТ[АИ]|PIT[AI]|БУРЕК|BUREK|ТОРТ\w*|TORT\w*|ПАРЧЕ|ЛАЈБИЦ\w*|БИТ|BIT|ФУТЕР|"
-    r"ГАЈБ\w*|ПЕПЕЉАР\w*|ПЕПЕЛНИК|ТАБАКЕР\w*|ЧОКАН|СТЕГАЧ|ЦИЛИНДАР|СЛАДОЛЕД|МАСЛО|ЛИМЕНКА|КАНТА)(?!\w)", re.IGNORECASE)
+    r"ГАЈБ\w*|ПЕПЕЉАР\w*|ПЕПЕЛНИК|ТАБАКЕР\w*|ЧОКАН|СТЕГАЧ|ЦИЛИНДАР|СЛАДОЛЕД|МАСЛО|ЛИМЕНКА|КАНТА|"
+    r"ПАРМЕЗАН|PARMEZAN|GRANA|ГРАНА|БРАНЗИ|BRANZI|КАБЕЛ|KABEL|МАСЛИНКИ|MASLINKI)(?!\w)", re.IGNORECASE)
 
 @dataclass
 class ParsedSize:
@@ -344,6 +348,11 @@ _LARGE_CONTAINER_RE = re.compile(
     re.IGNORECASE)
 
 
+# eggs are never litres: "ЈАЈЦА 10/1 Л" is ten large eggs
+_EGGS_RE = re.compile(r"(?<!\w)(?:ЈАЈЦА|JAJCA)(?!\w)", re.IGNORECASE)
+_EGG_CLASS_RE = re.compile(r"(?<!\w)(?:XL|ХЛ|L|Л|M|М|S)(?!\w)", re.IGNORECASE)
+
+
 def _implausible(size: ParsedSize | None, raw_string: str) -> bool:
     return bool(size and size.unit == "ml" and size.value > _LARGE_VOLUME_ML and (
         size.value > _MAX_VOLUME_ML or not _LARGE_CONTAINER_RE.search(raw_string)))
@@ -351,10 +360,44 @@ def _implausible(size: ParsedSize | None, raw_string: str) -> bool:
 
 def parse_size(raw_string: str) -> ParsedSize | None:
     size = _parse_size(raw_string)
+    if size and size.unit == "ml" and _EGGS_RE.search(raw_string):
+        # drop the size class, keep the count: "ЈАЈЦА 10/1 Л" -> "ЈАЈЦА 10/1"
+        size = _parse_size(_EGG_CLASS_RE.sub(" ", raw_string))
+        return None if size and size.unit == "ml" else _weight_beside_pack(size, raw_string)
     if _implausible(size, raw_string):
         # read the rest without the litres: "BRISAЧI PERFEKS 1/1 3sl 150L" is 1 piece
         size = _parse_size(_LITRES_RE.sub(" ", raw_string))
-        return None if _implausible(size, raw_string) else size
+        return None if _implausible(size, raw_string) else _weight_beside_pack(size, raw_string)
+    return _weight_beside_pack(size, raw_string)
+
+
+# "N/1" beside a weight (user decision 2026-11-12, from a sample of the 968
+# such rows): liquids are per piece ("ФАНТА 330мл 6/1"), so are sachets and
+# cans ("ВИНОБРАН 10г 5/1", "ТУНА 170Г 3/1"); bread, tortillas, pita, taco
+# shells and tea print the pack's total ("ТОРТИЉА 6/1 360ГР" is 6 x 60 g,
+# "ЧАЈ ФРАНК 20/1 20Г" 20 x 1 g); any other grams with N >= 12 is a carton
+# quantity on one item ("КОЛБАС ЗЛАТИБОРАЦ 100Г 15/1", "ЏАМБО ЕНЕРЏИ МИКС 75ГР 24/1")
+_TOTAL_WEIGHT_GOODS_RE = re.compile(
+    r"(?<!\w)(?:ТОРТИЉ\w*|TORTIL\w*|ТОСТ|TOST|ЛЕБ|LEB|ЛЕПЧИЊ\w*|LEP[CČ]IN\w*|ПИТ[АИ]|PIT[AI]|ШКОЛКИ|[SŠ]KOLKI|ЧАЈ|[CČ]AJ)(?!\w)",
+    re.IGNORECASE)
+_TIMES_RE = re.compile(r"\d\s*[xXхХ*]\s*\d")
+# a box of capsules prints one capsule's weight ("КАПСУЛИ САВЕКС 19гр 18/1"
+# is 269 ден, a box of 18; "ДОЛЧЕ ГУСТО ... 16/1 16ГР" 489 ден)
+_CAPSULES_RE = re.compile(r"(?<!\w)(?:КАПСУЛ\w*|KAPSUL\w*|CAPSUL\w*|ДОЛЧЕ\s?ГУСТО|DOLCE\s?GUSTO)", re.IGNORECASE)
+CARTON_MIN = 12
+
+
+def _weight_beside_pack(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | None":
+    if not size or size.unit != "g" or not size.package_count or size.package_count < 2 or _TIMES_RE.search(raw_string):
+        return size
+    m = _PACK_COUNT_RE.search(raw_string)
+    if not m or int(m.group(1) or m.group(2)) != size.package_count:
+        return size
+    n = size.package_count
+    if _TOTAL_WEIGHT_GOODS_RE.search(raw_string):
+        return ParsedSize(value=round(size.value / n, 3), unit="g", unit_type=size.unit_type, package_count=n)
+    if n >= CARTON_MIN and not _CAPSULES_RE.search(raw_string):
+        return ParsedSize(value=size.value, unit="g", unit_type=size.unit_type, package_count=None)
     return size
 
 
@@ -487,7 +530,11 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
         return ParsedSize(value=float(m.group(1) or m.group(2)), unit="count", unit_type="count")
 
     m = _ONE_OF_N_COUNT_RE.search(raw_string)
-    if m and int(m.group(1)) >= 3 and not _FRACTION_GOODS_RE.search(raw_string):
+    if m and int(m.group(1)) >= 3:
+        if _FRACTION_GOODS_RE.search(raw_string):
+            # a fraction or a carton note: no count, and no stock code after
+            # it read as one ("КАБЕЛ УСБ 1/3 СА/868" is not 868 pieces)
+            return None
         return ParsedSize(value=float(m.group(1)), unit="count", unit_type="count")
 
     n = _refill_count(raw_string)
