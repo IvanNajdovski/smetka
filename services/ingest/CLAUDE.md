@@ -380,7 +380,9 @@ keys live in `.env` (ask before adding one).
 - `brand_rules.py`: product-level overrides for raw text that belongs to two
   brands ("МАКС" on food -> Max). After adding a rule, run
   `reapply_brand_rules.py` (dry run first). Match word starts (`(?<!\w)`) so
-  "пита" doesn't fire inside "КАПИТАЛ".
+  "пита" doesn't fire inside "КАПИТАЛ". A None target means the alias text
+  is a descriptor on those products (КРАНЧИ is a muesli line, "crunchy" on
+  baklava): the row is stored `unbranded`, so the backfill doesn't retry it.
 - `data/blocked_brand_names.txt`: a model-proposed **new** brand on this list
   (or 1 character long) is treated as not a brand. Append whenever a review
   removes a junk brand. About half the new brands from any run are junk

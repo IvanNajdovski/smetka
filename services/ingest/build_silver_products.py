@@ -34,7 +34,7 @@ from pathlib import Path
 
 import db
 from price_store import SOLD_AT_COMPARED_STORE
-from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
+from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias, rule_drops_brand
 from build_catalog import (
     LATIN_TEXT_CHAINS,
     _EXTRACT_SYSTEM_PROMPT,
@@ -595,7 +595,7 @@ def run(
                     brand_raw, packaging, variant = extracted.get(aid, (None, None, None))
                     brand_id = known_brand_id(conn, brand_raw, staging=staging) if brand_raw else None
                     text = text_by_id[aid]
-                    brand_id = apply_brand_rules(conn, text, brand_id)
+                    resolved, brand_id = brand_id, apply_brand_rules(conn, text, brand_id)
                     # brand_status (see BrandMatchStatusEnum): matched when a
                     # brand resolved; unbranded when the model answered for
                     # this row and said there is no brand (no brand string, or
@@ -603,7 +603,8 @@ def run(
                     # undetermined for a later pass — never guessed.
                     if brand_id:
                         brand_status = "matched"
-                    elif aid in extracted and (not brand_raw or brand_raw in not_brand_strings):
+                    elif rule_drops_brand(resolved, brand_id) or (
+                            aid in extracted and (not brand_raw or brand_raw in not_brand_strings)):
                         brand_status = "unbranded"
                     else:
                         brand_status = "undetermined"

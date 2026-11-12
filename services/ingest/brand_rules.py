@@ -43,7 +43,7 @@ brand an otherwise unbranded row.
 
 import re
 
-BRAND_RULES: list[tuple[str, str, str]] = [
+BRAND_RULES: list[tuple[str, str, str | None]] = [
     (
         "Max",
         r"^(?!.*(апарат|aparat)).*(бибер|biber|грав|grav|гриз|griz|пире во|презла|prezla|сода|soda|желатин|"
@@ -143,6 +143,10 @@ BRAND_RULES: list[tuple[str, str, str]] = [
     ("Natura", r"(?<!\w)(млеко|mleko)(?!\w)", "Mig Natura"),
     # Ferrero's Kinder is chocolate; Doppelherz sells "Kinder" supplements (Omega-3 syrup)
     ("Kinder", r"omega|омега|sirup|сируп|vitamin|витамин", "Doppelherz"),
+    # Crunchy (КРАНЧИ) is a muesli line (Bonavita's 375 g, "+ ЦА + МГ" at
+    # Ramstore); on anything else the word is a descriptor ("БАКЛАВА КРАНЧИ",
+    # "ПАНИРАН КРАНЧИ ПИЛЕШКИ БУРГЕР", "ТО ГО КРАНЧИ ВАФЕР"): no brand (2026-11-12)
+    ("Crunchy", r"^(?!.*(мусли|musli|müsli|бонавита|bonavita|\+\s*(ца|ca)\s*\+\s*(мг|mg)))", None),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
@@ -150,7 +154,9 @@ _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_R
 
 def apply_brand_rules(conn, raw_string: str, brand_id: str | None) -> str | None:
     """Return the brand_id to store for this product — `brand_id` unchanged
-    unless a rule for that brand matches `raw_string`."""
+    unless a rule for that brand matches `raw_string`. A rule whose target is
+    None says the alias text is a descriptor there: None comes back, and
+    callers store the row as unbranded (`rule_drops_brand()`)."""
     if not brand_id:
         return brand_id
     with conn.cursor() as cur:
@@ -160,11 +166,20 @@ def apply_brand_rules(conn, raw_string: str, brand_id: str | None) -> str | None
             return brand_id
         for frm, rx, to in _COMPILED:
             if row[0] == frm and rx.search(raw_string):
+                if to is None:
+                    return None
                 cur.execute("select id from brands where canonical_name_en = %s", (to,))
                 target = cur.fetchone()
                 if target:
                     return str(target[0])
     return brand_id
+
+
+def rule_drops_brand(brand_id: str | None, ruled: str | None) -> bool:
+    """True when apply_brand_rules() took a resolved brand away (a rule
+    with a None target): the row is unbranded, not undetermined, so the
+    brand backfill doesn't ask about it again."""
+    return bool(brand_id) and not ruled
 
 
 # --- blocked names for model-proposed NEW brands ---------------------------
