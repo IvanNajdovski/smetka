@@ -71,7 +71,7 @@ flock 9
   uv run python quality_checks.py
   echo "=== snapshot $(date -Is)"
   uv run python run_log.py gold-step snapshot
-  cd "$ROOT" && pnpm db:snapshot
+  cd "$ROOT" && pnpm db:snapshot -- "daily gold run $(date +%F)"
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"

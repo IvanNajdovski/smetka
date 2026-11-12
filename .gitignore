@@ -68,6 +68,7 @@ __pycache__/
 
 # Postgres snapshots - never committed, see root CLAUDE.md's "Database snapshots" section
 /data/db-snapshots
+/data/db-milestones
 
 # cron job logs - see services/ingest/README.md's "Automation (cron)" section
 /data/logs

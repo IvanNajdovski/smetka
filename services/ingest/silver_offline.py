@@ -29,7 +29,7 @@ from pathlib import Path
 
 import db
 from brand_rules import apply_brand_rules, is_blocked_brand_name
-from build_catalog import LATIN_TEXT_CHAINS, build_canonical_name
+from build_catalog import LATIN_TEXT_CHAINS, build_canonical_name, format_product_name
 from build_silver_products import (
     product_text,
     already_done_pairs,
@@ -136,7 +136,8 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
     print(f"{len(names)} names, {len(answers)} answers, {len(missing)} unanswered, {len(unknown)} unknown ids")
 
     stats = {"inserted": 0, "brand_cache": 0, "brand_existing": 0, "brand_new": 0, "not_a_brand": 0,
-             "bad_brand_id": 0, "no_category": 0, "bad_category_id": 0, "failed": 0, "answer_over_cache": 0}
+             "bad_brand_id": 0, "no_category": 0, "bad_category_id": 0, "failed": 0, "answer_over_cache": 0,
+             "session_name": 0, "session_name_en": 0}
     overrides: list[dict] = []
     with db.connect(PROVIDER) as conn:
         chain_id = str(conn.execute("select id from chains where slug = %s", (chain,)).fetchone()[0])
@@ -199,19 +200,33 @@ def import_answers(chain: str, names_path: Path, answers_path: Path, apply: bool
                 size_value = parsed.value if parsed else None
                 size_unit = parsed.unit if parsed else None
                 package_size = parsed.package_count if parsed and parsed.package_count else 1
-                brand_name = None
+                brand_name = brand_en = None
                 if brand_id:
-                    brand_name = conn.execute("select canonical_name from brands where id = %s", (brand_id,)).fetchone()[0]
+                    brand_name, brand_en = conn.execute("select canonical_name, canonical_name_en from brands where id = %s",
+                                                        (brand_id,)).fetchone()
                 variant, packaging = a.get("variant") or None, a.get("packaging") or None
-                canonical_name = build_canonical_name(
-                    brand_name, variant, packaging, size_value, size_unit, package_size,
-                    raw_string=text, brand_words=[brand_raw or ""], keep_latin=chain in LATIN_TEXT_CHAINS,
-                )
-                insert_silver_product(
+                # The session's own names when it wrote them (a Latin-typed
+                # chain's built name keeps "Tabl Lenta Mg"); else the built one.
+                spellings = [s for s in (brand_name, brand_en) if s]
+                canonical_name = (format_product_name(a["name"].strip(), brand_name, spellings=spellings)
+                                  if (a.get("name") or "").strip() else None)
+                if canonical_name:
+                    stats["session_name"] += 1
+                else:
+                    canonical_name = build_canonical_name(
+                        brand_name, variant, packaging, size_value, size_unit, package_size,
+                        raw_string=text, brand_words=[brand_raw or ""], keep_latin=chain in LATIN_TEXT_CHAINS,
+                    )
+                name_en = (format_product_name(a["name_en"].strip(), brand_en or brand_name, english=True, spellings=spellings)
+                           if (a.get("name_en") or "").strip() else None)
+                sid = insert_silver_product(
                     conn, chain_id, raw, None, brand_id, brand_raw, variant, packaging,
                     size_value, size_unit, parsed.unit_type if parsed else None, package_size,
                     cid, None, canonical_name, PROVIDER, staging=True,
                 )
+                if name_en:
+                    conn.execute("update silver_products_staging set canonical_name_en = %s where id = %s", (name_en, sid))
+                    stats["session_name_en"] += 1
                 stats["inserted"] += 1
                 if apply:
                     conn.commit()

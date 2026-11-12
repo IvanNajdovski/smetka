@@ -4,11 +4,28 @@
 # .info.txt sidecar (date/time + row counts) so a snapshot is self-describing
 # without having to restore it first. See root CLAUDE.md's "Database
 # snapshots — write, confirm, back up" section for when to run this.
+#
+#   pnpm db:snapshot                                  # rolling: the daily gold job keeps the newest 3
+#   pnpm db:snapshot -- "after promoting Viola"       # rolling, with a description
+#   pnpm db:snapshot -- --keep "Viola promoted to silver (9,151 rows)"
+#
+# --keep writes to data/db-milestones/ (needs a description). Nothing
+# prunes that folder: delete a kept snapshot only when the user says so.
 set -euo pipefail
+
+KEEP=0
+if [[ "${1:-}" == "--" ]]; then shift; fi
+if [[ "${1:-}" == "--keep" ]]; then KEEP=1; shift; fi
+DESCRIPTION="${*:-}"
+if [[ $KEEP == 1 && -z "$DESCRIPTION" ]]; then
+  echo "--keep needs a description: pnpm db:snapshot -- --keep \"what this snapshot marks\"" >&2
+  exit 1
+fi
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 OUT_DIR="data/db-snapshots"
+if [[ $KEEP == 1 ]]; then OUT_DIR="data/db-milestones"; fi
 mkdir -p "$OUT_DIR"
 
 # filename timestamp: sortable, unambiguous UTC (YYYYMMDDTHHMMSSZ)
@@ -21,6 +38,8 @@ docker compose exec -T postgres pg_dump -U smetka -Fc smetka > "$OUT_FILE"
 
 {
   echo "snapshot: $BASENAME.dump"
+  echo "description: ${DESCRIPTION:-(none)}"
+  if [[ $KEEP == 1 ]]; then echo "kept: yes (never pruned; delete only when the user says so)"; fi
   echo "taken (UTC):   $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
   echo "taken (local): $(date +'%Y-%m-%d %H:%M:%S %Z')"
   echo "size: $(du -h "$OUT_FILE" | cut -f1)"

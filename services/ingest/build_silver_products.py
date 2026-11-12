@@ -104,20 +104,26 @@ Every input raw_text must appear exactly once in the output.
 
 
 def already_done_pairs(conn, chains: list[str], staging: bool = False) -> set[tuple[str, str]]:
-    """{(chain_id, raw_string)} already in silver_products, or in
-    silver_products_staging for a --staging run (each tracks its own)."""
-    table = "silver_products_staging" if staging else "silver_products"
+    """{(chain_id, raw_string)} already in silver_products, plus those in
+    silver_products_staging for a --staging run. A staging run must skip
+    real silver rows too: without that it re-extracted every Vero name
+    (41,862 targeted for 2,487 missing) and spent a day's quota on rows
+    silver already had (2026-11-11)."""
+    tables = ["silver_products"] + (["silver_products_staging"] if staging else [])
+    done: set[tuple[str, str]] = set()
     with conn.cursor() as cur:
-        cur.execute(
-            f"""
-            select sp.chain_id, sp.raw_string
-            from {table} sp
-            join chains c on c.id = sp.chain_id
-            where c.slug = any(%s)
-            """,
-            (chains,),
-        )
-        return {(str(cid), raw) for cid, raw in cur.fetchall()}
+        for table in tables:
+            cur.execute(
+                f"""
+                select sp.chain_id, sp.raw_string
+                from {table} sp
+                join chains c on c.id = sp.chain_id
+                where c.slug = any(%s)
+                """,
+                (chains,),
+            )
+            done |= {(str(cid), raw) for cid, raw in cur.fetchall()}
+    return done
 
 
 def _in_shard(chain_id: str, raw: str, shard_index: int, shard_count: int) -> bool:

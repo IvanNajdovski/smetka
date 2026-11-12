@@ -28,7 +28,9 @@ Work in `services/ingest`. Two routes; both end in staging, then promotion.
 3. **Full run**: same without `--like`. It's resumable; if it stops on quota,
    re-run later. Check progress with row counts, not the exit message.
 4. **Promote**: `uv run promote_silver_staging.py --chains <chain>` (report),
-   read the dropped (ungrounded) rows, then `--apply`.
+   read the dropped (ungrounded) rows, then `--apply`. Then take a **kept**
+   snapshot: `pnpm db:snapshot -- --keep "<chain> promoted to silver: <n> rows"`
+   (`data-snapshot` skill, "Milestones").
 5. **Fill gaps** (both resume on their own):
    `uv run backfill_silver_categories.py --provider gemini` and
    `uv run backfill_silver_brands.py --provider gemini --chains <chain>`,
