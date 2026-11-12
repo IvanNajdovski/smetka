@@ -8,6 +8,7 @@ import type {
   ICategoryTreeNode,
   IGoldCategorySuggestion,
   IGoldProduct,
+  IGoldProductImage,
   IGoldProductWithMembers,
   IManufacturer,
   ISimilarGoldProduct,
@@ -31,6 +32,7 @@ import {
   brands,
   categories,
   chains,
+  goldProductImages,
   goldProducts,
   manufacturers,
   silverProducts,
@@ -300,11 +302,30 @@ export class CatalogAdminService {
       priceByGoldProduct.set(row.gold_product_id, row.price);
     }
 
+    const imagesByGoldProduct = new Map<string, IGoldProductImage[]>();
+    const imageRows = await this.db
+      .select()
+      .from(goldProductImages)
+      .where(inArray(goldProductImages.goldProductId, goldProductIds))
+      .orderBy(asc(goldProductImages.position), asc(goldProductImages.createdAt));
+    for (const img of imageRows) {
+      const list = imagesByGoldProduct.get(img.goldProductId) ?? [];
+      list.push({
+        id: img.id,
+        url: img.url,
+        position: img.position,
+        source: img.source,
+        sourceUrl: img.sourceUrl ?? undefined,
+      });
+      imagesByGoldProduct.set(img.goldProductId, list);
+    }
+
     const result = new Map<string, IGoldProductWithMembers>();
     for (const row of goldRows) {
       const members = membersByGoldProduct.get(row.id) ?? [];
       result.set(row.id, {
         ...this.toIGoldProduct(row, brandById.get(row.brandId ?? ''), members.length),
+        images: imagesByGoldProduct.get(row.id) ?? [],
         members,
         price: priceByGoldProduct.get(row.id) ?? null,
       });
@@ -322,6 +343,7 @@ export class CatalogAdminService {
       categoryId: row.categoryId ?? undefined,
       variant: row.variant ?? undefined,
       sizeValue: row.sizeValue != null ? Number(row.sizeValue) : undefined,
+      bonusValue: row.bonusValue != null ? Number(row.bonusValue) : undefined,
       sizeUnit: row.sizeUnit ?? undefined,
       unitType: row.unitType ?? undefined,
       packageSize: row.packageSize,
@@ -330,6 +352,99 @@ export class CatalogAdminService {
       imageUrl: row.imageUrl ?? undefined,
       memberCount,
     };
+  }
+
+  /** one hydrated gold product, or 404 — what every image endpoint returns. */
+  private async getGoldProduct(goldProductId: string): Promise<IGoldProductWithMembers> {
+    const product = (await this.hydrateGoldProducts([goldProductId])).get(goldProductId);
+    if (!product) {
+      throw new NotFoundException('Gold product not found');
+    }
+    return product;
+  }
+
+  /** Appends an image (or, with `primary`, puts it first); an URL the
+   *  product already has is only moved. gold_products.image_url always
+   *  follows the first image, as services/ingest/gold_images.py keeps it. */
+  async addGoldImage(
+    goldProductId: string,
+    image: { url: string; source: string; sourceUrl?: string; primary?: boolean },
+    actorId: string,
+  ): Promise<IGoldProductWithMembers> {
+    await this.getGoldProduct(goldProductId);
+    await this.db.transaction(async (tx) => {
+      await tx
+        .insert(goldProductImages)
+        .values({
+          goldProductId,
+          url: image.url,
+          source: image.source,
+          sourceUrl: image.sourceUrl ?? null,
+          createdBy: actorId,
+          position: sql`coalesce((select max(${goldProductImages.position}) + 1 from ${goldProductImages}
+                          where ${goldProductImages.goldProductId} = ${goldProductId}), 0)`,
+        })
+        .onConflictDoNothing({ target: [goldProductImages.goldProductId, goldProductImages.url] });
+      if (image.primary) {
+        await tx.execute(sql`
+          with ordered as (
+            select id, row_number() over (order by (url = ${image.url}) desc, position, created_at) - 1 pos
+            from gold_product_images where gold_product_id = ${goldProductId})
+          update gold_product_images i set position = o.pos from ordered o where o.id = i.id`);
+      }
+      await this.syncPrimaryImage(tx, goldProductId);
+    });
+    return this.getGoldProduct(goldProductId);
+  }
+
+  /** `imageIds` must be exactly the product's images, in the new order. */
+  async orderGoldImages(goldProductId: string, imageIds: string[]): Promise<IGoldProductWithMembers> {
+    const current = await this.db
+      .select({ id: goldProductImages.id })
+      .from(goldProductImages)
+      .where(eq(goldProductImages.goldProductId, goldProductId));
+    const have = new Set(current.map((r) => r.id));
+    if (imageIds.length !== have.size || new Set(imageIds).size !== have.size || !imageIds.every((id) => have.has(id))) {
+      throw new BadRequestException("imageIds must list each of the product's images once");
+    }
+    await this.db.transaction(async (tx) => {
+      for (const [position, id] of imageIds.entries()) {
+        await tx.update(goldProductImages).set({ position }).where(eq(goldProductImages.id, id));
+      }
+      await this.syncPrimaryImage(tx, goldProductId);
+    });
+    return this.getGoldProduct(goldProductId);
+  }
+
+  /** Removes one image; returns the product and the removed URL (the
+   *  controller deletes an uploaded file once nothing points at it). */
+  async deleteGoldImage(goldProductId: string, imageId: string): Promise<{ product: IGoldProductWithMembers; url: string }> {
+    const url = await this.db.transaction(async (tx) => {
+      const [removed] = await tx
+        .delete(goldProductImages)
+        .where(and(eq(goldProductImages.id, imageId), eq(goldProductImages.goldProductId, goldProductId)))
+        .returning({ url: goldProductImages.url });
+      if (!removed) {
+        throw new NotFoundException('Image not found');
+      }
+      await tx.execute(sql`
+        with ordered as (
+          select id, row_number() over (order by position, created_at) - 1 pos
+          from gold_product_images where gold_product_id = ${goldProductId})
+        update gold_product_images i set position = o.pos from ordered o where o.id = i.id`);
+      await this.syncPrimaryImage(tx, goldProductId);
+      return removed.url;
+    });
+    return { product: await this.getGoldProduct(goldProductId), url };
+  }
+
+  /** gold_products.image_url = the first image, or null. */
+  private async syncPrimaryImage(tx: Pick<TDrizzleDB, 'execute'>, goldProductId: string): Promise<void> {
+    await tx.execute(sql`
+      update gold_products set image_url = (
+        select url from gold_product_images where gold_product_id = ${goldProductId}
+        order by position, created_at limit 1)
+      where id = ${goldProductId}`);
   }
 
   /** "remove item": splits one member (a silver_products_gold_product row)
@@ -483,8 +598,20 @@ export class CatalogAdminService {
           .update(silverProductsGoldProduct)
           .set({ goldProductId: keeperGoldProductId })
           .where(eq(silverProductsGoldProduct.goldProductId, memberId));
+        // images follow too, after the keeper's (as services/ingest's
+        // move_gold_images): deleting the member would cascade them away
+        await tx.execute(sql`
+          delete from gold_product_images f where f.gold_product_id = ${memberId}
+          and exists (select 1 from gold_product_images k where k.gold_product_id = ${keeperGoldProductId} and k.url = f.url)`);
+        await tx.execute(sql`
+          with base as (select coalesce(max(position) + 1, 0) b from gold_product_images where gold_product_id = ${keeperGoldProductId}),
+               ordered as (select id, row_number() over (order by position, created_at) - 1 n
+                           from gold_product_images where gold_product_id = ${memberId})
+          update gold_product_images i set gold_product_id = ${keeperGoldProductId}, position = base.b + o.n
+          from ordered o, base where o.id = i.id`);
         await tx.delete(goldProducts).where(eq(goldProducts.id, memberId));
       }
+      await this.syncPrimaryImage(tx, keeperGoldProductId);
     });
   }
 

@@ -70,6 +70,8 @@ _RAW_GROUPS: dict[str, list[tuple[str, ...]]] = {
                ("слив",), ("чоко", "какао"), ("бадем",), ("лешник",),
                # Fruktal juices merged across flavours (Montenegro release, 2026-10-27)
                ("арониј",), ("рибизл", "касис"), ("круш",),
+               # Yippy forest fruit merged into cherry (Zegin, 2026-11-11)
+               ("шумск", "дива", "диви", "вајлд", "wild"),
                # wrong merges in the 2026-10-27 run: Olympus pomegranate vs
                # orange, FA bergamot vs pistachio, Duck ocean vs mint, Kim
                # burger sauce vs ketchup. "Оригинал" and "млечно" were tried

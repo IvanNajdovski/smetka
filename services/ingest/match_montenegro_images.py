@@ -35,6 +35,7 @@ import httpx
 from rapidfuzz import fuzz
 
 import db
+from gold_images import add_gold_image
 from brand_rules import brand_name_key
 from categorize import _script_normalize
 from normalize import parse_size
@@ -171,9 +172,8 @@ def main() -> None:
         print(Counter(r[2].split(":")[0] for r in out))
         print(f"{len(matched)} gold products would get an image; matches in {LOG}")
         if a.apply:
-            with c.cursor() as cur:
-                for gid, url in matched.items():
-                    cur.execute("update gold_products set image_url = %s where id = %s and image_url is null", (url, gid))
+            for gid, url in matched.items():
+                add_gold_image(c, gid, url, "montenegro")
             c.commit()
             print("applied")
 

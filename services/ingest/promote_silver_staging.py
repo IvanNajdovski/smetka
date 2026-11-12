@@ -47,6 +47,7 @@ import argparse
 
 import db
 from audit_silver_products import is_grounded
+from build_catalog import LATIN_TEXT_CHAINS
 from build_silver_products import insert_silver_product, link_raw_product, product_text
 
 
@@ -55,7 +56,8 @@ def target_rows(conn, chains: list[str] | None, like: str | None):
         select sp.id, sp.chain_id, c.slug, sp.raw_string, sp.chain_sku, sp.brand_id,
                sp.brand_raw, sp.variant, sp.packaging, sp.size_value, sp.size_unit,
                sp.unit_type, sp.package_size, sp.category_id, sp.category_raw,
-               sp.canonical_name, sp.created_by_provider, b.canonical_name, sp.created_by
+               sp.canonical_name, sp.created_by_provider, b.canonical_name, sp.created_by,
+               sp.canonical_name_en
         from silver_products_staging sp
         join chains c on c.id = sp.chain_id
         left join brands b on b.id = sp.brand_id
@@ -102,6 +104,8 @@ def promote_row(conn, row) -> str:
         # branded row stayed 'undetermined' (quality check s16)
         brand_status="matched" if brand_id else None,
     )
+    if row[19]:  # English name (a cloud session's names pass sets it in staging)
+        conn.execute("update silver_products set canonical_name_en = %s where id = %s", (row[19], silver_id))
     link_raw_product(conn, str(chain_id), raw, silver_id)
 
     if brand_raw:
@@ -138,7 +142,7 @@ def prune_orphaned_staging_aliases(conn) -> int:
         return cur.rowcount
 
 
-def run(chains: list[str] | None, like: str | None, apply: bool) -> None:
+def run(chains: list[str] | None, like: str | None, apply: bool, keep: set[str] = frozenset()) -> None:
     with db.connect() as conn:
         rows = target_rows(conn, chains, like)
         print(f"{len(rows)} silver_products_staging row(s) to review")
@@ -154,7 +158,12 @@ def run(chains: list[str] | None, like: str | None, apply: bool) -> None:
                 continue
             text = product_text(row[2], raw_string, descriptions.get((str(row[1]), raw_string)))
             grounded, score = is_grounded(canonical_name, text)
-            if grounded:
+            if not grounded and row[2] in LATIN_TEXT_CHAINS and row[19]:
+                # Latin-typed raw text translated into Cyrillic grounds
+                # poorly ("ACIDI BORICI" -> "Борна Киселина"); the English
+                # name of the same row is the fair comparison
+                grounded, score = is_grounded(row[19], text)
+            if grounded or raw_string in keep:
                 good.append(row)
             else:
                 bad.append((*row, score))
@@ -208,5 +217,7 @@ if __name__ == "__main__":
     parser.add_argument("--chains", help="comma-separated chain slugs — omit to review every staged chain")
     parser.add_argument("--like", help="only review raw_strings containing this substring")
     parser.add_argument("--apply", action="store_true", help="promote good rows, drop bad ones (default: report only)")
+    parser.add_argument("--keep", help="file of raw_strings (one per line) read by hand and promoted even if flagged")
     args = parser.parse_args()
-    run(args.chains.split(",") if args.chains else None, args.like, args.apply)
+    keep = set(open(args.keep).read().splitlines()) - {""} if args.keep else set()
+    run(args.chains.split(",") if args.chains else None, args.like, args.apply, keep)

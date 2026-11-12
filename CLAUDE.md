@@ -66,7 +66,8 @@ docs/              SPEC.md, SCAFFOLD.md (original briefs), receipt-format.md,
 pnpm install / dev / build / run lint / run typecheck / run test   # Turbo, from the root
 pnpm --filter <api|web|mobile|@smetka/shared-types|@smetka/validation|@smetka/api-client> <script>
 pnpm db:up / db:down                    # local Postgres
-pnpm db:snapshot                        # pg_dump to data/db-snapshots/ (+ .info.txt row counts)
+pnpm db:snapshot -- "<desc>"            # pg_dump to data/db-snapshots/ (+ .info.txt: description, row counts)
+pnpm db:snapshot -- --keep "<desc>"     # milestone: data/db-milestones/, never deleted unless the user says so
 pnpm db:restore -- <file>               # destructive: drops and recreates everything
 cd services/ingest && uv sync && uv run pytest -q
 ```

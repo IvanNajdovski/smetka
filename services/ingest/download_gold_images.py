@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Downloads every gold_products.image_url (currently external retailer URLs
-sourced via manual/LLM image-matching, see match_gold_images.py) to local
-disk under ../../data/gold_product_images/<gold_product_id>.<ext>.
+Downloads every gold product image (table gold_product_images, mostly
+external retailer URLs from match_gold_images.py and friends) to local
+disk under ../../data/gold_product_images/<image id>.<ext>; one product can
+have several.
 
 Why a separate local-download step instead of uploading straight to R2:
 R2 credentials aren't wired up yet (see services/ingest/CLAUDE.md) — this
@@ -12,7 +13,7 @@ credentials exist, instead of re-fetching from external retailer URLs a
 second time (some of which are slow/unreliable/rate-limited, and none of
 which we control the lifetime of).
 
-Idempotent: skips any gold_product_id that already has a file on disk,
+Idempotent: skips any image id that already has a file on disk,
 regardless of extension, so re-running after new matches only fetches the
 new ones.
 
@@ -31,8 +32,8 @@ OUT_DIR = Path(__file__).parent / "../../data/gold_product_images"
 UA = "Mozilla/5.0 (compatible; smetka-image-downloader/0.1)"
 
 
-def already_downloaded(gold_product_id: str) -> bool:
-    return any(OUT_DIR.glob(f"{gold_product_id}.*"))
+def already_downloaded(image_id: str) -> bool:
+    return any(OUT_DIR.glob(f"{image_id}.*"))
 
 
 def guess_extension(url: str, content_type: str | None) -> str:
@@ -53,27 +54,27 @@ def run() -> None:
 
     with db.connect() as conn:
         with conn.cursor() as cur:
-            cur.execute("select id::text, image_url from gold_products where image_url is not null")
+            cur.execute("select id::text, url from gold_product_images")
             targets = cur.fetchall()
 
-    print(f"{len(targets)} gold product(s) have an image_url")
+    print(f"{len(targets)} gold product image(s)")
 
     downloaded = skipped = failed = 0
     with httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True) as client:
-        for gold_product_id, image_url in targets:
-            if already_downloaded(gold_product_id):
+        for image_id, image_url in targets:
+            if already_downloaded(image_id):
                 skipped += 1
                 continue
             try:
                 r = client.get(image_url)
                 r.raise_for_status()
                 ext = guess_extension(image_url, r.headers.get("content-type"))
-                (OUT_DIR / f"{gold_product_id}{ext}").write_bytes(r.content)
+                (OUT_DIR / f"{image_id}{ext}").write_bytes(r.content)
                 downloaded += 1
-                print(f"  downloaded {gold_product_id}{ext} ({len(r.content)} bytes)")
+                print(f"  downloaded {image_id}{ext} ({len(r.content)} bytes)")
             except Exception as e:  # noqa: BLE001
                 failed += 1
-                print(f"  FAILED {gold_product_id} <- {image_url}: {e}")
+                print(f"  FAILED {image_id} <- {image_url}: {e}")
 
     print(f"\ndone — {downloaded} downloaded, {skipped} already had a local file, {failed} failed")
 

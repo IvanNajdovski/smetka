@@ -55,17 +55,18 @@ def main() -> None:
         changes = []
         for sid, raw, bid, from_en, brand_raw, variant, packaging, sv, su, ps in rows:
             new_bid = apply_brand_rules(conn, raw, str(bid))
-            if new_bid and new_bid != str(bid):
+            if new_bid != str(bid):  # None: a rule says the text is no brand here
                 changes.append((str(sid), raw, str(bid), new_bid, brand_raw, variant, packaging, sv, su, ps))
 
         names = {str(i): n for i, n in conn.execute("select id, canonical_name from brands where id = any(%s)",
-                                                   (list({c[2] for c in changes} | {c[3] for c in changes}),))}
-        per_rule = collections.Counter((names[c[2]], names[c[3]]) for c in changes)
+                                                   (list({c[2] for c in changes} | {c[3] for c in changes if c[3]}),))}
+        names[None] = None
+        per_rule = collections.Counter((names[c[2]], names[c[3]] or "(no brand)") for c in changes)
         print(f"{len(rows)} row(s) under {len(from_names)} rule brand(s); {len(changes)} would move")
         for (frm, to), n in per_rule.most_common():
             print(f"  {frm} -> {to}: {n}")
         for c in changes[:30]:
-            print(f"    {c[1][:60]:60} {names[c[2]]} -> {names[c[3]]}")
+            print(f"    {c[1][:60]:60} {names[c[2]]} -> {names[c[3]] or '(no brand)'}")
         if not args.apply or not changes:
             return
 
@@ -73,8 +74,8 @@ def main() -> None:
             for sid, raw, old, new, brand_raw, variant, packaging, sv, su, ps in changes:
                 name = build_canonical_name(names[new], variant, packaging, sv, su, ps or 1,
                                             raw_string=raw, brand_words=[brand_raw or ""])
-                cur.execute("update silver_products set brand_id = %s, brand_status = 'matched', canonical_name = %s "
-                            "where id = %s", (new, name, sid))
+                cur.execute("update silver_products set brand_id = %s, brand_status = %s, canonical_name = %s "
+                            "where id = %s", (new, "matched" if new else "unbranded", name, sid))
             # gold follows only when every member row now agrees
             cur.execute(
                 """update gold_products gp set brand_id = x.bid from (
@@ -87,6 +88,15 @@ def main() -> None:
                 ([c[0] for c in changes],),
             )
             gold = cur.rowcount
+            # a rule that drops the brand: gold loses it once no member has one
+            cur.execute(
+                """update gold_products gp set brand_id = null where gp.brand_id is not null
+                   and gp.id in (select gold_product_id from silver_products_gold_product where silver_product_id::text = any(%s))
+                   and not exists (select 1 from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+                                   where l.gold_product_id = gp.id and s.brand_id is not null)""",
+                ([c[0] for c in changes if not c[3]],),
+            )
+            gold += cur.rowcount
         conn.commit()
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

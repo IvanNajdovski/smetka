@@ -123,6 +123,8 @@ def test_brand_split_keeps_unresolved_with_the_biggest_brand():
     ("СИРЕЊЕ ОВЧО", "SIRENJE KOZJE"),
     ("СОК ПОРТОКАЛ 50% 200МЛ", "СОК ПОРТ. 100%200 МЛ"),
     ("СОК 12% ПОРТОКАЛ", "SOK 100 % PORTOKAL"),
+    ("YIPPY SUMSKO OVOSJE sok 0,33L", "ПИЈАЛОК ЈИПИ ВИШНА 0.33Л"),     # forest fruit vs cherry (2026-11-11)
+    ("ЗАФИР МУС ШУМСКО ТОРТА 0.90KG", "ТОРТА ЗАФИР Ф‘СТАК МУС 900ГР"),
 ])
 def test_milk_animal_and_percent_conflicts(a, b):
     assert vg.variant_conflict(a, b)
@@ -147,6 +149,8 @@ def test_milk_animal_and_percent_not_conflicts(a, b):
     ("ЛЕДЕН ЧАЈ ПРАСКА 1.5Л", "ЧАЈ ПРАСКА 1.5Л"),            # a chain dropped "ледени"
     ("РИБА ПАСТРМКА СВЕЖО ОБЕСКОСТЕНА ФИЛЕТА", "PASTRMKA FILE"),  # both fillets
     ("СРЕДСТВО ЗА ЧИСТЕЊЕ", "СРЕДСТВО ЗА ЧИСТЕЊЕ ПОДОВИ"),  # cleaning is not a fish cut
+    ("СКИТЛС ДИВА БОРОВИНКА 38ГР", "СКИТЛЕС БОНБОНИ ШУМСКО ОВОШЈЕ 38 Г."),  # wild berry is forest fruit
+    ("BONBONI SKITLES 95GR DIVI KAPINI", "СКИТЛЕС БОНБОНИ КЕСА ШУМСКО ОВОШЈЕ 95ГР."),
 ])
 def test_same_variant_is_not_a_conflict(a, b):
     assert not vg.variant_conflict(a, b)

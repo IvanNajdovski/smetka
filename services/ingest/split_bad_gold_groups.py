@@ -19,6 +19,40 @@ APPLY = "--apply" in sys.argv
 BIG = 7
 
 
+KG = "(1000.000,g,1)"
+
+
+def size_keys(ms) -> list[str | None]:
+    """Each member's size key for the size check: index 4 is
+    "(value,unit,pack)", index 10 says the listing states no size.
+
+    Goods sold by weight: a listing with no size counts as 1 kg beside a real
+    1 kg one (KAM's "ДОМАТ" vs Vero's "ДОМАТ КГ", Vero's "КАШКАВАЛ ... ВАКУМ"
+    vs Ramstore's "... КГ"). Looser than build_gold_products._size_keys
+    (unbranded only) on purpose: these merges already exist and the bare-КГ
+    backfill (2026-10-09) gave only one side its 1000 g; the price check
+    still catches a piece priced against a kg.
+
+    Otherwise a listing with no size is a gap, not a conflict (gold_audit's
+    rule): it is None and never splits a group. When the parser learned
+    counts for one chain's wipes and diapers (2026-11-12), their siblings that
+    print no count ("СТЕГАЧИ ЗА КОСА" beside "... 1/18") would have been
+    unlinked the next morning."""
+    kg = any(m[4] == KG for m in ms)
+    return [(KG if kg else None) if m[10] else m[4] for m in ms]
+
+
+def price_vouched(ms) -> bool:
+    """One brand family and one stated size on every member: a price gap is
+    then the chains' pricing, not a wrong merge. Dim sells Milka Leo Go 48 g
+    at 25 against 38-50 elsewhere, Marlenka 800 g at 389 and 769 at two
+    stores, and the price rule split those every morning (2026-11-12). The
+    rule still checks unbranded and sizeless groups (a brush beside a gift
+    set, one mask beside a box of ten)."""
+    return all(m[3] for m in ms) and len({m[3] for m in ms}) == 1 \
+        and all(m[4] is not None for m in ms) and len({m[4] for m in ms}) == 1
+
+
 def is_bucket(ms) -> bool:
     return len(ms) >= BIG and len(ms) > 2 * len({m[7] for m in ms})
 
@@ -53,25 +87,17 @@ def main() -> None:
             and l.gold_product_id not in (select product_id from quality_reviews where layer = 'gold' and verdict = 'ok')""").fetchall()
         groups = collections.defaultdict(list)
         for r in rows: groups[r[1]].append(r)
-        # goods sold by weight: a listing with no size counts as 1 kg beside a real
-        # 1 kg one (KAM's "ДОМАТ" vs Vero's "ДОМАТ КГ", Vero's "КАШКАВАЛ ...
-        # ВАКУМ" vs Ramstore's "... КГ"). Looser than build_gold_products.
-        # _size_keys (unbranded only) on purpose: these merges already exist and
-        # the bare-КГ backfill (2026-10-09) gave only one side its 1000 g; the
-        # price check below still catches a piece priced against a kg
-        KG = "(1000.000,g,1)"
         for g, ms in groups.items():
-            if any(m[4] == KG for m in ms):
-                groups[g] = [(*m[:4], KG, *m[5:]) if m[10] else m for m in ms]
+            groups[g] = [(*m[:4], k, *m[5:]) for m, k in zip(ms, size_keys(ms))]
 
         detach, report, reasons = [], [], collections.Counter()
         for g, ms in groups.items():
             why = []
             if len({m[3] for m in ms if m[3]}) > 1: why.append("brands")
-            if len({m[4] for m in ms}) > 1: why.append("size")
+            if len({m[4] for m in ms if m[4] is not None}) > 1: why.append("size")
             if len({m[5] for m in ms}) > 1: why.append("category")
             ps = [m[6] for m in ms if m[6]]
-            if len(ps) >= 2 and max(ps) / min(ps) > 2: why.append("price")
+            if len(ps) >= 2 and max(ps) / min(ps) > 2 and not price_vouched(ms): why.append("price")
             if is_bucket(ms): why.append("big")
             if not why: continue
             keep = ms
@@ -80,12 +106,11 @@ def main() -> None:
                 if vals:
                     cnt = collections.Counter(vals)
                     if idx == 4:
-                        # ties: prefer a parsed size over none, a single over a pack
-                        mode = max(cnt, key=lambda k: (cnt[k], not k.startswith("(,"), k.endswith(",1)")))
-                        keep = [m for m in keep if m[idx] == mode]
+                        # ties: prefer a single over a pack; a listing with no size stays
+                        mode = max(cnt, key=lambda k: (cnt[k], k.endswith(",1)")))
                     else:
                         mode = cnt.most_common(1)[0][0]
-                        keep = [m for m in keep if m[idx] is None or m[idx] == mode]
+                    keep = [m for m in keep if m[idx] is None or m[idx] == mode]
             if "price" in why:
                 single = [m for m in keep if not MULTI.search(m[8])]
                 if single and len(single) < len(keep): keep = single

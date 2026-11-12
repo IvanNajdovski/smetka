@@ -390,6 +390,9 @@ export const silverProducts = pgTable(
     // (packaging material vs. flavor/edition text)
     packaging: varchar('packaging', { length: 20 }),
     sizeValue: numeric('size_value', { precision: 12, scale: 3 }),
+    // a bonus pack's free extra, in size_unit; sizeValue is the total
+    // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
+    bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),
@@ -509,6 +512,9 @@ export const goldProducts = pgTable(
     categoryId: uuid('category_id').references(() => categories.id),
     variant: varchar('variant', { length: 200 }),
     sizeValue: numeric('size_value', { precision: 12, scale: 3 }),
+    // a bonus pack's free extra, in size_unit; sizeValue is the total
+    // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
+    bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),
@@ -596,6 +602,32 @@ export const goldProductBarcodes = pgTable(
     ...createdAt,
   },
   (table) => [index('gold_product_barcodes_gold_product_id_idx').on(table.goldProductId)],
+);
+
+// several images per gold product, in display order. gold_products.image_url
+// stays as the primary (position 0) and is kept in sync with this table by
+// the API and services/ingest/gold_images.py. `source`: legacy (before this
+// table), upload, url (added by URL on /admin), search, montenegro,
+// brand_site, off. `sourceUrl` is the page or file it came from.
+export const goldProductImages = pgTable(
+  'gold_product_images',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    url: varchar('url', { length: 512 }).notNull(),
+    position: smallint('position').notNull().default(0),
+    source: varchar('source', { length: 30 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    createdBy: uuid('created_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    unique('gold_product_images_gold_product_id_url_unique').on(table.goldProductId, table.url),
+    index('gold_product_images_gold_product_id_idx').on(table.goldProductId),
+    index('gold_product_images_created_by_idx').on(table.createdBy),
+  ],
 );
 
 // product data (nutrition, processing level, allergens, image) per barcode
@@ -1003,6 +1035,28 @@ export const goldCategoryHints = pgTable('gold_category_hints', {
 }, (table) => [
   index('gold_category_hints_suggested_category_id_idx').on(table.suggestedCategoryId),
   index('gold_category_hints_second_category_id_idx').on(table.secondCategoryId),
+]);
+
+// A gold product whose name states a different size than its size columns
+// (or still says "24/1"), written by services/ingest/flag_gold_sizes.py.
+// `options` are the readings to choose from on the /admin/to-review Sizes
+// tab: [{value, unit, packageSize, source: 'stored'|'name'|'parser'}],
+// value in g/ml/count per piece. Settling one stamps resolved_at/by; the
+// flagger skips it until the gold size or name changes from what it saw
+// (seen_size "value unit xpack", seen_name).
+export const goldSizeReviews = pgTable('gold_size_reviews', {
+  goldProductId: uuid('gold_product_id')
+    .primaryKey()
+    .references(() => goldProducts.id, { onDelete: 'cascade' }),
+  reason: varchar('reason', { length: 40 }).notNull(),
+  options: jsonb('options').notNull(),
+  seenSize: varchar('seen_size', { length: 60 }).notNull(),
+  seenName: varchar('seen_name', { length: 400 }).notNull(),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  resolvedBy: uuid('resolved_by').references(() => appUsers.id),
+  ...createdAt,
+}, (table) => [
+  index('gold_size_reviews_resolved_by_idx').on(table.resolvedBy),
 ]);
 
 // an admin's spot-check verdict on one gold or silver product, from the

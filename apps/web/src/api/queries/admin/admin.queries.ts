@@ -7,6 +7,7 @@ import type {
   SilverReviewModeEnum,
 } from '@smetka/shared-types';
 import type {
+  TAddGoldImageInput,
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
@@ -14,6 +15,8 @@ import type {
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
+  TResolveSizeReviewInput,
+  TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -95,6 +98,44 @@ export const useRemoveAliasMutation = () => {
     mutationFn: ({ productId, aliasId }: { productId: string; aliasId: string }) =>
       adminService.removeProductAlias(productId, aliasId),
     onSuccess: () => invalidateCatalog(queryClient),
+  });
+};
+
+// a gold product's images (upload, add by URL, reorder, delete); each
+// returns the hydrated product, and the catalog list refetches
+export const useUploadGoldImageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, file }: { productId: string; file: File }) =>
+      adminService.uploadGoldImage(productId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+  });
+};
+
+export const useAddGoldImageUrlMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, body }: { productId: string; body: TAddGoldImageInput }) =>
+      adminService.addGoldImageUrl(productId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+  });
+};
+
+export const useOrderGoldImagesMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, body }: { productId: string; body: TOrderGoldImagesInput }) =>
+      adminService.orderGoldImages(productId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+  });
+};
+
+export const useDeleteGoldImageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, imageId }: { productId: string; imageId: string }) =>
+      adminService.deleteGoldImage(productId, imageId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
   });
 };
 
@@ -397,6 +438,26 @@ export const useProductNameReviewsQuery = (page: number, pageSize: number) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useSizeReviewsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'sizes', page],
+    queryFn: () => adminService.listSizeReviews(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveSizeReviewMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldProductId, body }: { goldProductId: string; body: TResolveSizeReviewInput }) =>
+      adminService.resolveSizeReview(goldProductId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
 
 export const useResolveCategoryConflictMutation = () => {
   const queryClient = useQueryClient();

@@ -6,8 +6,10 @@ Uploads the locally stored images to Cloudflare R2 and, with
 Sources and the keys they get:
     data/uploads/brands/<id>-{logo|image}[-<hash>].<ext>  -> brands/<same name>
     data/uploads/chains/<id>-{logo|image}[-<hash>].<ext>  -> chains/<same name>
-    data/gold_product_images/<gold id>.<ext>  -> products/<gold id>-<hash>.webp
-                                                 products/<gold id>-<hash>-thumb.webp
+    data/uploads/products/<gold id>-<hash>[-thumb].webp     -> products/<same name>  (uploaded on /admin)
+    data/gold_product_images/<image id>.<ext> -> products/<image id>-<hash>.webp
+                                                 products/<image id>-<hash>-thumb.webp
+    (image id = gold_product_images.id; a gold product can have several)
 
 Every key carries a fingerprint of the file's content (the admin upload
 names brand and chain files that way; files from before 2026-11-11 have
@@ -52,6 +54,7 @@ from botocore.exceptions import ClientError
 from PIL import Image
 
 import db
+from gold_images import replace_gold_image_url
 
 ROOT = Path(__file__).resolve().parent / "../.."
 UPLOADS_DIR = (ROOT / "data/uploads").resolve()
@@ -80,18 +83,19 @@ def fingerprint(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:FINGERPRINT_LENGTH]
 
 
-def plan() -> list[dict]:
-    """Every local file with the key it gets; `gold_id` and `max_side` set for products."""
+def plan(products_only: bool = False) -> list[dict]:
+    """Every local file with the key it gets; `image_id` and `max_side` set for products."""
     items = []
-    for kind in ("brands", "chains"):
+    # products/: photos uploaded on /admin (already webp with a thumbnail)
+    for kind in ("products",) if products_only else ("brands", "chains", "products"):
         for p in sorted((UPLOADS_DIR / kind).glob("*")):
             if p.is_file():
-                items.append({"path": p, "key": f"{kind}/{p.name}", "gold_id": None})
+                items.append({"path": p, "key": f"{kind}/{p.name}", "image_id": None})
     for p in sorted(GOLD_DIR.glob("*")):
         if p.is_file():
             name = f"products/{p.stem}-{fingerprint(p)}"
-            items.append({"path": p, "key": f"{name}.webp", "gold_id": p.stem, "max_side": PRODUCT_MAX_SIDE})
-            items.append({"path": p, "key": f"{name}-thumb.webp", "gold_id": p.stem, "max_side": THUMB_MAX_SIDE})
+            items.append({"path": p, "key": f"{name}.webp", "image_id": p.stem, "max_side": PRODUCT_MAX_SIDE})
+            items.append({"path": p, "key": f"{name}-thumb.webp", "image_id": p.stem, "max_side": THUMB_MAX_SIDE})
     return items
 
 
@@ -105,12 +109,14 @@ def exists(s3, bucket: str, key: str) -> bool:
         raise
 
 
-def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, str]) -> list[dict]:
+def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, str],
+                 products_only: bool = False) -> list[dict]:
     """Points rows at R2 for keys confirmed in the bucket; returns the old values.
-    `product_keys` maps a gold id to its full image's key."""
+    `product_keys` maps a gold_product_images id to its full image's key;
+    gold_products.image_url follows its primary image."""
     changes = []
     with conn.cursor() as cur:
-        for table in ("brands", "chains"):
+        for table in () if products_only else ("brands", "chains"):
             for col in ("logo_url", "image_url"):
                 cur.execute(
                     f"select id, {col} from {table} where {col} like '/uploads/{table}/%%'"
@@ -122,7 +128,14 @@ def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, st
                     new = f"{base}/{key}"
                     cur.execute(f"update {table} set {col} = %s where id = %s", (new, row_id))
                     changes.append({"table": table, "id": str(row_id), "column": col, "old": old, "new": new})
-        cur.execute("select id, image_url from gold_products where image_url is not null")
+        cur.execute("select id, url from gold_product_images where url like '/uploads/products/%%'")
+        for row_id, old in cur.fetchall():
+            key = old.removeprefix("/uploads/")
+            if key in uploaded:
+                new = f"{base}/{key}"
+                replace_gold_image_url(cur, str(row_id), new)
+                changes.append({"table": "gold_product_images", "id": str(row_id), "column": "url", "old": old, "new": new})
+        cur.execute("select id, url from gold_product_images")
         for row_id, old in cur.fetchall():
             key = product_keys.get(str(row_id))
             if not key or key not in uploaded or key.replace(".webp", "-thumb.webp") not in uploaded:
@@ -130,13 +143,13 @@ def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, st
             new = f"{base}/{key}"
             if old == new:
                 continue
-            cur.execute("update gold_products set image_url = %s where id = %s", (new, row_id))
-            changes.append({"table": "gold_products", "id": str(row_id), "column": "image_url", "old": old, "new": new})
+            replace_gold_image_url(cur, str(row_id), new)
+            changes.append({"table": "gold_product_images", "id": str(row_id), "column": "url", "old": old, "new": new})
     return changes
 
 
-def run(apply: bool, force: bool, rewrite: bool) -> None:
-    items = plan()
+def run(apply: bool, force: bool, rewrite: bool, products_only: bool = False) -> None:
+    items = plan(products_only)
     print(f"{len(items)} local file(s): "
           f"{sum(1 for i in items if i['key'].startswith('brands/'))} brand, "
           f"{sum(1 for i in items if i['key'].startswith('chains/'))} chain, "
@@ -167,7 +180,7 @@ def run(apply: bool, force: bool, rewrite: bool) -> None:
                 in_bucket.add(key)
                 skipped += 1
                 continue
-            if item["gold_id"]:
+            if item["image_id"]:
                 body, ctype = to_webp(path, item["max_side"]), "image/webp"
             else:
                 body = path.read_bytes()
@@ -182,8 +195,8 @@ def run(apply: bool, force: bool, rewrite: bool) -> None:
 
     if rewrite:
         conn = db.connect()
-        product_keys = {i["gold_id"]: i["key"] for i in items if i["gold_id"] and not i["key"].endswith("-thumb.webp")}
-        changes = rewrite_urls(conn, base, in_bucket, product_keys)
+        product_keys = {i["image_id"]: i["key"] for i in items if i["image_id"] and not i["key"].endswith("-thumb.webp")}
+        changes = rewrite_urls(conn, base, in_bucket, product_keys, products_only)
         conn.commit()
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -196,6 +209,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="upload (default is a dry run)")
     parser.add_argument("--force", action="store_true", help="re-upload keys already in the bucket")
-    parser.add_argument("--rewrite-urls", action="store_true", help="point brands/chains/gold_products at the R2 copies")
+    parser.add_argument("--rewrite-urls", action="store_true", help="point brands/chains/gold_product_images at the R2 copies")
+    parser.add_argument("--products-only", action="store_true", help="gold product images only, not brands/chains")
     args = parser.parse_args()
-    run(args.apply, args.force, args.rewrite_urls)
+    run(args.apply, args.force, args.rewrite_urls, args.products_only)

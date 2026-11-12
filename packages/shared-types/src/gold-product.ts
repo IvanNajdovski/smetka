@@ -16,6 +16,9 @@ export interface IGoldProduct {
   categoryId?: string;
   variant?: string;
   sizeValue?: number;
+  /** a bonus pack's free extra in sizeUnit; sizeValue is the total
+   *  ("500мл + 250мл": 750, bonus 250). */
+  bonusValue?: number;
   sizeUnit?: string;
   unitType?: string;
   packageSize: number;
@@ -23,11 +26,27 @@ export interface IGoldProduct {
    *  SaleTypeEnum's own comment. */
   saleType: SaleTypeEnum;
   barcode?: string;
+  /** the primary image: the first of `images`. */
   imageUrl?: string;
+  /** every image, in display order (gold_product_images); set on the
+   *  catalog's hydrated rows, absent elsewhere. */
+  images?: IGoldProductImage[];
   /** how many silver_products rows (across chains) this gold product
    *  currently aggregates — for admin triage, not persisted on the row
    *  itself. */
   memberCount: number;
+}
+
+/** one of a gold product's images. `url` is a full URL or an
+ *  API-served `/uploads/products/...` path (render through
+ *  resolveAssetUrl()). */
+export interface IGoldProductImage {
+  id: string;
+  url: string;
+  position: number;
+  /** legacy | upload | url | search | montenegro | brand_site | off */
+  source: string;
+  sourceUrl?: string;
 }
 
 /** one silver_products row linked to a gold product — the relation

@@ -15,7 +15,9 @@
 #   3. Deterministic cleanups: split variants, then split bad groups (both
 #      skip anything a person approved), then sync gold brands from members,
 #      then give new gold products an English name from their silver members.
-#   4. Read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
+#   4. Flag gold sizes that disagree with the name (flag_gold_sizes.py ->
+#      gold_size_reviews, the /admin/to-review Sizes tab), then the
+#      read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
 #   5. Snapshot and keep the last 3.
 # Everything is logged to data/logs/gold_daily_<date>.log. Under the
 # scheduler (SMETKA_RUN_ID set) run_log.py also records each step and the
@@ -67,11 +69,19 @@ flock 9
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
     where n >= 2 group by n order by n"
 
+  # bonus packs' free part (silver from the parser, gold from its members)
+  echo "=== bonus values $(date -Is)"
+  uv run python bonus_values.py --apply
+
+  # sizes a gold name and its size columns disagree on, for /admin/to-review
+  echo "=== size flags $(date -Is)"
+  uv run python flag_gold_sizes.py --apply
+
   echo "=== quality checks $(date -Is)"; uv run python run_log.py gold-step quality-checks
   uv run python quality_checks.py
   echo "=== snapshot $(date -Is)"
   uv run python run_log.py gold-step snapshot
-  cd "$ROOT" && pnpm db:snapshot
+  cd "$ROOT" && pnpm db:snapshot -- "daily gold run $(date +%F)"
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"

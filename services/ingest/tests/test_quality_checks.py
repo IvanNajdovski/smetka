@@ -500,7 +500,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 35
+    assert len(results) == 36
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1
@@ -525,3 +525,25 @@ def test_report_files_and_deltas(tmp_path):
     assert "- **a** 5 (=) — t" in lines
     assert "- **c** 1 (-2) — t" in lines
     assert any(l.startswith("- **e** skipped") for l in lines)
+
+
+def test_g34_price_per_unit_outlier(conn, seed):
+    vero = seed.chain("vero")
+    cat = seed.category("Кафе")
+    golds = {}
+    for i in range(10):  # 100г coffees at about 100 ден: 1,000 ден/кг
+        raw = f"КАФЕ {i} 100Г"
+        golds[raw] = seed.gold(f"Кафе {i} 100г", [seed.silver(vero, raw)], category_id=cat, size_value=100,
+                               size_unit="g", package_size=1)
+    # a sachet stored as a 432г box: 10 ден for 432г is 23 ден/кг, 43x off
+    wrong = seed.gold("Кафе Кесичка", [seed.silver(vero, "КАФЕ КЕСИЧКА")], category_id=cat, size_value=432,
+                      size_unit="g", package_size=1)
+    # another unit is never compared with grams
+    seed.gold("Кафе Капсули", [seed.silver(vero, "КАФЕ КАПСУЛИ")], category_id=cat, size_value=10,
+              size_unit="count", package_size=1)
+    values = ", ".join(f"('vero', '{raw}', {95 + i})" for i, raw in enumerate(golds))
+    conn.execute(f"""insert into raw_entries (chain_slug, raw_string, price) values {values},
+        ('vero', 'КАФЕ КЕСИЧКА', 10), ('vero', 'КАФЕ КАПСУЛИ', 300)""")
+    res = qc.g34_price_per_unit_outlier(conn)
+    assert ids(res) == {wrong}
+    assert res["examples"][0]["ratio"] > 40

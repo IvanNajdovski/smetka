@@ -17,6 +17,7 @@ import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BaseCombobox } from '@/components/inputs/base-combobox/base-combobox.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { GoldImageList } from '@/components/lists/gold-image-list/gold-image-list.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import type { ICatalogProductCardProps } from './catalog-product-card.types';
@@ -150,6 +151,8 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
               </li>
             ))}
           </ul>
+
+          <GoldImageList productId={product.id} images={product.images ?? []} />
 
           {attaching ? (
             <div className="mt-2 border-t border-line pt-2">

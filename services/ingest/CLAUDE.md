@@ -115,6 +115,11 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   is in; 17:00 at the latest): gold `sync` (what per-chain syncs left), then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
+  `flag_gold_sizes.py --apply` (gold names that state a different size
+  than the size columns -> `gold_size_reviews`, the `/admin/to-review`
+  Sizes tab; a reading is `suggested` only when the readings share a unit
+  and it alone is near the category's typical price per kg/l/piece; rows
+  you settled stay settled until the gold size or name changes),
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
 - **Run log**: `run_log.py` writes what each run did for the admin Runs
@@ -380,7 +385,9 @@ keys live in `.env` (ask before adding one).
 - `brand_rules.py`: product-level overrides for raw text that belongs to two
   brands ("МАКС" on food -> Max). After adding a rule, run
   `reapply_brand_rules.py` (dry run first). Match word starts (`(?<!\w)`) so
-  "пита" doesn't fire inside "КАПИТАЛ".
+  "пита" doesn't fire inside "КАПИТАЛ". A None target means the alias text
+  is a descriptor on those products (КРАНЧИ is a muesli line, "crunchy" on
+  baklava): the row is stored `unbranded`, so the backfill doesn't retry it.
 - `data/blocked_brand_names.txt`: a model-proposed **new** brand on this list
   (or 1 character long) is treated as not a brand. Append whenever a review
   removes a junk brand. About half the new brands from any run are junk
@@ -540,13 +547,59 @@ and `build_catalog.build_canonical_name()`.
   multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД").
   A bare "КГ" (no number: "ДОМАТ КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g,
   the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
-  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml);
-  "65+ 50МЛ" / "Ф50+50МЛ" are age/SPF marks. Percentages and cm dimensions are
+  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml,
+  "200гр+40гр" = 240 g, "500мл+500мл ГРАТИС" = 1000 ml; user decision
+  2026-11-12, so price per kg/l is right): only one "A+B", same unit, B no
+  bigger than A, no container, glass, perfume or hair-dye kit words; a set of
+  different things ("+ 2 ЧАШИ", "0.7Л + 2X50МЛ", "100ГР+200ГР") keeps its
+  first size. A bonus pack is its own gold product, never merged with the
+  plain one. The free part is `bonus_value` (silver and gold, in size_unit;
+  `ParsedSize.bonus`), filled only by `bonus_values.py` (daily, before
+  `flag_gold_sizes.py`): silver while its stored size is still the parsed
+  total, gold when all members agree. A size changed by hand clears it on
+  the next run; never write `bonus_value` elsewhere. "65+ 50МЛ" / "Ф50+50МЛ" / "SPF 50+ 50ml" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. Article codes ending in Л/L aren't litres
   ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
-  freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams). A "400Л" shower gel or "200Л" fairy lights get no size,
+  freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams); a count range ("PAM.5/111-112") is
+  left unread. Wipes (`_wipes_size()`) read packs as "3Х48", "48/1*3", "48х3",
+  "72/1 СЕТ 3/1", "72/1 1/3", "56/1 ДУО ПАК"/"ТРИОПАК", "72/1 2+1" (3 packs) and
+  "SET x 3"; wipes given away with another product ("+2 МАРАМИЦИ") aren't wipes.
+  "N/1" beside grams (`_weight_beside_pack()`, user decision): drinks, sachets
+  and cans print one piece ("ТУНА 170Г 3/1"); bread, tortillas, pita, taco
+  shells and tea print the pack total ("ТОРТИЉА 6/1 360ГР" = 6 x 60 g); other
+  grams with N >= 12 is a carton note on one item, so the pack is dropped
+  (capsule boxes keep it). "1/N" is N pieces except on `_FRACTION_GOODS_RE`
+  (pie slices, a cheese-wheel cut "ПАРМЕЗАН 1/8", a 3-in-1 cable): then no
+  size at all. The 1 of "20/1 Г.Г." or "76/1 ПАР" is not 1 g / 1 piece; on
+  eggs L/M/XL is the size class, never litres. `_not_sizes()` strips text
+  that only looks like a size before parsing: a brandy's stars ("METAXA 5*"),
+  "2/1"/"3/1" on shampoos and micellar water (2-in-1, not a pack), and a
+  needle's gauge ("23G" beside ИГЛА is not 23 g). `_pack_after()` reads
+  "SIZE x N" as a pack of N for grams and ml only ("15ml x 10"; "капсули x 30"
+  stays a count). Buns, flatbreads, doughnuts, muffins and eclairs print the
+  pack total too (`_TOTAL_WEIGHT_GOODS_RE`). On instant-coffee mixes
+  ("3ВО1") text can't tell a box from a sachet: Jacobs "24/1" and Zito's
+  "КУТИЈА 28*16.5гр" sell at 15-23 den (one sachet), Stokomak's "24/1" and
+  Spar's "28*8gr KUTIJA" at 169-462 den (a real box). The parser keeps the
+  pack and the single-sachet rows are fixed by hand from the price. Waste,
+  freezer and food bags are counted (user decision): "35L 30/1", "35Л/15",
+  "60Л/15К.", "26парч." are 30, 15, 15, 26 bags; litres, kg, cm and microns
+  stay in the name (`_bag_count()`). With no count printed the volume stays,
+  since a NULL size would let gold merge a 35 l bag with a 120 l one.
+  Gold's size key adds a counted bag's litres (`normalize.bag_litres()` in
+  `build_gold_products._size_key`): FINO's 20 l and 35 l packs of 30 had
+  merged once both were 30 pieces. A
+  spirit's "15Г" beside a litre size is its age, "96H" on a deodorant hours,
+  and a diaper brand beside a weight class ("PAM.1 ... 2-5 kg /50") a diaper
+  count. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
+- **Multipacks and last-resort readings.** "МУЛТИПАК 6/1 240 ГР" and Halej's
+  "240ГР 8/1" print the pack total (6 x 40 g), like bread and tea. When
+  nothing else parses (`_fallback_size()`): a number with a lone П is pieces
+  ("ВЛОШКИ 10п", dm's "1П"), but not "П&Г", not after "/" or "+", and not
+  a liquid detergent's washes; a trailing "500М" is a cut-off мл for common
+  volumes only, never film, cable or clothing (metres); "БАТЕРИИ ... К4" is 4.
 
 ## Gold (`build_gold_products.py`)
 
@@ -639,8 +692,12 @@ Every merge goes through deterministic guards, whatever the model said:
   still meets a branded sizeless one; the multi-chain prompt tells the model
   these spellings are one product.
 - **`split_bad_gold_groups.py` must follow the merge rules**: it compares
-  departments (not subcategories) and lets any sizeless listing sit beside
-  1 kg. When it used subcategories it unlinked 2,496 of one day's
+  departments (not subcategories), and a listing with no size never splits
+  a group (a gap, not a conflict: `size_keys()`; beside 1 kg it counts as
+  1 kg). Only two stated sizes that differ split. Its price rule (more than 2x
+  apart) skips groups with one brand family and one stated size on every
+  member (`price_vouched()`): chains really price one product 2x apart (Dim's
+  Milka at half the others'). When it used subcategories it unlinked 2,496 of one day's
   department-level merges; change both together. Its catch-all rule
   (`is_bucket()`: 7+ rows and more than two per chain) is table-tested in
   `tests/test_split_bad_gold_groups.py`; a plain row count split products
@@ -669,7 +726,7 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
-**`quality_checks.py`**: the daily read-only report (35 checks: `c` categories,
+**`quality_checks.py`**: the daily read-only report (36 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each
 check reuses the pipeline's own helper; thresholds are constants at the top.
@@ -694,23 +751,33 @@ credit Open Food Facts where it shows them.
 
 ## Images
 
+- A gold product has several images (`gold_product_images`, by `position`);
+  `gold_products.image_url` is the first one's URL. Write them only through
+  `gold_images.py` (`add_gold_image`, `remove_gold_image`,
+  `replace_gold_image_url`, `move_gold_images`), which keeps `image_url` in
+  sync; the matchers append, they no longer overwrite. Rows from before the
+  table have source `legacy`. A gold merge must call `move_gold_images`
+  before deleting the merged product (images cascade on delete);
+  `build_gold_products.py` merges, `dm_fix_names.py` and the API's merge do.
 - Products: `match_image_search.py` / `match_gold_images.py` (translate to an
   English query -> DuckDuckGo image search -> LLM verify), then
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
   at the image, not its title. Most gold images were picked by hand.
-- `download_gold_images.py` saves gold images to `data/gold_product_images/`
-  for the move to Cloudflare R2. `upload_images_to_r2.py` (dry run, `--apply`,
-  `--rewrite-urls`) sends those (as WebP: `products/<gold id>-<hash>.webp` at
-  1600 px and a 320 px `products/<gold id>-<hash>-thumb.webp`, which has no
-  column of its own; the hash is of the source file) and
-  `data/uploads/{brands,chains}/` up (the API's admin upload already copies
-  those itself), skips keys already in the bucket, and logs every URL it
+- `download_gold_images.py` saves every gold image to
+  `data/gold_product_images/<image id>.<ext>` for the move to Cloudflare R2.
+  `upload_images_to_r2.py` (dry run, `--apply`, `--rewrite-urls`) sends those
+  (as WebP: `products/<image id>-<hash>.webp` at 1600 px and a 320 px
+  `products/<image id>-<hash>-thumb.webp`, which has no column of its own;
+  the hash is of the source file) and `data/uploads/{brands,chains,products}/`
+  up (the API's admin upload already copies those itself), skips keys already in the bucket, and logs every URL it
   rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
   fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
-  immutable` and a changed image gets a new key. Links aren't rewritten yet:
-  the database still points at local copies. The bucket still holds 576
-  unfingerprinted `products/<gold id>.webp`/`-thumb.webp` objects from the
-  first upload, which nothing references. Remote brand logos (Google favicons, brand sites)
+  immutable` and a changed image gets a new key. `--products-only` skips brands and chains. Gold
+  product images point at R2 (all 307 rewritten 2026-11-12); brand and chain
+  links still point at local copies. Web lists show R2 thumbnails only with
+  `NEXT_PUBLIC_IMAGES_URL` (the R2 public base) in `apps/web/.env.local`. The bucket still holds
+  `products/<gold id>-...` objects from earlier uploads (named by gold id,
+  before images had their own ids), which nothing references. Remote brand logos (Google favicons, brand sites)
   aren't downloaded by it.
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it

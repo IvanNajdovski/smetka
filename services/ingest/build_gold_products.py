@@ -40,6 +40,8 @@ import db
 import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
+from gold_images import move_gold_images
+from normalize import bag_litres
 from llm_match import (
     OPENROUTER_MIN_INTERVAL_SEC,
     OPENROUTER_URL,
@@ -142,7 +144,7 @@ class Block:
 # Chains whose silver rows sync() leaves out of gold until a person has
 # checked them (user rule). Remove a slug once its silver is reviewed. The
 # merge passes only see gold products, so holding sync holds the chain.
-GOLD_HOLD_CHAINS: frozenset[str] = frozenset({"viola"})
+GOLD_HOLD_CHAINS: frozenset[str] = frozenset()
 
 
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None,
@@ -735,6 +737,19 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
     bcn = ben = None
     if brand_id:
         bcn, ben = conn.execute("select canonical_name, canonical_name_en from brands where id = %s", (brand_id,)).fetchone()
+    name = format_product_name(cluster.canonical_name, bcn, spellings=[ben])
+    name_en = format_product_name(cluster.canonical_name_en, ben, english=True, spellings=[bcn])
+    if len(member_items) == 1:
+        # A lone listing from a Latin-typed chain keeps its silver names: those
+        # were written and checked from the raw text (Viola's cloud sessions),
+        # while the gold prompt re-guesses them ("MARAMICI" -> "Maramici",
+        # an invented store brand)
+        from build_catalog import LATIN_TEXT_CHAINS
+        own = conn.execute(
+            """select c.slug, s.canonical_name, s.canonical_name_en from silver_products s
+               join chains c on c.id = s.chain_id where s.id = %s""", (representative.id,)).fetchone()
+        if own and own[0] in LATIN_TEXT_CHAINS and own[1] and own[2]:
+            name, name_en = own[1], own[2]
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -752,8 +767,8 @@ def create_gold_product(conn, cluster: Cluster, member_items: list[SilverItem]) 
                 representative.unit_type,
                 representative.package_size,
                 _majority_sale_type(member_items),
-                format_product_name(cluster.canonical_name, bcn, spellings=[ben]),
-                format_product_name(cluster.canonical_name_en, ben, english=True, spellings=[bcn]),
+                name,
+                name_en,
             ),
         )
         return cur.fetchone()[0]
@@ -841,7 +856,10 @@ def _loose(item: SilverItem) -> bool:
 
 def _size_key(item: SilverItem) -> tuple:
     size = round(float(item.size_value), 1) if item.size_value is not None else None
-    return (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+    key = (item.unit_type, item.package_size, size, (item.size_unit or "").lower() or None)
+    # a bag's size is its count; its litres tell a 20 l from a 35 l pack of 30
+    litres = bag_litres(item.raw_string) if item.size_unit == "count" else None
+    return key + (litres,) if litres is not None else key
 
 
 def _size_keys(items: list[SilverItem]) -> list[tuple]:
@@ -1469,6 +1487,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             )
             # barcodes follow their product (gold_product_barcodes, 2026-11-05)
             cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
+            move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
             cur.execute("delete from gold_products where id = %s", (merge_id,))
         n += 1
     if n:

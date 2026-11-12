@@ -41,7 +41,7 @@ import argparse
 from pathlib import Path
 
 import db
-from brand_rules import apply_brand_rules, is_blocked_brand_name
+from brand_rules import apply_brand_rules, is_blocked_brand_name, rule_drops_brand
 from build_catalog import _EXTRACT_SYSTEM_PROMPT, build_extract_prompt, parse_extract_response
 from build_silver_products import (
     _BRAND_SYSTEM_PROMPT,
@@ -179,8 +179,11 @@ def run(provider: str, include_unextracted: bool, like: str | None, limit: int |
                 print(f"  (dry-run — would update {len(has_raw)} row(s))")
             else:
                 for rid, raw, brand_raw in has_raw:
-                    brand_id = apply_brand_rules(conn, raw, known_brand_id(conn, brand_raw))
-                    if brand_id:
+                    known = known_brand_id(conn, brand_raw)
+                    brand_id = apply_brand_rules(conn, raw, known)
+                    if rule_drops_brand(known, brand_id):
+                        conn.execute("update silver_products set brand_status = 'unbranded' where id = %s", (rid,))
+                    elif brand_id:
                         with conn.cursor() as cur:
                             cur.execute(
                                 "update silver_products set brand_id = %s, brand_status = 'matched' where id = %s",
@@ -252,12 +255,14 @@ def run(provider: str, include_unextracted: bool, like: str | None, limit: int |
                 for aid, brand_raw, _packaging, _variant in results:
                     if aid not in ids_in_batch or not brand_raw or brand_raw in not_brands:
                         continue
-                    brand_id = apply_brand_rules(conn, by_id[aid], known_brand_id(conn, brand_raw))
+                    known = known_brand_id(conn, brand_raw)
+                    brand_id = apply_brand_rules(conn, by_id[aid], known)
+                    status = "unbranded" if rule_drops_brand(known, brand_id) else None
                     with conn.cursor() as cur:
                         cur.execute(
                             "update silver_products set brand_raw = %s, brand_id = %s, "
-                            "brand_status = case when %s::uuid is null then brand_status else 'matched' end where id = %s",
-                            (brand_raw, brand_id, brand_id, aid),
+                            "brand_status = coalesce(%s, case when %s::uuid is null then brand_status else 'matched' end) where id = %s",
+                            (brand_raw, brand_id, status, brand_id, aid),
                         )
                     total_extracted += 1
                 conn.commit()

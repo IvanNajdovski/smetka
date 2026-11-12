@@ -50,7 +50,7 @@ Write `<folder>/answers.jsonl` (or `answers_NN.jsonl` to match the names
 file). One line per input id, every id exactly once:
 
 ```json
-{"id": "zito-0042", "brand_raw": "ВИОЛЕТА", "existing_brand_id": "<uuid from brands.json>", "new_brand": null, "new_brand_en": null, "not_a_brand": false, "variant": "...", "packaging": "...", "category_id": "<uuid>"}
+{"id": "zito-0042", "brand_raw": "ВИОЛЕТА", "existing_brand_id": "<uuid from brands.json>", "new_brand": null, "new_brand_en": null, "not_a_brand": false, "variant": "...", "packaging": "...", "category_id": "<uuid>", "name": "ВИОЛЕТА Тоалетна Хартија 3 Слоја 10ком", "name_en": "VIOLETA Toilet Paper 3 Ply 10pcs"}
 ```
 
 - `brand_raw`: the brand text **as printed in the name** (the extraction
@@ -74,6 +74,18 @@ file). One line per input id, every id exactly once:
   "СИРЕЊЕ КРАВЈО ЗДРАВЈЕ" is the dairy Здравје Радово ("кравјо" means
   cow's milk), not a new brand "Кравјо Здравје".
 - `variant`, `packaging`: as the extraction prompt defines them.
+- `name`: the product's display name in **Macedonian Cyrillic**, written
+  out in full: brand first (the brand's Cyrillic name), then what the
+  product is, its variant (flavour, scent, strength), then the size and
+  pack count from the listing ("ЦЕВИТАЛ Витамин Ц Таблети 10x500мг",
+  "ВЕЛЕДА Масло За Трудници Против Стрии 100мл"). Turn Macedonian typed in
+  Latin into Cyrillic and expand abbreviations ("tabl." → Таблети,
+  "kasa" → Каша); keep international product and line names in Latin
+  ("Hyaluron Filler", "Lipikar"). Drop product codes, store notes and
+  promo words. Unbranded: start with the product word.
+- `name_en`: the same name in English, brand first in its official Latin
+  spelling ("CEVITAL Vitamin C Tablets 10x500mg").
+  The import formats both (capitals, units); the words are yours.
 - `category_id`: a **subcategory** id for in-scope products. For a product
   in an out-of-scope department, use the department id. Use null only when
   the name is too garbled to judge.
@@ -85,6 +97,8 @@ Write a short script that checks:
 - Every input id appears exactly once.
 - Every `existing_brand_id` and `category_id` exists in the input files.
 - An in-scope product never has a department id as its `category_id`.
+- Every row has a non-empty `name` with no Latin-typed Macedonian left
+  ("za", "so", "tabl") and a non-empty `name_en`.
 
 Then spot-read 30 random answers against their names.
 

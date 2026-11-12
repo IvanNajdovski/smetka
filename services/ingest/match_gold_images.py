@@ -36,6 +36,7 @@ import time
 import httpx
 
 import db
+from gold_images import add_gold_image
 from llm_match import _PROVIDERS
 from match_image_search import ddg_image_search
 
@@ -159,8 +160,7 @@ def parse_verify_response(text: str) -> dict[str, int | None]:
 
 
 def write_image(conn, gold_product_id: str, image_url: str) -> None:
-    with conn.cursor() as cur:
-        cur.execute("update gold_products set image_url = %s where id = %s", (image_url, gold_product_id))
+    add_gold_image(conn, gold_product_id, image_url, "search")
 
 
 def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool = True) -> None:

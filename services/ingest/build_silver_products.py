@@ -34,7 +34,7 @@ from pathlib import Path
 
 import db
 from price_store import SOLD_AT_COMPARED_STORE
-from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias
+from brand_rules import apply_brand_rules, is_blocked_brand_name, is_cacheable_alias, rule_drops_brand
 from build_catalog import (
     LATIN_TEXT_CHAINS,
     _EXTRACT_SYSTEM_PROMPT,
@@ -104,20 +104,26 @@ Every input raw_text must appear exactly once in the output.
 
 
 def already_done_pairs(conn, chains: list[str], staging: bool = False) -> set[tuple[str, str]]:
-    """{(chain_id, raw_string)} already in silver_products, or in
-    silver_products_staging for a --staging run (each tracks its own)."""
-    table = "silver_products_staging" if staging else "silver_products"
+    """{(chain_id, raw_string)} already in silver_products, plus those in
+    silver_products_staging for a --staging run. A staging run must skip
+    real silver rows too: without that it re-extracted every Vero name
+    (41,862 targeted for 2,487 missing) and spent a day's quota on rows
+    silver already had (2026-11-11)."""
+    tables = ["silver_products"] + (["silver_products_staging"] if staging else [])
+    done: set[tuple[str, str]] = set()
     with conn.cursor() as cur:
-        cur.execute(
-            f"""
-            select sp.chain_id, sp.raw_string
-            from {table} sp
-            join chains c on c.id = sp.chain_id
-            where c.slug = any(%s)
-            """,
-            (chains,),
-        )
-        return {(str(cid), raw) for cid, raw in cur.fetchall()}
+        for table in tables:
+            cur.execute(
+                f"""
+                select sp.chain_id, sp.raw_string
+                from {table} sp
+                join chains c on c.id = sp.chain_id
+                where c.slug = any(%s)
+                """,
+                (chains,),
+            )
+            done |= {(str(cid), raw) for cid, raw in cur.fetchall()}
+    return done
 
 
 def _in_shard(chain_id: str, raw: str, shard_index: int, shard_count: int) -> bool:
@@ -589,7 +595,7 @@ def run(
                     brand_raw, packaging, variant = extracted.get(aid, (None, None, None))
                     brand_id = known_brand_id(conn, brand_raw, staging=staging) if brand_raw else None
                     text = text_by_id[aid]
-                    brand_id = apply_brand_rules(conn, text, brand_id)
+                    resolved, brand_id = brand_id, apply_brand_rules(conn, text, brand_id)
                     # brand_status (see BrandMatchStatusEnum): matched when a
                     # brand resolved; unbranded when the model answered for
                     # this row and said there is no brand (no brand string, or
@@ -597,7 +603,8 @@ def run(
                     # undetermined for a later pass — never guessed.
                     if brand_id:
                         brand_status = "matched"
-                    elif aid in extracted and (not brand_raw or brand_raw in not_brand_strings):
+                    elif rule_drops_brand(resolved, brand_id) or (
+                            aid in extracted and (not brand_raw or brand_raw in not_brand_strings)):
                         brand_status = "unbranded"
                     else:
                         brand_status = "undetermined"

@@ -1,10 +1,16 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 
-import { resolveCategoryConflictSchema, resolveEnglishNameSchema, resolveProductNameSchema } from '@smetka/validation';
+import {
+  resolveCategoryConflictSchema,
+  resolveEnglishNameSchema,
+  resolveProductNameSchema,
+  resolveSizeReviewSchema,
+} from '@smetka/validation';
 import type {
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
+  TResolveSizeReviewInput,
 } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
@@ -65,6 +71,20 @@ export class ReviewQueueController {
     @Body(new ZodValidationPipe(resolveProductNameSchema)) body: TResolveProductNameInput,
   ) {
     return this.reviewQueueService.resolveProductName(id, user.sub, body.canonicalName);
+  }
+
+  @Get('sizes')
+  async sizeReviews(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.sizeReviews(this.limit(limit, 20), this.offset(offset));
+  }
+
+  @Post('sizes/:goldProductId')
+  async resolveSizeReview(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('goldProductId', ParseUUIDPipe) goldProductId: string,
+    @Body(new ZodValidationPipe(resolveSizeReviewSchema)) body: TResolveSizeReviewInput,
+  ) {
+    return this.reviewQueueService.resolveSizeReview(goldProductId, body, user.sub);
   }
 
   private limit(raw: string | undefined, fallback: number): number {

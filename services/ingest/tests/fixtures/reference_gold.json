@@ -1,0 +1,2937 @@
+{
+ "seed": 20261111,
+ "labelled_on": "2026-11-11",
+ "labelled_by": "claude (self-reviewed 2026-11-12; open unsure labels remain)",
+ "fields": [
+  "members",
+  "name",
+  "name_en"
+ ],
+ "products": [
+  {
+   "gold_id": "ada7763f-32af-46db-8ca6-0b7d0f442c9e",
+   "name": "МАЛЕНА Масло За Кутикули Океан | MALENA Cuticle Oil Ocean",
+   "members": [
+    {
+     "id": "e6a4dfcb-8d84-4109-9679-a25e247310eb",
+     "chain": "dm_mk",
+     "raw": "МАЛЕНА МАСЛО ЗА КУТИКУЛИ ОКЕАН",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "20f94757-4948-49c3-b6de-e5f6c23afdc9",
+     "chain": "zito",
+     "raw": "МАЛЕНА МАСЛО ЗА КУТИКУЛИ ОКЕАН",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "62ddac44-469a-450d-8b4b-65a83703b63b",
+   "name": "ВИЛЕДА Џогер Промист 1.2 Спреј Макс Моп | VILEDA Jogger Promist 1.2 Spray Max Mop",
+   "members": [
+    {
+     "id": "c905b354-8d66-4c6a-82bf-5edef96603f1",
+     "chain": "ramstore",
+     "raw": "ВИЛЕДА ПРОМИС 1,2 СПРЕЈ МАX МОП",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "a4bb0009-3cff-4286-a866-a1d83512019a",
+     "chain": "spar",
+     "raw": "MOP SPREJ MAKS PROMIST VILEDA 164015",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "9a558d68-ead9-4b92-a5a9-e78c1065411f",
+     "chain": "vero",
+     "raw": "ЏОГЕР ВИЛЕДА ПРОМИСТ 1.2 СПРЕЈ МАКС МОП",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "bf82308a-5077-48eb-be2d-cd92f1506131",
+     "chain": "zito",
+     "raw": "ВИЛЕДА ПРОМИСТ 1.2 СПРЕЈ МАКС МОП",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "823b4ef1-f415-42d8-a35a-970ececa8714",
+   "name": "ЕР ВИК Freshmatic Рефил Магнолија 250мл | AIR WICK Freshmatic Refill Magnolia 250ml",
+   "members": [
+    {
+     "id": "1de53b33-86bb-4e95-adf6-89406cef5fdd",
+     "chain": "dm_mk",
+     "raw": "ЕРВИК РИФИЛ СПРЕЈ ФРЕШМАТИК МАГНОЛИЈА 250МЛ",
+     "size": "250ml",
+     "pack": 1
+    },
+    {
+     "id": "e967ad74-e2c6-4fea-9dcd-6323ac0fcd0e",
+     "chain": "zurmarket",
+     "raw": "АИРВИК РЕФИЛ МАГНОЛИЈА 250МЛ",
+     "size": "250ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "367b307b-ed0b-483d-b371-6b47068a2958",
+   "name": "ТАКОВО Супа Добра Кокошја Бистра 62г | TAKOVO Good Chicken Clear Soup 62g",
+   "members": [
+    {
+     "id": "3497ec32-6889-412a-b6dd-5b66100d7806",
+     "chain": "dim",
+     "raw": "СУПА ДОБРА КОКОШЈА БИСТРА 62Г ТАКОВО",
+     "size": "62g",
+     "pack": 1
+    },
+    {
+     "id": "81768fb2-9955-4dcf-a87c-6a458db8dece",
+     "chain": "zurmarket",
+     "raw": "СУПА ДОБРА КОКОШЈА БИСТРА 62Г ТАКОВО",
+     "size": "62g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "b40f0c05-c9e5-48f3-a2dc-5652b71b98f7",
+   "name": "ОРБИТ Рефрешерс Спеарминт | ORBIT Refreshers Spearmint",
+   "members": [
+    {
+     "id": "a60e4871-370d-4f92-93ae-274ed4c30136",
+     "chain": "montenegro",
+     "raw": "ОРБИТ РЕФРЕШЕРС СПЕАРМИНТ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "3fe82c0b-1e55-4e80-a45f-659e5ef43987",
+     "chain": "spar",
+     "raw": "ORBIT DRAЖEI REFREШERS SPEARMINT",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "75a4b404-0e59-430e-8e39-0c94b5658ee4",
+   "name": "НУИ Сладолед Бело Чоколадо И Јафа Ванила | NUII White Chocolate And Jaffa Vanilla Ice Cream",
+   "members": [
+    {
+     "id": "0f63678e-9c64-493a-88ce-7606b1bd395c",
+     "chain": "spar",
+     "raw": "SALADOLED  NUI BELO ЧOK.&JAFA VANILA",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "b6fffcd2-f4a0-4733-8586-a0bc27ea6888",
+     "chain": "zito",
+     "raw": "СЛАДОЛЕД НУИИ БЕЛО ЧОКОЛ.ЈАВА ВАНИЛА",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "ee9feb02-f315-4c2d-ad6b-d47b62732bb7",
+   "name": "ВАНИШ Спреј За Флеки На Теписи 500мл | VANISH Carpet Stain Spray 500ml",
+   "members": [
+    {
+     "id": "efa934d5-13ad-4dec-9284-d44e01acf977",
+     "chain": "montenegro",
+     "raw": "ВЕНИШ СПРЕЈ ЗА ТЕПИСИ И ФЛЕКИ 500 МЛ.",
+     "size": "500ml",
+     "pack": 1
+    },
+    {
+     "id": "162adb6e-b9f0-4c0b-ba29-cce756b6bd3e",
+     "chain": "ramstore",
+     "raw": "ВЕНИШ КАРПЕКС СПРЕЈ СО ПУМПА 500МЛ",
+     "size": "500ml",
+     "pack": 1
+    },
+    {
+     "id": "f19406ba-189e-4a30-b9cf-ef400da2ed5c",
+     "chain": "vero",
+     "raw": "СРЕДСТВО ВАНИШ ТЕПИСИ ФЛЕКИ 500МЛ СПРЕЈ",
+     "size": "500ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "25406cfc-5e6d-45de-8bc0-f98ff8820294",
+   "name": "УКА Суџук 2 Класа | UKA Sausage 2nd Class",
+   "members": [
+    {
+     "id": "1c02d664-d893-4748-9158-fbb61d2eaae6",
+     "chain": "ramstore",
+     "raw": "УКА СУЏУК 2 КЛАСА КГ.",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "32748868-e2cb-4446-b76f-048549aad233",
+     "chain": "spar",
+     "raw": "SUXUK GOVEDSKI UKA 2 KLASA REFUS",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "8814ba86-c48c-4cfa-8265-101a07bb54e9",
+     "chain": "zito",
+     "raw": "СУЏУК УКА ГОВЕДСКИ 2 КЛАСА РЕФУС",
+     "size": "1000g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "3fe0de0a-2935-47dd-b767-7858eb118c12",
+   "name": "МЕТРО Цели Чистени Лигњи Во Кеса 500г | METRO Whole Cleaned Squid Bag 500g",
+   "members": [
+    {
+     "id": "b070807d-671d-409e-a25b-08a5946c1f49",
+     "chain": "spar",
+     "raw": "LIGWA CELA ЧISTENA 500GR METRO",
+     "size": "500g",
+     "pack": 1
+    },
+    {
+     "id": "20517113-cd37-4a5e-b9a9-43420afc7838",
+     "chain": "vero",
+     "raw": "ЛИГЊИ МЕТРО ЦЕЛИ ЧИСТЕНИ 500Г КЕСА",
+     "size": "500g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "18674659-8e06-47e1-a747-124bd3b4858b",
+   "name": "НАТУРА Микс Од Четири Семиња 150гр | NATURA Four Seeds Mix 150g",
+   "members": [
+    {
+     "id": "f02eb620-a16c-44ca-bfa0-1378d294a327",
+     "chain": "montenegro",
+     "raw": "МИКС ОД 4 СЕМИЊА 150 Г.НАТУРА",
+     "size": "150g",
+     "pack": 1
+    },
+    {
+     "id": "ce625835-a432-49c2-9561-7f995f4a4105",
+     "chain": "ramstore",
+     "raw": "МИКС 4 СЕМИЊА 150 ГР.",
+     "size": "150g",
+     "pack": 1
+    },
+    {
+     "id": "72d8cc33-2719-4584-8537-ea3ee9f43886",
+     "chain": "spar",
+     "raw": "MIKS OD ЧETIRI SEMIWA 150GR NATURA",
+     "size": "150g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "0df41ad4-c049-4e4a-a22b-04a569066251",
+   "name": "ВЕЛО Смут Пеперминт 6мг | VELO Smooth Peppermint 6mg",
+   "members": [
+    {
+     "id": "9924df6a-67ae-4cbe-91a2-bf5546fc3bc2",
+     "chain": "montenegro",
+     "raw": "ВЕЛО СМУТ ПЕПЕРМИНТ 6МГ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "0df91f31-ce66-4da1-8cb3-9017fb9adac7",
+     "chain": "vero",
+     "raw": "ПРОИЗВОД ВЕЛО НИКОТИНСКИ ЗА ОРАЛНА УПОТРЕБА СМУТ ПЕПЕРМИНТ 6МГ",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "baa72d14-7ce0-4b66-9753-098fec7eeba9",
+   "name": "АФРОДИТА Ноќна Крема Невен | AFRODITA Night Cream Marigold",
+   "members": [
+    {
+     "id": "6d2858c7-88d8-4e73-9886-0b1c58677aaf",
+     "chain": "dm_mk",
+     "raw": "АФРОДИТА НОЌЕН КРЕМ ЗА ЛИЦЕ НЕВЕН 50МЛ",
+     "size": "50ml",
+     "pack": 1
+    },
+    {
+     "id": "0200f6f4-2ff6-48c6-ad8e-b54f83cfda44",
+     "chain": "montenegro",
+     "raw": "АФРОДИТА НОЌНА КРЕМА НЕВЕН 50 МЛ.",
+     "size": "50ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "bbde1001-a7e2-4bc0-9bff-6e6c1c55fe3a",
+   "name": "ДИЈАНА Еклери 450г | DIJANA Eclairs 450g",
+   "members": [
+    {
+     "id": "d124f45a-77ed-4de1-a46f-85a0e1a132c7",
+     "chain": "dim",
+     "raw": "ЕКЛЕРИ 450Г ДИЈАНА СЛАТКАРНИЦА",
+     "size": "450g",
+     "pack": 1
+    },
+    {
+     "id": "6d8d0325-8a37-451c-86b5-f8bf314b9f55",
+     "chain": "kipper",
+     "raw": "ЕКЛЕРИ ДИЈАНА 450г",
+     "size": "450g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "5b578c1c-72d6-4397-9a60-9aa6d2efa043",
+   "name": "ВИЛЕДА Сет Лопатка Со Четка Ново | VILEDA Set Lopatka So Chetka Novo",
+   "members": [
+    {
+     "id": "621b288a-f64a-4211-a34d-88cb7c2dc225",
+     "chain": "montenegro",
+     "raw": "МЕТЛА ЗА НАДВОР СО ДРШКА 73090В",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "d8d34f60-3a8a-4ac6-8c10-7e0f4c68be6d",
+     "chain": "ramstore",
+     "raw": "СЕТ ЛОПАТКА СО ЧЕТКА",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "431109df-ac1c-4a84-bce5-d2121e4aeef1",
+     "chain": "vero",
+     "raw": "ВИЛЕДА СЕТ ЛОПАТКА СО ЧЕТКА НОВО",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "0487dd4b-c1f6-464c-b1e5-791dce026636",
+     "chain": "zito",
+     "raw": "МЕТЛА ВИЛЕДА СО ДРЖАЧ ЗА НАДВОР",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "outdoor brooms (Montenegro 73090В, Zito) in a dustpan-and-brush set",
+     "expected": null
+    },
+    {
+     "field": "name_en",
+     "verdict": "wrong",
+     "note": "not translated",
+     "expected": "VILEDA Dustpan And Brush Set"
+    }
+   ]
+  },
+  {
+   "gold_id": "30cde04a-6820-4cf2-9b37-c3480cb8952c",
+   "name": "ИМУНО Палента 450гр | IMUNO Polenta 450g",
+   "members": [
+    {
+     "id": "bcfff826-610c-4cfc-b956-429f320ff796",
+     "chain": "ramstore",
+     "raw": "ИМУНО ПАЛЕНТА ОРГАНСКА 450GR",
+     "size": "450g",
+     "pack": 1
+    },
+    {
+     "id": "132cd133-cff0-4bfa-a269-f6339ecf8372",
+     "chain": "spar",
+     "raw": "PALENTA 450 GR IMUNO",
+     "size": "450g",
+     "pack": 1
+    },
+    {
+     "id": "62bb4574-dc25-4ca6-a837-a3a65d5e4a61",
+     "chain": "vero",
+     "raw": "ПАЛЕНТА ИМУНО 450Г",
+     "size": "450g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "6b0ab6b2-ca32-48c2-823d-d628a97f590a",
+   "name": "ЦЕКИН Копан Со Надкопан Пилешки Замрзнат | CEKIN Cut With Boneless Chicken Frozen",
+   "members": [
+    {
+     "id": "104fa596-b461-42aa-b8fc-067a70047941",
+     "chain": "ramstore",
+     "raw": "ЦЕКИН ПИЛЕШКИ КОПАН СО НАДКОПАН ЗАМРЗНАТ КГ",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "c10cf1f4-8554-4f5e-b773-07a80be66a7e",
+     "chain": "spar",
+     "raw": "KOPAN I NATKOPAN ZAMRZNATI KESE CEKIN",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "58410270-4ea6-4861-aec5-598dfff40435",
+     "chain": "vero",
+     "raw": "КОПАН ЦЕКИН СО НАДКОПАН ПИЛЕШКИ ЗАМРЗНАТ",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "name_en",
+     "verdict": "wrong",
+     "note": "'Cut With Boneless' for drumstick and thigh",
+     "expected": "CEKIN Frozen Chicken Drumstick And Thigh"
+    }
+   ]
+  },
+  {
+   "gold_id": "88b115dc-898d-49af-8e3e-319791335946",
+   "name": "АФРОДИТА Мен Сет 250+120+20мл | AFRODITA Men Set 250+120+20ml",
+   "members": [
+    {
+     "id": "83e041b7-34ec-4050-a0e4-ef0f4895fb70",
+     "chain": "ramstore",
+     "raw": "АФРОДИТА СЕТ ЗА МАЖИ СЕНЗИТИВ 250+120+20МЛ",
+     "size": "390ml",
+     "pack": 1
+    },
+    {
+     "id": "f9c85392-7415-415b-8f5d-c6f88a13b921",
+     "chain": "spar",
+     "raw": "SET AFRODITA MEN SENZITIV 250+120+20ML",
+     "size": "390ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "27b7d42d-5c77-4bf7-83a7-363c1de39d5e",
+   "name": "КОТАЊИ Зачин За Варива 52г 1+1 | KOTÁNYI Spice For Stews 52g 1+1",
+   "members": [
+    {
+     "id": "e45b0a6e-973d-47e9-868c-feedf857a4b6",
+     "chain": "spar",
+     "raw": "ZAЧIN BRZO I LESNO VARIVA 1+1 52 GR",
+     "size": "52g",
+     "pack": 2
+    },
+    {
+     "id": "04e68d44-fcf8-4d02-890b-a48151f423c8",
+     "chain": "vero",
+     "raw": "ЗАЧИН КОТАНИ ВАРИВА БРЗО И ЛЕСНО 52ГР 1+1",
+     "size": "52g",
+     "pack": 2
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "febd6a64-e9c7-4636-bb7b-5ed19731a3aa",
+   "name": "ЈУС МБ Ориз | JUS MB Rice 900g",
+   "members": [
+    {
+     "id": "14c00618-c6a0-43ce-9133-0684cadbc00f",
+     "chain": "ramstore",
+     "raw": "ЈУС МБ ОРИЗ 900 ГР",
+     "size": "900g",
+     "pack": 1
+    },
+    {
+     "id": "fc0195e0-85f9-4953-9afe-40f279e5f22d",
+     "chain": "spar",
+     "raw": "ORIZ 900GR JUS",
+     "size": "900g",
+     "pack": 1
+    },
+    {
+     "id": "653477e5-7188-4e84-8991-a378e931e925",
+     "chain": "zurmarket",
+     "raw": "ОРИЗ ЈУС МБ 900ГР.",
+     "size": "900g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "64afbc95-99bc-4617-9f49-8bc14474306f",
+   "name": "БОНАРТ Дино Џоитоп | BONART Dino Joitop",
+   "members": [
+    {
+     "id": "d3d6029d-c82b-421d-9fe8-3035fb75f37c",
+     "chain": "dim",
+     "raw": "БОНАРТ ДИНО ЏОИТОП 31 ГР.",
+     "size": "31g",
+     "pack": 1
+    },
+    {
+     "id": "cea4f725-9ac5-47ee-a644-acc1c15a7c64",
+     "chain": "zurmarket",
+     "raw": "БОНАРТ ДИНО ЏОИТОП 31 ГР.",
+     "size": "31g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "e08ef321-7f56-4cd4-a8c4-661143d5680f",
+   "name": "СИНЕТА Праска 1.5л | SINETA Peach 1.5l",
+   "members": [
+    {
+     "id": "01b2a89a-a4b5-4bdf-8d22-b0ff8f840a34",
+     "chain": "dim",
+     "raw": "СИНЕТА ПРАСКА 1.5Л СОК",
+     "size": "1500ml",
+     "pack": 1
+    },
+    {
+     "id": "4a3397ff-873e-4f65-8eac-1b6887ab5307",
+     "chain": "ramstore",
+     "raw": "СИНЕТА ПРАСКА 1.5Л",
+     "size": "1500ml",
+     "pack": 1
+    },
+    {
+     "id": "74db685e-f226-4549-aa29-c900e72e4adc",
+     "chain": "spar",
+     "raw": "SOK SINETA 1.5L PRASKA",
+     "size": "1500ml",
+     "pack": 1
+    },
+    {
+     "id": "6d31a55c-d839-418a-b5f3-b4042fd289b4",
+     "chain": "zito",
+     "raw": "СОК СИНЕТА 1.5л ПРАСКА",
+     "size": "1500ml",
+     "pack": 1
+    },
+    {
+     "id": "999e1a43-9dcb-48b6-ab35-1a49423de514",
+     "chain": "zurmarket",
+     "raw": "СИНЕТА ПРАСКА 1.5Л СОК",
+     "size": "1500ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "459913a3-9657-4a95-9526-ef33389fb880",
+   "name": "ДЕНИМ Оригинал Лосион За После Бричење 100мл | DENIM Original After Shave Lotion 100ml",
+   "members": [
+    {
+     "id": "a4028728-e61f-4c8d-af55-7d4a20ae6736",
+     "chain": "dm_mk",
+     "raw": "ДЕНИМ ОРИГИНАЛ АФТЕР ШЕЈВ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "a03f8c4c-2ecd-4f9b-8007-f267988c20dc",
+     "chain": "montenegro",
+     "raw": "ДЕНИМ ЛОСИОН ОРИГИНАЛ 100 МЛ.",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "93a10a2e-bc54-4656-b892-f1f6c78f9f78",
+     "chain": "ramstore",
+     "raw": "ДЕНИМ АФТЕР ШЕЈВ ОРИГИНАЛ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "35c9381f-0d62-4b5c-b7b2-50142d91927d",
+     "chain": "spar",
+     "raw": "LOSION DENIM 100ML ORIGINAL",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "5d84c90e-dc52-4dcb-a362-433382ff9d4c",
+     "chain": "stokomak",
+     "raw": "ЛОСИОН ЗА ПОСЛЕ БРИЧ.ОРИГИНАЛ 100млДЕНИМ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "60f9a07f-3e80-4cda-8a62-863dee1478db",
+     "chain": "vero",
+     "raw": "ЛОСИОН А/Ш ДЕНИМ ОРИГИНАЛ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "6460ad95-6c8f-46c7-9b12-eb42673f14a2",
+     "chain": "zurmarket",
+     "raw": "ДЕНИМ АФТЕР ШЕЈВ ОРИГИНАЛ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "1901452b-820c-4df4-acb7-e8e217264388",
+   "name": "КАМЕО Кочански Ориз 900гр | KAMEO Kocani Rice 900g",
+   "members": [
+    {
+     "id": "a1ce2cb6-7808-4db5-8b02-e163dd04d102",
+     "chain": "spar",
+     "raw": "ORIZ KOЧANSKI KAMEO 900GR",
+     "size": "900g",
+     "pack": 1
+    },
+    {
+     "id": "65304c7d-b66c-4046-bbd9-e74da2789714",
+     "chain": "vero",
+     "raw": "ОРИЗ КАМЕО КОЧАНСКИ 900ГР",
+     "size": "900g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "46efa8f4-a6fd-4bde-95eb-6d16ad4e8b4e",
+   "name": "ПИВКА Пилешки Кулен Слајс 100г | PIVKA Chicken Kulen Slices 100g",
+   "members": [
+    {
+     "id": "b138fd1f-3aa9-4596-806d-6a2d94454eb8",
+     "chain": "ramstore",
+     "raw": "ПИВКА ПИЛЕШКИ КУЛЕН СЛАЈС 100ГР",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "f3503597-8711-4ca8-80de-51fcf9908710",
+     "chain": "zito",
+     "raw": "КУЛЕН ПИЛЕШКИ ПИВКА 100гр СЛАЈС",
+     "size": "100g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "1b0668cd-20cf-4e72-b5c3-ca742917748e",
+   "name": "ПФАНЕР Рибизла 1л | PFANNER Currant 1l",
+   "members": [
+    {
+     "id": "f870be2d-deb6-4705-9a83-93d8367cef64",
+     "chain": "dim",
+     "raw": "ФАНЕР РИБИЗЛА 1Л",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "14eaa54f-28db-40a3-ada8-d805349bb05a",
+     "chain": "ramstore",
+     "raw": "ФАНЕР РИБИЗЛА 1Л",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "caae3202-f42e-4eb2-a7f5-1b3d316b80c2",
+     "chain": "vero",
+     "raw": "ФАНЕР РИБИЗЛА 1Л",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "c91cdedc-1a4a-4aa2-8405-6525c15462a0",
+     "chain": "zurmarket",
+     "raw": "ФАНЕР РИБИЗЛА 1Л",
+     "size": "1000ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "10e49ae1-120f-44bb-9840-b2547d9767c6",
+   "name": "Вреќи За Ѓубре 250л | Garbage Bags 250l",
+   "members": [
+    {
+     "id": "2b915032-a6ed-4d82-960a-4257cebc63d9",
+     "chain": "dim",
+     "raw": "ВРЕЌИ ЗА ЃУБРЕ 250Л 90Х125",
+     "size": "250000ml",
+     "pack": 1
+    },
+    {
+     "id": "bb1cd561-3c27-469c-81bd-8f6c9eff8f94",
+     "chain": "spar",
+     "raw": "KESE ZA \\UBRE 250L TIMAS T-0071",
+     "size": "250000ml",
+     "pack": 1
+    },
+    {
+     "id": "3425097b-2b1d-4fd3-b0fd-d9a0222cd5a0",
+     "chain": "zurmarket",
+     "raw": "ВРЕЌИ ЗА ЃУБРЕ 250Л 90Х125",
+     "size": "250000ml",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "unsure",
+     "note": "Spar's Timas T-0071 may be another bag than 90x125",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "b9403626-12b0-4b92-803d-1fb7c30b71f6",
+   "name": "ФИТ Цигари Регулар | FIT Regular Cigarettes",
+   "members": [
+    {
+     "id": "69382563-0175-4b4d-9912-b845d5dfa029",
+     "chain": "kam",
+     "raw": "ЦИГАРИ ФИТ РЕГУЛАР",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "c6fa25ed-02cc-402d-b3dd-eefe0627f8b0",
+     "chain": "kipper",
+     "raw": "ФИТ РЕГУЛАР СКАЈ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "17b82500-fa60-429c-a0e1-c3f9b7514deb",
+     "chain": "ramstore",
+     "raw": "ФИТ РЕГУЛАР 20",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "9b565628-d66b-4209-ba01-60cd21c47b93",
+     "chain": "spar",
+     "raw": "CIGARI FIT REGULAR SKAJ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "91af3af4-9f69-4db9-9e64-293407c5714d",
+     "chain": "zito",
+     "raw": "ФИТ РЕГУЛАР СКАЈ С50 ПРИ 20",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "unsure",
+     "note": "FIT Regular vs FIT Regular Sky",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "764b71e3-1ce4-47cb-9391-c24602356c78",
+   "name": "АИМ Паста За Заби Кристал Гел 75 мл | AIM Toothpaste Crystal Gel 75 ml",
+   "members": [
+    {
+     "id": "82cc81f5-50a2-4b41-a0dc-4b9c0afeba86",
+     "chain": "montenegro",
+     "raw": "АИМ ПАСТА ЗА ЗАБИ КРИСТАЛ ГЕЛ 75 МЛ.",
+     "size": "75ml",
+     "pack": 1
+    },
+    {
+     "id": "a3780b61-b7c9-4e77-80e8-3e788229b759",
+     "chain": "ramstore",
+     "raw": "АИМ ПАСТА ЗА ЗАБИ КРИСТАЛ ГЕЛ 75 МЛ.",
+     "size": "75ml",
+     "pack": 1
+    },
+    {
+     "id": "4c87109e-673e-48d4-ab22-830f37635992",
+     "chain": "vero",
+     "raw": "ПАСТА ЗА ЗАБИ АИМ КРИСТАЛ ГЕЛ 75 МЛ",
+     "size": "75ml",
+     "pack": 1
+    },
+    {
+     "id": "fdc743b7-edb6-4166-9def-45c2d7442d3e",
+     "chain": "zurmarket",
+     "raw": "АИМ ПАСТА ЗА ЗАБИ КРИСТАЛ ГЕЛ 75МЛ",
+     "size": "75ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "1d5633c3-92a8-462c-ae62-fe9a098a6686",
+   "name": "ФЕРЕРО Џото Крцкава Вафла 43гр | FERRERO Giotto Crispy Wafer 43g",
+   "members": [
+    {
+     "id": "d663d001-891a-4014-8856-8971c5500a49",
+     "chain": "montenegro",
+     "raw": "ЏИОТО Т 5Х2Х10 43 Г.ФЕРЕРО",
+     "size": "43g",
+     "pack": 1
+    },
+    {
+     "id": "17de0939-acc7-4c80-aef0-72c781ab6d38",
+     "chain": "ramstore",
+     "raw": "ФЕРЕРО ЏОТО КРЦКАВА ВАФЛА 43ГР",
+     "size": "43g",
+     "pack": 1
+    },
+    {
+     "id": "4e792b73-caff-4989-9ab2-b0aa38912b2c",
+     "chain": "zito",
+     "raw": "ЧОКОЛ ГИОТО ФЕРЕРО 43гр",
+     "size": "43g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "251f6dd4-b8da-43da-bcf4-10d41d94f256",
+   "name": "ПЕКАБЕСКО Шунка Во Црево Мини 400г | PEKABESKO HAM In Casing Mini 400g",
+   "members": [
+    {
+     "id": "2a0da48c-5507-4aa4-beaf-374d5d2c5c34",
+     "chain": "dim",
+     "raw": "ШУНКА ВО ЦРЕВО МИНИ 400Г ПЕКАБЕСКО",
+     "size": "400g",
+     "pack": 1
+    },
+    {
+     "id": "d98970e4-96f5-4dea-bf2d-99b4a75253a1",
+     "chain": "zurmarket",
+     "raw": "ШУНКА ВО ЦРЕВО МИНИ 400Г ПЕКАБЕСКО",
+     "size": "400g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "88e47b59-3905-4922-a5b3-e642441f036a",
+   "name": "МАКС Чиа Семе 100гр | MAX Chia Seeds 100g",
+   "members": [
+    {
+     "id": "7abf020d-6bdc-49e6-880b-1a0c89972b10",
+     "chain": "spar",
+     "raw": "ЧIJA SEME 100GR MAKS",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "0c60bc3c-d615-4eea-a34a-8d6e85fe0330",
+     "chain": "stokomak",
+     "raw": "ЧИА СЕМЕ 100гр.",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "9cc3cdcd-9fae-4869-89a0-ec1b52f8b38f",
+     "chain": "zito",
+     "raw": "ЧИЈА СЕМЕ МАКС 100гр",
+     "size": "100g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "a4704035-e0ba-40d9-b687-b228ee23b009",
+   "name": "ТЕРЕА Јелоу Електронска Цигара | TEREA Yellow Electronic Cigarette",
+   "members": [
+    {
+     "id": "378502a5-7daa-412c-9607-ab5234c7d2be",
+     "chain": "kam",
+     "raw": "ЦИГАРА ЕЛЕКТРОНСКА ТЕРЕА ЈЕЛОУ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "4af4c118-fa16-4d79-b440-ee0f6fe6e9b0",
+     "chain": "kipper",
+     "raw": "ТЕРЕА САМЕР ВЕЈВ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "b71207f4-1403-4211-8c73-0bacd8313a38",
+     "chain": "ramstore",
+     "raw": "ТЕРЕА ЈЕЛОУ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "c4d32a86-60ee-4f40-90f2-677bbf9088b8",
+     "chain": "spar",
+     "raw": "CIGARI TEREA SAMER VEJV",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "ddb00450-62a4-42e2-ac7c-4751a2736430",
+     "chain": "vero",
+     "raw": "ПРОИЗВОД ОД НЕСОГОРЛИВ ТУТУН ТЕРЕА ЖОЛТ",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "44a977af-96ab-474d-b988-7efff67bb66b",
+     "chain": "zito",
+     "raw": "ТЕРЕА САМЕР ВЕЈВ",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "Terea Yellow (KAM, Ramstore, Vero) with Summer Wave (Kipper, Spar, Zito)",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "56573502-5b4f-4e9a-bbe0-1eb4de7b6f8f",
+   "name": "Висока Метла Со Лопатка 79цм | Long Handle Broom With Dustpan 79cm",
+   "members": [
+    {
+     "id": "a20182ef-6807-4e29-bf73-386d0429a931",
+     "chain": "ramstore",
+     "raw": "ВИСОКА МЕТЛА СО ЛОПАТКА 79ЦМ 085",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "06f88fe8-21cd-425c-9794-de22061cd013",
+     "chain": "zito",
+     "raw": "ЛОПАТА ЗА ОТПАД СО МЕТЛА ВИСОКА РАЧКА",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "unsure",
+     "note": "Zito's broom has no size",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "5b624459-e9cd-41ba-a3c1-58da9b65002f",
+   "name": "ЈАКОБС Капучино Милка 15.8гр | JACOBS Cappuccino Milka 15.8g",
+   "members": [
+    {
+     "id": "1552f1af-a6c9-4553-aaa5-bc2fc76a1a48",
+     "chain": "ramstore",
+     "raw": "ЈАКОБС КАПУЧИНО МИЛКА 15.8ГР",
+     "size": "15.8g",
+     "pack": 1
+    },
+    {
+     "id": "922f4e7d-ab71-45d6-abc9-9f561fd2dba6",
+     "chain": "spar",
+     "raw": "KAPUЧINO JAKOBS MILKA 15.8GR SPECIJAL",
+     "size": "15.8g",
+     "pack": 1
+    },
+    {
+     "id": "29a8e278-b41c-4954-bdb1-3336676513ab",
+     "chain": "vero",
+     "raw": "КАФЕ ЈАКОБС КАПУЧИНО МИЛКА 15.8ГР",
+     "size": "15.8g",
+     "pack": 1
+    },
+    {
+     "id": "f94d0cc7-5bf3-4f74-b21f-d3194f1c9e30",
+     "chain": "zito",
+     "raw": "КАПУЧИНО ЈАКОБС 15.8гр МИЛКА",
+     "size": "15.8g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "71a07afb-aea7-428b-8440-61f9f34a6eb2",
+   "name": "СИРМА Чоко Колачи Со Овошен Крем | SIRMA Choco Cookies With Fruit Cream",
+   "members": [
+    {
+     "id": "fa9c2a5a-1aae-4f3a-821a-d0ac1e2ed791",
+     "chain": "dim",
+     "raw": "СИРМА ЧОКО КОЛАЧИ СО ОВОШЕН КРЕМ 240ГР.",
+     "size": "240g",
+     "pack": 1
+    },
+    {
+     "id": "942169a3-0ed8-46de-b6c0-53e1a7e66980",
+     "chain": "zurmarket",
+     "raw": "СИРМА ЧОКО КОЛАЧИ СО ОВОШЕН КРЕМ 240ГР.",
+     "size": "240g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "bf0daae2-93c1-45f0-94cc-c9e4ca743177",
+   "name": "ХАРИБО Кисело Златно Мече | HARIBO Sour Goldbears",
+   "members": [
+    {
+     "id": "02de2dfa-82a4-4c22-b7ac-722a223770f5",
+     "chain": "montenegro",
+     "raw": "ХАРИБО ЗЛАТНО МЕЧЕ КИСЕЛО 100ГР.",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "31d3b532-8345-4f39-a357-d636eea1e626",
+     "chain": "ramstore",
+     "raw": "ХАРИБО КИСЕЛО ЗЛАТНО МЕЧЕ 100 ГР",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "6a5c9e49-4b65-445e-b653-3d7b291041b1",
+     "chain": "vero",
+     "raw": "БОНБОНИ ХАРИБО КИСЕЛО ЗЛАТНО МЕЧЕ 100ГР",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "48c412b1-3954-4c6c-bcf9-3426e1134c72",
+     "chain": "zito",
+     "raw": "БОНБОНИ ХАРИБО 100гр КИСЕЛО ЗЛАТНО МЕЧЕ",
+     "size": "100g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "b8605841-dc5d-4324-8578-15e7b98ce2cb",
+   "name": "ГОРСКА Негазирана Вода 6л | GORSKA Still Water 6l",
+   "members": [
+    {
+     "id": "6b89f9c3-0c83-408d-8e39-f97d2dae372e",
+     "chain": "montenegro",
+     "raw": "ГОРСКА НЕГАЗИРАНА 6 Л.",
+     "size": "6000ml",
+     "pack": 1
+    },
+    {
+     "id": "123d0a4e-7e60-4e48-9070-6c35afd857ec",
+     "chain": "ramstore",
+     "raw": "ГОРСКА 6Л",
+     "size": "6000ml",
+     "pack": 1
+    },
+    {
+     "id": "2586d0ec-c219-421b-8f68-d0915b784b35",
+     "chain": "spar",
+     "raw": "GORSKA VODA NEGAZIRANA 6L",
+     "size": "6000ml",
+     "pack": 1
+    },
+    {
+     "id": "819763f9-7e64-43e8-a2ce-42fe52f5c2bc",
+     "chain": "stokomak",
+     "raw": "ГОРСКА ВОДА НЕГАЗИРАНА 6Л.",
+     "size": "6000ml",
+     "pack": 1
+    },
+    {
+     "id": "ddfbaf96-6a45-42df-a1a0-c03fd05ec058",
+     "chain": "vero",
+     "raw": "ВОДА ГОРСКА НЕГАЗИРАНА 6Л",
+     "size": "6000ml",
+     "pack": 1
+    },
+    {
+     "id": "778736e7-cdaa-48a9-8094-f516d6c7e177",
+     "chain": "zito",
+     "raw": "ВОДА ГОРСКА 6л НЕГАЗИРАНА",
+     "size": "6000ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "b739e6cb-33c8-4841-83d4-44a2e3144e75",
+   "name": "МЕТРО Риба Ослиќ 800г | METRO Hake 800g",
+   "members": [
+    {
+     "id": "627cf0fb-f143-4f97-8edc-601817dfe7ce",
+     "chain": "kipper",
+     "raw": "МЕТРО РИБА ОСЛИЌ 800г",
+     "size": "800g",
+     "pack": 1
+    },
+    {
+     "id": "fa5561df-4bc1-40c1-8a6f-925c9f611d79",
+     "chain": "zito",
+     "raw": "РИБА ОСЛИЧ МЕТРО 800гр",
+     "size": "800g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "2d6990d6-e58c-49fb-b76b-9b8a2b4f7928",
+   "name": "ЦЕКИН Пилешки Крилца кг | CEKIN Chicken Wings kg",
+   "members": [
+    {
+     "id": "ea21f2c4-b6ea-4d2a-a482-e1d396773ff9",
+     "chain": "ramstore",
+     "raw": "ЦЕКИН ПИЛЕШКИ КРИЛЦА КГ",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "feab956e-7f8e-470d-be56-cce8c583f195",
+     "chain": "spar",
+     "raw": "PILEШKI KRILCA CEKIN MAP REFUS SVEЖO",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "f277bd52-3056-4030-b0d7-b7191786135a",
+     "chain": "vero",
+     "raw": "КРИЛЦА ЦЕКИН СВЕЖИ РЕФУС КГ",
+     "size": "1000g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "484f7e28-3228-482a-bf86-a9cf307cee0c",
+   "name": "МАКС Сендвич И Грил Тостер GTM 7IS | MAX Sandwich And Grill Toaster GTM 7IS",
+   "members": [
+    {
+     "id": "368fc2fd-dc98-4fa7-83b5-db6a58bcbfd6",
+     "chain": "ramstore",
+     "raw": "МАКС ТОСТЕР СЕНДВИЧ И ГРИЛ GTM 7IS",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "12083dd6-671c-4e5c-81ea-d678e5270c07",
+     "chain": "vero",
+     "raw": "ТОСТЕР СЕНДВИЧ И ГРИЛ МАX GTM 7IS",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "3a3b5c8d-f003-4629-9ca2-5438641a992e",
+   "name": "ПАМПЕРС Пелени Пентс 7 | PAMPERS Pants 7",
+   "members": [
+    {
+     "id": "45bc2b38-5ee6-456b-899b-2a9544081b6e",
+     "chain": "montenegro",
+     "raw": "ПАМПЕРС ПАНТС С4 (52)",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "37ec03b6-9095-4c4d-a7bd-2fe11799cb8a",
+     "chain": "ramstore",
+     "raw": "ПАМПЕРС ГАЌИЧКИ С7 ГП 42",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "295fde21-5906-47db-8bfe-e6681386cf5a",
+     "chain": "zegin",
+     "raw": "PAM.7/27 PREMIUM PANTS VP (*ST1)",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "a75891d9-8be9-4770-a6fc-a0f6328e47b1",
+     "chain": "zito",
+     "raw": "ПЕЛЕНИ ПАМПЕРС ПЕНТС ГП7 (42)",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "Pampers size 7 x42 with size 4 x52 (Montenegro) and 7 x27 (Zegin)",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "3a051b1f-e3d6-4e7b-9939-2de988cc7516",
+   "name": "МАРЛБОРО Тач ХЛ 100С | MARLBORO Touch XL 100s",
+   "members": [
+    {
+     "id": "dcc61c69-853f-4edf-9bdb-14121dba8197",
+     "chain": "dim",
+     "raw": "МАРЛБОРО ТАЧ ХЛ 100С",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "b8e6531a-bc74-4b3f-be7a-9d76bdfc34cb",
+     "chain": "zito",
+     "raw": "ЦИГАРИ МАРЛБОРО ТАЧ ХЛ 100РЦБ 20",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "80852e1d-2008-4529-8d2c-2e21ad2e7444",
+     "chain": "zurmarket",
+     "raw": "МАРЛБОРО ТАЧ ХЛ 100С",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "a01f2383-f40a-4f85-9e6a-850c9fe251e2",
+   "name": "ВЦ НЕТ Кристал Гел Пинк Флауерс 750мл | WC NET Crystal Gel Pink Flowers 750ml",
+   "members": [
+    {
+     "id": "65ec84fd-8a2d-49fb-8e08-a38f75195083",
+     "chain": "vero",
+     "raw": "ВЦ НЕТ ГЕЛ КРИСТАЛ ПИНК ФЛАВЕРС 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "c67de7b8-378d-4a49-85d5-39076fabcb8e",
+     "chain": "zito",
+     "raw": "ВЦ НЕТ КРИСТАЛ ГЕЛ ПИНК ФЛАВЕРС 750мл",
+     "size": "750ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "85df861e-899d-4b95-b3bf-e8f48cbd7e33",
+   "name": "НЕСКВИК Инстант Напиток Какао 200г | NESQUIK Cocoa 200g",
+   "members": [
+    {
+     "id": "13babfd0-a042-484f-80a5-9ed666e7dcbd",
+     "chain": "dim",
+     "raw": "НЕСКВИК ИНСТАНТ КАКАО 200ГР",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "fe96eef9-4fa8-49e6-98e1-55f7e4071029",
+     "chain": "kipper",
+     "raw": "НЕСКВИК ИНСТАНТ КАКАО 200г",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "2bae135f-6cf6-44ab-aa5a-2eeffacbaeb8",
+     "chain": "montenegro",
+     "raw": "НЕСКВИК КЕСА КАКАО 200 ГР",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "e5409967-365a-407b-8b3c-3fc920001b2d",
+     "chain": "ramstore",
+     "raw": "НЕСКВИК 200 ГР",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "edc666c5-6c6b-4828-af82-d79236c2a4b1",
+     "chain": "spar",
+     "raw": "NESKVIK 200GR KESE",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "8098e48b-9ebd-42da-b350-f8f05a5acc8a",
+     "chain": "stokomak",
+     "raw": "НЕСКВИК ИНСТ.КАКАО ВО ПРАВ ПЛУС 200гр.",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "5e74df5b-5167-4e97-98c0-65ebe1871354",
+     "chain": "vero",
+     "raw": "ИНСТАНТ НАПИТОК НЕСКВИК 200Г КЕСА",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "e34626d4-c6f1-4691-a6a3-5206bb1e99c2",
+     "chain": "zito",
+     "raw": "НЕСКВИК 200гр",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "10a3e067-5c51-4081-9467-45d9c954a8f5",
+     "chain": "zurmarket",
+     "raw": "НЕСКВИК ИНСТАНТ КАКАО 200ГР",
+     "size": "200g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "41db4d81-c8ea-4665-a331-9239b5e9ba3b",
+   "name": "ПРОНТО За Чистење Дрвени Подови Пулито 750мл | PRONTO Wooden Floor Cleaner Pulito 750ml",
+   "members": [
+    {
+     "id": "92237121-eafe-4211-afbf-7742d8a34e7e",
+     "chain": "dm_mk",
+     "raw": "ПРОНТО ЗА ЧИСТЕЊЕ ДРВЕНИ ПОВРШИНИ ЛЕГНО ПУЛИТО 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "ae5d083a-e1ec-43c1-afac-a44fc236f367",
+     "chain": "montenegro",
+     "raw": "ПРОНТО ЗА ДРВО ЛЕНОПУЛИТО 5ВО1 750 МЛ.",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "07d4223a-72d5-48fe-b31b-57536482b361",
+     "chain": "ramstore",
+     "raw": "ПРОНТО ЗА ЧИСТЕЊЕ НА ДРВЕНИ ПОДОВИ ПУЛИТО 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "56181d75-ed1a-4f56-ac1d-eef1a598acfb",
+     "chain": "spar",
+     "raw": "PRONTO ZA DRVENI POVRШINI 750ML 5vo1",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "34356c96-d660-4b1d-ba71-b88556a63acc",
+     "chain": "vero",
+     "raw": "СРЕДСТВО ПРОНТО ЗА ПОД ЛЕЊО ПУЛИТО 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "b9be9ed0-1101-4e24-af9a-1e1aba79630a",
+   "name": "КВИКИ Подравка Соленки 50г | KVIKI Podravka Crackers 50g",
+   "members": [
+    {
+     "id": "dd662543-2bc2-4962-83a8-b77ae52aff6f",
+     "chain": "ramstore",
+     "raw": "КВИКИ СТАПЧИЊА 50ГР",
+     "size": "50g",
+     "pack": 1
+    },
+    {
+     "id": "1d4cc130-464d-48ff-a628-3bbafac91ba3",
+     "chain": "spar",
+     "raw": "STAPЧIWA SOLENI 50G KVIKI",
+     "size": "50g",
+     "pack": 1
+    },
+    {
+     "id": "8900a512-2c79-466f-b715-ad5441b397e3",
+     "chain": "vero",
+     "raw": "СОЛЕНКИ КВИКИ 50Г ПОДРАВКА",
+     "size": "50g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "c1cd1000-4026-4d4f-ba80-12d115fe04bf",
+   "name": "ПЕРУТНИНА ПТУЈ Медаљони Со Кашкавал 500г | PERUTNINA PTUJ Chicken Medallions With Cheese 500g",
+   "members": [
+    {
+     "id": "5695907a-46c2-4a7d-b624-0f989df6789e",
+     "chain": "dim",
+     "raw": "МЕДАЉОНИ ПИЛЕШКИ СО КАШКАВАЛ 500Г",
+     "size": "500g",
+     "pack": 1
+    },
+    {
+     "id": "cfd55a1c-7499-407d-923b-53ca923998c9",
+     "chain": "zurmarket",
+     "raw": "ПТУЈ МЕДАЉОНИ СО КАШКАВАЛ 500Г КЕСА",
+     "size": "500g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "438f6c13-1aa5-41e8-9c0b-280e571716cf",
+   "name": "МАЛТЕКС 460гр | MALTEX 460g",
+   "members": [
+    {
+     "id": "3e79b8f8-24ea-4c8f-ac2a-ef883193dc8b",
+     "chain": "montenegro",
+     "raw": "МАЛТЕКС 460 ГР.",
+     "size": "460g",
+     "pack": 1
+    },
+    {
+     "id": "e6182344-abbe-4dd5-935e-f0f99a231f86",
+     "chain": "spar",
+     "raw": "MALTEKS 460GR VITALIA",
+     "size": "460g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "9ea4e2cd-4c4e-4294-a94f-0421fda99581",
+   "name": "ДОМЕСТОС Пена За Чистење Тоалет Со Белило 435мл | DOMESTOS Toilet Cleaning Foam With Bleach 435ml",
+   "members": [
+    {
+     "id": "6ea62219-8f01-479e-b924-10fa99abb1a2",
+     "chain": "montenegro",
+     "raw": "ДОМЕСТОС СПРЕЈ ПЕНА БЛИЧ 435 МЛ.",
+     "size": "435ml",
+     "pack": 1
+    },
+    {
+     "id": "8859faf7-c201-46bf-bc86-39b38c2b5e0d",
+     "chain": "ramstore",
+     "raw": "ДОМЕСТОС СПРЕЈ ПЕНА БЕЛИЛО 435МЛ",
+     "size": "435ml",
+     "pack": 1
+    },
+    {
+     "id": "3c99b77d-46b8-431f-807e-e0a799cdeff7",
+     "chain": "vero",
+     "raw": "ПЕНА ДОМЕСТОС ЗА ЧИСТЕЊЕ ТОАЛЕТ СО БЕЛИЛО 435МЛ",
+     "size": "435ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "6a967416-7def-4789-9b75-beff683a8775",
+   "name": "ПИТСО Пуканки Путер 100 гр. | PITSO Butter Popcorn 100g",
+   "members": [
+    {
+     "id": "ff1c1d03-4e74-4b43-ba3b-fd33f11ae405",
+     "chain": "montenegro",
+     "raw": "ПУКАНКИ ПУТЕР 100 ГР. ПИТСО",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "6a201401-2f7f-4935-98da-c563f8ff8af8",
+     "chain": "ramstore",
+     "raw": "ПИСТО ПУКАНКИ ПУТЕР 100ГР",
+     "size": "100g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "0b45ee90-b6d8-434d-8655-c407a8d76498",
+   "name": "Б.У. Би Ју Абсолут Сет | B.U. BE YOU Absolute Set",
+   "members": [
+    {
+     "id": "ac0cc795-c23c-476d-a85c-3da209989a49",
+     "chain": "spar",
+     "raw": "SET BIJU APSOLUT  GEL ZA TUШ+DEO-20",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "b481c779-429a-4ec5-a842-574a07eaa3f2",
+     "chain": "zito",
+     "raw": "СЕТ БИ ЈУ АБСОЛУТ 50+ДЕО+НЕСЕСЕР",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "Spar gel+deo set vs Zito 50+deo+necessaire: different sets",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "2f8eb491-f156-47a6-a312-e060ea91fb36",
+   "name": "Пластични Штипки 18 Парчиња | Plastic Clips 18 pcs",
+   "members": [
+    {
+     "id": "ac2d1a8f-eba9-4673-8b76-8c0580545193",
+     "chain": "ramstore",
+     "raw": "СЕТ ПЛАСТИЧНИ ШТИПКИ 18/1 9013-18",
+     "size": "18count",
+     "pack": 1
+    },
+    {
+     "id": "d769f3bd-1a38-42db-a8e4-a9324f3ee732",
+     "chain": "vero",
+     "raw": "ШТИПКИ ПВЦ ЗА ОБЛЕКА 18пар",
+     "size": "18count",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "unsure",
+     "note": "two clip products, maybe one",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "fa60c4dd-67e9-4f71-b4b8-6650ac2c096b",
+   "name": "ПЕРУТНИНА ПТУЈ Птујска Пилешка Салама 800г | PERUTNINA PTUJ Chicken Salami 800g",
+   "members": [
+    {
+     "id": "262dfd69-74e5-4e9d-a87b-056998680cbd",
+     "chain": "montenegro",
+     "raw": "ПТУЈСКА ПОСЕБНА ПЕРУТНИНА 800 ГР.",
+     "size": "800g",
+     "pack": 1
+    },
+    {
+     "id": "7601e491-259a-4662-9e3a-2ad54ad6ad83",
+     "chain": "ramstore",
+     "raw": "ПЕРУТНИНА ПТУЈСКА ПИЛЕШКА САЛАМА 800Г",
+     "size": "800g",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "unsure",
+     "note": "Ptujska Posebna vs Ptujska chicken salami",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "636e8ffe-b9ea-4420-ba2e-6973645406d6",
+   "name": "ЛИДЕРА Прашок За Депилација 200г | LIDERA Depilatory Powder 200g",
+   "members": [
+    {
+     "id": "b310ebe4-022a-4a69-b300-633b8d87e0a2",
+     "chain": "dm_mk",
+     "raw": "ЛИДЕРА ПРАШОК ЗА ДЕПИЛАЦИЈА 200Г",
+     "size": "200g",
+     "pack": 1
+    },
+    {
+     "id": "0a0dfff6-e231-4d45-9099-6992e878c401",
+     "chain": "zegin",
+     "raw": "LIDERA depilaciski prasok 200 gr. (ILIR)",
+     "size": "200g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "b0207cee-3ff8-49a9-a69d-9bd51b919064",
+   "name": "БРЕФ ВЦ Освежувач Актив Пине Дуопак | BREF Power Active Pine Dual Pack",
+   "members": [
+    {
+     "id": "4aa83e91-4581-4abc-967a-c8169b411881",
+     "chain": "montenegro",
+     "raw": "БРЕФ ПАУЕР АКТИФ ПИНЕ ДУО ПАК",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "02756dd2-6e02-4824-a469-45e69fc42062",
+     "chain": "ramstore",
+     "raw": "БРЕФ ПОВЕР АКТИВЕ ПИНЕ ДУОПАК",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "f6845a01-7adf-45f4-a772-2a4e1bb1d4b2",
+     "chain": "spar",
+     "raw": "BREF PAUER AKTIV DUO PINE",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "5ae0db30-36ec-4a82-8992-ffc029b5c976",
+     "chain": "vero",
+     "raw": "ВЦ ОСВЕЖУВАЧ БРЕФ АКТИВ ПИНЕ ДУОПАК",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "9a4c5d6f-d00f-469a-81d7-409486274333",
+   "name": "ГЕНЕРАЛ ФРЕШ ВЦ Стик Океан 40г | GENERAL FRESH WC Stick Ocean 40g",
+   "members": [
+    {
+     "id": "d6e0289a-7c03-48d3-95b5-de27179b9ef2",
+     "chain": "ramstore",
+     "raw": "ГЕН.ФРЕШ БЛУ ЗА КАЗАНЧЕ 40Г+ВЦ СТИК ОКЕАН",
+     "size": "40g",
+     "pack": 1
+    },
+    {
+     "id": "67ba3051-fb2b-4c6c-9a47-61712bc6a20b",
+     "chain": "spar",
+     "raw": "DEO STIK ZA VC 40GR GENERAL FREШ OKEAN",
+     "size": "40g",
+     "pack": 1
+    },
+    {
+     "id": "703212e6-8155-4a14-b82a-ba37c63b12a0",
+     "chain": "vero",
+     "raw": "ВЦ СТИК ГЕНЕРАЛ ОКЕАН 40Г",
+     "size": "40g",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "Ramstore's cistern blue + stick combo with a single stick",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "3225b4f3-2573-47bd-a359-bc104c9c91e8",
+   "name": "РЕКСОНА Део Шовер Клин | REXONA Deo Shower Clean",
+   "members": [
+    {
+     "id": "a511b5f1-f09a-4b14-8e59-743dca12efd0",
+     "chain": "dim",
+     "raw": "РЕКСОНА ДЕО ШОВЕР КЛИН 150МЛ",
+     "size": "150ml",
+     "pack": 1
+    },
+    {
+     "id": "4128e724-7ccc-4c6d-bec4-0276b858801c",
+     "chain": "zurmarket",
+     "raw": "РЕКСОНА ДЕО ШОВЕР КЛИН 150МЛ",
+     "size": "150ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "29d22dc0-7486-4158-9438-b2c653720722",
+   "name": "ЧЕЗА Орев 150гр | ČEZA Walnut 150g",
+   "members": [
+    {
+     "id": "3bb883c8-e969-4719-9ad3-2cb7862d4e97",
+     "chain": "ramstore",
+     "raw": "ЧЕЗА ОРЕВ 150 ГР",
+     "size": "150g",
+     "pack": 1
+    },
+    {
+     "id": "a1e64903-5d3a-4b52-b013-a8380ff06d50",
+     "chain": "spar",
+     "raw": "OREVI 150GR ЧEZA",
+     "size": "150g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "62784690-fb21-47b4-b223-b720b9eddf85",
+   "name": "БАРОН ДЕ РИВЕРО Бело Вино 750мл | BARON DE RIVERO White Wine 750ml",
+   "members": [
+    {
+     "id": "94b086d9-61f6-4f44-8891-ad6e93fbedbe",
+     "chain": "dim",
+     "raw": "БАРОН ДЕ РИВЕРО БЕЛО ВИНО 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "01920d4a-4571-404e-85cc-dd9fb1a92493",
+     "chain": "zurmarket",
+     "raw": "БАРОН ДЕ РИВЕРО БЕЛО ВИНО 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "09e1410c-b1dd-446f-817a-0bea81f39893",
+   "name": "ОРЕО Сладолед 100мл | OREO Ice Cream 100ml",
+   "members": [
+    {
+     "id": "dc053fb3-8f1a-4b1c-ad6c-a939dd5d9bcf",
+     "chain": "ramstore",
+     "raw": "ОРЕО СЛАДОЛЕД КОРНЕТ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "c075caff-7eeb-4751-978b-aae9e02010b4",
+     "chain": "spar",
+     "raw": "SLADOLED OREO 100ML KORNET",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "db86f300-6fa2-4e3c-a6ba-1fafb2edc86b",
+     "chain": "vero",
+     "raw": "СЛАДОЛЕД ОРЕО 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "e7c1da49-d573-4c3b-8da9-b454e8bb2f77",
+     "chain": "zito",
+     "raw": "СЛАДОЛЕД ОРЕО КОРНЕТ 100мл",
+     "size": "100ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "97939892-c073-4fe7-bafa-4b53c24a3fda",
+   "name": "ДОН ДОН Сомun Тркалезен | DON DON Round Somun",
+   "members": [
+    {
+     "id": "70ca381e-ef6f-4462-8fd0-f3dd7d1680f0",
+     "chain": "spar",
+     "raw": "SOMUN TRKALEZEN 160GR DON DON",
+     "size": "160g",
+     "pack": 1
+    },
+    {
+     "id": "5ed24cc6-4cb7-4d1f-af9a-518def5f0bc6",
+     "chain": "zito",
+     "raw": "СОМУН ТРКАЛЕЗЕН 160гр",
+     "size": "160g",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "name",
+     "verdict": "wrong",
+     "note": "mixed script 'Сомun'",
+     "expected": "ДОН ДОН Сомун Тркалезен 160г"
+    }
+   ]
+  },
+  {
+   "gold_id": "90a499b3-be70-4626-9643-653aee27bd7e",
+   "name": "КАРОТЕН Крем За Сончање За Лице ЦЦ СПФ50 50мл | CARROTEN Sun Cream For Face CC SPF50 50ml",
+   "members": [
+    {
+     "id": "e9eb1b29-b9b0-41dc-b828-b16dbf900135",
+     "chain": "montenegro",
+     "raw": "КАРОТЕН ЦЦ КРЕМА ЗА ЛИЦЕ  Ф50  50 МЛ.",
+     "size": "50ml",
+     "pack": 1
+    },
+    {
+     "id": "c683eb47-fe8d-4fcd-ac5b-cb7f06654050",
+     "chain": "vero",
+     "raw": "КРЕМ ЗА СОНЧАЊЕ КАРОТЕН ЗА ЛИЦЕ ЦЦ СПФ50 50МЛ",
+     "size": "50ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "15b231eb-2bc9-48f6-948d-1f1982604406",
+   "name": "НИВЕА Мен Сензитив Рекавери Балзам За После Бричење 100мл | NIVEA Men Sensitive Recovery After Shave Balm 100ml",
+   "members": [
+    {
+     "id": "d1d0edbe-2eca-4030-aab6-dc3dc1d44c60",
+     "chain": "dm_mk",
+     "raw": "НИВЕА МЕН БАЛСАМ ПОСЛЕ БРИЧЕЊЕ СЕНЗИТИВ РЕКАВЕРИ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "9967feac-1e17-4c41-a76e-c83651a447a6",
+     "chain": "montenegro",
+     "raw": "НИВЕА  АФТЕР ШЕЈВ РЕКОВЕРИ 100 МЛ. 88563",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "1a99e1ee-24cd-4072-a3b0-988792d5ce7d",
+     "chain": "ramstore",
+     "raw": "НИВЕА БАЛСАМ ЗА ПОСЛЕ БРИЧЕЊЕ СЕНЗ.РЕКОВЕРИ 100МЛ",
+     "size": "100ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "7d317d15-3fca-4301-801b-c659a9bcd83f",
+   "name": "СЈОС Боја За Коса Ултра Платинеста Плава 10-55 | SYOSS Hair Color Ultra Platinum Blonde 10-55",
+   "members": [
+    {
+     "id": "61004b83-780e-4fe2-b70f-b5607eea1e25",
+     "chain": "ramstore",
+     "raw": "СИОСС 10-55 УЛТРА ПЛАТИНЕСТА РУСА",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "fae58bc6-7bc2-46e5-92d6-f9363a93db8b",
+     "chain": "vero",
+     "raw": "БОЈА САЈОС ЗА КОСА УЛТРА ПЛАТИНЕСТА ПЛАВА 10-55",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "da8d3462-dc4d-4107-885b-d2a670342766",
+   "name": "ДОМЕСТОС Пена За Чистење Тоалет Артик Фреш 435мл | DOMESTOS Toilet Cleaning Foam Arctic Fresh 435ml",
+   "members": [
+    {
+     "id": "94375692-e67b-45af-9c23-e90fa9ae130c",
+     "chain": "montenegro",
+     "raw": "ДОМЕСТОС СПРЕЈ ПЕНА АРТИК 435МЛ",
+     "size": "435ml",
+     "pack": 1
+    },
+    {
+     "id": "0652e534-39ed-4741-a6d9-9d30cb964828",
+     "chain": "ramstore",
+     "raw": "ДОМЕСТОС СПРЕЈ ПЕНА АРКТИК ФРЕШ 435МЛ",
+     "size": "435ml",
+     "pack": 1
+    },
+    {
+     "id": "988596db-1157-4579-bc77-3884140da779",
+     "chain": "spar",
+     "raw": "DOMESTOS SPREJ PENA ARCTIC FRESH 435ML",
+     "size": "435ml",
+     "pack": 1
+    },
+    {
+     "id": "9cc0860a-6493-4cd8-aa9c-85eb4030a799",
+     "chain": "vero",
+     "raw": "ПЕНА ДОМЕСТОС ЗА ЧИСТЕЊЕ ТОАЛЕТ АРТИК ФРЕШ 435МЛ",
+     "size": "435ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "4c513a8a-1768-4820-9e76-3c473c727c7f",
+   "name": "Санавит Мултивитамин Шумливи Таблети 20/1 | Sanavit Multivitamin Effervescent Tablets 20/1",
+   "members": [
+    {
+     "id": "8dbc2572-fa6d-4884-80b8-37cfb79a7287",
+     "chain": "stokomak",
+     "raw": "МУЛТИВИТАМИН ШУМЛИВИ ТАБЛЕТИ 20/1",
+     "size": "20count",
+     "pack": 1
+    },
+    {
+     "id": "8c3ad992-e0ee-467d-a703-0676e3b61132",
+     "chain": "zegin",
+     "raw": "MULTIVITAMIN sum. tbl. x 20 (FARV2)",
+     "size": "20count",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "name",
+     "verdict": "wrong",
+     "note": "Sanavit is in no member listing",
+     "expected": "Мултивитамин Шумливи Таблети 20ком"
+    }
+   ]
+  },
+  {
+   "gold_id": "c305442b-426e-4876-b6f3-2c064865c743",
+   "name": "Соларен Фенер | Solar Lantern",
+   "members": [
+    {
+     "id": "3884957e-831f-4389-8b8c-6847c252c91e",
+     "chain": "kam",
+     "raw": "ФЕНЕР СОЛАРЕН",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "ffc0f2a1-e460-4313-a1d3-45f32661d174",
+     "chain": "vero",
+     "raw": "FENER SOLAREN",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "452d2c14-443e-43e1-823d-0cab4926bd55",
+   "name": "ТУК Крекер Солени | TUK Tuc Crackers Salted",
+   "members": [
+    {
+     "id": "450de960-643f-4f45-b4dd-418d62b89b0c",
+     "chain": "dim",
+     "raw": "КРЕКЕР ТУК СОЛЕН 100Г",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "cf938e8e-b18e-4323-b392-9573dc8a4e0d",
+     "chain": "kam",
+     "raw": "КРЕКЕР ТУК 100Г СОЛЕН",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "00108ddc-cc9b-4b96-af89-94e6f9564a46",
+     "chain": "ramstore",
+     "raw": "ТУК КРЕКЕР СОЛЕНИ 100 ГР",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "e84eee56-286a-4ee8-998d-1db90e0737fc",
+     "chain": "vero",
+     "raw": "КРЕКЕРИ ТУК СОЛ 100Г МОНДЕЛЕЗ",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "7c774ed1-1549-428d-9503-8c9b2ffe59a0",
+     "chain": "zito",
+     "raw": "КРЕКЕР ТУК 100гр СОЛЕН",
+     "size": "100g",
+     "pack": 1
+    },
+    {
+     "id": "f91a92ad-ae27-4195-9a45-1ccedaae93f8",
+     "chain": "zurmarket",
+     "raw": "КРЕКЕР ТУК СОЛЕН 100Г",
+     "size": "100g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "ae20afd9-1df7-4397-821a-88262c5983bd",
+   "name": "ФРОСТЛИ Тесто За Пица 2x250г | FROSTLI Pizza Dough 2x250g",
+   "members": [
+    {
+     "id": "2db218df-fb10-4f1e-b3ca-fdc2781e2e2a",
+     "chain": "dim",
+     "raw": "ФРОСТИ ТЕСТО ЗА ПИЦА 2Х250Г",
+     "size": "250g",
+     "pack": 2
+    },
+    {
+     "id": "11bb7ebc-63c8-4c54-86fe-ebb802b9c32f",
+     "chain": "zurmarket",
+     "raw": "ФРОСТИ ТЕСТО ЗА ПИЦА 2Х250Г",
+     "size": "250g",
+     "pack": 2
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "81f0b985-8c3b-4e04-9330-777e37113a8c",
+   "name": "Ал Багет Пченкарен 300гр | Al Corn Baguette 300g",
+   "members": [
+    {
+     "id": "b9848712-6f43-4eb6-82b8-6d85fa483900",
+     "chain": "dim",
+     "raw": "БАГЕТ ПЧЕНКАРЕН 300ГР АЛ",
+     "size": "300g",
+     "pack": 1
+    },
+    {
+     "id": "ddc73dc1-ef7d-4cd4-86ab-1ae781d56f25",
+     "chain": "zurmarket",
+     "raw": "БАГЕТ ПЧЕНКАРЕН 300ГР АЛ",
+     "size": "300g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "c5e3a9ff-d8c5-40d6-9bff-6c33167e47c6",
+   "name": "ДЕТОЛ Течен Сапун Релакс 250мл | DETTOL Liquid Soap Relax 250ml",
+   "members": [
+    {
+     "id": "d0c6893c-73b4-4b16-ba08-9fd5567b1039",
+     "chain": "ramstore",
+     "raw": "ДЕТОЛ ТЕЧЕН САПУН РЕЛАКС 250 МЛ.",
+     "size": "250ml",
+     "pack": 1
+    },
+    {
+     "id": "c799d133-2eaa-45a1-871f-622cd061234f",
+     "chain": "vero",
+     "raw": "ТЕЧЕН САПУН ДЕТОЛ РЕЛАКС 250МЛ ПУМПА",
+     "size": "250ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "9f6f985a-385f-4cd5-8dfe-2790c7757452",
+   "name": "МОЕТ & ШАНДОН Шампањ Розе 0.75л | MOËT & CHANDON Rosé Champagne 0.75l",
+   "members": [
+    {
+     "id": "09314cdc-2d8a-4c02-806b-77cd488425ab",
+     "chain": "ramstore",
+     "raw": "МОЕТ РОЗЕ ИМПЕРИАЛ 0.75Л",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "e8b2d39a-34f5-487b-860e-36075d7a3ab1",
+     "chain": "vero",
+     "raw": "ШАМПАЊ МОЕТ ШАНДОН РОЗЕ 0.75Л",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "dbe501c9-86f6-4151-b793-2c0098e25986",
+     "chain": "zito",
+     "raw": "ШАМПАЊ МОЕТ&ШАНДОН 750мл РОЗЕ",
+     "size": "750ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "6a3b28cc-dfd0-4058-b0be-783b191c1f08",
+   "name": "НИВЕА Екстра Лак За Коса 250мл | NIVEA Extra Hair Spray 250ml",
+   "members": [
+    {
+     "id": "981450c8-1216-4ce5-9935-1037e995940b",
+     "chain": "ramstore",
+     "raw": "НИВЕА ЛАК ЗА КОСА ЕКСТРА ЈАК 250 МЛ.",
+     "size": "250ml",
+     "pack": 1
+    },
+    {
+     "id": "b632a56e-8f81-4772-83c5-e74ffc545329",
+     "chain": "spar",
+     "raw": "LAK ZA KOSA NIVEA 250ML EKSTRA STRONG",
+     "size": "250ml",
+     "pack": 1
+    },
+    {
+     "id": "1180e0f9-28d5-4041-bfc6-42b50a889bcb",
+     "chain": "vero",
+     "raw": "ЛАК НИВЕА ЕКСТРА 250МЛ",
+     "size": "250ml",
+     "pack": 1
+    },
+    {
+     "id": "bc588a2c-ea1c-4044-b57d-91fe8f4cf3ac",
+     "chain": "zegin",
+     "raw": "Nivea lak Extra Strong 250ml",
+     "size": "250ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "4efab0f6-2bf2-4e89-bc7b-2d377bd57038",
+   "name": "ФА Део Спреј Мистик Моментс 150 мл | FA Deo Spray Mystic Moments 150 ml",
+   "members": [
+    {
+     "id": "23f745ae-3f48-4b55-a3d5-f4a6b68f7057",
+     "chain": "montenegro",
+     "raw": "ФА ДЕО МИСТИК МОМЕНТС 150 МЛ.",
+     "size": "150ml",
+     "pack": 1
+    },
+    {
+     "id": "1982cede-d97f-4642-b8dc-3e95300cee5d",
+     "chain": "vero",
+     "raw": "ДЕО СПРЕЈ ФА МИСТИК МОМЕНТС 150МЛ",
+     "size": "150ml",
+     "pack": 1
+    },
+    {
+     "id": "8bc0f307-6296-4603-bfab-6ec4274da9d8",
+     "chain": "zito",
+     "raw": "ДЕО ФА 150мл МИСТИК МОМЕНТС",
+     "size": "150ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "052d29df-e56b-47f5-878b-7b8e7268b7ac",
+   "name": "ЏАМБО Чоко Житна Плочка 25гр | JUMBO Choco Cereal Bar 25g",
+   "members": [
+    {
+     "id": "250f857e-d1b9-4b32-938a-6639c33b094d",
+     "chain": "spar",
+     "raw": "ЖITNA PLOЧKA ЧOKO XAMBO 25 GR",
+     "size": "25g",
+     "pack": 1
+    },
+    {
+     "id": "f11c889f-74ff-4819-a4c6-d0f723150aca",
+     "chain": "vero",
+     "raw": "ПЛОЧКА ЧОКО ЏАМБО ЖИТНА 25ГР (СЕЗОНСКИ)",
+     "size": "25g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "5a49956e-2ebf-4108-8489-48ee3f13b7d8",
+   "name": "ВИВА Смути Од Јаболко, Јагода И Вишна 180мл | VIVA Smoothie Apple, Strawberry And Sour Cherry 180ml",
+   "members": [
+    {
+     "id": "5a0eb79b-76b9-4472-b6b9-4a499429ef74",
+     "chain": "kipper",
+     "raw": "ВИВА СМУТИ ЈАБ.ЈАГОДА И ВИШЊА 180мл",
+     "size": "180ml",
+     "pack": 1
+    },
+    {
+     "id": "5ab9c82e-9904-4f24-9151-02156f5f5628",
+     "chain": "montenegro",
+     "raw": "СМУТИ ЈАБОЛКО ЈАГОДА И ВИШНА 180МЛ ВИВА",
+     "size": "180ml",
+     "pack": 1
+    },
+    {
+     "id": "41039fd5-a70c-4bf8-9acb-3ce80880d265",
+     "chain": "ramstore",
+     "raw": "ВИВА СМУТИ ОД ЈАБОЛКА, ЈАГОДА И ВИШНА 180 МЛ",
+     "size": "180ml",
+     "pack": 1
+    },
+    {
+     "id": "4bee4926-2441-46c4-87e8-b8721bfcc6da",
+     "chain": "zito",
+     "raw": "СМУТИ ВИВА 180мл ЈАБОЛКО ЈАГОДА ВИШНА",
+     "size": "180ml",
+     "pack": 1
+    },
+    {
+     "id": "bf39c0ae-2aaf-48cf-b5f0-efc371364434",
+     "chain": "zurmarket",
+     "raw": "ВИВА СМУТИ ЈАБОКО+ЈАГОДА+ВИШНА 180МЛ",
+     "size": "180ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "8284107f-a949-437d-9a02-c59e0455fd73",
+   "name": "АЈАКС Спреј За Кујна 750мл | AJAX Kitchen Spray 750ml",
+   "members": [
+    {
+     "id": "7877b644-fa05-42b2-8c2b-60ce2c402c32",
+     "chain": "ramstore",
+     "raw": "АЈАКС СРЕД.ЗА ЧИСТ. НА КУЈНА ПУМПА ИЗИ РИНСЕ 750MЛ",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "8d931c4c-a001-4438-91d7-91655ca0c2d9",
+     "chain": "spar",
+     "raw": "AJAKS ZA KUJNA 750ML SO PUMPA",
+     "size": "750ml",
+     "pack": 1
+    },
+    {
+     "id": "15d744b3-d3b5-47a1-823f-bc03ea3f8be6",
+     "chain": "vero",
+     "raw": "СРЕДСТВО АЈАКС ЗА КУЈНА СПРЕЈ 750МЛ",
+     "size": "750ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "da308606-70aa-4d3c-8307-5b12f2faaac7",
+   "name": "ВЕСТ Црвен 20/1 | WEST Red 20/1",
+   "members": [
+    {
+     "id": "f201a41b-4e19-4b8a-9555-576f7c89e16c",
+     "chain": "dim",
+     "raw": "ВЕСТ РЕД 20/1 ЦИГАРИ",
+     "size": "20count",
+     "pack": 1
+    },
+    {
+     "id": "0db76a22-b3d4-4174-b987-169a6be53b3b",
+     "chain": "montenegro",
+     "raw": "ВЕСТ ЦРВЕН 20/1 **",
+     "size": "20count",
+     "pack": 1
+    },
+    {
+     "id": "4f6fe67a-10f3-44b1-857a-4905df7aa608",
+     "chain": "zurmarket",
+     "raw": "ВЕСТ РЕД 20/1 ЦИГАРИ",
+     "size": "20count",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "bc2642f3-4817-45bf-b011-31eff9188317",
+   "name": "КРИСТАЛ Маргарин Софт | KRISTAL Margarine Soft",
+   "members": [
+    {
+     "id": "59d28d18-81b4-47ac-a29d-cb6abc1c0a8b",
+     "chain": "kam",
+     "raw": "МАРГАРИН КРИСТАЛ СОФТ 480ГР",
+     "size": "480g",
+     "pack": 1
+    },
+    {
+     "id": "4ce4fb2b-61c7-40a4-b8eb-2a9b3ce1da02",
+     "chain": "montenegro",
+     "raw": "МАРГАРИН КРИСТАЛ СОФТ 480 ГР.",
+     "size": "480g",
+     "pack": 1
+    },
+    {
+     "id": "06475e64-d0c3-492b-94be-e48a376d8b46",
+     "chain": "ramstore",
+     "raw": "КРИСТАЛ МАРГАРИН СОФТ 480 ГР",
+     "size": "480g",
+     "pack": 1
+    },
+    {
+     "id": "50f4c9f1-d28d-4a28-8711-013cd7427864",
+     "chain": "spar",
+     "raw": "MARGARIN KRISTAL 480GR SOFT.",
+     "size": "480g",
+     "pack": 1
+    },
+    {
+     "id": "5dde4ca8-c4aa-463c-b9d6-cd34bd0b4314",
+     "chain": "stokomak",
+     "raw": "МАРГАРИН СОФТ 480гр. КРИСТАЛ",
+     "size": "480g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "631fec91-9133-45ae-98ab-f529d1c47119",
+   "name": "ОЛВЕЈС Платинум Ноќни Влошки 22/1 | ALWAYS Platinum Night Pads 22/1",
+   "members": [
+    {
+     "id": "155416b2-5fc0-44a8-939d-6df5d27da5b8",
+     "chain": "ramstore",
+     "raw": "ОЛВЕЈС ПЛАТИНУМ ВЛОШКИ НОЌНИ 22/1",
+     "size": "22count",
+     "pack": 1
+    },
+    {
+     "id": "23df8ec7-401f-4ffb-a3bb-6839e3dc02d3",
+     "chain": "spar",
+     "raw": "VLOШKI OLVEJS 22/1 PLATINUM NAJT KVATRO",
+     "size": "22count",
+     "pack": 1
+    },
+    {
+     "id": "c7bdba10-d19d-4c40-a5fe-b9e0f8579760",
+     "chain": "vero",
+     "raw": "ВЛОШКИ ОЛВЕЈС ПЛАТИНУМ НАЈТ КВАТРО 22/1",
+     "size": "22count",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "025cc1e2-8b03-4352-be92-0461a2f1f54b",
+   "name": "ЃОРГИЕВИ Деликатес Бела | GJORGIEVI White Delicatessen",
+   "members": [
+    {
+     "id": "7d0c1412-c2f6-41cd-94c2-5313c0a56c83",
+     "chain": "dim",
+     "raw": "ДЕЛИКАТЕС БЕЛА ВАКУУМ КГР ЃОРГИЕВИ",
+     "size": "1000g",
+     "pack": 1
+    },
+    {
+     "id": "9de09bca-ee97-47bf-b46e-3e4216bf32fc",
+     "chain": "zurmarket",
+     "raw": "ДЕЛИКАТЕС БЕЛА ВАКУУМ КГР ЃОРГИЕВИ",
+     "size": "1000g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "4a98bca3-f009-4403-96c8-2c1caadd48f1",
+   "name": "ЖИТО ЛУКС Полубел Сечен Леб 470гр | ŽITO LUKS Lux Polubel Secen Leb 470g",
+   "members": [
+    {
+     "id": "a6743db6-856a-4f04-8250-d9127b81ee2f",
+     "chain": "montenegro",
+     "raw": "ЛЕБ ПОЛУБЕЛ ХАРТИЈА Ж.ЛУКС 470Г",
+     "size": "470g",
+     "pack": 1
+    },
+    {
+     "id": "3a381783-ad85-44ac-9056-b4ac2304cd23",
+     "chain": "ramstore",
+     "raw": "ЖИТО ЛУКС ЛЕБ ПОЛУБЕЛ НА ПАРЧИЊА 470Г",
+     "size": "470g",
+     "pack": 1
+    },
+    {
+     "id": "db18cfd4-1b0f-405c-a9d6-f88e5d1658e4",
+     "chain": "spar",
+     "raw": "LEB ЖITO LUKS POLUBEL SECKAN 470GR",
+     "size": "470g",
+     "pack": 1
+    },
+    {
+     "id": "e01f713e-7fac-4d4a-9a71-0e76e08753e1",
+     "chain": "vero",
+     "raw": "ЛЕБ ЖИТО ЛУКС ПОЛУБЕЛ СЕЧЕН 470Г",
+     "size": "470g",
+     "pack": 1
+    },
+    {
+     "id": "b870b14b-9046-42ee-9b55-a78fe6636875",
+     "chain": "zito",
+     "raw": "ЛЕБ ЖИТО ЛУКС 470гр ПОЛУБЕЛ ХАРТИЈА",
+     "size": "470g",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "name_en",
+     "verdict": "wrong",
+     "note": "not translated",
+     "expected": "ŽITO LUKS Semi-White Sliced Bread 470g"
+    }
+   ]
+  },
+  {
+   "gold_id": "efd6b87e-5d7f-4e97-be46-424c65260b25",
+   "name": "ФЕРИ Детергент За Садови Калинка 1350мл | FAIRY Dishwashing Detergent Pomegranate 1350ml",
+   "members": [
+    {
+     "id": "2a2376f6-dd73-40d7-a3bb-550356e74fa4",
+     "chain": "montenegro",
+     "raw": "ФЕРИ 1.35 Л. КАЛИНКА&ЦРВЕН ПОРТОКАЛ",
+     "size": "1350ml",
+     "pack": 1
+    },
+    {
+     "id": "de00e27d-3804-4a1e-b681-346a19a2dfae",
+     "chain": "ramstore",
+     "raw": "ФЕРИ ТЕЧЕН ДЕТЕРГЕНТ ЗА САДОВИ КАЛИНКА 1.35Л",
+     "size": "1350ml",
+     "pack": 1
+    },
+    {
+     "id": "65cfe455-95c7-4503-8c1e-f34c39f06726",
+     "chain": "spar",
+     "raw": "FERI ZA SADOVI 1.35L POMEGRANATE",
+     "size": "1350ml",
+     "pack": 1
+    },
+    {
+     "id": "0dbec766-fb2b-4936-905d-5555a0fbc38f",
+     "chain": "vero",
+     "raw": "ДЕТЕРГЕНТ ФЕРИ ЗА САДОВИ КАЛИНКА 1350МЛ",
+     "size": "1350ml",
+     "pack": 1
+    },
+    {
+     "id": "e986ea53-1dfe-4010-b1e3-bb953be46f9c",
+     "chain": "zito",
+     "raw": "СРЕД ЗА САДОВИ ФЕРИ 1350мл КАЛИНКА",
+     "size": "1350ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "36a80e38-02f9-47d9-acf8-010d82fcdf36",
+   "name": "ДР. ЕТКЕР Гел Бои | DR. OETKER Gel Colors",
+   "members": [
+    {
+     "id": "0ab52c6a-bd67-4f7c-b67d-0a57918cafa5",
+     "chain": "dim",
+     "raw": "ДР ЕТКЕР ГЕЛ БОИ 4/1",
+     "size": "4count",
+     "pack": 1
+    },
+    {
+     "id": "425569ca-4247-4369-867b-13da101a392a",
+     "chain": "zurmarket",
+     "raw": "ДР ЕТКЕР ГЕЛ БОИ 4/1",
+     "size": "4count",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "9baa2e55-3900-46fc-861a-bd6356dc093b",
+   "name": "ХИП Органски Детски Флипс 30г | HIPP Organic Kids Flips 30g",
+   "members": [
+    {
+     "id": "d8785d4b-1c2b-4ad4-9705-99febdcccb42",
+     "chain": "dm_mk",
+     "raw": "ХИПП ДЕТСКИ ФЛИПС ОРГАНСКИ 30Г",
+     "size": "30g",
+     "pack": 1
+    },
+    {
+     "id": "6fd7d3d9-d15d-4f7b-b037-1378beda80e0",
+     "chain": "spar",
+     "raw": "DETSKI FLIPS 30GR HIP ORGANSKI",
+     "size": "30g",
+     "pack": 1
+    },
+    {
+     "id": "e9bccc68-0521-4cec-b010-bc6aa34323cd",
+     "chain": "zegin",
+     "raw": "HIP.3564-04 ORG.DETSKI FLIPS 30g.",
+     "size": "30g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "3e79ac2a-1cfd-4ed2-bf3f-6d8bf03ce1af",
+   "name": "ПОДРАВКА Пилешка Коцка 120г | PODRAVKA Chicken Bouillon Cube 120g",
+   "members": [
+    {
+     "id": "d8487d53-2324-4b1e-8f2a-5de651624b62",
+     "chain": "montenegro",
+     "raw": "КОКОШЈА КОЦКА 120 Г.ПОДРАВКА",
+     "size": "120g",
+     "pack": 1
+    },
+    {
+     "id": "422cd637-2819-40f9-a575-2464f0de3ac5",
+     "chain": "ramstore",
+     "raw": "ПОДРАВКА КОЦКА ПИЛЕШКА 120Г",
+     "size": "120g",
+     "pack": 1
+    },
+    {
+     "id": "5ad2605e-d2b2-431c-aa3e-3e185c715e90",
+     "chain": "vero",
+     "raw": "СУПА ПОДРАВКА КОКОШКИНА КОЦКА 120Г",
+     "size": "120g",
+     "pack": 1
+    },
+    {
+     "id": "02484b97-bd85-4c18-9f9a-0305b6c3f918",
+     "chain": "zurmarket",
+     "raw": "КОЦКА КОКОШКИНА ПОДРАВКА 120ГР",
+     "size": "120g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "cb079be4-0506-4729-8d0b-2fe47a66defc",
+   "name": "Штрафцигер 5х150мм | Screwdriver 5x150mm",
+   "members": [
+    {
+     "id": "2e759485-6b2d-4985-8027-c4dd1f334971",
+     "chain": "spar",
+     "raw": "ШTRAFCIGER 5*150 K.9751-50",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "03a30ab2-e932-4715-9628-31be95f2f678",
+     "chain": "zito",
+     "raw": "ШТРАФЦИГЕР 5*150мм 5081",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "f49cbc78-cda9-4113-a851-9df7c6cb67da",
+   "name": "ДАНАИ Хидроген 3% 100мл | DANAI Hydrogen Peroxide 3% 100ml",
+   "members": [
+    {
+     "id": "6ff0c3fc-f844-4570-a5d2-b8b571c50dc6",
+     "chain": "dim",
+     "raw": "ХИДРОГЕН 3% 100МЛ ДАНАИ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "8c838ea2-7a41-43d6-b642-0a35dd353629",
+     "chain": "zurmarket",
+     "raw": "ХИДРОГЕН 3% 100МЛ ДАНАИ",
+     "size": "100ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "720dcd52-47a0-4cf4-b371-e3ac886186ce",
+   "name": "БОНУКС Прашок За Перење Лаванда 1.17кг | BONUX Washing Powder Lavender 1.17kg",
+   "members": [
+    {
+     "id": "4ab82b40-fced-4a0f-b721-07ca614a4c74",
+     "chain": "montenegro",
+     "raw": "БОНУКС ПРАШОК ЗА ПЕРЕЊЕ ЛАВАНДА 1.17КГ",
+     "size": "1170g",
+     "pack": 1
+    },
+    {
+     "id": "a19e59e5-dc0a-4ce3-8d89-cac5e0838b2d",
+     "chain": "ramstore",
+     "raw": "БОНУКС ДЕТЕРГЕНТ КЕРИНГ ЛАВАНДА 1.170КГ.",
+     "size": "1170g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "27a60163-62c8-44ee-a96a-650e52f9c973",
+   "name": "ФА Део Рол Он Гардениа 50мл | FA Deo Roll-On Gardenia 50ml",
+   "members": [
+    {
+     "id": "0f4398d4-495b-46d5-8c6e-7109a8179aca",
+     "chain": "dm_mk",
+     "raw": "ФА ДЕО РОЛ ОН ГАРДЕНИА 50МЛ",
+     "size": "50ml",
+     "pack": 1
+    },
+    {
+     "id": "df03c221-0189-45ec-b5b7-a9a28de42c52",
+     "chain": "vero",
+     "raw": "ДЕО РОЛ ОН ФА ГАРДЕНИА ЗА ЖЕНИ 50МЛ",
+     "size": "50ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "904ace30-25c0-4c3a-9107-601a4dca72d7",
+   "name": "НЕКТАР ЛАЈФ Премиум Боровница 1л | Nectar Life Premium Blueberry 1l",
+   "members": [
+    {
+     "id": "b9cf6617-b970-446c-abac-367bfa9c99bb",
+     "chain": "montenegro",
+     "raw": "СОК БОРОВНИЦА ЛАЈФ 40% 1 Л.НЕКТАР",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "5b63ddbb-d869-4767-bc1c-6a14ff2a151c",
+     "chain": "ramstore",
+     "raw": "НЕКТАР ЛАЈФ ПРЕМИУМ БОРОВНИЦА 1Л.",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "7a2aa226-869f-42c7-820e-22c53e950d65",
+     "chain": "spar",
+     "raw": "SOK NEKTAR LAJF 1L BOROVNICA",
+     "size": "1000ml",
+     "pack": 1
+    },
+    {
+     "id": "172b3465-3771-464e-a2d8-c353902407d5",
+     "chain": "vero",
+     "raw": "НЕКТАР ЛАЈФ БОРОВНИЦА 40% 1Л",
+     "size": "1000ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "dc70a088-4b7e-46f0-a8aa-8c8d8f0a6a43",
+   "name": "Телешки Бут Без Коска | Veal Leg Boneless",
+   "members": [
+    {
+     "id": "fd0a8bd2-4a7b-4a13-889c-e536e884d990",
+     "chain": "spar",
+     "raw": "TELEШKI BUT KRATOK EUROMES PRIEM",
+     "size": null,
+     "pack": 1
+    },
+    {
+     "id": "d4bab5d2-f962-45d3-91e0-6f29ff8fbadf",
+     "chain": "vero",
+     "raw": "ТЕЛЕШКИ БУТ БЕЗ КОСКА",
+     "size": null,
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "short veal leg (Spar) vs boneless veal leg (Vero): different cuts",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "5e339dbb-020d-4bc9-a733-e81da49c16a7",
+   "name": "Киви Пакување 1 пар | Kiwi Package 1 pc",
+   "members": [
+    {
+     "id": "29e6b2c4-0f39-47c5-a8f0-03274bfecdb0",
+     "chain": "dim",
+     "raw": "КИВИ ПАКОВКА 1ПАР",
+     "size": "1count",
+     "pack": 1
+    },
+    {
+     "id": "3b9e19b2-4164-4d55-a7a3-6ce5167e7602",
+     "chain": "zurmarket",
+     "raw": "КИВИ ПАКОВКА 1ПАР",
+     "size": "1count",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "695bf238-7dca-4595-8337-86c7c078d01d",
+   "name": "ВИГОР Оригинал Водка 0.1л | VIGOR Original Vodka 0.1l",
+   "members": [
+    {
+     "id": "671a71b2-d8ab-472d-9b7f-96c9764e06da",
+     "chain": "dim",
+     "raw": "ВИГОР ВОДКА КЛАСИК 0.1Л 37.5%",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "e6adaa03-0171-43b6-a416-f6540b9a131c",
+     "chain": "montenegro",
+     "raw": "ВИГОР КЛАСИК 0.1 Л.",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "1884488e-812c-44c5-96b1-5d9174180951",
+     "chain": "ramstore",
+     "raw": "БАДЕЛ ВИГОР 0.1Л",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "bf24b2c6-c1e3-4ce0-8e04-35cff0e5315f",
+     "chain": "spar",
+     "raw": "VODKA 100ML VIGOR",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "7c8fcabf-e51a-4727-bf00-c231ededda9b",
+     "chain": "vero",
+     "raw": "ВОДКА ВИГОР ОРИГИНАЛ 0.1Л",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "5659871d-37d9-4020-8d10-fd6ddaeeb07b",
+     "chain": "zito",
+     "raw": "ВОДКА ВИГОР 100мл ОРИГИНАЛ",
+     "size": "100ml",
+     "pack": 1
+    },
+    {
+     "id": "e6c49ea3-14d4-4827-a69b-23b22f45fee9",
+     "chain": "zurmarket",
+     "raw": "ВИГОР ВОДКА КЛАСИК 0.1Л 37.5%",
+     "size": "100ml",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "c2eb42d2-df73-4ead-8e25-22f747007760",
+   "name": "ЛОАКЕР Тортина Оригинал 21гр | LOACKER Tortina Original 21g",
+   "members": [
+    {
+     "id": "c91023e9-4790-4704-b94b-8a4b24da9be2",
+     "chain": "spar",
+     "raw": "TORTINA LOAKER 21GR ORIGINAL",
+     "size": "21g",
+     "pack": 1
+    },
+    {
+     "id": "c721941b-350f-4d04-b3d9-7da518ea6a7f",
+     "chain": "zito",
+     "raw": "ТОРТИНА ЛОАКЕР 21гр ОРИГИНАЛ",
+     "size": "21g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "a5701428-ffb2-42cb-baa9-3e15250e7ba5",
+   "name": "ЗЛАТЕН ДАБ Амбер Шише 500мл | ZLATEN DAB Amber Beer 0.5l",
+   "members": [
+    {
+     "id": "80b89b8d-6510-4288-8aec-a7230a8bf6f1",
+     "chain": "ramstore",
+     "raw": "ЗЛАТЕН ДАБ АМБЕР 0.5 Л. ШИШЕ ПОВРАТНА АМБ.",
+     "size": "500ml",
+     "pack": 1
+    },
+    {
+     "id": "5ca1061b-af58-41da-aa66-6f3b2e9e71c9",
+     "chain": "vero",
+     "raw": "ШИШЕ ЗЛАТЕН ДАБ ЗЕЛ. БЕЗ ГАЈБА 0.5Л",
+     "size": "500ml",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "members",
+     "verdict": "wrong",
+     "note": "Zlaten Dab Amber with Zlaten Dab green-bottle lager",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "gold_id": "12ea0c24-4c54-410e-816c-6a03d436c214",
+   "name": "АГРОПЛОД Кафе 180г | AGROPLOD Coffee 180g",
+   "members": [
+    {
+     "id": "96a324ae-0bd1-4be2-a997-04618d3c13bb",
+     "chain": "ramstore",
+     "raw": "СЛ АГРОПЛОД КАФЕ 180ГР",
+     "size": "180g",
+     "pack": 1
+    },
+    {
+     "id": "acb431be-336d-4ed7-94e5-e48bea465ea5",
+     "chain": "spar",
+     "raw": "KAFE AGROPLOD 180GR.",
+     "size": "180g",
+     "pack": 1
+    },
+    {
+     "id": "e17cb360-3840-44c9-bb9f-cdf1d0b62280",
+     "chain": "vero",
+     "raw": "КАФЕ АГРОПЛОД 180Г",
+     "size": "180g",
+     "pack": 1
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "18fb2536-a394-4a9b-abef-acde80ec653a",
+   "name": "Лимонтус 10гр Сет 3/1 | Citric Acid 10g 3/1 Set",
+   "members": [
+    {
+     "id": "cdcd8d4e-38a8-41ca-b9e7-525cd5d1beb0",
+     "chain": "dim",
+     "raw": "ЛИМОНТУС 10Г СЕТ 3/1",
+     "size": "10g",
+     "pack": 3
+    },
+    {
+     "id": "745bc837-fc0f-461f-b645-e5a3f4a2c159",
+     "chain": "zurmarket",
+     "raw": "ЛИМОНТУС 10Г СЕТ 3/1",
+     "size": "10g",
+     "pack": 3
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "209a25ea-5cb4-4586-a09d-2c52ae05561d",
+   "name": "ФРИСКИС Храна За Мачки Лосос 4x85гр | FRISKIES Cat Food Salmon 4x85g",
+   "members": [
+    {
+     "id": "8370afea-80d5-4496-b047-3032b42e8c63",
+     "chain": "ramstore",
+     "raw": "ФРИСКИС ПРЕЛИВ ЗА МАЧКИ ЛОСОС (4*85ГР)",
+     "size": "85g",
+     "pack": 4
+    },
+    {
+     "id": "921eec1f-979e-4142-951b-346304a9d460",
+     "chain": "spar",
+     "raw": "FRISKIS ZA MAЧE 4H85GR LOSOS",
+     "size": "85g",
+     "pack": 4
+    },
+    {
+     "id": "27e4139d-913c-47f8-8e05-b0c526c2baa6",
+     "chain": "vero",
+     "raw": "ХРАНА ЗА МАЧЕ ФРИСКИС ЛОСОС 4Х85ГР",
+     "size": "85g",
+     "pack": 4
+    }
+   ],
+   "labels": []
+  },
+  {
+   "gold_id": "83f5bb5b-5e81-4774-8054-c413875f9689",
+   "name": "ЕВРОПА Пралине Јагода 500гр | EVROPA Europa Praline Strawberry 500g",
+   "members": [
+    {
+     "id": "c25f8197-dd5a-4c26-b0d6-123ad6188edd",
+     "chain": "kipper",
+     "raw": "ЕВРОПА ПРАЛИНЕ ЈАГОДА 500г",
+     "size": "500g",
+     "pack": 1
+    },
+    {
+     "id": "2ccdeb9c-c06f-4eac-b4bc-099c616c3608",
+     "chain": "ramstore",
+     "raw": "ЕВРОПА ПРАЛИНЕ ЈАГОДА 500ГР.",
+     "size": "500g",
+     "pack": 1
+    },
+    {
+     "id": "6eb1e366-0773-42be-8e77-9944bf342fb7",
+     "chain": "spar",
+     "raw": "PRALINE 500GR JAGODA EVROPA",
+     "size": "500g",
+     "pack": 1
+    }
+   ],
+   "labels": [
+    {
+     "field": "name_en",
+     "verdict": "style",
+     "note": "brand repeated",
+     "expected": null
+    }
+   ]
+  }
+ ]
+}

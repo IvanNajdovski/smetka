@@ -9,7 +9,11 @@ import type {
   IEnglishNameReview,
   IProductNameReview,
   IReviewQueueCounts,
+  ISizeOption,
+  ISizeReview,
+  SizeReviewReasonEnum,
 } from '@smetka/shared-types';
+import type { TResolveSizeReviewInput } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
 // The listings of each gold product with a category, and the gold products
@@ -38,6 +42,20 @@ const UNDECIDED_BRANDS = sql`
     and not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)
 `;
 
+// most likely to be a wrong size first (flag_gold_sizes.REASONS)
+const SIZE_REASON_ORDER = [
+  'value_differs',
+  'unit_differs',
+  'pack_differs',
+  'total_not_split',
+  'price_outlier',
+  'note_no_size',
+  'note',
+  'latin_unit',
+];
+
+const UNIT_TYPES: Record<'g' | 'ml' | 'count', string> = { g: 'weight', ml: 'volume', count: 'count' };
+
 /** Queues for /admin/to-review: decisions services/ingest left for a
  *  person. Every write here stamps the reviewer on silver rows itself (the
  *  API sets no session actor). */
@@ -46,14 +64,27 @@ export class ReviewQueueService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   async counts(): Promise<IReviewQueueCounts> {
-    const [row] = await this.db.execute<{ categories: number; english_names: number; brands: number; names: number }>(sql`
+    const [row] = await this.db.execute<{
+      categories: number;
+      english_names: number;
+      brands: number;
+      names: number;
+      sizes: number;
+    }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
         (select count(*)::int from silver_products where coalesce(canonical_name_en_review, '') <> '') english_names,
         (select count(*)::int ${UNDECIDED_BRANDS}) brands,
-        (select count(*)::int from silver_products where coalesce(canonical_name_review, '') <> '') names
+        (select count(*)::int from silver_products where coalesce(canonical_name_review, '') <> '') names,
+        (select count(*)::int from gold_size_reviews where resolved_at is null) sizes
     `);
-    return { categories: row.categories, englishNames: row.english_names, brands: row.brands, names: row.names };
+    return {
+      categories: row.categories,
+      englishNames: row.english_names,
+      brands: row.brands,
+      names: row.names,
+      sizes: row.sizes,
+    };
   }
 
   /** Conflicts the models couldn't settle come first (they have a hint),
@@ -229,6 +260,133 @@ export class ReviewQueueService {
     `);
     if ([...updated].length === 0) throw new NotFoundException('Silver product not found');
     return { id };
+  }
+
+  /** Open size flags: ones with a suggested reading first (quick to
+   *  settle), then by how likely the size is wrong, bigger products first. */
+  async sizeReviews(limit: number, offset: number): Promise<ISizeReview[]> {
+    const golds = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      reason: string;
+      size_value: string | null;
+      size_unit: string | null;
+      package_size: number;
+      options: ISizeOption[];
+    }>(sql`
+      select g.id, g.canonical_name name, g.canonical_name_en name_en, r.reason, g.size_value, g.size_unit,
+        g.package_size, r.options
+      from gold_size_reviews r
+      join gold_products g on g.id = r.gold_product_id
+      where r.resolved_at is null
+      order by not (r.options @> '[{"suggested": true}]'),
+        array_position(${sql.raw(`array[${SIZE_REASON_ORDER.map((x) => `'${x}'`).join(',')}]`)}, r.reason::text),
+        (select count(*) from silver_products_gold_product l where l.gold_product_id = g.id) desc, g.canonical_name
+      limit ${limit} offset ${offset}
+    `);
+    const ids = [...golds].map((g) => g.id);
+    if (ids.length === 0) return [];
+
+    const members = await this.db.execute<{
+      gid: string;
+      sid: string;
+      slug: string;
+      raw_string: string;
+      size_value: string | null;
+      size_unit: string | null;
+      package_size: number | null;
+      price: number | null;
+    }>(sql`
+      select l.gold_product_id gid, s.id sid, ch.slug, s.raw_string, s.size_value, s.size_unit, s.package_size,
+        (select percentile_cont(0.5) within group (order by p.price)
+         from raw_products rp join prices p on p.raw_product_id = rp.id where rp.silver_product_id = s.id) price
+      from silver_products_gold_product l
+      join silver_products s on s.id = l.silver_product_id
+      join chains ch on ch.id = s.chain_id
+      where l.gold_product_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
+      order by ch.slug, s.raw_string
+    `);
+
+    return [...golds].map((g) => ({
+      goldProductId: g.id,
+      goldName: g.name,
+      goldNameEn: g.name_en ?? undefined,
+      reason: g.reason as SizeReviewReasonEnum,
+      sizeValue: g.size_value === null ? undefined : Number(g.size_value),
+      sizeUnit: g.size_unit ?? undefined,
+      packageSize: g.package_size,
+      options: g.options.map((o) => ({
+        ...o,
+        pricePerUnit: o.pricePerUnit ?? undefined,
+        typicalPerUnit: o.typicalPerUnit ?? undefined,
+      })),
+      members: [...members]
+        .filter((m) => m.gid === g.id)
+        .map((m) => ({
+          silverProductId: m.sid,
+          chainSlug: m.slug,
+          rawString: m.raw_string,
+          sizeValue: m.size_value === null ? undefined : Number(m.size_value),
+          sizeUnit: m.size_unit ?? undefined,
+          packageSize: m.package_size ?? 1,
+          price: m.price === null ? undefined : Math.round(Number(m.price) * 10) / 10,
+        })),
+    }));
+  }
+
+  /** Sets the chosen size on the gold product (and, with setMembers, on
+   *  every listing), takes a new name if given, and marks the flag settled
+   *  with what it now sees, so flag_gold_sizes.py leaves it alone until the
+   *  size or name changes again. */
+  async resolveSizeReview(goldProductId: string, body: TResolveSizeReviewInput, reviewerId: string): Promise<{ members: number }> {
+    return this.db.transaction(async (tx) => {
+      const [flag] = await tx.execute<{ id: string }>(
+        sql`select gold_product_id id from gold_size_reviews where gold_product_id = ${goldProductId}`,
+      );
+      if (!flag) throw new NotFoundException('Size review not found');
+
+      let members = 0;
+      if (body.size) {
+        const { value, unit, packageSize } = body.size;
+        const unitType = UNIT_TYPES[unit];
+        await tx.execute(sql`
+          update gold_products set size_value = ${value}, size_unit = ${unit},
+            unit_type = ${unitType}::product_unit_type, package_size = ${packageSize}
+          where id = ${goldProductId}
+        `);
+        if (body.setMembers ?? true) {
+          const moved = await tx.execute<{ id: string }>(sql`
+            update silver_products s
+            set size_value = ${value}, size_unit = ${unit}, unit_type = ${unitType}::product_unit_type,
+              package_size = ${packageSize},
+              updated_by = ${reviewerId}, updated_by_provider = null, updated_by_model = null
+            from silver_products_gold_product l
+            where l.silver_product_id = s.id and l.gold_product_id = ${goldProductId}
+              and (s.size_value is distinct from ${value}::numeric or s.size_unit is distinct from ${unit}
+                   or coalesce(s.package_size, 1) <> ${packageSize})
+            returning s.id
+          `);
+          members = [...moved].length;
+        }
+      }
+      if (body.canonicalName || body.canonicalNameEn) {
+        await tx.execute(sql`
+          update gold_products set canonical_name = coalesce(${body.canonicalName ?? null}, canonical_name),
+            canonical_name_en = coalesce(${body.canonicalNameEn ?? null}, canonical_name_en)
+          where id = ${goldProductId}
+        `);
+      }
+      // seen_size in the flagger's format: numeric(12,3)'s text, "18.000 g x24"
+      await tx.execute(sql`
+        update gold_size_reviews r
+        set resolved_at = now(), resolved_by = ${reviewerId}, seen_name = g.canonical_name,
+          seen_size = coalesce(g.size_value::text || ' ' || g.size_unit || ' x' || g.package_size, 'none')
+        from gold_products g
+        where g.id = r.gold_product_id and r.gold_product_id = ${goldProductId}
+      `);
+      return { members };
+    });
   }
 
   private async categoryPaths(): Promise<Map<string, string>> {
