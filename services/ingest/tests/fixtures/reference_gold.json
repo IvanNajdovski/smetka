@@ -1,7 +1,7 @@
 {
  "seed": 20261111,
  "labelled_on": "2026-11-11",
- "labelled_by": "claude (pending user spot-check)",
+ "labelled_by": "claude (self-reviewed 2026-11-12; open unsure labels remain)",
  "fields": [
   "members",
   "name",
@@ -1342,14 +1342,7 @@
      "pack": 1
     }
    ],
-   "labels": [
-    {
-     "field": "members",
-     "verdict": "unsure",
-     "note": "Stokomak's 'ПЛУС' may be another Nesquik",
-     "expected": null
-    }
-   ]
+   "labels": []
   },
   {
    "gold_id": "41db4d81-c8ea-4665-a331-9239b5e9ba3b",
@@ -1440,14 +1433,7 @@
      "pack": 1
     }
    ],
-   "labels": [
-    {
-     "field": "members",
-     "verdict": "unsure",
-     "note": "Dim listing has no brand",
-     "expected": null
-    }
-   ]
+   "labels": []
   },
   {
    "gold_id": "438f6c13-1aa5-41e8-9c0b-280e571716cf",
@@ -1541,8 +1527,8 @@
    "labels": [
     {
      "field": "members",
-     "verdict": "unsure",
-     "note": "Spar gel+deo set vs Zito 50+deo+necessaire",
+     "verdict": "wrong",
+     "note": "Spar gel+deo set vs Zito 50+deo+necessaire: different sets",
      "expected": null
     }
    ]
@@ -1947,9 +1933,9 @@
    "labels": [
     {
      "field": "name",
-     "verdict": "unsure",
-     "note": "Sanavit not in any listing",
-     "expected": null
+     "verdict": "wrong",
+     "note": "Sanavit is in no member listing",
+     "expected": "Мултивитамин Шумливи Таблети 20ком"
     }
    ]
   },
@@ -2266,14 +2252,7 @@
      "pack": 1
     }
    ],
-   "labels": [
-    {
-     "field": "members",
-     "verdict": "unsure",
-     "note": "Ramstore's 'Изи Ринсе' may be another Ajax spray",
-     "expected": null
-    }
-   ]
+   "labels": []
   },
   {
    "gold_id": "da308606-70aa-4d3c-8307-5b12f2faaac7",
@@ -2710,8 +2689,8 @@
    "labels": [
     {
      "field": "members",
-     "verdict": "unsure",
-     "note": "Spar's short veal leg vs Vero's boneless leg",
+     "verdict": "wrong",
+     "note": "short veal leg (Spar) vs boneless veal leg (Vero): different cuts",
      "expected": null
     }
    ]

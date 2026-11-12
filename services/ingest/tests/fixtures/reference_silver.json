@@ -1,7 +1,7 @@
 {
  "seed": 20261111,
  "labelled_on": "2026-11-11",
- "labelled_by": "claude (pending user spot-check)",
+ "labelled_by": "claude (self-reviewed 2026-11-12; open unsure labels remain)",
  "fields": [
   "brand",
   "size",
@@ -117,9 +117,9 @@
    "labels": [
     {
      "field": "category",
-     "verdict": "unsure",
-     "note": "cooked/roasted pork is deli, not raw meat",
-     "expected": null
+     "verdict": "wrong",
+     "note": "roasted pork fillet is cooked meat",
+     "expected": "Месо > Печено месо"
     }
    ]
   },
@@ -332,8 +332,8 @@
    "labels": [
     {
      "field": "brand",
-     "verdict": "unsure",
-     "note": "КРАНЧИ (crunchy) reads as a descriptor",
+     "verdict": "wrong",
+     "note": "КРАНЧИ is a descriptor: the brand holds muesli, baklava and wafers from different makers",
      "expected": null
     }
    ]
@@ -795,14 +795,7 @@
    "category": "Леб и пекарски производи > Печива, кифли и крофни",
    "name": "МИЛИБРОД Со Суво Грозје Неда 350г",
    "name_en": "MILIBROD With Raisins Neda 350g",
-   "labels": [
-    {
-     "field": "brand",
-     "verdict": "unsure",
-     "note": "Milibrod may be Neda's product, brand Неда",
-     "expected": null
-    }
-   ]
+   "labels": []
   },
   {
    "id": "7c2d9020-a899-42ae-b677-cab4c81d8f20",
@@ -1044,7 +1037,14 @@
    "category": "Лична нега и козметика > Памук и стапчиња",
    "name": "БИО БИА Памуч. Детски Стапчиња За Уши 60п",
    "name_en": "BIO BIA Children's Cotton Ear Swabs 60 pcs",
-   "labels": []
+   "labels": [
+    {
+     "field": "size",
+     "verdict": "wrong",
+     "note": "\"60п\" is 60 pieces; not read",
+     "expected": "60 count"
+    }
+   ]
   },
   {
    "id": "73710d9e-b078-4cc1-ab01-2753fdc7e475",
@@ -1321,9 +1321,9 @@
    "labels": [
     {
      "field": "brand",
-     "verdict": "unsure",
-     "note": "Неда vs Штарк: which is the brand",
-     "expected": null
+     "verdict": "wrong",
+     "note": "Неда is the bakery; ШТАРК at the end is the maker",
+     "expected": "Штарк"
     }
    ]
   },
@@ -2039,12 +2039,6 @@
    "name": "ЧИКО Глодалка Силикон Тиркиз 2м+",
    "name_en": "CHICCO Glodalka Iguana Silikon Tirkez 2m+",
    "labels": [
-    {
-     "field": "brand",
-     "verdict": "unsure",
-     "note": "Chicco not in the text",
-     "expected": null
-    },
     {
      "field": "name_en",
      "verdict": "wrong",
