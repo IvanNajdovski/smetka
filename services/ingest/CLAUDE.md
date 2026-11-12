@@ -115,6 +115,11 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   is in; 17:00 at the latest): gold `sync` (what per-chain syncs left), then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
+  `flag_gold_sizes.py --apply` (gold names that state a different size
+  than the size columns -> `gold_size_reviews`, the `/admin/to-review`
+  Sizes tab; a reading is `suggested` only when the readings share a unit
+  and it alone is near the category's typical price per kg/l/piece; rows
+  you settled stay settled until the gold size or name changes),
   `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
 - **Run log**: `run_log.py` writes what each run did for the admin Runs

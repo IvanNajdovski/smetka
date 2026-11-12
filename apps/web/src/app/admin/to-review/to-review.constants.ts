@@ -1,10 +1,15 @@
-export type TQueueTab = 'categories' | 'names' | 'englishNames' | 'brands';
+export type TQueueTab = 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands';
 
 export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
   {
     tab: 'categories',
     label: 'Categories',
     hint: 'Gold products whose chains file them under different subcategories. The ones the models couldn’t settle come first. Your pick moves every listing.',
+  },
+  {
+    tab: 'sizes',
+    label: 'Sizes',
+    hint: 'Gold products whose name states a different size than the one stored. Each reading shows its price per kg / l / piece next to the category’s typical one; a suggested reading (the only plausible one) starts picked. Picking a reading fixes the size in the name too.',
   },
   {
     tab: 'names',

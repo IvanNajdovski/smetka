@@ -14,6 +14,7 @@ import type {
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
+  TResolveSizeReviewInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -397,6 +398,26 @@ export const useProductNameReviewsQuery = (page: number, pageSize: number) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useSizeReviewsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'sizes', page],
+    queryFn: () => adminService.listSizeReviews(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveSizeReviewMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldProductId, body }: { goldProductId: string; body: TResolveSizeReviewInput }) =>
+      adminService.resolveSizeReview(goldProductId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
 
 export const useResolveCategoryConflictMutation = () => {
   const queryClient = useQueryClient();

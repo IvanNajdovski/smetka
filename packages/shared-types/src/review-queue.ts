@@ -11,6 +11,8 @@ export interface IReviewQueueCounts {
   brands: number;
   /** silver rows whose Macedonian name was flagged for a person */
   names: number;
+  /** gold products whose name and size columns disagree, not settled yet */
+  sizes: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */
@@ -76,4 +78,61 @@ export interface IProductNameReview {
   canonicalName: string;
   review: string;
   goldProductName?: string;
+}
+
+/** Why services/ingest/flag_gold_sizes.py flagged a gold product's size,
+ *  most likely to be a wrong size first. */
+export enum SizeReviewReasonEnum {
+  ValueDiffers = 'value_differs',
+  UnitDiffers = 'unit_differs',
+  PackDiffers = 'pack_differs',
+  TotalNotSplit = 'total_not_split',
+  NoteNoSize = 'note_no_size',
+  Note = 'note',
+  LatinUnit = 'latin_unit',
+}
+
+/** Where a size reading comes from. */
+export enum SizeOptionSourceEnum {
+  Stored = 'stored',
+  Name = 'name',
+  Parser = 'parser',
+}
+
+/** One size to choose from: `value` per piece in g / ml / count. */
+export interface ISizeOption {
+  value: number;
+  unit: string;
+  packageSize: number;
+  source: SizeOptionSourceEnum;
+  /** the product's median price per kg / l / piece at this reading */
+  pricePerUnit?: number;
+  /** the category's median price per kg / l / piece */
+  typicalPerUnit?: number;
+  /** the only reading near the typical price, every other far off */
+  suggested: boolean;
+}
+
+export interface ISizeReviewMember {
+  silverProductId: string;
+  chainSlug: string;
+  rawString: string;
+  sizeValue?: number;
+  sizeUnit?: string;
+  packageSize: number;
+  /** median archived price */
+  price?: number;
+}
+
+/** A gold product whose name states a different size than its size columns. */
+export interface ISizeReview {
+  goldProductId: string;
+  goldName: string;
+  goldNameEn?: string;
+  reason: SizeReviewReasonEnum;
+  sizeValue?: number;
+  sizeUnit?: string;
+  packageSize: number;
+  options: ISizeOption[];
+  members: ISizeReviewMember[];
 }

@@ -80,7 +80,7 @@ migration 0050), `rsPriceObservations`, `hrPriceObservations`,
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),
 `goldProducts`, `silverProductsGoldProduct`, `goldProductBarcodes`, `productData`,
 `goldMergeCandidates`/
-`goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `qualityReviews`,
+`goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `goldSizeReviews`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
 `notificationLog`, and the pipeline run tables `ingestRuns` (+
 `ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
@@ -304,6 +304,15 @@ Queues of decisions `services/ingest` left for a person, each with a count
   `canonical_name_review` set (by `add_product_words.py`, with the judge
   model's verdict and name), gold-linked and "llm worse" first. Settling
   keeps or replaces the Macedonian name and clears the flag.
+- `GET sizes` / `POST sizes/:goldProductId {size?, setMembers, canonicalName?, canonicalNameEn?}`:
+  open `gold_size_reviews` rows (by `flag_gold_sizes.py`, daily), each with
+  its `options` (stored / name / parser readings, price per kg/l/piece vs
+  the category's typical, at most one `suggested`) and the members' sizes
+  and median prices; suggested ones first. Settling sets the size on gold
+  (and the members, unless `setMembers: false`), takes a new name, and
+  stamps `resolved_at` plus `seen_size`/`seen_name`. `seen_size` is
+  `size_value::text || ' ' || size_unit || ' x' || package_size`, the same
+  string the flagger writes; change both together or settled rows reopen.
 - Brands: the count only; the page samples them through Quality review's
   `undetermined_brand` mode.
 The lists are `limit`/`offset` paged. `SECOND` is a reserved word in

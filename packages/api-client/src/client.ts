@@ -24,6 +24,7 @@ import type {
   IEnglishNameReview,
   IProductNameReview,
   IReviewQueueCounts,
+  ISizeReview,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
   MergeCandidateStatusEnum,
@@ -47,6 +48,7 @@ import type {
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
+  TResolveSizeReviewInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateChainInput,
@@ -452,6 +454,14 @@ export class ApiClient {
 
   resolveProductName(silverProductId: string, body: TResolveProductNameInput): Promise<{ id: string }> {
     return this.post(`/admin/to-review/names/${silverProductId}`, body);
+  }
+
+  listSizeReviews(limit?: number, offset?: number): Promise<ISizeReview[]> {
+    return this.get(`/admin/to-review/sizes?${this.page(limit, offset)}`);
+  }
+
+  resolveSizeReview(goldProductId: string, body: TResolveSizeReviewInput): Promise<{ members: number }> {
+    return this.post(`/admin/to-review/sizes/${goldProductId}`, body);
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

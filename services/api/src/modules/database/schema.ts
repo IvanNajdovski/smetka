@@ -1005,6 +1005,28 @@ export const goldCategoryHints = pgTable('gold_category_hints', {
   index('gold_category_hints_second_category_id_idx').on(table.secondCategoryId),
 ]);
 
+// A gold product whose name states a different size than its size columns
+// (or still says "24/1"), written by services/ingest/flag_gold_sizes.py.
+// `options` are the readings to choose from on the /admin/to-review Sizes
+// tab: [{value, unit, packageSize, source: 'stored'|'name'|'parser'}],
+// value in g/ml/count per piece. Settling one stamps resolved_at/by; the
+// flagger skips it until the gold size or name changes from what it saw
+// (seen_size "value unit xpack", seen_name).
+export const goldSizeReviews = pgTable('gold_size_reviews', {
+  goldProductId: uuid('gold_product_id')
+    .primaryKey()
+    .references(() => goldProducts.id, { onDelete: 'cascade' }),
+  reason: varchar('reason', { length: 40 }).notNull(),
+  options: jsonb('options').notNull(),
+  seenSize: varchar('seen_size', { length: 60 }).notNull(),
+  seenName: varchar('seen_name', { length: 400 }).notNull(),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  resolvedBy: uuid('resolved_by').references(() => appUsers.id),
+  ...createdAt,
+}, (table) => [
+  index('gold_size_reviews_resolved_by_idx').on(table.resolvedBy),
+]);
+
 // an admin's spot-check verdict on one gold or silver product, from the
 // /admin/review page (added 2026-09-30). One row per product — a re-review
 // overwrites it. `layer` names the table productId points into (no real FK,
