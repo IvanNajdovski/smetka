@@ -171,6 +171,7 @@ class ParsedSize:
     unit: str  # "g" | "ml" | "count" — matches products.sizeUnit
     unit_type: str  # "weight" | "volume" | "count" — matches ProductUnitTypeEnum
     package_count: int | None = None  # e.g. 8 for "8X15ГР" — None means not a multipack
+    bonus: float | None = None  # a bonus pack's free extra ("500+250МЛ": value 750, bonus 250)
 
 
 def _to_float(s: str) -> float:
@@ -470,8 +471,12 @@ _BONUS_TOTAL_RE = re.compile(
     r"(\d+(?:[.,]\d+)?)\s*(кг|kg|гр|gr|г|g|мл|ml|л|l)\.?(?![\w+])(?!\s*\+)", re.IGNORECASE)
 # containers and appliances: the numbers are capacities of two items
 # ("КУТИЈА ФРИГО ПЛУС 0.9Л+0.5Л", "BOKAL ELEKTRIЧEN 1.8L+1.2L")
+# an age or SPF mark right before a "55+50МЛ" (_BONUS_RE)
+_AGE_MARK_RE = re.compile(r"(?:БРЧК\w*|ГОДИН\w*|SPF|СПФ|ЗФ|AGE)\.?\s*$", re.IGNORECASE)
+# different things beside a "104+100г" (_BONUS_RE): chocolate boxes, glasses
+_OLD_BONUS_SET_RE = re.compile(r"БОНБОНИЕР|БОНБОЊЕР|(?<!\w)(?:ЧАШ|ČAŠ)", re.IGNORECASE)
 _BONUS_SET_RE = re.compile(
-    r"(?<!\w)(?:БОЈА\s+ЗА\s+КОСА|ЕДП|ЕДТ|EDP|EDT|ЧИНИЈ\w*|ЧАШ\w*|ČAŠ\w*|КУТИ\w*|KUTI\w*|FRIGO|ФРИГО|ФРЕСКО|FRESKO"
+    r"(?<!\w)(?:БОНБОНИЕР\w*|БОНБОЊЕР\w*|БОЈА\s+ЗА\s+КОСА|ЕДП|ЕДТ|EDP|EDT|ЧИНИЈ\w*|ЧАШ\w*|ČAŠ\w*|КУТИ\w*|KUTI\w*|FRIGO|ФРИГО|ФРЕСКО|FRESKO"
     r"|BOKAL\w*|БОКАЛ\w*|TEGL\w*|ТЕГЛ\w*)(?!\w)", re.IGNORECASE)
 
 
@@ -491,7 +496,7 @@ def _bonus_total(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | No
     a, b = _to_float(m.group(1)) * a_mult, _to_float(m.group(3)) * b_mult
     if a_unit != b_unit or b_unit != size.unit or abs(a - size.value) > 1e-6 or not 0 < b <= a:
         return size
-    return ParsedSize(a + b, size.unit, size.unit_type, None)
+    return ParsedSize(a + b, size.unit, size.unit_type, None, b)
 
 
 # Read only when nothing else parsed:
@@ -677,13 +682,31 @@ def _parse_size(raw_string: str) -> ParsedSize | None:
         )
 
     m = _BONUS_RE.search(raw_string)
+    # not a bonus: "3+1ГР(450ГР)" is a pack count (the plain size after it
+    # counts); "БРЧКИ 55+50МЛ" an age mark (50 ml); a gin with chocolate
+    # boxes "104+100г" different things (no size)
+    if m and _AGE_MARK_RE.search(raw_string[max(0, m.start() - 12):m.start()]):
+        last, unit = m.group(1).split("+")[-1], m.group(2)
+        unit_type, to_base = _UNIT_TO_TYPE[unit.upper()]
+        return ParsedSize(
+            value=_to_float_scaled(last, to_base),
+            unit="count" if unit_type == "count" else ("g" if unit_type == "weight" else "ml"),
+            unit_type=unit_type,
+        )
+    if m and (_OLD_BONUS_SET_RE.search(raw_string)
+              or _UNIT_TO_TYPE[m.group(2).upper()][0] == "weight"
+              and _to_float_scaled(m.group(1).split("+")[0], _UNIT_TO_TYPE[m.group(2).upper()][1]) < 10):
+        m = None
     if m:
         parts, unit = m.groups()
         unit_type, to_base = _UNIT_TO_TYPE[unit.upper()]
+        values = [_to_float_scaled(p, to_base) for p in parts.split("+")]
         return ParsedSize(
-            value=sum(_to_float_scaled(p, to_base) for p in parts.split("+")),
+            value=sum(values),
             unit="count" if unit_type == "count" else ("g" if unit_type == "weight" else "ml"),
             unit_type=unit_type,
+            # "500+250МЛ": the free part, when it's one part no bigger than the first
+            bonus=values[1] if len(values) == 2 and unit_type != "count" and 0 < values[1] <= values[0] else None,
         )
 
     m = _PLAIN_RE.search(raw_string)

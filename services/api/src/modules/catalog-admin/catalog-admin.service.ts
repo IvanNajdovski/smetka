@@ -343,6 +343,7 @@ export class CatalogAdminService {
       categoryId: row.categoryId ?? undefined,
       variant: row.variant ?? undefined,
       sizeValue: row.sizeValue != null ? Number(row.sizeValue) : undefined,
+      bonusValue: row.bonusValue != null ? Number(row.bonusValue) : undefined,
       sizeUnit: row.sizeUnit ?? undefined,
       unitType: row.unitType ?? undefined,
       packageSize: row.packageSize,

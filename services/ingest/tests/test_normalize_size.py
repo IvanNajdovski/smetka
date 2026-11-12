@@ -655,6 +655,8 @@ def test_fallback_sizes_leave_these_alone(raw):
     ("САНДЕНС СЕРУМ ЗА ЛИЦЕ ХИДРО ЗФ 50+ 50МЛ", 50.0, "ml"),
     ("БОЈА ЗА КОСА ПАЛЕТЕ ИЦЦ ЛГ5 СВЕТ НОУГАТ 50МЛ.+50МЛ", 50.0, "ml"),
     ("АДА СРЕД. ЗА СТАКЛО 750 + 750МЛ.", 1500.0, "ml"),
+    ("НИВЕА НОЌНА КРЕМА ПР.БРЧКИ 55+50МЛ 81282", 50.0, "ml"),
+    ("СЕТ БИСКВИТИ БАМБИ ПЛАЗМА 3+1ГР(450ГР)", 450.0, "g"),
     ("ЛА РИВЕ ТАЧ ОФ ВОМЕН СЕТ 90МЛ+100МЛ Ш.Г", 90.0, "ml"),
     ("КУТИЈА ФРИГО ПЛУС 0.9Л+0.5Л 302505 ОРИОН", 900.0, "ml"),
     ("BOKAL ELEKTRIЧEN 1.8L+1.2L K.H47-48", 1800.0, "ml"),
@@ -663,3 +665,11 @@ def test_fallback_sizes_leave_these_alone(raw):
 def test_bonus_pack_is_the_total(raw, value, unit):
     ps = parse_size(raw)
     assert (ps.value, ps.unit) == (value, unit)
+
+
+def test_bonus_part_is_kept():
+    """bonus_value comes from ParsedSize.bonus: the free part of a bonus pack."""
+    assert parse_size("ЈУМИС Пуканки Кофа 200гр+40гр").bonus == 40.0
+    assert parse_size("АВАКС ОДМАСТУВАЧ 500+250МЛ").bonus == 250.0
+    assert parse_size("ЈОГУРТ 1КГ").bonus is None
+    assert parse_size("СЕТ Т4 ЏИН ФИНСБУРИ+2БОНБОНИЕРИ 104+100г") is None

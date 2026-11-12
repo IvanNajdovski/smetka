@@ -390,6 +390,9 @@ export const silverProducts = pgTable(
     // (packaging material vs. flavor/edition text)
     packaging: varchar('packaging', { length: 20 }),
     sizeValue: numeric('size_value', { precision: 12, scale: 3 }),
+    // a bonus pack's free extra, in size_unit; sizeValue is the total
+    // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
+    bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),
@@ -509,6 +512,9 @@ export const goldProducts = pgTable(
     categoryId: uuid('category_id').references(() => categories.id),
     variant: varchar('variant', { length: 200 }),
     sizeValue: numeric('size_value', { precision: 12, scale: 3 }),
+    // a bonus pack's free extra, in size_unit; sizeValue is the total
+    // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
+    bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),

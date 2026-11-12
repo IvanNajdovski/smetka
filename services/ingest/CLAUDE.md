@@ -553,7 +553,11 @@ and `build_catalog.build_canonical_name()`.
   bigger than A, no container, glass, perfume or hair-dye kit words; a set of
   different things ("+ 2 ЧАШИ", "0.7Л + 2X50МЛ", "100ГР+200ГР") keeps its
   first size. A bonus pack is its own gold product, never merged with the
-  plain one. "65+ 50МЛ" / "Ф50+50МЛ" / "SPF 50+ 50ml" are age/SPF marks. Percentages and cm dimensions are
+  plain one. The free part is `bonus_value` (silver and gold, in size_unit;
+  `ParsedSize.bonus`), filled only by `bonus_values.py` (daily, before
+  `flag_gold_sizes.py`): silver while its stored size is still the parsed
+  total, gold when all members agree. A size changed by hand clears it on
+  the next run; never write `bonus_value` elsewhere. "65+ 50МЛ" / "Ф50+50МЛ" / "SPF 50+ 50ml" are age/SPF marks. Percentages and cm dimensions are
   deliberately not sizes. Article codes ending in Л/L aren't litres
   ("Р51810Л", "СА103Л-2", "Л-248"), and over 100 l only bags, bins, boxes and
   freezers count. Diapers are counted, never weighed: "4-9кг" is the baby's weight class and "МАКСИ 4" the size number, so `_diaper_count()` reads "56пар", "56/1", "(2x56)" (a diaper word, or a diaper brand beside a weight class: Becutan teas and soaps keep grams); a count range ("PAM.5/111-112") is

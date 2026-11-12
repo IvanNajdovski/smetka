@@ -16,6 +16,9 @@ export interface IGoldProduct {
   categoryId?: string;
   variant?: string;
   sizeValue?: number;
+  /** a bonus pack's free extra in sizeUnit; sizeValue is the total
+   *  ("500мл + 250мл": 750, bonus 250). */
+  bonusValue?: number;
   sizeUnit?: string;
   unitType?: string;
   packageSize: number;

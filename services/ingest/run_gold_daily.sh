@@ -69,6 +69,10 @@ flock 9
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
     where n >= 2 group by n order by n"
 
+  # bonus packs' free part (silver from the parser, gold from its members)
+  echo "=== bonus values $(date -Is)"
+  uv run python bonus_values.py --apply
+
   # sizes a gold name and its size columns disagree on, for /admin/to-review
   echo "=== size flags $(date -Is)"
   uv run python flag_gold_sizes.py --apply
