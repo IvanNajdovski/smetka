@@ -563,7 +563,11 @@ and `build_catalog.build_canonical_name()`.
   needle's gauge ("23G" beside ИГЛА is not 23 g). `_pack_after()` reads
   "SIZE x N" as a pack of N for grams and ml only ("15ml x 10"; "капсули x 30"
   stays a count). Buns, flatbreads, doughnuts, muffins and eclairs print the
-  pack total too (`_TOTAL_WEIGHT_GOODS_RE`). A "400Л" shower gel or "200Л" fairy lights get no size,
+  pack total too (`_TOTAL_WEIGHT_GOODS_RE`). On instant-coffee mixes
+  ("3ВО1") text can't tell a box from a sachet: Jacobs "24/1" and Zito's
+  "КУТИЈА 28*16.5гр" sell at 15-23 den (one sachet), Stokomak's "24/1" and
+  Spar's "28*8gr KUTIJA" at 169-462 den (a real box). The parser keeps the
+  pack and the single-sachet rows are fixed by hand from the price. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
   parse gap shows up as bad gold merges.
 
