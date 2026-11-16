@@ -152,6 +152,18 @@ English). The name must say what the product is: "ЛЕБ БЕЛ СЕЧЕН" not
   it's wrong (verdict `wrong`, note `REVIEW: wrong image <url>`, then add the
   right one).
 
+## What the owner did after 1a–1b1 (leave these alone)
+
+- Applied: 897 gold and 88 silver edits, 1,972 verdicts, all 20 images
+  (stored in R2). One edit kept ours: АЛЕКСАНДРИЈА Бело Вино stays on brand
+  Александрија (its own brand since brand step 0h), not Тиквеш.
+- The 5 `same product` pairs are merged into the gold your note named.
+- Each of the 135 `not this gold` members is split into its own new gold
+  product (pending, recorded as a rejected pair with the old one), so the
+  sync can't put it back. Your `wrong` verdicts on the old gold stay as a
+  record; you don't need to re-review them.
+- `unsure` items stay as notes for the owner. Keep writing them.
+
 ## Rules (owner's decisions)
 
 - Gold variants are separate products (above). Same-chain duplicate listings
