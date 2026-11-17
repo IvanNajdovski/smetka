@@ -152,7 +152,7 @@ English). The name must say what the product is: "ЛЕБ БЕЛ СЕЧЕН" not
   it's wrong (verdict `wrong`, note `REVIEW: wrong image <url>`, then add the
   right one).
 
-## What the owner did after 1a–1b1 (leave these alone)
+## What the owner did after 1a–1b2 (leave these alone)
 
 - Applied: 897 gold and 88 silver edits, 1,972 verdicts, all 20 images
   (stored in R2). One edit kept ours: АЛЕКСАНДРИЈА Бело Вино stays on brand
@@ -163,6 +163,11 @@ English). The name must say what the product is: "ЛЕБ БЕЛ СЕЧЕН" not
   sync can't put it back. Your `wrong` verdicts on the old gold stay as a
   record; you don't need to re-review them.
 - `unsure` items stay as notes for the owner. Keep writing them.
+- After 1b2: 632 gold and 59 silver edits, 1,192 verdicts, all 7 images
+  applied (Александрија again kept on its own brand). The 3 `same product`
+  pairs are merged. The 51 `not this gold` members are split out the same
+  way; the 4 whose note named the right gold (`belongs in <id>`) went
+  straight there. Keep naming the right gold when you know it.
 
 ## Rules (owner's decisions)
 
