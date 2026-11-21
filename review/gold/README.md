@@ -11,10 +11,21 @@ and applies your changes on the main database.
 
 ## Setup
 
-Start only after brand step 0l is published. **Keep working on the same
-database you used for the brands** (don't restore anything): your
-`review-brands-0l` release is the base your gold changes are compared
-against.
+**From step 1c on, start from the new baseline** `db-2026-11-21`
+(`smetka-mk-shared-20261121.dump`). It holds everything the owner applied
+from your releases up to 1b2, plus the owner's own work since (below), and
+your 1c changes are compared against it. Snapshot your current database
+first if you want to keep it, then restore (this drops everything in it):
+
+```
+pnpm db:snapshot -- "reviewer db after 1b2"
+gh release download db-2026-11-21 --repo IvanNajdovski/smetka
+pnpm db:restore -- smetka-mk-shared-20261121.dump
+```
+
+The admin login is blanked in it. Keep working on this restored database
+for every later step (1c1, 1c2, 1d...) without restoring again, the way you
+did for the brands. (Steps 1a–1b2 were compared against `review-brands-0l`.)
 
 ```
 git fetch && git checkout review-gold && git pull
@@ -46,8 +57,8 @@ limit :n offset :skip;
 |---|---|---|---|
 | 1a | 7–12 | 690 | `review-gold-1a` |
 | 1b | 5–6 | 2,420 (two halves: 1b1 offset 0, 1b2 offset 1,210) | `review-gold-1b1`, `-1b2` |
-| 1c | 4 | 2,600 (1c1, 1c2 of 1,300) | … |
-| 1d | 3 | 4,530 (1d1–1d4 of ~1,130) | … |
+| 1c | 4 | 2,750 (two halves: 1c1 offset 0, 1c2 offset 1,375) | `review-gold-1c1`, `-1c2` |
+| 1d | 3 | 4,670 (1d1–1d4 of ~1,170) | … |
 | 1e | 2 | 11,140 (1e1–1e9 of ~1,240) | … |
 
 One step per release; stop after each step. One-chain gold (84,000) comes
@@ -168,6 +179,34 @@ English). The name must say what the product is: "ЛЕБ БЕЛ СЕЧЕН" not
   pairs are merged. The 51 `not this gold` members are split out the same
   way; the 4 whose note named the right gold (`belongs in <id>`) went
   straight there. Keep naming the right gold when you know it.
+
+## What the owner did after 1b2 (on the new baseline; leave these alone)
+
+- **Images and logos are on R2 now**: every gold image, brand, chain and
+  maker logo is a `https://pub-….r2.dev/...` URL. Don't replace one because
+  of where it's hosted; only replace a wrong picture (Images, above).
+- About 140 images added after checking each by eye (promo image search,
+  and official packshots for **Elephant** from elephantpretzels.com).
+- **Chipsy** (brand Чипси): same-chain duplicates merged, the classic,
+  ribbed (Ребраст) and Домаќински lines separated, and all 65 renamed to one
+  pattern: "ЧИПСИ Ребраст Чили 55г" / "CHIPSY Ribbed Chili 55g". Shrunk packs
+  stay separate on purpose (55 vs 60 g, 85 vs 95 g, 130 vs 140 g). Review
+  them like the rest, but keep the naming.
+- Manufacturers: ~580 have a description now (written by a model from the
+  maker's own site and its brands) and ~330 a logo. See the optional check
+  below.
+- The daily imports kept running, so there are new gold products and new
+  members since your last base; that's expected.
+
+## Optional side check: manufacturers
+
+While you review, if a gold product's maker (`brands.manufacturer_id` →
+`manufacturers`) has a description or logo that's wrong (wrong company,
+wrong country, made-up facts, another company's logo), fix
+`manufacturers.description` directly, or set `logo_url` to null and add a
+note `REVIEW: wrong logo` to `manufacturers.notes`. Keep descriptions short
+and factual, in English, from the maker's own site. Don't go looking for
+makers to check; only the ones you meet.
 
 ## Rules (owner's decisions)
 
