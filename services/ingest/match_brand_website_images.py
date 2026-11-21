@@ -43,16 +43,27 @@ products trap). Tolerant of total failure per brand (a gateway/market-
 selector page like nivea.com, or a brand with no real catalog at all)
 — reports 0 for that brand and moves on rather than raising.
 
-Run:
-    uv run match_brand_website_images.py --dry-run
-    uv run match_brand_website_images.py --provider gemini
-    uv run match_brand_website_images.py --provider gemini --brand Nivea
+Now for gold products (2026-11-17): brands with a website, the brand of
+the most widely sold image-less product first; the sitemap's product pages
+are read over plain HTTP first (ranked by slug words shared with our
+products' English names), the browser crawl only as a fallback; each
+brand's catalog is cached in data/logs/brand_catalogs/<brand id>.json.
+Candidates go to a review TSV; look at every image, drop the wrong ones,
+then write the rest with match_gold_images.py --apply-review.
+
+    LLM_MATCH_GEMINI_MODEL=gemini-3.5-flash-lite uv run match_brand_website_images.py \
+        --min-chains 6 --max-brands 20 --review ../../data/logs/brand_site_images.tsv
 """
 
 import argparse
 import json
+import re
 import time
+from pathlib import Path
+from urllib import robotparser
 from urllib.parse import urljoin, urlparse
+
+import httpx
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
@@ -293,48 +304,174 @@ def match_brand(caller, name: str, targets: list[tuple[str, str, str]], catalog:
 
 
 def run(provider: str, only_name: str | None, dry_run: bool) -> None:
+    """Old silver-row mode (silver_products.image_url, which nothing shows any
+    more); kept for match_image_search.py's imports. Use run_gold()."""
     caller = _PROVIDERS[provider]
     with db.connect() as conn:
         brands = brands_with_website(conn, only_name)
-        print(f"{len(brands)} brand(s) with a website to try")
-
-        total_matched = total_targets = 0
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(user_agent=_HEADERS["User-Agent"])
             for brand_id, name, url in brands:
-                print(f"\n=== {name} ({url}) ===")
                 targets = target_rows(conn, brand_id)
-                if not targets:
-                    print("  no rows need an image, skipping")
-                    continue
-                print(f"  {len(targets)} row(s) need an image")
-
-                t0 = time.time()
-                catalog = scrape_brand_catalog(page, url)
-                print(f"  scraped {len(catalog)} product(s) in {time.time() - t0:.1f}s")
-                if not catalog:
-                    print("  no scrapable catalog found, skipping")
-                    continue
-
-                if dry_run:
-                    print(f"  --- would match {len(targets)} targets against {len(catalog)} catalog entries ---")
-                    continue
-
-                matched = match_brand(caller, name, targets, catalog, conn)
-                print(f"  matched {matched}/{len(targets)}")
-                total_matched += matched
-                total_targets += len(targets)
+                catalog = scrape_brand_catalog(page, url) if targets else []
+                if catalog and not dry_run:
+                    print(name, match_brand(caller, name, targets, catalog, conn))
             browser.close()
 
-        if not dry_run:
-            print(f"\ndone — {total_matched}/{total_targets} row(s) matched across {len(brands)} brand(s)")
+
+# ---- gold products (the current mode) ----------------------------------
+
+CATALOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs" / "brand_catalogs"
+SITEMAP_PAGES = 250  # product pages fetched per brand, best-ranked first
+SITEMAP_DELAY = 1.0
+_PRODUCT_URL = re.compile(r"/(product|products|proizvod|proizvodi|produkt|produkte|produkti|p|item|shop)/", re.I)
+_SLUG_WORD = re.compile(r"[a-z0-9]+")
+
+
+def gold_brands(conn, min_chains: int, only_name: str | None = None) -> list[tuple[str, str, str, int]]:
+    """Brands with a website and gold products without an image at min_chains+
+    chains, the brand of the most widely sold product first."""
+    rows = conn.execute("""
+        with g as (select gp.id, gp.brand_id, count(distinct s.chain_id) nc
+                   from gold_products gp join silver_products_gold_product l on l.gold_product_id = gp.id
+                   join silver_products s on s.id = l.silver_product_id
+                   where gp.image_url is null and gp.brand_id is not null group by gp.id)
+        select b.id::text, b.canonical_name, b.website_url, max(g.nc)
+        from g join brands b on b.id = g.brand_id
+        where b.website_url is not null and g.nc >= %s and (%s::text is null or b.canonical_name = %s)
+        group by b.id order by max(g.nc) desc, count(*) desc""", (min_chains, only_name, only_name)).fetchall()
+    return [(bid, name, url, nc) for bid, name, url, nc in rows]
+
+
+def gold_targets(conn, brand_id: str, min_chains: int) -> list[tuple[str, str, str]]:
+    """[(gold id, Macedonian name, English name), ...] without an image."""
+    return [(gid, mk, en or "") for gid, mk, en in conn.execute("""
+        select gp.id::text, gp.canonical_name, gp.canonical_name_en
+        from gold_products gp join silver_products_gold_product l on l.gold_product_id = gp.id
+        join silver_products s on s.id = l.silver_product_id
+        where gp.brand_id = %s and gp.image_url is null
+        group by gp.id having count(distinct s.chain_id) >= %s
+        order by count(distinct s.chain_id) desc""", (brand_id, min_chains))]
+
+
+def _sitemap_product_urls(client: httpx.Client, base: str, rp: robotparser.RobotFileParser) -> list[str]:
+    todo = list(rp.site_maps() or []) or [base + "/sitemap.xml", base + "/sitemap_index.xml",
+                                           base + "/product-sitemap.xml"]
+    seen, pages = set(), []
+    while todo and len(seen) < 40:
+        u = todo.pop(0)
+        if u in seen:
+            continue
+        seen.add(u)
+        try:
+            r = client.get(u)
+        except httpx.HTTPError:
+            continue
+        if r.status_code != 200 or "<" not in r.text[:200]:
+            continue
+        for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", r.text):
+            (todo if loc.endswith(".xml") or "sitemap" in loc.lower() else pages).append(loc)
+    return [p for p in pages if _PRODUCT_URL.search(urlparse(p).path)]
+
+
+def site_catalog(brand_id: str, base: str, want: set[str], page_factory) -> list[dict]:
+    """[{name, image_url, page}] from the brand's site, cached per brand in
+    data/logs/brand_catalogs/. Sitemap product pages first (plain HTTP,
+    JSON-LD), ranked by how many of the wanted products' words their URL
+    slug shares, so a 5,000-product global site still reaches ours; the
+    headless-browser crawl only when the sitemap gives nothing."""
+    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
+    cache = CATALOG_DIR / f"{brand_id}.json"
+    if cache.exists():
+        return json.loads(cache.read_text())
+    base = base.rstrip("/")
+    if "//" not in base:
+        base = "https://" + base
+    rp = robotparser.RobotFileParser(base + "/robots.txt")
+    try:
+        rp.read()
+    except Exception:  # noqa: BLE001 — no robots.txt means no rules
+        pass
+    catalog: list[dict] = []
+    with httpx.Client(headers=_HEADERS, timeout=20, follow_redirects=True) as client:
+        urls = _sitemap_product_urls(client, base, rp)
+        score = lambda u: len(want & set(_SLUG_WORD.findall(urlparse(u).path.lower())))
+        urls = sorted(urls, key=score, reverse=True)[:SITEMAP_PAGES]
+        for u in urls:
+            if not rp.can_fetch(_HEADERS["User-Agent"], u) or (catalog and score(u) == 0):
+                continue
+            try:
+                r = client.get(u)
+            except httpx.HTTPError:
+                continue
+            if r.status_code == 200:
+                catalog += [{**p, "page": u} for p in _extract_jsonld_products(r.text, u)]
+            time.sleep(SITEMAP_DELAY)
+    if not catalog:
+        catalog = [{**p, "page": base} for p in scrape_brand_catalog(page_factory(), base)]
+    by_image: dict[str, dict] = {}
+    for p in catalog:
+        by_image.setdefault(p["image_url"], p)
+    catalog = list(by_image.values())
+    cache.write_text(json.dumps(catalog, ensure_ascii=False))
+    return catalog
+
+
+def run_gold(provider: str, only_name: str | None, min_chains: int, review: str, max_brands: int | None) -> None:
+    """Brand-site images for gold products, written to a review TSV
+    (gold id, name, image url, site product name) for match_gold_images.py
+    --apply-review after every image has been looked at."""
+    caller = _PROVIDERS[provider]
+    with db.connect("brand-website-images") as conn, sync_playwright() as pw:
+        browser, page = None, None
+
+        def page_factory():
+            nonlocal browser, page
+            if page is None:
+                browser = pw.chromium.launch()
+                page = browser.new_page(user_agent=_HEADERS["User-Agent"])
+            return page
+
+        brands = gold_brands(conn, min_chains, only_name)[:max_brands]
+        print(f"{len(brands)} brand(s) with a website and products to image at {min_chains}+ chains", flush=True)
+        found = 0
+        for brand_id, name, url, nc in brands:
+            targets = gold_targets(conn, brand_id, min_chains)
+            want = {w for _, _, en in targets for w in _SLUG_WORD.findall(en.lower()) if len(w) >= 3}
+            t0 = time.time()
+            catalog = site_catalog(brand_id, url, want, page_factory)
+            print(f"{name} ({url}, up to {nc} chains): {len(targets)} product(s), "
+                  f"{len(catalog)} on the site, {time.time() - t0:.0f}s", flush=True)
+            if not catalog:
+                continue
+            for chunk in _chunks(targets, MATCH_CHUNK_SIZE):
+                listing = [(gid, "gold", f"{mk} / {en}") for gid, mk, en in chunk]
+                try:
+                    results = parse_match_response(caller(build_match_prompt(name, listing, catalog), _SYSTEM_PROMPT))
+                except Exception as e:  # noqa: BLE001 — one failed chunk shouldn't end the run
+                    if type(e).__name__ == "DailyQuotaExhausted":
+                        raise
+                    print(f"  match failed for {len(chunk)}: {e}")
+                    continue
+                names = {gid: mk for gid, mk, _ in chunk}
+                with open(review, "a") as out:
+                    for gid, idx in results:
+                        if gid in names and isinstance(idx, int) and 0 <= idx < len(catalog):
+                            out.write(f"{gid}\t{names[gid]}\t{catalog[idx]['image_url']}\t{catalog[idx]['name']}\n")
+                            found += 1
+        if browser:
+            browser.close()
+        print(f"done: {found} candidate(s) in {review}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", choices=sorted(_PROVIDERS), default="gemini")
     parser.add_argument("--brand", help="only process this one brand (exact canonical_name)")
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--min-chains", type=int, default=6, help="gold products sold at this many chains or more")
+    parser.add_argument("--max-brands", type=int, help="stop after this many brands")
+    parser.add_argument("--review", required=True, metavar="TSV",
+                        help="append candidates here; look at each, then match_gold_images.py --apply-review")
     args = parser.parse_args()
-    run(args.provider, args.brand, args.dry_run)
+    run_gold(args.provider, args.brand, args.min_chains, args.review, args.max_brands)

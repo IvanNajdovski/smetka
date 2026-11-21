@@ -51,7 +51,7 @@ const AssetPicker = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/jxl,.jxl,image/svg+xml"
         className="hidden"
         onChange={handleFileChange}
       />

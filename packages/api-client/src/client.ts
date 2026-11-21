@@ -1,4 +1,8 @@
 import type {
+  IBrandPage,
+  IChainPage,
+  ISitemapEntries,
+  IProductPage,
   IAppUser,
   IBrand,
   IBrandProduct,
@@ -6,6 +10,7 @@ import type {
   ICategoryReviewCandidate,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
+  IGoldProductPage,
   IGoldProductWithMembers,
   IManufacturer,
   IMergeCandidateWithMembers,
@@ -25,6 +30,13 @@ import type {
   IProductNameReview,
   IReviewQueueCounts,
   ISizeReview,
+  IHeldGold,
+  IGoldImageSuggestionGroup,
+  IListingCheck,
+  ILandingDeals,
+  ILandingDealsPage,
+  ILandingHero,
+  ILandingProductsPage,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
   MergeCandidateStatusEnum,
@@ -49,6 +61,8 @@ import type {
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TDecideImageSuggestionInput,
+  TResolveListingCheckInput,
   TSetSaleTypeInput,
   TAddGoldImageInput,
   TOrderGoldImagesInput,
@@ -57,6 +71,8 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TUploadReceiptInput,
+  TLandingProductsQuery,
+  TLandingDealsQuery,
 } from '@smetka/validation';
 
 export interface IApiClientOptions {
@@ -129,6 +145,82 @@ export class ApiClient {
 
   health(): Promise<{ status: string }> {
     return this.get('/health');
+  }
+
+  /** public, no auth: the web home page's chain carousel */
+  getLandingHero(): Promise<ILandingHero> {
+    return this.get('/landing/hero');
+  }
+
+  /** public: the deals section's quick filters and the deal count */
+  getLandingDeals(): Promise<ILandingDeals> {
+    return this.get('/landing/deals');
+  }
+
+  /** public: one page of today's deals, optionally one department */
+  getLandingDealsPage(query: Partial<TLandingDealsQuery> = {}): Promise<ILandingDealsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/deals/page${qs ? `?${qs}` : ''}`);
+  }
+
+  /** public: every comparable product, one page; optionally one department
+   *  and/or the products one chain sells */
+  getLandingProducts(query: Partial<TLandingProductsQuery> = {}): Promise<ILandingProductsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/products${qs ? `?${qs}` : ''}`);
+  }
+
+  /** public: a brand page's header (brand, manufacturer, categories, similar brands) */
+  getBrandPage(id: string): Promise<IBrandPage> {
+    return this.get(`/landing/brands/${encodeURIComponent(id)}`);
+  }
+
+  /** public: every product, brand and chain page, for sitemap.xml */
+  getSitemapEntries(): Promise<ISitemapEntries> {
+    return this.get('/landing/sitemap');
+  }
+
+  /** public: a chain's page (its hero highlights, flyers and stores) */
+  getChainPage(slug: string): Promise<IChainPage> {
+    return this.get(`/landing/chains/${encodeURIComponent(slug)}`);
+  }
+
+  /** public: one released product with its prices, diet facts and ingredients */
+  getProductPage(id: string): Promise<IProductPage> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}`);
+  }
+
+  /** the user's followed products, priced like the compare list, one page */
+  getWatchlistProducts(query: Partial<TLandingProductsQuery> = {}): Promise<ILandingProductsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/watchlist/products${qs ? `?${qs}` : ''}`);
+  }
+
+  /** the gold product ids on the user's watchlist (not muted) */
+  getWatchlistIds(): Promise<string[]> {
+    return this.get('/watchlist/ids');
+  }
+
+  /** adds a gold product to the user's watchlist (a heart on a product card) */
+  followProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
+    return this.post(`/watchlist/${goldProductId}`);
+  }
+
+  /** takes it off the watchlist (purchase history is kept) */
+  unfollowProduct(goldProductId: string): Promise<unknown> {
+    return this.delete(`/watchlist/${goldProductId}`);
   }
 
   register(input: TRegisterInput): Promise<IAppUser> {
@@ -222,9 +314,11 @@ export class ApiClient {
     search?: string;
     sizeValue?: number;
     sizeUnit?: string;
+    minChains?: number;
+    maxChains?: number;
     limit?: number;
     offset?: number;
-  }): Promise<IGoldProductWithMembers[]> {
+  }): Promise<IGoldProductPage> {
     const query = new URLSearchParams();
     if (params.categoryId) query.set('categoryId', params.categoryId);
     if (params.subcategoryIds && params.subcategoryIds.length > 0) {
@@ -233,6 +327,8 @@ export class ApiClient {
     if (params.search) query.set('search', params.search);
     if (params.sizeValue != null) query.set('sizeValue', String(params.sizeValue));
     if (params.sizeUnit) query.set('sizeUnit', params.sizeUnit);
+    if (params.minChains != null) query.set('minChains', String(params.minChains));
+    if (params.maxChains != null) query.set('maxChains', String(params.maxChains));
     if (params.limit != null) query.set('limit', String(params.limit));
     if (params.offset != null) query.set('offset', String(params.offset));
     const qs = query.toString();
@@ -301,6 +397,7 @@ export class ApiClient {
     missingWebsite?: boolean;
     missingLogo?: boolean;
     missingImage?: boolean;
+    logoPending?: boolean;
     limit?: number;
     offset?: number;
   }): Promise<IBrand[]> {
@@ -310,6 +407,7 @@ export class ApiClient {
     if (params.missingWebsite) query.set('missingWebsite', 'true');
     if (params.missingLogo) query.set('missingLogo', 'true');
     if (params.missingImage) query.set('missingImage', 'true');
+    if (params.logoPending) query.set('logoPending', 'true');
     if (params.limit != null) query.set('limit', String(params.limit));
     if (params.offset != null) query.set('offset', String(params.offset));
     const qs = query.toString();
@@ -322,6 +420,7 @@ export class ApiClient {
     missingWebsite?: boolean;
     missingLogo?: boolean;
     missingImage?: boolean;
+    logoPending?: boolean;
   }): Promise<{ count: number }> {
     const query = new URLSearchParams();
     if (params.search) query.set('search', params.search);
@@ -329,6 +428,7 @@ export class ApiClient {
     if (params.missingWebsite) query.set('missingWebsite', 'true');
     if (params.missingLogo) query.set('missingLogo', 'true');
     if (params.missingImage) query.set('missingImage', 'true');
+    if (params.logoPending) query.set('logoPending', 'true');
     const qs = query.toString();
     return this.get(`/admin/catalog/brands/count${qs ? `?${qs}` : ''}`);
   }
@@ -493,6 +593,29 @@ export class ApiClient {
 
   resolveSizeReview(goldProductId: string, body: TResolveSizeReviewInput): Promise<{ members: number }> {
     return this.post(`/admin/to-review/sizes/${goldProductId}`, body);
+  }
+
+  listListingChecks(limit?: number, offset?: number): Promise<IListingCheck[]> {
+    return this.get(`/admin/to-review/listings?${this.page(limit, offset)}`);
+  }
+
+  resolveListingCheck(
+    silverProductId: string,
+    body: TResolveListingCheckInput,
+  ): Promise<{ id: string; goldProductId: string }> {
+    return this.post(`/admin/to-review/listings/${silverProductId}`, body);
+  }
+
+  listHeldGold(limit?: number, offset?: number): Promise<IHeldGold[]> {
+    return this.get(`/admin/to-review/held-gold?${this.page(limit, offset)}`);
+  }
+
+  listImageSuggestions(limit?: number, offset?: number): Promise<IGoldImageSuggestionGroup[]> {
+    return this.get(`/admin/catalog/image-suggestions?${this.page(limit, offset)}`);
+  }
+
+  decideImageSuggestion(id: string, body: TDecideImageSuggestionInput): Promise<{ id: string; status: string }> {
+    return this.post(`/admin/catalog/image-suggestions/${id}`, body);
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

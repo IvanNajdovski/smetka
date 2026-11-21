@@ -37,3 +37,19 @@ export const resolveSizeReviewSchema = z.object({
   canonicalNameEn: z.string().trim().min(1).max(400).optional(),
 });
 export type TResolveSizeReviewInput = z.input<typeof resolveSizeReviewSchema>;
+
+// /admin/to-review listings: approve a flagged listing (it shows in the app
+// from now on) or split it into its own gold product, which never merges
+// back with the one it left.
+export const resolveListingCheckSchema = z.object({
+  action: z.enum(['approve', 'split']),
+});
+export type TResolveListingCheckInput = z.infer<typeof resolveListingCheckSchema>;
+
+// To review > Images: accept one suggested image (it becomes a product
+// image; `primary` puts it first) or reject it
+export const decideImageSuggestionSchema = z.object({
+  accept: z.boolean(),
+  primary: z.boolean().default(false),
+});
+export type TDecideImageSuggestionInput = z.input<typeof decideImageSuggestionSchema>;

@@ -19,6 +19,7 @@ load_dotenv()
 SYSTEM_USER_IDS = {
     "claude-code": "00000000-0000-0000-0000-00000000c1a0",
     "ingest-scheduler": "00000000-0000-0000-0000-000000005c4e",
+    "reviewer-claude": "00000000-0000-0000-0000-00000000c1a1",  # AI reviews (0058)
 }
 
 

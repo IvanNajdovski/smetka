@@ -1,0 +1,144 @@
+import type { IChainFlyer, ILandingBrandRef, ILandingChainRef, ILandingHighlight, ILandingOffer, ILandingSlide } from './landing';
+
+/** a manufacturer as the public brand and product pages show it */
+export interface ICatalogManufacturer {
+  id: string;
+  name: string;
+  nameEn?: string;
+  country?: string;
+  logoUrl?: string;
+  websiteUrl?: string;
+  /** LLM-written from the maker's own site; often still missing */
+  description?: string;
+}
+
+/** a brand as the public pages show it */
+export interface ICatalogBrand {
+  id: string;
+  name: string;
+  nameEn?: string;
+  logoUrl?: string;
+  imageUrl?: string;
+  websiteUrl?: string;
+  description?: string;
+  manufacturer?: ICatalogManufacturer;
+  /** the chain whose own label this is */
+  privateLabelChain?: ILandingChainRef;
+}
+
+export interface ICatalogCategoryCount {
+  id: string;
+  name: string;
+  nameEn?: string;
+  productCount: number;
+}
+
+/** GET /landing/brands/:id: the brand page's header and its similar brands;
+ *  the products come from GET /landing/products?brandId= */
+export interface IBrandPage {
+  brand: ICatalogBrand;
+  /** the brand's subcategories, most products first */
+  categories: ICatalogCategoryCount[];
+  /** the brand's released products with an image */
+  productCount: number;
+  /** brands with products in the same subcategories, most overlap first */
+  similarBrands: ILandingBrandRef[];
+}
+
+/** posno: strict = no meat, fish, dairy, egg or oil; fish_oil = fish and
+ *  oil allowed; no = not posno; null = unknown */
+export type TPosno = 'strict' | 'fish_oil' | 'no' | null;
+
+/** diet and processing facts; every flag: null/undefined = unknown, never "no" */
+export interface IProductDietary {
+  containsMeat?: boolean;
+  containsPork?: boolean;
+  containsFish?: boolean;
+  containsDairy?: boolean;
+  containsEgg?: boolean;
+  containsAlcohol?: boolean;
+  halalCertified?: boolean;
+  kosherCertified?: boolean;
+  isVegan?: boolean;
+  isVegetarian?: boolean;
+  posno: TPosno;
+  /** EU-14 keys (gluten, milk, eggs, ...) */
+  allergens?: string[];
+  /** true: `allergens` is the full declaration */
+  allergensComplete: boolean;
+  allergenTraces?: string[];
+  /** E-numbers, e.g. E330, E471 */
+  additives?: string[];
+  /** NOVA 1-4, unprocessed to ultra-processed */
+  novaGroup?: number;
+  nutriScore?: string;
+}
+
+/** per 100 g/ml */
+export interface IProductNutrition {
+  energyKcal?: number;
+  fat?: number;
+  saturatedFat?: number;
+  carbohydrates?: number;
+  sugars?: number;
+  fiber?: number;
+  proteins?: number;
+  salt?: number;
+}
+
+/** GET /landing/products/:id: one released product */
+export interface IProductPage {
+  goldProductId: string;
+  name: string;
+  nameEn?: string;
+  imageUrls: string[];
+  /** e.g. "500 g", "6 x 1.5 l" */
+  sizeLabel?: string;
+  category?: { id: string; name: string; nameEn?: string };
+  department?: { id: string; name: string; nameEn?: string };
+  brand?: ICatalogBrand;
+  day?: string;
+  /** every chain selling it that day, cheapest first */
+  offers: ILandingOffer[];
+  /** the median price across those chains */
+  marketPrice?: number;
+  dietary?: IProductDietary;
+  ingredients?: { text: string; lang?: string };
+  nutrition?: IProductNutrition;
+  /** shown under the data when any of it came from Open Food Facts (ODbL) */
+  dataCredit?: string;
+}
+
+/** every public page, for the web's sitemap.xml */
+export interface ISitemapEntries {
+  /** released gold products with an image (what /products/[id] serves) */
+  products: string[];
+  /** brands with at least one of those products */
+  brands: string[];
+  /** enabled chains' slugs */
+  chains: string[];
+}
+
+/** one store on the chain page's map */
+export interface IChainStore {
+  id: string;
+  name: string;
+  address?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
+  /** geocoded from a neighbourhood or town, not a street (geocode_confidence < 0.9) */
+  approximate: boolean;
+}
+
+/** the public chain page: the chain, its home-hero highlights and flyers, and its stores */
+export interface IChainPage {
+  chain: ILandingSlide['chain'];
+  /** the day the highlights are from (YYYY-MM-DD) */
+  day?: string;
+  highlights: ILandingHighlight[];
+  flyers: IChainFlyer[];
+  stores: IChainStore[];
+  /** towns with a store, most stores first */
+  cities: { city: string; count: number }[];
+}

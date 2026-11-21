@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   GoldReviewModeEnum,
@@ -11,11 +11,13 @@ import type {
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideImageSuggestionInput,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TResolveListingCheckInput,
   TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
@@ -62,13 +64,17 @@ export const useCatalogProductsQuery = (params: {
   search?: string;
   sizeValue?: number;
   sizeUnit?: string;
+  minChains?: number;
+  maxChains?: number;
   limit?: number;
   offset?: number;
 }) =>
   useQuery({
     queryKey: [...CATALOG_PRODUCTS_QUERY_KEY, params],
     queryFn: () => adminService.listCatalogProducts(params),
-    enabled: Boolean(params.categoryId) || Boolean(params.search) || params.sizeValue != null,
+    enabled:
+      Boolean(params.categoryId) || Boolean(params.search) || params.sizeValue != null || params.minChains != null,
+    placeholderData: keepPreviousData,
   });
 
 export const useSearchUnmatchedQuery = (params: { chainId?: string; search?: string; limit?: number }) =>
@@ -108,7 +114,10 @@ export const useUploadGoldImageMutation = () => {
   return useMutation({
     mutationFn: ({ productId, file }: { productId: string; file: File }) =>
       adminService.uploadGoldImage(productId, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
+    },
   });
 };
 
@@ -117,7 +126,10 @@ export const useAddGoldImageUrlMutation = () => {
   return useMutation({
     mutationFn: ({ productId, body }: { productId: string; body: TAddGoldImageInput }) =>
       adminService.addGoldImageUrl(productId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
+    },
   });
 };
 
@@ -126,7 +138,10 @@ export const useOrderGoldImagesMutation = () => {
   return useMutation({
     mutationFn: ({ productId, body }: { productId: string; body: TOrderGoldImagesInput }) =>
       adminService.orderGoldImages(productId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
+    },
   });
 };
 
@@ -135,7 +150,10 @@ export const useDeleteGoldImageMutation = () => {
   return useMutation({
     mutationFn: ({ productId, imageId }: { productId: string; imageId: string }) =>
       adminService.deleteGoldImage(productId, imageId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
+    },
   });
 };
 
@@ -172,6 +190,7 @@ export const useBrandsQuery = (params: {
   missingWebsite?: boolean;
   missingLogo?: boolean;
   missingImage?: boolean;
+  logoPending?: boolean;
   limit?: number;
   offset?: number;
 }) =>
@@ -186,6 +205,7 @@ export const useBrandsCountQuery = (params: {
   missingWebsite?: boolean;
   missingLogo?: boolean;
   missingImage?: boolean;
+  logoPending?: boolean;
 }) =>
   useQuery({
     queryKey: [...BRANDS_QUERY_KEY, 'count', params],
@@ -446,6 +466,54 @@ export const useSizeReviewsQuery = (page: number, pageSize: number) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useListingChecksQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'listings', page],
+    queryFn: () => adminService.listListingChecks(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveListingCheckMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ silverProductId, body }: { silverProductId: string; body: TResolveListingCheckInput }) =>
+      adminService.resolveListingCheck(silverProductId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
+
+export const useHeldGoldQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'held-gold', page],
+    queryFn: () => adminService.listHeldGold(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useImageSuggestionsQuery = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'images', page],
+    queryFn: () => adminService.listImageSuggestions(pageSize, page * pageSize),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useDecideImageSuggestionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TDecideImageSuggestionInput }) =>
+      adminService.decideImageSuggestion(id, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
 
 export const useResolveSizeReviewMutation = () => {
   const queryClient = useQueryClient();

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { AuthProvider } from '@/context/auth/Auth.context.provider';
+import { ThemeProvider } from '@/context/theme/Theme.context.provider';
 
 import type { IProvidersProps } from './providers.types';
 
@@ -12,7 +13,9 @@ export const Providers = ({ children }: IProvidersProps) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 };

@@ -27,6 +27,9 @@ Run:
     uv run match_gold_images.py --dry-run
     uv run match_gold_images.py --provider gemini --like "Кока Кола"
     uv run match_gold_images.py --provider gemini          # everything
+    # most widely sold first, matches to a TSV to check by eye, then write them:
+    uv run match_gold_images.py --min-chains 6 --limit 50 --review ../../data/logs/images_review.tsv
+    uv run match_gold_images.py --apply-review ../../data/logs/images_review.tsv
 """
 
 import argparse
@@ -93,13 +96,17 @@ def _chunks(items: list, n: int):
         yield items[i : i + n]
 
 
-def target_rows(conn, like: str | None = None, cross_chain_only: bool = True) -> list[tuple[str, str, str | None]]:
+def target_rows(conn, like: str | None = None, cross_chain_only: bool = True, min_chains: int | None = None,
+                limit: int | None = None, skip: set[str] | None = None,
+                promoted: bool = False) -> list[tuple[str, str, str | None]]:
     """[(id, canonical_name, brand_name_or_None), ...] for every
     gold_products row with no image yet. `cross_chain_only` (default,
     matching how this script is actually meant to be run) restricts to
     gold products backed by 2+ chains — the smaller, highest-value,
     already-verified-real subset, worth imaging before the much larger
-    single-chain backlog."""
+    single-chain backlog. `promoted`: only products on promotion at some
+    chain on the latest stats day (the home page's deals and compare list
+    show only gold with an image)."""
     sql = """
         select gp.id::text, gp.canonical_name, b.canonical_name
         from gold_products gp
@@ -107,18 +114,40 @@ def target_rows(conn, like: str | None = None, cross_chain_only: bool = True) ->
         where gp.image_url is null
     """
     params: list = []
-    if cross_chain_only:
-        sql += """
+    if min_chains is None:
+        min_chains = 2 if cross_chain_only else 1
+    if min_chains > 1:
+        sql += f"""
             and (
                 select count(distinct sp.chain_id)
                 from silver_products_gold_product m
                 join silver_products sp on sp.id = m.silver_product_id
                 where m.gold_product_id = gp.id
-            ) >= 2
+            ) >= {int(min_chains)}
+        """
+    if promoted:
+        sql += """
+            and exists (
+                select 1 from silver_products_gold_product m
+                join raw_products r on r.silver_product_id = m.silver_product_id
+                join prices p on p.raw_product_id = r.id
+                join price_stores ps on ps.price_id = p.id
+                where m.gold_product_id = gp.id
+                  and p.is_promo and p.regular_price > p.price
+                  and ps.last_seen >= (select max(day) from chain_department_stats)
+                  and ps.first_seen <= (select max(day) from chain_department_stats))
         """
     if like:
         sql += " and gp.canonical_name ilike %s"
         params.append(f"%{like}%")
+    if skip:
+        sql += " and not (gp.id::text = any(%s))"
+        params.append(sorted(skip))
+    # most widely sold first
+    sql += """ order by (select count(distinct sp.chain_id) from silver_products_gold_product m
+                         join silver_products sp on sp.id = m.silver_product_id where m.gold_product_id = gp.id) desc, gp.id"""
+    if limit:
+        sql += f" limit {int(limit)}"
     with conn.cursor() as cur:
         cur.execute(sql, params)
         return [(str(rid), name, brand) for rid, name, brand in cur.fetchall()]
@@ -163,10 +192,48 @@ def write_image(conn, gold_product_id: str, image_url: str) -> None:
     add_gold_image(conn, gold_product_id, image_url, "search")
 
 
-def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool = True) -> None:
-    caller = _PROVIDERS[provider]
+def apply_review(path: str, extra: bool = False) -> None:
+    """Write the matches left in a review TSV (delete the wrong lines first).
+
+    Only products with no image yet get images; several lines for one such
+    product go in, in file order (the first becomes the main image); no cap
+    on the count. With `extra`, products that already have images get these
+    appended instead. A URL the product already has is skipped."""
+    rows = [l.rstrip("\n").split("\t") for l in open(path) if l.strip() and not l.startswith("#")]
     with db.connect() as conn:
-        targets = target_rows(conn, like, cross_chain_only)
+        n = 0
+        written: dict[str, set[str]] = {}
+        for gid, _name, url, *_ in rows:
+            if gid in written:
+                if url in written[gid]:
+                    continue
+            elif extra:
+                have = {u for (u,) in conn.execute(
+                    "select url from gold_product_images where gold_product_id = %s", (gid,))}
+                if not have:
+                    continue
+                written[gid] = have
+                if url in have:
+                    continue
+            elif not conn.execute("select 1 from gold_products where id = %s and image_url is null", (gid,)).fetchone():
+                continue
+            write_image(conn, gid, url)
+            written.setdefault(gid, set()).add(url)
+            n += 1
+        conn.commit()
+    print(f"{n}/{len(rows)} image(s) written")
+
+
+def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool = True,
+        min_chains: int | None = None, limit: int | None = None, review: str | None = None,
+        skip: set[str] | None = None, promoted: bool = False, chunk: int | None = None) -> None:
+    caller = _PROVIDERS[provider]
+    # Groq's 8k-tokens-per-request cap answers 400 to a 100-name prompt
+    translate_chunk = chunk or TRANSLATE_CHUNK_SIZE
+    verify_chunk = min(chunk or VERIFY_CHUNK_SIZE, VERIFY_CHUNK_SIZE)
+    out = open(review, "a") if review else None
+    with db.connect() as conn:
+        targets = target_rows(conn, like, cross_chain_only, min_chains, limit, skip, promoted)
         scope = "cross-chain" if cross_chain_only else "all"
         print(f"{len(targets)} {scope} gold product(s) need an image")
         if not targets:
@@ -174,7 +241,7 @@ def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool =
 
         total_matched = total_targets = 0
         with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}) as client:
-            for chunk in _chunks(targets, TRANSLATE_CHUNK_SIZE):
+            for chunk in _chunks(targets, translate_chunk):
                 try:
                     queries = parse_translate_response(caller(build_translate_prompt(chunk), _TRANSLATE_SYSTEM_PROMPT))
                 except Exception as e:  # noqa: BLE001
@@ -187,6 +254,7 @@ def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool =
                     continue
 
                 by_id = {rid: (name, brand) for rid, name, brand in chunk}
+                matched_ids: set[str] = set()
                 verify_batch: list[tuple[str, str, str | None, list[dict]]] = []
                 for rid, query in queries.items():
                     if rid not in by_id:
@@ -199,7 +267,7 @@ def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool =
 
                 print(f"  searched {len(verify_batch)}/{len(chunk)} row(s), got candidates")
 
-                for vchunk in _chunks(verify_batch, VERIFY_CHUNK_SIZE):
+                for vchunk in _chunks(verify_batch, verify_chunk):
                     try:
                         results = parse_verify_response(caller(build_verify_prompt(vchunk), _VERIFY_SYSTEM_PROMPT))
                     except Exception as e:  # noqa: BLE001
@@ -212,9 +280,21 @@ def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool =
                         cands = vby_id[rid]
                         if not (0 <= idx < len(cands)):
                             continue
-                        write_image(conn, rid, cands[idx]["image_url"])
+                        if out:
+                            name, brand = by_id[rid]
+                            out.write("\t".join([rid, name, cands[idx]["image_url"], cands[idx]["title"].replace("\t", " ")]) + "\n")
+                            out.flush()
+                        else:
+                            write_image(conn, rid, cands[idx]["image_url"])
                         total_matched += 1
+                        matched_ids.add(rid)
                     conn.commit()
+                if out:
+                    # no candidates or none verified: logged so a later run can --skip them
+                    with open(review + ".nomatch", "a") as nm:
+                        for rid, name, _brand in chunk:
+                            if rid not in matched_ids:
+                                nm.write(f"{rid}\t{name}\n")
                 total_targets += len(chunk)
 
         if not dry_run:
@@ -231,5 +311,20 @@ if __name__ == "__main__":
         action="store_true",
         help="include single-chain gold products too (default: cross-chain only, the smaller high-value subset)",
     )
+    parser.add_argument("--chunk", type=int, help="products per model request (Groq needs ~10)")
+    parser.add_argument("--promoted", action="store_true", help="only products on promotion on the latest day")
+    parser.add_argument("--min-chains", type=int, help="only gold products sold at this many chains or more")
+    parser.add_argument("--limit", type=int, help="at most this many gold products, most widely sold first")
+    parser.add_argument("--review", metavar="TSV", help="append matches to this TSV instead of writing them")
+    parser.add_argument("--apply-review", metavar="TSV", help="write the matches left in a review TSV")
+    parser.add_argument("--extra", action="store_true",
+                        help="with --apply-review: add to products that already have images")
+    parser.add_argument("--skip", metavar="TSV", action="append", default=[],
+                        help="skip the gold products in this TSV (first column), e.g. rejected matches; repeatable")
     args = parser.parse_args()
-    run(args.provider, args.like, args.dry_run, cross_chain_only=not args.all_chains)
+    if args.apply_review:
+        apply_review(args.apply_review, extra=args.extra)
+    else:
+        run(args.provider, args.like, args.dry_run, cross_chain_only=not args.all_chains,
+            min_chains=args.min_chains, limit=args.limit, review=args.review, promoted=args.promoted, chunk=args.chunk,
+            skip={l.split("\t", 1)[0] for f in args.skip for l in open(f) if l.strip()})

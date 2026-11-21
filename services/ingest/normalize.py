@@ -390,7 +390,30 @@ _SPIRIT_GRAMS_RE = re.compile(r"(?<![\w.,])\d+\s?(?:Г|G|ГОД|GOD)\.?(?!\w)", 
 _HOURS_RE = re.compile(r"(?<![\w.,])(?:24|48|72|96|120)\s?(?:H|Ч|ЧАСА|HRS?)(?!\w)", re.IGNORECASE)
 
 
+# Chains type litres with "МЛ": "ВИНО ... 0.75МЛ", "JOGURT 1.45ML", "NILA 0.9ML"
+# are 750 ml, 1.45 l, 900 ml (user, 2026-11-13). Only on drinks, dairy,
+# detergents and softeners, at most two decimals ("1.250МЛ" already reads as
+# 1250 ml): pharmacy drops, a 4.9 ml lip balm and vapes really are millilitres.
+_LITRE_GOODS_RE = re.compile(
+    r"(?<!\w)(?:ВИН[ОА]|VINO|ПИВО|PIVO|ВОДА|VODA|СОК|SOK|ЧАЈ|ЧAJ|[CČ]AJ|ВОДКА|VODKA|ЏИН|GIN|ВИСКИ|VISKI|WHISKY|ЛИКЕР|LIKER|УЗО|OUZO"
+    r"|РАКИЈА|RAKIJA|ПРОСЕКО|PROSEKO|ПЕНЛИВО|PENLIVO|КОЛА|KOLA|СОДА|SODA|ЛИМЕНКА|LIMENKA|ЕЛИКСИР|ELIKSIR|ПИЈАЛОК|PIJALOK"
+    r"|ГАЗИРАН\w*|GAZIRAN\w*|КАБЕРНЕ|KABERNE\w*|СОВИЊОН|SOVI[WЊ]ON|ШАРДОНЕ|ШARDONE|[SŠ]ARDONE|МЕРЛО|MERLO\w*|СМУТ|МЕРИКС|MERIKS"
+    r"|ЈОГУРТ|JOGURT|МЛЕКО|MLEKO|ДЕТЕРГЕНТ\w*|DETERGENT\w*|DETER|ДЕТ|DET|ОМЕКНУВАЧ|OMEKNUVA[CČЧ])(?!\w)", re.IGNORECASE)
+_ML_AS_LITRES_RE = re.compile(r"(?<![\d.,])([0-4][.,]\d{1,2})\s?(?:МЛ|ML)\.?(?!\w)", re.IGNORECASE)
+# Ramstore glues "N/1" to the size: "КИФЛИЧКИ 6/1240Г" is 6/1 240 g (89 den),
+# "ТАБЛЕТИ 33/1627ГР" 33/1 627 g (user, 2026-11-13). Only a 4-digit number
+# starting with 1 after "/" ("6/155ML" and "6/120МЛ" are real sizes).
+_GLUED_PACK_RE = re.compile(r"(?<![\d.,])(\d{1,3})/1(\d{3})(?=\s*(?:ГР|Г|GR|G|МЛ|ML)(?!\w))", re.IGNORECASE)
+# dm types "2*38Г" as "2“38Г": a quote between a count and a weight/volume
+# is the pack sign (inches like 16" 9155 have no unit after them)
+_QUOTE_PACK_RE = re.compile(r"(?<![\d.,/])(\d{1,2})\s?[“”\"](?=\d+(?:[.,]\d+)?\s?(?:КГ|ГР|Г|KG|GR|G|МЛ|ML|Л|L)\.?(?!\w))", re.IGNORECASE)
+
+
 def _not_sizes(raw_string: str) -> str:
+    raw_string = _GLUED_PACK_RE.sub(r"\1/1 \2", raw_string)
+    raw_string = _QUOTE_PACK_RE.sub(r"\1x", raw_string)
+    if _LITRE_GOODS_RE.search(raw_string):
+        raw_string = _ML_AS_LITRES_RE.sub(r"\1Л", raw_string)
     if _SPIRITS_RE.search(raw_string) and _BOTTLE_LITRES_RE.search(raw_string):
         raw_string = _SPIRIT_GRAMS_RE.sub(" ", raw_string)
     raw_string = _HOURS_RE.sub(" ", raw_string)
@@ -448,7 +471,72 @@ def bag_litres(raw_string: str) -> float | None:
     return float(re.match(r"[\d.,]+", m.group(0)).group(0).replace(",", ".")) if m else None
 
 
+# Olives: "161-180" is the calibre (olives per kg), never a size, and the
+# chains sell them loose by the kg (user, 2026-11-13): "ЛАТРОВАЛИС ... 161-180
+# КГ", "... 161-180КГ" (not 180 kg), "ЕЛИТА 161-180 РЕФ.", Spar's "7/1 KISI"
+# (a bucket note; priced per kg) and a bare "МАСЛИНКИ КАЛАМАТА 141-160" are
+# 1 kg. A real pack size still wins ("ТОП ... 161-180 500ГФОЛИЈА" is 500 g).
+# Not a dish for olives ("ЗДЕЛА ЗА МАСЛИНКИ 15-60").
+_OLIVE_RE = re.compile(r"(?<!ЗА )(?<!ZA )(?<!\w)(?:МАСЛИН\w*|MASLIN\w*)", re.IGNORECASE)
+_CALIBRE_RE = re.compile(r"(?<!\d)(?<!\d[.,])\d{2,3}\s*[-–]\s*\d{2,3}(?![\d,])(?!\.\d)")
+# a unit glued to the next word once the calibre is gone: "500ГФОЛИЈА", "2KG141-160"
+_GLUED_UNIT_RE = re.compile(r"(\d\s*(?:КГ|ГР|Г|KG|GR|G))(?=[А-ЯЀ-ЏA-Z])", re.IGNORECASE)
+# "РЕФ."/"REF." is Vero's and Spar's short "РЕФУС" (loose)
+_REF_RE = re.compile(r"(?<!\w)(?:РЕФ|REF)\.?(?!\w)", re.IGNORECASE)
+
+
+def strip_calibre(text: str) -> str:
+    """A listing or name without the ranges that aren't sizes: an olive's
+    calibre, a fish's or cheese piece's weight (other text unchanged)."""
+    if _OLIVE_RE.search(text):
+        text = _CALIBRE_RE.sub(" ", text)
+    if _PIECE_WEIGHT_GOODS_RE.search(text):
+        text = _PIECE_RANGE_RE.sub(lambda m: " " if int(m.group(1)) < int(m.group(2)) else m.group(0), text)
+    return text
+
+
+def _olive_size(raw_string: str) -> "ParsedSize | None":
+    text = _GLUED_UNIT_RE.sub(r"\1 ", _REF_RE.sub(" РЕФУС ", strip_calibre(raw_string)))
+    size = _parse_size_plain(text)
+    if size and size.unit_type == "weight":
+        return size
+    return ParsedSize(1000.0, "g", "weight", None, None)
+
+
+# Fish, seafood, cured meat and cheese cut from a wheel: "150-250гр" is one
+# piece's weight and the goods are sold by the kg (user, 2026-11-13): "RIBA
+# OSLIЧ Adrijus 150gr-250gr 1/1", "ПАСТРМКА 250-350 ГР.", "ЕДАМ 250-300 ГР."
+# are 1 kg. A size printed beside the range still wins ("ОСЛИЧ 150-250гр.
+# 1кгр" is 1 kg, "КАШКАВАЛ 300-500Г" alone is 1 kg too).
+_PIECE_WEIGHT_GOODS_RE = re.compile(
+    r"(?<!\w)(?:РИБ[АИ]|RIB[AI]|ОСЛИЧ\w*|OSLI[ЧCČ\]]\w*|ХЕК|HEK|СКУШ\w*|SKU[SŠШ]\w*|ПАСТРМК\w*|PASTRMK\w*|ОКТОПОД\w*|OKTOPOD\w*"
+    r"|ЛОСОС\w*|LOSOS\w*|ЛИГНИ\w*|LIGNI\w*|ПРШУТ\w*|PR[ШSŠ]UT\w*|КАШКАВАЛ\w*|KA[ШSŠ]KAVAL\w*|ЕДАМ|EDAM|ГАУДА|GAUDA)(?!\w)",
+    re.IGNORECASE)
+_PIECE_RANGE_RE = re.compile(
+    r"(?<![\d.,])(\d{2,4})\s*(?:ГР|Г|GR|G)?\.?\s*[-–]\s*(\d{2,4})\s*(?:ГР|Г|GR|G)\.?(?!\w)", re.IGNORECASE)
+
+
+def _piece_range(raw_string: str) -> "re.Match | None":
+    m = _PIECE_RANGE_RE.search(raw_string)
+    return m if m and int(m.group(1)) < int(m.group(2)) and _PIECE_WEIGHT_GOODS_RE.search(raw_string) else None
+
+
+def _by_weight_size(raw_string: str) -> "ParsedSize | None":
+    size = _parse_size_plain(_PIECE_RANGE_RE.sub(" ", raw_string))
+    if size and size.unit_type == "weight":
+        return size
+    return ParsedSize(1000.0, "g", "weight", None, None)
+
+
 def parse_size(raw_string: str) -> ParsedSize | None:
+    if _OLIVE_RE.search(raw_string) and _CALIBRE_RE.search(raw_string):
+        return _olive_size(raw_string)
+    if _piece_range(raw_string):
+        return _by_weight_size(raw_string)
+    return _parse_size_plain(raw_string)
+
+
+def _parse_size_plain(raw_string: str) -> ParsedSize | None:
     raw_string = _not_sizes(raw_string)
     if _BAG_RE.search(raw_string) and _BAG_USE_RE.search(raw_string):
         if size := _bag_count(raw_string):
@@ -558,10 +646,11 @@ def _checked_size(size: "ParsedSize | None", raw_string: str) -> ParsedSize | No
 # quantity on one item ("КОЛБАС ЗЛАТИБОРАЦ 100Г 15/1", "ЏАМБО ЕНЕРЏИ МИКС 75ГР 24/1")
 _TOTAL_WEIGHT_GOODS_RE = re.compile(
     r"(?<!\w)(?:ТОРТИЉ\w*|TORTIL\w*|ТОСТ|TOST|ЛЕБ|LEB|ЛЕПЧИЊ\w*|LEP[CČ]IN\w*|ПИТ[АИ]|PIT[AI]|ШКОЛКИ|[SŠ]KOLKI|ЧАЈ|[CČ]AJ|"
-    r"ЗЕМИЧК\w*|ЛЕПИЊ\w*|ЛАЈБИЦ\w*|КРОФН\w*|МАФИН\w*|ЕКЛЕР\w*|РОЛАТ\w*|"
+    r"ЗЕМИЧК\w*|КИФЛ\w*|KIFL\w*|КРОАСАН\w*|KROASAN\w*|ЛЕПИЊ\w*|ЛАЈБИЦ\w*|КРОФН\w*|МАФИН\w*|ЕКЛЕР\w*|РОЛАТ\w*|"
     # a multipack prints its total ("МАРС СЛАДОЛЕД БАР МУЛТИПАК 6/1 240 ГР"
     # is 6 x 40 g), so do Halej cakes ("ХАЛЕЈ ... 240ГР 8/1", 8 x 30 g)
-    r"МУЛТИПАК|MULTIPAK|ХАЛЕЈ|HALEJ)(?!\w)",
+    # PEZ refills: "ПЕЗ 51гр РЕФИЛ 6/1" is 6 x 8.5 g (Stokomak: "51гр.(6х8,5гр)")
+    r"МУЛТИПАК|MULTIPAK|ХАЛЕЈ|HALEJ|ПЕЗ|PEZ)(?!\w)",
     re.IGNORECASE)
 _TIMES_RE = re.compile(r"\d\s*[xXхХ*]\s*\d")
 # a box of capsules prints one capsule's weight ("КАПСУЛИ САВЕКС 19гр 18/1"
@@ -570,7 +659,41 @@ _CAPSULES_RE = re.compile(r"(?<!\w)(?:КАПСУЛ\w*|KAPSUL\w*|CAPSUL\w*|ДОЛ
 CARTON_MIN = 12
 
 
+# baking sachets with "N+M ГРАТИС" or "N/1" print either one sachet ("ВАНИЛИН ШЕЌЕР
+# 10GR 6+1") or the box total ("ВАНИЛА ДР ЕТКЕР 70гр 6+1ГРАТИС" is 7 x 10 g,
+# user 2026-11-13; "ПЕЦИВО 84гр 6+1" 7 x 12 g, "ПУДИНГ 3+1 152Г" 4 x 38 g):
+# a total is one that splits evenly into a sachet's usual weight. Pudding
+# cups (Ерман 100Г 2+2, 20 ден each) don't split into a powder sachet's 35-50 g
+_SACHET_GOODS = (
+    (re.compile(r"(?<!\w)(?:ВАНИЛ\w*|VANIL\w*|ПЕЦИВО|PECIVO|КВАСЕЦ|KVASEC|ЦИМЕТ|CIMET)(?!\w)", re.I), 5, 15),
+    (re.compile(r"(?<!\w)(?:ПУДИНГ|PUDING)(?!\w)", re.I), 35, 50),
+)
+
+
+def _sachet_total(size: "ParsedSize", raw_string: str) -> "ParsedSize | None":
+    n = size.package_count
+    if size.unit != "g" or not n or n < 2:
+        return None
+    m = _PLUS_PACK_RE.search(raw_string)
+    k = _PACK_COUNT_RE.search(raw_string)
+    # "6+1" or "4/1" ("KVASEC 28G DR.ETKER 4/1" is 4 x 7 g, "ПУДИНГ 3/1 141Г" 3 x 47 g)
+    if not (m and int(m.group(1)) + int(m.group(2)) == n or k and int(k.group(1) or k.group(2)) == n):
+        return None
+    one = size.value / n
+    for goods, lo, hi in _SACHET_GOODS:
+        if goods.search(raw_string):
+            # pudding first matched as vanilla: "ПУДИНГ ВАНИЛА" is a pudding
+            if goods is _SACHET_GOODS[0][0] and _SACHET_GOODS[1][0].search(raw_string):
+                continue
+            if lo <= one <= hi and abs(one - round(one)) < 1e-6:
+                return ParsedSize(value=float(round(one)), unit="g", unit_type=size.unit_type, package_count=n)
+            return None
+    return None
+
+
 def _weight_beside_pack(size: "ParsedSize | None", raw_string: str) -> "ParsedSize | None":
+    if size and (sachet := _sachet_total(size, raw_string)):
+        return sachet
     if not size or size.unit != "g" or not size.package_count or size.package_count < 2 or _TIMES_RE.search(raw_string):
         return size
     m = _PACK_COUNT_RE.search(raw_string)

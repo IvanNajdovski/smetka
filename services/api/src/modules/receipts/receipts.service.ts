@@ -40,6 +40,7 @@ import {
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
+import { abbrevLeftover, abbrevShortlistWord, abbrevTokens } from './receipt-abbrev-match.helpers.js';
 import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
@@ -77,6 +78,9 @@ const PRICE_LOOKBACK_DAYS = 14;
 // receipt-longer-than-listing match (matchByContainedAndPrice): how many
 // listings the SQL shortlist may return before the word check
 const CONTAINED_MAX_CANDIDATES = 200;
+// abbreviated-name match (matchByAbbreviationAndPrice): the SQL shortlist cap
+// (a brand plus the size; dm's Babylove 100g line alone is ~15 listings)
+const ABBREV_MAX_CANDIDATES = 300;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
 
@@ -659,6 +663,13 @@ export class ReceiptsService {
         silverProductId = await this.matchByContainedAndPrice(line, chainId, at);
       }
 
+      if (!silverProductId) {
+        // an abbreviated name (dm: "БЕБИЛОВЕ ПАУЧ ПРА/БАН/ЈАБ 100Г" for
+        // "... ПРАСКА БАНАНА И ЈАБОЛКА 100Г"): word starts in order, same
+        // numbers, the receipt's price, fewest leftover words, one gold product
+        silverProductId = await this.matchByAbbreviationAndPrice(line, chainId, at);
+      }
+
       let goldProductId: string | undefined;
       if (silverProductId) {
         const [link] = await this.db
@@ -715,6 +726,53 @@ export class ReceiptsService {
     const prices = await this.storeOrChainPrices(candidates.map((c) => c.id), at);
     const hits = candidates.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
     return hits.length === 1 ? hits[0].id : undefined;
+  }
+
+  private async matchByAbbreviationAndPrice(
+    line: IParsedReceiptLine,
+    chainId: string,
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<string | undefined> {
+    const tokens = abbrevTokens(line.rawString);
+    const word = abbrevShortlistWord(tokens);
+    if (!word) {
+      return undefined;
+    }
+    const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+    const shortlist = await this.db
+      .select({ id: silverProducts.id, rawString: silverProducts.rawString })
+      .from(silverProducts)
+      .where(
+        and(
+          eq(silverProducts.chainId, chainId),
+          sql`${normalized} like ${`%${word}%`}`,
+          ...[...tokens.numbers].map((n) => sql`${normalized} like ${`%${n}%`}`),
+        ),
+      )
+      .limit(ABBREV_MAX_CANDIDATES);
+    const scored = shortlist
+      .map((c) => ({ id: c.id, leftover: abbrevLeftover(tokens, abbrevTokens(c.rawString)) }))
+      .filter((c): c is { id: string; leftover: number } => c.leftover !== undefined);
+    if (scored.length === 0) {
+      return undefined;
+    }
+    const prices = await this.storeOrChainPrices(scored.map((c) => c.id), at);
+    const priced = scored.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
+    if (priced.length === 0) {
+      return undefined;
+    }
+    const best = Math.min(...priced.map((c) => c.leftover));
+    const hits = priced.filter((c) => c.leftover === best);
+    // the same product listed twice (OCR spellings "ДМ БИО" / "ДМБИО") is fine
+    const links = await this.db
+      .select({ goldProductId: silverProductsGoldProduct.goldProductId })
+      .from(silverProductsGoldProduct)
+      .where(inArray(silverProductsGoldProduct.silverProductId, hits.map((h) => h.id)));
+    const golds = new Set(links.map((l) => l.goldProductId));
+    if (hits.length === 1 || (golds.size === 1 && links.length === hits.length)) {
+      return hits[0].id;
+    }
+    return undefined;
   }
 
   /**

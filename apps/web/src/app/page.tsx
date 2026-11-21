@@ -1,3 +1,5 @@
+import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
+import { DealsSection } from "@/components/layouts/deals-section/deals-section.component";
 import { Header } from "@/components/layouts/header/header.component";
 
 const FEATURES = [
@@ -24,20 +26,17 @@ export default function LandingPage() {
     <>
       <Header />
       <main className="flex-1">
-        <section className="mx-auto flex max-w-3xl flex-col gap-6 px-6 pt-24 pb-16 text-center sm:pt-32">
-          <p className="text-sm font-medium tracking-wide text-teal uppercase">
-            Сметка · North Macedonia
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Know what your groceries actually cost.
-          </h1>
+        <ChainHero />
+        <DealsSection />
+
+        <section className="mx-auto flex max-w-3xl flex-col gap-6 px-6 pb-16 text-center">
           <p className="text-lg text-slate text-balance">
             Photograph your fiscal receipts. See your real spending, your
             personal inflation rate, and promotions on the products you
             actually buy — not a stateless price-comparison site guessing on
             your behalf.
           </p>
-          <div className="mt-2 flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-4">
             <a
               href="mailto:contact@smetka.mk?subject=Notify%20me%20when%20Сметка%20launches"
               className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors hover:bg-ink-hover"

@@ -11,6 +11,7 @@ import {
   saveResizedImage,
   saveSanitizedSvg,
 } from '../../common/storage/image-storage.helpers.js';
+import { detectImageMimeType } from '../../common/storage/jxl-decode.helpers.js';
 import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -58,12 +59,13 @@ export class ChainsAdminController {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
-    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
-      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
-    }
     const buffer = await file.toBuffer();
+    const mimetype = detectImageMimeType(buffer, file.mimetype);
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${mimetype}`);
+    }
     const stored =
-      file.mimetype === 'image/svg+xml'
+      mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
         : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
     await mirrorToR2('chains', UPLOADS_DIR, stored.files);

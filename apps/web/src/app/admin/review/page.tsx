@@ -29,7 +29,7 @@ const SILVER_MODES = Object.values(SilverReviewModeEnum);
 // another. Reviewed products never come back (quality_reviews).
 const ReviewPage = () => {
   const [tab, setTab] = useState<TLayerTab>('gold');
-  const [goldMode, setGoldMode] = useState<GoldReviewModeEnum>(GoldReviewModeEnum.LowConfidence);
+  const [goldMode, setGoldMode] = useState<GoldReviewModeEnum>(GoldReviewModeEnum.MostChains);
   const [silverMode, setSilverMode] = useState<SilverReviewModeEnum>(SilverReviewModeEnum.Random);
   const [chain, setChain] = useState<string>('');
   const [hidden, setHidden] = useState<Set<string>>(new Set());

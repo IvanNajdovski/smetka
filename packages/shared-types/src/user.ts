@@ -11,6 +11,7 @@ export enum UserRoleEnum {
 export const SYSTEM_USER_IDS = {
   claudeCode: '00000000-0000-0000-0000-00000000c1a0',
   ingestScheduler: '00000000-0000-0000-0000-000000005c4e',
+  reviewerClaude: '00000000-0000-0000-0000-00000000c1a1',
 } as const;
 
 /** public shape of an app user — never includes passwordHash or verificationToken, which exist only as auth-only columns in services/api's schema.ts, same split as preprop's IUser. */

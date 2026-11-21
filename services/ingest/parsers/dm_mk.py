@@ -68,7 +68,7 @@ import re
 import statistics
 
 import pytesseract
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 from parsers import dm_text
 
@@ -212,6 +212,19 @@ def column_skus(img: Image.Image, x_left: int, k: float, top: int) -> list[tuple
             if re.fullmatch(r"\d{4,8}", d["text"][i].strip())]
 
 
+def _dark_text(img: Image.Image) -> Image.Image:
+    """Black text on white, with the table's blue row and cell lines gone.
+    A grey threshold kept the lines, which run under the prices, and the
+    digits-only read then found 1 price on a 50-row page (2026-11-15: the
+    dm Bio milk 1.5% at 99 ден., OCR'd as 59 by the page pass, was dropped
+    for having no printed price). Apply it after enlarging: masking first
+    thins the strokes and 9 reads as 3."""
+    r, _g, b = img.convert("RGB").split()
+    dark = img.convert("L").point(lambda p: 255 if p < 140 else 0)
+    not_blue = ImageChops.subtract(b, r).point(lambda p: 255 if p < 40 else 0)
+    return ImageOps.invert(ImageChops.multiply(dark, not_blue))
+
+
 def column_prices(img: Image.Image, x_left: int, x_right: int, top: int) -> list[tuple[float, float]]:
     """A digits-only OCR pass over just the current-price column, enlarged
     3x: [(row y in `img` pixels, price)]. The page pass misreads ~16% of
@@ -219,8 +232,8 @@ def column_prices(img: Image.Image, x_left: int, x_right: int, top: int) -> list
     Macedonian model takes for letters. "ден." can't be read with this
     whitelist, so a cell reads as the price and some stray digits after it;
     the first number on the line is the price."""
-    col = img.crop((max(0, x_left - 6), top, x_right, img.size[1])).convert("L")
-    col = col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS).point(lambda p: 255 if p > 165 else 0)
+    col = img.crop((max(0, x_left - 6), top, x_right, img.size[1]))
+    col = _dark_text(col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS))
     col = ImageOps.expand(col, border=25, fill=255)
     d = pytesseract.image_to_data(col, config="--psm 6 -c tessedit_char_whitelist=0123456789.,",
                                   output_type=pytesseract.Output.DICT)
@@ -354,12 +367,14 @@ _PRICE_OK_RE = re.compile(r"\d")
 
 def _reading_quality(cells: dict, printed: set | None = None) -> tuple:
     """Which of two OCR readings of one row to keep: a price printed on the
-    page (when the page text is known), a real price, then a name with
-    fewer stray characters, then the longer name."""
+    page (when the page text is known), a real price, the page pass's own
+    price over the column re-read's, then a name with fewer stray
+    characters, then the longer name."""
     name = cells.get("name", "")
     junk = sum(1 for ch in name if not (ch.isalnum() or ch in " .,/-%&+'"))
     price = _num(cells.get("price", ""))
-    return (printed is not None and price in printed, price is not None, -junk, len(name))
+    return (printed is not None and price in printed, price is not None, not cells.get("price_from_column"),
+            -junk, len(name))
 
 
 def dedupe_rows(rows: list[dict], printed: set | None = None) -> list[dict]:
@@ -420,6 +435,7 @@ def _parse(image_bytes: bytes, printed: set | None = None) -> tuple[list[dict], 
             first, second = _num(cells["price"]), cells.get("price_column")
             if first not in printed and second in printed:
                 cells["price"] = f"{second:.2f}"
+                cells["price_from_column"] = True
     for cells in dedupe_rows(read, printed):
         name = _clean(cells["name"])
         price = _num(cells["price"])

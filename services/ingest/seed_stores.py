@@ -18,7 +18,7 @@ Run:
 import httpx
 
 import db
-from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
@@ -101,6 +101,8 @@ SOURCES = [
     # a real chain of its own, not Dim (see archiver.py's CHAINS note)
     ("spar", "Spar", spar.list_stores),
     ("viola", "Viola", viola.list_stores),
+    ("amaro", "Amaro", amaro.list_stores),
+    ("tinex", "Tinex", tinex.list_stores),
     ("zegin", "Zegin", zegin.list_stores),
     ("eurofarm", "Eurofarm", eurofarm.list_stores),
     ("dm_mk", "dm", dm_mk.list_stores),

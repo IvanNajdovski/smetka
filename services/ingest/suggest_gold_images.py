@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""
+Queue images a person should confirm before they become product images.
+
+Reads a review TSV in match_gold_images.py's format (gold id, name, image
+URL, note), downloads each image into data/uploads/suggestions/ (local only:
+upload_images_to_r2.py never sends that folder) and adds a pending
+gold_image_suggestions row. The admin decides on /admin/to-review, Images
+tab: accepting stores the file as a product image (webp, thumbnail, R2 copy)
+the way an upload does; rejecting deletes the local file.
+
+Skipped: a URL already suggested for that product, files that aren't a raster image or are under MIN_SIDE px.
+
+Run:
+    uv run suggest_gold_images.py ../../data/logs/images_unsure.tsv
+"""
+
+import argparse
+import io
+import uuid
+from pathlib import Path
+
+import httpx
+from PIL import Image
+
+import db
+
+SUGGESTION_DIR = Path(__file__).resolve().parents[2] / "data" / "uploads" / "suggestions"
+MIN_SIDE = 200
+MAX_BYTES = 10 * 1024 * 1024
+FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+
+
+def fetch_image(client: httpx.Client, url: str) -> tuple[bytes, str] | None:
+    try:
+        r = client.get(url, timeout=30)
+        r.raise_for_status()
+    except httpx.HTTPError:
+        return None
+    body = r.content
+    if len(body) > MAX_BYTES:
+        return None
+    try:
+        im = Image.open(io.BytesIO(body))
+        im.verify()
+        im = Image.open(io.BytesIO(body))
+    except Exception:  # noqa: BLE001 - anything PIL can't read is not an image
+        return None
+    if im.format not in FORMATS or min(im.size) < MIN_SIDE:
+        return None
+    return body, FORMATS[im.format]
+
+
+def add(path: str) -> None:
+    rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf-8") if l.strip() and not l.startswith("#")]
+    SUGGESTION_DIR.mkdir(parents=True, exist_ok=True)
+    added = skipped = failed = 0
+    with db.connect() as conn, httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
+        for gid, _name, url, *rest in rows:
+            note = (rest[0] if rest else "")[:255] or None
+            dup = conn.execute(
+                "select 1 from gold_image_suggestions where gold_product_id = %s and source_url = %s", (gid, url)
+            ).fetchone()
+            if dup:
+                skipped += 1
+                continue
+            got = fetch_image(client, url)
+            if not got:
+                failed += 1
+                print(f"  not an image or too small: {url}")
+                continue
+            body, ext = got
+            name = f"{uuid.uuid4()}.{ext}"
+            (SUGGESTION_DIR / name).write_bytes(body)
+            conn.execute(
+                "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note) values (%s, %s, %s, %s)",
+                (gid, name, url, note),
+            )
+            conn.commit()
+            added += 1
+    print(f"{added} suggestion(s) added, {skipped} skipped (already suggested), {failed} failed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("tsv", help="gold id, name, image URL, note (tab-separated)")
+    add(parser.parse_args().tsv)

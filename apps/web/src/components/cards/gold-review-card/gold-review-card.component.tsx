@@ -5,6 +5,7 @@ import { useMarkReviewedMutation, useRemoveAliasMutation } from '@/api/queries/a
 import { QualityReviewLayerEnum, QualityReviewVerdictEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { GoldImageList } from '@/components/lists/gold-image-list/gold-image-list.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import { LOW_CONFIDENCE, PRICE_SPREAD_WARNING } from './gold-review-card.constants';
@@ -57,6 +58,10 @@ export const GoldReviewCard = ({ product, onReviewed, onMemberUnlinked }: IGoldR
             </span>
           ) : null}
         </div>
+      </div>
+
+      <div className="mt-4">
+        <GoldImageList productId={product.id} images={product.images ?? []} />
       </div>
 
       <ul className="mt-4 divide-y divide-ink-2/10 text-sm">

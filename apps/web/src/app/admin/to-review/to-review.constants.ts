@@ -1,6 +1,21 @@
-export type TQueueTab = 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands';
+export type TQueueTab = 'listings' | 'heldGold' | 'images' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands';
 
 export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
+  {
+    tab: 'listings',
+    label: 'Listings',
+    hint: 'Listings that joined a gold product and aren’t shown in the app yet. The daily checks compare each with its raw text and the gold product; flagged ones come first. Approve shows it; Split moves it to a gold product of its own, which never merges back.',
+  },
+  {
+    tab: 'heldGold',
+    label: 'Held gold',
+    hint: 'New gold products not released yet, closest to release first. Fix the reasons (an image, names, a listing on the Listings tab) and the next daily run releases them.',
+  },
+  {
+    tab: 'images',
+    label: 'Images',
+    hint: 'Images a search found that nobody has confirmed yet, most widely sold products first. They stay on this machine until you accept one: it then becomes a product image (and goes to R2). Click a picture to see it full size. Only accept the exact product: same variant, size and pack design, no watermarks.',
+  },
   {
     tab: 'categories',
     label: 'Categories',

@@ -19,6 +19,14 @@ export interface IGoldProduct {
   /** a bonus pack's free extra in sizeUnit; sizeValue is the total
    *  ("500мл + 250мл": 750, bonus 250). */
   bonusValue?: number;
+  /** a set listing (services/ingest/sets.py): one product plus a free extra,
+   *  or several paid products at one price, whose size is only one part. */
+  setKind?: SetKindEnum;
+  /** pending until complete with an image (release_gold.py); only
+   *  released products show outside /admin */
+  status: GoldStatusEnum;
+  /** why a pending product is held back ("no_image", "member_size_differs"…) */
+  releaseBlockers?: string[];
   sizeUnit?: string;
   unitType?: string;
   packageSize: number;
@@ -75,6 +83,13 @@ export interface IGoldProductWithMembers extends IGoldProduct {
   price: string | null;
 }
 
+/** `GET /admin/catalog/products`: one page of gold products plus the total
+ *  that match the filters, for page numbers. */
+export interface IGoldProductPage {
+  items: IGoldProductWithMembers[];
+  total: number;
+}
+
 /** GET /admin/catalog/categories/:id/suggestions' response shape for the
  *  GOLD layer — a gold product NOT currently in the category, suggested
  *  because it's textually close to one that IS. Mirrors ICategorySuggestion. */
@@ -89,4 +104,15 @@ export interface IGoldCategorySuggestion {
 export interface ISimilarGoldProduct {
   product: IGoldProductWithMembers;
   score: number;
+}
+
+export enum SetKindEnum {
+  Gift = 'gift',
+  Bundle = 'bundle',
+}
+
+/** Pending until services/ingest/release_gold.py finds it complete. */
+export enum GoldStatusEnum {
+  Pending = 'pending',
+  Released = 'released',
 }

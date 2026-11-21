@@ -1,0 +1,18 @@
+export interface ICompareProductListProps {
+  /** one department (categories id); every department when omitted */
+  departmentId?: string;
+  /** only what this chain sells (slug), its promotions first */
+  chain?: string;
+  /** one brand's products (the brand page) */
+  brandId?: string;
+  /** one subcategory (the brand page's category chips) */
+  categoryId?: string;
+  /** products already shown above (the deals), left out here */
+  excludeIds?: ReadonlySet<string>;
+  /** only the logged-in user's followed products ("My products") */
+  followed?: boolean;
+  /** shown when nothing is listed and no search is typed */
+  emptyText?: string;
+  /** the grid's accessible name; the search box is "Search {label}" */
+  label: string;
+}

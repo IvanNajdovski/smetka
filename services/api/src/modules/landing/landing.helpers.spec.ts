@@ -1,0 +1,323 @@
+import { describe, expect, it } from 'vitest';
+import { LandingHighlightKindEnum } from '@smetka/shared-types';
+import type { ILandingProduct } from '@smetka/shared-types';
+
+import {
+  storeCities,
+  toChainStore,
+  attachBrands,
+  attachImages,
+  compareProduct,
+  dealChainFirst,
+  interleaveDeals,
+  posnoOf,
+  sizeLabelOf,
+  pickHighlights,
+  productsFor,
+  productsKey,
+  toOffer,
+} from './landing.helpers.js';
+import type { IDepartmentProducts, IDepartmentStatRow } from './landing.helpers.js';
+
+const row = (chainId: string, dept: string, o: Partial<IDepartmentStatRow>): IDepartmentStatRow => ({
+  chainId,
+  departmentId: dept,
+  departmentName: dept,
+  departmentNameEn: dept,
+  products: 100,
+  promos: 0,
+  productsCompared: 50,
+  priceIndex: null,
+  ...o,
+});
+
+const product = (id: string, o: Partial<ILandingProduct> = {}): ILandingProduct => ({
+  goldProductId: id,
+  name: id,
+  imageUrls: [],
+  price: 90,
+  ...o,
+});
+
+/** one saver per chain/department, and a 20%-off promo unless `noPromos` */
+const examples = (rows: IDepartmentStatRow[], noPromos = false) =>
+  new Map<string, IDepartmentProducts>(
+    rows.map((r) => [
+      productsKey(r.chainId, r.departmentId),
+      {
+        savers: [product(`saver-${r.chainId}-${r.departmentId}`, { marketPrice: 100 })],
+        promos: noPromos ? [] : [product(`promo-${r.chainId}-${r.departmentId}`, { regularPrice: 112, discountPct: 20 })],
+      },
+    ]),
+  );
+
+const pick = (rows: IDepartmentStatRow[], noPromos = false) => pickHighlights(rows, examples(rows, noPromos));
+
+describe('pickHighlights', () => {
+  it('names the lowest index cheapest and prefers it over choice', () => {
+    const picked = pick([
+      row('kam', 'Meat', { priceIndex: 0.94, products: 160 }),
+      row('vero', 'Meat', { priceIndex: 1.05, products: 940 }),
+      row('spar', 'Meat', { priceIndex: 0.99, products: 870, promos: 150 }),
+    ]);
+    expect(picked.get('kam')?.[0]).toMatchObject({ kind: LandingHighlightKindEnum.Cheapest, value: 0.94, chainsRanked: 3 });
+    expect(picked.get('spar')?.[0].kind).toBe(LandingHighlightKindEnum.MostPromos);
+    expect(picked.get('vero')?.[0].kind).toBe(LandingHighlightKindEnum.MostChoice);
+  });
+
+  it('backs a price claim with savers and a promotion claim with promotions', () => {
+    const picked = pick([
+      row('kam', 'Meat', { priceIndex: 0.9 }),
+      row('vero', 'Meat', { priceIndex: 1.1, promos: 40 }),
+      row('spar', 'Meat', { priceIndex: 1.0 }),
+    ]);
+    expect(picked.get('kam')?.[0].products[0].goldProductId).toBe('saver-kam-Meat');
+    expect(picked.get('vero')?.[0].products[0].goldProductId).toBe('promo-vero-Meat');
+  });
+
+  it('keeps one row per department, at most three, filling with top discounts', () => {
+    const depts = ['Fruit & Vegetables', 'Meat', 'Dairy Products', 'Beverages'];
+    const rows = depts.flatMap((d) => [row('kam', d, { priceIndex: 0.9 }), row('vero', d, { priceIndex: 1.1, products: 500 })]);
+    const picked = pick(rows);
+    expect(picked.get('kam')!.map((h) => h.departmentNameEn)).toEqual(['Fruit & Vegetables', 'Meat', 'Dairy Products']);
+    // vero wins choice everywhere: three most-choice rows, no filler needed
+    expect(picked.get('vero')!.every((h) => h.kind === LandingHighlightKindEnum.MostChoice)).toBe(true);
+  });
+
+  it('fills a chain that wins nothing with its deepest promotions', () => {
+    const rows = [
+      row('kam', 'Meat', { priceIndex: 0.9, products: 300 }),
+      row('ram', 'Meat', { priceIndex: 1.1 }),
+      row('spar', 'Meat', { priceIndex: 1.0 }),
+    ];
+    const ram = pick(rows).get('ram')!;
+    expect(ram).toHaveLength(1);
+    expect(ram[0]).toMatchObject({ kind: LandingHighlightKindEnum.TopDiscount, value: 20 });
+  });
+
+  it('skips a highlight with nothing to show beside it', () => {
+    const rows = [row('kam', 'Meat', { priceIndex: 0.9 }), row('vero', 'Meat', { priceIndex: 1.1, products: 500 })];
+    const picked = pickHighlights(rows, new Map());
+    expect(picked.get('kam')).toEqual([]);
+  });
+
+  it('ignores departments outside the list and lone chains', () => {
+    const picked = pick([
+      row('kam', 'Toys', { priceIndex: 0.5 }),
+      row('vero', 'Toys', { priceIndex: 1.2 }),
+      row('kam', 'Meat', { priceIndex: 0.5 }),
+    ], true);
+    expect([...picked.values()].flat()).toEqual([]);
+  });
+
+  it('never calls an above-market or two-chain lowest index cheapest', () => {
+    const above = pick([
+      row('a', 'Meat', { priceIndex: 1.001 }),
+      row('b', 'Meat', { priceIndex: 1.02 }),
+      row('c', 'Meat', { priceIndex: 1.03 }),
+    ]);
+    expect(above.get('a')?.some((h) => h.kind === LandingHighlightKindEnum.Cheapest)).toBe(false);
+    const two = pick([row('a', 'Meat', { priceIndex: 0.9 }), row('b', 'Meat', { priceIndex: 1.1 })]);
+    expect(two.get('a')?.[0].kind).toBe(LandingHighlightKindEnum.BelowMarket);
+  });
+
+  it('makes no promotions claim under the minimum', () => {
+    const picked = pick([row('a', 'Meat', { promos: 4 }), row('b', 'Meat', { promos: 2, products: 50 })], true);
+    expect(picked.get('a')?.map((h) => h.kind)).toEqual([LandingHighlightKindEnum.MostChoice]);
+  });
+});
+
+describe('pickHighlights products', () => {
+  it('tops a price claim up with promotions, without duplicates', () => {
+    const rows = [row('kam', 'Meat', { priceIndex: 0.9 }), row('vero', 'Meat', { priceIndex: 1.1, products: 500 })];
+    const found = new Map<string, IDepartmentProducts>([
+      [productsKey('kam', 'Meat'), { savers: [product('a'), product('b')], promos: [product('b'), product('c')] }],
+    ]);
+    expect(pickHighlights(rows, found).get('kam')![0].products.map((p) => p.goldProductId)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps a promotions claim to promotions', () => {
+    const rows = [row('kam', 'Meat', { promos: 40 }), row('vero', 'Meat', { promos: 1, products: 500 })];
+    const found = new Map<string, IDepartmentProducts>([
+      [productsKey('kam', 'Meat'), { savers: [product('a')], promos: [product('c', { discountPct: 20 })] }],
+    ]);
+    expect(pickHighlights(rows, found).get('kam')![0].products.map((p) => p.goldProductId)).toEqual(['c']);
+  });
+});
+
+describe('pickHighlights ranked chains', () => {
+  it('ranks only the big chains; a small one still gets below market and top discount', () => {
+    const rows = [
+      row('kam', 'Meat', { priceIndex: 0.95, products: 300 }),
+      row('vero', 'Meat', { priceIndex: 1.05, products: 900 }),
+      row('spar', 'Meat', { priceIndex: 1.0, products: 800 }),
+      row('dim', 'Meat', { priceIndex: 0.9, products: 50 }),
+      row('dim', 'Dairy Products', { priceIndex: null, products: 20 }),
+    ];
+    const picked = pickHighlights(rows, examples(rows), new Set(['kam', 'vero', 'spar']));
+    expect(picked.get('kam')?.[0]).toMatchObject({ kind: LandingHighlightKindEnum.Cheapest, chainsRanked: 3 });
+    expect(picked.get('dim')!.map((h) => h.kind)).toEqual([
+      LandingHighlightKindEnum.BelowMarket,
+      LandingHighlightKindEnum.TopDiscount,
+    ]);
+  });
+});
+
+describe('interleaveDeals', () => {
+  it('takes one from each list in turn up to the limit', () => {
+    expect(interleaveDeals([['a1', 'a2', 'a3'], ['b1'], ['c1', 'c2']], 5)).toEqual(['a1', 'b1', 'c1', 'a2', 'c2']);
+    expect(interleaveDeals([[], []], 3)).toEqual([]);
+  });
+});
+
+describe('productsFor', () => {
+  it('lists promotions only for a promotions claim, up to the limit', () => {
+    const found = { promos: [product('p1'), product('p2'), product('p3')], savers: [product('s1')] };
+    expect(productsFor(LandingHighlightKindEnum.MostPromos, found, 2).map((p) => p.goldProductId)).toEqual(['p1', 'p2']);
+    expect(productsFor(LandingHighlightKindEnum.Cheapest, found).map((p) => p.goldProductId)).toEqual(['s1', 'p1', 'p2', 'p3']);
+  });
+});
+
+describe('attachImages', () => {
+  it('uses the gold images in order, else the main image', () => {
+    const [a, b, c] = attachImages(
+      [product('a', { imageUrl: 'a0' }), product('b', { imageUrl: 'b0' }), product('c')],
+      new Map([['a', ['a0', 'a1']]]),
+    );
+    expect(a.imageUrls).toEqual(['a0', 'a1']);
+    expect(b.imageUrls).toEqual(['b0']);
+    expect(c.imageUrls).toEqual([]);
+  });
+});
+
+describe('dealChainFirst', () => {
+  const chain = (id: string) => ({ id, slug: id, name: id });
+  const deal = { ...product('g', { price: 50, regularPrice: 60, discountPct: 17 }), chain: chain('vero'), chainsSelling: 4, offers: [] };
+  it('moves the deal chain ahead of a tie, or puts it in when missing', () => {
+    const tied = [{ chain: chain('kam'), price: 50 }, { chain: chain('vero'), price: 50 }, { chain: chain('spar'), price: 55 }];
+    expect(dealChainFirst(deal, tied).map((o) => o.chain.id)).toEqual(['vero', 'kam', 'spar']);
+    const missing = [{ chain: chain('kam'), price: 50 }, { chain: chain('spar'), price: 50 }, { chain: chain('dim'), price: 50 }];
+    expect(dealChainFirst(deal, missing).map((o) => o.chain.id)).toEqual(['vero', 'kam', 'spar']);
+  });
+});
+
+describe('compareProduct', () => {
+  const chains = new Map(
+    ['kam', 'vero'].map((id) => [id, { id, slug: id, name: id.toUpperCase() }] as const),
+  );
+  const row = {
+    gid: 'g1',
+    name: 'Млеко',
+    name_en: null,
+    image_url: '/a.webp',
+    n: 3,
+    m: 60,
+    offers: [
+      { chain_id: 'kam', price: 50, regular: null },
+      { chain_id: 'vero', price: 56, regular: 70 },
+      { chain_id: 'gone', price: 58, regular: null },
+    ],
+  };
+
+  it('prices every known chain, the cheapest on top', () => {
+    const p = compareProduct(row, chains);
+    expect(p.offers.map((o) => o.chain.id)).toEqual(['kam', 'vero']);
+    expect(p).toMatchObject({ price: 50, chain: { id: 'kam' }, marketPrice: 60, chainsSelling: 3 });
+    expect(p.discountPct).toBeUndefined();
+    expect(p.offers[1]).toMatchObject({ regularPrice: 70, discountPct: 20 });
+  });
+
+  it("puts one chain's own price on top for a chain's list", () => {
+    expect(compareProduct(row, chains, 'vero')).toMatchObject({ price: 56, regularPrice: 70, discountPct: 20, chain: { id: 'vero' } });
+  });
+
+  it('marks an unconfirmed price, which the query sends last', () => {
+    const p = compareProduct(
+      { ...row, offers: [{ chain_id: 'kam', price: 105, regular: null }, { chain_id: 'vero', price: 73, regular: null, stores: 4, stores_30d: 10 }] },
+      chains,
+    );
+    expect(p).toMatchObject({ price: 105, chain: { id: 'kam' } });
+    expect(p.offers[0].unconfirmed).toBeUndefined();
+    expect(p.offers[1].unconfirmed).toEqual({ stores: 4, stores30d: 10 });
+  });
+});
+
+describe('toOffer', () => {
+  it('is a promotion only when the regular price is above the price', () => {
+    const chain = { id: 'kam', slug: 'kam', name: 'KAM' };
+    expect(toOffer(chain, 50, 50).discountPct).toBeUndefined();
+    expect(toOffer(chain, 75, 100)).toMatchObject({ regularPrice: 100, discountPct: 25 });
+  });
+});
+
+describe('attachBrands', () => {
+  it('sets the brand where there is one', () => {
+    const products = [
+      { goldProductId: 'a', name: 'a', imageUrls: [], price: 1 },
+      { goldProductId: 'b', name: 'b', imageUrls: [], price: 1 },
+    ];
+    attachBrands(products, new Map([['a', { id: 'br', name: 'Бимилк', nameEn: 'Bimilk' }]]));
+    expect(products[0]).toMatchObject({ brand: { nameEn: 'Bimilk' } });
+    expect(products[1]).not.toHaveProperty('brand');
+  });
+});
+
+describe('posnoOf', () => {
+  it('is strict without meat, fish, dairy, egg or oil', () => {
+    const none = { containsMeat: false, containsFish: false, containsDairy: false, containsEgg: false, containsOil: false };
+    expect(posnoOf(none)).toBe('strict');
+    expect(posnoOf({ ...none, containsOil: true })).toBe('fish_oil');
+    expect(posnoOf({ ...none, containsFish: null })).toBe('fish_oil');
+  });
+
+  it('is no with meat, dairy or egg, and unknown while one of them is', () => {
+    expect(posnoOf({ containsMeat: false, containsDairy: true, containsEgg: null })).toBe('no');
+    expect(posnoOf({ containsMeat: false, containsDairy: false, containsEgg: null })).toBeNull();
+    expect(posnoOf({})).toBeNull();
+  });
+});
+
+describe('sizeLabelOf', () => {
+  it('scales grams and millilitres and shows multipacks per item', () => {
+    expect(sizeLabelOf(500, 'g', 1)).toBe('500 g');
+    expect(sizeLabelOf(1500, 'ml', 1)).toBe('1.5 l');
+    expect(sizeLabelOf(100, 'g', 4)).toBe('4 × 100 g');
+    expect(sizeLabelOf(10, 'count', 1)).toBe('10 pcs');
+  });
+
+  it('has no label without a size', () => {
+    expect(sizeLabelOf(null, 'g', 1)).toBeUndefined();
+    expect(sizeLabelOf(0, 'g', 1)).toBeUndefined();
+  });
+});
+
+describe('toChainStore', () => {
+  const row = { id: 's1', name: 'КАРПОШ 2', address: 'КАРПОШ 2', city: 'КАРПОШ 2', lat: null, lng: null, geocode_confidence: null };
+
+  it('drops a label repeated as address and town', () => {
+    expect(toChainStore(row)).toEqual({ id: 's1', name: 'КАРПОШ 2', address: undefined, city: undefined, lat: undefined, lng: undefined, approximate: false });
+  });
+
+  it('marks a neighbourhood or town point approximate, a street or seeded point exact', () => {
+    expect(toChainStore({ ...row, lat: '41.99', lng: '21.40', geocode_confidence: '0.60' }).approximate).toBe(true);
+    expect(toChainStore({ ...row, lat: '41.99', lng: '21.40', geocode_confidence: '0.90' }).approximate).toBe(false);
+    expect(toChainStore({ ...row, lat: '41.99', lng: '21.40' })).toMatchObject({ lat: 41.99, lng: 21.4, approximate: false });
+  });
+
+  it('keeps a real address and town', () => {
+    expect(toChainStore({ ...row, name: 'ВЕРО 3', address: 'Ул. Видое Смилевски Бато бр.7', city: 'Тетово' })).toMatchObject({
+      address: 'Ул. Видое Смилевски Бато бр.7',
+      city: 'Тетово',
+    });
+  });
+});
+
+describe('storeCities', () => {
+  it('counts towns, most stores first, skipping stores without one', () => {
+    const s = (city?: string) => ({ id: 'x', name: 'x', city, approximate: false });
+    expect(storeCities([s('Тетово'), s('Битола'), s('Тетово'), s()])).toEqual([
+      { city: 'Тетово', count: 2 },
+      { city: 'Битола', count: 1 },
+    ]);
+  });
+});

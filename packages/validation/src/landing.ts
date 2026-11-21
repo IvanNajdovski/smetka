@@ -1,0 +1,35 @@
+import { z } from 'zod';
+
+// GET /landing/products — every comparable product, paged; optionally one
+// department and/or the products one chain sells (by slug), and a search
+export const landingProductsQuerySchema = z.object({
+  departmentId: z.string().uuid().optional(),
+  chain: z
+    .string()
+    .regex(/^[a-z0-9-]{1,64}$/)
+    .optional(),
+  /** one brand's products (the brand page) */
+  brandId: z.string().uuid().optional(),
+  /** one subcategory (the brand page's category chips) */
+  categoryId: z.string().uuid().optional(),
+  /** words to find in the product's Macedonian or English name (either script) */
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(0).max(1000).default(0),
+  pageSize: z.coerce.number().int().min(1).max(60).default(24),
+});
+export type TLandingProductsQuery = z.infer<typeof landingProductsQuerySchema>;
+
+// GET /landing/deals/page — one page of today's deals, optionally one
+// department ("All" without it)
+export const landingDealsQuerySchema = z.object({
+  departmentId: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(0).max(1000).default(0),
+  pageSize: z.coerce.number().int().min(1).max(60).default(24),
+});
+export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
+
+// GET /landing/brands/:id and /landing/products/:id
+export const landingIdParamSchema = z.string().uuid();
+
+// GET /landing/chains/:slug
+export const landingChainSlugParamSchema = z.string().regex(/^[a-z0-9_]{1,40}$/);

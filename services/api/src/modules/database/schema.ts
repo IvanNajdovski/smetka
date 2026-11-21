@@ -303,6 +303,9 @@ export const manufacturers = pgTable('manufacturers', {
   websiteUrl: varchar('website_url', { length: 512 }),
   logoUrl: varchar('logo_url', { length: 512 }),
   gs1Prefix: varchar('gs1_prefix', { length: 12 }),
+  // public description for the brand page; LLM-written from the maker's own
+  // site, like brands.description (migration 0064, filled by a later run)
+  description: text('description'),
   notes: text('notes'),
   ...createdAt,
 });
@@ -318,6 +321,11 @@ export const brands = pgTable('brands', {
   // a broader representative image (product photo, og:image), separate from
   // the clean brand mark in logoUrl
   imageUrl: varchar('image_url', { length: 512 }),
+  // where a logo was found but couldn't be fetched or used (403s, icon-only
+  // files; logoUrl may hold a favicon stand-in meanwhile): the admin Brands
+  // page's "Logo to upload" filter lists brands with this set and links
+  // here; uploading a logo clears it
+  logoSourceUrl: varchar('logo_source_url', { length: 1024 }),
   // manual admin entry (catalog-admin's new Brands page) — the brand's
   // real official site, distinct from logoUrl/imageUrl's own source (an
   // automated favicon/og:image guess); nullable, same "don't guess"
@@ -393,6 +401,15 @@ export const silverProducts = pgTable(
     // a bonus pack's free extra, in size_unit; sizeValue is the total
     // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
     bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
+    // 'gift' | 'bundle' | null, from services/ingest/set_values.py (sets.py)
+    setKind: varchar('set_kind', { length: 16 }),
+    // 'pending' | 'checked' | 'flagged' | 'legacy' (0057) | 'out_of_scope'
+    // (unlinked, out-of-scope department; set by release_gold.py): a row linked to
+    // gold is checked against its raw text and gold product by
+    // services/ingest/release_gold.py; the app shows only legacy/checked rows
+    checkStatus: varchar('check_status', { length: 16 }).notNull().default('pending'),
+    checkBlockers: text('check_blockers').array(),
+    checkedAt: timestamp('checked_at', { withTimezone: true }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),
@@ -435,6 +452,7 @@ export const silverProducts = pgTable(
     index('silver_products_brand_id_idx').on(table.brandId),
     index('silver_products_category_id_idx').on(table.categoryId),
     index('silver_products_brand_status_idx').on(table.brandStatus),
+    index('silver_products_check_status_idx').on(table.checkStatus).where(sql`${table.checkStatus} in ('pending', 'flagged')`),
     index('silver_products_sale_type_idx').on(table.saleType),
     index('silver_products_created_by_idx').on(table.createdBy),
     index('silver_products_updated_by_idx').on(table.updatedBy),
@@ -515,6 +533,8 @@ export const goldProducts = pgTable(
     // a bonus pack's free extra, in size_unit; sizeValue is the total
     // ("500мл + 250мл" = 750 + bonus 250). From services/ingest/bonus_values.py.
     bonusValue: numeric('bonus_value', { precision: 12, scale: 3 }),
+    // 'gift' | 'bundle' | null, from services/ingest/set_values.py (sets.py)
+    setKind: varchar('set_kind', { length: 16 }),
     sizeUnit: varchar('size_unit', { length: 16 }),
     unitType: productUnitTypeEnum('unit_type'),
     packageSize: integer('package_size').notNull().default(1),
@@ -528,12 +548,20 @@ export const goldProducts = pgTable(
     canonicalNameEn: varchar('canonical_name_en', { length: 400 }),
     barcode: varchar('barcode', { length: 20 }).unique(),
     imageUrl: varchar('image_url', { length: 512 }),
+    // 'pending' until services/ingest/release_gold.py finds every property
+    // set, an image, and members that agree with it and with their raw text;
+    // then 'released'. Only released products show outside /admin (0056).
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    // why release_gold.py is holding a pending product back
+    releaseBlockers: text('release_blockers').array(),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
     ...createdAt,
     // the gold run that created it (migration 0051, stamped by a trigger)
     goldRunId: uuid('gold_run_id').references((): AnyPgColumn => goldRuns.id, { onDelete: 'set null' }),
   },
   (table) => [
     index('gold_products_gold_run_id_idx').on(table.goldRunId),
+    index('gold_products_status_idx').on(table.status).where(sql`${table.status} <> 'released'`),
     index('gold_products_brand_id_idx').on(table.brandId),
     index('gold_products_category_id_idx').on(table.categoryId),
     // GiST, not GIN: backs the `<->` KNN "similar products" search; GIN only
@@ -627,6 +655,111 @@ export const goldProductImages = pgTable(
     unique('gold_product_images_gold_product_id_url_unique').on(table.goldProductId, table.url),
     index('gold_product_images_gold_product_id_idx').on(table.goldProductId),
     index('gold_product_images_created_by_idx').on(table.createdBy),
+  ],
+);
+
+// images a search found but a person hasn't confirmed: the file is kept
+// locally (data/uploads/suggestions/<file_name>, never sent to R2) until
+// an admin accepts it on To review > Images, which stores it as a product
+// image (and R2 copy) the same way an upload does; rejecting deletes the
+// file. Rows stay as the record of what was decided.
+export const goldImageSuggestions = pgTable(
+  'gold_image_suggestions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    fileName: varchar('file_name', { length: 255 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }).notNull(),
+    note: varchar('note', { length: 255 }),
+    // pending | accepted | rejected
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    decidedBy: uuid('decided_by').references(() => appUsers.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    ...createdAt,
+  },
+  (table) => [
+    unique('gold_image_suggestions_gold_product_id_source_url_unique').on(table.goldProductId, table.sourceUrl),
+    index('gold_image_suggestions_gold_product_id_idx').on(table.goldProductId),
+    index('gold_image_suggestions_status_idx').on(table.status),
+    index('gold_image_suggestions_decided_by_idx').on(table.decidedBy),
+  ],
+);
+
+// label data as a source published it, one row per (barcode, source):
+// gs1_mk (gs1katalog.mk), off, shop, photo. found=false records a barcode the
+// source doesn't have, so it isn't fetched again. Never edited by hand; the
+// derived facts live on gold_product_dietary.
+export const productLabelData = pgTable(
+  'product_label_data',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    barcode: varchar('barcode', { length: 14 }).notNull(),
+    source: varchar('source', { length: 30 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    found: boolean('found').notNull(),
+    ingredientsText: text('ingredients_text'),
+    ingredientsLang: varchar('ingredients_lang', { length: 8 }),
+    // allergens as the source declares them (its own wording)
+    allergensText: text('allergens_text'),
+    // per 100 g/ml: {energy_kcal, fat, saturated_fat, carbs, sugars, fibre, protein, salt}
+    nutrition: jsonb('nutrition'),
+    // every field the page had, for re-parsing without a refetch
+    fields: jsonb('fields'),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('product_label_data_barcode_source_unique').on(table.barcode, table.source),
+    index('product_label_data_barcode_idx').on(table.barcode),
+  ],
+);
+
+// diet, allergen and processing facts per gold product. Every flag is
+// three-state: null = unknown, never read as "no". `sources` maps each field to
+// where its value came from (category_rule:<rule>, gs1_mk, off, llm:<model>,
+// manual). Posno is derived, not stored: strict = no meat, fish, dairy, egg,
+// oil; with fish and oil = no meat, dairy, egg. halal_certified is only set
+// from a certificate, never inferred from contains_pork.
+export const goldProductDietary = pgTable(
+  'gold_product_dietary',
+  {
+    goldProductId: uuid('gold_product_id')
+      .primaryKey()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    containsMeat: boolean('contains_meat'),
+    containsPork: boolean('contains_pork'),
+    containsFish: boolean('contains_fish'),
+    containsDairy: boolean('contains_dairy'),
+    containsEgg: boolean('contains_egg'),
+    containsOil: boolean('contains_oil'),
+    containsAlcohol: boolean('contains_alcohol'),
+    halalCertified: boolean('halal_certified'),
+    // like halal: only from a certificate, never inferred (0064)
+    kosherCertified: boolean('kosher_certified'),
+    // stored, not derived: honey, gelatin, carmine (E120) aren't in the flags above
+    isVegan: boolean('is_vegan'),
+    isVegetarian: boolean('is_vegetarian'),
+    // EU-14 keys: gluten, milk, eggs, peanuts, tree_nuts, soy, fish,
+    // crustaceans, molluscs, sesame, celery, mustard, sulphites, lupin.
+    // null = unknown; complete=true means the list is the full declaration
+    allergens: text('allergens').array(),
+    allergensComplete: boolean('allergens_complete').notNull().default(false),
+    allergenTraces: text('allergen_traces').array(),
+    // E-numbers, e.g. {E330,E471}
+    additives: text('additives').array(),
+    novaGroup: smallint('nova_group'),
+    nutriScore: varchar('nutri_score', { length: 1 }),
+    sources: jsonb('sources').notNull().default(sql`'{}'::jsonb`),
+    labelDataId: uuid('label_data_id').references(() => productLabelData.id, { onDelete: 'set null' }),
+    updatedBy: uuid('updated_by').references(() => appUsers.id),
+    ...timestamps,
+  },
+  (table) => [
+    index('gold_product_dietary_label_data_id_idx').on(table.labelDataId),
+    index('gold_product_dietary_updated_by_idx').on(table.updatedBy),
+    check('gold_product_dietary_nova_group_check', sql`${table.novaGroup} between 1 and 4`),
+    check('gold_product_dietary_nutri_score_check', sql`${table.nutriScore} in ('A','B','C','D','E')`),
   ],
 );
 
@@ -1070,8 +1203,10 @@ export const qualityReviews = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     layer: varchar('layer', { length: 10 }).notNull(), // 'gold' | 'silver'
     productId: uuid('product_id').notNull(),
-    verdict: varchar('verdict', { length: 16 }).notNull(), // 'ok' | 'wrong'
+    verdict: varchar('verdict', { length: 16 }).notNull(), // 'ok' | 'wrong' | 'unsure'
     note: varchar('note', { length: 400 }),
+    // the model behind an AI review (reviewed_by = reviewer-claude); null = a person
+    model: varchar('model', { length: 64 }),
     reviewedBy: uuid('reviewed_by').references(() => appUsers.id),
     reviewedAt: timestamp('reviewed_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1308,4 +1443,100 @@ export const goldRuns = pgTable(
     logFile: text('log_file'),
   },
   (table) => [index('gold_runs_started_at_idx').on(table.startedAt.desc())],
+);
+
+// a chain's promotional flyer (леток/каталог) as published on its own site,
+// archived by services/ingest's fetch_flyers.py. One row per distinct file
+// (or, for flipbooks without a file, per distinct cover). `pdfUrl` is our
+// archived copy (`/uploads/flyers/...`) when the chain publishes a PDF;
+// `viewerUrl` is the chain's own page for it. Valid dates only when the
+// chain prints them.
+export const chainFlyers = pgTable(
+  'chain_flyers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    title: varchar('title', { length: 240 }),
+    viewerUrl: varchar('viewer_url', { length: 1024 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    pdfUrl: varchar('pdf_url', { length: 512 }),
+    coverUrl: varchar('cover_url', { length: 512 }),
+    contentHash: varchar('content_hash', { length: 64 }).notNull(),
+    validFrom: date('valid_from'),
+    validTo: date('valid_to'),
+    firstSeen: date('first_seen').notNull(),
+    lastSeen: date('last_seen').notNull(),
+    /** the order the chain's page lists its current flyers in, 0 = the main one */
+    position: smallint('position').notNull().default(0),
+    ...createdAt,
+  },
+  (table) => [
+    unique('chain_flyers_chain_id_content_hash_unique').on(table.chainId, table.contentHash),
+    index('chain_flyers_chain_id_last_seen_idx').on(table.chainId, table.lastSeen.desc()),
+  ],
+);
+
+// per chain, department and day, written by services/ingest's
+// chain_stats.py after each day's gold run. price_index compares identical
+// gold products only: the chain's median price that day over the product's
+// median across chains, averaged (0.92 = 8% below the market), over
+// `productsCompared` products sold by 2+ chains. Null below the minimum
+// overlap, so a chain can't win on a handful of items.
+export const chainDepartmentStats = pgTable(
+  'chain_department_stats',
+  {
+    day: date('day').notNull(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    departmentId: uuid('department_id')
+      .notNull()
+      .references(() => categories.id),
+    products: integer('products').notNull(),
+    promos: integer('promos').notNull(),
+    maxDiscountPct: numeric('max_discount_pct', { precision: 5, scale: 2 }),
+    productsCompared: integer('products_compared').notNull(),
+    priceIndex: numeric('price_index', { precision: 5, scale: 3 }),
+    ...createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.chainId, table.departmentId] }),
+    index('chain_department_stats_chain_id_idx').on(table.chainId),
+    index('chain_department_stats_department_id_idx').on(table.departmentId),
+  ],
+);
+
+/**
+ * A chain's price on a day that the comparisons don't trust (services/ingest's
+ * chain_stats.py): far under the other chains, not a promotion, and listed at
+ * far fewer of the chain's stores than in the last 30 days (leftover stock or
+ * a stale entry). Still shown on the product's offers, with the store counts;
+ * left out of "cheapest", the price index and the highlights.
+ */
+export const unconfirmedPrices = pgTable(
+  'unconfirmed_prices',
+  {
+    day: date('day').notNull(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    /** the chain's median price over its stores that day */
+    price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+    /** the other chains' median that day */
+    marketPrice: numeric('market_price', { precision: 10, scale: 2 }).notNull(),
+    /** the chain's stores listing it that day, and in the 30 days before */
+    stores: integer('stores').notNull(),
+    stores30d: integer('stores_30d').notNull(),
+    ...createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.chainId, table.goldProductId] }),
+    index('unconfirmed_prices_chain_id_idx').on(table.chainId),
+    index('unconfirmed_prices_gold_product_id_idx').on(table.goldProductId),
+  ],
 );

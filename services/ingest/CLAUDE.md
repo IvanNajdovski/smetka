@@ -101,7 +101,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   (`DEADLINE_HOUR`) a probed chain not yet ingested today is taken as
   published (stale stamp or none), so a stuck stamp can't cost a day.
   `run_daily.py` skips the probed chains (`--all` takes every chain).
-  proverkanaceni.mk (Viola, Stokomak, Zito) prints no real update time (its
+  proverkanaceni.mk (Viola, Stokomak, Zito, Amaro) prints no real update time (its
   "последно ажурирање" stamp is the render time), so they stay at 11:00.
   **Trial to 2026-11-16**: `freshness_trial.py fetch` at 10:05 (biggest store
   per chain) and `compare` after `run_daily.py`, verdicts in
@@ -120,7 +120,8 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   Sizes tab; a reading is `suggested` only when the readings share a unit
   and it alone is near the category's typical price per kg/l/piece; rows
   you settled stay settled until the gold size or name changes),
-  `quality_checks.py`, and a snapshot (last 3 kept). Logs to
+  `release_gold.py`, `chain_stats.py` and `fetch_flyers.py` (the web home
+  page, below), `quality_checks.py`, and a snapshot (last 3 kept). Logs to
   `data/logs/gold_daily_<date>.log`; check that log, not a session.
 - **Run log**: `run_log.py` writes what each run did for the admin Runs
   page: `ingest_run_chains` (poll's probe, `archiver.py`'s archive and
@@ -164,7 +165,7 @@ fetched that day.
 - **Chains fetch concurrently**, one thread and one `httpx.Client` each.
   Within a chain, `WORKERS[chain]` threads fetch in parallel (default 1),
   each keeping `DELAY` (1 s) between its own requests: Spar 4 (~2.7 h ->
-  ~40 min), 2 for Zito/Stokomak/Viola (one proverkanaceni.mk server) and
+  ~40 min), 2 for Zito/Stokomak/Viola/Amaro (one proverkanaceni.mk server) and
   Dim/Zur (one ceni.zur.mk server), Vero and Kipper. A 429/503 pauses all
   of a chain's workers (`Retry-After`, else 5/10/20/40 s). File order in
   the manifest is kept: the parser's "last occurrence wins" relies on it.
@@ -238,14 +239,62 @@ live before assuming it matches anything here.
 | `kam` | dated PDF per store | Store roster and file paths from `POST kam.com.mk/ShopsWeb/LoadShopList` (has city and coordinates). pdfplumber tables. PDFs list in-stock items only (no "Не" rows): a product missing from a KAM day doesn't mean KAM stopped selling it, and the archive has gaps in September. |
 | `ramstore` | one big HTML page per store | Roster from `/marketet/`. A page can hold 16k+ rows. |
 | `kipper` | WordPress admin-ajax (POST) | Roster from paginated `/marketet/{n}/`; post ids come from the listing cards. Keep paginating past the apparent end (150 looked final; 164 is real). No addresses. |
-| `stokomak`, `zito`, `viola` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. |
+| `stokomak`, `zito`, `viola`, `amaro` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola`/`amaro` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. Amaro: 7 Skopje stores, http only (https doesn't connect), names in Cyrillic. |
+| `tinex` | `ceni.tinex.mk` (proverkanaceni.mk software on Tinex's own host) | Same GET, table and page-count text as Stokomak; the parser is Stokomak's. The server takes ~0.6 s per row whatever the page size and times out under parallel requests, and the roster has 48 entries (some "Конто ..." accounting units) of ~5,800 rows: all of it would be ~45 h a day. By user decision only the Skopje Деликатес and Супер Тинекс stores (7, ~35k rows, ~350 pages, 6-9 h), listed in the adapter with addresses from tinex.mk/marketi (the price site has none). It also rate-limits with a temporary 403 (the first run, one request at a time, lost pages 20-40 and 56-77 of 84), so: one worker, `archiver.DELAYS` 20 s, a 300 s timeout (`TIMEOUTS`), and `THROTTLE_403` backs off 60/120/240/480 s on a 403 instead of failing the page. Prices have no thousands separator ("1799 ден."). In `GOLD_HOLD_CHAINS` until its silver is checked. |
 | `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. Names are typed in the old Macedonian keyboard setting (`` ` ``=Ж, `]`/`}`=Ќ, `|`/`\`=Ѓ, `£`=Ч, stray `?`/`!`); `clean_name()` maps them back. |
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
 | `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). The name column is cut at ~18 characters and isn't unique ("DR.THEISS LACALUT" covered 36 products), so `raw_string` is the description column; text is Latin with YUSCII stand-ins (`^`=Č, `~`=č, `[`=Š, `@`=Ž). Medicines go to the department Здравје. |
 | `eurofarm` (pharmacy) | online-store JSON API `e-eurofarmapteka.mk` | No per-branch disclosure exists; captured as one synthetic "online" store (user decision). POST form field `data` holding a JSON string; `limit` capped at 100. Promo only when `0 < acena < cena`; the flags are unreliable. |
-| `dm_mk` (drugstore) | Publitas image flipbook + its page text | `spreads.json?version=&page=N` lists the page images, **80 pages a response** (decorative cosmetics has 147; pages 81+ went unarchived until 2026-11-08; past the end it answers 400). The same responses carry each page's PDF text, one table cell a line; the adapter archives them too (`text&category=X&part=N`). OCR (`pytesseract`, `mkd`, no LLM by user request) on the `at2400` image gives rows, prices and SKUs (read twice, kept when the two reads agree); `parsers/dm_text.py` then swaps in the exact name for the row's SKU (SKU and name columns line up on ~97% of pages) or the closest name line, and fills a missing SKU. `parse.py` hands it the day's text files (`parser.with_context`). Prices are OCR's, read twice (the page pass, then a digits-only pass over the price column); with the page text, the read printed on the page wins and a row with neither is skipped (the text's own price column doesn't line up with rows). `%` OCRs as `96`; availability is a fixed phrase, so every row counts as available. One synthetic national store. |
+| `dm_mk` (drugstore) | Publitas image flipbook + its page text | `spreads.json?version=&page=N` lists the page images, **80 pages a response** (decorative cosmetics has 147; pages 81+ went unarchived until 2026-11-08; past the end it answers 400). The same responses carry each page's PDF text, one table cell a line; the adapter archives them too (`text&category=X&part=N`). OCR (`pytesseract`, `mkd`, no LLM by user request) on the `at2400` image gives rows, prices and SKUs (read twice, kept when the two reads agree); `parsers/dm_text.py` then swaps in the exact name for the row's SKU (SKU and name columns line up on ~97% of pages) or the closest name line, and fills a missing SKU. `parse.py` hands it the day's text files (`parser.with_context`). Prices are OCR's, read twice (the page pass, then a digits-only pass over the price column, enlarged first and then with the blue table lines masked out: with them in, it read ~1 price a page and rows whose page-pass price was misread were dropped, 2026-11-10..15); of a product's copies, the page pass's printed price beats the column's; with the page text, the read printed on the page wins and a row with neither is skipped (the text's own price column doesn't line up with rows). `%` OCRs as `96`; availability is a fixed phrase, so every row counts as available. One synthetic national store. |
 | `atanasovski` (butcher) | Google Sheet, fetched as its PDF export (`/export?format=pdf&gid=`) | The homepage's "Ценовник" button links to the sheet; `discover()` prefers a sheet link on `/` or `/ценовник/` over the "ЦЕНОВНИК" menu links to the `/ценовник/` HTML page (those come first, verified live). One synthetic "company" store. Thousands comma. Names are Latin-typed Macedonian with YUSCII punctuation stand-ins (Spar's table plus `]`/`}` = Ќ/ќ); W/Q/X left as typed. Blank availability = in stock. No category column. A non-PDF blob (sheet made private) is skipped with a warning. |
 | `montenegro` | JSON API `ceni.montenegrofoods.mk` | `/api/oe` lists the 10 Gostivar stores (no coordinates); `/api/products?oe=<id>&limit=10000` gives a store in one request (`total` sets the page count; the largest store needs 2). Integer MKD prices, real Cyrillic, chain category in `opis`. Promo rows add `staraCena` (regular) and `akcijaOd`/`akcijaDo` (dd.mm.yyyy). `barkod` (~97% of rows; MK, RS, HR and EU GTINs) and `sifra` go to `price_observations.barcode`/`chain_sku`; code to name is 1:1. A store's list holds listings the chain-wide `/api/products` (no `oe`) doesn't. Also a distributor: its catalog site feeds `match_montenegro_images.py`. |
+
+## Home page data (`chain_stats.py`, `fetch_flyers.py`)
+
+- `chain_stats.py [--day]` writes `chain_department_stats` per chain,
+  department and day: products, promos, biggest discount, and a price index
+  on identical released gold products (chain median / cross-chain median,
+  averaged; products whose chains are over 3x apart left out; NULL under 30
+  compared). Only `legacy`/`checked` silver at compared stores. KAM and
+  Stokomak list few, mostly cheap basics, so they win "cheapest" often;
+  the index compares the same products, so that's what their shelves say,
+  but read it with the compared count.
+- It first writes the day's `unconfirmed_prices` (migration 0065): a
+  chain's non-promotion price at most 75% of the other chains' median (2+
+  of them) and listed at under 60% of the chain's stores that had it in the
+  last 30 days, i.e. leftover stock or a stale entry (Stokomak's Skopsko 1.35 l
+  at 73 at 4 of 10 stores against 105). They're left out of the index; the
+  API keeps them off deals, highlights and "cheapest" and shows them last
+  with the store counts. About 165 a day (2026-11-21), mostly Montenegro,
+  Dim, Zito, Zurmarket and Stokomak.
+- `fetch_flyers.py [chain...]` archives every current flyer each hero chain
+  lists into `chain_flyers` (`position` = the page's order, 0 = main) and
+  `data/uploads/flyers/<chain>/` (PDF + page-1 cover, or a cover + viewer
+  link for flipbooks). Expired ones are skipped. One finder per chain,
+  checked live 2026-11-20: Vero (dflip `source=` on /letoci/), Stokomak
+  (`pdfUrl` on /letok/; first only: the page keeps last week's PDF up and
+  the PDFs carry no dates), Spar (the flyer JSON in spar.mk/catalog: the
+  national catalog first, then town catalogs; the same name can be listed
+  twice with different files, first wins), KAM (issuu embed on letok.nspx
+  -> og:image), Ramstore (fliphtml5 link on /akcii/ -> `files/shot.jpg`),
+  Zito (Real3D links on the homepage, "флаер" first; links with dd-mm-dd-mm
+  dates only while they cover today, old club offers stay linked for
+  months). A finder that finds nothing fails that chain only and the
+  script exits 1. Flyer files aren't sent to R2 yet.
+
+**Store locations** (`geocode_stores.py`, run by hand, not scheduled): the
+web chain page's map. Stores without `lat` are geocoded through OSM's
+Nominatim (1 request a second, generic User-Agent with no contact, every
+answer cached in `data/cache/geocode/`, log in
+`data/logs/geocode_stores_<ts>.json`); dry run by default, `--apply`,
+`--chain`. Most chains publish labels, not addresses ("Киппер 049, Охрид",
+Stokomak's "КАРПОШ 2"), so a store tries a street query (only where the
+address differs from the name), then the cleaned label (Skopje first, then
+MK), then its town. `geocode_confidence`: 0.9 a street, 0.6 a neighbourhood
+or village, 0.3 a town; the web marks anything under 0.9 approximate, and
+town-level stores share one point. KAM's seeded coordinates have no
+confidence and are never touched. Run it after seeding a new chain's stores.
+The map credits © OpenStreetMap contributors (ODbL).
 
 ## RS (Serbia) and HR (Croatia)
 
@@ -283,7 +332,14 @@ keys live in `.env` (ask before adding one).
 
 - **Gemini** is the default workhorse. Each model has its own free daily
   quota on the same key; `gemini-3.1-flash-lite` is the reliable one (list
-  models with `GET /v1beta/models` before guessing). The key goes in the
+  models with `GET /v1beta/models` before guessing). `LLM_MATCH_GEMINI_FALLBACKS`
+  (comma list) makes `call_gemini` move to the next model on a 503 or a spent
+  daily quota instead of waiting; off unless set. `run_gold_daily.sh` sets
+  it for multi-chain-merge only (`gemini-3.5-flash-lite`, silver's model,
+  whose quota the merge then shares after the 11:00 import).
+  `gemini-3.1-flash-lite-preview` shares 3.1-flash-lite's quota and
+  `gemini-2.5-flash-lite` 404s, so neither is a fallback; non-lite flash
+  models hang on 503s. The key goes in the
   `x-goog-api-key` header, never `?key=`: httpx prints the full URL in
   errors.
 - **OpenRouter** free models come and go; the current default slug may be
@@ -547,7 +603,15 @@ and `build_catalog.build_canonical_name()`.
   multipacks ("5+1 ГРАТИС", "18Г 8/1") and Zito's run-on units ("80грКРОМИД").
   A bare "КГ" (no number: "ДОМАТ КГ") or "РЕФУС"/"REFUS" (loose) is 1000 g,
   the same as Ramstore's "1КГ"; a name with no unit stays without a size (it
-  may be sold by the piece). A bonus pack is its total ("500+250МЛ" = 750 ml,
+  may be sold by the piece). Olives: "161-180" is the calibre (olives per
+  kg), never a size, and olives with one are sold loose (user, 2026-11-13):
+  "161-180 КГ", "161-180КГ", "РЕФ.", Spar's "7/1 KISI" and a bare calibre
+  are 1 kg; a printed pack size still wins ("500ГФОЛИЈА" = 500 g;
+  `normalize._olive_size`, and `strip_calibre` for `flag_gold_sizes`).
+  Fish, seafood, cured meat and wheel cheese the same way: a weight range
+  ("ОСЛИЧ 150-250гр", "ЕДАМ 250-300 ГР.", "ПРШУТ 400-700gr") is one piece,
+  sold by the kg, so 1 kg unless another weight is printed
+  (`_PIECE_WEIGHT_GOODS_RE`). A bonus pack is its total ("500+250МЛ" = 750 ml,
   "200гр+40гр" = 240 g, "500мл+500мл ГРАТИС" = 1000 ml; user decision
   2026-11-12, so price per kg/l is right): only one "A+B", same unit, B no
   bigger than A, no container, glass, perfume or hair-dye kit words; a set of
@@ -576,8 +640,22 @@ and `build_catalog.build_canonical_name()`.
   "2/1"/"3/1" on shampoos and micellar water (2-in-1, not a pack), and a
   needle's gauge ("23G" beside ИГЛА is not 23 g). `_pack_after()` reads
   "SIZE x N" as a pack of N for grams and ml only ("15ml x 10"; "капсули x 30"
-  stays a count). Buns, flatbreads, doughnuts, muffins and eclairs print the
-  pack total too (`_TOTAL_WEIGHT_GOODS_RE`). On instant-coffee mixes
+  stays a count). Buns, flatbreads, doughnuts, muffins, eclairs, kifli and
+  croissants print the pack total too (`_TOTAL_WEIGHT_GOODS_RE`), so do PEZ
+  refills ("ПЕЗ 51гр РЕФИЛ 6/1" is 6 x 8.5 g). Ramstore
+  glues "N/1" to the size ("6/1240Г" is 6/1 240 g, "33/1627ГР" 33/1 627 g;
+  `_GLUED_PACK_RE`: only a 4-digit number starting with 1 after the "/").
+  dm types "2*38Г" as "2“38Г" (`_QUOTE_PACK_RE`: only with a weight/volume
+  right after, so inches like `16" 9155` stay out). Baking sachets with
+  "N+M" or "N/1" print one sachet or the box total ("ВАНИЛА 70гр 6+1" is
+  7 x 10 g, "KVASEC 28G 4/1" 4 x 7 g):
+  `_sachet_total` splits the total when it divides evenly into a usual
+  sachet weight (vanilla, baking powder, yeast, cinnamon 5-15 g; pudding
+  powder 35-50 g, so pudding cups like Ерман 100Г 2+2 stay per piece).
+  Chains type litres as "МЛ" ("ВИНО ... 0.75МЛ", "JOGURT 1.45ML"): on drinks,
+  dairy, detergents and softeners (`_LITRE_GOODS_RE`) a number under 5 with
+  at most two decimals is litres; elsewhere (pharmacy drops, a 4.9 ml lip
+  balm, vapes) it stays ml. On instant-coffee mixes
   ("3ВО1") text can't tell a box from a sachet: Jacobs "24/1" and Zito's
   "КУТИЈА 28*16.5гр" sell at 15-23 den (one sachet), Stokomak's "24/1" and
   Spar's "28*8gr KUTIJA" at 169-462 den (a real box). The parser keeps the
@@ -612,6 +690,51 @@ silver `sync` keeps out of gold until a person has checked it (user rule for
 new chains); remove a slug once its silver is reviewed. `sync` also skips
 silver rows with no price at all, so gifts and vouchers (whose placeholder
 prices are dropped) stay out of gold.
+
+**Sets** (`sets.py`, user decision 2026-11-12): `set_kind(raw)` is `gift`
+(one product plus a free extra or an accessory: "+ПОДАРОК ЧАША", "+2 ЧАШИ")
+or `bundle` (several paid products at one price: "СМЕДЕРЕВКА 2X1Л +
+КОЖУВЧАНКА 2X1.5Л", Spar's sizes on both sides with no set word). Bonus
+packs, N+1 multipacks, a repeated item, "+КУТИЈА" (the pack) and flavour
+combos are not sets. A set never shares a gold product with the plain one:
+`_fits_existing` refuses via `set_conflict`, `compatible_groups` splits via
+`_split_sets`, and `split_bad_gold_groups.py` ("set" reason) keeps the side
+the gold name describes. Only a clear set against a clearly `plain()`
+listing counts; "SET MERSI 250GR SO VINO" is neither and joins either, and
+a sizeless plain listing beside a set stays (Zegin's "NIVEA 93390-00827"
+is the set by its code). `set_values.py` (daily, before
+`flag_gold_sizes.py`) writes `set_kind` on silver and gold (gold: gift if
+any member is, else bundle); bundles are skipped by `flag_gold_sizes.py`
+and g34, since their size is one part. A set word with nothing to split
+("ИДЦ СЕТ РОУЗ", "СЕТ КОФА СО ЏОГЕР") stays null: nearly all are one kit.
+
+**Release** (`release_gold.py`, user decisions 2026-11-12): a silver row
+that joins gold (trigger `silver_check_on_link`, 0057) is
+`check_status='pending'` until checked against its raw text and its gold
+product (brand family, brand named in the raw, department, size): then
+`checked`, or `flagged` with `check_blockers`, re-checked each run until a
+person settles it on /admin/to-review's Listings tab (approve, or split it
+into its own gold product, recorded as a rejected pair). Held gold products
+are listed on the Held gold tab. The app prices only `legacy`/`checked` rows; rows
+linked before 2026-11-12 are `legacy`. Rows not in gold whose department is out of scope
+(clothing, toys, ...) are `out_of_scope`, not `pending` (release_gold.py sets
+it each run and reopens a row whose category moves into scope). A new gold product is
+`status='pending'` (the column default) until every property is set, it has
+a `gold_product_images` row and every member is checked (`release_blockers`
+says why not). A released gold product stays live when a new row joins it;
+only that row waits. Gold that existed on 2026-11-12 was set `released`.
+Pending products still merge and match; merging a released one in keeps the
+keeper released.
+
+**Review decisions** (`apply_review_decisions.py FILE... [--apply]`, dry run
+by default): another Claude account reviews a dump and pushes
+`decisions/<date>-<topic>.jsonl` to the `review-decisions` branch (format in
+the `db-2026-11-14` release's REVIEW-NOTES). confirm/wrong/unsure become
+`quality_reviews` rows from system user `reviewer-claude` with `model` set
+(migration 0058; null = a person, never overwritten); a `change` applies only
+while the field still holds `old`; unlink/merge/delete/add_image are only
+listed for the owner. "Reviewed" means a `quality_reviews` row with verdict
+`ok`; `checked`/`released` alone are the automatic pass.
 
 **English names**: splits and `sync`'s fallback create gold products with
 the Macedonian name only. `fill_gold_english()` gives them one from their
@@ -768,21 +891,36 @@ credit Open Food Facts where it shows them.
   `upload_images_to_r2.py` (dry run, `--apply`, `--rewrite-urls`) sends those
   (as WebP: `products/<image id>-<hash>.webp` at 1600 px and a 320 px
   `products/<image id>-<hash>-thumb.webp`, which has no column of its own;
-  the hash is of the source file) and `data/uploads/{brands,chains,products}/`
-  up (the API's admin upload already copies those itself), skips keys already in the bucket, and logs every URL it
+  the hash is of the source file) and `data/uploads/{brands,chains,manufacturers,products}/`
+  up (the API's admin upload already copies brands, chains and products itself), skips keys already in the bucket, and logs every URL it
   rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
   fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
-  immutable` and a changed image gets a new key. `--products-only` skips brands and chains. Gold
-  product images point at R2 (all 307 rewritten 2026-11-12); brand and chain
-  links still point at local copies. Web lists show R2 thumbnails only with
+  immutable` and a changed image gets a new key. `--products-only` skips brands, chains and manufacturers. Product images, brand, chain and maker logos all point at R2
+  (`--rewrite-urls`); only links whose source refused the download stay
+  external. It lists the bucket once (1,000 keys a request) to skip what's
+  already there. Web lists show R2 thumbnails only with
   `NEXT_PUBLIC_IMAGES_URL` (the R2 public base) in `apps/web/.env.local`. The bucket still holds
   `products/<gold id>-...` objects from earlier uploads (named by gold id,
-  before images had their own ids), which nothing references. Remote brand logos (Google favicons, brand sites)
-  aren't downloaded by it.
+  before images had their own ids), which nothing references. Logos the website passes leave on other sites (brand and maker sites,
+  Google favicons) are fetched first by `download_remote_logos.py` (dry run,
+  `--apply`): it saves `data/uploads/{brands,manufacturers}/<id>-<kind>-<hash>.<ext>`
+  and points the row at that local copy; then the upload with
+  `--rewrite-urls` moves them to R2. Run both after any logo pass.
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it
   distributes; brand family + size + every title word must match. Dry run
   first; wrong pairs go in its `EXCLUDE`.
+- **Review TSVs** (gold id, name, URL, note): `match_gold_images.py
+  --apply-review TSV` writes the images checked by eye (only to products
+  with none; `--extra` adds to products that have some), no cap on the
+  count; `--min-chains N` limits a search to the widely sold. An extra
+  image must be the same product (variant, size, pack design) from another
+  angle, never a similar one; no watermarks (zegin.com.mk), shop badges
+  (bigshop.mk) or other markets' packs. Images you aren't sure of go to
+  `suggest_gold_images.py TSV`: it downloads them to
+  `data/uploads/suggestions/` (rasters of 200 px or more) and queues
+  `gold_image_suggestions` rows for the admin's To review > Images tab,
+  which uploads an image only when it is accepted.
 - `match_brand_website_images.py` crawls brands' own sites (JSON-LD
   products). It needed per-site work for most brands; search scales better.
 
@@ -819,12 +957,12 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   those tables themselves. Needs a catch-up migration.
 - HR isn't scheduled (dm.hr URL); RS history is discarded; KAM isn't
   backfilled.
-- Image scripts don't apply the comparison scope; R2 holds the images but `--rewrite-urls` hasn't run.
+- Image scripts don't apply the comparison scope.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin and Eurofarm reach
-  gold. Viola is in `GOLD_HOLD_CHAINS` until its silver is built and checked.
-- **Store addresses**: only KAM (with coordinates), Ramstore, Vero and
-  Montenegro have street addresses in `stores`; Spar and Kipper have a name
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin, Eurofarm, Viola and Amaro reach
+  gold (Amaro released 2026-11-13).
+- **Store addresses**: only KAM (with coordinates), Ramstore, Vero,
+  Montenegro and Tinex have street addresses in `stores`; Spar and Kipper have a name
   and town, and Zito, Stokomak, Zegin, Dim, Zurmarket and Viola only branch
   names. Receipts find their store by address
   (`services/api` `matchStoreByAddress`), so these chains' receipts get a

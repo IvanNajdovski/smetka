@@ -1,0 +1,97 @@
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import type { IBrandPage, IChainPage, IProductPage } from '@smetka/shared-types';
+
+import * as landingService from '@/api/services/landing/landing.service';
+import * as watchlistService from '@/api/services/watchlist/watchlist.service';
+
+const LANDING_PRODUCTS_PAGE_SIZE = 24;
+
+const LANDING_HERO_QUERY_KEY = ['landing', 'hero'];
+
+// the API caches this for 10 minutes and the stats change once a day
+export const useLandingHeroQuery = () =>
+  useQuery({ queryKey: LANDING_HERO_QUERY_KEY, queryFn: landingService.getLandingHero, staleTime: 10 * 60 * 1000 });
+
+const LANDING_DEALS_QUERY_KEY = ['landing', 'deals'];
+
+// the deals section's quick filters; cached by the API for 10 minutes too
+export const useLandingDealsQuery = () =>
+  useQuery({ queryKey: LANDING_DEALS_QUERY_KEY, queryFn: landingService.getLandingDeals, staleTime: 10 * 60 * 1000 });
+
+const LANDING_DEALS_PAGE_SIZE = 12;
+
+// the deals, a page at a time ("Load more"): one department, or all of them
+// in turn
+export const useLandingDealsInfiniteQuery = ({ departmentId }: { departmentId?: string }) =>
+  useInfiniteQuery({
+    queryKey: [...LANDING_DEALS_QUERY_KEY, 'page', departmentId ?? 'all'],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      landingService.getLandingDealsPage({ departmentId, page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the compare list, a page at a time ("Load more"): optionally one
+// department and/or the products one chain sells (by slug), and a search;
+// the last results stay up while the next search loads. `followed`: only the
+// logged-in user's watchlist ("My products", an authenticated route)
+export const useLandingProductsInfiniteQuery = ({
+  followed = false,
+  ...filter
+}: {
+  departmentId?: string;
+  chain?: string;
+  brandId?: string;
+  categoryId?: string;
+  q?: string;
+  followed?: boolean;
+}) =>
+  useInfiniteQuery({
+    queryKey: [
+      followed ? 'watchlist' : 'landing',
+      'products',
+      filter.departmentId ?? 'all',
+      filter.chain ?? 'all',
+      filter.brandId ?? 'all',
+      filter.categoryId ?? 'all',
+      filter.q ?? '',
+    ],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) => {
+      const query = { ...filter, page: pageParam, pageSize: LANDING_PRODUCTS_PAGE_SIZE };
+      return followed ? watchlistService.getWatchlistProducts(query) : landingService.getLandingProducts(query);
+    },
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the brand and product pages; the API caches the brand page for 10 minutes
+// the brand and product pages; the server renders them with `initialData`
+export const useBrandPageQuery = (id: string, initialData?: IBrandPage) =>
+  useQuery({
+    queryKey: ['landing', 'brand', id],
+    queryFn: () => landingService.getBrandPage(id),
+    initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const useProductPageQuery = (id: string, initialData?: IProductPage) =>
+  useQuery({
+    queryKey: ['landing', 'product', id],
+    queryFn: () => landingService.getProductPage(id),
+    initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the chain page; the server renders it with `initialData` (its highlights
+// come from the API's 10-minute hero cache)
+export const useChainPageQuery = (slug: string, initialData?: IChainPage) =>
+  useQuery({
+    queryKey: ['landing', 'chain', slug],
+    queryFn: () => landingService.getChainPage(slug),
+    initialData,
+    staleTime: 10 * 60 * 1000,
+  });

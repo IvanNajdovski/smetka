@@ -11,6 +11,7 @@ import {
 
 import { BaseInput } from '@/components/inputs/base-input/base-input.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { ImagePreviewModal } from '@/components/modals/image-preview-modal/image-preview-modal.component';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
@@ -30,6 +31,7 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
 
   const [addingUrl, setAddingUrl] = useState(false);
   const [url, setUrl] = useState('');
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const ids = images.map((i) => i.id);
   const busy = uploadMutation.isPending || addUrlMutation.isPending || orderMutation.isPending || deleteMutation.isPending;
@@ -57,16 +59,19 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
 
   return (
     <div className="mt-2 border-t border-line pt-2">
+      <ImagePreviewModal url={previewUrl} onClose={() => setPreviewUrl(null)} />
       {images.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {images.map((image, index) => (
             <li key={image.id} className="w-24 text-[11px] text-slate">
-              {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
-              <img
-                src={resolveThumbUrl(image.url)}
-                alt=""
-                className={`h-24 w-24 rounded-lg border object-contain ${index === 0 ? 'border-teal' : 'border-line'}`}
-              />
+              <button type="button" onClick={() => setPreviewUrl(image.url)} className="block cursor-zoom-in" aria-label="Preview image">
+                {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
+                <img
+                  src={resolveThumbUrl(image.url)}
+                  alt=""
+                  className={`h-24 w-24 rounded-lg border object-contain ${index === 0 ? 'border-teal' : 'border-line'}`}
+                />
+              </button>
               <div className="mt-1 flex items-center justify-between gap-1">
                 <span>{index === 0 ? 'primary' : image.source}</span>
                 <button
@@ -147,7 +152,7 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
         <input
           ref={fileRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/jxl,.jxl"
           multiple
           className="hidden"
           onChange={(e) => upload(e.target.files)}

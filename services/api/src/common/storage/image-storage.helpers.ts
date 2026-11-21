@@ -3,7 +3,9 @@ import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import sanitizeHtml from 'sanitize-html';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
+
+import { decodeJxlToRgba, isJxl, JXL_MIME_TYPE } from './jxl-decode.helpers.js';
 
 // ported from the sibling preprop project's local-image-storage.ts (same
 // sharp pipeline: auto-orient from EXIF then strip it, cap the longest
@@ -16,6 +18,8 @@ export const ALLOWED_RASTER_MIME_TYPES = new Set([
   'image/webp',
   'image/gif',
   'image/avif',
+  // decoded by jxl-decode.helpers.ts, then the same webp pipeline
+  JXL_MIME_TYPE,
 ]);
 
 // SVG is common for real brand logos (many brand kits ship a logo.svg,
@@ -57,8 +61,8 @@ function fingerprint(body: Buffer | string): string {
   return createHash('sha256').update(body).digest('hex').slice(0, FINGERPRINT_LENGTH);
 }
 
-async function encodeWebp(buffer: Buffer, maxDimension: number): Promise<Buffer> {
-  return sharp(buffer)
+async function encodeWebp(source: () => Sharp, maxDimension: number): Promise<Buffer> {
+  return source()
     .rotate()
     .resize({
       width: maxDimension,
@@ -84,14 +88,18 @@ export async function saveResizedImage(
   thumbDimension?: number,
 ): Promise<IStoredImage> {
   await mkdir(dir, { recursive: true });
-  const full = await encodeWebp(buffer, maxDimension);
+  // sharp can't read JPEG XL: decode it once to raw RGBA and feed that in
+  const raw = isJxl(buffer) ? await decodeJxlToRgba(buffer) : null;
+  const source = () =>
+    raw ? sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } }) : sharp(buffer);
+  const full = await encodeWebp(source, maxDimension);
   const name = `${filenameBase}-${fingerprint(full)}`;
   const filename = `${name}.webp`;
   await writeFile(join(dir, filename), full);
   const files = [filename];
   if (thumbDimension) {
     const thumbName = `${name}${THUMB_SUFFIX}.webp`;
-    await writeFile(join(dir, thumbName), await encodeWebp(buffer, thumbDimension));
+    await writeFile(join(dir, thumbName), await encodeWebp(source, thumbDimension));
     files.push(thumbName);
   }
   return { filename, files };
@@ -150,13 +158,26 @@ const SVG_ALLOWED_ATTRS = {
  *  comment on ALLOWED_IMAGE_MIME_TYPES) precisely because sharp can't
  *  meaningfully "resize" a vector, so this is the only guard between an
  *  uploaded file and what gets served back to every visitor. */
+/** An <svg> copied from a web page ("Copy outerHTML") has no xmlns: a
+ *  page doesn't need one, but loaded as an image file such an SVG doesn't
+ *  render at all. Adds it to the root element (and xmlns:xlink when
+ *  xlink:href is used). */
+export function withSvgNamespaces(svg: string): string {
+  return svg.replace(/<svg\b([^>]*)>/, (tag: string, attrs: string) => {
+    let added = '';
+    if (!/\sxmlns\s*=/.test(attrs)) added += ' xmlns="http://www.w3.org/2000/svg"';
+    if (svg.includes('xlink:') && !/\sxmlns:xlink\s*=/.test(attrs)) added += ' xmlns:xlink="http://www.w3.org/1999/xlink"';
+    return added ? `<svg${added}${attrs}>` : tag;
+  });
+}
+
 export async function saveSanitizedSvg(
   buffer: Buffer,
   dir: string,
   filenameBase: string,
 ): Promise<IStoredImage> {
   await mkdir(dir, { recursive: true });
-  const clean = sanitizeHtml(buffer.toString('utf8'), {
+  const sanitized = sanitizeHtml(buffer.toString('utf8'), {
     allowedTags: SVG_ALLOWED_TAGS,
     allowedAttributes: SVG_ALLOWED_ATTRS,
     // no protocol-relative/absolute URLs anywhere (only a same-document
@@ -171,6 +192,7 @@ export async function saveSanitizedSvg(
     // SVG's case-sensitive names survive.
     parser: { xmlMode: true },
   });
+  const clean = withSvgNamespaces(sanitized);
   const filename = `${filenameBase}-${fingerprint(clean)}.svg`;
   await writeFile(join(dir, filename), clean, 'utf8');
   return { filename, files: [filename] };

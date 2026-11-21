@@ -1,4 +1,12 @@
-# Homepage highlights (planned, not started)
+# Homepage highlights
+
+**Built 2026-11-20** as a chain carousel (tabs Vero, KAM, Ramstore,
+Stokomak, Zito, Spar): `chain_department_stats` (`services/ingest/chain_stats.py`),
+`chain_flyers` (`fetch_flyers.py`), `GET /landing/hero`, and
+`apps/web`'s `layouts/chain-hero`. Chain photos: only Vero, Zegin and
+Atanasovski have one; the slide shows the logo until one is uploaded on
+/admin/chains. Not built yet: the healthiest slide and history ("cheapest
+5 days running"). The notes below are the original plan.
 
 Idea (user, 2026-11-03): the web home page's hero is a set of tabbed slides
 saying where each category is best, e.g. "Најмногу месо: Веро",

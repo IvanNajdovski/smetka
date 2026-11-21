@@ -4,7 +4,7 @@ keeps its own _num and each gets its own table."""
 
 import pytest
 
-from parsers import atanasovski, ceni_zur, dm_mk, kam
+from parsers import atanasovski, ceni_zur, dm_mk, kam, stokomak
 import parse_hr
 
 
@@ -19,6 +19,21 @@ import parse_hr
 ])
 def test_ceni_zur_num(text, expected):
     assert ceni_zur._num(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("46 ден.", 46.0),         # proverkanaceni.mk software (Stokomak, Zito, Viola, Amaro, Tinex)
+    ("1799 ден.", 1799.0),     # no thousands separator (Tinex, 2026-11-15)
+    ("1150.00 ден.", 1150.0),
+    ("59,50", 59.5),
+    ("", None),
+])
+def test_proverkanaceni_num(text, expected):
+    assert stokomak._num(text) == expected
+
+
+def test_proverkanaceni_unit_price():
+    assert stokomak._unit_price("100г = 11.50 ден.") == 11.5
 
 
 @pytest.mark.parametrize("text, expected", [

@@ -36,7 +36,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 import run_log
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
@@ -46,16 +46,23 @@ TODAY = date.today()
 
 DELAY = 1.0  # seconds between requests, per chain
 TIMEOUT = 60
+TIMEOUTS = {"tinex": 300}  # ceni.tinex.mk takes ~0.6 s a row: 55-95 s for a 100-row page
 RETRIES = 3
 # 429/503 ("too many requests", "overloaded"): wait Retry-After or back off
 # 5, 10, 20, 40 s, pausing every worker of the chain meanwhile
 THROTTLE_RETRIES = 4
 THROTTLE_BACKOFF = 5.0
+# Chains whose site rate-limits with a 403 and lets us back in minutes later:
+# ceni.tinex.mk blocked pages 20-40 and 56-77 of 84 on its first run, one
+# request at a time (2026-11-15). Their 403 is a throttle with this base
+# backoff (60, 120, 240, 480 s), and DELAYS keeps their requests further apart.
+THROTTLE_403 = {"tinex": 60.0}
+DELAYS = {"tinex": 20.0}
 # parallel workers per chain, each keeping DELAY between its own requests.
 # Chains on one server share it: Zito, Stokomak and Viola are all
 # proverkanaceni.mk, Dim and Zur both ceni.zur.mk. Spar's API answers in
 # ~0.2 s, so 4 workers take it from ~2.7 h to ~40 min (2026-11-03).
-WORKERS = {"spar": 4, "zito": 2, "stokomak": 2, "viola": 2, "zurmarket": 2, "dim": 2, "vero": 2, "kipper": 2}
+WORKERS = {"spar": 4, "zito": 2, "stokomak": 2, "viola": 2, "amaro": 2, "zurmarket": 2, "dim": 2, "vero": 2, "kipper": 2}
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 
 # One adapter per chain, each exposing discover(client) -> [(label, url), ...].
@@ -85,6 +92,11 @@ CHAINS = {
     # platform (see adapters/viola.py), found via its own site's
     # "Проверка на цени" link, confirmed live 2026-09-18. 19 stores.
     "viola": viola.discover,
+    # Amaro — a fourth chain on the proverkanaceni.mk platform (see
+    # adapters/amaro.py), confirmed live 2026-11-12. 7 stores.
+    "amaro": amaro.discover,
+    # ceni.tinex.mk, proverkanaceni.mk software, one store (adapters/tinex.py)
+    "tinex": tinex.discover,
     # Zegin (pharmacy chain) — per-branch PDF price lists on a Drupal
     # site, confirmed live 2026-09-18 (see adapters/zegin.py's module
     # docstring). 78 real branches.
@@ -130,9 +142,10 @@ def store_blob(content: bytes) -> str:
 class Throttle:
     """One per chain: a 429/503 from any worker pauses them all."""
 
-    def __init__(self) -> None:
+    def __init__(self, backoff_403: float | None = None) -> None:
         self._lock = threading.Lock()
         self._until = 0.0
+        self.backoff_403 = backoff_403  # set: a 403 is a throttle, not a refusal
 
     def wait(self) -> None:
         while (left := self._until - time.monotonic()) > 0:
@@ -158,6 +171,10 @@ def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttl
         throttle.wait()
         try:
             r = client.post(url, data=post_data) if post_data else client.get(url)
+            if r.status_code == 403 and throttle.backoff_403 and throttled < THROTTLE_RETRIES:
+                throttle.pause(throttle.backoff_403 * 2**throttled)
+                throttled += 1
+                continue
             if r.status_code in (429, 503) and throttled < THROTTLE_RETRIES:
                 throttle.pause(_retry_after(r, throttled))
                 throttled += 1
@@ -171,10 +188,11 @@ def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttl
     raise last  # type: ignore[misc]
 
 
-def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: float = 0.0) -> list[tuple[bytes | None, Exception | None]]:
+def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: float = 0.0,
+              backoff_403: float | None = None) -> list[tuple[bytes | None, Exception | None]]:
     """Fetches targets with `workers` threads, each waiting `delay` between
     its requests; results come back in the targets' order."""
-    throttle = Throttle()
+    throttle = Throttle(backoff_403)
 
     def one(target) -> tuple[bytes | None, Exception | None]:
         _label, url, *rest = target
@@ -197,7 +215,7 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
     (default 1 = serial), each keeping DELAY between its own requests."""
     entry: dict = {"files": [], "errors": [], "new_blobs": 0}
     with httpx.Client(
-        headers={"User-Agent": UA}, timeout=TIMEOUT, follow_redirects=True,
+        headers={"User-Agent": UA}, timeout=TIMEOUTS.get(name, TIMEOUT), follow_redirects=True,
         limits=httpx.Limits(max_connections=max(10, WORKERS.get(name, 1) * 2)),
     ) as client:
         try:
@@ -206,7 +224,7 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
             entry["errors"].append(f"discovery failed: {e}")
             return name, entry
 
-        for (label, url, *_), (content, error) in zip(targets, fetch_all(client, targets, WORKERS.get(name, 1), DELAY)):
+        for (label, url, *_), (content, error) in zip(targets, fetch_all(client, targets, WORKERS.get(name, 1), DELAYS.get(name, DELAY), THROTTLE_403.get(name))):
             if error is not None:
                 entry["errors"].append({"url": url, "error": str(error)})
                 continue

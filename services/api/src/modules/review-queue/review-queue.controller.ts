@@ -4,12 +4,14 @@ import {
   resolveCategoryConflictSchema,
   resolveEnglishNameSchema,
   resolveProductNameSchema,
+  resolveListingCheckSchema,
   resolveSizeReviewSchema,
 } from '@smetka/validation';
 import type {
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
+  TResolveListingCheckInput,
   TResolveSizeReviewInput,
 } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -85,6 +87,25 @@ export class ReviewQueueController {
     @Body(new ZodValidationPipe(resolveSizeReviewSchema)) body: TResolveSizeReviewInput,
   ) {
     return this.reviewQueueService.resolveSizeReview(goldProductId, body, user.sub);
+  }
+
+  @Get('listings')
+  async listingChecks(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.listingChecks(this.limit(limit, 20), this.offset(offset));
+  }
+
+  @Post('listings/:silverProductId')
+  async resolveListingCheck(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('silverProductId', ParseUUIDPipe) silverProductId: string,
+    @Body(new ZodValidationPipe(resolveListingCheckSchema)) body: TResolveListingCheckInput,
+  ) {
+    return this.reviewQueueService.resolveListingCheck(silverProductId, body, user.sub);
+  }
+
+  @Get('held-gold')
+  async heldGold(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.reviewQueueService.heldGold(this.limit(limit, 20), this.offset(offset));
   }
 
   private limit(raw: string | undefined, fallback: number): number {

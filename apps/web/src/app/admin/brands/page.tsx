@@ -21,6 +21,7 @@ const BrandsPage = () => {
   const [missingWebsite, setMissingWebsite] = useState(false);
   const [missingLogo, setMissingLogo] = useState(false);
   const [missingImage, setMissingImage] = useState(false);
+  const [logoPending, setLogoPending] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [keeperId, setKeeperId] = useState<string | undefined>(undefined);
@@ -32,6 +33,7 @@ const BrandsPage = () => {
     missingWebsite: missingWebsite || undefined,
     missingLogo: missingLogo || undefined,
     missingImage: missingImage || undefined,
+    logoPending: logoPending || undefined,
   };
   const brandsQuery = useBrandsQuery({ ...filterParams, limit });
   const countQuery = useBrandsCountQuery(filterParams);
@@ -85,7 +87,7 @@ const BrandsPage = () => {
           </span>
         </div>
         <p className="mt-1 max-w-2xl text-sm text-slate">
-          Add a website, logo or cover image where the automated pass found none. Most-used brands come first.
+          Add a website, logo or cover image where the automated pass found none. Brands on the most widely sold products come first (the chain count on each card).
           Select two or more to merge duplicates.
         </p>
       </div>
@@ -106,6 +108,7 @@ const BrandsPage = () => {
         <FilterChip label="No website" checked={missingWebsite} onChange={withReset(setMissingWebsite)} />
         <FilterChip label="No logo" checked={missingLogo} onChange={withReset(setMissingLogo)} />
         <FilterChip label="No image" checked={missingImage} onChange={withReset(setMissingImage)} />
+        <FilterChip label="Logo to upload" checked={logoPending} onChange={withReset(setLogoPending)} />
       </div>
 
       {brandsQuery.isLoading ? (

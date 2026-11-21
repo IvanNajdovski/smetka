@@ -1,4 +1,4 @@
-import { unlink } from 'node:fs/promises';
+import { readFile, unlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
@@ -10,6 +10,7 @@ import {
   attachAliasSchema,
   createBrandSchema,
   createManufacturerSchema,
+  decideImageSuggestionSchema,
   mergeBrandsSchema,
   mergeProductsSchema,
   orderGoldImagesSchema,
@@ -24,6 +25,7 @@ import type {
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideImageSuggestionInput,
   TMergeBrandsInput,
   TMergeProductsInput,
   TOrderGoldImagesInput,
@@ -40,6 +42,7 @@ import {
   saveResizedImage,
   saveSanitizedSvg,
 } from '../../common/storage/image-storage.helpers.js';
+import { detectImageMimeType } from '../../common/storage/jxl-decode.helpers.js';
 import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -63,6 +66,9 @@ const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
 const PRODUCT_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'products');
 const PRODUCT_MAX_DIMENSION_PX = 1600;
 const PRODUCT_THUMB_DIMENSION_PX = 320;
+// image search results waiting for a person (gold_image_suggestions):
+// local only, served at /uploads/suggestions/*, never mirrored to R2
+const SUGGESTION_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'suggestions');
 
 @Controller('admin/catalog')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -94,10 +100,14 @@ export class CatalogAdminController {
     @Query('search') search?: string,
     @Query('sizeValue') sizeValue?: string,
     @Query('sizeUnit') sizeUnit?: string,
+    @Query('minChains') minChains?: string,
+    @Query('maxChains') maxChains?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
     return this.catalogAdminService.listGoldProducts({
+      minChains: minChains ? Number(minChains) : undefined,
+      maxChains: maxChains ? Number(maxChains) : undefined,
       categoryId,
       subcategoryIds: subcategoryIds ? subcategoryIds.split(',').filter(Boolean) : undefined,
       search,
@@ -162,11 +172,13 @@ export class CatalogAdminController {
       throw new BadRequestException('No file uploaded');
     }
     // raster only: a product photo is never a vector
-    if (!ALLOWED_RASTER_MIME_TYPES.has(file.mimetype)) {
-      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+    const buffer = await file.toBuffer();
+    const mimetype = detectImageMimeType(buffer, file.mimetype);
+    if (!ALLOWED_RASTER_MIME_TYPES.has(mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${mimetype}`);
     }
     const stored = await saveResizedImage(
-      await file.toBuffer(),
+      buffer,
       PRODUCT_UPLOADS_DIR,
       id,
       PRODUCT_MAX_DIMENSION_PX,
@@ -191,6 +203,56 @@ export class CatalogAdminController {
       { url: body.url, source: 'url', sourceUrl: body.sourceUrl, primary: body.primary },
       user.sub,
     );
+  }
+
+  // To review > Images: suggested images kept locally until a person
+  // decides. Accepting stores the file as a product image exactly like an
+  // upload (webp + thumb, R2 copy); either way the local copy is deleted.
+  @Get('image-suggestions')
+  async listImageSuggestions(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.listImageSuggestions(
+      limit ? Number(limit) : undefined,
+      offset ? Number(offset) : undefined,
+    );
+  }
+
+  @Post('image-suggestions/:id')
+  async decideImageSuggestion(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(decideImageSuggestionSchema)) body: TDecideImageSuggestionInput,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    const suggestion = await this.catalogAdminService.getPendingImageSuggestion(id);
+    const localPath = join(SUGGESTION_DIR, basename(suggestion.fileName));
+    if (body.accept) {
+      const buffer = await readFile(localPath);
+      const mimetype = detectImageMimeType(buffer, '');
+      if (!ALLOWED_RASTER_MIME_TYPES.has(mimetype)) {
+        throw new BadRequestException(`Unsupported image type: ${mimetype}`);
+      }
+      const stored = await saveResizedImage(
+        buffer,
+        PRODUCT_UPLOADS_DIR,
+        suggestion.goldProductId,
+        PRODUCT_MAX_DIMENSION_PX,
+        PRODUCT_THUMB_DIMENSION_PX,
+      );
+      await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
+      await this.catalogAdminService.addGoldImage(
+        suggestion.goldProductId,
+        {
+          url: `/uploads/products/${stored.filename}`,
+          source: 'search',
+          sourceUrl: suggestion.sourceUrl,
+          primary: body.primary,
+        },
+        user.sub,
+      );
+    }
+    const status = body.accept ? 'accepted' : 'rejected';
+    await this.catalogAdminService.markImageSuggestion(id, status, user.sub);
+    await unlink(localPath).catch(() => undefined);
+    return { id, status };
   }
 
   @Patch('products/:id/images/order')
@@ -267,6 +329,7 @@ export class CatalogAdminController {
     @Query('missingWebsite') missingWebsite?: string,
     @Query('missingLogo') missingLogo?: string,
     @Query('missingImage') missingImage?: string,
+    @Query('logoPending') logoPending?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
@@ -276,6 +339,7 @@ export class CatalogAdminController {
       missingWebsite: missingWebsite === 'true' ? true : undefined,
       missingLogo: missingLogo === 'true' ? true : undefined,
       missingImage: missingImage === 'true' ? true : undefined,
+      logoPending: logoPending === 'true' ? true : undefined,
       limit: limit ? Number(limit) : undefined,
       offset: offset ? Number(offset) : undefined,
     });
@@ -288,6 +352,7 @@ export class CatalogAdminController {
     @Query('missingWebsite') missingWebsite?: string,
     @Query('missingLogo') missingLogo?: string,
     @Query('missingImage') missingImage?: string,
+    @Query('logoPending') logoPending?: string,
   ) {
     const count = await this.catalogAdminService.countBrands({
       search,
@@ -295,6 +360,7 @@ export class CatalogAdminController {
       missingWebsite: missingWebsite === 'true' ? true : undefined,
       missingLogo: missingLogo === 'true' ? true : undefined,
       missingImage: missingImage === 'true' ? true : undefined,
+      logoPending: logoPending === 'true' ? true : undefined,
     });
     return { count };
   }
@@ -383,10 +449,11 @@ export class CatalogAdminController {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
-    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
-      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
-    }
     const buffer = await file.toBuffer();
+    const mimetype = detectImageMimeType(buffer, file.mimetype);
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${mimetype}`);
+    }
     // SVG skips the raster pipeline entirely (sharp can't meaningfully
     // "resize" a vector — see image-storage.helpers.ts) and instead goes
     // through sanitize-html to strip scripting/external-reference risk
@@ -395,7 +462,7 @@ export class CatalogAdminController {
     // format/extension — a high-res upload is auto-shrunk to a sane cap
     // rather than stored as-is.
     const stored =
-      file.mimetype === 'image/svg+xml'
+      mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
         : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
     await mirrorToR2('brands', UPLOADS_DIR, stored.files);
