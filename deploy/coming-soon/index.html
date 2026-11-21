@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сметка · Smetka</title>
+<meta name="description" content="Сметка: наскоро нешто ново. Smetka: something new is coming.">
+<meta name="theme-color" content="#eef6f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121613" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --background: #eef6f0; --foreground: #1b2420; --slate: #6b7570;
+    --teal: #0f7f6a; --line: #d8e6dc; --surface: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #121613; --foreground: #f2efe7; --slate: #98a39c;
+      --teal: #34c39a; --line: #29312c; --surface: #1a201c;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { text-align: center; max-width: 30rem; }
+  .logo { width: 96px; height: 128px; display: block; margin: 0 auto 28px; overflow: visible; }
+  .logo .paper { fill: var(--surface); stroke: var(--foreground); }
+  .logo .ink { stroke: var(--foreground); }
+  .logo .dash { stroke: var(--slate); }
+  .logo .total { stroke: var(--teal); stroke-dasharray: 18; stroke-dashoffset: 18; animation: draw 1.1s 0.5s ease-out forwards; }
+  .logo .row { stroke-dasharray: 18; stroke-dashoffset: 18; animation: draw 0.5s ease-out forwards; }
+  .logo .row:nth-of-type(2) { animation-delay: 0.1s; }
+  .logo .row:nth-of-type(3) { animation-delay: 0.2s; }
+  .logo .row:nth-of-type(4) { animation-delay: 0.3s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  h1 { font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .latin { margin-top: 6px; color: var(--slate); font-size: 0.95rem; letter-spacing: 0.18em; text-transform: uppercase; }
+  .rule { width: 72px; height: 0; border-top: 1.5px dashed var(--line); margin: 28px auto; }
+  .soon { font-size: 1.25rem; font-weight: 600; }
+  .soon-en { margin-top: 4px; color: var(--slate); }
+  .soon b { color: var(--teal); font-weight: 600; }
+  footer { margin-top: 40px; color: var(--slate); font-size: 0.8rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .logo .total, .logo .row { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 48 64" fill="none" stroke-linecap="round" aria-hidden="true">
+    <path class="paper" d="M9 9 Q9 6 12 6 H36 Q39 6 39 9 V56 L34 59.2 L29 56 L24 59.2 L19 56 L14 59.2 L9 56 Z" stroke-width="3" stroke-linejoin="round"/>
+    <path class="ink row" d="M15 16H33" stroke-width="3"/>
+    <path class="ink row" d="M15 23H28" stroke-width="3"/>
+    <path class="ink row" d="M15 30H31" stroke-width="3"/>
+    <path class="dash" d="M15 37.5h18" stroke-width="1.4" stroke-dasharray="1.6 1.6" stroke-linecap="butt"/>
+    <path class="total" d="M15 45H33" stroke-width="3.6"/>
+  </svg>
+  <h1>Сметка</h1>
+  <p class="latin">Smetka</p>
+  <div class="rule"></div>
+  <p class="soon">Наскоро <b>нешто ново</b>.</p>
+  <p class="soon-en">Something new is coming.</p>
+  <footer>© 2026 Сметка</footer>
+</main>
+</body>
+</html>
