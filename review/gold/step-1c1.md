@@ -1,8 +1,8 @@
 # Gold review step 1c1: exactly 4 chains, first half
 
-Release: `review-gold-1c1-img` (dump `smetka-20261121T121841Z.dump`; the
-earlier `review-gold-1c1` has the same review without the 14 later images),
-built on the
+Release: `review-gold-1c1-img2` (dump `smetka-20261121T152905Z.dump`). The
+earlier `review-gold-1c1` and `review-gold-1c1-img` are the same review with 8
+and 22 images. Built on the
 new baseline `db-2026-11-21` (`smetka-mk-shared-20261121.dump`). Reviewer
 `…c1a1`, model `claude-opus-5-5`. List: the README query with min = max = 4,
 `n = 1375`, `skip = 0`.
@@ -18,7 +18,7 @@ new baseline `db-2026-11-21` (`smetka-mk-shared-20261121.dump`). Reviewer
 | Members flagged (`REVIEW: not this gold`) | 116 |
 | Same-product pairs | 15 |
 | Out of scope | 0 |
-| Images added | 22 (8 from silver URLs, 14 from a later search) |
+| Images added | 92 (8 from silver URLs, 84 from two later searches) |
 
 The name fixes include the usual unit pass, 431 names in all:
 - `гр`→`г`, `100 мл`→`100мл`.
@@ -74,8 +74,25 @@ the silver reviews say why.
     Traditional and Bela). evit.mk gave 1 (Becutan almond cream 200ml).
   - Kumova Žolta 0.1l was skipped because the photo shows the 0.7l bottle.
   - Most other maker sites expose no catalogue.
-  - The rest are spread thin, mostly under 15 per brand, and are left for a
-    later pass.
+- **Second search: 70 more.**
+  - dm.hr and dm.rs, crawled by brand for 127 brands:
+    - 38 exact barcode matches out of 55.
+    - 13 matches by name, out of 223 candidates for 130 gold.
+  - vitalia.com.mk: 12. larive-parfums.com: 7 (five deodorants, two perfumes).
+  - Skipped:
+    - "NEW" printed on the only image: Garnier, Colgate, Ariel and three
+      Vitalia packs.
+    - dm's disclaimer strip baked into the image: several Garnier products.
+    - Size differs: Vitalia jam, millet and chia.
+    - Variant differs from the gold.
+    - Gift sets.
+    - Images under 300px: Imlek.
+- **Not covered.** The earlier image task already tried Konzum, Ananas and
+  Open Food Facts on 827 of these gold. That leaves about 790 imageless,
+  mostly MK-only brands that have no online catalogue: Vitaminka, KIM,
+  Zbregov, Zlatiborac, Vemilk, Bako, Vegeta sachets and others. The
+  Serbian and Croatian price tables are empty in this baseline, so they gave
+  no barcode matches.
 
 ## Same product (on the one that should go)
 
