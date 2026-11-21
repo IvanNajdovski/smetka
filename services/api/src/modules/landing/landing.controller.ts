@@ -1,0 +1,53 @@
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
+import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+
+import { LandingService } from './landing.service.js';
+
+/** public: the web home page's hero, deals and product comparison (no auth) */
+@Controller('landing')
+export class LandingController {
+  constructor(private readonly landingService: LandingService) {}
+
+  @Get('hero')
+  async hero() {
+    return this.landingService.hero();
+  }
+
+  @Get('deals')
+  async deals() {
+    return this.landingService.deals();
+  }
+
+  @Get('deals/page')
+  async dealsPage(@Query(new ZodValidationPipe(landingDealsQuerySchema)) query: TLandingDealsQuery) {
+    return this.landingService.dealsPage(query);
+  }
+
+  @Get('products')
+  async products(@Query(new ZodValidationPipe(landingProductsQuerySchema)) query: TLandingProductsQuery) {
+    return this.landingService.products(query);
+  }
+
+  @Get('products/:id')
+  async product(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productPage(id);
+  }
+
+  @Get('sitemap')
+  async sitemap() {
+    return this.landingService.sitemap();
+  }
+
+  @Get('chains/:slug')
+  async chain(@Param('slug', new ZodValidationPipe(landingChainSlugParamSchema)) slug: string) {
+    return this.landingService.chainPage(slug);
+  }
+
+  @Get('brands/:id')
+  async brand(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.brandPage(id);
+  }
+}

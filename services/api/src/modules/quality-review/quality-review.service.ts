@@ -5,6 +5,7 @@ import type { SQL } from 'drizzle-orm';
 
 import {
   GoldReviewModeEnum,
+  type IGoldProductImage,
   OUT_OF_SCOPE_MAIN_CATEGORY_NAMES,
   QualityReviewLayerEnum,
   QualityReviewVerdictEnum,
@@ -70,7 +71,7 @@ export class QualityReviewService {
     ];
     if (chainSlug) filters.push(sql`${chainSlug} = any(gs.chains)`);
     if (mode === GoldReviewModeEnum.LowConfidence) filters.push(sql`gs.min_confidence < 0.7`);
-    if (mode === GoldReviewModeEnum.CrossChain || mode === GoldReviewModeEnum.PriceSpread) {
+    if (mode === GoldReviewModeEnum.CrossChain || mode === GoldReviewModeEnum.PriceSpread || mode === GoldReviewModeEnum.MostChains) {
       filters.push(sql`cardinality(gs.chains) >= 2`);
     }
     if (mode === GoldReviewModeEnum.PriceSpread) filters.push(sql`gs.max_price / nullif(gs.min_price, 0) > 2`);
@@ -101,7 +102,8 @@ export class QualityReviewService {
       left join categories gpc on gpc.id = gc.parent_id
       where coalesce(gpc.name, gc.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}
         and ${sql.join(filters, sql` and `)}
-      order by random() limit ${limit}
+      order by ${mode === GoldReviewModeEnum.MostChains ? sql`cardinality(gs.chains) desc, gs.g` : sql`random()`}
+      limit ${limit}
     `);
     const goldIds = [...ids].map((r) => r.g);
     if (goldIds.length === 0) return [];
@@ -128,6 +130,24 @@ export class QualityReviewService {
       select ${SILVER_COLUMNS} ${SILVER_JOINS} where l.gold_product_id in ${goldIds}
       order by ch.slug, s.raw_string
     `);
+
+    const imageRows = await this.db.execute<{
+      id: string;
+      gold_product_id: string;
+      url: string;
+      position: number;
+      source: string;
+      source_url: string | null;
+    }>(sql`
+      select id, gold_product_id, url, position, source, source_url from gold_product_images
+      where gold_product_id in ${goldIds} order by position, created_at
+    `);
+    const imagesByGold = new Map<string, IGoldProductImage[]>();
+    for (const img of imageRows) {
+      const list = imagesByGold.get(img.gold_product_id) ?? [];
+      list.push({ id: img.id, url: img.url, position: img.position, source: img.source, sourceUrl: img.source_url ?? undefined });
+      imagesByGold.set(img.gold_product_id, list);
+    }
 
     const byGold = new Map<string, IReviewGoldMember[]>();
     for (const row of members) {
@@ -156,6 +176,7 @@ export class QualityReviewService {
           size: this.formatSize(g.size_value, g.size_unit, g.package_size),
           chainCount: new Set(list.map((m) => m.chainSlug)).size,
           priceRatio: prices.length >= 2 ? Math.max(...prices) / Math.min(...prices) : undefined,
+          images: imagesByGold.get(g.id) ?? [],
           members: list,
         };
       });
@@ -192,7 +213,7 @@ export class QualityReviewService {
       values (${layer}, ${productId}, ${verdict}, ${note ?? null}, ${reviewerId})
       on conflict (layer, product_id) do update
         set verdict = excluded.verdict, note = excluded.note,
-            reviewed_by = excluded.reviewed_by, reviewed_at = now()
+            reviewed_by = excluded.reviewed_by, reviewed_at = now(), model = null
     `);
     return { productId, verdict };
   }

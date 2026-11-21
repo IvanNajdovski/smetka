@@ -32,7 +32,7 @@ from pathlib import Path
 import db
 import run_log
 from price_store import write_chain_day
-from parsers import atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, viola, vero, zegin, zito, zurmarket
+from parsers import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
 BLOBS = ROOT / "blobs"
@@ -52,6 +52,8 @@ PARSERS = {
     # archived blobs means this entry is simply never invoked until then)
     "spar": spar.parse,
     "viola": viola.parse,
+    "amaro": amaro.parse,
+    "tinex": tinex.parse,
     "zegin": zegin.parse,
     "eurofarm": eurofarm.parse,
     "dm_mk": dm_mk.parse,

@@ -82,7 +82,8 @@ migration 0050), `rsPriceObservations`, `hrPriceObservations`,
 `goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `goldSizeReviews`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
-`notificationLog`, and the pipeline run tables `ingestRuns` (+
+`notificationLog`, `chainDepartmentStats`/`unconfirmedPrices` (home page
+stats), and the pipeline run tables `ingestRuns` (+
 `ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
 `silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
 a trigger whenever a link is re-pointed (merge, split, admin move). The run
@@ -178,7 +179,14 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   2 words; any extra numbers; same price rule, one left only; KAM adds sizes
   and words like ФИЛЕТА). Both price checks fall back to the chain's other
   stores when the receipt's store didn't list that item in the window
-  (`storeOrChainPrices`): KAM drops shelf items from a store's list. Then to gold via `silverProductsGoldProduct`. No model calls in
+  (`storeOrChainPrices`): KAM drops shelf items from a store's list. Last,
+  an abbreviated name (`matchByAbbreviationAndPrice`,
+  `receipt-abbrev-match.helpers.ts`; dm: "ПАУЧ ПРА/БАН/ЈАБ 100Г"): receipt
+  words must start listing words in order, at least 3 matched and at most 3
+  words left over on both sides together, same numbers, the receipt's price;
+  of those only the fewest-leftover ones are kept (another flavour of the
+  same line scores worse), and they must share one gold product (the same
+  product listed under two OCR spellings is fine). Then to gold via `silverProductsGoldProduct`. No model calls in
   the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
 - Item layouts the parser reads (items start after `ДДВ БРОЈ`, end at a
@@ -203,7 +211,8 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   brings the real Vero receipt to 4 of 8. Flavours at one price (Nimm2 Meki
   Кола/Овошни/Физи) stay unmatched, and a stale archive misses changed
   prices, so this pass needs daily ingest to work well.
-  Zegin and dm reach gold since 2026-11-01 (matching still catching up).
+  Zegin and dm reach gold since 2026-11-01. The real dm receipt (#0069,
+  11 lines) matches 10; the one left (Balea UV fluid) isn't in dm's list.
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - **Cut names the user picks**: `GET /receipts/:id/lines/:lineId/suggestions`
@@ -223,8 +232,13 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 ### Watchlist (`watchlist`)
 
 No table of its own: the watchlist is a user's `userProductStats` rows with
-`muted = false`, filled by receipt uploads. `DELETE /watchlist/:productId`
-mutes, `POST .../restore` unmutes (404 if never bought).
+`muted = false`, filled by receipt uploads and by the web's product-card
+heart: `POST /watchlist/:productId` follows (upserts a 0-purchase row, or
+unmutes; a later receipt fills the counts in), `GET /watchlist/products` pages them like
+`/landing/products` (LandingService.products with `followedBy`: only
+released gold with a photo and a price today shows), `GET /watchlist/ids` lists the
+followed ids. `DELETE /watchlist/:productId` mutes, `POST .../restore`
+unmutes (404 if never bought).
 `GET /watchlist/cheapest-stores` ranks stores for the user's basket from
 each store's latest in-stock price within `FRESHNESS_WINDOW_DAYS` (7);
 stores with partial coverage are included. Vero's prices count whatever
@@ -255,7 +269,11 @@ Uploads (`common/storage/image-storage.helpers.ts`): rasters go through
 `sharp` (EXIF rotate, fit inside 512 px for logos / 1600 px for images, no
 upscaling, WebP) and get a small copy beside them, `<name>-thumb.webp`
 (128 px for logos, 320 px for images; no column, derived from the URL by
-`apps/web`'s `resolveThumbUrl()`); SVGs are sanitized with `sanitize-html` in `xmlMode` to an
+`apps/web`'s `resolveThumbUrl()`). JPEG XL is accepted too: sharp's
+prebuilt libvips has no libjxl, so `jxl-decode.helpers.ts` decodes it with
+`@jsquash/jxl` (WebAssembly) to raw RGBA first. The type comes from the
+file's bytes (`detectImageMimeType()`), since browsers send `.jxl` with an
+empty or generic type. SVGs are sanitized with `sanitize-html` in `xmlMode` to an
 allowlist (no scripts, handlers or external refs) and stored as-is. Names
 carry a content fingerprint, `<id>-logo-<10 hex>.webp`, so a replaced image
 gets a new URL and every cache can keep files for good; uploads from before
@@ -322,6 +340,17 @@ Queues of decisions `services/ingest` left for a person, each with a count
   stamps `resolved_at` plus `seen_size`/`seen_name`. `seen_size` is
   `size_value::text || ' ' || size_unit || ' x' || package_size`, the same
   string the flagger writes; change both together or settled rows reopen.
+- `GET /admin/catalog/image-suggestions` / `POST .../image-suggestions/:id {accept, primary?}`
+  (catalog-admin, shown on the Images tab; migration 0060): images a search
+  found that nobody confirmed (`gold_image_suggestions`, added by
+  `services/ingest`'s `suggest_gold_images.py`), grouped per gold product,
+  most chains first. The files wait in `data/uploads/suggestions/` (local,
+  never sent to R2). Accepting resizes the file like an upload (1600/320 px
+  webp in `data/uploads/products/`, R2 copy) and adds it with source
+  `search` and its source URL (no image cap); rejecting only marks
+  the row. Either way the local file is deleted. The card's "Upload
+  instead" sends the admin's own file through the normal gold image upload
+  and then rejects that suggestion; "Upload image" only uploads.
 - Brands: the count only; the page samples them through Quality review's
   `undetermined_brand` mode.
 The lists are `limit`/`offset` paged. `SECOND` is a reserved word in
@@ -344,6 +373,93 @@ modules and tables are kept on purpose so the pages can come back.**
   too when all its members agree (`syncGoldCategory()`).
 - `category_review_candidates.productId` has no FK (it once pointed at two
   tables); re-check the row exists before writing.
+
+### Landing (`landing`, public)
+
+`GET /landing/hero`: the web home page's carousel (plus `brands`: the
+`HERO_BRANDS` brands with the most released gold, with a logo, no chain
+labels, for the ribbon), one slide per enabled
+chain (`HERO_CHAIN_SLUGS` first in that order, then the rest by size; a
+non-hero chain with nothing to show is left out): highlights from the latest
+`chain_department_stats` day (`pickHighlights()`: cheapest / most promotions
+/ most choice rank the hero chains only, every chain can get below market
+and top discount; up to 3 rows,
+one per department, cheapest > most promotions > below market > most choice
+> top discount; "cheapest" needs 3+ chains with an index and an index under
+1; `top_discount` ranks nothing, it fills chains that win little). Each
+highlight carries up to 12 products (the web shows 4) that back it (`departmentProducts()`,
+released gold with an image): a price claim gets products cheaper than
+their cross-chain median (2+ chains, at least half of it), the others get
+promotions (discount 10-70%, widely sold first); price and choice claims
+top up from the other list. A highlight with no
+product is dropped. Plus the chain's flyers from its latest
+`fetch_flyers.py` run that haven't expired, by `position`. No auth; cached in memory for 10
+minutes. Data comes from `services/ingest`'s `chain_stats.py` and
+`fetch_flyers.py` (daily gold run).
+
+`GET /landing/deals` (the quick filters: departments and their deal counts,
+and `total`) and `GET /landing/deals/page?departmentId=&page=&pageSize=`
+(the deals, paged, 24 by default, 60 at most): the home page's deals
+section. Promotions (same
+pricing and discount band) on released gold with an image across enabled
+chains: a product is a deal when its cheapest chain that day has it on
+promotion; per highlight department (4+ deals to get a filter), widely sold
+first, then deeper discount, every qualifying deal; without a department
+the departments take turns (`interleaveDeals()`). Each deal has `offers`
+(every chain's price, cheapest first, its own chain first:
+`dealChainFirst()`). The full lists are built once and cached 10 minutes;
+pages are slices of them.
+
+**Unconfirmed prices** (`unconfirmed_prices`, written daily by
+`services/ingest`'s `chain_stats.py` for the stats day) never count as
+cheapest: the deals, the deals' offers and the hero's department products
+leave them out; `products()` (compare list, product page, watchlist) keeps
+them as the last offers with `unconfirmed: {stores, stores30d}`, outside the
+market median and the chain list's "under the market" group.
+
+Every landing product carries `imageUrls` (`gold_product_images` by
+position, `attachImages()`) and its `brand` (name, English name, logo;
+`attachBrands()`). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
+is the compare list: every comparable product that day (priced like the
+deals, any department) with every chain's price, paged (24 by default, 60
+max). Unfiltered, products on promotion at any chain come first (widely
+sold, then the deeper cut), then the rest by chains selling; with `chain` (slug) only what
+that chain sells, at its own price, its promotions first, then where it's
+under the market median, then the rest. `q` keeps products whose
+Macedonian or English name has every word, in either script (catalog
+admin's `searchVariants()`). Postgres sorts and pages (LIMIT/
+OFFSET, `count(*) over ()` for the total; offers come back as a `json_agg`
+mapped by `compareProduct()`), so nothing is cached in the API; images load
+per page. `brandId` and `categoryId` (a subcategory) narrow it to one brand
+(the web brand page).
+
+`GET /landing/brands/:id` is the brand page's header: the brand
+(description, website, logo), its manufacturer (`manufacturers.description`,
+0064, empty until a description run is approved), its own-label chain, its
+subcategories with released-product counts, and up to 30 similar brands
+(released products in the same subcategories, ranked by the smaller side of
+each shared subcategory, logos first; own labels left out); cached 10 minutes
+per brand. `GET /landing/products/:id` is one released product (404
+otherwise): images, size label (`sizeLabelOf()`, `size_value` is per item),
+category, brand and maker, every chain's price that day (`products()` with
+`onlyGoldId`, so it's priced exactly like the cards), its
+`gold_product_dietary` facts (posno derived by `posnoOf()`; halal and
+`kosher_certified`, 0064, only from a certificate), and ingredients and
+nutrition by barcode, `product_label_data` before `product_data`. When any
+of that came from Open Food Facts, `dataCredit` says so and the page must
+show it (ODbL).
+
+`GET /landing/chains/:slug` is the chain page: the enabled chain (404
+otherwise), its highlights and flyers taken from the cached hero slide (so
+they match the home page; empty when the chain has no slide), and its
+stores (not `excluded_from_comparison`) with coordinates from
+`services/ingest`'s `geocode_stores.py`. `approximate` is
+`geocode_confidence < 0.9`; a label repeated as address or town is dropped
+(`toChainStore()`), and `cities` counts the towns left.
+
+`GET /landing/sitemap` lists every public page for the web's sitemap.xml:
+released gold with an image (`productPage()`'s filter), the brands that have
+one, and the enabled chains' slugs; cached for an hour.
 
 ### Health (`health`)
 

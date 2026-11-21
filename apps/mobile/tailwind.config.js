@@ -17,6 +17,7 @@ module.exports = {
         amber: 'var(--amber)',
         danger: 'var(--danger)',
         surface: 'var(--surface)',
+        photo: 'var(--photo)',
         line: 'var(--line)',
         'teal-soft': 'var(--teal-soft)',
         'amber-soft': 'var(--amber-soft)',

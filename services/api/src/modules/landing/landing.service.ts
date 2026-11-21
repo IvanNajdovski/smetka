@@ -1,0 +1,990 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import type {
+  IChainFlyer,
+  ILandingBrandRef,
+  ILandingChainRef,
+  ILandingDeals,
+  ILandingDealsPage,
+  ILandingHero,
+  ILandingOffer,
+  ILandingProduct,
+  ILandingProductsPage,
+  ILandingSlide,
+  IBrandPage,
+  ICatalogBrand,
+  IChainPage,
+  ISitemapEntries,
+  IProductPage,
+  TLandingDeal,
+} from '@smetka/shared-types';
+import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+
+import { searchVariants } from '../catalog-admin/mk-translit.helpers.js';
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import {
+  MIN_DEALS_FOR_FILTER,
+  HERO_BRANDS,
+  HERO_CACHE_MS,
+  HERO_CHAIN_SLUGS,
+  HIGHLIGHT_DEPARTMENTS_EN,
+  MIN_CHAINS_FOR_SAVER,
+  OFFERS_PER_DEAL,
+  MIN_SAVER_RATIO,
+  PRODUCTS_PER_HIGHLIGHT,
+  PROMO_DISCOUNT_BAND,
+} from './landing.constants.js';
+import {
+  attachBrands,
+  attachImages,
+  compareProduct,
+  dealChainFirst,
+  interleaveDeals,
+  pickHighlights,
+  posnoOf,
+  productsKey,
+  sizeLabelOf,
+  storeCities,
+  toChainStore,
+  toOffer,
+} from './landing.helpers.js';
+import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow } from './landing.helpers.js';
+
+// the sitemap changes when gold is released, at most daily
+const SITEMAP_CACHE_MS = 60 * 60 * 1000;
+
+/** every word of `q` must be in the gold's Macedonian or English name, in
+ *  either script (mk-translit's variants); LIKE wildcards are literal */
+const searchFilter = (q?: string) => {
+  const words = (q ?? '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (!words.length) return sql``;
+  return sql.join(
+    words.map((word) => {
+      const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      return sql`and (${sql.join(
+        variants.flatMap((v) => [sql`g.canonical_name ilike ${v}`, sql`g.canonical_name_en ilike ${v}`]),
+        sql` or `,
+      )})`;
+    }),
+    sql` `,
+  );
+};
+
+const isoDate = (v: unknown): string | undefined => {
+  if (!v) return undefined;
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  return String(v).slice(0, 10);
+};
+
+/** every deal today, by department and interleaved ("All"); cached and
+ *  paged by `dealsPage` */
+interface IDealDepartment {
+  id: string;
+  name: string;
+  nameEn: string;
+  deals: TLandingDeal[];
+}
+interface IDealLists {
+  day?: string;
+  all: TLandingDeal[];
+  departments: IDealDepartment[];
+}
+
+@Injectable()
+export class LandingService {
+  private cache?: { at: number; value: ILandingHero };
+  private dealsCache?: { at: number; value: IDealLists };
+  private brandPageCache = new Map<string, { at: number; value: IBrandPage }>();
+  private sitemapCache?: { at: number; value: ISitemapEntries };
+
+  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+
+  async hero(): Promise<ILandingHero> {
+    if (this.cache && Date.now() - this.cache.at < HERO_CACHE_MS) {
+      return this.cache.value;
+    }
+    const value = await this.buildHero();
+    this.cache = { at: Date.now(), value };
+    return value;
+  }
+
+
+  /** the deals section's quick filters and how many deals there are */
+  async deals(): Promise<ILandingDeals> {
+    const lists = await this.dealLists();
+    return {
+      day: lists.day,
+      total: lists.all.length,
+      departments: lists.departments.map(({ deals, ...d }) => ({ ...d, total: deals.length })),
+    };
+  }
+
+  /** one page of deals: every department in turn ("All"), or one */
+  async dealsPage(query: TLandingDealsQuery): Promise<ILandingDealsPage> {
+    const lists = await this.dealLists();
+    const deals = query.departmentId
+      ? (lists.departments.find((d) => d.id === query.departmentId)?.deals ?? [])
+      : lists.all;
+    const start = query.page * query.pageSize;
+    return {
+      day: lists.day,
+      items: deals.slice(start, start + query.pageSize),
+      total: deals.length,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+
+  private async dealLists(): Promise<IDealLists> {
+    if (this.dealsCache && Date.now() - this.dealsCache.at < HERO_CACHE_MS) {
+      return this.dealsCache.value;
+    }
+    const value = await this.buildDeals();
+    this.dealsCache = { at: Date.now(), value };
+    return value;
+  }
+
+  /**
+   * One page of the compare list: every comparable product on the latest
+   * stats day (priced like the deals: silver legacy/checked, compared
+   * stores, released gold with an image), each with every chain's price
+   * (median over its stores), cheapest first. The database sorts and pages.
+   * Unfiltered: products on promotion at any chain first (widely sold, then
+   * the deeper cut), then the rest (widely sold, then by name). `q` keeps
+   * products whose name has every word (searchFilter). With `chain`:
+   * only what that chain sells, at its own price, its promotions first
+   * (widely sold, then the deeper cut), then where it's under the market
+   * median (biggest saving first), then the rest. `followedBy` (a user id,
+   * the watchlist's own route) keeps only that user's followed products.
+   */
+  async products(query: TLandingProductsQuery, followedBy?: string, onlyGoldId?: string): Promise<ILandingProductsPage> {
+    const { page, pageSize } = query;
+    let department: ILandingProductsPage['department'];
+    if (query.departmentId) {
+      const [row] = await this.db.execute<{ id: string; name: string; name_en: string }>(
+        sql`select id, name, name_en from categories where id = ${query.departmentId}::uuid and parent_id is null`,
+      );
+      if (!row) throw new NotFoundException('Department not found');
+      department = { id: row.id, name: row.name, nameEn: row.name_en };
+    }
+    let chain: ILandingChainRef | undefined;
+    if (query.chain) {
+      const [row] = await this.db.execute<{ id: string; slug: string; name: string; logo_url: string | null }>(
+        sql`select id, slug, name, logo_url from chains where slug = ${query.chain} and enabled`,
+      );
+      if (!row) throw new NotFoundException('Chain not found');
+      chain = { id: row.id, slug: row.slug, name: row.name, logoUrl: row.logo_url ?? undefined };
+    }
+    const [dayRow] = await this.db.execute<{ day: string | null }>(
+      sql`select max(day)::text as day from chain_department_stats`,
+    );
+    const day = dayRow?.day ?? undefined;
+    if (!day) return { day, department, chain, items: [], total: 0, page, pageSize };
+
+    const own = chain ? sql`${chain.id}::uuid` : sql`null::uuid`;
+    const order = chain
+      ? sql`grp, case when grp = 0 then -n end, sort_key, n desc, name, gid`
+      : sql`best_cut is null, n desc, best_cut desc nulls last, name, gid`;
+    const rows = await this.db.execute<{
+      gid: string;
+      name: string;
+      name_en: string | null;
+      image_url: string;
+      n: number;
+      m: number | null;
+      offers: ICompareOfferRow[];
+      total: number;
+    }>(sql`
+      with cur as (
+        select r.chain_id, l.gold_product_id as gid,
+               percentile_cont(0.5) within group (order by p.price) as price,
+               percentile_cont(0.5) within group (order by p.regular_price)
+                 filter (where p.is_promo and p.regular_price > p.price
+                         and (p.promo_end is null or p.promo_end::date >= ${day}::date)) as regular
+        from price_stores ps
+        join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+        join prices p on p.id = ps.price_id
+        join raw_products r on r.id = p.raw_product_id
+        join chains ch on ch.id = r.chain_id and ch.enabled
+        join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+        join silver_products_gold_product l on l.silver_product_id = s.id
+        join gold_products g on g.id = l.gold_product_id and g.status = 'released' and g.image_url is not null
+        ${
+          department
+            ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${department.id}::uuid`
+            : sql``
+        }
+        where ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
+          ${searchFilter(query.q)}
+          ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
+          ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
+          ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
+          ${
+            followedBy
+              ? sql`and l.gold_product_id in (select gold_product_id from user_product_stats
+                                              where user_id = ${followedBy}::uuid and not muted)`
+              : sql``
+          }
+        group by 1, 2),
+      marked as (
+        select cur.*, u.stores as u_stores, u.stores_30d as u_stores30
+        from cur left join unconfirmed_prices u
+          on u.day = ${day}::date and u.chain_id = cur.chain_id and u.gold_product_id = cur.gid),
+      prod as (
+        select gid, count(*)::int as n,
+               case when count(*) filter (where u_stores is null) >= 2
+                     and max(price) filter (where u_stores is null) <= 3 * min(price) filter (where u_stores is null)
+                    then percentile_cont(0.5) within group (order by price) filter (where u_stores is null) end as m,
+               max(100 * (1 - price / regular)) filter (
+                 where regular > price
+                   and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
+               ) as best_cut,
+               max(price) filter (where chain_id = ${own}) as own_price,
+               max(regular) filter (where chain_id = ${own}) as own_regular,
+               bool_or(u_stores is not null) filter (where chain_id = ${own}) as own_unconfirmed,
+               json_agg(json_build_object('chain_id', chain_id, 'price', price, 'regular', regular,
+                                          'stores', u_stores, 'stores_30d', u_stores30)
+                        order by u_stores is not null, price, regular is null) as offers
+        from marked group by gid
+        ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
+      ranked as (
+        select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+               case when own_regular > own_price
+                         and 100 * (1 - own_price / own_regular)
+                             between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max} then 0
+                    when m is not null and own_price < m and not own_unconfirmed then 1
+                    else 2 end as grp,
+               case when own_regular > own_price and 100 * (1 - own_price / own_regular)
+                         between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
+                      then own_price / own_regular
+                    when m is not null and own_price < m and not own_unconfirmed then own_price / m
+                    else 0 end as sort_key
+        from prod join gold_products g on g.id = prod.gid)
+      select gid, name, name_en, image_url, n, m, offers, count(*) over ()::int as total
+      from ranked
+      order by ${order}
+      limit ${pageSize} offset ${page * pageSize}`);
+
+    const chainIds = [...new Set(rows.flatMap((r) => r.offers.map((o) => o.chain_id)))];
+    const chains = new Map<string, ILandingChainRef>();
+    if (chainIds.length) {
+      const chainRows = await this.db.execute<{ id: string; slug: string; name: string; logo_url: string | null }>(
+        sql`select id, slug, name, logo_url from chains where id in (${sql.join(
+          chainIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`,
+      );
+      for (const c of chainRows) chains.set(c.id, { id: c.id, slug: c.slug, name: c.name, logoUrl: c.logo_url ?? undefined });
+    }
+    const items = rows.map((r) => compareProduct(r, chains, chain?.id));
+    const ids = items.map((p) => p.goldProductId);
+    const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
+    attachBrands(attachImages(items, images), brands);
+    // a page past the end has no rows to carry the total
+    const total = rows.length ? Number(rows[0].total) : page === 0 ? 0 : await this.countAfterEnd(query);
+    return { day, department, chain, items, total, page, pageSize };
+  }
+
+  /** the total for a page past the end: page 0 of the same filter */
+  private async countAfterEnd(query: TLandingProductsQuery): Promise<number> {
+    return (await this.products({ ...query, page: 0, pageSize: 1 })).total;
+  }
+
+  /** each product's brand, for the cards */
+  private async loadBrands(goldIds: string[]): Promise<Map<string, ILandingBrandRef>> {
+    const out = new Map<string, ILandingBrandRef>();
+    if (!goldIds.length) return out;
+    const rows = await this.db.execute<{
+      gid: string;
+      id: string;
+      name: string;
+      name_en: string | null;
+      logo_url: string | null;
+    }>(sql`
+      select g.id as gid, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+      from gold_products g join brands b on b.id = g.brand_id
+      where g.id in (${sql.join(
+        [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})`);
+    for (const r of rows) {
+      out.set(r.gid, { id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url ?? undefined });
+    }
+    return out;
+  }
+
+  /** gold_product_images for these products, in display order */
+  private async loadImages(goldIds: string[]): Promise<Map<string, string[]>> {
+    const out = new Map<string, string[]>();
+    if (!goldIds.length) return out;
+    const rows = await this.db.execute<{ gid: string; url: string }>(sql`
+      select gold_product_id as gid, url from gold_product_images
+      where gold_product_id in (${sql.join(
+        [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})
+      order by gold_product_id, position, created_at`);
+    for (const r of rows) {
+      const list = out.get(r.gid) ?? [];
+      list.push(r.url);
+      out.set(r.gid, list);
+    }
+    return out;
+  }
+
+  /**
+   * Promoted products across the enabled chains on the latest stats day,
+   * priced like the hero (silver legacy/checked, compared stores, released
+   * gold with an image, discount within PROMO_DISCOUNT_BAND). A product is a
+   * deal when its cheapest chain that day has it on promotion (a promotion
+   * another chain undercuts isn't one); per highlight department, widely
+   * sold first, then the deeper discount. Each deal carries its cheapest
+   * OFFERS_PER_DEAL chains and its gallery.
+   */
+  private async buildDeals(): Promise<IDealLists> {
+    const [dayRow] = await this.db.execute<{ day: string | null }>(
+      sql`select max(day)::text as day from chain_department_stats`,
+    );
+    const day = dayRow?.day ?? undefined;
+    if (!day) return { all: [], departments: [] };
+    const departments = sql.join(
+      HIGHLIGHT_DEPARTMENTS_EN.map((d) => sql`${d}`),
+      sql`, `,
+    );
+    const rows = await this.db.execute<{
+      dept: string;
+      dept_name: string;
+      dept_name_en: string;
+      gid: string;
+      name: string;
+      name_en: string | null;
+      image_url: string;
+      price: number;
+      regular: number;
+      n: number;
+      chain_id: string;
+      chain_slug: string;
+      chain_name: string;
+      chain_logo: string | null;
+    }>(sql`
+      with cur as (
+        select r.chain_id, l.gold_product_id as gid, d.id as dept,
+               percentile_cont(0.5) within group (order by p.price) as price,
+               percentile_cont(0.5) within group (order by p.regular_price)
+                 filter (where p.is_promo and p.regular_price > p.price
+                         and (p.promo_end is null or p.promo_end::date >= ${day}::date)) as regular
+        from price_stores ps
+        join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+        join prices p on p.id = ps.price_id
+        join raw_products r on r.id = p.raw_product_id
+        join chains ch on ch.id = r.chain_id and ch.enabled
+        join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+        join silver_products_gold_product l on l.silver_product_id = s.id
+        join gold_products g on g.id = l.gold_product_id and g.status = 'released' and g.image_url is not null
+        join categories c on c.id = g.category_id
+        join categories d on d.id = coalesce(c.parent_id, c.id) and d.name_en in (${departments})
+        where ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
+          and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
+                            and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+        group by 1, 2, 3),
+      sold as (select gid, count(*) as n from cur group by 1),
+      cheapest as (
+        select distinct on (cur.gid) cur.*, sold.n
+        from cur join sold using (gid)
+        order by cur.gid, cur.price, cur.regular is null),
+      best as (
+        select * from cheapest
+        where regular is not null
+          and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}),
+      ranked as (
+        select best.*, row_number() over (partition by dept order by n desc, 1 - price / regular desc) as rn
+        from best)
+      select ranked.dept, d.name as dept_name, d.name_en as dept_name_en, ranked.gid,
+             g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+             ranked.price, ranked.regular, ranked.n,
+             ch.id as chain_id, ch.slug as chain_slug, ch.name as chain_name, ch.logo_url as chain_logo
+      from ranked
+      join categories d on d.id = ranked.dept
+      join gold_products g on g.id = ranked.gid
+      join chains ch on ch.id = ranked.chain_id
+      order by ranked.dept, rn`);
+
+    const offerRows = rows.length
+      ? await this.db.execute<{
+          gid: string;
+          price: number;
+          regular: number | null;
+          chain_id: string;
+          chain_slug: string;
+          chain_name: string;
+          chain_logo: string | null;
+        }>(sql`
+          with cur as (
+            select r.chain_id, l.gold_product_id as gid,
+                   percentile_cont(0.5) within group (order by p.price) as price,
+                   percentile_cont(0.5) within group (order by p.regular_price)
+                     filter (where p.is_promo and p.regular_price > p.price
+                             and (p.promo_end is null or p.promo_end::date >= ${day}::date)) as regular
+            from price_stores ps
+            join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+            join prices p on p.id = ps.price_id
+            join raw_products r on r.id = p.raw_product_id
+            join chains ch on ch.id = r.chain_id and ch.enabled
+            join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+            join silver_products_gold_product l on l.silver_product_id = s.id
+            where l.gold_product_id in (${sql.join(
+              [...new Set(rows.map((r) => r.gid))].map((id) => sql`${id}::uuid`),
+              sql`, `,
+            )})
+              and ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
+          and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
+                            and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+            group by 1, 2),
+          ranked as (
+            select cur.*, row_number() over (partition by gid order by price, regular is null) as rn from cur)
+          select ranked.gid, ranked.price, ranked.regular, ch.id as chain_id, ch.slug as chain_slug,
+                 ch.name as chain_name, ch.logo_url as chain_logo
+          from ranked join chains ch on ch.id = ranked.chain_id
+          where rn <= ${OFFERS_PER_DEAL}
+          order by ranked.gid, rn`)
+      : [];
+    const offers = new Map<string, ILandingOffer[]>();
+    for (const o of offerRows) {
+      const list = offers.get(o.gid) ?? [];
+      list.push(
+        toOffer(
+          { id: o.chain_id, slug: o.chain_slug, name: o.chain_name, logoUrl: o.chain_logo ?? undefined },
+          Number(o.price),
+          o.regular === null ? null : Number(o.regular),
+        ),
+      );
+      offers.set(o.gid, list);
+    }
+    const dealIds = rows.map((r) => r.gid);
+    const [images, brands] = await Promise.all([this.loadImages(dealIds), this.loadBrands(dealIds)]);
+
+    const byDept = new Map<string, IDealDepartment>();
+    for (const r of rows) {
+      const dept = byDept.get(r.dept) ?? { id: r.dept, name: r.dept_name, nameEn: r.dept_name_en, deals: [] };
+      byDept.set(r.dept, dept);
+      const price = Number(r.price);
+      const regularPrice = Number(r.regular);
+      const deal: TLandingDeal = {
+        goldProductId: r.gid,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        imageUrl: r.image_url,
+        imageUrls: [],
+        price,
+        regularPrice,
+        discountPct: Math.round(100 * (1 - price / regularPrice)),
+        chain: { id: r.chain_id, slug: r.chain_slug, name: r.chain_name, logoUrl: r.chain_logo ?? undefined },
+        chainsSelling: Number(r.n),
+        offers: [],
+      };
+      deal.offers = dealChainFirst(deal, offers.get(r.gid) ?? []);
+      attachBrands(attachImages([deal], images), brands);
+      dept.deals.push(deal);
+    }
+    const order = (nameEn: string) => (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn);
+    const list = [...byDept.values()]
+      .filter((d) => d.deals.length >= MIN_DEALS_FOR_FILTER)
+      .sort((a, b) => order(a.nameEn) - order(b.nameEn));
+    return {
+      day,
+      all: interleaveDeals(
+        list.map((d) => d.deals),
+        Infinity,
+      ),
+      departments: list,
+    };
+  }
+
+  private async buildHero(): Promise<ILandingHero> {
+    const chains = await this.db.execute<{
+      id: string;
+      slug: string;
+      name: string;
+      logo_url: string | null;
+      image_url: string | null;
+      website_url: string | null;
+    }>(sql`
+      select id, slug, name, logo_url, image_url, website_url
+      from chains where enabled`);
+    const heroIds = new Set(
+      chains.filter((c) => (HERO_CHAIN_SLUGS as readonly string[]).includes(c.slug)).map((c) => c.id),
+    );
+
+    const [dayRow] = await this.db.execute<{ day: string | null }>(
+      sql`select max(day)::text as day from chain_department_stats`,
+    );
+    const day = dayRow?.day ?? undefined;
+
+    const stats = day
+      ? await this.db.execute<{
+          chain_id: string;
+          department_id: string;
+          name: string;
+          name_en: string;
+          products: number;
+          promos: number;
+          products_compared: number;
+          price_index: string | null;
+        }>(sql`
+          select s.chain_id, s.department_id, d.name, d.name_en, s.products, s.promos,
+                 s.products_compared, s.price_index
+          from chain_department_stats s
+          join chains ch on ch.id = s.chain_id and ch.enabled
+          join categories d on d.id = s.department_id
+          where s.day = ${day}`)
+      : [];
+    const products = day ? await this.departmentProducts(day) : new Map<string, IDepartmentProducts>();
+    const highlights = pickHighlights(
+      [...stats].map(
+        (r): IDepartmentStatRow => ({
+          chainId: r.chain_id,
+          departmentId: r.department_id,
+          departmentName: r.name,
+          departmentNameEn: r.name_en,
+          products: Number(r.products),
+          promos: Number(r.promos),
+          productsCompared: Number(r.products_compared),
+          priceIndex: r.price_index === null ? null : Number(r.price_index),
+        }),
+      ),
+      products,
+      heroIds,
+    );
+
+    const flyers = await this.db.execute<{
+      chain_id: string;
+      title: string | null;
+      viewer_url: string;
+      pdf_url: string | null;
+      cover_url: string | null;
+      valid_from: string | null;
+      valid_to: string | null;
+    }>(sql`
+      -- the flyers seen in the chain's latest fetch that haven't expired
+      select f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
+             f.valid_from::text as valid_from, f.valid_to::text as valid_to
+      from chain_flyers f join chains ch on ch.id = f.chain_id and ch.enabled
+      where f.last_seen = (select max(l.last_seen) from chain_flyers l where l.chain_id = f.chain_id)
+        and (f.valid_to is null or f.valid_to >= current_date)
+      order by f.chain_id, f.position, f.first_seen desc`);
+    const flyersByChain = new Map<string, IChainFlyer[]>();
+    for (const f of flyers) {
+      const list = flyersByChain.get(f.chain_id) ?? [];
+      flyersByChain.set(f.chain_id, list);
+      list.push({
+        title: f.title ?? undefined,
+        viewerUrl: f.viewer_url,
+        pdfUrl: f.pdf_url ?? undefined,
+        coverUrl: f.cover_url ?? undefined,
+        validFrom: isoDate(f.valid_from),
+        validTo: isoDate(f.valid_to),
+      });
+    }
+
+    // the big chains in HERO_CHAIN_SLUGS order, then the rest by size; a
+    // chain with nothing to show gets no slide
+    const size = new Map<string, number>();
+    for (const r of stats) size.set(r.chain_id, (size.get(r.chain_id) ?? 0) + Number(r.products));
+    const heroOrder = (slug: string) => {
+      const i = (HERO_CHAIN_SLUGS as readonly string[]).indexOf(slug);
+      return i === -1 ? HERO_CHAIN_SLUGS.length : i;
+    };
+    const chainList = [...chains].sort(
+      (a, b) => heroOrder(a.slug) - heroOrder(b.slug) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0),
+    );
+
+    const slides: ILandingSlide[] = chainList.map((c) => ({
+      chain: {
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        logoUrl: c.logo_url ?? undefined,
+        imageUrl: c.image_url ?? undefined,
+        websiteUrl: c.website_url ?? undefined,
+      },
+      highlights: highlights.get(c.id) ?? [],
+      flyers: flyersByChain.get(c.id) ?? [],
+    }));
+    return {
+      day,
+      slides: slides.filter((s) => heroIds.has(s.chain.id) || s.highlights.length || s.flyers.length),
+      brands: await this.ribbonBrands(),
+    };
+  }
+
+  /** the brands with the most released gold (with an image), with a logo and
+   *  not a chain's own label: the hero's ribbon */
+  private async ribbonBrands(): Promise<ILandingBrandRef[]> {
+    const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+      from brands b
+      join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      where b.logo_url is not null and b.private_label_chain_id is null
+      group by b.id
+      order by count(*) desc, b.canonical_name
+      limit ${HERO_BRANDS}`);
+    return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
+  }
+
+  /**
+   * Example products per hero chain and highlight department that day,
+   * priced the way the app prices (silver legacy/checked, compared stores,
+   * released gold with an image): promotions within PROMO_DISCOUNT_BAND
+   * (widely sold first, then the deeper discount) and products cheaper than
+   * their cross-chain median (sold at MIN_CHAINS_FOR_SAVER+ chains, at least
+   * MIN_SAVER_RATIO of it, biggest saving first). The market median uses
+   * every chain, like chain_stats.py's index.
+   */
+  private async departmentProducts(
+    day: string,
+    only: { chainId?: string; departmentId?: string; limit?: number } = {},
+  ): Promise<Map<string, IDepartmentProducts>> {
+    const limit = only.limit ?? PRODUCTS_PER_HIGHLIGHT;
+    const departments = sql.join(
+      HIGHLIGHT_DEPARTMENTS_EN.map((d) => sql`${d}`),
+      sql`, `,
+    );
+    const rows = await this.db.execute<{
+      chain_id: string;
+      dept: string;
+      list: 'promo' | 'saver';
+      gid: string;
+      name: string;
+      name_en: string | null;
+      image_url: string | null;
+      price: number;
+      regular: number | null;
+      m: number | null;
+    }>(sql`
+      with cur as (
+        select r.chain_id, l.gold_product_id as gid, coalesce(c.parent_id, c.id) as dept,
+               percentile_cont(0.5) within group (order by p.price) as price,
+               percentile_cont(0.5) within group (order by p.regular_price)
+                 filter (where p.is_promo and p.regular_price > p.price
+                         and (p.promo_end is null or p.promo_end::date >= ${day}::date)) as regular
+        from price_stores ps
+        join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+        join prices p on p.id = ps.price_id
+        join raw_products r on r.id = p.raw_product_id
+        join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+        join silver_products_gold_product l on l.silver_product_id = s.id
+        join gold_products g on g.id = l.gold_product_id and g.status = 'released'
+        join categories c on c.id = g.category_id
+        join categories d on d.id = coalesce(c.parent_id, c.id) and d.name_en in (${departments})
+        where ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
+          and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
+                            and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+          ${only.departmentId ? sql`and d.id = ${only.departmentId}::uuid` : sql``}
+        group by 1, 2, 3),
+      mkt as (
+        select gid, percentile_cont(0.5) within group (order by price) as m, count(*) as n
+        from cur group by 1 having count(*) >= 2 and max(price) <= 3 * min(price)),
+      x as (
+        select cur.*, mkt.m, coalesce(mkt.n, 1) as n, g.canonical_name as name,
+               g.canonical_name_en as name_en, g.image_url
+        from cur
+        join chains ch on ch.id = cur.chain_id and ch.enabled
+        join gold_products g on g.id = cur.gid and g.image_url is not null
+        left join mkt using (gid)),
+      ranked as (
+        select x.*, 'promo' as list,
+               row_number() over (partition by chain_id, dept order by n desc, 1 - price / regular desc) as rn
+        from x
+        where regular is not null
+          and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
+        union all
+        select x.*, 'saver' as list,
+               row_number() over (partition by chain_id, dept order by price / m) as rn
+        from x
+        where m is not null and n >= ${MIN_CHAINS_FOR_SAVER} and price < m and price >= ${MIN_SAVER_RATIO} * m)
+      select chain_id, dept, list, gid, name, name_en, image_url, price, regular, m
+      from ranked where rn <= ${limit}
+        ${only.chainId ? sql`and chain_id = ${only.chainId}::uuid` : sql``}
+      order by chain_id, dept, list, rn`);
+    const ids = [...rows].map((r) => r.gid);
+    const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
+    const out = new Map<string, IDepartmentProducts>();
+    for (const r of rows) {
+      const key = productsKey(r.chain_id, r.dept);
+      const entry = out.get(key) ?? { promos: [], savers: [] };
+      const price = Number(r.price);
+      const regularPrice = r.regular === null ? undefined : Number(r.regular);
+      const product: ILandingProduct = {
+        goldProductId: r.gid,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        imageUrl: r.image_url ?? undefined,
+        imageUrls: [],
+        price,
+        regularPrice: r.list === 'promo' ? regularPrice : undefined,
+        discountPct: r.list === 'promo' && regularPrice ? Math.round(100 * (1 - price / regularPrice)) : undefined,
+        marketPrice: r.m === null ? undefined : Number(r.m),
+      };
+      attachBrands(attachImages([product], images), brands);
+      (r.list === 'promo' ? entry.promos : entry.savers).push(product);
+      out.set(key, entry);
+    }
+    return out;
+  }
+
+  /** the chain page: the chain, its slide's highlights and flyers from the
+   *  cached hero (so the numbers match the home page) and its stores */
+  /** every public product, brand and chain page for the web's sitemap;
+   *  the same filters as productPage() (released, with an image) */
+  async sitemap(): Promise<ISitemapEntries> {
+    if (this.sitemapCache && Date.now() - this.sitemapCache.at < SITEMAP_CACHE_MS) return this.sitemapCache.value;
+    const [products, brands, chains] = await Promise.all([
+      this.db.execute<{ id: string }>(
+        sql`select id from gold_products where status = 'released' and image_url is not null order by id`,
+      ),
+      this.db.execute<{ id: string }>(sql`
+        select distinct brand_id as id from gold_products
+        where status = 'released' and image_url is not null and brand_id is not null order by 1`),
+      this.db.execute<{ slug: string }>(sql`select slug from chains where enabled order by slug`),
+    ]);
+    const value: ISitemapEntries = {
+      products: products.map((r) => r.id),
+      brands: brands.map((r) => r.id),
+      chains: chains.map((r) => r.slug),
+    };
+    this.sitemapCache = { at: Date.now(), value };
+    return value;
+  }
+
+  async chainPage(slug: string): Promise<IChainPage> {
+    const [c] = await this.db.execute<{
+      id: string;
+      slug: string;
+      name: string;
+      logo_url: string | null;
+      image_url: string | null;
+      website_url: string | null;
+    }>(sql`select id, slug, name, logo_url, image_url, website_url from chains where slug = ${slug} and enabled`);
+    if (!c) throw new NotFoundException('Chain not found');
+    const hero = await this.hero();
+    const slide = hero.slides.find((s) => s.chain.id === c.id);
+    const rows = await this.db.execute<TStoreRow>(sql`
+      select id, name, address, city, lat::text as lat, lng::text as lng, geocode_confidence::text as geocode_confidence
+      from stores where chain_id = ${c.id}::uuid and not excluded_from_comparison
+      order by name`);
+    const stores = rows.map(toChainStore);
+    return {
+      chain: {
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        logoUrl: c.logo_url ?? undefined,
+        imageUrl: c.image_url ?? undefined,
+        websiteUrl: c.website_url ?? undefined,
+      },
+      day: hero.day,
+      highlights: slide?.highlights ?? [],
+      flyers: slide?.flyers ?? [],
+      stores,
+      cities: storeCities(stores),
+    };
+  }
+
+  /** the brand page's header: brand, manufacturer, subcategories and
+   *  similar brands (cached per brand, like the hero) */
+  async brandPage(id: string): Promise<IBrandPage> {
+    const cached = this.brandPageCache.get(id);
+    if (cached && Date.now() - cached.at < HERO_CACHE_MS) return cached.value;
+    const brand = await this.loadCatalogBrand(id);
+    if (!brand) throw new NotFoundException('Brand not found');
+    const categories = await this.db.execute<{ id: string; name: string; name_en: string | null; n: number }>(sql`
+      select c.id, c.name, c.name_en, count(*)::int as n
+      from gold_products g join categories c on c.id = g.category_id
+      where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null
+      group by 1, 2, 3 order by n desc, c.name`);
+    // brands with released products in the same subcategories, ranked by
+    // the products they share there (the smaller side of each subcategory)
+    const similar = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string | null }>(sql`
+      with ours as (
+        select category_id, count(*) as n from gold_products
+        where brand_id = ${id}::uuid and status = 'released' and image_url is not null and category_id is not null
+        group by 1),
+      theirs as (
+        select g.brand_id, g.category_id, count(*) as n from gold_products g
+        join ours o on o.category_id = g.category_id
+        where g.brand_id is not null and g.brand_id <> ${id}::uuid and g.status = 'released' and g.image_url is not null
+        group by 1, 2)
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+      from theirs t join ours o on o.category_id = t.category_id join brands b on b.id = t.brand_id
+      where b.private_label_chain_id is null
+      group by b.id
+      order by b.logo_url is null, sum(least(t.n, o.n)) desc, b.canonical_name
+      limit 30`);
+    const value: IBrandPage = {
+      brand,
+      categories: categories.map((c) => ({ id: c.id, name: c.name, nameEn: c.name_en ?? undefined, productCount: Number(c.n) })),
+      productCount: categories.reduce((sum, c) => sum + Number(c.n), 0),
+      similarBrands: similar.map((b) => ({ id: b.id, name: b.name, nameEn: b.name_en ?? undefined, logoUrl: b.logo_url ?? undefined })),
+    };
+    this.brandPageCache.set(id, { at: Date.now(), value });
+    return value;
+  }
+
+  /** one released product: images, brand, every chain's price that day
+   *  (the compare list's pricing), diet facts, ingredients and nutrition */
+  async productPage(id: string): Promise<IProductPage> {
+    const [g] = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      image_url: string;
+      brand_id: string | null;
+      size_value: string | null;
+      size_unit: string | null;
+      package_size: number;
+      cat_id: string | null;
+      cat_name: string | null;
+      cat_name_en: string | null;
+      dep_id: string | null;
+      dep_name: string | null;
+      dep_name_en: string | null;
+    }>(sql`
+      select g.id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url, g.brand_id,
+             g.size_value, g.size_unit, g.package_size,
+             c.id as cat_id, c.name as cat_name, c.name_en as cat_name_en,
+             d.id as dep_id, d.name as dep_name, d.name_en as dep_name_en
+      from gold_products g
+      left join categories c on c.id = g.category_id
+      left join categories d on d.id = coalesce(c.parent_id, c.id)
+      where g.id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
+    if (!g) throw new NotFoundException('Product not found');
+
+    const [images, brand, priced, dietRows, labelRows] = await Promise.all([
+      this.loadImages([id]),
+      g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
+      this.products({ page: 0, pageSize: 1 }, undefined, id),
+      this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`),
+      // the first barcode with data: the label (GS1 MK) before Open Food Facts
+      this.db.execute<{
+        source: 'label' | 'off';
+        ingredients: string | null;
+        lang: string | null;
+        nutrition: Record<string, unknown> | null;
+      }>(sql`
+        select 'label' as source, l.ingredients_text as ingredients, l.ingredients_lang as lang, l.nutrition
+        from gold_product_barcodes b join product_label_data l on l.barcode = b.barcode and l.found
+        where b.gold_product_id = ${id}::uuid
+        union all
+        select 'off', pd.ingredients_text, null,
+               case when pd.energy_kcal is not null then json_build_object(
+                 'energy_kcal', pd.energy_kcal, 'fat', pd.fat, 'saturated_fat', pd.saturated_fat,
+                 'carbs', pd.carbohydrates, 'sugars', pd.sugars, 'fibre', pd.fiber,
+                 'protein', pd.proteins, 'salt', pd.salt)::jsonb end
+        from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
+        where b.gold_product_id = ${id}::uuid`),
+    ]);
+    const item = priced.items[0];
+    const withIngredients = labelRows.find((r) => r.ingredients);
+    const withNutrition = labelRows.find((r) => r.nutrition && Object.values(r.nutrition).some((v) => v !== null));
+    const num = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v));
+    const nut = withNutrition?.nutrition;
+    const d = dietRows[0];
+    const flag = (k: string) => (d?.[k] === null || d?.[k] === undefined ? undefined : Boolean(d[k]));
+    const list = (k: string) => (Array.isArray(d?.[k]) && (d[k] as string[]).length ? (d[k] as string[]) : undefined);
+    const usesOff = withIngredients?.source === 'off' || withNutrition?.source === 'off';
+    return {
+      goldProductId: g.id,
+      name: g.name,
+      nameEn: g.name_en ?? undefined,
+      imageUrls: images.get(id)?.length ? images.get(id)! : [g.image_url],
+      sizeLabel: sizeLabelOf(g.size_value === null ? null : Number(g.size_value), g.size_unit, g.package_size),
+      category: g.cat_id ? { id: g.cat_id, name: g.cat_name!, nameEn: g.cat_name_en ?? undefined } : undefined,
+      department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined } : undefined,
+      brand,
+      day: priced.day,
+      offers: item?.offers ?? [],
+      marketPrice: item?.marketPrice,
+      dietary: d
+        ? {
+            containsMeat: flag('contains_meat'),
+            containsPork: flag('contains_pork'),
+            containsFish: flag('contains_fish'),
+            containsDairy: flag('contains_dairy'),
+            containsEgg: flag('contains_egg'),
+            containsAlcohol: flag('contains_alcohol'),
+            halalCertified: flag('halal_certified'),
+            kosherCertified: flag('kosher_certified'),
+            isVegan: flag('is_vegan'),
+            isVegetarian: flag('is_vegetarian'),
+            posno: posnoOf({
+              containsMeat: flag('contains_meat'),
+              containsFish: flag('contains_fish'),
+              containsDairy: flag('contains_dairy'),
+              containsEgg: flag('contains_egg'),
+              containsOil: flag('contains_oil'),
+            }),
+            allergens: list('allergens'),
+            allergensComplete: Boolean(d.allergens_complete),
+            allergenTraces: list('allergen_traces'),
+            additives: list('additives'),
+            novaGroup: num(d.nova_group),
+            nutriScore: (d.nutri_score as string | null) ?? undefined,
+          }
+        : undefined,
+      ingredients: withIngredients?.ingredients
+        ? { text: withIngredients.ingredients, lang: withIngredients.lang ?? undefined }
+        : undefined,
+      nutrition: nut
+        ? {
+            energyKcal: num(nut.energy_kcal),
+            fat: num(nut.fat),
+            saturatedFat: num(nut.saturated_fat),
+            carbohydrates: num(nut.carbs),
+            sugars: num(nut.sugars),
+            fiber: num(nut.fibre),
+            proteins: num(nut.protein),
+            salt: num(nut.salt),
+          }
+        : undefined,
+      dataCredit: usesOff ? 'Open Food Facts (ODbL)' : undefined,
+    };
+  }
+
+  /** a brand with its manufacturer and own-label chain, for the public pages */
+  private async loadCatalogBrand(id: string): Promise<ICatalogBrand | undefined> {
+    const [b] = await this.db.execute<Record<string, string | null>>(sql`
+      select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.image_url, b.website_url, b.description,
+             m.id as m_id, m.name as m_name, m.name_en as m_name_en, m.country as m_country,
+             m.logo_url as m_logo_url, m.website_url as m_website_url, m.description as m_description,
+             ch.id as ch_id, ch.slug as ch_slug, ch.name as ch_name, ch.logo_url as ch_logo_url
+      from brands b
+      left join manufacturers m on m.id = b.manufacturer_id
+      left join chains ch on ch.id = b.private_label_chain_id
+      where b.id = ${id}::uuid`);
+    if (!b) return undefined;
+    const opt = (v: string | null) => v ?? undefined;
+    return {
+      id: b.id!,
+      name: b.canonical_name!,
+      nameEn: opt(b.canonical_name_en),
+      logoUrl: opt(b.logo_url),
+      imageUrl: opt(b.image_url),
+      websiteUrl: opt(b.website_url),
+      description: opt(b.description),
+      manufacturer: b.m_id
+        ? {
+            id: b.m_id,
+            name: b.m_name!,
+            nameEn: opt(b.m_name_en),
+            country: opt(b.m_country),
+            logoUrl: opt(b.m_logo_url),
+            websiteUrl: opt(b.m_website_url),
+            description: opt(b.m_description),
+          }
+        : undefined,
+      privateLabelChain: b.ch_id
+        ? { id: b.ch_id, slug: b.ch_slug!, name: b.ch_name!, logoUrl: opt(b.ch_logo_url) }
+        : undefined,
+    };
+  }
+}

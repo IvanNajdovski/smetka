@@ -29,7 +29,7 @@ import json
 import re
 
 import db
-from normalize import parse_size
+from normalize import strip_calibre, parse_size
 
 # name size token, optionally with a pack multiplier in front ("24x18г")
 _UNITS = {"г": ("g", 1), "гр": ("g", 1), "g": ("g", 1), "gr": ("g", 1), "кг": ("g", 1000), "kg": ("g", 1000),
@@ -51,7 +51,8 @@ PRICE_OUTLIER_RATIO = 30.0
 
 def name_size(name: str):
     """The last size the name states, as (value per piece, unit, pack, raw unit), or None."""
-    ms = list(_NAME_SIZE_RE.finditer(name))
+    # an olive's "161-180 кг" is its calibre, sold by the kg (normalize.strip_calibre)
+    ms = list(_NAME_SIZE_RE.finditer(strip_calibre(name)))
     if not ms:
         return None
     m = ms[-1]
@@ -174,6 +175,8 @@ def main() -> None:
                join silver_products_gold_product l on l.gold_product_id = g.id
                join silver_products s on s.id = l.silver_product_id
                left join sp on sp.sid = s.id
+               -- a bundle's size is one of its products (sets.py): no size to check
+               where g.set_kind is distinct from 'bundle'
                group by g.id""").fetchall()
         typical = collections.defaultdict(dict)
         for cid, unit, ppu in conn.execute(
@@ -181,7 +184,7 @@ def main() -> None:
                      sp.price / (s.size_value * coalesce(s.package_size, 1))
                      * case when s.size_unit in ('g', 'ml') then 1000 else 1 end)
                    from silver_products s join sp on sp.sid = s.id
-                   where s.size_value > 0 and s.category_id is not null
+                   where s.size_value > 0 and s.category_id is not null and s.set_kind is distinct from 'bundle'
                    group by 1, 2 having count(*) >= 5"""):
             typical[cid][unit] = float(ppu)
         existing = {gid: (resolved, ss, sn) for gid, resolved, ss, sn in conn.execute(

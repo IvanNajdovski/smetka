@@ -9,11 +9,13 @@ import type {
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideImageSuggestionInput,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TResolveListingCheckInput,
   TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
@@ -35,6 +37,8 @@ export const listCatalogProducts = (params: {
   search?: string;
   sizeValue?: number;
   sizeUnit?: string;
+  minChains?: number;
+  maxChains?: number;
   limit?: number;
   offset?: number;
 }) => apiClient.listCatalogProducts(params);
@@ -70,6 +74,7 @@ export const listBrands = (params: {
   missingWebsite?: boolean;
   missingLogo?: boolean;
   missingImage?: boolean;
+  logoPending?: boolean;
   limit?: number;
   offset?: number;
 }) => apiClient.listBrands(params);
@@ -80,6 +85,7 @@ export const countBrands = (params: {
   missingWebsite?: boolean;
   missingLogo?: boolean;
   missingImage?: boolean;
+  logoPending?: boolean;
 }) => apiClient.countBrands(params);
 
 export const updateBrand = (brandId: string, body: TUpdateBrandInput) => apiClient.updateBrand(brandId, body);
@@ -156,6 +162,18 @@ export const listSizeReviews = (limit?: number, offset?: number) => apiClient.li
 
 export const resolveSizeReview = (goldProductId: string, body: TResolveSizeReviewInput) =>
   apiClient.resolveSizeReview(goldProductId, body);
+
+export const listListingChecks = (limit?: number, offset?: number) => apiClient.listListingChecks(limit, offset);
+
+export const resolveListingCheck = (silverProductId: string, body: TResolveListingCheckInput) =>
+  apiClient.resolveListingCheck(silverProductId, body);
+
+export const listHeldGold = (limit?: number, offset?: number) => apiClient.listHeldGold(limit, offset);
+
+export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
+
+export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
+  apiClient.decideImageSuggestion(id, body);
 
 export const listIngestRuns = (opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean }) =>
   apiClient.listIngestRuns(opts);

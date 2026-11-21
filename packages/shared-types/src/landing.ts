@@ -1,0 +1,171 @@
+/** what a hero highlight claims about a chain in one department */
+export enum LandingHighlightKindEnum {
+  /** lowest price index among the hero chains (identical products only) */
+  Cheapest = 'cheapest',
+  /** price index below the market, though not the lowest */
+  BelowMarket = 'below_market',
+  /** most products on promotion among the hero chains */
+  MostPromos = 'most_promos',
+  /** most distinct products among the hero chains */
+  MostChoice = 'most_choice',
+  /** the chain's deepest promotions in a department (no ranking) */
+  TopDiscount = 'top_discount',
+}
+
+export interface ILandingHighlight {
+  kind: LandingHighlightKindEnum;
+  departmentId: string;
+  departmentName: string;
+  departmentNameEn: string;
+  /** cheapest/below_market: the price index (0.92 = 8% below the market);
+   *  most_promos: promoted products; most_choice: products;
+   *  top_discount: the deepest discount shown, 0-100 */
+  value: number;
+  /** products the price index compared (cheapest/below_market only) */
+  productsCompared?: number;
+  /** hero chains ranked in that department */
+  chainsRanked: number;
+  /** products at this chain that back the claim (cheaper than the market,
+   *  or on promotion), best first */
+  products: ILandingProduct[];
+}
+
+export interface ILandingProduct {
+  goldProductId: string;
+  name: string;
+  nameEn?: string;
+  imageUrl?: string;
+  /** every image of the gold product in display order (the first is
+   *  `imageUrl`); more than one shows a gallery on the card */
+  imageUrls: string[];
+  /** median price across the chain's stores that day, MKD */
+  price: number;
+  /** on promotion: the median regular price */
+  regularPrice?: number;
+  /** on promotion: 0-100 */
+  discountPct?: number;
+  /** the product's median price across the chains that sell it */
+  marketPrice?: number;
+  /** the gold product's brand (its own spelling; `nameEn` when it has one) */
+  brand?: ILandingBrandRef;
+}
+
+export interface ILandingBrandRef {
+  id: string;
+  name: string;
+  nameEn?: string;
+  logoUrl?: string;
+}
+
+/** a chain's current flyer, archived by services/ingest's fetch_flyers.py */
+export interface IChainFlyer {
+  title?: string;
+  /** the chain's own page for the flyer */
+  viewerUrl: string;
+  /** our archived copy, when the chain publishes a PDF (relative /uploads path) */
+  pdfUrl?: string;
+  coverUrl?: string;
+  validFrom?: string;
+  validTo?: string;
+}
+
+export interface ILandingSlide {
+  chain: {
+    id: string;
+    slug: string;
+    name: string;
+    logoUrl?: string;
+    imageUrl?: string;
+    websiteUrl?: string;
+  };
+  highlights: ILandingHighlight[];
+  /** the chain's current flyers, the main one first (Spar adds town catalogs) */
+  flyers: IChainFlyer[];
+}
+
+export interface ILandingHero {
+  /** the day the stats and promotions are from (YYYY-MM-DD) */
+  day?: string;
+  slides: ILandingSlide[];
+  /** the brands with the most products on the site (with a logo, not a
+   *  chain's own label), for the ribbon under the hero */
+  brands: ILandingBrandRef[];
+}
+
+export interface ILandingChainRef {
+  id: string;
+  slug: string;
+  name: string;
+  logoUrl?: string;
+}
+
+/** one chain's price for a product that day (median across its stores) */
+export interface ILandingOffer {
+  chain: ILandingChainRef;
+  price: number;
+  /** on promotion: the median regular price */
+  regularPrice?: number;
+  discountPct?: number;
+  /** a price the comparisons don't trust (far under the other chains, not a
+   *  promotion, listed at far fewer of the chain's stores than in the last 30
+   *  days): shown last, never "cheapest" */
+  unconfirmed?: { stores: number; stores30d: number };
+}
+
+/** a product priced at every chain that sells it that day: `chain` and the
+ *  top-level price are its cheapest chain's (or, on a list filtered to one
+ *  chain, that chain's) */
+export interface ILandingCompareProduct extends ILandingProduct {
+  chain: ILandingChainRef;
+  /** chains selling this product that day (any price) */
+  chainsSelling: number;
+  /** every chain's price that day, cheapest first */
+  offers: ILandingOffer[];
+}
+
+/** a promoted product on the home page's deals section: its cheapest chain
+ *  (`chain`, first in `offers`) is running a promotion on it */
+export type TLandingDeal = ILandingCompareProduct;
+
+/** a department with deals today: a quick filter on the deals section */
+export interface ILandingDealDepartment {
+  id: string;
+  name: string;
+  nameEn: string;
+  /** deals in it today, every page */
+  total: number;
+}
+
+/** GET /landing/deals: the deals section's quick filters (departments with
+ *  enough deals) and how many deals there are in all; the deals themselves
+ *  come a page at a time from GET /landing/deals/page */
+export interface ILandingDeals {
+  day?: string;
+  total: number;
+  departments: ILandingDealDepartment[];
+}
+
+/** GET /landing/deals/page: one page of deals. Unfiltered ("All") the
+ *  departments take turns, a deal from each; with `departmentId`, that
+ *  department's deals. Both sold at the most chains first. */
+export interface ILandingDealsPage {
+  day?: string;
+  items: TLandingDeal[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** GET /landing/products: every comparable product that day, one page of
+ *  them. Unfiltered: sold at the most chains first. With `chain`: products
+ *  that chain sells, its promotions first, then where it's under the market
+ *  price, then the rest. */
+export interface ILandingProductsPage {
+  day?: string;
+  department?: { id: string; name: string; nameEn: string };
+  chain?: ILandingChainRef;
+  items: ILandingCompareProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+}

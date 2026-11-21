@@ -27,6 +27,7 @@ value that should stay in sync).
 | `danger` | Error / price-increase. Flips with theme. |
 | `surface` | Input/card fill (replaces raw white/black). Flips with theme. |
 | `line` | Hairline borders and dividers. Flips with theme. |
+| `photo` | The plate behind product photos. Light in both themes (white; a dimmed off-white in dark), since most photos have a white background: photos sit on it with `mix-blend-multiply`, so near-white backgrounds melt into it, and in dark mode the plate is inset with `rounded-control` (web `image-gallery`). Never use it for anything but photos. |
 | `teal-soft` / `amber-soft` / `danger-soft` | Tinted fills behind a badge or banner of that color (mobile can't use `/opacity`). Flip with theme. |
 | `ink` / `ink-hover` / `paper` | Fixed brand-accent pair for CTA buttons — dark surface + light text-on-it. **Deliberately does not flip with theme** (only its shade shifts slightly in dark mode, for separation from the also-dark page background). Never use these for normal page content — use `foreground`/`background` for that. |
 
@@ -67,8 +68,25 @@ both apps if the token is meant to exist in both.**
 
 **`apps/web`** — Tailwind v4, CSS-first config in `src/app/globals.css` (no
 `tailwind.config.js`). Tokens are CSS custom properties registered in
-`@theme inline` and defined once under `:root`, overridden under
-`@media (prefers-color-scheme: dark)`.
+`@theme inline`, defined under `:root` (light) and overridden under the
+`.dark` class on `<html>`; `dark:` utilities follow the same class
+(`@custom-variant dark`). Never key colors off `prefers-color-scheme` in
+CSS. Who sets the class:
+- `THEME_INIT_SCRIPT` (`utils/constants/theme.constants.ts`, run
+  `beforeInteractive` in `app/layout.tsx`, which has
+  `suppressHydrationWarning`) sets it before first paint: the saved choice,
+  else the system's. Without it the page would flash light.
+- `context/theme`'s `ThemeProvider`/`useTheme()`: system theme first; the
+  header's `buttons/theme-toggle-button` saves a choice (`smetka.theme`),
+  which wins from then on; while nothing is saved, a system change follows.
+  `resetTheme()` forgets the choice. Browser access lives in
+  `utils/services/theme.services.ts` (`ThemeServices`) and storage in
+  `LocalStorageService` (`local-storage.services.ts`, static get/set/delete,
+  safe on the server and where storage throws); all localStorage use goes
+  through it.
+- A component that renders differently per theme must decide on the client
+  only (see the toggle's `useSyncExternalStore`), since the server can't
+  know the theme.
 
 **`apps/mobile`** — NativeWind (Tailwind v3 under the hood — see
 `apps/mobile/package.json`; NativeWind 4.x's stable line doesn't yet target
@@ -103,18 +121,13 @@ pattern this version doesn't use).
   and Android needs `expo-system-ui` installed for that setting to apply.
 
 
-## No manual dark-mode toggle yet, in either app
+## Manual toggle: web has one, mobile follows the OS
 
-Both apps currently follow the OS color scheme only
-(`prefers-color-scheme`/NativeWind's default media-based `dark:` variant) —
-there's no theme-preference UI or persisted override. This is deliberate for
-now: neither app has a settings screen yet. If either app needs a manual toggle later (a settings
-screen is the natural trigger), copy preprop's pattern rather than inventing
-a new one: a `Theme` context (`context/theme/Theme.context.ts` +
-`.context.provider.tsx` + `.context.types.ts` + `useTheme.hook.ts`, per
-`.claude/rules/ui-components.md`'s file-splitting convention) backed by a
-small storage helper (`localStorage` + `matchMedia` on web; an
-AsyncStorage-backed equivalent on mobile, using NativeWind's own
-`useColorScheme`/`colorScheme.set()` from the `nativewind` package as the
-mechanism that actually flips the classes) — don't build a second, different
-theming mechanism alongside the CSS-variable one described above.
+`apps/web` has the header toggle described above. `apps/mobile` still
+follows the OS color scheme only (no settings screen yet). When it needs a
+toggle, copy web's shape rather than inventing a new one: a `Theme` context
+(`context/theme/Theme.context.ts` + `.context.provider.tsx` +
+`.context.types.ts` + `useTheme.hook.ts`) backed by an AsyncStorage
+equivalent of `LocalStorageService`, with NativeWind's own
+`useColorScheme`/`colorScheme.set()` as the mechanism that flips the
+classes; don't build a second theming mechanism beside the CSS variables.

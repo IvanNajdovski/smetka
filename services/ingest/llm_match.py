@@ -30,6 +30,12 @@ ANTHROPIC_VERSION = "2023-06-01"
 # under full runs. List models with GET /v1beta/models before guessing.
 GEMINI_MODEL = os.environ.get("LLM_MATCH_GEMINI_MODEL", "gemini-3.1-flash-lite")
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Optional fallbacks (comma-separated), tried in order when the model before
+# them answers 503 or runs out of its daily quota; each has its own quota.
+# Off unless set: run_gold_daily.sh sets it for multi-chain-merge only, so a
+# silver run (gemini-3.5-flash-lite) never spends gold's model or the reverse.
+GEMINI_FALLBACKS = [m.strip() for m in os.environ.get("LLM_MATCH_GEMINI_FALLBACKS", "").split(",") if m.strip()]
+_gemini_spent: set[str] = set()  # models whose daily quota ran out this process
 # free tier is ~15 requests/minute (see aistudio.google.com/apikey) — this
 # is sync-loop pacing for that, not relevant to the Anthropic batch path
 GEMINI_MIN_INTERVAL_SEC = 4.5
@@ -154,11 +160,12 @@ def _is_daily_quota(resp: httpx.Response) -> bool:
     return bool(_PER_DAY.search(resp.text))
 
 
-def _post_with_retry(url: str, **kwargs) -> httpx.Response:
+def _post_with_retry(url: str, attempts: int = 5, **kwargs) -> httpx.Response:
     """Retry 429 (real or embedded), 5xx and transport errors with
     backoff, so one flaky call doesn't lose a batch. A per-day 429 raises
-    DailyQuotaExhausted at once."""
-    for attempt in range(5):
+    DailyQuotaExhausted at once. With fallbacks to go to, call_gemini passes
+    attempts=1: a busy model is skipped instead of waited on."""
+    for attempt in range(attempts):
         try:
             resp = httpx.post(url, **kwargs)
         except httpx.TransportError as e:
@@ -196,10 +203,10 @@ def call_llm(prompt: str, system_prompt: str) -> str:
     return resp.json()["content"][0]["text"]
 
 
-def _gemini_max_tokens(prompt: str) -> int:
+def _gemini_max_tokens(prompt: str, model: str = GEMINI_MODEL) -> int:
     """Non-lite Gemini models spend thinking tokens out of
     maxOutputTokens, so they get 16k extra on top of the answer estimate."""
-    extra = 0 if "lite" in GEMINI_MODEL else 16384
+    extra = 0 if "lite" in model else 16384
     return min(_estimate_max_tokens(prompt) + extra, 65536)
 
 
@@ -216,27 +223,53 @@ def _require_gemini_key() -> str:
 _last_gemini_call = 0.0
 
 
-def call_gemini(prompt: str, system_prompt: str) -> str:
-    global _last_gemini_call
-    wait = GEMINI_MIN_INTERVAL_SEC - (time.monotonic() - _last_gemini_call)
-    if wait > 0:
-        time.sleep(wait)
-
+def _gemini_request(model: str, prompt: str, system_prompt: str, attempts: int) -> dict:
     resp = _post_with_retry(
-        GEMINI_URL.format(model=GEMINI_MODEL),
+        GEMINI_URL.format(model=model),
+        attempts=attempts,
         headers={"x-goog-api-key": _require_gemini_key()},  # header, not ?key= — the URL (and its key) is printed in every HTTP error
         json={
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
-                "maxOutputTokens": _gemini_max_tokens(prompt),
+                "maxOutputTokens": _gemini_max_tokens(prompt, model),
             },
         },
         timeout=180,
     )
+    return resp.json()
+
+
+def call_gemini(prompt: str, system_prompt: str) -> str:
+    global _last_gemini_call
+    wait = GEMINI_MIN_INTERVAL_SEC - (time.monotonic() - _last_gemini_call)
+    if wait > 0:
+        time.sleep(wait)
+
+    models = [m for m in [GEMINI_MODEL, *GEMINI_FALLBACKS] if m not in _gemini_spent]
+    if not models:
+        raise DailyQuotaExhausted("every Gemini model's daily quota is spent")
+    body, model = None, models[0]
+    for i, model in enumerate(models):
+        last = i == len(models) - 1
+        try:
+            # a busy model gets one quick retry, then the next one; the last
+            # model waits out 503s the usual way
+            body = _gemini_request(model, prompt, system_prompt, attempts=5 if last else 1)
+            break
+        except DailyQuotaExhausted:
+            _gemini_spent.add(model)
+            print(f"  {model}: daily quota spent" + ("" if last else f", trying {models[i + 1]}"))
+            if last:
+                raise
+        except httpx.HTTPStatusError as e:
+            if last or e.response.status_code not in (500, 502, 503, 504):
+                raise
+            print(f"  {model}: {e.response.status_code}, trying {models[i + 1]}")
     _last_gemini_call = time.monotonic()
-    body = resp.json()
+    if model != GEMINI_MODEL:
+        print(f"  answered by {model}")
     candidate = body["candidates"][0]
     finish_reason = candidate.get("finishReason")
     if finish_reason and finish_reason != "STOP":
@@ -246,7 +279,7 @@ def call_gemini(prompt: str, system_prompt: str) -> str:
             f"promptTokens={usage.get('promptTokenCount')} "
             f"outputTokens={usage.get('candidatesTokenCount')} "
             f"thoughtsTokens={usage.get('thoughtsTokenCount')} "
-            f"maxOutputTokens={_gemini_max_tokens(prompt)}"
+            f"maxOutputTokens={_gemini_max_tokens(prompt, model)}"
         )
     return candidate["content"]["parts"][0]["text"]
 

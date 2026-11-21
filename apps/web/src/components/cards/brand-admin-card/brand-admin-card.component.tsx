@@ -14,27 +14,38 @@ import { FormBanner } from '@/components/inputs/form-banner/form-banner.componen
 import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
 import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IBrandAdminCardProps } from './brand-admin-card.types';
 
-// small "current thumbnail + change" control, used twice (logo/image) —
-// unlike the old side-by-side AssetSlot this doesn't own its own label
-// column, it's meant to sit inline in a compact row within the card.
+// "preview + change" control, used twice (logo/image). A logo is shown on
+// a fixed light and a fixed dark tile (`paper`/`ink` don't flip with the
+// theme), so a white or a black mark that vanishes on one background is
+// easy to spot; the image gets one larger tile. Previews load the full
+// file, not the 128 px thumb, so they stay sharp at this size.
 const AssetPicker = ({
   label,
   url,
   entityName,
   onUpload,
   uploading,
+  bothBackgrounds = false,
 }: {
   label: string;
   url: string | undefined;
   entityName: string;
   onUpload: (file: File) => void;
   uploading: boolean;
+  bothBackgrounds?: boolean;
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const tiles = bothBackgrounds
+    ? [
+        { key: 'light', className: 'bg-paper', title: 'on light' },
+        { key: 'dark', className: 'bg-ink', title: 'on dark' },
+      ]
+    : [{ key: 'page', className: 'bg-background', title: undefined }];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -44,30 +55,50 @@ const AssetPicker = ({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
-        {url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
-          <img src={resolveThumbUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
-        ) : (
-          <span aria-hidden className="text-xs text-slate/50">–</span>
-        )}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-slate">{label}</span>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/avif,image/jxl,.jxl,image/svg+xml"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploading}
+          className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
+        >
+          {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
+        </button>
       </div>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-      <button
-        type="button"
-        onClick={() => fileInputRef.current?.click()}
-        disabled={uploading}
-        className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
-      >
-        {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
-      </button>
+      <div className="flex gap-2">
+        {tiles.map((tile) => (
+          <div
+            key={tile.key}
+            title={tile.title}
+            className={`flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-line p-2 ${
+              bothBackgrounds ? 'h-24' : 'h-40'
+            } ${tile.className}`}
+          >
+            {url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
+              <img
+                src={resolveAssetUrl(url)}
+                alt={`${entityName} ${label}${tile.title ? ` ${tile.title}` : ''}`}
+                loading="lazy"
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <span aria-hidden className="text-xs text-slate/50">
+                no {label}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -120,10 +151,10 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
           type="checkbox"
           checked={selected}
           onChange={onToggleSelect}
-          className="mt-3.5 shrink-0 accent-teal"
+          className="mt-5 shrink-0 accent-teal"
           aria-label={`Select ${brand.canonicalName} for merge`}
         />
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
             <img src={resolveThumbUrl(brand.logoUrl)} alt={brand.canonicalName} className="h-full w-full object-contain" />
@@ -139,8 +170,23 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
             <span>
               {brand.productCount.toLocaleString()} product{brand.productCount === 1 ? '' : 's'}
             </span>
+            {brand.maxChains ? (
+              <span title="Chains selling this brand's most widely sold product">
+                · up to {brand.maxChains} chain{brand.maxChains === 1 ? '' : 's'}
+              </span>
+            ) : null}
             {missing.length > 0 ? (
               <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] text-foreground">no {missing.join(', ')}</span>
+            ) : null}
+            {brand.logoSourceUrl ? (
+              <a
+                href={brand.logoSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] text-teal underline-offset-2 hover:underline"
+              >
+                logo source ↗
+              </a>
             ) : null}
           </div>
         </div>
@@ -162,9 +208,10 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <div className="flex flex-col gap-3">
         <AssetPicker
           label="logo"
+          bothBackgrounds
           url={brand.logoUrl}
           entityName={brand.canonicalName}
           uploading={uploadLogoMutation.isPending}

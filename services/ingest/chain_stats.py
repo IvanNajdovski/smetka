@@ -1,0 +1,144 @@
+"""Per chain, department and day: how many products, how many on promotion,
+the biggest discount, and a price index on identical products, into
+chain_department_stats (the web home page's highlights; docs/homepage-highlights.md).
+
+Price index: for each released gold product sold by 2+ chains that day, the
+chain's median price across its stores over the product's median across
+chains; the chain's index is the mean of those ratios (0.92 = 8% below the
+market). Products whose chains' prices are more than MAX_SPREAD apart are
+left out (usually a wrong merge or a per-piece vs per-kg listing). Below
+MIN_OVERLAP compared products the index is NULL, so a chain can't win on a
+handful of items. Only listings the app prices (silver legacy/checked) at
+stores in the comparison, in-scope departments only.
+
+Unconfirmed prices, into unconfirmed_prices first and left out of the index:
+a chain's non-promotion price at most UNCONFIRMED_RATIO of the other chains'
+median (2+ other chains) and listed at fewer than UNCONFIRMED_STORE_SHARE of
+the chain's stores that listed it in the last 30 days (Stokomak's Skopsko at
+73 at 4 of 10 stores against 105 everywhere: leftover stock or a stale
+entry). The API keeps them off "cheapest", deals and highlights and shows
+them with the store counts.
+
+    uv run chain_stats.py [--day YYYY-MM-DD]     # default today; replaces that day
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+
+import db
+from categorize import out_of_scope_main_ids
+
+MIN_OVERLAP = 30
+MAX_SPREAD = 3.0
+UNCONFIRMED_RATIO = 0.75
+UNCONFIRMED_STORE_SHARE = 0.6
+UNCONFIRMED_LOOKBACK_DAYS = 30
+
+UNCONFIRMED_SQL = """
+with base as (
+  select r.chain_id, l.gold_product_id gid, ps.store_no, p.price,
+         p.is_promo and (p.promo_end is null or p.promo_end::date >= %(day)s) promo,
+         ps.first_seen <= %(day)s and ps.last_seen >= %(day)s today
+  from price_stores ps
+  join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+  join prices p on p.id = ps.price_id
+  join raw_products r on r.id = p.raw_product_id
+  join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+  join silver_products_gold_product l on l.silver_product_id = s.id
+  join gold_products g on g.id = l.gold_product_id and g.status = 'released'
+  where ps.last_seen >= %(day)s::date - %(lookback)s and ps.first_seen <= %(day)s and p.price > 0.2),
+cur as (
+  select chain_id, gid,
+         percentile_cont(0.5) within group (order by price) filter (where today) price,
+         coalesce(bool_or(today and promo), false) promo,
+         count(distinct store_no) filter (where today) stores,
+         count(distinct store_no) stores30
+  from base group by 1, 2
+  having bool_or(today)),
+vs as (
+  select c.chain_id, c.gid, c.price, c.promo, c.stores, c.stores30,
+         percentile_cont(0.5) within group (order by o.price) others, count(*) n_others
+  from cur c join cur o on o.gid = c.gid and o.chain_id <> c.chain_id
+  group by 1, 2, 3, 4, 5, 6)
+select chain_id, gid, round(price::numeric, 2), round(others::numeric, 2), stores, stores30
+from vs
+where not promo and n_others >= 2 and price <= %(ratio)s * others
+  and stores < %(share)s * stores30
+"""
+
+SQL = """
+with cur as (
+  select r.chain_id, l.gold_product_id gid, coalesce(c.parent_id, c.id) dept,
+         percentile_cont(0.5) within group (order by p.price) price,
+         bool_or(p.is_promo and (p.promo_end is null or p.promo_end::date >= %(day)s)) promo,
+         max(p.discount_pct) filter (where p.is_promo) disc
+  from price_stores ps
+  join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+  join prices p on p.id = ps.price_id
+  join raw_products r on r.id = p.raw_product_id
+  join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+  join silver_products_gold_product l on l.silver_product_id = s.id
+  join gold_products g on g.id = l.gold_product_id and g.status = 'released'
+  join categories c on c.id = g.category_id
+  where ps.first_seen <= %(day)s and ps.last_seen >= %(day)s and p.price > 0.2
+    and coalesce(c.parent_id, c.id) <> all(%(out)s::uuid[])
+    and not exists (select 1 from unconfirmed_prices u where u.day = %(day)s
+                    and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+  group by 1, 2, 3),
+mkt as (
+  select gid, percentile_cont(0.5) within group (order by price) m
+  from cur group by 1
+  having count(*) >= 2 and max(price) <= %(spread)s * min(price))
+select cur.chain_id, cur.dept, count(*) products, count(*) filter (where promo) promos,
+       max(disc) filter (where promo) max_disc, count(mkt.gid) compared,
+       avg(cur.price / mkt.m) filter (where mkt.gid is not null) idx
+from cur left join mkt using (gid)
+group by 1, 2
+"""
+
+
+def flag_unconfirmed(cur, day: dt.date) -> int:
+    """Replace the day's unconfirmed_prices; returns how many."""
+    cur.execute(UNCONFIRMED_SQL, {'day': day, 'lookback': UNCONFIRMED_LOOKBACK_DAYS,
+                                  'ratio': UNCONFIRMED_RATIO, 'share': UNCONFIRMED_STORE_SHARE})
+    rows = cur.fetchall()
+    cur.execute('delete from unconfirmed_prices where day = %s', (day,))
+    cur.executemany(
+        """insert into unconfirmed_prices (day, chain_id, gold_product_id, price, market_price,
+               stores, stores_30d) values (%s, %s, %s, %s, %s, %s, %s)""",
+        [(day, *r) for r in rows])
+    return len(rows)
+
+
+def run(day: dt.date) -> int:
+    with db.connect() as conn, conn.cursor() as cur:
+        unconfirmed = flag_unconfirmed(cur, day)
+        print(f'{day}: {unconfirmed} unconfirmed chain price(s)')
+        out = [str(i) for i in out_of_scope_main_ids(cur)]
+        cur.execute(SQL, {'day': day, 'out': out, 'spread': MAX_SPREAD})
+        rows = cur.fetchall()
+        cur.execute('delete from chain_department_stats where day = %s', (day,))
+        cur.executemany(
+            """insert into chain_department_stats (day, chain_id, department_id, products, promos,
+                   max_discount_pct, products_compared, price_index)
+               values (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            [(day, chain, dept, n, promos, disc, compared,
+              round(idx, 3) if idx is not None and compared >= MIN_OVERLAP else None)
+             for chain, dept, n, promos, disc, compared, idx in rows])
+        conn.commit()
+        with_index = sum(1 for r in rows if r[6] is not None and r[5] >= MIN_OVERLAP)
+        print(f'{day}: {len(rows)} chain/department rows, {with_index} with a price index')
+        return len(rows)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--day', type=dt.date.fromisoformat, default=dt.date.today())
+    args = ap.parse_args()
+    run(args.day)
+
+
+if __name__ == '__main__':
+    main()

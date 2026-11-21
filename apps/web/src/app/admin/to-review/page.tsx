@@ -6,6 +6,9 @@ import {
   useCatalogCategoriesQuery,
   useCategoryConflictsQuery,
   useEnglishNameReviewsQuery,
+  useHeldGoldQuery,
+  useImageSuggestionsQuery,
+  useListingChecksQuery,
   useProductNameReviewsQuery,
   useReviewQueueCountsQuery,
   useSilverReviewSampleQuery,
@@ -15,6 +18,9 @@ import {
 import { SilverReviewModeEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { CategoryConflictCard } from '@/components/cards/category-conflict-card/category-conflict-card.component';
+import { HeldGoldCard } from '@/components/cards/held-gold-card/held-gold-card.component';
+import { ImageSuggestionCard } from '@/components/cards/image-suggestion-card/image-suggestion-card.component';
+import { ListingCheckCard } from '@/components/cards/listing-check-card/listing-check-card.component';
 import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
 import { ProductNameCard } from '@/components/cards/product-name-card/product-name-card.component';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
@@ -30,18 +36,39 @@ import type { TQueueTab } from './to-review.constants';
 // draws the same page again (settled ones are gone server-side), "Skip
 // page" moves on past items you'd rather leave for later.
 const ToReviewPage = () => {
-  const [tab, setTab] = useState<TQueueTab>('categories');
-  const [page, setPage] = useState<Record<TQueueTab, number>>({ categories: 0, sizes: 0, names: 0, englishNames: 0, brands: 0 });
+  const [tab, setTab] = useState<TQueueTab>('listings');
+  const [page, setPage] = useState<Record<TQueueTab, number>>({
+    listings: 0,
+    heldGold: 0,
+    images: 0,
+    categories: 0,
+    sizes: 0,
+    names: 0,
+    englishNames: 0,
+    brands: 0,
+  });
   const [done, setDone] = useState<Set<string>>(new Set());
 
   const { data: counts } = useReviewQueueCountsQuery();
   const { data: categories } = useCatalogCategoriesQuery();
+  const listingsQuery = useListingChecksQuery(page.listings, QUEUE_PAGE_SIZE);
+  const heldGoldQuery = useHeldGoldQuery(page.heldGold, QUEUE_PAGE_SIZE);
+  const imagesQuery = useImageSuggestionsQuery(page.images, QUEUE_PAGE_SIZE);
   const conflictsQuery = useCategoryConflictsQuery(page.categories, QUEUE_PAGE_SIZE);
   const sizesQuery = useSizeReviewsQuery(page.sizes, QUEUE_PAGE_SIZE);
   const productNamesQuery = useProductNameReviewsQuery(page.names, QUEUE_PAGE_SIZE);
   const namesQuery = useEnglishNameReviewsQuery(page.englishNames, QUEUE_PAGE_SIZE);
   const brandsQuery = useSilverReviewSampleQuery(SilverReviewModeEnum.UndeterminedBrand);
 
+  const listings = useMemo(
+    () => (listingsQuery.data ?? []).filter((l) => !done.has(l.listing.silverProductId)),
+    [listingsQuery.data, done],
+  );
+  const heldGold = heldGoldQuery.data ?? [];
+  const imageGroups = useMemo(
+    () => (imagesQuery.data ?? []).filter((g) => !done.has(g.goldProductId)),
+    [imagesQuery.data, done],
+  );
   const conflicts = useMemo(
     () => (conflictsQuery.data ?? []).filter((c) => !done.has(c.goldProductId)),
     [conflictsQuery.data, done],
@@ -57,6 +84,9 @@ const ToReviewPage = () => {
   const names = useMemo(() => (namesQuery.data ?? []).filter((n) => !done.has(n.id)), [namesQuery.data, done]);
   const brandRows = useMemo(() => (brandsQuery.data ?? []).filter((s) => !done.has(s.id)), [brandsQuery.data, done]);
   const activeQuery = {
+    listings: listingsQuery,
+    heldGold: heldGoldQuery,
+    images: imagesQuery,
     categories: conflictsQuery,
     sizes: sizesQuery,
     names: productNamesQuery,
@@ -65,6 +95,9 @@ const ToReviewPage = () => {
   }[tab];
   const activeHint = QUEUE_TABS.find((t) => t.tab === tab)?.hint;
   const activeCount = {
+    listings: listings.length,
+    heldGold: heldGold.length,
+    images: imageGroups.length,
     categories: conflicts.length,
     sizes: sizes.length,
     names: productNames.length,
@@ -129,6 +162,24 @@ const ToReviewPage = () => {
         </div>
       ) : activeCount === 0 ? (
         <p className="text-sm text-slate">Nothing left on this page — refresh or skip to the next.</p>
+      ) : tab === 'listings' ? (
+        <div className="grid gap-3 xl:grid-cols-2">
+          {listings.map((l) => (
+            <ListingCheckCard key={l.listing.silverProductId} item={l} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'heldGold' ? (
+        <div className="grid gap-3 xl:grid-cols-2">
+          {heldGold.map((g) => (
+            <HeldGoldCard key={g.goldProductId} item={g} />
+          ))}
+        </div>
+      ) : tab === 'images' ? (
+        <div className="space-y-4">
+          {imageGroups.map((g) => (
+            <ImageSuggestionCard key={g.goldProductId} item={g} onResolved={settle} />
+          ))}
+        </div>
       ) : tab === 'categories' ? (
         <div className="space-y-4">
           {conflicts.map((c) => (

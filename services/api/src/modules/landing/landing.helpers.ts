@@ -1,0 +1,342 @@
+import { LandingHighlightKindEnum } from '@smetka/shared-types';
+import type {
+  IChainStore,
+  ILandingBrandRef,
+  ILandingChainRef,
+  ILandingCompareProduct,
+  ILandingHighlight,
+  ILandingOffer,
+  ILandingProduct,
+  TLandingDeal,
+  TPosno,
+} from '@smetka/shared-types';
+
+import {
+  BELOW_MARKET_INDEX,
+  HIGHLIGHT_DEPARTMENTS_EN,
+  HIGHLIGHTS_PER_SLIDE,
+  MIN_CHAINS_FOR_CHEAPEST,
+  MIN_PROMOS_FOR_CLAIM,
+  PRODUCTS_PER_HIGHLIGHT,
+} from './landing.constants.js';
+
+export interface IDepartmentStatRow {
+  chainId: string;
+  departmentId: string;
+  departmentName: string;
+  departmentNameEn: string;
+  products: number;
+  promos: number;
+  productsCompared: number;
+  priceIndex: number | null;
+}
+
+/** example products for one chain and department, best first */
+export interface IDepartmentProducts {
+  /** on promotion, widely sold first, then the deeper discount */
+  promos: ILandingProduct[];
+  /** cheaper here than the cross-chain median, by how much */
+  savers: ILandingProduct[];
+}
+
+export const productsKey = (chainId: string, departmentId: string) => `${chainId}|${departmentId}`;
+
+const KIND_PRIORITY: Record<LandingHighlightKindEnum, number> = {
+  [LandingHighlightKindEnum.Cheapest]: 0,
+  [LandingHighlightKindEnum.MostPromos]: 1,
+  [LandingHighlightKindEnum.BelowMarket]: 2,
+  [LandingHighlightKindEnum.MostChoice]: 3,
+  [LandingHighlightKindEnum.TopDiscount]: 4,
+};
+
+const departmentOrder = (nameEn: string): number => {
+  const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn);
+  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+};
+
+/**
+ * The products that back a claim, the claim's own kind first: savers for a
+ * price claim, promotions otherwise. A price or choice claim tops up from
+ * the other list (every product shown is still cheaper than the market or
+ * on promotion); a promotions claim shows promotions only.
+ */
+export const productsFor = (
+  kind: LandingHighlightKindEnum,
+  found?: IDepartmentProducts,
+  limit: number = PRODUCTS_PER_HIGHLIGHT,
+): ILandingProduct[] => {
+  if (!found) return [];
+  const priceClaim = kind === LandingHighlightKindEnum.Cheapest || kind === LandingHighlightKindEnum.BelowMarket;
+  const promoClaim = kind === LandingHighlightKindEnum.MostPromos || kind === LandingHighlightKindEnum.TopDiscount;
+  const list = promoClaim ? found.promos : priceClaim ? [...found.savers, ...found.promos] : [...found.promos, ...found.savers];
+  const seen = new Set<string>();
+  return list.filter((p) => !seen.has(p.goldProductId) && seen.add(p.goldProductId)).slice(0, limit);
+};
+
+/**
+ * Each chain's highlights from one day's department stats. Rankings
+ * (cheapest, most promotions, most choice) are among `rankedChainIds` only
+ * (the big chains; every chain when omitted); every chain can get
+ * below_market (its own index against the whole market) and top_discount
+ * (its own deepest promotions), which rank nothing. One department per row,
+ * best kind first (cheapest > most promotions > below market > most choice
+ * > top discount), headline departments first within a kind, and only
+ * highlights with products to show beside them.
+ */
+export const pickHighlights = (
+  rows: IDepartmentStatRow[],
+  products: Map<string, IDepartmentProducts> = new Map(),
+  rankedChainIds?: ReadonlySet<string>,
+): Map<string, ILandingHighlight[]> => {
+  const byDepartment = new Map<string, IDepartmentStatRow[]>();
+  for (const row of rows) {
+    if (departmentOrder(row.departmentNameEn) === Number.MAX_SAFE_INTEGER) continue;
+    const list = byDepartment.get(row.departmentId) ?? [];
+    list.push(row);
+    byDepartment.set(row.departmentId, list);
+  }
+
+  const candidates = new Map<string, ILandingHighlight[]>();
+  const add = (
+    row: IDepartmentStatRow,
+    highlight: Pick<ILandingHighlight, 'kind' | 'value' | 'chainsRanked' | 'productsCompared'>,
+  ) => {
+    const list = candidates.get(row.chainId) ?? [];
+    list.push({
+      departmentId: row.departmentId,
+      departmentName: row.departmentName,
+      departmentNameEn: row.departmentNameEn,
+      ...highlight,
+      products: productsFor(highlight.kind, products.get(productsKey(row.chainId, row.departmentId))),
+    });
+    candidates.set(row.chainId, list);
+  };
+
+  for (const list of byDepartment.values()) {
+    for (const row of list) {
+      const top = products.get(productsKey(row.chainId, row.departmentId))?.promos ?? [];
+      const deepest = Math.max(0, ...top.map((p) => p.discountPct ?? 0));
+      if (deepest > 0) add(row, { kind: LandingHighlightKindEnum.TopDiscount, value: deepest, chainsRanked: 1 });
+    }
+    const ranked = rankedChainIds ? list.filter((r) => rankedChainIds.has(r.chainId)) : list;
+    const indexedRanked = ranked.filter((r) => r.priceIndex !== null);
+    const lowest =
+      indexedRanked.length > 0 ? indexedRanked.reduce((a, b) => (b.priceIndex! < a.priceIndex! ? b : a)) : undefined;
+    // "cheapest" needs a real field and a price under the market
+    const cheapest =
+      lowest && indexedRanked.length >= MIN_CHAINS_FOR_CHEAPEST && lowest.priceIndex! < 1 ? lowest : undefined;
+    if (cheapest) {
+      add(cheapest, {
+        kind: LandingHighlightKindEnum.Cheapest,
+        value: cheapest.priceIndex!,
+        productsCompared: cheapest.productsCompared,
+        chainsRanked: indexedRanked.length,
+      });
+    }
+    const indexed = list.filter((r) => r.priceIndex !== null);
+    if (indexed.length >= 2) {
+      for (const row of indexed) {
+        if (row === cheapest || row.priceIndex! > BELOW_MARKET_INDEX) continue;
+        add(row, {
+          kind: LandingHighlightKindEnum.BelowMarket,
+          value: row.priceIndex!,
+          productsCompared: row.productsCompared,
+          chainsRanked: indexed.length,
+        });
+      }
+    }
+    if (ranked.length < 2) continue;
+    const mostPromos = ranked.reduce((a, b) => (b.promos > a.promos ? b : a));
+    if (mostPromos.promos >= MIN_PROMOS_FOR_CLAIM) {
+      add(mostPromos, { kind: LandingHighlightKindEnum.MostPromos, value: mostPromos.promos, chainsRanked: ranked.length });
+    }
+    const mostChoice = ranked.reduce((a, b) => (b.products > a.products ? b : a));
+    add(mostChoice, { kind: LandingHighlightKindEnum.MostChoice, value: mostChoice.products, chainsRanked: ranked.length });
+  }
+
+  const picked = new Map<string, ILandingHighlight[]>();
+  for (const [chainId, list] of candidates) {
+    list.sort(
+      (a, b) =>
+        KIND_PRIORITY[a.kind] - KIND_PRIORITY[b.kind] ||
+        departmentOrder(a.departmentNameEn) - departmentOrder(b.departmentNameEn),
+    );
+    const out: ILandingHighlight[] = [];
+    for (const h of list) {
+      if (out.length >= HIGHLIGHTS_PER_SLIDE) break;
+      if (!h.products.length || out.some((o) => o.departmentId === h.departmentId)) continue;
+      out.push(h);
+    }
+    picked.set(chainId, out);
+  }
+  return picked;
+};
+
+/** the "All" filter: departments in their given order, one deal from each in
+ *  turn, until `limit` (so no single department fills it) */
+export const interleaveDeals = <T>(lists: T[][], limit: number): T[] => {
+  const out: T[] = [];
+  for (let i = 0; out.length < limit && lists.some((l) => i < l.length); i++) {
+    for (const list of lists) {
+      if (i < list.length && out.length < limit) out.push(list[i]);
+    }
+  }
+  return out;
+};
+
+/** gives each product its gallery: the gold product's images in order
+ *  (`images` maps gold id -> urls), else just its main image */
+export const attachImages = <T extends ILandingProduct>(products: T[], images: Map<string, string[]>): T[] => {
+  for (const p of products) {
+    const urls = images.get(p.goldProductId);
+    p.imageUrls = urls?.length ? urls : p.imageUrl ? [p.imageUrl] : [];
+    if (urls?.length && !p.imageUrl) p.imageUrl = urls[0];
+  }
+  return products;
+};
+
+/** gives each product its brand (`brands` maps gold id -> brand) */
+export const attachBrands = <T extends ILandingProduct>(products: T[], brands: Map<string, ILandingBrandRef>): T[] => {
+  for (const p of products) {
+    const brand = brands.get(p.goldProductId);
+    if (brand) p.brand = brand;
+  }
+  return products;
+};
+
+/** a deal's offers with its own (promoted) chain first: another chain can
+ *  tie on price and sort ahead of it, or push it out of the top few */
+export const dealChainFirst = (deal: TLandingDeal, offers: ILandingOffer[]): ILandingOffer[] => {
+  const i = offers.findIndex((o) => o.chain.id === deal.chain.id);
+  const own: ILandingOffer =
+    i >= 0
+      ? offers[i]
+      : { chain: deal.chain, price: deal.price, regularPrice: deal.regularPrice, discountPct: deal.discountPct };
+  const rest = offers.filter((_, j) => j !== i);
+  return [own, ...rest].slice(0, Math.max(offers.length, 1));
+};
+
+/** one chain's price on a compare row, as the query's json_agg sends it */
+export interface ICompareOfferRow {
+  chain_id: string;
+  price: number;
+  regular: number | null;
+  /** set on an unconfirmed price: the chain's stores today and in the last 30 days */
+  stores?: number | null;
+  stores_30d?: number | null;
+}
+
+/** a chain's price, with the promotion when the regular price is above it */
+export const toOffer = (chain: ILandingChainRef, price: number, regular?: number | null): ILandingOffer => {
+  const promo = regular !== undefined && regular !== null && regular > price;
+  return {
+    chain,
+    price,
+    regularPrice: promo ? regular : undefined,
+    discountPct: promo ? Math.round(100 * (1 - price / regular)) : undefined,
+  };
+};
+
+/**
+ * A compare-list row as a card: every chain's price (cheapest first, as the
+ * row has them, unconfirmed prices last and marked; unknown chains dropped), the top line from the cheapest
+ * chain, or from `ownChainId` on a list filtered to one chain.
+ */
+export const compareProduct = (
+  row: { gid: string; name: string; name_en: string | null; image_url: string; n: number; m: number | null; offers: ICompareOfferRow[] },
+  chains: Map<string, ILandingChainRef>,
+  ownChainId?: string,
+): ILandingCompareProduct => {
+  const offers = row.offers.flatMap((o) => {
+    const chain = chains.get(o.chain_id);
+    if (!chain) return [];
+    const offer = toOffer(chain, Number(o.price), o.regular === null ? null : Number(o.regular));
+    if (o.stores !== null && o.stores !== undefined) {
+      offer.unconfirmed = { stores: Number(o.stores), stores30d: Number(o.stores_30d ?? o.stores) };
+    }
+    return [offer];
+  });
+  const top = offers.find((o) => o.chain.id === ownChainId) ?? offers[0];
+  return {
+    goldProductId: row.gid,
+    name: row.name,
+    nameEn: row.name_en ?? undefined,
+    imageUrl: row.image_url,
+    imageUrls: [],
+    price: top?.price ?? 0,
+    regularPrice: top?.regularPrice,
+    discountPct: top?.discountPct,
+    marketPrice: row.m === null ? undefined : Number(row.m),
+    chain: top?.chain ?? { id: '', slug: '', name: '' },
+    chainsSelling: Number(row.n),
+    offers,
+  };
+};
+
+/** posno from the diet flags (gold_product_dietary's rule): strict = no
+ *  meat, fish, dairy, egg or oil; fish_oil = no meat, dairy or egg; null
+ *  while meat, dairy or egg is unknown */
+export const posnoOf = (d: {
+  containsMeat?: boolean | null;
+  containsFish?: boolean | null;
+  containsDairy?: boolean | null;
+  containsEgg?: boolean | null;
+  containsOil?: boolean | null;
+}): TPosno => {
+  const core = [d.containsMeat, d.containsDairy, d.containsEgg];
+  if (core.some((v) => v === true)) return 'no';
+  if (core.some((v) => v === null || v === undefined)) return null;
+  return d.containsFish === false && d.containsOil === false ? 'strict' : 'fish_oil';
+};
+
+const trimNumber = (n: number): string => String(Number(n.toFixed(3)));
+
+/** "500 g", "1.5 l", "4 × 100 g", "10 pcs": size_value is per item */
+export const sizeLabelOf = (value: number | null, unit: string | null, packageSize: number): string | undefined => {
+  if (value === null || !unit || value <= 0) return undefined;
+  let one: string;
+  if (unit === 'g') one = value >= 1000 ? `${trimNumber(value / 1000)} kg` : `${trimNumber(value)} g`;
+  else if (unit === 'ml') one = value >= 1000 ? `${trimNumber(value / 1000)} l` : `${trimNumber(value)} ml`;
+  else if (unit === 'l') one = `${trimNumber(value)} l`;
+  else if (unit === 'count') one = `${trimNumber(value)} pcs`;
+  else one = `${trimNumber(value)} ${unit}`;
+  return packageSize > 1 ? `${packageSize} × ${one}` : one;
+};
+
+/** a store row for the chain page: geocoded from a neighbourhood or town
+ *  (confidence under 0.9) is approximate; seeded coordinates (KAM) have no
+ *  confidence and are exact */
+export type TStoreRow = {
+  id: string;
+  name: string;
+  address: string | null;
+  city: string | null;
+  lat: string | null;
+  lng: string | null;
+  geocode_confidence: string | null;
+};
+
+export const EXACT_GEOCODE_CONFIDENCE = 0.9;
+
+export const toChainStore = (r: TStoreRow): IChainStore => {
+  const hasPoint = r.lat !== null && r.lng !== null;
+  return {
+    id: r.id,
+    name: r.name,
+    // the label chains repeat in every column isn't an address
+    address: r.address && r.address !== r.name ? r.address : undefined,
+    city: r.city && r.city !== r.name && r.city !== r.address ? r.city : undefined,
+    lat: hasPoint ? Number(r.lat) : undefined,
+    lng: hasPoint ? Number(r.lng) : undefined,
+    approximate: hasPoint && r.geocode_confidence !== null && Number(r.geocode_confidence) < EXACT_GEOCODE_CONFIDENCE,
+  };
+};
+
+/** towns with a store, most stores first (stores without a town left out) */
+export const storeCities = (stores: IChainStore[]): { city: string; count: number }[] => {
+  const counts = new Map<string, number>();
+  for (const s of stores) if (s.city) counts.set(s.city, (counts.get(s.city) ?? 0) + 1);
+  return [...counts]
+    .map(([city, count]) => ({ city, count }))
+    .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city, 'mk'));
+};

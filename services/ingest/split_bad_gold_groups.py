@@ -10,6 +10,7 @@ import collections, json, re, statistics, sys
 from datetime import datetime, timezone
 from pathlib import Path
 import db
+from sets import giftish, plain, set_kind, stated_size
 
 APPLY = "--apply" in sys.argv
 # a catch-all bucket: 7+ rows and more than two per chain on average. A
@@ -99,6 +100,9 @@ def main() -> None:
             ps = [m[6] for m in ms if m[6]]
             if len(ps) >= 2 and max(ps) / min(ps) > 2 and not price_vouched(ms): why.append("price")
             if is_bucket(ms): why.append("big")
+            # a set beside the plain product (sets.py): Finlandia 0.7 л with
+            # a "+ 2* ШВЕПС" bundle, Nescafé with a free cup
+            if any(set_kind(m[8]) for m in ms) and any(plain(m[8]) for m in ms): why.append("set")
             if not why: continue
             keep = ms
             for idx in (3, 4, 5):
@@ -111,6 +115,12 @@ def main() -> None:
                     else:
                         mode = cnt.most_common(1)[0][0]
                     keep = [m for m in keep if m[idx] is None or m[idx] == mode]
+            if "set" in why:
+                # the side the gold's own name describes stays. Beside a set, a
+                # plain listing with no size stays too: Zegin's "NIVEA
+                # 93390-00827 MEN HERO" is the set by its code
+                keep = [m for m in keep if not set_kind(m[8]) and not giftish(m[8])] if plain(ms[0][9]) else \
+                    [m for m in keep if not plain(m[8]) or not stated_size(m[8])]
             if "price" in why:
                 single = [m for m in keep if not MULTI.search(m[8])]
                 if single and len(single) < len(keep): keep = single

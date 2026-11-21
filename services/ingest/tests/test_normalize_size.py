@@ -189,7 +189,7 @@ def test_bonus_pack_is_its_total(raw, value, unit):
     ("ЛАКАЛУТ ТИНС 8+ 50МЛ", 50.0, None),
     ("КАРОТЕН КРЕМА ЗА ЛИЦЕ ФЛУИД МАТ Ф50+50МЛ", 50.0, None),   # SPF50+, no space
     # ...but a promo pack still is
-    ("ВИТАМИНКА ЦИМЕТ СЕТ 4 + 1 ГРАТИС 25 ГР", 25.0, 5),
+    ("ВИТАМИНКА ЦИМЕТ СЕТ 4 + 1 ГРАТИС 25 ГР", 5.0, 5),     # 5 x 5 g sachets (sachet total rule)
     ("ВИРШЛИ ПЕРУТНИНА 250Г 1+ 1 ГРАТИС", 250.0, 2),
 ])
 def test_plus_marks_and_promo_packs(raw, value, count):
@@ -476,13 +476,12 @@ def test_wipes_packs_count_first_and_duo(raw, expected):
     "PAM.6 / 48-50 PANTS XL-GP (*ST1)",
     # wipes as a gift on another product
     "ЛЕНТИ ЗА НАДУСНИЦИ 10*2 +2 МАРАМИЦИ",
-    # 1/N is a cut of a cheese wheel, a 3-in-1 cable, an olive tub
+    # 1/N is a cut of a cheese wheel, a 3-in-1 cable (an olive tub is 1 kg: test_olive_calibres)
     "ПАРМЕЗАН РЕЏИАНО 1/8",
     "GRANA PADANO 1/8 VIRXILIO",
     "СИРЕЊЕ БРАНЗИ ЗАНЕТИ 1/4",
     "КАБЕЛ УСБ 1/3 СА/868",
     "УСБ КАБЕЛ ЛДНИО 1/3 ТИП Ц АНДРОИД 156368",
-    "MASLINKI CRNI 91-100 OLIMP 1/7 KISI",
 ])
 def test_no_single_count(raw):
     assert parse_size(raw) is None
@@ -673,3 +672,121 @@ def test_bonus_part_is_kept():
     assert parse_size("АВАКС ОДМАСТУВАЧ 500+250МЛ").bonus == 250.0
     assert parse_size("ЈОГУРТ 1КГ").bonus is None
     assert parse_size("СЕТ Т4 ЏИН ФИНСБУРИ+2БОНБОНИЕРИ 104+100г") is None
+
+
+# olive calibres (olives per kg) are never sizes; loose olives are 1 kg (user, 2026-11-13)
+@pytest.mark.parametrize("raw, value", [
+    ("ЛАТРОВАЛИС КАЛАМАТА МАСЛИНКИ 161-180 КГ", 1000),
+    ("АЛЕКСАНДРОС ОРГАНСКА МАСЛИНКА КАЛАМАТА 161-180КГ", 1000),   # was 180 kg
+    ("МАСЛИНКИ ЦРНИ ПРИРОДНО ФЕРМЕНТИРАНИ 351-380КГ", 1000),
+    ("МАСЛИНКИ КАЛАМАТА ЕЛИТА 161-180 РЕФ.", 1000),
+    ("MASLINKA BLOND 161-180 7/1 KISI", 1000),                     # was 7 pieces
+    ("MASLINKI CRNI 91-100 OLIMP 1/7 KISI", 1000),
+    ("МАСЛИНКИ КАЛОГИРОС 101-110 ЗЕЛ.МАМУТ 13", 1000),
+    ("МАСЛИНКИ БЛОНД 101-110 111-120", 1000),
+    ("ТОП МАСЛИНКА КАЛАМАТА 161-180 500ГФОЛИЈА", 500),
+    ("MASLINKI ELENI 2KG141-160 BLEK+BLOND bu", 2000),
+    ("МАСЛИНКИ БЛОНД 121-140гр / 550гр", 550),                      # was 140 g
+    ("МАСЛИНКИ КАЛАМАТА 400 Г.201-230 ТЕГЛА", 400),
+    ("MASLINKI ZELENI 400 GR STAKLO (161-180)", 400),
+    ("МАСЛИН ЦРНА БЛАГА КОНФИТ 141-160 2.5 КГ", 2500),
+])
+def test_olive_calibres(raw, value):
+    size = parse_size(raw)
+    assert (size.value, size.unit, size.package_count) == (value, "g", None)
+
+
+def test_olive_dish_is_not_olives():
+    assert parse_size("ЗДЕЛА ЗА МАСЛИНКИ 15-60 А-2597") is None
+
+
+# Ramstore glues "N/1" to the size; kifli and croissants print the pack total (user, 2026-11-13)
+@pytest.mark.parametrize("raw, value, pack", [
+    ("ЛИЛИ ФУД КИФЛИЧКИ СО ПАРЧИЊА ЧОКОЛАДО 6/1240Г", 40, 6),      # 240 g, not 1240 g
+    ("ЦЕРМАТ ЛЕО СЛАДОЛЕД ЧОКОЛАДО МУЛТИПАК 6/1240Г", 40, 6),
+    ("М ТАБЛЕТИ ЗА МАШИНА ЗА САДОВИ УЛТРА 33/1627ГР", 627, None),
+    ("НУТЕЛА КРОАСАНИ ЗАМРЗНАТИ 4/1 340ГР", 85, 4),                 # 349 den at three chains
+    ("КРОАСАН ГОЛД МИНИ 8/1 160ГР", 20, 8),
+    ("ЧAШI 6/155ML", 155, None),
+    ("ДЕЈЗИ СПРЕЈ ЗА ТЕЛО ЛОУКИ 6/120МЛ", 120, None),
+])
+def test_glued_pack_and_pack_totals(raw, value, pack):
+    size = parse_size(raw)
+    assert (size.value, size.package_count) == (value, pack)
+
+
+# litres typed with "МЛ" on drinks and detergents; real millilitres elsewhere (user, 2026-11-13)
+@pytest.mark.parametrize("raw, value", [
+    ("ВИНО ЦРВЕНО ГРАН КАБЕРНЕ СОВИЊОН 0.75МЛ", 750),
+    ("JOGURT 2.8% 1.45ML VEMILK", 1450),
+    ("TEЧEN DETERGENT NILA 0.9ML SENZITIV", 900),
+    ("ЛЕМОН СОДА 0.33МЛ ЛИМЕНКА", 330),
+    ("CRNOGORSKO ШARDONE 0.75ML PLANTAЖE", 750),
+    ("РОСА ГАЗИРАНА 0.75 МЛ.", 750),
+    ("ЛЕНОР ОМЕКНУВАЧ ОРХИДЕЈА 1.155МЛ", 1155),        # three decimals: already ml
+    ("PIZ BUIN Lip Balm SPF30 4.9ml", 4.9),
+    ("LATANOX sol. za oci 2.5ml", 2.5),
+    ("БАЛЕА ТЕИНТ ПЕРФЕКШН КОРЕКТОР 4,5МЛ", 4.5),
+])
+def test_litres_typed_as_ml(raw, value):
+    size = parse_size(raw)
+    assert (size.value, size.unit) == (value, "ml")
+
+
+# fish, seafood, cured meat and wheel cheese: a weight range is one piece, sold by the kg (user, 2026-11-13)
+@pytest.mark.parametrize("raw, value", [
+    ("RIBA OSLIЧ Adrijus 150gr-250gr 1/1", 1000),
+    ("RIBA ZAMRZNATA OSLI] 100-200GR ADRIJUS", 1000),
+    ("СКУША СМРЗНАТА 200-400гр.", 1000),
+    ("ОСЛИЧ АРГЕНТИНСКИ 150-250гр. 1кгр КЕПТАН", 1000),
+    ("ПАСТРМКА ЗАМРЗНАТА САЛМОН  250-350 ГР.", 1000),
+    ("АМЕРЛАНД ЕДАМ 250-300 ГР. 40%ММ", 1000),
+    ("GOVEDSKI PRШUT PREMI 400-700gr. Z.DOLINA", 1000),
+    ("КОЛАЧИ ВО ТАЦНА 320гр.-400гр. КАРАМЕЛА", 320),   # not by weight
+    ("RIBA SARDINA MIRELA 95/100GR NOVA", 100),        # a slash, not a range
+])
+def test_piece_weight_ranges(raw, value):
+    assert parse_size(raw).value == value
+
+
+@pytest.mark.parametrize("raw,expected", [
+    # baking sachets with N+M: a box total splits into sachets (user 2026-11-13)
+    ("ВАНИЛА ДР ЕТКЕР 70гр 6+1ГРАТИС", (10.0, "g", 7)),
+    ("ПЕЦИВО ДР ЕТКЕР 84гр 6+1ГРАТИС", (12.0, "g", 7)),
+    ("ПЕЦИВО ВИТАМИНКА 4+1 60Г", (12.0, "g", 5)),
+    ("ПУДИНГ ВАНИЛА СЕТ 3+1 152 Г.ДР.ЕТКЕР", (38.0, "g", 4)),
+    ("ЦИМЕТ ВИТАМИНКА МЕЛЕН 25ГР (4+1)", (5.0, "g", 5)),
+    # ...and with N/1
+    ("KVASEC 28G DR.ETKER 4/1", (7.0, "g", 4)),
+    ("ПУДИНГ ЧОКОЛАДЕН ДР ЕТКЕР 3/1 141Г", (47.0, "g", 3)),
+    ("КВАСЕЦ ПОДРАВКА СУВ 35ГР 5/1", (7.0, "g", 5)),
+    ("ВИНОБРАН 10г 5/1", (10.0, "g", 5)),
+    # one sachet printed: per piece as before
+    ("VANILIN ШE]ER 10GR DR.ETKER 6+1 GRATIS", (10.0, "g", 7)),
+    ("VANILA 10GR 4+1 GRATIS FANTAZIJA", (10.0, "g", 5)),
+    ("СЕТ ПУДИНГ ЕРМАН РОБИ 100Г 2+2 ГРАТИС", (100.0, "g", 4)),
+    ("ВАФЛА ЈУ ХУ ПОЛНЕТА СО КРЕМ ОД ВАНИЛА 50ГР 1+1 ГРАТИС", (50.0, "g", 2)),
+    # dm types "2*38Г" as "2“38Г"
+    ("ДЕНКМИТ МИРИС ЗА ВЦ КАМЕН ЛИМОН 2“38Г", (38.0, "g", 2)),
+    ('ДЕНКМИТ ТАБЛЕТИ ЗА ЧИСТЕЊЕ ВЦ ШКОЛКА 16"25Г', (25.0, "g", 16)),
+    ("ДЕНКМИТ МИРИС ЗА ВЦ КАМЕН 4*40Г+1 КОРПА", (40.0, "g", 4)),
+])
+def test_sachet_totals_and_quote_packs(raw, expected):
+    r = parse_size(raw)
+    assert (r.value, r.unit, r.package_count) == expected
+
+
+def test_inch_quote_is_not_a_pack():
+    assert parse_size('ВЕНТИЛАТОР 16" 9155 9156 3000') is None
+
+
+@pytest.mark.parametrize("raw", [
+    # PEZ refill packs print the total: 6 x 8.5 g (user 2026-11-13)
+    "БОНБОНИ ПЕЗ 51гр РЕФИЛ 6/1",
+    "ПЕЗ БОНБОНИ 51 ГР.РЕФИЛ 6/1",
+    "ПЕЗ БОМБОНИ РЕФИЛ 6/1 ФРУИТ 51Г",
+    "ПЕЗ БОНБОНИ СОУР МИКС 51гр.(6х8,5гр)",
+])
+def test_pez_refill_is_six_sticks(raw):
+    r = parse_size(raw)
+    assert (r.value, r.unit, r.package_count) == (8.5, "g", 6)

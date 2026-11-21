@@ -6,6 +6,8 @@ Uploads the locally stored images to Cloudflare R2 and, with
 Sources and the keys they get:
     data/uploads/brands/<id>-{logo|image}[-<hash>].<ext>  -> brands/<same name>
     data/uploads/chains/<id>-{logo|image}[-<hash>].<ext>  -> chains/<same name>
+    data/uploads/manufacturers/<id>-logo-<hash>.<ext>      -> manufacturers/<same name>
+                                                 (download_remote_logos.py)
     data/uploads/products/<gold id>-<hash>[-thumb].webp     -> products/<same name>  (uploaded on /admin)
     data/gold_product_images/<image id>.<ext> -> products/<image id>-<hash>.webp
                                                  products/<image id>-<hash>-thumb.webp
@@ -50,7 +52,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import boto3
-from botocore.exceptions import ClientError
 from PIL import Image
 
 import db
@@ -64,6 +65,9 @@ PRODUCT_MAX_SIDE = 1600
 THUMB_MAX_SIDE = 320
 CACHE_CONTROL = "public, max-age=31536000, immutable"
 FINGERPRINT_LENGTH = 10  # same as services/api image-storage.helpers.ts
+# tables whose local /uploads/<table>/ links get pointed at R2
+LOGO_COLUMNS = {"brands": ("logo_url", "image_url"), "chains": ("logo_url", "image_url"),
+                "manufacturers": ("logo_url",)}
 ENV_KEYS = tuple(f"CLOUDFLARE_R2_{k}" for k in (
     "ACCOUNT_ID", "ACCESS_KEY_ID", "SECRET_ACCESS_KEY", "BUCKET_NAME", "PUBLIC_BASE_URL",
 ))
@@ -87,7 +91,7 @@ def plan(products_only: bool = False) -> list[dict]:
     """Every local file with the key it gets; `image_id` and `max_side` set for products."""
     items = []
     # products/: photos uploaded on /admin (already webp with a thumbnail)
-    for kind in ("products",) if products_only else ("brands", "chains", "products"):
+    for kind in ("products",) if products_only else ("brands", "chains", "manufacturers", "products"):
         for p in sorted((UPLOADS_DIR / kind).glob("*")):
             if p.is_file():
                 items.append({"path": p, "key": f"{kind}/{p.name}", "image_id": None})
@@ -99,14 +103,14 @@ def plan(products_only: bool = False) -> list[dict]:
     return items
 
 
-def exists(s3, bucket: str, key: str) -> bool:
-    try:
-        s3.head_object(Bucket=bucket, Key=key)
-        return True
-    except ClientError as e:
-        if e.response["Error"]["Code"] in ("404", "NoSuchKey", "NotFound"):
-            return False
-        raise
+def bucket_keys(s3, bucket: str, prefixes: set[str]) -> set[str]:
+    """Every key under these prefixes, 1,000 per request (one HEAD per file
+    took ~45 min for 22k keys)."""
+    keys: set[str] = set()
+    for prefix in prefixes:
+        for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+            keys.update(o["Key"] for o in page.get("Contents", []))
+    return keys
 
 
 def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, str],
@@ -116,8 +120,8 @@ def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, st
     gold_products.image_url follows its primary image."""
     changes = []
     with conn.cursor() as cur:
-        for table in () if products_only else ("brands", "chains"):
-            for col in ("logo_url", "image_url"):
+        for table, cols in () if products_only else LOGO_COLUMNS.items():
+            for col in cols:
                 cur.execute(
                     f"select id, {col} from {table} where {col} like '/uploads/{table}/%%'"
                 )
@@ -153,6 +157,7 @@ def run(apply: bool, force: bool, rewrite: bool, products_only: bool = False) ->
     print(f"{len(items)} local file(s): "
           f"{sum(1 for i in items if i['key'].startswith('brands/'))} brand, "
           f"{sum(1 for i in items if i['key'].startswith('chains/'))} chain, "
+          f"{sum(1 for i in items if i['key'].startswith('manufacturers/'))} manufacturer, "
           f"{sum(1 for i in items if i['key'].startswith('products/') and i['key'].endswith('-thumb.webp'))} product (each with a thumbnail)")
     if not apply:
         print("dry run — pass --apply to upload")
@@ -172,11 +177,12 @@ def run(apply: bool, force: bool, rewrite: bool, products_only: bool = False) ->
     )
 
     in_bucket: set[str] = set()
+    listed = set() if force else bucket_keys(s3, bucket, {i["key"].split("/")[0] + "/" for i in items})
     sent = skipped = failed = 0
     for item in items:
         key, path = item["key"], item["path"]
         try:
-            if not force and exists(s3, bucket, key):
+            if not force and key in listed:
                 in_bucket.add(key)
                 skipped += 1
                 continue
@@ -209,7 +215,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="upload (default is a dry run)")
     parser.add_argument("--force", action="store_true", help="re-upload keys already in the bucket")
-    parser.add_argument("--rewrite-urls", action="store_true", help="point brands/chains/gold_product_images at the R2 copies")
-    parser.add_argument("--products-only", action="store_true", help="gold product images only, not brands/chains")
+    parser.add_argument("--rewrite-urls", action="store_true", help="point brands/chains/manufacturers/gold_product_images at the R2 copies")
+    parser.add_argument("--products-only", action="store_true", help="gold product images only, not brands/chains/manufacturers")
     args = parser.parse_args()
     run(args.apply, args.force, args.rewrite_urls, args.products_only)

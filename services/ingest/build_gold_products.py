@@ -42,6 +42,7 @@ from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
 from gold_images import move_gold_images
 from normalize import bag_litres
+from sets import giftish, plain, set_conflict, set_kind
 from llm_match import (
     OPENROUTER_MIN_INTERVAL_SEC,
     OPENROUTER_URL,
@@ -144,7 +145,7 @@ class Block:
 # Chains whose silver rows sync() leaves out of gold until a person has
 # checked them (user rule). Remove a slug once its silver is reviewed. The
 # merge passes only see gold products, so holding sync holds the chain.
-GOLD_HOLD_CHAINS: frozenset[str] = frozenset()
+GOLD_HOLD_CHAINS: frozenset[str] = frozenset({"tinex"})  # new chain, until its silver is checked
 
 
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None,
@@ -898,9 +899,23 @@ def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
         elif unbranded:
             branded.append(unbranded)
         for group in branded:
-            for same_chain_ok in _split_same_chain(group):
-                groups.extend(_split_cross_chain(same_chain_ok))
+            for set_ok in _split_sets(group):
+                for same_chain_ok in _split_same_chain(set_ok):
+                    groups.extend(_split_cross_chain(same_chain_ok))
     return sorted(groups, key=len, reverse=True)
+
+
+def _split_sets(items: list[SilverItem]) -> list[list[SilverItem]]:
+    """A set (sets.set_kind) and the plain product are two gold products.
+    Listings that are neither clearly a set nor plain ("SET MERSI 250GR SO
+    VINO") go with the sets when they say set, gift or an accessory, else
+    with the plain ones."""
+    sets_ = [i for i in items if set_kind(i.raw_string)]
+    plains = [i for i in items if not set_kind(i.raw_string) and plain(i.raw_string)]
+    if not sets_ or not plains:
+        return [items]
+    rest = [i for i in items if i not in sets_ and i not in plains]
+    return [[*sets_, *(i for i in rest if giftish(i.raw_string))], [*plains, *(i for i in rest if not giftish(i.raw_string))]]
 
 
 def _split_same_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
@@ -962,6 +977,9 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     if len(families) > 1:
         return False
     if _store_brand_conflict([*members, *items]):
+        return False
+    # a set never joins the plain product, nor the other way (sets.py)
+    if set_conflict([m.raw_string for m in members], [i.raw_string for i in items]):
         return False
     # one department: Samurai straws had taken a Gillette razor (2026-11-05);
     # multi-chain-merge blocks on it, the sync path didn't check it
@@ -1488,6 +1506,13 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             # barcodes follow their product (gold_product_barcodes, 2026-11-05)
             cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
             move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
+            # a released product stays live when merged into a pending one
+            cur.execute(
+                """update gold_products k set status = 'released', release_blockers = null,
+                     released_at = coalesce(k.released_at, m.released_at, now())
+                   from gold_products m where k.id = %s and m.id = %s and m.status = 'released' and k.status <> 'released'""",
+                (keep_id, merge_id),
+            )
             cur.execute("delete from gold_products where id = %s", (merge_id,))
         n += 1
     if n:

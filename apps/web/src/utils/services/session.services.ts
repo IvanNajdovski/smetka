@@ -1,16 +1,16 @@
 import { ACCESS_TOKEN_STORAGE_KEY } from '@/utils/constants/session.constants';
+import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 export class SessionServices {
   static getAccessToken(): string | undefined {
-    if (typeof window === 'undefined') return undefined;
-    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? undefined;
+    return LocalStorageService.get(ACCESS_TOKEN_STORAGE_KEY);
   }
 
   static setAccessToken(token: string): void {
-    window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token);
+    LocalStorageService.set(ACCESS_TOKEN_STORAGE_KEY, token);
   }
 
   static clearAccessToken(): void {
-    window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+    LocalStorageService.delete(ACCESS_TOKEN_STORAGE_KEY);
   }
 }

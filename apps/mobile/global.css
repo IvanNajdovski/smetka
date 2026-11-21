@@ -11,7 +11,7 @@
   --ink-hover: #24312b;
   --paper: #faf7f0;
 
-  --background: #faf7f0;
+  --background: #eef6f0;
   --foreground: #1b2420;
   --ink-2: #24312b;
   --slate: #6b7570;
@@ -19,7 +19,8 @@
   --amber: #e0a53d;
   --danger: #dc2626;
   --surface: #ffffff;
-  --line: #e7e2d6;
+  --photo: #ffffff;
+  --line: #d8e6dc;
   --teal-soft: #e2f2ed;
   --amber-soft: #fbf0d9;
   --danger-soft: #fde8e8;
@@ -39,6 +40,7 @@
     --amber: #eab659;
     --danger: #f87171;
     --surface: #1a201c;
+    --photo: #e4e8e5;
     --line: #29312c;
     --teal-soft: #15302a;
     --amber-soft: #33290f;

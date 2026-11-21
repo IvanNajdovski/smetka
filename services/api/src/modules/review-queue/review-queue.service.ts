@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { sql } from 'drizzle-orm';
 
@@ -7,13 +7,17 @@ import type {
   CategoryHintReasonEnum,
   ICategoryConflict,
   IEnglishNameReview,
+  IHeldGold,
+  IListingCheck,
+  IListingCheckMember,
+  ListingCheckStatusEnum,
   IProductNameReview,
   IReviewQueueCounts,
   ISizeOption,
   ISizeReview,
   SizeReviewReasonEnum,
 } from '@smetka/shared-types';
-import type { TResolveSizeReviewInput } from '@smetka/validation';
+import type { TResolveListingCheckInput, TResolveSizeReviewInput } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
 // The listings of each gold product with a category, and the gold products
@@ -40,6 +44,13 @@ const UNDECIDED_BRANDS = sql`
   where s.brand_status = 'undetermined'
     and coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}
     and not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)
+`;
+
+// listings linked to gold that release_gold.py flagged or hasn't checked
+const OPEN_LISTINGS = sql`
+  from silver_products s
+  join silver_products_gold_product l on l.silver_product_id = s.id
+  where s.check_status in ('pending', 'flagged')
 `;
 
 // most likely to be a wrong size first (flag_gold_sizes.REASONS)
@@ -70,13 +81,19 @@ export class ReviewQueueService {
       brands: number;
       names: number;
       sizes: number;
+      listings: number;
+      held_gold: number;
+      images: number;
     }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
         (select count(*)::int from silver_products where coalesce(canonical_name_en_review, '') <> '') english_names,
         (select count(*)::int ${UNDECIDED_BRANDS}) brands,
         (select count(*)::int from silver_products where coalesce(canonical_name_review, '') <> '') names,
-        (select count(*)::int from gold_size_reviews where resolved_at is null) sizes
+        (select count(*)::int from gold_size_reviews where resolved_at is null) sizes,
+        (select count(*)::int ${OPEN_LISTINGS}) listings,
+        (select count(*)::int from gold_products where status = 'pending') held_gold,
+        (select count(distinct gold_product_id)::int from gold_image_suggestions where status = 'pending') images
     `);
     return {
       categories: row.categories,
@@ -84,6 +101,9 @@ export class ReviewQueueService {
       brands: row.brands,
       names: row.names,
       sizes: row.sizes,
+      listings: row.listings,
+      heldGold: row.held_gold,
+      images: row.images,
     };
   }
 
@@ -387,6 +407,198 @@ export class ReviewQueueService {
       `);
       return { members };
     });
+  }
+
+  /** Flagged listings first (the checks found something), then the ones
+   *  not checked yet; listings of live gold products before held ones. */
+  async listingChecks(limit: number, offset: number): Promise<IListingCheck[]> {
+    const rows = await this.db.execute<{
+      sid: string;
+      gid: string;
+      name: string;
+      name_en: string | null;
+      brand: string | null;
+      category_id: string | null;
+      size_value: string | null;
+      size_unit: string | null;
+      package_size: number;
+      image_url: string | null;
+      status: string;
+    }>(sql`
+      select s.id sid, g.id gid, g.canonical_name name, g.canonical_name_en name_en, b.canonical_name brand,
+        g.category_id, g.size_value, g.size_unit, g.package_size, g.image_url, g.status
+      from silver_products s
+      join silver_products_gold_product l on l.silver_product_id = s.id
+      join gold_products g on g.id = l.gold_product_id
+      left join brands b on b.id = g.brand_id
+      where s.check_status in ('pending', 'flagged')
+      order by s.check_status <> 'flagged', g.status <> 'released', s.checked_at desc nulls last, g.canonical_name
+      limit ${limit} offset ${offset}
+    `);
+    const list = [...rows];
+    if (list.length === 0) return [];
+    const members = await this.members(list.map((r) => r.gid));
+    const paths = await this.categoryPaths();
+    return list.map((r) => {
+      const all = members.filter((m) => m.gid === r.gid);
+      const listing = all.find((m) => m.silverProductId === r.sid);
+      if (!listing) throw new NotFoundException('Listing not found');
+      return {
+        listing: this.stripGid(listing),
+        goldProductId: r.gid,
+        goldName: r.name,
+        goldNameEn: r.name_en ?? undefined,
+        goldBrandName: r.brand ?? undefined,
+        goldCategoryPath: r.category_id ? paths.get(r.category_id) : undefined,
+        goldSizeValue: r.size_value === null ? undefined : Number(r.size_value),
+        goldSizeUnit: r.size_unit ?? undefined,
+        goldPackageSize: r.package_size,
+        goldImageUrl: r.image_url ?? undefined,
+        goldReleased: r.status === 'released',
+        others: all.filter((m) => m.silverProductId !== r.sid).map((m) => this.stripGid(m)),
+      };
+    });
+  }
+
+  /** Approve: the listing shows in the app from now on. Split: it moves to
+   *  a new gold product of its own (pending until complete, like any new
+   *  one), recorded as a rejected pair so no merge pass puts it back. */
+  async resolveListingCheck(
+    silverProductId: string,
+    body: TResolveListingCheckInput,
+    reviewerId: string,
+  ): Promise<{ id: string; goldProductId: string }> {
+    return this.db.transaction(async (tx) => {
+      const [link] = await tx.execute<{ gid: string; n: number }>(sql`
+        select l.gold_product_id gid,
+          (select count(*)::int from silver_products_gold_product l2 where l2.gold_product_id = l.gold_product_id) n
+        from silver_products_gold_product l where l.silver_product_id = ${silverProductId}
+      `);
+      if (!link) throw new NotFoundException('Listing is not in a gold product');
+      let goldProductId = link.gid;
+      if (body.action === 'split') {
+        if (link.n < 2) throw new BadRequestException('The only listing of its gold product: nothing to split from');
+        const [created] = await tx.execute<{ id: string }>(sql`
+          insert into gold_products (brand_id, category_id, size_value, size_unit, unit_type, package_size, sale_type,
+            canonical_name, canonical_name_en)
+          select brand_id, category_id, size_value, size_unit, unit_type, coalesce(package_size, 1), sale_type,
+            canonical_name, canonical_name_en
+          from silver_products where id = ${silverProductId}
+          returning id
+        `);
+        goldProductId = created.id;
+        await tx.execute(sql`
+          update silver_products_gold_product set gold_product_id = ${goldProductId}, source = 'manual'
+          where silver_product_id = ${silverProductId}
+        `);
+        const [candidate] = await tx.execute<{ id: string }>(sql`
+          insert into gold_merge_candidates (source, status) values ('manual', 'rejected') returning id
+        `);
+        await tx.execute(sql`
+          insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id)
+          values (${candidate.id}, ${link.gid}), (${candidate.id}, ${goldProductId})
+        `);
+        // the product it left: brand only when every branded listing agrees,
+        // category the most common one (as build_gold_products.recompute_gold_attributes)
+        await tx.execute(sql`
+          update gold_products g set
+            brand_id = (select case when count(distinct s.brand_id) = 1 then min(s.brand_id::text)::uuid end
+                        from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+                        where l.gold_product_id = g.id and s.brand_id is not null),
+            category_id = coalesce((select s.category_id
+                        from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+                        where l.gold_product_id = g.id and s.category_id is not null
+                        group by s.category_id order by count(*) desc, (s.category_id = g.category_id) desc limit 1),
+                        g.category_id)
+          where g.id = ${link.gid}
+        `);
+      }
+      // after the relink: its trigger sets the row back to pending
+      await tx.execute(sql`
+        update silver_products set check_status = 'checked', check_blockers = null, checked_at = now(),
+          updated_by = ${reviewerId}, updated_by_provider = null, updated_by_model = null
+        where id = ${silverProductId}
+      `);
+      return { id: silverProductId, goldProductId };
+    });
+  }
+
+  /** New gold products not released yet, the closest to release first. */
+  async heldGold(limit: number, offset: number): Promise<IHeldGold[]> {
+    const rows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      image_url: string | null;
+      blockers: string[] | null;
+    }>(sql`
+      select id, canonical_name name, canonical_name_en name_en, image_url, release_blockers blockers
+      from gold_products where status = 'pending'
+      order by coalesce(cardinality(release_blockers), 99), canonical_name
+      limit ${limit} offset ${offset}
+    `);
+    const list = [...rows];
+    if (list.length === 0) return [];
+    const members = await this.members(list.map((r) => r.id));
+    return list.map((r) => ({
+      goldProductId: r.id,
+      goldName: r.name,
+      goldNameEn: r.name_en ?? undefined,
+      imageUrl: r.image_url ?? undefined,
+      blockers: r.blockers ?? [],
+      members: members.filter((m) => m.gid === r.id).map((m) => this.stripGid(m)),
+    }));
+  }
+
+  private async members(goldIds: string[]): Promise<(IListingCheckMember & { gid: string })[]> {
+    const rows = await this.db.execute<{
+      gid: string;
+      sid: string;
+      slug: string;
+      raw_string: string;
+      brand: string | null;
+      category_id: string | null;
+      size_value: string | null;
+      size_unit: string | null;
+      package_size: number | null;
+      price: number | null;
+      check_status: string;
+      blockers: string[] | null;
+    }>(sql`
+      select l.gold_product_id gid, s.id sid, ch.slug, s.raw_string, b.canonical_name brand, s.category_id,
+        s.size_value, s.size_unit, s.package_size, s.check_status, s.check_blockers blockers,
+        (select percentile_cont(0.5) within group (order by p.price)
+         from raw_products rp join prices p on p.raw_product_id = rp.id where rp.silver_product_id = s.id) price
+      from silver_products_gold_product l
+      join silver_products s on s.id = l.silver_product_id
+      join chains ch on ch.id = s.chain_id
+      left join brands b on b.id = s.brand_id
+      where l.gold_product_id in (${sql.join(
+        goldIds.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})
+      order by ch.slug, s.raw_string
+    `);
+    const paths = await this.categoryPaths();
+    return [...rows].map((m) => ({
+      gid: m.gid,
+      silverProductId: m.sid,
+      chainSlug: m.slug,
+      rawString: m.raw_string,
+      brandName: m.brand ?? undefined,
+      categoryPath: m.category_id ? paths.get(m.category_id) : undefined,
+      sizeValue: m.size_value === null ? undefined : Number(m.size_value),
+      sizeUnit: m.size_unit ?? undefined,
+      packageSize: m.package_size ?? 1,
+      price: m.price === null ? undefined : Math.round(Number(m.price) * 10) / 10,
+      checkStatus: m.check_status as ListingCheckStatusEnum,
+      blockers: m.blockers ?? [],
+    }));
+  }
+
+  private stripGid(m: IListingCheckMember & { gid: string }): IListingCheckMember {
+    const { gid: _gid, ...rest } = m;
+    return rest;
   }
 
   private async categoryPaths(): Promise<Map<string, string>> {

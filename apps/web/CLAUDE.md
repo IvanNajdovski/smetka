@@ -20,8 +20,77 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   client-side over the tree in both languages) and `brand-picker` build on
   `base-combobox`.
 - **Layouts**: `header` (reads `useAuth()`, rendered per page, not in the root
-  layout), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
+  layout; logged in, `navigation/user-menu`: an avatar with the email's first
+  letter opening a Headless UI `Menu` with the email, My products, Admin for
+  admins, and Log out), `my-products` (`/my-products`: the followed products
+  on the compare list with `followed`, from `GET /watchlist/products`; logged
+  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
   `admin-shell` (`wide` for side-by-side panels).
+- **Home page**: `chain-hero` (Embla, one slide per chain; each highlight row
+  is its own Embla row of `product-card`s, with "View all" under the claim;
+  `brand-ribbon` under the headline: the hero's `brands`, top 30 by products)
+  and `deals-section` (the deals, 12 a page with "Load more" from
+  `GET /landing/deals/page`, then `lists/compare-product-list`: every
+  other product in the filter with each chain's price, a name search and
+  "Load more"; while searching, the deals show in it too). Nested carousels pass
+  `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
+  their viewport `data-carousel`, so a drag moves only the innermost one.
+  `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
+  `follow-button` heart (logged-in only, deals only; adds to the watchlist),
+  name, then either one row per chain (deals, `offers`: 3, then "View more"
+  expands) or the price and the market average (hero: the slide's chain, not
+  named on the card; no heart).
+  Gallery images are `draggable={false}` so a mouse drag swipes them.
+  `/chains/[slug]/[departmentId]` ("View all", `chain-department-products`)
+  is every product the chain sells in that department, on the same compare
+  list filtered to the chain.
+- **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
+  hero's logo, the department page's heading and the product page's price
+  rows; product cards don't link chains, the card is already a link): the
+  chain with website, store count and flyers, its hero highlights
+  (`lists/chain-highlight-list`, shared with the hero), its stores on
+  `maps/store-map` beside a list with a town filter, then everything it
+  sells on the compare list. **Server-rendered**: `page.tsx` fetches
+  `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
+  `API_URL` overrides the base on the server), passes it as react-query
+  `initialData`, sets `generateMetadata` and revalidates hourly. Anything a
+  server-rendered page prints must not depend on the machine's locale:
+  Node's Intl data differs from the browser's (`formatDenars()` formats by
+  hand for that reason).
+- **Store map**: `maps/store-map` is MapLibre GL **5** (v6 needs its worker
+  files served from `public/`; v5 inlines it) on OpenFreeMap's `liberty`
+  style (no key; light in both themes), loaded with `next/dynamic`,
+  `ssr: false`. Circle layers on a GeoJSON source coloured from the theme
+  tokens at load: filled teal for a street address, hollow for an
+  approximate one; clusters above 40 pins. Keep the OSM attribution.
+- **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
+  header with logo, description, website and `cards/manufacturer-card`, the
+  brand's categories as `filter-chip`s that filter the compare list below
+  (`brandId`, `categoryId`), then similar brands on `brand-ribbon`) and
+  `/products/[id]` (`layouts/product-page`: the full-size `image-gallery`
+  left and the facts right: brand, name, size, best price,
+  `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
+  the Open Food Facts credit when the API sends `dataCredit`; then the brand
+  and maker; then every chain's price, cheapest first; an `unconfirmed`
+  offer comes last, greyed, with its store counts, and never gets
+  "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"). A card's photos and
+  name open the product page and its brand line the brand page; the
+  ribbons' logos link to brand pages. Diet badges show only known facts: an
+  unknown flag shows nothing, never "no".
+- **Search engines**: the chain, brand and product pages are server-rendered
+  the chain page's way (`serverApiClient`, `cache()`d loader shared by
+  `generateMetadata` and the page, `initialData`, `revalidate = 3600`, 404
+  for an unknown id). Their titles and descriptions carry both the English
+  and Macedonian names (`utils/helpers/seo.helpers.ts`, `bilingualName()`),
+  and they print schema.org JSON-LD (Product with an `AggregateOffer` in
+  MKD, Brand). A brand with no products is `noindex`. `app/sitemap.ts` lists
+  home, chains, products and brands from `GET /landing/sitemap` (one file
+  until 50,000 URLs, then split with `generateSitemaps()` and list each part
+  in `robots.ts`); `app/robots.ts` keeps out `/admin`, login, sign-up and My
+  products. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
+  (`utils/constants/site.constants.ts`; unset is localhost, so set it in
+  production). The lists on these pages still load in the browser, so a
+  crawler finds products through the sitemap, not the brand page's list.
 - **Forms**: `login-form`, `signup-form`, driven by `hooks/use-form-submit`:
   parse with a `@smetka/validation` schema, call a react-query mutation, map
   Zod/API errors to field or form messages. Its field-name type is derived
@@ -48,5 +117,6 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   request shape.
 - Typecheck with `pnpm --filter web build`: `LayoutProps` and route types are
   generated during the build, so a bare `tsc` fails.
-- No theme toggle or modal registry yet; see the rules files before adding
+- Theme: `context/theme` + the header toggle (`.claude/rules/theming.md`).
+  No modal registry yet; see the rules files before adding
   either.

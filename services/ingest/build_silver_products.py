@@ -171,7 +171,9 @@ def target_rows(
     at least that many days: dm's OCR misreads a name differently from day
     to day, and a one-day reading is usually a misread. Only days with a
     new set of archived files count (revision_days()): an unchanged flyer
-    OCRs to the same misreadings every day."""
+    OCRs to the same misreadings every day. A name printed in the chain's
+    own page text (printed_names()) is exact, not a reading, and needs no
+    second day (2026-11-15: dm's 1 kg espresso waited a week on one flyer)."""
     done = already_done_pairs(conn, chains, staging=staging)
     sql = """
         select r.chain_id, c.slug, r.raw_string, r.description
@@ -181,12 +183,13 @@ def target_rows(
     """
     params: list = [chains]
     if min_days:
-        sql += """ and r.id in (
+        sql += """ and (r.id in (
             select v.raw_product_id from price_observations_v v join stores s2 on s2.id = v.store_id
             join chains c2 on c2.id = s2.chain_id where c2.slug = any(%s)
               and (v.observed_on at time zone 'Europe/Skopje')::date = any(%s::date[])
-            group by 1 having count(distinct v.observed_on) >= %s)"""
-        params += [chains, sorted(revision_days(chains)), min_days]
+            group by 1 having count(distinct v.observed_on) >= %s)
+            or r.raw_string = any(%s))"""
+        params += [chains, sorted(revision_days(chains)), min_days, sorted(printed_names(chains))]
     if like:
         sql += " and r.raw_string ilike %s"
         params.append(f"%{like}%")
@@ -213,6 +216,32 @@ def target_rows(
         ]
         return [(str(i), cid, slug, raw, None, None, product_text(slug, raw, desc))
                 for i, (cid, slug, raw, desc) in enumerate(filtered)]
+
+
+def printed_names(chains: list[str], days: int = 14, manifests: Path | None = None) -> set[str]:
+    """Product names printed in dm.mk's archived page text (the `text&`
+    files, parsers/dm_text.py) over the last `days` manifests: parsers/dm_mk
+    puts these exact names on rows, so they aren't OCR readings."""
+    if "dm_mk" not in chains:
+        return set()
+    if manifests is None:
+        import archiver
+        manifests = archiver.MANIFESTS
+    from parse import load_blob
+    from parsers import dm_text
+    names: set[str] = set()
+    seen: set[str] = set()
+    for path in sorted(manifests.glob("*.json"))[-days:]:
+        files = (json.loads(path.read_text()).get("chains", {}).get("dm_mk") or {}).get("files") or []
+        for f in files:
+            if not f.get("label", "").startswith("text&") or f.get("sha256") in seen:
+                continue
+            seen.add(f["sha256"])
+            for text in dm_text.page_texts([load_blob(f["sha256"])]).values():
+                if text:
+                    page = dm_text.PageText(text)
+                    names |= set(page.names) | set(page.by_sku.values())
+    return names
 
 
 def revision_days(chains: list[str], manifests: Path | None = None) -> set[date]:
@@ -482,6 +511,7 @@ def run(
     since=None,
     min_days: int | None = None,
     first_seen_since=None,
+    limit: int | None = None,
 ) -> None:
     caller = _PROVIDERS[provider]
     with db.connect(provider) as conn:
@@ -490,6 +520,9 @@ def run(
         if staging:
             print("--staging: writing to silver_products_staging / brand_aliases_staging, "
                   "NOT the real tables — run promote_silver_staging.py once this looks good")
+        if limit is not None and len(targets) > limit:
+            print(f"--limit {limit}: {len(targets) - limit} row(s) left for a later run")
+            targets = targets[:limit]
         print(f"{len(targets)} distinct (chain, raw_string) row(s) targeted")
         if not targets:
             return
@@ -665,6 +698,8 @@ if __name__ == "__main__":
         "--apply once a grounding-audit pass on the staged rows looks clean."
     )
     parser.add_argument("--min-days", type=int, help="only listings seen on at least this many days (dm: skips one-day OCR misreads)")
+    parser.add_argument("--limit", type=int, help="process at most this many rows (a backlog run, e.g. a new chain's "
+                        "staging, that must leave the day's quota for new_listings.py)")
     args = parser.parse_args()
     if (args.shard_index is None) != (args.shard_count is None):
         parser.error("--shard-index and --shard-count must be given together")
@@ -675,6 +710,7 @@ if __name__ == "__main__":
             run(
                 args.chains.split(","), args.provider, args.like, args.dry_run,
                 args.shard_index, args.shard_count, staging=args.staging, min_days=args.min_days,
+                limit=args.limit,
             )
         except DailyQuotaExhausted as e:
             # every committed row stays; a re-run after the reset picks up the rest

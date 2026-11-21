@@ -12,6 +12,10 @@ export interface IBrand {
    *  site's own og:image) — deliberately separate from logoUrl, same
    *  external-or-uploaded-URL shape. */
   imageUrl?: string;
+  /** where a logo was found but couldn't be fetched or used; while set,
+   *  the brand shows under the Brands page's "Logo to upload" (an upload
+   *  clears it). logoUrl may hold a favicon stand-in meanwhile. */
+  logoSourceUrl?: string;
   /** manual admin entry only — services/ingest never guesses this. */
   websiteUrl?: string;
   /** LLM-generated (services/ingest/generate_brand_descriptions.py) from
@@ -42,6 +46,8 @@ export interface IBrand {
   /** count of silver_products rows using this brand — for sorting/triage
    *  in the admin Brands page, not persisted on the brand itself. */
   productCount: number;
+  /** chains selling the brand's most widely sold gold product (the Brands page's order) */
+  maxChains?: number;
 }
 
 /** one silver_products row linked to a brand, for the admin Brands page's

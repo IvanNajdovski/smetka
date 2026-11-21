@@ -1,11 +1,11 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { removeOtherVersions, saveResizedImage, saveSanitizedSvg } from './image-storage.helpers.js';
+import { removeOtherVersions, saveResizedImage, saveSanitizedSvg, withSvgNamespaces } from './image-storage.helpers.js';
 
 const png = (color: string) =>
   sharp({ create: { width: 600, height: 400, channels: 3, background: color } }).png().toBuffer();
@@ -49,5 +49,18 @@ describe('image storage', () => {
     const removed = await removeOtherVersions(dir, 'b1-logo', stored.files);
     expect(removed.sort()).toEqual(['b1-logo-0123456789.svg', 'b1-logo-thumb.webp', 'b1-logo.webp']);
     expect((await readdir(dir)).sort()).toEqual(['b1-image.webp', 'b10-logo.webp', ...stored.files].sort());
+  });
+
+  it('adds the xmlns a copied-from-page SVG lacks (Catrice, 2026-11-16)', async () => {
+    const pasted = Buffer.from('<svg class="icon" viewBox="0 0 119 20" aria-hidden="true"><path d="M0 0h1v1z"></path></svg>');
+    const stored = await saveSanitizedSvg(pasted, dir, 'b1-logo');
+    const text = await readFile(join(dir, stored.filename), 'utf8');
+    expect(text).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+    expect((await sharp(join(dir, stored.filename)).metadata()).format).toBe('svg');
+    const ok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>';
+    expect(withSvgNamespaces(ok)).toBe(ok);
+    expect(withSvgNamespaces('<svg><use xlink:href="#a"/></svg>')).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/></svg>',
+    );
   });
 });

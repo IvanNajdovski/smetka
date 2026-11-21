@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { UserRoleEnum } from '@smetka/shared-types';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 
 import { LinkButton } from '@/components/buttons/link-button/link-button.component';
+import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
+import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
   const { isAuthenticated, isHydrated, isUserLoading, accessToken, user, clearAccessToken } =
@@ -19,23 +23,18 @@ export const Header = () => {
 
   return (
     <header className="flex items-center justify-between border-b border-ink-2/10 px-6 py-5 sm:px-10">
-      <Link href="/" className="font-semibold tracking-tight text-ink-2">
+      <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-ink-2">
+        <AppLogo className="h-7 w-auto" />
         Сметка
       </Link>
       <div className="flex items-center gap-3">
+        <ThemeToggleButton />
         {isResolvingAuth ? (
           <Skeleton className="h-9 w-24" />
         ) : isAuthenticated ? (
-          <>
-            {user ? <span className="hidden text-sm text-slate sm:inline">{user.email}</span> : null}
-            <button
-              type="button"
-              onClick={clearAccessToken}
-              className="text-sm font-medium text-foreground transition-colors hover:text-teal"
-            >
-              Log out
-            </button>
-          </>
+          user ? (
+            <UserMenu email={user.email} isAdmin={user.role === UserRoleEnum.Admin} onLogout={clearAccessToken} />
+          ) : null
         ) : (
           <>
             <LinkButton href="/login" variant="ghost">

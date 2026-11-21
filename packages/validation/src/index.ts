@@ -4,3 +4,4 @@ export * from './merge-candidate';
 export * from './catalog';
 export * from './chain';
 export * from './review-queue';
+export * from './landing';

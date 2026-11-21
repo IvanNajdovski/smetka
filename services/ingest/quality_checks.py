@@ -734,6 +734,7 @@ def g34_price_per_unit_outlier(conn):
             join silver_products_gold_product l on l.gold_product_id = g.id
             join prices p on p.silver_product_id = l.silver_product_id
             where g.size_value > 0 and g.category_id is not null and p.price > 0
+              and g.set_kind is distinct from 'bundle'  -- its size is one of its products
             group by g.id
         ),
         typical as (

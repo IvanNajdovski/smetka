@@ -246,19 +246,21 @@ def find_website_logo(
 
 
 def brands_missing_logo(
-    conn, like: str | None, limit: int | None, by_product_count: bool
+    conn, like: str | None, limit: int | None, by_product_count: bool, min_chains: int = 0
 ) -> list[tuple[str, str, str]]:
-    if by_product_count:
+    if by_product_count or min_chains:
         sql = """
             select b.id, b.canonical_name, b.website_url from brands b
             where b.website_url is not null and b.logo_url is null
+              and (select count(distinct sp.chain_id) from silver_products sp where sp.brand_id = b.id) >= %s
         """
-        params: list[str] = []
+        params: list = [min_chains]
         if like:
             sql += " and b.canonical_name ilike %s"
             params.append(f"%{like}%")
         sql += """
-            order by (select count(*) from silver_products sp where sp.brand_id = b.id) desc
+            order by (select count(distinct sp.chain_id) from silver_products sp where sp.brand_id = b.id) desc,
+                     (select count(*) from silver_products sp where sp.brand_id = b.id) desc
         """
         with conn.cursor() as cur:
             cur.execute(sql, params)
@@ -289,11 +291,12 @@ def run(
     by_product_count: bool,
     min_dimension: int,
     min_secondary: int,
+    min_chains: int = 0,
 ) -> None:
     with db.connect() as conn, httpx.Client(
         timeout=15, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"}
     ) as client:
-        targets = brands_missing_logo(conn, like, limit, by_product_count)
+        targets = brands_missing_logo(conn, like, limit, by_product_count, min_chains)
         print(f"{len(targets)} brand(s) with a website_url but no logo_url")
         if not targets:
             return
@@ -351,5 +354,10 @@ if __name__ == "__main__":
         "--min-secondary-dimension", type=int, default=MIN_SECONDARY_DIMENSION,
         help="minimum size in px on the SMALLER side (rules out degenerate strip-shaped images)",
     )
+    parser.add_argument(
+        "--min-chains", type=int, default=0,
+        help="only brands sold at this many chains or more (most chains first)",
+    )
     args = parser.parse_args()
-    run(args.like, args.limit, args.dry_run, args.by_product_count, args.min_dimension, args.min_secondary_dimension)
+    run(args.like, args.limit, args.dry_run, args.by_product_count, args.min_dimension,
+        args.min_secondary_dimension, args.min_chains)

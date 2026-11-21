@@ -1,20 +1,22 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
 import type {
   IBrand,
   IBrandProduct,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
+  IGoldImageSuggestionGroup,
   IGoldProduct,
   IGoldProductImage,
+  IGoldProductPage,
   IGoldProductWithMembers,
   IManufacturer,
   ISimilarGoldProduct,
   IUnresolvedProduct,
 } from '@smetka/shared-types';
-import { BrandMatchStatusEnum, ProductAliasSourceEnum, SaleTypeEnum } from '@smetka/shared-types';
+import { BrandMatchStatusEnum, ProductAliasSourceEnum, GoldStatusEnum, SaleTypeEnum, SetKindEnum } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
   TCreateBrandInput,
@@ -32,6 +34,7 @@ import {
   brands,
   categories,
   chains,
+  goldImageSuggestions,
   goldProductImages,
   goldProducts,
   manufacturers,
@@ -53,12 +56,19 @@ export interface IListBrandsParams {
   missingWebsite?: boolean;
   missingLogo?: boolean;
   missingImage?: boolean;
+  /** brands with a logo source waiting for an upload (logoSourceUrl);
+   *  uploading a logo clears it */
+  logoPending?: boolean;
   limit?: number;
   offset?: number;
 }
 
 export interface IListProductsParams {
   categoryId?: string;
+  /** distinct chains among the product's listings, inclusive bounds:
+   *  minChains=10 alone is "10+", min=max=9 is exactly 9 */
+  minChains?: number;
+  maxChains?: number;
   /** an admin-picked SUBSET of categoryId's subcategories (multiselect) —
    *  when non-empty, filters to exactly these, ignoring categoryId's other
    *  subcategories. When empty/omitted, categoryId (if a main category)
@@ -175,10 +185,25 @@ export class CatalogAdminService {
   // needed here, unlike the old mergeAdHoc()'s job of creating a brand-new
   // audit row for a merge that had no candidate behind it.
 
-  async listGoldProducts(params: IListProductsParams): Promise<IGoldProductWithMembers[]> {
-    const { categoryId, subcategoryIds, search, sizeValue, sizeUnit, limit = 50, offset = 0 } = params;
+  async listGoldProducts(params: IListProductsParams): Promise<IGoldProductPage> {
+    const { categoryId, subcategoryIds, search, sizeValue, sizeUnit, minChains, maxChains, limit = 30, offset = 0 } =
+      params;
+
+    // distinct chains among a gold product's listings
+    const chainCount = sql<number>`(
+      select count(distinct sp.chain_id)::int
+      from ${silverProductsGoldProduct} m
+      join ${silverProducts} sp on sp.id = m.silver_product_id
+      where m.gold_product_id = ${goldProducts.id}
+    )`;
 
     const conditions = [];
+    if (minChains != null) {
+      conditions.push(sql`${chainCount} >= ${minChains}`);
+    }
+    if (maxChains != null) {
+      conditions.push(sql`${chainCount} <= ${maxChains}`);
+    }
     if (sizeValue != null) {
       conditions.push(eq(goldProducts.sizeValue, String(sizeValue)));
     }
@@ -201,16 +226,25 @@ export class CatalogAdminService {
       conditions.push(or(...searchConditions)!);
     }
 
-    const rows = await this.db
-      .select()
-      .from(goldProducts)
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(goldProducts.canonicalName)
-      .limit(limit)
-      .offset(offset);
+    const where = conditions.length > 0 ? and(...conditions) : undefined;
+    const filteringChains = minChains != null || maxChains != null;
+    const [rows, [{ total }]] = await Promise.all([
+      this.db
+        .select({ id: goldProducts.id })
+        .from(goldProducts)
+        .where(where)
+        // with a chain filter, most chains first (a "10+" page starts at the top)
+        .orderBy(...(filteringChains ? [desc(chainCount), goldProducts.canonicalName] : [goldProducts.canonicalName]))
+        .limit(limit)
+        .offset(offset),
+      this.db.select({ total: sql<number>`count(*)::int` }).from(goldProducts).where(where),
+    ]);
 
     const hydrated = await this.hydrateGoldProducts(rows.map((p) => p.id));
-    return rows.map((p) => hydrated.get(p.id)).filter((p): p is IGoldProductWithMembers => p !== undefined);
+    return {
+      items: rows.map((p) => hydrated.get(p.id)).filter((p): p is IGoldProductWithMembers => p !== undefined),
+      total,
+    };
   }
 
   /** "gold product + its member silver_products rows + latest observed
@@ -344,6 +378,9 @@ export class CatalogAdminService {
       variant: row.variant ?? undefined,
       sizeValue: row.sizeValue != null ? Number(row.sizeValue) : undefined,
       bonusValue: row.bonusValue != null ? Number(row.bonusValue) : undefined,
+      setKind: (row.setKind as SetKindEnum | null) ?? undefined,
+      status: row.status as GoldStatusEnum,
+      releaseBlockers: row.releaseBlockers ?? undefined,
       sizeUnit: row.sizeUnit ?? undefined,
       unitType: row.unitType ?? undefined,
       packageSize: row.packageSize,
@@ -436,6 +473,69 @@ export class CatalogAdminService {
       return removed.url;
     });
     return { product: await this.getGoldProduct(goldProductId), url };
+  }
+
+  /** To review > Images: gold products with pending suggestions, most
+   *  widely sold first, each with its listings and current images. */
+  async listImageSuggestions(limit = 20, offset = 0): Promise<IGoldImageSuggestionGroup[]> {
+    const rows = await this.db.execute<{
+      gold_product_id: string;
+      gold_name: string;
+      gold_name_en: string | null;
+      chain_count: number;
+      listings: string[];
+      current_images: string[];
+      suggestions: { id: string; fileName: string; sourceUrl: string; note: string | null }[];
+    }>(sql`
+      with pending as (
+        select gold_product_id,
+               json_agg(json_build_object('id', id, 'fileName', file_name, 'sourceUrl', source_url, 'note', note)
+                        order by created_at) suggestions
+        from gold_image_suggestions where status = 'pending' group by gold_product_id)
+      select g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
+             (select count(distinct s.chain_id)::int from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id) chain_count,
+             coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
+             coalesce((select array_agg(url order by position, created_at) from gold_product_images i
+                where i.gold_product_id = g.id), '{}') current_images,
+             p.suggestions
+      from pending p join gold_products g on g.id = p.gold_product_id
+      order by chain_count desc, g.canonical_name
+      limit ${limit} offset ${offset}`);
+    return rows.map((r) => ({
+      goldProductId: r.gold_product_id,
+      goldName: r.gold_name,
+      goldNameEn: r.gold_name_en,
+      chainCount: r.chain_count,
+      listings: r.listings,
+      currentImages: r.current_images,
+      suggestions: r.suggestions.map((x) => ({
+        id: x.id,
+        fileUrl: `/uploads/suggestions/${x.fileName}`,
+        sourceUrl: x.sourceUrl,
+        note: x.note,
+      })),
+    }));
+  }
+
+  /** A pending suggestion, for the controller to accept or reject. */
+  async getPendingImageSuggestion(id: string) {
+    const [row] = await this.db
+      .select()
+      .from(goldImageSuggestions)
+      .where(and(eq(goldImageSuggestions.id, id), eq(goldImageSuggestions.status, 'pending')));
+    if (!row) {
+      throw new NotFoundException('Pending suggestion not found');
+    }
+    return row;
+  }
+
+  async markImageSuggestion(id: string, status: 'accepted' | 'rejected', actorId: string): Promise<void> {
+    await this.db
+      .update(goldImageSuggestions)
+      .set({ status, decidedBy: actorId, decidedAt: new Date() })
+      .where(eq(goldImageSuggestions.id, id));
   }
 
   /** gold_products.image_url = the first image, or null. */
@@ -719,15 +819,16 @@ export class CatalogAdminService {
    *  the list itself uses, rather than two conditions lists drifting
    *  apart over time. */
   private buildBrandsConditions(
-    params: Pick<IListBrandsParams, 'search' | 'checkRelatedProducts' | 'missingWebsite' | 'missingLogo' | 'missingImage'>,
+    params: Pick<IListBrandsParams, 'search' | 'checkRelatedProducts' | 'missingWebsite' | 'missingLogo' | 'missingImage' | 'logoPending'>,
   ) {
-    const { search, checkRelatedProducts, missingWebsite, missingLogo, missingImage } = params;
+    const { search, checkRelatedProducts, missingWebsite, missingLogo, missingImage, logoPending } = params;
     const conditions = [];
     if (search) conditions.push(ilike(brands.canonicalName, `%${search}%`));
     if (checkRelatedProducts) conditions.push(eq(brands.checkRelatedProducts, true));
     if (missingWebsite) conditions.push(isNull(brands.websiteUrl));
     if (missingLogo) conditions.push(isNull(brands.logoUrl));
     if (missingImage) conditions.push(isNull(brands.imageUrl));
+    if (logoPending) conditions.push(isNotNull(brands.logoSourceUrl));
     return conditions;
   }
 
@@ -736,7 +837,7 @@ export class CatalogAdminService {
    *  (that's page-limited by design) so the Brands page can show "N total"
    *  without fetching every row. */
   async countBrands(
-    params: Pick<IListBrandsParams, 'search' | 'checkRelatedProducts' | 'missingWebsite' | 'missingLogo' | 'missingImage'>,
+    params: Pick<IListBrandsParams, 'search' | 'checkRelatedProducts' | 'missingWebsite' | 'missingLogo' | 'missingImage' | 'logoPending'>,
   ): Promise<number> {
     const conditions = this.buildBrandsConditions(params);
     const [row] = await this.db
@@ -767,6 +868,13 @@ export class CatalogAdminService {
     // correct regardless of what other tables get added later.
     const silverCountSql = sql<number>`(select count(*) from ${silverProducts} where ${silverProducts.brandId} = ${sql.raw('brands.id')})::int`;
 
+    // the brand's most widely sold gold product: release prep works top-down
+    // by chain count, so the brands on products most shoppers see come first
+    const maxChainsSql = sql<number | null>`(select max(n) from (select count(distinct s.chain_id)::int n
+      from gold_products g join silver_products_gold_product l on l.gold_product_id = g.id
+      join silver_products s on s.id = l.silver_product_id
+      where g.brand_id = ${sql.raw('brands.id')} group by g.id) z)`;
+
     const rows = await this.db
       .select({
         id: brands.id,
@@ -774,6 +882,7 @@ export class CatalogAdminService {
         canonicalNameEn: brands.canonicalNameEn,
         logoUrl: brands.logoUrl,
         imageUrl: brands.imageUrl,
+        logoSourceUrl: brands.logoSourceUrl,
         websiteUrl: brands.websiteUrl,
         description: brands.description,
         notes: brands.notes,
@@ -783,16 +892,17 @@ export class CatalogAdminService {
         privateLabelChainId: brands.privateLabelChainId,
         privateLabelChainName: chains.name,
         silverCount: silverCountSql,
+        maxChains: maxChainsSql,
       })
       .from(brands)
       .leftJoin(manufacturers, eq(manufacturers.id, brands.manufacturerId))
       .leftJoin(chains, eq(chains.id, brands.privateLabelChainId))
       .where(conditions.length ? and(...conditions) : undefined)
-      .orderBy(desc(silverCountSql), brands.canonicalName)
+      .orderBy(sql`${maxChainsSql} desc nulls last`, desc(silverCountSql), brands.canonicalName)
       .limit(limit)
       .offset(offset);
 
-    return rows.map((row) => this.toIBrand(row, row.silverCount));
+    return rows.map((row) => ({ ...this.toIBrand(row, row.silverCount), maxChains: row.maxChains ?? undefined }));
   }
 
   /** every silver_products row linked to a brand — see IBrandProduct's
@@ -927,7 +1037,8 @@ export class CatalogAdminService {
   async updateBrandAsset(brandId: string, field: 'logoUrl' | 'imageUrl', url: string): Promise<IBrand> {
     const [updated] = await this.db
       .update(brands)
-      .set({ [field]: url })
+      // an uploaded logo settles a pending logo source (the Brands page's "Logo to upload")
+      .set(field === 'logoUrl' ? { logoUrl: url, logoSourceUrl: null } : { imageUrl: url })
       .where(eq(brands.id, brandId))
       .returning({ id: brands.id });
     if (!updated) {
@@ -946,6 +1057,7 @@ export class CatalogAdminService {
         canonicalNameEn: brands.canonicalNameEn,
         logoUrl: brands.logoUrl,
         imageUrl: brands.imageUrl,
+        logoSourceUrl: brands.logoSourceUrl,
         websiteUrl: brands.websiteUrl,
         description: brands.description,
         notes: brands.notes,
@@ -1189,6 +1301,7 @@ export class CatalogAdminService {
       canonicalNameEn: string | null;
       logoUrl: string | null;
       imageUrl: string | null;
+      logoSourceUrl: string | null;
       websiteUrl: string | null;
       description: string | null;
       notes: string | null;
@@ -1206,6 +1319,7 @@ export class CatalogAdminService {
       canonicalNameEn: row.canonicalNameEn ?? undefined,
       logoUrl: row.logoUrl ?? undefined,
       imageUrl: row.imageUrl ?? undefined,
+      logoSourceUrl: row.logoSourceUrl ?? undefined,
       websiteUrl: row.websiteUrl ?? undefined,
       description: row.description ?? undefined,
       notes: row.notes ?? undefined,

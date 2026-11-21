@@ -1,3 +1,4 @@
+import type { IGoldProductImage } from './gold-product';
 /** Which sample the /admin/review page draws gold products from. */
 export enum GoldReviewModeEnum {
   Random = 'random',
@@ -7,6 +8,8 @@ export enum GoldReviewModeEnum {
   CrossChain = 'cross_chain',
   /** cross-chain, and the members' latest prices differ more than 2x */
   PriceSpread = 'price_spread',
+  /** cross-chain, the most widely sold first (not a random sample) */
+  MostChains = 'most_chains',
 }
 
 /** Which sample the /admin/review page draws silver products from. */
@@ -28,6 +31,8 @@ export enum QualityReviewLayerEnum {
 export enum QualityReviewVerdictEnum {
   Ok = 'ok',
   Wrong = 'wrong',
+  /** AI reviews only (apply_review_decisions.py): goes to a person */
+  Unsure = 'unsure',
 }
 
 /** One silver row as the review page shows it: the raw listing text next
@@ -69,5 +74,7 @@ export interface IReviewGoldProduct {
   chainCount: number;
   /** highest / lowest member price, when at least two are priced */
   priceRatio?: number;
+  /** the gold product's images, first one shown in the app */
+  images?: IGoldProductImage[];
   members: IReviewGoldMember[];
 }

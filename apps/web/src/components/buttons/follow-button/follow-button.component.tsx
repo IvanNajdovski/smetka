@@ -1,0 +1,42 @@
+'use client';
+
+import { HeartIcon as HeartOutlineIcon } from '@heroicons/react/24/outline';
+import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+
+import { useToggleFollowMutation, useWatchlistIdsQuery } from '@/api/queries/watchlist/watchlist.queries';
+import { useAuth } from '@/context/auth/useAuth.hook';
+
+import type { IFollowButtonProps } from './follow-button.types';
+
+// the heart on a product card's photo: adds the product to the user's
+// watchlist (price alerts follow it) or takes it off. Logged-in users only;
+// visitors see no heart.
+export const FollowButton = ({ goldProductId, name, className = '' }: IFollowButtonProps) => {
+  const { isAuthenticated, isHydrated } = useAuth();
+  const { data: ids } = useWatchlistIdsQuery(isAuthenticated);
+  const { mutate } = useToggleFollowMutation();
+
+  const isFollowed = ids?.includes(goldProductId) ?? false;
+  const Icon = isFollowed ? HeartSolidIcon : HeartOutlineIcon;
+
+  if (!isHydrated || !isAuthenticated) return null;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isFollowed}
+      aria-label={isFollowed ? `Stop following ${name}` : `Follow ${name}`}
+      title={isFollowed ? 'Following' : 'Follow'}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        mutate({ goldProductId, follow: !isFollowed });
+      }}
+      className={`flex size-8 items-center justify-center rounded-full text-paper transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+        isFollowed ? 'bg-ink hover:bg-ink-hover' : 'bg-ink/30 hover:bg-ink/50'
+      } ${className}`}
+    >
+      <Icon aria-hidden className="size-5" />
+    </button>
+  );
+};

@@ -69,3 +69,13 @@ def test_price_outlier():
     assert not price_outlier(469.0, 250.0, "ml", 1, {"ml": 108.5})
     assert not price_outlier(None, 250.0, "ml", 1, {"ml": 108.5})
     assert not price_outlier(100.0, 250.0, "ml", 1, {})
+
+
+def test_name_size_skips_olive_calibres():
+    assert name_size("ЛАТРОВАЛИС Каламата Маслинки 161-180 кг") is None
+    assert name_size("ТОП Маслинка Каламата 161-180 500г") == (500.0, "g", 1, "г")
+
+
+def test_name_size_skips_piece_weight_ranges():
+    assert name_size("АДРИУС Ослич 150г-250г") is None
+    assert name_size("СЛОГА Риба Ослич Хек 80-150г 1кг") == (1000.0, "g", 1, "кг")

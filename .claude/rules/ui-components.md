@@ -29,15 +29,50 @@ kind-by-kind to what each app actually ends up needing):
   compose other components
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
-  indicators
+  indicators (web `diet-badges`: the product page's known diet facts as
+  token-colored badges)
 - `components/cards/` — self-contained review/display units that don't
   compose into a form or a page shell: one admin item with its own actions
   (`catalog-product-card`, `brand-admin-card`, `manufacturer-admin-card`,
   `chain-admin-card`, `category-suggestion-card`, and the Quality review
-  page's `gold-review-card`/`silver-review-card`).
+  page's `gold-review-card`/`silver-review-card`), and the home page's
+  display tiles (`product-card`: photos, follow heart, name, prices;
+  `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
+  product pages).
+- `components/carousels/` — Embla carousels used inside other components
+  (web `image-gallery`: a card's photos, dots and hover arrows; a single
+  photo renders without Embla; photos sit on the light `photo` plate, see
+  theming.md; `href` links the photos, not the arrows, and Embla swallows the
+  click that ends a swipe; `full` loads full-size images, the product page).
+
+- `components/icons/` — the app's own inline SVGs, colored by theme tokens
+  (web `app-logo`: the receipt mark beside "Сметка" in the header; the same
+  drawing is `app/icon.svg`, the favicon, and the mobile icons in
+  `apps/mobile/assets/`; `leaf-icon` for plant-based diet badges, which
+  heroicons lacks).
 
 - `components/lists/` — a list that loads and acts on its own data inside
-  another component (mobile `receipt-line-suggestions`, web `gold-image-list`).
+  another component (mobile `receipt-line-suggestions`, web `gold-image-list`),
+  or a row of display tiles with its own small state (web
+  `highlight-product-list`: a hero highlight's products on an Embla row with
+  arrows; `flyer-list`; `compare-product-list`: the compare list's cards,
+  with a debounced name search, a page at a time with "Load more";
+  `brand-ribbon`: the hero's tilted band of brand logos, a CSS marquee
+  (`animate-marquee` in `globals.css`), not Embla: it isn't swiped;
+  `chain-highlight-list`: a chain's highlight rows, claim plus "View all"
+  plus its product row, used by the hero and the chain page).
+- `components/maps/` — interactive maps (web `store-map`: MapLibre GL with
+  OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR).
+- `components/navigation/` — moving between pages of a list (web
+  `pagination`: "Showing 31–60 of 412", Previous / numbers / Next; takes a
+  zero-based page, the page size and the API's `total`), and switching
+  between views (web `chain-tabs`: the home hero's chain names, ARIA tabs
+  with arrow keys, scroll arrows when they overflow), and account actions
+  (web `user-menu`: the header's avatar and its Headless UI `Menu`).
+- Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
+  web `layouts/chain-hero`); don't hand-roll transforms and swipe handlers.
+- `components/modals/` — Headless UI `Dialog`s (web `image-preview-modal`:
+  a 600x600 full-size image, opened by clicking a `gold-image-list` thumb).
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.
@@ -132,7 +167,8 @@ the gap before the real one exists.
 
 ## Modal registry (`apps/web`, once modals exist)
 
-If `apps/web` ever needs more than one modal, use preprop's registry pattern
+`apps/web` has one modal so far (`image-preview-modal`, opened with local
+state). Once it needs a second, use preprop's registry pattern
 rather than ad hoc `useState<boolean>` + inline `<Modal>` per trigger: a
 `ModalContext`/`useModal()` opening modals by a `ModalTypeEnum` value, a
 single `ModalRenderer` that `switch`es on the active type and lazy-loads

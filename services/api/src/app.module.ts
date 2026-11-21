@@ -13,6 +13,7 @@ import { MergeReviewModule } from './modules/merge-review/merge-review.module.js
 import { ReviewQueueModule } from './modules/review-queue/review-queue.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
+import { LandingModule } from './modules/landing/landing.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
     IngestSchedulerModule,
     ReceiptsModule,
     WatchlistModule,
+    LandingModule,
     MergeReviewModule,
     CatalogAdminModule,
     CategoryReviewModule,

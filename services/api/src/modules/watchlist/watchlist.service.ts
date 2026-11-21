@@ -1,9 +1,9 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { brands, goldProducts, silverProductsGoldProduct, userProductStats } from '../database/schema.js';
+import { brands, goldProducts, silverProducts, silverProductsGoldProduct, userProductStats } from '../database/schema.js';
 
 // a chain-wide daily ingest (services/ingest/run_daily.py) is the normal
 // cadence, so a genuinely current product should reappear well within a
@@ -49,7 +49,35 @@ export class WatchlistService {
       .innerJoin(goldProducts, eq(goldProducts.id, userProductStats.goldProductId))
       .leftJoin(brands, eq(brands.id, goldProducts.brandId))
       .where(and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false)))
-      .orderBy(desc(userProductStats.lastPurchasedAt));
+      // followed but never bought (no purchase date) last
+      .orderBy(sql`${userProductStats.lastPurchasedAt} desc nulls last`);
+  }
+
+  async ids(userId: string): Promise<string[]> {
+    const rows = await this.db
+      .select({ id: userProductStats.goldProductId })
+      .from(userProductStats)
+      .where(and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false)));
+    return rows.map((r) => r.id);
+  }
+
+  /**
+   * Following a product from a card: a stats row with no purchases yet
+   * (a later receipt fills the counts in, see ReceiptsService), or an
+   * existing muted row unmuted.
+   */
+  async follow(userId: string, goldProductId: string) {
+    const [gold] = await this.db.select({ id: goldProducts.id }).from(goldProducts).where(eq(goldProducts.id, goldProductId));
+    if (!gold) throw new NotFoundException('Gold product not found');
+    const [row] = await this.db
+      .insert(userProductStats)
+      .values({ userId, goldProductId, muted: false })
+      .onConflictDoUpdate({
+        target: [userProductStats.userId, userProductStats.goldProductId],
+        set: { muted: false, updatedAt: new Date() },
+      })
+      .returning({ goldProductId: userProductStats.goldProductId, muted: userProductStats.muted });
+    return row;
   }
 
   async remove(userId: string, goldProductId: string) {
@@ -128,7 +156,15 @@ export class WatchlistService {
         goldProductId: silverProductsGoldProduct.goldProductId,
       })
       .from(silverProductsGoldProduct)
-      .where(inArray(silverProductsGoldProduct.goldProductId, goldProductIds));
+      .innerJoin(silverProducts, eq(silverProducts.id, silverProductsGoldProduct.silverProductId))
+      .where(
+        and(
+          inArray(silverProductsGoldProduct.goldProductId, goldProductIds),
+          // a listing that joined after release waits for review
+          // (services/ingest/release_gold.py): legacy or checked only
+          inArray(silverProducts.checkStatus, ['legacy', 'checked']),
+        ),
+      );
     if (members.length === 0) {
       // no member is silver-resolved yet for any watchlisted gold product
       // (silverProducts currently only covers Vero+KAM) — nothing to price
@@ -221,6 +257,8 @@ export class WatchlistService {
         and(
           eq(goldProducts.categoryId, target.categoryId),
           ne(goldProducts.id, goldProductId),
+          // pending products aren't complete yet (services/ingest/release_gold.py)
+          eq(goldProducts.status, 'released'),
           sql`${goldProducts.id} not in ${watchlisted}`,
         ),
       )

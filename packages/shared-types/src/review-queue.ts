@@ -13,6 +13,13 @@ export interface IReviewQueueCounts {
   names: number;
   /** gold products whose name and size columns disagree, not settled yet */
   sizes: number;
+  /** listings linked to gold that services/ingest/release_gold.py flagged
+   *  or hasn't checked yet: hidden in the app until settled */
+  listings: number;
+  /** new gold products not released yet (release_blockers says why) */
+  heldGold: number;
+  /** gold_image_suggestions still pending, counted per gold product */
+  images: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */
@@ -137,4 +144,87 @@ export interface ISizeReview {
   packageSize: number;
   options: ISizeOption[];
   members: ISizeReviewMember[];
+}
+
+/** A silver row's check against its raw text and its gold product
+ *  (services/ingest/release_gold.py). The app prices only legacy and
+ *  checked rows. */
+export enum ListingCheckStatusEnum {
+  Pending = 'pending',
+  Checked = 'checked',
+  Flagged = 'flagged',
+  /** linked to gold before 2026-11-12, never checked by the pass */
+  Legacy = 'legacy',
+  /** not in gold and in an out-of-scope department (clothing, toys, ...):
+   *  nothing checks it; back to pending if its category moves into scope */
+  OutOfScope = 'out_of_scope',
+}
+
+/** One listing of a gold product, as the Listings / Held gold tabs show it. */
+export interface IListingCheckMember {
+  silverProductId: string;
+  chainSlug: string;
+  rawString: string;
+  brandName?: string;
+  categoryPath?: string;
+  sizeValue?: number;
+  sizeUnit?: string;
+  packageSize: number;
+  /** median archived price */
+  price?: number;
+  checkStatus: ListingCheckStatusEnum;
+  /** why release_gold.py flagged it ("size_differs", "brand_not_in_raw"…) */
+  blockers: string[];
+}
+
+/** A listing waiting for review, with the gold product it joined. */
+export interface IListingCheck {
+  listing: IListingCheckMember;
+  goldProductId: string;
+  goldName: string;
+  goldNameEn?: string;
+  goldBrandName?: string;
+  goldCategoryPath?: string;
+  goldSizeValue?: number;
+  goldSizeUnit?: string;
+  goldPackageSize: number;
+  goldImageUrl?: string;
+  /** the gold product is live; only this listing waits */
+  goldReleased: boolean;
+  /** the gold product's other listings */
+  others: IListingCheckMember[];
+}
+
+/** A new gold product not released yet. */
+export interface IHeldGold {
+  goldProductId: string;
+  goldName: string;
+  goldNameEn?: string;
+  imageUrl?: string;
+  /** why release_gold.py holds it ("no_image", "members_not_checked"…) */
+  blockers: string[];
+  members: IListingCheckMember[];
+}
+
+/** one image a search found for a gold product and a person hasn't
+ *  confirmed; `fileUrl` is the local copy, served at
+ *  `/uploads/suggestions/...` (render through resolveAssetUrl()) */
+export interface IGoldImageSuggestion {
+  id: string;
+  fileUrl: string;
+  sourceUrl: string;
+  note: string | null;
+}
+
+/** To review > Images: a gold product with its pending suggestions */
+export interface IGoldImageSuggestionGroup {
+  goldProductId: string;
+  goldName: string;
+  goldNameEn: string | null;
+  chainCount: number;
+  /** the raw listing names, to tell the variant and size */
+  listings: string[];
+  /** images the product already has (full URL or /uploads path) */
+  currentImages: string[];
+  suggestions: IGoldImageSuggestion[];
 }

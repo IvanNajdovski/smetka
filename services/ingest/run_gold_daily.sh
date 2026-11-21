@@ -42,7 +42,11 @@ flock 9
   if ! grep -q "aborting rest of the run" <<<"$SYNC_LOG_TAIL"; then
     echo "=== multi-chain-merge $(date -Is)"
     uv run python run_log.py gold-step multi-chain-merge
-    uv run python build_gold_products.py multi-chain-merge --provider gemini
+    # busy or spent model -> the next one (llm_match.GEMINI_FALLBACKS); merge only:
+    # silver keeps gemini-3.5-flash-lite for the 11:00 import, which runs before this;
+    # gemini-3.1-flash-lite-preview shares 3.1-flash-lite's quota (2026-11-20), so it is no fallback
+    LLM_MATCH_GEMINI_FALLBACKS="gemini-3.5-flash-lite" \
+      uv run python build_gold_products.py multi-chain-merge --provider gemini
   else
     echo "=== sync aborted on quota — skipping multi-chain-merge today"
     SYNC_ABORTED="--sync-aborted"
@@ -69,13 +73,23 @@ flock 9
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
     where n >= 2 group by n order by n"
 
-  # bonus packs' free part (silver from the parser, gold from its members)
+  # bonus packs' free part and set kinds (silver from the parser, gold from its members)
   echo "=== bonus values $(date -Is)"
   uv run python bonus_values.py --apply
+  uv run python set_values.py --apply
 
   # sizes a gold name and its size columns disagree on, for /admin/to-review
   echo "=== size flags $(date -Is)"
   uv run python flag_gold_sizes.py --apply
+
+  # new gold products wait as 'pending' until complete, with an image
+  echo "=== release gold $(date -Is)"
+  uv run python release_gold.py --apply
+
+  # the web home page: per chain/department stats on released gold, and each chain's current flyer
+  echo "=== chain stats + flyers $(date -Is)"
+  uv run python chain_stats.py
+  uv run python fetch_flyers.py
 
   echo "=== quality checks $(date -Is)"; uv run python run_log.py gold-step quality-checks
   uv run python quality_checks.py

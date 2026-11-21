@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
+
 import {
   useAssignCategoryMutation,
   useAttachAliasMutation,
@@ -66,6 +68,8 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
 
   const error = removeMutation.error ?? attachMutation.error ?? mergeMutation.error ?? assignCategoryMutation.error;
 
+  const chainSlugs = [...new Set(product.members.map((m) => m.chainSlug))].sort();
+
   const flatCategories = categoriesQuery.data ? flattenCategories(categoriesQuery.data) : [];
   const currentCategoryLabel = flatCategories.find((c) => c.value === product.categoryId)?.label;
   const categoryOptions = categoryQuery
@@ -84,7 +88,7 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
   }));
 
   return (
-    <div className="rounded-lg border border-line bg-surface p-5">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -93,9 +97,9 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
           className="mt-1"
           aria-label="Select for merge"
         />
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-medium text-foreground">{product.canonicalName}</span>
+            <span className="font-medium break-words text-foreground">{product.canonicalName}</span>
             {product.price != null ? (
               <span className="whitespace-nowrap text-sm font-medium text-teal">{product.price} ден</span>
             ) : null}
@@ -132,10 +136,28 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
             </div>
           ) : null}
 
-          <ul className="mt-2 space-y-1 border-t border-line pt-2">
+          <GoldImageList productId={product.id} images={product.images ?? []} />
+
+          <Disclosure as="div" className="mt-2 border-t border-line pt-2">
+            <DisclosureButton className="group flex w-full items-center justify-between gap-2 text-left text-xs">
+              <span className="text-foreground">
+                <span className="font-medium">
+                  {chainSlugs.length} {chainSlugs.length === 1 ? 'chain' : 'chains'}
+                </span>
+                <span className="text-slate">
+                  {' '}
+                  · {product.members.length} {product.members.length === 1 ? 'listing' : 'listings'}
+                </span>
+                <span className="mt-0.5 block font-mono text-[11px] uppercase text-slate">{chainSlugs.join(' · ')}</span>
+              </span>
+              <span className="shrink-0 text-slate transition-transform group-data-open:rotate-180" aria-hidden>
+                ▾
+              </span>
+            </DisclosureButton>
+            <DisclosurePanel as="ul" className="mt-2 space-y-1">
             {product.members.map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-2 text-xs text-slate">
-                <span>
+                <span className="min-w-0 break-words">
                   <span className="font-mono uppercase">{member.chainSlug}</span>: {member.rawString}
                   {member.price != null ? <span className="ml-1.5 text-teal">{member.price} ден</span> : null}
                 </span>
@@ -150,9 +172,8 @@ export const CatalogProductCard = ({ product, selected, onToggleSelect }: ICatal
                 </button>
               </li>
             ))}
-          </ul>
-
-          <GoldImageList productId={product.id} images={product.images ?? []} />
+            </DisclosurePanel>
+          </Disclosure>
 
           {attaching ? (
             <div className="mt-2 border-t border-line pt-2">
