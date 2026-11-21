@@ -1,6 +1,8 @@
 # Gold review step 1c1: exactly 4 chains, first half
 
-Release: `review-gold-1c1` (dump `smetka-20261121T120803Z.dump`), built on the
+Release: `review-gold-1c1-img` (dump `smetka-20261121T121841Z.dump`; the
+earlier `review-gold-1c1` has the same review without the 14 later images),
+built on the
 new baseline `db-2026-11-21` (`smetka-mk-shared-20261121.dump`). Reviewer
 `…c1a1`, model `claude-opus-5-5`. List: the README query with min = max = 4,
 `n = 1375`, `skip = 0`.
@@ -16,7 +18,7 @@ new baseline `db-2026-11-21` (`smetka-mk-shared-20261121.dump`). Reviewer
 | Members flagged (`REVIEW: not this gold`) | 116 |
 | Same-product pairs | 15 |
 | Out of scope | 0 |
-| Images added | 8 |
+| Images added | 22 (8 from silver URLs, 14 from a later search) |
 
 The name fixes include the usual unit pass, 431 names in all:
 - `гр`→`г`, `100 мл`→`100мл`.
@@ -65,6 +67,15 @@ the silver reviews say why.
 - **Images.** Only 19 imageless gold had a silver image URL. I used 8. The
   other 11 returned 403, showed another variant or size, or were marketing
   banners.
+- **Image search afterwards: 14 more of 959 imageless gold.**
+  - GS1 Macedonia catalogue: 429 barcodes, 12 registered, 3 exact
+    (Gurmano Luta zakuska, Vitanez, Alkaloid green tea duplex).
+  - Maker shops: 8 from carnex.rs and 2 from tikves.com.mk (Kumova
+    Traditional and Bela). evit.mk gave 1 (Becutan almond cream 200ml).
+  - Kumova Žolta 0.1l was skipped because the photo shows the 0.7l bottle.
+  - Most other maker sites expose no catalogue.
+  - The rest are spread thin, mostly under 15 per brand, and are left for a
+    later pass.
 
 ## Same product (on the one that should go)
 
