@@ -1,0 +1,41 @@
+# Builds the smetka.mk coming-soon page into an nginx image and pushes it
+# to ghcr.io. The Synology NAS pulls it on a schedule (deploy/synology/),
+# so GitHub never connects to the NAS.
+name: deploy-coming-soon
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - deploy/coming-soon/**
+      - .github/workflows/deploy-coming-soon.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/ivannajdovski/smetka-coming-soon
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # amd64 for Intel/AMD Synology models (+ / xs), arm64 for the ARM ones (j / value)
+      - uses: docker/build-push-action@v6
+        with:
+          context: deploy/coming-soon
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}

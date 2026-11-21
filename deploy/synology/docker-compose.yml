@@ -1,0 +1,17 @@
+# Container Manager project for smetka.mk on the Synology NAS.
+# DSM's reverse proxy sends https://smetka.mk to port 8080 here.
+# deploy/synology/update.sh (a DSM scheduled task) pulls new images.
+services:
+  coming-soon:
+    image: ghcr.io/ivannajdovski/smetka-coming-soon:latest
+    container_name: smetka-coming-soon
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
