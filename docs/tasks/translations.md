@@ -1,4 +1,4 @@
-# Task: brand, manufacturer and chain text in Macedonian, English and Albanian
+# Task: brand, manufacturer, chain and category text in Macedonian, English and Albanian
 
 Written 2026-11-22 for the second account, working on branch
 `claude/translations`. Delete this file and `docs/tasks/translations/` once
@@ -9,7 +9,9 @@ the base columns: `brands.canonical_name` (Macedonian), `canonical_name_en`,
 `description` (English); `manufacturers.name`, `name_en` (often empty),
 `description` (English); `chains.name`. Migration
 `services/api/drizzle/0066_translations.sql` adds `brand_translations`,
-`manufacturer_translations` and `chain_translations`: one row per entity
+`manufacturer_translations` and `chain_translations`, and migration
+`0067_category_translations.sql` adds `category_translations`
+(`categories.name` is Macedonian, `name_en` English): one row per entity
 and locale (`mk`, `en`, `sq`) with `name` and `description`, both nullable.
 A null falls back, in the order requested locale, then English, then
 Macedonian (`LOCALE_FALLBACK` in `packages/shared-types/src/translation.ts`).
@@ -27,6 +29,8 @@ Inputs, in `docs/tasks/translations/input/` (from
 - `manufacturers.jsonl`: `id`, `name`, `name_en`, `description_en`,
   `country`, `website`. 861 rows; 813 have no `name_en`.
 - `chains.jsonl`: `id`, `name`, `website`. 17 rows.
+- `categories.jsonl`: `id`, `name_mk`, `name_en`, `department_en` (the
+  parent; null for the 26 departments). 497 rows.
 
 Translate them yourself, reading each one. Don't call an LLM API and don't
 write code that produces the translations (no word-for-word dictionaries or
@@ -49,6 +53,7 @@ What to write:
 | brand | description | description; name only if it differs from `name_en` | nothing (base columns hold it) |
 | manufacturer | description | description; name only if it differs from the English name | name, only where `name_en` is empty |
 | chain | nothing | name only if the chain uses a different name in Albanian | name, only if it differs from `name` |
+| category | nothing | name, always | nothing |
 
 Rules:
 
@@ -67,12 +72,16 @@ Rules:
 - **Albanian:** standard Albanian (the literary standard used in North
   Macedonia and Albania), with ë and ç, in Latin script, no Cyrillic. Brand
   names stay in Latin, as in `name_en`.
+- **Category names** are short shop-shelf labels: the usual Albanian word a
+  supermarket in North Macedonia or Albania would put on the shelf or the
+  web shop ("Qumësht dhe produkte qumështi"), first word capitalised like the
+  Macedonian name, consistent across siblings in one department.
 - About as long as the source (the import rejects under half or over twice
   its length).
 - When you can't tell what a description means, skip that row and list its
   id in `docs/tasks/translations/output/skipped.md` with the reason.
 
-Start with chains and manufacturers, then brands in input order. Commit and
+Start with categories and chains, then manufacturers, then brands in input order. Commit and
 push each finished file to `claude/translations` so the owner can import as
 you go. The owner runs, locally:
 
@@ -94,7 +103,8 @@ Follow the root `CLAUDE.md` and each module's `CLAUDE.md`. In short:
 
 1. **API** (`services/api`, landing module): a `locale` query parameter
    (`mk` | `en` | `sq`, default `mk`) on the landing endpoints that return
-   brands, manufacturers or chains (hero, chain page, brand page, product
+   brands, manufacturers, chains or categories (department filters, brand
+   category chips, product facts) (hero, chain page, brand page, product
    page, deals and compare lists, brand ribbon, sitemap as needed). Resolve
    name and description in SQL or a helper in `landing.helpers.ts` with a
    spec: translation row for the locale, then the base column for that
@@ -103,7 +113,7 @@ Follow the root `CLAUDE.md` and each module's `CLAUDE.md`. In short:
    `packages/api-client`, types in `packages/shared-types`, all in the same
    change; rebuild the packages.
 2. **Admin** (`apps/web` `/admin`): a Translations section on the brand,
-   manufacturer and chain cards: per locale, name and description, saved
+   manufacturer and chain cards and the category admin: per locale, name and description, saved
    through new admin endpoints that set `updated_by` from the request.
 3. **Web locale** (`apps/web`): read the locale from the URL (`/sq/...`,
    `/en/...`, Macedonian unprefixed), pass it to the queries, add `hreflang`

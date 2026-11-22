@@ -78,7 +78,7 @@ gives daily rows in the old shape, `priceObservations` itself was dropped in
 migration 0050), `rsPriceObservations`, `hrPriceObservations`,
 `categories`/`categoryAliases`, `brands`/`brandAliases`, `manufacturers`,
 `brandTranslations`/`manufacturerTranslations`/`chainTranslations` (migration
-0066: per-locale `mk`/`en`/`sq` name and description that add to or override
+0066) and `categoryTranslations` (0067: per-locale `mk`/`en`/`sq` name and description that add to or override
 the base columns; resolve with `LOCALE_FALLBACK`, never translate
 `canonical_name`),
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),

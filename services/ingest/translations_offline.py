@@ -3,7 +3,8 @@
     uv run translations_offline.py export OUT_DIR
     uv run translations_offline.py import ANSWERS.jsonl [--apply] [--model M]
 
-export writes brands.jsonl, manufacturers.jsonl and chains.jsonl (the base
+export writes brands.jsonl, manufacturers.jsonl, chains.jsonl and
+categories.jsonl (the base
 text: Macedonian name, English name, English description). A translator
 (docs/tasks/translations.md) writes answer lines:
 
@@ -13,7 +14,7 @@ text: Macedonian name, English name, English description). A translator
 
 import checks every line (known id and locale, the script fits the locale,
 the description keeps the names in it) and upserts brand_translations /
-manufacturer_translations / chain_translations. A manufacturer answer with
+manufacturer_translations / chain_translations / category_translations. A manufacturer answer with
 locale "en" and a name fills manufacturers.name_en when it is empty; the
 base columns are never overwritten. Dry run unless --apply.
 """
@@ -33,7 +34,11 @@ TABLES = {
     "brand": ("brand_translations", "brand_id", "brands"),
     "manufacturer": ("manufacturer_translations", "manufacturer_id", "manufacturers"),
     "chain": ("chain_translations", "chain_id", "chains"),
+    "category": ("category_translations", "category_id", "categories"),
 }
+
+
+ENTITY = {"brands": "brand", "manufacturers": "manufacturer", "chains": "chain", "categories": "category"}
 
 
 def export(out: Path) -> None:
@@ -48,11 +53,15 @@ def export(out: Path) -> None:
         "manufacturers": """select id, name, name_en, description, country, website_url
                             from manufacturers order by name""",
         "chains": "select id, name, null, null, null, website_url from chains order by name",
+        "categories": """select c.id, c.name, c.name_en, null, p.name_en, null
+                         from categories c left join categories p on p.id = c.parent_id
+                         order by p.name_en nulls first, c.name_en""",
     }
     keys = {
         "brands": ("id", "name_mk", "name_en", "description_en", "maker", "website"),
         "manufacturers": ("id", "name", "name_en", "description_en", "country", "website"),
         "chains": ("id", "name", "name_en", "description_en", "_", "website"),
+        "categories": ("id", "name_mk", "name_en", "_", "department_en", "_"),
     }
     with db.connect() as conn:
         for name, sql in queries.items():
@@ -60,12 +69,12 @@ def export(out: Path) -> None:
             done = {
                 (str(r[0]), r[1])
                 for r in conn.execute(
-                    f"select {TABLES[name[:-1]][1]}, locale::text from {TABLES[name[:-1]][0]}"
+                    f"select {TABLES[ENTITY[name]][1]}, locale::text from {TABLES[ENTITY[name]][0]}"
                 ).fetchall()
             }
             with (out / f"{name}.jsonl").open("w", encoding="utf-8") as f:
                 for r in rows:
-                    rec = {k: (str(v) if k == "id" else v) for k, v in zip(keys[name], r) if k != "_"}
+                    rec = {k: (str(v) if k == "id" else v) for k, v in zip(keys[name], r) if k not in ("_", "description_en") or v is not None}
                     rec["translated"] = sorted(loc for (i, loc) in done if i == rec["id"])
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             print(f"{name}: {len(rows)} rows -> {out / (name + '.jsonl')}")
@@ -107,8 +116,8 @@ def import_answers(path: Path, apply: bool, model: str) -> None:
         conn.execute("select set_config('smetka.actor_model', %s, false)", (model,))
         base = {}
         for entity, (_, _, table) in TABLES.items():
-            name_en = {"brand": "canonical_name_en", "manufacturer": "name_en", "chain": "null"}[entity]
-            desc = "description" if entity != "chain" else "null"
+            name_en = {"brand": "canonical_name_en", "manufacturer": "name_en", "chain": "null", "category": "name_en"}[entity]
+            desc = "description" if entity in ("brand", "manufacturer") else "null"
             for i, ne, d in conn.execute(f"select id, {name_en}, {desc} from {table}").fetchall():
                 base[(entity, str(i))] = {"name_en": ne, "description": d}
         ok, bad = [], []
