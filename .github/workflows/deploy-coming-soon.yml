@@ -1,6 +1,7 @@
-# Builds the smetka.mk coming-soon page into an nginx image and pushes it
-# to ghcr.io. The Synology NAS pulls it on a schedule (deploy/synology/),
-# so GitHub never connects to the NAS.
+# Builds the smetka.mk coming-soon page into an nginx image, pushes it to
+# ghcr.io, then restarts it on the Synology NAS through the NAS's own
+# GitHub runner (deploy/synology/runner/). The runner connects out to
+# GitHub, so nothing on the NAS is opened to the internet.
 name: deploy-coming-soon
 
 on:
@@ -8,6 +9,7 @@ on:
     branches: [master]
     paths:
       - deploy/coming-soon/**
+      - deploy/synology/docker-compose.yml
       - .github/workflows/deploy-coming-soon.yml
   workflow_dispatch:
 
@@ -39,3 +41,24 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
+
+  # Runs on the NAS. Only push and manual runs reach this workflow (no
+  # pull_request trigger): the runner controls Docker on the NAS.
+  deploy:
+    needs: image
+    runs-on: [self-hosted, nas]
+    concurrency: deploy-nas
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/synology
+      # the runner image has the Docker CLI but no Compose plugin, so Compose
+      # runs from docker:cli against the NAS's daemon, reading the file on stdin
+      - name: Pull the new image and restart smetka.mk
+        run: |
+          docker run --rm -i -v /var/run/docker.sock:/var/run/docker.sock docker:29-cli \
+            compose -p smetka -f - up -d --pull always --remove-orphans \
+            < deploy/synology/docker-compose.yml
+          docker image prune -f
