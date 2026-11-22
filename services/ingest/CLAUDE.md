@@ -535,6 +535,10 @@ and `build_catalog.build_canonical_name()`.
   full name vs raw string) into the real tables, links prices, and promotes
   aliases not already cached. Ungrounded rows are dropped. New brand rows
   aren't staged (an unused brand is harmless; a bad alias isn't).
+- `translations_offline.py export|import`: brand, manufacturer and chain
+  names and descriptions in `mk`/`en`/`sq`, translated offline
+  (`docs/tasks/translations.md`) and imported into the `*_translations`
+  tables with checks (`_check()`); dry run unless `--apply`.
 - `silver_offline.py export|import` builds staging rows from a Claude cloud
   session instead of an API; instructions in `docs/tasks/silver-offline.md`.
   The alias cache normally wins over the session's brand; a generic word
