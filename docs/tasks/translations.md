@@ -122,6 +122,12 @@ Follow the root `CLAUDE.md` and each module's `CLAUDE.md`. In short:
    what you know. The site's own interface text (buttons, headings) is a
    separate task; leave it in place.
 
+**Not in this task:** the search-result descriptions (`productDescription()`
+and the brand and chain page descriptions in
+`apps/web/src/utils/helpers/seo.helpers.ts`) stay English for now. They
+describe the page, so they get localised once every page's content is
+final; the owner decides when.
+
 Update `services/api/CLAUDE.md`, `apps/web/CLAUDE.md` and
 `.claude/rules/ui-components.md` in the same commits. This branch starts from `claude/storefront-pages` (the landing pages it
 changes live there); open its PR to `master` after that branch merges, once
