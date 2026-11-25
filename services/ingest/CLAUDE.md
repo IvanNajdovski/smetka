@@ -300,10 +300,11 @@ live before assuming it matches anything here.
   the label again, or Kipper's Latin "Strumicë"; `store_towns.real_city()`)
   get one from the label ("95 Кавадарци 2") or a reverse lookup of the pin
   (`store_towns.town_in()`, Cyrillic). The geocoders fill it on a hit too.
-- `google_store_locations.py` (dry run, `--apply`, `--chain`): **local
-  development only** (user decision 2026-11-24; Google's terms allow its
-  coordinates only on a Google map): strip or replace `geocode_source =
-  'google'` rows before a public deploy. One Places text search per store,
+- `google_store_locations.py` (dry run, `--apply`, `--chain`): run only
+  when asked, never scheduled. Its pins (`geocode_source = 'google'`) stay,
+  public site included (user decision 2026-11-25; Google's terms allow
+  Places coordinates only on a Google map, and the site uses
+  OpenFreeMap). One Places text search per store,
   cached in `data/cache/google_places/`; a result counts only when it is
   unambiguous (Kipper/Zito store number in the place name, street and
   number, a label word, or the only store in the area); one place claimed
@@ -1016,7 +1017,7 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   and Viola only branch names (towns now filled by `geocode_stores.py
   --towns`). Receipts find their store by address (`services/api`
   `matchStoreByAddress`), so these chains' receipts get a chain but no
-  store. Exact pins from Google cover 55 stores so far (local only, above);
+  store. Exact pins from Google cover 55 stores so far (above);
   the rest of Google's matches wait on its daily cap.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).

@@ -19,7 +19,7 @@
     "unavailable": "This brand isn't available.",
     "logoAlt": "{brand} logo",
     "ownBrand": "{chain}'s own brand",
-    "productCount": "{count, plural, one {# product} other {# products}}",
+    "productCount": "{count, plural, one {{count} product} other {{count} products}}",
     "website": "Website",
     "categories": "Categories",
     "filterLabel": "Filter by category",
@@ -40,7 +40,7 @@
   "ChainDepartment": {
     "unavailable": "This list isn't available.",
     "title": "{department} at <link>{chain}</link>",
-    "subtitle": "{count, plural, one {# product} other {# products}}. Promotions first, then where {chain} is under the average price, each with every chain's price.",
+    "subtitle": "{count, plural, one {{count} product} other {{count} products}}. Promotions first, then where {chain} is under the average price, each with every chain's price.",
     "label": "{department} at {chain}",
     "products": "Products"
   },
@@ -56,8 +56,8 @@
   },
   "ChainPage": {
     "unavailable": "This chain isn't available right now.",
-    "stores": "{count, plural, one {# store} other {# stores}}",
-    "storesInTowns": "{count, plural, one {# store} other {# stores}} in {towns, plural, one {# town} other {# towns}}",
+    "stores": "{count, plural, one {{count} store} other {{count} stores}}",
+    "storesInTowns": "{count, plural, one {{count} store} other {{count} stores}} in {towns, plural, one {{towns} town} other {{towns} towns}}",
     "website": "Website",
     "thisWeek": "This week at {chain}",
     "noHighlights": "Nothing stands out at {chain} today; its products and prices are below.",
@@ -158,7 +158,7 @@
     "follow": "Follow"
   },
   "Gallery": {
-    "label": "{alt}, {count, plural, one {# photo} other {# photos}}",
+    "label": "{alt}, {count, plural, one {{count} photo} other {{count} photos}}",
     "slide": "{n} of {count}",
     "previous": "Previous photo",
     "next": "Next photo",
@@ -176,16 +176,16 @@
     "cheapest": {
       "label": "Cheapest · {department}",
       "value": "{below}% below market",
-      "detail": "{compared, plural, one {# identical product} other {# identical products}}, {chains} chains compared"
+      "detail": "{compared, plural, one {{compared} identical product} other {{compared} identical products}}, {chains} chains compared"
     },
     "belowMarket": {
       "label": "Below market · {department}",
       "value": "{below}% under the average",
-      "detail": "{compared, plural, one {# identical product} other {# identical products}} compared"
+      "detail": "{compared, plural, one {{compared} identical product} other {{compared} identical products}} compared"
     },
     "mostPromos": {
       "label": "Most promotions · {department}",
-      "value": "{value, plural, one {# product} other {# products}} on offer",
+      "value": "{value, plural, one {{value} product} other {{value} products}} on offer",
       "detail": "more than any of the other {others} chains"
     },
     "topDiscount": {
@@ -195,48 +195,50 @@
     },
     "mostChoice": {
       "label": "Widest choice · {department}",
-      "value": "{value, plural, one {# product} other {# products}}",
+      "value": "{value, plural, one {{value} product} other {{value} products}}",
       "detail": "more than any of the other {others} chains"
     },
     "cheapestOn": {
       "label": "Lowest price · {department}",
-      "value": "{value, plural, one {# product} other {# products}}",
+      "value": "{value, plural, one {{value} product} other {{value} products}}",
       "detail": "cheaper here than at any other chain today"
     },
     "onlyHere": {
       "label": "Only here · {department}",
-      "value": "{value, plural, one {# product} other {# products}}",
+      "value": "{value, plural, one {{value} product} other {{value} products}}",
       "detail": "no other chain lists them today"
     },
     "range": {
       "label": "Range · {department}",
-      "value": "{value, plural, one {# product} other {# products}}",
+      "value": "{value, plural, one {{value} product} other {{value} products}}",
       "detail": "on its price list today"
     }
   },
   "Home": {
-    "pitch": "Photograph your fiscal receipts. See your real spending, your personal inflation rate, and promotions on the products you actually buy — not a stateless price-comparison site guessing on your behalf.",
-    "notify": "Notify me at launch",
-    "notifySubject": "Notify me when Сметка launches",
+    "pitch": "Every price on Сметка comes from the price lists the chains must publish each day. We collect them so you can see where your shopping costs less.",
     "features": {
-      "scan": {
-        "title": "Scan, don't type",
-        "body": "Point your camera at a fiscal receipt. The QR code and on-device OCR do the rest — nothing ever leaves your phone."
-      },
-      "spend": {
-        "title": "Your real spend",
-        "body": "See what you actually pay for groceries, by store and by category — not an estimate, your own receipts."
-      },
-      "inflation": {
-        "title": "Your personal inflation",
-        "body": "The same basket, priced now vs. 3, 6, or 12 months ago. One honest number, not a national average."
+      "compare": {
+        "title": "One product, every chain",
+        "body": "The same product side by side at every chain that sells it, cheapest first, with the market average."
       },
       "promotions": {
-        "title": "Promotions that matter",
-        "body": "A nudge when something you actually buy goes on sale at a store you actually use — nothing else."
+        "title": "Promotions worth it",
+        "body": "This week's deals from every chain, each shown at the chain where it's cheapest today."
+      },
+      "stores": {
+        "title": "Find the stores",
+        "body": "Each chain's stores on a map, filtered by town, next to what it sells and where it's below the market."
+      },
+      "daily": {
+        "title": "Updated every day",
+        "body": "From the chains' official daily price lists, required by law since April 2025. No guesses, no user reports."
       }
     },
-    "footer": "Receipt images never leave your device. No purchases sold, ever."
+    "appTitle": "Coming next: the app",
+    "appBody": "Photograph your fiscal receipts to see what you really spend, your personal inflation rate, and promotions on the products you actually buy.",
+    "notify": "Notify me when the app launches",
+    "notifySubject": "Notify me when the Сметка app launches",
+    "footer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts."
   },
   "Manufacturer": {
     "madeBy": "Made by",
