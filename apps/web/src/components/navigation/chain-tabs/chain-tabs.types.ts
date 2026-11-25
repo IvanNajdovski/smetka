@@ -25,4 +25,6 @@ export interface IChainTabsProps {
   onSelect: (index: number) => void;
   /** absent when autoplay is off (reduced motion) */
   progress?: IChainTabsProgress;
+  /** the tab list's accessible name; "Chains" when omitted */
+  label?: string;
 }

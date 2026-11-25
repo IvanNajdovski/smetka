@@ -32,12 +32,21 @@ const LANDING_DEALS_PAGE_SIZE = 12;
 
 // the deals, a page at a time ("Load more"): one department, or all of them
 // in turn
-export const useLandingDealsInfiniteQuery = ({ departmentId }: { departmentId?: string }) =>
+export const useLandingDealsInfiniteQuery = ({
+  departmentId,
+  q,
+  enabled = true,
+}: {
+  departmentId?: string;
+  q?: string;
+  enabled?: boolean;
+}) =>
   useInfiniteQuery({
-    queryKey: [...LANDING_DEALS_QUERY_KEY, 'page', departmentId ?? 'all'],
+    queryKey: [...LANDING_DEALS_QUERY_KEY, 'page', departmentId ?? 'all', q ?? ''],
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
-      landingService.getLandingDealsPage({ departmentId, page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
+      landingService.getLandingDealsPage({ departmentId, q, page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
     initialPageParam: 0,
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,
@@ -49,6 +58,7 @@ export const useLandingDealsInfiniteQuery = ({ departmentId }: { departmentId?: 
 // logged-in user's watchlist ("My products", an authenticated route)
 export const useLandingProductsInfiniteQuery = ({
   followed = false,
+  enabled = true,
   ...filter
 }: {
   departmentId?: string;
@@ -57,8 +67,10 @@ export const useLandingProductsInfiniteQuery = ({
   categoryId?: string;
   q?: string;
   followed?: boolean;
+  enabled?: boolean;
 }) =>
   useInfiniteQuery({
+    enabled,
     queryKey: [
       followed ? 'watchlist' : 'landing',
       'products',
@@ -80,9 +92,10 @@ export const useLandingProductsInfiniteQuery = ({
 
 // the brand and product pages; the API caches the brand page for 10 minutes
 // the brand and product pages; the server renders them with `initialData`
-export const useBrandPageQuery = (id: string, initialData?: IBrandPage) =>
+export const useBrandPageQuery = (id: string, initialData?: IBrandPage, enabled = true) =>
   useQuery({
     queryKey: ['landing', 'brand', id],
+    enabled,
     queryFn: () => landingService.getBrandPage(id),
     initialData,
     staleTime: 10 * 60 * 1000,

@@ -45,6 +45,7 @@ import {
   compareProduct,
   dealChainFirst,
   interleaveDeals,
+  matchesSearch,
   pickHighlights,
   posnoOf,
   productsKey,
@@ -173,9 +174,10 @@ export class LandingService implements OnApplicationBootstrap {
   /** one page of deals: every department in turn ("All"), or one */
   async dealsPage(query: TLandingDealsQuery): Promise<ILandingDealsPage> {
     const lists = await this.dealLists();
-    const deals = query.departmentId
+    const inDepartment = query.departmentId
       ? (lists.departments.find((d) => d.id === query.departmentId)?.deals ?? [])
       : lists.all;
+    const deals = query.q ? inDepartment.filter((d) => matchesSearch(query.q!, [d.name, d.nameEn])) : inDepartment;
     const start = query.page * query.pageSize;
     return {
       day: lists.day,

@@ -16,6 +16,7 @@ import {
   productsFor,
   productsKey,
   toOffer,
+  matchesSearch,
 } from './landing.helpers.js';
 import type { IDepartmentProducts, IDepartmentStatRow } from './landing.helpers.js';
 
@@ -368,5 +369,18 @@ describe('storeCities', () => {
       { city: 'Тетово', count: 2 },
       { city: 'Битола', count: 1 },
     ]);
+  });
+});
+
+describe('matchesSearch', () => {
+  it.each([
+    ['млеко', ['Млеко Свежо 1л', undefined], true],
+    ['mleko', ['Млеко Свежо 1л', undefined], true],
+    ['milk', ['Млеко Свежо 1л', 'Fresh Milk 1L'], true],
+    ['млеко свежо', ['Свежо Млеко 1л', undefined], true],
+    ['млеко јогурт', ['Млеко Свежо 1л', undefined], false],
+    ['кафе', ['Чај Камилица', 'Chamomile Tea'], false],
+  ] as const)('%s in %j → %s', (q, names, expected) => {
+    expect(matchesSearch(q, [...names])).toBe(expected);
   });
 });

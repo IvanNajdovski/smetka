@@ -73,8 +73,8 @@
     "empty": "Sot nuk ka çmime për produktet te {chain}."
   },
   "ChainTabs": {
-    "scrollLeft": "Lëviz zinxhirët majtas",
-    "scrollRight": "Lëviz zinxhirët djathtas",
+    "scrollLeft": "Lëviz majtas",
+    "scrollRight": "Lëviz djathtas",
     "label": "Zinxhirët"
   },
   "Common": {
@@ -91,14 +91,27 @@
   },
   "Deals": {
     "all": "Të gjitha",
-    "title": "Aksionet e kësaj jave",
-    "subtitle": "Aksione në të gjithë zinxhirët, secili te zinxhiri ku është më i lirë.",
+    "title": "Çmimet e sotme",
     "filterLabel": "Filtro aksionet sipas repartit",
-    "compareAll": "Krahaso të gjitha produktet",
-    "compareDepartment": "Krahaso: {department}",
-    "compareSubtitle": "Gjithçka tjetër në listat e zinxhirëve sot: fillimisht aksionet e tjera, pastaj çdo produkt tjetër, me çmimin në çdo zinxhir.",
     "everyProduct": "Çdo produkt",
-    "allInDepartment": "{department}: të gjitha"
+    "allInDepartment": "{department}: të gjitha",
+    "subtitle": {
+      "promotions": "Aksione në të gjithë zinxhirët, secili te zinxhiri ku është më i lirë.",
+      "all": "Çdo produkt në listat e zinxhirëve sot, fillimisht aksionet, me çmimin në çdo zinxhir."
+    },
+    "tabs": {
+      "promotions": "Aksione",
+      "all": "Të gjitha produktet"
+    },
+    "tabsLabel": "Shfaq",
+    "searchLabel": "Kërko produkte",
+    "searchPlaceholder": "Kërko, p.sh. млеко ose mleko",
+    "noMatch": "Asgjë nuk përputhet me “{q}”.",
+    "empty": {
+      "promotions": "Sot nuk ka aksione këtu.",
+      "all": "Sot nuk ka asgjë për të krahasuar këtu."
+    },
+    "dealsIn": "Aksione: {department}"
   },
   "Diet": {
     "label": "Të dhëna dietike",
@@ -291,5 +304,14 @@
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
     "cheapest": "Më i liri"
+  },
+  "BrandSpotlight": {
+    "title": "Markat kryesore",
+    "subtitle": "Zgjidhni një markë për të parë produktet e saj dhe çmimin në çdo zinxhir.",
+    "pickerLabel": "Markat",
+    "by": "nga {maker}",
+    "searchLabel": "Kërko produktet e {brand}",
+    "searchPlaceholder": "Kërko {brand}",
+    "unavailable": "Kjo markë nuk është e disponueshme tani."
   }
 }

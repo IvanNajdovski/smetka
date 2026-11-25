@@ -30,7 +30,8 @@ kind-by-kind to what each app actually ends up needing):
 - `components/buttons/` — buttons (web `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
-  form-building-block atoms
+  form-building-block atoms (web `search-input`: a search box with a
+  magnifier; the caller debounces)
 - `components/layouts/` — shells and structural/decorative wrappers that
   compose other components (web `admin-data-list`: every admin data
   section's search, filter chips, rows and pages; `merge-bar`: the bar under
@@ -47,7 +48,7 @@ kind-by-kind to what each app actually ends up needing):
   `silver-review-card` (To review > No brand)), and the home page's
   display tiles (`product-card`: photos, follow heart, name, prices;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
-  product pages).
+  product pages; `brand-summary-card`: the home brand section's brand).
 - `components/carousels/` — Embla carousels used inside other components
   (web `image-gallery`: a card's photos, dots and hover arrows; a single
   photo renders without Embla; photos sit on the light `photo` plate, see
@@ -68,9 +69,12 @@ kind-by-kind to what each app actually ends up needing):
   the admin data sections' `<x>-admin-list`s, shown on their pages and,
   with a fixed filter, on To review),
   or a row of display tiles with its own small state (web
-  `highlight-product-list`: a hero highlight's products on an Embla row with
-  arrows; `flyer-list`; `compare-product-list`: the compare list's cards,
-  with a debounced name search, a page at a time with "Load more";
+  `highlight-product-list`: products on an Embla row with arrows (a hero
+  highlight's; `showOffers` and `onEndReached` for the brand section);
+  `flyer-list`; `product-grid`: product cards with "Showing x of y" and
+  "Load more", the caller owning the query; `compare-product-list`: a
+  debounced name search over `product-grid`; `brand-product-row`: a
+  brand's search, category chips and products row;
   `brand-ribbon`: brand logos on a CSS marquee (`animate-marquee` in
   `globals.css`), not Embla: it isn't swiped; `band` is the tilted dark band
   (all brands, `layouts/brands-section`), `inline` flat chips with faded
@@ -82,7 +86,8 @@ kind-by-kind to what each app actually ends up needing):
 - `components/navigation/` — moving between pages of a list (web
   `pagination`: "Showing 31–60 of 412", Previous / numbers / Next; takes a
   zero-based page, the page size and the API's `total`), and switching
-  between views (web `chain-tabs`: the home hero's picker under the slider, every chain as a
+  between views (web `chain-tabs`: the home hero's picker under the slider (and, with
+  `label`, the brand section's), every chain as a
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile carrying the autoplay countdown bar
   (`tab-progress` keyframes in `globals.css`)), and account actions

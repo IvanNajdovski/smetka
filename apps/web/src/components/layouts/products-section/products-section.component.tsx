@@ -1,0 +1,134 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
+
+import {
+  useLandingDealsInfiniteQuery,
+  useLandingDealsQuery,
+  useLandingProductsInfiniteQuery,
+} from '@/api/queries/landing/landing.queries';
+import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+
+import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
+import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
+import { FilterChip, Skeleton } from '@smetka/ui';
+
+import { ALL_FILTER_ID, PRODUCTS_TABS, ProductsTabEnum } from './products-section.constants';
+
+// the home page's products: two tabs over one grid. "Promotions" is this
+// week's deals, each at the chain where it's cheapest; "All products" is
+// every comparable product (promotions first). The department chips and
+// the name search (either script) stay when switching tabs; only the
+// visible tab's list is fetched.
+export const ProductsSection = () => {
+  const t = useTranslations('Deals');
+  const localName = useLocalName();
+  const [tab, setTab] = useState(ProductsTabEnum.Promotions);
+  const [filterId, setFilterId] = useState(ALL_FILTER_ID);
+  const [search, setSearch] = useState('');
+  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
+  const { data, isLoading } = useLandingDealsQuery();
+
+  const departmentId = filterId === ALL_FILTER_ID ? undefined : filterId;
+  const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
+  const dealsQuery = useLandingDealsInfiniteQuery({ departmentId, q, enabled: tab === ProductsTabEnum.Promotions });
+  const allQuery = useLandingProductsInfiniteQuery({ departmentId, q, enabled: tab === ProductsTabEnum.All });
+  const active = tab === ProductsTabEnum.Promotions ? dealsQuery : allQuery;
+
+  const departments = useMemo(() => data?.departments ?? [], [data]);
+  const products = useMemo(() => active.data?.pages.flatMap((p) => p.items) ?? [], [active.data]);
+  const filters = [
+    { id: ALL_FILTER_ID, label: t('all') },
+    ...departments.map((d) => ({ id: d.id, label: localName({ mk: d.name, en: d.nameEn, sq: d.nameSq }) })),
+  ];
+  const filterLabel = filters.find((f) => f.id === filterId)?.label ?? t('all');
+  const gridLabel =
+    tab === ProductsTabEnum.Promotions
+      ? departmentId
+        ? t('dealsIn', { department: filterLabel })
+        : t('tabs.promotions')
+      : departmentId
+        ? t('allInDepartment', { department: filterLabel })
+        : t('everyProduct');
+
+  if (isLoading) {
+    return (
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <Skeleton className="h-8 w-64" />
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-96 rounded-card" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="products-heading" className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 id="products-heading" className="text-2xl font-semibold tracking-tight">
+            {t('title')}
+          </h2>
+          <p className="mt-1 text-sm text-slate">{t(`subtitle.${tab}`)}</p>
+        </div>
+        <div role="tablist" aria-label={t('tabsLabel')} className="flex shrink-0 rounded-control border border-line bg-surface p-0.5">
+          {PRODUCTS_TABS.map((key) => {
+            const selected = key === tab;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls="products-panel"
+                onClick={() => setTab(key)}
+                className={`rounded-control px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                  selected ? 'bg-ink text-paper' : 'text-ink-2 hover:text-foreground'
+                }`}
+              >
+                {t(`tabs.${key}`)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-4">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          label={t('searchLabel')}
+          placeholder={t('searchPlaceholder')}
+          className="max-w-md"
+        />
+        {departments.length ? (
+          <div role="group" aria-label={t('filterLabel')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
+            {filters.map((f) => (
+              <FilterChip key={f.id} label={f.label} checked={f.id === filterId} onChange={() => setFilterId(f.id)} />
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div id="products-panel" role="tabpanel" aria-labelledby="products-heading" className="mt-6">
+        <ProductGrid
+          products={products}
+          label={gridLabel}
+          isLoading={active.isPending}
+          isError={active.isError}
+          isStale={active.isPlaceholderData}
+          total={active.data?.pages[0]?.total ?? 0}
+          hasNextPage={active.hasNextPage}
+          isFetchingNextPage={active.isFetchingNextPage}
+          onLoadMore={() => active.fetchNextPage()}
+          emptyText={q ? t('noMatch', { q }) : t(`empty.${tab}`)}
+        />
+      </div>
+    </section>
+  );
+};
