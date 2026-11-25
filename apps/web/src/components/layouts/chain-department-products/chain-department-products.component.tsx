@@ -1,6 +1,9 @@
 'use client';
 
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
@@ -17,43 +20,54 @@ import type { IChainDepartmentProductsProps } from './chain-department-products.
 // the rest, each card with every chain's price
 export const ChainDepartmentProducts = ({ chainSlug, departmentId }: IChainDepartmentProductsProps) => {
   // the same query the list below runs (react-query shares it): the heading comes from its first page
+  const t = useTranslations('ChainDepartment');
+  const tc = useTranslations('ChainHero');
+  const tp = useTranslations('ProductPage');
+  const localName = useLocalName();
   const { data, isLoading, isError } = useLandingProductsInfiniteQuery({ departmentId, chain: chainSlug });
 
   const first = data?.pages[0];
+  const department = first?.department
+    ? localName({ mk: first.department.name, en: first.department.nameEn, sq: first.department.nameSq })
+    : undefined;
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
         <ArrowLeftIcon aria-hidden className="size-4" />
-        Home
+        {tp('home')}
       </Link>
 
       {isLoading ? (
         <Skeleton className="mt-4 mb-8 h-14 w-96 max-w-full" />
       ) : isError || !first?.chain || !first.department ? (
-        <p className="mt-6 text-slate">This list isn&apos;t available.</p>
+        <p className="mt-6 text-slate">{t('unavailable')}</p>
       ) : (
         <div className="mt-4 mb-8 flex items-center gap-4">
           {first.chain.logoUrl ? (
-            <Link href={`/chains/${first.chain.slug}`} aria-label={`${first.chain.name}: stores and offers`} className="shrink-0 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+            <Link href={`/chains/${first.chain.slug}`} aria-label={tc('chainLink', { chain: first.chain.name })} className="shrink-0 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
               {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
               <img
                 src={resolveAssetUrl(first.chain.logoUrl)}
-                alt={`${first.chain.name} logo`}
+                alt={tc('logoAlt', { chain: first.chain.name })}
                 className={`size-14 rounded-card border border-line object-contain p-1.5 transition-colors hover:border-teal ${logoPlateClass(first.chain.logoOnDark)}`}
               />
             </Link>
           ) : null}
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {first.department.nameEn} at{' '}
-              <Link href={`/chains/${first.chain.slug}`} className="hover:text-teal">
-                {first.chain.name}
-              </Link>
+              {t.rich('title', {
+                department: department ?? '',
+                chain: first.chain.name,
+                link: (chunks) => (
+                  <Link href={`/chains/${first.chain?.slug}`} className="hover:text-teal">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </h1>
             <p className="mt-1 text-sm text-slate">
-              {first.total} products. Promotions first, then where {first.chain.name} is under the average price,
-              each with every chain&apos;s price.
+              {t('subtitle', { count: first.total, chain: first.chain.name })}
             </p>
           </div>
         </div>
@@ -63,7 +77,7 @@ export const ChainDepartmentProducts = ({ chainSlug, departmentId }: IChainDepar
         <CompareProductList
           departmentId={departmentId}
           chain={chainSlug}
-          label={first?.department ? `${first.department.nameEn} at ${first.chain?.name ?? chainSlug}` : 'Products'}
+          label={department ? t('label', { department, chain: first?.chain?.name ?? chainSlug }) : t('products')}
         />
       )}
     </section>

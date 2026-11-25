@@ -89,6 +89,7 @@ interface IDealDepartment {
   id: string;
   name: string;
   nameEn: string;
+  nameSq?: string;
   deals: TLandingDeal[];
 }
 /** a cache that hands out the last value while it rebuilds, so only the
@@ -211,11 +212,12 @@ export class LandingService implements OnApplicationBootstrap {
     const { page, pageSize } = query;
     let department: ILandingProductsPage['department'];
     if (query.departmentId) {
-      const [row] = await this.db.execute<{ id: string; name: string; name_en: string }>(
-        sql`select id, name, name_en from categories where id = ${query.departmentId}::uuid and parent_id is null`,
+      const [row] = await this.db.execute<{ id: string; name: string; name_en: string; name_sq: string | null }>(
+        sql`select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq
+            from categories c where c.id = ${query.departmentId}::uuid and c.parent_id is null`,
       );
       if (!row) throw new NotFoundException('Department not found');
-      department = { id: row.id, name: row.name, nameEn: row.name_en };
+      department = { id: row.id, name: row.name, nameEn: row.name_en, nameSq: row.name_sq ?? undefined };
     }
     let chain: ILandingChainRef | undefined;
     if (query.chain) {
@@ -406,6 +408,7 @@ export class LandingService implements OnApplicationBootstrap {
       dept: string;
       dept_name: string;
       dept_name_en: string;
+      dept_name_sq: string | null;
       gid: string;
       name: string;
       name_en: string | null;
@@ -451,7 +454,8 @@ export class LandingService implements OnApplicationBootstrap {
       ranked as (
         select best.*, row_number() over (partition by dept order by n desc, 1 - price / regular desc) as rn
         from best)
-      select ranked.dept, d.name as dept_name, d.name_en as dept_name_en, ranked.gid,
+      select ranked.dept, d.name as dept_name, d.name_en as dept_name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as dept_name_sq, ranked.gid,
              g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
              ranked.price, ranked.regular, ranked.n,
              ch.id as chain_id, ch.slug as chain_slug, ch.name as chain_name, ch.logo_url as chain_logo
@@ -518,7 +522,13 @@ export class LandingService implements OnApplicationBootstrap {
 
     const byDept = new Map<string, IDealDepartment>();
     for (const r of rows) {
-      const dept = byDept.get(r.dept) ?? { id: r.dept, name: r.dept_name, nameEn: r.dept_name_en, deals: [] };
+      const dept = byDept.get(r.dept) ?? {
+        id: r.dept,
+        name: r.dept_name,
+        nameEn: r.dept_name_en,
+        nameSq: r.dept_name_sq ?? undefined,
+        deals: [],
+      };
       byDept.set(r.dept, dept);
       const price = Number(r.price);
       const regularPrice = Number(r.regular);
@@ -642,12 +652,14 @@ export class LandingService implements OnApplicationBootstrap {
           department_id: string;
           name: string;
           name_en: string;
+          name_sq: string | null;
           products: number;
           promos: number;
           products_compared: number;
           price_index: string | null;
         }>(sql`
-          select s.chain_id, s.department_id, d.name, d.name_en, s.products, s.promos,
+          select s.chain_id, s.department_id, d.name, d.name_en,
+                 (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq, s.products, s.promos,
                  s.products_compared, s.price_index
           from chain_department_stats s
           join chains ch on ch.id = s.chain_id and ch.enabled
@@ -666,6 +678,7 @@ export class LandingService implements OnApplicationBootstrap {
           departmentId: r.department_id,
           departmentName: r.name,
           departmentNameEn: r.name_en,
+          departmentNameSq: r.name_sq ?? undefined,
           products: Number(r.products),
           promos: Number(r.promos),
           productsCompared: Number(r.products_compared),
@@ -949,8 +962,14 @@ export class LandingService implements OnApplicationBootstrap {
     if (cached && Date.now() - cached.at < HERO_CACHE_MS) return cached.value;
     const brand = await this.loadCatalogBrand(id);
     if (!brand) throw new NotFoundException('Brand not found');
-    const categories = await this.db.execute<{ id: string; name: string; name_en: string | null; n: number }>(sql`
-      select c.id, c.name, c.name_en, count(*)::int as n
+    const categories = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      name_sq: string | null;
+      n: number;
+    }>(sql`
+      select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq, count(*)::int as n
       from gold_products g join categories c on c.id = g.category_id
       where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null
       group by 1, 2, 3 order by n desc, c.name`);
@@ -974,7 +993,13 @@ export class LandingService implements OnApplicationBootstrap {
       limit 30`);
     const value: IBrandPage = {
       brand,
-      categories: categories.map((c) => ({ id: c.id, name: c.name, nameEn: c.name_en ?? undefined, productCount: Number(c.n) })),
+      categories: categories.map((c) => ({
+        id: c.id,
+        name: c.name,
+        nameEn: c.name_en ?? undefined,
+        nameSq: c.name_sq ?? undefined,
+        productCount: Number(c.n),
+      })),
       productCount: categories.reduce((sum, c) => sum + Number(c.n), 0),
       similarBrands: similar.map((b) => ({ id: b.id, name: b.name, nameEn: b.name_en ?? undefined, logoUrl: b.logo_url ?? undefined })),
     };
@@ -997,14 +1022,18 @@ export class LandingService implements OnApplicationBootstrap {
       cat_id: string | null;
       cat_name: string | null;
       cat_name_en: string | null;
+      cat_name_sq: string | null;
       dep_id: string | null;
       dep_name: string | null;
       dep_name_en: string | null;
+      dep_name_sq: string | null;
     }>(sql`
       select g.id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url, g.brand_id,
              g.size_value, g.size_unit, g.package_size,
              c.id as cat_id, c.name as cat_name, c.name_en as cat_name_en,
-             d.id as dep_id, d.name as dep_name, d.name_en as dep_name_en
+             (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as cat_name_sq,
+             d.id as dep_id, d.name as dep_name, d.name_en as dep_name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as dep_name_sq
       from gold_products g
       left join categories c on c.id = g.category_id
       left join categories d on d.id = coalesce(c.parent_id, c.id)
@@ -1050,8 +1079,8 @@ export class LandingService implements OnApplicationBootstrap {
       nameEn: g.name_en ?? undefined,
       imageUrls: images.get(id)?.length ? images.get(id)! : [g.image_url],
       sizeLabel: sizeLabelOf(g.size_value === null ? null : Number(g.size_value), g.size_unit, g.package_size),
-      category: g.cat_id ? { id: g.cat_id, name: g.cat_name!, nameEn: g.cat_name_en ?? undefined } : undefined,
-      department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined } : undefined,
+      category: g.cat_id ? { id: g.cat_id, name: g.cat_name!, nameEn: g.cat_name_en ?? undefined, nameSq: g.cat_name_sq ?? undefined } : undefined,
+      department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined, nameSq: g.dep_name_sq ?? undefined } : undefined,
       brand,
       day: priced.day,
       offers: item?.offers ?? [],
@@ -1108,6 +1137,10 @@ export class LandingService implements OnApplicationBootstrap {
       select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.image_url, b.website_url, b.description,
              m.id as m_id, m.name as m_name, m.name_en as m_name_en, m.country as m_country,
              m.logo_url as m_logo_url, m.website_url as m_website_url, m.description as m_description,
+             (select t.description from brand_translations t where t.brand_id = b.id and t.locale = 'mk') as description_mk,
+             (select t.description from brand_translations t where t.brand_id = b.id and t.locale = 'sq') as description_sq,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'mk') as m_description_mk,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as m_description_sq,
              ch.id as ch_id, ch.slug as ch_slug, ch.name as ch_name, ch.logo_url as ch_logo_url
       from brands b
       left join manufacturers m on m.id = b.manufacturer_id
@@ -1123,6 +1156,8 @@ export class LandingService implements OnApplicationBootstrap {
       imageUrl: opt(b.image_url),
       websiteUrl: opt(b.website_url),
       description: opt(b.description),
+      descriptionMk: opt(b.description_mk),
+      descriptionSq: opt(b.description_sq),
       manufacturer: b.m_id
         ? {
             id: b.m_id,
@@ -1132,6 +1167,8 @@ export class LandingService implements OnApplicationBootstrap {
             logoUrl: opt(b.m_logo_url),
             websiteUrl: opt(b.m_website_url),
             description: opt(b.m_description),
+            descriptionMk: opt(b.m_description_mk),
+            descriptionSq: opt(b.m_description_sq),
           }
         : undefined,
       privateLabelChain: b.ch_id

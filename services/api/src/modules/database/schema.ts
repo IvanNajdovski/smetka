@@ -24,6 +24,7 @@ import {
   BarcodeSourceEnum,
   BrandMatchStatusEnum,
   CategoryReviewProductTableEnum,
+  LocaleEnum,
   MergeCandidateSourceEnum,
   MergeCandidateStatusEnum,
   ProductAliasSourceEnum,
@@ -81,6 +82,10 @@ export const brandMatchStatusEnum = pgEnum(
 );
 // silverProducts.saleType — see SaleTypeEnum's own comment; orthogonal to
 // categoryId, not a replacement for it.
+export const localeEnum = pgEnum(
+  'locale',
+  Object.values(LocaleEnum) as [LocaleEnum, ...LocaleEnum[]],
+);
 export const saleTypeEnum = pgEnum(
   'sale_type',
   Object.values(SaleTypeEnum) as [SaleTypeEnum, ...SaleTypeEnum[]],
@@ -370,6 +375,67 @@ export const brands = pgTable('brands', {
 // alone is the unique lookup key here (not scoped per chain) since the
 // same brand spelling means the same brand regardless of which chain
 // produced it.
+// Display text per locale for brands, manufacturers, chains (migration 0066)
+// and categories (0067; categories.name is mk, name_en is en). The base columns stay the source for matching and for what they
+// already hold: brands.canonical_name (mk), canonical_name_en (en) and
+// description (en); manufacturers.name / name_en / description; chains.name.
+// A row here overrides or adds a locale; resolve with LOCALE_FALLBACK
+// (requested locale, then en, then mk). A null field falls back, it never
+// means "empty". Never change canonical_name to translate it.
+const translationColumns = {
+  locale: localeEnum('locale').notNull(),
+  name: varchar('name', { length: 160 }),
+  description: text('description'),
+  ...actorProvenance,
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+};
+
+export const brandTranslations = pgTable(
+  'brand_translations',
+  {
+    brandId: uuid('brand_id')
+      .notNull()
+      .references(() => brands.id, { onDelete: 'cascade' }),
+    ...translationColumns,
+  },
+  (table) => [primaryKey({ columns: [table.brandId, table.locale] })],
+);
+
+export const manufacturerTranslations = pgTable(
+  'manufacturer_translations',
+  {
+    manufacturerId: uuid('manufacturer_id')
+      .notNull()
+      .references(() => manufacturers.id, { onDelete: 'cascade' }),
+    ...translationColumns,
+  },
+  (table) => [primaryKey({ columns: [table.manufacturerId, table.locale] })],
+);
+
+export const chainTranslations = pgTable(
+  'chain_translations',
+  {
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id, { onDelete: 'cascade' }),
+    ...translationColumns,
+  },
+  (table) => [primaryKey({ columns: [table.chainId, table.locale] })],
+);
+
+export const categoryTranslations = pgTable(
+  'category_translations',
+  {
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => categories.id, { onDelete: 'cascade' }),
+    ...translationColumns,
+  },
+  (table) => [primaryKey({ columns: [table.categoryId, table.locale] })],
+);
+
 export const brandAliases = pgTable(
   'brand_aliases',
   {

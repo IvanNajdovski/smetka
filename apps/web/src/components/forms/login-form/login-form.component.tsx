@@ -2,7 +2,7 @@
 
 import { ApiError } from '@smetka/api-client';
 import { loginSchema } from '@smetka/validation';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useState, type FormEvent } from 'react';
 
 import { useAuth } from '@/context/auth/useAuth.hook';

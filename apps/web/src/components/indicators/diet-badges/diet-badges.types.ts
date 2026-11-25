@@ -7,10 +7,9 @@ export interface IDietBadgesProps {
 export type TDietTone = 'good' | 'warn' | 'neutral';
 
 export interface IDietBadge {
-  key: string;
-  label: string;
-  /** the longer explanation, as the badge's title */
-  hint: string;
+  /** the Diet namespace key: `<key>.label`, and `<key>.hint` for the title */
+  key: 'posno' | 'posnoFishOil' | 'vegan' | 'vegetarian' | 'halal' | 'kosher' | 'pork' | 'alcohol' | 'nova' | 'nutri';
+  values?: Record<string, string | number>;
   tone: TDietTone;
   icon: 'leaf' | 'badge' | 'warn' | 'process' | 'score';
 }

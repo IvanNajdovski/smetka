@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import type { GeoJSONSource, Map as TMaplibreMap, Popup as TMaplibrePopup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -19,6 +20,7 @@ const token = (name: string) => getComputedStyle(document.documentElement).getPr
 // flies there and opens the store's popup. maplibre-gl is ESM and needs
 // the browser, so it's imported inside the effect.
 export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
+  const t = useTranslations('ChainPage');
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<TMaplibreMap | null>(null);
   const popupRef = useRef<TMaplibrePopup | null>(null);
@@ -143,7 +145,7 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
       title.className = 'font-semibold';
       title.textContent = store.name;
       box.append(title);
-      for (const line of [store.address, store.city, store.approximate ? 'Approximate location' : undefined]) {
+      for (const line of [store.address, store.city, store.approximate ? t('approximate') : undefined]) {
         if (!line) continue;
         const p = document.createElement('p');
         p.textContent = line;

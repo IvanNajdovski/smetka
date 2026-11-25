@@ -1,0 +1,497 @@
+{"entity": "category", "id": "1fa585bb-bad7-4ab5-ad4f-1c473baed284", "locale": "sq", "name": "Pije alkoolike"}
+{"entity": "category", "id": "da0ef91c-4a57-4499-bfd7-2ab210dddd02", "locale": "sq", "name": "Produkte për automjete dhe biçikleta"}
+{"entity": "category", "id": "8aa56dc6-0a1d-4b6c-92c4-fdb8a59462df", "locale": "sq", "name": "Produkte për bebe"}
+{"entity": "category", "id": "6f0f988a-8c85-47f8-ac27-da9cf8756b71", "locale": "sq", "name": "Pije"}
+{"entity": "category", "id": "af9247c7-0e2e-4518-affd-6d3ffe55edc3", "locale": "sq", "name": "Bukë dhe produkte furre"}
+{"entity": "category", "id": "aa5e9e3f-f475-4602-bfca-169f2ba96827", "locale": "sq", "name": "Veshje dhe këpucë"}
+{"entity": "category", "id": "38e54bc4-6472-4401-9940-9b7a5ea1b686", "locale": "sq", "name": "Kafe dhe çaj"}
+{"entity": "category", "id": "fdd7b85d-e9b2-4250-8dd7-5af8ca6e9203", "locale": "sq", "name": "Produkte qumështi"}
+{"entity": "category", "id": "14e32ab7-e498-41ab-9c17-1a5054307498", "locale": "sq", "name": "Elektronikë dhe pajisje"}
+{"entity": "category", "id": "fd883f5a-4c73-4cf3-967b-d0a0cca75c55", "locale": "sq", "name": "Peshk dhe fruta deti"}
+{"entity": "category", "id": "6931b6fd-0cbb-47ed-af95-a5f505a74ee2", "locale": "sq", "name": "Ushqim i ngrirë dhe i konservuar"}
+{"entity": "category", "id": "ce66537a-ed5a-4b12-8738-456237b8ef51", "locale": "sq", "name": "Fruta dhe perime"}
+{"entity": "category", "id": "1584157e-5fc5-4521-b748-b7492ee248df", "locale": "sq", "name": "Mobilje dhe dekor për shtëpinë"}
+{"entity": "category", "id": "af6f9089-9a02-4c78-9e27-5d2fe587fcd9", "locale": "sq", "name": "Shëndet"}
+{"entity": "category", "id": "d4b5539e-261a-4328-81fb-d7060da860ed", "locale": "sq", "name": "Shtëpia dhe pastrimi"}
+{"entity": "category", "id": "b3ea6ecd-73b2-48c7-8926-ad63778046d4", "locale": "sq", "name": "Kuzhinë dhe oborr"}
+{"entity": "category", "id": "d0450d53-60f1-4615-b147-90afc2c3ba78", "locale": "sq", "name": "Mish"}
+{"entity": "category", "id": "334c14f6-a3f6-4c1e-be64-f9154da59b0b", "locale": "sq", "name": "Pajisje zyre dhe shkollore"}
+{"entity": "category", "id": "82c3c54d-b578-4e2c-ada7-49fe9cfc18b7", "locale": "sq", "name": "Të tjera"}
+{"entity": "category", "id": "7454c9d9-f06c-40fc-b398-33273785e65b", "locale": "sq", "name": "Kujdes personal dhe kozmetikë"}
+{"entity": "category", "id": "f61066ac-e8b3-4f02-8ffe-2b79e70f4501", "locale": "sq", "name": "Produkte për kafshë shtëpiake"}
+{"entity": "category", "id": "6719188a-d4a8-46c3-b251-d393c4e60dfa", "locale": "sq", "name": "Snacks"}
+{"entity": "category", "id": "8c045bad-a5da-4ae8-8d91-e4e963f64158", "locale": "sq", "name": "Erëza dhe shtesa"}
+{"entity": "category", "id": "e915e30b-b636-4ff3-872d-80192a18a993", "locale": "sq", "name": "Ëmbëlsira dhe deserte"}
+{"entity": "category", "id": "60c551b2-0465-478d-9627-e9db1e83b199", "locale": "sq", "name": "Duhan dhe produkte duhani"}
+{"entity": "category", "id": "aef9ffa9-7233-4898-90b4-9c486b6eafd5", "locale": "sq", "name": "Lodra"}
+{"entity": "category", "id": "b5d1754b-5e97-4a81-b304-42359f4260d6", "locale": "sq", "name": "Aperitivë dhe likere të hidhura"}
+{"entity": "category", "id": "7d92aa37-3d79-413b-a86d-87d721477a2a", "locale": "sq", "name": "Birrë"}
+{"entity": "category", "id": "e74173d1-2e65-40ce-befc-bb1ffdc0c357", "locale": "sq", "name": "Brendi"}
+{"entity": "category", "id": "4eb180f3-1ce5-47c5-815a-d83f792132d7", "locale": "sq", "name": "Sidër"}
+{"entity": "category", "id": "dc77ca34-b8f4-4e30-b8ee-98af1700000a", "locale": "sq", "name": "Kokteje"}
+{"entity": "category", "id": "df814ba3-4eb5-4844-bc11-52e4dd0231f0", "locale": "sq", "name": "Xhin"}
+{"entity": "category", "id": "28d8a25d-5a45-4c0c-a62c-81d836ed6352", "locale": "sq", "name": "Liker"}
+{"entity": "category", "id": "2456b2a5-4463-445f-9c42-1823c00d8c9c", "locale": "sq", "name": "Uzo dhe mastikë"}
+{"entity": "category", "id": "1e53b32e-329c-4b71-8d1d-da91a1c95627", "locale": "sq", "name": "Raki"}
+{"entity": "category", "id": "26d0b45f-d49a-4254-90c9-1fe0879f15c2", "locale": "sq", "name": "Verë e kuqe"}
+{"entity": "category", "id": "8c5239f6-5afe-4367-8800-f3fb944ace17", "locale": "sq", "name": "Verë rozë"}
+{"entity": "category", "id": "fb27d627-b1c5-45b4-bd8e-31008e15b334", "locale": "sq", "name": "Rum"}
+{"entity": "category", "id": "e937ffba-60c8-48f1-a814-893636213d12", "locale": "sq", "name": "Verë e gazuar dhe shampanjë"}
+{"entity": "category", "id": "5562ea0e-b459-4f90-989d-9164fa9cd0fc", "locale": "sq", "name": "Tekila"}
+{"entity": "category", "id": "383438bb-e401-49ac-9243-6b25e18da717", "locale": "sq", "name": "Vodka"}
+{"entity": "category", "id": "462e20ed-b25f-4025-b53d-b0234ef52f5e", "locale": "sq", "name": "Uiski"}
+{"entity": "category", "id": "4160fe76-ef47-4452-baf1-99d3b9beb08d", "locale": "sq", "name": "Verë e bardhë"}
+{"entity": "category", "id": "41102165-35c3-4741-815c-723f0cf44c4a", "locale": "sq", "name": "Verë"}
+{"entity": "category", "id": "2d747ad3-62ce-462b-979c-fe6f7eec4834", "locale": "sq", "name": "Biçikleta dhe aksesorë"}
+{"entity": "category", "id": "6f038e64-b16f-4b68-82ad-98a2830cd905", "locale": "sq", "name": "Pajisje për automjete"}
+{"entity": "category", "id": "4a27616f-b979-4f20-9272-d441b01d0571", "locale": "sq", "name": "Freskues për automjete"}
+{"entity": "category", "id": "0ea39bb7-d145-4981-b7e2-49eb86fbbc78", "locale": "sq", "name": "Aksesorë për motorin"}
+{"entity": "category", "id": "8f8ee9d2-7d8b-4e3c-b058-28c6f6e2eca0", "locale": "sq", "name": "Lëngje dhe vajra"}
+{"entity": "category", "id": "e8a775f8-7346-4cbe-96a3-5a3a532621fb", "locale": "sq", "name": "Brendësia dhe mbulesa"}
+{"entity": "category", "id": "9f0847de-3ceb-46e2-b64d-b0e5d114a39e", "locale": "sq", "name": "Pelena për bebe"}
+{"entity": "category", "id": "f45ade20-db9e-4f96-bca7-48f37017123f", "locale": "sq", "name": "Ushqim për bebe"}
+{"entity": "category", "id": "e6405238-18ec-4017-b7bc-326bb4ee27d3", "locale": "sq", "name": "Lodra për bebe"}
+{"entity": "category", "id": "48cea00f-38c3-4f87-b6ee-7c9b3427d36e", "locale": "sq", "name": "Banjë për bebe"}
+{"entity": "category", "id": "5d588c70-b385-47d4-a6bc-34b2ff6afeb7", "locale": "sq", "name": "Veshje dhe çarçafë për bebe"}
+{"entity": "category", "id": "940624c0-595c-4d35-99ba-e0a0bfe64582", "locale": "sq", "name": "Pajisje për bebe"}
+{"entity": "category", "id": "77e68bbb-39b9-4222-ade3-afb7a7df9508", "locale": "sq", "name": "Kozmetikë dhe kujdes për bebe"}
+{"entity": "category", "id": "3e38a863-3bc8-4289-a874-2a585c076fa8", "locale": "sq", "name": "Peceta të lagura për bebe"}
+{"entity": "category", "id": "84945eb9-3fa2-4e8c-8866-26a2b1dbad45", "locale": "sq", "name": "Aksesorë për ushqyerje dhe biberonë"}
+{"entity": "category", "id": "1333374e-eca8-4cf9-a2f6-6cdaba54ca40", "locale": "sq", "name": "Qumësht formule për bebe"}
+{"entity": "category", "id": "ae6f3476-ea7e-4ad8-b2d4-5508ee0d221f", "locale": "sq", "name": "Pastë dhëmbësh për fëmijë"}
+{"entity": "category", "id": "22149093-eaad-42dd-9715-c06f868be14f", "locale": "sq", "name": "Lëngje të gazuara"}
+{"entity": "category", "id": "100ba084-faa1-4e18-a68f-935d445333dd", "locale": "sq", "name": "Pije energjike dhe sportive"}
+{"entity": "category", "id": "ee59504e-ef9a-4466-af84-d3d258551828", "locale": "sq", "name": "Lëngje të freskëta dhe smoothie"}
+{"entity": "category", "id": "ca656965-aed1-4c8c-9822-7efb83c48180", "locale": "sq", "name": "Kafe e ftohtë dhe pije me kafe"}
+{"entity": "category", "id": "5e72b0a6-fb84-4b4a-8b30-d97050e0a6f5", "locale": "sq", "name": "Çaj i ftohtë"}
+{"entity": "category", "id": "1f9e98df-2528-4524-b056-df6e57432eff", "locale": "sq", "name": "Lëngje dhe nektare"}
+{"entity": "category", "id": "33e543a2-7ce2-4f53-aa85-443170c0a29f", "locale": "sq", "name": "Kombuça"}
+{"entity": "category", "id": "74b7e6cf-9e09-4942-aa82-5cc5b5899d88", "locale": "sq", "name": "Pije të tjera"}
+{"entity": "category", "id": "d91160e3-ef8f-483f-a128-461362328f28", "locale": "sq", "name": "Pije pluhur"}
+{"entity": "category", "id": "405e3891-2241-461a-b484-10e1a35851f8", "locale": "sq", "name": "Shurupe"}
+{"entity": "category", "id": "e97df5c4-aa9d-46dd-84b9-d35c8976742f", "locale": "sq", "name": "Ujë"}
+{"entity": "category", "id": "09485cea-ee6e-4708-900f-361b74323daf", "locale": "sq", "name": "Baguete dhe çabata"}
+{"entity": "category", "id": "6a29a8a1-447d-43c7-93c4-d557b04c4e82", "locale": "sq", "name": "Produkte furre (furra)"}
+{"entity": "category", "id": "ffabfc39-0207-4636-bd0b-44aedf241c87", "locale": "sq", "name": "Përzierje për pjekje"}
+{"entity": "category", "id": "0abda7ff-9ee8-4ffa-8d53-bec487cfbe00", "locale": "sq", "name": "Bukë"}
+{"entity": "category", "id": "f76cafbb-e612-44e3-a6e2-2447d272583b", "locale": "sq", "name": "Bukë e grirë"}
+{"entity": "category", "id": "ab9aa4a8-d1db-4d8a-84e2-694fd1538fd9", "locale": "sq", "name": "Drithëra për mëngjes"}
+{"entity": "category", "id": "83c4eb26-39d6-4f44-bb45-e0df92d7578e", "locale": "sq", "name": "Sanduiçe të ftohta"}
+{"entity": "category", "id": "c3c67c03-eeb9-4417-80b6-a45ab98d3d46", "locale": "sq", "name": "Kroasan"}
+{"entity": "category", "id": "fe18c94f-d942-49d6-bcb7-c5367ab7bc04", "locale": "sq", "name": "Miell"}
+{"entity": "category", "id": "d22622f9-fdaa-4299-84a4-9d864d75af3b", "locale": "sq", "name": "Drithëra dhe bishtajore"}
+{"entity": "category", "id": "d05ae6a6-f265-405a-b30a-917991c6ef3e", "locale": "sq", "name": "Musli dhe granola"}
+{"entity": "category", "id": "c1e36eff-3991-441d-89f1-16488c032c54", "locale": "sq", "name": "Noodles"}
+{"entity": "category", "id": "c831a66f-2f20-4107-b12a-21a8f1cab58a", "locale": "sq", "name": "Makarona"}
+{"entity": "category", "id": "6a1815b4-96ac-439f-b46e-899b8cd17f46", "locale": "sq", "name": "Pasta, kifle dhe petulla"}
+{"entity": "category", "id": "b5a926f1-249e-4ddc-be5d-d4948825737c", "locale": "sq", "name": "Petë dhe brumë"}
+{"entity": "category", "id": "82017000-028f-4c31-a00b-e05f959d36e4", "locale": "sq", "name": "Pite, burek dhe banicë"}
+{"entity": "category", "id": "c5bf2fbe-0303-444c-a9a0-cb70b06f6f8b", "locale": "sq", "name": "Polentë"}
+{"entity": "category", "id": "65ecbfb3-ae71-4936-b59a-6d406c5d2ad0", "locale": "sq", "name": "Oriz"}
+{"entity": "category", "id": "5efa98d9-38eb-4067-921f-af68e10d84c2", "locale": "sq", "name": "Peksimadhe dhe grisina"}
+{"entity": "category", "id": "cfdff900-238c-4128-987c-177b44a002c4", "locale": "sq", "name": "Bollgur dhe kuskus"}
+{"entity": "category", "id": "67523652-c738-4c46-b356-bcf1d7d39bd8", "locale": "sq", "name": "Bukë për tost"}
+{"entity": "category", "id": "7556e7c0-dee2-411b-8a18-63f9c3aa1d1d", "locale": "sq", "name": "Tortilla"}
+{"entity": "category", "id": "1b220192-7f72-4a08-b8ab-f4eddbf0e51c", "locale": "sq", "name": "Bukë integrale"}
+{"entity": "category", "id": "3961e286-04a2-46c5-9387-cca2dd17f986", "locale": "sq", "name": "Maja dhe pluhur pjekjeje"}
+{"entity": "category", "id": "56d15761-ab64-4a15-aa7b-b5d7dc26977f", "locale": "sq", "name": "Çanta, çanta shpine dhe valixhe"}
+{"entity": "category", "id": "5a02a30d-5de2-4320-a319-8a4e5911ffa2", "locale": "sq", "name": "Veshje"}
+{"entity": "category", "id": "ba76c5d7-2b47-4418-972b-7463db7bddfe", "locale": "sq", "name": "Këpucë"}
+{"entity": "category", "id": "3ad2a327-8f0a-467f-ac12-1fdcc2a23002", "locale": "sq", "name": "Kapele, doreza dhe shalle"}
+{"entity": "category", "id": "c5e108d1-a15e-4363-b945-4a1c2a3ac322", "locale": "sq", "name": "Bizhuteri dhe aksesorë"}
+{"entity": "category", "id": "ad44bad5-0606-451c-8a44-de6aacac3ced", "locale": "sq", "name": "Çorape dhe geta"}
+{"entity": "category", "id": "c0b9431f-5965-4d83-96a5-8217edd63566", "locale": "sq", "name": "Veshje vere dhe plazhi"}
+{"entity": "category", "id": "9b4b354f-0851-4eef-bc82-ca238491bfa5", "locale": "sq", "name": "Të brendshme"}
+{"entity": "category", "id": "8a62bcc8-49c0-4dd5-bce5-4f0e75ce8ee1", "locale": "sq", "name": "Kapuçino, çokollatë e nxehtë, kakao"}
+{"entity": "category", "id": "fa9a4900-ba81-4ca7-b4ea-1a23498ba110", "locale": "sq", "name": "Kafe"}
+{"entity": "category", "id": "425969db-aa77-4d99-887d-37a6b44344ed", "locale": "sq", "name": "Filtra për kafe dhe çaj"}
+{"entity": "category", "id": "336d244c-76ca-43a6-a8ee-38f28532e8a8", "locale": "sq", "name": "Zbardhues për kafe"}
+{"entity": "category", "id": "94cf094b-3d90-4cd2-8c83-5000ac55faaf", "locale": "sq", "name": "Kafe e çastit"}
+{"entity": "category", "id": "d02ce4c5-ccb8-4908-9b70-93c839a2bb9e", "locale": "sq", "name": "Çaj"}
+{"entity": "category", "id": "feb85018-4154-41f4-afa2-b25111143bdc", "locale": "sq", "name": "Kafe turke"}
+{"entity": "category", "id": "a88bcc2c-f7e0-4784-8987-b63a7c2a2dd3", "locale": "sq", "name": "Dhallë dhe qumështra të fermentuar"}
+{"entity": "category", "id": "02304b93-1f68-4016-b7d2-a0e9b616a60b", "locale": "sq", "name": "Gjalpë"}
+{"entity": "category", "id": "c8068ce5-1219-4e47-99a4-ffc22b2c331c", "locale": "sq", "name": "Qumësht i konservuar"}
+{"entity": "category", "id": "c2f30db9-54c0-41d3-9625-c0ee73c21d88", "locale": "sq", "name": "Krem gatimi"}
+{"entity": "category", "id": "af0ed635-8b46-4731-a2ee-df26ea8ae678", "locale": "sq", "name": "Djathë krem dhe lyerëse"}
+{"entity": "category", "id": "27a08d9b-34f2-4f46-83cc-f8ad05a2f641", "locale": "sq", "name": "Edamer, gauda dhe djathëra të fortë"}
+{"entity": "category", "id": "18bc3f0a-8afe-41b1-9e3a-971e07867d3a", "locale": "sq", "name": "Vezë"}
+{"entity": "category", "id": "8f8b1f35-458c-404a-aa5c-a9fdb3f98782", "locale": "sq", "name": "Feta dhe djathëra të butë"}
+{"entity": "category", "id": "3f4ca56c-ec3e-4faa-a325-c07847d41023", "locale": "sq", "name": "Kos me fruta"}
+{"entity": "category", "id": "03a9aec2-a003-4d3c-95bf-83f08ac59991", "locale": "sq", "name": "Djathë për skarë"}
+{"entity": "category", "id": "6ba828c5-0b6c-4161-8ddc-7b2ce669d95a", "locale": "sq", "name": "Kajmak"}
+{"entity": "category", "id": "2f52491b-1ba7-474b-a71d-7c94f051e033", "locale": "sq", "name": "Kefir"}
+{"entity": "category", "id": "31e85a59-d76c-40b5-b71a-d9addbd1a4a9", "locale": "sq", "name": "Margarinë"}
+{"entity": "category", "id": "78cbeaf3-af3f-4bf4-bb13-a82eb54bb6f0", "locale": "sq", "name": "Qumësht"}
+{"entity": "category", "id": "5bd9ee2a-9f16-49c5-be50-62dcf1ca5d2a", "locale": "sq", "name": "Pije qumështi"}
+{"entity": "category", "id": "942ee09b-5ea0-44c3-8cff-9b85b9aa12cc", "locale": "sq", "name": "Mocarela"}
+{"entity": "category", "id": "61fb27d9-11d1-4be1-ade4-4ecd50f6cb29", "locale": "sq", "name": "Parmixhan"}
+{"entity": "category", "id": "9f8546ad-4312-419f-98bb-d0b312b03bf0", "locale": "sq", "name": "Kos i thjeshtë"}
+{"entity": "category", "id": "4d157e7e-d41b-4c82-a4f9-b3b5ca99c376", "locale": "sq", "name": "Qumësht bimor"}
+{"entity": "category", "id": "989d4af7-4a03-413f-9096-3347956e0033", "locale": "sq", "name": "Djathëra bimorë"}
+{"entity": "category", "id": "ee8b6830-3e6d-4f59-9e28-d0e3860e1e5a", "locale": "sq", "name": "Djathë i shkrirë"}
+{"entity": "category", "id": "2877d534-527f-40c1-ae4e-53967c269f7d", "locale": "sq", "name": "Djathë në feta"}
+{"entity": "category", "id": "d375dad2-b271-469b-9565-8a6a2338139b", "locale": "sq", "name": "Ajkë e thartë"}
+{"entity": "category", "id": "b7f46ae3-8be9-4f16-8c12-4b065a06b60f", "locale": "sq", "name": "Qumësht i thartë"}
+{"entity": "category", "id": "4cfbd64f-c1ad-4b84-ac2c-73daf99dcfaa", "locale": "sq", "name": "Gjizë"}
+{"entity": "category", "id": "6f6a3465-f713-494b-b942-7756558b7b43", "locale": "sq", "name": "Ajkë e ëmbël dhe krem për shllag"}
+{"entity": "category", "id": "2560ad94-f86b-45e2-8e5b-07a98d71123c", "locale": "sq", "name": "Djathë i bardhë"}
+{"entity": "category", "id": "68887483-f95e-4da0-bc78-694e6e076413", "locale": "sq", "name": "Kaçkavall"}
+{"entity": "category", "id": "4fed0cdf-b487-4903-9858-8ec0ac0376b8", "locale": "sq", "name": "Aksesorë audio-video"}
+{"entity": "category", "id": "a011058f-bd56-4ff8-aa45-4464588c83d8", "locale": "sq", "name": "Bateri"}
+{"entity": "category", "id": "25d1aa0c-4a4a-464e-a6f5-b0f79749526e", "locale": "sq", "name": "Elektrikë dore"}
+{"entity": "category", "id": "f8040f5a-5f58-417f-94ed-d74dbeda3ed9", "locale": "sq", "name": "Kabllo"}
+{"entity": "category", "id": "370f8a0a-9bc1-4625-9562-285638e6664f", "locale": "sq", "name": "Karikues dhe adaptorë"}
+{"entity": "category", "id": "a42710b4-d6b4-45d2-a8f8-04f16e574b81", "locale": "sq", "name": "Orë"}
+{"entity": "category", "id": "48850755-a3c6-4c38-8b0f-37607412b3c2", "locale": "sq", "name": "Aparate kafeje"}
+{"entity": "category", "id": "4e232e1c-e766-4a92-871f-cd69b45cb31c", "locale": "sq", "name": "Pajisje kompjuterike"}
+{"entity": "category", "id": "4a33203b-05e3-45ba-bffd-0a4b7beb8a4e", "locale": "sq", "name": "Frigoriferë portativë dhe akumulatorë të ftohtë"}
+{"entity": "category", "id": "7d4da40d-80d2-409d-be6e-28d192504a8e", "locale": "sq", "name": "Skara elektrike"}
+{"entity": "category", "id": "750222a6-335f-4c72-8bec-ceeee6939959", "locale": "sq", "name": "Kazanë elektrikë"}
+{"entity": "category", "id": "2523b611-d3c6-4afd-8218-bd8dceee0f8e", "locale": "sq", "name": "Material elektrik"}
+{"entity": "category", "id": "625702ba-d600-4119-af5e-c8a58e6c9edf", "locale": "sq", "name": "Zgjatues"}
+{"entity": "category", "id": "f31b8c07-5a20-4753-ad2c-08de69515dba", "locale": "sq", "name": "Ventilator"}
+{"entity": "category", "id": "f65e897c-2d77-4a7b-9bc5-ac39451850dd", "locale": "sq", "name": "Blender dore"}
+{"entity": "category", "id": "8d6f6325-e735-4396-ad7b-0754066569f5", "locale": "sq", "name": "Ngrohëse"}
+{"entity": "category", "id": "d1c91df0-cd3f-49b0-a161-9053db6e5949", "locale": "sq", "name": "Hekura"}
+{"entity": "category", "id": "59e5b5ec-779f-46f0-a05c-f510579c926a", "locale": "sq", "name": "Pajisje kuzhine"}
+{"entity": "category", "id": "f1c9dd42-fadb-4f65-9f0d-fe769539ed65", "locale": "sq", "name": "Tharëse rrobash"}
+{"entity": "category", "id": "4d24a79d-e53b-4a6a-aba6-69d3cf5a54ad", "locale": "sq", "name": "Llamba"}
+{"entity": "category", "id": "70f7a3f7-674b-4334-a1e2-dbaa07c3ede8", "locale": "sq", "name": "Ndriçim"}
+{"entity": "category", "id": "b6d44f80-e70e-4bd5-8e1a-f78cf8beb5d6", "locale": "sq", "name": "Mikserë"}
+{"entity": "category", "id": "ea831204-7f60-4c75-9eda-f715ef975968", "locale": "sq", "name": "Makina dhe aksesorë të tjerë"}
+{"entity": "category", "id": "7f14a326-84bf-43d3-88cb-89b41ee31d91", "locale": "sq", "name": "Llamba për oborr"}
+{"entity": "category", "id": "1484067b-31ca-402c-a694-cc24bfaaabec", "locale": "sq", "name": "Telefona dhe pajisje inteligjente"}
+{"entity": "category", "id": "75133c52-757b-4777-ad51-1d8afa780b0a", "locale": "sq", "name": "Sharra dhe aksesorë"}
+{"entity": "category", "id": "88bdf3dc-c41e-47eb-8ffd-f7c4aad3f2ba", "locale": "sq", "name": "Peshore"}
+{"entity": "category", "id": "51817e36-2d3e-40e8-85bf-43bee92c9f35", "locale": "sq", "name": "Pajisje të vogla shtëpiake"}
+{"entity": "category", "id": "12c3dd18-a8fd-44a5-b0c2-0254a819fada", "locale": "sq", "name": "Toster"}
+{"entity": "category", "id": "922f804e-edf9-4b72-9472-7d34bdcf4e59", "locale": "sq", "name": "Fshesa me korrent dhe aksesorë"}
+{"entity": "category", "id": "82b9f56d-5fd5-4edb-be0d-01e2219c95fc", "locale": "sq", "name": "Peshk"}
+{"entity": "category", "id": "636c8cd3-05d0-4719-8b72-b0ae0480359d", "locale": "sq", "name": "Salmon"}
+{"entity": "category", "id": "6bd4028d-b2d5-439c-8b12-6e3456a10618", "locale": "sq", "name": "Fruta deti"}
+{"entity": "category", "id": "e9ba86f0-6f17-4303-a768-81f98d877e64", "locale": "sq", "name": "Shtesa për sushi"}
+{"entity": "category", "id": "821c0f91-54dc-4b84-aa8d-afcef64fc628", "locale": "sq", "name": "Perime të konservuara - panxhar"}
+{"entity": "category", "id": "323fb7ad-1152-46bd-a792-443b52275de1", "locale": "sq", "name": "Peshk i konservuar"}
+{"entity": "category", "id": "4e8e6acf-9bf6-4b0c-8919-ef18c3873db7", "locale": "sq", "name": "Perime të konservuara - kornishon"}
+{"entity": "category", "id": "3cf6d33e-39d7-4a25-b054-46cd60ec5cb8", "locale": "sq", "name": "Perime të konservuara - speca djegës"}
+{"entity": "category", "id": "44e4d127-9dda-4cb8-9e7f-200aa1effb0e", "locale": "sq", "name": "Mish i konservuar"}
+{"entity": "category", "id": "b063d489-452f-4ad5-a666-40ac3fe0d2d4", "locale": "sq", "name": "Perime të konservuara - kërpudha"}
+{"entity": "category", "id": "db70e17f-4c67-42ee-a59c-b32299f98b3b", "locale": "sq", "name": "Perime të konservuara - speca"}
+{"entity": "category", "id": "e80b331a-de50-4b9c-aa7a-3cabc513dce8", "locale": "sq", "name": "Perime të konservuara - të tjera"}
+{"entity": "category", "id": "38546923-e840-4f86-8ef0-f166e2304f43", "locale": "sq", "name": "Perime të konservuara - bizele"}
+{"entity": "category", "id": "2e0cbed7-bd7a-4e17-bcff-c0305b971710", "locale": "sq", "name": "Fruta të konservuara dhe komposto"}
+{"entity": "category", "id": "3525a5c1-b671-4752-8e61-bbf625cb19d8", "locale": "sq", "name": "Makarona të mbushura dhe të çastit"}
+{"entity": "category", "id": "4d86d862-f02b-4843-b90c-bfea6e6dcd61", "locale": "sq", "name": "Patate të skuqura dhe produkte patatesh"}
+{"entity": "category", "id": "392055b1-9d30-4229-95bd-09aadb0350ae", "locale": "sq", "name": "Produkte të ngrira me pane"}
+{"entity": "category", "id": "fb5feb03-cfe5-43a5-aac9-c69b520f60f7", "locale": "sq", "name": "Fruta të ngrira"}
+{"entity": "category", "id": "3693f71e-4cf9-47bb-ad40-901e1ad2053c", "locale": "sq", "name": "Perime të ngrira"}
+{"entity": "category", "id": "b978244c-d1ae-4613-be78-decfb41978f4", "locale": "sq", "name": "Peshk dhe fruta deti të ngrira"}
+{"entity": "category", "id": "3c1381e9-c35c-4115-b379-e9dbadd2953b", "locale": "sq", "name": "Mish i ngrirë"}
+{"entity": "category", "id": "d2c4e8b2-7b22-4254-b8d9-9b9cb8b48c40", "locale": "sq", "name": "Pasta dhe brumë të ngrirë"}
+{"entity": "category", "id": "6c234561-59d1-4d8f-a33a-5620a3ecbd29", "locale": "sq", "name": "Pure frutash"}
+{"entity": "category", "id": "7469e859-3c85-4653-b683-44b111a2eb0b", "locale": "sq", "name": "Humus"}
+{"entity": "category", "id": "0ce02a6c-fefd-4956-8c80-c49b725efca0", "locale": "sq", "name": "Akull (kube dhe akull i thatë)"}
+{"entity": "category", "id": "32ded7c6-0f88-4f03-b3f8-98c56e53f309", "locale": "sq", "name": "Akullore"}
+{"entity": "category", "id": "917f405e-0985-46bd-b1a4-425f59ee3eb1", "locale": "sq", "name": "Ullinj"}
+{"entity": "category", "id": "9d129a98-552f-4e66-b8f9-d5f7cc4dceb6", "locale": "sq", "name": "Turshi"}
+{"entity": "category", "id": "bd180e69-827b-4ceb-987f-70d40ac14ab2", "locale": "sq", "name": "Pica"}
+{"entity": "category", "id": "9badd5bf-7cef-4aa6-9f4c-b461767b053e", "locale": "sq", "name": "Pate"}
+{"entity": "category", "id": "0c1a4331-fcbf-4c65-9aa9-27b8715e4658", "locale": "sq", "name": "Gjellë të gatshme"}
+{"entity": "category", "id": "54118452-82ab-44c7-9574-41ce95f46bad", "locale": "sq", "name": "Lyerëse"}
+{"entity": "category", "id": "ee6424a5-740c-4cda-b323-8bcf1a899953", "locale": "sq", "name": "Supa dhe çorba"}
+{"entity": "category", "id": "3c0e2c7f-80c7-4bc0-8354-41b0dea0e00e", "locale": "sq", "name": "Ton"}
+{"entity": "category", "id": "40f60ddb-af94-4fde-b82f-2b387cb26926", "locale": "sq", "name": "Ushqim vegan"}
+{"entity": "category", "id": "215292a8-cc5f-4d3d-a207-09da577bcb92", "locale": "sq", "name": "Mollë"}
+{"entity": "category", "id": "4ced3016-e427-4ef6-94d0-f5a77f1ace0d", "locale": "sq", "name": "Kajsi"}
+{"entity": "category", "id": "9ee0457f-110c-4919-aa40-47c01f09c356", "locale": "sq", "name": "Bimë aromatike"}
+{"entity": "category", "id": "e883dc2f-8e2b-40dc-9171-bd916b0aa3b1", "locale": "sq", "name": "Rukola"}
+{"entity": "category", "id": "556a2d0b-dcfb-480a-acea-f8e6ece5da19", "locale": "sq", "name": "Banane"}
+{"entity": "category", "id": "3eff8acf-9228-4b4b-8afc-6bb66372a516", "locale": "sq", "name": "Panxhar"}
+{"entity": "category", "id": "081b5b9e-ee3a-4d70-83ee-b9b408273664", "locale": "sq", "name": "Gjethe lakre"}
+{"entity": "category", "id": "fe269eb7-f449-4ad2-9f5d-101ab58a9110", "locale": "sq", "name": "Karotë"}
+{"entity": "category", "id": "c1ed56a7-79b7-4f3e-baff-66f71f70f1e4", "locale": "sq", "name": "Qershi"}
+{"entity": "category", "id": "cf20d773-3edd-44c4-a1af-a4f2897b91e1", "locale": "sq", "name": "Kokos dhe produkte kokosi"}
+{"entity": "category", "id": "c63422cc-5982-4dfd-99d0-2e55e1583cc4", "locale": "sq", "name": "Misër"}
+{"entity": "category", "id": "7798061b-efb5-4940-af8c-681d6f9a4907", "locale": "sq", "name": "Kastravec"}
+{"entity": "category", "id": "3e75492b-47d6-4f47-aac9-3f1b23450d8b", "locale": "sq", "name": "Fruta të thata"}
+{"entity": "category", "id": "f57db268-5ec6-43ff-8d0f-8ce7721158b5", "locale": "sq", "name": "Perime të thata"}
+{"entity": "category", "id": "ad5b4fb4-908d-4f7e-ab73-ae9918ef4f47", "locale": "sq", "name": "Patëllxhan"}
+{"entity": "category", "id": "2db8420e-d888-4297-b251-fc8f62adaca4", "locale": "sq", "name": "Fruta ekzotike"}
+{"entity": "category", "id": "2958780d-8847-4ef9-b764-468eca7387d4", "locale": "sq", "name": "Fiq"}
+{"entity": "category", "id": "d4250b72-5a6b-4a79-aee8-4c2c710640c4", "locale": "sq", "name": "Fruta të freskëta"}
+{"entity": "category", "id": "d6b13510-1c5f-42b2-8657-805a74c1f2aa", "locale": "sq", "name": "Speca të freskëta"}
+{"entity": "category", "id": "85b0ff63-503e-400e-9d89-dc67e2494b71", "locale": "sq", "name": "Domate të freskëta"}
+{"entity": "category", "id": "63d732f9-5b58-4373-b091-19903e5c215e", "locale": "sq", "name": "Perime të freskëta"}
+{"entity": "category", "id": "6c47d41b-c245-423d-a1d5-1083cb07a278", "locale": "sq", "name": "Speca djegës"}
+{"entity": "category", "id": "db220386-d744-4bd6-92be-d70c04dc837f", "locale": "sq", "name": "Kivi"}
+{"entity": "category", "id": "791c26ba-48a9-4ffb-b854-a63095d24d99", "locale": "sq", "name": "Presh"}
+{"entity": "category", "id": "61bb1d55-5add-4dd5-b188-aa11bd81e40b", "locale": "sq", "name": "Limon"}
+{"entity": "category", "id": "0522da6d-0796-4416-b1bb-1ddd3b241ebd", "locale": "sq", "name": "Limon"}
+{"entity": "category", "id": "a9f1a2ef-8dbd-4299-80d6-2b3950eae780", "locale": "sq", "name": "Sallata jeshile"}
+{"entity": "category", "id": "3509209a-893b-4389-93ef-4363f34c7999", "locale": "sq", "name": "Mandarina"}
+{"entity": "category", "id": "32bc6b06-ccec-4790-a5cb-3b2b085da46b", "locale": "sq", "name": "Kërpudha"}
+{"entity": "category", "id": "6fbf9447-748d-4fa6-adb6-a326c461fea0", "locale": "sq", "name": "Qepë"}
+{"entity": "category", "id": "ae1e6206-dad0-46f0-b4bc-da3fc14aa972", "locale": "sq", "name": "Portokall"}
+{"entity": "category", "id": "83520267-a408-4e0c-be26-e607600c189e", "locale": "sq", "name": "Fruta të tjera"}
+{"entity": "category", "id": "0e5bf1e7-5efb-4745-b5cc-b80486098156", "locale": "sq", "name": "Pjeshkë dhe nektarina"}
+{"entity": "category", "id": "1cf02e5d-a5aa-4ace-88dd-16635d645c94", "locale": "sq", "name": "Dardha dhe kumbulla"}
+{"entity": "category", "id": "440d19d8-4a5c-4395-ab22-a110bc751f3f", "locale": "sq", "name": "Patate"}
+{"entity": "category", "id": "d1b773d3-5a6d-4c32-8de4-e320c84bf1be", "locale": "sq", "name": "Shalqi"}
+{"entity": "category", "id": "b29b4a45-adfd-4671-a885-659d0baa3e2d", "locale": "sq", "name": "Kunguj të njomë"}
+{"entity": "category", "id": "7cb743fe-4270-4b04-adfb-2dea6c26c5d0", "locale": "sq", "name": "Çarçafë dhe peshqirë"}
+{"entity": "category", "id": "7cd326b4-52fd-4ef9-acf2-fed1068393bf", "locale": "sq", "name": "Dekorime dhe aksesorë për ditëlindje"}
+{"entity": "category", "id": "77687517-e603-4db6-aa93-786e0146f069", "locale": "sq", "name": "Shandanë dhe qirinj"}
+{"entity": "category", "id": "dc8cef32-0170-4ee0-85e1-2fe8a7702c0e", "locale": "sq", "name": "Perde dhe mbulesa tavoline"}
+{"entity": "category", "id": "532ec4ac-fbc8-48f1-a185-f64f1bc58d2d", "locale": "sq", "name": "Dekor"}
+{"entity": "category", "id": "e7b8ec00-d29a-4190-9037-f5d62ddd7881", "locale": "sq", "name": "Lule"}
+{"entity": "category", "id": "7e54dc59-5fde-418d-a988-93cb883a3bf8", "locale": "sq", "name": "Mobilje"}
+{"entity": "category", "id": "1063c36e-126c-4d50-b7a0-609ae0cf2757", "locale": "sq", "name": "Shtëpia - të tjera"}
+{"entity": "category", "id": "70b86ab5-e7e5-4202-af86-088afbd5581c", "locale": "sq", "name": "Ndriçim"}
+{"entity": "category", "id": "31a28479-3259-4460-9bd5-9cafce1de997", "locale": "sq", "name": "Organizues dhe ruajtje"}
+{"entity": "category", "id": "a14a2830-ce8b-4043-89c7-6a7ab9c6c785", "locale": "sq", "name": "Qilima dhe rrogoza"}
+{"entity": "category", "id": "d289e34b-427b-43e2-b184-59049d104665", "locale": "sq", "name": "Dekorime sezonale"}
+{"entity": "category", "id": "fdfc7b69-ba22-4371-b7e2-9ba682634948", "locale": "sq", "name": "Shurupe dhe pastila për fytin"}
+{"entity": "category", "id": "66c2be4a-cdc9-49fc-9855-2382fb28bfba", "locale": "sq", "name": "Mjete mjekësore dhe ortoza"}
+{"entity": "category", "id": "28da44a2-f6ab-41ac-8162-1915e5996b5d", "locale": "sq", "name": "Matës dhe teste"}
+{"entity": "category", "id": "41be78f4-bd45-41fa-841a-1b4a09d247d2", "locale": "sq", "name": "Barna pa recetë"}
+{"entity": "category", "id": "0b2a1dce-b977-43d9-9269-905f32ae599c", "locale": "sq", "name": "Barna me recetë"}
+{"entity": "category", "id": "f5e96fee-0f2f-47cd-b15e-541aa5dabdfd", "locale": "sq", "name": "Qese dhe çanta"}
+{"entity": "category", "id": "baa56b0a-61ac-4893-b6ee-e0eff1d76a1b", "locale": "sq", "name": "Shporta, legenë dhe kuti"}
+{"entity": "category", "id": "67ac8525-d635-4c33-a1f5-89dd69ab5962", "locale": "sq", "name": "Pastrues për banjë dhe gëlqere"}
+{"entity": "category", "id": "43546a84-6f88-463a-b415-8bb433ea742d", "locale": "sq", "name": "Pajisje për banjë dhe tualet"}
+{"entity": "category", "id": "97c6903c-43e7-41a5-a506-1cac12a7b482", "locale": "sq", "name": "Fshesa, kaleca dhe furça"}
+{"entity": "category", "id": "a9d31b52-fa88-4838-b7e7-e4de3d79a53c", "locale": "sq", "name": "Qirinj për tortë"}
+{"entity": "category", "id": "3326d64e-df59-4cdd-bb64-5c469dcd9d90", "locale": "sq", "name": "Pajisje pastrimi"}
+{"entity": "category", "id": "a0cdea93-e9d2-42a6-abaf-183b8900f061", "locale": "sq", "name": "Takëme dhe enë"}
+{"entity": "category", "id": "e3ef6254-9c75-43c8-8233-5d4d80f02fba", "locale": "sq", "name": "Kundër lagështisë dhe mykut"}
+{"entity": "category", "id": "7d324e91-d15b-4b98-b704-300a80a645ec", "locale": "sq", "name": "Detergjent i lëngshëm për enë"}
+{"entity": "category", "id": "18eb57de-b8bf-42d0-b13b-8a1ddde58ae1", "locale": "sq", "name": "Mjete dezinfektimi dhe mbrojtjeje"}
+{"entity": "category", "id": "ed337810-b37f-40b2-a9ad-38491e08da97", "locale": "sq", "name": "Gota dhe pjata njëpërdorimshe"}
+{"entity": "category", "id": "68549dd4-2e64-4ea8-ad2d-ab11684e8b7e", "locale": "sq", "name": "Bojë për vezë"}
+{"entity": "category", "id": "3cb41125-08a5-43f9-9677-22ceb1815d98", "locale": "sq", "name": "Zbutës rrobash"}
+{"entity": "category", "id": "fda49904-979b-4d25-bdf9-f5fc8e77b5a5", "locale": "sq", "name": "Lecka dhe peceta për dysheme"}
+{"entity": "category", "id": "2d0234e9-0038-4115-8f53-057d75a788ca", "locale": "sq", "name": "Dysheme, mobilje dhe qilima"}
+{"entity": "category", "id": "12ab5026-d248-4691-a2b9-9f234c4284d9", "locale": "sq", "name": "Folie dhe letër pjekjeje"}
+{"entity": "category", "id": "88bba96d-d8df-4a21-93d2-a9db212fdbf9", "locale": "sq", "name": "Qese për ushqim dhe ngrirje"}
+{"entity": "category", "id": "cb18aebc-f2bb-4678-b3c7-8aafa2b29e5c", "locale": "sq", "name": "Qese dhe letër dhuratash"}
+{"entity": "category", "id": "8859d3c3-404b-4281-9d77-3abbbeacdba5", "locale": "sq", "name": "Pastrues për xhama dhe dritare"}
+{"entity": "category", "id": "44bf6182-eddf-4411-9f40-ec6518412dba", "locale": "sq", "name": "Sende ndihmëse për shtëpinë"}
+{"entity": "category", "id": "18d6692a-2dd9-48dc-9786-d3569105d2c7", "locale": "sq", "name": "Insekticide dhe mbrojtje nga mushkonjat"}
+{"entity": "category", "id": "99cda743-8f3b-40ac-8435-0a1be2b86944", "locale": "sq", "name": "Letër kuzhine dhe shtëpie"}
+{"entity": "category", "id": "262ca107-2dca-48e2-a0e1-8b2709c643c1", "locale": "sq", "name": "Pastrues për kuzhinë"}
+{"entity": "category", "id": "c8c25ad5-af0b-494d-a4f5-682b5e164774", "locale": "sq", "name": "Peceta kuzhine dhe doreza furre"}
+{"entity": "category", "id": "e20e6566-5563-4e7f-8597-4e594d8c1004", "locale": "sq", "name": "Pajisje për larje dhe hekurosje"}
+{"entity": "category", "id": "6ddd72f5-0938-43af-903a-ae5670eed455", "locale": "sq", "name": "Kapsula detergjenti për rroba"}
+{"entity": "category", "id": "a50ea4a7-3db9-40ea-96a6-d0955a99df9d", "locale": "sq", "name": "Xhel detergjenti për rroba"}
+{"entity": "category", "id": "4805b2b0-5346-48f8-b48e-56f23ae41dc4", "locale": "sq", "name": "Pluhur larës për rroba"}
+{"entity": "category", "id": "08ccfdcd-d0de-45df-beee-880a2cad0f45", "locale": "sq", "name": "Heqës qimesh për rroba"}
+{"entity": "category", "id": "45cdfbc0-889f-4eff-b24d-ab687323502f", "locale": "sq", "name": "Larje enësh në makinë"}
+{"entity": "category", "id": "52ecf314-e0a2-46c3-bbdd-a937b0b5fe52", "locale": "sq", "name": "Shtupë"}
+{"entity": "category", "id": "42e1e073-4b7d-4242-aaab-edf0c8ea7ea3", "locale": "sq", "name": "Rezerva dhe aksesorë për shtupë"}
+{"entity": "category", "id": "0041a6c3-7c94-4469-9faf-857c081cf3a0", "locale": "sq", "name": "Peceta letre"}
+{"entity": "category", "id": "b350e793-dfd7-4521-9b07-0d62dd0c5444", "locale": "sq", "name": "Detergjentë të tjerë për rroba"}
+{"entity": "category", "id": "e93d8a38-d38d-4ca1-9da4-fc5cbdbe8106", "locale": "sq", "name": "Ambalazh"}
+{"entity": "category", "id": "f1c07ae8-5adc-4587-966d-587b88c6b566", "locale": "sq", "name": "Bojëra dhe mjete lyerjeje"}
+{"entity": "category", "id": "ac1a4b3e-c7fe-4f8e-9553-0177cd695c8f", "locale": "sq", "name": "Freskues ambienti"}
+{"entity": "category", "id": "de512e04-597a-433c-91a6-6c3878809a4e", "locale": "sq", "name": "Set - larje"}
+{"entity": "category", "id": "59e10bf0-b7e9-4da3-bda4-a52dca7eca1a", "locale": "sq", "name": "Kujdes për këpucët"}
+{"entity": "category", "id": "631de08a-12c8-43ef-a4ed-6403cc90cff8", "locale": "sq", "name": "Sfungjerë, lecka dhe tela"}
+{"entity": "category", "id": "5187c083-82a2-4821-bc4f-68ed63cc9921", "locale": "sq", "name": "Heqës njollash, zbardhues dhe shtesa larjeje"}
+{"entity": "category", "id": "3f876ea5-4590-43ae-80fc-c601110ca4ef", "locale": "sq", "name": "Pastrues për tualet"}
+{"entity": "category", "id": "6820bde8-fa14-4437-bda5-bd2da2e36dca", "locale": "sq", "name": "Letër higjienike"}
+{"entity": "category", "id": "09932678-3ec6-4a4d-8436-561a99849ee1", "locale": "sq", "name": "Freskues për tualet"}
+{"entity": "category", "id": "25bb9dd5-9bc7-4f75-87ef-3bd2daf721a2", "locale": "sq", "name": "Vegla dhe pajisje"}
+{"entity": "category", "id": "020fae36-dd52-4c9d-89a6-ce3a268f26f4", "locale": "sq", "name": "Kruese dhëmbësh"}
+{"entity": "category", "id": "e36bbc84-b7a3-4a0c-9381-e55fc965d835", "locale": "sq", "name": "Qese për mbeturina"}
+{"entity": "category", "id": "7858b79c-a771-42e8-b171-62fa8a498f53", "locale": "sq", "name": "Zhbllokues"}
+{"entity": "category", "id": "5383ebe0-79b7-490f-8662-ef9f765ff865", "locale": "sq", "name": "Pastrues universalë"}
+{"entity": "category", "id": "477e234f-b025-4c76-8a6d-5540767fe2fd", "locale": "sq", "name": "Peceta të lagura"}
+{"entity": "category", "id": "c0b85b0b-b936-47a9-b158-ede7ba09c4c1", "locale": "sq", "name": "Enë për pjekje"}
+{"entity": "category", "id": "cee85bb5-68b2-432e-8905-fc7d145fad50", "locale": "sq", "name": "Skarë"}
+{"entity": "category", "id": "25173d0b-b1c3-4823-a891-1cc70fc04b3e", "locale": "sq", "name": "Shishe, termuse dhe pajisje bari"}
+{"entity": "category", "id": "5af70c81-62d0-4289-bfcf-78a2e257d9f7", "locale": "sq", "name": "Tasa"}
+{"entity": "category", "id": "f1ba4678-b1b1-46eb-bf41-a743dd47dfd3", "locale": "sq", "name": "Takëme dhe thika"}
+{"entity": "category", "id": "9d9c4159-98cf-4cb1-bdbb-ec4269489200", "locale": "sq", "name": "Folie"}
+{"entity": "category", "id": "b6664352-8c68-48e5-bfde-93888ffd6e13", "locale": "sq", "name": "Kuti dhe enë ruajtjeje"}
+{"entity": "category", "id": "1a82d3b3-c855-44a0-838f-02071fc6e156", "locale": "sq", "name": "Kopsht"}
+{"entity": "category", "id": "d3fc3f51-ed76-4c7e-8f9e-71a5bb927531", "locale": "sq", "name": "Gota"}
+{"entity": "category", "id": "11f07c81-4dd5-42be-9b27-b8b28444794a", "locale": "sq", "name": "Enë dhe forma për akull"}
+{"entity": "category", "id": "20452f80-31c0-4c3f-ba58-440d6f9c063d", "locale": "sq", "name": "Tekstile kuzhine"}
+{"entity": "category", "id": "95d60703-035a-4af1-82a0-14a23172618a", "locale": "sq", "name": "Vegla kuzhine"}
+{"entity": "category", "id": "5ff82596-8858-4038-9df8-6dfd4e8b9961", "locale": "sq", "name": "Pjata dhe servise"}
+{"entity": "category", "id": "dc47cdd7-a89d-41a9-871a-134ee3412497", "locale": "sq", "name": "Pishina dhe aksesorë"}
+{"entity": "category", "id": "f12d12b5-da00-405c-afab-5d90b6a4e55f", "locale": "sq", "name": "Tenxhere, tigane dhe kapakë"}
+{"entity": "category", "id": "39acface-825c-42da-83a8-0f03402853d1", "locale": "sq", "name": "Vegla dhe instalime"}
+{"entity": "category", "id": "a9f7bebd-403e-4f8d-ba37-6b1b8ce76969", "locale": "sq", "name": "Mish lope, mëshqerre dhe viçi"}
+{"entity": "category", "id": "cb1cfc88-1113-4e74-adba-a84f40e5274f", "locale": "sq", "name": "Suxhuk viçi"}
+{"entity": "category", "id": "f6e68ba2-4091-430f-aec1-c28f6192d214", "locale": "sq", "name": "Pjesë pule - gjoks"}
+{"entity": "category", "id": "05df8fc4-fa4f-405a-a0a7-0347725d7f45", "locale": "sq", "name": "Pjesë pule - kofshë dhe krahë"}
+{"entity": "category", "id": "145cfb9e-763a-4d44-b156-a996cff42c31", "locale": "sq", "name": "Produkte nga mishi i pulës"}
+{"entity": "category", "id": "09972ff8-e688-462e-970f-163845c71af3", "locale": "sq", "name": "Mish i prerë në feta"}
+{"entity": "category", "id": "98863acf-91f7-4e46-b154-edfd710e0e7a", "locale": "sq", "name": "Salsiçe frankfurti"}
+{"entity": "category", "id": "86d34e26-4947-41dc-9699-d1523b4a18c1", "locale": "sq", "name": "Shpendë të freskëta - gjel deti"}
+{"entity": "category", "id": "92cc2d89-a70e-4375-a8b7-692052fdb8d1", "locale": "sq", "name": "Kulen"}
+{"entity": "category", "id": "9388a77a-27e2-4c3f-b2d3-68dbce539208", "locale": "sq", "name": "Mish qengji dhe mish tjetër"}
+{"entity": "category", "id": "27e45628-b045-457b-9db3-adb060f81488", "locale": "sq", "name": "Mish i grirë"}
+{"entity": "category", "id": "a6cec198-3b6c-4ce9-b760-f35666b06dcd", "locale": "sq", "name": "Mortadelë"}
+{"entity": "category", "id": "e173866c-2ebb-4a23-8af9-fe544d12a725", "locale": "sq", "name": "Organe të brendshme"}
+{"entity": "category", "id": "cf470c27-5b60-4234-a17e-e93e162ff002", "locale": "sq", "name": "Pivti"}
+{"entity": "category", "id": "a877017e-a835-4998-a0e2-0c6bccfe0f9a", "locale": "sq", "name": "Pleskavica dhe qebapë"}
+{"entity": "category", "id": "24304bb3-05e7-4497-b736-f1898ffe0091", "locale": "sq", "name": "Dhjamë derri dhe proshutë"}
+{"entity": "category", "id": "d858b7f7-ddfa-4e41-901a-af80d739d2ce", "locale": "sq", "name": "Mish derri"}
+{"entity": "category", "id": "20f9c9d8-6a6f-4907-9897-9061ee280f70", "locale": "sq", "name": "Lëkurë derri e skuqur"}
+{"entity": "category", "id": "5c85c2eb-651a-42f3-a3e3-7591be591d8b", "locale": "sq", "name": "Sallam dhe mish i prerë shpendësh"}
+{"entity": "category", "id": "01bc9689-ef1e-4a1b-a04d-731d1fd8a48a", "locale": "sq", "name": "Sallata dhe garniturë të gatshme"}
+{"entity": "category", "id": "7d640e8d-971d-4388-98e2-fa73d318805e", "locale": "sq", "name": "Mish i pjekur"}
+{"entity": "category", "id": "5c022e53-a1cb-4b00-b6b3-83a8af251fd0", "locale": "sq", "name": "Sallam"}
+{"entity": "category", "id": "b183f271-fce7-41cb-8452-2fbd8f445a7d", "locale": "sq", "name": "Salsiçe"}
+{"entity": "category", "id": "60e35ebb-3a9c-4ebb-b6b6-78f0405efe71", "locale": "sq", "name": "Mish lope i tymosur dhe i tharë"}
+{"entity": "category", "id": "f1be90c3-5e6f-40a3-b45a-94da9c0633cb", "locale": "sq", "name": "Mish derri i tymosur dhe i tharë"}
+{"entity": "category", "id": "2e43b499-294a-4ff3-b33a-874aa248ef16", "locale": "sq", "name": "Proshutë në vakum"}
+{"entity": "category", "id": "552395d0-fb67-46bb-b156-e592bd3ce714", "locale": "sq", "name": "Pulë e plotë"}
+{"entity": "category", "id": "00bf05a1-e518-4e82-9fc6-28746f8a7268", "locale": "sq", "name": "Libra"}
+{"entity": "category", "id": "02ac7e4d-660a-477d-bc26-8afc370e1245", "locale": "sq", "name": "Vizatim dhe ngjyrosje"}
+{"entity": "category", "id": "81b77132-fa3c-4850-95bd-816ba85a1ca5", "locale": "sq", "name": "Fletore dhe letër"}
+{"entity": "category", "id": "b130a69f-7bca-4d29-81fb-7d6fe3bed2ed", "locale": "sq", "name": "Materiale zyre"}
+{"entity": "category", "id": "9b998b65-a041-44fd-aa40-b97e78d0738e", "locale": "sq", "name": "Çanta shkollore dhe kutia lapsash"}
+{"entity": "category", "id": "54d74b97-a3ee-4d26-8f6e-869293790ab7", "locale": "sq", "name": "Shkrim"}
+{"entity": "category", "id": "fca7044b-b1f6-429d-8736-c87135eb3e4c", "locale": "sq", "name": "Plazh dhe not"}
+{"entity": "category", "id": "949bcb7c-1648-4e82-a569-737cd6f2d1d0", "locale": "sq", "name": "Libra dhe gazeta"}
+{"entity": "category", "id": "7df4a2c4-fde0-458d-a598-aa3305905ce4", "locale": "sq", "name": "Kampim dhe udhëtim"}
+{"entity": "category", "id": "bc6b2dd5-5dbe-46f7-b1fb-a762d272ff45", "locale": "sq", "name": "Të ndryshme"}
+{"entity": "category", "id": "9e98803a-6197-49c7-8ac5-aea02fe26c27", "locale": "sq", "name": "Festë dhe dhurata"}
+{"entity": "category", "id": "0fbd1332-4990-4c4c-8dee-4ac04b8f0d4c", "locale": "sq", "name": "Sport dhe rekreacion"}
+{"entity": "category", "id": "85c57cfc-5ffb-4f24-bbe2-768ec5120c78", "locale": "sq", "name": "Sfungjerë, lufa dhe aksesorë banje"}
+{"entity": "category", "id": "1762ea77-3b93-4107-9536-50c100e4774f", "locale": "sq", "name": "Kujdes për trupin"}
+{"entity": "category", "id": "317e6ab4-bb79-4f7a-81d9-cd234dd271b3", "locale": "sq", "name": "Pastrim fytyre dhe heqje makijazhi"}
+{"entity": "category", "id": "cbf04280-5971-499c-86c5-49477bf32b80", "locale": "sq", "name": "Prezervativë dhe produkte seksuale"}
+{"entity": "category", "id": "834632d3-053d-4cdc-9fe1-b55842457941", "locale": "sq", "name": "Sete kozmetike"}
+{"entity": "category", "id": "b6010719-efbb-47b0-8852-aecd25a2546d", "locale": "sq", "name": "Vegla dhe aksesorë kozmetikë"}
+{"entity": "category", "id": "207781b0-c68a-42aa-ad56-3b290ffcf91f", "locale": "sq", "name": "Pambuk dhe shkopinj"}
+{"entity": "category", "id": "a625e6cb-4755-4d53-9d24-700a615925d4", "locale": "sq", "name": "Peceta ditore"}
+{"entity": "category", "id": "bc61755d-27c9-4a68-be6e-a44c780ac7ea", "locale": "sq", "name": "Deodorantë"}
+{"entity": "category", "id": "f1816962-4e9e-4027-96ca-84319e1939c1", "locale": "sq", "name": "Makijazh për sytë"}
+{"entity": "category", "id": "9b86bdb1-bdcd-4bfc-8f80-d23a825aabbd", "locale": "sq", "name": "Kujdes për fytyrën"}
+{"entity": "category", "id": "e3cea1fa-127f-44ef-a2f9-9c3df098178e", "locale": "sq", "name": "Makijazh për fytyrën"}
+{"entity": "category", "id": "715edb60-fa9c-47ef-b7d8-99741ee4a2d7", "locale": "sq", "name": "Ndihmë e parë dhe leukoplast"}
+{"entity": "category", "id": "4840f501-3e35-4509-a660-cbd2fcb38877", "locale": "sq", "name": "Kujdes për këmbët"}
+{"entity": "category", "id": "ec1b5517-6e91-4bec-a870-42813c996b5f", "locale": "sq", "name": "Balsam për flokë"}
+{"entity": "category", "id": "3ef4c4fb-289c-466c-9602-b82e2b53ee5a", "locale": "sq", "name": "Bojë për flokë"}
+{"entity": "category", "id": "108ea2b3-3a16-4193-bb47-73980b182a95", "locale": "sq", "name": "Heqje qimesh"}
+{"entity": "category", "id": "9babb7a5-518d-4179-af85-902c2e203fd3", "locale": "sq", "name": "Kujdes për flokët"}
+{"entity": "category", "id": "efcc3feb-aa7d-432c-9824-cfe62d1c6c52", "locale": "sq", "name": "Kapëse dhe lidhëse flokësh"}
+{"entity": "category", "id": "f0846d35-5c9b-42b9-b0b0-b93b8cb23f37", "locale": "sq", "name": "Tharëse dhe pajisje për flokë"}
+{"entity": "category", "id": "fbac5ad8-5d98-4ad7-81cb-9e87c48f0ea5", "locale": "sq", "name": "Produkte për stilimin e flokëve"}
+{"entity": "category", "id": "a784d733-fb5b-475f-a6ee-2859be5cd6b1", "locale": "sq", "name": "Furça dhe krehëra flokësh"}
+{"entity": "category", "id": "35217d83-606f-4314-a551-6dfea445f005", "locale": "sq", "name": "Kujdes për duart"}
+{"entity": "category", "id": "1ad5514b-5647-46d0-bab6-94a6d56cadc9", "locale": "sq", "name": "Produkte për higjienë intime"}
+{"entity": "category", "id": "52330105-7403-4b5f-98b6-1a7a8a41fa63", "locale": "sq", "name": "Kujdes për buzët"}
+{"entity": "category", "id": "41a65f76-3d42-4305-8cbf-c7f9a94cdc79", "locale": "sq", "name": "Makijazh për buzët"}
+{"entity": "category", "id": "fccce29d-c1dd-463a-9b59-3271b39bef7e", "locale": "sq", "name": "Sapun i lëngshëm për duar"}
+{"entity": "category", "id": "a005ffaf-ffa8-416f-88b6-3528cbd8392d", "locale": "sq", "name": "Vegla manikyri"}
+{"entity": "category", "id": "e0c04732-74a8-4bd9-88c1-317dc06ec130", "locale": "sq", "name": "Masazhues"}
+{"entity": "category", "id": "4baae301-d5e3-4ee4-99a6-fcbe2f50aff5", "locale": "sq", "name": "Deodorantë për meshkuj"}
+{"entity": "category", "id": "8eed7b3c-0c1e-4033-9ae7-3dcae59ba168", "locale": "sq", "name": "Parfume për meshkuj"}
+{"entity": "category", "id": "5d57ec62-2712-4cc0-ba14-395fd5261ef7", "locale": "sq", "name": "Pasqyrë"}
+{"entity": "category", "id": "73b34d25-47f9-4204-afbd-6fc3e4d9dc17", "locale": "sq", "name": "Shpëlarës goje dhe fill dentar"}
+{"entity": "category", "id": "965aeb4e-ea18-4914-8487-e89d7782e0fc", "locale": "sq", "name": "Llak dhe kujdes për thonjtë"}
+{"entity": "category", "id": "4045e00e-c6fd-46b8-a0cd-72998b728924", "locale": "sq", "name": "Parfume dhe ujë tualeti"}
+{"entity": "category", "id": "93c5e41a-ba07-4be5-b853-74022305ac52", "locale": "sq", "name": "Brisk"}
+{"entity": "category", "id": "ec9c310a-eceb-4394-bda4-cd9ba0b532c5", "locale": "sq", "name": "Rezerva për brisk"}
+{"entity": "category", "id": "606fd2ea-7ccf-445c-be8a-7108ba74a9c6", "locale": "sq", "name": "Peceta higjienike"}
+{"entity": "category", "id": "7762684e-1e8c-472d-a745-4164182497b0", "locale": "sq", "name": "Shampo"}
+{"entity": "category", "id": "35e812e8-d69f-499c-91ce-8451657cc514", "locale": "sq", "name": "Makina rroje dhe pajisje kujdesi personal"}
+{"entity": "category", "id": "311506cf-b429-41fd-9c8a-b7c976434bea", "locale": "sq", "name": "Produkte rroje"}
+{"entity": "category", "id": "0bc1af7c-a019-4229-af20-7e742c64e56f", "locale": "sq", "name": "Xhel dushi dhe banje"}
+{"entity": "category", "id": "927dfdba-5c18-4676-b7c0-8cdbe55f140d", "locale": "sq", "name": "Sapun"}
+{"entity": "category", "id": "8d093e58-3c33-4e78-807a-2304107798f2", "locale": "sq", "name": "Mbrojtje nga dielli"}
+{"entity": "category", "id": "dd8fba69-c97d-4027-a2fd-d98c6065c08a", "locale": "sq", "name": "Tampona"}
+{"entity": "category", "id": "de362dcd-fbce-4e6c-8846-72b0086b4879", "locale": "sq", "name": "Furça dhëmbësh"}
+{"entity": "category", "id": "d92b93b2-1cb9-4bc8-8948-09baf46ddaa0", "locale": "sq", "name": "Pasta dhëmbësh"}
+{"entity": "category", "id": "896d68e0-90e6-4ca7-95b1-e10049722a86", "locale": "sq", "name": "Neseser"}
+{"entity": "category", "id": "8a5a90ff-7ebf-4a46-8868-91d8a86d637e", "locale": "sq", "name": "Vitamina dhe suplemente ushqimore"}
+{"entity": "category", "id": "bd9689ea-31a1-4dc0-8376-55ffe1a715d3", "locale": "sq", "name": "Deodorantë për femra"}
+{"entity": "category", "id": "da2787b9-faca-4f89-9415-70c3c63bb7c6", "locale": "sq", "name": "Parfume për femra"}
+{"entity": "category", "id": "7d79b2f9-8f95-4c07-a2c7-f90051e8d7a8", "locale": "sq", "name": "Ushqim për mace"}
+{"entity": "category", "id": "744f7b88-b49c-4b55-8923-b505fddd7d7d", "locale": "sq", "name": "Ushqim për qen"}
+{"entity": "category", "id": "6e216e25-e950-46b9-8498-6e6a2b84ef09", "locale": "sq", "name": "Ushqim për kafshë të tjera"}
+{"entity": "category", "id": "5ff3ba2d-94ef-48a7-9863-a8ab4b7b4a4a", "locale": "sq", "name": "Aksesorë për kafshë shtëpiake"}
+{"entity": "category", "id": "7d76264b-bcec-4647-9aa1-25c82679fd3f", "locale": "sq", "name": "Shtroja për kafshë shtëpiake"}
+{"entity": "category", "id": "86eaf8a4-18b1-4548-bc14-80a668eda3a2", "locale": "sq", "name": "Ëmbëlsira për kafshë shtëpiake"}
+{"entity": "category", "id": "7f9cfb64-722b-4fd1-85cd-ad321d50f24f", "locale": "sq", "name": "Peceta të lagura për kafshë shtëpiake"}
+{"entity": "category", "id": "ec43784d-8007-4078-8f3b-a4a061d65120", "locale": "sq", "name": "Çips"}
+{"entity": "category", "id": "22ad8f4b-744e-4dde-87be-cfb160c4dc4d", "locale": "sq", "name": "Flips"}
+{"entity": "category", "id": "9ac3886c-5788-40ca-8c5d-353c4c1d6db7", "locale": "sq", "name": "Krekerë dhe snacks të kripura"}
+{"entity": "category", "id": "706ef2c5-eb76-45f7-937a-9d79b6ee8a51", "locale": "sq", "name": "Fruta me lëvozhgë"}
+{"entity": "category", "id": "4ad0e8a6-4873-407c-b923-c3d97d5cac46", "locale": "sq", "name": "Kokoshka"}
+{"entity": "category", "id": "1746aa8b-c1cf-4024-94d7-20c949bf412c", "locale": "sq", "name": "Produkte proteinike"}
+{"entity": "category", "id": "b3f1cd28-143c-4bed-8585-7e4df8746bba", "locale": "sq", "name": "Fara"}
+{"entity": "category", "id": "643edf27-a4f2-4be2-ae01-b3b7cffb4385", "locale": "sq", "name": "Ajvar, ljutenicë dhe pinxhur"}
+{"entity": "category", "id": "8a640e29-9cc2-4bc7-8576-d44fb7154c0c", "locale": "sq", "name": "Salca aziatike"}
+{"entity": "category", "id": "5141905d-d7a2-4640-af08-3048c12ff680", "locale": "sq", "name": "Sodë, niseste dhe aditivë"}
+{"entity": "category", "id": "2d193849-68ba-4ff9-8ef9-f265cb2b3f31", "locale": "sq", "name": "Fasule, thjerrëza dhe bishtajore"}
+{"entity": "category", "id": "3829f9b7-9112-4b1b-9c56-134c9156ad14", "locale": "sq", "name": "Salcë për çips"}
+{"entity": "category", "id": "358a9bdd-d3ba-430b-afb5-f8529a8a345f", "locale": "sq", "name": "Erëza për gjellë"}
+{"entity": "category", "id": "a866fcea-5973-4dac-b8ab-3ce1da9f8781", "locale": "sq", "name": "Keçap"}
+{"entity": "category", "id": "1818d049-4fe1-49e5-b6e1-515af16281b3", "locale": "sq", "name": "Majonezë"}
+{"entity": "category", "id": "6aa13f5d-958e-4877-ad44-b2e7f3ff82ac", "locale": "sq", "name": "Mustardë"}
+{"entity": "category", "id": "57889a4f-cf14-4bfa-985a-15cae3ca64b7", "locale": "sq", "name": "Vaj ulliri"}
+{"entity": "category", "id": "3dca07a6-dd32-4455-a25d-b1f134010110", "locale": "sq", "name": "Pure domatesh dhe domate të qëruara"}
+{"entity": "category", "id": "b25a42aa-448b-4266-8cb7-218b42e94493", "locale": "sq", "name": "Salcë për makarona"}
+{"entity": "category", "id": "42412969-c52a-484b-88b6-9bb585777127", "locale": "sq", "name": "Erëza për makarona"}
+{"entity": "category", "id": "85e823a5-5eca-4821-9c6f-ca49eb21b751", "locale": "sq", "name": "Konservues"}
+{"entity": "category", "id": "76498963-73a5-45b0-bf5a-39bae16342ac", "locale": "sq", "name": "Spec i kuq pluhur"}
+{"entity": "category", "id": "a1c2e8f9-9a85-4ba4-b228-e2e856ef9345", "locale": "sq", "name": "Kripë"}
+{"entity": "category", "id": "aee4fbfe-0f2b-4b7b-8463-9a72d459dc1a", "locale": "sq", "name": "Salca"}
+{"entity": "category", "id": "8bc6b484-aa59-4983-9f08-2cb0705d688b", "locale": "sq", "name": "Kube supe"}
+{"entity": "category", "id": "49df8a05-bf46-4945-812f-444ba96a5b8c", "locale": "sq", "name": "Vajra të veçanta"}
+{"entity": "category", "id": "5ce87292-b5f0-4f59-a82c-fe7d108b4720", "locale": "sq", "name": "Erëza dhe aromatizues"}
+{"entity": "category", "id": "7e5e8317-e95f-4b80-a699-83df33b7c988", "locale": "sq", "name": "Sheqer"}
+{"entity": "category", "id": "fc205fc2-766c-4c0c-9c47-78801fdaaf78", "locale": "sq", "name": "Ëmbëlsues"}
+{"entity": "category", "id": "7044dac1-bf3c-45b6-b7bf-2140fcac0583", "locale": "sq", "name": "Vaj vegjetal"}
+{"entity": "category", "id": "59eb1a9d-2553-4246-a0cc-8309b674076e", "locale": "sq", "name": "Uthull dhe acide"}
+{"entity": "category", "id": "2c51ca8a-4bcd-4670-ae48-11041430e36a", "locale": "sq", "name": "Biskota dhe kurabie"}
+{"entity": "category", "id": "df04e551-ff06-4fa8-b030-4d7d0f03caa4", "locale": "sq", "name": "Bombonierë"}
+{"entity": "category", "id": "b99a7d50-99de-45d1-8d25-56f2e6e86b66", "locale": "sq", "name": "Torta dhe kekë"}
+{"entity": "category", "id": "eedc4462-9f43-4398-9f6e-2d927058739b", "locale": "sq", "name": "Bonbone me lodër"}
+{"entity": "category", "id": "7bcf779b-ac76-4b6d-a773-a48e0b0089f4", "locale": "sq", "name": "Bare drithërash dhe proteinike"}
+{"entity": "category", "id": "94720c4c-7068-4e0b-8c4c-b2213a07fd53", "locale": "sq", "name": "Çamçakëz"}
+{"entity": "category", "id": "ff09e0fe-ddc2-4427-b29a-dc9b4e9b8f18", "locale": "sq", "name": "Çokollatë"}
+{"entity": "category", "id": "c3854d01-8b07-4446-b65d-cced3c0b77e5", "locale": "sq", "name": "Lyerëse me kakao dhe lajthi"}
+{"entity": "category", "id": "5e5e1a29-8466-4656-aad0-fc0ccf111383", "locale": "sq", "name": "Bare çokollate"}
+{"entity": "category", "id": "221ca4f1-4b75-4f42-a3b7-5100d48d50e4", "locale": "sq", "name": "Bonbone çokollate"}
+{"entity": "category", "id": "c30198a0-e30e-4d9c-8df4-b5ca6c6cd8bb", "locale": "sq", "name": "Shtesa për ëmbëlsira"}
+{"entity": "category", "id": "c213a715-ca7f-4aa7-bc1e-efcc3260165a", "locale": "sq", "name": "Reçel frutash"}
+{"entity": "category", "id": "a4729790-bcc0-4728-922d-1f16be6e6e9c", "locale": "sq", "name": "Bonbone gome dhe të buta"}
+{"entity": "category", "id": "4292df43-8d21-4990-94bf-90267c5ae952", "locale": "sq", "name": "Hallvë"}
+{"entity": "category", "id": "c3294f49-746e-4e10-a75f-931d91753bc2", "locale": "sq", "name": "Bonbone të forta dhe karamele"}
+{"entity": "category", "id": "e89ecb54-ee2d-4a32-b0ad-7b1899ad14a3", "locale": "sq", "name": "Mjaltë"}
+{"entity": "category", "id": "76ede93e-699d-49b9-a400-1032f1373124", "locale": "sq", "name": "Kone akulloreje"}
+{"entity": "category", "id": "6556ff49-568c-4c00-ad63-5a6c704b1f91", "locale": "sq", "name": "Xhem dhe marmelatë"}
+{"entity": "category", "id": "4172fc09-4408-4688-92e0-eb6d0e0f2eff", "locale": "sq", "name": "Lëpirëse"}
+{"entity": "category", "id": "9133d04b-44c3-4bac-89af-7f0b9b5d302a", "locale": "sq", "name": "Gjalpë frutash me lëvozhgë"}
+{"entity": "category", "id": "fa6bb6d9-f5c6-45fb-a8c2-d36710063d90", "locale": "sq", "name": "Puding dhe deserte"}
+{"entity": "category", "id": "043756bf-a711-4856-ba78-d56742b1931b", "locale": "sq", "name": "Ëmbëlsira dhe çokollata sezonale"}
+{"entity": "category", "id": "7e360d5e-3763-4e79-9fab-e110dabee4de", "locale": "sq", "name": "Shtrudel dhe biskota me mjaltë"}
+{"entity": "category", "id": "d3231eb0-fc23-44a6-ac26-44eb23428180", "locale": "sq", "name": "Ëmbëlsira tradicionale"}
+{"entity": "category", "id": "0a6de6dd-7edb-4466-afdf-b1ac6ddcfa91", "locale": "sq", "name": "Pekmez"}
+{"entity": "category", "id": "89d9b0fe-3fb0-4dea-8117-d303969262e6", "locale": "sq", "name": "Llokum dhe bonbone xhelatine"}
+{"entity": "category", "id": "b4ce0806-183b-417e-abcb-48fc48bee20e", "locale": "sq", "name": "Napolitane dhe vafera"}
+{"entity": "category", "id": "b6df1e13-c47a-4f8a-ada5-f347e2bda11e", "locale": "sq", "name": "Shllag"}
+{"entity": "category", "id": "55605a1c-7c36-40bc-af13-e5f4a550fc92", "locale": "sq", "name": "Taketuke"}
+{"entity": "category", "id": "54fcf7ea-4b66-415f-ac17-4074718d5583", "locale": "sq", "name": "Cigare"}
+{"entity": "category", "id": "52f775fc-d2b0-4a5e-a6cf-6e1d7d376963", "locale": "sq", "name": "Puro"}
+{"entity": "category", "id": "d113aea3-bf31-4849-917d-77039e7ade72", "locale": "sq", "name": "Cigare elektronike"}
+{"entity": "category", "id": "c2edb669-ed7d-47fb-a940-92e7f87312cd", "locale": "sq", "name": "Çakmakë dhe ndezës"}
+{"entity": "category", "id": "d4db8e5b-9048-49cc-a3c3-5b0a91064de0", "locale": "sq", "name": "Qeska nikotine"}
+{"entity": "category", "id": "a33dc1dd-e9b2-4605-85b3-da918f144aa1", "locale": "sq", "name": "Set - lëngje për cigare elektronike"}
+{"entity": "category", "id": "3b80ee08-9954-48a7-b1a0-a3513927721c", "locale": "sq", "name": "Aksesorë për duhanpirës"}
+{"entity": "category", "id": "974dac54-7ef9-402d-b1ac-8c27b6312132", "locale": "sq", "name": "Konstruktorë dhe lodra druri"}
+{"entity": "category", "id": "2fb0a539-5cd4-4c0a-ba3c-c3da1a6d9987", "locale": "sq", "name": "Lodra për fëmijë"}
+{"entity": "category", "id": "601a7cf9-e7a7-4e44-8b1e-f88b3de3c8f7", "locale": "sq", "name": "Kostume dhe balona"}
+{"entity": "category", "id": "d31d5b01-f408-4f91-ba84-76cc946db3eb", "locale": "sq", "name": "Kukulla dhe figura"}
+{"entity": "category", "id": "73eb548b-fdc7-40ab-b381-cb906cf9a121", "locale": "sq", "name": "Lojëra dhe enigma"}
+{"entity": "category", "id": "dcd5e6c4-7949-49f6-b0af-a9ee35dcebd3", "locale": "sq", "name": "Lodra për jashtë dhe plazh"}
+{"entity": "category", "id": "bc03d889-c8b1-4a18-a384-2a0e9fc969ad", "locale": "sq", "name": "Lodra prej pelushi"}
+{"entity": "category", "id": "fcbc0f58-4412-4282-9626-72bc87360273", "locale": "sq", "name": "Automjete dhe telekomandë"}

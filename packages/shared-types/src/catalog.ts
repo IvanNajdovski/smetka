@@ -10,8 +10,11 @@ export interface ICatalogManufacturer {
   /** light ink on transparency: show it on the dark logo plate */
   logoOnDark?: boolean;
   websiteUrl?: string;
-  /** LLM-written from the maker's own site; often still missing */
+  /** LLM-written from the maker's own site, in English; often still missing */
   description?: string;
+  /** `description` translated (manufacturer_translations), when there is one */
+  descriptionMk?: string;
+  descriptionSq?: string;
 }
 
 /** a brand as the public pages show it */
@@ -24,7 +27,11 @@ export interface ICatalogBrand {
   logoOnDark?: boolean;
   imageUrl?: string;
   websiteUrl?: string;
+  /** in English */
   description?: string;
+  /** `description` translated (brand_translations), when there is one */
+  descriptionMk?: string;
+  descriptionSq?: string;
   manufacturer?: ICatalogManufacturer;
   /** the chain whose own label this is */
   privateLabelChain?: ILandingChainRef;
@@ -34,6 +41,8 @@ export interface ICatalogCategoryCount {
   id: string;
   name: string;
   nameEn?: string;
+  /** Albanian (category_translations), when there is one */
+  nameSq?: string;
   productCount: number;
 }
 
@@ -98,8 +107,8 @@ export interface IProductPage {
   imageUrls: string[];
   /** e.g. "500 g", "6 x 1.5 l" */
   sizeLabel?: string;
-  category?: { id: string; name: string; nameEn?: string };
-  department?: { id: string; name: string; nameEn?: string };
+  category?: { id: string; name: string; nameEn?: string; nameSq?: string };
+  department?: { id: string; name: string; nameEn?: string; nameSq?: string };
   brand?: ICatalogBrand;
   day?: string;
   /** every chain selling it that day, cheapest first */

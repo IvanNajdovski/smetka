@@ -1,7 +1,11 @@
 'use client';
 
 import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { formatDay } from '@/utils/helpers/date.helpers';
 import { ArrowLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
 import { useProductPageQuery } from '@/api/queries/landing/landing.queries';
@@ -11,7 +15,6 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
-import { allergenLabel } from '@/components/indicators/diet-badges/diet-badges.helpers';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
 import { Skeleton } from '@smetka/ui';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -27,7 +30,15 @@ const LABEL_CLASS = 'mb-2 text-xs font-medium tracking-wide text-slate uppercase
 // nutrition), then the brand and its maker, then every chain's price,
 // cheapest first
 export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) => {
+  const t = useTranslations('ProductPage');
+  const tp = useTranslations('ProductCard');
+  const ta = useTranslations('Allergens');
+  const locale = useLocale();
+  const localName = useLocalName();
   const { data, isLoading, isError } = useProductPageQuery(goldProductId, initialData);
+  // an allergen the Allergens namespace doesn't know shows as the API's key
+  const allergen = (key: string) =>
+    ta.has(key as Parameters<typeof ta>[0]) ? ta(key as Parameters<typeof ta>[0]) : key.replace(/_/g, ' ');
 
   if (isLoading) {
     return (
@@ -40,35 +51,38 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
   if (isError || !data) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-        <p className="text-slate">This product isn&apos;t available.</p>
+        <p className="text-slate">{t('unavailable')}</p>
       </section>
     );
   }
 
-  const name = data.nameEn ?? data.name;
+  const name = localName({ mk: data.name, en: data.nameEn });
   const brand = data.brand;
-  const brandName = brand ? (brand.nameEn ?? brand.name) : undefined;
+  const brandName = brand ? localName({ mk: brand.name, en: brand.nameEn }) : undefined;
+  const brandDescription = brand?.description
+    ? localName({ mk: brand.descriptionMk || brand.description, en: brand.description, sq: brand.descriptionSq })
+    : undefined;
   const best = data.offers.find((o) => !isAsideOffer(o)) ?? data.offers[0];
   const d = data.dietary;
   const hasLabel = Boolean(data.ingredients || d?.allergens || d?.allergenTraces || d?.additives || data.nutrition);
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-slate">
+      <nav aria-label={t('breadcrumb')} className="flex flex-wrap items-center gap-1 text-sm text-slate">
         <Link href="/" className="inline-flex items-center gap-1 hover:text-foreground">
           <ArrowLeftIcon aria-hidden className="size-4" />
-          Home
+          {t('home')}
         </Link>
         {data.department ? (
           <>
             <ChevronRightIcon aria-hidden className="size-4" />
-            <span>{data.department.nameEn ?? data.department.name}</span>
+            <span>{localName({ mk: data.department.name, en: data.department.nameEn, sq: data.department.nameSq })}</span>
           </>
         ) : null}
         {data.category ? (
           <>
             <ChevronRightIcon aria-hidden className="size-4" />
-            <span>{data.category.nameEn ?? data.category.name}</span>
+            <span>{localName({ mk: data.category.name, en: data.category.nameEn, sq: data.category.nameSq })}</span>
           </>
         ) : null}
       </nav>
@@ -94,26 +108,26 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               </Link>
             ) : null}
             <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
-            {data.nameEn && data.nameEn !== data.name ? <p className="mt-1 text-sm text-slate">{data.name}</p> : null}
+            {name !== data.name ? <p className="mt-1 text-sm text-slate">{data.name}</p> : null}
             {data.sizeLabel ? <p className="mt-2 text-sm text-ink-2">{data.sizeLabel}</p> : null}
           </div>
 
           {best ? (
             <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
-              <p className="text-3xl font-semibold text-foreground">{formatDenars(best.price)}</p>
+              <p className="text-3xl font-semibold text-foreground">{formatDenars(best.price, locale)}</p>
               {best.regularPrice ? (
-                <p className="pb-1 text-sm text-slate line-through">{formatDenars(best.regularPrice)}</p>
+                <p className="pb-1 text-sm text-slate line-through">{formatDenars(best.regularPrice, locale)}</p>
               ) : null}
               {best.discountPct ? (
                 <span className="mb-1 rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{best.discountPct}%</span>
               ) : null}
               <p className="w-full text-sm text-slate">
-                Cheapest at <span className="font-medium text-ink-2">{best.chain.name}</span>
-                {data.marketPrice && data.offers.length > 1 ? ` · average ${formatDenars(data.marketPrice)}` : ''}
+                {t.rich('cheapestAt', { chain: best.chain.name, b: (chunks) => <span className="font-medium text-ink-2">{chunks}</span> })}
+                {data.marketPrice && data.offers.length > 1 ? ` · ${t('average', { price: formatDenars(data.marketPrice, locale) })}` : ''}
               </p>
             </div>
           ) : (
-            <p className="text-sm text-slate">Not priced today.</p>
+            <p className="text-sm text-slate">{t('notPriced')}</p>
           )}
 
           {d ? <DietBadges dietary={d} /> : null}
@@ -123,33 +137,33 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               <div className="flex flex-col gap-5">
                 {data.ingredients ? (
                   <div>
-                    <h2 className={LABEL_CLASS}>Ingredients</h2>
+                    <h2 className={LABEL_CLASS}>{t('ingredients')}</h2>
                     <p className="text-sm leading-6 text-ink-2">{data.ingredients.text}</p>
                   </div>
                 ) : null}
                 {d?.allergens || d?.allergenTraces ? (
                   <div>
-                    <h2 className={LABEL_CLASS}>Allergens</h2>
+                    <h2 className={LABEL_CLASS}>{t('allergens')}</h2>
                     <ul className="flex flex-wrap gap-1.5">
                       {(d.allergens ?? []).map((a) => (
                         <li key={a} className="rounded-chip bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
-                          {allergenLabel(a)}
+                          {allergen(a)}
                         </li>
                       ))}
                       {(d.allergenTraces ?? []).map((a) => (
                         <li key={`trace-${a}`} className="rounded-chip border border-line px-2.5 py-0.5 text-xs text-ink-2">
-                          May contain {allergenLabel(a).toLowerCase()}
+                          {t('mayContain', { allergen: allergen(a).toLowerCase() })}
                         </li>
                       ))}
                     </ul>
                     {!d.allergensComplete ? (
-                      <p className="mt-2 text-xs text-slate">Check the pack: this list may not be complete.</p>
+                      <p className="mt-2 text-xs text-slate">{t('allergensIncomplete')}</p>
                     ) : null}
                   </div>
                 ) : null}
                 {d?.additives ? (
                   <div>
-                    <h2 className={LABEL_CLASS}>Additives and emulsifiers</h2>
+                    <h2 className={LABEL_CLASS}>{t('additives')}</h2>
                     <ul className="flex flex-wrap gap-1.5">
                       {d.additives.map((e) => (
                         <li key={e} className="rounded-chip border border-line px-2.5 py-0.5 font-mono text-xs text-ink-2">
@@ -161,13 +175,13 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                 ) : null}
                 {data.nutrition ? (
                   <div>
-                    <h2 className={LABEL_CLASS}>Nutrition per 100 g/ml</h2>
+                    <h2 className={LABEL_CLASS}>{t('nutrition')}</h2>
                     <table className="w-full text-sm">
                       <tbody className="divide-y divide-line">
                         {NUTRITION_ROWS.filter((r) => data.nutrition?.[r.key] !== undefined).map((r) => (
                           <tr key={r.key}>
                             <th scope="row" className={`py-1.5 text-left font-normal text-ink-2 ${r.indent ? 'pl-4 text-slate' : ''}`}>
-                              {r.label}
+                              {t(`nutrient.${r.key}`)}
                             </th>
                             <td className="py-1.5 text-right tabular-nums text-foreground">
                               {data.nutrition?.[r.key]} {r.unit}
@@ -178,10 +192,10 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                     </table>
                   </div>
                 ) : null}
-                {data.dataCredit ? <p className="text-xs text-slate">Source: {data.dataCredit}</p> : null}
+                {data.dataCredit ? <p className="text-xs text-slate">{t('source', { credit: data.dataCredit })}</p> : null}
               </div>
             ) : (
-              <p className="text-sm text-slate">No ingredient data for this product yet.</p>
+              <p className="text-sm text-slate">{t('noLabel')}</p>
             )}
           </div>
         </div>
@@ -190,7 +204,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
       {brand ? (
         <div className="mt-10 grid gap-4 md:grid-cols-[1fr_20rem]">
           <div className={SECTION_CLASS}>
-            <h2 className={LABEL_CLASS}>About the brand</h2>
+            <h2 className={LABEL_CLASS}>{t('aboutBrand')}</h2>
             <div className="flex items-start gap-4">
               <span className={`flex size-16 shrink-0 items-center justify-center rounded-card border border-line p-2 ${logoPlateClass(brand.logoOnDark)}`}>
                 {brand.logoUrl ? (
@@ -204,9 +218,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               </span>
               <div className="min-w-0">
                 <p className="font-semibold text-foreground">{brandName}</p>
-                {brand.description ? <p className="mt-1 text-sm leading-6 text-ink-2">{brand.description}</p> : null}
+                {brandDescription ? <p className="mt-1 text-sm leading-6 text-ink-2">{brandDescription}</p> : null}
                 <Link href={`/brands/${brand.id}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-teal hover:underline">
-                  All {brandName} products
+                  {t('allBrandProducts', { brand: brandName ?? '' })}
                   <ChevronRightIcon aria-hidden className="size-4" />
                 </Link>
               </div>
@@ -218,10 +232,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
 
       {data.offers.length ? (
         <div className={`mt-10 ${SECTION_CLASS}`}>
-          <h2 className="text-xl font-semibold tracking-tight">Prices by chain</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{t('pricesTitle')}</h2>
           <p className="mt-1 text-sm text-slate">
-            Cheapest first{data.day ? `, ${new Date(data.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}. Each
-            price is the median across the chain&apos;s stores.
+            {data.day ? t('pricesSubtitleDay', { day: formatDay(data.day, locale) }) : t('pricesSubtitle')}
           </p>
           <ul className="mt-4 divide-y divide-line">
             {data.offers.map((o, i) => (
@@ -241,32 +254,31 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                     <span className={`truncate text-sm ${i === 0 && !isAsideOffer(o) ? 'font-semibold' : 'text-ink-2'}`}>{o.chain.name}</span>
                     {o.unconfirmed ? (
                       <span className="text-xs text-slate">
-                        Only at {o.unconfirmed.stores} of the {o.unconfirmed.stores30d} stores that had it this month; not
-                        counted as cheapest
+                        {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                       </span>
                     ) : null}
                     {o.secondClass ? (
                       <span className="text-xs text-slate">
-                        <span className="rounded-chip border border-line px-1.5 py-px font-medium text-ink-2">2nd class</span> the
-                        chain&apos;s lower-grade produce; not counted as cheapest
+                        <span className="rounded-chip border border-line px-1.5 py-px font-medium text-ink-2">{tp('secondClass')}</span>{' '}
+                        {t('secondClass')}
                       </span>
                     ) : null}
                   </span>
                 </Link>
                 {i === 0 && !isAsideOffer(o) && data.offers.length > 1 ? (
-                  <span className="rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">Cheapest</span>
+                  <span className="rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('cheapest')}</span>
                 ) : null}
                 <span className="ml-auto flex shrink-0 items-baseline gap-2">
                   {o.discountPct ? (
                     <span className="rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
                   ) : null}
-                  {o.regularPrice ? <span className="text-xs text-slate line-through">{formatDenars(o.regularPrice)}</span> : null}
+                  {o.regularPrice ? <span className="text-xs text-slate line-through">{formatDenars(o.regularPrice, locale)}</span> : null}
                   <span
                     className={`tabular-nums ${
                       i === 0 && !isAsideOffer(o) ? 'text-lg font-semibold' : isAsideOffer(o) ? 'text-sm text-slate' : 'text-sm font-medium text-foreground'
                     }`}
                   >
-                    {formatDenars(o.price)}
+                    {formatDenars(o.price, locale)}
                   </span>
                 </span>
               </li>

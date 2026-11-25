@@ -1,0 +1,497 @@
+{"id": "1fa585bb-bad7-4ab5-ad4f-1c473baed284", "name_mk": "Алкохолни пијалоци", "name_en": "Alcoholic Beverages", "department_en": null, "translated": []}
+{"id": "da0ef91c-4a57-4499-bfd7-2ab210dddd02", "name_mk": "Автомобилски и велосипедски производи", "name_en": "Automotive & Bicycle", "department_en": null, "translated": []}
+{"id": "8aa56dc6-0a1d-4b6c-92c4-fdb8a59462df", "name_mk": "Бебешки производи", "name_en": "Baby Products", "department_en": null, "translated": []}
+{"id": "6f0f988a-8c85-47f8-ac27-da9cf8756b71", "name_mk": "Пијалоци", "name_en": "Beverages", "department_en": null, "translated": []}
+{"id": "af9247c7-0e2e-4518-affd-6d3ffe55edc3", "name_mk": "Леб и пекарски производи", "name_en": "Bread & Bakery", "department_en": null, "translated": []}
+{"id": "aa5e9e3f-f475-4602-bfca-169f2ba96827", "name_mk": "Облека и обувки", "name_en": "Clothing & Footwear", "department_en": null, "translated": []}
+{"id": "38e54bc4-6472-4401-9940-9b7a5ea1b686", "name_mk": "Кафе и чај", "name_en": "Coffee & Tea", "department_en": null, "translated": []}
+{"id": "fdd7b85d-e9b2-4250-8dd7-5af8ca6e9203", "name_mk": "Млечни производи", "name_en": "Dairy Products", "department_en": null, "translated": []}
+{"id": "14e32ab7-e498-41ab-9c17-1a5054307498", "name_mk": "Електроника и апарати", "name_en": "Electronics & Appliances", "department_en": null, "translated": []}
+{"id": "fd883f5a-4c73-4cf3-967b-d0a0cca75c55", "name_mk": "Риба и морска храна", "name_en": "Fish & Seafood", "department_en": null, "translated": []}
+{"id": "6931b6fd-0cbb-47ed-af95-a5f505a74ee2", "name_mk": "Замрзната и конзервирана храна", "name_en": "Frozen & Canned Food", "department_en": null, "translated": []}
+{"id": "ce66537a-ed5a-4b12-8738-456237b8ef51", "name_mk": "Овошје и зеленчук", "name_en": "Fruit & Vegetables", "department_en": null, "translated": []}
+{"id": "1584157e-5fc5-4521-b748-b7492ee248df", "name_mk": "Мебел и декор за дом", "name_en": "Furniture & Home Decor", "department_en": null, "translated": []}
+{"id": "af6f9089-9a02-4c78-9e27-5d2fe587fcd9", "name_mk": "Здравје", "name_en": "Health", "department_en": null, "translated": []}
+{"id": "d4b5539e-261a-4328-81fb-d7060da860ed", "name_mk": "Домаќинство и чистење", "name_en": "Household & Cleaning Products", "department_en": null, "translated": []}
+{"id": "b3ea6ecd-73b2-48c7-8926-ad63778046d4", "name_mk": "Кујна и двор", "name_en": "Kitchen & Yard", "department_en": null, "translated": []}
+{"id": "d0450d53-60f1-4615-b147-90afc2c3ba78", "name_mk": "Месо", "name_en": "Meat", "department_en": null, "translated": []}
+{"id": "334c14f6-a3f6-4c1e-be64-f9154da59b0b", "name_mk": "Канцелариски и училишен прибор", "name_en": "Office & School Supplies", "department_en": null, "translated": []}
+{"id": "82c3c54d-b578-4e2c-ada7-49fe9cfc18b7", "name_mk": "Останато", "name_en": "Other", "department_en": null, "translated": []}
+{"id": "7454c9d9-f06c-40fc-b398-33273785e65b", "name_mk": "Лична нега и козметика", "name_en": "Personal Care & Cosmetics", "department_en": null, "translated": []}
+{"id": "f61066ac-e8b3-4f02-8ffe-2b79e70f4501", "name_mk": "Производи за миленичиња", "name_en": "Pet Products", "department_en": null, "translated": []}
+{"id": "6719188a-d4a8-46c3-b251-d393c4e60dfa", "name_mk": "Снек производи", "name_en": "Snacks", "department_en": null, "translated": []}
+{"id": "8c045bad-a5da-4ae8-8d91-e4e963f64158", "name_mk": "Зачини и додатоци", "name_en": "Spices & Condiments", "department_en": null, "translated": []}
+{"id": "e915e30b-b636-4ff3-872d-80192a18a993", "name_mk": "Слатки и десерти", "name_en": "Sweets & Desserts", "department_en": null, "translated": []}
+{"id": "60c551b2-0465-478d-9627-e9db1e83b199", "name_mk": "Тутун и пушачки производи", "name_en": "Tobacco Products", "department_en": null, "translated": []}
+{"id": "aef9ffa9-7233-4898-90b4-9c486b6eafd5", "name_mk": "Играчки", "name_en": "Toys", "department_en": null, "translated": []}
+{"id": "b5d1754b-5e97-4a81-b304-42359f4260d6", "name_mk": "Аперитиви и горчливи ликери", "name_en": "Aperitifs & bitters", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "7d92aa37-3d79-413b-a86d-87d721477a2a", "name_mk": "Пиво", "name_en": "Beer", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "e74173d1-2e65-40ce-befc-bb1ffdc0c357", "name_mk": "Бренди", "name_en": "Brandy", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "4eb180f3-1ce5-47c5-815a-d83f792132d7", "name_mk": "Сајдер", "name_en": "Cider", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "dc77ca34-b8f4-4e30-b8ee-98af1700000a", "name_mk": "Коктели", "name_en": "Cocktails", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "df814ba3-4eb5-4844-bc11-52e4dd0231f0", "name_mk": "Џин", "name_en": "Gin", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "28d8a25d-5a45-4c0c-a62c-81d836ed6352", "name_mk": "Ликер", "name_en": "Liqueur", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "2456b2a5-4463-445f-9c42-1823c00d8c9c", "name_mk": "Узо и мастика", "name_en": "Ouzo & Mastika", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "1e53b32e-329c-4b71-8d1d-da91a1c95627", "name_mk": "Ракија", "name_en": "Rakija", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "26d0b45f-d49a-4254-90c9-1fe0879f15c2", "name_mk": "Црно вино", "name_en": "Red wine", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "8c5239f6-5afe-4367-8800-f3fb944ace17", "name_mk": "Розе вино", "name_en": "Rosé wine", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "fb27d627-b1c5-45b4-bd8e-31008e15b334", "name_mk": "Рум", "name_en": "Rum", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "e937ffba-60c8-48f1-a814-893636213d12", "name_mk": "Пенливо вино и шампањ", "name_en": "Sparkling wine & champagne", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "5562ea0e-b459-4f90-989d-9164fa9cd0fc", "name_mk": "Текила", "name_en": "Tequila", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "383438bb-e401-49ac-9243-6b25e18da717", "name_mk": "Вотка", "name_en": "Vodka", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "462e20ed-b25f-4025-b53d-b0234ef52f5e", "name_mk": "Виски", "name_en": "Whisky", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "4160fe76-ef47-4452-baf1-99d3b9beb08d", "name_mk": "Бело вино", "name_en": "White Wine", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "41102165-35c3-4741-815c-723f0cf44c4a", "name_mk": "Вино", "name_en": "Wine", "department_en": "Alcoholic Beverages", "translated": []}
+{"id": "2d747ad3-62ce-462b-979c-fe6f7eec4834", "name_mk": "Велосипеди и додатоци", "name_en": "Bicycles", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "6f038e64-b16f-4b68-82ad-98a2830cd905", "name_mk": "Опрема за автомобили", "name_en": "Car Equipment", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "4a27616f-b979-4f20-9272-d441b01d0571", "name_mk": "Освежувач за автомобил", "name_en": "Car air freshener", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "0ea39bb7-d145-4981-b7e2-49eb86fbbc78", "name_mk": "Додатоци за мотор", "name_en": "Engine accessories", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "8f8ee9d2-7d8b-4e3c-b058-28c6f6e2eca0", "name_mk": "Течности и масла", "name_en": "Fluids & oils", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "e8a775f8-7346-4cbe-96a3-5a3a532621fb", "name_mk": "Внатрешност и навлаки", "name_en": "Interior & covers", "department_en": "Automotive & Bicycle", "translated": []}
+{"id": "9f0847de-3ceb-46e2-b64d-b0e5d114a39e", "name_mk": "Бебешки пелени", "name_en": "Baby Diapers", "department_en": "Baby Products", "translated": []}
+{"id": "f45ade20-db9e-4f96-bca7-48f37017123f", "name_mk": "Бебешка храна", "name_en": "Baby Food", "department_en": "Baby Products", "translated": []}
+{"id": "e6405238-18ec-4017-b7bc-326bb4ee27d3", "name_mk": "Бебешки играчки", "name_en": "Baby Toys", "department_en": "Baby Products", "translated": []}
+{"id": "48cea00f-38c3-4f87-b6ee-7c9b3427d36e", "name_mk": "Бебешко капење", "name_en": "Baby bath & shampoo", "department_en": "Baby Products", "translated": []}
+{"id": "5d588c70-b385-47d4-a6bc-34b2ff6afeb7", "name_mk": "Облека и постелина за бебе", "name_en": "Baby clothes & bedding", "department_en": "Baby Products", "translated": []}
+{"id": "940624c0-595c-4d35-99ba-e0a0bfe64582", "name_mk": "Бебешка опрема", "name_en": "Baby gear", "department_en": "Baby Products", "translated": []}
+{"id": "77e68bbb-39b9-4222-ade3-afb7a7df9508", "name_mk": "Бебешка козметика и нега", "name_en": "Baby skin care", "department_en": "Baby Products", "translated": []}
+{"id": "3e38a863-3bc8-4289-a874-2a585c076fa8", "name_mk": "Бебешки влажни марамици", "name_en": "Baby wipes", "department_en": "Baby Products", "translated": []}
+{"id": "84945eb9-3fa2-4e8c-8866-26a2b1dbad45", "name_mk": "Додатоци за хранење и цуцли", "name_en": "Feeding & pacifiers", "department_en": "Baby Products", "translated": []}
+{"id": "1333374e-eca8-4cf9-a2f6-6cdaba54ca40", "name_mk": "Млечна формула за бебе", "name_en": "Infant formula", "department_en": "Baby Products", "translated": []}
+{"id": "ae6f3476-ea7e-4ad8-b2d4-5508ee0d221f", "name_mk": "Детска паста за заби", "name_en": "Kids' toothpaste", "department_en": "Baby Products", "translated": []}
+{"id": "22149093-eaad-42dd-9715-c06f868be14f", "name_mk": "Газирани сокови", "name_en": "Carbonated Juice", "department_en": "Beverages", "translated": []}
+{"id": "100ba084-faa1-4e18-a68f-935d445333dd", "name_mk": "Енергетски и спортски пијалоци", "name_en": "Energy & sports drinks", "department_en": "Beverages", "translated": []}
+{"id": "ee59504e-ef9a-4466-af84-d3d258551828", "name_mk": "Свежи сокови и смути", "name_en": "Fresh juices & smoothies", "department_en": "Beverages", "translated": []}
+{"id": "ca656965-aed1-4c8c-9822-7efb83c48180", "name_mk": "Ладно кафе и кафе напитоци", "name_en": "Iced coffee drinks", "department_en": "Beverages", "translated": []}
+{"id": "5e72b0a6-fb84-4b4a-8b30-d97050e0a6f5", "name_mk": "Ледени чаеви", "name_en": "Iced teas", "department_en": "Beverages", "translated": []}
+{"id": "1f9e98df-2528-4524-b056-df6e57432eff", "name_mk": "Сокови и нектари", "name_en": "Juices & nectars", "department_en": "Beverages", "translated": []}
+{"id": "33e543a2-7ce2-4f53-aa85-443170c0a29f", "name_mk": "Комбуха", "name_en": "Kombucha", "department_en": "Beverages", "translated": []}
+{"id": "74b7e6cf-9e09-4942-aa82-5cc5b5899d88", "name_mk": "Останати пијалоци", "name_en": "Other beverages", "department_en": "Beverages", "translated": []}
+{"id": "d91160e3-ef8f-483f-a128-461362328f28", "name_mk": "Напиток во прав", "name_en": "Powdered Drinks", "department_en": "Beverages", "translated": []}
+{"id": "405e3891-2241-461a-b484-10e1a35851f8", "name_mk": "Сирупи", "name_en": "Syrups", "department_en": "Beverages", "translated": []}
+{"id": "e97df5c4-aa9d-46dd-84b9-d35c8976742f", "name_mk": "Вода", "name_en": "Water", "department_en": "Beverages", "translated": []}
+{"id": "09485cea-ee6e-4708-900f-361b74323daf", "name_mk": "Багет и чијабата", "name_en": "Baguette & ciabatta", "department_en": "Bread & Bakery", "translated": []}
+{"id": "6a29a8a1-447d-43c7-93c4-d557b04c4e82", "name_mk": "Пекарски производи (пекара)", "name_en": "Bakery Products", "department_en": "Bread & Bakery", "translated": []}
+{"id": "ffabfc39-0207-4636-bd0b-44aedf241c87", "name_mk": "Мешавини за печење", "name_en": "Baking Mixes", "department_en": "Bread & Bakery", "translated": []}
+{"id": "0abda7ff-9ee8-4ffa-8d53-bec487cfbe00", "name_mk": "Леб", "name_en": "Bread", "department_en": "Bread & Bakery", "translated": []}
+{"id": "f76cafbb-e612-44e3-a6e2-2447d272583b", "name_mk": "Презла", "name_en": "Breadcrumbs", "department_en": "Bread & Bakery", "translated": []}
+{"id": "ab9aa4a8-d1db-4d8a-84e2-694fd1538fd9", "name_mk": "Житарки за појадок", "name_en": "Breakfast cereals", "department_en": "Bread & Bakery", "translated": []}
+{"id": "83c4eb26-39d6-4f44-bb45-e0df92d7578e", "name_mk": "Ладни сендвичи", "name_en": "Cold Sandwiches", "department_en": "Bread & Bakery", "translated": []}
+{"id": "c3c67c03-eeb9-4417-80b6-a45ab98d3d46", "name_mk": "Кроасан", "name_en": "Croissant", "department_en": "Bread & Bakery", "translated": []}
+{"id": "fe18c94f-d942-49d6-bcb7-c5367ab7bc04", "name_mk": "Брашно", "name_en": "Flour", "department_en": "Bread & Bakery", "translated": []}
+{"id": "d22622f9-fdaa-4299-84a4-9d864d75af3b", "name_mk": "Житни зрна и мешунки", "name_en": "Grains & legumes", "department_en": "Bread & Bakery", "translated": []}
+{"id": "d05ae6a6-f265-405a-b30a-917991c6ef3e", "name_mk": "Мусли и гранола", "name_en": "Muesli & granola", "department_en": "Bread & Bakery", "translated": []}
+{"id": "c1e36eff-3991-441d-89f1-16488c032c54", "name_mk": "Нудли", "name_en": "Noodles", "department_en": "Bread & Bakery", "translated": []}
+{"id": "c831a66f-2f20-4107-b12a-21a8f1cab58a", "name_mk": "Тестенини", "name_en": "Pasta", "department_en": "Bread & Bakery", "translated": []}
+{"id": "6a1815b4-96ac-439f-b46e-899b8cd17f46", "name_mk": "Печива, кифли и крофни", "name_en": "Pastries, rolls & doughnuts", "department_en": "Bread & Bakery", "translated": []}
+{"id": "b5a926f1-249e-4ddc-be5d-d4948825737c", "name_mk": "Кори и тесто", "name_en": "Pastry sheets & dough", "department_en": "Bread & Bakery", "translated": []}
+{"id": "82017000-028f-4c31-a00b-e05f959d36e4", "name_mk": "Пити, бурек и баничка", "name_en": "Pies, burek & banitsa", "department_en": "Bread & Bakery", "translated": []}
+{"id": "c5bf2fbe-0303-444c-a9a0-cb70b06f6f8b", "name_mk": "Палента", "name_en": "Polenta", "department_en": "Bread & Bakery", "translated": []}
+{"id": "65ecbfb3-ae71-4936-b59a-6d406c5d2ad0", "name_mk": "Ориз", "name_en": "Rice", "department_en": "Bread & Bakery", "translated": []}
+{"id": "5efa98d9-38eb-4067-921f-af68e10d84c2", "name_mk": "Двопек и грисини", "name_en": "Rusks & breadsticks", "department_en": "Bread & Bakery", "translated": []}
+{"id": "cfdff900-238c-4128-987c-177b44a002c4", "name_mk": "Гриз и кускус", "name_en": "Semolina & couscous", "department_en": "Bread & Bakery", "translated": []}
+{"id": "67523652-c738-4c46-b356-bcf1d7d39bd8", "name_mk": "Лебче за тост", "name_en": "Toast Bread", "department_en": "Bread & Bakery", "translated": []}
+{"id": "7556e7c0-dee2-411b-8a18-63f9c3aa1d1d", "name_mk": "Тортиљи", "name_en": "Tortillas", "department_en": "Bread & Bakery", "translated": []}
+{"id": "1b220192-7f72-4a08-b8ab-f4eddbf0e51c", "name_mk": "Интегрален леб", "name_en": "Wholegrain bread", "department_en": "Bread & Bakery", "translated": []}
+{"id": "3961e286-04a2-46c5-9387-cca2dd17f986", "name_mk": "Квасец и прашок за печиво", "name_en": "Yeast & baking powder", "department_en": "Bread & Bakery", "translated": []}
+{"id": "56d15761-ab64-4a15-aa7b-b5d7dc26977f", "name_mk": "Ташни, ранци и куфери", "name_en": "Bags, backpacks & luggage", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "5a02a30d-5de2-4320-a319-8a4e5911ffa2", "name_mk": "Облека", "name_en": "Clothing", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "ba76c5d7-2b47-4418-972b-7463db7bddfe", "name_mk": "Обувки", "name_en": "Footwear", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "3ad2a327-8f0a-467f-ac12-1fdcc2a23002", "name_mk": "Капи, ракавици и шалови", "name_en": "Hats, gloves & scarves", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "c5e108d1-a15e-4363-b945-4a1c2a3ac322", "name_mk": "Накит и аксесоари", "name_en": "Jewellery & accessories", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "ad44bad5-0606-451c-8a44-de6aacac3ced", "name_mk": "Чорапи и хулахопки", "name_en": "Socks & tights", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "c0b9431f-5965-4d83-96a5-8217edd63566", "name_mk": "Летни и плажни", "name_en": "Swim & beachwear", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "9b4b354f-0851-4eef-bc82-ca238491bfa5", "name_mk": "Долна облека", "name_en": "Underwear", "department_en": "Clothing & Footwear", "translated": []}
+{"id": "8a62bcc8-49c0-4dd5-bce5-4f0e75ce8ee1", "name_mk": "Капучино, топло чоколадо, какао", "name_en": "Cappuccino, Hot Chocolate, Cocoa", "department_en": "Coffee & Tea", "translated": []}
+{"id": "fa9a4900-ba81-4ca7-b4ea-1a23498ba110", "name_mk": "Кафе", "name_en": "Coffee", "department_en": "Coffee & Tea", "translated": []}
+{"id": "425969db-aa77-4d99-887d-37a6b44344ed", "name_mk": "Филтри за кафе и чај", "name_en": "Coffee & tea filters", "department_en": "Coffee & Tea", "translated": []}
+{"id": "336d244c-76ca-43a6-a8ee-38f28532e8a8", "name_mk": "Обелувач за кафе", "name_en": "Coffee whitener", "department_en": "Coffee & Tea", "translated": []}
+{"id": "94cf094b-3d90-4cd2-8c83-5000ac55faaf", "name_mk": "Инстант кафе", "name_en": "Instant Coffee", "department_en": "Coffee & Tea", "translated": []}
+{"id": "d02ce4c5-ccb8-4908-9b70-93c839a2bb9e", "name_mk": "Чај", "name_en": "Tea", "department_en": "Coffee & Tea", "translated": []}
+{"id": "feb85018-4154-41f4-afa2-b25111143bdc", "name_mk": "Турско кафе", "name_en": "Turkish Coffee", "department_en": "Coffee & Tea", "translated": []}
+{"id": "a88bcc2c-f7e0-4784-8987-b63a7c2a2dd3", "name_mk": "Ајран и ферментирани млека", "name_en": "Ayran & cultured milks", "department_en": "Dairy Products", "translated": []}
+{"id": "02304b93-1f68-4016-b7d2-a0e9b616a60b", "name_mk": "Путер", "name_en": "Butter", "department_en": "Dairy Products", "translated": []}
+{"id": "c8068ce5-1219-4e47-99a4-ffc22b2c331c", "name_mk": "Конзервирано млеко", "name_en": "Canned/preserved milk", "department_en": "Dairy Products", "translated": []}
+{"id": "c2f30db9-54c0-41d3-9625-c0ee73c21d88", "name_mk": "Павлака за готвење", "name_en": "Cooking Cream", "department_en": "Dairy Products", "translated": []}
+{"id": "af0ed635-8b46-4731-a2ee-df26ea8ae678", "name_mk": "Крем сирење и намази", "name_en": "Cream cheese & spreads", "department_en": "Dairy Products", "translated": []}
+{"id": "27a08d9b-34f2-4f46-83cc-f8ad05a2f641", "name_mk": "Едамер, гауда и тврди сирења", "name_en": "Edam, gouda & hard cheeses", "department_en": "Dairy Products", "translated": []}
+{"id": "18bc3f0a-8afe-41b1-9e3a-971e07867d3a", "name_mk": "Јајца", "name_en": "Eggs", "department_en": "Dairy Products", "translated": []}
+{"id": "8f8b1f35-458c-404a-aa5c-a9fdb3f98782", "name_mk": "Фета и меки сирења", "name_en": "Feta & soft cheeses", "department_en": "Dairy Products", "translated": []}
+{"id": "3f4ca56c-ec3e-4faa-a325-c07847d41023", "name_mk": "Овошен јогурт", "name_en": "Fruit Yogurt", "department_en": "Dairy Products", "translated": []}
+{"id": "03a9aec2-a003-4d3c-95bf-83f08ac59991", "name_mk": "Сирење за скара", "name_en": "Grilling cheese", "department_en": "Dairy Products", "translated": []}
+{"id": "6ba828c5-0b6c-4161-8ddc-7b2ce669d95a", "name_mk": "Кајмак", "name_en": "Kaymak", "department_en": "Dairy Products", "translated": []}
+{"id": "2f52491b-1ba7-474b-a71d-7c94f051e033", "name_mk": "Кефир", "name_en": "Kefir", "department_en": "Dairy Products", "translated": []}
+{"id": "31e85a59-d76c-40b5-b71a-d9addbd1a4a9", "name_mk": "Маргарин", "name_en": "Margarine", "department_en": "Dairy Products", "translated": []}
+{"id": "78cbeaf3-af3f-4bf4-bb13-a82eb54bb6f0", "name_mk": "Млеко", "name_en": "Milk", "department_en": "Dairy Products", "translated": []}
+{"id": "5bd9ee2a-9f16-49c5-be50-62dcf1ca5d2a", "name_mk": "Млечни напитоци", "name_en": "Milk drinks", "department_en": "Dairy Products", "translated": []}
+{"id": "942ee09b-5ea0-44c3-8cff-9b85b9aa12cc", "name_mk": "Моцарела", "name_en": "Mozzarella", "department_en": "Dairy Products", "translated": []}
+{"id": "61fb27d9-11d1-4be1-ade4-4ecd50f6cb29", "name_mk": "Пармезан", "name_en": "Parmesan", "department_en": "Dairy Products", "translated": []}
+{"id": "9f8546ad-4312-419f-98bb-d0b312b03bf0", "name_mk": "Обичен јогурт", "name_en": "Plain Yogurt", "department_en": "Dairy Products", "translated": []}
+{"id": "4d157e7e-d41b-4c82-a4f9-b3b5ca99c376", "name_mk": "Растително млеко", "name_en": "Plant-based Milk", "department_en": "Dairy Products", "translated": []}
+{"id": "989d4af7-4a03-413f-9096-3347956e0033", "name_mk": "Растителни сирења", "name_en": "Plant-based cheeses", "department_en": "Dairy Products", "translated": []}
+{"id": "ee8b6830-3e6d-4f59-9e28-d0e3860e1e5a", "name_mk": "Топено сирење", "name_en": "Processed Cheese", "department_en": "Dairy Products", "translated": []}
+{"id": "2877d534-527f-40c1-ae4e-53967c269f7d", "name_mk": "Слајс", "name_en": "Sliced cheese", "department_en": "Dairy Products", "translated": []}
+{"id": "d375dad2-b271-469b-9565-8a6a2338139b", "name_mk": "Павлака", "name_en": "Sour Cream", "department_en": "Dairy Products", "translated": []}
+{"id": "b7f46ae3-8be9-4f16-8c12-4b065a06b60f", "name_mk": "Кисело млеко", "name_en": "Sour milk", "department_en": "Dairy Products", "translated": []}
+{"id": "4cfbd64f-c1ad-4b84-ac2c-73daf99dcfaa", "name_mk": "Урда", "name_en": "Whey Cheese / Urda", "department_en": "Dairy Products", "translated": []}
+{"id": "6f6a3465-f713-494b-b942-7756558b7b43", "name_mk": "Слатка павлака и крем за шлаг", "name_en": "Whipping cream", "department_en": "Dairy Products", "translated": []}
+{"id": "2560ad94-f86b-45e2-8e5b-07a98d71123c", "name_mk": "Бело сирење", "name_en": "White cheese", "department_en": "Dairy Products", "translated": []}
+{"id": "68887483-f95e-4da0-bc78-694e6e076413", "name_mk": "Кашкавал", "name_en": "Yellow Cheese", "department_en": "Dairy Products", "translated": []}
+{"id": "4fed0cdf-b487-4903-9858-8ec0ac0376b8", "name_mk": "Аудио-видео додатна опрема", "name_en": "Audio-Video Accessories", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "a011058f-bd56-4ff8-aa45-4464588c83d8", "name_mk": "Батерии", "name_en": "Batteries", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "25d1aa0c-4a4a-464e-a6f5-b0f79749526e", "name_mk": "Батериски светилки", "name_en": "Battery Flashlights", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "f8040f5a-5f58-417f-94ed-d74dbeda3ed9", "name_mk": "Кабли", "name_en": "Cables", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "370f8a0a-9bc1-4625-9562-285638e6664f", "name_mk": "Полначи и адаптери", "name_en": "Chargers & adapters", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "a42710b4-d6b4-45d2-a8f8-04f16e574b81", "name_mk": "Часовник", "name_en": "Clock / Watch", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "48850755-a3c6-4c38-8b0f-37607412b3c2", "name_mk": "Апарати за кафе", "name_en": "Coffee Makers", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "4e232e1c-e766-4a92-871f-cd69b45cb31c", "name_mk": "Компјутерска опрема", "name_en": "Computer accessories", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "4a33203b-05e3-45ba-bffd-0a4b7beb8a4e", "name_mk": "Фрижидери и ладилни елементи", "name_en": "Cool boxes & cooling packs", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "7d4da40d-80d2-409d-be6e-28d192504a8e", "name_mk": "Електрични скари", "name_en": "Electric grills", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "750222a6-335f-4c72-8bec-ceeee6939959", "name_mk": "Електрични бокали", "name_en": "Electric kettles", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "2523b611-d3c6-4afd-8218-bd8dceee0f8e", "name_mk": "Електроматеријал", "name_en": "Electrical supplies", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "625702ba-d600-4119-af5e-c8a58e6c9edf", "name_mk": "Продолжни кабли", "name_en": "Extension Cords", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "f31b8c07-5a20-4753-ad2c-08de69515dba", "name_mk": "Вентилатор", "name_en": "Fan", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "f65e897c-2d77-4a7b-9bc5-ac39451850dd", "name_mk": "Рачен блендер", "name_en": "Hand blender", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "8d6f6325-e735-4396-ad7b-0754066569f5", "name_mk": "Греалки", "name_en": "Heaters", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "d1c91df0-cd3f-49b0-a161-9053db6e5949", "name_mk": "Пегли", "name_en": "Irons", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "59e5b5ec-779f-46f0-a05c-f510579c926a", "name_mk": "Кујнски апарати", "name_en": "Kitchen appliances", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "f1c9dd42-fadb-4f65-9f0d-fe769539ed65", "name_mk": "Сушара за алишта", "name_en": "Laundry dryer/rack", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "4d24a79d-e53b-4a6a-aba6-69d3cf5a54ad", "name_mk": "Сијалици", "name_en": "Light Bulbs", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "70f7a3f7-674b-4334-a1e2-dbaa07c3ede8", "name_mk": "Осветлување", "name_en": "Lighting", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "b6d44f80-e70e-4bd5-8e1a-f78cf8beb5d6", "name_mk": "Миксери", "name_en": "Mixers", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "ea831204-7f60-4c75-9eda-f715ef975968", "name_mk": "Останати машини и додатоци", "name_en": "Other machines and accessories", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "7f14a326-84bf-43d3-88cb-89b41ee31d91", "name_mk": "Сијалици за во двор", "name_en": "Outdoor light bulbs", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "1484067b-31ca-402c-a694-cc24bfaaabec", "name_mk": "Телефони и паметни уреди", "name_en": "Phones & smart devices", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "75133c52-757b-4777-ad51-1d8afa780b0a", "name_mk": "Пили и додатоци", "name_en": "Saw blades and accessories", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "88bdf3dc-c41e-47eb-8ffd-f7c4aad3f2ba", "name_mk": "Вага", "name_en": "Scale", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "51817e36-2d3e-40e8-85bf-43bee92c9f35", "name_mk": "Мали апарати за домаќинство", "name_en": "Small home appliances", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "12c3dd18-a8fd-44a5-b0c2-0254a819fada", "name_mk": "Тостер", "name_en": "Toaster", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "922f804e-edf9-4b72-9472-7d34bdcf4e59", "name_mk": "Правосмукалки и додатоци", "name_en": "Vacuum cleaners & accessories", "department_en": "Electronics & Appliances", "translated": []}
+{"id": "82b9f56d-5fd5-4edb-be0d-01e2219c95fc", "name_mk": "Риба", "name_en": "Fish", "department_en": "Fish & Seafood", "translated": []}
+{"id": "636c8cd3-05d0-4719-8b72-b0ae0480359d", "name_mk": "Лосос", "name_en": "Salmon", "department_en": "Fish & Seafood", "translated": []}
+{"id": "6bd4028d-b2d5-439c-8b12-6e3456a10618", "name_mk": "Морски плодови", "name_en": "Seafood", "department_en": "Fish & Seafood", "translated": []}
+{"id": "e9ba86f0-6f17-4303-a768-81f98d877e64", "name_mk": "Додатоци за суши", "name_en": "Sushi ingredients", "department_en": "Fish & Seafood", "translated": []}
+{"id": "821c0f91-54dc-4b84-aa8d-afcef64fc628", "name_mk": "Конзервиран зеленчук - цвекло", "name_en": "Canned Beetroot", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "323fb7ad-1152-46bd-a792-443b52275de1", "name_mk": "Конзервирана риба", "name_en": "Canned Fish", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "4e8e6acf-9bf6-4b0c-8919-ef18c3873db7", "name_mk": "Конзервиран зеленчук - корнишон", "name_en": "Canned Gherkins", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "3cf6d33e-39d7-4a25-b054-46cd60ec5cb8", "name_mk": "Конзервиран зеленчук - феферон", "name_en": "Canned Hot Peppers", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "44e4d127-9dda-4cb8-9e7f-200aa1effb0e", "name_mk": "Конзервирано месо", "name_en": "Canned Meat", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "b063d489-452f-4ad5-a666-40ac3fe0d2d4", "name_mk": "Конзервиран зеленчук - печурки", "name_en": "Canned Mushrooms", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "db70e17f-4c67-42ee-a59c-b32299f98b3b", "name_mk": "Конзервиран зеленчук - пиперки", "name_en": "Canned Peppers", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "e80b331a-de50-4b9c-aa7a-3cabc513dce8", "name_mk": "Конзервиран зеленчук - останато", "name_en": "Canned Vegetables - Other", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "38546923-e840-4f86-8ef0-f166e2304f43", "name_mk": "Конзервиран зеленчук - грашок", "name_en": "Canned Vegetables - Peas", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "2e0cbed7-bd7a-4e17-bcff-c0305b971710", "name_mk": "Конзервирано овошје и компот", "name_en": "Canned fruit & compote", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "3525a5c1-b671-4752-8e61-bbf625cb19d8", "name_mk": "Полнети и инстант тестенини", "name_en": "Filled & instant pasta", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "4d86d862-f02b-4843-b90c-bfea6e6dcd61", "name_mk": "Помфрит и производи од компир", "name_en": "French Fries and Potato Products", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "392055b1-9d30-4229-95bd-09aadb0350ae", "name_mk": "Замрзнати панирани производи", "name_en": "Frozen Breaded Products", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "fb5feb03-cfe5-43a5-aac9-c69b520f60f7", "name_mk": "Замрзнато овошје", "name_en": "Frozen Fruit", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "3693f71e-4cf9-47bb-ad40-901e1ad2053c", "name_mk": "Замрзнат зеленчук", "name_en": "Frozen Vegetables", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "b978244c-d1ae-4613-be78-decfb41978f4", "name_mk": "Замрзната риба и морски плодови", "name_en": "Frozen fish & seafood", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "3c1381e9-c35c-4115-b379-e9dbadd2953b", "name_mk": "Замрзнато месо", "name_en": "Frozen meat", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "d2c4e8b2-7b22-4254-b8d9-9b9cb8b48c40", "name_mk": "Смрзнати печива и тесто", "name_en": "Frozen pastries & dough", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "6c234561-59d1-4d8f-a33a-5620a3ecbd29", "name_mk": "Овошно пире", "name_en": "Fruit Puree", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "7469e859-3c85-4653-b683-44b111a2eb0b", "name_mk": "Хумус", "name_en": "Hummus", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "0ce02a6c-fefd-4956-8c80-c49b725efca0", "name_mk": "Мраз (коцки и сув мраз)", "name_en": "Ice (cubes & dry ice)", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "32ded7c6-0f88-4f03-b3f8-98c56e53f309", "name_mk": "Сладолед", "name_en": "Ice Cream", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "917f405e-0985-46bd-b1a4-425f59ee3eb1", "name_mk": "Маслинки", "name_en": "Olives", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "9d129a98-552f-4e66-b8f9-d5f7cc4dceb6", "name_mk": "Туршија", "name_en": "Pickles", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "bd180e69-827b-4ceb-987f-70d40ac14ab2", "name_mk": "Пица", "name_en": "Pizza", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "9badd5bf-7cef-4aa6-9f4c-b461767b053e", "name_mk": "Паштети", "name_en": "Pâtés", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "0c1a4331-fcbf-4c65-9aa9-27b8715e4658", "name_mk": "Готови јадења", "name_en": "Ready Meals", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "54118452-82ab-44c7-9574-41ce95f46bad", "name_mk": "Намази", "name_en": "Savory spreads", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "ee6424a5-740c-4cda-b323-8bcf1a899953", "name_mk": "Супи и чорби", "name_en": "Soups", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "3c0e2c7f-80c7-4bc0-8354-41b0dea0e00e", "name_mk": "Туна", "name_en": "Tuna", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "40f60ddb-af94-4fde-b82f-2b387cb26926", "name_mk": "Веган храна", "name_en": "Vegan Food", "department_en": "Frozen & Canned Food", "translated": []}
+{"id": "215292a8-cc5f-4d3d-a207-09da577bcb92", "name_mk": "Јаболка", "name_en": "Apples", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "4ced3016-e427-4ef6-94d0-f5a77f1ace0d", "name_mk": "Кајсија", "name_en": "Apricot", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "9ee0457f-110c-4919-aa40-47c01f09c356", "name_mk": "Ароматични билки", "name_en": "Aromatic Herbs", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "e883dc2f-8e2b-40dc-9171-bd916b0aa3b1", "name_mk": "Рукола", "name_en": "Arugula", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "556a2d0b-dcfb-480a-acea-f8e6ece5da19", "name_mk": "Банани", "name_en": "Bananas", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "3eff8acf-9228-4b4b-8afc-6bb66372a516", "name_mk": "Цвекло", "name_en": "Beetroot", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "081b5b9e-ee3a-4d70-83ee-b9b408273664", "name_mk": "Лист од зелка", "name_en": "Cabbage leaf", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "fe269eb7-f449-4ad2-9f5d-101ab58a9110", "name_mk": "Морков", "name_en": "Carrot", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "c1ed56a7-79b7-4f3e-baff-66f71f70f1e4", "name_mk": "Цреша", "name_en": "Cherry", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "cf20d773-3edd-44c4-a1af-a4f2897b91e1", "name_mk": "Кокос и кокосови производи", "name_en": "Coconut and Coconut Products", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "c63422cc-5982-4dfd-99d0-2e55e1583cc4", "name_mk": "Пченка", "name_en": "Corn", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "7798061b-efb5-4940-af8c-681d6f9a4907", "name_mk": "Краставица", "name_en": "Cucumber", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "3e75492b-47d6-4f47-aac9-3f1b23450d8b", "name_mk": "Суво овошје", "name_en": "Dried fruits", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "f57db268-5ec6-43ff-8d0f-8ce7721158b5", "name_mk": "Сушен зеленчук", "name_en": "Dried vegetables", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "ad5b4fb4-908d-4f7e-ab73-ae9918ef4f47", "name_mk": "Малиџано", "name_en": "Eggplant", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "2db8420e-d888-4297-b251-fc8f62adaca4", "name_mk": "Егзотично овошје", "name_en": "Exotic fruit", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "2958780d-8847-4ef9-b764-468eca7387d4", "name_mk": "Смоква", "name_en": "Fresh figs", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "d4250b72-5a6b-4a79-aee8-4c2c710640c4", "name_mk": "Свежо овошје", "name_en": "Fresh fruit", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "d6b13510-1c5f-42b2-8657-805a74c1f2aa", "name_mk": "Пипер свеж", "name_en": "Fresh pepper", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "85b0ff63-503e-400e-9d89-dc67e2494b71", "name_mk": "Свежи домати", "name_en": "Fresh tomatoes", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "63d732f9-5b58-4373-b091-19903e5c215e", "name_mk": "Свеж зеленчук", "name_en": "Fresh vegetables", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "6c47d41b-c245-423d-a1d5-1083cb07a278", "name_mk": "Лути пиперчиња", "name_en": "Hot Peppers", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "db220386-d744-4bd6-92be-d70c04dc837f", "name_mk": "Киви", "name_en": "Kiwi", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "791c26ba-48a9-4ffb-b854-a63095d24d99", "name_mk": "Праз", "name_en": "Leeks", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "61bb1d55-5add-4dd5-b188-aa11bd81e40b", "name_mk": "Цитрон", "name_en": "Lemon", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "0522da6d-0796-4416-b1bb-1ddd3b241ebd", "name_mk": "Лимон", "name_en": "Lemon", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "a9f1a2ef-8dbd-4299-80d6-2b3950eae780", "name_mk": "Зелени салати", "name_en": "Lettuce & salad greens", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "3509209a-893b-4389-93ef-4363f34c7999", "name_mk": "Мандарина", "name_en": "Mandarin", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "32bc6b06-ccec-4790-a5cb-3b2b085da46b", "name_mk": "Печурки", "name_en": "Mushrooms", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "6fbf9447-748d-4fa6-adb6-a326c461fea0", "name_mk": "Кромид", "name_en": "Onion", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "ae1e6206-dad0-46f0-b4bc-da3fc14aa972", "name_mk": "Портокал", "name_en": "Oranges", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "83520267-a408-4e0c-be26-e607600c189e", "name_mk": "Останато овошје", "name_en": "Other fruit", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "0e5bf1e7-5efb-4745-b5cc-b80486098156", "name_mk": "Праски и нектарини", "name_en": "Peaches and nectarines", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "1cf02e5d-a5aa-4ace-88dd-16635d645c94", "name_mk": "Круши и сливи", "name_en": "Pears and plums", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "440d19d8-4a5c-4395-ab22-a110bc751f3f", "name_mk": "Компири", "name_en": "Potatoes", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "d1b773d3-5a6d-4c32-8de4-e320c84bf1be", "name_mk": "Лубеница", "name_en": "Watermelon", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "b29b4a45-adfd-4671-a885-659d0baa3e2d", "name_mk": "Тиквички", "name_en": "Zucchini", "department_en": "Fruit & Vegetables", "translated": []}
+{"id": "7cb743fe-4270-4b04-adfb-2dea6c26c5d0", "name_mk": "Постелнина и пешкири", "name_en": "Bedding & towels", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "7cd326b4-52fd-4ef9-acf2-fed1068393bf", "name_mk": "Роденденска декорација и реквизити", "name_en": "Birthday decorations and accessories", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "77687517-e603-4db6-aa93-786e0146f069", "name_mk": "Свеќници и свеќи", "name_en": "Candle Holders & Candles", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "dc8cef32-0170-4ee0-85e1-2fe8a7702c0e", "name_mk": "Завеси и чаршави за маса", "name_en": "Curtains & tablecloths", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "532ec4ac-fbc8-48f1-a185-f64f1bc58d2d", "name_mk": "Декор", "name_en": "Decor", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "e7b8ec00-d29a-4190-9037-f5d62ddd7881", "name_mk": "Цвеќе", "name_en": "Flowers", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "7e54dc59-5fde-418d-a988-93cb883a3bf8", "name_mk": "Мебел", "name_en": "Furniture", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "1063c36e-126c-4d50-b7a0-609ae0cf2757", "name_mk": "Дом - останато", "name_en": "Home - other", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "70b86ab5-e7e5-4202-af86-088afbd5581c", "name_mk": "Осветлување", "name_en": "Lighting", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "31a28479-3259-4460-9bd5-9cafce1de997", "name_mk": "Организатори и складирање", "name_en": "Organisers & storage", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "a14a2830-ce8b-4043-89c7-6a7ab9c6c785", "name_mk": "Теписи и патосници", "name_en": "Rugs & mats", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "d289e34b-427b-43e2-b184-59049d104665", "name_mk": "Сезонска декорација", "name_en": "Seasonal decorations", "department_en": "Furniture & Home Decor", "translated": []}
+{"id": "fdfc7b69-ba22-4371-b7e2-9ba682634948", "name_mk": "Сирупи и пастили за грло", "name_en": "Cough syrups & throat lozenges", "department_en": "Health", "translated": []}
+{"id": "66c2be4a-cdc9-49fc-9855-2382fb28bfba", "name_mk": "Медицински помагала и ортози", "name_en": "Medical aids & orthoses", "department_en": "Health", "translated": []}
+{"id": "28da44a2-f6ab-41ac-8162-1915e5996b5d", "name_mk": "Мерачи и тестови", "name_en": "Meters & tests", "department_en": "Health", "translated": []}
+{"id": "41be78f4-bd45-41fa-841a-1b4a09d247d2", "name_mk": "Лекови без рецепт", "name_en": "Over-the-counter medicines", "department_en": "Health", "translated": []}
+{"id": "0b2a1dce-b977-43d9-9269-905f32ae599c", "name_mk": "Лекови на рецепт", "name_en": "Prescription medicines", "department_en": "Health", "translated": []}
+{"id": "f5e96fee-0f2f-47cd-b15e-541aa5dabdfd", "name_mk": "Ќеси и торби", "name_en": "Bags", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "baa56b0a-61ac-4893-b6ee-e0eff1d76a1b", "name_mk": "Корпи, легени и кутии", "name_en": "Baskets, tubs & boxes", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "67ac8525-d635-4c33-a1f5-89dd69ab5962", "name_mk": "Средства за чистење бања и бигор", "name_en": "Bathroom & limescale cleaners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "43546a84-6f88-463a-b415-8bb433ea742d", "name_mk": "Опрема за бања и тоалет", "name_en": "Bathroom & toilet accessories", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "97c6903c-43e7-41a5-a506-1cac12a7b482", "name_mk": "Метли, лопатки и четки", "name_en": "Brooms, dustpans & brushes", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "a9d31b52-fa88-4838-b7e7-e4de3d79a53c", "name_mk": "Свеќи за торта", "name_en": "Cake candles", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "3326d64e-df59-4cdd-bb64-5c469dcd9d90", "name_mk": "Опрема за чистење", "name_en": "Cleaning Equipment", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "a0cdea93-e9d2-42a6-abaf-183b8900f061", "name_mk": "Прибор и садови", "name_en": "Cutlery & tableware", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "e3ef6254-9c75-43c8-8233-5d4d80f02fba", "name_mk": "Против влага и мувла", "name_en": "Damp & mould", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "7d324e91-d15b-4b98-b704-300a80a645ec", "name_mk": "Течно средство за садови", "name_en": "Dishwashing Liquid", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "18eb57de-b8bf-42d0-b13b-8a1ddde58ae1", "name_mk": "Средства за дезинфекција и заштита", "name_en": "Disinfectants & protective agents", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "ed337810-b37f-40b2-a9ad-38491e08da97", "name_mk": "Еднократни чаши и чинии", "name_en": "Disposable cups & plates", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "68549dd4-2e64-4ea8-ad2d-ab11684e8b7e", "name_mk": "Бои за јајца", "name_en": "Egg dyes", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "3cb41125-08a5-43f9-9677-22ceb1815d98", "name_mk": "Омекнувач за ткаенини", "name_en": "Fabric Softener", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "fda49904-979b-4d25-bdf9-f5fc8e77b5a5", "name_mk": "Крпи и марамици за под", "name_en": "Floor cloths & wipes", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "2d0234e9-0038-4115-8f53-057d75a788ca", "name_mk": "Подови, мебел и теписи", "name_en": "Floor, furniture & carpet care", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "12ab5026-d248-4691-a2b9-9f234c4284d9", "name_mk": "Фолии и хартија за печење", "name_en": "Foils & baking paper", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "88bba96d-d8df-4a21-93d2-a9db212fdbf9", "name_mk": "Кеси за храна и замрзнување", "name_en": "Food & freezer bags", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "cb18aebc-f2bb-4678-b3c7-8aafa2b29e5c", "name_mk": "Ќеси и хартија за подарок", "name_en": "Gift bags & wrapping", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "8859d3c3-404b-4281-9d77-3abbbeacdba5", "name_mk": "Чистачи за стакло и прозорци", "name_en": "Glass & window cleaners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "44bf6182-eddf-4411-9f40-ec6518412dba", "name_mk": "Помошни предмети за домаќинство", "name_en": "Household Utility Items", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "18d6692a-2dd9-48dc-9786-d3569105d2c7", "name_mk": "Инсектициди и заштита од комарци", "name_en": "Insecticides & mosquito protection", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "99cda743-8f3b-40ac-8435-0a1be2b86944", "name_mk": "Кујнска и домашна хартија", "name_en": "Kitchen & household paper", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "262ca107-2dca-48e2-a0e1-8b2709c643c1", "name_mk": "Средства за чистење кујна", "name_en": "Kitchen Cleaners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "c8c25ad5-af0b-494d-a4f5-682b5e164774", "name_mk": "Кујнски крпи и ракавици", "name_en": "Kitchen towels & oven gloves", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "e20e6566-5563-4e7f-8597-4e594d8c1004", "name_mk": "Опрема за перење и пеглање", "name_en": "Laundry & ironing supplies", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "6ddd72f5-0938-43af-903a-ae5670eed455", "name_mk": "Капсули детергент за перење", "name_en": "Laundry Detergent Capsules", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "a50ea4a7-3db9-40ea-96a6-d0955a99df9d", "name_mk": "Гел детергент за перење", "name_en": "Laundry Detergent Gel", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "4805b2b0-5346-48f8-b48e-56f23ae41dc4", "name_mk": "Прашок за перење", "name_en": "Laundry Powder", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "08ccfdcd-d0de-45df-beee-880a2cad0f45", "name_mk": "Отстранувач на влакна", "name_en": "Lint remover", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "45cdfbc0-889f-4eff-b24d-ab687323502f", "name_mk": "Машинско миење садови", "name_en": "Machine Dishwashing", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "52ecf314-e0a2-46c3-bbdd-a937b0b5fe52", "name_mk": "Моп", "name_en": "Mop", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "42e1e073-4b7d-4242-aaab-edf0c8ea7ea3", "name_mk": "Резерва и додатоци за моп", "name_en": "Mop refills & accessories", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "0041a6c3-7c94-4469-9faf-857c081cf3a0", "name_mk": "Салвети", "name_en": "Napkins", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "b350e793-dfd7-4521-9b07-0d62dd0c5444", "name_mk": "Останати детергенти за алишта", "name_en": "Other laundry detergents", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "e93d8a38-d38d-4ca1-9da4-fc5cbdbe8106", "name_mk": "Амбалажа", "name_en": "Packaging", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "f1c07ae8-5adc-4587-966d-587b88c6b566", "name_mk": "Бои и прибор за фарбање", "name_en": "Paint & painting supplies", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "ac1a4b3e-c7fe-4f8e-9553-0177cd695c8f", "name_mk": "Освежувачи за простории", "name_en": "Room fresheners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "de512e04-597a-433c-91a6-6c3878809a4e", "name_mk": "Сет - перење", "name_en": "Set - laundry", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "59e10bf0-b7e9-4da3-bda4-a52dca7eca1a", "name_mk": "Нега на обувки", "name_en": "Shoe care", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "631de08a-12c8-43ef-a4ed-6403cc90cff8", "name_mk": "Сунѓери, крпи и жица", "name_en": "Sponges, cloths & scourers", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "5187c083-82a2-4821-bc4f-68ed63cc9921", "name_mk": "Флеки, белина и додатоци за перење", "name_en": "Stain removers, bleach & laundry additives", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "3f876ea5-4590-43ae-80fc-c601110ca4ef", "name_mk": "Средства за чистење тоалет", "name_en": "Toilet Cleaners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "6820bde8-fa14-4437-bda5-bd2da2e36dca", "name_mk": "Тоалетна хартија", "name_en": "Toilet Paper", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "09932678-3ec6-4a4d-8436-561a99849ee1", "name_mk": "Освежувачи за тоалетна школка", "name_en": "Toilet fresheners", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "25bb9dd5-9bc7-4f75-87ef-3bd2daf721a2", "name_mk": "Алат и опрема", "name_en": "Tools & safety gear", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "020fae36-dd52-4c9d-89a6-ce3a268f26f4", "name_mk": "Чепкалки за заби", "name_en": "Toothpicks & party picks", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "e36bbc84-b7a3-4a0c-9381-e55fc965d835", "name_mk": "Кеси за ѓубре", "name_en": "Trash Bags", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "7858b79c-a771-42e8-b171-62fa8a498f53", "name_mk": "Одзатнувачи", "name_en": "Uncloggers", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "5383ebe0-79b7-490f-8662-ef9f765ff865", "name_mk": "Универзални средства за чистење", "name_en": "Universal Cleaning Products", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "477e234f-b025-4c76-8a6d-5540767fe2fd", "name_mk": "Влажни марамици", "name_en": "Wet Wipes", "department_en": "Household & Cleaning Products", "translated": []}
+{"id": "c0b85b0b-b936-47a9-b158-ede7ba09c4c1", "name_mk": "Садови за печење", "name_en": "Bakeware", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "cee85bb5-68b2-432e-8905-fc7d145fad50", "name_mk": "Скара", "name_en": "Barbecue", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "25173d0b-b1c3-4823-a891-1cc70fc04b3e", "name_mk": "Шишиња, термоси и бар прибор", "name_en": "Bottles, flasks & barware", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "5af70c81-62d0-4289-bfcf-78a2e257d9f7", "name_mk": "Здели", "name_en": "Bowls", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "f1ba4678-b1b1-46eb-bf41-a743dd47dfd3", "name_mk": "Прибор за јадење и ножеви", "name_en": "Cutlery & knives", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "9d9c4159-98cf-4cb1-bdbb-ec4269489200", "name_mk": "Фолија", "name_en": "Film/Wrap", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "b6664352-8c68-48e5-bfde-93888ffd6e13", "name_mk": "Кутии и садови за складирање", "name_en": "Food storage", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "1a82d3b3-c855-44a0-838f-02071fc6e156", "name_mk": "Градина", "name_en": "Garden", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "d3fc3f51-ed76-4c7e-8f9e-71a5bb927531", "name_mk": "Чаши", "name_en": "Glasses", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "11f07c81-4dd5-42be-9b27-b8b28444794a", "name_mk": "Садови и калапи за мраз", "name_en": "Ice trays & moulds", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "20452f80-31c0-4c3f-ba58-440d6f9c063d", "name_mk": "Кујнски текстил", "name_en": "Kitchen textiles", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "95d60703-035a-4af1-82a0-14a23172618a", "name_mk": "Кујнски прибор", "name_en": "Kitchen utensils", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "5ff82596-8858-4038-9df8-6dfd4e8b9961", "name_mk": "Чинии и сервиси", "name_en": "Plates & dinnerware", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "dc47cdd7-a89d-41a9-871a-134ee3412497", "name_mk": "Базени и додатоци", "name_en": "Pools and accessories", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "f12d12b5-da00-405c-afab-5d90b6a4e55f", "name_mk": "Тенџериња, тави и капаци", "name_en": "Pots, pans & lids", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "39acface-825c-42da-83a8-0f03402853d1", "name_mk": "Алат и инсталација", "name_en": "Tools & fittings", "department_en": "Kitchen & Yard", "translated": []}
+{"id": "a9f7bebd-403e-4f8d-ba37-6b1b8ce76969", "name_mk": "Говедско, јунешко и телешко месо", "name_en": "Beef & veal", "department_en": "Meat", "translated": []}
+{"id": "cb1cfc88-1113-4e74-adba-a84f40e5274f", "name_mk": "Говедски суџук", "name_en": "Beef Sudjuk", "department_en": "Meat", "translated": []}
+{"id": "f6e68ba2-4091-430f-aec1-c28f6192d214", "name_mk": "Пилешки делови - гради", "name_en": "Chicken Breast", "department_en": "Meat", "translated": []}
+{"id": "05df8fc4-fa4f-405a-a0a7-0347725d7f45", "name_mk": "Пилешки делови - батак и крилца", "name_en": "Chicken Legs and Wings", "department_en": "Meat", "translated": []}
+{"id": "145cfb9e-763a-4d44-b156-a996cff42c31", "name_mk": "Производи од пилешко месо", "name_en": "Chicken Meat Products", "department_en": "Meat", "translated": []}
+{"id": "09972ff8-e688-462e-970f-163845c71af3", "name_mk": "Месен нарезок", "name_en": "Cold cut sliced meat", "department_en": "Meat", "translated": []}
+{"id": "98863acf-91f7-4e46-b154-edfd710e0e7a", "name_mk": "Виршли", "name_en": "Frankfurters", "department_en": "Meat", "translated": []}
+{"id": "86d34e26-4947-41dc-9699-d1523b4a18c1", "name_mk": "Свежо живина - мисирка", "name_en": "Fresh Poultry - Turkey", "department_en": "Meat", "translated": []}
+{"id": "92cc2d89-a70e-4375-a8b7-692052fdb8d1", "name_mk": "Кулен", "name_en": "Kulen", "department_en": "Meat", "translated": []}
+{"id": "9388a77a-27e2-4c3f-b2d3-68dbce539208", "name_mk": "Јагнешко и друго месо", "name_en": "Lamb & other meat", "department_en": "Meat", "translated": []}
+{"id": "27e45628-b045-457b-9db3-adb060f81488", "name_mk": "Мелено месо", "name_en": "Minced meat", "department_en": "Meat", "translated": []}
+{"id": "a6cec198-3b6c-4ce9-b760-f35666b06dcd", "name_mk": "Мортадела", "name_en": "Mortadella", "department_en": "Meat", "translated": []}
+{"id": "e173866c-2ebb-4a23-8af9-fe544d12a725", "name_mk": "Внатрешни органи", "name_en": "Offal", "department_en": "Meat", "translated": []}
+{"id": "cf470c27-5b60-4234-a17e-e93e162ff002", "name_mk": "Пивтија", "name_en": "Pivtija (Head Cheese/Aspic)", "department_en": "Meat", "translated": []}
+{"id": "a877017e-a835-4998-a0e2-0c6bccfe0f9a", "name_mk": "Плескавици и ќебапи", "name_en": "Pljeskavicas and Kebabs", "department_en": "Meat", "translated": []}
+{"id": "24304bb3-05e7-4497-b736-f1898ffe0091", "name_mk": "Свинска маст и сланина", "name_en": "Pork Lard & Bacon", "department_en": "Meat", "translated": []}
+{"id": "d858b7f7-ddfa-4e41-901a-af80d739d2ce", "name_mk": "Свинско месо", "name_en": "Pork Meat", "department_en": "Meat", "translated": []}
+{"id": "20f9c9d8-6a6f-4907-9897-9061ee280f70", "name_mk": "Чварки", "name_en": "Pork rinds", "department_en": "Meat", "translated": []}
+{"id": "5c85c2eb-651a-42f3-a3e3-7591be591d8b", "name_mk": "Живински салами и нарезоци", "name_en": "Poultry salami & cold cuts", "department_en": "Meat", "translated": []}
+{"id": "01bc9689-ef1e-4a1b-a04d-731d1fd8a48a", "name_mk": "Подготвени салати и прилози", "name_en": "Ready Salads & Sides", "department_en": "Meat", "translated": []}
+{"id": "7d640e8d-971d-4388-98e2-fa73d318805e", "name_mk": "Печено месо", "name_en": "Roasted Meat", "department_en": "Meat", "translated": []}
+{"id": "5c022e53-a1cb-4b00-b6b3-83a8af251fd0", "name_mk": "Салами", "name_en": "Salami", "department_en": "Meat", "translated": []}
+{"id": "b183f271-fce7-41cb-8452-2fbd8f445a7d", "name_mk": "Колбаси", "name_en": "Sausages", "department_en": "Meat", "translated": []}
+{"id": "60e35ebb-3a9c-4ebb-b6b6-78f0405efe71", "name_mk": "Говедско пушено и сувомеснато", "name_en": "Smoked & cured beef", "department_en": "Meat", "translated": []}
+{"id": "f1be90c3-5e6f-40a3-b45a-94da9c0633cb", "name_mk": "Свинско пушено и сувомеснато", "name_en": "Smoked & cured pork", "department_en": "Meat", "translated": []}
+{"id": "2e43b499-294a-4ff3-b33a-874aa248ef16", "name_mk": "Шунка вакум", "name_en": "Vacuum-packed ham", "department_en": "Meat", "translated": []}
+{"id": "552395d0-fb67-46bb-b156-e592bd3ce714", "name_mk": "Цело пиле", "name_en": "Whole chicken", "department_en": "Meat", "translated": []}
+{"id": "00bf05a1-e518-4e82-9fc6-28746f8a7268", "name_mk": "Книги", "name_en": "Books", "department_en": "Office & School Supplies", "translated": []}
+{"id": "02ac7e4d-660a-477d-bc26-8afc370e1245", "name_mk": "Цртање и боење", "name_en": "Drawing & colouring", "department_en": "Office & School Supplies", "translated": []}
+{"id": "81b77132-fa3c-4850-95bd-816ba85a1ca5", "name_mk": "Тетратки и хартија", "name_en": "Notebooks & paper", "department_en": "Office & School Supplies", "translated": []}
+{"id": "b130a69f-7bca-4d29-81fb-7d6fe3bed2ed", "name_mk": "Канцелариски материјали", "name_en": "Office supplies", "department_en": "Office & School Supplies", "translated": []}
+{"id": "9b998b65-a041-44fd-aa40-b97e78d0738e", "name_mk": "Ранци и несесери", "name_en": "School bags & pencil cases", "department_en": "Office & School Supplies", "translated": []}
+{"id": "54d74b97-a3ee-4d26-8f6e-869293790ab7", "name_mk": "Пишување", "name_en": "Writing", "department_en": "Office & School Supplies", "translated": []}
+{"id": "fca7044b-b1f6-429d-8736-c87135eb3e4c", "name_mk": "Плажа и пливање", "name_en": "Beach & swimming", "department_en": "Other", "translated": []}
+{"id": "949bcb7c-1648-4e82-a569-737cd6f2d1d0", "name_mk": "Книги и весници", "name_en": "Books & newspapers", "department_en": "Other", "translated": []}
+{"id": "7df4a2c4-fde0-458d-a598-aa3305905ce4", "name_mk": "Кампување и патување", "name_en": "Camping & travel", "department_en": "Other", "translated": []}
+{"id": "bc6b2dd5-5dbe-46f7-b1fb-a762d272ff45", "name_mk": "Разно", "name_en": "Miscellaneous", "department_en": "Other", "translated": []}
+{"id": "9e98803a-6197-49c7-8ac5-aea02fe26c27", "name_mk": "Забава и подароци", "name_en": "Party & gifts", "department_en": "Other", "translated": []}
+{"id": "0fbd1332-4990-4c4c-8dee-4ac04b8f0d4c", "name_mk": "Спорт и рекреација", "name_en": "Sport & recreation", "department_en": "Other", "translated": []}
+{"id": "85c57cfc-5ffb-4f24-bbe2-768ec5120c78", "name_mk": "Сунѓери, луфи и додатоци за капење", "name_en": "Bath sponges & accessories", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "1762ea77-3b93-4107-9536-50c100e4774f", "name_mk": "Нега на тело", "name_en": "Body care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "317e6ab4-bb79-4f7a-81d9-cd234dd271b3", "name_mk": "Чистење лице и отстранување шминка", "name_en": "Cleansers & make-up removers", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "cbf04280-5971-499c-86c5-49477bf32b80", "name_mk": "Кондоми и сексуални производи", "name_en": "Condoms & sexual wellness", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "834632d3-053d-4cdc-9fe1-b55842457941", "name_mk": "Козметички сетови", "name_en": "Cosmetic Sets", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "b6010719-efbb-47b0-8852-aecd25a2546d", "name_mk": "Козметички алатки и додатоци", "name_en": "Cosmetic tools & accessories", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "207781b0-c68a-42aa-ad56-3b290ffcf91f", "name_mk": "Памук и стапчиња", "name_en": "Cotton & swabs", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "a625e6cb-4755-4d53-9d24-700a615925d4", "name_mk": "Дневни влошки", "name_en": "Daily Liners", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "bc61755d-27c9-4a68-be6e-a44c780ac7ea", "name_mk": "Дезодоранси", "name_en": "Deodorants", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "f1816962-4e9e-4027-96ca-84319e1939c1", "name_mk": "Шминка за очи", "name_en": "Eye make-up", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "9b86bdb1-bdcd-4bfc-8f80-d23a825aabbd", "name_mk": "Нега на лице", "name_en": "Face care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "e3cea1fa-127f-44ef-a2f9-9c3df098178e", "name_mk": "Шминка за лице", "name_en": "Face make-up", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "715edb60-fa9c-47ef-b7d8-99741ee4a2d7", "name_mk": "Прва помош и фластери", "name_en": "First aid & plasters", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "4840f501-3e35-4509-a660-cbd2fcb38877", "name_mk": "Нега на стапала", "name_en": "Foot Care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "ec1b5517-6e91-4bec-a870-42813c996b5f", "name_mk": "Балзам за коса", "name_en": "Hair Conditioner", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "3ef4c4fb-289c-466c-9602-b82e2b53ee5a", "name_mk": "Бои за коса", "name_en": "Hair Dye", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "108ea2b3-3a16-4193-bb47-73980b182a95", "name_mk": "Отстранување на влакна", "name_en": "Hair Removal", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "9babb7a5-518d-4179-af85-902c2e203fd3", "name_mk": "Нега на коса", "name_en": "Hair care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "efcc3feb-aa7d-432c-9824-cfe62d1c6c52", "name_mk": "Шноли и стегачи за коса", "name_en": "Hair clips & ties", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "f0846d35-5c9b-42b9-b0b0-b93b8cb23f37", "name_mk": "Фенови и уреди за коса", "name_en": "Hair dryers & stylers", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "fbac5ad8-5d98-4ad7-81cb-9e87c48f0ea5", "name_mk": "Производи за стилизирање коса", "name_en": "Hair styling products", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "a784d733-fb5b-475f-a6ee-2859be5cd6b1", "name_mk": "Четки и чешли за коса", "name_en": "Hairbrushes & combs", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "35217d83-606f-4314-a551-6dfea445f005", "name_mk": "Нега на раце", "name_en": "Hand Care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "1ad5514b-5647-46d0-bab6-94a6d56cadc9", "name_mk": "Средства за интимна нега", "name_en": "Intimate Care Products", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "52330105-7403-4b5f-98b6-1a7a8a41fa63", "name_mk": "Нега на усни", "name_en": "Lip care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "41a65f76-3d42-4305-8cbf-c7f9a94cdc79", "name_mk": "Шминка за усни", "name_en": "Lip make-up", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "fccce29d-c1dd-463a-9b59-3271b39bef7e", "name_mk": "Течни сапуни за раце", "name_en": "Liquid Hand Soaps", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "a005ffaf-ffa8-416f-88b6-3528cbd8392d", "name_mk": "Прибор за маникир", "name_en": "Manicure tools", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "e0c04732-74a8-4bd9-88c1-317dc06ec130", "name_mk": "Масажери", "name_en": "Massagers", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "4baae301-d5e3-4ee4-99a6-fcbe2f50aff5", "name_mk": "Машки дезодоранси", "name_en": "Men's Deodorants", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "8eed7b3c-0c1e-4033-9ae7-3dcae59ba168", "name_mk": "Машки парфеми", "name_en": "Men's Perfumes", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "5d57ec62-2712-4cc0-ba14-395fd5261ef7", "name_mk": "Огледало", "name_en": "Mirror", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "73b34d25-47f9-4204-afbd-6fc3e4d9dc17", "name_mk": "Вода за уста и конец за заби", "name_en": "Mouthwash & floss", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "965aeb4e-ea18-4914-8487-e89d7782e0fc", "name_mk": "Лак и средства за нокти", "name_en": "Nail polish & care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "4045e00e-c6fd-46b8-a0cd-72998b728924", "name_mk": "Парфеми и тоалетни води", "name_en": "Perfumes & eau de toilette", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "93c5e41a-ba07-4be5-b853-74022305ac52", "name_mk": "Брич", "name_en": "Razor", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "ec9c310a-eceb-4394-bda4-cd9ba0b532c5", "name_mk": "Резерви за жилет", "name_en": "Razor Cartridges", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "606fd2ea-7ccf-445c-be8a-7108ba74a9c6", "name_mk": "Хигиенски влошки", "name_en": "Sanitary Pads", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "7762684e-1e8c-472d-a745-4164182497b0", "name_mk": "Шампон", "name_en": "Shampoo", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "35e812e8-d69f-499c-91ce-8451657cc514", "name_mk": "Апарати за бричење и лична нега", "name_en": "Shavers & personal care devices", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "311506cf-b429-41fd-9c8a-b7c976434bea", "name_mk": "Производи за бричење", "name_en": "Shaving products", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "0bc1af7c-a019-4229-af20-7e742c64e56f", "name_mk": "Гел за туширање и капење", "name_en": "Shower Gel and Bath Gel", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "927dfdba-5c18-4676-b7c0-8cdbe55f140d", "name_mk": "Сапун", "name_en": "Soap", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "8d093e58-3c33-4e78-807a-2304107798f2", "name_mk": "Сончање", "name_en": "Sun care", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "dd8fba69-c97d-4027-a2fd-d98c6065c08a", "name_mk": "Тампони", "name_en": "Tampons", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "de362dcd-fbce-4e6c-8846-72b0086b4879", "name_mk": "Четки за заби", "name_en": "Toothbrushes", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "d92b93b2-1cb9-4bc8-8948-09baf46ddaa0", "name_mk": "Пасти за заби", "name_en": "Toothpastes", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "896d68e0-90e6-4ca7-95b1-e10049722a86", "name_mk": "Несесер", "name_en": "Vanity Case", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "8a5a90ff-7ebf-4a46-8868-91d8a86d637e", "name_mk": "Витамини и додатоци во исхрана", "name_en": "Vitamins & supplements", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "bd9689ea-31a1-4dc0-8376-55ffe1a715d3", "name_mk": "Женски дезодоранси", "name_en": "Women's Deodorants", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "da2787b9-faca-4f89-9415-70c3c63bb7c6", "name_mk": "Женски парфеми", "name_en": "Women's Perfume", "department_en": "Personal Care & Cosmetics", "translated": []}
+{"id": "7d79b2f9-8f95-4c07-a2c7-f90051e8d7a8", "name_mk": "Храна за мачки", "name_en": "Cat food", "department_en": "Pet Products", "translated": []}
+{"id": "744f7b88-b49c-4b55-8923-b505fddd7d7d", "name_mk": "Храна за кучиња", "name_en": "Dog food", "department_en": "Pet Products", "translated": []}
+{"id": "6e216e25-e950-46b9-8498-6e6a2b84ef09", "name_mk": "Храна за други миленици", "name_en": "Food for other pets", "department_en": "Pet Products", "translated": []}
+{"id": "5ff3ba2d-94ef-48a7-9863-a8ab4b7b4a4a", "name_mk": "Додатоци за миленичиња", "name_en": "Pet Accessories", "department_en": "Pet Products", "translated": []}
+{"id": "7d76264b-bcec-4647-9aa1-25c82679fd3f", "name_mk": "Подлоги за миленици", "name_en": "Pet Pads", "department_en": "Pet Products", "translated": []}
+{"id": "86eaf8a4-18b1-4548-bc14-80a668eda3a2", "name_mk": "Посластици за миленици", "name_en": "Pet treats", "department_en": "Pet Products", "translated": []}
+{"id": "7f9cfb64-722b-4fd1-85cd-ad321d50f24f", "name_mk": "Влажни марамици за миленици", "name_en": "Pet wet wipes", "department_en": "Pet Products", "translated": []}
+{"id": "ec43784d-8007-4078-8f3b-a4a061d65120", "name_mk": "Чипс", "name_en": "Chips", "department_en": "Snacks", "translated": []}
+{"id": "22ad8f4b-744e-4dde-87be-cfb160c4dc4d", "name_mk": "Флипс", "name_en": "Corn puffs (flips)", "department_en": "Snacks", "translated": []}
+{"id": "9ac3886c-5788-40ca-8c5d-353c4c1d6db7", "name_mk": "Крекери и солени грицки", "name_en": "Crackers & salty snacks", "department_en": "Snacks", "translated": []}
+{"id": "706ef2c5-eb76-45f7-937a-9d79b6ee8a51", "name_mk": "Јаткасти плодови", "name_en": "Nuts", "department_en": "Snacks", "translated": []}
+{"id": "4ad0e8a6-4873-407c-b923-c3d97d5cac46", "name_mk": "Пуканки", "name_en": "Popcorn", "department_en": "Snacks", "translated": []}
+{"id": "1746aa8b-c1cf-4024-94d7-20c949bf412c", "name_mk": "Протеински производи", "name_en": "Protein Products", "department_en": "Snacks", "translated": []}
+{"id": "b3f1cd28-143c-4bed-8585-7e4df8746bba", "name_mk": "Семки и семиња", "name_en": "Seeds", "department_en": "Snacks", "translated": []}
+{"id": "643edf27-a4f2-4be2-ae01-b3b7cffb4385", "name_mk": "Ајвар, лутеница и пинџур", "name_en": "Ajvar, lutenica & pindjur", "department_en": "Spices & Condiments", "translated": []}
+{"id": "8a640e29-9cc2-4bc7-8576-d44fb7154c0c", "name_mk": "Азиски сосови", "name_en": "Asian sauces", "department_en": "Spices & Condiments", "translated": []}
+{"id": "5141905d-d7a2-4640-af08-3048c12ff680", "name_mk": "Сода, нишесте и адитиви", "name_en": "Baking soda, starch & additives", "department_en": "Spices & Condiments", "translated": []}
+{"id": "2d193849-68ba-4ff9-8ef9-f265cb2b3f31", "name_mk": "Грав, леќа и мешунки", "name_en": "Beans, lentils & pulses", "department_en": "Spices & Condiments", "translated": []}
+{"id": "3829f9b7-9112-4b1b-9c56-134c9156ad14", "name_mk": "Сос за чипс", "name_en": "Chips sauce/dip", "department_en": "Spices & Condiments", "translated": []}
+{"id": "358a9bdd-d3ba-430b-afb5-f8529a8a345f", "name_mk": "Зачини за јадења", "name_en": "Dish seasoning mixes", "department_en": "Spices & Condiments", "translated": []}
+{"id": "a866fcea-5973-4dac-b8ab-3ce1da9f8781", "name_mk": "Кечап", "name_en": "Ketchup", "department_en": "Spices & Condiments", "translated": []}
+{"id": "1818d049-4fe1-49e5-b6e1-515af16281b3", "name_mk": "Мајонез", "name_en": "Mayonnaise", "department_en": "Spices & Condiments", "translated": []}
+{"id": "6aa13f5d-958e-4877-ad44-b2e7f3ff82ac", "name_mk": "Сенф", "name_en": "Mustard", "department_en": "Spices & Condiments", "translated": []}
+{"id": "57889a4f-cf14-4bfa-985a-15cae3ca64b7", "name_mk": "Маслиново масло", "name_en": "Olive oil", "department_en": "Spices & Condiments", "translated": []}
+{"id": "3dca07a6-dd32-4455-a25d-b1f134010110", "name_mk": "Доматно пире и пелати", "name_en": "Passata & peeled tomatoes", "department_en": "Spices & Condiments", "translated": []}
+{"id": "b25a42aa-448b-4266-8cb7-218b42e94493", "name_mk": "Сос за тестенини", "name_en": "Pasta sauce", "department_en": "Spices & Condiments", "translated": []}
+{"id": "42412969-c52a-484b-88b6-9bb585777127", "name_mk": "Зачини за тестенини", "name_en": "Pasta seasonings", "department_en": "Spices & Condiments", "translated": []}
+{"id": "85e823a5-5eca-4821-9c6f-ca49eb21b751", "name_mk": "Конзерванси", "name_en": "Preservatives", "department_en": "Spices & Condiments", "translated": []}
+{"id": "76498963-73a5-45b0-bf5a-39bae16342ac", "name_mk": "Црвен пипер", "name_en": "Red pepper", "department_en": "Spices & Condiments", "translated": []}
+{"id": "a1c2e8f9-9a85-4ba4-b228-e2e856ef9345", "name_mk": "Сол", "name_en": "Salt", "department_en": "Spices & Condiments", "translated": []}
+{"id": "aee4fbfe-0f2b-4b7b-8463-9a72d459dc1a", "name_mk": "Сосови", "name_en": "Sauces", "department_en": "Spices & Condiments", "translated": []}
+{"id": "8bc6b484-aa59-4983-9f08-2cb0705d688b", "name_mk": "Коцки за супа", "name_en": "Soup Cubes", "department_en": "Spices & Condiments", "translated": []}
+{"id": "49df8a05-bf46-4945-812f-444ba96a5b8c", "name_mk": "Специјални масла", "name_en": "Specialty oils", "department_en": "Spices & Condiments", "translated": []}
+{"id": "5ce87292-b5f0-4f59-a82c-fe7d108b4720", "name_mk": "Зачини и зачинување", "name_en": "Spices and Seasoning", "department_en": "Spices & Condiments", "translated": []}
+{"id": "7e5e8317-e95f-4b80-a699-83df33b7c988", "name_mk": "Шеќер", "name_en": "Sugar", "department_en": "Spices & Condiments", "translated": []}
+{"id": "fc205fc2-766c-4c0c-9c47-78801fdaaf78", "name_mk": "Засладувач", "name_en": "Sweetener", "department_en": "Spices & Condiments", "translated": []}
+{"id": "7044dac1-bf3c-45b6-b7bf-2140fcac0583", "name_mk": "Растително масло", "name_en": "Vegetable oil", "department_en": "Spices & Condiments", "translated": []}
+{"id": "59eb1a9d-2553-4246-a0cc-8309b674076e", "name_mk": "Оцет и киселини", "name_en": "Vinegar & Acid", "department_en": "Spices & Condiments", "translated": []}
+{"id": "2c51ca8a-4bcd-4670-ae48-11041430e36a", "name_mk": "Бисквити и колачи", "name_en": "Biscuits & cookies", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "df04e551-ff06-4fa8-b030-4d7d0f03caa4", "name_mk": "Бомбониера", "name_en": "Bonbonniere", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "b99a7d50-99de-45d1-8d25-56f2e6e86b66", "name_mk": "Торти и кекови", "name_en": "Cakes & muffins", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "eedc4462-9f43-4398-9f6e-2d927058739b", "name_mk": "Бонбони со играчка", "name_en": "Candy with toy", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "7bcf779b-ac76-4b6d-a773-a48e0b0089f4", "name_mk": "Житни и протеински барови", "name_en": "Cereal & protein bars", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "94720c4c-7068-4e0b-8c4c-b2213a07fd53", "name_mk": "Гуми за џвакање", "name_en": "Chewing Gum", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "ff09e0fe-ddc2-4427-b29a-dc9b4e9b8f18", "name_mk": "Чоколада", "name_en": "Chocolate", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "c3854d01-8b07-4446-b65d-cced3c0b77e5", "name_mk": "Намази од какао и лешник", "name_en": "Chocolate & hazelnut spreads", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "5e5e1a29-8466-4656-aad0-fc0ccf111383", "name_mk": "Чоколадни барови", "name_en": "Chocolate bars", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "221ca4f1-4b75-4f42-a3b7-5100d48d50e4", "name_mk": "Чоколадни бонбони", "name_en": "Chocolate candies", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "c30198a0-e30e-4d9c-8df4-b5ca6c6cd8bb", "name_mk": "Слаткарски додатоци", "name_en": "Confectionery ingredients", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "c213a715-ca7f-4aa7-bc1e-efcc3260165a", "name_mk": "Слатко", "name_en": "Fruit jam/preserve", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "a4729790-bcc0-4728-922d-1f16be6e6e9c", "name_mk": "Гумени и меки бонбони", "name_en": "Gummy & soft candies", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "4292df43-8d21-4990-94bf-90267c5ae952", "name_mk": "Алва", "name_en": "Halva", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "c3294f49-746e-4e10-a75f-931d91753bc2", "name_mk": "Тврди бонбони и карамели", "name_en": "Hard candies & caramels", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "e89ecb54-ee2d-4a32-b0ad-7b1899ad14a3", "name_mk": "Мед", "name_en": "Honey", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "76ede93e-699d-49b9-a400-1032f1373124", "name_mk": "Корнети за сладолед", "name_en": "Ice Cream Cones", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "6556ff49-568c-4c00-ad63-5a6c704b1f91", "name_mk": "Џем и мармалад", "name_en": "Jam & marmalade", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "4172fc09-4408-4688-92e0-eb6d0e0f2eff", "name_mk": "Лижавчиња", "name_en": "Lollipops", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "9133d04b-44c3-4bac-89af-7f0b9b5d302a", "name_mk": "Путер од јаткасти плодови", "name_en": "Nut butter", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "fa6bb6d9-f5c6-45fb-a8c2-d36710063d90", "name_mk": "Пудинзи и десерти", "name_en": "Puddings & desserts", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "043756bf-a711-4856-ba78-d56742b1931b", "name_mk": "Сезонски слатки и чоколади", "name_en": "Seasonal sweets and chocolates", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "7e360d5e-3763-4e79-9fab-e110dabee4de", "name_mk": "Штрудли и медењаци", "name_en": "Strudels and honey biscuits", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "d3231eb0-fc23-44a6-ac26-44eb23428180", "name_mk": "Традиционални слатки", "name_en": "Traditional Sweets", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "0a6de6dd-7edb-4466-afdf-b1ac6ddcfa91", "name_mk": "Маѓун", "name_en": "Treacle/molasses", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "89d9b0fe-3fb0-4dea-8117-d303969262e6", "name_mk": "Локум и желе бонбони", "name_en": "Turkish Delight and Jelly Candies", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "b4ce0806-183b-417e-abcb-48fc48bee20e", "name_mk": "Наполитанки и вафли", "name_en": "Wafers", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "b6df1e13-c47a-4f8a-ada5-f347e2bda11e", "name_mk": "Шлаг", "name_en": "Whipped cream", "department_en": "Sweets & Desserts", "translated": []}
+{"id": "55605a1c-7c36-40bc-af13-e5f4a550fc92", "name_mk": "Пепелници", "name_en": "Ashtrays", "department_en": "Tobacco Products", "translated": []}
+{"id": "54fcf7ea-4b66-415f-ac17-4074718d5583", "name_mk": "Цигари", "name_en": "Cigarettes", "department_en": "Tobacco Products", "translated": []}
+{"id": "52f775fc-d2b0-4a5e-a6cf-6e1d7d376963", "name_mk": "Пури", "name_en": "Cigars", "department_en": "Tobacco Products", "translated": []}
+{"id": "d113aea3-bf31-4849-917d-77039e7ade72", "name_mk": "Електронски цигари", "name_en": "E-cigarettes", "department_en": "Tobacco Products", "translated": []}
+{"id": "c2edb669-ed7d-47fb-a940-92e7f87312cd", "name_mk": "Запалки и потпалувачи", "name_en": "Lighters and firestarters", "department_en": "Tobacco Products", "translated": []}
+{"id": "d4db8e5b-9048-49cc-a3c3-5b0a91064de0", "name_mk": "Никотински кесички", "name_en": "Nicotine Pouches", "department_en": "Tobacco Products", "translated": []}
+{"id": "a33dc1dd-e9b2-4605-85b3-da918f144aa1", "name_mk": "Сет - ликви", "name_en": "Set - e-liquids", "department_en": "Tobacco Products", "translated": []}
+{"id": "3b80ee08-9954-48a7-b1a0-a3513927721c", "name_mk": "Опрема за пушачи", "name_en": "Smoking accessories", "department_en": "Tobacco Products", "translated": []}
+{"id": "974dac54-7ef9-402d-b1ac-8c27b6312132", "name_mk": "Конструктори и дрвени", "name_en": "Building & wooden toys", "department_en": "Toys", "translated": []}
+{"id": "2fb0a539-5cd4-4c0a-ba3c-c3da1a6d9987", "name_mk": "Детски играчки", "name_en": "Children's Toys", "department_en": "Toys", "translated": []}
+{"id": "601a7cf9-e7a7-4e44-8b1e-f88b3de3c8f7", "name_mk": "Маскенбал и балони", "name_en": "Costumes & balloons", "department_en": "Toys", "translated": []}
+{"id": "d31d5b01-f408-4f91-ba84-76cc946db3eb", "name_mk": "Кукли и фигури", "name_en": "Dolls & figures", "department_en": "Toys", "translated": []}
+{"id": "73eb548b-fdc7-40ab-b381-cb906cf9a121", "name_mk": "Игри и сложувалки", "name_en": "Games & Puzzles", "department_en": "Toys", "translated": []}
+{"id": "dcd5e6c4-7949-49f6-b0af-a9ee35dcebd3", "name_mk": "Надвор, плажа и спорт", "name_en": "Outdoor & beach toys", "department_en": "Toys", "translated": []}
+{"id": "bc03d889-c8b1-4a18-a384-2a0e9fc969ad", "name_mk": "Мечиња и плишани", "name_en": "Plush toys", "department_en": "Toys", "translated": []}
+{"id": "fcbc0f58-4412-4282-9626-72bc87360273", "name_mk": "Возила и далечински", "name_en": "Vehicles & RC", "department_en": "Toys", "translated": []}

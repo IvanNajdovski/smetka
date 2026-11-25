@@ -86,7 +86,9 @@ kind-by-kind to what each app actually ends up needing):
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile carrying the autoplay countdown bar
   (`tab-progress` keyframes in `globals.css`)), and account actions
-  (web `user-menu`: the header's avatar and its Headless UI `Menu`).
+  (web `user-menu`: the header's avatar and its Headless UI `Menu`), and
+  the language (web `language-switcher`: the current code, МК/SQ/EN, opening
+  a Headless UI `Menu` of the three languages named in themselves).
 - Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
   web `layouts/chain-hero`); don't hand-roll transforms and swipe handlers.
 - `components/modals/` — Headless UI `Dialog`s (web `image-preview-modal`:

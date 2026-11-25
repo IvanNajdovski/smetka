@@ -28,6 +28,7 @@ export interface IDepartmentStatRow {
   departmentId: string;
   departmentName: string;
   departmentNameEn: string;
+  departmentNameSq?: string;
   products: number;
   promos: number;
   productsCompared: number;
@@ -139,6 +140,7 @@ export const pickHighlights = (
       departmentId: row.departmentId,
       departmentName: row.departmentName,
       departmentNameEn: row.departmentNameEn,
+      departmentNameSq: row.departmentNameSq,
       ...highlight,
       products: productsFor(highlight.kind, products.get(productsKey(row.chainId, row.departmentId))),
     });

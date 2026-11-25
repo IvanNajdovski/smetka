@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
 import { ArrowLeftIcon, ArrowTopRightOnSquareIcon, MapPinIcon } from '@heroicons/react/20/solid';
 
 import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
@@ -28,6 +30,10 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 // in the list flies the map there, a pin picks its store in the list), then
 // everything it sells on the compare list
 export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
+  const t = useTranslations('ChainPage');
+  const tc = useTranslations('ChainHero');
+  const tp = useTranslations('ProductPage');
+  const locale = useLocale();
   const { data, isLoading, isError } = useChainPageQuery(chainSlug, initialData);
   const [city, setCity] = useState<string | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
@@ -52,7 +58,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   if (isError || !data) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-        <p className="text-slate">This chain isn&apos;t available right now.</p>
+        <p className="text-slate">{t('unavailable')}</p>
       </section>
     );
   }
@@ -65,7 +71,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6">
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
           <ArrowLeftIcon aria-hidden className="size-4" />
-          Home
+          {tp('home')}
         </Link>
 
         <header className="relative isolate mt-4 overflow-hidden rounded-card border border-line">
@@ -81,7 +87,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               <span className={`flex size-24 shrink-0 items-center justify-center rounded-card border border-line p-2 shadow-xl shadow-ink/20 ${logoPlateClass(chain.logoOnDark)}`}>
                 {chain.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img src={resolveAssetUrl(chain.logoUrl)} alt={`${chain.name} logo`} className="max-h-full max-w-full object-contain" />
+                  <img src={resolveAssetUrl(chain.logoUrl)} alt={tc('logoAlt', { chain: chain.name })} className="max-h-full max-w-full object-contain" />
                 ) : (
                   <span aria-hidden className="text-3xl font-semibold">
                     {chain.name.charAt(0)}
@@ -92,8 +98,9 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                 <h1 className="text-3xl font-semibold tracking-tight">{chain.name}</h1>
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                   <span className="text-slate">
-                    {data.stores.length} {data.stores.length === 1 ? 'store' : 'stores'}
-                    {data.cities.length > 1 ? ` in ${data.cities.length} towns` : ''}
+                    {data.cities.length > 1
+                      ? t('storesInTowns', { count: data.stores.length, towns: data.cities.length })
+                      : t('stores', { count: data.stores.length })}
                   </span>
                   {chain.websiteUrl ? (
                     <a
@@ -102,7 +109,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-medium text-teal hover:underline"
                     >
-                      Website
+                      {t('website')}
                       <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
                     </a>
                   ) : null}
@@ -114,23 +121,23 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
         </header>
 
         <div className="mt-10 mb-6">
-          <h2 className="text-xl font-semibold tracking-tight">This week at {chain.name}</h2>
-          {data.day ? <p className="text-sm text-slate">Prices and promotions from the chains&apos; own lists, {formatDay(data.day)}</p> : null}
+          <h2 className="text-xl font-semibold tracking-tight">{t('thisWeek', { chain: chain.name })}</h2>
+          {data.day ? <p className="text-sm text-slate">{tc('source', { day: formatDay(data.day, locale) })}</p> : null}
         </div>
         {data.highlights.length ? (
           <ChainHighlightList highlights={data.highlights} chainSlug={chain.slug} />
         ) : (
-          <p className="text-slate">Nothing stands out at {chain.name} today; its products and prices are below.</p>
+          <p className="text-slate">{t('noHighlights', { chain: chain.name })}</p>
         )}
 
         {data.stores.length ? (
           <section aria-labelledby="stores-heading" className="mt-14">
             <h2 id="stores-heading" className="mb-4 text-xl font-semibold tracking-tight">
-              Stores
+              {t('storesTitle')}
             </h2>
             {data.cities.length > 1 ? (
-              <div role="group" aria-label="Filter stores by town" className="mb-4 flex flex-wrap gap-2">
-                <FilterChip label="All" checked={!city} onChange={() => setCity(undefined)} />
+              <div role="group" aria-label={t('filterTowns')} className="mb-4 flex flex-wrap gap-2">
+                <FilterChip label={t('all')} checked={!city} onChange={() => setCity(undefined)} />
                 {data.cities.map((c) => (
                   <FilterChip
                     key={c.city}
@@ -146,10 +153,10 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                 <StoreMap stores={stores} selectedId={selectedId} onSelect={setSelectedId} />
               ) : (
                 <p className="flex h-40 items-center justify-center rounded-card border border-line text-sm text-slate lg:h-full">
-                  Store locations are coming soon.
+                  {t('mapSoon')}
                 </p>
               )}
-              <ul ref={listRef} aria-label={`${chain.name} stores`} className="max-h-96 divide-y divide-line overflow-y-auto rounded-card border border-line bg-surface lg:max-h-none">
+              <ul ref={listRef} aria-label={t('storeListLabel', { chain: chain.name })} className="max-h-96 divide-y divide-line overflow-y-auto rounded-card border border-line bg-surface lg:max-h-none">
                 {stores.map((s) => {
                   const onMap = s.lat !== undefined;
                   return (
@@ -167,8 +174,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                           {s.address || s.city ? (
                             <span className="block text-xs text-slate">{[s.address, s.city].filter(Boolean).join(', ')}</span>
                           ) : null}
-                          {onMap && s.approximate ? <span className="block text-xs text-amber">Approximate location</span> : null}
-                          {!onMap ? <span className="block text-xs text-slate">Not on the map yet</span> : null}
+                          {onMap && s.approximate ? <span className="block text-xs text-amber">{t('approximate')}</span> : null}
+                          {!onMap ? <span className="block text-xs text-slate">{t('notOnMap')}</span> : null}
                         </span>
                       </button>
                     </li>
@@ -179,8 +186,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
           </section>
         ) : null}
 
-        <h2 className="mt-14 mb-4 text-xl font-semibold tracking-tight">Everything at {chain.name}</h2>
-        <CompareProductList chain={chain.slug} label={`${chain.name} products`} emptyText={`No ${chain.name} products are priced today.`} />
+        <h2 className="mt-14 mb-4 text-xl font-semibold tracking-tight">{t('everything', { chain: chain.name })}</h2>
+        <CompareProductList chain={chain.slug} label={t('products', { chain: chain.name })} emptyText={t('empty', { chain: chain.name })} />
       </section>
     </>
   );

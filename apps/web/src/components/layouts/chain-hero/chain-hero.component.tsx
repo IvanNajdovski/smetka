@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 
@@ -39,6 +40,8 @@ const subscribeReducedMotion = (onChange: () => void) => {
 // it arrives. The all-brands ribbon is at the bottom of the page
 // (brands-section).
 export const ChainHero = () => {
+  const t = useTranslations('ChainHero');
+  const locale = useLocale();
   const { data: chains, isLoading } = useLandingHeroChainsQuery();
   const { data: hero, isLoading: heroLoading } = useLandingHeroQuery();
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
@@ -106,7 +109,7 @@ export const ChainHero = () => {
   // then the headline
   if (!slides.length && (isLoading || heroLoading)) {
     return (
-      <section aria-busy="true" aria-label="Loading this week at the chains" className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6">
+      <section aria-busy="true" aria-label={t('loading')} className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6">
         <div className="pt-16">
           <div className="relative flex flex-col gap-6 rounded-card border border-line p-5 sm:p-8 sm:pt-28">
             <div className="flex items-center gap-4 sm:contents">
@@ -153,7 +156,7 @@ export const ChainHero = () => {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="This week at the big chains"
+      aria-label={t('label')}
       className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6"
     >
       {/* wide screens: the clip edge sits 48px past the card so the logo and flyers can hang over its sides */}
@@ -193,11 +196,11 @@ export const ChainHero = () => {
                     <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:contents">
                       <h2 className="sr-only">{slide.chain.name}</h2>
                       {slide.chain.logoUrl ? (
-                        <Link href={`/chains/${slide.chain.slug}`} aria-label={`${slide.chain.name}: stores and offers`} className="shrink-0 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:absolute sm:-top-12 sm:left-6 sm:z-10 xl:-left-12">
+                        <Link href={`/chains/${slide.chain.slug}`} aria-label={t('chainLink', { chain: slide.chain.name })} className="shrink-0 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:absolute sm:-top-12 sm:left-6 sm:z-10 xl:-left-12">
                         {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
                         <img
                           src={resolveAssetUrl(slide.chain.logoUrl)}
-                          alt={`${slide.chain.name} logo`}
+                          alt={t('logoAlt', { chain: slide.chain.name })}
                           className={`size-30 shrink-0 -rotate-3 rounded-card border border-line ${logoPlateClass(slide.chain.logoOnDark)} object-contain p-3 shadow-xl shadow-ink/20 transition-transform hover:rotate-0 sm:size-36`}
                           loading={index === 0 ? 'eager' : 'lazy'}
                         />
@@ -224,11 +227,11 @@ export const ChainHero = () => {
                     {details.get(slide.chain.id)?.brands?.length ? (
                       <div className="border-t border-line pt-5">
                         <p className="mb-3 text-xs font-medium tracking-wide text-slate uppercase">
-                          Brands at {slide.chain.name}
+                          {t('brandsAt', { chain: slide.chain.name })}
                         </p>
                         <BrandRibbon
                           brands={details.get(slide.chain.id)?.brands ?? []}
-                          label={`Brands at ${slide.chain.name}`}
+                          label={t('brandsAt', { chain: slide.chain.name })}
                           variant="inline"
                           className=""
                         />
@@ -248,10 +251,10 @@ export const ChainHero = () => {
 
       <div className="mt-12 flex flex-col items-center gap-2 text-center">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Know what your groceries actually cost.
+          {t('headline')}
         </h1>
         {day ? (
-          <p className="text-sm text-slate">Prices and promotions from the chains&apos; own lists, {formatDay(day)}</p>
+          <p className="text-sm text-slate">{t('source', { day: formatDay(day, locale) })}</p>
         ) : null}
       </div>
     </section>
@@ -259,8 +262,10 @@ export const ChainHero = () => {
 };
 
 // two highlight rows while GET /landing/hero is still on its way
-const HighlightRowsSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading highlights" className="flex flex-col divide-y divide-line">
+const HighlightRowsSkeleton = () => {
+  const t = useTranslations('ChainHero');
+  return (
+  <div aria-busy="true" aria-label={t('loadingHighlights')} className="flex flex-col divide-y divide-line">
     {Array.from({ length: 2 }, (_, row) => (
       <div key={row} className="flex flex-col gap-4 py-6 first:pt-0 last:pb-0 md:flex-row md:items-start md:gap-6">
         <div className="flex flex-col gap-2 md:w-56 md:pt-4">
@@ -281,4 +286,5 @@ const HighlightRowsSkeleton = () => (
       </div>
     ))}
   </div>
-);
+  );
+};

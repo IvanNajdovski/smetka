@@ -1,0 +1,293 @@
+{
+  "Allergens": {
+    "gluten": "Gluten",
+    "milk": "Milk",
+    "eggs": "Eggs",
+    "peanuts": "Peanuts",
+    "tree_nuts": "Tree nuts",
+    "soy": "Soy",
+    "fish": "Fish",
+    "crustaceans": "Crustaceans",
+    "molluscs": "Molluscs",
+    "sesame": "Sesame",
+    "celery": "Celery",
+    "mustard": "Mustard",
+    "sulphites": "Sulphites",
+    "lupin": "Lupin"
+  },
+  "BrandPage": {
+    "unavailable": "This brand isn't available.",
+    "logoAlt": "{brand} logo",
+    "ownBrand": "{chain}'s own brand",
+    "productCount": "{count, plural, one {# product} other {# products}}",
+    "website": "Website",
+    "categories": "Categories",
+    "filterLabel": "Filter by category",
+    "all": "All",
+    "products": "{brand} products",
+    "empty": "No {brand} products are priced today.",
+    "similar": "Similar brands",
+    "similarTo": "Brands similar to {brand}"
+  },
+  "Brands": {
+    "onSmetka": "Brands on Сметка",
+    "all": "All brands"
+  },
+  "Carousel": {
+    "previousProducts": "Previous products",
+    "moreProducts": "More products"
+  },
+  "ChainDepartment": {
+    "unavailable": "This list isn't available.",
+    "title": "{department} at <link>{chain}</link>",
+    "subtitle": "{count, plural, one {# product} other {# products}}. Promotions first, then where {chain} is under the average price, each with every chain's price.",
+    "label": "{department} at {chain}",
+    "products": "Products"
+  },
+  "ChainHero": {
+    "loading": "Loading this week at the chains",
+    "label": "This week at the big chains",
+    "chainLink": "{chain}: stores and offers",
+    "logoAlt": "{chain} logo",
+    "brandsAt": "Brands at {chain}",
+    "headline": "Know what your groceries actually cost.",
+    "source": "Prices and promotions from the chains' own lists, {day}",
+    "loadingHighlights": "Loading highlights"
+  },
+  "ChainPage": {
+    "unavailable": "This chain isn't available right now.",
+    "stores": "{count, plural, one {# store} other {# stores}}",
+    "storesInTowns": "{count, plural, one {# store} other {# stores}} in {towns, plural, one {# town} other {# towns}}",
+    "website": "Website",
+    "thisWeek": "This week at {chain}",
+    "noHighlights": "Nothing stands out at {chain} today; its products and prices are below.",
+    "storesTitle": "Stores",
+    "filterTowns": "Filter stores by town",
+    "all": "All",
+    "mapSoon": "Store locations are coming soon.",
+    "storeListLabel": "{chain} stores",
+    "approximate": "Approximate location",
+    "notOnMap": "Not on the map yet",
+    "everything": "Everything at {chain}",
+    "products": "{chain} products",
+    "empty": "No {chain} products are priced today."
+  },
+  "ChainTabs": {
+    "scrollLeft": "Scroll chains left",
+    "scrollRight": "Scroll chains right",
+    "label": "Chains"
+  },
+  "Common": {
+    "showing": "Showing {shown} of {total}",
+    "loading": "Loading…",
+    "loadMore": "Load more"
+  },
+  "Compare": {
+    "searchLabel": "Search {label}",
+    "searchPlaceholder": "Search products, e.g. млеко or mleko",
+    "error": "Prices couldn't be loaded. Try again in a moment.",
+    "noMatch": "Nothing matches “{q}”.",
+    "empty": "Nothing to compare here today."
+  },
+  "Deals": {
+    "all": "All",
+    "title": "This week's deals",
+    "subtitle": "Promotions across every chain, each at the chain where it's cheapest.",
+    "filterLabel": "Filter deals by department",
+    "compareAll": "Compare every product",
+    "compareDepartment": "Compare all {department}",
+    "compareSubtitle": "Everything else on the chains' lists today: the rest of the promotions first, then every other product, with each chain's price.",
+    "everyProduct": "Every product",
+    "allInDepartment": "All {department}"
+  },
+  "Diet": {
+    "label": "Diet facts",
+    "posno": {
+      "label": "Posno",
+      "hint": "No meat, fish, dairy, eggs or oil"
+    },
+    "posnoFishOil": {
+      "label": "Posno (fish, oil)",
+      "hint": "No meat, dairy or eggs"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "hint": "No animal ingredients"
+    },
+    "vegetarian": {
+      "label": "Vegetarian",
+      "hint": "No meat or fish"
+    },
+    "halal": {
+      "label": "Halal",
+      "hint": "Halal certified"
+    },
+    "kosher": {
+      "label": "Kosher",
+      "hint": "Kosher certified"
+    },
+    "pork": {
+      "label": "Contains pork",
+      "hint": "Has pork or pork products"
+    },
+    "alcohol": {
+      "label": "Contains alcohol",
+      "hint": "Has alcohol"
+    },
+    "nova": {
+      "label": "NOVA {group} · {group, select, 1 {Unprocessed} 2 {Processed ingredient} 3 {Processed} other {Ultra-processed}}",
+      "hint": "Processing level (NOVA): 1 unprocessed to 4 ultra-processed"
+    },
+    "nutri": {
+      "label": "Nutri-Score {score}",
+      "hint": "Nutri-Score: A healthiest to E least healthy"
+    }
+  },
+  "Flyer": {
+    "listLabel": "{chain} flyers",
+    "fallbackLabel": "{chain} flyer",
+    "description": "{chain} flyer: {label}",
+    "newTab": "{description} (opens in a new tab)",
+    "validRange": "Valid {from}–{to}",
+    "validUntil": "Valid until {to}"
+  },
+  "Follow": {
+    "stop": "Stop following {name}",
+    "start": "Follow {name}",
+    "following": "Following",
+    "follow": "Follow"
+  },
+  "Gallery": {
+    "label": "{alt}, {count, plural, one {# photo} other {# photos}}",
+    "slide": "{n} of {count}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "show": "Show photo {n}"
+  },
+  "Header": {
+    "language": "Language",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "Highlight": {
+    "viewAll": "View all",
+    "cheapest": {
+      "label": "Cheapest · {department}",
+      "value": "{below}% below market",
+      "detail": "{compared, plural, one {# identical product} other {# identical products}}, {chains} chains compared"
+    },
+    "belowMarket": {
+      "label": "Below market · {department}",
+      "value": "{below}% under the average",
+      "detail": "{compared, plural, one {# identical product} other {# identical products}} compared"
+    },
+    "mostPromos": {
+      "label": "Most promotions · {department}",
+      "value": "{value, plural, one {# product} other {# products}} on offer",
+      "detail": "more than any of the other {others} chains"
+    },
+    "topDiscount": {
+      "label": "Deepest discounts · {department}",
+      "value": "Up to {value}% off",
+      "detail": "on products sold at several chains"
+    },
+    "mostChoice": {
+      "label": "Widest choice · {department}",
+      "value": "{value, plural, one {# product} other {# products}}",
+      "detail": "more than any of the other {others} chains"
+    },
+    "cheapestOn": {
+      "label": "Lowest price · {department}",
+      "value": "{value, plural, one {# product} other {# products}}",
+      "detail": "cheaper here than at any other chain today"
+    },
+    "onlyHere": {
+      "label": "Only here · {department}",
+      "value": "{value, plural, one {# product} other {# products}}",
+      "detail": "no other chain lists them today"
+    },
+    "range": {
+      "label": "Range · {department}",
+      "value": "{value, plural, one {# product} other {# products}}",
+      "detail": "on its price list today"
+    }
+  },
+  "Home": {
+    "pitch": "Photograph your fiscal receipts. See your real spending, your personal inflation rate, and promotions on the products you actually buy — not a stateless price-comparison site guessing on your behalf.",
+    "notify": "Notify me at launch",
+    "notifySubject": "Notify me when Сметка launches",
+    "features": {
+      "scan": {
+        "title": "Scan, don't type",
+        "body": "Point your camera at a fiscal receipt. The QR code and on-device OCR do the rest — nothing ever leaves your phone."
+      },
+      "spend": {
+        "title": "Your real spend",
+        "body": "See what you actually pay for groceries, by store and by category — not an estimate, your own receipts."
+      },
+      "inflation": {
+        "title": "Your personal inflation",
+        "body": "The same basket, priced now vs. 3, 6, or 12 months ago. One honest number, not a national average."
+      },
+      "promotions": {
+        "title": "Promotions that matter",
+        "body": "A nudge when something you actually buy goes on sale at a store you actually use — nothing else."
+      }
+    },
+    "footer": "Receipt images never leave your device. No purchases sold, ever."
+  },
+  "Manufacturer": {
+    "madeBy": "Made by",
+    "website": "Website"
+  },
+  "Metadata": {
+    "title": "Сметка — know what your groceries actually cost",
+    "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
+  },
+  "ProductCard": {
+    "pricesLabel": "Price at each chain, cheapest first",
+    "unconfirmedTitle": "Only at {stores} of the {total} stores that had it this month",
+    "unconfirmed": "{stores}/{total} stores",
+    "secondClassTitle": "The chain's lower-grade produce; not counted as cheapest",
+    "secondClass": "2nd class",
+    "showLess": "Show less",
+    "viewMore": "View {count} more",
+    "average": "avg {price}"
+  },
+  "ProductPage": {
+    "unavailable": "This product isn't available.",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "cheapestAt": "Cheapest at <b>{chain}</b>",
+    "average": "average {price}",
+    "notPriced": "Not priced today.",
+    "ingredients": "Ingredients",
+    "allergens": "Allergens",
+    "mayContain": "May contain {allergen}",
+    "allergensIncomplete": "Check the pack: this list may not be complete.",
+    "additives": "Additives and emulsifiers",
+    "nutrition": "Nutrition per 100 g/ml",
+    "nutrient": {
+      "energyKcal": "Energy",
+      "fat": "Fat",
+      "saturatedFat": "of which saturates",
+      "carbohydrates": "Carbohydrates",
+      "sugars": "of which sugars",
+      "fiber": "Fibre",
+      "proteins": "Protein",
+      "salt": "Salt"
+    },
+    "source": "Source: {credit}",
+    "noLabel": "No ingredient data for this product yet.",
+    "aboutBrand": "About the brand",
+    "allBrandProducts": "All {brand} products",
+    "pricesTitle": "Prices by chain",
+    "pricesSubtitleDay": "Cheapest first, {day}. Each price is the median across the chain's stores.",
+    "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",
+    "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
+    "secondClass": "the chain's lower-grade produce; not counted as cheapest",
+    "cheapest": "Cheapest"
+  }
+}

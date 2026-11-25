@@ -1,5 +1,7 @@
 import { BeakerIcon, CheckBadgeIcon, ExclamationTriangleIcon, StarIcon } from '@heroicons/react/20/solid';
 
+import { useTranslations } from 'next-intl';
+
 import { LeafIcon } from '@/components/icons/leaf-icon/leaf-icon.component';
 
 import { dietBadges } from './diet-badges.helpers';
@@ -23,18 +25,19 @@ const icon = (kind: IDietBadge['icon']) => {
 // the product page's diet facts as badges: posno, vegan/vegetarian, halal,
 // kosher, pork, alcohol, NOVA, Nutri-Score; only the ones that are known
 export const DietBadges = ({ dietary }: IDietBadgesProps) => {
+  const t = useTranslations('Diet');
   const badges = dietBadges(dietary);
   if (!badges.length) return null;
   return (
-    <ul aria-label="Diet facts" className="flex flex-wrap gap-2">
+    <ul aria-label={t('label')} className="flex flex-wrap gap-2">
       {badges.map((b) => (
         <li
           key={b.key}
-          title={b.hint}
+          title={t(`${b.key}.hint`, b.values)}
           className={`inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-medium ${TONE_CLASS[b.tone]}`}
         >
           {icon(b.icon)}
-          {b.label}
+          {t(`${b.key}.label`, b.values)}
         </li>
       ))}
     </ul>

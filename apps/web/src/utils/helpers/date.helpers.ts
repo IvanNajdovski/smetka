@@ -1,3 +1,16 @@
-/** "19 Nov 2026" */
-export const formatDay = (iso: string): string =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+import type { TLocale } from '@/i18n/routing';
+
+// by hand, not Intl: Node's locale data differs from the browser's, and a
+// server-rendered page must print the same text on both
+const MONTHS: Record<TLocale, string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  mk: ['јан', 'фев', 'мар', 'апр', 'мај', 'јун', 'јул', 'авг', 'сеп', 'окт', 'ное', 'дек'],
+  sq: ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'korr', 'gush', 'sht', 'tet', 'nën', 'dhj'],
+};
+
+/** "19 Nov 2026" / "19 ное 2026" / "19 nën 2026" */
+export const formatDay = (iso: string, locale: string): string => {
+  const [year, month, day] = iso.split('-').map(Number);
+  const months = MONTHS[(locale in MONTHS ? locale : 'mk') as TLocale];
+  return `${day} ${months[month - 1]} ${year}`;
+};

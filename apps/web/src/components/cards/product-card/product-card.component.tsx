@@ -2,7 +2,10 @@
 
 import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useState } from 'react';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
@@ -24,10 +27,13 @@ import type { IProductCardProps } from './product-card.types';
 // price and the market average, with no chain named: the hero slide is
 // that chain's, so every price on it is from there.
 export const ProductCard = ({ product, offers, showFollow = true }: IProductCardProps) => {
+  const t = useTranslations('ProductCard');
+  const locale = useLocale();
+  const localName = useLocalName();
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const name = product.nameEn ?? product.name;
-  const brandName = product.brand ? (product.brand.nameEn ?? product.brand.name) : undefined;
+  const name = localName({ mk: product.name, en: product.nameEn });
+  const brandName = product.brand ? localName({ mk: product.brand.name, en: product.brand.nameEn }) : undefined;
   const badge = productBadge(product);
   const images = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : [];
   const rows = offers ?? [];
@@ -83,7 +89,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
 
         {rows.length ? (
           <div className="mt-auto flex flex-col">
-            <ul aria-label="Price at each chain, cheapest first" className="flex flex-col divide-y divide-line">
+            <ul aria-label={t('pricesLabel')} className="flex flex-col divide-y divide-line">
               {shownRows.map((o, i) => (
                 <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
                   {o.chain.logoUrl ? (
@@ -101,19 +107,19 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                   {o.unconfirmed ? (
                     <span
                       className="shrink-0 text-[11px] text-slate"
-                      title={`Only at ${o.unconfirmed.stores} of the ${o.unconfirmed.stores30d} stores that had it this month`}
+                      title={t('unconfirmedTitle', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                     >
-                      {o.unconfirmed.stores}/{o.unconfirmed.stores30d} stores
+                      {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                     </span>
                   ) : null}
                   {o.secondClass ? (
-                    <span className="shrink-0 rounded-chip border border-line px-1 text-[11px] text-ink-2" title="The chain's lower-grade produce; not counted as cheapest">
-                      2nd class
+                    <span className="shrink-0 rounded-chip border border-line px-1 text-[11px] text-ink-2" title={t('secondClassTitle')}>
+                      {t('secondClass')}
                     </span>
                   ) : null}
                   <span className="ml-auto flex shrink-0 items-baseline gap-1.5">
                     {o.regularPrice ? (
-                      <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice)}</span>
+                      <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
                     ) : null}
                     <span
                       className={
@@ -124,7 +130,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                             : 'text-xs font-medium text-ink-2'
                       }
                     >
-                      {formatDenars(o.price)}
+                      {formatDenars(o.price, locale)}
                     </span>
                   </span>
                 </li>
@@ -137,7 +143,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                 aria-expanded={isExpanded}
                 className="mt-1 inline-flex w-fit items-center gap-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
-                {isExpanded ? 'Show less' : `View ${hiddenRows} more`}
+                {isExpanded ? t('showLess') : t('viewMore', { count: hiddenRows })}
                 <ChevronDownIcon aria-hidden className={`size-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
               </button>
             ) : null}
@@ -145,11 +151,11 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
         ) : (
           <div className="mt-auto flex flex-col gap-1">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-base font-semibold text-foreground">{formatDenars(product.price)}</span>
+              <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
               {product.regularPrice ? (
-                <span className="text-xs text-slate line-through">{formatDenars(product.regularPrice)}</span>
+                <span className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</span>
               ) : product.marketPrice ? (
-                <span className="text-xs text-slate">avg {formatDenars(product.marketPrice)}</span>
+                <span className="text-xs text-slate">{t('average', { price: formatDenars(product.marketPrice, locale) })}</span>
               ) : null}
             </p>
           </div>
