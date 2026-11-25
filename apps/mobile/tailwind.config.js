@@ -23,11 +23,16 @@ module.exports = {
         'amber-soft': 'var(--amber-soft)',
         'danger-soft': 'var(--danger-soft)',
       },
-      // same two corner sizes as apps/web's globals.css (--radius-card,
-      // --radius-control); chips and badges are rounded-full
+      // the same edgy corners as apps/web's globals.css (--radius-card,
+      // --radius-control, --radius-chip); rounded-full only for circles.
+      // Tailwind's own lg/xl/2xl are pulled in too.
       borderRadius: {
-        card: '14px',
-        control: '10px',
+        card: '4px',
+        control: '2px',
+        chip: '2px',
+        lg: '4px',
+        xl: '4px',
+        '2xl': '4px',
       },
     },
   },

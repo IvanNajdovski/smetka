@@ -31,7 +31,7 @@ export const DietBadges = ({ dietary }: IDietBadgesProps) => {
         <li
           key={b.key}
           title={b.hint}
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${TONE_CLASS[b.tone]}`}
+          className={`inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-medium ${TONE_CLASS[b.tone]}`}
         >
           {icon(b.icon)}
           {b.label}

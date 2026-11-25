@@ -28,6 +28,7 @@ value that should stay in sync).
 | `surface` | Input/card fill (replaces raw white/black). Flips with theme. |
 | `line` | Hairline borders and dividers. Flips with theme. |
 | `photo` | The plate behind product photos. Light in both themes (white; a dimmed off-white in dark), since most photos have a white background: photos sit on it with `mix-blend-multiply`, so near-white backgrounds melt into it, and in dark mode the plate is inset with `rounded-control` (web `image-gallery`). Never use it for anything but photos. |
+| `logo-plate` / `logo-plate-dark` | The plates behind brand, chain and maker logos (web only). Fixed in both themes (barely dimmed in dark): `logo-plate` is light, since most logos are dark ink on transparency; `logo-plate-dark` is for the few in light ink, flagged `logoOnDark` by the API. Pick with `logoPlateClass(onDark)` (`utils/helpers/logo.helpers.ts`); never put a logo on `surface`/`paper`/`background`, which flip and hide dark logos. |
 | `teal-soft` / `amber-soft` / `danger-soft` | Tinted fills behind a badge or banner of that color (mobile can't use `/opacity`). Flip with theme. |
 | `ink` / `ink-hover` / `paper` | Fixed brand-accent pair for CTA buttons — dark surface + light text-on-it. **Deliberately does not flip with theme** (only its shade shifts slightly in dark mode, for separation from the also-dark page background). Never use these for normal page content — use `foreground`/`background` for that. |
 
@@ -43,10 +44,18 @@ and "cheaper / saved", `danger` is "more expensive" and errors, `amber` is a
 promotion. Text and main buttons are `ink`; everything else stays neutral,
 since product photos and chain logos bring their own color.
 
-Corners are rounded but moderate, the same two sizes in both apps:
-`rounded-card` (14 px) for cards and product tiles, `rounded-control`
-(10 px) for buttons and inputs, `rounded-full` for chips, badges and price
-tags. The `/admin` pages are denser and use `rounded-lg` (8 px).
+Corners are edgy, barely softened (user, 2026-11-24), the same sizes in
+both apps: `rounded-card` (4 px) for cards and product tiles,
+`rounded-control` (2 px) for buttons, icon buttons and inputs, `rounded-chip`
+(2 px) for chips, badges, pills and price tags. `rounded-full` is only for
+real circles (avatar, carousel dots, the background blobs). Tailwind's own
+`rounded-lg`/`xl`/`2xl` are pulled down to 4 px in both theme files, so the
+denser `/admin` pages follow without edits.
+
+Type: body text is Geist. The "Сметка" wordmark (header, auth and admin
+shells) is PT Mono, `font-brand` (user, 2026-11-24: a fiscal-printer feel
+with real Cyrillic; typewriter fonts like Courier Prime or Special Elite
+have no Cyrillic). It has one weight, so never put `font-semibold` on it.
 
 ## The rule
 

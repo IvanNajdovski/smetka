@@ -8,9 +8,12 @@ import { useManufacturerBrandsQuery, useUpdateManufacturerMutation } from '@/api
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { Pagination } from '@/components/navigation/pagination/pagination.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 import type { IManufacturerAdminCardProps } from './manufacturer-admin-card.types';
+
+const BRANDS_PAGE_SIZE = 20;
 
 const INPUT_CLASS =
   'w-full min-w-0 rounded-lg border border-line bg-background px-2 py-1 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20';
@@ -26,9 +29,10 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   const [gs1Prefix, setGs1Prefix] = useState(manufacturer.gs1Prefix ?? '');
   const [notes, setNotes] = useState(manufacturer.notes ?? '');
   const [showBrands, setShowBrands] = useState(false);
+  const [brandsPage, setBrandsPage] = useState(0);
 
   const updateMutation = useUpdateManufacturerMutation();
-  const brandsQuery = useManufacturerBrandsQuery(manufacturer.id, showBrands);
+  const brandsQuery = useManufacturerBrandsQuery(manufacturer.id, brandsPage, BRANDS_PAGE_SIZE, showBrands);
 
   const orNull = (value: string) => value.trim() || null;
   const patch: TUpdateManufacturerInput = {};
@@ -100,8 +104,8 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
           <ul className="mt-2 space-y-1">
             {brandsQuery.isLoading ? (
               <li className="text-xs text-slate">Loading…</li>
-            ) : brandsQuery.data && brandsQuery.data.length > 0 ? (
-              brandsQuery.data.map((brand) => (
+            ) : brandsQuery.data && brandsQuery.data.items.length > 0 ? (
+              brandsQuery.data.items.map((brand) => (
                 <li key={brand.id} className="text-xs text-foreground">
                   {brand.canonicalName}
                   <span className="ml-1.5 text-slate">
@@ -113,6 +117,11 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
               <li className="text-xs text-slate">No brands linked yet — set one from the Brands page.</li>
             )}
           </ul>
+        ) : null}
+        {showBrands && brandsQuery.data?.total ? (
+          <div className="mt-2">
+            <Pagination page={brandsPage} pageSize={BRANDS_PAGE_SIZE} total={brandsQuery.data.total} onChange={setBrandsPage} />
+          </div>
         ) : null}
       </div>
     </div>

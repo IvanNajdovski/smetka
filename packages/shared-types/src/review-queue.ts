@@ -1,3 +1,5 @@
+import type { IGoldProductImage } from './gold-product';
+
 /** The /admin/to-review page: queues of things only a person can decide,
  *  as opposed to /admin/review's random spot-check samples. */
 
@@ -20,6 +22,10 @@ export interface IReviewQueueCounts {
   heldGold: number;
   /** gold_image_suggestions still pending, counted per gold product */
   images: number;
+  /** unbranded meat, fruit & vegetables and fish gold products with no image */
+  missingImages: number;
+  /** product images staged for replacing (copyright doubt, watermark) */
+  copyrightImages: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */
@@ -224,7 +230,15 @@ export interface IGoldImageSuggestionGroup {
   chainCount: number;
   /** the raw listing names, to tell the variant and size */
   listings: string[];
-  /** images the product already has (full URL or /uploads path) */
-  currentImages: string[];
+  /** images the product already has, in display order (url: full URL or /uploads path) */
+  currentImages: IGoldProductImage[];
   suggestions: IGoldImageSuggestion[];
+}
+
+/** POST /admin/catalog/image-suggestions/:id: the decision and the
+ *  product's images after it, so the card can list (and remove) them */
+export interface IImageSuggestionDecision {
+  id: string;
+  status: 'accepted' | 'rejected';
+  images: IGoldProductImage[];
 }

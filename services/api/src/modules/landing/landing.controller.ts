@@ -1,12 +1,16 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
+
 import { landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
 import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
+import { LogoToneInterceptor } from '../../common/logo-tone/logo-tone.interceptor.js';
 import { LandingService } from './landing.service.js';
 
 /** public: the web home page's hero, deals and product comparison (no auth) */
+// marks logos drawn for a dark plate (logoOnDark) in every response
+@UseInterceptors(LogoToneInterceptor)
 @Controller('landing')
 export class LandingController {
   constructor(private readonly landingService: LandingService) {}
@@ -14,6 +18,12 @@ export class LandingController {
   @Get('hero')
   async hero() {
     return this.landingService.hero();
+  }
+
+  /** the hero's chains, flyers and all-brands ribbon, before the slower highlights */
+  @Get('hero/chains')
+  async heroChains() {
+    return this.landingService.heroChains();
   }
 
   @Get('deals')

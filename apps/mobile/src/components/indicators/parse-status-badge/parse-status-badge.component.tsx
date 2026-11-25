@@ -5,7 +5,7 @@ import type { IParseStatusBadgeProps } from './parse-status-badge.types';
 
 export const ParseStatusBadge = ({ status }: IParseStatusBadgeProps) => {
   return (
-    <View className={`self-start rounded-full border px-2.5 py-0.5 ${PARSE_STATUS_CLASSES[status].container}`}>
+    <View className={`self-start rounded-chip border px-2.5 py-0.5 ${PARSE_STATUS_CLASSES[status].container}`}>
       <Text className={`text-xs font-medium ${PARSE_STATUS_CLASSES[status].text}`}>{PARSE_STATUS_LABEL[status]}</Text>
     </View>
   );

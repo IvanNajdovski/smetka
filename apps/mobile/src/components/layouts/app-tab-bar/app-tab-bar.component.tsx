@@ -45,7 +45,7 @@ export const AppTabBar = ({ state, navigation }: BottomTabBarProps) => {
         accessibilityRole="button"
         accessibilityLabel="Scan a receipt"
         onPress={() => router.push('/capture')}
-        className="mx-2 rounded-full bg-ink px-6 py-2.5 active:bg-ink-hover"
+        className="mx-2 rounded-chip bg-ink px-6 py-2.5 active:bg-ink-hover"
       >
         <Text className="text-sm font-medium text-paper">Scan</Text>
       </Pressable>

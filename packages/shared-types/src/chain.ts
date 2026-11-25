@@ -7,6 +7,8 @@ export interface IChain {
   websiteUrl?: string;
   /** the clean chain mark/icon (favicon-style, small/iconic). */
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
   /** a broader representative image (storefront photo, banner) —
    *  deliberately separate from logoUrl, same split as IBrand. */
   imageUrl?: string;

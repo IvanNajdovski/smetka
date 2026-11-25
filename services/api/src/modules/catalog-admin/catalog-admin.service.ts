@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
 
 import type {
   IBrand,
@@ -16,6 +16,20 @@ import type {
   ISimilarGoldProduct,
   IUnresolvedProduct,
 } from '@smetka/shared-types';
+import {
+  BRAND_FILTER_SQL,
+  MANUFACTURER_FILTER_SQL,
+  MISSING_IMAGE_DEPARTMENTS,
+  brandSearch,
+  manufacturerSearch,
+  type TMissingImageDepartment,
+} from './catalog-admin.constants.js';
+import { BrandAdminFilterEnum, ManufacturerAdminFilterEnum } from '@smetka/shared-types';
+import type { IAdminPage, IPage } from '@smetka/shared-types';
+import type { TAdminListQuery } from '@smetka/validation';
+import { mergeGold, splitListing } from '../../common/gold-links/gold-links.helpers.js';
+import { pageTotal } from '../../common/utils/page.utils.js';
+import { filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { BrandMatchStatusEnum, ProductAliasSourceEnum, GoldStatusEnum, SaleTypeEnum, SetKindEnum } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
@@ -28,7 +42,7 @@ import type {
 } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
-import { searchVariants } from './mk-translit.helpers.js';
+import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import {
   brandAliases,
   brands,
@@ -89,6 +103,16 @@ export interface IListProductsParams {
 // shared by the catalog-admin product listing and merge-review's candidate
 // members — both need "gold product + its per-chain raw aliases + latest
 // price," see IGoldProductWithMembers's own docstring.
+/** a json_build_object image row as the API type (nulls become absent) */
+const toImage = (i: IGoldProductImage & { sourceUrl?: string | null; replaceReason?: string | null }): IGoldProductImage => ({
+  id: i.id,
+  url: i.url,
+  position: i.position,
+  source: i.source,
+  sourceUrl: i.sourceUrl ?? undefined,
+  replaceReason: i.replaceReason ?? undefined,
+});
+
 @Injectable()
 export class CatalogAdminService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -350,6 +374,7 @@ export class CatalogAdminService {
         position: img.position,
         source: img.source,
         sourceUrl: img.sourceUrl ?? undefined,
+        replaceReason: img.replaceReason ?? undefined,
       });
       imagesByGoldProduct.set(img.goldProductId, list);
     }
@@ -410,6 +435,9 @@ export class CatalogAdminService {
   ): Promise<IGoldProductWithMembers> {
     await this.getGoldProduct(goldProductId);
     await this.db.transaction(async (tx) => {
+      // The web uploads several files at once: without this lock parallel
+      // transactions read the same max(position) and the images share one.
+      await tx.execute(sql`select 1 from gold_products where id = ${goldProductId} for update`);
       await tx
         .insert(goldProductImages)
         .values({
@@ -477,39 +505,43 @@ export class CatalogAdminService {
 
   /** To review > Images: gold products with pending suggestions, most
    *  widely sold first, each with its listings and current images. */
-  async listImageSuggestions(limit = 20, offset = 0): Promise<IGoldImageSuggestionGroup[]> {
+  async listImageSuggestions(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
     const rows = await this.db.execute<{
       gold_product_id: string;
       gold_name: string;
       gold_name_en: string | null;
       chain_count: number;
       listings: string[];
-      current_images: string[];
+      current_images: IGoldProductImage[];
       suggestions: { id: string; fileName: string; sourceUrl: string; note: string | null }[];
+      total_count: number;
     }>(sql`
       with pending as (
         select gold_product_id,
                json_agg(json_build_object('id', id, 'fileName', file_name, 'sourceUrl', source_url, 'note', note)
                         order by created_at) suggestions
         from gold_image_suggestions where status = 'pending' group by gold_product_id)
-      select g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
+      select count(*) over ()::int as total_count, g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
              (select count(distinct s.chain_id)::int from silver_products_gold_product sg
                 join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id) chain_count,
              coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
                 join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
-             coalesce((select array_agg(url order by position, created_at) from gold_product_images i
-                where i.gold_product_id = g.id), '{}') current_images,
+             coalesce((select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position,
+                                                         'source', i.source, 'sourceUrl', i.source_url,
+                                                         'replaceReason', i.replace_reason)
+                                       order by i.position, i.created_at)
+                       from gold_product_images i where i.gold_product_id = g.id), '[]') current_images,
              p.suggestions
       from pending p join gold_products g on g.id = p.gold_product_id
       order by chain_count desc, g.canonical_name
       limit ${limit} offset ${offset}`);
-    return rows.map((r) => ({
+    const items = rows.map((r) => ({
       goldProductId: r.gold_product_id,
       goldName: r.gold_name,
       goldNameEn: r.gold_name_en,
       chainCount: r.chain_count,
       listings: r.listings,
-      currentImages: r.current_images,
+      currentImages: r.current_images.map(toImage),
       suggestions: r.suggestions.map((x) => ({
         id: x.id,
         fileUrl: `/uploads/suggestions/${x.fileName}`,
@@ -517,6 +549,167 @@ export class CatalogAdminService {
         note: x.note,
       })),
     }));
+    return { items, total: await pageTotal(rows, offset, () => this.listImageSuggestions(1, 0)) };
+  }
+
+  /** To review > No photo: gold products with no image in the loose-goods
+   *  departments (meat, fruit & vegetables, fish), most chains first, in the
+   *  Images tab's group shape with no suggestions. `looseOnly` keeps the
+   *  unbranded ones (counter meat, produce, fresh fish). */
+  async listMissingImages(params: {
+    department?: TMissingImageDepartment;
+    looseOnly: boolean;
+    limit: number;
+    offset: number;
+  }): Promise<IPage<IGoldImageSuggestionGroup>> {
+    const roots = params.department ? [MISSING_IMAGE_DEPARTMENTS[params.department]] : Object.values(MISSING_IMAGE_DEPARTMENTS);
+    const rows = await this.db.execute<{
+      gold_product_id: string;
+      gold_name: string;
+      gold_name_en: string | null;
+      chain_count: number;
+      listings: string[];
+      total_count: number;
+    }>(sql`
+      with recursive tree as (
+        select id, name_en root from categories where parent_id is null and name_en in (${sql.join(roots.map((r) => sql`${r}`), sql`, `)})
+        union all select c.id, tree.root from categories c join tree on c.parent_id = tree.id)
+      select count(*) over ()::int as total_count, g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
+             (select count(distinct s.chain_id)::int from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id) chain_count,
+             coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings
+      from gold_products g join tree on tree.id = g.category_id
+      where not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)
+        and (${!params.looseOnly} or g.brand_id is null)
+      order by chain_count desc, g.canonical_name
+      limit ${params.limit} offset ${params.offset}`);
+    const items = rows.map((r) => ({
+      goldProductId: r.gold_product_id,
+      goldName: r.gold_name,
+      goldNameEn: r.gold_name_en,
+      chainCount: r.chain_count,
+      listings: r.listings,
+      currentImages: [],
+      suggestions: [],
+    }));
+    return { items, total: await pageTotal(rows, params.offset, () => this.listMissingImages({ ...params, limit: 1, offset: 0 })) };
+  }
+
+  /** A gold product's images in display order. */
+  async goldImages(goldProductId: string): Promise<IGoldProductImage[]> {
+    const rows = await this.db
+      .select()
+      .from(goldProductImages)
+      .where(eq(goldProductImages.goldProductId, goldProductId))
+      .orderBy(asc(goldProductImages.position), asc(goldProductImages.createdAt));
+    return rows.map((i) => ({
+      id: i.id,
+      url: i.url,
+      position: i.position,
+      source: i.source,
+      sourceUrl: i.sourceUrl ?? undefined,
+      replaceReason: i.replaceReason ?? undefined,
+    }));
+  }
+
+  /** To review > Copyright: gold products with an image staged for
+   *  replacing, most widely sold first, in the Images tab's group shape
+   *  (every current image, the staged ones carrying `replaceReason`). */
+  async listCopyrightImages(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
+    const rows = await this.db.execute<{
+      gold_product_id: string;
+      gold_name: string;
+      gold_name_en: string | null;
+      chain_count: number;
+      listings: string[];
+      current_images: (IGoldProductImage & { sourceUrl: string | null; replaceReason: string | null })[];
+      total_count: number;
+    }>(sql`
+      with staged as (select distinct gold_product_id from gold_product_images where replace_reason is not null)
+      select count(*) over ()::int as total_count, g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
+             (select count(distinct s.chain_id)::int from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id) chain_count,
+             coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
+             (select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position, 'source', i.source,
+                                                'sourceUrl', i.source_url, 'replaceReason', i.replace_reason)
+                              order by i.position, i.created_at)
+                from gold_product_images i where i.gold_product_id = g.id) current_images
+      from staged st join gold_products g on g.id = st.gold_product_id
+      order by chain_count desc, g.canonical_name
+      limit ${limit} offset ${offset}`);
+    const items = rows.map((r) => ({
+      goldProductId: r.gold_product_id,
+      goldName: r.gold_name,
+      goldNameEn: r.gold_name_en,
+      chainCount: r.chain_count,
+      listings: r.listings,
+      currentImages: r.current_images.map(toImage),
+      suggestions: [],
+    }));
+    return { items, total: await pageTotal(rows, offset, () => this.listCopyrightImages(1, 0)) };
+  }
+
+  /** Stages an image for replacing (`replaceReason`) or clears it (null);
+   *  `sourceUrl` records where it came from. */
+  async flagGoldImage(
+    goldProductId: string,
+    imageId: string,
+    replaceReason: string | null,
+    sourceUrl?: string,
+  ): Promise<IGoldProductWithMembers> {
+    const updated = await this.db
+      .update(goldProductImages)
+      .set({ replaceReason, ...(sourceUrl ? { sourceUrl } : {}) })
+      .where(and(eq(goldProductImages.id, imageId), eq(goldProductImages.goldProductId, goldProductId)))
+      .returning({ id: goldProductImages.id });
+    if (updated.length === 0) {
+      throw new NotFoundException('Image not found');
+    }
+    return this.getGoldProduct(goldProductId);
+  }
+
+  /** Puts a new image where `imageId` was (same position, so a primary
+   *  stays primary) and removes the old row; returns the product and the
+   *  old URL (the controller deletes an uploaded file nothing else uses). */
+  async replaceGoldImage(
+    goldProductId: string,
+    imageId: string,
+    image: { url: string; source: string; sourceUrl?: string },
+    actorId: string,
+  ): Promise<{ product: IGoldProductWithMembers; url: string }> {
+    const url = await this.db.transaction(async (tx) => {
+      await tx.execute(sql`select 1 from gold_products where id = ${goldProductId} for update`);
+      const [old] = await tx
+        .delete(goldProductImages)
+        .where(and(eq(goldProductImages.id, imageId), eq(goldProductImages.goldProductId, goldProductId)))
+        .returning({ url: goldProductImages.url, position: goldProductImages.position });
+      if (!old) {
+        throw new NotFoundException('Image not found');
+      }
+      await tx.insert(goldProductImages).values({
+        goldProductId,
+        url: image.url,
+        source: image.source,
+        sourceUrl: image.sourceUrl ?? null,
+        position: old.position,
+        createdBy: actorId,
+      });
+      await this.syncPrimaryImage(tx, goldProductId);
+      return old.url;
+    });
+    return { product: await this.getGoldProduct(goldProductId), url };
+  }
+
+  /** Whether any image row still points at this URL (reused photos share one). */
+  async isImageUrlInUse(url: string): Promise<boolean> {
+    const rows = await this.db
+      .select({ id: goldProductImages.id })
+      .from(goldProductImages)
+      .where(eq(goldProductImages.url, url))
+      .limit(1);
+    return rows.length > 0;
   }
 
   /** A pending suggestion, for the controller to accept or reject. */
@@ -547,49 +740,19 @@ export class CatalogAdminService {
       where id = ${goldProductId}`);
   }
 
-  /** "remove item": splits one member (a silver_products_gold_product row)
-   *  off goldProductId into a brand-new standalone gold product — never a
-   *  hard delete, always reversible via a later merge. GOLD-layer
-   *  equivalent of removeAlias(), and genuinely simpler: no
-   *  price_observations reassignment needed at all, since those already
-   *  point at silverProductId directly — moving a member between gold
-   *  products is purely a silver_products_gold_product row update. */
+  /** "remove item" (Quality review's unlink): the member's listing leaves
+   *  for a gold product of its own, through the shared split (manual link,
+   *  rejected pair, recomputed brand and category), the same as the Gold
+   *  page's Unlink. `memberId` is the silver_products_gold_product row. */
   async removeGoldMember(goldProductId: string, memberId: string): Promise<IGoldProductWithMembers> {
     const [member] = await this.db
-      .select()
+      .select({ silverProductId: silverProductsGoldProduct.silverProductId })
       .from(silverProductsGoldProduct)
       .where(and(eq(silverProductsGoldProduct.id, memberId), eq(silverProductsGoldProduct.goldProductId, goldProductId)));
     if (!member) {
       throw new NotFoundException('Member not found on this gold product');
     }
-
-    const [silverRow] = await this.db.select().from(silverProducts).where(eq(silverProducts.id, member.silverProductId));
-    if (!silverRow) {
-      throw new NotFoundException('Underlying silver product not found');
-    }
-
-    const newGoldProductId = await this.db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(goldProducts)
-        .values({
-          brandId: silverRow.brandId,
-          categoryId: silverRow.categoryId,
-          variant: silverRow.variant,
-          sizeValue: silverRow.sizeValue,
-          sizeUnit: silverRow.sizeUnit,
-          unitType: silverRow.unitType,
-          packageSize: silverRow.packageSize,
-          saleType: silverRow.saleType,
-          canonicalName: silverRow.canonicalName,
-          canonicalNameEn: silverRow.canonicalNameEn,
-        })
-        .returning({ id: goldProducts.id });
-
-      await tx.update(silverProductsGoldProduct).set({ goldProductId: created.id }).where(eq(silverProductsGoldProduct.id, memberId));
-
-      return created.id;
-    });
-
+    const { goldProductId: newGoldProductId } = await this.db.transaction((tx) => splitListing(tx, member.silverProductId));
     const hydrated = await this.hydrateGoldProducts([newGoldProductId]);
     const result = hydrated.get(newGoldProductId);
     if (!result) {
@@ -689,28 +852,7 @@ export class CatalogAdminService {
    *  mergeProducts(). */
   async mergeGoldProducts(keeperGoldProductId: string, memberGoldProductIds: string[]): Promise<void> {
     await this.db.transaction(async (tx) => {
-      for (const memberId of memberGoldProductIds) {
-        if (memberId === keeperGoldProductId) continue;
-        const [stillExists] = await tx.select({ id: goldProducts.id }).from(goldProducts).where(eq(goldProducts.id, memberId));
-        if (!stillExists) continue;
-
-        await tx
-          .update(silverProductsGoldProduct)
-          .set({ goldProductId: keeperGoldProductId })
-          .where(eq(silverProductsGoldProduct.goldProductId, memberId));
-        // images follow too, after the keeper's (as services/ingest's
-        // move_gold_images): deleting the member would cascade them away
-        await tx.execute(sql`
-          delete from gold_product_images f where f.gold_product_id = ${memberId}
-          and exists (select 1 from gold_product_images k where k.gold_product_id = ${keeperGoldProductId} and k.url = f.url)`);
-        await tx.execute(sql`
-          with base as (select coalesce(max(position) + 1, 0) b from gold_product_images where gold_product_id = ${keeperGoldProductId}),
-               ordered as (select id, row_number() over (order by position, created_at) - 1 n
-                           from gold_product_images where gold_product_id = ${memberId})
-          update gold_product_images i set gold_product_id = ${keeperGoldProductId}, position = base.b + o.n
-          from ordered o, base where o.id = i.id`);
-        await tx.delete(goldProducts).where(eq(goldProducts.id, memberId));
-      }
+      await mergeGold(tx, keeperGoldProductId, memberGoldProductIds);
       await this.syncPrimaryImage(tx, keeperGoldProductId);
     });
   }
@@ -851,9 +993,9 @@ export class CatalogAdminService {
    *  highest-impact brands (the ones actually worth manually curating)
    *  surface first, matching the "prioritize by volume, don't try to
    *  manually verify all ~3,000" triage the user settled on. */
-  async listBrands(params: IListBrandsParams): Promise<IBrand[]> {
+  async listBrands(params: IListBrandsParams, extra: SQL[] = []): Promise<IBrand[]> {
     const { limit = 50, offset = 0 } = params;
-    const conditions = this.buildBrandsConditions(params);
+    const conditions: SQL[] = [...this.buildBrandsConditions(params), ...extra];
 
     // correlated scalar subquery, not a leftJoin+groupBy — a leftJoin
     // would fan out on a one-to-many brand->silverProducts relationship,
@@ -905,12 +1047,51 @@ export class CatalogAdminService {
     return rows.map((row) => ({ ...this.toIBrand(row, row.silverCount), maxChains: row.maxChains ?? undefined }));
   }
 
+  /** the Brands page: shared search (names, aliases, translations, either
+   *  script), quick filters with counts, pages */
+  async pageBrands(q: TAdminListQuery): Promise<IAdminPage<IBrand, BrandAdminFilterEnum>> {
+    const filters = parseFilterKeys(q.filter, Object.values(BrandAdminFilterEnum));
+    const conditions = [brandSearch(q.search), ...filters.map((f) => sql.raw(BRAND_FILTER_SQL[f]))].filter(
+      (c): c is SQL => c !== undefined,
+    );
+    const [items, [counts]] = await Promise.all([
+      this.listBrands({ limit: q.limit, offset: q.offset }, conditions),
+      this.db.execute<Record<string, number>>(sql`select ${filterCountColumns(BRAND_FILTER_SQL)} from brands ${whereAll(conditions)}`),
+    ]);
+    return { items, ...splitCounts<BrandAdminFilterEnum>(counts) };
+  }
+
+  /** the Manufacturers page, same contract as pageBrands */
+  async pageManufacturers(q: TAdminListQuery): Promise<IAdminPage<IManufacturer, ManufacturerAdminFilterEnum>> {
+    const filters = parseFilterKeys(q.filter, Object.values(ManufacturerAdminFilterEnum));
+    const conditions = [manufacturerSearch(q.search), ...filters.map((f) => sql.raw(MANUFACTURER_FILTER_SQL[f]))].filter(
+      (c): c is SQL => c !== undefined,
+    );
+    const brandCountSql = sql<number>`(select count(*) from ${brands} where ${brands.manufacturerId} = ${sql.raw('manufacturers.id')})::int`;
+    const [rows, [counts]] = await Promise.all([
+      this.db
+        .select({ row: manufacturers, brandCount: brandCountSql })
+        .from(manufacturers)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(brandCountSql), asc(manufacturers.name))
+        .limit(q.limit)
+        .offset(q.offset),
+      this.db.execute<Record<string, number>>(
+        sql`select ${filterCountColumns(MANUFACTURER_FILTER_SQL)} from manufacturers ${whereAll(conditions)}`,
+      ),
+    ]);
+    return {
+      items: rows.map(({ row, brandCount }) => this.toIManufacturer(row, brandCount)),
+      ...splitCounts<ManufacturerAdminFilterEnum>(counts),
+    };
+  }
+
   /** every silver_products row linked to a brand — see IBrandProduct's
    *  own docstring for why this stays a lightweight, display-only shape
    *  rather than the full IGoldProductWithMembers hydration (this exists
    *  purely so an admin can eyeball "does this brand's product list make
    *  sense" before merging). */
-  async getBrandProducts(brandId: string): Promise<IBrandProduct[]> {
+  async getBrandProducts(brandId: string, limit = 20, offset = 0): Promise<IPage<IBrandProduct>> {
     const [brand] = await this.db.select({ id: brands.id }).from(brands).where(eq(brands.id, brandId));
     if (!brand) {
       throw new NotFoundException('Brand not found');
@@ -923,14 +1104,17 @@ export class CatalogAdminService {
         rawString: silverProducts.rawString,
         chainSlug: chains.slug,
         categoryName: categories.name,
+        total_count: sql<number>`count(*) over ()::int`,
       })
       .from(silverProducts)
       .innerJoin(chains, eq(chains.id, silverProducts.chainId))
       .leftJoin(categories, eq(categories.id, silverProducts.categoryId))
       .where(eq(silverProducts.brandId, brandId))
-      .orderBy(silverProducts.canonicalName);
+      .orderBy(silverProducts.canonicalName, silverProducts.id)
+      .limit(limit)
+      .offset(offset);
 
-    return silverRows.map(
+    const items = silverRows.map(
       (row): IBrandProduct => ({
         id: row.id,
         canonicalName: row.canonicalName,
@@ -939,6 +1123,7 @@ export class CatalogAdminService {
         categoryName: row.categoryName ?? undefined,
       }),
     );
+    return { items, total: await pageTotal(silverRows, offset, () => this.getBrandProducts(brandId, 1, 0)) };
   }
 
   /** ad hoc merge of any admin-picked set of brands — same "reassign every
@@ -983,6 +1168,15 @@ export class CatalogAdminService {
 
   async updateBrand(brandId: string, body: TUpdateBrandInput): Promise<IBrand> {
     const patch: Partial<typeof brands.$inferInsert> = {};
+    if (body.canonicalNameEn !== undefined) patch.canonicalNameEn = body.canonicalNameEn || null;
+    if (body.canonicalName !== undefined) {
+      const [current] = await this.db.select({ name: brands.canonicalName }).from(brands).where(eq(brands.id, brandId));
+      if (current && current.name !== body.canonicalName) {
+        patch.canonicalName = body.canonicalName;
+        // the old name stays an alias, so listings keep resolving to the brand
+        await this.db.insert(brandAliases).values({ brandId, rawText: current.name }).onConflictDoNothing();
+      }
+    }
     if (body.websiteUrl !== undefined) patch.websiteUrl = body.websiteUrl;
     if (body.checkRelatedProducts !== undefined) patch.checkRelatedProducts = body.checkRelatedProducts;
     if (body.description !== undefined) patch.description = body.description;
@@ -1034,11 +1228,11 @@ export class CatalogAdminService {
 
   /** shared by both upload endpoints (logo vs image) — same "which
    *  column" branch, everything else identical. */
-  async updateBrandAsset(brandId: string, field: 'logoUrl' | 'imageUrl', url: string): Promise<IBrand> {
+  async updateBrandAsset(brandId: string, field: 'logoUrl' | 'imageUrl', url: string, logoOnDark?: boolean): Promise<IBrand> {
     const [updated] = await this.db
       .update(brands)
       // an uploaded logo settles a pending logo source (the Brands page's "Logo to upload")
-      .set(field === 'logoUrl' ? { logoUrl: url, logoSourceUrl: null } : { imageUrl: url })
+      .set(field === 'logoUrl' ? { logoUrl: url, logoSourceUrl: null, logoOnDark: logoOnDark ?? false } : { imageUrl: url })
       .where(eq(brands.id, brandId))
       .returning({ id: brands.id });
     if (!updated) {
@@ -1124,9 +1318,16 @@ export class CatalogAdminService {
   }
 
   /** the brands a manufacturer makes, for its row on the Manufacturers page */
-  async getManufacturerBrands(manufacturerId: string): Promise<IBrand[]> {
-    const rows = await this.db.select({ id: brands.id }).from(brands).where(eq(brands.manufacturerId, manufacturerId)).orderBy(brands.canonicalName);
-    return Promise.all(rows.map((row) => this.getBrand(row.id)));
+  async getManufacturerBrands(manufacturerId: string, limit = 20, offset = 0): Promise<IPage<IBrand>> {
+    const rows = await this.db
+      .select({ id: brands.id, total_count: sql<number>`count(*) over ()::int` })
+      .from(brands)
+      .where(eq(brands.manufacturerId, manufacturerId))
+      .orderBy(brands.canonicalName, brands.id)
+      .limit(limit)
+      .offset(offset);
+    const items = await Promise.all(rows.map((row) => this.getBrand(row.id)));
+    return { items, total: await pageTotal(rows, offset, () => this.getManufacturerBrands(manufacturerId, 1, 0)) };
   }
 
   private async countBrandProducts(brandId: string): Promise<number> {

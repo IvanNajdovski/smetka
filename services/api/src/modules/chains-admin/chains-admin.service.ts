@@ -1,16 +1,35 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 
-import type { IChain } from '@smetka/shared-types';
-import type { TUpdateChainInput } from '@smetka/validation';
+import { ChainAdminFilterEnum } from '@smetka/shared-types';
+import type { IAdminPage, IChain } from '@smetka/shared-types';
+import type { TAdminListQuery, TUpdateChainInput } from '@smetka/validation';
+import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { chains } from '../database/schema.js';
 
+/** Chains page quick filters, on the unaliased `chains` table */
+const CHAIN_FILTER_SQL: Record<ChainAdminFilterEnum, string> = {
+  [ChainAdminFilterEnum.Disabled]: 'not chains.enabled',
+  [ChainAdminFilterEnum.NoLogo]: 'chains.logo_url is null',
+  [ChainAdminFilterEnum.NoImage]: 'chains.image_url is null',
+  [ChainAdminFilterEnum.Unreleased]: `not exists (select 1 from silver_products s
+    join silver_products_gold_product l on l.silver_product_id = s.id
+    join gold_products g on g.id = l.gold_product_id and g.status = 'released'
+    where s.chain_id = chains.id)`,
+};
+
+const chainSearch = (term?: string): SQL | undefined =>
+  nameSearch(term, [
+    (p) => sql`chains.name ilike ${p}`,
+    (p) => sql`chains.slug ilike ${p}`,
+    (p) => sql`exists (select 1 from chain_translations t where t.chain_id = chains.id and t.name ilike ${p})`,
+  ]);
+
 /** admin CRUD for the `chains` table — same shape as CatalogAdminService's
  *  brand endpoints (partial-update PATCH + separate logo/image upload
- *  slots), just for the 9-or-so retail chains instead of ~3,000 brands, so
- *  no pagination/search is needed here. */
+ *  slots). `list()` (every chain) feeds pickers; `page()` the Chains page. */
 @Injectable()
 export class ChainsAdminService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -18,6 +37,26 @@ export class ChainsAdminService {
   async list(): Promise<IChain[]> {
     const rows = await this.db.select().from(chains).orderBy(asc(chains.name));
     return rows.map(this.toIChain);
+  }
+
+  /** the Chains page: search by any name (either script, translations),
+   *  quick filters with counts, pages */
+  async page(q: TAdminListQuery): Promise<IAdminPage<IChain, ChainAdminFilterEnum>> {
+    const filters = parseFilterKeys(q.filter, Object.values(ChainAdminFilterEnum));
+    const conditions = [chainSearch(q.search), ...filters.map((f) => sql.raw(CHAIN_FILTER_SQL[f]))].filter(
+      (c): c is SQL => c !== undefined,
+    );
+    const [rows, [counts]] = await Promise.all([
+      this.db
+        .select()
+        .from(chains)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(asc(chains.name))
+        .limit(q.limit)
+        .offset(q.offset),
+      this.db.execute<Record<string, number>>(sql`select ${filterCountColumns(CHAIN_FILTER_SQL)} from chains ${whereAll(conditions)}`),
+    ]);
+    return { items: rows.map(this.toIChain), ...splitCounts<ChainAdminFilterEnum>(counts) };
   }
 
   async update(chainId: string, body: TUpdateChainInput): Promise<IChain> {
@@ -31,10 +70,10 @@ export class ChainsAdminService {
     return this.toIChain(updated);
   }
 
-  async updateAsset(chainId: string, field: 'logoUrl' | 'imageUrl', url: string): Promise<IChain> {
+  async updateAsset(chainId: string, field: 'logoUrl' | 'imageUrl', url: string, logoOnDark?: boolean): Promise<IChain> {
     const [updated] = await this.db
       .update(chains)
-      .set({ [field]: url })
+      .set(field === 'logoUrl' ? { logoUrl: url, logoOnDark: logoOnDark ?? false } : { imageUrl: url })
       .where(eq(chains.id, chainId))
       .returning();
     if (!updated) {

@@ -1,17 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
-  GoldReviewModeEnum,
   QualityReviewLayerEnum,
   QualityReviewVerdictEnum,
   SilverReviewModeEnum,
 } from '@smetka/shared-types';
 import type {
   TAddGoldImageInput,
-  TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
+  TFlagGoldImageInput,
+  TMissingImageDepartment,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
@@ -26,6 +26,8 @@ import type {
 } from '@smetka/validation';
 
 import * as adminService from '@/api/services/admin/admin.service';
+import * as adminDataService from '@/api/services/admin/admin-data.service';
+import { ADMIN_DATA_QUERY_KEY } from '@/api/queries/admin/admin-data.queries';
 
 const CATALOG_CATEGORIES_QUERY_KEY = ['catalog-categories'];
 const CATALOG_PRODUCTS_QUERY_KEY = ['catalog-products'];
@@ -58,34 +60,9 @@ export const useSimilarProductsQuery = (productId: string, expanded: boolean) =>
     enabled: expanded,
   });
 
-export const useCatalogProductsQuery = (params: {
-  categoryId?: string;
-  subcategoryIds?: string[];
-  search?: string;
-  sizeValue?: number;
-  sizeUnit?: string;
-  minChains?: number;
-  maxChains?: number;
-  limit?: number;
-  offset?: number;
-}) =>
-  useQuery({
-    queryKey: [...CATALOG_PRODUCTS_QUERY_KEY, params],
-    queryFn: () => adminService.listCatalogProducts(params),
-    enabled:
-      Boolean(params.categoryId) || Boolean(params.search) || params.sizeValue != null || params.minChains != null,
-    placeholderData: keepPreviousData,
-  });
-
-export const useSearchUnmatchedQuery = (params: { chainId?: string; search?: string; limit?: number }) =>
-  useQuery({
-    queryKey: ['unmatched', params],
-    queryFn: () => adminService.searchUnmatched(params),
-    enabled: Boolean(params.search && params.search.length >= 2),
-  });
-
 const invalidateCatalog = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
   queryClient.invalidateQueries({ queryKey: CATALOG_CATEGORIES_QUERY_KEY });
   queryClient.invalidateQueries({ queryKey: CATEGORY_SUGGESTIONS_QUERY_KEY });
   // an attached raw string must disappear from any open "attach item"
@@ -98,24 +75,16 @@ const invalidateCatalog = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['similar-products'] });
 };
 
-export const useRemoveAliasMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ productId, aliasId }: { productId: string; aliasId: string }) =>
-      adminService.removeProductAlias(productId, aliasId),
-    onSuccess: () => invalidateCatalog(queryClient),
-  });
-};
-
 // a gold product's images (upload, add by URL, reorder, delete); each
 // returns the hydrated product, and the catalog list refetches
 export const useUploadGoldImageMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ productId, file }: { productId: string; file: File }) =>
-      adminService.uploadGoldImage(productId, file),
+    mutationFn: ({ productId, file, sourceUrl }: { productId: string; file: File; sourceUrl?: string }) =>
+      adminService.uploadGoldImage(productId, file, sourceUrl),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
     },
   });
@@ -128,6 +97,7 @@ export const useAddGoldImageUrlMutation = () => {
       adminService.addGoldImageUrl(productId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
     },
   });
@@ -140,6 +110,7 @@ export const useOrderGoldImagesMutation = () => {
       adminService.orderGoldImages(productId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
     },
   });
@@ -152,17 +123,9 @@ export const useDeleteGoldImageMutation = () => {
       adminService.deleteGoldImage(productId, imageId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
+  queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
     },
-  });
-};
-
-export const useAttachAliasMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ productId, body }: { productId: string; body: TAttachAliasInput }) =>
-      adminService.attachToProduct(productId, body),
-    onSuccess: () => invalidateCatalog(queryClient),
   });
 };
 
@@ -184,34 +147,6 @@ export const useAssignCategoryMutation = () => {
   });
 };
 
-export const useBrandsQuery = (params: {
-  search?: string;
-  checkRelatedProducts?: boolean;
-  missingWebsite?: boolean;
-  missingLogo?: boolean;
-  missingImage?: boolean;
-  logoPending?: boolean;
-  limit?: number;
-  offset?: number;
-}) =>
-  useQuery({
-    queryKey: [...BRANDS_QUERY_KEY, params],
-    queryFn: () => adminService.listBrands(params),
-  });
-
-export const useBrandsCountQuery = (params: {
-  search?: string;
-  checkRelatedProducts?: boolean;
-  missingWebsite?: boolean;
-  missingLogo?: boolean;
-  missingImage?: boolean;
-  logoPending?: boolean;
-}) =>
-  useQuery({
-    queryKey: [...BRANDS_QUERY_KEY, 'count', params],
-    queryFn: () => adminService.countBrands(params),
-  });
-
 export const useUpdateBrandMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -220,6 +155,7 @@ export const useUpdateBrandMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
     },
   });
 };
@@ -229,7 +165,10 @@ export const useUploadBrandLogoMutation = () => {
   return useMutation({
     mutationFn: ({ brandId, file }: { brandId: string; file: File }) =>
       adminService.uploadBrandLogo(brandId, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -238,18 +177,22 @@ export const useUploadBrandImageMutation = () => {
   return useMutation({
     mutationFn: ({ brandId, file }: { brandId: string; file: File }) =>
       adminService.uploadBrandImage(brandId, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
 // lazy — only fetched once a BrandAdminCard's product list is expanded,
 // same reasoning as useSimilarProductsQuery above (many cards render at
 // once, this is a per-brand query).
-export const useBrandProductsQuery = (brandId: string, expanded: boolean) =>
+export const useBrandProductsQuery = (brandId: string, page: number, pageSize: number, expanded: boolean) =>
   useQuery({
-    queryKey: ['brand-products', brandId],
-    queryFn: () => adminService.getBrandProducts(brandId),
+    queryKey: ['brand-products', brandId, page],
+    queryFn: () => adminService.getBrandProducts(brandId, pageSize, page * pageSize),
     enabled: expanded,
+    placeholderData: keepPreviousData,
   });
 
 export const useMergeBrandsMutation = () => {
@@ -257,7 +200,10 @@ export const useMergeBrandsMutation = () => {
   return useMutation({
     mutationFn: ({ keeperBrandId, memberBrandIds }: { keeperBrandId: string; memberBrandIds: string[] }) =>
       adminService.mergeBrands(keeperBrandId, memberBrandIds),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -265,7 +211,10 @@ export const useCreateBrandMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: TCreateBrandInput) => adminService.createBrand(body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -294,14 +243,8 @@ export const useSetSaleTypeMutation = () => {
 export const useBrandSearchQuery = (search: string, enabled: boolean) =>
   useQuery({
     queryKey: [...BRANDS_QUERY_KEY, 'search', search],
-    queryFn: () => adminService.listBrands({ search: search || undefined, limit: 20 }),
+    queryFn: async () => (await adminDataService.pageBrands({ search: search || undefined, limit: 20 })).items,
     enabled,
-  });
-
-export const useManufacturersQuery = (params: { search?: string; limit?: number; offset?: number }) =>
-  useQuery({
-    queryKey: [...MANUFACTURERS_QUERY_KEY, params],
-    queryFn: () => adminService.listManufacturers(params),
   });
 
 // lazy variant for the brand card's manufacturer picker — only fetched
@@ -309,16 +252,17 @@ export const useManufacturersQuery = (params: { search?: string; limit?: number;
 export const useManufacturerSearchQuery = (search: string, enabled: boolean) =>
   useQuery({
     queryKey: [...MANUFACTURERS_QUERY_KEY, 'search', search],
-    queryFn: () => adminService.listManufacturers({ search: search || undefined, limit: 20 }),
+    queryFn: async () => (await adminDataService.pageManufacturers({ search: search || undefined, limit: 20 })).items,
     enabled,
   });
 
 // lazy — only fetched once a manufacturer's brand list is expanded
-export const useManufacturerBrandsQuery = (manufacturerId: string, expanded: boolean) =>
+export const useManufacturerBrandsQuery = (manufacturerId: string, page: number, pageSize: number, expanded: boolean) =>
   useQuery({
-    queryKey: [...MANUFACTURERS_QUERY_KEY, 'brands', manufacturerId],
-    queryFn: () => adminService.getManufacturerBrands(manufacturerId),
+    queryKey: [...MANUFACTURERS_QUERY_KEY, 'brands', manufacturerId, page],
+    queryFn: () => adminService.getManufacturerBrands(manufacturerId, pageSize, page * pageSize),
     enabled: expanded,
+    placeholderData: keepPreviousData,
   });
 
 // a brand's manufacturer shows on both pages, so both lists refresh
@@ -326,7 +270,10 @@ export const useCreateManufacturerMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: TCreateManufacturerInput) => adminService.createManufacturer(body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -338,6 +285,7 @@ export const useUpdateManufacturerMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
     },
   });
 };
@@ -353,7 +301,10 @@ export const useUpdateChainMutation = () => {
   return useMutation({
     mutationFn: ({ chainId, body }: { chainId: string; body: TUpdateChainInput }) =>
       adminService.updateChain(chainId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -361,7 +312,10 @@ export const useUploadChainLogoMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainLogo(chainId, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
@@ -369,33 +323,22 @@ export const useUploadChainImageMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainImage(chainId, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
   });
 };
 
 // Review samples are random: a refetch would reshuffle the page under the
-// reviewer, so they're fetched once and only replaced on "New sample"
-// (refetch). Marking or unlinking updates the page locally instead.
-export const useGoldReviewSampleQuery = (mode: GoldReviewModeEnum, chain?: string) =>
+// reviewer, so they're fetched once and only replaced on "Refresh".
+export const useSilverReviewSampleQuery = (mode: SilverReviewModeEnum, page: number, pageSize: number, chain?: string) =>
   useQuery({
-    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'gold', mode, chain ?? 'all'],
-    queryFn: () => adminService.sampleGoldForReview(mode, chain),
+    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'silver', mode, chain ?? 'all', page],
+    queryFn: () => adminService.sampleSilverForReview(mode, chain, pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
-  });
-
-export const useSilverReviewSampleQuery = (mode: SilverReviewModeEnum, chain?: string) =>
-  useQuery({
-    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'silver', mode, chain ?? 'all'],
-    queryFn: () => adminService.sampleSilverForReview(mode, chain),
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-  });
-
-export const useReviewCountsQuery = () =>
-  useQuery({
-    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'counts'],
-    queryFn: () => adminService.getReviewCounts(),
   });
 
 export const useMarkReviewedMutation = () => {
@@ -439,6 +382,7 @@ export const useCategoryConflictsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'categories', page],
     queryFn: () => adminService.listCategoryConflicts(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -447,6 +391,7 @@ export const useEnglishNameReviewsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'english-names', page],
     queryFn: () => adminService.listEnglishNameReviews(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -455,6 +400,7 @@ export const useProductNameReviewsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'names', page],
     queryFn: () => adminService.listProductNameReviews(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -463,6 +409,7 @@ export const useSizeReviewsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'sizes', page],
     queryFn: () => adminService.listSizeReviews(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -471,6 +418,7 @@ export const useListingChecksQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'listings', page],
     queryFn: () => adminService.listListingChecks(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -491,6 +439,7 @@ export const useHeldGoldQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'held-gold', page],
     queryFn: () => adminService.listHeldGold(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
@@ -499,9 +448,67 @@ export const useImageSuggestionsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'images', page],
     queryFn: () => adminService.listImageSuggestions(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useMissingImagesQuery = (
+  page: number,
+  pageSize: number,
+  department: TMissingImageDepartment | undefined,
+  looseOnly: boolean,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'missingImages', department ?? 'all', looseOnly, page],
+    queryFn: () =>
+      adminService.listMissingImages({
+        department,
+        looseOnly: looseOnly ? 'true' : 'false',
+        limit: pageSize,
+        offset: page * pageSize,
+      }),
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+// To review > Copyright: products with an image staged for replacing
+export const useCopyrightImagesQuery = (page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'copyrightImages', page],
+    queryFn: () => adminService.listCopyrightImages(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+// a staged image's replacement, its flag, or its removal moves the tab's count
+const invalidateAfterImageFix = (queryClient: ReturnType<typeof useQueryClient>) => {
+  queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+  invalidateCatalog(queryClient);
+};
+
+export const useReplaceGoldImageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, imageId, file, sourceUrl }: { productId: string; imageId: string; file: File; sourceUrl?: string }) =>
+      adminService.replaceGoldImage(productId, imageId, file, sourceUrl),
+    onSuccess: () => invalidateAfterImageFix(queryClient),
+  });
+};
+
+export const useFlagGoldImageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, imageId, body }: { productId: string; imageId: string; body: TFlagGoldImageInput }) =>
+      adminService.flagGoldImage(productId, imageId, body),
+    onSuccess: () => invalidateAfterImageFix(queryClient),
+  });
+};
 
 export const useDecideImageSuggestionMutation = () => {
   const queryClient = useQueryClient();
@@ -565,6 +572,7 @@ export const useIngestRunsQuery = (page: number, pageSize: number, job?: string,
   useQuery({
     queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'ingest', page, job, activeOnly],
     queryFn: () => adminService.listIngestRuns({ limit: pageSize, offset: page * pageSize, job, activeOnly }),
+    placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
   });
 
@@ -572,6 +580,7 @@ export const useSilverRunsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver', page],
     queryFn: () => adminService.listSilverRuns(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
   });
 
@@ -579,6 +588,7 @@ export const useGoldRunsQuery = (page: number, pageSize: number) =>
   useQuery({
     queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold', page],
     queryFn: () => adminService.listGoldRuns(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
   });
 
@@ -587,6 +597,7 @@ export const useSilverRunItemsQuery = (runId: string, page: number, pageSize: nu
   useQuery({
     queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver-items', runId, page],
     queryFn: () => adminService.listSilverRunItems(runId, pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
     enabled,
   });
 
@@ -600,5 +611,6 @@ export const useGoldRunItemsQuery = (
   useQuery({
     queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold-items', runId, page, kind],
     queryFn: () => adminService.listGoldRunItems(runId, { limit: pageSize, offset: page * pageSize, kind }),
+    placeholderData: keepPreviousData,
     enabled,
   });

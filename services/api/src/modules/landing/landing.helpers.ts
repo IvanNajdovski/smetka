@@ -13,9 +13,12 @@ import type {
 
 import {
   BELOW_MARKET_INDEX,
+  COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
   HIGHLIGHTS_PER_SLIDE,
   MIN_CHAINS_FOR_CHEAPEST,
+  MIN_PRODUCTS_FOR_COUNT_FACT,
+  MIN_PRODUCTS_FOR_RANGE,
   MIN_PROMOS_FOR_CLAIM,
   PRODUCTS_PER_HIGHLIGHT,
 } from './landing.constants.js';
@@ -37,6 +40,15 @@ export interface IDepartmentProducts {
   promos: ILandingProduct[];
   /** cheaper here than the cross-chain median, by how much */
   savers: ILandingProduct[];
+  /** cheaper here than at every other chain, biggest saving first */
+  cheapest?: ILandingProduct[];
+  /** how many products `cheapest` was cut from */
+  cheapestCount?: number;
+  /** listed by no other chain that day */
+  onlyHere?: ILandingProduct[];
+  onlyHereCount?: number;
+  /** the chain's most widely sold products there, any price */
+  popular?: ILandingProduct[];
 }
 
 export const productsKey = (chainId: string, departmentId: string) => `${chainId}|${departmentId}`;
@@ -45,9 +57,22 @@ const KIND_PRIORITY: Record<LandingHighlightKindEnum, number> = {
   [LandingHighlightKindEnum.Cheapest]: 0,
   [LandingHighlightKindEnum.MostPromos]: 1,
   [LandingHighlightKindEnum.BelowMarket]: 2,
-  [LandingHighlightKindEnum.MostChoice]: 3,
-  [LandingHighlightKindEnum.TopDiscount]: 4,
+  [LandingHighlightKindEnum.CheapestOn]: 3,
+  [LandingHighlightKindEnum.MostChoice]: 4,
+  [LandingHighlightKindEnum.TopDiscount]: 5,
+  [LandingHighlightKindEnum.OnlyHere]: 6,
+  [LandingHighlightKindEnum.Range]: 7,
 };
+
+/** kinds that count products: within one kind, the bigger count goes first */
+const COUNT_KINDS = new Set([
+  LandingHighlightKindEnum.CheapestOn,
+  LandingHighlightKindEnum.OnlyHere,
+  LandingHighlightKindEnum.Range,
+]);
+const countFactDepartment = (nameEn: string) =>
+  departmentOrder(nameEn) !== Number.MAX_SAFE_INTEGER ||
+  (COUNT_FACT_DEPARTMENTS_EN as readonly string[]).includes(nameEn);
 
 const departmentOrder = (nameEn: string): number => {
   const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn);
@@ -66,6 +91,9 @@ export const productsFor = (
   limit: number = PRODUCTS_PER_HIGHLIGHT,
 ): ILandingProduct[] => {
   if (!found) return [];
+  if (kind === LandingHighlightKindEnum.CheapestOn) return (found.cheapest ?? []).slice(0, limit);
+  if (kind === LandingHighlightKindEnum.OnlyHere) return (found.onlyHere ?? []).slice(0, limit);
+  if (kind === LandingHighlightKindEnum.Range) return (found.popular ?? []).slice(0, limit);
   const priceClaim = kind === LandingHighlightKindEnum.Cheapest || kind === LandingHighlightKindEnum.BelowMarket;
   const promoClaim = kind === LandingHighlightKindEnum.MostPromos || kind === LandingHighlightKindEnum.TopDiscount;
   const list = promoClaim ? found.promos : priceClaim ? [...found.savers, ...found.promos] : [...found.promos, ...found.savers];
@@ -78,9 +106,14 @@ export const productsFor = (
  * (cheapest, most promotions, most choice) are among `rankedChainIds` only
  * (the big chains; every chain when omitted); every chain can get
  * below_market (its own index against the whole market) and top_discount
- * (its own deepest promotions), which rank nothing. One department per row,
- * best kind first (cheapest > most promotions > below market > most choice
- * > top discount), headline departments first within a kind, and only
+ * (its own deepest promotions), which rank nothing. A chain outside
+ * `rankedChainIds` also gets the counting facts, which rank nothing either:
+ * cheapest_on (products cheaper there than anywhere else), only_here
+ * (products no other chain lists) and range (its products in the
+ * department), also in COUNT_FACT_DEPARTMENTS_EN. One department per row,
+ * best kind first (cheapest > most promotions > below market > cheapest_on
+ * > most choice > top discount > only_here > range), headline departments
+ * first within a kind (the bigger count for counting facts), and only
  * highlights with products to show beside them.
  */
 export const pickHighlights = (
@@ -111,6 +144,24 @@ export const pickHighlights = (
     });
     candidates.set(row.chainId, list);
   };
+
+  if (rankedChainIds) {
+    for (const row of rows) {
+      if (rankedChainIds.has(row.chainId) || !countFactDepartment(row.departmentNameEn)) continue;
+      const found = products.get(productsKey(row.chainId, row.departmentId));
+      const cheapestOn = found?.cheapestCount ?? 0;
+      if (cheapestOn >= MIN_PRODUCTS_FOR_COUNT_FACT) {
+        add(row, { kind: LandingHighlightKindEnum.CheapestOn, value: cheapestOn, chainsRanked: 1 });
+      }
+      const onlyHere = found?.onlyHereCount ?? 0;
+      if (onlyHere >= MIN_PRODUCTS_FOR_COUNT_FACT) {
+        add(row, { kind: LandingHighlightKindEnum.OnlyHere, value: onlyHere, chainsRanked: 1 });
+      }
+      if (row.products >= MIN_PRODUCTS_FOR_RANGE) {
+        add(row, { kind: LandingHighlightKindEnum.Range, value: row.products, chainsRanked: 1 });
+      }
+    }
+  }
 
   for (const list of byDepartment.values()) {
     for (const row of list) {
@@ -159,6 +210,7 @@ export const pickHighlights = (
     list.sort(
       (a, b) =>
         KIND_PRIORITY[a.kind] - KIND_PRIORITY[b.kind] ||
+        (COUNT_KINDS.has(a.kind) ? b.value - a.value : 0) ||
         departmentOrder(a.departmentNameEn) - departmentOrder(b.departmentNameEn),
     );
     const out: ILandingHighlight[] = [];
@@ -224,6 +276,8 @@ export interface ICompareOfferRow {
   /** set on an unconfirmed price: the chain's stores today and in the last 30 days */
   stores?: number | null;
   stores_30d?: number | null;
+  /** second-class produce: its own row, after the regular prices (migration 0072) */
+  second_class?: boolean | null;
 }
 
 /** a chain's price, with the promotion when the regular price is above it */
@@ -239,7 +293,7 @@ export const toOffer = (chain: ILandingChainRef, price: number, regular?: number
 
 /**
  * A compare-list row as a card: every chain's price (cheapest first, as the
- * row has them, unconfirmed prices last and marked; unknown chains dropped), the top line from the cheapest
+ * row has them, unconfirmed and second-class prices last and marked; unknown chains dropped), the top line from the cheapest
  * chain, or from `ownChainId` on a list filtered to one chain.
  */
 export const compareProduct = (
@@ -254,6 +308,7 @@ export const compareProduct = (
     if (o.stores !== null && o.stores !== undefined) {
       offer.unconfirmed = { stores: Number(o.stores), stores30d: Number(o.stores_30d ?? o.stores) };
     }
+    if (o.second_class) offer.secondClass = true;
     return [offer];
   });
   const top = offers.find((o) => o.chain.id === ownChainId) ?? offers[0];

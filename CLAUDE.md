@@ -120,7 +120,7 @@ Per `docs/SCAFFOLD.md` §8.
 0. **Price archive, seeding, parsing: done** for 15 MK sources (10 grocery
    chains, 3 pharmacies, dm.mk via OCR, 1 butcher chain) plus Serbia and
    Croatia tables.
-   `services/api`'s scheduler runs the daily pipeline per chain: ingest
+   The ingest worker (`services/api`'s `dist/worker`, separate from the API) runs the daily pipeline per chain: ingest
    (archive + parse) → silver for new listings → gold sync, as each chain
    comes in; the gold passes across chains (`run_gold_daily.sh`) run once
    every chain is in (`day_complete.py`, 17:00 at the latest). Still to do: KAM backfill from 2025-04-18,

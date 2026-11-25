@@ -1,5 +1,6 @@
 'use client';
 
+import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
@@ -9,6 +10,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { OFFERS_SHOWN } from './product-card.constants';
 import { productBadge } from './product-card.helpers';
@@ -42,7 +44,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
         ) : null}
         {badge ? (
           <span
-            className={`absolute top-3 left-3 rounded-full px-2 py-0.5 text-xs font-semibold ${
+            className={`absolute top-3 left-3 rounded-chip px-2 py-0.5 text-xs font-semibold ${
               badge.tone === 'promo' ? 'bg-amber text-ink' : 'bg-teal text-paper'
             }`}
           >
@@ -65,7 +67,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                   src={resolveAssetUrl(product.brand.logoUrl)}
                   alt=""
                   loading="lazy"
-                  className="size-4 shrink-0 rounded-sm bg-surface object-contain"
+                  className={`size-4 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(product.brand.logoOnDark)}`}
                 />
               ) : null}
               <span className="truncate">{brandName}</span>
@@ -83,19 +85,19 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
           <div className="mt-auto flex flex-col">
             <ul aria-label="Price at each chain, cheapest first" className="flex flex-col divide-y divide-line">
               {shownRows.map((o, i) => (
-                <li key={o.chain.id} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
+                <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
                   {o.chain.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                     <img
                       src={resolveAssetUrl(o.chain.logoUrl)}
                       alt=""
                       loading="lazy"
-                      className="size-5 shrink-0 rounded-sm border border-line bg-surface object-contain"
+                      className={`size-5 shrink-0 rounded-sm border border-line object-contain ${logoPlateClass(o.chain.logoOnDark)}`}
                     />
                   ) : (
                     <span aria-hidden className="size-5 shrink-0" />
                   )}
-                  <span className={`truncate text-xs ${i === 0 && !o.unconfirmed ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
+                  <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
                   {o.unconfirmed ? (
                     <span
                       className="shrink-0 text-[11px] text-slate"
@@ -104,15 +106,20 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                       {o.unconfirmed.stores}/{o.unconfirmed.stores30d} stores
                     </span>
                   ) : null}
+                  {o.secondClass ? (
+                    <span className="shrink-0 rounded-chip border border-line px-1 text-[11px] text-ink-2" title="The chain's lower-grade produce; not counted as cheapest">
+                      2nd class
+                    </span>
+                  ) : null}
                   <span className="ml-auto flex shrink-0 items-baseline gap-1.5">
                     {o.regularPrice ? (
                       <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice)}</span>
                     ) : null}
                     <span
                       className={
-                        i === 0 && !o.unconfirmed
+                        i === 0 && !isAsideOffer(o)
                           ? 'text-base font-semibold text-foreground'
-                          : o.unconfirmed
+                          : isAsideOffer(o)
                             ? 'text-xs text-slate'
                             : 'text-xs font-medium text-ink-2'
                       }

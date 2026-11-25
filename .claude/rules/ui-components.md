@@ -22,20 +22,24 @@ spending — see "`apps/mobile`" below). Keep this file updated per the root
 as new kinds of component get built. Starting set (from preprop, adapt
 kind-by-kind to what each app actually ends up needing):
 
-- `components/buttons/` — buttons
+- `components/buttons/` — buttons (web `image-upload-button`: the gold list's
+  "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms
 - `components/layouts/` — shells and structural/decorative wrappers that
-  compose other components
+  compose other components (web `admin-data-list`: every admin data
+  section's search, filter chips, rows and pages; `merge-bar`: the bar under
+  a list with rows ticked, keep one and merge)
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `diet-badges`: the product page's known diet facts as
   token-colored badges)
 - `components/cards/` — self-contained review/display units that don't
   compose into a form or a page shell: one admin item with its own actions
-  (`catalog-product-card`, `brand-admin-card`, `manufacturer-admin-card`,
-  `chain-admin-card`, `category-suggestion-card`, and the Quality review
-  page's `gold-review-card`/`silver-review-card`), and the home page's
+  (`brand-admin-card`, `manufacturer-admin-card`,
+  `chain-admin-card`, `category-suggestion-card`, `copyright-image-card`
+  (To review > Copyright: replace, remove or keep a staged image), and
+  `silver-review-card` (To review > No brand)), and the home page's
   display tiles (`product-card`: photos, follow heart, name, prices;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
   product pages).
@@ -46,19 +50,26 @@ kind-by-kind to what each app actually ends up needing):
   click that ends a swipe; `full` loads full-size images, the product page).
 
 - `components/icons/` — the app's own inline SVGs, colored by theme tokens
-  (web `app-logo`: the receipt mark beside "Сметка" in the header; the same
+  (web `app-logo`: the receipt mark beside "Сметка" in the header, where
+  `animated` sweeps the scan band down it once and again every 30 s,
+  `app-logo-*` keyframes in `globals.css`, still under reduce motion; the same
   drawing is `app/icon.svg`, the favicon, and the mobile icons in
   `apps/mobile/assets/`; `leaf-icon` for plant-based diet badges, which
   heroicons lacks).
 
 - `components/lists/` — a list that loads and acts on its own data inside
-  another component (mobile `receipt-line-suggestions`, web `gold-image-list`),
+  another component (mobile `receipt-line-suggestions`, web `gold-image-list`,
+  `gold-row-images` (a gold list row's thumbnails plus the upload "+");
+  the admin data sections' `<x>-admin-list`s, shown on their pages and,
+  with a fixed filter, on To review),
   or a row of display tiles with its own small state (web
   `highlight-product-list`: a hero highlight's products on an Embla row with
   arrows; `flyer-list`; `compare-product-list`: the compare list's cards,
   with a debounced name search, a page at a time with "Load more";
-  `brand-ribbon`: the hero's tilted band of brand logos, a CSS marquee
-  (`animate-marquee` in `globals.css`), not Embla: it isn't swiped;
+  `brand-ribbon`: brand logos on a CSS marquee (`animate-marquee` in
+  `globals.css`), not Embla: it isn't swiped; `band` is the tilted dark band
+  (all brands, `layouts/brands-section`), `inline` flat chips with faded
+  ends (a chain's brands in its hero slide);
   `chain-highlight-list`: a chain's highlight rows, claim plus "View all"
   plus its product row, used by the hero and the chain page).
 - `components/maps/` — interactive maps (web `store-map`: MapLibre GL with
@@ -66,13 +77,16 @@ kind-by-kind to what each app actually ends up needing):
 - `components/navigation/` — moving between pages of a list (web
   `pagination`: "Showing 31–60 of 412", Previous / numbers / Next; takes a
   zero-based page, the page size and the API's `total`), and switching
-  between views (web `chain-tabs`: the home hero's chain names, ARIA tabs
-  with arrow keys, scroll arrows when they overflow), and account actions
+  between views (web `chain-tabs`: the home hero's picker under the slider, every chain as a
+  logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
+  arrow buttons, the selected tile carrying the autoplay countdown bar
+  (`tab-progress` keyframes in `globals.css`)), and account actions
   (web `user-menu`: the header's avatar and its Headless UI `Menu`).
 - Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
   web `layouts/chain-hero`); don't hand-roll transforms and swipe handlers.
 - `components/modals/` — Headless UI `Dialog`s (web `image-preview-modal`:
-  a 600x600 full-size image, opened by clicking a `gold-image-list` thumb).
+  a 600x600 full-size image, opened by clicking a `gold-image-list` or
+  `gold-row-images` thumb; `onRemove` adds a Remove button with a confirm step).
 
 When a new component doesn't fit any existing kind, don't force it into the
 closest-but-wrong bucket — add a new top-level kind-folder for it.
@@ -155,15 +169,9 @@ forms only use `FormField`. Fields carry a label instead of a placeholder
 (a placeholder color would need a raw color value, see
 `.claude/rules/theming.md`).
 
-**One deliberate exception so far**: `components/inputs/category-select`
-(the admin catalog UI's main→sub category picker, added 2026-09-02) is a
-plain native `<select>` + checkbox list, not a `Base*`/`Form*` pair —
-`apps/web` had no select/combobox primitive at all yet, and a single
-cascading picker on one admin page didn't earn introducing one. The next
-component that needs a real select/combobox should build the `Base*`/
-`Form*` pair properly (on headlessui's `Combobox`/`Listbox`) rather than
-copying this one-off — this exception doesn't set the pattern, it's just
-the gap before the real one exists.
+Selects: `inputs/base-select` (Headless UI `Select`, a native `<select>`)
+and `inputs/form-select` (label added). `inputs/brand-select` is a form's
+brand field: a server-side brand search plus "No brand".
 
 ## Modal registry (`apps/web`, once modals exist)
 

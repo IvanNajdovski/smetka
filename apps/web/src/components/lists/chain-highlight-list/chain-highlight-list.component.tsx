@@ -27,7 +27,7 @@ export const ChainHighlightList = ({ highlights, chainSlug }: IChainHighlightLis
             {h.products.length ? (
               <Link
                 href={`/chains/${chainSlug}/${h.departmentId}`}
-                className="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="mt-3 inline-flex w-fit items-center gap-1 rounded-chip border border-line bg-surface px-3 py-1.5 text-xs font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 View all
                 <ArrowRightIcon aria-hidden className="size-3.5" />

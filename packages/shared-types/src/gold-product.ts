@@ -55,6 +55,8 @@ export interface IGoldProductImage {
   /** legacy | upload | url | search | montenegro | brand_site | off */
   source: string;
   sourceUrl?: string;
+  /** set when the image is staged for replacing (To review > Copyright) */
+  replaceReason?: string;
 }
 
 /** one silver_products row linked to a gold product — the relation

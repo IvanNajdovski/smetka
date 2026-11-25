@@ -11,7 +11,7 @@ import { ProductCard } from '@/components/cards/product-card/product-card.compon
 import type { IHighlightProductListProps } from './highlight-product-list.types';
 
 const ARROW_CLASS =
-  'absolute top-1/3 z-20 flex size-9 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-md transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-teal';
+  'absolute top-1/3 z-20 flex size-9 items-center justify-center rounded-control border border-line bg-surface text-ink-2 shadow-md transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-teal';
 
 // the products backing one home-hero highlight, on their own Embla row
 // inside the hero's carousel: drag or use the arrows (shown only when

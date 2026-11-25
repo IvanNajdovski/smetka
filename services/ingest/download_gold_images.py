@@ -54,7 +54,8 @@ def run() -> None:
 
     with db.connect() as conn:
         with conn.cursor() as cur:
-            cur.execute("select id::text, url from gold_product_images")
+            # generic_images.py's shared photos are already on R2, once for every product
+            cur.execute("select id::text, url from gold_product_images where source <> 'generic'")
             targets = cur.fetchall()
 
     print(f"{len(targets)} gold product image(s)")

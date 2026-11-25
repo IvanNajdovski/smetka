@@ -8,7 +8,7 @@ export const AuthShell = ({ eyebrow, title, subtitle, children, footer }: IAuthS
         <BgGlassmorphism />
 
         <div className="relative">
-          <span className="font-semibold tracking-tight">Сметка</span>
+          <span className="font-brand text-xl">Сметка</span>
         </div>
 
         <div className="relative hidden flex-col gap-4 lg:flex">

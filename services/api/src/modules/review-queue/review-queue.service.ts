@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { sql } from 'drizzle-orm';
 
@@ -10,6 +10,7 @@ import type {
   IHeldGold,
   IListingCheck,
   IListingCheckMember,
+  IPage,
   ListingCheckStatusEnum,
   IProductNameReview,
   IReviewQueueCounts,
@@ -19,6 +20,9 @@ import type {
 } from '@smetka/shared-types';
 import type { TResolveListingCheckInput, TResolveSizeReviewInput } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
+import { splitListing } from '../../common/gold-links/gold-links.helpers.js';
+import { pageTotal } from '../../common/utils/page.utils.js';
 
 // The listings of each gold product with a category, and the gold products
 // whose listings disagree. Live, so a conflict disappears the moment it is
@@ -84,6 +88,8 @@ export class ReviewQueueService {
       listings: number;
       held_gold: number;
       images: number;
+      missing_images: number;
+      copyright_images: number;
     }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
@@ -93,7 +99,15 @@ export class ReviewQueueService {
         (select count(*)::int from gold_size_reviews where resolved_at is null) sizes,
         (select count(*)::int ${OPEN_LISTINGS}) listings,
         (select count(*)::int from gold_products where status = 'pending') held_gold,
-        (select count(distinct gold_product_id)::int from gold_image_suggestions where status = 'pending') images
+        (select count(distinct gold_product_id)::int from gold_image_suggestions where status = 'pending') images,
+        (with recursive tree as (
+           select id from categories where parent_id is null
+             and name_en in (${sql.join(Object.values(MISSING_IMAGE_DEPARTMENTS).map((r) => sql`${r}`), sql`, `)})
+           union all select c.id from categories c join tree on c.parent_id = tree.id)
+         select count(*)::int from gold_products g join tree on tree.id = g.category_id
+         where g.brand_id is null
+           and not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)) missing_images,
+        (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images
     `);
     return {
       categories: row.categories,
@@ -104,12 +118,14 @@ export class ReviewQueueService {
       listings: row.listings,
       heldGold: row.held_gold,
       images: row.images,
+      missingImages: row.missing_images,
+      copyrightImages: row.copyright_images,
     };
   }
 
   /** Conflicts the models couldn't settle come first (they have a hint),
    *  then the rest, biggest products first. */
-  async categoryConflicts(limit: number, offset: number): Promise<ICategoryConflict[]> {
+  async categoryConflicts(limit: number, offset: number): Promise<IPage<ICategoryConflict>> {
     const golds = await this.db.execute<{
       id: string;
       name: string;
@@ -117,9 +133,10 @@ export class ReviewQueueService {
       suggested: string | null;
       second_pick: string | null;
       reason: string | null;
+      total_count: number;
     }>(sql`
       with ${CONFLICTS}
-      select g.id, g.canonical_name name, g.category_id, h.suggested_category_id suggested,
+      select count(*) over ()::int as total_count, g.id, g.canonical_name name, g.category_id, h.suggested_category_id suggested,
         h.second_category_id second_pick, h.reason
       from conflicts c
       join gold_products g on g.id = c.gid
@@ -128,7 +145,7 @@ export class ReviewQueueService {
       limit ${limit} offset ${offset}
     `);
     const ids = [...golds].map((g) => g.id);
-    if (ids.length === 0) return [];
+    if (ids.length === 0) return { items: [], total: await pageTotal(golds, offset, () => this.categoryConflicts(1, 0)) };
 
     const members = await this.db.execute<{ gid: string; sid: string; cid: string; raw_string: string; slug: string }>(sql`
       select l.gold_product_id gid, s.id sid, s.category_id cid, s.raw_string, ch.slug
@@ -141,7 +158,7 @@ export class ReviewQueueService {
     `);
     const paths = await this.categoryPaths();
 
-    return [...golds].map((g) => {
+    const items = [...golds].map((g) => {
       const own = [...members].filter((m) => m.gid === g.id);
       const votes = new Map<string, number>();
       for (const m of own) votes.set(m.cid, (votes.get(m.cid) ?? 0) + 1);
@@ -158,6 +175,7 @@ export class ReviewQueueService {
         reason: (g.reason as CategoryHintReasonEnum | null) ?? undefined,
       };
     });
+    return { items, total: await pageTotal(golds, offset, () => this.categoryConflicts(1, 0)) };
   }
 
   /** Every listing of the gold product, and the gold product, get
@@ -184,7 +202,7 @@ export class ReviewQueueService {
   }
 
   /** Rows linked to gold first: those names are what the app shows. */
-  async englishNames(limit: number, offset: number): Promise<IEnglishNameReview[]> {
+  async englishNames(limit: number, offset: number): Promise<IPage<IEnglishNameReview>> {
     const rows = await this.db.execute<{
       id: string;
       slug: string;
@@ -195,8 +213,9 @@ export class ReviewQueueService {
       review: string;
       gold_name: string | null;
       members: { chainSlug: string; rawString: string }[] | null;
+      total_count: number;
     }>(sql`
-      select s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_en,
+      select count(*) over ()::int as total_count, s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_en,
         s.canonical_name_en_confidence confidence, s.canonical_name_en_review review, g.canonical_name gold_name,
         (select json_agg(json_build_object('chainSlug', mch.slug, 'rawString', ms.raw_string) order by mch.slug, ms.raw_string)
          from silver_products_gold_product ml
@@ -211,7 +230,7 @@ export class ReviewQueueService {
       order by (g.id is null), s.canonical_name_en_confidence nulls first, ch.slug, s.canonical_name
       limit ${limit} offset ${offset}
     `);
-    return [...rows].map((r) => ({
+    const items = [...rows].map((r) => ({
       id: r.id,
       chainSlug: r.slug,
       rawString: r.raw_string,
@@ -222,6 +241,7 @@ export class ReviewQueueService {
       goldProductName: r.gold_name ?? undefined,
       goldMembers: r.members ?? [],
     }));
+    return { items, total: await pageTotal(rows, offset, () => this.englishNames(1, 0)) };
   }
 
   /** Keeps (or replaces) the English name and clears the flag; a person's
@@ -240,7 +260,7 @@ export class ReviewQueueService {
   }
 
   /** Rows linked to gold first, then those the judge model called worse. */
-  async productNames(limit: number, offset: number): Promise<IProductNameReview[]> {
+  async productNames(limit: number, offset: number): Promise<IPage<IProductNameReview>> {
     const rows = await this.db.execute<{
       id: string;
       slug: string;
@@ -248,8 +268,9 @@ export class ReviewQueueService {
       canonical_name: string;
       review: string;
       gold_name: string | null;
+      total_count: number;
     }>(sql`
-      select s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_review review, g.canonical_name gold_name
+      select count(*) over ()::int as total_count, s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_review review, g.canonical_name gold_name
       from silver_products s
       join chains ch on ch.id = s.chain_id
       left join silver_products_gold_product l on l.silver_product_id = s.id
@@ -258,7 +279,7 @@ export class ReviewQueueService {
       order by (g.id is null), (s.canonical_name_review not like '%llm worse%'), ch.slug, s.canonical_name
       limit ${limit} offset ${offset}
     `);
-    return [...rows].map((r) => ({
+    const items = [...rows].map((r) => ({
       id: r.id,
       chainSlug: r.slug,
       rawString: r.raw_string,
@@ -266,6 +287,7 @@ export class ReviewQueueService {
       review: r.review,
       goldProductName: r.gold_name ?? undefined,
     }));
+    return { items, total: await pageTotal(rows, offset, () => this.productNames(1, 0)) };
   }
 
   /** Keeps (or replaces) the Macedonian name and clears the flag. */
@@ -284,7 +306,7 @@ export class ReviewQueueService {
 
   /** Open size flags: ones with a suggested reading first (quick to
    *  settle), then by how likely the size is wrong, bigger products first. */
-  async sizeReviews(limit: number, offset: number): Promise<ISizeReview[]> {
+  async sizeReviews(limit: number, offset: number): Promise<IPage<ISizeReview>> {
     const golds = await this.db.execute<{
       id: string;
       name: string;
@@ -294,8 +316,9 @@ export class ReviewQueueService {
       size_unit: string | null;
       package_size: number;
       options: ISizeOption[];
+      total_count: number;
     }>(sql`
-      select g.id, g.canonical_name name, g.canonical_name_en name_en, r.reason, g.size_value, g.size_unit,
+      select count(*) over ()::int as total_count, g.id, g.canonical_name name, g.canonical_name_en name_en, r.reason, g.size_value, g.size_unit,
         g.package_size, r.options
       from gold_size_reviews r
       join gold_products g on g.id = r.gold_product_id
@@ -306,7 +329,7 @@ export class ReviewQueueService {
       limit ${limit} offset ${offset}
     `);
     const ids = [...golds].map((g) => g.id);
-    if (ids.length === 0) return [];
+    if (ids.length === 0) return { items: [], total: await pageTotal(golds, offset, () => this.sizeReviews(1, 0)) };
 
     const members = await this.db.execute<{
       gid: string;
@@ -328,7 +351,7 @@ export class ReviewQueueService {
       order by ch.slug, s.raw_string
     `);
 
-    return [...golds].map((g) => ({
+    const items = [...golds].map((g) => ({
       goldProductId: g.id,
       goldName: g.name,
       goldNameEn: g.name_en ?? undefined,
@@ -353,6 +376,7 @@ export class ReviewQueueService {
           price: m.price === null ? undefined : Math.round(Number(m.price) * 10) / 10,
         })),
     }));
+    return { items, total: await pageTotal(golds, offset, () => this.sizeReviews(1, 0)) };
   }
 
   /** Sets the chosen size on the gold product (and, with setMembers, on
@@ -411,7 +435,7 @@ export class ReviewQueueService {
 
   /** Flagged listings first (the checks found something), then the ones
    *  not checked yet; listings of live gold products before held ones. */
-  async listingChecks(limit: number, offset: number): Promise<IListingCheck[]> {
+  async listingChecks(limit: number, offset: number): Promise<IPage<IListingCheck>> {
     const rows = await this.db.execute<{
       sid: string;
       gid: string;
@@ -424,8 +448,9 @@ export class ReviewQueueService {
       package_size: number;
       image_url: string | null;
       status: string;
+      total_count: number;
     }>(sql`
-      select s.id sid, g.id gid, g.canonical_name name, g.canonical_name_en name_en, b.canonical_name brand,
+      select count(*) over ()::int as total_count, s.id sid, g.id gid, g.canonical_name name, g.canonical_name_en name_en, b.canonical_name brand,
         g.category_id, g.size_value, g.size_unit, g.package_size, g.image_url, g.status
       from silver_products s
       join silver_products_gold_product l on l.silver_product_id = s.id
@@ -436,10 +461,10 @@ export class ReviewQueueService {
       limit ${limit} offset ${offset}
     `);
     const list = [...rows];
-    if (list.length === 0) return [];
+    if (list.length === 0) return { items: [], total: await pageTotal(list, offset, () => this.listingChecks(1, 0)) };
     const members = await this.members(list.map((r) => r.gid));
     const paths = await this.categoryPaths();
-    return list.map((r) => {
+    const items = list.map((r) => {
       const all = members.filter((m) => m.gid === r.gid);
       const listing = all.find((m) => m.silverProductId === r.sid);
       if (!listing) throw new NotFoundException('Listing not found');
@@ -458,6 +483,7 @@ export class ReviewQueueService {
         others: all.filter((m) => m.silverProductId !== r.sid).map((m) => this.stripGid(m)),
       };
     });
+    return { items, total: await pageTotal(list, offset, () => this.listingChecks(1, 0)) };
   }
 
   /** Approve: the listing shows in the app from now on. Split: it moves to
@@ -469,49 +495,14 @@ export class ReviewQueueService {
     reviewerId: string,
   ): Promise<{ id: string; goldProductId: string }> {
     return this.db.transaction(async (tx) => {
-      const [link] = await tx.execute<{ gid: string; n: number }>(sql`
-        select l.gold_product_id gid,
-          (select count(*)::int from silver_products_gold_product l2 where l2.gold_product_id = l.gold_product_id) n
-        from silver_products_gold_product l where l.silver_product_id = ${silverProductId}
+      const [link] = await tx.execute<{ gid: string }>(sql`
+        select gold_product_id gid from silver_products_gold_product where silver_product_id = ${silverProductId}
       `);
       if (!link) throw new NotFoundException('Listing is not in a gold product');
       let goldProductId = link.gid;
       if (body.action === 'split') {
-        if (link.n < 2) throw new BadRequestException('The only listing of its gold product: nothing to split from');
-        const [created] = await tx.execute<{ id: string }>(sql`
-          insert into gold_products (brand_id, category_id, size_value, size_unit, unit_type, package_size, sale_type,
-            canonical_name, canonical_name_en)
-          select brand_id, category_id, size_value, size_unit, unit_type, coalesce(package_size, 1), sale_type,
-            canonical_name, canonical_name_en
-          from silver_products where id = ${silverProductId}
-          returning id
-        `);
-        goldProductId = created.id;
-        await tx.execute(sql`
-          update silver_products_gold_product set gold_product_id = ${goldProductId}, source = 'manual'
-          where silver_product_id = ${silverProductId}
-        `);
-        const [candidate] = await tx.execute<{ id: string }>(sql`
-          insert into gold_merge_candidates (source, status) values ('manual', 'rejected') returning id
-        `);
-        await tx.execute(sql`
-          insert into gold_merge_candidate_members (merge_candidate_id, gold_product_id)
-          values (${candidate.id}, ${link.gid}), (${candidate.id}, ${goldProductId})
-        `);
-        // the product it left: brand only when every branded listing agrees,
-        // category the most common one (as build_gold_products.recompute_gold_attributes)
-        await tx.execute(sql`
-          update gold_products g set
-            brand_id = (select case when count(distinct s.brand_id) = 1 then min(s.brand_id::text)::uuid end
-                        from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
-                        where l.gold_product_id = g.id and s.brand_id is not null),
-            category_id = coalesce((select s.category_id
-                        from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
-                        where l.gold_product_id = g.id and s.category_id is not null
-                        group by s.category_id order by count(*) desc, (s.category_id = g.category_id) desc limit 1),
-                        g.category_id)
-          where g.id = ${link.gid}
-        `);
+        // its own gold product, a manual link and a rejected pair (shared with the Gold page's unlink)
+        ({ goldProductId } = await splitListing(tx, silverProductId));
       }
       // after the relink: its trigger sets the row back to pending
       await tx.execute(sql`
@@ -524,23 +515,24 @@ export class ReviewQueueService {
   }
 
   /** New gold products not released yet, the closest to release first. */
-  async heldGold(limit: number, offset: number): Promise<IHeldGold[]> {
+  async heldGold(limit: number, offset: number): Promise<IPage<IHeldGold>> {
     const rows = await this.db.execute<{
       id: string;
       name: string;
       name_en: string | null;
       image_url: string | null;
       blockers: string[] | null;
+      total_count: number;
     }>(sql`
-      select id, canonical_name name, canonical_name_en name_en, image_url, release_blockers blockers
+      select count(*) over ()::int as total_count, id, canonical_name name, canonical_name_en name_en, image_url, release_blockers blockers
       from gold_products where status = 'pending'
       order by coalesce(cardinality(release_blockers), 99), canonical_name
       limit ${limit} offset ${offset}
     `);
     const list = [...rows];
-    if (list.length === 0) return [];
+    if (list.length === 0) return { items: [], total: await pageTotal(list, offset, () => this.heldGold(1, 0)) };
     const members = await this.members(list.map((r) => r.id));
-    return list.map((r) => ({
+    const items = list.map((r) => ({
       goldProductId: r.id,
       goldName: r.name,
       goldNameEn: r.name_en ?? undefined,
@@ -548,6 +540,7 @@ export class ReviewQueueService {
       blockers: r.blockers ?? [],
       members: members.filter((m) => m.gid === r.id).map((m) => this.stripGid(m)),
     }));
+    return { items, total: await pageTotal(list, offset, () => this.heldGold(1, 0)) };
   }
 
   private async members(goldIds: string[]): Promise<(IListingCheckMember & { gid: string })[]> {

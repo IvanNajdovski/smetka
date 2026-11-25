@@ -1,0 +1,94 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput } from '@smetka/validation';
+
+import * as adminDataService from '@/api/services/admin/admin-data.service';
+
+/** every admin data query starts with this key, so one edit refreshes
+ *  whichever list or detail shows the changed row */
+export const ADMIN_DATA_QUERY_KEY = ['admin-data'];
+const SILVER_KEY = [...ADMIN_DATA_QUERY_KEY, 'silver'];
+const GOLD_KEY = [...ADMIN_DATA_QUERY_KEY, 'gold'];
+
+export const useManufacturersPageQuery = (query: Partial<TAdminListQuery>) =>
+  useQuery({
+    queryKey: [...ADMIN_DATA_QUERY_KEY, 'manufacturers', query],
+    queryFn: () => adminDataService.pageManufacturers(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useChainsPageQuery = (query: Partial<TAdminListQuery>) =>
+  useQuery({
+    queryKey: [...ADMIN_DATA_QUERY_KEY, 'chains', query],
+    queryFn: () => adminDataService.pageChains(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBrandsPageQuery = (query: Partial<TAdminListQuery>) =>
+  useQuery({
+    queryKey: [...ADMIN_DATA_QUERY_KEY, 'brands', query],
+    queryFn: () => adminDataService.pageBrands(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useSilverPageQuery = (query: Partial<TAdminSilverListQuery>, enabled = true) =>
+  useQuery({
+    queryKey: [...SILVER_KEY, 'page', query],
+    queryFn: () => adminDataService.pageSilver(query),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useSilverQuery = (id: string) =>
+  useQuery({ queryKey: [...SILVER_KEY, id], queryFn: () => adminDataService.getSilver(id) });
+
+export const useUpdateSilverMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TUpdateAdminSilverInput }) => adminDataService.updateSilver(id, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+export const useGoldPageQuery = (query: Partial<TAdminListQuery>, enabled = true) =>
+  useQuery({
+    queryKey: [...GOLD_KEY, 'page', query],
+    queryFn: () => adminDataService.pageGold(query),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useGoldQuery = (id: string) =>
+  useQuery({ queryKey: [...GOLD_KEY, id], queryFn: () => adminDataService.getGold(id) });
+
+export const useUpdateGoldMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TUpdateAdminGoldInput }) => adminDataService.updateGold(id, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+/** what linking a listing would change, before saving */
+export const useGoldLinkCheckQuery = (goldId: string, silverId: string | undefined) =>
+  useQuery({
+    queryKey: [...GOLD_KEY, goldId, 'link-check', silverId],
+    queryFn: () => adminDataService.checkGoldLink(goldId, silverId!),
+    enabled: Boolean(silverId),
+  });
+
+export const useLinkGoldListingMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldId, silverId }: { goldId: string; silverId: string }) => adminDataService.linkGoldListing(goldId, silverId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+export const useSplitGoldListingsMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldId, silverIds }: { goldId: string; silverIds: string[] }) => adminDataService.splitGoldListings(goldId, silverIds),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};

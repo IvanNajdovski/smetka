@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import type { FastifyRequest } from 'fastify';
 
-import { updateChainSchema } from '@smetka/validation';
-import type { TUpdateChainInput } from '@smetka/validation';
+import { adminListQuerySchema, updateChainSchema } from '@smetka/validation';
+import type { TAdminListQuery, TUpdateChainInput } from '@smetka/validation';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   removeOtherVersions,
@@ -16,6 +17,9 @@ import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+import { LogoToneInterceptor } from '../../common/logo-tone/logo-tone.interceptor.js';
+import { LogoToneService } from '../../common/logo-tone/logo-tone.service.js';
+import { logoFileNeedsDarkPlate } from '../../common/storage/logo-tone.helpers.js';
 import { ChainsAdminService } from './chains-admin.service.js';
 
 // same repo-root data/ convention as catalog-admin's brand uploads.
@@ -25,14 +29,24 @@ const MAX_DIMENSION_PX = { logo: 512, image: 1600 } as const;
 // for lists; SVGs scale on their own and get none.
 const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
 
+// marks logos drawn for a dark plate (logoOnDark) in every response
+@UseInterceptors(LogoToneInterceptor)
 @Controller('admin/chains')
 @UseGuards(JwtAuthGuard, AdminGuard)
 export class ChainsAdminController {
-  constructor(private readonly chainsAdminService: ChainsAdminService) {}
+  constructor(
+    private readonly chainsAdminService: ChainsAdminService,
+    private readonly logoTones: LogoToneService,
+  ) {}
 
   @Get()
   async list() {
     return this.chainsAdminService.list();
+  }
+
+  @Get('page')
+  async page(@Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
+    return this.chainsAdminService.page(query);
   }
 
   @Patch(':id')
@@ -69,7 +83,10 @@ export class ChainsAdminController {
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
         : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
     await mirrorToR2('chains', UPLOADS_DIR, stored.files);
-    const updated = await this.chainsAdminService.updateAsset(id, field, `/uploads/chains/${stored.filename}`);
+    // a logo in light ink on transparency gets a dark plate on the site
+    const logoOnDark = kind === 'logo' ? await logoFileNeedsDarkPlate(join(UPLOADS_DIR, stored.filename)) : undefined;
+    const updated = await this.chainsAdminService.updateAsset(id, field, `/uploads/chains/${stored.filename}`, logoOnDark);
+    this.logoTones.invalidate();
     // the old version goes only once nothing points at it any more
     await deleteFromR2('chains', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));
     return updated;

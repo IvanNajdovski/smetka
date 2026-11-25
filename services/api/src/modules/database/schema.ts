@@ -163,6 +163,8 @@ export const chains = pgTable('chains', {
   // (favicon-style), imageUrl a broader representative photo — not one
   // field doing double duty, same reasoning as brands' own split.
   logoUrl: varchar('logo_url', { length: 512 }),
+  // light or white ink on transparency: shown on a dark plate (migration 0069)
+  logoOnDark: boolean('logo_on_dark').notNull().default(false),
   imageUrl: varchar('image_url', { length: 512 }),
   // admin switch for showing this chain in the app; doesn't affect ingest
   enabled: boolean('enabled').notNull().default(true),
@@ -187,6 +189,15 @@ export const stores = pgTable(
       precision: 3,
       scale: 2,
     }),
+    // where lat/lng came from: 'feed' (the chain's data), 'nominatim' or
+    // 'google' (local development only: Google's terms allow its coordinates
+    // only on a Google map); migration 0070
+    geocodeSource: varchar('geocode_source', { length: 16 }),
+    googlePlaceId: varchar('google_place_id', { length: 128 }),
+    // a branch of a chain priced nationally (dm, Eurofarm): shown on the
+    // chain page's map, matched by receipts, never given prices (those stay
+    // on the chain's one synthetic store); migration 0071
+    locatorOnly: boolean('locator_only').notNull().default(false),
     // small number for the narrow price tables (priceStores, storeDays);
     // migration 0046. The uuid stays the key other tables reference.
     storeNo: integer('store_no').notNull().generatedAlwaysAsIdentity(),
@@ -302,6 +313,8 @@ export const manufacturers = pgTable('manufacturers', {
   country: varchar('country', { length: 60 }),
   websiteUrl: varchar('website_url', { length: 512 }),
   logoUrl: varchar('logo_url', { length: 512 }),
+  // light or white ink on transparency: shown on a dark plate (migration 0069)
+  logoOnDark: boolean('logo_on_dark').notNull().default(false),
   gs1Prefix: varchar('gs1_prefix', { length: 12 }),
   // public description for the brand page; LLM-written from the maker's own
   // site, like brands.description (migration 0064, filled by a later run)
@@ -318,6 +331,8 @@ export const brands = pgTable('brands', {
   // upload); null rather than a wrong guess
   // the clean brand mark/icon — a favicon-style image, small and iconic
   logoUrl: varchar('logo_url', { length: 512 }),
+  // light or white ink on transparency: shown on a dark plate (migration 0069)
+  logoOnDark: boolean('logo_on_dark').notNull().default(false),
   // a broader representative image (product photo, og:image), separate from
   // the clean brand mark in logoUrl
   imageUrl: varchar('image_url', { length: 512 }),
@@ -648,11 +663,16 @@ export const goldProductImages = pgTable(
     position: smallint('position').notNull().default(0),
     source: varchar('source', { length: 30 }).notNull(),
     sourceUrl: varchar('source_url', { length: 1024 }),
+    // staged for replacing (copyright doubt, watermark): To review > Copyright
+    replaceReason: varchar('replace_reason', { length: 255 }),
     createdBy: uuid('created_by').references(() => appUsers.id),
     ...createdAt,
   },
   (table) => [
     unique('gold_product_images_gold_product_id_url_unique').on(table.goldProductId, table.url),
+    index('gold_product_images_replace_reason_idx')
+      .on(table.goldProductId)
+      .where(sql`${table.replaceReason} is not null`),
     index('gold_product_images_gold_product_id_idx').on(table.goldProductId),
     index('gold_product_images_created_by_idx').on(table.createdBy),
   ],
@@ -822,6 +842,9 @@ export const rawProducts = pgTable(
     silverProductId: uuid('silver_product_id').references(() => silverProducts.id),
     firstSeen: date('first_seen', { mode: 'string' }).notNull(),
     lastSeen: date('last_seen', { mode: 'string' }).notNull(),
+    // second-class produce by the chain's own text ("2 КЛАСА", "НАМАЛЕН…",
+    // Zito's trailing "Б"): set by a trigger (migration 0072), never by hand
+    secondClass: boolean('second_class').notNull().default(false),
     ...createdAt,
     // the ingest run that first saw the listing (migration 0051, set by
     // price_store.py's insert from the session)

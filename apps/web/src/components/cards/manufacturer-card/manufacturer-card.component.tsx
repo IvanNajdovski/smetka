@@ -1,6 +1,7 @@
 import { ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
 
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IManufacturerCardProps } from './manufacturer-card.types';
 
@@ -17,7 +18,7 @@ export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturer
           <img
             src={resolveAssetUrl(manufacturer.logoUrl)}
             alt=""
-            className="size-10 shrink-0 rounded-control bg-paper object-contain p-1"
+            className={`size-10 shrink-0 rounded-control object-contain p-1 ${logoPlateClass(manufacturer.logoOnDark)}`}
           />
         ) : (
           <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-control bg-teal-soft text-teal">

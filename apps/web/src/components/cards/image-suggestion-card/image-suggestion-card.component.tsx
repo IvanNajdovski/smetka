@@ -1,43 +1,55 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { useDecideImageSuggestionMutation, useUploadGoldImageMutation } from '@/api/queries/admin/admin.queries';
+import type { IGoldProductImage } from '@smetka/shared-types';
+
+import {
+  useDecideImageSuggestionMutation,
+  useDeleteGoldImageMutation,
+  useUploadGoldImageMutation,
+} from '@/api/queries/admin/admin.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { BaseInput } from '@/components/inputs/base-input/base-input.component';
 import { ImagePreviewModal } from '@/components/modals/image-preview-modal/image-preview-modal.component';
 import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { isValidSourceInput, sourceHost, toSourceUrl } from '@/utils/helpers/source-url.helpers';
 
-import { sourceHost } from './image-suggestion-card.helpers';
 import type { IImageSuggestionCardProps, TSuggestionDecision } from './image-suggestion-card.types';
 
 // One gold product with the images a search found but nobody confirmed.
 // The files are local until accepted; accepting stores one as a product
 // image (and its R2 copy), rejecting deletes it. "Upload instead" stores a
 // file the admin picks as a product image and rejects that suggestion;
-// "Upload image" adds one without touching the suggestions. Clicking a
-// picture opens it full size.
+// "Upload images" adds one or more without touching the suggestions. The product's
+// current images (accepted ones included) each have a Remove button.
+// Clicking a picture opens it full size. "Source page" is the page the
+// uploaded files came from, stored with them (gold_product_images.source_url).
 export const ImageSuggestionCard = ({ item, onResolved }: IImageSuggestionCardProps) => {
   const decide = useDecideImageSuggestionMutation();
   const upload = useUploadGoldImageMutation();
+  const remove = useDeleteGoldImageMutation();
 
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [decided, setDecided] = useState<Record<string, TSuggestionDecision>>({});
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [currentImages, setCurrentImages] = useState<string[]>(item.currentImages);
+  const [currentImages, setCurrentImages] = useState<IGoldProductImage[]>(item.currentImages);
   const [replacing, setReplacing] = useState<string | null>(null);
+  const [sourceInput, setSourceInput] = useState('');
 
-  const acceptedCount = useMemo(() => Object.values(decided).filter((d) => d === 'accepted').length, [decided]);
-  const imageCount = currentImages.length + acceptedCount;
-  const busy = decide.isPending || upload.isPending;
+  const imageCount = currentImages.length;
+  const busy = decide.isPending || upload.isPending || remove.isPending;
+  const sourceValid = isValidSourceInput(sourceInput);
 
   const settle = (id: string, accept: boolean, primary = false) => {
     setError(null);
     decide.mutate(
       { id, body: { accept, primary } },
       {
-        onSuccess: () => {
+        onSuccess: (result) => {
+          setCurrentImages(result.images);
           const next = { ...decided, [id]: accept ? ('accepted' as const) : ('rejected' as const) };
           setDecided(next);
           if (item.suggestions.every((s) => next[s.id])) {
@@ -49,30 +61,53 @@ export const ImageSuggestionCard = ({ item, onResolved }: IImageSuggestionCardPr
     );
   };
 
+  const removeImage = (imageId: string) => {
+    setError(null);
+    remove.mutate(
+      { productId: item.goldProductId, imageId },
+      {
+        onSuccess: (product) => setCurrentImages(product.images ?? []),
+        onError: (e) => setError(e instanceof Error ? e.message : 'Could not remove'),
+      },
+    );
+  };
+
   // the picker opens for one suggestion (rejected once the upload lands) or none
   const pickFile = (suggestionId: string | null) => {
     setReplacing(suggestionId);
-    fileRef.current?.click();
+    if (fileRef.current) {
+      fileRef.current.multiple = suggestionId === null;
+      fileRef.current.click();
+    }
   };
 
-  const uploadFile = (file: File | undefined) => {
+  // several files at once for "Upload image"; one for "Upload instead"
+  const uploadFiles = async (picked: FileList | null) => {
+    const files = Array.from(picked ?? []);
     if (fileRef.current) fileRef.current.value = '';
-    if (!file) return;
+    const replacingId = replacing;
+    if (files.length === 0) {
+      setReplacing(null);
+      return;
+    }
     setError(null);
-    upload.mutate(
-      { productId: item.goldProductId, file },
-      {
-        onSuccess: (product) => {
-          // an upload is appended, so it is the last image (accepted
-          // suggestions are counted separately, not listed here)
-          const added = product.images?.at(-1)?.url;
-          if (added) setCurrentImages((urls) => [...urls, added]);
-          if (replacing) settle(replacing, false);
-          setReplacing(null);
-        },
-        onError: (e) => setError(e instanceof Error ? e.message : 'Could not upload'),
-      },
-    );
+    let uploaded = false;
+    for (const file of replacingId ? files.slice(0, 1) : files) {
+      try {
+        const product = await upload.mutateAsync({
+          productId: item.goldProductId,
+          file,
+          sourceUrl: toSourceUrl(sourceInput),
+        });
+        setCurrentImages(product.images ?? []);
+        uploaded = true;
+      } catch (e) {
+        setError(`${file.name}: ${e instanceof Error ? e.message : 'could not upload'}`);
+      }
+    }
+    setReplacing(null);
+    if (uploaded) setSourceInput('');
+    if (uploaded && replacingId) settle(replacingId, false);
   };
 
   return (
@@ -86,10 +121,20 @@ export const ImageSuggestionCard = ({ item, onResolved }: IImageSuggestionCardPr
           <span className="text-xs text-slate">
             {item.chainCount} chains · {imageCount} {imageCount === 1 ? 'image' : 'images'}
           </span>
-          <ActionButton size="sm" variant="neutral" disabled={busy} onClick={() => pickFile(null)}>
-            {upload.isPending && !replacing ? 'Uploading…' : 'Upload image'}
+          <ActionButton size="sm" variant="neutral" disabled={busy || !sourceValid} onClick={() => pickFile(null)}>
+            {upload.isPending && !replacing ? 'Uploading…' : 'Upload images'}
           </ActionButton>
         </div>
+      </div>
+
+      <div className="mt-2 max-w-md">
+        <BaseInput
+          value={sourceInput}
+          onChange={(e) => setSourceInput(e.target.value)}
+          placeholder="Source page of the upload (optional), https://…"
+          aria-label="Source page of the uploaded images"
+        />
+        {!sourceValid ? <p className="mt-1 text-xs text-danger">Use a full http(s) link, or leave it empty.</p> : null}
       </div>
 
       <ul className="mt-2 space-y-0.5 text-xs text-ink-2">
@@ -103,23 +148,44 @@ export const ImageSuggestionCard = ({ item, onResolved }: IImageSuggestionCardPr
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/jxl,.jxl"
         className="hidden"
-        onChange={(e) => uploadFile(e.target.files?.[0])}
+        onChange={(e) => void uploadFiles(e.target.files)}
       />
 
       {currentImages.length > 0 ? (
-        <div className="mt-3 flex gap-2">
-          {currentImages.map((url) => (
-            <button
-              key={url}
-              type="button"
-              onClick={() => setPreview(url)}
-              className="h-14 w-14 rounded-lg border border-line"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset */}
-              <img src={resolveThumbUrl(url)} alt="current" className="h-full w-full object-contain" />
-            </button>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {currentImages.map((image, index) => (
+            <li key={image.id} className="w-16 text-[11px] text-slate">
+              <button
+                type="button"
+                onClick={() => setPreview(image.url)}
+                className={`h-16 w-16 rounded-lg border ${index === 0 ? 'border-teal' : 'border-line'}`}
+                aria-label="Preview image"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset */}
+                <img src={resolveThumbUrl(image.url)} alt="current" className="h-full w-full object-contain" />
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => removeImage(image.id)}
+                className="mt-0.5 w-full text-center underline hover:text-danger disabled:opacity-50"
+              >
+                Remove
+              </button>
+              {image.sourceUrl ? (
+                <a
+                  href={image.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block truncate text-center hover:text-foreground"
+                  title={image.sourceUrl}
+                >
+                  {sourceHost(image.sourceUrl)}
+                </a>
+              ) : null}
+            </li>
           ))}
-        </div>
+        </ul>
       ) : null}
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -175,7 +241,7 @@ export const ImageSuggestionCard = ({ item, onResolved }: IImageSuggestionCardPr
                   >
                     Reject
                   </ActionButton>
-                  <ActionButton size="sm" variant="neutral" disabled={busy} onClick={() => pickFile(s.id)}>
+                  <ActionButton size="sm" variant="neutral" disabled={busy || !sourceValid} onClick={() => pickFile(s.id)}>
                     {upload.isPending && replacing === s.id ? 'Uploading…' : 'Upload instead'}
                   </ActionButton>
                 </div>

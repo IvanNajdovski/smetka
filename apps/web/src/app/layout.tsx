@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, PT_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
@@ -18,6 +18,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// the Сметка wordmark: a fiscal-printer feel, with real Cyrillic (one weight only)
+const ptMono = PT_Mono({
+  variable: "--font-pt-mono",
+  weight: "400",
+  subsets: ["cyrillic", "latin"],
+});
+
 export const metadata: Metadata = {
   // relative canonical and Open Graph URLs resolve against the public site
   metadataBase: new URL(SITE_URL),
@@ -34,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${ptMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Script id="theme-init" strategy="beforeInteractive">
