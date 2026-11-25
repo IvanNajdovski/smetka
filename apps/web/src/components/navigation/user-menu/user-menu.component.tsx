@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
-import { ArrowRightStartOnRectangleIcon, HeartIcon, WrenchScrewdriverIcon } from '@heroicons/react/20/solid';
+import { ArrowRightStartOnRectangleIcon, HeartIcon } from '@heroicons/react/20/solid';
 
 import { avatarInitial } from './user-menu.helpers';
 import type { IUserMenuProps } from './user-menu.types';
@@ -11,9 +11,9 @@ const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
 // the header's account button: a round avatar with the email's first letter;
-// the popup shows who is signed in, then My products, Admin (admins only)
-// and Log out. Headless UI handles focus, arrow keys and Escape.
-export const UserMenu = ({ email, isAdmin, onLogout }: IUserMenuProps) => (
+// the popup shows who is signed in, then My products and Log out (the admin
+// tools are their own app, apps/admin). Headless UI handles focus, arrow keys and Escape.
+export const UserMenu = ({ email, onLogout }: IUserMenuProps) => (
   <Menu>
     <MenuButton
       aria-label={`Account menu for ${email}`}
@@ -39,14 +39,6 @@ export const UserMenu = ({ email, isAdmin, onLogout }: IUserMenuProps) => (
           My products
         </Link>
       </MenuItem>
-      {isAdmin ? (
-        <MenuItem>
-          <Link href="/admin" className={ITEM_CLASS}>
-            <WrenchScrewdriverIcon aria-hidden className="size-4 text-slate" />
-            Admin
-          </Link>
-        </MenuItem>
-      ) : null}
       <MenuSeparator className="my-1 h-px bg-line" />
       <MenuItem>
         <button type="button" onClick={onLogout} className={ITEM_CLASS}>

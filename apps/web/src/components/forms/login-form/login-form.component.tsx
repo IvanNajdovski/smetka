@@ -10,8 +10,7 @@ import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 import { useLoginMutation } from '@/api/queries/auth/auth.queries';
 
 import { SubmitButton } from '@/components/buttons/submit-button/submit-button.component';
-import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
-import { FormField } from '@/components/inputs/form-field/form-field.component';
+import { FormBanner, FormField } from '@smetka/ui';
 import { LOGIN_GENERIC_ERROR_MESSAGE, LOGIN_INVALID_CREDENTIALS_MESSAGE } from './login-form.constants';
 
 export const LoginForm = () => {

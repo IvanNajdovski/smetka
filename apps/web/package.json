@@ -13,6 +13,7 @@
     "@heroicons/react": "^2.2.0",
     "@smetka/api-client": "workspace:*",
     "@smetka/shared-types": "workspace:*",
+    "@smetka/ui": "workspace:*",
     "@smetka/validation": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
     "embla-carousel-autoplay": "8.6.0",

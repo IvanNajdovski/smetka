@@ -7,7 +7,7 @@ import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.q
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from './compare-product-list.constants';
 import type { ICompareProductListProps } from './compare-product-list.types';

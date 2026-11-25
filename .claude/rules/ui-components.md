@@ -1,6 +1,8 @@
 ---
 paths:
   - "apps/web/**"
+  - "apps/admin/**"
+  - "packages/ui/**"
   - "apps/mobile/**"
 ---
 
@@ -10,8 +12,11 @@ Applies to `apps/web` and `apps/mobile`. This mirrors the sibling `preprop`
 project's convention (see its root `CLAUDE.md`, "Component file organization"
 and "React component structure") — follow it rather than inventing a
 different shape, so the convention doesn't have to be re-learned per project.
-Both apps have a real `components/` tree: `apps/web` (auth and the
-`/admin` pages) and `apps/mobile` (auth, receipt capture, receipts,
+The apps have a real `components/` tree: `apps/web` (the public site and
+auth), `apps/admin` (the admin tools), `packages/ui` (atoms both web apps
+use: `base-input`, `form-field`, `form-banner`, `filter-chip`, `skeleton`,
+`app-logo`; imported from `@smetka/ui`, same folder layout; a piece moves
+there only once both apps need it) and `apps/mobile` (auth, receipt capture, receipts,
 spending — see "`apps/mobile`" below). Keep this file updated per the root
 `CLAUDE.md`'s clause if the convention changes.
 
