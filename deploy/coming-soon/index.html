@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сметка · Smetka</title>
-<meta name="description" content="Сметка: наскоро нешто ново. Smetka: something new is coming.">
-<meta name="theme-color" content="#eef6f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121613" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Сметка: пазарувањето, полесно. Shopping made easy.">
+<meta name="theme-color" content="#f3f4ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a15" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
+  @font-face { font-family: "PT Mono"; font-weight: 400; font-display: swap; src: url(fonts/pt-mono-cyrillic.woff2) format("woff2"); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+  @font-face { font-family: "PT Mono"; font-weight: 400; font-display: swap; src: url(fonts/pt-mono-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
   :root {
-    --background: #eef6f0; --foreground: #1b2420; --slate: #6b7570;
-    --teal: #0f7f6a; --line: #d8e6dc; --surface: #ffffff;
+    --background: #f3f4ea; --foreground: #1b2420; --slate: #6b7570;
+    --teal: #2d5f45; --line: #dfe2cd; --surface: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --background: #121613; --foreground: #f2efe7; --slate: #98a39c;
-      --teal: #34c39a; --line: #29312c; --surface: #1a201c;
+      --background: #121a15; --foreground: #eeede4; --slate: #9ba79f;
+      --teal: #7bc9a0; --line: #28342c; --surface: #19231d;
     }
   }
   * { box-sizing: border-box; margin: 0; }
@@ -41,12 +43,9 @@
   .logo .row:nth-of-type(3) { animation-delay: 0.2s; }
   .logo .row:nth-of-type(4) { animation-delay: 0.3s; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
-  h1 { font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
-  .latin { margin-top: 6px; color: var(--slate); font-size: 0.95rem; letter-spacing: 0.18em; text-transform: uppercase; }
-  .rule { width: 72px; height: 0; border-top: 1.5px dashed var(--line); margin: 28px auto; }
-  .soon { font-size: 1.25rem; font-weight: 600; }
-  .soon-en { margin-top: 4px; color: var(--slate); }
-  .soon b { color: var(--teal); font-weight: 600; }
+  h1 { font-family: "PT Mono", ui-monospace, monospace; font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
+  .tagline { margin-top: 14px; color: var(--teal); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+  .tagline-en { margin-top: 2px; color: var(--slate); font-size: 0.9rem; }
   footer { margin-top: 40px; color: var(--slate); font-size: 0.8rem; }
   @media (prefers-reduced-motion: reduce) {
     .logo .total, .logo .row { animation: none; stroke-dashoffset: 0; }
@@ -64,10 +63,8 @@
     <path class="total" d="M15 45H33" stroke-width="3.6"/>
   </svg>
   <h1>Сметка</h1>
-  <p class="latin">Smetka</p>
-  <div class="rule"></div>
-  <p class="soon">Наскоро <b>нешто ново</b>.</p>
-  <p class="soon-en">Something new is coming.</p>
+  <p class="tagline">Пазарувањето, полесно</p>
+  <p class="tagline-en" lang="en">Shopping made easy</p>
   <footer>© 2026 Сметка</footer>
 </main>
 </body>
