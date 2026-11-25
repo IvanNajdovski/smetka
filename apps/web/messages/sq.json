@@ -19,7 +19,7 @@
     "unavailable": "Kjo markë nuk është e disponueshme.",
     "logoAlt": "Logoja e {brand}",
     "ownBrand": "Markë e vetë {chain}",
-    "productCount": "{count, plural, one {# produkt} other {# produkte}}",
+    "productCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "website": "Faqja e internetit",
     "categories": "Kategoritë",
     "filterLabel": "Filtro sipas kategorisë",
@@ -40,7 +40,7 @@
   "ChainDepartment": {
     "unavailable": "Kjo listë nuk është e disponueshme.",
     "title": "{department} te <link>{chain}</link>",
-    "subtitle": "{count, plural, one {# produkt} other {# produkte}}. Fillimisht aksionet, pastaj ku {chain} është nën çmimin mesatar, secili me çmimin në çdo zinxhir.",
+    "subtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}. Fillimisht aksionet, pastaj ku {chain} është nën çmimin mesatar, secili me çmimin në çdo zinxhir.",
     "label": "{department} te {chain}",
     "products": "Produktet"
   },
@@ -56,8 +56,8 @@
   },
   "ChainPage": {
     "unavailable": "Ky zinxhir nuk është i disponueshëm tani.",
-    "stores": "{count, plural, one {# dyqan} other {# dyqane}}",
-    "storesInTowns": "{count, plural, one {# dyqan} other {# dyqane}} në {towns, plural, one {# qytet} other {# qytete}}",
+    "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "storesInTowns": "{count, plural, one {{count} dyqan} other {{count} dyqane}} në {towns, plural, one {{towns} qytet} other {{towns} qytete}}",
     "website": "Faqja e internetit",
     "thisWeek": "Kjo javë te {chain}",
     "noHighlights": "Sot asgjë nuk dallohet te {chain}; produktet dhe çmimet e tij janë më poshtë.",
@@ -158,7 +158,7 @@
     "follow": "Ndiq"
   },
   "Gallery": {
-    "label": "{alt}, {count, plural, one {# foto} other {# foto}}",
+    "label": "{alt}, {count, plural, one {{count} foto} other {{count} foto}}",
     "slide": "{n} nga {count}",
     "previous": "Foto e mëparshme",
     "next": "Foto e radhës",
@@ -176,16 +176,16 @@
     "cheapest": {
       "label": "Më i liri · {department}",
       "value": "{below}% nën tregun",
-      "detail": "{compared, plural, one {# produkt identik} other {# produkte identike}}, krahasuar {chains} zinxhirë"
+      "detail": "{compared, plural, one {{compared} produkt identik} other {{compared} produkte identike}}, krahasuar {chains} zinxhirë"
     },
     "belowMarket": {
       "label": "Nën tregun · {department}",
       "value": "{below}% nën mesataren",
-      "detail": "krahasuar {compared, plural, one {# produkt identik} other {# produkte identike}}"
+      "detail": "krahasuar {compared, plural, one {{compared} produkt identik} other {{compared} produkte identike}}"
     },
     "mostPromos": {
       "label": "Më shumë aksione · {department}",
-      "value": "{value, plural, one {# produkt} other {# produkte}} në aksion",
+      "value": "{value, plural, one {{value} produkt} other {{value} produkte}} në aksion",
       "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
     },
     "topDiscount": {
@@ -195,48 +195,50 @@
     },
     "mostChoice": {
       "label": "Zgjedhja më e gjerë · {department}",
-      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
       "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
     },
     "cheapestOn": {
       "label": "Çmimi më i ulët · {department}",
-      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
       "detail": "më lirë këtu se në çdo zinxhir tjetër sot"
     },
     "onlyHere": {
       "label": "Vetëm këtu · {department}",
-      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
       "detail": "asnjë zinxhir tjetër nuk i ofron sot"
     },
     "range": {
       "label": "Asortimenti · {department}",
-      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
       "detail": "në listën e tij të çmimeve sot"
     }
   },
   "Home": {
-    "pitch": "Fotografoni kuponët fiskalë. Shihni shpenzimet tuaja reale, inflacionin tuaj personal dhe aksionet për produktet që blini vërtet — jo një faqe anonime krahasimi çmimesh që hamendëson në vendin tuaj.",
-    "notify": "Më njoftoni kur të nisë",
-    "notifySubject": "Më njoftoni kur të nisë Сметка",
+    "pitch": "Çdo çmim në Сметка vjen nga listat e çmimeve që zinxhirët duhet t'i publikojnë çdo ditë. I mbledhim që të shihni ku blerjet tuaja kushtojnë më pak.",
     "features": {
-      "scan": {
-        "title": "Skanoni, mos shkruani",
-        "body": "Drejtojeni kamerën nga kuponi fiskal. Kodi QR dhe njohja e tekstit në telefon bëjnë pjesën tjetër — asgjë nuk largohet nga telefoni juaj."
-      },
-      "spend": {
-        "title": "Shpenzimet tuaja reale",
-        "body": "Shihni sa paguani vërtet për ushqime, sipas dyqanit dhe kategorisë — jo një vlerësim, por kuponët tuaj."
-      },
-      "inflation": {
-        "title": "Inflacioni juaj personal",
-        "body": "E njëjta shportë, me çmimet e sotme kundrejt 3, 6 ose 12 muajve më parë. Një numër i ndershëm, jo një mesatare kombëtare."
+      "compare": {
+        "title": "Një produkt, të gjithë zinxhirët",
+        "body": "I njëjti produkt në çdo zinxhir që e shet, fillimisht më i liri, me mesataren e tregut."
       },
       "promotions": {
-        "title": "Aksione që kanë rëndësi",
-        "body": "Një njoftim kur diçka që blini del në aksion në një dyqan ku bëni pazar — asgjë tjetër."
+        "title": "Aksione që ia vlejnë",
+        "body": "Aksionet e kësaj jave nga të gjithë zinxhirët, secili te zinxhiri ku sot është më i lirë."
+      },
+      "stores": {
+        "title": "Gjeni dyqanet",
+        "body": "Dyqanet e çdo zinxhiri në hartë, sipas qytetit, pranë asaj që shet dhe ku është nën tregun."
+      },
+      "daily": {
+        "title": "Përditësuar çdo ditë",
+        "body": "Nga listat zyrtare ditore të çmimeve të zinxhirëve, të detyrueshme me ligj që nga prilli 2025. Pa hamendësime, pa raportime nga përdoruesit."
       }
     },
-    "footer": "Fotot e kuponëve nuk largohen kurrë nga pajisja juaj. Blerjet nuk shiten kurrë."
+    "appTitle": "Së shpejti: aplikacioni",
+    "appBody": "Fotografoni kuponët fiskalë për të parë sa shpenzoni vërtet, inflacionin tuaj personal dhe aksionet për produktet që blini.",
+    "notify": "Më njoftoni kur të dalë aplikacioni",
+    "notifySubject": "Më njoftoni kur të dalë aplikacioni Сметка",
+    "footer": "Pa cookies, pa llogari. Çmimet janë të vetë zinxhirëve; vlen çmimi në raft në dyqan."
   },
   "Manufacturer": {
     "madeBy": "Prodhuesi",

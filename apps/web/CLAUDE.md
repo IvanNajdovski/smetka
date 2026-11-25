@@ -21,8 +21,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **UI text** lives in `messages/{en,mk,sq}.json`, one namespace per
   component. Keys are typed from `en.json` (`src/global.d.ts`), so a wrong
   key fails the build; add a key to all three files. Plurals and markup
-  use ICU (`{count, plural, one {# x} other {# xs}}`, `t.rich` for `<b>`
-  and `<link>`). The Albanian was written by Claude: have a native speaker
+  use ICU (`{count, plural, one {{count} x} other {{count} xs}}`, `t.rich`
+  for `<b>` and `<link>`). Never `#` or `{x, number}`: they format with
+  Intl, and Chrome has no mk/sq number data (it prints `1,104`, Node
+  `1.104`), so a server-rendered page would differ from the browser. The Albanian was written by Claude: have a native speaker
   review it.
 - **Links**: `Link`, `useRouter` and `usePathname` come from
   `@/i18n/navigation` (they keep the locale), never `next/link`.
