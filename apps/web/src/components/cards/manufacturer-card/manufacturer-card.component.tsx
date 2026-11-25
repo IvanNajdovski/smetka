@@ -1,5 +1,8 @@
 import { ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
 
+import { useTranslations } from 'next-intl';
+
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
@@ -8,10 +11,15 @@ import type { IManufacturerCardProps } from './manufacturer-card.types';
 // who makes a brand, on the brand and product pages: logo (or an icon), name,
 // country, the description when one has been written, and the website
 export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturerCardProps) => {
-  const name = manufacturer.nameEn ?? manufacturer.name;
+  const t = useTranslations('Manufacturer');
+  const localName = useLocalName();
+  const name = localName({ mk: manufacturer.name, en: manufacturer.nameEn });
+  const description = manufacturer.description
+    ? localName({ mk: manufacturer.descriptionMk || manufacturer.description, en: manufacturer.description, sq: manufacturer.descriptionSq })
+    : undefined;
   return (
     <div className={`rounded-card border border-line bg-surface p-4 ${className}`}>
-      <p className="text-xs font-medium tracking-wide text-slate uppercase">Made by</p>
+      <p className="text-xs font-medium tracking-wide text-slate uppercase">{t('madeBy')}</p>
       <div className="mt-2 flex items-center gap-3">
         {manufacturer.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
@@ -30,7 +38,7 @@ export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturer
           {manufacturer.country ? <p className="text-xs text-slate">{manufacturer.country}</p> : null}
         </div>
       </div>
-      {manufacturer.description ? <p className="mt-3 text-sm leading-6 text-ink-2">{manufacturer.description}</p> : null}
+      {description ? <p className="mt-3 text-sm leading-6 text-ink-2">{description}</p> : null}
       {manufacturer.websiteUrl ? (
         <a
           href={manufacturer.websiteUrl}
@@ -38,7 +46,7 @@ export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturer
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal hover:underline"
         >
-          Website
+          {t('website')}
           <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
         </a>
       ) : null}

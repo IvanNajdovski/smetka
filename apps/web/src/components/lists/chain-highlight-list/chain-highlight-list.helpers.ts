@@ -1,61 +1,36 @@
 import { LandingHighlightKindEnum } from '@smetka/shared-types';
 import type { ILandingHighlight } from '@smetka/shared-types';
+import type { useTranslations } from 'next-intl';
 
 import type { IHighlightText } from './chain-highlight-list.types';
 
 const below = (index: number) => Math.round((1 - index) * 100);
 
-/** a highlight in words; claims rank the hero's chains only, and say how many were compared */
-export const highlightText = (h: ILandingHighlight): IHighlightText => {
-  const department = h.departmentNameEn;
-  switch (h.kind) {
-    case LandingHighlightKindEnum.Cheapest:
-      return {
-        label: `Cheapest · ${department}`,
-        value: `${below(h.value)}% below market`,
-        detail: `${h.productsCompared} identical products, ${h.chainsRanked} chains compared`,
-      };
-    case LandingHighlightKindEnum.BelowMarket:
-      return {
-        label: `Below market · ${department}`,
-        value: `${below(h.value)}% under the average`,
-        detail: `${h.productsCompared} identical products compared`,
-      };
-    case LandingHighlightKindEnum.MostPromos:
-      return {
-        label: `Most promotions · ${department}`,
-        value: `${h.value} products on offer`,
-        detail: `more than any of the other ${h.chainsRanked - 1} chains`,
-      };
-    case LandingHighlightKindEnum.TopDiscount:
-      return {
-        label: `Deepest discounts · ${department}`,
-        value: `Up to ${h.value}% off`,
-        detail: 'on products sold at several chains',
-      };
-    case LandingHighlightKindEnum.MostChoice:
-      return {
-        label: `Widest choice · ${department}`,
-        value: `${h.value.toLocaleString('en')} products`,
-        detail: `more than any of the other ${h.chainsRanked - 1} chains`,
-      };
-    case LandingHighlightKindEnum.CheapestOn:
-      return {
-        label: `Lowest price · ${department}`,
-        value: `${h.value.toLocaleString('en')} products`,
-        detail: 'cheaper here than at any other chain today',
-      };
-    case LandingHighlightKindEnum.OnlyHere:
-      return {
-        label: `Only here · ${department}`,
-        value: `${h.value.toLocaleString('en')} products`,
-        detail: 'no other chain lists them today',
-      };
-    case LandingHighlightKindEnum.Range:
-      return {
-        label: `Range · ${department}`,
-        value: `${h.value.toLocaleString('en')} products`,
-        detail: 'on its price list today',
-      };
-  }
+/** a highlight in words; claims rank the hero's chains only, and say how
+ *  many were compared. `t` is the Highlight namespace (plural rules there). */
+export const highlightText = (
+  h: ILandingHighlight,
+  t: ReturnType<typeof useTranslations<'Highlight'>>,
+  department: string,
+): IHighlightText => {
+  const v = { department, value: h.value, below: below(h.value), compared: h.productsCompared ?? 0, chains: h.chainsRanked, others: h.chainsRanked - 1 };
+  const key = HIGHLIGHT_KEYS[h.kind];
+  return {
+    label: t(`${key}.label`, v),
+    value: t(`${key}.value`, v),
+    detail: t(`${key}.detail`, v),
+  };
+};
+
+type THighlightKey = 'cheapest' | 'belowMarket' | 'mostPromos' | 'topDiscount' | 'mostChoice' | 'cheapestOn' | 'onlyHere' | 'range';
+
+const HIGHLIGHT_KEYS: Record<LandingHighlightKindEnum, THighlightKey> = {
+  [LandingHighlightKindEnum.Cheapest]: 'cheapest',
+  [LandingHighlightKindEnum.BelowMarket]: 'belowMarket',
+  [LandingHighlightKindEnum.MostPromos]: 'mostPromos',
+  [LandingHighlightKindEnum.TopDiscount]: 'topDiscount',
+  [LandingHighlightKindEnum.MostChoice]: 'mostChoice',
+  [LandingHighlightKindEnum.CheapestOn]: 'cheapestOn',
+  [LandingHighlightKindEnum.OnlyHere]: 'onlyHere',
+  [LandingHighlightKindEnum.Range]: 'range',
 };

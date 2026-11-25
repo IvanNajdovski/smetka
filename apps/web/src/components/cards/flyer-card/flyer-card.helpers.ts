@@ -1,4 +1,5 @@
 import type { IChainFlyer } from '@smetka/shared-types';
+import type { useTranslations } from 'next-intl';
 
 const shortDate = (iso: string): string => {
   const [, month, day] = iso.split('-');
@@ -6,9 +7,12 @@ const shortDate = (iso: string): string => {
 };
 
 /** "Valid 16.11.–22.11." when the chain prints dates, else nothing */
-export const flyerValidity = (flyer: IChainFlyer): string | undefined => {
-  if (flyer.validFrom && flyer.validTo) return `Valid ${shortDate(flyer.validFrom)}–${shortDate(flyer.validTo)}`;
-  if (flyer.validTo) return `Valid until ${shortDate(flyer.validTo)}`;
+export const flyerValidity = (
+  flyer: IChainFlyer,
+  t: ReturnType<typeof useTranslations<'Flyer'>>,
+): string | undefined => {
+  if (flyer.validFrom && flyer.validTo) return t('validRange', { from: shortDate(flyer.validFrom), to: shortDate(flyer.validTo) });
+  if (flyer.validTo) return t('validUntil', { to: shortDate(flyer.validTo) });
   return undefined;
 };
 
@@ -17,9 +21,9 @@ const DATES_RE = /\s*[•·]?\s*\d{1,2}\.\d{1,2}\.?\s*[-–]\s*\d{1,2}\.\d{1,2}\
 /** the label on the cover: the chain's title without its dates or bullet,
  *  in sentence case when the chain shouts ("КАТАЛОГ ОХРИД" -> "Каталог Охрид"
  *  keeps the town capitalised) */
-export const flyerLabel = (flyer: IChainFlyer, chainName: string): string => {
+export const flyerLabel = (flyer: IChainFlyer, fallback: string): string => {
   const title = (flyer.title ?? '').replace(DATES_RE, ' ').replace(/\s+/g, ' ').trim();
-  if (!title) return `${chainName} flyer`;
+  if (!title) return fallback;
   if (title !== title.toLocaleUpperCase('mk')) return title;
   return title
     .toLocaleLowerCase('mk')

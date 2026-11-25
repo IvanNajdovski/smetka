@@ -1,12 +1,14 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { LinkButton } from '@/components/buttons/link-button/link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { AppLogo, Skeleton } from '@smetka/ui';
+import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
@@ -25,9 +27,10 @@ export const Header = () => {
         <AppLogo animated className="h-7 w-auto" />
         <span className="font-brand text-xl">Сметка</span>
       </Link>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1">
+        <LanguageSwitcher />
         <ThemeToggleButton />
-        {isResolvingAuth ? (
+        {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (
           <Skeleton className="h-9 w-24" />
         ) : isAuthenticated ? (
           user ? (

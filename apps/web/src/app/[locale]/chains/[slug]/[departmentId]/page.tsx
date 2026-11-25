@@ -1,13 +1,17 @@
+import { setRequestLocale } from 'next-intl/server';
+import type { TLocale } from '@/i18n/routing';
+
 import { Header } from '@/components/layouts/header/header.component';
 import { ChainDepartmentProducts } from '@/components/layouts/chain-department-products/chain-department-products.component';
 
 interface IChainDepartmentPageProps {
-  params: Promise<{ slug: string; departmentId: string }>;
+  params: Promise<{ locale: string; slug: string; departmentId: string }>;
 }
 
 // a home-hero highlight's "View all": /chains/vero/<department id>
 const ChainDepartmentPage = async ({ params }: IChainDepartmentPageProps) => {
-  const { slug, departmentId } = await params;
+  const { locale, slug, departmentId } = await params;
+  setRequestLocale(locale as TLocale);
   return (
     <>
       <Header />

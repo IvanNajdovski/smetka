@@ -1,18 +1,20 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
+import type { TLocale } from '@/i18n/routing';
 import { ApiError } from '@smetka/api-client';
 import type { IBrandPage } from '@smetka/shared-types';
 
 import { serverApiClient } from '@/api/server-api-client';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
-import { bilingualName, brandDescription, brandJsonLd, jsonLdText } from '@/utils/helpers/seo.helpers';
+import { bilingualName, brandDescription, brandJsonLd, jsonLdText, localeAlternates } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
 import { BrandPage } from '@/components/layouts/brand-page/brand-page.component';
 
 interface IBrandRoutePageProps {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }
 
 // re-rendered at most hourly, like the API's brand page cache
@@ -31,7 +33,7 @@ const loadBrand = cache(async (id: string): Promise<IBrandPage | undefined> => {
 });
 
 export const generateMetadata = async ({ params }: IBrandRoutePageProps): Promise<Metadata> => {
-  const { id } = await params;
+  const { locale, id } = await params;
   const data = await loadBrand(id);
   if (!data) return {};
   const title = bilingualName(data.brand.name, data.brand.nameEn);
@@ -40,7 +42,7 @@ export const generateMetadata = async ({ params }: IBrandRoutePageProps): Promis
   return {
     title: `${title}: products and prices · Сметка`,
     description,
-    alternates: { canonical: `/brands/${id}` },
+    alternates: localeAlternates(locale, `/brands/${id}`),
     // a brand with no products in comparison has a thin page: kept out of search
     robots: data.productCount ? undefined : { index: false },
     openGraph: { title, description, images: image ? [resolveAssetUrl(image)] : undefined },
@@ -49,7 +51,8 @@ export const generateMetadata = async ({ params }: IBrandRoutePageProps): Promis
 
 // a brand's page: /brands/<brand id>, opened from a card's brand or the ribbon
 const BrandRoutePage = async ({ params }: IBrandRoutePageProps) => {
-  const { id } = await params;
+  const { locale, id } = await params;
+  setRequestLocale(locale as TLocale);
   const data = await loadBrand(id);
   return (
     <>

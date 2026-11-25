@@ -3,6 +3,8 @@
 import { HeartIcon as HeartOutlineIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
+import { useTranslations } from 'next-intl';
+
 import { useToggleFollowMutation, useWatchlistIdsQuery } from '@/api/queries/watchlist/watchlist.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
@@ -12,6 +14,7 @@ import type { IFollowButtonProps } from './follow-button.types';
 // watchlist (price alerts follow it) or takes it off. Logged-in users only;
 // visitors see no heart.
 export const FollowButton = ({ goldProductId, name, className = '' }: IFollowButtonProps) => {
+  const t = useTranslations('Follow');
   const { isAuthenticated, isHydrated } = useAuth();
   const { data: ids } = useWatchlistIdsQuery(isAuthenticated);
   const { mutate } = useToggleFollowMutation();
@@ -25,8 +28,8 @@ export const FollowButton = ({ goldProductId, name, className = '' }: IFollowBut
     <button
       type="button"
       aria-pressed={isFollowed}
-      aria-label={isFollowed ? `Stop following ${name}` : `Follow ${name}`}
-      title={isFollowed ? 'Following' : 'Follow'}
+      aria-label={isFollowed ? t('stop', { name }) : t('start', { name })}
+      title={isFollowed ? t('following') : t('follow')}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

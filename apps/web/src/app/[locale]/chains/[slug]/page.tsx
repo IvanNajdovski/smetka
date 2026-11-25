@@ -1,17 +1,20 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
+import type { TLocale } from '@/i18n/routing';
 import { ApiError } from '@smetka/api-client';
 import type { IChainPage } from '@smetka/shared-types';
 
 import { serverApiClient } from '@/api/server-api-client';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { localeAlternates } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
 import { ChainPage } from '@/components/layouts/chain-page/chain-page.component';
 
 interface IChainRoutePageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 // re-rendered at most hourly: the highlights change once a day
@@ -29,7 +32,7 @@ const loadChain = cache(async (slug: string): Promise<IChainPage | undefined> =>
 });
 
 export const generateMetadata = async ({ params }: IChainRoutePageProps): Promise<Metadata> => {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const data = await loadChain(slug);
   if (!data) return {};
   const name = data.chain.name;
@@ -38,14 +41,15 @@ export const generateMetadata = async ({ params }: IChainRoutePageProps): Promis
   return {
     title: `${name}: stores, promotions and prices · Сметка`,
     description,
-    alternates: { canonical: `/chains/${slug}` },
+    alternates: localeAlternates(locale, `/chains/${slug}`),
     openGraph: { title: name, description, images: data.chain.logoUrl ? [resolveAssetUrl(data.chain.logoUrl)] : undefined },
   };
 };
 
 // a chain's page: /chains/<slug>, opened from its logo
 const ChainRoutePage = async ({ params }: IChainRoutePageProps) => {
-  const { slug } = await params;
+  const { locale, slug } = await params;
+  setRequestLocale(locale as TLocale);
   const data = await loadChain(slug);
   return (
     <>

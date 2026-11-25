@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
@@ -23,9 +24,11 @@ export const CompareProductList = ({
   categoryId,
   excludeIds,
   followed,
-  emptyText = 'Nothing to compare here today.',
+  emptyText,
   label,
 }: ICompareProductListProps) => {
+  const t = useTranslations('Compare');
+  const tc = useTranslations('Common');
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
@@ -50,8 +53,8 @@ export const CompareProductList = ({
         type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        aria-label={`Search ${label}`}
-        placeholder="Search products, e.g. млеко or mleko"
+        aria-label={t('searchLabel', { label })}
+        placeholder={t('searchPlaceholder')}
         className="w-full rounded-control border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-slate focus:border-teal focus:ring-2 focus:ring-teal/20"
       />
     </div>
@@ -74,9 +77,9 @@ export const CompareProductList = ({
     <>
       {searchBox}
       {isError ? (
-        <p className="text-slate">Prices couldn&apos;t be loaded. Try again in a moment.</p>
+        <p className="text-slate">{t('error')}</p>
       ) : !products.length ? (
-        <p className="text-slate">{q ? `Nothing matches “${q}”.` : emptyText}</p>
+        <p className="text-slate">{q ? t('noMatch', { q }) : (emptyText ?? t('empty'))}</p>
       ) : (
         <>
           <ul
@@ -92,7 +95,7 @@ export const CompareProductList = ({
           </ul>
           <div className="mt-6 flex flex-col items-center gap-3">
             <p className="text-xs text-slate" aria-live="polite">
-              Showing {products.length} of {total}
+              {tc('showing', { shown: products.length, total })}
             </p>
             {hasNextPage ? (
               <button
@@ -101,7 +104,7 @@ export const CompareProductList = ({
                 disabled={isFetchingNextPage}
                 className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
               >
-                {isFetchingNextPage ? 'Loading…' : 'Load more'}
+                {isFetchingNextPage ? tc('loading') : tc('loadMore')}
               </button>
             ) : null}
           </div>

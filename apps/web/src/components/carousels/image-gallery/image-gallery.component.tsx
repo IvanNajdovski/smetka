@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
@@ -26,6 +27,7 @@ const ARROW_CLASS =
 // bottom and arrows that show on hover (the card is the hover group). Works inside other carousels: a drag here moves only
 // this one.
 export const ImageGallery = ({ images, alt, href, full = false, className = '' }: IImageGalleryProps) => {
+  const t = useTranslations('Gallery');
   const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly });
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -81,7 +83,7 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
     <div
       role="group"
       aria-roledescription="carousel"
-      aria-label={`${alt}, ${images.length} photos`}
+      aria-label={t('label', { alt, count: images.length })}
       className={`relative ${FRAME_CLASS} ${className}`}
     >
       <div ref={viewportRef} data-carousel className={PLATE_CLASS}>
@@ -91,7 +93,7 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
               key={url}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${images.length}`}
+              aria-label={t('slide', { n: i + 1, count: images.length })}
               className="h-full min-w-0 shrink-0 grow-0 basis-full"
             >
               {linked(
@@ -104,10 +106,10 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
         </div>
       </div>
 
-      <button type="button" aria-label="Previous photo" onClick={(e) => scrollTo(e, 'prev')} className={`${ARROW_CLASS} left-2`}>
+      <button type="button" aria-label={t('previous')} onClick={(e) => scrollTo(e, 'prev')} className={`${ARROW_CLASS} left-2`}>
         <ChevronLeftIcon aria-hidden className="size-4" />
       </button>
-      <button type="button" aria-label="Next photo" onClick={(e) => scrollTo(e, 'next')} className={`${ARROW_CLASS} right-2`}>
+      <button type="button" aria-label={t('next')} onClick={(e) => scrollTo(e, 'next')} className={`${ARROW_CLASS} right-2`}>
         <ChevronRightIcon aria-hidden className="size-4" />
       </button>
 
@@ -116,7 +118,7 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
           <button
             key={url}
             type="button"
-            aria-label={`Show photo ${i + 1}`}
+            aria-label={t('show', { n: i + 1 })}
             aria-current={i === selectedIndex}
             onClick={(e) => scrollTo(e, i)}
             className={`size-1.5 rounded-full transition-colors ${i === selectedIndex ? 'bg-ink' : 'bg-ink/30'}`}

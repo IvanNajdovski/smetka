@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
@@ -17,6 +18,7 @@ const ARROW_CLASS =
 // inside the hero's carousel: drag or use the arrows (shown only when
 // there's more that way); a drag here never moves the hero
 export const HighlightProductList = ({ products }: IHighlightProductListProps) => {
+  const t = useTranslations('Carousel');
   const [viewportRef, emblaApi] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps', watchDrag: ownDragOnly });
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -49,12 +51,12 @@ export const HighlightProductList = ({ products }: IHighlightProductListProps) =
         </ul>
       </div>
       {canPrev ? (
-        <button type="button" aria-label="Previous products" onClick={scrollPrev} className={`${ARROW_CLASS} -left-4`}>
+        <button type="button" aria-label={t('previousProducts')} onClick={scrollPrev} className={`${ARROW_CLASS} -left-4`}>
           <ChevronLeftIcon aria-hidden className="size-5" />
         </button>
       ) : null}
       {canNext ? (
-        <button type="button" aria-label="More products" onClick={scrollNext} className={`${ARROW_CLASS} -right-4`}>
+        <button type="button" aria-label={t('moreProducts')} onClick={scrollNext} className={`${ARROW_CLASS} -right-4`}>
           <ChevronRightIcon aria-hidden className="size-5" />
         </button>
       ) : null}

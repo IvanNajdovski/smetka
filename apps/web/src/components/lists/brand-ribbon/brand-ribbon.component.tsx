@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -13,13 +16,15 @@ import type { IBrandRibbonProps } from './brand-ribbon.types';
 // listed twice so the loop has no seam (the copy is hidden from screen
 // readers); hover pauses it, and reduced motion stops it and lets the strip
 // scroll instead.
-export const BrandRibbon = ({ brands, label = 'Brands on Сметка', className = 'mt-12', variant = 'band' }: IBrandRibbonProps) => {
+export const BrandRibbon = ({ brands, label, className = 'mt-12', variant = 'band' }: IBrandRibbonProps) => {
+  const t = useTranslations('Brands');
+  const localName = useLocalName();
   if (!brands.length) return null;
 
   const inline = variant === 'inline';
   const chips = (copy: boolean) =>
     brands.map((brand) => {
-      const name = brand.nameEn ?? brand.name;
+      const name = localName({ mk: brand.name, en: brand.nameEn });
       return (
         <li key={`${copy ? 'copy-' : ''}${brand.id}`} className="shrink-0 pr-4" aria-hidden={copy || undefined}>
           <Link
@@ -54,7 +59,7 @@ export const BrandRibbon = ({ brands, label = 'Brands on Сметка', classNam
 
   if (inline) {
     return (
-      <section aria-label={label} className={`group ${className}`}>
+      <section aria-label={label ?? t('onSmetka')} className={`group ${className}`}>
         <div className="overflow-hidden motion-reduce:overflow-x-auto" style={{ maskImage: INLINE_FADE }}>
           {strip}
         </div>
@@ -63,7 +68,7 @@ export const BrandRibbon = ({ brands, label = 'Brands on Сметка', classNam
   }
 
   return (
-    <section aria-label={label} className={`group -rotate-1 ${className}`}>
+    <section aria-label={label ?? t('onSmetka')} className={`group -rotate-1 ${className}`}>
       <div className="bg-ink py-3 shadow-xl shadow-ink/20" style={{ clipPath: RIBBON_CLIP }}>
         <div className="overflow-hidden px-6 motion-reduce:overflow-x-auto">{strip}</div>
       </div>

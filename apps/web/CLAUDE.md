@@ -2,13 +2,45 @@
 
 # apps/web
 
-Next.js (App Router): the public site (home, chains, brands, products),
-plus login, sign-up and My products against `services/api`'s auth module
-(not in release 1). The admin tools are their own app, `apps/admin`. Tailwind
+Next.js (App Router): the public site (home, chains, brands, products) in
+Macedonian, English and Albanian, plus login, sign-up and My products
+against `services/api`'s auth module (off in release 1). The admin tools are their own app, `apps/admin`. Tailwind
 v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colors only through the tokens in
 `.claude/rules/theming.md`. Component layout and hook order:
 `.claude/rules/ui-components.md`. Both follow the sibling preprop project's
 `apps/web`.
+
+## Languages
+
+- **next-intl** (`src/i18n/`): `mk` (default, no prefix), `/en`, `/sq`.
+  No locale cookie and no detection (release 1 sets no cookies): the URL
+  decides. `src/proxy.ts` is the middleware (Next 16's name). Every page
+  lives under `app/[locale]/`; `robots.ts`, `sitemap.ts` and `icon.svg`
+  stay at `app/`. Pages call `setRequestLocale()`; the layout renders
+  `<html lang>` and `NextIntlClientProvider`.
+- **UI text** lives in `messages/{en,mk,sq}.json`, one namespace per
+  component. Keys are typed from `en.json` (`src/global.d.ts`), so a wrong
+  key fails the build; add a key to all three files. Plurals and markup
+  use ICU (`{count, plural, one {# x} other {# xs}}`, `t.rich` for `<b>`
+  and `<link>`). The Albanian was written by Claude: have a native speaker
+  review it.
+- **Links**: `Link`, `useRouter` and `usePathname` come from
+  `@/i18n/navigation` (they keep the locale), never `next/link`.
+  `navigation/language-switcher` in the header swaps only the locale.
+- **Data names**: the API sends `name`/`nameEn`/`nameSq` (and
+  `description`/`descriptionMk`/`descriptionSq`) from the `*_translations`
+  tables; pick with `useLocalName()` / `localName()`: mk → mk, en → en ‖
+  mk, sq → sq ‖ en ‖ mk. Product names have no sq yet (en is the fallback).
+- **Formatting by hand**: `formatDenars(value, locale)` and `formatDay()`
+  (no Intl, so server and browser agree).
+- **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
+  canonical plus hreflang links (mk is `x-default`); the sitemap lists the
+  mk URL with its en/sq alternates. Page titles and descriptions are still
+  English + Macedonian (`bilingualName()`); localise them once the pages
+  are final.
+- **Accounts flag**: `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` (`.env.local`)
+  turns on login, sign-up, My products and the header's account links;
+  off, `app/[locale]/(account)/layout.tsx` 404s them. They're English only.
 
 ## Structure
 

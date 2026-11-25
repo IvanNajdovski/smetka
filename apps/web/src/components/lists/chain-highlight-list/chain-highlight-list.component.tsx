@@ -1,4 +1,7 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ArrowRightIcon } from '@heroicons/react/20/solid';
 
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
@@ -9,10 +12,13 @@ import type { IChainHighlightListProps } from './chain-highlight-list.types';
 // a chain's highlight rows (the home hero's slide body and the chain page):
 // the claim on the left, with "View all" to every product the chain sells in
 // that department, and its products on a carousel of their own
-export const ChainHighlightList = ({ highlights, chainSlug }: IChainHighlightListProps) => (
+export const ChainHighlightList = ({ highlights, chainSlug }: IChainHighlightListProps) => {
+  const t = useTranslations('Highlight');
+  const localName = useLocalName();
+  return (
   <ul className="flex flex-col divide-y divide-line">
     {highlights.map((h) => {
-      const text = highlightText(h);
+      const text = highlightText(h, t, localName({ mk: h.departmentName, en: h.departmentNameEn, sq: h.departmentNameSq }));
       return (
         <li
           key={`${h.kind}-${h.departmentId}`}
@@ -29,7 +35,7 @@ export const ChainHighlightList = ({ highlights, chainSlug }: IChainHighlightLis
                 href={`/chains/${chainSlug}/${h.departmentId}`}
                 className="mt-3 inline-flex w-fit items-center gap-1 rounded-chip border border-line bg-surface px-3 py-1.5 text-xs font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
-                View all
+                {t('viewAll')}
                 <ArrowRightIcon aria-hidden className="size-3.5" />
               </Link>
             ) : null}
@@ -39,4 +45,5 @@ export const ChainHighlightList = ({ highlights, chainSlug }: IChainHighlightLis
       );
     })}
   </ul>
-);
+  );
+};

@@ -1,0 +1,293 @@
+{
+  "Allergens": {
+    "gluten": "Gluten",
+    "milk": "Qumësht",
+    "eggs": "Vezë",
+    "peanuts": "Kikirikë",
+    "tree_nuts": "Fruta me lëvozhgë",
+    "soy": "Sojë",
+    "fish": "Peshk",
+    "crustaceans": "Krustace",
+    "molluscs": "Molusqe",
+    "sesame": "Susam",
+    "celery": "Selino",
+    "mustard": "Mustardë",
+    "sulphites": "Sulfite",
+    "lupin": "Lupinë"
+  },
+  "BrandPage": {
+    "unavailable": "Kjo markë nuk është e disponueshme.",
+    "logoAlt": "Logoja e {brand}",
+    "ownBrand": "Markë e vetë {chain}",
+    "productCount": "{count, plural, one {# produkt} other {# produkte}}",
+    "website": "Faqja e internetit",
+    "categories": "Kategoritë",
+    "filterLabel": "Filtro sipas kategorisë",
+    "all": "Të gjitha",
+    "products": "Produktet e {brand}",
+    "empty": "Sot nuk ka çmime për produktet e {brand}.",
+    "similar": "Marka të ngjashme",
+    "similarTo": "Marka të ngjashme me {brand}"
+  },
+  "Brands": {
+    "onSmetka": "Markat në Сметка",
+    "all": "Të gjitha markat"
+  },
+  "Carousel": {
+    "previousProducts": "Produktet e mëparshme",
+    "moreProducts": "Më shumë produkte"
+  },
+  "ChainDepartment": {
+    "unavailable": "Kjo listë nuk është e disponueshme.",
+    "title": "{department} te <link>{chain}</link>",
+    "subtitle": "{count, plural, one {# produkt} other {# produkte}}. Fillimisht aksionet, pastaj ku {chain} është nën çmimin mesatar, secili me çmimin në çdo zinxhir.",
+    "label": "{department} te {chain}",
+    "products": "Produktet"
+  },
+  "ChainHero": {
+    "loading": "Po ngarkohet kjo javë në zinxhirë",
+    "label": "Kjo javë në zinxhirët e mëdhenj",
+    "chainLink": "{chain}: dyqanet dhe ofertat",
+    "logoAlt": "Logoja e {chain}",
+    "brandsAt": "Markat te {chain}",
+    "headline": "Dini sa kushtojnë vërtet blerjet tuaja.",
+    "source": "Çmime dhe aksione nga listat e vetë zinxhirëve, {day}",
+    "loadingHighlights": "Po ngarkohen veçoritë"
+  },
+  "ChainPage": {
+    "unavailable": "Ky zinxhir nuk është i disponueshëm tani.",
+    "stores": "{count, plural, one {# dyqan} other {# dyqane}}",
+    "storesInTowns": "{count, plural, one {# dyqan} other {# dyqane}} në {towns, plural, one {# qytet} other {# qytete}}",
+    "website": "Faqja e internetit",
+    "thisWeek": "Kjo javë te {chain}",
+    "noHighlights": "Sot asgjë nuk dallohet te {chain}; produktet dhe çmimet e tij janë më poshtë.",
+    "storesTitle": "Dyqanet",
+    "filterTowns": "Filtro dyqanet sipas qytetit",
+    "all": "Të gjitha",
+    "mapSoon": "Vendndodhjet e dyqaneve vijnë së shpejti.",
+    "storeListLabel": "Dyqanet e {chain}",
+    "approximate": "Vendndodhje e përafërt",
+    "notOnMap": "Ende jo në hartë",
+    "everything": "Gjithçka te {chain}",
+    "products": "Produktet te {chain}",
+    "empty": "Sot nuk ka çmime për produktet te {chain}."
+  },
+  "ChainTabs": {
+    "scrollLeft": "Lëviz zinxhirët majtas",
+    "scrollRight": "Lëviz zinxhirët djathtas",
+    "label": "Zinxhirët"
+  },
+  "Common": {
+    "showing": "Shfaqen {shown} nga {total}",
+    "loading": "Po ngarkohet…",
+    "loadMore": "Ngarko më shumë"
+  },
+  "Compare": {
+    "searchLabel": "Kërko {label}",
+    "searchPlaceholder": "Kërko produkte, p.sh. млеко ose mleko",
+    "error": "Çmimet nuk mund të ngarkoheshin. Provoni përsëri pas pak.",
+    "noMatch": "Asgjë nuk përputhet me “{q}”.",
+    "empty": "Sot nuk ka asgjë për të krahasuar këtu."
+  },
+  "Deals": {
+    "all": "Të gjitha",
+    "title": "Aksionet e kësaj jave",
+    "subtitle": "Aksione në të gjithë zinxhirët, secili te zinxhiri ku është më i lirë.",
+    "filterLabel": "Filtro aksionet sipas repartit",
+    "compareAll": "Krahaso të gjitha produktet",
+    "compareDepartment": "Krahaso: {department}",
+    "compareSubtitle": "Gjithçka tjetër në listat e zinxhirëve sot: fillimisht aksionet e tjera, pastaj çdo produkt tjetër, me çmimin në çdo zinxhir.",
+    "everyProduct": "Çdo produkt",
+    "allInDepartment": "{department}: të gjitha"
+  },
+  "Diet": {
+    "label": "Të dhëna dietike",
+    "posno": {
+      "label": "Agjërim (posno)",
+      "hint": "Pa mish, peshk, bulmet, vezë ose vaj"
+    },
+    "posnoFishOil": {
+      "label": "Agjërim (peshk, vaj)",
+      "hint": "Pa mish, bulmet ose vezë"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "hint": "Pa përbërës shtazorë"
+    },
+    "vegetarian": {
+      "label": "Vegjetarian",
+      "hint": "Pa mish ose peshk"
+    },
+    "halal": {
+      "label": "Hallall",
+      "hint": "Me certifikatë hallall"
+    },
+    "kosher": {
+      "label": "Kosher",
+      "hint": "Me certifikatë kosher"
+    },
+    "pork": {
+      "label": "Përmban mish derri",
+      "hint": "Ka mish derri ose produkte derri"
+    },
+    "alcohol": {
+      "label": "Përmban alkool",
+      "hint": "Ka alkool"
+    },
+    "nova": {
+      "label": "NOVA {group} · {group, select, 1 {I papërpunuar} 2 {Përbërës i përpunuar} 3 {I përpunuar} other {Ultra i përpunuar}}",
+      "hint": "Niveli i përpunimit (NOVA): 1 i papërpunuar deri 4 ultra i përpunuar"
+    },
+    "nutri": {
+      "label": "Nutri-Score {score}",
+      "hint": "Nutri-Score: nga A më i shëndetshmi deri E më pak i shëndetshmi"
+    }
+  },
+  "Flyer": {
+    "listLabel": "Fletëpalosjet e {chain}",
+    "fallbackLabel": "Fletëpalosje e {chain}",
+    "description": "Fletëpalosje e {chain}: {label}",
+    "newTab": "{description} (hapet në skedë të re)",
+    "validRange": "E vlefshme {from}–{to}",
+    "validUntil": "E vlefshme deri {to}"
+  },
+  "Follow": {
+    "stop": "Mos e ndiq më: {name}",
+    "start": "Ndiq: {name}",
+    "following": "Po ndiqet",
+    "follow": "Ndiq"
+  },
+  "Gallery": {
+    "label": "{alt}, {count, plural, one {# foto} other {# foto}}",
+    "slide": "{n} nga {count}",
+    "previous": "Foto e mëparshme",
+    "next": "Foto e radhës",
+    "show": "Shfaq foton {n}"
+  },
+  "Header": {
+    "language": "Gjuha",
+    "toLight": "Kalo në temë të çelët",
+    "toDark": "Kalo në temë të errët",
+    "light": "Temë e çelët",
+    "dark": "Temë e errët"
+  },
+  "Highlight": {
+    "viewAll": "Shiko të gjitha",
+    "cheapest": {
+      "label": "Më i liri · {department}",
+      "value": "{below}% nën tregun",
+      "detail": "{compared, plural, one {# produkt identik} other {# produkte identike}}, krahasuar {chains} zinxhirë"
+    },
+    "belowMarket": {
+      "label": "Nën tregun · {department}",
+      "value": "{below}% nën mesataren",
+      "detail": "krahasuar {compared, plural, one {# produkt identik} other {# produkte identike}}"
+    },
+    "mostPromos": {
+      "label": "Më shumë aksione · {department}",
+      "value": "{value, plural, one {# produkt} other {# produkte}} në aksion",
+      "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
+    },
+    "topDiscount": {
+      "label": "Zbritjet më të mëdha · {department}",
+      "value": "Deri {value}% zbritje",
+      "detail": "për produkte që shiten në disa zinxhirë"
+    },
+    "mostChoice": {
+      "label": "Zgjedhja më e gjerë · {department}",
+      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
+    },
+    "cheapestOn": {
+      "label": "Çmimi më i ulët · {department}",
+      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "detail": "më lirë këtu se në çdo zinxhir tjetër sot"
+    },
+    "onlyHere": {
+      "label": "Vetëm këtu · {department}",
+      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "detail": "asnjë zinxhir tjetër nuk i ofron sot"
+    },
+    "range": {
+      "label": "Asortimenti · {department}",
+      "value": "{value, plural, one {# produkt} other {# produkte}}",
+      "detail": "në listën e tij të çmimeve sot"
+    }
+  },
+  "Home": {
+    "pitch": "Fotografoni kuponët fiskalë. Shihni shpenzimet tuaja reale, inflacionin tuaj personal dhe aksionet për produktet që blini vërtet — jo një faqe anonime krahasimi çmimesh që hamendëson në vendin tuaj.",
+    "notify": "Më njoftoni kur të nisë",
+    "notifySubject": "Më njoftoni kur të nisë Сметка",
+    "features": {
+      "scan": {
+        "title": "Skanoni, mos shkruani",
+        "body": "Drejtojeni kamerën nga kuponi fiskal. Kodi QR dhe njohja e tekstit në telefon bëjnë pjesën tjetër — asgjë nuk largohet nga telefoni juaj."
+      },
+      "spend": {
+        "title": "Shpenzimet tuaja reale",
+        "body": "Shihni sa paguani vërtet për ushqime, sipas dyqanit dhe kategorisë — jo një vlerësim, por kuponët tuaj."
+      },
+      "inflation": {
+        "title": "Inflacioni juaj personal",
+        "body": "E njëjta shportë, me çmimet e sotme kundrejt 3, 6 ose 12 muajve më parë. Një numër i ndershëm, jo një mesatare kombëtare."
+      },
+      "promotions": {
+        "title": "Aksione që kanë rëndësi",
+        "body": "Një njoftim kur diçka që blini del në aksion në një dyqan ku bëni pazar — asgjë tjetër."
+      }
+    },
+    "footer": "Fotot e kuponëve nuk largohen kurrë nga pajisja juaj. Blerjet nuk shiten kurrë."
+  },
+  "Manufacturer": {
+    "madeBy": "Prodhuesi",
+    "website": "Faqja e internetit"
+  },
+  "Metadata": {
+    "title": "Сметка — dini sa kushtojnë vërtet blerjet tuaja",
+    "description": "Çmimet dhe aksionet e sotme të ushqimeve në zinxhirët e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
+  },
+  "ProductCard": {
+    "pricesLabel": "Çmimi në çdo zinxhir, fillimisht më i liri",
+    "unconfirmedTitle": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj",
+    "unconfirmed": "{stores}/{total} dyqane",
+    "secondClassTitle": "Klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
+    "secondClass": "Klasa 2",
+    "showLess": "Shfaq më pak",
+    "viewMore": "Shiko edhe {count}",
+    "average": "mes. {price}"
+  },
+  "ProductPage": {
+    "unavailable": "Ky produkt nuk është i disponueshëm.",
+    "breadcrumb": "Navigimi",
+    "home": "Ballina",
+    "cheapestAt": "Më i liri te <b>{chain}</b>",
+    "average": "mesatarja {price}",
+    "notPriced": "Sot pa çmim.",
+    "ingredients": "Përbërësit",
+    "allergens": "Alergjenët",
+    "mayContain": "Mund të përmbajë {allergen}",
+    "allergensIncomplete": "Kontrolloni paketimin: kjo listë mund të mos jetë e plotë.",
+    "additives": "Aditivë dhe emulsifikues",
+    "nutrition": "Vlerat ushqyese për 100 g/ml",
+    "nutrient": {
+      "energyKcal": "Energjia",
+      "fat": "Yndyrnat",
+      "saturatedFat": "prej të cilave të ngopura",
+      "carbohydrates": "Karbohidratet",
+      "sugars": "prej të cilave sheqerna",
+      "fiber": "Fibrat",
+      "proteins": "Proteinat",
+      "salt": "Kripa"
+    },
+    "source": "Burimi: {credit}",
+    "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti.",
+    "aboutBrand": "Rreth markës",
+    "allBrandProducts": "Të gjitha produktet e {brand}",
+    "pricesTitle": "Çmimet sipas zinxhirit",
+    "pricesSubtitleDay": "Fillimisht më të lirët, {day}. Çdo çmim është mediana në dyqanet e zinxhirit.",
+    "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e zinxhirit.",
+    "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
+    "secondClass": "klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
+    "cheapest": "Më i liri"
+  }
+}

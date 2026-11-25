@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
+import { useTranslations } from 'next-intl';
 
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -45,6 +46,7 @@ const ProgressBar = ({ progress }: { progress?: IChainTabsProgress }) => {
 // end) and the picked tile kept in view. The tiles are WAI-ARIA tabs with
 // arrow keys (roving tabindex).
 export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTabsProps) => {
+  const t = useTranslations('ChainTabs');
   const listRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -94,13 +96,13 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTab
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <button type="button" aria-label="Scroll chains left" onClick={() => scrollBy(-1)} disabled={!canScroll.left} className={ARROW_CLASS}>
+      <button type="button" aria-label={t('scrollLeft')} onClick={() => scrollBy(-1)} disabled={!canScroll.left} className={ARROW_CLASS}>
         <ChevronLeftIcon aria-hidden className="size-5" />
       </button>
       <div
         ref={listRef}
         role="tablist"
-        aria-label="Chains"
+        aria-label={t('label')}
         onKeyDown={handleKeyDown}
         onScroll={updateArrows}
         className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden"
@@ -134,7 +136,7 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTab
           );
         })}
       </div>
-      <button type="button" aria-label="Scroll chains right" onClick={() => scrollBy(1)} disabled={!canScroll.right} className={ARROW_CLASS}>
+      <button type="button" aria-label={t('scrollRight')} onClick={() => scrollBy(1)} disabled={!canScroll.right} className={ARROW_CLASS}>
         <ChevronRightIcon aria-hidden className="size-5" />
       </button>
     </div>

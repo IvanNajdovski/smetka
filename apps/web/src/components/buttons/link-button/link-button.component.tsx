@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 import { LINK_BUTTON_VARIANT_CLASSES } from './link-button.constants';
 import type { ILinkButtonProps } from './link-button.types';

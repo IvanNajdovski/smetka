@@ -4,6 +4,7 @@ import { isAsideOffer } from './offer.helpers';
 import { SITE_URL } from '@/utils/constants/site.constants';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+import { routing } from '@/i18n/routing';
 
 // a JSON-LD object as the text of a <script type="application/ld+json">;
 // "<" is escaped so a name can't close the script tag
@@ -74,4 +75,18 @@ export const brandJsonLd = (b: IBrandPage): object => ({
   logo: b.brand.logoUrl ? resolveAssetUrl(b.brand.logoUrl) : undefined,
   description: b.brand.description,
   sameAs: b.brand.websiteUrl ? [b.brand.websiteUrl] : undefined,
+});
+
+// canonical and hreflang links for a page in every language: Macedonian has
+// no prefix (and is x-default), English and Albanian live under /en and /sq.
+// Relative paths resolve against metadataBase (NEXT_PUBLIC_SITE_URL).
+export const localePath = (locale: string, path: string): string =>
+  locale === routing.defaultLocale ? path : `/${locale}${path === '/' ? '' : path}`;
+
+export const localeAlternates = (locale: string, path: string) => ({
+  canonical: localePath(locale, path),
+  languages: {
+    ...Object.fromEntries(routing.locales.map((l) => [l, localePath(l, path)])),
+    'x-default': localePath(routing.defaultLocale, path),
+  },
 });

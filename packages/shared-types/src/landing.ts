@@ -24,6 +24,8 @@ export interface ILandingHighlight {
   departmentId: string;
   departmentName: string;
   departmentNameEn: string;
+  /** Albanian (category_translations), when there is one */
+  departmentNameSq?: string;
   /** cheapest/below_market: the price index (0.92 = 8% below the market);
    *  most_promos: promoted products; most_choice: products;
    *  top_discount: the deepest discount shown, 0-100;
@@ -161,6 +163,7 @@ export interface ILandingDealDepartment {
   id: string;
   name: string;
   nameEn: string;
+  nameSq?: string;
   /** deals in it today, every page */
   total: number;
 }
@@ -191,7 +194,7 @@ export interface ILandingDealsPage {
  *  price, then the rest. */
 export interface ILandingProductsPage {
   day?: string;
-  department?: { id: string; name: string; nameEn: string };
+  department?: { id: string; name: string; nameEn: string; nameSq?: string };
   chain?: ILandingChainRef;
   items: ILandingCompareProduct[];
   total: number;

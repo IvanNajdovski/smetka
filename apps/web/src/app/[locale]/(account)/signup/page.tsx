@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 import { AuthShell } from '@/components/layouts/auth-shell/auth-shell.component';
 import { SignupForm } from '@/components/forms/signup-form/signup-form.component';
