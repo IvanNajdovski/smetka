@@ -44,9 +44,10 @@
   .logo .row:nth-of-type(3) { animation-delay: 0.2s; }
   .logo .row:nth-of-type(4) { animation-delay: 0.3s; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
-  h1 { font-family: "PT Mono", ui-monospace, monospace; font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; }
-  .tagline { margin-top: 44px; color: var(--teal); font-size: 1.4rem; font-weight: 600; letter-spacing: 0.01em; }
-  .tagline-en { margin-top: 4px; color: var(--slate); font-size: 0.95rem; }
+  h1 { font-family: "PT Mono", ui-monospace, monospace; font-size: clamp(3.3rem, 13vw, 4.6rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; -webkit-text-stroke: 0.022em currentColor; /* PT Mono has one weight; a thin stroke makes it semibold */ }
+  .tagline { margin-top: 28px; color: var(--teal); font-size: 1.15rem; font-weight: 500; letter-spacing: 0.01em; }
+  .soon { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 36px; color: var(--slate); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+  .soon::before, .soon::after { content: ""; width: 32px; height: 1px; background: var(--slate); opacity: 0.4; }
   footer { margin-top: 40px; text-align: center; color: var(--slate); font-size: 0.8rem; }
   @media (prefers-reduced-motion: reduce) {
     .logo .total, .logo .row { animation: none; stroke-dashoffset: 0; }
@@ -65,7 +66,7 @@
   </svg>
   <h1>Сметка</h1>
   <p class="tagline">Пазарувањето, полесно</p>
-  <p class="tagline-en" lang="en">Shopping made easy</p>
+  <p class="soon">Наскоро</p>
 </main>
 <footer>© 2026 Сметка</footer>
 </body>
