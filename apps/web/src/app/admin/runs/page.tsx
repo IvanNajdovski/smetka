@@ -1,16 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useGoldRunsQuery, useIngestRunsQuery, useSilverRunsQuery } from '@/api/queries/admin/admin.queries';
 
 import type { IngestJobEnum } from '@smetka/shared-types';
-import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { GoldRunCard } from '@/components/cards/gold-run-card/gold-run-card.component';
 import { IngestRunCard } from '@/components/cards/ingest-run-card/ingest-run-card.component';
 import { SilverRunCard } from '@/components/cards/silver-run-card/silver-run-card.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
 import { AdminShell } from '@/components/layouts/admin-shell/admin-shell.component';
+import { Pagination } from '@/components/navigation/pagination/pagination.component';
+import { usePageClamp } from '@/hooks/use-page-clamp/use-page-clamp.hook';
 
 import { INGEST_JOB_FILTERS, RUNS_PAGE_SIZE, RUNS_TABS } from './runs.constants';
 import type { TRunsTab } from './runs.constants';
@@ -29,13 +30,16 @@ const RunsPage = () => {
 
   const activeQuery = { ingest: ingestQuery, silver: silverQuery, gold: goldQuery }[tab];
   const activeHint = RUNS_TABS.find((t) => t.tab === tab)?.hint;
-  const rowCount = activeQuery.data?.length ?? 0;
+  const rowCount = activeQuery.data?.items.length ?? 0;
+  const total = activeQuery.data?.total;
 
-  const movePage = (delta: number) => setPage((prev) => ({ ...prev, [tab]: Math.max(0, prev[tab] + delta) }));
+  const goToPage = useCallback((next: number) => setPage((prev) => ({ ...prev, [tab]: next })), [tab]);
   const resetIngestPage = () => setPage((prev) => ({ ...prev, ingest: 0 }));
 
+  usePageClamp(page[tab], RUNS_PAGE_SIZE, total, goToPage);
+
   const pillClass = (active: boolean) =>
-    `rounded-full border px-3 py-1 text-sm transition-colors ${
+    `rounded-chip border px-3 py-1 text-sm transition-colors ${
       active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
@@ -95,22 +99,16 @@ const RunsPage = () => {
       {!activeQuery.isLoading && rowCount === 0 && <p className="text-sm text-slate">No runs recorded yet.</p>}
 
       <div className="space-y-3">
-        {tab === 'ingest' && ingestQuery.data?.map((run) => <IngestRunCard key={run.id} run={run} />)}
-        {tab === 'silver' && silverQuery.data?.map((run) => <SilverRunCard key={run.id} run={run} />)}
-        {tab === 'gold' && goldQuery.data?.map((run) => <GoldRunCard key={run.id} run={run} />)}
+        {tab === 'ingest' && ingestQuery.data?.items.map((run) => <IngestRunCard key={run.id} run={run} />)}
+        {tab === 'silver' && silverQuery.data?.items.map((run) => <SilverRunCard key={run.id} run={run} />)}
+        {tab === 'gold' && goldQuery.data?.items.map((run) => <GoldRunCard key={run.id} run={run} />)}
       </div>
 
-      {(page[tab] > 0 || rowCount === RUNS_PAGE_SIZE) && (
-        <div className="mt-6 flex items-center gap-3">
-          <ActionButton variant="neutral" onClick={() => movePage(-1)} disabled={page[tab] === 0}>
-            Newer
-          </ActionButton>
-          <ActionButton variant="neutral" onClick={() => movePage(1)} disabled={rowCount < RUNS_PAGE_SIZE}>
-            Older
-          </ActionButton>
-          <span className="text-sm text-slate">Page {page[tab] + 1}</span>
+      {total ? (
+        <div className="mt-6 pb-10">
+          <Pagination page={page[tab]} pageSize={RUNS_PAGE_SIZE} total={total} onChange={goToPage} />
         </div>
-      )}
+      ) : null}
     </AdminShell>
   );
 };

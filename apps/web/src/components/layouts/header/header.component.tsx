@@ -23,9 +23,9 @@ export const Header = () => {
 
   return (
     <header className="flex items-center justify-between border-b border-ink-2/10 px-6 py-5 sm:px-10">
-      <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-ink-2">
-        <AppLogo className="h-7 w-auto" />
-        Сметка
+      <Link href="/" className="flex items-center gap-2 text-ink-2">
+        <AppLogo animated className="h-7 w-auto" />
+        <span className="font-brand text-xl">Сметка</span>
       </Link>
       <div className="flex items-center gap-3">
         <ThemeToggleButton />

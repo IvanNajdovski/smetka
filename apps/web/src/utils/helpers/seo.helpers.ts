@@ -1,5 +1,6 @@
 import type { IBrandPage, IProductPage } from '@smetka/shared-types';
 
+import { isAsideOffer } from './offer.helpers';
 import { SITE_URL } from '@/utils/constants/site.constants';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -14,7 +15,7 @@ export const bilingualName = (name: string, nameEn?: string): string =>
 
 export const productDescription = (p: IProductPage): string => {
   const name = bilingualName(p.name, p.nameEn);
-  const confirmed = p.offers.filter((o) => !o.unconfirmed);
+  const confirmed = p.offers.filter((o) => !isAsideOffer(o));
   const best = confirmed[0];
   if (!best) return `${name}: brand, ingredients and prices at the chains in North Macedonia.`;
   const chains = confirmed.length;
@@ -24,9 +25,9 @@ export const productDescription = (p: IProductPage): string => {
 };
 
 // schema.org Product with every chain's price that day as an AggregateOffer
-// (unconfirmed prices left out: they're never "the lowest price")
+// (unconfirmed and second-class prices left out: they're never "the lowest price")
 export const productJsonLd = (p: IProductPage): object => {
-  const offers = p.offers.filter((o) => !o.unconfirmed);
+  const offers = p.offers.filter((o) => !isAsideOffer(o));
   const prices = offers.map((o) => o.price);
   const url = `${SITE_URL}/products/${p.goldProductId}`;
   return {

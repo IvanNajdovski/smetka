@@ -9,6 +9,7 @@ import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.componen
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainAdminCardProps } from './chain-admin-card.types';
 
@@ -92,7 +93,7 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
     <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <div className="flex items-start gap-2.5">
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line ${logoPlateClass(chain.logoOnDark)} ${
             chain.enabled ? '' : 'opacity-50 grayscale'
           }`}
         >
@@ -107,7 +108,7 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
           <div className="flex items-center gap-2">
             <span className="truncate font-medium text-foreground">{chain.name}</span>
             {!chain.enabled ? (
-              <span className="shrink-0 rounded-full bg-ink-2/10 px-2 py-0.5 text-[11px] text-slate">Hidden</span>
+              <span className="shrink-0 rounded-chip bg-ink-2/10 px-2 py-0.5 text-[11px] text-slate">Hidden</span>
             ) : null}
           </div>
           <div className="text-xs text-slate">{chain.slug}</div>

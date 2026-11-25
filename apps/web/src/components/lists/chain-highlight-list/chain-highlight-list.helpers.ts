@@ -39,5 +39,23 @@ export const highlightText = (h: ILandingHighlight): IHighlightText => {
         value: `${h.value.toLocaleString('en')} products`,
         detail: `more than any of the other ${h.chainsRanked - 1} chains`,
       };
+    case LandingHighlightKindEnum.CheapestOn:
+      return {
+        label: `Lowest price · ${department}`,
+        value: `${h.value.toLocaleString('en')} products`,
+        detail: 'cheaper here than at any other chain today',
+      };
+    case LandingHighlightKindEnum.OnlyHere:
+      return {
+        label: `Only here · ${department}`,
+        value: `${h.value.toLocaleString('en')} products`,
+        detail: 'no other chain lists them today',
+      };
+    case LandingHighlightKindEnum.Range:
+      return {
+        label: `Range · ${department}`,
+        value: `${h.value.toLocaleString('en')} products`,
+        detail: 'on its price list today',
+      };
   }
 };

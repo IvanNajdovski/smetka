@@ -75,11 +75,11 @@ describe('pickHighlights', () => {
     expect(picked.get('vero')?.[0].products[0].goldProductId).toBe('promo-vero-Meat');
   });
 
-  it('keeps one row per department, at most three, filling with top discounts', () => {
+  it('keeps one row per department, at most two, filling with top discounts', () => {
     const depts = ['Fruit & Vegetables', 'Meat', 'Dairy Products', 'Beverages'];
     const rows = depts.flatMap((d) => [row('kam', d, { priceIndex: 0.9 }), row('vero', d, { priceIndex: 1.1, products: 500 })]);
     const picked = pick(rows);
-    expect(picked.get('kam')!.map((h) => h.departmentNameEn)).toEqual(['Fruit & Vegetables', 'Meat', 'Dairy Products']);
+    expect(picked.get('kam')!.map((h) => h.departmentNameEn)).toEqual(['Fruit & Vegetables', 'Meat']);
     // vero wins choice everywhere: three most-choice rows, no filler needed
     expect(picked.get('vero')!.every((h) => h.kind === LandingHighlightKindEnum.MostChoice)).toBe(true);
   });
@@ -124,6 +124,40 @@ describe('pickHighlights', () => {
   it('makes no promotions claim under the minimum', () => {
     const picked = pick([row('a', 'Meat', { promos: 4 }), row('b', 'Meat', { promos: 2, products: 50 })], true);
     expect(picked.get('a')?.map((h) => h.kind)).toEqual([LandingHighlightKindEnum.MostChoice]);
+  });
+});
+
+describe('pickHighlights counting facts', () => {
+  const ranked = new Set(['vero', 'kam']);
+  const found = (o: Partial<IDepartmentProducts>): IDepartmentProducts => ({ promos: [], savers: [], ...o });
+
+  it('gives a chain outside the hero cheapest_on, only_here and range, bigger counts first', () => {
+    const rows = [
+      row('vero', 'Meat', { products: 900 }),
+      row('kam', 'Meat', { products: 160 }),
+      row('amaro', 'Alcoholic Beverages', { products: 624 }),
+      row('amaro', 'Tobacco Products', { products: 237 }),
+      row('amaro', 'Meat', { products: 12 }),
+    ];
+    const products = new Map([
+      [productsKey('amaro', 'Alcoholic Beverages'), found({ popular: [product('a')], onlyHere: [product('u')], onlyHereCount: 3 })],
+      [productsKey('amaro', 'Tobacco Products'), found({ popular: [product('t')], cheapest: [product('c')], cheapestCount: 8 })],
+      [productsKey('amaro', 'Meat'), found({ popular: [product('m')] })],
+    ]);
+    const picked = pickHighlights(rows, products, ranked).get('amaro')!;
+    expect(picked.map((h) => [h.kind, h.departmentNameEn, h.value])).toEqual([
+      [LandingHighlightKindEnum.CheapestOn, 'Tobacco Products', 8],
+      [LandingHighlightKindEnum.Range, 'Alcoholic Beverages', 624],
+    ]);
+    expect(picked[0].products.map((p) => p.goldProductId)).toEqual(['c']);
+  });
+
+  it('never gives the counting facts to the hero chains', () => {
+    const rows = [row('vero', 'Meat', { products: 900 }), row('kam', 'Meat', { products: 160 })];
+    const products = new Map([[productsKey('kam', 'Meat'), found({ popular: [product('m')], onlyHere: [product('u')], onlyHereCount: 40 })]]);
+    const kinds = (pickHighlights(rows, products, ranked).get('kam') ?? []).map((h) => h.kind);
+    expect(kinds).not.toContain(LandingHighlightKindEnum.OnlyHere);
+    expect(kinds).not.toContain(LandingHighlightKindEnum.Range);
   });
 });
 
@@ -239,6 +273,21 @@ describe('compareProduct', () => {
     expect(p).toMatchObject({ price: 105, chain: { id: 'kam' } });
     expect(p.offers[0].unconfirmed).toBeUndefined();
     expect(p.offers[1].unconfirmed).toEqual({ stores: 4, stores30d: 10 });
+  });
+
+  it("labels a chain's second-class row, which sits beside its regular price", () => {
+    const p = compareProduct(
+      {
+        ...row,
+        offers: [
+          { chain_id: 'kam', price: 120, regular: null, second_class: false },
+          { chain_id: 'kam', price: 70, regular: null, second_class: true },
+        ],
+      },
+      chains,
+    );
+    expect(p).toMatchObject({ price: 120, chain: { id: 'kam' } });
+    expect(p.offers.map((o) => o.secondClass)).toEqual([undefined, true]);
   });
 });
 

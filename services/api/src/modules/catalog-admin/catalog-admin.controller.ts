@@ -1,11 +1,16 @@
 import { readFile, unlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+
 import type { FastifyRequest } from 'fastify';
+import type { IImageSuggestionDecision } from '@smetka/shared-types';
+import { adminListQuerySchema, type TAdminListQuery } from '@smetka/validation';
 
 import {
   addGoldImageSchema,
+  flagGoldImageSchema,
+  goldImageSourceUrlSchema,
   assignCategorySchema,
   attachAliasSchema,
   createBrandSchema,
@@ -18,6 +23,7 @@ import {
   setSaleTypeSchema,
   updateBrandSchema,
   updateManufacturerSchema,
+  missingImagesQuerySchema,
 } from '@smetka/validation';
 import type {
   TAddGoldImageInput,
@@ -26,6 +32,7 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
+  TFlagGoldImageInput,
   TMergeBrandsInput,
   TMergeProductsInput,
   TOrderGoldImagesInput,
@@ -33,6 +40,7 @@ import type {
   TSetSaleTypeInput,
   TUpdateBrandInput,
   TUpdateManufacturerInput,
+  TMissingImagesQuery,
 } from '@smetka/validation';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
@@ -48,6 +56,9 @@ import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard, type IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+import { LogoToneInterceptor } from '../../common/logo-tone/logo-tone.interceptor.js';
+import { LogoToneService } from '../../common/logo-tone/logo-tone.service.js';
+import { logoFileNeedsDarkPlate } from '../../common/storage/logo-tone.helpers.js';
 import { CatalogAdminService } from './catalog-admin.service.js';
 
 // same repo-root data/ convention as services/ingest's own archive/
@@ -70,10 +81,15 @@ const PRODUCT_THUMB_DIMENSION_PX = 320;
 // local only, served at /uploads/suggestions/*, never mirrored to R2
 const SUGGESTION_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'suggestions');
 
+// marks logos drawn for a dark plate (logoOnDark) in every response
+@UseInterceptors(LogoToneInterceptor)
 @Controller('admin/catalog')
 @UseGuards(JwtAuthGuard, AdminGuard)
 export class CatalogAdminController {
-  constructor(private readonly catalogAdminService: CatalogAdminService) {}
+  constructor(
+    private readonly catalogAdminService: CatalogAdminService,
+    private readonly logoTones: LogoToneService,
+  ) {}
 
   @Get('categories')
   async listCategories() {
@@ -167,9 +183,60 @@ export class CatalogAdminController {
     @Req() req: FastifyRequest,
     @CurrentUser() user: IAuthenticatedUser,
   ) {
+    const { url, sourceUrl } = await this.storeUploadedProductImage(id, req);
+    return this.catalogAdminService.addGoldImage(id, { url, source: 'upload', sourceUrl }, user.sub);
+  }
+
+  // To review > Copyright: a new file takes the staged image's place
+  // (same position) and the old one is deleted
+  @Post('products/:id/images/:imageId/replace')
+  async replaceGoldImage(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Req() req: FastifyRequest,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    const { url, sourceUrl } = await this.storeUploadedProductImage(id, req);
+    const { product, url: oldUrl } = await this.catalogAdminService.replaceGoldImage(
+      id,
+      imageId,
+      { url, source: 'upload', sourceUrl },
+      user.sub,
+    );
+    await this.deleteUploadedFile(oldUrl);
+    return product;
+  }
+
+  // stage an image for replacing, or clear it (optionally recording its source)
+  @Patch('products/:id/images/:imageId/flag')
+  async flagGoldImage(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Body(new ZodValidationPipe(flagGoldImageSchema)) body: TFlagGoldImageInput,
+  ) {
+    return this.catalogAdminService.flagGoldImage(id, imageId, body.replaceReason, body.sourceUrl);
+  }
+
+  @Get('image-flags')
+  async listCopyrightImages(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.listCopyrightImages(
+      Math.min(Math.max(Number(limit) || 20, 1), 100),
+      Math.max(Number(offset) || 0, 0),
+    );
+  }
+
+  /** Reads a multipart product photo (optional `sourceUrl` field sent
+   *  before the file), stores it as webp + thumb and copies it to R2. */
+  private async storeUploadedProductImage(goldProductId: string, req: FastifyRequest) {
     const file = await req.file();
     if (!file) {
       throw new BadRequestException('No file uploaded');
+    }
+    const sourceField = file.fields.sourceUrl;
+    const rawSource = sourceField && !Array.isArray(sourceField) && sourceField.type === 'field' ? String(sourceField.value) : '';
+    const parsedSource = rawSource ? goldImageSourceUrlSchema.safeParse(rawSource) : undefined;
+    if (parsedSource && !parsedSource.success) {
+      throw new BadRequestException(`Invalid source link: ${parsedSource.error.issues[0]?.message ?? 'not a URL'}`);
     }
     // raster only: a product photo is never a vector
     const buffer = await file.toBuffer();
@@ -180,16 +247,29 @@ export class CatalogAdminController {
     const stored = await saveResizedImage(
       buffer,
       PRODUCT_UPLOADS_DIR,
-      id,
+      goldProductId,
       PRODUCT_MAX_DIMENSION_PX,
       PRODUCT_THUMB_DIMENSION_PX,
     );
     await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
-    return this.catalogAdminService.addGoldImage(
-      id,
-      { url: `/uploads/products/${stored.filename}`, source: 'upload' },
-      user.sub,
-    );
+    return { url: `/uploads/products/${stored.filename}`, sourceUrl: parsedSource?.data };
+  }
+
+  /** An uploaded file goes with its last row (a URL added from elsewhere is
+   *  only forgotten). Reused photos share a URL, so a file another product
+   *  still shows stays. */
+  private async deleteUploadedFile(url: string): Promise<void> {
+    if (await this.catalogAdminService.isImageUrlInUse(url)) return;
+    const r2Base = (process.env.CLOUDFLARE_R2_PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
+    const local = url.startsWith('/uploads/products/');
+    const onR2 = r2Base !== '' && url.startsWith(`${r2Base}/products/`);
+    if (!local && !onR2) return;
+    const name = basename(url);
+    const files = [name, name.replace(/\.webp$/, `${THUMB_SUFFIX}.webp`)];
+    for (const f of files) {
+      await unlink(join(PRODUCT_UPLOADS_DIR, f)).catch(() => undefined);
+    }
+    await deleteFromR2('products', files);
   }
 
   @Post('products/:id/images/url')
@@ -214,6 +294,12 @@ export class CatalogAdminController {
       limit ? Number(limit) : undefined,
       offset ? Number(offset) : undefined,
     );
+  }
+
+  // To review > No photo: loose goods with no image, for the admin to upload
+  @Get('image-suggestions/missing')
+  async listMissingImages(@Query(new ZodValidationPipe(missingImagesQuerySchema)) query: TMissingImagesQuery) {
+    return this.catalogAdminService.listMissingImages(query);
   }
 
   @Post('image-suggestions/:id')
@@ -252,7 +338,12 @@ export class CatalogAdminController {
     const status = body.accept ? 'accepted' : 'rejected';
     await this.catalogAdminService.markImageSuggestion(id, status, user.sub);
     await unlink(localPath).catch(() => undefined);
-    return { id, status };
+    const decision: IImageSuggestionDecision = {
+      id,
+      status,
+      images: await this.catalogAdminService.goldImages(suggestion.goldProductId),
+    };
+    return decision;
   }
 
   @Patch('products/:id/images/order')
@@ -269,16 +360,7 @@ export class CatalogAdminController {
     @Param('imageId', ParseUUIDPipe) imageId: string,
   ) {
     const { product, url } = await this.catalogAdminService.deleteGoldImage(id, imageId);
-    // an uploaded file goes with its row (a URL added from elsewhere is
-    // only forgotten); the name is fingerprinted, so no other row shares it
-    if (url.startsWith('/uploads/products/')) {
-      const name = basename(url);
-      const files = [name, name.replace(/\.webp$/, `${THUMB_SUFFIX}.webp`)];
-      for (const f of files) {
-        await unlink(join(PRODUCT_UPLOADS_DIR, f)).catch(() => undefined);
-      }
-      await deleteFromR2('products', files);
-    }
+    await this.deleteUploadedFile(url);
     return product;
   }
 
@@ -345,6 +427,16 @@ export class CatalogAdminController {
     });
   }
 
+  @Get('brands/page')
+  async pageBrands(@Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
+    return this.catalogAdminService.pageBrands(query);
+  }
+
+  @Get('manufacturers/page')
+  async pageManufacturers(@Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
+    return this.catalogAdminService.pageManufacturers(query);
+  }
+
   @Get('brands/count')
   async countBrands(
     @Query('search') search?: string,
@@ -374,8 +466,12 @@ export class CatalogAdminController {
   }
 
   @Get('brands/:id/products')
-  async brandProducts(@Param('id') id: string) {
-    return this.catalogAdminService.getBrandProducts(id);
+  async brandProducts(@Param('id') id: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.getBrandProducts(
+      id,
+      Math.min(Math.max(Number(limit) || 20, 1), 100),
+      Math.max(Number(offset) || 0, 0),
+    );
   }
 
   @Post('brands/merge')
@@ -413,8 +509,12 @@ export class CatalogAdminController {
   }
 
   @Get('manufacturers/:id/brands')
-  async manufacturerBrands(@Param('id') id: string) {
-    return this.catalogAdminService.getManufacturerBrands(id);
+  async manufacturerBrands(@Param('id') id: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.getManufacturerBrands(
+      id,
+      Math.min(Math.max(Number(limit) || 20, 1), 100),
+      Math.max(Number(offset) || 0, 0),
+    );
   }
 
   @Post('brands')
@@ -469,7 +569,10 @@ export class CatalogAdminController {
     // relative path, not a full URL — the API doesn't know its own public
     // base URL reliably; apps/web prefixes this with NEXT_PUBLIC_API_URL
     // when rendering, same as every other API-served asset reference.
-    const updated = await this.catalogAdminService.updateBrandAsset(id, field, `/uploads/brands/${stored.filename}`);
+    // a logo in light ink on transparency gets a dark plate on the site
+    const logoOnDark = kind === 'logo' ? await logoFileNeedsDarkPlate(join(UPLOADS_DIR, stored.filename)) : undefined;
+    const updated = await this.catalogAdminService.updateBrandAsset(id, field, `/uploads/brands/${stored.filename}`, logoOnDark);
+    this.logoTones.invalidate();
     // the old version goes only once nothing points at it any more
     await deleteFromR2('brands', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));
     return updated;

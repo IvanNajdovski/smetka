@@ -10,6 +10,13 @@ export enum LandingHighlightKindEnum {
   MostChoice = 'most_choice',
   /** the chain's deepest promotions in a department (no ranking) */
   TopDiscount = 'top_discount',
+  /** products this chain sells for less than every other chain that day
+   *  (chains outside the hero only; no ranking) */
+  CheapestOn = 'cheapest_on',
+  /** products no other chain listed that day (chains outside the hero only) */
+  OnlyHere = 'only_here',
+  /** the chain's range in a department (chains outside the hero only) */
+  Range = 'range',
 }
 
 export interface ILandingHighlight {
@@ -19,7 +26,8 @@ export interface ILandingHighlight {
   departmentNameEn: string;
   /** cheapest/below_market: the price index (0.92 = 8% below the market);
    *  most_promos: promoted products; most_choice: products;
-   *  top_discount: the deepest discount shown, 0-100 */
+   *  top_discount: the deepest discount shown, 0-100;
+   *  cheapest_on / only_here / range: a product count */
   value: number;
   /** products the price index compared (cheapest/below_market only) */
   productsCompared?: number;
@@ -55,6 +63,8 @@ export interface ILandingBrandRef {
   name: string;
   nameEn?: string;
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
 }
 
 /** a chain's current flyer, archived by services/ingest's fetch_flyers.py */
@@ -75,12 +85,25 @@ export interface ILandingSlide {
     slug: string;
     name: string;
     logoUrl?: string;
+    /** light ink on transparency: show it on the dark logo plate */
+    logoOnDark?: boolean;
     imageUrl?: string;
     websiteUrl?: string;
   };
   highlights: ILandingHighlight[];
   /** the chain's current flyers, the main one first (Spar adds town catalogs) */
   flyers: IChainFlyer[];
+  /** the brands with the most products at this chain (with a logo), for the
+   *  slide's own ribbon */
+  brands?: ILandingBrandRef[];
+}
+
+/** the hero's quick part (GET /landing/hero/chains): the tabs, logos and
+ *  flyers and the all-brands ribbon, sent before the slower highlights */
+export interface ILandingHeroChains {
+  day?: string;
+  slides: Pick<ILandingSlide, 'chain' | 'flyers'>[];
+  brands: ILandingBrandRef[];
 }
 
 export interface ILandingHero {
@@ -97,6 +120,8 @@ export interface ILandingChainRef {
   slug: string;
   name: string;
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
 }
 
 /** one chain's price for a product that day (median across its stores) */
@@ -110,6 +135,10 @@ export interface ILandingOffer {
    *  promotion, listed at far fewer of the chain's stores than in the last 30
    *  days): shown last, never "cheapest" */
   unconfirmed?: { stores: number; stores30d: number };
+  /** second-class produce (the chain's "2 класа", "намалено", Zito's "Б"):
+   *  its own row beside the chain's regular price, shown last, never
+   *  "cheapest", outside the market average */
+  secondClass?: boolean;
 }
 
 /** a product priced at every chain that sells it that day: `chain` and the

@@ -1,5 +1,6 @@
 'use client';
 
+import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import Link from 'next/link';
 import { ArrowLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
@@ -13,6 +14,7 @@ import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery
 import { allergenLabel } from '@/components/indicators/diet-badges/diet-badges.helpers';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { NUTRITION_ROWS } from './product-page.constants';
 import type { IProductPageProps } from './product-page.types';
@@ -46,7 +48,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
   const name = data.nameEn ?? data.name;
   const brand = data.brand;
   const brandName = brand ? (brand.nameEn ?? brand.name) : undefined;
-  const best = data.offers.find((o) => !o.unconfirmed) ?? data.offers[0];
+  const best = data.offers.find((o) => !isAsideOffer(o)) ?? data.offers[0];
   const d = data.dietary;
   const hasLabel = Boolean(data.ingredients || d?.allergens || d?.allergenTraces || d?.additives || data.nutrition);
 
@@ -86,7 +88,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               >
                 {brand.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img src={resolveAssetUrl(brand.logoUrl)} alt="" className="size-6 rounded-sm bg-paper object-contain" />
+                  <img src={resolveAssetUrl(brand.logoUrl)} alt="" className={`size-6 rounded-sm object-contain p-px ${logoPlateClass(brand.logoOnDark)}`} />
                 ) : null}
                 {brandName}
               </Link>
@@ -103,7 +105,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                 <p className="pb-1 text-sm text-slate line-through">{formatDenars(best.regularPrice)}</p>
               ) : null}
               {best.discountPct ? (
-                <span className="mb-1 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{best.discountPct}%</span>
+                <span className="mb-1 rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{best.discountPct}%</span>
               ) : null}
               <p className="w-full text-sm text-slate">
                 Cheapest at <span className="font-medium text-ink-2">{best.chain.name}</span>
@@ -130,12 +132,12 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                     <h2 className={LABEL_CLASS}>Allergens</h2>
                     <ul className="flex flex-wrap gap-1.5">
                       {(d.allergens ?? []).map((a) => (
-                        <li key={a} className="rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                        <li key={a} className="rounded-chip bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
                           {allergenLabel(a)}
                         </li>
                       ))}
                       {(d.allergenTraces ?? []).map((a) => (
-                        <li key={`trace-${a}`} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-2">
+                        <li key={`trace-${a}`} className="rounded-chip border border-line px-2.5 py-0.5 text-xs text-ink-2">
                           May contain {allergenLabel(a).toLowerCase()}
                         </li>
                       ))}
@@ -150,7 +152,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                     <h2 className={LABEL_CLASS}>Additives and emulsifiers</h2>
                     <ul className="flex flex-wrap gap-1.5">
                       {d.additives.map((e) => (
-                        <li key={e} className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-ink-2">
+                        <li key={e} className="rounded-chip border border-line px-2.5 py-0.5 font-mono text-xs text-ink-2">
                           {e}
                         </li>
                       ))}
@@ -190,7 +192,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
           <div className={SECTION_CLASS}>
             <h2 className={LABEL_CLASS}>About the brand</h2>
             <div className="flex items-start gap-4">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-card border border-line bg-paper p-2">
+              <span className={`flex size-16 shrink-0 items-center justify-center rounded-card border border-line p-2 ${logoPlateClass(brand.logoOnDark)}`}>
                 {brand.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                   <img src={resolveAssetUrl(brand.logoUrl)} alt="" className="max-h-full max-w-full object-contain" />
@@ -223,39 +225,45 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
           </p>
           <ul className="mt-4 divide-y divide-line">
             {data.offers.map((o, i) => (
-              <li key={o.chain.id} className={`flex items-center gap-3 py-3 ${i === 0 && !o.unconfirmed ? 'text-teal' : ''}`}>
+              <li key={offerKey(o)} className={`flex items-center gap-3 py-3 ${i === 0 && !isAsideOffer(o) ? 'text-teal' : ''}`}>
                 <Link href={`/chains/${o.chain.slug}`} className="flex min-w-0 items-center gap-3 rounded-control hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
                   {o.chain.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                     <img
                       src={resolveAssetUrl(o.chain.logoUrl)}
                       alt=""
-                      className="size-8 shrink-0 rounded-control border border-line bg-surface object-contain p-0.5"
+                      className={`size-8 shrink-0 rounded-control border border-line object-contain p-0.5 ${logoPlateClass(o.chain.logoOnDark)}`}
                     />
                   ) : (
                     <span aria-hidden className="size-8 shrink-0" />
                   )}
                   <span className="flex min-w-0 flex-col">
-                    <span className={`truncate text-sm ${i === 0 && !o.unconfirmed ? 'font-semibold' : 'text-ink-2'}`}>{o.chain.name}</span>
+                    <span className={`truncate text-sm ${i === 0 && !isAsideOffer(o) ? 'font-semibold' : 'text-ink-2'}`}>{o.chain.name}</span>
                     {o.unconfirmed ? (
                       <span className="text-xs text-slate">
                         Only at {o.unconfirmed.stores} of the {o.unconfirmed.stores30d} stores that had it this month; not
                         counted as cheapest
                       </span>
                     ) : null}
+                    {o.secondClass ? (
+                      <span className="text-xs text-slate">
+                        <span className="rounded-chip border border-line px-1.5 py-px font-medium text-ink-2">2nd class</span> the
+                        chain&apos;s lower-grade produce; not counted as cheapest
+                      </span>
+                    ) : null}
                   </span>
                 </Link>
-                {i === 0 && !o.unconfirmed && data.offers.length > 1 ? (
-                  <span className="rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">Cheapest</span>
+                {i === 0 && !isAsideOffer(o) && data.offers.length > 1 ? (
+                  <span className="rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">Cheapest</span>
                 ) : null}
                 <span className="ml-auto flex shrink-0 items-baseline gap-2">
                   {o.discountPct ? (
-                    <span className="rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
+                    <span className="rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
                   ) : null}
                   {o.regularPrice ? <span className="text-xs text-slate line-through">{formatDenars(o.regularPrice)}</span> : null}
                   <span
                     className={`tabular-nums ${
-                      i === 0 && !o.unconfirmed ? 'text-lg font-semibold' : o.unconfirmed ? 'text-sm text-slate' : 'text-sm font-medium text-foreground'
+                      i === 0 && !isAsideOffer(o) ? 'text-lg font-semibold' : isAsideOffer(o) ? 'text-sm text-slate' : 'text-sm font-medium text-foreground'
                     }`}
                   >
                     {formatDenars(o.price)}

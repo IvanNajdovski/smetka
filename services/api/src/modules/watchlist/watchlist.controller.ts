@@ -1,4 +1,5 @@
-import { Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+
 
 import { landingProductsQuerySchema } from '@smetka/validation';
 import type { TLandingProductsQuery } from '@smetka/validation';
@@ -8,8 +9,11 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { LandingService } from '../landing/landing.service.js';
+import { LogoToneInterceptor } from '../../common/logo-tone/logo-tone.interceptor.js';
 import { WatchlistService } from './watchlist.service.js';
 
+// marks logos drawn for a dark plate (logoOnDark) in every response
+@UseInterceptors(LogoToneInterceptor)
 @Controller('watchlist')
 @UseGuards(JwtAuthGuard)
 export class WatchlistController {

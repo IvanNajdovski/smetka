@@ -46,9 +46,24 @@ def upsert_stores(conn, chain_id: str, stores: list[dict]) -> int:
             on conflict (chain_id, external_id) do update set
                 name = excluded.name,
                 address = excluded.address,
-                city = excluded.city,
-                lat = excluded.lat,
-                lng = excluded.lng
+                -- most chains publish no town (empty, or the label again):
+                -- keep a real one geocoding found instead
+                city = case when (coalesce(excluded.city, '') = '' or excluded.city = excluded.name
+                                  or excluded.city = coalesce(excluded.address, '')
+                                  or excluded.city !~ '[А-Яа-яЃЌЉЊЏЅЈѓќљњџѕј]')
+                             and coalesce(stores.city, '') <> '' and stores.city <> stores.name
+                             and stores.city <> coalesce(stores.address, '')
+                        then stores.city else excluded.city end,
+                -- a chain's feed rarely has coordinates: keep the ones
+                -- geocode_stores.py found instead of wiping them every day
+                lat = coalesce(excluded.lat, stores.lat),
+                lng = coalesce(excluded.lng, stores.lng),
+                geocode_confidence = case when excluded.lat is null
+                    then stores.geocode_confidence end,
+                geocode_source = case when excluded.lat is null
+                    then stores.geocode_source else 'feed' end,
+                google_place_id = case when excluded.lat is null
+                    then stores.google_place_id end
             """,
             (
                 chain_id,

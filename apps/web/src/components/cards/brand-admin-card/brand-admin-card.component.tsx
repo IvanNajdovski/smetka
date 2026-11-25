@@ -13,8 +13,10 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
 import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
+import { Pagination } from '@/components/navigation/pagination/pagination.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IBrandAdminCardProps } from './brand-admin-card.types';
 
@@ -115,17 +117,17 @@ const AssetPicker = ({
 // "Show N more" grows the cap in place rather than reaching for a
 // virtualized-list library — this is an admin utility glanced at
 // occasionally, not a perf-critical view.
-const PRODUCTS_PAGE_SIZE = 50;
+const PRODUCTS_PAGE_SIZE = 20;
 
 export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminCardProps) => {
   const [websiteUrl, setWebsiteUrl] = useState(brand.websiteUrl ?? '');
   const [showProducts, setShowProducts] = useState(false);
-  const [productsShown, setProductsShown] = useState(PRODUCTS_PAGE_SIZE);
+  const [productsPage, setProductsPage] = useState(0);
 
   const updateMutation = useUpdateBrandMutation();
   const uploadLogoMutation = useUploadBrandLogoMutation();
   const uploadImageMutation = useUploadBrandImageMutation();
-  const productsQuery = useBrandProductsQuery(brand.id, showProducts);
+  const productsQuery = useBrandProductsQuery(brand.id, productsPage, PRODUCTS_PAGE_SIZE, showProducts);
 
   const error = updateMutation.error ?? uploadLogoMutation.error ?? uploadImageMutation.error;
   const isDirty = websiteUrl !== (brand.websiteUrl ?? '');
@@ -154,7 +156,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
           className="mt-5 shrink-0 accent-teal"
           aria-label={`Select ${brand.canonicalName} for merge`}
         />
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-background">
+        <div className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line ${logoPlateClass(brand.logoOnDark)}`}>
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
             <img src={resolveThumbUrl(brand.logoUrl)} alt={brand.canonicalName} className="h-full w-full object-contain" />
@@ -176,7 +178,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
               </span>
             ) : null}
             {missing.length > 0 ? (
-              <span className="rounded-full bg-amber-soft px-2 py-0.5 text-[11px] text-foreground">no {missing.join(', ')}</span>
+              <span className="rounded-chip bg-amber-soft px-2 py-0.5 text-[11px] text-foreground">no {missing.join(', ')}</span>
             ) : null}
             {brand.logoSourceUrl ? (
               <a
@@ -246,7 +248,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
           type="button"
           onClick={() => {
             setShowProducts((v) => !v);
-            setProductsShown(PRODUCTS_PAGE_SIZE);
+            setProductsPage(0);
           }}
           className="text-xs text-teal hover:underline"
         >
@@ -254,12 +256,12 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
         </button>
 
         {showProducts ? (
-          <div className="mt-2 max-h-64 overflow-y-auto">
+          <div className="mt-2">
             <ul className="space-y-1">
               {productsQuery.isLoading ? (
                 <li className="text-xs text-slate">Loading…</li>
-              ) : productsQuery.data && productsQuery.data.length > 0 ? (
-                productsQuery.data.slice(0, productsShown).map((product) => (
+              ) : productsQuery.data && productsQuery.data.items.length > 0 ? (
+                productsQuery.data.items.map((product) => (
                   <li key={product.id} className="text-xs text-slate">
                     <span className="font-mono uppercase text-ink-2">{product.chainSlug}</span>
                     <span className="ml-1.5 text-foreground">{product.canonicalName}</span>
@@ -271,14 +273,15 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
                 <li className="text-xs text-slate">No products linked to this brand.</li>
               )}
             </ul>
-            {productsQuery.data && productsQuery.data.length > productsShown ? (
-              <button
-                type="button"
-                onClick={() => setProductsShown((n) => n + PRODUCTS_PAGE_SIZE)}
-                className="mt-1.5 text-xs text-teal hover:underline"
-              >
-                Show {Math.min(PRODUCTS_PAGE_SIZE, productsQuery.data.length - productsShown)} more
-              </button>
+            {productsQuery.data?.total ? (
+              <div className="mt-2">
+                <Pagination
+                  page={productsPage}
+                  pageSize={PRODUCTS_PAGE_SIZE}
+                  total={productsQuery.data.total}
+                  onChange={setProductsPage}
+                />
+              </div>
             ) : null}
           </div>
         ) : null}

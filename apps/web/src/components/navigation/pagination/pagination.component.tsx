@@ -6,11 +6,12 @@ import type { IPaginationProps } from './pagination.types';
 const BUTTON_CLASS =
   'min-w-8 rounded-md border px-2 py-1 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 
-// "Showing 31–60 of 412" with Previous / numbered pages / Next. Renders
-// nothing when everything fits on one page.
+// "Showing 31–60 of 412" with Previous / numbered pages / Next. Shown
+// whenever there is a row, so the count is always visible; renders nothing
+// for an empty list.
 export const Pagination = ({ page, pageSize, total, onChange }: IPaginationProps) => {
-  const pageCount = Math.ceil(total / pageSize);
-  if (pageCount <= 1) return null;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  if (total <= 0) return null;
 
   const from = page * pageSize + 1;
   const to = Math.min(total, (page + 1) * pageSize);

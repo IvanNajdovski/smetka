@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+import { LogoToneModule } from './common/logo-tone/logo-tone.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogAdminModule } from './modules/catalog-admin/catalog-admin.module.js';
 import { CategoryReviewModule } from './modules/category-review/category-review.module.js';
@@ -8,24 +9,27 @@ import { QualityReviewModule } from './modules/quality-review/quality-review.mod
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
 import { PipelineRunsAdminModule } from './modules/pipeline-runs-admin/pipeline-runs-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
-import { IngestSchedulerModule } from './modules/ingest-scheduler/ingest-scheduler.module.js';
 import { MergeReviewModule } from './modules/merge-review/merge-review.module.js';
 import { ReviewQueueModule } from './modules/review-queue/review-queue.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 import { LandingModule } from './modules/landing/landing.module.js';
+import { SilverAdminModule } from './modules/silver-admin/silver-admin.module.js';
+import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    LogoToneModule,
     HealthModule,
     AuthModule,
-    IngestSchedulerModule,
     ReceiptsModule,
     WatchlistModule,
     LandingModule,
     MergeReviewModule,
     CatalogAdminModule,
+    SilverAdminModule,
+    GoldAdminModule,
     CategoryReviewModule,
     QualityReviewModule,
     ReviewQueueModule,

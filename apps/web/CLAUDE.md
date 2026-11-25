@@ -4,7 +4,8 @@
 
 Next.js (App Router): the marketing page (`src/app/page.tsx`), login and
 sign-up against `services/api`'s auth module, and the `/admin` pages
-(to review, catalog, brands, manufacturers, chains, quality review). Tailwind v4 with
+(to review, runs, and the data sections: manufacturers, chains, brands,
+silver, gold). Tailwind v4 with
 CSS-first config in `src/app/globals.css`; colors only through the tokens in
 `.claude/rules/theming.md`. Component layout and hook order:
 `.claude/rules/ui-components.md`. Both follow the sibling preprop project's
@@ -14,8 +15,8 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
 
 - **Inputs**: `components/inputs/{base-input,form-field,form-banner,...}` —
   `Base*` wraps one `@headlessui/react` primitive, `Form*` adds label and
-  error; forms only use `Form*`. `category-select` is a known one-off native
-  `<select>`; the next select/combobox should be a real `Base*`/`Form*` pair.
+  error; forms only use `Form*`. Selects are `base-select`/`form-select`
+  (Headless UI `Select`); `brand-select` is a form's brand field.
   `category-picker` (the review cards' searchable subcategory pick, filtered
   client-side over the tree in both languages) and `brand-picker` build on
   `base-combobox`.
@@ -26,9 +27,13 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   on the compare list with `followed`, from `GET /watchlist/products`; logged
   out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
   `admin-shell` (`wide` for side-by-side panels).
-- **Home page**: `chain-hero` (Embla, one slide per chain; each highlight row
-  is its own Embla row of `product-card`s, with "View all" under the claim;
-  `brand-ribbon` under the headline: the hero's `brands`, top 30 by products)
+- **Home page**: `chain-hero` (Embla, one slide per chain, loaded in two
+  steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
+  `GET /landing/hero` then fills two highlight rows, skeletons until then;
+  each highlight row is its own Embla row of `product-card`s, with "View
+  all" under the claim; under them the chain's own brands on an `inline`
+  `brand-ribbon`), `layouts/brands-section` at the bottom (all brands, top 30
+  by products, on the tilted `band` ribbon)
   and `deals-section` (the deals, 12 a page with "Load more" from
   `GET /landing/deals/page`, then `lists/compare-product-list`: every
   other product in the filter with each chain's price, a name search and
@@ -73,7 +78,10 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   the Open Food Facts credit when the API sends `dataCredit`; then the brand
   and maker; then every chain's price, cheapest first; an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
-  "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"). A card's photos and
+  "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
+  `secondClass` offer is treated the same way with a "2nd class" chip, and
+  a chain can then have two rows, so offer rows key on `offerKey()`;
+  `isAsideOffer()` in `utils/helpers/offer.helpers.ts` covers both). A card's photos and
   name open the product page and its brand line the brand page; the
   ribbons' logos link to brand pages. Diet badges show only known facts: an
   unknown flag shows nothing, never "no".
@@ -109,6 +117,42 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   `components/providers` wires `QueryClientProvider` + `AuthProvider`.
 - Uploaded brand/chain images come back as either a full URL or a relative
   `/uploads/...` path; render them through `resolveAssetUrl()`.
+
+## Admin data sections
+
+Manufacturers, Chains, Brands, Silver and Gold are each a list component
+(`lists/<x>-admin-list`) on `layouts/admin-data-list`: a heading with the count, a search box, quick
+filter chips with counts, the rows, and `navigation/pagination`. The search
+matches any name in either script. `hooks/use-admin-list-params` keeps the
+search (`q`), filters (`f`), page and extras (`chain`) in the URL, so
+pages using it render inside `<Suspense>` (`useSearchParams`). The data
+comes from `api/queries/admin/admin-data.queries.ts`; every key starts
+`['admin-data']`, and the older admin mutations (images, merges, brand and
+chain edits) invalidate it too.
+- `/admin/silver/[id]` and `/admin/gold/[id]` edit a row with
+  `forms/product-edit-form`, which sends only the changed fields (`listing`
+  adds packaging, barcode and chain code).
+- Brands and Gold tick rows across pages and merge them on
+  `layouts/merge-bar` (pick the one to keep, confirm).
+- Gold's page also has `lists/gold-image-list` (removing an image asks
+  twice), `lists/gold-member-list` (tick listings, Split them off into one
+  new product), `lists/gold-link-search` (link
+  a listing after the API's link-check) and `lists/gold-merge-search`
+  (similar products or a search, merged into this one).
+- **Every list pages through the API** (`navigation/pagination`, fed the
+  API's `total`): the data sections, To review's queues, Runs and an
+  expanded run's items, a brand card's products and a maker card's brands.
+  Never fetch a whole list and slice it. The pager shows whenever a list has
+  rows; `hooks/use-page-clamp` steps back when settling empties the last page.
+- Gold list rows show every image (`lists/gold-row-images`, from the list
+  row's `gallery`, aggregated in SQL for the page's rows only). A thumbnail
+  opens `image-preview-modal` with Remove (asks once more); the separate
+  `buttons/image-upload-button` "+" takes clicked or dropped files
+  (appended; the first stays primary).
+- To review groups its queues as Gold, Silver, Brands, Manufacturers,
+  Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
+  (not on the site yet). `/admin/catalog` redirects to Gold and
+  `/admin/review` (the old Quality review) to To review.
 
 ## Gotchas
 

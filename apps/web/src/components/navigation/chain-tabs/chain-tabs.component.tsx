@@ -4,17 +4,47 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
-import { SCROLL_EDGE_PX, SCROLL_STEP_SHARE } from './chain-tabs.constants';
-import type { IChainTabsProps } from './chain-tabs.types';
+import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
-const ARROW_CLASS =
-  'absolute top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
+import { ARROW_CLASS, SCROLL_EDGE_PX, SCROLL_STEP_SHARE, TILE_CLASS } from './chain-tabs.constants';
+import type { IChainTab, IChainTabsProgress, IChainTabsProps } from './chain-tabs.types';
 
-// the hero's chain names, the active one marked with a dot; arrow keys move
-// between tabs (WAI-ARIA tabs pattern, roving tabindex). When the names
-// don't fit, they scroll sideways with an arrow button at each end that has
-// more, and the selected tab (autoplay moves it) is kept in view.
-export const ChainTabs = ({ tabs, selectedIndex, onSelect }: IChainTabsProps) => {
+// the chain's logo on its plate (light, or dark for a light-ink logo), or its name
+const TileFace = ({ tab }: { tab: IChainTab }) =>
+  tab.logoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+    <img src={resolveAssetUrl(tab.logoUrl)} alt="" draggable={false} className="max-h-full max-w-full object-contain" />
+  ) : (
+    <span className="truncate text-xs font-semibold text-ink">{tab.label}</span>
+  );
+
+// the autoplay countdown: a teal bar along the tile's bottom edge that fills
+// until the carousel moves on, and holds while it's paused (hover, focus)
+const ProgressBar = ({ progress }: { progress?: IChainTabsProgress }) => {
+  if (!progress) return <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-teal" />;
+  const from = Math.min(1, Math.max(0, 1 - progress.remainingMs / progress.intervalMs));
+  return (
+    <span
+      key={progress.key}
+      aria-hidden
+      className="absolute inset-x-0 bottom-0 h-1 origin-left bg-teal"
+      style={{
+        transform: `scaleX(${from})`,
+        animation: `tab-progress ${progress.remainingMs}ms linear forwards`,
+        animationPlayState: progress.running ? 'running' : 'paused',
+        ['--tab-progress-from' as string]: String(from),
+      }}
+    />
+  );
+};
+
+// the hero's chain picker, under the slider: every chain as a logo tile
+// (greyed until picked; the picked one carries the autoplay countdown) on a
+// row that scrolls sideways, with an arrow at each end (disabled at that
+// end) and the picked tile kept in view. The tiles are WAI-ARIA tabs with
+// arrow keys (roving tabindex).
+export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTabsProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -51,35 +81,29 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect }: IChainTabsProps) =>
     return () => observer.disconnect();
   }, [tabs.length]);
 
-  // scroll the tab row only (scrollIntoView could scroll the page too)
+  // scroll the tile row only (scrollIntoView could scroll the page too)
   useEffect(() => {
     const list = listRef.current;
     const button = buttonRefs.current[selectedIndex];
     if (!list || !button) return;
     const start = button.offsetLeft - list.offsetLeft;
     const end = start + button.offsetWidth;
-    if (start < list.scrollLeft) list.scrollTo({ left: start - 16, behavior: 'smooth' });
-    else if (end > list.scrollLeft + list.clientWidth)
-      list.scrollTo({ left: end - list.clientWidth + 16, behavior: 'smooth' });
+    if (start < list.scrollLeft) list.scrollTo({ left: start - 8, behavior: 'smooth' });
+    else if (end > list.scrollLeft + list.clientWidth) list.scrollTo({ left: end - list.clientWidth + 8, behavior: 'smooth' });
   }, [selectedIndex]);
 
   return (
-    <div className="relative">
-      {canScroll.left ? (
-        <>
-          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-16 bg-linear-to-r from-background to-transparent" />
-          <button type="button" aria-label="Scroll chains left" onClick={() => scrollBy(-1)} className={`${ARROW_CLASS} left-0`}>
-            <ChevronLeftIcon aria-hidden className="size-5" />
-          </button>
-        </>
-      ) : null}
+    <div className="flex items-center gap-2 sm:gap-3">
+      <button type="button" aria-label="Scroll chains left" onClick={() => scrollBy(-1)} disabled={!canScroll.left} className={ARROW_CLASS}>
+        <ChevronLeftIcon aria-hidden className="size-5" />
+      </button>
       <div
         ref={listRef}
         role="tablist"
         aria-label="Chains"
         onKeyDown={handleKeyDown}
         onScroll={updateArrows}
-        className="relative -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:gap-8 sm:px-0 lg:gap-11 [&::-webkit-scrollbar]:hidden"
+        className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab, index) => {
           const selected = index === selectedIndex;
@@ -94,26 +118,25 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect }: IChainTabsProps) =>
               id={`${tab.panelId}-tab`}
               aria-selected={selected}
               aria-controls={tab.panelId}
+              aria-label={tab.label}
+              title={tab.label}
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(index)}
-              className={`flex shrink-0 items-center py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:text-base ${
-                selected ? 'text-foreground' : 'text-slate hover:text-ink-2'
+              className={`${TILE_CLASS} ${logoPlateClass(tab.logoOnDark)} ${
+                selected
+                  ? 'border-foreground shadow-lg shadow-ink/10'
+                  : 'border-line opacity-75 grayscale-[60%] hover:opacity-100 hover:grayscale-0'
               }`}
             >
-              {selected ? <span className="mr-2 block h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden /> : null}
-              {tab.label}
+              <TileFace tab={tab} />
+              {selected ? <ProgressBar progress={progress} /> : null}
             </button>
           );
         })}
       </div>
-      {canScroll.right ? (
-        <>
-          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-[1] w-16 bg-linear-to-l from-background to-transparent" />
-          <button type="button" aria-label="Scroll chains right" onClick={() => scrollBy(1)} className={`${ARROW_CLASS} right-0`}>
-            <ChevronRightIcon aria-hidden className="size-5" />
-          </button>
-        </>
-      ) : null}
+      <button type="button" aria-label="Scroll chains right" onClick={() => scrollBy(1)} disabled={!canScroll.right} className={ARROW_CLASS}>
+        <ChevronRightIcon aria-hidden className="size-5" />
+      </button>
     </div>
   );
 };

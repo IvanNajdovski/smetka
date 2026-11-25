@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
 import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IBrandPageProps } from './brand-page.types';
 
@@ -43,7 +44,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
             <header className="mt-4 rounded-card border border-line bg-surface p-5 sm:p-6">
               <div className="flex flex-col gap-6 md:flex-row">
                 <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start">
-                  <span className="flex size-24 shrink-0 items-center justify-center rounded-card border border-line bg-paper p-3">
+                  <span className={`flex size-24 shrink-0 items-center justify-center rounded-card border border-line p-3 ${logoPlateClass(brand.logoOnDark)}`}>
                     {brand.logoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                       <img src={resolveAssetUrl(brand.logoUrl)} alt={`${name} logo`} className="max-h-full max-w-full object-contain" />
@@ -57,7 +58,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
                     {brand.nameEn && brand.nameEn !== brand.name ? <p className="text-sm text-slate">{brand.name}</p> : null}
                     {brand.privateLabelChain ? (
-                      <p className="mt-2 inline-flex rounded-full bg-teal-soft px-2.5 py-0.5 text-xs font-medium text-teal">
+                      <p className="mt-2 inline-flex rounded-chip bg-teal-soft px-2.5 py-0.5 text-xs font-medium text-teal">
                         {brand.privateLabelChain.name}&apos;s own brand
                       </p>
                     ) : null}

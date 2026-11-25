@@ -6,16 +6,16 @@ export const ADMIN_NAV_GROUPS: IAdminNavGroup[] = [
     label: 'Review',
     items: [
       { href: '/admin/to-review', label: 'To review' },
-      { href: '/admin/review', label: 'Quality review' },
     ],
   },
   {
     label: 'Data',
     items: [
-      { href: '/admin/catalog', label: 'Catalog' },
-      { href: '/admin/brands', label: 'Brands' },
       { href: '/admin/manufacturers', label: 'Manufacturers' },
       { href: '/admin/chains', label: 'Chains' },
+      { href: '/admin/brands', label: 'Brands' },
+      { href: '/admin/silver', label: 'Silver' },
+      { href: '/admin/gold', label: 'Gold' },
     ],
   },
   {

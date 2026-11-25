@@ -1,3 +1,4 @@
+import { BrandsSection } from "@/components/layouts/brands-section/brands-section.component";
 import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
 import { DealsSection } from "@/components/layouts/deals-section/deals-section.component";
 import { Header } from "@/components/layouts/header/header.component";
@@ -39,7 +40,7 @@ export default function LandingPage() {
           <div className="flex items-center justify-center gap-4">
             <a
               href="mailto:contact@smetka.mk?subject=Notify%20me%20when%20Сметка%20launches"
-              className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors hover:bg-ink-hover"
+              className="rounded-chip bg-ink px-6 py-3 text-sm font-medium text-paper transition-colors hover:bg-ink-hover"
             >
               Notify me at launch
             </a>
@@ -59,6 +60,8 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+
+        <BrandsSection />
 
         <footer className="mx-auto max-w-5xl px-6 pb-12 text-center text-xs text-slate">
           Receipt images never leave your device. No purchases sold, ever.

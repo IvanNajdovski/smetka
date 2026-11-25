@@ -15,7 +15,25 @@ export const HIGHLIGHT_DEPARTMENTS_EN = [
   'Personal Care & Cosmetics',
 ] as const;
 
-export const HIGHLIGHTS_PER_SLIDE = 3;
+export const HIGHLIGHTS_PER_SLIDE = 2;
+
+/** departments only the counting facts (cheapest_on, only_here, range) may
+ *  name, for chains outside the hero whose range is mostly there (Amaro's
+ *  drinks and tobacco, Viola's pharmacy shelf); not deal filters */
+export const COUNT_FACT_DEPARTMENTS_EN = ['Alcoholic Beverages', 'Tobacco Products', 'Health'] as const;
+/** a cheapest_on / only_here fact needs at least this many products */
+export const MIN_PRODUCTS_FOR_COUNT_FACT = 5;
+/** a range fact needs at least this many products in the department */
+export const MIN_PRODUCTS_FOR_RANGE = 20;
+
+/** a price row is second-class produce: a flagged listing (raw_products.second_class,
+ *  migration 0072) on a Fruit & Vegetables gold product. Needs `r` (raw_products) and
+ *  `l` (silver_products_gold_product) in scope. Such a row gets its own labelled offer,
+ *  never "cheapest", outside the market median, and stays out of deals and the hero. */
+export const SECOND_CLASS_OFFER_SQL = `(r.second_class and exists (
+  select 1 from gold_products sc_g join categories sc_c on sc_c.id = sc_g.category_id
+  join categories sc_d on sc_d.id = coalesce(sc_c.parent_id, sc_c.id)
+  where sc_g.id = l.gold_product_id and sc_d.name_en = 'Fruit & Vegetables'))`;
 /** products sent per highlight; the web shows 4 and "View more" opens the rest */
 export const PRODUCTS_PER_HIGHLIGHT = 12;
 /** an index at or under this is "below the market" */
@@ -35,6 +53,8 @@ export const MIN_DEALS_FOR_FILTER = 4;
 /** chains priced on a deal card (every chain selling it, in practice); the
  *  card shows 3 and expands to the rest */
 export const OFFERS_PER_DEAL = 20;
-/** brands on the hero's logo ribbon */
+/** brands on the all-brands ribbon (bottom of the home page) */
 export const HERO_BRANDS = 30;
+/** brands on a chain's own ribbon, in its hero slide */
+export const CHAIN_BRANDS = 20;
 export const HERO_CACHE_MS = 10 * 60 * 1000;

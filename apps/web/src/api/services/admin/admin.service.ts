@@ -1,5 +1,4 @@
 import type {
-  GoldReviewModeEnum,
   QualityReviewLayerEnum,
   QualityReviewVerdictEnum,
   SilverReviewModeEnum,
@@ -10,6 +9,8 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
+  TFlagGoldImageInput,
+  TMissingImagesQueryInput,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
@@ -46,7 +47,8 @@ export const listCatalogProducts = (params: {
 export const searchUnmatched = (params: { chainId?: string; search?: string; limit?: number }) =>
   apiClient.searchUnmatched(params);
 
-export const uploadGoldImage = (productId: string, file: File) => apiClient.uploadGoldImage(productId, file);
+export const uploadGoldImage = (productId: string, file: File, sourceUrl?: string) =>
+  apiClient.uploadGoldImage(productId, file, sourceUrl);
 
 export const addGoldImageUrl = (productId: string, body: TAddGoldImageInput) =>
   apiClient.addGoldImageUrl(productId, body);
@@ -94,7 +96,8 @@ export const uploadBrandLogo = (brandId: string, file: File) => apiClient.upload
 
 export const uploadBrandImage = (brandId: string, file: File) => apiClient.uploadBrandImage(brandId, file);
 
-export const getBrandProducts = (brandId: string) => apiClient.getBrandProducts(brandId);
+export const getBrandProducts = (brandId: string, limit?: number, offset?: number) =>
+  apiClient.getBrandProducts(brandId, limit, offset);
 
 export const mergeBrands = (keeperBrandId: string, memberBrandIds: string[]) =>
   apiClient.mergeBrands(keeperBrandId, memberBrandIds);
@@ -109,7 +112,8 @@ export const createManufacturer = (body: TCreateManufacturerInput) => apiClient.
 export const updateManufacturer = (manufacturerId: string, body: TUpdateManufacturerInput) =>
   apiClient.updateManufacturer(manufacturerId, body);
 
-export const getManufacturerBrands = (manufacturerId: string) => apiClient.getManufacturerBrands(manufacturerId);
+export const getManufacturerBrands = (manufacturerId: string, limit?: number, offset?: number) =>
+  apiClient.getManufacturerBrands(manufacturerId, limit, offset);
 
 export const resolveBrand = (productId: string, body: TResolveBrandInput) => apiClient.resolveBrand(productId, body);
 
@@ -123,13 +127,8 @@ export const uploadChainLogo = (chainId: string, file: File) => apiClient.upload
 
 export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);
 
-export const sampleGoldForReview = (mode: GoldReviewModeEnum, chain?: string) =>
-  apiClient.sampleGoldForReview(mode, chain);
-
-export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string) =>
-  apiClient.sampleSilverForReview(mode, chain);
-
-export const getReviewCounts = () => apiClient.getReviewCounts();
+export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string, limit?: number, offset?: number) =>
+  apiClient.sampleSilverForReview(mode, chain, limit, offset);
 
 export const markReviewed = (
   layer: QualityReviewLayerEnum,
@@ -171,6 +170,12 @@ export const resolveListingCheck = (silverProductId: string, body: TResolveListi
 export const listHeldGold = (limit?: number, offset?: number) => apiClient.listHeldGold(limit, offset);
 
 export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
+export const listCopyrightImages = (limit?: number, offset?: number) => apiClient.listCopyrightImages(limit, offset);
+export const replaceGoldImage = (productId: string, imageId: string, file: File, sourceUrl?: string) =>
+  apiClient.replaceGoldImage(productId, imageId, file, sourceUrl);
+export const flagGoldImage = (productId: string, imageId: string, body: TFlagGoldImageInput) =>
+  apiClient.flagGoldImage(productId, imageId, body);
+export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.listMissingImages(query);
 
 export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
   apiClient.decideImageSuggestion(id, body);

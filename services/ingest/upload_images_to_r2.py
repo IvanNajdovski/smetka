@@ -139,7 +139,8 @@ def rewrite_urls(conn, base: str, uploaded: set[str], product_keys: dict[str, st
                 new = f"{base}/{key}"
                 replace_gold_image_url(cur, str(row_id), new)
                 changes.append({"table": "gold_product_images", "id": str(row_id), "column": "url", "old": old, "new": new})
-        cur.execute("select id, url from gold_product_images")
+        # generic_images.py's shared photos already sit on R2 under generic/
+        cur.execute("select id, url from gold_product_images where source <> 'generic'")
         for row_id, old in cur.fetchall():
             key = product_keys.get(str(row_id))
             if not key or key not in uploaded or key.replace(".webp", "-thumb.webp") not in uploaded:

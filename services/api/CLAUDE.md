@@ -27,7 +27,7 @@ pnpm db:studio
 `.env` (copy `.env.example`) needs `DATABASE_URL`, `JWT_SECRET`,
 `JWT_EXPIRATION`; `ConfigService.getOrThrow` fails fast if one is missing,
 on purpose. `INGEST_SCHEDULER_ENABLED`, `INGEST_RS_ENABLED`, `INGEST_DIR`, `INGEST_LOGS_DIR`,
-`INGEST_UV_BIN` are optional (ingest scheduler). The `db:*` scripts use `node --env-file-if-exists=.env`
+`INGEST_UV_BIN` are optional (ingest scheduler, read by the worker). The `db:*` scripts use `node --env-file-if-exists=.env`
 rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 
 ## Conventions and gotchas
@@ -123,6 +123,13 @@ the data gets there is `services/ingest/CLAUDE.md`.
 
 All admin controllers are guarded by `@UseGuards(JwtAuthGuard, AdminGuard)`.
 `role` is put in the JWT at login, so a role change needs a fresh login.
+
+**Every admin list is paged in SQL** (user rule): `limit`/`offset` in, `{ items, total }`
+out (`IPage`, or `IAdminPage` for the data sections). `total` comes from
+`count(*) over ()` in the page query (or a count beside a builder query);
+`common/utils/page.utils.ts` `pageTotal()` asks the first page for it when a
+page past the end comes back empty. Never return a whole list for the web to
+slice. Exceptions: typeahead pickers (top 10-20) and the gold detail's members.
 
 ### Auth (`auth`)
 
@@ -248,11 +255,54 @@ is same-category gold products. Raw `sql` is used where the builder can't
 express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
 promo matching, push notifications.
 
+### Admin data lists (`silver-admin`, `gold-admin`, plus pages on catalog-admin and chains-admin)
+
+The admin's five data sections share one contract: `search`, `filter` (quick
+filter keys, comma list), `limit` (default 50, max 200), `offset`; the reply
+is `{ items, total, filterCounts }` (`IAdminPage`), where `filterCounts` is
+how many rows each quick filter would leave under the same search and filters.
+Routes: `GET /admin/catalog/manufacturers/page`, `/admin/chains/page`,
+`/admin/catalog/brands/page`, `/admin/silver` (+ `chainId`), `/admin/gold`.
+The older array endpoints stay for the pickers.
+- **Search** goes through `common/search/admin-search.helpers.ts`
+  `nameSearch()`. Every typed word must appear in one of the row's names,
+  either as typed or in the other script (`mk-translit.helpers.ts`). Brands
+  also match their aliases, and every entity matches its `*_translations`
+  in any locale. A term of 6-14 digits also matches barcodes and chain codes
+  exactly. Quick-filter SQL lives in each module's constants.
+- **Silver**: `GET/PATCH /admin/silver/:id`. The PATCH covers names, brand
+  (`null` sets `unbranded`), category (a subcategory, or the department
+  itself for out-of-scope departments), variant, packaging, size fields,
+  sale type, barcode and chain code. Changing a name clears its review flag;
+  changing the size clears `bonus_value`; a clashing chain code returns 400.
+  The detail lists each store's latest price span.
+- **Gold**: `GET/PATCH /admin/gold/:id` (the same fields minus the
+  listing-only ones; status is never set here). `GET /admin/gold/:id/link-check/:silverId`
+  warns on a size or brand-family difference. `POST /admin/gold/:id/members {silverProductId}`
+  links, `DELETE /admin/gold/:id/members/:silverId` unlinks one and
+  `POST /admin/gold/:id/split {silverProductIds}` moves several together to
+  one new product. They go through `common/gold-links/gold-links.helpers.ts`,
+  as do the Listings tab's split and `catalog-admin`'s member remove and gold
+  merge (`mergeGold`: listings, barcodes, images, image suggestions, diet
+  facts, users' stats and receipt lines move to the keeper):
+  - every link is `manual`;
+  - an unlink records the rejected pair;
+  - brand and category are recomputed on both products;
+  - the only listing can't be unlinked, or moved by a link (merge instead).
+
+  Every section has an `unreleased` filter (To review's New tabs): silver
+  with its check pending or flagged; brands, makers and chains on no
+  released gold product.
+
+  The "copyright conflict" filter covers images staged for replacing and
+  images from `BLOCKED_IMAGE_HOSTS`. "Chain photo" covers KAM and Ramstore
+  shop photos. Images keep their `catalog-admin` endpoints.
+
 ### Catalog admin (`catalog-admin`, `/admin/catalog`)
 
 Gold-layer catalog surgery for `apps/web`'s admin pages:
 - Categories tree with counts; gold products by category/subcategories,
-  search (tries the other script too, `mk-translit.helpers.ts`) and size;
+  search (tries the other script too, `common/search/mk-translit.helpers.ts`) and size;
   remove a member into its own gold product, attach an unmatched silver row,
   merge gold products, change category, category suggestions and similar
   products (GiST trigram KNN).
@@ -293,22 +343,44 @@ tells them apart.
 - **Gold product images** (`gold_product_images`, several per product, in
   `position` order): `POST /admin/catalog/products/:id/images` (multipart,
   raster only, 1600/320 px into `data/uploads/products/<gold id>-<hash>.webp`,
-  R2 folder `products/`), `POST .../images/url` (`{url, primary?}`, stored as
+  R2 folder `products/`; an optional `sourceUrl` form field, sent before the
+  file since `req.file()` only sees fields ahead of it, is stored as
+  `source_url`: the page the photo came from, for credit or replacing it
+  later), `POST .../images/url` (`{url, sourceUrl?, primary?}`, stored as
   given), `PATCH .../images/order` (`{imageIds}`: every image once),
-  `DELETE .../images/:imageId` (an uploaded file goes with it). Each returns
+  `DELETE .../images/:imageId` (an uploaded file goes with it, locally and
+  on R2, unless another row still uses the URL: reused photos share one),
+  `POST .../images/:imageId/replace` (multipart like the upload: the new
+  file takes the old one's position, the old file is deleted the same way),
+  `PATCH .../images/:imageId/flag` (`{replaceReason: string|null,
+  sourceUrl?}`: `replace_reason`, migration 0068, stages an image for To
+  review > Copyright, `GET /admin/catalog/image-flags`; null clears it). Each returns
   the hydrated product, which carries `images`. `gold_products.image_url`
   is always the first image's URL (null when none): every write re-syncs
   it, here and in `services/ingest/gold_images.py`; never write it alone.
 
+- **Logo plates** (`logo_on_dark` on brands, chains and manufacturers,
+  migration 0069): a logo in light ink on transparency (Nescafé, Stokomak)
+  is drawn on a dark plate, every other one on a light plate.
+  `common/storage/logo-tone.helpers.ts` measures it on each logo upload
+  (brand and chain; manufacturers have no upload yet, set by hand). No
+  query selects the column: `LogoToneInterceptor` (on the landing,
+  watchlist, catalog-admin and chains-admin controllers) adds
+  `logoOnDark: true` to any response object whose `logoUrl` is flagged,
+  from a 10-minute cached URL set (`LogoToneService`, invalidated on
+  upload). A new controller that returns logos needs the interceptor.
+
 ### Chains admin (`chains-admin`, `/admin/chains`)
 
-List chains, partial `PATCH` (website, enabled), logo/image upload. Same
-shape as the brand endpoints.
+List chains (all, for pickers; `page` for the Chains page), partial `PATCH`
+(website, enabled), logo/image upload. Same shape as the brand endpoints.
 
 ### Quality review (`quality-review`, `/admin/review`)
 
-Random spot-check samples instead of queues: `GET gold?mode=random|low_confidence|cross_chain|price_spread&chain=`,
-`GET silver?mode=random|undetermined_brand|undetermined_sale_type|unmatched`, `GET counts`,
+Spot-check samples instead of queues: `GET gold?mode=random|low_confidence|cross_chain|price_spread&chain=&limit=&offset=`,
+`GET silver?mode=random|undetermined_brand|undetermined_sale_type|unmatched&limit=&offset=`, `GET counts`,
+paged like every admin list. "Random" is a fixed shuffle (`md5(id)`), not
+`random()`, so pages hold still. To review's Brands tab is the only web user.
 `POST :layer/:id {verdict: ok|wrong}` (stored in `quality_reviews`;
 reviewed items never come back), `POST silver/:id/category`. Out-of-scope
 departments are excluded. A gold product follows a silver category change
@@ -348,9 +420,19 @@ Queues of decisions `services/ingest` left for a person, each with a count
   never sent to R2). Accepting resizes the file like an upload (1600/320 px
   webp in `data/uploads/products/`, R2 copy) and adds it with source
   `search` and its source URL (no image cap); rejecting only marks
-  the row. Either way the local file is deleted. The card's "Upload
-  instead" sends the admin's own file through the normal gold image upload
-  and then rejects that suggestion; "Upload image" only uploads.
+  the row. Either way the local file is deleted, and the response carries
+  the product's images after the decision (`IImageSuggestionDecision`).
+  The group's `currentImages` are full image rows (with ids), so the card
+  lists every current image with a Remove button (the normal gold image
+  `DELETE`). Its "Upload instead" sends the admin's own file through the
+  normal gold image upload and then rejects that suggestion; "Upload
+  images" uploads one or more files and touches no suggestion.
+- `GET /admin/catalog/image-suggestions/missing?department=meat|produce|fish&looseOnly=&limit=&offset=`
+  (the No photo tab): gold products with no image in Meat, Fruit &
+  Vegetables and Fish & Seafood (`MISSING_IMAGE_DEPARTMENTS`, root category
+  English names), most chains first, in the Images group shape with no
+  suggestions, so the same card uploads and removes. `looseOnly` (default
+  true) keeps unbranded ones; `counts.missingImages` counts those.
 - Brands: the count only; the page samples them through Quality review's
   `undetermined_brand` mode.
 The lists are `limit`/`offset` paged. `SECOND` is a reserved word in
@@ -380,21 +462,36 @@ modules and tables are kept on purpose so the pages can come back.**
 `HERO_BRANDS` brands with the most released gold, with a logo, no chain
 labels, for the ribbon), one slide per enabled
 chain (`HERO_CHAIN_SLUGS` first in that order, then the rest by size; a
-non-hero chain with nothing to show is left out): highlights from the latest
+non-hero chain with no stats that day and no flyers is left out): highlights from the latest
 `chain_department_stats` day (`pickHighlights()`: cheapest / most promotions
 / most choice rank the hero chains only, every chain can get below market
-and top discount; up to 3 rows,
-one per department, cheapest > most promotions > below market > most choice
-> top discount; "cheapest" needs 3+ chains with an index and an index under
-1; `top_discount` ranks nothing, it fills chains that win little). Each
+and top discount; up to 2 rows (`HIGHLIGHTS_PER_SLIDE`),
+one per department, cheapest > most promotions > below market > cheapest_on
+> most choice > top discount > only_here > range; "cheapest" needs 3+ chains with an index and an index under
+1; `top_discount` ranks nothing, it fills chains that win little). Chains
+outside the hero also get three counting facts that rank nothing (user,
+2026-11-25; Amaro, Viola and Atanasovski had no promotions, no index under
+the market and too few compared products for any other fact):
+`cheapest_on` (products priced lower there than at every other enabled
+chain, strictly, at least half the median; 5+), `only_here` (products no
+other enabled chain priced; 5+) and `range` (the department's product count,
+20+), bigger count first; they may also name `COUNT_FACT_DEPARTMENTS_EN`
+(alcohol, tobacco, health), which deals don't use. Each
 highlight carries up to 12 products (the web shows 4) that back it (`departmentProducts()`,
 released gold with an image): a price claim gets products cheaper than
 their cross-chain median (2+ chains, at least half of it), the others get
 promotions (discount 10-70%, widely sold first); price and choice claims
 top up from the other list. A highlight with no
 product is dropped. Plus the chain's flyers from its latest
-`fetch_flyers.py` run that haven't expired, by `position`. No auth; cached in memory for 10
-minutes. Data comes from `services/ingest`'s `chain_stats.py` and
+`fetch_flyers.py` run that haven't expired, by `position`, and the slide's
+`brands`: the chain's `CHAIN_BRANDS` brands (with a logo) with the most
+released gold it listed in the last 14 days (its own label counts, other
+chains' don't). `GET /landing/hero/chains` is the quick part (chains, flyers,
+day, all-brands `brands`; cheap queries) so the web draws the tabs before the
+slow highlights. No auth. Both are cached in memory for 10 minutes; a stale
+value is served while it rebuilds in the background, and the hero is built
+once at start (`onApplicationBootstrap`), so only a request that beats the
+warm-up waits. Data comes from `services/ingest`'s `chain_stats.py` and
 `fetch_flyers.py` (daily gold run).
 
 `GET /landing/deals` (the quick filters: departments and their deal counts,
@@ -416,6 +513,15 @@ cheapest: the deals, the deals' offers and the hero's department products
 leave them out; `products()` (compare list, product page, watchlist) keeps
 them as the last offers with `unconfirmed: {stores, stores30d}`, outside the
 market median and the chain list's "under the market" group.
+
+**Second-class produce** (`raw_products.second_class`, set by a trigger from
+the chain's text, migration 0072: "2 КЛАСА", "НАМАЛЕН…", Zito's trailing
+"Б") sits in the regular gold product. It counts only on Fruit & Vegetables
+products (`SECOND_CLASS_OFFER_SQL`: elsewhere "2 КЛАСА" and "Б" are part of
+names). Treated like an unconfirmed price: left out of the deals, their
+offers and the hero; in `products()` a chain gets a separate offer row with
+`secondClass: true`, listed last, outside the market median, the best cut
+and the chain's own price (unless it's all the chain has).
 
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
@@ -465,7 +571,15 @@ one, and the enabled chains' slugs; cached for an hour.
 
 `GET /health` runs `select 1` against Postgres.
 
-### Ingest scheduler (`ingest-scheduler`)
+### Ingest scheduler (`ingest-scheduler`, runs in the worker)
+
+**Not part of the API process.** `src/worker.ts` (`node dist/worker`,
+`pnpm start:worker`; locally the systemd user unit `smetka-worker.service`,
+log `data/logs/worker_service.log`) boots `WorkerModule` (config, database,
+this module) with no HTTP server; `AppModule` doesn't import it. So
+restarting or deploying the API (`smetka-api.service`) never touches a
+running job, and the admin Runs page is unaffected (it only reads the run
+tables). Same build, same `.env`, same working directory as the API.
 
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
@@ -482,25 +596,25 @@ takes hours. Logs go to `data/logs/`. In-memory
 flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
-starting the API for admin work doesn't import prices; the startup log says
+starting a worker by accident doesn't import prices; the startup log says
 which. Every cron is pinned to Europe/Skopje, so the server's own time zone
 doesn't matter. Don't add OS cron entries for the same scripts.
 For the deployed server (not deployed yet):
-- **One scheduler instance.** If the API runs as several instances, set
-  `INGEST_SCHEDULER_ENABLED=true` on exactly one; only that instance marks
-  `running` rows as interrupted on startup.
+- **One worker.** Run exactly one worker with
+  `INGEST_SCHEDULER_ENABLED=true` (API instances can scale freely); only it
+  marks `running` rows as interrupted on startup.
 - **`INGEST_CATCH_UP_ENABLED=true`**: on startup, `run_daily.py` (after
   11:00, gold follows it) or, when that already finished and every chain is
   in (or it's past 17:00), the gold run is
-  started if today has no finished or running run of it, at most 3 starts a day. Leave it off with
-  `start:dev`, where every edit restarts the API. Polls need no catch-up.
+  started if today has no finished or running run of it, at most 3 starts a day. Polls need no catch-up.
 - **Missed-day check** at 22:00: chains with price lists in the last 7 days
   and none today are logged as an error and, with `ALERT_WEBHOOK_URL` set,
   posted there as `{ text }`.
-The scripts are child processes of the API: **a `start:dev` reload (any
-edit under `services/api/src`) kills a running ingest**, so check
-`ps aux | grep -E 'poll_daily|run_daily'` before editing the API (a poll can
-run at any half hour; Spar's takes ~40 min). They run with
+The scripts are child processes of the worker: **restarting the worker
+kills a running ingest or gold run**, so check
+`pgrep -af 'poll_daily|run_daily|run_gold'` first (a poll can run at any
+half hour; Spar's takes ~40 min). The worker only needs a restart when this
+module or something it imports changed; API restarts are always safe. They run with
 `PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Bulk
 silver for a chain is not scheduled here (new listings get silver inside
 each MK ingest).

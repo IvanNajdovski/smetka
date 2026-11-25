@@ -13,8 +13,8 @@ export const MonthSpendingCard = ({ month, maxTotal }: IMonthSpendingCardProps) 
         <Text className="text-base text-foreground">{formatMonth(month.month)}</Text>
         <Text className="text-base font-semibold text-foreground">{formatDenars(month.total)}</Text>
       </View>
-      <View className="h-2 overflow-hidden rounded-full border border-ink-2">
-        <View style={{ width: `${barPercent}%` }} className="h-full rounded-full bg-teal" />
+      <View className="h-2 overflow-hidden rounded-chip border border-ink-2">
+        <View style={{ width: `${barPercent}%` }} className="h-full rounded-chip bg-teal" />
       </View>
       <Text className="text-xs text-slate">
         {month.receiptCount} {month.receiptCount === 1 ? 'receipt' : 'receipts'}

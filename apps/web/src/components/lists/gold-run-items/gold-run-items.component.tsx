@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useGoldRunItemsQuery } from '@/api/queries/admin/admin.queries';
 
 import type { GoldRunItemKindEnum } from '@smetka/shared-types';
-import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Pagination } from '@/components/navigation/pagination/pagination.component';
 
 import { GOLD_ITEMS_PAGE_SIZE, GOLD_KIND_FILTERS, GOLD_KIND_LABELS } from './gold-run-items.constants';
 import type { IGoldRunItemsProps } from './gold-run-items.types';
@@ -18,7 +18,7 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
   const { data, isLoading, isError } = useGoldRunItemsQuery(runId, page, GOLD_ITEMS_PAGE_SIZE, kind, true);
 
   const pillClass = (active: boolean) =>
-    `rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+    `rounded-chip border px-2.5 py-0.5 text-xs transition-colors ${
       active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
@@ -41,8 +41,8 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
       </div>
       {isLoading && <Skeleton className="h-20 w-full" />}
       {isError && <p className="text-sm text-danger">Could not load the gold links.</p>}
-      {data && data.length === 0 && <p className="text-sm text-slate">Nothing of this kind in this run.</p>}
-      {data && data.length > 0 && (
+      {data && data.items.length === 0 && <p className="text-sm text-slate">Nothing of this kind in this run.</p>}
+      {data && data.items.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-slate">
@@ -55,7 +55,7 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
               </tr>
             </thead>
             <tbody>
-              {data.map((r) => (
+              {data.items.map((r) => (
                 <tr key={r.silverProductId} className="border-t border-line align-top">
                   <td className="py-1.5 pr-3 text-foreground">
                     {r.goldName}
@@ -78,17 +78,11 @@ export const GoldRunItems = ({ runId }: IGoldRunItemsProps) => {
           </table>
         </div>
       )}
-      {data && (page > 0 || data.length === GOLD_ITEMS_PAGE_SIZE) && (
-        <div className="mt-2 flex items-center gap-3">
-          <ActionButton variant="neutral" onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
-            Previous
-          </ActionButton>
-          <ActionButton variant="neutral" onClick={() => setPage((p) => p + 1)} disabled={data.length < GOLD_ITEMS_PAGE_SIZE}>
-            Next
-          </ActionButton>
-          <span className="text-xs text-slate">Page {page + 1}</span>
+      {data?.total ? (
+        <div className="mt-3">
+          <Pagination page={page} pageSize={GOLD_ITEMS_PAGE_SIZE} total={data.total} onChange={setPage} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 import { useSilverRunItemsQuery } from '@/api/queries/admin/admin.queries';
 
-import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Pagination } from '@/components/navigation/pagination/pagination.component';
 
 import { SILVER_ITEMS_PAGE_SIZE } from './silver-run-items.constants';
 import type { ISilverRunItemsProps } from './silver-run-items.types';
@@ -16,7 +16,7 @@ export const SilverRunItems = ({ runId }: ISilverRunItemsProps) => {
 
   if (isLoading) return <Skeleton className="mt-3 h-20 w-full" />;
   if (isError) return <p className="mt-3 text-sm text-danger">Could not load the silver rows.</p>;
-  if (!data?.length) return <p className="mt-3 text-sm text-slate">No silver rows created in this run.</p>;
+  if (!data?.items.length) return <p className="mt-3 text-sm text-slate">No silver rows created in this run.</p>;
 
   return (
     <div className="mt-3">
@@ -35,7 +35,7 @@ export const SilverRunItems = ({ runId }: ISilverRunItemsProps) => {
             </tr>
           </thead>
           <tbody>
-            {data.map((r) => (
+            {data.items.map((r) => (
               <tr key={r.silverProductId} className="border-t border-line align-top">
                 <td className="py-1.5 pr-3 text-slate">{r.chain}</td>
                 <td className="py-1.5 pr-3 font-mono text-xs text-foreground">{r.rawString}</td>
@@ -61,17 +61,11 @@ export const SilverRunItems = ({ runId }: ISilverRunItemsProps) => {
           </tbody>
         </table>
       </div>
-      {(page > 0 || data.length === SILVER_ITEMS_PAGE_SIZE) && (
-        <div className="mt-2 flex items-center gap-3">
-          <ActionButton variant="neutral" onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
-            Previous
-          </ActionButton>
-          <ActionButton variant="neutral" onClick={() => setPage((p) => p + 1)} disabled={data.length < SILVER_ITEMS_PAGE_SIZE}>
-            Next
-          </ActionButton>
-          <span className="text-xs text-slate">Page {page + 1}</span>
+      {data?.total ? (
+        <div className="mt-3">
+          <Pagination page={page} pageSize={SILVER_ITEMS_PAGE_SIZE} total={data.total} onChange={setPage} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

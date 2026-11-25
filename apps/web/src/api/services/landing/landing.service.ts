@@ -4,6 +4,8 @@ import { apiClient } from '@/api/api-client';
 
 export const getLandingHero = () => apiClient.getLandingHero();
 
+export const getLandingHeroChains = () => apiClient.getLandingHeroChains();
+
 export const getLandingDeals = () => apiClient.getLandingDeals();
 
 export const getLandingDealsPage = (query: Partial<TLandingDealsQuery>) => apiClient.getLandingDealsPage(query);

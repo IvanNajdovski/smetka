@@ -7,6 +7,8 @@ export interface ICatalogManufacturer {
   nameEn?: string;
   country?: string;
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
   websiteUrl?: string;
   /** LLM-written from the maker's own site; often still missing */
   description?: string;
@@ -18,6 +20,8 @@ export interface ICatalogBrand {
   name: string;
   nameEn?: string;
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
   imageUrl?: string;
   websiteUrl?: string;
   description?: string;

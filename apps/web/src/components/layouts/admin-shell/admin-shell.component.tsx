@@ -17,8 +17,8 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
     <div className="min-h-screen bg-background lg:flex">
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-6 border-r border-line bg-surface px-3 py-5 lg:flex">
         <Link href="/" className="flex items-baseline gap-2 px-3">
-          <span className="text-base font-semibold text-foreground">Сметка</span>
-          <span className="rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-medium text-teal">Admin</span>
+          <span className="font-brand text-lg text-foreground">Сметка</span>
+          <span className="rounded-chip bg-teal-soft px-2 py-0.5 text-[11px] font-medium text-teal">Admin</span>
         </Link>
         <nav className="flex flex-col gap-5" aria-label="Admin sections">
           {ADMIN_NAV_GROUPS.map((group) => (
@@ -52,7 +52,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-10 border-b border-line bg-background px-4 pt-3 lg:hidden">
           <div className="flex items-center justify-between">
-            <Link href="/" className="text-sm font-semibold text-foreground">
+            <Link href="/" className="font-brand text-base text-foreground">
               Сметка
             </Link>
             <span className="text-sm text-slate">{title}</span>
@@ -63,7 +63,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                className={`shrink-0 rounded-full px-3 py-1 text-sm ${
+                className={`shrink-0 rounded-chip px-3 py-1 text-sm ${
                   isActive(item.href) ? 'bg-teal-soft font-medium text-teal' : 'text-slate hover:text-foreground'
                 }`}
               >

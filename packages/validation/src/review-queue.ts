@@ -53,3 +53,20 @@ export const decideImageSuggestionSchema = z.object({
   primary: z.boolean().default(false),
 });
 export type TDecideImageSuggestionInput = z.input<typeof decideImageSuggestionSchema>;
+
+// GET /admin/catalog/image-suggestions/missing — gold products with no image
+// in the loose-goods departments (To review > No photo)
+export const missingImageDepartments = ['meat', 'produce', 'fish'] as const;
+export const missingImagesQuerySchema = z.object({
+  department: z.enum(missingImageDepartments).optional(),
+  /** unbranded only (counter meat, produce, fresh fish); "false" lists branded too */
+  looseOnly: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type TMissingImagesQuery = z.infer<typeof missingImagesQuerySchema>;
+export type TMissingImagesQueryInput = z.input<typeof missingImagesQuerySchema>;
+export type TMissingImageDepartment = (typeof missingImageDepartments)[number];

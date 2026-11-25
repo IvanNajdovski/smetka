@@ -1,4 +1,5 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { OnApplicationBootstrap } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type {
   IChainFlyer,
@@ -7,6 +8,7 @@ import type {
   ILandingDeals,
   ILandingDealsPage,
   ILandingHero,
+  ILandingHeroChains,
   ILandingOffer,
   ILandingProduct,
   ILandingProductsPage,
@@ -20,19 +22,22 @@ import type {
 } from '@smetka/shared-types';
 import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
-import { searchVariants } from '../catalog-admin/mk-translit.helpers.js';
+import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   MIN_DEALS_FOR_FILTER,
+  CHAIN_BRANDS,
   HERO_BRANDS,
   HERO_CACHE_MS,
   HERO_CHAIN_SLUGS,
+  COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
   MIN_CHAINS_FOR_SAVER,
   OFFERS_PER_DEAL,
   MIN_SAVER_RATIO,
   PRODUCTS_PER_HIGHLIGHT,
   PROMO_DISCOUNT_BAND,
+  SECOND_CLASS_OFFER_SQL,
 } from './landing.constants.js';
 import {
   attachBrands,
@@ -48,6 +53,8 @@ import {
   toChainStore,
   toOffer,
 } from './landing.helpers.js';
+
+const SECOND_CLASS = sql.raw(SECOND_CLASS_OFFER_SQL);
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow } from './landing.helpers.js';
 
 // the sitemap changes when gold is released, at most daily
@@ -84,6 +91,20 @@ interface IDealDepartment {
   nameEn: string;
   deals: TLandingDeal[];
 }
+/** a cache that hands out the last value while it rebuilds, so only the
+ *  very first visitor after a start waits */
+interface ICacheSlot<T> {
+  at?: number;
+  value?: T;
+  pending?: Promise<T>;
+}
+
+interface IHeroBase {
+  day?: string;
+  slides: Pick<ILandingSlide, 'chain' | 'flyers'>[];
+  heroIds: Set<string>;
+}
+
 interface IDealLists {
   day?: string;
   all: TLandingDeal[];
@@ -91,23 +112,52 @@ interface IDealLists {
 }
 
 @Injectable()
-export class LandingService {
-  private cache?: { at: number; value: ILandingHero };
+export class LandingService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(LandingService.name);
+  private heroSlot: ICacheSlot<ILandingHero> = {};
+  private heroChainsSlot: ICacheSlot<ILandingHeroChains> = {};
+  private heroBaseSlot: ICacheSlot<IHeroBase> = {};
   private dealsCache?: { at: number; value: IDealLists };
   private brandPageCache = new Map<string, { at: number; value: IBrandPage }>();
   private sitemapCache?: { at: number; value: ISitemapEntries };
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
-  async hero(): Promise<ILandingHero> {
-    if (this.cache && Date.now() - this.cache.at < HERO_CACHE_MS) {
-      return this.cache.value;
-    }
-    const value = await this.buildHero();
-    this.cache = { at: Date.now(), value };
-    return value;
+  /** builds the hero once at start, so the first visitor doesn't wait */
+  onApplicationBootstrap() {
+    void this.hero().catch((e: unknown) => this.logger.warn(`hero warm-up failed: ${String(e)}`));
   }
 
+  async hero(): Promise<ILandingHero> {
+    return this.cached(this.heroSlot, () => this.buildHero());
+  }
+
+  /** the hero's quick part: tabs, logos, flyers and the all-brands ribbon */
+  async heroChains(): Promise<ILandingHeroChains> {
+    return this.cached(this.heroChainsSlot, async () => {
+      const [base, brands] = await Promise.all([this.heroBase(), this.ribbonBrands()]);
+      return { day: base.day, slides: base.slides, brands };
+    });
+  }
+
+  private cached<T>(slot: ICacheSlot<T>, build: () => Promise<T>): Promise<T> {
+    if (slot.value !== undefined && Date.now() - (slot.at ?? 0) < HERO_CACHE_MS) return Promise.resolve(slot.value);
+    if (!slot.pending) {
+      slot.pending = build()
+        .then((value) => {
+          slot.value = value;
+          slot.at = Date.now();
+          return value;
+        })
+        .finally(() => {
+          slot.pending = undefined;
+        });
+    }
+    if (slot.value === undefined) return slot.pending;
+    // stale: hand out the old value; a failed rebuild is tried again next request
+    slot.pending.catch((e: unknown) => this.logger.warn(`cache rebuild failed: ${String(e)}`));
+    return Promise.resolve(slot.value);
+  }
 
   /** the deals section's quick filters and how many deals there are */
   async deals(): Promise<ILandingDeals> {
@@ -196,7 +246,7 @@ export class LandingService {
       total: number;
     }>(sql`
       with cur as (
-        select r.chain_id, l.gold_product_id as gid,
+        select r.chain_id, l.gold_product_id as gid, ${SECOND_CLASS} as sc,
                percentile_cont(0.5) within group (order by p.price) as price,
                percentile_cont(0.5) within group (order by p.regular_price)
                  filter (where p.is_promo and p.regular_price > p.price
@@ -225,26 +275,27 @@ export class LandingService {
                                               where user_id = ${followedBy}::uuid and not muted)`
               : sql``
           }
-        group by 1, 2),
+        group by 1, 2, 3),
       marked as (
         select cur.*, u.stores as u_stores, u.stores_30d as u_stores30
         from cur left join unconfirmed_prices u
           on u.day = ${day}::date and u.chain_id = cur.chain_id and u.gold_product_id = cur.gid),
       prod as (
-        select gid, count(*)::int as n,
-               case when count(*) filter (where u_stores is null) >= 2
-                     and max(price) filter (where u_stores is null) <= 3 * min(price) filter (where u_stores is null)
-                    then percentile_cont(0.5) within group (order by price) filter (where u_stores is null) end as m,
+        select gid, count(distinct chain_id)::int as n,
+               case when count(*) filter (where u_stores is null and not sc) >= 2
+                     and max(price) filter (where u_stores is null and not sc)
+                         <= 3 * min(price) filter (where u_stores is null and not sc)
+                    then percentile_cont(0.5) within group (order by price) filter (where u_stores is null and not sc) end as m,
                max(100 * (1 - price / regular)) filter (
-                 where regular > price
+                 where regular > price and not sc
                    and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
                ) as best_cut,
-               max(price) filter (where chain_id = ${own}) as own_price,
-               max(regular) filter (where chain_id = ${own}) as own_regular,
-               bool_or(u_stores is not null) filter (where chain_id = ${own}) as own_unconfirmed,
+               coalesce(max(price) filter (where chain_id = ${own} and not sc), max(price) filter (where chain_id = ${own})) as own_price,
+               coalesce(max(regular) filter (where chain_id = ${own} and not sc), max(regular) filter (where chain_id = ${own})) as own_regular,
+               coalesce(bool_or(u_stores is not null) filter (where chain_id = ${own} and not sc), true) as own_unconfirmed,
                json_agg(json_build_object('chain_id', chain_id, 'price', price, 'regular', regular,
-                                          'stores', u_stores, 'stores_30d', u_stores30)
-                        order by u_stores is not null, price, regular is null) as offers
+                                          'stores', u_stores, 'stores_30d', u_stores30, 'second_class', sc)
+                        order by u_stores is not null or sc, price, regular is null) as offers
         from marked group by gid
         ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
       ranked as (
@@ -386,6 +437,7 @@ export class LandingService {
         where ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
           and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                             and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+          and not ${SECOND_CLASS}
         group by 1, 2, 3),
       sold as (select gid, count(*) as n from cur group by 1),
       cheapest as (
@@ -439,6 +491,7 @@ export class LandingService {
               and ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
           and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                             and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+          and not ${SECOND_CLASS}
             group by 1, 2),
           ranked as (
             select cur.*, row_number() over (partition by gid order by price, regular is null) as rn from cur)
@@ -500,26 +553,89 @@ export class LandingService {
     };
   }
 
+  /** chains in tab order with their flyers: cheap queries only. The big
+   *  chains in HERO_CHAIN_SLUGS order, then the rest by size; a chain with
+   *  no stats that day and no flyers gets no slide. */
+  private async heroBase(): Promise<IHeroBase> {
+    return this.cached(this.heroBaseSlot, async () => {
+      const chains = await this.db.execute<{
+        id: string;
+        slug: string;
+        name: string;
+        logo_url: string | null;
+        image_url: string | null;
+        website_url: string | null;
+      }>(sql`
+        select id, slug, name, logo_url, image_url, website_url
+        from chains where enabled`);
+      const heroIds = new Set(
+        chains.filter((c) => (HERO_CHAIN_SLUGS as readonly string[]).includes(c.slug)).map((c) => c.id),
+      );
+      const [dayRow] = await this.db.execute<{ day: string | null }>(
+        sql`select max(day)::text as day from chain_department_stats`,
+      );
+      const day = dayRow?.day ?? undefined;
+      const sizes = day
+        ? await this.db.execute<{ chain_id: string; products: number }>(sql`
+            select chain_id, sum(products)::int as products from chain_department_stats
+            where day = ${day} group by 1`)
+        : [];
+      const size = new Map(sizes.map((r) => [r.chain_id, Number(r.products)]));
+
+      const flyers = await this.db.execute<{
+        chain_id: string;
+        title: string | null;
+        viewer_url: string;
+        pdf_url: string | null;
+        cover_url: string | null;
+        valid_from: string | null;
+        valid_to: string | null;
+      }>(sql`
+        -- the flyers seen in the chain's latest fetch that haven't expired
+        select f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
+               f.valid_from::text as valid_from, f.valid_to::text as valid_to
+        from chain_flyers f join chains ch on ch.id = f.chain_id and ch.enabled
+        where f.last_seen = (select max(l.last_seen) from chain_flyers l where l.chain_id = f.chain_id)
+          and (f.valid_to is null or f.valid_to >= current_date)
+        order by f.chain_id, f.position, f.first_seen desc`);
+      const flyersByChain = new Map<string, IChainFlyer[]>();
+      for (const f of flyers) {
+        const list = flyersByChain.get(f.chain_id) ?? [];
+        flyersByChain.set(f.chain_id, list);
+        list.push({
+          title: f.title ?? undefined,
+          viewerUrl: f.viewer_url,
+          pdfUrl: f.pdf_url ?? undefined,
+          coverUrl: f.cover_url ?? undefined,
+          validFrom: isoDate(f.valid_from),
+          validTo: isoDate(f.valid_to),
+        });
+      }
+
+      const heroOrder = (slug: string) => {
+        const i = (HERO_CHAIN_SLUGS as readonly string[]).indexOf(slug);
+        return i === -1 ? HERO_CHAIN_SLUGS.length : i;
+      };
+      const slides = [...chains]
+        .filter((c) => heroIds.has(c.id) || size.get(c.id) || flyersByChain.has(c.id))
+        .sort((a, b) => heroOrder(a.slug) - heroOrder(b.slug) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0))
+        .map((c) => ({
+          chain: {
+            id: c.id,
+            slug: c.slug,
+            name: c.name,
+            logoUrl: c.logo_url ?? undefined,
+            imageUrl: c.image_url ?? undefined,
+            websiteUrl: c.website_url ?? undefined,
+          },
+          flyers: flyersByChain.get(c.id) ?? [],
+        }));
+      return { day, slides, heroIds };
+    });
+  }
+
   private async buildHero(): Promise<ILandingHero> {
-    const chains = await this.db.execute<{
-      id: string;
-      slug: string;
-      name: string;
-      logo_url: string | null;
-      image_url: string | null;
-      website_url: string | null;
-    }>(sql`
-      select id, slug, name, logo_url, image_url, website_url
-      from chains where enabled`);
-    const heroIds = new Set(
-      chains.filter((c) => (HERO_CHAIN_SLUGS as readonly string[]).includes(c.slug)).map((c) => c.id),
-    );
-
-    const [dayRow] = await this.db.execute<{ day: string | null }>(
-      sql`select max(day)::text as day from chain_department_stats`,
-    );
-    const day = dayRow?.day ?? undefined;
-
+    const { day, slides, heroIds } = await this.heroBase();
     const stats = day
       ? await this.db.execute<{
           chain_id: string;
@@ -538,7 +654,11 @@ export class LandingService {
           join categories d on d.id = s.department_id
           where s.day = ${day}`)
       : [];
-    const products = day ? await this.departmentProducts(day) : new Map<string, IDepartmentProducts>();
+    const [products, chainBrands, brands] = await Promise.all([
+      day ? this.departmentProducts(day) : Promise.resolve(new Map<string, IDepartmentProducts>()),
+      this.chainBrands(),
+      this.ribbonBrands(),
+    ]);
     const highlights = pickHighlights(
       [...stats].map(
         (r): IDepartmentStatRow => ({
@@ -555,70 +675,21 @@ export class LandingService {
       products,
       heroIds,
     );
-
-    const flyers = await this.db.execute<{
-      chain_id: string;
-      title: string | null;
-      viewer_url: string;
-      pdf_url: string | null;
-      cover_url: string | null;
-      valid_from: string | null;
-      valid_to: string | null;
-    }>(sql`
-      -- the flyers seen in the chain's latest fetch that haven't expired
-      select f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
-             f.valid_from::text as valid_from, f.valid_to::text as valid_to
-      from chain_flyers f join chains ch on ch.id = f.chain_id and ch.enabled
-      where f.last_seen = (select max(l.last_seen) from chain_flyers l where l.chain_id = f.chain_id)
-        and (f.valid_to is null or f.valid_to >= current_date)
-      order by f.chain_id, f.position, f.first_seen desc`);
-    const flyersByChain = new Map<string, IChainFlyer[]>();
-    for (const f of flyers) {
-      const list = flyersByChain.get(f.chain_id) ?? [];
-      flyersByChain.set(f.chain_id, list);
-      list.push({
-        title: f.title ?? undefined,
-        viewerUrl: f.viewer_url,
-        pdfUrl: f.pdf_url ?? undefined,
-        coverUrl: f.cover_url ?? undefined,
-        validFrom: isoDate(f.valid_from),
-        validTo: isoDate(f.valid_to),
-      });
-    }
-
-    // the big chains in HERO_CHAIN_SLUGS order, then the rest by size; a
-    // chain with nothing to show gets no slide
-    const size = new Map<string, number>();
-    for (const r of stats) size.set(r.chain_id, (size.get(r.chain_id) ?? 0) + Number(r.products));
-    const heroOrder = (slug: string) => {
-      const i = (HERO_CHAIN_SLUGS as readonly string[]).indexOf(slug);
-      return i === -1 ? HERO_CHAIN_SLUGS.length : i;
-    };
-    const chainList = [...chains].sort(
-      (a, b) => heroOrder(a.slug) - heroOrder(b.slug) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0),
-    );
-
-    const slides: ILandingSlide[] = chainList.map((c) => ({
-      chain: {
-        id: c.id,
-        slug: c.slug,
-        name: c.name,
-        logoUrl: c.logo_url ?? undefined,
-        imageUrl: c.image_url ?? undefined,
-        websiteUrl: c.website_url ?? undefined,
-      },
-      highlights: highlights.get(c.id) ?? [],
-      flyers: flyersByChain.get(c.id) ?? [],
-    }));
     return {
       day,
-      slides: slides.filter((s) => heroIds.has(s.chain.id) || s.highlights.length || s.flyers.length),
-      brands: await this.ribbonBrands(),
+      slides: slides.map(
+        (s): ILandingSlide => ({
+          ...s,
+          highlights: highlights.get(s.chain.id) ?? [],
+          brands: chainBrands.get(s.chain.id) ?? [],
+        }),
+      ),
+      brands,
     };
   }
 
   /** the brands with the most released gold (with an image), with a logo and
-   *  not a chain's own label: the hero's ribbon */
+   *  not a chain's own label: the all-brands ribbon */
   private async ribbonBrands(): Promise<ILandingBrandRef[]> {
     const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string }>(sql`
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
@@ -631,6 +702,44 @@ export class LandingService {
     return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
   }
 
+  /** per chain, the brands (with a logo) with the most released gold it
+   *  listed in the last 14 days; its own label counts, other chains' don't */
+  private async chainBrands(): Promise<Map<string, ILandingBrandRef[]>> {
+    const rows = await this.db.execute<{
+      chain_id: string;
+      id: string;
+      name: string;
+      name_en: string | null;
+      logo_url: string;
+    }>(sql`
+      with sold as (
+        select distinct r.chain_id, g.id as gid, g.brand_id
+        from raw_products r
+        join chains ch on ch.id = r.chain_id and ch.enabled
+        join silver_products_gold_product l on l.silver_product_id = r.silver_product_id
+        join gold_products g on g.id = l.gold_product_id and g.status = 'released' and g.image_url is not null
+        where r.last_seen >= now() - interval '14 days' and g.brand_id is not null),
+      counted as (
+        select s.chain_id, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url,
+               count(*) as n
+        from sold s join brands b on b.id = s.brand_id
+        where b.logo_url is not null
+          and (b.private_label_chain_id is null or b.private_label_chain_id = s.chain_id)
+        group by 1, 2, 3, 4, 5),
+      ranked as (
+        select *, row_number() over (partition by chain_id order by n desc, name) as rn from counted)
+      select chain_id, id, name, name_en, logo_url from ranked
+      where rn <= ${CHAIN_BRANDS}
+      order by chain_id, rn`);
+    const out = new Map<string, ILandingBrandRef[]>();
+    for (const r of rows) {
+      const list = out.get(r.chain_id) ?? [];
+      list.push({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url });
+      out.set(r.chain_id, list);
+    }
+    return out;
+  }
+
   /**
    * Example products per hero chain and highlight department that day,
    * priced the way the app prices (silver legacy/checked, compared stores,
@@ -638,7 +747,11 @@ export class LandingService {
    * (widely sold first, then the deeper discount) and products cheaper than
    * their cross-chain median (sold at MIN_CHAINS_FOR_SAVER+ chains, at least
    * MIN_SAVER_RATIO of it, biggest saving first). The market median uses
-   * every chain, like chain_stats.py's index.
+   * every chain, like chain_stats.py's index. For the counting facts also:
+   * products cheaper there than at every other enabled chain (strictly,
+   * within the saver ratio), products no other enabled chain priced, and the
+   * most widely sold, each with its full count; these cover
+   * COUNT_FACT_DEPARTMENTS_EN too.
    */
   private async departmentProducts(
     day: string,
@@ -646,13 +759,14 @@ export class LandingService {
   ): Promise<Map<string, IDepartmentProducts>> {
     const limit = only.limit ?? PRODUCTS_PER_HIGHLIGHT;
     const departments = sql.join(
-      HIGHLIGHT_DEPARTMENTS_EN.map((d) => sql`${d}`),
+      [...HIGHLIGHT_DEPARTMENTS_EN, ...COUNT_FACT_DEPARTMENTS_EN].map((d) => sql`${d}`),
       sql`, `,
     );
     const rows = await this.db.execute<{
       chain_id: string;
       dept: string;
-      list: 'promo' | 'saver';
+      list: 'promo' | 'saver' | 'cheapest' | 'only' | 'popular';
+      total: number;
       gid: string;
       name: string;
       name_en: string | null;
@@ -679,30 +793,56 @@ export class LandingService {
         where ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date and p.price > 0.2
           and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
                             and u.chain_id = r.chain_id and u.gold_product_id = l.gold_product_id)
+          and not ${SECOND_CLASS}
           ${only.departmentId ? sql`and d.id = ${only.departmentId}::uuid` : sql``}
         group by 1, 2, 3),
       mkt as (
         select gid, percentile_cont(0.5) within group (order by price) as m, count(*) as n
         from cur group by 1 having count(*) >= 2 and max(price) <= 3 * min(price)),
+      -- cn/lo/lo2: the enabled chains pricing the product, its lowest and next
+      -- price (cheapest_on needs a strict lowest; cn = 1 is only_here). Window
+      -- functions, not a join: the planner guesses cur at a few rows and a
+      -- second join to an aggregate of it became a nested loop (minutes).
       x as (
-        select cur.*, mkt.m, coalesce(mkt.n, 1) as n, g.canonical_name as name,
-               g.canonical_name_en as name_en, g.image_url
+        select cur.*, mkt.m, coalesce(mkt.n, 1) as n,
+               count(*) over w as cn, min(cur.price) over w as lo,
+               nth_value(cur.price, 2) over (w order by cur.price rows between unbounded preceding and unbounded following) as lo2,
+               g.canonical_name as name, g.canonical_name_en as name_en, g.image_url
         from cur
         join chains ch on ch.id = cur.chain_id and ch.enabled
         join gold_products g on g.id = cur.gid and g.image_url is not null
-        left join mkt using (gid)),
+        left join mkt using (gid)
+        window w as (partition by cur.gid)),
       ranked as (
         select x.*, 'promo' as list,
-               row_number() over (partition by chain_id, dept order by n desc, 1 - price / regular desc) as rn
+               row_number() over (partition by chain_id, dept order by n desc, 1 - price / regular desc) as rn,
+               count(*) over (partition by chain_id, dept) as total
         from x
         where regular is not null
           and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
         union all
         select x.*, 'saver' as list,
-               row_number() over (partition by chain_id, dept order by price / m) as rn
+               row_number() over (partition by chain_id, dept order by price / m) as rn,
+               count(*) over (partition by chain_id, dept) as total
         from x
-        where m is not null and n >= ${MIN_CHAINS_FOR_SAVER} and price < m and price >= ${MIN_SAVER_RATIO} * m)
-      select chain_id, dept, list, gid, name, name_en, image_url, price, regular, m
+        where m is not null and n >= ${MIN_CHAINS_FOR_SAVER} and price < m and price >= ${MIN_SAVER_RATIO} * m
+        union all
+        select x.*, 'cheapest' as list,
+               row_number() over (partition by chain_id, dept order by price / m) as rn,
+               count(*) over (partition by chain_id, dept) as total
+        from x
+        where cn >= 2 and price = lo and price < lo2 and m is not null and price >= ${MIN_SAVER_RATIO} * m
+        union all
+        select x.*, 'only' as list,
+               row_number() over (partition by chain_id, dept order by name) as rn,
+               count(*) over (partition by chain_id, dept) as total
+        from x where cn = 1
+        union all
+        select x.*, 'popular' as list,
+               row_number() over (partition by chain_id, dept order by cn desc, name) as rn,
+               count(*) over (partition by chain_id, dept) as total
+        from x)
+      select chain_id, dept, list, total, gid, name, name_en, image_url, price, regular, m
       from ranked where rn <= ${limit}
         ${only.chainId ? sql`and chain_id = ${only.chainId}::uuid` : sql``}
       order by chain_id, dept, list, rn`);
@@ -726,7 +866,15 @@ export class LandingService {
         marketPrice: r.m === null ? undefined : Number(r.m),
       };
       attachBrands(attachImages([product], images), brands);
-      (r.list === 'promo' ? entry.promos : entry.savers).push(product);
+      if (r.list === 'promo') entry.promos.push(product);
+      else if (r.list === 'saver') entry.savers.push(product);
+      else if (r.list === 'cheapest') {
+        (entry.cheapest ??= []).push(product);
+        entry.cheapestCount = Number(r.total);
+      } else if (r.list === 'only') {
+        (entry.onlyHere ??= []).push({ ...product, marketPrice: undefined });
+        entry.onlyHereCount = Number(r.total);
+      } else (entry.popular ??= []).push(product);
       out.set(key, entry);
     }
     return out;
@@ -771,6 +919,10 @@ export class LandingService {
     const rows = await this.db.execute<TStoreRow>(sql`
       select id, name, address, city, lat::text as lat, lng::text as lng, geocode_confidence::text as geocode_confidence
       from stores where chain_id = ${c.id}::uuid and not excluded_from_comparison
+        -- a chain priced nationally (dm, Eurofarm) shows its map-only
+        -- branches instead of its one synthetic store
+        and (locator_only or not exists (
+          select 1 from stores l where l.chain_id = ${c.id}::uuid and l.locator_only))
       order by name`);
     const stores = rows.map(toChainStore);
     return {
