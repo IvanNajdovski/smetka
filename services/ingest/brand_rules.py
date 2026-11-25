@@ -56,6 +56,11 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
         r"(?<!\w)ким(?!\w))",
         "Max (food)",
     ),
+    # Žito Luks' 2 Good cookies (2026-11-25): "ГУД" alone is Marbo's peanuts
+    ("Good", r"(?<!\w)(2|ту|tu)\s*(гуд|gud|good)", "2 Good"),
+    # Ramstore's "ГУД Н. КОПРИВА ФИЛТЕР": Н. is Good Nature's teas, ГУД alone is Marbo's peanuts
+    ("Good", r"(?<!\w)(гуд|gud)\s*н\.|филтер|filter|чај|čaj|чaj", "Good Nature"),
+    ("Žito Luks", r"(?<!\w)(2|ту|tu)\s*(гуд|gud|good)", "2 Good"),
     (
         "Grande",
         r"тестенин|testenin|фиде|fide|шпагет|špaget|spaget|макарон|makaron|навиханчки|перешники|дурум|durum",
@@ -70,7 +75,9 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
         "Twins (cheese)",
     ),
     ("Twins", r"кори за|kori za|ролат|rolat|баница|banica", "Twins (pastry)"),
-    ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер", "Gold (poultry)"),
+    # "ПИЛЕШКО ГОЛД ФИЛЕ" (KAM) is Solis' cured chicken fillet; "Голд" is its product name
+    ("Gold", r"пилешко\s*голд\s*филе|pileшko\s*gold\s*file|pileško\s*gold\s*file", "Solis"),
+    ("Gold", r"пилеш|pileш|pileš|копан|kopan|крилца|krilca|медаљон|medaqon|medaljon|стек|stek|бургер|ослиќ|oslik|oslić", "Gold (poultry & fish)"),
     ("Gold", r"туна|tuna|сардин|sardin|пченка|pчenka|pčenka", "Gold (canned)"),
     # "Жито" is Zito Market's store brand; the bakeries and millers are their own
     ("Žito", r"жито\s*леб|жito\s*leb|žito\s*leb", "Žito Leb"),
@@ -147,6 +154,22 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # Ramstore); on anything else the word is a descriptor ("БАКЛАВА КРАНЧИ",
     # "ПАНИРАН КРАНЧИ ПИЛЕШКИ БУРГЕР", "ТО ГО КРАНЧИ ВАФЕР"): no brand (2026-11-12)
     ("Crunchy", r"^(?!.*(мусли|musli|müsli|бонавита|bonavita|\+\s*(ца|ca)\s*\+\s*(мг|mg)))", None),
+    # Dijamant (dijamant.rs) is mayonnaise, margarine, oil and dressings; the
+    # bowls, food boxes, pans and cleaning goods ("ДИЈАМАНТ 93" at Tinex) are
+    # a household line by another maker (2026-11-25). A butter brush
+    # ("ДОЗЕР ЗА МАСЛО") is household despite the word МАСЛО.
+    (
+        "Dijamant",
+        r"дозер|dozer|^(?!.*(мајонез|majonez|маргарин|margarin|масло|maslo|зејтин|zejtin|прелив|preliv))",
+        "Dijamant 93",
+    ),
+    # Dobro Utro / Dobro Jutro is Dijamant's margarine; Zito's croissants,
+    # Vero's salad cup and Stokomak's Снегулки use the words for other,
+    # unnamed makers: no brand (2026-11-25)
+    ("Dobro Utro", r"кроасан|kroasan|салата|salata|снегулки|snegulki", None),
+    # "ПРИНЦ" is also a cookware model (Dejir pots, pans), a beer mug and a cap
+    ("Princ", r"тенџере|тен\.|тава|tava|касерола|kaserola|кригла|капа", None),
+    ("Princ", r"принц олива|princ oliva", "Princ Oliva"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

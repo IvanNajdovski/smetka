@@ -1,0 +1,194 @@
+import type {
+  QualityReviewLayerEnum,
+  QualityReviewVerdictEnum,
+  SilverReviewModeEnum,
+} from '@smetka/shared-types';
+import type {
+  TAddGoldImageInput,
+  TAttachAliasInput,
+  TCreateBrandInput,
+  TCreateManufacturerInput,
+  TDecideImageSuggestionInput,
+  TFlagGoldImageInput,
+  TMissingImagesQueryInput,
+  TResolveBrandInput,
+  TResolveCategoryConflictInput,
+  TResolveEnglishNameInput,
+  TResolveProductNameInput,
+  TResolveSizeReviewInput,
+  TResolveListingCheckInput,
+  TOrderGoldImagesInput,
+  TSetSaleTypeInput,
+  TUpdateBrandInput,
+  TUpdateChainInput,
+  TUpdateManufacturerInput,
+} from '@smetka/validation';
+
+import { apiClient } from '@/api/api-client';
+
+export const listCatalogCategories = () => apiClient.listCatalogCategories();
+
+export const getCategorySuggestions = (categoryId: string) => apiClient.getCategorySuggestions(categoryId);
+
+export const getSimilarProducts = (productId: string) => apiClient.getSimilarProducts(productId);
+
+export const listCatalogProducts = (params: {
+  categoryId?: string;
+  subcategoryIds?: string[];
+  search?: string;
+  sizeValue?: number;
+  sizeUnit?: string;
+  minChains?: number;
+  maxChains?: number;
+  limit?: number;
+  offset?: number;
+}) => apiClient.listCatalogProducts(params);
+
+export const searchUnmatched = (params: { chainId?: string; search?: string; limit?: number }) =>
+  apiClient.searchUnmatched(params);
+
+export const uploadGoldImage = (productId: string, file: File, sourceUrl?: string) =>
+  apiClient.uploadGoldImage(productId, file, sourceUrl);
+
+export const addGoldImageUrl = (productId: string, body: TAddGoldImageInput) =>
+  apiClient.addGoldImageUrl(productId, body);
+
+export const orderGoldImages = (productId: string, body: TOrderGoldImagesInput) =>
+  apiClient.orderGoldImages(productId, body);
+
+export const deleteGoldImage = (productId: string, imageId: string) => apiClient.deleteGoldImage(productId, imageId);
+
+export const removeProductAlias = (productId: string, aliasId: string) =>
+  apiClient.removeProductAlias(productId, aliasId);
+
+export const attachToProduct = (productId: string, body: TAttachAliasInput) =>
+  apiClient.attachToProduct(productId, body);
+
+export const mergeProducts = (keeperProductId: string, memberProductIds: string[]) =>
+  apiClient.mergeProducts(keeperProductId, memberProductIds);
+
+export const assignCategory = (productId: string, categoryId: string) =>
+  apiClient.assignCategory(productId, categoryId);
+
+export const listBrands = (params: {
+  search?: string;
+  checkRelatedProducts?: boolean;
+  missingWebsite?: boolean;
+  missingLogo?: boolean;
+  missingImage?: boolean;
+  logoPending?: boolean;
+  limit?: number;
+  offset?: number;
+}) => apiClient.listBrands(params);
+
+export const countBrands = (params: {
+  search?: string;
+  checkRelatedProducts?: boolean;
+  missingWebsite?: boolean;
+  missingLogo?: boolean;
+  missingImage?: boolean;
+  logoPending?: boolean;
+}) => apiClient.countBrands(params);
+
+export const updateBrand = (brandId: string, body: TUpdateBrandInput) => apiClient.updateBrand(brandId, body);
+
+export const uploadBrandLogo = (brandId: string, file: File) => apiClient.uploadBrandLogo(brandId, file);
+
+export const uploadBrandImage = (brandId: string, file: File) => apiClient.uploadBrandImage(brandId, file);
+
+export const getBrandProducts = (brandId: string, limit?: number, offset?: number) =>
+  apiClient.getBrandProducts(brandId, limit, offset);
+
+export const mergeBrands = (keeperBrandId: string, memberBrandIds: string[]) =>
+  apiClient.mergeBrands(keeperBrandId, memberBrandIds);
+
+export const createBrand = (body: TCreateBrandInput) => apiClient.createBrand(body);
+
+export const listManufacturers = (params: { search?: string; limit?: number; offset?: number }) =>
+  apiClient.listManufacturers(params);
+
+export const createManufacturer = (body: TCreateManufacturerInput) => apiClient.createManufacturer(body);
+
+export const updateManufacturer = (manufacturerId: string, body: TUpdateManufacturerInput) =>
+  apiClient.updateManufacturer(manufacturerId, body);
+
+export const getManufacturerBrands = (manufacturerId: string, limit?: number, offset?: number) =>
+  apiClient.getManufacturerBrands(manufacturerId, limit, offset);
+
+export const resolveBrand = (productId: string, body: TResolveBrandInput) => apiClient.resolveBrand(productId, body);
+
+export const setSaleType = (productId: string, body: TSetSaleTypeInput) => apiClient.setSaleType(productId, body);
+
+export const listChains = () => apiClient.listChains();
+
+export const updateChain = (chainId: string, body: TUpdateChainInput) => apiClient.updateChain(chainId, body);
+
+export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
+
+export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);
+
+export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string, limit?: number, offset?: number) =>
+  apiClient.sampleSilverForReview(mode, chain, limit, offset);
+
+export const markReviewed = (
+  layer: QualityReviewLayerEnum,
+  productId: string,
+  verdict: QualityReviewVerdictEnum,
+  note?: string,
+) => apiClient.markReviewed(layer, productId, verdict, note);
+
+export const setSilverCategory = (silverProductId: string, categoryId: string) =>
+  apiClient.setSilverCategory(silverProductId, categoryId);
+
+export const getReviewQueueCounts = () => apiClient.getReviewQueueCounts();
+
+export const listCategoryConflicts = (limit?: number, offset?: number) => apiClient.listCategoryConflicts(limit, offset);
+
+export const resolveCategoryConflict = (goldProductId: string, body: TResolveCategoryConflictInput) =>
+  apiClient.resolveCategoryConflict(goldProductId, body);
+
+export const listEnglishNameReviews = (limit?: number, offset?: number) => apiClient.listEnglishNameReviews(limit, offset);
+
+export const resolveEnglishName = (silverProductId: string, body: TResolveEnglishNameInput) =>
+  apiClient.resolveEnglishName(silverProductId, body);
+
+export const listProductNameReviews = (limit?: number, offset?: number) => apiClient.listProductNameReviews(limit, offset);
+
+export const resolveProductName = (silverProductId: string, body: TResolveProductNameInput) =>
+  apiClient.resolveProductName(silverProductId, body);
+
+export const listSizeReviews = (limit?: number, offset?: number) => apiClient.listSizeReviews(limit, offset);
+
+export const resolveSizeReview = (goldProductId: string, body: TResolveSizeReviewInput) =>
+  apiClient.resolveSizeReview(goldProductId, body);
+
+export const listListingChecks = (limit?: number, offset?: number) => apiClient.listListingChecks(limit, offset);
+
+export const resolveListingCheck = (silverProductId: string, body: TResolveListingCheckInput) =>
+  apiClient.resolveListingCheck(silverProductId, body);
+
+export const listHeldGold = (limit?: number, offset?: number) => apiClient.listHeldGold(limit, offset);
+
+export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
+export const listCopyrightImages = (limit?: number, offset?: number) => apiClient.listCopyrightImages(limit, offset);
+export const replaceGoldImage = (productId: string, imageId: string, file: File, sourceUrl?: string) =>
+  apiClient.replaceGoldImage(productId, imageId, file, sourceUrl);
+export const flagGoldImage = (productId: string, imageId: string, body: TFlagGoldImageInput) =>
+  apiClient.flagGoldImage(productId, imageId, body);
+export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.listMissingImages(query);
+
+export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
+  apiClient.decideImageSuggestion(id, body);
+
+export const listIngestRuns = (opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean }) =>
+  apiClient.listIngestRuns(opts);
+
+export const listSilverRuns = (limit?: number, offset?: number) => apiClient.listSilverRuns(limit, offset);
+
+export const listGoldRuns = (limit?: number, offset?: number) => apiClient.listGoldRuns(limit, offset);
+
+export const listSilverRunItems = (runId: string, limit?: number, offset?: number) =>
+  apiClient.listSilverRunItems(runId, limit, offset);
+
+export const listGoldRunItems = (runId: string, opts: { limit?: number; offset?: number; kind?: string }) =>
+  apiClient.listGoldRunItems(runId, opts);

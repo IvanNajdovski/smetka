@@ -39,11 +39,13 @@ from pathlib import Path
 import httpx
 
 import db
+from store_towns import real_city, town_in
 
 ROOT = Path(__file__).resolve().parent / "../.."
 CACHE_DIR = (ROOT / "data/cache/geocode").resolve()
 LOG_DIR = (ROOT / "data/logs").resolve()
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse"
 USER_AGENT = "smetka-store-geocoder/0.1"
 SKOPJE_VIEWBOX = "21.25,42.07,21.62,41.92"  # left,top,right,bottom
 NO_PLACE = {"online", "national", "company-wide"}
@@ -123,8 +125,11 @@ def queries(name: str, address: str | None, city: str | None) -> list[dict]:
     if addr and addr != name and STREET_RE.search(addr):
         street = clean_street(addr)
         if town:
-            out.append({"q": f"{street}, {town}", "kind": "street", "skopje": False})
-        out.append({"q": street, "kind": "street", "skopje": town in (None, "Скопје")})
+            out.append({"q": f"{street}, {town}", "kind": "street", "skopje": False, "town": town})
+        # a bare street only inside Skopje: elsewhere the same street name in
+        # another town wins (Ramstore Тетово's "29и Ноември 1" landed in Skopje)
+        if town in (None, "Скопје"):
+            out.append({"q": street, "kind": "street", "skopje": True})
         label = None
     else:
         label = clean_label(label_src)
@@ -140,7 +145,7 @@ def queries(name: str, address: str | None, city: str | None) -> list[dict]:
                 town = place
         else:
             if town and town != place:
-                out.append({"q": f"{place}, {town}", "kind": "label", "skopje": False})
+                out.append({"q": f"{place}, {town}", "kind": "label", "skopje": False, "town": town})
             out.append({"q": place, "kind": "label", "skopje": True})
             out.append({"q": place, "kind": "label", "skopje": False})
     if town:
@@ -152,6 +157,13 @@ def queries(name: str, address: str | None, city: str | None) -> list[dict]:
             seen.add(key)
             unique.append(q)
     return unique
+
+
+def in_town(hit: dict, town: str | None) -> bool:
+    """A hit for a query that names a town must lie in that town (Nominatim
+    can answer with a same-named street elsewhere: Тошо Арсов in Кочани for
+    Ramstore Штип)."""
+    return not town or town.lower() in (hit.get("display_name") or "").lower()
 
 
 def confidence(kind: str, hit: dict) -> float:
@@ -170,6 +182,29 @@ class Nominatim:
         self.client = httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=30)
         self.last = 0.0
         self.sent = 0
+
+    def _get(self, url: str, params: dict):
+        key = hashlib.sha256(json.dumps({"url": url} | params if url != NOMINATIM else params,
+                                        sort_keys=True).encode()).hexdigest()[:24]
+        path = CACHE_DIR / f"{key}.json"
+        if path.exists():
+            return json.loads(path.read_text())
+        wait = 1.1 - (time.monotonic() - self.last)
+        if wait > 0:
+            time.sleep(wait)
+        r = self.client.get(url, params=params)
+        self.last = time.monotonic()
+        self.sent += 1
+        r.raise_for_status()
+        data = r.json()
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False))
+        return data
+
+    def reverse(self, lat: float, lng: float) -> dict:
+        """The town-level place at a point (zoom 10)."""
+        return self._get(NOMINATIM_REVERSE, {"lat": f"{lat:.5f}", "lon": f"{lng:.5f}", "format": "jsonv2",
+                                             "zoom": "10", "accept-language": "mk"})
 
     def search(self, q: str, skopje: bool) -> dict | None:
         params = {"q": q, "format": "jsonv2", "countrycodes": "mk", "limit": "1",
@@ -192,6 +227,43 @@ class Nominatim:
             CACHE_DIR.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, ensure_ascii=False))
         return data[0] if data else None
+
+
+def fill_towns(apply: bool, chain: str | None) -> None:
+    """Stores whose chain gives no real town (empty, or the label again) get
+    one: from the label itself when it names a town ("95 Кавадарци 2"),
+    else from a reverse lookup of the store's pin."""
+    conn = db.connect()
+    rows = conn.execute(
+        """select s.id, c.slug, s.name, s.address, s.city, s.lat, s.lng from stores s
+           join chains c on c.id = s.chain_id
+           where c.enabled and (%(chain)s::text is null or c.slug = %(chain)s) order by c.slug, s.name""",
+        {"chain": chain},
+    ).fetchall()
+    nom, found, missing, log = Nominatim(), 0, 0, []
+    for store_id, slug, name, address, city, lat, lng in rows:
+        if real_city(city, name, address):
+            continue
+        town, how = town_in(address or name), "label"
+        if not town and lat is not None:
+            hit = nom.reverse(float(lat), float(lng))
+            a = hit.get("address") or {}
+            town = town_in(hit.get("display_name")) or a.get("city") or a.get("town") or a.get("village")
+            how = "reverse"
+        if not town:
+            missing += 1
+            continue
+        found += 1
+        log.append({"chain": slug, "store": name, "city": city, "town": town, "how": how})
+        if apply:
+            conn.execute("update stores set city = %s where id = %s", (town, store_id))
+    if apply:
+        conn.commit()
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    out = LOG_DIR / f"store_towns_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+    out.write_text(json.dumps(log, ensure_ascii=False, indent=1))
+    print(f"{'applied' if apply else 'dry run'}: {found} town(s) found, {missing} without; "
+          f"{nom.sent} request(s); log data/logs/{out.name}")
 
 
 def run(apply: bool, chain: str | None, limit: int | None) -> None:
@@ -224,7 +296,7 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
                 print(f"  ! {slug} {name}: {type(e).__name__}; stopping (rerun resumes from the cache)")
                 stores = []
                 break
-            if hit:
+            if hit and in_town(hit, q.get("town")):
                 found = (q, hit, confidence(q["kind"], hit))
                 break
         if not stores:
@@ -236,9 +308,15 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
                       "display_name": hit.get("display_name"), "type": hit.get("addresstype"), "confidence": conf}
             with conn.cursor() as cur:
                 cur.execute(
-                    "update stores set lat = %s, lng = %s, geocode_confidence = %s where id = %s and lat is null",
+                    "update stores set lat = %s, lng = %s, geocode_confidence = %s, geocode_source = 'nominatim' where id = %s and lat is null",
                     (float(hit["lat"]), float(hit["lon"]), conf, store_id),
                 )
+            # a store without a real town takes the one in the answer
+            town = town_in(hit.get("display_name"))
+            if town and not real_city(city, name, address):
+                with conn.cursor() as cur:
+                    cur.execute("update stores set city = %s where id = %s", (town, store_id))
+                entry["filled_city"] = town
             conn.commit()
             counts[conf] = counts.get(conf, 0) + 1
         else:
@@ -258,5 +336,10 @@ if __name__ == "__main__":
     p.add_argument("--apply", action="store_true", help="query Nominatim and write coordinates")
     p.add_argument("--chain", help="one chain slug")
     p.add_argument("--limit", type=int)
+    p.add_argument("--towns", action="store_true",
+                   help="instead: fill the town of stores whose chain gives none (label, else reverse lookup)")
     a = p.parse_args()
-    run(a.apply, a.chain, a.limit)
+    if a.towns:
+        fill_towns(a.apply, a.chain)
+    else:
+        run(a.apply, a.chain, a.limit)

@@ -1,7 +1,7 @@
 """geocode_stores.py's query building, on real store strings (no network)."""
 import pytest
 
-from geocode_stores import clean_label, clean_street, confidence, queries
+from geocode_stores import clean_label, clean_street, confidence, queries, in_town
 
 
 @pytest.mark.parametrize("raw,want", [
@@ -44,7 +44,7 @@ def test_spar_name_is_not_a_street():
 
 def test_vero_centar_means_skopje():
     qs = queries("ЏАМБО 1", "Бул. Кочо Рацин бр.1", "Центар")
-    assert qs[0] == {"q": "Кочо Рацин 1, Скопје", "kind": "street", "skopje": False}
+    assert qs[0] == {"q": "Кочо Рацин 1, Скопје", "kind": "street", "skopje": False, "town": "Скопје"}
 
 
 def test_neighbourhood_label_tries_skopje_first():
@@ -60,3 +60,20 @@ def test_neighbourhood_label_tries_skopje_first():
 ])
 def test_confidence(kind, hit, want):
     assert confidence(kind, hit) == want
+
+
+def test_street_outside_skopje_never_goes_out_without_its_town():
+    # Ramstore Тетово (29и Ноември 1) and Штип (Тошо Арсов 32) were pinned to
+    # same-named streets in Skopje and Кочани by a town-less retry
+    for address, town in [("Ул. 29ти Ноември бр.1", "Тетово"), ("ул. Тошо Арсов бр. 32", "Штип")]:
+        qs = queries("РАМСТОРЕ", address, town)
+        streets = [q for q in qs if q["kind"] == "street"]
+        assert streets and all(town in q["q"] and q["town"] == town for q in streets)
+        assert qs[-1] == {"q": town, "kind": "town", "skopje": False}
+
+
+def test_hit_must_lie_in_the_named_town():
+    kochani = {"display_name": "Тошо Арсов, Доклевац, Кочани, Општина Кочани, 2300, Северна Македонија"}
+    assert not in_town(kochani, "Штип")
+    assert in_town(kochani, "Кочани")
+    assert in_town(kochani, None)

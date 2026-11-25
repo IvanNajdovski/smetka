@@ -1,0 +1,79 @@
+@AGENTS.md
+
+# apps/admin
+
+Next.js (App Router): the admin tools, **local only, English only**, never
+deployed. Port 3002 (`pnpm --filter admin dev` / `start`). Talks to the full
+API (`services/api`'s `dist/main`, `NEXT_PUBLIC_API_URL` in `.env.local`,
+default `http://localhost:3001`); the deployed public API has none of these
+routes. Split out of `apps/web` on 2026-11-25; component layout, hook order
+and theming follow `.claude/rules/ui-components.md` and `theming.md`, the
+same as `apps/web`.
+
+## Structure
+
+- **Routes** sit at the root: `/to-review`, `/runs`, `/manufacturers`,
+  `/chains`, `/brands`, `/silver`, `/gold` (plus `[id]` editors). `/`
+  redirects to To review. Every page except `/login` is in the `(admin)`
+  route group, whose layout is a client-side guard: anyone not signed in as
+  an admin goes to `/login` (the API checks the role on every route anyway).
+  The token is per origin, so signing in on `apps/web` doesn't sign you in
+  here.
+- **Shell**: `layouts/admin-shell` (sidebar; `wide` for side-by-side
+  panels), with links to the public site (`NEXT_PUBLIC_SITE_URL`,
+  `utils/constants/site.constants.ts`, default `http://localhost:3000`) and
+  Log out. "Public page" on a gold product opens it on the public site.
+- **Inputs**: atoms from `@smetka/ui` (`BaseInput`, `FormField`,
+  `FormBanner`, `FilterChip`, `Skeleton`); admin-only ones here: selects
+  `base-select`/`form-select` (Headless UI `Select`), `brand-select` (a
+  form's brand field), `category-picker` (searchable subcategory pick,
+  filtered client-side over the tree in both languages) and `brand-picker`
+  on `base-combobox`, `manufacturer-picker`, `store-brand-picker`.
+- **Plumbing** is a copy of `apps/web`'s, not shared: `api/api-client.ts`,
+  `context/auth`, `context/theme` (no toggle: saved choice or system),
+  `components/providers`, `forms/login-form`, the session and local-storage
+  services. Change both copies if the auth or API wiring changes.
+
+## Admin data sections
+
+Manufacturers, Chains, Brands, Silver and Gold are each a list component
+(`lists/<x>-admin-list`) on `layouts/admin-data-list`: a heading with the count, a search box, quick
+filter chips with counts, the rows, and `navigation/pagination`. The search
+matches any name in either script. `hooks/use-admin-list-params` keeps the
+search (`q`), filters (`f`), page and extras (`chain`) in the URL, so
+pages using it render inside `<Suspense>` (`useSearchParams`). The data
+comes from `api/queries/admin/admin-data.queries.ts`; every key starts
+`['admin-data']`, and the older admin mutations (images, merges, brand and
+chain edits) invalidate it too.
+- `/silver/[id]` and `/gold/[id]` edit a row with
+  `forms/product-edit-form`, which sends only the changed fields (`listing`
+  adds packaging, barcode and chain code).
+- Brands and Gold tick rows across pages and merge them on
+  `layouts/merge-bar` (pick the one to keep, confirm).
+- Gold's page also has `lists/gold-image-list` (removing an image asks
+  twice), `lists/gold-member-list` (tick listings, Split them off into one
+  new product), `lists/gold-link-search` (link
+  a listing after the API's link-check) and `lists/gold-merge-search`
+  (similar products or a search, merged into this one).
+- **Every list pages through the API** (`navigation/pagination`, fed the
+  API's `total`): the data sections, To review's queues, Runs and an
+  expanded run's items, a brand card's products and a maker card's brands.
+  Never fetch a whole list and slice it. The pager shows whenever a list has
+  rows; `hooks/use-page-clamp` steps back when settling empties the last page.
+- Gold list rows show every image (`lists/gold-row-images`, from the list
+  row's `gallery`, aggregated in SQL for the page's rows only). A thumbnail
+  opens `image-preview-modal` with Remove (asks once more); the separate
+  `buttons/image-upload-button` "+" takes clicked or dropped files
+  (appended; the first stays primary).
+- To review groups its queues as Gold, Silver, Brands, Manufacturers,
+  Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
+  (not on the site yet).
+
+## Gotchas
+
+- `@smetka/ui` is TS source (`transpilePackages` in `next.config.ts`); the
+  other `packages/*` are built output: rebuild `@smetka/api-client` or
+  `@smetka/validation` after changing them, or the page silently sends the
+  old request shape.
+- Typecheck with `pnpm --filter admin build`: `LayoutProps` and route types
+  are generated during the build.

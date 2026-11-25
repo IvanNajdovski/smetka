@@ -8,6 +8,8 @@ export interface IBrand {
    *  (manually uploaded via the admin Brands page) — same field either
    *  way, the source doesn't matter to a consumer. */
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
   /** a broader representative image (product photo, hero banner, a
    *  site's own og:image) — deliberately separate from logoUrl, same
    *  external-or-uploaded-URL shape. */
@@ -76,6 +78,8 @@ export interface IManufacturer {
   country?: string;
   websiteUrl?: string;
   logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate */
+  logoOnDark?: boolean;
   /** GS1 company prefix — the start of this maker's barcodes */
   gs1Prefix?: string;
   notes?: string;

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLandingDealsInfiniteQuery, useLandingDealsQuery } from '@/api/queries/landing/landing.queries';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 
 import { ALL_FILTER_ID } from './deals-section.constants';
@@ -60,7 +60,7 @@ export const DealsSection = () => {
               type="button"
               aria-pressed={active}
               onClick={() => setFilterId(f.id)}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+              className={`shrink-0 rounded-chip border px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                 active ? 'border-ink bg-ink text-paper' : 'border-line bg-surface text-ink-2 hover:border-ink-2/40'
               }`}
             >
@@ -87,7 +87,7 @@ export const DealsSection = () => {
             type="button"
             onClick={() => dealsQuery.fetchNextPage()}
             disabled={dealsQuery.isFetchingNextPage}
-            className="rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
+            className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
           >
             {dealsQuery.isFetchingNextPage ? 'Loading…' : 'Load more'}
           </button>

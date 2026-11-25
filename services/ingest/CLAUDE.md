@@ -16,7 +16,7 @@ don't append a diary entry.
   workspace member. Setup and run commands: `README.md`.
 - `db.py` is a thin `psycopg` wrapper reading `DATABASE_URL` from `.env`.
   `db.connect(provider)` also stamps the connection with the actor
-  (`SMETKA_ACTOR`, default `claude-code`; the API scheduler sets
+  (`SMETKA_ACTOR`, default `claude-code`; the ingest worker sets
   `ingest-scheduler`), the LLM provider and model. A `stamp_row_actor()`
   trigger fills `created_by*`/`updated_by*` on the silver/gold tables from
   that, so scripts never set those columns by hand. LLM scripts pass their
@@ -50,7 +50,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   never holds up the next parse; `poll_daily.py` does the same per polled
   chain. Once **every chain is in** (`day_complete.py`: today's
   `run_daily.py` finished and every probed chain is in today's poll state;
-  normally by ~16:30, after the 16:00 deadline) the API scheduler starts
+  normally by ~16:30, after the 16:00 deadline) the ingest worker starts
   `run_gold_daily.sh` (merges, splits, report, snapshot), 17:00 at the
   latest. A chain that republishes later still gets its own sync; its
   cross-chain merge waits a day.
@@ -111,7 +111,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   Off since 2026-11-06 (MK only for now); `INGEST_RS_ENABLED=true` in
   `services/api`'s `.env` turns it back on.
 - **HR**: `hr_fetch.py` + `parse_hr.py`, run by hand (see HR below).
-- **Gold daily** (`run_gold_daily.sh`, the API scheduler, once every chain
+- **Gold daily** (`run_gold_daily.sh`, the ingest worker, once every chain
   is in; 17:00 at the latest): gold `sync` (what per-chain syncs left), then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
@@ -240,7 +240,7 @@ live before assuming it matches anything here.
 | `ramstore` | one big HTML page per store | Roster from `/marketet/`. A page can hold 16k+ rows. |
 | `kipper` | WordPress admin-ajax (POST) | Roster from paginated `/marketet/{n}/`; post ids come from the listing cards. Keep paginating past the apparent end (150 looked final; 164 is real). No addresses. |
 | `stokomak`, `zito`, `viola`, `amaro` | `*.proverkanaceni.mk` | One vendor; `zito`/`viola`/`amaro` reuse `stokomak`'s `list_stores()`/`discover()`/`parse()` via a `base` param. 100 items/page, page count from page 1. Amaro: 7 Skopje stores, http only (https doesn't connect), names in Cyrillic. |
-| `tinex` | `ceni.tinex.mk` (proverkanaceni.mk software on Tinex's own host) | Same GET, table and page-count text as Stokomak; the parser is Stokomak's. The server takes ~0.6 s per row whatever the page size and times out under parallel requests, and the roster has 48 entries (some "Конто ..." accounting units) of ~5,800 rows: all of it would be ~45 h a day. By user decision only the Skopje Деликатес and Супер Тинекс stores (7, ~35k rows, ~350 pages, 6-9 h), listed in the adapter with addresses from tinex.mk/marketi (the price site has none). It also rate-limits with a temporary 403 (the first run, one request at a time, lost pages 20-40 and 56-77 of 84), so: one worker, `archiver.DELAYS` 20 s, a 300 s timeout (`TIMEOUTS`), and `THROTTLE_403` backs off 60/120/240/480 s on a 403 instead of failing the page. Prices have no thousands separator ("1799 ден."). In `GOLD_HOLD_CHAINS` until its silver is checked. |
+| `tinex` | `ceni.tinex.mk` (proverkanaceni.mk software on Tinex's own host) | Same GET, table and page-count text as Stokomak; the parser is Stokomak's. The server takes ~0.6 s per row whatever the page size and times out under parallel requests, and the roster has 48 entries (some "Конто ..." accounting units) of ~5,800 rows: all of it would be ~45 h a day. By user decision only the Skopje Деликатес and Супер Тинекс stores (7, ~35k rows, ~350 pages, 6-9 h), listed in the adapter with addresses from tinex.mk/marketi (the price site has none). It also rate-limits with a temporary 403 (the first run, one request at a time, lost pages 20-40 and 56-77 of 84), so: one worker, `archiver.DELAYS` 20 s, a 300 s timeout (`TIMEOUTS`), and `THROTTLE_403` backs off 60/120/240/480 s on a 403 instead of failing the page. Prices have no thousands separator ("1799 ден."). Released to gold 2026-11-25 (user), after its silver was checked. |
 | `zurmarket`, `dim` | `ceni.zur.mk` admin-ajax (POST) | admin-ajax is always at the site root; each chain has its own `action` string (read it from the embed page, don't guess). Its "Промоција" label is on every row, so `is_promo` = `price < regular_price`. No `promo_start`. Thousands comma. No category data. Names are typed in the old Macedonian keyboard setting (`` ` ``=Ж, `]`/`}`=Ќ, `|`/`\`=Ѓ, `£`=Ч, stray `?`/`!`); `clean_name()` maps them back. |
 | `spar` | JSON API `api.prod.spar.mk` | Separate from Dim despite spar.mk redirecting to dim.mk. `per_page=500` max. Names are YUSCII (`^ORAPI MA[KI` = ЧОРАПИ МАШКИ), decoded in `parsers/spar.py`. Its category field is junk. Availability filtered client-side. |
 | `zegin` (pharmacy) | per-branch PDFs on a Drupal site | Two listing pages cover all 78 branches; the filename gives `external_id` and name. Header rows only on some pages; dates `dd/mm/yyyy`; some promos print start after end (kept as printed). The name column is cut at ~18 characters and isn't unique ("DR.THEISS LACALUT" covered 36 products), so `raw_string` is the description column; text is Latin with YUSCII stand-ins (`^`=Č, `~`=č, `[`=Š, `@`=Ž). Medicines go to the department Здравје. |
@@ -282,18 +282,43 @@ live before assuming it matches anything here.
   months). A finder that finds nothing fails that chain only and the
   script exits 1. Flyer files aren't sent to R2 yet.
 
-**Store locations** (`geocode_stores.py`, run by hand, not scheduled): the
-web chain page's map. Stores without `lat` are geocoded through OSM's
-Nominatim (1 request a second, generic User-Agent with no contact, every
-answer cached in `data/cache/geocode/`, log in
-`data/logs/geocode_stores_<ts>.json`); dry run by default, `--apply`,
-`--chain`. Most chains publish labels, not addresses ("Киппер 049, Охрид",
-Stokomak's "КАРПОШ 2"), so a store tries a street query (only where the
-address differs from the name), then the cleaned label (Skopje first, then
-MK), then its town. `geocode_confidence`: 0.9 a street, 0.6 a neighbourhood
-or village, 0.3 a town; the web marks anything under 0.9 approximate, and
-town-level stores share one point. KAM's seeded coordinates have no
-confidence and are never touched. Run it after seeding a new chain's stores.
+**Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
+`stores.geocode_source` says where a pin came from (migration 0070):
+`feed` (KAM's roster), `nominatim`, `osm` or `google`.
+- `geocode_stores.py` (dry run, `--apply`, `--chain`): stores without `lat`
+  through OSM's Nominatim (1 request a second, generic User-Agent with no
+  contact, answers cached in `data/cache/geocode/`, log
+  `data/logs/geocode_stores_<ts>.json`). Most chains publish labels, not
+  addresses ("Киппер 049, Охрид", Stokomak's "КАРПОШ 2"), so a store tries
+  a street query (only where the address differs from the name; outside
+  Skopje always with its town, and the hit must name that town:
+  `in_town()`, after a bare street put Ramstore Тетово in Skopje), then the
+  cleaned label, then its town. `geocode_confidence`: 0.9 a street, 0.6 a
+  neighbourhood or village, 0.3 a town; the web marks anything under 0.9
+  approximate. Run it after seeding a new chain's stores.
+- `geocode_stores.py --towns`: stores whose chain gives no real town (empty,
+  the label again, or Kipper's Latin "Strumicë"; `store_towns.real_city()`)
+  get one from the label ("95 Кавадарци 2") or a reverse lookup of the pin
+  (`store_towns.town_in()`, Cyrillic). The geocoders fill it on a hit too.
+- `google_store_locations.py` (dry run, `--apply`, `--chain`): **local
+  development only** (user decision 2026-11-24; Google's terms allow its
+  coordinates only on a Google map): strip or replace `geocode_source =
+  'google'` rows before a public deploy. One Places text search per store,
+  cached in `data/cache/google_places/`; a result counts only when it is
+  unambiguous (Kipper/Zito store number in the place name, street and
+  number, a label word, or the only store in the area); one place claimed
+  by stores at different addresses goes to review
+  (`data/logs/google_store_review_<ts>.tsv`). The key's daily cap is small
+  (~100 searches): it stops on a 429 and a rerun continues from the cache.
+- `seed_locator_stores.py` (dry run, `--apply`, `--osm-file`): branches of
+  the chains priced nationally, as `locator_only` stores (migration 0071):
+  dm from its store sitemap (no coordinates; geocode after), Eurofarm from
+  OSM pharmacies (Overpass, or a saved export when the mirrors time out).
+  They never get prices (those stay on the synthetic store, which the
+  chain page then hides); receipts can match their addresses.
+- `seed_stores.py`'s daily upsert keeps found coordinates, their source and
+  a filled-in town when the feed has none (`coalesce`;
+  `tests/test_seed_stores.py`).
 The map credits © OpenStreetMap contributors (ODbL).
 
 ## RS (Serbia) and HR (Croatia)
@@ -910,10 +935,30 @@ credit Open Food Facts where it shows them.
   `--apply`): it saves `data/uploads/{brands,manufacturers}/<id>-<kind>-<hash>.<ext>`
   and points the row at that local copy; then the upload with
   `--rewrite-urls` moves them to R2. Run both after any logo pass.
+- **Generic photos** (`generic_images.py add|list|upload|apply`): one
+  photo of a loose good (walnut kernels, black sunflower seeds, produce,
+  counter meat, bakery) for every gold product sold loose by weight
+  (рефус, чаша, КГ), never for a packaged product. The library is
+  `data/generic_images/<kind>/<slug>.<ext>` + `manifest.json` (labels,
+  source); each photo goes to R2 once as `generic/<kind>/<slug>-<hash>.webp`
+  (+ thumb) and gold rows link to it with source `generic`, which
+  `download_gold_images.py` and the URL rewrite skip. Started 2026-11-24
+  with bako.mk's bulk photos (user's OK).
 - `match_montenegro_images.py`: photos from Montenegro's distribution catalog
   (montenegrofoods.mk WordPress posts) for gold products of the brands it
   distributes; brand family + size + every title word must match. Dry run
   first; wrong pairs go in its `EXCLUDE`.
+- `chain_site_images.py`: photos from the chains' web shops for imageless
+  gold, **queued as suggestions** (To review > Images), never applied. The
+  page comes from the chain's own listing name: KAM
+  `/categories/<Latin name>` (JSON-LD Product), Ramstore
+  `/<lowercase name with ->` checked against its sitemap first (`/search?`
+  is disallowed). 1.5 s apart, UA smetka-image-fetch/0.1, stops a chain on
+  403/425/429; misses are cached for 30 days in
+  `data/cache/chain_site_images/`. `run_gold_daily.sh` runs it for gold
+  from the last 7 days. The photos are the chains' (often licensed stock):
+  the user is asking the chains for permission, so keep the source page.
+  Our Ramstore and KAM listings carry no SKU, hence the name match.
 - **Review TSVs** (gold id, name, URL, note): `match_gold_images.py
   --apply-review TSV` writes the images checked by eye (only to products
   with none; `--extra` adds to products that have some), no cap on the
@@ -963,15 +1008,15 @@ bug. `xfail(strict=True)` marks code that disagrees with this file.
   backfilled.
 - Image scripts don't apply the comparison scope.
 - Silver isn't scheduled. Vero, KAM, Ramstore, Spar, Kipper, Stokomak,
-  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin, Eurofarm, Viola and Amaro reach
-  gold (Amaro released 2026-11-13).
+  Atanasovski, Zito, Montenegro, Dim, Zurmarket, dm, Zegin, Eurofarm, Viola, Amaro and Tinex
+  reach gold (Tinex released 2026-11-25).
 - **Store addresses**: only KAM (with coordinates), Ramstore, Vero,
-  Montenegro and Tinex have street addresses in `stores`; Spar and Kipper have a name
-  and town, and Zito, Stokomak, Zegin, Dim, Zurmarket and Viola only branch
-  names. Receipts find their store by address
-  (`services/api` `matchStoreByAddress`), so these chains' receipts get a
-  chain but no store. To do: read branch addresses (and coordinates) from
-  each chain's own store-locator page in its adapter's `list_stores()`,
-  verified live per chain.
+  Montenegro, Tinex and dm have street addresses in `stores`; Spar and
+  Kipper have a name and town, and Zito, Stokomak, Zegin, Dim, Zurmarket
+  and Viola only branch names (towns now filled by `geocode_stores.py
+  --towns`). Receipts find their store by address (`services/api`
+  `matchStoreByAddress`), so these chains' receipts get a chain but no
+  store. Exact pins from Google cover 55 stores so far (local only, above);
+  the rest of Google's matches wait on its daily cap.
 - No price-outlier, brand-consistency or English-name audit exists for the
   silver/gold tables (the old `products`-table versions were removed).

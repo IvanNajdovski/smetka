@@ -12,6 +12,16 @@ const LANDING_HERO_QUERY_KEY = ['landing', 'hero'];
 export const useLandingHeroQuery = () =>
   useQuery({ queryKey: LANDING_HERO_QUERY_KEY, queryFn: landingService.getLandingHero, staleTime: 10 * 60 * 1000 });
 
+const LANDING_HERO_CHAINS_QUERY_KEY = ['landing', 'hero', 'chains'];
+
+// the hero's quick part (tabs, logos, flyers, all brands): shown before the highlights arrive
+export const useLandingHeroChainsQuery = () =>
+  useQuery({
+    queryKey: LANDING_HERO_CHAINS_QUERY_KEY,
+    queryFn: landingService.getLandingHeroChains,
+    staleTime: 10 * 60 * 1000,
+  });
+
 const LANDING_DEALS_QUERY_KEY = ['landing', 'deals'];
 
 // the deals section's quick filters; cached by the API for 10 minutes too

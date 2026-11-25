@@ -2,33 +2,33 @@
 
 # apps/web
 
-Next.js (App Router): the marketing page (`src/app/page.tsx`), login and
-sign-up against `services/api`'s auth module, and the `/admin` pages
-(to review, catalog, brands, manufacturers, chains, quality review). Tailwind v4 with
-CSS-first config in `src/app/globals.css`; colors only through the tokens in
+Next.js (App Router): the public site (home, chains, brands, products),
+plus login, sign-up and My products against `services/api`'s auth module
+(not in release 1). The admin tools are their own app, `apps/admin`. Tailwind
+v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colors only through the tokens in
 `.claude/rules/theming.md`. Component layout and hook order:
 `.claude/rules/ui-components.md`. Both follow the sibling preprop project's
 `apps/web`.
 
 ## Structure
 
-- **Inputs**: `components/inputs/{base-input,form-field,form-banner,...}` —
-  `Base*` wraps one `@headlessui/react` primitive, `Form*` adds label and
-  error; forms only use `Form*`. `category-select` is a known one-off native
-  `<select>`; the next select/combobox should be a real `Base*`/`Form*` pair.
-  `category-picker` (the review cards' searchable subcategory pick, filtered
-  client-side over the tree in both languages) and `brand-picker` build on
-  `base-combobox`.
+- **Inputs**: `BaseInput`, `FormField`, `FormBanner`, `FilterChip`,
+  `Skeleton` and `AppLogo` come from `@smetka/ui` (`packages/ui`, shared
+  with `apps/admin`). `Base*` wraps one `@headlessui/react` primitive,
+  `Form*` adds label and error; forms only use `Form*`.
 - **Layouts**: `header` (reads `useAuth()`, rendered per page, not in the root
   layout; logged in, `navigation/user-menu`: an avatar with the email's first
-  letter opening a Headless UI `Menu` with the email, My products, Admin for
-  admins, and Log out), `my-products` (`/my-products`: the followed products
+  letter opening a Headless UI `Menu` with the email, My products and Log
+  out), `my-products` (`/my-products`: the followed products
   on the compare list with `followed`, from `GET /watchlist/products`; logged
-  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
-  `admin-shell` (`wide` for side-by-side panels).
-- **Home page**: `chain-hero` (Embla, one slide per chain; each highlight row
-  is its own Embla row of `product-card`s, with "View all" under the claim;
-  `brand-ribbon` under the headline: the hero's `brands`, top 30 by products)
+  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`).
+- **Home page**: `chain-hero` (Embla, one slide per chain, loaded in two
+  steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
+  `GET /landing/hero` then fills two highlight rows, skeletons until then;
+  each highlight row is its own Embla row of `product-card`s, with "View
+  all" under the claim; under them the chain's own brands on an `inline`
+  `brand-ribbon`), `layouts/brands-section` at the bottom (all brands, top 30
+  by products, on the tilted `band` ribbon)
   and `deals-section` (the deals, 12 a page with "Load more" from
   `GET /landing/deals/page`, then `lists/compare-product-list`: every
   other product in the filter with each chain's price, a name search and
@@ -73,7 +73,10 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   the Open Food Facts credit when the API sends `dataCredit`; then the brand
   and maker; then every chain's price, cheapest first; an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
-  "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"). A card's photos and
+  "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
+  `secondClass` offer is treated the same way with a "2nd class" chip, and
+  a chain can then have two rows, so offer rows key on `offerKey()`;
+  `isAsideOffer()` in `utils/helpers/offer.helpers.ts` covers both). A card's photos and
   name open the product page and its brand line the brand page; the
   ribbons' logos link to brand pages. Diet badges show only known facts: an
   unknown flag shows nothing, never "no".
@@ -86,7 +89,7 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   MKD, Brand). A brand with no products is `noindex`. `app/sitemap.ts` lists
   home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
-  in `robots.ts`); `app/robots.ts` keeps out `/admin`, login, sign-up and My
+  in `robots.ts`); `app/robots.ts` keeps out login, sign-up and My
   products. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
   (`utils/constants/site.constants.ts`; unset is localhost, so set it in
   production). The lists on these pages still load in the browser, so a
@@ -112,8 +115,9 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
 
 ## Gotchas
 
-- `packages/*` are built output. After changing `@smetka/api-client` or
-  `@smetka/validation`, rebuild them, or the page silently sends the old
+- `packages/*` are built output, except `@smetka/ui` (TS source, listed in
+  `next.config.ts`'s `transpilePackages`). After changing
+  `@smetka/api-client` or `@smetka/validation`, rebuild them, or the page silently sends the old
   request shape.
 - Typecheck with `pnpm --filter web build`: `LayoutProps` and route types are
   generated during the build, so a bare `tsc` fails.

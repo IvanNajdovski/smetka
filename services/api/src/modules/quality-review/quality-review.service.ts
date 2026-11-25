@@ -11,7 +11,8 @@ import {
   QualityReviewVerdictEnum,
   SilverReviewModeEnum,
 } from '@smetka/shared-types';
-import type { IReviewGoldMember, IReviewGoldProduct, IReviewSilverProduct } from '@smetka/shared-types';
+import type { IPage, IReviewGoldMember, IReviewGoldProduct, IReviewSilverProduct } from '@smetka/shared-types';
+import { pageTotal } from '../../common/utils/page.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
 type TSilverRow = {
@@ -60,12 +61,13 @@ const SILVER_JOINS = sql`
 // Spot-check samples for the /admin/review page — gold products with every
 // member's silver row and raw text, and silver rows on their own. Reviewed
 // products (quality_reviews) are left out so a reviewer never sees the same
-// one twice.
+// one twice. Samples are shuffled by a hash of the id rather than
+// random(), so the order holds still from page to page and Postgres pages it.
 @Injectable()
 export class QualityReviewService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
-  async sampleGold(mode: GoldReviewModeEnum, chainSlug?: string, limit = 20): Promise<IReviewGoldProduct[]> {
+  async sampleGold(mode: GoldReviewModeEnum, chainSlug?: string, limit = 20, offset = 0): Promise<IPage<IReviewGoldProduct>> {
     const filters: SQL[] = [
       sql`not exists (select 1 from quality_reviews q where q.layer = 'gold' and q.product_id = gs.g)`,
     ];
@@ -79,7 +81,7 @@ export class QualityReviewService {
     // price columns are only computed when the mode needs them — the
     // latest-price lookup per member is the expensive part
     const needPrices = mode === GoldReviewModeEnum.PriceSpread;
-    const ids = await this.db.execute<{ g: string }>(sql`
+    const ids = await this.db.execute<{ g: string; total_count: number }>(sql`
       with gs as (
         select l.gold_product_id g, array_agg(distinct ch.slug) chains, min(l.confidence) min_confidence
           ${needPrices ? sql`, max(px.p) max_price, min(px.p) min_price` : sql``}
@@ -96,17 +98,18 @@ export class QualityReviewService {
         group by l.gold_product_id
         having count(*) >= 2
       )
-      select gs.g from gs
+      select gs.g, count(*) over ()::int as total_count from gs
       join gold_products gp on gp.id = gs.g
       left join categories gc on gc.id = gp.category_id
       left join categories gpc on gpc.id = gc.parent_id
       where coalesce(gpc.name, gc.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}
         and ${sql.join(filters, sql` and `)}
-      order by ${mode === GoldReviewModeEnum.MostChains ? sql`cardinality(gs.chains) desc, gs.g` : sql`random()`}
-      limit ${limit}
+      order by ${mode === GoldReviewModeEnum.MostChains ? sql`cardinality(gs.chains) desc, gs.g` : sql`md5(gs.g::text)`}
+      limit ${limit} offset ${offset}
     `);
     const goldIds = [...ids].map((r) => r.g);
-    if (goldIds.length === 0) return [];
+    const total = await pageTotal(ids, offset, () => this.sampleGold(mode, chainSlug, 1, 0));
+    if (goldIds.length === 0) return { items: [], total };
 
     const golds = await this.db.execute<{
       id: string;
@@ -162,7 +165,7 @@ export class QualityReviewService {
     }
 
     const goldById = new Map([...golds].map((g) => [g.id, g]));
-    return goldIds
+    const items = goldIds
       .map((id) => goldById.get(id))
       .filter((g): g is NonNullable<typeof g> => g !== undefined)
       .map((g) => {
@@ -180,9 +183,10 @@ export class QualityReviewService {
           members: list,
         };
       });
+    return { items, total };
   }
 
-  async sampleSilver(mode: SilverReviewModeEnum, chainSlug?: string, limit = 30): Promise<IReviewSilverProduct[]> {
+  async sampleSilver(mode: SilverReviewModeEnum, chainSlug?: string, limit = 30, offset = 0): Promise<IPage<IReviewSilverProduct>> {
     const filters: SQL[] = [
       sql`not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)`,
       // out-of-scope departments stop at silver by design — nothing to review
@@ -193,12 +197,15 @@ export class QualityReviewService {
     if (mode === SilverReviewModeEnum.Unmatched) filters.push(sql`l.id is null`);
     if (mode === SilverReviewModeEnum.UndeterminedSaleType) filters.push(sql`s.sale_type = 'undetermined'`);
 
-    const rows = await this.db.execute<TSilverRow>(sql`
-      select ${SILVER_COLUMNS} ${SILVER_JOINS}
+    const rows = await this.db.execute<TSilverRow & { total_count: number }>(sql`
+      select count(*) over ()::int as total_count, ${SILVER_COLUMNS} ${SILVER_JOINS}
       where ${sql.join(filters, sql` and `)}
-      order by random() limit ${limit}
+      order by md5(s.id::text) limit ${limit} offset ${offset}
     `);
-    return [...rows].map((r) => this.toSilver(r));
+    return {
+      items: [...rows].map((r) => this.toSilver(r)),
+      total: await pageTotal(rows, offset, () => this.sampleSilver(mode, chainSlug, 1, 0)),
+    };
   }
 
   async markReviewed(

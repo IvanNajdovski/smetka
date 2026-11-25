@@ -1,0 +1,161 @@
+'use client';
+
+import { useRef, useState } from 'react';
+
+import { useUpdateChainMutation, useUploadChainImageMutation, useUploadChainLogoMutation } from '@/api/queries/admin/admin.queries';
+
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FilterChip, FormBanner } from '@smetka/ui';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
+
+import type { IChainAdminCardProps } from './chain-admin-card.types';
+
+// same compact "current thumbnail + change" control as BrandAdminCard's
+// own AssetPicker — kept as a separate inline copy rather than a shared
+// component, same reasoning the backend's two upload controllers already
+// document (different service/uploads dir each).
+const AssetPicker = ({
+  label,
+  url,
+  entityName,
+  onUpload,
+  uploading,
+}: {
+  label: string;
+  url: string | undefined;
+  entityName: string;
+  onUpload: (file: File) => void;
+  uploading: boolean;
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    onUpload(file);
+    e.target.value = '';
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-background">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
+          <img src={resolveThumbUrl(url)} alt={`${entityName} ${label}`} className="h-full w-full object-contain" />
+        ) : (
+          <span aria-hidden className="text-xs text-slate/50">–</span>
+        )}
+      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/jxl,.jxl,image/svg+xml"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploading}
+        className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
+      >
+        {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
+      </button>
+    </div>
+  );
+};
+
+// one chain as a self-contained card in the Chains page's grid — logo
+// avatar + name/slug up top, editable website, compact logo/image
+// pickers, and the enabled toggle that actually distinguishes this page:
+// whether this chain's data should be surfaced anywhere in the app. See
+// the schema's own comment on `chains.enabled` — this flag doesn't itself
+// stop services/ingest from archiving/parsing this chain, it's purely a
+// display gate for downstream consumers to check.
+export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
+  const [websiteUrl, setWebsiteUrl] = useState(chain.websiteUrl ?? '');
+
+  const updateMutation = useUpdateChainMutation();
+  const uploadLogoMutation = useUploadChainLogoMutation();
+  const uploadImageMutation = useUploadChainImageMutation();
+
+  const error = updateMutation.error ?? uploadLogoMutation.error ?? uploadImageMutation.error;
+  const isDirty = websiteUrl !== (chain.websiteUrl ?? '');
+
+  const handleSaveWebsite = () => {
+    updateMutation.mutate({ chainId: chain.id, body: { websiteUrl: websiteUrl.trim() || null } });
+  };
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+      <div className="flex items-start gap-2.5">
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line ${logoPlateClass(chain.logoOnDark)} ${
+            chain.enabled ? '' : 'opacity-50 grayscale'
+          }`}
+        >
+          {chain.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
+            <img src={resolveThumbUrl(chain.logoUrl)} alt={chain.name} className="h-full w-full object-contain" />
+          ) : (
+            <span className="text-sm font-semibold text-ink-2/40">{chain.name.charAt(0)}</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="flex items-center gap-2">
+            <span className="truncate font-medium text-foreground">{chain.name}</span>
+            {!chain.enabled ? (
+              <span className="shrink-0 rounded-chip bg-ink-2/10 px-2 py-0.5 text-[11px] text-slate">Hidden</span>
+            ) : null}
+          </div>
+          <div className="text-xs text-slate">{chain.slug}</div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="url"
+          aria-label={`${chain.name} website`}
+          value={websiteUrl}
+          onChange={(e) => setWebsiteUrl(e.target.value)}
+          placeholder="https://chain-website.com"
+          className="w-full min-w-0 flex-1 rounded-lg border border-line bg-background px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
+        />
+        {isDirty ? (
+          <ActionButton variant="primary" size="sm" onClick={handleSaveWebsite} loading={updateMutation.isPending}>
+            Save
+          </ActionButton>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <AssetPicker
+          label="logo"
+          url={chain.logoUrl}
+          entityName={chain.name}
+          uploading={uploadLogoMutation.isPending}
+          onUpload={(file) => uploadLogoMutation.mutate({ chainId: chain.id, file })}
+        />
+        <AssetPicker
+          label="image"
+          url={chain.imageUrl}
+          entityName={chain.name}
+          uploading={uploadImageMutation.isPending}
+          onUpload={(file) => uploadImageMutation.mutate({ chainId: chain.id, file })}
+        />
+      </div>
+
+      <div className="mt-auto border-t border-line pt-3">
+        <FilterChip
+          label={chain.enabled ? 'Shown in the app' : 'Hidden from the app'}
+          checked={chain.enabled}
+          onChange={(enabled) => updateMutation.mutate({ chainId: chain.id, body: { enabled } })}
+        />
+      </div>
+
+      {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner> : null}
+    </div>
+  );
+};

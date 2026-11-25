@@ -7,7 +7,7 @@ import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 
 // "My products" (the header's account menu): the products the user follows

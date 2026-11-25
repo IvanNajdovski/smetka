@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сметка · Smetka</title>
+<meta name="description" content="Сметка: пазарувањето, полесно. Shopping made easy.">
+<meta name="theme-color" content="#f3f4ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121a15" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "PT Mono"; font-weight: 400; font-display: swap; src: url(fonts/pt-mono-cyrillic.woff2) format("woff2"); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+  @font-face { font-family: "PT Mono"; font-weight: 400; font-display: swap; src: url(fonts/pt-mono-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  :root {
+    --background: #f3f4ea; --foreground: #1b2420; --slate: #6b7570;
+    --teal: #2d5f45; --line: #dfe2cd; --surface: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #121a15; --foreground: #eeede4; --slate: #9ba79f;
+      --teal: #7bc9a0; --line: #28342c; --surface: #19231d;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; max-width: 30rem; width: 100%; margin: 0 auto; }
+  .logo { width: 120px; height: 160px; display: block; margin: 0 auto 16px; overflow: visible; }
+  .logo .paper { fill: var(--surface); stroke: var(--foreground); }
+  .logo .ink { stroke: var(--foreground); }
+  .logo .dash { stroke: var(--slate); }
+  .logo .total { stroke: var(--teal); stroke-dasharray: 18; stroke-dashoffset: 18; animation: draw 1.1s 0.5s ease-out forwards; }
+  .logo .row { stroke-dasharray: 18; stroke-dashoffset: 18; animation: draw 0.5s ease-out forwards; }
+  .logo .row:nth-of-type(2) { animation-delay: 0.1s; }
+  .logo .row:nth-of-type(3) { animation-delay: 0.2s; }
+  .logo .row:nth-of-type(4) { animation-delay: 0.3s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  h1 { font-family: "PT Mono", ui-monospace, monospace; font-size: clamp(3.3rem, 13vw, 4.6rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; -webkit-text-stroke: 0.022em currentColor; /* PT Mono has one weight; a thin stroke makes it semibold */ }
+  .tagline { margin-top: 28px; color: var(--teal); font-size: 1.15rem; font-weight: 500; letter-spacing: 0.01em; }
+  .soon { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 36px; color: var(--slate); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+  .soon::before, .soon::after { content: ""; width: 32px; height: 1px; background: var(--slate); opacity: 0.4; }
+  footer { margin-top: 40px; text-align: center; color: var(--slate); font-size: 0.8rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .logo .total, .logo .row { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 48 64" fill="none" stroke-linecap="round" aria-hidden="true">
+    <path class="paper" d="M9 9 Q9 6 12 6 H36 Q39 6 39 9 V56 L34 59.2 L29 56 L24 59.2 L19 56 L14 59.2 L9 56 Z" stroke-width="3" stroke-linejoin="round"/>
+    <path class="ink row" d="M15 16H33" stroke-width="3"/>
+    <path class="ink row" d="M15 23H28" stroke-width="3"/>
+    <path class="ink row" d="M15 30H31" stroke-width="3"/>
+    <path class="dash" d="M15 37.5h18" stroke-width="1.4" stroke-dasharray="1.6 1.6" stroke-linecap="butt"/>
+    <path class="total" d="M15 45H33" stroke-width="3.6"/>
+  </svg>
+  <h1>Сметка</h1>
+  <p class="tagline">Пазарувањето, полесно</p>
+  <p class="soon">Наскоро</p>
+</main>
+<footer>© 2026 Сметка</footer>
+</body>
+</html>

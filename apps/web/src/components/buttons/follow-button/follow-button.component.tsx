@@ -32,7 +32,7 @@ export const FollowButton = ({ goldProductId, name, className = '' }: IFollowBut
         e.stopPropagation();
         mutate({ goldProductId, follow: !isFollowed });
       }}
-      className={`flex size-8 items-center justify-center rounded-full text-paper transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+      className={`flex size-8 items-center justify-center rounded-control text-paper transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
         isFollowed ? 'bg-ink hover:bg-ink-hover' : 'bg-ink/30 hover:bg-ink/50'
       } ${className}`}
     >

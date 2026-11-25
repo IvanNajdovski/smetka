@@ -6,8 +6,9 @@ import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainDepartmentProductsProps } from './chain-department-products.types';
 
@@ -39,7 +40,7 @@ export const ChainDepartmentProducts = ({ chainSlug, departmentId }: IChainDepar
               <img
                 src={resolveAssetUrl(first.chain.logoUrl)}
                 alt={`${first.chain.name} logo`}
-                className="size-14 rounded-card border border-line bg-surface object-contain p-1.5 transition-colors hover:border-teal"
+                className={`size-14 rounded-card border border-line object-contain p-1.5 transition-colors hover:border-teal ${logoPlateClass(first.chain.logoOnDark)}`}
               />
             </Link>
           ) : null}

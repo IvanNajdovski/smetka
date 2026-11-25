@@ -7,7 +7,7 @@ import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.q
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from './compare-product-list.constants';
 import type { ICompareProductListProps } from './compare-product-list.types';
@@ -99,7 +99,7 @@ export const CompareProductList = ({
                 type="button"
                 onClick={() => fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="rounded-full border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
+                className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
               >
                 {isFetchingNextPage ? 'Loading…' : 'Load more'}
               </button>

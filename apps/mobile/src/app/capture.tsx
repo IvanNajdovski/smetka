@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
+import { ReceiptReadingLoader } from '@/components/indicators/receipt-reading-loader/receipt-reading-loader.component';
 import { PhotoStep } from '@/components/steps/photo-step/photo-step.component';
 import { QrScanStep } from '@/components/steps/qr-scan-step/qr-scan-step.component';
 import { ResultStep } from '@/components/steps/result-step/result-step.component';
@@ -22,7 +22,7 @@ const CaptureScreen = () => {
       case CaptureStepEnum.Photo:
         return <PhotoStep error={state.error} onPhotoTaken={(uri) => void onPhotoTaken(uri)} />;
       case CaptureStepEnum.Recognizing:
-        return <ScreenLoader label="Reading the receipt…" />;
+        return <ReceiptReadingLoader label="Reading the receipt…" />;
       case CaptureStepEnum.Review:
       case CaptureStepEnum.Uploading:
         return (

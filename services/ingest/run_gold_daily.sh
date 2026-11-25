@@ -86,6 +86,11 @@ flock 9
   echo "=== release gold $(date -Is)"
   uv run python release_gold.py --apply
 
+  # photos for new imageless gold from the chains' web shops (KAM, Ramstore),
+  # queued on /admin/to-review > Images; never applied without a person
+  echo "=== chain-site image suggestions $(date -Is)"
+  uv run python chain_site_images.py --since-days 7 --limit 150 || echo "chain-site images failed (non-fatal)"
+
   # the web home page: per chain/department stats on released gold, and each chain's current flyer
   echo "=== chain stats + flyers $(date -Is)"
   uv run python chain_stats.py

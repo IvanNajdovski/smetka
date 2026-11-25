@@ -52,10 +52,12 @@ workspace member.
 
 ```
 apps/mobile        Expo (React Native) — the primary app       apps/mobile/CLAUDE.md
-apps/web           Next.js — landing, auth, /admin tools        apps/web/CLAUDE.md
+apps/web           Next.js — the public site (deployed)          apps/web/CLAUDE.md
+apps/admin         Next.js — admin tools, local only (:3002)     apps/admin/CLAUDE.md
 services/api       NestJS + Fastify + Drizzle, Postgres         services/api/CLAUDE.md
 services/ingest    price-data pipeline (archive, parse, match)  services/ingest/CLAUDE.md
-packages/shared-types, packages/validation, packages/api-client
+packages/shared-types, packages/validation, packages/api-client,
+packages/ui        (shared React atoms + theme CSS, TS source)
 docs/              SPEC.md, SCAFFOLD.md (original briefs), receipt-format.md,
                    tasks/ (briefs for cloud sessions; delete once merged)
 ```
@@ -64,7 +66,7 @@ docs/              SPEC.md, SCAFFOLD.md (original briefs), receipt-format.md,
 
 ```
 pnpm install / dev / build / run lint / run typecheck / run test   # Turbo, from the root
-pnpm --filter <api|web|mobile|@smetka/shared-types|@smetka/validation|@smetka/api-client> <script>
+pnpm --filter <api|web|admin|mobile|@smetka/shared-types|@smetka/validation|@smetka/api-client> <script>
 pnpm db:up / db:down                    # local Postgres
 pnpm db:snapshot -- "<desc>"            # pg_dump to data/db-snapshots/ (+ .info.txt: description, row counts)
 pnpm db:snapshot -- --keep "<desc>"     # milestone: data/db-milestones/, never deleted unless the user says so
@@ -77,7 +79,8 @@ cd services/ingest && uv sync && uv run pytest -q
 - **Workspace packages are consumed as built CommonJS** (`dist/`). Root Turbo
   tasks rebuild them first; running one app alone doesn't. After changing
   `packages/*`, run `pnpm build` (or that package's `build`) or consumers
-  keep the old code without any error.
+  keep the old code without any error. Exception: `@smetka/ui` is TS
+  source, compiled by each Next app (`transpilePackages`), no build step.
 - `tsconfig.base.json` is extended only by `packages/*`; the apps have their
   own. `services/api` uses relative `.js` imports, no path alias.
 - **TypeScript naming**: enums end in `Enum`, interfaces start with `I`, type
@@ -120,7 +123,7 @@ Per `docs/SCAFFOLD.md` §8.
 0. **Price archive, seeding, parsing: done** for 15 MK sources (10 grocery
    chains, 3 pharmacies, dm.mk via OCR, 1 butcher chain) plus Serbia and
    Croatia tables.
-   `services/api`'s scheduler runs the daily pipeline per chain: ingest
+   The ingest worker (`services/api`'s `dist/worker`, separate from the API) runs the daily pipeline per chain: ingest
    (archive + parse) → silver for new listings → gold sync, as each chain
    comes in; the gold passes across chains (`run_gold_daily.sh`) run once
    every chain is in (`day_complete.py`, 17:00 at the latest). Still to do: KAM backfill from 2025-04-18,

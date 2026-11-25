@@ -18,7 +18,7 @@ const FRAME_CLASS = 'aspect-square bg-surface dark:p-2';
 const PLATE_CLASS = 'h-full overflow-hidden bg-photo dark:rounded-control';
 const IMAGE_CLASS = 'h-full w-full object-contain p-3 mix-blend-multiply select-none';
 const ARROW_CLASS =
-  'absolute top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface/90 text-ink-2 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-teal disabled:hidden';
+  'absolute top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-control border border-line bg-surface/90 text-ink-2 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-teal disabled:hidden';
 
 // a product card's photos, square: one image as it is; several on an Embla
 // carousel that swipes (touch or mouse drag; the images aren't natively

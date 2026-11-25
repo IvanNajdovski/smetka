@@ -20,9 +20,14 @@ export class QualityReviewController {
   constructor(private readonly qualityReviewService: QualityReviewService) {}
 
   @Get('gold')
-  async sampleGold(@Query('mode') mode?: GoldReviewModeEnum, @Query('chain') chain?: string, @Query('limit') limit?: string) {
+  async sampleGold(
+    @Query('mode') mode?: GoldReviewModeEnum,
+    @Query('chain') chain?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
     const picked = mode && Object.values(GoldReviewModeEnum).includes(mode) ? mode : GoldReviewModeEnum.Random;
-    return this.qualityReviewService.sampleGold(picked, chain || undefined, this.limit(limit, 20));
+    return this.qualityReviewService.sampleGold(picked, chain || undefined, this.limit(limit, 20), this.offset(offset));
   }
 
   @Get('silver')
@@ -30,9 +35,10 @@ export class QualityReviewController {
     @Query('mode') mode?: SilverReviewModeEnum,
     @Query('chain') chain?: string,
     @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
   ) {
     const picked = mode && Object.values(SilverReviewModeEnum).includes(mode) ? mode : SilverReviewModeEnum.Random;
-    return this.qualityReviewService.sampleSilver(picked, chain || undefined, this.limit(limit, 30));
+    return this.qualityReviewService.sampleSilver(picked, chain || undefined, this.limit(limit, 30), this.offset(offset));
   }
 
   @Get('counts')
@@ -66,6 +72,11 @@ export class QualityReviewController {
       throw new BadRequestException('verdict must be ok or wrong');
     }
     return this.qualityReviewService.markReviewed(layer, id, body.verdict, user.sub, body.note?.slice(0, 400));
+  }
+
+  private offset(raw: string | undefined): number {
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
 
   private limit(raw: string | undefined, fallback: number): number {

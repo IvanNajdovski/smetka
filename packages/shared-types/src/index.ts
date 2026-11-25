@@ -14,4 +14,5 @@ export * from './product-data';
 export * from './pipeline-run';
 export * from './landing';
 export * from './catalog';
+export * from './admin-data';
 export * from './translation';

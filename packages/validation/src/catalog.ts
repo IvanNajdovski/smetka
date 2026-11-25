@@ -31,6 +31,9 @@ export type TAssignCategoryInput = z.infer<typeof assignCategorySchema>;
 // specifically so the "flag this brand" checkbox can toggle without also
 // having to resend the website URL field.
 export const updateBrandSchema = z.object({
+  // the old names stay as aliases, so listings keep resolving to the brand
+  canonicalName: z.string().trim().min(1).max(120).optional(),
+  canonicalNameEn: z.string().trim().max(120).nullable().optional(),
   websiteUrl: z.string().url().max(512).nullable().optional(),
   checkRelatedProducts: z.boolean().optional(),
   description: z.string().max(2000).nullable().optional(),
@@ -68,9 +71,18 @@ export type TSetSaleTypeInput = z.infer<typeof setSaleTypeSchema>;
 
 // a gold product image added by URL on /admin (stored as given, not
 // downloaded); `primary` puts it first, making it gold_products.image_url
+// the page an image was taken from (http/https), kept as
+// gold_product_images.source_url so it can be credited or replaced later
+export const goldImageSourceUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .max(1024)
+  .regex(/^https?:\/\//i, 'Must be an http(s) link');
+
 export const addGoldImageSchema = z.object({
   url: z.string().url().max(512),
-  sourceUrl: z.string().url().max(1024).optional(),
+  sourceUrl: goldImageSourceUrlSchema.optional(),
   primary: z.boolean().default(false),
 });
 export type TAddGoldImageInput = z.input<typeof addGoldImageSchema>;
@@ -115,3 +127,11 @@ export const updateManufacturerSchema = z.object({
   ...manufacturerFields,
 });
 export type TUpdateManufacturerInput = z.infer<typeof updateManufacturerSchema>;
+
+// stage an image for replacing (To review > Copyright), or clear it with
+// null; a sourceUrl given with null records where a kept image came from
+export const flagGoldImageSchema = z.object({
+  replaceReason: z.string().trim().min(1).max(255).nullable(),
+  sourceUrl: goldImageSourceUrlSchema.optional(),
+});
+export type TFlagGoldImageInput = z.input<typeof flagGoldImageSchema>;

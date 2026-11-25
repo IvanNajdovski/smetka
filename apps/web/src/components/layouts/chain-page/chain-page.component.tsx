@@ -9,11 +9,11 @@ import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
-import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
+import { FilterChip, Skeleton } from '@smetka/ui';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainPageProps } from './chain-page.types';
 
@@ -78,7 +78,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
           </div>
           <div className="flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-center gap-5">
-              <span className="flex size-24 shrink-0 items-center justify-center rounded-card border border-line bg-surface p-2 shadow-xl shadow-ink/20">
+              <span className={`flex size-24 shrink-0 items-center justify-center rounded-card border border-line p-2 shadow-xl shadow-ink/20 ${logoPlateClass(chain.logoOnDark)}`}>
                 {chain.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                   <img src={resolveAssetUrl(chain.logoUrl)} alt={`${chain.name} logo`} className="max-h-full max-w-full object-contain" />

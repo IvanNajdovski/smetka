@@ -1,0 +1,20 @@
+# smetka.mk on the Synology NAS, compose project `smetka`. The `deploy` job
+# in .github/workflows/deploy-coming-soon.yml applies this file on the NAS's
+# GitHub runner (deploy/synology/runner/) after each image build, so edit it
+# here, not on the NAS. DSM's reverse proxy sends https://smetka.mk to port
+# 8090 (8080 is Pi-hole on this NAS). No bind mounts or relative paths: the
+# job feeds the file to `docker compose -f -`.
+services:
+  coming-soon:
+    image: ghcr.io/ivannajdovski/smetka-coming-soon:latest
+    container_name: smetka-coming-soon
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

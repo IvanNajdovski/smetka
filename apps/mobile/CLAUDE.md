@@ -111,6 +111,13 @@ as saved. `total_mismatch`/`manual` ask for a retake that keeps the scanned
 QR, and the server replaces the earlier upload of the same receipt. The
 photo itself never leaves the phone.
 
+While the receipt is read, `indicators/receipt-reading-loader` shows the
+brand mark with a scan band sweeping down it (Reanimated + `react-native-svg`,
+still under "reduce motion"). SVG shapes take colors as props, so it reads
+the theme tokens with NativeWind's `useUnstableNativeVariable` instead of
+`className`. `react-native-svg` is native: adding it needs a new development
+build.
+
 ### QR: no raw bytes available (known limitation)
 
 `docs/receipt-format.md` says to read the QR payload as bytes. **expo-camera
