@@ -63,10 +63,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   all" under the claim; under them the chain's own brands on an `inline`
   `brand-ribbon`), `layouts/brands-section` at the bottom (all brands, top 30
   by products, on the tilted `band` ribbon)
-  and `deals-section` (the deals, 12 a page with "Load more" from
-  `GET /landing/deals/page`, then `lists/compare-product-list`: every
-  other product in the filter with each chain's price, a name search and
-  "Load more"; while searching, the deals show in it too). Nested carousels pass
+  and, between them, `layouts/products-section` (two tabs, Promotions and
+  All products, over one `lists/product-grid`: the department chips and
+  the name search stay when switching, only the visible tab's list is
+  fetched; Promotions from `GET /landing/deals/page`, All from
+  `GET /landing/products`, both with `q`) and `layouts/brand-spotlight`
+  (the top brands on `chain-tabs` logo tiles; the picked brand's
+  `cards/brand-summary-card` left, `lists/brand-product-row` right: search,
+  the brand's categories on one scrolling chip row, its products on
+  `highlight-product-list` with every chain's price, the next page loading
+  at the row's end). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a

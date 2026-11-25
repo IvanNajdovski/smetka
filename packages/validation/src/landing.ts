@@ -20,9 +20,11 @@ export const landingProductsQuerySchema = z.object({
 export type TLandingProductsQuery = z.infer<typeof landingProductsQuerySchema>;
 
 // GET /landing/deals/page — one page of today's deals, optionally one
-// department ("All" without it)
+// department ("All" without it) and a name search
 export const landingDealsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
+  /** words to find in the deal's Macedonian or English name (either script) */
+  q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });

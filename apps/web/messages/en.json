@@ -73,8 +73,8 @@
     "empty": "No {chain} products are priced today."
   },
   "ChainTabs": {
-    "scrollLeft": "Scroll chains left",
-    "scrollRight": "Scroll chains right",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
     "label": "Chains"
   },
   "Common": {
@@ -91,14 +91,27 @@
   },
   "Deals": {
     "all": "All",
-    "title": "This week's deals",
-    "subtitle": "Promotions across every chain, each at the chain where it's cheapest.",
+    "title": "Today's prices",
     "filterLabel": "Filter deals by department",
-    "compareAll": "Compare every product",
-    "compareDepartment": "Compare all {department}",
-    "compareSubtitle": "Everything else on the chains' lists today: the rest of the promotions first, then every other product, with each chain's price.",
     "everyProduct": "Every product",
-    "allInDepartment": "All {department}"
+    "allInDepartment": "All {department}",
+    "subtitle": {
+      "promotions": "Promotions across every chain, each at the chain where it's cheapest.",
+      "all": "Every product on the chains' lists today, promotions first, with each chain's price."
+    },
+    "tabs": {
+      "promotions": "Promotions",
+      "all": "All products"
+    },
+    "tabsLabel": "Show",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search, e.g. млеко or mleko",
+    "noMatch": "Nothing matches “{q}”.",
+    "empty": {
+      "promotions": "No promotions here today.",
+      "all": "Nothing to compare here today."
+    },
+    "dealsIn": "Promotions: {department}"
   },
   "Diet": {
     "label": "Diet facts",
@@ -291,5 +304,14 @@
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
     "secondClass": "the chain's lower-grade produce; not counted as cheapest",
     "cheapest": "Cheapest"
+  },
+  "BrandSpotlight": {
+    "title": "Top brands",
+    "subtitle": "Pick a brand to see its products and every chain's price.",
+    "pickerLabel": "Brands",
+    "by": "by {maker}",
+    "searchLabel": "Search {brand} products",
+    "searchPlaceholder": "Search {brand}",
+    "unavailable": "This brand isn't available right now."
   }
 }

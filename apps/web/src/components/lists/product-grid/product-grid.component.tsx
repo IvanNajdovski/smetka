@@ -1,0 +1,70 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { ProductCard } from '@/components/cards/product-card/product-card.component';
+import { Skeleton } from '@smetka/ui';
+
+import type { IProductGridProps } from './product-grid.types';
+
+// a grid of product cards (one row per chain, cheapest first), with
+// "Showing x of y" and "Load more"; the caller owns the query, so the home
+// page's tabs and the compare lists share one look
+export const ProductGrid = ({
+  products,
+  label,
+  isLoading,
+  isError,
+  isStale = false,
+  total,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
+  emptyText,
+}: IProductGridProps) => {
+  const t = useTranslations('Compare');
+  const tc = useTranslations('Common');
+
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <Skeleton key={i} className="h-96 rounded-card" />
+        ))}
+      </div>
+    );
+  }
+  if (isError) return <p className="text-slate">{t('error')}</p>;
+  if (!products.length) return <p className="text-slate">{emptyText}</p>;
+
+  return (
+    <>
+      <ul
+        aria-label={label}
+        aria-busy={isStale}
+        className={`grid grid-cols-2 items-start gap-3 transition-opacity sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 ${isStale ? 'opacity-60' : ''}`}
+      >
+        {products.map((product) => (
+          <li key={`${product.goldProductId}-${product.chain.id}`}>
+            <ProductCard product={product} offers={product.offers} />
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 flex flex-col items-center gap-3">
+        <p className="text-xs text-slate" aria-live="polite">
+          {tc('showing', { shown: products.length, total })}
+        </p>
+        {hasNextPage ? (
+          <button
+            type="button"
+            onClick={onLoadMore}
+            disabled={isFetchingNextPage}
+            className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
+          >
+            {isFetchingNextPage ? tc('loading') : tc('loadMore')}
+          </button>
+        ) : null}
+      </div>
+    </>
+  );
+};

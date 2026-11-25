@@ -45,7 +45,7 @@ const ProgressBar = ({ progress }: { progress?: IChainTabsProgress }) => {
 // row that scrolls sideways, with an arrow at each end (disabled at that
 // end) and the picked tile kept in view. The tiles are WAI-ARIA tabs with
 // arrow keys (roving tabindex).
-export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTabsProps) => {
+export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress, label }: IChainTabsProps) => {
   const t = useTranslations('ChainTabs');
   const listRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -102,7 +102,7 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress }: IChainTab
       <div
         ref={listRef}
         role="tablist"
-        aria-label={t('label')}
+        aria-label={label ?? t('label')}
         onKeyDown={handleKeyDown}
         onScroll={updateArrows}
         className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden"
