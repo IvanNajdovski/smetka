@@ -10,7 +10,7 @@ import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';

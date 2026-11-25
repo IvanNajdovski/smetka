@@ -13,7 +13,7 @@ import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufactu
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { allergenLabel } from '@/components/indicators/diet-badges/diet-badges.helpers';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { NUTRITION_ROWS } from './product-page.constants';

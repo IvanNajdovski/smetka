@@ -2,31 +2,26 @@
 
 # apps/web
 
-Next.js (App Router): the marketing page (`src/app/page.tsx`), login and
-sign-up against `services/api`'s auth module, and the `/admin` pages
-(to review, runs, and the data sections: manufacturers, chains, brands,
-silver, gold). Tailwind v4 with
-CSS-first config in `src/app/globals.css`; colors only through the tokens in
+Next.js (App Router): the public site (home, chains, brands, products),
+plus login, sign-up and My products against `services/api`'s auth module
+(not in release 1). The admin tools are their own app, `apps/admin`. Tailwind
+v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colors only through the tokens in
 `.claude/rules/theming.md`. Component layout and hook order:
 `.claude/rules/ui-components.md`. Both follow the sibling preprop project's
 `apps/web`.
 
 ## Structure
 
-- **Inputs**: `components/inputs/{base-input,form-field,form-banner,...}` —
-  `Base*` wraps one `@headlessui/react` primitive, `Form*` adds label and
-  error; forms only use `Form*`. Selects are `base-select`/`form-select`
-  (Headless UI `Select`); `brand-select` is a form's brand field.
-  `category-picker` (the review cards' searchable subcategory pick, filtered
-  client-side over the tree in both languages) and `brand-picker` build on
-  `base-combobox`.
+- **Inputs**: `BaseInput`, `FormField`, `FormBanner`, `FilterChip`,
+  `Skeleton` and `AppLogo` come from `@smetka/ui` (`packages/ui`, shared
+  with `apps/admin`). `Base*` wraps one `@headlessui/react` primitive,
+  `Form*` adds label and error; forms only use `Form*`.
 - **Layouts**: `header` (reads `useAuth()`, rendered per page, not in the root
   layout; logged in, `navigation/user-menu`: an avatar with the email's first
-  letter opening a Headless UI `Menu` with the email, My products, Admin for
-  admins, and Log out), `my-products` (`/my-products`: the followed products
+  letter opening a Headless UI `Menu` with the email, My products and Log
+  out), `my-products` (`/my-products`: the followed products
   on the compare list with `followed`, from `GET /watchlist/products`; logged
-  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`),
-  `admin-shell` (`wide` for side-by-side panels).
+  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`).
 - **Home page**: `chain-hero` (Embla, one slide per chain, loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
@@ -94,7 +89,7 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
   MKD, Brand). A brand with no products is `noindex`. `app/sitemap.ts` lists
   home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
-  in `robots.ts`); `app/robots.ts` keeps out `/admin`, login, sign-up and My
+  in `robots.ts`); `app/robots.ts` keeps out login, sign-up and My
   products. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
   (`utils/constants/site.constants.ts`; unset is localhost, so set it in
   production). The lists on these pages still load in the browser, so a
@@ -118,46 +113,11 @@ CSS-first config in `src/app/globals.css`; colors only through the tokens in
 - Uploaded brand/chain images come back as either a full URL or a relative
   `/uploads/...` path; render them through `resolveAssetUrl()`.
 
-## Admin data sections
-
-Manufacturers, Chains, Brands, Silver and Gold are each a list component
-(`lists/<x>-admin-list`) on `layouts/admin-data-list`: a heading with the count, a search box, quick
-filter chips with counts, the rows, and `navigation/pagination`. The search
-matches any name in either script. `hooks/use-admin-list-params` keeps the
-search (`q`), filters (`f`), page and extras (`chain`) in the URL, so
-pages using it render inside `<Suspense>` (`useSearchParams`). The data
-comes from `api/queries/admin/admin-data.queries.ts`; every key starts
-`['admin-data']`, and the older admin mutations (images, merges, brand and
-chain edits) invalidate it too.
-- `/admin/silver/[id]` and `/admin/gold/[id]` edit a row with
-  `forms/product-edit-form`, which sends only the changed fields (`listing`
-  adds packaging, barcode and chain code).
-- Brands and Gold tick rows across pages and merge them on
-  `layouts/merge-bar` (pick the one to keep, confirm).
-- Gold's page also has `lists/gold-image-list` (removing an image asks
-  twice), `lists/gold-member-list` (tick listings, Split them off into one
-  new product), `lists/gold-link-search` (link
-  a listing after the API's link-check) and `lists/gold-merge-search`
-  (similar products or a search, merged into this one).
-- **Every list pages through the API** (`navigation/pagination`, fed the
-  API's `total`): the data sections, To review's queues, Runs and an
-  expanded run's items, a brand card's products and a maker card's brands.
-  Never fetch a whole list and slice it. The pager shows whenever a list has
-  rows; `hooks/use-page-clamp` steps back when settling empties the last page.
-- Gold list rows show every image (`lists/gold-row-images`, from the list
-  row's `gallery`, aggregated in SQL for the page's rows only). A thumbnail
-  opens `image-preview-modal` with Remove (asks once more); the separate
-  `buttons/image-upload-button` "+" takes clicked or dropped files
-  (appended; the first stays primary).
-- To review groups its queues as Gold, Silver, Brands, Manufacturers,
-  Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
-  (not on the site yet). `/admin/catalog` redirects to Gold and
-  `/admin/review` (the old Quality review) to To review.
-
 ## Gotchas
 
-- `packages/*` are built output. After changing `@smetka/api-client` or
-  `@smetka/validation`, rebuild them, or the page silently sends the old
+- `packages/*` are built output, except `@smetka/ui` (TS source, listed in
+  `next.config.ts`'s `transpilePackages`). After changing
+  `@smetka/api-client` or `@smetka/validation`, rebuild them, or the page silently sends the old
   request shape.
 - Typecheck with `pnpm --filter web build`: `LayoutProps` and route types are
   generated during the build, so a bare `tsc` fails.

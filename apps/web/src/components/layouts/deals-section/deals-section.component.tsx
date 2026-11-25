@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useLandingDealsInfiniteQuery, useLandingDealsQuery } from '@/api/queries/landing/landing.queries';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 
 import { ALL_FILTER_ID } from './deals-section.constants';

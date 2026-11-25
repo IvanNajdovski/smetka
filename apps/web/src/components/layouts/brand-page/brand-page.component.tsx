@@ -8,8 +8,7 @@ import { useBrandPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
-import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
+import { FilterChip, Skeleton } from '@smetka/ui';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';

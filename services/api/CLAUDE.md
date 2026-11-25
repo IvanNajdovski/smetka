@@ -8,12 +8,24 @@ This file describes the service as it is now plus the gotchas that still
 bite. It used to be a dated log (1,300 lines); the incidents behind each
 rule, with real numbers, are in `git log -p -- services/api/CLAUDE.md`.
 
+## Entry points
+
+Three processes from one build:
+- `dist/main` (`AppModule`, `pnpm start:prod`): the full API, admin and
+  auth included. Local only; `apps/admin` and the local web use it.
+- `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
+  read-only website needs: `landing`, `health`, `/uploads/`, GET-only CORS,
+  no multipart. A module the public site needs goes into `public.module.ts`
+  too; nothing that writes does.
+- `dist/worker` (`WorkerModule`): the ingest scheduler, no HTTP (below).
+
 ## Commands
 
 Run from `services/api/`, or `pnpm --filter api <script>` from the root.
 
 ```
 pnpm start:dev     # nest start --watch
+pnpm start:public  # node dist/public (after build)
 pnpm build         # nest build
 pnpm lint          # oxlint src/ test/
 pnpm test          # vitest run

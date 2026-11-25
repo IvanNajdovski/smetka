@@ -8,9 +8,10 @@
 
 - [ ] `apps/mobile`
 - [ ] `apps/web`
+- [ ] `apps/admin`
 - [ ] `services/api`
 - [ ] `services/ingest`
-- [ ] `packages/*` (`shared-types` / `validation` / `api-client`)
+- [ ] `packages/*` (`shared-types` / `validation` / `api-client` / `ui`)
 - [ ] Docs / CI / tooling only
 
 ## How it was tested
@@ -34,7 +35,7 @@
 - [ ] New routes an app calls get their Zod schema, `api-client` method and types in this PR (apps never call `fetch` directly)
 - [ ] `packages/*` changes rebuilt (`pnpm build`) before testing consumers
 
-### UI (`apps/web` / `apps/mobile`)
+### UI (`apps/web` / `apps/admin` / `apps/mobile`)
 - [ ] Components follow `.claude/rules/ui-components.md` (kind folders, `const` arrows, named exports, hook order); it and `theming.md` load when you open `apps/web` or `apps/mobile` files
 - [ ] Colors use semantic tokens only, with light **and** dark values (`.claude/rules/theming.md`)
 - [ ] `apps/mobile`: no `/opacity` modifiers on tokens, no raw color props

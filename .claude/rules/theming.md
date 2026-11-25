@@ -1,6 +1,8 @@
 ---
 paths:
   - "apps/web/**"
+  - "apps/admin/**"
+  - "packages/ui/**"
   - "apps/mobile/**"
 ---
 
@@ -75,8 +77,13 @@ both apps if the token is meant to exist in both.**
 
 ## Mechanism per app
 
-**`apps/web`** — Tailwind v4, CSS-first config in `src/app/globals.css` (no
-`tailwind.config.js`). Tokens are CSS custom properties registered in
+**`apps/web` and `apps/admin`** — Tailwind v4, CSS-first config. The tokens,
+the `dark` variant, corners, fonts and the logo animation live once in
+`packages/ui/src/styles/theme.css`, which each app's `src/app/globals.css`
+imports after `tailwindcss` (it also `@source`s the package's components);
+app-only keyframes stay in the app's `globals.css`. No
+`tailwind.config.js`. `apps/admin` has no theme toggle: it follows the
+saved choice or the system. Tokens are CSS custom properties registered in
 `@theme inline`, defined under `:root` (light) and overridden under the
 `.dark` class on `<html>`; `dark:` utilities follow the same class
 (`@custom-variant dark`). Never key colors off `prefers-color-scheme` in

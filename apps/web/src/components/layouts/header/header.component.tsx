@@ -1,14 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { UserRoleEnum } from '@smetka/shared-types';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 
 import { LinkButton } from '@/components/buttons/link-button/link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
-import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { AppLogo, Skeleton } from '@smetka/ui';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
@@ -33,7 +31,7 @@ export const Header = () => {
           <Skeleton className="h-9 w-24" />
         ) : isAuthenticated ? (
           user ? (
-            <UserMenu email={user.email} isAdmin={user.role === UserRoleEnum.Admin} onLogout={clearAccessToken} />
+            <UserMenu email={user.email} onLogout={clearAccessToken} />
           ) : null
         ) : (
           <>

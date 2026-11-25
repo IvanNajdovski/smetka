@@ -6,7 +6,7 @@ import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
+import { Skeleton } from '@smetka/ui';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 

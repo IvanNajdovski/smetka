@@ -9,8 +9,7 @@ import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
-import { Skeleton } from '@/components/indicators/skeleton/skeleton.component';
-import { FilterChip } from '@/components/inputs/filter-chip/filter-chip.component';
+import { FilterChip, Skeleton } from '@smetka/ui';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
