@@ -4,9 +4,9 @@
 1. A push to `master` that changes `deploy/coming-soon/` runs `.github/workflows/deploy-coming-soon.yml`.
 2. That workflow builds an nginx image for amd64 and arm64 and pushes it to `ghcr.io/ivannajdovski/smetka-coming-soon`.
 3. The workflow's `deploy` job then runs on the NAS itself, on a GitHub runner (`synology/runner/`). It pulls the new image and restarts the container with `synology/docker-compose.yml`, seconds after the build.
-4. DSM's reverse proxy serves `https://smetka.mk` from the container.
+4. A Cloudflare Tunnel (`synology/tunnel/`) serves `https://smetka.mk` from the container.
 
-The runner connects out to GitHub, so nothing on the NAS is opened for it. The site container listens only on `127.0.0.1:8090` (8080 is Pi-hole on this NAS).
+The runner connects out to GitHub and the tunnel connects out to Cloudflare, so nothing on the NAS is opened to the internet. The site container listens only on `127.0.0.1:8090` (8080 is Pi-hole on this NAS).
 
 **The runner controls Docker on the NAS.** Whoever can change workflows on `master` can run anything on the NAS through it. That's acceptable only because the repo is private and only the owner pushes to it. Never add a `pull_request` trigger to a job that runs on it, and don't make the repo public while the runner is registered.
 
@@ -30,22 +30,19 @@ After the workflow has run once:
 ### 3. First deploy
 Actions → `deploy-coming-soon` → **Run workflow** on `master`. The `image` job builds and pushes; the `deploy` job, on the NAS, creates the `smetka-coming-soon` container. Check it from an SSH session on the NAS: `curl -I http://127.0.0.1:8090` should answer `200`. It isn't reachable from your network on purpose.
 
-### 4. DNS and the router
-- **DNS:** at the smetka.mk registrar, add an `A` record for `smetka.mk` and for `www`, pointing to your public IP. It's shown at https://ifconfig.me from home.
-- **If your IP changes:** most home connections get a changing IP. In that case:
-  - turn on DDNS in DSM (Control Panel → External Access → DDNS, for example `yourname.synology.me`);
-  - set `www` as a `CNAME` to that DDNS name;
-  - keep the apex `A` record up to date, or use a DNS host that supports ALIAS records.
-- **Router:** forward TCP **80** and **443** to the NAS. Port 80 is needed for the Let's Encrypt check.
-- **CGNAT:** if your ISP uses carrier-grade NAT (the router's WAN IP differs from ifconfig.me), port forwarding can't work. Use a Cloudflare Tunnel instead.
+### 4. Cloudflare Tunnel (DNS, HTTPS, no open ports)
+The home IP changes, so the site is served through a Cloudflare Tunnel: `cloudflared` on the NAS (`synology/tunnel/`) connects out to Cloudflare, and Cloudflare sends `smetka.mk` down it. No router forward, no reverse proxy, no certificate on the NAS, and an IP change doesn't matter.
 
-### 5. HTTPS and the reverse proxy
-1. Control Panel → Security → Certificate → Add → **Get a certificate from Let's Encrypt**, with domain `smetka.mk` and alternative name `www.smetka.mk`.
-2. Control Panel → Login Portal → Advanced → **Reverse Proxy** → Create:
-   - source: `HTTPS`, `smetka.mk`, port `443`; turn on HSTS;
-   - destination: `HTTP`, `localhost`, port `8090`.
-3. Add the same rule for `www.smetka.mk`.
-4. Back in Certificate → Settings, assign the new certificate to both reverse-proxy entries.
+1. **Move the DNS to Cloudflare** (free plan): Cloudflare → Add a domain → `smetka.mk` → Free. It imports the existing records. Then at the registrar (uhost.mk), replace the nameservers with the two Cloudflare shows. `.mk` nameserver changes can take a few hours; Cloudflare emails when the domain is active.
+2. **Create the tunnel:** Cloudflare → Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared, name `smetka-nas`. Copy the token from the install command (the long value after `--token`).
+3. **Run it on the NAS:** Container Manager → Project → Create, name `smetka-tunnel`, a folder of its own (e.g. `docker/smetka-tunnel`), *Create docker-compose.yml*, paste `synology/tunnel/docker-compose.yml` and replace `${TUNNEL_TOKEN:?…}` with the token in quotes (Container Manager has no field for environment variables; that copy stays on the NAS). Skip the Web Station portal. The wizard's **Next** unlocks once the connector shows **Connected**.
+4. **Public hostnames** (the tunnel → Public Hostname → Add): `smetka.mk` → service `HTTP`, `localhost:8090`; the same for `www.smetka.mk`. Cloudflare replaces the old `A`/`CNAME` records for those names with tunnel records; delete any old `A` record it leaves behind.
+5. **HTTPS:** SSL/TLS → Edge Certificates → turn on **Always Use HTTPS**. Cloudflare holds the certificate.
+6. **Check** `https://smetka.mk` and `https://www.smetka.mk`, then close the old way in: remove the 80 and 443 forwards from the router (DSM → External Access → Router Configuration) and the `smetka.mk` / `www.smetka.mk` reverse-proxy rules and Let's Encrypt certificate in DSM.
+
+Unlike the runner's, the token stays in the project: `cloudflared` reads it on every start. Anyone with it can serve traffic for the tunnel, so keep it only there; if it leaks, refresh it on the tunnel's page and update the project.
+
+To update `cloudflared`, change its image version in `synology/tunnel/docker-compose.yml` and rebuild the `smetka-tunnel` project in Container Manager. Cloudflare supports a release for about a year.
 
 ## Changing the page
 Edit `deploy/coming-soon/index.html` and merge to `master`. The workflow builds the image within a couple of minutes, and the `deploy` job restarts it on the NAS right after. A change to `synology/docker-compose.yml` is applied the same way; don't edit the copy on the NAS.
@@ -60,6 +57,6 @@ To update the runner, change its image version in `synology/runner/docker-compos
 The real site (`apps/web`, `services/api`, Postgres) can follow the same pattern:
 - more images built by Actions;
 - more services in `synology/docker-compose.yml`, deployed by the same runner job;
-- more reverse-proxy rules.
+- more public hostnames on the tunnel.
 
 When it replaces this page, point `smetka.mk` at the web container and delete `deploy/coming-soon/`.
