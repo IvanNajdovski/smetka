@@ -997,25 +997,20 @@ export class CatalogAdminService {
     const { limit = 50, offset = 0 } = params;
     const conditions: SQL[] = [...this.buildBrandsConditions(params), ...extra];
 
-    // correlated scalar subquery, not a leftJoin+groupBy — a leftJoin
-    // would fan out on a one-to-many brand->silverProducts relationship,
-    // inflating the count. sql.raw('brands.id') is deliberate, not a
-    // shortcut — real bug found live 2026-09-05 (back when a second
-    // product table, catalog_products, existed alongside this one and
-    // also had its own `id` column): Drizzle's sql`` template interpolates
-    // a bare column reference as just its name ("id"), not table-qualified,
-    // so inside a subquery whose own FROM shared that column name, the
-    // unqualified "id" resolved to the wrong table's column. sql.raw with
-    // an explicit table prefix bypasses that and keeps the correlation
-    // correct regardless of what other tables get added later.
-    const silverCountSql = sql<number>`(select count(*) from ${silverProducts} where ${silverProducts.brandId} = ${sql.raw('brands.id')})::int`;
-
+    // both counts come from grouped joins (one pass each), not a subquery
+    // per brand: sorting every brand by per-row subqueries took a second.
+    // Grouped first, so the one-to-many silver rows can't fan out the list.
+    const silverCountSql = sql<number>`coalesce(sc.n, 0)::int`;
     // the brand's most widely sold gold product: release prep works top-down
     // by chain count, so the brands on products most shoppers see come first
-    const maxChainsSql = sql<number | null>`(select max(n) from (select count(distinct s.chain_id)::int n
-      from gold_products g join silver_products_gold_product l on l.gold_product_id = g.id
-      join silver_products s on s.id = l.silver_product_id
-      where g.brand_id = ${sql.raw('brands.id')} group by g.id) z)`;
+    const maxChainsSql = sql<number | null>`bm.max_chains`;
+    const silverCounts = sql`(select brand_id, count(*)::int n from silver_products
+      where brand_id is not null group by brand_id) sc`;
+    const brandMaxChains = sql`(select brand_id, max(n) max_chains from (
+        select g.brand_id, count(distinct s.chain_id)::int n
+        from gold_products g join silver_products_gold_product l on l.gold_product_id = g.id
+        join silver_products s on s.id = l.silver_product_id
+        where g.brand_id is not null group by g.id, g.brand_id) z group by brand_id) bm`;
 
     const rows = await this.db
       .select({
@@ -1039,6 +1034,8 @@ export class CatalogAdminService {
       .from(brands)
       .leftJoin(manufacturers, eq(manufacturers.id, brands.manufacturerId))
       .leftJoin(chains, eq(chains.id, brands.privateLabelChainId))
+      .leftJoin(silverCounts, sql`sc.brand_id = ${brands.id}`)
+      .leftJoin(brandMaxChains, sql`bm.brand_id = ${brands.id}`)
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(sql`${maxChainsSql} desc nulls last`, desc(silverCountSql), brands.canonicalName)
       .limit(limit)

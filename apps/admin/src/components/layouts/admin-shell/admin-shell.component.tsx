@@ -81,7 +81,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
             ))}
           </nav>
         </header>
-        <main className={`px-4 py-6 lg:px-8 lg:py-8 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}>{children}</main>
+        <main className={`px-4 py-6 lg:px-8 lg:py-8 ${wide ? 'max-w-[112rem]' : 'max-w-3xl'}`}>{children}</main>
       </div>
     </div>
   );

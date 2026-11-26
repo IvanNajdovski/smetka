@@ -70,3 +70,22 @@ export const missingImagesQuerySchema = z.object({
 export type TMissingImagesQuery = z.infer<typeof missingImagesQuerySchema>;
 export type TMissingImagesQueryInput = z.input<typeof missingImagesQuerySchema>;
 export type TMissingImageDepartment = (typeof missingImageDepartments)[number];
+
+// GET /admin/to-review/{listings,held-gold,names,english-names}: a queue
+// page narrowed by a search (any name, either script), a chain (slug) and,
+// on Listings and Held gold, one blocker (release_gold.py's reason)
+export const reviewQueueQuerySchema = z.object({
+  search: z.string().max(200).optional(),
+  chain: z
+    .string()
+    .regex(/^[a-z0-9_-]{1,40}$/)
+    .optional(),
+  blocker: z
+    .string()
+    .regex(/^[a-z_]{1,40}$/)
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type TReviewQueueQuery = z.infer<typeof reviewQueueQuerySchema>;
+export type TReviewQueueQueryInput = z.input<typeof reviewQueueQuerySchema>;

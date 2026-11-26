@@ -7,23 +7,25 @@ export const BLOCKED_IMAGE_HOSTS = ['domato.mk'];
 export const PERMISSION_PENDING_HOSTS = ['kam.com.mk', 'ramstoredodoma.com.mk'];
 
 const hostPattern = (hosts: string[]) => `'(^|[/.])(${hosts.map((h) => h.replace(/\./g, '\\.')).join('|')})(/|$)'`;
-const anyImage = (condition: string) =>
-  `exists (select 1 from gold_product_images i where i.gold_product_id = g.id and (${condition}))`;
-const members = (condition: string) =>
-  `exists (select 1 from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
-           where l.gold_product_id = g.id and (${condition}))`;
+/** what makes one image a copyright conflict, of unknown source, or a
+ *  chain's shop photo */
+export const IMAGE_CONFLICT_SQL = `i.replace_reason is not null or i.url ~* ${hostPattern(BLOCKED_IMAGE_HOSTS)} or i.source_url ~* ${hostPattern(BLOCKED_IMAGE_HOSTS)}`;
+const IMAGE_UNKNOWN_SQL = `i.source_url is null and i.source in ('search', 'review', 'generic', 'brand_site', 'chain_site', 'gs1')`;
+const IMAGE_CHAIN_PHOTO_SQL = `i.url ~* ${hostPattern(PERMISSION_PENDING_HOSTS)} or i.source_url ~* ${hostPattern(PERMISSION_PENDING_HOSTS)}`;
 
-/** each quick filter as a condition on gold product `g`; the image ones
- *  read gold_product_images, the listing ones its silver members */
+/** the image flags per product, one pass over gold_product_images joined as
+ *  `im` (an exists per product for each flag made the list slow) */
+export const GOLD_IMAGE_FLAGS_JOIN = `
+  left join (
+    select i.gold_product_id, bool_or(${IMAGE_CONFLICT_SQL}) conflict, bool_or(${IMAGE_UNKNOWN_SQL}) unknown_source,
+           bool_or(${IMAGE_CHAIN_PHOTO_SQL}) chain_photo
+    from gold_product_images i group by 1) im on im.gold_product_id = g.id`;
+
 export const GOLD_FILTER_SQL: Record<GoldAdminFilterEnum, string> = {
   [GoldAdminFilterEnum.NoImage]: 'g.image_url is null',
-  [GoldAdminFilterEnum.CopyrightConflict]: anyImage(
-    `i.replace_reason is not null or i.url ~* ${hostPattern(BLOCKED_IMAGE_HOSTS)} or i.source_url ~* ${hostPattern(BLOCKED_IMAGE_HOSTS)}`,
-  ),
-  [GoldAdminFilterEnum.UnknownSource]: anyImage(`i.source_url is null and i.source in ('search', 'review', 'generic', 'brand_site', 'chain_site', 'gs1')`),
-  [GoldAdminFilterEnum.ChainPhoto]: anyImage(
-    `i.url ~* ${hostPattern(PERMISSION_PENDING_HOSTS)} or i.source_url ~* ${hostPattern(PERMISSION_PENDING_HOSTS)}`,
-  ),
+  [GoldAdminFilterEnum.CopyrightConflict]: 'im.conflict',
+  [GoldAdminFilterEnum.UnknownSource]: 'im.unknown_source',
+  [GoldAdminFilterEnum.ChainPhoto]: 'im.chain_photo',
   [GoldAdminFilterEnum.Pending]: "g.status = 'pending'",
   [GoldAdminFilterEnum.NoEnglish]: "coalesce(g.canonical_name_en, '') = ''",
   [GoldAdminFilterEnum.NoBrand]: 'g.brand_id is null',
@@ -31,7 +33,8 @@ export const GOLD_FILTER_SQL: Record<GoldAdminFilterEnum, string> = {
   [GoldAdminFilterEnum.NoSize]: 'g.size_value is null',
   [GoldAdminFilterEnum.SingleListing]: 'm.listings = 1',
   [GoldAdminFilterEnum.ThreePlusChains]: 'm.chains >= 3',
-  [GoldAdminFilterEnum.FlaggedMember]: members("s.check_status = 'flagged'"),
+  // counted in the service's per-product pass (an exists per product was slow)
+  [GoldAdminFilterEnum.FlaggedMember]: 'm.flagged > 0',
 };
 
 export const GOLD_FILTERS = Object.values(GoldAdminFilterEnum);

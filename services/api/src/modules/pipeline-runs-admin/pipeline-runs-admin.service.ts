@@ -1,6 +1,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { open } from 'node:fs/promises';
+import { join, relative, resolve, sep } from 'node:path';
 
 import { and, asc, desc, eq, gt, inArray, ne, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 import type {
   GoldRunItemKindEnum,
@@ -10,6 +14,8 @@ import type {
   IIngestRun,
   IIngestRunChain,
   IPage,
+  IRunsDay,
+  IRunsDayChain,
   ISilverRun,
   ISilverRunItem,
   IngestJobEnum,
@@ -18,11 +24,20 @@ import type {
   PipelineRunSourceEnum,
   PipelineRunStatusEnum,
 } from '@smetka/shared-types';
+import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES } from '@smetka/shared-types';
+import type { TPipelineRunsQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
+import { dayState } from './pipeline-runs-admin.helpers.js';
 
 const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
+
+/** run statuses that count as "failed" for the Failed only filter */
+const NOT_OK = ['failed', 'interrupted', 'quota'];
+/** a failed gold run's log tail: this many lines, from at most this many bytes */
+const LOG_TAIL_LINES = 15;
+const LOG_TAIL_BYTES = 8192;
 
 /** Reads the pipeline run tables for /admin/runs. Written by
  *  IngestSchedulerService and services/ingest's run_log.py; read-only here.
@@ -31,13 +46,32 @@ const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
  *  the rows created (links: or moved) in the run's time window are shown. */
 @Injectable()
 export class PipelineRunsAdminService {
-  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+  constructor(
+    @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
+    private readonly config: ConfigService,
+  ) {}
 
   /** `activeOnly` drops the half-hourly polls that found nothing to ingest
    *  and didn't fail (most of them); a running one is kept. */
-  async ingestRuns(limit: number, offset: number, job?: string, activeOnly = false): Promise<IPage<IIngestRun>> {
+  async ingestRuns(q: TPipelineRunsQuery): Promise<IPage<IIngestRun>> {
+    const { limit, offset, job, activeOnly, chain, failedOnly } = q;
+    // with a chain: runs that archived or parsed it (a poll that only probed it doesn't count)
+    const chainRow = chain
+      ? sql`exists (select 1 from ingest_run_chains c where c.ingest_run_id = ${ingestRuns.id} and c.chain = ${chain}
+                    and c.archive_status <> 'skipped'${failedOnly ? sql` and (c.archive_status in ('failed', 'interrupted') or c.parse_status in ('failed', 'interrupted'))` : sql``})`
+      : undefined;
+    const failed =
+      failedOnly && !chain
+        ? or(
+            inArray(ingestRuns.status, NOT_OK),
+            sql`exists (select 1 from ingest_run_chains c where c.ingest_run_id = ${ingestRuns.id}
+                        and (c.archive_status in ('failed', 'interrupted') or c.parse_status in ('failed', 'interrupted')))`,
+          )
+        : undefined;
     const filters = [
       job ? eq(ingestRuns.job, job) : undefined,
+      chainRow,
+      failed,
       activeOnly
         ? or(
             gt(ingestRuns.ingestedCount, 0),
@@ -92,10 +126,20 @@ export class PipelineRunsAdminService {
     return { items, total: counted?.n ?? 0 };
   }
 
-  async silverRuns(limit: number, offset: number): Promise<IPage<ISilverRun>> {
+  async silverRuns({ limit, offset, chain, failedOnly }: TPipelineRunsQuery): Promise<IPage<ISilverRun>> {
+    const filters = [
+      // a chain: it built rows for it, or a quota stop left it waiting
+      chain
+        ? sql`(exists (select 1 from silver_products sp join chains ch on ch.id = sp.chain_id
+                       where sp.silver_run_id = ${silverRuns.id} and ch.slug = ${chain})
+               or ${chain} = any(${silverRuns.chainsLeft}))`
+        : undefined,
+      failedOnly ? inArray(silverRuns.status, NOT_OK) : undefined,
+    ].filter((f): f is SQL => f !== undefined);
+    const where = filters.length ? and(...filters) : undefined;
     const [rows, [counted]] = await Promise.all([
-      this.db.select().from(silverRuns).orderBy(desc(silverRuns.startedAt)).limit(limit).offset(offset),
-      this.db.select({ n: sql<number>`count(*)::int` }).from(silverRuns),
+      this.db.select().from(silverRuns).where(where).orderBy(desc(silverRuns.startedAt)).limit(limit).offset(offset),
+      this.db.select({ n: sql<number>`count(*)::int` }).from(silverRuns).where(where),
     ]);
     const items = rows.map((r) => ({
       id: r.id,
@@ -179,12 +223,28 @@ export class PipelineRunsAdminService {
     return { items, total: await pageTotal(rows, offset, () => this.silverRunItems(runId, 1, 0)) };
   }
 
-  async goldRuns(limit: number, offset: number): Promise<IPage<IGoldRun>> {
+  async goldRuns({ limit, offset, chain, failedOnly }: TPipelineRunsQuery): Promise<IPage<IGoldRun>> {
+    const filters = [
+      // a chain: the run linked or moved one of its listings
+      chain
+        ? sql`exists (select 1 from silver_products_gold_product l join silver_products sp on sp.id = l.silver_product_id
+                      join chains ch on ch.id = sp.chain_id
+                      where (l.gold_run_id = ${goldRuns.id} or l.moved_by_gold_run_id = ${goldRuns.id}) and ch.slug = ${chain})`
+        : undefined,
+      failedOnly ? or(inArray(goldRuns.status, NOT_OK), sql`coalesce(${goldRuns.exitCode}, 0) <> 0`) : undefined,
+    ].filter((f): f is SQL => f !== undefined);
+    const where = filters.length ? and(...filters) : undefined;
     const [rows, [counted]] = await Promise.all([
-      this.db.select().from(goldRuns).orderBy(desc(goldRuns.startedAt)).limit(limit).offset(offset),
-      this.db.select({ n: sql<number>`count(*)::int` }).from(goldRuns),
+      this.db.select().from(goldRuns).where(where).orderBy(desc(goldRuns.startedAt)).limit(limit).offset(offset),
+      this.db.select({ n: sql<number>`count(*)::int` }).from(goldRuns).where(where),
     ]);
-    const items = rows.map((r) => ({
+    const items = await Promise.all(rows.map((r) => this.goldRun(r)));
+    return { items, total: counted?.n ?? 0 };
+  }
+
+  private async goldRun(r: typeof goldRuns.$inferSelect): Promise<IGoldRun> {
+    const failed = NOT_OK.includes(r.status) || (r.exitCode ?? 0) !== 0;
+    return {
       id: r.id,
       startedAt: r.startedAt.toISOString(),
       finishedAt: iso(r.finishedAt),
@@ -200,8 +260,138 @@ export class PipelineRunsAdminService {
       snapshotFile: r.snapshotFile,
       logFile: r.logFile,
       source: r.source as PipelineRunSourceEnum,
-    }));
-    return { items, total: counted?.n ?? 0 };
+      logTail: failed && r.logFile ? await this.logTail(r.logFile) : null,
+    };
+  }
+
+  /** the last lines of a log under data/logs, or null when it's missing or
+   *  the path points elsewhere */
+  private async logTail(logFile: string): Promise<string | null> {
+    const logsDir = resolve(this.config.get<string>('INGEST_LOGS_DIR') ?? join(process.cwd(), '..', '..', 'data', 'logs'));
+    // run rows store the path from the repo root (data/logs/…)
+    const path = resolve(logsDir, logFile.replace(/^data\/logs\//, ''));
+    const rel = relative(logsDir, path);
+    if (rel.startsWith('..') || rel.includes(`..${sep}`)) return null;
+    try {
+      const fh = await open(path, 'r');
+      try {
+        const { size } = await fh.stat();
+        const length = Math.min(size, LOG_TAIL_BYTES);
+        const buf = Buffer.alloc(length);
+        await fh.read(buf, 0, length, size - length);
+        return buf.toString('utf8').trimEnd().split('\n').slice(-LOG_TAIL_LINES).join('\n') || null;
+      } finally {
+        await fh.close();
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  /** where each enabled chain stands on `day` (Skopje date, default today):
+   *  the ingest that did its work (else its latest poll), and what that
+   *  day's silver and gold runs made of its listings. Silver and gold runs
+   *  aren't per chain, but the rows they write carry the run id. */
+  async day(day?: string): Promise<IRunsDay> {
+    const theDay = day ? sql`${day}::date` : sql`(now() at time zone 'Europe/Skopje')::date`;
+    const onDay = (col: SQL) => sql`(${col} at time zone 'Europe/Skopje')::date = (select d from d)`;
+    const rows = await this.db.execute<{
+      day: string;
+      slug: string;
+      name: string;
+      probe: string | null;
+      archive_status: string | null;
+      parse_status: string | null;
+      at: string | null;
+      parse_rows: number | null;
+      new_listings: number | null;
+      error: string | null;
+      run_running: boolean | null;
+      silver: number;
+      no_silver: number;
+      gold: number;
+      no_gold: number;
+    }>(sql`
+      with d as (select ${theDay} d),
+      ing as (
+        select distinct on (c.chain) c.chain, c.probe, c.archive_status, c.parse_status, c.parse_rows, c.new_listings,
+               c.error, coalesce(c.parse_finished_at, c.archive_started_at, r.started_at) as at, r.status = 'running' as run_running
+        from ingest_run_chains c join ingest_runs r on r.id = c.ingest_run_id
+        where ${onDay(sql`r.started_at`)} and r.job <> 'run_rs_daily'
+        -- the run that archived it wins over the polls that only probed it
+        order by c.chain, (c.archive_status <> 'skipped') desc, r.started_at desc),
+      sr as (select id from silver_runs where ${onDay(sql`started_at`)}),
+      gr as (select id from gold_runs where ${onDay(sql`started_at`)}),
+      sil as (
+        select sp.chain_id, count(*)::int n,
+               count(*) filter (where coalesce(pc.name, cat.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}
+                 and not exists (select 1 from silver_products_gold_product l where l.silver_product_id = sp.id))::int no_gold
+        from silver_products sp
+        left join categories cat on cat.id = sp.category_id
+        left join categories pc on pc.id = cat.parent_id
+        where sp.silver_run_id in (select id from sr) group by 1),
+      gl as (
+        select sp.chain_id, count(*)::int n from silver_products_gold_product l join silver_products sp on sp.id = l.silver_product_id
+        where l.gold_run_id in (select id from gr) or l.moved_by_gold_run_id in (select id from gr) group by 1),
+      wait as (
+        select r.chain_id, count(*)::int n from raw_products r
+        where r.first_seen = (select d from d) and r.last_seen >= (select d from d) and r.silver_product_id is null
+          and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
+        group by 1)
+      select (select d from d)::text as day, ch.slug, ch.name, i.probe, i.archive_status, i.parse_status, i.at, i.parse_rows,
+             i.new_listings, i.error, i.run_running, coalesce(s.n, 0) silver, coalesce(w.n, 0) no_silver,
+             coalesce(g.n, 0) gold, coalesce(s.no_gold, 0) no_gold
+      from chains ch
+      left join ing i on i.chain = ch.slug
+      left join sil s on s.chain_id = ch.id
+      left join gl g on g.chain_id = ch.id
+      left join wait w on w.chain_id = ch.id
+      where ch.enabled
+      order by ch.name`);
+    const theDayText = rows[0]?.day ?? day ?? '';
+    const [[evening], [finished]] = await Promise.all([
+      this.db
+        .select()
+        .from(goldRuns)
+        .where(and(eq(goldRuns.source, 'scheduler'), sql`(${goldRuns.startedAt} at time zone 'Europe/Skopje')::date = ${theDayText}::date`))
+        .orderBy(desc(goldRuns.startedAt))
+        .limit(1),
+      this.db.execute<{ n: boolean }>(sql`
+        select exists (select 1 from ingest_runs where job = 'run_daily' and status <> 'running' and finished_at is not null
+                         and (started_at at time zone 'Europe/Skopje')::date = ${theDayText}::date) n`),
+    ]);
+    const chains = rows.map((r): IRunsDayChain => {
+      const base = {
+        probe: r.probe as IngestProbeEnum | null,
+        archiveStatus: r.archive_status as IngestStageStatusEnum | null,
+        parseStatus: r.parse_status as IngestStageStatusEnum | null,
+        runRunning: r.run_running ?? false,
+        waitingForSilver: r.no_silver,
+        waitingForGold: r.no_gold,
+      };
+      return {
+        chain: r.slug,
+        chainName: r.name,
+        state: dayState(base),
+        probe: base.probe,
+        archiveStatus: base.archiveStatus,
+        parseStatus: base.parseStatus,
+        at: r.at ? new Date(r.at).toISOString() : null,
+        parseRows: r.parse_rows,
+        newListings: r.new_listings,
+        error: r.error,
+        silverCreated: r.silver,
+        waitingForSilver: r.no_silver,
+        goldLinked: r.gold,
+        waitingForGold: r.no_gold,
+      };
+    });
+    return {
+      day: theDayText,
+      runDailyFinished: finished?.n ?? false,
+      chains,
+      evening: evening ? await this.goldRun(evening) : null,
+    };
   }
 
   /** silver -> gold links created or moved while the run ran */

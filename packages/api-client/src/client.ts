@@ -34,7 +34,7 @@ import type {
   IHeldGold,
   IGoldImageSuggestionGroup,
   IImageSuggestionDecision,
-  IListingCheck,
+  IListingCheckGroup,
   ILandingDeals,
   ILandingDealsPage,
   ILandingHero,
@@ -48,6 +48,7 @@ import type {
   SilverReviewModeEnum,
   IGoldRun,
   IGoldRunItem,
+  IRunsDay,
   IIngestRun,
   ISilverRun,
   ISilverRunItem,
@@ -72,6 +73,7 @@ import type {
   TResolveSizeReviewInput,
   TDecideImageSuggestionInput,
   TMissingImagesQueryInput,
+  TReviewQueueQueryInput,
   TResolveListingCheckInput,
   TSetSaleTypeInput,
   TAddGoldImageInput,
@@ -88,6 +90,7 @@ import type {
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
   TUpdateAdminSilverInput,
+  TPipelineRunsQueryInput,
 } from '@smetka/validation';
 
 export interface IApiClientOptions {
@@ -505,6 +508,12 @@ export class ApiClient {
     return query.toString();
   }
 
+  private queueQuery(query: TReviewQueueQueryInput): string {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== '') params.set(k, String(v));
+    return params.toString();
+  }
+
   private async uploadBrandAsset(brandId: string, file: File, path: 'logo' | 'image'): Promise<IBrand> {
     const token = await this.options.getAuthToken?.();
     const form = new FormData();
@@ -565,9 +574,11 @@ export class ApiClient {
     chain?: string,
     limit?: number,
     offset?: number,
+    search?: string,
   ): Promise<IPage<IReviewSilverProduct>> {
     const query = new URLSearchParams({ mode });
     if (chain) query.set('chain', chain);
+    if (search) query.set('search', search);
     if (limit) query.set('limit', String(limit));
     if (offset) query.set('offset', String(offset));
     return this.get(`/admin/review/silver?${query.toString()}`);
@@ -590,19 +601,30 @@ export class ApiClient {
     return this.post(`/admin/review/${layer}/${productId}`, { verdict, note });
   }
 
-  listIngestRuns(opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean } = {}): Promise<IPage<IIngestRun>> {
+  listIngestRuns(opts: TPipelineRunsQueryInput = {}): Promise<IPage<IIngestRun>> {
+    return this.get(`/admin/runs/ingest?${this.runsQuery(opts)}`);
+  }
+
+  listSilverRuns(opts: TPipelineRunsQueryInput = {}): Promise<IPage<ISilverRun>> {
+    return this.get(`/admin/runs/silver?${this.runsQuery(opts)}`);
+  }
+
+  listGoldRuns(opts: TPipelineRunsQueryInput = {}): Promise<IPage<IGoldRun>> {
+    return this.get(`/admin/runs/gold?${this.runsQuery(opts)}`);
+  }
+
+  /** one day's per-chain board (Skopje date; today when left out) */
+  getRunsDay(day?: string): Promise<IRunsDay> {
+    return this.get(`/admin/runs/day${day ? `?day=${encodeURIComponent(day)}` : ''}`);
+  }
+
+  private runsQuery(opts: TPipelineRunsQueryInput): string {
     const query = new URLSearchParams(this.page(opts.limit, opts.offset));
+    if (opts.chain) query.set('chain', opts.chain);
+    if (opts.failedOnly) query.set('failedOnly', 'true');
     if (opts.job) query.set('job', opts.job);
     if (opts.activeOnly) query.set('activeOnly', 'true');
-    return this.get(`/admin/runs/ingest?${query.toString()}`);
-  }
-
-  listSilverRuns(limit?: number, offset?: number): Promise<IPage<ISilverRun>> {
-    return this.get(`/admin/runs/silver?${this.page(limit, offset)}`);
-  }
-
-  listGoldRuns(limit?: number, offset?: number): Promise<IPage<IGoldRun>> {
-    return this.get(`/admin/runs/gold?${this.page(limit, offset)}`);
+    return query.toString();
   }
 
   listSilverRunItems(runId: string, limit?: number, offset?: number): Promise<IPage<ISilverRunItem>> {
@@ -627,16 +649,16 @@ export class ApiClient {
     return this.post(`/admin/to-review/categories/${goldProductId}`, body);
   }
 
-  listEnglishNameReviews(limit?: number, offset?: number): Promise<IPage<IEnglishNameReview>> {
-    return this.get(`/admin/to-review/english-names?${this.page(limit, offset)}`);
+  listEnglishNameReviews(query: TReviewQueueQueryInput = {}): Promise<IPage<IEnglishNameReview>> {
+    return this.get(`/admin/to-review/english-names?${this.queueQuery(query)}`);
   }
 
   resolveEnglishName(silverProductId: string, body: TResolveEnglishNameInput): Promise<{ id: string }> {
     return this.post(`/admin/to-review/english-names/${silverProductId}`, body);
   }
 
-  listProductNameReviews(limit?: number, offset?: number): Promise<IPage<IProductNameReview>> {
-    return this.get(`/admin/to-review/names?${this.page(limit, offset)}`);
+  listProductNameReviews(query: TReviewQueueQueryInput = {}): Promise<IPage<IProductNameReview>> {
+    return this.get(`/admin/to-review/names?${this.queueQuery(query)}`);
   }
 
   resolveProductName(silverProductId: string, body: TResolveProductNameInput): Promise<{ id: string }> {
@@ -651,8 +673,10 @@ export class ApiClient {
     return this.post(`/admin/to-review/sizes/${goldProductId}`, body);
   }
 
-  listListingChecks(limit?: number, offset?: number): Promise<IPage<IListingCheck>> {
-    return this.get(`/admin/to-review/listings?${this.page(limit, offset)}`);
+  /** gold products with listings to check, paged by product; filterCounts
+   *  counts products per flag reason (same search and chain) */
+  listListingChecks(query: TReviewQueueQueryInput = {}): Promise<IAdminPage<IListingCheckGroup>> {
+    return this.get(`/admin/to-review/listings?${this.queueQuery(query)}`);
   }
 
   resolveListingCheck(
@@ -662,8 +686,9 @@ export class ApiClient {
     return this.post(`/admin/to-review/listings/${silverProductId}`, body);
   }
 
-  listHeldGold(limit?: number, offset?: number): Promise<IPage<IHeldGold>> {
-    return this.get(`/admin/to-review/held-gold?${this.page(limit, offset)}`);
+  /** held gold; filterCounts counts products per release blocker */
+  listHeldGold(query: TReviewQueueQueryInput = {}): Promise<IAdminPage<IHeldGold>> {
+    return this.get(`/admin/to-review/held-gold?${this.queueQuery(query)}`);
   }
 
   listImageSuggestions(limit?: number, offset?: number): Promise<IPage<IGoldImageSuggestionGroup>> {

@@ -67,7 +67,8 @@ kind-by-kind to what each app actually ends up needing):
   another component (mobile `receipt-line-suggestions`, web `gold-image-list`,
   `gold-row-images` (a gold list row's thumbnails plus the upload "+");
   the admin data sections' `<x>-admin-list`s, shown on their pages and,
-  with a fixed filter, on To review),
+  with a fixed filter, on To review; admin `runs-day-board`: the Runs
+  page's per-chain day board),
   or a row of display tiles with its own small state (web
   `highlight-product-list`: products on an Embla row with arrows (a hero
   highlight's; `showOffers` and `onEndReached` for the brand section);

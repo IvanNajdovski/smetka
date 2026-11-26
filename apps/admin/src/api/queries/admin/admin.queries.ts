@@ -23,6 +23,7 @@ import type {
   TUpdateBrandInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
+  TReviewQueueQueryInput,
 } from '@smetka/validation';
 
 import * as adminService from '@/api/services/admin/admin.service';
@@ -330,12 +331,32 @@ export const useUploadChainImageMutation = () => {
   });
 };
 
+/** a To review queue's search, chain (slug) and blocker */
+export interface IQueueFilters {
+  search?: string;
+  chain?: string;
+  blocker?: string;
+}
+
+const queueQuery = (filters: IQueueFilters, page: number, pageSize: number): TReviewQueueQueryInput => ({
+  ...filters,
+  limit: pageSize,
+  offset: page * pageSize,
+});
+
 // Review samples are random: a refetch would reshuffle the page under the
 // reviewer, so they're fetched once and only replaced on "Refresh".
-export const useSilverReviewSampleQuery = (mode: SilverReviewModeEnum, page: number, pageSize: number, chain?: string) =>
+export const useSilverReviewSampleQuery = (
+  mode: SilverReviewModeEnum,
+  page: number,
+  pageSize: number,
+  filters: IQueueFilters = {},
+  enabled = true,
+) =>
   useQuery({
-    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'silver', mode, chain ?? 'all', page],
-    queryFn: () => adminService.sampleSilverForReview(mode, chain, pageSize, page * pageSize),
+    queryKey: [...QUALITY_REVIEW_QUERY_KEY, 'silver', mode, filters.chain ?? 'all', filters.search ?? '', page],
+    queryFn: () => adminService.sampleSilverForReview(mode, filters.chain, pageSize, page * pageSize, filters.search),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -387,19 +408,21 @@ export const useCategoryConflictsQuery = (page: number, pageSize: number) =>
     refetchOnWindowFocus: false,
   });
 
-export const useEnglishNameReviewsQuery = (page: number, pageSize: number) =>
+export const useEnglishNameReviewsQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
   useQuery({
-    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'english-names', page],
-    queryFn: () => adminService.listEnglishNameReviews(pageSize, page * pageSize),
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'english-names', filters, page],
+    queryFn: () => adminService.listEnglishNameReviews(queueQuery(filters, page, pageSize)),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
 
-export const useProductNameReviewsQuery = (page: number, pageSize: number) =>
+export const useProductNameReviewsQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
   useQuery({
-    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'names', page],
-    queryFn: () => adminService.listProductNameReviews(pageSize, page * pageSize),
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'names', filters, page],
+    queryFn: () => adminService.listProductNameReviews(queueQuery(filters, page, pageSize)),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -414,10 +437,11 @@ export const useSizeReviewsQuery = (page: number, pageSize: number) =>
     refetchOnWindowFocus: false,
   });
 
-export const useListingChecksQuery = (page: number, pageSize: number) =>
+export const useListingChecksQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
   useQuery({
-    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'listings', page],
-    queryFn: () => adminService.listListingChecks(pageSize, page * pageSize),
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'listings', filters, page],
+    queryFn: () => adminService.listListingChecks(queueQuery(filters, page, pageSize)),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -435,10 +459,11 @@ export const useResolveListingCheckMutation = () => {
   });
 };
 
-export const useHeldGoldQuery = (page: number, pageSize: number) =>
+export const useHeldGoldQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
   useQuery({
-    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'held-gold', page],
-    queryFn: () => adminService.listHeldGold(pageSize, page * pageSize),
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'held-gold', filters, page],
+    queryFn: () => adminService.listHeldGold(queueQuery(filters, page, pageSize)),
+    enabled,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
@@ -568,26 +593,48 @@ const PIPELINE_RUNS_QUERY_KEY = ['pipeline-runs'];
 // a running job changes its row as it goes: poll while the page is open
 const RUNS_REFETCH_MS = 30_000;
 
-export const useIngestRunsQuery = (page: number, pageSize: number, job?: string, activeOnly = false) =>
+/** a run table's chain and Failed only filters (ingest also: job, hide empty polls) */
+export interface IRunsFilters {
+  chain?: string;
+  failedOnly?: boolean;
+  job?: string;
+  activeOnly?: boolean;
+}
+
+export const useIngestRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
   useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'ingest', page, job, activeOnly],
-    queryFn: () => adminService.listIngestRuns({ limit: pageSize, offset: page * pageSize, job, activeOnly }),
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'ingest', filters, page],
+    queryFn: () => adminService.listIngestRuns({ ...filters, limit: pageSize, offset: page * pageSize }),
     placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
+    enabled,
   });
 
-export const useSilverRunsQuery = (page: number, pageSize: number) =>
+export const useSilverRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
   useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver', page],
-    queryFn: () => adminService.listSilverRuns(pageSize, page * pageSize),
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver', filters, page],
+    queryFn: () =>
+      adminService.listSilverRuns({ chain: filters.chain, failedOnly: filters.failedOnly, limit: pageSize, offset: page * pageSize }),
     placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
+    enabled,
   });
 
-export const useGoldRunsQuery = (page: number, pageSize: number) =>
+export const useGoldRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
   useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold', page],
-    queryFn: () => adminService.listGoldRuns(pageSize, page * pageSize),
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold', filters, page],
+    queryFn: () =>
+      adminService.listGoldRuns({ chain: filters.chain, failedOnly: filters.failedOnly, limit: pageSize, offset: page * pageSize }),
+    placeholderData: keepPreviousData,
+    refetchInterval: RUNS_REFETCH_MS,
+    enabled,
+  });
+
+/** one day's per-chain board; today when `day` is left out */
+export const useRunsDayQuery = (day?: string) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'day', day ?? 'today'],
+    queryFn: () => adminService.getRunsDay(day),
     placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
   });

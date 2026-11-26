@@ -1,0 +1,38 @@
+import { IngestProbeEnum, IngestStageStatusEnum } from '@smetka/shared-types';
+import type { IRunsDayChain } from '@smetka/shared-types';
+
+/** YYYY-MM-DD moved by `days` (calendar math in UTC, no time zone drift) */
+export const shiftDay = (day: string, days: number): string => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+
+/** "Thu 26 Nov" */
+export const formatBoardDay = (day: string): string =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** "10:13" Skopje */
+export const formatClock = (iso: string): string =>
+  new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Europe/Skopje', hour: '2-digit', minute: '2-digit' });
+
+/** the ingest cell's one line */
+export const ingestSummary = (c: IRunsDayChain): string => {
+  const at = c.at ? formatClock(c.at) : undefined;
+  if (c.archiveStatus === null) return 'no ingest';
+  if (c.archiveStatus === IngestStageStatusEnum.Skipped) {
+    if (c.probe === IngestProbeEnum.NotOut) return `not published yet${at ? ` · polled ${at}` : ''}`;
+    if (c.probe === IngestProbeEnum.ProbeFailed) return `probe failed${at ? ` · ${at}` : ''}`;
+    return 'not reached';
+  }
+  if (c.parseStatus === IngestStageStatusEnum.Ok || c.parseStatus === IngestStageStatusEnum.Skipped) {
+    return [
+      `parsed${at ? ` ${at}` : ''}`,
+      c.parseRows !== null ? `${c.parseRows.toLocaleString()} rows` : null,
+      c.newListings !== null ? `${c.newListings.toLocaleString()} new` : null,
+      c.probe === IngestProbeEnum.Deadline ? 'at the 16:00 deadline' : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return `archive ${c.archiveStatus} · parse ${c.parseStatus ?? '—'}`;
+};

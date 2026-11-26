@@ -6,6 +6,7 @@ import {
   resolveProductNameSchema,
   resolveListingCheckSchema,
   resolveSizeReviewSchema,
+  reviewQueueQuerySchema,
 } from '@smetka/validation';
 import type {
   TResolveCategoryConflictInput,
@@ -13,6 +14,7 @@ import type {
   TResolveProductNameInput,
   TResolveListingCheckInput,
   TResolveSizeReviewInput,
+  TReviewQueueQuery,
 } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
@@ -48,8 +50,8 @@ export class ReviewQueueController {
   }
 
   @Get('english-names')
-  async englishNames(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.reviewQueueService.englishNames(this.limit(limit, 30), this.offset(offset));
+  async englishNames(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.englishNames(query);
   }
 
   @Post('english-names/:id')
@@ -62,8 +64,8 @@ export class ReviewQueueController {
   }
 
   @Get('names')
-  async productNames(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.reviewQueueService.productNames(this.limit(limit, 30), this.offset(offset));
+  async productNames(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.productNames(query);
   }
 
   @Post('names/:id')
@@ -90,8 +92,8 @@ export class ReviewQueueController {
   }
 
   @Get('listings')
-  async listingChecks(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.reviewQueueService.listingChecks(this.limit(limit, 20), this.offset(offset));
+  async listingChecks(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.listingChecks(query);
   }
 
   @Post('listings/:silverProductId')
@@ -104,8 +106,8 @@ export class ReviewQueueController {
   }
 
   @Get('held-gold')
-  async heldGold(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.reviewQueueService.heldGold(this.limit(limit, 20), this.offset(offset));
+  async heldGold(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.heldGold(query);
   }
 
   private limit(raw: string | undefined, fallback: number): number {

@@ -22,6 +22,8 @@ import type {
   TUpdateBrandInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
+  TReviewQueueQueryInput,
+  TPipelineRunsQueryInput,
 } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
@@ -127,8 +129,8 @@ export const uploadChainLogo = (chainId: string, file: File) => apiClient.upload
 
 export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);
 
-export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string, limit?: number, offset?: number) =>
-  apiClient.sampleSilverForReview(mode, chain, limit, offset);
+export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string, limit?: number, offset?: number, search?: string) =>
+  apiClient.sampleSilverForReview(mode, chain, limit, offset, search);
 
 export const markReviewed = (
   layer: QualityReviewLayerEnum,
@@ -147,12 +149,12 @@ export const listCategoryConflicts = (limit?: number, offset?: number) => apiCli
 export const resolveCategoryConflict = (goldProductId: string, body: TResolveCategoryConflictInput) =>
   apiClient.resolveCategoryConflict(goldProductId, body);
 
-export const listEnglishNameReviews = (limit?: number, offset?: number) => apiClient.listEnglishNameReviews(limit, offset);
+export const listEnglishNameReviews = (query: TReviewQueueQueryInput) => apiClient.listEnglishNameReviews(query);
 
 export const resolveEnglishName = (silverProductId: string, body: TResolveEnglishNameInput) =>
   apiClient.resolveEnglishName(silverProductId, body);
 
-export const listProductNameReviews = (limit?: number, offset?: number) => apiClient.listProductNameReviews(limit, offset);
+export const listProductNameReviews = (query: TReviewQueueQueryInput) => apiClient.listProductNameReviews(query);
 
 export const resolveProductName = (silverProductId: string, body: TResolveProductNameInput) =>
   apiClient.resolveProductName(silverProductId, body);
@@ -162,12 +164,12 @@ export const listSizeReviews = (limit?: number, offset?: number) => apiClient.li
 export const resolveSizeReview = (goldProductId: string, body: TResolveSizeReviewInput) =>
   apiClient.resolveSizeReview(goldProductId, body);
 
-export const listListingChecks = (limit?: number, offset?: number) => apiClient.listListingChecks(limit, offset);
+export const listListingChecks = (query: TReviewQueueQueryInput) => apiClient.listListingChecks(query);
 
 export const resolveListingCheck = (silverProductId: string, body: TResolveListingCheckInput) =>
   apiClient.resolveListingCheck(silverProductId, body);
 
-export const listHeldGold = (limit?: number, offset?: number) => apiClient.listHeldGold(limit, offset);
+export const listHeldGold = (query: TReviewQueueQueryInput) => apiClient.listHeldGold(query);
 
 export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
 export const listCopyrightImages = (limit?: number, offset?: number) => apiClient.listCopyrightImages(limit, offset);
@@ -180,12 +182,13 @@ export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.
 export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
   apiClient.decideImageSuggestion(id, body);
 
-export const listIngestRuns = (opts: { limit?: number; offset?: number; job?: string; activeOnly?: boolean }) =>
-  apiClient.listIngestRuns(opts);
+export const listIngestRuns = (opts: TPipelineRunsQueryInput) => apiClient.listIngestRuns(opts);
 
-export const listSilverRuns = (limit?: number, offset?: number) => apiClient.listSilverRuns(limit, offset);
+export const listSilverRuns = (opts: TPipelineRunsQueryInput) => apiClient.listSilverRuns(opts);
 
-export const listGoldRuns = (limit?: number, offset?: number) => apiClient.listGoldRuns(limit, offset);
+export const listGoldRuns = (opts: TPipelineRunsQueryInput) => apiClient.listGoldRuns(opts);
+
+export const getRunsDay = (day?: string) => apiClient.getRunsDay(day);
 
 export const listSilverRunItems = (runId: string, limit?: number, offset?: number) =>
   apiClient.listSilverRunItems(runId, limit, offset);

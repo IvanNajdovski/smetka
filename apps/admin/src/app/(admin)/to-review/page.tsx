@@ -1,10 +1,10 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
-import { Suspense, useCallback, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 
 import {
   useCatalogCategoriesQuery,
+  useChainsQuery,
   useCategoryConflictsQuery,
   useEnglishNameReviewsQuery,
   useHeldGoldQuery,
@@ -17,6 +17,7 @@ import {
   useSilverReviewSampleQuery,
   useSizeReviewsQuery,
 } from '@/api/queries/admin/admin.queries';
+import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
 import {
   BrandAdminFilterEnum,
@@ -35,63 +36,80 @@ import { EnglishNameCard } from '@/components/cards/english-name-card/english-na
 import { ProductNameCard } from '@/components/cards/product-name-card/product-name-card.component';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
-import { Skeleton } from '@smetka/ui';
+import { FilterChip, Skeleton } from '@smetka/ui';
 import { AdminShell } from '@/components/layouts/admin-shell/admin-shell.component';
 import { BrandAdminList } from '@/components/lists/brand-admin-list/brand-admin-list.component';
 import { ChainAdminList } from '@/components/lists/chain-admin-list/chain-admin-list.component';
 import { ManufacturerAdminList } from '@/components/lists/manufacturer-admin-list/manufacturer-admin-list.component';
+import { BaseSelect } from '@/components/inputs/base-select/base-select.component';
+import { blockerLabel } from '@/components/cards/listing-check-card/listing-check-card.helpers';
 import { Pagination } from '@/components/navigation/pagination/pagination.component';
+import { useAdminListParams } from '@/hooks/use-admin-list-params/use-admin-list-params.hook';
 import { usePageClamp } from '@/hooks/use-page-clamp/use-page-clamp.hook';
 
-import { MISSING_IMAGE_DEPARTMENT_PILLS, NEW_TABS, QUEUE_PAGE_SIZE, QUEUE_TABS, REVIEW_GROUPS } from './to-review.constants';
+import {
+  ALL_TABS,
+  BLOCKER_CHIPS,
+  FILTERABLE_TABS,
+  MISSING_IMAGE_DEPARTMENT_PILLS,
+  NEW_TABS,
+  QUEUE_PAGE_SIZE,
+  QUEUE_TABS,
+  REVIEW_GROUPS,
+} from './to-review.constants';
 import type { TNewTab, TQueueTab, TReviewTab } from './to-review.constants';
 
 // Everything services/ingest left for a person, one queue per tab with its
 // count. Postgres pages each queue (the pager under the list); settled
 // items drop out locally, and "Refresh" draws the page again (settled ones
-// are gone server-side). The New tabs are
-// the Data sections' own lists, filtered to what isn't on the site yet.
-const ToReviewPage = () => {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [tab, setTab] = useState<TReviewTab>('listings');
-  const [page, setPage] = useState<Record<TQueueTab, number>>({
-    listings: 0,
-    heldGold: 0,
-    images: 0,
-    missingImages: 0,
-    copyrightImages: 0,
-    categories: 0,
-    sizes: 0,
-    names: 0,
-    englishNames: 0,
-    brands: 0,
-  });
+// are gone server-side). The tab, page, search, chain and reason live in the
+// URL, so a reload or Back keeps the place. The New tabs are the Data
+// sections' own lists, filtered to what isn't on the site yet.
+const ToReviewContent = () => {
+  const list = useAdminListParams();
+
   const [done, setDone] = useState<Set<string>>(new Set());
   const [missingDepartment, setMissingDepartment] = useState<TMissingImageDepartment | undefined>(undefined);
   const [looseOnly, setLooseOnly] = useState(true);
 
+  const urlTab = list.get('tab') as TReviewTab | undefined;
+  const tab: TReviewTab = urlTab && ALL_TABS.includes(urlTab) ? urlTab : 'listings';
+  const chain = list.get('chain');
+  const blocker = list.get('blocker');
+  const filters = useMemo<IQueueFilters>(() => ({ search: list.query, chain, blocker }), [list.query, chain, blocker]);
+  const page = list.page;
+  // only the open tab pages; the others ask for their first page
+  const pageOf = (t: TQueueTab) => (tab === t ? page : 0);
+  const filtersOf = (t: TQueueTab): IQueueFilters => (tab !== t ? {} : BLOCKER_CHIPS[t] ? filters : { ...filters, blocker: undefined });
+
   const { data: counts } = useReviewQueueCountsQuery();
   const { data: categories } = useCatalogCategoriesQuery();
-  const listingsQuery = useListingChecksQuery(page.listings, QUEUE_PAGE_SIZE);
-  const heldGoldQuery = useHeldGoldQuery(page.heldGold, QUEUE_PAGE_SIZE);
-  const imagesQuery = useImageSuggestionsQuery(page.images, QUEUE_PAGE_SIZE);
+  const { data: chains } = useChainsQuery();
+  const listingsQuery = useListingChecksQuery(pageOf('listings'), QUEUE_PAGE_SIZE, filtersOf('listings'), tab === 'listings');
+  const heldGoldQuery = useHeldGoldQuery(pageOf('heldGold'), QUEUE_PAGE_SIZE, filtersOf('heldGold'), tab === 'heldGold');
+  const imagesQuery = useImageSuggestionsQuery(pageOf('images'), QUEUE_PAGE_SIZE);
   const missingImagesQuery = useMissingImagesQuery(
-    page.missingImages,
+    pageOf('missingImages'),
     QUEUE_PAGE_SIZE,
     missingDepartment,
     looseOnly,
     tab === 'missingImages',
   );
-  const copyrightQuery = useCopyrightImagesQuery(page.copyrightImages, QUEUE_PAGE_SIZE, tab === 'copyrightImages');
-  const conflictsQuery = useCategoryConflictsQuery(page.categories, QUEUE_PAGE_SIZE);
-  const sizesQuery = useSizeReviewsQuery(page.sizes, QUEUE_PAGE_SIZE);
-  const productNamesQuery = useProductNameReviewsQuery(page.names, QUEUE_PAGE_SIZE);
-  const namesQuery = useEnglishNameReviewsQuery(page.englishNames, QUEUE_PAGE_SIZE);
-  const brandsQuery = useSilverReviewSampleQuery(SilverReviewModeEnum.UndeterminedBrand, page.brands, QUEUE_PAGE_SIZE);
+  const copyrightQuery = useCopyrightImagesQuery(pageOf('copyrightImages'), QUEUE_PAGE_SIZE, tab === 'copyrightImages');
+  const conflictsQuery = useCategoryConflictsQuery(pageOf('categories'), QUEUE_PAGE_SIZE);
+  const sizesQuery = useSizeReviewsQuery(pageOf('sizes'), QUEUE_PAGE_SIZE);
+  const productNamesQuery = useProductNameReviewsQuery(pageOf('names'), QUEUE_PAGE_SIZE, filtersOf('names'), tab === 'names');
+  const namesQuery = useEnglishNameReviewsQuery(pageOf('englishNames'), QUEUE_PAGE_SIZE, filtersOf('englishNames'), tab === 'englishNames');
+  const brandsQuery = useSilverReviewSampleQuery(
+    SilverReviewModeEnum.UndeterminedBrand,
+    pageOf('brands'),
+    QUEUE_PAGE_SIZE,
+    filtersOf('brands'),
+    tab === 'brands',
+  );
 
   const listings = useMemo(
-    () => (listingsQuery.data?.items ?? []).filter((l) => !done.has(l.listing.silverProductId)),
+    () => (listingsQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [listingsQuery.data, done],
   );
   const heldGold = heldGoldQuery.data?.items ?? [];
@@ -150,19 +168,23 @@ const ToReviewPage = () => {
 
   const activeTotal = activeQuery.data?.total;
 
-  const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
-  const goToPage = useCallback((next: number) => setPage((prev) => ({ ...prev, [queueTab]: next })), [queueTab]);
+  const showFilters = FILTERABLE_TABS.includes(queueTab) && !isNewTab;
+  const blockerChips = isNewTab ? undefined : BLOCKER_CHIPS[queueTab];
+  const blockerCounts =
+    queueTab === 'listings' ? listingsQuery.data?.filterCounts : queueTab === 'heldGold' ? heldGoldQuery.data?.filterCounts : undefined;
 
-  // a New tab's list keeps its search in the URL: start each one clean
+  const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
+  const goToPage = list.setPage;
+
+  // each tab starts clean: its own search, chain, reason and page
   const pickTab = (next: TReviewTab) => {
-    setTab(next);
-    router.replace(pathname, { scroll: false });
+    list.replaceAll({ tab: next === 'listings' ? undefined : next });
   };
 
   const pickMissing = (department: TMissingImageDepartment | undefined, loose: boolean) => {
     setMissingDepartment(department);
     setLooseOnly(loose);
-    setPage((prev) => ({ ...prev, missingImages: 0 }));
+    list.setPage(0);
   };
 
   const pillClass = (active: boolean) =>
@@ -170,7 +192,7 @@ const ToReviewPage = () => {
       active ? 'border-foreground bg-foreground text-background' : 'border-line text-foreground hover:border-ink-2/40'
     }`;
 
-  usePageClamp(page[queueTab], QUEUE_PAGE_SIZE, isNewTab ? undefined : activeTotal, goToPage);
+  usePageClamp(page, QUEUE_PAGE_SIZE, isNewTab ? undefined : activeTotal, goToPage);
 
   return (
     <AdminShell title="To review" wide>
@@ -204,7 +226,42 @@ const ToReviewPage = () => {
             </ActionButton>
           </span>
         </div>
-        <p className="text-sm text-slate">{activeHint}</p>
+        <p className="max-w-4xl text-sm text-slate">{activeHint}</p>
+        {showFilters ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              value={list.search}
+              onChange={(e) => list.setSearch(e.target.value)}
+              placeholder="Search by any name…"
+              aria-label="Search this queue"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20 sm:w-80"
+            />
+            <div className="w-full sm:w-56">
+              <BaseSelect
+                aria-label="Chain"
+                value={chain ?? ''}
+                onChange={(e) => list.set('chain', e.target.value || undefined)}
+                options={[{ value: '', label: 'All chains' }, ...(chains ?? []).map((c) => ({ value: c.slug, label: c.name }))]}
+              />
+            </div>
+          </div>
+        ) : null}
+        {blockerChips ? (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Reason">
+            {blockerChips
+              .filter((key) => (blockerCounts?.[key] ?? 0) > 0 || blocker === key)
+              .map((key) => (
+                <FilterChip
+                  key={key}
+                  label={blockerLabel(key)}
+                  count={blockerCounts?.[key]}
+                  checked={blocker === key}
+                  onChange={(on) => list.set('blocker', on ? key : undefined)}
+                />
+              ))}
+          </div>
+        ) : null}
         {tab === 'missingImages' ? (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Department">
             {MISSING_IMAGE_DEPARTMENT_PILLS.map((d) => (
@@ -230,20 +287,24 @@ const ToReviewPage = () => {
       </div>
 
       {isNewTab ? (
-        <Suspense>
-          <NewList tab={tab as TNewTab} />
-        </Suspense>
+        <NewList tab={tab as TNewTab} />
       ) : activeQuery.isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>
       ) : activeCount === 0 ? (
-        <p className="text-sm text-slate">Nothing left on this page — refresh, or pick another page below.</p>
+        <p className="text-sm text-slate">
+          {activeTotal === 0
+            ? showFilters && (list.query || chain || blocker)
+              ? 'Nothing matches this search and these filters.'
+              : 'Nothing to review here.'
+            : 'Nothing left on this page — refresh, or pick another page below.'}
+        </p>
       ) : tab === 'listings' ? (
         <div className="grid gap-3 xl:grid-cols-2">
           {listings.map((l) => (
-            <ListingCheckCard key={l.listing.silverProductId} item={l} onResolved={settle} />
+            <ListingCheckCard key={l.goldProductId} item={l} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'heldGold' ? (
@@ -303,7 +364,7 @@ const ToReviewPage = () => {
       )}
       {!isNewTab && activeTotal ? (
         <div className="mt-6 pb-10">
-          <Pagination page={page[queueTab]} pageSize={QUEUE_PAGE_SIZE} total={activeTotal} onChange={goToPage} />
+          <Pagination page={page} pageSize={QUEUE_PAGE_SIZE} total={activeTotal} onChange={goToPage} />
         </div>
       ) : null}
     </AdminShell>
@@ -318,5 +379,12 @@ const NewList = ({ tab }: { tab: TNewTab }) => {
     return <ManufacturerAdminList fixedFilter={ManufacturerAdminFilterEnum.Unreleased} title={title} description="" />;
   return <ChainAdminList fixedFilter={ChainAdminFilterEnum.Unreleased} title={title} description="" />;
 };
+
+// useSearchParams needs a Suspense boundary
+const ToReviewPage = () => (
+  <Suspense>
+    <ToReviewContent />
+  </Suspense>
+);
 
 export default ToReviewPage;

@@ -1,7 +1,7 @@
-import type { IListingCheck } from '@smetka/shared-types';
+import type { IListingCheckGroup } from '@smetka/shared-types';
 
 export interface IListingCheckCardProps {
-  item: IListingCheck;
-  /** called once the listing is approved or split off — the page drops it */
-  onResolved: (silverProductId: string) => void;
+  item: IListingCheckGroup;
+  /** called once every open listing is approved or split off — the page drops the card */
+  onResolved: (goldProductId: string) => void;
 }

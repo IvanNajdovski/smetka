@@ -15,3 +15,6 @@ export const CHECK_BLOCKER_LABELS: Record<string, string> = {
   members_not_checked: 'a listing waits for review',
   no_members: 'no listings',
 };
+
+/** how many of the product's live listings show before "Show all" */
+export const OTHERS_PREVIEW = 4;

@@ -12,6 +12,7 @@ import {
   SilverReviewModeEnum,
 } from '@smetka/shared-types';
 import type { IPage, IReviewGoldMember, IReviewGoldProduct, IReviewSilverProduct } from '@smetka/shared-types';
+import { silverSearch } from '../silver-admin/silver-admin.service.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
@@ -186,13 +187,21 @@ export class QualityReviewService {
     return { items, total };
   }
 
-  async sampleSilver(mode: SilverReviewModeEnum, chainSlug?: string, limit = 30, offset = 0): Promise<IPage<IReviewSilverProduct>> {
+  async sampleSilver(
+    mode: SilverReviewModeEnum,
+    chainSlug?: string,
+    limit = 30,
+    offset = 0,
+    search?: string,
+  ): Promise<IPage<IReviewSilverProduct>> {
     const filters: SQL[] = [
       sql`not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)`,
       // out-of-scope departments stop at silver by design — nothing to review
       sql`coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}`,
     ];
     if (chainSlug) filters.push(sql`ch.slug = ${chainSlug}`);
+    const searched = silverSearch(search);
+    if (searched) filters.push(searched);
     if (mode === SilverReviewModeEnum.UndeterminedBrand) filters.push(sql`s.brand_status = 'undetermined'`);
     if (mode === SilverReviewModeEnum.Unmatched) filters.push(sql`l.id is null`);
     if (mode === SilverReviewModeEnum.UndeterminedSaleType) filters.push(sql`s.sale_type = 'undetermined'`);
@@ -204,7 +213,7 @@ export class QualityReviewService {
     `);
     return {
       items: [...rows].map((r) => this.toSilver(r)),
-      total: await pageTotal(rows, offset, () => this.sampleSilver(mode, chainSlug, 1, 0)),
+      total: await pageTotal(rows, offset, () => this.sampleSilver(mode, chainSlug, 1, 0, search)),
     };
   }
 

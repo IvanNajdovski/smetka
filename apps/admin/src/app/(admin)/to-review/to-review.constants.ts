@@ -38,12 +38,12 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
   {
     tab: 'listings',
     label: 'Listings',
-    hint: 'Listings that joined a gold product and aren’t shown in the app yet. The daily checks compare each with its raw text and the gold product; flagged ones come first. Approve shows it; Split moves it to a gold product of its own, which never merges back.',
+    hint: 'Gold products with listings that aren’t shown in the app yet, one card per product. The daily checks compare each listing with its raw text and the product; flagged ones come first. Approve shows a listing; Split moves it to a gold product of its own, which never merges back.',
   },
   {
     tab: 'heldGold',
     label: 'Held gold',
-    hint: 'New gold products not released yet, closest to release first. Fix the reasons (an image, names, a listing on the Listings tab) and the next daily run releases them.',
+    hint: 'New gold products not released yet, closest to release first. Pick a reason to work through one kind at a time; the name opens the product to fix it (an image, a size, names), and the next daily run releases it.',
   },
   {
     tab: 'images',
@@ -83,7 +83,7 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
   {
     tab: 'brands',
     label: 'No brand',
-    hint: 'Listings with no brand decided (in-scope departments only). A random sample of 30; pick the brand or mark it unbranded.',
+    hint: 'Listings with no brand decided (in-scope departments only), in a fixed shuffled order. Pick the brand or mark it unbranded.',
   },
 ];
 
@@ -96,3 +96,15 @@ export const MISSING_IMAGE_DEPARTMENT_PILLS: { label: string; department: TMissi
   { label: 'Fruit & vegetables', department: 'produce' },
   { label: 'Fish', department: 'fish' },
 ];
+
+/** the tabs with a search box and a chain select */
+export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'heldGold', 'names', 'englishNames', 'brands'];
+
+/** reason chips: the flag reasons on Listings, the release blockers on Held gold
+ *  (keys as release_gold.py writes them; labels from CHECK_BLOCKER_LABELS) */
+export const BLOCKER_CHIPS: Partial<Record<TQueueTab, string[]>> = {
+  listings: ['brand_not_in_raw', 'size_not_raw', 'size_differs', 'category_differs', 'brand_differs'],
+  heldGold: ['no_image', 'no_size', 'members_not_checked', 'no_name_en', 'no_name', 'no_category', 'brands_disagree'],
+};
+
+export const ALL_TABS: TReviewTab[] = [...QUEUE_TABS.map((t) => t.tab), ...NEW_TABS.map((t) => t.tab)];
