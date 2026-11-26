@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
-import { landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
-import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import { landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
+import type { TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -54,6 +54,12 @@ export class LandingController {
   @Get('chains/:slug')
   async chain(@Param('slug', new ZodValidationPipe(landingChainSlugParamSchema)) slug: string) {
     return this.landingService.chainPage(slug);
+  }
+
+  /** the home brand section: a few brands at a time, optionally one department's */
+  @Get('brands')
+  async brands(@Query(new ZodValidationPipe(landingBrandsQuerySchema)) query: TLandingBrandsQuery) {
+    return this.landingService.brandsPage(query);
   }
 
   @Get('brands/:id')

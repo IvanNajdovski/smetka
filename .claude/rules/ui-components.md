@@ -35,7 +35,8 @@ kind-by-kind to what each app actually ends up needing):
 - `components/layouts/` — shells and structural/decorative wrappers that
   compose other components (web `admin-data-list`: every admin data
   section's search, filter chips, rows and pages; `merge-bar`: the bar under
-  a list with rows ticked, keep one and merge)
+  a list with rows ticked, keep one and merge; `brand-spotlight-item`: one
+  brand of the home brand section, summary card plus products row)
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `diet-badges`: the product page's known diet facts as
@@ -57,8 +58,8 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/icons/` — the app's own inline SVGs, colored by theme tokens
   (web `app-logo`: the receipt mark beside "Сметка" in the header, where
-  `animated` sweeps the scan band down it once and again every 30 s,
-  `app-logo-*` keyframes in `globals.css`, still under reduce motion; the same
+  `animated` prints the receipt every 10 s (rows draw in, hold, shrink back),
+  `app-logo-*` keyframes in `theme.css`, the coming-soon page's loop, still under reduce motion; the same
   drawing is `app/icon.svg`, the favicon, and the mobile icons in
   `apps/mobile/assets/`; `leaf-icon` for plant-based diet badges, which
   heroicons lacks).

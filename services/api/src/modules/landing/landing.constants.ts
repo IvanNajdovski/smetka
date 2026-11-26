@@ -1,5 +1,5 @@
 /** the big chains: they lead the tabs in this order and are the only ones ranked against each other (user, 2026-11-20); every other enabled chain follows */
-export const HERO_CHAIN_SLUGS = ['vero', 'kam', 'ramstore', 'stokomak', 'zito', 'spar'] as const;
+export const HERO_CHAIN_SLUGS = ['vero', 'kam', 'ramstore', 'stokomak', 'zito', 'spar', 'tinex'] as const;
 
 /** departments a highlight may name, headline ones first (English names, as in categories.name_en) */
 export const HIGHLIGHT_DEPARTMENTS_EN = [
@@ -55,6 +55,8 @@ export const MIN_DEALS_FOR_FILTER = 4;
 export const OFFERS_PER_DEAL = 20;
 /** brands on the all-brands ribbon (bottom of the home page) */
 export const HERO_BRANDS = 30;
+/** brands the home brand section can page through (2 at a time) */
+export const SECTION_BRANDS = 60;
 /** brands on a chain's own ribbon, in its hero slide */
 export const CHAIN_BRANDS = 20;
 export const HERO_CACHE_MS = 10 * 60 * 1000;

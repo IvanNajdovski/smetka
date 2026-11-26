@@ -17,7 +17,7 @@ import type { IBrandProductRowProps } from './brand-product-row.types';
 // the home page's brand section, right side: one brand's products on a
 // carousel (every chain's price on each card), a name search and the
 // brand's categories as chips; the next page loads at the end of the row
-export const BrandProductRow = ({ brandId, brandName, categories }: IBrandProductRowProps) => {
+export const BrandProductRow = ({ brandId, brandName, categories, departmentId }: IBrandProductRowProps) => {
   const t = useTranslations('BrandSpotlight');
   const tb = useTranslations('BrandPage');
   const tc = useTranslations('Compare');
@@ -28,7 +28,7 @@ export const BrandProductRow = ({ brandId, brandName, categories }: IBrandProduc
 
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isPending, isError, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useLandingProductsInfiniteQuery({ brandId, categoryId, q });
+    useLandingProductsInfiniteQuery({ brandId, departmentId, categoryId, q });
   const products = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
 
   const loadMore = () => {

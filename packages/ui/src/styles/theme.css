@@ -131,28 +131,21 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* the header logo (AppLogo animated): once every 30 s the lines dim, a teal
-   band sweeps down the receipt in about 1.8 s and each line lights up as it
-   passes; the rest of the cycle it is the still logo. Full shorthands only:
-   the CSS minifier turns a nameless animation shorthand into "none". */
-.app-logo-animated .app-logo-scan { opacity: 0; animation: app-logo-scan 30s linear infinite; }
-.app-logo-animated .app-logo-line-1 { animation: app-logo-line-1 30s linear infinite; }
-.app-logo-animated .app-logo-line-2 { animation: app-logo-line-2 30s linear infinite; }
-.app-logo-animated .app-logo-line-3 { animation: app-logo-line-3 30s linear infinite; }
-.app-logo-animated .app-logo-line-4 { animation: app-logo-line-4 30s linear infinite; }
-.app-logo-animated .app-logo-line-5 { animation: app-logo-line-5 30s linear infinite; }
-@keyframes app-logo-scan {
-  0%, 0.5% { opacity: 0; transform: translateY(0); }
-  1% { opacity: 1; }
-  6% { opacity: 1; transform: translateY(46px); }
-  6.6%, 100% { opacity: 0; transform: translateY(46px); }
-}
-@keyframes app-logo-line-1 { 0% { opacity: 1; } 0.5%, 1.2% { opacity: 0.3; } 1.5%, 100% { opacity: 1; } }
-@keyframes app-logo-line-2 { 0% { opacity: 1; } 0.5%, 2% { opacity: 0.3; } 2.3%, 100% { opacity: 1; } }
-@keyframes app-logo-line-3 { 0% { opacity: 1; } 0.5%, 2.9% { opacity: 0.3; } 3.2%, 100% { opacity: 1; } }
-@keyframes app-logo-line-4 { 0% { opacity: 1; } 0.5%, 3.8% { opacity: 0.3; } 4.1%, 100% { opacity: 1; } }
-@keyframes app-logo-line-5 { 0% { opacity: 1; } 0.5%, 4.7% { opacity: 0.3; } 5.1%, 100% { opacity: 1; } }
+/* the animated logo (AppLogo animated; the same as the coming-soon page,
+   deploy/coming-soon/index.html): every 10 s the receipt prints, the item
+   rows drawing in one after another and then the teal total; it holds, then
+   the rows shrink back in reverse order before printing again. The paths
+   have pathLength="1", so 1 is a full line. Full shorthands only: the CSS
+   minifier turns a nameless animation shorthand into "none". */
+.app-logo-animated .app-logo-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.app-logo-animated .app-logo-line-1 { animation: app-logo-row-1 10s ease-in-out infinite; }
+.app-logo-animated .app-logo-line-2 { animation: app-logo-row-2 10s ease-in-out infinite; }
+.app-logo-animated .app-logo-line-3 { animation: app-logo-row-3 10s ease-in-out infinite; }
+.app-logo-animated .app-logo-line-5 { animation: app-logo-total 10s ease-in-out infinite; }
+@keyframes app-logo-row-1 { 0%, 1% { stroke-dashoffset: 1; } 6%, 88% { stroke-dashoffset: 0; } 93%, 100% { stroke-dashoffset: 1; } }
+@keyframes app-logo-row-2 { 0%, 2% { stroke-dashoffset: 1; } 7%, 86% { stroke-dashoffset: 0; } 91%, 100% { stroke-dashoffset: 1; } }
+@keyframes app-logo-row-3 { 0%, 3% { stroke-dashoffset: 1; } 8%, 84% { stroke-dashoffset: 0; } 89%, 100% { stroke-dashoffset: 1; } }
+@keyframes app-logo-total { 0%, 5% { stroke-dashoffset: 1; } 16%, 80% { stroke-dashoffset: 0; } 86%, 100% { stroke-dashoffset: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .app-logo-animated .app-logo-scan { display: none; }
-  .app-logo-animated .app-logo-line { animation: none; opacity: 1; }
+  .app-logo-animated .app-logo-line { animation: none; stroke-dashoffset: 0; }
 }

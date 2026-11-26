@@ -192,6 +192,25 @@ export interface ILandingDealsPage {
  *  them. Unfiltered: sold at the most chains first. With `chain`: products
  *  that chain sells, its promotions first, then where it's under the market
  *  price, then the rest. */
+/** a department on the home brand section's chips */
+export interface ILandingDepartmentRef {
+  id: string;
+  name: string;
+  nameEn?: string;
+  nameSq?: string;
+}
+
+/** GET /landing/brands: one page of the home brand section (brands with a
+ *  logo, most released products first), optionally one department's */
+export interface ILandingBrandsPage {
+  items: ILandingBrandRef[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** departments with at least two such brands, most brands first */
+  departments: ILandingDepartmentRef[];
+}
+
 export interface ILandingProductsPage {
   day?: string;
   department?: { id: string; name: string; nameEn: string; nameSq?: string };

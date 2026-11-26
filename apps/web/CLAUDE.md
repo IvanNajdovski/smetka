@@ -68,11 +68,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the name search stay when switching, only the visible tab's list is
   fetched; Promotions from `GET /landing/deals/page`, All from
   `GET /landing/products`, both with `q`) and `layouts/brand-spotlight`
-  (the top brands on `chain-tabs` logo tiles; the picked brand's
+  (the top brands from `GET /landing/brands`, two at a time with "Show 2
+  more brands", department chips on top filtering both the brands and
+  their products; each brand is a `layouts/brand-spotlight-item`:
   `cards/brand-summary-card` left, `lists/brand-product-row` right: search,
-  the brand's categories on one scrolling chip row, its products on
-  `highlight-product-list` with every chain's price, the next page loading
-  at the row's end). Nested carousels pass
+  the brand's categories (in the picked department) on one scrolling chip
+  row, its products on `highlight-product-list` with every chain's price,
+  the next page loading at the row's end). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
