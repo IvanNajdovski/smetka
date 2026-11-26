@@ -67,7 +67,18 @@ chain edits) invalidate it too.
   (appended; the first stays primary).
 - To review groups its queues as Gold, Silver, Brands, Manufacturers,
   Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
-  (not on the site yet).
+  (not on the site yet). Tab, page, search (`q`), `chain` and `blocker`
+  live in the URL (`useAdminListParams`; switching tabs starts clean via
+  `replaceAll`). Listings, Held gold, Names, English names and No brand
+  have the search box and chain select; Listings and Held gold also have
+  reason chips with counts (`BLOCKER_CHIPS`). Listings shows one
+  `cards/listing-check-card` per gold product: each waiting listing with
+  Approve / Split off, and "Approve all" (one request at a time, stops on
+  an error). Only the open tab's query runs (`enabled`).
+- Runs: `lists/runs-day-board` on top (a day's state per chain, Earlier /
+  Later / Today, the evening gold run; a chain's name filters the lists),
+  then the run tabs with a chain select and Failed only. Day, tab, chain,
+  `failed`, `job`, `polls` and page are in the URL.
 
 ## Gotchas
 

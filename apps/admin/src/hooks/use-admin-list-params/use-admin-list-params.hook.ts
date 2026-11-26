@@ -74,6 +74,15 @@ export const useAdminListParams = () => {
     },
     get: (key: string) => params.get(key) ?? undefined,
     set: (key: string, value: string | undefined) => update({ [key]: value }),
+    /** several keys at once; `resetPage` false keeps the page */
+    update,
+    /** a clean query with only these keys (To review switching tabs) */
+    replaceAll: (values: Record<string, string | undefined>) => {
+      const next = new URLSearchParams();
+      for (const [key, value] of Object.entries(values)) if (value) next.set(key, value);
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
   };
 };
 

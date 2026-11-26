@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { filterCountColumns } from '../../common/search/admin-search.helpers.js';
 import { SILVER_FILTER_SQL } from '../silver-admin/silver-admin.constants.js';
-import { BLOCKED_IMAGE_HOSTS, GOLD_FILTER_SQL } from './gold-admin.constants.js';
+import { BLOCKED_IMAGE_HOSTS, GOLD_FILTER_SQL, GOLD_IMAGE_FLAGS_JOIN, IMAGE_CONFLICT_SQL } from './gold-admin.constants.js';
 
 const dialect = new PgDialect();
 
@@ -21,8 +21,9 @@ describe('admin quick filters', () => {
   });
 
   it('flags an image from a blocked host as a copyright conflict', () => {
-    const condition = GOLD_FILTER_SQL[GoldAdminFilterEnum.CopyrightConflict];
-    expect(condition).toContain('replace_reason is not null');
-    for (const host of BLOCKED_IMAGE_HOSTS) expect(condition).toContain(host.replace(/\./g, '\\.'));
+    expect(GOLD_FILTER_SQL[GoldAdminFilterEnum.CopyrightConflict]).toBe('im.conflict');
+    expect(GOLD_IMAGE_FLAGS_JOIN).toContain(IMAGE_CONFLICT_SQL);
+    expect(IMAGE_CONFLICT_SQL).toContain('replace_reason is not null');
+    for (const host of BLOCKED_IMAGE_HOSTS) expect(IMAGE_CONFLICT_SQL).toContain(host.replace(/\./g, '\\.'));
   });
 });

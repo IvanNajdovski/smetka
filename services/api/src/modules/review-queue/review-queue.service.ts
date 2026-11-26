@@ -1,14 +1,15 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 
 import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES } from '@smetka/shared-types';
 import type {
   CategoryHintReasonEnum,
   ICategoryConflict,
   IEnglishNameReview,
+  IAdminPage,
   IHeldGold,
-  IListingCheck,
+  IListingCheckGroup,
   IListingCheckMember,
   IPage,
   ListingCheckStatusEnum,
@@ -18,10 +19,13 @@ import type {
   ISizeReview,
   SizeReviewReasonEnum,
 } from '@smetka/shared-types';
-import type { TResolveListingCheckInput, TResolveSizeReviewInput } from '@smetka/validation';
+import type { TResolveListingCheckInput, TResolveSizeReviewInput, TReviewQueueQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
 import { splitListing } from '../../common/gold-links/gold-links.helpers.js';
+import { whereAll } from '../../common/search/admin-search.helpers.js';
+import { goldSearch } from '../gold-admin/gold-admin.service.js';
+import { silverSearch } from '../silver-admin/silver-admin.service.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
 
 // The listings of each gold product with a category, and the gold products
@@ -74,6 +78,14 @@ const UNIT_TYPES: Record<'g' | 'ml' | 'count', string> = { g: 'weight', ml: 'vol
 /** Queues for /admin/to-review: decisions services/ingest left for a
  *  person. Every write here stamps the reviewer on silver rows itself (the
  *  API sets no session actor). */
+/** a queue's search (any name, either script; silver row `s`, its brand
+ *  `b`) and chain (`ch`) */
+const silverQueueFilters = (q: TReviewQueueQuery): SQL[] =>
+  [silverSearch(q.search), q.chain ? sql`ch.slug = ${q.chain}` : undefined].filter((c): c is SQL => c !== undefined);
+
+/** one page of the query with limit 1 and offset 0, for pageTotal() */
+const firstRow = (q: TReviewQueueQuery): TReviewQueueQuery => ({ ...q, limit: 1, offset: 0 });
+
 @Injectable()
 export class ReviewQueueService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -202,7 +214,8 @@ export class ReviewQueueService {
   }
 
   /** Rows linked to gold first: those names are what the app shows. */
-  async englishNames(limit: number, offset: number): Promise<IPage<IEnglishNameReview>> {
+  async englishNames(q: TReviewQueueQuery): Promise<IPage<IEnglishNameReview>> {
+    const { limit, offset } = q;
     const rows = await this.db.execute<{
       id: string;
       slug: string;
@@ -224,9 +237,10 @@ export class ReviewQueueService {
          where ml.gold_product_id = g.id and ms.id <> s.id) members
       from silver_products s
       join chains ch on ch.id = s.chain_id
+      left join brands b on b.id = s.brand_id
       left join silver_products_gold_product l on l.silver_product_id = s.id
       left join gold_products g on g.id = l.gold_product_id
-      where coalesce(s.canonical_name_en_review, '') <> ''
+      ${whereAll([sql`coalesce(s.canonical_name_en_review, '') <> ''`, ...silverQueueFilters(q)])}
       order by (g.id is null), s.canonical_name_en_confidence nulls first, ch.slug, s.canonical_name
       limit ${limit} offset ${offset}
     `);
@@ -241,7 +255,7 @@ export class ReviewQueueService {
       goldProductName: r.gold_name ?? undefined,
       goldMembers: r.members ?? [],
     }));
-    return { items, total: await pageTotal(rows, offset, () => this.englishNames(1, 0)) };
+    return { items, total: await pageTotal(rows, offset, () => this.englishNames(firstRow(q))) };
   }
 
   /** Keeps (or replaces) the English name and clears the flag; a person's
@@ -260,7 +274,8 @@ export class ReviewQueueService {
   }
 
   /** Rows linked to gold first, then those the judge model called worse. */
-  async productNames(limit: number, offset: number): Promise<IPage<IProductNameReview>> {
+  async productNames(q: TReviewQueueQuery): Promise<IPage<IProductNameReview>> {
+    const { limit, offset } = q;
     const rows = await this.db.execute<{
       id: string;
       slug: string;
@@ -273,9 +288,10 @@ export class ReviewQueueService {
       select count(*) over ()::int as total_count, s.id, ch.slug, s.raw_string, s.canonical_name, s.canonical_name_review review, g.canonical_name gold_name
       from silver_products s
       join chains ch on ch.id = s.chain_id
+      left join brands b on b.id = s.brand_id
       left join silver_products_gold_product l on l.silver_product_id = s.id
       left join gold_products g on g.id = l.gold_product_id
-      where coalesce(s.canonical_name_review, '') <> ''
+      ${whereAll([sql`coalesce(s.canonical_name_review, '') <> ''`, ...silverQueueFilters(q)])}
       order by (g.id is null), (s.canonical_name_review not like '%llm worse%'), ch.slug, s.canonical_name
       limit ${limit} offset ${offset}
     `);
@@ -287,7 +303,7 @@ export class ReviewQueueService {
       review: r.review,
       goldProductName: r.gold_name ?? undefined,
     }));
-    return { items, total: await pageTotal(rows, offset, () => this.productNames(1, 0)) };
+    return { items, total: await pageTotal(rows, offset, () => this.productNames(firstRow(q))) };
   }
 
   /** Keeps (or replaces) the Macedonian name and clears the flag. */
@@ -435,41 +451,56 @@ export class ReviewQueueService {
 
   /** Flagged listings first (the checks found something), then the ones
    *  not checked yet; listings of live gold products before held ones. */
-  async listingChecks(limit: number, offset: number): Promise<IPage<IListingCheck>> {
-    const rows = await this.db.execute<{
-      sid: string;
-      gid: string;
-      name: string;
-      name_en: string | null;
-      brand: string | null;
-      category_id: string | null;
-      size_value: string | null;
-      size_unit: string | null;
-      package_size: number;
-      image_url: string | null;
-      status: string;
-      total_count: number;
-    }>(sql`
-      select count(*) over ()::int as total_count, s.id sid, g.id gid, g.canonical_name name, g.canonical_name_en name_en, b.canonical_name brand,
-        g.category_id, g.size_value, g.size_unit, g.package_size, g.image_url, g.status
-      from silver_products s
+  /** Gold products with listings waiting, one item per product: any
+   *  flagged listing first, then products not released yet, the most
+   *  recently checked first. `blocker` keeps products with an open listing
+   *  flagged for that reason; filterCounts counts products per reason. */
+  async listingChecks(q: TReviewQueueQuery): Promise<IAdminPage<IListingCheckGroup>> {
+    const base = [sql`s.check_status in ('pending', 'flagged')`, ...silverQueueFilters(q)];
+    const picked = q.blocker ? [...base, sql`${q.blocker} = any(s.check_blockers)`] : base;
+    const OPEN = sql`from silver_products s
       join silver_products_gold_product l on l.silver_product_id = s.id
-      join gold_products g on g.id = l.gold_product_id
-      left join brands b on b.id = g.brand_id
-      where s.check_status in ('pending', 'flagged')
-      order by s.check_status <> 'flagged', g.status <> 'released', s.checked_at desc nulls last, g.canonical_name
-      limit ${limit} offset ${offset}
-    `);
+      join chains ch on ch.id = s.chain_id
+      left join brands b on b.id = s.brand_id`;
+    const [rows, counts] = await Promise.all([
+      this.db.execute<{
+        gid: string;
+        name: string;
+        name_en: string | null;
+        brand: string | null;
+        category_id: string | null;
+        size_value: string | null;
+        size_unit: string | null;
+        package_size: number;
+        image_url: string | null;
+        status: string;
+        total_count: number;
+      }>(sql`
+        with open as (
+          select l.gold_product_id gid, bool_or(s.check_status = 'flagged') flagged, max(s.checked_at) checked
+          ${OPEN} ${whereAll(picked)} group by 1)
+        select count(*) over ()::int as total_count, g.id gid, g.canonical_name name, g.canonical_name_en name_en,
+          gb.canonical_name brand, g.category_id, g.size_value, g.size_unit, g.package_size, g.image_url, g.status
+        from open o
+        join gold_products g on g.id = o.gid
+        left join brands gb on gb.id = g.brand_id
+        order by not o.flagged, g.status <> 'released', o.checked desc nulls last, g.canonical_name, g.id
+        limit ${q.limit} offset ${q.offset}`),
+      this.db.execute<{ blocker: string; n: number }>(sql`
+        select cb blocker, count(distinct l.gold_product_id)::int n
+        ${OPEN} cross join lateral unnest(s.check_blockers) cb ${whereAll(base)} group by 1`),
+    ]);
     const list = [...rows];
-    if (list.length === 0) return { items: [], total: await pageTotal(list, offset, () => this.listingChecks(1, 0)) };
+    const filterCounts = Object.fromEntries([...counts].map((c) => [c.blocker, c.n]));
+    if (list.length === 0) {
+      return { items: [], total: await pageTotal(list, q.offset, () => this.listingChecks(firstRow(q))), filterCounts };
+    }
     const members = await this.members(list.map((r) => r.gid));
     const paths = await this.categoryPaths();
+    const isOpen = (m: IListingCheckMember) => m.checkStatus === 'pending' || m.checkStatus === 'flagged';
     const items = list.map((r) => {
-      const all = members.filter((m) => m.gid === r.gid);
-      const listing = all.find((m) => m.silverProductId === r.sid);
-      if (!listing) throw new NotFoundException('Listing not found');
+      const all = members.filter((m) => m.gid === r.gid).map((m) => this.stripGid(m));
       return {
-        listing: this.stripGid(listing),
         goldProductId: r.gid,
         goldName: r.name,
         goldNameEn: r.name_en ?? undefined,
@@ -480,10 +511,12 @@ export class ReviewQueueService {
         goldPackageSize: r.package_size,
         goldImageUrl: r.image_url ?? undefined,
         goldReleased: r.status === 'released',
-        others: all.filter((m) => m.silverProductId !== r.sid).map((m) => this.stripGid(m)),
+        // flagged ones first
+        open: all.filter(isOpen).sort((x, y) => Number(y.checkStatus === 'flagged') - Number(x.checkStatus === 'flagged')),
+        others: all.filter((m) => !isOpen(m)),
       };
     });
-    return { items, total: await pageTotal(list, offset, () => this.listingChecks(1, 0)) };
+    return { items, total: await pageTotal(list, q.offset, () => this.listingChecks(firstRow(q))), filterCounts };
   }
 
   /** Approve: the listing shows in the app from now on. Split: it moves to
@@ -514,23 +547,42 @@ export class ReviewQueueService {
     });
   }
 
-  /** New gold products not released yet, the closest to release first. */
-  async heldGold(limit: number, offset: number): Promise<IPage<IHeldGold>> {
-    const rows = await this.db.execute<{
-      id: string;
-      name: string;
-      name_en: string | null;
-      image_url: string | null;
-      blockers: string[] | null;
-      total_count: number;
-    }>(sql`
-      select count(*) over ()::int as total_count, id, canonical_name name, canonical_name_en name_en, image_url, release_blockers blockers
-      from gold_products where status = 'pending'
-      order by coalesce(cardinality(release_blockers), 99), canonical_name
-      limit ${limit} offset ${offset}
-    `);
+  /** New gold products not released yet, the closest to release first.
+   *  `blocker` keeps one release blocker; `chain` products with a listing
+   *  there; filterCounts counts products per blocker. */
+  async heldGold(q: TReviewQueueQuery): Promise<IAdminPage<IHeldGold>> {
+    const base = [
+      sql`g.status = 'pending'`,
+      goldSearch(q.search),
+      q.chain
+        ? sql`exists (select 1 from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
+                      join chains ch on ch.id = s.chain_id where l.gold_product_id = g.id and ch.slug = ${q.chain})`
+        : undefined,
+    ];
+    const picked = q.blocker ? [...base, sql`${q.blocker} = any(g.release_blockers)`] : base;
+    const FROM = sql`from gold_products g left join brands b on b.id = g.brand_id`;
+    const [rows, counts] = await Promise.all([
+      this.db.execute<{
+        id: string;
+        name: string;
+        name_en: string | null;
+        image_url: string | null;
+        blockers: string[] | null;
+        total_count: number;
+      }>(sql`
+        select count(*) over ()::int as total_count, g.id, g.canonical_name name, g.canonical_name_en name_en, g.image_url,
+          g.release_blockers blockers
+        ${FROM} ${whereAll(picked)}
+        order by coalesce(cardinality(g.release_blockers), 99), g.canonical_name, g.id
+        limit ${q.limit} offset ${q.offset}`),
+      this.db.execute<{ blocker: string; n: number }>(sql`
+        select cb blocker, count(*)::int n ${FROM} cross join lateral unnest(g.release_blockers) cb ${whereAll(base)} group by 1`),
+    ]);
     const list = [...rows];
-    if (list.length === 0) return { items: [], total: await pageTotal(list, offset, () => this.heldGold(1, 0)) };
+    const filterCounts = Object.fromEntries([...counts].map((c) => [c.blocker, c.n]));
+    if (list.length === 0) {
+      return { items: [], total: await pageTotal(list, q.offset, () => this.heldGold(firstRow(q))), filterCounts };
+    }
     const members = await this.members(list.map((r) => r.id));
     const items = list.map((r) => ({
       goldProductId: r.id,
@@ -540,7 +592,7 @@ export class ReviewQueueService {
       blockers: r.blockers ?? [],
       members: members.filter((m) => m.gid === r.id).map((m) => this.stripGid(m)),
     }));
-    return { items, total: await pageTotal(list, offset, () => this.heldGold(1, 0)) };
+    return { items, total: await pageTotal(list, q.offset, () => this.heldGold(firstRow(q))), filterCounts };
   }
 
   private async members(goldIds: string[]): Promise<(IListingCheckMember & { gid: string })[]> {

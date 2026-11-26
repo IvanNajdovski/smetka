@@ -41,10 +41,10 @@ export const GoldRowImages = ({ productId, productName, images }: IGoldRowImages
           onClick={() => setOpen(image)}
           title={i === 0 ? 'Main image: open' : `Image ${i + 1}: open`}
           aria-label={`Open image ${i + 1} of ${productName}`}
-          className={`h-10 w-10 rounded-control border transition-colors hover:border-teal ${i === 0 ? 'border-line' : 'border-transparent'}`}
+          className={`h-10 w-10 rounded-control border bg-photo transition-colors hover:border-teal ${i === 0 ? 'border-line' : 'border-transparent'}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- R2 and API-served thumbnails, no next/image loader */}
-          <img src={resolveThumbUrl(image.url)} alt="" className="h-full w-full rounded-control bg-photo object-contain mix-blend-multiply" />
+          <img src={resolveThumbUrl(image.url)} alt="" className="h-full w-full rounded-control object-contain mix-blend-multiply" />
         </button>
       ))}
       <ImageUploadButton productId={productId} productName={productName} hasImages={images.length > 0} />

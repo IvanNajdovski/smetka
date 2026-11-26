@@ -18,7 +18,7 @@ import type { TAdminListQuery, TUpdateAdminGoldInput } from '@smetka/validation'
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { linkListing, splitListing, splitListings } from '../../common/gold-links/gold-links.helpers.js';
-import { GOLD_FILTERS, GOLD_FILTER_SQL } from './gold-admin.constants.js';
+import { GOLD_FILTERS, GOLD_FILTER_SQL, GOLD_IMAGE_FLAGS_JOIN } from './gold-admin.constants.js';
 
 type TGoldRow = {
   id: string;
@@ -76,10 +76,16 @@ const FROM = sql.raw(`
   left join brands b on b.id = g.brand_id
   left join categories c on c.id = g.category_id
   left join categories d on d.id = c.parent_id
-  cross join lateral (
-    select count(distinct s.chain_id)::int chains, count(*)::int listings
+  -- chains and listings per product in one grouped pass (a lateral count
+  -- per product took over a second on the unfiltered list)
+  left join (
+    select l.gold_product_id, count(distinct s.chain_id)::int chains, count(*)::int listings,
+           count(*) filter (where s.check_status = 'flagged')::int flagged
     from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
-    where l.gold_product_id = g.id) m`);
+    group by 1) mc on mc.gold_product_id = g.id
+  cross join lateral (
+    select coalesce(mc.chains, 0) chains, coalesce(mc.listings, 0) listings, coalesce(mc.flagged, 0) flagged) m
+  ${GOLD_IMAGE_FLAGS_JOIN}`);
 
 /** the search: the product's names, its listings' raw strings and names,
  *  the brand's names; a typed code matches its barcodes */

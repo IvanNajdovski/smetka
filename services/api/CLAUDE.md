@@ -449,8 +449,20 @@ Queues of decisions `services/ingest` left for a person, each with a count
   English names), most chains first, in the Images group shape with no
   suggestions, so the same card uploads and removes. `looseOnly` (default
   true) keeps unbranded ones; `counts.missingImages` counts those.
+- `GET listings` / `POST listings/:silverProductId {action: approve|split}`:
+  gold products with listings `release_gold.py` flagged or hasn't checked,
+  **one item per gold product** (`IListingCheckGroup`: `open` listings,
+  flagged first, plus the live `others`); flagged products first. Settling
+  is per listing; the page's "Approve all" sends one request each.
+- `GET held-gold`: pending gold products with their `release_blockers`,
+  closest to release first.
 - Brands: the count only; the page samples them through Quality review's
-  `undetermined_brand` mode.
+  `undetermined_brand` mode (which takes `search` too).
+`listings`, `held-gold`, `names` and `english-names` take
+`reviewQueueQuerySchema` (`search`, chain `slug`, `blocker`, `limit`,
+`offset`) and return `IAdminPage` (`items`, `total`, `filterCounts`: per
+blocker, under the other filters; listings and held gold only). Search is
+the shared `silverSearch`/`goldSearch`.
 The lists are `limit`/`offset` paged. `SECOND` is a reserved word in
 Postgres: don't use it as a column alias.
 
@@ -644,7 +656,19 @@ Serbia's run has a row but no per-chain stages.
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 
 Read-only, newest first, `limit`/`offset` paged; the web page polls every
-30 s and has a tab per kind:
+30 s and has the day board plus a tab per kind. The three lists take
+`pipelineRunsQuerySchema`: `chain` (slug: ingest runs that archived it,
+silver runs that built rows for it or left it on quota, gold runs that
+linked or moved its listings) and `failedOnly` (failed/interrupted/quota;
+ingest also when a chain stage failed).
+- `GET day?day=YYYY-MM-DD` (Skopje, default today): per enabled chain, the
+  ingest row that did the work (else its latest poll), the silver rows that
+  day's silver runs built, listings first seen that day without silver,
+  links that day's gold runs made, and in-scope silver of that day not in
+  gold; `state` from `dayState()` (helpers, spec'd). Plus the day's
+  scheduled gold run (`evening`) and whether run_daily finished. Silver
+  and gold runs aren't per chain: this counts the rows carrying their ids.
+  `day`, `at` are keywords-ish in Postgres: alias them with `as`.
 - `GET ingest?job=&activeOnly=true`: runs with their chains' probe, archive
   and parse stages (`activeOnly` hides polls where nothing was due).
 - `GET silver`, `GET silver/:id/items`: the silver rows created between the
@@ -655,3 +679,5 @@ Read-only, newest first, `limit`/`offset` paged; the web page polls every
 Items are the rows carrying the run's id. Runs from before migration 0051
 have none; for them the rows created (or moved) in the run's time window
 are shown. Silver and gold runs have a `source` (ingest/scheduler/manual).
+A failed gold run carries `logTail` (its log's last 15 lines, read from
+`INGEST_LOGS_DIR`; ingest logs are shared append files, so they get none).

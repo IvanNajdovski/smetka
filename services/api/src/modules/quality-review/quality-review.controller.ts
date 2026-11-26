@@ -36,9 +36,11 @@ export class QualityReviewController {
     @Query('chain') chain?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
+    @Query('search') search?: string,
   ) {
     const picked = mode && Object.values(SilverReviewModeEnum).includes(mode) ? mode : SilverReviewModeEnum.Random;
-    return this.qualityReviewService.sampleSilver(picked, chain || undefined, this.limit(limit, 30), this.offset(offset));
+    const term = search?.slice(0, 200) || undefined;
+    return this.qualityReviewService.sampleSilver(picked, chain || undefined, this.limit(limit, 30), this.offset(offset), term);
   }
 
   @Get('counts')

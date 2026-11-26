@@ -183,9 +183,9 @@ export interface IListingCheckMember {
   blockers: string[];
 }
 
-/** A listing waiting for review, with the gold product it joined. */
-export interface IListingCheck {
-  listing: IListingCheckMember;
+/** A gold product with listings waiting for review: the open ones (each
+ *  approved or split on its own) and the ones already shown. */
+export interface IListingCheckGroup {
   goldProductId: string;
   goldName: string;
   goldNameEn?: string;
@@ -195,8 +195,10 @@ export interface IListingCheck {
   goldSizeUnit?: string;
   goldPackageSize: number;
   goldImageUrl?: string;
-  /** the gold product is live; only this listing waits */
+  /** the gold product is live; only its open listings wait */
   goldReleased: boolean;
+  /** listings waiting (check pending or flagged), flagged first */
+  open: IListingCheckMember[];
   /** the gold product's other listings */
   others: IListingCheckMember[];
 }

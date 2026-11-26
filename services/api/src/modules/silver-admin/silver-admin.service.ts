@@ -117,11 +117,15 @@ export class SilverAdminService {
     const where = whereAll(conditions);
     const [rows, [countRow]] = await Promise.all([
       this.db.execute<TSilverRow>(sql`
-        select ${SELECT} ${FROM} ${where}
+        select ${SELECT} ${FROM}
+        -- chains per gold product in one grouped pass (a subquery per row
+        -- in the sort took 2 s over every listing)
+        left join (select l2.gold_product_id, count(distinct s2.chain_id) n from silver_products_gold_product l2
+                   join silver_products s2 on s2.id = l2.silver_product_id group by 1) gc
+          on gc.gold_product_id = l.gold_product_id
+        ${where}
         -- the most widely sold products first: release prep works top-down
-        order by (select count(distinct s2.chain_id) from silver_products_gold_product l2
-                  join silver_products s2 on s2.id = l2.silver_product_id
-                  where l2.gold_product_id = l.gold_product_id) desc nulls last, s.canonical_name, s.id
+        order by gc.n desc nulls last, s.canonical_name, s.id
         limit ${q.limit} offset ${q.offset}`),
       this.db.execute<Record<string, number>>(sql`select ${filterCountColumns(SILVER_FILTER_SQL)} ${FROM} ${where}`),
     ]);

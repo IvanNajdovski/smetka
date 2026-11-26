@@ -8,9 +8,10 @@ import { formatRunDuration, formatRunTime } from '@/utils/helpers/run-time.helpe
 
 import type { IGoldRunCardProps } from './gold-run-card.types';
 
-// one run_gold_daily.sh run: the steps it reached, what it created, gold
-// products by number of chains after it; opens to the silver products it
-// put into gold or moved
+// one run_gold_daily.sh run (or one chain's sync): the steps it reached,
+// what it created, gold products by number of chains after it, and for a
+// failed run the end of its log; opens to the silver products it put into
+// gold or moved
 export const GoldRunCard = ({ run }: IGoldRunCardProps) => {
   const [open, setOpen] = useState(false);
 
@@ -58,6 +59,14 @@ export const GoldRunCard = ({ run }: IGoldRunCardProps) => {
             </dd>
           </div>
         </dl>
+      )}
+      {run.logTail && (
+        <div className="mt-3">
+          <p className="text-xs font-medium text-danger">End of the log</p>
+          <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-control border border-danger/30 p-2 text-xs text-foreground">
+            {run.logTail}
+          </pre>
+        </div>
       )}
       {run.syncAborted && (
         <p className="mt-2 text-sm text-amber">Sync stopped on quota; multi-chain merge skipped.</p>

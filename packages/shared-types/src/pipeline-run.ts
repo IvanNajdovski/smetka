@@ -147,6 +147,8 @@ export interface IGoldRun {
   snapshotFile: string | null;
   logFile: string | null;
   source: PipelineRunSourceEnum;
+  /** a failed or interrupted run's last log lines (gold logs are one file per day) */
+  logTail: string | null;
 }
 
 export enum GoldRunItemKindEnum {
@@ -173,4 +175,54 @@ export interface IGoldRunItem {
   previousGoldProductId: string | null;
   previousGoldName: string | null;
   at: string;
+}
+
+/** Where one chain stands on a day, for the Runs page's day board. */
+export enum RunsDayStateEnum {
+  /** ingested, and its new listings are in silver and gold */
+  Done = 'done',
+  /** ingested, but some new listings have no silver, or in-scope silver no gold */
+  RowsWaiting = 'rows_waiting',
+  /** its import is running or queued */
+  Running = 'running',
+  /** polled, and the chain hasn't published today's list yet */
+  NotOut = 'not_out',
+  Failed = 'failed',
+  /** no ingest touched it that day */
+  Missing = 'missing',
+}
+
+/** One chain's day: its ingest (the run that did the work, else the latest
+ *  poll), then what silver and gold made of its listings that day. */
+export interface IRunsDayChain {
+  chain: string;
+  chainName: string;
+  state: RunsDayStateEnum;
+  probe: IngestProbeEnum | null;
+  archiveStatus: IngestStageStatusEnum | null;
+  parseStatus: IngestStageStatusEnum | null;
+  /** when the chain last moved: parse end, else archive start, else the run start */
+  at: string | null;
+  parseRows: number | null;
+  /** listings first seen that day (the parse's count) */
+  newListings: number | null;
+  error: string | null;
+  /** silver rows that day's silver runs built for the chain */
+  silverCreated: number;
+  /** listings first seen that day with no silver row yet */
+  waitingForSilver: number;
+  /** its silver rows that day's gold runs linked (or moved) into gold */
+  goldLinked: number;
+  /** in-scope silver built that day not in gold yet */
+  waitingForGold: number;
+}
+
+export interface IRunsDay {
+  /** YYYY-MM-DD, Skopje time */
+  day: string;
+  /** run_daily.py ended that day (ok or failed): day_complete.py's first half */
+  runDailyFinished: boolean;
+  chains: IRunsDayChain[];
+  /** that day's scheduled run_gold_daily.sh (the passes across chains), if it started */
+  evening: IGoldRun | null;
 }

@@ -1,7 +1,11 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 
+import { pipelineRunsQuerySchema, runsDayQuerySchema } from '@smetka/validation';
+import type { TPipelineRunsQuery, TRunsDayQuery } from '@smetka/validation';
+
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { PipelineRunsAdminService } from './pipeline-runs-admin.service.js';
 
 const MAX_LIMIT = 200;
@@ -11,19 +15,19 @@ const MAX_LIMIT = 200;
 export class PipelineRunsAdminController {
   constructor(private readonly runs: PipelineRunsAdminService) {}
 
+  @Get('day')
+  async day(@Query(new ZodValidationPipe(runsDayQuerySchema)) query: TRunsDayQuery) {
+    return this.runs.day(query.day);
+  }
+
   @Get('ingest')
-  async ingest(
-    @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
-    @Query('job') job?: string,
-    @Query('activeOnly') activeOnly?: string,
-  ) {
-    return this.runs.ingestRuns(this.limit(limit), this.offset(offset), job || undefined, activeOnly === 'true');
+  async ingest(@Query(new ZodValidationPipe(pipelineRunsQuerySchema)) query: TPipelineRunsQuery) {
+    return this.runs.ingestRuns(query);
   }
 
   @Get('silver')
-  async silver(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.runs.silverRuns(this.limit(limit), this.offset(offset));
+  async silver(@Query(new ZodValidationPipe(pipelineRunsQuerySchema)) query: TPipelineRunsQuery) {
+    return this.runs.silverRuns(query);
   }
 
   @Get('silver/:id/items')
@@ -46,8 +50,8 @@ export class PipelineRunsAdminController {
   }
 
   @Get('gold')
-  async gold(@Query('limit') limit?: string, @Query('offset') offset?: string) {
-    return this.runs.goldRuns(this.limit(limit), this.offset(offset));
+  async gold(@Query(new ZodValidationPipe(pipelineRunsQuerySchema)) query: TPipelineRunsQuery) {
+    return this.runs.goldRuns(query);
   }
 
   private limit(raw: string | undefined, fallback = 30): number {
