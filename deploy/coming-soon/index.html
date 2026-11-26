@@ -39,17 +39,17 @@
   .logo .ink { stroke: var(--foreground); }
   .logo .dash { stroke: var(--slate); }
   /* every 10 s the receipt prints (rows, then the total), holds, then the
-     lines shrink back in reverse order; the same loop as the web header's
+     lines shrink back quickly in reverse order and it prints again at once; the same loop as the web header's
      logo (packages/ui theme.css, app-logo-*). pathLength="1": 1 is a full line. */
   .logo .total { stroke: var(--teal); stroke-dasharray: 1; stroke-dashoffset: 1; animation: total 10s ease-in-out infinite; }
   .logo .row { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .logo .r1 { animation: row1 10s ease-in-out infinite; }
   .logo .r2 { animation: row2 10s ease-in-out infinite; }
   .logo .r3 { animation: row3 10s ease-in-out infinite; }
-  @keyframes row1 { 0%, 1% { stroke-dashoffset: 1; } 6%, 88% { stroke-dashoffset: 0; } 93%, 100% { stroke-dashoffset: 1; } }
-  @keyframes row2 { 0%, 2% { stroke-dashoffset: 1; } 7%, 86% { stroke-dashoffset: 0; } 91%, 100% { stroke-dashoffset: 1; } }
-  @keyframes row3 { 0%, 3% { stroke-dashoffset: 1; } 8%, 84% { stroke-dashoffset: 0; } 89%, 100% { stroke-dashoffset: 1; } }
-  @keyframes total { 0%, 5% { stroke-dashoffset: 1; } 16%, 80% { stroke-dashoffset: 0; } 86%, 100% { stroke-dashoffset: 1; } }
+  @keyframes row1 { 0% { stroke-dashoffset: 1; } 5%, 96.5% { stroke-dashoffset: 0; } 99.5%, 100% { stroke-dashoffset: 1; } }
+  @keyframes row2 { 0%, 1% { stroke-dashoffset: 1; } 6%, 95% { stroke-dashoffset: 0; } 98%, 100% { stroke-dashoffset: 1; } }
+  @keyframes row3 { 0%, 2% { stroke-dashoffset: 1; } 7%, 93.5% { stroke-dashoffset: 0; } 96.5%, 100% { stroke-dashoffset: 1; } }
+  @keyframes total { 0%, 4% { stroke-dashoffset: 1; } 14%, 92% { stroke-dashoffset: 0; } 95%, 100% { stroke-dashoffset: 1; } }
   h1 { font-family: "PT Mono", ui-monospace, monospace; font-size: clamp(3.3rem, 13vw, 4.6rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1; -webkit-text-stroke: 0.022em currentColor; /* PT Mono has one weight; a thin stroke makes it semibold */ }
   .tagline { margin-top: 28px; color: var(--teal); font-size: 1.15rem; font-weight: 500; letter-spacing: 0.01em; }
   .soon { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 36px; color: var(--slate); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
