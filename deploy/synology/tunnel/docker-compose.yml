@@ -1,0 +1,27 @@
+# Cloudflare Tunnel on the Synology NAS: serves https://smetka.mk without any
+# port open on the router and without caring what the home IP is. cloudflared
+# connects out to Cloudflare; Cloudflare sends smetka.mk and www.smetka.mk
+# down the tunnel to the coming-soon container on 127.0.0.1:8090.
+#
+# Run it as its own Container Manager project named `smetka-tunnel` (not `smetka`: the
+# deploy job removes containers in the `smetka` project that its compose file
+# doesn't list). Host networking so it can reach 127.0.0.1:8090, where the
+# site listens on purpose (not reachable from the LAN).
+#
+# The public hostnames (smetka.mk, www.smetka.mk → http://localhost:8090) are
+# set in the Cloudflare dashboard, not here (see deploy/README.md).
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    container_name: smetka-cloudflared
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate run
+    environment:
+      # the tunnel's token (Cloudflare → Zero Trust → Networks → Tunnels →
+      # smetka-nas → the `--token` value); on the NAS, put it in place of this
+      # line's ${...}; never commit it
+      TUNNEL_TOKEN: "${TUNNEL_TOKEN:?replace with the token}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
