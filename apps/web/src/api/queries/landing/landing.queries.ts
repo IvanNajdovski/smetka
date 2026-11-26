@@ -5,6 +5,8 @@ import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
 const LANDING_PRODUCTS_PAGE_SIZE = 24;
+/** the home brand section shows two brands, then two more per click */
+const LANDING_BRANDS_PAGE_SIZE = 2;
 
 const LANDING_HERO_QUERY_KEY = ['landing', 'hero'];
 
@@ -92,6 +94,18 @@ export const useLandingProductsInfiniteQuery = ({
 
 // the brand and product pages; the API caches the brand page for 10 minutes
 // the brand and product pages; the server renders them with `initialData`
+// the home brand section: two brands per page, optionally one department's
+export const useLandingBrandsInfiniteQuery = ({ departmentId }: { departmentId?: string }) =>
+  useInfiniteQuery({
+    queryKey: ['landing', 'brands', departmentId ?? 'all'],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      landingService.getLandingBrands({ departmentId, page: pageParam, pageSize: LANDING_BRANDS_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 10 * 60 * 1000,
+  });
+
 export const useBrandPageQuery = (id: string, initialData?: IBrandPage, enabled = true) =>
   useQuery({
     queryKey: ['landing', 'brand', id],

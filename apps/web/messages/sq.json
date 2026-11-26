@@ -307,11 +307,15 @@
   },
   "BrandSpotlight": {
     "title": "Markat kryesore",
-    "subtitle": "Zgjidhni një markë për të parë produktet e saj dhe çmimin në çdo zinxhir.",
-    "pickerLabel": "Markat",
+    "subtitle": "Markat me më shumë produkte, secila me çmimin në çdo zinxhir.",
     "by": "nga {maker}",
     "searchLabel": "Kërko produktet e {brand}",
     "searchPlaceholder": "Kërko {brand}",
-    "unavailable": "Kjo markë nuk është e disponueshme tani."
+    "unavailable": "Kjo markë nuk është e disponueshme tani.",
+    "filterLabel": "Filtro markat sipas kategorisë",
+    "all": "Të gjitha",
+    "showMore": "Shfaq edhe 2 marka",
+    "shown": "{shown} nga {total} marka",
+    "emptyDepartment": "Ende nuk ka marka në këtë kategori."
   }
 }

@@ -31,6 +31,15 @@ export const landingDealsQuerySchema = z.object({
 export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
 
 // GET /landing/brands/:id and /landing/products/:id
+// GET /landing/brands — the home brand section, a few brands at a time,
+// optionally one department's
+export const landingBrandsQuerySchema = z.object({
+  departmentId: z.string().uuid().optional(),
+  page: z.coerce.number().int().min(0).max(100).default(0),
+  pageSize: z.coerce.number().int().min(1).max(12).default(2),
+});
+export type TLandingBrandsQuery = z.infer<typeof landingBrandsQuerySchema>;
+
 export const landingIdParamSchema = z.string().uuid();
 
 // GET /landing/chains/:slug

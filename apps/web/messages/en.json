@@ -307,11 +307,15 @@
   },
   "BrandSpotlight": {
     "title": "Top brands",
-    "subtitle": "Pick a brand to see its products and every chain's price.",
-    "pickerLabel": "Brands",
+    "subtitle": "The brands with the most products, each with every chain's price.",
     "by": "by {maker}",
     "searchLabel": "Search {brand} products",
     "searchPlaceholder": "Search {brand}",
-    "unavailable": "This brand isn't available right now."
+    "unavailable": "This brand isn't available right now.",
+    "filterLabel": "Filter brands by category",
+    "all": "All",
+    "showMore": "Show 2 more brands",
+    "shown": "{shown} of {total} brands",
+    "emptyDepartment": "No brands in this category yet."
   }
 }

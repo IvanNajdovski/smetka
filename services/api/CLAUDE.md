@@ -567,7 +567,11 @@ mapped by `compareProduct()`), so nothing is cached in the API; images load
 per page. `brandId` and `categoryId` (a subcategory) narrow it to one brand
 (the web brand page).
 
-`GET /landing/brands/:id` is the brand page's header: the brand
+`GET /landing/brands` is the home brand section: brands with a logo (not a
+chain's own label) ranked by released products with an image, optionally
+within one department (`departmentId`), paged (`page`, `pageSize` default
+2, up to 60 brands), plus the departments with at least two such brands;
+both lists cached like the hero. `GET /landing/brands/:id` is the brand page's header: the brand
 (description, website, logo), its manufacturer (`manufacturers.description`,
 0064, empty until a description run is approved), its own-label chain, its
 subcategories with released-product counts, and up to 30 similar brands

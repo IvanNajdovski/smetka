@@ -39,6 +39,7 @@ import type {
   ILandingDealsPage,
   ILandingHero,
   ILandingHeroChains,
+  ILandingBrandsPage,
   ILandingProductsPage,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
@@ -84,6 +85,7 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TUploadReceiptInput,
+  TLandingBrandsQuery,
   TLandingProductsQuery,
   TLandingDealsQuery,
   TAdminListQuery,
@@ -202,6 +204,16 @@ export class ApiClient {
   }
 
   /** public: a brand page's header (brand, manufacturer, categories, similar brands) */
+  /** public: the home brand section, a page of brands (optionally one department's) */
+  getLandingBrands(query: Partial<TLandingBrandsQuery> = {}): Promise<ILandingBrandsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/brands${qs ? `?${qs}` : ''}`);
+  }
+
   getBrandPage(id: string): Promise<IBrandPage> {
     return this.get(`/landing/brands/${encodeURIComponent(id)}`);
   }

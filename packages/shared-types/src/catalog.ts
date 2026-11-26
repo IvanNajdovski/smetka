@@ -43,6 +43,8 @@ export interface ICatalogCategoryCount {
   nameEn?: string;
   /** Albanian (category_translations), when there is one */
   nameSq?: string;
+  /** its department (the parent category), when it has one */
+  parentId?: string;
   productCount: number;
 }
 

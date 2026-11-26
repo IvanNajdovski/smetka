@@ -19,8 +19,10 @@ import type {
   ISitemapEntries,
   IProductPage,
   TLandingDeal,
+  ILandingBrandsPage,
+  ILandingDepartmentRef,
 } from '@smetka/shared-types';
-import type { TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import type { TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -28,6 +30,7 @@ import {
   MIN_DEALS_FOR_FILTER,
   CHAIN_BRANDS,
   HERO_BRANDS,
+  SECTION_BRANDS,
   HERO_CACHE_MS,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
@@ -121,6 +124,9 @@ export class LandingService implements OnApplicationBootstrap {
   private heroBaseSlot: ICacheSlot<IHeroBase> = {};
   private dealsCache?: { at: number; value: IDealLists };
   private brandPageCache = new Map<string, { at: number; value: IBrandPage }>();
+  /** the home brand section's ranked brands, per department ('' = all) */
+  private brandListSlots = new Map<string, ICacheSlot<ILandingBrandRef[]>>();
+  private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
   private sitemapCache?: { at: number; value: ISitemapEntries };
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -717,6 +723,53 @@ export class LandingService implements OnApplicationBootstrap {
     return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
   }
 
+  /** the home brand section: a page of the brands with a logo (not a
+   *  chain's own label) with the most released products with an image,
+   *  optionally counting one department only, plus the departments to
+   *  filter by. Both lists are cached like the hero. */
+  async brandsPage(query: TLandingBrandsQuery): Promise<ILandingBrandsPage> {
+    const { page, pageSize } = query;
+    const key = query.departmentId ?? '';
+    let slot = this.brandListSlots.get(key);
+    if (!slot) {
+      slot = {};
+      this.brandListSlots.set(key, slot);
+    }
+    const [ranked, departments] = await Promise.all([
+      this.cached(slot, () => this.sectionBrands(query.departmentId)),
+      this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
+    ]);
+    return { items: ranked.slice(page * pageSize, (page + 1) * pageSize), total: ranked.length, page, pageSize, departments };
+  }
+
+  private async sectionBrands(departmentId?: string): Promise<ILandingBrandRef[]> {
+    const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+      from brands b
+      join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      ${departmentId ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
+      where b.logo_url is not null and b.private_label_chain_id is null
+      group by b.id
+      order by count(*) desc, b.canonical_name
+      limit ${SECTION_BRANDS}`);
+    return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
+  }
+
+  private async sectionDepartments(): Promise<ILandingDepartmentRef[]> {
+    const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null }>(sql`
+      select d.id, d.name, d.name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq
+      from gold_products g
+      join brands b on b.id = g.brand_id and b.logo_url is not null and b.private_label_chain_id is null
+      join categories c on c.id = g.category_id
+      join categories d on d.id = coalesce(c.parent_id, c.id)
+      where g.status = 'released' and g.image_url is not null
+      group by d.id
+      having count(distinct b.id) >= 2
+      order by count(distinct b.id) desc, d.name`);
+    return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined }));
+  }
+
   /** per chain, the brands (with a logo) with the most released gold it
    *  listed in the last 14 days; its own label counts, other chains' don't */
   private async chainBrands(): Promise<Map<string, ILandingBrandRef[]>> {
@@ -969,12 +1022,14 @@ export class LandingService implements OnApplicationBootstrap {
       name: string;
       name_en: string | null;
       name_sq: string | null;
+      parent_id: string | null;
       n: number;
     }>(sql`
-      select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq, count(*)::int as n
+      select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq,
+             c.parent_id, count(*)::int as n
       from gold_products g join categories c on c.id = g.category_id
       where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null
-      group by 1, 2, 3 order by n desc, c.name`);
+      group by c.id order by n desc, c.name`);
     // brands with released products in the same subcategories, ranked by
     // the products they share there (the smaller side of each subcategory)
     const similar = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string | null }>(sql`
@@ -1000,6 +1055,7 @@ export class LandingService implements OnApplicationBootstrap {
         name: c.name,
         nameEn: c.name_en ?? undefined,
         nameSq: c.name_sq ?? undefined,
+        parentId: c.parent_id ?? undefined,
         productCount: Number(c.n),
       })),
       productCount: categories.reduce((sum, c) => sum + Number(c.n), 0),

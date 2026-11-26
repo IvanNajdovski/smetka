@@ -1,5 +1,5 @@
 export interface IAppLogoProps {
   className?: string;
-  /** A scan band sweeps down it once (1.8 s), then again every 30 s (the header's logo). */
+  /** Prints every 10 s: rows draw in, hold, then shrink back (the header's logo). */
   animated?: boolean;
 }
