@@ -38,7 +38,7 @@ export class LandingController {
 
   @Get('products')
   async products(@Query(new ZodValidationPipe(landingProductsQuerySchema)) query: TLandingProductsQuery) {
-    return this.landingService.products(query);
+    return this.landingService.cachedProducts(query);
   }
 
   @Get('products/:id')

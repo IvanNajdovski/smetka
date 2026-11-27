@@ -13,3 +13,7 @@ export const SITE_OPERATOR: Record<string, string> = {
 export const SITE_CONTACT_EMAIL = 'contact@smetka.mk';
 // the date the privacy policy and terms were last changed (shown on both)
 export const LEGAL_UPDATED = '2026-11-27';
+
+/** the default social share card (1200x630: logo, name and slogan), served
+ *  from public/; the layout's Open Graph image */
+export const SHARE_IMAGE_PATH = '/og-image.png';

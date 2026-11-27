@@ -60,6 +60,12 @@ export const SECTION_BRANDS = 60;
 /** brands on a chain's own ribbon, in its hero slide */
 export const CHAIN_BRANDS = 20;
 export const HERO_CACHE_MS = 10 * 60 * 1000;
+/** product list pages kept in the cache (department x chain x page, brand
+ *  pages); a page is a few KB */
+export const PRODUCT_CACHE_MAX_ENTRIES = 500;
+/** the home page's first All products page, built at start (the web asks
+ *  for 12, LANDING_PRODUCTS_PAGE_SIZE) */
+export const LANDING_PRODUCTS_WARM_PAGE_SIZE = 12;
 
 /** products in the brand page header showcase */
 export const BRAND_SHOWCASE_SIZE = 5;

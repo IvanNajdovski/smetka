@@ -581,7 +581,11 @@ position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
 is the compare list: every comparable product that day (priced like the
 deals, any department) with every chain's price, paged (24 by default, 60
-max). Unfiltered, products on promotion at any chain come first (widely
+max). The query reads every current store price (seconds), so
+the controller goes through `cachedProducts()`: a page without `q` is
+cached per query for `HERO_CACHE_MS` (stale-while-rebuild, at most
+`PRODUCT_CACHE_MAX_ENTRIES` pages) and the home's first page is built at
+start; searches and `followedBy` lists always run. Unfiltered, products on promotion at any chain come first (widely
 sold, then the deeper cut), then the rest by chains selling; with `chain` (slug) only what
 that chain sells, at its own price, its promotions first, then where it's
 under the market median, then the rest. `q` keeps products whose

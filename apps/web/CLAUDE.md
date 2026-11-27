@@ -73,6 +73,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   card's price rows do), not the screen's. The hero slide and the chain
   page header show the chain-logo panel only from `lg` (the logo is beside
   the name anyway); flyers sit on their own row under it, never inside it.
+- **Share card**: `public/og-image.png` (1200x630: logo, "Сметка", the
+  slogan) is the layout's default Open Graph image (`SHARE_IMAGE_PATH`);
+  chain, brand and product pages send their own logo or photo. Re-render it
+  if the logo or slogan changes.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
   mk URL with its en/sq alternates. Page titles and descriptions are still
