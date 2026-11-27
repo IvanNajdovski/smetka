@@ -20,10 +20,8 @@ The runner connects out to GitHub and the tunnel connects out to Cloudflare, so 
 
 ## One-time setup
 
-### 1. Let the NAS pull the images
-After the workflow has run once, either:
-- set both packages to **Public** (GitHub → your profile → Packages → package settings). They hold code and no secrets, since keys come from the deploy job; or
-- keep them private: create a classic personal access token with only `read:packages`, then run once on the NAS `docker login ghcr.io -u <github user>` with that token as the password.
+### 1. Pulling the images
+Nothing to do: the packages stay private. The deploy job logs in to ghcr.io inside the throwaway Compose container with the run's own `GITHUB_TOKEN` (`packages: read`), and no login is kept on the NAS. The images carry the `org.opencontainers.image.source` label, which links each package to this repo; if a pull says `unauthorized`, check the package's settings → Manage Actions access lists this repo.
 
 ### 2. Start the runner on the NAS
 1. On GitHub: the repo → Settings → Actions → Runners → **New self-hosted runner**. Copy the token from the `./config.sh --token ...` line (it expires after an hour, and is used once).

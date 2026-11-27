@@ -55,6 +55,8 @@ jobs:
           file: ${{ matrix.dockerfile }}
           platforms: ${{ vars.SMETKA_PLATFORMS || 'linux/amd64,linux/arm64' }}
           push: true
+          # links the package to this repo, so the deploy job's GITHUB_TOKEN may pull it
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           build-args: |
             NEXT_PUBLIC_UMAMI_URL=${{ vars.NEXT_PUBLIC_UMAMI_URL }}
             NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
@@ -72,12 +74,15 @@ jobs:
     concurrency: deploy-nas
     permissions:
       contents: read
+      packages: read
     environment: nas
     env:
       SMETKA_DATA_DIR: ${{ vars.SMETKA_DATA_DIR }}
       SMETKA_PG_BIND: ${{ vars.SMETKA_PG_BIND }}
       INGEST_SCHEDULER_ENABLED: ${{ vars.INGEST_SCHEDULER_ENABLED }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GHCR_USER: ${{ github.actor }}
       ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -99,6 +104,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: deploy/synology
+      # The images are private: Compose logs in to ghcr.io inside its own
+      # throwaway container with this run's GITHUB_TOKEN (packages: read), so
+      # no registry login is kept on the NAS.
       # The runner image has the Docker CLI but no Compose plugin, so Compose
       # runs from docker:cli against the NAS's daemon, reading the file on
       # stdin. The variables above are passed through by name (-e VAR), so
@@ -114,8 +122,9 @@ jobs:
               -e GROQ_API_KEY -e GROK_API_KEY -e MISTRAL_API_KEY -e NVIDIA_API_KEY -e COHERE_API_KEY \
               -e SAMBANOVA_API_KEY -e CLOUDFLARE_ACCOUNT_ID -e WORKERS_AI_CLOUDFLARE_API_KEY \
               -e CLOUDFLARE_R2_ACCOUNT_ID -e CLOUDFLARE_R2_ACCESS_KEY_ID -e CLOUDFLARE_R2_SECRET_ACCESS_KEY \
-              -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL \
-              docker:29-cli compose -p smetka -f - "$@" < deploy/synology/docker-compose.yml
+              -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL -e GHCR_TOKEN -e GHCR_USER \
+              docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
+              < deploy/synology/docker-compose.yml
           }
           services="postgres api web"
           if docker ps --format '{{.Names}}' | grep -qx smetka-worker \
