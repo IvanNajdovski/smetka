@@ -90,3 +90,4 @@ __pycache__/
 
 # Catalog fixture export (pushed to the db-fixture branch, not here)
 data/db-fixture/
+deploy/.nas-postgres-password
