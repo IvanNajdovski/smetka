@@ -34,7 +34,16 @@ BASENAME="smetka-$TIMESTAMP"
 OUT_FILE="$OUT_DIR/$BASENAME.dump"
 INFO_FILE="$OUT_DIR/$BASENAME.info.txt"
 
-docker compose exec -T postgres pg_dump -U smetka -Fc smetka > "$OUT_FILE"
+# SMETKA_DB_DIRECT=1 (the NAS worker container, no Docker CLI inside):
+# straight to $DATABASE_URL; otherwise the root docker-compose.yml's postgres
+db_dump() {
+  if [[ -n "${SMETKA_DB_DIRECT:-}" ]]; then pg_dump -Fc "$DATABASE_URL"; else docker compose exec -T postgres pg_dump -U smetka -Fc smetka; fi
+}
+db_psql() {
+  if [[ -n "${SMETKA_DB_DIRECT:-}" ]]; then psql "$DATABASE_URL" "$@"; else docker compose exec -T postgres psql -U smetka -d smetka "$@"; fi
+}
+
+db_dump > "$OUT_FILE"
 
 {
   echo "snapshot: $BASENAME.dump"
@@ -46,7 +55,7 @@ docker compose exec -T postgres pg_dump -U smetka -Fc smetka > "$OUT_FILE"
   echo "git commit: $(git rev-parse --short HEAD 2>/dev/null || echo 'n/a')"
   echo
   echo "row counts:"
-  docker compose exec -T postgres psql -U smetka -d smetka -t -A -F' | ' -c "
+  db_psql -t -A -F' | ' -c "
     select 'chains', count(*) from chains
     union all select 'stores', count(*) from stores
     union all select 'categories', count(*) from categories

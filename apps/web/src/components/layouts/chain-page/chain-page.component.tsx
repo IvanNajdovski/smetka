@@ -29,7 +29,8 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
 // town / product counts, buttons to the deals, the map and its website; the
-// store photo sharp on the right with the current flyers over it), its home
+// logo on its colour on the right, wide screens only, the current flyers
+// on their own row under it), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
 // everything it sells on the compare list
@@ -155,24 +156,31 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               </div>
             </div>
 
-            <div className="relative min-h-52 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64">
-              {/* the chain's logo on its colour; store photos are no longer shown */}
-              <div
-                aria-hidden
-                className={`absolute inset-0 flex justify-center bg-(--chain)/15 ${data.flyers.length ? 'items-start pt-6' : 'items-center'}`}
-              >
+            <div
+              className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
+                data.flyers?.length ? 'flex' : 'hidden lg:flex'
+              }`}
+            >
+              {/* one box on the chain's colour: the logo area is the same with or
+                  without flyers (same height, logo centred, same size; store
+                  photos are no longer shown), and flyers take a row of their own
+                  under it inside the box, so they never move the logo. The logo
+                  area shows from lg only (on a phone the logo sits beside the
+                  name); a phone sees the box only for its flyers */}
+              <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
+              <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
                 {chain.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                   <img
                     src={resolveAssetUrl(chain.logoUrl)}
                     alt=""
-                    className={`${data.flyers.length ? 'h-20 w-40 p-3.5' : 'h-28 w-56 p-5'} rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+                    className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
                   />
                 ) : null}
               </div>
-              {data.flyers.length ? (
-                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/75 to-transparent pt-12">
-                  <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{tc('flyers')}</p>
+              {data.flyers?.length ? (
+                <div className="relative px-4 pt-3 pb-2">
+                  <p className="text-xs font-medium tracking-wide text-ink-2 uppercase">{tc('flyers')}</p>
                   <FlyerList flyers={data.flyers} chainName={chain.name} />
                 </div>
               ) : null}
