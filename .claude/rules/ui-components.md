@@ -106,7 +106,8 @@ kind-by-kind to what each app actually ends up needing):
   "All" chip), and the language (web `language-switcher`: the current code, МК/SQ/EN, opening
   a Headless UI `Menu` of the three languages named in themselves).
 - Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
-  web `layouts/chain-hero`); don't hand-roll transforms and swipe handlers.
+  web `layouts/chain-hero`, which adds `embla-carousel-auto-height` so the
+  row is as tall as the shown slide, not the tallest chain's); don't hand-roll transforms and swipe handlers.
 - `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
   a product's or brand's report form, a bottom sheet on phones;
   `request-chain-modal`: a shopper's or owner's chain request; `modal-renderer`;
