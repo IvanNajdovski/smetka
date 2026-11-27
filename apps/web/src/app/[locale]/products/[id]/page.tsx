@@ -11,6 +11,7 @@ import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { bilingualName, jsonLdText, localeAlternates, productDescription, productJsonLd } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
+import { SiteFooter } from '@/components/layouts/site-footer/site-footer.component';
 import { ProductPage } from '@/components/layouts/product-page/product-page.component';
 
 interface IProductRoutePageProps {
@@ -58,6 +59,7 @@ const ProductRoutePage = async ({ params }: IProductRoutePageProps) => {
         {data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd(data)) }} /> : null}
         <ProductPage goldProductId={id} initialData={data} />
       </main>
+      <SiteFooter />
     </>
   );
 };

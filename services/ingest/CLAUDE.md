@@ -866,8 +866,19 @@ Maintenance (dry run by default, logs in `data/logs`): `split_gold_variants.py`,
 `split_bad_gold_groups.py` (both skip anything a person approved),
 `find_exact_duplicates.py`/`find_fuzzy_duplicates.py` (write
 `gold_merge_candidates`; fuzzy at 95 with a number-mismatch guard, pairwise
-only). The merge-review page was removed 2026-09-30, so these queues have no
-UI; the API (`/admin/merge-candidates`) and table are kept.
+only). `find_gold_duplicates.py` (dry run, `--apply`, `--brand`) is the
+cross-chain one: same brand (or category when unbranded), size and name
+numbers (shade 06, 2.8%), no chain in common, no variant_guard conflict,
+script-normalized names token_set >= 90 and token_sort >= 70, never a pair
+already rejected. Pairs become groups where every two products are a pair
+(complete linkage) and no two share a chain; a group is queued when its
+weakest pair scores `--min-score` (90) or more. Each `--apply` replaces the
+script's still-pending groups. They show on /admin/to-review's Duplicates
+tab (surest first); merging (all or the ticked ones) goes through the API's
+`mergeGoldProducts` and points other pending groups at the keeper;
+"not the same" rejects the group, i.e. every pair in it. Most duplicates
+come in twos (2026-11-27: 2,902 groups of 2, 104 of 3, 4 of 4). Not
+scheduled: run it by hand after big merges.
 
 **Wrong department**: multi-chain-merge never compares across departments,
 so one chain's listing in the wrong one keeps a product from ever matching.
@@ -971,6 +982,10 @@ credit Open Food Facts where it shows them.
   `data/uploads/suggestions/` (rasters of 200 px or more) and queues
   `gold_image_suggestions` rows for the admin's To review > Images tab,
   which uploads an image only when it is accepted.
+- Brand logos and images you aren't sure of (an old logo, a sub-brand's,
+  too small) go to `suggest_brand_images.py TSV` (brand id, kind, file or
+  URL, source page, note) or its `queue_brand_image()`: To review > Brand
+  images, applied only when accepted.
 - `match_brand_website_images.py` crawls brands' own sites (JSON-LD
   products). It needed per-site work for most brands; search scales better.
 

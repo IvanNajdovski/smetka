@@ -1,0 +1,192 @@
+'use client';
+
+import type { CSSProperties } from 'react';
+import { useTranslations } from 'next-intl';
+import { ArrowRightIcon, BuildingStorefrontIcon, SparklesIcon } from '@heroicons/react/20/solid';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
+
+import { Skeleton } from '@smetka/ui';
+import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
+import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
+import { highlightText } from '@/components/lists/chain-highlight-list/chain-highlight-list.helpers';
+import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
+
+import type { IChainHeroSlideProps } from './chain-hero-slide.types';
+
+// One chain's slide on the home hero, built to carry the chain: its own
+// colour (chains.brand_color, as --chain; the theme's teal when unset) tints
+// the card and draws the accent bar, the logo and name lead, the slide's top
+// claim is the big number with buttons to its deals and the chain page, and
+// the store photo sits sharp in its own panel with the current flyers over
+// it. A paid place (heroPosition 1-3) says "Promoted". Below: the lead
+// claim's products, the other highlight rows, then the brands sold there.
+export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChainHeroSlideProps) => {
+  const t = useTranslations('ChainHero');
+  const th = useTranslations('Highlight');
+  const localName = useLocalName();
+  const { chain, flyers } = slide;
+  const lead = details?.highlights?.[0];
+  const leadText = lead
+    ? highlightText(lead, th, localName({ mk: lead.departmentName, en: lead.departmentNameEn, sq: lead.departmentNameSq }))
+    : undefined;
+  const dealsHref = lead ? `/chains/${chain.slug}/${lead.departmentId}` : `/chains/${chain.slug}`;
+  const accent = { '--chain': chain.brandColor ?? 'var(--color-teal)' } as CSSProperties;
+
+  return (
+    <article
+      style={accent}
+      className="relative isolate overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
+    >
+      <div aria-hidden className="h-1.5 bg-(--chain)" />
+
+      <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex items-center gap-4">
+            <Link
+              href={`/chains/${chain.slug}`}
+              aria-label={t('chainLink', { chain: chain.name })}
+              className="shrink-0 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {chain.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                <img
+                  src={resolveAssetUrl(chain.logoUrl)}
+                  alt={t('logoAlt', { chain: chain.name })}
+                  className={`size-20 rounded-card border border-line ${logoPlateClass(chain.logoOnDark)} object-contain p-2.5 shadow-lg shadow-ink/10 sm:size-24`}
+                  loading={eager ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <span className="flex size-20 items-center justify-center rounded-card border border-line bg-surface text-2xl font-semibold sm:size-24">
+                  {chain.name.slice(0, 1)}
+                </span>
+              )}
+            </Link>
+            <div className="min-w-0">
+              {chain.heroPosition ? (
+                <p className="mb-1 inline-flex items-center gap-1 rounded-chip border border-(--chain)/40 px-2 py-0.5 text-[11px] font-medium tracking-wide text-ink-2 uppercase">
+                  <SparklesIcon aria-hidden className="size-3 text-(--chain)" />
+                  {t('promoted')}
+                </p>
+              ) : null}
+              <h2 className="truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{chain.name}</h2>
+              {chain.storeCount || chain.productCount ? (
+                <p className="mt-0.5 text-sm text-slate">
+                  {[
+                    chain.storeCount ? t('stores', { count: chain.storeCount }) : null,
+                    chain.productCount ? t('products', { count: chain.productCount }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          {loadingDetails && !lead ? (
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-12 w-72 max-w-full" />
+              <Skeleton className="h-3 w-56" />
+            </div>
+          ) : leadText ? (
+            <div className="border-l-4 border-(--chain) pl-4">
+              <p className="text-xs font-medium tracking-wide text-slate uppercase">{leadText.label}</p>
+              <p className="mt-1 text-4xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+                {leadText.value}
+              </p>
+              {leadText.detail ? <p className="mt-1 text-sm text-ink-2">{leadText.detail}</p> : null}
+            </div>
+          ) : (
+            <p className="text-lg text-ink-2">{t('fallbackLead', { chain: chain.name })}</p>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={dealsHref}
+              className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {lead ? t('viewDeals') : t('viewChain', { chain: chain.name })}
+              <ArrowRightIcon aria-hidden className="size-4" />
+            </Link>
+            {lead ? (
+              <Link
+                href={`/chains/${chain.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                <BuildingStorefrontIcon aria-hidden className="size-4 text-ink-2" />
+                {t('storesAndOffers')}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+
+        {/* no photo and no flyers: an empty box would fill a phone screen, so
+            the panel shows only beside the text on wide screens, with the logo */}
+        <div
+          className={`relative min-h-48 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64 ${
+            chain.imageUrl || flyers?.length ? '' : 'hidden lg:block'
+          }`}
+        >
+          {chain.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+            <img
+              src={resolveAssetUrl(chain.imageUrl)}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+              loading={eager ? 'eager' : 'lazy'}
+            />
+          ) : (
+            <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
+              {chain.logoUrl && !flyers?.length ? (
+                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                <img
+                  src={resolveAssetUrl(chain.logoUrl)}
+                  alt=""
+                  className={`h-28 w-56 rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain p-5 shadow-lg shadow-ink/10`}
+                />
+              ) : null}
+            </div>
+          )}
+          {flyers?.length ? (
+            <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent pt-10">
+              <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{t('flyers')}</p>
+              <FlyerList flyers={flyers} chainName={chain.name} />
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-6 border-t border-line px-5 py-6 sm:px-8">
+        {loadingDetails ? (
+          <div className="-ml-3 flex overflow-hidden">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="shrink-0 basis-1/2 pl-3 sm:basis-1/3 lg:basis-1/4">
+                <Skeleton className="h-80 rounded-card" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {lead?.products.length ? <HighlightProductList products={lead.products} /> : null}
+            {details && details.highlights.length > 1 ? (
+              <div className="border-t border-line pt-6">
+                <ChainHighlightList highlights={details.highlights.slice(1)} chainSlug={chain.slug} />
+              </div>
+            ) : null}
+          </>
+        )}
+        {details?.brands?.length ? (
+          <div className="border-t border-line pt-5">
+            <p className="mb-3 text-xs font-medium tracking-wide text-slate uppercase">{t('brandsAt', { chain: chain.name })}</p>
+            <BrandRibbon brands={details.brands} label={t('brandsAt', { chain: chain.name })} variant="inline" className="" />
+          </div>
+        ) : null}
+      </div>
+    </article>
+  );
+};

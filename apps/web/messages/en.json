@@ -27,7 +27,12 @@
     "products": "{brand} products",
     "empty": "No {brand} products are priced today.",
     "similar": "Similar brands",
-    "similarTo": "Brands similar to {brand}"
+    "similarTo": "Brands similar to {brand}",
+    "statProducts": "Products",
+    "statChains": "Chains",
+    "statCategories": "Categories",
+    "comparePrices": "Compare prices",
+    "showcase": "Popular {brand} products"
   },
   "Brands": {
     "onSmetka": "Brands on Сметка",
@@ -52,7 +57,15 @@
     "brandsAt": "Brands at {chain}",
     "headline": "Know what your groceries actually cost.",
     "source": "Prices and promotions from the chains' own lists, {day}",
-    "loadingHighlights": "Loading highlights"
+    "loadingHighlights": "Loading highlights",
+    "promoted": "Promoted",
+    "stores": "{count, plural, one {{count} store} other {{count} stores}}",
+    "products": "{count, plural, one {{count} product} other {{count} products}} today",
+    "viewDeals": "See the deals",
+    "viewChain": "Visit {chain}",
+    "storesAndOffers": "Stores and flyers",
+    "flyers": "Current flyers",
+    "fallbackLead": "Prices and promotions from {chain}'s own lists, every day."
   },
   "ChainPage": {
     "unavailable": "This chain isn't available right now.",
@@ -70,7 +83,13 @@
     "notOnMap": "Not on the map yet",
     "everything": "Everything at {chain}",
     "products": "{chain} products",
-    "empty": "No {chain} products are priced today."
+    "empty": "No {chain} products are priced today.",
+    "tagline": "Prices, promotions and stores, from {chain}'s own daily price lists",
+    "statStores": "Stores",
+    "statTowns": "Towns",
+    "statProducts": "Products today",
+    "viewDeals": "This week's deals",
+    "findStore": "Find a store"
   },
   "ChainTabs": {
     "scrollLeft": "Scroll left",
@@ -251,7 +270,13 @@
     "appBody": "Photograph your fiscal receipts to see what you really spend, your personal inflation rate, and promotions on the products you actually buy.",
     "notify": "Notify me when the app launches",
     "notifySubject": "Notify me when the Сметка app launches",
-    "footer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts."
+    "about": {
+      "eyebrow": "How it works",
+      "title": "Prices straight from the chains",
+      "receipt": "What you get",
+      "total": "Total",
+      "totalValue": "Free"
+    }
   },
   "Manufacturer": {
     "madeBy": "Made by",
@@ -303,7 +328,8 @@
     "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
     "secondClass": "the chain's lower-grade produce; not counted as cheapest",
-    "cheapest": "Cheapest"
+    "cheapest": "Cheapest",
+    "spottedProblem": "Spotted something wrong?"
   },
   "BrandSpotlight": {
     "title": "Top brands",
@@ -317,5 +343,237 @@
     "showMore": "Show 2 more brands",
     "shown": "{shown} of {total} brands",
     "emptyDepartment": "No brands in this category yet."
+  },
+  "Footer": {
+    "tagline": "Grocery and pharmacy prices from every chain in North Macedonia, compared every day.",
+    "chains": "Chains",
+    "explore": "Explore",
+    "home": "Home",
+    "products": "Products and promotions",
+    "brands": "Top brands",
+    "contact": "Contact",
+    "source": "Prices come from the price lists the chains must publish daily under the Consumer Protection Law.",
+    "rights": "© {year} Сметка",
+    "language": "Language",
+    "disclaimer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts.",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "legal": "Legal"
+  },
+  "FilterChipRow": {
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right"
+  },
+  "ReportProblem": {
+    "open": "Report a problem",
+    "close": "Close",
+    "title": {
+      "product": "Report a problem with this product",
+      "brand": "Report a problem with this brand"
+    },
+    "whatsWrong": "What's wrong? Pick one or more.",
+    "pickOne": "Pick at least one problem.",
+    "reasons": {
+      "product": {
+        "wrong_name": "Wrong name",
+        "wrong_brand": "Wrong brand",
+        "wrong_image": "Wrong photo",
+        "wrong_size": "Wrong size or amount",
+        "wrong_category": "Wrong category",
+        "wrong_price": "Wrong price",
+        "wrong_chain": "Not sold at a chain shown",
+        "duplicate": "Shown twice",
+        "wrong_details": "Wrong name, size or details",
+        "other": "Something else"
+      },
+      "brand": {
+        "wrong_name": "Wrong name",
+        "wrong_logo": "Wrong logo",
+        "wrong_website": "Wrong website",
+        "wrong_maker": "Wrong maker",
+        "wrong_description": "Wrong description",
+        "wrong_products": "Products from another brand",
+        "duplicate": "Shown twice",
+        "other": "Something else"
+      }
+    },
+    "whichChain": "Which chain?",
+    "anyChain": "Not sure / several",
+    "details": "Tell us more (optional)",
+    "detailsPlaceholder": "What should it say? For example, the right size or price.",
+    "noPersonal": "Please don't include personal details.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "failed": "Couldn't send the report. Please try again.",
+    "tooMany": "You've sent a lot of reports. Please try again in a few minutes.",
+    "thanksTitle": "Thank you!",
+    "thanksText": "We'll check it and fix what's wrong.",
+    "done": "Done"
+  },
+  "RequestChain": {
+    "open": "Store missing? Request it",
+    "title": "Request a chain or store",
+    "intro": "Tell us where you shop that isn't on Сметка yet. We add the chains most people ask for.",
+    "name": "Chain or store name",
+    "namePlaceholder": "e.g. Market Center",
+    "kind": "What kind of store is it?",
+    "kinds": {
+      "supermarket": "Supermarket",
+      "pharmacy": "Pharmacy",
+      "drugstore": "Drugstore",
+      "butcher": "Butcher",
+      "online": "Online shop",
+      "other": "Other"
+    },
+    "town": "Town (optional)",
+    "townPlaceholder": "e.g. Bitola",
+    "details": "Anything else we should know? (optional)",
+    "detailsPlaceholder": "e.g. its website, how many stores it has",
+    "noPersonal": "Please don't include personal details.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "thanksTitle": "Thank you!",
+    "thanksText": "We got your request. Every request helps us decide which chain to add next.",
+    "done": "Done",
+    "failed": "The request didn't go through. Please try again.",
+    "tooMany": "You've sent a lot of requests. Please try again in a few minutes.",
+    "openOwner": "Own a store or chain? Get listed",
+    "introOwner": "Run a chain, store or pharmacy that isn't on Сметка? Tell us how to reach you and we'll get in touch about adding your price lists.",
+    "who": "Who's asking?",
+    "requesters": {
+      "shopper": "I shop there",
+      "owner": "I own or run it"
+    },
+    "contact": "Email or phone",
+    "contactPlaceholder": "so we can reach you",
+    "storeCount": "Stores",
+    "ownerContactNote": "We only use your contact to reply about this request.",
+    "thanksOwner": "We got your request and will contact you about adding your stores.",
+    "ownerPrivacy": "How we use it: privacy policy"
+  },
+  "Legal": {
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "updated": "Last updated {date}",
+    "seeTerms": "Terms of use →",
+    "seePrivacy": "Privacy policy →"
+  },
+  "Privacy": {
+    "title": "Privacy policy",
+    "description": "What Сметка collects, why, how long it keeps it and your rights. No accounts, no cookies, no ads.",
+    "intro": "Сметка (smetka.mk) compares prices from the price lists that chains and pharmacies in North Macedonia publish every day. You can use it without an account and without telling us anything about yourself. This page explains the little personal data the site does handle.",
+    "sections": [
+      {
+        "h": "Who is responsible",
+        "p": [
+          "Сметка is run by {operator}, a private individual in North Macedonia, who is the controller of personal data under the Law on Personal Data Protection. For anything about your data, write to {email}."
+        ]
+      },
+      {
+        "h": "In short",
+        "p": [
+          "- No accounts and no sign-up.",
+          "- No cookies, no advertising and no tracking across sites.",
+          "- We never sell personal data or share it for advertising."
+        ]
+      },
+      {
+        "h": "What we handle and why",
+        "p": [
+          "- Visiting the site: to deliver pages and images and protect the site from abuse, our server and Cloudflare (which delivers the site) process technical data such as your IP address, browser type and the page you asked for. Server logs are kept only as long as needed for security, at most 30 days.",
+          "- Visit statistics: we count visits with Umami, running on our own server, not a third party's. It records the page, the referring site, browser, device type, language and country, plus anonymous clicks such as opening a product or a flyer, and for searches only how many results came back, never what you typed. It sets no cookies, stores nothing on your device and doesn't store your IP address; a visitor is told apart only by a code that changes every month, so you can't be followed across months or sites.",
+          "- “Report a problem” and “Store missing? Request it”: we store what you tick and write, the page language and the time. These are not linked to you. Your IP address is held in memory for a few minutes only, to stop the same sender from flooding the forms, and is never saved. Please don't put personal details in the note.",
+          "- Requests from store owners: if you ask to have your chain or store listed, we also store the contact you give (email or phone) and the number of stores. We use it only to reply about your request and keep it for up to 12 months after the request is closed, unless we go on to work together.",
+          "- Emails to us: we keep your message and address as long as needed to answer. If you asked to be told when the app is out, we keep your address until we have told you, then delete it.",
+          "- Store maps: when you open a chain's store map, map images load from OpenFreeMap, which receives your IP address to send them. Map data © OpenStreetMap contributors."
+        ]
+      },
+      {
+        "h": "Legal basis",
+        "p": [
+          "We process this data because it is needed to run and protect the site (legitimate interest), to answer requests you send us, or with your consent where you give it (for example, asking to be told when the app is out). You can withdraw consent at any time."
+        ]
+      },
+      {
+        "h": "Cookies and browser storage",
+        "p": [
+          "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it."
+        ]
+      },
+      {
+        "h": "Who else receives data",
+        "p": [
+          "- Cloudflare, Inc.: delivers the site, protects it from attacks and stores product images. Cloudflare may process data outside North Macedonia, under the safeguards the law requires.",
+          "- OpenFreeMap: map images on the store maps.",
+          "We give no data to the chains, brands or anyone else, except where the law requires it."
+        ]
+      },
+      {
+        "h": "Your rights",
+        "p": [
+          "You can ask what data we hold about you, have it corrected or deleted, restrict or object to its use, and receive a copy. Write to {email}; we reply within 30 days. You can also complain to the Personal Data Protection Agency of North Macedonia (dzlp.mk)."
+        ]
+      },
+      {
+        "h": "Changes",
+        "p": [
+          "If we change what we collect, for example when the receipt app or accounts arrive, we will update this page and its date before the change takes effect."
+        ]
+      }
+    ]
+  },
+  "Terms": {
+    "title": "Terms of use",
+    "description": "The rules for using Сметка: prices are information from the chains' own lists, the shelf price applies, and what to do about content you own.",
+    "intro": "These terms apply when you use smetka.mk. By using the site you accept them. Сметка is run by {operator}.",
+    "sections": [
+      {
+        "h": "What Сметка is",
+        "p": [
+          "Сметка shows prices and promotions of retail chains and pharmacies in North Macedonia, taken from the price lists they must publish every day under the Law on Consumer Protection. It is free and needs no account. Сметка is not a shop, sells nothing and is not part of any chain."
+        ]
+      },
+      {
+        "h": "Prices are information, not an offer",
+        "p": [
+          "- Prices and promotions come from the chains' own lists and may be out of date, incomplete or wrong. The price on the shelf or at the till is the one that applies.",
+          "- Products from different chains are matched automatically and checked by hand, and a match can still be wrong.",
+          "- Some places on the home page may be paid. They are always marked “Promoted”. Prices and rankings are never paid for."
+        ]
+      },
+      {
+        "h": "Using the site",
+        "p": [
+          "Use the site for your own, non-commercial purposes. Don't copy its data in bulk with automated tools, overload it, try to break its security or send spam through its forms. Reports you send may be used to correct the data on the site."
+        ]
+      },
+      {
+        "h": "Names, logos and photos",
+        "p": [
+          "Chain and brand names, logos and product photos belong to their owners and are shown only to identify products and chains. If you hold rights to something shown here and want it removed, replaced or credited, write to {email} and we will act promptly. Map data © OpenStreetMap contributors (ODbL)."
+        ]
+      },
+      {
+        "h": "Liability",
+        "p": [
+          "The site is provided as it is, without any guarantee that it is complete, correct or always available. As far as the law allows, we are not liable for decisions you make or losses you suffer from using it. Nothing in these terms limits liability that the law does not allow to be limited."
+        ]
+      },
+      {
+        "h": "Changes",
+        "p": [
+          "We may change, pause or stop the site or these terms. When the terms change, we update this page and its date."
+        ]
+      },
+      {
+        "h": "Law and contact",
+        "p": [
+          "These terms are governed by the laws of the Republic of North Macedonia, and disputes go to its competent courts. Questions: {email}."
+        ]
+      }
+    ]
   }
 }

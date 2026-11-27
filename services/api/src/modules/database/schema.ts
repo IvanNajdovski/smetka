@@ -31,11 +31,21 @@ import {
   ProductDataSourceEnum,
   ProductUnitTypeEnum,
   ReceiptParseStatusEnum,
+  ReportStatusEnum,
+  ReportTargetEnum,
   SaleTypeEnum,
   UserRoleEnum,
   VatClassEnum,
 } from '@smetka/shared-types';
 
+export const reportTargetEnum = pgEnum(
+  'report_target',
+  Object.values(ReportTargetEnum) as [ReportTargetEnum, ...ReportTargetEnum[]],
+);
+export const reportStatusEnum = pgEnum(
+  'report_status',
+  Object.values(ReportStatusEnum) as [ReportStatusEnum, ...ReportStatusEnum[]],
+);
 export const productUnitTypeEnum = pgEnum(
   'product_unit_type',
   Object.values(ProductUnitTypeEnum) as [
@@ -173,6 +183,11 @@ export const chains = pgTable('chains', {
   imageUrl: varchar('image_url', { length: 512 }),
   // admin switch for showing this chain in the app; doesn't affect ingest
   enabled: boolean('enabled').notNull().default(true),
+  // the home hero's paid places 1-3 (unique; labelled promoted on the site),
+  // null = the built-in order (migration 0075)
+  heroPosition: smallint('hero_position'),
+  // the chain's own colour, #rrggbb lowercase, for the hero slide's accent
+  brandColor: varchar('brand_color', { length: 7 }),
   ...createdAt,
 });
 
@@ -436,6 +451,29 @@ export const categoryTranslations = pgTable(
   (table) => [primaryKey({ columns: [table.categoryId, table.locale] })],
 );
 
+// A gold product's name in another locale (migration 0074). Rows with a
+// `source` other than null are a shop's own listing name kept as found
+// (cosmetics-market.com's Serbian-Latin names, source 'cosmetics_market'),
+// raw material for a later translation, not a display name yet.
+export const goldProductTranslations = pgTable(
+  'gold_product_translations',
+  {
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    locale: localeEnum('locale').notNull(),
+    name: varchar('name', { length: 300 }),
+    description: text('description'),
+    source: varchar('source', { length: 40 }),
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    ...actorProvenance,
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.goldProductId, table.locale] })],
+);
+
 export const brandAliases = pgTable(
   'brand_aliases',
   {
@@ -509,6 +547,9 @@ export const silverProducts = pgTable(
     // add_product_words.py sets it when it inserts words from the raw
     // listing; a person's edit clears it. 2026-10-13.
     canonicalNameReview: varchar('canonical_name_review', { length: 200 }),
+    // why a person should check the brand (To review > Brand doubts, migration
+    // 0076): outside the brand's usual department, raw text never names it
+    brandReview: varchar('brand_review', { length: 200 }),
     barcode: varchar('barcode', { length: 20 }),
     imageUrl: varchar('image_url', { length: 512 }),
     // createdByProvider (was `source_provider`, renamed 2026-09-24): which
@@ -770,6 +811,36 @@ export const goldImageSuggestions = pgTable(
     index('gold_image_suggestions_gold_product_id_idx').on(table.goldProductId),
     index('gold_image_suggestions_status_idx').on(table.status),
     index('gold_image_suggestions_decided_by_idx').on(table.decidedBy),
+  ],
+);
+
+// A logo or brand image a search found that a person hasn't confirmed
+// (To review > Brand images), the brand twin of gold_image_suggestions.
+// The file waits in data/uploads/suggestions/; accepting stores it the way
+// an admin upload does and replaces the brand's current logo or image.
+export const brandImageSuggestions = pgTable(
+  'brand_image_suggestions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    brandId: uuid('brand_id')
+      .notNull()
+      .references(() => brands.id, { onDelete: 'cascade' }),
+    // logo | image
+    kind: varchar('kind', { length: 10 }).notNull(),
+    fileName: varchar('file_name', { length: 255 }).notNull(),
+    sourceUrl: varchar('source_url', { length: 1024 }).notNull(),
+    note: varchar('note', { length: 255 }),
+    // pending | accepted | rejected
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    decidedBy: uuid('decided_by').references(() => appUsers.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    ...createdAt,
+  },
+  (table) => [
+    unique('brand_image_suggestions_brand_kind_source_unique').on(table.brandId, table.kind, table.sourceUrl),
+    index('brand_image_suggestions_brand_id_idx').on(table.brandId),
+    index('brand_image_suggestions_status_idx').on(table.status),
+    index('brand_image_suggestions_decided_by_idx').on(table.decidedBy),
   ],
 );
 
@@ -1266,6 +1337,44 @@ export const goldCategoryHints = pgTable('gold_category_hints', {
 // value in g/ml/count per piece. Settling one stamps resolved_at/by; the
 // flagger skips it until the gold size or name changes from what it saw
 // (seen_size "value unit xpack", seen_name).
+// "Report a problem" on the public product and brand pages (migration 0077):
+// the reasons a visitor ticked (ProductReportReasonEnum / BrandReportReasonEnum
+// values), their note and, for a price or chain problem, the chain. No user,
+// IP or other personal data. The id goes null when the product or brand is
+// merged away or deleted; targetName keeps what it was called.
+export const siteReports = pgTable(
+  'site_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    target: reportTargetEnum('target').notNull(),
+    goldProductId: uuid('gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    brandId: uuid('brand_id').references(() => brands.id, { onDelete: 'set null' }),
+    targetName: varchar('target_name', { length: 400 }).notNull(),
+    reasons: text('reasons').array().notNull(),
+    message: varchar('message', { length: 1000 }),
+    /** a chain request's town (migration 0078) */
+    town: varchar('town', { length: 100 }),
+    /** a chain request's contact, email or phone (migration 0078) */
+    contact: varchar('contact', { length: 200 }),
+    storeCount: integer('store_count'),
+    /** a chain request's sender: shopper or owner (migration 0078) */
+    requester: varchar('requester', { length: 10 }),
+    chainId: uuid('chain_id').references(() => chains.id, { onDelete: 'set null' }),
+    locale: varchar('locale', { length: 5 }).notNull().default('mk'),
+    status: reportStatusEnum('status').notNull().default(ReportStatusEnum.Open),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: uuid('resolved_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    index('site_reports_gold_product_id_idx').on(table.goldProductId),
+    index('site_reports_brand_id_idx').on(table.brandId),
+    index('site_reports_chain_id_idx').on(table.chainId),
+    index('site_reports_resolved_by_idx').on(table.resolvedBy),
+    index('site_reports_target_status_created_idx').on(table.target, table.status, table.createdAt.desc()),
+  ],
+);
+
 export const goldSizeReviews = pgTable('gold_size_reviews', {
   goldProductId: uuid('gold_product_id')
     .primaryKey()

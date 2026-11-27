@@ -49,6 +49,8 @@ export const SilverReviewCard = ({ product, categories, onReviewed }: ISilverRev
   const brandResolved = ({ brandName, unbranded }: IBrandPickerResult) => {
     setCurrent((prev) => ({ ...prev, brandName, brandStatus: unbranded ? 'unbranded' : 'matched' }));
     setPickingBrand(false);
+    // a brand doubt is settled by the change itself
+    if (product.brandReview) onReviewed(product.id);
   };
   const setSaleType = (saleType: (typeof SALE_TYPE_OPTIONS)[number]['value']) =>
     saleTypeMutation.mutate(
@@ -67,6 +69,9 @@ export const SilverReviewCard = ({ product, categories, onReviewed }: ISilverRev
         <span className="mr-2 font-mono text-xs uppercase text-slate">{product.chainSlug}</span>
         {product.rawString}
       </div>
+      {product.brandReview ? (
+        <p className="mt-2 rounded-chip border border-amber/40 px-2 py-1 text-xs text-amber">Brand doubt: {product.brandReview}</p>
+      ) : null}
       <dl className="mt-2 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-xs">
         <dt className="text-slate">Silver name</dt>
         <dd className="text-ink-2">{product.canonicalName}</dd>

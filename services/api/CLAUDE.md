@@ -14,9 +14,10 @@ Three processes from one build:
 - `dist/main` (`AppModule`, `pnpm start:prod`): the full API, admin and
   auth included. Local only; `apps/admin` and the local web use it.
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
-  read-only website needs: `landing`, `health`, `/uploads/`, GET-only CORS,
-  no multipart. A module the public site needs goes into `public.module.ts`
-  too; nothing that writes does.
+  website needs: `landing`, `health`, `site-reports`' three POST routes,
+  `/uploads/`, CORS for GET and POST, no multipart. A module the public site
+  needs goes into `public.module.ts` too; the report routes are its only
+  write, and nothing else that writes goes there.
 - `dist/worker` (`WorkerModule`): the ingest scheduler, no HTTP (below).
 
 ## Commands
@@ -93,6 +94,11 @@ migration 0050), `rsPriceObservations`, `hrPriceObservations`,
 0066) and `categoryTranslations` (0067: per-locale `mk`/`en`/`sq` name and description that add to or override
 the base columns; resolve with `LOCALE_FALLBACK`, never translate
 `canonical_name`),
+`goldProductTranslations` (0074: a gold product's name per locale, with
+`source`/`source_url`; the first rows are cosmetics-market.com's own
+Serbian-Latin names, source `cosmetics_market`, kept as found, not display
+names yet). Locale `rs` (Serbian, data only; the site has mk/en/sq) falls
+back to mk, then en.
 `silverProducts` (+ `silverProductsStaging`, `brandAliasesStaging`),
 `goldProducts`, `silverProductsGoldProduct`, `goldProductBarcodes`, `productData`,
 `goldMergeCandidates`/
@@ -415,6 +421,11 @@ Queues of decisions `services/ingest` left for a person, each with a count
   with `canonical_name_en_review` set, gold-linked first, each with the raw
   names of the other listings in its gold product. Settling keeps or
   replaces the name, clears the flag and sets confidence 1.
+- Brand doubts: `SilverReviewModeEnum.BrandDoubt` on the silver sample
+  returns rows with `silver_products.brand_review` set, ordered by brand;
+  marking the row reviewed or resolving its brand (`resolveBrand`, which also
+  recomputes its gold products' brand) clears the flag. Set by hand-run
+  brand-span passes, not the daily pipeline.
 - `GET names` / `POST names/:id {canonicalName?}`: rows with
   `canonical_name_review` set (by `add_product_words.py`, with the judge
   model's verdict and name), gold-linked and "llm worse" first. Settling
@@ -443,6 +454,14 @@ Queues of decisions `services/ingest` left for a person, each with a count
   `DELETE`). Its "Upload instead" sends the admin's own file through the
   normal gold image upload and then rejects that suggestion; "Upload
   images" uploads one or more files and touches no suggestion.
+- `GET /admin/catalog/brand-image-suggestions` / `POST .../brand-image-suggestions/:id {accept}`
+  (catalog-admin, the Brand images tab; migration 0073): logos and brand
+  images a search wasn't sure of (`brand_image_suggestions`, kind
+  `logo|image`, queued by `services/ingest`'s `suggest_brand_images.py`),
+  grouped per brand, most gold products first. Accepting stores the file
+  through the same path as a brand upload (`storeBrandAsset`: resize or
+  sanitize, R2 copy, logo tone) and replaces the current logo or image;
+  either way the local file is deleted. `counts.brandImages` counts brands.
 - `GET /admin/catalog/image-suggestions/missing?department=meat|produce|fish&looseOnly=&limit=&offset=`
   (the No photo tab): gold products with no image in Meat, Fruit &
   Vegetables and Fish & Seafood (`MISSING_IMAGE_DEPARTMENTS`, root category
@@ -489,7 +508,13 @@ modules and tables are kept on purpose so the pages can come back.**
 `GET /landing/hero`: the web home page's carousel (plus `brands`: the
 `HERO_BRANDS` brands with the most released gold, with a logo, no chain
 labels, for the ribbon), one slide per enabled
-chain (`HERO_CHAIN_SLUGS` first in that order, then the rest by size; a
+chain (paid places first: `chains.hero_position` 1-3, unique, set with
+`PATCH /admin/chains/:id` `heroPosition`, which frees the place from its
+holder, and the site labels them "Promoted"; every other chain is shuffled
+anew on each request (`heroSlideOrder()`, after the 10-minute cache), so no
+unpaid chain always leads; `HERO_CHAIN_SLUGS` only decides who gets a slide
+without stats or flyers; each slide's chain carries `brandColor`,
+`storeCount`, `productCount`; a
 non-hero chain with no stats that day and no flyers is left out): highlights from the latest
 `chain_department_stats` day (`pickHighlights()`: cheapest / most promotions
 / most choice rank the hero chains only, every chain can get below market
@@ -598,6 +623,35 @@ stores (not `excluded_from_comparison`) with coordinates from
 `GET /landing/sitemap` lists every public page for the web's sitemap.xml:
 released gold with an image (`productPage()`'s filter), the brands that have
 one, and the enabled chains' slugs; cached for an hour.
+
+### Site reports (`site-reports`, public + `/admin/reports`)
+
+"Report a problem" on the public product and brand pages, table
+`site_reports` (migration 0077): the reasons ticked
+(`ProductReportReasonEnum` / `BrandReportReasonEnum`), an optional note
+(≤1,000 chars), for a price or chain problem the chain (kept only if it
+lists the product), the site locale. No account, and nothing about the
+sender is stored.
+- `POST /reports/products` (released products only) and
+  `POST /reports/brands`. Rate limited in memory per sender (first
+  `x-forwarded-for` hop, else the socket: 10 per 10 min) and site-wide (300
+  per 10 min), 429 past that; a filled hidden `website` field is a bot (400).
+  `SiteReportsModule` (public) has only these; `SiteReportsWithAdminModule`
+  (AppModule) adds the admin controller.
+- `GET /admin/reports?target&status&reason&search&limit&offset`: newest
+  first, `reason` a comma list (any of), with the open count per target and
+  the count per reason. `PATCH /admin/reports/:id {status}`: resolved or
+  dismissed stamps `resolved_at`/`resolved_by`; open clears them.
+- A merged-away or deleted product/brand leaves the report with a null id;
+  `target_name` keeps what it was called.
+- **Chain requests** ("Store missing? Request it", migration 0078):
+  `POST /reports/chains` (same rate limits and honeypot) stores a row with
+  target `chain_request`: `target_name` = the name typed, `reasons` = the
+  store kinds ticked (`ChainRequestKindEnum`), `town`, and `requester`
+  (`shopper` or `owner`). Only an owner's request keeps `contact` (email
+  or phone, required from owners by the schema) and `store_count`; a
+  shopper's contact is dropped. The admin list takes `requester` as a
+  filter.
 
 ### Health (`health`)
 

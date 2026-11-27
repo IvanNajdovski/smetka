@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogAdminModule } from './modules/catalog-admin/catalog-admin.module.js';
 import { CategoryReviewModule } from './modules/category-review/category-review.module.js';
 import { QualityReviewModule } from './modules/quality-review/quality-review.module.js';
+import { SiteReportsWithAdminModule } from './modules/site-reports/site-reports.module.js';
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
 import { PipelineRunsAdminModule } from './modules/pipeline-runs-admin/pipeline-runs-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -32,6 +33,7 @@ import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
     GoldAdminModule,
     CategoryReviewModule,
     QualityReviewModule,
+    SiteReportsWithAdminModule,
     ReviewQueueModule,
     ChainsAdminModule,
     PipelineRunsAdminModule,

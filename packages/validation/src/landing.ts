@@ -12,6 +12,9 @@ export const landingProductsQuerySchema = z.object({
   brandId: z.string().uuid().optional(),
   /** one subcategory (the brand page's category chips) */
   categoryId: z.string().uuid().optional(),
+  /** sorts this department's products first without filtering (the home
+   *  brand section's chip on a brand's row) */
+  preferDepartmentId: z.string().uuid().optional(),
   /** words to find in the product's Macedonian or English name (either script) */
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(0).max(1000).default(0),

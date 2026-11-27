@@ -23,7 +23,7 @@ import type { TRunsTab } from './runs.constants';
 // What the pipeline did: the day board per chain on top, then one tab per
 // run table (ingest_runs, silver_runs, gold_runs), newest first. The day,
 // tab, chain, Failed only and page live in the URL. Read-only; refreshes
-// every 30 s.
+// every 10 s.
 const RunsContent = () => {
   const list = useAdminListParams();
 

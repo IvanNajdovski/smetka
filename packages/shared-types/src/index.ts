@@ -16,3 +16,4 @@ export * from './landing';
 export * from './catalog';
 export * from './admin-data';
 export * from './translation';
+export * from './report';

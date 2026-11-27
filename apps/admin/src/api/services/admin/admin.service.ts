@@ -9,6 +9,7 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
+  TDecideBrandImageSuggestionInput,
   TFlagGoldImageInput,
   TMissingImagesQueryInput,
   TResolveBrandInput,
@@ -165,6 +166,11 @@ export const resolveSizeReview = (goldProductId: string, body: TResolveSizeRevie
   apiClient.resolveSizeReview(goldProductId, body);
 
 export const listListingChecks = (query: TReviewQueueQueryInput) => apiClient.listListingChecks(query);
+export const listDuplicates = (query: TReviewQueueQueryInput) =>
+  apiClient.listPendingMergeCandidates(query.limit, query.offset, query.search, query.chain);
+export const approveDuplicate = (id: string, keeperProductId: string, memberProductIds: string[]) =>
+  apiClient.approveMergeCandidate(id, keeperProductId, memberProductIds);
+export const rejectDuplicate = (id: string) => apiClient.rejectMergeCandidate(id);
 
 export const resolveListingCheck = (silverProductId: string, body: TResolveListingCheckInput) =>
   apiClient.resolveListingCheck(silverProductId, body);
@@ -181,6 +187,11 @@ export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.
 
 export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
   apiClient.decideImageSuggestion(id, body);
+
+export const listBrandImageSuggestions = (limit?: number, offset?: number) =>
+  apiClient.listBrandImageSuggestions(limit, offset);
+export const decideBrandImageSuggestion = (id: string, body: TDecideBrandImageSuggestionInput) =>
+  apiClient.decideBrandImageSuggestion(id, body);
 
 export const listIngestRuns = (opts: TPipelineRunsQueryInput) => apiClient.listIngestRuns(opts);
 

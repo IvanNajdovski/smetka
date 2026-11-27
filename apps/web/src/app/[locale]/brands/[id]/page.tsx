@@ -11,6 +11,7 @@ import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { bilingualName, brandDescription, brandJsonLd, jsonLdText, localeAlternates } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
+import { SiteFooter } from '@/components/layouts/site-footer/site-footer.component';
 import { BrandPage } from '@/components/layouts/brand-page/brand-page.component';
 
 interface IBrandRoutePageProps {
@@ -61,6 +62,7 @@ const BrandRoutePage = async ({ params }: IBrandRoutePageProps) => {
         {data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(brandJsonLd(data)) }} /> : null}
         <BrandPage brandId={id} initialData={data} />
       </main>
+      <SiteFooter />
     </>
   );
 };

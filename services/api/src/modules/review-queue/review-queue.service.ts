@@ -102,6 +102,9 @@ export class ReviewQueueService {
       images: number;
       missing_images: number;
       copyright_images: number;
+      brand_images: number;
+      brand_doubts: number;
+      duplicates: number;
     }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
@@ -119,7 +122,14 @@ export class ReviewQueueService {
          select count(*)::int from gold_products g join tree on tree.id = g.category_id
          where g.brand_id is null
            and not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)) missing_images,
-        (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images
+        (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images,
+        (select count(distinct brand_id)::int from brand_image_suggestions where status = 'pending') brand_images,
+        (select count(*)::int from silver_products s
+           left join categories c on c.id = s.category_id left join categories pc on pc.id = c.parent_id
+           where s.brand_review is not null
+             and coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}) brand_doubts,
+        (select count(*)::int from gold_merge_candidates mc where mc.status = 'pending'
+           and (select count(*) from gold_merge_candidate_members m where m.merge_candidate_id = mc.id) >= 2) duplicates
     `);
     return {
       categories: row.categories,
@@ -132,6 +142,9 @@ export class ReviewQueueService {
       images: row.images,
       missingImages: row.missing_images,
       copyrightImages: row.copyright_images,
+      brandImages: row.brand_images,
+      brandDoubts: row.brand_doubts,
+      duplicates: row.duplicates,
     };
   }
 

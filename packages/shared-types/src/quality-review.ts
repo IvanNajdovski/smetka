@@ -21,6 +21,8 @@ export enum SilverReviewModeEnum {
   UndeterminedSaleType = 'undetermined_sale_type',
   /** not linked to any gold product yet */
   Unmatched = 'unmatched',
+  /** the brand looks wrong for this listing (silver_products.brand_review) */
+  BrandDoubt = 'brand_doubt',
 }
 
 export enum QualityReviewLayerEnum {
@@ -54,6 +56,8 @@ export interface IReviewSilverProduct {
   price: string | null;
   goldProductId?: string;
   goldProductName?: string;
+  /** why the brand needs a person's check (Brand doubts) */
+  brandReview?: string;
 }
 
 /** One member of a gold product on the review page — the silver row plus

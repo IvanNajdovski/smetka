@@ -1,6 +1,6 @@
 import type { TMissingImageDepartment } from '@smetka/validation';
 
-export type TQueueTab = 'listings' | 'heldGold' | 'images' | 'missingImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands';
+export type TQueueTab = 'listings' | 'duplicates' | 'heldGold' | 'images' | 'missingImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -27,9 +27,9 @@ export const NEW_TABS: { tab: TNewTab; label: string; hint: string }[] = [
 
 /** the page's tabs, grouped by what they review */
 export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
-  { label: 'Gold', tabs: ['heldGold', 'images', 'missingImages', 'copyrightImages', 'categories', 'sizes'] },
-  { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands'] },
-  { label: 'Brands', tabs: ['newBrands'] },
+  { label: 'Gold', tabs: ['duplicates', 'heldGold', 'images', 'missingImages', 'copyrightImages', 'categories', 'sizes'] },
+  { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
+  { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
   { label: 'Chains', tabs: ['newChains'] },
 ];
@@ -39,6 +39,11 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     tab: 'listings',
     label: 'Listings',
     hint: 'Gold products with listings that aren’t shown in the app yet, one card per product. The daily checks compare each listing with its raw text and the product; flagged ones come first. Approve shows a listing; Split moves it to a gold product of its own, which never merges back.',
+  },
+  {
+    tab: 'duplicates',
+    label: 'Duplicates',
+    hint: 'Groups of gold products we are confident are one product: same brand, size and numbers, no chain in common, every two names alike. Surest first. Untick any that differ, pick the one to keep, and Merge moves the others’ listings, photos and barcodes into it. Not the same records the group so it never comes back.',
   },
   {
     tab: 'heldGold',
@@ -81,13 +86,24 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     hint: 'Names the translation pass wasn’t sure of, or where a second model disagreed. Products in gold come first.',
   },
   {
+    tab: 'brandDoubts',
+    label: 'Brand doubts',
+    hint: 'Listings whose brand looks wrong: outside the brand’s usual department, and the raw text never names it. Grouped by brand. Change the brand, mark it unbranded, or press OK if the brand is right; any of these settles it.',
+  },
+  {
     tab: 'brands',
     label: 'No brand',
     hint: 'Listings with no brand decided (in-scope departments only), in a fixed shuffled order. Pick the brand or mark it unbranded.',
   },
+  {
+    tab: 'brandImages',
+    label: 'Brand images',
+    hint: 'Logos and brand images a search found but wasn’t sure of, brands on most products first. Accepting one replaces the brand’s current logo or image (and goes to R2); rejecting deletes the file. Only accept the brand’s own current logo: not an old one, a sub-brand’s or the maker’s. Upload (by the current logo or image) sets your own file instead and rejects the open suggestions of that kind.',
+  },
 ];
 
 export const QUEUE_PAGE_SIZE = 20;
+
 
 /** To review > No photo: the department filter ("All" is the three together) */
 export const MISSING_IMAGE_DEPARTMENT_PILLS: { label: string; department: TMissingImageDepartment | undefined }[] = [
@@ -98,7 +114,7 @@ export const MISSING_IMAGE_DEPARTMENT_PILLS: { label: string; department: TMissi
 ];
 
 /** the tabs with a search box and a chain select */
-export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'heldGold', 'names', 'englishNames', 'brands'];
+export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'duplicates', 'heldGold', 'names', 'englishNames', 'brands', 'brandDoubts'];
 
 /** reason chips: the flag reasons on Listings, the release blockers on Held gold
  *  (keys as release_gold.py writes them; labels from CHECK_BLOCKER_LABELS) */

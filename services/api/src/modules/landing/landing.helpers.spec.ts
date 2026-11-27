@@ -3,6 +3,7 @@ import { LandingHighlightKindEnum } from '@smetka/shared-types';
 import type { ILandingProduct } from '@smetka/shared-types';
 
 import {
+  heroSlideOrder,
   storeCities,
   toChainStore,
   attachBrands,
@@ -382,5 +383,25 @@ describe('matchesSearch', () => {
     ['кафе', ['Чај Камилица', 'Chamomile Tea'], false],
   ] as const)('%s in %j → %s', (q, names, expected) => {
     expect(matchesSearch(q, [...names])).toBe(expected);
+  });
+});
+
+describe('heroSlideOrder', () => {
+  const slide = (id: string, heroPosition?: number) => ({ id, chain: { heroPosition } });
+  const slides = [slide('a'), slide('b', 2), slide('c'), slide('d', 1), slide('e')];
+
+  it('puts paid places first in place order', () => {
+    expect(heroSlideOrder(slides).slice(0, 2).map((s) => s.id)).toEqual(['d', 'b']);
+  });
+
+  it('shuffles the unpaid chains and keeps every one', () => {
+    const order = heroSlideOrder(slides, () => 0).map((s) => s.id);
+    expect(order.slice(2).sort()).toEqual(['a', 'c', 'e']);
+    expect(order.slice(2)).not.toEqual(['a', 'c', 'e']);
+  });
+
+  it('leaves the input alone', () => {
+    heroSlideOrder(slides);
+    expect(slides.map((s) => s.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
 });

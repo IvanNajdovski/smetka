@@ -6,17 +6,18 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 
 import { PublicModule } from './public.module.js';
 
-// Public API for the read-only website: landing + health only (see
+// Public API for the website: landing, health and reports only (see
 // public.module.ts). Start from services/api with `node dist/public`. No
-// uploads (no multipart) and read-only CORS; /uploads/ is still served for
-// the brand, chain and flyer images the landing routes point at.
+// uploads (no multipart); CORS allows POST only for the report routes'
+// sake; /uploads/ is still served for the brand, chain and flyer images
+// the landing routes point at.
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(PublicModule, new FastifyAdapter());
   await app.register(fastifyStatic, {
     root: join(process.cwd(), '..', '..', 'data', 'uploads'),
     prefix: '/uploads/',
   });
-  app.enableCors({ methods: ['GET', 'HEAD', 'OPTIONS'] });
+  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'OPTIONS'] });
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();

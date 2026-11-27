@@ -170,6 +170,9 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # "ПРИНЦ" is also a cookware model (Dejir pots, pans), a beer mug and a cap
     ("Princ", r"тенџере|тен\.|тава|tava|касерола|kaserola|кригла|капа", None),
     ("Princ", r"принц олива|princ oliva", "Princ Oliva"),
+    # "МЕТРО" is Metro AD's fish and seafood; Metro chocolate bars are
+    # Ülker's (Spar types "ЧOKOLADO" in mixed scripts) (2026-11-26)
+    ("Metro", r"улкер|ulker|ч[oо][kк][oо][lл][aа][dд]", "Metro (Ülker)"),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 
-import { approveMergeCandidateSchema } from '@smetka/validation';
-import type { TApproveMergeCandidateInput } from '@smetka/validation';
+import { approveMergeCandidateSchema, reviewQueueQuerySchema } from '@smetka/validation';
+import type { TApproveMergeCandidateInput, TReviewQueueQuery } from '@smetka/validation';
 import { MergeCandidateStatusEnum } from '@smetka/shared-types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
@@ -18,6 +18,12 @@ export class MergeReviewController {
   @Get()
   async list(@Query('status') status?: MergeCandidateStatusEnum) {
     return this.mergeReviewService.list(status);
+  }
+
+  /** paged pending queue (To review -> Duplicates) */
+  @Get('pending')
+  async pending(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) q: TReviewQueueQuery) {
+    return this.mergeReviewService.pending(q);
   }
 
   @Get('products/:productId/aliases')

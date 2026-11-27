@@ -44,7 +44,7 @@ export const BrandSummaryCard = ({ page, className = '' }: IBrandSummaryCardProp
       <p className="text-sm text-slate">{t('productCount', { count: page.productCount })}</p>
       <Link
         href={`/brands/${brand.id}`}
-        className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-teal hover:underline"
+        className="mt-auto -mb-1 inline-flex items-center gap-1 py-1 text-sm font-medium text-teal hover:underline"
       >
         {t('products', { brand: name })}
         <ArrowRightIcon aria-hidden className="size-4" />

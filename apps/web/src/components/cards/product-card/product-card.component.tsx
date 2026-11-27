@@ -4,7 +4,10 @@ import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 
@@ -40,11 +43,14 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
   const shownRows = isExpanded ? rows : rows.slice(0, OFFERS_SHOWN);
   const hiddenRows = rows.length - OFFERS_SHOWN;
   const productHref = `/products/${product.goldProductId}`;
+  const pathname = usePathname();
+  const from = pathname === '/' ? 'home' : (pathname.split('/')[1]?.replace(/s$/, '') ?? 'other');
+  const trackOpen = () => AnalyticsServices.track(AnalyticsEventEnum.OpenProduct, { from });
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-xl hover:shadow-ink/10">
       <div className="relative">
-        <ImageGallery images={images} alt={name} href={productHref} />
+        <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
         {showFollow ? (
           <FollowButton goldProductId={product.goldProductId} name={name} className="absolute top-3 right-3 z-10" />
         ) : null}
@@ -65,7 +71,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
           {product.brand ? (
             <Link
               href={`/brands/${product.brand.id}`}
-              className="flex min-w-0 items-center gap-1.5 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+              className="-my-1 flex min-w-0 items-center gap-1.5 py-1 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
             >
               {product.brand.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
@@ -80,8 +86,9 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
             </Link>
           ) : null}
         </p>
-        <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-medium text-foreground" title={name}>
-          <Link href={productHref} className="hover:text-teal focus-visible:outline-2 focus-visible:outline-teal">
+        <h3 className="min-h-10 text-sm leading-5 font-medium text-foreground" title={name}>
+          {/* the whole two-line block is the link: a 40px tap target */}
+          <Link href={productHref} onClick={trackOpen} className="line-clamp-2 min-h-10 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal">
             {name}
           </Link>
         </h3>
@@ -89,7 +96,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
 
         {rows.length ? (
           <div className="mt-auto flex flex-col">
-            <ul aria-label={t('pricesLabel')} className="flex flex-col divide-y divide-line">
+            <ul aria-label={t('pricesLabel')} className="@container flex flex-col divide-y divide-line">
               {shownRows.map((o, i) => (
                 <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
                   {o.chain.logoUrl ? (
@@ -117,7 +124,9 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                       {t('secondClass')}
                     </span>
                   ) : null}
-                  <span className="ml-auto flex shrink-0 items-baseline gap-1.5">
+                  {/* in a narrow card (two across on a phone) the old price goes under
+                      the new one, so the chain name keeps room */}
+                  <span className="ml-auto flex shrink-0 flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
                     {o.regularPrice ? (
                       <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
                     ) : null}
@@ -141,7 +150,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                 type="button"
                 onClick={() => setIsExpanded((v) => !v)}
                 aria-expanded={isExpanded}
-                className="mt-1 inline-flex w-fit items-center gap-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="-mb-1 inline-flex w-fit items-center gap-1 py-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 {isExpanded ? t('showLess') : t('viewMore', { count: hiddenRows })}
                 <ChevronDownIcon aria-hidden className={`size-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />

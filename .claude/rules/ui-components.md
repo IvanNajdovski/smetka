@@ -27,16 +27,22 @@ spending — see "`apps/mobile`" below). Keep this file updated per the root
 as new kinds of component get built. Starting set (from preprop, adapt
 kind-by-kind to what each app actually ends up needing):
 
-- `components/buttons/` — buttons (web `image-upload-button`: the gold list's
+- `components/buttons/` — buttons (web `report-problem-button`: the
+  quiet "Report a problem" link that owns its modal's open state; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a
   magnifier; the caller debounces)
 - `components/layouts/` — shells and structural/decorative wrappers that
   compose other components (web `admin-data-list`: every admin data
-  section's search, filter chips, rows and pages; `merge-bar`: the bar under
+  section's search, filter chips, rows and pages; `chain-hero-slide`: one
+  chain's home hero slide in its own colour, promoted label for paid places; `merge-bar`: the bar under
   a list with rows ticked, keep one and merge; `brand-spotlight-item`: one
-  brand of the home brand section, summary card plus products row)
+  brand of the home brand section, summary card plus products row;
+  `home-about`: the home page's pitch beside its features printed as a
+  receipt; `app-teaser`: the coming app on the dark brand band;
+  `site-footer`: every page's footer, rendered after `<main>` like the
+  header before it)
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `diet-badges`: the product page's known diet facts as
@@ -79,7 +85,7 @@ kind-by-kind to what each app actually ends up needing):
   brand's search, category chips and products row;
   `brand-ribbon`: brand logos on a CSS marquee (`animate-marquee` in
   `globals.css`), not Embla: it isn't swiped; `band` is the tilted dark band
-  (all brands, `layouts/brands-section`), `inline` flat chips with faded
+  (all brands, closing `layouts/brand-spotlight`), `inline` flat chips with faded
   ends (a chain's brands in its hero slide);
   `chain-highlight-list`: a chain's highlight rows, claim plus "View all"
   plus its product row, used by the hero and the chain page).
@@ -93,12 +99,18 @@ kind-by-kind to what each app actually ends up needing):
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile carrying the autoplay countdown bar
   (`tab-progress` keyframes in `globals.css`)), and account actions
-  (web `user-menu`: the header's avatar and its Headless UI `Menu`), and
-  the language (web `language-switcher`: the current code, МК/SQ/EN, opening
+  (web `user-menu`: the header's avatar and its Headless UI `Menu`),
+  filters (web `filter-chip-row`: one scrolling line of `FilterChip`s with
+  an arrow at an end that has more, the picked chip kept in view; every
+  category/department filter on the home page uses it, `allLabel` adds the
+  "All" chip), and the language (web `language-switcher`: the current code, МК/SQ/EN, opening
   a Headless UI `Menu` of the three languages named in themselves).
 - Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
   web `layouts/chain-hero`); don't hand-roll transforms and swipe handlers.
-- `components/modals/` — Headless UI `Dialog`s (web `image-preview-modal`:
+- `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
+  a product's or brand's report form, a bottom sheet on phones;
+  `request-chain-modal`: a shopper's or owner's chain request; `modal-renderer`;
+  admin `image-preview-modal`:
   a 600x600 full-size image, opened by clicking a `gold-image-list` or
   `gold-row-images` thumb; `onRemove` adds a Remove button with a confirm step).
 
@@ -187,15 +199,15 @@ Selects: `inputs/base-select` (Headless UI `Select`, a native `<select>`)
 and `inputs/form-select` (label added). `inputs/brand-select` is a form's
 brand field: a server-side brand search plus "No brand".
 
-## Modal registry (`apps/web`, once modals exist)
+## Modal registry (`apps/web`)
 
-`apps/web` has one modal so far (`image-preview-modal`, opened with local
-state). Once it needs a second, use preprop's registry pattern
-rather than ad hoc `useState<boolean>` + inline `<Modal>` per trigger: a
-`ModalContext`/`useModal()` opening modals by a `ModalTypeEnum` value, a
-single `ModalRenderer` that `switch`es on the active type and lazy-loads
-each modal component. See preprop's root `CLAUDE.md`, "`components/modals/`
-— the modal registry" section, for the exact file layout.
+Modals open by type, never with a trigger's own `useState<boolean>`:
+`useModal().openModal(ModalTypeEnum.X, config)` (`context/modal/`). A new
+modal adds one `ModalTypeEnum` member, one `IModalConfigByType` entry (its
+config interface lives in the modal's own `.types.ts`) and one `case` in
+`modals/modal-renderer`, which lazy-loads it. Modal components take
+`{ config, onClose }`, render their `Dialog` with `open` always true (the
+renderer mounts them only while open) and start fresh on each open.
 
 ## `apps/mobile`
 

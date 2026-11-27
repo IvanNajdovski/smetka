@@ -67,6 +67,7 @@ export const useLandingProductsInfiniteQuery = ({
   chain?: string;
   brandId?: string;
   categoryId?: string;
+  preferDepartmentId?: string;
   q?: string;
   followed?: boolean;
   enabled?: boolean;
@@ -80,6 +81,7 @@ export const useLandingProductsInfiniteQuery = ({
       filter.chain ?? 'all',
       filter.brandId ?? 'all',
       filter.categoryId ?? 'all',
+      filter.preferDepartmentId ?? '',
       filter.q ?? '',
     ],
     placeholderData: keepPreviousData,

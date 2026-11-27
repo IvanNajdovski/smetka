@@ -2,22 +2,28 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { FilterChip, Skeleton } from '@smetka/ui';
+import { Skeleton } from '@smetka/ui';
 
-import { useLandingBrandsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { useLandingBrandsInfiniteQuery, useLandingHeroChainsQuery } from '@/api/queries/landing/landing.queries';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 
 import { BrandSpotlightItem } from '@/components/layouts/brand-spotlight-item/brand-spotlight-item.component';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
+import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
 
 // the home page's top brands: department chips, then two brands (summary
 // card and products row each), two more per "Show more"
-// (GET /landing/brands, most released products first)
+// (GET /landing/brands, most released products first); at the bottom, the
+// brands with the most products on the site on the tilted band (from the
+// hero's quick request, already loaded)
 export const BrandSpotlight = () => {
   const t = useTranslations('BrandSpotlight');
+  const tBrands = useTranslations('Brands');
   const localName = useLocalName();
   const [departmentId, setDepartmentId] = useState<string | undefined>();
   const { data, isPending, isError, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useLandingBrandsInfiniteQuery({ departmentId });
+  const { data: heroChains } = useLandingHeroChainsQuery();
 
   const brands = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
   const departments = data?.pages[0]?.departments ?? [];
@@ -33,21 +39,14 @@ export const BrandSpotlight = () => {
       <p className="mt-1 text-sm text-slate">{t('subtitle')}</p>
 
       {departments.length ? (
-        <div
-          role="group"
-          aria-label={t('filterLabel')}
-          className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] sm:mx-0 sm:px-0 [&>*]:shrink-0"
-        >
-          <FilterChip label={t('all')} checked={!departmentId} onChange={() => setDepartmentId(undefined)} />
-          {departments.map((d) => (
-            <FilterChip
-              key={d.id}
-              label={localName({ mk: d.name, en: d.nameEn, sq: d.nameSq })}
-              checked={departmentId === d.id}
-              onChange={() => setDepartmentId(d.id)}
-            />
-          ))}
-        </div>
+        <FilterChipRow
+          options={departments.map((d) => ({ id: d.id, label: localName({ mk: d.name, en: d.nameEn, sq: d.nameSq }) }))}
+          value={departmentId}
+          onChange={setDepartmentId}
+          allLabel={t('all')}
+          label={t('filterLabel')}
+          className="mt-5"
+        />
       ) : null}
 
       {isPending ? (
@@ -81,6 +80,13 @@ export const BrandSpotlight = () => {
               {t('showMore')}
             </button>
           ) : null}
+        </div>
+      ) : null}
+
+      {heroChains?.brands.length ? (
+        <div className="mt-16">
+          <h3 className="text-center text-lg font-semibold tracking-tight">{tBrands('onSmetka')}</h3>
+          <BrandRibbon brands={heroChains.brands} label={tBrands('all')} className="mt-6" />
         </div>
       ) : null}
     </section>

@@ -2,3 +2,14 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 export const SITE_NAME = 'Сметка';
+
+// who runs the site, as the privacy policy and terms name them (the data
+// controller): a private person, by the owner's decision (2026-11-27)
+export const SITE_OPERATOR: Record<string, string> = {
+  mk: 'Иван Најдовски',
+  en: 'Ivan Najdovski',
+  sq: 'Ivan Najdovski',
+};
+export const SITE_CONTACT_EMAIL = 'contact@smetka.mk';
+// the date the privacy policy and terms were last changed (shown on both)
+export const LEGAL_UPDATED = '2026-11-27';

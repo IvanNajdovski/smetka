@@ -9,12 +9,17 @@ import {
   useLandingProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
+import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
-import { FilterChip, Skeleton } from '@smetka/ui';
+import { Skeleton } from '@smetka/ui';
 
 import { ALL_FILTER_ID, PRODUCTS_TABS, ProductsTabEnum } from './products-section.constants';
 
@@ -40,6 +45,7 @@ export const ProductsSection = () => {
 
   const departments = useMemo(() => data?.departments ?? [], [data]);
   const products = useMemo(() => active.data?.pages.flatMap((p) => p.items) ?? [], [active.data]);
+  useTrackSearch(q, `home-${tab}`, active.data?.pages[0]?.total, !active.isFetching && !active.isPlaceholderData);
   const filters = [
     { id: ALL_FILTER_ID, label: t('all') },
     ...departments.map((d) => ({ id: d.id, label: localName({ mk: d.name, en: d.nameEn, sq: d.nameSq }) })),
@@ -86,7 +92,10 @@ export const ProductsSection = () => {
                 role="tab"
                 aria-selected={selected}
                 aria-controls="products-panel"
-                onClick={() => setTab(key)}
+                onClick={() => {
+                  if (key !== tab) AnalyticsServices.track(AnalyticsEventEnum.ProductsTab, { tab: key });
+                  setTab(key);
+                }}
                 className={`rounded-control px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                   selected ? 'bg-ink text-paper' : 'text-ink-2 hover:text-foreground'
                 }`}
@@ -107,11 +116,12 @@ export const ProductsSection = () => {
           className="max-w-md"
         />
         {departments.length ? (
-          <div role="group" aria-label={t('filterLabel')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
-            {filters.map((f) => (
-              <FilterChip key={f.id} label={f.label} checked={f.id === filterId} onChange={() => setFilterId(f.id)} />
-            ))}
-          </div>
+          <FilterChipRow
+            options={filters}
+            value={filterId}
+            onChange={(id) => setFilterId(id ?? ALL_FILTER_ID)}
+            label={t('filterLabel')}
+          />
         ) : null}
       </div>
 

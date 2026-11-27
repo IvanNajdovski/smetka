@@ -10,6 +10,7 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
+  TDecideBrandImageSuggestionInput,
   TFlagGoldImageInput,
   TMissingImageDepartment,
   TResolveBrandInput,
@@ -84,6 +85,7 @@ export const useUploadGoldImageMutation = () => {
     mutationFn: ({ productId, file, sourceUrl }: { productId: string; file: File; sourceUrl?: string }) =>
       adminService.uploadGoldImage(productId, file, sourceUrl),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'duplicates'] });
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
   queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
@@ -123,6 +125,7 @@ export const useDeleteGoldImageMutation = () => {
     mutationFn: ({ productId, imageId }: { productId: string; imageId: string }) =>
       adminService.deleteGoldImage(productId, imageId),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'duplicates'] });
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });
   queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: QUALITY_REVIEW_QUERY_KEY });
@@ -447,6 +450,36 @@ export const useListingChecksQuery = (page: number, pageSize: number, filters: I
     refetchOnWindowFocus: false,
   });
 
+export const useDuplicatesQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'duplicates', filters, page],
+    queryFn: () => adminService.listDuplicates(queueQuery(filters, page, pageSize)),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useApproveDuplicateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, keeperProductId, memberProductIds }: { id: string; keeperProductId: string; memberProductIds: string[] }) =>
+      adminService.approveDuplicate(id, keeperProductId, memberProductIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
+
+export const useRejectDuplicateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminService.rejectDuplicate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
+  });
+};
+
 export const useResolveListingCheckMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -532,6 +565,28 @@ export const useFlagGoldImageMutation = () => {
     mutationFn: ({ productId, imageId, body }: { productId: string; imageId: string; body: TFlagGoldImageInput }) =>
       adminService.flagGoldImage(productId, imageId, body),
     onSuccess: () => invalidateAfterImageFix(queryClient),
+  });
+};
+
+export const useBrandImageSuggestionsQuery = (page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'brand-images', page],
+    queryFn: () => adminService.listBrandImageSuggestions(pageSize, page * pageSize),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useDecideBrandImageSuggestionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TDecideBrandImageSuggestionInput }) =>
+      adminService.decideBrandImageSuggestion(id, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
   });
 };
 

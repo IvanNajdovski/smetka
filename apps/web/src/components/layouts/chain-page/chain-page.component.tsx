@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
-import { ArrowLeftIcon, ArrowTopRightOnSquareIcon, MapPinIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon, MapPinIcon } from '@heroicons/react/20/solid';
 
 import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
@@ -25,7 +25,9 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
   loading: () => <Skeleton className="h-80 rounded-card lg:h-full lg:min-h-112" />,
 });
 
-// /chains/[slug]: the chain (logo, website, store count, flyers), its home
+// /chains/[slug]: a header in the chain's own colour (logo, name, store /
+// town / product counts, buttons to the deals, the map and its website; the
+// store photo sharp on the right with the current flyers over it), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
 // everything it sells on the compare list
@@ -65,6 +67,13 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
 
   const { chain } = data;
   const pinnedCount = data.stores.filter((s) => s.lat !== undefined).length;
+  // the chain's own colour (chains.brand_color) tints the header, as on the home hero
+  const accent = { '--chain': chain.brandColor ?? 'var(--color-teal)' } as CSSProperties;
+  const stats = [
+    { label: t('statStores'), value: data.stores.length },
+    { label: t('statTowns'), value: data.cities.length },
+    { label: t('statProducts'), value: chain.productCount ?? 0 },
+  ].filter((s) => s.value > 0);
 
   return (
     <>
@@ -74,53 +83,99 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
           {tp('home')}
         </Link>
 
-        <header className="relative isolate mt-4 overflow-hidden rounded-card border border-line">
-          <div aria-hidden className="absolute inset-0 -z-10">
-            {chain.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-              <img src={resolveAssetUrl(chain.imageUrl)} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover blur-[3px]" />
-            ) : null}
-            <div className="absolute inset-0 bg-linear-to-b from-background/95 via-background/85 to-background/70 lg:bg-linear-to-r lg:from-background/95 lg:via-background/85 lg:to-background/30" />
-          </div>
-          <div className="flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex min-w-0 items-center gap-5">
-              <span className={`flex size-24 shrink-0 items-center justify-center rounded-card border border-line p-2 shadow-xl shadow-ink/20 ${logoPlateClass(chain.logoOnDark)}`}>
-                {chain.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img src={resolveAssetUrl(chain.logoUrl)} alt={tc('logoAlt', { chain: chain.name })} className="max-h-full max-w-full object-contain" />
-                ) : (
-                  <span aria-hidden className="text-3xl font-semibold">
-                    {chain.name.charAt(0)}
-                  </span>
-                )}
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-3xl font-semibold tracking-tight">{chain.name}</h1>
-                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  <span className="text-slate">
-                    {data.cities.length > 1
-                      ? t('storesInTowns', { count: data.stores.length, towns: data.cities.length })
-                      : t('stores', { count: data.stores.length })}
-                  </span>
-                  {chain.websiteUrl ? (
-                    <a
-                      href={chain.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-teal hover:underline"
-                    >
-                      {t('website')}
-                      <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
-                    </a>
-                  ) : null}
-                </p>
+        <header
+          style={accent}
+          className="relative isolate mt-4 overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
+        >
+          <div aria-hidden className="h-1.5 bg-(--chain)" />
+          <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-10">
+            <div className="flex min-w-0 flex-col gap-6">
+              <div className="flex items-center gap-4 sm:gap-5">
+                <span className={`flex size-20 shrink-0 items-center justify-center rounded-card border border-line p-2.5 shadow-lg shadow-ink/10 sm:size-24 ${logoPlateClass(chain.logoOnDark)}`}>
+                  {chain.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                    <img src={resolveAssetUrl(chain.logoUrl)} alt={tc('logoAlt', { chain: chain.name })} className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span aria-hidden className="text-3xl font-semibold">
+                      {chain.name.charAt(0)}
+                    </span>
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{chain.name}</h1>
+                  <p className="mt-1 text-sm text-slate">{t('tagline', { chain: chain.name })}</p>
+                </div>
+              </div>
+
+              {stats.length ? (
+                <dl className="flex gap-2 sm:gap-3">
+                  {stats.map((s) => (
+                    <div key={s.label} className="min-w-0 flex-1 rounded-control border border-line bg-surface/80 px-3 py-2.5 sm:px-4 sm:py-3">
+                      <dt className="text-xs text-slate">{s.label}</dt>
+                      <dd className="mt-0.5 text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">
+                        {s.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="#this-week"
+                  className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  {t('viewDeals')}
+                  <ArrowDownIcon aria-hidden className="size-4" />
+                </a>
+                {data.stores.length ? (
+                  <a
+                    href="#stores-heading"
+                    className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    <MapPinIcon aria-hidden className="size-4 text-ink-2" />
+                    {t('findStore')}
+                  </a>
+                ) : null}
+                {chain.websiteUrl ? (
+                  <a
+                    href={chain.websiteUrl}
+                    data-umami-event="chain-website"
+                    data-umami-event-chain={chain.slug}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-control px-3 py-2.5 text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    {t('website')}
+                    <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
+                  </a>
+                ) : null}
               </div>
             </div>
-            {data.flyers.length ? <FlyerList flyers={data.flyers} chainName={chain.name} /> : null}
+
+            <div className="relative min-h-52 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64">
+              {chain.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                <img src={resolveAssetUrl(chain.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
+                  {chain.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                    <img src={resolveAssetUrl(chain.logoUrl)} alt="" className="max-h-24 max-w-1/2 object-contain opacity-60" />
+                  ) : null}
+                </div>
+              )}
+              {data.flyers.length ? (
+                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/75 to-transparent pt-12">
+                  <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{tc('flyers')}</p>
+                  <FlyerList flyers={data.flyers} chainName={chain.name} />
+                </div>
+              ) : null}
+            </div>
           </div>
         </header>
 
-        <div className="mt-10 mb-6">
+        <div id="this-week" className="mt-10 mb-6 scroll-mt-20">
           <h2 className="text-xl font-semibold tracking-tight">{t('thisWeek', { chain: chain.name })}</h2>
           {data.day ? <p className="text-sm text-slate">{tc('source', { day: formatDay(data.day, locale) })}</p> : null}
         </div>
@@ -132,7 +187,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
 
         {data.stores.length ? (
           <section aria-labelledby="stores-heading" className="mt-14">
-            <h2 id="stores-heading" className="mb-4 text-xl font-semibold tracking-tight">
+            <h2 id="stores-heading" className="mb-4 scroll-mt-20 text-xl font-semibold tracking-tight">
               {t('storesTitle')}
             </h2>
             {data.cities.length > 1 ? (

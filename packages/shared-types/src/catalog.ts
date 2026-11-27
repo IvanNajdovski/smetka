@@ -56,6 +56,10 @@ export interface IBrandPage {
   categories: ICatalogCategoryCount[];
   /** the brand's released products with an image */
   productCount: number;
+  /** chains selling at least one of them */
+  chainCount: number;
+  /** up to 5 of them for the header, most widely sold, one per subcategory first */
+  showcase: { id: string; name: string; nameEn?: string; imageUrl: string }[];
   /** brands with products in the same subcategories, most overlap first */
   similarBrands: ILandingBrandRef[];
 }
@@ -107,8 +111,10 @@ export interface IProductPage {
   name: string;
   nameEn?: string;
   imageUrls: string[];
-  /** e.g. "500 g", "6 x 1.5 l" */
+  /** e.g. "500 g", "6 x 1.5 l" (English units; the web formats `size` per locale) */
   sizeLabel?: string;
+  /** size_value per item, its unit (g, ml, count...) and the pack count */
+  size?: { value: number; unit: string; packageSize: number };
   category?: { id: string; name: string; nameEn?: string; nameSq?: string };
   department?: { id: string; name: string; nameEn?: string; nameSq?: string };
   brand?: ICatalogBrand;

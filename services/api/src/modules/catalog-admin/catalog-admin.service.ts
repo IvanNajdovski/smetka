@@ -4,6 +4,7 @@ import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQ
 
 import type {
   IBrand,
+  IBrandImageSuggestionGroup,
   IBrandProduct,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
@@ -27,7 +28,7 @@ import {
 import { BrandAdminFilterEnum, ManufacturerAdminFilterEnum } from '@smetka/shared-types';
 import type { IAdminPage, IPage } from '@smetka/shared-types';
 import type { TAdminListQuery } from '@smetka/validation';
-import { mergeGold, splitListing } from '../../common/gold-links/gold-links.helpers.js';
+import { mergeGold, recomputeGoldAttributes, splitListing } from '../../common/gold-links/gold-links.helpers.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
 import { filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { BrandMatchStatusEnum, ProductAliasSourceEnum, GoldStatusEnum, SaleTypeEnum, SetKindEnum } from '@smetka/shared-types';
@@ -45,6 +46,7 @@ import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import {
   brandAliases,
+  brandImageSuggestions,
   brands,
   categories,
   chains,
@@ -731,6 +733,84 @@ export class CatalogAdminService {
       .where(eq(goldImageSuggestions.id, id));
   }
 
+  /** To review > Brand images: brands with pending logo/image suggestions,
+   *  the ones on most gold products first, each with its current logo and
+   *  image and a few product names. */
+  async listBrandImageSuggestions(limit = 20, offset = 0): Promise<IPage<IBrandImageSuggestionGroup>> {
+    const rows = await this.db.execute<{
+      brand_id: string;
+      brand_name: string;
+      brand_name_en: string | null;
+      website_url: string | null;
+      logo_url: string | null;
+      image_url: string | null;
+      gold_count: number;
+      sample_products: string[];
+      suggestions: { id: string; kind: 'logo' | 'image'; fileName: string; sourceUrl: string; note: string | null }[];
+      total_count: number;
+    }>(sql`
+      with pending as (
+        select brand_id,
+               json_agg(json_build_object('id', id, 'kind', kind, 'fileName', file_name, 'sourceUrl', source_url, 'note', note)
+                        order by kind, created_at) suggestions
+        from brand_image_suggestions where status = 'pending' group by brand_id)
+      select count(*) over ()::int as total_count, b.id brand_id, b.canonical_name brand_name,
+             b.canonical_name_en brand_name_en, b.website_url, b.logo_url, b.image_url,
+             (select count(*)::int from gold_products g where g.brand_id = b.id) gold_count,
+             coalesce((select array_agg(x.name) from (select g.canonical_name name from gold_products g
+                        where g.brand_id = b.id order by g.canonical_name limit 4) x), '{}') sample_products,
+             p.suggestions
+      from pending p join brands b on b.id = p.brand_id
+      order by gold_count desc, b.canonical_name
+      limit ${limit} offset ${offset}`);
+    const items = rows.map((r) => ({
+      brandId: r.brand_id,
+      brandName: r.brand_name,
+      brandNameEn: r.brand_name_en,
+      websiteUrl: r.website_url,
+      logoUrl: r.logo_url,
+      imageUrl: r.image_url,
+      goldCount: r.gold_count,
+      sampleProducts: r.sample_products,
+      suggestions: r.suggestions.map((x) => ({
+        id: x.id,
+        kind: x.kind,
+        fileUrl: `/uploads/suggestions/${x.fileName}`,
+        sourceUrl: x.sourceUrl,
+        note: x.note,
+      })),
+    }));
+    return { items, total: await pageTotal(rows, offset, () => this.listBrandImageSuggestions(1, 0)) };
+  }
+
+  /** A pending brand suggestion, for the controller to accept or reject. */
+  async getPendingBrandImageSuggestion(id: string) {
+    const [row] = await this.db
+      .select()
+      .from(brandImageSuggestions)
+      .where(and(eq(brandImageSuggestions.id, id), eq(brandImageSuggestions.status, 'pending')));
+    if (!row) {
+      throw new NotFoundException('Pending suggestion not found');
+    }
+    return row;
+  }
+
+  async markBrandImageSuggestion(id: string, status: 'accepted' | 'rejected', actorId: string): Promise<void> {
+    await this.db
+      .update(brandImageSuggestions)
+      .set({ status, decidedBy: actorId, decidedAt: new Date() })
+      .where(eq(brandImageSuggestions.id, id));
+  }
+
+  /** a brand's current logo and image, for a decision's response */
+  async brandAssets(brandId: string): Promise<{ logoUrl: string | null; imageUrl: string | null }> {
+    const [row] = await this.db
+      .select({ logoUrl: brands.logoUrl, imageUrl: brands.imageUrl })
+      .from(brands)
+      .where(eq(brands.id, brandId));
+    return row ?? { logoUrl: null, imageUrl: null };
+  }
+
   /** gold_products.image_url = the first image, or null. */
   private async syncPrimaryImage(tx: Pick<TDrizzleDB, 'execute'>, goldProductId: string): Promise<void> {
     await tx.execute(sql`
@@ -1408,8 +1488,9 @@ export class CatalogAdminService {
     if ('unbranded' in body) {
       await this.db
         .update(silverProducts)
-        .set({ brandStatus: BrandMatchStatusEnum.Unbranded, updatedBy: actorId, updatedByProvider: null, updatedByModel: null })
+        .set({ brandId: null, brandStatus: BrandMatchStatusEnum.Unbranded, brandReview: null, updatedBy: actorId, updatedByProvider: null, updatedByModel: null })
         .where(eq(silverProducts.id, productId));
+      await this.recomputeLinkedGold(productId);
       return this.getUnresolvedProduct(productId);
     }
 
@@ -1421,14 +1502,23 @@ export class CatalogAdminService {
     await this.db.transaction(async (tx) => {
       await tx
         .update(silverProducts)
-        .set({ brandId: body.brandId, brandStatus: BrandMatchStatusEnum.Matched, updatedBy: actorId, updatedByProvider: null, updatedByModel: null })
+        .set({ brandId: body.brandId, brandStatus: BrandMatchStatusEnum.Matched, brandReview: null, updatedBy: actorId, updatedByProvider: null, updatedByModel: null })
         .where(eq(silverProducts.id, productId));
       if (row.brandRaw) {
         await tx.insert(brandAliases).values({ brandId: body.brandId, rawText: row.brandRaw }).onConflictDoNothing();
       }
     });
+    await this.recomputeLinkedGold(productId);
 
     return this.getUnresolvedProduct(productId);
+  }
+
+  /** the gold product a silver row is in takes its brand from its members */
+  private async recomputeLinkedGold(silverId: string): Promise<void> {
+    const links = await this.db.execute<{ gid: string }>(
+      sql`select gold_product_id::text as gid from silver_products_gold_product where silver_product_id = ${silverId}::uuid`,
+    );
+    for (const l of links) await recomputeGoldAttributes(this.db, l.gid);
   }
 
   async setSaleType(

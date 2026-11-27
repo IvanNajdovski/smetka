@@ -12,6 +12,9 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainAdminCardProps } from './chain-admin-card.types';
 
+// a paid place takes it from the chain holding it (the API frees it)
+const HERO_PLACES = [1, 2, 3, null] as const;
+
 // same compact "current thumbnail + change" control as BrandAdminCard's
 // own AssetPicker — kept as a separate inline copy rather than a shared
 // component, same reasoning the backend's two upload controllers already
@@ -145,6 +148,34 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
           uploading={uploadImageMutation.isPending}
           onUpload={(file) => uploadImageMutation.mutate({ chainId: chain.id, file })}
         />
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-line pt-3">
+        <div className="text-xs font-medium text-ink-2">Home hero place (paid, labelled “Promoted”)</div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {HERO_PLACES.map((place) => (
+            <FilterChip
+              key={place ?? 'none'}
+              label={place ? `#${place}` : 'None'}
+              checked={(chain.heroPosition ?? null) === place}
+              onChange={() => updateMutation.mutate({ chainId: chain.id, body: { heroPosition: place } })}
+            />
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-xs text-ink-2">
+          <input
+            type="color"
+            aria-label={`${chain.name} colour`}
+            key={chain.brandColor ?? 'none'}
+            defaultValue={chain.brandColor ?? '#0f766e'}
+            // saved when the picker closes, not on every drag step
+            onBlur={(e) => {
+              if (e.target.value !== chain.brandColor) updateMutation.mutate({ chainId: chain.id, body: { brandColor: e.target.value } });
+            }}
+            className="h-6 w-10 cursor-pointer rounded-control border border-line bg-background"
+          />
+          Slide colour {chain.brandColor ? <span className="text-slate">{chain.brandColor}</span> : <span className="text-slate">(theme teal)</span>}
+        </label>
       </div>
 
       <div className="mt-auto border-t border-line pt-3">
