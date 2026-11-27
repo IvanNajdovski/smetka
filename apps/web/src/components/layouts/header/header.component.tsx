@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { Link } from '@/i18n/navigation';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -12,6 +14,7 @@ import { LanguageSwitcher } from '@/components/navigation/language-switcher/lang
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
+  const t = useTranslations('Header');
   const { isAuthenticated, isHydrated, isUserLoading, accessToken, user, clearAccessToken } =
     useAuth();
 
@@ -26,6 +29,7 @@ export const Header = () => {
       <Link href="/" className="flex items-center gap-2 text-ink-2">
         <AppLogo animated className="h-7 w-auto" />
         <span className="font-brand text-xl font-semibold">Сметка</span>
+        <span className="ml-1 hidden border-l border-line pl-3 text-sm text-slate sm:inline">{t('slogan')}</span>
       </Link>
       <div className="flex items-center gap-1">
         <LanguageSwitcher />

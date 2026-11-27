@@ -201,7 +201,8 @@
     "toLight": "Kalo në temë të çelët",
     "toDark": "Kalo në temë të errët",
     "light": "Temë e çelët",
-    "dark": "Temë e errët"
+    "dark": "Temë e errët",
+    "slogan": "Pazari, më i lehtë"
   },
   "Highlight": {
     "viewAll": "Shiko të gjitha",
@@ -284,7 +285,7 @@
     "website": "Faqja e internetit"
   },
   "Metadata": {
-    "title": "Сметка — dini sa kushtojnë vërtet blerjet tuaja",
+    "title": "Сметка — pazari, më i lehtë",
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në zinxhirët e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
   "ProductCard": {
@@ -364,7 +365,8 @@
     "disclaimer": "Pa cookies, pa llogari. Çmimet janë të vetë zinxhirëve; vlen çmimi në raft në dyqan.",
     "privacy": "Privatësia",
     "terms": "Kushtet e përdorimit",
-    "legal": "Informacione ligjore"
+    "legal": "Informacione ligjore",
+    "slogan": "Pazari, më i lehtë"
   },
   "FilterChipRow": {
     "scrollLeft": "Lëviz majtas",

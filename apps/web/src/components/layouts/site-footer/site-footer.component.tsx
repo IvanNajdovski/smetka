@@ -34,7 +34,8 @@ export const SiteFooter = () => {
             <AppLogo className="h-7 w-auto" />
             <span className="font-brand text-xl">Сметка</span>
           </Link>
-          <p className="mt-4 max-w-xs text-sm text-slate">{t('tagline')}</p>
+          <p className="mt-4 text-base font-medium text-foreground">{t('slogan')}</p>
+          <p className="mt-1 max-w-xs text-sm text-slate">{t('tagline')}</p>
         </div>
 
         <nav aria-labelledby="footer-chains">

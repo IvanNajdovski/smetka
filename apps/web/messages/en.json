@@ -201,7 +201,8 @@
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme",
     "light": "Light theme",
-    "dark": "Dark theme"
+    "dark": "Dark theme",
+    "slogan": "Shopping, made easier"
   },
   "Highlight": {
     "viewAll": "View all",
@@ -284,7 +285,7 @@
     "website": "Website"
   },
   "Metadata": {
-    "title": "Сметка — know what your groceries actually cost",
+    "title": "Сметка — shopping, made easier",
     "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
   },
   "ProductCard": {
@@ -364,7 +365,8 @@
     "disclaimer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts.",
     "privacy": "Privacy",
     "terms": "Terms of use",
-    "legal": "Legal"
+    "legal": "Legal",
+    "slogan": "Shopping, made easier"
   },
   "FilterChipRow": {
     "scrollLeft": "Scroll left",
