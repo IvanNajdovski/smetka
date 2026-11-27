@@ -1,0 +1,128 @@
+# Builds smetka.mk's images (smetka-web, smetka-server) and pushes them to
+# ghcr.io, then applies deploy/synology/docker-compose.yml on the Synology
+# NAS through the NAS's own GitHub runner (deploy/synology/runner/). The
+# runner connects out to GitHub, so nothing on the NAS is opened to the
+# internet. Secrets and variables: deploy/README.md.
+name: deploy
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - apps/web/**
+      - services/api/**
+      - services/ingest/**
+      - packages/**
+      - scripts/**
+      - pnpm-lock.yaml
+      - deploy/docker/**
+      - deploy/synology/docker-compose.yml
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/ivannajdovski
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: smetka-web
+            dockerfile: deploy/docker/web.Dockerfile
+          - name: smetka-server
+            dockerfile: deploy/docker/server.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # amd64 for Intel/AMD Synology models (+ / xs), arm64 for the ARM ones
+      # (j / value); SMETKA_PLATFORMS narrows it once the NAS model is known
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: ${{ vars.SMETKA_PLATFORMS || 'linux/amd64,linux/arm64' }}
+          push: true
+          build-args: |
+            NEXT_PUBLIC_UMAMI_URL=${{ vars.NEXT_PUBLIC_UMAMI_URL }}
+            NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ matrix.name }}:latest
+            ${{ env.REGISTRY }}/${{ matrix.name }}:${{ github.sha }}
+
+  # Runs on the NAS. Only push and manual runs reach this workflow (no
+  # pull_request trigger): the runner controls Docker on the NAS.
+  deploy:
+    needs: image
+    runs-on: [self-hosted, nas]
+    concurrency: deploy-nas
+    permissions:
+      contents: read
+    environment: nas
+    env:
+      SMETKA_DATA_DIR: ${{ vars.SMETKA_DATA_DIR }}
+      SMETKA_PG_BIND: ${{ vars.SMETKA_PG_BIND }}
+      INGEST_SCHEDULER_ENABLED: ${{ vars.INGEST_SCHEDULER_ENABLED }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+      SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORKERS_AI_CLOUDFLARE_API_KEY: ${{ secrets.WORKERS_AI_CLOUDFLARE_API_KEY }}
+      CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+      CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+      CLOUDFLARE_R2_BUCKET_NAME: ${{ secrets.CLOUDFLARE_R2_BUCKET_NAME }}
+      CLOUDFLARE_R2_PUBLIC_BASE_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/synology
+      # The runner image has the Docker CLI but no Compose plugin, so Compose
+      # runs from docker:cli against the NAS's daemon, reading the file on
+      # stdin. The variables above are passed through by name (-e VAR), so
+      # no value is written to the command line or the log.
+      # The worker is left alone while a run is in progress (it would kill
+      # the ingest or gold job); the next deploy picks it up.
+      - name: Pull the new images and restart smetka.mk
+        run: |
+          compose() {
+            docker run --rm -i -v /var/run/docker.sock:/var/run/docker.sock \
+              -e SMETKA_DATA_DIR -e SMETKA_PG_BIND -e INGEST_SCHEDULER_ENABLED -e POSTGRES_PASSWORD \
+              -e ALERT_WEBHOOK_URL -e GEMINI_API_KEY -e GOOGLE_API_KEY -e OPENROUTER_API_KEY \
+              -e GROQ_API_KEY -e GROK_API_KEY -e MISTRAL_API_KEY -e NVIDIA_API_KEY -e COHERE_API_KEY \
+              -e SAMBANOVA_API_KEY -e CLOUDFLARE_ACCOUNT_ID -e WORKERS_AI_CLOUDFLARE_API_KEY \
+              -e CLOUDFLARE_R2_ACCOUNT_ID -e CLOUDFLARE_R2_ACCESS_KEY_ID -e CLOUDFLARE_R2_SECRET_ACCESS_KEY \
+              -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL \
+              docker:29-cli compose -p smetka -f - "$@" < deploy/synology/docker-compose.yml
+          }
+          services="postgres api web"
+          if docker ps --format '{{.Names}}' | grep -qx smetka-worker \
+             && docker exec smetka-worker pgrep -f "poll_daily|run_daily|run_gold" >/dev/null; then
+            echo "an ingest or gold run is in progress: worker not restarted"
+          else
+            services="$services worker"
+          fi
+          compose pull $services
+          compose up -d --remove-orphans $services
+          docker image prune -f

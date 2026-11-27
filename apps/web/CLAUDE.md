@@ -70,8 +70,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   or button is at least 24 px tall to tap: pad small text links and cancel
   the padding with a negative margin (`py-1 -my-1`) so the look stays.
   Inside cards, lay out by the card's width (`@container`, as the product
-  card's price rows do), not the screen's. The home chain hero hides its
-  photo panel below `lg` when the chain has no photo or flyers.
+  card's price rows do), not the screen's. The hero slide and the chain
+  page header show the chain-logo panel only from `lg` (the logo is beside
+  the name anyway); flyers sit on their own row under it, never inside it.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
   mk URL with its en/sq alternates. Page titles and descriptions are still
@@ -93,7 +94,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   out), `my-products` (`/my-products`: the followed products
   on the compare list with `followed`, from `GET /watchlist/products`; logged
   out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`).
-- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the store photo with flyers beside it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
+- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the logo panel with the flyers under it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
   each highlight row is its own Embla row of `product-card`s, with "View

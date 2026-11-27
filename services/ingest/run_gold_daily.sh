@@ -26,6 +26,11 @@ set -uo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/snap/code/current/.local/bin:$HOME/.nvm/versions/node/v22.17.1/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# SMETKA_DB_DIRECT=1 (the NAS worker container): psql straight to
+# $DATABASE_URL; otherwise the root docker-compose.yml's postgres
+db_psql() {
+  if [[ -n "${SMETKA_DB_DIRECT:-}" ]]; then psql "$DATABASE_URL" "$@"; else docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka "$@"; fi
+}
 LOG="$ROOT/data/logs/gold_daily_$(date +%Y%m%d).log"
 mkdir -p "$ROOT/data/logs"
 cd "$ROOT/services/ingest" || exit 1
@@ -56,7 +61,7 @@ flock 9
   uv run python run_log.py gold-step cleanup
   PYTHONPATH=. uv run python split_gold_variants.py --apply
   PYTHONPATH=. uv run python split_bad_gold_groups.py --apply
-  docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka -c "
+  db_psql -c "
     select set_config('smetka.actor_id','9df8c26c-fcb8-4988-b061-c797610e0a92',false);
     update gold_products gp set brand_id = x.b from (
       select l.gold_product_id g, min(s.brand_id::text)::uuid b
@@ -67,7 +72,7 @@ flock 9
   uv run python build_gold_products.py fill-english
 
   echo "=== counts $(date -Is)"
-  docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka -At -c "
+  db_psql -At -c "
     select n || ' chains: ' || count(*) from (
       select count(distinct s.chain_id) n from silver_products_gold_product l
       join silver_products s on s.id = l.silver_product_id group by l.gold_product_id) q
@@ -100,7 +105,7 @@ flock 9
   uv run python quality_checks.py
   echo "=== snapshot $(date -Is)"
   uv run python run_log.py gold-step snapshot
-  cd "$ROOT" && pnpm db:snapshot -- "daily gold run $(date +%F)"
+  cd "$ROOT" && bash scripts/db-snapshot.sh "daily gold run $(date +%F)"
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"

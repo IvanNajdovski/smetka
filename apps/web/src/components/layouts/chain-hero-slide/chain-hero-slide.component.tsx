@@ -22,8 +22,8 @@ import type { IChainHeroSlideProps } from './chain-hero-slide.types';
 // colour (chains.brand_color, as --chain; the theme's teal when unset) tints
 // the card and draws the accent bar, the logo and name lead, the slide's top
 // claim is the big number with buttons to its deals and the chain page, and
-// the store photo sits sharp in its own panel with the current flyers over
-// it. A paid place (heroPosition 1-3) says "Promoted". Below: the lead
+// its logo sits on its colour in its own panel (wide screens), the current
+// flyers on their own row under it. A paid place (heroPosition 1-3) says "Promoted". Below: the lead
 // claim's products, the other highlight rows, then the brands sold there.
 export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChainHeroSlideProps) => {
   const t = useTranslations('ChainHero');
@@ -125,36 +125,32 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
           </div>
         </div>
 
-        {/* no photo and no flyers: an empty box would fill a phone screen, so
-            the panel shows only beside the text on wide screens, with the logo */}
         <div
-          className={`relative min-h-48 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64 ${
-            chain.imageUrl || flyers?.length ? '' : 'hidden lg:block'
+          className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
+            flyers?.length ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          {chain.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-            <img
-              src={resolveAssetUrl(chain.imageUrl)}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-              loading={eager ? 'eager' : 'lazy'}
-            />
-          ) : (
-            <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
-              {chain.logoUrl && !flyers?.length ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img
-                  src={resolveAssetUrl(chain.logoUrl)}
-                  alt=""
-                  className={`h-28 w-56 rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain p-5 shadow-lg shadow-ink/10`}
-                />
-              ) : null}
-            </div>
-          )}
+          {/* one box on the chain's colour: the logo area is the same with or
+              without flyers (same height, logo centred, same size; store
+              photos are no longer shown), and flyers take a row of their own
+              under it inside the box, so they never move the logo. The logo
+              area shows from lg only (on a phone the logo sits beside the
+              name); a phone sees the box only for its flyers */}
+          <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
+          <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+            {chain.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+              <img
+                src={resolveAssetUrl(chain.logoUrl)}
+                alt=""
+                loading={eager ? 'eager' : 'lazy'}
+                className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+              />
+            ) : null}
+          </div>
           {flyers?.length ? (
-            <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent pt-10">
-              <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{t('flyers')}</p>
+            <div className="relative px-4 pt-3 pb-2">
+              <p className="text-xs font-medium tracking-wide text-ink-2 uppercase">{t('flyers')}</p>
               <FlyerList flyers={flyers} chainName={chain.name} />
             </div>
           ) : null}

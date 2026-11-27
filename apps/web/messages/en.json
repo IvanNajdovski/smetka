@@ -276,7 +276,8 @@
       "receipt": "What you get",
       "total": "Total",
       "totalValue": "Free"
-    }
+    },
+    "appBodyPrices": "Every chain's prices and promotions in your pocket, wherever you shop."
   },
   "Manufacturer": {
     "madeBy": "Made by",
@@ -342,7 +343,12 @@
     "all": "All",
     "showMore": "Show 2 more brands",
     "shown": "{shown} of {total} brands",
-    "emptyDepartment": "No brands in this category yet."
+    "emptyDepartment": "No brands in this category yet.",
+    "brandSearchLabel": "Search brands",
+    "brandSearchPlaceholder": "Search a brand, e.g. Витаминка or vitaminka",
+    "noMatch": "No brand matches “{q}”.",
+    "chainTitle": "Brands at {chain}",
+    "chainSubtitle": "The brands {chain} sells, with {chain}'s prices."
   },
   "Footer": {
     "tagline": "Grocery and pharmacy prices from every chain in North Macedonia, compared every day.",
@@ -520,7 +526,7 @@
       {
         "h": "Changes",
         "p": [
-          "If we change what we collect, for example when the receipt app or accounts arrive, we will update this page and its date before the change takes effect."
+          "If we change what we collect, for example when the app or accounts arrive, we will update this page and its date before the change takes effect."
         ]
       }
     ]

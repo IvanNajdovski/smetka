@@ -4,7 +4,7 @@ import type { IBrandPage, IChainPage, IProductPage } from '@smetka/shared-types'
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
-const LANDING_PRODUCTS_PAGE_SIZE = 24;
+const LANDING_PRODUCTS_PAGE_SIZE = 12;
 /** the home brand section shows two brands, then two more per click */
 const LANDING_BRANDS_PAGE_SIZE = 2;
 
@@ -17,9 +17,10 @@ export const useLandingHeroQuery = () =>
 const LANDING_HERO_CHAINS_QUERY_KEY = ['landing', 'hero', 'chains'];
 
 // the hero's quick part (tabs, logos, flyers, all brands): shown before the highlights arrive
-export const useLandingHeroChainsQuery = () =>
+export const useLandingHeroChainsQuery = (enabled = true) =>
   useQuery({
     queryKey: LANDING_HERO_CHAINS_QUERY_KEY,
+    enabled,
     queryFn: landingService.getLandingHeroChains,
     staleTime: 10 * 60 * 1000,
   });
@@ -97,12 +98,12 @@ export const useLandingProductsInfiniteQuery = ({
 // the brand and product pages; the API caches the brand page for 10 minutes
 // the brand and product pages; the server renders them with `initialData`
 // the home brand section: two brands per page, optionally one department's
-export const useLandingBrandsInfiniteQuery = ({ departmentId }: { departmentId?: string }) =>
+export const useLandingBrandsInfiniteQuery = ({ departmentId, q, chain }: { departmentId?: string; q?: string; chain?: string }) =>
   useInfiniteQuery({
-    queryKey: ['landing', 'brands', departmentId ?? 'all'],
+    queryKey: ['landing', 'brands', departmentId ?? 'all', q ?? '', chain ?? ''],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
-      landingService.getLandingBrands({ departmentId, page: pageParam, pageSize: LANDING_BRANDS_PAGE_SIZE }),
+      landingService.getLandingBrands({ departmentId, q, chain, page: pageParam, pageSize: LANDING_BRANDS_PAGE_SIZE }),
     initialPageParam: 0,
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,

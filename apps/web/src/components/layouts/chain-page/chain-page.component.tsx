@@ -11,10 +11,12 @@ import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
-import { FilterChip, Skeleton } from '@smetka/ui';
+import { Skeleton } from '@smetka/ui';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { BrandSpotlight } from '@/components/layouts/brand-spotlight/brand-spotlight.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainPageProps } from './chain-page.types';
@@ -27,7 +29,8 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
 // town / product counts, buttons to the deals, the map and its website; the
-// store photo sharp on the right with the current flyers over it), its home
+// logo on its colour on the right, wide screens only, the current flyers
+// on their own row under it), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
 // everything it sells on the compare list
@@ -153,21 +156,31 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               </div>
             </div>
 
-            <div className="relative min-h-52 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64">
-              {chain.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img src={resolveAssetUrl(chain.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
-                  {chain.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                    <img src={resolveAssetUrl(chain.logoUrl)} alt="" className="max-h-24 max-w-1/2 object-contain opacity-60" />
-                  ) : null}
-                </div>
-              )}
-              {data.flyers.length ? (
-                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/75 to-transparent pt-12">
-                  <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{tc('flyers')}</p>
+            <div
+              className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
+                data.flyers?.length ? 'flex' : 'hidden lg:flex'
+              }`}
+            >
+              {/* one box on the chain's colour: the logo area is the same with or
+                  without flyers (same height, logo centred, same size; store
+                  photos are no longer shown), and flyers take a row of their own
+                  under it inside the box, so they never move the logo. The logo
+                  area shows from lg only (on a phone the logo sits beside the
+                  name); a phone sees the box only for its flyers */}
+              <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
+              <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+                {chain.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                  <img
+                    src={resolveAssetUrl(chain.logoUrl)}
+                    alt=""
+                    className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+                  />
+                ) : null}
+              </div>
+              {data.flyers?.length ? (
+                <div className="relative px-4 pt-3 pb-2">
+                  <p className="text-xs font-medium tracking-wide text-ink-2 uppercase">{tc('flyers')}</p>
                   <FlyerList flyers={data.flyers} chainName={chain.name} />
                 </div>
               ) : null}
@@ -191,17 +204,14 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               {t('storesTitle')}
             </h2>
             {data.cities.length > 1 ? (
-              <div role="group" aria-label={t('filterTowns')} className="mb-4 flex flex-wrap gap-2">
-                <FilterChip label={t('all')} checked={!city} onChange={() => setCity(undefined)} />
-                {data.cities.map((c) => (
-                  <FilterChip
-                    key={c.city}
-                    label={`${c.city} · ${c.count}`}
-                    checked={city === c.city}
-                    onChange={(checked) => setCity(checked ? c.city : undefined)}
-                  />
-                ))}
-              </div>
+              <FilterChipRow
+                label={t('filterTowns')}
+                allLabel={t('all')}
+                options={data.cities.map((c) => ({ id: c.city, label: c.city, count: c.count }))}
+                value={city}
+                onChange={setCity}
+                className="mb-4"
+              />
             ) : null}
             <div className="grid gap-4 lg:h-112 lg:grid-cols-[minmax(0,1fr)_20rem]">
               {pinnedCount ? (
@@ -244,6 +254,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
         <h2 className="mt-14 mb-4 text-xl font-semibold tracking-tight">{t('everything', { chain: chain.name })}</h2>
         <CompareProductList chain={chain.slug} label={t('products', { chain: chain.name })} emptyText={t('empty', { chain: chain.name })} />
       </section>
+
+      <BrandSpotlight chain={{ slug: chain.slug, name: chain.name }} />
     </>
   );
 };

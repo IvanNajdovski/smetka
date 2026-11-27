@@ -685,7 +685,14 @@ logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting a worker by accident doesn't import prices; the startup log says
 which. Every cron is pinned to Europe/Skopje, so the server's own time zone
 doesn't matter. Don't add OS cron entries for the same scripts.
-For the deployed server (not deployed yet):
+On the NAS (`deploy/synology/docker-compose.yml`'s `worker`, the
+`smetka-server` image, `deploy/README.md`): the image mirrors the repo
+under `/app` (`services/api` is the working directory, `/app/data` is the
+NAS data folder), `uv run` uses the environment shipped in the image
+(`UV_NO_SYNC`, no network), and `SMETKA_DB_DIRECT=1` makes
+`run_gold_daily.sh` and `scripts/db-snapshot.sh` use `psql`/`pg_dump` on
+`DATABASE_URL` instead of the local compose's container. The deploy job
+skips restarting it while a run is in progress.
 - **One worker.** Run exactly one worker with
   `INGEST_SCHEDULER_ENABLED=true` (API instances can scale freely); only it
   marks `running` rows as interrupted on startup.

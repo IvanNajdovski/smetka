@@ -35,9 +35,16 @@ export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
 
 // GET /landing/brands/:id and /landing/products/:id
 // GET /landing/brands — the home brand section, a few brands at a time,
-// optionally one department's
+// optionally one department's, optionally a name search
 export const landingBrandsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
+  /** only brands with a released product this chain sells (the chain page) */
+  chain: z
+    .string()
+    .regex(/^[a-z0-9_-]{1,64}$/)
+    .optional(),
+  /** words to find in the brand's names or aliases (either script) */
+  q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(0).max(100).default(0),
   pageSize: z.coerce.number().int().min(1).max(12).default(2),
 });

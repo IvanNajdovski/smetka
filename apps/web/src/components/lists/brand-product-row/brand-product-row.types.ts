@@ -8,4 +8,6 @@ export interface IBrandProductRowProps {
   categories: ICatalogCategoryCount[];
   /** the home section's department chip: its products come first */
   preferDepartmentId?: string;
+  /** only this chain's products (the chain page's brand section) */
+  chain?: string;
 }

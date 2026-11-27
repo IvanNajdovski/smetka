@@ -58,6 +58,7 @@ services/api       NestJS + Fastify + Drizzle, Postgres         services/api/CLA
 services/ingest    price-data pipeline (archive, parse, match)  services/ingest/CLAUDE.md
 packages/shared-types, packages/validation, packages/api-client,
 packages/ui        (shared React atoms + theme CSS, TS source)
+deploy/            smetka.mk on the NAS: images, compose, runner, tunnel  deploy/README.md
 docs/              SPEC.md, SCAFFOLD.md (original briefs), receipt-format.md,
                    tasks/ (briefs for cloud sessions; delete once merged)
 ```

@@ -15,7 +15,7 @@ import type { IBrandSpotlightItemProps } from './brand-spotlight-item.types';
 // right: every product of the brand, the picked department chip's first
 // (the chip chooses which brands show, not which products), with all its
 // subcategories as chips.
-export const BrandSpotlightItem = ({ brand, departmentId }: IBrandSpotlightItemProps) => {
+export const BrandSpotlightItem = ({ brand, departmentId, chain }: IBrandSpotlightItemProps) => {
   const t = useTranslations('BrandSpotlight');
   const localName = useLocalName();
   const page = useBrandPageQuery(brand.id);
@@ -30,6 +30,7 @@ export const BrandSpotlightItem = ({ brand, departmentId }: IBrandSpotlightItemP
             brandName={localName({ mk: brand.name, en: brand.nameEn })}
             categories={page.data.categories}
             preferDepartmentId={departmentId}
+            chain={chain}
           />
         </>
       ) : page.isError ? (

@@ -1,20 +1,116 @@
 # smetka.mk on the Synology NAS, compose project `smetka`. The `deploy` job
-# in .github/workflows/deploy-coming-soon.yml applies this file on the NAS's
-# GitHub runner (deploy/synology/runner/) after each image build, so edit it
-# here, not on the NAS. The Cloudflare Tunnel (tunnel/) sends https://smetka.mk to port
-# 8090 (8080 is Pi-hole on this NAS). No bind mounts or relative paths: the
-# job feeds the file to `docker compose -f -`.
+# in .github/workflows/deploy.yml applies this file on the NAS's GitHub
+# runner (deploy/synology/runner/) after each image build, so edit it here,
+# not on the NAS. The Cloudflare Tunnel (tunnel/) sends https://smetka.mk to
+# 127.0.0.1:8090 (8080 is Pi-hole on this NAS), now the web container.
+#
+# No relative paths: the job feeds this file to `docker compose -f -`.
+# Values come from the deploy job's environment (GitHub secrets and
+# variables, see deploy/README.md):
+#   SMETKA_DATA_DIR      NAS folder for everything kept (postgres/, data/)
+#   SMETKA_PG_BIND       LAN address Postgres listens on (the NAS's own IP)
+#   POSTGRES_PASSWORD    the smetka role's password (secret)
+#   INGEST_SCHEDULER_ENABLED  "true" once the NAS takes over the daily ingest
+#   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
+#
+# Data layout under $SMETKA_DATA_DIR/data mirrors the repo's data/ folder
+# (archive/, logs/, uploads/, cache/, db-snapshots/), so every script's
+# relative path works unchanged inside the server image.
+
+x-db-url: &db-url "postgres://smetka:${POSTGRES_PASSWORD:?set the POSTGRES_PASSWORD secret}@postgres:5432/smetka"
+
 services:
-  coming-soon:
-    image: ghcr.io/ivannajdovski/smetka-coming-soon:latest
-    container_name: smetka-coming-soon
+  postgres:
+    image: postgres:17-alpine
+    container_name: smetka-postgres
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: smetka
+      POSTGRES_DB: smetka
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set the POSTGRES_PASSWORD secret}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      TZ: Europe/Skopje
+    # the LAN only (admin and scripts from the PC); never forwarded on the router
     ports:
-      - "127.0.0.1:8090:80"
-    read_only: true
-    tmpfs:
-      - /var/cache/nginx
-      - /var/run
-      - /tmp
+      - "${SMETKA_PG_BIND:?set the SMETKA_PG_BIND variable}:5433:5432"
+    volumes:
+      - "${SMETKA_DATA_DIR:?set the SMETKA_DATA_DIR variable}/postgres:/var/lib/postgresql/data"
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smetka -d smetka"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  # the website's read-only API (node dist/public); reachable only from web
+  api:
+    image: ghcr.io/ivannajdovski/smetka-server:latest
+    container_name: smetka-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *db-url
+      PORT: "3001"
+    volumes:
+      - "${SMETKA_DATA_DIR}/data/uploads:/app/data/uploads:ro"
+    security_opt:
+      - no-new-privileges:true
+
+  # the daily ingest scheduler (node dist/worker spawning uv scripts);
+  # restart it only when nothing is running (pgrep poll_daily|run_daily|run_gold)
+  worker:
+    image: ghcr.io/ivannajdovski/smetka-server:latest
+    container_name: smetka-worker
+    restart: unless-stopped
+    stop_grace_period: 2m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node", "dist/worker"]
+    environment:
+      DATABASE_URL: *db-url
+      SMETKA_DB_DIRECT: "1"
+      INGEST_SCHEDULER_ENABLED: "${INGEST_SCHEDULER_ENABLED:-false}"
+      INGEST_RS_ENABLED: "false"
+      INGEST_CATCH_UP_ENABLED: "true"
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROK_API_KEY: "${GROK_API_KEY:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      COHERE_API_KEY: "${COHERE_API_KEY:-}"
+      SAMBANOVA_API_KEY: "${SAMBANOVA_API_KEY:-}"
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:-}"
+      WORKERS_AI_CLOUDFLARE_API_KEY: "${WORKERS_AI_CLOUDFLARE_API_KEY:-}"
+      CLOUDFLARE_R2_ACCOUNT_ID: "${CLOUDFLARE_R2_ACCOUNT_ID:-}"
+      CLOUDFLARE_R2_ACCESS_KEY_ID: "${CLOUDFLARE_R2_ACCESS_KEY_ID:-}"
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: "${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}"
+      CLOUDFLARE_R2_BUCKET_NAME: "${CLOUDFLARE_R2_BUCKET_NAME:-}"
+      CLOUDFLARE_R2_PUBLIC_BASE_URL: "${CLOUDFLARE_R2_PUBLIC_BASE_URL:-}"
+    volumes:
+      - "${SMETKA_DATA_DIR}/data:/app/data"
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    image: ghcr.io/ivannajdovski/smetka-web:latest
+    container_name: smetka-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: "http://api:3001"
+    ports:
+      - "127.0.0.1:8090:3000"
+    # writable: hourly revalidation (sitemap, chain/brand/product pages)
+    # rewrites the prerendered files; the sitemap baked at build is empty
+    # (no API during the build) until the first revalidation
     security_opt:
       - no-new-privileges:true
