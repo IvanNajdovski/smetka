@@ -126,6 +126,10 @@ jobs:
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
               < deploy/synology/docker-compose.yml
           }
+          # Synology's Docker won't create a missing bind-mount folder, so
+          # make them first, through the parent folder (/volume1/docker exists)
+          docker run --rm -v "$(dirname "$SMETKA_DATA_DIR"):/parent" docker:29-cli \
+            mkdir -p "/parent/$(basename "$SMETKA_DATA_DIR")/postgres" "/parent/$(basename "$SMETKA_DATA_DIR")/data/uploads"
           services="postgres api web"
           if docker ps --format '{{.Names}}' | grep -qx smetka-worker \
              && docker exec smetka-worker pgrep -f "poll_daily|run_daily|run_gold" >/dev/null; then
