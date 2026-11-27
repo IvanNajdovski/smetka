@@ -8,7 +8,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "../globals.css";
 
 import { routing, type TLocale } from "@/i18n/routing";
-import { SITE_NAME, SITE_URL } from "@/utils/constants/site.constants";
+import { SITE_NAME, SHARE_IMAGE_PATH, SITE_URL } from "@/utils/constants/site.constants";
 import { THEME_INIT_SCRIPT } from "@/utils/constants/theme.constants";
 import { localeAlternates } from "@/utils/helpers/seo.helpers";
 
@@ -41,7 +41,13 @@ export const generateMetadata = async ({ params }: LayoutProps<"/[locale]">): Pr
   return {
     // relative canonical and Open Graph URLs resolve against the public site
     metadataBase: new URL(SITE_URL),
-    openGraph: { siteName: SITE_NAME },
+    // the default share card (logo + slogan, public/og-image.png); chain,
+    // brand and product pages send their own logo or photo instead
+    openGraph: {
+      siteName: SITE_NAME,
+      images: [{ url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: t("title") }],
+    },
+    twitter: { card: "summary_large_image" },
     title: t("title"),
     description: t("description"),
     alternates: localeAlternates(locale, "/"),

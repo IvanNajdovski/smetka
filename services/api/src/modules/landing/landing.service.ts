@@ -41,8 +41,7 @@ import {
   MIN_SAVER_RATIO,
   PRODUCTS_PER_HIGHLIGHT,
   PROMO_DISCOUNT_BAND,
-  SECOND_CLASS_OFFER_SQL,
-} from './landing.constants.js';
+  SECOND_CLASS_OFFER_SQL, LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES } from './landing.constants.js';
 import {
   attachBrands,
   attachImages,
@@ -140,12 +139,39 @@ export class LandingService implements OnApplicationBootstrap {
   private brandListSlots = new Map<string, ICacheSlot<ILandingBrandRef[]>>();
   private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
   private sitemapCache?: { at: number; value: ISitemapEntries };
+  /** product list pages without a search (home, department, chain, brand,
+   *  category), keyed by the query; the oldest are dropped past the cap */
+  private productSlots = new Map<string, ICacheSlot<ILandingProductsPage>>();
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   /** builds the hero once at start, so the first visitor doesn't wait */
   onApplicationBootstrap() {
     void this.hero().catch((e: unknown) => this.logger.warn(`hero warm-up failed: ${String(e)}`));
+    // the home page's All products, which takes seconds to compute
+    void this.cachedProducts({ page: 0, pageSize: LANDING_PRODUCTS_WARM_PAGE_SIZE }).catch((e: unknown) =>
+      this.logger.warn(`products warm-up failed: ${String(e)}`),
+    );
+  }
+
+  /** the public list: pages without a search come from a cache (prices
+   *  change once a day; the query reads every current store price), a
+   *  search always runs */
+  cachedProducts(query: TLandingProductsQuery): Promise<ILandingProductsPage> {
+    if (query.q?.trim()) return this.products(query);
+    const key = JSON.stringify([
+      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.page, query.pageSize,
+    ]);
+    let slot = this.productSlots.get(key);
+    if (!slot) {
+      slot = {};
+      this.productSlots.set(key, slot);
+      if (this.productSlots.size > PRODUCT_CACHE_MAX_ENTRIES) {
+        const oldest = this.productSlots.keys().next().value;
+        if (oldest !== undefined) this.productSlots.delete(oldest);
+      }
+    }
+    return this.cached(slot, () => this.products(query));
   }
 
   async hero(): Promise<ILandingHero> {
