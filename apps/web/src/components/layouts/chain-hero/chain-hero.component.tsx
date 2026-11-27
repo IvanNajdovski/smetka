@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useLocale, useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
+import AutoHeight from 'embla-carousel-auto-height';
 
 import { useLandingHeroChainsQuery, useLandingHeroQuery } from '@/api/queries/landing/landing.queries';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
@@ -48,6 +49,9 @@ export const ChainHero = () => {
         stopOnMouseEnter: true,
         stopOnFocusIn: true,
       }),
+      // the row takes the shown slide's height, not the tallest chain's, so
+      // a short slide leaves no gap above the chain tiles
+      AutoHeight(),
     ],
     [reducedMotion],
   );
@@ -142,7 +146,7 @@ export const ChainHero = () => {
       className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6"
     >
       <div ref={viewportRef} data-carousel className="overflow-hidden">
-        <div className="flex touch-pan-y">
+        <div className="flex touch-pan-y items-start transition-[height] duration-300 motion-reduce:transition-none">
           {slides.map((slide, index) => {
             const isActive = index === selectedIndex;
             return (
