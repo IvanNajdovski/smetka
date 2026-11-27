@@ -33,6 +33,7 @@ import httpx
 
 import db
 from geocode_stores import Nominatim
+from set_store_towns import fill_store_towns
 from store_towns import town_in
 from variant_guard import fold
 
@@ -128,6 +129,7 @@ def run(apply: bool, osm_file: str | None) -> None:
                        locator_only = true""",
                 r | {"chain": chain_id},
             )
+        fill_store_towns(conn, chain_id)
         conn.commit()
     print("applied" if apply else "dry run: nothing written")
 

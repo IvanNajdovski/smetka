@@ -209,7 +209,8 @@ export interface ILandingDepartmentRef {
 }
 
 /** GET /landing/brands: one page of the home brand section (brands with a
- *  logo, most released products first), optionally one department's */
+ *  logo, most released products first), optionally one department's; with
+ *  `q`, every brand with a released product whose name or alias matches */
 export interface ILandingBrandsPage {
   items: ILandingBrandRef[];
   total: number;

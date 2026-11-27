@@ -276,7 +276,8 @@
       "receipt": "Çfarë merrni",
       "total": "Gjithsej",
       "totalValue": "Falas"
-    }
+    },
+    "appBodyPrices": "Çmimet dhe ofertat e të gjithë zinxhirëve në xhepin tuaj, kudo që të blini."
   },
   "Manufacturer": {
     "madeBy": "Prodhuesi",
@@ -342,7 +343,12 @@
     "all": "Të gjitha",
     "showMore": "Shfaq edhe 2 marka",
     "shown": "{shown} nga {total} marka",
-    "emptyDepartment": "Ende nuk ka marka në këtë kategori."
+    "emptyDepartment": "Ende nuk ka marka në këtë kategori.",
+    "brandSearchLabel": "Kërko marka",
+    "brandSearchPlaceholder": "Kërko një markë, p.sh. Витаминка ose vitaminka",
+    "noMatch": "Asnjë markë nuk përputhet me “{q}”.",
+    "chainTitle": "Markat në {chain}",
+    "chainSubtitle": "Markat që shet {chain}, me çmimet e {chain}."
   },
   "Footer": {
     "tagline": "Çmimet e ushqimeve dhe barnave nga të gjithë zinxhirët në Maqedoninë e Veriut, të krahasuara çdo ditë.",
@@ -520,7 +526,7 @@
       {
         "h": "Ndryshime",
         "p": [
-          "Nëse ndryshojmë atë që mbledhim, për shembull kur të vijë aplikacioni për kuponët ose llogaritë, do ta përditësojmë këtë faqe dhe datën para se ndryshimi të hyjë në fuqi."
+          "Nëse ndryshojmë atë që mbledhim, për shembull kur të vijë aplikacioni ose llogaritë, do ta përditësojmë këtë faqe dhe datën para se ndryshimi të hyjë në fuqi."
         ]
       }
     ]

@@ -214,6 +214,14 @@ export const stores = pgTable(
     // only on a Google map); migration 0070
     geocodeSource: varchar('geocode_source', { length: 16 }),
     googlePlaceId: varchar('google_place_id', { length: 128 }),
+    // the town the chain page groups by (a Cyrillic North Macedonian town, null
+    // when unknown): set once by services/ingest's set_store_towns.py or by a
+    // person; the daily store upsert never overwrites it (migration 0079)
+    town: varchar('town', { length: 60 }),
+    // Google Places' businessStatus for the matched place: OPERATIONAL,
+    // CLOSED_TEMPORARILY or CLOSED_PERMANENTLY, with when it was fetched
+    businessStatus: varchar('business_status', { length: 24 }),
+    businessStatusCheckedAt: timestamp('business_status_checked_at', { withTimezone: true }),
     // a branch of a chain priced nationally (dm, Eurofarm): shown on the
     // chain page's map, matched by receipts, never given prices (those stay
     // on the chain's one synthetic store); migration 0071

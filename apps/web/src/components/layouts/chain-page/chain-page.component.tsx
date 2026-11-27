@@ -11,10 +11,12 @@ import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
-import { FilterChip, Skeleton } from '@smetka/ui';
+import { Skeleton } from '@smetka/ui';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { BrandSpotlight } from '@/components/layouts/brand-spotlight/brand-spotlight.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IChainPageProps } from './chain-page.types';
@@ -154,17 +156,20 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
             </div>
 
             <div className="relative min-h-52 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64">
-              {chain.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img src={resolveAssetUrl(chain.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
-                  {chain.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                    <img src={resolveAssetUrl(chain.logoUrl)} alt="" className="max-h-24 max-w-1/2 object-contain opacity-60" />
-                  ) : null}
-                </div>
-              )}
+              {/* the chain's logo on its colour; store photos are no longer shown */}
+              <div
+                aria-hidden
+                className={`absolute inset-0 flex justify-center bg-(--chain)/15 ${data.flyers.length ? 'items-start pt-6' : 'items-center'}`}
+              >
+                {chain.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                  <img
+                    src={resolveAssetUrl(chain.logoUrl)}
+                    alt=""
+                    className={`${data.flyers.length ? 'h-20 w-40 p-3.5' : 'h-28 w-56 p-5'} rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+                  />
+                ) : null}
+              </div>
               {data.flyers.length ? (
                 <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/75 to-transparent pt-12">
                   <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{tc('flyers')}</p>
@@ -191,17 +196,14 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               {t('storesTitle')}
             </h2>
             {data.cities.length > 1 ? (
-              <div role="group" aria-label={t('filterTowns')} className="mb-4 flex flex-wrap gap-2">
-                <FilterChip label={t('all')} checked={!city} onChange={() => setCity(undefined)} />
-                {data.cities.map((c) => (
-                  <FilterChip
-                    key={c.city}
-                    label={`${c.city} · ${c.count}`}
-                    checked={city === c.city}
-                    onChange={(checked) => setCity(checked ? c.city : undefined)}
-                  />
-                ))}
-              </div>
+              <FilterChipRow
+                label={t('filterTowns')}
+                allLabel={t('all')}
+                options={data.cities.map((c) => ({ id: c.city, label: c.city, count: c.count }))}
+                value={city}
+                onChange={setCity}
+                className="mb-4"
+              />
             ) : null}
             <div className="grid gap-4 lg:h-112 lg:grid-cols-[minmax(0,1fr)_20rem]">
               {pinnedCount ? (
@@ -244,6 +246,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
         <h2 className="mt-14 mb-4 text-xl font-semibold tracking-tight">{t('everything', { chain: chain.name })}</h2>
         <CompareProductList chain={chain.slug} label={t('products', { chain: chain.name })} emptyText={t('empty', { chain: chain.name })} />
       </section>
+
+      <BrandSpotlight chain={{ slug: chain.slug, name: chain.name }} />
     </>
   );
 };

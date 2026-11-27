@@ -18,6 +18,7 @@ Run:
 import httpx
 
 import db
+from set_store_towns import fill_store_towns
 from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
@@ -76,6 +77,8 @@ def upsert_stores(conn, chain_id: str, stores: list[dict]) -> int:
             ),
         )
         count += 1
+    # a new store's town for the chain page; never overwrites one (migration 0079)
+    fill_store_towns(conn, chain_id)
     return count
 
 

@@ -343,7 +343,7 @@ describe('sizeLabelOf', () => {
 });
 
 describe('toChainStore', () => {
-  const row = { id: 's1', name: 'КАРПОШ 2', address: 'КАРПОШ 2', city: 'КАРПОШ 2', lat: null, lng: null, geocode_confidence: null };
+  const row = { id: 's1', name: 'КАРПОШ 2', address: 'КАРПОШ 2', town: null, lat: null, lng: null, geocode_confidence: null };
 
   it('drops a label repeated as address and town', () => {
     expect(toChainStore(row)).toEqual({ id: 's1', name: 'КАРПОШ 2', address: undefined, city: undefined, lat: undefined, lng: undefined, approximate: false });
@@ -356,7 +356,7 @@ describe('toChainStore', () => {
   });
 
   it('keeps a real address and town', () => {
-    expect(toChainStore({ ...row, name: 'ВЕРО 3', address: 'Ул. Видое Смилевски Бато бр.7', city: 'Тетово' })).toMatchObject({
+    expect(toChainStore({ ...row, name: 'ВЕРО 3', address: 'Ул. Видое Смилевски Бато бр.7', town: 'Тетово' })).toMatchObject({
       address: 'Ул. Видое Смилевски Бато бр.7',
       city: 'Тетово',
     });

@@ -125,33 +125,28 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
           </div>
         </div>
 
-        {/* no photo and no flyers: an empty box would fill a phone screen, so
-            the panel shows only beside the text on wide screens, with the logo */}
+        {/* the chain's logo on its colour (store photos are no longer shown),
+            the flyers over its lower part; with no flyers an empty-looking
+            box would fill a phone screen, so it shows only on wide screens */}
         <div
           className={`relative min-h-48 overflow-hidden rounded-card border border-line bg-surface sm:min-h-64 ${
-            chain.imageUrl || flyers?.length ? '' : 'hidden lg:block'
+            flyers?.length ? '' : 'hidden lg:block'
           }`}
         >
-          {chain.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-            <img
-              src={resolveAssetUrl(chain.imageUrl)}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-              loading={eager ? 'eager' : 'lazy'}
-            />
-          ) : (
-            <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-(--chain)/15">
-              {chain.logoUrl && !flyers?.length ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img
-                  src={resolveAssetUrl(chain.logoUrl)}
-                  alt=""
-                  className={`h-28 w-56 rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain p-5 shadow-lg shadow-ink/10`}
-                />
-              ) : null}
-            </div>
-          )}
+          <div
+            aria-hidden
+            className={`absolute inset-0 flex justify-center bg-(--chain)/15 ${flyers?.length ? 'items-start pt-6' : 'items-center'}`}
+          >
+            {chain.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+              <img
+                src={resolveAssetUrl(chain.logoUrl)}
+                alt=""
+                loading={eager ? 'eager' : 'lazy'}
+                className={`${flyers?.length ? 'h-20 w-40 p-3.5' : 'h-28 w-56 p-5'} rounded-card ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+              />
+            ) : null}
+          </div>
           {flyers?.length ? (
             <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/70 to-transparent pt-10">
               <p className="px-4 text-xs font-medium tracking-wide text-paper uppercase">{t('flyers')}</p>

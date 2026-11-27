@@ -118,6 +118,16 @@ interface IDealLists {
   departments: IDealDepartment[];
 }
 
+/** keeps a brand's product rows to the ones this chain lists (the chain
+ *  page's brand section); nothing when no chain is given */
+const soldAt = (chain?: string) =>
+  chain
+    ? sql`and exists (select 1 from silver_products_gold_product l
+        join silver_products s on s.id = l.silver_product_id
+        join chains ch on ch.id = s.chain_id and ch.slug = ${chain}
+        where l.gold_product_id = g.id)`
+    : sql``;
+
 @Injectable()
 export class LandingService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LandingService.name);
@@ -751,30 +761,79 @@ export class LandingService implements OnApplicationBootstrap {
    *  filter by. Both lists are cached like the hero. */
   async brandsPage(query: TLandingBrandsQuery): Promise<ILandingBrandsPage> {
     const { page, pageSize } = query;
-    const key = query.departmentId ?? '';
+    if (query.q) {
+      const [found, departments] = await Promise.all([
+        this.searchBrands(query.q, query.departmentId, page, pageSize, query.chain),
+        this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
+      ]);
+      return { ...found, page, pageSize, departments };
+    }
+    const key = `${query.departmentId ?? ''}|${query.chain ?? ''}`;
     let slot = this.brandListSlots.get(key);
     if (!slot) {
       slot = {};
       this.brandListSlots.set(key, slot);
     }
     const [ranked, departments] = await Promise.all([
-      this.cached(slot, () => this.sectionBrands(query.departmentId)),
+      this.cached(slot, () => this.sectionBrands(query.departmentId, query.chain)),
       this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
     ]);
     return { items: ranked.slice(page * pageSize, (page + 1) * pageSize), total: ranked.length, page, pageSize, departments };
   }
 
-  private async sectionBrands(departmentId?: string): Promise<ILandingBrandRef[]> {
+  private async sectionBrands(departmentId?: string, chain?: string): Promise<ILandingBrandRef[]> {
     const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string }>(sql`
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
       from brands b
       join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
       ${departmentId ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
-      where b.logo_url is not null and b.private_label_chain_id is null
+      where b.logo_url is not null and b.private_label_chain_id is null ${soldAt(chain)}
       group by b.id
       order by count(*) desc, b.canonical_name
       limit ${SECTION_BRANDS}`);
     return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
+  }
+
+  /** the brand section's search: every brand with a released product with
+   *  an image (own labels and logo-less brands too), each word of `q` in
+   *  one of its names, aliases or translations, in either script; ranked
+   *  like the section, paged in SQL, not cached */
+  private async searchBrands(
+    q: string,
+    departmentId: string | undefined,
+    page: number,
+    pageSize: number,
+    chain?: string,
+  ): Promise<{ items: ILandingBrandRef[]; total: number }> {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+    const match = sql.join(
+      words.map((word) => {
+        const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+        return sql`and (${sql.join(
+          variants.map(
+            (v) => sql`(b.canonical_name ilike ${v} or b.canonical_name_en ilike ${v}
+              or exists (select 1 from brand_aliases a where a.brand_id = b.id and a.raw_text ilike ${v})
+              or exists (select 1 from brand_translations t where t.brand_id = b.id and t.name ilike ${v}))`,
+          ),
+          sql` or `,
+        )})`;
+      }),
+      sql` `,
+    );
+    const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string | null; total: number }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url, count(*) over ()::int as total
+      from brands b
+      join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      ${departmentId ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
+      where true ${match} ${soldAt(chain)}
+      group by b.id
+      order by count(*) desc, b.canonical_name
+      limit ${pageSize} offset ${page * pageSize}`);
+    const total = rows[0]?.total ?? (page > 0 ? (await this.searchBrands(q, departmentId, 0, 1, chain)).total : 0);
+    return {
+      items: rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url ?? undefined })),
+      total,
+    };
   }
 
   private async sectionDepartments(): Promise<ILandingDepartmentRef[]> {
@@ -1009,8 +1068,10 @@ export class LandingService implements OnApplicationBootstrap {
     const hero = await this.hero();
     const slide = hero.slides.find((s) => s.chain.id === c.id);
     const rows = await this.db.execute<TStoreRow>(sql`
-      select id, name, address, city, lat::text as lat, lng::text as lng, geocode_confidence::text as geocode_confidence
+      select id, name, address, town, lat::text as lat, lng::text as lng, geocode_confidence::text as geocode_confidence
       from stores where chain_id = ${c.id}::uuid and not excluded_from_comparison
+        -- Google says it has closed for good (google_store_locations.py)
+        and coalesce(business_status, '') <> 'CLOSED_PERMANENTLY'
         -- a chain priced nationally (dm, Eurofarm) shows its map-only
         -- branches instead of its one synthetic store
         and (locator_only or not exists (

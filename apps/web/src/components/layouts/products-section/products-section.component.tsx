@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -21,7 +21,13 @@ import { ProductGrid } from '@/components/lists/product-grid/product-grid.compon
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
 import { Skeleton } from '@smetka/ui';
 
-import { ALL_FILTER_ID, PRODUCTS_TABS, ProductsTabEnum } from './products-section.constants';
+import {
+  ALL_FILTER_ID,
+  PRODUCTS_PROMOTIONS_HASH,
+  PRODUCTS_TABS,
+  ProductsTabEnum,
+  SHOW_PROMOTIONS_EVENT,
+} from './products-section.constants';
 
 // the home page's products: two tabs over one grid. "Promotions" is this
 // week's deals, each at the chain where it's cheapest; "All products" is
@@ -34,6 +40,17 @@ export const ProductsSection = () => {
   const [tab, setTab] = useState(ProductsTabEnum.Promotions);
   const [filterId, setFilterId] = useState(ALL_FILTER_ID);
   const [search, setSearch] = useState('');
+
+  // the footer's link (or a shared /#todays-promotions URL): Promotions, all departments
+  useEffect(() => {
+    const showPromotions = () => {
+      setTab(ProductsTabEnum.Promotions);
+      setFilterId(ALL_FILTER_ID);
+    };
+    if (window.location.hash === `#${PRODUCTS_PROMOTIONS_HASH}`) showPromotions();
+    window.addEventListener(SHOW_PROMOTIONS_EVENT, showPromotions);
+    return () => window.removeEventListener(SHOW_PROMOTIONS_EVENT, showPromotions);
+  }, []);
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const { data, isLoading } = useLandingDealsQuery();
 
@@ -62,7 +79,7 @@ export const ProductsSection = () => {
 
   if (isLoading) {
     return (
-      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+      <section id={PRODUCTS_PROMOTIONS_HASH} className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6">
         <Skeleton className="h-8 w-64" />
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
@@ -74,7 +91,11 @@ export const ProductsSection = () => {
   }
 
   return (
-    <section aria-labelledby="products-heading" className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+    <section
+      id={PRODUCTS_PROMOTIONS_HASH}
+      aria-labelledby="products-heading"
+      className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="products-heading" className="text-2xl font-semibold tracking-tight">

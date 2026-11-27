@@ -9,11 +9,15 @@ import { useLandingHeroChainsQuery } from '@/api/queries/landing/landing.queries
 
 import { RequestChainButton } from '@/components/buttons/request-chain-button/request-chain-button.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
+import {
+  PRODUCTS_PROMOTIONS_HASH,
+  SHOW_PROMOTIONS_EVENT,
+} from '@/components/layouts/products-section/products-section.constants';
 
 import { FOOTER_CONTACT_EMAIL, FOOTER_LINK_CLASS } from './site-footer.constants';
 
 // every page's footer: the wordmark and what the site is, the chains (from
-// the hero's quick request, cached), the home page's sections, contact and
+// the hero's quick request, cached), the home page's sections, contact (with the store requests) and
 // where the prices come from; then the year, the no-cookies note and the
 // language switcher
 export const SiteFooter = () => {
@@ -46,10 +50,6 @@ export const SiteFooter = () => {
               </li>
             ))}
           </ul>
-          <div className="mt-5 flex flex-col items-start gap-3">
-            <RequestChainButton />
-            <RequestChainButton owner />
-          </div>
         </nav>
 
         <nav aria-labelledby="footer-explore">
@@ -63,7 +63,11 @@ export const SiteFooter = () => {
               </Link>
             </li>
             <li>
-              <Link href="/#products-heading" className={FOOTER_LINK_CLASS}>
+              <Link
+                href={`/#${PRODUCTS_PROMOTIONS_HASH}`}
+                onClick={() => window.dispatchEvent(new Event(SHOW_PROMOTIONS_EVENT))}
+                className={FOOTER_LINK_CLASS}
+              >
                 {t('products')}
               </Link>
             </li>
@@ -81,6 +85,10 @@ export const SiteFooter = () => {
             <EnvelopeIcon aria-hidden className="size-4" />
             {FOOTER_CONTACT_EMAIL}
           </a>
+          <div className="mt-4 flex flex-col items-start gap-3">
+            <RequestChainButton />
+            <RequestChainButton owner />
+          </div>
           <p className="mt-4 text-xs text-slate">{t('source')}</p>
         </div>
       </div>

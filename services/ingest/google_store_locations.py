@@ -21,6 +21,11 @@ review. Everything else stays as it is and is listed in
 data/logs/google_store_review_<ts>.tsv with its candidates, for a person:
 a wrong pairing would put a store's prices on the wrong shop.
 
+Every matched store also gets Google's businessStatus (OPERATIONAL,
+CLOSED_TEMPORARILY, CLOSED_PERMANENTLY) in stores.business_status with the
+time it was checked, and a town (stores.town) when it has none yet; a
+permanently closed place is matched only when no open one is.
+
 Needs GOOGLE_API_KEY (.env) with Places API (New) allowed. Responses are
 cached in data/cache/google_places/, so a rerun sends nothing new.
 
@@ -45,7 +50,7 @@ import httpx
 from dotenv import load_dotenv
 
 import db
-from store_towns import real_city, town_in
+from store_towns import TOWNS, real_city, town_in
 from geocode_stores import NO_PLACE, STREET_RE, clean_label, clean_street
 from variant_guard import fold
 
@@ -134,14 +139,16 @@ def pick(store: dict, results: list[dict], area_stores: int) -> tuple[dict | Non
     radius_km = RADIUS_M.get(store["conf"], 12000) / 1000 * 2
     cands = []
     for r in results:
-        if r.get("businessStatus") == "CLOSED_PERMANENTLY":
-            continue
         if not pat.search(fold(r.get("displayName", {}).get("text", ""))):
             continue
         loc = (r["location"]["latitude"], r["location"]["longitude"])
         if here and km(here, loc) > radius_km:
             continue
         cands.append(r)
+    # a permanently closed place counts only when no open one does: then the
+    # store itself has closed, and its status says so
+    open_cands = [r for r in cands if r.get("businessStatus") != "CLOSED_PERMANENTLY"]
+    cands = open_cands or cands
     if not cands:
         return None, 0, "none", []
     m = re.search(NUMBERED.get(store["chain"], r"$^"), fold(store["name"]))
@@ -244,7 +251,7 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
         if hit:
             entry |= {"place_id": hit["id"], "g_name": hit["displayName"]["text"], "g_address": hit.get("formattedAddress"),
                       "g_lat": hit["location"]["latitude"], "g_lng": hit["location"]["longitude"], "g_conf": conf,
-                      "g_town": town_in(hit.get("formattedAddress"))}
+                      "g_town": town_in(hit.get("formattedAddress")), "g_status": hit.get("businessStatus")}
         else:
             entry["candidates"] = [f'{c["displayName"]["text"]} | {c.get("formattedAddress")}' for c in cands[:5]]
         out.append(entry)
@@ -261,8 +268,8 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
             for e in es:
                 e["rule"] = "shared_place"
                 e["candidates"] = [f'{e.pop("g_name")} | {e.pop("g_address")}']
-                for k in ("place_id", "g_lat", "g_lng", "g_conf", "g_town"):
-                    e.pop(k)
+                for k in ("place_id", "g_lat", "g_lng", "g_conf", "g_town", "g_status"):
+                    e.pop(k, None)
     matched = [e for e in out if e.get("place_id")]
     review = [e for e in out if not e.get("place_id")]
 
@@ -275,6 +282,14 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
             )
             if e.get("g_town") and not real_city(e["city"], e["name"], e["address"]):
                 conn.execute("update stores set city = %s where id = %s", (e["g_town"], e["id"]))
+            # open/closed as Google has it, and a town only where none is set
+            # (set_store_towns.py's rules or a person come first; migration 0079)
+            conn.execute(
+                "update stores set business_status = %s, business_status_checked_at = now() where id = %s",
+                (e.get("g_status"), e["id"]),
+            )
+            if e.get("g_town") in TOWNS:
+                conn.execute("update stores set town = %s where id = %s and town is null", (e["g_town"], e["id"]))
         conn.commit()
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     LOG_DIR.mkdir(parents=True, exist_ok=True)

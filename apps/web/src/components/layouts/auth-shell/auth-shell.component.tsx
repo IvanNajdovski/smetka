@@ -13,11 +13,16 @@ export const AuthShell = ({ eyebrow, title, subtitle, children, footer }: IAuthS
 
         <div className="relative hidden flex-col gap-4 lg:flex">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper/50">
-            Know what you actually spend
+            {/* next phase (receipt scanning): Know what you actually spend */}
+            Know what your groceries actually cost
           </p>
+          {/* next phase (receipt scanning): put this pitch back
           <p className="max-w-sm text-2xl leading-snug">
             Photograph a receipt. See your real spending, your personal
             inflation rate, and promotions on what you actually buy.
+          </p> */}
+          <p className="max-w-sm text-2xl leading-snug">
+            Every chain&apos;s prices and promotions, side by side.
           </p>
         </div>
 

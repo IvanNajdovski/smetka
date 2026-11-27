@@ -369,7 +369,9 @@ export type TStoreRow = {
   id: string;
   name: string;
   address: string | null;
-  city: string | null;
+  /** stores.town: the town set once by services/ingest's set_store_towns.py
+   *  (or a person), never the chain's raw city column (migration 0079) */
+  town: string | null;
   lat: string | null;
   lng: string | null;
   geocode_confidence: string | null;
@@ -384,7 +386,7 @@ export const toChainStore = (r: TStoreRow): IChainStore => {
     name: r.name,
     // the label chains repeat in every column isn't an address
     address: r.address && r.address !== r.name ? r.address : undefined,
-    city: r.city && r.city !== r.name && r.city !== r.address ? r.city : undefined,
+    city: r.town ?? undefined,
     lat: hasPoint ? Number(r.lat) : undefined,
     lng: hasPoint ? Number(r.lng) : undefined,
     approximate: hasPoint && r.geocode_confidence !== null && Number(r.geocode_confidence) < EXACT_GEOCODE_CONFIDENCE,

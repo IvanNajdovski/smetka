@@ -300,6 +300,19 @@ live before assuming it matches anything here.
   the label again, or Kipper's Latin "Strumicë"; `store_towns.real_city()`)
   get one from the label ("95 Кавадарци 2") or a reverse lookup of the pin
   (`store_towns.town_in()`, Cyrillic). The geocoders fill it on a hit too.
+- `stores.town` (migration 0079) is what the web chain page groups by: one
+  of `store_towns.TOWNS` or null, never the chain's raw `city`. Skopje
+  municipalities and suburbs are Скопје, villages their town
+  (`TOWN_ALIASES`), Kipper's "Скопје - Чаир" the part before the dash.
+  `set_store_towns.py` (dry run, `--apply`) fills only empty ones; the store
+  upserts call it per chain, so new stores get one, and nothing overwrites a
+  set town (fix a wrong one by hand). `google_store_locations.py --apply`
+  also stamps `business_status` (Google's OPERATIONAL / CLOSED_*) and fills
+  an empty town; the chain page hides CLOSED_PERMANENTLY stores.
+- A geocoder can match a street named after a town ("ул. Битола",
+  "Дебар Маало") or a same-name village elsewhere (Kipper "Гостивар -
+  Градец" landed at Градец by Kriva Palanka): check pins far from their
+  `town` after a geocoding run.
 - `google_store_locations.py` (dry run, `--apply`, `--chain`): run only
   when asked, never scheduled. Its pins (`geocode_source = 'google'`) stay,
   public site included (user decision 2026-11-25; Google's terms allow
