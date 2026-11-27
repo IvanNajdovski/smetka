@@ -22,7 +22,8 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_S
     NEXT_PUBLIC_UMAMI_WEBSITE_ID=$NEXT_PUBLIC_UMAMI_WEBSITE_ID NEXT_PUBLIC_UMAMI_DOMAINS=$NEXT_PUBLIC_UMAMI_DOMAINS \
     API_INTERNAL_URL=$API_INTERNAL_URL NEXT_STANDALONE=1 NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @smetka/shared-types --filter @smetka/validation --filter @smetka/api-client build \
- && pnpm --filter web build
+ && pnpm --filter web build \
+ && mkdir -p apps/web/public  # empty, so not in git; the copy below needs it
 
 FROM node:22.17.1-bookworm-slim
 WORKDIR /app
