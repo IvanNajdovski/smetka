@@ -63,4 +63,17 @@ describe('image storage', () => {
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/></svg>',
     );
   });
+
+  it('keeps gradient stop colours (Teo gold logo, 2026-11-26)', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><defs><linearGradient id="g">' +
+        '<stop offset="0" stop-color="#b5734c" stop-opacity=".9"></stop></linearGradient></defs>' +
+        '<rect width="1" height="1" fill="url(#g)" onclick="x()"></rect></svg>',
+    );
+    const stored = await saveSanitizedSvg(svg, dir, 'b2-logo');
+    const text = await readFile(join(dir, stored.filename), 'utf8');
+    expect(text).toContain('stop-color="#b5734c"');
+    expect(text).toContain('stop-opacity=".9"');
+    expect(text).not.toContain('onclick');
+  });
 });

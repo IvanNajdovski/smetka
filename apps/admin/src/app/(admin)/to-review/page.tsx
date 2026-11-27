@@ -8,6 +8,7 @@ import {
   useCategoryConflictsQuery,
   useEnglishNameReviewsQuery,
   useHeldGoldQuery,
+  useBrandImageSuggestionsQuery,
   useImageSuggestionsQuery,
   useListingChecksQuery,
   useCopyrightImagesQuery,
@@ -16,6 +17,7 @@ import {
   useReviewQueueCountsQuery,
   useSilverReviewSampleQuery,
   useSizeReviewsQuery,
+  useDuplicatesQuery,
 } from '@/api/queries/admin/admin.queries';
 import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
@@ -27,6 +29,7 @@ import {
 } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { BrandImageSuggestionCard } from '@/components/cards/brand-image-suggestion-card/brand-image-suggestion-card.component';
 import { CategoryConflictCard } from '@/components/cards/category-conflict-card/category-conflict-card.component';
 import { HeldGoldCard } from '@/components/cards/held-gold-card/held-gold-card.component';
 import { CopyrightImageCard } from '@/components/cards/copyright-image-card/copyright-image-card.component';
@@ -34,6 +37,7 @@ import { ImageSuggestionCard } from '@/components/cards/image-suggestion-card/im
 import { ListingCheckCard } from '@/components/cards/listing-check-card/listing-check-card.component';
 import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
 import { ProductNameCard } from '@/components/cards/product-name-card/product-name-card.component';
+import { DuplicatePairCard } from '@/components/cards/duplicate-pair-card/duplicate-pair-card.component';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
 import { FilterChip, Skeleton } from '@smetka/ui';
@@ -86,8 +90,10 @@ const ToReviewContent = () => {
   const { data: categories } = useCatalogCategoriesQuery();
   const { data: chains } = useChainsQuery();
   const listingsQuery = useListingChecksQuery(pageOf('listings'), QUEUE_PAGE_SIZE, filtersOf('listings'), tab === 'listings');
+  const duplicatesQuery = useDuplicatesQuery(pageOf('duplicates'), QUEUE_PAGE_SIZE, filtersOf('duplicates'), tab === 'duplicates');
   const heldGoldQuery = useHeldGoldQuery(pageOf('heldGold'), QUEUE_PAGE_SIZE, filtersOf('heldGold'), tab === 'heldGold');
   const imagesQuery = useImageSuggestionsQuery(pageOf('images'), QUEUE_PAGE_SIZE);
+  const brandImagesQuery = useBrandImageSuggestionsQuery(pageOf('brandImages'), QUEUE_PAGE_SIZE, tab === 'brandImages');
   const missingImagesQuery = useMissingImagesQuery(
     pageOf('missingImages'),
     QUEUE_PAGE_SIZE,
@@ -107,15 +113,30 @@ const ToReviewContent = () => {
     filtersOf('brands'),
     tab === 'brands',
   );
+  const brandDoubtsQuery = useSilverReviewSampleQuery(
+    SilverReviewModeEnum.BrandDoubt,
+    pageOf('brandDoubts'),
+    QUEUE_PAGE_SIZE,
+    filtersOf('brandDoubts'),
+    tab === 'brandDoubts',
+  );
 
   const listings = useMemo(
     () => (listingsQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [listingsQuery.data, done],
   );
+  const duplicates = useMemo(
+    () => (duplicatesQuery.data?.items ?? []).filter((c) => !done.has(c.id)),
+    [duplicatesQuery.data, done],
+  );
   const heldGold = heldGoldQuery.data?.items ?? [];
   const imageGroups = useMemo(
     () => (imagesQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [imagesQuery.data, done],
+  );
+  const brandImageGroups = useMemo(
+    () => (brandImagesQuery.data?.items ?? []).filter((g) => !done.has(g.brandId)),
+    [brandImagesQuery.data, done],
   );
   // cards stay after an upload: a product can take several photos
   const missingGroups = missingImagesQuery.data?.items ?? [];
@@ -137,10 +158,15 @@ const ToReviewContent = () => {
   );
   const names = useMemo(() => (namesQuery.data?.items ?? []).filter((n) => !done.has(n.id)), [namesQuery.data, done]);
   const brandRows = useMemo(() => (brandsQuery.data?.items ?? []).filter((s) => !done.has(s.id)), [brandsQuery.data, done]);
+  const brandDoubtRows = useMemo(
+    () => (brandDoubtsQuery.data?.items ?? []).filter((s) => !done.has(s.id)),
+    [brandDoubtsQuery.data, done],
+  );
   const isNewTab = NEW_TABS.some((t) => t.tab === tab);
   const queueTab = (isNewTab ? 'listings' : tab) as TQueueTab;
   const activeQuery = {
     listings: listingsQuery,
+    duplicates: duplicatesQuery,
     heldGold: heldGoldQuery,
     images: imagesQuery,
     missingImages: missingImagesQuery,
@@ -150,11 +176,14 @@ const ToReviewContent = () => {
     names: productNamesQuery,
     englishNames: namesQuery,
     brands: brandsQuery,
+    brandDoubts: brandDoubtsQuery,
+    brandImages: brandImagesQuery,
   }[queueTab];
   const activeHint = [...QUEUE_TABS, ...NEW_TABS].find((t) => t.tab === tab)?.hint;
   const tabLabel = (t: TReviewTab) => [...QUEUE_TABS, ...NEW_TABS].find((q) => q.tab === t)?.label ?? t;
   const activeCount = {
     listings: listings.length,
+    duplicates: duplicates.length,
     heldGold: heldGold.length,
     images: imageGroups.length,
     missingImages: missingGroups.length,
@@ -164,6 +193,8 @@ const ToReviewContent = () => {
     names: productNames.length,
     englishNames: names.length,
     brands: brandRows.length,
+    brandDoubts: brandDoubtRows.length,
+    brandImages: brandImageGroups.length,
   }[queueTab];
 
   const activeTotal = activeQuery.data?.total;
@@ -331,10 +362,22 @@ const ToReviewContent = () => {
             <CopyrightImageCard key={g.goldProductId} item={g} onResolved={settle} />
           ))}
         </div>
+      ) : tab === 'brandImages' ? (
+        <div className="space-y-4">
+          {brandImageGroups.map((g) => (
+            <BrandImageSuggestionCard key={g.brandId} item={g} onResolved={settle} />
+          ))}
+        </div>
       ) : tab === 'categories' ? (
         <div className="space-y-4">
           {conflicts.map((c) => (
             <CategoryConflictCard key={c.goldProductId} conflict={c} categories={categories ?? []} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'duplicates' ? (
+        <div className="space-y-4">
+          {duplicates.map((c) => (
+            <DuplicatePairCard key={c.id} candidate={c} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'sizes' ? (
@@ -353,6 +396,12 @@ const ToReviewContent = () => {
         <div className="grid gap-3 md:grid-cols-2">
           {names.map((n) => (
             <EnglishNameCard key={n.id} item={n} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'brandDoubts' ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {brandDoubtRows.map((s) => (
+            <SilverReviewCard key={s.id} product={s} categories={categories ?? []} onReviewed={settle} />
           ))}
         </div>
       ) : (

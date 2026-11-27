@@ -1,5 +1,7 @@
 import type {
   IPage,
+  IReportPage,
+  ReportStatusEnum,
   IBrandPage,
   IChainPage,
   ISitemapEntries,
@@ -34,6 +36,8 @@ import type {
   IHeldGold,
   IGoldImageSuggestionGroup,
   IImageSuggestionDecision,
+  IBrandImageSuggestionGroup,
+  IBrandImageSuggestionDecision,
   IListingCheckGroup,
   ILandingDeals,
   ILandingDealsPage,
@@ -73,6 +77,7 @@ import type {
   TResolveProductNameInput,
   TResolveSizeReviewInput,
   TDecideImageSuggestionInput,
+  TDecideBrandImageSuggestionInput,
   TMissingImagesQueryInput,
   TReviewQueueQueryInput,
   TResolveListingCheckInput,
@@ -93,6 +98,10 @@ import type {
   TUpdateAdminGoldInput,
   TUpdateAdminSilverInput,
   TPipelineRunsQueryInput,
+  TCreateBrandReportInput,
+  TCreateChainRequestInput,
+  TCreateProductReportInput,
+  TListReportsQueryInput,
 } from '@smetka/validation';
 
 export interface IApiClientOptions {
@@ -234,6 +243,34 @@ export class ApiClient {
   }
 
   /** the user's followed products, priced like the compare list, one page */
+  /** "Report a problem" on a product page (public, no account) */
+  reportProduct(input: TCreateProductReportInput): Promise<{ id: string }> {
+    return this.post('/reports/products', input);
+  }
+
+  /** "Store missing? Request it": from a shopper or the owner (public, no account) */
+  requestChain(input: TCreateChainRequestInput): Promise<{ id: string }> {
+    return this.post('/reports/chains', input);
+  }
+
+  /** "Report a problem" on a brand page (public, no account) */
+  reportBrand(input: TCreateBrandReportInput): Promise<{ id: string }> {
+    return this.post('/reports/brands', input);
+  }
+
+  /** the admin's Reports page, newest first */
+  listReports(query: TListReportsQueryInput = {}): Promise<IReportPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== '') params.set(key, String(value));
+    }
+    return this.get(`/admin/reports?${params.toString()}`);
+  }
+
+  setReportStatus(id: string, status: ReportStatusEnum): Promise<{ id: string; status: ReportStatusEnum }> {
+    return this.patch(`/admin/reports/${id}`, { status });
+  }
+
   getWatchlistProducts(query: Partial<TLandingProductsQuery> = {}): Promise<ILandingProductsPage> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -313,6 +350,15 @@ export class ApiClient {
   listMergeCandidates(status?: MergeCandidateStatusEnum): Promise<IMergeCandidateWithMembers[]> {
     const query = status ? `?status=${status}` : '';
     return this.get(`/admin/merge-candidates${query}`);
+  }
+
+  /** To review -> Duplicates, surest first */
+  listPendingMergeCandidates(limit?: number, offset?: number, search?: string, chain?: string): Promise<IPage<IMergeCandidateWithMembers>> {
+    const extra = new URLSearchParams();
+    if (search) extra.set('search', search);
+    if (chain) extra.set('chain', chain);
+    const rest = extra.toString();
+    return this.get(`/admin/merge-candidates/pending?${this.page(limit, offset)}${rest ? `&${rest}` : ''}`);
   }
 
   approveMergeCandidate(
@@ -715,6 +761,14 @@ export class ApiClient {
 
   decideImageSuggestion(id: string, body: TDecideImageSuggestionInput): Promise<IImageSuggestionDecision> {
     return this.post(`/admin/catalog/image-suggestions/${id}`, body);
+  }
+
+  listBrandImageSuggestions(limit?: number, offset?: number): Promise<IPage<IBrandImageSuggestionGroup>> {
+    return this.get(`/admin/catalog/brand-image-suggestions?${this.page(limit, offset)}`);
+  }
+
+  decideBrandImageSuggestion(id: string, body: TDecideBrandImageSuggestionInput): Promise<IBrandImageSuggestionDecision> {
+    return this.post(`/admin/catalog/brand-image-suggestions/${id}`, body);
   }
 
   createBrand(body: TCreateBrandInput): Promise<IBrand> {

@@ -33,8 +33,45 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `description`/`descriptionMk`/`descriptionSq`) from the `*_translations`
   tables; pick with `useLocalName()` / `localName()`: mk → mk, en → en ‖
   mk, sq → sq ‖ en ‖ mk. Product names have no sq yet (en is the fallback).
-- **Formatting by hand**: `formatDenars(value, locale)` and `formatDay()`
-  (no Intl, so server and browser agree).
+- **Formatting by hand**: `formatDenars(value, locale)`, `formatDay()` and
+  `formatSize(size, locale)` (units per language: 500 г / 500 g, 2 ком /
+  2 pcs / 2 copë; the API's `sizeLabel` is English, a fallback only). No
+  Intl, so server and browser agree.
+- **Search is debounced**: every product search box (home products,
+  chain and My products lists, brand rows) binds the input directly but
+  queries with `useDebounce(search.trim(), SEARCH_DEBOUNCE_MS)` (500 ms) and
+  only from `MIN_SEARCH_LENGTH` (2) characters, both in
+  `compare-product-list.constants.ts`. A new search box reuses them; never
+  query per keystroke. The analytics `search` event fires once per settled
+  term, after the debounced query has loaded.
+- **Analytics (Umami on the NAS)**: `providers/analytics-script` loads it
+  only when `NEXT_PUBLIC_UMAMI_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are
+  set (baked in at build; `NEXT_PUBLIC_UMAMI_DOMAINS=smetka.mk` in
+  production). Query strings and hashes are excluded; login, sign-up and My
+  products page views are dropped (`UNTRACKED_PATHS`). Events are named in
+  `AnalyticsEventEnum` (`analytics.constants.ts`) and sent with
+  `AnalyticsServices.track()` (a no-op without Umami), or with Umami's
+  `data-umami-event` attributes on plain external `<a>` links. Searches go
+  through `useTrackSearch` (where + result count). Never send typed text,
+  contacts, emails or ids of people; a new event is added to the enum and
+  to the privacy text if it records anything new.
+- **Privacy policy and terms**: `/privacy` and `/terms` (`layouts/legal-page`),
+  texts in the `Privacy` / `Terms` namespaces as section arrays (`t.raw`;
+  `{operator}` and `{email}` are filled in, a "- " paragraph is a list
+  item). The operator, contact email and "last updated" date are
+  `SITE_OPERATOR`, `SITE_CONTACT_EMAIL` and `LEGAL_UPDATED` in
+  `site.constants.ts`. Linked from the footer, the sitemap and the owner
+  contact field. Keep them true: anything new that collects data, sets a
+  cookie or sends visitors' data to another service (Umami, accounts, the
+  receipt app) updates the privacy text and `LEGAL_UPDATED` in the same
+  change. The privacy text promises server logs kept at most 30 days and
+  owner contacts at most 12 months after a request is closed.
+- **Phones and tablets**: no page may scroll sideways at 360 px. Every link
+  or button is at least 24 px tall to tap: pad small text links and cancel
+  the padding with a negative margin (`py-1 -my-1`) so the look stays.
+  Inside cards, lay out by the card's width (`@container`, as the product
+  card's price rows do), not the screen's. The home chain hero hides its
+  photo panel below `lg` when the chain has no photo or flyers.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
   mk URL with its en/sq alternates. Page titles and descriptions are still
@@ -56,25 +93,27 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   out), `my-products` (`/my-products`: the followed products
   on the compare list with `followed`, from `GET /watchlist/products`; logged
   out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`).
-- **Home page**: `chain-hero` (Embla, one slide per chain, loaded in two
+- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the store photo with flyers beside it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
   each highlight row is its own Embla row of `product-card`s, with "View
   all" under the claim; under them the chain's own brands on an `inline`
-  `brand-ribbon`), `layouts/brands-section` at the bottom (all brands, top 30
-  by products, on the tilted `band` ribbon)
-  and, between them, `layouts/products-section` (two tabs, Promotions and
+  `brand-ribbon`), then `layouts/products-section` (two tabs, Promotions and
   All products, over one `lists/product-grid`: the department chips and
   the name search stay when switching, only the visible tab's list is
   fetched; Promotions from `GET /landing/deals/page`, All from
   `GET /landing/products`, both with `q`) and `layouts/brand-spotlight`
   (the top brands from `GET /landing/brands`, two at a time with "Show 2
-  more brands", department chips on top filtering both the brands and
-  their products; each brand is a `layouts/brand-spotlight-item`:
+  more brands", department chips on top choosing which brands show
+  (each brand's row still shows all its products, that department's first) (every chip row is `navigation/filter-chip-row`); each
+  brand is a `layouts/brand-spotlight-item`:
   `cards/brand-summary-card` left, `lists/brand-product-row` right: search,
-  the brand's categories (in the picked department) on one scrolling chip
+  the brand's categories on one scrolling chip
   row, its products on `highlight-product-list` with every chain's price,
-  the next page loading at the row's end). Nested carousels pass
+  the next page loading at the row's end; under the brands and "Show more", all brands, top 30 by products, on the tilted `band` ribbon, from `GET /landing/hero/chains`), then
+  `layouts/home-about` and `layouts/app-teaser`. Every page ends with
+  `layouts/site-footer` (chains from `GET /landing/hero/chains`, home
+  sections, contact, language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
@@ -112,8 +151,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/products/[id]` (`layouts/product-page`: the full-size `image-gallery`
   left and the facts right: brand, name, size, best price,
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
-  the Open Food Facts credit when the API sends `dataCredit`; then the brand
-  and maker; then every chain's price, cheapest first; an `unconfirmed`
+  the Open Food Facts credit when the API sends `dataCredit`, all hidden
+  while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
+  release 1; under the best price, every chain's price, cheapest first
+  (the cheapest a tinted, teal-bordered card, the others with "+N den"
+  against it); then the brand and maker; an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
   "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
   `secondClass` offer is treated the same way with a "2nd class" chip, and
@@ -122,6 +164,19 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   name open the product page and its brand line the brand page; the
   ribbons' logos link to brand pages. Diet badges show only known facts: an
   unknown flag shows nothing, never "no".
+- **Report a problem**: `buttons/report-problem-button` (under the product
+  page's prices, "Spotted something wrong?", and beside the brand header's
+  buttons) opens `modals/report-problem-modal`: reason chips (one or more),
+  a chain select when "Wrong price" or "Not sold at a chain shown" is
+  ticked, an optional note, a hidden `website` field for bots; posts
+  `POST /reports/products|brands`; a 429 says to wait. Texts in the
+  `ReportProblem` namespace.
+- **Store missing? Request it**: `buttons/request-chain-button` (under the
+  home page's chain tiles in `chain-hero`, and in the footer; `owner`
+  makes it "Own a store or chain? Get listed") opens
+  `modals/request-chain-modal`: shopper / owner chips, name (required),
+  for an owner a contact (required) and store count, store kind chips,
+  town, a note; posts `POST /reports/chains`. Texts in `RequestChain`.
 - **Search engines**: the chain, brand and product pages are server-rendered
   the chain page's way (`serverApiClient`, `cache()`d loader shared by
   `generateMetadata` and the page, `initialData`, `revalidate = 3600`, 404
@@ -164,5 +219,6 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - Typecheck with `pnpm --filter web build`: `LayoutProps` and route types are
   generated during the build, so a bare `tsc` fails.
 - Theme: `context/theme` + the header toggle (`.claude/rules/theming.md`).
-  No modal registry yet; see the rules files before adding
-  either.
+  Modals open through the registry (ui-components.md): `context/modal`
+  (`useModal().openModal(ModalTypeEnum.X, config)`), rendered lazily by
+  `modals/modal-renderer`, mounted in `providers`.

@@ -31,6 +31,7 @@ import {
   CHAIN_BRANDS,
   HERO_BRANDS,
   SECTION_BRANDS,
+  BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
@@ -56,6 +57,7 @@ import {
   storeCities,
   toChainStore,
   toOffer,
+  heroSlideOrder,
 } from './landing.helpers.js';
 
 const SECOND_CLASS = sql.raw(SECOND_CLASS_OFFER_SQL);
@@ -137,7 +139,8 @@ export class LandingService implements OnApplicationBootstrap {
   }
 
   async hero(): Promise<ILandingHero> {
-    return this.cached(this.heroSlot, () => this.buildHero());
+    const hero = await this.cached(this.heroSlot, () => this.buildHero());
+    return { ...hero, slides: heroSlideOrder(hero.slides) };
   }
 
   /** the hero's quick part: tabs, logos, flyers and the all-brands ribbon */
@@ -145,7 +148,7 @@ export class LandingService implements OnApplicationBootstrap {
     return this.cached(this.heroChainsSlot, async () => {
       const [base, brands] = await Promise.all([this.heroBase(), this.ribbonBrands()]);
       return { day: base.day, slides: base.slides, brands };
-    });
+    }).then((chains) => ({ ...chains, slides: heroSlideOrder(chains.slides) }));
   }
 
   private cached<T>(slot: ICacheSlot<T>, build: () => Promise<T>): Promise<T> {
@@ -242,9 +245,11 @@ export class LandingService implements OnApplicationBootstrap {
     if (!day) return { day, department, chain, items: [], total: 0, page, pageSize };
 
     const own = chain ? sql`${chain.id}::uuid` : sql`null::uuid`;
-    const order = chain
+    const baseOrder = chain
       ? sql`grp, case when grp = 0 then -n end, sort_key, n desc, name, gid`
       : sql`best_cut is null, n desc, best_cut desc nulls last, name, gid`;
+    // preferDepartmentId: that department's products first, nothing dropped
+    const order = query.preferDepartmentId ? sql`preferred desc, ${baseOrder}` : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -310,6 +315,12 @@ export class LandingService implements OnApplicationBootstrap {
         ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
       ranked as (
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+               ${
+                 query.preferDepartmentId
+                   ? sql`coalesce((select coalesce(c.parent_id, c.id) = ${query.preferDepartmentId}::uuid
+                                   from categories c where c.id = g.category_id), false)`
+                   : sql`false`
+               } as preferred,
                case when own_regular > own_price
                          and 100 * (1 - own_price / own_regular)
                              between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max} then 0
@@ -583,11 +594,16 @@ export class LandingService implements OnApplicationBootstrap {
         logo_url: string | null;
         image_url: string | null;
         website_url: string | null;
+        hero_position: number | null;
+        brand_color: string | null;
+        store_count: number;
       }>(sql`
-        select id, slug, name, logo_url, image_url, website_url
-        from chains where enabled`);
+        select c.id, c.slug, c.name, c.logo_url, c.image_url, c.website_url, c.hero_position, c.brand_color,
+               (select count(*)::int from stores s where s.chain_id = c.id
+                  and not s.excluded_from_comparison and not s.locator_only) as store_count
+        from chains c where c.enabled`);
       const heroIds = new Set(
-        chains.filter((c) => (HERO_CHAIN_SLUGS as readonly string[]).includes(c.slug)).map((c) => c.id),
+        chains.filter((c) => c.hero_position || (HERO_CHAIN_SLUGS as readonly string[]).includes(c.slug)).map((c) => c.id),
       );
       const [dayRow] = await this.db.execute<{ day: string | null }>(
         sql`select max(day)::text as day from chain_department_stats`,
@@ -630,13 +646,15 @@ export class LandingService implements OnApplicationBootstrap {
         });
       }
 
-      const heroOrder = (slug: string) => {
-        const i = (HERO_CHAIN_SLUGS as readonly string[]).indexOf(slug);
+      // paid places 1-3 first, then the built-in order
+      const heroOrder = (c: { slug: string; hero_position: number | null }) => {
+        if (c.hero_position) return c.hero_position - 4;
+        const i = (HERO_CHAIN_SLUGS as readonly string[]).indexOf(c.slug);
         return i === -1 ? HERO_CHAIN_SLUGS.length : i;
       };
       const slides = [...chains]
-        .filter((c) => heroIds.has(c.id) || size.get(c.id) || flyersByChain.has(c.id))
-        .sort((a, b) => heroOrder(a.slug) - heroOrder(b.slug) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0))
+        .filter((c) => c.hero_position || heroIds.has(c.id) || size.get(c.id) || flyersByChain.has(c.id))
+        .sort((a, b) => heroOrder(a) - heroOrder(b) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0))
         .map((c) => ({
           chain: {
             id: c.id,
@@ -645,6 +663,10 @@ export class LandingService implements OnApplicationBootstrap {
             logoUrl: c.logo_url ?? undefined,
             imageUrl: c.image_url ?? undefined,
             websiteUrl: c.website_url ?? undefined,
+            brandColor: c.brand_color ?? undefined,
+            heroPosition: c.hero_position ?? undefined,
+            storeCount: c.store_count || undefined,
+            productCount: size.get(c.id) || undefined,
           },
           flyers: flyersByChain.get(c.id) ?? [],
         }));
@@ -980,7 +1002,9 @@ export class LandingService implements OnApplicationBootstrap {
       logo_url: string | null;
       image_url: string | null;
       website_url: string | null;
-    }>(sql`select id, slug, name, logo_url, image_url, website_url from chains where slug = ${slug} and enabled`);
+      logo_on_dark: boolean;
+      brand_color: string | null;
+    }>(sql`select id, slug, name, logo_url, image_url, website_url, logo_on_dark, brand_color from chains where slug = ${slug} and enabled`);
     if (!c) throw new NotFoundException('Chain not found');
     const hero = await this.hero();
     const slide = hero.slides.find((s) => s.chain.id === c.id);
@@ -999,8 +1023,12 @@ export class LandingService implements OnApplicationBootstrap {
         slug: c.slug,
         name: c.name,
         logoUrl: c.logo_url ?? undefined,
+        logoOnDark: c.logo_on_dark || undefined,
         imageUrl: c.image_url ?? undefined,
         websiteUrl: c.website_url ?? undefined,
+        brandColor: c.brand_color ?? undefined,
+        // the products it listed on the stats day, for the page's header
+        productCount: slide?.chain.productCount,
       },
       day: hero.day,
       highlights: slide?.highlights ?? [],
@@ -1048,8 +1076,29 @@ export class LandingService implements OnApplicationBootstrap {
       group by b.id
       order by b.logo_url is null, sum(least(t.n, o.n)) desc, b.canonical_name
       limit 30`);
+    // the header's showcase: its most widely sold products, one per
+    // subcategory first so the row shows the range; and how many chains sell it
+    const showcase = await this.db.execute<{ id: string; name: string; name_en: string | null; image_url: string }>(sql`
+      with p as (
+        select g.id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url, g.category_id,
+               (select count(distinct s.chain_id) from silver_products_gold_product l
+                join silver_products s on s.id = l.silver_product_id where l.gold_product_id = g.id) as ch
+        from gold_products g
+        where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null)
+      select id, name, name_en, image_url from (
+        select p.*, row_number() over (partition by category_id order by ch desc, name) as rn from p) x
+      order by rn, ch desc, name
+      limit ${BRAND_SHOWCASE_SIZE}`);
+    const [chains] = await this.db.execute<{ n: number }>(sql`
+      select count(distinct s.chain_id)::int as n
+      from gold_products g
+      join silver_products_gold_product l on l.gold_product_id = g.id
+      join silver_products s on s.id = l.silver_product_id
+      where g.brand_id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
     const value: IBrandPage = {
       brand,
+      chainCount: Number(chains?.n ?? 0),
+      showcase: showcase.map((g) => ({ id: g.id, name: g.name, nameEn: g.name_en ?? undefined, imageUrl: g.image_url })),
       categories: categories.map((c) => ({
         id: c.id,
         name: c.name,
@@ -1137,6 +1186,10 @@ export class LandingService implements OnApplicationBootstrap {
       nameEn: g.name_en ?? undefined,
       imageUrls: images.get(id)?.length ? images.get(id)! : [g.image_url],
       sizeLabel: sizeLabelOf(g.size_value === null ? null : Number(g.size_value), g.size_unit, g.package_size),
+      size:
+        g.size_value !== null && g.size_unit && Number(g.size_value) > 0
+          ? { value: Number(g.size_value), unit: g.size_unit, packageSize: g.package_size }
+          : undefined,
       category: g.cat_id ? { id: g.cat_id, name: g.cat_name!, nameEn: g.cat_name_en ?? undefined, nameSq: g.cat_name_sq ?? undefined } : undefined,
       department: g.dep_id ? { id: g.dep_id, name: g.dep_name!, nameEn: g.dep_name_en ?? undefined, nameSq: g.dep_name_sq ?? undefined } : undefined,
       brand,

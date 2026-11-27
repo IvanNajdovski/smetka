@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { GoldAdminFilterEnum, GoldStatusEnum } from '@smetka/shared-types';
 
-import { useMergeProductsMutation } from '@/api/queries/admin/admin.queries';
+import { useMergeProductsMutation, useReviewQueueCountsQuery } from '@/api/queries/admin/admin.queries';
 import { useGoldPageQuery } from '@/api/queries/admin/admin-data.queries';
 import { GoldRowImages } from '@/components/lists/gold-row-images/gold-row-images.component';
 import { MergeBar } from '@/components/layouts/merge-bar/merge-bar.component';
@@ -62,6 +62,8 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
     );
   };
 
+  const { data: counts } = useReviewQueueCountsQuery();
+
   return (
     <>
     <AdminDataList
@@ -71,6 +73,16 @@ export const GoldAdminList = ({ fixedFilter, title, description }: IAdminListVie
         "The products shoppers see, each made of chain listings. The most widely sold come first. Search finds any name (Macedonian, English, the listings' own text, the brand) or a barcode. Every image shows on its row: click one to see it full size or remove it, and use + (click or drop files) to add more. Open a product to order or credit its images, edit it, link, unlink or split listings. Tick two or more to merge duplicates: listings, images and barcodes all move to the one you keep."
       }
       searchPlaceholder="Search by any name or barcode…"
+      toolbar={
+        fixedFilter ? undefined : (
+          <Link
+            href="/to-review?tab=duplicates"
+            className="rounded-chip border border-line px-3 py-1 text-sm text-foreground hover:border-ink-2/40"
+          >
+            Possible duplicates{counts ? ` · ${counts.duplicates.toLocaleString()}` : ''}
+          </Link>
+        )
+      }
       filters={FILTERS.filter((f) => f.key !== fixedFilter)}
       filterCounts={data?.filterCounts}
       params={params}

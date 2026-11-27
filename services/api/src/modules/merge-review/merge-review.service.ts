@@ -1,10 +1,13 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 
-import type { IGoldProductWithMembers } from '@smetka/shared-types';
+import type { IGoldProductWithMembers, IMergeCandidateWithMembers, IPage } from '@smetka/shared-types';
+import type { TReviewQueueQuery } from '@smetka/validation';
 import { MergeCandidateStatusEnum } from '@smetka/shared-types';
+import { pageTotal } from '../../common/utils/page.utils.js';
 import { CatalogAdminService } from '../catalog-admin/catalog-admin.service.js';
+import { goldSearch } from '../gold-admin/gold-admin.service.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { chains, goldMergeCandidateMembers, goldMergeCandidates, silverProducts, silverProductsGoldProduct } from '../database/schema.js';
 
@@ -15,11 +18,39 @@ export class MergeReviewService {
     private readonly catalogAdminService: CatalogAdminService,
   ) {}
 
-  async list(status: MergeCandidateStatusEnum = MergeCandidateStatusEnum.Pending) {
+  /** To review -> Duplicates: pending candidates with 2+ members left,
+   *  surest first (services/ingest/find_gold_duplicates.py's score), paged
+   *  in SQL. `search` matches any member's names, brand, listings or
+   *  barcode; `chain` keeps candidates with a member listed at that chain. */
+  async pending(q: TReviewQueueQuery): Promise<IPage<IMergeCandidateWithMembers>> {
+    const search = goldSearch(q.search);
+    const rows = await this.db.execute<{ id: string; total_count: number }>(sql`
+      select c.id, count(*) over () as total_count
+      from gold_merge_candidates c
+      where c.status = 'pending'
+        and (select count(*) from gold_merge_candidate_members m where m.merge_candidate_id = c.id) >= 2
+        ${search ? sql`and exists (select 1 from gold_merge_candidate_members m join gold_products g on g.id = m.gold_product_id
+            left join brands b on b.id = g.brand_id where m.merge_candidate_id = c.id and ${search})` : sql``}
+        ${q.chain ? sql`and exists (select 1 from gold_merge_candidate_members m
+            join silver_products_gold_product l on l.gold_product_id = m.gold_product_id
+            join silver_products s on s.id = l.silver_product_id join chains ch on ch.id = s.chain_id
+            where m.merge_candidate_id = c.id and ch.slug = ${q.chain})` : sql``}
+      order by c.score desc nulls last, c.created_at, c.id
+      limit ${q.limit} offset ${q.offset}
+    `);
+    const ids = [...rows].map((r) => r.id);
+    const total = await pageTotal(rows, q.offset, () => this.pending({ ...q, offset: 0, limit: 1 }));
+    if (!ids.length) return { items: [], total };
+    const byId = new Map((await this.list(MergeCandidateStatusEnum.Pending, ids)).map((c) => [c.id, c]));
+    const items = ids.map((id) => byId.get(id)).filter((c): c is NonNullable<typeof c> => c !== undefined);
+    return { items: items as unknown as IMergeCandidateWithMembers[], total };
+  }
+
+  async list(status: MergeCandidateStatusEnum = MergeCandidateStatusEnum.Pending, onlyIds?: string[]) {
     const candidates = await this.db
       .select()
       .from(goldMergeCandidates)
-      .where(eq(goldMergeCandidates.status, status))
+      .where(onlyIds ? inArray(goldMergeCandidates.id, onlyIds) : eq(goldMergeCandidates.status, status))
       .orderBy(goldMergeCandidates.createdAt);
     if (candidates.length === 0) {
       return [];
@@ -101,6 +132,19 @@ export class MergeReviewService {
     if (!memberGoldProductIds.includes(keeperGoldProductId)) {
       throw new BadRequestException('keeperGoldProductId must be one of the selected memberGoldProductIds');
     }
+
+    // other pending candidates naming a product about to be merged away
+    // would lose that member (the FK cascades) and drop out of the queue:
+    // point them at the keeper instead, unless the keeper is already there
+    const mergedAway = memberGoldProductIds.filter((id) => id !== keeperGoldProductId);
+    await this.db.execute(sql`
+      update gold_merge_candidate_members m set gold_product_id = ${keeperGoldProductId}
+      from gold_merge_candidates c
+      where c.id = m.merge_candidate_id and c.status = 'pending' and c.id <> ${candidate.id}
+        and m.gold_product_id in ${mergedAway}
+        and not exists (select 1 from gold_merge_candidate_members k
+                        where k.merge_candidate_id = m.merge_candidate_id and k.gold_product_id = ${keeperGoldProductId})
+    `);
 
     // the actual reassign-then-delete transaction is shared with
     // catalog-admin's ad hoc merge endpoint — see

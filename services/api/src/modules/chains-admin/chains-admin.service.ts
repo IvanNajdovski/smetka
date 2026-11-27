@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, ne, sql, type SQL } from 'drizzle-orm';
 
 import { ChainAdminFilterEnum } from '@smetka/shared-types';
 import type { IAdminPage, IChain } from '@smetka/shared-types';
@@ -63,7 +63,18 @@ export class ChainsAdminService {
     const patch: Partial<typeof chains.$inferInsert> = {};
     if (body.websiteUrl !== undefined) patch.websiteUrl = body.websiteUrl;
     if (body.enabled !== undefined) patch.enabled = body.enabled;
-    const [updated] = await this.db.update(chains).set(patch).where(eq(chains.id, chainId)).returning();
+    if (body.heroPosition !== undefined) patch.heroPosition = body.heroPosition;
+    if (body.brandColor !== undefined) patch.brandColor = body.brandColor;
+    const [updated] = await this.db.transaction(async (tx) => {
+      // one chain per paid place: taking a place frees it from its holder
+      if (body.heroPosition) {
+        await tx
+          .update(chains)
+          .set({ heroPosition: null })
+          .where(and(eq(chains.heroPosition, body.heroPosition), ne(chains.id, chainId)));
+      }
+      return tx.update(chains).set(patch).where(eq(chains.id, chainId)).returning();
+    });
     if (!updated) {
       throw new NotFoundException('Chain not found');
     }
@@ -91,6 +102,8 @@ export class ChainsAdminService {
       logoUrl: row.logoUrl ?? undefined,
       imageUrl: row.imageUrl ?? undefined,
       enabled: row.enabled,
+      heroPosition: row.heroPosition ?? undefined,
+      brandColor: row.brandColor ?? undefined,
     };
   }
 }

@@ -12,17 +12,13 @@ import { BrandProductRow } from '@/components/lists/brand-product-row/brand-prod
 import type { IBrandSpotlightItemProps } from './brand-spotlight-item.types';
 
 // one brand in the home brand section: its summary card left, its products
-// right; with a department picked, only that department's products and
-// subcategory chips. The row is keyed by department, so a new chip starts
-// with an empty search and "All".
+// right: every product of the brand, the picked department chip's first
+// (the chip chooses which brands show, not which products), with all its
+// subcategories as chips.
 export const BrandSpotlightItem = ({ brand, departmentId }: IBrandSpotlightItemProps) => {
   const t = useTranslations('BrandSpotlight');
   const localName = useLocalName();
   const page = useBrandPageQuery(brand.id);
-
-  const categories = (page.data?.categories ?? []).filter(
-    (c) => !departmentId || c.parentId === departmentId || c.id === departmentId,
-  );
 
   return (
     <article className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -30,11 +26,10 @@ export const BrandSpotlightItem = ({ brand, departmentId }: IBrandSpotlightItemP
         <>
           <BrandSummaryCard page={page.data} className="lg:self-start" />
           <BrandProductRow
-            key={departmentId ?? 'all'}
             brandId={brand.id}
             brandName={localName({ mk: brand.name, en: brand.nameEn })}
-            categories={categories}
-            departmentId={departmentId}
+            categories={page.data.categories}
+            preferDepartmentId={departmentId}
           />
         </>
       ) : page.isError ? (

@@ -46,3 +46,13 @@ export const changesOf = (before: IProductEditDraft, after: IProductEditDraft, l
   }
   return out;
 };
+
+/** the draft after the product changed on the server: each field the person
+ *  left as it was (`before`) takes the new value (`after`); their edits stay */
+export const followServer = (draft: IProductEditDraft, before: IProductEditDraft, after: IProductEditDraft): IProductEditDraft => {
+  const next = { ...draft };
+  for (const key of Object.keys(after) as (keyof IProductEditDraft)[]) {
+    if (JSON.stringify(draft[key]) === JSON.stringify(before[key])) (next as Record<string, unknown>)[key] = after[key];
+  }
+  return next;
+};

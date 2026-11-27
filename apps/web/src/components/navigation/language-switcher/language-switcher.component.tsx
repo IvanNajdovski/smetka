@@ -5,6 +5,9 @@ import { CheckIcon, ChevronDownIcon } from '@heroicons/react/16/solid';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/i18n/navigation';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+
 
 import { LANGUAGE_OPTIONS } from './language-switcher.constants';
 
@@ -23,7 +26,7 @@ export const LanguageSwitcher = () => {
     <Menu>
       <MenuButton
         aria-label={`${t('language')}: ${current.name}`}
-        className="flex items-center gap-0.5 rounded-control px-1.5 py-1 text-xs font-medium text-slate transition-colors hover:bg-ink-2/5 hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:text-ink-2"
+        className="flex items-center gap-0.5 rounded-control px-2 py-2 text-xs font-medium text-slate transition-colors hover:bg-ink-2/5 hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:text-ink-2"
       >
         {current.short}
         <ChevronDownIcon aria-hidden className="size-3" />
@@ -38,6 +41,9 @@ export const LanguageSwitcher = () => {
               href={pathname}
               locale={option.locale}
               hrefLang={option.locale}
+              onClick={() => {
+                if (option.locale !== locale) AnalyticsServices.track(AnalyticsEventEnum.Language, { to: option.locale });
+              }}
               lang={option.locale}
               aria-current={option.locale === locale ? 'true' : undefined}
               className="flex w-full items-center justify-between gap-3 rounded-control px-2.5 py-1.5 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal"

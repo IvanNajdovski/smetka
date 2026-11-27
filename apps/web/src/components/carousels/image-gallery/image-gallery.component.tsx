@@ -26,7 +26,7 @@ const ARROW_CLASS =
 // draggable, or the browser's image drag would win), with dots at the
 // bottom and arrows that show on hover (the card is the hover group). Works inside other carousels: a drag here moves only
 // this one.
-export const ImageGallery = ({ images, alt, href, full = false, className = '' }: IImageGalleryProps) => {
+export const ImageGallery = ({ images, alt, href, onOpen, full = false, className = '' }: IImageGalleryProps) => {
   const t = useTranslations('Gallery');
   const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly });
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -47,7 +47,7 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
   // click that ends a drag, so a swipe doesn't open the page
   const linked = (img: ReactNode, i: number) =>
     href ? (
-      <Link href={href} draggable={false} tabIndex={i === 0 ? undefined : -1} className="block h-full">
+      <Link href={href} onClick={onOpen} draggable={false} tabIndex={i === 0 ? undefined : -1} className="block h-full">
         {img}
       </Link>
     ) : (
@@ -113,7 +113,8 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
         <ChevronRightIcon aria-hidden className="size-4" />
       </button>
 
-      <div className="absolute inset-x-0 bottom-2 flex dark:bottom-4 justify-center gap-1.5">
+      {/* each dot sits in a 14x22 px button, so a finger can hit it */}
+      <div className="absolute inset-x-0 bottom-0 flex justify-center dark:bottom-2">
         {images.map((url, i) => (
           <button
             key={url}
@@ -121,8 +122,10 @@ export const ImageGallery = ({ images, alt, href, full = false, className = '' }
             aria-label={t('show', { n: i + 1 })}
             aria-current={i === selectedIndex}
             onClick={(e) => scrollTo(e, i)}
-            className={`size-1.5 rounded-full transition-colors ${i === selectedIndex ? 'bg-ink' : 'bg-ink/30'}`}
-          />
+            className="px-1 py-2"
+          >
+            <span aria-hidden className={`block size-1.5 rounded-full transition-colors ${i === selectedIndex ? 'bg-ink' : 'bg-ink/30'}`} />
+          </button>
         ))}
       </div>
     </div>

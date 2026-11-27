@@ -9,17 +9,25 @@ import { FormBanner, FormField } from '@smetka/ui';
 import { FormSelect } from '@/components/inputs/form-select/form-select.component';
 
 import { SALE_TYPE_OPTIONS, SIZE_UNIT_OPTIONS } from './product-edit-form.constants';
-import { changesOf, toDraft } from './product-edit-form.helpers';
+import { changesOf, followServer, toDraft } from './product-edit-form.helpers';
 import type { IProductEditDraft, IProductEditFormProps } from './product-edit-form.types';
 
 // every editable field of a silver row or gold product; Save sends only the
 // fields that changed. The parent remounts it (key) after a save, so the
-// draft starts again from what the API returned.
+// draft starts again from what the API returned. When the product changes
+// underneath (a split recomputes the brand), fields nobody touched follow it,
+// so Save never writes the old value back.
 export const ProductEditForm = ({ values, categories, listing = false, onSave, saving, error, notice }: IProductEditFormProps) => {
   const [draft, setDraft] = useState<IProductEditDraft>(() => toDraft(values));
+  const [seen, setSeen] = useState<IProductEditDraft>(() => toDraft(values));
   const [pickingCategory, setPickingCategory] = useState(false);
 
   const initial = useMemo(() => toDraft(values), [values]);
+  // set during render: React's pattern for state that follows a changed prop
+  if (Object.keys(changesOf(seen, initial, listing)).length > 0) {
+    setSeen(initial);
+    setDraft(followServer(draft, seen, initial));
+  }
   const changes = useMemo(() => changesOf(initial, draft, listing), [initial, draft, listing]);
   const changed = Object.keys(changes).length > 0;
   const categoryNames = useMemo(() => {

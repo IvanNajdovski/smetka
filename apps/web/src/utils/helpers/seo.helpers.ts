@@ -18,7 +18,7 @@ export const productDescription = (p: IProductPage): string => {
   const name = bilingualName(p.name, p.nameEn);
   const confirmed = p.offers.filter((o) => !isAsideOffer(o));
   const best = confirmed[0];
-  if (!best) return `${name}: brand, ingredients and prices at the chains in North Macedonia.`;
+  if (!best) return `${name}: brand and prices at the chains in North Macedonia.`;
   const chains = confirmed.length;
   return `${name}: from ${formatDenars(best.price)} at ${best.chain.name}${
     chains > 1 ? `, ${chains} chains compared` : ''

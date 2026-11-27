@@ -407,3 +407,18 @@ export const matchesSearch = (q: string, names: (string | undefined)[]): boolean
   const haystack = names.filter(Boolean).map((n) => n!.toLowerCase());
   return words.every((word) => searchVariants(word).some((v) => haystack.some((n) => n.includes(v))));
 };
+
+/** the hero's order per request: paid places 1-3 first in place order, then
+ *  every other chain shuffled anew, so no unpaid chain always leads */
+export const heroSlideOrder = <T extends { chain: { heroPosition?: number } }>(
+  slides: readonly T[],
+  random: () => number = Math.random,
+): T[] => {
+  const paid = slides.filter((s) => s.chain.heroPosition).sort((a, b) => (a.chain.heroPosition ?? 0) - (b.chain.heroPosition ?? 0));
+  const rest = slides.filter((s) => !s.chain.heroPosition);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [...paid, ...rest];
+};

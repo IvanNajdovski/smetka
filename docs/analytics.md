@@ -1,4 +1,9 @@
-# Usage analytics (plan, 2026-11-24)
+# Usage analytics (plan 2026-11-24; web part built 2026-11-27)
+
+Umami runs on the NAS (user). The web wiring (section 2) is built; the
+events actually sent are `AnalyticsEventEnum` in
+`apps/web/src/utils/constants/analytics.constants.ts`, which supersedes the
+table below (accounts are off in release 1, so follow/sign-up aren't sent).
 
 Self-hosted **Umami** on the Synology NAS, plus **Google Search Console** for
 search data. Chosen over Google Analytics: Umami needs no cookie or consent

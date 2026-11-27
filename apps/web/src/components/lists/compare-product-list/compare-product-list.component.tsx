@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
+import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
@@ -28,11 +29,12 @@ export const CompareProductList = ({
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
-  const { data, isLoading, isError, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } =
+  const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useLandingProductsInfiniteQuery({ departmentId, chain, brandId, categoryId, q, followed });
 
   const products = useMemo(() => (data?.pages ?? []).flatMap((p) => p.items), [data]);
   const total = data?.pages[0]?.total ?? 0;
+  useTrackSearch(q, followed ? 'my-products' : chain ? 'chain' : brandId ? 'brand' : 'list', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
 
   return (
     <>

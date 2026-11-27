@@ -12,7 +12,7 @@ same as `apps/web`.
 
 ## Structure
 
-- **Routes** sit at the root: `/to-review`, `/runs`, `/manufacturers`,
+- **Routes** sit at the root: `/to-review`, `/reports`, `/runs`, `/manufacturers`,
   `/chains`, `/brands`, `/silver`, `/gold` (plus `[id]` editors). `/`
   redirects to To review. Every page except `/login` is in the `(admin)`
   route group, whose layout is a client-side guard: anyone not signed in as
@@ -69,12 +69,34 @@ chain edits) invalidate it too.
   Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
   (not on the site yet). Tab, page, search (`q`), `chain` and `blocker`
   live in the URL (`useAdminListParams`; switching tabs starts clean via
-  `replaceAll`). Listings, Held gold, Names, English names and No brand
+  `replaceAll`). Listings, Duplicates, Held gold, Names, English names and No brand
   have the search box and chain select; Listings and Held gold also have
   reason chips with counts (`BLOCKER_CHIPS`). Listings shows one
   `cards/listing-check-card` per gold product: each waiting listing with
   Approve / Split off, and "Approve all" (one request at a time, stops on
   an error). Only the open tab's query runs (`enabled`).
+- To review > Duplicates (searchable, chain select): pending
+  `gold_merge_candidates` from `services/ingest/find_gold_duplicates.py`,
+  paged in SQL by score (`GET /admin/merge-candidates/pending`). One
+  `cards/duplicate-pair-card` per group (2-4 products), most listings first
+  and kept by default: untick products that differ, pick the keeper, "Merge"
+  approves the ticked subset; "Not the same" rejects the group (its pairs
+  never merge or come back). The Gold list's toolbar links here with the
+  count.
+- To review > Brand doubts: silver rows with `brand_review` set (migration
+  0076): a listing outside its brand's usual department whose raw text never
+  names the brand, the reason (and a guessed brand) shown in amber on a
+  `silver-review-card`. Changing the brand, "No brand" or "Looks right"
+  clears the flag; the count and list skip out-of-scope departments.
+- Reports (`lists/report-admin-list`, `cards/report-card`): what visitors
+  sent with "Report a problem", newest first. Products / Brands / Chain requests tabs with
+  open counts, a status select (Open, Resolved, Dismissed), reason chips
+  (any of, with counts) and the search; `target`, `status`, `f`, `q` and
+  page in the URL. A card links the product (`/gold/[id]`) or brand
+  (Brands searched by name) and its public page; Resolved / Dismiss, or
+  Reopen. The Chain requests tab lists "Store missing? Request it": kind
+  chips as the reasons, an Owner / Shopper chip, the town, and for owners
+  the store count and contact.
 - Runs: `lists/runs-day-board` on top (a day's state per chain, Earlier /
   Later / Today, the evening gold run; a chain's name filters the lists),
   then the run tabs with a chain select and Failed only. Day, tab, chain,

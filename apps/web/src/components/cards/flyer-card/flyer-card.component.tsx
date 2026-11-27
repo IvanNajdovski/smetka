@@ -18,6 +18,8 @@ export const FlyerCard = ({ flyer, chainName }: IFlyerCardProps) => {
   return (
     <a
       href={href}
+      data-umami-event="chain-flyer"
+      data-umami-event-chain={chainName}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('newTab', { description })}

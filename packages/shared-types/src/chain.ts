@@ -16,6 +16,10 @@ export interface IChain {
    *  Does NOT affect services/ingest's own archive/parse/match pipeline —
    *  see schema.ts's own comment on this column. */
   enabled: boolean;
+  /** the home hero's paid place 1-3 (shown first and labelled promoted) */
+  heroPosition?: number;
+  /** the chain's own colour (#rrggbb) for the hero slide's accent */
+  brandColor?: string;
 }
 
 export interface IStore {

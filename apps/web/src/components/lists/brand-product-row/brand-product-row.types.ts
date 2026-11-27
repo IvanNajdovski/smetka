@@ -6,6 +6,6 @@ export interface IBrandProductRowProps {
   brandName: string;
   /** the brand's subcategories (chips); none shown for one or fewer */
   categories: ICatalogCategoryCount[];
-  /** only this department's products (the home section's chip) */
-  departmentId?: string;
+  /** the home section's department chip: its products come first */
+  preferDepartmentId?: string;
 }

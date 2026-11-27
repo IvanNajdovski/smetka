@@ -35,6 +35,7 @@ type TSilverRow = {
   member_id: string | null;
   confidence: string | null;
   source: string | null;
+  brand_review: string | null;
 };
 
 // Shared select list: a silver row with its brand, "Department › Category"
@@ -47,7 +48,8 @@ const SILVER_COLUMNS = sql`
   s.size_value, s.size_unit, s.package_size,
   (select pp.price from raw_products r join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
     where r.silver_product_id = s.id order by ps.last_seen desc limit 1) as price,
-  l.gold_product_id, g.canonical_name as gold_product_name, l.id as member_id, l.confidence, l.source
+  l.gold_product_id, g.canonical_name as gold_product_name, l.id as member_id, l.confidence, l.source,
+  s.brand_review
 `;
 const SILVER_JOINS = sql`
   from silver_products s
@@ -194,8 +196,10 @@ export class QualityReviewService {
     offset = 0,
     search?: string,
   ): Promise<IPage<IReviewSilverProduct>> {
+    const doubts = mode === SilverReviewModeEnum.BrandDoubt;
     const filters: SQL[] = [
-      sql`not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)`,
+      // a brand doubt stays until settled, even on a row reviewed before
+      doubts ? sql`s.brand_review is not null` : sql`not exists (select 1 from quality_reviews q where q.layer = 'silver' and q.product_id = s.id)`,
       // out-of-scope departments stop at silver by design — nothing to review
       sql`coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}`,
     ];
@@ -209,7 +213,7 @@ export class QualityReviewService {
     const rows = await this.db.execute<TSilverRow & { total_count: number }>(sql`
       select count(*) over ()::int as total_count, ${SILVER_COLUMNS} ${SILVER_JOINS}
       where ${sql.join(filters, sql` and `)}
-      order by md5(s.id::text) limit ${limit} offset ${offset}
+      order by ${doubts ? sql`b.canonical_name, s.raw_string` : sql`md5(s.id::text)`} limit ${limit} offset ${offset}
     `);
     return {
       items: [...rows].map((r) => this.toSilver(r)),
@@ -231,6 +235,13 @@ export class QualityReviewService {
         set verdict = excluded.verdict, note = excluded.note,
             reviewed_by = excluded.reviewed_by, reviewed_at = now(), model = null
     `);
+    // a person looked at the row: its brand doubt is settled too
+    if (layer === QualityReviewLayerEnum.Silver) {
+      await this.db.execute(sql`
+        update silver_products set brand_review = null, updated_by = ${reviewerId}::uuid,
+          updated_by_provider = null, updated_by_model = null
+        where id = ${productId}::uuid and brand_review is not null`);
+    }
     return { productId, verdict };
   }
 
@@ -278,6 +289,7 @@ export class QualityReviewService {
       price: row.price,
       goldProductId: row.gold_product_id ?? undefined,
       goldProductName: row.gold_product_name ?? undefined,
+      brandReview: row.brand_review ?? undefined,
     };
   }
 

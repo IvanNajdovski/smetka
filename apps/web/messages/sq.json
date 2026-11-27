@@ -27,7 +27,12 @@
     "products": "Produktet e {brand}",
     "empty": "Sot nuk ka çmime për produktet e {brand}.",
     "similar": "Marka të ngjashme",
-    "similarTo": "Marka të ngjashme me {brand}"
+    "similarTo": "Marka të ngjashme me {brand}",
+    "statProducts": "Produkte",
+    "statChains": "Zinxhirë",
+    "statCategories": "Kategori",
+    "comparePrices": "Krahaso çmimet",
+    "showcase": "Produkte të njohura të {brand}"
   },
   "Brands": {
     "onSmetka": "Markat në Сметка",
@@ -52,7 +57,15 @@
     "brandsAt": "Markat te {chain}",
     "headline": "Dini sa kushtojnë vërtet blerjet tuaja.",
     "source": "Çmime dhe aksione nga listat e vetë zinxhirëve, {day}",
-    "loadingHighlights": "Po ngarkohen veçoritë"
+    "loadingHighlights": "Po ngarkohen veçoritë",
+    "promoted": "I promovuar",
+    "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}} sot",
+    "viewDeals": "Shiko ofertat",
+    "viewChain": "Vizito {chain}",
+    "storesAndOffers": "Dyqanet dhe fletushkat",
+    "flyers": "Fletushkat aktuale",
+    "fallbackLead": "Çmime dhe aksione nga listat e {chain}, çdo ditë."
   },
   "ChainPage": {
     "unavailable": "Ky zinxhir nuk është i disponueshëm tani.",
@@ -70,7 +83,13 @@
     "notOnMap": "Ende jo në hartë",
     "everything": "Gjithçka te {chain}",
     "products": "Produktet te {chain}",
-    "empty": "Sot nuk ka çmime për produktet te {chain}."
+    "empty": "Sot nuk ka çmime për produktet te {chain}.",
+    "tagline": "Çmime, oferta dhe dyqane, nga listat ditore të çmimeve të {chain}",
+    "statStores": "Dyqane",
+    "statTowns": "Qytete",
+    "statProducts": "Produkte sot",
+    "viewDeals": "Ofertat e kësaj jave",
+    "findStore": "Gjej një dyqan"
   },
   "ChainTabs": {
     "scrollLeft": "Lëviz majtas",
@@ -251,7 +270,13 @@
     "appBody": "Fotografoni kuponët fiskalë për të parë sa shpenzoni vërtet, inflacionin tuaj personal dhe aksionet për produktet që blini.",
     "notify": "Më njoftoni kur të dalë aplikacioni",
     "notifySubject": "Më njoftoni kur të dalë aplikacioni Сметка",
-    "footer": "Pa cookies, pa llogari. Çmimet janë të vetë zinxhirëve; vlen çmimi në raft në dyqan."
+    "about": {
+      "eyebrow": "Si funksionon",
+      "title": "Çmime drejtpërdrejt nga zinxhirët",
+      "receipt": "Çfarë merrni",
+      "total": "Gjithsej",
+      "totalValue": "Falas"
+    }
   },
   "Manufacturer": {
     "madeBy": "Prodhuesi",
@@ -303,7 +328,8 @@
     "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e zinxhirit.",
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
-    "cheapest": "Më i liri"
+    "cheapest": "Më i liri",
+    "spottedProblem": "Vutë re diçka të gabuar?"
   },
   "BrandSpotlight": {
     "title": "Markat kryesore",
@@ -317,5 +343,237 @@
     "showMore": "Shfaq edhe 2 marka",
     "shown": "{shown} nga {total} marka",
     "emptyDepartment": "Ende nuk ka marka në këtë kategori."
+  },
+  "Footer": {
+    "tagline": "Çmimet e ushqimeve dhe barnave nga të gjithë zinxhirët në Maqedoninë e Veriut, të krahasuara çdo ditë.",
+    "chains": "Zinxhirët",
+    "explore": "Eksploroni",
+    "home": "Ballina",
+    "products": "Produktet dhe aksionet",
+    "brands": "Brendet kryesore",
+    "contact": "Kontakti",
+    "source": "Çmimet vijnë nga listat që zinxhirët duhet t'i publikojnë çdo ditë sipas Ligjit për mbrojtjen e konsumatorit.",
+    "rights": "© {year} Сметка",
+    "language": "Gjuha",
+    "disclaimer": "Pa cookies, pa llogari. Çmimet janë të vetë zinxhirëve; vlen çmimi në raft në dyqan.",
+    "privacy": "Privatësia",
+    "terms": "Kushtet e përdorimit",
+    "legal": "Informacione ligjore"
+  },
+  "FilterChipRow": {
+    "scrollLeft": "Lëviz majtas",
+    "scrollRight": "Lëviz djathtas"
+  },
+  "ReportProblem": {
+    "open": "Raporto një problem",
+    "close": "Mbyll",
+    "title": {
+      "product": "Raporto një problem me këtë produkt",
+      "brand": "Raporto një problem me këtë markë"
+    },
+    "whatsWrong": "Çfarë nuk shkon? Zgjidhni një ose më shumë.",
+    "pickOne": "Zgjidhni të paktën një problem.",
+    "reasons": {
+      "product": {
+        "wrong_name": "Emër i gabuar",
+        "wrong_brand": "Markë e gabuar",
+        "wrong_image": "Foto e gabuar",
+        "wrong_size": "Madhësi ose sasi e gabuar",
+        "wrong_category": "Kategori e gabuar",
+        "wrong_price": "Çmim i gabuar",
+        "wrong_chain": "Nuk shitet në një market të treguar",
+        "duplicate": "Shfaqet dy herë",
+        "wrong_details": "Emër, madhësi ose detaje të gabuara",
+        "other": "Diçka tjetër"
+      },
+      "brand": {
+        "wrong_name": "Emër i gabuar",
+        "wrong_logo": "Logo e gabuar",
+        "wrong_website": "Faqe interneti e gabuar",
+        "wrong_maker": "Prodhues i gabuar",
+        "wrong_description": "Përshkrim i gabuar",
+        "wrong_products": "Produkte nga një markë tjetër",
+        "duplicate": "Shfaqet dy herë",
+        "other": "Diçka tjetër"
+      }
+    },
+    "whichChain": "Në cilin market?",
+    "anyChain": "Nuk jam i sigurt / disa",
+    "details": "Na tregoni më shumë (opsionale)",
+    "detailsPlaceholder": "Çfarë duhet të shkruajë? Për shembull, madhësia ose çmimi i saktë.",
+    "noPersonal": "Ju lutemi mos shkruani të dhëna personale.",
+    "send": "Dërgo raportin",
+    "sending": "Duke dërguar…",
+    "cancel": "Anulo",
+    "failed": "Raporti nuk u dërgua. Provoni përsëri.",
+    "tooMany": "Keni dërguar shumë raporte. Provoni përsëri pas disa minutash.",
+    "thanksTitle": "Faleminderit!",
+    "thanksText": "Do ta kontrollojmë dhe do ta rregullojmë.",
+    "done": "U krye"
+  },
+  "RequestChain": {
+    "open": "Mungon dyqani juaj? Kërkojeni",
+    "title": "Kërkoni një zinxhir ose dyqan",
+    "intro": "Na tregoni ku bëni blerje që ende nuk është në Сметка. Shtojmë zinxhirët që kërkohen më shumë.",
+    "name": "Emri i zinxhirit ose dyqanit",
+    "namePlaceholder": "p.sh. Market Center",
+    "kind": "Çfarë lloj dyqani është?",
+    "kinds": {
+      "supermarket": "Supermarket",
+      "pharmacy": "Farmaci",
+      "drugstore": "Drogeri",
+      "butcher": "Kasapi",
+      "online": "Dyqan online",
+      "other": "Tjetër"
+    },
+    "town": "Qyteti (opsionale)",
+    "townPlaceholder": "p.sh. Manastir",
+    "details": "Diçka tjetër që duhet të dimë? (opsionale)",
+    "detailsPlaceholder": "p.sh. faqja e internetit, sa dyqane ka",
+    "noPersonal": "Ju lutemi mos shkruani të dhëna personale.",
+    "send": "Dërgo kërkesën",
+    "sending": "Po dërgohet…",
+    "cancel": "Anulo",
+    "close": "Mbyll",
+    "thanksTitle": "Faleminderit!",
+    "thanksText": "E morëm kërkesën tuaj. Çdo kërkesë na ndihmon të vendosim cilin zinxhir ta shtojmë më pas.",
+    "done": "U krye",
+    "failed": "Kërkesa nuk u dërgua. Ju lutemi provoni përsëri.",
+    "tooMany": "Keni dërguar shumë kërkesa. Provoni përsëri pas disa minutash.",
+    "openOwner": "Keni dyqan ose rrjet? Regjistrohuni",
+    "introOwner": "Drejtoni një rrjet, dyqan ose farmaci që nuk është në Сметка? Na lini kontaktin dhe do t'ju shkruajmë për shtimin e listave të çmimeve.",
+    "who": "Kush e dërgon?",
+    "requesters": {
+      "shopper": "Blej atje",
+      "owner": "Jam pronar / e drejtoj"
+    },
+    "contact": "Email ose telefon",
+    "contactPlaceholder": "që t'ju kontaktojmë",
+    "storeCount": "Dyqane",
+    "ownerContactNote": "Kontaktin e përdorim vetëm për t'iu përgjigjur këtij kërkese.",
+    "thanksOwner": "E morëm kërkesën tuaj dhe do t'ju kontaktojmë për shtimin e dyqaneve tuaja.",
+    "ownerPrivacy": "Si e përdorim: politika e privatësisë"
+  },
+  "Legal": {
+    "home": "Ballina",
+    "breadcrumb": "Navigimi",
+    "updated": "Përditësuar më {date}",
+    "seeTerms": "Kushtet e përdorimit →",
+    "seePrivacy": "Politika e privatësisë →"
+  },
+  "Privacy": {
+    "title": "Politika e privatësisë",
+    "description": "Çfarë mbledh Сметка, pse, sa kohë e ruan dhe të drejtat tuaja. Pa llogari, pa cookies, pa reklama.",
+    "intro": "Сметка (smetka.mk) krahason çmimet nga listat që rrjetet dhe farmacitë në Maqedoninë e Veriut publikojnë çdo ditë. Mund ta përdorni pa llogari dhe pa na treguar asgjë për veten. Kjo faqe shpjegon të dhënat e pakta personale që përpunon faqja.",
+    "sections": [
+      {
+        "h": "Kush është përgjegjës",
+        "p": [
+          "Сметка drejtohet nga {operator}, person fizik në Maqedoninë e Veriut, i cili është kontrollues i të dhënave personale sipas Ligjit për mbrojtjen e të dhënave personale. Për çdo gjë që lidhet me të dhënat tuaja, shkruani në {email}."
+        ]
+      },
+      {
+        "h": "Shkurt",
+        "p": [
+          "- Pa llogari dhe pa regjistrim.",
+          "- Pa cookies, pa reklama dhe pa ndjekje nëpër faqe të tjera.",
+          "- Nuk i shesim kurrë të dhënat personale dhe nuk i ndajmë për reklama."
+        ]
+      },
+      {
+        "h": "Çfarë përpunojmë dhe pse",
+        "p": [
+          "- Vizita në faqe: për të dërguar faqet dhe imazhet dhe për ta mbrojtur faqen nga keqpërdorimi, serveri ynë dhe Cloudflare (që e shpërndan faqen) përpunojnë të dhëna teknike si adresa juaj IP, lloji i shfletuesit dhe faqja që kërkoni. Regjistrat e serverit ruhen vetëm sa nevojitet për siguri, jo më shumë se 30 ditë.",
+          "- Statistikat e vizitave: vizitat i numërojmë me Umami, që punon në serverin tonë, jo te një palë e tretë. Regjistron faqen, faqen nga vini, shfletuesin, llojin e pajisjes, gjuhën dhe shtetin, si dhe klikime anonime, si hapja e një produkti ose fletushke, kurse për kërkimet vetëm sa rezultate u gjetën, kurrë çfarë shkruat. Nuk vendos cookies, nuk ruan asgjë në pajisjen tuaj dhe nuk e ruan adresën tuaj IP; vizitorët dallohen vetëm me një kod që ndryshon çdo muaj, kështu që nuk mund t'ju ndjekë nëpër muaj apo faqe.",
+          "- “Raporto një problem” dhe “Mungon dyqani? Kërkojeni”: ruajmë atë që shënoni dhe shkruani, gjuhën e faqes dhe kohën. Këto nuk lidhen me ju. Adresa juaj IP mbahet në memorie vetëm disa minuta, që i njëjti dërgues të mos i mbushë formularët, dhe nuk ruhet kurrë. Ju lutemi mos shkruani të dhëna personale në shënim.",
+          "- Kërkesat nga pronarët e dyqaneve: nëse kërkoni që rrjeti ose dyqani juaj të shtohet, ruajmë edhe kontaktin që jepni (email ose telefon) dhe numrin e dyqaneve. E përdorim vetëm për t'iu përgjigjur kërkesës dhe e ruajmë deri në 12 muaj pasi kërkesa mbyllet, përveç nëse fillojmë të bashkëpunojmë.",
+          "- Email-et drejt nesh: e ruajmë mesazhin dhe adresën sa nevojitet për t'u përgjigjur. Nëse kërkuat të njoftoheni kur del aplikacioni, adresën e ruajmë derisa t'ju njoftojmë, pastaj e fshijmë.",
+          "- Hartat e dyqaneve: kur hapni hartën e dyqaneve të një rrjeti, imazhet e hartës ngarkohen nga OpenFreeMap, i cili merr adresën tuaj IP për t'i dërguar. Të dhënat e hartës © kontribuesit e OpenStreetMap."
+        ]
+      },
+      {
+        "h": "Baza ligjore",
+        "p": [
+          "Këto të dhëna i përpunojmë sepse nevojiten për funksionimin dhe mbrojtjen e faqes (interes legjitim), për t'iu përgjigjur kërkesave që na dërgoni, ose me pëlqimin tuaj kur e jepni (për shembull, kur kërkoni të njoftoheni për aplikacionin). Pëlqimin mund ta tërhiqni në çdo kohë."
+        ]
+      },
+      {
+        "h": "Cookies dhe memoria e shfletuesit",
+        "p": [
+          "Faqja nuk vendos cookies. Nëse zgjidhni temë të çelët ose të errët, zgjedhja ruhet në memorien lokale të shfletuesit tuaj, në pajisjen tuaj, që faqja ta mbajë mend. Ajo nuk na dërgohet kurrë, dhe fshirja e të dhënave të faqes në shfletues e heq atë."
+        ]
+      },
+      {
+        "h": "Kush tjetër merr të dhëna",
+        "p": [
+          "- Cloudflare, Inc.: e shpërndan faqen, e mbron nga sulmet dhe ruan imazhet e produkteve. Cloudflare mund të përpunojë të dhëna jashtë Maqedonisë së Veriut, me masat mbrojtëse që kërkon ligji.",
+          "- OpenFreeMap: imazhet në hartat e dyqaneve.",
+          "Nuk u japim të dhëna rrjeteve, markave apo kujtdo tjetër, përveç kur e kërkon ligji."
+        ]
+      },
+      {
+        "h": "Të drejtat tuaja",
+        "p": [
+          "Mund të kërkoni të dini cilat të dhëna kemi për ju, t'i korrigjoni ose fshini, të kufizoni ose kundërshtoni përdorimin e tyre dhe të merrni një kopje. Shkruani në {email}; përgjigjemi brenda 30 ditëve. Mund të ankoheni edhe te Agjencia për Mbrojtjen e të Dhënave Personale (dzlp.mk)."
+        ]
+      },
+      {
+        "h": "Ndryshime",
+        "p": [
+          "Nëse ndryshojmë atë që mbledhim, për shembull kur të vijë aplikacioni për kuponët ose llogaritë, do ta përditësojmë këtë faqe dhe datën para se ndryshimi të hyjë në fuqi."
+        ]
+      }
+    ]
+  },
+  "Terms": {
+    "title": "Kushtet e përdorimit",
+    "description": "Rregullat për përdorimin e Сметка: çmimet janë informacion nga listat e vetë rrjeteve, vlen çmimi në raft, dhe çfarë të bëni me përmbajtjen që është e juaja.",
+    "intro": "Këto kushte vlejnë kur përdorni smetka.mk. Duke e përdorur faqen, i pranoni ato. Сметка drejtohet nga {operator}.",
+    "sections": [
+      {
+        "h": "Çfarë është Сметка",
+        "p": [
+          "Сметка tregon çmimet dhe ofertat e rrjeteve dhe farmacive në Maqedoninë e Veriut, të marra nga listat që duhet t'i publikojnë çdo ditë sipas Ligjit për mbrojtjen e konsumatorëve. Është falas dhe nuk kërkon llogari. Сметка nuk është dyqan, nuk shet asgjë dhe nuk është pjesë e asnjë rrjeti."
+        ]
+      },
+      {
+        "h": "Çmimet janë informacion, jo ofertë",
+        "p": [
+          "- Çmimet dhe ofertat vijnë nga listat e vetë rrjeteve dhe mund të jenë të vjetruara, të paplota ose të gabuara. Vlen çmimi në raft ose në arkë.",
+          "- Produktet nga rrjete të ndryshme lidhen automatikisht dhe kontrollohen me dorë, por një lidhje mund të jetë prapë e gabuar.",
+          "- Disa vende në ballinë mund të jenë me pagesë. Ato shënohen gjithmonë “I promovuar”. Çmimet dhe renditja nuk paguhen kurrë."
+        ]
+      },
+      {
+        "h": "Përdorimi i faqes",
+        "p": [
+          "Përdoreni faqen për qëllime personale, jo tregtare. Mos i kopjoni të dhënat në masë me mjete automatike, mos e mbingarkoni, mos provoni t'ia thyeni mbrojtjen dhe mos dërgoni spam përmes formularëve. Raportet që na dërgoni mund të përdoren për të korrigjuar të dhënat në faqe."
+        ]
+      },
+      {
+        "h": "Emrat, logot dhe fotot",
+        "p": [
+          "Emrat e rrjeteve dhe markave, logot dhe fotot e produkteve u përkasin pronarëve të tyre dhe tregohen vetëm për të identifikuar produktet dhe rrjetet. Nëse keni të drejta mbi diçka që tregohet këtu dhe dëshironi të hiqet, zëvendësohet ose të përmendet burimi, shkruani në {email} dhe do të veprojmë menjëherë. Të dhënat e hartës © kontribuesit e OpenStreetMap (ODbL)."
+        ]
+      },
+      {
+        "h": "Përgjegjësia",
+        "p": [
+          "Faqja ofrohet ashtu siç është, pa garanci se është e plotë, e saktë ose gjithmonë e disponueshme. Për aq sa e lejon ligji, nuk mbajmë përgjegjësi për vendimet që merrni ose dëmet që pësoni nga përdorimi i saj. Asgjë në këto kushte nuk e kufizon përgjegjësinë që ligji nuk lejon të kufizohet."
+        ]
+      },
+      {
+        "h": "Ndryshime",
+        "p": [
+          "Mund ta ndryshojmë, pezullojmë ose ndërpresim faqen ose këto kushte. Kur kushtet ndryshojnë, e përditësojmë këtë faqe dhe datën."
+        ]
+      },
+      {
+        "h": "Ligji dhe kontakti",
+        "p": [
+          "Këto kushte rregullohen nga ligjet e Republikës së Maqedonisë së Veriut, dhe mosmarrëveshjet shkojnë në gjykatat e saj kompetente. Pyetje: {email}."
+        ]
+      }
+    ]
   }
 }

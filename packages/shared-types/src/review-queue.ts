@@ -26,6 +26,13 @@ export interface IReviewQueueCounts {
   missingImages: number;
   /** product images staged for replacing (copyright doubt, watermark) */
   copyrightImages: number;
+  /** brand_image_suggestions still pending, counted per brand */
+  brandImages: number;
+  /** silver rows whose brand looks wrong (brand_review set) */
+  brandDoubts: number;
+  /** possible duplicate gold pairs waiting for a person
+   *  (services/ingest/find_gold_duplicates.py) */
+  duplicates: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */
@@ -243,4 +250,38 @@ export interface IImageSuggestionDecision {
   id: string;
   status: 'accepted' | 'rejected';
   images: IGoldProductImage[];
+}
+
+/** a logo or brand image a search found, waiting for a person; `fileUrl`
+ *  is the local copy at `/uploads/suggestions/...` (resolveAssetUrl()) */
+export interface IBrandImageSuggestion {
+  id: string;
+  kind: 'logo' | 'image';
+  fileUrl: string;
+  sourceUrl: string;
+  note: string | null;
+}
+
+/** To review > Brand images: a brand with its pending suggestions */
+export interface IBrandImageSuggestionGroup {
+  brandId: string;
+  brandName: string;
+  brandNameEn: string | null;
+  websiteUrl: string | null;
+  /** the brand's current logo and image (full URL or /uploads path) */
+  logoUrl: string | null;
+  imageUrl: string | null;
+  goldCount: number;
+  /** a few of its gold product names, to tell which brand this is */
+  sampleProducts: string[];
+  suggestions: IBrandImageSuggestion[];
+}
+
+/** POST /admin/catalog/brand-image-suggestions/:id: the decision and the
+ *  brand's logo and image after it */
+export interface IBrandImageSuggestionDecision {
+  id: string;
+  status: 'accepted' | 'rejected';
+  logoUrl: string | null;
+  imageUrl: string | null;
 }

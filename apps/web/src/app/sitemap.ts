@@ -21,7 +21,7 @@ const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: numb
 export const revalidate = 3600;
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
-  const home: MetadataRoute.Sitemap = [entry('/', 'daily', 1)];
+  const home: MetadataRoute.Sitemap = [entry('/', 'daily', 1), entry('/privacy', 'weekly', 0.2), entry('/terms', 'weekly', 0.2)];
   try {
     const { products, brands, chains } = await serverApiClient.getSitemapEntries();
     return [

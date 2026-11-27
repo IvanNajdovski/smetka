@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import type { FastifyRequest } from 'fastify';
-import type { IImageSuggestionDecision } from '@smetka/shared-types';
+import type { IBrandImageSuggestionDecision, IImageSuggestionDecision } from '@smetka/shared-types';
 import { adminListQuerySchema, type TAdminListQuery } from '@smetka/validation';
 
 import {
@@ -15,6 +15,7 @@ import {
   attachAliasSchema,
   createBrandSchema,
   createManufacturerSchema,
+  decideBrandImageSuggestionSchema,
   decideImageSuggestionSchema,
   mergeBrandsSchema,
   mergeProductsSchema,
@@ -31,6 +32,7 @@ import type {
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideBrandImageSuggestionInput,
   TDecideImageSuggestionInput,
   TFlagGoldImageInput,
   TMergeBrandsInput,
@@ -302,6 +304,34 @@ export class CatalogAdminController {
     return this.catalogAdminService.listMissingImages(query);
   }
 
+  // To review > Brand images: logos and brand images waiting for a person
+  @Get('brand-image-suggestions')
+  async listBrandImageSuggestions(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.listBrandImageSuggestions(
+      limit ? Number(limit) : undefined,
+      offset ? Number(offset) : undefined,
+    );
+  }
+
+  // accepting replaces the brand's current logo (or image) with the file
+  @Post('brand-image-suggestions/:id')
+  async decideBrandImageSuggestion(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(decideBrandImageSuggestionSchema)) body: TDecideBrandImageSuggestionInput,
+    @CurrentUser() user: IAuthenticatedUser,
+  ): Promise<IBrandImageSuggestionDecision> {
+    const suggestion = await this.catalogAdminService.getPendingBrandImageSuggestion(id);
+    const localPath = join(SUGGESTION_DIR, basename(suggestion.fileName));
+    const kind = suggestion.kind === 'image' ? 'image' : 'logo';
+    if (body.accept) {
+      await this.storeBrandAsset(suggestion.brandId, await readFile(localPath), '', kind, kind === 'logo' ? 'logoUrl' : 'imageUrl');
+    }
+    const status = body.accept ? 'accepted' : 'rejected';
+    await this.catalogAdminService.markBrandImageSuggestion(id, status, user.sub);
+    await unlink(localPath).catch(() => undefined);
+    return { id, status, ...(await this.catalogAdminService.brandAssets(suggestion.brandId)) };
+  }
+
   @Post('image-suggestions/:id')
   async decideImageSuggestion(
     @Param('id', ParseUUIDPipe) id: string,
@@ -549,8 +579,19 @@ export class CatalogAdminController {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
-    const buffer = await file.toBuffer();
-    const mimetype = detectImageMimeType(buffer, file.mimetype);
+    return this.storeBrandAsset(id, await file.toBuffer(), file.mimetype, kind, field);
+  }
+
+  // stores a brand logo/image the way an upload does: an admin upload, or an
+  // accepted To review > Brand images suggestion
+  private async storeBrandAsset(
+    id: string,
+    buffer: Buffer,
+    declaredMimetype: string,
+    kind: 'logo' | 'image',
+    field: 'logoUrl' | 'imageUrl',
+  ) {
+    const mimetype = detectImageMimeType(buffer, declaredMimetype);
     if (!ALLOWED_IMAGE_MIME_TYPES.has(mimetype)) {
       throw new BadRequestException(`Unsupported image type: ${mimetype}`);
     }

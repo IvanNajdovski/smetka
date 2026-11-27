@@ -6,5 +6,14 @@ import { z } from 'zod';
 export const updateChainSchema = z.object({
   websiteUrl: z.string().url().max(512).nullable().optional(),
   enabled: z.boolean().optional(),
+  /** the home hero's paid place 1-3, null to drop it (one chain per place) */
+  heroPosition: z.number().int().min(1).max(3).nullable().optional(),
+  /** the chain's own colour, #rrggbb */
+  brandColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .transform((v) => v.toLowerCase())
+    .nullable()
+    .optional(),
 });
 export type TUpdateChainInput = z.infer<typeof updateChainSchema>;

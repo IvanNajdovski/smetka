@@ -11,6 +11,7 @@ import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { localeAlternates } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
+import { SiteFooter } from '@/components/layouts/site-footer/site-footer.component';
 import { ChainPage } from '@/components/layouts/chain-page/chain-page.component';
 
 interface IChainRoutePageProps {
@@ -57,6 +58,7 @@ const ChainRoutePage = async ({ params }: IChainRoutePageProps) => {
       <main className="flex-1">
         <ChainPage chainSlug={slug} initialData={data} />
       </main>
+      <SiteFooter />
     </>
   );
 };

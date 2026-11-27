@@ -1,4 +1,4 @@
-/** the big chains: they lead the tabs in this order and are the only ones ranked against each other (user, 2026-11-20); every other enabled chain follows */
+/** the big chains: the only ones ranked against each other (user, 2026-11-20) and always given a slide; the tab order itself is paid places first, then random per request (heroSlideOrder) */
 export const HERO_CHAIN_SLUGS = ['vero', 'kam', 'ramstore', 'stokomak', 'zito', 'spar', 'tinex'] as const;
 
 /** departments a highlight may name, headline ones first (English names, as in categories.name_en) */
@@ -60,3 +60,6 @@ export const SECTION_BRANDS = 60;
 /** brands on a chain's own ribbon, in its hero slide */
 export const CHAIN_BRANDS = 20;
 export const HERO_CACHE_MS = 10 * 60 * 1000;
+
+/** products in the brand page header showcase */
+export const BRAND_SHOWCASE_SIZE = 5;

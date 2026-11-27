@@ -91,6 +91,14 @@ export interface ILandingSlide {
     logoOnDark?: boolean;
     imageUrl?: string;
     websiteUrl?: string;
+    /** the chain's own colour (#rrggbb) for the slide's accent */
+    brandColor?: string;
+    /** a paid hero place (1-3): the slide says it's promoted */
+    heroPosition?: number;
+    /** stores it prices (none for a chain priced nationally) and the
+     *  products it listed on the stats day */
+    storeCount?: number;
+    productCount?: number;
   };
   highlights: ILandingHighlight[];
   /** the chain's current flyers, the main one first (Spar adds town catalogs) */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, PT_Mono } from "next/font/google";
 import Script from "next/script";
+import { AnalyticsScript } from "@/components/providers/analytics-script/analytics-script.component";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -64,6 +65,7 @@ const RootLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
+        <AnalyticsScript />
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

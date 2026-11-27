@@ -5,21 +5,24 @@ import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { ArrowLeftIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 
 import { useBrandPageQuery } from '@/api/queries/landing/landing.queries';
-import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
+import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
 import { FilterChip, Skeleton } from '@smetka/ui';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
+import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IBrandPageProps } from './brand-page.types';
 
-// /brands/[id]: a header (logo, name, description, website, the maker, the
-// brand's categories as chips that filter the list), then its products on
+// /brands/[id]: a header (logo, name, description, product / chain /
+// category counts, buttons to the prices and its website; on the right its
+// most widely sold products and the maker; the brand's categories as chips
+// that filter the list), then its products on
 // the compare list with a search, then similar brands on the ribbon
 export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const t = useTranslations('BrandPage');
@@ -31,6 +34,14 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
 
   const brand = data?.brand;
   const name = brand ? localName({ mk: brand.name, en: brand.nameEn }) : '';
+  const showcase = data?.showcase ?? [];
+  const stats = data
+    ? [
+        { label: t('statProducts'), value: data.productCount },
+        { label: t('statChains'), value: data.chainCount ?? 0 },
+        { label: t('statCategories'), value: data.categories.length },
+      ].filter((s) => s.value > 0)
+    : [];
   const description = brand?.description
     ? localName({ mk: brand.descriptionMk || brand.description, en: brand.description, sq: brand.descriptionSq })
     : undefined;
@@ -49,51 +60,100 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
           <p className="mt-6 text-slate">{t('unavailable')}</p>
         ) : (
           <>
-            <header className="mt-4 rounded-card border border-line bg-surface p-5 sm:p-6">
-              <div className="flex flex-col gap-6 md:flex-row">
-                <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start">
-                  <span className={`flex size-24 shrink-0 items-center justify-center rounded-card border border-line p-3 ${logoPlateClass(brand.logoOnDark)}`}>
-                    {brand.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                      <img src={resolveAssetUrl(brand.logoUrl)} alt={t('logoAlt', { brand: name })} className="max-h-full max-w-full object-contain" />
-                    ) : (
-                      <span aria-hidden className="text-3xl font-semibold text-ink">
-                        {name.charAt(0)}
-                      </span>
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
-                    {name !== brand.name ? <p className="text-sm text-slate">{brand.name}</p> : null}
-                    {brand.privateLabelChain ? (
-                      <p className="mt-2 inline-flex rounded-chip bg-teal-soft px-2.5 py-0.5 text-xs font-medium text-teal">
-                        {t('ownBrand', { chain: brand.privateLabelChain.name })}
-                      </p>
-                    ) : null}
-                    {description ? <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-2">{description}</p> : null}
-                    <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <span className="text-slate">
-                        {t('productCount', { count: data.productCount })}
-                      </span>
-                      {brand.websiteUrl ? (
-                        <a
-                          href={brand.websiteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-teal hover:underline"
-                        >
-                          {t('website')}
-                          <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
-                        </a>
+            <header className="relative isolate mt-4 overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--color-teal)_6%,var(--color-background))]">
+              <div aria-hidden className="h-1.5 bg-teal" />
+              <div className={`grid gap-6 p-5 sm:p-8 lg:gap-10 ${showcase.length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]' : ''}`}>
+                <div className="flex min-w-0 flex-col gap-5">
+                  <div className="flex items-center gap-4 sm:gap-5">
+                    <span className={`flex size-20 shrink-0 items-center justify-center rounded-card border border-line p-2.5 shadow-lg shadow-ink/10 sm:size-24 ${logoPlateClass(brand.logoOnDark)}`}>
+                      {brand.logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                        <img src={resolveAssetUrl(brand.logoUrl)} alt={t('logoAlt', { brand: name })} className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <span aria-hidden className="text-3xl font-semibold text-ink">
+                          {name.charAt(0)}
+                        </span>
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      {brand.privateLabelChain ? (
+                        <p className="mb-1 inline-flex rounded-chip bg-teal-soft px-2.5 py-0.5 text-xs font-medium text-teal">
+                          {t('ownBrand', { chain: brand.privateLabelChain.name })}
+                        </p>
                       ) : null}
-                    </p>
+                      <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{name}</h1>
+                      {name !== brand.name ? <p className="text-sm text-slate">{brand.name}</p> : null}
+                    </div>
                   </div>
+
+                  {description ? <p className="max-w-2xl text-sm leading-6 text-ink-2 sm:text-base sm:leading-7">{description}</p> : null}
+
+                  {stats.length ? (
+                    <dl className="flex gap-2 sm:gap-3">
+                      {stats.map((s) => (
+                        <div key={s.label} className="min-w-0 flex-1 rounded-control border border-line bg-surface/80 px-3 py-2.5 sm:px-4 sm:py-3">
+                          <dt className="text-xs text-slate">{s.label}</dt>
+                          <dd className="mt-0.5 text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">{s.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2">
+                    {data.productCount ? (
+                      <a
+                        href="#brand-products"
+                        className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      >
+                        {t('comparePrices')}
+                        <ArrowDownIcon aria-hidden className="size-4" />
+                      </a>
+                    ) : null}
+                    {brand.websiteUrl ? (
+                      <a
+                        href={brand.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      >
+                        {t('website')}
+                        <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5 text-ink-2" />
+                      </a>
+                    ) : null}
+                    <ReportProblemButton target="brand" id={brandId} name={name} className="ml-auto self-center px-2 py-2.5" />
+                  </div>
+                  {brand.manufacturer && !showcase.length ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
                 </div>
-                {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} className="md:w-80 md:shrink-0" /> : null}
+
+                {showcase.length ? (
+                <div className="flex min-w-0 flex-col gap-4">
+                  {showcase.length ? (
+                    <ul aria-label={t('showcase', { brand: name })} className="grid grid-cols-4 gap-2 sm:gap-3">
+                      {showcase.map((p, i) => (
+                        <li key={p.id} className={i === 0 ? 'col-span-2 row-span-2' : undefined}>
+                          <Link
+                            href={`/products/${p.id}`}
+                            title={localName({ mk: p.name, en: p.nameEn })}
+                            className="flex aspect-square items-center justify-center overflow-hidden rounded-card border border-line bg-white p-2 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
+                            <img
+                              src={i === 0 ? resolveAssetUrl(p.imageUrl) : resolveThumbUrl(p.imageUrl)}
+                              alt={localName({ mk: p.name, en: p.nameEn })}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
+                </div>
+                ) : null}
               </div>
 
               {data.categories.length > 1 ? (
-                <div className="mt-6 border-t border-line pt-4">
+                <div className="border-t border-line px-5 py-4 sm:px-8">
                   <p className="mb-2 text-xs font-medium tracking-wide text-slate uppercase">{t('categories')}</p>
                   <div role="group" aria-label={t('filterLabel')} className="flex flex-wrap gap-2">
                     <FilterChip label={t('all')} checked={!categoryId} onChange={() => setCategoryId(undefined)} />
@@ -110,7 +170,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
               ) : null}
             </header>
 
-            <h2 className="mt-10 mb-4 text-xl font-semibold tracking-tight">{t('products', { brand: name })}</h2>
+            <h2 id="brand-products" className="mt-10 mb-4 scroll-mt-20 text-xl font-semibold tracking-tight">{t('products', { brand: name })}</h2>
             <CompareProductList
               brandId={brandId}
               categoryId={categoryId}

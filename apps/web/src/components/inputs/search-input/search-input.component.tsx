@@ -14,7 +14,7 @@ export const SearchInput = ({ value, onChange, label, placeholder, className = '
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
       placeholder={placeholder}
-      className="w-full rounded-control border border-line bg-surface py-2.5 pr-3.5 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-slate focus:border-teal focus:ring-2 focus:ring-teal/20"
+      className="w-full rounded-control border border-line bg-surface py-2.5 pr-3.5 pl-9 text-base text-foreground outline-none sm:text-sm transition-colors placeholder:text-slate focus:border-teal focus:ring-2 focus:ring-teal/20"
     />
   </div>
 );

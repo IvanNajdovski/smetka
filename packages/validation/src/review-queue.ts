@@ -54,6 +54,13 @@ export const decideImageSuggestionSchema = z.object({
 });
 export type TDecideImageSuggestionInput = z.input<typeof decideImageSuggestionSchema>;
 
+// To review > Brand images: accept a suggested logo/image (it replaces the
+// brand's current one) or reject it
+export const decideBrandImageSuggestionSchema = z.object({
+  accept: z.boolean(),
+});
+export type TDecideBrandImageSuggestionInput = z.input<typeof decideBrandImageSuggestionSchema>;
+
 // GET /admin/catalog/image-suggestions/missing — gold products with no image
 // in the loose-goods departments (To review > No photo)
 export const missingImageDepartments = ['meat', 'produce', 'fish'] as const;
