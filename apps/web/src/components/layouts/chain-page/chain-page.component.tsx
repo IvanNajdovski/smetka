@@ -163,12 +163,14 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
             >
               {/* one box on the chain's colour: the logo area is the same with or
                   without flyers (same height, logo centred, same size; store
-                  photos are no longer shown), and flyers take a row of their own
-                  under it inside the box, so they never move the logo. The logo
+                  photos are no longer shown); from lg the flyers lie over the box's
+                  bottom edge (absolute), so they add no height; the logo is centred
+                  above the flyers' band (pb-36) with or without flyers, so it never
+                  moves and they never cover it. The logo
                   area shows from lg only (on a phone the logo sits beside the
                   name); a phone sees the box only for its flyers */}
               <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
-              <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+              <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center pb-36 lg:flex">
                 {chain.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                   <img
@@ -179,7 +181,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                 ) : null}
               </div>
               {data.flyers?.length ? (
-                <div className="relative px-4 pt-3 pb-2">
+                <div className="relative px-4 pt-3 pb-2 lg:absolute lg:inset-x-0 lg:bottom-0">
                   <p className="text-xs font-medium tracking-wide text-ink-2 uppercase">{tc('flyers')}</p>
                   <FlyerList flyers={data.flyers} chainName={chain.name} />
                 </div>

@@ -84,6 +84,20 @@ Unlike the runner's, the token stays in the project: `cloudflared` reads it on e
 
 To update `cloudflared`, change its image version in `synology/tunnel/docker-compose.yml` and rebuild the `smetka-tunnel` project in Container Manager. Cloudflare supports a release for about a year.
 
+## Visitor stats (Umami)
+`synology/stats/docker-compose.yml`, its own Portainer stack `smetka-stats` (Umami 3.5.0 + its own Postgres, separate from the app's).
+1. **Stack:** Portainer → Stacks → Add stack, name `smetka-stats`, paste the file. Under Environment variables add `UMAMI_DB_PASSWORD` and `UMAMI_APP_SECRET` (two different long random strings). Deploy.
+2. **Address:** the tunnel's public hostname `stats.smetka.mk` → HTTP `localhost:8091`.
+3. **First login** at `https://stats.smetka.mk`: `admin` / `umami`. Change that password at once (Settings → Profile).
+4. **Website:** Settings → Websites → Add, domain `smetka.mk`. Its website id plus the URL go in the repo variables `NEXT_PUBLIC_UMAMI_URL=https://stats.smetka.mk` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID`; then run the deploy workflow (they're baked into the web image).
+
+## Cloudflare protection (dashboard, smetka.mk zone)
+- **Cache rule** "Images from R2": `img.smetka.mk` eligible for cache, query string ignored, so floods are served from Cloudflare, not billed as R2 reads. Check with a GET (`curl -s -o /dev/null -D -`): a HEAD always says `DYNAMIC`.
+- The R2 bucket's `r2.dev` URL is **disabled**; only `img.smetka.mk` serves images.
+- **Rate limiting rule**: `img.smetka.mk` and `smetka.mk/api/*`, 300 requests per 10 s per IP, then blocked for 10 s. One home-page visit makes about 80-130 requests.
+- A **billing budget alert** emails at $1 of spend.
+- **Bot Fight Mode is on. Turn it off before the mobile app calls the API**: the free plan can't exempt a path, and it would challenge the app's requests.
+
 ## Changing the site
 Merge to `master`. The workflow builds both images in a few minutes and the `deploy` job restarts the containers right after. A change to `synology/docker-compose.yml` is applied the same way; don't edit the copy on the NAS.
 
