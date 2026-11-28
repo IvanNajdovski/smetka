@@ -107,11 +107,17 @@ def write_chain_day(conn, chain_id: str, day: date, rows: list[dict], parsed_sto
             update price_stores l set last_seen = %(d)s from price_day_links k
             where l.store_no = k.store_no and l.price_id = k.price_id and l.store_no = any(%(s)s)
               and l.last_seen = {prev}""", a).rowcount
+        # `offset 0` keeps the check a per-row lookup on the primary key. As an
+        # anti join the planner trusts stale stats: no row has last_seen = D
+        # yet (the update above just set hundreds of thousands), so it picks a
+        # nested loop over all of them per link. Spar on 2026-11-28 ran 3+ hours
+        # on that plan; the lookup takes ~11 s.
         inserted = conn.execute("""
             insert into price_stores (price_id, store_no, first_seen, last_seen)
             select k.price_id, k.store_no, %(d)s, %(d)s from price_day_links k
             where k.store_no = any(%(s)s)
-              and not exists (select 1 from price_stores l where l.price_id = k.price_id and l.store_no = k.store_no and l.last_seen = %(d)s)""",
+              and not exists (select 1 from price_stores l where l.price_id = k.price_id and l.store_no = k.store_no
+                              and l.last_seen = %(d)s offset 0)""",
             a).rowcount
     if rebuild:
         inserted += _rebuild_around(conn, rebuild, day)
