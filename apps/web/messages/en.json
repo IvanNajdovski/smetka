@@ -611,7 +611,10 @@
     "viewChain": "Promotions and prices",
     "website": "Website",
     "productsPromoTitle": "On promotion and widely sold",
-    "productsTitle": "Widely sold"
+    "productsTitle": "Widely sold",
+    "metaTitle": "Chains and their stores · Сметка",
+    "metaDescription": "All {chains} grocery chains and pharmacies in North Macedonia we compare, with their {stores} stores by town, promotions and prices.",
+    "metaDescriptionGeneric": "The grocery chains and pharmacies in North Macedonia we compare, with their stores by town, promotions and prices."
   },
   "BrandDirectory": {
     "title": "Brands",
@@ -630,7 +633,10 @@
     "from": "from {price}",
     "allProducts": "All {brand} products",
     "departmentsLabel": "Filter brands by department",
-    "all": "All"
+    "all": "All",
+    "metaTitle": "Brands and their prices · Сметка",
+    "metaDescription": "{count} brands sold at the chains in North Macedonia: find a brand and compare its products' prices.",
+    "metaDescriptionGeneric": "The brands sold at the chains in North Macedonia: find a brand and compare its products' prices."
   },
   "ProductsPage": {
     "title": "Products",
@@ -646,6 +652,12 @@
     "gridLabel": "Products",
     "noMatch": "Nothing matches “{q}”.",
     "empty": "Nothing to compare here today.",
-    "unavailable": "Products couldn’t be loaded. Try again in a moment."
+    "unavailable": "Products couldn’t be loaded. Try again in a moment.",
+    "metaTitle": "Products and prices · Сметка",
+    "metaDescription": "Every product the chains in North Macedonia sell, by department, with each chain's price today: find the cheapest.",
+    "categoryMetaTitle": "{name}: prices at every chain · Сметка",
+    "categoryMetaDescription": "{name}: {count, plural, one {# product} other {# products}} with today's price at every chain in North Macedonia. Find the cheapest.",
+    "categorySubtitle": "{count, plural, one {{count} product} other {{count} products}}, each with today's price at every chain.",
+    "breadcrumbHome": "Home"
   }
 }

@@ -3,6 +3,7 @@ import type { MetadataRoute } from 'next';
 import { serverApiClient } from '@/api/server-api-client';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/utils/constants/site.constants';
+import { categoryPath } from '@/utils/helpers/category-path.helpers';
 import { localePath } from '@/utils/helpers/seo.helpers';
 
 // one entry per page (the Macedonian URL) with its English and Albanian
@@ -23,6 +24,24 @@ const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: numb
 // once the product pages pass that.
 export const dynamic = 'force-dynamic';
 
+// every department's and subcategory's page; with the rows unavailable the
+// sitemap goes out without them rather than failing (the product, chain and
+// brand pages matter more)
+const categoryPaths = async (): Promise<string[]> => {
+  try {
+    const all = await serverApiClient.getLandingProductRows();
+    const perDepartment = await Promise.all(
+      all.rows.map(async (d) => {
+        const subs = await serverApiClient.getLandingProductRows({ departmentId: d.category.id });
+        return [categoryPath(d.category), ...subs.rows.map((s) => categoryPath(d.category, s.category))];
+      }),
+    );
+    return perDepartment.flat();
+  } catch {
+    return [];
+  }
+};
+
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const home: MetadataRoute.Sitemap = [
     entry('/', 'daily', 1),
@@ -34,9 +53,10 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product, chain and brand pages
-  const { products, brands, chains } = await serverApiClient.getSitemapEntries();
+  const [{ products, brands, chains }, categories] = await Promise.all([serverApiClient.getSitemapEntries(), categoryPaths()]);
   return [
     ...home,
+    ...categories.map((path) => entry(path, 'daily', 0.7)),
     ...chains.map((slug) => entry(`/chains/${slug}`, 'daily', 0.8)),
     ...products.map((id) => entry(`/products/${id}`, 'daily', 0.6)),
     ...brands.map((id) => entry(`/brands/${id}`, 'weekly', 0.5)),

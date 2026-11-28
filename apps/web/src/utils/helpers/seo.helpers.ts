@@ -90,3 +90,37 @@ export const localeAlternates = (locale: string, path: string) => ({
     'x-default': localePath(routing.defaultLocale, path),
   },
 });
+
+export interface IJsonLdLink {
+  name: string;
+  /** a locale-free path, e.g. /products */
+  path: string;
+}
+
+const absoluteUrl = (locale: string, path: string) => `${SITE_URL}${localePath(locale, path)}`;
+
+// schema.org BreadcrumbList: Google shows it in place of the URL in results
+export const breadcrumbJsonLd = (locale: string, items: IJsonLdLink[]): object => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    item: absoluteUrl(locale, item.path),
+  })),
+});
+
+// schema.org ItemList of the pages an index page links to (a "summary page" list)
+export const itemListJsonLd = (locale: string, name: string, items: IJsonLdLink[]): object => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name,
+  numberOfItems: items.length,
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    url: absoluteUrl(locale, item.path),
+  })),
+});
