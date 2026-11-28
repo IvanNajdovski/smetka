@@ -1,3 +1,5 @@
+import type { IChainStore } from './catalog';
+
 /** what a hero highlight claims about a chain in one department */
 export enum LandingHighlightKindEnum {
   /** lowest price index among the hero chains (identical products only) */
@@ -218,6 +220,72 @@ export interface ILandingBrandsPage {
   pageSize: number;
   /** departments with at least two such brands, most brands first */
   departments: ILandingDepartmentRef[];
+}
+
+/** one chain on the /chains page with its stores */
+export interface IChainDirectoryItem {
+  chain: ILandingChainRef & { websiteUrl?: string };
+  /** its stores, by town then name (a chain priced nationally lists its map-only branches) */
+  stores: IChainStore[];
+  /** products it priced on the price day, and how many of them on promotion */
+  productCount: number;
+  promoCount: number;
+  /** a few of its products at its own price: its promotions first (widely
+   *  sold, then the deeper cut), then its most widely sold */
+  products: ILandingProduct[];
+}
+
+/** GET /landing/chains: every enabled chain, most stores first */
+export interface IChainDirectory {
+  chains: IChainDirectoryItem[];
+}
+
+/** one row of the /products page: a department (or, inside one, a
+ *  subcategory) with its most widely sold products */
+export interface ILandingProductRow {
+  category: ILandingDepartmentRef;
+  /** every product in it on the price day */
+  total: number;
+  items: ILandingCompareProduct[];
+}
+
+/** GET /landing/products/rows: every department as a row, or with
+ *  `departmentId` that department's subcategories */
+export interface ILandingProductRows {
+  day?: string;
+  department?: ILandingDepartmentRef;
+  rows: ILandingProductRow[];
+}
+
+/** one brand on the /brands page */
+export interface ILandingBrandDirectoryItem extends ILandingBrandRef {
+  /** its released products with a photo */
+  productCount: number;
+  /** chains that priced at least one of them on the price day */
+  chainCount: number;
+  manufacturer?: { name: string; nameEn?: string };
+  /** a few of its products, most widely sold first, with the lowest price
+   *  any chain has them at on the price day */
+  products: IBrandDirectoryProduct[];
+}
+
+export interface IBrandDirectoryProduct {
+  goldProductId: string;
+  name: string;
+  nameEn?: string;
+  imageUrl: string;
+  /** the lowest first-class price across the chains, MKD */
+  minPrice?: number;
+}
+
+/** GET /landing/brands/directory: every brand with a released product, most products first */
+export interface ILandingBrandDirectory {
+  items: ILandingBrandDirectoryItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** the filter chips: departments with brands, most brands first, each with its brand count */
+  departments: (ILandingDepartmentRef & { brandCount: number })[];
 }
 
 export interface ILandingProductsPage {

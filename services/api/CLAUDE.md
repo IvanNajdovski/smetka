@@ -623,6 +623,30 @@ nutrition by barcode, `product_label_data` before `product_data`. When any
 of that came from Open Food Facts, `dataCredit` says so and the page must
 show it (ODbL).
 
+`GET /landing/brands/directory` is the web `/brands` page: every brand with
+a released product with an image (own labels and logo-less brands too) with
+its product count, maker, how many chains priced it on the price day and
+`BRAND_DIRECTORY_PRODUCTS` products (most widely sold, lowest first-class
+price), most products first, an optional `departmentId` (only brands with
+a product there; the cards' products and counts are from it too; the
+response carries the department chips, cached), an optional `q` (the brand search's
+either-script name/alias/translation match, `brandNameMatch`), paged in SQL
+(`pageSize` up to 40), not cached. It's declared before `brands/:id`.
+`GET /landing/chains` is the web `/chains` page: every enabled chain with its
+stores (the chain page's store rules: no excluded or permanently closed
+stores, map-only branches for a nationally priced chain), by town then name,
+its product and promotion counts on the price day and
+`CHAIN_DIRECTORY_PRODUCTS` products at its own confirmed first-class price
+(promotions first, then the most widely sold); chains with the most stores
+first; cached like the hero.
+`GET /landing/products/rows` is the web `/products` page: every department
+(highlight departments first, then the biggest), or with `departmentId` its
+subcategories (biggest first), each with `PRODUCT_ROW_SIZE` products (most
+widely sold, then the deeper promotion). One query picks every row's
+products and `products()` prices them all at once (its `goldIds` argument);
+cached per department like the hero, the department rows warmed at start
+(a cold build takes about 3 s). Declared before `products/:id`.
+
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
 otherwise), its highlights and flyers taken from the cached hero slide (so
 they match the home page; empty when the chain has no slide), and its

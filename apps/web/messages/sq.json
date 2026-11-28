@@ -202,7 +202,12 @@
     "toDark": "Kalo në temë të errët",
     "light": "Temë e çelët",
     "dark": "Temë e errët",
-    "slogan": "Pazari, më i lehtë"
+    "slogan": "Pazari, më i lehtë",
+    "chains": "Zinxhirët",
+    "allChains": "Të gjithë zinxhirët dhe dyqanet",
+    "brands": "Brendet",
+    "menu": "Menyja",
+    "products": "Produktet"
   },
   "Highlight": {
     "viewAll": "Shiko të gjitha",
@@ -366,7 +371,9 @@
     "privacy": "Privatësia",
     "terms": "Kushtet e përdorimit",
     "legal": "Informacione ligjore",
-    "slogan": "Pazari, më i lehtë"
+    "slogan": "Pazari, më i lehtë",
+    "allBrands": "Të gjitha brendet",
+    "allChains": "Të gjithë zinxhirët dhe dyqanet"
   },
   "FilterChipRow": {
     "scrollLeft": "Lëviz majtas",
@@ -583,5 +590,62 @@
         ]
       }
     ]
+  },
+  "ChainDirectory": {
+    "title": "Zinxhirët",
+    "subtitle": "{chains, plural, one {{chains} zinxhir} other {{chains} zinxhirë}} dhe barnatore, {stores, plural, one {{stores} dyqan} other {{stores} dyqane}}.",
+    "searchLabel": "Gjeni një zinxhir, dyqan ose qytet",
+    "searchPlaceholder": "Zinxhir, dyqan ose qytet",
+    "unavailable": "Zinxhirët nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë zinxhir ose dyqan për “{q}”.",
+    "chainLink": "{chain}: dyqane, oferta dhe çmime",
+    "noStores": "Të njëjtat çmime në gjithë vendin",
+    "moreTowns": "{count, plural, one {edhe {count} qytet} other {edhe {count} qytete}}",
+    "showStores": "{count, plural, one {Shfaq dyqanin} other {Shfaq {count} dyqane}}",
+    "hideStores": "Fshih",
+    "noTown": "Të tjera",
+    "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "towns": "{count, plural, one {{count} qytet} other {{count} qytete}}",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "promos": "{count, plural, one {{count} në ofertë} other {{count} në ofertë}}",
+    "viewChain": "Oferta dhe çmime",
+    "website": "Faqja e internetit",
+    "productsPromoTitle": "Në ofertë dhe më të shiturat",
+    "productsTitle": "Më të shiturat"
+  },
+  "BrandDirectory": {
+    "title": "Brendet",
+    "subtitle": "Të gjitha brendet me produkte në Сметка, së pari ato me më shumë produkte.",
+    "searchLabel": "Gjeni një brend",
+    "searchPlaceholder": "Emri i brendit, në cirilik ose latinisht",
+    "count": "{count, plural, one {{count} brend} other {{count} brende}}",
+    "found": "{count, plural, one {U gjet {count} brend} other {U gjetën {count} brende}}",
+    "unavailable": "Brendet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë brend për “{q}”.",
+    "empty": "Ende nuk ka brende.",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "chains": "{count, plural, one {në {count} zinxhir} other {në {count} zinxhirë}}",
+    "by": "nga {maker}",
+    "brandLink": "{brand}: produkte dhe çmime",
+    "from": "nga {price}",
+    "allProducts": "Të gjitha produktet e {brand}",
+    "departmentsLabel": "Filtro brendet sipas repartit",
+    "all": "Të gjitha"
+  },
+  "ProductsPage": {
+    "title": "Produktet",
+    "subtitle": "Të gjitha produktet që shesin zinxhirët, sipas reparteve, me çmimin e sotëm në çdo zinxhir.",
+    "searchLabel": "Kërko produkte",
+    "searchPlaceholder": "Kërkoni produkte, p.sh. млеко ose mleko",
+    "departmentsLabel": "Filtro sipas repartit",
+    "subcategoriesLabel": "Filtro sipas kategorisë",
+    "all": "Të gjitha",
+    "allInDepartment": "Të gjitha në repart",
+    "productCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "viewAll": "Shiko të gjitha",
+    "gridLabel": "Produktet",
+    "noMatch": "Asgjë nuk përputhet me “{q}”.",
+    "empty": "Sot nuk ka asgjë për të krahasuar këtu.",
+    "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak."
   }
 }

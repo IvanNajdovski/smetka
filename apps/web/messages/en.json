@@ -202,7 +202,12 @@
     "toDark": "Switch to dark theme",
     "light": "Light theme",
     "dark": "Dark theme",
-    "slogan": "Shopping, made easier"
+    "slogan": "Shopping, made easier",
+    "chains": "Chains",
+    "allChains": "All chains and stores",
+    "brands": "Brands",
+    "menu": "Menu",
+    "products": "Products"
   },
   "Highlight": {
     "viewAll": "View all",
@@ -366,7 +371,9 @@
     "privacy": "Privacy",
     "terms": "Terms of use",
     "legal": "Legal",
-    "slogan": "Shopping, made easier"
+    "slogan": "Shopping, made easier",
+    "allBrands": "All brands",
+    "allChains": "All chains and stores"
   },
   "FilterChipRow": {
     "scrollLeft": "Scroll left",
@@ -583,5 +590,62 @@
         ]
       }
     ]
+  },
+  "ChainDirectory": {
+    "title": "Chains",
+    "subtitle": "{chains, plural, one {{chains} chain} other {{chains} chains}} and pharmacies, {stores, plural, one {{stores} store} other {{stores} stores}}.",
+    "searchLabel": "Find a chain, store or town",
+    "searchPlaceholder": "Chain, store or town",
+    "unavailable": "The chains could not be loaded. Try again in a moment.",
+    "noMatch": "No chain or store matches “{q}”.",
+    "chainLink": "{chain}: stores, promotions and prices",
+    "noStores": "Priced nationally",
+    "moreTowns": "{count, plural, one {{count} more town} other {{count} more towns}}",
+    "showStores": "{count, plural, one {Show the store} other {Show {count} stores}}",
+    "hideStores": "Hide",
+    "noTown": "Other",
+    "stores": "{count, plural, one {{count} store} other {{count} stores}}",
+    "towns": "{count, plural, one {{count} town} other {{count} towns}}",
+    "products": "{count, plural, one {{count} product} other {{count} products}}",
+    "promos": "{count, plural, one {{count} on promotion} other {{count} on promotion}}",
+    "viewChain": "Promotions and prices",
+    "website": "Website",
+    "productsPromoTitle": "On promotion and widely sold",
+    "productsTitle": "Widely sold"
+  },
+  "BrandDirectory": {
+    "title": "Brands",
+    "subtitle": "Every brand with products on Сметка, the ones with the most products first.",
+    "searchLabel": "Find a brand",
+    "searchPlaceholder": "Brand name, in Cyrillic or Latin",
+    "count": "{count, plural, one {{count} brand} other {{count} brands}}",
+    "found": "{count, plural, one {{count} brand found} other {{count} brands found}}",
+    "unavailable": "The brands could not be loaded. Try again in a moment.",
+    "noMatch": "No brand matches “{q}”.",
+    "empty": "No brands yet.",
+    "products": "{count, plural, one {{count} product} other {{count} products}}",
+    "chains": "{count, plural, one {at {count} chain} other {at {count} chains}}",
+    "by": "by {maker}",
+    "brandLink": "{brand}: products and prices",
+    "from": "from {price}",
+    "allProducts": "All {brand} products",
+    "departmentsLabel": "Filter brands by department",
+    "all": "All"
+  },
+  "ProductsPage": {
+    "title": "Products",
+    "subtitle": "Every product the chains sell, by department, with each chain’s price today.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search products, e.g. млеко or mleko",
+    "departmentsLabel": "Filter by department",
+    "subcategoriesLabel": "Filter by category",
+    "all": "All",
+    "allInDepartment": "All in this department",
+    "productCount": "{count, plural, one {{count} product} other {{count} products}}",
+    "viewAll": "View all",
+    "gridLabel": "Products",
+    "noMatch": "Nothing matches “{q}”.",
+    "empty": "Nothing to compare here today.",
+    "unavailable": "Products couldn’t be loaded. Try again in a moment."
   }
 }

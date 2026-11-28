@@ -50,6 +50,25 @@ export const landingBrandsQuerySchema = z.object({
 });
 export type TLandingBrandsQuery = z.infer<typeof landingBrandsQuerySchema>;
 
+// GET /landing/products/rows — the /products page's rows: every
+// department, or one department's subcategories
+export const landingProductRowsQuerySchema = z.object({
+  departmentId: z.string().uuid().optional(),
+});
+export type TLandingProductRowsQuery = z.infer<typeof landingProductRowsQuerySchema>;
+
+// GET /landing/brands/directory — the /brands page: every brand with a
+// released product, a page at a time, optionally a name search
+export const landingBrandDirectoryQuerySchema = z.object({
+  /** only brands with a released product in this department (its card shows those products) */
+  departmentId: z.string().uuid().optional(),
+  /** words to find in the brand's names, aliases or translations (either script) */
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(0).max(500).default(0),
+  pageSize: z.coerce.number().int().min(1).max(40).default(20),
+});
+export type TLandingBrandDirectoryQuery = z.infer<typeof landingBrandDirectoryQuerySchema>;
+
 export const landingIdParamSchema = z.string().uuid();
 
 // GET /landing/chains/:slug

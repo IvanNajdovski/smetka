@@ -55,7 +55,7 @@
     "chainLink": "{chain}: продавници и понуди",
     "logoAlt": "Лого на {chain}",
     "brandsAt": "Брендови во {chain}",
-    "headline": "Знајте колку навистина чини вашата потрошувачка.",
+    "headline": "Дознајте колку навистина чини вашата потрошувачка.",
     "source": "Цени и акции од ценовниците на самите синџири, {day}",
     "loadingHighlights": "Се вчитуваат истакнатите",
     "promoted": "Промовирано",
@@ -202,7 +202,12 @@
     "toDark": "Префрли на темна тема",
     "light": "Светла тема",
     "dark": "Темна тема",
-    "slogan": "Пазарувањето, полесно"
+    "slogan": "Пазарувањето, полесно",
+    "chains": "Синџири",
+    "allChains": "Сите синџири и продавници",
+    "brands": "Брендови",
+    "menu": "Мени",
+    "products": "Производи"
   },
   "Highlight": {
     "viewAll": "Види ги сите",
@@ -366,7 +371,9 @@
     "privacy": "Приватност",
     "terms": "Услови за користење",
     "legal": "Правни информации",
-    "slogan": "Пазарувањето, полесно"
+    "slogan": "Пазарувањето, полесно",
+    "allBrands": "Сите брендови",
+    "allChains": "Сите синџири и продавници"
   },
   "FilterChipRow": {
     "scrollLeft": "Лизгај лево",
@@ -583,5 +590,62 @@
         ]
       }
     ]
+  },
+  "ChainDirectory": {
+    "title": "Синџири",
+    "subtitle": "{chains, plural, one {{chains} синџир} other {{chains} синџири}} и аптеки, {stores, plural, one {{stores} продавница} other {{stores} продавници}}.",
+    "searchLabel": "Најдете синџир, продавница или град",
+    "searchPlaceholder": "Синџир, продавница или град",
+    "unavailable": "Синџирите не можеа да се вчитаат. Обидете се повторно за момент.",
+    "noMatch": "Нема синџир или продавница за „{q}“.",
+    "chainLink": "{chain}: продавници, акции и цени",
+    "noStores": "Исти цени низ целата земја",
+    "moreTowns": "{count, plural, one {уште {count} град} other {уште {count} градови}}",
+    "showStores": "{count, plural, one {Прикажи ја продавницата} other {Прикажи {count} продавници}}",
+    "hideStores": "Скриј",
+    "noTown": "Друго",
+    "stores": "{count, plural, one {{count} продавница} other {{count} продавници}}",
+    "towns": "{count, plural, one {{count} град} other {{count} градови}}",
+    "products": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "promos": "{count, plural, one {{count} на акција} other {{count} на акција}}",
+    "viewChain": "Акции и цени",
+    "website": "Веб-страница",
+    "productsPromoTitle": "На акција и најпродавани",
+    "productsTitle": "Најпродавани"
+  },
+  "BrandDirectory": {
+    "title": "Брендови",
+    "subtitle": "Сите брендови со производи на Сметка, прво оние со најмногу производи.",
+    "searchLabel": "Најдете бренд",
+    "searchPlaceholder": "Име на бренд, на кирилица или латиница",
+    "count": "{count, plural, one {{count} бренд} other {{count} брендови}}",
+    "found": "{count, plural, one {Најден е {count} бренд} other {Најдени се {count} брендови}}",
+    "unavailable": "Брендовите не можеа да се вчитаат. Обидете се повторно за момент.",
+    "noMatch": "Нема бренд за „{q}“.",
+    "empty": "Сè уште нема брендови.",
+    "products": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "chains": "{count, plural, one {во {count} синџир} other {во {count} синџири}}",
+    "by": "од {maker}",
+    "brandLink": "{brand}: производи и цени",
+    "from": "од {price}",
+    "allProducts": "Сите производи од {brand}",
+    "departmentsLabel": "Филтрирај брендови по оддел",
+    "all": "Сите"
+  },
+  "ProductsPage": {
+    "title": "Производи",
+    "subtitle": "Сите производи што ги продаваат синџирите, по оддели, со денешната цена во секој синџир.",
+    "searchLabel": "Пребарај производи",
+    "searchPlaceholder": "Пребарајте производи, на пр. млеко или mleko",
+    "departmentsLabel": "Филтрирај по оддел",
+    "subcategoriesLabel": "Филтрирај по категорија",
+    "all": "Сите",
+    "allInDepartment": "Сè во одделот",
+    "productCount": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "viewAll": "Види ги сите",
+    "gridLabel": "Производи",
+    "noMatch": "Ништо не одговара на „{q}“.",
+    "empty": "Денес тука нема што да се спореди.",
+    "unavailable": "Производите не можеа да се вчитаат. Обидете се повторно за момент."
   }
 }

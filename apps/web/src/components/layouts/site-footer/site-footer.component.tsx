@@ -77,6 +77,16 @@ export const SiteFooter = () => {
                 {t('brands')}
               </Link>
             </li>
+            <li>
+              <Link href="/brands" className={FOOTER_LINK_CLASS}>
+                {t('allBrands')}
+              </Link>
+            </li>
+            <li>
+              <Link href="/chains" className={FOOTER_LINK_CLASS}>
+                {t('allChains')}
+              </Link>
+            </li>
           </ul>
         </nav>
 

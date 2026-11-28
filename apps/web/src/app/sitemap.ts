@@ -24,7 +24,14 @@ const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: numb
 export const dynamic = 'force-dynamic';
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
-  const home: MetadataRoute.Sitemap = [entry('/', 'daily', 1), entry('/privacy', 'weekly', 0.2), entry('/terms', 'weekly', 0.2)];
+  const home: MetadataRoute.Sitemap = [
+    entry('/', 'daily', 1),
+    entry('/products', 'daily', 0.8),
+    entry('/chains', 'daily', 0.7),
+    entry('/brands', 'weekly', 0.6),
+    entry('/privacy', 'weekly', 0.2),
+    entry('/terms', 'weekly', 0.2),
+  ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product, chain and brand pages
   const { products, brands, chains } = await serverApiClient.getSitemapEntries();

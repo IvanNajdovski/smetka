@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
-import { landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
-import type { TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -41,6 +41,13 @@ export class LandingController {
     return this.landingService.cachedProducts(query);
   }
 
+  /** the /products page's rows: every department, or one's subcategories
+   *  (declared before products/:id, which would take "rows" for an id) */
+  @Get('products/rows')
+  async productRows(@Query(new ZodValidationPipe(landingProductRowsQuerySchema)) query: TLandingProductRowsQuery) {
+    return this.landingService.productRows(query);
+  }
+
   @Get('products/:id')
   async product(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.productPage(id);
@@ -49,6 +56,12 @@ export class LandingController {
   @Get('sitemap')
   async sitemap() {
     return this.landingService.sitemap();
+  }
+
+  /** the /chains page: every chain with its stores */
+  @Get('chains')
+  async chains() {
+    return this.landingService.chainDirectory();
   }
 
   @Get('chains/:slug')
@@ -60,6 +73,13 @@ export class LandingController {
   @Get('brands')
   async brands(@Query(new ZodValidationPipe(landingBrandsQuerySchema)) query: TLandingBrandsQuery) {
     return this.landingService.brandsPage(query);
+  }
+
+  /** the /brands page: every brand, a page at a time, optionally a name search
+   *  (declared before brands/:id, which would take "directory" for an id) */
+  @Get('brands/directory')
+  async brandDirectory(@Query(new ZodValidationPipe(landingBrandDirectoryQuerySchema)) query: TLandingBrandDirectoryQuery) {
+    return this.landingService.brandDirectory(query);
   }
 
   @Get('brands/:id')

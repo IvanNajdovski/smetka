@@ -3,6 +3,11 @@ import type { OnApplicationBootstrap } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type {
   IChainFlyer,
+  IChainDirectory,
+  IBrandDirectoryProduct,
+  ILandingProductRows,
+  IChainStore,
+  ILandingBrandDirectory,
   ILandingBrandRef,
   ILandingChainRef,
   ILandingDeals,
@@ -22,7 +27,7 @@ import type {
   ILandingBrandsPage,
   ILandingDepartmentRef,
 } from '@smetka/shared-types';
-import type { TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -31,6 +36,9 @@ import {
   CHAIN_BRANDS,
   HERO_BRANDS,
   SECTION_BRANDS,
+  PRODUCT_ROW_SIZE,
+  CHAIN_DIRECTORY_PRODUCTS,
+  BRAND_DIRECTORY_PRODUCTS,
   BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
   HERO_CHAIN_SLUGS,
@@ -118,6 +126,33 @@ interface IDealLists {
 
 /** keeps a brand's product rows to the ones this chain lists (the chain
  *  page's brand section); nothing when no chain is given */
+/** joins `categories c` to keep a query over `gold_products g` to one
+ *  department (nothing without one) */
+const inDepartment = (departmentId?: string) =>
+  departmentId
+    ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid`
+    : sql``;
+
+/** each word of `q` in one of the brand's names, aliases or translations,
+ *  in either script (`and (...)` clauses for a query over `brands b`) */
+const brandNameMatch = (q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  return sql.join(
+    words.map((word) => {
+      const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      return sql`and (${sql.join(
+        variants.map(
+          (v) => sql`(b.canonical_name ilike ${v} or b.canonical_name_en ilike ${v}
+            or exists (select 1 from brand_aliases a where a.brand_id = b.id and a.raw_text ilike ${v})
+            or exists (select 1 from brand_translations t where t.brand_id = b.id and t.name ilike ${v}))`,
+        ),
+        sql` or `,
+      )})`;
+    }),
+    sql` `,
+  );
+};
+
 const soldAt = (chain?: string) =>
   chain
     ? sql`and exists (select 1 from silver_products_gold_product l
@@ -137,6 +172,9 @@ export class LandingService implements OnApplicationBootstrap {
   /** the home brand section's ranked brands, per department ('' = all) */
   private brandListSlots = new Map<string, ICacheSlot<ILandingBrandRef[]>>();
   private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
+  private chainDirectorySlot: ICacheSlot<IChainDirectory> = {};
+  private brandDirectoryDepartmentsSlot: ICacheSlot<ILandingBrandDirectory['departments']> = {};
+  private productRowSlots = new Map<string, ICacheSlot<ILandingProductRows>>();
   private sitemapCache?: { at: number; value: ISitemapEntries };
   /** product list pages without a search (home, department, chain, brand,
    *  category), keyed by the query; the oldest are dropped past the cap */
@@ -147,6 +185,8 @@ export class LandingService implements OnApplicationBootstrap {
   /** builds the hero once at start, so the first visitor doesn't wait */
   onApplicationBootstrap() {
     void this.hero().catch((e: unknown) => this.logger.warn(`hero warm-up failed: ${String(e)}`));
+    // the /products page's department rows, which take a few seconds
+    void this.productRows({}).catch((e: unknown) => this.logger.warn(`product rows warm-up failed: ${String(e)}`));
     // the home page's All products, which takes seconds to compute
     void this.cachedProducts({ page: 0, pageSize: LANDING_PRODUCTS_WARM_PAGE_SIZE }).catch((e: unknown) =>
       this.logger.warn(`products warm-up failed: ${String(e)}`),
@@ -254,7 +294,13 @@ export class LandingService implements OnApplicationBootstrap {
    * median (biggest saving first), then the rest. `followedBy` (a user id,
    * the watchlist's own route) keeps only that user's followed products.
    */
-  async products(query: TLandingProductsQuery, followedBy?: string, onlyGoldId?: string): Promise<ILandingProductsPage> {
+  async products(
+    query: TLandingProductsQuery,
+    followedBy?: string,
+    onlyGoldId?: string,
+    /** only these products (the /products rows' picks) */
+    goldIds?: string[],
+  ): Promise<ILandingProductsPage> {
     const { page, pageSize } = query;
     let department: ILandingProductsPage['department'];
     if (query.departmentId) {
@@ -307,6 +353,14 @@ export class LandingService implements OnApplicationBootstrap {
           ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
           ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
           ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
+          ${
+            goldIds?.length
+              ? sql`and g.id in (${sql.join(
+                  goldIds.map((id) => sql`${id}::uuid`),
+                  sql`, `,
+                )})`
+              : sql``
+          }
           ${
             followedBy
               ? sql`and gcp.gold_product_id in (select gold_product_id from user_product_stats
@@ -792,6 +846,135 @@ export class LandingService implements OnApplicationBootstrap {
     return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
   }
 
+  /** the /brands page: every brand with a released product with an image
+   *  (own labels and logo-less brands too), most products first, optionally
+   *  each word of `q` in one of its names, aliases or translations; paged in
+   *  SQL, not cached */
+  async brandDirectory(query: TLandingBrandDirectoryQuery): Promise<ILandingBrandDirectory> {
+    const { page, pageSize } = query;
+    const rows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      logo_url: string | null;
+      product_count: number;
+      total: number;
+    }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url,
+             count(*)::int as product_count, count(*) over ()::int as total
+      from brands b
+      join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      ${inDepartment(query.departmentId)}
+      where true ${query.q ? brandNameMatch(query.q) : sql``}
+      group by b.id
+      order by count(*) desc, b.canonical_name
+      limit ${pageSize} offset ${page * pageSize}`);
+    // past the last page the window count is gone: ask for the first row's
+    const total = rows[0]?.total ?? (page > 0 ? (await this.brandDirectory({ ...query, page: 0, pageSize: 1 })).total : 0);
+    const [details, departments] = await Promise.all([
+      this.brandDirectoryDetails(
+        rows.map((r) => r.id),
+        query.departmentId,
+      ),
+      this.cached(this.brandDirectoryDepartmentsSlot, () => this.brandDirectoryDepartments()),
+    ]);
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        logoUrl: r.logo_url ?? undefined,
+        productCount: r.product_count,
+        chainCount: details.get(r.id)?.chainCount ?? 0,
+        manufacturer: details.get(r.id)?.manufacturer,
+        products: details.get(r.id)?.products ?? [],
+      })),
+      total,
+      page,
+      pageSize,
+      departments,
+    };
+  }
+
+  /** the /brands chips: every department with a released product with an
+   *  image, with how many brands have one there; highlight departments
+   *  first, then the most brands */
+  private async brandDirectoryDepartments(): Promise<ILandingBrandDirectory['departments']> {
+    const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null; brands: number }>(sql`
+      select d.id, d.name, d.name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
+             count(distinct g.brand_id)::int as brands
+      from gold_products g
+      join categories c on c.id = g.category_id
+      join categories d on d.id = coalesce(c.parent_id, c.id)
+      where g.status = 'released' and g.image_url is not null and g.brand_id is not null
+      group by d.id
+      order by brands desc, d.name`);
+    // the /products page's order: the highlight departments first, then the most brands
+    const rank = (nameEn: string | null) => {
+      const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');
+      return i < 0 ? Infinity : i;
+    };
+    return rows
+      .sort((a, b) => rank(a.name_en) - rank(b.name_en) || b.brands - a.brands)
+      .map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined, brandCount: r.brands }));
+  }
+
+  /** for the /brands cards: each brand's maker, how many chains priced it
+   *  on the price day, and BRAND_DIRECTORY_PRODUCTS of its products (most
+   *  widely sold first) with their lowest first-class price */
+  private async brandDirectoryDetails(brandIds: string[], departmentId?: string): Promise<
+    Map<string, { chainCount: number; manufacturer?: { name: string; nameEn?: string }; products: IBrandDirectoryProduct[] }>
+  > {
+    const out = new Map<string, { chainCount: number; manufacturer?: { name: string; nameEn?: string }; products: IBrandDirectoryProduct[] }>();
+    if (!brandIds.length) return out;
+    const day = (await this.priceDay()) ?? null;
+    const ids = sql.join(
+      brandIds.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    );
+    const [makers, picks] = await Promise.all([
+      this.db.execute<{ id: string; name: string | null; name_en: string | null; chains: number }>(sql`
+        select b.id, m.name, m.name_en,
+               (select count(distinct gcp.chain_id)::int from gold_chain_prices gcp
+                join gold_products g on g.id = gcp.gold_product_id and g.brand_id = b.id and g.status = 'released'
+                where gcp.day = ${day}::date) as chains
+        from brands b left join manufacturers m on m.id = b.manufacturer_id
+        where b.id in (${ids})`),
+      this.db.execute<{ brand_id: string; gid: string; name: string; name_en: string | null; image_url: string; min_price: number | null }>(sql`
+        with p as (
+          select g.brand_id, g.id as gid, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+                 count(distinct gcp.chain_id) as n,
+                 min(gcp.price) filter (where not gcp.second_class) as min_price
+          from gold_products g
+          left join gold_chain_prices gcp on gcp.gold_product_id = g.id and gcp.day = ${day}::date
+          ${inDepartment(departmentId)}
+          where g.brand_id in (${ids}) and g.status = 'released' and g.image_url is not null
+          group by g.id),
+        ranked as (
+          select p.*, row_number() over (partition by brand_id order by n desc, name, gid) as rn from p)
+        select brand_id, gid, name, name_en, image_url, min_price
+        from ranked where rn <= ${BRAND_DIRECTORY_PRODUCTS} order by brand_id, rn`),
+    ]);
+    for (const m of makers) {
+      out.set(m.id, {
+        chainCount: m.chains ?? 0,
+        manufacturer: m.name ? { name: m.name, nameEn: m.name_en ?? undefined } : undefined,
+        products: [],
+      });
+    }
+    for (const r of picks) {
+      out.get(r.brand_id)?.products.push({
+        goldProductId: r.gid,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        imageUrl: r.image_url,
+        minPrice: r.min_price === null ? undefined : Number(r.min_price),
+      });
+    }
+    return out;
+  }
+
   /** the brand section's search: every brand with a released product with
    *  an image (own labels and logo-less brands too), each word of `q` in
    *  one of its names, aliases or translations, in either script; ranked
@@ -803,21 +986,7 @@ export class LandingService implements OnApplicationBootstrap {
     pageSize: number,
     chain?: string,
   ): Promise<{ items: ILandingBrandRef[]; total: number }> {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
-    const match = sql.join(
-      words.map((word) => {
-        const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-        return sql`and (${sql.join(
-          variants.map(
-            (v) => sql`(b.canonical_name ilike ${v} or b.canonical_name_en ilike ${v}
-              or exists (select 1 from brand_aliases a where a.brand_id = b.id and a.raw_text ilike ${v})
-              or exists (select 1 from brand_translations t where t.brand_id = b.id and t.name ilike ${v}))`,
-          ),
-          sql` or `,
-        )})`;
-      }),
-      sql` `,
-    );
+    const match = brandNameMatch(q);
     const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string | null; total: number }>(sql`
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url, count(*) over ()::int as total
       from brands b
@@ -1038,6 +1207,214 @@ export class LandingService implements OnApplicationBootstrap {
     };
     this.sitemapCache = { at: Date.now(), value };
     return value;
+  }
+
+  /** the /products page's rows, cached like the hero: every department
+   *  (highlight departments first, then the biggest), or with
+   *  `departmentId` its subcategories (biggest first), each with its
+   *  PRODUCT_ROW_SIZE most widely sold products (then the deeper promotion)
+   *  priced like the compare list */
+  async productRows(query: TLandingProductRowsQuery): Promise<ILandingProductRows> {
+    const key = query.departmentId ?? '';
+    let slot = this.productRowSlots.get(key);
+    if (!slot) {
+      slot = {};
+      this.productRowSlots.set(key, slot);
+    }
+    return this.cached(slot, () => this.buildProductRows(query.departmentId));
+  }
+
+  private async buildProductRows(departmentId?: string): Promise<ILandingProductRows> {
+    let department: ILandingProductRows['department'];
+    if (departmentId) {
+      const [row] = await this.db.execute<{ id: string; name: string; name_en: string; name_sq: string | null }>(
+        sql`select c.id, c.name, c.name_en, (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq
+            from categories c where c.id = ${departmentId}::uuid and c.parent_id is null`,
+      );
+      if (!row) throw new NotFoundException('Department not found');
+      department = { id: row.id, name: row.name, nameEn: row.name_en, nameSq: row.name_sq ?? undefined };
+    }
+    const day = await this.priceDay();
+    if (!day) return { day, department, rows: [] };
+    // one query picks every row's products; the compare list prices them in one more
+    const picks = await this.db.execute<{ row_id: string; gid: string; total: number }>(sql`
+      with cur as (
+        select gcp.gold_product_id as gid, g.canonical_name as name,
+               ${departmentId ? sql`c.id` : sql`coalesce(c.parent_id, c.id)`} as row_id,
+               count(distinct gcp.chain_id) as n,
+               max(100 * (1 - gcp.price / gcp.regular)) filter (
+                 where gcp.regular > gcp.price and not gcp.second_class
+                   and 100 * (1 - gcp.price / gcp.regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
+               ) as best_cut
+        from gold_chain_prices gcp
+        join chains ch on ch.id = gcp.chain_id and ch.enabled
+        join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
+        join categories c on c.id = g.category_id
+          ${departmentId ? sql`and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
+        where gcp.day = ${day}::date
+        group by 1, 2, 3),
+      ranked as (
+        select cur.*, row_number() over (partition by row_id order by n desc, best_cut desc nulls last, name, gid) as rn,
+               count(*) over (partition by row_id)::int as total
+        from cur)
+      select row_id, gid, total from ranked where rn <= ${PRODUCT_ROW_SIZE} order by row_id, rn`);
+    if (!picks.length) return { day, department, rows: [] };
+    const rowIds = [...new Set(picks.map((p) => p.row_id))];
+    const gids = picks.map((p) => p.gid);
+    const [cats, priced] = await Promise.all([
+      this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null }>(sql`
+        select c.id, c.name, c.name_en,
+               (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq
+        from categories c where c.id in (${sql.join(
+          rowIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`),
+      this.products({ page: 0, pageSize: gids.length }, undefined, undefined, gids),
+    ]);
+    const byGid = new Map(priced.items.map((p) => [p.goldProductId, p]));
+    const catById = new Map(cats.map((c) => [c.id, c]));
+    const rows = rowIds.flatMap((id) => {
+      const c = catById.get(id);
+      const mine = picks.filter((p) => p.row_id === id);
+      const items = mine.flatMap((p) => byGid.get(p.gid) ?? []);
+      if (!c || !items.length) return [];
+      return [{ category: { id: c.id, name: c.name, nameEn: c.name_en ?? undefined, nameSq: c.name_sq ?? undefined }, total: mine[0].total, items }];
+    });
+    const rank = (nameEn?: string) => {
+      const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');
+      return i < 0 || departmentId ? Infinity : i;
+    };
+    rows.sort((a, b) => rank(a.category.nameEn) - rank(b.category.nameEn) || b.total - a.total);
+    return { day, department, rows };
+  }
+
+  /** the /chains page: every enabled chain with its stores, most stores
+   *  first; the stores follow the chain page's rules (no excluded or closed
+   *  ones, a nationally priced chain shows its map-only branches) */
+  async chainDirectory(): Promise<IChainDirectory> {
+    return this.cached(this.chainDirectorySlot, async () => {
+      const [chains, stores] = await Promise.all([
+        this.db.execute<{
+          id: string;
+          slug: string;
+          name: string;
+          logo_url: string | null;
+          logo_on_dark: boolean;
+          website_url: string | null;
+        }>(sql`select id, slug, name, logo_url, logo_on_dark, website_url from chains where enabled`),
+        this.db.execute<TStoreRow & { chain_id: string }>(sql`
+          select s.chain_id, s.id, s.name, s.address, s.town, s.lat::text as lat, s.lng::text as lng,
+                 s.geocode_confidence::text as geocode_confidence
+          from stores s join chains c on c.id = s.chain_id and c.enabled
+          where not s.excluded_from_comparison
+            and coalesce(s.business_status, '') <> 'CLOSED_PERMANENTLY'
+            and (s.locator_only or not exists (
+              select 1 from stores l where l.chain_id = s.chain_id and l.locator_only))
+          order by s.town nulls last, s.name`),
+      ]);
+      const byChain = new Map<string, IChainStore[]>();
+      for (const r of stores) {
+        const list = byChain.get(r.chain_id) ?? [];
+        list.push(toChainStore(r));
+        byChain.set(r.chain_id, list);
+      }
+      const { counts, products } = await this.chainDirectoryProducts();
+      return {
+        chains: chains
+          .map((c) => ({
+            chain: {
+              id: c.id,
+              slug: c.slug,
+              name: c.name,
+              logoUrl: c.logo_url ?? undefined,
+              logoOnDark: c.logo_on_dark || undefined,
+              websiteUrl: c.website_url ?? undefined,
+            },
+            stores: byChain.get(c.id) ?? [],
+            productCount: counts.get(c.id)?.products ?? 0,
+            promoCount: counts.get(c.id)?.promos ?? 0,
+            products: products.get(c.id) ?? [],
+          }))
+          .sort((a, b) => b.stores.length - a.stores.length || a.chain.name.localeCompare(b.chain.name)),
+      };
+    });
+  }
+
+  /** per chain on the price day: how many products and promotions, and
+   *  CHAIN_DIRECTORY_PRODUCTS products at its own price (confirmed first-class
+   *  prices only): promotions first (widely sold, then the deeper cut), then
+   *  the most widely sold */
+  private async chainDirectoryProducts(): Promise<{
+    counts: Map<string, { products: number; promos: number }>;
+    products: Map<string, ILandingProduct[]>;
+  }> {
+    const counts = new Map<string, { products: number; promos: number }>();
+    const products = new Map<string, ILandingProduct[]>();
+    const day = await this.priceDay();
+    if (!day) return { counts, products };
+    const isPromo = sql`(gcp.regular > gcp.price
+      and 100 * (1 - gcp.price / gcp.regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max})`;
+    const [countRows, rows] = await Promise.all([
+      this.db.execute<{ chain_id: string; products: number; promos: number }>(sql`
+        select gcp.chain_id, count(distinct gcp.gold_product_id)::int as products,
+               (count(distinct gcp.gold_product_id) filter (where ${isPromo} and not gcp.second_class))::int as promos
+        from gold_chain_prices gcp
+        join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
+        where gcp.day = ${day}::date
+        group by 1`),
+      this.db.execute<{
+        chain_id: string;
+        gid: string;
+        name: string;
+        name_en: string | null;
+        image_url: string;
+        price: number;
+        regular: number | null;
+        promo: boolean;
+      }>(sql`
+        with n as (
+          select gold_product_id as gid, count(distinct chain_id) as n
+          from gold_chain_prices where day = ${day}::date group by 1),
+        cur as (
+          select gcp.chain_id, gcp.gold_product_id as gid, gcp.price, gcp.regular, ${isPromo} as promo, n.n,
+                 g.canonical_name as name, g.canonical_name_en as name_en, g.image_url
+          from gold_chain_prices gcp
+          join chains ch on ch.id = gcp.chain_id and ch.enabled
+          join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
+          join n on n.gid = gcp.gold_product_id
+          where gcp.day = ${day}::date and not gcp.second_class
+            and not exists (select 1 from unconfirmed_prices u where u.day = ${day}::date
+                              and u.chain_id = gcp.chain_id and u.gold_product_id = gcp.gold_product_id)),
+        ranked as (
+          select cur.*, row_number() over (
+                   partition by chain_id
+                   order by promo desc, n desc, case when promo then price / regular end, name, gid) as rn
+          from cur)
+        select chain_id, gid, name, name_en, image_url, price, regular, promo
+        from ranked where rn <= ${CHAIN_DIRECTORY_PRODUCTS} order by chain_id, rn`),
+    ]);
+    for (const r of countRows) counts.set(r.chain_id, { products: r.products, promos: r.promos });
+    const ids = rows.map((r) => r.gid);
+    const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
+    for (const r of rows) {
+      const price = Number(r.price);
+      const regular = r.regular === null ? undefined : Number(r.regular);
+      const product: ILandingProduct = {
+        goldProductId: r.gid,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        imageUrl: r.image_url,
+        imageUrls: [],
+        price,
+        regularPrice: r.promo ? regular : undefined,
+        discountPct: r.promo && regular ? Math.round(100 * (1 - price / regular)) : undefined,
+      };
+      attachBrands(attachImages([product], images), brands);
+      const list = products.get(r.chain_id) ?? [];
+      list.push(product);
+      products.set(r.chain_id, list);
+    }
+    return { counts, products };
   }
 
   async chainPage(slug: string): Promise<IChainPage> {

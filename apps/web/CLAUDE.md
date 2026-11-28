@@ -29,6 +29,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Links**: `Link`, `useRouter` and `usePathname` come from
   `@/i18n/navigation` (they keep the locale), never `next/link`.
   `navigation/language-switcher` in the header swaps only the locale.
+- **Header nav**: wide screens (`md`+) show `navigation/chains-menu` (a Headless
+  UI `Menu` of every chain plus "All chains", `/chains`), a Brands link
+  (`/brands`) and a Products link (`/products`), in that order; narrow screens get
+  `navigation/mobile-nav`, a hamburger `Popover` hanging off the `relative`
+  header with the same links (Chains unfolds; following a link closes it via
+  `CloseButton`). Both read the chains from `hooks/use-nav-chains` (the hero
+  chains query the footer shares, so no extra request).
 - **Data names**: the API sends `name`/`nameEn`/`nameSq` (and
   `description`/`descriptionMk`/`descriptionSq`) from the `*_translations`
   tables; pick with `useLocalName()` / `localName()`: mk → mk, en → en ‖
@@ -132,6 +139,26 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/chains/[slug]/[departmentId]` ("View all", `chain-department-products`)
   is every product the chain sells in that department, on the same compare
   list filtered to the chain.
+- **Products, chains and brands indexes**: `/products`
+  (`layouts/products-page`, `GET /landing/products/rows`) has department
+  chips and a search. "All" shows every department as a
+  `lists/product-category-row` (name, count, "View all", its most widely
+  sold products on a `highlight-product-list` with every chain's price); a
+  department chip (or a row's "View all") swaps the rows for its
+  subcategories and adds a subcategory chip row; a subcategory or a search
+  shows the `product-grid` for it (`GET /landing/products`). State is local,
+  not in the URL. `/chains` (`layouts/chain-directory-page`, `GET
+  /landing/chains`) is every chain as a full-width `cards/chain-stores-card`:
+  counts, links, a row of its products at its own price (promotions first),
+  and its stores folded in a `Disclosure` (town columns, scrolling panel); a
+  client-side search over chain, store and town names narrows the cards and
+  opens the matches. `/brands` (`layouts/brand-directory-page`, `GET
+  /landing/brands/directory`) is every brand with a released product as
+  `cards/brand-directory-card`s two to a row (maker, product and chain
+  counts, four products with their lowest price), most products first,
+  "Load more", department chips (the cards' products and counts follow the
+  department) and the API's either-script name search. The server renders
+  the first data of each. All three are in the sitemap and the header.
 - **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
   hero's logo, the department page's heading and the product page's price
   rows; product cards don't link chains, the card is already a link): the
