@@ -1,0 +1,48 @@
+# Umami (visitor stats for smetka.mk) on the Synology NAS. Run it as its own
+# Portainer stack named `smetka-stats` (not `smetka`: the deploy job removes
+# containers in the `smetka` project that its compose file doesn't list).
+# The Cloudflare tunnel sends https://stats.smetka.mk to 127.0.0.1:8091.
+#
+# Set these two as the stack's environment variables in Portainer, never in
+# this file (deploy/README.md, "Visitor stats"):
+#   UMAMI_DB_PASSWORD  any long random string (openssl rand -hex 24)
+#   UMAMI_APP_SECRET   another one; signs the dashboard's login sessions
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.0
+    container_name: smetka-umami
+    restart: unless-stopped
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://umami:${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}@umami-db:5432/umami"
+      APP_SECRET: "${UMAMI_APP_SECRET:?set UMAMI_APP_SECRET}"
+      # no telemetry to Umami's own servers
+      DISABLE_TELEMETRY: "1"
+    # the NAS only; the tunnel publishes it
+    ports:
+      - "127.0.0.1:8091:3000"
+    security_opt:
+      - no-new-privileges:true
+
+  umami-db:
+    image: postgres:17-alpine
+    container_name: smetka-umami-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_DB: umami
+      POSTGRES_PASSWORD: "${UMAMI_DB_PASSWORD:?set UMAMI_DB_PASSWORD}"
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  umami-db:
