@@ -15,7 +15,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **next-intl** (`src/i18n/`): `mk` (default, no prefix), `/en`, `/sq`.
   No locale cookie and no detection (release 1 sets no cookies): the URL
   decides. `src/proxy.ts` is the middleware (Next 16's name). Every page
-  lives under `app/[locale]/`; `robots.ts`, `sitemap.ts` and `icon.svg`
+  lives under `app/[locale]/`; `robots.ts`, `sitemap.ts` and the icons
   stay at `app/`. Pages call `setRequestLocale()`; the layout renders
   `<html lang>` and `NextIntlClientProvider`.
 - **UI text** lives in `messages/{en,mk,sq}.json`, one namespace per
@@ -86,6 +86,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   slogan) is the layout's default Open Graph image (`SHARE_IMAGE_PATH`);
   chain, brand and product pages send their own logo or photo. Re-render it
   if the logo or slogan changes.
+- **Icons**: `app/icon.svg` (follows the theme) plus raster copies of its
+  light version for search engines and phones: `favicon.ico` (16/32/48),
+  `icon1.png` (192, also the Organization logo in the JSON-LD) and
+  `apple-icon.png` (180, on the paper colour). Google's result favicon
+  wants a raster icon, a multiple of 48 px. Re-render all three with sharp
+  if the logo changes.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
   mk URL with its en/sq alternates. Every page's title and description is

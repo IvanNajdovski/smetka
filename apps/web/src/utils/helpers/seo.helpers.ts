@@ -103,7 +103,7 @@ export const siteJsonLd = (locale: TLocale, description: string): object => ({
       name: SITE_NAME,
       alternateName: 'Smetka',
       url: SITE_URL,
-      logo: `${SITE_URL}/icon.svg`,
+      logo: `${SITE_URL}/icon1.png`,
       email: SITE_CONTACT_EMAIL,
     },
     {
