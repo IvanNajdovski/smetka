@@ -100,6 +100,9 @@ jobs:
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
       CLOUDFLARE_R2_BUCKET_NAME: ${{ secrets.CLOUDFLARE_R2_BUCKET_NAME }}
       CLOUDFLARE_R2_PUBLIC_BASE_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_BASE_URL }}
+      SMETKA_PG_SHARED_BUFFERS: ${{ vars.SMETKA_PG_SHARED_BUFFERS }}
+      SMETKA_PG_EFFECTIVE_CACHE_SIZE: ${{ vars.SMETKA_PG_EFFECTIVE_CACHE_SIZE }}
+      SMETKA_PG_WORK_MEM: ${{ vars.SMETKA_PG_WORK_MEM }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,8 +114,9 @@ jobs:
       # runs from docker:cli against the NAS's daemon, reading the file on
       # stdin. The variables above are passed through by name (-e VAR), so
       # no value is written to the command line or the log.
-      # The worker is left alone while a run is in progress (it would kill
-      # the ingest or gold job); the next deploy picks it up.
+      # The worker and Postgres are left alone while a run is in progress
+      # (restarting either would kill the ingest or gold job); the next
+      # deploy picks them up.
       - name: Pull the new images and restart smetka.mk
         run: |
           compose() {
@@ -123,6 +127,7 @@ jobs:
               -e SAMBANOVA_API_KEY -e CLOUDFLARE_ACCOUNT_ID -e WORKERS_AI_CLOUDFLARE_API_KEY \
               -e CLOUDFLARE_R2_ACCOUNT_ID -e CLOUDFLARE_R2_ACCESS_KEY_ID -e CLOUDFLARE_R2_SECRET_ACCESS_KEY \
               -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL -e GHCR_TOKEN -e GHCR_USER \
+              -e SMETKA_PG_SHARED_BUFFERS -e SMETKA_PG_EFFECTIVE_CACHE_SIZE -e SMETKA_PG_WORK_MEM \
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
               < deploy/synology/docker-compose.yml
           }
@@ -130,13 +135,16 @@ jobs:
           # make them first, through the parent folder (/volume1/docker exists)
           docker run --rm -v "$(dirname "$SMETKA_DATA_DIR"):/parent" docker:29-cli \
             mkdir -p "/parent/$(basename "$SMETKA_DATA_DIR")/postgres" "/parent/$(basename "$SMETKA_DATA_DIR")/data/uploads"
-          services="postgres api web"
+          services="api web"
+          up_flags="--remove-orphans"
           if docker ps --format '{{.Names}}' | grep -qx smetka-worker \
              && docker exec smetka-worker pgrep -f "poll_daily|run_daily|run_gold" >/dev/null; then
-            echo "an ingest or gold run is in progress: worker not restarted"
+            # a Postgres settings change would recreate it under the run too
+            echo "an ingest or gold run is in progress: worker and postgres not restarted"
+            up_flags="--no-deps"
           else
-            services="$services worker"
+            services="postgres $services worker"
           fi
           compose pull $services
-          compose up -d --remove-orphans $services
+          compose up -d $up_flags $services
           docker image prune -f

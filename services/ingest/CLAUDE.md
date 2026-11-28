@@ -267,6 +267,18 @@ live before assuming it matches anything here.
   API keeps them off deals, highlights and "cheapest" and shows them last
   with the store counts. About 165 a day (2026-11-21), mostly Montenegro,
   Dim, Zito, Zurmarket and Stokomak.
+- In the same transaction it writes the day's `gold_chain_prices`
+  (migration 0080): each chain's median price per gold product over its
+  stores, the median regular price of its live promotions, and whether the
+  row is second-class produce (on Fruit & Vegetables only). The site's
+  product, deal and chain pages read only this table, never `price_stores`
+  (9M+ rows: per request that took 20-30 s and timed out on the NAS while an
+  ingest ran), so its rules must stay the API's: silver legacy/checked,
+  compared stores, price > 0.2. The table is analysed after each fill
+  (without fresh statistics the API's window queries ran for minutes) and
+  keeps a week. A relink, silver check or gold category change shows on the
+  site after the next fill; `chain_stats.py --prices-only [--day]` refills
+  only this table (about a minute).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
   lists into `chain_flyers` (`position` = the page's order, 0 = main) and
   `data/uploads/flyers/<chain>/` (PDF + page-1 cover, or a cover + viewer

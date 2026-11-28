@@ -19,7 +19,14 @@ the chain's stores that listed it in the last 30 days (Stokomak's Skopsko at
 entry). The API keeps them off "cheapest", deals and highlights and shows
 them with the store counts.
 
+Gold chain prices, into gold_chain_prices in the same transaction: each
+chain's median price per gold product that day (and the median regular price
+of its live promotions), split by second-class produce. The site's product,
+deal and chain pages read this table instead of price_stores, so it must
+match the API's old per-request query (landing.service.ts). A week is kept.
+
     uv run chain_stats.py [--day YYYY-MM-DD]     # default today; replaces that day
+    uv run chain_stats.py --prices-only          # only refill gold_chain_prices
 """
 
 from __future__ import annotations
@@ -99,6 +106,45 @@ group by 1, 2
 """
 
 
+GOLD_CHAIN_PRICES_KEEP_DAYS = 7
+
+# second-class produce: a flagged listing (raw_products.second_class) on a Fruit & Vegetables
+# gold product; its own labelled offer, never cheapest, out of the median, deals and hero
+GOLD_CHAIN_PRICES_SQL = """
+insert into gold_chain_prices (day, chain_id, gold_product_id, second_class, price, regular)
+select %(day)s, r.chain_id, l.gold_product_id,
+       (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false)) sc,
+       percentile_cont(0.5) within group (order by p.price),
+       percentile_cont(0.5) within group (order by p.regular_price)
+         filter (where p.is_promo and p.regular_price > p.price
+                 and (p.promo_end is null or p.promo_end::date >= %(day)s::date))
+from price_stores ps
+join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+join prices p on p.id = ps.price_id
+join raw_products r on r.id = p.raw_product_id
+join silver_products s on s.id = r.silver_product_id and s.check_status in ('legacy', 'checked')
+join silver_products_gold_product l on l.silver_product_id = s.id
+join gold_products g on g.id = l.gold_product_id
+left join categories c on c.id = g.category_id
+left join categories d on d.id = coalesce(c.parent_id, c.id)
+where ps.first_seen <= %(day)s::date and ps.last_seen >= %(day)s::date and p.price > 0.2
+group by 2, 3, 4
+"""
+
+
+def fill_gold_chain_prices(cur, day: dt.date) -> int:
+    """Replace the day's gold_chain_prices and drop days older than a week;
+    returns how many rows."""
+    cur.execute('delete from gold_chain_prices where day = %s or day < %s::date - %s',
+                (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
+    cur.execute(GOLD_CHAIN_PRICES_SQL, {'day': day})
+    n = cur.rowcount
+    # fresh statistics: without them the API's window queries over this table
+    # get nested-loop plans that run for minutes
+    cur.execute('analyze gold_chain_prices')
+    return n
+
+
 def flag_unconfirmed(cur, day: dt.date) -> int:
     """Replace the day's unconfirmed_prices; returns how many."""
     cur.execute(UNCONFIRMED_SQL, {'day': day, 'lookback': UNCONFIRMED_LOOKBACK_DAYS,
@@ -112,8 +158,13 @@ def flag_unconfirmed(cur, day: dt.date) -> int:
     return len(rows)
 
 
-def run(day: dt.date) -> int:
+def run(day: dt.date, prices_only: bool = False) -> int:
     with db.connect() as conn, conn.cursor() as cur:
+        prices = fill_gold_chain_prices(cur, day)
+        print(f'{day}: {prices} gold chain price(s)')
+        if prices_only:
+            conn.commit()
+            return prices
         unconfirmed = flag_unconfirmed(cur, day)
         print(f'{day}: {unconfirmed} unconfirmed chain price(s)')
         out = [str(i) for i in out_of_scope_main_ids(cur)]
@@ -136,8 +187,9 @@ def run(day: dt.date) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--day', type=dt.date.fromisoformat, default=dt.date.today())
+    ap.add_argument('--prices-only', action='store_true', help='only refill gold_chain_prices')
     args = ap.parse_args()
-    run(args.day)
+    run(args.day, args.prices_only)
 
 
 if __name__ == '__main__':

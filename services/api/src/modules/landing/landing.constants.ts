@@ -26,14 +26,6 @@ export const MIN_PRODUCTS_FOR_COUNT_FACT = 5;
 /** a range fact needs at least this many products in the department */
 export const MIN_PRODUCTS_FOR_RANGE = 20;
 
-/** a price row is second-class produce: a flagged listing (raw_products.second_class,
- *  migration 0072) on a Fruit & Vegetables gold product. Needs `r` (raw_products) and
- *  `l` (silver_products_gold_product) in scope. Such a row gets its own labelled offer,
- *  never "cheapest", outside the market median, and stays out of deals and the hero. */
-export const SECOND_CLASS_OFFER_SQL = `(r.second_class and exists (
-  select 1 from gold_products sc_g join categories sc_c on sc_c.id = sc_g.category_id
-  join categories sc_d on sc_d.id = coalesce(sc_c.parent_id, sc_c.id)
-  where sc_g.id = l.gold_product_id and sc_d.name_en = 'Fruit & Vegetables'))`;
 /** products sent per highlight; the web shows 4 and "View more" opens the rest */
 export const PRODUCTS_PER_HIGHLIGHT = 12;
 /** an index at or under this is "below the market" */
