@@ -16,47 +16,44 @@ import type { IPriceRangeProps } from './price-range.types';
 export const PriceRange = ({ priceRange, className = '' }: IPriceRangeProps) => {
   const t = useTranslations('PriceRange');
   const locale = useLocale();
-  const { buttonRef, handlers } = useHoverPopover();
+  const { open, buttonRef, button, panel } = useHoverPopover();
   const { low, high, level } = priceRange;
   const label = t('label', { range: formatDenarRange(low, high, locale) });
 
   return (
     <Popover className={`inline-flex shrink-0 ${className}`}>
-      {({ open, close }) => {
-        const h = handlers(open, close);
-        return (
-          <>
-            <PopoverButton
-              ref={buttonRef}
-              aria-label={label}
-              {...h.button}
-              className="-m-1 rounded-sm p-1 focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              <svg viewBox="0 0 12 12" aria-hidden className="size-3.5">
-                {BAR_HEIGHTS.map((height, i) => (
-                  <rect
-                    key={height}
-                    x={1 + i * (BAR_WIDTH + BAR_GAP)}
-                    y={12 - height}
-                    width={BAR_WIDTH}
-                    height={height}
-                    rx="0.5"
-                    className={i < level ? 'fill-amber' : 'fill-slate/35'}
-                  />
-                ))}
-              </svg>
-            </PopoverButton>
-            <PopoverPanel
-              anchor={{ to: 'top', gap: 6, padding: 12 }}
-              {...h.panel}
-              className="z-50 max-w-64 rounded-card border border-line bg-surface px-3 py-2 shadow-lg"
-            >
-              <p className="text-xs font-medium text-foreground">{label}</p>
-              <p className="mt-0.5 text-xs text-slate">{t('median')}</p>
-            </PopoverPanel>
-          </>
-        );
-      }}
+      <PopoverButton
+        ref={buttonRef}
+        aria-label={label}
+        {...button}
+        aria-expanded={open}
+        className="-m-1 rounded-sm p-1 focus-visible:outline-2 focus-visible:outline-teal"
+      >
+        <svg viewBox="0 0 12 12" aria-hidden className="size-3.5">
+          {BAR_HEIGHTS.map((height, i) => (
+            <rect
+              key={height}
+              x={1 + i * (BAR_WIDTH + BAR_GAP)}
+              y={12 - height}
+              width={BAR_WIDTH}
+              height={height}
+              rx="0.5"
+              className={i < level ? 'fill-amber' : 'fill-slate/35'}
+            />
+          ))}
+        </svg>
+      </PopoverButton>
+      {open ? (
+        <PopoverPanel
+          static
+          anchor={{ to: 'top', gap: 6, padding: 12 }}
+          {...panel}
+          className="z-50 max-w-64 rounded-card border border-line bg-surface px-3 py-2 shadow-lg"
+        >
+          <p className="text-xs font-medium text-foreground">{label}</p>
+          <p className="mt-0.5 text-xs text-slate">{t('median')}</p>
+        </PopoverPanel>
+      ) : null}
     </Popover>
   );
 };
