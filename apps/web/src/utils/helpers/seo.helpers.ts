@@ -1,45 +1,46 @@
 import type { IBrandPage, IProductPage } from '@smetka/shared-types';
 
 import { isAsideOffer } from './offer.helpers';
-import { SITE_URL } from '@/utils/constants/site.constants';
+import { SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from '@/utils/constants/site.constants';
+import { localName } from '@/utils/helpers/locale-name.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
-import { routing } from '@/i18n/routing';
+import { routing, type TLocale } from '@/i18n/routing';
 
 // a JSON-LD object as the text of a <script type="application/ld+json">;
 // "<" is escaped so a name can't close the script tag
 export const jsonLdText = (value: object): string => JSON.stringify(value).replace(/</g, '\\u003c');
 
-// "English — Македонски" when the two differ, so a search in either finds it
-export const bilingualName = (name: string, nameEn?: string): string =>
-  nameEn && nameEn.trim().toLowerCase() !== name.trim().toLowerCase() ? `${nameEn} — ${name}` : name;
+/** a translator for the keys a helper uses (getTranslations of its namespace fits) */
+export type TMetaTranslator<TKey extends string> = (key: TKey, values?: Record<string, string | number>) => string;
 
-export const productDescription = (p: IProductPage): string => {
-  const name = bilingualName(p.name, p.nameEn);
+// the product's description for search results, in the page's language:
+// the cheapest chain and how many were compared
+export const productDescription = (p: IProductPage, locale: TLocale, t: TMetaTranslator<'description' | 'descriptionOne' | 'descriptionNone'>): string => {
+  const name = localName(locale, { mk: p.name, en: p.nameEn });
   const confirmed = p.offers.filter((o) => !isAsideOffer(o));
   const best = confirmed[0];
-  if (!best) return `${name}: brand and prices at the chains in North Macedonia.`;
-  const chains = confirmed.length;
-  return `${name}: from ${formatDenars(best.price)} at ${best.chain.name}${
-    chains > 1 ? `, ${chains} chains compared` : ''
-  }. Today's prices in North Macedonia from the chains' own price lists.`;
+  if (!best) return t('descriptionNone', { name });
+  const values = { name, price: formatDenars(best.price, locale), chain: best.chain.name, count: confirmed.length };
+  return t(confirmed.length > 1 ? 'description' : 'descriptionOne', values);
 };
 
 // schema.org Product with every chain's price that day as an AggregateOffer
 // (unconfirmed and second-class prices left out: they're never "the lowest price")
-export const productJsonLd = (p: IProductPage): object => {
+export const productJsonLd = (p: IProductPage, locale: TLocale): object => {
   const offers = p.offers.filter((o) => !isAsideOffer(o));
   const prices = offers.map((o) => o.price);
-  const url = `${SITE_URL}/products/${p.goldProductId}`;
+  const url = `${SITE_URL}${localePath(locale, `/products/${p.goldProductId}`)}`;
+  const name = localName(locale, { mk: p.name, en: p.nameEn });
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: p.nameEn ?? p.name,
-    alternateName: p.nameEn ? p.name : undefined,
+    name,
+    alternateName: otherNames(name, [p.name, p.nameEn]),
     url,
     image: p.imageUrls.map(resolveAssetUrl),
-    category: p.category ? (p.category.nameEn ?? p.category.name) : undefined,
-    brand: p.brand ? { '@type': 'Brand', name: p.brand.nameEn ?? p.brand.name } : undefined,
+    category: p.category ? localName(locale, { mk: p.category.name, en: p.category.nameEn, sq: p.category.nameSq }) : undefined,
+    brand: p.brand ? { '@type': 'Brand', name: localName(locale, { mk: p.brand.name, en: p.brand.nameEn }) } : undefined,
     offers: prices.length
       ? {
           '@type': 'AggregateOffer',
@@ -59,22 +60,63 @@ export const productJsonLd = (p: IProductPage): object => {
   };
 };
 
-export const brandDescription = (b: IBrandPage): string => {
-  const name = bilingualName(b.brand.name, b.brand.nameEn);
-  const maker = b.brand.manufacturer ? ` by ${b.brand.manufacturer.nameEn ?? b.brand.manufacturer.name}` : '';
-  const intro = b.brand.description ? `${b.brand.description.slice(0, 120).trim()} ` : '';
-  return `${intro}${name}${maker}: ${b.productCount} ${b.productCount === 1 ? 'product' : 'products'} with today's prices at the chains in North Macedonia.`;
+// the brand's description for search results, in the page's language; the
+// brand's own blurb (written in English) leads only on the English page
+export const brandDescription = (b: IBrandPage, locale: TLocale, t: TMetaTranslator<'description' | 'descriptionMaker'>): string => {
+  const name = localName(locale, { mk: b.brand.name, en: b.brand.nameEn });
+  const m = b.brand.manufacturer;
+  const maker = m ? localName(locale, { mk: m.name, en: m.nameEn }) : undefined;
+  const intro = locale === 'en' && b.brand.description ? `${b.brand.description.slice(0, 120).trim()} ` : '';
+  return intro + t(maker ? 'descriptionMaker' : 'description', { name, maker: maker ?? '', count: b.productCount });
 };
 
-export const brandJsonLd = (b: IBrandPage): object => ({
+export const brandJsonLd = (b: IBrandPage, locale: TLocale): object => {
+  const name = localName(locale, { mk: b.brand.name, en: b.brand.nameEn });
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Brand',
+    name,
+    alternateName: otherNames(name, [b.brand.name, b.brand.nameEn]),
+    url: `${SITE_URL}${localePath(locale, `/brands/${b.brand.id}`)}`,
+    logo: b.brand.logoUrl ? resolveAssetUrl(b.brand.logoUrl) : undefined,
+    description: b.brand.description,
+    sameAs: b.brand.websiteUrl ? [b.brand.websiteUrl] : undefined,
+  };
+};
+
+// the item's names other than the one shown, for alternateName (a search in
+// either script finds it); undefined when there are none
+const otherNames = (shown: string, names: (string | undefined)[]): string | undefined => {
+  const rest = [...new Set(names.filter((n): n is string => !!n && n.trim().toLowerCase() !== shown.trim().toLowerCase()))];
+  return rest.length ? rest.join(' / ') : undefined;
+};
+
+// the site itself, for the home page: who publishes it (Organization) and the
+// site's name in each language (WebSite), which Google uses for the site name
+// in results
+export const siteJsonLd = (locale: TLocale, description: string): object => ({
   '@context': 'https://schema.org',
-  '@type': 'Brand',
-  name: b.brand.nameEn ?? b.brand.name,
-  alternateName: b.brand.nameEn ? b.brand.name : undefined,
-  url: `${SITE_URL}/brands/${b.brand.id}`,
-  logo: b.brand.logoUrl ? resolveAssetUrl(b.brand.logoUrl) : undefined,
-  description: b.brand.description,
-  sameAs: b.brand.websiteUrl ? [b.brand.websiteUrl] : undefined,
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      alternateName: 'Smetka',
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      email: SITE_CONTACT_EMAIL,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: 'Smetka',
+      url: `${SITE_URL}${localePath(locale, '/')}`,
+      description,
+      inLanguage: locale,
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
 });
 
 // canonical and hreflang links for a page in every language: Macedonian has

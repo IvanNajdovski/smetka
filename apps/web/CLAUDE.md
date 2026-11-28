@@ -88,9 +88,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   if the logo or slogan changes.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
-  mk URL with its en/sq alternates. Page titles and descriptions are still
-  English + Macedonian (`bilingualName()`); localise them once the pages
-  are final.
+  mk URL with its en/sq alternates. Every page's title and description is
+  in the page's language.
 - **Accounts flag**: `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` (`.env.local`)
   turns on login, sign-up, My products and the header's account links;
   off, `app/[locale]/(account)/layout.tsx` 404s them. They're English only.
@@ -235,10 +234,14 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Search engines**: the chain, brand and product pages are server-rendered
   the chain page's way (`serverApiClient`, `cache()`d loader shared by
   `generateMetadata` and the page, `initialData`, `revalidate = 3600`, 404
-  for an unknown id). Their titles and descriptions carry both the English
-  and Macedonian names (`utils/helpers/seo.helpers.ts`, `bilingualName()`),
-  and they print schema.org JSON-LD (Product with an `AggregateOffer` in
-  MKD, Brand). The index pages (`/products`, `/categories/…`, `/chains`,
+  for an unknown id). Their titles and descriptions are in the page's
+  language: the name via `localName()`, the text from the `ProductMeta` /
+  `BrandMeta` messages (`productDescription()`, `brandDescription()` in
+  `utils/helpers/seo.helpers.ts`; a brand's English blurb leads only on
+  /en). They print schema.org JSON-LD (Product with an `AggregateOffer` in
+  MKD, Brand) named in the page's language, the other script as
+  `alternateName`. The home page prints Organization + WebSite
+  (`siteJsonLd()`); there's no `SearchAction`, as the site has no search URL. The index pages (`/products`, `/categories/…`, `/chains`,
   `/brands`) have titles and descriptions in the page's language (`metaTitle`
   / `metaDescription` / `categoryMeta*` messages) and print a
   `BreadcrumbList` plus an `ItemList` of the pages they link to
