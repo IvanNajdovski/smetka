@@ -297,8 +297,6 @@
     "pricesLabel": "Çmimi në çdo zinxhir, fillimisht më i liri",
     "unconfirmedTitle": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj",
     "unconfirmed": "{stores}/{total} dyqane",
-    "secondClassTitle": "Klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
-    "secondClass": "Klasa 2",
     "showLess": "Shfaq më pak",
     "viewMore": "Shiko edhe {count}",
     "average": "mes. {price}"
@@ -334,7 +332,7 @@
     "pricesSubtitleDay": "Fillimisht më të lirët, {day}. Çdo çmim është mediana në dyqanet e zinxhirit.",
     "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e zinxhirit.",
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
-    "secondClass": "klasa e dytë e zinxhirit; nuk llogaritet si më i liri",
+    "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
     "cheapest": "Më i liri",
     "spottedProblem": "Vutë re diçka të gabuar?"
   },
@@ -666,5 +664,28 @@
     "otherTown": "Tjetër",
     "unavailable": "Dyqanet nuk mund të ngarkohen tani. Provoni përsëri.",
     "directions": "Shiko udhëzimet"
+  },
+  "Quality": {
+    "extra": "Ekstra",
+    "first": "Klasa 1",
+    "second": "Klasa 2",
+    "third": "Klasa 3",
+    "title": "Cilësia sipas etiketës së zinxhirit",
+    "lowTitle": "Klasë më e ulët sipas etiketës së zinxhirit; nuk llogaritet si më e lira"
+  },
+  "PriceRange": {
+    "label": "Çmimi ndryshon sipas dyqanit: {range}",
+    "median": "Çmimi i shfaqur është mesatarja (mediana) nëpër dyqane."
+  },
+  "ProductMeta": {
+    "title": "{name}: çmimet në zinxhirë · Сметка",
+    "description": "{name}: nga {price} te {chain}, {count} zinxhirë të krahasuar. Çmimet e sotme në Maqedoninë e Veriut nga listat e çmimeve të zinxhirëve.",
+    "descriptionOne": "{name}: {price} te {chain}. Çmimi i sotëm në Maqedoninë e Veriut nga lista e çmimeve e zinxhirit.",
+    "descriptionNone": "{name}: marka dhe çmimet në zinxhirët e Maqedonisë së Veriut."
+  },
+  "BrandMeta": {
+    "title": "{name}: produktet dhe çmimet · Сметка",
+    "description": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut.",
+    "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut."
   }
 }

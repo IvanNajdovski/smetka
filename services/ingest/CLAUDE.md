@@ -273,7 +273,11 @@ live before assuming it matches anything here.
   row is second-class produce (on Fruit & Vegetables only) and how many of
   the chain's stores list it (`stores`, migration 0081), plus
   `chain_day_stores`: each chain's stores with any price list that day (the
-  site's "at 23 of 40 stores"; dm and Eurofarm have one national list, 1). The site's
+  site's "at 23 of 40 stores"; dm and Eurofarm have one national list, 1).
+  Migration 0082 adds `price_low` / `price_high` (10th and 90th percentile
+  of the store prices, computed in the median's sort: the site's spread
+  bars) and `grade`, the listings' produce grade when they agree
+  (`raw_products.produce_grade`, Fruit & Vegetables only). The site's
   product, deal and chain pages read only this table, never `price_stores`
   (9M+ rows: per request that took 20-30 s and timed out on the NAS while an
   ingest ran), so its rules must stay the API's: silver legacy/checked,

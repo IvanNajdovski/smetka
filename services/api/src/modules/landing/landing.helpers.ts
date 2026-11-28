@@ -1,4 +1,4 @@
-import { LandingHighlightKindEnum } from '@smetka/shared-types';
+import { LandingHighlightKindEnum, ProduceGradeEnum } from '@smetka/shared-types';
 
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import type {
@@ -23,6 +23,7 @@ import {
   MIN_PRODUCTS_FOR_RANGE,
   MIN_PROMOS_FOR_CLAIM,
   PRODUCTS_PER_HIGHLIGHT,
+  PRICE_RANGE_LEVELS,
 } from './landing.constants.js';
 
 export interface IDepartmentStatRow {
@@ -285,7 +286,24 @@ export interface ICompareOfferRow {
   /** the chain's stores listing it that day, and with a list that day (migration 0081) */
   avail?: number | null;
   avail_of?: number | null;
+  /** 10th and 90th percentile of its store prices, and the produce grade (migration 0082) */
+  lo?: number | null;
+  hi?: number | null;
+  grade?: number | null;
 }
+
+/** "the price varies by store": 1 bar under 5% between the 10th and 90th
+ *  percentile store price, 2 under 15%, 3 above; none when they round to the
+ *  same denar (most rows: one price at every store) */
+export const withPriceRange = (offer: ILandingOffer, low?: number | null, high?: number | null): ILandingOffer => {
+  if (low === null || low === undefined || high === null || high === undefined) return offer;
+  const lo = Math.round(Number(low));
+  const hi = Math.round(Number(high));
+  if (hi <= lo || lo <= 0) return offer;
+  const spread = (hi - lo) / lo;
+  offer.priceRange = { low: lo, high: hi, level: spread < PRICE_RANGE_LEVELS[0] ? 1 : spread < PRICE_RANGE_LEVELS[1] ? 2 : 3 };
+  return offer;
+};
 
 /** "at 23 of 40 stores": only for a chain with per-store lists (not one
  *  national list) and a row filled with the counts */
@@ -320,11 +338,18 @@ export const compareProduct = (
   const offers = row.offers.flatMap((o) => {
     const chain = chains.get(o.chain_id);
     if (!chain) return [];
-    const offer = withAvailability(toOffer(chain, Number(o.price), o.regular === null ? null : Number(o.regular)), o.avail, o.avail_of);
+    const offer = withPriceRange(
+      withAvailability(toOffer(chain, Number(o.price), o.regular === null ? null : Number(o.regular)), o.avail, o.avail_of),
+      o.lo,
+      o.hi,
+    );
     if (o.stores !== null && o.stores !== undefined) {
       offer.unconfirmed = { stores: Number(o.stores), stores30d: Number(o.stores_30d ?? o.stores) };
     }
     if (o.second_class) offer.secondClass = true;
+    if (o.grade !== null && o.grade !== undefined && Object.values(ProduceGradeEnum).includes(Number(o.grade))) {
+      offer.grade = Number(o.grade) as ProduceGradeEnum;
+    }
     return [offer];
   });
   const top = offers.find((o) => o.chain.id === ownChainId) ?? offers[0];

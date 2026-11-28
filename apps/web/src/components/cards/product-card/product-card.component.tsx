@@ -18,7 +18,10 @@ import { FollowButton } from '@/components/buttons/follow-button/follow-button.c
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
+import { PriceRange } from '@/components/indicators/price-range/price-range.component';
+import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
+import { ProduceGradeEnum } from '@smetka/shared-types';
 
 import { OFFERS_SHOWN } from './product-card.constants';
 import { productBadge } from './product-card.helpers';
@@ -121,11 +124,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                       {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                     </span>
                   ) : null}
-                  {o.secondClass ? (
-                    <span className="shrink-0 rounded-chip border border-line px-1 text-[11px] text-ink-2" title={t('secondClassTitle')}>
-                      {t('secondClass')}
-                    </span>
-                  ) : null}
+                  {o.grade !== undefined || o.secondClass ? <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} /> : null}
                   {/* in a narrow card (two across on a phone) the old price goes under
                       the new one, so the chain name keeps room */}
                   {/* the price, with the store-availability pie under it */}
@@ -146,7 +145,12 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                         {formatDenars(o.price, locale)}
                       </span>
                     </span>
-                    {o.availability && !o.unconfirmed ? <StoreAvailability availability={o.availability} /> : null}
+                    {(o.availability || o.priceRange) && !o.unconfirmed ? (
+                      <span className="flex items-center gap-1.5">
+                        {o.priceRange ? <PriceRange priceRange={o.priceRange} /> : null}
+                        {o.availability ? <StoreAvailability availability={o.availability} /> : null}
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               ))}

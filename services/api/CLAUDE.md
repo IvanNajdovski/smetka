@@ -584,6 +584,14 @@ stores listing the product that day with their price, read from
 `gold_chain_prices`, second-class produce left out); store coordinates come
 with `approximate` (confidence under 0.9).
 
+**Price spread and produce grade** (migration 0082, both precomputed by
+`chain_stats.py`, read as columns): offers carry `priceRange: {low, high,
+level}` from `gold_chain_prices.price_low/high` (`withPriceRange()`: 1-3
+bars at `PRICE_RANGE_LEVELS`, none when they round to one denar) and, on
+produce, `grade` (`ProduceGradeEnum`: 0 екстра, 1, 2, 3) from
+`gold_chain_prices.grade`. `raw_products.produce_grade` is set by the
+second-class trigger (`produce_grade()`); `second_class` is grade 2 or worse.
+
 **Second-class produce** (`raw_products.second_class`, set by a trigger from
 the chain's text, migration 0072: "2 КЛАСА", "НАМАЛЕН…", Zito's trailing
 "Б") sits in the regular gold product. It counts only on Fruit & Vegetables

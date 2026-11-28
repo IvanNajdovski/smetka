@@ -1,14 +1,15 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { TLocale } from '@/i18n/routing';
 import { ApiError } from '@smetka/api-client';
 import type { IProductPage } from '@smetka/shared-types';
 
 import { serverApiClient } from '@/api/server-api-client';
+import { localName } from '@/utils/helpers/locale-name.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
-import { bilingualName, jsonLdText, localeAlternates, productDescription, productJsonLd } from '@/utils/helpers/seo.helpers';
+import { jsonLdText, localeAlternates, productDescription, productJsonLd } from '@/utils/helpers/seo.helpers';
 
 import { Header } from '@/components/layouts/header/header.component';
 import { SiteFooter } from '@/components/layouts/site-footer/site-footer.component';
@@ -37,10 +38,11 @@ export const generateMetadata = async ({ params }: IProductRoutePageProps): Prom
   const { locale, id } = await params;
   const data = await loadProduct(id);
   if (!data) return {};
-  const title = bilingualName(data.name, data.nameEn);
-  const description = productDescription(data);
+  const t = await getTranslations({ locale: locale as TLocale, namespace: 'ProductMeta' });
+  const title = localName(locale as TLocale, { mk: data.name, en: data.nameEn });
+  const description = productDescription(data, locale as TLocale, t);
   return {
-    title: `${title}: prices · Сметка`,
+    title: t('title', { name: title }),
     description,
     alternates: localeAlternates(locale, `/products/${id}`),
     openGraph: { type: 'website', title, description, images: data.imageUrls.slice(0, 1).map(resolveAssetUrl) },
@@ -56,7 +58,7 @@ const ProductRoutePage = async ({ params }: IProductRoutePageProps) => {
     <>
       <Header />
       <main className="flex-1">
-        {data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd(data)) }} /> : null}
+        {data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd(data, locale as TLocale)) }} /> : null}
         <ProductPage goldProductId={id} initialData={data} />
       </main>
       <SiteFooter />

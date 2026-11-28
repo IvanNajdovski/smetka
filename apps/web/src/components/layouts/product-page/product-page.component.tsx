@@ -14,7 +14,10 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
+import { PriceRange } from '@/components/indicators/price-range/price-range.component';
+import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
+import { ProduceGradeEnum } from '@smetka/shared-types';
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
@@ -35,7 +38,6 @@ const LABEL_CLASS = 'mb-2 text-xs font-medium tracking-wide text-slate uppercase
 // nutrition), then the brand and its maker
 export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) => {
   const t = useTranslations('ProductPage');
-  const tp = useTranslations('ProductCard');
   const ta = useTranslations('Allergens');
   const locale = useLocale();
   const localName = useLocalName();
@@ -182,10 +184,10 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                               {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                             </span>
                           ) : null}
-                          {o.secondClass ? (
-                            <span className="text-xs text-slate">
-                              <span className="rounded-chip border border-line px-1.5 py-px font-medium text-ink-2">{tp('secondClass')}</span>{' '}
-                              {t('secondClass')}
+                          {o.grade !== undefined || o.secondClass ? (
+                            <span className="flex items-center gap-1.5 text-xs text-slate">
+                              <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} />
+                              {o.secondClass ? t('secondClass') : null}
                             </span>
                           ) : null}
                         </span>
@@ -206,10 +208,11 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                             {formatDenars(o.price, locale)}
                           </span>
                         </span>
-                        {/* under the price: how far above the cheapest, then the store-availability pie */}
-                        {more || (o.availability && !o.unconfirmed) ? (
+                        {/* under the price: how far above the cheapest, the price-spread bars and the store-availability pie */}
+                        {more || ((o.availability || o.priceRange) && !o.unconfirmed) ? (
                           <span className="flex items-center gap-2">
                             {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
+                            {o.priceRange && !o.unconfirmed ? <PriceRange priceRange={o.priceRange} /> : null}
                             {o.availability && !o.unconfirmed ? (
                               <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} />
                             ) : null}
