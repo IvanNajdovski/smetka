@@ -72,9 +72,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Inside cards, lay out by the card's width (`@container`, as the product
   card's price rows do), not the screen's. The hero slide and the chain
   page header show the chain-logo panel only from `lg` (the logo is beside
-  the name anyway); from `lg` the flyers lie inside that box along its
-  bottom edge (absolute: they add no height), and the logo is centred above
-  them (`pb-36`) with or without flyers, so it never moves.
+  the name anyway); from `lg` the logo is always centred in that box and
+  the flyers sit small (`compact`) in its bottom-left corner, absolute and
+  unlabelled, so they add no height and stay clear of the logo.
 - **Share card**: `public/og-image.png` (1200x630: logo, "Сметка", the
   slogan) is the layout's default Open Graph image (`SHARE_IMAGE_PATH`);
   chain, brand and product pages send their own logo or photo. Re-render it
