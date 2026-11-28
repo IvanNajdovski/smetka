@@ -75,4 +75,23 @@ describe('matchStoreByAddress', () => {
     const twins = [{ id: 'a', address: 'Христо Татарчев 47' }, { id: 'b', address: 'Христо Татарчев 47 В' }];
     expect(matchStoreByAddress(parseReceiptBody(KAM_HEADER).headerLines, twins)).toBeUndefined();
   });
+
+  // Tinex #0136 and Vero #0287, 2026-11-26/27
+  it("prefers the branch's address over the company seat printed above it (Tinex)", () => {
+    const header = ['ТИНЕКС МАРКЕТ ДООЕЛ СКОПЈЕ', 'ВАСИЛ ЃОРГОВ 16-1/МАН.1', 'ПОД.СУПЕР ТИНЕКС ЕАСТ ГАТЕ СКОПЈЕ', 'БЕЛАСИЦА 2'];
+    const tinex = [
+      { id: 'zebra', address: 'ул. Васил Ѓоргов бр. 16' },
+      { id: 'eastgate', address: 'ул. Беласица бр. 2 (East Gate Mall)' },
+    ];
+    expect(matchStoreByAddress(header, tinex)).toBe('eastgate');
+  });
+
+  it('tells two stores at one address apart by the store name in the header (Vero 9 vs Џамбо 1)', () => {
+    const header = ['ВЕРОПУЛОС ДООЕЛ', 'БУЛ. КОЧО РАЦИН 1-СКОПЈЕ', 'СУПЕРМАРКЕТ ВЕРО 9', 'БУЛ. КОЧО РАЦИН 1-СКОПЈЕ'];
+    const vero = [
+      { id: 'vero9', name: 'ВЕРО 9', address: 'Бул. Кочо Рацин бр.1' },
+      { id: 'jumbo1', name: 'ЏАМБО 1', address: 'Бул. Кочо Рацин бр.1' },
+    ];
+    expect(matchStoreByAddress(header, vero)).toBe('vero9');
+  });
 });
