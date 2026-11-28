@@ -1770,11 +1770,33 @@ export const goldChainPrices = pgTable(
     secondClass: boolean('second_class').notNull(),
     price: doublePrecision('price').notNull(),
     regular: doublePrecision('regular'),
+    /** the chain's compared stores listing it that day (null on rows filled before 0081) */
+    stores: integer('stores'),
     ...createdAt,
   },
   (table) => [
     primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass] }),
     index('gold_chain_prices_day_gold_product_id_idx').on(table.day, table.goldProductId),
     index('gold_chain_prices_gold_product_id_idx').on(table.goldProductId),
+  ],
+);
+
+/** per chain and day: its compared stores with a price list that day (any
+ *  product), the "of N stores" in "available at 23 of 40 stores".
+ *  Written with gold_chain_prices by services/ingest's chain_stats.py; a
+ *  chain with one national list (dm, Eurofarm) has 1 and shows no count */
+export const chainDayStores = pgTable(
+  'chain_day_stores',
+  {
+    day: date('day').notNull(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    stores: integer('stores').notNull(),
+    ...createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.chainId] }),
+    index('chain_day_stores_chain_id_idx').on(table.chainId),
   ],
 );

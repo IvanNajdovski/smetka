@@ -25,3 +25,4 @@ export const getChainDirectory = () => apiClient.getChainDirectory();
 export const getBrandDirectory = (query: Partial<TLandingBrandDirectoryQuery>) => apiClient.getLandingBrandDirectory(query);
 
 export const getProductRows = (departmentId?: string) => apiClient.getLandingProductRows({ departmentId });
+export const getProductStores = (id: string) => apiClient.getProductStores(id);

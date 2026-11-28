@@ -2,6 +2,8 @@ import type { ILandingProductRow } from '@smetka/shared-types';
 
 export interface IProductCategoryRowProps {
   row: ILandingProductRow;
-  /** "View all": open the row's department (or subcategory) */
+  /** the row's own page (locale prefix included), a real link for crawlers and new tabs */
+  href: string;
+  /** "View all" with a plain click: open the row's department (or subcategory) in place */
   onViewAll: (categoryId: string) => void;
 }

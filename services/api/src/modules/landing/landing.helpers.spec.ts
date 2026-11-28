@@ -3,6 +3,7 @@ import { LandingHighlightKindEnum } from '@smetka/shared-types';
 import type { ILandingProduct } from '@smetka/shared-types';
 
 import {
+  withAvailability,
   heroSlideOrder,
   storeCities,
   toChainStore,
@@ -298,6 +299,19 @@ describe('toOffer', () => {
     const chain = { id: 'kam', slug: 'kam', name: 'KAM' };
     expect(toOffer(chain, 50, 50).discountPct).toBeUndefined();
     expect(toOffer(chain, 75, 100)).toMatchObject({ regularPrice: 100, discountPct: 25 });
+  });
+});
+
+describe('withAvailability', () => {
+  const chain = { id: 'kam', slug: 'kam', name: 'KAM' };
+  it('sets the store counts for a chain with per-store lists', () => {
+    expect(withAvailability(toOffer(chain, 50), 23, 40).availability).toEqual({ stores: 23, of: 40 });
+  });
+  it('leaves out a national list, a row without counts, and caps at the total', () => {
+    expect(withAvailability(toOffer(chain, 50), 1, 1).availability).toBeUndefined();
+    expect(withAvailability(toOffer(chain, 50), null, 40).availability).toBeUndefined();
+    expect(withAvailability(toOffer(chain, 50), 30, null).availability).toBeUndefined();
+    expect(withAvailability(toOffer(chain, 50), 42, 40).availability).toEqual({ stores: 40, of: 40 });
   });
 });
 

@@ -14,6 +14,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
+import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
@@ -189,6 +190,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                           ) : null}
                         </span>
                       </Link>
+                      {o.availability && !o.unconfirmed ? (
+                        <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} />
+                      ) : null}
                       <span className="ml-auto flex shrink-0 flex-col items-end">
                         <span className="flex items-baseline gap-2">
                           {o.discountPct ? (

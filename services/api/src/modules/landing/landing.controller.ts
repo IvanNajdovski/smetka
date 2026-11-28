@@ -48,6 +48,12 @@ export class LandingController {
     return this.landingService.productRows(query);
   }
 
+  /** the product page's store availability: every store listing it today */
+  @Get('products/:id/stores')
+  async productStores(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productStores(id);
+  }
+
   @Get('products/:id')
   async product(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.productPage(id);

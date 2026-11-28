@@ -6,6 +6,7 @@ import type {
   IChainPage,
   ISitemapEntries,
   IProductPage,
+  IProductStoreAvailability,
   IAppUser,
   IBrand,
   IBrandProduct,
@@ -266,6 +267,11 @@ export class ApiClient {
   /** public: one released product with its prices, diet facts and ingredients */
   getProductPage(id: string): Promise<IProductPage> {
     return this.get(`/landing/products/${encodeURIComponent(id)}`);
+  }
+
+  /** public: every store listing a product today, per chain (the product page's store availability) */
+  getProductStores(id: string): Promise<IProductStoreAvailability> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/stores`);
   }
 
   /** the user's followed products, priced like the compare list, one page */

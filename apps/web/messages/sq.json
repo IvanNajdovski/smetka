@@ -611,7 +611,10 @@
     "viewChain": "Oferta dhe çmime",
     "website": "Faqja e internetit",
     "productsPromoTitle": "Në ofertë dhe më të shiturat",
-    "productsTitle": "Më të shiturat"
+    "productsTitle": "Më të shiturat",
+    "metaTitle": "Zinxhirët dhe dyqanet në Maqedoni · Сметка",
+    "metaDescription": "Të gjithë {chains} zinxhirët e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me {stores} dyqanet e tyre sipas qyteteve, aksionet dhe çmimet.",
+    "metaDescriptionGeneric": "Zinxhirët e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me dyqanet e tyre sipas qyteteve, aksionet dhe çmimet."
   },
   "BrandDirectory": {
     "title": "Brendet",
@@ -630,7 +633,10 @@
     "from": "nga {price}",
     "allProducts": "Të gjitha produktet e {brand}",
     "departmentsLabel": "Filtro brendet sipas repartit",
-    "all": "Të gjitha"
+    "all": "Të gjitha",
+    "metaTitle": "Brendet dhe çmimet e tyre · Сметка",
+    "metaDescription": "{count} brende që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij.",
+    "metaDescriptionGeneric": "Brendet që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij."
   },
   "ProductsPage": {
     "title": "Produktet",
@@ -646,6 +652,19 @@
     "gridLabel": "Produktet",
     "noMatch": "Asgjë nuk përputhet me “{q}”.",
     "empty": "Sot nuk ka asgjë për të krahasuar këtu.",
-    "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak."
+    "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "metaTitle": "Produkte dhe çmime në markete · Сметка",
+    "metaDescription": "Çdo produkt që shesin marketet në Maqedoninë e Veriut, sipas reparteve, me çmimin e sotëm në çdo zinxhir: gjeni më të lirin.",
+    "categoryMetaTitle": "{name}: çmimet në çdo zinxhir · Сметка",
+    "categoryMetaDescription": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimin e sotëm në çdo zinxhir në Maqedoninë e Veriut. Gjeni më të lirin.",
+    "categorySubtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}, secili me çmimin e sotëm në çdo zinxhir.",
+    "breadcrumbHome": "Kreu"
+  },
+  "Availability": {
+    "allStores": "Në dispozicion në të gjitha {of} dyqanet",
+    "someStores": "Në dispozicion në {stores} nga {of} dyqane",
+    "otherTown": "Tjetër",
+    "unavailable": "Dyqanet nuk mund të ngarkohen tani. Provoni përsëri.",
+    "directions": "Shiko udhëzimet"
   }
 }

@@ -1,10 +1,10 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, IProductPage } from '@smetka/shared-types';
+import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
-const LANDING_PRODUCTS_PAGE_SIZE = 12;
+export const LANDING_PRODUCTS_PAGE_SIZE = 12;
 /** the home brand section shows two brands, then two more per click */
 const LANDING_BRANDS_PAGE_SIZE = 2;
 
@@ -62,6 +62,7 @@ export const useLandingDealsInfiniteQuery = ({
 export const useLandingProductsInfiniteQuery = ({
   followed = false,
   enabled = true,
+  initialPage,
   ...filter
 }: {
   departmentId?: string;
@@ -72,9 +73,12 @@ export const useLandingProductsInfiniteQuery = ({
   q?: string;
   followed?: boolean;
   enabled?: boolean;
+  /** a server-rendered first page for exactly this filter */
+  initialPage?: ILandingProductsPage;
 }) =>
   useInfiniteQuery({
     enabled,
+    initialData: initialPage ? { pages: [initialPage], pageParams: [0] } : undefined,
     queryKey: [
       followed ? 'watchlist' : 'landing',
       'products',
@@ -170,6 +174,16 @@ export const useProductRowsQuery = (departmentId?: string, initialData?: ILandin
     enabled,
     placeholderData: keepPreviousData,
     queryFn: () => landingService.getProductRows(departmentId),
-    initialData: departmentId ? undefined : initialData,
+    // the server-rendered rows, when they're this department's (or "All")
+    initialData: initialData && initialData.department?.id === departmentId ? initialData : undefined,
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the product page's stores per chain: fetched when a chain's availability
+// popover first opens, then shared by every chain's
+export const useProductStoresQuery = (goldProductId: string) =>
+  useQuery({
+    queryKey: ['landing', 'products', goldProductId, 'stores'],
+    queryFn: () => landingService.getProductStores(goldProductId),
     staleTime: 10 * 60 * 1000,
   });

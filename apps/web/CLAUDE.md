@@ -146,8 +146,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   sold products on a `highlight-product-list` with every chain's price); a
   department chip (or a row's "View all") swaps the rows for its
   subcategories and adds a subcategory chip row; a subcategory or a search
-  shows the `product-grid` for it (`GET /landing/products`). State is local,
-  not in the URL. `/chains` (`layouts/chain-directory-page`, `GET
+  shows the `product-grid` for it (`GET /landing/products`). The picked
+  department and subcategory live in the URL: `/categories/<department>[/<subcategory>]`
+  (`app/[locale]/categories/[...slug]`, slugs from the English names,
+  `utils/helpers/category-path.helpers.ts`; unknown slug → 404) renders the
+  same layout opened there. A chip or "View all" (a real `<a>`) calls
+  `history.pushState`, so the search stays and Back works; the layout reads
+  the category from `usePathname()`, never from local state. `/chains` (`layouts/chain-directory-page`, `GET
   /landing/chains`) is every chain as a full-width `cards/chain-stores-card`:
   counts, links, a row of its products at its own price (promotions first),
   and its stores folded in a `Disclosure` (town columns, scrolling panel); a
@@ -178,6 +183,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `ssr: false`. Circle layers on a GeoJSON source coloured from the theme
   tokens at load: filled teal for a street address, hollow for an
   approximate one; clusters above 40 pins. Keep the OSM attribution.
+- **Store availability**: `indicators/store-availability` is a small pie
+  beside a chain's price (product cards and product page rows; teal at
+  every store, an amber slice for some) from the offer's `availability`.
+  Hovering, focusing or tapping it opens a Headless UI `Popover` (opened on
+  hover by clicking its button, closed after `HOVER_CLOSE_MS` off it) with
+  "at 23 of 40 stores"; on the product page it also lists that chain's
+  stores holding the product (`GET /landing/products/:id/stores`, loaded on
+  first open) with a Google Maps "See directions" link
+  (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
+  else chain, store and town).
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below
@@ -217,7 +232,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   for an unknown id). Their titles and descriptions carry both the English
   and Macedonian names (`utils/helpers/seo.helpers.ts`, `bilingualName()`),
   and they print schema.org JSON-LD (Product with an `AggregateOffer` in
-  MKD, Brand). A brand with no products is `noindex`. `app/sitemap.ts` lists
+  MKD, Brand). The index pages (`/products`, `/categories/…`, `/chains`,
+  `/brands`) have titles and descriptions in the page's language (`metaTitle`
+  / `metaDescription` / `categoryMeta*` messages) and print a
+  `BreadcrumbList` plus an `ItemList` of the pages they link to
+  (`breadcrumbJsonLd()`, `itemListJsonLd()`). The sitemap also lists every
+  department and subcategory page. A brand with no products is `noindex`. `app/sitemap.ts` lists
   home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
   in `robots.ts`); `app/robots.ts` keeps out login, sign-up, My
