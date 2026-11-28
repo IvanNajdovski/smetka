@@ -113,7 +113,6 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                     <span aria-hidden className="size-5 shrink-0" />
                   )}
                   <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
-                  {o.availability && !o.unconfirmed ? <StoreAvailability availability={o.availability} /> : null}
                   {o.unconfirmed ? (
                     <span
                       className="shrink-0 text-[11px] text-slate"
@@ -129,21 +128,25 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                   ) : null}
                   {/* in a narrow card (two across on a phone) the old price goes under
                       the new one, so the chain name keeps room */}
-                  <span className="ml-auto flex shrink-0 flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
-                    {o.regularPrice ? (
-                      <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
-                    ) : null}
-                    <span
-                      className={
-                        i === 0 && !isAsideOffer(o)
-                          ? 'text-base font-semibold text-foreground'
-                          : isAsideOffer(o)
-                            ? 'text-xs text-slate'
-                            : 'text-xs font-medium text-ink-2'
-                      }
-                    >
-                      {formatDenars(o.price, locale)}
+                  {/* the price, with the store-availability pie under it */}
+                  <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
+                    <span className="flex flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
+                      {o.regularPrice ? (
+                        <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
+                      ) : null}
+                      <span
+                        className={
+                          i === 0 && !isAsideOffer(o)
+                            ? 'text-base font-semibold text-foreground'
+                            : isAsideOffer(o)
+                              ? 'text-xs text-slate'
+                              : 'text-xs font-medium text-ink-2'
+                        }
+                      >
+                        {formatDenars(o.price, locale)}
+                      </span>
                     </span>
+                    {o.availability && !o.unconfirmed ? <StoreAvailability availability={o.availability} /> : null}
                   </span>
                 </li>
               ))}

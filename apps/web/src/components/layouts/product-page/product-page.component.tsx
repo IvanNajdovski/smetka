@@ -190,9 +190,6 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                           ) : null}
                         </span>
                       </Link>
-                      {o.availability && !o.unconfirmed ? (
-                        <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} />
-                      ) : null}
                       <span className="ml-auto flex shrink-0 flex-col items-end">
                         <span className="flex items-baseline gap-2">
                           {o.discountPct ? (
@@ -209,7 +206,15 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                             {formatDenars(o.price, locale)}
                           </span>
                         </span>
-                        {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
+                        {/* under the price: how far above the cheapest, then the store-availability pie */}
+                        {more || (o.availability && !o.unconfirmed) ? (
+                          <span className="flex items-center gap-2">
+                            {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
+                            {o.availability && !o.unconfirmed ? (
+                              <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} />
+                            ) : null}
+                          </span>
+                        ) : null}
                       </span>
                     </li>
                   );

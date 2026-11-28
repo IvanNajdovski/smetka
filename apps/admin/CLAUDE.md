@@ -97,10 +97,13 @@ chain edits) invalidate it too.
   Reopen. The Chain requests tab lists "Store missing? Request it": kind
   chips as the reasons, an Owner / Shopper chip, the town, and for owners
   the store count and contact.
-- Runs: `lists/runs-day-board` on top (a day's state per chain, Earlier /
-  Later / Today, the evening gold run; a chain's name filters the lists),
-  then the run tabs with a chain select and Failed only. Day, tab, chain,
-  `failed`, `job`, `polls` and page are in the URL.
+- Runs: the filters on top (a `inputs/base-multi-select` of run kinds,
+  none picked = all; chain; ingest job and "hide empty polls" while ingest
+  is included; Failed only), then `lists/runs-day-board` (a day's state per
+  chain, Earlier / Later / Today, the evening gold run; a chain's name sets
+  the chain filter), then one list of every matching run, newest first
+  (`GET /admin/runs`). `kinds`, day, chain, `failed`, `job`, `polls` and
+  page are in the URL.
 
 ## Gotchas
 

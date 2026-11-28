@@ -23,9 +23,10 @@ import type {
   IngestStageStatusEnum,
   PipelineRunSourceEnum,
   PipelineRunStatusEnum,
+  TPipelineRunEntry,
 } from '@smetka/shared-types';
-import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES } from '@smetka/shared-types';
-import type { TPipelineRunsQuery } from '@smetka/validation';
+import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, PipelineRunKindEnum } from '@smetka/shared-types';
+import type { TAllRunsQuery, TPipelineRunsQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
@@ -53,8 +54,7 @@ export class PipelineRunsAdminService {
 
   /** `activeOnly` drops the half-hourly polls that found nothing to ingest
    *  and didn't fail (most of them); a running one is kept. */
-  async ingestRuns(q: TPipelineRunsQuery): Promise<IPage<IIngestRun>> {
-    const { limit, offset, job, activeOnly, chain, failedOnly } = q;
+  private ingestWhere({ job, activeOnly, chain, failedOnly }: TPipelineRunsQuery): SQL | undefined {
     // with a chain: runs that archived or parsed it (a poll that only probed it doesn't count)
     const chainRow = chain
       ? sql`exists (select 1 from ingest_run_chains c where c.ingest_run_id = ${ingestRuns.id} and c.chain = ${chain}
@@ -81,11 +81,20 @@ export class PipelineRunsAdminService {
           )
         : undefined,
     ].filter((f) => f !== undefined);
-    const where = filters.length ? and(...filters) : undefined;
+    return filters.length ? and(...filters) : undefined;
+  }
+
+
+  async ingestRuns(q: TPipelineRunsQuery): Promise<IPage<IIngestRun>> {
+    const where = this.ingestWhere(q);
     const [runs, [counted]] = await Promise.all([
-      this.db.select().from(ingestRuns).where(where).orderBy(desc(ingestRuns.startedAt)).limit(limit).offset(offset),
+      this.db.select().from(ingestRuns).where(where).orderBy(desc(ingestRuns.startedAt)).limit(q.limit).offset(q.offset),
       this.db.select({ n: sql<number>`count(*)::int` }).from(ingestRuns).where(where),
     ]);
+    return { items: await this.ingestItems(runs), total: counted?.n ?? 0 };
+  }
+
+  private async ingestItems(runs: (typeof ingestRuns.$inferSelect)[]): Promise<IIngestRun[]> {
     const chains = runs.length
       ? await this.db
           .select()
@@ -93,7 +102,7 @@ export class PipelineRunsAdminService {
           .where(inArray(ingestRunChains.ingestRunId, runs.map((r) => r.id)))
           .orderBy(asc(ingestRunChains.chain))
       : [];
-    const items = runs.map((r) => ({
+    return runs.map((r) => ({
       id: r.id,
       job: r.job as IngestJobEnum,
       startedAt: r.startedAt.toISOString(),
@@ -123,10 +132,9 @@ export class PipelineRunsAdminService {
         }),
       ),
     }));
-    return { items, total: counted?.n ?? 0 };
   }
 
-  async silverRuns({ limit, offset, chain, failedOnly }: TPipelineRunsQuery): Promise<IPage<ISilverRun>> {
+  private silverWhere({ chain, failedOnly }: TPipelineRunsQuery): SQL | undefined {
     const filters = [
       // a chain: it built rows for it, or a quota stop left it waiting
       chain
@@ -136,12 +144,20 @@ export class PipelineRunsAdminService {
         : undefined,
       failedOnly ? inArray(silverRuns.status, NOT_OK) : undefined,
     ].filter((f): f is SQL => f !== undefined);
-    const where = filters.length ? and(...filters) : undefined;
+    return filters.length ? and(...filters) : undefined;
+  }
+
+  async silverRuns(q: TPipelineRunsQuery): Promise<IPage<ISilverRun>> {
+    const where = this.silverWhere(q);
     const [rows, [counted]] = await Promise.all([
-      this.db.select().from(silverRuns).where(where).orderBy(desc(silverRuns.startedAt)).limit(limit).offset(offset),
+      this.db.select().from(silverRuns).where(where).orderBy(desc(silverRuns.startedAt)).limit(q.limit).offset(q.offset),
       this.db.select({ n: sql<number>`count(*)::int` }).from(silverRuns).where(where),
     ]);
-    const items = rows.map((r) => ({
+    return { items: rows.map((r) => this.silverRun(r)), total: counted?.n ?? 0 };
+  }
+
+  private silverRun(r: typeof silverRuns.$inferSelect): ISilverRun {
+    return {
       id: r.id,
       ingestRunId: r.ingestRunId,
       day: r.day,
@@ -157,8 +173,7 @@ export class PipelineRunsAdminService {
       errors: r.errors,
       reportFile: r.reportFile,
       source: r.source as PipelineRunSourceEnum,
-    }));
-    return { items, total: counted?.n ?? 0 };
+    };
   }
 
   /** silver rows created while the run ran (until now if it still runs) */
@@ -223,7 +238,7 @@ export class PipelineRunsAdminService {
     return { items, total: await pageTotal(rows, offset, () => this.silverRunItems(runId, 1, 0)) };
   }
 
-  async goldRuns({ limit, offset, chain, failedOnly }: TPipelineRunsQuery): Promise<IPage<IGoldRun>> {
+  private goldWhere({ chain, failedOnly }: TPipelineRunsQuery): SQL | undefined {
     const filters = [
       // a chain: the run linked or moved one of its listings
       chain
@@ -233,9 +248,46 @@ export class PipelineRunsAdminService {
         : undefined,
       failedOnly ? or(inArray(goldRuns.status, NOT_OK), sql`coalesce(${goldRuns.exitCode}, 0) <> 0`) : undefined,
     ].filter((f): f is SQL => f !== undefined);
-    const where = filters.length ? and(...filters) : undefined;
+    return filters.length ? and(...filters) : undefined;
+  }
+
+  /** the run tables in `kinds` as one list, newest first, paged in SQL over
+   *  their union; each table keeps its own filters (job and activeOnly narrow
+   *  the ingest runs only) */
+  async allRuns(q: TAllRunsQuery): Promise<IPage<TPipelineRunEntry>> {
+    const tables = { ingest: ingestRuns, silver: silverRuns, gold: goldRuns } as const;
+    const wheres = { ingest: this.ingestWhere(q), silver: this.silverWhere(q), gold: this.goldWhere(q) };
+    const union = sql.join(
+      q.kinds.map(
+        (k) =>
+          sql`select ${k}::text as kind, ${tables[k].id} as id, ${tables[k].startedAt} as started_at from ${tables[k]}${
+            wheres[k] ? sql` where ${wheres[k]}` : sql``
+          }`,
+      ),
+      sql` union all `,
+    );
+    const rows = await this.db.execute<{ kind: TAllRunsQuery['kinds'][number]; id: string; total_count: number }>(sql`
+      select kind, id, count(*) over ()::int as total_count from (${union}) u
+      order by started_at desc, id limit ${q.limit} offset ${q.offset}`);
+    const ids = (k: string) => rows.filter((r) => r.kind === k).map((r) => r.id);
+    const fetch = <T>(k: keyof typeof tables, load: (list: string[]) => Promise<T[]>) => (ids(k).length ? load(ids(k)) : Promise.resolve([]));
+    const [ing, sil, gol] = await Promise.all([
+      fetch('ingest', (l) => this.db.select().from(ingestRuns).where(inArray(ingestRuns.id, l))),
+      fetch('silver', (l) => this.db.select().from(silverRuns).where(inArray(silverRuns.id, l))),
+      fetch('gold', (l) => this.db.select().from(goldRuns).where(inArray(goldRuns.id, l))),
+    ]);
+    const byId = new Map<string, TPipelineRunEntry>();
+    for (const run of await this.ingestItems(ing)) byId.set(run.id, { kind: PipelineRunKindEnum.Ingest, run });
+    for (const r of sil) byId.set(r.id, { kind: PipelineRunKindEnum.Silver, run: this.silverRun(r) });
+    for (const run of await Promise.all(gol.map((r) => this.goldRun(r)))) byId.set(run.id, { kind: PipelineRunKindEnum.Gold, run });
+    const items = rows.map((r) => byId.get(r.id)).filter((e): e is TPipelineRunEntry => e !== undefined);
+    return { items, total: await pageTotal(rows, q.offset, () => this.allRuns({ ...q, limit: 1, offset: 0 })) };
+  }
+
+  async goldRuns(q: TPipelineRunsQuery): Promise<IPage<IGoldRun>> {
+    const where = this.goldWhere(q);
     const [rows, [counted]] = await Promise.all([
-      this.db.select().from(goldRuns).where(where).orderBy(desc(goldRuns.startedAt)).limit(limit).offset(offset),
+      this.db.select().from(goldRuns).where(where).orderBy(desc(goldRuns.startedAt)).limit(q.limit).offset(q.offset),
       this.db.select({ n: sql<number>`count(*)::int` }).from(goldRuns).where(where),
     ]);
     const items = await Promise.all(rows.map((r) => this.goldRun(r)));
