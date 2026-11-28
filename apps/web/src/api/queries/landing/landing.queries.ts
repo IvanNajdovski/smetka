@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, IChainPage, IProductPage } from '@smetka/shared-types';
+import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, IProductPage } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -133,5 +133,43 @@ export const useChainPageQuery = (slug: string, initialData?: IChainPage) =>
     queryKey: ['landing', 'chain', slug],
     queryFn: () => landingService.getChainPage(slug),
     initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the /chains page: every chain with its stores; the server renders it with
+// `initialData` (the API caches it for 10 minutes)
+export const useChainDirectoryQuery = (initialData?: IChainDirectory) =>
+  useQuery({
+    queryKey: ['landing', 'chains'],
+    queryFn: landingService.getChainDirectory,
+    initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const BRAND_DIRECTORY_PAGE_SIZE = 20;
+
+// the /brands page: every brand, a page at a time ("Load more"), optionally
+// one department and a name search; the first page without a search comes from the server
+export const useBrandDirectoryInfiniteQuery = (q: string | undefined, departmentId: string | undefined, initialPage?: ILandingBrandDirectory) =>
+  useInfiniteQuery({
+    queryKey: ['landing', 'brands', 'directory', departmentId ?? 'all', q ?? ''],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      landingService.getBrandDirectory({ q, departmentId, page: pageParam, pageSize: BRAND_DIRECTORY_PAGE_SIZE }),
+    initialPageParam: 0,
+    initialData: !q && !departmentId && initialPage ? { pages: [initialPage], pageParams: [0] } : undefined,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the /products page's rows: every department, or one department's
+// subcategories; the server renders the department rows (`initialData`)
+export const useProductRowsQuery = (departmentId?: string, initialData?: ILandingProductRows, enabled = true) =>
+  useQuery({
+    queryKey: ['landing', 'products', 'rows', departmentId ?? 'all'],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: () => landingService.getProductRows(departmentId),
+    initialData: departmentId ? undefined : initialData,
     staleTime: 10 * 60 * 1000,
   });

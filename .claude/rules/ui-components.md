@@ -91,7 +91,9 @@ kind-by-kind to what each app actually ends up needing):
   plus its product row, used by the hero and the chain page).
 - `components/maps/` — interactive maps (web `store-map`: MapLibre GL with
   OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR).
-- `components/navigation/` — moving between pages of a list (web
+- `components/navigation/` — the site's menus (web `chains-menu`, the
+  header's Chains dropdown, and `mobile-nav`, the hamburger panel on narrow
+  screens, both fed by `hooks/use-nav-chains`), moving between pages of a list (web
   `pagination`: "Showing 31–60 of 412", Previous / numbers / Next; takes a
   zero-based page, the page size and the API's `total`), and switching
   between views (web `chain-tabs`: the home hero's picker under the slider (and, with

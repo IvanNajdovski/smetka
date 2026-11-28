@@ -61,3 +61,10 @@ export const LANDING_PRODUCTS_WARM_PAGE_SIZE = 12;
 
 /** products in the brand page header showcase */
 export const BRAND_SHOWCASE_SIZE = 5;
+
+/** products on each /products row */
+export const PRODUCT_ROW_SIZE = 12;
+/** products on each /chains card */
+export const CHAIN_DIRECTORY_PRODUCTS = 10;
+/** product thumbnails on each /brands card */
+export const BRAND_DIRECTORY_PRODUCTS = 4;

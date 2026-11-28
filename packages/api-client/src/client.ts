@@ -43,6 +43,9 @@ import type {
   ILandingDealsPage,
   ILandingHero,
   ILandingHeroChains,
+  IChainDirectory,
+  ILandingProductRows,
+  ILandingBrandDirectory,
   ILandingBrandsPage,
   ILandingProductsPage,
   CategoryReviewKindEnum,
@@ -90,6 +93,8 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TUploadReceiptInput,
+  TLandingBrandDirectoryQuery,
+  TLandingProductRowsQuery,
   TLandingBrandsQuery,
   TLandingProductsQuery,
   TLandingDealsQuery,
@@ -222,6 +227,27 @@ export class ApiClient {
     const qs = params.toString();
     return this.get(`/landing/brands${qs ? `?${qs}` : ''}`);
   }
+  /** public: the /brands page, every brand with a released product, most products first */
+  /** public: the /products page's rows, every department or one's subcategories */
+  getLandingProductRows(query: Partial<TLandingProductRowsQuery> = {}): Promise<ILandingProductRows> {
+    const qs = query.departmentId ? `?departmentId=${encodeURIComponent(query.departmentId)}` : '';
+    return this.get(`/landing/products/rows${qs}`);
+  }
+
+  /** public: the /chains page, every chain with its stores */
+  getChainDirectory(): Promise<IChainDirectory> {
+    return this.get('/landing/chains');
+  }
+
+  getLandingBrandDirectory(query: Partial<TLandingBrandDirectoryQuery> = {}): Promise<ILandingBrandDirectory> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/brands/directory${qs ? `?${qs}` : ''}`);
+  }
+
 
   getBrandPage(id: string): Promise<IBrandPage> {
     return this.get(`/landing/brands/${encodeURIComponent(id)}`);
