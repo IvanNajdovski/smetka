@@ -16,24 +16,24 @@ const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: numb
   },
 });
 
-// rebuilt at most hourly; one file holds up to 50,000 URLs (Google's limit),
-// split with generateSitemaps() once the product pages pass that
-export const revalidate = 3600;
+// built per request, not at build time: the image build has no API, so a
+// prerendered file held only the home pages until its first revalidation
+// (an hour after each deploy). The API caches its list for an hour. One file
+// holds up to 50,000 URLs (Google's limit); split with generateSitemaps()
+// once the product pages pass that.
+export const dynamic = 'force-dynamic';
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const home: MetadataRoute.Sitemap = [entry('/', 'daily', 1), entry('/privacy', 'weekly', 0.2), entry('/terms', 'weekly', 0.2)];
-  try {
-    const { products, brands, chains } = await serverApiClient.getSitemapEntries();
-    return [
-      ...home,
-      ...chains.map((slug) => entry(`/chains/${slug}`, 'daily', 0.8)),
-      ...products.map((id) => entry(`/products/${id}`, 'daily', 0.6)),
-      ...brands.map((id) => entry(`/brands/${id}`, 'weekly', 0.5)),
-    ];
-  } catch {
-    // the API is down: the home page only, rather than failing the file
-    return home;
-  }
+  // no fallback: with the API down the file fails and Google retries later,
+  // rather than reading a sitemap without the product, chain and brand pages
+  const { products, brands, chains } = await serverApiClient.getSitemapEntries();
+  return [
+    ...home,
+    ...chains.map((slug) => entry(`/chains/${slug}`, 'daily', 0.8)),
+    ...products.map((id) => entry(`/products/${id}`, 'daily', 0.6)),
+    ...brands.map((id) => entry(`/brands/${id}`, 'weekly', 0.5)),
+  ];
 };
 
 export default sitemap;
