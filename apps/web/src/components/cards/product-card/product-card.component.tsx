@@ -18,7 +18,10 @@ import { FollowButton } from '@/components/buttons/follow-button/follow-button.c
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
+import { PriceRange } from '@/components/indicators/price-range/price-range.component';
+import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
+import { ProduceGradeEnum } from '@smetka/shared-types';
 
 import { OFFERS_SHOWN } from './product-card.constants';
 import { productBadge } from './product-card.helpers';
@@ -113,7 +116,6 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                     <span aria-hidden className="size-5 shrink-0" />
                   )}
                   <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
-                  {o.availability && !o.unconfirmed ? <StoreAvailability availability={o.availability} /> : null}
                   {o.unconfirmed ? (
                     <span
                       className="shrink-0 text-[11px] text-slate"
@@ -122,28 +124,33 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                       {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                     </span>
                   ) : null}
-                  {o.secondClass ? (
-                    <span className="shrink-0 rounded-chip border border-line px-1 text-[11px] text-ink-2" title={t('secondClassTitle')}>
-                      {t('secondClass')}
-                    </span>
-                  ) : null}
+                  {o.grade !== undefined || o.secondClass ? <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} /> : null}
                   {/* in a narrow card (two across on a phone) the old price goes under
                       the new one, so the chain name keeps room */}
-                  <span className="ml-auto flex shrink-0 flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
-                    {o.regularPrice ? (
-                      <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
-                    ) : null}
-                    <span
-                      className={
-                        i === 0 && !isAsideOffer(o)
-                          ? 'text-base font-semibold text-foreground'
-                          : isAsideOffer(o)
-                            ? 'text-xs text-slate'
-                            : 'text-xs font-medium text-ink-2'
-                      }
-                    >
-                      {formatDenars(o.price, locale)}
+                  {/* the price, with the store-availability pie under it */}
+                  <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
+                    <span className="flex flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
+                      {o.regularPrice ? (
+                        <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
+                      ) : null}
+                      <span
+                        className={
+                          i === 0 && !isAsideOffer(o)
+                            ? 'text-base font-semibold text-foreground'
+                            : isAsideOffer(o)
+                              ? 'text-xs text-slate'
+                              : 'text-xs font-medium text-ink-2'
+                        }
+                      >
+                        {formatDenars(o.price, locale)}
+                      </span>
                     </span>
+                    {(o.availability || o.priceRange) && !o.unconfirmed ? (
+                      <span className="flex items-center gap-1.5">
+                        {o.priceRange ? <PriceRange priceRange={o.priceRange} /> : null}
+                        {o.availability ? <StoreAvailability availability={o.availability} /> : null}
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               ))}

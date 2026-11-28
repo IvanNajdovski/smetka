@@ -187,12 +187,18 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   beside a chain's price (product cards and product page rows; teal at
   every store, an amber slice for some) from the offer's `availability`.
   Hovering, focusing or tapping it opens a Headless UI `Popover` (opened on
-  hover by clicking its button, closed after `HOVER_CLOSE_MS` off it) with
+  hover by `hooks/use-hover-popover`, closed after `HOVER_CLOSE_MS` off it) with
   "at 23 of 40 stores"; on the product page it also lists that chain's
   stores holding the product (`GET /landing/products/:id/stores`, loaded on
   first open) with a Google Maps "See directions" link
   (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
   else chain, store and town).
+- **Price spread and grade**: under a chain's price, beside the pie,
+  `indicators/price-range` shows 1-3 amber bars when its stores' prices
+  differ (`offer.priceRange`; Headless UI popover "49–89 ден", via
+  `hooks/use-hover-popover`, shared with the pie). `indicators/produce-grade`
+  is the produce chip after the chain name: Екстра (teal), 1. класа
+  (neutral), 2./3. класа (amber; those rows sort last, never cheapest).
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below

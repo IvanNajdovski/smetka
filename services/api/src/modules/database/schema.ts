@@ -991,6 +991,9 @@ export const rawProducts = pgTable(
     // second-class produce by the chain's own text ("2 КЛАСА", "НАМАЛЕН…",
     // Zito's trailing "Б"): set by a trigger (migration 0072), never by hand
     secondClass: boolean('second_class').notNull().default(false),
+    // the grade the text names: 0 екстра, 1, 2 (= second_class), 3; null for
+    // none. Same trigger (migration 0082)
+    produceGrade: smallint('produce_grade'),
     ...createdAt,
     // the ingest run that first saw the listing (migration 0051, set by
     // price_store.py's insert from the session)
@@ -1772,6 +1775,11 @@ export const goldChainPrices = pgTable(
     regular: doublePrecision('regular'),
     /** the chain's compared stores listing it that day (null on rows filled before 0081) */
     stores: integer('stores'),
+    /** 10th and 90th percentile of its store prices (migration 0082) */
+    priceLow: doublePrecision('price_low'),
+    priceHigh: doublePrecision('price_high'),
+    /** the listings' produce grade when they agree, Fruit & Vegetables only (0082) */
+    grade: smallint('grade'),
     ...createdAt,
   },
   (table) => [
