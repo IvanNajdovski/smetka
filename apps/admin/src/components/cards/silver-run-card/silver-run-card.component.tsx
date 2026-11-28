@@ -18,7 +18,7 @@ export const SilverRunCard = ({ run }: ISilverRunCardProps) => {
     <div className="rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold text-foreground">
-          {run.day}
+          Silver · {run.day}
           {run.untilDay && run.untilDay !== run.day ? ` – ${run.untilDay}` : ''}
         </span>
         <RunStatusBadge status={run.status} />

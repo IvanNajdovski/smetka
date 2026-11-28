@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 
-import { pipelineRunsQuerySchema, runsDayQuerySchema } from '@smetka/validation';
-import type { TPipelineRunsQuery, TRunsDayQuery } from '@smetka/validation';
+import { allRunsQuerySchema, pipelineRunsQuerySchema, runsDayQuerySchema } from '@smetka/validation';
+import type { TAllRunsQuery, TPipelineRunsQuery, TRunsDayQuery } from '@smetka/validation';
 
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -14,6 +14,11 @@ const MAX_LIMIT = 200;
 @UseGuards(JwtAuthGuard, AdminGuard)
 export class PipelineRunsAdminController {
   constructor(private readonly runs: PipelineRunsAdminService) {}
+
+  @Get()
+  async all(@Query(new ZodValidationPipe(allRunsQuerySchema)) query: TAllRunsQuery) {
+    return this.runs.allRuns(query);
+  }
 
   @Get('day')
   async day(@Query(new ZodValidationPipe(runsDayQuerySchema)) query: TRunsDayQuery) {

@@ -774,11 +774,16 @@ Serbia's run has a row but no per-chain stages.
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 
 Read-only, newest first, `limit`/`offset` paged; the web page polls every
-30 s and has the day board plus a tab per kind. The three lists take
+30 s and shows one list of the picked kinds. The lists take
 `pipelineRunsQuerySchema`: `chain` (slug: ingest runs that archived it,
 silver runs that built rows for it or left it on quota, gold runs that
 linked or moved its listings) and `failedOnly` (failed/interrupted/quota;
 ingest also when a chain stage failed).
+- `GET /?kinds=ingest,silver,gold` (all when left out;
+  `allRunsQuerySchema`): the picked tables as one list of `{kind, run}`,
+  paged in SQL over a `union all` of each table's own filters
+  (`ingestWhere` / `silverWhere` / `goldWhere`, shared with the per-table
+  lists); `job` and `activeOnly` narrow the ingest runs only.
 - `GET day?day=YYYY-MM-DD` (Skopje, default today): per enabled chain, the
   ingest row that did the work (else its latest poll), the silver rows that
   day's silver runs built, listings first seen that day without silver,

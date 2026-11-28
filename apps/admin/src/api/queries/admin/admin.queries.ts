@@ -656,33 +656,13 @@ export interface IRunsFilters {
   activeOnly?: boolean;
 }
 
-export const useIngestRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
+/** runs of the picked kinds (all when none) in one list, newest first */
+export const useRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, kinds: string[]) =>
   useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'ingest', filters, page],
-    queryFn: () => adminService.listIngestRuns({ ...filters, limit: pageSize, offset: page * pageSize }),
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'all', filters, kinds, page],
+    queryFn: () => adminService.listRuns({ ...filters, kinds, limit: pageSize, offset: page * pageSize }),
     placeholderData: keepPreviousData,
     refetchInterval: RUNS_REFETCH_MS,
-    enabled,
-  });
-
-export const useSilverRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
-  useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'silver', filters, page],
-    queryFn: () =>
-      adminService.listSilverRuns({ chain: filters.chain, failedOnly: filters.failedOnly, limit: pageSize, offset: page * pageSize }),
-    placeholderData: keepPreviousData,
-    refetchInterval: RUNS_REFETCH_MS,
-    enabled,
-  });
-
-export const useGoldRunsQuery = (page: number, pageSize: number, filters: IRunsFilters, enabled = true) =>
-  useQuery({
-    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'gold', filters, page],
-    queryFn: () =>
-      adminService.listGoldRuns({ chain: filters.chain, failedOnly: filters.failedOnly, limit: pageSize, offset: page * pageSize }),
-    placeholderData: keepPreviousData,
-    refetchInterval: RUNS_REFETCH_MS,
-    enabled,
   });
 
 /** one day's per-chain board; today when `day` is left out */

@@ -24,7 +24,7 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
-  TPipelineRunsQueryInput,
+  TAllRunsQueryInput,
 } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
@@ -193,12 +193,7 @@ export const listBrandImageSuggestions = (limit?: number, offset?: number) =>
 export const decideBrandImageSuggestion = (id: string, body: TDecideBrandImageSuggestionInput) =>
   apiClient.decideBrandImageSuggestion(id, body);
 
-export const listIngestRuns = (opts: TPipelineRunsQueryInput) => apiClient.listIngestRuns(opts);
-
-export const listSilverRuns = (opts: TPipelineRunsQueryInput) => apiClient.listSilverRuns(opts);
-
-export const listGoldRuns = (opts: TPipelineRunsQueryInput) => apiClient.listGoldRuns(opts);
-
+export const listRuns = (opts: TAllRunsQueryInput) => apiClient.listRuns(opts);
 export const getRunsDay = (day?: string) => apiClient.getRunsDay(day);
 
 export const listSilverRunItems = (runId: string, limit?: number, offset?: number) =>

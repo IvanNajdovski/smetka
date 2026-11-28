@@ -32,6 +32,22 @@ export type TPipelineRunsQueryInput = {
   activeOnly?: boolean;
 };
 
+const RUN_KINDS = ['ingest', 'silver', 'gold'] as const;
+
+/** GET /admin/runs: the run tables in `kinds` (comma list; all when left
+ *  out) as one list, newest first; `job` and `activeOnly` narrow the ingest
+ *  runs only */
+export const allRunsQuerySchema = pipelineRunsQuerySchema.extend({
+  kinds: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v.split(',').filter(Boolean) : [...RUN_KINDS]))
+    .pipe(z.array(z.enum(RUN_KINDS)).min(1)),
+});
+
+export type TAllRunsQuery = z.infer<typeof allRunsQuerySchema>;
+export type TAllRunsQueryInput = TPipelineRunsQueryInput & { kinds?: string[] };
+
 /** GET /admin/runs/day: one day's board, Skopje date (default today) */
 export const runsDayQuerySchema = z.object({
   day: z

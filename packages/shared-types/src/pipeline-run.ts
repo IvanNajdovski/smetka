@@ -226,3 +226,16 @@ export interface IRunsDay {
   /** that day's scheduled run_gold_daily.sh (the passes across chains), if it started */
   evening: IGoldRun | null;
 }
+
+/** the run tables the Runs page lists together */
+export enum PipelineRunKindEnum {
+  Ingest = 'ingest',
+  Silver = 'silver',
+  Gold = 'gold',
+}
+
+/** one row of GET /admin/runs: a run of any kind, newest first */
+export type TPipelineRunEntry =
+  | { kind: PipelineRunKindEnum.Ingest; run: IIngestRun }
+  | { kind: PipelineRunKindEnum.Silver; run: ISilverRun }
+  | { kind: PipelineRunKindEnum.Gold; run: IGoldRun };

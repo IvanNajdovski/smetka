@@ -59,6 +59,7 @@ import type {
   IGoldRunItem,
   IRunsDay,
   IIngestRun,
+  TPipelineRunEntry,
   ISilverRun,
   ISilverRunItem,
   IAdminGoldDetail,
@@ -104,6 +105,7 @@ import type {
   TUpdateAdminGoldInput,
   TUpdateAdminSilverInput,
   TPipelineRunsQueryInput,
+  TAllRunsQueryInput,
   TCreateBrandReportInput,
   TCreateChainRequestInput,
   TCreateProductReportInput,
@@ -689,6 +691,13 @@ export class ApiClient {
     note?: string,
   ): Promise<{ productId: string; verdict: QualityReviewVerdictEnum }> {
     return this.post(`/admin/review/${layer}/${productId}`, { verdict, note });
+  }
+
+  /** runs of the given kinds (all when left out) in one list, newest first */
+  listRuns(opts: TAllRunsQueryInput = {}): Promise<IPage<TPipelineRunEntry>> {
+    const query = new URLSearchParams(this.runsQuery(opts));
+    if (opts.kinds?.length) query.set('kinds', opts.kinds.join(','));
+    return this.get(`/admin/runs?${query.toString()}`);
   }
 
   listIngestRuns(opts: TPipelineRunsQueryInput = {}): Promise<IPage<IIngestRun>> {
