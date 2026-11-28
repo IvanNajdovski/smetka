@@ -15,7 +15,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **next-intl** (`src/i18n/`): `mk` (default, no prefix), `/en`, `/sq`.
   No locale cookie and no detection (release 1 sets no cookies): the URL
   decides. `src/proxy.ts` is the middleware (Next 16's name). Every page
-  lives under `app/[locale]/`; `robots.ts`, `sitemap.ts` and `icon.svg`
+  lives under `app/[locale]/`; `robots.ts`, `sitemap.ts` and the icons
   stay at `app/`. Pages call `setRequestLocale()`; the layout renders
   `<html lang>` and `NextIntlClientProvider`.
 - **UI text** lives in `messages/{en,mk,sq}.json`, one namespace per
@@ -86,11 +86,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   slogan) is the layout's default Open Graph image (`SHARE_IMAGE_PATH`);
   chain, brand and product pages send their own logo or photo. Re-render it
   if the logo or slogan changes.
+- **Icons**: `app/icon.svg` (follows the theme) plus raster copies of its
+  light version for search engines and phones: `favicon.ico` (16/32/48),
+  `icon1.png` (192, also the Organization logo in the JSON-LD) and
+  `apple-icon.png` (180, on the paper colour). Google's result favicon
+  wants a raster icon, a multiple of 48 px. Re-render all three with sharp
+  if the logo changes.
 - **SEO**: `localeAlternates()` (`seo.helpers.ts`) gives each page its
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
-  mk URL with its en/sq alternates. Page titles and descriptions are still
-  English + Macedonian (`bilingualName()`); localise them once the pages
-  are final.
+  mk URL with its en/sq alternates. Every page's title and description is
+  in the page's language.
 - **Accounts flag**: `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` (`.env.local`)
   turns on login, sign-up, My products and the header's account links;
   off, `app/[locale]/(account)/layout.tsx` 404s them. They're English only.
@@ -235,10 +240,14 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Search engines**: the chain, brand and product pages are server-rendered
   the chain page's way (`serverApiClient`, `cache()`d loader shared by
   `generateMetadata` and the page, `initialData`, `revalidate = 3600`, 404
-  for an unknown id). Their titles and descriptions carry both the English
-  and Macedonian names (`utils/helpers/seo.helpers.ts`, `bilingualName()`),
-  and they print schema.org JSON-LD (Product with an `AggregateOffer` in
-  MKD, Brand). The index pages (`/products`, `/categories/…`, `/chains`,
+  for an unknown id). Their titles and descriptions are in the page's
+  language: the name via `localName()`, the text from the `ProductMeta` /
+  `BrandMeta` messages (`productDescription()`, `brandDescription()` in
+  `utils/helpers/seo.helpers.ts`; a brand's English blurb leads only on
+  /en). They print schema.org JSON-LD (Product with an `AggregateOffer` in
+  MKD, Brand) named in the page's language, the other script as
+  `alternateName`. The home page prints Organization + WebSite
+  (`siteJsonLd()`); there's no `SearchAction`, as the site has no search URL. The index pages (`/products`, `/categories/…`, `/chains`,
   `/brands`) have titles and descriptions in the page's language (`metaTitle`
   / `metaDescription` / `categoryMeta*` messages) and print a
   `BreadcrumbList` plus an `ItemList` of the pages they link to

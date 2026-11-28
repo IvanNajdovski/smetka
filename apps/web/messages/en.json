@@ -676,5 +676,16 @@
   "PriceRange": {
     "label": "Price varies by store: {range}",
     "median": "The price shown is the middle (median) across the stores."
+  },
+  "ProductMeta": {
+    "title": "{name}: prices at the chains · Сметка",
+    "description": "{name}: from {price} at {chain}, {count} chains compared. Today's prices in North Macedonia from the chains' own price lists.",
+    "descriptionOne": "{name}: {price} at {chain}. Today's price in North Macedonia from the chain's own price list.",
+    "descriptionNone": "{name}: brand and prices at the chains in North Macedonia."
+  },
+  "BrandMeta": {
+    "title": "{name}: products and prices · Сметка",
+    "description": "{name}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia.",
+    "descriptionMaker": "{name} by {maker}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia."
   }
 }

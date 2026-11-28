@@ -676,5 +676,16 @@
   "PriceRange": {
     "label": "Çmimi ndryshon sipas dyqanit: {range}",
     "median": "Çmimi i shfaqur është mesatarja (mediana) nëpër dyqane."
+  },
+  "ProductMeta": {
+    "title": "{name}: çmimet në zinxhirë · Сметка",
+    "description": "{name}: nga {price} te {chain}, {count} zinxhirë të krahasuar. Çmimet e sotme në Maqedoninë e Veriut nga listat e çmimeve të zinxhirëve.",
+    "descriptionOne": "{name}: {price} te {chain}. Çmimi i sotëm në Maqedoninë e Veriut nga lista e çmimeve e zinxhirit.",
+    "descriptionNone": "{name}: marka dhe çmimet në zinxhirët e Maqedonisë së Veriut."
+  },
+  "BrandMeta": {
+    "title": "{name}: produktet dhe çmimet · Сметка",
+    "description": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut.",
+    "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut."
   }
 }
