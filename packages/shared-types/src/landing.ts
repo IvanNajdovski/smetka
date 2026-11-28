@@ -155,6 +155,11 @@ export interface ILandingOffer {
    *  list today; absent for a chain with one list for every store (dm,
    *  Eurofarm) */
   availability?: { stores: number; of: number };
+  /** the chain's store prices differ: 10th and 90th percentile, rounded,
+   *  and 1-3 bars for how far apart (left out when every store has one price) */
+  priceRange?: { low: number; high: number; level: 1 | 2 | 3 };
+  /** produce only: the grade the chain's listings name (екстра, 1st, 2nd, 3rd class) */
+  grade?: ProduceGradeEnum;
 }
 
 /** a product priced at every chain that sells it that day: `chain` and the
@@ -333,4 +338,12 @@ export interface IProductChainStores {
 export interface IProductStoreAvailability {
   day?: string;
   chains: IProductChainStores[];
+}
+
+/** a produce listing's grade, from the chain's own text (raw_products.produce_grade) */
+export enum ProduceGradeEnum {
+  Extra = 0,
+  First = 1,
+  Second = 2,
+  Third = 3,
 }

@@ -297,8 +297,6 @@
     "pricesLabel": "Price at each chain, cheapest first",
     "unconfirmedTitle": "Only at {stores} of the {total} stores that had it this month",
     "unconfirmed": "{stores}/{total} stores",
-    "secondClassTitle": "The chain's lower-grade produce; not counted as cheapest",
-    "secondClass": "2nd class",
     "showLess": "Show less",
     "viewMore": "View {count} more",
     "average": "avg {price}"
@@ -334,7 +332,7 @@
     "pricesSubtitleDay": "Cheapest first, {day}. Each price is the median across the chain's stores.",
     "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
-    "secondClass": "the chain's lower-grade produce; not counted as cheapest",
+    "secondClass": "lower class; never counted as the cheapest",
     "cheapest": "Cheapest",
     "spottedProblem": "Spotted something wrong?"
   },
@@ -666,5 +664,17 @@
     "otherTown": "Other",
     "unavailable": "The stores can’t be loaded right now. Please try again.",
     "directions": "See directions"
+  },
+  "Quality": {
+    "extra": "Extra",
+    "first": "Class 1",
+    "second": "Class 2",
+    "third": "Class 3",
+    "title": "Quality as the chain labels it",
+    "lowTitle": "Lower class as the chain labels it; never counted as the cheapest"
+  },
+  "PriceRange": {
+    "label": "Price varies by store: {range}",
+    "median": "The price shown is the middle (median) across the stores."
   }
 }

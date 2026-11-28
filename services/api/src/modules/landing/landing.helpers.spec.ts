@@ -4,6 +4,7 @@ import type { ILandingProduct } from '@smetka/shared-types';
 
 import {
   withAvailability,
+  withPriceRange,
   heroSlideOrder,
   storeCities,
   toChainStore,
@@ -417,5 +418,44 @@ describe('heroSlideOrder', () => {
   it('leaves the input alone', () => {
     heroSlideOrder(slides);
     expect(slides.map((s) => s.id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+});
+
+describe('withPriceRange', () => {
+  const chain = { id: 'spar', slug: 'spar', name: 'Spar' };
+  it.each([
+    [100, 104, 1],
+    [100, 110, 2],
+    [100, 115, 3],
+    [69.4, 79.2, 2],
+  ])('%s–%s ден is %s bar(s)', (lo, hi, level) => {
+    expect(withPriceRange(toOffer(chain, lo), lo, hi).priceRange).toEqual({ low: Math.round(lo), high: Math.round(hi), level });
+  });
+  it.each([
+    [70, 70],
+    [69.6, 70.4],
+    [null, 80],
+    [undefined, undefined],
+  ])('leaves it out for %s–%s (one price, rounded the same, or no data)', (lo, hi) => {
+    expect(withPriceRange(toOffer(chain, 70), lo, hi).priceRange).toBeUndefined();
+  });
+});
+
+describe('compareProduct grade', () => {
+  const chains = new Map([['vero', { id: 'vero', slug: 'vero', name: 'Vero' }]]);
+  const row = (grade: number | null) => ({
+    gid: 'g',
+    name: 'Банани',
+    name_en: null,
+    image_url: 'x',
+    n: 1,
+    m: null,
+    offers: [{ chain_id: 'vero', price: 69, regular: null, grade }],
+  });
+  it('carries a known grade and drops anything else', () => {
+    expect(compareProduct(row(0), chains).offers[0].grade).toBe(0);
+    expect(compareProduct(row(2), chains).offers[0].grade).toBe(2);
+    expect(compareProduct(row(null), chains).offers[0].grade).toBeUndefined();
+    expect(compareProduct(row(7), chains).offers[0].grade).toBeUndefined();
   });
 });

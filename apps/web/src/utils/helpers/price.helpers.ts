@@ -10,10 +10,18 @@ const DENAR_FORMAT: Record<string, { group: string; decimal: string; unit: strin
   en: { group: ',', decimal: '.', unit: 'den' },
 };
 
-export const formatDenars = (value: number, locale = 'mk'): string => {
+// the number alone, grouped and with the locale's decimal mark
+const formatAmount = (value: number, locale: string): string => {
   const f = DENAR_FORMAT[locale] ?? DENAR_FORMAT.mk;
   const fixed = Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
   const [whole, fraction] = fixed.split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, f.group);
-  return `${fraction ? `${grouped}${f.decimal}${fraction}` : grouped} ${f.unit}`;
+  return fraction ? `${grouped}${f.decimal}${fraction}` : grouped;
 };
+
+export const formatDenars = (value: number, locale = 'mk'): string =>
+  `${formatAmount(value, locale)} ${(DENAR_FORMAT[locale] ?? DENAR_FORMAT.mk).unit}`;
+
+/** "49–89 ден": the unit once */
+export const formatDenarRange = (low: number, high: number, locale = 'mk'): string =>
+  `${formatAmount(low, locale)}–${formatDenars(high, locale)}`;

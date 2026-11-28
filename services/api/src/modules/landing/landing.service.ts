@@ -67,6 +67,7 @@ import {
   toChainStore,
   toOffer,
   withAvailability,
+  withPriceRange,
   EXACT_GEOCODE_CONFIDENCE,
   heroSlideOrder,
 } from './landing.helpers.js';
@@ -344,7 +345,7 @@ export class LandingService implements OnApplicationBootstrap {
     }>(sql`
       with cur as (
         select gcp.chain_id, gcp.gold_product_id as gid, gcp.second_class as sc, gcp.price, gcp.regular,
-               gcp.stores as avail, cds.stores as avail_of
+               gcp.stores as avail, cds.stores as avail_of, gcp.price_low as lo, gcp.price_high as hi, gcp.grade
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
         left join chain_day_stores cds on cds.day = gcp.day and cds.chain_id = gcp.chain_id
@@ -392,7 +393,7 @@ export class LandingService implements OnApplicationBootstrap {
                coalesce(bool_or(u_stores is not null) filter (where chain_id = ${own} and not sc), true) as own_unconfirmed,
                json_agg(json_build_object('chain_id', chain_id, 'price', price, 'regular', regular,
                                           'stores', u_stores, 'stores_30d', u_stores30, 'second_class', sc,
-                                          'avail', avail, 'avail_of', avail_of)
+                                          'avail', avail, 'avail_of', avail_of, 'lo', lo, 'hi', hi, 'grade', grade)
                         order by u_stores is not null or sc, price, regular is null) as offers
         from marked group by gid
         ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
@@ -574,10 +575,12 @@ export class LandingService implements OnApplicationBootstrap {
           chain_logo: string | null;
           avail: number | null;
           avail_of: number | null;
+          lo: number | null;
+          hi: number | null;
         }>(sql`
           with cur as (
             select gcp.chain_id, gcp.gold_product_id as gid, gcp.price, gcp.regular,
-                   gcp.stores as avail, cds.stores as avail_of
+                   gcp.stores as avail, cds.stores as avail_of, gcp.price_low as lo, gcp.price_high as hi
             from gold_chain_prices gcp
             join chains ch on ch.id = gcp.chain_id and ch.enabled
             left join chain_day_stores cds on cds.day = gcp.day and cds.chain_id = gcp.chain_id
@@ -591,7 +594,7 @@ export class LandingService implements OnApplicationBootstrap {
           ranked as (
             select cur.*, row_number() over (partition by gid order by price, regular is null) as rn from cur)
           select ranked.gid, ranked.price, ranked.regular, ch.id as chain_id, ch.slug as chain_slug,
-                 ch.name as chain_name, ch.logo_url as chain_logo, ranked.avail, ranked.avail_of
+                 ch.name as chain_name, ch.logo_url as chain_logo, ranked.avail, ranked.avail_of, ranked.lo, ranked.hi
           from ranked join chains ch on ch.id = ranked.chain_id
           where rn <= ${OFFERS_PER_DEAL}
           order by ranked.gid, rn`)
@@ -600,14 +603,18 @@ export class LandingService implements OnApplicationBootstrap {
     for (const o of offerRows) {
       const list = offers.get(o.gid) ?? [];
       list.push(
-        withAvailability(
-          toOffer(
-            { id: o.chain_id, slug: o.chain_slug, name: o.chain_name, logoUrl: o.chain_logo ?? undefined },
-            Number(o.price),
-            o.regular === null ? null : Number(o.regular),
+        withPriceRange(
+          withAvailability(
+            toOffer(
+              { id: o.chain_id, slug: o.chain_slug, name: o.chain_name, logoUrl: o.chain_logo ?? undefined },
+              Number(o.price),
+              o.regular === null ? null : Number(o.regular),
+            ),
+            o.avail,
+            o.avail_of,
           ),
-          o.avail,
-          o.avail_of,
+          o.lo,
+          o.hi,
         ),
       );
       offers.set(o.gid, list);
