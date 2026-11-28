@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -1744,5 +1745,36 @@ export const unconfirmedPrices = pgTable(
     primaryKey({ columns: [table.day, table.chainId, table.goldProductId] }),
     index('unconfirmed_prices_chain_id_idx').on(table.chainId),
     index('unconfirmed_prices_gold_product_id_idx').on(table.goldProductId),
+  ],
+);
+
+/**
+ * Each chain's price for each gold product on a day (migration 0080), written by
+ * services/ingest's chain_stats.py with that day's chainDepartmentStats. The
+ * landing pages read it instead of recomputing medians over price_stores. The
+ * median price over the chain's stores, and the median regular price of its live
+ * promotions; split by `secondClass` (produce flagged second class, Fruit & Vegetables only). Only listings the
+ * app prices at compared stores; gold status/image and chain enabled are checked
+ * when read. A week is kept.
+ */
+export const goldChainPrices = pgTable(
+  'gold_chain_prices',
+  {
+    day: date('day').notNull(),
+    chainId: uuid('chain_id')
+      .notNull()
+      .references(() => chains.id),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    secondClass: boolean('second_class').notNull(),
+    price: doublePrecision('price').notNull(),
+    regular: doublePrecision('regular'),
+    ...createdAt,
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.chainId, table.goldProductId, table.secondClass] }),
+    index('gold_chain_prices_day_gold_product_id_idx').on(table.day, table.goldProductId),
+    index('gold_chain_prices_gold_product_id_idx').on(table.goldProductId),
   ],
 );

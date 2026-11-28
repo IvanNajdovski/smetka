@@ -35,7 +35,21 @@ services:
       - "${SMETKA_PG_BIND:?set the SMETKA_PG_BIND variable}:5433:5432"
     volumes:
       - "${SMETKA_DATA_DIR:?set the SMETKA_DATA_DIR variable}/postgres:/var/lib/postgresql/data"
-    shm_size: 256mb
+    # Memory: the defaults (128MB buffers, 4MB per sort) kept price_stores
+    # off memory and spilled the price sorts to disk. Override per NAS with
+    # the SMETKA_PG_* repo variables (a NAS under 4 GB RAM: 512MB buffers).
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${SMETKA_PG_SHARED_BUFFERS:-1GB}
+      - -c
+      - effective_cache_size=${SMETKA_PG_EFFECTIVE_CACHE_SIZE:-3GB}
+      - -c
+      - work_mem=${SMETKA_PG_WORK_MEM:-32MB}
+      - -c
+      - maintenance_work_mem=256MB
+    # parallel query workers share memory through /dev/shm
+    shm_size: 512mb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U smetka -d smetka"]
       interval: 10s

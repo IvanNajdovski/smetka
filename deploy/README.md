@@ -41,6 +41,7 @@ Repo → Settings → Environments → `nas` (created by the first run, or add i
 - `SMETKA_PG_BIND`: the NAS's LAN address, where Postgres listens (5433).
 - `INGEST_SCHEDULER_ENABLED`: leave unset (off) until the data move below is done, then `true`.
 - `CLOUDFLARE_R2_PUBLIC_BASE_URL`: `https://img.smetka.mk`.
+- Optional: `SMETKA_PG_SHARED_BUFFERS` (default `1GB`), `SMETKA_PG_EFFECTIVE_CACHE_SIZE` (`3GB`) and `SMETKA_PG_WORK_MEM` (`32MB`): Postgres memory, sized for a NAS with 4 GB+ RAM; on less, halve the first two. A change restarts Postgres on the next deploy that finds no ingest or gold run going.
 - Optional: `NEXT_PUBLIC_UMAMI_URL`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (baked into the web image), and `SMETKA_PLATFORMS` (`linux/amd64` once the NAS is known to be Intel/AMD, which halves the build time).
 
 **Secrets:**

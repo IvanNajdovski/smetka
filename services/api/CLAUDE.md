@@ -104,8 +104,8 @@ back to mk, then en.
 `goldMergeCandidates`/
 `goldMergeCandidateMembers`, `categoryReviewCandidates`, `goldCategoryHints`, `goldSizeReviews`, `qualityReviews`,
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
-`notificationLog`, `chainDepartmentStats`/`unconfirmedPrices` (home page
-stats), and the pipeline run tables `ingestRuns` (+
+`notificationLog`, `chainDepartmentStats`/`unconfirmedPrices`/`goldChainPrices` (home page
+stats and the day's precomputed chain prices), and the pipeline run tables `ingestRuns` (+
 `ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
 `silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
 a trigger whenever a link is re-pointed (merge, split, admin move). The run
@@ -560,6 +560,13 @@ the departments take turns (`interleaveDeals()`). Each deal has `offers`
 `dealChainFirst()`). The full lists are built once and cached 10 minutes;
 pages are slices of them.
 
+**Prices come from `gold_chain_prices`** (migration 0080, one row per chain,
+gold product and second-class flag for the stats day, written by
+`services/ingest`'s `chain_stats.py`), never from `price_stores`: every
+landing query reads it and checks gold status/image and chain `enabled`
+live. Its fill decides which listings count (silver legacy/checked, compared
+stores, price > 0.2), so a change to those rules goes in `chain_stats.py`.
+
 **Unconfirmed prices** (`unconfirmed_prices`, written daily by
 `services/ingest`'s `chain_stats.py` for the stats day) never count as
 cheapest: the deals, the deals' offers and the hero's department products
@@ -570,8 +577,8 @@ market median and the chain list's "under the market" group.
 **Second-class produce** (`raw_products.second_class`, set by a trigger from
 the chain's text, migration 0072: "2 КЛАСА", "НАМАЛЕН…", Zito's trailing
 "Б") sits in the regular gold product. It counts only on Fruit & Vegetables
-products (`SECOND_CLASS_OFFER_SQL`: elsewhere "2 КЛАСА" and "Б" are part of
-names). Treated like an unconfirmed price: left out of the deals, their
+products (`gold_chain_prices.second_class`, set by `chain_stats.py`:
+elsewhere "2 КЛАСА" and "Б" are part of names). Treated like an unconfirmed price: left out of the deals, their
 offers and the hero; in `products()` a chain gets a separate offer row with
 `secondClass: true`, listed last, outside the market median, the best cut
 and the chain's own price (unless it's all the chain has).
