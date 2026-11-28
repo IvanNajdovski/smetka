@@ -404,7 +404,7 @@ export class ReceiptsService {
     const chainId = chainIds[0];
 
     const chainStores = await this.db
-      .select({ id: stores.id, address: stores.address })
+      .select({ id: stores.id, address: stores.address, name: stores.name })
       .from(stores)
       .where(eq(stores.chainId, chainId));
     const storeId = matchStoreByAddress(headerLines, chainStores);

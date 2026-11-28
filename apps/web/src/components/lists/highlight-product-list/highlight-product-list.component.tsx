@@ -51,7 +51,7 @@ export const HighlightProductList = ({ products, showOffers = false, onEndReache
       <div ref={viewportRef} data-carousel className="overflow-hidden">
         <ul className="-ml-3 flex touch-pan-y select-none">
           {products.map((product) => (
-            <li key={product.goldProductId} className="min-w-0 shrink-0 grow-0 basis-1/2 pl-3 sm:basis-1/3 lg:basis-1/4">
+            <li key={product.goldProductId} className="grid min-w-0 shrink-0 grow-0 basis-1/2 pl-3 sm:basis-1/3 lg:basis-1/4">
               <ProductCard
                 product={product}
                 offers={showOffers && 'offers' in product ? product.offers : undefined}
