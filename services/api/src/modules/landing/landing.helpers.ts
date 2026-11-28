@@ -282,7 +282,19 @@ export interface ICompareOfferRow {
   stores_30d?: number | null;
   /** second-class produce: its own row, after the regular prices (migration 0072) */
   second_class?: boolean | null;
+  /** the chain's stores listing it that day, and with a list that day (migration 0081) */
+  avail?: number | null;
+  avail_of?: number | null;
 }
+
+/** "at 23 of 40 stores": only for a chain with per-store lists (not one
+ *  national list) and a row filled with the counts */
+export const withAvailability = (offer: ILandingOffer, stores?: number | null, of?: number | null): ILandingOffer => {
+  if (stores !== null && stores !== undefined && of !== null && of !== undefined && Number(of) > 1) {
+    offer.availability = { stores: Math.min(Number(stores), Number(of)), of: Number(of) };
+  }
+  return offer;
+};
 
 /** a chain's price, with the promotion when the regular price is above it */
 export const toOffer = (chain: ILandingChainRef, price: number, regular?: number | null): ILandingOffer => {
@@ -308,7 +320,7 @@ export const compareProduct = (
   const offers = row.offers.flatMap((o) => {
     const chain = chains.get(o.chain_id);
     if (!chain) return [];
-    const offer = toOffer(chain, Number(o.price), o.regular === null ? null : Number(o.regular));
+    const offer = withAvailability(toOffer(chain, Number(o.price), o.regular === null ? null : Number(o.regular)), o.avail, o.avail_of);
     if (o.stores !== null && o.stores !== undefined) {
       offer.unconfirmed = { stores: Number(o.stores), stores30d: Number(o.stores_30d ?? o.stores) };
     }

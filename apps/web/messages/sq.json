@@ -659,5 +659,12 @@
     "categoryMetaDescription": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimin e sotëm në çdo zinxhir në Maqedoninë e Veriut. Gjeni më të lirin.",
     "categorySubtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}, secili me çmimin e sotëm në çdo zinxhir.",
     "breadcrumbHome": "Kreu"
+  },
+  "Availability": {
+    "allStores": "Në dispozicion në të gjitha {of} dyqanet",
+    "someStores": "Në dispozicion në {stores} nga {of} dyqane",
+    "otherTown": "Tjetër",
+    "unavailable": "Dyqanet nuk mund të ngarkohen tani. Provoni përsëri.",
+    "directions": "Shiko udhëzimet"
   }
 }

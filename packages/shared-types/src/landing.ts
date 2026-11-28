@@ -151,6 +151,10 @@ export interface ILandingOffer {
    *  its own row beside the chain's regular price, shown last, never
    *  "cheapest", outside the market average */
   secondClass?: boolean;
+  /** how many of the chain's stores list it today, of those with a price
+   *  list today; absent for a chain with one list for every store (dm,
+   *  Eurofarm) */
+  availability?: { stores: number; of: number };
 }
 
 /** a product priced at every chain that sells it that day: `chain` and the
@@ -296,4 +300,37 @@ export interface ILandingProductsPage {
   total: number;
   page: number;
   pageSize: number;
+}
+
+/** one store listing a product today, with its price there */
+export interface IProductStore {
+  id: string;
+  name: string;
+  address?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
+  /** geocoded from a neighbourhood or town, not a street: directions search by name instead */
+  approximate: boolean;
+  price: number;
+  /** on promotion at that store: the regular price */
+  regularPrice?: number;
+}
+
+/** a chain's stores listing a product today */
+export interface IProductChainStores {
+  chain: ILandingChainRef;
+  /** the chain's stores with a price list today */
+  of: number;
+  /** one price list for every store (dm, Eurofarm): no store list, sold at all */
+  oneList: boolean;
+  /** by town, then name; empty when `oneList` */
+  stores: IProductStore[];
+}
+
+/** the product page's store availability (hovering a chain's indicator):
+ *  every chain listing it today, cheapest first */
+export interface IProductStoreAvailability {
+  day?: string;
+  chains: IProductChainStores[];
 }

@@ -659,5 +659,12 @@
     "categoryMetaDescription": "{name}: {count, plural, one {# product} other {# products}} with today's price at every chain in North Macedonia. Find the cheapest.",
     "categorySubtitle": "{count, plural, one {{count} product} other {{count} products}}, each with today's price at every chain.",
     "breadcrumbHome": "Home"
+  },
+  "Availability": {
+    "allStores": "Available at all {of} stores",
+    "someStores": "Available at {stores} of {of} stores",
+    "otherTown": "Other",
+    "unavailable": "The stores can’t be loaded right now. Please try again.",
+    "directions": "See directions"
   }
 }

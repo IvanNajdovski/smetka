@@ -659,5 +659,12 @@
     "categoryMetaDescription": "{name}: {count, plural, one {# производ} other {# производи}} со денешната цена во секој синџир во Македонија. Најдете каде е најевтино.",
     "categorySubtitle": "{count, plural, one {{count} производ} other {{count} производи}}, секој со денешната цена во секој синџир.",
     "breadcrumbHome": "Почетна"
+  },
+  "Availability": {
+    "allStores": "Достапно во сите {of} продавници",
+    "someStores": "Достапно во {stores} од {of} продавници",
+    "otherTown": "Друго",
+    "unavailable": "Продавниците не се достапни во моментов. Обидете се повторно.",
+    "directions": "Види насоки"
   }
 }

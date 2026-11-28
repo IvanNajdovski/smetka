@@ -574,6 +574,16 @@ leave them out; `products()` (compare list, product page, watchlist) keeps
 them as the last offers with `unconfirmed: {stores, stores30d}`, outside the
 market median and the chain list's "under the market" group.
 
+**Store availability**: compare and deal offers carry `availability:
+{stores, of}` from `gold_chain_prices.stores` and `chain_day_stores`
+(migration 0081; `withAvailability()`), left out for a chain with one
+national list (`of` 1) and for rows filled before 0081.
+`GET /landing/products/:id/stores` lists, per chain (cheapest first), the
+stores listing the product that day with their price, read from
+`price_stores` for that one product (same listing rules as
+`gold_chain_prices`, second-class produce left out); store coordinates come
+with `approximate` (confidence under 0.9).
+
 **Second-class produce** (`raw_products.second_class`, set by a trigger from
 the chain's text, migration 0072: "2 КЛАСА", "НАМАЛЕН…", Zito's trailing
 "Б") sits in the regular gold product. It counts only on Fruit & Vegetables

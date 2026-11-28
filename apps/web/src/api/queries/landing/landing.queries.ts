@@ -178,3 +178,12 @@ export const useProductRowsQuery = (departmentId?: string, initialData?: ILandin
     initialData: initialData && initialData.department?.id === departmentId ? initialData : undefined,
     staleTime: 10 * 60 * 1000,
   });
+
+// the product page's stores per chain: fetched when a chain's availability
+// popover first opens, then shared by every chain's
+export const useProductStoresQuery = (goldProductId: string) =>
+  useQuery({
+    queryKey: ['landing', 'products', goldProductId, 'stores'],
+    queryFn: () => landingService.getProductStores(goldProductId),
+    staleTime: 10 * 60 * 1000,
+  });

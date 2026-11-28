@@ -15,6 +15,8 @@ import type {
   ILandingHero,
   ILandingHeroChains,
   ILandingOffer,
+  IProductChainStores,
+  IProductStoreAvailability,
   ILandingProduct,
   ILandingProductsPage,
   ILandingSlide,
@@ -64,6 +66,8 @@ import {
   storeCities,
   toChainStore,
   toOffer,
+  withAvailability,
+  EXACT_GEOCODE_CONFIDENCE,
   heroSlideOrder,
 } from './landing.helpers.js';
 
@@ -339,9 +343,11 @@ export class LandingService implements OnApplicationBootstrap {
       total: number;
     }>(sql`
       with cur as (
-        select gcp.chain_id, gcp.gold_product_id as gid, gcp.second_class as sc, gcp.price, gcp.regular
+        select gcp.chain_id, gcp.gold_product_id as gid, gcp.second_class as sc, gcp.price, gcp.regular,
+               gcp.stores as avail, cds.stores as avail_of
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
+        left join chain_day_stores cds on cds.day = gcp.day and cds.chain_id = gcp.chain_id
         join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
         ${
           department
@@ -385,7 +391,8 @@ export class LandingService implements OnApplicationBootstrap {
                coalesce(max(regular) filter (where chain_id = ${own} and not sc), max(regular) filter (where chain_id = ${own})) as own_regular,
                coalesce(bool_or(u_stores is not null) filter (where chain_id = ${own} and not sc), true) as own_unconfirmed,
                json_agg(json_build_object('chain_id', chain_id, 'price', price, 'regular', regular,
-                                          'stores', u_stores, 'stores_30d', u_stores30, 'second_class', sc)
+                                          'stores', u_stores, 'stores_30d', u_stores30, 'second_class', sc,
+                                          'avail', avail, 'avail_of', avail_of)
                         order by u_stores is not null or sc, price, regular is null) as offers
         from marked group by gid
         ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
@@ -565,11 +572,15 @@ export class LandingService implements OnApplicationBootstrap {
           chain_slug: string;
           chain_name: string;
           chain_logo: string | null;
+          avail: number | null;
+          avail_of: number | null;
         }>(sql`
           with cur as (
-            select gcp.chain_id, gcp.gold_product_id as gid, gcp.price, gcp.regular
+            select gcp.chain_id, gcp.gold_product_id as gid, gcp.price, gcp.regular,
+                   gcp.stores as avail, cds.stores as avail_of
             from gold_chain_prices gcp
             join chains ch on ch.id = gcp.chain_id and ch.enabled
+            left join chain_day_stores cds on cds.day = gcp.day and cds.chain_id = gcp.chain_id
             where gcp.gold_product_id in (${sql.join(
               [...new Set(rows.map((r) => r.gid))].map((id) => sql`${id}::uuid`),
               sql`, `,
@@ -580,7 +591,7 @@ export class LandingService implements OnApplicationBootstrap {
           ranked as (
             select cur.*, row_number() over (partition by gid order by price, regular is null) as rn from cur)
           select ranked.gid, ranked.price, ranked.regular, ch.id as chain_id, ch.slug as chain_slug,
-                 ch.name as chain_name, ch.logo_url as chain_logo
+                 ch.name as chain_name, ch.logo_url as chain_logo, ranked.avail, ranked.avail_of
           from ranked join chains ch on ch.id = ranked.chain_id
           where rn <= ${OFFERS_PER_DEAL}
           order by ranked.gid, rn`)
@@ -589,10 +600,14 @@ export class LandingService implements OnApplicationBootstrap {
     for (const o of offerRows) {
       const list = offers.get(o.gid) ?? [];
       list.push(
-        toOffer(
-          { id: o.chain_id, slug: o.chain_slug, name: o.chain_name, logoUrl: o.chain_logo ?? undefined },
-          Number(o.price),
-          o.regular === null ? null : Number(o.regular),
+        withAvailability(
+          toOffer(
+            { id: o.chain_id, slug: o.chain_slug, name: o.chain_name, logoUrl: o.chain_logo ?? undefined },
+            Number(o.price),
+            o.regular === null ? null : Number(o.regular),
+          ),
+          o.avail,
+          o.avail_of,
         ),
       );
       offers.set(o.gid, list);
@@ -1541,6 +1556,83 @@ export class LandingService implements OnApplicationBootstrap {
 
   /** one released product: images, brand, every chain's price that day
    *  (the compare list's pricing), diet facts, ingredients and nutrition */
+  /** the stores listing a product on the price day, per chain, cheapest
+   *  chain first: the same listings gold_chain_prices counts (silver
+   *  legacy/checked, compared stores, price > 0.2), read from price_stores for
+   *  this one product (about 0.5 s for the most widely sold); second-class
+   *  produce left out, so the counts match the regular offers'. A chain with
+   *  one national list gets no store list */
+  async productStores(id: string): Promise<IProductStoreAvailability> {
+    const day = await this.priceDay();
+    if (!day) return { day, chains: [] };
+    const rows = await this.db.execute<{
+      chain_id: string;
+      slug: string;
+      chain_name: string;
+      logo_url: string | null;
+      of: number | null;
+      id: string;
+      name: string;
+      address: string | null;
+      town: string | null;
+      lat: string | null;
+      lng: string | null;
+      geocode_confidence: string | null;
+      price: number;
+      regular: number | null;
+    }>(sql`
+      select ch.id as chain_id, ch.slug, ch.name as chain_name, ch.logo_url, cds.stores as of,
+             st.id, st.name, st.address, st.town, st.lat::text as lat, st.lng::text as lng, st.geocode_confidence::text as geocode_confidence,
+             min(p.price)::float as price,
+             max(p.regular_price) filter (where p.is_promo and p.regular_price > p.price
+                                          and (p.promo_end is null or p.promo_end::date >= ${day}::date))::float as regular
+      from gold_products g
+      join silver_products_gold_product l on l.gold_product_id = g.id
+      join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
+      join raw_products r on r.silver_product_id = s.id
+      join prices p on p.raw_product_id = r.id and p.price > 0.2
+      join price_stores ps on ps.price_id = p.id and ps.first_seen <= ${day}::date and ps.last_seen >= ${day}::date
+      join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+      join chains ch on ch.id = st.chain_id and ch.enabled
+      left join categories c on c.id = g.category_id
+      left join categories d on d.id = coalesce(c.parent_id, c.id)
+      left join chain_day_stores cds on cds.day = ${day}::date and cds.chain_id = ch.id
+      where g.id = ${id}::uuid and g.status = 'released'
+        -- second-class produce is its own offer row: the stores here match the regular one
+        and not (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false))
+      group by ch.id, cds.stores, st.id
+      order by st.town nulls last, st.name`);
+    const chains = new Map<string, IProductChainStores>();
+    for (const r of rows) {
+      let c = chains.get(r.chain_id);
+      if (!c) {
+        const of = r.of ?? 0;
+        c = {
+          chain: { id: r.chain_id, slug: r.slug, name: r.chain_name, logoUrl: r.logo_url ?? undefined },
+          of,
+          oneList: of <= 1,
+          stores: [],
+        };
+        chains.set(r.chain_id, c);
+      }
+      c.stores.push({
+        id: r.id,
+        name: r.name,
+        address: r.address ?? undefined,
+        city: r.town ?? undefined,
+        lat: r.lat !== null ? Number(r.lat) : undefined,
+        lng: r.lng !== null ? Number(r.lng) : undefined,
+        approximate: r.geocode_confidence !== null && Number(r.geocode_confidence) < EXACT_GEOCODE_CONFIDENCE,
+        price: Number(r.price),
+        regularPrice: r.regular !== null && Number(r.regular) > Number(r.price) ? Number(r.regular) : undefined,
+      });
+    }
+    const cheapest = (c: IProductChainStores) => Math.min(...c.stores.map((st) => st.price));
+    const list = [...chains.values()].sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name));
+    // a national list's one "store" isn't a store to show
+    return { day, chains: list.map((c) => (c.oneList ? { ...c, stores: [] } : c)) };
+  }
+
   async productPage(id: string): Promise<IProductPage> {
     const [g] = await this.db.execute<{
       id: string;

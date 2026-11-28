@@ -18,6 +18,8 @@ import { FollowButton } from '@/components/buttons/follow-button/follow-button.c
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
+import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
+
 import { OFFERS_SHOWN } from './product-card.constants';
 import { productBadge } from './product-card.helpers';
 import type { IProductCardProps } from './product-card.types';
@@ -111,6 +113,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
                     <span aria-hidden className="size-5 shrink-0" />
                   )}
                   <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
+                  {o.availability && !o.unconfirmed ? <StoreAvailability availability={o.availability} /> : null}
                   {o.unconfirmed ? (
                     <span
                       className="shrink-0 text-[11px] text-slate"

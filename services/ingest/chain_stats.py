@@ -24,6 +24,8 @@ chain's median price per gold product that day (and the median regular price
 of its live promotions), split by second-class produce. The site's product,
 deal and chain pages read this table instead of price_stores, so it must
 match the API's old per-request query (landing.service.ts). A week is kept.
+Each row also counts the chain's stores listing it, and chain_day_stores how
+many of the chain's stores published a list that day ("at 23 of 40 stores").
 
     uv run chain_stats.py [--day YYYY-MM-DD]     # default today; replaces that day
     uv run chain_stats.py --prices-only          # only refill gold_chain_prices
@@ -111,13 +113,14 @@ GOLD_CHAIN_PRICES_KEEP_DAYS = 7
 # second-class produce: a flagged listing (raw_products.second_class) on a Fruit & Vegetables
 # gold product; its own labelled offer, never cheapest, out of the median, deals and hero
 GOLD_CHAIN_PRICES_SQL = """
-insert into gold_chain_prices (day, chain_id, gold_product_id, second_class, price, regular)
+insert into gold_chain_prices (day, chain_id, gold_product_id, second_class, price, regular, stores)
 select %(day)s, r.chain_id, l.gold_product_id,
        (r.second_class and coalesce(d.name_en = 'Fruit & Vegetables', false)) sc,
        percentile_cont(0.5) within group (order by p.price),
        percentile_cont(0.5) within group (order by p.regular_price)
          filter (where p.is_promo and p.regular_price > p.price
-                 and (p.promo_end is null or p.promo_end::date >= %(day)s::date))
+                 and (p.promo_end is null or p.promo_end::date >= %(day)s::date)),
+       count(distinct ps.store_no)
 from price_stores ps
 join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
 join prices p on p.id = ps.price_id
@@ -132,13 +135,28 @@ group by 2, 3, 4
 """
 
 
+# each chain's compared stores with a price list that day (any product): the
+# "of N" beside gold_chain_prices.stores
+CHAIN_DAY_STORES_SQL = """
+insert into chain_day_stores (day, chain_id, stores)
+select %(day)s, st.chain_id, count(distinct ps.store_no)
+from price_stores ps
+join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+where ps.first_seen <= %(day)s::date and ps.last_seen >= %(day)s::date
+group by 2
+"""
+
+
 def fill_gold_chain_prices(cur, day: dt.date) -> int:
-    """Replace the day's gold_chain_prices and drop days older than a week;
-    returns how many rows."""
+    """Replace the day's gold_chain_prices and chain_day_stores and drop days
+    older than a week; returns how many gold_chain_prices rows."""
     cur.execute('delete from gold_chain_prices where day = %s or day < %s::date - %s',
                 (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
     cur.execute(GOLD_CHAIN_PRICES_SQL, {'day': day})
     n = cur.rowcount
+    cur.execute('delete from chain_day_stores where day = %s or day < %s::date - %s',
+                (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
+    cur.execute(CHAIN_DAY_STORES_SQL, {'day': day})
     # fresh statistics: without them the API's window queries over this table
     # get nested-loop plans that run for minutes
     cur.execute('analyze gold_chain_prices')

@@ -183,6 +183,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `ssr: false`. Circle layers on a GeoJSON source coloured from the theme
   tokens at load: filled teal for a street address, hollow for an
   approximate one; clusters above 40 pins. Keep the OSM attribution.
+- **Store availability**: `indicators/store-availability` is a small pie
+  beside a chain's price (product cards and product page rows; teal at
+  every store, an amber slice for some) from the offer's `availability`.
+  Hovering, focusing or tapping it opens a Headless UI `Popover` (opened on
+  hover by clicking its button, closed after `HOVER_CLOSE_MS` off it) with
+  "at 23 of 40 stores"; on the product page it also lists that chain's
+  stores holding the product (`GET /landing/products/:id/stores`, loaded on
+  first open) with a Google Maps "See directions" link
+  (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
+  else chain, store and town).
 - **Brand and product pages**: `/brands/[id]` (`layouts/brand-page`: a
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below
