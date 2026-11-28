@@ -191,8 +191,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   MKD, Brand). A brand with no products is `noindex`. `app/sitemap.ts` lists
   home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
-  in `robots.ts`); `app/robots.ts` keeps out login, sign-up and My
-  products. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
+  in `robots.ts`); `app/robots.ts` keeps out login, sign-up, My
+  products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
   (`utils/constants/site.constants.ts`; unset is localhost, so set it in
   production). The lists on these pages still load in the browser, so a
   crawler finds products through the sitemap, not the brand page's list.

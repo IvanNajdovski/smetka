@@ -6,9 +6,15 @@ import { localePath } from '@/utils/helpers/seo.helpers';
 
 const PRIVATE = ['/login', '/signup', '/my-products'];
 
-// the public pages are open to crawlers; account pages aren't, in any language
+// the public pages are open to crawlers; account pages aren't, in any
+// language, and neither is the raw API the pages read (/api/*, rewritten to
+// the api container)
 const robots = (): MetadataRoute.Robots => ({
-  rules: { userAgent: '*', allow: '/', disallow: routing.locales.flatMap((l) => PRIVATE.map((p) => localePath(l, p))) },
+  rules: {
+    userAgent: '*',
+    allow: '/',
+    disallow: ['/api/', ...routing.locales.flatMap((l) => PRIVATE.map((p) => localePath(l, p)))],
+  },
   sitemap: `${SITE_URL}/sitemap.xml`,
 });
 
