@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { TLocale } from '@/i18n/routing';
 import { ApiError } from '@smetka/api-client';
 import type { IChainPage } from '@smetka/shared-types';
@@ -36,14 +36,15 @@ export const generateMetadata = async ({ params }: IChainRoutePageProps): Promis
   const { locale, slug } = await params;
   const data = await loadChain(slug);
   if (!data) return {};
+  const t = await getTranslations({ locale: locale as TLocale, namespace: 'ChainMeta' });
   const name = data.chain.name;
   const towns = data.cities.length;
-  const description = `${name} in North Macedonia: ${data.stores.length} stores${towns ? ` in ${towns} towns` : ''}, today's promotions and where its prices are below the market.`;
+  const description = t(towns ? 'description' : 'descriptionNoTowns', { name, stores: data.stores.length, towns });
   return {
-    title: `${name}: stores, promotions and prices · Сметка`,
+    title: t('title', { name }),
     description,
     alternates: localeAlternates(locale, `/chains/${slug}`),
-    openGraph: { title: name, description, images: data.chain.logoUrl ? [resolveAssetUrl(data.chain.logoUrl)] : undefined },
+    openGraph: { title: t('heading', { name }), description, images: data.chain.logoUrl ? [resolveAssetUrl(data.chain.logoUrl)] : undefined },
   };
 };
 
