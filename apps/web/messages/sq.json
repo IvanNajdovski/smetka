@@ -690,8 +690,8 @@
     "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut."
   },
   "ChainMeta": {
-    "title": "{name}: dyqanet, markat, produktet · Сметка",
-    "heading": "{name}: dyqanet, markat, produktet",
+    "title": "{name}: dyqanet, markat, produktet, aksionet · Сметка",
+    "heading": "{name}: dyqanet, markat, produktet, aksionet",
     "description": "{name} në Maqedoninë e Veriut: {stores, plural, one {# dyqan} other {# dyqane}} në {towns, plural, one {# qytet} other {# qytete}}, aksionet e sotme dhe ku çmimet janë nën tregun.",
     "descriptionNoTowns": "{name} në Maqedoninë e Veriut: {stores, plural, one {# dyqan} other {# dyqane}}, aksionet e sotme dhe ku çmimet janë nën tregun."
   }
