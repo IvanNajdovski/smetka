@@ -54,11 +54,12 @@ const ProductRoutePage = async ({ params }: IProductRoutePageProps) => {
   const { locale, id } = await params;
   setRequestLocale(locale as TLocale);
   const data = await loadProduct(id);
+  const jsonLd = data ? productJsonLd(data, locale as TLocale) : null;
   return (
     <>
       <Header />
       <main className="flex-1">
-        {data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd(data, locale as TLocale)) }} /> : null}
+        {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }} /> : null}
         <ProductPage goldProductId={id} initialData={data} />
       </main>
       <SiteFooter />

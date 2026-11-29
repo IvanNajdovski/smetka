@@ -26,10 +26,13 @@ export const productDescription = (p: IProductPage, locale: TLocale, t: TMetaTra
 };
 
 // schema.org Product with every chain's price that day as an AggregateOffer
-// (unconfirmed and second-class prices left out: they're never "the lowest price")
-export const productJsonLd = (p: IProductPage, locale: TLocale): object => {
+// (unconfirmed and second-class prices left out: they're never "the lowest price").
+// null when no price is left: Google treats a Product without offers, review
+// or aggregateRating as a critical error, and we have no reviews or ratings
+export const productJsonLd = (p: IProductPage, locale: TLocale): object | null => {
   const offers = p.offers.filter((o) => !isAsideOffer(o));
   const prices = offers.map((o) => o.price);
+  if (!prices.length) return null;
   const url = `${SITE_URL}${localePath(locale, `/products/${p.goldProductId}`)}`;
   const name = localName(locale, { mk: p.name, en: p.nameEn });
   return {
@@ -41,22 +44,20 @@ export const productJsonLd = (p: IProductPage, locale: TLocale): object => {
     image: p.imageUrls.map(resolveAssetUrl),
     category: p.category ? localName(locale, { mk: p.category.name, en: p.category.nameEn, sq: p.category.nameSq }) : undefined,
     brand: p.brand ? { '@type': 'Brand', name: localName(locale, { mk: p.brand.name, en: p.brand.nameEn }) } : undefined,
-    offers: prices.length
-      ? {
-          '@type': 'AggregateOffer',
-          priceCurrency: 'MKD',
-          lowPrice: Math.min(...prices),
-          highPrice: Math.max(...prices),
-          offerCount: prices.length,
-          offers: offers.map((o) => ({
-            '@type': 'Offer',
-            priceCurrency: 'MKD',
-            price: o.price,
-            url,
-            seller: { '@type': 'Organization', name: o.chain.name },
-          })),
-        }
-      : undefined,
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'MKD',
+      lowPrice: Math.min(...prices),
+      highPrice: Math.max(...prices),
+      offerCount: prices.length,
+      offers: offers.map((o) => ({
+        '@type': 'Offer',
+        priceCurrency: 'MKD',
+        price: o.price,
+        url,
+        seller: { '@type': 'Organization', name: o.chain.name },
+      })),
+    },
   };
 };
 
