@@ -684,8 +684,8 @@
     "descriptionNone": "{name}: бренд и цени во маркетите во Македонија."
   },
   "BrandMeta": {
-    "title": "{name} производи · Сметка",
-    "heading": "{name} производи",
+    "title": "{name} производи и акции · Сметка",
+    "heading": "{name} производи и акции",
     "description": "{name}: {count, plural, one {# производ} other {# производи}} со денешни цени во маркетите во Македонија.",
     "descriptionMaker": "{name} од {maker}: {count, plural, one {# производ} other {# производи}} со денешни цени во маркетите во Македонија."
   },

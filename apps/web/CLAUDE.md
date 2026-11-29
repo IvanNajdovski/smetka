@@ -244,8 +244,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   language: the name via `localName()`, the text from the `ProductMeta` /
   `BrandMeta` / `ChainMeta` messages (`productDescription()`,
   `brandDescription()` in `utils/helpers/seo.helpers.ts`; a brand's English
-  blurb leads only on /en). Brand titles read "<brand> производи" /
-  "<brand> Products" / "Produktet <brand>"; chain titles "<chain>:
+  blurb leads only on /en). Brand titles read "<brand> производи и акции" /
+  "<brand> Products and Promotions" / "Produktet dhe aksionet <brand>"; chain titles "<chain>:
   продавници, брендови, производи, акции" (the user's wording, 2026-11-29). They print schema.org JSON-LD (Product with an `AggregateOffer` in
   MKD, Brand) named in the page's language, the other script as
   `alternateName`. A product with no confirmed price prints no Product at
