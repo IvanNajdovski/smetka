@@ -684,8 +684,15 @@
     "descriptionNone": "{name}: brand and prices at the chains in North Macedonia."
   },
   "BrandMeta": {
-    "title": "{name}: products and prices · Сметка",
+    "title": "{name} Products · Сметка",
+    "heading": "{name} Products",
     "description": "{name}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia.",
     "descriptionMaker": "{name} by {maker}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia."
+  },
+  "ChainMeta": {
+    "title": "{name}: stores, brands, products · Сметка",
+    "heading": "{name}: stores, brands, products",
+    "description": "{name} in North Macedonia: {stores, plural, one {# store} other {# stores}} in {towns, plural, one {# town} other {# towns}}, today's promotions and where its prices are below the market.",
+    "descriptionNoTowns": "{name} in North Macedonia: {stores, plural, one {# store} other {# stores}}, today's promotions and where its prices are below the market."
   }
 }

@@ -242,9 +242,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `generateMetadata` and the page, `initialData`, `revalidate = 3600`, 404
   for an unknown id). Their titles and descriptions are in the page's
   language: the name via `localName()`, the text from the `ProductMeta` /
-  `BrandMeta` messages (`productDescription()`, `brandDescription()` in
-  `utils/helpers/seo.helpers.ts`; a brand's English blurb leads only on
-  /en). They print schema.org JSON-LD (Product with an `AggregateOffer` in
+  `BrandMeta` / `ChainMeta` messages (`productDescription()`,
+  `brandDescription()` in `utils/helpers/seo.helpers.ts`; a brand's English
+  blurb leads only on /en). Brand titles read "<brand> производи" /
+  "<brand> Products" / "Produktet <brand>"; chain titles "<chain>:
+  продавници, брендови, производи" (the user's wording, 2026-11-29). They print schema.org JSON-LD (Product with an `AggregateOffer` in
   MKD, Brand) named in the page's language, the other script as
   `alternateName`. A product with no confirmed price prints no Product at
   all: Google flags a Product without offers, review or aggregateRating as

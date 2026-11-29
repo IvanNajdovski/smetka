@@ -48,7 +48,7 @@ export const generateMetadata = async ({ params }: IBrandRoutePageProps): Promis
     alternates: localeAlternates(locale, `/brands/${id}`),
     // a brand with no products in comparison has a thin page: kept out of search
     robots: data.productCount ? undefined : { index: false },
-    openGraph: { title, description, images: image ? [resolveAssetUrl(image)] : undefined },
+    openGraph: { title: t('heading', { name: title }), description, images: image ? [resolveAssetUrl(image)] : undefined },
   };
 };
 
