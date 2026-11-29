@@ -246,7 +246,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `utils/helpers/seo.helpers.ts`; a brand's English blurb leads only on
   /en). They print schema.org JSON-LD (Product with an `AggregateOffer` in
   MKD, Brand) named in the page's language, the other script as
-  `alternateName`. The home page prints Organization + WebSite
+  `alternateName`. A product with no confirmed price prints no Product at
+  all: Google flags a Product without offers, review or aggregateRating as
+  a critical error, and we have no reviews or ratings. The home page prints Organization + WebSite
   (`siteJsonLd()`); there's no `SearchAction`, as the site has no search URL. The index pages (`/products`, `/categories/…`, `/chains`,
   `/brands`) have titles and descriptions in the page's language (`metaTitle`
   / `metaDescription` / `categoryMeta*` messages) and print a
