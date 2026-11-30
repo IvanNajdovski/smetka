@@ -41,3 +41,17 @@ def test_daily_reseed_keeps_a_town_found_for_a_label_only_store(conn, seed):
     assert conn.execute("select city from stores where chain_id = %s", (chain,)).fetchone()[0] == "Скопје"
     upsert_stores(conn, chain, [row | {"city": "Тетово"}])  # a real town from the chain wins
     assert conn.execute("select city from stores where chain_id = %s", (chain,)).fetchone()[0] == "Тетово"
+
+
+def test_daily_reseed_keeps_a_street_filled_in_for_a_label_only_store(conn, seed):
+    """Kipper, Spar, Zito and Dim send the label as the address; the streets
+    site_store_pins.py found (2026-11-29) must survive the next morning."""
+    chain = seed.chain("kipper")
+    row = {"external_id": "170", "name": "Kipper 170 – Batincë", "address": "Kipper 170 – Batincë", "city": "Batincë"}
+    upsert_stores(conn, chain, [row])
+    conn.execute("update stores set address = 'Fshati Batincë' where chain_id = %s", (chain,))
+    upsert_stores(conn, chain, [row])
+    upsert_stores(conn, chain, [row | {"address": ""}])
+    assert conn.execute("select address from stores where chain_id = %s", (chain,)).fetchone()[0] == "Fshati Batincë"
+    upsert_stores(conn, chain, [row | {"address": "ул. Нова 1"}])  # a real address from the chain wins
+    assert conn.execute("select address from stores where chain_id = %s", (chain,)).fetchone()[0] == "ул. Нова 1"

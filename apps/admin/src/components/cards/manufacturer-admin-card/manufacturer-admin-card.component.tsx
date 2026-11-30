@@ -4,12 +4,19 @@ import { useState } from 'react';
 
 import type { TUpdateManufacturerInput } from '@smetka/validation';
 
-import { useManufacturerBrandsQuery, useUpdateManufacturerMutation } from '@/api/queries/admin/admin.queries';
+import {
+  useManufacturerBrandsQuery,
+  useUpdateManufacturerMutation,
+  useUploadManufacturerLogoMutation,
+} from '@/api/queries/admin/admin.queries';
 
+import { AssetPicker } from '@/components/inputs/asset-picker/asset-picker.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@smetka/ui';
 import { Pagination } from '@/components/navigation/pagination/pagination.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IManufacturerAdminCardProps } from './manufacturer-admin-card.types';
 
@@ -32,6 +39,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   const [brandsPage, setBrandsPage] = useState(0);
 
   const updateMutation = useUpdateManufacturerMutation();
+  const uploadLogoMutation = useUploadManufacturerLogoMutation();
   const brandsQuery = useManufacturerBrandsQuery(manufacturer.id, brandsPage, BRANDS_PAGE_SIZE, showBrands);
 
   const orNull = (value: string) => value.trim() || null;
@@ -50,16 +58,30 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
-      <div>
-        <input
-          id={`manufacturer-name-${manufacturer.id}`}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          aria-label="Name"
-          className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-medium text-foreground hover:border-ink-2/20 outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
-        />
-        <div className="px-1 text-xs text-slate">
-          {manufacturer.brandCount} brand{manufacturer.brandCount === 1 ? '' : 's'}
+      <div className="flex items-start gap-3">
+        <div
+          className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line ${logoPlateClass(manufacturer.logoOnDark)}`}
+        >
+          {manufacturer.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URL
+            <img src={resolveThumbUrl(manufacturer.logoUrl)} alt={manufacturer.name} className="h-full w-full object-contain" />
+          ) : (
+            <span aria-hidden className="text-xs text-slate/50">
+              logo
+            </span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <input
+            id={`manufacturer-name-${manufacturer.id}`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label="Name"
+            className="w-full rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-medium text-foreground hover:border-ink-2/20 outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
+          />
+          <div className="px-1 text-xs text-slate">
+            {manufacturer.brandCount} brand{manufacturer.brandCount === 1 ? '' : 's'}
+          </div>
         </div>
       </div>
 
@@ -84,6 +106,15 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" aria-label="Notes" className={INPUT_CLASS} />
       </div>
 
+      <AssetPicker
+        label="logo"
+        url={manufacturer.logoUrl}
+        entityName={manufacturer.name}
+        bothBackgrounds
+        uploading={uploadLogoMutation.isPending}
+        onUpload={(file) => uploadLogoMutation.mutate({ manufacturerId: manufacturer.id, file })}
+      />
+
       {isDirty ? (
         <div>
           <ActionButton variant="approve" onClick={handleSave} loading={updateMutation.isPending}>
@@ -92,8 +123,10 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
         </div>
       ) : null}
 
-      {updateMutation.error ? (
-        <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(updateMutation.error, 'Could not save — try again.')}</FormBanner>
+      {updateMutation.error || uploadLogoMutation.error ? (
+        <FormBanner tone="error">
+          {ErrorHelpers.getApiErrorMessage(updateMutation.error ?? uploadLogoMutation.error, 'Could not save — try again.')}
+        </FormBanner>
       ) : null}
 
       <div className="border-t border-line pt-2">

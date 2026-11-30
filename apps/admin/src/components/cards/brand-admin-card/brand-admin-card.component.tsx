@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import {
   useBrandProductsQuery,
@@ -9,101 +9,17 @@ import {
   useUploadBrandLogoMutation,
 } from '@/api/queries/admin/admin.queries';
 
+import { AssetPicker } from '@/components/inputs/asset-picker/asset-picker.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@smetka/ui';
 import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
 import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
 import { Pagination } from '@/components/navigation/pagination/pagination.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
-import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IBrandAdminCardProps } from './brand-admin-card.types';
-
-// "preview + change" control, used twice (logo/image). A logo is shown on
-// a fixed light and a fixed dark tile (`paper`/`ink` don't flip with the
-// theme), so a white or a black mark that vanishes on one background is
-// easy to spot; the image gets one larger tile. Previews load the full
-// file, not the 128 px thumb, so they stay sharp at this size.
-const AssetPicker = ({
-  label,
-  url,
-  entityName,
-  onUpload,
-  uploading,
-  bothBackgrounds = false,
-}: {
-  label: string;
-  url: string | undefined;
-  entityName: string;
-  onUpload: (file: File) => void;
-  uploading: boolean;
-  bothBackgrounds?: boolean;
-}) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const tiles = bothBackgrounds
-    ? [
-        { key: 'light', className: 'bg-paper', title: 'on light' },
-        { key: 'dark', className: 'bg-ink', title: 'on dark' },
-      ]
-    : [{ key: 'page', className: 'bg-background', title: undefined }];
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    onUpload(file);
-    e.target.value = '';
-  };
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate">{label}</span>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/avif,image/jxl,.jxl,image/svg+xml"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-          className="text-xs font-medium text-teal hover:underline disabled:opacity-50"
-        >
-          {uploading ? 'Uploading…' : url ? `Change ${label}` : `Add ${label}`}
-        </button>
-      </div>
-      <div className="flex gap-2">
-        {tiles.map((tile) => (
-          <div
-            key={tile.key}
-            title={tile.title}
-            className={`flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-line p-2 ${
-              bothBackgrounds ? 'h-24' : 'h-40'
-            } ${tile.className}`}
-          >
-            {url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- external/uploaded URLs, not a static asset
-              <img
-                src={resolveAssetUrl(url)}
-                alt={`${entityName} ${label}${tile.title ? ` ${tile.title}` : ''}`}
-                loading="lazy"
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <span aria-hidden className="text-xs text-slate/50">
-                no {label}
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 // one brand as a self-contained card in the Brands page's grid — logo
 // avatar + name up top, editable website, compact logo/image pickers, the

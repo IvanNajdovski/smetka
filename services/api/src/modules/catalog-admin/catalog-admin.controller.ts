@@ -53,7 +53,7 @@ import {
   saveSanitizedSvg,
 } from '../../common/storage/image-storage.helpers.js';
 import { detectImageMimeType } from '../../common/storage/jxl-decode.helpers.js';
-import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
+import { deleteFromR2, mirrorToR2, uploadedImageUrl } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard, type IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
@@ -76,6 +76,9 @@ const MAX_DIMENSION_PX = { logo: 512, image: 1600 } as const;
 const THUMB_DIMENSION_PX = { logo: 128, image: 320 } as const;
 // gold product photos uploaded on /admin: served at /uploads/products/*,
 // beside services/ingest's R2 product keys (products/<id>-<hash>.webp)
+// manufacturer logos uploaded on /admin: served at /uploads/manufacturers/*,
+// R2 folder manufacturers/ (same name)
+const MANUFACTURER_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'manufacturers');
 const PRODUCT_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'products');
 const PRODUCT_MAX_DIMENSION_PX = 1600;
 const PRODUCT_THUMB_DIMENSION_PX = 320;
@@ -253,8 +256,8 @@ export class CatalogAdminController {
       PRODUCT_MAX_DIMENSION_PX,
       PRODUCT_THUMB_DIMENSION_PX,
     );
-    await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
-    return { url: `/uploads/products/${stored.filename}`, sourceUrl: parsedSource?.data };
+    const onR2 = await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
+    return { url: uploadedImageUrl('products', stored.filename, onR2), sourceUrl: parsedSource?.data };
   }
 
   /** An uploaded file goes with its last row (a URL added from elsewhere is
@@ -353,11 +356,11 @@ export class CatalogAdminController {
         PRODUCT_MAX_DIMENSION_PX,
         PRODUCT_THUMB_DIMENSION_PX,
       );
-      await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
+      const onR2 = await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
       await this.catalogAdminService.addGoldImage(
         suggestion.goldProductId,
         {
-          url: `/uploads/products/${stored.filename}`,
+          url: uploadedImageUrl('products', stored.filename, onR2),
           source: 'search',
           sourceUrl: suggestion.sourceUrl,
           primary: body.primary,
@@ -538,6 +541,36 @@ export class CatalogAdminController {
     return this.catalogAdminService.updateManufacturer(id, body);
   }
 
+  // a maker's logo, stored like a brand logo: webp + thumb (or a sanitized
+  // SVG) as `<id>-logo-<hash>`, copied to R2, older versions removed
+  @Post('manufacturers/:id/logo')
+  async uploadManufacturerLogo(@Param('id', ParseUUIDPipe) id: string, @Req() req: FastifyRequest) {
+    const file = await req.file();
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+    const buffer = await file.toBuffer();
+    const mimetype = detectImageMimeType(buffer, file.mimetype);
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${mimetype}`);
+    }
+    const base = `${id}-logo`;
+    const stored =
+      mimetype === 'image/svg+xml'
+        ? await saveSanitizedSvg(buffer, MANUFACTURER_UPLOADS_DIR, base)
+        : await saveResizedImage(buffer, MANUFACTURER_UPLOADS_DIR, base, MAX_DIMENSION_PX.logo, THUMB_DIMENSION_PX.logo);
+    const onR2 = await mirrorToR2('manufacturers', MANUFACTURER_UPLOADS_DIR, stored.files);
+    const logoOnDark = await logoFileNeedsDarkPlate(join(MANUFACTURER_UPLOADS_DIR, stored.filename));
+    const updated = await this.catalogAdminService.updateManufacturerLogo(
+      id,
+      uploadedImageUrl('manufacturers', stored.filename, onR2),
+      logoOnDark,
+    );
+    this.logoTones.invalidate();
+    await deleteFromR2('manufacturers', await removeOtherVersions(MANUFACTURER_UPLOADS_DIR, base, stored.files));
+    return updated;
+  }
+
   @Get('manufacturers/:id/brands')
   async manufacturerBrands(@Param('id') id: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     return this.catalogAdminService.getManufacturerBrands(
@@ -606,13 +639,12 @@ export class CatalogAdminController {
       mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
         : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
-    await mirrorToR2('brands', UPLOADS_DIR, stored.files);
-    // relative path, not a full URL — the API doesn't know its own public
-    // base URL reliably; apps/web prefixes this with NEXT_PUBLIC_API_URL
-    // when rendering, same as every other API-served asset reference.
+    // the public R2 URL once copied there, else the relative `/uploads/`
+    // path that apps/web prefixes with NEXT_PUBLIC_API_URL
+    const onR2 = await mirrorToR2('brands', UPLOADS_DIR, stored.files);
     // a logo in light ink on transparency gets a dark plate on the site
     const logoOnDark = kind === 'logo' ? await logoFileNeedsDarkPlate(join(UPLOADS_DIR, stored.filename)) : undefined;
-    const updated = await this.catalogAdminService.updateBrandAsset(id, field, `/uploads/brands/${stored.filename}`, logoOnDark);
+    const updated = await this.catalogAdminService.updateBrandAsset(id, field, uploadedImageUrl('brands', stored.filename, onR2), logoOnDark);
     this.logoTones.invalidate();
     // the old version goes only once nothing points at it any more
     await deleteFromR2('brands', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));

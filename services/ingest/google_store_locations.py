@@ -222,7 +222,7 @@ def run(apply: bool, chain: str | None, limit: int | None) -> None:
         """select s.id, c.slug, s.name, s.address, s.city, s.lat, s.lng, s.geocode_confidence
            from stores s join chains c on c.id = s.chain_id
            where c.enabled and c.slug = any(%(chains)s)
-             and coalesce(s.geocode_source, '') not in ('feed', 'google')
+             and coalesce(s.geocode_source, '') not in ('feed', 'google', 'site')
            order by c.slug, s.name""",
         {"chains": [chain] if chain else list(CHAINS)},
     ).fetchall()

@@ -4,12 +4,14 @@ import { extname, join } from 'node:path';
 import { DeleteObjectsCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Logger } from '@nestjs/common';
 
-// Admin uploads are saved locally (the database keeps the `/uploads/...`
-// path) and copied to Cloudflare R2 under the same name, so the bucket is
-// ready the day the links are switched to it (services/ingest's
-// upload_images_to_r2.py --rewrite-urls). Without the CLOUDFLARE_R2_*
-// settings the copy is skipped and uploads stay local only. A failed copy
-// never fails the upload: the uploader script sends whatever is missing.
+// Admin uploads are saved locally and copied to Cloudflare R2 under the same
+// name. When every file of an upload reached R2 and
+// CLOUDFLARE_R2_PUBLIC_BASE_URL is set, the database gets the public R2 URL
+// right away (uploadedImageUrl), so the site shows it at once. Otherwise it
+// keeps the local `/uploads/...` path, which services/ingest's
+// upload_images_to_r2.py --apply --rewrite-urls sends and switches later.
+// Without the CLOUDFLARE_R2_* settings the copy is skipped. A failed copy
+// never fails the upload.
 
 const R2_ENV_KEYS = [
   'CLOUDFLARE_R2_ACCOUNT_ID',
@@ -58,10 +60,12 @@ function getTarget(): IR2Target | null {
   return target;
 }
 
-/** Copies `dir/<name>` to R2 as `<folder>/<name>` for each name. */
-export async function mirrorToR2(folder: string, dir: string, filenames: string[]): Promise<void> {
+/** Copies `dir/<name>` to R2 as `<folder>/<name>` for each name; true
+ *  when every copy landed. */
+export async function mirrorToR2(folder: string, dir: string, filenames: string[]): Promise<boolean> {
   const r2 = getTarget();
-  if (!r2) return;
+  if (!r2) return false;
+  let allCopied = true;
   for (const name of filenames) {
     const key = `${folder}/${name}`;
     try {
@@ -76,8 +80,17 @@ export async function mirrorToR2(folder: string, dir: string, filenames: string[
       );
     } catch (error) {
       logger.warn(`R2 copy of ${key} failed: ${(error as Error).message}`);
+      allCopied = false;
     }
   }
+  return allCopied;
+}
+
+/** The URL to save for an uploaded `<folder>/<filename>`: the public R2 URL
+ *  once `mirrorToR2` copied it, else the local `/uploads/<folder>/...` path. */
+export function uploadedImageUrl(folder: string, filename: string, onR2: boolean): string {
+  const base = (process.env.CLOUDFLARE_R2_PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
+  return onR2 && base ? `${base}/${folder}/${filename}` : `/uploads/${folder}/${filename}`;
 }
 
 /** Removes `<folder>/<name>` from R2 for each name (old versions). */
