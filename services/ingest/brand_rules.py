@@ -89,6 +89,8 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Aroma", r"оцет|ocet|пипер|piper|буковец|bukovec", "Aroma (food)"),
     ("Fresh", r"фуд|(?<!\w)fud(?!\w)", "Fresh Food"),
     ("Lux", r"luksi|лукси", "Luksi"),
+    # "ЛУКС" cigarette filters are not Unilever Lux soap (2026-11-28); no known brand
+    ("Lux", r"филт|filt|цигар|cigar", None),
     # (?<!\w): whole-word starts only, so "ПИТА" matches but "КАПИТАЛ" doesn't
     ("Grand Kafa", r"(?<!\w)(бурек|burek|баничк|banič|baniч|колпид|kolpid|пита|pita|урда|urda)", "Grand Pek"),
     ("Figaro", r"колач|kolač|kolaч|леона|leona", "Leona"),

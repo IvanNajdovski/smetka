@@ -2,7 +2,14 @@
 
 import { useRef, useState } from 'react';
 
-import { useUpdateChainMutation, useUploadChainImageMutation, useUploadChainLogoMutation } from '@/api/queries/admin/admin.queries';
+import Link from 'next/link';
+
+import {
+  useQueueChainIngestMutation,
+  useUpdateChainMutation,
+  useUploadChainImageMutation,
+  useUploadChainLogoMutation,
+} from '@/api/queries/admin/admin.queries';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FilterChip, FormBanner } from '@smetka/ui';
@@ -83,6 +90,7 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
   const updateMutation = useUpdateChainMutation();
   const uploadLogoMutation = useUploadChainLogoMutation();
   const uploadImageMutation = useUploadChainImageMutation();
+  const ingestMutation = useQueueChainIngestMutation();
 
   const error = updateMutation.error ?? uploadLogoMutation.error ?? uploadImageMutation.error;
   const isDirty = websiteUrl !== (chain.websiteUrl ?? '');
@@ -178,13 +186,35 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
         </label>
       </div>
 
-      <div className="mt-auto border-t border-line pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <FilterChip
           label={chain.enabled ? 'Shown in the app' : 'Hidden from the app'}
           checked={chain.enabled}
           onChange={(enabled) => updateMutation.mutate({ chainId: chain.id, body: { enabled } })}
         />
+        {/* download + parse today's lists now (silver and gold follow at night) */}
+        <ActionButton
+          variant="primary"
+          size="sm"
+          onClick={() => ingestMutation.mutate(chain.id)}
+          loading={ingestMutation.isPending}
+          disabled={ingestMutation.isSuccess}
+        >
+          {ingestMutation.isSuccess ? 'Queued' : 'Ingest now'}
+        </ActionButton>
       </div>
+      {ingestMutation.isSuccess ? (
+        <p className="text-xs text-slate">
+          Starts within a minute when the worker is on; follow it on{' '}
+          <Link href={`/runs?chain=${chain.slug}`} className="font-medium text-teal hover:underline">
+            Runs
+          </Link>
+          .
+        </p>
+      ) : null}
+      {ingestMutation.error ? (
+        <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(ingestMutation.error, 'Could not queue the ingest.')}</FormBanner>
+      ) : null}
 
       {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner> : null}
     </div>

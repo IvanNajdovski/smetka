@@ -294,10 +294,28 @@ export const useUpdateManufacturerMutation = () => {
   });
 };
 
+export const useUploadManufacturerLogoMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ manufacturerId, file }: { manufacturerId: string; file: File }) =>
+      adminService.uploadManufacturerLogo(manufacturerId, file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
+  });
+};
+
 export const useChainsQuery = () =>
   useQuery({
     queryKey: CHAINS_QUERY_KEY,
     queryFn: () => adminService.listChains(),
+  });
+
+// "Ingest now": the worker runs it within a minute; the Runs page shows it
+export const useQueueChainIngestMutation = () =>
+  useMutation({
+    mutationFn: (chainId: string) => adminService.queueChainIngest(chainId),
   });
 
 export const useUpdateChainMutation = () => {

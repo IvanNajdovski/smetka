@@ -4,6 +4,7 @@ export const INGEST_JOB_LABELS: Record<IngestJobEnum, string> = {
   [IngestJobEnum.PollDaily]: 'Poll',
   [IngestJobEnum.RunDaily]: 'Daily (11:00)',
   [IngestJobEnum.RunRsDaily]: 'Serbia (11:15)',
+  [IngestJobEnum.Manual]: 'Manual (Ingest now)',
 };
 
 export const PROBE_LABELS: Record<IngestProbeEnum, string> = {

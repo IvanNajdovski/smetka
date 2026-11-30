@@ -32,7 +32,9 @@ kind-by-kind to what each app actually ends up needing):
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a
-  magnifier; the caller debounces)
+  magnifier; the caller debounces; admin `asset-picker`: an image preview
+  plus "Add/Change", on light and dark tiles for logos, used by the brand
+  and manufacturer cards)
 - `components/layouts/` — shells and structural/decorative wrappers that
   compose other components (web `admin-data-list`: every admin data
   section's search, filter chips, rows and pages; `chain-hero-slide`: one

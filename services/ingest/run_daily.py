@@ -86,5 +86,12 @@ def run(chains: list[str] | None, silver: bool = True) -> None:
 
 
 if __name__ == "__main__":
-    run(None if "--all" in sys.argv else [c for c in archiver.CHAINS if c not in freshness.PROBES],
+    # `run_daily.py tinex zito`: only those chains (the admin's "Ingest now",
+    # probed chains included); `--all`: every chain; neither: the chains
+    # poll_daily.py doesn't cover
+    named = [a for a in sys.argv[1:] if not a.startswith("--")]
+    unknown = [c for c in named if c not in archiver.CHAINS]
+    if unknown:
+        raise SystemExit(f"unknown chain(s): {', '.join(unknown)}")
+    run(named or (None if "--all" in sys.argv else [c for c in archiver.CHAINS if c not in freshness.PROBES]),
         silver="--no-silver" not in sys.argv)

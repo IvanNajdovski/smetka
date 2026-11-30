@@ -46,7 +46,12 @@ def upsert_stores(conn, chain_id: str, stores: list[dict]) -> int:
             values (%s, %s, %s, %s, %s, %s, %s)
             on conflict (chain_id, external_id) do update set
                 name = excluded.name,
-                address = excluded.address,
+                -- most chains send the label as the address: keep a street
+                -- site_store_pins.py or a person filled in (a real feed
+                -- address, one that differs from the name, still wins)
+                address = case when (coalesce(excluded.address, '') = '' or excluded.address = excluded.name)
+                                    and coalesce(stores.address, '') <> '' and stores.address <> stores.name
+                               then stores.address else excluded.address end,
                 -- most chains publish no town (empty, or the label again):
                 -- keep a real one geocoding found instead
                 city = case when (coalesce(excluded.city, '') = '' or excluded.city = excluded.name

@@ -330,9 +330,13 @@ Gold-layer catalog surgery for `apps/web`'s admin pages:
   products (GiST trigram KNN).
 - Brands: list/count (by product count, `checkRelatedProducts` flag), create,
   partial `PATCH` (website, description, notes, manufacturer, store-brand
-  chain), products of a brand, merge (drops a member alias the keeper
-  already has, because `brand_aliases.raw_text` is unique), logo/image
-  upload.
+  chain), products of a brand, merge, logo/image upload. A merge moves
+  every row pointing at the member (silver and its staging, gold, aliases
+  and alias staging, site reports; image suggestions and translations
+  cascade), drops a member alias the keeper already has
+  (`brand_aliases.raw_text` is unique), gives the keeper the website, logo,
+  image, maker and English name it lacks, and keeps the member's name as
+  an alias. A new FK to `brands` must be added to the merge.
 - Manufacturers: list, create, update, brands of a manufacturer.
 - Unresolved silver rows: resolve a brand (link/create/unbranded) and set
   the sale type (used by the Quality review silver cards).
@@ -357,11 +361,12 @@ tells them apart.
 - **R2 copy** (`r2-mirror.helpers.ts`): with the four `CLOUDFLARE_R2_*`
   settings in `.env`, each upload is also put to the bucket as
   `<brands|chains>/<same name>` (`Cache-Control: public, max-age=31536000,
-  immutable`) and old versions are deleted there too. The database keeps
-  the local path; switching links to R2 is `services/ingest`'s
-  `upload_images_to_r2.py --rewrite-urls`. A failed copy only logs a
-  warning (the script sends what's missing); without the settings uploads
-  stay local.
+  immutable`) and old versions are deleted there too. When every file
+  landed and `CLOUDFLARE_R2_PUBLIC_BASE_URL` is set, the database gets the
+  public R2 URL at once (`uploadedImageUrl`); otherwise it keeps the local
+  path, and `services/ingest`'s `upload_images_to_r2.py --apply
+  --rewrite-urls` sends and switches it later. A failed copy only logs a
+  warning; without the settings uploads stay local.
 - **Gold product images** (`gold_product_images`, several per product, in
   `position` order): `POST /admin/catalog/products/:id/images` (multipart,
   raster only, 1600/320 px into `data/uploads/products/<gold id>-<hash>.webp`,
@@ -395,7 +400,8 @@ tells them apart.
 ### Chains admin (`chains-admin`, `/admin/chains`)
 
 List chains (all, for pickers; `page` for the Chains page), partial `PATCH`
-(website, enabled), logo/image upload. Same shape as the brand endpoints.
+(website, enabled), logo/image upload, `POST :id/ingest` (queue a manual
+ingest, see the ingest scheduler). Same shape as the brand endpoints.
 
 ### Quality review (`quality-review`, `/admin/review`)
 
@@ -722,17 +728,27 @@ tables). Same build, same `.env`, same working directory as the API.
 
 `@nestjs/schedule` crons that `spawn()` `services/ingest`'s
 `poll_daily.py` (every 30 min, 06:00-21:30: chains with a freshness probe, as soon as
-their list is out), `run_daily.py` (11:00: the chains without one) and
-`run_rs_daily.py` (11:15, only with `INGEST_RS_ENABLED=true`: off, MK
-only for now) with `uv`, and `run_gold_daily.sh` (the passes across chains;
-each chain already had silver and its own gold sync inside the import).
-Gold starts once every chain is in: after each `run_daily.py` and
-`poll_daily.py` it runs `day_complete.py` (exit 0 = today's run_daily
-finished and every probed chain was ingested) and starts gold on the first
-yes, 17:00 fallback; only `gold_runs` with source `scheduler` count as
-"ran today" (per-chain syncs are `chain_sync`). Outside the MK queue: it
-takes hours. Logs go to `data/logs/`. In-memory
-flags keep a slow run from being started twice, and the two MK jobs go
+their list is out) and `run_daily.py` (11:00: the chains without one), both
+with `--no-silver` (archive + parse only), `run_rs_daily.py` (11:15, only
+with `INGEST_RS_ENABLED=true`: off, MK only for now) with `uv`, and
+`run_gold_daily.sh` at 00:30 with `SMETKA_DAY` = yesterday (silver for that
+day's new listings, then every gold pass). Once every chain is in (after
+each `run_daily.py` and `poll_daily.py` it runs `day_complete.py`: exit 0 =
+today's run_daily finished and every probed chain was ingested; 17:00
+fallback) it refreshes the site's prices once (`chain_stats.py --day
+<today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`). Only
+`gold_runs` with source `scheduler` count as "gold ran tonight". Gold is
+outside the MK queue: it takes hours.
+- **Manual ingest** ("Ingest now" on the admin Chains page):
+  `POST /admin/chains/:id/ingest` inserts an `ingest_runs` row with job
+  `manual`, status `queued` and `requested_chains` (migration 0083; 409
+  when that chain already has one queued or running). A cron here claims
+  queued rows every minute and runs `run_daily.py --no-silver <slugs>` in
+  the MK queue with that row's id, then refreshes prices if today's refresh
+  already ran. Nothing runs while the worker is off or disabled; the row
+  waits.
+
+Logs go to `data/logs/`. In-memory flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
 logic stays in Python. **Off unless `INGEST_SCHEDULER_ENABLED=true`**, so
 starting a worker by accident doesn't import prices; the startup log says
@@ -750,8 +766,7 @@ skips restarting it while a run is in progress.
   `INGEST_SCHEDULER_ENABLED=true` (API instances can scale freely); only it
   marks `running` rows as interrupted on startup.
 - **`INGEST_CATCH_UP_ENABLED=true`**: on startup, `run_daily.py` (after
-  11:00, gold follows it) or, when that already finished and every chain is
-  in (or it's past 17:00), the gold run is
+  11:00) or, between 00:30 and 11:00, the night gold run is
   started if today has no finished or running run of it, at most 3 starts a day. Polls need no catch-up.
 - **Missed-day check** at 22:00: chains with price lists in the last 7 days
   and none today are logged as an error and, with `ALERT_WEBHOOK_URL` set,
@@ -762,14 +777,15 @@ kills a running ingest or gold run**, so check
 half hour; Spar's takes ~40 min). The worker only needs a restart when this
 module or something it imports changed; API restarts are always safe. They run with
 `PYTHONUNBUFFERED=1`, so `data/logs/run_daily.log` fills as they go. Bulk
-silver for a chain is not scheduled here (new listings get silver inside
-each MK ingest).
+silver for a chain is not scheduled here (new listings get silver in the
+night run).
 Each run gets an `ingest_runs`/`gold_runs` row: opened before the spawn,
 its id passed as `SMETKA_INGEST_RUN_ID`/`SMETKA_GOLD_RUN_ID` (`services/ingest/run_log.py` fills
 `ingest_run_chains` stage by stage, gold steps and counts; `new_listings.py`
 writes `silver_runs`), closed with the exit code. On startup rows (and chain
 stages) still `running` become `interrupted`: a restart killed their script.
 Serbia's run has a row but no per-chain stages.
+`ingest_runs.status` is also `queued` for a manual request not yet started.
 
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 

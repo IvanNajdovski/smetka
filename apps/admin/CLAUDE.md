@@ -48,6 +48,9 @@ chain edits) invalidate it too.
 - `/silver/[id]` and `/gold/[id]` edit a row with
   `forms/product-edit-form`, which sends only the changed fields (`listing`
   adds packaging, barcode and chain code).
+- Brands and Manufacturers have an add box in the toolbar (name only;
+  search for the new one to edit it). Each chain card has "Ingest now":
+  it queues a manual archive + parse for the worker (Runs > Manual).
 - Brands and Gold tick rows across pages and merge them on
   `layouts/merge-bar` (pick the one to keep, confirm).
 - Gold's page also has `lists/gold-image-list` (removing an image asks

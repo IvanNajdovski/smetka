@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: 'Сметка Admin',
   // local tool, never indexed
   robots: { index: false, follow: false },
+  // img.smetka.mk's Cloudflare hotlink protection refuses .png/.jpg asked
+  // for from another site (this runs on localhost); with no referrer it serves them
+  referrer: 'no-referrer',
 };
 
 const RootLayout = ({ children }: LayoutProps<'/'>) => (

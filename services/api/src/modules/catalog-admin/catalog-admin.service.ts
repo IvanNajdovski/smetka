@@ -46,6 +46,7 @@ import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import {
   brandAliases,
+  brandAliasesStaging,
   brandImageSuggestions,
   brands,
   categories,
@@ -56,6 +57,8 @@ import {
   manufacturers,
   silverProducts,
   silverProductsGoldProduct,
+  silverProductsStaging,
+  siteReports,
 } from '../database/schema.js';
 
 export interface IListBrandsParams {
@@ -1230,13 +1233,36 @@ export class CatalogAdminService {
           .update(silverProducts)
           .set({ brandId: keeperBrandId, updatedBy: actorId, updatedByProvider: null, updatedByModel: null })
           .where(eq(silverProducts.brandId, memberId));
+        // every other table pointing at the brand (gold, staging, reports) moves
+        // too, else the delete below fails on gold_products' foreign key;
+        // translations and image suggestions go with the member (cascade)
+        await tx.update(goldProducts).set({ brandId: keeperBrandId }).where(eq(goldProducts.brandId, memberId));
+        await tx.update(silverProductsStaging).set({ brandId: keeperBrandId }).where(eq(silverProductsStaging.brandId, memberId));
+        await tx.update(brandAliasesStaging).set({ brandId: keeperBrandId }).where(eq(brandAliasesStaging.brandId, memberId));
+        await tx.update(siteReports).set({ brandId: keeperBrandId }).where(eq(siteReports.brandId, memberId));
+        // the keeper takes what it lacks (website, logo, image, maker, English name)
+        await tx.execute(sql`
+          update ${brands} k set
+            website_url = coalesce(nullif(k.website_url, ''), m.website_url),
+            logo_url = coalesce(k.logo_url, m.logo_url),
+            image_url = coalesce(k.image_url, m.image_url),
+            manufacturer_id = coalesce(k.manufacturer_id, m.manufacturer_id),
+            canonical_name_en = coalesce(nullif(k.canonical_name_en, ''), m.canonical_name_en)
+          from ${brands} m
+          where k.id = ${keeperBrandId} and m.id = ${memberId}
+        `);
         await tx.execute(sql`
           update ${brandAliases} set brand_id = ${keeperBrandId}
           where brand_id = ${memberId}
             and raw_text not in (select raw_text from ${brandAliases} where brand_id = ${keeperBrandId})
         `);
         await tx.delete(brandAliases).where(eq(brandAliases.brandId, memberId));
+        const [member] = await tx.select({ name: brands.canonicalName }).from(brands).where(eq(brands.id, memberId));
         await tx.delete(brands).where(eq(brands.id, memberId));
+        // the member's name keeps resolving to the keeper (as a rename does)
+        if (member) {
+          await tx.insert(brandAliases).values({ brandId: keeperBrandId, rawText: member.name }).onConflictDoNothing();
+        }
       }
     });
 
@@ -1392,6 +1418,23 @@ export class CatalogAdminService {
       }
       throw error;
     }
+  }
+
+  /** an uploaded maker logo (and whether it needs the dark plate) */
+  async updateManufacturerLogo(manufacturerId: string, url: string, logoOnDark: boolean): Promise<IManufacturer> {
+    const [updated] = await this.db
+      .update(manufacturers)
+      .set({ logoUrl: url, logoOnDark })
+      .where(eq(manufacturers.id, manufacturerId))
+      .returning();
+    if (!updated) {
+      throw new NotFoundException('Manufacturer not found');
+    }
+    const [{ brandCount }] = await this.db
+      .select({ brandCount: sql<number>`count(*)::int` })
+      .from(brands)
+      .where(eq(brands.manufacturerId, manufacturerId));
+    return this.toIManufacturer(updated, brandCount);
   }
 
   /** the brands a manufacturer makes, for its row on the Manufacturers page */
