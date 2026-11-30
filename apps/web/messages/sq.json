@@ -29,7 +29,7 @@
     "similar": "Marka të ngjashme",
     "similarTo": "Marka të ngjashme me {brand}",
     "statProducts": "Produkte",
-    "statChains": "Zinxhirë",
+    "statChains": "Markete",
     "statCategories": "Kategori",
     "comparePrices": "Krahaso çmimet",
     "showcase": "Produkte të njohura të {brand}"
@@ -45,18 +45,18 @@
   "ChainDepartment": {
     "unavailable": "Kjo listë nuk është e disponueshme.",
     "title": "{department} te <link>{chain}</link>",
-    "subtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}. Fillimisht aksionet, pastaj ku {chain} është nën çmimin mesatar, secili me çmimin në çdo zinxhir.",
+    "subtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}. Fillimisht aksionet, pastaj ku {chain} është nën çmimin mesatar, secili me çmimin në çdo market.",
     "label": "{department} te {chain}",
     "products": "Produktet"
   },
   "ChainHero": {
-    "loading": "Po ngarkohet kjo javë në zinxhirë",
-    "label": "Kjo javë në zinxhirët e mëdhenj",
+    "loading": "Po ngarkohet kjo javë në markete",
+    "label": "Kjo javë në marketet e mëdhenj",
     "chainLink": "{chain}: dyqanet dhe ofertat",
     "logoAlt": "Logoja e {chain}",
     "brandsAt": "Markat te {chain}",
     "headline": "Dini sa kushtojnë vërtet blerjet tuaja.",
-    "source": "Çmime dhe aksione nga listat e vetë zinxhirëve, {day}",
+    "source": "Çmime dhe aksione nga listat e vetë marketeve, {day}",
     "loadingHighlights": "Po ngarkohen veçoritë",
     "promoted": "I promovuar",
     "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
@@ -68,7 +68,7 @@
     "fallbackLead": "Çmime dhe aksione nga listat e {chain}, çdo ditë."
   },
   "ChainPage": {
-    "unavailable": "Ky zinxhir nuk është i disponueshëm tani.",
+    "unavailable": "Ky market nuk është i disponueshëm tani.",
     "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
     "storesInTowns": "{count, plural, one {{count} dyqan} other {{count} dyqane}} në {towns, plural, one {{towns} qytet} other {{towns} qytete}}",
     "website": "Faqja e internetit",
@@ -94,7 +94,7 @@
   "ChainTabs": {
     "scrollLeft": "Lëviz majtas",
     "scrollRight": "Lëviz djathtas",
-    "label": "Zinxhirët"
+    "label": "Marketet"
   },
   "Common": {
     "showing": "Shfaqen {shown} nga {total}",
@@ -115,8 +115,8 @@
     "everyProduct": "Çdo produkt",
     "allInDepartment": "{department}: të gjitha",
     "subtitle": {
-      "promotions": "Aksione në të gjithë zinxhirët, secili te zinxhiri ku është më i lirë.",
-      "all": "Çdo produkt në listat e zinxhirëve sot, fillimisht aksionet, me çmimin në çdo zinxhir."
+      "promotions": "Aksione në të gjithë marketet, secili te marketi ku është më i lirë.",
+      "all": "Çdo produkt në listat e marketeve sot, fillimisht aksionet, me çmimin në çdo market."
     },
     "tabs": {
       "promotions": "Aksione",
@@ -203,8 +203,8 @@
     "light": "Temë e çelët",
     "dark": "Temë e errët",
     "slogan": "Pazari, më i lehtë",
-    "chains": "Zinxhirët",
-    "allChains": "Të gjithë zinxhirët dhe dyqanet",
+    "chains": "Marketet",
+    "allChains": "Të gjithë marketet dhe dyqanet",
     "brands": "Brendet",
     "menu": "Menyja",
     "products": "Produktet"
@@ -214,7 +214,7 @@
     "cheapest": {
       "label": "Më i liri · {department}",
       "value": "{below}% nën tregun",
-      "detail": "{compared, plural, one {{compared} produkt identik} other {{compared} produkte identike}}, krahasuar {chains} zinxhirë"
+      "detail": "{compared, plural, one {{compared} produkt identik} other {{compared} produkte identike}}, krahasuar {chains} markete"
     },
     "belowMarket": {
       "label": "Nën tregun · {department}",
@@ -224,27 +224,27 @@
     "mostPromos": {
       "label": "Më shumë aksione · {department}",
       "value": "{value, plural, one {{value} produkt} other {{value} produkte}} në aksion",
-      "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
+      "detail": "më shumë se cilido nga {others} marketet e tjerë"
     },
     "topDiscount": {
       "label": "Zbritjet më të mëdha · {department}",
       "value": "Deri {value}% zbritje",
-      "detail": "për produkte që shiten në disa zinxhirë"
+      "detail": "për produkte që shiten në disa markete"
     },
     "mostChoice": {
       "label": "Zgjedhja më e gjerë · {department}",
       "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
-      "detail": "më shumë se cilido nga {others} zinxhirët e tjerë"
+      "detail": "më shumë se cilido nga {others} marketet e tjerë"
     },
     "cheapestOn": {
       "label": "Çmimi më i ulët · {department}",
       "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
-      "detail": "më lirë këtu se në çdo zinxhir tjetër sot"
+      "detail": "më lirë këtu se në çdo market tjetër sot"
     },
     "onlyHere": {
       "label": "Vetëm këtu · {department}",
       "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
-      "detail": "asnjë zinxhir tjetër nuk i ofron sot"
+      "detail": "asnjë market tjetër nuk i ofron sot"
     },
     "range": {
       "label": "Asortimenti · {department}",
@@ -253,23 +253,23 @@
     }
   },
   "Home": {
-    "pitch": "Çdo çmim në Сметка vjen nga listat e çmimeve që zinxhirët duhet t'i publikojnë çdo ditë. I mbledhim që të shihni ku blerjet tuaja kushtojnë më pak.",
+    "pitch": "Çdo çmim në Сметка vjen nga listat e çmimeve që marketet duhet t'i publikojnë çdo ditë. I mbledhim që të shihni ku blerjet tuaja kushtojnë më pak.",
     "features": {
       "compare": {
-        "title": "Një produkt, të gjithë zinxhirët",
-        "body": "I njëjti produkt në çdo zinxhir që e shet, fillimisht më i liri, me mesataren e tregut."
+        "title": "Një produkt, të gjithë marketet",
+        "body": "I njëjti produkt në çdo market që e shet, fillimisht më i liri, me mesataren e tregut."
       },
       "promotions": {
         "title": "Aksione që ia vlejnë",
-        "body": "Aksionet e kësaj jave nga të gjithë zinxhirët, secili te zinxhiri ku sot është më i lirë."
+        "body": "Aksionet e kësaj jave nga të gjithë marketet, secili te marketi ku sot është më i lirë."
       },
       "stores": {
         "title": "Gjeni dyqanet",
-        "body": "Dyqanet e çdo zinxhiri në hartë, sipas qytetit, pranë asaj që shet dhe ku është nën tregun."
+        "body": "Dyqanet e çdo marketi në hartë, sipas qytetit, pranë asaj që shet dhe ku është nën tregun."
       },
       "daily": {
         "title": "Përditësuar çdo ditë",
-        "body": "Nga listat zyrtare ditore të çmimeve të zinxhirëve, të detyrueshme me ligj që nga prilli 2025. Pa hamendësime, pa raportime nga përdoruesit."
+        "body": "Nga listat zyrtare ditore të çmimeve të marketeve, të detyrueshme me ligj që nga prilli 2025. Pa hamendësime, pa raportime nga përdoruesit."
       }
     },
     "appTitle": "Së shpejti: aplikacioni",
@@ -278,12 +278,12 @@
     "notifySubject": "Më njoftoni kur të dalë aplikacioni Сметка",
     "about": {
       "eyebrow": "Si funksionon",
-      "title": "Çmime drejtpërdrejt nga zinxhirët",
+      "title": "Çmime drejtpërdrejt nga marketet",
       "receipt": "Çfarë merrni",
       "total": "Gjithsej",
       "totalValue": "Falas"
     },
-    "appBodyPrices": "Çmimet dhe ofertat e të gjithë zinxhirëve në xhepin tuaj, kudo që të blini."
+    "appBodyPrices": "Çmimet dhe ofertat e të gjithë marketeve në xhepin tuaj, kudo që të blini."
   },
   "Manufacturer": {
     "madeBy": "Prodhuesi",
@@ -291,10 +291,10 @@
   },
   "Metadata": {
     "title": "Сметка — pazari, më i lehtë",
-    "description": "Çmimet dhe aksionet e sotme të ushqimeve në zinxhirët e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
+    "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
   "ProductCard": {
-    "pricesLabel": "Çmimi në çdo zinxhir, fillimisht më i liri",
+    "pricesLabel": "Çmimi në çdo market, fillimisht më i liri",
     "unconfirmedTitle": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj",
     "unconfirmed": "{stores}/{total} dyqane",
     "showLess": "Shfaq më pak",
@@ -328,9 +328,9 @@
     "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti.",
     "aboutBrand": "Rreth markës",
     "allBrandProducts": "Të gjitha produktet e {brand}",
-    "pricesTitle": "Çmimet sipas zinxhirit",
-    "pricesSubtitleDay": "Fillimisht më të lirët, {day}. Çdo çmim është mediana në dyqanet e zinxhirit.",
-    "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e zinxhirit.",
+    "pricesTitle": "Çmimet sipas marketit",
+    "pricesSubtitleDay": "Fillimisht më të lirët, {day}. Çdo çmim është mediana në dyqanet e marketit.",
+    "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e marketit.",
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
     "cheapest": "Më i liri",
@@ -338,7 +338,7 @@
   },
   "BrandSpotlight": {
     "title": "Markat kryesore",
-    "subtitle": "Markat me më shumë produkte, secila me çmimin në çdo zinxhir.",
+    "subtitle": "Markat me më shumë produkte, secila me çmimin në çdo market.",
     "by": "nga {maker}",
     "searchLabel": "Kërko produktet e {brand}",
     "searchPlaceholder": "Kërko {brand}",
@@ -355,23 +355,23 @@
     "chainSubtitle": "Markat që shet {chain}, me çmimet e {chain}."
   },
   "Footer": {
-    "tagline": "Çmimet e ushqimeve dhe barnave nga të gjithë zinxhirët në Maqedoninë e Veriut, të krahasuara çdo ditë.",
-    "chains": "Zinxhirët",
+    "tagline": "Çmimet e ushqimeve dhe barnave nga të gjithë marketet në Maqedoninë e Veriut, të krahasuara çdo ditë.",
+    "chains": "Marketet",
     "explore": "Eksploroni",
     "home": "Ballina",
     "products": "Produktet dhe aksionet",
     "brands": "Brendet kryesore",
     "contact": "Kontakti",
-    "source": "Çmimet vijnë nga listat që zinxhirët duhet t'i publikojnë çdo ditë sipas Ligjit për mbrojtjen e konsumatorit.",
+    "source": "Çmimet vijnë nga listat që marketet duhet t'i publikojnë çdo ditë sipas Ligjit për mbrojtjen e konsumatorit.",
     "rights": "© {year} Сметка",
     "language": "Gjuha",
-    "disclaimer": "Pa cookies, pa llogari. Çmimet janë të vetë zinxhirëve; vlen çmimi në raft në dyqan.",
+    "disclaimer": "Pa cookies, pa llogari. Çmimet janë të vetë marketeve; vlen çmimi në raft në dyqan.",
     "privacy": "Privatësia",
     "terms": "Kushtet e përdorimit",
     "legal": "Informacione ligjore",
     "slogan": "Pazari, më i lehtë",
     "allBrands": "Të gjitha brendet",
-    "allChains": "Të gjithë zinxhirët dhe dyqanet"
+    "allChains": "Të gjithë marketet dhe dyqanet"
   },
   "FilterChipRow": {
     "scrollLeft": "Lëviz majtas",
@@ -426,9 +426,9 @@
   },
   "RequestChain": {
     "open": "Mungon dyqani juaj? Kërkojeni",
-    "title": "Kërkoni një zinxhir ose dyqan",
-    "intro": "Na tregoni ku bëni blerje që ende nuk është në Сметка. Shtojmë zinxhirët që kërkohen më shumë.",
-    "name": "Emri i zinxhirit ose dyqanit",
+    "title": "Kërkoni një market ose dyqan",
+    "intro": "Na tregoni ku bëni blerje që ende nuk është në Сметка. Shtojmë marketet që kërkohen më shumë.",
+    "name": "Emri i marketit ose dyqanit",
     "namePlaceholder": "p.sh. Market Center",
     "kind": "Çfarë lloj dyqani është?",
     "kinds": {
@@ -449,7 +449,7 @@
     "cancel": "Anulo",
     "close": "Mbyll",
     "thanksTitle": "Faleminderit!",
-    "thanksText": "E morëm kërkesën tuaj. Çdo kërkesë na ndihmon të vendosim cilin zinxhir ta shtojmë më pas.",
+    "thanksText": "E morëm kërkesën tuaj. Çdo kërkesë na ndihmon të vendosim cilin market ta shtojmë më pas.",
     "done": "U krye",
     "failed": "Kërkesa nuk u dërgua. Ju lutemi provoni përsëri.",
     "tooMany": "Keni dërguar shumë kërkesa. Provoni përsëri pas disa minutash.",
@@ -590,12 +590,12 @@
     ]
   },
   "ChainDirectory": {
-    "title": "Zinxhirët",
-    "subtitle": "{chains, plural, one {{chains} zinxhir} other {{chains} zinxhirë}} dhe barnatore, {stores, plural, one {{stores} dyqan} other {{stores} dyqane}}.",
-    "searchLabel": "Gjeni një zinxhir, dyqan ose qytet",
-    "searchPlaceholder": "Zinxhir, dyqan ose qytet",
-    "unavailable": "Zinxhirët nuk u ngarkuan. Provoni përsëri pas pak.",
-    "noMatch": "Asnjë zinxhir ose dyqan për “{q}”.",
+    "title": "Marketet",
+    "subtitle": "{chains, plural, one {{chains} market} other {{chains} markete}} dhe barnatore, {stores, plural, one {{stores} dyqan} other {{stores} dyqane}}.",
+    "searchLabel": "Gjeni një market, dyqan ose qytet",
+    "searchPlaceholder": "Market, dyqan ose qytet",
+    "unavailable": "Marketet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë market ose dyqan për “{q}”.",
     "chainLink": "{chain}: dyqane, oferta dhe çmime",
     "noStores": "Të njëjtat çmime në gjithë vendin",
     "moreTowns": "{count, plural, one {edhe {count} qytet} other {edhe {count} qytete}}",
@@ -610,9 +610,9 @@
     "website": "Faqja e internetit",
     "productsPromoTitle": "Në ofertë dhe më të shiturat",
     "productsTitle": "Më të shiturat",
-    "metaTitle": "Zinxhirët dhe dyqanet në Maqedoni · Сметка",
-    "metaDescription": "Të gjithë {chains} zinxhirët e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me {stores} dyqanet e tyre sipas qyteteve, aksionet dhe çmimet.",
-    "metaDescriptionGeneric": "Zinxhirët e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me dyqanet e tyre sipas qyteteve, aksionet dhe çmimet."
+    "metaTitle": "Marketet dhe dyqanet në Maqedoni · Сметка",
+    "metaDescription": "Të gjithë {chains} marketet e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me {stores} dyqanet e tyre sipas qyteteve, aksionet dhe çmimet.",
+    "metaDescriptionGeneric": "Marketet e marketeve dhe barnatoret në Maqedoninë e Veriut që krahasojmë, me dyqanet e tyre sipas qyteteve, aksionet dhe çmimet."
   },
   "BrandDirectory": {
     "title": "Brendet",
@@ -625,7 +625,7 @@
     "noMatch": "Asnjë brend për “{q}”.",
     "empty": "Ende nuk ka brende.",
     "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "chains": "{count, plural, one {në {count} zinxhir} other {në {count} zinxhirë}}",
+    "chains": "{count, plural, one {në {count} market} other {në {count} markete}}",
     "by": "nga {maker}",
     "brandLink": "{brand}: produkte dhe çmime",
     "from": "nga {price}",
@@ -638,7 +638,7 @@
   },
   "ProductsPage": {
     "title": "Produktet",
-    "subtitle": "Të gjitha produktet që shesin zinxhirët, sipas reparteve, me çmimin e sotëm në çdo zinxhir.",
+    "subtitle": "Të gjitha produktet që shesin marketet, sipas reparteve, me çmimin e sotëm në çdo market.",
     "searchLabel": "Kërko produkte",
     "searchPlaceholder": "Kërkoni produkte, p.sh. млеко ose mleko",
     "departmentsLabel": "Filtro sipas repartit",
@@ -652,10 +652,10 @@
     "empty": "Sot nuk ka asgjë për të krahasuar këtu.",
     "unavailable": "Produktet nuk u ngarkuan. Provoni përsëri pas pak.",
     "metaTitle": "Produkte dhe çmime në markete · Сметка",
-    "metaDescription": "Çdo produkt që shesin marketet në Maqedoninë e Veriut, sipas reparteve, me çmimin e sotëm në çdo zinxhir: gjeni më të lirin.",
-    "categoryMetaTitle": "{name}: çmimet në çdo zinxhir · Сметка",
-    "categoryMetaDescription": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimin e sotëm në çdo zinxhir në Maqedoninë e Veriut. Gjeni më të lirin.",
-    "categorySubtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}, secili me çmimin e sotëm në çdo zinxhir.",
+    "metaDescription": "Çdo produkt që shesin marketet në Maqedoninë e Veriut, sipas reparteve, me çmimin e sotëm në çdo market: gjeni më të lirin.",
+    "categoryMetaTitle": "{name}: çmimet në çdo market · Сметка",
+    "categoryMetaDescription": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimin e sotëm në çdo market në Maqedoninë e Veriut. Gjeni më të lirin.",
+    "categorySubtitle": "{count, plural, one {{count} produkt} other {{count} produkte}}, secili me çmimin e sotëm në çdo market.",
     "breadcrumbHome": "Kreu"
   },
   "Availability": {
@@ -670,24 +670,24 @@
     "first": "Klasa 1",
     "second": "Klasa 2",
     "third": "Klasa 3",
-    "title": "Cilësia sipas etiketës së zinxhirit",
-    "lowTitle": "Klasë më e ulët sipas etiketës së zinxhirit; nuk llogaritet si më e lira"
+    "title": "Cilësia sipas etiketës së marketit",
+    "lowTitle": "Klasë më e ulët sipas etiketës së marketit; nuk llogaritet si më e lira"
   },
   "PriceRange": {
     "label": "Çmimi ndryshon sipas dyqanit: {range}",
     "median": "Çmimi i shfaqur është mesatarja (mediana) nëpër dyqane."
   },
   "ProductMeta": {
-    "title": "{name}: çmimet në zinxhirë · Сметка",
-    "description": "{name}: nga {price} te {chain}, {count} zinxhirë të krahasuar. Çmimet e sotme në Maqedoninë e Veriut nga listat e çmimeve të zinxhirëve.",
-    "descriptionOne": "{name}: {price} te {chain}. Çmimi i sotëm në Maqedoninë e Veriut nga lista e çmimeve e zinxhirit.",
-    "descriptionNone": "{name}: marka dhe çmimet në zinxhirët e Maqedonisë së Veriut."
+    "title": "{name}: çmimet në markete · Сметка",
+    "description": "{name}: nga {price} te {chain}, {count} markete të krahasuar. Çmimet e sotme në Maqedoninë e Veriut nga listat e çmimeve të marketeve.",
+    "descriptionOne": "{name}: {price} te {chain}. Çmimi i sotëm në Maqedoninë e Veriut nga lista e çmimeve e marketit.",
+    "descriptionNone": "{name}: marka dhe çmimet në marketet e Maqedonisë së Veriut."
   },
   "BrandMeta": {
     "title": "Produktet dhe aksionet {name} · Сметка",
     "heading": "Produktet dhe aksionet {name}",
-    "description": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut.",
-    "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në zinxhirët e Maqedonisë së Veriut."
+    "description": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në marketet e Maqedonisë së Veriut.",
+    "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në marketet e Maqedonisë së Veriut."
   },
   "ChainMeta": {
     "title": "{name}: dyqanet, markat, produktet, aksionet · Сметка",
