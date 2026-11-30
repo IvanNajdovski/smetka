@@ -3,6 +3,6 @@ import type { IChainFlyer } from '@smetka/shared-types';
 export interface IFlyerCardProps {
   flyer: IChainFlyer;
   chainName: string;
-  // smaller from lg (the hero/chain-page logo box's corner)
-  compact?: boolean;
+  // larger from lg (the hero/chain-page box, where the flyers stand in for the logo)
+  large?: boolean;
 }

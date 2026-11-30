@@ -130,15 +130,12 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             flyers?.length ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          {/* one box on the chain's colour: the logo area is the same with or
-              without flyers (same height, logo centred, same size; store
-              photos are no longer shown); from lg the logo is always centred and
-              the flyers sit small in the box's bottom-left corner (absolute, no
-              label), so they add no height and stay clear of the logo. The logo
-              area shows from lg only (on a phone the logo sits beside the
-              name); a phone sees the box only for its flyers */}
+          {/* one box on the chain's colour. With flyers, the flyers fill it,
+              large and centred from lg (the logo is already beside the name); a
+              phone sees them in a row. Without flyers it shows the logo, from lg
+              only (on a phone the logo sits beside the name). */}
           <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
-          <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+          <div aria-hidden className={`relative hidden min-h-64 flex-1 items-center justify-center ${flyers?.length ? '' : 'lg:flex'}`}>
             {chain.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
               <img
@@ -150,9 +147,9 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             ) : null}
           </div>
           {flyers?.length ? (
-            <div className="relative px-4 pt-3 pb-2 lg:absolute lg:bottom-0 lg:left-0 lg:p-2">
+            <div className="relative px-4 pt-3 pb-2 lg:flex lg:min-h-64 lg:flex-1 lg:flex-col lg:justify-center lg:p-6">
               <p className="text-xs font-medium tracking-wide text-ink-2 uppercase lg:sr-only">{t('flyers')}</p>
-              <FlyerList flyers={flyers} chainName={chain.name} compact />
+              <FlyerList flyers={flyers} chainName={chain.name} large />
             </div>
           ) : null}
         </div>
