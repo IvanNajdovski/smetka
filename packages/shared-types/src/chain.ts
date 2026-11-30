@@ -42,3 +42,11 @@ export interface IFiscalDevice {
   storeId: string;
   firstSeenAt: string;
 }
+
+/** POST /admin/chains/:id/ingest: a manual ingest (archive + parse) queued for the worker */
+export interface IChainIngestRequest {
+  runId: string;
+  chain: string;
+  status: 'queued';
+  queuedAt: string;
+}

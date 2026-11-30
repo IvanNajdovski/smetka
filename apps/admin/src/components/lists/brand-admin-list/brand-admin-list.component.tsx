@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { BrandAdminFilterEnum } from '@smetka/shared-types';
 
-import { useMergeBrandsMutation } from '@/api/queries/admin/admin.queries';
+import { useCreateBrandMutation, useMergeBrandsMutation } from '@/api/queries/admin/admin.queries';
 import { useBrandsPageQuery } from '@/api/queries/admin/admin-data.queries';
 import { useAdminListParams } from '@/hooks/use-admin-list-params/use-admin-list-params.hook';
 import { AdminDataList } from '@/components/layouts/admin-data-list/admin-data-list.component';
@@ -12,6 +12,8 @@ import type { IAdminListViewProps } from '@/components/layouts/admin-data-list/a
 import { withFixedFilter } from '@/utils/helpers/admin-data.helpers';
 import { BrandAdminCard } from '@/components/cards/brand-admin-card/brand-admin-card.component';
 import { MergeBar } from '@/components/layouts/merge-bar/merge-bar.component';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FormBanner } from '@smetka/ui';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 const PAGE_SIZE = 48;
@@ -30,6 +32,8 @@ export const BrandAdminList = ({ fixedFilter, title, description }: IAdminListVi
   const params = useAdminListParams();
   const brandsQuery = useBrandsPageQuery({ search: params.query, filter: withFixedFilter(params.filter, fixedFilter), limit: PAGE_SIZE, offset: params.page * PAGE_SIZE });
   const mergeMutation = useMergeBrandsMutation();
+  const createMutation = useCreateBrandMutation();
+  const [newName, setNewName] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [keeperId, setKeeperId] = useState<string | undefined>(undefined);
   // the selected brands' names, kept while paging (a selection can span pages)
@@ -62,6 +66,11 @@ export const BrandAdminList = ({ fixedFilter, title, description }: IAdminListVi
     );
   };
 
+  const handleCreate = () => {
+    if (!newName.trim()) return;
+    createMutation.mutate({ canonicalName: newName.trim(), websiteUrl: null }, { onSuccess: () => setNewName('') });
+  };
+
   return (
     <>
       <AdminDataList
@@ -79,6 +88,28 @@ export const BrandAdminList = ({ fixedFilter, title, description }: IAdminListVi
         isLoading={brandsQuery.isLoading}
         isFetching={brandsQuery.isPlaceholderData}
         isEmpty={!data?.items.length}
+        toolbar={
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreate();
+              }}
+              placeholder="New brand name"
+              aria-label="New brand name"
+              className="w-60 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20"
+            />
+            <ActionButton variant="approve" onClick={handleCreate} disabled={!newName.trim()} loading={createMutation.isPending}>
+              Add
+            </ActionButton>
+            {createMutation.isSuccess && !newName ? <span className="text-sm text-teal">Added. Search for it to edit.</span> : null}
+            {createMutation.error ? (
+              <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(createMutation.error, 'Could not add the brand.')}</FormBanner>
+            ) : null}
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 pb-20 sm:grid-cols-2 xl:grid-cols-3">
           {data?.items.map((brand) => (

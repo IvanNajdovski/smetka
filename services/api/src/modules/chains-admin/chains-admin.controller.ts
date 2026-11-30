@@ -13,7 +13,7 @@ import {
   saveSanitizedSvg,
 } from '../../common/storage/image-storage.helpers.js';
 import { detectImageMimeType } from '../../common/storage/jxl-decode.helpers.js';
-import { deleteFromR2, mirrorToR2 } from '../../common/storage/r2-mirror.helpers.js';
+import { deleteFromR2, mirrorToR2, uploadedImageUrl } from '../../common/storage/r2-mirror.helpers.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
@@ -54,6 +54,11 @@ export class ChainsAdminController {
     return this.chainsAdminService.update(id, body);
   }
 
+  @Post(':id/ingest')
+  async queueIngest(@Param('id') id: string) {
+    return this.chainsAdminService.queueIngest(id);
+  }
+
   @Post(':id/logo')
   async uploadLogo(@Param('id') id: string, @Req() req: FastifyRequest) {
     return this.uploadAsset(id, req, 'logo', 'logoUrl');
@@ -82,10 +87,10 @@ export class ChainsAdminController {
       mimetype === 'image/svg+xml'
         ? await saveSanitizedSvg(buffer, UPLOADS_DIR, `${id}-${kind}`)
         : await saveResizedImage(buffer, UPLOADS_DIR, `${id}-${kind}`, MAX_DIMENSION_PX[kind], THUMB_DIMENSION_PX[kind]);
-    await mirrorToR2('chains', UPLOADS_DIR, stored.files);
+    const onR2 = await mirrorToR2('chains', UPLOADS_DIR, stored.files);
     // a logo in light ink on transparency gets a dark plate on the site
     const logoOnDark = kind === 'logo' ? await logoFileNeedsDarkPlate(join(UPLOADS_DIR, stored.filename)) : undefined;
-    const updated = await this.chainsAdminService.updateAsset(id, field, `/uploads/chains/${stored.filename}`, logoOnDark);
+    const updated = await this.chainsAdminService.updateAsset(id, field, uploadedImageUrl('chains', stored.filename, onR2), logoOnDark);
     this.logoTones.invalidate();
     // the old version goes only once nothing points at it any more
     await deleteFromR2('chains', await removeOtherVersions(UPLOADS_DIR, `${id}-${kind}`, stored.files));

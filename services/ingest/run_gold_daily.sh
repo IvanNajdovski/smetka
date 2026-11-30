@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Daily gold pipeline without a Claude session. Run from
-# services/api's scheduler once every chain is in for the day (day_complete.py;
-# 17:00 at the latest). Each chain already had its own gold sync right after
-# its parse (chain_pipeline.py); this run does the passes across chains.
+# Nightly silver + gold pipeline without a Claude session. Run from
+# services/api's worker at 00:30 for the day before (SMETKA_DAY, default
+# today): the daytime imports only archive and parse (--no-silver), so new
+# listings get silver here first (new_listings.py), then gold.
 # It holds data/logs/gold.lock for the whole run, so a per-chain sync never
 # writes gold beside it (that sync skips while the lock is held).
+#   0. silver for the day's new listings (new_listings.py SMETKA_DAY).
 #   1. sync: match unmatched silver rows into gold (what the per-chain syncs
 #      left: skipped, quota, held chains). It stops itself on quota
 #      429s and never blind-creates after an abort.
@@ -31,7 +32,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 db_psql() {
   if [[ -n "${SMETKA_DB_DIRECT:-}" ]]; then psql "$DATABASE_URL" "$@"; else docker compose -f "$ROOT/docker-compose.yml" exec -T postgres psql -U smetka -d smetka "$@"; fi
 }
-LOG="$ROOT/data/logs/gold_daily_$(date +%Y%m%d).log"
+# the price day this run is for: the worker passes yesterday after midnight
+DAY="${SMETKA_DAY:-$(date +%F)}"
+LOG="$ROOT/data/logs/gold_daily_${DAY//-/}.log"
 mkdir -p "$ROOT/data/logs"
 cd "$ROOT/services/ingest" || exit 1
 # wait for a per-chain sync that is writing gold right now (minutes)
@@ -39,7 +42,9 @@ exec 9>"$ROOT/data/logs/gold.lock"
 flock 9
 
 {
-  echo "=== gold daily $(date -Is)"
+  echo "=== gold daily for $DAY $(date -Is)"
+  echo "=== silver for new listings $(date -Is)"
+  uv run python new_listings.py "$DAY" || echo "silver step failed (gold goes on with what has silver)"
   uv run python run_log.py gold-step sync
   uv run python build_gold_products.py sync --provider gemini
   SYNC_LOG_TAIL="$(tail -n 5 "$LOG")"
@@ -98,14 +103,14 @@ flock 9
 
   # the web home page: per chain/department stats on released gold, and each chain's current flyer
   echo "=== chain stats + flyers $(date -Is)"
-  uv run python chain_stats.py
+  uv run python chain_stats.py --day "$DAY"
   uv run python fetch_flyers.py
 
   echo "=== quality checks $(date -Is)"; uv run python run_log.py gold-step quality-checks
-  uv run python quality_checks.py
+  uv run python quality_checks.py --date "$DAY"
   echo "=== snapshot $(date -Is)"
   uv run python run_log.py gold-step snapshot
-  cd "$ROOT" && bash scripts/db-snapshot.sh "daily gold run $(date +%F)"
+  cd "$ROOT" && bash scripts/db-snapshot.sh "daily gold run $DAY"
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"

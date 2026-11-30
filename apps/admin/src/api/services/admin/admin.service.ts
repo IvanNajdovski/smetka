@@ -115,6 +115,9 @@ export const createManufacturer = (body: TCreateManufacturerInput) => apiClient.
 export const updateManufacturer = (manufacturerId: string, body: TUpdateManufacturerInput) =>
   apiClient.updateManufacturer(manufacturerId, body);
 
+export const uploadManufacturerLogo = (manufacturerId: string, file: File) =>
+  apiClient.uploadManufacturerLogo(manufacturerId, file);
+
 export const getManufacturerBrands = (manufacturerId: string, limit?: number, offset?: number) =>
   apiClient.getManufacturerBrands(manufacturerId, limit, offset);
 
@@ -125,6 +128,8 @@ export const setSaleType = (productId: string, body: TSetSaleTypeInput) => apiCl
 export const listChains = () => apiClient.listChains();
 
 export const updateChain = (chainId: string, body: TUpdateChainInput) => apiClient.updateChain(chainId, body);
+
+export const queueChainIngest = (chainId: string) => apiClient.queueChainIngest(chainId);
 
 export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
 

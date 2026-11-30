@@ -2,6 +2,8 @@
  *  (ingest_runs, silver_runs, gold_runs; migration 0049). */
 
 export enum PipelineRunStatusEnum {
+  /** a manual ingest the worker hasn't started yet */
+  Queued = 'queued',
   Running = 'running',
   Ok = 'ok',
   Failed = 'failed',
@@ -27,6 +29,8 @@ export enum IngestJobEnum {
   PollDaily = 'poll_daily',
   RunDaily = 'run_daily',
   RunRsDaily = 'run_rs_daily',
+  /** the admin's "Ingest now" on the Chains page */
+  Manual = 'manual',
 }
 
 /** poll_daily's verdict on a chain (run_daily doesn't probe). */

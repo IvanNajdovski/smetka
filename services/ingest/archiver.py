@@ -46,7 +46,7 @@ TODAY = date.today()
 
 DELAY = 1.0  # seconds between requests, per chain
 TIMEOUT = 60
-TIMEOUTS = {"tinex": 300}  # ceni.tinex.mk takes ~0.6 s a row: 55-95 s for a 100-row page
+TIMEOUTS = {"tinex": 300}  # ceni.tinex.mk took 55-95 s a page on 2026-11-15 (~2.5 s on 11-30)
 RETRIES = 3
 # 429/503 ("too many requests", "overloaded"): wait Retry-After or back off
 # 5, 10, 20, 40 s, pausing every worker of the chain meanwhile
@@ -95,7 +95,7 @@ CHAINS = {
     # Amaro — a fourth chain on the proverkanaceni.mk platform (see
     # adapters/amaro.py), confirmed live 2026-11-12. 7 stores.
     "amaro": amaro.discover,
-    # ceni.tinex.mk, proverkanaceni.mk software, one store (adapters/tinex.py)
+    # ceni.tinex.mk, proverkanaceni.mk software, every store (adapters/tinex.py)
     "tinex": tinex.discover,
     # Zegin (pharmacy chain) — per-branch PDF price lists on a Drupal
     # site, confirmed live 2026-09-18 (see adapters/zegin.py's module

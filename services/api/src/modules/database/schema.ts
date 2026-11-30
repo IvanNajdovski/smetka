@@ -1556,18 +1556,24 @@ export const ingestRuns = pgTable(
   'ingest_runs',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // poll_daily | run_daily | run_rs_daily
+    // poll_daily | run_daily | run_rs_daily | manual
     job: varchar('job', { length: 32 }).notNull(),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
-    // running | ok | failed | interrupted
+    // queued (manual, not started yet) | running | ok | failed | interrupted
     status: varchar('status', { length: 16 }).notNull().default('running'),
     exitCode: integer('exit_code'),
     // chains archived and parsed in this run
     ingestedCount: integer('ingested_count').notNull().default(0),
     logFile: text('log_file'),
+    // job 'manual' (the admin's "Ingest now"): the chains asked for; the row
+    // waits as 'queued' until the worker starts it (migration 0083)
+    requestedChains: text('requested_chains').array(),
   },
-  (table) => [index('ingest_runs_started_at_idx').on(table.startedAt.desc())],
+  (table) => [
+    index('ingest_runs_started_at_idx').on(table.startedAt.desc()),
+    index('ingest_runs_queued_idx').on(table.startedAt).where(sql`status = 'queued'`),
+  ],
 );
 
 // one row per chain an ingest run looked at: the probe, then the archive and

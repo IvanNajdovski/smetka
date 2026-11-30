@@ -11,6 +11,7 @@ import type {
   IBrand,
   IBrandProduct,
   IChain,
+  IChainIngestRequest,
   ICategoryReviewCandidate,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
@@ -833,6 +834,22 @@ export class ApiClient {
     return this.patch(`/admin/catalog/manufacturers/${manufacturerId}`, body);
   }
 
+  async uploadManufacturerLogo(manufacturerId: string, file: File): Promise<IManufacturer> {
+    const token = await this.options.getAuthToken?.();
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch(`${this.options.baseUrl}/admin/catalog/manufacturers/${manufacturerId}/logo`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: form,
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => undefined);
+      throw new ApiError(res.status, body);
+    }
+    return res.json() as Promise<IManufacturer>;
+  }
+
   getManufacturerBrands(manufacturerId: string, limit?: number, offset?: number): Promise<IPage<IBrand>> {
     return this.get(`/admin/catalog/manufacturers/${manufacturerId}/brands?${this.page(limit, offset)}`);
   }
@@ -925,6 +942,10 @@ export class ApiClient {
 
   updateChain(chainId: string, body: TUpdateChainInput): Promise<IChain> {
     return this.patch(`/admin/chains/${chainId}`, body);
+  }
+
+  queueChainIngest(chainId: string): Promise<IChainIngestRequest> {
+    return this.post(`/admin/chains/${chainId}/ingest`, {});
   }
 
   // same multipart-bypass reasoning as uploadBrandAsset above.

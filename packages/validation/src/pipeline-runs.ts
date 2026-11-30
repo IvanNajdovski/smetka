@@ -17,7 +17,7 @@ export const pipelineRunsQuerySchema = z.object({
   /** runs that failed, were interrupted or stopped on quota (ingest: or a chain in it failed) */
   failedOnly: flag,
   /** ingest only */
-  job: z.enum(['poll_daily', 'run_daily', 'run_rs_daily']).optional(),
+  job: z.enum(['poll_daily', 'run_daily', 'run_rs_daily', 'manual']).optional(),
   /** ingest only: drop polls that found nothing and didn't fail */
   activeOnly: flag,
 });
