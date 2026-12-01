@@ -675,7 +675,7 @@
   },
   "PriceRange": {
     "label": "Çmimi ndryshon sipas dyqanit: {range}",
-    "median": "Çmimi i shfaqur është mesatarja (mediana) nëpër dyqane."
+    "median": "Çmimi i shfaqur është çmimi i mesit (mediana) nëpër dyqane."
   },
   "ProductMeta": {
     "title": "{name}: çmimet në markete · Сметка",
