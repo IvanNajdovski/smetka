@@ -11,6 +11,7 @@ import type {
   IGoldRun,
   IGoldRunItem,
   IGoldRunStep,
+  IIngestChainStore,
   IIngestRun,
   IIngestRunChain,
   IPage,
@@ -25,12 +26,12 @@ import type {
   PipelineRunStatusEnum,
   TPipelineRunEntry,
 } from '@smetka/shared-types';
-import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, PipelineRunKindEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestStoreStateEnum, OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, PipelineRunKindEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import type { TAllRunsQuery, TPipelineRunsQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
-import { dayState } from './pipeline-runs-admin.helpers.js';
+import { dayState, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
 
 const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
@@ -359,6 +360,8 @@ export class PipelineRunsAdminService {
       parse_rows: number | null;
       new_listings: number | null;
       error: string | null;
+      run_id: string | null;
+      archive_progress: Record<string, [number, number, number]> | null;
       run_running: boolean | null;
       active_id: string | null;
       active_job: string | null;
@@ -372,7 +375,8 @@ export class PipelineRunsAdminService {
       with d as (select ${theDay} d),
       ing as (
         select distinct on (c.chain) c.chain, c.probe, c.archive_status, c.parse_status, c.parse_rows, c.new_listings,
-               c.error, coalesce(c.parse_finished_at, c.archive_started_at, r.started_at) as at, r.status = 'running' as run_running
+               c.error, c.ingest_run_id as run_id, c.archive_progress,
+               coalesce(c.parse_finished_at, c.archive_started_at, r.started_at) as at, r.status = 'running' as run_running
         from ingest_run_chains c join ingest_runs r on r.id = c.ingest_run_id
         where ${onDay(sql`r.started_at`)} and r.job <> 'run_rs_daily'
         -- the run that archived it wins over the polls that only probed it; of
@@ -412,7 +416,7 @@ export class PipelineRunsAdminService {
           and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
         group by 1)
       select (select d from d)::text as day, ch.slug, ch.name, i.probe, i.archive_status, i.parse_status, i.at, i.parse_rows,
-             i.new_listings, i.error, i.run_running, a.id active_id, a.job active_job, a.status active_status,
+             i.new_listings, i.error, i.run_id, i.archive_progress, i.run_running, a.id active_id, a.job active_job, a.status active_status,
              a.started_at active_started, coalesce(s.n, 0) silver, coalesce(w.n, 0) no_silver,
              coalesce(g.n, 0) gold, coalesce(s.no_gold, 0) no_gold
       from chains ch
@@ -467,6 +471,8 @@ export class PipelineRunsAdminService {
               startedAt: new Date(r.active_started!).toISOString(),
             }
           : null,
+        runId: r.run_id,
+        storeProgress: summarizeProgress(r.archive_progress),
       };
     });
     return {
@@ -475,6 +481,50 @@ export class PipelineRunsAdminService {
       chains,
       evening: evening ? await this.goldRun(evening) : null,
     };
+  }
+
+  /** one chain's stores in one ingest run: download state (archiver.py's page
+   *  counts) and whether the store's list for the run's day is parsed */
+  async ingestChainStores(runId: string, chain: string): Promise<IIngestChainStore[]> {
+    const [row] = await this.db.execute<{
+      progress: Record<string, [number, number, number]> | null;
+      day: string;
+      chain_id: string;
+    }>(sql`
+      select c.archive_progress progress, (r.started_at at time zone 'Europe/Skopje')::date::text as day, ch.id chain_id
+      from ingest_run_chains c join ingest_runs r on r.id = c.ingest_run_id join chains ch on ch.slug = c.chain
+      where c.ingest_run_id = ${runId} and c.chain = ${chain}`);
+    if (!row) throw new NotFoundException('No such chain in that run');
+    const stores = await this.db.execute<{ external_id: string; name: string; town: string | null; parsed: boolean }>(sql`
+      select s.external_id, s.name, s.town,
+             exists (select 1 from store_days sd where sd.store_no = s.store_no and sd.day = ${row.day}::date) parsed
+      from stores s
+      where s.chain_id = ${row.chain_id} and not coalesce(s.locator_only, false)`);
+    const byId = new Map(stores.map((s) => [s.external_id, s]));
+    // before discovery (or a run from before migration 0085): every store, by its parsed list
+    const entries: [string, [number, number, number]][] = row.progress
+      ? Object.entries(row.progress)
+      : stores.map((s) => [s.external_id, s.parsed ? [1, 1, 0] : [0, 1, 0]]);
+    const order = [IngestStoreStateEnum.Failed, IngestStoreStateEnum.Downloading, IngestStoreStateEnum.Pending, IngestStoreStateEnum.Done];
+    return entries
+      .map(([externalId, counts]): IIngestChainStore => {
+        const s = byId.get(externalId);
+        return {
+          externalId,
+          name: s?.name ?? null,
+          town: s?.town ?? null,
+          state: storeState(counts),
+          pagesDone: counts[0],
+          pagesTotal: counts[1],
+          pagesFailed: counts[2],
+          parsed: s?.parsed ?? false,
+        };
+      })
+      .sort(
+        (a, b) =>
+          order.indexOf(a.state) - order.indexOf(b.state) ||
+          (a.name ?? a.externalId).localeCompare(b.name ?? b.externalId, 'mk', { numeric: true }),
+      );
   }
 
   /** silver -> gold links created or moved while the run ran */

@@ -1,4 +1,5 @@
-import { IngestProbeEnum, IngestStageStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import type { IIngestStoreProgress } from '@smetka/shared-types';
 
 export interface IDayStateInput {
   probe: IngestProbeEnum | null;
@@ -34,4 +35,25 @@ export const dayState = (c: IDayStateInput): RunsDayStateEnum => {
     return c.runRunning ? RunsDayStateEnum.Running : RunsDayStateEnum.Failed;
   }
   return c.waitingForSilver > 0 || c.waitingForGold > 0 ? RunsDayStateEnum.RowsWaiting : RunsDayStateEnum.Done;
+};
+
+/** archiver.py's [done, total, failed] pages of one store -> its state */
+export const storeState = ([done, total, failed]: [number, number, number]): IngestStoreStateEnum => {
+  if (done + failed >= total) return failed ? IngestStoreStateEnum.Failed : IngestStoreStateEnum.Done;
+  return done + failed > 0 ? IngestStoreStateEnum.Downloading : IngestStoreStateEnum.Pending;
+};
+
+/** ingest_run_chains.archive_progress -> the day board's counts */
+export const summarizeProgress = (
+  progress: Record<string, [number, number, number]> | null,
+): IIngestStoreProgress | null => {
+  if (!progress) return null;
+  const out: IIngestStoreProgress = { total: 0, done: 0, downloading: 0, pending: 0, failed: 0, pagesDone: 0, pagesTotal: 0 };
+  for (const counts of Object.values(progress)) {
+    out.total += 1;
+    out[storeState(counts)] += 1;
+    out.pagesDone += counts[0];
+    out.pagesTotal += counts[1];
+  }
+  return out.total ? out : null;
 };

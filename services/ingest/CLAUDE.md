@@ -137,6 +137,12 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   its silver step; `build_silver_products.py` and `build_gold_products.py`
   run by hand open a `manual` run of their own (`run_log.manual_run`).
   Writes are best-effort: a failed one prints a warning and the run goes on.
+  While a chain downloads, `archiver.StoreProgress` saves each store's
+  `[done, total, failed]` pages to `ingest_run_chains.archive_progress`
+  (migration 0085) at most every 15 s; the store is read from the target
+  label's `store=<external_id>` (`label_store()`), so labels without one
+  (index pages, dm's text files) aren't counted. Kipper's labels carry post
+  ids, not our external ids, so its stores show by number in the admin.
 - **Run ids on records** (migration 0051): `db.connect()` puts those ids in
   session settings (only ids whose run exists), and triggers copy them onto
   new `silver_products.silver_run_id`, `gold_products.gold_run_id` and

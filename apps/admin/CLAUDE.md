@@ -104,7 +104,9 @@ chain edits) invalidate it too.
   none picked = all; chain; ingest job and "hide empty polls" while ingest
   is included; Failed only), then `lists/runs-day-board` (a day's state per
   chain, Earlier / Later / Today, the evening gold run; a chain's name sets
-  the chain filter), then one list of every matching run, newest first
+  the chain filter; "Stores 23 / 81" under a chain's ingest opens
+  `lists/ingest-chain-stores`, its stores by download state, refreshed every
+  15 s while the run works on it), then one list of every matching run, newest first
   (`GET /admin/runs`). `kinds`, day, chain, `failed`, `job`, `polls` and
   page are in the URL.
 

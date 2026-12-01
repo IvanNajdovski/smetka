@@ -201,6 +201,8 @@ export const decideBrandImageSuggestion = (id: string, body: TDecideBrandImageSu
 export const listRuns = (opts: TAllRunsQueryInput) => apiClient.listRuns(opts);
 export const getRunsDay = (day?: string) => apiClient.getRunsDay(day);
 
+export const listIngestChainStores = (runId: string, chain: string) => apiClient.listIngestChainStores(runId, chain);
+
 export const listSilverRunItems = (runId: string, limit?: number, offset?: number) =>
   apiClient.listSilverRunItems(runId, limit, offset);
 

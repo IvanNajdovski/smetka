@@ -1,7 +1,7 @@
-import { IngestProbeEnum, IngestStageStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestProbeEnum, IngestStageStatusEnum, IngestStoreStateEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { dayState } from './pipeline-runs-admin.helpers.js';
+import { dayState, storeState, summarizeProgress } from './pipeline-runs-admin.helpers.js';
 import type { IDayStateInput } from './pipeline-runs-admin.helpers.js';
 
 const S = IngestStageStatusEnum;
@@ -30,5 +30,23 @@ describe('dayState', () => {
     ['all in', {}, RunsDayStateEnum.Done],
   ])('%s', (_label, over, expected) => {
     expect(dayState({ ...base, ...over })).toBe(expected);
+  });
+});
+
+describe('store progress', () => {
+  it('reads a store state from its page counts', () => {
+    expect(storeState([0, 3, 0])).toBe(IngestStoreStateEnum.Pending);
+    expect(storeState([1, 3, 0])).toBe(IngestStoreStateEnum.Downloading);
+    expect(storeState([0, 3, 1])).toBe(IngestStoreStateEnum.Downloading);
+    expect(storeState([3, 3, 0])).toBe(IngestStoreStateEnum.Done);
+    expect(storeState([2, 3, 1])).toBe(IngestStoreStateEnum.Failed);
+  });
+
+  it('counts a chain’s stores by state', () => {
+    expect(summarizeProgress(null)).toBeNull();
+    expect(summarizeProgress({})).toBeNull();
+    expect(summarizeProgress({ '1': [2, 2, 0], '2': [1, 4, 0], '3': [0, 1, 0], '4': [0, 1, 1] })).toEqual({
+      total: 4, done: 1, downloading: 1, pending: 1, failed: 1, pagesDone: 3, pagesTotal: 8,
+    });
   });
 });

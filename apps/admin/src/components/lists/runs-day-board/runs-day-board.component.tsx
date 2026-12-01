@@ -1,18 +1,19 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 import { useRunsDayQuery } from '@/api/queries/admin/admin.queries';
 
-import { PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
+import { IngestStageStatusEnum, PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { Skeleton } from '@smetka/ui';
 import { IngestStatusLegend } from '@/components/indicators/ingest-status-legend/ingest-status-legend.component';
 import { formatRunDuration } from '@/utils/helpers/run-time.helpers';
+import { IngestChainStores } from '@/components/lists/ingest-chain-stores/ingest-chain-stores.component';
 
 import { DAY_STATE_ORDER, DAY_STATE_STYLES } from './runs-day-board.constants';
-import { formatBoardDay, formatClock, ingestSummary, shiftDay } from './runs-day-board.helpers';
+import { formatBoardDay, formatClock, ingestSummary, shiftDay, storeProgressLabel } from './runs-day-board.helpers';
 import type { IRunsDayBoardProps } from './runs-day-board.types';
 
 // One day of the pipeline per chain, top of the Runs page: its import (the
@@ -21,6 +22,8 @@ import type { IRunsDayBoardProps } from './runs-day-board.types';
 // chains are tinted; a chain's name filters the run lists below.
 export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayBoardProps) => {
   const { data, isLoading, isError, isFetching } = useRunsDayQuery(day);
+  // the chain whose store list is open under its row
+  const [openStores, setOpenStores] = useState<string>();
 
   const counts = useMemo(() => {
     const out = new Map<RunsDayStateEnum, number>();
@@ -118,8 +121,10 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
               {(data?.chains ?? []).map((c) => {
                 const style = DAY_STATE_STYLES[c.state];
                 const picked = chain === c.chain;
+                const storesOpen = openStores === c.chain && c.runId !== null;
                 return (
-                  <tr key={c.chain} className={`border-b border-line align-top last:border-0 ${style.row ?? ''}`}>
+                  <Fragment key={c.chain}>
+                  <tr className={`border-b border-line align-top last:border-0 ${style.row ?? ''}`}>
                     <td className="px-2 py-1.5">
                       <button
                         type="button"
@@ -138,6 +143,16 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
                     <td className="px-2 py-1.5 text-slate">
                       {ingestSummary(c)}
                       {c.error ? <div className="mt-0.5 break-words text-xs text-danger">{c.error}</div> : null}
+                      {c.runId && c.storeProgress ? (
+                        <button
+                          type="button"
+                          onClick={() => setOpenStores(storesOpen ? undefined : c.chain)}
+                          aria-expanded={storesOpen}
+                          className="mt-0.5 block text-xs font-medium text-teal hover:underline"
+                        >
+                          {storesOpen ? '▾' : '▸'} {storeProgressLabel(c.storeProgress)}
+                        </button>
+                      ) : null}
                     </td>
                     <td className="px-2 py-1.5 text-right tabular-nums text-foreground">{c.silverCreated.toLocaleString()}</td>
                     <td className={`px-2 py-1.5 text-right tabular-nums ${c.waitingForSilver ? 'text-amber' : 'text-slate'}`}>
@@ -148,6 +163,18 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
                       {c.waitingForGold.toLocaleString()}
                     </td>
                   </tr>
+                  {storesOpen && c.runId ? (
+                    <tr className="border-b border-line">
+                      <td colSpan={7} className="bg-background px-2 py-3">
+                        <IngestChainStores
+                          runId={c.runId}
+                          chain={c.chain}
+                          live={c.activeRun !== null || c.archiveStatus === IngestStageStatusEnum.Running}
+                        />
+                      </td>
+                    </tr>
+                  ) : null}
+                  </Fragment>
                 );
               })}
             </tbody>

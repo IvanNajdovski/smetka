@@ -204,6 +204,40 @@ export enum RunsDayStateEnum {
   Missing = 'missing',
 }
 
+/** a store's download in one ingest run (archiver.py's per-store page counts) */
+export enum IngestStoreStateEnum {
+  Done = 'done',
+  Downloading = 'downloading',
+  Pending = 'pending',
+  /** finished with pages that failed */
+  Failed = 'failed',
+}
+
+/** a chain's stores in one ingest run, counted by state */
+export interface IIngestStoreProgress {
+  total: number;
+  done: number;
+  downloading: number;
+  pending: number;
+  failed: number;
+  pagesDone: number;
+  pagesTotal: number;
+}
+
+/** one store of GET /admin/runs/ingest/:id/chains/:chain/stores */
+export interface IIngestChainStore {
+  externalId: string;
+  /** null when the label matches no store we know (Kipper's files carry post ids) */
+  name: string | null;
+  town: string | null;
+  state: IngestStoreStateEnum;
+  pagesDone: number;
+  pagesTotal: number;
+  pagesFailed: number;
+  /** the store's price list for the run's day is in the database */
+  parsed: boolean;
+}
+
 /** One chain's day: its ingest (the run that did the work, else the latest
  *  poll), then what silver and gold made of its listings that day. */
 export interface IRunsDayChain {
@@ -229,6 +263,10 @@ export interface IRunsDayChain {
   waitingForGold: number;
   /** the run working on it or waiting to, now (queued, running or stopping): what Stop ingest stops */
   activeRun: IRunsDayActiveRun | null;
+  /** the ingest run the row describes (for its store list) */
+  runId: string | null;
+  /** its stores by download state; null before discovery or for runs from before migration 0085 */
+  storeProgress: IIngestStoreProgress | null;
 }
 
 export interface IRunsDayActiveRun {

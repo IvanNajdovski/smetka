@@ -1,5 +1,5 @@
 import { IngestProbeEnum, IngestStageStatusEnum } from '@smetka/shared-types';
-import type { IRunsDayChain } from '@smetka/shared-types';
+import type { IIngestStoreProgress, IRunsDayChain } from '@smetka/shared-types';
 
 import { INGEST_JOB_LABELS } from '@/components/cards/ingest-run-card/ingest-run-card.constants';
 
@@ -48,3 +48,13 @@ export const ingestSummary = (c: IRunsDayChain): string => {
   }
   return `archive ${c.archiveStatus} · parse ${c.parseStatus ?? '—'}${at ? ` · since ${at}` : ''}`;
 };
+
+/** "Stores 23 / 81 · 2 failed · 4 downloading" */
+export const storeProgressLabel = (p: IIngestStoreProgress): string =>
+  [
+    `Stores ${p.done} / ${p.total}`,
+    p.failed ? `${p.failed} failed` : null,
+    p.downloading ? `${p.downloading} downloading` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
