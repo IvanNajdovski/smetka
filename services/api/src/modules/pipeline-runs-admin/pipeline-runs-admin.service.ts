@@ -370,8 +370,11 @@ export class PipelineRunsAdminService {
                c.error, coalesce(c.parse_finished_at, c.archive_started_at, r.started_at) as at, r.status = 'running' as run_running
         from ingest_run_chains c join ingest_runs r on r.id = c.ingest_run_id
         where ${onDay(sql`r.started_at`)} and r.job <> 'run_rs_daily'
-        -- the run that archived it wins over the polls that only probed it
-        order by c.chain, (c.archive_status <> 'skipped') desc, r.started_at desc),
+        -- the run that archived it wins over the polls that only probed it; of
+        -- two runs started together (two schedulers), the one still working or
+        -- the one that finished both stages
+        order by c.chain, (c.archive_status <> 'skipped') desc, r.started_at desc, (r.status = 'running') desc,
+                 (c.archive_status = 'ok' and c.parse_status = 'ok') desc),
       sr as (select id from silver_runs where ${onDay(sql`started_at`)}),
       gr as (select id from gold_runs where ${onDay(sql`started_at`)}),
       sil as (

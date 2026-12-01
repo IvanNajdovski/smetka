@@ -46,7 +46,7 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
                     {c.asOf && <span className="block text-xs text-slate">as of {c.asOf}</span>}
                   </td>
                   <td className="py-1.5 pr-3">
-                    <span className={STAGE_STYLES[c.archiveStatus]?.className}>{STAGE_STYLES[c.archiveStatus]?.label}</span>
+                    <span title={STAGE_STYLES[c.archiveStatus]?.hint} className={`cursor-help ${STAGE_STYLES[c.archiveStatus]?.className ?? ''}`}>{STAGE_STYLES[c.archiveStatus]?.label}</span>
                     {c.archiveFiles !== null && (
                       <span className="block text-xs text-slate">
                         {c.archiveFiles} files, {c.archiveNewFiles ?? 0} new
@@ -54,7 +54,7 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
                     )}
                   </td>
                   <td className="py-1.5 pr-3">
-                    <span className={STAGE_STYLES[c.parseStatus]?.className}>{STAGE_STYLES[c.parseStatus]?.label}</span>
+                    <span title={STAGE_STYLES[c.parseStatus]?.hint} className={`cursor-help ${STAGE_STYLES[c.parseStatus]?.className ?? ''}`}>{STAGE_STYLES[c.parseStatus]?.label}</span>
                     {c.parseStores !== null && <span className="block text-xs text-slate">{c.parseStores} stores</span>}
                   </td>
                   <td className="py-1.5 pr-3 text-right text-foreground">{c.parseRows?.toLocaleString() ?? '–'}</td>

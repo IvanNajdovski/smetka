@@ -48,7 +48,9 @@ kind-by-kind to what each app actually ends up needing):
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `diet-badges`: the product page's known diet facts as
-  token-colored badges)
+  token-colored badges; admin `ingest-status-legend`: what every ingest
+  status means, on the Runs board and the Chains page, from the same `hint`s
+  the badges show as tooltips)
 - `components/cards/` — self-contained review/display units that don't
   compose into a form or a page shell: one admin item with its own actions
   (`brand-admin-card`, `manufacturer-admin-card`,

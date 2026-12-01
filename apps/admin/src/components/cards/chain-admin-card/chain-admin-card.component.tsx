@@ -15,6 +15,8 @@ import { FilterChip, FormBanner } from '@smetka/ui';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
+import { DAY_STATE_STYLES } from '@/components/lists/runs-day-board/runs-day-board.constants';
+import { ingestSummary } from '@/components/lists/runs-day-board/runs-day-board.helpers';
 
 import type { IChainAdminCardProps } from './chain-admin-card.types';
 
@@ -83,7 +85,7 @@ const AssetPicker = ({
 // the schema's own comment on `chains.enabled` — this flag doesn't itself
 // stop services/ingest from archiving/parsing this chain, it's purely a
 // display gate for downstream consumers to check.
-export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
+export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
   const [websiteUrl, setWebsiteUrl] = useState(chain.websiteUrl ?? '');
 
   const updateMutation = useUpdateChainMutation();
@@ -194,6 +196,21 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
           {ingestMutation.isSuccess ? 'Queued' : 'Ingest now'}
         </ActionButton>
       </div>
+      {today ? (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate">
+          <span className="font-medium text-ink-2">Today</span>
+          <span
+            title={DAY_STATE_STYLES[today.state].hint}
+            className={`inline-flex cursor-help whitespace-nowrap rounded-chip border px-2 py-0.5 font-medium ${DAY_STATE_STYLES[today.state].className}`}
+          >
+            {DAY_STATE_STYLES[today.state].label}
+          </span>
+          <Link href={`/runs?chain=${chain.slug}`} className="hover:text-teal hover:underline">
+            {ingestSummary(today)}
+          </Link>
+          {today.error ? <div className="w-full break-words text-danger">{today.error}</div> : null}
+        </div>
+      ) : null}
       {ingestMutation.isSuccess ? (
         <p className="text-xs text-slate">
           Starts within a minute when the worker is on; follow it on{' '}

@@ -24,7 +24,12 @@ export const ingestSummary = (c: IRunsDayChain): string => {
     if (c.probe === IngestProbeEnum.ProbeFailed) return `probe failed${at ? ` · ${at}` : ''}`;
     return 'not reached';
   }
-  if (c.parseStatus === IngestStageStatusEnum.Ok || c.parseStatus === IngestStageStatusEnum.Skipped) {
+  // "parsed" only after the archive finished too: a run that died mid-archive
+  // can leave an "ok" parse of nothing behind
+  if (
+    c.archiveStatus === IngestStageStatusEnum.Ok &&
+    (c.parseStatus === IngestStageStatusEnum.Ok || c.parseStatus === IngestStageStatusEnum.Skipped)
+  ) {
     return [
       `parsed${at ? ` ${at}` : ''}`,
       c.parseRows !== null ? `${c.parseRows.toLocaleString()} rows` : null,
@@ -34,5 +39,5 @@ export const ingestSummary = (c: IRunsDayChain): string => {
       .filter(Boolean)
       .join(' · ');
   }
-  return `archive ${c.archiveStatus} · parse ${c.parseStatus ?? '—'}`;
+  return `archive ${c.archiveStatus} · parse ${c.parseStatus ?? '—'}${at ? ` · since ${at}` : ''}`;
 };
