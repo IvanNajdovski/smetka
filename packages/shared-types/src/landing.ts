@@ -91,7 +91,6 @@ export interface ILandingSlide {
     logoUrl?: string;
     /** light ink on transparency: show it on the dark logo plate */
     logoOnDark?: boolean;
-    imageUrl?: string;
     websiteUrl?: string;
     /** the chain's own colour (#rrggbb) for the slide's accent */
     brandColor?: string;

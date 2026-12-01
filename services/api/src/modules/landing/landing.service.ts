@@ -675,13 +675,12 @@ export class LandingService implements OnApplicationBootstrap {
         slug: string;
         name: string;
         logo_url: string | null;
-        image_url: string | null;
         website_url: string | null;
         hero_position: number | null;
         brand_color: string | null;
         store_count: number;
       }>(sql`
-        select c.id, c.slug, c.name, c.logo_url, c.image_url, c.website_url, c.hero_position, c.brand_color,
+        select c.id, c.slug, c.name, c.logo_url, c.website_url, c.hero_position, c.brand_color,
                (select count(*)::int from stores s where s.chain_id = c.id
                   and not s.excluded_from_comparison and not s.locator_only) as store_count
         from chains c where c.enabled`);
@@ -744,7 +743,6 @@ export class LandingService implements OnApplicationBootstrap {
             slug: c.slug,
             name: c.name,
             logoUrl: c.logo_url ?? undefined,
-            imageUrl: c.image_url ?? undefined,
             websiteUrl: c.website_url ?? undefined,
             brandColor: c.brand_color ?? undefined,
             heroPosition: c.hero_position ?? undefined,
@@ -1445,11 +1443,10 @@ export class LandingService implements OnApplicationBootstrap {
       slug: string;
       name: string;
       logo_url: string | null;
-      image_url: string | null;
       website_url: string | null;
       logo_on_dark: boolean;
       brand_color: string | null;
-    }>(sql`select id, slug, name, logo_url, image_url, website_url, logo_on_dark, brand_color from chains where slug = ${slug} and enabled`);
+    }>(sql`select id, slug, name, logo_url, website_url, logo_on_dark, brand_color from chains where slug = ${slug} and enabled`);
     if (!c) throw new NotFoundException('Chain not found');
     const hero = await this.hero();
     const slide = hero.slides.find((s) => s.chain.id === c.id);
@@ -1471,7 +1468,6 @@ export class LandingService implements OnApplicationBootstrap {
         name: c.name,
         logoUrl: c.logo_url ?? undefined,
         logoOnDark: c.logo_on_dark || undefined,
-        imageUrl: c.image_url ?? undefined,
         websiteUrl: c.website_url ?? undefined,
         brandColor: c.brand_color ?? undefined,
         // the products it listed on the stats day, for the page's header

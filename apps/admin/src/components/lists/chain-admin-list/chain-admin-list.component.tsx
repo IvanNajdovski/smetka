@@ -15,7 +15,6 @@ const FILTERS = [
   { key: ChainAdminFilterEnum.Unreleased, label: 'No released products' },
   { key: ChainAdminFilterEnum.Disabled, label: 'Turned off' },
   { key: ChainAdminFilterEnum.NoLogo, label: 'No logo' },
-  { key: ChainAdminFilterEnum.NoImage, label: 'No cover image' },
 ];
 
 export const ChainAdminList = ({ fixedFilter, title, description }: IAdminListViewProps) => {
@@ -28,7 +27,7 @@ export const ChainAdminList = ({ fixedFilter, title, description }: IAdminListVi
       title={title ?? 'Chains'}
       description={
         description ??
-        "Every chain whose price lists are archived. Add a website, logo or cover image, and turn a chain off to hide its data in the app. Turning it off doesn't stop the ingest."
+        "Every chain whose price lists are archived. Add a website or logo, and turn a chain off to hide its data in the app. Turning it off doesn't stop the ingest."
       }
       searchPlaceholder="Search chains…"
       filters={FILTERS.filter((f) => f.key !== fixedFilter)}

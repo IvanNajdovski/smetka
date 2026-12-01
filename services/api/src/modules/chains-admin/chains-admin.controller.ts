@@ -64,16 +64,11 @@ export class ChainsAdminController {
     return this.uploadAsset(id, req, 'logo', 'logoUrl');
   }
 
-  @Post(':id/image')
-  async uploadImage(@Param('id') id: string, @Req() req: FastifyRequest) {
-    return this.uploadAsset(id, req, 'image', 'imageUrl');
-  }
-
   // identical shape to CatalogAdminController's own uploadBrandAsset —
   // same filename-includes-kind fix, same SVG-vs-raster branch. Kept
   // duplicated rather than shared: the two controllers point at different
   // UPLOADS_DIR/service, and this is the only place either does so.
-  private async uploadAsset(id: string, req: FastifyRequest, kind: 'logo' | 'image', field: 'logoUrl' | 'imageUrl') {
+  private async uploadAsset(id: string, req: FastifyRequest, kind: 'logo', field: 'logoUrl') {
     const file = await req.file();
     if (!file) {
       throw new BadRequestException('No file uploaded');

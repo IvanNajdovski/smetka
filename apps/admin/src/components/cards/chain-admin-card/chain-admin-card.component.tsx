@@ -7,7 +7,6 @@ import Link from 'next/link';
 import {
   useQueueChainIngestMutation,
   useUpdateChainMutation,
-  useUploadChainImageMutation,
   useUploadChainLogoMutation,
 } from '@/api/queries/admin/admin.queries';
 
@@ -78,8 +77,8 @@ const AssetPicker = ({
 };
 
 // one chain as a self-contained card in the Chains page's grid — logo
-// avatar + name/slug up top, editable website, compact logo/image
-// pickers, and the enabled toggle that actually distinguishes this page:
+// avatar + name/slug up top, editable website, compact logo
+// picker, and the enabled toggle that actually distinguishes this page:
 // whether this chain's data should be surfaced anywhere in the app. See
 // the schema's own comment on `chains.enabled` — this flag doesn't itself
 // stop services/ingest from archiving/parsing this chain, it's purely a
@@ -89,10 +88,9 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
 
   const updateMutation = useUpdateChainMutation();
   const uploadLogoMutation = useUploadChainLogoMutation();
-  const uploadImageMutation = useUploadChainImageMutation();
   const ingestMutation = useQueueChainIngestMutation();
 
-  const error = updateMutation.error ?? uploadLogoMutation.error ?? uploadImageMutation.error;
+  const error = updateMutation.error ?? uploadLogoMutation.error;
   const isDirty = websiteUrl !== (chain.websiteUrl ?? '');
 
   const handleSaveWebsite = () => {
@@ -148,13 +146,6 @@ export const ChainAdminCard = ({ chain }: IChainAdminCardProps) => {
           entityName={chain.name}
           uploading={uploadLogoMutation.isPending}
           onUpload={(file) => uploadLogoMutation.mutate({ chainId: chain.id, file })}
-        />
-        <AssetPicker
-          label="image"
-          url={chain.imageUrl}
-          entityName={chain.name}
-          uploading={uploadImageMutation.isPending}
-          onUpload={(file) => uploadImageMutation.mutate({ chainId: chain.id, file })}
         />
       </div>
 

@@ -13,7 +13,6 @@ import { chains, ingestRuns } from '../database/schema.js';
 const CHAIN_FILTER_SQL: Record<ChainAdminFilterEnum, string> = {
   [ChainAdminFilterEnum.Disabled]: 'not chains.enabled',
   [ChainAdminFilterEnum.NoLogo]: 'chains.logo_url is null',
-  [ChainAdminFilterEnum.NoImage]: 'chains.image_url is null',
   [ChainAdminFilterEnum.Unreleased]: `not exists (select 1 from silver_products s
     join silver_products_gold_product l on l.silver_product_id = s.id
     join gold_products g on g.id = l.gold_product_id and g.status = 'released'
@@ -106,10 +105,10 @@ export class ChainsAdminService {
     return this.toIChain(updated);
   }
 
-  async updateAsset(chainId: string, field: 'logoUrl' | 'imageUrl', url: string, logoOnDark?: boolean): Promise<IChain> {
+  async updateAsset(chainId: string, field: 'logoUrl', url: string, logoOnDark?: boolean): Promise<IChain> {
     const [updated] = await this.db
       .update(chains)
-      .set(field === 'logoUrl' ? { logoUrl: url, logoOnDark: logoOnDark ?? false } : { imageUrl: url })
+      .set({ [field]: url, logoOnDark: logoOnDark ?? false })
       .where(eq(chains.id, chainId))
       .returning();
     if (!updated) {
@@ -125,7 +124,6 @@ export class ChainsAdminService {
       name: row.name,
       websiteUrl: row.websiteUrl ?? undefined,
       logoUrl: row.logoUrl ?? undefined,
-      imageUrl: row.imageUrl ?? undefined,
       enabled: row.enabled,
       heroPosition: row.heroPosition ?? undefined,
       brandColor: row.brandColor ?? undefined,

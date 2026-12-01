@@ -133,7 +133,6 @@ export const queueChainIngest = (chainId: string) => apiClient.queueChainIngest(
 
 export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
 
-export const uploadChainImage = (chainId: string, file: File) => apiClient.uploadChainImage(chainId, file);
 
 export const sampleSilverForReview = (mode: SilverReviewModeEnum, chain?: string, limit?: number, offset?: number, search?: string) =>
   apiClient.sampleSilverForReview(mode, chain, limit, offset, search);
