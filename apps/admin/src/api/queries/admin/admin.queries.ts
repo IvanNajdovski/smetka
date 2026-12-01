@@ -694,6 +694,15 @@ export const useRunsDayQuery = (day?: string) =>
     refetchInterval: RUNS_REFETCH_MS,
   });
 
+// a chain's stores in one ingest run, loaded when its row is opened; refreshed while it downloads
+export const useIngestChainStoresQuery = (runId: string, chain: string, live: boolean) =>
+  useQuery({
+    queryKey: [...PIPELINE_RUNS_QUERY_KEY, 'chain-stores', runId, chain],
+    queryFn: () => adminService.listIngestChainStores(runId, chain),
+    placeholderData: keepPreviousData,
+    refetchInterval: live ? 15_000 : false,
+  });
+
 // a run's items load when its card is opened
 export const useSilverRunItemsQuery = (runId: string, page: number, pageSize: number, enabled: boolean) =>
   useQuery({

@@ -34,6 +34,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import db
+from psycopg.types.json import Jsonb
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -94,6 +95,17 @@ def chain_archive(chain: str, status: str, files: int | None = None, new_files: 
             cols |= {"parse_status": "skipped", "error": error}
     with db.connect() as conn:
         _upsert_chain(conn, rid, chain, cols)
+
+
+@_safe
+def chain_archive_progress(chain: str, progress: dict[str, list[int]]) -> None:
+    """archiver.py while it downloads: per store [done, total, failed] pages,
+    for the admin's store list (ingest_run_chains.archive_progress)."""
+    rid = run_id()
+    if not rid:
+        return
+    with db.connect() as conn:
+        _upsert_chain(conn, rid, chain, {"archive_progress": Jsonb(progress)})
 
 
 @_safe

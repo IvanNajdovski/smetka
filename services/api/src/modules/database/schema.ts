@@ -1606,6 +1606,8 @@ export const ingestRunChains = pgTable(
     // listings first seen that day
     newListings: integer('new_listings'),
     error: text('error'),
+    // archiver.py while it downloads: { "<store external_id>": [done, total, failed] } pages (migration 0085)
+    archiveProgress: jsonb('archive_progress').$type<Record<string, [number, number, number]>>(),
   },
   (table) => [unique('ingest_run_chains_run_chain_key').on(table.ingestRunId, table.chain)],
 );

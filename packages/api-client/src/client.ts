@@ -63,6 +63,7 @@ import type {
   SilverReviewModeEnum,
   IGoldRun,
   IGoldRunItem,
+  IIngestChainStore,
   IRunsDay,
   IIngestRun,
   TPipelineRunEntry,
@@ -760,6 +761,10 @@ export class ApiClient {
   }
 
   /** one day's per-chain board (Skopje date; today when left out) */
+  listIngestChainStores(runId: string, chain: string): Promise<IIngestChainStore[]> {
+    return this.get(`/admin/runs/ingest/${encodeURIComponent(runId)}/chains/${encodeURIComponent(chain)}/stores`);
+  }
+
   getRunsDay(day?: string): Promise<IRunsDay> {
     return this.get(`/admin/runs/day${day ? `?day=${encodeURIComponent(day)}` : ''}`);
   }

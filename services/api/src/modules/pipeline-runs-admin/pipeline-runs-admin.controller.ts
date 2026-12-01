@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
 
 import { allRunsQuerySchema, pipelineRunsQuerySchema, runsDayQuerySchema } from '@smetka/validation';
 import type { TAllRunsQuery, TPipelineRunsQuery, TRunsDayQuery } from '@smetka/validation';
@@ -52,6 +52,12 @@ export class PipelineRunsAdminController {
     @Query('kind') kind?: string,
   ) {
     return this.runs.goldRunItems(id, this.limit(limit, 100), this.offset(offset), kind || undefined);
+  }
+
+  @Get('ingest/:id/chains/:chain/stores')
+  async ingestChainStores(@Param('id', ParseUUIDPipe) id: string, @Param('chain') chain: string) {
+    if (!/^[a-z0-9_]{1,32}$/.test(chain)) throw new BadRequestException('Bad chain');
+    return this.runs.ingestChainStores(id, chain);
   }
 
   @Get('gold')

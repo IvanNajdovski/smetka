@@ -28,6 +28,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import ssl
 import sys
 import threading
@@ -210,24 +211,73 @@ def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttl
 
 
 def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: float = 0.0,
-              backoff_403: float | None = None) -> list[tuple[bytes | None, Exception | None]]:
+              backoff_403: float | None = None, on_done=None) -> list[tuple[bytes | None, Exception | None]]:
     """Fetches targets with `workers` threads, each waiting `delay` between
-    its requests; results come back in the targets' order."""
+    its requests; results come back in the targets' order. `on_done(target,
+    ok)` is called (from the fetching thread) as each target finishes."""
     throttle = Throttle(backoff_403)
 
     def one(target) -> tuple[bytes | None, Exception | None]:
         _label, url, *rest = target
+        result: tuple[bytes | None, Exception | None]
         try:
-            return fetch(client, url, rest[0] if rest else None, throttle), None
+            result = fetch(client, url, rest[0] if rest else None, throttle), None
         except Exception as e:  # noqa: BLE001
-            return None, e
-        finally:
-            time.sleep(delay)
+            result = None, e
+        if on_done is not None:
+            on_done(target, result[1] is None)
+        time.sleep(delay)
+        return result
 
     if workers <= 1:
         return [one(t) for t in targets]
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(one, targets))
+
+
+_STORE_LABEL_RE = re.compile(r"(?:^|&)store=([^&\s]+)")
+
+
+def label_store(label: str) -> str | None:
+    """The store external_id a target label names ("store=12&page=3",
+    KAM's "store=73 (Радовиш)"), or None (index pages, store lists, dm's text)."""
+    m = _STORE_LABEL_RE.search(label)
+    return m.group(1) if m else None
+
+
+class StoreProgress:
+    """Per store [done, total, failed] pages while a chain downloads, saved to
+    ingest_run_chains.archive_progress at most every PROGRESS_EVERY seconds."""
+
+    def __init__(self, name: str, targets: list) -> None:
+        self.name = name
+        self.counts: dict[str, list[int]] = {}
+        for label, *_ in targets:
+            if (store := label_store(label)) is not None:
+                self.counts.setdefault(store, [0, 0, 0])[1] += 1
+        self._lock = threading.Lock()
+        self._saved = 0.0
+        self.save(force=True)
+
+    def done(self, target, ok: bool) -> None:
+        store = label_store(target[0])
+        if store is None:
+            return
+        with self._lock:
+            c = self.counts[store]
+            c[0 if ok else 2] += 1
+        self.save()
+
+    def save(self, force: bool = False) -> None:
+        with self._lock:
+            if not self.counts or (not force and time.monotonic() - self._saved < PROGRESS_EVERY):
+                return
+            self._saved = time.monotonic()
+            snapshot = {k: list(v) for k, v in self.counts.items()}
+        run_log.chain_archive_progress(self.name, snapshot)
+
+
+PROGRESS_EVERY = 15.0
 
 
 def archive_chain(name: str, discover) -> tuple[str, dict]:
@@ -246,7 +296,11 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
             entry["errors"].append(f"discovery failed: {e}")
             return name, entry
 
-        for (label, url, *_), (content, error) in zip(targets, fetch_all(client, targets, WORKERS.get(name, 1), DELAYS.get(name, DELAY), THROTTLE_403.get(name))):
+        progress = StoreProgress(name, targets)
+        results = fetch_all(client, targets, WORKERS.get(name, 1), DELAYS.get(name, DELAY), THROTTLE_403.get(name),
+                            on_done=progress.done)
+        progress.save(force=True)
+        for (label, url, *_), (content, error) in zip(targets, results):
             if error is not None:
                 entry["errors"].append({"url": url, "error": str(error)})
                 continue

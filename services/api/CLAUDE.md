@@ -109,7 +109,7 @@ back to mk, then en.
 `appUsers`, `receipts`, `receiptLines`, `userProductStats`,
 `notificationLog`, `chainDepartmentStats`/`unconfirmedPrices`/`goldChainPrices` (home page
 stats and the day's precomputed chain prices), and the pipeline run tables `ingestRuns` (+
-`ingestRunChains`), `silverRuns`, `goldRuns` (migration 0049).
+`ingestRunChains`, whose `archiveProgress` holds each store's download pages, migration 0085), `silverRuns`, `goldRuns` (migration 0049). `GET /admin/runs/ingest/:id/chains/:chain/stores` lists a chain's stores in one run (download state, parsed for the run's day); the day board carries the counts (`storeProgress`) and `runId`.
 `silverProductsGoldProduct.movedAt`/`previousGoldProductId` are stamped by
 a trigger whenever a link is re-pointed (merge, split, admin move). The run
 that made a record (migration 0051): `rawProducts.ingestRunId`,
