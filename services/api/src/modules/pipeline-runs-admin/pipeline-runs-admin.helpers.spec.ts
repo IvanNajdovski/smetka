@@ -23,6 +23,8 @@ describe('dayState', () => {
     ['parse interrupted', { parseStatus: S.Interrupted }, RunsDayStateEnum.Failed],
     ['queued in a running run', { archiveStatus: S.Ok, parseStatus: S.Pending, runRunning: true }, RunsDayStateEnum.Running],
     ['left unparsed by a finished run', { archiveStatus: S.Ok, parseStatus: S.Pending }, RunsDayStateEnum.Failed],
+    ['archive left running by a finished run', { archiveStatus: S.Running, parseStatus: S.Ok }, RunsDayStateEnum.Failed],
+    ['archiving in a running run', { archiveStatus: S.Running, parseStatus: S.Pending, runRunning: true }, RunsDayStateEnum.Running],
     ['listings without silver', { waitingForSilver: 3 }, RunsDayStateEnum.RowsWaiting],
     ['silver without gold', { waitingForGold: 2 }, RunsDayStateEnum.RowsWaiting],
     ['all in', {}, RunsDayStateEnum.Done],

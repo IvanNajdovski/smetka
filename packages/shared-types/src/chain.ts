@@ -9,9 +9,6 @@ export interface IChain {
   logoUrl?: string;
   /** light ink on transparency: show it on the dark logo plate */
   logoOnDark?: boolean;
-  /** a broader representative image (storefront photo, banner) —
-   *  deliberately separate from logoUrl, same split as IBrand. */
-  imageUrl?: string;
   /** admin on/off switch for surfacing this chain's data in the app.
    *  Does NOT affect services/ingest's own archive/parse/match pipeline —
    *  see schema.ts's own comment on this column. */

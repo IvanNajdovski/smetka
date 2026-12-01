@@ -341,17 +341,6 @@ export const useUploadChainLogoMutation = () => {
   });
 };
 
-export const useUploadChainImageMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ chainId, file }: { chainId: string; file: File }) => adminService.uploadChainImage(chainId, file),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CHAINS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
-    },
-  });
-};
-
 /** a To review queue's search, chain (slug) and blocker */
 export interface IQueueFilters {
   search?: string;

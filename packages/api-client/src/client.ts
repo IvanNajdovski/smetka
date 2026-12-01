@@ -949,7 +949,7 @@ export class ApiClient {
   }
 
   // same multipart-bypass reasoning as uploadBrandAsset above.
-  private async uploadChainAsset(chainId: string, file: File, path: 'logo' | 'image'): Promise<IChain> {
+  private async uploadChainAsset(chainId: string, file: File, path: 'logo'): Promise<IChain> {
     const token = await this.options.getAuthToken?.();
     const form = new FormData();
     form.append('file', file);
@@ -967,10 +967,6 @@ export class ApiClient {
 
   uploadChainLogo(chainId: string, file: File): Promise<IChain> {
     return this.uploadChainAsset(chainId, file, 'logo');
-  }
-
-  uploadChainImage(chainId: string, file: File): Promise<IChain> {
-    return this.uploadChainAsset(chainId, file, 'image');
   }
 }
 

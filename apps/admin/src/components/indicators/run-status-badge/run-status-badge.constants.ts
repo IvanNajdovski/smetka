@@ -1,10 +1,11 @@
 import { PipelineRunStatusEnum } from '@smetka/shared-types';
 
-export const RUN_STATUS_STYLES: Record<PipelineRunStatusEnum, { label: string; className: string }> = {
-  [PipelineRunStatusEnum.Queued]: { label: 'Queued', className: 'border-line text-slate' },
-  [PipelineRunStatusEnum.Running]: { label: 'Running', className: 'border-ink-2/30 text-foreground' },
-  [PipelineRunStatusEnum.Ok]: { label: 'OK', className: 'border-teal/40 text-teal' },
-  [PipelineRunStatusEnum.Failed]: { label: 'Failed', className: 'border-danger/40 text-danger' },
-  [PipelineRunStatusEnum.Quota]: { label: 'Quota hit', className: 'border-amber/50 text-amber' },
-  [PipelineRunStatusEnum.Interrupted]: { label: 'Interrupted', className: 'border-amber/50 text-amber' },
+/** each run status's badge, and `hint`: what it means (tooltip and legend) */
+export const RUN_STATUS_STYLES: Record<PipelineRunStatusEnum, { label: string; className: string; hint: string }> = {
+  [PipelineRunStatusEnum.Queued]: { label: 'Queued', className: 'border-line text-slate', hint: 'Asked for (Ingest now); the worker starts it within a minute.' },
+  [PipelineRunStatusEnum.Running]: { label: 'Running', className: 'border-ink-2/30 text-foreground', hint: 'The worker is running it now.' },
+  [PipelineRunStatusEnum.Ok]: { label: 'OK', className: 'border-teal/40 text-teal', hint: 'The run finished without errors. Check each chain below: a chain can still be not out yet.' },
+  [PipelineRunStatusEnum.Failed]: { label: 'Failed', className: 'border-danger/40 text-danger', hint: 'The run stopped with an error (one or more chains failed, or the script crashed). The chains it finished keep their data.' },
+  [PipelineRunStatusEnum.Quota]: { label: 'Quota hit', className: 'border-amber/50 text-amber', hint: "A silver or gold run stopped on the AI provider's daily limit. It resumes on the next run." },
+  [PipelineRunStatusEnum.Interrupted]: { label: 'Interrupted', className: 'border-amber/50 text-amber', hint: 'The worker was stopped or restarted while it ran. The next run picks it up.' },
 };

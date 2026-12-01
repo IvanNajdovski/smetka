@@ -24,7 +24,12 @@ export const dayState = (c: IDayStateInput): RunsDayStateEnum => {
   if (BROKEN.includes(c.archiveStatus) || (c.parseStatus !== null && BROKEN.includes(c.parseStatus))) {
     return RunsDayStateEnum.Failed;
   }
-  if (c.parseStatus !== IngestStageStatusEnum.Ok && c.parseStatus !== IngestStageStatusEnum.Skipped) {
+  // archive or parse still pending/running: fine while the run runs, a failure
+  // once it ended (an archive left "running" with an "ok" parse of nothing
+  // read as Done before)
+  const unfinished = (s: IngestStageStatusEnum | null) =>
+    s !== IngestStageStatusEnum.Ok && s !== IngestStageStatusEnum.Skipped;
+  if (unfinished(c.archiveStatus) || unfinished(c.parseStatus)) {
     // pending or running: a run that ended without parsing it failed it
     return c.runRunning ? RunsDayStateEnum.Running : RunsDayStateEnum.Failed;
   }

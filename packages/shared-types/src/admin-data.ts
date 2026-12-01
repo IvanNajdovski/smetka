@@ -64,7 +64,6 @@ export enum ManufacturerAdminFilterEnum {
 export enum ChainAdminFilterEnum {
   Disabled = 'disabled',
   NoLogo = 'noLogo',
-  NoImage = 'noImage',
   /** no released gold product has a listing of this chain yet */
   Unreleased = 'unreleased',
 }

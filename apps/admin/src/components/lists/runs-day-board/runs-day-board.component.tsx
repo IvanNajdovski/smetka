@@ -8,6 +8,7 @@ import { PipelineRunStatusEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { RunStatusBadge } from '@/components/indicators/run-status-badge/run-status-badge.component';
 import { Skeleton } from '@smetka/ui';
+import { IngestStatusLegend } from '@/components/indicators/ingest-status-legend/ingest-status-legend.component';
 import { formatRunDuration } from '@/utils/helpers/run-time.helpers';
 
 import { DAY_STATE_ORDER, DAY_STATE_STYLES } from './runs-day-board.constants';
@@ -130,7 +131,7 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
                       </button>
                     </td>
                     <td className="px-2 py-1.5">
-                      <span className={`inline-flex whitespace-nowrap rounded-chip border px-2 py-0.5 text-xs font-medium ${style.className}`}>
+                      <span title={style.hint} className={`inline-flex cursor-help whitespace-nowrap rounded-chip border px-2 py-0.5 text-xs font-medium ${style.className}`}>
                         {style.label}
                       </span>
                     </td>
@@ -157,6 +158,7 @@ export const RunsDayBoard = ({ day, onDayChange, chain, onPickChain }: IRunsDayB
           </p>
         </div>
       )}
+      <IngestStatusLegend className="mt-4" />
     </section>
   );
 };
