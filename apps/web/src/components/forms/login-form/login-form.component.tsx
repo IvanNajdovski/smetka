@@ -2,36 +2,38 @@
 
 import { ApiError } from '@smetka/api-client';
 import { loginSchema } from '@smetka/validation';
-import { useRouter } from '@/i18n/navigation';
+import { FormBanner, FormField } from '@smetka/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
+import { useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 import { useLoginMutation } from '@/api/queries/auth/auth.queries';
-
 import { SubmitButton } from '@/components/buttons/submit-button/submit-button.component';
-import { FormBanner, FormField } from '@smetka/ui';
-import { LOGIN_GENERIC_ERROR_MESSAGE, LOGIN_INVALID_CREDENTIALS_MESSAGE } from './login-form.constants';
+import { PasswordRevealButton } from '@/components/buttons/password-reveal-button/password-reveal-button.component';
 
 export const LoginForm = () => {
+  const t = useTranslations('Auth');
   const { setAccessToken } = useAuth();
   const loginMutation = useLoginMutation();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isPasswordShown, setIsPasswordShown] = useState(false);
 
   const { fieldErrors, formError, setFormError, submit } = useFormSubmit({
     schema: loginSchema,
     mutateAsync: loginMutation.mutateAsync,
-    genericErrorMessage: LOGIN_GENERIC_ERROR_MESSAGE,
+    genericErrorMessage: t('genericError'),
     onSuccess: (accessToken) => {
       setAccessToken(accessToken);
       router.push('/');
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
-        setFormError(LOGIN_INVALID_CREDENTIALS_MESSAGE);
+        setFormError(t('invalidCredentials'));
         return true;
       }
       return false;
@@ -40,7 +42,7 @@ export const LoginForm = () => {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    void submit({ email, password });
+    void submit({ email: email.trim(), password });
   };
 
   return (
@@ -48,27 +50,31 @@ export const LoginForm = () => {
       {formError ? <FormBanner tone="error">{formError}</FormBanner> : null}
 
       <FormField
-        label="Email"
+        label={t('email')}
         name="email"
         type="email"
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email}
+        error={fieldErrors.email ? t('emailInvalid') : undefined}
+        placeholder={t('emailPlaceholder')}
         autoComplete="email"
         required
       />
       <FormField
-        label="Password"
+        label={t('password')}
         name="password"
-        type="password"
+        type={isPasswordShown ? 'text' : 'password'}
         value={password}
         onChange={setPassword}
-        error={fieldErrors.password}
+        error={fieldErrors.password ? t('passwordRequired') : undefined}
         autoComplete="current-password"
         required
+        trailing={<PasswordRevealButton shown={isPasswordShown} onToggle={() => setIsPasswordShown((v) => !v)} />}
       />
 
-      <SubmitButton label="Sign in" loadingLabel="Signing in…" loading={loginMutation.isPending} />
+      <div className="mt-2">
+        <SubmitButton label={t('loginSubmit')} loadingLabel={t('loginLoading')} loading={loginMutation.isPending} />
+      </div>
     </form>
   );
 };

@@ -1,0 +1,171 @@
+'use client';
+
+import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { CheckCircleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
+import { HeartIcon } from '@heroicons/react/24/outline';
+import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+
+import { Link } from '@/i18n/navigation';
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { formatDenars } from '@/utils/helpers/price.helpers';
+
+import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
+
+import type { IReceiptLineWithProduct } from '@smetka/shared-types';
+
+import type { IReceiptLineListProps } from './receipt-line-list.types';
+
+// one row per product: the same product printed on several lines (bought
+// twice, or scanned at two prices) is summed; unitPrice null when they differ
+const collapseByProduct = (lines: IReceiptLineWithProduct[]) => {
+  const rows = new Map<string, IReceiptLineWithProduct & { unitPriceOrNull: number | null }>();
+  for (const line of lines) {
+    const key = line.goldProductId as string;
+    const row = rows.get(key);
+    if (!row) {
+      rows.set(key, { ...line, unitPriceOrNull: line.unitPrice });
+      continue;
+    }
+    row.qty = Math.round((row.qty + line.qty) * 1000) / 1000;
+    row.lineTotal = Math.round((row.lineTotal + line.lineTotal) * 100) / 100;
+    if (row.unitPriceOrNull !== line.unitPrice) row.unitPriceOrNull = null;
+  }
+  return [...rows.values()];
+};
+
+// weighed goods keep their grams (1,086), counted goods print whole
+const formatQty = (qty: number) => (Number.isInteger(qty) ? String(qty) : qty.toLocaleString('mk-MK', { maximumFractionDigits: 3 }));
+
+// a receipt's lines in two groups: the ones we know (photo, name, what was
+// paid, the follow heart, a link to the product) and the ones we couldn't
+// tell, each with "Find the product" opening its suggestions
+export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: IReceiptLineListProps) => {
+  const locale = useLocale();
+  const tFollow = useTranslations('Follow');
+  const localName = useLocalName();
+
+  const [openLines, setOpenLines] = useState<string[]>(() =>
+    openUnmatched ? receipt.lines.filter((l) => !l.goldProductId).map((l) => l.id) : [],
+  );
+
+  const matched = collapseByProduct(receipt.lines.filter((l) => l.goldProductId));
+  const unmatched = receipt.lines.filter((l) => !l.goldProductId);
+
+  const toggle = (lineId: string) =>
+    setOpenLines((ids) => (ids.includes(lineId) ? ids.filter((id) => id !== lineId) : [...ids, lineId]));
+
+  const paid = (qty: number, unitPrice: number | null, lineTotal: number) =>
+    qty === 1
+      ? formatDenars(lineTotal, locale)
+      : unitPrice === null
+        ? `${formatQty(qty)} × · ${formatDenars(lineTotal, locale)}`
+        : `${formatQty(qty)} × ${formatDenars(unitPrice, locale)} = ${formatDenars(lineTotal, locale)}`;
+
+  return (
+    <div className="flex flex-col gap-6">
+      {unmatched.length > 0 ? (
+        <section aria-labelledby="unmatched-heading">
+          <h3 id="unmatched-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+            <QuestionMarkCircleIcon aria-hidden className="size-4 text-amber" />
+            Not matched ({unmatched.length})
+          </h3>
+          <p className="mt-0.5 text-xs text-slate">Pick the product you bought, or leave it.</p>
+          <ul className="mt-2 flex flex-col gap-2">
+            {unmatched.map((line) => {
+              const isOpen = openLines.includes(line.id);
+              return (
+                <li key={line.id} className="rounded-card border border-amber/40 p-3">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-sm break-words text-foreground">{line.rawString}</p>
+                      <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPrice, line.lineTotal)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(line.id)}
+                      className="shrink-0 rounded-control px-2.5 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    >
+                      {isOpen ? 'Hide' : 'Find the product'}
+                    </button>
+                  </div>
+                  {isOpen ? (
+                    <div className="mt-3">
+                      <ReceiptLineSuggestions receiptId={receipt.id} line={line} />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="matched-heading">
+        <h3 id="matched-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <CheckCircleIcon aria-hidden className="size-4 text-teal" />
+          Matched ({matched.length})
+        </h3>
+        {selection && matched.length > 0 ? (
+          <p className="mt-0.5 text-xs text-slate">Products with a heart go to My products when you save.</p>
+        ) : null}
+        {matched.length === 0 ? (
+          <p className="mt-1 text-sm text-slate">No product on this receipt is matched yet.</p>
+        ) : (
+          <ul className="mt-2 flex flex-col divide-y divide-line rounded-card border border-line">
+            {matched.map((line) => {
+              const name = line.productName
+                ? localName({ mk: line.productName, en: line.productNameEn })
+                : line.rawString;
+              return (
+                <li key={line.id} className="flex items-center gap-3 p-2.5">
+                  <Link
+                    href={`/products/${line.goldProductId}`}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    <div className="size-12 shrink-0 overflow-hidden rounded-control bg-photo">
+                      {line.productImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={resolveThumbUrl(line.productImageUrl)}
+                          alt=""
+                          className="size-full object-contain mix-blend-multiply"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-sm text-foreground hover:underline">{name}</p>
+                      <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPriceOrNull, line.lineTotal)}</p>
+                    </div>
+                  </Link>
+                  {selection ? (
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={selection.isSelected(line.goldProductId as string)}
+                      aria-label={`Add ${name} to My products`}
+                      title={tFollow(selection.isSelected(line.goldProductId as string) ? 'following' : 'follow')}
+                      onClick={() => selection.onToggle(line.goldProductId as string)}
+                      className="flex size-8 shrink-0 items-center justify-center rounded-control text-teal transition-colors hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    >
+                      {selection.isSelected(line.goldProductId as string) ? (
+                        <HeartSolidIcon aria-hidden className="size-5" />
+                      ) : (
+                        <HeartIcon aria-hidden className="size-5 text-slate" />
+                      )}
+                    </button>
+                  ) : (
+                    <FollowButton goldProductId={line.goldProductId as string} name={name} tone="plain" className="shrink-0" />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+};

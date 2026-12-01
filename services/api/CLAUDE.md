@@ -15,9 +15,12 @@ Three processes from one build:
   auth included. Local only; `apps/admin` and the local web use it.
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
   website needs: `landing`, `health`, `site-reports`' three POST routes,
-  `/uploads/`, CORS for GET and POST, no multipart. A module the public site
-  needs goes into `public.module.ts` too; the report routes are its only
-  write, and nothing else that writes goes there.
+  `auth` and `watchlist` (log in, saved products, Shop now), `/uploads/`,
+  CORS for GET, POST and DELETE, no multipart. A module the public site
+  needs goes into `public.module.ts` too; never admin or receipts.
+  Registration is refused (403) unless `AUTH_SIGNUP_ENABLED=true`; login is
+  rate limited per address and site-wide (`auth.constants.ts`, in memory).
+  It needs `JWT_SECRET`/`JWT_EXPIRATION` (the NAS has its own secret).
 - `dist/worker` (`WorkerModule`): the ingest scheduler, no HTTP (below).
 
 ## Commands
@@ -163,8 +166,20 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 
 ### Receipts (`receipts`)
 
+Website scans come from Tesseract, which misreads more than the phone's ML
+Kit: `receipt-ocr-repair.helpers.ts` turns 8/6 back into the receipt font's
+slashed zero where qty x unit and the total need it, fixes misread dates,
+and maps a tax number with a digit or two wrong to the closest known one.
+Tesseract also returns Cyrillic capitals as Latin look-alikes ("CANYH" =
+САПУН): matching and suggestions retry a line read back as Cyrillic
+(`cyrillicLookalikes`) when the name as read finds nothing.
+`cleanOcrLine` strips edge junk and reads digit VAT letters (Б as 6/5/8/b,
+А as 4). Each rule names the real receipt it came from in the code.
+
 `POST /receipts` (`{ qrPayloadBase64, ocrLines }`), `GET /receipts?limit=&offset=`,
-`GET /receipts/spending`, `GET /receipts/:id` — all scoped to the caller.
+`GET /receipts/spending`, `GET /receipts/:id`, `DELETE /receipts/:id` — all
+scoped to the caller. Summaries carry `matchedCount`; lines and suggestions
+carry the gold product's `productNameEn` and `productImageUrl`.
 
 - The phone sends raw OCR lines and QR text; all parsing is server-side in
   `receipt-parser.helpers.ts`, so it lives in one place. It's tested on
@@ -189,9 +204,21 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   from its first real receipt.
 - Upload: dedup on `(deviceSerial, receiptNumber)`. An existing `ok`
   receipt is returned; the same user's non-`ok` receipt is replaced (a
-  retake); another user's is a 409. `parseStatus` is `ok` only when line
+  retake); another user's is a 409. `RECEIPTS_ALLOW_RESCAN=true` (local
+  testing only, never deployed) replaces any existing receipt with the new
+  parse, without counting an already-`ok` one in the stats again. `parseStatus` is `ok` only when line
   totals add up to the total within 0.5 ден (KAM rounds the total to the
   whole denar). VAT is derived from line VAT classes.
+- **Drafts (website scans):** `draft: true` on upload stores the receipt
+  with `saved = false` (migration 0084, default true, so the phone app's
+  uploads stay saved) and its lines unmatched. The website then calls
+  `POST /receipts/:id/lines/:lineId/resolve` per line (the upload's
+  matching, one line at a time, for its "3 / 10" progress) and
+  `POST /receipts/:id/save`, which settles `parseStatus` from the
+  database-priced lines and counts an `ok` receipt's stats. Drafts are left
+  out of the list, spending and stats, and `matchLine` doesn't count them;
+  a re-upload replaces a draft. Closing the modal without saving deletes
+  the draft; one left behind by a closed tab stays (nothing cleans them up yet).
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
   exact `(chainId, rawString)` (learning the SKU back onto the row), then by
   a script-blind key (`receipt-match-key.helpers.ts`: Spar prints Cyrillic
@@ -215,7 +242,17 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   words left over on both sides together, same numbers, the receipt's price;
   of those only the fewest-leftover ones are kept (another flavour of the
   same line scores worse), and they must share one gold product (the same
-  product listed under two OCR spellings is fine). Then to gold via `silverProductsGoldProduct`. No model calls in
+  product listed under two OCR spellings is fine). Last of all, for badly read website
+  scans (`MAHAAPHHA` = МАНДАРИНА), `matchByFuzzyAndPrice`: the chain's 15
+  listings most similar to the line (pg_trgm `similarity()` on
+  `fuzzyMatchKey()`: look-alikes read as Cyrillic, script-blind letters,
+  word breaks kept; at least 0.25), kept if priced at the receipt's price
+  (8s and 6s also read as 0) on any day from 14 days before to 4 days after
+  the printed date (the OCR misreads dates too: 28 read as 26 is still a
+  real day); the most similar one wins if it leads the next by 0.1, or they
+  share a gold product. A real KAM website scan went from 2 to 18 of 19.
+  No trigram index on `silver_products.raw_string`: it scans the chain's
+  rows per unmatched line. Then to gold via `silverProductsGoldProduct`. No model calls in
   the request path; an unmatched line keeps `goldProductId: null`. The key lookup scans the chain's silver rows; add
   an expression index if receipts get slow.
 - Item layouts the parser reads (items start after `ДДВ БРОЈ`, end at a
@@ -242,16 +279,35 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
   prices, so this pass needs daily ingest to work well.
   Zegin and dm reach gold since 2026-11-01. The real dm receipt (#0069,
   11 lines) matches 10; the one left (Balea UV fluid) isn't in dm's list.
+- **A matched line is priced from the archive, not the OCR**
+  (`withDatabasePrice`): the read price only helps find the product. The
+  line gets the listing's price from 14 days before to 4 days after the
+  date (store, else chain) that the read price could be (as read, or with
+  8s and 6s as zeros), else its latest price closest to the read one, and
+  `lineTotal` = qty x that price; the totals check runs on those. No archive
+  price leaves the read one. A user's pick (`POST .../match`) is repriced
+  the same way, and a `total_mismatch` receipt that then adds up becomes
+  `ok` (`settleIfAddsUp`, its matched lines counted in the stats). The read
+  price isn't kept.
+- A row holding two printed items (website OCR joins close lines: "... 45
+  52,08 д ВЦ САПУН ...") is split after the first one's VAT letter before
+  parsing (`splitMergedItems`).
 - `userProductStats` is recomputed per resolved line, from `ok` receipts
   only, best-effort.
 - **Cut names the user picks**: `GET /receipts/:id/lines/:lineId/suggestions`
   lists the chain's listings that start with an unmatched line's text (the
-  same prefix search as the automatic cut-name pass), with gold name and
-  latest price, price matches first. `POST .../match {silverProductId}` takes
+  same prefix search as the automatic cut-name pass), closest price first;
+  when none does, up to 8 listings sharing at least half its words (and 2),
+  most shared first, same price on top (`similarCandidates`). With gold
+  name, photo and latest price. `POST .../match {silverProductId}` takes
   the pick (same chain only, must be in gold): sets the line's gold product,
   writes the receipt's code onto the listing when it has none, and counts an
   `ok` receipt's line in `userProductStats` if it was unmatched. Same-price
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
+- `DELETE /receipts/:id` removes the receipt and its lines, then rebuilds
+  `userProductStats` for the products it had by replaying the user's other
+  `ok` receipts (muted rows stay muted). A product followed by hand that was
+  also on the deleted receipt loses its row (it's rebuilt from receipts only).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
@@ -273,7 +329,40 @@ each store's latest in-stock price within `FRESHNESS_WINDOW_DAYS` (7);
 stores with partial coverage are included. Vero's prices count whatever
 their `in_stock` says (its "Не" isn't "not sold"), and
 `stores.excluded_from_comparison` stores are left out. `GET /watchlist/:productId/similar`
-is same-category gold products. Raw `sql` is used where the builder can't
+is same-category gold products.
+
+**Shop now** (`GET /watchlist/shop-list` for the "Select products" step: saved products with their department; `POST /watchlist/shop-plan`, `GET /watchlist/shop-towns`; the
+POST is declared before `POST :productId`, which would take "shop-plan"):
+the followed (or the sent `productIds`) released products split over 1, 2
+and 3 stores, never two of one chain, all three plans in one response.
+- A product goes only to a store whose own list has it on its chain's
+  latest `chain_day_stores` day (`price_stores` spans, like the product
+  page's stores). One-list chains (dm, Eurofarm: `chain_day_stores.stores
+  <= 1`) price their `locator_only` stores from the list store; other
+  chains use listed stores only. Google-closed and excluded stores are out.
+- Body: `{ lat, lng }` (the web rounds to ~100 m; POST keeps it out of URLs
+  and logs) or `{ town }`. Nearby: only exact pins (`geocode_confidence >=
+  0.9` or none) get a distance; most Nominatim pins (0.30) are a town's
+  centre or the wrong town, so a store without an exact pin counts only in
+  the user's town (the nearest exact pin's) and returns no `distanceKm` or
+  coordinates. The reach widens over 2/4/8/15/30 km until it has 3 chains
+  and everything findable within 30 km (`pickRadius`).
+- `shop-plan.helpers.ts` (pure, `shop-plan.helpers.spec.ts`): each chain's
+  3 best stores (most products, then nearest/cheapest), then every
+  combination: most products covered, then cheapest, then fewer stores,
+  then nearer. A store that would get nothing makes it a smaller plan.
+
+**Car route** (`POST /watchlist/shop-route`, `{ start?, stops }`, 1-3
+pinned stops): `shop-route.service.ts` asks our own OSRM (`OSRM_URL`, the
+root `docker-compose.yml`'s `osrm` service, North Macedonia only) for an
+open trip: from the start when sent, else each stop tried first and the
+quickest kept. Returns `{ route: { order, path, distanceKm, durationMin } }`,
+or `{}` when `OSRM_URL` is unset, OSRM is down (4 s timeout) or there's
+nothing to route; the web then draws straight lines. Stops never go to an
+outside service. The NAS runs its own `osrm` container (deploy compose,
+`OSRM_URL=http://osrm:5000`), like the root `docker-compose.yml` locally.
+
+Raw `sql` is used where the builder can't
 express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
 promo matching, push notifications.
 

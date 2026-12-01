@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 import type { GeoJSONSource, Map as TMaplibreMap, Popup as TMaplibrePopup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { CLUSTER_ABOVE, MAP_STYLE_URL, MK_BOUNDS, SELECTED_ZOOM } from './store-map.constants';
+import { useTheme } from '@/context/theme/useTheme.hook';
+
+import { CLUSTER_ABOVE, MAP_STYLE_URLS, MK_BOUNDS, SELECTED_ZOOM } from './store-map.constants';
 import type { IStoreMapProps } from './store-map.types';
 
 const SOURCE_ID = 'stores';
@@ -13,8 +15,8 @@ const SOURCE_ID = 'stores';
 // a theme token's current value (the map draws on a canvas, so it can't use classes)
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
-// the chain page's store map: MapLibre on OpenFreeMap tiles (the tiles stay
-// light in dark mode), one pin per store with a point: filled for a street
+// the chain page's store map: MapLibre on OpenFreeMap tiles (Positron, or
+// Dark in dark mode), one pin per store with a point: filled for a street
 // address, hollow for an approximate one (a neighbourhood or town); pins
 // cluster when there are many. Clicking a pin tells the page; `selectedId`
 // flies there and opens the store's popup. maplibre-gl is ESM and needs
@@ -22,6 +24,8 @@ const token = (name: string) => getComputedStyle(document.documentElement).getPr
 export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
   const t = useTranslations('ChainPage');
   const containerRef = useRef<HTMLDivElement>(null);
+  // the map follows the theme: rebuilt on the other style when it changes
+  const { theme } = useTheme();
   const mapRef = useRef<TMaplibreMap | null>(null);
   const popupRef = useRef<TMaplibrePopup | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -39,7 +43,7 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
       if (cancelled || !containerRef.current) return;
       map = new Map({
         container: containerRef.current,
-        style: MAP_STYLE_URL,
+        style: MAP_STYLE_URLS[theme],
         bounds: MK_BOUNDS,
         attributionControl: false,
         cooperativeGestures: true,
@@ -130,7 +134,7 @@ export const StoreMap = ({ stores, selectedId, onSelect }: IStoreMapProps) => {
     };
     // the map is rebuilt only when the set of pins changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pinnedKey]);
+  }, [pinnedKey, theme]);
 
   useEffect(() => {
     const map = mapRef.current;

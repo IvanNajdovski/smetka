@@ -28,7 +28,10 @@ as new kinds of component get built. Starting set (from preprop, adapt
 kind-by-kind to what each app actually ends up needing):
 
 - `components/buttons/` — buttons (web `report-problem-button`: the
-  quiet "Report a problem" link that owns its modal's open state; admin `image-upload-button`: the gold list's
+  quiet "Report a problem" link that owns its modal's open state;
+  `scan-receipt-button`: opens the receipt scan modal; `shop-now-button`:
+  opens the Shop now modal; `follow-button`: the
+  heart, `tone="plain"` for list rows instead of over a photo; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a
@@ -44,7 +47,8 @@ kind-by-kind to what each app actually ends up needing):
   `home-about`: the home page's pitch beside its features printed as a
   receipt; `app-teaser`: the coming app on the dark brand band;
   `site-footer`: every page's footer, rendered after `<main>` like the
-  header before it)
+  header before it; `account-shell`: the account pages' tabs, title and
+  logged-out guard)
 - `components/forms/` — full composed forms (one per user-facing form)
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `diet-badges`: the product page's known diet facts as
@@ -58,6 +62,8 @@ kind-by-kind to what each app actually ends up needing):
   (To review > Copyright: replace, remove or keep a staged image), and
   `silver-review-card` (To review > No brand)), and the home page's
   display tiles (`product-card`: photos, follow heart, name, prices;
+  `receipt-summary-card`: a receipt's chain, store, time, matched count, total;
+  `shop-plan-store-card`: one stop of a Shop now plan, an accordion (closed at first) with its products; `shop-plan-missing-card`: the products a Shop now trip's stores don't list, an accordion; `lists/shop-product-picker`: Shop now's first step, the saved products by department with checkboxes;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
   product pages; `brand-summary-card`: the home brand section's brand).
 - `components/carousels/` — Embla carousels used inside other components
@@ -75,7 +81,8 @@ kind-by-kind to what each app actually ends up needing):
   heroicons lacks).
 
 - `components/lists/` — a list that loads and acts on its own data inside
-  another component (mobile `receipt-line-suggestions`, web `gold-image-list`,
+  another component (mobile and web `receipt-line-suggestions`, web
+  `receipt-line-list` (a receipt's Not matched and Matched lines), `gold-image-list`,
   `gold-row-images` (a gold list row's thumbnails plus the upload "+");
   the admin data sections' `<x>-admin-list`s, shown on their pages and,
   with a fixed filter, on To review; admin `runs-day-board`: the Runs
@@ -94,7 +101,9 @@ kind-by-kind to what each app actually ends up needing):
   `chain-highlight-list`: a chain's highlight rows, claim plus "View all"
   plus its product row, used by the hero and the chain page).
 - `components/maps/` — interactive maps (web `store-map`: MapLibre GL with
-  OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR).
+  OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR;
+  `shop-route-map`: a Shop now plan's stops in visiting order with a dashed
+  straight line from the user's start).
 - `components/navigation/` — the site's menus (web `chains-menu`, the
   header's Chains dropdown, and `mobile-nav`, the hamburger panel on narrow
   screens, both fed by `hooks/use-nav-chains`), moving between pages of a list (web
@@ -116,7 +125,11 @@ kind-by-kind to what each app actually ends up needing):
   row is as tall as the shown slide, not the tallest chain's); don't hand-roll transforms and swipe handlers.
 - `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
   a product's or brand's report form, a bottom sheet on phones;
-  `request-chain-modal`: a shopper's or owner's chain request; `modal-renderer`;
+  `request-chain-modal`: a shopper's or owner's chain request;
+  `receipt-scan-modal`: pick a photo, read it in the browser, upload, then
+  matched / not matched lines (steps from a reducer in its `.helpers.ts`);
+  `shop-plan-modal`: where to buy the followed products over 1-3 stores;
+  `modal-renderer`;
   admin `image-preview-modal`:
   a 600x600 full-size image, opened by clicking a `gold-image-list` or
   `gold-row-images` thumb; `onRemove` adds a Remove button with a confirm step).

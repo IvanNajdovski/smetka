@@ -2,7 +2,11 @@
 
 import { Link } from '@/i18n/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
-import { ArrowRightStartOnRectangleIcon, HeartIcon } from '@heroicons/react/20/solid';
+import { ArrowRightStartOnRectangleIcon, CameraIcon, DocumentTextIcon, HeartIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
+
+import { useModal } from '@/context/modal/useModal.hook';
+import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 
 import { avatarInitial } from './user-menu.helpers';
 import type { IUserMenuProps } from './user-menu.types';
@@ -11,9 +15,13 @@ const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
 // the header's account button: a round avatar with the email's first letter;
-// the popup shows who is signed in, then My products and Log out (the admin
-// tools are their own app, apps/admin). Headless UI handles focus, arrow keys and Escape.
-export const UserMenu = ({ email, onLogout }: IUserMenuProps) => (
+// the popup shows who is signed in, then My products, Shop now, and (when
+// receipts are on) Receipts and Scan receipt
+// and Log out (the admin tools are their own app, apps/admin). Headless UI
+// handles focus, arrow keys and Escape.
+export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
+  const { openModal } = useModal();
+  return (
   <Menu>
     <MenuButton
       aria-label={`Account menu for ${email}`}
@@ -39,6 +47,28 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => (
           My products
         </Link>
       </MenuItem>
+      <MenuItem>
+        <button type="button" onClick={() => openModal(ModalTypeEnum.ShopPlan, {})} className={ITEM_CLASS}>
+          <ShoppingCartIcon aria-hidden className="size-4 text-slate" />
+          Shop now
+        </button>
+      </MenuItem>
+      {RECEIPTS_ENABLED ? (
+        <>
+      <MenuItem>
+        <Link href="/receipts" className={ITEM_CLASS}>
+          <DocumentTextIcon aria-hidden className="size-4 text-slate" />
+          Receipts
+        </Link>
+      </MenuItem>
+      <MenuItem>
+        <button type="button" onClick={() => openModal(ModalTypeEnum.ReceiptScan, {})} className={ITEM_CLASS}>
+          <CameraIcon aria-hidden className="size-4 text-slate" />
+          Scan receipt
+        </button>
+      </MenuItem>
+        </>
+      ) : null}
       <MenuSeparator className="my-1 h-px bg-line" />
       <MenuItem>
         <button type="button" onClick={onLogout} className={ITEM_CLASS}>
@@ -49,3 +79,4 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => (
     </MenuItems>
   </Menu>
 );
+};

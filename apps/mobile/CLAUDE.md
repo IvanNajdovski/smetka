@@ -103,7 +103,7 @@ src/
 ## Receipt capture
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives QR → photo → OCR → review → upload → result. The app
+unit-tested) drives code scan → photo → OCR → review → upload → result. The app
 does no receipt parsing: it sends the QR bytes (base64) and the OCR lines
 to `POST /receipts`, and the server parses, checks the total and sets
 `parseStatus` (see `services/api/CLAUDE.md`, Receipts). Only `ok` is shown
@@ -118,9 +118,13 @@ the theme tokens with NativeWind's `useUnstableNativeVariable` instead of
 `className`. `react-native-svg` is native: adding it needs a new development
 build.
 
+The fiscal code is a **Data Matrix** on most receipts and a QR on some, so
+`steps/qr-scan-step` scans both (`barcodeTypes: ['datamatrix', 'qr']`).
+
 ### QR: no raw bytes available (known limitation)
 
-`docs/receipt-format.md` says to read the QR payload as bytes. **expo-camera
+`docs/receipt-format.md` says to read the code's payload as bytes (Data
+Matrix and QR alike). **expo-camera
 can't do that.** Checked in expo-camera 57's source: `BarcodeScanningResult.data`
 is a decoded string on both platforms, and Android's hidden `raw` field is
 ML Kit's `rawValue` or `String(rawBytes)` — also a lossy decode.

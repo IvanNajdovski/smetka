@@ -25,6 +25,8 @@ export interface IReceipt {
   vatTotal: number;
   /** total_mismatch means sum(receiptLine.lineTotal) != total — never silently store a bad parse, ask the user to retake */
   parseStatus: ReceiptParseStatusEnum;
+  /** false while a website scan is a draft (POST /receipts/:id/save stores it) */
+  saved: boolean;
 }
 
 export interface IReceiptLine {
@@ -46,6 +48,8 @@ export interface IReceiptSummary extends IReceipt {
   storeName?: string;
   chainName?: string;
   lineCount: number;
+  /** lines that resolved to a gold product */
+  matchedCount: number;
 }
 
 /** `GET /receipts` response — newest first (purchasedAt desc). `hasMore` is true when another page exists past `offset + items.length`. */
@@ -59,6 +63,9 @@ export interface IReceiptPage {
 /** A receipt line plus the gold product's canonical name, when the line resolved to one. */
 export interface IReceiptLineWithProduct extends IReceiptLine {
   productName?: string;
+  productNameEn?: string;
+  /** the gold product's main photo */
+  productImageUrl?: string;
 }
 
 /**
@@ -72,6 +79,8 @@ export interface IReceiptLineSuggestion {
   rawString: string;
   /** the gold product's name when the listing is in gold */
   productName?: string;
+  productNameEn?: string;
+  productImageUrl?: string;
   goldProductId?: string;
   /** the listing's latest archived price up to the purchase date, at the receipt's store when known */
   latestPrice?: number;

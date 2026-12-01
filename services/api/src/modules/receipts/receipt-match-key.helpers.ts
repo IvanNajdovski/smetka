@@ -23,3 +23,41 @@ export function receiptMatchKey(text: string): string {
     .join('')
     .replace(/[^a-z0-9]/g, '');
 }
+
+// Latin letters Tesseract returns for a printed Cyrillic capital (website
+// scans: "CANYH ДОВЕ" = САПУН ДОВЕ, "TA3MPAHA" = ГАЗИРАНА). The usual
+// look-alikes, plus N for П, D for Д and Y for У; ambiguous reads (M for И,
+// U for Ц) keep their first meaning.
+const LATIN_TO_CYRILLIC: Record<string, string> = {
+  A: 'А', B: 'В', C: 'С', D: 'Д', E: 'Е', H: 'Н', J: 'Ј', K: 'К', M: 'М', N: 'П',
+  O: 'О', P: 'Р', T: 'Т', X: 'Х', Y: 'У',
+  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у',
+};
+
+/**
+ * A receipt name with Latin look-alike letters read back as Cyrillic, for a
+ * second matching try when the name as read finds nothing (a real Latin
+ * name such as NIVEA is matched as printed first). A 3 between letters is
+ * З. Words without Latin letters are left alone.
+ */
+export function cyrillicLookalikes(text: string): string {
+  return text.replace(/[^\s]+/g, (word) => {
+    if (!/[A-Za-z]/.test(word)) return word;
+    return Array.from(word, (ch) => LATIN_TO_CYRILLIC[ch] ?? ch)
+      .join('')
+      .replace(/(?<=[А-Яа-яЃЌЉЊЏЅЈ])3|3(?=[А-Яа-яЃЌЉЊЏЅЈ])/g, 'З');
+  });
+}
+
+/**
+ * A receipt name as words for trigram similarity (the OCR fuzzy pass): Latin
+ * look-alikes read back as Cyrillic, then the script-blind letters of
+ * receiptMatchKey, keeping word breaks. FUZZY_KEY_SQL builds the same text
+ * from a listing's raw_string in Postgres.
+ */
+export function fuzzyMatchKey(text: string): string {
+  return Array.from(cyrillicLookalikes(text).toLowerCase(), (ch) => TABLE.get(ch) ?? ch)
+    .join('')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}

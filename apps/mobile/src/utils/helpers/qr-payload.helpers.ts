@@ -1,10 +1,11 @@
 /**
- * QR payload -> the base64 bytes `POST /receipts` expects
+ * Fiscal code payload (a Data Matrix on most receipts, a QR on some) -> the base64 bytes `POST /receipts` expects
  * (`qrPayloadBase64`, see docs/receipt-format.md: "read as bytes, not a
  * decoded string").
  *
  * LIMITATION: expo-camera does not expose the raw QR bytes on either
- * platform (checked in expo-camera 57's source, 2026-10-01). Its
+ * platform (checked in expo-camera 57's source, 2026-10-01), for Data Matrix
+ * as for QR. Its
  * `BarcodeScanningResult.data` is already a decoded string. Android's
  * hidden `raw` field is ML Kit's `rawValue`, or `String(rawBytes)`, which is
  * a lossy UTF-8 decode. So the receipt's trailing non-UTF8 bytes can't be
@@ -25,7 +26,7 @@
 
 const FISCAL_QR_PREFIX_RE = /^AC\d+AC\d+AC[A-Za-z0-9]+/;
 
-/** True for a Macedonian fiscal receipt QR (`AC{serial}AC{serial}AC{receiptNo}…`), so other QR codes in view can be ignored. */
+/** True for a Macedonian fiscal receipt code (`AC{serial}AC{serial}AC{receiptNo}…`), so other codes in view can be ignored. */
 export const isFiscalReceiptQr = (data: string): boolean => FISCAL_QR_PREFIX_RE.test(data);
 
 /** See the module comment for why this isn't a plain UTF-8 encode. */

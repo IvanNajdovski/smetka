@@ -17,6 +17,7 @@ const receipt = (parseStatus: ReceiptParseStatusEnum): IReceipt => ({
   total: 79,
   vatTotal: 12.05,
   parseStatus,
+  saved: true,
 });
 
 const run = (actions: TCaptureAction[], from: TCaptureState = INITIAL_CAPTURE_STATE) =>

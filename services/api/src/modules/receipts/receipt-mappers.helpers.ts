@@ -23,12 +23,14 @@ export interface IReceiptRow {
   total: string;
   vatTotal: string;
   parseStatus: ReceiptParseStatusEnum;
+  saved?: boolean;
 }
 
 export interface IReceiptSummaryRow extends IReceiptRow {
   storeName: string | null;
   chainName: string | null;
   lineCount: number | string;
+  matchedCount: number | string;
 }
 
 export interface IReceiptLineRow {
@@ -42,6 +44,8 @@ export interface IReceiptLineRow {
   vatClass: VatClassEnum;
   goldProductId: string | null;
   productName: string | null;
+  productNameEn?: string | null;
+  productImageUrl?: string | null;
 }
 
 export function toReceipt(row: IReceiptRow): IReceipt {
@@ -55,6 +59,7 @@ export function toReceipt(row: IReceiptRow): IReceipt {
     total: Number(row.total),
     vatTotal: Number(row.vatTotal),
     parseStatus: row.parseStatus,
+    saved: row.saved ?? true,
   };
 }
 
@@ -64,6 +69,7 @@ export function toReceiptSummary(row: IReceiptSummaryRow): IReceiptSummary {
     storeName: row.storeName ?? undefined,
     chainName: row.chainName ?? undefined,
     lineCount: Number(row.lineCount),
+    matchedCount: Number(row.matchedCount),
   };
 }
 
@@ -79,5 +85,7 @@ export function toReceiptLine(row: IReceiptLineRow): IReceiptLineWithProduct {
     vatClass: row.vatClass,
     goldProductId: row.goldProductId ?? undefined,
     productName: row.productName ?? undefined,
+    productNameEn: row.productNameEn ?? undefined,
+    productImageUrl: row.productImageUrl ?? undefined,
   };
 }

@@ -1,5 +1,11 @@
-// OpenFreeMap: free OSM vector tiles, no key, allowed in production
-export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+import { ThemeEnum } from '@/context/theme/Theme.context.types';
+
+// OpenFreeMap: free OSM vector tiles, no key, allowed in production. Plain
+// Positron in light mode and Dark in dark mode, so our pins and route stand out
+export const MAP_STYLE_URLS: Record<ThemeEnum, string> = {
+  [ThemeEnum.Light]: 'https://tiles.openfreemap.org/styles/positron',
+  [ThemeEnum.Dark]: 'https://tiles.openfreemap.org/styles/dark',
+};
 
 // North Macedonia, for a chain with no pins yet
 export const MK_BOUNDS: [[number, number], [number, number]] = [

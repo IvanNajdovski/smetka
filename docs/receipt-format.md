@@ -26,9 +26,16 @@ VAT classes (`VatClassEnum` in `@smetka/shared-types`): `A`=18%, `Б`=5%,
 Footer: `ВКУПЕН ПРОМЕТ` (total), VAT breakdown,
 `ДАТУМ dd-mm-yyyy hh:mm:ss`, device serial `ACnnnnnnnnn`.
 
-## QR payload
+## Fiscal code payload (Data Matrix, sometimes QR)
 
-`AC{serial}AC{serial}AC{receipt_no}` + trailing non-UTF8 bytes. **Read as
+The square code at the bottom is a **Data Matrix** on most receipts (KAM,
+Spar, Vero seen) and a QR on some printers; readers must accept both.
+
+`AC{serial}AC{serial}AC{receipt_no}` (all digits) + trailing binary bytes.
+The binary part starts with the receipt counter printed bottom-left, as a
+little-endian integer (KAM: `53 a0 02 …` = 0172115), so its first byte is
+often an ASCII letter or digit: stop the receipt number at the first
+non-digit. **Read as
 bytes, not a decoded string.** Gives store identity (via `fiscalDevices`) and
 deduplication (`receipts` is unique on `(deviceSerial, receiptNumber)`) — no
 line items, no total. Those come from OCR over the printed body.

@@ -1,8 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TShopPlanInput, TShopRouteInput } from '@smetka/validation';
 
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
 const WATCHLIST_IDS_QUERY_KEY = ['watchlist', 'ids'];
+// My products reads the last toggle (for its "Undo") by this key
+export const WATCHLIST_TOGGLE_KEY = ['watchlist', 'toggle'];
 
 // the followed gold ids, for the hearts on product cards; logged-in only
 export const useWatchlistIdsQuery = (enabled: boolean) =>
@@ -18,6 +21,7 @@ export const useWatchlistIdsQuery = (enabled: boolean) =>
 export const useToggleFollowMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: WATCHLIST_TOGGLE_KEY,
     mutationFn: ({ goldProductId, follow }: { goldProductId: string; follow: boolean }) =>
       follow ? watchlistService.followProduct(goldProductId) : watchlistService.unfollowProduct(goldProductId),
     onMutate: async ({ goldProductId, follow }) => {
@@ -33,8 +37,64 @@ export const useToggleFollowMutation = () => {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
-      // My products drops an unfollowed one
+      // My products drops an unfollowed one; Shop now's list gains a new one
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-list'] });
+    },
+  });
+};
+
+// follow several products at once (a scanned receipt's Save); the ones
+// already followed are skipped
+export const useFollowManyMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (goldProductIds: string[]) => {
+      const followed = new Set(queryClient.getQueryData<string[]>(WATCHLIST_IDS_QUERY_KEY) ?? []);
+      await Promise.all(
+        goldProductIds.filter((id) => !followed.has(id)).map((id) => watchlistService.followProduct(id)),
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
     },
   });
 };
+
+// "Shop now": the followed products split over 1-3 stores; the previous plan
+// stays on screen while a changed one (fewer products, another town) loads
+export const useShopPlanQuery = (input: TShopPlanInput | undefined) =>
+  useQuery({
+    queryKey: ['watchlist', 'shop-plan', input],
+    queryFn: () => watchlistService.getShopPlan(input as TShopPlanInput),
+    enabled: Boolean(input),
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+  });
+
+// Shop now's "Select products": the saved products with their departments
+export const useShopListQuery = () =>
+  useQuery({
+    queryKey: ['watchlist', 'shop-list'],
+    queryFn: watchlistService.getShopList,
+  });
+
+export const useShopTownsQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['watchlist', 'shop-towns'],
+    queryFn: watchlistService.getShopTowns,
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });
+
+// a car route through the plan's stops (our own OSRM); empty when routing
+// is off, and an error is treated the same: the map draws straight lines
+export const useShopRouteQuery = (input: TShopRouteInput | undefined) =>
+  useQuery({
+    queryKey: ['watchlist', 'shop-route', input],
+    queryFn: () => watchlistService.getShopRoute(input as TShopRouteInput),
+    enabled: Boolean(input),
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });

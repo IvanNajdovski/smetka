@@ -13,6 +13,9 @@ export const uploadReceiptSchema = z.object({
   qrPayloadBase64: z.string().min(1),
   // one array entry per OCR-recognized line, in on-page order
   ocrLines: z.array(z.string()).min(1),
+  // website scans: store the lines unmatched and unsaved; the client then
+  // resolves them one by one (POST …/lines/:lineId/resolve) and saves
+  draft: z.boolean().optional(),
 });
 export type TUploadReceiptInput = z.infer<typeof uploadReceiptSchema>;
 
@@ -30,3 +33,10 @@ export const matchReceiptLineSchema = z.object({
   silverProductId: z.string().uuid(),
 });
 export type TMatchReceiptLineInput = z.infer<typeof matchReceiptLineSchema>;
+
+// GET /receipts/:id/lines/:lineId/suggestions: `q` searches the store's
+// catalogued products by name instead of suggesting from the printed text
+export const lineSuggestionsQuerySchema = z.object({
+  q: z.string().trim().max(80).optional(),
+});
+export type TLineSuggestionsQuery = z.infer<typeof lineSuggestionsQuerySchema>;

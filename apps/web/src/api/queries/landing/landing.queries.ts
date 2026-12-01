@@ -71,6 +71,8 @@ export const useLandingProductsInfiniteQuery = ({
   categoryId?: string;
   preferDepartmentId?: string;
   q?: string;
+  /** by price: cheapest or most expensive first */
+  sort?: 'price' | 'price_desc';
   followed?: boolean;
   enabled?: boolean;
   /** a server-rendered first page for exactly this filter */
@@ -88,6 +90,7 @@ export const useLandingProductsInfiniteQuery = ({
       filter.categoryId ?? 'all',
       filter.preferDepartmentId ?? '',
       filter.q ?? '',
+      filter.sort ?? '',
     ],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => {

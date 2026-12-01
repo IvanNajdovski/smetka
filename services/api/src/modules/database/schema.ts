@@ -1444,6 +1444,9 @@ export const receipts = pgTable(
     vatTotal: numeric('vat_total', { precision: 10, scale: 2 }).notNull(),
     // total_mismatch means sum(receiptLine.lineTotal) != total — never silently store a bad parse, ask the user to retake
     parseStatus: receiptParseStatusEnum('parse_status').notNull(),
+    // false while a website scan is still being reviewed (a draft): not
+    // listed, not in spending or stats, until POST /receipts/:id/save
+    saved: boolean('saved').notNull().default(true),
     // when this row was inserted — distinct from purchasedAt (the date on the
     // receipt itself); useful for support/debugging ("when did the upload
     // actually happen" vs. "when was the shopping trip")

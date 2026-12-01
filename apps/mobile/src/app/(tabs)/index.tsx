@@ -69,7 +69,7 @@ const ReceiptsScreen = () => {
             <View className="flex-1 items-center justify-center gap-4 px-6">
               <Text className="text-center text-xl font-semibold text-foreground">No receipts yet</Text>
               <Text className="text-center text-base text-slate">
-                Scan the QR code and photograph the items of your next fiscal receipt.
+                Scan the code and photograph the items of your next fiscal receipt.
               </Text>
               <ActionButton label="Scan a receipt" onPress={() => router.push('/capture')} />
             </View>

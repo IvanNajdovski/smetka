@@ -4,14 +4,28 @@ import { ConfigModule } from '@nestjs/config';
 import { LogoToneModule } from './common/logo-tone/logo-tone.module.js';
 import { DatabaseModule } from './modules/database/database.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { LandingModule } from './modules/landing/landing.module.js';
 import { SiteReportsModule } from './modules/site-reports/site-reports.module.js';
+import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 
 // The public API (dist/public): only what the website needs, so the
-// deployed process has no admin, auth, receipt or watchlist routes at all.
-// Its one write is "Report a problem" (site-reports: POST /reports/*, rate
-// limited, no account). The full API (AppModule, dist/main) stays local for apps/admin.
+// deployed process has no admin or receipt routes at all. Writes: "Report a
+// problem" (site-reports: POST /reports/*, rate limited, no account), and
+// for a logged-in user log in and saved products / Shop now (auth,
+// watchlist). Registration is refused unless AUTH_SIGNUP_ENABLED=true, and
+// login is rate limited. The full API (AppModule, dist/main) stays local for
+// apps/admin.
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), DatabaseModule, LogoToneModule, HealthModule, LandingModule, SiteReportsModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    DatabaseModule,
+    LogoToneModule,
+    HealthModule,
+    LandingModule,
+    SiteReportsModule,
+    AuthModule,
+    WatchlistModule,
+  ],
 })
 export class PublicModule {}

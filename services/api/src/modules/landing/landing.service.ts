@@ -204,7 +204,7 @@ export class LandingService implements OnApplicationBootstrap {
   cachedProducts(query: TLandingProductsQuery): Promise<ILandingProductsPage> {
     if (query.q?.trim()) return this.products(query);
     const key = JSON.stringify([
-      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.page, query.pageSize,
+      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.sort, query.page, query.pageSize,
     ]);
     let slot = this.productSlots.get(key);
     if (!slot) {
@@ -332,7 +332,13 @@ export class LandingService implements OnApplicationBootstrap {
       ? sql`grp, case when grp = 0 then -n end, sort_key, n desc, name, gid`
       : sql`best_cut is null, n desc, best_cut desc nulls last, name, gid`;
     // preferDepartmentId: that department's products first, nothing dropped
-    const order = query.preferDepartmentId ? sql`preferred desc, ${baseOrder}` : baseOrder;
+    const priceOrder =
+      query.sort === 'price' ? sql`lo_price asc nulls last, name, gid` : sql`lo_price desc nulls last, name, gid`;
+    const order = query.sort
+      ? priceOrder
+      : query.preferDepartmentId
+        ? sql`preferred desc, ${baseOrder}`
+        : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -388,6 +394,7 @@ export class LandingService implements OnApplicationBootstrap {
                  where regular > price and not sc
                    and 100 * (1 - price / regular) between ${PROMO_DISCOUNT_BAND.min} and ${PROMO_DISCOUNT_BAND.max}
                ) as best_cut,
+               coalesce(min(price) filter (where u_stores is null and not sc), min(price)) as lo_price,
                coalesce(max(price) filter (where chain_id = ${own} and not sc), max(price) filter (where chain_id = ${own})) as own_price,
                coalesce(max(regular) filter (where chain_id = ${own} and not sc), max(regular) filter (where chain_id = ${own})) as own_regular,
                coalesce(bool_or(u_stores is not null) filter (where chain_id = ${own} and not sc), true) as own_unconfirmed,
