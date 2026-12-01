@@ -46,6 +46,8 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
   const [excluded, setExcluded] = useState<string[]>([]);
   // first pick the products, then the plan
   const [step, setStep] = useState<'select' | 'add' | 'plan'>('select');
+  // Add new opened from a department's +: that department picked
+  const [addDepartmentId, setAddDepartmentId] = useState<string>();
   // the user's pick; until then the cheapest option
   const [pickedCount, setPickedCount] = useState<TStoreCount>();
   // chains switched to their nearest store (the cards' Closest toggle)
@@ -240,14 +242,17 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
           <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('title')}</DialogTitle>
 
           {step === 'add' ? (
-            <ShopProductSearch onDone={() => setStep('select')} />
+            <ShopProductSearch onDone={() => setStep('select')} initialDepartmentId={addDepartmentId} />
           ) : step === 'select' ? (
             <div className="mt-4 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-foreground">{t('selectTitle')}</p>
                 <button
                   type="button"
-                  onClick={() => setStep('add')}
+                  onClick={() => {
+                    setAddDepartmentId(undefined);
+                    setStep('add');
+                  }}
                   className="inline-flex items-center gap-1 rounded-control border border-teal px-3 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
                 >
                   <PlusIcon aria-hidden className="size-4" />
@@ -268,6 +273,10 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
                   excluded={excluded}
                   onToggle={toggleProduct}
                   onToggleGroup={toggleGroup}
+                  onAddInDepartment={(id) => {
+                    setAddDepartmentId(id);
+                    setStep('add');
+                  }}
                 />
               )}
               {allProducts.length > 0 ? (

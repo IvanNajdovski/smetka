@@ -774,7 +774,8 @@
     "loadMore": "Ngarko më shumë",
     "sortLabel": "Rendit sipas çmimit",
     "sortCheapest": "Më të lirat së pari",
-    "sortExpensive": "Më të shtrenjtat së pari"
+    "sortExpensive": "Më të shtrenjtat së pari",
+    "addInDepartment": "Shto produkte në {department}"
   },
   "Auth": {
     "tabsLabel": "Hyrje ose regjistrim",
