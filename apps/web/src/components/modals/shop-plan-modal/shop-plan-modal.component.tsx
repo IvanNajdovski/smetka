@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Select } from '@headlessui/react';
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon, PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
-import { ShopPlanAreaEnum, type IShopPlanStore } from '@smetka/shared-types';
+import { ShopPlanAreaEnum, type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
 import {
@@ -85,15 +85,16 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
   // so the map's numbers are the cards'
   // the chosen products, for sharing them out when a stop goes to its closest store
   const chosen = allProducts.filter((p) => !excluded.includes(p.goldProductId));
-  // the trip with these chains at their closest store; the plan as it came when none
-  const tripWith = (chains: string[]) => {
-    if (!plan) return { stores: [], missing: [], total: 0 };
-    if (!plan.stores.some((s) => s.closest && chains.includes(s.chain.id))) return plan;
+  // a plan with these chains at their closest store; as it came when none
+  const tripOf = (option: IShopPlan | undefined, chains: string[]) => {
+    if (!option) return { stores: [], missing: [], total: 0 };
+    if (!option.stores.some((s) => s.closest && chains.includes(s.chain.id))) return option;
     return shareOut(
-      plan.stores.map((s) => (s.closest && chains.includes(s.chain.id) ? s.closest : s)),
+      option.stores.map((s) => (s.closest && chains.includes(s.chain.id) ? s.closest : s)),
       chosen,
     );
   };
+  const tripWith = (chains: string[]) => tripOf(plan, chains);
   const trip = tripWith(closestChains);
   const shownStores = trip.stores;
   const shownTotal = trip.total;
@@ -151,13 +152,15 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
         ? t('offMapOne')
         : t('offMapAll')
       : t('offMapSome', { count: offMap.length, stores: offMap.join(` ${t('and')} `) });
-  const onePlan = result?.plans[0];
+  // every option with the Closest switches applied, so the buttons match the cards
+  const onePlan = result?.plans[0] ? tripOf(result.plans[0], closestChains) : undefined;
   // a shown stop back to the plan's store (it carries the closest one)
   const planStoreOf = (shown: IShopPlanStore) => plan?.stores.find((s) => s.chain.id === shown.chain.id) ?? shown;
   // each button's line: one store's total, else what the split saves on it
   const optionNote = (n: TStoreCount): string | null => {
-    const option = result?.plans[n - 1];
-    if (!option || !onePlan || option.stores.length === 0) return null;
+    const asSent = result?.plans[n - 1];
+    if (!asSent || !onePlan || asSent.stores.length === 0) return null;
+    const option = tripOf(asSent, closestChains);
     if (n === 1) return formatDenars(option.total, locale);
     const more = onePlan.missing.length - option.missing.length;
     if (more > 0) return t('moreProducts', { count: more });
