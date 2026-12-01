@@ -3,11 +3,11 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { and, asc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 
 import { ChainAdminFilterEnum } from '@smetka/shared-types';
-import type { IAdminPage, IChain, IChainIngestRequest } from '@smetka/shared-types';
+import type { IAdminPage, IChain, IChainIngestRequest, IChainIngestStop } from '@smetka/shared-types';
 import type { TAdminListQuery, TUpdateChainInput } from '@smetka/validation';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { chains, ingestRuns } from '../database/schema.js';
+import { chains, ingestRunChains, ingestRuns } from '../database/schema.js';
 
 /** Chains page quick filters, on the unaliased `chains` table */
 const CHAIN_FILTER_SQL: Record<ChainAdminFilterEnum, string> = {
@@ -51,11 +51,57 @@ export class ChainsAdminService {
       )
       .limit(1);
     if (pending) throw new ConflictException(`${chain.slug} is already ${pending.status === 'queued' ? 'waiting' : 'being ingested'}`);
+    // a scheduled run (11:00, a poll) still downloading or parsing it
+    if ((await this.runsWorkingOn(chain.slug)).length) throw new ConflictException(`${chain.slug} is being ingested right now`);
     const [row] = await this.db
       .insert(ingestRuns)
       .values({ job: 'manual', status: 'queued', requestedChains: [chain.slug], logFile: 'data/logs/manual_ingest.log' })
       .returning({ id: ingestRuns.id, startedAt: ingestRuns.startedAt });
     return { runId: row.id, chain: chain.slug, status: 'queued', queuedAt: row.startedAt.toISOString() };
+  }
+
+  /** "Stop ingest": a queued Ingest now for the chain is stopped at once; a
+   *  running run that covers it is marked 'stopping', and the worker kills
+   *  its script within a minute (a whole 11:00 run or poll, if that is what
+   *  is working on it: their other chains are picked up by the next poll or
+   *  an Ingest now) */
+  async stopIngest(id: string): Promise<IChainIngestStop> {
+    const [chain] = await this.db.select({ slug: chains.slug }).from(chains).where(eq(chains.id, id));
+    if (!chain) throw new NotFoundException(`chain ${id} not found`);
+    const stopped = await this.db
+      .update(ingestRuns)
+      .set({ status: 'stopped', finishedAt: new Date() })
+      .where(and(eq(ingestRuns.status, 'queued'), sql`${chain.slug} = any(${ingestRuns.requestedChains})`))
+      .returning({ id: ingestRuns.id });
+    const manual = await this.db
+      .select({ id: ingestRuns.id })
+      .from(ingestRuns)
+      .where(and(eq(ingestRuns.status, 'running'), sql`${chain.slug} = any(${ingestRuns.requestedChains})`));
+    const ids = [...new Set([...manual.map((r) => r.id), ...(await this.runsWorkingOn(chain.slug))])];
+    const stopping = ids.length
+      ? await this.db
+          .update(ingestRuns)
+          .set({ status: 'stopping' })
+          .where(and(inArray(ingestRuns.id, ids), eq(ingestRuns.status, 'running')))
+          .returning({ id: ingestRuns.id })
+      : [];
+    return { chain: chain.slug, stopped: stopped.length, stopping: stopping.length };
+  }
+
+  // running runs with the chain's download or parse not finished
+  private async runsWorkingOn(slug: string): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ id: ingestRuns.id })
+      .from(ingestRunChains)
+      .innerJoin(ingestRuns, eq(ingestRuns.id, ingestRunChains.ingestRunId))
+      .where(
+        and(
+          eq(ingestRunChains.chain, slug),
+          eq(ingestRuns.status, 'running'),
+          sql`(${ingestRunChains.archiveStatus} in ('pending', 'running') or ${ingestRunChains.parseStatus} in ('pending', 'running'))`,
+        ),
+      );
+    return rows.map((r) => r.id);
   }
 
   async list(): Promise<IChain[]> {

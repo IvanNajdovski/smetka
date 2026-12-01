@@ -59,6 +59,11 @@ export class ChainsAdminController {
     return this.chainsAdminService.queueIngest(id);
   }
 
+  @Post(':id/ingest/stop')
+  async stopIngest(@Param('id') id: string) {
+    return this.chainsAdminService.stopIngest(id);
+  }
+
   @Post(':id/logo')
   async uploadLogo(@Param('id') id: string, @Req() req: FastifyRequest) {
     return this.uploadAsset(id, req, 'logo', 'logoUrl');

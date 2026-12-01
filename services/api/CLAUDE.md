@@ -400,8 +400,10 @@ tells them apart.
 ### Chains admin (`chains-admin`, `/admin/chains`)
 
 List chains (all, for pickers; `page` for the Chains page), partial `PATCH`
-(website, enabled), logo/image upload, `POST :id/ingest` (queue a manual
-ingest, see the ingest scheduler). Same shape as the brand endpoints.
+(website, enabled), logo upload, `POST :id/ingest` (queue a manual
+ingest, see the ingest scheduler) and `POST :id/ingest/stop`. Same shape
+as the brand endpoints. Chains have no cover image any more: the
+`chains.image_url` column is left over, nothing reads it.
 
 ### Quality review (`quality-review`, `/admin/review`)
 
@@ -742,11 +744,22 @@ outside the MK queue: it takes hours.
 - **Manual ingest** ("Ingest now" on the admin Chains page):
   `POST /admin/chains/:id/ingest` inserts an `ingest_runs` row with job
   `manual`, status `queued` and `requested_chains` (migration 0083; 409
-  when that chain already has one queued or running). A cron here claims
-  queued rows every minute and runs `run_daily.py --no-silver <slugs>` in
-  the MK queue with that row's id, then refreshes prices if today's refresh
-  already ran. Nothing runs while the worker is off or disabled; the row
-  waits.
+  when that chain already has one queued or running, or a scheduled run is
+  still downloading or parsing it). A cron here picks queued rows every
+  minute and claims each (`running`) only when its turn in the MK queue
+  comes, so a request behind the 11:00 run stays `queued`. It runs
+  `run_daily.py --no-silver <slugs>` with that row's id, then refreshes
+  prices if today's refresh already ran. Nothing runs while the worker is
+  off or disabled; the row waits.
+- **Stop ingest** (`POST /admin/chains/:id/ingest/stop`): a queued request
+  for the chain becomes `stopped` at once; a running run covering it
+  (its manual run, or the 11:00 run/poll still on its archive or parse)
+  becomes `stopping`. A cron here kills that run's script every minute
+  (ingest scripts are spawned `detached`, in their own process group, so
+  `-pid` ends Python's workers too; SIGKILL after 30 s) and closes it
+  `stopped`, unfinished chain steps `interrupted`. A `stopping` row with no
+  live script in this worker is closed straight away. Stopping the 11:00
+  run stops all its chains.
 
 Logs go to `data/logs/`. In-memory flags keep a slow run from being started twice, and the two MK jobs go
 through one queue so they never run side by side. All pipeline
@@ -785,7 +798,9 @@ its id passed as `SMETKA_INGEST_RUN_ID`/`SMETKA_GOLD_RUN_ID` (`services/ingest/r
 writes `silver_runs`), closed with the exit code. On startup rows (and chain
 stages) still `running` become `interrupted`: a restart killed their script.
 Serbia's run has a row but no per-chain stages.
-`ingest_runs.status` is also `queued` for a manual request not yet started.
+`ingest_runs.status` is also `queued` for a manual request not yet
+started, and `stopping`/`stopped` for Stop ingest (no migration: the column
+is free text).
 
 ### Pipeline runs (`pipeline-runs-admin`, `/admin/runs`)
 

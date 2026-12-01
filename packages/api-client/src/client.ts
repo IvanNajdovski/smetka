@@ -12,6 +12,7 @@ import type {
   IBrandProduct,
   IChain,
   IChainIngestRequest,
+  IChainIngestStop,
   ICategoryReviewCandidate,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
@@ -946,6 +947,10 @@ export class ApiClient {
 
   queueChainIngest(chainId: string): Promise<IChainIngestRequest> {
     return this.post(`/admin/chains/${chainId}/ingest`, {});
+  }
+
+  stopChainIngest(chainId: string): Promise<IChainIngestStop> {
+    return this.post(`/admin/chains/${chainId}/ingest/stop`, {});
   }
 
   // same multipart-bypass reasoning as uploadBrandAsset above.

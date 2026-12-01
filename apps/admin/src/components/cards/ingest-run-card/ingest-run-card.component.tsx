@@ -14,7 +14,10 @@ export const IngestRunCard = ({ run }: IIngestRunCardProps) => {
   return (
     <div className="rounded-lg border border-line p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-semibold text-foreground">Ingest · {INGEST_JOB_LABELS[run.job] ?? run.job}</span>
+        <span className="text-sm font-semibold text-foreground">
+          Ingest · {INGEST_JOB_LABELS[run.job] ?? run.job}
+          {run.requestedChains?.length ? <span className="font-normal text-ink-2"> · {run.requestedChains.join(', ')}</span> : null}
+        </span>
         <RunStatusBadge status={run.status} />
         <span className="text-sm text-slate">
           started {formatRunTime(run.startedAt)} · {formatRunDuration(run.startedAt, run.finishedAt)}

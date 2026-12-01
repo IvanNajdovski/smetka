@@ -25,7 +25,7 @@ import type {
   PipelineRunStatusEnum,
   TPipelineRunEntry,
 } from '@smetka/shared-types';
-import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, PipelineRunKindEnum } from '@smetka/shared-types';
+import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, PipelineRunKindEnum, RunsDayStateEnum } from '@smetka/shared-types';
 import type { TAllRunsQuery, TPipelineRunsQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
@@ -111,6 +111,7 @@ export class PipelineRunsAdminService {
       exitCode: r.exitCode,
       ingestedCount: r.ingestedCount,
       logFile: r.logFile,
+      requestedChains: r.requestedChains ?? null,
       chains: chains.filter((c) => c.ingestRunId === r.id).map(
         (c): IIngestRunChain => ({
           chain: c.chain,
@@ -359,6 +360,10 @@ export class PipelineRunsAdminService {
       new_listings: number | null;
       error: string | null;
       run_running: boolean | null;
+      active_id: string | null;
+      active_job: string | null;
+      active_status: string | null;
+      active_started: string | null;
       silver: number;
       no_silver: number;
       gold: number;
@@ -375,6 +380,19 @@ export class PipelineRunsAdminService {
         -- the one that finished both stages
         order by c.chain, (c.archive_status <> 'skipped') desc, r.started_at desc, (r.status = 'running') desc,
                  (c.archive_status = 'ok' and c.parse_status = 'ok') desc),
+      -- today only: the run working on the chain now, or waiting to (a queued
+      -- Ingest now has no chain rows until it starts); the oldest first
+      act as (
+        select ch.slug, r.id, r.job, r.status, r.started_at
+        from ingest_runs r join chains ch on ch.slug = any(r.requested_chains)
+        where r.status in ('queued', 'running', 'stopping') and ${theDay} = (now() at time zone 'Europe/Skopje')::date
+        union all
+        select c.chain, r.id, r.job, r.status, r.started_at
+        from ingest_run_chains c join ingest_runs r on r.id = c.ingest_run_id
+        where r.status in ('running', 'stopping') and r.requested_chains is null
+          and (c.archive_status in ('pending', 'running') or c.parse_status in ('pending', 'running'))
+          and ${theDay} = (now() at time zone 'Europe/Skopje')::date),
+      active as (select distinct on (slug) * from act order by slug, (status <> 'queued') desc, started_at),
       sr as (select id from silver_runs where ${onDay(sql`started_at`)}),
       gr as (select id from gold_runs where ${onDay(sql`started_at`)}),
       sil as (
@@ -394,10 +412,12 @@ export class PipelineRunsAdminService {
           and not exists (select 1 from silver_products sp where sp.chain_id = r.chain_id and sp.raw_string = r.raw_string)
         group by 1)
       select (select d from d)::text as day, ch.slug, ch.name, i.probe, i.archive_status, i.parse_status, i.at, i.parse_rows,
-             i.new_listings, i.error, i.run_running, coalesce(s.n, 0) silver, coalesce(w.n, 0) no_silver,
+             i.new_listings, i.error, i.run_running, a.id active_id, a.job active_job, a.status active_status,
+             a.started_at active_started, coalesce(s.n, 0) silver, coalesce(w.n, 0) no_silver,
              coalesce(g.n, 0) gold, coalesce(s.no_gold, 0) no_gold
       from chains ch
       left join ing i on i.chain = ch.slug
+      left join active a on a.slug = ch.slug
       left join sil s on s.chain_id = ch.id
       left join gl g on g.chain_id = ch.id
       left join wait w on w.chain_id = ch.id
@@ -427,7 +447,7 @@ export class PipelineRunsAdminService {
       return {
         chain: r.slug,
         chainName: r.name,
-        state: dayState(base),
+        state: r.active_status === 'queued' ? RunsDayStateEnum.Queued : r.active_id ? RunsDayStateEnum.Running : dayState(base),
         probe: base.probe,
         archiveStatus: base.archiveStatus,
         parseStatus: base.parseStatus,
@@ -439,6 +459,14 @@ export class PipelineRunsAdminService {
         waitingForSilver: r.no_silver,
         goldLinked: r.gold,
         waitingForGold: r.no_gold,
+        activeRun: r.active_id
+          ? {
+              id: r.active_id,
+              job: r.active_job as IngestJobEnum,
+              status: r.active_status as PipelineRunStatusEnum,
+              startedAt: new Date(r.active_started!).toISOString(),
+            }
+          : null,
       };
     });
     return {

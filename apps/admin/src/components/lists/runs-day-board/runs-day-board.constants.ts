@@ -15,7 +15,12 @@ export const DAY_STATE_STYLES: Record<RunsDayStateEnum, { label: string; classNa
   [RunsDayStateEnum.Running]: {
     label: 'Running',
     className: 'border-ink-2/30 text-foreground',
-    hint: 'An import is downloading or parsing this chain right now, or it is queued in a run that is still going.',
+    hint: 'An import is downloading or parsing this chain right now. Ingest now is off until it ends; Stop ingest stops it.',
+  },
+  [RunsDayStateEnum.Queued]: {
+    label: 'Queued',
+    className: 'border-line text-foreground',
+    hint: 'An Ingest now for this chain waits for the worker, usually behind the 11:00 run or a poll that is still going. Stop ingest takes it out.',
   },
   [RunsDayStateEnum.NotOut]: {
     label: 'Not out yet',
@@ -42,6 +47,7 @@ export const DAY_STATE_ORDER: RunsDayStateEnum[] = [
   RunsDayStateEnum.Missing,
   RunsDayStateEnum.RowsWaiting,
   RunsDayStateEnum.Running,
+  RunsDayStateEnum.Queued,
   RunsDayStateEnum.NotOut,
   RunsDayStateEnum.Done,
 ];

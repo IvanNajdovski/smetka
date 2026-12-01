@@ -1,6 +1,8 @@
 import { IngestProbeEnum, IngestStageStatusEnum } from '@smetka/shared-types';
 import type { IRunsDayChain } from '@smetka/shared-types';
 
+import { INGEST_JOB_LABELS } from '@/components/cards/ingest-run-card/ingest-run-card.constants';
+
 /** YYYY-MM-DD moved by `days` (calendar math in UTC, no time zone drift) */
 export const shiftDay = (day: string, days: number): string => {
   const [y, m, d] = day.split('-').map(Number);
@@ -18,6 +20,11 @@ export const formatClock = (iso: string): string =>
 /** the ingest cell's one line */
 export const ingestSummary = (c: IRunsDayChain): string => {
   const at = c.at ? formatClock(c.at) : undefined;
+  // working on it now (or waiting to): which run, since when
+  if (c.activeRun) {
+    const job = INGEST_JOB_LABELS[c.activeRun.job] ?? c.activeRun.job;
+    return `${job} · ${c.activeRun.status} since ${formatClock(c.activeRun.startedAt)}`;
+  }
   if (c.archiveStatus === null) return 'no ingest';
   if (c.archiveStatus === IngestStageStatusEnum.Skipped) {
     if (c.probe === IngestProbeEnum.NotOut) return `not published yet${at ? ` · polled ${at}` : ''}`;

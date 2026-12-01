@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -33,6 +34,9 @@ const GOLD_DAILY_SOURCE = 'scheduler';
 // data/logs/freshness_trial.md)
 const FRESHNESS_TRIAL_UNTIL = '2026-11-16';
 const TIME_ZONE = 'Europe/Skopje';
+// "Stop ingest": SIGTERM to the script's process group, SIGKILL if it is
+// still there after this long
+const STOP_GRACE_MS = 30_000;
 
 /**
  * Spawns services/ingest's own scripts on a schedule — this is the ONLY
@@ -76,6 +80,12 @@ const TIME_ZONE = 'Europe/Skopje';
  * so a deploy or crash during the 11:00 import or the gold run doesn't cost
  * the day. Both scripts pick up where the killed run stopped.
  *
+ * "Stop ingest" (the admin): the API marks the run 'stopping'; a cron here
+ * kills that run's script (its whole process group: uv, Python and its
+ * workers) within a minute and closes the run as 'stopped', its unfinished
+ * chain steps 'interrupted'. A 'stopping' row this worker isn't running (a
+ * worker that died, the other machine's) is closed the same way.
+ *
  * ALERT_WEBHOOK_URL (optional): where the 22:00 check posts `{ text }` when
  * a chain that published during the last week has no price list today.
  */
@@ -94,6 +104,10 @@ export class IngestSchedulerService implements OnModuleInit {
   private goldRunning = false;
   private manualRunning = false;
   private pricesRunning = false;
+  // ingest run id -> its running script, for Stop ingest
+  private readonly children = new Map<string, ChildProcess>();
+  // runs Stop ingest killed: closed as 'stopped', not 'failed'
+  private readonly stoppedRuns = new Set<string>();
   // the Skopje day the site's prices were last refreshed for (in memory: a
   // restart refreshes once more, which is harmless)
   private pricesDay: string | undefined;
@@ -350,27 +364,32 @@ export class IngestSchedulerService implements OnModuleInit {
           .orderBy(ingestRuns.startedAt)
           .limit(1);
         if (!next) break;
-        // claim it: only the row still queued moves on (one worker anyway)
-        const claimed = await this.db
-          .update(ingestRuns)
-          .set({ status: 'running', startedAt: new Date(), logFile: 'data/logs/manual_ingest.log' })
-          .where(and(eq(ingestRuns.id, next.id), eq(ingestRuns.status, 'queued')))
-          .returning({ id: ingestRuns.id });
-        if (!claimed.length) continue;
         const chainSlugs = (next.chains ?? []).filter((c) => /^[a-z0-9_]+$/.test(c));
-        if (!chainSlugs.length) {
-          await this.closeRun('ingest', next.id, 2);
-          continue;
-        }
-        this.logger.log(`manual ingest: ${chainSlugs.join(', ')}`);
-        await this.inMkQueue(() =>
-          this.runScript('run_daily.py', 'manual_ingest.log', {
+        let ran = false;
+        // it stays 'queued' while an 11:00 run or a poll holds the MK queue,
+        // and is claimed only when its turn comes (Stop ingest may take it
+        // out meanwhile: only the row still queued moves on)
+        await this.inMkQueue(async () => {
+          const claimed = await this.db
+            .update(ingestRuns)
+            .set({ status: 'running', startedAt: new Date(), logFile: 'data/logs/manual_ingest.log' })
+            .where(and(eq(ingestRuns.id, next.id), eq(ingestRuns.status, 'queued')))
+            .returning({ id: ingestRuns.id });
+          if (!claimed.length) return;
+          if (!chainSlugs.length) {
+            await this.closeRun('ingest', next.id, 2);
+            return;
+          }
+          this.logger.log(`manual ingest: ${chainSlugs.join(', ')}`);
+          ran = true;
+          await this.runScript('run_daily.py', 'manual_ingest.log', {
             run: 'ingest',
             job: 'manual',
             args: ['--no-silver', ...chainSlugs],
             runId: next.id,
-          }),
-        );
+          });
+        });
+        if (!ran) continue;
         // the new list on the site now, not at the next refresh
         if (this.pricesDay === this.skopjeNow().day) await this.refreshPrices(`manual ingest of ${chainSlugs.join(', ')}`);
       }
@@ -379,6 +398,63 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.manualRunning = false;
     }
+  }
+
+  // every minute: runs the admin asked to stop (Stop ingest). Ours: kill the
+  // script's process group (closeRun then writes 'stopped'). Not ours (no
+  // live script here): close the row now so the chain can be retried
+  @Cron('* * * * *', { name: 'ingest-stop-requests', timeZone: TIME_ZONE })
+  async handleStopRequests(): Promise<void> {
+    if (!this.enabled) return;
+    try {
+      const rows = await this.db.select({ id: ingestRuns.id }).from(ingestRuns).where(eq(ingestRuns.status, 'stopping'));
+      for (const { id } of rows) {
+        const child = this.children.get(id);
+        if (!child) {
+          await this.db.update(ingestRuns).set({ status: 'stopped', finishedAt: new Date() }).where(eq(ingestRuns.id, id));
+          await this.interruptChainSteps([id]);
+          this.logger.warn(`stop: run ${id} had no script here; closed as stopped`);
+          continue;
+        }
+        if (this.stoppedRuns.has(id)) continue;
+        this.stoppedRuns.add(id);
+        this.logger.warn(`stop: killing run ${id} (pid ${child.pid})`);
+        this.killGroup(child, 'SIGTERM');
+        setTimeout(() => {
+          if (this.children.get(id) === child) this.killGroup(child, 'SIGKILL');
+        }, STOP_GRACE_MS).unref();
+      }
+    } catch (err) {
+      this.logger.warn(`stop requests check failed: ${(err as Error).message}`);
+    }
+  }
+
+  // the script runs in its own process group (spawn detached): a negative
+  // pid signals uv, Python and whatever Python started
+  private killGroup(child: ChildProcess, signal: NodeJS.Signals): void {
+    if (!child.pid) return;
+    try {
+      process.kill(-child.pid, signal);
+    } catch {
+      try {
+        child.kill(signal);
+      } catch {
+        // already gone
+      }
+    }
+  }
+
+  // a run's chain steps that never finished
+  private async interruptChainSteps(ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    await this.db
+      .update(ingestRunChains)
+      .set({ archiveStatus: 'interrupted' })
+      .where(and(inArray(ingestRunChains.ingestRunId, ids), inArray(ingestRunChains.archiveStatus, ['running', 'pending'])));
+    await this.db
+      .update(ingestRunChains)
+      .set({ parseStatus: 'interrupted' })
+      .where(and(inArray(ingestRunChains.ingestRunId, ids), inArray(ingestRunChains.parseStatus, ['running', 'pending'])));
   }
 
   // a daily job whose time has passed today and that has no finished or
@@ -486,16 +562,16 @@ export class IngestSchedulerService implements OnModuleInit {
         .set(done)
         .where(and(eq(ingestRuns.status, 'running'), isNull(ingestRuns.finishedAt)))
         .returning({ id: ingestRuns.id });
+      // asked to stop before the restart: stopped
+      const stopped = await this.db
+        .update(ingestRuns)
+        .set({ status: 'stopped', finishedAt: new Date() })
+        .where(eq(ingestRuns.status, 'stopping'))
+        .returning({ id: ingestRuns.id });
+      await this.interruptChainSteps(stopped.map((r) => r.id));
       if (stale.length) {
         const ids = stale.map((r) => r.id);
-        await this.db
-          .update(ingestRunChains)
-          .set({ archiveStatus: 'interrupted' })
-          .where(and(inArray(ingestRunChains.ingestRunId, ids), eq(ingestRunChains.archiveStatus, 'running')));
-        await this.db
-          .update(ingestRunChains)
-          .set({ parseStatus: 'interrupted' })
-          .where(and(inArray(ingestRunChains.ingestRunId, ids), inArray(ingestRunChains.parseStatus, ['running', 'pending'])));
+        await this.interruptChainSteps(ids);
         await this.db
           .update(silverRuns)
           .set(done)
@@ -525,10 +601,12 @@ export class IngestSchedulerService implements OnModuleInit {
   }
 
   private async closeRun(kind: TRunKind, id: string, code: number | null): Promise<void> {
-    const done = { finishedAt: new Date(), status: code === 0 ? 'ok' : 'failed', exitCode: code };
+    const stopped = kind === 'ingest' && this.stoppedRuns.delete(id);
+    const done = { finishedAt: new Date(), status: stopped ? 'stopped' : code === 0 ? 'ok' : 'failed', exitCode: code };
     try {
       if (kind === 'ingest') {
         await this.db.update(ingestRuns).set(done).where(eq(ingestRuns.id, id));
+        if (stopped) await this.interruptChainSteps([id]);
       } else {
         await this.db.update(goldRuns).set(done).where(eq(goldRuns.id, id));
       }
@@ -586,6 +664,8 @@ export class IngestSchedulerService implements OnModuleInit {
       const [cmd, args] = opts.bash ? ['bash', [script, ...extra]] : [uvBin, ['run', script, ...extra]];
       const child = spawn(cmd, args, {
         cwd: ingestDir,
+        // its own process group, so Stop ingest can end Python's workers too
+        detached: opts.run === 'ingest',
         env: {
           ...process.env,
           SMETKA_ACTOR: 'ingest-scheduler',
@@ -595,9 +675,11 @@ export class IngestSchedulerService implements OnModuleInit {
           ...(runId ? { [opts.run === 'gold' ? 'SMETKA_GOLD_RUN_ID' : 'SMETKA_INGEST_RUN_ID']: runId } : {}),
         },
       });
+      if (runId && opts.run === 'ingest') this.children.set(runId, child);
       child.stdout.pipe(out, { end: false });
       child.stderr.pipe(out, { end: false });
       child.on('close', (code) => {
+        if (runId) this.children.delete(runId);
         exitCode = code;
         out.end();
         if (code === 0) {
@@ -610,6 +692,7 @@ export class IngestSchedulerService implements OnModuleInit {
         resolvePromise();
       });
       child.on('error', (err) => {
+        if (runId) this.children.delete(runId);
         out.end();
         this.logger.error(`${script} failed to start: ${err.message}`);
         resolvePromise();
