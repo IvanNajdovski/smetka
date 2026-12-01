@@ -7,4 +7,6 @@ export interface IShopProductPickerProps {
   onToggle: (goldProductId: string) => void;
   /** tick (`select`) or untick every product of a department */
   onToggleGroup: (goldProductIds: string[], select: boolean) => void;
+  /** a department's +: Add new with that department picked */
+  onAddInDepartment: (departmentId: string) => void;
 }

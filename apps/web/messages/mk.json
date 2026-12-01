@@ -774,7 +774,8 @@
     "loadMore": "Вчитај повеќе",
     "sortLabel": "Подреди по цена",
     "sortCheapest": "Најевтини прво",
-    "sortExpensive": "Најскапи прво"
+    "sortExpensive": "Најскапи прво",
+    "addInDepartment": "Додај производи во {department}"
   },
   "Auth": {
     "tabsLabel": "Најава или регистрација",

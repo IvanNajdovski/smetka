@@ -774,7 +774,8 @@
     "loadMore": "Load more",
     "sortLabel": "Sort by price",
     "sortCheapest": "Cheapest first",
-    "sortExpensive": "Most expensive first"
+    "sortExpensive": "Most expensive first",
+    "addInDepartment": "Add products in {department}"
   },
   "Auth": {
     "tabsLabel": "Log in or sign up",

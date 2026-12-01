@@ -26,13 +26,13 @@ const FIELD =
 // Shop now's "Add new": the catalog searched by name, narrowed by
 // department, category and brand; the heart saves a product, and saved
 // products join the "Select products" list ticked
-export const ShopProductSearch = ({ onDone }: IShopProductSearchProps) => {
+export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductSearchProps) => {
   const t = useTranslations('ShopPlan');
   const locale = useLocale();
   const localName = useLocalName();
 
   const [query, setQuery] = useState('');
-  const [departmentId, setDepartmentId] = useState<string>();
+  const [departmentId, setDepartmentId] = useState<string | undefined>(initialDepartmentId);
   const [categoryId, setCategoryId] = useState<string>();
   const [brand, setBrand] = useState<ILandingBrandRef | null>(null);
   const [brandQuery, setBrandQuery] = useState('');

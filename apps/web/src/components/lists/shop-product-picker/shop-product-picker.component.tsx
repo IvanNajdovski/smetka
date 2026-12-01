@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { PhotoIcon } from '@heroicons/react/24/outline';
+import { PlusIcon } from '@heroicons/react/20/solid';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
@@ -11,7 +12,7 @@ import type { IShopProductPickerProps } from './shop-product-picker.types';
 // Shop now's first step: the saved products by department, each with a
 // checkbox, photo and name; a department's own checkbox ticks or unticks
 // all of it. Products without a category come last, under "Other".
-export const ShopProductPicker = ({ products, excluded, onToggle, onToggleGroup }: IShopProductPickerProps) => {
+export const ShopProductPicker = ({ products, excluded, onToggle, onToggleGroup, onAddInDepartment }: IShopProductPickerProps) => {
   const t = useTranslations('ShopPlan');
   const locale = useLocale();
   const localName = useLocalName();
@@ -37,23 +38,36 @@ export const ShopProductPicker = ({ products, excluded, onToggle, onToggleGroup 
         const ticked = ids.filter((id) => !excluded.includes(id)).length;
         return (
           <section key={key} aria-labelledby={`shop-dept-${key}`}>
-            <label className="flex cursor-pointer items-center gap-3 border-b border-line pb-2">
-              <input
-                type="checkbox"
-                checked={ticked === ids.length}
-                ref={(el) => {
-                  if (el) el.indeterminate = ticked > 0 && ticked < ids.length;
-                }}
-                onChange={() => onToggleGroup(ids, ticked < ids.length)}
-                className="size-4 accent-teal"
-              />
-              <span id={`shop-dept-${key}`} className="flex-1 text-sm font-semibold text-foreground">
-                {group.label}
-              </span>
-              <span className="text-xs tabular-nums text-slate">
-                {ticked} / {ids.length}
-              </span>
-            </label>
+            <div className="flex items-center gap-2 border-b border-line pb-2">
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={ticked === ids.length}
+                  ref={(el) => {
+                    if (el) el.indeterminate = ticked > 0 && ticked < ids.length;
+                  }}
+                  onChange={() => onToggleGroup(ids, ticked < ids.length)}
+                  className="size-4 accent-teal"
+                />
+                <span id={`shop-dept-${key}`} className="flex-1 text-sm font-semibold text-foreground">
+                  {group.label}
+                </span>
+                <span className="text-xs tabular-nums text-slate">
+                  {ticked} / {ids.length}
+                </span>
+              </label>
+              {key !== 'other' ? (
+                <button
+                  type="button"
+                  onClick={() => onAddInDepartment(key)}
+                  aria-label={t('addInDepartment', { department: group.label })}
+                  title={t('addInDepartment', { department: group.label })}
+                  className="flex size-7 shrink-0 items-center justify-center rounded-control border border-teal text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+                >
+                  <PlusIcon aria-hidden className="size-4" />
+                </button>
+              ) : null}
+            </div>
             <ul className="mt-1 flex flex-col">
               {[...group.items]
                 .sort((a, b) => localName({ mk: a.name, en: a.nameEn }).localeCompare(localName({ mk: b.name, en: b.nameEn }), locale))
