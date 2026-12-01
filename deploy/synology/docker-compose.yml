@@ -116,16 +116,14 @@ services:
     container_name: smetka-worker
     restart: unless-stopped
     stop_grace_period: 2m
-    # at most 2 of the NAS's 4 cores, and last in line for them: a heavy parse
-    # (dm's OCR, a re-parse) once took all four for hours and the site, API,
-    # Postgres and the tunnel starved (502/530 on 2026-12-01). Every script
-    # the worker spawns runs inside this limit.
-    cpus: 2
-    cpu_shares: 256
     depends_on:
       postgres:
         condition: service_healthy
-    command: ["node", "dist/worker"]
+    # lowest CPU priority (nice 15, inherited by every script it spawns): a
+    # heavy parse once took all four cores for hours and the site, API,
+    # Postgres and the tunnel starved (502/530 on 2026-12-01). Not `cpus` /
+    # `cpu_shares`: Synology's kernel has no CFS quota and Docker refuses them.
+    command: ["nice", "-n", "15", "node", "dist/worker"]
     environment:
       DATABASE_URL: *db-url
       SMETKA_DB_DIRECT: "1"
