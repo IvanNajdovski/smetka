@@ -17,6 +17,8 @@ Run:
 
 import httpx
 
+import archiver
+
 import db
 from set_store_towns import fill_store_towns
 from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
@@ -145,7 +147,12 @@ def run(chains: list[str] | None = None) -> None:
                     continue
                 chain_id = upsert_chain(conn, slug, name)
                 try:
-                    stores = list_stores(client)
+                    verify = archiver.tls_verify(slug)
+                    if verify is True:
+                        stores = list_stores(client)
+                    else:  # archiver.EXPIRED_CERT_CHAINS: its own client
+                        with httpx.Client(headers={"User-Agent": UA}, timeout=180, verify=verify) as own:
+                            stores = list_stores(own)
                 except Exception as e:  # noqa: BLE001
                     print(f"{slug}: store list failed, keeping known stores ({type(e).__name__}: {str(e)[:120]})")
                     continue

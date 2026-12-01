@@ -47,7 +47,7 @@ TODAY = date.today()
 
 DELAY = 1.0  # seconds between requests, per chain
 TIMEOUT = 60
-TIMEOUTS = {"tinex": 300}  # ceni.tinex.mk took 55-95 s a page on 2026-11-15 (~2.5 s on 11-30)
+TIMEOUTS = {"tinex": 300, "stokomak": 180, "zito": 180, "viola": 180}  # proverkanaceni.mk slow since its cert lapsed (2026-12-01)
 RETRIES = 3
 # 429/503 ("too many requests", "overloaded"): wait Retry-After or back off
 # 5, 10, 20, 40 s, pausing every worker of the chain meanwhile
