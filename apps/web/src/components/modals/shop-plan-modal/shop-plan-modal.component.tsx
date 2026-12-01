@@ -63,7 +63,8 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
   // the plan for the ticked products, once past the first step
   const planInput: TShopPlanInput | undefined =
     step === 'plan' && baseInput && chosenIds.length > 0
-      ? { ...baseInput, productIds: excluded.length > 0 ? chosenIds : undefined }
+      ? // always the exact product set, so a changed list never reuses an old plan
+        { ...baseInput, productIds: chosenIds }
       : undefined;
   const planQuery = useShopPlanQuery(planInput);
   const result = planInput ? planQuery.data : undefined;
@@ -237,9 +238,6 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
             <XMarkIcon aria-hidden className="size-5" />
           </button>
           <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('title')}</DialogTitle>
-          <p className="mt-1 text-sm text-slate">
-            {t('intro')}
-          </p>
 
           {step === 'add' ? (
             <ShopProductSearch onDone={() => setStep('select')} />

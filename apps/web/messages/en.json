@@ -697,7 +697,6 @@
   },
   "ShopPlan": {
     "title": "Shop now",
-    "intro": "Where your products cost least: one store, or 2–3 when splitting saves. A product only goes to a store whose own price list has it.",
     "close": "Close",
     "locating": "Finding stores near you…",
     "noLocation": "We couldn't get your location. Your town:",

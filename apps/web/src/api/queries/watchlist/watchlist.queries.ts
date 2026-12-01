@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TShopPlanInput, TShopRouteInput } from '@smetka/validation';
 
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -40,6 +40,7 @@ export const useToggleFollowMutation = () => {
       // My products drops an unfollowed one; Shop now's list gains a new one
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-list'] });
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-plan'] });
     },
   });
 };
@@ -58,19 +59,21 @@ export const useFollowManyMutation = () => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-list'] });
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-plan'] });
     },
   });
 };
 
-// "Shop now": the followed products split over 1-3 stores; the previous plan
-// stays on screen while a changed one (fewer products, another town) loads
+// "Shop now": the chosen products split over 1-3 stores; a changed product
+// set or town loads afresh (never an earlier plan on screen)
 export const useShopPlanQuery = (input: TShopPlanInput | undefined) =>
   useQuery({
     queryKey: ['watchlist', 'shop-plan', input],
     queryFn: () => watchlistService.getShopPlan(input as TShopPlanInput),
     enabled: Boolean(input),
-    placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
+    // always fresh: saved products and their names change
+    staleTime: 0,
   });
 
 // Shop now's "Select products": the saved products with their departments
