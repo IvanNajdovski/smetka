@@ -816,5 +816,21 @@
         "text": "See when the products you saved are on offer."
       }
     }
+  },
+  "Account": {
+    "tabsLabel": "Account",
+    "menuFor": "Account menu for {email}",
+    "signedInAs": "Signed in as",
+    "myProducts": "My products",
+    "shopNow": "Shop now",
+    "receipts": "Receipts",
+    "scanReceipt": "Scan receipt",
+    "logOut": "Log out",
+    "myProductsIntro": "Your saved products, with today's price at every chain. Tap the heart on any product to add or remove it.",
+    "myProductsEmpty": "Nothing here yet. Tap the heart on a product to save it.",
+    "lookingForMore": "Looking for more?",
+    "browseAll": "Browse all products",
+    "removed": "Removed from My products.",
+    "undo": "Undo"
   }
 }

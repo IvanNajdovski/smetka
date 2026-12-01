@@ -816,5 +816,21 @@
         "text": "Shihni kur produktet e ruajtura janë në ofertë."
       }
     }
+  },
+  "Account": {
+    "tabsLabel": "Llogaria",
+    "menuFor": "Menyja për {email}",
+    "signedInAs": "Jeni identifikuar si",
+    "myProducts": "Produktet e mia",
+    "shopNow": "Bli tani",
+    "receipts": "Faturat",
+    "scanReceipt": "Skano faturën",
+    "logOut": "Dil",
+    "myProductsIntro": "Produktet tuaja të ruajtura, me çmimin e sotëm në çdo zinxhir. Prekni zemrën te një produkt për ta shtuar ose hequr.",
+    "myProductsEmpty": "Ende asgjë këtu. Prekni zemrën te një produkt për ta ruajtur.",
+    "lookingForMore": "Kërkoni më shumë?",
+    "browseAll": "Shfletoni të gjitha produktet",
+    "removed": "U hoq nga Produktet e mia.",
+    "undo": "Zhbëj"
   }
 }

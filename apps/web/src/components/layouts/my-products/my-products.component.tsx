@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutationState } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { useToggleFollowMutation, WATCHLIST_TOGGLE_KEY } from '@/api/queries/watchlist/watchlist.queries';
@@ -17,6 +18,7 @@ import type { TToggleFollowVariables } from './my-products.types';
 // on a card), each with today's price at every chain, searchable. The heart
 // unfollows, and "Undo" follows it again for a few seconds.
 export const MyProducts = () => {
+  const t = useTranslations('Account');
   const lastToggle = useMutationState<TToggleFollowVariables | undefined>({
     filters: { mutationKey: WATCHLIST_TOGGLE_KEY, status: 'success' },
     select: (mutation) => mutation.state.variables as TToggleFollowVariables | undefined,
@@ -35,19 +37,19 @@ export const MyProducts = () => {
 
   return (
     <AccountShell
-      title="My products"
-      description="What you follow, with today's price at every chain. Tap the heart on any product to add or remove it."
+      title={t('myProducts')}
+      description={t('myProductsIntro')}
       actions={<ShopNowButton />}
     >
       <CompareProductList
         followed
-        label="My products"
-        emptyText="Nothing here yet. Tap the heart on a product to follow it."
+        label={t('myProducts')}
+        emptyText={t('myProductsEmpty')}
       />
       <p className="mt-6 text-sm text-slate">
-        Looking for more?{' '}
+        {t('lookingForMore')}{' '}
         <Link href="/products" className="font-medium text-teal hover:underline">
-          Browse all products
+          {t('browseAll')}
         </Link>
       </p>
       {undo ? (
@@ -55,7 +57,7 @@ export const MyProducts = () => {
           role="status"
           className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-card bg-ink px-4 py-3 text-sm text-paper shadow-xl sm:inset-x-auto sm:right-6 sm:bottom-6"
         >
-          <span>Removed from My products.</span>
+          <span>{t('removed')}</span>
           <button
             type="button"
             onClick={() => {
@@ -64,7 +66,7 @@ export const MyProducts = () => {
             }}
             className="rounded-control px-2 py-1 font-semibold text-paper underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
-            Undo
+            {t('undo')}
           </button>
         </div>
       ) : null}

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
+import { useTranslations } from 'next-intl';
 
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -14,6 +15,7 @@ import type { IAccountShellProps } from './account-shell.types';
 // them, the title, and the guard: logged out goes to the login page, and
 // nothing renders until the session is known
 export const AccountShell = ({ title, description, actions, back, children }: IAccountShellProps) => {
+  const t = useTranslations('Account');
   const router = useRouter();
   const pathname = usePathname();
   const { isHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
@@ -26,7 +28,7 @@ export const AccountShell = ({ title, description, actions, back, children }: IA
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <nav aria-label="Account" className="flex gap-1 border-b border-line">
+      <nav aria-label={t('tabsLabel')} className="flex gap-1 border-b border-line">
         {ACCOUNT_TABS.map((tab) => {
           const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
@@ -38,7 +40,7 @@ export const AccountShell = ({ title, description, actions, back, children }: IA
                 isCurrent ? 'border-teal text-foreground' : 'border-transparent text-slate hover:text-foreground'
               }`}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </Link>
           );
         })}

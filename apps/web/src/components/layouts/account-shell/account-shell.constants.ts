@@ -1,7 +1,10 @@
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
-// the tabs between the account pages; Receipts only while receipts are on
-export const ACCOUNT_TABS = [
-  { href: '/my-products', label: 'My products' },
-  ...(RECEIPTS_ENABLED ? [{ href: '/receipts', label: 'Receipts' }] : []),
-] as const;
+import type { IAccountTab } from './account-shell.types';
+
+// the tabs between the account pages (labels: Account namespace); Receipts
+// only while receipts are on
+export const ACCOUNT_TABS: IAccountTab[] = [
+  { href: '/my-products', labelKey: 'myProducts' },
+  ...(RECEIPTS_ENABLED ? [{ href: '/receipts', labelKey: 'receipts' } as const] : []),
+];

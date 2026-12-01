@@ -9,3 +9,9 @@ export interface IAccountShellProps {
   back?: { href: string; label: string };
   children: ReactNode;
 }
+
+export interface IAccountTab {
+  href: '/my-products' | '/receipts';
+  /** the label's key in the Account namespace */
+  labelKey: 'myProducts' | 'receipts';
+}
