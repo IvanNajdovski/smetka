@@ -3,6 +3,7 @@
 import { Link } from '@/i18n/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
 import { ArrowRightStartOnRectangleIcon, CameraIcon, DocumentTextIcon, HeartIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
+import { useTranslations } from 'next-intl';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { useModal } from '@/context/modal/useModal.hook';
@@ -20,11 +21,12 @@ const ITEM_CLASS =
 // and Log out (the admin tools are their own app, apps/admin). Headless UI
 // handles focus, arrow keys and Escape.
 export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
+  const t = useTranslations('Account');
   const { openModal } = useModal();
   return (
   <Menu>
     <MenuButton
-      aria-label={`Account menu for ${email}`}
+      aria-label={t('menuFor', { email })}
       className="flex size-9 items-center justify-center rounded-full bg-teal text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
     >
       {avatarInitial(email)}
@@ -35,7 +37,7 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
       className="z-50 w-64 origin-top-right rounded-card border border-line bg-surface p-1.5 shadow-xl shadow-ink/10 [--anchor-gap:8px] focus:outline-none data-closed:scale-95 data-closed:opacity-0 transition duration-100 ease-out"
     >
       <div className="px-3 pt-2 pb-2.5">
-        <p className="text-xs text-slate">Signed in as</p>
+        <p className="text-xs text-slate">{t('signedInAs')}</p>
         <p className="truncate text-sm font-medium text-foreground" title={email}>
           {email}
         </p>
@@ -44,13 +46,13 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
       <MenuItem>
         <Link href="/my-products" className={ITEM_CLASS}>
           <HeartIcon aria-hidden className="size-4 text-slate" />
-          My products
+          {t('myProducts')}
         </Link>
       </MenuItem>
       <MenuItem>
         <button type="button" onClick={() => openModal(ModalTypeEnum.ShopPlan, {})} className={ITEM_CLASS}>
           <ShoppingCartIcon aria-hidden className="size-4 text-slate" />
-          Shop now
+          {t('shopNow')}
         </button>
       </MenuItem>
       {RECEIPTS_ENABLED ? (
@@ -58,13 +60,13 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
       <MenuItem>
         <Link href="/receipts" className={ITEM_CLASS}>
           <DocumentTextIcon aria-hidden className="size-4 text-slate" />
-          Receipts
+          {t('receipts')}
         </Link>
       </MenuItem>
       <MenuItem>
         <button type="button" onClick={() => openModal(ModalTypeEnum.ReceiptScan, {})} className={ITEM_CLASS}>
           <CameraIcon aria-hidden className="size-4 text-slate" />
-          Scan receipt
+          {t('scanReceipt')}
         </button>
       </MenuItem>
         </>
@@ -73,7 +75,7 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
       <MenuItem>
         <button type="button" onClick={onLogout} className={ITEM_CLASS}>
           <ArrowRightStartOnRectangleIcon aria-hidden className="size-4 text-slate" />
-          Log out
+          {t('logOut')}
         </button>
       </MenuItem>
     </MenuItems>
