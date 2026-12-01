@@ -14,11 +14,15 @@ until someone re-ran it. It costs a couple of seconds.
 
 Chains with a freshness probe are left to poll_daily.py (every 30 min,
 as soon as their list is out); this covers the rest. `--all` takes every
-chain (a manual catch-up run).
+chain (a manual catch-up run). `--missing-only` drops the chains that
+already have a parsed list today (the scheduler's catch-up after a restart:
+re-parsing a day that exists takes the slow rebuild path, and re-parsing
+Zegin, Kipper and dm that way kept the NAS's 4 cores busy for hours on
+2026-12-01, taking the site down).
 
 This is what the scheduler calls (services/api's IngestSchedulerModule,
 11:00 daily), not archiver.py alone:
-    uv run run_daily.py [--all] [--no-silver]
+    uv run run_daily.py [--all] [--no-silver] [--missing-only]
 """
 
 import queue
@@ -28,6 +32,7 @@ import traceback
 
 import archiver
 import chain_pipeline
+import db
 import freshness
 import parse
 import seed_stores
@@ -85,6 +90,24 @@ def run(chains: list[str] | None, silver: bool = True) -> None:
         raise SystemExit("; ".join(failures))
 
 
+def parsed_today(day) -> set[str]:
+    """Chains with at least one store's list for `day` in store_days."""
+    with db.connect() as conn:
+        rows = conn.execute(
+            """select distinct c.slug from store_days sd
+               join stores s on s.store_no = sd.store_no join chains c on c.id = s.chain_id
+               where sd.day = %s""",
+            (day,),
+        ).fetchall()
+    return {r[0] for r in rows}
+
+
+def missing_only(chains: list[str], day) -> list[str]:
+    """`chains` without a parsed list for `day`."""
+    have = parsed_today(day)
+    return [c for c in chains if c not in have]
+
+
 if __name__ == "__main__":
     # `run_daily.py tinex zito`: only those chains (the admin's "Ingest now",
     # probed chains included); `--all`: every chain; neither: the chains
@@ -93,5 +116,15 @@ if __name__ == "__main__":
     unknown = [c for c in named if c not in archiver.CHAINS]
     if unknown:
         raise SystemExit(f"unknown chain(s): {', '.join(unknown)}")
-    run(named or (None if "--all" in sys.argv else [c for c in archiver.CHAINS if c not in freshness.PROBES]),
-        silver="--no-silver" not in sys.argv)
+    chains = named or (list(archiver.CHAINS) if "--all" in sys.argv else [c for c in archiver.CHAINS if c not in freshness.PROBES])
+    if "--missing-only" in sys.argv:
+        skipped = set(chains)
+        chains = missing_only(chains, archiver.TODAY)
+        skipped -= set(chains)
+        if skipped:
+            print(f"already parsed today, skipped: {', '.join(sorted(skipped))}")
+        if not chains:
+            # archiver.run(None or []) would take every chain
+            print("nothing missing today")
+            raise SystemExit(0)
+    run(chains, silver="--no-silver" not in sys.argv)

@@ -55,6 +55,9 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   before: `new_listings.py <day>` (silver), then every gold pass, then
   `chain_stats.py --day <day>` again. `run_daily.py <chain> [<chain>…]`
   ingests just those chains (probed ones too): the admin's "Ingest now".
+  The scheduler's catch-up after a restart passes `--missing-only`: only
+  chains with no `store_days` for today (re-parsing an existing day is the
+  slow rebuild path; a full catch-up kept the NAS's CPU full for hours).
 - **One gold writer**: per-chain syncs and `run_gold_daily.sh` share
   `data/logs/gold.lock`. The gold job waits for it; a per-chain sync never
   does (a poll mustn't sit behind a 1.5-6 h gold run) and skips, leaving
