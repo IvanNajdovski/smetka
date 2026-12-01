@@ -116,6 +116,12 @@ services:
     container_name: smetka-worker
     restart: unless-stopped
     stop_grace_period: 2m
+    # at most 2 of the NAS's 4 cores, and last in line for them: a heavy parse
+    # (dm's OCR, a re-parse) once took all four for hours and the site, API,
+    # Postgres and the tunnel starved (502/530 on 2026-12-01). Every script
+    # the worker spawns runs inside this limit.
+    cpus: 2
+    cpu_shares: 256
     depends_on:
       postgres:
         condition: service_healthy

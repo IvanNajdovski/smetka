@@ -148,7 +148,7 @@ export class IngestSchedulerService implements OnModuleInit {
   // for the chains that print no update time (run_daily.py skips the ones
   // poll_daily.py covers). archive -> reseed stores -> parse -> new listings.
   @Cron('0 11 * * *', { name: 'ingest-run-daily', timeZone: TIME_ZONE })
-  async runDaily(): Promise<void> {
+  async runDaily(catchUp = false): Promise<void> {
     if (!this.enabled) return;
     if (this.dailyRunning) {
       this.logger.warn('run_daily.py already queued or running — skipping this trigger');
@@ -157,7 +157,13 @@ export class IngestSchedulerService implements OnModuleInit {
     this.dailyRunning = true;
     try {
       await this.inMkQueue(() =>
-        this.runScript('run_daily.py', 'run_daily.log', { run: 'ingest', job: 'run_daily', args: ['--no-silver'] }),
+        this.runScript('run_daily.py', 'run_daily.log', {
+          run: 'ingest',
+          job: 'run_daily',
+          // a catch-up leaves chains already parsed today alone: re-parsing
+          // them is the slow rebuild path and kept the NAS's CPU full for hours
+          args: catchUp ? ['--no-silver', '--missing-only'] : ['--no-silver'],
+        }),
       );
     } finally {
       this.dailyRunning = false;
@@ -465,8 +471,8 @@ export class IngestSchedulerService implements OnModuleInit {
       const now = this.skopjeNow();
       if (now.minutes >= 11 * 60 && (await this.needsRun('ingest', 'run_daily', now.dayStart))) {
         // gold follows when it ends
-        this.logger.warn('catch-up: no finished run_daily today — starting run_daily.py');
-        void this.runDaily();
+        this.logger.warn('catch-up: no finished run_daily today — starting run_daily.py for the chains missing today');
+        void this.runDaily(true);
       } else if (
         now.minutes >= NIGHT_GOLD_MINUTES &&
         now.minutes < NIGHT_GOLD_LATEST_MINUTES &&
