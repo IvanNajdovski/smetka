@@ -47,3 +47,12 @@ export interface IChainIngestRequest {
   status: 'queued';
   queuedAt: string;
 }
+
+/** POST /admin/chains/:id/ingest/stop: the runs asked to stop */
+export interface IChainIngestStop {
+  chain: string;
+  /** queued runs, stopped at once */
+  stopped: number;
+  /** running runs, which the worker stops within a minute */
+  stopping: number;
+}

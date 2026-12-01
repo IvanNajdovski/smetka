@@ -130,6 +130,7 @@ export const listChains = () => apiClient.listChains();
 export const updateChain = (chainId: string, body: TUpdateChainInput) => apiClient.updateChain(chainId, body);
 
 export const queueChainIngest = (chainId: string) => apiClient.queueChainIngest(chainId);
+export const stopChainIngest = (chainId: string) => apiClient.stopChainIngest(chainId);
 
 export const uploadChainLogo = (chainId: string, file: File) => apiClient.uploadChainLogo(chainId, file);
 

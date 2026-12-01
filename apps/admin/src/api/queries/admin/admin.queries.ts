@@ -313,10 +313,23 @@ export const useChainsQuery = () =>
   });
 
 // "Ingest now": the worker runs it within a minute; the Runs page shows it
-export const useQueueChainIngestMutation = () =>
-  useMutation({
+// both refresh the runs (the Chains cards read today's board) right away
+export const useQueueChainIngestMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: (chainId: string) => adminService.queueChainIngest(chainId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: PIPELINE_RUNS_QUERY_KEY }),
   });
+};
+
+// "Stop ingest": a queued run stops at once, a running one within a minute
+export const useStopChainIngestMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (chainId: string) => adminService.stopChainIngest(chainId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: PIPELINE_RUNS_QUERY_KEY }),
+  });
+};
 
 export const useUpdateChainMutation = () => {
   const queryClient = useQueryClient();

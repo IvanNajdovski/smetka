@@ -11,6 +11,10 @@ export enum PipelineRunStatusEnum {
   Quota = 'quota',
   /** the API restarted while the script ran (it was its child process) */
   Interrupted = 'interrupted',
+  /** ingest only: "Stop ingest" asked; the worker stops it within a minute */
+  Stopping = 'stopping',
+  /** ingest only: stopped from the admin (Stop ingest) */
+  Stopped = 'stopped',
 }
 
 /** Who started a silver or gold run. */
@@ -86,6 +90,8 @@ export interface IIngestRun {
   /** chains archived and parsed (a poll with nothing due has none) */
   ingestedCount: number;
   logFile: string | null;
+  /** a manual ingest's chains (Ingest now); null for the scheduled jobs */
+  requestedChains: string[] | null;
 }
 
 export interface ISilverRun {
@@ -187,8 +193,10 @@ export enum RunsDayStateEnum {
   Done = 'done',
   /** ingested, but some new listings have no silver, or in-scope silver no gold */
   RowsWaiting = 'rows_waiting',
-  /** its import is running or queued */
+  /** its import is running */
   Running = 'running',
+  /** an Ingest now for it waits for the worker (behind a running import) */
+  Queued = 'queued',
   /** polled, and the chain hasn't published today's list yet */
   NotOut = 'not_out',
   Failed = 'failed',
@@ -219,6 +227,15 @@ export interface IRunsDayChain {
   goldLinked: number;
   /** in-scope silver built that day not in gold yet */
   waitingForGold: number;
+  /** the run working on it or waiting to, now (queued, running or stopping): what Stop ingest stops */
+  activeRun: IRunsDayActiveRun | null;
+}
+
+export interface IRunsDayActiveRun {
+  id: string;
+  job: IngestJobEnum;
+  status: PipelineRunStatusEnum;
+  startedAt: string;
 }
 
 export interface IRunsDay {

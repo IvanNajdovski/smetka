@@ -6,12 +6,14 @@ import Link from 'next/link';
 
 import {
   useQueueChainIngestMutation,
+  useStopChainIngestMutation,
   useUpdateChainMutation,
   useUploadChainLogoMutation,
 } from '@/api/queries/admin/admin.queries';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FilterChip, FormBanner } from '@smetka/ui';
+import { IngestJobEnum, PipelineRunStatusEnum } from '@smetka/shared-types';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -91,6 +93,9 @@ export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
   const updateMutation = useUpdateChainMutation();
   const uploadLogoMutation = useUploadChainLogoMutation();
   const ingestMutation = useQueueChainIngestMutation();
+  const stopMutation = useStopChainIngestMutation();
+  // a run is working on it or waiting to: Stop ingest instead of Ingest now
+  const active = today?.activeRun;
 
   const error = updateMutation.error ?? uploadLogoMutation.error;
   const isDirty = websiteUrl !== (chain.websiteUrl ?? '');
@@ -185,16 +190,31 @@ export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
           checked={chain.enabled}
           onChange={(enabled) => updateMutation.mutate({ chainId: chain.id, body: { enabled } })}
         />
-        {/* download + parse today's lists now (silver and gold follow at night) */}
-        <ActionButton
-          variant="primary"
-          size="sm"
-          onClick={() => ingestMutation.mutate(chain.id)}
-          loading={ingestMutation.isPending}
-          disabled={ingestMutation.isSuccess}
-        >
-          {ingestMutation.isSuccess ? 'Queued' : 'Ingest now'}
-        </ActionButton>
+        {active ? (
+          // a whole 11:00 run or poll stops with it, if that is what is working on it
+          <span
+            title={
+              active.job === IngestJobEnum.Manual
+                ? 'Stop this Ingest now'
+                : 'Stops the whole run working on it; its other chains come with the next poll or an Ingest now'
+            }
+          >
+            <ActionButton
+              variant="reject"
+              size="sm"
+              onClick={() => stopMutation.mutate(chain.id)}
+              loading={stopMutation.isPending}
+              disabled={active.status === PipelineRunStatusEnum.Stopping}
+            >
+              {active.status === PipelineRunStatusEnum.Stopping ? 'Stopping…' : 'Stop ingest'}
+            </ActionButton>
+          </span>
+        ) : (
+          // download + parse today's lists now (silver and gold follow at night)
+          <ActionButton variant="primary" size="sm" onClick={() => ingestMutation.mutate(chain.id)} loading={ingestMutation.isPending}>
+            Ingest now
+          </ActionButton>
+        )}
       </div>
       {today ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate">
@@ -211,14 +231,8 @@ export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
           {today.error ? <div className="w-full break-words text-danger">{today.error}</div> : null}
         </div>
       ) : null}
-      {ingestMutation.isSuccess ? (
-        <p className="text-xs text-slate">
-          Starts within a minute when the worker is on; follow it on{' '}
-          <Link href={`/runs?chain=${chain.slug}`} className="font-medium text-teal hover:underline">
-            Runs
-          </Link>
-          .
-        </p>
+      {stopMutation.error ? (
+        <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(stopMutation.error, 'Could not stop the ingest.')}</FormBanner>
       ) : null}
       {ingestMutation.error ? (
         <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(ingestMutation.error, 'Could not queue the ingest.')}</FormBanner>
