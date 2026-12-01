@@ -84,6 +84,8 @@ The home IP changes, so the site is served through a Cloudflare Tunnel: `cloudfl
 
 Unlike the runner's, the token stays in the project: `cloudflared` reads it on every start. Anyone with it can serve traffic for the tunnel, so keep it only there; if it leaks, refresh it on the tunnel's page and update the project.
 
+`cloudflared` runs with `--protocol http2`: on the default QUIC (UDP) the tunnel lost its connection every few minutes and the site answered 502/530 while the NAS itself was fine. A change to the tunnel's compose file reaches the NAS only when you copy it into the `smetka-tunnel` project and rebuild it; the deploy job doesn't touch it.
+
 To update `cloudflared`, change its image version in `synology/tunnel/docker-compose.yml` and rebuild the `smetka-tunnel` project in Container Manager. Cloudflare supports a release for about a year.
 
 ## Visitor stats (Umami)

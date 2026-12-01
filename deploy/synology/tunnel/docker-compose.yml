@@ -16,7 +16,9 @@ services:
     container_name: smetka-cloudflared
     restart: unless-stopped
     network_mode: host
-    command: tunnel --no-autoupdate run
+    # http2 (TCP), not the default QUIC (UDP): over QUIC the tunnel dropped
+    # every few minutes and smetka.mk answered 502/530 while the NAS was fine
+    command: tunnel --no-autoupdate --protocol http2 run
     environment:
       # the tunnel's token (Cloudflare → Zero Trust → Networks → Tunnels →
       # smetka-nas → the `--token` value); on the NAS, put it in place of this
