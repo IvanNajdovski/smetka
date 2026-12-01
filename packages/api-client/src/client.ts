@@ -22,6 +22,10 @@ import type {
   IMergeCandidateWithMembers,
   IProductAliasWithChain,
   IReceipt,
+  IShopPlanResult,
+  IShopRouteResult,
+  IShopListItem,
+  IShopTown,
   IReceiptPage,
   IReceiptLineSuggestion,
   IReceiptLineWithProduct,
@@ -96,6 +100,8 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
+  TShopPlanInput,
+  TShopRouteInput,
   TUploadReceiptInput,
   TLandingBrandDirectoryQuery,
   TLandingProductRowsQuery,
@@ -321,6 +327,26 @@ export class ApiClient {
     return this.get('/watchlist/ids');
   }
 
+  /** "Shop now": the followed products split over 1, 2 and 3 nearby stores (or a town's) */
+  shopPlan(input: TShopPlanInput): Promise<IShopPlanResult> {
+    return this.post('/watchlist/shop-plan', input);
+  }
+
+  /** towns with stores, most stores first: "Shop now" without a location */
+  /** a car route through the plan's stops, in the best order (none when routing is unavailable) */
+  shopRoute(input: TShopRouteInput): Promise<IShopRouteResult> {
+    return this.post('/watchlist/shop-route', input);
+  }
+
+  /** the saved products with their departments, for Shop now's "Select products" step */
+  shopList(): Promise<IShopListItem[]> {
+    return this.get('/watchlist/shop-list');
+  }
+
+  shopTowns(): Promise<IShopTown[]> {
+    return this.get('/watchlist/shop-towns');
+  }
+
   /** adds a gold product to the user's watchlist (a heart on a product card) */
   followProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
     return this.post(`/watchlist/${goldProductId}`);
@@ -360,11 +386,30 @@ export class ApiClient {
     return this.get(`/receipts/${encodeURIComponent(receiptId)}`);
   }
 
-  /** Listings an unmatched line could be (the register cut its name short), closest price first. */
-  getReceiptLineSuggestions(receiptId: string, lineId: string): Promise<IReceiptLineSuggestion[]> {
+  /** Listings an unmatched line could be (the register cut its name short), closest price first; with `q`, the store's products matching that search. */
+  getReceiptLineSuggestions(receiptId: string, lineId: string, q?: string): Promise<IReceiptLineSuggestion[]> {
+    const search = q?.trim() ? `?${new URLSearchParams({ q: q.trim() }).toString()}` : '';
     return this.get(
-      `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/suggestions`,
+      `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/suggestions${search}`,
     );
+  }
+
+  /** Removes one of the caller's receipts (a wrong scan); its products' stats are rebuilt. */
+  deleteReceipt(receiptId: string): Promise<void> {
+    return this.delete(`/receipts/${encodeURIComponent(receiptId)}`);
+  }
+
+  /** A draft's line matched automatically (the upload's matching, one line at a time, so a client can show progress). */
+  resolveReceiptLine(receiptId: string, lineId: string): Promise<IReceiptLineWithProduct> {
+    return this.post(
+      `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/resolve`,
+      {},
+    );
+  }
+
+  /** Stores a draft: listed, and counted in spending and stats when its lines add up. */
+  saveReceipt(receiptId: string): Promise<IReceipt> {
+    return this.post(`/receipts/${encodeURIComponent(receiptId)}/save`, {});
   }
 
   /** The user's pick from the suggestions: the line gets that product, and the chain's code on the receipt is learned. */

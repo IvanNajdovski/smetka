@@ -6,10 +6,10 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 
 import { PublicModule } from './public.module.js';
 
-// Public API for the website: landing, health and reports only (see
+// Public API for the website: landing, health, reports, log in and saved products (see
 // public.module.ts). Start from services/api with `node dist/public`. No
-// uploads (no multipart); CORS allows POST only for the report routes'
-// sake; /uploads/ is still served for the brand, chain and flyer images
+// uploads (no multipart); CORS allows POST and DELETE for the report,
+// login and saved-product routes; /uploads/ is still served for the brand, chain and flyer images
 // the landing routes point at.
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(PublicModule, new FastifyAdapter());
@@ -17,7 +17,7 @@ async function bootstrap() {
     root: join(process.cwd(), '..', '..', 'data', 'uploads'),
     prefix: '/uploads/',
   });
-  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'OPTIONS'] });
+  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'] });
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();

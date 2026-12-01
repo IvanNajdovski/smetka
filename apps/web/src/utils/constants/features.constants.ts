@@ -1,7 +1,6 @@
-// Accounts (log in, sign up, My products, following) are not in release 1:
-// off unless NEXT_PUBLIC_ACCOUNTS_ENABLED=true (set it in .env.local to work
-// on them). Their pages 404 and the header shows no account links while off.
-// They are English only for now.
+// Accounts (log in, My products, saving products, Shop now): off unless
+// NEXT_PUBLIC_ACCOUNTS_ENABLED=true. Their pages 404 and the header shows no
+// account links while off.
 // Ingredients, allergens, additives, nutrition, NOVA and diet badges (Open
 // Food Facts data in product_data) are not in release 1: the product page
 // hides them while this is false. The API still returns them. Turn on when
@@ -9,3 +8,14 @@
 export const PRODUCT_LABEL_ENABLED = false;
 
 export const ACCOUNTS_ENABLED = process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === 'true';
+
+// Sign up (needs accounts too): off unless NEXT_PUBLIC_SIGNUP_ENABLED=true.
+// While off, /signup 404s, nothing links to it and the header has no Log in
+// button (existing accounts open /login directly); the API refuses
+// registration unless AUTH_SIGNUP_ENABLED=true.
+export const SIGNUP_ENABLED = ACCOUNTS_ENABLED && process.env.NEXT_PUBLIC_SIGNUP_ENABLED === 'true';
+
+// Receipt scanning (Scan receipt, the Receipts pages): off unless
+// NEXT_PUBLIC_RECEIPTS_ENABLED=true; nothing on the site mentions receipts
+// while off. The public API has no receipt routes either way.
+export const RECEIPTS_ENABLED = ACCOUNTS_ENABLED && process.env.NEXT_PUBLIC_RECEIPTS_ENABLED === 'true';

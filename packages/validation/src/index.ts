@@ -8,3 +8,4 @@ export * from './landing';
 export * from './admin-data';
 export * from './pipeline-runs';
 export * from './report';
+export * from './shop-plan';

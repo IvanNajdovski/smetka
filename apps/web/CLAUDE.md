@@ -96,9 +96,58 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   canonical plus hreflang links (mk is `x-default`); the sitemap lists the
   mk URL with its en/sq alternates. Every page's title and description is
   in the page's language.
-- **Accounts flag**: `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` (`.env.local`)
-  turns on login, sign-up, My products and the header's account links;
-  off, `app/[locale]/(account)/layout.tsx` 404s them. They're English only.
+- **Account flags** (`utils/constants/features.constants.ts`, baked at
+  build): `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turns on log in, My products,
+  saving and Shop now (off: `app/[locale]/(account)/layout.tsx` 404s them).
+  `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and the header's Log in /
+  Sign up buttons (off: /signup 404s, existing accounts open /login
+  directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
+  Receipts pages (off: nothing mentions receipts; the public API has no
+  receipt routes anyway). Locally set all three in `.env.local`; production
+  sets only accounts. Account pages are out of robots and analytics
+  (`robots.ts`, `UNTRACKED_PATHS`).
+- **Shop now**: `modals/shop-plan-modal` (`buttons/shop-now-button` on
+  My products, and the user menu). Asks the browser for the location
+  (sent rounded to 3 decimals); refused or unavailable, a town select
+  (`GET /watchlist/shop-towns`, remembered as `smetka.shopTown`). Shows
+  the plan for 1 / 2 / 3 stores as `cards/shop-plan-store-card`s (chain,
+  store, distance or "in <town>, exact spot not on our map yet",
+  Directions only for exact pins, items with prices), what no chosen store
+  has, and "Your products" checkboxes that re-ask with `productIds`.
+  `maps/shop-route-map` draws the plan: the user's rounded start, numbered
+  stops (exact pins only) and the car route from `useShopRouteQuery`
+  (`POST /watchlist/shop-route`, our own OSRM): its road `path`, its stop
+  order and "12 min · 5.8 km by car". With no route (OSRM off or down) it
+  falls back to a dashed straight line in the shortest straight-line order
+  (`routeOrder`). The cards follow the shown order so the numbers match;
+  unpinned stores come last, and a note under the map names them ("Stores 2 and 3 aren't on the map yet"); the drive time then says "to store 1". The map refits on resize (a `ResizeObserver`), since it first measures while the modal is still animating open. "Route in Google Maps" links every stop
+  (pins, or chain + address + town for unpinned ones) with no `origin`, so
+  Google starts from the device and our location never goes in a URL.
+- **Receipt scanning in the browser**: `modals/receipt-scan-modal` (header's
+  `buttons/scan-receipt-button`, the user menu, Receipts) reads the photo
+  on the device with `utils/services/receipt-ocr.services.ts`: `zxing-wasm`
+  finds the fiscal code (raw bytes, base64'd exactly; no code = "retake",
+  nothing sent). **The code is a Data Matrix on most MK receipts, a QR on
+  some**: jsQR-style QR-only readers miss it. Its `.wasm` is served from
+  `public/zxing/` (copied from node_modules by `scripts/copy-zxing-wasm.mjs`
+  on `dev`/`build`, gitignored); bumping `zxing-wasm` means updating
+  `ZXING_WASM_URL`. A small code photographed from afar (~6 px per module)
+  won't read, the modal keeps the photo and asks for a close-up of the
+  code (`ReceiptScanStepEnum.CloseUp`); the text still comes from the first
+  photo. Some printers' codes (Spar, Tinex) don't read in zxing even sharp
+  and close: thermal dots bleed into each other. Before the text is read,
+  `prepareForOcr` keeps only the paper (largest bright, colourless patch;
+  the table or rug around it is painted white, else Tesseract reads it as
+  junk rows), scales it to ~1400 px wide and turns it upright (deskew by
+  row profile). Then `tesseract.js` (`mkd`+`eng`, imported only when a photo is
+  read; models from jsDelivr on first use, cached by the browser) reads
+  the lines, grouped into rows like mobile's (`ocr-rows.helpers`). Only
+  `{ qrPayloadBase64, ocrLines }` goes to `POST /receipts`; the photo never
+  leaves the device. The result lists Matched lines (follow heart, link to
+  the product) and Not matched ones, each opening
+  `lists/receipt-line-suggestions` (pick = `POST .../match`, the line moves
+  over). `tesseract.js` is `false` in `pnpm-workspace.yaml` `allowBuilds`
+  (its postinstall is only a donation message).
 
 ## Structure
 
@@ -108,10 +157,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `Form*` adds label and error; forms only use `Form*`.
 - **Layouts**: `header` (reads `useAuth()`, rendered per page, not in the root
   layout; logged in, `navigation/user-menu`: an avatar with the email's first
-  letter opening a Headless UI `Menu` with the email, My products and Log
-  out), `my-products` (`/my-products`: the followed products
-  on the compare list with `followed`, from `GET /watchlist/products`; logged
-  out goes to `/login`), `auth-shell` (login/sign-up chrome, with `BgGlassmorphism`).
+  letter opening a Headless UI `Menu` with the email, My products, Receipts,
+  Scan receipt and Log out), `account-shell` (every account page: My
+  products / Receipts tabs, title, and the guard: logged out goes to
+  `/login`), `my-products` (`/my-products`: the followed products on the
+  compare list with `followed`, from `GET /watchlist/products`; unfollowing
+  shows an "Undo" toast for 8 s that follows again, found through
+  `useMutationState` on `WATCHLIST_TOGGLE_KEY`), `receipts-page`
+  (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
+  `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
+  a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
 - **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the logo panel with the flyers under it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
@@ -183,8 +238,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Node's Intl data differs from the browser's (`formatDenars()` formats by
   hand for that reason).
 - **Store map**: `maps/store-map` is MapLibre GL **5** (v6 needs its worker
-  files served from `public/`; v5 inlines it) on OpenFreeMap's `liberty`
-  style (no key; light in both themes), loaded with `next/dynamic`,
+  files served from `public/`; v5 inlines it) on OpenFreeMap's `positron`
+  style (`dark` in dark mode, the map rebuilt on a theme change; no key), loaded with `next/dynamic`,
   `ssr: false`. Circle layers on a GeoJSON source coloured from the theme
   tokens at load: filled teal for a street address, hollow for an
   approximate one; clusters above 40 pins. Keep the OSM attribution.

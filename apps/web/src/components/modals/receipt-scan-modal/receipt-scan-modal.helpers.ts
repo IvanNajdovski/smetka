@@ -1,0 +1,35 @@
+import { ReceiptScanStepEnum } from './receipt-scan-modal.types';
+import type { TReceiptScanAction, TReceiptScanState } from './receipt-scan-modal.types';
+import { ReceiptOcrStageEnum } from '@/utils/services/receipt-ocr.services';
+
+/**
+ * pick -> reading -> uploading -> matching -> result; any failure goes back to pick with
+ * the reason. When the receipt photo's code doesn't read: close-up (the
+ * photo kept) -> reading -> ...
+ */
+export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptScanAction): TReceiptScanState => {
+  switch (action.type) {
+    case 'start':
+      return { step: ReceiptScanStepEnum.Reading, stage: ReceiptOcrStageEnum.Qr, share: 0 };
+    case 'progress':
+      return state.step === ReceiptScanStepEnum.Reading ? { ...state, stage: action.stage, share: action.share } : state;
+    case 'needCloseUp':
+      return { step: ReceiptScanStepEnum.CloseUp, receiptPhoto: action.receiptPhoto, error: action.error };
+    case 'read':
+      return { step: ReceiptScanStepEnum.Uploading };
+    case 'matching':
+      return {
+        step: ReceiptScanStepEnum.Matching,
+        receipt: action.receipt,
+        done: action.done,
+        total: action.total,
+        current: action.current,
+      };
+    case 'uploaded':
+      return { step: ReceiptScanStepEnum.Result, receipt: action.receipt };
+    case 'failed':
+      return { step: ReceiptScanStepEnum.Pick, error: action.error };
+    case 'reset':
+      return { step: ReceiptScanStepEnum.Pick };
+  }
+};

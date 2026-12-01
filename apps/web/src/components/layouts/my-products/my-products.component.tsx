@@ -1,49 +1,73 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useMutationState } from '@tanstack/react-query';
+
 import { Link } from '@/i18n/navigation';
-import { useRouter } from '@/i18n/navigation';
-import { ArrowLeftIcon } from '@heroicons/react/20/solid';
+import { useToggleFollowMutation, WATCHLIST_TOGGLE_KEY } from '@/api/queries/watchlist/watchlist.queries';
 
-import { useAuth } from '@/context/auth/useAuth.hook';
-
-import { Skeleton } from '@smetka/ui';
+import { ShopNowButton } from '@/components/buttons/shop-now-button/shop-now-button.component';
+import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 
-// "My products" (the header's account menu): the products the user follows
-// (the heart on a card), each with today's price at every chain; the heart
-// unfollows. Logged out goes to the login page.
-export const MyProducts = () => {
-  const router = useRouter();
-  const { isHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
+import { UNDO_SHOWN_MS } from './my-products.constants';
+import type { TToggleFollowVariables } from './my-products.types';
 
-  const isResolvingAuth = !isHydrated || (Boolean(accessToken) && isUserLoading);
+// "My products" (the account menu): the products the user follows (the heart
+// on a card), each with today's price at every chain, searchable. The heart
+// unfollows, and "Undo" follows it again for a few seconds.
+export const MyProducts = () => {
+  const lastToggle = useMutationState<TToggleFollowVariables | undefined>({
+    filters: { mutationKey: WATCHLIST_TOGGLE_KEY, status: 'success' },
+    select: (mutation) => mutation.state.variables as TToggleFollowVariables | undefined,
+  }).at(-1);
+  const { mutate } = useToggleFollowMutation();
+
+  const [dismissed, setDismissed] = useState<TToggleFollowVariables | undefined>(undefined);
+
+  const undo = lastToggle && !lastToggle.follow && lastToggle !== dismissed ? lastToggle : undefined;
 
   useEffect(() => {
-    if (!isResolvingAuth && !isAuthenticated) router.push('/login');
-  }, [isResolvingAuth, isAuthenticated, router]);
+    if (!undo) return;
+    const timer = window.setTimeout(() => setDismissed(undo), UNDO_SHOWN_MS);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
-        <ArrowLeftIcon aria-hidden className="size-4" />
-        Home
-      </Link>
-      <div className="mt-4 mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">My products</h1>
-        <p className="mt-1 text-sm text-slate">
-          What you follow, with today&apos;s price at every chain. Tap the heart on any product to add or remove it.
-        </p>
-      </div>
-      {isResolvingAuth || !isAuthenticated ? (
-        <Skeleton className="h-96 rounded-card" />
-      ) : (
-        <CompareProductList
-          followed
-          label="My products"
-          emptyText="Nothing here yet. Tap the heart on a product to follow it."
-        />
-      )}
-    </section>
+    <AccountShell
+      title="My products"
+      description="What you follow, with today's price at every chain. Tap the heart on any product to add or remove it."
+      actions={<ShopNowButton />}
+    >
+      <CompareProductList
+        followed
+        label="My products"
+        emptyText="Nothing here yet. Tap the heart on a product to follow it."
+      />
+      <p className="mt-6 text-sm text-slate">
+        Looking for more?{' '}
+        <Link href="/products" className="font-medium text-teal hover:underline">
+          Browse all products
+        </Link>
+      </p>
+      {undo ? (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-card bg-ink px-4 py-3 text-sm text-paper shadow-xl sm:inset-x-auto sm:right-6 sm:bottom-6"
+        >
+          <span>Removed from My products.</span>
+          <button
+            type="button"
+            onClick={() => {
+              setDismissed(undo);
+              mutate({ goldProductId: undo.goldProductId, follow: true });
+            }}
+            className="rounded-control px-2 py-1 font-semibold text-paper underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            Undo
+          </button>
+        </div>
+      ) : null}
+    </AccountShell>
   );
 };

@@ -42,6 +42,7 @@ Repo → Settings → Environments → `nas` (created by the first run, or add i
 - `INGEST_SCHEDULER_ENABLED`: leave unset (off) until the data move below is done, then `true`.
 - `CLOUDFLARE_R2_PUBLIC_BASE_URL`: `https://img.smetka.mk`.
 - Optional: `SMETKA_PG_SHARED_BUFFERS` (default `1GB`), `SMETKA_PG_EFFECTIVE_CACHE_SIZE` (`3GB`) and `SMETKA_PG_WORK_MEM` (`32MB`): Postgres memory, sized for a NAS with 4 GB+ RAM; on less, halve the first two. A change restarts Postgres on the next deploy that finds no ingest or gold run going.
+- Accounts: secret `JWT_SECRET` (a long random string, not the local API's) and variable `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turn on log in, saved products and Shop now. Sign-up stays closed (no Sign up or Log in button; open /login directly) unless `NEXT_PUBLIC_SIGNUP_ENABLED` and `AUTH_SIGNUP_ENABLED` are `true`. Receipt scanning is never on the public site (no receipt routes in `dist/public`). The deploy fails while `JWT_SECRET` is missing.
 - Optional: `NEXT_PUBLIC_UMAMI_URL`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (baked into the web image), and `SMETKA_PLATFORMS` (`linux/amd64` once the NAS is known to be Intel/AMD, which halves the build time).
 
 **Secrets:**
@@ -106,6 +107,8 @@ Merge to `master`. The workflow builds both images in a few minutes and the `dep
 - A new migration (`services/api/drizzle/NNNN_*.sql`) is applied by hand to the NAS database (`psql -v ON_ERROR_STOP=1 -f ...` from the PC) before the merge that needs it.
 - `NEXT_PUBLIC_*` values are baked into the web image at build: change the variable, then run the workflow.
 - The sitemap built into the image is empty (no API during the build); it fills on the first revalidation, within an hour of a deploy.
+
+**When accounts launch (car routes for Shop now):** the full API's `POST /watchlist/shop-route` needs OSRM. Copy the `osrm` service from the root `docker-compose.yml` into `synology/docker-compose.yml`, with the volume `"${SMETKA_DATA_DIR}/data/osrm:/data"` and no published port; set `OSRM_URL: "http://osrm:5000"` on the API that serves accounts; and add `osrm` to the deploy job's `services`. It needs about 300 MB of RAM and refreshes its map data on its own every 30 days. Without it, the map draws straight lines.
 
 If the NAS is off when a deploy runs, the job waits in the queue (up to a day) and runs once the runner is back; after that, use **Run workflow**.
 

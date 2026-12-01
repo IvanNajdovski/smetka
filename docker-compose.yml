@@ -12,5 +12,33 @@ services:
     volumes:
       - smetka-postgres-data:/var/lib/postgresql/data
 
+  # car routes for Shop now's map (services/api OSRM_URL=http://localhost:5005).
+  # The first start downloads North Macedonia's OpenStreetMap roads (~30 MB)
+  # and prepares them (about 3 minutes). The router stops itself after 30
+  # days; the restart policy brings it back and that start refreshes the
+  # data (routes fall back to straight lines meanwhile). The NAS runs the
+  # same service (deploy/synology/docker-compose.yml).
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    restart: unless-stopped
+    ports:
+      - '5005:5000'
+    volumes:
+      - ./data/osrm:/data
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        cd /data
+        if [ ! -f mk.osrm.mldgr ] || find mk.osm.pbf -mtime +29 | grep -q .; then
+          wget -q -O mk.osm.pbf.part https://download.geofabrik.de/europe/macedonia-latest.osm.pbf
+          mv mk.osm.pbf.part mk.osm.pbf
+          osrm-extract -p /opt/car.lua mk.osm.pbf
+          osrm-partition mk.osrm
+          osrm-customize mk.osrm
+        fi
+        exec timeout 2592000 osrm-routed --algorithm mld --max-trip-size 6 --max-viaroute-size 6 mk.osrm
+
 volumes:
   smetka-postgres-data:

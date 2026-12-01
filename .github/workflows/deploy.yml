@@ -60,6 +60,8 @@ jobs:
           build-args: |
             NEXT_PUBLIC_UMAMI_URL=${{ vars.NEXT_PUBLIC_UMAMI_URL }}
             NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+            NEXT_PUBLIC_ACCOUNTS_ENABLED=${{ vars.NEXT_PUBLIC_ACCOUNTS_ENABLED }}
+            NEXT_PUBLIC_SIGNUP_ENABLED=${{ vars.NEXT_PUBLIC_SIGNUP_ENABLED }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
           tags: |
@@ -81,6 +83,8 @@ jobs:
       SMETKA_PG_BIND: ${{ vars.SMETKA_PG_BIND }}
       INGEST_SCHEDULER_ENABLED: ${{ vars.INGEST_SCHEDULER_ENABLED }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      AUTH_SIGNUP_ENABLED: ${{ vars.AUTH_SIGNUP_ENABLED }}
       GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GHCR_USER: ${{ github.actor }}
       ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
@@ -128,14 +132,17 @@ jobs:
               -e CLOUDFLARE_R2_ACCOUNT_ID -e CLOUDFLARE_R2_ACCESS_KEY_ID -e CLOUDFLARE_R2_SECRET_ACCESS_KEY \
               -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL -e GHCR_TOKEN -e GHCR_USER \
               -e SMETKA_PG_SHARED_BUFFERS -e SMETKA_PG_EFFECTIVE_CACHE_SIZE -e SMETKA_PG_WORK_MEM \
+              -e JWT_SECRET -e AUTH_SIGNUP_ENABLED \
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
               < deploy/synology/docker-compose.yml
           }
           # Synology's Docker won't create a missing bind-mount folder, so
           # make them first, through the parent folder (/volume1/docker exists)
           docker run --rm -v "$(dirname "$SMETKA_DATA_DIR"):/parent" docker:29-cli \
-            mkdir -p "/parent/$(basename "$SMETKA_DATA_DIR")/postgres" "/parent/$(basename "$SMETKA_DATA_DIR")/data/uploads"
-          services="api web"
+            mkdir -p "/parent/$(basename "$SMETKA_DATA_DIR")/postgres" "/parent/$(basename "$SMETKA_DATA_DIR")/data/uploads" \
+            "/parent/$(basename "$SMETKA_DATA_DIR")/data/osrm"
+          # osrm (Shop now routes) restarts safely any time
+          services="osrm api web"
           up_flags="--remove-orphans"
           if docker ps --format '{{.Names}}' | grep -qx smetka-worker \
              && docker exec smetka-worker pgrep -f "poll_daily|run_daily|run_gold" >/dev/null; then

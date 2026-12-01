@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
-import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
+import { ACCOUNTS_ENABLED, RECEIPTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 
 import { LinkButton } from '@/components/buttons/link-button/link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
@@ -13,6 +13,7 @@ import { AppLogo, Skeleton } from '@smetka/ui';
 import { ChainsMenu } from '@/components/navigation/chains-menu/chains-menu.component';
 import { MobileNav } from '@/components/navigation/mobile-nav/mobile-nav.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
+import { ScanReceiptButton } from '@/components/buttons/scan-receipt-button/scan-receipt-button.component';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
@@ -57,9 +58,12 @@ export const Header = () => {
           <Skeleton className="h-9 w-24" />
         ) : isAuthenticated ? (
           user ? (
-            <UserMenu email={user.email} onLogout={clearAccessToken} />
+            <>
+              {RECEIPTS_ENABLED ? <ScanReceiptButton /> : null}
+              <UserMenu email={user.email} onLogout={clearAccessToken} />
+            </>
           ) : null
-        ) : (
+        ) : !SIGNUP_ENABLED ? null : (
           <>
             <LinkButton href="/login" variant="ghost">
               Log in

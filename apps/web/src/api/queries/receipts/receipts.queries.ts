@@ -1,0 +1,87 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { IReceiptWithLines } from '@smetka/shared-types';
+
+import * as receiptsService from '@/api/services/receipts/receipts.service';
+
+export const RECEIPTS_PAGE_SIZE = 20;
+
+const RECEIPTS_KEY = ['receipts'];
+export const receiptKey = (id: string) => ['receipts', 'one', id];
+
+// the user's receipts, newest first; "Load more" asks for the next page
+export const useReceiptsQuery = (enabled: boolean) =>
+  useInfiniteQuery({
+    queryKey: [...RECEIPTS_KEY, 'list'],
+    queryFn: ({ pageParam }) => receiptsService.listReceipts(pageParam, RECEIPTS_PAGE_SIZE),
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.hasMore ? last.offset + last.items.length : undefined),
+    enabled,
+  });
+
+export const useReceiptQuery = (receiptId: string | undefined, enabled = true) =>
+  useQuery({
+    queryKey: receiptKey(receiptId ?? ''),
+    queryFn: () => receiptsService.getReceipt(receiptId as string),
+    enabled: enabled && Boolean(receiptId),
+  });
+
+// an unmatched line's possible listings, loaded when the line is opened;
+// with a search (`q`), the store's products matching it instead
+export const useLineSuggestionsQuery = (receiptId: string, lineId: string, enabled: boolean, q?: string) =>
+  useQuery({
+    queryKey: ['receipts', 'suggestions', receiptId, lineId, q ?? ''],
+    queryFn: () => receiptsService.getLineSuggestions(receiptId, lineId, q),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: (previous) => previous,
+  });
+
+export const useUploadReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.uploadReceipt,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: RECEIPTS_KEY }),
+  });
+};
+
+// the user's pick: the line takes that product straight away in the cached
+// receipt, then the lists refresh their matched counts
+export const useMatchLineMutation = (receiptId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lineId, silverProductId }: { lineId: string; silverProductId: string }) =>
+      receiptsService.matchLine(receiptId, lineId, { silverProductId }),
+    onSuccess: (line) => {
+      queryClient.setQueryData<IReceiptWithLines>(receiptKey(receiptId), (receipt) => {
+        if (!receipt) return receipt;
+        const lines = receipt.lines.map((l) => (l.id === line.id ? line : l));
+        return { ...receipt, lines, matchedCount: lines.filter((l) => l.goldProductId).length };
+      });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
+    },
+  });
+};
+
+// a scanned draft stored: it joins the receipts list and the spending
+export const useSaveReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.saveReceipt,
+    onSuccess: (_receipt, receiptId) => {
+      queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });
+    },
+  });
+};
+
+export const useDeleteReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.deleteReceipt,
+    onSuccess: (_data, receiptId) => {
+      queryClient.removeQueries({ queryKey: receiptKey(receiptId) });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
+    },
+  });
+};

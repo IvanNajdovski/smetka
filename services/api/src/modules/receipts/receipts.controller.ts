@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
@@ -9,8 +11,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { listReceiptsQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
-import type { TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
+import { lineSuggestionsQuerySchema, listReceiptsQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
+import type {
+  TLineSuggestionsQuery,
+  TListReceiptsQuery,
+  TMatchReceiptLineInput,
+  TUploadReceiptInput,
+} from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -53,13 +60,34 @@ export class ReceiptsController {
     return this.receiptsService.get(user.sub, id);
   }
 
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await this.receiptsService.remove(user.sub, id);
+  }
+
   @Get(':id/lines/:lineId/suggestions')
   async lineSuggestions(
     @CurrentUser() user: IAuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('lineId', ParseUUIDPipe) lineId: string,
+    @Query(new ZodValidationPipe(lineSuggestionsQuerySchema)) query: TLineSuggestionsQuery,
   ) {
-    return this.receiptsService.lineSuggestions(user.sub, id, lineId);
+    return this.receiptsService.lineSuggestions(user.sub, id, lineId, query.q);
+  }
+
+  @Post(':id/save')
+  async save(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.receiptsService.save(user.sub, id);
+  }
+
+  @Post(':id/lines/:lineId/resolve')
+  async resolveLine(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('lineId', ParseUUIDPipe) lineId: string,
+  ) {
+    return this.receiptsService.resolveLine(user.sub, id, lineId);
   }
 
   @Post(':id/lines/:lineId/match')

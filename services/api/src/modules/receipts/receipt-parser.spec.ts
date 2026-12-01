@@ -5,6 +5,17 @@ import { VatClassEnum } from '@smetka/shared-types';
 import { parseQrPayload, parseReceiptBody } from './receipt-parser.helpers.js';
 
 describe('parseReceiptBody', () => {
+  it('splits two items OCR joined into one row (website scan of a KAM receipt)', () => {
+    const body = parseReceiptBody([
+      'ДДВ БРОЈ МК4030000000000',
+      'ВЦ САПУН ЗА КАЗАНЧЕ БЛУ ОКЕАН КЛИНКО2 45 52,00 А ВЦ САПУН ЗА КАЗАНЧЕ БЛУ ОКЕАН КЛИНКО2 45 52,00 А',
+      'ВКУПЕН ПРОМЕТ 104,00',
+    ]);
+
+    expect(body.lines.map((l) => l.lineTotal)).toEqual([52, 52]);
+    expect(body.lines[1].rawString).toBe('ВЦ САПУН ЗА КАЗАНЧЕ БЛУ ОКЕАН КЛИНКО2 45');
+  });
+
   it('parses the documented item-line pair', () => {
     const result = parseReceiptBody([
       'J6301170                 1 x 79,00',
@@ -57,6 +68,15 @@ describe('parseQrPayload', () => {
     expect(result.receiptNumber).toBe('00042');
   });
 
+  it('reads a real Data Matrix payload (KAM, 2026-11-23) without the binary tail', () => {
+    // the tail starts 0x53 ('S'), the printed counter 0172115 little-endian
+    const payload = Buffer.from(
+      'QUM0NTUxMTM5MTFBQzQ1NTExMzkxMUFDMDAyNjYzNjBToAIAAAAAAEq7ifEH6VJ0pkVZnY6pH4YrpyoGz0c2MgJJNt70mdxTfK9GTjywo9i6S0tNKZC2eAMJNX9B5Ln+3k4elyHDdc89498AvruKXcJgLUsWov2lchJ+UnHlyFDTSJxjLtSSyQ==',
+      'base64',
+    );
+    expect(parseQrPayload(payload)).toEqual({ deviceSerial: 'AC455113911', receiptNumber: '00266360' });
+  });
+
   it('throws on a payload that does not match the expected shape', () => {
     expect(() => parseQrPayload(Buffer.from('not a receipt', 'latin1'))).toThrow();
   });
@@ -102,6 +122,8 @@ describe('VAT letter look-alikes', () => {
     ['в', VatClassEnum.Reduced10],
     ['Б', VatClassEnum.Reduced5],
     ['б', VatClassEnum.Reduced5],
+    ['b', VatClassEnum.Reduced5], // Tesseract's read of a printed Б (KAM, 2026-11-23)
+    ['6', VatClassEnum.Reduced5], // Tesseract again, after a two-decimal price (Spar, Vero)
     ['Г', VatClassEnum.Zero],
     ['г', VatClassEnum.Zero],
   ])('maps %j to %j', (letter, expected) => {
@@ -120,7 +142,7 @@ describe('VAT letter look-alikes', () => {
     expect(result.total).toBe(55.5);
   });
 
-  it.each(['Q', 'b', '6', 'r'])('still drops a line with an unmapped letter %j rather than guess its VAT rate', (letter) => {
+  it.each(['Q', 'r'])('still drops a line with an unmapped letter %j rather than guess its VAT rate', (letter) => {
     expect(lineWithVat(letter)).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
@@ -42,6 +43,10 @@ function createFakeDb(results: unknown[][]) {
       calls.push({ method: 'select', args });
       return builder();
     },
+    selectDistinct: (...args: unknown[]) => {
+      calls.push({ method: 'selectDistinct', args });
+      return builder();
+    },
     insert: (...args: unknown[]) => {
       calls.push({ method: 'insert', args });
       return builder();
@@ -83,6 +88,7 @@ const summaryRow = (overrides: Record<string, unknown> = {}) => ({
   storeName: 'Vero 89',
   chainName: 'Vero',
   lineCount: 1,
+  matchedCount: 1,
   ...overrides,
 });
 
@@ -118,9 +124,11 @@ describe('ReceiptsService.list', () => {
       total: 79,
       vatTotal: 12.05,
       parseStatus: ReceiptParseStatusEnum.Ok,
+      saved: true,
       storeName: 'Vero 89',
       chainName: 'Vero',
       lineCount: 1,
+      matchedCount: 1,
     });
     // limit + 1 so the next page's existence is known without a count query
     expect(calls.find((c) => c.method === 'limit')?.args).toEqual([2]);
@@ -265,6 +273,48 @@ describe('ReceiptsService.upload', () => {
     expect(insertedReceipt).toMatchObject({ parseStatus: ReceiptParseStatusEnum.Ok, total: '79.00' });
   });
 
+  it('with RECEIPTS_ALLOW_RESCAN, replaces an ok receipt (any account) and does not count it again', async () => {
+    const { db, calls } = createFakeDb([
+      [receiptRow({ userId: OTHER_USER_ID })], // dedup lookup: ok, another account
+      [], // fiscal device lookup: unregistered
+      [], // delete old lines
+      [], // delete old receipt
+      [receiptRow({ id: 'new-id' })], // insert receipt ... returning
+      [], // insert lines
+    ]);
+    const config = { get: (key: string) => (key === 'RECEIPTS_ALLOW_RESCAN' ? 'true' : undefined) } as unknown as ConfigService;
+
+    const receipt = await new ReceiptsService(db, config).upload(USER_ID, { qrPayloadBase64: QR_BASE64, ocrLines: OK_LINES });
+
+    expect(receipt.id).toBe('new-id');
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(2);
+    // one insert for the receipt, one for its lines; none into userProductStats
+    expect(calls.filter((c) => c.method === 'insert')).toHaveLength(2);
+  });
+
+  it('replaces an unsaved draft of the same receipt and stores the new scan as an unsaved draft', async () => {
+    const { db, calls } = createFakeDb([
+      [receiptRow({ saved: false })], // dedup lookup: an ok draft never saved
+      [], // fiscal device lookup: unregistered
+      [], // delete old lines
+      [], // delete old receipt
+      [receiptRow({ id: 'new-id', saved: false })], // insert receipt ... returning
+      [], // insert lines
+    ]);
+
+    const receipt = await new ReceiptsService(db).upload(USER_ID, {
+      qrPayloadBase64: QR_BASE64,
+      ocrLines: OK_LINES,
+      draft: true,
+    });
+
+    expect(receipt).toMatchObject({ id: 'new-id', saved: false });
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(2);
+    expect(calls.filter((c) => c.method === 'values')[0].args[0]).toMatchObject({ saved: false });
+    // the receipt and its lines; no stats until it's saved
+    expect(calls.filter((c) => c.method === 'insert')).toHaveLength(2);
+  });
+
   it('stores a mismatching parse as total_mismatch and skips stats', async () => {
     const { db, calls } = createFakeDb([
       [], // no existing
@@ -289,5 +339,88 @@ describe('ReceiptsService.upload', () => {
     };
     expect(inserted.parseStatus).toBe(ReceiptParseStatusEnum.TotalMismatch);
     expect(recompute).not.toHaveBeenCalled();
+  });
+});
+
+describe('ReceiptsService.remove', () => {
+  it("404s for a receipt that isn't the user's and deletes nothing", async () => {
+    const { db, calls } = createFakeDb([[]]);
+    await expect(new ReceiptsService(db).remove(OTHER_USER_ID, RECEIPT_ID)).rejects.toBeInstanceOf(NotFoundException);
+    expect(calls.some((c) => c.method === 'delete')).toBe(false);
+  });
+
+  it('deletes the lines, then the receipt, and leaves stats alone when no line matched', async () => {
+    // owned receipt, then no matched lines
+    const { db, calls } = createFakeDb([[{ id: RECEIPT_ID }], []]);
+    await new ReceiptsService(db).remove(USER_ID, RECEIPT_ID);
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(2);
+  });
+
+  it('rebuilds the stats of the products the receipt held', async () => {
+    const GOLD = '44444444-4444-4444-8444-444444444444';
+    // owned, one matched product, muted rows, delete stats, remaining lines (none)
+    const { db, calls } = createFakeDb([[{ id: RECEIPT_ID }], [{ goldProductId: GOLD }], [], [], []]);
+    await new ReceiptsService(db).remove(USER_ID, RECEIPT_ID);
+    // lines + receipt + the stats rows
+    expect(calls.filter((c) => c.method === 'delete')).toHaveLength(3);
+  });
+});
+
+const lineRow = (overrides: Record<string, unknown> = {}) => ({
+  id: '44444444-4444-4444-8444-444444444444',
+  receiptId: RECEIPT_ID,
+  chainSku: null,
+  rawString: 'МЛЕКО 1Л',
+  qty: '1.000',
+  unitPrice: '79.00',
+  lineTotal: '79.00',
+  vatClass: VatClassEnum.Reduced5,
+  goldProductId: null,
+  ...overrides,
+});
+
+describe('ReceiptsService.save', () => {
+  it('saves a draft whose lines add up as ok', async () => {
+    const { db, calls } = createFakeDb([
+      [receiptRow({ saved: false, parseStatus: ReceiptParseStatusEnum.TotalMismatch })],
+      [lineRow()],
+      [receiptRow({ saved: true })],
+    ]);
+
+    const receipt = await new ReceiptsService(db).save(USER_ID, RECEIPT_ID);
+
+    expect(receipt.saved).toBe(true);
+    expect(calls.find((c) => c.method === 'set')?.args[0]).toMatchObject({
+      saved: true,
+      parseStatus: ReceiptParseStatusEnum.Ok,
+    });
+  });
+
+  it('leaves a saved receipt alone', async () => {
+    const { db, calls } = createFakeDb([[receiptRow({ saved: true })]]);
+
+    await new ReceiptsService(db).save(USER_ID, RECEIPT_ID);
+
+    expect(calls.some((c) => c.method === 'update')).toBe(false);
+  });
+
+  it("404s for a receipt that isn't the user's", async () => {
+    const { db } = createFakeDb([[]]);
+    await expect(new ReceiptsService(db).save(USER_ID, RECEIPT_ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe('ReceiptsService.resolveLine', () => {
+  it("doesn't re-match a saved receipt's line", async () => {
+    const { db, calls } = createFakeDb([
+      [{ id: RECEIPT_ID, storeId: null, chainId: 'chain-1', purchasedAt: new Date(), parseStatus: ReceiptParseStatusEnum.Ok, saved: true }],
+      [lineRow()],
+      [{ line: lineRow(), productName: null, productNameEn: null, productImageUrl: null }],
+    ]);
+
+    const line = await new ReceiptsService(db).resolveLine(USER_ID, RECEIPT_ID, lineRow().id);
+
+    expect(line.rawString).toBe('МЛЕКО 1Л');
+    expect(calls.some((c) => c.method === 'update')).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
   esbuild: true
+  tesseract.js: false
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - '@expo/cli@57.0.20'

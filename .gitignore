@@ -72,6 +72,8 @@ __pycache__/
 
 # cron job logs - see services/ingest/README.md's "Automation (cron)" section
 /data/logs
+# OSRM's road data (docker-compose.yml's osrm service), rebuilt from Geofabrik
+/data/osrm
 # merge passes' answered-section hashes: local run state for this database
 /data/gold_merge_checked
 

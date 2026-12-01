@@ -28,8 +28,8 @@ export const QrScanStep = ({ error, onScanned }: IQrScanStepProps) => {
   return (
     <View className="flex-1 gap-4 px-5 pb-4">
       <View className="gap-1">
-        <Text className="text-xl font-semibold text-foreground">1. Scan the QR code</Text>
-        <Text className="text-base text-slate">Point the camera at the QR code on the receipt.</Text>
+        <Text className="text-xl font-semibold text-foreground">1. Scan the receipt’s code</Text>
+        <Text className="text-base text-slate">Point the camera at the square code at the bottom of the receipt.</Text>
       </View>
       {message ? <FormBanner tone="warning">{message}</FormBanner> : null}
       <View className="flex-1 overflow-hidden rounded-2xl border border-ink-2">
@@ -37,7 +37,8 @@ export const QrScanStep = ({ error, onScanned }: IQrScanStepProps) => {
           <CameraView
             style={StyleSheet.absoluteFill}
             facing="back"
-            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            // most fiscal receipts print a Data Matrix, some printers a QR
+            barcodeScannerSettings={{ barcodeTypes: ['datamatrix', 'qr'] }}
             onBarcodeScanned={handleBarcodeScanned}
           />
         </CameraPermissionGate>

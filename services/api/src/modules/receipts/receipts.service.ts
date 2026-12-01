@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   UnprocessableEntityException,
 } from '@nestjs/common';
 
@@ -16,7 +17,8 @@ import type {
   ISpendingSummary,
 } from '@smetka/shared-types';
 import type { TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { ConfigService } from '@nestjs/config';
+import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -36,12 +38,14 @@ import {
   IParsedReceiptLine,
   RECEIPT_TIME_ZONE,
   ReceiptParseError,
+  closestTaxNumber,
   parseQrPayload,
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { abbrevLeftover, abbrevShortlistWord, abbrevTokens } from './receipt-abbrev-match.helpers.js';
-import { KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
+import { cyrillicLookalikes, fuzzyMatchKey, KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
+import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
 
@@ -81,12 +85,36 @@ const CONTAINED_MAX_CANDIDATES = 200;
 // abbreviated-name match (matchByAbbreviationAndPrice): the SQL shortlist cap
 // (a brand plus the size; dm's Babylove 100g line alone is ~15 listings)
 const ABBREV_MAX_CANDIDATES = 300;
+// a line's suggestions when no listing starts with its name: listings sharing
+// at least half its words (and 2), most shared first
+const SIMILAR_MAX_SUGGESTIONS = 8;
+// a search on an unmatched line: at most this many products
+const SEARCH_MAX_SUGGESTIONS = 20;
+// OCR fuzzy match (matchByFuzzyAndPrice): listings whose words look like the
+// line's (trigram similarity), the best one priced at the receipt's price
+// and clearly ahead of the next such listing
+const FUZZY_MIN_SIMILARITY = 0.25;
+const FUZZY_CANDIDATES = 15;
+const FUZZY_MIN_LEAD = 0.1;
+// ...at any price the listing had from PRICE_LOOKBACK_DAYS before to this
+// many days after the printed date: the OCR misreads dates too (28 as 26)
+const FUZZY_DAYS_AFTER = 4;
 const SPENDING_MONTHS = 12;
 const SPENDING_TOP_PRODUCTS = 10;
 
 @Injectable()
 export class ReceiptsService {
-  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+  constructor(
+    @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
+    // RECEIPTS_ALLOW_RESCAN=true (local testing only): scanning a receipt
+    // already stored, by anyone, replaces it with the new parse instead of
+    // returning it or refusing it
+    @Optional() private readonly config?: ConfigService,
+  ) {}
+
+  private get allowRescan(): boolean {
+    return this.config?.get<string>('RECEIPTS_ALLOW_RESCAN') === 'true';
+  }
 
   async upload(userId: string, input: TUploadReceiptInput): Promise<IReceipt> {
     let qr;
@@ -114,12 +142,16 @@ export class ReceiptsService {
     // a receipt is one physical piece of paper — if another account already
     // uploaded it, don't hand this user someone else's row (the dedup key
     // is global, not per-user)
-    if (existing && existing.userId !== userId) {
+    const rescan = this.allowRescan;
+    if (existing && existing.userId !== userId && !rescan) {
       throw new ConflictException('This receipt was already added by another account');
     }
-    if (existing && existing.parseStatus === ReceiptParseStatusEnum.Ok) {
+    // a saved ok receipt is returned as it is; a draft (an earlier website
+    // scan that was never saved) is replaced like a bad parse
+    if (existing && existing.parseStatus === ReceiptParseStatusEnum.Ok && existing.saved !== false && !rescan) {
       return toReceipt(existing);
     }
+    const draft = input.draft === true;
     // existing but not ok (total_mismatch / manual): this upload is the
     // retake the app asks for, so it replaces the earlier bad parse below
     // instead of being swallowed by the dedup check
@@ -132,10 +164,14 @@ export class ReceiptsService {
     // receipt and lines are still stored.
     const device = await this.resolveStore(qr.deviceSerial, body.taxNumbers, body.headerLines);
 
-    const resolvedLines = await this.resolveLines(body.lines, device?.chainId, userId, {
-      storeId: device?.storeId ?? undefined,
-      purchasedAt: body.purchasedAt ?? new Date(),
-    });
+    // a draft stores its lines unmatched: the client resolves them one by
+    // one (resolveLine) to show progress, then saves
+    const resolvedLines: (IParsedReceiptLine & { goldProductId?: string })[] = draft
+      ? body.lines.map((line) => ({ ...line }))
+      : await this.resolveLines(body.lines, device?.chainId, userId, {
+          storeId: device?.storeId ?? undefined,
+          purchasedAt: body.purchasedAt ?? new Date(),
+        });
 
     const total = body.total ?? sum(resolvedLines.map((l) => l.lineTotal));
     const vatTotal = sum(resolvedLines.map((l) => deriveLineVat(l.lineTotal, l.vatClass)));
@@ -170,6 +206,7 @@ export class ReceiptsService {
           total: total.toFixed(2),
           vatTotal: vatTotal.toFixed(2),
           parseStatus,
+          saved: !draft,
         })
         .returning();
 
@@ -196,7 +233,10 @@ export class ReceiptsService {
     // counting it now would double-count once the retake lands.
     // Best-effort — a stats-recompute failure shouldn't fail the upload
     // itself, the receipt/lines are already durably stored either way.
-    if (parseStatus === ReceiptParseStatusEnum.Ok) {
+    // a rescan (RECEIPTS_ALLOW_RESCAN) of a receipt that was ok was counted
+    // by its first upload already
+    const countedBefore = existing?.parseStatus === ReceiptParseStatusEnum.Ok && existing.saved !== false;
+    if (!draft && parseStatus === ReceiptParseStatusEnum.Ok && !countedBefore) {
       await this.recomputeStats(
         userId,
         resolvedLines.filter(
@@ -216,7 +256,7 @@ export class ReceiptsService {
       .from(receipts)
       .leftJoin(stores, eq(stores.id, receipts.storeId))
       .leftJoin(chains, eq(chains.id, receipts.chainId))
-      .where(eq(receipts.userId, userId))
+      .where(and(eq(receipts.userId, userId), eq(receipts.saved, true)))
       .orderBy(desc(receipts.purchasedAt), desc(receipts.createdAt))
       .limit(query.limit + 1)
       .offset(query.offset);
@@ -227,6 +267,75 @@ export class ReceiptsService {
       offset: query.offset,
       hasMore: rows.length > query.limit,
     };
+  }
+
+  /**
+   * Removes one of the caller's receipts (a wrong scan) with its lines. Its
+   * products' purchase stats are rebuilt from the user's remaining `ok`
+   * receipts, keeping each row's `muted`. 404 for someone else's receipt.
+   */
+  async remove(userId: string, receiptId: string): Promise<void> {
+    const [receipt] = await this.db
+      .select({ id: receipts.id })
+      .from(receipts)
+      .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
+    if (!receipt) {
+      throw new NotFoundException('Receipt not found');
+    }
+    const touched = await this.db
+      .selectDistinct({ goldProductId: receiptLines.goldProductId })
+      .from(receiptLines)
+      .where(and(eq(receiptLines.receiptId, receiptId), isNotNull(receiptLines.goldProductId)));
+    const goldIds = touched.map((t) => t.goldProductId).filter((id): id is string => id != null);
+
+    await this.db.transaction(async (tx) => {
+      await tx.delete(receiptLines).where(eq(receiptLines.receiptId, receiptId));
+      await tx.delete(receipts).where(eq(receipts.id, receiptId));
+    });
+    if (goldIds.length === 0) return;
+
+    // stats are kept incrementally, so a removed purchase can't be
+    // subtracted: drop the rows and replay what's left, oldest first
+    const mutedRows = await this.db
+      .select({ goldProductId: userProductStats.goldProductId })
+      .from(userProductStats)
+      .where(
+        and(
+          eq(userProductStats.userId, userId),
+          inArray(userProductStats.goldProductId, goldIds),
+          eq(userProductStats.muted, true),
+        ),
+      );
+    await this.db
+      .delete(userProductStats)
+      .where(and(eq(userProductStats.userId, userId), inArray(userProductStats.goldProductId, goldIds)));
+    const remaining = await this.db
+      .select({ line: receiptLines, purchasedAt: receipts.purchasedAt })
+      .from(receiptLines)
+      .innerJoin(receipts, eq(receipts.id, receiptLines.receiptId))
+      .where(
+        and(
+          eq(receipts.userId, userId),
+          eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
+          eq(receipts.saved, true),
+          inArray(receiptLines.goldProductId, goldIds),
+        ),
+      )
+      .orderBy(asc(receipts.purchasedAt));
+    for (const r of remaining) {
+      await this.recomputeStats(
+        userId,
+        [{ ...toParsedLine(r.line), goldProductId: r.line.goldProductId as string }],
+        r.purchasedAt,
+      );
+    }
+    const muted = mutedRows.map((m) => m.goldProductId);
+    if (muted.length > 0) {
+      await this.db
+        .update(userProductStats)
+        .set({ muted: true })
+        .where(and(eq(userProductStats.userId, userId), inArray(userProductStats.goldProductId, muted)));
+    }
   }
 
   /** One receipt with its lines. 404 (not 403) for someone else's receipt, so ids can't be probed. */
@@ -256,6 +365,8 @@ export class ReceiptsService {
         vatClass: receiptLines.vatClass,
         goldProductId: receiptLines.goldProductId,
         productName: goldProducts.canonicalName,
+        productNameEn: goldProducts.canonicalNameEn,
+        productImageUrl: goldProducts.imageUrl,
       })
       .from(receiptLines)
       .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
@@ -270,13 +381,30 @@ export class ReceiptsService {
    * sizes at one price). Closest price first, so the user's pick is usually
    * the top row.
    */
-  async lineSuggestions(userId: string, receiptId: string, lineId: string): Promise<IReceiptLineSuggestion[]> {
+  async lineSuggestions(userId: string, receiptId: string, lineId: string, q?: string): Promise<IReceiptLineSuggestion[]> {
     const { receipt, line } = await this.ownedLine(userId, receiptId, lineId);
     if (!receipt.chainId) {
       return [];
     }
+    const search = q?.trim();
     const at = { storeId: receipt.storeId ?? undefined, purchasedAt: receipt.purchasedAt };
-    const candidates = await this.prefixCandidates(line.rawString, receipt.chainId);
+    const candidatesFor = async (name: string) => {
+      const byPrefix = await this.prefixCandidates(name, receipt.chainId!);
+      return byPrefix.length
+        ? { list: byPrefix, prefixed: true }
+        : { list: await this.similarCandidates(name, receipt.chainId!), prefixed: false };
+    };
+    // a search: the store's catalogued products with every word in a name
+    // (theirs, the catalog's or its English one), in the order found
+    let found = search
+      ? { list: await this.searchCandidates(search, receipt.chainId), prefixed: false }
+      : await candidatesFor(line.rawString);
+    // else the name as read, then read back as Cyrillic (cyrillicLookalikes)
+    const lookalike = cyrillicLookalikes(line.rawString);
+    if (!search && found.list.length === 0 && lookalike !== line.rawString) {
+      found = await candidatesFor(lookalike);
+    }
+    const { list: candidates, prefixed: isPrefixed } = found;
     if (candidates.length === 0) {
       return [];
     }
@@ -287,6 +415,8 @@ export class ReceiptsService {
         silverProductId: silverProductsGoldProduct.silverProductId,
         goldProductId: goldProducts.id,
         name: goldProducts.canonicalName,
+        nameEn: goldProducts.canonicalNameEn,
+        imageUrl: goldProducts.imageUrl,
       })
       .from(silverProductsGoldProduct)
       .innerJoin(goldProducts, eq(goldProducts.id, silverProductsGoldProduct.goldProductId))
@@ -305,12 +435,16 @@ export class ReceiptsService {
           silverProductId: c.id,
           rawString: c.rawString,
           productName: g?.name ?? undefined,
+          productNameEn: g?.nameEn ?? undefined,
+          productImageUrl: g?.imageUrl ?? undefined,
           goldProductId: g?.goldProductId ?? undefined,
           latestPrice,
           priceMatches: latestPrice === unitPrice,
         };
       })
-      .sort(compareSuggestions(unitPrice));
+      // a cut name's listings differ by little but the price; word-overlap
+      // ones keep their ranking, the same price first
+      .sort(isPrefixed ? compareSuggestions(unitPrice) : (a, b) => Number(b.priceMatches) - Number(a.priceMatches));
   }
 
   /**
@@ -334,7 +468,12 @@ export class ReceiptsService {
       throw new UnprocessableEntityException('That product is not sold by this store');
     }
     const [link] = await this.db
-      .select({ goldProductId: silverProductsGoldProduct.goldProductId, name: goldProducts.canonicalName })
+      .select({
+        goldProductId: silverProductsGoldProduct.goldProductId,
+        name: goldProducts.canonicalName,
+        nameEn: goldProducts.canonicalNameEn,
+        imageUrl: goldProducts.imageUrl,
+      })
       .from(silverProductsGoldProduct)
       .innerJoin(goldProducts, eq(goldProducts.id, silverProductsGoldProduct.goldProductId))
       .where(eq(silverProductsGoldProduct.silverProductId, silver.id));
@@ -358,14 +497,42 @@ export class ReceiptsService {
     }
 
     const wasUnmatched = line.goldProductId == null;
+    // priced from the archive like an automatic match
+    const priced = await this.withDatabasePrice(toParsedLine(line), silver.id, {
+      storeId: receipt.storeId ?? undefined,
+      purchasedAt: receipt.purchasedAt,
+    });
     await this.db
       .update(receiptLines)
-      .set({ goldProductId: link.goldProductId })
+      .set({
+        goldProductId: link.goldProductId,
+        unitPrice: priced.unitPrice.toFixed(2),
+        lineTotal: priced.lineTotal.toFixed(2),
+      })
       .where(eq(receiptLines.id, line.id));
+
+    // the corrected price can make a total_mismatch receipt add up: it's ok
+    // now, and its matched lines (this one included) reach the stats
+    // (a draft is settled and counted by save() instead)
+    if (
+      receipt.saved &&
+      receipt.parseStatus === ReceiptParseStatusEnum.TotalMismatch &&
+      (await this.settleIfAddsUp(userId, receipt))
+    ) {
+      return toReceiptLine({
+        ...line,
+        unitPrice: priced.unitPrice.toFixed(2),
+        lineTotal: priced.lineTotal.toFixed(2),
+        goldProductId: link.goldProductId,
+        productName: link.name,
+        productNameEn: link.nameEn,
+        productImageUrl: link.imageUrl,
+      });
+    }
 
     // a line that was unmatched never reached the stats; count it now (a
     // re-pick of an already matched line would count it twice)
-    if (wasUnmatched && receipt.parseStatus === ReceiptParseStatusEnum.Ok) {
+    if (receipt.saved && wasUnmatched && receipt.parseStatus === ReceiptParseStatusEnum.Ok) {
       await this.recomputeStats(
         userId,
         [{ ...toParsedLine(line), goldProductId: link.goldProductId }],
@@ -373,7 +540,127 @@ export class ReceiptsService {
       ).catch(() => undefined);
     }
 
-    return toReceiptLine({ ...line, goldProductId: link.goldProductId, productName: link.name });
+    return toReceiptLine({
+      ...line,
+      unitPrice: priced.unitPrice.toFixed(2),
+      lineTotal: priced.lineTotal.toFixed(2),
+      goldProductId: link.goldProductId,
+      productName: link.name,
+      productNameEn: link.nameEn,
+      productImageUrl: link.imageUrl,
+    });
+  }
+
+  /**
+   * One line of a draft matched automatically, as the upload matches lines
+   * (resolveLines), so the website can show "3 / 10" while it runs. A line
+   * already matched, or a saved receipt's line, is returned as it is.
+   */
+  async resolveLine(userId: string, receiptId: string, lineId: string): Promise<IReceiptLineWithProduct> {
+    const { receipt, line } = await this.ownedLine(userId, receiptId, lineId);
+    if (!receipt.saved && line.goldProductId == null && receipt.chainId) {
+      const [resolved] = await this.resolveLines([toParsedLine(line)], receipt.chainId, userId, {
+        storeId: receipt.storeId ?? undefined,
+        purchasedAt: receipt.purchasedAt,
+      });
+      if (resolved?.goldProductId) {
+        await this.db
+          .update(receiptLines)
+          .set({
+            goldProductId: resolved.goldProductId,
+            unitPrice: resolved.unitPrice.toFixed(2),
+            lineTotal: resolved.lineTotal.toFixed(2),
+          })
+          .where(eq(receiptLines.id, line.id));
+      }
+    }
+    const [row] = await this.db
+      .select({
+        line: receiptLines,
+        productName: goldProducts.canonicalName,
+        productNameEn: goldProducts.canonicalNameEn,
+        productImageUrl: goldProducts.imageUrl,
+      })
+      .from(receiptLines)
+      .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
+      .where(eq(receiptLines.id, line.id));
+    return toReceiptLine({
+      ...row.line,
+      productName: row.productName,
+      productNameEn: row.productNameEn,
+      productImageUrl: row.productImageUrl,
+    });
+  }
+
+  /**
+   * Stores a draft: it's listed from now on, its status is settled from the
+   * (now database-priced) lines, and an ok receipt's matched lines reach the
+   * stats. Saving a saved receipt changes nothing.
+   */
+  async save(userId: string, receiptId: string): Promise<IReceipt> {
+    const [receipt] = await this.db
+      .select()
+      .from(receipts)
+      .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
+    if (!receipt) {
+      throw new NotFoundException('Receipt not found');
+    }
+    if (receipt.saved) {
+      return toReceipt(receipt);
+    }
+    const lines = await this.db.select().from(receiptLines).where(eq(receiptLines.receiptId, receiptId));
+    const parsed = lines.map(toParsedLine);
+    // manual (no total read, or no lines) stays manual
+    const parseStatus =
+      receipt.parseStatus === ReceiptParseStatusEnum.Manual
+        ? ReceiptParseStatusEnum.Manual
+        : Math.abs(sum(parsed.map((l) => l.lineTotal)) - Number(receipt.total)) > TOTAL_TOLERANCE
+          ? ReceiptParseStatusEnum.TotalMismatch
+          : ReceiptParseStatusEnum.Ok;
+    const [updated] = await this.db
+      .update(receipts)
+      .set({
+        saved: true,
+        parseStatus,
+        vatTotal: sum(parsed.map((l) => deriveLineVat(l.lineTotal, l.vatClass))).toFixed(2),
+      })
+      .where(eq(receipts.id, receiptId))
+      .returning();
+    if (parseStatus === ReceiptParseStatusEnum.Ok) {
+      await this.recomputeStats(
+        userId,
+        lines
+          .filter((l) => l.goldProductId != null)
+          .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
+        receipt.purchasedAt,
+      ).catch(() => undefined);
+    }
+    return toReceipt(updated);
+  }
+
+  /** A total_mismatch receipt whose lines now add up to its total becomes ok (VAT re-derived) and its matched lines are counted in the stats. */
+  private async settleIfAddsUp(userId: string, receipt: { id: string; purchasedAt: Date }): Promise<boolean> {
+    const [row] = await this.db.select({ total: receipts.total }).from(receipts).where(eq(receipts.id, receipt.id));
+    const lines = await this.db.select().from(receiptLines).where(eq(receiptLines.receiptId, receipt.id));
+    const parsed = lines.map(toParsedLine);
+    if (!row || Math.abs(sum(parsed.map((l) => l.lineTotal)) - Number(row.total)) > TOTAL_TOLERANCE) {
+      return false;
+    }
+    await this.db
+      .update(receipts)
+      .set({
+        parseStatus: ReceiptParseStatusEnum.Ok,
+        vatTotal: sum(parsed.map((l) => deriveLineVat(l.lineTotal, l.vatClass))).toFixed(2),
+      })
+      .where(eq(receipts.id, receipt.id));
+    await this.recomputeStats(
+      userId,
+      lines
+        .filter((l) => l.goldProductId != null)
+        .map((l) => ({ ...toParsedLine(l), goldProductId: l.goldProductId as string })),
+      receipt.purchasedAt,
+    ).catch(() => undefined);
+    return true;
   }
 
   /**
@@ -395,11 +682,15 @@ export class ReceiptsService {
     if (device) return device;
     if (taxNumbers.length === 0) return undefined;
 
-    const chainRows = await this.db
-      .select({ chainId: chainTaxNumbers.chainId })
-      .from(chainTaxNumbers)
-      .where(inArray(chainTaxNumbers.taxNumber, taxNumbers));
-    const chainIds = [...new Set(chainRows.map((r) => r.chainId))];
+    // a misread digit or two (website OCR) still finds the chain: each read
+    // number goes to the closest known one (the table holds a few dozen rows)
+    const known = await this.db
+      .select({ chainId: chainTaxNumbers.chainId, taxNumber: chainTaxNumbers.taxNumber })
+      .from(chainTaxNumbers);
+    const matched = taxNumbers
+      .map((read) => closestTaxNumber(read, known.map((k) => k.taxNumber)))
+      .filter((n): n is string => !!n);
+    const chainIds = [...new Set(known.filter((k) => matched.includes(k.taxNumber)).map((k) => k.chainId))];
     if (chainIds.length !== 1) return undefined;
     const chainId = chainIds[0];
 
@@ -423,6 +714,7 @@ export class ReceiptsService {
         chainId: receipts.chainId,
         purchasedAt: receipts.purchasedAt,
         parseStatus: receipts.parseStatus,
+        saved: receipts.saved,
       })
       .from(receipts)
       .leftJoin(stores, eq(stores.id, receipts.storeId))
@@ -449,6 +741,7 @@ export class ReceiptsService {
     const ownOkReceipts = and(
       eq(receipts.userId, userId),
       eq(receipts.parseStatus, ReceiptParseStatusEnum.Ok),
+      eq(receipts.saved, true),
     );
 
     // bucket by the Skopje calendar month, not the DB session's zone (UTC):
@@ -514,9 +807,11 @@ export class ReceiptsService {
       total: receipts.total,
       vatTotal: receipts.vatTotal,
       parseStatus: receipts.parseStatus,
+      saved: receipts.saved,
       storeName: stores.name,
       chainName: chains.name,
       lineCount: sql<number>`(select count(*)::int from ${receiptLines} where ${receiptLines.receiptId} = ${receipts.id})`,
+      matchedCount: sql<number>`(select count(*)::int from ${receiptLines} where ${receiptLines.receiptId} = ${receipts.id} and ${receiptLines.goldProductId} is not null)`,
     };
   }
 
@@ -670,16 +965,36 @@ export class ReceiptsService {
         silverProductId = await this.matchByAbbreviationAndPrice(line, chainId, at);
       }
 
+      // website scans: Cyrillic read as Latin look-alikes ("CANYH" = САПУН);
+      // the same name-based tries once more on the name read back as Cyrillic
+      const lookalike = cyrillicLookalikes(line.rawString);
+      if (!silverProductId && lookalike !== line.rawString) {
+        const asCyrillic = { ...line, rawString: lookalike };
+        silverProductId =
+          (await this.matchByPrefixAndPrice(asCyrillic, chainId, at)) ??
+          (await this.matchByContainedAndPrice(asCyrillic, chainId, at)) ??
+          (await this.matchByAbbreviationAndPrice(asCyrillic, chainId, at));
+      }
+
+      if (!silverProductId) {
+        // badly read names ("MAHAAPHHA" = МАНДАРИНА, "KAGE ГРАНД ron" = КАФЕ
+        // ГРАНД ГОЛД): the most similar listing at the receipt's price
+        silverProductId = await this.matchByFuzzyAndPrice(line, chainId, at);
+      }
+
       let goldProductId: string | undefined;
+      let priced = line;
       if (silverProductId) {
         const [link] = await this.db
           .select({ goldProductId: silverProductsGoldProduct.goldProductId })
           .from(silverProductsGoldProduct)
           .where(eq(silverProductsGoldProduct.silverProductId, silverProductId));
         goldProductId = link?.goldProductId;
+        // the read price only found the product; what's stored is the chain's
+        priced = await this.withDatabasePrice(line, silverProductId, at);
       }
 
-      resolved.push({ ...line, goldProductId });
+      resolved.push({ ...priced, goldProductId });
     }
     return resolved;
   }
@@ -726,6 +1041,76 @@ export class ReceiptsService {
     const prices = await this.storeOrChainPrices(candidates.map((c) => c.id), at);
     const hits = candidates.filter((c) => prices.get(c.id)?.includes(line.unitPrice));
     return hits.length === 1 ? hits[0].id : undefined;
+  }
+
+  /**
+   * The line priced from our archive instead of the OCR: the listing's price
+   * that day (store, else chain) that the read price could be (as read, or
+   * with 8s and 6s as zeros), else its latest price closest to the read one;
+   * the line total is quantity x that price. Unchanged when the archive has
+   * no price for it.
+   */
+  private async withDatabasePrice<T extends IParsedReceiptLine>(
+    line: T,
+    silverProductId: string,
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<T> {
+    const inWindow = (await this.storeOrChainPrices([silverProductId], at, FUZZY_DAYS_AFTER)).get(silverProductId) ?? [];
+    if (inWindow.length === 0) {
+      return line;
+    }
+    const readAs = zeroVariants(line.unitPrice.toFixed(2).replace('.', ',')).map((v) => v.value);
+    let price = readAs.find((v) => inWindow.includes(v));
+    if (price === undefined) {
+      const latest = (await this.storeOrChainPrices([silverProductId], at)).get(silverProductId);
+      const pool = latest?.length ? latest : inWindow;
+      price = pool.reduce((a, b) => (Math.abs(b - line.unitPrice) < Math.abs(a - line.unitPrice) ? b : a));
+    }
+    return { ...line, unitPrice: price, lineTotal: Math.round(line.qty * price * 100) / 100 };
+  }
+
+  private async matchByFuzzyAndPrice(
+    line: IParsedReceiptLine,
+    chainId: string,
+    at: { storeId?: string; purchasedAt: Date },
+  ): Promise<string | undefined> {
+    const key = fuzzyMatchKey(line.rawString);
+    if (key.replace(/[^a-z]/g, '').length < 5) {
+      return undefined;
+    }
+    const listingKey = sql`trim(regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]+', ' ', 'g'))`;
+    const similarity = sql<number>`similarity(${listingKey}, ${key})`;
+    const candidates = await this.db
+      .select({ id: silverProducts.id, similarity })
+      .from(silverProducts)
+      .where(and(eq(silverProducts.chainId, chainId), sql`${similarity} >= ${FUZZY_MIN_SIMILARITY}`))
+      .orderBy(sql`${similarity} desc`)
+      .limit(FUZZY_CANDIDATES);
+    if (candidates.length === 0) {
+      return undefined;
+    }
+    // the printed price can be misread too (47,88 for 47,00): 8s and 6s as zeros
+    const wanted = new Set(zeroVariants(line.unitPrice.toFixed(2).replace('.', ',')).map((v) => v.value));
+    const prices = await this.storeOrChainPrices(candidates.map((c) => c.id), at, FUZZY_DAYS_AFTER);
+    const hits = candidates
+      .filter((c) => prices.get(c.id)?.some((p) => wanted.has(p)))
+      .map((c) => ({ id: c.id, similarity: Number(c.similarity) }));
+    if (hits.length === 0) {
+      return undefined;
+    }
+    const [best, next] = hits;
+    if (next && best.similarity - next.similarity < FUZZY_MIN_LEAD) {
+      // two lookalikes at that price: fine only when they're one product
+      const links = await this.db
+        .select({ goldProductId: silverProductsGoldProduct.goldProductId })
+        .from(silverProductsGoldProduct)
+        .where(inArray(silverProductsGoldProduct.silverProductId, [best.id, next.id]));
+      const golds = new Set(links.map((l) => l.goldProductId));
+      if (links.length < 2 || golds.size !== 1) {
+        return undefined;
+      }
+    }
+    return best.id;
   }
 
   private async matchByAbbreviationAndPrice(
@@ -785,11 +1170,12 @@ export class ReceiptsService {
   private async storeOrChainPrices(
     silverIds: string[],
     at: { storeId?: string; purchasedAt: Date },
+    daysAfter?: number,
   ): Promise<Map<string, number[]>> {
-    const prices = await this.latestPrices(silverIds, at);
+    const prices = await this.latestPrices(silverIds, at, daysAfter);
     const missing = silverIds.filter((id) => !prices.has(id));
     if (at.storeId && missing.length) {
-      for (const [id, values] of await this.latestPrices(missing, { purchasedAt: at.purchasedAt })) {
+      for (const [id, values] of await this.latestPrices(missing, { purchasedAt: at.purchasedAt }, daysAfter)) {
         prices.set(id, values);
       }
     }
@@ -814,16 +1200,76 @@ export class ReceiptsService {
     return candidates.length > PREFIX_MAX_CANDIDATES ? [] : candidates;
   }
 
-  /** Each listing's price on its latest archived day up to the purchase (at the receipt's store when known, else any store of the chain). */
+  /** The user's search on an unmatched line: the chain's listings in the catalog whose names hold every word. */
+  private async searchCandidates(q: string, chainId: string): Promise<{ id: string; rawString: string }[]> {
+    const words = q
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length >= 2)
+      .slice(0, 6);
+    if (words.length === 0) {
+      return [];
+    }
+    const haystack = sql`lower(${silverProducts.rawString} || ' ' || coalesce(${silverProducts.canonicalName}, '') || ' ' || ${goldProducts.canonicalName} || ' ' || coalesce(${goldProducts.canonicalNameEn}, ''))`;
+    const rows = await this.db
+      .selectDistinctOn([silverProducts.id], { id: silverProducts.id, rawString: silverProducts.rawString })
+      .from(silverProducts)
+      .innerJoin(silverProductsGoldProduct, eq(silverProductsGoldProduct.silverProductId, silverProducts.id))
+      .innerJoin(goldProducts, eq(goldProducts.id, silverProductsGoldProduct.goldProductId))
+      .where(and(eq(silverProducts.chainId, chainId), ...words.map((w) => sql`${haystack} like ${`%${w}%`}`)))
+      .limit(SEARCH_MAX_SUGGESTIONS);
+    return rows;
+  }
+
+  /** Suggestions for a line no listing's name starts with: the chain's listings sharing most of its words and numbers, most shared first. */
+  private async similarCandidates(
+    rawString: string,
+    chainId: string,
+  ): Promise<{ id: string; rawString: string }[]> {
+    const tokens = nearMatchTokens(rawString);
+    const stems = [...tokens.stems].filter((s) => s.length >= 3);
+    if (stems.length < 2) {
+      return [];
+    }
+    const normalized = sql`regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]', '', 'g')`;
+    const stemHits = sql.join(
+      stems.map((s) => sql`(${normalized} like ${`%${s}%`})::int`),
+      sql` + `,
+    );
+    const numberHits = tokens.numbers.size
+      ? sql.join(
+          [...tokens.numbers].map((n) => sql`(${normalized} like ${`%${n}%`})::int`),
+          sql` + `,
+        )
+      : sql`0`;
+    return this.db
+      .select({ id: silverProducts.id, rawString: silverProducts.rawString })
+      .from(silverProducts)
+      .where(
+        and(eq(silverProducts.chainId, chainId), sql`(${stemHits}) >= ${Math.max(2, Math.ceil(stems.length / 2))}`),
+      )
+      .orderBy(sql`(${stemHits}) + (${numberHits}) desc`, silverProducts.rawString)
+      .limit(SIMILAR_MAX_SUGGESTIONS);
+  }
+
+  /**
+   * Each listing's price on its latest archived day up to the purchase (at
+   * the receipt's store when known, else any store of the chain). With
+   * daysAfter: every price it had in the window, which runs that many days
+   * past the purchase.
+   */
   private async latestPrices(
     silverIds: string[],
     at: { storeId?: string; purchasedAt: Date },
+    daysAfter?: number,
   ): Promise<Map<string, number[]>> {
     if (silverIds.length === 0) {
       return new Map();
     }
-    const since = new Date(at.purchasedAt.getTime() - PRICE_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
-    const until = sql`${at.purchasedAt.toISOString()}::timestamptz`;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const since = new Date(at.purchasedAt.getTime() - PRICE_LOOKBACK_DAYS * DAY_MS);
+    const end = new Date(at.purchasedAt.getTime() + (daysAfter ?? 0) * DAY_MS);
+    const until = sql`${end.toISOString()}::timestamptz`;
     const from = sql`${since.toISOString()}::timestamptz`;
     const store = at.storeId ? sql`and st.id = ${at.storeId}` : sql``;
     // spans that overlap the window, expanded into the store's parsed days
@@ -843,7 +1289,7 @@ export class ReceiptsService {
           and (d.day::timestamp at time zone 'UTC') <= ${until}
           and (d.day::timestamp at time zone 'UTC') > ${from}
       )
-      select distinct id, price from days where day = last_day
+      select distinct id, price from days where ${daysAfter ? sql`true` : sql`day = last_day`}
     `);
     // without a store, several stores can disagree on the same day: keep them all
     const prices = new Map<string, number[]>();

@@ -24,7 +24,7 @@ export const CameraPermissionGate = ({ children }: ICameraPermissionGateProps) =
     <View className="flex-1 items-center justify-center gap-4 px-8">
       <Text className="text-center text-lg font-medium text-foreground">Camera access needed</Text>
       <Text className="text-center text-base text-slate">
-        Сметка reads the QR code and the printed items from your receipt. Photos stay on your phone — only the
+        Сметка reads the code and the printed items from your receipt. Photos stay on your phone — only the
         recognised text is sent.
       </Text>
       {permission.canAskAgain ? (

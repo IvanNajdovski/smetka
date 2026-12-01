@@ -11,6 +11,7 @@
 #   SMETKA_PG_BIND       LAN address Postgres listens on (the NAS's own IP)
 #   POSTGRES_PASSWORD    the smetka role's password (secret)
 #   INGEST_SCHEDULER_ENABLED  "true" once the NAS takes over the daily ingest
+#   JWT_SECRET           the public API's login token key (secret); AUTH_SIGNUP_ENABLED (variable, off)
 #   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
 #
 # Data layout under $SMETKA_DATA_DIR/data mirrors the repo's data/ folder
@@ -69,10 +70,44 @@ services:
     environment:
       DATABASE_URL: *db-url
       PORT: "3001"
+      # log in and saved products (accounts); sign-up stays closed unless
+      # AUTH_SIGNUP_ENABLED is "true". Its own secret, never the local API's.
+      JWT_SECRET: "${JWT_SECRET:?set the JWT_SECRET secret}"
+      JWT_EXPIRATION: "7d"
+      AUTH_SIGNUP_ENABLED: "${AUTH_SIGNUP_ENABLED:-false}"
+      # Shop now's road routes (the osrm service below; straight lines while it's down)
+      OSRM_URL: "http://osrm:5000"
     volumes:
       - "${SMETKA_DATA_DIR}/data/uploads:/app/data/uploads:ro"
     security_opt:
       - no-new-privileges:true
+
+  # car routes for Shop now's map, reachable only from api. The first start
+  # downloads North Macedonia's OpenStreetMap roads (~30 MB) and prepares
+  # them (a few minutes, ~140 MB on disk); the router stops itself after 30
+  # days and the restart refreshes the data. Routes are straight lines meanwhile.
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    container_name: smetka-osrm
+    restart: unless-stopped
+    volumes:
+      - "${SMETKA_DATA_DIR}/data/osrm:/data"
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        cd /data
+        if [ ! -f mk.osrm.mldgr ] || find mk.osm.pbf -mtime +29 | grep -q .; then
+          wget -q -O mk.osm.pbf.part https://download.geofabrik.de/europe/macedonia-latest.osm.pbf
+          mv mk.osm.pbf.part mk.osm.pbf
+          osrm-extract -p /opt/car.lua mk.osm.pbf
+          osrm-partition mk.osrm
+          osrm-customize mk.osrm
+        fi
+        exec timeout 2592000 osrm-routed --algorithm mld --max-trip-size 6 --max-viaroute-size 6 mk.osrm
 
   # the daily ingest scheduler (node dist/worker spawning uv scripts);
   # restart it only when nothing is running (pgrep poll_daily|run_daily|run_gold)

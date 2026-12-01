@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 
 export interface IAuthShellProps {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
+  /** which page: the tabs, title and the line under the form follow it */
+  mode: 'login' | 'signup';
   children: ReactNode;
-  footer?: ReactNode;
 }
