@@ -28,6 +28,7 @@ import fcntl
 import hashlib
 import json
 import os
+import ssl
 import sys
 import threading
 import time
@@ -46,7 +47,7 @@ TODAY = date.today()
 
 DELAY = 1.0  # seconds between requests, per chain
 TIMEOUT = 60
-TIMEOUTS = {"tinex": 300}  # ceni.tinex.mk took 55-95 s a page on 2026-11-15 (~2.5 s on 11-30)
+TIMEOUTS = {"tinex": 300, "stokomak": 180, "zito": 180, "viola": 180}  # proverkanaceni.mk slow since its cert lapsed (2026-12-01)
 RETRIES = 3
 # 429/503 ("too many requests", "overloaded"): wait Retry-After or back off
 # 5, 10, 20, 40 s, pausing every worker of the chain meanwhile
@@ -64,6 +65,26 @@ DELAYS = {"tinex": 20.0}
 # ~0.2 s, so 4 workers take it from ~2.7 h to ~40 min (2026-11-03).
 WORKERS = {"spar": 4, "zito": 2, "stokomak": 2, "viola": 2, "amaro": 2, "zurmarket": 2, "dim": 2, "vero": 2, "kipper": 2}
 UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
+
+# proverkanaceni.mk let its Let's Encrypt certificate expire on 2026-11-30 and
+# serves it still. For these chains only, and only until EXPIRED_CERT_UNTIL,
+# the certificate's dates are not checked; its chain of trust and hostname
+# still are, so a wrong or self-signed certificate is refused as before.
+# Delete this (and the verify= below) once the site renews.
+EXPIRED_CERT_CHAINS = {"stokomak", "zito", "viola"}
+EXPIRED_CERT_UNTIL = date(2026, 12, 15)
+_X509_V_FLAG_NO_CHECK_TIME = 0x200000  # OpenSSL flag; Python's ssl doesn't name it
+
+
+def tls_verify(name: str, today: date | None = None) -> "ssl.SSLContext | bool":
+    """httpx `verify` for one chain: True, or for EXPIRED_CERT_CHAINS until
+    EXPIRED_CERT_UNTIL a context that skips only the certificate's dates."""
+    if name not in EXPIRED_CERT_CHAINS or (today or date.today()) > EXPIRED_CERT_UNTIL:
+        return True
+    import certifi
+    ctx = ssl.create_default_context(cafile=certifi.where())
+    ctx.verify_flags |= _X509_V_FLAG_NO_CHECK_TIME
+    return ctx
 
 # One adapter per chain, each exposing discover(client) -> [(label, url), ...].
 # Add a module to adapters/ then register it here — nothing else changes.
@@ -216,6 +237,7 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
     entry: dict = {"files": [], "errors": [], "new_blobs": 0}
     with httpx.Client(
         headers={"User-Agent": UA}, timeout=TIMEOUTS.get(name, TIMEOUT), follow_redirects=True,
+        verify=tls_verify(name),
         limits=httpx.Limits(max_connections=max(10, WORKERS.get(name, 1) * 2)),
     ) as client:
         try:
