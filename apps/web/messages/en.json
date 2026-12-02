@@ -972,6 +972,8 @@
     "missingAt": "Not at {store}",
     "missingInTrip": "Not in these stores",
     "groupMissingAt": "{count} not at {store}",
-    "groupMissing": "{count} not in these stores"
+    "groupMissing": "{count} not in these stores",
+    "loadFailed": "Your lists couldn’t be loaded.",
+    "retry": "Try again"
   }
 }

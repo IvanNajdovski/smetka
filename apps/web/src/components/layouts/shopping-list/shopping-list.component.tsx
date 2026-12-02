@@ -18,6 +18,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShoppingListSwitcher } from '@/components/forms/shopping-list-switcher/shopping-list-switcher.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
 import type { IShoppingListProps } from './shopping-list.types';
@@ -36,7 +37,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
-  const { items, isHydrated, isSaved, lists, currentListId, switchList, renameList, deleteList, clearChecked, clear, removeMany, rememberDepartments } =
+  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, switchList, renameList, deleteList, clearChecked, clear, removeMany, rememberDepartments } =
     useShoppingList();
   const router = useRouter();
   const { openModal } = useModal();
@@ -158,6 +159,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
         ) : null}
       </div>
       {isSaved && listExists ? <ShoppingListSwitcher className="mt-4" /> : null}
+      {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} className="mt-6" /> : null}
 
       {isSaved && !listExists ? (
         <div className="mt-8 flex flex-col items-center gap-3 rounded-card border border-dashed border-line px-6 py-12 text-center">
