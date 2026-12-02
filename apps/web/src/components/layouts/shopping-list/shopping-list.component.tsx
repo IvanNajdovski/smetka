@@ -129,36 +129,41 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight break-words sm:text-3xl">
-            {isSaved && listId ? (current && !isSwitching ? current.name : '\u00a0') : t('title')}
-          </h1>
-          <p className="mt-1 text-sm text-slate">{isSaved ? t('introSaved') : t('intro')}</p>
-        </div>
-        {isSaved && listId && current && !isSwitching ? (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={rename}
-              className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              <PencilSquareIcon aria-hidden className="size-4 text-slate" />
-              {t('renameList')}
-            </button>
-            <button
-              type="button"
-              onClick={remove}
-              className="inline-flex items-center gap-1.5 rounded-control border border-danger/40 bg-surface px-3 py-2 text-sm font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
-            >
-              <TrashIcon aria-hidden className="size-4" />
-              {t('deleteList')}
-            </button>
-          </div>
-        ) : null}
+    <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight break-words sm:text-3xl">
+          {isSaved && listId ? (current && !isSwitching ? current.name : '\u00a0') : t('title')}
+        </h1>
+        <p className={`mt-1 text-sm text-slate ${isSaved ? 'hidden sm:block' : ''}`}>{isSaved ? t('introSaved') : t('intro')}</p>
       </div>
-      {isSaved && listExists ? <ShoppingListSwitcher className="mt-4" /> : null}
+      {/* the list switcher, Rename and Delete in one row (icons only on phones) */}
+      {isSaved && listExists ? (
+        <div className="mt-3 flex items-center gap-2 sm:mt-4">
+          <ShoppingListSwitcher className="min-w-0 flex-1" />
+          {listId && current && !isSwitching ? (
+            <>
+              <button
+                type="button"
+                onClick={rename}
+                aria-label={t('renameList')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface p-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-3"
+              >
+                <PencilSquareIcon aria-hidden className="size-4 text-slate" />
+                <span className="hidden sm:inline">{t('renameList')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={remove}
+                aria-label={t('deleteList')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-danger/40 bg-surface p-2 text-sm font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger sm:px-3"
+              >
+                <TrashIcon aria-hidden className="size-4" />
+                <span className="hidden sm:inline">{t('deleteList')}</span>
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} className="mt-6" /> : null}
 
       {isSaved && !listExists ? (
@@ -249,16 +254,18 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               return (
                 <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
                   <div className="flex items-center gap-1 pr-1">
-                  <DisclosureButton className="group flex min-w-0 flex-1 items-center gap-2 rounded-card px-4 py-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{group.name}</span>
-                    {groupMissing > 0 ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs font-medium text-foreground">
-                        <NoSymbolIcon aria-hidden className="size-3.5 text-amber" />
-                        {missing?.storeName
-                          ? t('groupMissingAt', { count: groupMissing, store: missing.storeName })
-                          : t('groupMissing', { count: groupMissing })}
-                      </span>
-                    ) : null}
+                  <DisclosureButton className="group flex min-w-0 flex-1 items-center gap-2 rounded-card px-3 py-3 text-left sm:px-4 hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-foreground">{group.name}</span>
+                      {groupMissing > 0 ? (
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs font-medium text-foreground">
+                          <NoSymbolIcon aria-hidden className="size-3.5 shrink-0 text-amber" />
+                          {missing?.storeName
+                            ? t('groupMissingAt', { count: groupMissing, store: missing.storeName })
+                            : t('groupMissing', { count: groupMissing })}
+                        </span>
+                      ) : null}
+                    </span>
                     {groupLeft === 0 ? (
                       <CheckIcon aria-label={t('groupDone')} className="size-4 text-teal" />
                     ) : (

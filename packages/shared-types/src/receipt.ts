@@ -52,6 +52,9 @@ export interface IReceiptSummary extends IReceipt {
   /** the chain's mark, drawn on a dark plate when logoOnDark */
   chainLogoUrl?: string;
   chainLogoOnDark?: boolean;
+  /** matched lines another chain has usually sold cheaper over the last
+   *  weeks (IReceiptLineCheaper) */
+  usuallyCheaperCount?: number;
   lineCount: number;
   /** lines that resolved to a gold product */
   matchedCount: number;
@@ -111,6 +114,27 @@ export interface IReceiptLineWithProduct extends IReceiptLine {
   productNameEn?: string;
   /** the gold product's main photo */
   productImageUrl?: string;
+  /** a receipt's page: every chain that usually sells it cheaper, the
+   *  biggest saving first */
+  cheaperAt?: IReceiptLineCheaper[];
+}
+
+/**
+ * A chain that has usually sold a receipt line's product for less than the
+ * receipt's chain: week by week over the last weeks (each chain's median
+ * store price that week), cheaper by at least 3% and 1 den in most of the
+ * weeks both sold it.
+ */
+export interface IReceiptLineCheaper {
+  chainId: string;
+  name: string;
+  logoUrl?: string;
+  logoOnDark?: boolean;
+  /** weeks it was cheaper, of the weeks both chains sold it */
+  weeks: number;
+  ofWeeks: number;
+  /** how much less one unit cost there on those weeks, on average (den) */
+  saving: number;
 }
 
 /**

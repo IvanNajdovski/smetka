@@ -34,10 +34,10 @@ export const ShoppingListSwitcher = ({ className = '' }: IShoppingListSwitcherPr
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <Menu as="div" className="relative">
-        <MenuButton className="inline-flex items-center gap-2 rounded-control border border-line bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
-          <span className="max-w-56 truncate">{current.name}</span>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <Menu as="div" className="relative min-w-0">
+        <MenuButton className="inline-flex max-w-full items-center gap-2 rounded-control border border-line bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
+          <span className="min-w-0 max-w-56 truncate">{current.name}</span>
           <span className="text-xs text-slate tabular-nums">{current.count}</span>
           <ChevronUpDownIcon aria-hidden className="size-4 text-slate" />
         </MenuButton>

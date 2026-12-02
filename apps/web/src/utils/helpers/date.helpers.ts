@@ -14,3 +14,16 @@ export const formatDay = (iso: string, locale: string): string => {
   const months = MONTHS[(locale in MONTHS ? locale : 'mk') as TLocale];
   return `${day} ${months[month - 1]} ${year}`;
 };
+
+/** "2 Dec" / "2 дек" / "2 dhj" (no year) */
+export const formatShortDay = (iso: string, locale: string): string => {
+  const [, month, day] = iso.slice(0, 10).split('-').map(Number);
+  const months = MONTHS[(locale in MONTHS ? locale : 'mk') as TLocale];
+  return `${day} ${months[month - 1]}`;
+};
+
+/** "Dec" / "дек" / "dhj" */
+export const formatShortMonth = (iso: string, locale: string): string => {
+  const month = Number(iso.slice(5, 7));
+  return MONTHS[(locale in MONTHS ? locale : 'mk') as TLocale][month - 1];
+};

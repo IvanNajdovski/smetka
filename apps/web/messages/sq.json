@@ -876,7 +876,11 @@
     "matchedOf": "{matched} nga {total} të njohura",
     "receiptNotFound": "Kjo faturë nuk ekziston ose nuk është e juaja.",
     "receiptDeleteFailed": "Fatura nuk u fshi. Provoni përsëri.",
-    "worthPaidMark": "sa paguat"
+    "worthPaidMark": "sa paguat",
+    "usuallyCheaperCount": "{count, plural, one {# produkt zakonisht është më i lirë diku tjetër} other {# produkte zakonisht janë më të lira diku tjetër}}",
+    "usuallyCheaperHint": "Në 8 javët e fundit, një market tjetër i shiti më lirë në shumicën e javëve. Janë shënuar më poshtë.",
+    "lineUsuallyCheaperHint": "Më lirë atje në {weeks} nga {total} javë, mesatarisht me {amount}",
+    "lineUsuallyCheaperAt": "Zakonisht më lirë te:"
   },
   "ShoppingList": {
     "title": "Lista",

@@ -354,6 +354,14 @@ chain today (lines it lacks at what was paid), only chains carrying at
 least half the matched lines, cheapest first. `GET /receipts/:id` carries
 `worthToday` too, and the ok-status filter applies only to the all-receipts
 figure (one receipt shows even when total_mismatch).
+`usuallyCheaperCount` (list and one receipt) and each line's `cheaperAt`
+(one receipt: every such chain, biggest saving first) come from `ReceiptsService.usuallyCheaper`: per matched
+product, another chain cheaper than the receipt's chain by ≥3% and ≥1 den
+in ≥75% of the last 8 weeks both sold it (≥4 such weeks), weekly medians
+from `price_stores` like cost-over-time; thresholds `RECEIPT_CHEAPER_*` in
+`receipt-parser.helpers.ts`. Not "cheaper today somewhere" (one of 19
+chains almost always is): the user wants what's cheaper elsewhere most of
+the time. About 75 ms for a 19-line receipt on the NAS.
 
 **Printed prices are never changed.** Matching stores the chain's list price
 for the purchase day in `receipt_lines.listed_price` (0088); `unit_price`

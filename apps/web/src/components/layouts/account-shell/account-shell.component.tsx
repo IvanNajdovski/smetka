@@ -51,7 +51,7 @@ export const AccountShell = ({ title, icon, description, actions, back, children
           {back.label}
         </Link>
       ) : null}
-      <div className="mt-5 mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-4 mb-6 flex flex-wrap items-end justify-between gap-3 sm:mt-5 sm:mb-8 sm:gap-4">
         <div className="flex min-w-0 items-center gap-3">
           {icon}
           <div className="min-w-0">

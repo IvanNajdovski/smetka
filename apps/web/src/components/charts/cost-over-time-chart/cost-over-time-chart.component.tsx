@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { formatDay, formatShortDay, formatShortMonth } from '@/utils/helpers/date.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { CHART_HEIGHT, CHART_PAD, CHART_Y_TICKS } from './cost-over-time-chart.constants';
@@ -43,8 +44,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
   const x = (i: number) => CHART_PAD.left + (i / (weeks.length - 1)) * plotW;
   const y = (v: number) => CHART_PAD.top + (1 - (v - yMin) / (yMax - yMin || 1)) * plotH;
   const path = weeks.map((w, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(w.total).toFixed(1)}`).join(' ');
-  const day = (iso: string, withYear = false) =>
-    new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+  const day = (iso: string, withYear = false) => (withYear ? formatDay(iso, locale) : formatShortDay(iso, locale));
   // month labels: the first week of each month, thinned to fit
   const monthStarts = weeks
     .map((w, i) => ({ i, w }))
@@ -99,7 +99,7 @@ export const CostOverTimeChart = ({ data, title }: ICostOverTimeChartProps) => {
             .filter((_, k) => k % every === 0)
             .map(({ i, w }) => (
               <text key={w.week} x={x(i)} y={CHART_HEIGHT - 8} textAnchor="middle" className="fill-slate text-[11px]">
-                {new Date(`${w.week}T12:00:00`).toLocaleDateString(locale, { month: 'short' })}
+                {formatShortMonth(w.week, locale)}
               </text>
             ))}
           {/* what was paid */}
