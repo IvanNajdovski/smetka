@@ -14,7 +14,7 @@ import type { IAccountShellProps } from './account-shell.types';
 // every account page (My products, Receipts, a receipt): the tabs between
 // them, the title, and the guard: logged out goes to the login page, and
 // nothing renders until the session is known
-export const AccountShell = ({ title, description, actions, back, children }: IAccountShellProps) => {
+export const AccountShell = ({ title, icon, description, actions, back, children }: IAccountShellProps) => {
   const t = useTranslations('Account');
   const router = useRouter();
   const pathname = usePathname();
@@ -52,9 +52,12 @@ export const AccountShell = ({ title, description, actions, back, children }: IA
         </Link>
       ) : null}
       <div className="mt-5 mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-          {description ? <p className="mt-1 text-sm text-slate">{description}</p> : null}
+        <div className="flex min-w-0 items-center gap-3">
+          {icon}
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+            {description ? <p className="mt-1 text-sm text-slate">{description}</p> : null}
+          </div>
         </div>
         {actions}
       </div>

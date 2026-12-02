@@ -8,3 +8,7 @@ export const SHOPPING_LIST_MAX_QTY = 99;
 export const SHOPPING_LIST_CURRENT_KEY = 'smetka.list.current';
 /** how long edits settle before a saved list is written to the server */
 export const SHOPPING_LIST_SAVE_DELAY_MS = 600;
+/** the names a new list gets (ShoppingList.defaultListName / newListName)
+ *  in each language: a list still called one of them shows in the page's
+ *  language, since the name is saved in whichever language it was made */
+export const SHOPPING_LIST_DEFAULT_NAMES = ['Листа за купување', 'Shopping list', 'Lista e blerjeve'];

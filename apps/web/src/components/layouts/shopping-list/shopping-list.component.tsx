@@ -150,7 +150,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             <button
               type="button"
               onClick={remove}
-              className="inline-flex items-center gap-1.5 rounded-control bg-danger px-3 py-2 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+              className="inline-flex items-center gap-1.5 rounded-control border border-danger/40 bg-surface px-3 py-2 text-sm font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
             >
               <TrashIcon aria-hidden className="size-4" />
               {t('deleteList')}
@@ -199,6 +199,34 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
           <div className="flex flex-col gap-3">
+            <div className="rounded-card border border-line bg-surface p-4">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate">{t('estimateLabel')}</p>
+                  <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                    {estimate > 0 ? formatDenars(estimate, locale) : '—'}
+                  </p>
+                </div>
+                <p className="shrink-0 text-right text-sm text-ink-2">
+                  {t('leftCount', { count: left.length })}
+                  {checkedCount > 0 ? (
+                    <span className="block text-xs text-slate tabular-nums">
+                      {t('progressDone', { done: checkedCount, total: items.length })}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+              <div
+                className="mt-3 h-1.5 overflow-hidden rounded-full bg-background"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={items.length}
+                aria-valuenow={checkedCount}
+                aria-label={t('progressDone', { done: checkedCount, total: items.length })}
+              >
+                <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${(checkedCount / Math.max(items.length, 1)) * 100}%` }} />
+              </div>
+            </div>
             {isAdding ? (
               <div className="rounded-card border border-line bg-surface p-4">
                 <ShopProductSearch onDone={() => setIsAdding(false)} />
@@ -221,7 +249,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               return (
                 <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
                   <div className="flex items-center gap-1 pr-1">
-                  <DisclosureButton className="group flex min-w-0 flex-1 items-center gap-2 rounded-card px-3 py-2.5 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
+                  <DisclosureButton className="group flex min-w-0 flex-1 items-center gap-2 rounded-card px-4 py-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{group.name}</span>
                     {groupMissing > 0 ? (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs font-medium text-foreground">
@@ -268,11 +296,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             })}
 
             {items.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="text-slate">
-                  {t('leftCount', { count: left.length })}
-                  {estimate > 0 ? ` · ${t('estimate', { amount: formatDenars(estimate, locale) })}` : ''}
-                </span>
+              <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
                 <span className="flex flex-wrap items-center gap-1">
                   {checkedCount > 0 ? (
                     <button

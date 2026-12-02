@@ -1,5 +1,5 @@
 import type { IShoppingListItem } from './ShoppingList.context.types';
-import { SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_MAX_QTY } from './ShoppingList.context.constants';
+import { SHOPPING_LIST_DEFAULT_NAMES, SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_MAX_QTY } from './ShoppingList.context.constants';
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -48,3 +48,19 @@ const parseDepartment = (value: unknown): IShoppingListItem['department'] => {
 
 export const clampQty = (qty: number): number =>
   Number.isFinite(qty) ? Math.min(SHOPPING_LIST_MAX_QTY, Math.max(1, Math.round(qty))) : 1;
+
+// a list's name for display: an untouched default name ("Листа за купување
+// 2") in the page's language, any name the user typed as it is
+export const localizeListName = (
+  name: string,
+  defaultName: string,
+  numbered: (number: number) => string,
+): string => {
+  const trimmed = name.trim();
+  for (const base of SHOPPING_LIST_DEFAULT_NAMES) {
+    if (trimmed === base) return defaultName;
+    const match = trimmed.startsWith(`${base} `) ? /^\d+$/.exec(trimmed.slice(base.length + 1)) : null;
+    if (match) return numbered(Number(match[0]));
+  }
+  return name;
+};

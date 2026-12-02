@@ -49,6 +49,9 @@ export interface IReceiptLine {
 export interface IReceiptSummary extends IReceipt {
   storeName?: string;
   chainName?: string;
+  /** the chain's mark, drawn on a dark plate when logoOnDark */
+  chainLogoUrl?: string;
+  chainLogoOnDark?: boolean;
   lineCount: number;
   /** lines that resolved to a gold product */
   matchedCount: number;

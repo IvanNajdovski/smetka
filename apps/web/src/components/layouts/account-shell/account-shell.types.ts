@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 export interface IAccountShellProps {
   title: string;
+  /** before the title (a receipt's page: the chain's logo) */
+  icon?: ReactNode;
   description?: string;
   /** buttons beside the title */
   actions?: ReactNode;

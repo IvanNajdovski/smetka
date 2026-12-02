@@ -133,10 +133,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   toggle, beside the account menu) is a cart pill, teal while the list has
   products or you're on it. Scan receipt is only in the account menu (and
   the empty Receipts page). A receipt's name is chain · store · date, time
-  (`receiptTitle`); its page shows a mismatch note (lines sum vs printed
-  total), `receipt-worth-today` with `isDetail` (today at its chain, each
-  product at its cheapest chain, every other chain), and a line's chain list
-  price when it differs from the printed one. List cards' "N other chains"
+  (`receiptTitle`), with the chain's logo (`indicators/chain-mark`) on its
+  card and page title; its page shows `receipt-worth-today` with `isDetail`
+  (paid vs today at its chain, then every other chain as bars against what
+  was paid) and a line's chain list price when it differs from the printed
+  one. No "cheapest mix" and no total-mismatch flag on cards or the page
+  (the user found both distracting); only the scan dialog still warns. List cards' "N other chains"
   opens the same panel in a Popover. My products' cards take a `footer`
   (`ProductCard` → `ProductGrid` → `CompareProductList` `cardFooter`): the
   bell (notify) and Remove. A product with no price at any chain today
