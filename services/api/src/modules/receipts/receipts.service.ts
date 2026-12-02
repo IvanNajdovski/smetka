@@ -14,9 +14,12 @@ import type {
   IReceiptLineWithProduct,
   IReceiptPage,
   IReceiptWithLines,
+  IReceiptWorthToday,
+  IReceiptChainToday,
+  ICostOverTime,
   ISpendingSummary,
 } from '@smetka/shared-types';
-import type { TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
+import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
 import { ConfigService } from '@nestjs/config';
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
@@ -43,6 +46,7 @@ import {
   parseReceiptBody,
 } from './receipt-parser.helpers.js';
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
+import { buildCostWeeks } from './receipt-cost.helpers.js';
 import { abbrevLeftover, abbrevShortlistWord, abbrevTokens } from './receipt-abbrev-match.helpers.js';
 import { cyrillicLookalikes, fuzzyMatchKey, KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
 import { zeroVariants } from './receipt-ocr-repair.helpers.js';
@@ -79,6 +83,7 @@ const TOTAL_TOLERANCE = 0.5;
 const PREFIX_MIN_KEY = 10;
 const PREFIX_MAX_CANDIDATES = 20;
 const PRICE_LOOKBACK_DAYS = 14;
+/** other chains shown under a receipt's "today" figures */
 // receipt-longer-than-listing match (matchByContainedAndPrice): how many
 // listings the SQL shortlist may return before the word check
 const CONTAINED_MAX_CANDIDATES = 200;
@@ -166,7 +171,7 @@ export class ReceiptsService {
 
     // a draft stores its lines unmatched: the client resolves them one by
     // one (resolveLine) to show progress, then saves
-    const resolvedLines: (IParsedReceiptLine & { goldProductId?: string })[] = draft
+    const resolvedLines: (IParsedReceiptLine & { goldProductId?: string; listedPrice?: number })[] = draft
       ? body.lines.map((line) => ({ ...line }))
       : await this.resolveLines(body.lines, device?.chainId, userId, {
           storeId: device?.storeId ?? undefined,
@@ -219,6 +224,7 @@ export class ReceiptsService {
             qty: line.qty.toFixed(3),
             unitPrice: line.unitPrice.toFixed(2),
             lineTotal: line.lineTotal.toFixed(2),
+            listedPrice: line.listedPrice?.toFixed(2),
             vatClass: line.vatClass,
             goldProductId: line.goldProductId,
           })),
@@ -261,8 +267,14 @@ export class ReceiptsService {
       .limit(query.limit + 1)
       .offset(query.offset);
 
+    const items = rows.slice(0, query.limit).map(toReceiptSummary);
+    const worth = await this.worthToday(userId, items.map((i) => i.id));
+    for (const item of items) {
+      const w = worth.byReceipt.get(item.id);
+      if (w) item.worthToday = w;
+    }
     return {
-      items: rows.slice(0, query.limit).map(toReceiptSummary),
+      items,
       limit: query.limit,
       offset: query.offset,
       hasMore: rows.length > query.limit,
@@ -362,6 +374,7 @@ export class ReceiptsService {
         qty: receiptLines.qty,
         unitPrice: receiptLines.unitPrice,
         lineTotal: receiptLines.lineTotal,
+        listedPrice: receiptLines.listedPrice,
         vatClass: receiptLines.vatClass,
         goldProductId: receiptLines.goldProductId,
         productName: goldProducts.canonicalName,
@@ -372,7 +385,8 @@ export class ReceiptsService {
       .leftJoin(goldProducts, eq(goldProducts.id, receiptLines.goldProductId))
       .where(eq(receiptLines.receiptId, receiptId));
 
-    return { ...toReceiptSummary(row), lines: lines.map(toReceiptLine) };
+    const worth = (await this.worthToday(userId, [receiptId])).byReceipt.get(receiptId);
+    return { ...toReceiptSummary(row), ...(worth ? { worthToday: worth } : {}), lines: lines.map(toReceiptLine) };
   }
 
   /**
@@ -506,11 +520,12 @@ export class ReceiptsService {
       .update(receiptLines)
       .set({
         goldProductId: link.goldProductId,
-        unitPrice: priced.unitPrice.toFixed(2),
-        lineTotal: priced.lineTotal.toFixed(2),
+        listedPrice: priced.listedPrice?.toFixed(2) ?? null,
       })
       .where(eq(receiptLines.id, line.id));
 
+    // (prices are never changed, so this only settles a receipt whose read
+    // lines already add up) — kept for receipts stored before 0088:
     // the corrected price can make a total_mismatch receipt add up: it's ok
     // now, and its matched lines (this one included) reach the stats
     // (a draft is settled and counted by save() instead)
@@ -521,8 +536,7 @@ export class ReceiptsService {
     ) {
       return toReceiptLine({
         ...line,
-        unitPrice: priced.unitPrice.toFixed(2),
-        lineTotal: priced.lineTotal.toFixed(2),
+        listedPrice: priced.listedPrice?.toFixed(2) ?? null,
         goldProductId: link.goldProductId,
         productName: link.name,
         productNameEn: link.nameEn,
@@ -542,8 +556,7 @@ export class ReceiptsService {
 
     return toReceiptLine({
       ...line,
-      unitPrice: priced.unitPrice.toFixed(2),
-      lineTotal: priced.lineTotal.toFixed(2),
+      listedPrice: priced.listedPrice?.toFixed(2) ?? null,
       goldProductId: link.goldProductId,
       productName: link.name,
       productNameEn: link.nameEn,
@@ -568,8 +581,7 @@ export class ReceiptsService {
           .update(receiptLines)
           .set({
             goldProductId: resolved.goldProductId,
-            unitPrice: resolved.unitPrice.toFixed(2),
-            lineTotal: resolved.lineTotal.toFixed(2),
+            listedPrice: resolved.listedPrice?.toFixed(2) ?? null,
           })
           .where(eq(receiptLines.id, line.id));
       }
@@ -594,7 +606,7 @@ export class ReceiptsService {
 
   /**
    * Stores a draft: it's listed from now on, its status is settled from the
-   * (now database-priced) lines, and an ok receipt's matched lines reach the
+   * (printed) lines, and an ok receipt's matched lines reach the
    * stats. Saving a saved receipt changes nothing.
    */
   async save(userId: string, receiptId: string): Promise<IReceipt> {
@@ -780,7 +792,9 @@ export class ReceiptsService {
       .orderBy(desc(lineSpend))
       .limit(SPENDING_TOP_PRODUCTS);
 
+    const { all: worthToday } = await this.worthToday(userId);
     return {
+      ...(worthToday ? { worthToday } : {}),
       months: months.map((m) => ({
         month: m.month,
         total: Number(m.total),
@@ -794,6 +808,211 @@ export class ReceiptsService {
         lineCount: Number(p.lineCount),
       })),
     };
+  }
+
+  /**
+   * The user's saved, parsed receipts (all, or `receiptIds`) priced on the
+   * latest gold_chain_prices day: a matched line at today's price × its
+   * quantity, at the receipt's chain and at the cheapest chain; a line with
+   * no price there today (and an unmatched one) counts at what was paid, so
+   * each total covers the whole receipt. Per receipt and summed.
+   */
+  private async worthToday(
+    userId: string,
+    receiptIds?: string[],
+  ): Promise<{ byReceipt: Map<string, IReceiptWorthToday>; all?: IReceiptWorthToday }> {
+    const byReceipt = new Map<string, IReceiptWorthToday>();
+    if (receiptIds && receiptIds.length === 0) return { byReceipt };
+    const only = receiptIds
+      ? sql`and r.id in (${sql.join(
+          receiptIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`
+      : sql``;
+    const rows = (await this.db.execute(sql`
+      with latest as (select max(day) as day from gold_chain_prices),
+      today as (
+        select g.gold_product_id, g.chain_id, min(g.price) as price
+        from gold_chain_prices g, latest
+        where g.day = latest.day and not g.second_class
+        group by 1, 2
+      ),
+      cheapest as (select gold_product_id, min(price) as price from today group by 1),
+      own as (
+        select r.id, r.chain_id, r.total::float8 as total
+        from receipts r
+        -- the totals take fully read receipts only; one receipt's own figures
+        -- show even when its lines don't add up (the gap counts at what was paid)
+        where r.user_id = ${userId} and r.saved ${receiptIds ? sql`` : sql`and r.parse_status = ${ReceiptParseStatusEnum.Ok}`} ${only}
+      ),
+      lines as (
+        select o.id,
+               rl.line_total::float8 as paid,
+               rl.qty::float8 * t.price as at_chain,
+               rl.qty::float8 * c.price as at_cheapest
+        from own o
+        join receipt_lines rl on rl.receipt_id = o.id and rl.gold_product_id is not null
+        left join today t on t.gold_product_id = rl.gold_product_id and t.chain_id = o.chain_id
+        left join cheapest c on c.gold_product_id = rl.gold_product_id
+      )
+      select o.id, o.total, (select day::text from latest) as day,
+             coalesce(sum(l.at_chain - l.paid) filter (where l.at_chain is not null), 0) as chain_delta,
+             count(l.at_chain)::int as chain_lines,
+             coalesce(sum(l.at_cheapest - l.paid) filter (where l.at_cheapest is not null), 0) as cheapest_delta,
+             count(l.at_cheapest)::int as cheapest_lines,
+             count(l.id)::int as matched_lines
+      from own o
+      left join lines l on l.id = o.id
+      group by o.id, o.total
+    `)) as unknown as {
+      id: string;
+      total: number;
+      day: string | null;
+      chain_delta: number;
+      chain_lines: number;
+      cheapest_delta: number;
+      cheapest_lines: number;
+      matched_lines: number;
+    }[];
+    const round = (n: number) => Math.round(n * 100) / 100;
+    // listed receipts: each one at every other chain today
+    const perChain = new Map<string, IReceiptChainToday[]>();
+    if (receiptIds) {
+      const chainRows = (await this.db.execute(sql`
+        with latest as (select max(day) as day from gold_chain_prices),
+        today as (
+          select g.gold_product_id, g.chain_id, min(g.price) as price
+          from gold_chain_prices g, latest
+          where g.day = latest.day and not g.second_class
+          group by 1, 2
+        )
+        select r.id, ch.id as chain_id, ch.name, ch.slug, ch.logo_url, ch.logo_on_dark,
+               r.total::float8 + sum(rl.qty::float8 * t.price - rl.line_total::float8) as total,
+               count(*)::int as found
+        from receipts r
+        join receipt_lines rl on rl.receipt_id = r.id and rl.gold_product_id is not null
+        join today t on t.gold_product_id = rl.gold_product_id
+        join chains ch on ch.id = t.chain_id
+        where r.user_id = ${userId} and r.saved ${only} and t.chain_id is distinct from r.chain_id
+        group by r.id, r.total, ch.id, ch.name, ch.slug, ch.logo_url, ch.logo_on_dark
+      `)) as unknown as { id: string; chain_id: string; name: string; slug: string; logo_url: string | null; logo_on_dark: boolean; total: number; found: number }[];
+      for (const c of chainRows) {
+        const list = perChain.get(c.id) ?? [];
+        list.push({
+          chainId: c.chain_id,
+          name: c.name,
+          slug: c.slug,
+          ...(c.logo_url ? { logoUrl: c.logo_url } : {}),
+          ...(c.logo_on_dark ? { logoOnDark: true } : {}),
+          total: round(Number(c.total)),
+          found: Number(c.found),
+        });
+        perChain.set(c.id, list);
+      }
+    }
+    let all: IReceiptWorthToday | undefined;
+    for (const row of rows) {
+      if (!row.day) continue;
+      const paid = Number(row.total);
+      const worth: IReceiptWorthToday = {
+        day: row.day,
+        paid,
+        atChain: round(paid + Number(row.chain_delta)),
+        atChainLines: Number(row.chain_lines),
+        cheapest: round(paid + Number(row.cheapest_delta)),
+        cheapestLines: Number(row.cheapest_lines),
+        matchedLines: Number(row.matched_lines),
+      };
+      // every other chain carrying at least half the matched lines (fewer
+      // and its total is mostly what was paid), cheapest first
+      const chains = (perChain.get(row.id) ?? [])
+        .filter((c) => c.found * 2 >= worth.matchedLines!)
+        .sort((a, b) => a.total - b.total || b.found - a.found);
+      if (receiptIds && chains.length) worth.chains = chains;
+      byReceipt.set(row.id, worth);
+      all = all
+        ? {
+            day: worth.day,
+            paid: round(all.paid + worth.paid),
+            atChain: round(all.atChain + worth.atChain),
+            atChainLines: all.atChainLines + worth.atChainLines,
+            cheapest: round(all.cheapest + worth.cheapest),
+            cheapestLines: all.cheapestLines + worth.cheapestLines,
+            matchedLines: (all.matchedLines ?? 0) + (worth.matchedLines ?? 0),
+          }
+        : worth;
+    }
+    return { byReceipt, all };
+  }
+
+  /**
+   * The user's saved, parsed receipts (all, or one) as a basket: each
+   * matched line's gold product, quantity and chain, priced week by week
+   * over the last `weeks` at the median of that chain's store prices (from
+   * the `price_stores` spans of its listings). A week with no price carries
+   * the nearest known one; a line never priced, and every unmatched line,
+   * counts at what was paid. Weeks before any price history are left out.
+   */
+  async costOverTime(userId: string, query: TCostOverTimeQuery): Promise<ICostOverTime> {
+    const only = query.receiptId ? sql`and r.id = ${query.receiptId}::uuid` : sql``;
+    // all receipts: fully read ones only; one receipt: even when its lines
+    // don't add up (the gap counts at what was paid, like an unmatched line)
+    const ok = query.receiptId ? sql`` : sql`and r.parse_status = ${ReceiptParseStatusEnum.Ok}`;
+    const own = sql`r.user_id = ${userId} and r.saved ${ok} ${only}`;
+    const [head] = (await this.db.execute(sql`
+      select coalesce(sum(r.total), 0)::float8 as paid,
+             min((r.purchased_at at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)})::date)::text as purchased_on,
+             count(*)::int as receipts
+      from receipts r where ${own}
+    `)) as unknown as { paid: number; purchased_on: string | null; receipts: number }[];
+    if (query.receiptId && !head?.receipts) throw new NotFoundException('Receipt not found');
+    const basket = (await this.db.execute(sql`
+      select rl.gold_product_id as g, r.chain_id as c,
+             sum(rl.qty)::float8 as q, sum(rl.line_total)::float8 as paid
+      from receipts r
+      join receipt_lines rl on rl.receipt_id = r.id
+      where ${own} and rl.gold_product_id is not null and r.chain_id is not null
+      group by 1, 2
+    `)) as unknown as { g: string; c: string; q: number; paid: number }[];
+    const weeks = (await this.db.execute(sql`
+      select generate_series(
+        date_trunc('week', current_date - ${(query.weeks - 1) * 7}::int)::date,
+        date_trunc('week', current_date)::date,
+        interval '1 week'
+      )::date::text as w
+    `)) as unknown as { w: string }[];
+    const observed =
+      basket.length === 0
+        ? []
+        : ((await this.db.execute(sql`
+      with basket(g, c) as (values ${sql.join(
+        basket.map((b) => sql`(${b.g}::uuid, ${b.c}::uuid)`),
+        sql`, `,
+      )}),
+      weeks as (
+        select generate_series(
+          date_trunc('week', current_date - ${(query.weeks - 1) * 7}::int)::date,
+          date_trunc('week', current_date)::date,
+          interval '1 week'
+        )::date as w
+      )
+      select b.g, b.c, wk.w::text as w,
+             percentile_cont(0.5) within group (order by pp.price::float8) as price
+      from basket b
+      join silver_products_gold_product sg on sg.gold_product_id = b.g
+      join raw_products rp on rp.silver_product_id = sg.silver_product_id and rp.chain_id = b.c
+      join prices pp on pp.raw_product_id = rp.id
+      join price_stores ps on ps.price_id = pp.id
+      join weeks wk on ps.first_seen <= wk.w + 6 and ps.last_seen >= wk.w
+      group by 1, 2, 3
+    `)) as unknown as { g: string; c: string; w: string; price: number }[]);
+    return buildCostWeeks({
+      weekStarts: weeks.map((w) => w.w),
+      basket,
+      observed,
+      paid: Number(head?.paid ?? 0),
+      purchasedOn: query.receiptId ? (head?.purchased_on ?? undefined) : undefined,
+    });
   }
 
   private summaryColumns() {
@@ -841,12 +1060,12 @@ export class ReceiptsService {
     chainId: string | undefined,
     userId: string,
     at: { storeId?: string; purchasedAt: Date },
-  ): Promise<(IParsedReceiptLine & { goldProductId?: string })[]> {
+  ): Promise<(IParsedReceiptLine & { goldProductId?: string; listedPrice?: number })[]> {
     if (!chainId) {
       return lines.map((line) => ({ ...line }));
     }
 
-    const resolved: (IParsedReceiptLine & { goldProductId?: string })[] = [];
+    const resolved: (IParsedReceiptLine & { goldProductId?: string; listedPrice?: number })[] = [];
     for (const line of lines) {
       let silverProductId: string | undefined;
 
@@ -1050,11 +1269,14 @@ export class ReceiptsService {
    * the line total is quantity x that price. Unchanged when the archive has
    * no price for it.
    */
+  // the chain's price for the matched listing, kept beside the printed one
+  // (which is never changed): the read price when the archive has it (or a
+  // misread 8/6-for-0 variant of it), else the nearest archived price
   private async withDatabasePrice<T extends IParsedReceiptLine>(
     line: T,
     silverProductId: string,
     at: { storeId?: string; purchasedAt: Date },
-  ): Promise<T> {
+  ): Promise<T & { listedPrice?: number }> {
     const inWindow = (await this.storeOrChainPrices([silverProductId], at, FUZZY_DAYS_AFTER)).get(silverProductId) ?? [];
     if (inWindow.length === 0) {
       return line;
@@ -1066,7 +1288,7 @@ export class ReceiptsService {
       const pool = latest?.length ? latest : inWindow;
       price = pool.reduce((a, b) => (Math.abs(b - line.unitPrice) < Math.abs(a - line.unitPrice) ? b : a));
     }
-    return { ...line, unitPrice: price, lineTotal: Math.round(line.qty * price * 100) / 100 };
+    return { ...line, listedPrice: price };
   }
 
   private async matchByFuzzyAndPrice(

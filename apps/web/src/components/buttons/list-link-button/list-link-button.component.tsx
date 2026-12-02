@@ -1,30 +1,39 @@
 'use client';
 
-import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
+import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-// the header's way to the shopping list, for everyone: an icon with how
-// many lines are left to buy (a word beside it from `sm` up)
+// the header's way to the shopping list, for everyone: a cart pill with how
+// many products are left to buy. It fills teal while the list has products
+// (and on the list itself); on phones it's the cart with the count on it.
 export const ListLinkButton = () => {
   const t = useTranslations('ShoppingList');
+  const pathname = usePathname();
   const { items, isHydrated } = useShoppingList();
-  const left = items.filter((i) => !i.checked).length;
+  const left = isHydrated ? items.filter((i) => !i.checked).length : 0;
+  const isHere = pathname === '/list' || pathname.startsWith('/list/');
+  const isFilled = left > 0 || isHere;
 
   return (
     <Link
       href="/list"
-      aria-label={left > 0 ? t('headerLinkCount', { count: left }) : t('title')}
-      className="relative inline-flex h-9 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+      aria-label={left > 0 ? t('headerLinkCount', { count: left }) : t('headerLink')}
+      aria-current={isHere ? 'page' : undefined}
+      className={`relative inline-flex h-9 items-center gap-2 rounded-full border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+        isFilled
+          ? 'border-teal/30 bg-teal-soft text-teal hover:border-teal/60'
+          : 'border-line bg-surface text-ink-2 hover:border-ink-2/30 hover:text-foreground'
+      } w-9 justify-center sm:w-auto sm:justify-start sm:pr-1.5 sm:pl-3 ${left > 0 ? '' : 'sm:pr-3'}`}
     >
-      <ClipboardDocumentListIcon aria-hidden className="size-5" />
-      <span className="hidden sm:inline">{t('title')}</span>
-      {isHydrated && left > 0 ? (
+      <ShoppingCartIcon aria-hidden className="size-5 shrink-0" />
+      <span className="hidden sm:inline">{t('headerLink')}</span>
+      {left > 0 ? (
         <span
           aria-hidden
-          className="absolute -top-0.5 left-5 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[10px] font-semibold text-paper tabular-nums sm:static sm:h-5 sm:min-w-5 sm:text-xs"
+          className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[10px] font-semibold text-paper tabular-nums ring-2 ring-surface sm:static sm:h-6 sm:min-w-6 sm:px-1.5 sm:text-xs sm:ring-0"
         >
           {left}
         </span>

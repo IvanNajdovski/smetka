@@ -1,0 +1,103 @@
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+
+import { and, desc, eq, sql } from 'drizzle-orm';
+
+import type { ISavedShoppingList, IShoppingListLine } from '@smetka/shared-types';
+import { SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES } from '@smetka/validation';
+import type { TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
+
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { goldProducts, shoppingLists, userProductStats } from '../database/schema.js';
+
+type TListRow = typeof shoppingLists.$inferSelect;
+
+const toList = (row: TListRow): ISavedShoppingList => ({
+  id: row.id,
+  name: row.name,
+  items: (row.items as IShoppingListLine[]) ?? [],
+  updatedAt: row.updatedAt.toISOString(),
+});
+
+/** A signed-in user's saved shopping lists. The web writes a list's lines
+ *  whole (it owns their order and ticks); a new list can start from the
+ *  user's favourites (followed or bought products, see WatchlistService). */
+@Injectable()
+export class ShoppingListsService {
+  constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
+
+  async list(userId: string): Promise<ISavedShoppingList[]> {
+    const rows = await this.db
+      .select()
+      .from(shoppingLists)
+      .where(eq(shoppingLists.userId, userId))
+      .orderBy(desc(shoppingLists.updatedAt));
+    return rows.map(toList);
+  }
+
+  async create(userId: string, input: TCreateShoppingListInput): Promise<ISavedShoppingList> {
+    const [{ count }] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(shoppingLists)
+      .where(eq(shoppingLists.userId, userId));
+    if (count >= SHOPPING_LISTS_MAX) throw new BadRequestException(`At most ${SHOPPING_LISTS_MAX} lists`);
+    const items = input.fromFavourites ? await this.favourites(userId) : (input.items ?? []);
+    const [row] = await this.db.insert(shoppingLists).values({ userId, name: input.name, items }).returning();
+    return toList(row);
+  }
+
+  async update(userId: string, id: string, input: TUpdateShoppingListInput): Promise<ISavedShoppingList> {
+    const [row] = await this.db
+      .update(shoppingLists)
+      .set({
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.items !== undefined ? { items: input.items } : {}),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
+      .returning();
+    if (!row) throw new NotFoundException('List not found');
+    return toList(row);
+  }
+
+  async remove(userId: string, id: string): Promise<{ id: string }> {
+    const [row] = await this.db
+      .delete(shoppingLists)
+      .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
+      .returning({ id: shoppingLists.id });
+    if (!row) throw new NotFoundException('List not found');
+    return row;
+  }
+
+  /** the user's followed products (released gold only) as list lines,
+   *  most recently bought first */
+  private async favourites(userId: string): Promise<IShoppingListLine[]> {
+    const rows = await this.db
+      .select({
+        id: goldProducts.id,
+        name: goldProducts.canonicalName,
+        nameEn: goldProducts.canonicalNameEn,
+        imageUrl: goldProducts.imageUrl,
+      })
+      .from(userProductStats)
+      .innerJoin(goldProducts, eq(goldProducts.id, userProductStats.goldProductId))
+      .where(
+        and(
+          eq(userProductStats.userId, userId),
+          eq(userProductStats.muted, false),
+          eq(goldProducts.status, 'released'),
+        ),
+      )
+      .orderBy(sql`${userProductStats.lastPurchasedAt} desc nulls last`, desc(userProductStats.updatedAt))
+      .limit(SHOPPING_LIST_MAX_LINES);
+    const now = Date.now();
+    return rows.map((r, i) => ({
+      id: r.id,
+      qty: 1,
+      checked: false,
+      name: r.name,
+      ...(r.nameEn ? { nameEn: r.nameEn } : {}),
+      ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+      addedAt: now + i,
+    }));
+  }
+}

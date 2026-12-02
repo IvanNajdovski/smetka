@@ -15,6 +15,13 @@ const ReceiptScanModal = lazy(() =>
   import('@/components/modals/receipt-scan-modal/receipt-scan-modal.component').then((m) => ({ default: m.ReceiptScanModal })),
 );
 
+const RenameListModal = lazy(() =>
+  import('@/components/modals/rename-list-modal/rename-list-modal.component').then((m) => ({ default: m.RenameListModal })),
+);
+const ConfirmModal = lazy(() =>
+  import('@/components/modals/confirm-modal/confirm-modal.component').then((m) => ({ default: m.ConfirmModal })),
+);
+
 // the only place the open modal is rendered; each modal's code loads when
 // it is first opened
 export const ModalRenderer = () => {
@@ -31,6 +38,10 @@ export const ModalRenderer = () => {
         return <RequestChainModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ReceiptScan:
         return <ReceiptScanModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.RenameList:
+        return <RenameListModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.Confirm:
+        return <ConfirmModal config={current.config} onClose={onClose} />;
     }
   })();
 

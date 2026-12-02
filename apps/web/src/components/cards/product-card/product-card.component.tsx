@@ -39,7 +39,7 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, showListButton = true }: IProductCardProps) => {
+export const ProductCard = ({ product, offers, showListButton = true, footer }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
@@ -208,6 +208,11 @@ export const ProductCard = ({ product, offers, showListButton = true }: IProduct
           </div>
         )}
       </div>
+      {footer ? (
+        <div className="col-span-2 mt-3 flex items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
+          {footer}
+        </div>
+      ) : null}
     </article>
   );
 };

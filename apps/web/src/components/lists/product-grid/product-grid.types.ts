@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ILandingCompareProduct } from '@smetka/shared-types';
 
 export interface IProductGridProps {
@@ -17,4 +18,6 @@ export interface IProductGridProps {
   onLoadMore: () => void;
   /** shown when nothing is listed */
   emptyText: string;
+  /** actions under each card (My products) */
+  cardFooter?: (product: ILandingCompareProduct) => ReactNode;
 }

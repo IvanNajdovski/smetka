@@ -11,10 +11,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { lineSuggestionsQuerySchema, listReceiptsQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
+import { lineSuggestionsQuerySchema, listReceiptsQuerySchema,
+  costOverTimeQuerySchema, matchReceiptLineSchema, uploadReceiptSchema } from '@smetka/validation';
 import type {
   TLineSuggestionsQuery,
   TListReceiptsQuery,
+  TCostOverTimeQuery,
   TMatchReceiptLineInput,
   TUploadReceiptInput,
 } from '@smetka/validation';
@@ -47,6 +49,15 @@ export class ReceiptsController {
     @Query(new ZodValidationPipe(listReceiptsQuerySchema)) query: TListReceiptsQuery,
   ) {
     return this.receiptsService.list(user.sub, query);
+  }
+
+  // declared before ':id' (like "spending"): all receipts' products, or one's, week by week
+  @Get('cost-over-time')
+  async costOverTime(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Query(new ZodValidationPipe(costOverTimeQuerySchema)) query: TCostOverTimeQuery,
+  ) {
+    return this.receiptsService.costOverTime(user.sub, query);
   }
 
   // declared before ':id' so "spending" isn't read as a receipt id

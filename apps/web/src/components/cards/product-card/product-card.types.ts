@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ILandingOffer, ILandingProduct } from '@smetka/shared-types';
 
 export interface IProductCardProps {
@@ -8,4 +9,6 @@ export interface IProductCardProps {
   offers?: ILandingOffer[];
   /** the "Add to list" button (default on) */
   showListButton?: boolean;
+  /** a row of actions under the card (My products: the bell and Remove) */
+  footer?: ReactNode;
 }

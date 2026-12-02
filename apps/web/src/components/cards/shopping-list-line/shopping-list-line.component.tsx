@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { CheckIcon, MinusIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { CheckIcon, MinusIcon, NoSymbolIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -9,6 +9,7 @@ import { SHOPPING_LIST_MAX_QTY } from '@/context/shopping-list/ShoppingList.cont
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
 
 import type { IShoppingListLineProps } from './shopping-list-line.types';
 
@@ -18,12 +19,14 @@ const ROUND_BUTTON =
 // one line of the shopping list: tick (or tap the name) when it's in the
 // basket, today's lowest price, − qty + (− at 1 takes it off); a ticked
 // line greys out and offers only removing it
-export const ShoppingListLine = ({ item, price, isPriceLoading }: IShoppingListLineProps) => {
+export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showUnavailable = false }: IShoppingListLineProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
   const { setQty, toggleChecked, remove } = useShoppingList();
   const name = localName({ mk: item.name, en: item.nameEn });
+  const isNoPrice = price === undefined && !isPriceLoading;
+  const isUnavailable = isNoPrice && showUnavailable;
 
   return (
     <div className={`flex items-center gap-3 p-3 ${item.checked ? 'bg-background' : ''}`}>
@@ -46,7 +49,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading }: IShoppingListL
         onClick={() => toggleChecked(item.id)}
         className={`flex min-w-0 flex-1 items-center gap-3 text-left ${item.checked ? 'opacity-50' : ''}`}
       >
-        <span className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
+        <span className={`size-11 shrink-0 overflow-hidden rounded-control bg-photo ${isUnavailable ? 'opacity-50 grayscale' : ''}`}>
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
@@ -56,15 +59,25 @@ export const ShoppingListLine = ({ item, price, isPriceLoading }: IShoppingListL
         </span>
         <span className="min-w-0 flex-1">
           <span className={`line-clamp-2 text-sm text-foreground ${item.checked ? 'line-through' : ''}`}>{name}</span>
-          <span className="block text-xs text-slate tabular-nums">
-            {price !== undefined
-              ? item.qty > 1
-                ? t('priceTimes', { amount: formatDenars(price, locale), qty: item.qty })
-                : t('priceFrom', { amount: formatDenars(price, locale) })
-              : isPriceLoading
-                ? '…'
-                : t('noPriceToday')}
-          </span>
+          {isUnavailable ? (
+            <UnavailableBadge className="mt-0.5" />
+          ) : (
+            <span className="block text-xs text-slate tabular-nums">
+              {price !== undefined
+                ? item.qty > 1
+                  ? t('priceTimes', { amount: formatDenars(price, locale), qty: item.qty })
+                  : t('priceFrom', { amount: formatDenars(price, locale) })
+                : isNoPrice
+                  ? t('noPriceToday')
+                  : '…'}
+            </span>
+          )}
+          {!isUnavailable && missingAt !== undefined ? (
+            <span className="mt-0.5 inline-flex items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs font-medium text-foreground">
+              <NoSymbolIcon aria-hidden className="size-3.5 text-amber" />
+              {missingAt ? t('missingAt', { store: missingAt }) : t('missingInTrip')}
+            </span>
+          ) : null}
         </span>
       </button>
       {item.checked ? (

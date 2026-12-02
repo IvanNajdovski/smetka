@@ -18,8 +18,33 @@ export interface IShoppingListItem {
 
 export type TShoppingListProduct = Pick<IShoppingListItem, 'id' | 'name' | 'nameEn' | 'imageUrl'>;
 
+/** a signed-in user's list, as the switcher shows it */
+export interface IShoppingListSummary {
+  id: string;
+  name: string;
+  count: number;
+  items: IShoppingListItem[];
+  updatedAt: string;
+}
+
 export interface IShoppingListContextValue {
   items: IShoppingListItem[];
+  /** signed in, with the lists loaded: lines are saved to the account */
+  isSaved: boolean;
+  /** the account's lists (empty when signed out) and the open one */
+  lists: IShoppingListSummary[];
+  currentListId?: string;
+  switchList: (id: string) => void;
+  /** a new list, empty or started from the user's favourites, opened at once */
+  /** resolves to the new list's id (now open) */
+  createList: (name: string, fromFavourites: boolean) => Promise<string>;
+  renameList: (name: string) => void;
+  /** deletes a list (the open one by default; then the next opens, a new
+   *  empty one if none is left) */
+  /** resolves to the list now open */
+  deleteList: (id?: string) => Promise<string | undefined>;
+  /** takes several lines off at once (a section's Clear) */
+  removeMany: (ids: string[]) => void;
   /** false until the browser's saved list is read (the server renders none) */
   isHydrated: boolean;
   has: (id: string) => boolean;

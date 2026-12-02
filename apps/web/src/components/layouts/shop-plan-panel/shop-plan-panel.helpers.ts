@@ -40,36 +40,76 @@ export const shareOut = (
   return { stores: shared, missing, total: Math.round(shared.reduce((t, s) => t + s.subtotal, 0) * 100) / 100 };
 };
 
-export interface ISplitOption {
-  plan: IShopPlan;
-  /** products it finds that one store doesn't */
-  more: number;
-  /** denars saved against the option before it (one store, or `finds`) */
-  saved: number;
-}
-
-// what to offer next to the one-store answer, each with the fewest stores:
-// `finds`, the smallest split that finds the most products one store lacks;
-// `saves`, a bigger split with as much found that saves at least
-// SPLIT_MIN_SHARE and SPLIT_MIN_DENARS against `finds` (or one store)
-export const splitOptions = (plans: IShopPlan[]): { finds?: ISplitOption; saves?: ISplitOption } => {
-  const one = plans[0];
-  if (!one || one.stores.length === 0) return {};
-  const splits = plans.slice(1).filter((p) => p.stores.length >= 2).sort((a, b) => a.stores.length - b.stores.length);
-  let finds: ISplitOption | undefined;
-  for (const plan of splits) {
-    const more = one.missing.length - plan.missing.length;
-    if (more > (finds?.more ?? 0)) finds = { plan, more, saved: Math.round((one.total - plan.total) * 100) / 100 };
+// the visitor's store kept (everything it has is bought there) and one
+// more store for what it lacks; with `moveCheaper`, what the added store
+// sells for less goes there too (strictly less: a tie stays put)
+export const keepAndAdd = (
+  kept: IShopPlanStore,
+  added: IShopPlanStore,
+  products: IShopPlanItem[],
+  moveCheaper = false,
+): { stores: IShopPlanStore[]; missing: IShopPlanItem[]; total: number } => {
+  const keptItems: IShopPlanItem[] = [];
+  const addedItems: IShopPlanItem[] = [];
+  const missing: IShopPlanItem[] = [];
+  for (const product of products) {
+    const atKept = kept.offers.find((o) => o.goldProductId === product.goldProductId);
+    const atAdded = added.offers.find((o) => o.goldProductId === product.goldProductId);
+    const toAdded = atAdded && (!atKept || (moveCheaper && atAdded.price < atKept.price));
+    const offer = toAdded ? atAdded : atKept;
+    if (!offer) missing.push(product);
+    else (toAdded ? addedItems : keptItems).push({ ...product, price: offer.price, regularPrice: offer.regularPrice });
   }
-  const base = finds?.plan ?? one;
-  let saves: ISplitOption | undefined;
-  for (const plan of splits) {
+  const withItems = (store: IShopPlanStore, items: IShopPlanItem[]) => ({
+    ...store,
+    items: items.sort((x, y) => x.name.localeCompare(y.name)),
+    subtotal: Math.round(items.reduce((t, i) => t + (i.price ?? 0) * (i.quantity ?? 1), 0) * 100) / 100,
+  });
+  const stores = [withItems(kept, keptItems), withItems(added, addedItems)];
+  return { stores, missing, total: Math.round(stores.reduce((t, x) => t + x.subtotal, 0) * 100) / 100 };
+};
+
+// the store to add to `kept`: of the other chains' stores, the one that
+// has the most of what `kept` lacks, then the cheapest for those, then the
+// nearest
+export const bestAddition = (
+  kept: IShopPlanStore,
+  candidates: IShopPlanStore[],
+  products: IShopPlanItem[],
+): { store: IShopPlanStore; more: number; trip: ReturnType<typeof keepAndAdd> } | undefined => {
+  const lacking = products.filter((p) => !kept.offers.some((o) => o.goldProductId === p.goldProductId)).length;
+  if (lacking === 0) return undefined;
+  let best: { store: IShopPlanStore; more: number; trip: ReturnType<typeof keepAndAdd> } | undefined;
+  for (const store of candidates) {
+    if (store.chain.id === kept.chain.id) continue;
+    const trip = keepAndAdd(kept, store, products);
+    const more = lacking - trip.missing.length;
+    if (more === 0) continue;
+    const better =
+      !best ||
+      more > best.more ||
+      (more === best.more && trip.total < best.trip.total) ||
+      (more === best.more && trip.total === best.trip.total && (store.distanceKm ?? Infinity) < (best.store.distanceKm ?? Infinity));
+    if (better) best = { store, more, trip };
+  }
+  return best;
+};
+
+// a bigger split from the API worth offering beside the kept store (and
+// its addition): as much found, more stores, and it saves at least
+// SPLIT_MIN_SHARE and SPLIT_MIN_DENARS against that trip
+export const savingSplit = (
+  plans: IShopPlan[],
+  base: { stores: unknown[]; missing: unknown[]; total: number },
+): { plan: IShopPlan; saved: number } | undefined => {
+  let best: { plan: IShopPlan; saved: number } | undefined;
+  for (const plan of plans) {
     if (plan.stores.length <= base.stores.length || plan.missing.length > base.missing.length) continue;
     const saved = Math.round((base.total - plan.total) * 100) / 100;
     if (saved < SPLIT_MIN_DENARS || saved < base.total * SPLIT_MIN_SHARE) continue;
-    if (!saves || saved > saves.saved) saves = { plan, more: one.missing.length - plan.missing.length, saved };
+    if (!best || saved > best.saved) best = { plan, saved };
   }
-  return { finds, saves };
+  return best;
 };
 
 // another store against the one-store answer: how many list products it

@@ -15,6 +15,38 @@ export const useWatchlistIdsQuery = (enabled: boolean) =>
     staleTime: 5 * 60 * 1000,
   });
 
+const WATCHLIST_QUIET_QUERY_KEY = ['watchlist', 'quiet'];
+
+// followed products with notifications off (the bell on My products)
+export const useWatchlistQuietQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: WATCHLIST_QUIET_QUERY_KEY,
+    queryFn: watchlistService.getWatchlistQuietIds,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+
+// the bell: flips straight away, back if the request fails
+export const useSetNotifyMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldProductId, notify }: { goldProductId: string; notify: boolean }) =>
+      watchlistService.setWatchlistNotify(goldProductId, notify),
+    onMutate: async ({ goldProductId, notify }) => {
+      await queryClient.cancelQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
+      const previous = queryClient.getQueryData<string[]>(WATCHLIST_QUIET_QUERY_KEY);
+      queryClient.setQueryData<string[]>(WATCHLIST_QUIET_QUERY_KEY, (ids = []) =>
+        notify ? ids.filter((id) => id !== goldProductId) : [...new Set([...ids, goldProductId])],
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      queryClient.setQueryData(WATCHLIST_QUIET_QUERY_KEY, context?.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY }),
+  });
+};
+
 // follow or unfollow; the heart flips straight away and flips back if the
 // request fails
 export const useToggleFollowMutation = () => {

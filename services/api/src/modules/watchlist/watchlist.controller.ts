@@ -1,7 +1,7 @@
-import { Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 
-import { landingProductsQuerySchema } from '@smetka/validation';
-import type { TLandingProductsQuery } from '@smetka/validation';
+import { landingProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
+import type { TLandingProductsQuery, TWatchlistNotifyInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -30,6 +30,21 @@ export class WatchlistController {
   @Get('ids')
   async ids(@CurrentUser() user: IAuthenticatedUser) {
     return this.watchlistService.ids(user.sub);
+  }
+
+  /** followed products with notifications off (the bell) */
+  @Get('quiet')
+  async quiet(@CurrentUser() user: IAuthenticatedUser) {
+    return this.watchlistService.quietIds(user.sub);
+  }
+
+  @Patch(':productId/notify')
+  async notify(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @Body(new ZodValidationPipe(watchlistNotifySchema)) body: TWatchlistNotifyInput,
+  ) {
+    return this.watchlistService.setNotify(user.sub, productId, body.notify);
   }
 
   /** the web's "My products": followed products priced like the compare

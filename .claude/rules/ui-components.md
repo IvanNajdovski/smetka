@@ -50,7 +50,14 @@ kind-by-kind to what each app actually ends up needing):
   `shopping-list`: the `/list` page, its lines grouped by department in
   accordions (one line is `cards/shopping-list-line`); `shop-plan-panel`: its "where
   to buy" answer; `lists/shop-plan-other-stores`: the other chains' stores against
-  the one-store answer;
+  the one-store answer; `cards/shop-plan-trip-bar`: the answer's bar and
+  store chips;
+  `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
+  `modals/rename-list-modal`; `charts/cost-over-time-chart`: receipts over time;
+  `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
+  a receipt priced today;
+  `forms/shopping-list-switcher`: a signed-in user's lists; `buttons/confirm-button`:
+  a destructive action in two taps;
   `site-footer`: every page's footer, rendered after `<main>` like the
   header before it; `account-shell`: the account pages' tabs, title and
   logged-out guard)

@@ -60,6 +60,11 @@ function createFakeDb(results: unknown[][]) {
       return builder();
     },
     transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+    // raw SQL (worthToday): no rows, so no receipt is priced today
+    execute: async (...args: unknown[]) => {
+      calls.push({ method: 'execute', args });
+      return [];
+    },
   };
 
   return { db: db as unknown as TDrizzleDB, calls };

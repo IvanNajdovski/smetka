@@ -21,6 +21,7 @@ export const ProductGrid = ({
   isFetchingNextPage,
   onLoadMore,
   emptyText,
+  cardFooter,
 }: IProductGridProps) => {
   const t = useTranslations('Compare');
   const tc = useTranslations('Common');
@@ -46,7 +47,7 @@ export const ProductGrid = ({
       >
         {products.map((product) => (
           <li key={`${product.goldProductId}-${product.chain.id}`} className="grid">
-            <ProductCard product={product} offers={product.offers} />
+            <ProductCard product={product} offers={product.offers} footer={cardFooter?.(product)} />
           </li>
         ))}
       </ul>

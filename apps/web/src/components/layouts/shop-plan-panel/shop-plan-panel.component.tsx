@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Select } from '@headlessui/react';
-import { ArrowLeftIcon, ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon, SparklesIcon } from '@heroicons/react/20/solid';
+import { ArrowLeftIcon, ArrowsRightLeftIcon, ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon, SparklesIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
 import { ShopPlanAreaEnum, type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
@@ -18,6 +18,7 @@ import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import { ShopPlanMissingCard } from '@/components/cards/shop-plan-missing-card/shop-plan-missing-card.component';
 import { ShopPlanStoreCard } from '@/components/cards/shop-plan-store-card/shop-plan-store-card.component';
+import { ShopPlanTripBar } from '@/components/cards/shop-plan-trip-bar/shop-plan-trip-bar.component';
 import { ShopRouteMap } from '@/components/maps/shop-route-map/shop-route-map.component';
 import { isPinned, routeKm, routeOrder, routeUrl } from '@/components/maps/shop-route-map/shop-route-map.helpers';
 
@@ -30,7 +31,7 @@ import {
   SHOP_TOWN_STORAGE_KEY,
   SHOP_WHERE_STORAGE_KEY,
 } from './shop-plan-panel.constants';
-import { roundCoordinate, shareOut, splitOptions } from './shop-plan-panel.helpers';
+import { bestAddition, keepAndAdd, roundCoordinate, savingSplit, shareOut } from './shop-plan-panel.helpers';
 import type { IShopPlanPanelProps, TShopLocation, TShopMaxKm } from './shop-plan-panel.types';
 import { ShopPlanOtherStores } from '@/components/lists/shop-plan-other-stores/shop-plan-other-stores.component';
 
@@ -43,7 +44,7 @@ import { ShopPlanOtherStores } from '@/components/lists/shop-plan-other-stores/s
 // location is the default, asked for when the panel opens; a town is the
 // fallback (denied or unavailable) and, once picked over the location, is
 // remembered and used instead.
-export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
+export const ShopPlanPanel = ({ items, onMissingChange }: IShopPlanPanelProps) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
@@ -51,8 +52,15 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
   const [town, setTown] = useState<string | undefined>();
   const [location, setLocation] = useState<TShopLocation>({ status: 'idle' });
   const [maxKm, setMaxKm] = useState<TShopMaxKm>(SHOP_MAX_KM_DEFAULT);
-  // the split being shown instead of one store
-  const [splitKind, setSplitKind] = useState<'finds' | 'saves' | null>(null);
+  // another chain's store kept instead of the one-store answer
+  const [viewedStoreId, setViewedStoreId] = useState<string | null>(null);
+  // the kept store plus one more for what it lacks
+  const [isAdded, setIsAdded] = useState(false);
+  // and what the added store sells for less bought there too
+  const [isMoved, setIsMoved] = useState(false);
+  // the API's bigger split that saves real money
+  const [isSaving, setIsSaving] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
   // chains switched to their nearest store (the cards' Closest toggle)
   const [closestChains, setClosestChains] = useState<string[]>([]);
 
@@ -79,26 +87,60 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
   const result = input ? planQuery.data : undefined;
   const towns = useShopTownsQuery(true);
 
-  const options = result ? splitOptions(result.plans) : {};
-  const split = splitKind ? options[splitKind] : undefined;
-  const isSplit = split !== undefined;
-  const plan: IShopPlan | undefined = split ? split.plan : result?.plans[0];
   const products = result?.products ?? [];
-  const trip =
-    !plan || !plan.stores.some((s) => s.closest && closestChains.includes(s.chain.id))
-      ? plan
+  // the cards' Closest toggles applied to an API plan
+  const withClosest = (p: IShopPlan | undefined) =>
+    !p || !p.stores.some((s) => s.closest && closestChains.includes(s.chain.id))
+      ? p
       : {
-          ...plan,
+          ...p,
           ...shareOut(
-            plan.stores.map((s) => (s.closest && closestChains.includes(s.chain.id) ? s.closest : s)),
+            p.stores.map((s) => (s.closest && closestChains.includes(s.chain.id) ? s.closest : s)),
             products,
           ),
         };
+  const oneTrip = withClosest(result?.plans[0]);
+  // the store the visitor keeps: one from "Other stores", else the answer's
+  const viewed = viewedStoreId ? result?.others.find((s) => s.storeId === viewedStoreId) : undefined;
+  const kept = viewed ?? oneTrip?.stores[0];
+  // one more store for what the kept one lacks
+  const addition =
+    result && kept ? bestAddition(kept, [result.plans[0].stores[0], ...result.others].filter(Boolean), products) : undefined;
+  const keptTrip = viewed && result ? { ...result.plans[0], ...shareOut([viewed], products) } : oneTrip;
+  // a bigger split worth it against the kept store (and its addition); only
+  // for the answer's own store
+  const saving = result && !viewed ? savingSplit(result.plans, addition?.trip ?? (oneTrip as IShopPlan)) : undefined;
+  const isSplit = isSaving && saving !== undefined;
+  const isKeptPlus = !isSplit && isAdded && addition !== undefined;
+  // the kept + added trip with the cheaper products moved to the added store
+  const movedTrip = isKeptPlus && kept ? keepAndAdd(kept, addition.store, products, true) : undefined;
+  const movable = movedTrip && addition ? movedTrip.stores[1].items.length - addition.trip.stores[1].items.length : 0;
+  const moveSaves = movedTrip && addition ? Math.round((addition.trip.total - movedTrip.total) * 100) / 100 : 0;
+  const isMovedOn = isMoved && movable > 0;
+  // the API plan behind the stops (Closest toggles, cards' plan store)
+  const plan: IShopPlan | undefined = isSplit ? saving.plan : result?.plans[0];
+  const trip = isSplit
+    ? withClosest(saving.plan)
+    : isKeptPlus && result
+      ? { ...result.plans[0], ...(isMovedOn && movedTrip ? movedTrip : addition.trip) }
+      : keptTrip;
   const start = isNearby ? { lat: location.lat, lng: location.lng } : undefined;
+
+  // tell the list which lines the shown trip can't buy (one key, so the
+  // effect runs only when that changes)
+  const missingKey = trip
+    ? `${trip.stores.length === 1 ? trip.stores[0].chain.name : ''}|${trip.missing.map((m) => m.goldProductId).join(',')}`
+    : undefined;
+  useEffect(() => {
+    if (!onMissingChange) return;
+    if (missingKey === undefined) return onMissingChange(undefined);
+    const [storeName, ids] = missingKey.split('|');
+    onMissingChange({ ids: ids ? ids.split(',') : [], ...(storeName ? { storeName } : {}) });
+  }, [missingKey, onMissingChange]);
 
   // what flipping one stop's Closest toggle changes in the total
   const closestNote = (planStore: IShopPlanStore): string | undefined => {
-    if (!planStore.closest || !plan || !trip) return undefined;
+    if (viewed || isKeptPlus || !planStore.closest || !plan || !trip) return undefined;
     const isOn = closestChains.includes(planStore.chain.id);
     const chains = isOn ? closestChains.filter((c) => c !== planStore.chain.id) : [...closestChains, planStore.chain.id];
     const flipped = shareOut(
@@ -122,6 +164,13 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
   ).data?.route;
   const stops = route ? [...route.order.map((i) => pinnedStops[i]), ...straight.filter((s) => !isPinned(s))] : straight;
   const stopsKm = routeKm(stops, start);
+  // what the trip saves, and against what: the split against one store, the
+  // moved products against keeping them at the kept store
+  const savedNote = isSplit
+    ? tl('savedVsOne', { amount: formatDenars(saving.saved, locale), store: result?.plans[0].stores[0].chain.name ?? '' })
+    : isKeptPlus && isMovedOn && kept
+      ? tl('savedVsKept', { amount: formatDenars(moveSaves, locale) })
+      : undefined;
   // the cards' numbers of stores without an exact pin: off the map and out
   // of the drive time, so both say so
   const offMap = stops.flatMap((s, i) => (isPinned(s) ? [] : [i + 1]));
@@ -141,14 +190,26 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
         ? t('offMapOne')
         : t('offMapAll')
       : t('offMapSome', { count: offMap.length, stores: offMap.join(` ${t('and')} `) });
-  const planStoreOf = (shown: IShopPlanStore) => plan?.stores.find((s) => s.chain.id === shown.chain.id) ?? shown;
+  const planStoreOf = (shown: IShopPlanStore) =>
+    viewed || isKeptPlus ? shown : (plan?.stores.find((s) => s.chain.id === shown.chain.id) ?? shown);
   const productCount = products.length;
   const covered = trip ? productCount - trip.missing.length : 0;
 
   // a new answer (place or list) starts from one store with no switches
   const resetView = () => {
-    setSplitKind(null);
+    setIsSaving(false);
+    setIsAdded(false);
+    setIsMoved(false);
+    setViewedStoreId(null);
     setClosestChains([]);
+  };
+
+  // an "Other stores" row: that store on the map and in the answer (again: back)
+  const viewStore = (storeId: string) => {
+    setViewedStoreId((current) => (current === storeId ? null : storeId));
+    setIsAdded(false);
+    setIsSaving(false);
+    mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const locate = () => {
@@ -314,54 +375,105 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
             <p className="text-sm text-slate">
               {isSplit
                 ? tl('splitAnswer', { count: plan.stores.length })
-                : tl('oneStoreAnswer', { store: plan.stores[0].chain.name })}
+                : isKeptPlus && kept
+                  ? tl('keptPlusOne', { store: kept.chain.name, added: addition.store.chain.name })
+                  : viewed
+                    ? tl('viewingStore', { store: viewed.chain.name })
+                    : tl('oneStoreAnswer', { store: result.plans[0].stores[0].chain.name })}
             </p>
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatDenars(trip.total, locale)}</p>
-            <p className="text-sm text-slate">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatDenars(trip.total, locale)}</p>
+              {savedNote ? (
+                <span className="rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal tabular-nums">{savedNote}</span>
+              ) : null}
+            </div>
+            <p className="mb-3 text-sm text-slate">
               {covered === productCount ? tl('allFound') : tl('someFound', { covered: String(covered), total: String(productCount) })}
             </p>
+            <ShopPlanTripBar stores={stops} productCount={productCount} />
           </div>
 
-          {/* back to one store, and the splits worth it: fewest stores that
-              find the most, and a bigger one only when it saves real money */}
-          {isSplit ? (
-            <button
-              type="button"
-              onClick={resetView}
-              className="inline-flex items-center gap-1.5 self-start rounded-control px-2 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-            >
+          {/* the way back, then what's worth adding: one store for what the
+              kept one lacks (it stays as it is), and the API's bigger split
+              only when it saves real money */}
+          {isSplit || viewed ? (
+            <button type="button" onClick={resetView} className="inline-flex items-center gap-1.5 self-start rounded-control px-2 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal">
               <ArrowLeftIcon aria-hidden className="size-4" />
-              {tl('backToOne', { amount: formatDenars(result.plans[0].total, locale) })}
+              {tl('backToCheapest', {
+                store: result.plans[0].stores[0].chain.name,
+                amount: formatDenars(result.plans[0].total, locale),
+              })}
             </button>
           ) : null}
-          {(['finds', 'saves'] as const).map((kind) => {
-            const option = options[kind];
-            if (!option || kind === splitKind) return null;
-            const stores = option.plan.stores.length;
-            const label =
-              kind === 'finds'
-                ? tl('splitMore', { count: option.more, stores, amount: formatDenars(option.plan.total, locale) })
-                : options.finds
-                  ? tl('splitSavesMore', { amount: formatDenars(option.saved, locale), stores })
-                  : tl('splitSaves', { amount: formatDenars(option.saved, locale), stores });
-            return (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  setClosestChains([]);
-                  setSplitKind(kind);
-                }}
-                className="flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/40 px-4 py-3 text-left text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-              >
-                <SparklesIcon aria-hidden className="size-5 shrink-0 text-teal" />
-                <span className="min-w-0 flex-1 text-foreground">{label}</span>
-                <span className="shrink-0 font-medium text-teal">{tl('show')}</span>
-              </button>
-            );
-          })}
+          {isKeptPlus && kept ? (
+            <button
+              type="button"
+              onClick={() => {
+                setIsAdded(false);
+                setIsMoved(false);
+              }} className="inline-flex items-center gap-1.5 self-start rounded-control px-2 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal">
+              <ArrowLeftIcon aria-hidden className="size-4" />
+              {tl('onlyStore', { store: kept.chain.name, amount: formatDenars(keptTrip?.total ?? 0, locale) })}
+            </button>
+          ) : null}
+          {/* with the second store in the trip, what it sells for less can go there too */}
+          {isKeptPlus && kept && movable > 0 ? (
+            <button
+              type="button"
+              aria-pressed={isMovedOn}
+              onClick={() => setIsMoved((on) => !on)}
+              className="flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/40 px-4 py-3 text-left text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <ArrowsRightLeftIcon aria-hidden className="size-5 shrink-0 text-teal" />
+              <span className="min-w-0 flex-1 text-foreground">
+                {isMovedOn
+                  ? tl('movedCheaper', { count: movable, store: addition.store.chain.name, amount: formatDenars(moveSaves, locale) })
+                  : tl('moveCheaper', { count: movable, store: addition.store.chain.name, amount: formatDenars(moveSaves, locale) })}
+              </span>
+              <span className="shrink-0 font-medium text-teal">{isMovedOn ? tl('keepAt', { store: kept.chain.name }) : tl('move')}</span>
+            </button>
+          ) : null}
+          {!isSplit && !isKeptPlus && addition ? (
+            <button
+              type="button"
+              onClick={() => {
+                setClosestChains([]);
+                setIsAdded(true);
+              }}
+              className="flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/40 px-4 py-3 text-left text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <SparklesIcon aria-hidden className="size-5 shrink-0 text-teal" />
+              <span className="min-w-0 flex-1 text-foreground">
+                {tl('addStoreMore', {
+                  count: addition.more,
+                  store: addition.store.chain.name,
+                  amount: formatDenars(addition.trip.total, locale),
+                })}
+              </span>
+              <span className="shrink-0 font-medium text-teal">{tl('show')}</span>
+            </button>
+          ) : null}
+          {!isSplit && saving ? (
+            <button
+              type="button"
+              onClick={() => {
+                setClosestChains([]);
+                setIsAdded(false);
+                setIsSaving(true);
+              }}
+              className="flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/40 px-4 py-3 text-left text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <SparklesIcon aria-hidden className="size-5 shrink-0 text-teal" />
+              <span className="min-w-0 flex-1 text-foreground">
+                {addition
+                  ? tl('splitSavesMore', { amount: formatDenars(saving.saved, locale), stores: saving.plan.stores.length })
+                  : tl('splitSaves', { amount: formatDenars(saving.saved, locale), stores: saving.plan.stores.length })}
+              </span>
+              <span className="shrink-0 font-medium text-teal">{tl('show')}</span>
+            </button>
+          ) : null}
 
-          <div className="isolate flex flex-col gap-2">
+          <div ref={mapRef} className="isolate flex scroll-mt-24 flex-col gap-2">
             <ShopRouteMap stores={stops} start={start} path={route?.path} />
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-slate">{routeLine}</span>
@@ -398,8 +510,14 @@ export const ShopPlanPanel = ({ items }: IShopPlanPanelProps) => {
             ))}
           </ol>
           {trip.missing.length > 0 ? <ShopPlanMissingCard items={trip.missing} storeCount={plan.stores.length} /> : null}
-          {!isSplit && trip.stores[0] ? (
-            <ShopPlanOtherStores chosen={trip.stores[0]} others={result.others ?? []} products={products} />
+          {!isSplit && oneTrip?.stores[0] ? (
+            <ShopPlanOtherStores
+              chosen={oneTrip.stores[0]}
+              others={result.others ?? []}
+              products={products}
+              selectedId={viewed?.storeId}
+              onSelect={viewStore}
+            />
           ) : null}
           {result.day ? <p className="text-xs text-slate">{t('pricesFrom', { day: formatDay(result.day, locale) })}</p> : null}
         </div>

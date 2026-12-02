@@ -1,0 +1,119 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { ShoppingBagIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
+
+import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { formatDenars } from '@/utils/helpers/price.helpers';
+import { formatDay } from '@/utils/helpers/date.helpers';
+
+import { Link } from '@/i18n/navigation';
+
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
+
+import type { IShoppingListSummaryCardProps } from './shopping-list-summary-card.types';
+
+// one saved list on the Lists page: name and when it changed, its photos in
+// a row that moves on arrows (ticked ones faded), how many are left with
+// a progress bar once some are ticked, today's estimate at the lowest prices
+// and Delete (red, asks first); the card opens the list
+export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, onDelete }: IShoppingListSummaryCardProps) => {
+  const t = useTranslations('Account');
+  const locale = useLocale();
+  const localName = useLocalName();
+  const photos = list.items.filter((i) => i.imageUrl);
+  const left = list.items.filter((i) => !i.checked);
+  const estimate = left.reduce((sum, i) => sum + (priceOf.get(i.id) ?? 0) * i.qty, 0);
+  const updated = formatDay(new Date(list.updatedAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' }), locale);
+
+  const done = list.items.length - left.length;
+
+  return (
+    <article
+      className={`group flex flex-col overflow-hidden rounded-card border bg-surface transition-shadow hover:shadow-lg hover:shadow-ink/5 ${
+        isCurrent ? 'border-teal ring-1 ring-teal/30' : 'border-line'
+      }`}
+    >
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        {/* the arrows are buttons, so the photo row sits beside the links
+            (name, count), not inside one; a photo opens the list too */}
+        <Link
+          href={`/list/${list.id}`}
+          className="-m-1 rounded-control p-1 text-left focus-visible:outline-2 focus-visible:outline-teal"
+        >
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-base font-semibold text-foreground group-hover:text-teal">{list.name}</h2>
+              <p className="mt-0.5 text-xs text-slate">{t('listUpdated', { date: updated })}</p>
+            </div>
+            {isCurrent ? (
+              <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
+            ) : null}
+            <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-slate group-hover:text-teal" />
+          </div>
+        </Link>
+        {list.items.length === 0 ? (
+          <div className="flex h-16 items-center justify-center gap-2 rounded-control border border-dashed border-line text-sm text-slate">
+            <ShoppingBagIcon aria-hidden className="size-5" />
+            {t('listEmpty')}
+          </div>
+        ) : photos.length > 0 ? (
+          <ScrollRow label={photos.map((i) => localName({ mk: i.name, en: i.nameEn })).join(', ')}>
+            {photos.map((item) => (
+              <li key={item.id} className="shrink-0">
+                <Link
+                  href={`/list/${list.id}`}
+                  tabIndex={-1}
+                  title={localName({ mk: item.name, en: item.nameEn })}
+                  className={`flex size-16 items-center justify-center rounded-control border border-line bg-photo p-1.5 ${item.checked ? 'opacity-40' : ''}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={resolveThumbUrl(item.imageUrl ?? '')} alt="" className="max-h-full max-w-full object-contain" />
+                </Link>
+              </li>
+            ))}
+          </ScrollRow>
+        ) : null}
+        <Link href={`/list/${list.id}`} tabIndex={-1} className="block">
+          {list.items.length > 0 ? (
+            <div>
+              <p className="flex items-baseline justify-between text-sm">
+                <span className="text-ink-2">
+                  {left.length === list.items.length
+                    ? t('listCount', { count: list.items.length })
+                    : t('listCountLeft', { left: left.length, count: list.items.length })}
+                </span>
+                {done > 0 ? <span className="text-xs text-slate tabular-nums">{Math.round((done / list.items.length) * 100)}%</span> : null}
+              </p>
+              {done > 0 ? (
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-background" aria-hidden>
+                  <div className="h-full rounded-full bg-teal" style={{ width: `${(done / list.items.length) * 100}%` }} />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </Link>
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
+        <span className="text-sm">
+          {estimate > 0 ? (
+            <>
+              <span className="text-base font-semibold text-foreground tabular-nums">{formatDenars(estimate, locale)}</span>
+              <span className="text-xs text-slate"> · {t('listEstimate')}</span>
+            </>
+          ) : null}
+        </span>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger"
+        >
+          <TrashIcon aria-hidden className="size-3.5" />
+          {t('listDelete')}
+        </button>
+      </div>
+    </article>
+  );
+};

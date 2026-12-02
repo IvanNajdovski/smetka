@@ -54,6 +54,28 @@ export class WatchlistService {
       .orderBy(sql`${userProductStats.lastPurchasedAt} desc nulls last`);
   }
 
+  /** followed products whose notifications are off (the bell on My products) */
+  async quietIds(userId: string): Promise<string[]> {
+    const rows = await this.db
+      .select({ id: userProductStats.goldProductId })
+      .from(userProductStats)
+      .where(
+        and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false), eq(userProductStats.notify, false)),
+      );
+    return rows.map((r) => r.id);
+  }
+
+  /** turns a followed product's notifications on or off */
+  async setNotify(userId: string, goldProductId: string, notify: boolean) {
+    const [row] = await this.db
+      .update(userProductStats)
+      .set({ notify, updatedAt: new Date() })
+      .where(and(eq(userProductStats.userId, userId), eq(userProductStats.goldProductId, goldProductId)))
+      .returning({ goldProductId: userProductStats.goldProductId, notify: userProductStats.notify });
+    if (!row) throw new NotFoundException('Not on your products');
+    return row;
+  }
+
   async ids(userId: string): Promise<string[]> {
     const rows = await this.db
       .select({ id: userProductStats.goldProductId })

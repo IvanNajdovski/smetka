@@ -337,6 +337,45 @@ Raw `sql` is used where the builder can't
 express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
 promo matching, push notifications.
 
+### Receipts: worth today
+
+`GET /receipts` items and `GET /receipts/spending` carry `worthToday`
+(`ReceiptsService.worthToday`): saved, parsed receipts priced on the latest
+`gold_chain_prices` day, each matched line at qty × today's price at the
+receipt's chain and at the cheapest chain; a line with no price there (and
+an unmatched one) counts at what was paid, so totals cover the whole
+receipt. `GET /receipts/cost-over-time[?receiptId=&weeks=]` goes back
+further (gold_chain_prices keeps a week only): each matched line's chain,
+priced weekly at the median of that chain's `price_stores` spans
+(`receipt-cost.helpers.ts`: gaps carry the last price, weeks with no price
+at all at either end are dropped).
+A listed or single receipt also gets `chains`: the receipt at every other
+chain today (lines it lacks at what was paid), only chains carrying at
+least half the matched lines, cheapest first. `GET /receipts/:id` carries
+`worthToday` too, and the ok-status filter applies only to the all-receipts
+figure (one receipt shows even when total_mismatch).
+
+**Printed prices are never changed.** Matching stores the chain's list price
+for the purchase day in `receipt_lines.listed_price` (0088); `unit_price`
+and `line_total` stay as printed. Receipts scanned before 0088 had prices
+overwritten and keep them until rescanned.
+
+### Watchlist notify (0089)
+
+`user_product_stats.notify` (default true) is the bell on My products:
+`GET /watchlist/quiet` (ids with it off), `PATCH /watchlist/:id/notify
+{notify}`. Nothing sends notifications yet; senders must honour it.
+
+### Shopping lists (`shopping-lists`, signed in)
+
+A signed-in user's saved lists for the website's `/list` (table
+`shopping_lists`, migration 0087): `GET /shopping-lists` (last changed
+first), `POST` (`{name, items?}` or `{name, fromFavourites: true}`, which
+fills it from the user's un-muted `user_product_stats`, released gold only,
+at most 60), `PATCH /:id` (name and/or every line, written whole),
+`DELETE /:id`. Lines are one jsonb array in the web's list shape
+(`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+
 ### Shop (`shop`, public)
 
 The website's shopping list lives in the visitor's browser; this module

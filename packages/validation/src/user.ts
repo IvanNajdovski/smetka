@@ -15,3 +15,7 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 export type TLoginInput = z.infer<typeof loginSchema>;
+
+// PATCH /watchlist/:productId/notify: the bell on a followed product
+export const watchlistNotifySchema = z.object({ notify: z.boolean() });
+export type TWatchlistNotifyInput = z.infer<typeof watchlistNotifySchema>;

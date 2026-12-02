@@ -1,0 +1,44 @@
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+
+import { createShoppingListSchema, updateShoppingListSchema } from '@smetka/validation';
+import type { TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
+
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
+import { ShoppingListsService } from './shopping-lists.service.js';
+
+/** A signed-in user's saved shopping lists (the website's /list switcher). */
+@Controller('shopping-lists')
+@UseGuards(JwtAuthGuard)
+export class ShoppingListsController {
+  constructor(private readonly shoppingListsService: ShoppingListsService) {}
+
+  @Get()
+  async list(@CurrentUser() user: IAuthenticatedUser) {
+    return this.shoppingListsService.list(user.sub);
+  }
+
+  @Post()
+  async create(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Body(new ZodValidationPipe(createShoppingListSchema)) body: TCreateShoppingListInput,
+  ) {
+    return this.shoppingListsService.create(user.sub, body);
+  }
+
+  @Patch(':id')
+  async update(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(updateShoppingListSchema)) body: TUpdateShoppingListInput,
+  ) {
+    return this.shoppingListsService.update(user.sub, id, body);
+  }
+
+  @Delete(':id')
+  async remove(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.shoppingListsService.remove(user.sub, id);
+  }
+}
