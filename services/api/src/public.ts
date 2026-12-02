@@ -6,7 +6,8 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 
 import { PublicModule } from './public.module.js';
 
-// Public API for the website: landing, health, reports, log in and saved products (see
+// Public API for the website: landing, health, reports, log in, saved products and, with
+// RECEIPTS_ENABLED=true, receipt scanning (see
 // public.module.ts). Start from services/api with `node dist/public`. No
 // uploads (no multipart); CORS allows POST and DELETE for the report,
 // login and saved-product routes; /uploads/ is still served for the brand, chain and flyer images
