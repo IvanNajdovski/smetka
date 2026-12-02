@@ -48,6 +48,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
   const locale = useLocale();
   const tFollow = useTranslations('Follow');
   const tAccount = useTranslations('Account');
+  const tr = useTranslations('Receipts');
   const localName = useLocalName();
 
   const [openLines, setOpenLines] = useState<string[]>(() =>
@@ -79,9 +80,9 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
         <section aria-labelledby="unmatched-heading">
           <h3 id="unmatched-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <QuestionMarkCircleIcon aria-hidden className="size-4 text-amber" />
-            Not matched ({unmatched.length})
+            {tr('notMatched', { count: unmatched.length })}
           </h3>
-          <p className="mt-0.5 text-xs text-slate">Pick the product you bought, or leave it.</p>
+          <p className="mt-0.5 text-xs text-slate">{tr('notMatchedHint')}</p>
           <ul className="mt-2 flex flex-col gap-2">
             {unmatched.map((line) => {
               const isOpen = openLines.includes(line.id);
@@ -98,7 +99,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       onClick={() => toggle(line.id)}
                       className="shrink-0 rounded-control px-2.5 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                     >
-                      {isOpen ? 'Hide' : 'Find the product'}
+                      {isOpen ? tr('hide') : tr('findProduct')}
                     </button>
                   </div>
                   {isOpen ? (
@@ -116,13 +117,13 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
       <section aria-labelledby="matched-heading">
         <h3 id="matched-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
           <CheckCircleIcon aria-hidden className="size-4 text-teal" />
-          Matched ({matched.length})
+          {tr('matched', { count: matched.length })}
         </h3>
         {selection && matched.length > 0 ? (
-          <p className="mt-0.5 text-xs text-slate">Products with a heart go to My products when you save.</p>
+          <p className="mt-0.5 text-xs text-slate">{tr('heartHint')}</p>
         ) : null}
         {matched.length === 0 ? (
-          <p className="mt-1 text-sm text-slate">No product on this receipt is matched yet.</p>
+          <p className="mt-1 text-sm text-slate">{tr('noneMatched')}</p>
         ) : (
           <ul className="mt-2 flex flex-col divide-y divide-line rounded-card border border-line">
             {matched.map((line) => {
@@ -170,7 +171,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       type="button"
                       role="checkbox"
                       aria-checked={selection.isSelected(line.goldProductId as string)}
-                      aria-label={`Add ${name} to My products`}
+                      aria-label={tr('followLabel', { name })}
                       title={tFollow(selection.isSelected(line.goldProductId as string) ? 'following' : 'follow')}
                       onClick={() => selection.onToggle(line.goldProductId as string)}
                       className="flex size-8 shrink-0 items-center justify-center rounded-control text-teal transition-colors hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"

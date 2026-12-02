@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
@@ -20,6 +20,7 @@ import type { IReceiptLineSuggestionsProps } from './receipt-line-suggestions.ty
 // listing that isn't in the catalog yet can't be picked. The search box
 // looks through the store's products by name when no suggestion fits.
 export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggestionsProps) => {
+  const t = useTranslations('Receipts');
   const locale = useLocale();
   const localName = useLocalName();
   const [query, setQuery] = useState('');
@@ -35,13 +36,13 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
 
   const searchBox = (
     <label className="relative block">
-      <span className="sr-only">Search this store&apos;s products</span>
+      <span className="sr-only">{t('searchStore')}</span>
       <MagnifyingGlassIcon aria-hidden className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-slate" />
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Not here? Search this store's products"
+        placeholder={t('searchStorePlaceholder')}
         className="w-full rounded-control border border-line bg-surface py-2 pr-3 pl-8 text-sm text-foreground placeholder:text-slate focus-visible:outline-2 focus-visible:outline-teal"
       />
     </label>
@@ -52,7 +53,7 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
     return (
       <div className="flex flex-col gap-2">
         {searchBox}
-        <FormBanner tone="error">Couldn&apos;t load suggestions. Try again.</FormBanner>
+        <FormBanner tone="error">{t('suggestionsFailed')}</FormBanner>
       </div>
     );
   }
@@ -61,9 +62,7 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
       <div className="flex flex-col gap-2">
         {searchBox}
         <p className="text-sm text-slate">
-          {isSearch
-            ? `No product at this store matches “${search}”.`
-            : 'No product from this store starts with that name. Search for it above.'}
+          {isSearch ? t('noSearchMatch', { q: search }) : t('noSuggestions')}
         </p>
       </div>
     );
@@ -72,8 +71,8 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
   return (
     <div className={`flex flex-col gap-2 ${isFetching ? 'opacity-70' : ''}`}>
       {searchBox}
-      <p className="text-xs font-medium text-slate">{isSearch ? `Results for “${search}”` : 'Suggestions'}</p>
-      {match.isError ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(match.error, "That pick didn't save. Try again.")}</FormBanner> : null}
+      <p className="text-xs font-medium text-slate">{isSearch ? t('resultsFor', { q: search }) : t('suggestions')}</p>
+      {match.isError ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(match.error, t('pickFailed'))}</FormBanner> : null}
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line">
         {data.map((s) => {
           const name = s.productName ? localName({ mk: s.productName, en: s.productNameEn }) : s.rawString;
@@ -91,9 +90,9 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate">
                   {s.latestPrice != null ? <span>{formatDenars(s.latestPrice, locale)}</span> : null}
                   {s.priceMatches ? (
-                    <span className="rounded-chip bg-teal-soft px-1.5 py-0.5 font-medium text-teal">Same price</span>
+                    <span className="rounded-chip bg-teal-soft px-1.5 py-0.5 font-medium text-teal">{t('samePrice')}</span>
                   ) : null}
-                  {!canPick ? <span>Not in the catalog yet</span> : null}
+                  {!canPick ? <span>{t('notInCatalog')}</span> : null}
                 </p>
               </div>
               <button
@@ -102,7 +101,7 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
                 onClick={() => match.mutate({ lineId: line.id, silverProductId: s.silverProductId })}
                 className="shrink-0 rounded-control border border-line px-3 py-1.5 text-sm font-medium text-foreground hover:bg-ink-2/5 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
-                This one
+                {t('thisOne')}
               </button>
             </li>
           );

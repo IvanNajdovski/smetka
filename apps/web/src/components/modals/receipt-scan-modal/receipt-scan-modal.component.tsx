@@ -2,6 +2,7 @@
 
 import { useReducer, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/20/solid';
 import { CameraIcon, PhotoIcon, QrCodeIcon } from '@heroicons/react/24/outline';
@@ -24,12 +25,12 @@ import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/rece
 import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-line-list.component';
 
 import {
-  CLOSE_UP_FAILED_MESSAGE,
-  SAVE_FAILED_MESSAGE,
-  NO_TEXT_MESSAGE,
-  READ_FAILED_MESSAGE,
-  STAGE_LABELS,
-  UPLOAD_FAILED_MESSAGE,
+  CLOSE_UP_FAILED_KEY,
+  NO_TEXT_KEY,
+  READ_FAILED_KEY,
+  SAVE_FAILED_KEY,
+  STAGE_LABEL_KEYS,
+  UPLOAD_FAILED_KEY,
 } from './receipt-scan-modal.constants';
 import { receiptScanReducer } from './receipt-scan-modal.helpers';
 import { ReceiptScanStepEnum } from './receipt-scan-modal.types';
@@ -45,6 +46,7 @@ const SECONDARY_BUTTON =
 // we matched and, for the rest, the products the line could be.
 // Rendered by ModalRenderer only while open (openModal(ModalTypeEnum.ReceiptScan, {})).
 export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
+  const t = useTranslations('Receipts');
   const upload = useUploadReceiptMutation();
   const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -133,16 +135,16 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     try {
       lines = await ReceiptOcrServices.readText(receiptPhoto, (stage, share) => dispatch({ type: 'progress', stage, share }));
     } catch {
-      return dispatch({ type: 'failed', error: READ_FAILED_MESSAGE });
+      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
     }
-    if (lines.length === 0) return dispatch({ type: 'failed', error: NO_TEXT_MESSAGE });
+    if (lines.length === 0) return dispatch({ type: 'failed', error: t(NO_TEXT_KEY) });
     dispatch({ type: 'read' });
     upload.mutate(
       { qrPayloadBase64, ocrLines: lines, draft: true },
       {
         onSuccess: (uploaded) => void matchLines(uploaded),
         onError: (error) =>
-          dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, UPLOAD_FAILED_MESSAGE) }),
+          dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) }),
       },
     );
   };
@@ -155,7 +157,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     try {
       code = await ReceiptOcrServices.readCode(file, (stage, share) => dispatch({ type: 'progress', stage, share }));
     } catch {
-      return dispatch({ type: 'failed', error: READ_FAILED_MESSAGE });
+      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
     }
     // a whole-receipt photo often has too few pixels on the code: keep the
     // photo for its text and ask for the code alone
@@ -171,9 +173,9 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     try {
       code = await ReceiptOcrServices.readCode(closeUp, (stage, share) => dispatch({ type: 'progress', stage, share }));
     } catch {
-      return dispatch({ type: 'needCloseUp', receiptPhoto, error: READ_FAILED_MESSAGE });
+      return dispatch({ type: 'needCloseUp', receiptPhoto, error: t(READ_FAILED_KEY) });
     }
-    if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto, error: CLOSE_UP_FAILED_MESSAGE });
+    if (!code) return dispatch({ type: 'needCloseUp', receiptPhoto, error: t(CLOSE_UP_FAILED_KEY) });
     await readTextAndUpload(receiptPhoto, code);
   };
 
@@ -199,12 +201,12 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
             type="button"
             onClick={close}
             disabled={isBusy || isSaving}
-            aria-label="Close"
+            aria-label={t('close')}
             className="absolute top-3 right-3 rounded-control p-1.5 text-slate hover:bg-background hover:text-foreground disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-teal"
           >
             <XMarkIcon aria-hidden className="size-5" />
           </button>
-          <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">Scan a receipt</DialogTitle>
+          <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('scanTitle')}</DialogTitle>
 
           {state.step === ReceiptScanStepEnum.Pick ? (
             <div className="mt-4 flex flex-col gap-4">
@@ -226,20 +228,19 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               >
                 <PhotoIcon aria-hidden className="size-10 text-slate" />
                 <p className="max-w-sm text-sm text-ink-2">
-                  Photograph the whole receipt, flat and in good light, with the square code at the bottom in view. The photo stays on your
-                  device: only the text is sent.
+                  {t('scanHint')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button type="button" onClick={() => cameraInput.current?.click()} className={`${PRIMARY_BUTTON} sm:hidden`}>
                     <CameraIcon aria-hidden className="size-5" />
-                    Take a photo
+                    {t('takePhoto')}
                   </button>
                   <button type="button" onClick={() => fileInput.current?.click()} className={SECONDARY_BUTTON}>
                     <PhotoIcon aria-hidden className="size-5" />
-                    Choose a photo
+                    {t('choosePhoto')}
                   </button>
                 </div>
-                <p className="hidden text-xs text-slate sm:block">or drop a photo here</p>
+                <p className="hidden text-xs text-slate sm:block">{t('dropPhoto')}</p>
               </div>
               <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
               <input ref={fileInput} type="file" accept="image/*" hidden onChange={onPicked} />
@@ -251,25 +252,24 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               {state.error ? <FormBanner tone="error">{state.error}</FormBanner> : null}
               <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-line px-4 py-8 text-center">
                 <QrCodeIcon aria-hidden className="size-10 text-slate" />
-                <p className="font-medium">Now a close-up of the code</p>
+                <p className="font-medium">{t('closeUpTitle')}</p>
                 <p className="max-w-sm text-sm text-ink-2">
-                  The square code at the bottom of the receipt was too small to read in that photo. Photograph just the code,
-                  filling most of the picture, flat and sharp. The text is read from the first photo.
+                  {t('closeUpHint')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button type="button" onClick={() => closeUpCameraInput.current?.click()} className={`${PRIMARY_BUTTON} sm:hidden`}>
                     <CameraIcon aria-hidden className="size-5" />
-                    Photograph the code
+                    {t('photographCode')}
                   </button>
                   <button type="button" onClick={() => closeUpFileInput.current?.click()} className={SECONDARY_BUTTON}>
                     <PhotoIcon aria-hidden className="size-5" />
-                    Choose a photo
+                    {t('choosePhoto')}
                   </button>
                 </div>
               </div>
               <div className="flex justify-end">
                 <button type="button" onClick={() => dispatch({ type: 'reset' })} className={SECONDARY_BUTTON}>
-                  Start over
+                  {t('startOver')}
                 </button>
               </div>
               <input ref={closeUpCameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onCloseUpPicked} />
@@ -280,7 +280,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           {state.step === ReceiptScanStepEnum.Reading || state.step === ReceiptScanStepEnum.Uploading ? (
             <div className="mt-6 flex flex-col gap-3 py-6" role="status" aria-live="polite">
               <p className="text-sm text-ink-2">
-                {state.step === ReceiptScanStepEnum.Reading ? STAGE_LABELS[state.stage] : 'Matching the products…'}
+                {state.step === ReceiptScanStepEnum.Reading ? t(STAGE_LABEL_KEYS[state.stage]) : t('matching')}
               </p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
                 <div
@@ -296,7 +296,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           {state.step === ReceiptScanStepEnum.Matching ? (
             <div className="mt-6 flex flex-col gap-3 py-6" role="status" aria-live="polite">
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <p className="text-ink-2">Matching the products…</p>
+                <p className="text-ink-2">{t('matching')}</p>
                 <p className="shrink-0 font-medium tabular-nums text-foreground">
                   {state.done + 1} / {state.total}
                 </p>
@@ -323,18 +323,17 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 <>
                   <ReceiptSummaryCard receipt={receipt} />
                   {receipt.saved ? (
-                    <FormBanner tone="success">You saved this receipt before; Save just updates My products.</FormBanner>
+                    <FormBanner tone="success">{t('savedBefore')}</FormBanner>
                   ) : !addsUp ? (
                     <FormBanner tone="error">
-                      The lines don&apos;t add up to the receipt&apos;s total. You can still save it, but it won&apos;t count in
-                      your spending; scanning it again with a sharper photo replaces it.
+                      {t('scanMismatch')}
                     </FormBanner>
                   ) : null}
                   <ReceiptLineList receipt={receipt} openUnmatched selection={selection} />
                 </>
               )}
               {saveError ? (
-                <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(saveError, SAVE_FAILED_MESSAGE)}</FormBanner>
+                <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(saveError, t(SAVE_FAILED_KEY))}</FormBanner>
               ) : null}
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
                 <button
@@ -344,10 +343,10 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                   className={`${PRIMARY_BUTTON} disabled:opacity-60`}
                 >
                   {isSaving
-                    ? 'Saving…'
+                    ? t('saving')
                     : tickedIds.length > 0
-                      ? `Save · ${tickedIds.length} to My products`
-                      : 'Save'}
+                      ? t('saveFollow', { count: tickedIds.length })
+                      : t('save')}
                 </button>
               </div>
             </div>
