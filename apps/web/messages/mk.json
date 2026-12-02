@@ -298,9 +298,13 @@
     "pricesLabel": "Цена во секој маркет, прво најевтината",
     "unconfirmedTitle": "Само во {stores} од {total} продавници што го имаа овој месец",
     "unconfirmed": "{stores}/{total} продавници",
-    "showLess": "Прикажи помалку",
     "viewMore": "Види уште {count}",
-    "average": "просек {price}"
+    "average": "просек {price}",
+    "allChains": "Сите {count} маркети",
+    "badgePromo": "акција",
+    "badgeSaver": "под просек",
+    "badgePromoTitle": "Акција: {pct}% попусто од редовната цена",
+    "badgeSaverTitle": "{pct}% поевтино од просечната цена во маркетите"
   },
   "ProductPage": {
     "unavailable": "Овој производ не е достапен.",

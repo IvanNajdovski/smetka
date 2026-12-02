@@ -67,7 +67,7 @@ const RootLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${ptMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>

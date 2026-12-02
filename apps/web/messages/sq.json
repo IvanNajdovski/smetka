@@ -298,9 +298,13 @@
     "pricesLabel": "Çmimi në çdo market, fillimisht më i liri",
     "unconfirmedTitle": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj",
     "unconfirmed": "{stores}/{total} dyqane",
-    "showLess": "Shfaq më pak",
     "viewMore": "Shiko edhe {count}",
-    "average": "mes. {price}"
+    "average": "mes. {price}",
+    "allChains": "Të gjitha {count} marketet",
+    "badgePromo": "ofertë",
+    "badgeSaver": "nën mes.",
+    "badgePromoTitle": "Ofertë: {pct}% zbritje nga çmimi i rregullt",
+    "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
   "ProductPage": {
     "unavailable": "Ky produkt nuk është i disponueshëm.",

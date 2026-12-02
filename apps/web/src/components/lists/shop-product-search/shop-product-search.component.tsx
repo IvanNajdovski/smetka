@@ -12,7 +12,9 @@ import {
   useLandingProductsInfiniteQuery,
   useProductRowsQuery,
 } from '@/api/queries/landing/landing.queries';
+import { useToggleFollowMutation, useWatchlistIdsQuery } from '@/api/queries/watchlist/watchlist.queries';
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
@@ -24,12 +26,16 @@ const FIELD =
   'w-full appearance-none rounded-control border border-line bg-surface py-2 pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-teal';
 
 // Shop now's "Add new": the catalog searched by name, narrowed by
-// department, category and brand; the heart saves a product, and saved
-// products join the "Select products" list ticked
+// department, category and brand; a tap anywhere on a row (or its heart)
+// saves the product or takes it off, and saved products join the
+// "Select products" list ticked
 export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductSearchProps) => {
   const t = useTranslations('ShopPlan');
   const locale = useLocale();
   const localName = useLocalName();
+  const { isAuthenticated } = useAuth();
+  const followedIds = new Set(useWatchlistIdsQuery(isAuthenticated).data ?? []);
+  const { mutate: toggleFollow } = useToggleFollowMutation();
 
   const [query, setQuery] = useState('');
   const [departmentId, setDepartmentId] = useState<string | undefined>(initialDepartmentId);
@@ -196,20 +202,30 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
             {items.map((p) => {
               const name = localName({ mk: p.name, en: p.nameEn });
               return (
-                <li key={p.goldProductId} className="flex items-center gap-3 p-2.5">
-                  <span className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
-                    {p.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={resolveThumbUrl(p.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
-                    ) : null}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-sm text-foreground">{name}</span>
-                    <span className="block text-xs text-slate">
-                      {p.brand ? `${localName({ mk: p.brand.name, en: p.brand.nameEn })} · ` : ''}
-                      {t('from', { amount: formatDenars(p.price, locale) })}
+                <li
+                  key={p.goldProductId}
+                  className={`flex items-center gap-3 p-2.5 transition-colors ${followedIds.has(p.goldProductId) ? 'bg-teal-soft/50' : ''}`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={followedIds.has(p.goldProductId)}
+                    onClick={() => toggleFollow({ goldProductId: p.goldProductId, follow: !followedIds.has(p.goldProductId) })}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    <span className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={resolveThumbUrl(p.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+                      ) : null}
                     </span>
-                  </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 text-sm text-foreground">{name}</span>
+                      <span className="block text-xs text-slate">
+                        {p.brand ? `${localName({ mk: p.brand.name, en: p.brand.nameEn })} · ` : ''}
+                        {t('from', { amount: formatDenars(p.price, locale) })}
+                      </span>
+                    </span>
+                  </button>
                   <FollowButton goldProductId={p.goldProductId} name={name} tone="plain" className="shrink-0" />
                 </li>
               );

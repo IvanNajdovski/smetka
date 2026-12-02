@@ -35,14 +35,18 @@ export const FollowButton = ({ goldProductId, name, tone = 'photo', className = 
         e.stopPropagation();
         mutate({ goldProductId, follow: !isFollowed });
       }}
-      className={`flex size-8 items-center justify-center rounded-control transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+      className={`flex size-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
         tone === 'plain'
           ? isFollowed
-            ? 'text-teal hover:bg-teal-soft'
-            : 'text-slate hover:bg-teal-soft hover:text-teal'
-          : isFollowed
-            ? 'bg-teal text-paper hover:opacity-90'
-            : 'bg-ink/30 text-paper hover:bg-ink/50'
+            ? 'rounded-control text-teal hover:bg-teal-soft'
+            : 'rounded-control text-slate hover:bg-teal-soft hover:text-teal'
+          : tone === 'card'
+            ? isFollowed
+              ? 'rounded-control text-teal hover:bg-teal-soft sm:rounded-full sm:bg-teal sm:text-paper sm:shadow-md sm:shadow-ink/20 sm:hover:bg-teal sm:hover:opacity-90'
+              : 'rounded-control text-slate hover:bg-teal-soft hover:text-teal sm:rounded-full sm:bg-surface/95 sm:text-ink-2 sm:shadow-md sm:shadow-ink/20 sm:hover:bg-surface sm:hover:text-teal'
+            : isFollowed
+              ? 'rounded-full bg-teal text-paper shadow-md shadow-ink/20 hover:opacity-90'
+              : 'rounded-full bg-surface/95 text-ink-2 shadow-md shadow-ink/20 hover:bg-surface hover:text-teal'
       } ${className}`}
     >
       <Icon aria-hidden className="size-5" />

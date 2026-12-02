@@ -1,8 +1,8 @@
 'use client';
 
 import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
-import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
@@ -31,48 +31,114 @@ import type { IProductCardProps } from './product-card.types';
 // are several), an optional heart for logged-in users, the discount badge,
 // the brand (logo and name, to its page) and the name (photos and name open
 // the product page). With offers (deals): one row per chain, cheapest first,
-// the first three and "View more" for the rest. Without (the hero): the
+// the first three, and "View more" opens every chain in a panel over the
+// page (expanding in place stretched every card in the row). Without (the hero): the
 // price and the market average, with no chain named: the hero slide is
 // that chain's, so every price on it is from there.
+// On a phone (below `sm`) the card is a grid: a small photo with the brand
+// and name beside it, then the price rows across the whole card, so chain
+// names and prices fit on one line; from `sm` up it stands upright. The
+// body is `display: contents` on a phone so its parts join that grid.
 export const ProductCard = ({ product, offers, showFollow = true }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const name = localName({ mk: product.name, en: product.nameEn });
   const brandName = product.brand ? localName({ mk: product.brand.name, en: product.brand.nameEn }) : undefined;
   const badge = productBadge(product);
   const images = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : [];
   const rows = offers ?? [];
-  const shownRows = isExpanded ? rows : rows.slice(0, OFFERS_SHOWN);
+  const shownRows = rows.slice(0, OFFERS_SHOWN);
   const hiddenRows = rows.length - OFFERS_SHOWN;
   const productHref = `/products/${product.goldProductId}`;
   const pathname = usePathname();
   const from = pathname === '/' ? 'home' : (pathname.split('/')[1]?.replace(/s$/, '') ?? 'other');
   const trackOpen = () => AnalyticsServices.track(AnalyticsEventEnum.OpenProduct, { from });
 
-  return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-xl hover:shadow-ink/10">
-      <div className="relative">
-        <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
-        {showFollow ? (
-          <FollowButton goldProductId={product.goldProductId} name={name} className="absolute top-3 right-3 z-10" />
+  // one chain's row: logo, name, flags, then the price (old price and the
+  // store-availability pie beside it when the row has room, under it when not)
+  const offerRow = (o: (typeof rows)[number], i: number) => (
+      <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
+        {o.chain.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+          <img
+            src={resolveAssetUrl(o.chain.logoUrl)}
+            alt=""
+            loading="lazy"
+            className={`size-5 shrink-0 rounded-sm border border-line object-contain ${logoPlateClass(o.chain.logoOnDark)}`}
+          />
+        ) : (
+          <span aria-hidden className="size-5 shrink-0" />
+        )}
+        <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
+        {o.unconfirmed ? (
+          <span
+            className="shrink-0 text-[11px] text-slate"
+            title={t('unconfirmedTitle', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
+          >
+            {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
+          </span>
         ) : null}
+        {o.grade !== undefined || o.secondClass ? <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} /> : null}
+        {/* in a narrow card (two across on a phone) the old price goes under
+            the new one, so the chain name keeps room */}
+        {/* the price, with the store-availability pie under it, or before it
+            on one line when the row has room */}
+        <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5 @[13rem]:flex-row-reverse @[13rem]:items-center @[13rem]:gap-2">
+          <span className="flex flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
+            {o.regularPrice ? (
+              <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
+            ) : null}
+            <span
+              className={
+                i === 0 && !isAsideOffer(o)
+                  ? 'text-base font-semibold text-foreground'
+                  : isAsideOffer(o)
+                    ? 'text-xs text-slate'
+                    : 'text-xs font-medium text-ink-2'
+              }
+            >
+              {formatDenars(o.price, locale)}
+            </span>
+          </span>
+          {(o.availability || o.priceRange) && !o.unconfirmed ? (
+            <span className="flex items-center gap-1.5">
+              {o.priceRange ? <PriceRange priceRange={o.priceRange} /> : null}
+              {o.availability ? <StoreAvailability availability={o.availability} /> : null}
+            </span>
+          ) : null}
+        </span>
+      </li>
+  );
+
+  return (
+    <article className="group relative grid h-full grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
+      {/* on a phone the heart sits in the card's corner beside the name, from
+          `sm` up over the photo's corner (the same spot: the photo is on top) */}
+      {showFollow ? (
+        <FollowButton goldProductId={product.goldProductId} name={name} tone="card" className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3" />
+      ) : null}
+      <div className="relative row-span-2 self-start overflow-hidden rounded-control sm:rounded-none">
+        <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
         {badge ? (
           <span
-            className={`absolute top-3 left-3 rounded-chip px-2 py-0.5 text-xs font-semibold ${
+            title={t(badge.tone === 'promo' ? 'badgePromoTitle' : 'badgeSaverTitle', { pct: badge.pct })}
+            className={`absolute top-3 left-3 rounded-chip px-2 py-0.5 text-xs font-semibold max-sm:top-1 max-sm:left-1 max-sm:px-1.5 max-sm:text-[11px] ${
               badge.tone === 'promo' ? 'bg-amber text-ink' : 'bg-teal text-paper'
             }`}
           >
             −{badge.pct}%
+            {/* what the number is: a promotion, or under the market average;
+                the word is left out on a phone's small photo (the title keeps it) */}
+            <span className="font-medium max-sm:sr-only"> {t(badge.tone === 'promo' ? 'badgePromo' : 'badgeSaver')}</span>
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
         {/* always takes its line, so names line up across a row whether or not there's a brand */}
-        <p className="flex h-4 min-w-0 items-center text-xs font-medium text-slate">
+        <p className={`col-start-2 flex h-4 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showFollow ? 'max-sm:pr-8' : ''}`}>
           {product.brand ? (
             <Link
               href={`/brands/${product.brand.id}`}
@@ -91,84 +157,40 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
             </Link>
           ) : null}
         </p>
-        <h3 className="min-h-10 text-sm leading-5 font-medium text-foreground" title={name}>
+        <h3 className={`col-start-2 max-sm:self-start ${showFollow ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
           {/* the whole two-line block is the link: a 40px tap target */}
-          <Link href={productHref} onClick={trackOpen} className="line-clamp-2 min-h-10 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal">
+          <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
             {name}
           </Link>
         </h3>
-        <div className="w-14 border-b border-line" />
 
         {rows.length ? (
-          <div className="mt-auto flex flex-col">
+          <div className="col-span-2 mt-3 flex flex-col border-t border-line pt-2 sm:mt-auto sm:pt-2">
             <ul aria-label={t('pricesLabel')} className="@container flex flex-col divide-y divide-line">
-              {shownRows.map((o, i) => (
-                <li key={offerKey(o)} className="flex min-w-0 items-center gap-2 py-1.5 first:pt-0">
-                  {o.chain.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                    <img
-                      src={resolveAssetUrl(o.chain.logoUrl)}
-                      alt=""
-                      loading="lazy"
-                      className={`size-5 shrink-0 rounded-sm border border-line object-contain ${logoPlateClass(o.chain.logoOnDark)}`}
-                    />
-                  ) : (
-                    <span aria-hidden className="size-5 shrink-0" />
-                  )}
-                  <span className={`truncate text-xs ${i === 0 && !isAsideOffer(o) ? 'font-medium text-ink-2' : 'text-slate'}`}>{o.chain.name}</span>
-                  {o.unconfirmed ? (
-                    <span
-                      className="shrink-0 text-[11px] text-slate"
-                      title={t('unconfirmedTitle', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
-                    >
-                      {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
-                    </span>
-                  ) : null}
-                  {o.grade !== undefined || o.secondClass ? <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} /> : null}
-                  {/* in a narrow card (two across on a phone) the old price goes under
-                      the new one, so the chain name keeps room */}
-                  {/* the price, with the store-availability pie under it */}
-                  <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
-                    <span className="flex flex-col-reverse items-end leading-tight @[13rem]:flex-row @[13rem]:items-baseline @[13rem]:gap-1.5">
-                      {o.regularPrice ? (
-                        <span className="text-[11px] text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
-                      ) : null}
-                      <span
-                        className={
-                          i === 0 && !isAsideOffer(o)
-                            ? 'text-base font-semibold text-foreground'
-                            : isAsideOffer(o)
-                              ? 'text-xs text-slate'
-                              : 'text-xs font-medium text-ink-2'
-                        }
-                      >
-                        {formatDenars(o.price, locale)}
-                      </span>
-                    </span>
-                    {(o.availability || o.priceRange) && !o.unconfirmed ? (
-                      <span className="flex items-center gap-1.5">
-                        {o.priceRange ? <PriceRange priceRange={o.priceRange} /> : null}
-                        {o.availability ? <StoreAvailability availability={o.availability} /> : null}
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              ))}
+              {shownRows.map(offerRow)}
             </ul>
             {hiddenRows > 0 ? (
-              <button
-                type="button"
-                onClick={() => setIsExpanded((v) => !v)}
-                aria-expanded={isExpanded}
-                className="-mb-1 inline-flex w-fit items-center gap-1 py-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-              >
-                {isExpanded ? t('showLess') : t('viewMore', { count: hiddenRows })}
-                <ChevronDownIcon aria-hidden className={`size-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-              </button>
+              <Popover className="-mb-1">
+                <PopoverButton className="inline-flex w-fit items-center gap-1 py-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:underline">
+                  {t('viewMore', { count: hiddenRows })}
+                  <ChevronDownIcon aria-hidden className="size-4 transition-transform in-data-open:rotate-180" />
+                </PopoverButton>
+                <PopoverPanel
+                  anchor={{ to: 'bottom start', gap: 6, padding: 16 }}
+                  className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-3 shadow-xl shadow-ink/15"
+                >
+                  <p className="mb-2 line-clamp-1 text-xs font-medium text-slate" title={name}>
+                    {t('allChains', { count: rows.length })} · {name}
+                  </p>
+                  <ul aria-label={t('pricesLabel')} className="@container flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
+                    {rows.map(offerRow)}
+                  </ul>
+                </PopoverPanel>
+              </Popover>
             ) : null}
           </div>
         ) : (
-          <div className="mt-auto flex flex-col gap-1">
+          <div className="col-start-2 mt-2 flex flex-col gap-1 sm:mt-auto">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
               {product.regularPrice ? (
