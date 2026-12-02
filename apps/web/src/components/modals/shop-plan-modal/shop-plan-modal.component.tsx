@@ -3,7 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle, Select } from '@headlessui/react';
-import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon, PlusIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowTopRightOnSquareIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  MapPinIcon,
+  PlusIcon,
+  XMarkIcon,
+} from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
 import { ShopPlanAreaEnum, type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
@@ -242,26 +251,56 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
           >
             <XMarkIcon aria-hidden className="size-5" />
           </button>
-          <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('title')}</DialogTitle>
+          <div className="sticky -top-5 z-10 -mx-5 -mt-5 border-b border-line bg-surface px-5 pt-5 pb-3 sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+            <DialogTitle className="pr-8 text-lg font-semibold tracking-tight">{t('title')}</DialogTitle>
+            {/* the two steps: the basket, then where to buy it */}
+            <ol className="mt-3 flex items-center gap-2 text-sm">
+              {(['basket', 'stores'] as const).map((key, i) => {
+                const isCurrent = key === 'stores' ? step === 'plan' : step !== 'plan';
+                const isDone = key === 'basket' && step === 'plan';
+                return (
+                  <li key={key} className="flex min-w-0 items-center gap-2">
+                    {i > 0 ? <span aria-hidden className="h-px w-6 shrink-0 bg-line sm:w-10" /> : null}
+                    <button
+                      type="button"
+                      disabled={key === 'stores' ? step === 'plan' || chosenIds.length === 0 : step !== 'plan'}
+                      onClick={() => (key === 'stores' ? showPlan() : setStep('select'))}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      className="flex min-w-0 items-center gap-2 rounded-control py-1 pr-1 text-left focus-visible:outline-2 focus-visible:outline-teal enabled:hover:text-teal disabled:cursor-default"
+                    >
+                      <span
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                          isCurrent || isDone ? 'bg-teal text-paper' : 'border border-line text-slate'
+                        }`}
+                      >
+                        {isDone ? <CheckIcon aria-hidden className="size-4" /> : i + 1}
+                      </span>
+                      <span className={`truncate ${isCurrent ? 'font-semibold text-foreground' : 'text-slate'}`}>
+                        {t(key === 'basket' ? 'stepBasket' : 'stepStores')}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
 
           {step === 'add' ? (
             <ShopProductSearch onDone={() => setStep('select')} initialDepartmentId={addDepartmentId} />
           ) : step === 'select' ? (
             <div className="mt-4 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-foreground">{t('selectTitle')}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddDepartmentId(undefined);
-                    setStep('add');
-                  }}
-                  className="inline-flex items-center gap-1 rounded-control border border-teal px-3 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-                >
-                  <PlusIcon aria-hidden className="size-4" />
-                  {t('addNew')}
-                </button>
-              </div>
+              <p className="text-sm text-ink-2">{t('basketHint')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddDepartmentId(undefined);
+                  setStep('add');
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-card border border-dashed border-teal bg-teal-soft/40 px-4 py-3 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+              >
+                <PlusIcon aria-hidden className="size-5" />
+                {t('addProduct')}
+              </button>
               {list.isError ? <FormBanner tone="error">{t('listError')}</FormBanner> : null}
               {list.isLoading ? (
                 <div className="flex flex-col gap-3">
@@ -284,16 +323,20 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
               )}
               {allProducts.length > 0 ? (
                 <div className="sticky bottom-0 -mx-5 flex items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 sm:-mx-6 sm:px-6">
-                  <span className="text-sm text-slate">
-                    {t('selectedCount', { chosen: String(chosenIds.length), total: String(allProducts.length) })}
+                  <span className="text-sm text-ink-2">
+                    <span className="font-semibold text-foreground tabular-nums">{t('basketCount', { count: chosenIds.length })}</span>
+                    {chosenIds.length < allProducts.length ? (
+                      <span className="text-slate"> · {t('selectedCount', { chosen: String(chosenIds.length), total: String(allProducts.length) })}</span>
+                    ) : null}
                   </span>
                   <button
                     type="button"
                     onClick={showPlan}
                     disabled={chosenIds.length === 0}
-                    className="inline-flex items-center justify-center rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
-                    {t('findStores')}
+                    {t('findCheapest')}
+                    <ArrowRightIcon aria-hidden className="size-4" />
                   </button>
                 </div>
               ) : null}
@@ -390,28 +433,6 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
             </div>
           ) : null}
 
-          {/* the stores to visit, in route order: address, items, subtotal */}
-          {result && plan && plan.stores.length > 0 && !isLoading ? (
-            <ol className="mt-3 flex flex-col gap-2" aria-label={t('storesToVisit')}>
-              {stops.map((store, i) => (
-                <li key={store.storeId}>
-                  <ShopPlanStoreCard
-                    store={store}
-                    planStore={planStoreOf(store)}
-                    closestNote={closestNote(planStoreOf(store))}
-                    position={i + 1}
-                    productCount={chosenCount}
-                    isClosest={closestChains.includes(store.chain.id)}
-                    onToggleClosest={() =>
-                      setClosestChains((ids) =>
-                        ids.includes(store.chain.id) ? ids.filter((x) => x !== store.chain.id) : [...ids, store.chain.id],
-                      )
-                    }
-                  />
-                </li>
-              ))}
-            </ol>
-          ) : null}
 
           <div className="mt-5 flex flex-col gap-4">
             {isError ? <FormBanner tone="error">{t('error')}</FormBanner> : null}
@@ -448,10 +469,7 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
                     ) : null}
                   </div>
                 </div>
-                {trip.missing.length > 0 ? (
-                  <ShopPlanMissingCard items={trip.missing} storeCount={plan.stores.length} />
-                ) : null}
-                <div className="flex flex-col gap-2">
+                <div className="isolate flex flex-col gap-2">
                   <ShopRouteMap stores={stops} start={start} path={route?.path} />
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="text-slate">{routeLine}</span>
@@ -467,20 +485,53 @@ export const ShopPlanModal = ({ onClose }: IShopPlanModalProps) => {
                   </div>
                   {offMapNote ? <p className="text-sm text-slate">{offMapNote}</p> : null}
                 </div>
+                {/* the stores to visit, in route order: address, items, subtotal */}
+                <ol className="flex flex-col gap-2" aria-label={t('storesToVisit')}>
+                  {stops.map((store, i) => (
+                    <li key={store.storeId}>
+                      <ShopPlanStoreCard
+                        store={store}
+                        planStore={planStoreOf(store)}
+                        closestNote={closestNote(planStoreOf(store))}
+                        position={i + 1}
+                        productCount={chosenCount}
+                        isClosest={closestChains.includes(store.chain.id)}
+                        onToggleClosest={() =>
+                          setClosestChains((ids) =>
+                            ids.includes(store.chain.id) ? ids.filter((x) => x !== store.chain.id) : [...ids, store.chain.id],
+                          )
+                        }
+                      />
+                    </li>
+                  ))}
+                </ol>
+                {trip.missing.length > 0 ? (
+                  <ShopPlanMissingCard items={trip.missing} storeCount={plan.stores.length} />
+                ) : null}
               </>
             )}
-
-            <button
-              type="button"
-              onClick={() => setStep('select')}
-              className="self-start rounded-control px-2 py-1 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              {t('changeProducts', { chosen: String(chosenCount), total: String(allProducts.length) })}
-            </button>
 
             {result?.day ? (
               <p className="text-xs text-slate">
                 {t('pricesFrom', { day: formatDay(result.day, locale) })}
+              </p>
+            ) : null}
+          </div>
+
+          {/* back to the basket, and the trip's total always in sight */}
+          <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 mt-4 flex items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setStep('select')}
+              className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <ArrowLeftIcon aria-hidden className="size-4" />
+              {t('backToBasket', { count: chosenCount })}
+            </button>
+            {plan && plan.stores.length > 0 && !isLoading ? (
+              <p className="text-right text-sm text-slate">
+                {t('totalLabel')}{' '}
+                <span className="text-base font-semibold tabular-nums text-foreground">{formatDenars(shownTotal, locale)}</span>
               </p>
             ) : null}
           </div>
