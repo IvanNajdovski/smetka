@@ -17,7 +17,9 @@ Three processes from one build:
   website needs: `landing`, `health`, `site-reports`' three POST routes,
   `auth` and `watchlist` (log in, saved products, Shop now), `/uploads/`,
   CORS for GET, POST and DELETE, no multipart. A module the public site
-  needs goes into `public.module.ts` too; never admin or receipts.
+  needs goes into `public.module.ts` too; never admin. `receipts` is added
+  only with `RECEIPTS_ENABLED=true` (the deploy sets it from the
+  `NEXT_PUBLIC_RECEIPTS_ENABLED` variable).
   Registration is refused (403) unless `AUTH_SIGNUP_ENABLED=true`; login is
   rate limited per address and site-wide (`auth.constants.ts`, in memory).
   It needs `JWT_SECRET`/`JWT_EXPIRATION` (the NAS has its own secret).

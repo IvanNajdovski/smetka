@@ -12,6 +12,7 @@
 #   POSTGRES_PASSWORD    the smetka role's password (secret)
 #   INGEST_SCHEDULER_ENABLED  "true" once the NAS takes over the daily ingest
 #   JWT_SECRET           the public API's login token key (secret); AUTH_SIGNUP_ENABLED (variable, off)
+#   NEXT_PUBLIC_RECEIPTS_ENABLED  "true": receipt scanning for logged-in users (site + API)
 #   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
 #
 # Data layout under $SMETKA_DATA_DIR/data mirrors the repo's data/ folder
@@ -75,6 +76,8 @@ services:
       JWT_SECRET: "${JWT_SECRET:?set the JWT_SECRET secret}"
       JWT_EXPIRATION: "7d"
       AUTH_SIGNUP_ENABLED: "${AUTH_SIGNUP_ENABLED:-false}"
+      # receipt routes for logged-in users (from NEXT_PUBLIC_RECEIPTS_ENABLED)
+      RECEIPTS_ENABLED: "${RECEIPTS_ENABLED:-false}"
       # Shop now's road routes (the osrm service below; straight lines while it's down)
       OSRM_URL: "http://osrm:5000"
     volumes:

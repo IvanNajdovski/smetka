@@ -6,16 +6,20 @@ import { DatabaseModule } from './modules/database/database.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { LandingModule } from './modules/landing/landing.module.js';
+import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { SiteReportsModule } from './modules/site-reports/site-reports.module.js';
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 
 // The public API (dist/public): only what the website needs, so the
-// deployed process has no admin or receipt routes at all. Writes: "Report a
-// problem" (site-reports: POST /reports/*, rate limited, no account), and
-// for a logged-in user log in and saved products / Shop now (auth,
-// watchlist). Registration is refused unless AUTH_SIGNUP_ENABLED=true, and
-// login is rate limited. The full API (AppModule, dist/main) stays local for
-// apps/admin.
+// deployed process has no admin routes at all. Writes: "Report a problem"
+// (site-reports: POST /reports/*, rate limited, no account), and for a
+// logged-in user log in and saved products / Shop now (auth, watchlist).
+// Registration is refused unless AUTH_SIGNUP_ENABLED=true, and login is rate
+// limited. Receipt scanning (receipts, a logged-in user's own receipts only)
+// is added only with RECEIPTS_ENABLED=true, read when the process starts.
+// The full API (AppModule, dist/main) stays local for apps/admin.
+const RECEIPTS_ENABLED = process.env.RECEIPTS_ENABLED === 'true';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -26,6 +30,7 @@ import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
     SiteReportsModule,
     AuthModule,
     WatchlistModule,
+    ...(RECEIPTS_ENABLED ? [ReceiptsModule] : []),
   ],
 })
 export class PublicModule {}
