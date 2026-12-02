@@ -65,10 +65,10 @@ export const Header = () => {
         ) : !SIGNUP_ENABLED ? null : (
           <>
             <LinkButton href="/login" variant="ghost">
-              Log in
+              {t('logIn')}
             </LinkButton>
             <LinkButton href="/signup" variant="secondary">
-              Sign up
+              {t('signUp')}
             </LinkButton>
           </>
         )}

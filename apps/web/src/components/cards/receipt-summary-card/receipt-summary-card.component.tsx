@@ -40,7 +40,7 @@ export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryC
         </p>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-ink-2">
-            {receipt.matchedCount} of {receipt.lineCount} matched
+            {t('matchedOf', { matched: receipt.matchedCount, total: receipt.lineCount })}
           </span>
           {!isOk ? (
             <span className="inline-flex items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 font-medium text-foreground">

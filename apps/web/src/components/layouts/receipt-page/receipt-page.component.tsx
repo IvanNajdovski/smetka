@@ -57,14 +57,14 @@ export const ReceiptPage = ({ receiptId }: IReceiptPageProps) => {
   );
 
   return (
-    <AccountShell title={receipt ? receiptTitle(receipt, locale, t('unknownStore')) : t('receiptTitle')} back={{ href: '/receipts', label: 'Receipts' }} actions={receipt ? deleteActions : null}>
+    <AccountShell title={receipt ? receiptTitle(receipt, locale, t('unknownStore')) : t('receiptTitle')} back={{ href: '/receipts', label: t('receipts') }} actions={receipt ? deleteActions : null}>
       {isLoading ? (
         <Skeleton className="h-96 rounded-card" />
       ) : isError || !receipt ? (
-        <p className="text-sm text-slate">This receipt doesn&apos;t exist, or it isn&apos;t yours.</p>
+        <p className="text-sm text-slate">{t('receiptNotFound')}</p>
       ) : (
         <div className="flex max-w-3xl flex-col gap-6">
-          {remove.isError ? <FormBanner tone="error">The receipt couldn&apos;t be deleted. Try again.</FormBanner> : null}
+          {remove.isError ? <FormBanner tone="error">{t('receiptDeleteFailed')}</FormBanner> : null}
           <ReceiptSummaryCard receipt={receipt} />
           {receipt.parseStatus !== ReceiptParseStatusEnum.Ok ? (
             <div className="flex gap-3 rounded-card border border-amber/50 bg-amber-soft/60 p-3 text-sm">
