@@ -14,9 +14,6 @@ const RequestChainModal = lazy(() =>
 const ReceiptScanModal = lazy(() =>
   import('@/components/modals/receipt-scan-modal/receipt-scan-modal.component').then((m) => ({ default: m.ReceiptScanModal })),
 );
-const ShopPlanModal = lazy(() =>
-  import('@/components/modals/shop-plan-modal/shop-plan-modal.component').then((m) => ({ default: m.ShopPlanModal })),
-);
 
 // the only place the open modal is rendered; each modal's code loads when
 // it is first opened
@@ -34,8 +31,6 @@ export const ModalRenderer = () => {
         return <RequestChainModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ReceiptScan:
         return <ReceiptScanModal config={current.config} onClose={onClose} />;
-      case ModalTypeEnum.ShopPlan:
-        return <ShopPlanModal config={current.config} onClose={onClose} />;
     }
   })();
 

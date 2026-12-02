@@ -6,6 +6,6 @@ export interface IProductCardProps {
    *  OFFERS_SHOWN then "View more". Without offers the card shows the
    *  product's own price (the hero: the slide's chain, not named). */
   offers?: ILandingOffer[];
-  /** the heart for logged-in users (default on; the hero leaves it off) */
-  showFollow?: boolean;
+  /** the "Add to list" button (default on) */
+  showListButton?: boolean;
 }

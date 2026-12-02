@@ -8,6 +8,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { ACCOUNTS_ENABLED, RECEIPTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 
 import { LinkButton } from '@/components/buttons/link-button/link-button.component';
+import { ListLinkButton } from '@/components/buttons/list-link-button/list-link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { AppLogo, Skeleton } from '@smetka/ui';
 import { ChainsMenu } from '@/components/navigation/chains-menu/chains-menu.component';
@@ -52,6 +53,7 @@ export const Header = () => {
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        <ListLinkButton />
         <LanguageSwitcher />
         <ThemeToggleButton />
         {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (

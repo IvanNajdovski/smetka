@@ -1,13 +1,19 @@
 import { z } from 'zod';
 
-// POST /watchlist/shop-plan: the user's location (rounded on the device) or
-// a town, and optionally the followed products to include (default: all)
+// POST /shop/plan: the visitor's location (rounded on the device) or a
+// town, and the shopping list's products with how many of each
 export const shopPlanSchema = z
   .object({
     lat: z.number().min(40).max(43).optional(),
     lng: z.number().min(20).max(23.5).optional(),
     town: z.string().trim().min(1).max(60).optional(),
-    productIds: z.array(z.string().uuid()).max(300).optional(),
+    // with a location: only stores with an exact pin this close (km);
+    // left out, the search widens on its own up to 30 km
+    maxKm: z.union([z.literal(1), z.literal(3), z.literal(5)]).optional(),
+    items: z
+      .array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(99) }))
+      .min(1)
+      .max(300),
   })
   .refine((v) => (v.lat !== undefined && v.lng !== undefined) || Boolean(v.town), {
     message: 'Send a location or a town',
@@ -16,7 +22,7 @@ export type TShopPlanInput = z.infer<typeof shopPlanSchema>;
 
 const point = z.object({ lat: z.number().min(40).max(43), lng: z.number().min(20).max(23.5) });
 
-/** POST /watchlist/shop-route: the user's start (rounded, optional) and the plan's pinned stops */
+/** POST /shop/route: the user's start (rounded, optional) and the plan's pinned stops */
 export const shopRouteSchema = z.object({
   start: point.optional(),
   stops: z.array(point).min(1).max(3),

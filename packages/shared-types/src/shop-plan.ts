@@ -19,6 +19,8 @@ export interface IShopPlanItem {
   regularPrice?: number;
   /** false: not on the site yet (no product page, no photo shown) */
   released?: boolean;
+  /** how many are on the list (prices are per item; subtotals and totals count this) */
+  quantity?: number;
 }
 
 export interface IShopPlanStore {
@@ -69,18 +71,10 @@ export interface IShopPlanResult {
   products: IShopPlanItem[];
   /** plans for 1, 2 and 3 stores */
   plans: IShopPlan[];
-}
-
-/** a saved product on Shop now's first step (GET /watchlist/shop-list), with its department to group by */
-export interface IShopListItem {
-  goldProductId: string;
-  name: string;
-  nameEn?: string;
-  imageUrl?: string;
-  /** false: not on the site yet (no product page, no photo shown) */
-  released: boolean;
-  /** the main category (department); none when the product has no category yet */
-  department?: { id: string; name: string; nameEn?: string; nameSq?: string };
+  /** one store per other chain (its best for the list: most products, then
+   *  nearest, then cheapest), with every list product it has (`offers`):
+   *  the one-store answer's "other stores", compared on the shared items */
+  others: IShopPlanStore[];
 }
 
 export interface IShopTown {

@@ -17,6 +17,11 @@ export const landingProductsQuerySchema = z.object({
   preferDepartmentId: z.string().uuid().optional(),
   /** words to find in the product's Macedonian or English name (either script) */
   q: z.string().trim().max(100).optional(),
+  /** only these products, comma separated (the shopping list's lines; up to 300) */
+  ids: z
+    .string()
+    .regex(/^[0-9a-f-]{36}(,[0-9a-f-]{36}){0,299}$/i)
+    .optional(),
   /** by the lowest price: cheapest (`price`) or most expensive (`price_desc`)
    *  first; without it, the default ranking (deals, chain count) */
   sort: z.enum(['price', 'price_desc']).optional(),

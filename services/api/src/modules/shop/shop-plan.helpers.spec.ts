@@ -26,6 +26,22 @@ describe('bestPlan', () => {
     expect(plan.total).toBe(210);
   });
 
+  it('counts quantities in the total', () => {
+    const plan = bestPlan(stores, p, goods, 1, new Map([['milk', 3]]))!;
+    expect(plan.total).toBe(60 * 3 + 40 + 110);
+  });
+
+  it('a quantity can make the cheaper store for one product win', () => {
+    // one each: KAM 100 vs Vero 100 tie on 2 items; 5 milks tip it to Vero
+    const two: IShopCandidate[] = [
+      { id: 'a', chainId: 'a' },
+      { id: 'b', chainId: 'b' },
+    ];
+    const q = prices({ a: { milk: 60, bread: 40 }, b: { milk: 55, bread: 45 } });
+    expect(bestPlan(two, q, ['milk', 'bread'], 1, new Map([['milk', 5]]))!.storeIds).toEqual(['b']);
+    expect(bestPlan(two, q, ['milk', 'bread'], 1, new Map([['bread', 5]]))!.storeIds).toEqual(['a']);
+  });
+
   it('two stores: covers everything, each product at the cheaper of the two', () => {
     const plan = bestPlan(stores, p, goods, 2)!;
     expect(plan.covered).toBe(4);

@@ -10,7 +10,7 @@ import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import type { IShopPlanMissingCardProps } from './shop-plan-missing-card.types';
 
-// Shop now: the chosen products the trip's stores don't list, an accordion
+// the shopping list: the products the trip's stores don't list, an accordion
 // (closed at first) with each product's photo and name, like the store cards
 export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardProps) => {
   const t = useTranslations('ShopPlan');

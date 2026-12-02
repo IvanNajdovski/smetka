@@ -30,6 +30,10 @@ export enum AnalyticsEventEnum {
   AppNotify = 'app-notify',
   /** the footer's contact email */
   ContactEmail = 'contact-email',
+  /** a product put on the shopping list: { from: card | product | search } */
+  AddToList = 'add-to-list',
+  /** the list's "where to buy" answered: { area: nearby | town, items } (a count) */
+  ListPlan = 'list-plan',
 }
 
 // page views Umami drops (account pages carry nothing worth counting)

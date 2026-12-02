@@ -1,4 +1,4 @@
-// "Shop now": which 1-3 stores (one per chain) cover the user's products
+// The shopping list: which 1-3 stores (one per chain) cover the user's products
 // best. Pure, so it's tested without a database (shop-plan.helpers.spec.ts).
 
 export interface IShopCandidate {
@@ -61,7 +61,12 @@ export function shortlistPerChain(
 }
 
 /** a combination's plan: each product at its cheapest store in it (the nearer one on a tie) */
-function evaluate(combo: IShopCandidate[], prices: TStorePrices, goldIds: string[]): IPickedPlan | undefined {
+function evaluate(
+  combo: IShopCandidate[],
+  prices: TStorePrices,
+  goldIds: string[],
+  qty?: Map<string, number>,
+): IPickedPlan | undefined {
   const assignment = new Map<string, string>();
   const used = new Set<string>();
   let total = 0;
@@ -78,7 +83,7 @@ function evaluate(combo: IShopCandidate[], prices: TStorePrices, goldIds: string
     if (best) {
       assignment.set(g, best.id);
       used.add(best.id);
-      total += best.price;
+      total += best.price * (qty?.get(g) ?? 1);
     }
   }
   // a store that gets nothing makes it a smaller plan, tried on its own
@@ -104,13 +109,15 @@ export function bestPlan(
   prices: TStorePrices,
   goldIds: string[],
   maxStores: number,
+  /** gold product id -> how many (1 when left out) */
+  qty?: Map<string, number>,
 ): IPickedPlan | undefined {
   let best: { plan: IPickedPlan; distance: number } | undefined;
   const combo: IShopCandidate[] = [];
   const chains = new Set<string>();
   const walk = (start: number) => {
     if (combo.length > 0) {
-      const plan = evaluate(combo, prices, goldIds);
+      const plan = evaluate(combo, prices, goldIds, qty);
       if (plan) {
         const distance = combo.reduce((s, c) => s + rankDistance(c), 0);
         if (!best || isBetter(plan, distance, best.plan, best.distance)) best = { plan, distance };

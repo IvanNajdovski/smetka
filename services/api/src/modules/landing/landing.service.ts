@@ -204,6 +204,7 @@ export class LandingService implements OnApplicationBootstrap {
    *  change once a day; the query reads every current store price), a
    *  search always runs */
   cachedProducts(query: TLandingProductsQuery): Promise<ILandingProductsPage> {
+    if (query.ids) return this.withDepartments(this.products(query, undefined, undefined, query.ids.split(',')));
     if (query.q?.trim()) return this.products(query);
     const key = JSON.stringify([
       query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.sort, query.page, query.pageSize,
@@ -448,6 +449,24 @@ export class LandingService implements OnApplicationBootstrap {
     // a page past the end has no rows to carry the total
     const total = rows.length ? Number(rows[0].total) : page === 0 ? 0 : await this.countAfterEnd(query);
     return { day, department, chain, items, total, page, pageSize };
+  }
+
+  /** each product's department (the category's parent, or the category
+   *  itself when it is a main one): the shopping list's groups */
+  private async withDepartments(pending: Promise<ILandingProductsPage>): Promise<ILandingProductsPage> {
+    const page = await pending;
+    if (page.items.length === 0) return page;
+    const rows = await this.db.execute<{ gid: string; id: string; name: string; name_en: string | null; name_sq: string | null }>(sql`
+      select g.id as gid, d.id, d.name, d.name_en, t.name as name_sq
+      from gold_products g
+      join categories c on c.id = g.category_id
+      join categories d on d.id = coalesce(c.parent_id, c.id)
+      left join category_translations t on t.category_id = d.id and t.locale = 'sq'
+      where g.id in (${sql.join(page.items.map((p) => sql`${p.goldProductId}::uuid`), sql`, `)})`);
+    const byGold = new Map(
+      Array.from(rows).map((r) => [r.gid, { id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined }]),
+    );
+    return { ...page, items: page.items.map((p) => ({ ...p, department: byGold.get(p.goldProductId) })) };
   }
 
   /** the total for a page past the end: page 0 of the same filter */

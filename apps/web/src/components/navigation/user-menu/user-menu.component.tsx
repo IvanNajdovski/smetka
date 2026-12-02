@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
-import { ArrowRightStartOnRectangleIcon, CameraIcon, DocumentTextIcon, HeartIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
+import { ArrowRightStartOnRectangleIcon, CameraIcon, DocumentTextIcon, HeartIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
@@ -16,7 +16,7 @@ const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
 // the header's account button: a round avatar with the email's first letter;
-// the popup shows who is signed in, then My products, Shop now, and (when
+// the popup shows who is signed in, then My products, and (when
 // receipts are on) Receipts and Scan receipt
 // and Log out (the admin tools are their own app, apps/admin). Headless UI
 // handles focus, arrow keys and Escape.
@@ -48,12 +48,6 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
           <HeartIcon aria-hidden className="size-4 text-slate" />
           {t('myProducts')}
         </Link>
-      </MenuItem>
-      <MenuItem>
-        <button type="button" onClick={() => openModal(ModalTypeEnum.ShopPlan, {})} className={ITEM_CLASS}>
-          <ShoppingCartIcon aria-hidden className="size-4 text-slate" />
-          {t('shopNow')}
-        </button>
       </MenuItem>
       {RECEIPTS_ENABLED ? (
         <>

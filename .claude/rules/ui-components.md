@@ -29,10 +29,10 @@ kind-by-kind to what each app actually ends up needing):
 
 - `components/buttons/` — buttons (web `report-problem-button`: the
   quiet "Report a problem" link that owns its modal's open state;
-  `scan-receipt-button`: opens the receipt scan modal; `shop-now-button`:
-  opens the Shop now modal; `follow-button`: the
-  heart, `tone="plain"` for list rows instead of over a photo, `tone="card"` for the
-  product card (plain in its corner on a phone, round over the photo from `sm`); admin `image-upload-button`: the gold list's
+  `scan-receipt-button`: opens the receipt scan modal; `list-button`:
+  "Add to list" (a + that turns into a tick, the shopping list), `tone="plain"` for list rows instead of over a photo, `tone="card"` for the
+  product card (plain in its corner on a phone, round over the photo from `sm`);
+  `list-link-button`: the header's way to `/list` with the count left; admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a
@@ -47,6 +47,10 @@ kind-by-kind to what each app actually ends up needing):
   brand of the home brand section, summary card plus products row;
   `home-about`: the home page's pitch beside its features printed as a
   receipt; `app-teaser`: the coming app on the dark brand band;
+  `shopping-list`: the `/list` page, its lines grouped by department in
+  accordions (one line is `cards/shopping-list-line`); `shop-plan-panel`: its "where
+  to buy" answer; `lists/shop-plan-other-stores`: the other chains' stores against
+  the one-store answer;
   `site-footer`: every page's footer, rendered after `<main>` like the
   header before it; `account-shell`: the account pages' tabs, title and
   logged-out guard)
@@ -62,9 +66,9 @@ kind-by-kind to what each app actually ends up needing):
   `chain-admin-card`, `category-suggestion-card`, `copyright-image-card`
   (To review > Copyright: replace, remove or keep a staged image), and
   `silver-review-card` (To review > No brand)), and the home page's
-  display tiles (`product-card`: photos, follow heart, name, prices;
+  display tiles (`product-card`: photos, Add to list, name, prices;
   `receipt-summary-card`: a receipt's chain, store, time, matched count, total;
-  `shop-plan-store-card`: one stop of a Shop now plan, an accordion (closed at first) with its products; `shop-plan-missing-card`: the products a Shop now trip's stores don't list, an accordion; `lists/shop-product-picker`: Shop now's first step, the saved products by department with checkboxes;
+  `shop-plan-store-card`: one stop of the shopping list's plan, an accordion (closed at first) with its products; `shop-plan-missing-card`: the list's products the plan's stores don't list, an accordion;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
   product pages; `brand-summary-card`: the home brand section's brand).
 - `components/carousels/` — Embla carousels used inside other components
@@ -103,7 +107,7 @@ kind-by-kind to what each app actually ends up needing):
   plus its product row, used by the hero and the chain page).
 - `components/maps/` — interactive maps (web `store-map`: MapLibre GL with
   OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR;
-  `shop-route-map`: a Shop now plan's stops in visiting order with a dashed
+  `shop-route-map`: the shopping list plan's stops in visiting order with a dashed
   straight line from the user's start).
 - `components/navigation/` — the site's menus (web `chains-menu`, the
   header's Chains dropdown, and `mobile-nav`, the hamburger panel on narrow
@@ -129,7 +133,6 @@ kind-by-kind to what each app actually ends up needing):
   `request-chain-modal`: a shopper's or owner's chain request;
   `receipt-scan-modal`: pick a photo, read it in the browser, upload, then
   matched / not matched lines (steps from a reducer in its `.helpers.ts`);
-  `shop-plan-modal`: where to buy the followed products over 1-3 stores;
   `modal-renderer`;
   admin `image-preview-modal`:
   a 600x600 full-size image, opened by clicking a `gold-image-list` or

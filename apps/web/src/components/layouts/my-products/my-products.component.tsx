@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useToggleFollowMutation, WATCHLIST_TOGGLE_KEY } from '@/api/queries/watchlist/watchlist.queries';
 
-import { ShopNowButton } from '@/components/buttons/shop-now-button/shop-now-button.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 
@@ -39,7 +38,6 @@ export const MyProducts = () => {
     <AccountShell
       title={t('myProducts')}
       description={t('myProductsIntro')}
-      actions={<ShopNowButton />}
     >
       <CompareProductList
         followed

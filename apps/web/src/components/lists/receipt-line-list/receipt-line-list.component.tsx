@@ -11,7 +11,7 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
 
 import type { IReceiptLineWithProduct } from '@smetka/shared-types';
@@ -158,7 +158,16 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       )}
                     </button>
                   ) : (
-                    <FollowButton goldProductId={line.goldProductId as string} name={name} tone="plain" className="shrink-0" />
+                    <ListButton
+                      product={{
+                        id: line.goldProductId as string,
+                        name: line.productName ?? name,
+                        nameEn: line.productNameEn,
+                        imageUrl: line.productImageUrl,
+                      }}
+                      name={name}
+                      from="receipt"
+                      tone="plain" className="shrink-0" />
                   )}
                 </li>
               );
