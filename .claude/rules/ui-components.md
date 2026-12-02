@@ -31,7 +31,8 @@ kind-by-kind to what each app actually ends up needing):
   quiet "Report a problem" link that owns its modal's open state;
   `scan-receipt-button`: opens the receipt scan modal; `shop-now-button`:
   opens the Shop now modal; `follow-button`: the
-  heart, `tone="plain"` for list rows instead of over a photo; admin `image-upload-button`: the gold list's
+  heart, `tone="plain"` for list rows instead of over a photo, `tone="card"` for the
+  product card (plain in its corner on a phone, round over the photo from `sm`); admin `image-upload-button`: the gold list's
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a

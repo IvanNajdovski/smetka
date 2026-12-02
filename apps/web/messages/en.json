@@ -298,9 +298,13 @@
     "pricesLabel": "Price at each chain, cheapest first",
     "unconfirmedTitle": "Only at {stores} of the {total} stores that had it this month",
     "unconfirmed": "{stores}/{total} stores",
-    "showLess": "Show less",
     "viewMore": "View {count} more",
-    "average": "avg {price}"
+    "average": "avg {price}",
+    "allChains": "All {count} chains",
+    "badgePromo": "promo",
+    "badgeSaver": "vs avg",
+    "badgePromoTitle": "Promotion: {pct}% off the regular price",
+    "badgeSaverTitle": "{pct}% under the average price across chains"
   },
   "ProductPage": {
     "unavailable": "This product isn't available.",

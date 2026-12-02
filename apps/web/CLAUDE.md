@@ -193,8 +193,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
   `follow-button` heart (logged-in only, deals only; adds to the watchlist),
   name, then either one row per chain (deals, `offers`: 3, then "View more"
-  expands) or the price and the market average (hero: the slide's chain, not
-  named on the card; no heart).
+  opens every chain in a Headless UI popover, so the grid row doesn't
+  stretch) or the price and the market average (hero: the slide's chain, not
+  named on the card; no heart). The badge names itself ("promo" amber /
+  "vs avg" teal). Below `sm` the card is a grid: small photo with brand and
+  name beside it, price rows across the full width (its body is
+  `display: contents`); product grids are one column and Embla rows show
+  88% of a card there.
   Gallery images are `draggable={false}` so a mouse drag swipes them.
   `/chains/[slug]/[departmentId]` ("View all", `chain-department-products`)
   is every product the chain sells in that department, on the same compare

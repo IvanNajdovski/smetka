@@ -27,9 +27,9 @@ export const ProductGrid = ({
 
   if (isLoading) {
     return (
-      <div aria-busy="true" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      <div aria-busy="true" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-96 rounded-card" />
+          <Skeleton key={i} className="h-44 rounded-card sm:h-96" />
         ))}
       </div>
     );
@@ -42,7 +42,7 @@ export const ProductGrid = ({
       <ul
         aria-label={label}
         aria-busy={isStale}
-        className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 ${isStale ? 'opacity-60' : ''}`}
+        className={`grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 ${isStale ? 'opacity-60' : ''}`}
       >
         {products.map((product) => (
           <li key={`${product.goldProductId}-${product.chain.id}`} className="grid">
