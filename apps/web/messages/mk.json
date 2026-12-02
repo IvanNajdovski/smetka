@@ -972,6 +972,8 @@
     "missingAt": "Нема во {store}",
     "missingInTrip": "Нема во овие продавници",
     "groupMissingAt": "{count} нема во {store}",
-    "groupMissing": "{count} нема во овие продавници"
+    "groupMissing": "{count} нема во овие продавници",
+    "loadFailed": "Листите не можеа да се вчитаат.",
+    "retry": "Обиди се повторно"
   }
 }

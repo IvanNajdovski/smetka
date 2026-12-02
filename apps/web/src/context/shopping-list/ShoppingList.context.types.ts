@@ -31,6 +31,9 @@ export interface IShoppingListContextValue {
   items: IShoppingListItem[];
   /** signed in, with the lists loaded: lines are saved to the account */
   isSaved: boolean;
+  /** signed in, but the lists couldn't be loaded; retryLoad tries again */
+  isLoadFailed: boolean;
+  retryLoad: () => void;
   /** the account's lists (empty when signed out) and the open one */
   lists: IShoppingListSummary[];
   currentListId?: string;

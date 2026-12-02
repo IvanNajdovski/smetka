@@ -47,6 +47,9 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   // the account's lists; undefined while signed out or loading
   const [saved, setSaved] = useState<ISavedShoppingList[] | undefined>();
   const [currentListId, setCurrentListId] = useState<string | undefined>();
+  // a failed load shows an error with Retry; each retry bumps the attempt
+  const [isLoadFailed, setIsLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const pending = useRef(new Map<string, IShoppingListItem[]>());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // the user whose lists are loaded (or loading): loads once per sign-in,
@@ -97,10 +100,16 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       setSaved(lists.map((l) => ({ ...l, items: parseShoppingList(JSON.stringify(l.items)) })));
       setCurrentListId(lists.some((l) => l.id === remembered) ? remembered : lists[0]?.id);
     })().catch(() => {
-      // try again on the next render that needs it
+      // Retry (retryLoad) loads again
       loadedFor.current = undefined;
+      setIsLoadFailed(true);
     });
-  }, [userId, isHydrated, t]);
+  }, [userId, isHydrated, t, loadAttempt]);
+
+  const retryLoad = useCallback(() => {
+    setIsLoadFailed(false);
+    setLoadAttempt((n) => n + 1);
+  }, []);
 
   // nothing unsaved is lost when the tab is hidden or closed
   useEffect(() => {
@@ -246,6 +255,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       items,
       isHydrated,
       isSaved,
+      isLoadFailed,
+      retryLoad,
       lists: (saved ?? []).map((l) => ({ id: l.id, name: l.name, count: l.items.length, items: l.items, updatedAt: l.updatedAt })),
       currentListId: isSaved ? currentListId : undefined,
       switchList,
@@ -267,6 +278,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     items,
     isHydrated,
     isSaved,
+    isLoadFailed,
+    retryLoad,
     saved,
     currentListId,
     switchList,

@@ -15,6 +15,8 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShoppingListSummaryCard } from '@/components/cards/shopping-list-summary-card/shopping-list-summary-card.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
+import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
+
 import { LISTS_PAGE_PRICED_MAX } from './lists-page.constants';
 
 // /lists: every saved shopping list as a card (photos, name, count, today's
@@ -24,7 +26,7 @@ export const ListsPage = () => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
   const router = useRouter();
-  const { lists, currentListId, isSaved, createList, deleteList } = useShoppingList();
+  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, deleteList } = useShoppingList();
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -91,7 +93,9 @@ export const ListsPage = () => {
 
   return (
     <AccountShell title={t('lists')} description={t('listsIntro')} actions={newListMenu}>
-      {!isSaved ? (
+      {isLoadFailed ? (
+        <ListsLoadFailed onRetry={retryLoad} />
+      ) : !isSaved ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-64 rounded-card" />
