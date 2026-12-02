@@ -829,16 +829,13 @@
     "worthTitle": "Sa kushtojnë faturat tuaja sot",
     "worthPaid": "Paguat",
     "worthTodaySame": "Të njëjtat dyqane sot ({day})",
-    "worthCheapest": "Çdo produkt në marketin më të lirë",
     "worthSummaryUp": "E njëjta blerje kushton {amount} më shumë sot ({pct}).",
     "worthSummaryDown": "E njëjta blerje kushton {amount} më pak sot ({pct}).",
     "worthSummarySame": "E njëjta blerje kushton njësoj sot.",
-    "worthSummaryCheapest": "Duke blerë çdo produkt aty ku është më i lirë do të kursenit {amount}.",
     "worthMissingNote": "Produktet pa çmim sot llogariten me çmimin që paguat.",
     "worthTodayAt": "Sot te {store}",
     "worthTodayLabel": "Sot",
     "worthSame": "njësoj",
-    "worthCheapestShort": "secili më lirë",
     "worthNoPrices": "Ende nuk ka çmime sot për këto produkte.",
     "costTitleAll": "Faturat tuaja me kalimin e kohës",
     "costTitleOne": "Kjo faturë me kalimin e kohës",
@@ -854,8 +851,6 @@
     "costNotEnough": "Ende nuk ka mjaft histori çmimesh për këtë.",
     "costWeek": "Java",
     "costTotal": "Kosto",
-    "receiptMismatch": "Totali nuk përputhet",
-    "receiptMismatchText": "Rreshtat bëjnë {lines}, por totali i faturës është {total} (diferencë {gap}): ndoshta një rresht u humb ose u lexua gabim. Çmimet tregohen siç janë shtypur. Derisa të përputhet, kjo faturë nuk hyn në totalet tuaja; skanimi përsëri e zëvendëson.",
     "receiptRemoveTitle": "Ta heq këtë faturë?",
     "receiptRemoveText": "Fatura nga {place} e {day} dhe rreshtat e saj do të hiqen. Kjo nuk mund të zhbëhet.",
     "receiptRemoveTextShort": "Fatura dhe rreshtat e saj do të hiqen. Kjo nuk mund të zhbëhet.",
@@ -878,10 +873,10 @@
     "unknownStore": "Dyqan i panjohur",
     "receiptTitle": "Fatura",
     "worthCompareChains": "{count, plural, one {# market tjetër} other {# markete të tjera}}",
-    "worthCheapestHint": "Një kombinim: çdo produkt me çmimin e marketit ku sot është më i lirë, pra blerje në më shumë se një market.",
     "matchedOf": "{matched} nga {total} të njohura",
     "receiptNotFound": "Kjo faturë nuk ekziston ose nuk është e juaja.",
-    "receiptDeleteFailed": "Fatura nuk u fshi. Provoni përsëri."
+    "receiptDeleteFailed": "Fatura nuk u fshi. Provoni përsëri.",
+    "worthPaidMark": "sa paguat"
   },
   "ShoppingList": {
     "title": "Lista",
@@ -905,7 +900,6 @@
     "priceTimes": "{qty} × nga {amount}",
     "noPriceToday": "Pa çmim sot",
     "leftCount": "{count, plural, =0 {Asgjë për t'u blerë} one {# produkt për t'u blerë} other {# produkte për t'u blerë}}",
-    "estimate": "rreth {amount}",
     "clearTicked": "Pastro të shënuarat ({count})",
     "allTicked": "Gjithçka është shënuar. Të lumtë!",
     "whereToBuy": "Ku të blesh",
@@ -979,7 +973,9 @@
     "groupMissingAt": "{count} nuk ka në {store}",
     "groupMissing": "{count} nuk ka në këto dyqane",
     "loadFailed": "Listat nuk u ngarkuan.",
-    "retry": "Provo përsëri"
+    "retry": "Provo përsëri",
+    "estimateLabel": "Sot, me çmimet më të ulëta",
+    "progressDone": "{done} nga {total} në shportë"
   },
   "Receipts": {
     "listIntro": "Çdo faturë që skanuat, me produktet që njohëm.",

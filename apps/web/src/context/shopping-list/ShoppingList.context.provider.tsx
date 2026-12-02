@@ -21,7 +21,7 @@ import {
   SHOPPING_LIST_SAVE_DELAY_MS,
   SHOPPING_LIST_STORAGE_KEY,
 } from './ShoppingList.context.constants';
-import { clampQty, parseShoppingList } from './ShoppingList.context.helpers';
+import { clampQty, localizeListName, parseShoppingList } from './ShoppingList.context.helpers';
 import type {
   IShoppingListContextValue,
   IShoppingListItem,
@@ -257,7 +257,13 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       isSaved,
       isLoadFailed,
       retryLoad,
-      lists: (saved ?? []).map((l) => ({ id: l.id, name: l.name, count: l.items.length, items: l.items, updatedAt: l.updatedAt })),
+      lists: (saved ?? []).map((l) => ({
+        id: l.id,
+        name: localizeListName(l.name, t('defaultListName'), (number) => t('newListName', { number })),
+        count: l.items.length,
+        items: l.items,
+        updatedAt: l.updatedAt,
+      })),
       currentListId: isSaved ? currentListId : undefined,
       switchList,
       createList,
@@ -295,6 +301,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     clearChecked,
     clear,
     rememberDepartments,
+    t,
   ]);
 
   return <ShoppingListContext.Provider value={value}>{children}</ShoppingListContext.Provider>;

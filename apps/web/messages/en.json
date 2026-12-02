@@ -829,16 +829,13 @@
     "worthTitle": "What your receipts cost today",
     "worthPaid": "You paid",
     "worthTodaySame": "Same shops today ({day})",
-    "worthCheapest": "Each product at its cheapest chain",
     "worthSummaryUp": "The same shopping costs {amount} more today ({pct}).",
     "worthSummaryDown": "The same shopping costs {amount} less today ({pct}).",
     "worthSummarySame": "The same shopping costs the same today.",
-    "worthSummaryCheapest": "Buying each product where it's cheapest would save {amount}.",
     "worthMissingNote": "Products with no price today count at what you paid.",
     "worthTodayAt": "Today at {store}",
     "worthTodayLabel": "Today",
     "worthSame": "same",
-    "worthCheapestShort": "each at its cheapest",
     "worthNoPrices": "No prices today for these products yet.",
     "costTitleAll": "Your receipts over time",
     "costTitleOne": "This receipt over time",
@@ -854,8 +851,6 @@
     "costNotEnough": "Not enough price history yet to draw this.",
     "costWeek": "Week",
     "costTotal": "Cost",
-    "receiptMismatch": "Total doesn’t match",
-    "receiptMismatchText": "The lines add up to {lines}, but the receipt’s total is {total} ({gap} apart): a line was probably missed or misread. Prices are shown as printed. Until it adds up, this receipt isn’t in your totals; scanning it again replaces it.",
     "receiptRemoveTitle": "Remove this receipt?",
     "receiptRemoveText": "The {place} receipt from {day} and its lines will be removed. This can’t be undone.",
     "receiptRemoveTextShort": "The receipt and its lines will be removed. This can’t be undone.",
@@ -878,10 +873,10 @@
     "unknownStore": "Unknown store",
     "receiptTitle": "Receipt",
     "worthCompareChains": "{count, plural, one {# other chain} other {# other chains}}",
-    "worthCheapestHint": "A mix: every product priced at whichever chain sells it cheapest today, so this means shopping at more than one chain.",
     "matchedOf": "{matched} of {total} matched",
     "receiptNotFound": "This receipt doesn’t exist, or it isn’t yours.",
-    "receiptDeleteFailed": "The receipt couldn’t be deleted. Try again."
+    "receiptDeleteFailed": "The receipt couldn’t be deleted. Try again.",
+    "worthPaidMark": "what you paid"
   },
   "ShoppingList": {
     "title": "List",
@@ -905,7 +900,6 @@
     "priceTimes": "{qty} × from {amount}",
     "noPriceToday": "No price today",
     "leftCount": "{count, plural, =0 {Nothing left to buy} one {# product to buy} other {# products to buy}}",
-    "estimate": "about {amount}",
     "clearTicked": "Clear ticked ({count})",
     "allTicked": "Everything is ticked off. Well done!",
     "whereToBuy": "Where to buy",
@@ -979,7 +973,9 @@
     "groupMissingAt": "{count} not at {store}",
     "groupMissing": "{count} not in these stores",
     "loadFailed": "Your lists couldn’t be loaded.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "estimateLabel": "Today, at the lowest prices",
+    "progressDone": "{done} of {total} in the basket"
   },
   "Receipts": {
     "listIntro": "Every receipt you scanned, with what we matched on it.",

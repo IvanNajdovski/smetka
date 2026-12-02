@@ -1029,6 +1029,8 @@ export class ReceiptsService {
       saved: receipts.saved,
       storeName: stores.name,
       chainName: chains.name,
+      chainLogoUrl: chains.logoUrl,
+      chainLogoOnDark: chains.logoOnDark,
       lineCount: sql<number>`(select count(*)::int from ${receiptLines} where ${receiptLines.receiptId} = ${receipts.id})`,
       matchedCount: sql<number>`(select count(*)::int from ${receiptLines} where ${receiptLines.receiptId} = ${receipts.id} and ${receiptLines.goldProductId} is not null)`,
     };

@@ -2,29 +2,18 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/20/solid';
-import type { IReceiptChainToday } from '@smetka/shared-types';
 
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
-import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+
+import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 
 import type { IReceiptWorthTodayProps } from './receipt-worth-today.types';
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-// the chain's mark on its plate
-const ChainMark = ({ chain }: { chain: IReceiptChainToday }) => (
-  <span className={`flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full ${logoPlateClass(chain.logoOnDark)}`}>
-    {chain.logoUrl ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={resolveThumbUrl(chain.logoUrl)} alt="" className="max-h-4 max-w-5 object-contain" />
-    ) : null}
-  </span>
-);
-
-// what a receipt (or all of them) would cost today: at the same chain, with
-// the change from what was paid (amber up, green down), at the cheapest chain
-// for each product, and (one receipt) the whole receipt at other chains.
+// what a receipt (or all of them) would cost today at the same chain, with
+// the change from what was paid (amber up, green down), and (one receipt)
+// the whole receipt at every other chain, as bars against what was paid.
 // Products with no price today count at what was paid, so every total
 // covers the whole receipt. Three sizes: a card's footer line, a receipt
 // page's panel (isDetail) and the all-receipts summary (isSummary).
@@ -33,7 +22,6 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
   const locale = useLocale();
   const diff = round(worth.atChain - worth.paid);
   const share = worth.paid > 0 ? (diff / worth.paid) * 100 : 0;
-  const saveCheapest = round(worth.atChain - worth.cheapest);
   const pct = `${share > 0 ? '+' : ''}${share.toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
   const tone = diff > 0 ? 'bg-amber-soft text-foreground' : diff < 0 ? 'bg-teal-soft text-teal' : 'bg-background text-slate';
   const Icon = diff >= 0 ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
@@ -55,80 +43,89 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
   }
 
   if (isSummary || isDetail) {
+    // bars share one scale: the largest of what was paid and every total
+    const scale = Math.max(worth.paid, worth.atChain, ...chains.map((c) => c.total)) || 1;
+    const paidAt = `${(worth.paid / scale) * 100}%`;
     return (
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
+      <div className="flex flex-col gap-5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-control border border-line bg-surface p-3">
             <p className="text-xs text-slate">{t('worthPaid')}</p>
-            <p className="text-xl font-semibold tabular-nums">{formatDenars(worth.paid, locale)}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.paid, locale)}</p>
           </div>
-          <div>
+          <div className="rounded-control border border-line bg-surface p-3">
             <p className="text-xs text-slate">
               {chainName ? t('worthTodayAtDay', { store: chainName, day }) : t('worthTodaySame', { day })}
             </p>
-            <p className="flex flex-wrap items-center gap-2 text-xl font-semibold tabular-nums">
-              {formatDenars(worth.atChain, locale)}
-              {pill}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-slate">{t('worthCheapest')}</p>
-            <p className="text-xl font-semibold text-teal tabular-nums">{formatDenars(worth.cheapest, locale)}</p>
-            <p className="mt-1 text-xs leading-snug text-slate">{t('worthCheapestHint')}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.atChain, locale)}</p>
+            <p className="mt-1.5">{pill}</p>
           </div>
         </div>
+
         {isDetail && chains.length > 0 ? (
           <div>
-            <p className="text-xs font-medium text-slate">{t('worthOtherChains')}</p>
-            <ul className="mt-1.5 flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
-              {chains.map((chain) => (
-                <li key={chain.chainId} className="flex items-center gap-3 px-3 py-2 text-sm">
-                  <ChainMark chain={chain} />
-                  <span className="min-w-0 flex-1">
-                    <span className="font-medium text-foreground">{chain.name}</span>
-                    <span className="ml-2 text-xs text-slate">
-                      {t('worthChainFound', { found: chain.found, total: worth.matchedLines ?? chain.found })}
-                    </span>
-                  </span>
-                  <span className="font-semibold tabular-nums text-foreground">{formatDenars(chain.total, locale)}</span>
-                  <span
-                    className={`w-20 text-right text-xs tabular-nums ${chain.total < worth.paid ? 'text-teal' : 'text-slate'}`}
-                  >
-                    {versus(chain.total)}
-                  </span>
-                </li>
-              ))}
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-semibold text-foreground">{t('worthOtherChains')}</p>
+              <p className="flex shrink-0 items-center gap-1.5 text-xs text-slate">
+                <span aria-hidden className="h-3 w-0.5 rounded-full bg-ink-2/60" />
+                {t('worthPaidMark')}
+              </p>
+            </div>
+            <ul className="mt-2 flex flex-col gap-3">
+              {chains.map((chain) => {
+                const isCheaper = chain.total < worth.paid;
+                return (
+                  <li key={chain.chainId} className="flex items-center gap-3">
+                    <ChainMark logoUrl={chain.logoUrl} logoOnDark={chain.logoOnDark} name={chain.name} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate font-medium text-foreground">
+                          {chain.name}
+                          <span className="ml-2 text-xs font-normal text-slate">
+                            {t('worthChainFound', { found: chain.found, total: worth.matchedLines ?? chain.found })}
+                          </span>
+                        </span>
+                        <span className="shrink-0 tabular-nums">
+                          <span className="font-semibold text-foreground">{formatDenars(chain.total, locale)}</span>
+                          <span className={`ml-2 text-xs ${isCheaper ? 'text-teal' : 'text-slate'}`}>{versus(chain.total)}</span>
+                        </span>
+                      </div>
+                      <div className="relative mt-1.5 h-1.5 rounded-full bg-background">
+                        <div
+                          className={`h-full rounded-full ${isCheaper ? 'bg-teal' : 'bg-ink-2/25'}`}
+                          style={{ width: `${(chain.total / scale) * 100}%` }}
+                        />
+                        <span aria-hidden className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink-2/60" style={{ left: paidAt }} />
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null}
-        <p className="text-xs text-slate">
+
+        <p className="text-xs leading-relaxed text-slate">
           {diff > 0
             ? t('worthSummaryUp', { amount: formatDenars(diff, locale), pct })
             : diff < 0
               ? t('worthSummaryDown', { amount: formatDenars(-diff, locale), pct })
               : t('worthSummarySame')}{' '}
-          {saveCheapest > 0 ? t('worthSummaryCheapest', { amount: formatDenars(saveCheapest, locale) }) : null}{' '}
           {t('worthMissingNote')}
         </p>
       </div>
     );
   }
 
-  // a card's footer: today at the chain, the change and the cheapest mix
-  // (other chains are in the card's popup)
+  // a card's footer: today at the chain and the change (other chains are in
+  // the card's popup)
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
       <span className="text-slate">
         {chainName ? t('worthTodayAt', { store: chainName }) : t('worthTodayLabel')}{' '}
-        <span className="font-medium text-foreground tabular-nums">{formatDenars(worth.atChain, locale)}</span>
+        <span className="font-semibold text-foreground tabular-nums">{formatDenars(worth.atChain, locale)}</span>
       </span>
       {pill}
-      {saveCheapest > 0 ? (
-        <span className="text-slate" title={t('worthCheapestHint')}>
-          {t('worthCheapestShort')}{' '}
-          <span className="font-medium text-teal tabular-nums">{formatDenars(worth.cheapest, locale)}</span>
-        </span>
-      ) : null}
     </div>
   );
 };

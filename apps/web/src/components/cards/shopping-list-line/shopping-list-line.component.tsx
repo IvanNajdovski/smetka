@@ -13,8 +13,8 @@ import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unav
 
 import type { IShoppingListLineProps } from './shopping-list-line.types';
 
-const ROUND_BUTTON =
-  'flex size-8 items-center justify-center rounded-full border border-line text-ink-2 transition-colors hover:border-teal hover:text-teal disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal';
+const STEP_BUTTON =
+  'flex size-8 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal';
 
 // one line of the shopping list: tick (or tap the name) when it's in the
 // basket, today's lowest price, − qty + (− at 1 takes it off); a ticked
@@ -29,7 +29,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
   const isUnavailable = isNoPrice && showUnavailable;
 
   return (
-    <div className={`flex items-center gap-3 p-3 ${item.checked ? 'bg-background' : ''}`}>
+    <div className={`flex items-center gap-3 px-4 py-3 ${item.checked ? 'bg-background' : ''}`}>
       <button
         type="button"
         role="checkbox"
@@ -90,12 +90,12 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
           <TrashIcon aria-hidden className="size-4" />
         </button>
       ) : (
-        <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label={t('qtyFor', { name })}>
+        <div className="flex shrink-0 items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label={t('qtyFor', { name })}>
           <button
             type="button"
             onClick={() => (item.qty > 1 ? setQty(item.id, item.qty - 1) : remove(item.id))}
             aria-label={item.qty > 1 ? t('less') : t('removeNamed', { name })}
-            className={ROUND_BUTTON}
+            className={STEP_BUTTON}
           >
             {item.qty > 1 ? <MinusIcon aria-hidden className="size-4" /> : <TrashIcon aria-hidden className="size-4" />}
           </button>
@@ -107,7 +107,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
             onClick={() => setQty(item.id, item.qty + 1)}
             disabled={item.qty >= SHOPPING_LIST_MAX_QTY}
             aria-label={t('more')}
-            className={ROUND_BUTTON}
+            className={STEP_BUTTON}
           >
             <PlusIcon aria-hidden className="size-4" />
           </button>

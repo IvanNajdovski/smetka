@@ -29,6 +29,8 @@ export interface IReceiptRow {
 export interface IReceiptSummaryRow extends IReceiptRow {
   storeName: string | null;
   chainName: string | null;
+  chainLogoUrl?: string | null;
+  chainLogoOnDark?: boolean | null;
   lineCount: number | string;
   matchedCount: number | string;
 }
@@ -69,6 +71,8 @@ export function toReceiptSummary(row: IReceiptSummaryRow): IReceiptSummary {
     ...toReceipt(row),
     storeName: row.storeName ?? undefined,
     chainName: row.chainName ?? undefined,
+    ...(row.chainLogoUrl ? { chainLogoUrl: row.chainLogoUrl } : {}),
+    ...(row.chainLogoOnDark ? { chainLogoOnDark: true } : {}),
     lineCount: Number(row.lineCount),
     matchedCount: Number(row.matchedCount),
   };
