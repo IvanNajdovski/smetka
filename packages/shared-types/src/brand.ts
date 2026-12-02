@@ -40,6 +40,10 @@ export interface IBrand {
    *  most brands until an admin fills it in. */
   manufacturerId?: string;
   manufacturerName?: string;
+  /** the distributor, when the real maker is known and is manufacturerId;
+   *  a distributor's own brand has it as manufacturerId instead */
+  distributorId?: string;
+  distributorName?: string;
   /** store brand: the chain this brand is the own label of (KAM's "Spirit
    *  One"). Set only from the chain's own statements, never inferred from a
    *  brand selling at one chain only. manufacturerId stays unset for these. */
@@ -67,6 +71,15 @@ export interface IBrandProduct {
   categoryName?: string;
 }
 
+/** what a company in `manufacturers` does: makes goods, distributes them
+ *  (imports and sells others' goods, often under its own brand: Adrijus's
+ *  "Zogi"), or both */
+export enum CompanyKindEnum {
+  Manufacturer = 'manufacturer',
+  Distributor = 'distributor',
+  Both = 'both',
+}
+
 /** the company behind one or more brands — Pomurske mlekarne makes
  *  "Livada", Podravka makes "Lino" and "Vegeta". Deliberately NOT a brand
  *  row: many makers never appear on a pack, and brands is the list the
@@ -80,6 +93,7 @@ export interface IManufacturer {
   logoUrl?: string;
   /** light ink on transparency: show it on the dark logo plate */
   logoOnDark?: boolean;
+  kind: CompanyKindEnum;
   /** GS1 company prefix — the start of this maker's barcodes */
   gs1Prefix?: string;
   notes?: string;

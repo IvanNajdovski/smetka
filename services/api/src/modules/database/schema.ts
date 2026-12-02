@@ -24,6 +24,7 @@ import {
 import {
   BarcodeSourceEnum,
   BrandMatchStatusEnum,
+  CompanyKindEnum,
   CategoryReviewProductTableEnum,
   LocaleEnum,
   MergeCandidateSourceEnum,
@@ -53,6 +54,10 @@ export const productUnitTypeEnum = pgEnum(
     ProductUnitTypeEnum,
     ...ProductUnitTypeEnum[],
   ],
+);
+export const companyKindEnum = pgEnum(
+  'company_kind',
+  Object.values(CompanyKindEnum) as [CompanyKindEnum, ...CompanyKindEnum[]],
 );
 export const userRoleEnum = pgEnum(
   'app_user_role',
@@ -344,6 +349,9 @@ export const manufacturers = pgTable('manufacturers', {
   logoUrl: varchar('logo_url', { length: 512 }),
   // light or white ink on transparency: shown on a dark plate (migration 0069)
   logoOnDark: boolean('logo_on_dark').notNull().default(false),
+  // maker, distributor (Adrijus imports "Zogi" chicken under its own brand)
+  // or both (migration 0086)
+  kind: companyKindEnum('kind').notNull().default(CompanyKindEnum.Manufacturer),
   gs1Prefix: varchar('gs1_prefix', { length: 12 }),
   // public description for the brand page; LLM-written from the maker's own
   // site, like brands.description (migration 0064, filled by a later run)
@@ -391,8 +399,12 @@ export const brands = pgTable('brands', {
   // chain's own statements, never from "sold at one chain only";
   // manufacturerId stays null (the contract producer is unknown).
   privateLabelChainId: uuid('private_label_chain_id').references(() => chains.id, { onDelete: 'set null' }),
+  // the distributor, when the real maker is known and is manufacturerId; a
+  // distributor's own brand ("Zogi") has the distributor as manufacturerId
+  // and this null (migration 0086)
+  distributorId: uuid('distributor_id').references(() => manufacturers.id, { onDelete: 'set null' }),
   ...createdAt,
-});
+}, (table) => [index('brands_distributor_id_idx').on(table.distributorId)]);
 
 // maps one raw brand string (any source) to a canonical brands row —
 // same (rawText) -> canonical-row shape as categoryAliases, but rawText

@@ -145,6 +145,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
       </div>
 
       <ManufacturerPicker brandId={brand.id} manufacturerId={brand.manufacturerId} manufacturerName={brand.manufacturerName} />
+      <ManufacturerPicker brandId={brand.id} manufacturerId={brand.distributorId} manufacturerName={brand.distributorName} role="distributor" />
       <StoreBrandPicker brandId={brand.id} chainId={brand.privateLabelChainId} chainName={brand.privateLabelChainName} />
 
       <label className="flex w-fit items-center gap-1.5 text-xs text-slate">

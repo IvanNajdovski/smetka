@@ -22,6 +22,8 @@ import type {
   ILandingSlide,
   IBrandPage,
   ICatalogBrand,
+  ICatalogManufacturer,
+  CompanyKindEnum,
   IChainPage,
   ISitemapEntries,
   IProductPage,
@@ -1775,6 +1777,10 @@ export class LandingService implements OnApplicationBootstrap {
       select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.image_url, b.website_url, b.description,
              m.id as m_id, m.name as m_name, m.name_en as m_name_en, m.country as m_country,
              m.logo_url as m_logo_url, m.website_url as m_website_url, m.description as m_description,
+             m.kind as m_kind, d.id as d_id, d.name as d_name, d.name_en as d_name_en, d.kind as d_kind,
+             d.country as d_country, d.logo_url as d_logo_url, d.website_url as d_website_url, d.description as d_description,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = d.id and t.locale = 'mk') as d_description_mk,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = d.id and t.locale = 'sq') as d_description_sq,
              (select t.description from brand_translations t where t.brand_id = b.id and t.locale = 'mk') as description_mk,
              (select t.description from brand_translations t where t.brand_id = b.id and t.locale = 'sq') as description_sq,
              (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'mk') as m_description_mk,
@@ -1782,10 +1788,27 @@ export class LandingService implements OnApplicationBootstrap {
              ch.id as ch_id, ch.slug as ch_slug, ch.name as ch_name, ch.logo_url as ch_logo_url
       from brands b
       left join manufacturers m on m.id = b.manufacturer_id
+      left join manufacturers d on d.id = b.distributor_id
       left join chains ch on ch.id = b.private_label_chain_id
       where b.id = ${id}::uuid`);
     if (!b) return undefined;
     const opt = (v: string | null) => v ?? undefined;
+    // `m_*` columns: the manufacturer, `d_*`: the distributor
+    const company = (p: 'm' | 'd'): ICatalogManufacturer | undefined =>
+      b[`${p}_id`]
+        ? {
+            id: b[`${p}_id`]!,
+            name: b[`${p}_name`]!,
+            nameEn: opt(b[`${p}_name_en`]),
+            kind: b[`${p}_kind`] as CompanyKindEnum,
+            country: opt(b[`${p}_country`]),
+            logoUrl: opt(b[`${p}_logo_url`]),
+            websiteUrl: opt(b[`${p}_website_url`]),
+            description: opt(b[`${p}_description`]),
+            descriptionMk: opt(b[`${p}_description_mk`]),
+            descriptionSq: opt(b[`${p}_description_sq`]),
+          }
+        : undefined;
     return {
       id: b.id!,
       name: b.canonical_name!,
@@ -1796,19 +1819,8 @@ export class LandingService implements OnApplicationBootstrap {
       description: opt(b.description),
       descriptionMk: opt(b.description_mk),
       descriptionSq: opt(b.description_sq),
-      manufacturer: b.m_id
-        ? {
-            id: b.m_id,
-            name: b.m_name!,
-            nameEn: opt(b.m_name_en),
-            country: opt(b.m_country),
-            logoUrl: opt(b.m_logo_url),
-            websiteUrl: opt(b.m_website_url),
-            description: opt(b.m_description),
-            descriptionMk: opt(b.m_description_mk),
-            descriptionSq: opt(b.m_description_sq),
-          }
-        : undefined,
+      manufacturer: company('m'),
+      distributor: company('d'),
       privateLabelChain: b.ch_id
         ? { id: b.ch_id, slug: b.ch_slug!, name: b.ch_name!, logoUrl: opt(b.ch_logo_url) }
         : undefined,

@@ -325,7 +325,12 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               </div>
             </div>
           </div>
-          {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
+          {brand.manufacturer || brand.distributor ? (
+            <div className="flex flex-col gap-4">
+              {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
+              {brand.distributor ? <ManufacturerCard manufacturer={brand.distributor} asDistributor /> : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 

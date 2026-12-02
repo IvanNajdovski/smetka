@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { CompanyKindEnum } from '@smetka/shared-types';
+
 import type { TUpdateManufacturerInput } from '@smetka/validation';
 
 import {
@@ -10,6 +12,7 @@ import {
   useUploadManufacturerLogoMutation,
 } from '@/api/queries/admin/admin.queries';
 
+import { BaseSelect } from '@/components/inputs/base-select/base-select.component';
 import { AssetPicker } from '@/components/inputs/asset-picker/asset-picker.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@smetka/ui';
@@ -22,12 +25,19 @@ import type { IManufacturerAdminCardProps } from './manufacturer-admin-card.type
 
 const BRANDS_PAGE_SIZE = 20;
 
+const KIND_OPTIONS = [
+  { value: CompanyKindEnum.Manufacturer, label: 'Manufacturer' },
+  { value: CompanyKindEnum.Distributor, label: 'Distributor' },
+  { value: CompanyKindEnum.Both, label: 'Manufacturer and distributor' },
+];
+
 const INPUT_CLASS =
   'w-full min-w-0 rounded-lg border border-line bg-background px-2 py-1 text-xs text-foreground outline-none transition-colors placeholder:text-slate/60 focus:border-teal focus:ring-2 focus:ring-teal/20';
 
 // one manufacturer on the Manufacturers page — editable details plus the
 // brands it makes (expand to load). Brands are linked from the Brands page's
-// "Made by" picker, not here.
+// "Made by" picker, not here. Type: maker, distributor (imports and sells
+// others' goods, often under its own brand) or both.
 export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardProps) => {
   const [name, setName] = useState(manufacturer.name);
   const [nameEn, setNameEn] = useState(manufacturer.nameEn ?? '');
@@ -35,6 +45,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   const [websiteUrl, setWebsiteUrl] = useState(manufacturer.websiteUrl ?? '');
   const [gs1Prefix, setGs1Prefix] = useState(manufacturer.gs1Prefix ?? '');
   const [notes, setNotes] = useState(manufacturer.notes ?? '');
+  const [kind, setKind] = useState<CompanyKindEnum>(manufacturer.kind);
   const [showBrands, setShowBrands] = useState(false);
   const [brandsPage, setBrandsPage] = useState(0);
 
@@ -50,6 +61,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   if (orNull(websiteUrl) !== (manufacturer.websiteUrl ?? null)) patch.websiteUrl = orNull(websiteUrl);
   if (orNull(gs1Prefix) !== (manufacturer.gs1Prefix ?? null)) patch.gs1Prefix = orNull(gs1Prefix);
   if (orNull(notes) !== (manufacturer.notes ?? null)) patch.notes = orNull(notes);
+  if (kind !== manufacturer.kind) patch.kind = kind;
   const isDirty = Object.keys(patch).length > 0 && Boolean(name.trim());
 
   const handleSave = () => {
@@ -104,6 +116,9 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
           className={INPUT_CLASS}
         />
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" aria-label="Notes" className={INPUT_CLASS} />
+        <div className="col-span-2">
+          <BaseSelect aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as CompanyKindEnum)} options={KIND_OPTIONS} />
+        </div>
       </div>
 
       <AssetPicker
