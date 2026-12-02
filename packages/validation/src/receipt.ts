@@ -40,3 +40,10 @@ export const lineSuggestionsQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),
 });
 export type TLineSuggestionsQuery = z.infer<typeof lineSuggestionsQuerySchema>;
+
+// GET /receipts/cost-over-time: all saved receipts, or one, weekly over the last `weeks`
+export const costOverTimeQuerySchema = z.object({
+  receiptId: z.string().uuid().optional(),
+  weeks: z.coerce.number().int().min(4).max(104).default(52),
+});
+export type TCostOverTimeQuery = z.infer<typeof costOverTimeQuerySchema>;

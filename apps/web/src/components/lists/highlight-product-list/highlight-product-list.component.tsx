@@ -55,7 +55,6 @@ export const HighlightProductList = ({ products, showOffers = false, onEndReache
               <ProductCard
                 product={product}
                 offers={showOffers && 'offers' in product ? product.offers : undefined}
-                showFollow={false}
               />
             </li>
           ))}

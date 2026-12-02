@@ -1489,6 +1489,9 @@ export const receiptLines = pgTable(
     qty: numeric('qty', { precision: 10, scale: 3 }).notNull(),
     unitPrice: numeric('unit_price', { precision: 10, scale: 2 }).notNull(),
     lineTotal: numeric('line_total', { precision: 10, scale: 2 }).notNull(),
+    // the chain's price around the purchase for a matched line (0088); the
+    // printed unit_price/line_total are never changed
+    listedPrice: numeric('listed_price', { precision: 10, scale: 2 }),
     vatClass: vatClassEnum('vat_class').notNull(),
     // resolved via chainSku/rawString against silverProducts, then
     // silverProductsGoldProduct to the cross-chain identity — personal
@@ -1502,6 +1505,28 @@ export const receiptLines = pgTable(
     index('receipt_lines_receipt_id_idx').on(table.receiptId),
     // a user's purchase history for one product — personal spend/inflation queries
     index('receipt_lines_gold_product_id_idx').on(table.goldProductId),
+  ],
+);
+
+// a signed-in user's saved shopping lists (the website's /list). The lines
+// are one jsonb array, written whole by the web (at most 60 lines, see
+// @smetka/validation's shoppingListItemSchema): id (gold product), qty,
+// checked, addedAt, and the name/photo/department kept from when it was
+// added, the same shape as the signed-out list in the browser.
+export const shoppingLists = pgTable(
+  'shopping_lists',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUsers.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 60 }).notNull(),
+    items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    ...timestamps,
+  },
+  (table) => [
+    // a user's lists, the switcher's order
+    index('shopping_lists_user_id_idx').on(table.userId),
   ],
 );
 
@@ -1520,6 +1545,8 @@ export const userProductStats = pgTable(
     lastPurchasedAt: timestamp('last_purchased_at', { withTimezone: true }),
     avgPricePaid: numeric('avg_price_paid', { precision: 10, scale: 2 }),
     muted: boolean('muted').notNull().default(false),
+    // the bell on My products (0089): may we notify about this product
+    notify: boolean('notify').notNull().default(true),
     // unlike most tables here, this one is genuinely re-mutated (recomputed
     // after every receipt) — updatedAt has real value for spotting a stats
     // row that stopped recomputing

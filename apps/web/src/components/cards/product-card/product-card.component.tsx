@@ -14,7 +14,8 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+import { useAuth } from '@/context/auth/useAuth.hook';
+import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
@@ -39,7 +40,10 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, showFollow = true }: IProductCardProps) => {
+export const ProductCard = ({ product, offers, showListButton: wantsListButton = true, footer }: IProductCardProps) => {
+  // "Add to list" is for signed-in users only
+  const { isAuthenticated } = useAuth();
+  const showListButton = wantsListButton && isAuthenticated;
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
@@ -114,10 +118,16 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
 
   return (
     <article className="group relative grid h-full grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
-      {/* on a phone the heart sits in the card's corner beside the name, from
+      {/* "Add to list": on a phone in the card's corner beside the name, from
           `sm` up over the photo's corner (the same spot: the photo is on top) */}
-      {showFollow ? (
-        <FollowButton goldProductId={product.goldProductId} name={name} tone="card" className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3" />
+      {showListButton ? (
+        <ListButton
+          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
+          name={name}
+          from="card"
+          tone="card"
+          className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3"
+        />
       ) : null}
       <div className="relative row-span-2 self-start overflow-hidden rounded-control sm:rounded-none">
         <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
@@ -138,7 +148,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
 
       <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
         {/* always takes its line, so names line up across a row whether or not there's a brand */}
-        <p className={`col-start-2 flex h-4 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showFollow ? 'max-sm:pr-8' : ''}`}>
+        <p className={`col-start-2 flex h-4 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showListButton ? 'max-sm:pr-8' : ''}`}>
           {product.brand ? (
             <Link
               href={`/brands/${product.brand.id}`}
@@ -157,7 +167,7 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
             </Link>
           ) : null}
         </p>
-        <h3 className={`col-start-2 max-sm:self-start ${showFollow ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
+        <h3 className={`col-start-2 max-sm:self-start ${showListButton ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
           {/* the whole two-line block is the link: a 40px tap target */}
           <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
             {name}
@@ -202,6 +212,11 @@ export const ProductCard = ({ product, offers, showFollow = true }: IProductCard
           </div>
         )}
       </div>
+      {footer ? (
+        <div className="col-span-2 mt-3 flex items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
+          {footer}
+        </div>
+      ) : null}
     </article>
   );
 };

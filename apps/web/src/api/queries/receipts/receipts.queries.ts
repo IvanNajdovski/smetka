@@ -8,6 +8,23 @@ export const RECEIPTS_PAGE_SIZE = 20;
 const RECEIPTS_KEY = ['receipts'];
 export const receiptKey = (id: string) => ['receipts', 'one', id];
 
+// all receipts' products (or one receipt's) priced week by week
+export const useCostOverTimeQuery = (enabled: boolean, receiptId?: string) =>
+  useQuery({
+    queryKey: [...RECEIPTS_KEY, 'cost', receiptId ?? 'all'],
+    queryFn: () => receiptsService.getCostOverTime(receiptId),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });
+
+// spending by month, top products, and every receipt priced today
+export const useSpendingQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...RECEIPTS_KEY, 'spending'],
+    queryFn: receiptsService.getSpendingSummary,
+    enabled,
+  });
+
 // the user's receipts, newest first; "Load more" asks for the next page
 export const useReceiptsQuery = (enabled: boolean) =>
   useInfiniteQuery({
@@ -71,6 +88,7 @@ export const useSaveReceiptMutation = () => {
       queryClient.invalidateQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'cost'] });
     },
   });
 };
@@ -82,6 +100,8 @@ export const useDeleteReceiptMutation = () => {
     onSuccess: (_data, receiptId) => {
       queryClient.removeQueries({ queryKey: receiptKey(receiptId) });
       queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'list'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'spending'] });
+      queryClient.invalidateQueries({ queryKey: [...RECEIPTS_KEY, 'cost'] });
     },
   });
 };

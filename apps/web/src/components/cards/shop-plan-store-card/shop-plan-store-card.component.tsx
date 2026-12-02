@@ -14,7 +14,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 import { directionsUrl } from './shop-plan-store-card.helpers';
 import type { IShopPlanStoreCardProps } from './shop-plan-store-card.types';
 
-// one stop of a "Shop now" plan as an accordion, closed at first: number,
+// one stop of the shopping list's plan as an accordion, closed at first: number,
 // chain, address, items and subtotal; open, how far, directions and what
 // to buy there at what price
 export const ShopPlanStoreCard = ({
@@ -143,6 +143,9 @@ export const ShopPlanStoreCard = ({
                 {item.regularPrice ? (
                   <span className="mr-1.5 text-xs text-slate line-through">{formatDenars(item.regularPrice, locale)}</span>
                 ) : null}
+                {item.quantity && item.quantity > 1 ? (
+                  <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
+                ) : null}
                 <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
                   {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
                 </span>
@@ -167,6 +170,9 @@ export const ShopPlanStoreCard = ({
               <div className="shrink-0 text-right text-sm">
                 {item.regularPrice ? (
                   <span className="mr-1.5 text-xs text-slate line-through">{formatDenars(item.regularPrice, locale)}</span>
+                ) : null}
+                {item.quantity && item.quantity > 1 ? (
+                  <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
                 ) : null}
                 <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
                   {item.price !== undefined ? formatDenars(item.price, locale) : '—'}

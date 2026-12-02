@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CheckCircleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
+import { CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
 import { HeartIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
@@ -11,7 +11,9 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
+import { ListButton } from '@/components/buttons/list-button/list-button.component';
+import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
 
 import type { IReceiptLineWithProduct } from '@smetka/shared-types';
@@ -45,6 +47,7 @@ const formatQty = (qty: number) => (Number.isInteger(qty) ? String(qty) : qty.to
 export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: IReceiptLineListProps) => {
   const locale = useLocale();
   const tFollow = useTranslations('Follow');
+  const tAccount = useTranslations('Account');
   const localName = useLocalName();
 
   const [openLines, setOpenLines] = useState<string[]>(() =>
@@ -52,6 +55,12 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
   );
 
   const matched = collapseByProduct(receipt.lines.filter((l) => l.goldProductId));
+  // today's prices for the matched products (the shopping list's query): one
+  // with none is marked before it goes on the list
+  const today = useListProductsQuery(matched.map((l) => l.goldProductId as string));
+  const pricedToday = new Set((today.data?.items ?? []).map((p) => p.goldProductId));
+  const isUnavailable = (goldProductId: string | undefined) =>
+    Boolean(today.data) && Boolean(goldProductId) && !pricedToday.has(goldProductId as string);
   const unmatched = receipt.lines.filter((l) => !l.goldProductId);
 
   const toggle = (lineId: string) =>
@@ -139,6 +148,21 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     <div className="min-w-0">
                       <p className="line-clamp-2 text-sm text-foreground hover:underline">{name}</p>
                       <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPriceOrNull, line.lineTotal)}</p>
+                      {isUnavailable(line.goldProductId) ? <UnavailableBadge className="mt-1 mr-1" /> : null}
+                      {line.unitPriceOrNull !== null &&
+                      line.listedPrice !== undefined &&
+                      Math.abs(line.listedPrice - line.unitPriceOrNull) >= 0.01 ? (
+                        <p
+                          className="mt-1 inline-flex items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs text-foreground"
+                          title={tAccount('lineListedHint')}
+                        >
+                          <ExclamationTriangleIcon aria-hidden className="size-3.5 text-amber" />
+                          {tAccount('lineListed', {
+                            store: receipt.chainName ?? tAccount('lineListedChain'),
+                            amount: formatDenars(line.listedPrice, locale),
+                          })}
+                        </p>
+                      ) : null}
                     </div>
                   </Link>
                   {selection ? (
@@ -158,7 +182,16 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       )}
                     </button>
                   ) : (
-                    <FollowButton goldProductId={line.goldProductId as string} name={name} tone="plain" className="shrink-0" />
+                    <ListButton
+                      product={{
+                        id: line.goldProductId as string,
+                        name: line.productName ?? name,
+                        nameEn: line.productNameEn,
+                        imageUrl: line.productImageUrl,
+                      }}
+                      name={name}
+                      from="receipt"
+                      tone="plain" className="shrink-0" />
                   )}
                 </li>
               );

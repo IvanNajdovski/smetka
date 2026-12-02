@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ILandingOffer, ILandingProduct } from '@smetka/shared-types';
 
 export interface IProductCardProps {
@@ -6,6 +7,8 @@ export interface IProductCardProps {
    *  OFFERS_SHOWN then "View more". Without offers the card shows the
    *  product's own price (the hero: the slide's chain, not named). */
   offers?: ILandingOffer[];
-  /** the heart for logged-in users (default on; the hero leaves it off) */
-  showFollow?: boolean;
+  /** the "Add to list" button (default on) */
+  showListButton?: boolean;
+  /** a row of actions under the card (My products: the bell and Remove) */
+  footer?: ReactNode;
 }

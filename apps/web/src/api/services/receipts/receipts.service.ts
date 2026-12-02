@@ -8,6 +8,10 @@ export const listReceipts = (offset: number, limit: number) => apiClient.listRec
 
 export const getReceipt = (receiptId: string) => apiClient.getReceipt(receiptId);
 
+export const getCostOverTime = (receiptId?: string) => apiClient.getCostOverTime({ receiptId });
+
+export const getSpendingSummary = () => apiClient.getSpendingSummary();
+
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);
 
 export const getLineSuggestions = (receiptId: string, lineId: string, q?: string) =>

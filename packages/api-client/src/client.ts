@@ -23,8 +23,9 @@ import type {
   IProductAliasWithChain,
   IReceipt,
   IShopPlanResult,
+  ISavedShoppingList,
+  ICostOverTime,
   IShopRouteResult,
-  IShopListItem,
   IShopTown,
   IReceiptPage,
   IReceiptLineSuggestion,
@@ -102,6 +103,8 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TShopPlanInput,
+  TCreateShoppingListInput,
+  TUpdateShoppingListInput,
   TShopRouteInput,
   TUploadReceiptInput,
   TLandingBrandDirectoryQuery,
@@ -328,29 +331,53 @@ export class ApiClient {
     return this.get('/watchlist/ids');
   }
 
-  /** "Shop now": the followed products split over 1, 2 and 3 nearby stores (or a town's) */
+  /** the shopping list (products and quantities) split over 1, 2 and 3 nearby stores (or a town's); public */
   shopPlan(input: TShopPlanInput): Promise<IShopPlanResult> {
-    return this.post('/watchlist/shop-plan', input);
+    return this.post('/shop/plan', input);
   }
 
-  /** towns with stores, most stores first: "Shop now" without a location */
-  /** a car route through the plan's stops, in the best order (none when routing is unavailable) */
+  /** a car route through a plan's stops in the quickest order (empty when routing is off) */
   shopRoute(input: TShopRouteInput): Promise<IShopRouteResult> {
-    return this.post('/watchlist/shop-route', input);
+    return this.post('/shop/route', input);
   }
 
-  /** the saved products with their departments, for Shop now's "Select products" step */
-  shopList(): Promise<IShopListItem[]> {
-    return this.get('/watchlist/shop-list');
-  }
-
+  /** towns with stores, most stores first: the list's "where to buy" without a location */
   shopTowns(): Promise<IShopTown[]> {
-    return this.get('/watchlist/shop-towns');
+    return this.get('/shop/towns');
+  }
+
+  /** the signed-in user's saved shopping lists, last changed first */
+  getShoppingLists(): Promise<ISavedShoppingList[]> {
+    return this.get('/shopping-lists');
+  }
+
+  /** a new saved list: given lines, or the user's favourites (fromFavourites) */
+  createShoppingList(input: TCreateShoppingListInput): Promise<ISavedShoppingList> {
+    return this.post('/shopping-lists', input);
+  }
+
+  /** renames a saved list and/or writes all its lines */
+  updateShoppingList(id: string, input: TUpdateShoppingListInput): Promise<ISavedShoppingList> {
+    return this.patch(`/shopping-lists/${id}`, input);
+  }
+
+  deleteShoppingList(id: string): Promise<{ id: string }> {
+    return this.delete(`/shopping-lists/${id}`);
   }
 
   /** adds a gold product to the user's watchlist (a heart on a product card) */
   followProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
     return this.post(`/watchlist/${goldProductId}`);
+  }
+
+  /** followed products whose notifications are off */
+  getWatchlistQuietIds(): Promise<string[]> {
+    return this.get('/watchlist/quiet');
+  }
+
+  /** the bell on a followed product */
+  setWatchlistNotify(goldProductId: string, notify: boolean): Promise<{ goldProductId: string; notify: boolean }> {
+    return this.patch(`/watchlist/${goldProductId}/notify`, { notify });
   }
 
   /** takes it off the watchlist (purchase history is kept) */
@@ -423,6 +450,15 @@ export class ApiClient {
       `/receipts/${encodeURIComponent(receiptId)}/lines/${encodeURIComponent(lineId)}/match`,
       input,
     );
+  }
+
+  /** all receipts' (or one receipt's) products priced week by week */
+  getCostOverTime(query: { receiptId?: string; weeks?: number } = {}): Promise<ICostOverTime> {
+    const params = new URLSearchParams();
+    if (query.receiptId) params.set('receiptId', query.receiptId);
+    if (query.weeks) params.set('weeks', String(query.weeks));
+    const qs = params.toString();
+    return this.get(`/receipts/cost-over-time${qs ? `?${qs}` : ''}`);
   }
 
   getSpendingSummary(): Promise<ISpendingSummary> {

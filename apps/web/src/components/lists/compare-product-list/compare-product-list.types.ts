@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import type { ILandingCompareProduct } from '@smetka/shared-types';
+
 export interface ICompareProductListProps {
   /** one department (categories id); every department when omitted */
   departmentId?: string;
@@ -13,4 +16,6 @@ export interface ICompareProductListProps {
   emptyText?: string;
   /** the grid's accessible name; the search box is "Search {label}" */
   label: string;
+  /** actions under each card (My products: the bell and Remove) */
+  cardFooter?: (product: ILandingCompareProduct) => ReactNode;
 }

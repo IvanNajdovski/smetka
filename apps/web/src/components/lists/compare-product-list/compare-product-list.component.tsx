@@ -24,6 +24,7 @@ export const CompareProductList = ({
   followed,
   emptyText,
   label,
+  cardFooter,
 }: ICompareProductListProps) => {
   const t = useTranslations('Compare');
   const [search, setSearch] = useState('');
@@ -56,6 +57,7 @@ export const CompareProductList = ({
         isFetchingNextPage={isFetchingNextPage}
         onLoadMore={() => fetchNextPage()}
         emptyText={q ? t('noMatch', { q }) : (emptyText ?? t('empty'))}
+        cardFooter={cardFooter}
       />
     </>
   );

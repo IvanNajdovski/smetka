@@ -1,0 +1,65 @@
+import type { ReactNode } from 'react';
+
+import type { ILandingDepartmentRef } from '@smetka/shared-types';
+
+/** one line of the shopping list; name and photo are kept from when it was
+ *  added, so the line still shows when the product has no price today */
+export interface IShoppingListItem {
+  id: string;
+  qty: number;
+  checked: boolean;
+  name: string;
+  nameEn?: string;
+  imageUrl?: string;
+  addedAt: number;
+  /** the product's department, learnt from the API (the list's groups) */
+  department?: ILandingDepartmentRef;
+}
+
+export type TShoppingListProduct = Pick<IShoppingListItem, 'id' | 'name' | 'nameEn' | 'imageUrl'>;
+
+/** a signed-in user's list, as the switcher shows it */
+export interface IShoppingListSummary {
+  id: string;
+  name: string;
+  count: number;
+  items: IShoppingListItem[];
+  updatedAt: string;
+}
+
+export interface IShoppingListContextValue {
+  items: IShoppingListItem[];
+  /** signed in, with the lists loaded: lines are saved to the account */
+  isSaved: boolean;
+  /** the account's lists (empty when signed out) and the open one */
+  lists: IShoppingListSummary[];
+  currentListId?: string;
+  switchList: (id: string) => void;
+  /** a new list, empty or started from the user's favourites, opened at once */
+  /** resolves to the new list's id (now open) */
+  createList: (name: string, fromFavourites: boolean) => Promise<string>;
+  renameList: (name: string) => void;
+  /** deletes a list (the open one by default; then the next opens, a new
+   *  empty one if none is left) */
+  /** resolves to the list now open */
+  deleteList: (id?: string) => Promise<string | undefined>;
+  /** takes several lines off at once (a section's Clear) */
+  removeMany: (ids: string[]) => void;
+  /** false until the browser's saved list is read (the server renders none) */
+  isHydrated: boolean;
+  has: (id: string) => boolean;
+  add: (product: TShoppingListProduct) => void;
+  remove: (id: string) => void;
+  /** add when not on the list, else take it off */
+  toggle: (product: TShoppingListProduct) => void;
+  setQty: (id: string, qty: number) => void;
+  toggleChecked: (id: string) => void;
+  clearChecked: () => void;
+  /** keeps each line's department as the API last gave it */
+  rememberDepartments: (byId: Map<string, ILandingDepartmentRef>) => void;
+  clear: () => void;
+}
+
+export interface IShoppingListProviderProps {
+  children: ReactNode;
+}

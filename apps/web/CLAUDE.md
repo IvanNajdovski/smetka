@@ -97,8 +97,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   mk URL with its en/sq alternates. Every page's title and description is
   in the page's language.
 - **Account flags** (`utils/constants/features.constants.ts`, baked at
-  build): `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turns on log in, My products,
-  saving and Shop now (off: `app/[locale]/(account)/layout.tsx` 404s them).
+  build): `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turns on log in, My products
+  and saving (off: `app/[locale]/(account)/layout.tsx` 404s them).
   `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and the header's Log in /
   Sign up buttons (off: /signup 404s, existing accounts open /login
   directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
@@ -106,23 +106,93 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt routes anyway). Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
-- **Shop now**: `modals/shop-plan-modal` (`buttons/shop-now-button` on
-  My products, and the user menu). Asks the browser for the location
-  (sent rounded to 3 decimals); refused or unavailable, a town select
-  (`GET /watchlist/shop-towns`, remembered as `smetka.shopTown`). Shows
-  the plan for 1 / 2 / 3 stores as `cards/shop-plan-store-card`s (chain,
-  store, distance or "in <town>, exact spot not on our map yet",
-  Directions only for exact pins, items with prices), what no chosen store
-  has, and "Your products" checkboxes that re-ask with `productIds`.
-  `maps/shop-route-map` draws the plan: the user's rounded start, numbered
-  stops (exact pins only) and the car route from `useShopRouteQuery`
-  (`POST /watchlist/shop-route`, our own OSRM): its road `path`, its stop
-  order and "12 min · 5.8 km by car". With no route (OSRM off or down) it
-  falls back to a dashed straight line in the shortest straight-line order
-  (`routeOrder`). The cards follow the shown order so the numbers match;
-  unpinned stores come last, and a note under the map names them ("Stores 2 and 3 aren't on the map yet"); the drive time then says "to store 1". The map refits on resize (a `ResizeObserver`), since it first measures while the modal is still animating open. "Route in Google Maps" links every stop
-  (pins, or chain + address + town for unpinned ones) with no `origin`, so
-  Google starts from the device and our location never goes in a URL.
+- **Shopping list** (`/list`, signed in only; the context still keeps a local copy): `context/shopping-list`
+  keeps `{id, qty, checked, name, nameEn, imageUrl, addedAt}` lines in
+  localStorage (`smetka.list.v1`, at most 60, read after mount so the first
+  paint matches the server; other tabs follow via the `storage` event).
+  Signed in, the same context loads the account's shopping lists instead
+  (`/shopping-lists`; edits show at once and are written whole after 600 ms,
+  and on tab hide): the first sign-in moves the browser's list into the
+  account, or starts "Shopping list" from the favourites; the open list is
+  `smetka.list.current`. `forms/shopping-list-switcher` (menu, rename via
+  pencil, "New shopping list" empty or from the favourites, opening with its
+  name ready, delete) shows only signed in. Each department group has "Clear"
+  and the list "Clear all", both two-tap `buttons/confirm-button` (no
+  browser dialogs).
+  Signed in, each list has its own page `/list/<id>` (`/list` goes to the
+  open one): the name is the title, Rename opens `modals/rename-list-modal`,
+  Delete (red) asks in `modals/confirm-modal` (the site's yes/no dialog,
+  `ModalTypeEnum.Confirm`; never browser `confirm()`). Receipts and a
+  receipt page draw `charts/cost-over-time-chart` (hand-written SVG, one
+  teal line, dashed "paid" line, crosshair tooltip, sr-only table) from
+  `GET /receipts/cost-over-time`.
+  The shopping list is signed in only: the header button, every "Add to
+  list" (`ListButton` renders nothing logged out) and `/list`, `/list/<id>`
+  (logged out goes to /login, like the account pages).
+  The header's list button (`buttons/list-link-button`, after the theme
+  toggle, beside the account menu) is a cart pill, teal while the list has
+  products or you're on it. Scan receipt is only in the account menu (and
+  the empty Receipts page). A receipt's name is chain · store · date, time
+  (`receiptTitle`); its page shows a mismatch note (lines sum vs printed
+  total), `receipt-worth-today` with `isDetail` (today at its chain, each
+  product at its cheapest chain, every other chain), and a line's chain list
+  price when it differs from the printed one. List cards' "N other chains"
+  opens the same panel in a Popover. My products' cards take a `footer`
+  (`ProductCard` → `ProductGrid` → `CompareProductList` `cardFooter`): the
+  bell (notify) and Remove. A product with no price at any chain today
+  gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
+  lines and list lines (from `useListProductsQuery`: missing = unpriced).
+  Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)
+  or "Not in these stores", counted on each department accordion's header
+  (`ShopPlanPanel` `onMissingChange` → the list layout).
+  The account tabs
+  are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
+  each saved list as `cards/shopping-list-summary-card` (every photo in
+  `carousels/scroll-row`, which moves on arrows like the category chips;
+  count and progress bar, today's estimate, red Delete) and opens it on `/list`; Receipts' cards
+  carry a red Remove (confirm modal) and `cards/receipt-worth-today`, with the whole
+  history's version on top (`worthToday` from the API).
+  `buttons/list-button` ("Add to list": a + that turns into a tick) sits on
+  every product card, the product page, the list's search rows and a
+  scanned receipt's lines; `buttons/list-link-button` in the header shows
+  the count left. `layouts/shopping-list`: the lines grouped by department
+  in Headless UI `Disclosure` accordions (department from
+  `GET /landing/products?ids=`, kept on the list item so groups show at
+  once; none known → "Other", last), each with today's lowest price,
+  − qty +, tap to tick off (ticked lines sink in their group, "Clear ticked"), and `lists/shop-product-search` behind "Add
+  products". `layouts/shop-plan-panel` answers "where to buy" for the
+  unticked lines (`POST /shop/plan`, quantities debounced 600 ms): the
+  visitor's location by default (asked when the panel opens, sent rounded
+  to 3 decimals), the remembered town (`smetka.shopTown`, `GET /shop/towns`)
+  meanwhile and when it's denied; picking a town over the location sets
+  `smetka.shopWhere = 'town'` and the location isn't asked again until
+  "Use my location". With the location, a 1 / 3 / 5 km switch (default 3,
+  `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. One answer:
+  the cheapest single store and its total; a "Find N more by adding X" line keeps the store as
+  it is (the answer's, or one picked from "Other stores") and adds the
+  store with most of what it lacks, cheapest for those (`bestAddition`,
+  `keepAndAdd`), with "Only X" to undo; then "Also buy N cheaper at X ·
+  save Y" moves what the added store sells for strictly less there too
+  (`keepAndAdd(…, true)`), "Keep at …" moves them back; "Save X (more) with 3 stores" is the
+  API's bigger split, offered for the answer's own store only when it saves
+  at least 10% and 100 den against that trip (`savingSplit`). Under the
+  one-store answer, `cards/shop-plan-trip-bar` (in the answer card) draws the trip as one bar
+  split per stop by item count, with a chip per store (count, subtotal) and
+  a savings pill beside the total. `lists/shop-plan-other-stores` pins the
+  answer's store on top as the yardstick, with a found meter and a
+  green/amber price badge per row, and lists every other
+  chain's store (`others`): found of total, and the products both stores
+  have cost more or less there (`compareStore`). Tapping a row shows that store as
+  the trip (map, route, card, "Everything at X") with "Back to the
+  cheapest"; tapping it again goes back. Stops render as
+  `cards/shop-plan-store-card`s (quantities shown as "2 ×") with the
+  Closest toggle, `cards/shop-plan-missing-card` for what no store has, and
+  `maps/shop-route-map` draws them: the rounded start, numbered stops
+  (exact pins only) and the car route from `useShopRouteQuery`
+  (`POST /shop/route`, our own OSRM), else a dashed straight line in the
+  shortest straight-line order (`routeOrder`); the cards follow the shown
+  order. "Route in Google Maps" links every stop with no `origin`, so our
+  location never goes in a URL. The page is `noindex`.
 - **Receipt scanning in the browser**: `modals/receipt-scan-modal` (header's
   `buttons/scan-receipt-button`, the user menu, Receipts) reads the photo
   on the device with `utils/services/receipt-ocr.services.ts`: `zxing-wasm`
@@ -191,11 +261,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
-  `follow-button` heart (logged-in only, deals only; adds to the watchlist),
+  `list-button` ("Add to list", everyone, every card),
   name, then either one row per chain (deals, `offers`: 3, then "View more"
   opens every chain in a Headless UI popover, so the grid row doesn't
   stretch) or the price and the market average (hero: the slide's chain, not
-  named on the card; no heart). The badge names itself ("promo" amber /
+  named on the card). The badge names itself ("promo" amber /
   "vs avg" teal). Below `sm` the card is a grid: small photo with brand and
   name beside it, price rows across the full width (its body is
   `display: contents`); product grids are one column and Embla rows show

@@ -60,6 +60,8 @@ export interface ILandingProduct {
   marketPrice?: number;
   /** the gold product's brand (its own spelling; `nameEn` when it has one) */
   brand?: ILandingBrandRef;
+  /** its department (the category's main one); only with `ids` (the shopping list groups by it) */
+  department?: ILandingDepartmentRef;
 }
 
 export interface ILandingBrandRef {

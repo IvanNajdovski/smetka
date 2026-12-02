@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { TShopPlanInput, TShopRouteInput } from '@smetka/validation';
 
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
@@ -15,6 +14,38 @@ export const useWatchlistIdsQuery = (enabled: boolean) =>
     enabled,
     staleTime: 5 * 60 * 1000,
   });
+
+const WATCHLIST_QUIET_QUERY_KEY = ['watchlist', 'quiet'];
+
+// followed products with notifications off (the bell on My products)
+export const useWatchlistQuietQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: WATCHLIST_QUIET_QUERY_KEY,
+    queryFn: watchlistService.getWatchlistQuietIds,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  });
+
+// the bell: flips straight away, back if the request fails
+export const useSetNotifyMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldProductId, notify }: { goldProductId: string; notify: boolean }) =>
+      watchlistService.setWatchlistNotify(goldProductId, notify),
+    onMutate: async ({ goldProductId, notify }) => {
+      await queryClient.cancelQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
+      const previous = queryClient.getQueryData<string[]>(WATCHLIST_QUIET_QUERY_KEY);
+      queryClient.setQueryData<string[]>(WATCHLIST_QUIET_QUERY_KEY, (ids = []) =>
+        notify ? ids.filter((id) => id !== goldProductId) : [...new Set([...ids, goldProductId])],
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      queryClient.setQueryData(WATCHLIST_QUIET_QUERY_KEY, context?.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY }),
+  });
+};
 
 // follow or unfollow; the heart flips straight away and flips back if the
 // request fails
@@ -37,10 +68,8 @@ export const useToggleFollowMutation = () => {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
-      // My products drops an unfollowed one; Shop now's list gains a new one
+      // My products drops an unfollowed one
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
-      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-list'] });
-      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-plan'] });
     },
   });
 };
@@ -59,45 +88,6 @@ export const useFollowManyMutation = () => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'products'] });
-      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-list'] });
-      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shop-plan'] });
     },
   });
 };
-
-// "Shop now": the chosen products split over 1-3 stores; a changed product
-// set or town loads afresh (never an earlier plan on screen)
-export const useShopPlanQuery = (input: TShopPlanInput | undefined) =>
-  useQuery({
-    queryKey: ['watchlist', 'shop-plan', input],
-    queryFn: () => watchlistService.getShopPlan(input as TShopPlanInput),
-    enabled: Boolean(input),
-    // always fresh: saved products and their names change
-    staleTime: 0,
-  });
-
-// Shop now's "Select products": the saved products with their departments
-export const useShopListQuery = () =>
-  useQuery({
-    queryKey: ['watchlist', 'shop-list'],
-    queryFn: watchlistService.getShopList,
-  });
-
-export const useShopTownsQuery = (enabled: boolean) =>
-  useQuery({
-    queryKey: ['watchlist', 'shop-towns'],
-    queryFn: watchlistService.getShopTowns,
-    enabled,
-    staleTime: 60 * 60 * 1000,
-  });
-
-// a car route through the plan's stops (our own OSRM); empty when routing
-// is off, and an error is treated the same: the map draws straight lines
-export const useShopRouteQuery = (input: TShopRouteInput | undefined) =>
-  useQuery({
-    queryKey: ['watchlist', 'shop-route', input],
-    queryFn: () => watchlistService.getShopRoute(input as TShopRouteInput),
-    enabled: Boolean(input),
-    staleTime: 30 * 60 * 1000,
-    retry: false,
-  });

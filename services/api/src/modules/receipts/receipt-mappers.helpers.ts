@@ -41,6 +41,7 @@ export interface IReceiptLineRow {
   qty: string;
   unitPrice: string;
   lineTotal: string;
+  listedPrice?: string | null;
   vatClass: VatClassEnum;
   goldProductId: string | null;
   productName: string | null;
@@ -82,6 +83,7 @@ export function toReceiptLine(row: IReceiptLineRow): IReceiptLineWithProduct {
     qty: Number(row.qty),
     unitPrice: Number(row.unitPrice),
     lineTotal: Number(row.lineTotal),
+    ...(row.listedPrice != null ? { listedPrice: Number(row.listedPrice) } : {}),
     vatClass: row.vatClass,
     goldProductId: row.goldProductId ?? undefined,
     productName: row.productName ?? undefined,

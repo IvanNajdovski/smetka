@@ -38,6 +38,8 @@ export interface IReceiptLine {
   qty: number;
   unitPrice: number;
   lineTotal: number;
+  /** the chain's own price for this product around the purchase (matched lines); the printed unitPrice is kept as is, and a difference is shown as a mismatch */
+  listedPrice?: number;
   vatClass: VatClassEnum;
   /** resolved via chainSku/rawString against silver_products, then silver_products_gold_product — gold, not silver, so the same product bought at two chains counts once in a user's own stats. Personal history/inflation need no string matching at all once this is set. */
   goldProductId?: string;
@@ -50,6 +52,46 @@ export interface IReceiptSummary extends IReceipt {
   lineCount: number;
   /** lines that resolved to a gold product */
   matchedCount: number;
+  /** what the same receipt would cost on the latest price day */
+  worthToday?: IReceiptWorthToday;
+}
+
+/**
+ * A receipt (or all of them) priced on the latest price day: each matched
+ * line at today's price × its quantity; a line with no price today (and an
+ * unmatched one) counts at what was paid for it, so the totals always cover
+ * the whole receipt.
+ */
+export interface IReceiptWorthToday {
+  /** the price day used (YYYY-MM-DD) */
+  day: string;
+  /** what was paid (the receipts' totals) */
+  paid: number;
+  /** at the same chain today */
+  atChain: number;
+  /** lines the same chain prices today */
+  atChainLines: number;
+  /** at the cheapest chain for each line today */
+  cheapest: number;
+  /** lines some chain prices today */
+  cheapestLines: number;
+  /** matched lines on the receipt(s) */
+  matchedLines?: number;
+  /** one receipt: the whole receipt at each other chain today, cheapest
+   *  first (lines a chain doesn't price count at what was paid) */
+  chains?: IReceiptChainToday[];
+}
+
+/** a receipt bought again at another chain today */
+export interface IReceiptChainToday {
+  chainId: string;
+  name: string;
+  slug: string;
+  logoUrl?: string;
+  logoOnDark?: boolean;
+  total: number;
+  /** matched lines this chain prices today */
+  found: number;
 }
 
 /** `GET /receipts` response — newest first (purchasedAt desc). `hasMore` is true when another page exists past `offset + items.length`. */
@@ -113,4 +155,32 @@ export interface ITopProductSpending {
 export interface ISpendingSummary {
   months: IMonthlySpending[];
   topProducts: ITopProductSpending[];
+  /** every saved receipt priced today (absent with no receipts or prices) */
+  worthToday?: IReceiptWorthToday;
+}
+
+/** one week of a receipt basket priced at the chains' shelf prices */
+export interface ICostWeek {
+  /** the week's Monday (YYYY-MM-DD) */
+  week: string;
+  /** the basket's cost that week */
+  total: number;
+  /** matched lines that had a price that week (the rest carry their
+   *  nearest known price, or what was paid when none is known) */
+  priced: number;
+}
+
+/**
+ * `GET /receipts/cost-over-time` (all receipts) or `?receiptId=` (one): the
+ * same products in the same quantities at the same chains, week by week;
+ * unmatched lines count at what was paid.
+ */
+export interface ICostOverTime {
+  weeks: ICostWeek[];
+  /** what was paid for the basket */
+  paid: number;
+  /** matched lines (gold product × chain) in the basket */
+  lines: number;
+  /** the receipt's purchase day (one receipt only) */
+  purchasedOn?: string;
 }

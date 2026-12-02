@@ -14,7 +14,7 @@ import type { IShopRouteMapProps } from './shop-route-map.types';
 // a theme token's current value (the map draws on a canvas, so it can't use classes)
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
-// the Shop now plan on a map: the user's start (rounded), each stop as a
+// the shopping list's plan on a map: the user's start (rounded), each stop as a
 // numbered pin, and the car route from our own OSRM (`path`), or a dashed
 // straight line in visiting order while there is none. OpenFreeMap tiles, Positron
 // or Dark with the theme; maplibre-gl needs the browser, so it's imported in the effect.

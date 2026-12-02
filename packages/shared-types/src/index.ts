@@ -18,3 +18,4 @@ export * from './admin-data';
 export * from './translation';
 export * from './report';
 export * from './shop-plan';
+export * from './shopping-list';

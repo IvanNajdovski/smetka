@@ -4,7 +4,7 @@ import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/utils/constants/site.constants';
 import { localePath } from '@/utils/helpers/seo.helpers';
 
-const PRIVATE = ['/login', '/signup', '/my-products', '/receipts'];
+const PRIVATE = ['/login', '/signup', '/my-products', '/receipts', '/lists'];
 
 // the public pages are open to crawlers; account pages aren't, in any
 // language, and neither is the raw API the pages read (/api/*, rewritten to

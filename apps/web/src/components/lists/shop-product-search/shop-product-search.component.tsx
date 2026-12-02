@@ -12,9 +12,10 @@ import {
   useLandingProductsInfiniteQuery,
   useProductRowsQuery,
 } from '@/api/queries/landing/landing.queries';
-import { useToggleFollowMutation, useWatchlistIdsQuery } from '@/api/queries/watchlist/watchlist.queries';
-import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
-import { useAuth } from '@/context/auth/useAuth.hook';
+import { ListButton } from '@/components/buttons/list-button/list-button.component';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
@@ -25,17 +26,14 @@ import type { IShopProductSearchProps } from './shop-product-search.types';
 const FIELD =
   'w-full appearance-none rounded-control border border-line bg-surface py-2 pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-teal';
 
-// Shop now's "Add new": the catalog searched by name, narrowed by
-// department, category and brand; a tap anywhere on a row (or its heart)
-// saves the product or takes it off, and saved products join the
-// "Select products" list ticked
+// the shopping list's "Add products": the catalog searched by name,
+// narrowed by department, category and brand; a tap anywhere on a row (or
+// its +) puts the product on the list or takes it off
 export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductSearchProps) => {
   const t = useTranslations('ShopPlan');
   const locale = useLocale();
   const localName = useLocalName();
-  const { isAuthenticated } = useAuth();
-  const followedIds = new Set(useWatchlistIdsQuery(isAuthenticated).data ?? []);
-  const { mutate: toggleFollow } = useToggleFollowMutation();
+  const list = useShoppingList();
 
   const [query, setQuery] = useState('');
   const [departmentId, setDepartmentId] = useState<string | undefined>(initialDepartmentId);
@@ -201,15 +199,20 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
           <ul className={`flex flex-col divide-y divide-line rounded-card border border-line ${results.isFetching ? 'opacity-70' : ''}`}>
             {items.map((p) => {
               const name = localName({ mk: p.name, en: p.nameEn });
+              const product = { id: p.goldProductId, name: p.name, nameEn: p.nameEn, imageUrl: p.imageUrl };
+              const isOn = list.has(p.goldProductId);
               return (
                 <li
                   key={p.goldProductId}
-                  className={`flex items-center gap-3 p-2.5 transition-colors ${followedIds.has(p.goldProductId) ? 'bg-teal-soft/50' : ''}`}
+                  className={`flex items-center gap-3 p-2.5 transition-colors ${isOn ? 'bg-teal-soft/50' : ''}`}
                 >
                   <button
                     type="button"
-                    aria-pressed={followedIds.has(p.goldProductId)}
-                    onClick={() => toggleFollow({ goldProductId: p.goldProductId, follow: !followedIds.has(p.goldProductId) })}
+                    aria-pressed={isOn}
+                    onClick={() => {
+                      if (!isOn) AnalyticsServices.track(AnalyticsEventEnum.AddToList, { from: 'search' });
+                      list.toggle(product);
+                    }}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
                     <span className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
@@ -226,7 +229,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
                       </span>
                     </span>
                   </button>
-                  <FollowButton goldProductId={p.goldProductId} name={name} tone="plain" className="shrink-0" />
+                  <ListButton product={product} name={name} from="search" tone="plain" className="shrink-0" />
                 </li>
               );
             })}

@@ -15,7 +15,7 @@ Three processes from one build:
   auth included. Local only; `apps/admin` and the local web use it.
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
   website needs: `landing`, `health`, `site-reports`' three POST routes,
-  `auth` and `watchlist` (log in, saved products, Shop now), `/uploads/`,
+  `auth` and `watchlist` (log in, saved products), `shop` (the shopping list's plan), `/uploads/`,
   CORS for GET, POST and DELETE, no multipart. A module the public site
   needs goes into `public.module.ts` too; never admin. `receipts` is added
   only with `RECEIPTS_ENABLED=true` (the deploy sets it from the
@@ -333,28 +333,86 @@ their `in_stock` says (its "Не" isn't "not sold"), and
 `stores.excluded_from_comparison` stores are left out. `GET /watchlist/:productId/similar`
 is same-category gold products.
 
-**Shop now** (`GET /watchlist/shop-list` for the "Select products" step: saved products with their department; `POST /watchlist/shop-plan`, `GET /watchlist/shop-towns`; the
-POST is declared before `POST :productId`, which would take "shop-plan"):
-the followed (or the sent `productIds`) released products split over 1, 2
-and 3 stores, never two of one chain, all three plans in one response.
+Raw `sql` is used where the builder can't
+express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
+promo matching, push notifications.
+
+### Receipts: worth today
+
+`GET /receipts` items and `GET /receipts/spending` carry `worthToday`
+(`ReceiptsService.worthToday`): saved, parsed receipts priced on the latest
+`gold_chain_prices` day, each matched line at qty × today's price at the
+receipt's chain and at the cheapest chain; a line with no price there (and
+an unmatched one) counts at what was paid, so totals cover the whole
+receipt. `GET /receipts/cost-over-time[?receiptId=&weeks=]` goes back
+further (gold_chain_prices keeps a week only): each matched line's chain,
+priced weekly at the median of that chain's `price_stores` spans
+(`receipt-cost.helpers.ts`: gaps carry the last price, weeks with no price
+at all at either end are dropped).
+A listed or single receipt also gets `chains`: the receipt at every other
+chain today (lines it lacks at what was paid), only chains carrying at
+least half the matched lines, cheapest first. `GET /receipts/:id` carries
+`worthToday` too, and the ok-status filter applies only to the all-receipts
+figure (one receipt shows even when total_mismatch).
+
+**Printed prices are never changed.** Matching stores the chain's list price
+for the purchase day in `receipt_lines.listed_price` (0088); `unit_price`
+and `line_total` stay as printed. Receipts scanned before 0088 had prices
+overwritten and keep them until rescanned.
+
+### Watchlist notify (0089)
+
+`user_product_stats.notify` (default true) is the bell on My products:
+`GET /watchlist/quiet` (ids with it off), `PATCH /watchlist/:id/notify
+{notify}`. Nothing sends notifications yet; senders must honour it.
+
+### Shopping lists (`shopping-lists`, signed in)
+
+A signed-in user's saved lists for the website's `/list` (table
+`shopping_lists`, migration 0087): `GET /shopping-lists` (last changed
+first), `POST` (`{name, items?}` or `{name, fromFavourites: true}`, which
+fills it from the user's un-muted `user_product_stats`, released gold only,
+at most 60), `PATCH /:id` (name and/or every line, written whole),
+`DELETE /:id`. Lines are one jsonb array in the web's list shape
+(`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+
+### Shop (`shop`, public)
+
+The website's shopping list lives in the visitor's browser; this module
+answers where to buy it. No account. `POST /shop/plan` (`{ lat, lng } | {
+town }` plus `items: [{ id, qty }]`, 1-300, qty 1-99; rate limited in memory
+per sender, 30 per 10 min, and site-wide, 1,500, `shop.constants.ts`) and
+`GET /shop/towns`:
+the sent released products split over 1, 2 and 3 stores, never two of one
+chain, all three plans in one response. `others`: one store per other chain (its shortlist's first: most products, nearest, cheapest) with its offers, for the one-store answer's comparison. Prices are per item; items carry
+`quantity`, and subtotals and totals count it (`bestPlan`'s `qty` map, so a
+quantity can change which store wins).
+- `maxKm` (1, 3 or 5, with a location only): only exact pins within it,
+  no unpinned town stores, no widening; the plans and `others` stay inside.
+- Only exact pins (`geocode_confidence >= 0.9`) go on the map and the
+  route, so a chain with a pinned store carrying any of the products drops
+  its unpinned stores (a cheaper unpinned Vero 9 used to vanish from the
+  map); chains with no pin there (Zur Market) keep them. Nearby, each stop
+  then moves to its chain's nearest store with the same products for no
+  more (the shortlist ranks a chain's stores by the whole list).
 - A product goes only to a store whose own list has it on its chain's
   latest `chain_day_stores` day (`price_stores` spans, like the product
   page's stores). One-list chains (dm, Eurofarm: `chain_day_stores.stores
   <= 1`) price their `locator_only` stores from the list store; other
   chains use listed stores only. Google-closed and excluded stores are out.
-- Body: `{ lat, lng }` (the web rounds to ~100 m; POST keeps it out of URLs
-  and logs) or `{ town }`. Nearby: only exact pins (`geocode_confidence >=
-  0.9` or none) get a distance; most Nominatim pins (0.30) are a town's
-  centre or the wrong town, so a store without an exact pin counts only in
-  the user's town (the nearest exact pin's) and returns no `distanceKm` or
-  coordinates. The reach widens over 2/4/8/15/30 km until it has 3 chains
-  and everything findable within 30 km (`pickRadius`).
+- Nearby (the web rounds to ~100 m; POST keeps it out of URLs and logs):
+  only exact pins (`geocode_confidence >= 0.9` or none) get a distance;
+  most Nominatim pins (0.30) are a town's centre or the wrong town, so a
+  store without an exact pin counts only in the user's town (the nearest
+  exact pin's) and returns no `distanceKm` or coordinates. The reach widens
+  over 2/4/8/15/30 km until it has 3 chains and everything findable within
+  30 km (`pickRadius`).
 - `shop-plan.helpers.ts` (pure, `shop-plan.helpers.spec.ts`): each chain's
   3 best stores (most products, then nearest/cheapest), then every
   combination: most products covered, then cheapest, then fewer stores,
   then nearer. A store that would get nothing makes it a smaller plan.
 
-**Car route** (`POST /watchlist/shop-route`, `{ start?, stops }`, 1-3
+**Car route** (`POST /shop/route`, `{ start?, stops }`, 1-3
 pinned stops): `shop-route.service.ts` asks our own OSRM (`OSRM_URL`, the
 root `docker-compose.yml`'s `osrm` service, North Macedonia only) for an
 open trip: from the start when sent, else each stop tried first and the
@@ -363,10 +421,6 @@ or `{}` when `OSRM_URL` is unset, OSRM is down (4 s timeout) or there's
 nothing to route; the web then draws straight lines. Stops never go to an
 outside service. The NAS runs its own `osrm` container (deploy compose,
 `OSRM_URL=http://osrm:5000`), like the root `docker-compose.yml` locally.
-
-Raw `sql` is used where the builder can't
-express it (`DISTINCT ON`); smoke-test raw SQL against real data. Not built:
-promo matching, push notifications.
 
 ### Admin data lists (`silver-admin`, `gold-admin`, plus pages on catalog-admin and chains-admin)
 
@@ -490,7 +544,7 @@ tells them apart.
   `common/storage/logo-tone.helpers.ts` measures it on each logo upload
   (brand and chain; manufacturers have no upload yet, set by hand). No
   query selects the column: `LogoToneInterceptor` (on the landing,
-  watchlist, catalog-admin and chains-admin controllers) adds
+  watchlist, shop, catalog-admin and chains-admin controllers) adds
   `logoOnDark: true` to any response object whose `logoUrl` is flagged,
   from a 10-minute cached URL set (`LogoToneService`, invalidated on
   upload). A new controller that returns logos needs the interceptor.
@@ -710,7 +764,7 @@ and the chain's own price (unless it's all the chain has).
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
-is the compare list: every comparable product that day (priced like the
+is the compare list (`ids=a,b,…`, up to 300: only those, uncached, each with its `department`: the shopping list's lines and groups): every comparable product that day (priced like the
 deals, any department) with every chain's price, paged (24 by default, 60
 max). The query reads every current store price (seconds), so
 the controller goes through `cachedProducts()`: a page without `q` is
