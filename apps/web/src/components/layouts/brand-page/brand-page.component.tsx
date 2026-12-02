@@ -123,6 +123,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     <ReportProblemButton target="brand" id={brandId} name={name} className="ml-auto self-center px-2 py-2.5" />
                   </div>
                   {brand.manufacturer && !showcase.length ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
+                  {brand.distributor && !showcase.length ? <ManufacturerCard manufacturer={brand.distributor} asDistributor /> : null}
                 </div>
 
                 {showcase.length ? (
@@ -148,6 +149,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     </ul>
                   ) : null}
                   {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
+                  {brand.distributor ? <ManufacturerCard manufacturer={brand.distributor} asDistributor /> : null}
                 </div>
                 ) : null}
               </div>

@@ -287,6 +287,7 @@
   },
   "Manufacturer": {
     "madeBy": "Производител",
+    "distributedBy": "Дистрибутер",
     "website": "Веб-страница"
   },
   "Metadata": {

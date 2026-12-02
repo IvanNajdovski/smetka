@@ -39,6 +39,8 @@ export const updateBrandSchema = z.object({
   description: z.string().max(2000).nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
   manufacturerId: z.string().uuid().nullable().optional(),
+  // the distributor, when the real maker is known and is manufacturerId
+  distributorId: z.string().uuid().nullable().optional(),
   privateLabelChainId: z.string().uuid().nullable().optional(),
 });
 export type TUpdateBrandInput = z.infer<typeof updateBrandSchema>;
@@ -115,6 +117,8 @@ const manufacturerFields = {
   websiteUrl: z.string().url().max(512).nullable().optional(),
   gs1Prefix: z.string().regex(/^\d{3,12}$/, 'Digits only (3-12)').nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
+  // shared-types' CompanyKindEnum values (this package doesn't depend on it)
+  kind: z.enum(['manufacturer', 'distributor', 'both']).optional(),
 };
 export const createManufacturerSchema = z.object({
   name: z.string().trim().min(1).max(160),

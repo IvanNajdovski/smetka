@@ -1,3 +1,4 @@
+import type { CompanyKindEnum } from './brand';
 import type { IChainFlyer, ILandingBrandRef, ILandingChainRef, ILandingHighlight, ILandingOffer, ILandingSlide } from './landing';
 
 /** a manufacturer as the public brand and product pages show it */
@@ -5,6 +6,8 @@ export interface ICatalogManufacturer {
   id: string;
   name: string;
   nameEn?: string;
+  /** a distributor is shown as "Distributor", not "Made by" */
+  kind: CompanyKindEnum;
   country?: string;
   logoUrl?: string;
   /** light ink on transparency: show it on the dark logo plate */
@@ -33,6 +36,8 @@ export interface ICatalogBrand {
   descriptionMk?: string;
   descriptionSq?: string;
   manufacturer?: ICatalogManufacturer;
+  /** set when the maker is known and a separate company distributes the brand */
+  distributor?: ICatalogManufacturer;
   /** the chain whose own label this is */
   privateLabelChain?: ILandingChainRef;
 }

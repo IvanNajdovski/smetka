@@ -420,15 +420,22 @@ Gold-layer catalog surgery for `apps/web`'s admin pages:
   merge gold products, change category, category suggestions and similar
   products (GiST trigram KNN).
 - Brands: list/count (by product count, `checkRelatedProducts` flag), create,
-  partial `PATCH` (website, description, notes, manufacturer, store-brand
-  chain), products of a brand, merge, logo/image upload. A merge moves
+  partial `PATCH` (website, description, notes, manufacturer, distributor,
+  store-brand chain), products of a brand, merge, logo/image upload. A merge moves
   every row pointing at the member (silver and its staging, gold, aliases
   and alias staging, site reports; image suggestions and translations
   cascade), drops a member alias the keeper already has
   (`brand_aliases.raw_text` is unique), gives the keeper the website, logo,
-  image, maker and English name it lacks, and keeps the member's name as
+  image, maker, distributor and English name it lacks, and keeps the member's name as
   an alias. A new FK to `brands` must be added to the merge.
-- Manufacturers: list, create, update, brands of a manufacturer.
+- Manufacturers: list, create, update (incl. `kind`), brands of a manufacturer.
+- **Companies: maker, distributor or both** (`manufacturers.kind`, migration
+  0086). `brands.manufacturer_id` is the company behind the brand: for a
+  distributor's own brand (Adrijus's "Zogi", Aktuel's "Delisimo") that is the
+  distributor, since the real maker is unknown. `brands.distributor_id` is set
+  only when the maker is known and a different company distributes it. The
+  public pages label a `distributor` company "Distributor" instead of
+  "Made by", and show the distributor card under the maker's.
 - Unresolved silver rows: resolve a brand (link/create/unbranded) and set
   the sale type (used by the Quality review silver cards).
 

@@ -1,5 +1,6 @@
 import { ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
 
+import { CompanyKindEnum } from '@smetka/shared-types';
 import { useTranslations } from 'next-intl';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -8,9 +9,10 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IManufacturerCardProps } from './manufacturer-card.types';
 
-// who makes a brand, on the brand and product pages: logo (or an icon), name,
-// country, the description when one has been written, and the website
-export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturerCardProps) => {
+// who makes or distributes a brand, on the brand and product pages: logo (or
+// an icon), name, country, the description when one has been written, and the
+// website. A distributor (Adrijus behind "Zogi") is labelled "Distributor".
+export const ManufacturerCard = ({ manufacturer, asDistributor = false, className = '' }: IManufacturerCardProps) => {
   const t = useTranslations('Manufacturer');
   const localName = useLocalName();
   const name = localName({ mk: manufacturer.name, en: manufacturer.nameEn });
@@ -19,7 +21,9 @@ export const ManufacturerCard = ({ manufacturer, className = '' }: IManufacturer
     : undefined;
   return (
     <div className={`rounded-card border border-line bg-surface p-4 ${className}`}>
-      <p className="text-xs font-medium tracking-wide text-slate uppercase">{t('madeBy')}</p>
+      <p className="text-xs font-medium tracking-wide text-slate uppercase">
+        {t(asDistributor || manufacturer.kind === CompanyKindEnum.Distributor ? 'distributedBy' : 'madeBy')}
+      </p>
       <div className="mt-2 flex items-center gap-3">
         {manufacturer.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
