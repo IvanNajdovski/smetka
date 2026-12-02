@@ -12,6 +12,7 @@ import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -41,6 +42,14 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const { openModal } = useModal();
   const listExists = !listId || lists.some((l) => l.id === listId);
   const current = lists.find((l) => l.id === currentListId);
+
+  // signed in only: a logged-out visitor goes to the login page (like the
+  // account pages), and nothing renders until the session is known
+  const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
+  const isResolvingAuth = !isAuthHydrated || (Boolean(accessToken) && isUserLoading);
+  useEffect(() => {
+    if (!isResolvingAuth && !isAuthenticated) router.replace('/login');
+  }, [isResolvingAuth, isAuthenticated, router]);
 
   // signed in: /list opens the current list's page; /list/<id> opens that list
   useEffect(() => {
@@ -109,6 +118,14 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const checkedCount = items.length - left.length;
   const planItems = left.map((i) => ({ id: i.id, qty: i.qty }));
   const estimate = left.reduce((sum, i) => sum + (priceOf.get(i.id) ?? 0) * i.qty, 0);
+
+  if (isResolvingAuth || !isAuthenticated) {
+    return (
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
+        <Skeleton className="h-96 rounded-card" />
+      </section>
+    );
+  }
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">

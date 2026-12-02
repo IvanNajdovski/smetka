@@ -4,6 +4,7 @@ import { CheckIcon, PlusIcon } from '@heroicons/react/24/outline';
 
 import { useTranslations } from 'next-intl';
 
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
@@ -11,14 +12,17 @@ import { AnalyticsServices } from '@/utils/services/analytics.services';
 import type { IListButtonProps } from './list-button.types';
 
 // "Add to list" on a product: a plus that turns into a tick; tapping again
-// takes it off. For everyone (the list lives in the browser, no account).
+// takes it off. Signed in only (nothing renders for a logged-out visitor).
 // Shown once the saved list is read, so it never flips after the first paint.
 export const ListButton = ({ product, name, from, tone = 'photo', className = '' }: IListButtonProps) => {
   const t = useTranslations('ShoppingList');
   const { has, toggle, isHydrated } = useShoppingList();
+  const { isAuthenticated } = useAuth();
 
   const isOn = has(product.id);
   const Icon = isOn ? CheckIcon : PlusIcon;
+
+  if (!isAuthenticated) return null;
 
   return (
     <button

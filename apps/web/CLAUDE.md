@@ -106,7 +106,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt routes anyway). Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
-- **Shopping list** (`/list`, for everyone, no account): `context/shopping-list`
+- **Shopping list** (`/list`, signed in only; the context still keeps a local copy): `context/shopping-list`
   keeps `{id, qty, checked, name, nameEn, imageUrl, addedAt}` lines in
   localStorage (`smetka.list.v1`, at most 60, read after mount so the first
   paint matches the server; other tabs follow via the `storage` event).
@@ -126,6 +126,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt page draw `charts/cost-over-time-chart` (hand-written SVG, one
   teal line, dashed "paid" line, crosshair tooltip, sr-only table) from
   `GET /receipts/cost-over-time`.
+  The shopping list is signed in only: the header button, every "Add to
+  list" (`ListButton` renders nothing logged out) and `/list`, `/list/<id>`
+  (logged out goes to /login, like the account pages).
   The header's list button (`buttons/list-link-button`, after the theme
   toggle, beside the account menu) is a cart pill, teal while the list has
   products or you're on it. Scan receipt is only in the account menu (and
