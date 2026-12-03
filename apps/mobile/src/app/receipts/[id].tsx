@@ -50,11 +50,11 @@ const ReceiptDetailScreen = () => {
           <View className="gap-3 py-5">
             <View className="gap-1">
               <View className="flex-row items-start justify-between gap-3">
-              <Text className="flex-1 text-lg font-medium text-foreground">
-                {receipt.storeName
-                  ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
-                  : t('unknownStore')}
-              </Text>
+                <Text className="flex-1 text-lg font-medium text-foreground">
+                  {receipt.storeName
+                    ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
+                    : t('unknownStore')}
+                </Text>
                 <ConfirmButton label={t('remove')} confirmLabel={t('removeConfirm')} onConfirm={handleRemove} />
               </View>
               <Text className="text-sm text-slate">

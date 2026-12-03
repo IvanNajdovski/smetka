@@ -296,3 +296,7 @@ picked (`bg-foreground`/`text-background`); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
+Home's personal pieces: `carousels/my-deals-carousel`,
+`cards/month-compare-card`, `cards/home-list-card`,
+`cards/personal-inflation-card`; `indicators/matching-progress` is a
+scanned receipt's "3 / 10".

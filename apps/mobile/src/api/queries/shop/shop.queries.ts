@@ -1,3 +1,4 @@
+import type { TShopPlanInput } from '@smetka/validation';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import * as shopService from '@/api/services/shop/shop.service';
@@ -7,3 +8,12 @@ export const useShopTownsQuery = (enabled: boolean) =>
 
 /** "where to buy": the list over 1, 2 and 3 stores near a location or in a town */
 export const useShopPlanMutation = () => useMutation({ mutationFn: shopService.getShopPlan });
+
+/** the same plan as a query: Home's cheapest store for the list, refetched when the list or place changes */
+export const useShopPlanQuery = (input: TShopPlanInput | undefined) =>
+  useQuery({
+    queryKey: ['shop', 'plan', input],
+    queryFn: () => shopService.getShopPlan(input as TShopPlanInput),
+    enabled: Boolean(input && input.items.length > 0),
+    staleTime: 10 * 60 * 1000,
+  });

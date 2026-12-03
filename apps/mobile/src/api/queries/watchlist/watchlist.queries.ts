@@ -79,6 +79,15 @@ export const useSetNotifyMutation = () => {
   });
 };
 
+/** the first 60 followed products, promotions first (Home's deals on my products); under the products key, so a follow refreshes it */
+export const useWatchlistPromotionsQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...WATCHLIST_PRODUCTS_QUERY_KEY, 'first', 60],
+    queryFn: () => watchlistService.getWatchlistProducts({ page: 0, pageSize: 60 }),
+    enabled,
+    staleTime: FIVE_MINUTES_MS,
+  });
+
 /** a saved receipt's ticked products, followed in one go (apps/web's followMany): skips those already followed */
 export const useFollowManyMutation = () => {
   const queryClient = useQueryClient();

@@ -160,6 +160,30 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   same as the site. Rows follow ui-components.md's "Product rows". With
   nothing typed it shows Browse: Promotions (`/deals`), Brands, Chains.
   Home shows the first 12 promotions (`carousels/deals-carousel`).
+- **Home** (`(tabs)/index`) adapts. Signed in with saved receipts, in the
+  brief's order:
+  - `carousels/my-deals-carousel`: promotions on followed or bought
+    products at chains the latest receipts come from. This is the first 60
+    of `/watchlist/products`, which lists promotions first, filtered on the
+    phone (`pickMyDeals`). Chains are matched by name, since receipt
+    summaries carry `chainName`, not an id. It needs no server route; a
+    user with very many promotions would see only those in the first 60.
+  - `cards/month-compare-card`: this month against the last
+    (`compareMonths`), kept neutral in colour.
+  - `cards/home-list-card`: the open list and its cheapest single store
+    (`useShopPlanQuery`, the 1-store plan). It uses the phone's position
+    only if location was allowed before (`getPositionIfAllowed`, never
+    asks), else the saved town, else it offers Where to buy.
+  - `cards/personal-inflation-card`: once receipts span 3 calendar months
+    (`monthsOfReceipts`). It compares the latest week of
+    `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
+    showing only the periods the series reaches; nothing shows while no
+    line matched.
+  - Today's promotions after these.
+
+  New or signed out, Home shows the scan invitation, the promotions, the
+  list card and Brands/Chains. The sums are in
+  `utils/helpers/home.helpers.ts` (unit-tested).
 - **A chain page's products** come from `/landing/products?chain=<slug>`,
   so each row's price is that chain's own; its stores open on demand,
   narrowed by town chips.

@@ -24,6 +24,16 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
 /** rounded to ~100 m before it leaves the phone, like the site */
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
+// the last fix if recent, else a fresh one within the timeout
+const readPosition = async (): Promise<TLocationResult> => {
+  const position =
+    (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS })) ??
+    (await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), POSITION_TIMEOUT_MS));
+  const { latitude, longitude } = position.coords;
+  if (!isInMacedonia(latitude, longitude)) return { status: LocationResultEnum.Failed };
+  return { status: LocationResultEnum.Ok, lat: round(latitude), lng: round(longitude) };
+};
+
 // Asked only when the user taps "Use my location" (docs/tasks/mobile-app.md:
 // location is asked the first time it's needed, the town is the fallback).
 // Foreground only; a position outside the country counts as failed.
@@ -32,15 +42,18 @@ export class LocationServices {
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) return { status: LocationResultEnum.Denied };
-      const position =
-        (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS })) ??
-        (await withTimeout(
-          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-          POSITION_TIMEOUT_MS,
-        ));
-      const { latitude, longitude } = position.coords;
-      if (!isInMacedonia(latitude, longitude)) return { status: LocationResultEnum.Failed };
-      return { status: LocationResultEnum.Ok, lat: round(latitude), lng: round(longitude) };
+      return await readPosition();
+    } catch {
+      return { status: LocationResultEnum.Failed };
+    }
+  }
+
+  /** the position only if location was allowed before: never asks (Home uses it quietly) */
+  static async getPositionIfAllowed(): Promise<TLocationResult> {
+    try {
+      const permission = await Location.getForegroundPermissionsAsync();
+      if (!permission.granted) return { status: LocationResultEnum.Denied };
+      return await readPosition();
     } catch {
       return { status: LocationResultEnum.Failed };
     }

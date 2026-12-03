@@ -24,3 +24,6 @@ export const saveReceipt = (receiptId: string) => apiClient.saveReceipt(receiptI
 
 /** a wrong scan, or a draft the user left without saving */
 export const deleteReceipt = (receiptId: string) => apiClient.deleteReceipt(receiptId);
+
+/** every saved receipt's basket priced week by week (personal inflation) */
+export const getCostOverTime = (weeks: number) => apiClient.getCostOverTime({ weeks });

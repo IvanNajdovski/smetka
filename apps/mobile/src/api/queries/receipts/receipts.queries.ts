@@ -23,8 +23,8 @@ export const useReceiptQuery = (receiptId: string) =>
     queryFn: () => receiptsService.getReceipt(receiptId),
   });
 
-export const useSpendingQuery = () =>
-  useQuery({ queryKey: SPENDING_QUERY_KEY, queryFn: receiptsService.getSpendingSummary });
+export const useSpendingQuery = (enabled = true) =>
+  useQuery({ queryKey: SPENDING_QUERY_KEY, queryFn: receiptsService.getSpendingSummary, enabled });
 
 export const useUploadReceiptMutation = () => {
   const queryClient = useQueryClient();
@@ -80,3 +80,12 @@ export const useDeleteReceiptMutation = () => {
     },
   });
 };
+
+/** a year of weekly basket prices, for Home's personal inflation */
+export const useCostOverTimeQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', 53],
+    queryFn: () => receiptsService.getCostOverTime(53),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });
