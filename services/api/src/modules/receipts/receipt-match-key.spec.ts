@@ -51,4 +51,16 @@ describe('fuzzyMatchKey (the OCR fuzzy pass compares words)', () => {
     expect(fuzzyMatchKey('САПУН ДОВЕ 90ГР')).toBe('sapun dove 90gr');
     expect(fuzzyMatchKey('CANYH, ДОВЕ/90ГР')).toBe('sapun dove 90gr');
   });
+
+  it('folds the letters Tesseract confuses (Б/B, Л/M, Ж/K, Г/F)', () => {
+    // KAM 2026-11-27: "БЕЛЛА СВЕЖО" read as "BEAMA CBEKO", "ГОЛД" as "FOAL"
+    expect(fuzzyMatchKey('BEAMA CBEKO')).toBe(fuzzyMatchKey('ВЕАЛА СВЕЖО'));
+    expect(fuzzyMatchKey('БЕЛЛА')).toBe(fuzzyMatchKey('ВЕММА'));
+    expect(fuzzyMatchKey('FOAL')).toBe(fuzzyMatchKey('ГОАЛ'));
+  });
+
+  it('folds Spar\'s Latin-typed listings the same way as the Cyrillic receipt', () => {
+    expect(fuzzyMatchKey('МЛЕКО')).toBe(fuzzyMatchKey('MLEKO'));
+    expect(fuzzyMatchKey('СИРЕЊЕ')).toBe(fuzzyMatchKey('SIREWE'));
+  });
 });

@@ -215,7 +215,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   junk rows), scales it to ~1400 px wide and turns it upright (deskew by
   row profile). Then `tesseract.js` (`mkd`+`eng`, imported only when a photo is
   read; models from jsDelivr on first use, cached by the browser) reads
-  the lines, grouped into rows like mobile's (`ocr-rows.helpers`). Only
+  the lines, grouped into rows like mobile's (`ocr-rows.helpers`). The
+  date row is then read again (`ocr-date.helpers`): three strips around
+  the time word, enlarged 3x, digits only, and each field kept where two
+  agree, sent as a last "ДАТУМ ..." line (the page read took 27 for 77 and
+  08 for 09; the server keeps the last plausible date). Only
   `{ qrPayloadBase64, ocrLines }` goes to `POST /receipts`; the photo never
   leaves the device. The result lists Matched lines (follow heart, link to
   the product) and Not matched ones, each opening

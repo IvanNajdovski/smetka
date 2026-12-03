@@ -1,4 +1,12 @@
 import { groupOcrPiecesIntoRows } from '@/utils/helpers/ocr-rows.helpers';
+import {
+  DATE_ROW_BANDS,
+  DATE_ROW_SCALE,
+  DATE_ROW_WHITELIST,
+  dateRowBand,
+  findTimeWord,
+  voteDateReadings,
+} from '@/utils/helpers/ocr-date.helpers';
 import type { IOcrPiece } from '@/utils/helpers/ocr-rows.helpers';
 import { bytesToBase64, isFiscalReceiptQr } from '@/utils/helpers/qr-payload.helpers';
 
@@ -366,7 +374,7 @@ export class ReceiptOcrServices {
     const image = await loadImage(file);
     try {
       onProgress(ReceiptOcrStageEnum.Loading, 0);
-      const { createWorker } = await import('tesseract.js');
+      const { createWorker, PSM } = await import('tesseract.js');
       const worker = await createWorker(['mkd', 'eng'], 1, {
         logger: (m: { status: string; progress: number }) => {
           if (m.status === 'recognizing text') onProgress(ReceiptOcrStageEnum.Reading, m.progress);
@@ -374,13 +382,31 @@ export class ReceiptOcrServices {
         },
       });
       try {
-        const { data } = await worker.recognize(prepareForOcr(image), {}, { blocks: true });
-        const pieces: IOcrPiece[] = (data.blocks ?? []).flatMap((block) =>
-          block.paragraphs.flatMap((paragraph) =>
-            paragraph.lines.map((line) => ({ text: line.text, bbox: line.bbox })),
-          ),
-        );
-        return groupOcrPiecesIntoRows(pieces);
+        const prepared = prepareForOcr(image);
+        const { data } = await worker.recognize(prepared, {}, { blocks: true });
+        const lines = (data.blocks ?? []).flatMap((block) => block.paragraphs.flatMap((paragraph) => paragraph.lines));
+        const pieces: IOcrPiece[] = lines.map((line) => ({ text: line.text, bbox: line.bbox }));
+        const rows = groupOcrPiecesIntoRows(pieces);
+        // the date row again, digits only; last, so the server prefers it
+        const timeWord = findTimeWord(lines.flatMap((line) => line.words));
+        if (timeWord) {
+          await worker.setParameters({ tessedit_char_whitelist: DATE_ROW_WHITELIST, tessedit_pageseg_mode: PSM.SINGLE_LINE });
+          const readings: string[] = [];
+          for (const band of DATE_ROW_BANDS) {
+            const { top, height } = dateRowBand(timeWord, band, prepared.height);
+            const strip = document.createElement('canvas');
+            strip.width = prepared.width * DATE_ROW_SCALE;
+            strip.height = Math.max(1, height * DATE_ROW_SCALE);
+            const sctx = strip.getContext('2d');
+            if (!sctx) break;
+            sctx.imageSmoothingQuality = 'high';
+            sctx.drawImage(prepared, 0, top, prepared.width, height, 0, 0, strip.width, strip.height);
+            readings.push((await worker.recognize(strip)).data.text);
+          }
+          const dateLine = voteDateReadings(readings);
+          if (dateLine) rows.push(dateLine);
+        }
+        return rows;
       } finally {
         await worker.terminate();
       }
