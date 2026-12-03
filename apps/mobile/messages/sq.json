@@ -2,7 +2,8 @@
   "Common": {
     "brand": "Сметка",
     "loading": "Po ngarkohet…",
-    "close": "Mbyll"
+    "close": "Mbyll",
+    "clear": "Pastro"
   },
   "Tabs": {
     "home": "Kreu",
@@ -21,13 +22,22 @@
     "receiptsAction": "Faturat e mia",
     "spendingAction": "Shpenzimet e mia"
   },
-  "Search": {
-    "title": "Kërko",
-    "comingText": "Kërkoni produkte dhe krahasoni çmimet në çdo market. Vjen në përditësimin e ardhshëm."
-  },
   "List": {
     "title": "Lista e blerjeve",
-    "comingText": "Shtoni produkte, pastaj shihni cilat dyqane afër jush i kanë më lirë. Vjen në përditësimin e ardhshëm."
+    "empty": "Lista është bosh. Shtoni produkte nga Kërko.",
+    "findProducts": "Gjej produkte",
+    "whereToBuy": "Ku të blej",
+    "clear": "Fshi të gjitha",
+    "clearConfirm": "Prekni sërish për të fshirë",
+    "check": "E blerë",
+    "uncheck": "Ende e pablerë",
+    "decrease": "Një më pak",
+    "increase": "Një më shumë",
+    "remove": "Hiq",
+    "notToday": "Nuk shitet sot",
+    "cheapestToday": "nga {price}",
+    "count": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "savedOnPhone": "E ruajtur në këtë telefon."
   },
   "Me": {
     "title": "Profili",
@@ -139,5 +149,138 @@
       "uploadFailed": "Fatura nuk u dërgua. Kontrolloni lidhjen dhe provoni sërish.",
       "qrRejected": "Ky kod nuk lexohet si faturë fiskale. Skanojeni sërish, nga afër."
     }
+  },
+  "Diet": {
+    "label": "Të dhëna dietike",
+    "posno": {
+      "label": "Agjërim (posno)",
+      "hint": "Pa mish, peshk, bulmet, vezë ose vaj"
+    },
+    "posnoFishOil": {
+      "label": "Agjërim (peshk, vaj)",
+      "hint": "Pa mish, bulmet ose vezë"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "hint": "Pa përbërës shtazorë"
+    },
+    "vegetarian": {
+      "label": "Vegjetarian",
+      "hint": "Pa mish ose peshk"
+    },
+    "halal": {
+      "label": "Hallall",
+      "hint": "Me certifikatë hallall"
+    },
+    "kosher": {
+      "label": "Kosher",
+      "hint": "Me certifikatë kosher"
+    },
+    "pork": {
+      "label": "Përmban mish derri",
+      "hint": "Ka mish derri ose produkte derri"
+    },
+    "alcohol": {
+      "label": "Përmban alkool",
+      "hint": "Ka alkool"
+    },
+    "nova": {
+      "label": "NOVA {group} · {group, select, 1 {I papërpunuar} 2 {Përbërës i përpunuar} 3 {I përpunuar} other {Ultra i përpunuar}}",
+      "hint": "Niveli i përpunimit (NOVA): 1 i papërpunuar deri 4 ultra i përpunuar"
+    },
+    "nutri": {
+      "label": "Nutri-Score {score}",
+      "hint": "Nutri-Score: nga A më i shëndetshmi deri E më pak i shëndetshmi"
+    }
+  },
+  "Allergens": {
+    "gluten": "Gluten",
+    "milk": "Qumësht",
+    "eggs": "Vezë",
+    "peanuts": "Kikirikë",
+    "tree_nuts": "Fruta me lëvozhgë",
+    "soy": "Sojë",
+    "fish": "Peshk",
+    "crustaceans": "Krustace",
+    "molluscs": "Molusqe",
+    "sesame": "Susam",
+    "celery": "Selino",
+    "mustard": "Mustardë",
+    "sulphites": "Sulfite",
+    "lupin": "Lupinë"
+  },
+  "ProductPage": {
+    "pricesTitle": "Çmimet sipas marketit",
+    "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e marketit.",
+    "cheapest": "Më i liri",
+    "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
+    "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
+    "ingredients": "Përbërësit",
+    "allergens": "Alergjenët",
+    "mayContain": "Mund të përmbajë {allergen}",
+    "allergensIncomplete": "Kontrolloni paketimin: kjo listë mund të mos jetë e plotë.",
+    "additives": "Aditivë dhe emulsifikues",
+    "notPriced": "Sot pa çmim.",
+    "unavailable": "Ky produkt nuk është i disponueshëm.",
+    "average": "mesatarja {price}",
+    "source": "Burimi: {credit}",
+    "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti."
+  },
+  "Search": {
+    "title": "Kërko",
+    "label": "Kërko produkte",
+    "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht.",
+    "noResults": "Asnjë produkt për \"{q}\".",
+    "loadError": "Kërkimi dështoi. Kontrolloni lidhjen dhe provoni sërish.",
+    "results": "{total, plural, one {{total} produkt} other {{total} produkte}}"
+  },
+  "ProductRow": {
+    "atChain": "te {chain}",
+    "chains": "{count, plural, one {në {count} market} other {në {count} markete}}",
+    "off": "−{pct}%"
+  },
+  "ListButton": {
+    "add": "Shto në listë",
+    "remove": "Hiq nga lista",
+    "added": "Në listë"
+  },
+  "Photo": {
+    "open": "Hap foton",
+    "openProduct": "Hap faqen e produktit",
+    "placeholder": "Ende pa foto"
+  },
+  "Product": {
+    "loadError": "Ky produkt nuk u ngarkua.",
+    "stores": "Dyqanet",
+    "hideStores": "Fshih dyqanet",
+    "atStores": "në {stores} nga {of} dyqane",
+    "oneList": "Një listë çmimesh për të gjitha dyqanet",
+    "storesLoadError": "Dyqanet nuk u ngarkuan.",
+    "priceRange": "{low}–{high} nëpër dyqane",
+    "diet": "Të dhëna ushqimore"
+  },
+  "Plan": {
+    "title": "Ku të blej",
+    "intro": "Zgjidhni ku bëni pazar dhe e ndajmë listën në 1, 2 ose 3 dyqanet më të lira.",
+    "useLocation": "Përdor vendndodhjen time",
+    "locating": "Po ju gjejmë…",
+    "locationDenied": "Vendndodhja është e fikur për Сметка. Zgjidhni qytetin tuaj.",
+    "locationFailed": "Nuk e morëm vendndodhjen tuaj. Zgjidhni qytetin tuaj.",
+    "orTown": "Ose zgjidhni një qytet",
+    "townsLoadError": "Qytetet nuk u ngarkuan.",
+    "noTowns": "Ende pa qytete për të zgjedhur.",
+    "storesInTown": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "loadError": "Nuk arritëm të llogarisim ku të blini. Provoni sërish.",
+    "tryAgain": "Provo sërish",
+    "change": "Ndrysho vendin",
+    "nearby": "Afër jush, brenda {km} km",
+    "inTown": "Në {town}",
+    "storesTab": "{count, plural, one {1 dyqan} other {{count} dyqane}}",
+    "total": "Totali",
+    "found": "{found} nga {total} produkte",
+    "missing": "Nuk gjenden në këto dyqane",
+    "away": "{km} km larg",
+    "emptyList": "Shtoni fillimisht produkte në listë.",
+    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
   }
 }

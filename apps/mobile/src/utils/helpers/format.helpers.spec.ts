@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDenars, formatMonth, formatQty } from './format.helpers';
+import { formatDate, formatDenars, formatMonth, formatQty, formatSize } from './format.helpers';
 
 describe('formatDenars', () => {
   it('matches apps/web: whole denars without decimals, mk/sq decimal comma, en decimal point', () => {
@@ -33,5 +33,14 @@ describe('formatQty', () => {
     expect(formatQty(1)).toBe('1');
     expect(formatQty(0.75)).toBe('0,75');
     expect(formatQty(2.5, 'en')).toBe('2.5');
+  });
+});
+
+describe('formatSize', () => {
+  it('matches apps/web: local units, kg/l from 1000, packs', () => {
+    expect(formatSize({ value: 500, unit: 'g', packageSize: 1 })).toBe('500 г');
+    expect(formatSize({ value: 1500, unit: 'ml', packageSize: 4 })).toBe('4 × 1,5 л');
+    expect(formatSize({ value: 2, unit: 'count', packageSize: 1 }, 'en')).toBe('2 pcs');
+    expect(formatSize({ value: 0, unit: 'g', packageSize: 1 })).toBeUndefined();
   });
 });

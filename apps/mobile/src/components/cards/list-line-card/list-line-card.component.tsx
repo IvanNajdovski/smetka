@@ -1,0 +1,80 @@
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
+
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
+import { useLocale } from '@/context/locale/useLocale.hook';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { formatDenars } from '@/utils/helpers/format.helpers';
+import { localName } from '@/utils/helpers/locale-name.helpers';
+
+import type { IListLineCardProps } from './list-line-card.types';
+
+// One shopping list line: tick when bought, photo, name (opens the
+// product), today's lowest price, − qty +, remove
+export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) => {
+  const { locale } = useLocale();
+  const { setQty, toggleChecked, remove } = useShoppingList();
+  const t = useTranslations('List');
+
+  const name = localName(locale, { mk: item.name, en: item.nameEn });
+
+  return (
+    <View className={`flex-row items-center gap-3 border-b border-line py-3 ${item.checked ? 'opacity-50' : ''}`}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.checked ? t('uncheck') : t('check')}
+        accessibilityState={{ checked: item.checked }}
+        onPress={() => toggleChecked(item.id)}
+        hitSlop={8}
+        className={`h-6 w-6 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
+      >
+        {item.checked ? <Text className="text-sm text-teal">✓</Text> : null}
+      </Pressable>
+      <ProductPhotoButton imageUrl={item.imageUrl} name={name} productId={item.id} size={52} />
+      <View className="flex-1 gap-1">
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/products/[id]', params: { id: item.id } })}
+          hitSlop={4}
+        >
+          <Text numberOfLines={2} className={`text-base text-foreground ${item.checked ? 'line-through' : ''}`}>
+            {name}
+          </Text>
+        </Pressable>
+        {isUnpriced ? (
+          <View className="self-start rounded-chip border border-amber bg-amber-soft px-1.5">
+            <Text className="text-xs font-medium text-amber">{t('notToday')}</Text>
+          </View>
+        ) : price !== undefined ? (
+          <Text className="text-sm text-slate">{t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}</Text>
+        ) : null}
+        <View className="flex-row items-center gap-3">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={item.qty > 1 ? t('decrease') : t('remove')}
+            onPress={() => setQty(item.id, item.qty - 1)}
+            hitSlop={6}
+            className="h-8 w-8 items-center justify-center rounded-control border border-line"
+          >
+            <Text className="text-base text-foreground">−</Text>
+          </Pressable>
+          <Text className="min-w-6 text-center text-base text-foreground">{item.qty}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('increase')}
+            onPress={() => setQty(item.id, item.qty + 1)}
+            hitSlop={6}
+            className="h-8 w-8 items-center justify-center rounded-control border border-line"
+          >
+            <Text className="text-base text-foreground">+</Text>
+          </Pressable>
+          <View className="flex-1" />
+          <Pressable accessibilityRole="button" onPress={() => remove(item.id)} hitSlop={6}>
+            <Text className="text-sm text-slate">{t('remove')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+};

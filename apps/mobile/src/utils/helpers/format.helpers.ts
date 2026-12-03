@@ -43,3 +43,25 @@ export const formatMonth = (month: string, locale = 'mk'): string => {
 /** 1 -> "1", 0.75 -> "0,75" (weighed items, mk/sq), "0.75" (en). */
 export const formatQty = (qty: number, locale = 'mk'): string =>
   String(Number(qty.toFixed(3))).replace('.', denarFormat(locale).decimal);
+
+const SIZE_UNITS: Record<string, Record<string, string>> = {
+  mk: { g: 'г', kg: 'кг', ml: 'мл', l: 'л', count: 'ком', cm: 'см', m: 'м' },
+  sq: { g: 'g', kg: 'kg', ml: 'ml', l: 'l', count: 'copë', cm: 'cm', m: 'm' },
+  en: { g: 'g', kg: 'kg', ml: 'ml', l: 'l', count: 'pcs', cm: 'cm', m: 'm' },
+};
+
+/** a product's size like apps/web's formatSize: "500 г", "1,5 л", "4 × 1,5 л", "2 pcs" */
+export const formatSize = (
+  size: { value: number; unit: string; packageSize: number } | undefined,
+  locale = 'mk',
+): string | undefined => {
+  if (!size || size.value <= 0) return undefined;
+  const units = SIZE_UNITS[locale] ?? SIZE_UNITS.mk;
+  let { value, unit } = size;
+  if ((unit === 'g' || unit === 'ml') && value >= 1000) {
+    value /= 1000;
+    unit = unit === 'g' ? 'kg' : 'l';
+  }
+  const one = `${formatQty(value, locale)} ${units[unit] ?? unit}`;
+  return size.packageSize > 1 ? `${size.packageSize} × ${one}` : one;
+};

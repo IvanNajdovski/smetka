@@ -21,6 +21,8 @@
   --danger: #dc2626;
   --surface: #ffffff;
   --photo: #ffffff;
+  --logo-plate: #ffffff;
+  --logo-plate-dark: #1f2421;
   --line: #d8e6dc;
   --teal-soft: #e2f2ed;
   --amber-soft: #fbf0d9;
@@ -42,6 +44,8 @@
     --danger: #f87171;
     --surface: #1a201c;
     --photo: #e4e8e5;
+    --logo-plate: #eef1ef;
+    --logo-plate-dark: #262c29;
     --line: #29312c;
     --teal-soft: #15302a;
     --amber-soft: #33290f;

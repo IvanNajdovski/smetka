@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/context/auth/Auth.context.provider';
+import { ShoppingListProvider } from '@/context/shopping-list/ShoppingList.context.provider';
 import { LocaleProvider } from '@/context/locale/Locale.context.provider';
 import { ThemeProvider } from '@/context/theme/Theme.context.provider';
 
@@ -16,7 +17,9 @@ export const Providers = ({ children }: IProvidersProps) => {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <LocaleProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <ShoppingListProvider>{children}</ShoppingListProvider>
+            </AuthProvider>
           </LocaleProvider>
         </ThemeProvider>
       </QueryClientProvider>

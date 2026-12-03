@@ -2,7 +2,8 @@
   "Common": {
     "brand": "Сметка",
     "loading": "Loading…",
-    "close": "Close"
+    "close": "Close",
+    "clear": "Clear"
   },
   "Tabs": {
     "home": "Home",
@@ -21,13 +22,22 @@
     "receiptsAction": "My receipts",
     "spendingAction": "My spending"
   },
-  "Search": {
-    "title": "Search",
-    "comingText": "Search for products and compare prices across every chain. Coming in the next update."
-  },
   "List": {
     "title": "Shopping list",
-    "comingText": "Add products, then see which stores near you have them for less. Coming in the next update."
+    "empty": "Your list is empty. Add products from Search.",
+    "findProducts": "Find products",
+    "whereToBuy": "Where to buy",
+    "clear": "Clear all",
+    "clearConfirm": "Tap again to clear",
+    "check": "Bought",
+    "uncheck": "Not bought yet",
+    "decrease": "One less",
+    "increase": "One more",
+    "remove": "Remove",
+    "notToday": "Not sold today",
+    "cheapestToday": "from {price}",
+    "count": "{count, plural, one {{count} product} other {{count} products}}",
+    "savedOnPhone": "Saved on this phone."
   },
   "Me": {
     "title": "Me",
@@ -139,5 +149,138 @@
       "uploadFailed": "Couldn't send the receipt. Check your connection and try again.",
       "qrRejected": "This code couldn't be read as a fiscal receipt. Scan it again, close up."
     }
+  },
+  "Diet": {
+    "label": "Diet facts",
+    "posno": {
+      "label": "Posno",
+      "hint": "No meat, fish, dairy, eggs or oil"
+    },
+    "posnoFishOil": {
+      "label": "Posno (fish, oil)",
+      "hint": "No meat, dairy or eggs"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "hint": "No animal ingredients"
+    },
+    "vegetarian": {
+      "label": "Vegetarian",
+      "hint": "No meat or fish"
+    },
+    "halal": {
+      "label": "Halal",
+      "hint": "Halal certified"
+    },
+    "kosher": {
+      "label": "Kosher",
+      "hint": "Kosher certified"
+    },
+    "pork": {
+      "label": "Contains pork",
+      "hint": "Has pork or pork products"
+    },
+    "alcohol": {
+      "label": "Contains alcohol",
+      "hint": "Has alcohol"
+    },
+    "nova": {
+      "label": "NOVA {group} · {group, select, 1 {Unprocessed} 2 {Processed ingredient} 3 {Processed} other {Ultra-processed}}",
+      "hint": "Processing level (NOVA): 1 unprocessed to 4 ultra-processed"
+    },
+    "nutri": {
+      "label": "Nutri-Score {score}",
+      "hint": "Nutri-Score: A healthiest to E least healthy"
+    }
+  },
+  "Allergens": {
+    "gluten": "Gluten",
+    "milk": "Milk",
+    "eggs": "Eggs",
+    "peanuts": "Peanuts",
+    "tree_nuts": "Tree nuts",
+    "soy": "Soy",
+    "fish": "Fish",
+    "crustaceans": "Crustaceans",
+    "molluscs": "Molluscs",
+    "sesame": "Sesame",
+    "celery": "Celery",
+    "mustard": "Mustard",
+    "sulphites": "Sulphites",
+    "lupin": "Lupin"
+  },
+  "ProductPage": {
+    "pricesTitle": "Prices by chain",
+    "pricesSubtitle": "Cheapest first. Each price is the median across the chain's stores.",
+    "cheapest": "Cheapest",
+    "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
+    "secondClass": "lower class; never counted as the cheapest",
+    "ingredients": "Ingredients",
+    "allergens": "Allergens",
+    "mayContain": "May contain {allergen}",
+    "allergensIncomplete": "Check the pack: this list may not be complete.",
+    "additives": "Additives and emulsifiers",
+    "notPriced": "Not priced today.",
+    "unavailable": "This product isn't available.",
+    "average": "average {price}",
+    "source": "Source: {credit}",
+    "noLabel": "No ingredient data for this product yet."
+  },
+  "Search": {
+    "title": "Search",
+    "label": "Search products",
+    "hint": "Type at least 2 letters: a product, a brand, in Cyrillic or Latin.",
+    "noResults": "No products match \"{q}\".",
+    "loadError": "Couldn't search. Check your connection and try again.",
+    "results": "{total, plural, one {{total} product} other {{total} products}}"
+  },
+  "ProductRow": {
+    "atChain": "at {chain}",
+    "chains": "{count, plural, one {at {count} chain} other {at {count} chains}}",
+    "off": "−{pct}%"
+  },
+  "ListButton": {
+    "add": "Add to list",
+    "remove": "Remove from list",
+    "added": "On the list"
+  },
+  "Photo": {
+    "open": "Open the photo",
+    "openProduct": "Open the product page",
+    "placeholder": "No photo yet"
+  },
+  "Product": {
+    "loadError": "Couldn't load this product.",
+    "stores": "Stores",
+    "hideStores": "Hide stores",
+    "atStores": "at {stores} of {of} stores",
+    "oneList": "One price list for every store",
+    "storesLoadError": "Couldn't load the stores.",
+    "priceRange": "{low}–{high} across stores",
+    "diet": "Diet facts"
+  },
+  "Plan": {
+    "title": "Where to buy",
+    "intro": "Pick where you shop and we split your list over the cheapest 1, 2 or 3 stores.",
+    "useLocation": "Use my location",
+    "locating": "Finding you…",
+    "locationDenied": "Location is off for Сметка. Pick your town instead.",
+    "locationFailed": "Couldn't get your location. Pick your town instead.",
+    "orTown": "Or pick a town",
+    "townsLoadError": "Couldn't load the towns.",
+    "noTowns": "No towns to choose from yet.",
+    "storesInTown": "{count, plural, one {{count} store} other {{count} stores}}",
+    "loadError": "Couldn't work out where to buy. Try again.",
+    "tryAgain": "Try again",
+    "change": "Change place",
+    "nearby": "Near you, within {km} km",
+    "inTown": "In {town}",
+    "storesTab": "{count, plural, one {1 store} other {{count} stores}}",
+    "total": "Total",
+    "found": "{found} of {total} products",
+    "missing": "Not in these stores",
+    "away": "{km} km away",
+    "emptyList": "Add products to your list first.",
+    "noStores": "No stores with these products here. Change the place and try again."
   }
 }

@@ -74,6 +74,14 @@ Local setup gotchas (macOS):
   dump answers 500 on receipts, lists and product pages. Apply missing
   `drizzle/*.sql` files one by one (`psql -1 -v ON_ERROR_STOP=1`), not
   `db:push`, which offers to truncate `prices` for a unique constraint.
+- **Photos and logos blank, `401` in logcat (`ExpoImage`)**: the local
+  database holds image URLs on the bucket's `r2.dev` host, which is
+  disabled; production serves the same paths from `img.smetka.mk`. A data
+  problem of an old dump, not the app's.
+- **Where to buy locally**: the local `stores` rows may have no towns and
+  few pins, so towns are empty and plans come back with no stores. The
+  emulator also rarely delivers a GPS fix (`adb emu geo fix <lng> <lat>`
+  helps only sometimes); the 15 s timeout then shows the town fallback.
 - Typing with `adb shell input keyevent KEYCODE_BACK` to hide the keyboard
   leaves the app; tap outside the field instead.
 
@@ -84,13 +92,15 @@ src/
   app/                 Expo Router routes (file-based)
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
     (tabs)/            Home (index) · Search · List · Me, custom tab bar
+    products/[id].tsx  the product page, native header, open to all
+    shop-plan.tsx      "Where to buy" for the shopping list, native header
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
   api/                 api-client instance, services/, queries/ (react-query)
-  context/             auth/, theme/, locale/ (each mirrors apps/web's shape)
-  hooks/               use-form-submit (port of apps/web's), use-capture-flow
+  context/             auth/, theme/, locale/, shopping-list/ (each mirrors apps/web's shape)
+  hooks/               use-form-submit, use-debounce (ports of apps/web's), use-capture-flow
   components/          by kind, see .claude/rules/ui-components.md
   utils/               constants/, helpers/ (pure, unit-tested), services/
 messages/              en.json, mk.json, sq.json (UI text, see Languages)
@@ -127,7 +137,30 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['receipts', id]`, `['spending']`; an upload invalidates receipts and
   spending. An unmatched line on the receipt screen has "Choose product"
   (`components/lists/receipt-line-suggestions`): suggestions load on open,
-  a pick invalidates that receipt and spending.
+  a pick invalidates that receipt and spending. Public data:
+  `['products', 'search', q]` (infinite, 24 a page), `['products', id]`,
+  `['products', id, 'stores']` (loaded when a chain's Stores opens),
+  `['products', 'list', ids]` (the list's prices, one request),
+  `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
+- **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
+  same as the site. Rows follow ui-components.md's "Product rows".
+- **Shopping list without an account** (`context/shopping-list`): the
+  site's line shape (`{id, qty, checked, name, nameEn, imageUrl, addedAt}`),
+  saved whole on every edit under `smetka.list.v1`, at most 60 lines (the
+  oldest go), qty 1-99; the pure edits are in
+  `ShoppingList.context.helpers.ts` (unit-tested). Syncing with the
+  account's lists (`/shopping-lists`) comes with step 4. "Clear all" takes
+  two taps (no system dialogs).
+- **Where to buy** (`shop-plan`): unbought lines only. Location is asked
+  only when the user taps "Use my location" (`expo-location`, foreground
+  only, `utils/services/location.services.ts`): a last known position under
+  10 min old, else a fix with a 15 s timeout; denied, failed, timed out or
+  outside North Macedonia falls back to the town list (`GET /shop/towns`,
+  the last pick first, `smetka.shop.town`). Coordinates are rounded to
+  3 decimals before they're sent.
+- **Data names** (products, brands, categories) go through
+  `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through
+  `formatSize`: the site's fallbacks (sq → en → mk).
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
   (`components/layouts/app-tab-bar`), and the native headers (receipts,
@@ -135,7 +168,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   switched on `context/theme` in `root-navigator`. The user picks System /
   Light / Dark in Me (`layouts/app-settings`); see
   `.claude/rules/theming.md` for the mechanism.
-- **Preferences** (theme, language, later the signed-out shopping list) go
+- **Preferences** (theme, language, the signed-out shopping list, the last town) go
   through `utils/services/storage.services.ts` (AsyncStorage, never throws);
   keys in `utils/constants/storage.constants.ts`. Secrets never go there.
 
