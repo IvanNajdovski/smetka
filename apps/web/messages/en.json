@@ -341,7 +341,9 @@
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
     "secondClass": "lower class; never counted as the cheapest",
     "cheapest": "Cheapest",
-    "spottedProblem": "Spotted something wrong?"
+    "spottedProblem": "Spotted something wrong?",
+    "similarTitle": "Similar products",
+    "similarSubtitle": "More in {category}, with every chain's price"
   },
   "BrandSpotlight": {
     "title": "Top brands",
