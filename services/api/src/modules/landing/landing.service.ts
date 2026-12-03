@@ -1240,8 +1240,8 @@ export class LandingService implements OnApplicationBootstrap {
   async sitemap(): Promise<ISitemapEntries> {
     if (this.sitemapCache && Date.now() - this.sitemapCache.at < SITEMAP_CACHE_MS) return this.sitemapCache.value;
     const [products, brands, chains] = await Promise.all([
-      this.db.execute<{ id: string }>(
-        sql`select id from gold_products where status = 'released' and image_url is not null order by id`,
+      this.db.execute<{ id: string; image_url: string }>(
+        sql`select id, image_url from gold_products where status = 'released' and image_url is not null order by id`,
       ),
       this.db.execute<{ id: string }>(sql`
         select distinct brand_id as id from gold_products
@@ -1250,6 +1250,7 @@ export class LandingService implements OnApplicationBootstrap {
     ]);
     const value: ISitemapEntries = {
       products: products.map((r) => r.id),
+      productImages: Object.fromEntries(products.map((r) => [r.id, r.image_url])),
       brands: brands.map((r) => r.id),
       chains: chains.map((r) => r.slug),
     };
