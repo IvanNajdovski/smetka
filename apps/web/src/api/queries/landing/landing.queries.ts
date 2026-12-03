@@ -73,6 +73,8 @@ export const useLandingProductsInfiniteQuery = ({
   q?: string;
   /** by price: cheapest or most expensive first */
   sort?: 'price' | 'price_desc';
+  /** only new products (first listed in the last 30 days), newest first */
+  fresh?: boolean;
   followed?: boolean;
   enabled?: boolean;
   /** a server-rendered first page for exactly this filter */
@@ -91,6 +93,7 @@ export const useLandingProductsInfiniteQuery = ({
       filter.preferDepartmentId ?? '',
       filter.q ?? '',
       filter.sort ?? '',
+      filter.fresh ? 'new' : '',
     ],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => {

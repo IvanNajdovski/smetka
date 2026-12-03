@@ -52,6 +52,12 @@ export const SECTION_BRANDS = 60;
 /** brands on a chain's own ribbon, in its hero slide */
 export const CHAIN_BRANDS = 20;
 export const HERO_CACHE_MS = 10 * 60 * 1000;
+/** "New" (products(), `fresh`): a product a chain first listed within this
+ *  many days is new there; new to the market when no chain listed it earlier */
+export const NEW_PRODUCT_DAYS = 30;
+/** a chain's first days in the archive list everything it sells: listings
+ *  first seen before its first day + this many days never count as new */
+export const NEW_PRODUCT_CHAIN_TRUST_DAYS = 14;
 /** product list pages kept in the cache (department x chain x page, brand
  *  pages); a page is a few KB */
 export const PRODUCT_CACHE_MAX_ENTRIES = 500;

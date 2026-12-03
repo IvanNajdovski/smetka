@@ -11,6 +11,7 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { Skeleton } from '@smetka/ui';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
+import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-new-products.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { highlightText } from '@/components/lists/chain-highlight-list/chain-highlight-list.helpers';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
@@ -172,6 +173,12 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
                 <ChainHighlightList highlights={details.highlights.slice(1)} chainSlug={chain.slug} />
               </div>
             ) : null}
+            <ChainNewProducts
+              chainSlug={chain.slug}
+              chainName={chain.name}
+              enabled={Boolean(details)}
+              className="border-t border-line pt-6"
+            />
           </>
         )}
         {details?.brands?.length ? (

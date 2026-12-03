@@ -25,6 +25,11 @@ export const landingProductsQuerySchema = z.object({
   /** by the lowest price: cheapest (`price`) or most expensive (`price_desc`)
    *  first; without it, the default ranking (deals, chain count) */
   sort: z.enum(['price', 'price_desc']).optional(),
+  /** only new products, newest first: first listed in the last 30 days at
+   *  `chain`, or (without it) at any chain, i.e. new to the market */
+  fresh: z
+    .union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')])
+    .optional(),
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });

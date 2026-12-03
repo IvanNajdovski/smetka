@@ -461,3 +461,29 @@ export const heroSlideOrder = <T extends { chain: { heroPosition?: number } }>(
   }
   return [...paid, ...rest];
 };
+
+/** products() `fresh`: new-product ids, newest first */
+export interface INewProducts {
+  market: string[];
+  byChain: Map<string, string[]>;
+}
+
+/** the new-product query's rows (newest first) as lists: a chain's own
+ *  (trusted rows) and the market's (a product once, from its first chain) */
+export const newProductLists = (rows: { chain_id: string; gid: string; ok: boolean; market: boolean }[]): INewProducts => {
+  const market: string[] = [];
+  const seen = new Set<string>();
+  const byChain = new Map<string, string[]>();
+  for (const r of rows) {
+    if (r.ok) {
+      const list = byChain.get(r.chain_id);
+      if (list) list.push(r.gid);
+      else byChain.set(r.chain_id, [r.gid]);
+    }
+    if (r.market && !seen.has(r.gid)) {
+      seen.add(r.gid);
+      market.push(r.gid);
+    }
+  }
+  return { market, byChain };
+};
