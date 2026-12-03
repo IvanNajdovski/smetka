@@ -67,6 +67,11 @@ Local setup gotchas (macOS):
   `adb shell am start -p mk.smetka.app -a android.intent.action.VIEW -d
   "exp+mobile://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"`
   (`-p` matters: another dev client also answers `exp+mobile://`).
+- **Disk**: a plain `./gradlew assembleDebug` builds native code for all
+  four CPU types (over 3.6 GB in `android/app/build`, plus about 7 GB of
+  `~/.gradle/caches`). Building by hand, add
+  `-PreactNativeArchitectures=arm64-v8a` (the emulator on Apple Silicon);
+  `pnpm android` already builds only the attached device's type.
 - **Sign-up** on a local API needs `AUTH_SIGNUP_ENABLED=true` in
   `services/api/.env` (off by default, 403 "Sign-up is closed").
 - **The local database must have the schema through the latest migration**
