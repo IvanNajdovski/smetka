@@ -1030,5 +1030,10 @@
     "samePrice": "Same price",
     "notInCatalog": "Not in the catalog yet",
     "thisOne": "This one"
+  },
+  "ImagePreview": {
+    "open": "Show the photo of {name}",
+    "close": "Close",
+    "openProduct": "Open the product page"
   }
 }

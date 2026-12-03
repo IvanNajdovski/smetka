@@ -240,6 +240,21 @@ config interface lives in the modal's own `.types.ts`) and one `case` in
 `{ config, onClose }`, render their `Dialog` with `open` always true (the
 renderer mounts them only while open) and start fresh on each open.
 
+## Product rows (`apps/web`)
+
+Every row that shows a product's photo beside its name (receipt lines,
+shopping-list lines, and any new list of products) follows one standard:
+
+- the photo is `buttons/product-photo-button` (`ProductPhotoButton`): a
+  click opens `ImagePreviewModal` (`ModalTypeEnum.ImagePreview`) with the
+  photo at full size, the name as its title and a link to the product page;
+  without a photo it renders the placeholder, not a button;
+- the name is a `Link` to `/products/<id>`;
+- the rest of the row (prices, badges) isn't one big link, so the photo,
+  the name and the row's own buttons stay separate targets.
+
+Product cards in grids (`cards/product-card`) stay whole-card links.
+
 ## `apps/mobile`
 
 Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
