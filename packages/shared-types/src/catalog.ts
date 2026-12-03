@@ -111,6 +111,12 @@ export interface IProductNutrition {
 }
 
 /** GET /landing/products/:id: one released product */
+/** where a merged-away product's page went: the public product its listings
+ *  moved to (GET /landing/products/:id/redirect) */
+export interface IProductRedirect {
+  goldProductId: string;
+}
+
 export interface IProductPage {
   goldProductId: string;
   name: string;

@@ -390,7 +390,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   / `metaDescription` / `categoryMeta*` messages) and print a
   `BreadcrumbList` plus an `ItemList` of the pages they link to
   (`breadcrumbJsonLd()`, `itemListJsonLd()`). The sitemap also lists every
-  department and subcategory page. A brand with no products is `noindex`. `app/sitemap.ts` lists
+  department and subcategory page. A brand with no products is `noindex`.
+  A product that 404s asks `getProductRedirect()` and answers with a 308 to
+  the product it was merged into, if there is one. Only the home page sets
+  the `/` canonical; the layout sets none, so 404 and `noindex` pages send
+  no canonical. `app/sitemap.ts` lists
   home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
   in `robots.ts`); `app/robots.ts` keeps out login, sign-up, My

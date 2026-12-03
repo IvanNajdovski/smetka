@@ -799,7 +799,10 @@ both lists cached like the hero. `GET /landing/brands/:id` is the brand page's h
 subcategories with released-product counts, and up to 30 similar brands
 (released products in the same subcategories, ranked by the smaller side of
 each shared subcategory, logos first; own labels left out); cached 10 minutes
-per brand. `GET /landing/products/:id` is one released product (404
+per brand. `GET /landing/products/:id/redirect` is where a merged-away
+product went (`gold_product_redirects`, migration 0090, filled by a trigger
+on every listing move; follows chained merges; 404 unless the target is
+public), for the web's 308. `GET /landing/products/:id` is one released product (404
 otherwise): images, size label (`sizeLabelOf()`, `size_value` is per item),
 category, brand and maker, every chain's price that day (`products()` with
 `onlyGoldId`, so it's priced exactly like the cards), its

@@ -1858,3 +1858,19 @@ export const chainDayStores = pgTable(
     index('chain_day_stores_chain_id_idx').on(table.chainId),
   ],
 );
+
+// where a merged-away gold product's page now lives (migration 0090): the
+// silver_products_gold_product_redirect trigger records every listing move,
+// last move out of a product wins. No FKs: the old product is deleted by
+// the merge, and the new one may be merged later (the lookup follows the
+// chain). GET /landing/products/:id/redirect reads it for the web's 308.
+export const goldProductRedirects = pgTable(
+  'gold_product_redirects',
+  {
+    oldGoldProductId: uuid('old_gold_product_id').primaryKey(),
+    newGoldProductId: uuid('new_gold_product_id').notNull(),
+    ...createdAt,
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('gold_product_redirects_new_idx').on(t.newGoldProductId)],
+);

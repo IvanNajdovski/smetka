@@ -27,6 +27,7 @@ import type {
   IChainPage,
   ISitemapEntries,
   IProductPage,
+  IProductRedirect,
   TLandingDeal,
   ILandingBrandsPage,
   ILandingDepartmentRef,
@@ -1663,6 +1664,25 @@ export class LandingService implements OnApplicationBootstrap {
     const list = [...chains.values()].sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name));
     // a national list's one "store" isn't a store to show
     return { day, chains: list.map((c) => (c.oneList ? { ...c, stores: [] } : c)) };
+  }
+
+  /** where a merged-away product's page went: follows gold_product_redirects
+   *  (one row per merge, possibly chained) to the first product that still
+   *  exists, and answers only if that one is public like productPage() */
+  async productRedirect(id: string): Promise<IProductRedirect> {
+    const [r] = await this.db.execute<{ id: string }>(sql`
+      with recursive hop (id, depth) as (
+        select new_gold_product_id, 1 from gold_product_redirects where old_gold_product_id = ${id}::uuid
+        union all
+        select r.new_gold_product_id, h.depth + 1 from gold_product_redirects r
+        join hop h on r.old_gold_product_id = h.id
+        where h.depth < 10 and not exists (select 1 from gold_products g where g.id = h.id)
+      )
+      select g.id from hop h join gold_products g on g.id = h.id
+      where g.status = 'released' and g.image_url is not null and g.id <> ${id}::uuid
+      order by h.depth limit 1`);
+    if (!r) throw new NotFoundException('No redirect');
+    return { goldProductId: r.id };
   }
 
   async productPage(id: string): Promise<IProductPage> {

@@ -10,7 +10,6 @@ import "../globals.css";
 import { routing, type TLocale } from "@/i18n/routing";
 import { SITE_NAME, SHARE_IMAGE_PATH, SITE_URL } from "@/utils/constants/site.constants";
 import { THEME_INIT_SCRIPT } from "@/utils/constants/theme.constants";
-import { localeAlternates } from "@/utils/helpers/seo.helpers";
 
 import { Providers } from "@/components/providers/providers.component";
 
@@ -53,7 +52,6 @@ export const generateMetadata = async ({ params }: LayoutProps<"/[locale]">): Pr
     robots: { "max-image-preview": "large" },
     title: t("title"),
     description: t("description"),
-    alternates: localeAlternates(locale, "/"),
   };
 };
 
