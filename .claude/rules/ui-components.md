@@ -17,7 +17,8 @@ auth), `apps/admin` (the admin tools), `packages/ui` (atoms both web apps
 use: `base-input`, `form-field`, `form-banner`, `filter-chip`, `skeleton`,
 `app-logo`; imported from `@smetka/ui`, same folder layout; a piece moves
 there only once both apps need it) and `apps/mobile` (auth, receipt capture, receipts,
-spending, search, product page, shopping list — see "`apps/mobile`" below). Keep this file updated per the root
+spending, search, product page, shopping list, promotions, brands,
+chains — see "`apps/mobile`" below). Keep this file updated per the root
 `CLAUDE.md`'s clause if the convention changes.
 
 ## Component file organization
@@ -259,8 +260,10 @@ Product cards in grids (`cards/product-card`) stay whole-card links.
 `buttons/product-photo-button` opens `modals/image-preview-modal` (a
 React Native `Modal`, with "Open the product page"), the name is a
 `Pressable` that pushes `/products/[id]`, and `buttons/list-button` (+ / ✓)
-is its own target. Rows: `cards/product-row-card` (search),
-`cards/list-line-card` (shopping list).
+is its own target. Rows: `cards/product-row-card` (search, promotions, a
+brand's or a chain's products, all through `lists/product-list`, which
+pages), `cards/list-line-card` (shopping list). Home's promotion tiles
+(`cards/deal-tile-card`) are whole-tile links, like the site's cards.
 
 ## `apps/mobile`
 
@@ -270,20 +273,31 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
 - `components/steps/` — one full-screen step of a multi-step flow, driven
   by a parent screen's state machine (added 2026-10-01 for the receipt
   capture flow: `qr-scan-step`, `photo-step`, `review-step`,
-  `result-step`, switched on by `app/capture.tsx` from
+  `result-step` (the draft's lines, hearts and Save), switched on by `app/capture.tsx` from
   `hooks/use-capture-flow`). Not a form (no schema submit) and not a
   layout (it doesn't wrap other screens).
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
 (custom tab bar: Home · Search · Scan button · List · Me),
-`camera-permission-gate` and `app-settings` (Me's language and theme).
+`camera-permission-gate`, `app-settings` (Me's language, theme and town)
+and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`);
 `components/inputs/segmented-control` is one choice out of a few. Imports
 use the `@/` alias, same as `apps/web`.
 `components/modals/` holds full-screen React Native `Modal`s
-(`image-preview-modal`); `components/carousels/image-gallery` is the
+(`image-preview-modal`, `shopping-lists-modal`, a page sheet);
+`buttons/confirm-button` is the two-tap text button for what can't be
+undone (no system dialogs); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
-larger sections (`shop-place-picker`, `shop-plan-result` for "Where to buy").
+larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
+`shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one
+picked (`bg-foreground`/`text-background`); `buttons/browse-link-button` a
+row that opens a browse screen; `indicators/brand-logo` the square brand
+logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
+Home's personal pieces: `carousels/my-deals-carousel`,
+`cards/month-compare-card`, `cards/home-list-card`,
+`cards/personal-inflation-card`; `indicators/matching-progress` is a
+scanned receipt's "3 / 10".

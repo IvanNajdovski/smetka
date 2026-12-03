@@ -1,0 +1,21 @@
+/** why a product is in a push notification */
+export enum PushItemKindEnum {
+  /** a followed product's lowest price dropped since the day before */
+  Cheaper = 'cheaper',
+  /** a followed product went on promotion today */
+  Promotion = 'promotion',
+  /** a shopping-list product went on promotion today */
+  ListPromotion = 'list_promotion',
+}
+
+/** one product a push notification was about (`push_notifications.items`) */
+export interface IPushNotificationItem {
+  goldProductId: string;
+  chainId: string;
+  kind: PushItemKindEnum;
+  price: number;
+  /** the lowest price the day before (cheaper) */
+  previousPrice?: number;
+  /** the price before the promotion (promotions) */
+  regularPrice?: number;
+}

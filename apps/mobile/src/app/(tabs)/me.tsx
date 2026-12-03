@@ -6,12 +6,15 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { AppSettings } from '@/components/layouts/app-settings/app-settings.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { usePush } from '@/context/push/usePush.hook';
 
 const MeScreen = () => {
   const { isAuthenticated, user, clearAccessToken } = useAuth();
+  const { forgetAccount } = usePush();
   const t = useTranslations('Me');
 
   const links = [
+    { label: t('followed'), onPress: () => router.push('/followed') },
     { label: t('receipts'), onPress: () => router.push('/receipts') },
     { label: t('spending'), onPress: () => router.push('/spending') },
   ];
@@ -50,7 +53,10 @@ const MeScreen = () => {
         <AppSettings />
 
         {isAuthenticated ? (
-          <ActionButton label={t('signOut')} variant="secondary" onPress={() => void clearAccessToken()} />
+          <ActionButton label={t('signOut')} variant="secondary" onPress={() => {
+              // this account stops getting notifications on this phone
+              void forgetAccount().finally(() => void clearAccessToken());
+            }} />
         ) : null}
       </ScrollView>
     </ScreenShell>

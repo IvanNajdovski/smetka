@@ -23,8 +23,8 @@ export const useReceiptQuery = (receiptId: string) =>
     queryFn: () => receiptsService.getReceipt(receiptId),
   });
 
-export const useSpendingQuery = () =>
-  useQuery({ queryKey: SPENDING_QUERY_KEY, queryFn: receiptsService.getSpendingSummary });
+export const useSpendingQuery = (enabled = true) =>
+  useQuery({ queryKey: SPENDING_QUERY_KEY, queryFn: receiptsService.getSpendingSummary, enabled });
 
 export const useUploadReceiptMutation = () => {
   const queryClient = useQueryClient();
@@ -57,3 +57,35 @@ export const useMatchReceiptLineMutation = (receiptId: string) => {
     },
   });
 };
+
+export const useSaveReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.saveReceipt,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+    },
+  });
+};
+
+export const useDeleteReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.deleteReceipt,
+    onSuccess: (_data, receiptId) => {
+      queryClient.removeQueries({ queryKey: [...RECEIPTS_QUERY_KEY, receiptId] });
+      void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+    },
+  });
+};
+
+/** a year of weekly basket prices, for Home's personal inflation */
+export const useCostOverTimeQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...RECEIPTS_QUERY_KEY, 'cost', 53],
+    queryFn: () => receiptsService.getCostOverTime(53),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  });

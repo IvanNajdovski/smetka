@@ -123,6 +123,7 @@ import type {
   TCreateChainRequestInput,
   TCreateProductReportInput,
   TListReportsQueryInput,
+  TPushTokenInput,
 } from '@smetka/validation';
 
 export interface IApiClientOptions {
@@ -191,6 +192,16 @@ export class ApiClient {
 
   delete<T>(path: string): Promise<T> {
     return this.request<T>(path, { method: 'DELETE' });
+  }
+
+  /** the signed-in phone's Expo push token and notification language; replaces an earlier one */
+  setPushToken(input: TPushTokenInput): Promise<void> {
+    return this.post('/push/token', input);
+  }
+
+  /** no more push notifications for this account (notifications off, or sign-out) */
+  clearPushToken(): Promise<void> {
+    return this.delete('/push/token');
   }
 
   health(): Promise<{ status: string }> {

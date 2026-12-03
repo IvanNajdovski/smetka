@@ -11,6 +11,7 @@ import { SiteReportsModule } from './modules/site-reports/site-reports.module.js
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 import { ShopModule } from './modules/shop/shop.module.js';
 import { ShoppingListsModule } from './modules/shopping-lists/shopping-lists.module.js';
+import { PushModule } from './modules/push/push.module.js';
 
 // The public API (dist/public): only what the website needs, so the
 // deployed process has no admin routes at all. Writes: "Report a problem"
@@ -37,6 +38,7 @@ const RECEIPTS_ENABLED = process.env.RECEIPTS_ENABLED === 'true';
     WatchlistModule,
     ShopModule,
     ShoppingListsModule,
+    PushModule,
     ...(RECEIPTS_ENABLED ? [ReceiptsModule] : []),
   ],
 })

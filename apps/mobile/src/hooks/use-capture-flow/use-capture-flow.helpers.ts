@@ -4,7 +4,8 @@ import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 export const INITIAL_CAPTURE_STATE: TCaptureState = { step: CaptureStepEnum.ScanQr };
 
 /**
- * QR -> photo -> OCR -> review -> upload -> result. Actions that don't fit
+ * QR -> photo -> OCR -> review -> upload (a draft) -> matching -> result
+ * (Save there). Actions that don't fit
  * the current step are ignored (e.g. a late barcode callback after the QR
  * step is done), which is why every case checks `state.step` first.
  *
@@ -45,8 +46,20 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
         ? { step: CaptureStepEnum.Uploading, qrPayloadBase64: state.qrPayloadBase64, lines: state.lines }
         : state;
 
+    case 'matching':
+      return state.step === CaptureStepEnum.Uploading || state.step === CaptureStepEnum.Matching
+        ? {
+            step: CaptureStepEnum.Matching,
+            qrPayloadBase64: state.qrPayloadBase64,
+            receipt: action.receipt,
+            done: action.done,
+            total: action.total,
+            current: action.current,
+          }
+        : state;
+
     case 'upload-succeeded':
-      return state.step === CaptureStepEnum.Uploading
+      return state.step === CaptureStepEnum.Uploading || state.step === CaptureStepEnum.Matching
         ? { step: CaptureStepEnum.Result, qrPayloadBase64: state.qrPayloadBase64, receipt: action.receipt }
         : state;
 

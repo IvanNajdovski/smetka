@@ -77,7 +77,12 @@ Local setup gotchas (macOS):
 - **Photos and logos blank, `401` in logcat (`ExpoImage`)**: the local
   database holds image URLs on the bucket's `r2.dev` host, which is
   disabled; production serves the same paths from `img.smetka.mk`. A data
-  problem of an old dump, not the app's.
+  problem of an old dump, not the app's. Fix: `replace()` the host
+  `https://pub-…r2.dev/` with `https://img.smetka.mk/` in
+  `gold_product_images.url`, `gold_products.image_url`, `brands.logo_url`
+  and `image_url`, `chains.logo_url` and `image_url`,
+  `manufacturers.logo_url` (and `shopping_lists.items`, as text), then
+  restart the API, which caches the chains and deals.
 - **Where to buy locally**: the local `stores` rows may have no towns and
   few pins, so towns are empty and plans come back with no stores. The
   emulator also rarely delivers a GPS fix (`adb emu geo fix <lng> <lat>`
@@ -94,6 +99,10 @@ src/
     (tabs)/            Home (index) · Search · List · Me, custom tab bar
     products/[id].tsx  the product page, native header, open to all
     shop-plan.tsx      "Where to buy" for the shopping list, native header
+    deals.tsx          today's promotions, department chips
+    brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
+    followed.tsx       My products (signed in): followed products, each with its bell
+    town.tsx           Me > Town, the "Where to buy" fallback
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
@@ -142,21 +151,68 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),
   `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
+  `['products', 'page', filter]` is every paged product list (search `q`,
+  a brand's `brandId`/`categoryId`, a chain's `chain` slug); `['deals']`,
+  `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
+  `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
+  directory stay fresh for an hour (prices change once a day).
 - **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
-  same as the site. Rows follow ui-components.md's "Product rows".
-- **Shopping list without an account** (`context/shopping-list`): the
-  site's line shape (`{id, qty, checked, name, nameEn, imageUrl, addedAt}`),
-  saved whole on every edit under `smetka.list.v1`, at most 60 lines (the
-  oldest go), qty 1-99; the pure edits are in
-  `ShoppingList.context.helpers.ts` (unit-tested). Syncing with the
-  account's lists (`/shopping-lists`) comes with step 4. "Clear all" takes
-  two taps (no system dialogs).
+  same as the site. Rows follow ui-components.md's "Product rows". With
+  nothing typed it shows Browse: Promotions (`/deals`), Brands, Chains.
+  Home shows the first 12 promotions (`carousels/deals-carousel`).
+- **Home** (`(tabs)/index`) adapts. Signed in with saved receipts, in the
+  brief's order:
+  - `carousels/my-deals-carousel`: promotions on followed or bought
+    products at chains the latest receipts come from. This is the first 60
+    of `/watchlist/products`, which lists promotions first, filtered on the
+    phone (`pickMyDeals`). Chains are matched by name, since receipt
+    summaries carry `chainName`, not an id. It needs no server route; a
+    user with very many promotions would see only those in the first 60.
+  - `cards/month-compare-card`: this month against the last
+    (`compareMonths`), kept neutral in colour.
+  - `cards/home-list-card`: the open list and its cheapest single store
+    (`useShopPlanQuery`, the 1-store plan). It uses the phone's position
+    only if location was allowed before (`getPositionIfAllowed`, never
+    asks), else the saved town, else it offers Where to buy.
+  - `cards/personal-inflation-card`: once receipts span 3 calendar months
+    (`monthsOfReceipts`). It compares the latest week of
+    `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
+    showing only the periods the series reaches; nothing shows while no
+    line matched.
+  - Today's promotions after these.
+
+  New or signed out, Home shows the scan invitation, the promotions, the
+  list card and Brands/Chains. The sums are in
+  `utils/helpers/home.helpers.ts` (unit-tested).
+- **A chain page's products** come from `/landing/products?chain=<slug>`,
+  so each row's price is that chain's own; its stores open on demand,
+  narrowed by town chips.
+- **Shopping list** (`context/shopping-list`, apps/web's context). Signed
+  out: on the phone, the site's line shape (`{id, qty, checked, name,
+  nameEn, imageUrl, addedAt}`) under `smetka.list.v1`, at most 60 lines
+  (the oldest go), qty 1-99. Signed in: the account's lists
+  (`/shopping-lists`); the first sign-in moves the phone's list into a new
+  list (or starts one from My products when there's none), edits show at
+  once and are written whole 600 ms after the last one and when the app
+  goes to the background; the open list is `smetka.list.current`. The List
+  tab's Lists button opens `modals/shopping-lists-modal` (open, rename,
+  delete with two taps, new empty or from My products). A list is created
+  with a fixed per-language name (`SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE`),
+  never a translated message: a key that isn't loaded yet would be saved as
+  its path. Default names show in the app's language (`localizeListName`).
+  Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
+- **Follow** (`buttons/follow-button`, product page): the site's heart;
+  signed out it opens sign-in. `api/queries/watchlist` ports the site's
+  optimistic follow and bell mutations (`['watchlist', 'ids' | 'quiet' |
+  'products']`). My products (`/followed`) lists them with
+  `buttons/notify-bell-button` passed to each row through `ProductList`'s
+  `renderActions`.
 - **Where to buy** (`shop-plan`): unbought lines only. Location is asked
   only when the user taps "Use my location" (`expo-location`, foreground
   only, `utils/services/location.services.ts`): a last known position under
   10 min old, else a fix with a 15 s timeout; denied, failed, timed out or
   outside North Macedonia falls back to the town list (`GET /shop/towns`,
-  the last pick first, `smetka.shop.town`). Coordinates are rounded to
+  the last pick first, `smetka.shop.town`, also set in Me > Town). Coordinates are rounded to
   3 decimals before they're sent.
 - **Data names** (products, brands, categories) go through
   `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through
@@ -171,6 +227,31 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **Preferences** (theme, language, the signed-out shopping list, the last town) go
   through `utils/services/storage.services.ts` (AsyncStorage, never throws);
   keys in `utils/constants/storage.constants.ts`. Secrets never go there.
+
+## Push notifications
+
+`context/push` (the choice is in `smetka.push`; none means never asked)
+and `utils/services/push.services.ts` (`expo-notifications`, a native
+module that needs a new development build).
+
+When the app asks for permission:
+- the first follow (`FollowButton`) or turning a bell on
+  (`NotifyBellButton`): `askOnce()`, which asks once;
+- Me > Settings > Notifications (`layouts/notification-settings`, signed
+  in): On asks too.
+
+It never asks at launch. While notifications are on and someone is signed
+in, the token and the app's language go to `POST /push/token` on launch,
+on sign-in and on a language change. Sign-out clears the token on the
+server first; the phone keeps its choice. A tap opens the notification's
+`data.url`. Android uses the `default` channel.
+
+**Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
+in `app.json`, from `eas init`) and Firebase (`google-services.json`,
+`android.googleServicesFile`, plus the FCM key uploaded to EAS). Without
+them `getToken` returns `unavailable` and Me says this version can't
+receive notifications. What the server sends is in
+`services/api/CLAUDE.md`, Push.
 
 ## Languages
 
@@ -197,13 +278,23 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 ## Receipt capture
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives code scan → photo → OCR → review → upload → result. The app
-does no receipt parsing: it sends the QR bytes (base64) and the OCR lines
-to `POST /receipts`, and the server parses, checks the total and sets
-`parseStatus` (see `services/api/CLAUDE.md`, Receipts). Only `ok` is shown
-as saved. `total_mismatch`/`manual` ask for a retake that keeps the scanned
-QR, and the server replaces the earlier upload of the same receipt. The
-photo itself never leaves the phone.
+unit-tested) drives code scan → photo → OCR → review → upload → matching →
+result, apps/web's scan modal step for step. The app does no receipt
+parsing: it sends the QR bytes (base64) and the OCR lines to `POST
+/receipts` with `draft: true`, and the server parses, checks the total and
+sets `parseStatus` (see `services/api/CLAUDE.md`, Receipts). The hook then
+resolves the draft's lines one at a time (`indicators/matching-progress`:
+"3 / 10" and the printed line) and puts the result in the receipt's query
+cache. The result step shows the lines (an unmatched one can be matched
+by hand), matched products ticked with a heart; Save keeps the receipt and
+follows the ticked ones, then opens My products (or the receipt when none
+was ticked). A `total_mismatch` receipt can still be saved (it stays out of
+spending) or retaken: the retake keeps the scanned QR, and the server
+replaces the earlier upload. **Leaving without Save deletes the draft**
+(close, start over, retake, or the screen going away); a receipt saved
+before comes back `saved` and is never deleted. `runRef` stops a late
+upload or matching loop of a scan the user already left. The photo itself
+never leaves the phone. The receipt page has Remove (two taps).
 
 While the receipt is read, `indicators/receipt-reading-loader` shows the
 brand mark with a scan band sweeping down it (Reanimated + `react-native-svg`,

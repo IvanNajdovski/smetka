@@ -10,6 +10,7 @@ import { Cron } from '@nestjs/schedule';
 import { and, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { PushSenderService } from '../push/push-sender.service.js';
 import { goldRuns, ingestRunChains, ingestRuns, silverRuns } from '../database/schema.js';
 
 type TRunKind = 'ingest' | 'gold';
@@ -119,6 +120,7 @@ export class IngestSchedulerService implements OnModuleInit {
   constructor(
     private readonly config: ConfigService,
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
+    private readonly pushSender: PushSenderService,
   ) {
     this.enabled = this.config.get<string>('INGEST_SCHEDULER_ENABLED') === 'true';
     this.rsEnabled = this.config.get<string>('INGEST_RS_ENABLED') === 'true';
@@ -288,6 +290,9 @@ export class IngestSchedulerService implements OnModuleInit {
       await this.runPlainScript('chain_stats.py', ['--day', day], 'prices_refresh.log');
       await this.runPlainScript('fetch_flyers.py', [], 'prices_refresh.log');
       this.pricesDay = day;
+      // the day's push notifications, once today's prices are in (one per
+      // user a day: a later refresh finds the day already claimed)
+      void this.pushSender.sendDaily(day).catch((error: unknown) => this.logger.error(`push failed: ${String(error)}`));
     } finally {
       this.pricesRunning = false;
     }

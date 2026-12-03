@@ -1,17 +1,44 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useCostOverTimeQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
+import { HomeListCard } from '@/components/cards/home-list-card/home-list-card.component';
+import { MonthCompareCard } from '@/components/cards/month-compare-card/month-compare-card.component';
+import { PersonalInflationCard } from '@/components/cards/personal-inflation-card/personal-inflation-card.component';
+import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-deals-carousel.component';
+import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import {
+  compareMonths,
+  INFLATION_MIN_MONTHS,
+  monthsOfReceipts,
+  personalInflation,
+} from '@/utils/helpers/home.helpers';
 
-// The shell's Home: an invitation to scan. Step 5 of
-// docs/tasks/mobile-app.md turns it into the personal Home (deals on my
-// products, this month's spending, my list).
+// Home adapts to the user (docs/tasks/mobile-app.md, Navigation > Home).
+// Signed in with receipts: deals on my products, this month's spending vs
+// last month, my shopping list with its cheapest store, and personal
+// inflation once receipts span about 3 months; today's promotions below.
+// New or signed out: an invitation to scan, the promotions and the ways to
+// browse, plus the list when it has products.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const t = useTranslations();
+  const spendingQuery = useSpendingQuery(isAuthenticated);
+
+  const months = useMemo(() => spendingQuery.data?.months ?? [], [spendingQuery.data]);
+  const hasReceipts = isAuthenticated && months.length > 0;
+  const showsInflation = hasReceipts && monthsOfReceipts(months, new Date()) >= INFLATION_MIN_MONTHS;
+  const costQuery = useCostOverTimeQuery(showsInflation);
+  const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
+
+  if (isAuthenticated && spendingQuery.isLoading) return <ScreenLoader />;
 
   return (
     <ScreenShell edges={['top']}>
@@ -21,23 +48,34 @@ const HomeScreen = () => {
           <Text className="text-base text-slate">{t('Home.greeting')}</Text>
         </View>
 
-        <View className="gap-4 rounded-card border border-line p-5">
-          <View className="gap-2">
-            <Text className="text-xl font-semibold text-foreground">{t('Home.scanTitle')}</Text>
-            <Text className="text-base text-slate">{t('Home.scanText')}</Text>
-          </View>
-          <ActionButton
-            label={isAuthenticated ? t('Home.scanAction') : t('Home.signInAction')}
-            onPress={() => router.push(isAuthenticated ? '/capture' : '/login')}
-          />
-        </View>
-
-        {isAuthenticated ? (
-          <View className="gap-3">
-            <ActionButton label={t('Home.receiptsAction')} variant="secondary" onPress={() => router.push('/receipts')} />
-            <ActionButton label={t('Home.spendingAction')} variant="secondary" onPress={() => router.push('/spending')} />
-          </View>
-        ) : null}
+        {hasReceipts ? (
+          <>
+            <MyDealsCarousel />
+            <MonthCompareCard comparison={compareMonths(months, new Date())} />
+            <HomeListCard />
+            {showsInflation && inflation.length > 0 ? <PersonalInflationCard points={inflation} /> : null}
+            <DealsCarousel />
+          </>
+        ) : (
+          <>
+            <View className="gap-4 rounded-card border border-line p-5">
+              <View className="gap-2">
+                <Text className="text-xl font-semibold text-foreground">{t('Home.scanTitle')}</Text>
+                <Text className="text-base text-slate">{t('Home.scanText')}</Text>
+              </View>
+              <ActionButton
+                label={isAuthenticated ? t('Home.scanAction') : t('Home.signInAction')}
+                onPress={() => router.push(isAuthenticated ? '/capture' : '/login')}
+              />
+            </View>
+            <DealsCarousel />
+            <HomeListCard />
+            <View className="gap-3">
+              <BrowseLinkButton title={t('Browse.brands')} text={t('Browse.brandsText')} onPress={() => router.push('/brands')} />
+              <BrowseLinkButton title={t('Browse.chains')} text={t('Browse.chainsText')} onPress={() => router.push('/chains')} />
+            </View>
+          </>
+        )}
       </ScrollView>
     </ScreenShell>
   );

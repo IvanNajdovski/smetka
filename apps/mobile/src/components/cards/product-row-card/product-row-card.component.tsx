@@ -14,7 +14,7 @@ import type { IProductRowCardProps } from './product-row-card.types';
 // One product in a list (ui-components.md, "Product rows"): the photo opens
 // full size, the name opens the product page, Add to list is its own
 // button. The price is the cheapest chain's.
-export const ProductRowCard = ({ product }: IProductRowCardProps) => {
+export const ProductRowCard = ({ product, actions }: IProductRowCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('ProductRow');
 
@@ -54,7 +54,12 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
           ) : null}
         </View>
       </View>
-      <ListButton product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }} />
+      <View className="gap-2">
+        <ListButton
+          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
+        />
+        {actions}
+      </View>
     </View>
   );
 };

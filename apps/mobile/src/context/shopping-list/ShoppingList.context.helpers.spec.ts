@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
-import { addItem, parseStoredItems, removeItem, setItemQty, toggleItemChecked } from './ShoppingList.context.helpers';
+import {
+  addItem,
+  localizeListName,
+  parseStoredItems,
+  removeItem,
+  setItemQty,
+  toggleItemChecked,
+} from './ShoppingList.context.helpers';
 
 const milk = { id: 'a', name: 'Млеко' };
 
@@ -35,5 +42,16 @@ describe('shopping list edits', () => {
   it('keeps only well-formed stored lines', () => {
     expect(parseStoredItems(null)).toEqual([]);
     expect(parseStoredItems([{ id: 'a', name: 'x', qty: 1 }, { id: 3 }, 'junk'])).toHaveLength(1);
+  });
+});
+
+describe('localizeListName', () => {
+  const show = (name: string) => localizeListName(name, 'Shopping list', (n) => `Shopping list ${n}`);
+
+  it('shows default names in the app language and typed names as they are', () => {
+    expect(show('Листа за купување')).toBe('Shopping list');
+    expect(show('Lista e blerjeve 3')).toBe('Shopping list 3');
+    expect(show('Викенд')).toBe('Викенд');
+    expect(show('Листа за купување за викенд')).toBe('Листа за купување за викенд');
   });
 });

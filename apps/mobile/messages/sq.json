@@ -19,8 +19,21 @@
     "scanText": "Сметка lexon faturën tuaj fiskale dhe tregon sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte.",
     "scanAction": "Skano një faturë",
     "signInAction": "Hyni për të skanuar fatura",
-    "receiptsAction": "Faturat e mia",
-    "spendingAction": "Shpenzimet e mia"
+    "dealsTitle": "Aksionet e sotme",
+    "seeAll": "Shih të gjitha",
+    "myDealsTitle": "Oferta për produktet e mia",
+    "myProducts": "Produktet e mia",
+    "monthTitle": "Shpenzuar në {month}",
+    "monthReceipts": "{count, plural, one {# faturë} other {# fatura}}",
+    "vsLastMonthMore": "{pct}% më shumë se muajin e kaluar ({amount})",
+    "vsLastMonthLess": "{pct}% më pak se muajin e kaluar ({amount})",
+    "vsLastMonthSame": "njësoj si muajin e kaluar ({amount})",
+    "cheapestNearby": "Dyqani më i lirë për të afër jush, {km} km",
+    "cheapestInTown": "Dyqani më i lirë për të në {town}",
+    "missingCount": "{count, plural, one {# produkt mungon} other {# produkte mungojnë}}",
+    "inflationTitle": "Inflacioni im",
+    "inflationText": "Shporta juaj nga faturat, të njëjtat produkte në të njëjtat zinxhirë, me çmimet e sotme kundrejt atëherë.",
+    "inflationPeriod": "kundrejt {months} muajve më parë"
   },
   "List": {
     "title": "Lista e blerjeve",
@@ -37,7 +50,25 @@
     "notToday": "Nuk shitet sot",
     "cheapestToday": "nga {price}",
     "count": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "savedOnPhone": "E ruajtur në këtë telefon."
+    "savedOnPhone": "E ruajtur në këtë telefon.",
+    "defaultListName": "Lista e blerjeve",
+    "newListName": "Lista e blerjeve {number}",
+    "savedToAccount": "E ruajtur në llogarinë tuaj.",
+    "lists": "Listat",
+    "loadError": "Listat nuk u ngarkuan.",
+    "retry": "Provo sërish",
+    "newList": "Listë e re",
+    "newListLabel": "Emri i listës së re",
+    "fromFavourites": "Fillo nga produktet e mia",
+    "create": "Krijo",
+    "creating": "Po krijohet…",
+    "rename": "Riemërto",
+    "renameLabel": "Emri i listës",
+    "save": "Ruaj",
+    "deleteList": "Fshi listën",
+    "deleteConfirm": "Prekni sërish për ta fshirë",
+    "listCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "open": "Hap"
   },
   "Me": {
     "title": "Profili",
@@ -54,7 +85,18 @@
     "themeSystem": "Sistemi",
     "themeLight": "E çelët",
     "themeDark": "E errët",
-    "signOut": "Dil"
+    "signOut": "Dil",
+    "followed": "Produktet e mia",
+    "town": "Qyteti",
+    "townNone": "I pacaktuar",
+    "townHint": "Përdoret për „Ku të blej“ kur vendndodhja është e fikur.",
+    "notifications": "Njoftimet",
+    "notificationsOn": "Aktive",
+    "notificationsOff": "Joaktive",
+    "notificationsHint": "Më së shumti një në ditë: produktet tuaja që u lirësuan ose janë në ofertë, dhe produkte nga lista në ofertë aty ku blini.",
+    "notificationsBlocked": "Njoftimet janë të çaktivizuara në cilësimet e telefonit. Hap cilësimet",
+    "notificationsUnavailable": "Ky version i aplikacionit ende nuk mund të marrë njoftime.",
+    "notificationsDenied": "Njoftimet nuk u lejuan."
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
@@ -104,7 +146,10 @@
     "suggestionsEmpty": "Asnjë produkt nuk fillon me këtë emër. Mund të jetë i ri në këtë dyqan.",
     "suggestionsError": "Produktet nuk u ngarkuan. Provoni më vonë.",
     "suggestionsSaveError": "Zgjedhja nuk u ruajt. Provoni sërish.",
-    "samePrice": "I njëjti çmim"
+    "samePrice": "I njëjti çmim",
+    "remove": "Hiq",
+    "removeConfirm": "Të hiqet fatura?",
+    "deleteFailed": "Fatura nuk u fshi. Provoni përsëri."
   },
   "Spending": {
     "title": "Shpenzimet",
@@ -136,19 +181,20 @@
     "send": "Dërgo faturën",
     "sending": "Duke dërguar…",
     "retake": "Bëj foto sërish",
-    "saved": "U ruajt",
-    "addsUp": "Artikujt përputhen me totalin e shtypur.",
-    "viewReceipt": "Shiko faturën",
-    "scanAnother": "Skano një tjetër",
-    "notSaved": "Ende e paruajtur",
-    "mismatch": "Artikujt që lexuam nuk përputhen me totalin e shtypur në faturë, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish me gjithë listën e artikujve në kuadër.",
     "manual": "Në foto nuk gjetëm totalin as artikuj, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish, rrafsh dhe në dritë të mirë.",
     "errors": {
       "noText": "Nuk lexuam asnjë tekst. Mbajeni telefonin rrafsh mbi faturë, në dritë të mirë, dhe provoni sërish.",
       "ocrFailed": "Leximi i fotos dështoi. Bëni foto sërish.",
       "uploadFailed": "Fatura nuk u dërgua. Kontrolloni lidhjen dhe provoni sërish.",
       "qrRejected": "Ky kod nuk lexohet si faturë fiskale. Skanojeni sërish, nga afër."
-    }
+    },
+    "matching": "Po lidhim produktet…",
+    "save": "Ruaj",
+    "saving": "Po ruhet…",
+    "saveFollow": "Ruaj · {count} te Produktet e mia",
+    "savedBefore": "E keni ruajtur këtë faturë më parë; Ruaj vetëm përditëson Produktet e mia.",
+    "scanMismatch": "Rreshtat nuk përputhen me totalin e faturës. Mund ta ruani gjithsesi, por nuk do të llogaritet në shpenzimet tuaja; një skanim i ri me foto më të qartë e zëvendëson.",
+    "saveFailed": "Fatura nuk u ruajt. Shtypni Ruaj përsëri."
   },
   "Diet": {
     "label": "Të dhëna dietike",
@@ -282,5 +328,82 @@
     "away": "{km} km larg",
     "emptyList": "Shtoni fillimisht produkte në listë.",
     "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
+  },
+  "Deals": {
+    "all": "Të gjitha",
+    "filterLabel": "Filtro aksionet sipas repartit",
+    "tabs": {
+      "promotions": "Aksione",
+      "all": "Të gjitha produktet"
+    },
+    "empty": {
+      "promotions": "Sot nuk ka aksione këtu.",
+      "all": "Sot nuk ka asgjë për të krahasuar këtu."
+    },
+    "noMatch": "Asgjë nuk përputhet me “{q}”.",
+    "count": "{count, plural, one {{count} aksion} other {{count} aksione}}",
+    "loadError": "Aksionet nuk u ngarkuan."
+  },
+  "ChainDirectory": {
+    "title": "Marketet",
+    "unavailable": "Marketet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noStores": "Të njëjtat çmime në gjithë vendin",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "promos": "{count, plural, one {{count} në aksion} other {{count} në aksion}}"
+  },
+  "BrandDirectory": {
+    "title": "Brendet",
+    "searchLabel": "Gjeni një brend",
+    "count": "{count, plural, one {{count} brend} other {{count} brende}}",
+    "unavailable": "Brendet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë brend për “{q}”.",
+    "empty": "Ende nuk ka brende."
+  },
+  "BrandPage": {
+    "ownBrand": "Markë e vetë {chain}",
+    "productCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "all": "Të gjitha",
+    "empty": "Sot nuk ka çmime për produktet e {brand}.",
+    "similar": "Marka të ngjashme",
+    "statProducts": "Produkte",
+    "statChains": "Markete",
+    "unavailable": "Kjo markë nuk është e disponueshme."
+  },
+  "ChainPage": {
+    "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "storesInTowns": "{count, plural, one {{count} dyqan} other {{count} dyqane}} në {towns, plural, one {{towns} qytet} other {{towns} qytete}}",
+    "storesTitle": "Dyqanet",
+    "all": "Të gjitha",
+    "everything": "Gjithçka te {chain}",
+    "approximate": "Vendndodhje e përafërt",
+    "unavailable": "Ky market nuk është i disponueshëm tani.",
+    "showStores": "Shfaq dyqanet",
+    "hideStores": "Fshih dyqanet"
+  },
+  "Browse": {
+    "title": "Shfleto",
+    "deals": "Aksione",
+    "dealsText": "Aksionet e sotme në të gjitha marketet",
+    "brands": "Brendet",
+    "brandsText": "Të gjitha brendet, së pari ato me më shumë produkte",
+    "chains": "Marketet",
+    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre"
+  },
+  "Follow": {
+    "follow": "Ndiq",
+    "following": "Po e ndiqni",
+    "notifyOn": "Njoftimet janë ndezur për {name}",
+    "notifyOff": "Njoftimet janë fikur për {name}"
+  },
+  "Followed": {
+    "title": "Produktet e mia",
+    "empty": "Ndiqni produkte nga faqja e tyre për t’i parë çmimet këtu.",
+    "loadError": "Produktet tuaja nuk u ngarkuan."
+  },
+  "Town": {
+    "title": "Qyteti",
+    "loadError": "Qytetet nuk u ngarkuan.",
+    "none": "Ende pa qytete për të zgjedhur.",
+    "clear": "Pa qytet"
   }
 }

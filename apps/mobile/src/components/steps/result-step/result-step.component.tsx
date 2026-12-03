@@ -1,53 +1,105 @@
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
-import { Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-line-card.component';
+import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDenars } from '@/utils/helpers/format.helpers';
+import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
 
 import type { IResultStepProps } from './result-step.types';
 
-
-// Only `ok` is presented as saved. total_mismatch/manual receipts are stored
-// server-side but left out of spending, and a retake replaces them — so the
-// UI asks for the retake instead of showing numbers as if they were real.
-export const ResultStep = ({ receipt, onViewReceipt, onScanAnother, onRetake, onClose }: IResultStepProps) => {
+// The scanned receipt before Save (apps/web's scan modal): its place, total
+// and lines; an unmatched line can be matched by hand, matched products
+// start ticked and Save follows the ticked ones. A receipt whose lines
+// don't add up can still be saved, but stays out of spending; a sharper
+// retake replaces it.
+export const ResultStep = ({ receipt, isSaving, hasSaveError, onSave, onSaved, onRetake }: IResultStepProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Capture');
-  const tCommon = useTranslations('Common');
+  const tReceipts = useTranslations('Receipts');
+  const receiptQuery = useReceiptQuery(receipt.id);
 
-  if (receipt.parseStatus === ReceiptParseStatusEnum.Ok) {
+  const [unticked, setUnticked] = useState<string[]>([]);
+
+  const detail = receiptQuery.data;
+  const tickedIds = useMemo(
+    () =>
+      [...new Set((detail?.lines ?? []).map((line) => line.goldProductId).filter((id): id is string => Boolean(id)))].filter(
+        (id) => !unticked.includes(id),
+      ),
+    [detail, unticked],
+  );
+  const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
+
+  const toggle = (id: string) =>
+    setUnticked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+
+  const handleSave = async () => {
+    if (await onSave(tickedIds)) onSaved(tickedIds.length > 0);
+  };
+
+  if (receiptQuery.isLoading) return <ScreenLoader />;
+
+  if (!detail) {
     return (
-      <View className="flex-1 justify-center gap-6 px-5 pb-4">
-        <View className="items-center gap-2">
-          <Text className="text-sm font-medium uppercase tracking-wide text-teal">{t('saved')}</Text>
-          <Text className="text-4xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
-          <Text className="text-center text-base text-slate">{t('addsUp')}</Text>
-        </View>
-        <View className="gap-3">
-          <ActionButton label={t('viewReceipt')} onPress={onViewReceipt} />
-          <ActionButton label={t('scanAnother')} variant="secondary" onPress={onScanAnother} />
-        </View>
+      <View className="gap-3 px-5 py-6">
+        <FormBanner tone="error">{tReceipts('detailLoadError')}</FormBanner>
+        <ActionButton label={t('retake')} variant="secondary" onPress={onRetake} />
       </View>
     );
   }
 
-  const message =
-    receipt.parseStatus === ReceiptParseStatusEnum.TotalMismatch
-      ? t('mismatch')
-      : t('manual');
-
   return (
-    <View className="flex-1 justify-center gap-6 px-5 pb-4">
-      <View className="gap-3">
-        <Text className="text-2xl font-semibold text-foreground">{t('notSaved')}</Text>
-        <FormBanner tone="warning">{message}</FormBanner>
-      </View>
-      <View className="gap-3">
-        <ActionButton label={t('retake')} onPress={onRetake} />
-        <ActionButton label={tCommon('close')} variant="secondary" onPress={onClose} />
+    <View className="flex-1">
+      <FlatList
+        data={detail.lines}
+        keyExtractor={(line) => line.id}
+        contentContainerClassName="px-5 pb-6"
+        ListHeaderComponent={
+          <View className="gap-3 pb-2">
+            <View className="gap-1">
+              <Text className="text-lg font-medium text-foreground">
+                {[detail.chainName, detail.storeName].filter(Boolean).join(' · ') || tReceipts('unknownStore')}
+              </Text>
+              <Text className="text-sm text-slate">
+                {formatDate(detail.purchasedAt)} · {tReceipts('receiptNumber', { number: detail.receiptNumber })}
+              </Text>
+            </View>
+            <Text className="text-3xl font-semibold text-foreground">{formatDenars(detail.total, locale)}</Text>
+            {receipt.saved ? (
+              <FormBanner tone="success">{t('savedBefore')}</FormBanner>
+            ) : !isOk ? (
+              <FormBanner tone="warning">
+                {receipt.parseStatus === ReceiptParseStatusEnum.TotalMismatch ? t('scanMismatch') : t('manual')}
+              </FormBanner>
+            ) : null}
+          </View>
+        }
+        renderItem={({ item }) => (
+          <ReceiptLineCard
+            line={item}
+            receiptId={detail.id}
+            canMatch={Boolean(detail.storeId)}
+            isSelected={item.goldProductId ? !unticked.includes(item.goldProductId) : undefined}
+            onToggleSelected={item.goldProductId ? () => toggle(item.goldProductId as string) : undefined}
+          />
+        )}
+        ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">{tReceipts('noItems')}</Text>}
+      />
+      <View className="gap-3 border-t border-line px-5 pt-3">
+        {hasSaveError ? <FormBanner tone="error">{t('saveFailed')}</FormBanner> : null}
+        <ActionButton
+          label={tickedIds.length > 0 ? t('saveFollow', { count: tickedIds.length }) : t('save')}
+          loading={isSaving}
+          loadingLabel={t('saving')}
+          onPress={() => void handleSave()}
+        />
+        {!isOk ? <ActionButton label={t('retake')} variant="secondary" onPress={onRetake} /> : null}
       </View>
     </View>
   );

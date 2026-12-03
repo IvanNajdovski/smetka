@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { MatchingProgress } from '@/components/indicators/matching-progress/matching-progress.component';
 import { ReceiptReadingLoader } from '@/components/indicators/receipt-reading-loader/receipt-reading-loader.component';
 import { PhotoStep } from '@/components/steps/photo-step/photo-step.component';
 import { QrScanStep } from '@/components/steps/qr-scan-step/qr-scan-step.component';
@@ -14,7 +15,8 @@ import { CaptureStepEnum } from '@/hooks/use-capture-flow/use-capture-flow.types
 const CaptureScreen = () => {
   const t = useTranslations('Capture');
   const tCommon = useTranslations('Common');
-  const { state, onQrScanned, onPhotoTaken, onUpload, onRetakePhoto, onRestart } = useCaptureFlow();
+  const { state, isSaving, saveError, onQrScanned, onPhotoTaken, onUpload, onSave, onRetakePhoto, onRestart } =
+    useCaptureFlow();
 
   const handleClose = () => router.back();
 
@@ -37,14 +39,23 @@ const CaptureScreen = () => {
             onRetake={onRetakePhoto}
           />
         );
+      case CaptureStepEnum.Matching:
+        return (
+          <MatchingProgress label={t('matching')} done={state.done} total={state.total} current={state.current} />
+        );
       case CaptureStepEnum.Result:
         return (
           <ResultStep
             receipt={state.receipt}
-            onViewReceipt={() => router.replace({ pathname: '/receipts/[id]', params: { id: state.receipt.id } })}
-            onScanAnother={onRestart}
+            isSaving={isSaving}
+            hasSaveError={Boolean(saveError)}
+            onSave={onSave}
+            onSaved={(hasFollowed) =>
+              hasFollowed
+                ? router.replace('/followed')
+                : router.replace({ pathname: '/receipts/[id]', params: { id: state.receipt.id } })
+            }
             onRetake={onRetakePhoto}
-            onClose={handleClose}
           />
         );
     }
@@ -56,7 +67,7 @@ const CaptureScreen = () => {
         <Pressable accessibilityRole="button" onPress={handleClose}>
           <Text className="text-base text-teal">{tCommon('close')}</Text>
         </Pressable>
-        {state.step !== CaptureStepEnum.ScanQr && state.step !== CaptureStepEnum.Result ? (
+        {state.step !== CaptureStepEnum.ScanQr ? (
           <Pressable accessibilityRole="button" onPress={onRestart}>
             <Text className="text-base text-slate">{t('startOver')}</Text>
           </Pressable>
