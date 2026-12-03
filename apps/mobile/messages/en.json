@@ -20,7 +20,9 @@
     "scanAction": "Scan a receipt",
     "signInAction": "Sign in to scan receipts",
     "receiptsAction": "My receipts",
-    "spendingAction": "My spending"
+    "spendingAction": "My spending",
+    "dealsTitle": "Today's promotions",
+    "seeAll": "See all"
   },
   "List": {
     "title": "Shopping list",
@@ -282,5 +284,65 @@
     "away": "{km} km away",
     "emptyList": "Add products to your list first.",
     "noStores": "No stores with these products here. Change the place and try again."
+  },
+  "Deals": {
+    "all": "All",
+    "filterLabel": "Filter deals by department",
+    "tabs": {
+      "promotions": "Promotions",
+      "all": "All products"
+    },
+    "empty": {
+      "promotions": "No promotions here today.",
+      "all": "Nothing to compare here today."
+    },
+    "noMatch": "Nothing matches “{q}”.",
+    "count": "{count, plural, one {{count} promotion} other {{count} promotions}}",
+    "loadError": "Couldn't load the promotions."
+  },
+  "ChainDirectory": {
+    "title": "Chains",
+    "unavailable": "The chains could not be loaded. Try again in a moment.",
+    "noStores": "Priced nationally",
+    "products": "{count, plural, one {{count} product} other {{count} products}}",
+    "promos": "{count, plural, one {{count} on promotion} other {{count} on promotion}}"
+  },
+  "BrandDirectory": {
+    "title": "Brands",
+    "searchLabel": "Find a brand",
+    "count": "{count, plural, one {{count} brand} other {{count} brands}}",
+    "unavailable": "The brands could not be loaded. Try again in a moment.",
+    "noMatch": "No brand matches “{q}”.",
+    "empty": "No brands yet."
+  },
+  "BrandPage": {
+    "ownBrand": "{chain}'s own brand",
+    "productCount": "{count, plural, one {{count} product} other {{count} products}}",
+    "all": "All",
+    "empty": "No {brand} products are priced today.",
+    "similar": "Similar brands",
+    "statProducts": "Products",
+    "statChains": "Chains",
+    "unavailable": "This brand isn't available."
+  },
+  "ChainPage": {
+    "stores": "{count, plural, one {{count} store} other {{count} stores}}",
+    "storesInTowns": "{count, plural, one {{count} store} other {{count} stores}} in {towns, plural, one {{towns} town} other {{towns} towns}}",
+    "storesTitle": "Stores",
+    "all": "All",
+    "everything": "Everything at {chain}",
+    "approximate": "Approximate location",
+    "unavailable": "This chain isn't available right now.",
+    "showStores": "Show stores",
+    "hideStores": "Hide stores"
+  },
+  "Browse": {
+    "title": "Browse",
+    "deals": "Promotions",
+    "dealsText": "Today's promotions at every chain",
+    "brands": "Brands",
+    "brandsText": "Every brand, most products first",
+    "chains": "Chains",
+    "chainsText": "Markets and pharmacies, their stores and prices"
   }
 }

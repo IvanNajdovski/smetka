@@ -17,7 +17,8 @@ auth), `apps/admin` (the admin tools), `packages/ui` (atoms both web apps
 use: `base-input`, `form-field`, `form-banner`, `filter-chip`, `skeleton`,
 `app-logo`; imported from `@smetka/ui`, same folder layout; a piece moves
 there only once both apps need it) and `apps/mobile` (auth, receipt capture, receipts,
-spending, search, product page, shopping list — see "`apps/mobile`" below). Keep this file updated per the root
+spending, search, product page, shopping list, promotions, brands,
+chains — see "`apps/mobile`" below). Keep this file updated per the root
 `CLAUDE.md`'s clause if the convention changes.
 
 ## Component file organization
@@ -259,8 +260,10 @@ Product cards in grids (`cards/product-card`) stay whole-card links.
 `buttons/product-photo-button` opens `modals/image-preview-modal` (a
 React Native `Modal`, with "Open the product page"), the name is a
 `Pressable` that pushes `/products/[id]`, and `buttons/list-button` (+ / ✓)
-is its own target. Rows: `cards/product-row-card` (search),
-`cards/list-line-card` (shopping list).
+is its own target. Rows: `cards/product-row-card` (search, promotions, a
+brand's or a chain's products, all through `lists/product-list`, which
+pages), `cards/list-line-card` (shopping list). Home's promotion tiles
+(`cards/deal-tile-card`) are whole-tile links, like the site's cards.
 
 ## `apps/mobile`
 
@@ -285,5 +288,9 @@ use the `@/` alias, same as `apps/web`.
 `components/modals/` holds full-screen React Native `Modal`s
 (`image-preview-modal`); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
-larger sections (`shop-place-picker`, `shop-plan-result` for "Where to buy").
+larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
+`shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one
+picked (`bg-foreground`/`text-background`); `buttons/browse-link-button` a
+row that opens a browse screen; `indicators/brand-logo` the square brand
+logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.

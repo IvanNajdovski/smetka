@@ -94,6 +94,8 @@ src/
     (tabs)/            Home (index) · Search · List · Me, custom tab bar
     products/[id].tsx  the product page, native header, open to all
     shop-plan.tsx      "Where to buy" for the shopping list, native header
+    deals.tsx          today's promotions, department chips
+    brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
@@ -142,8 +144,18 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),
   `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
+  `['products', 'page', filter]` is every paged product list (search `q`,
+  a brand's `brandId`/`categoryId`, a chain's `chain` slug); `['deals']`,
+  `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
+  `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
+  directory stay fresh for an hour (prices change once a day).
 - **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
-  same as the site. Rows follow ui-components.md's "Product rows".
+  same as the site. Rows follow ui-components.md's "Product rows". With
+  nothing typed it shows Browse: Promotions (`/deals`), Brands, Chains.
+  Home shows the first 12 promotions (`carousels/deals-carousel`).
+- **A chain page's products** come from `/landing/products?chain=<slug>`,
+  so each row's price is that chain's own; its stores open on demand,
+  narrowed by town chips.
 - **Shopping list without an account** (`context/shopping-list`): the
   site's line shape (`{id, qty, checked, name, nameEn, imageUrl, addedAt}`),
   saved whole on every edit under `smetka.list.v1`, at most 60 lines (the

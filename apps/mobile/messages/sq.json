@@ -20,7 +20,9 @@
     "scanAction": "Skano një faturë",
     "signInAction": "Hyni për të skanuar fatura",
     "receiptsAction": "Faturat e mia",
-    "spendingAction": "Shpenzimet e mia"
+    "spendingAction": "Shpenzimet e mia",
+    "dealsTitle": "Aksionet e sotme",
+    "seeAll": "Shih të gjitha"
   },
   "List": {
     "title": "Lista e blerjeve",
@@ -282,5 +284,65 @@
     "away": "{km} km larg",
     "emptyList": "Shtoni fillimisht produkte në listë.",
     "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
+  },
+  "Deals": {
+    "all": "Të gjitha",
+    "filterLabel": "Filtro aksionet sipas repartit",
+    "tabs": {
+      "promotions": "Aksione",
+      "all": "Të gjitha produktet"
+    },
+    "empty": {
+      "promotions": "Sot nuk ka aksione këtu.",
+      "all": "Sot nuk ka asgjë për të krahasuar këtu."
+    },
+    "noMatch": "Asgjë nuk përputhet me “{q}”.",
+    "count": "{count, plural, one {{count} aksion} other {{count} aksione}}",
+    "loadError": "Aksionet nuk u ngarkuan."
+  },
+  "ChainDirectory": {
+    "title": "Marketet",
+    "unavailable": "Marketet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noStores": "Të njëjtat çmime në gjithë vendin",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "promos": "{count, plural, one {{count} në aksion} other {{count} në aksion}}"
+  },
+  "BrandDirectory": {
+    "title": "Brendet",
+    "searchLabel": "Gjeni një brend",
+    "count": "{count, plural, one {{count} brend} other {{count} brende}}",
+    "unavailable": "Brendet nuk u ngarkuan. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë brend për “{q}”.",
+    "empty": "Ende nuk ka brende."
+  },
+  "BrandPage": {
+    "ownBrand": "Markë e vetë {chain}",
+    "productCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "all": "Të gjitha",
+    "empty": "Sot nuk ka çmime për produktet e {brand}.",
+    "similar": "Marka të ngjashme",
+    "statProducts": "Produkte",
+    "statChains": "Markete",
+    "unavailable": "Kjo markë nuk është e disponueshme."
+  },
+  "ChainPage": {
+    "stores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "storesInTowns": "{count, plural, one {{count} dyqan} other {{count} dyqane}} në {towns, plural, one {{towns} qytet} other {{towns} qytete}}",
+    "storesTitle": "Dyqanet",
+    "all": "Të gjitha",
+    "everything": "Gjithçka te {chain}",
+    "approximate": "Vendndodhje e përafërt",
+    "unavailable": "Ky market nuk është i disponueshëm tani.",
+    "showStores": "Shfaq dyqanet",
+    "hideStores": "Fshih dyqanet"
+  },
+  "Browse": {
+    "title": "Shfleto",
+    "deals": "Aksione",
+    "dealsText": "Aksionet e sotme në të gjitha marketet",
+    "brands": "Brendet",
+    "brandsText": "Të gjitha brendet, së pari ato me më shumë produkte",
+    "chains": "Marketet",
+    "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre"
   }
 }

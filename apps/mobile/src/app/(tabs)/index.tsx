@@ -3,10 +3,11 @@ import { ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
-// The shell's Home: an invitation to scan. Step 5 of
+// The shell's Home: an invitation to scan and today's promotions. Step 5 of
 // docs/tasks/mobile-app.md turns it into the personal Home (deals on my
 // products, this month's spending, my list).
 const HomeScreen = () => {
@@ -31,6 +32,8 @@ const HomeScreen = () => {
             onPress={() => router.push(isAuthenticated ? '/capture' : '/login')}
           />
         </View>
+
+        <DealsCarousel />
 
         {isAuthenticated ? (
           <View className="gap-3">

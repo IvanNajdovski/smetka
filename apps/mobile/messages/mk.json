@@ -20,7 +20,9 @@
     "scanAction": "Скенирај сметка",
     "signInAction": "Најавете се за да скенирате сметки",
     "receiptsAction": "Мои сметки",
-    "spendingAction": "Мои трошоци"
+    "spendingAction": "Мои трошоци",
+    "dealsTitle": "Денешни акции",
+    "seeAll": "Види ги сите"
   },
   "List": {
     "title": "Листа за пазарување",
@@ -282,5 +284,65 @@
     "away": "на {km} км",
     "emptyList": "Прво додајте производи во листата.",
     "noStores": "Нема продавници со овие производи тука. Сменете го местото и обидете се повторно."
+  },
+  "Deals": {
+    "all": "Сите",
+    "filterLabel": "Филтрирај акции по оддел",
+    "tabs": {
+      "promotions": "Акции",
+      "all": "Сите производи"
+    },
+    "empty": {
+      "promotions": "Денес нема акции тука.",
+      "all": "Денес нема што да се спореди тука."
+    },
+    "noMatch": "Ништо не одговара на „{q}“.",
+    "count": "{count, plural, one {{count} акција} other {{count} акции}}",
+    "loadError": "Акциите не се вчитаа."
+  },
+  "ChainDirectory": {
+    "title": "Маркети",
+    "unavailable": "Маркетите не можеа да се вчитаат. Обидете се повторно за момент.",
+    "noStores": "Исти цени низ целата земја",
+    "products": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "promos": "{count, plural, one {{count} на акција} other {{count} на акција}}"
+  },
+  "BrandDirectory": {
+    "title": "Брендови",
+    "searchLabel": "Најдете бренд",
+    "count": "{count, plural, one {{count} бренд} other {{count} брендови}}",
+    "unavailable": "Брендовите не можеа да се вчитаат. Обидете се повторно за момент.",
+    "noMatch": "Нема бренд за „{q}“.",
+    "empty": "Сè уште нема брендови."
+  },
+  "BrandPage": {
+    "ownBrand": "Сопствен бренд на {chain}",
+    "productCount": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "all": "Сите",
+    "empty": "Денес нема цени за производи од {brand}.",
+    "similar": "Слични брендови",
+    "statProducts": "Производи",
+    "statChains": "Маркети",
+    "unavailable": "Овој бренд не е достапен."
+  },
+  "ChainPage": {
+    "stores": "{count, plural, one {{count} продавница} other {{count} продавници}}",
+    "storesInTowns": "{count, plural, one {{count} продавница} other {{count} продавници}} во {towns, plural, one {{towns} град} other {{towns} града}}",
+    "storesTitle": "Продавници",
+    "all": "Сите",
+    "everything": "Сè во {chain}",
+    "approximate": "Приближна локација",
+    "unavailable": "Овој маркет моментално не е достапен.",
+    "showStores": "Прикажи продавници",
+    "hideStores": "Скриј продавници"
+  },
+  "Browse": {
+    "title": "Прегледај",
+    "deals": "Акции",
+    "dealsText": "Денешните акции во сите маркети",
+    "brands": "Брендови",
+    "brandsText": "Сите брендови, прво оние со најмногу производи",
+    "chains": "Маркети",
+    "chainsText": "Маркети и аптеки, нивните продавници и цени"
   }
 }
