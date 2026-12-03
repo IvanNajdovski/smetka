@@ -286,7 +286,9 @@ colored by a theme token read with `useUnstableNativeVariable`);
 `components/inputs/segmented-control` is one choice out of a few. Imports
 use the `@/` alias, same as `apps/web`.
 `components/modals/` holds full-screen React Native `Modal`s
-(`image-preview-modal`); `components/carousels/image-gallery` is the
+(`image-preview-modal`, `shopping-lists-modal`, a page sheet);
+`buttons/confirm-button` is the two-tap text button for what can't be
+undone (no system dialogs); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
 larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
 `shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one

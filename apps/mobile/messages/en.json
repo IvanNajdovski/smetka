@@ -39,7 +39,25 @@
     "notToday": "Not sold today",
     "cheapestToday": "from {price}",
     "count": "{count, plural, one {{count} product} other {{count} products}}",
-    "savedOnPhone": "Saved on this phone."
+    "savedOnPhone": "Saved on this phone.",
+    "defaultListName": "Shopping list",
+    "newListName": "Shopping list {number}",
+    "savedToAccount": "Saved to your account.",
+    "lists": "Lists",
+    "loadError": "Couldn't load your lists.",
+    "retry": "Try again",
+    "newList": "New list",
+    "newListLabel": "Name of the new list",
+    "fromFavourites": "Start from my products",
+    "create": "Create",
+    "creating": "Creating…",
+    "rename": "Rename",
+    "renameLabel": "List name",
+    "save": "Save",
+    "deleteList": "Delete list",
+    "deleteConfirm": "Tap again to delete",
+    "listCount": "{count, plural, one {{count} product} other {{count} products}}",
+    "open": "Open"
   },
   "Me": {
     "title": "Me",
@@ -56,7 +74,11 @@
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "followed": "My products",
+    "town": "Town",
+    "townNone": "Not set",
+    "townHint": "Used for \"Where to buy\" when location is off."
   },
   "Auth": {
     "loginTitle": "Welcome back",
@@ -344,5 +366,22 @@
     "brandsText": "Every brand, most products first",
     "chains": "Chains",
     "chainsText": "Markets and pharmacies, their stores and prices"
+  },
+  "Follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "notifyOn": "Notifications on for {name}",
+    "notifyOff": "Notifications off for {name}"
+  },
+  "Followed": {
+    "title": "My products",
+    "empty": "Follow products from their page to see their prices here.",
+    "loadError": "Couldn't load your products."
+  },
+  "Town": {
+    "title": "Town",
+    "loadError": "Couldn't load the towns.",
+    "none": "No towns to choose from yet.",
+    "clear": "No town"
   }
 }

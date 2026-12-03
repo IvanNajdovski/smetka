@@ -96,6 +96,8 @@ src/
     shop-plan.tsx      "Where to buy" for the shopping list, native header
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
+    followed.tsx       My products (signed in): followed products, each with its bell
+    town.tsx           Me > Town, the "Where to buy" fallback
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
@@ -156,19 +158,32 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **A chain page's products** come from `/landing/products?chain=<slug>`,
   so each row's price is that chain's own; its stores open on demand,
   narrowed by town chips.
-- **Shopping list without an account** (`context/shopping-list`): the
-  site's line shape (`{id, qty, checked, name, nameEn, imageUrl, addedAt}`),
-  saved whole on every edit under `smetka.list.v1`, at most 60 lines (the
-  oldest go), qty 1-99; the pure edits are in
-  `ShoppingList.context.helpers.ts` (unit-tested). Syncing with the
-  account's lists (`/shopping-lists`) comes with step 4. "Clear all" takes
-  two taps (no system dialogs).
+- **Shopping list** (`context/shopping-list`, apps/web's context). Signed
+  out: on the phone, the site's line shape (`{id, qty, checked, name,
+  nameEn, imageUrl, addedAt}`) under `smetka.list.v1`, at most 60 lines
+  (the oldest go), qty 1-99. Signed in: the account's lists
+  (`/shopping-lists`); the first sign-in moves the phone's list into a new
+  list (or starts one from My products when there's none), edits show at
+  once and are written whole 600 ms after the last one and when the app
+  goes to the background; the open list is `smetka.list.current`. The List
+  tab's Lists button opens `modals/shopping-lists-modal` (open, rename,
+  delete with two taps, new empty or from My products). A list is created
+  with a fixed per-language name (`SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE`),
+  never a translated message: a key that isn't loaded yet would be saved as
+  its path. Default names show in the app's language (`localizeListName`).
+  Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
+- **Follow** (`buttons/follow-button`, product page): the site's heart;
+  signed out it opens sign-in. `api/queries/watchlist` ports the site's
+  optimistic follow and bell mutations (`['watchlist', 'ids' | 'quiet' |
+  'products']`). My products (`/followed`) lists them with
+  `buttons/notify-bell-button` passed to each row through `ProductList`'s
+  `renderActions`.
 - **Where to buy** (`shop-plan`): unbought lines only. Location is asked
   only when the user taps "Use my location" (`expo-location`, foreground
   only, `utils/services/location.services.ts`): a last known position under
   10 min old, else a fix with a 15 s timeout; denied, failed, timed out or
   outside North Macedonia falls back to the town list (`GET /shop/towns`,
-  the last pick first, `smetka.shop.town`). Coordinates are rounded to
+  the last pick first, `smetka.shop.town`, also set in Me > Town). Coordinates are rounded to
   3 decimals before they're sent.
 - **Data names** (products, brands, categories) go through
   `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through

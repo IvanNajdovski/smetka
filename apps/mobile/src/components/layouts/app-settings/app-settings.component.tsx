@@ -1,4 +1,6 @@
-import { Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { SegmentedControl } from '@/components/inputs/segmented-control/segmented-control.component';
@@ -6,15 +8,19 @@ import { APP_LOCALES } from '@/context/locale/Locale.context.constants';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
+import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
+import { StorageServices } from '@/utils/services/storage.services';
 
 import { LANGUAGE_NAMES, ThemeChoiceEnum } from './app-settings.constants';
 
-// Me > Settings: language and theme, saved on the phone. Town comes with
-// "where to buy" (step 3 of docs/tasks/mobile-app.md).
+// Me > Settings: language, theme and town, saved on the phone. The town is
+// the one "Where to buy" falls back to (picked on /town).
 export const AppSettings = () => {
   const { locale, setLocale } = useLocale();
   const { theme, isUserChoice, setTheme, resetTheme } = useTheme();
   const t = useTranslations('Me');
+
+  const [town, setTown] = useState<string>();
 
   const themeChoice = !isUserChoice
     ? ThemeChoiceEnum.System
@@ -26,6 +32,13 @@ export const AppSettings = () => {
     if (choice === ThemeChoiceEnum.System) resetTheme();
     else setTheme(choice === ThemeChoiceEnum.Dark ? ThemeEnum.Dark : ThemeEnum.Light);
   };
+
+  // read again whenever Me shows (the town screen or the plan may change it)
+  useFocusEffect(
+    useCallback(() => {
+      void StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY).then((saved) => setTown(saved ?? undefined));
+    }, []),
+  );
 
   return (
     <View className="gap-4">
@@ -54,6 +67,16 @@ export const AppSettings = () => {
           onChange={handleThemeChange}
         />
       </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/town')}
+        className="flex-row items-center justify-between rounded-card border border-line px-4 py-4 active:bg-surface"
+      >
+        <Text className="text-base text-foreground">{t('town')}</Text>
+        <Text className="text-base text-slate">
+          {town ?? t('townNone')} ›
+        </Text>
+      </Pressable>
     </View>
   );
 };

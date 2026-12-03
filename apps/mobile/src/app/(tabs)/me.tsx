@@ -12,6 +12,7 @@ const MeScreen = () => {
   const t = useTranslations('Me');
 
   const links = [
+    { label: t('followed'), onPress: () => router.push('/followed') },
     { label: t('receipts'), onPress: () => router.push('/receipts') },
     { label: t('spending'), onPress: () => router.push('/spending') },
   ];

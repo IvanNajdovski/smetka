@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
+import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
@@ -67,10 +68,13 @@ const ProductScreen = () => {
           ) : null}
         </View>
 
-        <ListButton
-          variant="full"
-          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
-        />
+        <View className="gap-3">
+          <ListButton
+            variant="full"
+            product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
+          />
+          <FollowButton goldProductId={product.goldProductId} />
+        </View>
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">

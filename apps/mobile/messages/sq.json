@@ -39,7 +39,25 @@
     "notToday": "Nuk shitet sot",
     "cheapestToday": "nga {price}",
     "count": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "savedOnPhone": "E ruajtur në këtë telefon."
+    "savedOnPhone": "E ruajtur në këtë telefon.",
+    "defaultListName": "Lista e blerjeve",
+    "newListName": "Lista e blerjeve {number}",
+    "savedToAccount": "E ruajtur në llogarinë tuaj.",
+    "lists": "Listat",
+    "loadError": "Listat nuk u ngarkuan.",
+    "retry": "Provo sërish",
+    "newList": "Listë e re",
+    "newListLabel": "Emri i listës së re",
+    "fromFavourites": "Fillo nga produktet e mia",
+    "create": "Krijo",
+    "creating": "Po krijohet…",
+    "rename": "Riemërto",
+    "renameLabel": "Emri i listës",
+    "save": "Ruaj",
+    "deleteList": "Fshi listën",
+    "deleteConfirm": "Prekni sërish për ta fshirë",
+    "listCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "open": "Hap"
   },
   "Me": {
     "title": "Profili",
@@ -56,7 +74,11 @@
     "themeSystem": "Sistemi",
     "themeLight": "E çelët",
     "themeDark": "E errët",
-    "signOut": "Dil"
+    "signOut": "Dil",
+    "followed": "Produktet e mia",
+    "town": "Qyteti",
+    "townNone": "I pacaktuar",
+    "townHint": "Përdoret për „Ku të blej“ kur vendndodhja është e fikur."
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
@@ -344,5 +366,22 @@
     "brandsText": "Të gjitha brendet, së pari ato me më shumë produkte",
     "chains": "Marketet",
     "chainsText": "Markete dhe barnatore, dyqanet dhe çmimet e tyre"
+  },
+  "Follow": {
+    "follow": "Ndiq",
+    "following": "Po e ndiqni",
+    "notifyOn": "Njoftimet janë ndezur për {name}",
+    "notifyOff": "Njoftimet janë fikur për {name}"
+  },
+  "Followed": {
+    "title": "Produktet e mia",
+    "empty": "Ndiqni produkte nga faqja e tyre për t’i parë çmimet këtu.",
+    "loadError": "Produktet tuaja nuk u ngarkuan."
+  },
+  "Town": {
+    "title": "Qyteti",
+    "loadError": "Qytetet nuk u ngarkuan.",
+    "none": "Ende pa qytete për të zgjedhur.",
+    "clear": "Pa qytet"
   }
 }

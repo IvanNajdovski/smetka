@@ -17,10 +17,33 @@ export interface IShoppingListItem {
 
 export type TShoppingListProduct = Pick<IShoppingListItem, 'id' | 'name' | 'nameEn' | 'imageUrl'>;
 
+/** one of a signed-in user's lists, as the switcher shows it */
+export interface IShoppingListSummary {
+  id: string;
+  /** default names in the app's language */
+  name: string;
+  count: number;
+}
+
 export interface IShoppingListContextValue {
+  /** the open list's lines: the account's open list signed in, else the phone's */
   items: IShoppingListItem[];
-  /** false until the saved list is read from the phone */
+  /** false until the phone's saved list is read */
   isHydrated: boolean;
+  /** signed in with the lists loaded: edits are saved to the account */
+  isSaved: boolean;
+  /** signed in, but the lists couldn't be loaded; retryLoad tries again */
+  isLoadFailed: boolean;
+  retryLoad: () => void;
+  /** the account's lists (empty signed out), last changed first */
+  lists: IShoppingListSummary[];
+  currentListId?: string;
+  switchList: (id: string) => void;
+  /** a new list, empty or from the user's favourites, opened at once */
+  createList: (name: string, fromFavourites: boolean) => Promise<void>;
+  renameList: (name: string) => void;
+  /** deletes the open list; the next opens (a new empty one if none is left) */
+  deleteList: () => Promise<void>;
   has: (id: string) => boolean;
   add: (product: TShoppingListProduct) => void;
   remove: (id: string) => void;

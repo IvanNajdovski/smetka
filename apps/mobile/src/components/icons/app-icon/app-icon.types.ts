@@ -4,6 +4,11 @@ export enum AppIconEnum {
   Camera = 'camera',
   List = 'list',
   User = 'user',
+  Heart = 'heart',
+  /** Heroicons 24/solid: drawn filled */
+  HeartSolid = 'heartSolid',
+  Bell = 'bell',
+  BellSlash = 'bellSlash',
 }
 
 /** a theme token from global.css (light/dark), never a raw color */

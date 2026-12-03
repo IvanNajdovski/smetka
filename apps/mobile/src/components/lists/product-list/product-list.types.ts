@@ -1,5 +1,5 @@
 import type { ILandingCompareProduct } from '@smetka/shared-types';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 export interface IProductListProps {
   products: ILandingCompareProduct[];
@@ -13,6 +13,8 @@ export interface IProductListProps {
   fetchNextPage: () => void;
   /** scrolls with the list (a page's header, filters) */
   header?: ReactElement;
+  /** more buttons on a row (My products' bell) */
+  renderActions?: (product: ILandingCompareProduct) => ReactNode;
   /** tap-to-dismiss the keyboard (a search above) */
   dismissKeyboardOnScroll?: boolean;
 }
