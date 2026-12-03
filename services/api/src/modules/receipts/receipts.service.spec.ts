@@ -79,7 +79,7 @@ const receiptRow = (overrides: Record<string, unknown> = {}) => ({
   userId: USER_ID,
   storeId: null,
   deviceSerial: 'AC123456789',
-  receiptNumber: '42',
+  receiptNumber: '0000042',
   purchasedAt: new Date('2026-09-30T10:00:00.000Z'),
   total: '79.00',
   vatTotal: '12.05',
@@ -97,10 +97,10 @@ const summaryRow = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-// 'AC123456789AC123456789AC42' + two non-UTF8 trailing bytes
+// 'AC123456789AC123456789AC00266360' + the receipt counter 42 (little-endian) and binary
 const QR_BASE64 = Buffer.concat([
-  Buffer.from('AC123456789AC123456789AC42', 'latin1'),
-  Buffer.from([0xff, 0xfe]),
+  Buffer.from('AC123456789AC123456789AC00266360', 'latin1'),
+  Buffer.from([42, 0x00, 0x00, 0x00, 0xff, 0xfe]),
 ]).toString('base64');
 
 const OK_LINES = [
@@ -124,7 +124,7 @@ describe('ReceiptsService.list', () => {
       userId: USER_ID,
       storeId: undefined,
       deviceSerial: 'AC123456789',
-      receiptNumber: '42',
+      receiptNumber: '0000042',
       purchasedAt: '2026-09-30T10:00:00.000Z',
       total: 79,
       vatTotal: 12.05,

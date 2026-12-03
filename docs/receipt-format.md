@@ -31,11 +31,13 @@ Footer: `ВКУПЕН ПРОМЕТ` (total), VAT breakdown,
 The square code at the bottom is a **Data Matrix** on most receipts (KAM,
 Spar, Vero seen) and a QR on some printers; readers must accept both.
 
-`AC{serial}AC{serial}AC{receipt_no}` (all digits) + trailing binary bytes.
-The binary part starts with the receipt counter printed bottom-left, as a
-little-endian integer (KAM: `53 a0 02 …` = 0172115), so its first byte is
-often an ASCII letter or digit: stop the receipt number at the first
-non-digit. **Read as
+`AC{serial}AC{serial}AC{n}` (all digits, {n} 8 of them) + trailing binary
+bytes. **{n} is not the receipt number**: it is the same on every receipt
+from one register. The receipt number is the counter printed beside ДАТУМ
+(`0066030`), the binary part's first 4 bytes little-endian (KAM `53 a0 02 00`
+= 0172115); its first byte may be an ASCII digit, so {n} is cut at 8 digits.
+`parseQrPayload` stores it zero-padded to 7 digits as printed. Receipts
+stored before 2026-12-03 carry {n} instead. **Read as
 bytes, not a decoded string.** Gives store identity (via `fiscalDevices`) and
 deduplication (`receipts` is unique on `(deviceSerial, receiptNumber)`) — no
 line items, no total. Those come from OCR over the printed body.

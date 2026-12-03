@@ -264,25 +264,43 @@ export function zonedWallTimeToDate(
 }
 
 /**
- * bytes, not a decoded UTF-8 string — docs/receipt-format.md is explicit
- * that the payload has trailing non-UTF8 bytes after the printable prefix,
- * so decoding the whole buffer as UTF-8 could throw. latin1 maps every
- * byte 1:1 to a char and never throws, which is all the leading
- * ASCII "AC{serial}AC{serial}AC{receiptNo}" prefix needs. The code is a
- * Data Matrix on most receipts (a QR on some); the bytes are the same.
+ * The code's payload is `AC{serial}AC{serial}AC{n}` in ASCII, then binary.
+ * {n} (8 digits) is the same on every receipt from one register, so it is
+ * NOT the receipt number: keying on it made every later receipt from a till
+ * come back as the first one (2026-12-03). The receipt number is the counter
+ * printed beside ДАТУМ ("0066030"), stored little-endian in the first bytes
+ * of the binary part (KAM `ee 01 01` = 66030, Spar `15 ea 04` = 322069, dm
+ * `1c d3 01` = 119580; all checked against the printed receipt).
+ *
+ * Read as bytes, not a decoded UTF-8 string (latin1 maps every byte 1:1).
+ * A scanner that decoded the code as UTF-8 turns bytes over 0x7f into
+ * U+FFFD (EF BF BD once re-encoded): the counter is lost, so that payload is
+ * refused rather than keyed wrongly.
  */
+const QR_PREFIX_RE = /^AC(\d+)AC(\d+)AC(\d{8})/;
+const QR_PREFIX_LOOSE_RE = /^AC(\d+)AC(\d+)AC(\d+)/;
+const COUNTER_BYTES = 4;
+const RECEIPT_NUMBER_DIGITS = 7;
+const LOSSY_DECODE = Buffer.from([0xef, 0xbf, 0xbd]);
+
 export function parseQrPayload(bytes: Buffer): IParsedQrPayload {
   const text = bytes.toString('latin1');
-  // digits only: the binary part that follows starts with the printed
-  // receipt counter (little-endian), whose first byte is often a letter
-  const match = /^AC(\d+)AC(\d+)AC(\d+)/.exec(text);
+  const match = QR_PREFIX_RE.exec(text) ?? QR_PREFIX_LOOSE_RE.exec(text);
   if (!match) {
     throw new ReceiptParseError('Unrecognized QR payload');
   }
-  const [, serialA, serialB, receiptNumber] = match;
+  const [prefix, serialA, serialB] = match;
   if (serialA !== serialB) {
     throw new ReceiptParseError('QR payload serial mismatch');
   }
+  const counterBytes = bytes.subarray(prefix.length, prefix.length + COUNTER_BYTES);
+  if (counterBytes.length < COUNTER_BYTES) {
+    throw new ReceiptParseError('QR payload has no receipt counter');
+  }
+  if (bytes.subarray(prefix.length, prefix.length + COUNTER_BYTES + 2).includes(LOSSY_DECODE)) {
+    throw new ReceiptParseError("The code's receipt number was lost in decoding");
+  }
+  const receiptNumber = String(counterBytes.readUInt32LE(0)).padStart(RECEIPT_NUMBER_DIGITS, '0');
   return { deviceSerial: `AC${serialA}`, receiptNumber };
 }
 

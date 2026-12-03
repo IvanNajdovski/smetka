@@ -313,6 +313,10 @@ Matrix and QR alike). **expo-camera
 can't do that.** Checked in expo-camera 57's source: `BarcodeScanningResult.data`
 is a decoded string on both platforms, and Android's hidden `raw` field is
 ML Kit's `rawValue` or `String(rawBytes)` — also a lossy decode.
+**The server needs those trailing bytes**: the receipt number is the
+little-endian counter right after the prefix (`docs/receipt-format.md`), and a
+payload where it came through as U+FFFD is refused (422) rather than keyed
+wrongly. Check a real receipt on a device before release.
 `utils/helpers/qr-payload.helpers.ts` turns the string back into bytes
 (U+0000–U+00FF → one byte each, which is exact if the scanner decoded as
 ISO-8859-1; anything else → UTF-8). The ASCII
