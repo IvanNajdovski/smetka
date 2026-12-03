@@ -19,6 +19,7 @@ import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grad
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
 import { ProduceGradeEnum } from '@smetka/shared-types';
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
+import { SimilarProductRow } from '@/components/lists/similar-product-row/similar-product-row.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
 import { Skeleton } from '@smetka/ui';
@@ -35,7 +36,8 @@ const LABEL_CLASS = 'mb-2 text-xs font-medium tracking-wide text-slate uppercase
 // /products/[id]: photos on the left and the facts on the right (brand,
 // name, the best price, every chain's price cheapest first, then (when
 // PRODUCT_LABEL_ENABLED) diet badges, ingredients, allergens, additives and
-// nutrition), then the brand and its maker
+// nutrition), then the brand and its maker, then similar products (the
+// same subcategory)
 export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) => {
   const t = useTranslations('ProductPage');
   const ta = useTranslations('Allergens');
@@ -336,6 +338,13 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
             </div>
           ) : null}
         </div>
+      ) : null}
+
+      {data.category ? (
+        <SimilarProductRow
+          goldProductId={data.goldProductId}
+          categoryName={localName({ mk: data.category.name, en: data.category.nameEn, sq: data.category.nameSq })}
+        />
       ) : null}
 
       <div className="mt-8 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm text-slate">

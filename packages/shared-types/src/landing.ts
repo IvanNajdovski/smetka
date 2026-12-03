@@ -308,6 +308,23 @@ export interface ILandingProductsPage {
   pageSize: number;
 }
 
+/** the product page's "Similar by" options (validation's SIMILAR_BY):
+ *  - all: the other products in its subcategory
+ *  - cheaper: a lower price per kg / l / piece (same unit; sizeless products
+ *    against sizeless ones by price)
+ *  - promo: on promotion at a chain today
+ *  - other_brands: another brand family (this product has a brand)
+ *  - healthier / less_processed / less_sugar: a better Nutri-Score grade, a
+ *    lower NOVA group, at least 10% less sugar per 100 g/ml (Open Food Facts
+ *    data on both products) */
+export type TSimilarBy = 'all' | 'cheaper' | 'promo' | 'other_brands' | 'healthier' | 'less_processed' | 'less_sugar';
+
+/** GET /landing/products/:id/similar/options: how many products each option
+ *  finds today (0 = hide its chip) */
+export interface IProductSimilarOptions {
+  counts: Record<TSimilarBy, number>;
+}
+
 /** one store listing a product today, with its price there */
 export interface IProductStore {
   id: string;

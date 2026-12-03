@@ -84,5 +84,16 @@ export type TLandingBrandDirectoryQuery = z.infer<typeof landingBrandDirectoryQu
 
 export const landingIdParamSchema = z.string().uuid();
 
+// GET /landing/products/:id/similar — the product page's "Similar by" row:
+// the other products in its subcategory, narrowed by one option (keep in
+// step with shared-types' TSimilarBy)
+export const SIMILAR_BY = ['all', 'cheaper', 'promo', 'other_brands', 'healthier', 'less_processed', 'less_sugar'] as const;
+export const landingSimilarQuerySchema = z.object({
+  by: z.enum(SIMILAR_BY).default('all'),
+  page: z.coerce.number().int().min(0).max(1000).default(0),
+  pageSize: z.coerce.number().int().min(1).max(60).default(24),
+});
+export type TLandingSimilarQuery = z.infer<typeof landingSimilarQuerySchema>;
+
 // GET /landing/chains/:slug
 export const landingChainSlugParamSchema = z.string().regex(/^[a-z0-9_]{1,40}$/);

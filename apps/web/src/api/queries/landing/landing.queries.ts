@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage } from '@smetka/shared-types';
+import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -191,5 +191,24 @@ export const useProductStoresQuery = (goldProductId: string) =>
   useQuery({
     queryKey: ['landing', 'products', goldProductId, 'stores'],
     queryFn: () => landingService.getProductStores(goldProductId),
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the product page's "Similar by" chips (each option's count) and its row,
+// one option at a time; the API caches both like the public list
+export const useSimilarOptionsQuery = (id: string) =>
+  useQuery({
+    queryKey: ['landing', 'products', id, 'similar', 'options'],
+    queryFn: () => landingService.getSimilarOptions(id),
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const useSimilarProductsInfiniteQuery = (id: string, by: TSimilarBy) =>
+  useInfiniteQuery({
+    queryKey: ['landing', 'products', id, 'similar', by],
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) => landingService.getSimilarProducts(id, { by, page: pageParam, pageSize: LANDING_PRODUCTS_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,
   });

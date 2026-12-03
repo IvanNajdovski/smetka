@@ -348,7 +348,19 @@
     "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
     "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
     "cheapest": "Më i liri",
-    "spottedProblem": "Vutë re diçka të gabuar?"
+    "spottedProblem": "Vutë re diçka të gabuar?",
+    "similarTitle": "Produkte të ngjashme",
+    "similarSubtitle": "Më shumë në {category}, me çmimin në çdo zinxhir",
+    "similarByLabel": "Të ngjashme sipas",
+    "similarBy": {
+      "all": "Të gjitha",
+      "cheaper": "Më lirë",
+      "promo": "Në aksion",
+      "other_brands": "Marka të tjera",
+      "healthier": "Më të shëndetshme",
+      "less_processed": "Më pak të përpunuara",
+      "less_sugar": "Më pak sheqer"
+    }
   },
   "BrandSpotlight": {
     "title": "Markat kryesore",
