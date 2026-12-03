@@ -50,13 +50,27 @@ export function cyrillicLookalikes(text: string): string {
 }
 
 /**
+ * Key letters the website's Tesseract confuses on receipt fonts, folded
+ * together in the fuzzy pass only, on both sides: Б read as B (b/v), Л as M
+ * (l/m), Ж as K (z/k), Г as F (f/g). "BEAMA CBEKO" (БЕЛЛА СВЕЖО, KAM
+ * 2026-11-27) scored 0.60 against БЕЛА trout and 0.61 against ЦРВЕНА; folded,
+ * 0.86 and 0.74. Applied to the Latin key, not the Cyrillic text, so Spar's
+ * Latin-typed lists ("MLEKO") fold the same way. The price still has to agree.
+ */
+export const FOLD_FROM = 'blzf';
+export const FOLD_TO = 'vmkg';
+const FOLD = new Map(Array.from(FOLD_FROM).map((ch, i) => [ch, FOLD_TO[i]]));
+
+/**
  * A receipt name as words for trigram similarity (the OCR fuzzy pass): Latin
  * look-alikes read back as Cyrillic, then the script-blind letters of
- * receiptMatchKey, keeping word breaks. FUZZY_KEY_SQL builds the same text
- * from a listing's raw_string in Postgres.
+ * receiptMatchKey with confusable letters folded (FOLD_FROM), keeping word
+ * breaks. receipts.service's matchByFuzzyAndPrice builds the same text from
+ * a listing's raw_string in Postgres.
  */
 export function fuzzyMatchKey(text: string): string {
   return Array.from(cyrillicLookalikes(text).toLowerCase(), (ch) => TABLE.get(ch) ?? ch)
+    .map((ch) => FOLD.get(ch) ?? ch)
     .join('')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();

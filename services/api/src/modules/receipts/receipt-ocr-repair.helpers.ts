@@ -12,8 +12,12 @@ const ZERO_LOOKALIKES = new Set(['8', '6']);
 const MAX_ZERO_SWAPS = 4;
 // the server's total check allows this much (cash totals round to the denar)
 const TOTAL_TOLERANCE = 0.5;
-// combined repairs are tried on at most this many lines at once
-const MAX_LINES_CHANGED = 2;
+// the search over every line's readings keeps at most this many partial sums
+const MAX_SEARCH_STATES = 20000;
+// a shelf price (a line with no "qty x unit") or a total ending in a lone
+// cent ("175,08") is far less likely than a round one, so such a reading
+// costs this much more
+const ODD_CENTS_COST = 1.5;
 
 export interface INumberVariant {
   value: number;
@@ -102,9 +106,10 @@ function lineOptions(line: IRepairableLine): ILineOption[] {
 
 /**
  * Picks, per line, the reading that makes "qty x unit = total" hold, and then
- * the readings (of at most MAX_LINES_CHANGED lines, plus the total) that make
- * the lines add up to ВКУПЕН ПРОМЕТ, with the fewest digits changed. Lines and
- * total stay as read when nothing fits.
+ * the readings that make the lines add up to ВКУПЕН ПРОМЕТ, with the fewest
+ * digits changed over the whole receipt (any number of lines: a KAM receipt
+ * with three "175,88"-style prices and a "1677,08" total needs four).
+ * Lines and total stay as read when nothing fits.
  */
 export function repairZeroMisreads<T extends IRepairableLine>(
   lines: T[],
@@ -113,39 +118,56 @@ export function repairZeroMisreads<T extends IRepairableLine>(
   const options = lines.map(lineOptions);
   // each line's own best reading (or as read, when no reading is consistent)
   const base: ILineOption[] = lines.map((line, i) => options[i][0] ?? { ...line, changes: 0 });
-  const baseLines = () => lines.map((line, i) => ({ ...line, qty: base[i].qty, unitPrice: base[i].unitPrice, lineTotal: base[i].lineTotal }));
+  const build = () => lines.map((line, i) => ({ ...line, qty: base[i].qty, unitPrice: base[i].unitPrice, lineTotal: base[i].lineTotal }));
   const readTotal = rawTotal === undefined ? undefined : (parseMkAmount(rawTotal) ?? undefined);
-  if (rawTotal === undefined) return { lines: baseLines(), total: readTotal };
+  if (rawTotal === undefined) return { lines: build(), total: readTotal };
 
-  const baseSum = base.reduce((sum, o) => sum + o.lineTotal, 0);
-  // alternatives per line, as a change of the sum
-  const swaps = options.flatMap((opts, i) =>
-    opts
-      .filter((o) => o !== options[i][0] && o.lineTotal !== base[i].lineTotal)
-      .map((o) => ({ line: i, option: o, delta: o.lineTotal - base[i].lineTotal, cost: o.changes - base[i].changes })),
-  );
+  // per line, its readings with distinct totals, as extra cost over its best
+  const oddCents = (i: number, o: ILineOption) =>
+    lines[i].rawQty === undefined && Math.round(o.lineTotal * 100) % 10 !== 0 ? ODD_CENTS_COST : 0;
+  const choices = options.map((opts, i) => {
+    const byTotal = new Map<number, { option: ILineOption; cost: number }>();
+    byTotal.set(base[i].lineTotal, { option: base[i], cost: 0 });
+    for (const o of opts) {
+      const cost = o.changes + oddCents(i, o) - base[i].changes - oddCents(i, base[i]);
+      const known = byTotal.get(o.lineTotal);
+      if (!known || cost < known.cost) byTotal.set(o.lineTotal, { option: o, cost });
+    }
+    return [...byTotal.values()];
+  });
 
-  let best: { cost: number; total: number; picks: typeof swaps } | undefined;
+  // sums in cents -> cheapest way to reach them; picks[i] indexes choices[i]
+  let states = new Map<number, { cost: number; picks: number[] }>([[0, { cost: 0, picks: [] }]]);
+  for (const lineChoices of choices) {
+    const next = new Map<number, { cost: number; picks: number[] }>();
+    for (const [sum, state] of states) {
+      lineChoices.forEach((choice, k) => {
+        const key = sum + Math.round(choice.option.lineTotal * 100);
+        const cost = state.cost + choice.cost;
+        const known = next.get(key);
+        if (!known || cost < known.cost) next.set(key, { cost, picks: [...state.picks, k] });
+      });
+    }
+    states =
+      next.size > MAX_SEARCH_STATES
+        ? new Map([...next.entries()].sort((a, b) => a[1].cost - b[1].cost).slice(0, MAX_SEARCH_STATES))
+        : next;
+  }
+
+  let best: { cost: number; gap: number; total: number; picks: number[] } | undefined;
   for (const t of zeroVariants(rawTotal)) {
-    const consider = (picks: typeof swaps) => {
-      const sum = baseSum + picks.reduce((s, p) => s + p.delta, 0);
-      if (Math.abs(sum - t.value) > TOTAL_TOLERANCE) return;
-      const cost = t.changes + picks.reduce((s, p) => s + p.cost, 0);
-      if (!best || cost < best.cost) best = { cost, total: t.value, picks };
-    };
-    consider([]);
-    if (MAX_LINES_CHANGED >= 1) for (const a of swaps) consider([a]);
-    if (MAX_LINES_CHANGED >= 2) {
-      for (let i = 0; i < swaps.length; i += 1) {
-        for (let j = i + 1; j < swaps.length; j += 1) {
-          if (swaps[i].line !== swaps[j].line) consider([swaps[i], swaps[j]]);
-        }
-      }
+    for (const [sum, state] of states) {
+      const gap = Math.abs(sum / 100 - t.value);
+      if (gap > TOTAL_TOLERANCE) continue;
+      const cost = state.cost + t.changes + (Math.round(t.value * 100) % 10 !== 0 ? ODD_CENTS_COST : 0);
+      if (!best || cost < best.cost || (cost === best.cost && gap < best.gap)) best = { cost, gap, total: t.value, picks: state.picks };
     }
   }
-  if (!best) return { lines: baseLines(), total: readTotal };
-  for (const pick of best.picks) base[pick.line] = pick.option;
-  return { lines: baseLines(), total: best.total };
+  if (!best) return { lines: build(), total: readTotal };
+  best.picks.forEach((k, i) => {
+    base[i] = choices[i][k].option;
+  });
+  return { lines: build(), total: best.total };
 }
 
 // pairs of digits OCR confuses on receipt fonts, each costing half a mismatch
@@ -174,11 +196,15 @@ export function closestTaxNumber(read: string, known: string[]): string | undefi
   return first.k;
 }
 
+// a date digit -> what it may really be (slashed zeros, and 2 read as 7)
+const DATE_DIGIT_SWAPS: Record<string, string[]> = { '0': ['2', '8'], '8': ['0'], '6': ['0'], '7': ['2'] };
+
 /**
  * A printed date with misread digits -> a plausible one. Only the year's last
  * two digits count ("2826" and "0026" are 2026). A date that isn't a real
- * day, is before 2025 or lies in the future is retried with 8/6 read as 0 and
- * 0 read as 2 or 8, fewest swaps first. undefined when nothing fits.
+ * day, is before 2025 or lies in the future is retried with 8/6 read as 0,
+ * 0 read as 2 or 8 and 7 read as 2 (KAM's "27-11-2026" came back as
+ * "77. 11- 7006"), fewest swaps first. undefined when nothing fits.
  */
 export function plausibleReceiptDate(
   parts: { dd: string; mm: string; yyyy: string },
@@ -189,7 +215,7 @@ export function plausibleReceiptDate(
     const one = (text: string) => {
       const out: string[] = [];
       for (let i = 0; i < text.length; i += 1) {
-        for (const swap of text[i] === '0' ? ['2', '8'] : ZERO_LOOKALIKES.has(text[i]) ? ['0'] : []) {
+        for (const swap of DATE_DIGIT_SWAPS[text[i]] ?? []) {
           out.push(text.slice(0, i) + swap + text.slice(i + 1));
         }
       }

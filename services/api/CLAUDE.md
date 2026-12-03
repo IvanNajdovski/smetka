@@ -170,8 +170,10 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 
 Website scans come from Tesseract, which misreads more than the phone's ML
 Kit: `receipt-ocr-repair.helpers.ts` turns 8/6 back into the receipt font's
-slashed zero where qty x unit and the total need it, fixes misread dates,
-and maps a tax number with a digit or two wrong to the closest known one.
+slashed zero where qty x unit and the total need it (the fewest digit
+changes over all lines and the total together; a lone-cent reading like
+175,08 on an unchecked line or the total costs extra), fixes misread dates
+(8/6 as 0, 0 as 2/8, 7 as 2), and maps a tax number with a digit or two wrong to the closest known one.
 Tesseract also returns Cyrillic capitals as Latin look-alikes ("CANYH" =
 САПУН): matching and suggestions retry a line read back as Cyrillic
 (`cyrillicLookalikes`) when the name as read finds nothing.
@@ -248,7 +250,8 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   scans (`MAHAAPHHA` = МАНДАРИНА), `matchByFuzzyAndPrice`: the chain's 15
   listings most similar to the line (pg_trgm `similarity()` on
   `fuzzyMatchKey()`: look-alikes read as Cyrillic, script-blind letters,
-  word breaks kept; at least 0.25), kept if priced at the receipt's price
+  b/v, l/m, z/k and f/g folded on both sides (Б, Л, Ж, Г read as B, M, K,
+  F), word breaks kept; at least 0.25), kept if priced at the receipt's price
   (8s and 6s also read as 0) on any day from 14 days before to 4 days after
   the printed date (the OCR misreads dates too: 28 read as 26 is still a
   real day); the most similar one wins if it leads the next by 0.1, or they

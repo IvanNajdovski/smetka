@@ -54,7 +54,15 @@ import {
 import { toReceipt, toReceiptLine, toReceiptSummary } from './receipt-mappers.helpers.js';
 import { buildCostWeeks } from './receipt-cost.helpers.js';
 import { abbrevLeftover, abbrevShortlistWord, abbrevTokens } from './receipt-abbrev-match.helpers.js';
-import { cyrillicLookalikes, fuzzyMatchKey, KEY_FROM, KEY_TO, receiptMatchKey } from './receipt-match-key.helpers.js';
+import {
+  cyrillicLookalikes,
+  FOLD_FROM,
+  FOLD_TO,
+  fuzzyMatchKey,
+  KEY_FROM,
+  KEY_TO,
+  receiptMatchKey,
+} from './receipt-match-key.helpers.js';
 import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
@@ -1430,7 +1438,7 @@ export class ReceiptsService {
     if (key.replace(/[^a-z]/g, '').length < 5) {
       return undefined;
     }
-    const listingKey = sql`trim(regexp_replace(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), '[^a-z0-9]+', ' ', 'g'))`;
+    const listingKey = sql`trim(regexp_replace(translate(translate(lower(${silverProducts.rawString}), ${KEY_FROM}, ${KEY_TO}), ${FOLD_FROM}, ${FOLD_TO}), '[^a-z0-9]+', ' ', 'g'))`;
     const similarity = sql<number>`similarity(${listingKey}, ${key})`;
     const candidates = await this.db
       .select({ id: silverProducts.id, similarity })
