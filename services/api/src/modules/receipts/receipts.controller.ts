@@ -18,7 +18,7 @@ import type {
   TListReceiptsQuery,
   TCostOverTimeQuery,
   TMatchReceiptLineInput,
-  TUploadReceiptInput,
+  TUploadReceipt,
 } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -38,7 +38,7 @@ export class ReceiptsController {
   @Post()
   async upload(
     @CurrentUser() user: IAuthenticatedUser,
-    @Body(new ZodValidationPipe(uploadReceiptSchema)) body: TUploadReceiptInput,
+    @Body(new ZodValidationPipe(uploadReceiptSchema)) body: TUploadReceipt,
   ) {
     return this.receiptsService.upload(user.sub, body);
   }

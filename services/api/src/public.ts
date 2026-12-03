@@ -13,7 +13,12 @@ import { PublicModule } from './public.module.js';
 // login and saved-product routes; /uploads/ is still served for the brand, chain and flyer images
 // the landing routes point at.
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(PublicModule, new FastifyAdapter());
+  const app = await NestFactory.create<NestFastifyApplication>(
+    PublicModule,
+    // a receipt photo sent for reading (POST /receipts, ~1 MB of base64) is
+    // over Fastify's 1 MB default body limit
+    new FastifyAdapter({ bodyLimit: 6 * 1024 * 1024 }),
+  );
   await app.register(fastifyStatic, {
     root: join(process.cwd(), '..', '..', 'data', 'uploads'),
     prefix: '/uploads/',

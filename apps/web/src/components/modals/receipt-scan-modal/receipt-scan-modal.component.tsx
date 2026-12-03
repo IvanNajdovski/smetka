@@ -18,7 +18,9 @@ import {
 } from '@/api/queries/receipts/receipts.queries';
 import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
+import { RECEIPT_PHOTO_READ_ENABLED } from '@/utils/constants/features.constants';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+import { LocalStorageService } from '@/utils/services/local-storage.services';
 import { ReceiptOcrServices } from '@/utils/services/receipt-ocr.services';
 
 import { ReceiptSummaryCard } from '@/components/cards/receipt-summary-card/receipt-summary-card.component';
@@ -27,6 +29,7 @@ import { ReceiptLineList } from '@/components/lists/receipt-line-list/receipt-li
 import {
   CLOSE_UP_FAILED_KEY,
   NO_TEXT_KEY,
+  PHOTO_READ_CONSENT_STORAGE_KEY,
   READ_FAILED_KEY,
   SAVE_FAILED_KEY,
   STAGE_LABEL_KEYS,
@@ -54,6 +57,17 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
   const closeUpFileInput = useRef<HTMLInputElement>(null);
   const [state, dispatch] = useReducer(receiptScanReducer, { step: ReceiptScanStepEnum.Pick });
   const [isDragging, setIsDragging] = useState(false);
+  // "Let Gemini read the photo": the photo goes to the server (and Google)
+  // instead of being read in the browser; remembered between scans
+  const [photoConsent, setPhotoConsent] = useState(
+    () => RECEIPT_PHOTO_READ_ENABLED && LocalStorageService.get(PHOTO_READ_CONSENT_STORAGE_KEY) === 'true',
+  );
+  // the last scan's photo and code, for "Read the photo with Gemini instead"
+  const [lastScan, setLastScan] = useState<{ receiptPhoto: File; qrPayloadBase64: string; viaPhoto: boolean } | null>(null);
+  const changePhotoConsent = (value: boolean) => {
+    setPhotoConsent(value);
+    LocalStorageService.set(PHOTO_READ_CONSENT_STORAGE_KEY, String(value));
+  };
   // matched products start ticked; Save follows the ticked ones
   const [unticked, setUnticked] = useState<string[]>([]);
   const followMany = useFollowManyMutation();
@@ -130,7 +144,29 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
     dispatch({ type: 'uploaded', receipt: uploaded });
   };
 
+  // the photo itself to the server, which has Gemini read it
+  const uploadPhoto = async (receiptPhoto: File, qrPayloadBase64: string) => {
+    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: true });
+    let photoJpegBase64;
+    try {
+      photoJpegBase64 = await ReceiptOcrServices.toJpegBase64(receiptPhoto);
+    } catch {
+      return dispatch({ type: 'failed', error: t(READ_FAILED_KEY) });
+    }
+    dispatch({ type: 'read', viaPhoto: true });
+    upload.mutate(
+      { qrPayloadBase64, photoJpegBase64, draft: true },
+      {
+        onSuccess: (uploaded) => void matchLines(uploaded),
+        onError: (error) =>
+          dispatch({ type: 'failed', error: ErrorHelpers.getApiErrorMessage(error, t(UPLOAD_FAILED_KEY)) }),
+      },
+    );
+  };
+
   const readTextAndUpload = async (receiptPhoto: File, qrPayloadBase64: string) => {
+    if (photoConsent) return uploadPhoto(receiptPhoto, qrPayloadBase64);
+    setLastScan({ receiptPhoto, qrPayloadBase64, viaPhoto: false });
     let lines;
     try {
       lines = await ReceiptOcrServices.readText(receiptPhoto, (stage, share) => dispatch({ type: 'progress', stage, share }));
@@ -228,7 +264,7 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
               >
                 <PhotoIcon aria-hidden className="size-10 text-slate" />
                 <p className="max-w-sm text-sm text-ink-2">
-                  {t('scanHint')}
+                  {photoConsent ? t('scanHintPhoto') : t('scanHint')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button type="button" onClick={() => cameraInput.current?.click()} className={`${PRIMARY_BUTTON} sm:hidden`}>
@@ -242,6 +278,17 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                 </div>
                 <p className="hidden text-xs text-slate sm:block">{t('dropPhoto')}</p>
               </div>
+              {RECEIPT_PHOTO_READ_ENABLED ? (
+                <label className="flex items-start gap-2.5 text-sm text-ink-2">
+                  <input
+                    type="checkbox"
+                    checked={photoConsent}
+                    onChange={(e) => changePhotoConsent(e.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-teal"
+                  />
+                  <span>{t('photoReadConsent')}</span>
+                </label>
+              ) : null}
               <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
               <input ref={fileInput} type="file" accept="image/*" hidden onChange={onPicked} />
             </div>
@@ -280,7 +327,11 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
           {state.step === ReceiptScanStepEnum.Reading || state.step === ReceiptScanStepEnum.Uploading ? (
             <div className="mt-6 flex flex-col gap-3 py-6" role="status" aria-live="polite">
               <p className="text-sm text-ink-2">
-                {state.step === ReceiptScanStepEnum.Reading ? t(STAGE_LABEL_KEYS[state.stage]) : t('matching')}
+                {state.step === ReceiptScanStepEnum.Reading
+                  ? t(STAGE_LABEL_KEYS[state.stage])
+                  : state.viaPhoto
+                    ? t('readingPhoto')
+                    : t('matching')}
               </p>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
                 <div
@@ -328,6 +379,24 @@ export const ReceiptScanModal = ({ onClose }: IReceiptScanModalProps) => {
                     <FormBanner tone="error">
                       {t('scanMismatch')}
                     </FormBanner>
+                  ) : null}
+                  {!receipt.saved && !addsUp && RECEIPT_PHOTO_READ_ENABLED && lastScan && !lastScan.viaPhoto ? (
+                    <div className="flex flex-col items-start gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const scanned = lastScan;
+                          if (!scanned) return;
+                          changePhotoConsent(true);
+                          dispatch({ type: 'start' });
+                          void uploadPhoto(scanned.receiptPhoto, scanned.qrPayloadBase64);
+                        }}
+                        className={SECONDARY_BUTTON}
+                      >
+                        {t('readWithGemini')}
+                      </button>
+                      <p className="text-xs text-slate">{t('readWithGeminiHint')}</p>
+                    </div>
                   ) : null}
                   <ReceiptLineList receipt={receipt} openUnmatched selection={selection} />
                 </>

@@ -91,6 +91,11 @@ Owner's decision: **code first, photo as the fallback.**
   text, marked less certain). Propose it to the owner before building it.
 - Reuse the web's lessons (`apps/web/CLAUDE.md`, "Receipt scanning in the
   browser"): keep only the paper, deskew, group words into rows.
+- **Server photo reading** (`services/api/CLAUDE.md`, "Photo reading"):
+  with the user's consent, send the photo as `photoJpegBase64` and let
+  Gemini read it; in a 20-photo test it got every line right where
+  on-device Tesseract got none. ML Kit reads only Latin letters, so the
+  app will likely want this as its default reader, behind the same consent.
 
 ## Push notifications (v1)
 

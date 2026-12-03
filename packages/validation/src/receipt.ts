@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
-// The mobile app does OCR/QR-scan on-device and sends only the raw
-// recognized text — no photo upload, no parsing on the client. See
+// The app reads the QR code on-device and sends the recognized text, or,
+// with the user's consent, the photo for the server to read; never any
+// parsing on the client. See
 // services/api's receipts module (receipt-parser.helpers.ts) for why all
 // structured parsing/validation lives server-side instead: one tested,
 // authoritative parser rather than duplicating docs/receipt-format.md's
@@ -11,13 +12,23 @@ export const uploadReceiptSchema = z.object({
   // bytes, not a decoded string" (trailing non-UTF8 bytes), so this can't
   // just be a plain string field.
   qrPayloadBase64: z.string().min(1),
-  // one array entry per OCR-recognized line, in on-page order
-  ocrLines: z.array(z.string()).min(1),
+  // one array entry per OCR-recognized line, in on-page order; may be empty
+  // when the photo is sent instead
+  ocrLines: z.array(z.string()).default([]),
+  // the receipt photo (JPEG, base64), read on the server by a vision model
+  // when the user agreed to it and RECEIPT_PHOTO_READ_ENABLED is on; never
+  // stored. ~4.5 MB of base64 is a ~3.3 MB JPEG, far above the ~1 MB the
+  // web sends (2000 px long side).
+  photoJpegBase64: z.string().min(1).max(4_500_000).optional(),
   // website scans: store the lines unmatched and unsaved; the client then
   // resolves them one by one (POST …/lines/:lineId/resolve) and saves
   draft: z.boolean().optional(),
+}).refine((input) => input.ocrLines.length > 0 || input.photoJpegBase64 !== undefined, {
+  message: 'Send the recognized lines or the photo',
+  path: ['ocrLines'],
 });
-export type TUploadReceiptInput = z.infer<typeof uploadReceiptSchema>;
+export type TUploadReceiptInput = z.input<typeof uploadReceiptSchema>;
+export type TUploadReceipt = z.infer<typeof uploadReceiptSchema>;
 
 // GET /receipts query string. Query params arrive as strings, hence coerce.
 export const listReceiptsQuerySchema = z.object({
