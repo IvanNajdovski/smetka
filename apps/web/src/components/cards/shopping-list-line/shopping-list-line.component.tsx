@@ -2,13 +2,13 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon, MinusIcon, NoSymbolIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
-import { PhotoIcon } from '@heroicons/react/24/outline';
 
+import { Link } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { SHOPPING_LIST_MAX_QTY } from '@/context/shopping-list/ShoppingList.context.constants';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
 
 import type { IShoppingListLineProps } from './shopping-list-line.types';
@@ -16,8 +16,8 @@ import type { IShoppingListLineProps } from './shopping-list-line.types';
 const STEP_BUTTON =
   'flex size-7 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
 
-// one line of the shopping list: tick (or tap the name) when it's in the
-// basket, today's lowest price, − qty + (− at 1 takes it off); a ticked
+// one line of the shopping list: tick when it's in the basket, the photo
+// opens at full size and the name links to the product, today's lowest price, − qty + (− at 1 takes it off); a ticked
 // line greys out and offers only removing it
 export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showUnavailable = false }: IShoppingListLineProps) => {
   const t = useTranslations('ShoppingList');
@@ -42,23 +42,21 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
       >
         {item.checked ? <CheckIcon aria-hidden className="size-4" /> : null}
       </button>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-hidden
-        onClick={() => toggleChecked(item.id)}
-        className={`flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3 ${item.checked ? 'opacity-50' : ''}`}
-      >
-        <span className={`size-10 shrink-0 overflow-hidden rounded-control bg-photo sm:size-11 ${isUnavailable ? 'opacity-50 grayscale' : ''}`}>
-          {item.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
-          ) : (
-            <PhotoIcon aria-hidden className="size-full p-2.5 text-slate" />
-          )}
-        </span>
+      <div className={`flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${item.checked ? 'opacity-50' : ''}`}>
+        <ProductPhotoButton
+          imageUrl={item.imageUrl}
+          name={name}
+          productId={item.id}
+          isDimmed={isUnavailable}
+          className="size-10 sm:size-11"
+        />
         <span className="min-w-0 flex-1">
-          <span className={`line-clamp-2 text-sm text-foreground ${item.checked ? 'line-through' : ''}`}>{name}</span>
+          <Link
+            href={`/products/${item.id}`}
+            className={`line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${item.checked ? 'line-through' : ''}`}
+          >
+            {name}
+          </Link>
           {isUnavailable ? (
             <UnavailableBadge className="mt-0.5" />
           ) : (
@@ -79,7 +77,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
             </span>
           ) : null}
         </span>
-      </button>
+      </div>
       {item.checked ? (
         <button
           type="button"

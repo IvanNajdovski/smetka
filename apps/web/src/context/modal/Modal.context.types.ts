@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { IReportProblemModalConfig } from '@/components/modals/report-problem-modal/report-problem-modal.types';
 import type { TReceiptScanModalConfig } from '@/components/modals/receipt-scan-modal/receipt-scan-modal.types';
+import type { IImagePreviewModalConfig } from '@/components/modals/image-preview-modal/image-preview-modal.types';
 import type { IConfirmModalConfig } from '@/components/modals/confirm-modal/confirm-modal.types';
 import type { IRenameListModalConfig } from '@/components/modals/rename-list-modal/rename-list-modal.types';
 import type { IRequestChainModalConfig } from '@/components/modals/request-chain-modal/request-chain-modal.types';
@@ -13,6 +14,7 @@ export enum ModalTypeEnum {
   ReceiptScan = 'receipt_scan',
   RenameList = 'rename_list',
   Confirm = 'confirm',
+  ImagePreview = 'image_preview',
 }
 
 /** Each type's config, defined beside its modal component. */
@@ -22,6 +24,7 @@ export interface IModalConfigByType {
   [ModalTypeEnum.ReceiptScan]: TReceiptScanModalConfig;
   [ModalTypeEnum.RenameList]: IRenameListModalConfig;
   [ModalTypeEnum.Confirm]: IConfirmModalConfig;
+  [ModalTypeEnum.ImagePreview]: IImagePreviewModalConfig;
 }
 
 export type TOpenModal = {

@@ -8,11 +8,11 @@ import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
@@ -42,8 +42,8 @@ const collapseByProduct = (lines: IReceiptLineWithProduct[]) => {
 // weighed goods keep their grams (1,086), counted goods print whole
 const formatQty = (qty: number) => (Number.isInteger(qty) ? String(qty) : qty.toLocaleString('mk-MK', { maximumFractionDigits: 3 }));
 
-// a receipt's lines in two groups: the ones we know (photo, name, what was
-// paid, the follow heart, a link to the product) and the ones we couldn't
+// a receipt's lines in two groups: the ones we know (photo opening at full
+// size, name linking to the product, what was paid, the follow heart) and the ones we couldn't
 // tell, each with "Find the product" opening its suggestions
 export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: IReceiptLineListProps) => {
   const locale = useLocale();
@@ -136,22 +136,15 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                 : line.rawString;
               return (
                 <li key={line.id} className="flex items-center gap-3 p-2.5">
-                  <Link
-                    href={`/products/${line.goldProductId}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                  >
-                    <div className="size-12 shrink-0 overflow-hidden rounded-control bg-photo">
-                      {line.productImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={resolveThumbUrl(line.productImageUrl)}
-                          alt=""
-                          className="size-full object-contain mix-blend-multiply"
-                        />
-                      ) : null}
-                    </div>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ProductPhotoButton imageUrl={line.productImageUrl} name={name} productId={line.goldProductId} />
                     <div className="min-w-0">
-                      <p className="line-clamp-2 text-sm text-foreground hover:underline">{name}</p>
+                      <Link
+                        href={`/products/${line.goldProductId}`}
+                        className="line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      >
+                        {name}
+                      </Link>
                       <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPriceOrNull, line.lineTotal)}</p>
                       {line.cheaperAt?.length ? (
                         <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -192,7 +185,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                         </p>
                       ) : null}
                     </div>
-                  </Link>
+                  </div>
                   {selection ? (
                     <button
                       type="button"

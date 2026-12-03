@@ -1030,5 +1030,10 @@
     "samePrice": "I njëjti çmim",
     "notInCatalog": "Ende jo në katalog",
     "thisOne": "Ky"
+  },
+  "ImagePreview": {
+    "open": "Shfaq foton e {name}",
+    "close": "Mbyll",
+    "openProduct": "Hap faqen e produktit"
   }
 }

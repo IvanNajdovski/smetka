@@ -22,6 +22,10 @@ const ConfirmModal = lazy(() =>
   import('@/components/modals/confirm-modal/confirm-modal.component').then((m) => ({ default: m.ConfirmModal })),
 );
 
+const ImagePreviewModal = lazy(() =>
+  import('@/components/modals/image-preview-modal/image-preview-modal.component').then((m) => ({ default: m.ImagePreviewModal })),
+);
+
 // the only place the open modal is rendered; each modal's code loads when
 // it is first opened
 export const ModalRenderer = () => {
@@ -42,6 +46,8 @@ export const ModalRenderer = () => {
         return <RenameListModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.Confirm:
         return <ConfirmModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.ImagePreview:
+        return <ImagePreviewModal config={current.config} onClose={onClose} />;
     }
   })();
 
