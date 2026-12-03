@@ -20,6 +20,8 @@ export interface IAppUser {
   email: string;
   homeCity?: string;
   pushToken?: string;
+  /** the language push notifications are written in */
+  pushLocale?: 'mk' | 'en' | 'sq';
   emailVerified: boolean;
   role: UserRoleEnum;
   createdAt: string;

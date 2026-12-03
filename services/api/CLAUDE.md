@@ -376,7 +376,53 @@ overwritten and keep them until rescanned.
 
 `user_product_stats.notify` (default true) is the bell on My products:
 `GET /watchlist/quiet` (ids with it off), `PATCH /watchlist/:id/notify
-{notify}`. Nothing sends notifications yet; senders must honour it.
+{notify}`. The push sender honours it.
+
+### Push (`push`, migration 0091)
+
+`POST /push/token {token, locale}` stores the app's Expo push token in
+`app_users.push_token` and the language to write in, `push_locale`. A
+token moves to the account that registered it last. `DELETE /push/token`
+clears it, when notifications are turned off or the user signs out. It
+runs in the API and the public API (`PushModule`).
+
+The sender is `PushSenderModule` (worker, and `node dist/push-send
+[day]` by hand). It's separate from `PushModule` because the route's
+`JwtAuthGuard` needs the auth module, which the worker doesn't load. The
+worker calls `sendDaily(today)` after each price refresh; only the first
+one a day sends anything.
+
+What it sends, from `gold_chain_prices` today against the latest earlier
+day (released gold, enabled chains, first class, unconfirmed left out;
+nothing on a first price day):
+- a followed product (not muted, `notify`) whose lowest price fell at least
+  3% and 1 den;
+- a followed product that went on promotion today (10-70%, not on one the
+  day before at that chain), at a chain from the user's saved receipts, or
+  any chain when they have none;
+- a shopping-list product that went on promotion today at one of those
+  chains. The owner decided on 2026-12-03 that "near" means the chains
+  from the user's receipts.
+
+Only news since the day before counts, so a running promotion isn't sent
+twice. Each user gets one notification a day (`push.helpers.ts`, tested):
+- the best item is named and the rest counted, in the user's language;
+- a tap opens the product, `/list` or `/followed`.
+
+Every notification is a `push_notifications` row: title, body, items,
+url, locale, status (`pending`/`sent`/`failed`/`dry_run`), Expo's ticket
+id or error. The unique `(user_id, day)` row is claimed before sending,
+which is the one-a-day rule. Each run also appends a line to
+`INGEST_LOGS_DIR/push.log`.
+
+Settings:
+- `PUSH_ENABLED=true` turns the sender on; it's off by default.
+- `PUSH_DRY_RUN=true` stores rows without calling Expo.
+- `EXPO_ACCESS_TOKEN` is optional; it's needed once the Expo project
+  enforces push security.
+- `DeviceNotRegistered` clears the token.
+
+Not built: Expo receipts (the second delivery check), and a weekly summary.
 
 ### Shopping lists (`shopping-lists`, signed in)
 

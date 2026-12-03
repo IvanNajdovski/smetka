@@ -89,7 +89,14 @@
     "followed": "Produktet e mia",
     "town": "Qyteti",
     "townNone": "I pacaktuar",
-    "townHint": "Përdoret për „Ku të blej“ kur vendndodhja është e fikur."
+    "townHint": "Përdoret për „Ku të blej“ kur vendndodhja është e fikur.",
+    "notifications": "Njoftimet",
+    "notificationsOn": "Aktive",
+    "notificationsOff": "Joaktive",
+    "notificationsHint": "Më së shumti një në ditë: produktet tuaja që u lirësuan ose janë në ofertë, dhe produkte nga lista në ofertë aty ku blini.",
+    "notificationsBlocked": "Njoftimet janë të çaktivizuara në cilësimet e telefonit. Hap cilësimet",
+    "notificationsUnavailable": "Ky version i aplikacionit ende nuk mund të marrë njoftime.",
+    "notificationsDenied": "Njoftimet nuk u lejuan."
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",

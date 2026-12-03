@@ -1225,6 +1225,8 @@ export const appUsers = pgTable('app_users', {
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
   homeCity: varchar('home_city', { length: 120 }),
   pushToken: varchar('push_token', { length: 255 }),
+  /** the language push notifications are written in (mk/en/sq), sent with the token (migration 0091) */
+  pushLocale: varchar('push_locale', { length: 2 }),
   emailVerified: boolean('email_verified').notNull().default(false),
   verificationToken: varchar('verification_token', { length: 255 }),
   // gates the merge-review admin area (see modules/merge-review). Stamped
@@ -1585,6 +1587,38 @@ export const notificationLog = pgTable(
       table.goldProductId,
       table.storeId,
     ),
+  ],
+);
+
+/**
+ * Every push notification the daily sender made (migration 0091): what it said,
+ * the products it was about, where a tap goes and what Expo answered. One row
+ * per user and day: inserting it claims the day before sending, which is the
+ * brief's "at most one a day".
+ */
+export const pushNotifications = pgTable(
+  'push_notifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUsers.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    body: varchar('body', { length: 500 }).notNull(),
+    items: jsonb('items').notNull(),
+    url: varchar('url', { length: 200 }).notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    /** pending (claimed, not sent yet), sent (Expo accepted it), failed */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    expoTicketId: varchar('expo_ticket_id', { length: 100 }),
+    error: varchar('error', { length: 500 }),
+    ...createdAt,
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('push_notifications_user_id_day_idx').on(table.userId, table.day),
+    index('push_notifications_day_idx').on(table.day),
   ],
 );
 

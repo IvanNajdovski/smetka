@@ -89,7 +89,14 @@
     "followed": "My products",
     "town": "Town",
     "townNone": "Not set",
-    "townHint": "Used for \"Where to buy\" when location is off."
+    "townHint": "Used for \"Where to buy\" when location is off.",
+    "notifications": "Notifications",
+    "notificationsOn": "On",
+    "notificationsOff": "Off",
+    "notificationsHint": "At most one a day: your products that got cheaper or went on promotion, and list products on promotion where you shop.",
+    "notificationsBlocked": "Notifications are off in your phone’s settings. Open settings",
+    "notificationsUnavailable": "This version of the app can’t receive notifications yet.",
+    "notificationsDenied": "Notifications weren’t allowed."
   },
   "Auth": {
     "loginTitle": "Welcome back",

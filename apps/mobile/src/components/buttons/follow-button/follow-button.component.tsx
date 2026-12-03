@@ -6,6 +6,7 @@ import { useToggleFollowMutation, useWatchlistIdsQuery } from '@/api/queries/wat
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { usePush } from '@/context/push/usePush.hook';
 
 import type { IFollowButtonProps } from './follow-button.types';
 
@@ -14,6 +15,7 @@ import type { IFollowButtonProps } from './follow-button.types';
 // opens sign-in.
 export const FollowButton = ({ goldProductId }: IFollowButtonProps) => {
   const { isAuthenticated } = useAuth();
+  const { askOnce } = usePush();
   const t = useTranslations('Follow');
   const idsQuery = useWatchlistIdsQuery(isAuthenticated);
   const toggleMutation = useToggleFollowMutation();
@@ -23,6 +25,8 @@ export const FollowButton = ({ goldProductId }: IFollowButtonProps) => {
   const handlePress = () => {
     if (!isAuthenticated) return router.push('/login');
     toggleMutation.mutate({ goldProductId, follow: !isFollowing });
+    // the first follow asks for notifications (a followed product's price drops)
+    if (!isFollowing) void askOnce();
   };
 
   return (

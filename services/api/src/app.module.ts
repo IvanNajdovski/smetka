@@ -16,6 +16,7 @@ import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { WatchlistModule } from './modules/watchlist/watchlist.module.js';
 import { ShopModule } from './modules/shop/shop.module.js';
 import { ShoppingListsModule } from './modules/shopping-lists/shopping-lists.module.js';
+import { PushModule } from './modules/push/push.module.js';
 import { LandingModule } from './modules/landing/landing.module.js';
 import { SilverAdminModule } from './modules/silver-admin/silver-admin.module.js';
 import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
@@ -30,6 +31,7 @@ import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
     WatchlistModule,
     ShopModule,
     ShoppingListsModule,
+    PushModule,
     LandingModule,
     MergeReviewModule,
     CatalogAdminModule,

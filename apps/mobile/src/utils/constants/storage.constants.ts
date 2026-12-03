@@ -7,3 +7,4 @@ export const SHOPPING_LIST_STORAGE_KEY = 'smetka.list.v1';
 export const SHOP_TOWN_STORAGE_KEY = 'smetka.shop.town';
 /** the account's list that is open (apps/web's smetka.list.current) */
 export const SHOPPING_LIST_CURRENT_STORAGE_KEY = 'smetka.list.current';
+export const PUSH_STORAGE_KEY = 'smetka.push';

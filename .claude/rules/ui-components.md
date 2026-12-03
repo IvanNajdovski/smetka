@@ -280,7 +280,8 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
 (custom tab bar: Home · Search · Scan button · List · Me),
-`camera-permission-gate` and `app-settings` (Me's language and theme).
+`camera-permission-gate`, `app-settings` (Me's language, theme and town)
+and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
 colored by a theme token read with `useUnstableNativeVariable`);
 `components/inputs/segmented-control` is one choice out of a few. Imports

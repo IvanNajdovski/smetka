@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { SegmentedControl } from '@/components/inputs/segmented-control/segmented-control.component';
+import { NotificationSettings } from '@/components/layouts/notification-settings/notification-settings.component';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { APP_LOCALES } from '@/context/locale/Locale.context.constants';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
@@ -13,9 +15,10 @@ import { StorageServices } from '@/utils/services/storage.services';
 
 import { LANGUAGE_NAMES, ThemeChoiceEnum } from './app-settings.constants';
 
-// Me > Settings: language, theme and town, saved on the phone. The town is
+// Me > Settings: language, theme, notifications (signed in) and town, saved on the phone. The town is
 // the one "Where to buy" falls back to (picked on /town).
 export const AppSettings = () => {
+  const { isAuthenticated } = useAuth();
   const { locale, setLocale } = useLocale();
   const { theme, isUserChoice, setTheme, resetTheme } = useTheme();
   const t = useTranslations('Me');
@@ -67,6 +70,7 @@ export const AppSettings = () => {
           onChange={handleThemeChange}
         />
       </View>
+      {isAuthenticated ? <NotificationSettings /> : null}
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/town')}

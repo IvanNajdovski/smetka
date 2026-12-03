@@ -228,6 +228,31 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   through `utils/services/storage.services.ts` (AsyncStorage, never throws);
   keys in `utils/constants/storage.constants.ts`. Secrets never go there.
 
+## Push notifications
+
+`context/push` (the choice is in `smetka.push`; none means never asked)
+and `utils/services/push.services.ts` (`expo-notifications`, a native
+module that needs a new development build).
+
+When the app asks for permission:
+- the first follow (`FollowButton`) or turning a bell on
+  (`NotifyBellButton`): `askOnce()`, which asks once;
+- Me > Settings > Notifications (`layouts/notification-settings`, signed
+  in): On asks too.
+
+It never asks at launch. While notifications are on and someone is signed
+in, the token and the app's language go to `POST /push/token` on launch,
+on sign-in and on a language change. Sign-out clears the token on the
+server first; the phone keeps its choice. A tap opens the notification's
+`data.url`. Android uses the `default` channel.
+
+**Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
+in `app.json`, from `eas init`) and Firebase (`google-services.json`,
+`android.googleServicesFile`, plus the FCM key uploaded to EAS). Without
+them `getToken` returns `unavailable` and Me says this version can't
+receive notifications. What the server sends is in
+`services/api/CLAUDE.md`, Push.
+
 ## Languages
 
 - **use-intl** (the engine under the site's next-intl), `IntlProvider` in
