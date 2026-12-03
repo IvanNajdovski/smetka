@@ -264,7 +264,11 @@ export function zonedWallTimeToDate(
 }
 
 /**
- * The code's payload is `AC{serial}AC{serial}AC{n}` in ASCII, then binary.
+ * The code's payload is `AC{serial}AC{serial2}AC{n}` in ASCII, then binary.
+ * The two serials are the two `AC…` numbers printed under the code; they are
+ * usually equal, but some registers print two different ones (Spar M.75,
+ * AC455111296 / AC455805664, 2026-11-15), so the first is the device serial
+ * and the second isn't checked against it.
  * {n} (8 digits) is the same on every receipt from one register, so it is
  * NOT the receipt number: keying on it made every later receipt from a till
  * come back as the first one (2026-12-03). The receipt number is the counter
@@ -289,10 +293,7 @@ export function parseQrPayload(bytes: Buffer): IParsedQrPayload {
   if (!match) {
     throw new ReceiptParseError('Unrecognized QR payload');
   }
-  const [prefix, serialA, serialB] = match;
-  if (serialA !== serialB) {
-    throw new ReceiptParseError('QR payload serial mismatch');
-  }
+  const [prefix, serialA] = match;
   const counterBytes = bytes.subarray(prefix.length, prefix.length + COUNTER_BYTES);
   if (counterBytes.length < COUNTER_BYTES) {
     throw new ReceiptParseError('QR payload has no receipt counter');

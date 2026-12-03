@@ -90,6 +90,14 @@ describe('parseQrPayload', () => {
     expect(parseQrPayload(real)).toEqual({ deviceSerial: 'AC455113911', receiptNumber: '0172115' });
   });
 
+  it('a register printing two different serials (Spar M.75, 2026-11-15): first serial, printed number', () => {
+    const real = Buffer.from(
+      'QUM0NTUxMTEyOTZBQzQ1NTgwNTY2NEFDMDAyNjU0MjQ4ogAAAAAAAMnnOMAfe5aG0Cv+DPhfdUrZ4h7yziyQ7uP7dOtJRMv80F/chZd9KLX9x5aGvhq/RocyxHlN/en1d+3Vw0FfiJmn3kw7kgxoJnhNPEUMnvLAi6fADrhx4wBjLSe+dKuDLg==',
+      'base64',
+    );
+    expect(parseQrPayload(real)).toEqual({ deviceSerial: 'AC455111296', receiptNumber: '0041528' });
+  });
+
   it('refuses a payload whose counter was lost to a UTF-8 decode', () => {
     const lossy = payload('AC455113913AC455113913AC00266173', [0xef, 0xbf, 0xbd, 0x01, 0x01, 0x00]);
     expect(() => parseQrPayload(lossy)).toThrow(/lost in decoding/);

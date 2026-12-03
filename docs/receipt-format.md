@@ -24,15 +24,17 @@ VAT classes (`VatClassEnum` in `@smetka/shared-types`): `A`=18%, `Б`=5%,
 `В`=10%, `Г`=0%.
 
 Footer: `ВКУПЕН ПРОМЕТ` (total), VAT breakdown,
-`ДАТУМ dd-mm-yyyy hh:mm:ss`, device serial `ACnnnnnnnnn`.
+`ДАТУМ dd-mm-yyyy hh:mm:ss`, device serial `ACnnnnnnnnn` (printed twice;
+some registers print two different numbers, the first is the device's).
 
 ## Fiscal code payload (Data Matrix, sometimes QR)
 
 The square code at the bottom is a **Data Matrix** on most receipts (KAM,
 Spar, Vero seen) and a QR on some printers; readers must accept both.
 
-`AC{serial}AC{serial}AC{n}` (all digits, {n} 8 of them) + trailing binary
-bytes. **{n} is not the receipt number**: it is the same on every receipt
+`AC{serial}AC{serial2}AC{n}` (all digits, {n} 8 of them) + trailing binary
+bytes. serial2 usually equals serial but not always (Spar M.75 prints
+AC455111296 and AC455805664); the first is kept. **{n} is not the receipt number**: it is the same on every receipt
 from one register. The receipt number is the counter printed beside ДАТУМ
 (`0066030`), the binary part's first 4 bytes little-endian (KAM `53 a0 02 00`
 = 0172115); its first byte may be an ASCII digit, so {n} is cut at 8 digits.
