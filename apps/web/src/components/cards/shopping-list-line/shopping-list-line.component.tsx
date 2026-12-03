@@ -14,7 +14,7 @@ import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unav
 import type { IShoppingListLineProps } from './shopping-list-line.types';
 
 const STEP_BUTTON =
-  'flex size-8 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal';
+  'flex size-7 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
 
 // one line of the shopping list: tick (or tap the name) when it's in the
 // basket, today's lowest price, − qty + (− at 1 takes it off); a ticked
@@ -29,7 +29,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
   const isUnavailable = isNoPrice && showUnavailable;
 
   return (
-    <div className={`flex items-center gap-3 px-4 py-3 ${item.checked ? 'bg-background' : ''}`}>
+    <div className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${item.checked ? 'bg-background' : ''}`}>
       <button
         type="button"
         role="checkbox"
@@ -47,9 +47,9 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
         tabIndex={-1}
         aria-hidden
         onClick={() => toggleChecked(item.id)}
-        className={`flex min-w-0 flex-1 items-center gap-3 text-left ${item.checked ? 'opacity-50' : ''}`}
+        className={`flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3 ${item.checked ? 'opacity-50' : ''}`}
       >
-        <span className={`size-11 shrink-0 overflow-hidden rounded-control bg-photo ${isUnavailable ? 'opacity-50 grayscale' : ''}`}>
+        <span className={`size-10 shrink-0 overflow-hidden rounded-control bg-photo sm:size-11 ${isUnavailable ? 'opacity-50 grayscale' : ''}`}>
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
@@ -99,7 +99,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
           >
             {item.qty > 1 ? <MinusIcon aria-hidden className="size-4" /> : <TrashIcon aria-hidden className="size-4" />}
           </button>
-          <span aria-live="polite" className="w-6 text-center text-sm font-semibold tabular-nums">
+          <span aria-live="polite" className="w-5 text-center text-sm font-semibold tabular-nums sm:w-6">
             {item.qty}
           </span>
           <button

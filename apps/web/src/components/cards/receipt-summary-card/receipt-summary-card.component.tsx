@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import { BuildingStorefrontIcon, ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ArrowTrendingDownIcon, BuildingStorefrontIcon, ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useModal } from '@/context/modal/useModal.hook';
@@ -42,7 +42,7 @@ export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryC
               {formatPurchaseDay(receipt.purchasedAt, locale)}, {formatPurchaseTime(receipt.purchasedAt)}
             </p>
           </div>
-          <p className="shrink-0 text-lg font-semibold tabular-nums text-foreground">{formatDenars(receipt.total, locale)}</p>
+          <p className="shrink-0 text-base font-semibold tabular-nums text-foreground sm:text-lg">{formatDenars(receipt.total, locale)}</p>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
           <span className="flex items-center gap-2 text-ink-2">
@@ -51,9 +51,15 @@ export const ReceiptSummaryCard = ({ receipt, href, onDelete }: IReceiptSummaryC
             </span>
             {t('matchedOf', { matched: receipt.matchedCount, total: receipt.lineCount })}
           </span>
+          {receipt.usuallyCheaperCount ? (
+            <span className="inline-flex items-center gap-1 rounded-chip bg-teal-soft px-1.5 py-0.5 font-medium text-teal">
+              <ArrowTrendingDownIcon aria-hidden className="size-3.5 shrink-0" />
+              {t('usuallyCheaperCount', { count: receipt.usuallyCheaperCount })}
+            </span>
+          ) : null}
         </div>
       </div>
-      {href ? <ChevronRightIcon aria-hidden className="size-5 shrink-0 self-center text-slate" /> : null}
+      {href ? <ChevronRightIcon aria-hidden className="hidden size-5 shrink-0 self-center text-slate sm:block" /> : null}
     </div>
   );
 

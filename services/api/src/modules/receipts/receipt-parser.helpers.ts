@@ -213,6 +213,15 @@ export function normalizeVatLetter(letter: string): VatClassEnum | undefined {
 /** Fiscal receipts print local Macedonian time with no zone marker. */
 export const RECEIPT_TIME_ZONE = 'Europe/Skopje';
 
+// "usually cheaper elsewhere" (ReceiptsService.usuallyCheaper): weeks looked
+// back, how much cheaper a week must be (share and den, both), in what share
+// of the weeks both chains sold it, and the fewest such weeks
+export const RECEIPT_CHEAPER_WEEKS = 8;
+export const RECEIPT_CHEAPER_MIN_SHARE = 0.03;
+export const RECEIPT_CHEAPER_MIN_DEN = 1;
+export const RECEIPT_CHEAPER_MOST = 0.75;
+export const RECEIPT_CHEAPER_MIN_WEEKS = 4;
+
 // timeZone's UTC offset at a given instant, in ms (local minus UTC)
 function timeZoneOffsetMs(instant: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {

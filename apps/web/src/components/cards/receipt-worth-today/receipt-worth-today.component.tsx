@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/20/solid';
 
 import { formatDenars } from '@/utils/helpers/price.helpers';
+import { formatShortDay } from '@/utils/helpers/date.helpers';
 
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 
@@ -25,7 +26,7 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
   const pct = `${share > 0 ? '+' : ''}${share.toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
   const tone = diff > 0 ? 'bg-amber-soft text-foreground' : diff < 0 ? 'bg-teal-soft text-teal' : 'bg-background text-slate';
   const Icon = diff >= 0 ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
-  const day = new Date(`${worth.day}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const day = formatShortDay(worth.day, locale);
   const chains = worth.chains ?? [];
   const pill = (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${tone}`}>
@@ -48,23 +49,23 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
     const paidAt = `${(worth.paid / scale) * 100}%`;
     return (
       <div className="flex flex-col gap-5">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-control border border-line bg-surface p-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <div className="rounded-control border border-line bg-surface p-2.5 sm:p-3">
             <p className="text-xs text-slate">{t('worthPaid')}</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.paid, locale)}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.paid, locale)}</p>
           </div>
-          <div className="rounded-control border border-line bg-surface p-3">
+          <div className="rounded-control border border-line bg-surface p-2.5 sm:p-3">
             <p className="text-xs text-slate">
               {chainName ? t('worthTodayAtDay', { store: chainName, day }) : t('worthTodaySame', { day })}
             </p>
-            <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.atChain, locale)}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums sm:text-2xl">{formatDenars(worth.atChain, locale)}</p>
             <p className="mt-1.5">{pill}</p>
           </div>
         </div>
 
         {isDetail && chains.length > 0 ? (
           <div>
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
               <p className="text-sm font-semibold text-foreground">{t('worthOtherChains')}</p>
               <p className="flex shrink-0 items-center gap-1.5 text-xs text-slate">
                 <span aria-hidden className="h-3 w-0.5 rounded-full bg-ink-2/60" />
@@ -79,9 +80,9 @@ export const ReceiptWorthToday = ({ worth, chainName, isSummary, isDetail }: IRe
                     <ChainMark logoUrl={chain.logoUrl} logoOnDark={chain.logoOnDark} name={chain.name} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2 text-sm">
-                        <span className="truncate font-medium text-foreground">
-                          {chain.name}
-                          <span className="ml-2 text-xs font-normal text-slate">
+                        <span className="min-w-0 font-medium text-foreground">
+                          <span className="block truncate sm:inline">{chain.name}</span>
+                          <span className="block text-xs font-normal text-slate sm:ml-2 sm:inline">
                             {t('worthChainFound', { found: chain.found, total: worth.matchedLines ?? chain.found })}
                           </span>
                         </span>

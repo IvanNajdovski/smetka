@@ -876,7 +876,11 @@
     "matchedOf": "{matched} од {total} препознаени",
     "receiptNotFound": "Оваа сметка не постои или не е ваша.",
     "receiptDeleteFailed": "Сметката не можеше да се избрише. Обидете се повторно.",
-    "worthPaidMark": "колку плативте"
+    "worthPaidMark": "колку плативте",
+    "usuallyCheaperCount": "{count, plural, one {# производ обично е поевтин на друго место} other {# производи обично се поевтини на друго место}}",
+    "usuallyCheaperHint": "Во последните 8 недели друг маркет ги продавал поевтино во повеќето недели. Означени се подолу.",
+    "lineUsuallyCheaperHint": "Поевтино таму во {weeks} од {total} недели, во просек за {amount}",
+    "lineUsuallyCheaperAt": "Обично поевтино во:"
   },
   "ShoppingList": {
     "title": "Листа",

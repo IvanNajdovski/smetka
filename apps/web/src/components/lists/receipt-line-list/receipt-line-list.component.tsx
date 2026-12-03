@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
+import { ArrowTrendingDownIcon, CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
 import { HeartIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
@@ -13,6 +13,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
+import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
 
@@ -55,7 +56,10 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
     openUnmatched ? receipt.lines.filter((l) => !l.goldProductId).map((l) => l.id) : [],
   );
 
-  const matched = collapseByProduct(receipt.lines.filter((l) => l.goldProductId));
+  // the ones another chain usually sells cheaper first
+  const matched = collapseByProduct(receipt.lines.filter((l) => l.goldProductId)).sort(
+    (a, b) => Number(Boolean(b.cheaperAt?.length)) - Number(Boolean(a.cheaperAt?.length)),
+  );
   // today's prices for the matched products (the shopping list's query): one
   // with none is marked before it goes on the list
   const today = useListProductsQuery(matched.map((l) => l.goldProductId as string));
@@ -149,6 +153,29 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     <div className="min-w-0">
                       <p className="line-clamp-2 text-sm text-foreground hover:underline">{name}</p>
                       <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPriceOrNull, line.lineTotal)}</p>
+                      {line.cheaperAt?.length ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-teal">
+                            <ArrowTrendingDownIcon aria-hidden className="size-3.5 shrink-0" />
+                            {tAccount('lineUsuallyCheaperAt')}
+                          </span>
+                          {line.cheaperAt.map((at) => (
+                            <span
+                              key={at.chainId}
+                              className="inline-flex items-center gap-1 rounded-chip bg-teal-soft py-0.5 pr-1.5 pl-0.5 text-xs text-foreground"
+                              title={tAccount('lineUsuallyCheaperHint', {
+                                weeks: at.weeks,
+                                total: at.ofWeeks,
+                                amount: formatDenars(at.saving, locale),
+                              })}
+                            >
+                              <ChainMark logoUrl={at.logoUrl} logoOnDark={at.logoOnDark} name={at.name} size="xs" />
+                              <span className="font-medium">{at.name}</span>
+                              <span className="text-teal tabular-nums">−{formatDenars(at.saving, locale)}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
                       {isUnavailable(line.goldProductId) ? <UnavailableBadge className="mt-1 mr-1" /> : null}
                       {line.unitPriceOrNull !== null &&
                       line.listedPrice !== undefined &&

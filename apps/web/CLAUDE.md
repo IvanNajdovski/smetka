@@ -137,7 +137,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   card and page title; its page shows `receipt-worth-today` with `isDetail`
   (paid vs today at its chain, then every other chain as bars against what
   was paid) and a line's chain list price when it differs from the printed
-  one. No "cheapest mix" and no total-mismatch flag on cards or the page
+  one. Products another chain usually sells cheaper (`usuallyCheaperCount`,
+  `cheaperAt`) get a teal chip on the card, a callout on the page and, on
+  the line, a chip per cheaper chain (logo, name, saving), listed first. No "cheapest mix" and no total-mismatch flag on cards or the page
   (the user found both distracting); only the scan dialog still warns. List cards' "N other chains"
   opens the same panel in a Popover. My products' cards take a `footer`
   (`ProductCard` → `ProductGrid` → `CompareProductList` `cardFooter`): the

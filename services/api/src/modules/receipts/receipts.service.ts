@@ -16,6 +16,7 @@ import type {
   IReceiptWithLines,
   IReceiptWorthToday,
   IReceiptChainToday,
+  IReceiptLineCheaper,
   ICostOverTime,
   ISpendingSummary,
 } from '@smetka/shared-types';
@@ -39,6 +40,11 @@ import {
 } from '../database/schema.js';
 import {
   IParsedReceiptLine,
+  RECEIPT_CHEAPER_MIN_DEN,
+  RECEIPT_CHEAPER_MIN_SHARE,
+  RECEIPT_CHEAPER_MIN_WEEKS,
+  RECEIPT_CHEAPER_MOST,
+  RECEIPT_CHEAPER_WEEKS,
   RECEIPT_TIME_ZONE,
   ReceiptParseError,
   closestTaxNumber,
@@ -269,6 +275,11 @@ export class ReceiptsService {
 
     const items = rows.slice(0, query.limit).map(toReceiptSummary);
     const worth = await this.worthToday(userId, items.map((i) => i.id));
+    const cheaper = await this.usuallyCheaper(items.map((i) => i.id));
+    for (const item of items) {
+      const count = cheaper.counts.get(item.id);
+      if (count) item.usuallyCheaperCount = count;
+    }
     for (const item of items) {
       const w = worth.byReceipt.get(item.id);
       if (w) item.worthToday = w;
@@ -386,7 +397,124 @@ export class ReceiptsService {
       .where(eq(receiptLines.receiptId, receiptId));
 
     const worth = (await this.worthToday(userId, [receiptId])).byReceipt.get(receiptId);
-    return { ...toReceiptSummary(row), ...(worth ? { worthToday: worth } : {}), lines: lines.map(toReceiptLine) };
+    const cheaper = await this.usuallyCheaper([receiptId]);
+    const count = cheaper.counts.get(receiptId);
+    return {
+      ...toReceiptSummary(row),
+      ...(worth ? { worthToday: worth } : {}),
+      ...(count ? { usuallyCheaperCount: count } : {}),
+      lines: lines.map((line) => {
+        const mapped = toReceiptLine(line);
+        const at = mapped.goldProductId ? cheaper.byProduct.get(mapped.goldProductId) : undefined;
+        return at?.length ? { ...mapped, cheaperAt: at } : mapped;
+      }),
+    };
+  }
+
+  /**
+   * The receipts' matched products that another chain has usually sold
+   * cheaper than the receipt's chain: week by week over the last
+   * RECEIPT_CHEAPER_WEEKS (each chain's median store price that week, from
+   * the price_stores spans, as in costOverTime), cheaper by at least
+   * RECEIPT_CHEAPER_MIN_SHARE and RECEIPT_CHEAPER_MIN_DEN in at least
+   * RECEIPT_CHEAPER_MOST of the weeks both sold it (and at least
+   * RECEIPT_CHEAPER_MIN_WEEKS of them). Per product every such chain
+   * (biggest saving first), and how many such products each receipt has.
+   */
+  private async usuallyCheaper(
+    receiptIds: string[],
+  ): Promise<{ byProduct: Map<string, IReceiptLineCheaper[]>; counts: Map<string, number> }> {
+    const byProduct = new Map<string, IReceiptLineCheaper[]>();
+    const counts = new Map<string, number>();
+    if (receiptIds.length === 0) return { byProduct, counts };
+    const rows = (await this.db.execute(sql`
+      with basket as (
+        select distinct r.id as receipt_id, rl.gold_product_id as g, r.chain_id as c
+        from receipts r
+        join receipt_lines rl on rl.receipt_id = r.id and rl.gold_product_id is not null
+        where r.id in (${sql.join(
+          receiptIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )}) and r.chain_id is not null
+      ),
+      weeks as (
+        select generate_series(
+          date_trunc('week', current_date - ${(RECEIPT_CHEAPER_WEEKS - 1) * 7}::int)::date,
+          date_trunc('week', current_date)::date,
+          interval '1 week'
+        )::date as w
+      ),
+      weekly as (
+        select sg.gold_product_id as g, rp.chain_id as c, wk.w,
+               percentile_cont(0.5) within group (order by pp.price::float8) as price
+        from (select distinct g from basket) bg
+        join silver_products_gold_product sg on sg.gold_product_id = bg.g
+        join raw_products rp on rp.silver_product_id = sg.silver_product_id
+        join prices pp on pp.raw_product_id = rp.id
+        join price_stores ps on ps.price_id = pp.id
+        join weeks wk on ps.first_seen <= wk.w + 6 and ps.last_seen >= wk.w
+        group by 1, 2, 3
+      ),
+      pairs as (select distinct g, c from basket),
+      compared as (
+        select p.g, p.c, o.c as other, count(*)::int as of_weeks,
+               count(*) filter (
+                 where o.price <= m.price * (1 - ${RECEIPT_CHEAPER_MIN_SHARE}::float8)
+                   and o.price <= m.price - ${RECEIPT_CHEAPER_MIN_DEN}::float8
+               )::int as weeks,
+               avg(m.price - o.price) filter (
+                 where o.price <= m.price * (1 - ${RECEIPT_CHEAPER_MIN_SHARE}::float8)
+                   and o.price <= m.price - ${RECEIPT_CHEAPER_MIN_DEN}::float8
+               ) as saving
+        from pairs p
+        join weekly m on m.g = p.g and m.c = p.c
+        join weekly o on o.g = p.g and o.w = m.w and o.c <> p.c
+        group by 1, 2, 3
+      ),
+      best as (
+        select g, c, other, weeks, of_weeks, saving
+        from compared
+        where of_weeks >= ${RECEIPT_CHEAPER_MIN_WEEKS}
+          and weeks >= of_weeks * ${RECEIPT_CHEAPER_MOST}::float8
+      )
+      select b.receipt_id, b.g, best.other, ch.name, ch.logo_url, ch.logo_on_dark,
+             best.weeks, best.of_weeks, best.saving::float8 as saving
+      from basket b
+      join best on best.g = b.g and best.c = b.c
+      join chains ch on ch.id = best.other
+      order by b.receipt_id, b.g, best.saving desc, ch.name
+    `)) as unknown as {
+      receipt_id: string;
+      g: string;
+      other: string;
+      name: string;
+      logo_url: string | null;
+      logo_on_dark: boolean;
+      weeks: number;
+      of_weeks: number;
+      saving: number;
+    }[];
+    const seen = new Set<string>();
+    for (const r of rows) {
+      if (!seen.has(`${r.receipt_id}:${r.g}`)) {
+        seen.add(`${r.receipt_id}:${r.g}`);
+        counts.set(r.receipt_id, (counts.get(r.receipt_id) ?? 0) + 1);
+      }
+      if (seen.has(`${r.g}:${r.other}`)) continue;
+      seen.add(`${r.g}:${r.other}`);
+      const list = byProduct.get(r.g) ?? [];
+      byProduct.set(r.g, list);
+      list.push({
+        chainId: r.other,
+        name: r.name,
+        ...(r.logo_url ? { logoUrl: r.logo_url } : {}),
+        ...(r.logo_on_dark ? { logoOnDark: true } : {}),
+        weeks: Number(r.weeks),
+        ofWeeks: Number(r.of_weeks),
+        saving: Math.round(Number(r.saving) * 100) / 100,
+      });
+    }
+    return { byProduct, counts };
   }
 
   /**

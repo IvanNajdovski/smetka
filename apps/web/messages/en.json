@@ -876,7 +876,11 @@
     "matchedOf": "{matched} of {total} matched",
     "receiptNotFound": "This receipt doesn’t exist, or it isn’t yours.",
     "receiptDeleteFailed": "The receipt couldn’t be deleted. Try again.",
-    "worthPaidMark": "what you paid"
+    "worthPaidMark": "what you paid",
+    "usuallyCheaperCount": "{count, plural, one {# product is usually cheaper elsewhere} other {# products are usually cheaper elsewhere}}",
+    "usuallyCheaperHint": "Over the last 8 weeks, another market sold them for less in most weeks. They’re marked below.",
+    "lineUsuallyCheaperHint": "Cheaper there in {weeks} of {total} weeks, by {amount} on average",
+    "lineUsuallyCheaperAt": "Usually cheaper at:"
   },
   "ShoppingList": {
     "title": "List",
