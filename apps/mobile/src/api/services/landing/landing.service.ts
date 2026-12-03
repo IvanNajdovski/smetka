@@ -10,6 +10,9 @@ export const getProducts = (query: Partial<TLandingProductsQuery>) => apiClient.
 
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 
+/** every department, or with `departmentId` its subcategories (each with a few products) */
+export const getProductRows = (departmentId?: string) => apiClient.getLandingProductRows(departmentId ? { departmentId } : {});
+
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
 
 export const getDeals = () => apiClient.getLandingDeals();

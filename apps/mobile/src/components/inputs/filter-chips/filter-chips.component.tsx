@@ -4,7 +4,7 @@ import type { IFilterChipsProps } from './filter-chips.types';
 
 // A row of chips that scrolls sideways, one picked (apps/web's filter-chip
 // row); the picked chip uses bg-foreground/text-background, which flip
-export const FilterChips = ({ label, options, value, onChange }: IFilterChipsProps) => {
+export const FilterChips = ({ label, options, value, onChange, isSmall = false }: IFilterChipsProps) => {
   return (
     <ScrollView
       horizontal
@@ -20,9 +20,11 @@ export const FilterChips = ({ label, options, value, onChange }: IFilterChipsPro
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             onPress={() => onChange(option.value)}
-            className={`rounded-chip border px-3 py-1.5 ${isSelected ? 'border-foreground bg-foreground' : 'border-line active:bg-surface'}`}
+            className={`rounded-chip border ${isSmall ? 'px-2.5 py-1' : 'px-3 py-1.5'} ${isSelected ? 'border-foreground bg-foreground' : 'border-line active:bg-surface'}`}
           >
-            <Text className={`text-sm ${isSelected ? 'text-background' : 'text-foreground'}`}>{option.label}</Text>
+            <Text className={`${isSmall ? 'text-xs' : 'text-sm'} ${isSelected ? 'text-background' : isSmall ? 'text-ink-2' : 'text-foreground'}`}>
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}

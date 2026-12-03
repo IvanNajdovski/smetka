@@ -275,10 +275,14 @@
   "Search": {
     "title": "Kërko",
     "label": "Kërko produkte",
-    "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht.",
+    "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht. Ose zgjidhni një kategori.",
     "noResults": "Asnjë produkt për \"{q}\".",
     "loadError": "Kërkimi dështoi. Kontrolloni lidhjen dhe provoni sërish.",
-    "results": "{total, plural, one {{total} produkt} other {{total} produkte}}"
+    "results": "{total, plural, one {{total} produkt} other {{total} produkte}}",
+    "all": "Të gjitha",
+    "departments": "Kategoritë",
+    "subcategories": "Nënkategoritë",
+    "noProducts": "Sot nuk ka produkte këtu."
   },
   "ProductRow": {
     "atChain": "te {chain}",
