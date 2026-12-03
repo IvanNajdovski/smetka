@@ -48,12 +48,34 @@ app only runs as a **development build** (`expo-dev-client` is installed):
 Plain HTTP to a LAN API works in debug builds. A release build would need
 HTTPS (Android blocks cleartext, iOS ATS) — there is no deployed API yet.
 
-**Never verified on a device as of 2026-10-01.** The cloud session that
-built this had no Android SDK (dl.google.com blocked) and no macOS. What was
-checked: `expo export` bundles for both platforms, `expo prebuild`
-generates both native projects with the expected permissions, and
-`expo-modules-autolinking` links the ML Kit, camera and secure-store
-modules on both. No Gradle/Xcode compile, no run on a phone.
+**Verified on the Android emulator** (API 37, Pixel 7 image): the Gradle
+build passes as is (~5 min cold), sign-in, receipts, spending and the
+camera permission + live preview work against a local API. **Not yet
+verified:** a real receipt (needs a phone: the emulator camera is a virtual
+room), iOS.
+
+Local setup gotchas (macOS):
+
+- **JDK**: Gradle is built with Android Studio's bundled JDK 21
+  (`JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`);
+  a newer system JDK isn't tested. `ANDROID_HOME=~/Library/Android/sdk`.
+- **Ports**: if another project already holds 8081 (Metro) or 3001 (API),
+  the dev client silently loads the *other* project's bundle. Run Metro on
+  its own port (`npx expo start --dev-client --port 8082`,
+  `adb reverse tcp:8082 tcp:8082`) and the API with `PORT=` in
+  `services/api/.env`, matching `EXPO_PUBLIC_API_URL`. Open the app with
+  `adb shell am start -p mk.smetka.app -a android.intent.action.VIEW -d
+  "exp+mobile://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"`
+  (`-p` matters: another dev client also answers `exp+mobile://`).
+- **Sign-up** on a local API needs `AUTH_SIGNUP_ENABLED=true` in
+  `services/api/.env` (off by default, 403 "Sign-up is closed").
+- **The local database must have the schema through the latest migration**
+  (`services/api/CLAUDE.md`, Migrations): a database restored from an old
+  dump answers 500 on receipts, lists and product pages. Apply missing
+  `drizzle/*.sql` files one by one (`psql -1 -v ON_ERROR_STOP=1`), not
+  `db:push`, which offers to truncate `prices` for a unique constraint.
+- Typing with `adb shell input keyevent KEYCODE_BACK` to hide the keyboard
+  leaves the app; tap outside the field instead.
 
 ## Architecture
 
