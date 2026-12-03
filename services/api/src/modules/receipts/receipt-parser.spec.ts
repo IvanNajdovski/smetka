@@ -55,26 +55,48 @@ describe('parseReceiptBody', () => {
 });
 
 describe('parseQrPayload', () => {
-  it('extracts device serial and receipt number', () => {
-    const payload = 'AC123456789AC123456789AC00042';
-    const result = parseQrPayload(Buffer.from(payload, 'latin1'));
-    expect(result).toEqual({ deviceSerial: 'AC123456789', receiptNumber: '00042' });
+  const payload = (prefix: string, tail: number[]) => Buffer.concat([Buffer.from(prefix, 'latin1'), Buffer.from(tail)]);
+
+  // real codes (2026-12-03): the receipt number is the little-endian counter
+  // after the ASCII prefix, which matches the number printed beside ДАТУМ
+  it.each([
+    ['KAM 26-11-2026', 'AC455113913AC455113913AC00266173', [0xee, 0x01, 0x01, 0x00, 0x00, 0x00], '0066030'],
+    ['Spar 12-11-2026', 'AC455111293AC455111293AC00239136', [0x15, 0xea, 0x04, 0x00, 0x00, 0x00], '0322069'],
+    ['dm 15-11-2026', 'AC455111220AC455111220AC00238977', [0x1c, 0xd3, 0x01, 0x00, 0x00, 0x00], '0119580'],
+  ])('%s: the printed receipt number', (_label, prefix, tail, receiptNumber) => {
+    const serial = prefix.slice(0, 11);
+    expect(parseQrPayload(payload(prefix, tail))).toEqual({ deviceSerial: serial, receiptNumber });
   });
 
-  it('tolerates trailing non-UTF8 bytes after the printable prefix', () => {
-    const printable = Buffer.from('AC123456789AC123456789AC00042', 'latin1');
-    const withJunk = Buffer.concat([printable, Buffer.from([0xff, 0xfe, 0x00])]);
-    const result = parseQrPayload(withJunk);
-    expect(result.receiptNumber).toBe('00042');
+  it('two receipts from the same register get different numbers (the bug: both keyed 00266360)', () => {
+    const prefix = 'AC455113911AC455113911AC00266360';
+    const first = parseQrPayload(payload(prefix, [0x53, 0xa0, 0x02, 0x00, 0x00]));
+    const second = parseQrPayload(payload(prefix, [0x54, 0xa0, 0x02, 0x00, 0x00]));
+    expect(first.receiptNumber).toBe('0172115');
+    expect(second.receiptNumber).toBe('0172116');
   });
 
-  it('reads a real Data Matrix payload (KAM, 2026-11-23) without the binary tail', () => {
-    // the tail starts 0x53 ('S'), the printed counter 0172115 little-endian
-    const payload = Buffer.from(
+  it('a counter whose first byte is an ASCII digit is not swallowed by the prefix', () => {
+    // 0x35 = '5'
+    const result = parseQrPayload(payload('AC455113911AC455113911AC00266360', [0x35, 0x01, 0x00, 0x00, 0x00]));
+    expect(result.receiptNumber).toBe(String(0x0135).padStart(7, '0'));
+  });
+
+  it('reads a real Data Matrix payload (KAM, 2026-11-23)', () => {
+    const real = Buffer.from(
       'QUM0NTUxMTM5MTFBQzQ1NTExMzkxMUFDMDAyNjYzNjBToAIAAAAAAEq7ifEH6VJ0pkVZnY6pH4YrpyoGz0c2MgJJNt70mdxTfK9GTjywo9i6S0tNKZC2eAMJNX9B5Ln+3k4elyHDdc89498AvruKXcJgLUsWov2lchJ+UnHlyFDTSJxjLtSSyQ==',
       'base64',
     );
-    expect(parseQrPayload(payload)).toEqual({ deviceSerial: 'AC455113911', receiptNumber: '00266360' });
+    expect(parseQrPayload(real)).toEqual({ deviceSerial: 'AC455113911', receiptNumber: '0172115' });
+  });
+
+  it('refuses a payload whose counter was lost to a UTF-8 decode', () => {
+    const lossy = payload('AC455113913AC455113913AC00266173', [0xef, 0xbf, 0xbd, 0x01, 0x01, 0x00]);
+    expect(() => parseQrPayload(lossy)).toThrow(/lost in decoding/);
+  });
+
+  it('throws on a payload with no counter after the prefix', () => {
+    expect(() => parseQrPayload(Buffer.from('AC123456789AC123456789AC00042', 'latin1'))).toThrow();
   });
 
   it('throws on a payload that does not match the expected shape', () => {
