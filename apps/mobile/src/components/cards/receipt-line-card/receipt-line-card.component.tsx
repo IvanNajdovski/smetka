@@ -2,15 +2,18 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
+import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars, formatQty } from '@/utils/helpers/format.helpers';
 
 import type { IReceiptLineCardProps } from './receipt-line-card.types';
 
-export const ReceiptLineCard = ({ line, receiptId, canMatch }: IReceiptLineCardProps) => {
+export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggleSelected }: IReceiptLineCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('Receipts');
+  const tFollow = useTranslations('Follow');
 
   const [isPicking, setIsPicking] = useState(false);
   // a register cuts long names short; the user can pick which listing it was
@@ -32,7 +35,25 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch }: IReceiptLineCardP
             </Pressable>
           ) : null}
         </View>
-        <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
+        <View className="items-end gap-2">
+          <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
+          {onToggleSelected && line.goldProductId ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel={tFollow('follow')}
+              accessibilityState={{ checked: isSelected }}
+              onPress={onToggleSelected}
+              hitSlop={8}
+              className={`size-10 items-center justify-center rounded-control border ${isSelected ? 'border-teal' : 'border-line'}`}
+            >
+              <AppIcon
+                name={isSelected ? AppIconEnum.HeartSolid : AppIconEnum.Heart}
+                token={isSelected ? 'teal' : 'slate'}
+                size={20}
+              />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       {canPick && isPicking ? (
         <ReceiptLineSuggestions receiptId={receiptId} lineId={line.id} onMatched={() => setIsPicking(false)} />

@@ -229,13 +229,23 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 ## Receipt capture
 
 `hooks/use-capture-flow`: a pure reducer (`use-capture-flow.helpers.ts`,
-unit-tested) drives code scan → photo → OCR → review → upload → result. The app
-does no receipt parsing: it sends the QR bytes (base64) and the OCR lines
-to `POST /receipts`, and the server parses, checks the total and sets
-`parseStatus` (see `services/api/CLAUDE.md`, Receipts). Only `ok` is shown
-as saved. `total_mismatch`/`manual` ask for a retake that keeps the scanned
-QR, and the server replaces the earlier upload of the same receipt. The
-photo itself never leaves the phone.
+unit-tested) drives code scan → photo → OCR → review → upload → matching →
+result, apps/web's scan modal step for step. The app does no receipt
+parsing: it sends the QR bytes (base64) and the OCR lines to `POST
+/receipts` with `draft: true`, and the server parses, checks the total and
+sets `parseStatus` (see `services/api/CLAUDE.md`, Receipts). The hook then
+resolves the draft's lines one at a time (`indicators/matching-progress`:
+"3 / 10" and the printed line) and puts the result in the receipt's query
+cache. The result step shows the lines (an unmatched one can be matched
+by hand), matched products ticked with a heart; Save keeps the receipt and
+follows the ticked ones, then opens My products (or the receipt when none
+was ticked). A `total_mismatch` receipt can still be saved (it stays out of
+spending) or retaken: the retake keeps the scanned QR, and the server
+replaces the earlier upload. **Leaving without Save deletes the draft**
+(close, start over, retake, or the screen going away); a receipt saved
+before comes back `saved` and is never deleted. `runRef` stops a late
+upload or matching loop of a scan the user already left. The photo itself
+never leaves the phone. The receipt page has Remove (two taps).
 
 While the receipt is read, `indicators/receipt-reading-loader` shows the
 brand mark with a scan band sweeping down it (Reanimated + `react-native-svg`,

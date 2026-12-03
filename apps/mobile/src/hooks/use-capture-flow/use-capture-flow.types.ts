@@ -6,6 +6,9 @@ export enum CaptureStepEnum {
   Recognizing = 'recognizing',
   Review = 'review',
   Uploading = 'uploading',
+  /** the draft's lines matched one by one: "3 / 10" and the line's text */
+  Matching = 'matching',
+  /** the draft (or a receipt saved before) with its lines, waiting for Save */
   Result = 'result',
 }
 
@@ -24,6 +27,14 @@ export type TCaptureState =
   | { step: CaptureStepEnum.Recognizing; qrPayloadBase64: string }
   | { step: CaptureStepEnum.Review; qrPayloadBase64: string; lines: string[]; error?: CaptureErrorEnum }
   | { step: CaptureStepEnum.Uploading; qrPayloadBase64: string; lines: string[] }
+  | {
+      step: CaptureStepEnum.Matching;
+      qrPayloadBase64: string;
+      receipt: IReceipt;
+      done: number;
+      total: number;
+      current?: string;
+    }
   | { step: CaptureStepEnum.Result; qrPayloadBase64: string; receipt: IReceipt };
 
 export type TCaptureAction =
@@ -32,6 +43,7 @@ export type TCaptureAction =
   | { type: 'ocr-succeeded'; lines: string[] }
   | { type: 'ocr-failed'; error: CaptureErrorEnum }
   | { type: 'upload-started' }
+  | { type: 'matching'; receipt: IReceipt; done: number; total: number; current?: string }
   | { type: 'upload-succeeded'; receipt: IReceipt }
   | { type: 'upload-failed'; error: CaptureErrorEnum }
   | { type: 'qr-rejected'; error: CaptureErrorEnum }

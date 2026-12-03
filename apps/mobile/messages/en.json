@@ -128,7 +128,10 @@
     "suggestionsEmpty": "No products start with this name. It may be new at this store.",
     "suggestionsError": "Couldn't load the products. Try again later.",
     "suggestionsSaveError": "Couldn't save your choice. Try again.",
-    "samePrice": "Same price"
+    "samePrice": "Same price",
+    "remove": "Remove",
+    "removeConfirm": "Remove receipt?",
+    "deleteFailed": "The receipt couldn’t be deleted. Try again."
   },
   "Spending": {
     "title": "Spending",
@@ -160,19 +163,20 @@
     "send": "Send receipt",
     "sending": "Sending…",
     "retake": "Retake photo",
-    "saved": "Saved",
-    "addsUp": "The items add up to the printed total.",
-    "viewReceipt": "View receipt",
-    "scanAnother": "Scan another",
-    "notSaved": "Not saved yet",
-    "mismatch": "The items we read don't add up to the total printed on the receipt, so it isn't counted in your spending. Retake the photo with the whole item list in frame.",
     "manual": "We couldn't find the total or any items on the photo, so it isn't counted in your spending. Retake the photo, flat and in good light.",
     "errors": {
       "noText": "We couldn't read any text. Hold the phone flat over the receipt, in good light, and try again.",
       "ocrFailed": "Reading the photo failed. Try taking it again.",
       "uploadFailed": "Couldn't send the receipt. Check your connection and try again.",
       "qrRejected": "This code couldn't be read as a fiscal receipt. Scan it again, close up."
-    }
+    },
+    "matching": "Matching the products…",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveFollow": "Save · {count} to My products",
+    "savedBefore": "You saved this receipt before; Save just updates My products.",
+    "scanMismatch": "The lines don’t add up to the receipt’s total. You can still save it, but it won’t count in your spending; scanning it again with a sharper photo replaces it.",
+    "saveFailed": "The receipt couldn’t be saved. Try Save again."
   },
   "Diet": {
     "label": "Diet facts",

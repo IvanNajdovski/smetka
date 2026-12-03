@@ -273,7 +273,7 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
 - `components/steps/` — one full-screen step of a multi-step flow, driven
   by a parent screen's state machine (added 2026-10-01 for the receipt
   capture flow: `qr-scan-step`, `photo-step`, `review-step`,
-  `result-step`, switched on by `app/capture.tsx` from
+  `result-step` (the draft's lines, hearts and Save), switched on by `app/capture.tsx` from
   `hooks/use-capture-flow`). Not a form (no schema submit) and not a
   layout (it doesn't wrap other screens).
 

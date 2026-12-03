@@ -38,6 +38,32 @@ describe('captureReducer', () => {
     });
   });
 
+  it('shows matching progress between the upload and the result', () => {
+    const draft = receipt(ReceiptParseStatusEnum.Ok);
+    const matching = run([
+      { type: 'qr-scanned', qrPayloadBase64: QR },
+      { type: 'photo-taken' },
+      { type: 'ocr-succeeded', lines: ['a', 'b'] },
+      { type: 'upload-started' },
+      { type: 'matching', receipt: draft, done: 0, total: 2, current: 'a' },
+      { type: 'matching', receipt: draft, done: 1, total: 2, current: 'b' },
+    ]);
+    expect(matching).toEqual({
+      step: CaptureStepEnum.Matching,
+      qrPayloadBase64: QR,
+      receipt: draft,
+      done: 1,
+      total: 2,
+      current: 'b',
+    });
+    expect(captureReducer(matching, { type: 'upload-succeeded', receipt: draft }).step).toBe(CaptureStepEnum.Result);
+  });
+
+  it('ignores matching progress outside the upload', () => {
+    const state = run([{ type: 'matching', receipt: receipt(ReceiptParseStatusEnum.Ok), done: 0, total: 1 }]);
+    expect(state).toEqual(INITIAL_CAPTURE_STATE);
+  });
+
   it('ignores a second barcode callback once past the QR step', () => {
     const state = run([
       { type: 'qr-scanned', qrPayloadBase64: QR },

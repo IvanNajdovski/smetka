@@ -1,17 +1,46 @@
 import { ApiError } from '@smetka/api-client';
-import { useCallback, useReducer } from 'react';
+import type { IReceipt, IReceiptWithLines } from '@smetka/shared-types';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 
-import { useUploadReceiptMutation } from '@/api/queries/receipts/receipts.queries';
+import {
+  RECEIPTS_QUERY_KEY,
+  useSaveReceiptMutation,
+  useUploadReceiptMutation,
+} from '@/api/queries/receipts/receipts.queries';
+import { useFollowManyMutation } from '@/api/queries/watchlist/watchlist.queries';
+import * as receiptsService from '@/api/services/receipts/receipts.service';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
 import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
 import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 
+// apps/web's receipt scan: the receipt goes up as a draft, its lines are
+// matched one at a time (so the screen can say which), and only Save keeps
+// it. Leaving any other way (close, start over, retake) deletes the draft;
+// a receipt saved before stays.
 export const useCaptureFlow = () => {
+  const queryClient = useQueryClient();
   const uploadMutation = useUploadReceiptMutation();
+  const saveMutation = useSaveReceiptMutation();
+  const followManyMutation = useFollowManyMutation();
+
+  // the unsaved draft's id, deleted if the user leaves without Save
+  const draftIdRef = useRef<string>(undefined);
+  // bumped when the user leaves the scan (close, start over, retake), so a
+  // late upload or matching loop of the old one stops instead of acting on
+  // the new one
+  const runRef = useRef(0);
 
   const [state, dispatch] = useReducer(captureReducer, INITIAL_CAPTURE_STATE);
+
+  const discardDraft = useCallback(() => {
+    runRef.current += 1;
+    const draftId = draftIdRef.current;
+    draftIdRef.current = undefined;
+    if (draftId) void receiptsService.deleteReceipt(draftId).catch(() => undefined);
+  }, []);
 
   /** `data` is expo-camera's decoded QR string — see qr-payload.helpers.ts for why it can't be raw bytes. */
   const onQrScanned = useCallback((data: string) => {
@@ -28,15 +57,51 @@ export const useCaptureFlow = () => {
     }
   }, []);
 
+  // a line that fails stays unmatched, for the suggestions
+  const matchLines = useCallback(
+    async (uploaded: IReceipt, run: number) => {
+      if (uploaded.saved) return dispatch({ type: 'upload-succeeded', receipt: uploaded });
+      draftIdRef.current = uploaded.id;
+      let draft: IReceiptWithLines;
+      try {
+        draft = await receiptsService.getReceipt(uploaded.id);
+      } catch {
+        return dispatch({ type: 'upload-succeeded', receipt: uploaded });
+      }
+      const pending = draft.lines.filter((line) => !line.goldProductId);
+      const lines = [...draft.lines];
+      for (const [index, line] of pending.entries()) {
+        if (runRef.current !== run) return;
+        dispatch({ type: 'matching', receipt: uploaded, done: index, total: pending.length, current: line.rawString });
+        try {
+          const resolved = await receiptsService.resolveReceiptLine(uploaded.id, line.id);
+          lines[lines.findIndex((l) => l.id === line.id)] = resolved;
+        } catch {
+          // left for the suggestions
+        }
+      }
+      if (runRef.current !== run) return;
+      queryClient.setQueryData<IReceiptWithLines>([...RECEIPTS_QUERY_KEY, uploaded.id], {
+        ...draft,
+        lines,
+        matchedCount: lines.filter((line) => line.goldProductId).length,
+      });
+      dispatch({ type: 'upload-succeeded', receipt: uploaded });
+    },
+    [queryClient],
+  );
+
   const onUpload = useCallback(async () => {
     if (state.step !== CaptureStepEnum.Review) return;
     dispatch({ type: 'upload-started' });
+    const run = runRef.current;
+    let uploaded: IReceipt;
     try {
-      const receipt = await uploadMutation.mutateAsync({
+      uploaded = await uploadMutation.mutateAsync({
         qrPayloadBase64: state.qrPayloadBase64,
         ocrLines: state.lines,
+        draft: true,
       });
-      dispatch({ type: 'upload-succeeded', receipt });
     } catch (error) {
       // 422: the server couldn't parse the QR payload at all
       if (error instanceof ApiError && error.status === 422) {
@@ -44,12 +109,54 @@ export const useCaptureFlow = () => {
       } else {
         dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
       }
+      return;
     }
-  }, [state, uploadMutation]);
+    // left while it uploaded: throw the draft away
+    if (runRef.current !== run) {
+      if (!uploaded.saved) void receiptsService.deleteReceipt(uploaded.id).catch(() => undefined);
+      return;
+    }
+    await matchLines(uploaded, run);
+  }, [state, uploadMutation, matchLines]);
 
-  const onRetakePhoto = useCallback(() => dispatch({ type: 'retake-photo' }), []);
+  /** Save: the receipt is kept, then the ticked products are followed. True when both went through. */
+  const onSave = useCallback(
+    async (followIds: string[]) => {
+      if (state.step !== CaptureStepEnum.Result) return false;
+      try {
+        await saveMutation.mutateAsync(state.receipt.id);
+        draftIdRef.current = undefined;
+        await followManyMutation.mutateAsync(followIds);
+      } catch {
+        return false; // shown under the lines; Save can be pressed again
+      }
+      return true;
+    },
+    [state, saveMutation, followManyMutation],
+  );
 
-  const onRestart = useCallback(() => dispatch({ type: 'restart' }), []);
+  const onRetakePhoto = useCallback(() => {
+    discardDraft();
+    dispatch({ type: 'retake-photo' });
+  }, [discardDraft]);
 
-  return { state, onQrScanned, onPhotoTaken, onUpload, onRetakePhoto, onRestart };
+  const onRestart = useCallback(() => {
+    discardDraft();
+    dispatch({ type: 'restart' });
+  }, [discardDraft]);
+
+  // leaving the screen without Save
+  useEffect(() => discardDraft, [discardDraft]);
+
+  return {
+    state,
+    isSaving: saveMutation.isPending || followManyMutation.isPending,
+    saveError: saveMutation.error ?? followManyMutation.error,
+    onQrScanned,
+    onPhotoTaken,
+    onUpload,
+    onSave,
+    onRetakePhoto,
+    onRestart,
+  };
 };

@@ -57,3 +57,26 @@ export const useMatchReceiptLineMutation = (receiptId: string) => {
     },
   });
 };
+
+export const useSaveReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.saveReceipt,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+    },
+  });
+};
+
+export const useDeleteReceiptMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: receiptsService.deleteReceipt,
+    onSuccess: (_data, receiptId) => {
+      queryClient.removeQueries({ queryKey: [...RECEIPTS_QUERY_KEY, receiptId] });
+      void queryClient.invalidateQueries({ queryKey: RECEIPTS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: SPENDING_QUERY_KEY });
+    },
+  });
+};

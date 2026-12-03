@@ -5,4 +5,7 @@ export interface IReceiptLineCardProps {
   receiptId: string;
   /** the receipt's store, and so its chain, is known: an unmatched line can be matched by hand */
   canMatch: boolean;
+  /** a scan's Save follows the ticked products: the heart on a matched line (absent: no heart) */
+  isSelected?: boolean;
+  onToggleSelected?: () => void;
 }

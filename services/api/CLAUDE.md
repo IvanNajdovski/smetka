@@ -213,16 +213,17 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   parse, without counting an already-`ok` one in the stats again. `parseStatus` is `ok` only when line
   totals add up to the total within 0.5 ден (KAM rounds the total to the
   whole denar). VAT is derived from line VAT classes.
-- **Drafts (website scans):** `draft: true` on upload stores the receipt
-  with `saved = false` (migration 0084, default true, so the phone app's
-  uploads stay saved) and its lines unmatched. The website then calls
+- **Drafts (website and app scans):** `draft: true` on upload stores the receipt
+  with `saved = false` (migration 0084, default true for callers that
+  leave it out) and its lines unmatched. The website and the app then call
   `POST /receipts/:id/lines/:lineId/resolve` per line (the upload's
   matching, one line at a time, for its "3 / 10" progress) and
   `POST /receipts/:id/save`, which settles `parseStatus` from the
   database-priced lines and counts an `ok` receipt's stats. Drafts are left
   out of the list, spending and stats, and `matchLine` doesn't count them;
-  a re-upload replaces a draft. Closing the modal without saving deletes
-  the draft; one left behind by a closed tab stays (nothing cleans them up yet).
+  a re-upload replaces a draft. Leaving the scan without saving deletes
+  the draft; one left behind by a closed tab or a killed app stays
+  (nothing cleans them up yet).
 - Lines resolve through `silverProducts` by `(chainId, chainSku)`, then by
   exact `(chainId, rawString)` (learning the SKU back onto the row), then by
   a script-blind key (`receipt-match-key.helpers.ts`: Spar prints Cyrillic

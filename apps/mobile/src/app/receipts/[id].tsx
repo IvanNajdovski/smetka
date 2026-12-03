@@ -4,8 +4,9 @@ import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import { useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
+import { useDeleteReceiptMutation, useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-line-card.component';
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -18,6 +19,7 @@ const ReceiptDetailScreen = () => {
   const t = useTranslations('Receipts');
   const { id } = useLocalSearchParams<{ id: string }>();
   const receiptQuery = useReceiptQuery(id);
+  const deleteMutation = useDeleteReceiptMutation();
 
   const receipt = receiptQuery.data;
 
@@ -35,6 +37,9 @@ const ReceiptDetailScreen = () => {
 
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
+  // a wrong scan: the receipt and its lines go, and spending is rebuilt
+  const handleRemove = () => deleteMutation.mutate(receipt.id, { onSuccess: () => router.back() });
+
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <FlatList
@@ -44,11 +49,14 @@ const ReceiptDetailScreen = () => {
         ListHeaderComponent={
           <View className="gap-3 py-5">
             <View className="gap-1">
-              <Text className="text-lg font-medium text-foreground">
+              <View className="flex-row items-start justify-between gap-3">
+              <Text className="flex-1 text-lg font-medium text-foreground">
                 {receipt.storeName
                   ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
                   : t('unknownStore')}
               </Text>
+                <ConfirmButton label={t('remove')} confirmLabel={t('removeConfirm')} onConfirm={handleRemove} />
+              </View>
               <Text className="text-sm text-slate">
                 {formatDate(receipt.purchasedAt)} · {t('receiptNumber', { number: receipt.receiptNumber })}
               </Text>
@@ -63,6 +71,7 @@ const ReceiptDetailScreen = () => {
               </View>
               <ParseStatusBadge status={receipt.parseStatus} />
             </View>
+            {deleteMutation.isError ? <FormBanner tone="error">{t('deleteFailed')}</FormBanner> : null}
             {!isOk ? (
               <View className="gap-3">
                 <FormBanner tone="warning">{t('notCountedBanner')}</FormBanner>
