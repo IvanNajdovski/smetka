@@ -275,10 +275,14 @@
   "Search": {
     "title": "Search",
     "label": "Search products",
-    "hint": "Type at least 2 letters: a product, a brand, in Cyrillic or Latin.",
+    "hint": "Type at least 2 letters: a product or brand, in Cyrillic or Latin. Or pick a category.",
     "noResults": "No products match \"{q}\".",
     "loadError": "Couldn't search. Check your connection and try again.",
-    "results": "{total, plural, one {{total} product} other {{total} products}}"
+    "results": "{total, plural, one {{total} product} other {{total} products}}",
+    "all": "All",
+    "departments": "Categories",
+    "subcategories": "Subcategories",
+    "noProducts": "No products here today."
   },
   "ProductRow": {
     "atChain": "at {chain}",

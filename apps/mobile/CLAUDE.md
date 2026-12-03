@@ -156,14 +156,21 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['products', id, 'stores']` (loaded when a chain's Stores opens),
   `['products', 'list', ids]` (the list's prices, one request),
   `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
-  `['products', 'page', filter]` is every paged product list (search `q`,
-  a brand's `brandId`/`categoryId`, a chain's `chain` slug); `['deals']`,
+  `['products', 'page', filter]` is every paged product list (search `q`
+  with Search's `departmentId`/`categoryId`, a brand's
+  `brandId`/`categoryId`, a chain's `chain` slug);
+  `['products', 'categories', department]` is Search's chips (from
+  `GET /landing/products/rows`, an hour); `['deals']`,
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`. Deals and the chain
   directory stay fresh for an hour (prices change once a day).
 - **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
-  same as the site. Rows follow ui-components.md's "Product rows". With
-  nothing typed it shows Browse: Promotions (`/deals`), Brands, Chains.
+  same as the site. Rows follow ui-components.md's "Product rows". Under
+  the box, the departments as chips; picking one lists its products (no
+  typing needed) and adds a smaller row of its subcategories (`isSmall`).
+  A department resets the subcategory; the typed text narrows within
+  both. With nothing typed or picked it shows Browse: Promotions
+  (`/deals`), Brands, Chains.
   Home shows the first 12 promotions (`carousels/deals-carousel`).
 - **Home** (`(tabs)/index`) adapts. Signed in with saved receipts, in the
   brief's order:

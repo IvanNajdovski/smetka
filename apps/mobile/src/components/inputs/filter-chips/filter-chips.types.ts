@@ -10,4 +10,6 @@ export interface IFilterChipsProps {
   options: IFilterChipOption[];
   value?: string;
   onChange: (value?: string) => void;
+  /** smaller chips for a second, narrower row (Search's subcategories) */
+  isSmall?: boolean;
 }
