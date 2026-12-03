@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
-import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema } from '@smetka/validation';
-import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -52,6 +52,21 @@ export class LandingController {
   @Get('products/:id/stores')
   async productStores(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.productStores(id);
+  }
+
+  /** the product page's "Similar by" chips: each option's count */
+  @Get('products/:id/similar/options')
+  async similarOptions(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.similarOptions(id);
+  }
+
+  /** the product page's "Similar by" row: one option, one page */
+  @Get('products/:id/similar')
+  async similarProducts(
+    @Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string,
+    @Query(new ZodValidationPipe(landingSimilarQuerySchema)) query: TLandingSimilarQuery,
+  ) {
+    return this.landingService.similarProducts(id, query);
   }
 
   /** a merged-away product's new page (404 when there is none) */

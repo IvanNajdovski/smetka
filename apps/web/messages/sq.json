@@ -343,7 +343,17 @@
     "cheapest": "Më i liri",
     "spottedProblem": "Vutë re diçka të gabuar?",
     "similarTitle": "Produkte të ngjashme",
-    "similarSubtitle": "Më shumë në {category}, me çmimin në çdo zinxhir"
+    "similarSubtitle": "Më shumë në {category}, me çmimin në çdo zinxhir",
+    "similarByLabel": "Të ngjashme sipas",
+    "similarBy": {
+      "all": "Të gjitha",
+      "cheaper": "Më lirë",
+      "promo": "Në aksion",
+      "other_brands": "Marka të tjera",
+      "healthier": "Më të shëndetshme",
+      "less_processed": "Më pak të përpunuara",
+      "less_sugar": "Më pak sheqer"
+    }
   },
   "BrandSpotlight": {
     "title": "Markat kryesore",

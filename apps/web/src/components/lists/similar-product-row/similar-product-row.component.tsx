@@ -1,29 +1,36 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@smetka/ui';
+import type { TSimilarBy } from '@smetka/shared-types';
 
-import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { useSimilarOptionsQuery, useSimilarProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { PRODUCT_LABEL_ENABLED } from '@/utils/constants/features.constants';
+
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
 
+import { SIMILAR_CHIPS } from './similar-product-row.constants';
 import type { ISimilarProductRowProps } from './similar-product-row.types';
 
 // the product page's "Similar products": the other products in its
-// subcategory, every chain's price on each card, in the compare list's
-// order (deals first, then the most widely sold); the next page loads at
-// the end of the row; nothing shows when the product is alone in it
-export const SimilarProductRow = ({ goldProductId, categoryId, categoryName }: ISimilarProductRowProps) => {
+// subcategory, every chain's price on each card, with "Similar by" chips
+// (cheaper per kg/l/piece, on promotion, other brands; healthier, less
+// processed and less sugar while the label data is on) that show only when
+// they find something; the next page loads at the end of the row, and
+// nothing shows when the product is alone in its subcategory
+export const SimilarProductRow = ({ goldProductId, categoryName }: ISimilarProductRowProps) => {
   const t = useTranslations('ProductPage');
-  const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useLandingProductsInfiniteQuery({
-    categoryId,
-  });
-  const products = useMemo(
-    () => data?.pages.flatMap((p) => p.items).filter((p) => p.goldProductId !== goldProductId) ?? [],
-    [data, goldProductId],
-  );
+  const [by, setBy] = useState<TSimilarBy>('all');
+  const options = useSimilarOptionsQuery(goldProductId);
+  const { data, isPending, isError, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useSimilarProductsInfiniteQuery(goldProductId, by);
+  const products = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
+  const counts = options.data?.counts;
+  const chips = SIMILAR_CHIPS.filter((c) => (PRODUCT_LABEL_ENABLED || !c.label) && (counts?.[c.by] ?? 0) >= c.min);
 
-  if (isError || (!isPending && !products.length)) return null;
+  if (isError || (by === 'all' && !isPending && !products.length)) return null;
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
@@ -37,6 +44,15 @@ export const SimilarProductRow = ({ goldProductId, categoryId, categoryName }: I
         </h2>
         <p className="mt-1 text-sm text-slate">{t('similarSubtitle', { category: categoryName })}</p>
       </div>
+      {chips.length ? (
+        <FilterChipRow
+          options={chips.map((c) => ({ id: c.by, label: t(`similarBy.${c.by}`), count: counts?.[c.by] }))}
+          value={by === 'all' ? undefined : by}
+          onChange={(id) => setBy((id as TSimilarBy | undefined) ?? 'all')}
+          allLabel={t('similarBy.all')}
+          label={t('similarByLabel')}
+        />
+      ) : null}
       {isPending ? (
         <div aria-busy="true" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
@@ -44,7 +60,9 @@ export const SimilarProductRow = ({ goldProductId, categoryId, categoryName }: I
           ))}
         </div>
       ) : (
-        <HighlightProductList products={products} showOffers onEndReached={loadMore} />
+        <div aria-busy={isPlaceholderData} className={`transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}>
+          <HighlightProductList products={products} showOffers onEndReached={loadMore} />
+        </div>
       )}
     </section>
   );

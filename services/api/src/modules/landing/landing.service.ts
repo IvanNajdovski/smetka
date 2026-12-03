@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type {
   IChainFlyer,
   IChainDirectory,
@@ -31,8 +32,18 @@ import type {
   TLandingDeal,
   ILandingBrandsPage,
   ILandingDepartmentRef,
+  IProductSimilarOptions,
+  TSimilarBy,
 } from '@smetka/shared-types';
-import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
+import type {
+  TLandingProductRowsQuery,
+  TLandingBrandDirectoryQuery,
+  TLandingBrandsQuery,
+  TLandingDealsQuery,
+  TLandingProductsQuery,
+  TLandingSimilarQuery,
+} from '@smetka/validation';
+import { SIMILAR_BY } from '@smetka/validation';
 
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -169,6 +180,47 @@ const soldAt = (chain?: string) =>
         where l.gold_product_id = g.id)`
     : sql``;
 
+// "Similar by" (products(), `similar`): `g` is a gold_products row
+const SIMILAR_SIZED = sql`g.size_value > 0 and g.size_unit is not null`;
+/** price per unit only compares within one unit; sizeless products compare
+ *  with sizeless ones on price */
+const SIMILAR_UNIT_KEY = sql`case when ${SIMILAR_SIZED} then g.size_unit else '' end`;
+/** the brand family (a line brand counts as its maker's) */
+const SIMILAR_FAMILY = sql`(select coalesce(br.manufacturer_id, br.id) from brands br where br.id = g.brand_id)`;
+/** Open Food Facts data through the product's barcodes: best Nutri-Score
+ *  grade, lowest NOVA group, least sugar per 100 g/ml (no product has
+ *  barcodes that disagree on the first two, 2026-12-04) */
+const SIMILAR_NUTRITION = sql`(
+  select min(p.nutriscore_grade) filter (where p.nutriscore_grade in ('a', 'b', 'c', 'd', 'e')) as ns,
+         min(p.nova_group) filter (where p.nova_group between 1 and 4) as nova,
+         min(p.sugars) as sugars
+  from gold_product_barcodes gb join product_data p on p.barcode = gb.barcode
+  where gb.gold_product_id = g.id)`;
+
+/** each option's filter on `ranked` (cross joined with `tgt`, the product
+ *  itself) and its order; a missing value on either side keeps a product out */
+const similarBy = (by: TSimilarBy, baseOrder: SQL): { where: SQL; order: SQL } => {
+  switch (by) {
+    case 'cheaper':
+      return {
+        where: sql`ranked.unit_key = tgt.t_unit_key and ranked.unit_price < tgt.t_unit_price`,
+        order: sql`ranked.unit_price, name, gid`,
+      };
+    case 'promo':
+      return { where: sql`best_cut is not null`, order: baseOrder };
+    case 'other_brands':
+      return { where: sql`tgt.t_fam is not null and ranked.fam is distinct from tgt.t_fam`, order: baseOrder };
+    case 'healthier':
+      return { where: sql`ranked.ns < tgt.t_ns`, order: sql`ranked.ns, ${baseOrder}` };
+    case 'less_processed':
+      return { where: sql`ranked.nova < tgt.t_nova`, order: sql`ranked.nova, ${baseOrder}` };
+    case 'less_sugar':
+      return { where: sql`ranked.sugars < tgt.t_sugars * 0.9`, order: sql`ranked.sugars, ${baseOrder}` };
+    default:
+      return { where: sql`true`, order: baseOrder };
+  }
+};
+
 @Injectable()
 export class LandingService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LandingService.name);
@@ -187,6 +239,7 @@ export class LandingService implements OnApplicationBootstrap {
   /** product list pages without a search (home, department, chain, brand,
    *  category), keyed by the query; the oldest are dropped past the cap */
   private productSlots = new Map<string, ICacheSlot<ILandingProductsPage>>();
+  private similarSlots = new Map<string, ICacheSlot<unknown>>();
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
@@ -309,6 +362,9 @@ export class LandingService implements OnApplicationBootstrap {
     onlyGoldId?: string,
     /** only these products (the /products rows' picks) */
     goldIds?: string[],
+    /** the product page's "Similar by" row: the other products in this
+     *  product's subcategory, narrowed and ordered by `by` (similarBy()) */
+    similar?: { id: string; by: TSimilarBy },
   ): Promise<ILandingProductsPage> {
     const { page, pageSize } = query;
     let department: ILandingProductsPage['department'];
@@ -338,11 +394,14 @@ export class LandingService implements OnApplicationBootstrap {
     // preferDepartmentId: that department's products first, nothing dropped
     const priceOrder =
       query.sort === 'price' ? sql`lo_price asc nulls last, name, gid` : sql`lo_price desc nulls last, name, gid`;
-    const order = query.sort
-      ? priceOrder
-      : query.preferDepartmentId
-        ? sql`preferred desc, ${baseOrder}`
-        : baseOrder;
+    const sim = similar ? similarBy(similar.by, baseOrder) : undefined;
+    const order = sim
+      ? sim.order
+      : query.sort
+        ? priceOrder
+        : query.preferDepartmentId
+          ? sql`preferred desc, ${baseOrder}`
+          : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -370,6 +429,7 @@ export class LandingService implements OnApplicationBootstrap {
           ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
           ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
           ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
+          ${similar ? sql`and g.category_id = (select category_id from gold_products where id = ${similar.id}::uuid)` : sql``}
           ${
             goldIds?.length
               ? sql`and g.id in (${sql.join(
@@ -411,6 +471,13 @@ export class LandingService implements OnApplicationBootstrap {
       ranked as (
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
                ${
+                 similar
+                   ? sql`${SIMILAR_UNIT_KEY} as unit_key,
+                         case when ${SIMILAR_SIZED} then lo_price / (g.size_value * greatest(g.package_size, 1)) else lo_price end as unit_price,
+                         ${SIMILAR_FAMILY} as fam, nd.ns, nd.nova, nd.sugars,`
+                   : sql``
+               }
+               ${
                  query.preferDepartmentId
                    ? sql`coalesce((select coalesce(c.parent_id, c.id) = ${query.preferDepartmentId}::uuid
                                    from categories c where c.id = g.category_id), false)`
@@ -426,9 +493,21 @@ export class LandingService implements OnApplicationBootstrap {
                       then own_price / own_regular
                     when m is not null and own_price < m and not own_unconfirmed then own_price / m
                     else 0 end as sort_key
-        from prod join gold_products g on g.id = prod.gid)
+        from prod join gold_products g on g.id = prod.gid
+        ${similar ? sql`left join lateral ${SIMILAR_NUTRITION} nd on true` : sql``})
+      ${
+        similar
+          ? sql`, tgt as (
+              select ${SIMILAR_UNIT_KEY} as t_unit_key,
+                     (select r.unit_price from ranked r where r.gid = g.id) as t_unit_price,
+                     ${SIMILAR_FAMILY} as t_fam, nd.ns as t_ns, nd.nova as t_nova, nd.sugars as t_sugars
+              from gold_products g left join lateral ${SIMILAR_NUTRITION} nd on true
+              where g.id = ${similar.id}::uuid)`
+          : sql``
+      }
       select gid, name, name_en, image_url, n, m, offers, count(*) over ()::int as total
       from ranked
+      ${sim ? sql`cross join tgt where ranked.gid <> ${similar!.id}::uuid and ${sim.where}` : sql``}
       order by ${order}
       limit ${pageSize} offset ${page * pageSize}`);
 
@@ -448,8 +527,48 @@ export class LandingService implements OnApplicationBootstrap {
     const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
     attachBrands(attachImages(items, images), brands);
     // a page past the end has no rows to carry the total
-    const total = rows.length ? Number(rows[0].total) : page === 0 ? 0 : await this.countAfterEnd(query);
+    const total = rows.length
+      ? Number(rows[0].total)
+      : page === 0
+        ? 0
+        : similar
+          ? (await this.products({ ...query, page: 0, pageSize: 1 }, undefined, undefined, undefined, similar)).total
+          : await this.countAfterEnd(query);
     return { day, department, chain, items, total, page, pageSize };
+  }
+
+  /** the product page's "Similar by" row: one option, one page (cached
+   *  like the public list: prices change once a day) */
+  similarProducts(id: string, query: TLandingSimilarQuery): Promise<ILandingProductsPage> {
+    const key = JSON.stringify(['list', id, query.by, query.page, query.pageSize]);
+    return this.cached(this.similarSlot(key), () =>
+      this.products({ page: query.page, pageSize: query.pageSize }, undefined, undefined, undefined, { id, by: query.by }),
+    ) as Promise<ILandingProductsPage>;
+  }
+
+  /** how many products each "Similar by" option finds today (the chips) */
+  similarOptions(id: string): Promise<IProductSimilarOptions> {
+    return this.cached(this.similarSlot(JSON.stringify(['options', id])), async () => {
+      const totals = await Promise.all(
+        SIMILAR_BY.map((by) =>
+          this.products({ page: 0, pageSize: 1 }, undefined, undefined, undefined, { id, by }).then((p) => p.total),
+        ),
+      );
+      return { counts: Object.fromEntries(SIMILAR_BY.map((by, i) => [by, totals[i]])) as Record<TSimilarBy, number> };
+    }) as Promise<IProductSimilarOptions>;
+  }
+
+  private similarSlot(key: string): ICacheSlot<unknown> {
+    let slot = this.similarSlots.get(key);
+    if (!slot) {
+      slot = {};
+      this.similarSlots.set(key, slot);
+      if (this.similarSlots.size > PRODUCT_CACHE_MAX_ENTRIES) {
+        const oldest = this.similarSlots.keys().next().value;
+        if (oldest !== undefined) this.similarSlots.delete(oldest);
+      }
+    }
+    return slot;
   }
 
   /** each product's department (the category's parent, or the category

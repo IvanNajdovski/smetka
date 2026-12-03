@@ -343,7 +343,6 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
       {data.category ? (
         <SimilarProductRow
           goldProductId={data.goldProductId}
-          categoryId={data.category.id}
           categoryName={localName({ mk: data.category.name, en: data.category.nameEn, sq: data.category.nameSq })}
         />
       ) : null}
