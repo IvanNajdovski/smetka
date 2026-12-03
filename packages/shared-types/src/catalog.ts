@@ -139,6 +139,9 @@ export interface IProductPage {
 export interface ISitemapEntries {
   /** released gold products with an image (what /products/[id] serves) */
   products: string[];
+  /** each of those products' main photo URL, by product id, for the
+   *  sitemap's image entries (optional: an older API leaves it out) */
+  productImages?: Record<string, string>;
   /** brands with at least one of those products */
   brands: string[];
   /** enabled chains' slugs */

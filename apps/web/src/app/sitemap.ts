@@ -3,15 +3,19 @@ import type { MetadataRoute } from 'next';
 import { serverApiClient } from '@/api/server-api-client';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/utils/constants/site.constants';
+import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { categoryPath } from '@/utils/helpers/category-path.helpers';
 import { localePath } from '@/utils/helpers/seo.helpers';
 
 // one entry per page (the Macedonian URL) with its English and Albanian
 // versions as hreflang alternates, so the URL count stays one per page
-const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: number) => ({
+const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: number, images?: string[]) => ({
   url: `${SITE_URL}${localePath(routing.defaultLocale, path)}`,
   changeFrequency,
   priority,
+  // <image:image> entries: Google finds the photos (on img.smetka.mk) without
+  // crawling each page first, and can show them in Images and as thumbnails
+  ...(images?.length ? { images } : {}),
   alternates: {
     languages: Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}${localePath(l, path)}`])),
   },
@@ -53,12 +57,15 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product, chain and brand pages
-  const [{ products, brands, chains }, categories] = await Promise.all([serverApiClient.getSitemapEntries(), categoryPaths()]);
+  const [{ products, productImages, brands, chains }, categories] = await Promise.all([serverApiClient.getSitemapEntries(), categoryPaths()]);
   return [
     ...home,
     ...categories.map((path) => entry(path, 'daily', 0.7)),
     ...chains.map((slug) => entry(`/chains/${slug}`, 'daily', 0.8)),
-    ...products.map((id) => entry(`/products/${id}`, 'daily', 0.6)),
+    ...products.map((id) => {
+      const image = productImages?.[id];
+      return entry(`/products/${id}`, 'daily', 0.6, image ? [resolveAssetUrl(image)] : undefined);
+    }),
     ...brands.map((id) => entry(`/brands/${id}`, 'weekly', 0.5)),
   ];
 };

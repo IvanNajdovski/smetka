@@ -48,6 +48,9 @@ export const generateMetadata = async ({ params }: LayoutProps<"/[locale]">): Pr
       images: [{ url: SHARE_IMAGE_PATH, width: 1200, height: 630, alt: t("title") }],
     },
     twitter: { card: "summary_large_image" },
+    // lets Google show our photos at full size in results and Discover
+    // (pages that set their own robots, like noindex ones, replace this)
+    robots: { "max-image-preview": "large" },
     title: t("title"),
     description: t("description"),
     alternates: localeAlternates(locale, "/"),
