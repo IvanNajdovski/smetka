@@ -6,6 +6,7 @@ import type {
   IChainPage,
   ISitemapEntries,
   IProductPage,
+  IProductRedirect,
   IProductStoreAvailability,
   IAppUser,
   IBrand,
@@ -281,6 +282,11 @@ export class ApiClient {
   /** public: one released product with its prices, diet facts and ingredients */
   getProductPage(id: string): Promise<IProductPage> {
     return this.get(`/landing/products/${encodeURIComponent(id)}`);
+  }
+
+  /** public: the product a merged-away product's page now lives at (404 when none) */
+  getProductRedirect(id: string): Promise<IProductRedirect> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/redirect`);
   }
 
   /** public: every store listing a product today, per chain (the product page's store availability) */

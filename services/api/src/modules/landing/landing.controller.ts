@@ -54,6 +54,12 @@ export class LandingController {
     return this.landingService.productStores(id);
   }
 
+  /** a merged-away product's new page (404 when there is none) */
+  @Get('products/:id/redirect')
+  async productRedirect(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productRedirect(id);
+  }
+
   @Get('products/:id')
   async product(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.productPage(id);

@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { TLocale } from "@/i18n/routing";
-import { jsonLdText, siteJsonLd } from "@/utils/helpers/seo.helpers";
+import type { Metadata } from "next";
+import { jsonLdText, localeAlternates, siteJsonLd } from "@/utils/helpers/seo.helpers";
 
 import { BrandSpotlight } from "@/components/layouts/brand-spotlight/brand-spotlight.component";
 import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
@@ -9,6 +10,14 @@ import { Header } from "@/components/layouts/header/header.component";
 import { HomeAbout } from "@/components/layouts/home-about/home-about.component";
 import { AppTeaser } from "@/components/layouts/app-teaser/app-teaser.component";
 import { SiteFooter } from "@/components/layouts/site-footer/site-footer.component";
+
+// the home page's own canonical and language versions; the layout sets
+// none, so a page without its own (404s, noindex pages) sends no canonical
+// rather than pointing search engines at the home page
+export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
+  const { locale } = await params;
+  return { alternates: localeAlternates(locale, "/") };
+};
 
 const LandingPage = async ({ params }: PageProps<"/[locale]">) => {
   const { locale } = await params;
