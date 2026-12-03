@@ -175,11 +175,29 @@ def _find_header_columns(data: dict, n: int, header_bottom: int = _HEADER_BOTTOM
     return found
 
 
+def _in_order(header_cols: dict[str, int]) -> dict[str, int]:
+    """The detected header labels that sit left to right in _COLUMN_ORDER:
+    the longest such run, the others dropped. A label OCR'd out of place
+    (a "Цена" in a page's banner, a header read on the wrong line) put a
+    column left of the one before it, and the price column's crop then
+    ran right to left: every dm page failed with "Coordinate 'right' is
+    less than 'left'" (2026-12-03)."""
+    cols = [c for c in _COLUMN_ORDER if c in header_cols]
+    best: list[list[str]] = []
+    for i, col in enumerate(cols):
+        chains = [b for j, b in enumerate(best) if header_cols[cols[j]] < header_cols[col]]
+        best.append(max(chains, key=len, default=[]) + [col])
+    keep = max(best, key=len, default=[])
+    return {c: header_cols[c] for c in keep}
+
+
 def _resolve_column_starts(header_cols: dict[str, int], k: float = 1.0) -> dict[str, int]:
     """Fills in any column whose header label wasn't detected on this page
     by interpolating between neighboring detected columns, scaled by this
-    file's own default relative spacing — see module docstring."""
-    resolved = dict(header_cols)
+    file's own default relative spacing — see module docstring. A column
+    past the last detected one (or before the first) keeps its default
+    distance from it, so the starts always run left to right."""
+    resolved = _in_order(header_cols)
     for idx, col in enumerate(_COLUMN_ORDER):
         if col in resolved:
             continue
@@ -190,6 +208,10 @@ def _resolve_column_starts(header_cols: dict[str, int], k: float = 1.0) -> dict[
             prev_default, next_default = _DEFAULT_STARTS[prev_col], _DEFAULT_STARTS[next_col]
             frac = (_DEFAULT_STARTS[col] - prev_default) / (next_default - prev_default)
             resolved[col] = round(prev_x + frac * (next_x - prev_x))
+        elif prev_col:
+            resolved[col] = resolved[prev_col] + round((_DEFAULT_STARTS[col] - _DEFAULT_STARTS[prev_col]) * k)
+        elif next_col:
+            resolved[col] = max(0, resolved[next_col] - round((_DEFAULT_STARTS[next_col] - _DEFAULT_STARTS[col]) * k))
         else:
             resolved[col] = round(_DEFAULT_STARTS[col] * k)
     return resolved
@@ -203,6 +225,8 @@ def column_skus(img: Image.Image, x_left: int, k: float, top: int) -> list[tuple
     [(row y in `img` pixels, sku)]. The page pass reads with the Macedonian
     model, which turns digits into letters (0->О, 3->З); this one can't."""
     x0 = max(0, int(x_left - 8 * k))
+    if top >= img.size[1]:
+        return []
     col = img.crop((x0, top, int(x0 + 56 * k), img.size[1])).convert("L")
     col = col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS).point(lambda p: 255 if p > 165 else 0)
     col = ImageOps.expand(col, border=25, fill=255)
@@ -232,6 +256,8 @@ def column_prices(img: Image.Image, x_left: int, x_right: int, top: int) -> list
     Macedonian model takes for letters. "ден." can't be read with this
     whitelist, so a cell reads as the price and some stray digits after it;
     the first number on the line is the price."""
+    if x_right <= x_left or top >= img.size[1]:
+        return []  # no column to read (a page without the usual table)
     col = img.crop((max(0, x_left - 6), top, x_right, img.size[1]))
     col = _dark_text(col.resize((col.size[0] * 3, col.size[1] * 3), Image.LANCZOS))
     col = ImageOps.expand(col, border=25, fill=255)
@@ -277,6 +303,8 @@ def _strip_rows(img: Image.Image, right: int, top: int, tolerance: int) -> list[
     """The description/SKU/name strip of a full-size page read on its own:
     [(row y in `img` pixels, text)]. Small print reads far better at 2730 px
     than at 2275 (2026-11-08: SKUs 84 of 84 vs 66 on one page)."""
+    if right <= 0 or top >= img.size[1]:
+        return []
     d = pytesseract.image_to_data(img.crop((0, top, right, img.size[1])), lang="mkd",
                                   output_type=pytesseract.Output.DICT)
     rows: dict[int, list[tuple[int, str]]] = {}
