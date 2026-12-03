@@ -16,7 +16,7 @@ export const receiptScanReducer = (state: TReceiptScanState, action: TReceiptSca
     case 'needCloseUp':
       return { step: ReceiptScanStepEnum.CloseUp, receiptPhoto: action.receiptPhoto, error: action.error };
     case 'read':
-      return { step: ReceiptScanStepEnum.Uploading };
+      return { step: ReceiptScanStepEnum.Uploading, viaPhoto: action.viaPhoto };
     case 'matching':
       return {
         step: ReceiptScanStepEnum.Matching,

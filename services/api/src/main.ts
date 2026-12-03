@@ -14,7 +14,8 @@ import { AppModule } from './app.module.js';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter(),
+    // a receipt photo sent for reading (POST /receipts, ~1 MB of base64)
+    new FastifyAdapter({ bodyLimit: 6 * 1024 * 1024 }),
   );
   // brand logo/image uploads (catalog-admin's Brands page) — same cap
   // image-storage.helpers.ts's own MAX_IMAGE_UPLOAD_BYTES uses, so the

@@ -19,3 +19,9 @@ export const SIGNUP_ENABLED = ACCOUNTS_ENABLED && process.env.NEXT_PUBLIC_SIGNUP
 // NEXT_PUBLIC_RECEIPTS_ENABLED=true; nothing on the site mentions receipts
 // while off. The public API has no receipt routes either way.
 export const RECEIPTS_ENABLED = ACCOUNTS_ENABLED && process.env.NEXT_PUBLIC_RECEIPTS_ENABLED === 'true';
+
+// Receipt photos read on the server by Gemini (with the user's consent, a
+// checkbox in Scan receipt): off unless NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED
+// =true; the API needs RECEIPT_PHOTO_READ_ENABLED=true and GEMINI_API_KEY too.
+export const RECEIPT_PHOTO_READ_ENABLED =
+  RECEIPTS_ENABLED && process.env.NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED === 'true';

@@ -168,6 +168,17 @@ password reset, refresh tokens. Add them the way preprop's `apps/api` does
 
 ### Receipts (`receipts`)
 
+**Photo reading** (`receipt-photo-reader.helpers.ts`): `POST /receipts` may
+carry `photoJpegBase64` instead of (or with) `ocrLines`. With
+`RECEIPT_PHOTO_READ_ENABLED=true` and `GEMINI_API_KEY`, Gemini only copies
+the printed lines (models `RECEIPT_PHOTO_MODELS`, default 3.5 then 3.1
+Flash-Lite, two tries each on 429/5xx) and `parseReceiptBody` does the rest;
+with both, the photo's parse wins unless only the OCR one adds up. Letting
+the model build the items itself was half as accurate (20-photo test,
+2026-12-03). Off or failing with no OCR lines: 422 / 503. The photo is
+never stored or logged. Fastify's body limit is 6 MB for it (`main.ts`,
+`public.ts`). `receipt-photo-transcripts.spec.ts` holds real Gemini output.
+
 Website scans come from Tesseract, which misreads more than the phone's ML
 Kit: `receipt-ocr-repair.helpers.ts` turns 8/6 back into the receipt font's
 slashed zero where qty x unit and the total need it (the fewest digit

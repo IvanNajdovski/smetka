@@ -13,3 +13,6 @@ export const NO_TEXT_KEY = 'noText';
 export const READ_FAILED_KEY = 'readFailed';
 export const SAVE_FAILED_KEY = 'saveFailed';
 export const UPLOAD_FAILED_KEY = 'uploadFailed';
+
+// remembers the "Let Gemini read the photo" tick between scans
+export const PHOTO_READ_CONSENT_STORAGE_KEY = 'smetka.receiptPhotoRead';

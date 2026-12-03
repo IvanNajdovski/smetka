@@ -103,7 +103,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Sign up buttons (off: /signup 404s, existing accounts open /login
   directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
   Receipts pages (off: nothing mentions receipts; the public API has no
-  receipt routes anyway). Locally set all three in `.env.local`; production
+  receipt routes anyway). `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
+  Scan receipt's "Let Google's Gemini read the photo" checkbox (remembered
+  in local storage) and, on a receipt that doesn't add up, "Read the photo
+  with Gemini instead": the photo (JPEG, 2000 px) goes to `POST /receipts`
+  instead of Tesseract's lines. Before turning it on in production the
+  privacy text must name Google as a recipient. Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
 - **Shopping list** (`/list`, signed in only; the context still keeps a local copy): `context/shopping-list`

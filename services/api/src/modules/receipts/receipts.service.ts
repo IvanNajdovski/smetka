@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
   Optional,
+  ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 
@@ -20,7 +21,7 @@ import type {
   ICostOverTime,
   ISpendingSummary,
 } from '@smetka/shared-types';
-import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceiptInput } from '@smetka/validation';
+import type { TCostOverTimeQuery, TListReceiptsQuery, TMatchReceiptLineInput, TUploadReceipt } from '@smetka/validation';
 import { ConfigService } from '@nestjs/config';
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
@@ -66,6 +67,7 @@ import {
 import { zeroVariants } from './receipt-ocr-repair.helpers.js';
 import { isContainedMatch, isNearMatch, nearMatchTokens, shortlistStem } from './receipt-near-match.helpers.js';
 import { matchStoreByAddress } from './receipt-store-match.helpers.js';
+import { isReceiptPhotoReadEnabled, readReceiptPhoto, ReceiptPhotoReadError } from './receipt-photo-reader.helpers.js';
 
 // 18% / 5% / 10% / 0% — see docs/receipt-format.md. docs/receipt-format.md's
 // footer "VAT breakdown" has no concrete parseable format documented (no
@@ -135,7 +137,32 @@ export class ReceiptsService {
     return this.config?.get<string>('RECEIPTS_ALLOW_RESCAN') === 'true';
   }
 
-  async upload(userId: string, input: TUploadReceiptInput): Promise<IReceipt> {
+  /**
+   * The printed lines parsed: from the photo when one came and photo reading
+   * is on (receipt-photo-reader.helpers.ts), else the device's OCR lines.
+   * With both, the photo's parse wins unless only the OCR one adds up.
+   */
+  private async parseUpload(input: TUploadReceipt): Promise<ReturnType<typeof parseReceiptBody>> {
+    const fromOcr = input.ocrLines.length > 0 ? parseReceiptBody(input.ocrLines) : undefined;
+    if (!input.photoJpegBase64) return parseReceiptBody(input.ocrLines);
+    if (!isReceiptPhotoReadEnabled()) {
+      if (fromOcr) return fromOcr;
+      throw new UnprocessableEntityException('Reading receipt photos is turned off');
+    }
+    let fromPhoto;
+    try {
+      fromPhoto = parseReceiptBody(await readReceiptPhoto(input.photoJpegBase64));
+    } catch (error) {
+      if (!(error instanceof ReceiptPhotoReadError)) throw error;
+      if (fromOcr) return fromOcr;
+      throw new ServiceUnavailableException('The photo could not be read right now. Try again in a minute.');
+    }
+    const addsUp = (b: ReturnType<typeof parseReceiptBody>) =>
+      b.total !== undefined && b.lines.length > 0 && Math.abs(sum(b.lines.map((l) => l.lineTotal)) - b.total) <= TOTAL_TOLERANCE;
+    return fromOcr && !addsUp(fromPhoto) && addsUp(fromOcr) ? fromOcr : fromPhoto;
+  }
+
+  async upload(userId: string, input: TUploadReceipt): Promise<IReceipt> {
     let qr;
     try {
       qr = parseQrPayload(Buffer.from(input.qrPayloadBase64, 'base64'));
@@ -175,7 +202,7 @@ export class ReceiptsService {
     // retake the app asks for, so it replaces the earlier bad parse below
     // instead of being swallowed by the dedup check
 
-    const body = parseReceiptBody(input.ocrLines);
+    const body = await this.parseUpload(input);
 
     // the store and chain: from the fiscal device in the QR when we know it,
     // else the chain from the printed tax number and the store from the

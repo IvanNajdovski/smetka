@@ -34,6 +34,10 @@ const CODE_TRIES: { maxSide: number; bottomHalf?: boolean }[] = [
 // zxing-wasm's reader, served from public/zxing/ (scripts/copy-zxing-wasm.mjs)
 // instead of its jsDelivr default; keep the version in step with package.json
 const ZXING_WASM_URL = '/zxing/zxing_reader-2.2.4.wasm';
+// the photo sent for the server's read: 2000 px kept every line legible in
+// the 20-photo test (2026-12-03)
+const PHOTO_MAX_SIDE = 2000;
+const PHOTO_JPEG_QUALITY = 0.85;
 
 const loadImage = (file: Blob): Promise<ImageBitmap> => createImageBitmap(file);
 
@@ -410,6 +414,22 @@ export class ReceiptOcrServices {
       } finally {
         await worker.terminate();
       }
+    } finally {
+      image.close();
+    }
+  }
+
+  /**
+   * The photo as a JPEG (base64, no data: prefix) for the server's photo
+   * read: upright, at most PHOTO_MAX_SIDE px on its long side (~0.5-1 MB).
+   */
+  static async toJpegBase64(file: Blob): Promise<string> {
+    const image = await loadImage(file);
+    try {
+      const { canvas } = drawScaled(image, PHOTO_MAX_SIDE);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', PHOTO_JPEG_QUALITY));
+      if (!blob) throw new Error('The photo could not be encoded');
+      return bytesToBase64(new Uint8Array(await blob.arrayBuffer()));
     } finally {
       image.close();
     }
