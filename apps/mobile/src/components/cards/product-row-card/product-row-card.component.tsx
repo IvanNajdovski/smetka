@@ -1,0 +1,60 @@
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
+
+import { ListButton } from '@/components/buttons/list-button/list-button.component';
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
+import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { useLocale } from '@/context/locale/useLocale.hook';
+import { formatDenars } from '@/utils/helpers/format.helpers';
+import { localName } from '@/utils/helpers/locale-name.helpers';
+
+import type { IProductRowCardProps } from './product-row-card.types';
+
+// One product in a list (ui-components.md, "Product rows"): the photo opens
+// full size, the name opens the product page, Add to list is its own
+// button. The price is the cheapest chain's.
+export const ProductRowCard = ({ product }: IProductRowCardProps) => {
+  const { locale } = useLocale();
+  const t = useTranslations('ProductRow');
+
+  const name = localName(locale, { mk: product.name, en: product.nameEn });
+  const isPromo = product.regularPrice !== undefined && product.regularPrice > product.price;
+
+  return (
+    <View className="flex-row items-center gap-3 border-b border-line py-3">
+      <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} />
+      <View className="flex-1 gap-1">
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/products/[id]', params: { id: product.goldProductId } })}
+          hitSlop={4}
+        >
+          <Text numberOfLines={2} className="text-base text-foreground">
+            {name}
+          </Text>
+        </Pressable>
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
+          <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>
+            {formatDenars(product.price, locale)}
+          </Text>
+          {isPromo && product.regularPrice !== undefined ? (
+            <Text className="text-sm text-slate line-through">{formatDenars(product.regularPrice, locale)}</Text>
+          ) : null}
+          {isPromo && product.discountPct ? (
+            <View className="rounded-chip border border-amber bg-amber-soft px-1.5">
+              <Text className="text-xs font-medium text-amber">{t('off', { pct: product.discountPct })}</Text>
+            </View>
+          ) : null}
+        </View>
+        <View className="flex-row items-center gap-2">
+          <ChainLogo chain={product.chain} size={18} />
+          {product.chainsSelling > 1 ? (
+            <Text className="text-xs text-slate">{t('chains', { count: product.chainsSelling })}</Text>
+          ) : null}
+        </View>
+      </View>
+      <ListButton product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }} />
+    </View>
+  );
+};

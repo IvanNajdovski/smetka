@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // 'class': the app's own theme choice (context/theme) sets NativeWind's
+  // colorScheme; with 'media' it could only follow the OS
+  darkMode: 'class',
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
@@ -18,6 +21,8 @@ module.exports = {
         danger: 'var(--danger)',
         surface: 'var(--surface)',
         photo: 'var(--photo)',
+        'logo-plate': 'var(--logo-plate)',
+        'logo-plate-dark': 'var(--logo-plate-dark)',
         line: 'var(--line)',
         'teal-soft': 'var(--teal-soft)',
         'amber-soft': 'var(--amber-soft)',

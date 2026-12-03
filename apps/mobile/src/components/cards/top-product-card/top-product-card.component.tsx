@@ -1,10 +1,15 @@
 import { Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
+import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars, formatQty } from '@/utils/helpers/format.helpers';
 
 import type { ITopProductCardProps } from './top-product-card.types';
 
 export const TopProductCard = ({ product, rank }: ITopProductCardProps) => {
+  const { locale } = useLocale();
+  const t = useTranslations('Spending');
+
   return (
     <View className="flex-row items-center gap-3 border-b border-ink-2 py-3">
       <Text className="w-6 text-sm text-slate">{rank}.</Text>
@@ -13,10 +18,10 @@ export const TopProductCard = ({ product, rank }: ITopProductCardProps) => {
           {product.name}
         </Text>
         <Text className="text-xs text-slate">
-          {formatQty(product.qty)} bought · {product.lineCount} {product.lineCount === 1 ? 'time' : 'times'}
+          {t('bought', { qty: formatQty(product.qty, locale), count: product.lineCount })}
         </Text>
       </View>
-      <Text className="text-base font-medium text-foreground">{formatDenars(product.total)}</Text>
+      <Text className="text-base font-medium text-foreground">{formatDenars(product.total, locale)}</Text>
     </View>
   );
 };

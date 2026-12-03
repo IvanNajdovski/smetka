@@ -1,5 +1,6 @@
 import { useCameraPermissions } from 'expo-camera';
 import { Linking, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -11,6 +12,7 @@ import type { ICameraPermissionGateProps } from './camera-permission-gate.types'
 // them at Settings instead.
 export const CameraPermissionGate = ({ children }: ICameraPermissionGateProps) => {
   const [permission, requestPermission] = useCameraPermissions();
+  const t = useTranslations('Capture');
 
   if (!permission) {
     return <ScreenLoader />;
@@ -22,15 +24,12 @@ export const CameraPermissionGate = ({ children }: ICameraPermissionGateProps) =
 
   return (
     <View className="flex-1 items-center justify-center gap-4 px-8">
-      <Text className="text-center text-lg font-medium text-foreground">Camera access needed</Text>
-      <Text className="text-center text-base text-slate">
-        Сметка reads the code and the printed items from your receipt. Photos stay on your phone — only the
-        recognised text is sent.
-      </Text>
+      <Text className="text-center text-lg font-medium text-foreground">{t('cameraTitle')}</Text>
+      <Text className="text-center text-base text-slate">{t('cameraText')}</Text>
       {permission.canAskAgain ? (
-        <ActionButton label="Allow camera" onPress={() => void requestPermission()} />
+        <ActionButton label={t('allowCamera')} onPress={() => void requestPermission()} />
       ) : (
-        <ActionButton label="Open Settings" onPress={() => void Linking.openSettings()} />
+        <ActionButton label={t('openSettings')} onPress={() => void Linking.openSettings()} />
       )}
     </View>
   );

@@ -2,6 +2,7 @@ import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslations } from 'use-intl';
 
 import { useReceiptQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -9,10 +10,12 @@ import { ReceiptLineCard } from '@/components/cards/receipt-line-card/receipt-li
 import { ParseStatusBadge } from '@/components/indicators/parse-status-badge/parse-status-badge.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
-import { RECEIPT_CARD_UNKNOWN_STORE } from '@/components/cards/receipt-card/receipt-card.constants';
+import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDate, formatDenars } from '@/utils/helpers/format.helpers';
 
 const ReceiptDetailScreen = () => {
+  const { locale } = useLocale();
+  const t = useTranslations('Receipts');
   const { id } = useLocalSearchParams<{ id: string }>();
   const receiptQuery = useReceiptQuery(id);
 
@@ -25,7 +28,7 @@ const ReceiptDetailScreen = () => {
   if (!receipt) {
     return (
       <View className="flex-1 bg-background px-5 py-6">
-        <FormBanner tone="error">Couldn&apos;t load this receipt.</FormBanner>
+        <FormBanner tone="error">{t('detailLoadError')}</FormBanner>
       </View>
     );
   }
@@ -44,29 +47,26 @@ const ReceiptDetailScreen = () => {
               <Text className="text-lg font-medium text-foreground">
                 {receipt.storeName
                   ? [receipt.chainName, receipt.storeName].filter(Boolean).join(' · ')
-                  : RECEIPT_CARD_UNKNOWN_STORE}
+                  : t('unknownStore')}
               </Text>
               <Text className="text-sm text-slate">
-                {formatDate(receipt.purchasedAt)} · receipt {receipt.receiptNumber}
+                {formatDate(receipt.purchasedAt)} · {t('receiptNumber', { number: receipt.receiptNumber })}
               </Text>
             </View>
             <View className="flex-row items-end justify-between">
               <View className="gap-1">
                 <Text className="text-xs uppercase tracking-wide text-slate">
-                  {isOk ? 'Total' : 'Printed total (not checked)'}
+                  {isOk ? t('total') : t('printedTotal')}
                 </Text>
-                <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total)}</Text>
-                <Text className="text-xs text-slate">incl. VAT {formatDenars(receipt.vatTotal)}</Text>
+                <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
+                <Text className="text-xs text-slate">{t('vatIncluded', { amount: formatDenars(receipt.vatTotal, locale) })}</Text>
               </View>
               <ParseStatusBadge status={receipt.parseStatus} />
             </View>
             {!isOk ? (
               <View className="gap-3">
-                <FormBanner tone="warning">
-                  This receipt didn&apos;t pass the total check, so it isn&apos;t counted in your spending. Scan it
-                  again to replace it.
-                </FormBanner>
-                <ActionButton label="Scan again" variant="secondary" onPress={() => router.push('/capture')} />
+                <FormBanner tone="warning">{t('notCountedBanner')}</FormBanner>
+                <ActionButton label={t('scanAgain')} variant="secondary" onPress={() => router.push('/capture')} />
               </View>
             ) : null}
           </View>
@@ -74,7 +74,7 @@ const ReceiptDetailScreen = () => {
         renderItem={({ item }) => (
           <ReceiptLineCard line={item} receiptId={receipt.id} canMatch={Boolean(receipt.storeId)} />
         )}
-        ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">No items were read.</Text>}
+        ListEmptyComponent={<Text className="py-6 text-center text-base text-slate">{t('noItems')}</Text>}
       />
     </SafeAreaView>
   );

@@ -1,33 +1,48 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslations } from 'use-intl';
 
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { ThemeEnum } from '@/context/theme/Theme.context.types';
+import { useTheme } from '@/context/theme/useTheme.hook';
 
-// Auth gate: Stack.Protected removes the guarded routes entirely when the
-// guard is false, and expo-router redirects to the first available screen,
-// so signing in/out needs no manual navigation.
+// The tabs are open to everyone (accounts are optional). Stack.Protected
+// removes the guarded routes entirely when the guard is false, and
+// expo-router moves to the first available screen, so signing in/out needs
+// no manual navigation: sign-in closes its modal, sign-out leaves a
+// receipts screen.
 export const RootNavigator = () => {
   const { accessToken, isAuthenticated, isHydrated, isUserLoading } = useAuth();
+  const { theme } = useTheme();
+  const t = useTranslations();
 
   if (!isHydrated || (accessToken && isUserLoading)) {
     return <ScreenLoader />;
   }
 
+  // react-navigation's own light/dark palettes only theme the native chrome
+  // (stack headers, the card behind a screen during transitions); every
+  // screen paints its own bg-background, so app colors still come from
+  // global.css's tokens
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
+    <NavigationThemeProvider value={theme === ThemeEnum.Dark ? DarkTheme : DefaultTheme}>
+      <Stack screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal' }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="products/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="shop-plan" options={{ headerShown: true, title: t('Plan.title') }} />
         <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: 'Receipt', headerBackTitle: 'Back' }} />
+          <Stack.Screen name="receipts/index" options={{ headerShown: true, title: t('Receipts.title') }} />
+          <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: t('Receipts.detailTitle') }} />
+          <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />
           <Stack.Screen name="capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="login" />
-          <Stack.Screen name="register" />
+          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="register" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
-      <StatusBar style="auto" />
-    </>
+      <StatusBar style={theme === ThemeEnum.Dark ? 'light' : 'dark'} />
+    </NavigationThemeProvider>
   );
 };

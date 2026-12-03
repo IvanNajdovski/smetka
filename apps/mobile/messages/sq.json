@@ -1,0 +1,286 @@
+{
+  "Common": {
+    "brand": "Сметка",
+    "loading": "Po ngarkohet…",
+    "close": "Mbyll",
+    "clear": "Pastro"
+  },
+  "Tabs": {
+    "home": "Kreu",
+    "search": "Kërko",
+    "scan": "Skano",
+    "scanLabel": "Skano një faturë",
+    "list": "Lista",
+    "me": "Profili"
+  },
+  "Home": {
+    "greeting": "Dini sa kushton vërtet pazari juaj.",
+    "scanTitle": "Skanoni faturën e parë",
+    "scanText": "Сметка lexon faturën tuaj fiskale dhe tregon sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte.",
+    "scanAction": "Skano një faturë",
+    "signInAction": "Hyni për të skanuar fatura",
+    "receiptsAction": "Faturat e mia",
+    "spendingAction": "Shpenzimet e mia"
+  },
+  "List": {
+    "title": "Lista e blerjeve",
+    "empty": "Lista është bosh. Shtoni produkte nga Kërko.",
+    "findProducts": "Gjej produkte",
+    "whereToBuy": "Ku të blej",
+    "clear": "Fshi të gjitha",
+    "clearConfirm": "Prekni sërish për të fshirë",
+    "check": "E blerë",
+    "uncheck": "Ende e pablerë",
+    "decrease": "Një më pak",
+    "increase": "Një më shumë",
+    "remove": "Hiq",
+    "notToday": "Nuk shitet sot",
+    "cheapestToday": "nga {price}",
+    "count": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "savedOnPhone": "E ruajtur në këtë telefon."
+  },
+  "Me": {
+    "title": "Profili",
+    "signedInAs": "Keni hyrë si {email}",
+    "signedOutTitle": "Llogaria juaj",
+    "signedOutText": "Hyni për të ruajtur faturat, për të parë shpenzimet dhe për të ndjekur produkte. Shfletimi dhe lista e blerjeve punojnë edhe pa llogari.",
+    "signIn": "Hyr",
+    "createAccount": "Krijo llogari",
+    "receipts": "Faturat",
+    "spending": "Shpenzimet",
+    "settings": "Cilësimet",
+    "language": "Gjuha",
+    "theme": "Pamja",
+    "themeSystem": "Sistemi",
+    "themeLight": "E çelët",
+    "themeDark": "E errët",
+    "signOut": "Dil"
+  },
+  "Auth": {
+    "loginTitle": "Mirë se u kthyet",
+    "loginSubtitle": "Hyni për të parë faturat, shpenzimet dhe ku kushtojnë më pak produktet tuaja.",
+    "signupTitle": "Krijoni llogarinë",
+    "signupSubtitle": "Falas. Faturat tuaja i shihni vetëm ju.",
+    "email": "Email",
+    "password": "Fjalëkalimi",
+    "passwordWithRule": "Fjalëkalimi (të paktën 8 karaktere)",
+    "passwordRequired": "Shkruani fjalëkalimin.",
+    "passwordRule": "Të paktën 8 karaktere.",
+    "emailInvalid": "Shkruani një email të vlefshëm.",
+    "emailTaken": "Ekziston tashmë një llogari me këtë email. Hyni.",
+    "invalidCredentials": "Email-i dhe fjalëkalimi nuk përputhen. Provoni sërish.",
+    "genericError": "Diçka shkoi keq. Provoni sërish pas pak.",
+    "loginSubmit": "Hyr",
+    "loginLoading": "Duke hyrë…",
+    "signupSubmit": "Krijo llogarinë",
+    "signupLoading": "Duke krijuar llogarinë…",
+    "noAccount": "Nuk keni llogari? Krijoni një",
+    "haveAccount": "Keni tashmë llogari? Hyni"
+  },
+  "Receipts": {
+    "title": "Faturat",
+    "detailTitle": "Fatura",
+    "loadError": "Faturat nuk u ngarkuan. Tërhiqni poshtë për të provuar sërish.",
+    "detailLoadError": "Kjo faturë nuk u ngarkua.",
+    "emptyTitle": "Ende pa fatura",
+    "emptyText": "Skanoni kodin dhe fotografoni artikujt e faturës suaj të ardhshme fiskale.",
+    "scan": "Skano një faturë",
+    "unknownStore": "Dyqani ende i panjohur",
+    "items": "{count, plural, one {{count} artikull} other {{count} artikuj}}",
+    "receiptNumber": "fatura {number}",
+    "total": "Totali",
+    "printedTotal": "Totali i shtypur (i pakontrolluar)",
+    "vatIncluded": "me TVSH {amount}",
+    "notCountedBanner": "Kjo faturë nuk e kaloi kontrollin e totalit, prandaj nuk llogaritet te shpenzimet. Skanojeni sërish për ta zëvendësuar.",
+    "scanAgain": "Skano sërish",
+    "noItems": "Nuk u lexua asnjë artikull.",
+    "status": {
+      "ok": "E kontrolluar",
+      "total_mismatch": "Totali nuk përputhet",
+      "manual": "Duhet foto e re"
+    },
+    "chooseProduct": "Zgjidh produktin",
+    "closeChoice": "Mbyll",
+    "suggestionsEmpty": "Asnjë produkt nuk fillon me këtë emër. Mund të jetë i ri në këtë dyqan.",
+    "suggestionsError": "Produktet nuk u ngarkuan. Provoni më vonë.",
+    "suggestionsSaveError": "Zgjedhja nuk u ruajt. Provoni sërish.",
+    "samePrice": "I njëjti çmim"
+  },
+  "Spending": {
+    "title": "Shpenzimet",
+    "intro": "Vetëm nga faturat e kontrolluara: një faturë me total që nuk përputhet nuk llogaritet derisa të fotografohet sërish.",
+    "loadError": "Shpenzimet nuk u ngarkuan. Tërhiqni poshtë për të provuar sërish.",
+    "empty": "Ende asgjë. Skanoni një faturë për të parë shpenzimet.",
+    "byMonth": "Sipas muajve",
+    "topProducts": "Produktet më të blera",
+    "receiptCount": "{count, plural, one {{count} faturë} other {{count} fatura}}",
+    "bought": "{qty} të blera · {count, plural, one {{count} herë} other {{count} herë}}"
+  },
+  "Capture": {
+    "startOver": "Fillo nga e para",
+    "reading": "Po lexohet fatura…",
+    "cameraTitle": "Nevojitet qasja te kamera",
+    "cameraText": "Сметка lexon kodin dhe artikujt e shtypur nga fatura juaj. Fotot mbeten në telefon: dërgohet vetëm teksti i njohur.",
+    "allowCamera": "Lejo kamerën",
+    "openSettings": "Hap cilësimet",
+    "qrTitle": "1. Skanoni kodin e faturës",
+    "qrText": "Drejtojeni kamerën te kodi katror në fund të faturës.",
+    "notAReceipt": "Ky kod nuk është nga një faturë fiskale. Kërkoni kodin katror të shtypur afër fundit.",
+    "photoTitle": "2. Fotografoni artikujt",
+    "photoText": "Përfshini gjithçka nga artikulli i parë deri te ВКУПЕН ПРОМЕТ dhe data. Rrafsh, në dritë të mirë, pa hije.",
+    "takePhoto": "Bëj foto",
+    "takingPhoto": "Duke bërë foton…",
+    "photoFailed": "Fotoja nuk u bë. Provoni sërish.",
+    "reviewTitle": "3. Kontrolloni çfarë lexuam",
+    "reviewText": "{count, plural, one {U njoh {count} rresht.} other {U njohën {count} rreshta.}} Nëse mungojnë artikujt ose totali, bëni foto sërish.",
+    "send": "Dërgo faturën",
+    "sending": "Duke dërguar…",
+    "retake": "Bëj foto sërish",
+    "saved": "U ruajt",
+    "addsUp": "Artikujt përputhen me totalin e shtypur.",
+    "viewReceipt": "Shiko faturën",
+    "scanAnother": "Skano një tjetër",
+    "notSaved": "Ende e paruajtur",
+    "mismatch": "Artikujt që lexuam nuk përputhen me totalin e shtypur në faturë, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish me gjithë listën e artikujve në kuadër.",
+    "manual": "Në foto nuk gjetëm totalin as artikuj, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish, rrafsh dhe në dritë të mirë.",
+    "errors": {
+      "noText": "Nuk lexuam asnjë tekst. Mbajeni telefonin rrafsh mbi faturë, në dritë të mirë, dhe provoni sërish.",
+      "ocrFailed": "Leximi i fotos dështoi. Bëni foto sërish.",
+      "uploadFailed": "Fatura nuk u dërgua. Kontrolloni lidhjen dhe provoni sërish.",
+      "qrRejected": "Ky kod nuk lexohet si faturë fiskale. Skanojeni sërish, nga afër."
+    }
+  },
+  "Diet": {
+    "label": "Të dhëna dietike",
+    "posno": {
+      "label": "Agjërim (posno)",
+      "hint": "Pa mish, peshk, bulmet, vezë ose vaj"
+    },
+    "posnoFishOil": {
+      "label": "Agjërim (peshk, vaj)",
+      "hint": "Pa mish, bulmet ose vezë"
+    },
+    "vegan": {
+      "label": "Vegan",
+      "hint": "Pa përbërës shtazorë"
+    },
+    "vegetarian": {
+      "label": "Vegjetarian",
+      "hint": "Pa mish ose peshk"
+    },
+    "halal": {
+      "label": "Hallall",
+      "hint": "Me certifikatë hallall"
+    },
+    "kosher": {
+      "label": "Kosher",
+      "hint": "Me certifikatë kosher"
+    },
+    "pork": {
+      "label": "Përmban mish derri",
+      "hint": "Ka mish derri ose produkte derri"
+    },
+    "alcohol": {
+      "label": "Përmban alkool",
+      "hint": "Ka alkool"
+    },
+    "nova": {
+      "label": "NOVA {group} · {group, select, 1 {I papërpunuar} 2 {Përbërës i përpunuar} 3 {I përpunuar} other {Ultra i përpunuar}}",
+      "hint": "Niveli i përpunimit (NOVA): 1 i papërpunuar deri 4 ultra i përpunuar"
+    },
+    "nutri": {
+      "label": "Nutri-Score {score}",
+      "hint": "Nutri-Score: nga A më i shëndetshmi deri E më pak i shëndetshmi"
+    }
+  },
+  "Allergens": {
+    "gluten": "Gluten",
+    "milk": "Qumësht",
+    "eggs": "Vezë",
+    "peanuts": "Kikirikë",
+    "tree_nuts": "Fruta me lëvozhgë",
+    "soy": "Sojë",
+    "fish": "Peshk",
+    "crustaceans": "Krustace",
+    "molluscs": "Molusqe",
+    "sesame": "Susam",
+    "celery": "Selino",
+    "mustard": "Mustardë",
+    "sulphites": "Sulfite",
+    "lupin": "Lupinë"
+  },
+  "ProductPage": {
+    "pricesTitle": "Çmimet sipas marketit",
+    "pricesSubtitle": "Fillimisht më të lirët. Çdo çmim është mediana në dyqanet e marketit.",
+    "cheapest": "Më i liri",
+    "unconfirmed": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj; nuk llogaritet si më i liri",
+    "secondClass": "klasë më e ulët; nuk llogaritet si më e lira",
+    "ingredients": "Përbërësit",
+    "allergens": "Alergjenët",
+    "mayContain": "Mund të përmbajë {allergen}",
+    "allergensIncomplete": "Kontrolloni paketimin: kjo listë mund të mos jetë e plotë.",
+    "additives": "Aditivë dhe emulsifikues",
+    "notPriced": "Sot pa çmim.",
+    "unavailable": "Ky produkt nuk është i disponueshëm.",
+    "average": "mesatarja {price}",
+    "source": "Burimi: {credit}",
+    "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti."
+  },
+  "Search": {
+    "title": "Kërko",
+    "label": "Kërko produkte",
+    "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht.",
+    "noResults": "Asnjë produkt për \"{q}\".",
+    "loadError": "Kërkimi dështoi. Kontrolloni lidhjen dhe provoni sërish.",
+    "results": "{total, plural, one {{total} produkt} other {{total} produkte}}"
+  },
+  "ProductRow": {
+    "atChain": "te {chain}",
+    "chains": "{count, plural, one {në {count} market} other {në {count} markete}}",
+    "off": "−{pct}%"
+  },
+  "ListButton": {
+    "add": "Shto në listë",
+    "remove": "Hiq nga lista",
+    "added": "Në listë"
+  },
+  "Photo": {
+    "open": "Hap foton",
+    "openProduct": "Hap faqen e produktit",
+    "placeholder": "Ende pa foto"
+  },
+  "Product": {
+    "loadError": "Ky produkt nuk u ngarkua.",
+    "stores": "Dyqanet",
+    "hideStores": "Fshih dyqanet",
+    "atStores": "në {stores} nga {of} dyqane",
+    "oneList": "Një listë çmimesh për të gjitha dyqanet",
+    "storesLoadError": "Dyqanet nuk u ngarkuan.",
+    "priceRange": "{low}–{high} nëpër dyqane",
+    "diet": "Të dhëna ushqimore"
+  },
+  "Plan": {
+    "title": "Ku të blej",
+    "intro": "Zgjidhni ku bëni pazar dhe e ndajmë listën në 1, 2 ose 3 dyqanet më të lira.",
+    "useLocation": "Përdor vendndodhjen time",
+    "locating": "Po ju gjejmë…",
+    "locationDenied": "Vendndodhja është e fikur për Сметка. Zgjidhni qytetin tuaj.",
+    "locationFailed": "Nuk e morëm vendndodhjen tuaj. Zgjidhni qytetin tuaj.",
+    "orTown": "Ose zgjidhni një qytet",
+    "townsLoadError": "Qytetet nuk u ngarkuan.",
+    "noTowns": "Ende pa qytete për të zgjedhur.",
+    "storesInTown": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
+    "loadError": "Nuk arritëm të llogarisim ku të blini. Provoni sërish.",
+    "tryAgain": "Provo sërish",
+    "change": "Ndrysho vendin",
+    "nearby": "Afër jush, brenda {km} km",
+    "inTown": "Në {town}",
+    "storesTab": "{count, plural, one {1 dyqan} other {{count} dyqane}}",
+    "total": "Totali",
+    "found": "{found} nga {total} produkte",
+    "missing": "Nuk gjenden në këto dyqane",
+    "away": "{km} km larg",
+    "emptyList": "Shtoni fillimisht produkte në listë.",
+    "noStores": "Nuk ka dyqane me këto produkte këtu. Ndryshoni vendin dhe provoni sërish."
+  }
+}

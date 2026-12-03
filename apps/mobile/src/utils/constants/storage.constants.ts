@@ -1,0 +1,7 @@
+// AsyncStorage keys, one place so two features never share one by accident
+export const THEME_STORAGE_KEY = 'smetka.theme';
+export const LOCALE_STORAGE_KEY = 'smetka.locale';
+/** the signed-out shopping list, same name and line shape as apps/web's */
+export const SHOPPING_LIST_STORAGE_KEY = 'smetka.list.v1';
+/** the town last picked for "where to buy" (the fallback when location is off) */
+export const SHOP_TOWN_STORAGE_KEY = 'smetka.shop.town';

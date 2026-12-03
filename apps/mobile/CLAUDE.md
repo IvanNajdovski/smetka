@@ -74,6 +74,14 @@ Local setup gotchas (macOS):
   dump answers 500 on receipts, lists and product pages. Apply missing
   `drizzle/*.sql` files one by one (`psql -1 -v ON_ERROR_STOP=1`), not
   `db:push`, which offers to truncate `prices` for a unique constraint.
+- **Photos and logos blank, `401` in logcat (`ExpoImage`)**: the local
+  database holds image URLs on the bucket's `r2.dev` host, which is
+  disabled; production serves the same paths from `img.smetka.mk`. A data
+  problem of an old dump, not the app's.
+- **Where to buy locally**: the local `stores` rows may have no towns and
+  few pins, so towns are empty and plans come back with no stores. The
+  emulator also rarely delivers a GPS fix (`adb emu geo fix <lng> <lat>`
+  helps only sometimes); the 15 s timeout then shows the town fallback.
 - Typing with `adb shell input keyevent KEYCODE_BACK` to hide the keyboard
   leaves the app; tap outside the field instead.
 
@@ -82,16 +90,20 @@ Local setup gotchas (macOS):
 ```
 src/
   app/                 Expo Router routes (file-based)
-    _layout.tsx        global.css + Providers + RootNavigator
-    login.tsx, register.tsx
-    (tabs)/            Receipts (index) and Spending, custom tab bar
-    receipts/[id].tsx  receipt detail (native header)
+    _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
+    (tabs)/            Home (index) · Search · List · Me, custom tab bar
+    products/[id].tsx  the product page, native header, open to all
+    shop-plan.tsx      "Where to buy" for the shopping list, native header
+    login.tsx, register.tsx   modals, signed out only
+    receipts/          index (list) and [id] (detail), native header
+    spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
   api/                 api-client instance, services/, queries/ (react-query)
-  context/auth/        AuthProvider / useAuth (mirrors apps/web)
-  hooks/               use-form-submit (port of apps/web's), use-capture-flow
+  context/             auth/, theme/, locale/, shopping-list/ (each mirrors apps/web's shape)
+  hooks/               use-form-submit, use-debounce (ports of apps/web's), use-capture-flow
   components/          by kind, see .claude/rules/ui-components.md
   utils/               constants/, helpers/ (pure, unit-tested), services/
+messages/              en.json, mk.json, sq.json (UI text, see Languages)
 ```
 
 - **Navigation: Expo Router.** It's what Expo's default template ships and
@@ -100,10 +112,20 @@ src/
   `expo/bundledNativeModules.json`, React Navigation is vendored inside it).
   `Tabs` comes from `expo-router/js-tabs` — the `Tabs` export on
   `expo-router` itself is deprecated in 57.
-- **Auth gate: `Stack.Protected`** in `components/layouts/root-navigator`.
-  Signing in/out flips the guards and the router moves to the first allowed
-  screen, so forms never navigate by hand. A loader shows until the token
-  has been read from secure storage and `/auth/me` has answered.
+- **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
+  Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
+  route: it opens `/capture`, or `/login` when signed out. Icons are
+  `icons/app-icon` (Heroicons outline paths copied from apps/web's package).
+- **Accounts are optional.** The tabs are open to everyone; receipts,
+  spending and capture sit in `Stack.Protected guard={isAuthenticated}`,
+  login/register (modals) in `guard={!isAuthenticated}`. Signing in/out
+  flips the guards and the router moves to the first allowed screen, so
+  forms never navigate by hand (sign-in closes its modal). A loader shows
+  until the token has been read from secure storage and `/auth/me` has
+  answered.
+- **expo-router's `Link` drops NativeWind's `className`** (it rendered
+  unthemed black text): use a `Pressable` around a themed `Text` with
+  `router.push`/`replace` instead.
 - **Token storage: `expo-secure-store`** (Keychain/Keystore), cached in
   memory by `utils/services/session.services.ts` since reads are async. A
   401 from `/auth/me` is treated as signed out and clears storage — there's
@@ -115,12 +137,62 @@ src/
   `['receipts', id]`, `['spending']`; an upload invalidates receipts and
   spending. An unmatched line on the receipt screen has "Choose product"
   (`components/lists/receipt-line-suggestions`): suggestions load on open,
-  a pick invalidates that receipt and spending.
+  a pick invalidates that receipt and spending. Public data:
+  `['products', 'search', q]` (infinite, 24 a page), `['products', id]`,
+  `['products', id, 'stores']` (loaded when a chain's Stores opens),
+  `['products', 'list', ids]` (the list's prices, one request),
+  `['shop', 'towns']`; the plan is a mutation (`POST /shop/plan`).
+- **Search** (`(tabs)/search`): 500 ms debounce, at least 2 letters, the
+  same as the site. Rows follow ui-components.md's "Product rows".
+- **Shopping list without an account** (`context/shopping-list`): the
+  site's line shape (`{id, qty, checked, name, nameEn, imageUrl, addedAt}`),
+  saved whole on every edit under `smetka.list.v1`, at most 60 lines (the
+  oldest go), qty 1-99; the pure edits are in
+  `ShoppingList.context.helpers.ts` (unit-tested). Syncing with the
+  account's lists (`/shopping-lists`) comes with step 4. "Clear all" takes
+  two taps (no system dialogs).
+- **Where to buy** (`shop-plan`): unbought lines only. Location is asked
+  only when the user taps "Use my location" (`expo-location`, foreground
+  only, `utils/services/location.services.ts`): a last known position under
+  10 min old, else a fix with a 15 s timeout; denied, failed, timed out or
+  outside North Macedonia falls back to the town list (`GET /shop/towns`,
+  the last pick first, `smetka.shop.town`). Coordinates are rounded to
+  3 decimals before they're sent.
+- **Data names** (products, brands, categories) go through
+  `utils/helpers/locale-name.helpers.ts`'s `localName`, sizes through
+  `formatSize`: the site's fallbacks (sq → en → mk).
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
-  (`components/layouts/app-tab-bar`), and the one native header (receipt
-  detail) is themed by React Navigation's own `DefaultTheme`/`DarkTheme`.
-  See `.claude/rules/theming.md` for the mobile-specific rules.
+  (`components/layouts/app-tab-bar`), and the native headers (receipts,
+  spending) are themed by React Navigation's `DefaultTheme`/`DarkTheme`,
+  switched on `context/theme` in `root-navigator`. The user picks System /
+  Light / Dark in Me (`layouts/app-settings`); see
+  `.claude/rules/theming.md` for the mechanism.
+- **Preferences** (theme, language, the signed-out shopping list, the last town) go
+  through `utils/services/storage.services.ts` (AsyncStorage, never throws);
+  keys in `utils/constants/storage.constants.ts`. Secrets never go there.
+
+## Languages
+
+- **use-intl** (the engine under the site's next-intl), `IntlProvider` in
+  `context/locale`, time zone Europe/Skopje. Macedonian is the default; the
+  pick in Me is saved on the phone (the site uses the URL instead). Nothing
+  renders until the saved pick is read, so there's no flash of mk.
+- **UI text** in `messages/{en,mk,sq}.json`, one namespace per screen or
+  feature; keys are typed from `en.json` (`src/global.d.ts`), so a wrong
+  key fails `typecheck`. Add every key to all three files. Reuse the site's
+  wording (`apps/web/messages`) for the same thing. The Albanian was written
+  by Claude: have a native speaker review it.
+- **Hermes has no `Intl.PluralRules`**: without
+  `utils/services/intl-polyfills.ts` (FormatJS, mk/en/sq data only, imported
+  first in `app/_layout.tsx`) every ICU plural prints its key and logs
+  FORMATTING_ERROR. Other Intl formatters are thin too, so prices, months
+  and quantities are formatted by hand (`utils/helpers/format.helpers.ts`,
+  same output as apps/web's `formatDenars`), always passing the locale.
+- State that is shown later (the capture reducer's errors) holds a code
+  (`CaptureErrorEnum`), translated where it is rendered, never a sentence.
+- Server error messages are English; forms show their own translated
+  message for the cases they know (401, 409) and the generic one otherwise.
 
 ## Receipt capture
 

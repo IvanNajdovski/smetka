@@ -17,7 +17,7 @@ auth), `apps/admin` (the admin tools), `packages/ui` (atoms both web apps
 use: `base-input`, `form-field`, `form-banner`, `filter-chip`, `skeleton`,
 `app-logo`; imported from `@smetka/ui`, same folder layout; a piece moves
 there only once both apps need it) and `apps/mobile` (auth, receipt capture, receipts,
-spending — see "`apps/mobile`" below). Keep this file updated per the root
+spending, search, product page, shopping list — see "`apps/mobile`" below). Keep this file updated per the root
 `CLAUDE.md`'s clause if the convention changes.
 
 ## Component file organization
@@ -240,7 +240,7 @@ config interface lives in the modal's own `.types.ts`) and one `case` in
 `{ config, onClose }`, render their `Dialog` with `open` always true (the
 renderer mounts them only while open) and start fresh on each open.
 
-## Product rows (`apps/web`)
+## Product rows (both apps)
 
 Every row that shows a product's photo beside its name (receipt lines,
 shopping-list lines, and any new list of products) follows one standard:
@@ -255,6 +255,13 @@ shopping-list lines, and any new list of products) follows one standard:
 
 Product cards in grids (`cards/product-card`) stay whole-card links.
 
+`apps/mobile` follows the same standard with its own pieces:
+`buttons/product-photo-button` opens `modals/image-preview-modal` (a
+React Native `Modal`, with "Open the product page"), the name is a
+`Pressable` that pushes `/products/[id]`, and `buttons/list-button` (+ / ✓)
+is its own target. Rows: `cards/product-row-card` (search),
+`cards/list-line-card` (shopping list).
+
 ## `apps/mobile`
 
 Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
@@ -268,5 +275,15 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
   layout (it doesn't wrap other screens).
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
-(the `Stack.Protected` auth gate), `app-tab-bar` (custom tab bar) and
-`camera-permission-gate`. Imports use the `@/` alias, same as `apps/web`.
+(the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
+(custom tab bar: Home · Search · Scan button · List · Me),
+`camera-permission-gate` and `app-settings` (Me's language and theme).
+`components/icons/app-icon` draws the tab icons (Heroicons outline paths,
+colored by a theme token read with `useUnstableNativeVariable`);
+`components/inputs/segmented-control` is one choice out of a few. Imports
+use the `@/` alias, same as `apps/web`.
+`components/modals/` holds full-screen React Native `Modal`s
+(`image-preview-modal`); `components/carousels/image-gallery` is the
+product page's swipeable photos; `components/lists/` holds a screen's
+larger sections (`shop-place-picker`, `shop-plan-result` for "Where to buy").
+`indicators/chain-logo` puts a chain's logo on its `logo-plate`.

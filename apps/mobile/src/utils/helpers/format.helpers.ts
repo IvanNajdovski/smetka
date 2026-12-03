@@ -1,26 +1,31 @@
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/** 1234.5 -> "1.234,50 ден." — Macedonian number format (comma decimal, dot thousands), same as the receipts themselves. */
-export const formatDenars = (amount: number): string => {
-  const [whole, fraction] = Math.abs(amount).toFixed(2).split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${amount < 0 ? '-' : ''}${grouped},${fraction} ден.`;
+// By hand, not Intl: Hermes' Intl data is thin, and the app must print
+// prices exactly as apps/web does (its price.helpers.ts / date.helpers.ts).
+// Macedonian and Albanian group with a dot and use a decimal comma
+// ("1.299 ден", "65,5 den"); English the other way round ("1,299 den").
+const DENAR_FORMAT: Record<string, { group: string; decimal: string; unit: string }> = {
+  mk: { group: '.', decimal: ',', unit: 'ден' },
+  sq: { group: '.', decimal: ',', unit: 'den' },
+  en: { group: ',', decimal: '.', unit: 'den' },
 };
 
-/** ISO timestamp -> "28.08.2026", in the device's local time zone. */
+const MONTH_NAMES: Record<string, string[]> = {
+  mk: ['Јануари', 'Февруари', 'Март', 'Април', 'Мај', 'Јуни', 'Јули', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  sq: ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'],
+};
+
+const denarFormat = (locale: string) => DENAR_FORMAT[locale] ?? DENAR_FORMAT.mk;
+
+/** 1299 -> "1.299 ден", 65.5 -> "65,5 ден" (mk); whole denars print without decimals, others keep up to two. */
+export const formatDenars = (amount: number, locale = 'mk'): string => {
+  const f = denarFormat(locale);
+  const rounded = Math.round(Math.abs(amount) * 100) / 100;
+  const [whole, fraction] = String(rounded).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, f.group);
+  return `${amount < 0 ? '-' : ''}${grouped}${fraction ? `${f.decimal}${fraction}` : ''} ${f.unit}`;
+};
+
+/** ISO timestamp -> "28.08.2026", in the device's local time zone (the same in every language). */
 export const formatDate = (iso: string): string => {
   const date = new Date(iso);
   const dd = String(date.getDate()).padStart(2, '0');
@@ -28,13 +33,35 @@ export const formatDate = (iso: string): string => {
   return `${dd}.${mm}.${date.getFullYear()}`;
 };
 
-/** "2026-09" -> "September 2026". */
-export const formatMonth = (month: string): string => {
+/** "2026-09" -> "Септември 2026" / "September 2026" / "Shtator 2026". */
+export const formatMonth = (month: string, locale = 'mk'): string => {
   const [year, monthNumber] = month.split('-');
-  const name = MONTH_NAMES[Number(monthNumber) - 1];
+  const name = (MONTH_NAMES[locale] ?? MONTH_NAMES.mk)[Number(monthNumber) - 1];
   return name ? `${name} ${year}` : month;
 };
 
-/** 1 -> "1", 0.75 -> "0,75" (weighed items), 2.5 -> "2,5". */
-export const formatQty = (qty: number): string =>
-  String(Number(qty.toFixed(3))).replace('.', ',');
+/** 1 -> "1", 0.75 -> "0,75" (weighed items, mk/sq), "0.75" (en). */
+export const formatQty = (qty: number, locale = 'mk'): string =>
+  String(Number(qty.toFixed(3))).replace('.', denarFormat(locale).decimal);
+
+const SIZE_UNITS: Record<string, Record<string, string>> = {
+  mk: { g: 'г', kg: 'кг', ml: 'мл', l: 'л', count: 'ком', cm: 'см', m: 'м' },
+  sq: { g: 'g', kg: 'kg', ml: 'ml', l: 'l', count: 'copë', cm: 'cm', m: 'm' },
+  en: { g: 'g', kg: 'kg', ml: 'ml', l: 'l', count: 'pcs', cm: 'cm', m: 'm' },
+};
+
+/** a product's size like apps/web's formatSize: "500 г", "1,5 л", "4 × 1,5 л", "2 pcs" */
+export const formatSize = (
+  size: { value: number; unit: string; packageSize: number } | undefined,
+  locale = 'mk',
+): string | undefined => {
+  if (!size || size.value <= 0) return undefined;
+  const units = SIZE_UNITS[locale] ?? SIZE_UNITS.mk;
+  let { value, unit } = size;
+  if ((unit === 'g' || unit === 'ml') && value >= 1000) {
+    value /= 1000;
+    unit = unit === 'g' ? 'kg' : 'l';
+  }
+  const one = `${formatQty(value, locale)} ${units[unit] ?? unit}`;
+  return size.packageSize > 1 ? `${size.packageSize} × ${one}` : one;
+};

@@ -1,0 +1,48 @@
+import * as Location from 'expo-location';
+
+export enum LocationResultEnum {
+  Ok = 'ok',
+  Denied = 'denied',
+  Failed = 'failed',
+}
+
+export type TLocationResult =
+  | { status: LocationResultEnum.Ok; lat: number; lng: number }
+  | { status: LocationResultEnum.Denied | LocationResultEnum.Failed };
+
+// North Macedonia's box, as POST /shop/plan accepts it (validation/shop-plan.ts)
+const isInMacedonia = (lat: number, lng: number) => lat >= 40 && lat <= 43 && lng >= 20 && lng <= 23.5;
+
+/** a fix can take long indoors (or never come); then the town picker takes over */
+const POSITION_TIMEOUT_MS = 15_000;
+/** a last known position this recent is good enough to pick nearby stores */
+const LAST_KNOWN_MAX_AGE_MS = 10 * 60 * 1000;
+
+const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+
+/** rounded to ~100 m before it leaves the phone, like the site */
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+// Asked only when the user taps "Use my location" (docs/tasks/mobile-app.md:
+// location is asked the first time it's needed, the town is the fallback).
+// Foreground only; a position outside the country counts as failed.
+export class LocationServices {
+  static async getCurrentPosition(): Promise<TLocationResult> {
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted) return { status: LocationResultEnum.Denied };
+      const position =
+        (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS })) ??
+        (await withTimeout(
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          POSITION_TIMEOUT_MS,
+        ));
+      const { latitude, longitude } = position.coords;
+      if (!isInMacedonia(latitude, longitude)) return { status: LocationResultEnum.Failed };
+      return { status: LocationResultEnum.Ok, lat: round(latitude), lng: round(longitude) };
+    } catch {
+      return { status: LocationResultEnum.Failed };
+    }
+  }
+}

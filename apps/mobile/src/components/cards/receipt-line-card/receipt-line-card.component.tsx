@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { ReceiptLineSuggestions } from '@/components/lists/receipt-line-suggestions/receipt-line-suggestions.component';
+import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars, formatQty } from '@/utils/helpers/format.helpers';
 
-import { RECEIPT_LINE_CHOOSE, RECEIPT_LINE_CLOSE } from './receipt-line-card.constants';
 import type { IReceiptLineCardProps } from './receipt-line-card.types';
 
 export const ReceiptLineCard = ({ line, receiptId, canMatch }: IReceiptLineCardProps) => {
+  const { locale } = useLocale();
+  const t = useTranslations('Receipts');
+
   const [isPicking, setIsPicking] = useState(false);
   // a register cuts long names short; the user can pick which listing it was
   const canPick = canMatch && !line.goldProductId;
@@ -20,15 +24,15 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch }: IReceiptLineCardP
           <Text className="text-base text-foreground">{line.productName ?? line.rawString}</Text>
           {line.productName ? <Text className="text-xs text-slate">{line.rawString}</Text> : null}
           <Text className="text-sm text-slate">
-            {formatQty(line.qty)} × {formatDenars(line.unitPrice)}
+            {formatQty(line.qty, locale)} × {formatDenars(line.unitPrice, locale)}
           </Text>
           {canPick ? (
             <Pressable onPress={() => setIsPicking((open) => !open)} hitSlop={8}>
-              <Text className="text-sm font-medium text-teal">{isPicking ? RECEIPT_LINE_CLOSE : RECEIPT_LINE_CHOOSE}</Text>
+              <Text className="text-sm font-medium text-teal">{isPicking ? t('closeChoice') : t('chooseProduct')}</Text>
             </Pressable>
           ) : null}
         </View>
-        <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal)}</Text>
+        <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
       </View>
       {canPick && isPicking ? (
         <ReceiptLineSuggestions receiptId={receiptId} lineId={line.id} onMatched={() => setIsPicking(false)} />

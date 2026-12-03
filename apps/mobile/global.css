@@ -4,8 +4,9 @@
 
 /* Token set and mechanism mirror apps/web's globals.css — same variable
    names across both, only the runtime differs (NativeWind compiles these at
-   build time; there's no manual dark-mode toggle in either app yet, both
-   follow the OS scheme). See .claude/rules/theming.md before touching this. */
+   build time). The dark block follows NativeWind's colorScheme, which the
+   app's theme choice sets (context/theme). See .claude/rules/theming.md
+   before touching this. */
 :root {
   --ink: #1b2420;
   --ink-hover: #24312b;
@@ -20,6 +21,8 @@
   --danger: #dc2626;
   --surface: #ffffff;
   --photo: #ffffff;
+  --logo-plate: #ffffff;
+  --logo-plate-dark: #1f2421;
   --line: #d8e6dc;
   --teal-soft: #e2f2ed;
   --amber-soft: #fbf0d9;
@@ -41,6 +44,8 @@
     --danger: #f87171;
     --surface: #1a201c;
     --photo: #e4e8e5;
+    --logo-plate: #eef1ef;
+    --logo-plate-dark: #262c29;
     --line: #29312c;
     --teal-soft: #15302a;
     --amber-soft: #33290f;

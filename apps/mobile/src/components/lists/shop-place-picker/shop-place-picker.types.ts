@@ -1,0 +1,14 @@
+import type { IShopTown } from '@smetka/shared-types';
+
+import type { LocationResultEnum } from '@/utils/services/location.services';
+
+export interface IShopPlacePickerProps {
+  towns?: IShopTown[];
+  savedTown?: string;
+  isTownsLoading: boolean;
+  hasTownsError: boolean;
+  isLocating: boolean;
+  locationError?: LocationResultEnum;
+  onUseLocation: () => void;
+  onPickTown: (town: IShopTown) => void;
+}
