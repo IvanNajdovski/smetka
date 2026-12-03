@@ -38,6 +38,16 @@ describe('ApiClient receipt methods', () => {
     expect(headers['Content-Type']).toBe('application/json');
   });
 
+  it('a POST with nothing to send still carries a JSON "{}" body (bodyless POSTs got 415 on smetka.mk)', async () => {
+    await client.followProduct('gold-1');
+
+    const { url, init, headers } = lastCall();
+    expect(url).toBe(`${BASE_URL}/watchlist/gold-1`);
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe('{}');
+    expect(headers['Content-Type']).toBe('application/json');
+  });
+
   it('listReceipts sends limit/offset only when given', async () => {
     await client.listReceipts();
     expect(lastCall().url).toBe(`${BASE_URL}/receipts`);

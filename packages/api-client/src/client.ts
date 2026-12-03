@@ -176,10 +176,14 @@ export class ApiClient {
     return this.request<T>(path, { method: 'GET' });
   }
 
+  // always a JSON body, "{}" when there's nothing to send: on smetka.mk a
+  // bodyless POST reaches the API with a content type Fastify has no parser
+  // for and gets 415 Unsupported Media Type (following a product after a
+  // receipt's Save, 2026-12-03); a direct call to the API doesn't
   post<T>(path: string, body?: unknown): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',
-      body: body ? JSON.stringify(body) : undefined,
+      body: JSON.stringify(body ?? {}),
     });
   }
 
