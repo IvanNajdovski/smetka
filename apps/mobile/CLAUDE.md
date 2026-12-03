@@ -77,7 +77,12 @@ Local setup gotchas (macOS):
 - **Photos and logos blank, `401` in logcat (`ExpoImage`)**: the local
   database holds image URLs on the bucket's `r2.dev` host, which is
   disabled; production serves the same paths from `img.smetka.mk`. A data
-  problem of an old dump, not the app's.
+  problem of an old dump, not the app's. Fix: `replace()` the host
+  `https://pub-…r2.dev/` with `https://img.smetka.mk/` in
+  `gold_product_images.url`, `gold_products.image_url`, `brands.logo_url`
+  and `image_url`, `chains.logo_url` and `image_url`,
+  `manufacturers.logo_url` (and `shopping_lists.items`, as text), then
+  restart the API, which caches the chains and deals.
 - **Where to buy locally**: the local `stores` rows may have no towns and
   few pins, so towns are empty and plans come back with no stores. The
   emulator also rarely delivers a GPS fix (`adb emu geo fix <lng> <lat>`
