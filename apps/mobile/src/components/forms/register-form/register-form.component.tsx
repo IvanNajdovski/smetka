@@ -2,6 +2,7 @@ import { ApiError } from '@smetka/api-client';
 import { registerSchema } from '@smetka/validation';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { useRegisterMutation } from '@/api/queries/auth/auth.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -10,10 +11,10 @@ import { FormField } from '@/components/inputs/form-field/form-field.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 
-import { REGISTER_EMAIL_TAKEN_MESSAGE, REGISTER_GENERIC_ERROR_MESSAGE } from './register-form.constants';
 
 export const RegisterForm = () => {
   const { setAccessToken } = useAuth();
+  const t = useTranslations('Auth');
   const registerMutation = useRegisterMutation();
 
   const [email, setEmail] = useState('');
@@ -22,11 +23,11 @@ export const RegisterForm = () => {
   const { fieldErrors, formError, setFormError, submit } = useFormSubmit({
     schema: registerSchema,
     mutateAsync: registerMutation.mutateAsync,
-    genericErrorMessage: REGISTER_GENERIC_ERROR_MESSAGE,
+    genericErrorMessage: t('genericError'),
     onSuccess: (accessToken) => setAccessToken(accessToken),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
-        setFormError(REGISTER_EMAIL_TAKEN_MESSAGE);
+        setFormError(t('emailTaken'));
         return true;
       }
       return false;
@@ -42,20 +43,20 @@ export const RegisterForm = () => {
       {formError ? <FormBanner tone="error">{formError}</FormBanner> : null}
 
       <FormField
-        label="Email"
+        label={t('email')}
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email}
+        error={fieldErrors.email ? t('emailInvalid') : undefined}
         autoComplete="email"
         autoCapitalize="none"
         keyboardType="email-address"
         textContentType="emailAddress"
       />
       <FormField
-        label="Password (at least 8 characters)"
+        label={t('passwordWithRule')}
         value={password}
         onChange={setPassword}
-        error={fieldErrors.password}
+        error={fieldErrors.password ? t('passwordRule') : undefined}
         autoComplete="new-password"
         autoCapitalize="none"
         secureTextEntry
@@ -64,8 +65,8 @@ export const RegisterForm = () => {
       />
 
       <ActionButton
-        label="Create account"
-        loadingLabel="Creating account…"
+        label={t('signupSubmit')}
+        loadingLabel={t('signupLoading')}
         loading={registerMutation.isPending}
         onPress={handleSubmit}
       />

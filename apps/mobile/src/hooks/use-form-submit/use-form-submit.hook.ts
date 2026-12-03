@@ -51,7 +51,8 @@ export const useFormSubmit = <TInput extends Record<string, unknown>, TOutput>({
       await onSuccess?.(output, result.data);
     } catch (error) {
       if (!onError?.(error)) {
-        setFormError(ErrorHelpers.getApiErrorMessage(error, genericErrorMessage));
+        // the API's messages are English; the form's own translated text instead
+        setFormError(genericErrorMessage);
       }
     }
   };

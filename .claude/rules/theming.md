@@ -128,8 +128,7 @@ pattern this version doesn't use).
   `headerTintColor`, `placeholderTextColor`, `RefreshControl`'s
   `tintColor`, ...) can't use the tokens. Avoid them: the tab bar is a
   custom component styled with classes, native stack headers get React
-  Navigation's own `DefaultTheme`/`DarkTheme` (switched on
-  `useColorScheme()` in `components/providers`), and inputs use labels
+  Navigation's own `DefaultTheme`/`DarkTheme` (switched on `context/theme` in `layouts/root-navigator`), and inputs use labels
   instead of placeholders. `ActivityIndicator` is fine —
   NativeWind maps `text-*` onto its `color` prop.
 - `app.json` has `userInterfaceStyle: "automatic"` (it was `"light"`,
@@ -137,13 +136,17 @@ pattern this version doesn't use).
   and Android needs `expo-system-ui` installed for that setting to apply.
 
 
-## Manual toggle: web has one, mobile follows the OS
+## Manual toggle: both apps
 
-`apps/web` has the header toggle described above. `apps/mobile` still
-follows the OS color scheme only (no settings screen yet). When it needs a
-toggle, copy web's shape rather than inventing a new one: a `Theme` context
-(`context/theme/Theme.context.ts` + `.context.provider.tsx` +
-`.context.types.ts` + `useTheme.hook.ts`) backed by an AsyncStorage
-equivalent of `LocalStorageService`, with NativeWind's own
-`useColorScheme`/`colorScheme.set()` as the mechanism that flips the
-classes; don't build a second theming mechanism beside the CSS variables.
+`apps/web` has the header toggle described above. `apps/mobile` has the
+same shape: `context/theme` (`Theme.context.ts` + `.context.provider.tsx` +
+`.context.types.ts` + `useTheme.hook.ts`), the choice saved through
+`StorageServices` (AsyncStorage, `smetka.theme`), picked in Me > Settings
+(System / Light / Dark). The mechanism is NativeWind's own
+`useColorScheme().setColorScheme()`, which flips `dark:` classes and
+`global.css`'s `prefers-color-scheme` variables alike; it needs
+`darkMode: 'class'` in `tailwind.config.js` (with `'media'` it can only
+follow the OS). Don't build a second theming mechanism beside the CSS
+variables. The fixed `ink` CTA fill nearly vanishes on the dark
+background, so a selected state that must stand out (`inputs/segmented-control`)
+uses `bg-foreground` + `text-background`, which flip.

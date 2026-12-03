@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { MonthSpendingCard } from '@/components/cards/month-spending-card/month-spending-card.component';
@@ -9,6 +10,7 @@ import { FormBanner } from '@/components/inputs/form-banner/form-banner.componen
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 
 const SpendingScreen = () => {
+  const t = useTranslations('Spending');
   const spendingQuery = useSpendingQuery();
 
   const maxMonthTotal = useMemo(
@@ -19,42 +21,40 @@ const SpendingScreen = () => {
 
   if (spendingQuery.isLoading) {
     return (
-      <ScreenShell title="Spending" edges={['top']}>
+      <ScreenShell edges={['bottom']}>
         <ScreenLoader />
       </ScreenShell>
     );
   }
 
   return (
-    <ScreenShell title="Spending" edges={['top']}>
+    <ScreenShell edges={['bottom']}>
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pb-6"
+        contentContainerClassName="gap-6 px-5 py-4"
         refreshControl={
           <RefreshControl refreshing={spendingQuery.isRefetching} onRefresh={() => void spendingQuery.refetch()} />
         }
       >
-        <Text className="text-sm text-slate">
-          From your checked receipts only — a receipt with a total mismatch isn&apos;t counted until it&apos;s retaken.
-        </Text>
+        <Text className="text-sm text-slate">{t('intro')}</Text>
 
         {spendingQuery.isError ? (
-          <FormBanner tone="error">Couldn&apos;t load your spending. Pull down to try again.</FormBanner>
+          <FormBanner tone="error">{t('loadError')}</FormBanner>
         ) : null}
 
         {isEmpty ? (
-          <Text className="py-10 text-center text-base text-slate">Nothing yet — scan a receipt to see your spending.</Text>
+          <Text className="py-10 text-center text-base text-slate">{t('empty')}</Text>
         ) : null}
 
         {spendingQuery.data && !isEmpty ? (
           <>
             <View className="gap-1">
-              <Text className="text-lg font-semibold text-foreground">By month</Text>
+              <Text className="text-lg font-semibold text-foreground">{t('byMonth')}</Text>
               {spendingQuery.data.months.map((month) => (
                 <MonthSpendingCard key={month.month} month={month} maxTotal={maxMonthTotal} />
               ))}
             </View>
             <View className="gap-1">
-              <Text className="text-lg font-semibold text-foreground">Top products</Text>
+              <Text className="text-lg font-semibold text-foreground">{t('topProducts')}</Text>
               {spendingQuery.data.topProducts.map((product, index) => (
                 <TopProductCard
                   key={`${product.goldProductId ?? 'raw'}-${product.name}`}

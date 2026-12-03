@@ -2,6 +2,7 @@ import { ApiError } from '@smetka/api-client';
 import { loginSchema } from '@smetka/validation';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { useLoginMutation } from '@/api/queries/auth/auth.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -10,10 +11,10 @@ import { FormField } from '@/components/inputs/form-field/form-field.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 
-import { LOGIN_GENERIC_ERROR_MESSAGE, LOGIN_INVALID_CREDENTIALS_MESSAGE } from './login-form.constants';
 
 export const LoginForm = () => {
   const { setAccessToken } = useAuth();
+  const t = useTranslations('Auth');
   const loginMutation = useLoginMutation();
 
   const [email, setEmail] = useState('');
@@ -22,13 +23,13 @@ export const LoginForm = () => {
   const { fieldErrors, formError, setFormError, submit } = useFormSubmit({
     schema: loginSchema,
     mutateAsync: loginMutation.mutateAsync,
-    genericErrorMessage: LOGIN_GENERIC_ERROR_MESSAGE,
+    genericErrorMessage: t('genericError'),
     // no navigation here: RootNavigator's Stack.Protected switches to the
     // signed-in screens once the token and /auth/me are in
     onSuccess: (accessToken) => setAccessToken(accessToken),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
-        setFormError(LOGIN_INVALID_CREDENTIALS_MESSAGE);
+        setFormError(t('invalidCredentials'));
         return true;
       }
       return false;
@@ -44,10 +45,10 @@ export const LoginForm = () => {
       {formError ? <FormBanner tone="error">{formError}</FormBanner> : null}
 
       <FormField
-        label="Email"
+        label={t('email')}
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email}
+        error={fieldErrors.email ? t('emailInvalid') : undefined}
         autoComplete="email"
         autoCapitalize="none"
         keyboardType="email-address"
@@ -55,10 +56,10 @@ export const LoginForm = () => {
         returnKeyType="next"
       />
       <FormField
-        label="Password"
+        label={t('password')}
         value={password}
         onChange={setPassword}
-        error={fieldErrors.password}
+        error={fieldErrors.password ? t('passwordRequired') : undefined}
         autoComplete="current-password"
         autoCapitalize="none"
         secureTextEntry
@@ -67,7 +68,7 @@ export const LoginForm = () => {
         onSubmitEditing={handleSubmit}
       />
 
-      <ActionButton label="Sign in" loadingLabel="Signing in…" loading={loginMutation.isPending} onPress={handleSubmit} />
+      <ActionButton label={t('loginSubmit')} loadingLabel={t('loginLoading')} loading={loginMutation.isPending} onPress={handleSubmit} />
     </View>
   );
 };

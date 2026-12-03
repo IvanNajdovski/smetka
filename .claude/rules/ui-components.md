@@ -268,5 +268,10 @@ Same kinds as `apps/web` (`buttons`, `inputs`, `layouts`, `forms`,
   layout (it doesn't wrap other screens).
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
-(the `Stack.Protected` auth gate), `app-tab-bar` (custom tab bar) and
-`camera-permission-gate`. Imports use the `@/` alias, same as `apps/web`.
+(the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
+(custom tab bar: Home · Search · Scan button · List · Me),
+`camera-permission-gate` and `app-settings` (Me's language and theme).
+`components/icons/app-icon` draws the tab icons (Heroicons outline paths,
+colored by a theme token read with `useUnstableNativeVariable`);
+`components/inputs/segmented-control` is one choice out of a few. Imports
+use the `@/` alias, same as `apps/web`.

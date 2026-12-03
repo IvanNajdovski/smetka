@@ -1,3 +1,4 @@
+import '@/utils/services/intl-polyfills';
 import '../../global.css';
 
 import { RootNavigator } from '@/components/layouts/root-navigator/root-navigator.component';

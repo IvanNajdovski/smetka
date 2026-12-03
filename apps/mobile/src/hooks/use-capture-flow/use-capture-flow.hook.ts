@@ -2,13 +2,11 @@ import { ApiError } from '@smetka/api-client';
 import { useCallback, useReducer } from 'react';
 
 import { useUploadReceiptMutation } from '@/api/queries/receipts/receipts.queries';
-import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { qrPayloadToBase64 } from '@/utils/helpers/qr-payload.helpers';
 import { OcrServices } from '@/utils/services/ocr.services';
 
-import { CAPTURE_OCR_FAILED_MESSAGE, CAPTURE_UPLOAD_FAILED_MESSAGE } from './use-capture-flow.constants';
 import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
-import { CaptureStepEnum } from './use-capture-flow.types';
+import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 
 export const useCaptureFlow = () => {
   const uploadMutation = useUploadReceiptMutation();
@@ -26,7 +24,7 @@ export const useCaptureFlow = () => {
       const lines = await OcrServices.recognizeReceiptRows(photoUri);
       dispatch({ type: 'ocr-succeeded', lines });
     } catch {
-      dispatch({ type: 'ocr-failed', error: CAPTURE_OCR_FAILED_MESSAGE });
+      dispatch({ type: 'ocr-failed', error: CaptureErrorEnum.OcrFailed });
     }
   }, []);
 
@@ -40,12 +38,11 @@ export const useCaptureFlow = () => {
       });
       dispatch({ type: 'upload-succeeded', receipt });
     } catch (error) {
-      const message = ErrorHelpers.getApiErrorMessage(error, CAPTURE_UPLOAD_FAILED_MESSAGE);
       // 422: the server couldn't parse the QR payload at all
       if (error instanceof ApiError && error.status === 422) {
-        dispatch({ type: 'qr-rejected', error: message });
+        dispatch({ type: 'qr-rejected', error: CaptureErrorEnum.QrRejected });
       } else {
-        dispatch({ type: 'upload-failed', error: message });
+        dispatch({ type: 'upload-failed', error: CaptureErrorEnum.UploadFailed });
       }
     }
   }, [state, uploadMutation]);

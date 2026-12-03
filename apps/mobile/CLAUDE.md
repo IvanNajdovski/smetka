@@ -82,16 +82,18 @@ Local setup gotchas (macOS):
 ```
 src/
   app/                 Expo Router routes (file-based)
-    _layout.tsx        global.css + Providers + RootNavigator
-    login.tsx, register.tsx
-    (tabs)/            Receipts (index) and Spending, custom tab bar
-    receipts/[id].tsx  receipt detail (native header)
+    _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
+    (tabs)/            Home (index) · Search · List · Me, custom tab bar
+    login.tsx, register.tsx   modals, signed out only
+    receipts/          index (list) and [id] (detail), native header
+    spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
   api/                 api-client instance, services/, queries/ (react-query)
-  context/auth/        AuthProvider / useAuth (mirrors apps/web)
+  context/             auth/, theme/, locale/ (each mirrors apps/web's shape)
   hooks/               use-form-submit (port of apps/web's), use-capture-flow
   components/          by kind, see .claude/rules/ui-components.md
   utils/               constants/, helpers/ (pure, unit-tested), services/
+messages/              en.json, mk.json, sq.json (UI text, see Languages)
 ```
 
 - **Navigation: Expo Router.** It's what Expo's default template ships and
@@ -100,10 +102,20 @@ src/
   `expo/bundledNativeModules.json`, React Navigation is vendored inside it).
   `Tabs` comes from `expo-router/js-tabs` — the `Tabs` export on
   `expo-router` itself is deprecated in 57.
-- **Auth gate: `Stack.Protected`** in `components/layouts/root-navigator`.
-  Signing in/out flips the guards and the router moves to the first allowed
-  screen, so forms never navigate by hand. A loader shows until the token
-  has been read from secure storage and `/auth/me` has answered.
+- **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
+  Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
+  route: it opens `/capture`, or `/login` when signed out. Icons are
+  `icons/app-icon` (Heroicons outline paths copied from apps/web's package).
+- **Accounts are optional.** The tabs are open to everyone; receipts,
+  spending and capture sit in `Stack.Protected guard={isAuthenticated}`,
+  login/register (modals) in `guard={!isAuthenticated}`. Signing in/out
+  flips the guards and the router moves to the first allowed screen, so
+  forms never navigate by hand (sign-in closes its modal). A loader shows
+  until the token has been read from secure storage and `/auth/me` has
+  answered.
+- **expo-router's `Link` drops NativeWind's `className`** (it rendered
+  unthemed black text): use a `Pressable` around a themed `Text` with
+  `router.push`/`replace` instead.
 - **Token storage: `expo-secure-store`** (Keychain/Keystore), cached in
   memory by `utils/services/session.services.ts` since reads are async. A
   401 from `/auth/me` is treated as signed out and clears storage — there's
@@ -118,9 +130,36 @@ src/
   a pick invalidates that receipt and spending.
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
-  (`components/layouts/app-tab-bar`), and the one native header (receipt
-  detail) is themed by React Navigation's own `DefaultTheme`/`DarkTheme`.
-  See `.claude/rules/theming.md` for the mobile-specific rules.
+  (`components/layouts/app-tab-bar`), and the native headers (receipts,
+  spending) are themed by React Navigation's `DefaultTheme`/`DarkTheme`,
+  switched on `context/theme` in `root-navigator`. The user picks System /
+  Light / Dark in Me (`layouts/app-settings`); see
+  `.claude/rules/theming.md` for the mechanism.
+- **Preferences** (theme, language, later the signed-out shopping list) go
+  through `utils/services/storage.services.ts` (AsyncStorage, never throws);
+  keys in `utils/constants/storage.constants.ts`. Secrets never go there.
+
+## Languages
+
+- **use-intl** (the engine under the site's next-intl), `IntlProvider` in
+  `context/locale`, time zone Europe/Skopje. Macedonian is the default; the
+  pick in Me is saved on the phone (the site uses the URL instead). Nothing
+  renders until the saved pick is read, so there's no flash of mk.
+- **UI text** in `messages/{en,mk,sq}.json`, one namespace per screen or
+  feature; keys are typed from `en.json` (`src/global.d.ts`), so a wrong
+  key fails `typecheck`. Add every key to all three files. Reuse the site's
+  wording (`apps/web/messages`) for the same thing. The Albanian was written
+  by Claude: have a native speaker review it.
+- **Hermes has no `Intl.PluralRules`**: without
+  `utils/services/intl-polyfills.ts` (FormatJS, mk/en/sq data only, imported
+  first in `app/_layout.tsx`) every ICU plural prints its key and logs
+  FORMATTING_ERROR. Other Intl formatters are thin too, so prices, months
+  and quantities are formatted by hand (`utils/helpers/format.helpers.ts`,
+  same output as apps/web's `formatDenars`), always passing the locale.
+- State that is shown later (the capture reducer's errors) holds a code
+  (`CaptureErrorEnum`), translated where it is rendered, never a sentence.
+- Server error messages are English; forms show their own translated
+  message for the cases they know (401, 409) and the generic one otherwise.
 
 ## Receipt capture
 

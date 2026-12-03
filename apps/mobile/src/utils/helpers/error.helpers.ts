@@ -3,15 +3,6 @@ import type { ZodError } from 'zod';
 
 // same shape as apps/web's error.helpers.ts
 export class ErrorHelpers {
-  static getApiErrorMessage(error: unknown, fallback: string): string {
-    if (error instanceof ApiError) {
-      const body = error.body as { message?: string | string[] } | undefined;
-      if (typeof body?.message === 'string') return body.message;
-      if (Array.isArray(body?.message) && body.message.length > 0) return body.message[0];
-    }
-    return fallback;
-  }
-
   static getFieldErrors<TFieldName extends string>(
     error: ZodError,
   ): Partial<Record<TFieldName, string>> {

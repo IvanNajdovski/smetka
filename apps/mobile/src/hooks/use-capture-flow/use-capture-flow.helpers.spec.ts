@@ -2,9 +2,8 @@ import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import type { IReceipt } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { CAPTURE_NO_TEXT_MESSAGE } from './use-capture-flow.constants';
 import { captureReducer, INITIAL_CAPTURE_STATE } from './use-capture-flow.helpers';
-import { CaptureStepEnum } from './use-capture-flow.types';
+import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 
 const QR = 'QUMxMjM=';
@@ -53,7 +52,7 @@ describe('captureReducer', () => {
       { type: 'photo-taken' },
       { type: 'ocr-succeeded', lines: [] },
     ]);
-    expect(state).toEqual({ step: CaptureStepEnum.Photo, qrPayloadBase64: QR, error: CAPTURE_NO_TEXT_MESSAGE });
+    expect(state).toEqual({ step: CaptureStepEnum.Photo, qrPayloadBase64: QR, error: CaptureErrorEnum.NoText });
   });
 
   it('retakes the photo from a total_mismatch result, keeping the QR', () => {
@@ -74,14 +73,14 @@ describe('captureReducer', () => {
       { type: 'photo-taken' },
       { type: 'ocr-succeeded', lines: ['a'] },
       { type: 'upload-started' },
-      { type: 'upload-failed', error: 'offline' },
+      { type: 'upload-failed', error: CaptureErrorEnum.UploadFailed },
     ]);
-    expect(state).toEqual({ step: CaptureStepEnum.Review, qrPayloadBase64: QR, lines: ['a'], error: 'offline' });
+    expect(state).toEqual({ step: CaptureStepEnum.Review, qrPayloadBase64: QR, lines: ['a'], error: CaptureErrorEnum.UploadFailed });
   });
 
   it('goes back to scanning when the server rejects the QR', () => {
-    const state = run([{ type: 'qr-scanned', qrPayloadBase64: QR }, { type: 'qr-rejected', error: 'bad qr' }]);
-    expect(state).toEqual({ step: CaptureStepEnum.ScanQr, error: 'bad qr' });
+    const state = run([{ type: 'qr-scanned', qrPayloadBase64: QR }, { type: 'qr-rejected', error: CaptureErrorEnum.QrRejected }]);
+    expect(state).toEqual({ step: CaptureStepEnum.ScanQr, error: CaptureErrorEnum.QrRejected });
   });
 
   it('restarts from anywhere', () => {

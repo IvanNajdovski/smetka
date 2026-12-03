@@ -1,0 +1,143 @@
+{
+  "Common": {
+    "brand": "Сметка",
+    "loading": "Po ngarkohet…",
+    "close": "Mbyll"
+  },
+  "Tabs": {
+    "home": "Kreu",
+    "search": "Kërko",
+    "scan": "Skano",
+    "scanLabel": "Skano një faturë",
+    "list": "Lista",
+    "me": "Profili"
+  },
+  "Home": {
+    "greeting": "Dini sa kushton vërtet pazari juaj.",
+    "scanTitle": "Skanoni faturën e parë",
+    "scanText": "Сметка lexon faturën tuaj fiskale dhe tregon sa shpenzoni dhe ku janë më të lira sot të njëjtat produkte.",
+    "scanAction": "Skano një faturë",
+    "signInAction": "Hyni për të skanuar fatura",
+    "receiptsAction": "Faturat e mia",
+    "spendingAction": "Shpenzimet e mia"
+  },
+  "Search": {
+    "title": "Kërko",
+    "comingText": "Kërkoni produkte dhe krahasoni çmimet në çdo market. Vjen në përditësimin e ardhshëm."
+  },
+  "List": {
+    "title": "Lista e blerjeve",
+    "comingText": "Shtoni produkte, pastaj shihni cilat dyqane afër jush i kanë më lirë. Vjen në përditësimin e ardhshëm."
+  },
+  "Me": {
+    "title": "Profili",
+    "signedInAs": "Keni hyrë si {email}",
+    "signedOutTitle": "Llogaria juaj",
+    "signedOutText": "Hyni për të ruajtur faturat, për të parë shpenzimet dhe për të ndjekur produkte. Shfletimi dhe lista e blerjeve punojnë edhe pa llogari.",
+    "signIn": "Hyr",
+    "createAccount": "Krijo llogari",
+    "receipts": "Faturat",
+    "spending": "Shpenzimet",
+    "settings": "Cilësimet",
+    "language": "Gjuha",
+    "theme": "Pamja",
+    "themeSystem": "Sistemi",
+    "themeLight": "E çelët",
+    "themeDark": "E errët",
+    "signOut": "Dil"
+  },
+  "Auth": {
+    "loginTitle": "Mirë se u kthyet",
+    "loginSubtitle": "Hyni për të parë faturat, shpenzimet dhe ku kushtojnë më pak produktet tuaja.",
+    "signupTitle": "Krijoni llogarinë",
+    "signupSubtitle": "Falas. Faturat tuaja i shihni vetëm ju.",
+    "email": "Email",
+    "password": "Fjalëkalimi",
+    "passwordWithRule": "Fjalëkalimi (të paktën 8 karaktere)",
+    "passwordRequired": "Shkruani fjalëkalimin.",
+    "passwordRule": "Të paktën 8 karaktere.",
+    "emailInvalid": "Shkruani një email të vlefshëm.",
+    "emailTaken": "Ekziston tashmë një llogari me këtë email. Hyni.",
+    "invalidCredentials": "Email-i dhe fjalëkalimi nuk përputhen. Provoni sërish.",
+    "genericError": "Diçka shkoi keq. Provoni sërish pas pak.",
+    "loginSubmit": "Hyr",
+    "loginLoading": "Duke hyrë…",
+    "signupSubmit": "Krijo llogarinë",
+    "signupLoading": "Duke krijuar llogarinë…",
+    "noAccount": "Nuk keni llogari? Krijoni një",
+    "haveAccount": "Keni tashmë llogari? Hyni"
+  },
+  "Receipts": {
+    "title": "Faturat",
+    "detailTitle": "Fatura",
+    "loadError": "Faturat nuk u ngarkuan. Tërhiqni poshtë për të provuar sërish.",
+    "detailLoadError": "Kjo faturë nuk u ngarkua.",
+    "emptyTitle": "Ende pa fatura",
+    "emptyText": "Skanoni kodin dhe fotografoni artikujt e faturës suaj të ardhshme fiskale.",
+    "scan": "Skano një faturë",
+    "unknownStore": "Dyqani ende i panjohur",
+    "items": "{count, plural, one {{count} artikull} other {{count} artikuj}}",
+    "receiptNumber": "fatura {number}",
+    "total": "Totali",
+    "printedTotal": "Totali i shtypur (i pakontrolluar)",
+    "vatIncluded": "me TVSH {amount}",
+    "notCountedBanner": "Kjo faturë nuk e kaloi kontrollin e totalit, prandaj nuk llogaritet te shpenzimet. Skanojeni sërish për ta zëvendësuar.",
+    "scanAgain": "Skano sërish",
+    "noItems": "Nuk u lexua asnjë artikull.",
+    "status": {
+      "ok": "E kontrolluar",
+      "total_mismatch": "Totali nuk përputhet",
+      "manual": "Duhet foto e re"
+    },
+    "chooseProduct": "Zgjidh produktin",
+    "closeChoice": "Mbyll",
+    "suggestionsEmpty": "Asnjë produkt nuk fillon me këtë emër. Mund të jetë i ri në këtë dyqan.",
+    "suggestionsError": "Produktet nuk u ngarkuan. Provoni më vonë.",
+    "suggestionsSaveError": "Zgjedhja nuk u ruajt. Provoni sërish.",
+    "samePrice": "I njëjti çmim"
+  },
+  "Spending": {
+    "title": "Shpenzimet",
+    "intro": "Vetëm nga faturat e kontrolluara: një faturë me total që nuk përputhet nuk llogaritet derisa të fotografohet sërish.",
+    "loadError": "Shpenzimet nuk u ngarkuan. Tërhiqni poshtë për të provuar sërish.",
+    "empty": "Ende asgjë. Skanoni një faturë për të parë shpenzimet.",
+    "byMonth": "Sipas muajve",
+    "topProducts": "Produktet më të blera",
+    "receiptCount": "{count, plural, one {{count} faturë} other {{count} fatura}}",
+    "bought": "{qty} të blera · {count, plural, one {{count} herë} other {{count} herë}}"
+  },
+  "Capture": {
+    "startOver": "Fillo nga e para",
+    "reading": "Po lexohet fatura…",
+    "cameraTitle": "Nevojitet qasja te kamera",
+    "cameraText": "Сметка lexon kodin dhe artikujt e shtypur nga fatura juaj. Fotot mbeten në telefon: dërgohet vetëm teksti i njohur.",
+    "allowCamera": "Lejo kamerën",
+    "openSettings": "Hap cilësimet",
+    "qrTitle": "1. Skanoni kodin e faturës",
+    "qrText": "Drejtojeni kamerën te kodi katror në fund të faturës.",
+    "notAReceipt": "Ky kod nuk është nga një faturë fiskale. Kërkoni kodin katror të shtypur afër fundit.",
+    "photoTitle": "2. Fotografoni artikujt",
+    "photoText": "Përfshini gjithçka nga artikulli i parë deri te ВКУПЕН ПРОМЕТ dhe data. Rrafsh, në dritë të mirë, pa hije.",
+    "takePhoto": "Bëj foto",
+    "takingPhoto": "Duke bërë foton…",
+    "photoFailed": "Fotoja nuk u bë. Provoni sërish.",
+    "reviewTitle": "3. Kontrolloni çfarë lexuam",
+    "reviewText": "{count, plural, one {U njoh {count} rresht.} other {U njohën {count} rreshta.}} Nëse mungojnë artikujt ose totali, bëni foto sërish.",
+    "send": "Dërgo faturën",
+    "sending": "Duke dërguar…",
+    "retake": "Bëj foto sërish",
+    "saved": "U ruajt",
+    "addsUp": "Artikujt përputhen me totalin e shtypur.",
+    "viewReceipt": "Shiko faturën",
+    "scanAnother": "Skano një tjetër",
+    "notSaved": "Ende e paruajtur",
+    "mismatch": "Artikujt që lexuam nuk përputhen me totalin e shtypur në faturë, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish me gjithë listën e artikujve në kuadër.",
+    "manual": "Në foto nuk gjetëm totalin as artikuj, prandaj nuk llogaritet te shpenzimet. Bëni foto sërish, rrafsh dhe në dritë të mirë.",
+    "errors": {
+      "noText": "Nuk lexuam asnjë tekst. Mbajeni telefonin rrafsh mbi faturë, në dritë të mirë, dhe provoni sërish.",
+      "ocrFailed": "Leximi i fotos dështoi. Bëni foto sërish.",
+      "uploadFailed": "Fatura nuk u dërgua. Kontrolloni lidhjen dhe provoni sërish.",
+      "qrRejected": "Ky kod nuk lexohet si faturë fiskale. Skanojeni sërish, nga afër."
+    }
+  }
+}

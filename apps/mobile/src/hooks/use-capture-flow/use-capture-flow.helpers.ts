@@ -1,5 +1,4 @@
-import { CAPTURE_NO_TEXT_MESSAGE } from './use-capture-flow.constants';
-import { CaptureStepEnum } from './use-capture-flow.types';
+import { CaptureErrorEnum, CaptureStepEnum } from './use-capture-flow.types';
 import type { TCaptureAction, TCaptureState } from './use-capture-flow.types';
 
 export const INITIAL_CAPTURE_STATE: TCaptureState = { step: CaptureStepEnum.ScanQr };
@@ -31,7 +30,7 @@ export const captureReducer = (state: TCaptureState, action: TCaptureAction): TC
         return {
           step: CaptureStepEnum.Photo,
           qrPayloadBase64: state.qrPayloadBase64,
-          error: CAPTURE_NO_TEXT_MESSAGE,
+          error: CaptureErrorEnum.NoText,
         };
       }
       return { step: CaptureStepEnum.Review, qrPayloadBase64: state.qrPayloadBase64, lines: action.lines };

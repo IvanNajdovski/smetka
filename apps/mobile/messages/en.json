@@ -1,0 +1,143 @@
+{
+  "Common": {
+    "brand": "Сметка",
+    "loading": "Loading…",
+    "close": "Close"
+  },
+  "Tabs": {
+    "home": "Home",
+    "search": "Search",
+    "scan": "Scan",
+    "scanLabel": "Scan a receipt",
+    "list": "List",
+    "me": "Me"
+  },
+  "Home": {
+    "greeting": "Know what your groceries actually cost.",
+    "scanTitle": "Scan your first receipt",
+    "scanText": "Сметка reads your fiscal receipt and shows what you spend and where the same products are cheaper today.",
+    "scanAction": "Scan a receipt",
+    "signInAction": "Sign in to scan receipts",
+    "receiptsAction": "My receipts",
+    "spendingAction": "My spending"
+  },
+  "Search": {
+    "title": "Search",
+    "comingText": "Search for products and compare prices across every chain. Coming in the next update."
+  },
+  "List": {
+    "title": "Shopping list",
+    "comingText": "Add products, then see which stores near you have them for less. Coming in the next update."
+  },
+  "Me": {
+    "title": "Me",
+    "signedInAs": "Signed in as {email}",
+    "signedOutTitle": "Your account",
+    "signedOutText": "Sign in to keep your receipts, see your spending and follow products. Browsing and the shopping list work without an account.",
+    "signIn": "Sign in",
+    "createAccount": "Create an account",
+    "receipts": "Receipts",
+    "spending": "Spending",
+    "settings": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "signOut": "Sign out"
+  },
+  "Auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to see your receipts, your spending and where your products cost least.",
+    "signupTitle": "Create your account",
+    "signupSubtitle": "Free. Your receipts are only visible to you.",
+    "email": "Email",
+    "password": "Password",
+    "passwordWithRule": "Password (at least 8 characters)",
+    "passwordRequired": "Enter your password.",
+    "passwordRule": "At least 8 characters.",
+    "emailInvalid": "Enter a valid email address.",
+    "emailTaken": "An account with this email already exists. Sign in instead.",
+    "invalidCredentials": "That email and password don't match. Try again.",
+    "genericError": "Something went wrong. Try again in a moment.",
+    "loginSubmit": "Sign in",
+    "loginLoading": "Signing in…",
+    "signupSubmit": "Create account",
+    "signupLoading": "Creating account…",
+    "noAccount": "No account yet? Create one",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "Receipts": {
+    "title": "Receipts",
+    "detailTitle": "Receipt",
+    "loadError": "Couldn't load your receipts. Pull down to try again.",
+    "detailLoadError": "Couldn't load this receipt.",
+    "emptyTitle": "No receipts yet",
+    "emptyText": "Scan the code and photograph the items of your next fiscal receipt.",
+    "scan": "Scan a receipt",
+    "unknownStore": "Store not recognised yet",
+    "items": "{count, plural, one {{count} item} other {{count} items}}",
+    "receiptNumber": "receipt {number}",
+    "total": "Total",
+    "printedTotal": "Printed total (not checked)",
+    "vatIncluded": "incl. VAT {amount}",
+    "notCountedBanner": "This receipt didn't pass the total check, so it isn't counted in your spending. Scan it again to replace it.",
+    "scanAgain": "Scan again",
+    "noItems": "No items were read.",
+    "status": {
+      "ok": "Checked",
+      "total_mismatch": "Total mismatch",
+      "manual": "Needs a retake"
+    },
+    "chooseProduct": "Choose product",
+    "closeChoice": "Close",
+    "suggestionsEmpty": "No products start with this name. It may be new at this store.",
+    "suggestionsError": "Couldn't load the products. Try again later.",
+    "suggestionsSaveError": "Couldn't save your choice. Try again.",
+    "samePrice": "Same price"
+  },
+  "Spending": {
+    "title": "Spending",
+    "intro": "From your checked receipts only: a receipt with a total mismatch isn't counted until it's retaken.",
+    "loadError": "Couldn't load your spending. Pull down to try again.",
+    "empty": "Nothing yet. Scan a receipt to see your spending.",
+    "byMonth": "By month",
+    "topProducts": "Top products",
+    "receiptCount": "{count, plural, one {{count} receipt} other {{count} receipts}}",
+    "bought": "{qty} bought · {count, plural, one {{count} time} other {{count} times}}"
+  },
+  "Capture": {
+    "startOver": "Start over",
+    "reading": "Reading the receipt…",
+    "cameraTitle": "Camera access needed",
+    "cameraText": "Сметка reads the code and the printed items from your receipt. Photos stay on your phone: only the recognised text is sent.",
+    "allowCamera": "Allow camera",
+    "openSettings": "Open Settings",
+    "qrTitle": "1. Scan the receipt's code",
+    "qrText": "Point the camera at the square code at the bottom of the receipt.",
+    "notAReceipt": "That code isn't from a fiscal receipt. Look for the square code printed near the bottom.",
+    "photoTitle": "2. Photograph the items",
+    "photoText": "Fit everything from the first item down to ВКУПЕН ПРОМЕТ and the date. Flat, in good light, no shadows.",
+    "takePhoto": "Take photo",
+    "takingPhoto": "Taking photo…",
+    "photoFailed": "Couldn't take the photo. Try again.",
+    "reviewTitle": "3. Check what we read",
+    "reviewText": "{count, plural, one {{count} line recognised.} other {{count} lines recognised.}} If the items or the total are missing, retake the photo.",
+    "send": "Send receipt",
+    "sending": "Sending…",
+    "retake": "Retake photo",
+    "saved": "Saved",
+    "addsUp": "The items add up to the printed total.",
+    "viewReceipt": "View receipt",
+    "scanAnother": "Scan another",
+    "notSaved": "Not saved yet",
+    "mismatch": "The items we read don't add up to the total printed on the receipt, so it isn't counted in your spending. Retake the photo with the whole item list in frame.",
+    "manual": "We couldn't find the total or any items on the photo, so it isn't counted in your spending. Retake the photo, flat and in good light.",
+    "errors": {
+      "noText": "We couldn't read any text. Hold the phone flat over the receipt, in good light, and try again.",
+      "ocrFailed": "Reading the photo failed. Try taking it again.",
+      "uploadFailed": "Couldn't send the receipt. Check your connection and try again.",
+      "qrRejected": "This code couldn't be read as a fiscal receipt. Scan it again, close up."
+    }
+  }
+}

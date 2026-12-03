@@ -1,23 +1,31 @@
-import { Link } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useTranslations } from 'use-intl';
 
 import { LoginForm } from '@/components/forms/login-form/login-form.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 
 const LoginScreen = () => {
+  const t = useTranslations();
+
   return (
     <ScreenShell>
+      <View className="px-5 py-3">
+        <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={8} className="self-start">
+          <Text className="text-base text-teal">{t('Common.close')}</Text>
+        </Pressable>
+      </View>
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerClassName="flex-grow justify-center gap-8 px-6 py-10" keyboardShouldPersistTaps="handled">
           <View className="gap-2">
-            <Text className="text-sm font-medium uppercase tracking-wide text-teal">Сметка</Text>
-            <Text className="text-3xl font-semibold text-foreground">Sign in</Text>
-            <Text className="text-base text-slate">Know what your groceries actually cost.</Text>
+            <Text className="text-sm font-medium uppercase tracking-wide text-teal">{t('Common.brand')}</Text>
+            <Text className="text-3xl font-semibold text-foreground">{t('Auth.loginTitle')}</Text>
+            <Text className="text-base text-slate">{t('Auth.loginSubtitle')}</Text>
           </View>
           <LoginForm />
-          <Link href="/register" className="text-center text-base text-teal">
-            No account yet? Create one
-          </Link>
+          <Pressable accessibilityRole="link" onPress={() => router.replace('/register')} hitSlop={8}>
+            <Text className="text-center text-base text-teal">{t('Auth.noAccount')}</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenShell>
