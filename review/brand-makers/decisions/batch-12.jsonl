@@ -1,0 +1,23 @@
+{"type": "new_company", "key": "bibs", "name": "Бибс", "name_en": "BIBS", "country": "Denmark", "kind": "manufacturer", "evidence_url": "https://bibsworld.com", "website": "https://bibsworld.com"}
+{"type": "new_company", "key": "embryolisse", "name": "Ембриолис", "name_en": "Laboratoires Embryolisse", "country": "France", "kind": "manufacturer", "evidence_url": "https://www.embryolisse.com/", "website": "https://www.embryolisse.com/"}
+{"type": "new_company", "key": "sinoz", "name": "Синоз", "name_en": "Sinoz", "country": "Turkey", "kind": "manufacturer", "evidence_url": "https://www.sinoz.com.tr/", "website": "https://www.sinoz.com.tr/"}
+{"type": "new_company", "key": "bonart", "name": "Бонарт", "name_en": "Bonart", "country": "Turkey", "kind": "manufacturer", "evidence_url": "https://bonartfood.com", "website": "https://bonartfood.com"}
+{"type": "new_company", "key": "baby-nova", "name": "Бејби Нова", "name_en": "Baby-Nova", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://babynova.de/", "website": "https://babynova.de/"}
+{"type": "new_company", "key": "wala", "name": "Вала", "name_en": "WALA Heilmittel", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://en.wikipedia.org/wiki/Dr._Hauschka", "website": "https://www.wala.world"}
+{"type": "new_company", "key": "mokate", "name": "Мокате", "name_en": "Mokate", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://www.mokate.com", "website": "https://www.mokate.com"}
+{"type": "new_company", "key": "coronet", "name": "Коронет", "name_en": "Coronet", "country": "Austria", "kind": "manufacturer", "evidence_url": "https://www.coronet-austria.com/en/", "website": "https://www.coronet-austria.com/"}
+{"type": "brand", "brand_id": "4a070fab-8fef-4af1-a7f6-ad28ee737c7e", "maker": "new:bibs", "maker_evidence_url": "https://bibsworld.com", "distributor": "unknown", "note": "bibsworld.com refused automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "b8255e46-0ef4-4f0c-85df-80e015ccdcb2", "maker": "new:embryolisse", "maker_evidence_url": "https://www.embryolisse.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "5ed60d06-27d9-4038-87ab-e2c6844b4950", "maker": "unknown", "distributor": "unknown", "note": "party bags, candles, cake aromas and tableware: a trader's name (Тим Трејд), likely an importer"}
+{"type": "brand", "brand_id": "18092242-a825-4678-8dab-23e6cd90ecd0", "maker": "unknown", "distributor": "unknown", "note": "shampoos, after-shaves and hair dye; nothing found"}
+{"type": "brand", "brand_id": "86ba64a2-2541-4a7b-b5e3-73591dd9b702", "maker": "new:sinoz", "maker_evidence_url": "https://www.sinoz.com.tr/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "5673ffb3-f969-4ea2-8c44-ef0d65c6a872", "maker": "unknown", "distributor": "unknown", "note": "brushes, lash curlers and a clothes dryer under one name"}
+{"type": "brand", "brand_id": "0c5e7df5-4251-498d-ae75-c9f861c0d320", "maker": "new:bonart", "maker_evidence_url": "https://bonartfood.com", "distributor": "unknown", "note": "raws include 'ЏОИТОП', so Joytop (batch 05) is probably Bonart's too"}
+{"type": "brand", "brand_id": "8de48831-e282-4497-8db3-65d73421d9fd", "maker": "unknown", "distributor": "unknown", "note": "frozen pizza, pastries and vegetables; nothing found"}
+{"type": "brand", "brand_id": "c4278f7e-97a8-4aac-b8c6-9e61c68a7f07", "maker": "unknown", "distributor": "unknown", "note": "baby care and gear; not KIKO Milano (make-up); nothing found"}
+{"type": "brand", "brand_id": "0c6c1249-22ca-4de3-9422-5aef3fe29cf7", "maker": "unknown", "distributor": "unknown", "note": "softener, detergent, sun care and face care under one name"}
+{"type": "brand", "brand_id": "487dfe4a-2e83-443e-ab74-eeeb780b9533", "maker": "new:baby-nova", "maker_evidence_url": "https://babynova.de/", "distributor": "unknown", "note": "babynova.de names no legal entity"}
+{"type": "brand", "brand_id": "6a25613e-83ab-4cfa-9f8e-5f697a5137df", "maker": "unknown", "distributor": "unknown", "note": "dr-viton.com is a shop naming no company; raws carry the supplier code 'ALFA1'"}
+{"type": "brand", "brand_id": "e8c081ae-3dac-4438-b45c-ed35fe1f574b", "maker": "new:wala", "maker_evidence_url": "https://en.wikipedia.org/wiki/Dr._Hauschka", "distributor": "unknown", "note": "Dr. Hauschka is WALA Heilmittel's"}
+{"type": "brand", "brand_id": "1b8182db-7760-4b07-9bfa-2d233c1a8749", "maker": "new:mokate", "maker_evidence_url": "https://www.mokate.com", "distributor": "unknown", "note": "mokate.com: 'Mokate Sp. z o.o., Żory'"}
+{"type": "brand", "brand_id": "96ebbf8b-77af-4e68-a1b6-ac45de50ac8b", "maker": "new:coronet", "maker_evidence_url": "https://www.coronet-austria.com/en/", "distributor": "unknown"}
