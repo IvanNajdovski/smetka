@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–33.
+brand-level detail. Covers batches 01–34.
 
 ## New companies declared in more than one batch
 
@@ -114,7 +114,7 @@ Some of these are real third-party brands, so check before flagging:
 |---|---|
 | Kipper | Ada (18), Hello (28), Yellows, Fugano (29) |
 | Stokomak | Del Gusto (29) |
-| Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29). The chain is company `96222a67`. |
+| Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29), Moj Budžet (34, "my budget"). The chain is company `96222a67`. |
 | Ramstore | Princip (19) |
 | Tinex | Moja Pekara (27): 54 breads, "my bakery"; Königlich (28): 46 cleaning products |
 | Spar | Duo Food, Smit Gastronom (28), Kreativ (30): ready meals and salads, maybe deli suppliers. Dabest (30) is one: Dabest 1985. |
@@ -136,6 +136,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 34 | Mesara ("butcher's", a generic word) |
 | 32 | Lka, Makedonski (a generic word) |
 | 31 | Full Plate, Stimee, Bliss, Mexik |
 | 27 | Karapetkovski: a produce supplier's name on 70 fruit and vegetables at Žito |
@@ -182,7 +183,7 @@ decision lines say `unknown`. A quick check would settle each one.
 | Hijos de Rivera | Estrella Galicia (21) |
 | Kao | Bioré (22) |
 | Alkaloid | Skopryl (33) |
-| Krka | Enap (33) |
+| Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34) |
 | Novo Nordisk | Wegovy (33), Novofine (23) |
 | Nutrex Hawaii | Hawaiian (33), Bioastin (24) |
 | Hisense | Gorenje (22) |
