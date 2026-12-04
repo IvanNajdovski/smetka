@@ -27,6 +27,29 @@ def test_price_outlier_two_chains_far_apart_are_both_odd():
     assert a.price_outliers({"kam": 245.0, "vero": 499.0})["odd"] == ["kam", "vero"]
 
 
+def test_per_sachet_and_per_carton_prices_are_unit_price():
+    # Viola sells Ferozomal per sachet, the others the box of 30
+    po = a.price_outliers({"viola": 22.0, "eurofarm": 588.0, "zegin": 560.0})
+    assert a.unit_priced(po, ["FEROZOMAL kesicki x30 (x1)", "Ферозомал кесички x 30"]) == {"viola": 30}
+    # Zegin's Tofita is the carton of 20
+    po = a.price_outliers({"zegin": 600.0, "spar": 35.0, "vero": 33.0})
+    assert a.unit_priced(po, ["TOFITA PORTOKAL 47g. bomboni /20", "BON.TOFITA PORTOKAL 47GR"]) == {"spar": 20, "vero": 20}
+    # a gap no count explains, and sizes aren't counts
+    po = a.price_outliers({"amaro": 65.0, "ramstore": 130.0, "spar": 130.0})
+    assert a.unit_priced(po, ["Орео чаШка 145 мл", "ОРЕО СЛАДОЛЕД 145МЛ 2/1"]) is None
+
+
+def test_sizes_times_packs_that_agree_are_one_size():
+    def m(v, u, p):
+        return {"size_value": v, "size_unit": u, "package_size": p}
+    assert a.totals_agree([m(40, "g", 1), m(2, "g", 20), m(None, None, 1)])
+    assert not a.totals_agree([m(40, "g", 1), m(2, "g", 10)])
+
+
+def test_non_says_without():
+    assert not a.word_conflicts([L("a", "ПАРОДОНТАКС НОН-ФЛУОР 75МЛ"), L("b", "ПАРОДОНТАКС БЕЗ ФЛУОР 75МЛ")])
+
+
 def test_prices_in_line_are_no_finding():
     assert a.price_outliers({"a": 100.0, "b": 140.0, "c": 120.0}) is None
     assert a.price_outliers({"a": 100.0}) is None

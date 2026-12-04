@@ -53,6 +53,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import re
 import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -78,6 +79,7 @@ SAME_NAME_MAX_GROUP = 6   # bigger groups are generic names ("БАНАНИ"), no
 HELD_IMPACT = 0.5         # a product not released yet is hidden from shoppers
 REPORT_TOP = 60
 # gold_audit check -> (kind, strength); its "variant" check is word_conflict's
+BRAND_AT_PRICE_WEIGHT = 0.3  # brand_mismatch whose chain prices like the others
 GOLD_AUDIT_KINDS = {"brand": ("brand_mismatch", 1.2), "code": ("code_conflict", 1.5), "size": ("size_conflict", 1.0)}
 
 # Opposites: a listing naming only one side and another naming only another
@@ -117,7 +119,7 @@ _RAW_NAME_MARKERS = {**_RAW_MARKERS, "diet": ("зеро", "zero", "лајт", "l
 OPPOSITES = {g: tuple(tuple(vg.fold(s) for s in side) for side in sides) for g, sides in _RAW_OPPOSITES.items()}
 MARKERS = {g: tuple(vg.fold(s) for s in m) for g, m in _RAW_MARKERS.items()}
 NAME_MARKERS = {g: tuple(vg.fold(s) for s in m) for g, m in _RAW_NAME_MARKERS.items()}
-_BEZ = {"bez"}  # "без" / Spar's "BEZ", folded
+_BEZ = {"bez", "non"}  # "без" / Spar's "BEZ" / "НОН-ФЛУОР", folded
 _FREE = {"fri", "free"}  # "ГЛУТЕН ФРИ" says without, like "БЕЗ ГЛУТЕН"
 _ZERO = _BEZ | {"zero", "nula"}  # "ЗЕРО ШЕЌЕР" too
 
@@ -165,6 +167,39 @@ def price_outliers(prices: dict[str, float]) -> dict | None:
         return None
     return {"prices": {c: round(p, 2) for c, p in sorted(prices.items())}, "odd": sorted(odd),
             "ratio": round(max(prices.values()) / min(prices.values()), 2)}
+
+
+UNIT_FIT = 1.3           # price x count within this of the others: priced per piece or per carton
+UNIT_PRICE_WEIGHT = 0.3  # a pricing problem, not a wrong match
+
+
+def _counts(raws: list[str]) -> set[int]:
+    """pack counts the listings name: "x30", "/20", "20 КЕСИ", "12/1" """
+    out = set()
+    for raw in raws:
+        for n in re.findall(r"(?<![\d.,])(\d{1,3})(?![\d.,]*\s*(?:г|гр|gr|g|кг|kg|мл|ml|л|l|мг|mg|%|см|cm)\b)", raw.lower()):
+            if 5 <= int(n) <= 200:  # small counts would explain any ordinary price gap
+                out.add(int(n))
+    return out
+
+
+def unit_priced(po: dict, raws: list[str]) -> dict[str, int] | None:
+    """{low chain: count} when every price is either about the top one or the
+    top one divided by a pack count the listings name (Viola's "(x1)" per
+    sachet against a box of 30, Zegin's carton "/20" against single bars);
+    else None"""
+    prices = po["prices"]
+    top = max(prices.values())
+    counts = sorted(_counts(raws))
+    out = {}
+    for c, p in prices.items():
+        if top <= PRICE_RATIO * p:
+            continue
+        n = next((n for n in counts if max(p * n, top) <= UNIT_FIT * min(p * n, top)), None)
+        if n is None:
+            return None
+        out[c] = n
+    return out or None
 
 
 def price_strength(ratio: float) -> float:
@@ -365,6 +400,15 @@ def near_duplicate_pairs(rows, skip: set[frozenset], slugs: dict[str, str] | Non
 
 # ---------------------------------------------------------------- loading
 
+def totals_agree(members: list[dict]) -> bool:
+    """sizes x pack counts agree (within 10%): 20 x 2 g = 40 g is one tea"""
+    tot = {}
+    for m in members:
+        if m["size_value"] is not None and m["size_unit"]:
+            tot.setdefault(m["size_unit"], []).append(float(m["size_value"]) * (m["package_size"] or 1))
+    return len(tot) == 1 and all(max(v) <= 1.1 * min(v) for v in tot.values())
+
+
 def load(conn, day: dt.date, ids: list[str] | None = None):
     listings: dict[str, list[dict]] = defaultdict(list)
     for gid, sid, chain, raw, dept, cat in conn.execute(
@@ -422,6 +466,7 @@ def find_all(conn, day: dt.date, ids: list[str] | None = None) -> tuple[list[dic
                       "evidence": ev, "strength": strength})
 
     listings_all = listings if ids is None else load(conn, day)[0]
+    odd_price: dict[str, set[str]] = {}
     for gid, ms in listings.items():
         if len(ms) < 2:
             continue
@@ -430,7 +475,12 @@ def find_all(conn, day: dt.date, ids: list[str] | None = None) -> tuple[list[dic
         if po:
             # loose produce: one chain per kg, another per piece is common
             produce = sum(m["dept"] == PRODUCE_DEPT for m in ms) * 2 > len(ms)
-            add("price_outlier", gid, None, po, price_strength(po["ratio"]) * (PRODUCE_PRICE_WEIGHT if produce else 1))
+            per = unit_priced(po, [m["raw"] for m in ms])
+            if per:
+                add("unit_price", gid, None, {**po, "per_unit": per}, price_strength(po["ratio"]) * UNIT_PRICE_WEIGHT)
+            else:
+                add("price_outlier", gid, None, po, price_strength(po["ratio"]) * (PRODUCE_PRICE_WEIGHT if produce else 1))
+            odd_price[gid] = set(po["odd"]) if not per else set()
         conflicts = word_conflicts(ms) + marker_conflicts(ms, cp) + odd_listings(ms, cp)
         if conflicts:
             # opposites and "без X": 1.5; variant_guard or a priced marker: 1;
@@ -452,8 +502,18 @@ def find_all(conn, day: dt.date, ids: list[str] | None = None) -> tuple[list[dic
         for x in ga.audit_product(ms, codes, phrases):
             if x["check"] in GOLD_AUDIT_KINDS:
                 flags[x["check"]] += x["odd"]
+        if "size" in flags and totals_agree(ms):
+            del flags["size"]
         for check, odd in flags.items():
-            add(GOLD_AUDIT_KINDS[check][0], gid, None, {"listings": odd[:6]}, GOLD_AUDIT_KINDS[check][1])
+            strength = GOLD_AUDIT_KINDS[check][1]
+            if check == "brand":
+                # a brand word in the text at the others' price is mostly an
+                # abbreviation ("PAM.", "ED") or a common word that is also a brand
+                chain_of = {m["raw"]: m["chain"] for m in listings_all.get(gid, ())}
+                bad = {chain_of.get(o.split(" [brand ")[0]) for o in odd}
+                if not bad & odd_price.get(gid, set()):
+                    strength *= BRAND_AT_PRICE_WEIGHT
+            add(GOLD_AUDIT_KINDS[check][0], gid, None, {"listings": odd[:6]}, strength)
     skip = fgd.reviewed_pairs(conn)
     if ids is None:
         named = same_name_pairs(products, skip)
