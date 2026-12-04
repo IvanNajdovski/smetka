@@ -1,0 +1,142 @@
+# Brand makers review: findings for the owner
+
+Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
+span several batches. Each decision line's `note` still holds the
+brand-level detail. Covers batches 01–22.
+
+## New companies declared in more than one batch
+
+Each `new_company` key below appears in several decision files. Create it once
+and point every `new:<key>` at it.
+
+| Company | Batches |
+|---|---|
+| Frutex | 01, 03 |
+| Sisma | 02, 05, 06 |
+| Izvor Vadin | 02, 04, 07 |
+| MBWS | 03, 13 |
+| Dilexa | 03, 09 |
+| Žito Leb | 04, 09 |
+| Albus | 04, 10 |
+| Sazerac | 08, 11 |
+| Medis (MK, distributor) | 13, 15, 16 |
+| JGL (Jadran Galenski Laboratorij) | 14, 20, 21 |
+| STADA | 15, 16 |
+| Dietpharm | 15, 18, 22 |
+| Pharmas | 16, 22 |
+| Labo International | 19, 20 |
+
+- **Medis Slovenia vs Medis MK.** `medis-si` (batch 14, Defendyl's owner)
+  is Medis Slovenia; `medis` is the MK distributor. They may be one group.
+- **Pharmas.** Batch 16 made it Uriroyal's maker; batch 22 made it
+  Makulin's distributor in Serbia.
+
+## Existing companies that need a look
+
+- **Vindija** is in `companies.jsonl` twice (`b793e2c7`, `df6077b2`).
+- **Aura** (`d1b88d95`) has no country. Its site says Aura Makedonija.
+- **Galafarm** (`0e054fd9`) is listed in North Macedonia, but Citrogala's
+  website is galafarm.rs (Serbia). Check that they are one company.
+- **Possible Galafarm brands** (batches 20 and 22), only on names, codes or
+  one raw text: GalaHealth, Galapro, Babygal, Reumagal, Tecna.
+
+## Brands to merge or split
+
+- **Merge:** Johnson & Johnson (18) with Johnson's Baby (19). Both are
+  Johnson's Baby lines and both went to Kenvue.
+- **TRIMEKS (17): split.** Trimeks is a Skopje shop (vitamini.mk), not a
+  brand. Its 67 products are NOW Foods and Nutrex Hawaii (Bioastin, Hawaiian
+  spirulina). No listing moves were written: neither brand id was looked up.
+- **Pure Air (18): split.** Only the Ramstore room fresheners read
+  "ПЈУР ЕР". The 26 Žito rows read "ПЈУР" (Pure): diapers, wipes, softener,
+  soap, shampoo, masks. They look like Žito's own label.
+- **Fipko (20)** is an MK importer (York, Colombo, Coronet, Masta), not a
+  brand. Colombo (22) is one of the brands it imports.
+- **Glitzi (21)** is a Vileda line. Vileda (`9424b20f`) already has
+  Freudenberg as its maker.
+- **Possible links seen earlier:**
+  - Joytop (05) looks like Bonart's (12).
+  - Quickbury raw texts also say "ЈАУС".
+  - Milibrod may be Neda's.
+  - Pamita may be Pami.
+  - Pau may be Quick Pau.
+  - Elka appears on Daili croissants and on olives.
+  - Full (22) and Full Ozoner (15) are both room fresheners.
+  - Blanco Cheza (15) looks like Blanco (06).
+
+## Probably a chain's own label
+
+`brands.jsonl` has a `store_brand` field. These brands aren't flagged, but
+their listings point to one chain.
+
+**Only at DIM and Žur Market, with identical texts (47 brands).** If the two
+chains are one group, these are probably its labels:
+
+| Batch | Brands |
+|---|---|
+| 17 | Top |
+| 18 | Twisty, Papillon, Salty, Ani Komerc |
+| 19 | Dr. Benner, Panda, Profi, Coco Nat |
+| 20 | Ranch, Teh, Tremnik, Zorex, Grandmes, Kare Komerc, Lexus, Kalin, Minicco, All Natural, Sviso, Vinarija Ilievski |
+| 21 | Chocopak, Dan Milk, Sante Juice, Slovin, Cattos, Jokade, La Pasta, Nice Ice, Feldi, Bellena |
+| 22 | Wolpertinger, Elbebek, Capicua, Klasi, Rina, Snegulka, Tener, Yezhiki, Eco Zona, Zolotoi, Kaiserwin, Manela, Otto von Schrøder, Tandoor, Arni, Bio Zen |
+
+Some of these are real third-party brands, so check before flagging:
+
+- Papillon was matched to Papillon Global AS.
+- Wolpertinger, Kaiserwin and Otto von Schrøder may be imported beers.
+
+**Mostly at one other chain:**
+
+| Chain | Brands |
+|---|---|
+| Kipper | Ada (18) |
+| Montenegro | Monteverde (18), Sarp (19). The chain is company `96222a67`. |
+| Ramstore | Princip (19) |
+| Žito | the "Pure" rows now under Pure Air (18) |
+
+## Not one brand
+
+These names cover unrelated products, or are a generic word, a place or a
+breed. They probably need their listings re-branded rather than a maker. The
+note on each brand says what's mixed.
+
+| Batch | Brands |
+|---|---|
+| 14 | Solingen (a town), Negotinski (a town), Smojmirsko (a village), Master, Silk, Bela Dona |
+| 15 | Aria, Ege, Pietra, Maria (a biscuit type) |
+| 18 | Confidence: 2 Ramstore hair-removal rows are a different Confidence |
+| 19 | Hair Care (a generic phrase), Natura Siberica (one pet-accessory row) |
+| 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
+| 21 | Val, Fruts, Hibiz, Vinum, Bum |
+| 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+
+## Website fields that look wrong
+
+- **Solingen (14):** solingen.de is the city's site.
+- **Alberto (20):** points to Ascania FMCG (Ukraine). The listings are
+  "Alberto Taccini" perfumes.
+- **Atomic (20):** an Instagram page.
+- **Citrogala (15):** galafarm.rs. See Galafarm above.
+
+## Strong leads left as unknown
+
+These are well-known owners, but no page was read to confirm them, so the
+decision lines say `unknown`. A quick check would settle each one.
+
+| Owner | Brands |
+|---|---|
+| Habanos | Romeo y Julieta, Montecristo, Guantanamera (22) |
+| Imperial Brands | Golden Virginia (16), VegaFina (21) |
+| HBI International | RAW (19), Juicy Jay's (20) |
+| Abbott | Prosure (22), Brufen (21) |
+| Sandoz | Ketonal (15), ACC (22), Exoderil (16) |
+| Krka | Duovit, Flebaven (16) |
+| Vitabiotics | Pregnacare (15), Immunace (16). Vitabiotics is now new in batch 22 (Perfectil), and perfectil.rs names Pregnacare as its own. |
+| Teekanne | Milford (14) |
+| Bosnalijek | Lysobact (14), Enterofuryl (22) |
+| LVMH | Ardbeg (21) |
+| Rémy Cointreau | The Botanist (16) |
+| Hijos de Rivera | Estrella Galicia (21) |
+| Kao | Bioré (22) |
+| Hisense | Gorenje (22) |
