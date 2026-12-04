@@ -129,7 +129,7 @@ export const ProductCard = ({ product, offers, showListButton: wantsListButton =
           className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3"
         />
       ) : null}
-      <div className="relative row-span-2 self-start overflow-hidden rounded-control sm:rounded-none">
+      <div className="relative row-span-2 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
         <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
         {badge ? (
           <span
