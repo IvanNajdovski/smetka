@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–38.
+brand-level detail. Covers batches 01–39.
 
 ## New companies declared in more than one batch
 
@@ -25,6 +25,8 @@ and point every `new:<key>` at it.
 | Engelhard Arzneimittel | 16, 23, 24, 25, 32 |
 | Bausch + Lomb | 24, 25 |
 | Nava | 24, 25 |
+| Fratelli Branca | 35, 39 |
+| Augusto | 35, 39 |
 | Fipko | 20, 24 |
 | Trimeks | 17, 24 |
 | Alcon | 21, 23 |
@@ -166,6 +168,8 @@ note on each brand says what's mixed.
 - **Massimo (36):** a Bauer page on benross.com; the listings are croissants.
 - **Neon (36):** stabilo.com; the listings are denture boxes.
 - **GB (37):** justerinis.com's J&B Rare page.
+- **New Essentials (39):** a Eurofarm pharmacy product page.
+- **Brasso (39):** thebrasso.com, an Amazon affiliate site.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
   in this batch.
 
@@ -192,6 +196,7 @@ decision lines say `unknown`. A quick check would settle each one.
 | Kao | Bioré (22) |
 | Alkaloid | Skopryl (33) |
 | Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35), Valsacor, Wamlox, Co-Prenessa, Co-Roswera, Doreta, Elicea, Xerdoxo, Oprymea (36), Roxiper, Helex (37) |
+| Novartis | Azarga, Azopt, Vigamox (39), Tobrex (38) |
 | Novo Nordisk | Wegovy (33), Novofine (23), Ozempic, Rybelsus, Novonorm (36) |
 | Badel 1862 | Badel Vigor, Badel Korlat (36) |
 | Galafarm | Ibugal (36) |
