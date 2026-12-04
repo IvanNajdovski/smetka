@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–37.
+brand-level detail. Covers batches 01–38.
 
 ## New companies declared in more than one batch
 
@@ -64,6 +64,7 @@ and point every `new:<key>` at it.
   soap, shampoo, masks. They look like Žito's own label.
 - **Fipko (20)** is an MK importer (York, Colombo, Coronet, Masta), not a
   brand. Colombo (22) is one of the brands it imports.
+- **Nelt (38)** is a Serbian/MK distributor's name, not a brand.
 - **Glitzi (21)** is a Vileda line. Vileda (`9424b20f`) already has
   Freudenberg as its maker.
 - **Possible links seen earlier:**
@@ -116,7 +117,7 @@ Some of these are real third-party brands, so check before flagging:
 |---|---|
 | Kipper | Ada (18), Hello (28), Yellows, Fugano (29) |
 | Stokomak | Del Gusto (29) |
-| Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29), Moj Budžet (34, "my budget"), Elida (35). The chain is company `96222a67`. |
+| Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29), Moj Budžet (34, "my budget"), Elida (35), Montenegro (38, the chain's own name). The chain is company `96222a67`. |
 | Ramstore | Princip (19) |
 | Tinex | Moja Pekara (27): 54 breads, "my bakery"; Königlich (28): 46 cleaning products |
 | Spar | Duo Food, Smit Gastronom (28), Kreativ (30): ready meals and salads, maybe deli suppliers. Dabest (30) is one: Dabest 1985. |
