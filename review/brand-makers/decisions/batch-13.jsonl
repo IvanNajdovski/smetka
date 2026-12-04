@@ -1,0 +1,39 @@
+{"type": "new_company", "key": "orkla", "name": "Оркла", "name_en": "Orkla", "country": "Norway", "kind": "manufacturer", "evidence_url": "https://www.jordanoralcare.com/", "website": "https://www.orkla.com"}
+{"type": "new_company", "key": "dr-wolz", "name": "Др. Волц", "name_en": "Dr. Wolz Zell", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.wolz.de/", "website": "https://www.wolz.de/"}
+{"type": "new_company", "key": "stokson", "name": "Стоксон", "name_en": "Stokson", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://stokson.com.pl/", "website": "https://stokson.com.pl/"}
+{"type": "new_company", "key": "mam-babyartikel", "name": "МАМ", "name_en": "MAM Babyartikel", "country": "Austria", "kind": "manufacturer", "evidence_url": "https://www.mambaby.com/", "website": "https://www.mambaby.com/"}
+{"type": "new_company", "key": "tanimak", "name": "Танимак", "name_en": "Tanimak", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://tanimak.com.mk", "website": "https://tanimak.com.mk"}
+{"type": "new_company", "key": "zambak-plastik", "name": "Замбак Пластик", "name_en": "Zambak Plastik", "country": "Turkey", "kind": "manufacturer", "evidence_url": "https://zambakplastik.com.tr/", "website": "https://zambakplastik.com.tr/"}
+{"type": "new_company", "key": "mbws", "name": "МБВС", "name_en": "MBWS (Marie Brizard Wine & Spirits)", "country": "France", "kind": "manufacturer", "evidence_url": "https://mariebrizard.com", "website": "https://mariebrizard.com"}
+{"type": "new_company", "key": "medis", "name": "Медис", "name_en": "Medis", "country": "North Macedonia", "kind": "distributor", "evidence_url": "https://www.novalac.mk/"}
+{"type": "brand", "brand_id": "05d77716-5d48-41b7-8ded-6ba64f44f3b9", "maker": "new:orkla", "maker_evidence_url": "https://www.jordanoralcare.com/", "distributor": "unknown", "note": "jordanoralcare.com refers to data processing 'by Orkla'"}
+{"type": "brand", "brand_id": "ea46d045-5d7a-4c95-89f3-2689f92e7df3", "maker": "new:dr-wolz", "maker_evidence_url": "https://www.wolz.de/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "355c4956-6b36-4ec7-9eb8-909063e4966c", "maker": "new:stokson", "maker_evidence_url": "https://stokson.com.pl/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "a1b1b111-1111-4111-8111-111111111111", "maker": "unknown", "distributor": "unknown", "note": "e-cigarettes plus hair care under one name"}
+{"type": "brand", "brand_id": "32d76187-4353-44b6-b894-e67058252693", "maker": "unknown", "distributor": "unknown", "note": "loydtea.com is a Polish site naming no company; Loyd is believed to be Mokate's (new in batch 12), not confirmed"}
+{"type": "brand", "brand_id": "25af85eb-959e-4c83-9ef3-89d521f9bf0e", "maker": "unknown", "distributor": "unknown", "note": "small appliances with model codes; nothing found"}
+{"type": "brand", "brand_id": "0e3ca26c-f014-4e94-bf50-7d337c142099", "maker": "new:mam-babyartikel", "maker_evidence_url": "https://www.mambaby.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "af014561-91bd-4dd8-bd91-5c9a90665bc9", "maker": "unknown", "distributor": "unknown", "note": "fuego-international.com sells appliances and audio but names no company"}
+{"type": "brand", "brand_id": "827e8768-1dac-4675-9cc9-e87a240dc543", "maker": "unknown", "distributor": "unknown", "note": "heliospastausa.com returned nothing; Helios pasta is believed to be Greek, not checked"}
+{"type": "brand", "brand_id": "e1078484-d61c-4151-a36d-b3c25d814863", "maker": "unknown", "distributor": "unknown", "note": "olives and pickles; also on Daili croissants (batch 07), so probably an importer label"}
+{"type": "brand", "brand_id": "8bd58a60-50bd-4003-a68f-662ffaadd428", "maker": "unknown", "distributor": "unknown", "note": "supplements; nothing found"}
+{"type": "brand", "brand_id": "d7e18e50-534c-4b5a-8f25-13f7d6ff2cfd", "maker": "unknown", "distributor": "unknown", "note": "dog treats; nothing found"}
+{"type": "brand", "brand_id": "294e37e3-0b18-4fe4-91b7-c72d6398742a", "maker": "new:tanimak", "maker_evidence_url": "https://tanimak.com.mk", "distributor": "none", "note": "tanimak.com.mk: 'Танимак - Скопје'"}
+{"type": "brand", "brand_id": "4e7265d0-cbb3-476c-afae-ec2aec8401ee", "maker": "unknown", "distributor": "unknown", "note": "revalid.com names no company"}
+{"type": "brand", "brand_id": "cd1656dc-23fb-4fb8-93f0-88513965d74e", "maker": "unknown", "distributor": "unknown", "note": "cereal bars; nothing found"}
+{"type": "brand", "brand_id": "7da6a197-b422-40d4-8849-c3fa3cb7f4ec", "maker": "unknown", "distributor": "unknown", "note": "napkins, tissues and spices under one name; the spices may be Harmony Foods (batch 07)"}
+{"type": "brand", "brand_id": "61c4a0c8-b4f9-4dcb-9ca1-b1a00a72669d", "maker": "unknown", "distributor": "unknown", "note": "toothpaste and whitening; nothing found"}
+{"type": "brand", "brand_id": "2b05a9c1-628d-4ae1-bb85-de54ecb9d93f", "maker": "unknown", "distributor": "unknown", "note": "'алва' is just halva: raws name Gesaš and Donia (c4c0a511), so not one brand"}
+{"type": "brand", "brand_id": "8e0a46b5-5a7b-4f14-8e6e-aeae00357480", "maker": "unknown", "distributor": "unknown", "note": "candies; nothing found"}
+{"type": "brand", "brand_id": "073331e4-3266-42b8-a57d-4378dddf24cf", "maker": "new:zambak-plastik", "maker_evidence_url": "https://zambakplastik.com.tr/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "7309c6a3-e2fd-4b00-8a23-ee8da2ef890d", "maker": "unknown", "distributor": "unknown", "note": "probotalife.com names no company"}
+{"type": "brand", "brand_id": "57bc83f6-57ea-43db-9ab9-47ada7a87b34", "maker": "unknown", "distributor": "unknown", "note": "hair dye, bleach and toilet sets under one name"}
+{"type": "brand", "brand_id": "50065059-6d1f-4b6d-a737-c6c369b96398", "maker": "unknown", "distributor": "unknown", "note": "Adidas deodorants and gels are made under licence, believed by Coty (b041c16d); the website field is adidas-group.com, which doesn't say"}
+{"type": "brand", "brand_id": "73e61e2f-999c-423e-9aad-6d8f19f84221", "maker": "unknown", "distributor": "unknown", "note": "the website field bicworld.com doesn't fit: these are lip balms and perfumes, not BIC razors"}
+{"type": "brand", "brand_id": "d03d3778-75bd-425d-9b83-09a648b1e714", "maker": "new:mbws", "maker_evidence_url": "https://mariebrizard.com", "distributor": "unknown", "note": "mariebrizard.com: 'MBWS France'. MBWS is also new in batch 03: create it once"}
+{"type": "brand", "brand_id": "822988ca-a607-4537-954e-abd3ab78dac8", "maker": "unknown", "distributor": "unknown", "note": "pet food; nothing found"}
+{"type": "brand", "brand_id": "a6f53511-75cc-4682-b4aa-45b57fa529d3", "maker": "unknown", "distributor": "unknown", "note": "propomucil.mk names no company; raws carry the supplier code 'ABEL'"}
+{"type": "brand", "brand_id": "2305e13b-247d-4523-baed-c0b944013909", "maker": "unknown", "distributor": "unknown", "note": "cigarillos; no maker confirmed"}
+{"type": "brand", "brand_id": "96dd1ead-8449-4cbe-b1ed-b63963878d88", "maker": "unknown", "distributor": "new:medis", "distributor_country": "MK", "distributor_evidence_url": "https://www.novalac.mk/", "note": "novalac.mk's footer reads 'Copyright© 2026 Medis'; the maker isn't named"}
+{"type": "brand", "brand_id": "8879e781-fa97-4412-8bc5-85d05f640e89", "maker": "unknown", "distributor": "unknown", "note": "pet food; may be the same as Quick Pau (batch 10)"}
+{"type": "brand", "brand_id": "69b9cb08-a412-42b7-a666-93cd17aceb8c", "maker": "5325ab77-658a-4fb2-9a0c-797f5ad9743a", "maker_evidence_url": "https://www.galenika.rs", "distributor": "unknown", "note": "one raw reads '(OLIGOGAL)', Galenika's supplier code"}
