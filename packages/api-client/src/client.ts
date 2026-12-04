@@ -22,6 +22,7 @@ import type {
   IGoldProductPage,
   IGoldProductWithMembers,
   IManufacturer,
+  IGoldAuditFinding,
   IMergeCandidateWithMembers,
   IProductAliasWithChain,
   IReceipt,
@@ -88,6 +89,7 @@ import type {
   TListReceiptsQueryInput,
   TLoginInput,
   TRegisterInput,
+  TResolveAuditFindingInput,
   TResolveBrandInput,
   TResolveCategoryConflictInput,
   TResolveEnglishNameInput,
@@ -557,6 +559,26 @@ export class ApiClient {
 
   rejectMergeCandidate(id: string): Promise<{ id: string; status: MergeCandidateStatusEnum }> {
     return this.post(`/admin/merge-candidates/${id}/reject`);
+  }
+
+  /** To review -> Audit, highest score first; `kind` keeps one finding kind */
+  listAuditFindings(
+    limit?: number,
+    offset?: number,
+    search?: string,
+    chain?: string,
+    kind?: string,
+  ): Promise<IAdminPage<IGoldAuditFinding>> {
+    const extra = new URLSearchParams();
+    if (search) extra.set('search', search);
+    if (chain) extra.set('chain', chain);
+    if (kind) extra.set('blocker', kind);
+    const rest = extra.toString();
+    return this.get(`/admin/audit-findings?${this.page(limit, offset)}${rest ? `&${rest}` : ''}`);
+  }
+
+  resolveAuditFinding(id: string, body: TResolveAuditFindingInput): Promise<{ id: string; status: string }> {
+    return this.post(`/admin/audit-findings/${id}/resolve`, body);
   }
 
   getProductAliases(productId: string): Promise<IProductAliasWithChain[]> {

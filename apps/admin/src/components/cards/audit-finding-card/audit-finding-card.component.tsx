@@ -1,0 +1,105 @@
+'use client';
+
+import Link from 'next/link';
+
+import {
+  useMergeProductsMutation,
+  useResolveAuditFindingMutation,
+} from '@/api/queries/admin/admin.queries';
+
+import type { IGoldProductWithMembers } from '@smetka/shared-types';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FormBanner } from '@smetka/ui';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+
+import { sizeLabel } from '../duplicate-pair-card/duplicate-pair-card.helpers';
+import { AUDIT_PAIR_KINDS } from './audit-finding-card.constants';
+import { auditKindLabel, evidenceLines, flaggedChains } from './audit-finding-card.helpers';
+import type { IAuditFindingCardProps } from './audit-finding-card.types';
+
+// One open finding of the nightly gold audit (services/ingest/
+// audit_gold_findings.py): what it saw, in words, above the product(s) with
+// every listing, the listings it points at marked in amber. "Looks right"
+// records that a person checked it, so it never comes back. A wrong match is
+// fixed on the product's page (Split the odd listings off), then "Fixed". A
+// duplicate pair merges here, into the product with more listings.
+export const AuditFindingCard = ({ finding, onResolved }: IAuditFindingCardProps) => {
+  const resolve = useResolveAuditFindingMutation();
+  const merge = useMergeProductsMutation();
+
+  const busy = resolve.isPending || merge.isPending;
+  const error = resolve.error ?? merge.error;
+  const flagged = flaggedChains(finding);
+  const products = [finding.product, finding.other].filter((p): p is IGoldProductWithMembers => p !== null);
+  const isPair = AUDIT_PAIR_KINDS.includes(finding.kind) && products.length === 2;
+  const [keeper, dropped] = [...products].sort((a, b) => b.memberCount - a.memberCount);
+
+  const settle = (status: 'correct' | 'fixed') =>
+    resolve.mutate({ id: finding.id, body: { status } }, { onSuccess: () => onResolved(finding.id) });
+
+  const mergePair = () => {
+    if (!keeper || !dropped) return;
+    merge.mutate({ keeperProductId: keeper.id, memberProductIds: [keeper.id, dropped.id] }, { onSuccess: () => settle('fixed') });
+  };
+
+  return (
+    <div className="rounded-lg border border-line bg-surface p-4 text-sm">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="rounded-chip border border-amber px-2 py-0.5 text-xs font-medium text-amber">{auditKindLabel(finding.kind)}</span>
+        <span className="text-xs text-slate">
+          score {finding.score.toFixed(1)} · since {finding.firstSeenDay}
+        </span>
+      </div>
+      <ul className="mt-2 space-y-0.5 text-xs text-ink-2">
+        {evidenceLines(finding).map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+
+      <div className={`mt-3 grid gap-4 ${products.length > 1 ? 'md:grid-cols-2' : ''}`}>
+        {products.map((g) => (
+          <div key={g.id} className="min-w-0 rounded-control border border-line p-3">
+            <Link href={`/gold/${g.id}`} className="font-medium text-foreground hover:text-teal hover:underline">
+              {g.canonicalName}
+            </Link>
+            <div className="mt-1 text-xs text-slate">
+              {g.brand ?? 'no brand'} · {sizeLabel(g)} · {g.status} · {g.memberCount} listings
+            </div>
+            <ul className="mt-2 space-y-1 text-xs">
+              {g.members.map((m) => {
+                const odd = flagged.has(m.chainSlug);
+                return (
+                  <li key={m.id} className="grid grid-cols-[4.5rem_1fr_auto] gap-2">
+                    <span className={`font-mono uppercase ${odd ? 'font-semibold text-amber' : 'text-slate'}`}>{m.chainSlug}</span>
+                    <span className={odd ? 'text-foreground' : 'text-ink-2'}>{m.rawString}</span>
+                    <span className="text-right text-slate">{m.price ? `${m.price} ден` : ''}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      {error ? (
+        <div className="mt-3">
+          <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Something went wrong — try again.')}</FormBanner>
+        </div>
+      ) : null}
+
+      <div className="mt-3 flex flex-wrap gap-3">
+        <ActionButton variant="approve" onClick={() => settle('correct')} disabled={busy} loading={resolve.isPending && !merge.isPending}>
+          Looks right
+        </ActionButton>
+        {isPair ? (
+          <ActionButton variant="primary" onClick={mergePair} disabled={busy} loading={merge.isPending}>
+            Merge into the one with {keeper?.memberCount} listings
+          </ActionButton>
+        ) : null}
+        <ActionButton variant="neutral" onClick={() => settle('fixed')} disabled={busy}>
+          Fixed
+        </ActionButton>
+      </div>
+    </div>
+  );
+};

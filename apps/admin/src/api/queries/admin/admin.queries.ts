@@ -7,6 +7,7 @@ import type {
 } from '@smetka/shared-types';
 import type {
   TAddGoldImageInput,
+  TResolveAuditFindingInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
@@ -521,6 +522,24 @@ export const useRejectDuplicateMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => adminService.rejectDuplicate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
+  });
+};
+
+export const useAuditFindingsQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'audit', filters, page],
+    queryFn: () => adminService.listAuditFindings(queueQuery(filters, page, pageSize)),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useResolveAuditFindingMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TResolveAuditFindingInput }) => adminService.resolveAuditFinding(id, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] }),
   });
 };
