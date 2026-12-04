@@ -80,6 +80,7 @@ from bs4 import BeautifulSoup
 from PIL import Image
 
 import db
+import image_store
 from llm_match import GEMINI_MODEL, GEMINI_URL, _post_with_retry, _require_gemini_key
 
 FETCH_RETRIES = 3
@@ -280,8 +281,11 @@ def brands_missing_logo(
 
 
 def write_logo(conn, brand_id: str, logo_url: str) -> None:
+    stored = image_store.store_logo("brands", brand_id, "logo", logo_url)  # downloaded, never hotlinked
+    if not stored:
+        return
     with conn.cursor() as cur:
-        cur.execute("update brands set logo_url = %s where id = %s", (logo_url, brand_id))
+        cur.execute("update brands set logo_url = %s where id = %s", (stored, brand_id))
 
 
 def run(

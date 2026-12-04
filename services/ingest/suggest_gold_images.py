@@ -3,11 +3,12 @@
 Queue images a person should confirm before they become product images.
 
 Reads a review TSV in match_gold_images.py's format (gold id, name, image
-URL, note), downloads each image into data/uploads/suggestions/ (local only:
-upload_images_to_r2.py never sends that folder) and adds a pending
-gold_image_suggestions row. The admin decides on /admin/to-review, Images
-tab: accepting stores the file as a product image (webp, thumbnail, R2 copy)
-the way an upload does; rejecting deletes the local file.
+URL, note), downloads each image into data/uploads/suggestions/ (what the
+local admin reads), copies it to R2 as review/<file> (image_store.py; never
+an image column's value) and adds a pending gold_image_suggestions row. The
+admin decides on /admin/to-review, Images tab: accepting stores the file as
+a product image (webp, thumbnail, R2 copy) the way an upload does; either
+decision deletes the local file and the review/ copy.
 
 Skipped: a URL already suggested for that product, files that aren't a raster image or are under MIN_SIDE px.
 
@@ -24,6 +25,7 @@ import httpx
 from PIL import Image
 
 import db
+import image_store
 
 SUGGESTION_DIR = Path(__file__).resolve().parents[2] / "data" / "uploads" / "suggestions"
 MIN_SIDE = 200
@@ -33,7 +35,8 @@ FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 
 def fetch_image(client: httpx.Client, url: str) -> tuple[bytes, str] | None:
     try:
-        r = client.get(url, timeout=30)
+        # some brand sites refuse images requested without their own page as the referrer
+        r = client.get(url, timeout=30, headers={"Referer": str(httpx.URL(url).copy_with(path="/", query=None))})
         r.raise_for_status()
     except httpx.HTTPError:
         return None
@@ -72,6 +75,7 @@ def add(path: str) -> None:
             body, ext = got
             name = f"{uuid.uuid4()}.{ext}"
             (SUGGESTION_DIR / name).write_bytes(body)
+            image_store.stage_review(name, body)
             conn.execute(
                 "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note) values (%s, %s, %s, %s)",
                 (gid, name, url, note),

@@ -1,7 +1,7 @@
 import { readFile, unlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, NotFoundException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import type { FastifyRequest } from 'fastify';
 import type { IBrandImageSuggestionDecision, IImageSuggestionDecision } from '@smetka/shared-types';
@@ -84,9 +84,33 @@ const MANUFACTURER_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'upload
 const PRODUCT_UPLOADS_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'products');
 const PRODUCT_MAX_DIMENSION_PX = 1600;
 const PRODUCT_THUMB_DIMENSION_PX = 320;
-// image search results waiting for a person (gold_image_suggestions):
-// local only, served at /uploads/suggestions/*, never mirrored to R2
+// image search results waiting for a person (gold_image_suggestions,
+// brand_image_suggestions): saved here by services/ingest (served at
+// /uploads/suggestions/*) and copied to R2 as review/<file> (image_store.py);
+// never an image column's value. Accepting moves the file to its real place;
+// either decision deletes both copies.
 const SUGGESTION_DIR = join(process.cwd(), '..', '..', 'data', 'uploads', 'suggestions');
+const REVIEW_R2_FOLDER = 'review';
+
+/** a suggestion's file: the local copy, else the R2 review/ copy */
+async function readSuggestionFile(fileName: string): Promise<Buffer> {
+  const name = basename(fileName);
+  try {
+    return await readFile(join(SUGGESTION_DIR, name));
+  } catch {
+    const base = (process.env.CLOUDFLARE_R2_PUBLIC_BASE_URL ?? '').replace(/\/$/, '');
+    const res = base ? await fetch(`${base}/${REVIEW_R2_FOLDER}/${encodeURIComponent(name)}`) : undefined;
+    if (!res?.ok) throw new NotFoundException(`Suggestion file ${name} is missing`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+}
+
+/** after a decision: the local file and its R2 review/ copy go */
+async function dropSuggestionFile(fileName: string): Promise<void> {
+  const name = basename(fileName);
+  await unlink(join(SUGGESTION_DIR, name)).catch(() => undefined);
+  await deleteFromR2(REVIEW_R2_FOLDER, [name]);
+}
 
 // marks logos drawn for a dark plate (logoOnDark) in every response
 @UseInterceptors(LogoToneInterceptor)
@@ -326,14 +350,13 @@ export class CatalogAdminController {
     @CurrentUser() user: IAuthenticatedUser,
   ): Promise<IBrandImageSuggestionDecision> {
     const suggestion = await this.catalogAdminService.getPendingBrandImageSuggestion(id);
-    const localPath = join(SUGGESTION_DIR, basename(suggestion.fileName));
     const kind = suggestion.kind === 'image' ? 'image' : 'logo';
     if (body.accept) {
-      await this.storeBrandAsset(suggestion.brandId, await readFile(localPath), '', kind, kind === 'logo' ? 'logoUrl' : 'imageUrl');
+      await this.storeBrandAsset(suggestion.brandId, await readSuggestionFile(suggestion.fileName), '', kind, kind === 'logo' ? 'logoUrl' : 'imageUrl');
     }
     const status = body.accept ? 'accepted' : 'rejected';
     await this.catalogAdminService.markBrandImageSuggestion(id, status, user.sub);
-    await unlink(localPath).catch(() => undefined);
+    await dropSuggestionFile(suggestion.fileName);
     return { id, status, ...(await this.catalogAdminService.brandAssets(suggestion.brandId)) };
   }
 
@@ -344,9 +367,8 @@ export class CatalogAdminController {
     @CurrentUser() user: IAuthenticatedUser,
   ) {
     const suggestion = await this.catalogAdminService.getPendingImageSuggestion(id);
-    const localPath = join(SUGGESTION_DIR, basename(suggestion.fileName));
     if (body.accept) {
-      const buffer = await readFile(localPath);
+      const buffer = await readSuggestionFile(suggestion.fileName);
       const mimetype = detectImageMimeType(buffer, '');
       if (!ALLOWED_RASTER_MIME_TYPES.has(mimetype)) {
         throw new BadRequestException(`Unsupported image type: ${mimetype}`);
@@ -372,7 +394,7 @@ export class CatalogAdminController {
     }
     const status = body.accept ? 'accepted' : 'rejected';
     await this.catalogAdminService.markImageSuggestion(id, status, user.sub);
-    await unlink(localPath).catch(() => undefined);
+    await dropSuggestionFile(suggestion.fileName);
     const decision: IImageSuggestionDecision = {
       id,
       status,

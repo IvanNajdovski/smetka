@@ -48,6 +48,7 @@ from urllib.parse import unquote, urljoin
 import httpx
 
 import db
+import image_store
 from suggest_gold_images import SUGGESTION_DIR, fetch_image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -260,6 +261,7 @@ def run_chain(conn, client: httpx.Client, chain: Chain, since_days: int | None, 
         SUGGESTION_DIR.mkdir(parents=True, exist_ok=True)
         name = f"{uuid.uuid4()}.{ext}"
         (SUGGESTION_DIR / name).write_bytes(body)
+        image_store.stage_review(name, body)
         conn.execute(
             "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note) values (%s, %s, %s, %s)",
             (gid, name, image_url, note),

@@ -680,8 +680,10 @@ Queues of decisions `services/ingest` left for a person, each with a count
   (catalog-admin, shown on the Images tab; migration 0060): images a search
   found that nobody confirmed (`gold_image_suggestions`, added by
   `services/ingest`'s `suggest_gold_images.py`), grouped per gold product,
-  most chains first. The files wait in `data/uploads/suggestions/` (local,
-  never sent to R2). Accepting resizes the file like an upload (1600/320 px
+  most chains first. The files wait in `data/uploads/suggestions/`, with a
+  copy on R2 under `review/` (read from there when the local file is
+  missing; never an image column's value, migration 0093 refuses it); either
+  decision deletes both. Accepting resizes the file like an upload (1600/320 px
   webp in `data/uploads/products/`, R2 copy) and adds it with source
   `search` and its source URL (no image cap); rejecting only marks
   the row. Either way the local file is deleted, and the response carries

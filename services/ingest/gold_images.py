@@ -2,7 +2,16 @@
 order by `position`). gold_products.image_url stays as the primary: the
 position-0 row, kept in sync here and by the API. Every script that writes
 a gold image goes through these functions, never straight to image_url.
+
+No hotlinks: add_gold_image() stores an outside URL on R2 first
+(image_store.py) and saves only that copy; the outside URL is kept as
+source_url. An unsure match is not added here at all: it goes to To review
+as a suggestion.
 """
+
+import httpx
+
+import image_store
 
 
 def sync_primary(cur, gold_product_id: str) -> None:
@@ -18,7 +27,16 @@ def sync_primary(cur, gold_product_id: str) -> None:
 def add_gold_image(conn, gold_product_id: str, url: str, source: str,
                    source_url: str | None = None, primary: bool = False) -> bool:
     """Append an image (or move it to the front with `primary`); returns
-    False when the product already had that URL (it's then only moved)."""
+    False when the product already had that image (it's then only moved) or
+    an outside URL couldn't be fetched as an image (nothing is written)."""
+    if not image_store.is_own_url(url):
+        with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
+            got = image_store.fetch_image(client, url)
+        if not got:
+            print(f"  not stored (not an image or unreachable): {url}")
+            return False
+        source_url = source_url or url
+        url = image_store.store_product_image(got[0], gold_product_id)
     with conn.cursor() as cur:
         cur.execute(
             """insert into gold_product_images (gold_product_id, url, position, source, source_url)

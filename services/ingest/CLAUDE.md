@@ -1002,6 +1002,18 @@ credit Open Food Facts where it shows them.
   table have source `legacy`. A gold merge must call `move_gold_images`
   before deleting the merged product (images cascade on delete);
   `build_gold_products.py` merges, `dm_fix_names.py` and the API's merge do.
+- **Never hotlink an image** (owner's rule): the site shows only copies on
+  R2. Migration 0093 makes the database refuse any other URL in
+  `gold_products.image_url`, `gold_product_images.url`, brands' and chains'
+  `logo_url`/`image_url` and `manufacturers.logo_url` (own R2 outside
+  `review/`, or `/uploads/`). Confident matches are downloaded and stored
+  straight away (`image_store.py`: `gold_images.add_gold_image()` stores an
+  outside URL under `products/` and keeps it as `source_url`; logo writers
+  pass the found URL through `store_logo()`). Unsure ones go to To review:
+  the suggestion scripts save the file locally and copy it to R2 `review/`;
+  accepting moves it to its place, either decision deletes both copies.
+  Raw source columns (`silver_products.image_url`, `product_data.image_url`)
+  aren't shown and stay as fetched.
 - Products: `match_image_search.py` / `match_gold_images.py` (translate to an
   English query -> DuckDuckGo image search -> LLM verify), then
   `detect_watermarks.py`. A wrong image is worse than none: verify by looking
@@ -1016,16 +1028,13 @@ credit Open Food Facts where it shows them.
   rewrites. Needs the `CLOUDFLARE_R2_*` keys in `.env`. Keys carry a content
   fingerprint, so objects go up with `Cache-Control: public, max-age=31536000,
   immutable` and a changed image gets a new key. `--products-only` skips brands, chains and manufacturers. Product images, brand, chain and maker logos all point at R2
-  (`--rewrite-urls`); only links whose source refused the download stay
-  external. It lists the bucket once (1,000 keys a request) to skip what's
+  (`--rewrite-urls`). It lists the bucket once (1,000 keys a request) to skip what's
   already there. Web lists show R2 thumbnails only with
   `NEXT_PUBLIC_IMAGES_URL` (the R2 public base) in `apps/web/.env.local`. The bucket still holds
   `products/<gold id>-...` objects from earlier uploads (named by gold id,
-  before images had their own ids), which nothing references. Logos the website passes leave on other sites (brand and maker sites,
-  Google favicons) are fetched first by `download_remote_logos.py` (dry run,
-  `--apply`): it saves `data/uploads/{brands,manufacturers}/<id>-<kind>-<hash>.<ext>`
-  and points the row at that local copy; then the upload with
-  `--rewrite-urls` moves them to R2. Run both after any logo pass.
+  before images had their own ids), which nothing references. The logo passes store what they find on R2
+  themselves (`image_store.store_logo()`); `download_remote_logos.py` only
+  matters for rows written before 0093.
 - **Generic photos** (`generic_images.py add|list|upload|apply`): one
   photo of a loose good (walnut kernels, black sunflower seeds, produce,
   counter meat, bakery) for every gold product sold loose by weight
@@ -1058,7 +1067,8 @@ credit Open Food Facts where it shows them.
   angle, never a similar one; no watermarks (zegin.com.mk), shop badges
   (bigshop.mk) or other markets' packs. Images you aren't sure of go to
   `suggest_gold_images.py TSV`: it downloads them to
-  `data/uploads/suggestions/` (rasters of 200 px or more) and queues
+  `data/uploads/suggestions/` (rasters of 200 px or more), copies them to R2
+  `review/` and queues
   `gold_image_suggestions` rows for the admin's To review > Images tab,
   which uploads an image only when it is accepted.
 - Brand logos and images you aren't sure of (an old logo, a sub-brand's,

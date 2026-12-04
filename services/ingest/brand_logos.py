@@ -74,6 +74,7 @@ import time
 import httpx
 
 import db
+import image_store
 from llm_match import _PROVIDERS, _chunks
 
 BRAND_CHUNK = 100
@@ -262,7 +263,8 @@ def write_brand_assets(conn, brand_id: str, logo_url: str | None, image_url: str
     with conn.cursor() as cur:
         cur.execute(
             "update brands set logo_url = %s, image_url = coalesce(%s, image_url) where id = %s",
-            (logo_url, image_url, brand_id),
+            (image_store.store_logo("brands", brand_id, "logo", logo_url),
+             image_store.store_logo("brands", brand_id, "image", image_url), brand_id),
         )
 
 
