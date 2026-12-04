@@ -969,6 +969,40 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
+**Audit findings** (`audit_gold_findings.py`, nightly in `run_gold_daily.sh`
+after `chain_stats.py`; dry run by default, `--apply` writes): possible
+wrong matches and duplicates into `gold_audit_findings` (migration 0094)
+for a person. It never merges or splits. Kinds:
+- per product: `price_outlier` (a chain more than 1.6x from the others'
+  median, each chain at the median of its last 7 days in
+  `gold_chain_prices`: chains publish on different days, so one day rarely
+  holds two; loose produce x0.3, per kg vs per piece), `word_conflict` (curated opposites, "без X" vs X, variant_guard
+  groups, one-sided markers like refill only with a price gap, and a chain
+  lacking a word all others share at a price gap: that last one alone is
+  strength 0.5, often a dropped brand word), `category_split` (departments 1,
+  categories 0.6), and gold_audit's `brand_mismatch`, `code_conflict`,
+  `size_conflict`;
+- per pair: `same_name` (0.3 when both sit only at one chain: a naming job)
+  and `near_duplicate` (find_gold_duplicates' rules looser, but names that
+  conflict, a marker on one name, or prices over 1.3x apart are dropped).
+
+Score = strength x impact (chains priced, users and receipts; held products
+x0.5) x (1 + 0.5 per other kind on the product). Rows are unique per (kind,
+fingerprint of the listings seen): found again updates the row; a person's
+`correct` holds until the listings change; an open row not found again
+closes as `fixed` (listings changed) or `gone` (same listings, condition
+cleared) and reopens if it comes back. Writes
+`data/logs/gold_audit_findings_<date>.md`; about a minute.
+
+Gotchas: Spar writes "]" for "ќ" ("LE]A" is леќа: `tokens()` maps it).
+"ГЛУТЕН ФРИ" and "ЗЕРО ШЕЌЕР" mean without, like "БЕЗ". Chains call one
+product cream or lotion (Mixa), so that's no opposite. The known-good set
+(`gold_audit.known_good_ids`) is no clean baseline for false alarms: on
+2026-12-04 it still held wrong merges (Megle butter with Vajkrem, Pami peanut
+butter with its cocoa spread). Against that day's hand fixes, the pre-fix
+snapshot flagged 40 of 70 products a listing was moved out of; the misses
+were mostly one-listing Osogovski and Neutrogena fragments.
+
 **`quality_checks.py`**: the daily read-only report (36 checks: `c` categories,
 `b` brands, `s` silver, `g` gold, `p` price links). Writes `data/logs/quality_<date>.json` and
 `.md`, no LLM or network calls, read-only connection, always exits 0. Each

@@ -1415,6 +1415,42 @@ export const siteReports = pgTable(
   ],
 );
 
+// possible wrong matches and duplicate products, found each night by
+// services/ingest/audit_gold_findings.py (migration 0094). One row per
+// (kind, fingerprint): the fingerprint hashes the listings the check saw, so a
+// 'correct' verdict holds until those listings change, and a split or merge
+// closes the row as 'fixed' the next night. The ids are set null when a merge
+// deletes a product.
+export const goldAuditFindings = pgTable(
+  'gold_audit_findings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // price_outlier | word_conflict | category_split | same_name | near_duplicate
+    kind: varchar('kind', { length: 40 }).notNull(),
+    goldProductId: uuid('gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    // the second product of a duplicate pair
+    otherGoldProductId: uuid('other_gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    fingerprint: varchar('fingerprint', { length: 32 }).notNull(),
+    evidence: jsonb('evidence').notNull(),
+    score: doublePrecision('score').notNull(),
+    // open | correct (a person) | fixed (listings changed) | gone (condition cleared)
+    status: varchar('status', { length: 20 }).notNull().default('open'),
+    firstSeenDay: date('first_seen_day', { mode: 'string' }).notNull(),
+    lastSeenDay: date('last_seen_day', { mode: 'string' }).notNull(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: uuid('resolved_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    uniqueIndex('gold_audit_findings_kind_fingerprint_idx').on(table.kind, table.fingerprint),
+    index('gold_audit_findings_open_idx').on(table.score.desc()).where(sql`${table.status} = 'open'`),
+    index('gold_audit_findings_gold_idx').on(table.goldProductId),
+    index('gold_audit_findings_other_gold_idx').on(table.otherGoldProductId),
+    index('gold_audit_findings_resolved_by_idx').on(table.resolvedBy),
+    check('gold_audit_findings_status', sql`${table.status} in ('open', 'correct', 'fixed', 'gone')`),
+  ],
+);
+
 export const goldSizeReviews = pgTable('gold_size_reviews', {
   goldProductId: uuid('gold_product_id')
     .primaryKey()

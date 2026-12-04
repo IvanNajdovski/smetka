@@ -17,8 +17,10 @@
 #      skip anything a person approved), then sync gold brands from members,
 #      then give new gold products an English name from their silver members.
 #   4. Flag gold sizes that disagree with the name (flag_gold_sizes.py ->
-#      gold_size_reviews, the /admin/to-review Sizes tab), then the
-#      read-only quality report (quality_checks.py -> data/logs/quality_<date>.md).
+#      gold_size_reviews, the /admin/to-review Sizes tab), then, after the
+#      day's prices, possible wrong matches and duplicates
+#      (audit_gold_findings.py -> gold_audit_findings) and the read-only
+#      quality report (quality_checks.py -> data/logs/quality_<date>.md).
 #   5. Snapshot and keep the last 3.
 # Everything is logged to data/logs/gold_daily_<date>.log. Under the
 # scheduler (SMETKA_RUN_ID set) run_log.py also records each step and the
@@ -105,6 +107,10 @@ flock 9
   echo "=== chain stats + flyers $(date -Is)"
   uv run python chain_stats.py --day "$DAY"
   uv run python fetch_flyers.py
+
+  # possible wrong matches and duplicates for a person (reads the prices above)
+  echo "=== audit findings $(date -Is)"; uv run python run_log.py gold-step audit-findings
+  uv run python audit_gold_findings.py --day "$DAY" --apply || echo "audit findings failed (non-fatal)"
 
   echo "=== quality checks $(date -Is)"; uv run python run_log.py gold-step quality-checks
   uv run python quality_checks.py --date "$DAY"
