@@ -20,9 +20,8 @@ import type { IManufacturerPickerProps } from './manufacturer-picker.types';
 // "Set"/"Change" turns into a server-filtered search (BaseCombobox) whose
 // last option creates a new manufacturer from the typed name — so linking
 // Livada to a maker that doesn't exist yet is one step, not a trip to the
-// Manufacturers page. With role="distributor" it edits the brand's distributor
-// the same way.
-export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, role = 'maker' }: IManufacturerPickerProps) => {
+// Manufacturers page. Distributors have their own rows (BrandDistributors).
+export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName }: IManufacturerPickerProps) => {
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -45,7 +44,7 @@ export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, 
 
   const setManufacturer = (nextId: string | null) => {
     updateBrandMutation.mutate(
-      { brandId, body: role === 'distributor' ? { distributorId: nextId } : { manufacturerId: nextId } },
+      { brandId, body: { manufacturerId: nextId } },
       {
         onSuccess: () => {
           setEditing(false);
@@ -58,10 +57,7 @@ export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, 
   const handleSelect = async (value: string) => {
     if (!value) return;
     if (value.startsWith(CREATE_OPTION_PREFIX)) {
-      const created = await createManufacturerMutation.mutateAsync({
-        name: value.slice(CREATE_OPTION_PREFIX.length),
-        ...(role === 'distributor' ? { kind: 'distributor' as const } : {}),
-      });
+      const created = await createManufacturerMutation.mutateAsync({ name: value.slice(CREATE_OPTION_PREFIX.length) });
       setManufacturer(created.id);
       return;
     }
@@ -81,7 +77,7 @@ export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, 
               onQueryChange={setQuery}
               loading={searchQuery.isLoading}
               disabled={saving}
-              placeholder={role === 'distributor' ? 'Search companies…' : 'Search manufacturers…'}
+              placeholder="Search manufacturers…"
               emptyText="Type a name to create one"
             />
           </div>
@@ -91,7 +87,7 @@ export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, 
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-          <span className="text-slate">{role === 'distributor' ? 'Distributor' : 'Made by'}</span>
+          <span className="text-slate">Made by</span>
           <span className={manufacturerName ? 'font-medium text-foreground' : 'italic text-slate'}>
             {manufacturerName ?? 'unknown'}
           </span>
@@ -110,7 +106,7 @@ export const ManufacturerPicker = ({ brandId, manufacturerId, manufacturerName, 
           ) : null}
         </div>
       )}
-      {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, role === 'distributor' ? 'Could not save the distributor.' : 'Could not save the manufacturer.')}</FormBanner> : null}
+      {error ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(error, 'Could not save the manufacturer.')}</FormBanner> : null}
     </div>
   );
 };

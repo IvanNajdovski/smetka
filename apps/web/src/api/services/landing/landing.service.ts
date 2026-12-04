@@ -1,4 +1,4 @@
-import type { TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
+import type { TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingCompanyDealsQuery, TLandingDealsQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -15,6 +15,10 @@ export const getLandingProducts = (query: Partial<TLandingProductsQuery>) => api
 export const getLandingBrands = (query: Partial<TLandingBrandsQuery>) => apiClient.getLandingBrands(query);
 
 export const getBrandPage = (id: string) => apiClient.getBrandPage(id);
+
+export const getCompanyPage = (id: string) => apiClient.getCompanyPage(id);
+
+export const getCompanyDeals = (id: string, query: Partial<TLandingCompanyDealsQuery>) => apiClient.getCompanyDeals(id, query);
 
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 

@@ -35,6 +35,9 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const brand = data?.brand;
   const name = brand ? localName({ mk: brand.name, en: brand.nameEn }) : '';
   const showcase = data?.showcase ?? [];
+  // a company page exists once one of its brands has a product in comparison
+  // (an own label's chain is no company page)
+  const linkCompanies = Boolean(data?.productCount) && !brand?.privateLabelChain;
   const stats = data
     ? [
         { label: t('statProducts'), value: data.productCount },
@@ -122,8 +125,12 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     ) : null}
                     <ReportProblemButton target="brand" id={brandId} name={name} className="ml-auto self-center px-2 py-2.5" />
                   </div>
-                  {brand.manufacturer && !showcase.length ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
-                  {brand.distributor && !showcase.length ? <ManufacturerCard manufacturer={brand.distributor} asDistributor /> : null}
+                  {brand.manufacturer && !showcase.length ? (
+                    <ManufacturerCard manufacturer={brand.manufacturer} linked={linkCompanies} />
+                  ) : null}
+                  {brand.distributor && !showcase.length ? (
+                    <ManufacturerCard manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
+                  ) : null}
                 </div>
 
                 {showcase.length ? (
@@ -148,8 +155,10 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                       ))}
                     </ul>
                   ) : null}
-                  {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} /> : null}
-                  {brand.distributor ? <ManufacturerCard manufacturer={brand.distributor} asDistributor /> : null}
+                  {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} linked={linkCompanies} /> : null}
+                  {brand.distributor ? (
+                    <ManufacturerCard manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
+                  ) : null}
                 </div>
                 ) : null}
               </div>

@@ -23,12 +23,14 @@ import {
   resolveBrandSchema,
   setSaleTypeSchema,
   updateBrandSchema,
+  addBrandDistributorSchema,
   updateManufacturerSchema,
   missingImagesQuerySchema,
 } from '@smetka/validation';
 import type {
   TAddGoldImageInput,
   TAssignCategoryInput,
+  TAddBrandDistributorInput,
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
@@ -496,6 +498,23 @@ export class CatalogAdminController {
     @Body(new ZodValidationPipe(updateBrandSchema)) body: TUpdateBrandInput,
   ) {
     return this.catalogAdminService.updateBrand(id, body);
+  }
+
+  /** who distributes the brand in a country (brand_distributors) */
+  @Post('brands/:id/distributors')
+  async addBrandDistributor(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ZodValidationPipe(addBrandDistributorSchema)) body: TAddBrandDistributorInput,
+  ) {
+    return this.catalogAdminService.addBrandDistributor(id, body);
+  }
+
+  @Delete('brands/:id/distributors/:distributorId')
+  async removeBrandDistributor(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('distributorId', new ParseUUIDPipe()) distributorId: string,
+  ) {
+    return this.catalogAdminService.removeBrandDistributor(id, distributorId);
   }
 
   @Get('brands/:id/products')

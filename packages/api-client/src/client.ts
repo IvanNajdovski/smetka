@@ -3,6 +3,7 @@ import type {
   IReportPage,
   ReportStatusEnum,
   IBrandPage,
+  ICompanyPage,
   IChainPage,
   ISitemapEntries,
   IProductPage,
@@ -101,6 +102,7 @@ import type {
   TFlagGoldImageInput,
   TOrderGoldImagesInput,
   TUpdateBrandInput,
+  TAddBrandDistributorInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
@@ -115,6 +117,7 @@ import type {
   TLandingProductsQuery,
   TLandingSimilarQuery,
   TLandingDealsQuery,
+  TLandingCompanyDealsQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -284,6 +287,21 @@ export class ApiClient {
 
   getBrandPage(id: string): Promise<IBrandPage> {
     return this.get(`/landing/brands/${encodeURIComponent(id)}`);
+  }
+
+  /** public: a company page's header, its brands and department chips */
+  getCompanyPage(id: string): Promise<ICompanyPage> {
+    return this.get(`/landing/companies/${encodeURIComponent(id)}`);
+  }
+
+  /** public: one page of a company's deals today (its brands' products) */
+  getCompanyDeals(id: string, query: Partial<TLandingCompanyDealsQuery> = {}): Promise<ILandingDealsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/companies/${encodeURIComponent(id)}/deals${qs ? `?${qs}` : ''}`);
   }
 
   /** public: every product, brand and chain page, for sitemap.xml */
@@ -701,6 +719,15 @@ export class ApiClient {
 
   updateBrand(brandId: string, body: TUpdateBrandInput): Promise<IBrand> {
     return this.patch(`/admin/catalog/brands/${brandId}`, body);
+  }
+
+  /** records who distributes the brand in a country; returns the brand */
+  addBrandDistributor(brandId: string, body: TAddBrandDistributorInput): Promise<IBrand> {
+    return this.post(`/admin/catalog/brands/${brandId}/distributors`, body);
+  }
+
+  removeBrandDistributor(brandId: string, distributorId: string): Promise<IBrand> {
+    return this.delete(`/admin/catalog/brands/${brandId}/distributors/${distributorId}`);
   }
 
   getBrandProducts(brandId: string, limit?: number, offset?: number): Promise<IPage<IBrandProduct>> {

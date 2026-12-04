@@ -21,6 +21,7 @@ import type {
   TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
+  TAddBrandDistributorInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
@@ -94,6 +95,12 @@ export const countBrands = (params: {
 }) => apiClient.countBrands(params);
 
 export const updateBrand = (brandId: string, body: TUpdateBrandInput) => apiClient.updateBrand(brandId, body);
+
+export const addBrandDistributor = (brandId: string, body: TAddBrandDistributorInput) =>
+  apiClient.addBrandDistributor(brandId, body);
+
+export const removeBrandDistributor = (brandId: string, distributorId: string) =>
+  apiClient.removeBrandDistributor(brandId, distributorId);
 
 export const uploadBrandLogo = (brandId: string, file: File) => apiClient.uploadBrandLogo(brandId, file);
 

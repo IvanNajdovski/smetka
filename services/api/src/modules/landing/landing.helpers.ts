@@ -241,6 +241,37 @@ export const interleaveDeals = <T>(lists: T[][], limit: number): T[] => {
   return out;
 };
 
+/** a company's deals (the company page): the deals whose brand is one of
+ *  `brandIds`, widely sold first, then the deeper cut */
+export const dealsOfBrands = (deals: TLandingDeal[], brandIds: Iterable<string>): TLandingDeal[] => {
+  const ids = new Set(brandIds);
+  return deals
+    .filter((d) => d.brand && ids.has(d.brand.id))
+    .sort(
+      (a, b) =>
+        b.chainsSelling - a.chainsSelling ||
+        (b.discountPct ?? 0) - (a.discountPct ?? 0) ||
+        a.goldProductId.localeCompare(b.goldProductId),
+    );
+};
+
+/** the company page's brand groups: brands it makes and brands it
+ *  distributes in MK, each most products first, a brand it both makes and
+ *  distributes only under "makes", brands without a product left out */
+export const companyBrandGroups = <T extends { id: string; name: string; productCount: number }>(
+  made: T[],
+  distributed: T[],
+): { madeBrands: T[]; distributedBrands: T[] } => {
+  const byCount = (a: T, b: T) => b.productCount - a.productCount || a.name.localeCompare(b.name);
+  const madeBrands = made.filter((b) => b.productCount > 0).sort(byCount);
+  const madeIds = new Set(madeBrands.map((b) => b.id));
+  const seen = new Set<string>();
+  const distributedBrands = distributed
+    .filter((b) => b.productCount > 0 && !madeIds.has(b.id) && !seen.has(b.id) && seen.add(b.id))
+    .sort(byCount);
+  return { madeBrands, distributedBrands };
+};
+
 /** gives each product its gallery: the gold product's images in order
  *  (`images` maps gold id -> urls), else just its main image */
 export const attachImages = <T extends ILandingProduct>(products: T[], images: Map<string, string[]>): T[] => {

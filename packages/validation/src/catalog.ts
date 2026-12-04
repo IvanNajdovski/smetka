@@ -39,8 +39,6 @@ export const updateBrandSchema = z.object({
   description: z.string().max(2000).nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
   manufacturerId: z.string().uuid().nullable().optional(),
-  // the distributor, when the real maker is known and is manufacturerId
-  distributorId: z.string().uuid().nullable().optional(),
   privateLabelChainId: z.string().uuid().nullable().optional(),
 });
 export type TUpdateBrandInput = z.infer<typeof updateBrandSchema>;
@@ -102,6 +100,16 @@ export type TOrderGoldImagesInput = z.infer<typeof orderGoldImagesSchema>;
 // variants and outright misspellings, e.g. "Дове"/"ДОВЕ" pointing at two
 // different brand rows), so the admin Brands page needs the same manual
 // merge escape hatch products already have.
+// POST /admin/catalog/brands/:id/distributors: who distributes the brand in
+// a country (shared-types' DISTRIBUTOR_COUNTRIES), with the evidence
+export const BRAND_DISTRIBUTOR_COUNTRIES = ['MK', 'RS', 'HR', 'SI', 'BA', 'ME', 'XK', 'AL', 'BG', 'GR'] as const;
+export const addBrandDistributorSchema = z.object({
+  companyId: z.string().uuid(),
+  country: z.enum(BRAND_DISTRIBUTOR_COUNTRIES).default('MK'),
+  sourceUrl: z.string().url().max(512).nullable().optional(),
+});
+export type TAddBrandDistributorInput = z.infer<typeof addBrandDistributorSchema>;
+
 export const mergeBrandsSchema = z.object({
   keeperBrandId: z.string().uuid(),
   memberBrandIds: z.array(z.string().uuid()).min(2),
@@ -117,8 +125,9 @@ const manufacturerFields = {
   websiteUrl: z.string().url().max(512).nullable().optional(),
   gs1Prefix: z.string().regex(/^\d{3,12}$/, 'Digits only (3-12)').nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
-  // shared-types' CompanyKindEnum values (this package doesn't depend on it)
-  kind: z.enum(['manufacturer', 'distributor', 'both']).optional(),
+  // shared-types' CompanyKindEnum values (this package doesn't depend on it);
+  // null = not reviewed yet
+  kind: z.enum(['manufacturer', 'brand_owner', 'distributor', 'both']).nullable().optional(),
 };
 export const createManufacturerSchema = z.object({
   name: z.string().trim().min(1).max(160),

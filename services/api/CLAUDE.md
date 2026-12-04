@@ -543,22 +543,30 @@ Gold-layer catalog surgery for `apps/web`'s admin pages:
   merge gold products, change category, category suggestions and similar
   products (GiST trigram KNN).
 - Brands: list/count (by product count, `checkRelatedProducts` flag), create,
-  partial `PATCH` (website, description, notes, manufacturer, distributor,
-  store-brand chain), products of a brand, merge, logo/image upload. A merge moves
+  partial `PATCH` (website, description, notes, manufacturer, store-brand
+  chain), distributors (`POST /admin/catalog/brands/:id/distributors`
+  `{companyId, country, sourceUrl?}`, `DELETE .../distributors/:rowId`), products of a brand, merge, logo/image upload. A merge moves
   every row pointing at the member (silver and its staging, gold, aliases
   and alias staging, site reports; image suggestions and translations
   cascade), drops a member alias the keeper already has
-  (`brand_aliases.raw_text` is unique), gives the keeper the website, logo,
-  image, maker, distributor and English name it lacks, and keeps the member's name as
+  (`brand_aliases.raw_text` is unique), moves `brand_distributors` rows the
+  keeper doesn't already have (same company and country), gives the keeper
+  the website, logo, image, maker and English name it lacks, and keeps the member's name as
   an alias. A new FK to `brands` must be added to the merge.
 - Manufacturers: list, create, update (incl. `kind`), brands of a manufacturer.
-- **Companies: maker, distributor or both** (`manufacturers.kind`, migration
-  0086). `brands.manufacturer_id` is the company behind the brand: for a
-  distributor's own brand (Adrijus's "Zogi", Aktuel's "Delisimo") that is the
-  distributor, since the real maker is unknown. `brands.distributor_id` is set
-  only when the maker is known and a different company distributes it. The
-  public pages label a `distributor` company "Distributor" instead of
-  "Made by", and show the distributor card under the maker's.
+- **Companies** (`manufacturers`, migration 0092): `kind` is `manufacturer`,
+  `brand_owner`, `distributor` or `both` (makes its own brands and
+  distributes others': Swisslion, Montenegro) (`CompanyKindEnum`), null
+  until reviewed; the maker review (applied 2026-12-04) set every company's. `brands.manufacturer_id` is the company behind the brand:
+  for a distributor's own brand (Adrijus's "Zogi", Aktuel's "Delisimo") that
+  is the distributor, since the real maker is unknown. `brand_distributors`
+  (brand, company, `country` char(2): MK, else one of RS HR SI BA ME XK AL
+  BG GR; `source_url` = the evidence; unique per brand, company and country)
+  says who distributes a brand where. Public pages use `country = 'MK'`
+  only; regional rows are for the admin and later use. The public pages
+  label a `distributor` company "Distributor" instead of "Made by", and the
+  brand's MK distributor "Distributed in North Macedonia by", both linking
+  to the company page.
 - Unresolved silver rows: resolve a brand (link/create/unbranded) and set
   the sale type (used by the Quality review silver cards).
 
@@ -905,9 +913,24 @@ stores (not `excluded_from_comparison`) with coordinates from
 `geocode_confidence < 0.9`; a label repeated as address or town is dropped
 (`toChainStore()`), and `cities` counts the towns left.
 
+`GET /landing/companies/:id` is the company page's header: the company
+(name, `nameSq` from `manufacturer_translations`, kind, country, website,
+logo, description), `madeBrands` (`brands.manufacturer_id`) and
+`distributedBrands` (`brand_distributors`, MK; a brand it also makes shows
+only under made), each with its released-with-image product count, own
+labels and brands without such a product left out (`companyBrandGroups()`),
+the departments of those products and their total; 404 when the total is 0;
+cached 10 minutes per company. `GET /landing/companies/:id/deals` pages the
+cached home deals (`IDealLists.every`: every deal, small departments too)
+narrowed to those brands (`dealsOfBrands()`: widely sold, then the deeper
+cut), so the rules are the home page's. `GET /landing/products?companyId=`
+narrows the compare list to the same brands (`companyBrandIds()`). The brand
+page's `distributor` is its MK `brand_distributors` row (the oldest).
+
 `GET /landing/sitemap` lists every public page for the web's sitemap.xml:
 released gold with an image (`productPage()`'s filter), the brands that have
-one, and the enabled chains' slugs; cached for an hour.
+one, the companies whose page has one (`companies`), and the enabled chains'
+slugs; cached for an hour.
 
 ### Site reports (`site-reports`, public + `/admin/reports`)
 

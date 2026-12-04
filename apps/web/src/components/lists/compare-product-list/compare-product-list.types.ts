@@ -8,6 +8,8 @@ export interface ICompareProductListProps {
   chain?: string;
   /** one brand's products (the brand page) */
   brandId?: string;
+  /** the brands a company makes or distributes (the company page) */
+  companyId?: string;
   /** one subcategory (the brand page's category chips) */
   categoryId?: string;
   /** only the logged-in user's followed products ("My products") */

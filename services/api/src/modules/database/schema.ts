@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   AnyPgColumn,
   boolean,
+  char,
   check,
   date,
   doublePrecision,
@@ -54,10 +55,6 @@ export const productUnitTypeEnum = pgEnum(
     ProductUnitTypeEnum,
     ...ProductUnitTypeEnum[],
   ],
-);
-export const companyKindEnum = pgEnum(
-  'company_kind',
-  Object.values(CompanyKindEnum) as [CompanyKindEnum, ...CompanyKindEnum[]],
 );
 export const userRoleEnum = pgEnum(
   'app_user_role',
@@ -349,9 +346,9 @@ export const manufacturers = pgTable('manufacturers', {
   logoUrl: varchar('logo_url', { length: 512 }),
   // light or white ink on transparency: shown on a dark plate (migration 0069)
   logoOnDark: boolean('logo_on_dark').notNull().default(false),
-  // maker, distributor (Adrijus imports "Zogi" chicken under its own brand)
-  // or both (migration 0086)
-  kind: companyKindEnum('kind').notNull().default(CompanyKindEnum.Manufacturer),
+  // CompanyKindEnum: manufacturer, brand_owner, distributor (Adrijus imports
+  // "Zogi" chicken under its own brand) or both; null until reviewed (migration 0092)
+  kind: varchar('kind', { length: 20 }).$type<CompanyKindEnum>(),
   gs1Prefix: varchar('gs1_prefix', { length: 12 }),
   // public description for the brand page; LLM-written from the maker's own
   // site, like brands.description (migration 0064, filled by a later run)
@@ -399,12 +396,29 @@ export const brands = pgTable('brands', {
   // chain's own statements, never from "sold at one chain only";
   // manufacturerId stays null (the contract producer is unknown).
   privateLabelChainId: uuid('private_label_chain_id').references(() => chains.id, { onDelete: 'set null' }),
-  // the distributor, when the real maker is known and is manufacturerId; a
-  // distributor's own brand ("Zogi") has the distributor as manufacturerId
-  // and this null (migration 0086)
-  distributorId: uuid('distributor_id').references(() => manufacturers.id, { onDelete: 'set null' }),
   ...createdAt,
-}, (table) => [index('brands_distributor_id_idx').on(table.distributorId)]);
+});
+
+// who distributes a brand in a country (migration 0092): North Macedonia
+// first, a regional distributor (RS, HR, SI, BA, ME, XK, AL, BG, GR) when no
+// MK one is known. A distributor's own brand ("Zogi") has the distributor as
+// brands.manufacturerId and no row here. The public pages use MK rows only.
+export const brandDistributors = pgTable(
+  'brand_distributors',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    brandId: uuid('brand_id').notNull().references(() => brands.id, { onDelete: 'cascade' }),
+    companyId: uuid('company_id').notNull().references(() => manufacturers.id, { onDelete: 'cascade' }),
+    country: char('country', { length: 2 }).notNull(),
+    // the evidence: the distributor's brand list, the label, a news item
+    sourceUrl: varchar('source_url', { length: 512 }),
+    ...createdAt,
+  },
+  (table) => [
+    uniqueIndex('brand_distributors_brand_company_country_idx').on(table.brandId, table.companyId, table.country),
+    index('brand_distributors_company_id_idx').on(table.companyId),
+  ],
+);
 
 // maps one raw brand string (any source) to a canonical brands row —
 // same (rawText) -> canonical-row shape as categoryAliases, but rawText

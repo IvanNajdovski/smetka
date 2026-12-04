@@ -26,7 +26,9 @@ import type { IManufacturerAdminCardProps } from './manufacturer-admin-card.type
 const BRANDS_PAGE_SIZE = 20;
 
 const KIND_OPTIONS = [
+  { value: '', label: 'Not reviewed' },
   { value: CompanyKindEnum.Manufacturer, label: 'Manufacturer' },
+  { value: CompanyKindEnum.BrandOwner, label: 'Brand owner' },
   { value: CompanyKindEnum.Distributor, label: 'Distributor' },
   { value: CompanyKindEnum.Both, label: 'Manufacturer and distributor' },
 ];
@@ -36,8 +38,9 @@ const INPUT_CLASS =
 
 // one manufacturer on the Manufacturers page — editable details plus the
 // brands it makes (expand to load). Brands are linked from the Brands page's
-// "Made by" picker, not here. Type: maker, distributor (imports and sells
-// others' goods, often under its own brand) or both.
+// "Made by" picker, not here. Type: maker, brand owner (others produce its
+// brands) or distributor (imports and sells others' goods, often under its
+// own brand too); unset until reviewed.
 export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardProps) => {
   const [name, setName] = useState(manufacturer.name);
   const [nameEn, setNameEn] = useState(manufacturer.nameEn ?? '');
@@ -45,7 +48,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   const [websiteUrl, setWebsiteUrl] = useState(manufacturer.websiteUrl ?? '');
   const [gs1Prefix, setGs1Prefix] = useState(manufacturer.gs1Prefix ?? '');
   const [notes, setNotes] = useState(manufacturer.notes ?? '');
-  const [kind, setKind] = useState<CompanyKindEnum>(manufacturer.kind);
+  const [kind, setKind] = useState<CompanyKindEnum | ''>(manufacturer.kind ?? '');
   const [showBrands, setShowBrands] = useState(false);
   const [brandsPage, setBrandsPage] = useState(0);
 
@@ -61,7 +64,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
   if (orNull(websiteUrl) !== (manufacturer.websiteUrl ?? null)) patch.websiteUrl = orNull(websiteUrl);
   if (orNull(gs1Prefix) !== (manufacturer.gs1Prefix ?? null)) patch.gs1Prefix = orNull(gs1Prefix);
   if (orNull(notes) !== (manufacturer.notes ?? null)) patch.notes = orNull(notes);
-  if (kind !== manufacturer.kind) patch.kind = kind;
+  if ((kind || undefined) !== manufacturer.kind) patch.kind = kind || null;
   const isDirty = Object.keys(patch).length > 0 && Boolean(name.trim());
 
   const handleSave = () => {
@@ -117,7 +120,7 @@ export const ManufacturerAdminCard = ({ manufacturer }: IManufacturerAdminCardPr
         />
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" aria-label="Notes" className={INPUT_CLASS} />
         <div className="col-span-2">
-          <BaseSelect aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as CompanyKindEnum)} options={KIND_OPTIONS} />
+          <BaseSelect aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as CompanyKindEnum | '')} options={KIND_OPTIONS} />
         </div>
       </div>
 

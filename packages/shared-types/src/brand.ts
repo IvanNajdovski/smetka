@@ -40,10 +40,9 @@ export interface IBrand {
    *  most brands until an admin fills it in. */
   manufacturerId?: string;
   manufacturerName?: string;
-  /** the distributor, when the real maker is known and is manufacturerId;
-   *  a distributor's own brand has it as manufacturerId instead */
-  distributorId?: string;
-  distributorName?: string;
+  /** who distributes it, per country (brand_distributors), MK first; a
+   *  distributor's own brand has it as manufacturerId instead */
+  distributors: IBrandDistributor[];
   /** store brand: the chain this brand is the own label of (KAM's "Spirit
    *  One"). Set only from the chain's own statements, never inferred from a
    *  brand selling at one chain only. manufacturerId stays unset for these. */
@@ -71,13 +70,30 @@ export interface IBrandProduct {
   categoryName?: string;
 }
 
-/** what a company in `manufacturers` does: makes goods, distributes them
- *  (imports and sells others' goods, often under its own brand: Adrijus's
- *  "Zogi"), or both */
+/** what a company in `manufacturers` does: makes the goods, owns the
+ *  brands while others produce them, or imports and sells others' brands
+ *  (often under its own brand too: Adrijus's "Zogi"). Unset until reviewed. */
 export enum CompanyKindEnum {
   Manufacturer = 'manufacturer',
+  BrandOwner = 'brand_owner',
   Distributor = 'distributor',
+  /** makes brands of its own and distributes others' (Swisslion, Montenegro) */
   Both = 'both',
+}
+
+/** the countries a brand distributor is recorded for: North Macedonia, else
+ *  the region */
+export const DISTRIBUTOR_COUNTRIES = ['MK', 'RS', 'HR', 'SI', 'BA', 'ME', 'XK', 'AL', 'BG', 'GR'] as const;
+export type TDistributorCountry = (typeof DISTRIBUTOR_COUNTRIES)[number];
+
+/** one brand_distributors row: who distributes the brand in a country */
+export interface IBrandDistributor {
+  id: string;
+  companyId: string;
+  companyName: string;
+  country: TDistributorCountry;
+  /** the evidence */
+  sourceUrl?: string;
 }
 
 /** the company behind one or more brands — Pomurske mlekarne makes
@@ -93,7 +109,8 @@ export interface IManufacturer {
   logoUrl?: string;
   /** light ink on transparency: show it on the dark logo plate */
   logoOnDark?: boolean;
-  kind: CompanyKindEnum;
+  /** unset until the maker review says */
+  kind?: CompanyKindEnum;
   /** GS1 company prefix — the start of this maker's barcodes */
   gs1Prefix?: string;
   notes?: string;

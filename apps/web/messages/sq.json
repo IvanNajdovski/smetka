@@ -297,7 +297,8 @@
   "Manufacturer": {
     "madeBy": "Prodhuesi",
     "distributedBy": "Distributori",
-    "website": "Faqja e internetit"
+    "website": "Faqja e internetit",
+    "distributedInMk": "Distributori në Maqedoninë e Veriut"
   },
   "Metadata": {
     "title": "Сметка — pazari, më i lehtë",
@@ -714,6 +715,37 @@
     "heading": "Produktet dhe aksionet {name}",
     "description": "{name}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në marketet e Maqedonisë së Veriut.",
     "descriptionMaker": "{name} nga {maker}: {count, plural, one {# produkt} other {# produkte}} me çmimet e sotme në marketet e Maqedonisë së Veriut."
+  },
+  "CompanyPage": {
+    "unavailable": "Kjo kompani nuk është e disponueshme.",
+    "logoAlt": "Logoja e {company}",
+    "kind": {
+      "manufacturer": "Prodhues",
+      "brand_owner": "Pronar markash",
+      "distributor": "Distributor",
+      "both": "Prodhues dhe distributor"
+    },
+    "website": "Faqja e internetit",
+    "statBrands": "Marka",
+    "statProducts": "Produkte",
+    "statDepartments": "Repartet",
+    "comparePrices": "Krahaso çmimet",
+    "madeBrands": "Markat e saj",
+    "distributedBrands": "Markat që shpërndan në Maqedoninë e Veriut",
+    "brandProducts": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "deals": "Në aksion sot",
+    "dealsLabel": "Produktet e {company} në aksion",
+    "noDeals": "Sot nuk ka aksione.",
+    "products": "Të gjitha produktet e {company}",
+    "empty": "Sot nuk ka çmime për produktet e {company}.",
+    "departments": "Repartet",
+    "filterLabel": "Filtro sipas repartit",
+    "all": "Të gjitha"
+  },
+  "CompanyMeta": {
+    "title": "{name}: marka, produkte dhe aksione · Сметка",
+    "heading": "{name}: marka, produkte dhe aksione",
+    "description": "{name}: {brands, plural, one {{brands} markë} other {{brands} marka}} dhe {count, plural, one {{count} produkt} other {{count} produkte}} me çmimet dhe aksionet e sotme në marketet e Maqedonisë së Veriut."
   },
   "ChainMeta": {
     "title": "{name}: dyqanet, markat, produktet, aksionet · Сметка",

@@ -297,7 +297,8 @@
   "Manufacturer": {
     "madeBy": "Made by",
     "distributedBy": "Distributor",
-    "website": "Website"
+    "website": "Website",
+    "distributedInMk": "Distributed in North Macedonia by"
   },
   "Metadata": {
     "title": "Сметка — shopping, made easier",
@@ -714,6 +715,37 @@
     "heading": "{name} Products and Promotions",
     "description": "{name}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia.",
     "descriptionMaker": "{name} by {maker}: {count, plural, one {# product} other {# products}} with today's prices at the chains in North Macedonia."
+  },
+  "CompanyPage": {
+    "unavailable": "This company isn't available.",
+    "logoAlt": "{company} logo",
+    "kind": {
+      "manufacturer": "Manufacturer",
+      "brand_owner": "Brand owner",
+      "distributor": "Distributor",
+      "both": "Manufacturer and distributor"
+    },
+    "website": "Website",
+    "statBrands": "Brands",
+    "statProducts": "Products",
+    "statDepartments": "Departments",
+    "comparePrices": "Compare prices",
+    "madeBrands": "Its brands",
+    "distributedBrands": "Brands it distributes in North Macedonia",
+    "brandProducts": "{count, plural, one {{count} product} other {{count} products}}",
+    "deals": "On promotion today",
+    "dealsLabel": "{company} products on promotion",
+    "noDeals": "No promotions today.",
+    "products": "All {company} products",
+    "empty": "No {company} products are priced today.",
+    "departments": "Departments",
+    "filterLabel": "Filter by department",
+    "all": "All"
+  },
+  "CompanyMeta": {
+    "title": "{name}: Brands, Products and Promotions · Сметка",
+    "heading": "{name}: Brands, Products and Promotions",
+    "description": "{name}: {brands, plural, one {{brands} brand} other {{brands} brands}} and {count, plural, one {{count} product} other {{count} products}} with today's prices and promotions at the chains in North Macedonia."
   },
   "ChainMeta": {
     "title": "{name}: stores, brands, products, promotions · Сметка",

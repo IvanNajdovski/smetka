@@ -12,6 +12,7 @@ import {
 import { AssetPicker } from '@/components/inputs/asset-picker/asset-picker.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { FormBanner } from '@smetka/ui';
+import { BrandDistributors } from '@/components/inputs/brand-distributors/brand-distributors.component';
 import { ManufacturerPicker } from '@/components/inputs/manufacturer-picker/manufacturer-picker.component';
 import { StoreBrandPicker } from '@/components/inputs/store-brand-picker/store-brand-picker.component';
 import { Pagination } from '@/components/navigation/pagination/pagination.component';
@@ -145,7 +146,7 @@ export const BrandAdminCard = ({ brand, selected, onToggleSelect }: IBrandAdminC
       </div>
 
       <ManufacturerPicker brandId={brand.id} manufacturerId={brand.manufacturerId} manufacturerName={brand.manufacturerName} />
-      <ManufacturerPicker brandId={brand.id} manufacturerId={brand.distributorId} manufacturerName={brand.distributorName} role="distributor" />
+      <BrandDistributors brandId={brand.id} distributors={brand.distributors} />
       <StoreBrandPicker brandId={brand.id} chainId={brand.privateLabelChainId} chainName={brand.privateLabelChainName} />
 
       <label className="flex w-fit items-center gap-1.5 text-xs text-slate">

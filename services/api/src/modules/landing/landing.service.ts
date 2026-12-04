@@ -22,6 +22,8 @@ import type {
   ILandingProductsPage,
   ILandingSlide,
   IBrandPage,
+  ICompanyPage,
+  ICompanyBrand,
   ICatalogBrand,
   ICatalogManufacturer,
   CompanyKindEnum,
@@ -40,6 +42,7 @@ import type {
   TLandingBrandDirectoryQuery,
   TLandingBrandsQuery,
   TLandingDealsQuery,
+  TLandingCompanyDealsQuery,
   TLandingProductsQuery,
   TLandingSimilarQuery,
 } from '@smetka/validation';
@@ -85,6 +88,8 @@ import {
   EXACT_GEOCODE_CONFIDENCE,
   heroSlideOrder,
   newProductLists,
+  dealsOfBrands,
+  companyBrandGroups,
 } from './landing.helpers.js';
 
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
@@ -141,6 +146,8 @@ interface IHeroBase {
 interface IDealLists {
   day?: string;
   all: TLandingDeal[];
+  /** every deal, departments with too few for a filter too (the company page) */
+  every: TLandingDeal[];
   departments: IDealDepartment[];
 }
 
@@ -172,6 +179,15 @@ const brandNameMatch = (q: string) => {
     sql` `,
   );
 };
+
+/** the brands a company makes or distributes in North Macedonia (own
+ *  labels left out), as a subquery of brand ids */
+const companyBrandIds = (companyId: string) => sql`(
+  select b.id from brands b
+  where b.private_label_chain_id is null
+    and (b.manufacturer_id = ${companyId}::uuid
+         or exists (select 1 from brand_distributors bd
+                    where bd.brand_id = b.id and bd.company_id = ${companyId}::uuid and bd.country = 'MK')))`;
 
 const soldAt = (chain?: string) =>
   chain
@@ -230,6 +246,7 @@ export class LandingService implements OnApplicationBootstrap {
   private heroBaseSlot: ICacheSlot<IHeroBase> = {};
   private dealsCache?: { at: number; value: IDealLists };
   private brandPageCache = new Map<string, { at: number; value: IBrandPage }>();
+  private companyPageCache = new Map<string, { at: number; value: ICompanyPage }>();
   /** the home brand section's ranked brands, per department ('' = all) */
   private brandListSlots = new Map<string, ICacheSlot<ILandingBrandRef[]>>();
   private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
@@ -263,7 +280,7 @@ export class LandingService implements OnApplicationBootstrap {
     if (query.ids) return this.withDepartments(this.products(query, undefined, undefined, query.ids.split(',')));
     if (query.q?.trim()) return this.products(query);
     const key = JSON.stringify([
-      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.sort, query.fresh, query.page, query.pageSize,
+      query.departmentId, query.chain, query.brandId, query.companyId, query.categoryId, query.preferDepartmentId, query.sort, query.fresh, query.page, query.pageSize,
     ]);
     let slot = this.productSlots.get(key);
     if (!slot) {
@@ -436,6 +453,7 @@ export class LandingService implements OnApplicationBootstrap {
         where gcp.day = ${day}::date
           ${searchFilter(query.q)}
           ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
+          ${query.companyId ? sql`and g.brand_id in ${companyBrandIds(query.companyId)}` : sql``}
           ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
           ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
           ${freshArray ? sql`and g.id = any(${freshArray})` : sql``}
@@ -697,7 +715,7 @@ export class LandingService implements OnApplicationBootstrap {
    */
   private async buildDeals(): Promise<IDealLists> {
     const day = await this.priceDay();
-    if (!day) return { all: [], departments: [] };
+    if (!day) return { all: [], every: [], departments: [] };
     const departments = sql.join(
       HIGHLIGHT_DEPARTMENTS_EN.map((d) => sql`${d}`),
       sql`, `,
@@ -849,6 +867,7 @@ export class LandingService implements OnApplicationBootstrap {
         list.map((d) => d.deals),
         Infinity,
       ),
+      every: [...byDept.values()].flatMap((d) => d.deals),
       departments: list,
     };
   }
@@ -1399,7 +1418,7 @@ export class LandingService implements OnApplicationBootstrap {
    *  the same filters as productPage() (released, with an image) */
   async sitemap(): Promise<ISitemapEntries> {
     if (this.sitemapCache && Date.now() - this.sitemapCache.at < SITEMAP_CACHE_MS) return this.sitemapCache.value;
-    const [products, brands, chains] = await Promise.all([
+    const [products, brands, chains, companies] = await Promise.all([
       this.db.execute<{ id: string; image_url: string }>(
         sql`select id, image_url from gold_products where status = 'released' and image_url is not null order by id`,
       ),
@@ -1407,12 +1426,22 @@ export class LandingService implements OnApplicationBootstrap {
         select distinct brand_id as id from gold_products
         where status = 'released' and image_url is not null and brand_id is not null order by 1`),
       this.db.execute<{ slug: string }>(sql`select slug from chains where enabled order by slug`),
+      // companies whose page has a product (companyPage()'s 404 rule)
+      this.db.execute<{ id: string }>(sql`
+        with live as (
+          select distinct b.id, b.manufacturer_id from gold_products g join brands b on b.id = g.brand_id
+          where g.status = 'released' and g.image_url is not null and b.private_label_chain_id is null)
+        select manufacturer_id as id from live where manufacturer_id is not null
+        union
+        select bd.company_id from brand_distributors bd join live on live.id = bd.brand_id where bd.country = 'MK'
+        order by 1`),
     ]);
     const value: ISitemapEntries = {
       products: products.map((r) => r.id),
       productImages: Object.fromEntries(products.map((r) => [r.id, r.image_url])),
       brands: brands.map((r) => r.id),
       chains: chains.map((r) => r.slug),
+      companies: companies.map((r) => r.id),
     };
     this.sitemapCache = { at: Date.now(), value };
     return value;
@@ -1971,6 +2000,107 @@ export class LandingService implements OnApplicationBootstrap {
   }
 
   /** a brand with its manufacturer and own-label chain, for the public pages */
+  /**
+   * The company page's header: the company (name per locale, kind, country,
+   * website, logo, description), the brands it makes and the brands it
+   * distributes in North Macedonia (released products with an image; own
+   * labels left out), and the departments of their products. 404 when none
+   * of its brands has such a product. Cached 10 minutes per company.
+   */
+  async companyPage(id: string): Promise<ICompanyPage> {
+    const cached = this.companyPageCache.get(id);
+    if (cached && Date.now() - cached.at < HERO_CACHE_MS) return cached.value;
+    const [c] = await this.db.execute<Record<string, string | null>>(sql`
+      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, m.website_url, m.description,
+             (select t.name from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as name_sq,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'mk') as description_mk,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as description_sq
+      from manufacturers m where m.id = ${id}::uuid`);
+    if (!c) throw new NotFoundException('Company not found');
+    const brandRows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      logo_url: string | null;
+      made: boolean;
+      n: number;
+    }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url,
+             b.manufacturer_id is not distinct from ${id}::uuid as made,
+             (select count(*)::int from gold_products g
+              where g.brand_id = b.id and g.status = 'released' and g.image_url is not null) as n
+      from brands b where b.id in ${companyBrandIds(id)}`);
+    const toBrand = (b: (typeof brandRows)[number]): ICompanyBrand => ({
+      id: b.id,
+      name: b.name,
+      nameEn: b.name_en ?? undefined,
+      logoUrl: b.logo_url ?? undefined,
+      productCount: Number(b.n),
+    });
+    const { madeBrands, distributedBrands } = companyBrandGroups(
+      brandRows.filter((b) => b.made).map(toBrand),
+      brandRows.filter((b) => !b.made).map(toBrand),
+    );
+    const productCount = [...madeBrands, ...distributedBrands].reduce((sum, b) => sum + b.productCount, 0);
+    if (!productCount) throw new NotFoundException('Company not found');
+    const departments = await this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null; n: number }>(sql`
+      select d.id, d.name, d.name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
+             count(*)::int as n
+      from gold_products g
+      join categories c on c.id = g.category_id
+      join categories d on d.id = coalesce(c.parent_id, c.id)
+      where g.brand_id in ${companyBrandIds(id)} and g.status = 'released' and g.image_url is not null
+      group by d.id order by n desc, d.name`);
+    const opt = (v: string | null) => v ?? undefined;
+    const value: ICompanyPage = {
+      company: {
+        id: c.id!,
+        name: c.name!,
+        nameEn: opt(c.name_en),
+        nameSq: opt(c.name_sq),
+        kind: opt(c.kind) as CompanyKindEnum | undefined,
+        country: opt(c.country),
+        logoUrl: opt(c.logo_url),
+        websiteUrl: opt(c.website_url),
+        description: opt(c.description),
+        descriptionMk: opt(c.description_mk),
+        descriptionSq: opt(c.description_sq),
+      },
+      madeBrands,
+      distributedBrands,
+      departments: departments.map((d) => ({
+        id: d.id,
+        name: d.name,
+        nameEn: opt(d.name_en),
+        nameSq: opt(d.name_sq),
+        productCount: Number(d.n),
+      })),
+      productCount,
+    };
+    this.companyPageCache.set(id, { at: Date.now(), value });
+    return value;
+  }
+
+  /** one page of a company's deals today: the home page's deals (same
+   *  pricing, discount band and exclusions) of the brands on its page */
+  async companyDeals(id: string, query: TLandingCompanyDealsQuery): Promise<ILandingDealsPage> {
+    const page = await this.companyPage(id);
+    const lists = await this.dealLists();
+    const deals = dealsOfBrands(
+      lists.every,
+      [...page.madeBrands, ...page.distributedBrands].map((b) => b.id),
+    );
+    const start = query.page * query.pageSize;
+    return {
+      day: lists.day,
+      items: deals.slice(start, start + query.pageSize),
+      total: deals.length,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+
   private async loadCatalogBrand(id: string): Promise<ICatalogBrand | undefined> {
     const [b] = await this.db.execute<Record<string, string | null>>(sql`
       select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.image_url, b.website_url, b.description,
@@ -1987,7 +2117,9 @@ export class LandingService implements OnApplicationBootstrap {
              ch.id as ch_id, ch.slug as ch_slug, ch.name as ch_name, ch.logo_url as ch_logo_url
       from brands b
       left join manufacturers m on m.id = b.manufacturer_id
-      left join manufacturers d on d.id = b.distributor_id
+      left join manufacturers d on d.id = (
+        select bd.company_id from brand_distributors bd
+        where bd.brand_id = b.id and bd.country = 'MK' order by bd.created_at, bd.company_id limit 1)
       left join chains ch on ch.id = b.private_label_chain_id
       where b.id = ${id}::uuid`);
     if (!b) return undefined;
@@ -1999,7 +2131,7 @@ export class LandingService implements OnApplicationBootstrap {
             id: b[`${p}_id`]!,
             name: b[`${p}_name`]!,
             nameEn: opt(b[`${p}_name_en`]),
-            kind: b[`${p}_kind`] as CompanyKindEnum,
+            kind: opt(b[`${p}_kind`]) as CompanyKindEnum | undefined,
             country: opt(b[`${p}_country`]),
             logoUrl: opt(b[`${p}_logo_url`]),
             websiteUrl: opt(b[`${p}_website_url`]),

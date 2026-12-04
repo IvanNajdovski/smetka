@@ -10,6 +10,8 @@ export const landingProductsQuerySchema = z.object({
     .optional(),
   /** one brand's products (the brand page) */
   brandId: z.string().uuid().optional(),
+  /** the brands a company makes or distributes in MK (the company page) */
+  companyId: z.string().uuid().optional(),
   /** one subcategory (the brand page's category chips) */
   categoryId: z.string().uuid().optional(),
   /** sorts this department's products first without filtering (the home
@@ -45,6 +47,13 @@ export const landingDealsQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });
 export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
+
+// GET /landing/companies/:id/deals — one page of the company's deals today
+export const landingCompanyDealsQuerySchema = z.object({
+  page: z.coerce.number().int().min(0).max(1000).default(0),
+  pageSize: z.coerce.number().int().min(1).max(60).default(24),
+});
+export type TLandingCompanyDealsQuery = z.infer<typeof landingCompanyDealsQuerySchema>;
 
 // GET /landing/brands/:id and /landing/products/:id
 // GET /landing/brands — the home brand section, a few brands at a time,

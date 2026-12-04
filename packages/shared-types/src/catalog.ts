@@ -1,13 +1,13 @@
 import type { CompanyKindEnum } from './brand';
-import type { IChainFlyer, ILandingBrandRef, ILandingChainRef, ILandingHighlight, ILandingOffer, ILandingSlide } from './landing';
+import type { IChainFlyer, ILandingBrandRef, ILandingDepartmentRef, ILandingChainRef, ILandingHighlight, ILandingOffer, ILandingSlide } from './landing';
 
 /** a manufacturer as the public brand and product pages show it */
 export interface ICatalogManufacturer {
   id: string;
   name: string;
   nameEn?: string;
-  /** a distributor is shown as "Distributor", not "Made by" */
-  kind: CompanyKindEnum;
+  /** a distributor is shown as "Distributor", not "Made by"; unset until reviewed */
+  kind?: CompanyKindEnum;
   country?: string;
   logoUrl?: string;
   /** light ink on transparency: show it on the dark logo plate */
@@ -36,7 +36,7 @@ export interface ICatalogBrand {
   descriptionMk?: string;
   descriptionSq?: string;
   manufacturer?: ICatalogManufacturer;
-  /** set when the maker is known and a separate company distributes the brand */
+  /** the brand's distributor in North Macedonia, when known */
   distributor?: ICatalogManufacturer;
   /** the chain whose own label this is */
   privateLabelChain?: ILandingChainRef;
@@ -67,6 +67,29 @@ export interface IBrandPage {
   showcase: { id: string; name: string; nameEn?: string; imageUrl: string }[];
   /** brands with products in the same subcategories, most overlap first */
   similarBrands: ILandingBrandRef[];
+}
+
+/** a brand on the company page: its released products with an image */
+export interface ICompanyBrand extends ILandingBrandRef {
+  productCount: number;
+}
+
+/** GET /landing/companies/:id: the company page's header, its brands and
+ *  the department chips; deals come from .../deals, products from
+ *  GET /landing/products?companyId= */
+export interface ICompanyPage {
+  /** name (Macedonian), nameEn, nameSq (manufacturer_translations), kind,
+   *  country, website, logo and description */
+  company: ICatalogManufacturer & { nameSq?: string };
+  /** brands it makes (brands.manufacturer_id), most products first; own
+   *  labels left out */
+  madeBrands: ICompanyBrand[];
+  /** brands it distributes in North Macedonia (brand_distributors, MK) */
+  distributedBrands: ICompanyBrand[];
+  /** the departments of those brands' products, most products first */
+  departments: (ILandingDepartmentRef & { productCount: number })[];
+  /** released products with an image across those brands */
+  productCount: number;
 }
 
 /** posno: strict = no meat, fish, dairy, egg or oil; fish_oil = fish and
@@ -150,6 +173,9 @@ export interface ISitemapEntries {
   productImages?: Record<string, string>;
   /** brands with at least one of those products */
   brands: string[];
+  /** companies making or distributing (MK) one of those brands
+   *  (optional: an older API leaves it out) */
+  companies?: string[];
   /** enabled chains' slugs */
   chains: string[];
 }

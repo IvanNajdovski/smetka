@@ -297,7 +297,8 @@
   "Manufacturer": {
     "madeBy": "Производител",
     "distributedBy": "Дистрибутер",
-    "website": "Веб-страница"
+    "website": "Веб-страница",
+    "distributedInMk": "Дистрибутер во Македонија"
   },
   "Metadata": {
     "title": "Сметка — пазарувањето, полесно",
@@ -714,6 +715,37 @@
     "heading": "{name} производи и акции",
     "description": "{name}: {count, plural, one {# производ} other {# производи}} со денешни цени во маркетите во Македонија.",
     "descriptionMaker": "{name} од {maker}: {count, plural, one {# производ} other {# производи}} со денешни цени во маркетите во Македонија."
+  },
+  "CompanyPage": {
+    "unavailable": "Оваа компанија не е достапна.",
+    "logoAlt": "Лого на {company}",
+    "kind": {
+      "manufacturer": "Производител",
+      "brand_owner": "Сопственик на брендови",
+      "distributor": "Дистрибутер",
+      "both": "Производител и дистрибутер"
+    },
+    "website": "Веб-страница",
+    "statBrands": "Брендови",
+    "statProducts": "Производи",
+    "statDepartments": "Оддели",
+    "comparePrices": "Спореди цени",
+    "madeBrands": "Нејзини брендови",
+    "distributedBrands": "Брендови што ги дистрибуира во Македонија",
+    "brandProducts": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "deals": "На акција денес",
+    "dealsLabel": "Производи од {company} на акција",
+    "noDeals": "Денес нема акции.",
+    "products": "Сите производи од {company}",
+    "empty": "Денес нема цени за производи од {company}.",
+    "departments": "Оддели",
+    "filterLabel": "Филтрирај по оддел",
+    "all": "Сите"
+  },
+  "CompanyMeta": {
+    "title": "{name}: брендови, производи и акции · Сметка",
+    "heading": "{name}: брендови, производи и акции",
+    "description": "{name}: {brands, plural, one {{brands} бренд} other {{brands} брендови}} и {count, plural, one {{count} производ} other {{count} производи}} со денешни цени и акции во маркетите во Македонија."
   },
   "ChainMeta": {
     "title": "{name}: продавници, брендови, производи, акции · Сметка",
