@@ -1,0 +1,62 @@
+{"type": "new_company", "key": "jacques-battini", "name": "Жак Батини Козметикс", "name_en": "Jacques Battini Cosmetics", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://jacquesbattini.com/", "website": "https://jacquesbattini.com/"}
+{"type": "new_company", "key": "noksibcho", "name": "Ноксипчо Козметикс", "name_en": "Noksibcho Cosmetics", "country": "South Korea", "kind": "manufacturer", "evidence_url": "https://coxir.com/", "website": "https://coxir.com/"}
+{"type": "new_company", "key": "ezimit", "name": "Езимит", "name_en": "Ezimit", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://ezimit.mk/", "website": "https://ezimit.mk/"}
+{"type": "brand", "brand_id": "b21bc9ff-f25b-48e0-ad69-f065b623e08a", "maker": "new:jacques-battini", "maker_evidence_url": "https://jacquesbattini.com/", "distributor": "unknown", "note": "'Jacques Battini Cosmetics Sp. z o.o., Iława'"}
+{"type": "brand", "brand_id": "7f5177d0-7bb3-41b2-a967-b0a94440e565", "maker": "new:noksibcho", "maker_evidence_url": "https://coxir.com/", "distributor": "unknown", "note": "'Company: NOKSIBCHO Cosmetics Co., Ltd.', Seoul"}
+{"type": "brand", "brand_id": "bde970fe-0298-4673-9fbc-b919bf1a0bf8", "maker": "1d7306ed-0efc-4d40-9cae-9395b76f9ca8", "maker_evidence_url": "https://swisslion-takovo.com/en/", "distributor": "unknown", "note": "wafers; the website field is Swisslion-Takovo's site. Swisslion (MK, 4d99ad94) may be the local arm"}
+{"type": "brand", "brand_id": "e8d0c92d-4406-4817-8e53-94c411ab98c4", "maker": "new:ezimit", "maker_evidence_url": "https://ezimit.mk/", "distributor": "none", "note": "the winery's own site; '© Сите права се задржани', no legal name"}
+{"type": "brand", "brand_id": "6c8aa8bb-c853-4fce-b8ff-1e3f8e11b162", "maker": "unknown", "distributor": "unknown", "note": "cigars, all at Amaro; believed to be Oliva Cigar Co. (J. Cortès), not checked"}
+{"type": "brand", "brand_id": "b500d187-16ff-4a13-bce7-42a16cb24f40", "maker": "unknown", "distributor": "unknown", "note": "batteries at dm; nothing found"}
+{"type": "brand", "brand_id": "c3a5bb0e-2705-427b-a138-5a5810171ff1", "maker": "unknown", "distributor": "unknown", "note": "paper towels and napkins, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "a658d33b-0355-46c3-b9b7-c491c3795bea", "maker": "unknown", "distributor": "unknown", "note": "bureks and banitsas, all at Spar: a local bakery, nothing found"}
+{"type": "brand", "brand_id": "d96bce1b-8d1e-4dd5-ba7f-e1aa0feb95d5", "maker": "unknown", "distributor": "unknown", "note": "Asian noodles and sauces, all at Ramstore; nothing found"}
+{"type": "brand", "brand_id": "a5d2df9b-79c7-4c24-9d01-e57eb67cbc48", "maker": "unknown", "distributor": "unknown", "note": "breads, all at Vero; nothing found"}
+{"type": "brand", "brand_id": "85c6ac7d-5100-4298-aad2-6984a3c8908b", "maker": "unknown", "distributor": "unknown", "note": "compression stockings at Eurofarm; nothing found"}
+{"type": "brand", "brand_id": "097c72bb-1a27-4ace-a2a9-4b0ecc1ab048", "maker": "unknown", "distributor": "unknown", "note": "fish, soups and chicken under one name at Vero: not one brand"}
+{"type": "brand", "brand_id": "6186df34-760e-413a-a265-fa8b336887e7", "maker": "unknown", "distributor": "unknown", "note": "Korean cosmetics; believed to be JM Solution (South Korea), not checked"}
+{"type": "brand", "brand_id": "e6d2a7e4-562c-47a3-a254-cbd9ccff5232", "maker": "unknown", "distributor": "unknown", "note": "gauze and medical aids at Eurofarm, but the website field is Alfa Pastry (Greece): the website field is wrong"}
+{"type": "brand", "brand_id": "20325d69-7203-438c-be61-876946d1f114", "maker": "unknown", "distributor": "unknown", "note": "rice and pulses, all at Tinex; nothing found"}
+{"type": "brand", "brand_id": "dd0d2fe8-464a-41a9-9584-09fc02d7a408", "maker": "unknown", "distributor": "unknown", "note": "supplements at Viola; nothing found"}
+{"type": "brand", "brand_id": "10b86df5-b5b7-4ab3-8dce-ad8e75aafd1a", "maker": "unknown", "distributor": "unknown", "note": "Hungarian supplements at Zegin; nothing checked"}
+{"type": "brand", "brand_id": "297011af-5466-46fa-9a6b-3415ed0ec471", "maker": "unknown", "distributor": "unknown", "note": "selectiveprofessional.it returned nothing"}
+{"type": "brand", "brand_id": "e5858e21-135a-481d-ad4e-9e56f697ce7e", "maker": "unknown", "distributor": "unknown", "note": "a summer trolley, a meat slicer and computer accessories: not one brand"}
+{"type": "brand", "brand_id": "482647fc-954d-407c-a3a5-0d10781d0a65", "maker": "unknown", "distributor": "unknown", "note": "headphones and mouse pads at Stokomak; nothing found"}
+{"type": "brand", "brand_id": "96b478a2-885f-403a-b285-739d3cad1feb", "maker": "unknown", "distributor": "unknown", "note": "olives, vinegar and spices, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "0e049bb0-532b-4f15-9f4c-bf371d7345ca", "maker": "unknown", "distributor": "unknown", "note": "make-up at Zegin; nothing found"}
+{"type": "brand", "brand_id": "803e49a8-54c5-44d3-9449-508f7d5735ae", "maker": "unknown", "distributor": "unknown", "note": "ajfcigars.com names no company in its page text"}
+{"type": "brand", "brand_id": "b3050760-832b-4c63-bd79-767c7fa6bd37", "maker": "unknown", "distributor": "unknown", "note": "biscuits and candies, all at Stokomak; nothing found"}
+{"type": "brand", "brand_id": "f79e5d86-9a3a-4812-821e-ded35f2f8df8", "maker": "unknown", "distributor": "unknown", "note": "LED bulbs plus wet wipes and bin bags: not one brand"}
+{"type": "brand", "brand_id": "b35c2cd8-2e5f-4d03-b2f0-8c0ea2c7a9c3", "maker": "unknown", "distributor": "unknown", "note": "spices, all at Tinex; nothing found"}
+{"type": "brand", "brand_id": "954ebb12-e18a-4daf-a3bb-aa24ca82d700", "maker": "unknown", "distributor": "unknown", "note": "galaxygr.com names no company in its page text (Greece)"}
+{"type": "brand", "brand_id": "4ea65a4a-c926-43ae-b7cc-48ad6abc4cdf", "maker": "unknown", "distributor": "unknown", "note": "face care at Tinex; nothing found"}
+{"type": "brand", "brand_id": "8d339eb5-291c-4abb-b16c-7aea2e9a2bc2", "maker": "unknown", "distributor": "unknown", "note": "dermoxen.eu: '© 2026 Dermoxen', no legal entity"}
+{"type": "brand", "brand_id": "44c9823e-f3c4-44e0-ae96-c75dc96e962c", "maker": "unknown", "distributor": "unknown", "note": "baking mixes, all at Stokomak; nothing found"}
+{"type": "brand", "brand_id": "b0a39999-1bdd-487d-ab3c-4574a38b5f03", "maker": "unknown", "distributor": "unknown", "note": "breadcrumbs and confectionery at Žito; nothing found"}
+{"type": "brand", "brand_id": "c8424ed1-0527-454c-aeb2-f6464f78db8f", "maker": "unknown", "distributor": "unknown", "note": "comfrey gels and shampoos at Viola; nothing found"}
+{"type": "brand", "brand_id": "39789663-af04-46f6-b9e2-fa36b53523b1", "maker": "unknown", "distributor": "unknown", "note": "chips at Stokomak; believed to be The Lorenz Bahlsen Snack-World (Germany), not checked"}
+{"type": "brand", "brand_id": "038bcd1d-2a3d-45e3-b637-46a0cd39634f", "maker": "unknown", "distributor": "unknown", "note": "latex gloves at Viola; nothing found"}
+{"type": "brand", "brand_id": "cc1254d2-437d-4fb7-b38c-2bffe5a5bfe9", "maker": "unknown", "distributor": "unknown", "note": "shower gels at Stokomak; nothing found"}
+{"type": "brand", "brand_id": "918c2873-e33b-4658-b544-0ce772c5c175", "maker": "unknown", "distributor": "unknown", "note": "wall clocks and baskets at Montenegro; nothing found"}
+{"type": "brand", "brand_id": "2f69f453-7b29-4007-906f-fe04161570fa", "maker": "unknown", "distributor": "unknown", "note": "sports supplements at dm; nothing found"}
+{"type": "brand", "brand_id": "450bdaf5-632c-432f-b9ea-4aef13eacc8b", "maker": "unknown", "distributor": "unknown", "note": "herbal teas at Zegin with code '(ROZA)'; also a mustard: maybe a herb supplier"}
+{"type": "brand", "brand_id": "018823ca-3850-4ecd-8175-53e57ed5dd8d", "maker": "unknown", "distributor": "unknown", "note": "tolsentools.com names no company in its page text"}
+{"type": "brand", "brand_id": "d26c4486-b00c-4a83-a762-14e417d448da", "maker": "unknown", "distributor": "unknown", "note": "biscuits and sweets, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "3a0d3ae9-7369-4977-9f85-7fbcda009651", "maker": "unknown", "distributor": "unknown", "note": "believed to be Waterdrop Microdrink GmbH (Austria), not checked"}
+{"type": "brand", "brand_id": "138344f9-97ef-42e8-9498-4318db170c09", "maker": "unknown", "distributor": "unknown", "note": "laundry capsules and WC blocks at Žito; nothing found"}
+{"type": "brand", "brand_id": "a1d22136-f190-419e-8fc1-8078c6d2a276", "maker": "unknown", "distributor": "unknown", "note": "plant drinks at Zegin; believed to be The Bridge (Italy), not checked"}
+{"type": "brand", "brand_id": "cc37f406-c562-4a95-a187-d4bf29a3fc09", "maker": "unknown", "distributor": "unknown", "note": "cosmetics at dm; nothing found"}
+{"type": "brand", "brand_id": "735e3460-e8e0-4b58-a6db-e40ebf5edaad", "maker": "unknown", "distributor": "unknown", "note": "perfumes under licence (believed Interparfums), not checked"}
+{"type": "brand", "brand_id": "d8058f3a-8c94-430c-a6f7-402d26866d9c", "maker": "unknown", "distributor": "unknown", "note": "chewing gum, all at Kipper; nothing found"}
+{"type": "brand", "brand_id": "230b3eb2-8266-4032-8780-951a82b22b8a", "maker": "unknown", "distributor": "unknown", "note": "body and face care at Tinex; nothing found"}
+{"type": "brand", "brand_id": "5c75ee5f-b4ce-4b9e-9dc6-accf98403166", "maker": "unknown", "distributor": "unknown", "note": "gherkins and ajvar, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "99d45fa9-5c58-4728-b87b-2748681c45a0", "maker": "unknown", "distributor": "unknown", "note": "nuts, pâté and tuna under one name at Spar: not one brand"}
+{"type": "brand", "brand_id": "3bee7184-4118-421c-b57a-f6d18e045491", "maker": "unknown", "distributor": "unknown", "note": "shower gels and soaps at Montenegro; nothing found"}
+{"type": "brand", "brand_id": "9fc58d11-df18-4667-8686-b9c29523545b", "maker": "unknown", "distributor": "unknown", "note": "ozone-gold.mk: '© 2026 OZONE GOLD', no legal entity"}
+{"type": "brand", "brand_id": "5de5dac7-ac6f-4f5b-81ab-5b94f5495018", "maker": "unknown", "distributor": "unknown", "note": "tortillas and olives, all at Ramstore; nothing found"}
+{"type": "brand", "brand_id": "b113414c-8449-4d84-b5a7-1a955e4a64b9", "maker": "unknown", "distributor": "unknown", "note": "nut bars and spreads, all at Ramstore; nothing found"}
+{"type": "brand", "brand_id": "2061fc87-7793-4675-9b41-db4f43f011d8", "maker": "unknown", "distributor": "unknown", "note": "pasta, all at Tinex; nothing found"}
+{"type": "brand", "brand_id": "1b6f4b0a-ef28-4a14-aa09-554e888fe837", "maker": "unknown", "distributor": "unknown", "note": "physiciansformula.com refused automated fetches; believed to be Physicians Formula Holdings (Markwins), not confirmed"}
+{"type": "brand", "brand_id": "f212f9e5-741d-4ab1-bf6f-1bac493f8be2", "maker": "unknown", "distributor": "unknown", "note": "non-alcoholic drinks, all at Vero; nothing found"}
+{"type": "brand", "brand_id": "90d19f03-5059-4479-b7fe-15f01025c593", "maker": "unknown", "distributor": "unknown", "note": "allpresan.de names no company in its page text; believed to be Neubourg Skin Care, not checked"}
+{"type": "brand", "brand_id": "29bacc6a-18a9-4e52-9b91-e7ac1bf17920", "maker": "unknown", "distributor": "unknown", "note": "hair dye and oils at Montenegro; nothing found"}
+{"type": "brand", "brand_id": "c9fce5ae-0a52-4a74-83bd-bea4d1da0718", "maker": "unknown", "distributor": "unknown", "note": "e-cigarettes at Žito; nothing found"}

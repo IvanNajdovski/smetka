@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–30.
+brand-level detail. Covers batches 01–31.
 
 ## New companies declared in more than one batch
 
@@ -135,6 +135,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 31 | Full Plate, Stimee, Bliss, Mexik |
 | 27 | Karapetkovski: a produce supplier's name on 70 fruit and vegetables at Žito |
 | 23 | Efekt, Perfect, Quik, San Slim, Squid, Filo, Farma, Eukaliptus (a flavour) |
 
@@ -151,6 +152,7 @@ note on each brand says what's mixed.
   the listings are mustards. It is set as the maker but flagged.
 - **Favorit (24):** points to vestel.com, which shows no Favorit product.
 - **Baš, Zielona Budka (24):** Facebook pages.
+- **Alfa (31):** Alfa Pastry (Greece), but the listings are gauze and medical aids.
 - **Kalogiros (29):** a greengrocer in Crete, probably not the olive packer.
 - **Silel (29):** TITANIA Fabrik, which shows no Silel brand.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
