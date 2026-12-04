@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–31.
+brand-level detail. Covers batches 01–32.
 
 ## New companies declared in more than one batch
 
@@ -22,7 +22,7 @@ and point every `new:<key>` at it.
 | Medis (MK, distributor) | 13, 15, 16 |
 | JGL (Jadran Galenski Laboratorij) | 14, 20, 21, 23, 24 |
 | STADA | 15, 16, 23 |
-| Engelhard Arzneimittel | 16, 23, 24, 25 |
+| Engelhard Arzneimittel | 16, 23, 24, 25, 32 |
 | Bausch + Lomb | 24, 25 |
 | Nava | 24, 25 |
 | Fipko | 20, 24 |
@@ -72,6 +72,7 @@ and point every `new:<key>` at it.
   - Pau may be Quick Pau.
   - Elka appears on Daili croissants and on olives.
   - Full (22) and Full Ozoner (15) are both room fresheners.
+  - Le Kuk (32) is probably A. Le Coq, like Le Coq (21).
   - Blanco Cheza (15) looks like Blanco (06).
 
 ## Probably a chain's own label
@@ -135,6 +136,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 32 | Lka, Makedonski (a generic word) |
 | 31 | Full Plate, Stimee, Bliss, Mexik |
 | 27 | Karapetkovski: a produce supplier's name on 70 fruit and vegetables at Žito |
 | 23 | Efekt, Perfect, Quik, San Slim, Squid, Filo, Farma, Eukaliptus (a flavour) |

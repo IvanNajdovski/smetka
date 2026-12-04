@@ -1,0 +1,83 @@
+{"type": "new_company", "key": "diblongmk", "name": "ДиблонгМК", "name_en": "DiblongMK", "country": "North Macedonia", "kind": "brand_owner", "evidence_url": "https://diblong.mk/", "website": "https://diblong.mk/"}
+{"type": "new_company", "key": "engelhard", "name": "Енгелхард", "name_en": "Engelhard Arzneimittel", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://isla.rs/", "website": "https://www.engelhard.de"}
+{"type": "new_company", "key": "legami", "name": "Легами", "name_en": "Legami", "country": "Italy", "kind": "brand_owner", "evidence_url": "https://www.legami.com/en-gb/", "website": "https://www.legami.com/"}
+{"type": "new_company", "key": "kormotech", "name": "Корамотек", "name_en": "Kormotech", "country": "Ukraine", "kind": "manufacturer", "evidence_url": "https://www.club4paws.com/", "website": "https://www.kormotech.com"}
+{"type": "new_company", "key": "cactus-cards", "name": "Кактус Кардс", "name_en": "Cactus Cards", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://susy-card.com/", "website": "https://susy-card.com/"}
+{"type": "new_company", "key": "mpi-pharmaceutica", "name": "М.П.И. Фармацеутика", "name_en": "M.P.I. Pharmaceutica", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.masculan.de/de/", "website": "https://www.masculan.de/"}
+{"type": "brand", "brand_id": "82990870-cc18-4eb6-8217-22f6da15f444", "maker": "new:diblongmk", "maker_evidence_url": "https://diblong.mk/", "distributor": "unknown", "note": "'ДИБЛОНГМК ДОО · Битола'; the site sells these as food supplements; whether it makes them isn't said, so kind is brand_owner"}
+{"type": "brand", "brand_id": "bb0c814b-d30f-467b-9902-6095b432e52f", "maker": "new:engelhard", "maker_evidence_url": "https://isla.rs/", "distributor": "unknown", "note": "'© 2026 Engelhard Arzneimittel GmbH & Co. KG'. Engelhard repeat: create once"}
+{"type": "brand", "brand_id": "b024814f-688b-492f-a249-ca01b3586b0a", "maker": "new:legami", "maker_evidence_url": "https://www.legami.com/en-gb/", "distributor": "unknown", "note": "'© LEGAMI S.p.A Società Benefit'"}
+{"type": "brand", "brand_id": "2aa47f22-d6e7-487b-913c-739745f3f9d3", "maker": "new:kormotech", "maker_evidence_url": "https://www.club4paws.com/", "distributor": "unknown", "note": "club4paws.com links its catalogue to kormotech.com; Kormotech (Ukraine) is inferred from that link"}
+{"type": "brand", "brand_id": "8af2a2f2-7fe0-4831-878d-aad8f57ef360", "maker": "new:cactus-cards", "maker_evidence_url": "https://susy-card.com/", "distributor": "unknown", "note": "'2023 wurde Susy Card Teil der Cactus Cards GmbH'"}
+{"type": "brand", "brand_id": "954ed9c1-759e-4145-ac38-abe5c952d08b", "maker": "3759a37a-d727-4636-b82b-72657205f195", "maker_evidence_url": "https://www.ensure.com/", "distributor": "unknown", "note": "ensure.com is Abbott's ('© Abbott')"}
+{"type": "brand", "brand_id": "caec99e1-68ad-490a-9e80-9736ccbb65d5", "maker": "new:mpi-pharmaceutica", "maker_evidence_url": "https://www.masculan.de/de/", "distributor": "unknown", "note": "'M.P.I. Pharmaceutica GmbH, Hamburg'"}
+{"type": "brand", "brand_id": "98fe1ad7-ebfd-4876-b177-88de59b2b0b8", "maker": "unknown", "distributor": "unknown", "note": "energy drinks and bars, all at Ramstore; nothing found"}
+{"type": "brand", "brand_id": "15e93b68-0228-4613-9b57-488071789cfa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b7a5c141-b445-4b73-88f5-e4efe6302ce3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "896a4953-cedc-4c1c-8ac7-21a4c505ec35", "maker": "unknown", "distributor": "unknown", "note": "cigars at Amaro; believed to be Gurkha Cigar Group (US), not checked"}
+{"type": "brand", "brand_id": "25eef4b2-9d73-4fcf-905c-938dc69e9623", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fbfc4cc8-80a3-4d06-adda-2512a11e90cd", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4f583efc-0771-4c07-840e-dceed4986451", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "10517078-3af7-4a9b-9843-8885386c320c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4dfe3590-e04b-4af9-82d1-903bd5364760", "maker": "unknown", "distributor": "unknown", "note": "intervion.com: '© 2026 Intervion', no legal entity"}
+{"type": "brand", "brand_id": "af0cb121-47ba-454a-891e-d9eee07f7b2e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cb28c068-63cc-4081-be61-c6ce50a9934a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f4c9e1a2-3b5d-4e7f-9a0b-1c2d3e4f5a6b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "79e32034-ad23-4762-a991-aade860bbb0a", "maker": "unknown", "distributor": "unknown", "note": "Aldi's cosmetics label: probably a parallel import"}
+{"type": "brand", "brand_id": "dd2c7225-7a53-477f-9e4f-031eae6aec89", "maker": "unknown", "distributor": "unknown", "note": "cocktails and wines at Spar; may be A. Le Coq (see Le Coq, batch 21)"}
+{"type": "brand", "brand_id": "f0a6af30-6a5d-413a-a635-b5f1254d4212", "maker": "unknown", "distributor": "unknown", "note": "legrand.com names no company in its page text; Legrand (France), not confirmed"}
+{"type": "brand", "brand_id": "281c8c61-5907-4a54-bc55-14d236d0fe59", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6912c212-f0f8-4e75-a288-3e8481b03c05", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0eaaf216-2e66-47e4-82c1-da1029a9f019", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "743f6d40-b4e0-4b4e-a7ff-9800f8973e80", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d75ab1ce-397a-4919-a864-977b847f3f9d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f84da743-9748-4128-b51c-d57e4453e5ff", "maker": "unknown", "distributor": "unknown", "note": "coffee at Tinex; believed to be Saquella Caffè (Italy), not checked"}
+{"type": "brand", "brand_id": "dd282d16-6d83-4129-911b-78dc592c7a98", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0c3d1892-901e-413b-a9ce-26ccc6505d04", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cffce162-2a6b-4f30-b16c-e02293097a5f", "maker": "unknown", "distributor": "unknown", "note": "raws read 'ММ БЈУТИ' hair dye: the brand name doesn't appear in the raws"}
+{"type": "brand", "brand_id": "b0bcfcce-56a3-4dc7-81ee-32177f331877", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d1f3a98e-3d89-49fe-a3e0-90edfc9b232d", "maker": "unknown", "distributor": "unknown", "note": "perfumes under licence (believed Coty), not checked"}
+{"type": "brand", "brand_id": "efcf146a-9282-42f8-b058-b9ffc51f307a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e117f7c8-5e39-4f4f-96b4-9958cd40be45", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6318de14-3cb1-4190-a363-0fe55151c8a6", "maker": "unknown", "distributor": "unknown", "note": "coffee machine and vacuum cleaner at Montenegro; believed to be Arnica (Senur, Turkey), not checked"}
+{"type": "brand", "brand_id": "bad2f480-708a-4954-889f-c96e50dc94f1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5ee4db81-8cfa-4e14-9bdb-c59e6e7b3143", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "54d334bf-4c9a-4de6-937c-2c7116f5f0da", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "988ffbd9-b644-4724-a6f2-3e4e402333ff", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f94063fe-a732-4835-a26b-940d38e63e24", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a6c404ce-cf21-40b0-85ac-a50088a407d0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "41142ed0-98ab-4509-bf3b-e331e752e3fe", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "17529ec4-3a71-49f2-b1d0-8b87f5ff48b1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cd5f5afc-0d78-4624-95f6-6afd97458ca5", "maker": "unknown", "distributor": "unknown", "note": "believed to be Lansinoh Laboratories (US), not checked"}
+{"type": "brand", "brand_id": "311c6e35-2015-431f-a803-95391213c182", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "da6177b1-cf6e-46e2-b4d1-e6a81addd344", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "64bae468-c977-4aa5-a3f0-3e766b57e4cd", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "143fd3df-39f5-4c08-a5f6-7f92cfe6795d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "776f12ed-2164-48c8-b8f1-c842368aa34b", "maker": "unknown", "distributor": "unknown", "note": "rice plus a thermal bag: not one brand"}
+{"type": "brand", "brand_id": "6a8bb9ea-78f4-4b99-82fc-3207989487c5", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5e245173-c59a-4f90-863f-1d58ccdaf669", "maker": "unknown", "distributor": "unknown", "note": "pljeskavicas and kebabs at Spar ('Македонски'): a generic word, not a brand"}
+{"type": "brand", "brand_id": "91540d4b-159b-488f-8169-ec5129526af2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "dc229dc6-99a5-49af-a475-290e99fc5046", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c8086200-8e24-4bac-a578-1aec5755a6ba", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d183727a-9eb4-4e15-9d18-3ac473840317", "maker": "unknown", "distributor": "unknown", "note": "cured meats at Tinex; believed to be Salumificio Negrini (Italy), not checked"}
+{"type": "brand", "brand_id": "5a1fa88b-9701-4c88-8361-b169cef74403", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "75f407b9-fba6-4cf7-86cf-e5513525da83", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b5262fac-4540-4238-b771-000a605be166", "maker": "unknown", "distributor": "unknown", "note": "Cuban cigars: Habanos S.A., not checked"}
+{"type": "brand", "brand_id": "051e633a-6a2f-46d0-a585-2d0774f8fe4b", "maker": "unknown", "distributor": "unknown", "note": "takahiro.eu: '© 2026 takahiro.eu', no legal entity"}
+{"type": "brand", "brand_id": "b2cde182-9789-4e92-8f96-2f1181d3c8bc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9592c311-170d-48a1-acd7-fb39d516a852", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2710178c-0c00-4d8b-9154-8a318b6aa99f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "39ef8d11-64ad-4364-bb2d-5c0c9b025fc6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "278f706e-b2ac-4d4f-83b1-6d0dddb35a60", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0ccd2b7f-73bf-45ab-8aaa-9229cf530b92", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e33ced11-1b78-463d-a37a-b07563dc1c97", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "50d14dbe-b0d0-4264-af37-c9c1a7243ce2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e26cf7b6-4b2e-4a78-946d-32ee7a3acd07", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4e73a075-7607-45cf-b64c-fc65e91a09e3", "maker": "unknown", "distributor": "unknown", "note": "iunik.com refused automated fetches"}
+{"type": "brand", "brand_id": "309bfa49-26a0-44da-b431-3e533b5a2a63", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d704c2cd-a8b6-4c2b-991b-bbd01261ebd3", "maker": "unknown", "distributor": "unknown", "note": "breads from 'ФУРНА КОЈНИК', a bakery; no page found"}
+{"type": "brand", "brand_id": "4d450950-4109-41bb-b5dc-f8768d84347b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "30b73456-59e8-482e-a1f6-d0183f38df93", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ddad9c6f-0a13-4bd6-8510-0e2000408601", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9b294a80-fdca-4471-9a1f-3eee6885582b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c8974318-caaa-4718-8061-d17e7faf3cae", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
