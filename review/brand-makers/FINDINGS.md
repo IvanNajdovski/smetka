@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–32.
+brand-level detail. Covers batches 01–33.
 
 ## New companies declared in more than one batch
 
@@ -181,6 +181,10 @@ decision lines say `unknown`. A quick check would settle each one.
 | Rémy Cointreau | The Botanist (16) |
 | Hijos de Rivera | Estrella Galicia (21) |
 | Kao | Bioré (22) |
+| Alkaloid | Skopryl (33) |
+| Krka | Enap (33) |
+| Novo Nordisk | Wegovy (33), Novofine (23) |
+| Nutrex Hawaii | Hawaiian (33), Bioastin (24) |
 | Hisense | Gorenje (22) |
 | Dr. August Wolff | Vagisan (23): raw texts say "Dr.Wolff" |
 | Roshen | Konafeto (23): one raw text says "Рошен" |
