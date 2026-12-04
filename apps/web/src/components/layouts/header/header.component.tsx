@@ -43,6 +43,15 @@ export const Header = () => {
           >
             {t('brands')}
           </Link>
+          {isAuthenticated ? (
+            // company pages are for signed-in users only for now
+            <Link
+              href="/companies"
+              className="rounded-control px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {t('companies')}
+            </Link>
+          ) : null}
           <Link
             href="/products"
             className="rounded-control px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"

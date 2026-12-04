@@ -22,6 +22,7 @@ import type {
   ILandingProductsPage,
   ILandingSlide,
   IBrandPage,
+  ICompanyDirectory,
   ICompanyPage,
   ICompanyBrand,
   ICatalogBrand,
@@ -43,6 +44,7 @@ import type {
   TLandingBrandsQuery,
   TLandingDealsQuery,
   TLandingCompanyDealsQuery,
+  TLandingCompanyDirectoryQuery,
   TLandingProductsQuery,
   TLandingSimilarQuery,
 } from '@smetka/validation';
@@ -172,6 +174,25 @@ const brandNameMatch = (q: string) => {
           (v) => sql`(b.canonical_name ilike ${v} or b.canonical_name_en ilike ${v}
             or exists (select 1 from brand_aliases a where a.brand_id = b.id and a.raw_text ilike ${v})
             or exists (select 1 from brand_translations t where t.brand_id = b.id and t.name ilike ${v}))`,
+        ),
+        sql` or `,
+      )})`;
+    }),
+    sql` `,
+  );
+};
+
+/** the companies directory's search: each word (either script) in the
+ *  company's name, English name or a translation */
+const companyNameMatch = (q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  return sql.join(
+    words.map((word) => {
+      const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      return sql`and (${sql.join(
+        variants.map(
+          (v) => sql`(m.name ilike ${v} or m.name_en ilike ${v}
+            or exists (select 1 from manufacturer_translations t where t.manufacturer_id = m.id and t.name ilike ${v}))`,
         ),
         sql` or `,
       )})`;
@@ -2027,6 +2048,90 @@ export class LandingService implements OnApplicationBootstrap {
   }
 
   /** a brand with its manufacturer and own-label chain, for the public pages */
+  /**
+   * The /companies page: every company with a page (companyPage()'s rule: a
+   * brand it makes or distributes in North Macedonia has a released product
+   * with an image; own labels left out), most products first, with its
+   * brand and product counts and its top 4 brands; optionally a name search.
+   * Paged in SQL, not cached.
+   */
+  async companyDirectory(query: TLandingCompanyDirectoryQuery): Promise<ICompanyDirectory> {
+    const { page, pageSize } = query;
+    const rows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      name_sq: string | null;
+      kind: string | null;
+      country: string | null;
+      logo_url: string | null;
+      brands: number;
+      products: number;
+      total: number;
+    }>(sql`
+      with live as (
+        select b.id as brand_id, b.manufacturer_id, count(*)::int as n
+        from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+        where b.private_label_chain_id is null group by b.id),
+      links as (
+        select manufacturer_id as company_id, brand_id, n from live where manufacturer_id is not null
+        union
+        select bd.company_id, live.brand_id, live.n from brand_distributors bd join live on live.brand_id = bd.brand_id
+        where bd.country = 'MK'),
+      agg as (select company_id, count(*)::int as brands, sum(n)::int as products from links group by company_id)
+      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, agg.brands, agg.products,
+             (select t.name from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as name_sq,
+             count(*) over ()::int as total
+      from agg join manufacturers m on m.id = agg.company_id
+      where true ${query.q ? companyNameMatch(query.q) : sql``}
+      order by agg.products desc, m.name
+      limit ${pageSize} offset ${page * pageSize}`);
+    // past the last page the window count is gone: ask for the first row's
+    const total = rows[0]?.total ?? (page > 0 ? (await this.companyDirectory({ ...query, page: 0, pageSize: 1 })).total : 0);
+    const top = new Map<string, { name: string; nameEn?: string }[]>();
+    if (rows.length) {
+      const ids = sql.join(
+        rows.map((r) => sql`${r.id}::uuid`),
+        sql`, `,
+      );
+      const brandRows = await this.db.execute<{ company_id: string; name: string; name_en: string | null }>(sql`
+        with live as (
+          select b.id, b.canonical_name, b.canonical_name_en, b.manufacturer_id, count(*) as n
+          from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+          where b.private_label_chain_id is null group by b.id),
+        links as (
+          select live.manufacturer_id as company_id, live.* from live where live.manufacturer_id in (${ids})
+          union
+          select bd.company_id, live.* from brand_distributors bd join live on live.id = bd.brand_id
+          where bd.country = 'MK' and bd.company_id in (${ids})),
+        ranked as (select *, row_number() over (partition by company_id order by n desc, canonical_name) as r from links)
+        select company_id, canonical_name as name, canonical_name_en as name_en from ranked where r <= 4
+        order by company_id, r`);
+      for (const b of brandRows) {
+        const list = top.get(b.company_id) ?? [];
+        list.push({ name: b.name, nameEn: b.name_en ?? undefined });
+        top.set(b.company_id, list);
+      }
+    }
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        nameSq: r.name_sq ?? undefined,
+        kind: (r.kind ?? undefined) as CompanyKindEnum | undefined,
+        country: r.country ?? undefined,
+        logoUrl: r.logo_url ?? undefined,
+        brandCount: Number(r.brands),
+        productCount: Number(r.products),
+        topBrands: top.get(r.id) ?? [],
+      })),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
   /**
    * The company page's header: the company (name per locale, kind, country,
    * website, logo, description), the brands it makes and the brands it

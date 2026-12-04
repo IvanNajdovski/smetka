@@ -74,6 +74,33 @@ export interface ICompanyBrand extends ILandingBrandRef {
   productCount: number;
 }
 
+/** one company on GET /landing/companies */
+export interface ICompanyDirectoryItem {
+  id: string;
+  name: string;
+  nameEn?: string;
+  nameSq?: string;
+  kind?: CompanyKindEnum;
+  country?: string;
+  logoUrl?: string;
+  /** light ink on transparency: show it on the dark logo plate (set by the API's logo-tone interceptor) */
+  logoOnDark?: boolean;
+  /** brands it makes or distributes in North Macedonia with a product on the site */
+  brandCount: number;
+  /** released products with an image across those brands */
+  productCount: number;
+  /** up to 4 of those brands' names, most products first */
+  topBrands: { name: string; nameEn?: string }[];
+}
+
+/** GET /landing/companies: every company with a page, most products first */
+export interface ICompanyDirectory {
+  items: ICompanyDirectoryItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 /** GET /landing/companies/:id: the company page's header, its brands and
  *  the department chips; deals come from .../deals, products from
  *  GET /landing/products?companyId= */

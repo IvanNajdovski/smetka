@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
 import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
@@ -12,6 +12,7 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useCompanyDealsInfiniteQuery, useCompanyPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
+import { countryName } from '@/utils/helpers/country.helpers';
 
 import { Skeleton } from '@smetka/ui';
 import { CompanyBrandCard } from '@/components/cards/company-brand-card/company-brand-card.component';
@@ -42,6 +43,7 @@ export const CompanyPage = (props: ICompanyPageProps) => {
 };
 
 const CompanyPageContent = ({ companyId, initialData }: ICompanyPageProps) => {
+  const locale = useLocale();
   const t = useTranslations('CompanyPage');
   const tp = useTranslations('ProductPage');
   const localName = useLocalName();
@@ -106,7 +108,7 @@ const CompanyPageContent = ({ companyId, initialData }: ICompanyPageProps) => {
                       {company.kind ? (
                         <span className="inline-flex rounded-chip bg-teal-soft px-2.5 py-0.5 font-medium text-teal">{t(`kind.${company.kind}`)}</span>
                       ) : null}
-                      {company.country ? <span className="text-slate">{company.country}</span> : null}
+                      {company.country ? <span className="text-slate">{countryName(company.country, locale)}</span> : null}
                     </p>
                   ) : null}
                   <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-4xl">{name}</h1>
