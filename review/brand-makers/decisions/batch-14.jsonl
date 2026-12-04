@@ -1,0 +1,69 @@
+{"type": "new_company", "key": "kallos", "name": "Калос", "name_en": "Kallos Cosmetics", "country": "Hungary", "kind": "manufacturer", "evidence_url": "https://kallos.com/", "website": "https://kallos.com/"}
+{"type": "new_company", "key": "carma-labs", "name": "Карма Лабораторис", "name_en": "Carma Laboratories", "country": "United States", "kind": "manufacturer", "evidence_url": "https://en.wikipedia.org/wiki/Carmex", "website": "https://www.mycarmex.com/"}
+{"type": "new_company", "key": "medis-si", "name": "Медис", "name_en": "Medis", "country": "Slovenia", "kind": "brand_owner", "evidence_url": "https://www.defendyl.si/", "website": "https://www.medis.si"}
+{"type": "new_company", "key": "urban-bakery", "name": "Урбан Бејкери", "name_en": "Urban Bakery", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://www.urbanbakery.mk/", "website": "https://www.urbanbakery.mk/"}
+{"type": "new_company", "key": "vinarija-zvonko-bogdan", "name": "Винарија Звонко Богдан", "name_en": "Vinarija Zvonko Bogdan", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://www.vinarijazvonkobogdan.com/en", "website": "https://www.vinarijazvonkobogdan.com/"}
+{"type": "new_company", "key": "fysioline", "name": "Физиолајн", "name_en": "Fysioline", "country": "Finland", "kind": "manufacturer", "evidence_url": "https://www.icepower.com/si/", "website": "https://www.icepower.com/"}
+{"type": "new_company", "key": "coswell", "name": "Косвел", "name_en": "Coswell", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.isomar.com/it", "website": "https://www.coswell.it"}
+{"type": "new_company", "key": "ronibet", "name": "Ронибет", "name_en": "Ronibet", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://ronibet.mk/", "website": "https://ronibet.mk/"}
+{"type": "new_company", "key": "jgl", "name": "Јадран Галенски Лабораториј", "name_en": "Jadran Galenski Laboratorij (JGL)", "country": "Croatia", "kind": "manufacturer", "evidence_url": "https://prolife.rs/", "website": "https://www.jgl.hr"}
+{"type": "new_company", "key": "nissin", "name": "Нисин", "name_en": "Nissin Foods", "country": "Japan", "kind": "manufacturer", "evidence_url": "https://www.nissin.com/en_jp/", "website": "https://www.nissin.com/en_jp/"}
+{"type": "brand", "brand_id": "7006cec4-a88b-4545-b466-08f5b8b6c86a", "maker": "unknown", "distributor": "unknown", "note": "pickles and ajvar; nothing found"}
+{"type": "brand", "brand_id": "460eaa38-738f-4087-b847-5edd95bad7da", "maker": "unknown", "distributor": "unknown", "note": "juices and cocktails ('Троко Локо'); nothing found"}
+{"type": "brand", "brand_id": "72395881-c5b1-41f7-aff2-ee70908881d5", "maker": "unknown", "distributor": "unknown", "note": "baby supplements; nothing found"}
+{"type": "brand", "brand_id": "297eccac-c097-4e38-a3a2-f01685ead4f6", "maker": "new:kallos", "maker_evidence_url": "https://kallos.com/", "distributor": "unknown", "note": "kallos.com refused automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "10373a47-0b7d-4480-ae1f-840465c62ff3", "maker": "unknown", "distributor": "unknown", "note": "frozen and smoked fish whose raws read 'МЕТРО': probably a METRO own label (see Fine Life, batch 11); not confirmed"}
+{"type": "brand", "brand_id": "f70d6d71-1f57-4ebe-a2ce-34ae5e243236", "maker": "unknown", "distributor": "unknown", "note": "panthenol solutions, depilation and hair dye under one name"}
+{"type": "brand", "brand_id": "554edc16-db97-4127-8f5e-9f2b1ea0f050", "maker": "new:carma-labs", "maker_evidence_url": "https://en.wikipedia.org/wiki/Carmex", "distributor": "unknown"}
+{"type": "brand", "brand_id": "2b5661ea-15dc-4ee2-8b81-c9e7831279f3", "maker": "unknown", "distributor": "unknown", "note": "goulash and pâté; nothing found"}
+{"type": "brand", "brand_id": "7b057ffb-15cd-4666-8100-2652e696946f", "maker": "unknown", "distributor": "unknown", "note": "Playboy fragrances are made under licence, believed by Coty (b041c16d); not checked"}
+{"type": "brand", "brand_id": "2924b254-9b0c-4ff2-879e-4b1f17d73dac", "maker": "unknown", "distributor": "unknown", "note": "shampoos and gels; nothing found"}
+{"type": "brand", "brand_id": "0b346d8c-672b-48ee-93cf-d384c9105d78", "maker": "new:medis-si", "maker_evidence_url": "https://www.defendyl.si/", "distributor": "unknown", "note": "defendyl.si is Medis's (Slovenia) site; the MK distributor of Novalac (batch 13) may be the same group"}
+{"type": "brand", "brand_id": "b5b9cfea-0205-4d27-acbd-462da063437e", "maker": "unknown", "distributor": "unknown", "note": "sponges and loofahs ('ДИВА КОЗМЕТИКА'); nothing found"}
+{"type": "brand", "brand_id": "4c938a73-3a9c-45bc-95ad-01f083d16e49", "maker": "unknown", "distributor": "unknown", "note": "pet bowls; nothing found"}
+{"type": "brand", "brand_id": "5c06da24-8034-444d-94df-c5772eb38659", "maker": "unknown", "distributor": "unknown", "note": "protein bars; raws prefix 'ROK'; nothing found"}
+{"type": "brand", "brand_id": "bf768725-3ff4-482c-92e6-33b99ab86316", "maker": "c62123a7-e635-40cc-95b1-05ea817809a9", "maker_evidence_url": "https://www.accu-chek.de/", "distributor": "unknown", "note": "Accu-Chek is Roche Diabetes Care's"}
+{"type": "brand", "brand_id": "6892614f-798b-464d-bbeb-9be0c9d90a8d", "maker": "unknown", "distributor": "unknown", "note": "cigarette filters; raws add '(BH)'; nothing found"}
+{"type": "brand", "brand_id": "c42664b3-d058-433a-8def-cf220e068997", "maker": "unknown", "distributor": "unknown", "note": "ice cream plus dried fruit under one name"}
+{"type": "brand", "brand_id": "9249d4a5-6f10-43c6-8071-572cef005f12", "maker": "unknown", "distributor": "unknown", "note": "pet food; nothing found"}
+{"type": "brand", "brand_id": "59a51f9f-bd7e-4c77-913a-e52b07d129fd", "maker": "new:urban-bakery", "maker_evidence_url": "https://www.urbanbakery.mk/", "distributor": "none", "note": "the site names no legal entity"}
+{"type": "brand", "brand_id": "61d67225-71c6-4bd2-8939-85630f7ed986", "maker": "unknown", "distributor": "unknown", "note": "LED bulbs and extension cords under a Hyundai licence; the licensee isn't named"}
+{"type": "brand", "brand_id": "467a5204-80c2-4b90-8efd-4ba7ca161f47", "maker": "unknown", "distributor": "unknown", "note": "gummies; nothing found"}
+{"type": "brand", "brand_id": "7ddcf952-8836-456b-afe2-36e9c91cfb52", "maker": "unknown", "distributor": "unknown", "note": "detergent; nothing found"}
+{"type": "brand", "brand_id": "1fa11064-7de5-4609-af91-22fe0f490ca1", "maker": "unknown", "distributor": "unknown", "note": "hair dye; nothing found"}
+{"type": "brand", "brand_id": "699b3a78-54d5-47bc-a828-8199aa8ba61d", "maker": "unknown", "distributor": "unknown", "note": "homeopathic toothpaste; nothing found"}
+{"type": "brand", "brand_id": "63f5286a-bf22-41fa-8c76-971c3f9d94fa", "maker": "unknown", "distributor": "unknown", "note": "toilet gel and detergent; nothing found"}
+{"type": "brand", "brand_id": "6ce15d65-a6aa-41a5-a818-a97f77f65b10", "maker": "unknown", "distributor": "unknown", "note": "beer; Gilde Brauerei (Hannover) not checked"}
+{"type": "brand", "brand_id": "e61d797f-d2af-49cf-a3ac-b509bea598b5", "maker": "unknown", "distributor": "unknown", "note": "pickles; nothing found"}
+{"type": "brand", "brand_id": "d4052ff9-c32c-488b-84de-2b82e646560a", "maker": "unknown", "distributor": "unknown", "note": "rakija and molasses named after Negotino; not one brand"}
+{"type": "brand", "brand_id": "67847772-630c-4566-913e-04742ccee4a5", "maker": "unknown", "distributor": "unknown", "note": "white cheese; nothing found"}
+{"type": "brand", "brand_id": "d38628ee-0c0f-416b-b945-bd622716b4dc", "maker": "unknown", "distributor": "unknown", "note": "dog food; nothing found"}
+{"type": "brand", "brand_id": "a21de2fb-7603-4c74-a6da-5636f48b8d37", "maker": "new:vinarija-zvonko-bogdan", "maker_evidence_url": "https://www.vinarijazvonkobogdan.com/en", "distributor": "unknown", "note": "Winery Zvonko Bogdan, Palić"}
+{"type": "brand", "brand_id": "f2744f0e-c2b4-4374-939d-777af72ab26f", "maker": "unknown", "distributor": "unknown", "note": "CBD products; nothing found"}
+{"type": "brand", "brand_id": "3c6b89b1-44b8-4574-8041-d3b1f7bf6b3d", "maker": "unknown", "distributor": "unknown", "note": "believed to be Bosnalijek's; no page checked"}
+{"type": "brand", "brand_id": "4b9f08ad-8deb-4e67-a6b1-e643ab14d81b", "maker": "unknown", "distributor": "unknown", "note": "believed to be Teekanne's; no page checked"}
+{"type": "brand", "brand_id": "25a63249-445c-461a-b4fc-bf7a9a3ae46a", "maker": "unknown", "distributor": "unknown", "note": "cleaning wipes and mops; nothing found"}
+{"type": "brand", "brand_id": "c8da81b6-5797-4e2d-9018-adca5f098760", "maker": "unknown", "distributor": "unknown", "note": "small appliances; nothing found"}
+{"type": "brand", "brand_id": "f3341429-b344-4fa1-bc34-2629d6469766", "maker": "unknown", "distributor": "unknown", "note": "lollipops and mints; nothing found"}
+{"type": "brand", "brand_id": "6c09cdc0-7d20-4de4-86fc-28c224f96935", "maker": "unknown", "distributor": "unknown", "note": "crackers and pretzels; nothing found"}
+{"type": "brand", "brand_id": "778d65b4-d52f-4e84-a7d2-5a7f24befaaa", "maker": "unknown", "distributor": "unknown", "note": "cheese named after Smojmirovo; no dairy named"}
+{"type": "brand", "brand_id": "cec02ca5-50c8-4875-a852-040fa3a9c40a", "maker": "unknown", "distributor": "unknown", "note": "fincsipetfood.eu names Holland Unió Kft. (Győr, Hungary) as exclusive distributor; the maker isn't named"}
+{"type": "brand", "brand_id": "7fcea29e-4309-4777-a2aa-9ffe12f3179d", "maker": "77fb7f0e-798e-4446-abe4-961148d4b06b", "maker_evidence_url": "https://www.krka.mk/proizvodi/herbion/", "distributor": "unknown", "note": "krka.mk lists Herbion"}
+{"type": "brand", "brand_id": "8d8a9fcd-a14c-49bb-8565-31b93139e18c", "maker": "new:fysioline", "maker_evidence_url": "https://www.icepower.com/si/", "distributor": "unknown", "note": "icepower.com: '©2018 FYSIOLINE OY PHARMA'"}
+{"type": "brand", "brand_id": "7aab469d-c04c-49ea-a333-fa531f88455a", "maker": "unknown", "distributor": "unknown", "note": "gouda plus biscuits under one name"}
+{"type": "brand", "brand_id": "249666f4-8af5-4959-9cbe-968335b5557a", "maker": "unknown", "distributor": "unknown", "note": "the website field solingen.de is the city's site; 'Solingen' marks the knife-making town, not a maker"}
+{"type": "brand", "brand_id": "dea49eff-7bd5-49b0-903a-ec03df49208d", "maker": "new:coswell", "maker_evidence_url": "https://www.isomar.com/it", "distributor": "unknown", "note": "isomar.com: 'Copyright © Coswell S.p.A.'"}
+{"type": "brand", "brand_id": "66bda84c-bccf-459f-a231-88b42c570c27", "maker": "unknown", "distributor": "unknown", "note": "nasal drops; nothing found"}
+{"type": "brand", "brand_id": "19649a3a-afb0-49a8-8782-3df8e1bd7834", "maker": "new:ronibet", "maker_evidence_url": "https://ronibet.mk/", "distributor": "none", "note": "a Strumica meat producer"}
+{"type": "brand", "brand_id": "f5b9a68c-885d-4a48-949b-7431c43ddece", "maker": "unknown", "distributor": "unknown", "note": "gummies; nothing found"}
+{"type": "brand", "brand_id": "1859a31c-2390-4ac5-8cf5-4a9efc790c45", "maker": "bd50f4b0-1aa9-40b7-b3c2-d5889677fff2", "maker_evidence_url": "https://www.bols.com", "distributor": "unknown", "note": "bols.com refused automated fetches"}
+{"type": "brand", "brand_id": "c6d84e7e-41f5-4ea0-b61c-736d51371980", "maker": "unknown", "distributor": "unknown", "note": "supplements; nothing found"}
+{"type": "brand", "brand_id": "269dc7f6-ad87-4505-bcaa-ef3e78103545", "maker": "unknown", "distributor": "unknown", "note": "aloe vera drinks; nothing found"}
+{"type": "brand", "brand_id": "b774cc67-8fc3-45db-9552-2bfbc4f91d0c", "maker": "unknown", "distributor": "unknown", "note": "chips; raws read 'СТИЗА', maybe the product name; nothing found"}
+{"type": "brand", "brand_id": "84c597e1-a0f2-4c31-8488-3995a504c91c", "maker": "unknown", "distributor": "unknown", "note": "olives and peppers; nothing found"}
+{"type": "brand", "brand_id": "30610d33-3ce6-42c5-b13c-cf3ccc079d99", "maker": "05ae8187-ebac-4592-a2fd-06eab9e2e899", "maker_evidence_url": "https://makprogres.com.mk/", "distributor": "none", "note": "the company's own name used as a brand"}
+{"type": "brand", "brand_id": "7334f36e-b1eb-46e5-b14d-1914089a4277", "maker": "unknown", "distributor": "unknown", "note": "traditional sweets; probably a local bakery Мики Пром; no page found"}
+{"type": "brand", "brand_id": "c1776e1d-8ae7-4ec8-9e15-64992a3ca073", "maker": "unknown", "distributor": "unknown", "note": "ibuprofen; no maker confirmed"}
+{"type": "brand", "brand_id": "64c5cbb7-7e48-4b06-854c-8db8aaf7447e", "maker": "new:nissin", "maker_evidence_url": "https://www.nissin.com/en_jp/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "e772d217-ca67-4513-81ac-a140039c11d5", "maker": "new:jgl", "maker_evidence_url": "https://prolife.rs/", "distributor": "unknown", "note": "prolife.rs: '© Jadran-galenski laboratorij d.d.'"}
+{"type": "brand", "brand_id": "3ba8f9be-b295-4015-9a4c-8e87a1b7fc5f", "maker": "unknown", "distributor": "unknown", "note": "rolling tobacco; nothing found"}
