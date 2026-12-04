@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–35.
+brand-level detail. Covers batches 01–36.
 
 ## New companies declared in more than one batch
 
@@ -160,6 +160,8 @@ note on each brand says what's mixed.
 - **Kalogiros (29):** a greengrocer in Crete, probably not the olive packer.
 - **Silel (29):** TITANIA Fabrik, which shows no Silel brand.
 - **Elle (35):** elle.rs is the magazine, not the perfume maker.
+- **Massimo (36):** a Bauer page on benross.com; the listings are croissants.
+- **Neon (36):** stabilo.com; the listings are denture boxes.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
   in this batch.
 
@@ -185,8 +187,11 @@ decision lines say `unknown`. A quick check would settle each one.
 | Hijos de Rivera | Estrella Galicia (21) |
 | Kao | Bioré (22) |
 | Alkaloid | Skopryl (33) |
-| Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35) |
-| Novo Nordisk | Wegovy (33), Novofine (23) |
+| Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35), Valsacor, Wamlox, Co-Prenessa, Co-Roswera, Doreta, Elicea, Xerdoxo, Oprymea (36) |
+| Novo Nordisk | Wegovy (33), Novofine (23), Ozempic, Rybelsus, Novonorm (36) |
+| Badel 1862 | Badel Vigor, Badel Korlat (36) |
+| Galafarm | Ibugal (36) |
+| Frezyderm | AC-Norm (36, supplier code FREZ.) |
 | Nutrex Hawaii | Hawaiian (33), Bioastin (24) |
 | Hisense | Gorenje (22) |
 | Dr. August Wolff | Vagisan (23): raw texts say "Dr.Wolff" |

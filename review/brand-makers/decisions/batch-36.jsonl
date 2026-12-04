@@ -1,0 +1,248 @@
+{"type": "new_company", "key": "dax-cosmetics", "name": "Дакс Козметикс", "name_en": "Dax Cosmetics", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://www.yoskine.com/", "website": "https://www.daxcosmetics.com/"}
+{"type": "new_company", "key": "bernard", "name": "Бернард", "name_en": "Rodinný pivovar Bernard", "country": "Czech Republic", "kind": "manufacturer", "evidence_url": "https://www.bernard.cz/", "website": "https://www.bernard.cz/"}
+{"type": "new_company", "key": "vivachek", "name": "ВиваЧек", "name_en": "VivaChek Biotech (Hangzhou)", "country": "China", "kind": "manufacturer", "evidence_url": "https://www.vivachek.com/", "website": "https://www.vivachek.com/"}
+{"type": "new_company", "key": "davena", "name": "Давена", "name_en": "Pastificio Davena", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.pastificiodavena.com/en/", "website": "https://www.pastificiodavena.com/"}
+{"type": "new_company", "key": "waldemar-behn", "name": "Валдемар Бен", "name_en": "Waldemar Behn", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.danzka.com/", "website": "https://www.behn.de/"}
+{"type": "new_company", "key": "family-pharm", "name": "Фемили Фарм", "name_en": "Family Pharm", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://www.donvas.rs/", "website": "https://www.donvas.rs/"}
+{"type": "new_company", "key": "otclab", "name": "ОТЦЛаб", "name_en": "The OTCLab", "country": "Netherlands", "kind": "brand_owner", "evidence_url": "https://earclin.com/", "website": "https://earclin.com/"}
+{"type": "new_company", "key": "eti", "name": "ЕТИ Електроелемент", "name_en": "ETI Elektroelement", "country": "Slovenia", "kind": "manufacturer", "evidence_url": "https://www.etimat.eu/", "website": "https://www.eti.si/"}
+{"type": "new_company", "key": "kartal", "name": "Картал", "name_en": "Kartal Winery", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://www.kartal.com.mk/", "website": "https://www.kartal.com.mk/"}
+{"type": "new_company", "key": "animex", "name": "Анимекс", "name_en": "Animex", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://krakus.com/", "website": "https://www.animex.pl/"}
+{"type": "new_company", "key": "luxardo", "name": "Луксардо", "name_en": "Luxardo", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.luxardo.it/", "website": "https://www.luxardo.it/"}
+{"type": "new_company", "key": "morsal", "name": "Морсал", "name_en": "Morsal", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://morsal.rs/", "website": "https://morsal.rs/"}
+{"type": "new_company", "key": "nihao-trading", "name": "Нихао Трејдинг", "name_en": "Nihao Trading", "country": "Cyprus", "kind": "brand_owner", "evidence_url": "https://nihao.com.cy/product-category/tofu/", "website": "https://nihao.com.cy/"}
+{"type": "new_company", "key": "antaares", "name": "Антаарес", "name_en": "Antaar&s", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.pastarotti.com/italian-risotto/", "website": "https://www.pastarotti.com/"}
+{"type": "brand", "brand_id": "4cc83bdf-2d41-4e4f-8fed-317c1756a383", "maker": "new:dax-cosmetics", "maker_evidence_url": "https://www.yoskine.com/", "distributor": "unknown", "note": "'Dax Cosmetics Sp. z o.o.', Duchnów"}
+{"type": "brand", "brand_id": "708b04f1-a04d-42b6-8608-09ad1e5775e7", "maker": "new:bernard", "maker_evidence_url": "https://www.bernard.cz/", "distributor": "unknown", "note": "'© 2026 Rodinný pivovar BERNARD a.s.'"}
+{"type": "brand", "brand_id": "99db6c7c-9e02-4aed-9bc8-4b8e4a545dfb", "maker": "new:vivachek", "maker_evidence_url": "https://www.vivachek.com/", "distributor": "unknown", "note": "'VivaChek Biotech (Hangzhou) Co., Ltd'"}
+{"type": "brand", "brand_id": "b461a679-a5db-4019-a68e-f0b5c788ce1d", "maker": "new:davena", "maker_evidence_url": "https://www.pastificiodavena.com/en/", "distributor": "unknown", "note": "'Pastificio Davena S.r.l.', Brusaporto"}
+{"type": "brand", "brand_id": "b84a21dc-bee8-413f-85d7-43fcdd144a15", "maker": "new:waldemar-behn", "maker_evidence_url": "https://www.danzka.com/", "distributor": "unknown", "note": "danzka.com names 'Waldemar Behn GmbH' in its footer"}
+{"type": "brand", "brand_id": "9de0d215-2527-45bf-9791-4ca4ce17bd97", "maker": "new:family-pharm", "maker_evidence_url": "https://www.donvas.rs/", "distributor": "unknown", "note": "'Family Pharm d.o.o. Beograd'"}
+{"type": "brand", "brand_id": "175888ba-74fb-4e26-975b-b9111aae9090", "maker": "new:otclab", "maker_evidence_url": "https://earclin.com/", "distributor": "unknown", "note": "'© Copyright 2024 The OTCLab B.V.'; whether it makes the products isn't said, so kind is brand_owner"}
+{"type": "brand", "brand_id": "5ccf5e6d-92a9-4e25-a726-98fe05643e34", "maker": "new:eti", "maker_evidence_url": "https://www.etimat.eu/", "distributor": "unknown", "note": "'ETI Elektroelement d.o.o., Izlake, Slovenia'"}
+{"type": "brand", "brand_id": "2bf59dec-7b1c-4fc4-b96a-016649462860", "maker": "new:kartal", "maker_evidence_url": "https://www.kartal.com.mk/", "distributor": "none", "note": "'© 2026 Kartal Winery', Skopje"}
+{"type": "brand", "brand_id": "cf0f30ea-ff64-4b1b-a261-85ffc2c80b1b", "maker": "new:animex", "maker_evidence_url": "https://krakus.com/", "distributor": "unknown", "note": "'Copyright Animex 2026'"}
+{"type": "brand", "brand_id": "05acefca-2fc0-482e-886a-0b2b765bb49e", "maker": "new:luxardo", "maker_evidence_url": "https://www.luxardo.it/", "distributor": "unknown", "note": "'Luxardo S.p.A., Torreglia (PD)'"}
+{"type": "brand", "brand_id": "ac0f779f-9599-4477-8b42-57cb5588b736", "maker": "new:morsal", "maker_evidence_url": "https://morsal.rs/", "distributor": "unknown", "note": "'© 2026 Morsal d.o.o.', Belgrade"}
+{"type": "brand", "brand_id": "e30ad7b9-5798-4590-843c-20d67a2fc4e1", "maker": "new:nihao-trading", "maker_evidence_url": "https://nihao.com.cy/product-category/tofu/", "distributor": "unknown", "note": "'Nihao Trading Ltd, Wholesalers & Distributors' with an 'Our Brands' page; a trader, so kind is brand_owner"}
+{"type": "brand", "brand_id": "96a0fd8a-a20b-45c2-8196-8d5084f9f894", "maker": "new:antaares", "maker_evidence_url": "https://www.pastarotti.com/italian-risotto/", "distributor": "unknown", "note": "'Antaar&s S.r.l', Cava Manara (Pavia)"}
+{"type": "brand", "brand_id": "8488535e-537b-4d81-8316-af80596b2baa", "maker": "ed575b9c-781f-464e-813c-49d9cc90654b", "maker_evidence_url": "https://www.milgamma.de/", "distributor": "unknown", "note": "'Wörwag Pharma GmbH & Co. KG, Böblingen'"}
+{"type": "brand", "brand_id": "d50fe9fb-769f-4217-be13-6540af580d01", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f95ddd0b-685a-4798-9d52-d1f06a3b57e0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a48ef711-be32-48be-b9f6-e0e8fce9ecd6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "376e845e-f31d-4607-aa21-33d531beab70", "maker": "unknown", "distributor": "unknown", "note": "believed to be Boehringer Ingelheim's (46510a8e), not checked"}
+{"type": "brand", "brand_id": "ad403e70-1c06-4d9c-8b41-ba0b6f43a667", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5bc26100-507d-473e-9576-120cf1a6ef33", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e88b77b5-6b70-449f-b48e-aef942125a39", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c3e96510-6f5c-44c6-a1d9-886e34295180", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a43606fd-bdc5-4c60-8b9f-fc898ca6a171", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2be3fb96-3a26-4d36-b2b1-d0b7c599fe6a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e9fcefd9-22f9-4346-974b-87317acc7612", "maker": "unknown", "distributor": "unknown", "note": "believed to be Agriform (Italy), not checked"}
+{"type": "brand", "brand_id": "5e6df71f-962b-417c-8336-41392108b569", "maker": "unknown", "distributor": "unknown", "note": "agrostart.com.mk: '© Агростарт', no legal entity"}
+{"type": "brand", "brand_id": "6f52461b-390e-42c6-bebe-5f3a42503fb7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9e035154-cd19-4987-9cb6-361b3ad5ae85", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0c995f8e-4b08-4609-bd3b-9ce990af61df", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6ece0181-bfe4-46a6-be26-8fbfe5f8eea6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5bbd7097-1d9b-4178-a15d-cc15855f0d57", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0cc85192-7eec-4e5c-99da-5d9d36520aa1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0d42e11f-fec0-4b82-9a8c-f428b9ea6d3f", "maker": "unknown", "distributor": "unknown", "note": "believed to be Sandoz's (db4ad69b), not checked"}
+{"type": "brand", "brand_id": "892c5287-c481-4b5a-a0c3-f8908f96b442", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d1b8c845-ce14-4e35-972d-e1d7ee8e4712", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "69bdf0d2-713b-4eae-8ab8-f48b324a1b5b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8766f0ff-262c-4ff0-b9b9-9f46b2ea837c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "92e31c04-1545-4f55-a0cd-a113b77f7cf6", "maker": "unknown", "distributor": "unknown", "note": "believed to be MSD's, not checked"}
+{"type": "brand", "brand_id": "0b2cd87f-71fb-4eaa-b167-4821c47daf79", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1c78482e-cbb5-431f-b167-0e6b0491387e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "80b51086-27f5-48a2-8327-09d0f70e8bc4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "31f55242-0b58-4121-a918-71b687bc4c87", "maker": "unknown", "distributor": "unknown", "note": "perfume under licence; licensee not named"}
+{"type": "brand", "brand_id": "66bdd18e-3cfa-4edd-909b-fe9bb914be62", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d6541f88-ae62-414d-99da-fb6b7a8f2696", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c125e523-d4fb-4772-8ab7-152f77eb78e6", "maker": "unknown", "distributor": "unknown", "note": "carries the name of Badel 1862 (22c78c38), no page checked"}
+{"type": "brand", "brand_id": "c3472570-1c1e-4917-875e-5e3c3c1ce4f5", "maker": "unknown", "distributor": "unknown", "note": "carries the name of Badel 1862 (22c78c38), no page checked"}
+{"type": "brand", "brand_id": "74270a46-7918-4c86-bbc0-d2ee8948634d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ebb46eb1-c904-44ee-9975-e1e1ff14918f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8e8f470d-a6d5-4974-b88c-e190515706c0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0e5d00b7-385b-4f45-aec9-2025b79647e6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "416c7af1-a601-42c1-9415-bc9448c9f5f3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3b3a13ee-a7f8-4cd3-b890-322e48161cc6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "66e9d773-8abd-40e4-bf16-36a098dabeec", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9331eb14-5af8-4fda-85bd-d104ceab67c7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ad765aec-4cdd-4154-8a30-252616cdacde", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0873a848-9dec-4998-8cee-7d0c6c5f2ddc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8b17dbd8-5242-4677-8be4-f176715426ef", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ee110299-da07-415c-95c3-e9e877cec1a0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d0583672-5cc1-44be-b954-cc56f5b52fff", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "407625ff-4caf-44f8-8a67-ef09a035c883", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5f2cc738-2f53-45d2-b2e6-5cd334766e5f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0ee53f89-a107-4522-b60c-00633d6948aa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "032ec2ad-b22b-463b-8b11-db83e4f3f8e0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "16ffe3fb-8bec-45c3-b846-b0b4469aa66a", "maker": "unknown", "distributor": "unknown", "note": "bros.pl: '© 2023 BROS' (Poznań phone), no legal entity"}
+{"type": "brand", "brand_id": "37f2bd62-fd0c-4464-bee4-19ba9e377437", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "364d4689-5343-4163-9547-59cd8b1c1e25", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "2cef0c4d-49c3-42e4-891b-16e0572595c2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c7e9be3e-068e-4b5e-9512-a9b5fc97cabf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c3e7e683-4380-45c0-aa1c-0402849c4a4e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3fdaaf29-a70e-4532-885f-73234fd39df1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fbc7d07f-b6ae-46aa-b6d8-b1f24d36d888", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "946e6343-4a86-4317-878f-9bbf661495fe", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "16853524-85a2-4d6a-9e8c-a83f4c3b984e", "maker": "unknown", "distributor": "unknown", "note": "windex.com returned almost nothing; believed SC Johnson, not confirmed"}
+{"type": "brand", "brand_id": "53fa2c52-3cc4-47e4-b4dd-28aceeece860", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "957a4b90-de71-4838-86a5-e2971d84424a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "49891013-e26a-47c9-b9fa-c39d91fb286f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1f208f0d-307f-44fd-89c6-99a924889aae", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "82e8dba5-3fc5-4af1-bcea-d0d55536898c", "maker": "unknown", "distributor": "unknown", "note": "vitelite.it names no company in its page text"}
+{"type": "brand", "brand_id": "3c364b16-1c2e-46a4-981e-1291d65ac17c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "14f3a018-47fa-4202-bdc8-fd7a05c91828", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e6c6d4f0-12fe-44b4-826d-af77c112c247", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d2645ae1-c871-4344-a337-8362db3039e2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "eec109e0-2d5a-42f1-a0d3-69847e8f01af", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1f3bf118-602f-4a72-a418-65ba4e9437b0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5641d98c-bbde-49c9-9cc9-e33b2757c8cf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a5fb1c75-cdc3-4856-b385-aece275ef1c6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4c7884f2-ee07-4ee9-8f60-77013d662400", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "bda7e803-913b-450a-8a02-43595d0ac8c6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "bbe64b01-2f94-4b2e-8a31-01ec41b62e6a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "da3c5825-16de-4503-9c18-7aa050bd3aaa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "eaa38bee-8752-4905-8d25-c645de74f9b7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "14463b87-f427-4e9e-915c-52d31f5612c8", "maker": "unknown", "distributor": "unknown", "note": "believed to be Sanofi's (a849b670), not checked"}
+{"type": "brand", "brand_id": "d45c6130-3241-4ed6-823c-be5e97c4b4e4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "45f06bc4-fbe3-4d03-83c9-6ddd78cd448d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7d452858-b7c5-4955-95ca-4223cca78730", "maker": "unknown", "distributor": "unknown", "note": "believed to be Champagne Louis Roederer's, not checked"}
+{"type": "brand", "brand_id": "f2ed702b-f8a9-4ac4-b4a5-3549a09a1f6e", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "d2669d9e-16d4-4394-8388-8eef69d3f97b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fbb40b6f-6c20-4ab1-904e-6254bf5a95b9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "79d2c6ce-8e73-45d7-828a-ac630481096f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "54103f78-e1da-4c6e-a80b-8c3821755fb9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c3452812-7506-4ed1-8a2b-fad3cca04048", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fe29381b-1b2b-4d58-a3d9-0b3520249855", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "d3de5e42-2b49-4921-8ce1-23b22b234e8f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8ab98927-c9f3-4ff5-a779-516cdacdbed5", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a939a50d-166a-4502-9a4b-957f64950abb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "72bf9978-9ec8-4fe1-b697-d9d126e0e687", "maker": "unknown", "distributor": "unknown", "note": "raws carry the pharmacy supplier code 'FREZ.': probably Frezyderm (1f582abe), not checked"}
+{"type": "brand", "brand_id": "b7277ecb-937d-4aff-9fb5-337ea47c63b6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4fe0fd1b-2d25-4a45-b96a-f8803dd0eaae", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ccb1ef09-3f91-4520-aeec-79caa0f7a5ae", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0e952a02-fcff-4331-8178-680c2add620b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a4d630d2-0264-4405-b22b-71e64b30931d", "maker": "unknown", "distributor": "unknown", "note": "believed to be GSK's (83ae4680), not checked"}
+{"type": "brand", "brand_id": "cfd5a751-a8fa-4ccb-9b12-aa9641f93bac", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e498cde5-1895-40c9-ba28-5ca07d309882", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "17ef1dc9-4bb3-4110-8601-3906335169fe", "maker": "unknown", "distributor": "unknown", "note": "raws read 'IBUGAL GALAFARM': probably Galafarm (0e054fd9), no page checked"}
+{"type": "brand", "brand_id": "10ccff5e-978d-478c-97a5-b1504a7decdb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4ebc2f81-28a0-43a2-842f-ff09e07f33d1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "890d5e60-5325-4cc9-8fb3-8043e58c6b37", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "06d29e55-5261-4653-ab5a-96c44ca1ef79", "maker": "unknown", "distributor": "unknown", "note": "inhaleplus.mk refused automated fetches"}
+{"type": "brand", "brand_id": "49f34930-7d70-45a8-9fff-be5c7993f17e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f9e0da30-b8a9-4741-abc6-5b071b7fa5b2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "337c80fd-f852-4a8a-9a6d-9bc7e78c3c38", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "377ff3b2-1c3a-4891-b0da-8bcb53c6842a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "db86e364-d45b-4a30-b8da-8fe58454292e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5c40bff2-ce92-4e66-8af6-ce6bc167d04b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c49269bf-e744-41a1-a316-490067ebb489", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3c07ded9-2a94-477d-a4ac-d64f1097575d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8950937b-7af3-4543-b741-209872bb7d88", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "19d9c86a-4989-4d9c-926f-21eb399dea99", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b8908c10-6280-405d-9b3a-4794522cdc62", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c9109cd6-f2b2-48da-8c16-5c20dce33f69", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0e44cef6-eb41-4155-b699-5826eb5e7066", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "059438d0-02d3-4ba7-8836-995246cfda2d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e91e8519-153b-4604-8cec-e8fda7c23a24", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c5b7eba2-cf99-4ee0-aa33-2e5716f180ac", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "11b83ade-b875-46b8-8023-b17fdbed02c4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b5f824e6-b51e-41b3-a158-3e0e0cfff0b3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f6e3111f-1fb9-407a-b562-eec4b395ae7a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "92c859d7-8dc1-4369-9017-491cc1216ded", "maker": "unknown", "distributor": "unknown", "note": "kikkaboo.com: '©2026 kikkaboo.com', no legal entity"}
+{"type": "brand", "brand_id": "79a2eca4-e69f-4351-b49a-7167072b4928", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1e036ddc-ce0e-4416-853b-c62a03459f6d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9f3a0c2d-4daa-444d-b742-921c1666846c", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "8d989908-634b-42af-be9b-f79f02efeebd", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "675f629b-a629-45f1-b036-595156a4628c", "maker": "unknown", "distributor": "unknown", "note": "believed to be Rémy Cointreau's (b33d2b3c), not checked"}
+{"type": "brand", "brand_id": "a0a70eb2-c968-4926-8cb2-099c667cb2c4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "308be21e-92ac-497d-8d54-b0790474b01d", "maker": "unknown", "distributor": "unknown", "note": "believed to be Merck KGaA's, not checked"}
+{"type": "brand", "brand_id": "32a9cab0-2dc2-4a46-804e-30bf2a05c479", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7491310e-2275-4b9b-85f9-24c5c2251f46", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b54cfe95-f448-479f-ae04-47858be50368", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b6c77896-3795-4e61-9ffe-f5623419c6b7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a39c83bd-7600-45bf-980c-1178fcca8a51", "maker": "unknown", "distributor": "unknown", "note": "believed to be Bayer's (3fcf8be6), not checked"}
+{"type": "brand", "brand_id": "2aa5f97e-17d2-482f-8654-5f33dd37ead2", "maker": "unknown", "distributor": "unknown", "note": "the website field is olympia-oliveoil.com ('© olympia-oliveoil.com'), no legal entity"}
+{"type": "brand", "brand_id": "b4af2044-5e43-4e46-9190-6b58987167a3", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "82582af9-ee91-4797-b5fd-11f7d416ffcd", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b4d40e99-e1f6-49da-9a07-c8112e2a87bc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2f18c978-df79-42e2-8831-25d21e81702d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7cd13869-64eb-4988-9e89-acfde4ee0c7d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3f8c76be-87ac-4285-b01d-aa76352c95f3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6eaf65b7-1ce3-4b85-8053-6bb8967b8586", "maker": "unknown", "distributor": "unknown", "note": "landessa.mk names no company"}
+{"type": "brand", "brand_id": "ba327ef6-2d3d-4c8c-aea2-c926bdf82ebd", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "582c8d21-bf94-4e2e-a041-935839478dbe", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "705161ef-3864-4f53-aa4a-dc75519e2931", "maker": "unknown", "distributor": "unknown", "note": "believed to be Sandoz's (db4ad69b), not checked"}
+{"type": "brand", "brand_id": "07e2de11-0f66-47b2-9806-077c7d1fd81c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a5836f51-db14-440d-9c85-4f8c38125b16", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fdf08381-b811-4a29-b3e4-46005116337b", "maker": "unknown", "distributor": "unknown", "note": "raws read 'МЕЈБЕЛИН ТЕЧНА ПУДРА': Maybelline's Lifter line, not a brand of its own"}
+{"type": "brand", "brand_id": "a8dad65a-ee35-4068-980b-27e888f83ba3", "maker": "unknown", "distributor": "unknown", "note": "room fresheners at Montenegro; nothing found"}
+{"type": "brand", "brand_id": "39e1e0ca-4a37-41be-814b-b200f169dfd9", "maker": "unknown", "distributor": "unknown", "note": "longchips.eu: '© longchips.com', no legal entity"}
+{"type": "brand", "brand_id": "5f531f52-4614-4a56-9d02-6990081d8d9e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8fb83913-05eb-4810-967c-71e64097295d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0b9525e1-460f-41df-b876-7dcdaea3ca7b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "67d9d780-82bd-46f4-91d4-fcdd7a870f63", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8369895c-56bf-4a1e-83be-b43387ebcbe6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6c14f570-ca98-4b3f-84ff-b9b4bd303a81", "maker": "unknown", "distributor": "unknown", "note": "wrong website field: benross.com's Bauer page, not the croissant maker"}
+{"type": "brand", "brand_id": "d96bbe41-e8a6-4925-a4da-d267cdd2f536", "maker": "unknown", "distributor": "unknown", "note": "raws carry the pharmacy supplier code 'GER.' (an importer or wholesaler, not necessarily the maker)"}
+{"type": "brand", "brand_id": "0e96cf45-aa95-4a68-9c98-4c971e2b6d75", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d51a01ff-b1e5-45a3-ab64-9cdaa4bf3dd1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f85a9516-cf32-4452-8424-e16dbbec5080", "maker": "unknown", "distributor": "unknown", "note": "majkino.mk refused automated fetches"}
+{"type": "brand", "brand_id": "aa8844a2-6067-4b69-ad59-ac70f6866ed3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "72cbb79b-5d45-4020-a0d4-132a1a3e365c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "59de5e2f-1001-4192-a23f-783112a33441", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b56b89ae-c820-4ac0-b397-be88079d7687", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e45b900c-faab-439d-a9eb-332f33f8dae1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "eef5e49c-f5f6-4137-9eab-31349f6d1291", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "724510e2-f58f-45e6-b0ab-d3de17364eca", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "36445577-d841-4eff-8fce-b43c29704faf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "eb9aafa3-a427-4544-8e81-0a3478ab4d32", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8ebdf1aa-f9ae-4594-8c89-e1f6747c14a9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ccb97486-5d6d-4dbb-beb3-5f34a6291708", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f64b70d3-37f0-405a-a7cf-3ac548a00d0d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "42a2a333-d81d-4133-b823-6b81b7ca3e13", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0d937f31-a850-4284-9b98-e38478d10ce9", "maker": "unknown", "distributor": "unknown", "note": "believed to be Nemiroff (Ukraine), not checked"}
+{"type": "brand", "brand_id": "a76f40a0-60b3-4426-9e7a-068b8e458350", "maker": "unknown", "distributor": "unknown", "note": "wrong website field: stabilo.com (pens), but the listings are denture boxes"}
+{"type": "brand", "brand_id": "9fa05ece-4771-4bb1-8cbe-d670bbf6645a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "910cf021-ad4c-474e-b62a-ee34b1c643c2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "41a9d9d1-cfed-4b67-8142-b8aacbab5983", "maker": "unknown", "distributor": "unknown", "note": "believed to be Novo Nordisk's, not checked"}
+{"type": "brand", "brand_id": "b07e1eb7-8275-4669-bde7-9432fdc30ffa", "maker": "unknown", "distributor": "unknown", "note": "believed to be Sanofi's (a849b670), not checked"}
+{"type": "brand", "brand_id": "20e7d9fe-6c23-4202-a759-c4311eac8246", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "659e80ba-0bc3-48b2-9bc3-929d598be686", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "dc44ec64-48e7-4bb6-9aab-cb2be5f9d770", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "96bad581-7d43-4e8e-966e-efa006e55dca", "maker": "unknown", "distributor": "unknown", "note": "believed to be Oliva Cigar Co.'s, not checked"}
+{"type": "brand", "brand_id": "8b4d58f9-8717-482d-b33b-09ecffcdb052", "maker": "unknown", "distributor": "unknown", "note": "believed to be Novo Nordisk's, not checked"}
+{"type": "brand", "brand_id": "55749c49-2141-40f9-b79d-c87e21e7fa91", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3a6fb59b-c600-41ab-ab42-7f5d632ba949", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "00945098-f05f-4e62-8859-0d45445adfed", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6ab178dd-68b6-450b-b503-aa2241a71a72", "maker": "unknown", "distributor": "unknown", "note": "believed to be Krka's, not checked"}
+{"type": "brand", "brand_id": "e00d96b6-521d-499c-b8ba-0cfd5961c239", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f43572be-c997-4b60-994e-52099f55c872", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a76631ad-1e05-4d5a-b55c-1c682263ab83", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9cc4e2f5-fd33-4bd5-935b-4ec67d089e47", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f5790718-294a-417a-b177-494fdab220a6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "01c346ae-787b-4001-b80f-f0b55f34ea48", "maker": "unknown", "distributor": "unknown", "note": "passias.gr names no company in its page text"}
+{"type": "brand", "brand_id": "4c4a7d23-2c40-4a28-8cb1-2e50a139ff09", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "682e9496-67cc-43d2-b8ae-b426add78cbe", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1b613a93-2935-479e-a7d2-6c0add257111", "maker": "unknown", "distributor": "unknown", "note": "believed to be Maison Ferrand's, not checked"}
+{"type": "brand", "brand_id": "2b7bafd3-b9ef-4b0d-a0f5-4a522b98eb8b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "97f4b3dd-4b15-4465-8ce6-f5627cd769fa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4f5a9b55-125f-4395-b778-4edd1fb6f852", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4abd17d1-44bc-4f34-ab95-bbc02fad0a8b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "dd96d451-827a-4ce8-a0e0-61c82ee0e31d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "dd0ddc74-e4d1-4f25-8f35-c8459f359423", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6eda7ff3-5527-42fd-885e-c034d44caaac", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "03fb6512-87ed-404d-82bb-e434115b0549", "maker": "unknown", "distributor": "unknown", "note": "roundlab.com refused automated fetches"}
+{"type": "brand", "brand_id": "2840a4ec-8a13-47b3-920c-41fc7d2c82f2", "maker": "unknown", "distributor": "unknown", "note": "believed to be Gedeon Richter's, not checked"}
+{"type": "brand", "brand_id": "4da8abf9-7225-47ef-8246-b88d41712d18", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6a0f4a1b-1f39-482b-a798-31601d6f0c16", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fd37d66d-edf7-497c-96a0-f108f8d86266", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6202fce7-0825-434d-abba-f2f1c06933b6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "77f36e36-f38f-4330-b084-ab2c9119c3b8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0368c5b6-0b72-4332-be9a-f218543c4fdd", "maker": "unknown", "distributor": "unknown", "note": "believed to be Novo Nordisk's, not checked"}
+{"type": "brand", "brand_id": "14b95082-3446-4668-acd8-516c28ac1cee", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "790716dd-228a-401d-8ec9-81211c938bec", "maker": "unknown", "distributor": "unknown", "note": "distilled water at Vero; nothing found"}
+{"type": "brand", "brand_id": "de0ac179-3029-4f88-b55e-05c38b1bb89b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "63b47e35-4c74-4f73-8705-7b5073f1fe4e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cf954fe9-eaa9-4713-9127-bd487a0f1c5d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
