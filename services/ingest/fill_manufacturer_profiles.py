@@ -30,6 +30,7 @@ import time
 import httpx
 
 import db
+import image_store
 from backfill_brand_images_from_website import MIN_DIMENSION, MIN_SECONDARY_DIMENSION, find_website_logo
 from generate_brand_descriptions import (
     PAGE_TEXT_CHARS,
@@ -121,6 +122,7 @@ def step_logo(conn, client: httpx.Client, limit: int | None, dry_run: bool) -> N
         except Exception as e:  # noqa: BLE001
             print(f"  [{i}/{len(targets)}] {name!r} ERROR: {e}", flush=True)
             logo = None
+        logo = image_store.store_logo("manufacturers", mid, "logo", logo) if logo else None
         if logo:
             with conn.cursor() as cur:
                 cur.execute("update manufacturers set logo_url = %s where id = %s and logo_url is null", (logo, mid))

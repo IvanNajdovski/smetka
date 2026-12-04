@@ -28,6 +28,7 @@ import httpx
 from PIL import Image
 
 import db
+import image_store
 
 SUGGESTION_DIR = Path(__file__).resolve().parents[2] / "data" / "uploads" / "suggestions"
 MIN_SIDE = {"logo": 64, "image": 200}
@@ -69,6 +70,7 @@ def queue_brand_image(conn, brand_id: str, kind: str, data: bytes, source_url: s
         SUGGESTION_DIR.mkdir(parents=True, exist_ok=True)
         name = f"brand-{uuid.uuid4()}.{ext}"
         (SUGGESTION_DIR / name).write_bytes(data)
+        image_store.stage_review(name, data)
         cur.execute(
             "insert into brand_image_suggestions (brand_id, kind, file_name, source_url, note) values (%s, %s, %s, %s, %s)",
             (brand_id, kind, name, source_url, (note or None) and note[:255]),
