@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–22.
+brand-level detail. Covers batches 01–23.
 
 ## New companies declared in more than one batch
 
@@ -20,8 +20,11 @@ and point every `new:<key>` at it.
 | Albus | 04, 10 |
 | Sazerac | 08, 11 |
 | Medis (MK, distributor) | 13, 15, 16 |
-| JGL (Jadran Galenski Laboratorij) | 14, 20, 21 |
-| STADA | 15, 16 |
+| JGL (Jadran Galenski Laboratorij) | 14, 20, 21, 23 |
+| STADA | 15, 16, 23 |
+| Engelhard Arzneimittel | 16, 23 |
+| Alcon | 21, 23 |
+| URSAPHARM | 21, 23 |
 | Dietpharm | 15, 18, 22 |
 | Pharmas | 16, 22 |
 | Labo International | 19, 20 |
@@ -69,7 +72,7 @@ and point every `new:<key>` at it.
 `brands.jsonl` has a `store_brand` field. These brands aren't flagged, but
 their listings point to one chain.
 
-**Only at DIM and Žur Market, with identical texts (47 brands).** If the two
+**Only at DIM and Žur Market, with identical texts (74 brands).** If the two
 chains are one group, these are probably its labels:
 
 | Batch | Brands |
@@ -80,10 +83,12 @@ chains are one group, these are probably its labels:
 | 20 | Ranch, Teh, Tremnik, Zorex, Grandmes, Kare Komerc, Lexus, Kalin, Minicco, All Natural, Sviso, Vinarija Ilievski |
 | 21 | Chocopak, Dan Milk, Sante Juice, Slovin, Cattos, Jokade, La Pasta, Nice Ice, Feldi, Bellena |
 | 22 | Wolpertinger, Elbebek, Capicua, Klasi, Rina, Snegulka, Tener, Yezhiki, Eco Zona, Zolotoi, Kaiserwin, Manela, Otto von Schrøder, Tandoor, Arni, Bio Zen |
+| 23 | Go Choco, Dimsa, Kityus, Luxory, Moe Maslinče, Mr Fisherman, Naš Leb, Okop, Power, Rito, Al-Go, Arrivo, Aspor, Bella Serrata, Viva Fruity, VRG, Giana, Gofit, Deli, Dresdner, Dua Drink, Marques Del Turia, Milky, Neveks, Olivelo, Padex, Parodont Activ |
 
 Some of these are real third-party brands, so check before flagging:
 
 - Papillon was matched to Papillon Global AS.
+- Deli (23) was matched to Deli Group, China.
 - Wolpertinger, Kaiserwin and Otto von Schrøder may be imported beers.
 
 **Mostly at one other chain:**
@@ -110,6 +115,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 23 | Efekt, Perfect, Quik, San Slim, Squid, Filo, Farma, Eukaliptus (a flavour) |
 
 ## Website fields that look wrong
 
@@ -118,6 +124,12 @@ note on each brand says what's mixed.
   "Alberto Taccini" perfumes.
 - **Atomic (20):** an Instagram page.
 - **Citrogala (15):** galafarm.rs. See Galafarm above.
+- **Cohiba (23):** cohiba.com is General Cigar's US Cohiba. The Cohiba sold
+  in MK is the Cuban one (Habanos).
+- **Mounter (23):** mounter.eu sells glues and sealants (Proxy Ukraina), but
+  the listings are mustards. It is set as the maker but flagged.
+- **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
+  in this batch.
 
 ## Strong leads left as unknown
 
@@ -126,11 +138,12 @@ decision lines say `unknown`. A quick check would settle each one.
 
 | Owner | Brands |
 |---|---|
-| Habanos | Romeo y Julieta, Montecristo, Guantanamera (22) |
+| Habanos | Romeo y Julieta, Montecristo, Guantanamera (22), Cohiba (23) |
 | Imperial Brands | Golden Virginia (16), VegaFina (21) |
 | HBI International | RAW (19), Juicy Jay's (20) |
 | Abbott | Prosure (22), Brufen (21) |
 | Sandoz | Ketonal (15), ACC (22), Exoderil (16) |
+| Boehringer / Opella vs STADA | Buscopan (23): set to STADA from buscopan.hr, which may be a regional licence |
 | Krka | Duovit, Flebaven (16) |
 | Vitabiotics | Pregnacare (15), Immunace (16). Vitabiotics is now new in batch 22 (Perfectil), and perfectil.rs names Pregnacare as its own. |
 | Teekanne | Milford (14) |
@@ -140,3 +153,10 @@ decision lines say `unknown`. A quick check would settle each one.
 | Hijos de Rivera | Estrella Galicia (21) |
 | Kao | Bioré (22) |
 | Hisense | Gorenje (22) |
+| Dr. August Wolff | Vagisan (23): raw texts say "Dr.Wolff" |
+| Roshen | Konafeto (23): one raw text says "Рошен" |
+| Danone (Nutricia) | Nutridrink (23): raw texts say "Nutricia" |
+| NOW Foods | Berry Dophilus (23), plus the TRIMEKS split (17) |
+| Kenvue | Nicorette (23) |
+| Opella (Sanofi) | Dulcolax (23) |
+| Schülke & Mayr | Octenisept (23) |

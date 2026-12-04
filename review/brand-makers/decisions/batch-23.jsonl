@@ -1,0 +1,220 @@
+{"type": "new_company", "key": "jgl", "name": "Јадран Галенски Лабораториј", "name_en": "Jadran Galenski Laboratorij (JGL)", "country": "Croatia", "kind": "manufacturer", "evidence_url": "https://www.jgl.hr/proizvodi/lactogyn", "website": "https://www.jgl.hr"}
+{"type": "new_company", "key": "lenus-pharma", "name": "Ленус Фарма", "name_en": "Lenus Pharma", "country": "Austria", "kind": "manufacturer", "evidence_url": "https://profertil.eu/", "website": "https://profertil.eu/"}
+{"type": "new_company", "key": "alex-sweets", "name": "Алекс Свитс", "name_en": "alex sweets", "country": "Germany", "kind": "brand_owner", "evidence_url": "https://sweet-flash.com/", "website": "https://sweet-flash.com/"}
+{"type": "new_company", "key": "scarlino", "name": "Скарлино", "name_en": "Scarlino", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.scarlino.it/", "website": "https://www.scarlino.it/"}
+{"type": "new_company", "key": "engelhard", "name": "Енгелхард", "name_en": "Engelhard Arzneimittel", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.tyrosur.de/", "website": "https://www.engelhard.de"}
+{"type": "new_company", "key": "asalus", "name": "Асалус", "name_en": "Asalus", "country": "Slovenia", "kind": "manufacturer", "evidence_url": "https://www.acidosalus.si/", "website": "https://www.acidosalus.si/"}
+{"type": "new_company", "key": "eichbaum", "name": "Ајхбаум", "name_en": "Privatbrauerei Eichbaum", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.eichbaum.de", "website": "https://www.eichbaum.de"}
+{"type": "new_company", "key": "britvic", "name": "Бритвик", "name_en": "Britvic", "country": "United Kingdom", "kind": "manufacturer", "evidence_url": "https://www.britvic.com", "website": "https://www.britvic.com"}
+{"type": "new_company", "key": "stada", "name": "Штада", "name_en": "STADA", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.magnetrans.de/", "website": "https://www.stada.com"}
+{"type": "new_company", "key": "deli-group", "name": "Дели Груп", "name_en": "Deli Group", "country": "China", "kind": "manufacturer", "evidence_url": "https://www.deliworld.com/", "website": "https://www.deliworld.com/"}
+{"type": "new_company", "key": "green-life", "name": "Грин Лајф", "name_en": "Green Life", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://dermolivo.com/", "website": "https://dermolivo.com/"}
+{"type": "new_company", "key": "uriach", "name": "Уријах", "name_en": "Uriach Consumer Healthcare", "country": "Spain", "kind": "manufacturer", "evidence_url": "https://www.colpofix.com/", "website": "https://www.colpofix.com/"}
+{"type": "new_company", "key": "proxy-ukraina", "name": "Прокси Украина", "name_en": "Proxy Ukraina", "country": "Ukraine", "kind": "manufacturer", "evidence_url": "https://mounter.eu/en/", "website": "https://mounter.eu/"}
+{"type": "new_company", "key": "mestemacher", "name": "Местемахер", "name_en": "Mestemacher", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.mestemacher.de/", "website": "https://www.mestemacher.de/"}
+{"type": "new_company", "key": "nutrend", "name": "Нутренд", "name_en": "Nutrend D.S.", "country": "Czech Republic", "kind": "manufacturer", "evidence_url": "https://www.nutrend.eu/", "website": "https://www.nutrend.eu/"}
+{"type": "new_company", "key": "alcon", "name": "Алкон", "name_en": "Alcon", "country": "Switzerland", "kind": "manufacturer", "evidence_url": "https://www.optifree.gr/", "website": "https://www.alcon.com"}
+{"type": "new_company", "key": "procare-health", "name": "Прокер Хелт", "name_en": "Procare Health", "country": "Spain", "kind": "manufacturer", "evidence_url": "https://papilocare.com/", "website": "https://papilocare.com/"}
+{"type": "new_company", "key": "ursapharm", "name": "Урзафарм", "name_en": "URSAPHARM", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://posiforlid.de/", "website": "https://www.ursapharm.de"}
+{"type": "brand", "brand_id": "0063e553-b2f5-46e8-b9a6-2f2b98dec093", "maker": "d1f9fb05-fb32-48ec-9712-b13e60774f2e", "maker_evidence_url": "https://www.tosama.si/", "distributor": "unknown", "note": "raws carry Tosama's code 'TOS.', like Virfix (batch 19)"}
+{"type": "brand", "brand_id": "f8cc1455-b9a6-4436-8c86-5c630596b977", "maker": "new:jgl", "maker_evidence_url": "https://www.jgl.hr/proizvodi/lactogyn", "distributor": "unknown", "note": "'© Jadran-galenski laboratorij d.d.'. JGL repeat: create once"}
+{"type": "brand", "brand_id": "e54dc14a-0bf2-4a55-9642-b8d51738ec75", "maker": "new:lenus-pharma", "maker_evidence_url": "https://profertil.eu/", "distributor": "unknown", "note": "'© 2026 LENUS Pharma GesmbH'"}
+{"type": "brand", "brand_id": "636eb349-fbb5-4074-9e7f-bff396d29a32", "maker": "new:alex-sweets", "maker_evidence_url": "https://sweet-flash.com/", "distributor": "unknown", "note": "'SWEET FLASH ist eine Marke der alex sweets GmbH', Aachen"}
+{"type": "brand", "brand_id": "427cd561-2f5a-4d12-b4c5-6ead0884d174", "maker": "new:scarlino", "maker_evidence_url": "https://www.scarlino.it/", "distributor": "unknown", "note": "'Scarlino SRL'"}
+{"type": "brand", "brand_id": "a7bc8d07-4402-46fa-b23b-d30727ff6ad7", "maker": "new:engelhard", "maker_evidence_url": "https://www.tyrosur.de/", "distributor": "unknown", "note": "'Engelhard Arzneimittel GmbH & Co. KG'. Engelhard is new in batch 16 too: create once"}
+{"type": "brand", "brand_id": "2f429080-6686-42aa-8616-0bf0ea73a3c4", "maker": "new:asalus", "maker_evidence_url": "https://www.acidosalus.si/", "distributor": "unknown", "note": "'Asalus d.o.o., Brežice'"}
+{"type": "brand", "brand_id": "1aee3281-3fd1-4be3-b7f3-1f77b75942ed", "maker": "new:eichbaum", "maker_evidence_url": "https://www.eichbaum.de", "distributor": "unknown", "note": "the site says the brewery is in self-administered insolvency"}
+{"type": "brand", "brand_id": "2856d0bc-f965-4f71-b733-2121f420b4cd", "maker": "new:britvic", "maker_evidence_url": "https://www.britvic.com", "distributor": "unknown", "note": "'Britvic Limited'; Britvic is believed to be Carlsberg's (0f33220d) since 2025, not checked"}
+{"type": "brand", "brand_id": "806b1e29-e994-4a22-8186-6d053998cce3", "maker": "new:stada", "maker_evidence_url": "https://www.buscopan.hr/", "distributor": "unknown", "note": "buscopan.hr names STADA d.o.o. (Croatia). Buscopan was Boehringer Ingelheim's (46510a8e), later Opella/Sanofi's; STADA may hold it only regionally. STADA repeat: create once"}
+{"type": "brand", "brand_id": "706f07f3-4c4d-4af1-9805-00aec590db11", "maker": "new:stada", "maker_evidence_url": "https://www.magnetrans.de/", "distributor": "unknown", "note": "'STADA Consumer Health Deutschland GmbH'"}
+{"type": "brand", "brand_id": "c80a445e-6226-49a4-ba81-2515bafa73f7", "maker": "new:deli-group", "maker_evidence_url": "https://www.deliworld.com/", "distributor": "unknown", "note": "'Deli Group Co., Ltd. China'; listed only at DIM and Žur Market"}
+{"type": "brand", "brand_id": "412c1ca6-0b98-4bbe-be37-2b17174970a5", "maker": "new:green-life", "maker_evidence_url": "https://dermolivo.com/", "distributor": "unknown", "note": "'Dermolivo® Green Life S.r.l.'"}
+{"type": "brand", "brand_id": "53200bac-f70a-42d9-8af0-2c36eb5f9f3b", "maker": "new:uriach", "maker_evidence_url": "https://www.colpofix.com/", "distributor": "unknown", "note": "'colpofix.com is a website of Uriach'"}
+{"type": "brand", "brand_id": "df31a2a8-acdf-4171-b97c-3631227834b2", "maker": "new:proxy-ukraina", "maker_evidence_url": "https://mounter.eu/en/", "distributor": "unknown", "note": "mounter.eu sells glues and sealants ('„Proxy Ukraina” Ltd.'), but the listings are mustards: probably a different Mounter; check"}
+{"type": "brand", "brand_id": "0e431c9c-acf0-44ac-8e46-367eaceb29e0", "maker": "new:mestemacher", "maker_evidence_url": "https://www.mestemacher.de/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "8de4508a-11b1-41a9-bb59-1529db296bf2", "maker": "new:nutrend", "maker_evidence_url": "https://www.nutrend.eu/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "45e47b13-39cc-46c5-bf55-ce356a19359d", "maker": "new:alcon", "maker_evidence_url": "https://www.optifree.gr/", "distributor": "unknown", "note": "Alcon is new in batch 21 too: create once"}
+{"type": "brand", "brand_id": "b0845b62-2a36-4c1a-9054-d549450a1803", "maker": "new:procare-health", "maker_evidence_url": "https://papilocare.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "e8fb9dc1-4222-4f07-84cd-acec3065b51d", "maker": "new:ursapharm", "maker_evidence_url": "https://posiforlid.de/", "distributor": "unknown", "note": "'URSAPHARM Arzneimittel GmbH'. URSAPHARM is new in batch 21 too: create once"}
+{"type": "brand", "brand_id": "a66ff32b-ee46-4424-a6da-85390a7974ea", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "35f1d723-1b02-4098-878b-d015562d8173", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "23f6b157-d2b8-4668-a159-5f6b18d91dda", "maker": "unknown", "distributor": "unknown", "note": "believed to be La Martiniquaise's, not checked"}
+{"type": "brand", "brand_id": "96023233-5927-4a2f-b4d0-40f7b7d2c8c6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e3022405-3091-4077-850f-0d0fa809906a", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "6c19572d-fd51-4c9a-8a4b-f8d620d605a4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a2b2f2cf-4a18-410a-8eee-97385e1510d5", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7e2a18b3-82a1-4101-b1a5-e2396c033203", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "b6fa2940-104d-487f-9def-309c25f97c78", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1abde859-4e62-409f-851e-1ab64bb4e189", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ef0b90f2-c476-4834-adff-68ca5794ea15", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6df5ef9f-1ed6-4dad-a899-a25763207e50", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "11c79cd7-9e76-4291-9d0c-b454856bdc45", "maker": "unknown", "distributor": "unknown", "note": "dulcolax.com returned almost nothing; believed to be Opella's (Sanofi), not confirmed"}
+{"type": "brand", "brand_id": "336c2de0-50e4-493d-8e13-2743a5d3a1cf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f5a03362-208f-4011-b3fb-78d992c6232e", "maker": "unknown", "distributor": "unknown", "note": "'eucalyptus' is a flavour, not a brand"}
+{"type": "brand", "brand_id": "da5272a4-6a1a-4141-a37f-5228e1c7617d", "maker": "unknown", "distributor": "unknown", "note": "egg dye plus a perfume set: not one brand"}
+{"type": "brand", "brand_id": "8c3c0f06-91a9-42ca-bfa4-0e75f08ec9a3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1da9b35a-ebe0-47a6-918e-e7cba2473cf4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7eb8dba5-3af9-4700-a5ce-93ed7483857d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6524b892-96df-4622-b5ec-779b55420747", "maker": "unknown", "distributor": "unknown", "note": "zonin1821.com names no company in its page text; believed to be Zonin1821 S.p.A., not confirmed"}
+{"type": "brand", "brand_id": "0eebde03-d7d1-4285-89b2-4645779eb5fc", "maker": "unknown", "distributor": "unknown", "note": "raws start 'BH'; nothing names a maker"}
+{"type": "brand", "brand_id": "5875fb3a-d592-4bdc-9e7d-564c940d3c51", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5600a349-8b58-4200-9f3b-d29c5a1feaf9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "07458a0a-4f3b-45da-aea1-82c12946e9b9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c5f5fee4-41d2-45a2-9e85-a5c5f60af77a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c1cce846-72d3-4fac-9775-0dae3420f773", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5a44c534-71c1-485e-8bd7-dd6b4cdf23b6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9265ed83-033f-4c5c-9cac-69d3dcee8a8d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2f9997e5-a717-438b-9a98-b1bbb0e30aa8", "maker": "unknown", "distributor": "unknown", "note": "the name is the company: Käserei Champignon Hofmeister (Germany); no page checked"}
+{"type": "brand", "brand_id": "63599ac4-4cc1-4bdb-88b0-5f79175c4fbb", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "5a0b7c01-6b0a-42b3-baa4-cb318670bebf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "058d2fef-8ef5-41d4-b9d7-d2e706d16cfc", "maker": "unknown", "distributor": "unknown", "note": "one raw reads 'РОШЕН КОНАФЕТО': probably Roshen's (ca88e48f); no page checked"}
+{"type": "brand", "brand_id": "306ca317-0417-4f8f-8cc4-90ff6aeba795", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e950675c-8616-4e34-b564-99d0aecd88b3", "maker": "unknown", "distributor": "unknown", "note": "cohiba.com is General Cigar's US Cohiba ('Forged Cigar Co.'); the Cohiba sold in MK is the Cuban one (Habanos S.A.): the website field is probably wrong"}
+{"type": "brand", "brand_id": "01e4f48c-6e74-4de7-b749-9fbcbd00eeda", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e7bbbaae-0117-4c94-94e2-41a3494cec58", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9efd9615-7cd9-4b61-b18f-aeabd1151c41", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ff395bd2-7835-4a90-8c18-5993eb3ad257", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "610424d0-bf22-4c6e-8ab3-5b2749f03119", "maker": "unknown", "distributor": "unknown", "note": "lollipops plus supplements, both pharmacy lines: maybe one brand"}
+{"type": "brand", "brand_id": "499b1ced-f7b3-4c67-b6fd-a56ebb693f1f", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "8935cf51-a3e4-41c8-ab03-2c245e1fd08c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f38a287d-e677-4bdb-a6b0-6528007a4890", "maker": "unknown", "distributor": "unknown", "note": "see Master (batch 14), which mixes ice cream and dried fruit"}
+{"type": "brand", "brand_id": "742b361b-3bc8-438e-90d8-925b84caf29b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2ffad738-7ce9-4290-bdbf-135f06f24c27", "maker": "unknown", "distributor": "unknown", "note": "manentail.com refused automated fetches"}
+{"type": "brand", "brand_id": "347bbb2c-a246-4f8f-b6e6-03a371053ab2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "672f4bd3-0c89-49ad-a745-40acda38a27f", "maker": "unknown", "distributor": "unknown", "note": "miraval.com: '© 2026 Miraval', no legal entity"}
+{"type": "brand", "brand_id": "ce9647a1-ac1d-475b-97d5-66dc444065fd", "maker": "unknown", "distributor": "unknown", "note": "the website field is Vajomag's (an MK importer), which returned nothing; Vajomag (this batch) is also a brand here"}
+{"type": "brand", "brand_id": "304b5e7d-a4be-4ded-a716-7c359666ee52", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "ffcd7661-e9e2-4293-b8a0-ba4d86ad8e50", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "70bc01d3-b4a6-4c55-bd80-0057ff64c427", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4f4f31cf-fd08-4b99-8e1a-d061856740ce", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7351131d-8c06-4b1c-92c4-d1404c268888", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "76a5be46-1354-4bcb-827a-598691ccc224", "maker": "unknown", "distributor": "unknown", "note": "believed to be Kenvue's (bd624693), not checked"}
+{"type": "brand", "brand_id": "4a609099-d8e2-467f-b848-901fbc5e93b3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7289e668-1034-4601-82d7-a52a5316a486", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f31bb041-3b83-4094-b861-f583a8120b1d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9da1b879-40b4-4066-9b13-a381161ad373", "maker": "unknown", "distributor": "unknown", "note": "raws read 'NUTRICIA NUTRIDRINK': Nutricia, which is Danone's (c37c5978); no page checked"}
+{"type": "brand", "brand_id": "18a6f02d-a1fe-40c1-91d6-5335128c30f2", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "b0ffef4c-d54a-4018-b61b-274b73ff50d5", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2c66ad71-8e6a-471a-8480-7187c8079276", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f29115c6-4c4c-45c9-8c73-140e85339c4d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e47228ec-faf2-4909-b63b-ca773a1f5c3c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b4d9c9f2-abb3-4ec3-be2b-5897a6a949b9", "maker": "unknown", "distributor": "unknown", "note": "mascara plus a perfume: not one brand"}
+{"type": "brand", "brand_id": "63513cc2-6312-4c6b-801a-c1ab5488e569", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "d55005f0-f29f-438e-9413-446c7976a4ab", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3e80438a-52ea-4e60-9671-4a0b7a54e107", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "088a238e-2ec8-4062-a6a2-4b62c0c7dc58", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "83776805-ba7c-4b0d-9b11-c06cbd42206b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "855ba7db-2efa-4ef9-8825-5859632f3999", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "aa902b9c-5039-4854-a811-e04991fdf6e7", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "a5eed2be-65b7-4951-b287-8b3940f8f8e9", "maker": "unknown", "distributor": "unknown", "note": "juices plus cigarettes: not one brand"}
+{"type": "brand", "brand_id": "84510a92-25a3-44b8-a3b3-55e51a78c642", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d274120b-dd2f-484c-8dc2-761ed868d008", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fe2988a5-3428-417e-9539-41bbbb6e34df", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "59d89a8d-a6e7-4083-82fe-7c46a9025799", "maker": "unknown", "distributor": "unknown", "note": "anchovy sauce plus candy: not one brand"}
+{"type": "brand", "brand_id": "1ba60b8a-2438-4e4d-be7a-160a3adf22de", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c56af1ea-0f3e-4ecd-8712-31d5d3291f28", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "bf93067f-e5e7-4095-b7b1-42690a41ba03", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a4e2b919-f63f-42f8-81a0-f0fe1b54b2f4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b9eb3e69-93aa-4bda-bff6-2c2fcc704e6d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "35fb1344-e76b-4532-963d-ce9f53baa4ae", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7c8bc881-8fd7-47b4-8a9f-b6098e4ae833", "maker": "unknown", "distributor": "unknown", "note": "sausages at Vero and chicken at dm: probably two brands"}
+{"type": "brand", "brand_id": "8ae42589-355f-40a7-9c5f-31215f8a4ccb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "13e912e1-b3a1-409d-b1e3-a58c2846c954", "maker": "unknown", "distributor": "unknown", "note": "pies plus a basket: not one brand"}
+{"type": "brand", "brand_id": "36fc897b-9ac4-453d-a9a8-735ee3f6666a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b60096a3-94d7-48de-8669-c6c97bb5e9d6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "06afa73c-1497-40ab-bb67-1e5a109a6f6c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4818da46-ae48-45a4-aeb1-b549d8249fb7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a96cdd3f-213b-4869-9683-4cd8526095c3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ef700b50-c33e-4934-8bf4-e55b36a1c6ca", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c0aca1dd-2740-4a48-856e-d373a5bf1f4f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b248160f-6c72-4119-b869-06f961f9a600", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "30ec7a65-e976-43d3-b95d-63d414ce8725", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8a4d44a1-ab13-4ec3-b23d-f8a8175f3d4d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c34ea838-b5af-435c-a331-68c27d3ceda6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "beebe985-bdfa-4a4e-ac51-eab54b1b419b", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "95d92440-e27a-4e95-b25f-28384acab0f3", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "e2a1df60-447e-4e79-974f-6add3d0d29bb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "94a88573-ef50-43f0-849c-32e685f2e126", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8f1464d2-9158-4d93-acac-2e67182b3662", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d86e80da-1c53-4733-b492-a3df537e0f3e", "maker": "unknown", "distributor": "unknown", "note": "ouzo; Barbayannis distillery (Lesvos, Greece), not checked"}
+{"type": "brand", "brand_id": "a8196b00-4f65-4fed-aa04-4c89c928b670", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "80ecf157-49b7-4790-8f2c-6adedfeb650a", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "ef8ead4f-02bb-4f5a-a4e2-0c92c479d541", "maker": "unknown", "distributor": "unknown", "note": "belina.rs: '© Belina', no legal entity"}
+{"type": "brand", "brand_id": "2f1c5c15-fd8e-4baf-920e-25808f5b1ae7", "maker": "unknown", "distributor": "unknown", "note": "one raw reads 'NOW Berry dophilus': NOW Foods'; see TRIMEKS (batch 17)"}
+{"type": "brand", "brand_id": "f9793999-176b-43f1-8396-675a9dd567fc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1fb8f4d2-401c-4b4a-9e89-d45034e401c0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "29176c72-123d-4e3e-8c99-daca3555769d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2beebc7d-457d-454b-8151-eb5832ce2325", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0a0dfa3c-3610-431e-8500-b59148eddffe", "maker": "unknown", "distributor": "unknown", "note": "biodance.com refused automated fetches"}
+{"type": "brand", "brand_id": "81b167a1-3491-48ce-8fef-626577a6080e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f5125e45-763f-48e2-8ee6-aaa7eceab30f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9bc6c2ec-e6ad-4988-acea-5fe4ec607259", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a1c69201-46b9-45ff-9c89-07fd3ea3b9a6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e0327941-41b2-471e-94a0-12343aaac433", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "914b734e-c221-4d7d-bff3-c7090b85bdcf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "13d053cc-bf57-4dcb-9269-9f3e4eab3746", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1eebc9b6-62d8-4d62-b5fa-62e68b13f57b", "maker": "unknown", "distributor": "unknown", "note": "raws read 'Dr.Wolff' and '(WOLFF)': probably Dr. August Wolff (88c9a371); no page checked"}
+{"type": "brand", "brand_id": "165a6fb9-f7d5-49dc-a780-ae822ba2abf8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "34067473-b082-409a-a521-270cd887acda", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e37ceec8-d032-4bcb-9cee-ae63c30b730d", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "e19088cd-f08b-4fa4-a199-346983caa8c9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ed0511df-6cfa-4094-8a7e-3de785a9c0d9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cd561578-015b-4fe3-b981-92c2ad4212bf", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "72c96f0f-fd7e-4c11-bfbe-aa8c7d9d9f06", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0d45e100-4b60-4096-a3ae-3301f1933001", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "22bc6eda-8a11-4e93-90fb-43816164e847", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "2dba520e-bb2c-49e9-ab04-53934af5e73f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "53d98745-9d92-4263-8242-86cf4c693490", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2dcd099a-c52b-46d7-8dac-db574422aa3c", "maker": "unknown", "distributor": "unknown", "note": "globifer.hr: '© GlobiFer', no legal entity"}
+{"type": "brand", "brand_id": "0b792b2f-2c47-48ed-bfad-ad0e800f2595", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5e16ada2-1e48-4249-b409-c3c38fb7612b", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "0642cc7c-d4fa-40f3-94f4-29258cd884a3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7dbc4c21-ee6c-4ccf-b84f-1ef6de365ea0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "37e90075-770c-40a8-a3e4-fe68918e3418", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8563f408-b7ca-40e1-aa57-cdce820fc343", "maker": "unknown", "distributor": "unknown", "note": "believed to be Walsh Whiskey's, not checked"}
+{"type": "brand", "brand_id": "e67976a9-7b4f-48cf-8449-e7880e325827", "maker": "unknown", "distributor": "unknown", "note": "develey.de refused automated fetches"}
+{"type": "brand", "brand_id": "af4e4345-59fd-431c-ba18-e607b028b399", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9e49c54f-9244-4481-90ce-9ec7cb67902a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "065de8f6-c6c0-4f4f-8c73-b312e5c8c6eb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "713eee7e-d280-49ea-be82-68ae6e99d097", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "babad678-75e2-41d1-b91b-f7e7c7c161ed", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3213a04a-b86b-4077-a268-87cbf1da3c6a", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "53897f16-d8a8-47ef-a12a-030fbc36fc47", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "082fc57a-1b17-4288-abce-29a1a75d72e7", "maker": "unknown", "distributor": "unknown", "note": "enterosgel.si names no company; raws carry the code '(BIOG)'"}
+{"type": "brand", "brand_id": "f0f35dc8-78de-49ee-8620-c1cd7812a496", "maker": "unknown", "distributor": "unknown", "note": "erdinger.de names no legal entity in its page text; Erdinger Weißbräu, not confirmed"}
+{"type": "brand", "brand_id": "429c1d58-b38e-4b76-8b01-21753f3158e4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7b27127d-aa97-4cc4-b41a-09cf22ca17b8", "maker": "unknown", "distributor": "unknown", "note": "probably Zhytomyrski Lasoshchi (Ukraine), not checked"}
+{"type": "brand", "brand_id": "ce566ea9-164b-4f0d-b120-c956bd281cc0", "maker": "unknown", "distributor": "unknown", "note": "textile dyes; nothing found"}
+{"type": "brand", "brand_id": "cfe025b3-173b-4827-ae37-cb8cfcd3dcc1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6e184c9f-2a73-4482-9e17-18b21426891a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4171bd96-b1de-4547-b57b-f73b3ad15e0d", "maker": "unknown", "distributor": "unknown", "note": "k2.pl names no company in its page text; the listings are insulating tape and a liquid soap"}
+{"type": "brand", "brand_id": "ab368548-fe55-4e1b-9756-cc7109df00c0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ccd5eefa-5973-4176-abff-0c89c93317fa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e0c5e0fc-0681-4939-8737-c953e6f2d25f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "147ba4f0-d221-4bbc-bcd7-2a0293caf73a", "maker": "unknown", "distributor": "unknown", "note": "instant soup plus horse balm: not one brand"}
+{"type": "brand", "brand_id": "c20f5326-d2c3-438a-bc8a-1fe531426f6c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "41fc9674-19c0-4b7c-97c7-0246975f212d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7616198c-3c56-4c6f-b5ce-9f98ad632aa0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "aff6743d-e210-47fd-8736-c24b4c8be7fb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8bb2d007-8ab0-4486-93bd-1d951fef4022", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "69476d22-7847-4721-8ba8-aea3cb0077bf", "maker": "unknown", "distributor": "unknown", "note": "lmcigars.com names no company in its page text"}
+{"type": "brand", "brand_id": "ab6c37fa-765e-4f1d-b755-2403ce956e51", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "548b3140-8600-4498-81a8-31817e9cc5be", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "131b3f1d-1226-499b-86f8-05679fe4c0b0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "14c40e07-ff0b-4ed3-a2b7-0cfd9a426911", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "609d4e7d-6f51-4430-9996-667d43ce42f5", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "a4c2ba4b-d2d0-4558-92b0-255105526f55", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "f86a448c-9edb-4ca9-8781-5ec0408bb7c0", "maker": "unknown", "distributor": "unknown", "note": "believed to be Ferrara Candy's, not checked"}
+{"type": "brand", "brand_id": "04cb3395-db61-4320-88e6-ec95ebf69544", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "215650ca-6a3f-432b-bd4a-374c56a68dbf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d56d4bb0-a17c-4585-81ff-3df7b2dd244f", "maker": "unknown", "distributor": "unknown", "note": "insulin needles; believed to be Novo Nordisk's, not checked"}
+{"type": "brand", "brand_id": "c9448a39-c00e-43cc-8dcc-da416fc6d2e8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c7dc972c-e19c-4252-a530-5f8f6a8db3fd", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8521e51b-23a2-469b-9c77-5ff9de084980", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c575308c-a2e1-4866-8f80-45b5fdc600f1", "maker": "unknown", "distributor": "unknown", "note": "octenisept.de names no company in its page text; believed to be Schülke & Mayr's, not confirmed"}
+{"type": "brand", "brand_id": "e798c0f6-4a8f-4aa9-b8f2-9fbaf5b9ceda", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "cf4119c8-e541-49d1-9762-bbfb6e064f00", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c22d27d5-9eed-4b37-9896-286646ce0195", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "6433de91-918d-4af1-bfd4-425ca9b9bebf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8ea0767a-9655-4d44-825a-cedcf79cd141", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "a402c6dc-1ec1-4b18-af1a-ee6fb4a8d8bc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
