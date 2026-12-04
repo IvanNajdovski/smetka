@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–41.
+brand-level detail. Covers batches 01–42 (all).
 
 ## New companies declared in more than one batch
 
@@ -146,6 +146,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 42 | Fashion Coods (like Coods, 35); Shu Red Shu EDP (a product name) |
 | 35 | Baha Dish (bedding and towels), Coods (perfume and nail polish) |
 | 34 | Mesara ("butcher's", a generic word) |
 | 32 | Lka, Makedonski (a generic word) |
