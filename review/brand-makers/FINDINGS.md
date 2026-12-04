@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–26.
+brand-level detail. Covers batches 01–27.
 
 ## New companies declared in more than one batch
 
@@ -113,6 +113,8 @@ Some of these are real third-party brands, so check before flagging:
 | Kipper | Ada (18) |
 | Montenegro | Monteverde (18), Sarp (19). The chain is company `96222a67`. |
 | Ramstore | Princip (19) |
+| Tinex | Moja Pekara (27): 54 breads, "my bakery" |
+| Vero | Belle France (27): the French buying group CABF's label, which Vero imports |
 | Žito | the "Pure" rows now under Pure Air (18) |
 
 ## Not one brand
@@ -130,6 +132,7 @@ note on each brand says what's mixed.
 | 20 | Black Angus (a breed), Tisue ("tissue"), Minies |
 | 21 | Val, Fruts, Hibiz, Vinum, Bum |
 | 22 | Luna, Mach, Mim, Kose, Tapis, KTA, Full, S&M, Sun Care, Batman, Battery |
+| 27 | Karapetkovski: a produce supplier's name on 70 fruit and vegetables at Žito |
 | 23 | Efekt, Perfect, Quik, San Slim, Squid, Filo, Farma, Eukaliptus (a flavour) |
 
 ## Website fields that look wrong
