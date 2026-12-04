@@ -57,6 +57,7 @@ import type {
   ILandingBrandDirectory,
   ILandingBrandsPage,
   ILandingProductsPage,
+  IProductSimilarOptions,
   CategoryReviewKindEnum,
   GoldReviewModeEnum,
   MergeCandidateStatusEnum,
@@ -112,6 +113,7 @@ import type {
   TLandingProductRowsQuery,
   TLandingBrandsQuery,
   TLandingProductsQuery,
+  TLandingSimilarQuery,
   TLandingDealsQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
@@ -302,6 +304,21 @@ export class ApiClient {
   /** public: the product a merged-away product's page now lives at (404 when none) */
   getProductRedirect(id: string): Promise<IProductRedirect> {
     return this.get(`/landing/products/${encodeURIComponent(id)}/redirect`);
+  }
+
+  /** public: the product page's "Similar by" row, one option, one page */
+  getLandingSimilarProducts(id: string, query: Partial<TLandingSimilarQuery> = {}): Promise<ILandingProductsPage> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/products/${encodeURIComponent(id)}/similar${qs ? `?${qs}` : ''}`);
+  }
+
+  /** public: how many products each "Similar by" option finds (0 = no chip) */
+  getLandingSimilarOptions(id: string): Promise<IProductSimilarOptions> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/similar/options`);
   }
 
   /** public: every store listing a product today, per chain (the product page's store availability) */

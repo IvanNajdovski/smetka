@@ -341,7 +341,19 @@
     "unconfirmed": "Only at {stores} of the {total} stores that had it this month; not counted as cheapest",
     "secondClass": "lower class; never counted as the cheapest",
     "cheapest": "Cheapest",
-    "spottedProblem": "Spotted something wrong?"
+    "spottedProblem": "Spotted something wrong?",
+    "similarTitle": "Similar products",
+    "similarSubtitle": "More in {category}, with every chain's price",
+    "similarByLabel": "Similar by",
+    "similarBy": {
+      "all": "All",
+      "cheaper": "Cheaper",
+      "promo": "On promotion",
+      "other_brands": "Other brands",
+      "healthier": "Healthier",
+      "less_processed": "Less processed",
+      "less_sugar": "Less sugar"
+    }
   },
   "BrandSpotlight": {
     "title": "Top brands",

@@ -341,7 +341,19 @@
     "unconfirmed": "Само во {stores} од {total} продавници што го имаа овој месец; не се смета за најевтино",
     "secondClass": "пониска класа; не се смета за најевтино",
     "cheapest": "Најевтино",
-    "spottedProblem": "Забележавте грешка?"
+    "spottedProblem": "Забележавте грешка?",
+    "similarTitle": "Слични производи",
+    "similarSubtitle": "Уште од {category}, со цената во секој синџир",
+    "similarByLabel": "Слични по",
+    "similarBy": {
+      "all": "Сите",
+      "cheaper": "Поевтини",
+      "promo": "На акција",
+      "other_brands": "Други брендови",
+      "healthier": "Поздрави",
+      "less_processed": "Помалку преработени",
+      "less_sugar": "Помалку шеќер"
+    }
   },
   "BrandSpotlight": {
     "title": "Најпознати брендови",
