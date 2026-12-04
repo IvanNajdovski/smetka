@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–23.
+brand-level detail. Covers batches 01–24.
 
 ## New companies declared in more than one batch
 
@@ -20,9 +20,11 @@ and point every `new:<key>` at it.
 | Albus | 04, 10 |
 | Sazerac | 08, 11 |
 | Medis (MK, distributor) | 13, 15, 16 |
-| JGL (Jadran Galenski Laboratorij) | 14, 20, 21, 23 |
+| JGL (Jadran Galenski Laboratorij) | 14, 20, 21, 23, 24 |
 | STADA | 15, 16, 23 |
-| Engelhard Arzneimittel | 16, 23 |
+| Engelhard Arzneimittel | 16, 23, 24 |
+| Fipko | 20, 24 |
+| Trimeks | 17, 24 |
 | Alcon | 21, 23 |
 | URSAPHARM | 21, 23 |
 | Dietpharm | 15, 18, 22 |
@@ -72,7 +74,7 @@ and point every `new:<key>` at it.
 `brands.jsonl` has a `store_brand` field. These brands aren't flagged, but
 their listings point to one chain.
 
-**Only at DIM and Žur Market, with identical texts (74 brands).** If the two
+**Only at DIM and Žur Market, with identical texts (120 brands).** If the two
 chains are one group, these are probably its labels:
 
 | Batch | Brands |
@@ -84,11 +86,14 @@ chains are one group, these are probably its labels:
 | 21 | Chocopak, Dan Milk, Sante Juice, Slovin, Cattos, Jokade, La Pasta, Nice Ice, Feldi, Bellena |
 | 22 | Wolpertinger, Elbebek, Capicua, Klasi, Rina, Snegulka, Tener, Yezhiki, Eco Zona, Zolotoi, Kaiserwin, Manela, Otto von Schrøder, Tandoor, Arni, Bio Zen |
 | 23 | Go Choco, Dimsa, Kityus, Luxory, Moe Maslinče, Mr Fisherman, Naš Leb, Okop, Power, Rito, Al-Go, Arrivo, Aspor, Bella Serrata, Viva Fruity, VRG, Giana, Gofit, Deli, Dresdner, Dua Drink, Marques Del Turia, Milky, Neveks, Olivelo, Padex, Parodont Activ |
+| 24 | Soft King, Thron, Schare, Aqua Plus, I Love My Cat, Babado, Bananita, Biomax, Bifesta, Blefs, Bombo, Vitaful, Gelatissimo, Grandoro, Grazioso, Grosmeister, Dark Cafe, Datur, Degusto, Don Cornelone, Dr. Fruit, Eko Dom, Emi Media, Zainini, Insomnia, Kafe Ce, Colotis, Kondi Mak, Košutnjak, Cucina, Cookies & Dreams, Leskovac, Maxi Matic, Minties, Mis F, Parhlan, Pit Power, Polipak, Pompom, Premium Light, Rollo, Sandra, Tipitop, Toi Moi, Frutavit, Cedrob |
 
 Some of these are real third-party brands, so check before flagging:
 
 - Papillon was matched to Papillon Global AS.
 - Deli (23) was matched to Deli Group, China.
+- Some batch-24 names are known third-party brands (Cedrob, Bifesta,
+  Košutnjak, Minties).
 - Wolpertinger, Kaiserwin and Otto von Schrøder may be imported beers.
 
 **Mostly at one other chain:**
@@ -128,6 +133,8 @@ note on each brand says what's mixed.
   in MK is the Cuban one (Habanos).
 - **Mounter (23):** mounter.eu sells glues and sealants (Proxy Ukraina), but
   the listings are mustards. It is set as the maker but flagged.
+- **Favorit (24):** points to vestel.com, which shows no Favorit product.
+- **Baš, Zielona Budka (24):** Facebook pages.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
   in this batch.
 
@@ -160,3 +167,27 @@ decision lines say `unknown`. A quick check would settle each one.
 | Kenvue | Nicorette (23) |
 | Opella (Sanofi) | Dulcolax (23) |
 | Schülke & Mayr | Octenisept (23) |
+
+## Pharmacy supplier codes in raw texts
+
+Zegin and Viola raw texts often end in a code such as `(ESEN)`, `(*HEM)`,
+`(INNV)`, `(VIZI)`, `(TRIM)`, `(BGAL4)`, `(KIB)` or `(SOLV)`. These are the
+pharmacy's supplier: an importer or wholesaler, not necessarily the maker.
+Coldrex `(*HEM)` is not Hemofarm's, for example. Where a site confirms the
+code it has been used:
+
+| Code | Confirmed as |
+|---|---|
+| TRIM | Trimeks |
+| VIZI | Viziomed GBG, from stomachon.mk |
+| TOS | Tosama |
+
+Otherwise the code is only quoted in the note. A wholesaler-to-company table
+would turn many `unknown` distributors into MK distributors in one pass.
+Large code families:
+
+| Code | Brands |
+|---|---|
+| INNV | Graminn, Fortinn, Bomelinn, Innurid, Innopea, Forticolinn, Tendocolinn |
+| VIZI | Bongen, Nucleocapsin, Silaut, Thyrohelp, Fibrozyme |
+| *HEM | Rapten, Femmabiotics, Intesta, Coldrex, Urinal |
