@@ -566,11 +566,16 @@ def write(conn, day: dt.date, found: list[dict], listings) -> Counter:
             (f["kind"], f["gid"], f["other"], f["fingerprint"], json.dumps(f["evidence"], ensure_ascii=False), f["score"], day, day)).fetchone()
         stats["new" if row[0] else ("still open" if row[1] == "open" else f"seen again, {row[1]}")] += 1
     # open rows this run didn't find: the listings changed (fixed) or the
-    # condition went away on the same listings (gone)
+    # condition went away on the same listings (gone). Matched by key, not
+    # by last_seen_day, so a second run on the same day closes what the
+    # first one found and a fix in between took away.
+    seen = {(f["kind"], f["fingerprint"]) for f in found}
     fp = current_fingerprints(listings)
     for fid, kind, gid, other, fpr in conn.execute(
             """select id, kind, gold_product_id::text, other_gold_product_id::text, fingerprint
-               from gold_audit_findings where status = 'open' and last_seen_day < %s""", (day,)).fetchall():
+               from gold_audit_findings where status = 'open'""").fetchall():
+        if (kind, fpr) in seen:
+            continue
         status = "gone" if fp(gid, other) == fpr else "fixed"
         conn.execute("update gold_audit_findings set status = %s, resolved_at = now() where id = %s", (status, fid))
         stats[status] += 1
