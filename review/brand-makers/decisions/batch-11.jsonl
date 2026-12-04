@@ -1,0 +1,49 @@
+{"type": "new_company", "key": "trlic", "name": "Трлиќ", "name_en": "Zemljoradnička zadruga Trlić", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://trlic.com/", "website": "https://trlic.com/"}
+{"type": "new_company", "key": "metro-ag", "name": "Метро АГ", "name_en": "METRO AG", "country": "Germany", "kind": "brand_owner", "evidence_url": "https://www.metro-cs.com/blueprint/Assortments/metro-own-brands/fine-life", "website": "https://www.metroag.de"}
+{"type": "new_company", "key": "sazerac", "name": "Сазерак", "name_en": "Sazerac Company", "country": "United States", "kind": "manufacturer", "evidence_url": "https://www.buffalotracedistillery.com", "website": "https://www.sazerac.com"}
+{"type": "new_company", "key": "kamenitza", "name": "Каменица", "name_en": "Kamenitza", "country": "Bulgaria", "kind": "manufacturer", "evidence_url": "https://www.kamenitza.bg", "website": "https://www.kamenitza.bg"}
+{"type": "new_company", "key": "uriage", "name": "Уријаж", "name_en": "Laboratoires Dermatologiques d'Uriage", "country": "France", "kind": "manufacturer", "evidence_url": "https://www.uriage.com", "website": "https://www.uriage.com"}
+{"type": "new_company", "key": "esi", "name": "ЕСИ", "name_en": "ESI", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.esi.it", "website": "https://www.esi.it"}
+{"type": "new_company", "key": "burdem-plastik", "name": "Бурдем Пластик", "name_en": "Burdem Plastik", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://www.burdemplastik.com", "website": "https://www.burdemplastik.com"}
+{"type": "brand", "brand_id": "ff852fec-13f5-40ca-afe1-293025f34e15", "maker": "42937a80-5cf9-4599-81de-56612e4714d1", "maker_evidence_url": "https://en.wikipedia.org/wiki/Cutty_Sark_(whisky)", "distributor": "unknown", "note": "La Martiniquaise has owned Cutty Sark since 2018; cutty-sark.com names no company"}
+{"type": "brand", "brand_id": "49993128-7f27-4236-993e-b383da1fdce2", "maker": "unknown", "distributor": "unknown", "note": "face creams; searched Лабора, nothing"}
+{"type": "brand", "brand_id": "9173f570-6765-45d3-b093-caa103b5c609", "maker": "cef1e2f3-a2c4-49da-9d83-ab32f05df9c4", "maker_evidence_url": "https://www.alkaloid.com.mk", "distributor": "none", "note": "raws carry Alkaloid's supplier code 'PALK', as Alkalaks (batch 05) does"}
+{"type": "brand", "brand_id": "95cd22b3-1880-4d64-88c2-d3dbf44fcea4", "maker": "unknown", "distributor": "unknown", "note": "UHT milk; raws read 'МИГ'; nothing found"}
+{"type": "brand", "brand_id": "3ae9106e-e4ca-4eb3-91d5-3ec235d4f369", "maker": "unknown", "distributor": "unknown", "note": "parusan.bg is the brand's Bulgarian site and names no maker; the brand is German in origin, not checked"}
+{"type": "brand", "brand_id": "d4d23215-928e-4d7a-a707-cb472c71f6aa", "maker": "1222a92b-7e46-4cfc-ae30-27e60ea78f68", "maker_evidence_url": "https://www.yeniraki.com/our-products/tekirdag-rakisi-no-10", "distributor": "unknown", "note": "yeniraki.com, Diageo's site for Mey İçki's rakı brands, lists Tekirdağ"}
+{"type": "brand", "brand_id": "2c0233f5-cf29-4260-b22f-db1648d47e7c", "maker": "unknown", "distributor": "unknown", "note": "tenjakuwhisky.co.uk is the UK importer's site; no maker named"}
+{"type": "brand", "brand_id": "a737b865-6e58-4206-a47f-c89f42fef9e0", "maker": "new:trlic", "maker_evidence_url": "https://trlic.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "19cb0853-25f6-43e0-b093-2201750b738b", "maker": "unknown", "distributor": "unknown", "note": "ukiyospirits.com refused automated fetches"}
+{"type": "brand", "brand_id": "43f7078f-9c90-4499-85c2-e036e84d59cb", "maker": "new:metro-ag", "maker_evidence_url": "https://www.metro-cs.com/blueprint/Assortments/metro-own-brands/fine-life", "distributor": "unknown", "note": "a METRO own brand; Metro AD (ee09884a) is METRO's MK arm"}
+{"type": "brand", "brand_id": "5936022c-ef42-4e96-bf49-7d6b6d1f9e04", "maker": "unknown", "distributor": "unknown", "note": "cloths and towels; nothing found"}
+{"type": "brand", "brand_id": "fd960950-27a7-4fbe-b226-e7fcc7082bb9", "maker": "unknown", "distributor": "unknown", "note": "hernanchocolate.com names no company"}
+{"type": "brand", "brand_id": "ee40f1cd-2011-48b8-829d-90a79c029781", "maker": "a4c48d6a-0c96-45ee-ba7c-f23c2e097884", "maker_evidence_url": "https://www.asahigroup-holdings.com", "distributor": "unknown"}
+{"type": "brand", "brand_id": "f332d15f-f732-45bb-9afd-7e4d90c02942", "maker": "unknown", "distributor": "unknown", "note": "honey biscuits; nothing found"}
+{"type": "brand", "brand_id": "ef47e645-2fc8-4613-913f-e5596d8503c9", "maker": "new:sazerac", "maker_evidence_url": "https://www.buffalotracedistillery.com", "distributor": "unknown", "note": "Buffalo Trace is Sazerac's distillery. Sazerac is also new in batch 08: create it once"}
+{"type": "brand", "brand_id": "92dff2f6-21d3-4188-bd0d-aaea5b40d1e5", "maker": "unknown", "distributor": "unknown", "note": "vitamin B6 tablets; no maker confirmed"}
+{"type": "brand", "brand_id": "d1341e02-464f-42ee-a724-84742b37e23b", "maker": "unknown", "distributor": "unknown", "note": "wafer rolls; nothing found"}
+{"type": "brand", "brand_id": "ba38a93e-636c-4f2f-916f-48f87f174020", "maker": "8a7b0e44-82d9-460e-a118-060ee9a00928", "maker_evidence_url": "https://shoutitout.com/en-us", "distributor": "unknown", "note": "Shout is SC Johnson's; shoutitout.com refused automated fetches"}
+{"type": "brand", "brand_id": "3668488b-5512-4829-9dd5-687e9bc20648", "maker": "unknown", "distributor": "unknown", "note": "ouzo; nothing found"}
+{"type": "brand", "brand_id": "3b3391e6-5021-460f-a086-ce684512506f", "maker": "212d767e-b469-429b-b70b-52ef59051beb", "maker_evidence_url": "https://www.haigwhisky.com/haig-dimple-scotch-whisky/", "distributor": "unknown", "note": "Haig Dimple is Diageo's"}
+{"type": "brand", "brand_id": "d1e9fa30-b726-4da1-9dca-5e2a605fce01", "maker": "7088a011-5aeb-4d68-988a-ba0f04421953", "maker_evidence_url": "https://maraska.hr/en/", "distributor": "unknown", "note": "raw 'ЏИН ЕМПАЈР МАРАСКА'"}
+{"type": "brand", "brand_id": "602538e0-41e0-442f-8499-ae40f7812c43", "maker": "new:kamenitza", "maker_evidence_url": "https://www.kamenitza.bg", "distributor": "unknown", "note": "kamenitza.bg: 'Kamenitza AD'"}
+{"type": "brand", "brand_id": "17e5c759-7e8f-475c-ad2f-0821ef20139d", "maker": "unknown", "distributor": "unknown", "note": "clothes dryers; nothing found"}
+{"type": "brand", "brand_id": "8f6ec9d5-342d-477a-ba9c-ea5afdd6007a", "maker": "unknown", "distributor": "unknown", "note": "low-dose aspirin; no maker confirmed"}
+{"type": "brand", "brand_id": "8f6592d4-b4ce-4ead-b4f5-1e576c522188", "maker": "unknown", "distributor": "unknown", "note": "chocolate spread; one raw reads 'EUROKREM MERENDA', which suggests Swisslion-Takovo's Eurokrem; not checked"}
+{"type": "brand", "brand_id": "497f0026-bcef-49e1-815d-e347c03a2636", "maker": "unknown", "distributor": "unknown", "note": "edam; nothing found"}
+{"type": "brand", "brand_id": "df86d4f7-23b2-49b1-80ec-e8608768fbfe", "maker": "unknown", "distributor": "unknown", "note": "believed to be Bayer's antacid (3fcf8be6); not checked"}
+{"type": "brand", "brand_id": "3993c1d6-5d05-4ad6-a0a1-5d8d26293e86", "maker": "unknown", "distributor": "unknown", "note": "disinfectant and toilet cleaner; nothing found"}
+{"type": "brand", "brand_id": "83858cec-8d09-406e-9342-77073660a108", "maker": "unknown", "distributor": "unknown", "note": "ice cubes; nothing found"}
+{"type": "brand", "brand_id": "76198aa6-dc33-4525-8e03-0799ef342b6d", "maker": "unknown", "distributor": "unknown", "note": "fruit sugar; one raw adds '(VIT', maybe Vitaminka; not checked"}
+{"type": "brand", "brand_id": "19b99661-ea90-434b-a6a4-4741bd1f6e27", "maker": "unknown", "distributor": "unknown", "note": "processed cheese and a chocolate under one name"}
+{"type": "brand", "brand_id": "13231a1a-917d-4c9f-b9fa-3b51644a6ac5", "maker": "unknown", "distributor": "unknown", "note": "one herbal liqueur listing; nothing found"}
+{"type": "brand", "brand_id": "84c8e76b-3a9a-4714-8956-f77d9a30cb3d", "maker": "unknown", "distributor": "unknown", "note": "one frozen-fries listing; nothing found"}
+{"type": "brand", "brand_id": "e526b686-eba1-47c9-aec4-9e86531a51b8", "maker": "unknown", "distributor": "unknown", "note": "a cocktail name, probably not a brand"}
+{"type": "brand", "brand_id": "3fce1a97-b2b8-4014-88ae-a4cb4ccace39", "maker": "unknown", "distributor": "unknown", "note": "one sponge listing; nothing found"}
+{"type": "brand", "brand_id": "057298a2-522d-45ae-a37f-6079a34a790e", "maker": "unknown", "distributor": "unknown", "note": "one lollipop listing; nothing found"}
+{"type": "brand", "brand_id": "653423ac-20b5-40b1-8627-fb5ba52a7745", "maker": "unknown", "distributor": "unknown", "note": "one insecticide listing; nothing found"}
+{"type": "brand", "brand_id": "2a4b39d0-9893-4f74-9adb-91b89de41ca1", "maker": "unknown", "distributor": "unknown", "note": "one gin listing; nothing found"}
+{"type": "brand", "brand_id": "d8872d5e-9c93-4d06-a6c6-dd1e39567f1b", "maker": "new:uriage", "maker_evidence_url": "https://www.uriage.com", "distributor": "unknown"}
+{"type": "brand", "brand_id": "9969e939-5762-4dd0-9a60-1d88d6f0ff15", "maker": "new:esi", "maker_evidence_url": "https://www.esi.it", "distributor": "unknown", "note": "esi.it refused automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "c8050bf6-ef61-45e3-ba38-d05e9ace3cbe", "maker": "unknown", "distributor": "unknown", "note": "rice, breadcrumbs, nuts and seeds: likely an importer or store label"}
+{"type": "brand", "brand_id": "b26eeb46-62de-4691-aea3-0302b427a21e", "maker": "new:burdem-plastik", "maker_evidence_url": "https://www.burdemplastik.com", "distributor": "none", "note": "Burdem Plastik DOO, Studeničani, Skopje"}
