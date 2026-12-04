@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–25.
+brand-level detail. Covers batches 01–26.
 
 ## New companies declared in more than one batch
 
@@ -53,7 +53,9 @@ and point every `new:<key>` at it.
   Johnson's Baby lines and both went to Kenvue.
 - **TRIMEKS (17): split.** Trimeks is a Skopje shop (vitamini.mk), not a
   brand. Its 67 products are NOW Foods and Nutrex Hawaii (Bioastin, Hawaiian
-  spirulina). No listing moves were written: neither brand id was looked up.
+  spirulina). No listing moves were written, because the checker only takes
+  listings from the batch's own brands. The NOW brand id is `0f80c6eb`
+  (batch 26 gives it the maker NOW Foods). Berry Dophilus (23) is NOW's too.
 - **Pure Air (18): split.** Only the Ramstore room fresheners read
   "ПЈУР ЕР". The 26 Žito rows read "ПЈУР" (Pure): diapers, wipes, softener,
   soap, shampoo, masks. They look like Žito's own label.
