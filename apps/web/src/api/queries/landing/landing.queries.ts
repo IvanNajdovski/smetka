@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
+import type { IBrandPage, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -68,6 +68,8 @@ export const useLandingProductsInfiniteQuery = ({
   departmentId?: string;
   chain?: string;
   brandId?: string;
+  /** the brands a company makes or distributes (the company page) */
+  companyId?: string;
   categoryId?: string;
   preferDepartmentId?: string;
   q?: string;
@@ -89,6 +91,7 @@ export const useLandingProductsInfiniteQuery = ({
       filter.departmentId ?? 'all',
       filter.chain ?? 'all',
       filter.brandId ?? 'all',
+      filter.companyId ?? 'all',
       filter.categoryId ?? 'all',
       filter.preferDepartmentId ?? '',
       filter.q ?? '',
@@ -125,6 +128,26 @@ export const useBrandPageQuery = (id: string, initialData?: IBrandPage, enabled 
     enabled,
     queryFn: () => landingService.getBrandPage(id),
     initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the company page; the server renders it with `initialData`, the API
+// caches it for 10 minutes
+export const useCompanyPageQuery = (id: string, initialData?: ICompanyPage) =>
+  useQuery({
+    queryKey: ['landing', 'company', id],
+    queryFn: () => landingService.getCompanyPage(id),
+    initialData,
+    staleTime: 10 * 60 * 1000,
+  });
+
+// the company page's deals, a page at a time ("Load more")
+export const useCompanyDealsInfiniteQuery = (id: string) =>
+  useInfiniteQuery({
+    queryKey: ['landing', 'company', id, 'deals'],
+    queryFn: ({ pageParam }) => landingService.getCompanyDeals(id, { page: pageParam, pageSize: LANDING_DEALS_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,
   });
 

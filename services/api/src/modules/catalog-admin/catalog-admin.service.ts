@@ -1,11 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
 
 import type {
   CompanyKindEnum,
   IBrand,
+  IBrandDistributor,
   IBrandImageSuggestionGroup,
   IBrandProduct,
   ICategoryTreeNode,
@@ -35,6 +35,7 @@ import { pageTotal } from '../../common/utils/page.utils.js';
 import { filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { BrandMatchStatusEnum, ProductAliasSourceEnum, GoldStatusEnum, SaleTypeEnum, SetKindEnum } from '@smetka/shared-types';
 import type {
+  TAddBrandDistributorInput,
   TAttachAliasInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
@@ -49,6 +50,7 @@ import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import {
   brandAliases,
   brandAliasesStaging,
+  brandDistributors,
   brandImageSuggestions,
   brands,
   categories,
@@ -111,8 +113,6 @@ export interface IListProductsParams {
 // members — both need "gold product + its per-chain raw aliases + latest
 // price," see IGoldProductWithMembers's own docstring.
 /** a json_build_object image row as the API type (nulls become absent) */
-// a second join of manufacturers: the brand's distributor (brands.distributor_id)
-const distributorCompany = alias(manufacturers, 'distributor');
 
 const toImage = (i: IGoldProductImage & { sourceUrl?: string | null; replaceReason?: string | null }): IGoldProductImage => ({
   id: i.id,
@@ -1114,8 +1114,6 @@ export class CatalogAdminService {
         checkRelatedProducts: brands.checkRelatedProducts,
         manufacturerId: brands.manufacturerId,
         manufacturerName: manufacturers.name,
-        distributorId: brands.distributorId,
-        distributorName: distributorCompany.name,
         privateLabelChainId: brands.privateLabelChainId,
         privateLabelChainName: chains.name,
         silverCount: silverCountSql,
@@ -1123,7 +1121,6 @@ export class CatalogAdminService {
       })
       .from(brands)
       .leftJoin(manufacturers, eq(manufacturers.id, brands.manufacturerId))
-      .leftJoin(distributorCompany, eq(distributorCompany.id, brands.distributorId))
       .leftJoin(chains, eq(chains.id, brands.privateLabelChainId))
       .leftJoin(silverCounts, sql`sc.brand_id = ${brands.id}`)
       .leftJoin(brandMaxChains, sql`bm.brand_id = ${brands.id}`)
@@ -1132,7 +1129,11 @@ export class CatalogAdminService {
       .limit(limit)
       .offset(offset);
 
-    return rows.map((row) => ({ ...this.toIBrand(row, row.silverCount), maxChains: row.maxChains ?? undefined }));
+    const distributors = await this.loadDistributors(rows.map((r) => r.id));
+    return rows.map((row) => ({
+      ...this.toIBrand(row, row.silverCount, distributors.get(row.id)),
+      maxChains: row.maxChains ?? undefined,
+    }));
   }
 
   /** the Brands page: shared search (names, aliases, translations, either
@@ -1248,14 +1249,21 @@ export class CatalogAdminService {
         await tx.update(silverProductsStaging).set({ brandId: keeperBrandId }).where(eq(silverProductsStaging.brandId, memberId));
         await tx.update(brandAliasesStaging).set({ brandId: keeperBrandId }).where(eq(brandAliasesStaging.brandId, memberId));
         await tx.update(siteReports).set({ brandId: keeperBrandId }).where(eq(siteReports.brandId, memberId));
-        // the keeper takes what it lacks (website, logo, image, maker, distributor, English name)
+        // distributors move unless the keeper has the same company and country
+        await tx.execute(sql`
+          update ${brandDistributors} set brand_id = ${keeperBrandId}
+          where brand_id = ${memberId}
+            and (company_id, country) not in (
+              select company_id, country from ${brandDistributors} where brand_id = ${keeperBrandId})
+        `);
+        await tx.delete(brandDistributors).where(eq(brandDistributors.brandId, memberId));
+        // the keeper takes what it lacks (website, logo, image, maker, English name)
         await tx.execute(sql`
           update ${brands} k set
             website_url = coalesce(nullif(k.website_url, ''), m.website_url),
             logo_url = coalesce(k.logo_url, m.logo_url),
             image_url = coalesce(k.image_url, m.image_url),
             manufacturer_id = coalesce(k.manufacturer_id, m.manufacturer_id),
-            distributor_id = coalesce(k.distributor_id, m.distributor_id),
             canonical_name_en = coalesce(nullif(k.canonical_name_en, ''), m.canonical_name_en)
           from ${brands} m
           where k.id = ${keeperBrandId} and m.id = ${memberId}
@@ -1301,15 +1309,6 @@ export class CatalogAdminService {
         }
       }
       patch.manufacturerId = body.manufacturerId;
-    }
-    if (body.distributorId !== undefined) {
-      if (body.distributorId) {
-        const [company] = await this.db.select({ id: manufacturers.id }).from(manufacturers).where(eq(manufacturers.id, body.distributorId));
-        if (!company) {
-          throw new BadRequestException('Distributor not found');
-        }
-      }
-      patch.distributorId = body.distributorId;
     }
     if (body.privateLabelChainId !== undefined) {
       if (body.privateLabelChainId) {
@@ -1379,20 +1378,75 @@ export class CatalogAdminService {
         checkRelatedProducts: brands.checkRelatedProducts,
         manufacturerId: brands.manufacturerId,
         manufacturerName: manufacturers.name,
-        distributorId: brands.distributorId,
-        distributorName: distributorCompany.name,
         privateLabelChainId: brands.privateLabelChainId,
         privateLabelChainName: chains.name,
       })
       .from(brands)
       .leftJoin(manufacturers, eq(manufacturers.id, brands.manufacturerId))
-      .leftJoin(distributorCompany, eq(distributorCompany.id, brands.distributorId))
       .leftJoin(chains, eq(chains.id, brands.privateLabelChainId))
       .where(eq(brands.id, brandId));
     if (!row) {
       throw new NotFoundException('Brand not found');
     }
-    return this.toIBrand(row, await this.countBrandProducts(brandId));
+    const [count, distributors] = await Promise.all([this.countBrandProducts(brandId), this.loadDistributors([brandId])]);
+    return this.toIBrand(row, count, distributors.get(brandId));
+  }
+
+  /** each brand's distributors (brand_distributors), MK first, then by country */
+  private async loadDistributors(brandIds: string[]): Promise<Map<string, IBrandDistributor[]>> {
+    const out = new Map<string, IBrandDistributor[]>();
+    if (!brandIds.length) return out;
+    const rows = await this.db
+      .select({
+        id: brandDistributors.id,
+        brandId: brandDistributors.brandId,
+        companyId: brandDistributors.companyId,
+        companyName: manufacturers.name,
+        country: brandDistributors.country,
+        sourceUrl: brandDistributors.sourceUrl,
+      })
+      .from(brandDistributors)
+      .innerJoin(manufacturers, eq(manufacturers.id, brandDistributors.companyId))
+      .where(inArray(brandDistributors.brandId, brandIds))
+      .orderBy(sql`${brandDistributors.country} <> 'MK'`, brandDistributors.country, manufacturers.name);
+    for (const r of rows) {
+      const list = out.get(r.brandId) ?? [];
+      list.push({
+        id: r.id,
+        companyId: r.companyId,
+        companyName: r.companyName,
+        country: r.country as IBrandDistributor['country'],
+        sourceUrl: r.sourceUrl ?? undefined,
+      });
+      out.set(r.brandId, list);
+    }
+    return out;
+  }
+
+  /** records who distributes a brand in a country (one row per brand,
+   *  company and country; adding it again updates the evidence) */
+  async addBrandDistributor(brandId: string, body: TAddBrandDistributorInput): Promise<IBrand> {
+    const [company] = await this.db.select({ id: manufacturers.id }).from(manufacturers).where(eq(manufacturers.id, body.companyId));
+    if (!company) throw new BadRequestException('Company not found');
+    const [brand] = await this.db.select({ id: brands.id }).from(brands).where(eq(brands.id, brandId));
+    if (!brand) throw new NotFoundException('Brand not found');
+    await this.db
+      .insert(brandDistributors)
+      .values({ brandId, companyId: body.companyId, country: body.country, sourceUrl: body.sourceUrl ?? null })
+      .onConflictDoUpdate({
+        target: [brandDistributors.brandId, brandDistributors.companyId, brandDistributors.country],
+        set: { sourceUrl: body.sourceUrl ?? null },
+      });
+    return this.getBrand(brandId);
+  }
+
+  async removeBrandDistributor(brandId: string, distributorId: string): Promise<IBrand> {
+    const [removed] = await this.db
+      .delete(brandDistributors)
+      .where(and(eq(brandDistributors.id, distributorId), eq(brandDistributors.brandId, brandId)))
+      .returning({ id: brandDistributors.id });
+    if (!removed) throw new NotFoundException('Distributor not found');
+    return this.getBrand(brandId);
   }
 
   /** admin manufacturers list/picker — brand-count-sorted, same "biggest
@@ -1412,7 +1466,7 @@ export class CatalogAdminService {
 
   async createManufacturer(body: TCreateManufacturerInput): Promise<IManufacturer> {
     try {
-      const [created] = await this.db.insert(manufacturers).values({ ...body, kind: body.kind as CompanyKindEnum | undefined }).returning();
+      const [created] = await this.db.insert(manufacturers).values({ ...body, kind: body.kind as CompanyKindEnum | null | undefined }).returning();
       return this.toIManufacturer(created, 0);
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -1424,7 +1478,7 @@ export class CatalogAdminService {
 
   async updateManufacturer(manufacturerId: string, body: TUpdateManufacturerInput): Promise<IManufacturer> {
     try {
-      const [updated] = await this.db.update(manufacturers).set({ ...body, kind: body.kind as CompanyKindEnum | undefined }).where(eq(manufacturers.id, manufacturerId)).returning();
+      const [updated] = await this.db.update(manufacturers).set({ ...body, kind: body.kind as CompanyKindEnum | null | undefined }).where(eq(manufacturers.id, manufacturerId)).returning();
       if (!updated) {
         throw new NotFoundException('Manufacturer not found');
       }
@@ -1660,12 +1714,11 @@ export class CatalogAdminService {
       checkRelatedProducts: boolean;
       manufacturerId: string | null;
       manufacturerName: string | null;
-      distributorId: string | null;
-      distributorName: string | null;
       privateLabelChainId: string | null;
       privateLabelChainName: string | null;
     },
     productCount: number,
+    distributors: IBrandDistributor[] = [],
   ): IBrand {
     return {
       id: row.id,
@@ -1680,8 +1733,7 @@ export class CatalogAdminService {
       checkRelatedProducts: row.checkRelatedProducts,
       manufacturerId: row.manufacturerId ?? undefined,
       manufacturerName: row.manufacturerName ?? undefined,
-      distributorId: row.distributorId ?? undefined,
-      distributorName: row.distributorName ?? undefined,
+      distributors,
       privateLabelChainId: row.privateLabelChainId ?? undefined,
       privateLabelChainName: row.privateLabelChainName ?? undefined,
       productCount,
@@ -1696,7 +1748,7 @@ export class CatalogAdminService {
       country: row.country ?? undefined,
       websiteUrl: row.websiteUrl ?? undefined,
       logoUrl: row.logoUrl ?? undefined,
-      kind: row.kind,
+      kind: row.kind ?? undefined,
       gs1Prefix: row.gs1Prefix ?? undefined,
       notes: row.notes ?? undefined,
       brandCount,

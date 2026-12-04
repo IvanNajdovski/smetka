@@ -20,6 +20,7 @@ export const CompareProductList = ({
   departmentId,
   chain,
   brandId,
+  companyId,
   categoryId,
   followed,
   emptyText,
@@ -31,11 +32,11 @@ export const CompareProductList = ({
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, categoryId, q, followed });
+    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, q, followed });
 
   const products = useMemo(() => (data?.pages ?? []).flatMap((p) => p.items), [data]);
   const total = data?.pages[0]?.total ?? 0;
-  useTrackSearch(q, followed ? 'my-products' : chain ? 'chain' : brandId ? 'brand' : 'list', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
+  useTrackSearch(q, followed ? 'my-products' : chain ? 'chain' : brandId ? 'brand' : companyId ? 'company' : 'list', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
 
   return (
     <>

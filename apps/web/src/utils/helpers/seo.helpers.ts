@@ -1,4 +1,4 @@
-import type { IBrandPage, IProductPage } from '@smetka/shared-types';
+import type { IBrandPage, ICompanyPage, IProductPage } from '@smetka/shared-types';
 
 import { isAsideOffer } from './offer.helpers';
 import { SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from '@/utils/constants/site.constants';
@@ -82,6 +82,40 @@ export const brandJsonLd = (b: IBrandPage, locale: TLocale): object => {
     logo: b.brand.logoUrl ? resolveAssetUrl(b.brand.logoUrl) : undefined,
     description: b.brand.description,
     sameAs: b.brand.websiteUrl ? [b.brand.websiteUrl] : undefined,
+  };
+};
+
+export const companyName = (c: ICompanyPage, locale: TLocale): string =>
+  localName(locale, { mk: c.company.name, en: c.company.nameEn, sq: c.company.nameSq });
+
+export const companyDescription = (c: ICompanyPage, locale: TLocale, t: TMetaTranslator<'description'>): string => {
+  const intro = locale === 'en' && c.company.description ? `${c.company.description.slice(0, 120).trim()} ` : '';
+  return intro + t('description', {
+    name: companyName(c, locale),
+    brands: c.madeBrands.length + c.distributedBrands.length,
+    count: c.productCount,
+  });
+};
+
+// schema.org Organization: the company, its site and the brands on its page
+export const companyJsonLd = (c: ICompanyPage, locale: TLocale): object => {
+  const name = companyName(c, locale);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name,
+    alternateName: otherNames(name, [c.company.name, c.company.nameEn, c.company.nameSq]),
+    url: `${SITE_URL}${localePath(locale, `/companies/${c.company.id}`)}`,
+    logo: c.company.logoUrl ? resolveAssetUrl(c.company.logoUrl) : undefined,
+    description: c.company.description,
+    sameAs: c.company.websiteUrl ? [c.company.websiteUrl] : undefined,
+    brand: c.madeBrands.length
+      ? c.madeBrands.map((b) => ({
+          '@type': 'Brand',
+          name: localName(locale, { mk: b.name, en: b.nameEn }),
+          url: `${SITE_URL}${localePath(locale, `/brands/${b.id}`)}`,
+        }))
+      : undefined,
   };
 };
 

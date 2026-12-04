@@ -78,7 +78,9 @@ kind-by-kind to what each app actually ends up needing):
   `receipt-summary-card`: a receipt's chain, store, time, matched count, total;
   `shop-plan-store-card`: one stop of the shopping list's plan, an accordion (closed at first) with its products; `shop-plan-missing-card`: the list's products the plan's stores don't list, an accordion;
   `flyer-card`; `manufacturer-card`: who makes a brand, on the brand and
-  product pages; `brand-summary-card`: the home brand section's brand).
+  product pages; `brand-summary-card`: the home brand section's brand;
+  `company-brand-card`: one brand on the company page; admin
+  `inputs/brand-distributors`: a brand card's distributor rows per country).
 - `components/carousels/` — Embla carousels used inside other components
   (web `image-gallery`: a card's photos, dots and hover arrows; a single
   photo renders without Embla; photos sit on the light `photo` plate, see

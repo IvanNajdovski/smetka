@@ -21,6 +21,8 @@ import {
   toOffer,
   matchesSearch,
   newProductLists,
+  dealsOfBrands,
+  companyBrandGroups,
 } from './landing.helpers.js';
 import type { IDepartmentProducts, IDepartmentStatRow } from './landing.helpers.js';
 
@@ -474,5 +476,49 @@ describe('newProductLists', () => {
     expect(lists.byChain.get('vero')).toEqual(['a']);
     expect(lists.byChain.get('spar')).toEqual(['a', 'c']);
     expect(lists.byChain.has('tinex')).toBe(false);
+  });
+});
+
+describe('dealsOfBrands', () => {
+  const deal = (id: string, brandId: string | undefined, chainsSelling: number, discountPct: number) =>
+    ({
+      goldProductId: id,
+      name: id,
+      imageUrl: '',
+      imageUrls: [],
+      price: 1,
+      discountPct,
+      chainsSelling,
+      offers: [],
+      brand: brandId ? { id: brandId, name: brandId } : undefined,
+    }) as unknown as Parameters<typeof dealsOfBrands>[0][number];
+
+  it("keeps the company's brands, widely sold first, then the deeper cut", () => {
+    const deals = [
+      deal('a', 'b1', 3, 20),
+      deal('b', 'other', 9, 50),
+      deal('c', 'b2', 5, 10),
+      deal('d', undefined, 9, 50),
+      deal('e', 'b1', 3, 40),
+    ];
+    expect(dealsOfBrands(deals, ['b1', 'b2']).map((d) => d.goldProductId)).toEqual(['c', 'e', 'a']);
+  });
+
+  it('is empty without brands', () => {
+    expect(dealsOfBrands([deal('a', 'b1', 3, 20)], [])).toEqual([]);
+  });
+});
+
+describe('companyBrandGroups', () => {
+  const brand = (id: string, productCount: number, name = id) => ({ id, name, productCount });
+
+  it('sorts each group by products, drops empty brands and repeats', () => {
+    const { madeBrands, distributedBrands } = companyBrandGroups(
+      [brand('m1', 2), brand('m2', 0), brand('m3', 9)],
+      [brand('d1', 4), brand('m1', 2), brand('d2', 4, 'a-first'), brand('d1', 4)],
+    );
+    expect(madeBrands.map((b) => b.id)).toEqual(['m3', 'm1']);
+    // m1 is made by the company, so only under "makes"
+    expect(distributedBrands.map((b) => b.id)).toEqual(['d2', 'd1']);
   });
 });

@@ -22,6 +22,7 @@ import type {
   TOrderGoldImagesInput,
   TSetSaleTypeInput,
   TUpdateBrandInput,
+  TAddBrandDistributorInput,
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
@@ -159,6 +160,30 @@ export const useUpdateBrandMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: MANUFACTURERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
+  });
+};
+
+export const useAddBrandDistributorMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ brandId, body }: { brandId: string; body: TAddBrandDistributorInput }) =>
+      adminService.addBrandDistributor(brandId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
+    },
+  });
+};
+
+export const useRemoveBrandDistributorMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ brandId, distributorId }: { brandId: string; distributorId: string }) =>
+      adminService.removeBrandDistributor(brandId, distributorId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: BRANDS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY });
     },
   });

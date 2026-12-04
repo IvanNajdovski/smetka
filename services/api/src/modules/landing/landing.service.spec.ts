@@ -1,0 +1,125 @@
+import { NotFoundException } from '@nestjs/common';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import type { SQL } from 'drizzle-orm';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { TLandingDeal } from '@smetka/shared-types';
+
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { LandingService } from './landing.service.js';
+
+/** raw SQL stand-in: each execute() resolves to the next queued rows and
+ *  records the rendered query (the SQL itself is checked on a real database) */
+function createFakeDb(results: unknown[][]) {
+  const queue = [...results];
+  const queries: string[] = [];
+  const db = {
+    execute: async (query: SQL) => {
+      queries.push(new PgDialect().sqlToQuery(query).sql);
+      return queue.shift() ?? [];
+    },
+  };
+  return { db: db as unknown as TDrizzleDB, queries };
+}
+
+const COMPANY_ID = '11111111-1111-4111-8111-111111111111';
+
+const companyRow = {
+  id: COMPANY_ID,
+  name: 'Витаминка',
+  name_en: 'Vitaminka',
+  kind: 'manufacturer',
+  country: 'North Macedonia',
+  logo_url: null,
+  website_url: 'https://vitaminka.com.mk',
+  description: null,
+  name_sq: null,
+  description_mk: null,
+  description_sq: null,
+};
+
+describe('LandingService.companyPage', () => {
+  it('404s for an unknown company', async () => {
+    const { db } = createFakeDb([[]]);
+    await expect(new LandingService(db).companyPage(COMPANY_ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('404s when none of its brands has a released product with an image', async () => {
+    const { db } = createFakeDb([[companyRow], [{ id: 'b1', name: 'Б1', name_en: null, logo_url: null, made: true, n: 0 }]]);
+    await expect(new LandingService(db).companyPage(COMPANY_ID)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('groups made and distributed brands, counts products and caches the page', async () => {
+    const { db, queries } = createFakeDb([
+      [companyRow],
+      [
+        { id: 'b1', name: 'Бананица', name_en: 'Bananica', logo_url: 'x.webp', made: true, n: 3 },
+        { id: 'b2', name: 'Чоко', name_en: null, logo_url: null, made: true, n: 7 },
+        { id: 'b3', name: 'Увоз', name_en: null, logo_url: null, made: false, n: 2 },
+      ],
+      [{ id: 'd1', name: 'Слатки', name_en: 'Sweets', name_sq: null, n: 12 }],
+    ]);
+    const service = new LandingService(db);
+    const page = await service.companyPage(COMPANY_ID);
+    expect(page.company).toMatchObject({ name: 'Витаминка', nameEn: 'Vitaminka', kind: 'manufacturer' });
+    expect(page.madeBrands.map((b) => b.id)).toEqual(['b2', 'b1']);
+    expect(page.distributedBrands).toEqual([{ id: 'b3', name: 'Увоз', nameEn: undefined, logoUrl: undefined, productCount: 2 }]);
+    expect(page.productCount).toBe(12);
+    expect(page.departments).toEqual([{ id: 'd1', name: 'Слатки', nameEn: 'Sweets', nameSq: undefined, productCount: 12 }]);
+    // its brands: made ones and MK-distributed ones, own labels left out
+    expect(queries[1]).toContain('brand_distributors');
+    expect(queries[1]).toContain("bd.country = 'MK'");
+    expect(queries[1]).toContain('private_label_chain_id is null');
+
+    await service.companyPage(COMPANY_ID);
+    expect(queries).toHaveLength(3);
+  });
+
+  it('leaves kind unset for a company not reviewed yet', async () => {
+    const { db } = createFakeDb([
+      [{ ...companyRow, kind: null }],
+      [{ id: 'b1', name: 'Б1', name_en: null, logo_url: null, made: true, n: 1 }],
+      [],
+    ]);
+    expect((await new LandingService(db).companyPage(COMPANY_ID)).company.kind).toBeUndefined();
+  });
+});
+
+describe('LandingService.companyDeals', () => {
+  it("pages the home page's deals of the company's brands", async () => {
+    const { db } = createFakeDb([]);
+    const service = new LandingService(db);
+    const deal = (id: string, brandId: string, chainsSelling: number) =>
+      ({ goldProductId: id, brand: { id: brandId, name: brandId }, chainsSelling, discountPct: 20 }) as TLandingDeal;
+    vi.spyOn(service, 'companyPage').mockResolvedValue({
+      company: { id: COMPANY_ID, name: 'X' },
+      madeBrands: [{ id: 'b1', name: 'b1', productCount: 1 }],
+      distributedBrands: [{ id: 'b2', name: 'b2', productCount: 1 }],
+      departments: [],
+      productCount: 2,
+    });
+    const lists = {
+      day: '2026-12-03',
+      all: [],
+      every: [deal('a', 'b1', 2), deal('b', 'other', 9), deal('c', 'b2', 5), deal('d', 'b1', 1)],
+      departments: [],
+    };
+    vi.spyOn(service as unknown as { dealLists: () => Promise<typeof lists> }, 'dealLists').mockResolvedValue(lists);
+
+    const first = await service.companyDeals(COMPANY_ID, { page: 0, pageSize: 2 });
+    expect(first.items.map((d) => d.goldProductId)).toEqual(['c', 'a']);
+    expect(first.total).toBe(3);
+    const second = await service.companyDeals(COMPANY_ID, { page: 1, pageSize: 2 });
+    expect(second.items.map((d) => d.goldProductId)).toEqual(['d']);
+  });
+});
+
+describe('LandingService.products with companyId', () => {
+  it("narrows the compare list to the company's brands", async () => {
+    const { db, queries } = createFakeDb([[{ day: '2026-12-03' }], []]);
+    const page = await new LandingService(db).products({ page: 0, pageSize: 24, companyId: COMPANY_ID });
+    expect(page.items).toEqual([]);
+    expect(queries[1]).toMatch(/g\.brand_id in \(\s*select b\.id from brands b/);
+    expect(queries[1]).toContain('brand_distributors');
+  });
+});

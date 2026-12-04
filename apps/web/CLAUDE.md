@@ -351,6 +351,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   header with logo, description, website and `cards/manufacturer-card`, the
   brand's categories as `filter-chip`s that filter the compare list below
   (`brandId`, `categoryId`), then similar brands on `brand-ribbon`) and
+  `/companies/[id]` (`layouts/company-page`: a maker's, brand owner's or
+  distributor's page, server-rendered like the brand page with an
+  Organization JSON-LD: header with kind, country, description, counts and
+  website; "Its brands" and "Brands it distributes in North Macedonia" as
+  `cards/company-brand-card`s (a group with none is hidden); its products on
+  promotion today (`GET /landing/companies/:id/deals` on `product-grid`,
+  "No promotions today" when none); then every product on the compare list
+  (`companyId`) with department chips. `cards/manufacturer-card` links its
+  name here, except for an own label or a brand with no products, where the
+  page may not exist) and
   `/products/[id]` (`layouts/product-page`: the full-size `image-gallery`
   left and the facts right: brand, name, size, best price,
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
@@ -404,7 +414,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
   no canonical. `app/sitemap.ts` lists
-  home, chains, products and brands from `GET /landing/sitemap` (one file
+  home, chains, products, brands and companies from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
   in `robots.ts`); `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
