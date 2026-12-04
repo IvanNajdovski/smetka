@@ -1,0 +1,130 @@
+{"type": "new_company", "key": "biogaia", "name": "БиоГаја", "name_en": "BioGaia", "country": "Sweden", "kind": "manufacturer", "evidence_url": "https://www.biogaia.com/", "website": "https://www.biogaia.com/"}
+{"type": "new_company", "key": "garmo", "name": "Гармо", "name_en": "garmo AG", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://gazi.de/en/", "website": "https://gazi.de/"}
+{"type": "new_company", "key": "dimas-group", "name": "Димас Груп", "name_en": "Dimas Group 2020", "country": "North Macedonia", "kind": "brand_owner", "evidence_url": "https://dimas.mk/", "website": "https://dimas.mk/"}
+{"type": "new_company", "key": "medis", "name": "Медис", "name_en": "Medis", "country": "North Macedonia", "kind": "distributor", "evidence_url": "https://www.gengigel.mk/"}
+{"type": "new_company", "key": "dosnica", "name": "Дошница", "name_en": "Došnica", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://royalfish.mk/en/", "website": "https://royalfish.mk/"}
+{"type": "new_company", "key": "dietpharm", "name": "Диетфарм", "name_en": "Dietpharm", "country": "Croatia", "kind": "manufacturer", "evidence_url": "https://dietpharm.com/products/probalans-daily-kapsule", "website": "https://dietpharm.com/"}
+{"type": "new_company", "key": "privatmolkerei-bauer", "name": "Приватмолкераи Бауер", "name_en": "Privatmolkerei Bauer", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.bauer-natur.de/en/yoghurt-drinking-yoghurts/fruit-yoghurt", "website": "https://www.bauer-natur.de/"}
+{"type": "new_company", "key": "alvogen", "name": "Алвоџен", "name_en": "Alvogen", "country": "United States", "kind": "manufacturer", "evidence_url": "https://www.alvogen.com/", "website": "https://www.alvogen.com/"}
+{"type": "new_company", "key": "stada", "name": "Штада", "name_en": "STADA", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.bisolvon.hr/", "website": "https://www.stada.com"}
+{"type": "new_company", "key": "tenuta-santanna", "name": "Тенута Сант'Ана", "name_en": "Tenuta Sant'Anna", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.tenutasantanna.it/en/", "website": "https://www.tenutasantanna.it/"}
+{"type": "new_company", "key": "pharmextracta", "name": "ФармЕкстракта", "name_en": "PharmExtracta", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.bactoblis.it/", "website": "https://www.bactoblis.it/"}
+{"type": "new_company", "key": "new-max-trading", "name": "Њу Макс Трејдинг", "name_en": "New Max Trading", "country": "Bulgaria", "kind": "distributor", "evidence_url": "https://biobran.bg/"}
+{"type": "brand", "brand_id": "2dd0cf80-1e4a-4e5e-b401-966a5ada5104", "maker": "77fb7f0e-798e-4446-abe4-961148d4b06b", "maker_evidence_url": "https://www.krka.rs/lekovi-i-drugi-proizvodi/septolete-duo/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "81b744a4-a6ca-4601-a196-276570b7a042", "maker": "77fb7f0e-798e-4446-abe4-961148d4b06b", "maker_evidence_url": "https://www.krka.mk/proizvodi/bilobil/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "8f7adf88-1305-47b3-a7a7-7c773531e9ae", "maker": "77fb7f0e-798e-4446-abe4-961148d4b06b", "maker_evidence_url": "https://www.daleron.com/", "distributor": "unknown", "note": "daleron.com: 'Krka, tovarna zdravil, d. d., Novo mesto'"}
+{"type": "brand", "brand_id": "f499725f-1aa1-4d47-b9b9-98693ed7614d", "maker": "8db0392d-3007-470a-9416-6d58debb7df5", "maker_evidence_url": "https://www.atlanticgrupa.com/en/our-products/", "distributor": "unknown", "note": "a Barcaffè line; Barcaffè is Atlantic Grupa's"}
+{"type": "brand", "brand_id": "ed7af3ad-1fcf-471f-b735-3eeb024d68a7", "maker": "new:biogaia", "maker_evidence_url": "https://www.biogaia.com/", "distributor": "unknown", "note": "biogaia.com refused automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "840006f2-3c68-4c4f-b19a-efa2802e9ded", "maker": "new:garmo", "maker_evidence_url": "https://gazi.de/en/", "distributor": "unknown", "note": "gazi.de: 'garmo AG, Stuttgart'"}
+{"type": "brand", "brand_id": "127fa2e2-3905-483b-b833-497ad88dff91", "maker": "new:dimas-group", "maker_evidence_url": "https://dimas.mk/", "distributor": "none", "note": "dimas.mk: 'ДИМАС ГРОУП 2020 ДООЕЛ, Скопје'"}
+{"type": "brand", "brand_id": "b626c6c8-ef4c-4a6a-98ef-06797e097e99", "maker": "unknown", "distributor": "new:medis", "distributor_country": "MK", "distributor_evidence_url": "https://www.gengigel.mk/", "note": "gengigel.mk: '© Medis, d.o.o.'. Medis (MK) is also new in batch 13: create it once"}
+{"type": "brand", "brand_id": "4e31951a-7ad1-4190-afa3-3eacdf0b99ba", "maker": "new:dosnica", "maker_evidence_url": "https://royalfish.mk/en/", "distributor": "none", "note": "royalfish.mk: 'our company Došnica DOOEL'"}
+{"type": "brand", "brand_id": "c5f946a2-ac7d-4856-aba1-da81c208ca88", "maker": "0e054fd9-85d1-44b4-b234-73b09d2b39f2", "maker_evidence_url": "https://galafarm.rs", "distributor": "unknown", "note": "the website field is galafarm.rs (Serbia); the existing Galafarm is listed in North Macedonia, maybe the same group"}
+{"type": "brand", "brand_id": "7c5527f5-0430-47db-a5a5-04a87f749cfb", "maker": "unknown", "distributor": "unknown", "note": "nikka.com returned nothing; Nikka is believed to belong to Asahi Group Holdings, not Asahi Europe & International"}
+{"type": "brand", "brand_id": "213cd107-db9e-4258-9dee-374c7d69b916", "maker": "new:dietpharm", "maker_evidence_url": "https://dietpharm.com/products/probalans-daily-kapsule", "distributor": "unknown", "note": "dietpharm.com refused automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "54ca8c2b-061d-4766-b792-302c517ab77f", "maker": "unknown", "distributor": "unknown", "note": "rimes.mk is an unfilled website template"}
+{"type": "brand", "brand_id": "c3d3d333-3333-4333-8333-333333333333", "maker": "new:privatmolkerei-bauer", "maker_evidence_url": "https://www.bauer-natur.de/en/yoghurt-drinking-yoghurts/fruit-yoghurt", "distributor": "unknown"}
+{"type": "brand", "brand_id": "bc7622e7-ab24-4cc6-9694-eae4d9c990c7", "maker": "unknown", "distributor": "unknown", "note": "vivatap.mk names no company"}
+{"type": "brand", "brand_id": "eb94fc15-c16e-4abd-8ffc-be2cc18a9fc7", "maker": "5325ab77-658a-4fb2-9a0c-797f5ad9743a", "maker_evidence_url": "https://defrinol.rs/", "distributor": "unknown", "note": "defrinol.rs: 'Nosilac dozvole: Galenika AD Beograd'"}
+{"type": "brand", "brand_id": "f329e730-1827-485a-8c37-ec49ecf03357", "maker": "5325ab77-658a-4fb2-9a0c-797f5ad9743a", "maker_evidence_url": "https://flonivin.rs/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "1c0ff80f-24f6-4564-8f91-aafa85b4a122", "maker": "2fceaf40-5dbe-41d8-a855-b93da592ebae", "maker_evidence_url": "https://www.espumisan.mk/", "distributor": "unknown", "note": "espumisan.mk: 'БЕРЛИН-ХЕМИ / А.МЕНАРИНИ МАКЕДОНИЈА'"}
+{"type": "brand", "brand_id": "d9662668-279d-492f-b21c-885a96d9ae36", "maker": "2fceaf40-5dbe-41d8-a855-b93da592ebae", "maker_evidence_url": "https://www.lioton.hr/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "a322560b-ecd8-436d-a867-9348e67288dd", "maker": "new:alvogen", "maker_evidence_url": "https://www.alvogen.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "82d40346-f871-4e01-a58c-3a8457140060", "maker": "4c407d19-aa8a-4992-b73f-1db37d8f2684", "maker_evidence_url": "https://agnesi.com/", "distributor": "unknown", "note": "agnesi.com: 'Agnesi · Colussi S.p.A.'"}
+{"type": "brand", "brand_id": "65a87a22-5c0a-4ace-b886-e41a16a3950e", "maker": "new:stada", "maker_evidence_url": "https://www.bisolvon.hr/", "distributor": "unknown", "note": "bisolvon.hr names STADA d.o.o."}
+{"type": "brand", "brand_id": "9711f55f-77bd-43c2-b7c8-65614659905a", "maker": "c094213a-403c-4c85-a675-3810d28b5141", "maker_evidence_url": "https://duru.com/", "distributor": "unknown", "note": "duru.com: 'Evyap Sabun Yağ Gliserin'"}
+{"type": "brand", "brand_id": "3323ac5e-1dc5-4397-8bc6-953b203333e7", "maker": "unknown", "distributor": "unknown", "note": "ketonal.com returned nothing; believed to be Sandoz's (Lek)"}
+{"type": "brand", "brand_id": "23119478-06a3-43ab-b9b2-09484dca86ee", "maker": "unknown", "distributor": "new:medis", "distributor_country": "MK", "distributor_evidence_url": "https://www.nailner.mk/", "note": "nailner.mk is a Medis site"}
+{"type": "brand", "brand_id": "9820c952-6d07-459c-9880-d6a5209fd67f", "maker": "b33d2b3c-5b1e-4c1d-bbe7-bd65bf7780cc", "maker_evidence_url": "https://www.remymartin.com", "distributor": "unknown"}
+{"type": "brand", "brand_id": "7541e97f-a9cc-449c-8409-c23dacb95411", "maker": "unknown", "distributor": "unknown", "note": "russianstandardvodka.com names no company; believed to be Roust's"}
+{"type": "brand", "brand_id": "99a8938c-2ec3-4af7-b8d0-3300c56224b1", "maker": "new:tenuta-santanna", "maker_evidence_url": "https://www.tenutasantanna.it/en/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "599956bc-a566-4c17-a0bf-98c3ca416ce1", "maker": "new:pharmextracta", "maker_evidence_url": "https://www.bactoblis.it/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "d7c945d4-ea0f-4529-872f-e407a6c7815a", "maker": "unknown", "distributor": "new:new-max-trading", "distributor_country": "BG", "distributor_evidence_url": "https://biobran.bg/", "note": "biobran.bg is the Bulgarian distributor's site; the maker isn't named"}
+{"type": "brand", "brand_id": "e2c10b91-d9fa-495e-b347-015d1aec9f09", "maker": "ca82751c-677a-4b5b-b8d6-423ad066b413", "maker_evidence_url": "https://www.glenglassaugh.com", "distributor": "unknown", "note": "'Imported by Brown-Forman Beverages'"}
+{"type": "brand", "brand_id": "5d8f5310-fe61-4467-8674-b14a684256f1", "maker": "5325ab77-658a-4fb2-9a0c-797f5ad9743a", "maker_evidence_url": "https://www.galenika.rs", "distributor": "unknown", "note": "raws carry Galenika's supplier code '*BGAL'"}
+{"type": "brand", "brand_id": "51b09762-3092-4a6c-b688-5bd6e6be6b84", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f6f5577d-e24a-4176-b6be-cc1e7f3e9b28", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7573d3ce-0b54-43a6-8302-ae1045a95c56", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "167194b7-9bcc-410d-80b7-67351af04dcb", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a8c6792f-d9df-4f33-a6c0-66aa5bd75a86", "maker": "unknown", "distributor": "unknown", "note": "a glucometer and beef cold cuts under one name: not one brand"}
+{"type": "brand", "brand_id": "46a4c4e1-a52c-40a4-9bbd-9b5b845b852b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "dfa385bc-2ab0-44b4-b363-7c1fff76c334", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "60db906d-7e7c-4b41-82d5-6a3247b60590", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "44cf4f15-1f1c-4d5b-a8fb-1bb27033f3a7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f66e3d79-a8cc-4481-ba64-a18d879d92d0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f44aecd5-6249-449d-bdd7-806911ab48c3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "55c4cc18-5684-4c6e-ae9a-df1972a7c34d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "155e548a-5172-4109-94f6-5f92c6f98821", "maker": "unknown", "distributor": "unknown", "note": "believed to be Vitabiotics' (UK); not checked"}
+{"type": "brand", "brand_id": "796e7f19-b8d2-4375-abf2-fad377d88619", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "24be733b-4099-4c89-a09a-8b5d40f74647", "maker": "unknown", "distributor": "unknown", "note": "cheese plus a bread with cheese; maybe the same as Twins (pastry)"}
+{"type": "brand", "brand_id": "0fad3dc1-61a0-4ba3-9c7e-ca80594d1c63", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4f271f56-4b2d-469f-9f8b-7821a51caf8b", "maker": "unknown", "distributor": "unknown", "note": "seeds and nuts; see Blanco (batch 06), probably the same importer label"}
+{"type": "brand", "brand_id": "314b1f5f-db6c-4fc7-8241-4a74a3e547ff", "maker": "unknown", "distributor": "unknown", "note": "dishwasher products; believed to be Reckitt's (now Finish), not checked"}
+{"type": "brand", "brand_id": "e20e094b-562e-4a28-a283-2afc10864064", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0e7a1565-1b17-4818-a05f-f64587854dea", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f83e57ba-4009-4b02-bc2b-5652f848879c", "maker": "unknown", "distributor": "unknown", "note": "RC Cola, a licensed brand; the bottler isn't named"}
+{"type": "brand", "brand_id": "469100ee-0af2-4e24-bee2-4b86395c02c3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e9b39bd2-9324-4383-98e6-253554b2b71b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5d4d1b28-0d71-42ac-a9f5-8b4d624340f9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a90b9813-11d8-4a82-9de7-0e9eb74a10e1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "45c5bc7d-d4d5-4f38-8826-55e848b3bd33", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a5355050-1503-4995-b5d0-142fdb964603", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "94808e8f-d3ef-4f98-9eb4-ed47b0b8d8d7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0fe2693b-8dba-4b5a-957c-27afc85e12b8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "63ad9e57-8aec-4489-9a8c-abd90e22c88d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e652d76a-5f06-4c09-9ad3-cdc776ac2f05", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2517760a-a4bf-4430-b474-124f4eaedc98", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e9fbd134-0270-411b-9a35-8c7eac94c6a3", "maker": "unknown", "distributor": "unknown", "note": "cheese pastry plus an ironing board: not one brand"}
+{"type": "brand", "brand_id": "5064bcbb-2def-456b-9d4b-4e74d4012a18", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ebd96598-49d8-4169-b6c3-797743948194", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "9c47929a-382c-48ab-b083-d499fe795f35", "maker": "unknown", "distributor": "unknown", "note": "believed to be Ludovico Martelli's (7809c5ef); not checked"}
+{"type": "brand", "brand_id": "05234254-a32d-462a-8da7-572df2dc80a6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "11e7a123-26fa-428b-b94a-81d07edb76db", "maker": "unknown", "distributor": "unknown", "note": "a beer plus plastic spoons: not one brand"}
+{"type": "brand", "brand_id": "a2627bac-0b9a-4bc4-9b15-9045974cf5bc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ff6926a7-1b91-4fe6-9725-a5bdff2881db", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3ca0845a-7472-4c0b-a9a6-3afaedacbdb3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3d0f398f-3be7-435c-9815-2b5ccff6b00c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "47c01f88-8b91-4e01-b01f-ee209514324d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a2126a07-423d-4422-ba4b-78d20f08ced9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "40c3d3e2-c538-4ba4-ab49-4758aad2ddc6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8ce50d77-5b20-4a58-8fab-7dccb50a9787", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "663c9c7d-de34-46f2-acb5-d7647d72fb0c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ab370e7d-c1a0-4919-8384-c668a4dad650", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "77a7ec2f-c222-4411-8425-5a6d326a6c28", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b16c7156-c1c5-4f57-ba08-dac3cab2b24b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "91f8724e-2515-4cf8-896a-2583bd15a1b4", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ddb38f63-6e7a-4ff3-ac2b-455c9238a50b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "aafe032e-0327-43ec-a6c1-af82e58fc831", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c8649e0e-3eb6-49a9-ae9f-633db643400e", "maker": "unknown", "distributor": "unknown", "note": "cigarillos believed to be Arnold André's; not checked"}
+{"type": "brand", "brand_id": "9fc05926-5d27-4f42-9ef1-2360b61bc79d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "efcca086-bf61-4e3e-a15d-88936612fa52", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "70141957-3c26-4e55-8773-6a40d6d3f3ba", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "342a83da-af44-43dd-9627-72e002b16e38", "maker": "unknown", "distributor": "unknown", "note": "'Maria' biscuits are a biscuit type, probably not a brand"}
+{"type": "brand", "brand_id": "0c05b4d5-85f3-4a2d-bca8-2165562d499e", "maker": "unknown", "distributor": "unknown", "note": "juices; one raw reads 'ЕССЕ МИА'"}
+{"type": "brand", "brand_id": "53c7c809-90a5-48e1-874a-9c10fdb879c8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3a535e48-3c9c-4c25-8915-a1284ba53092", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "41f8d076-1464-4bca-87c7-60ff7b791953", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c600c543-714b-4f67-877a-d044cb31bb41", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "05ebe652-dcaa-4b7f-b342-d0b65066e448", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e8820d6a-5803-48a9-93fe-8252d629c844", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "abb4c783-5605-4cfc-8838-6ad2444ba397", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c0b048e2-84a0-4a54-be15-9e8b9753dfa9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "abb0d09b-e1d8-494b-ae81-b75829212463", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "bed3c02f-fcd1-4c0b-b3be-021464e90a5b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f01fab57-d5e4-4ee8-b191-469a48a32b21", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "af40166d-b314-4532-ac95-0f9548b513c3", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0b4864a8-1db7-4e7f-922e-4b6812258d66", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "64dda9a5-37f5-4db5-9101-70d195ccba70", "maker": "unknown", "distributor": "unknown", "note": "eggs ('Six Brothers'); a local farm, no page found"}
+{"type": "brand", "brand_id": "bbafe82f-4ac9-423b-adc8-2d909d104a04", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "23aba504-2d0b-4943-bf1a-72403a434af7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "55544b73-5240-4d8d-b639-4ab7a660cc2f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d70677fa-8246-47f3-af82-9fc8460c70da", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f13c603b-2b7d-40b1-825d-cdf04f35dd85", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3756605f-b214-4ae0-a453-8993ade63fb5", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "be965e0d-f34b-4ff9-acd0-18cb04f06892", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "94204506-d078-4c58-88f9-ccb06c046a99", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c778e7cc-df1e-46e3-9c76-43a63a1bc025", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0eaecd48-01ad-41d9-8d51-87075146e44f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4d8832a3-bf4f-411b-8e12-9c88d1c2f49c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e53e0686-d75d-4a2c-9f19-c38fc909ee16", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6b53350a-5f89-4057-936b-f5dc0d198533", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
