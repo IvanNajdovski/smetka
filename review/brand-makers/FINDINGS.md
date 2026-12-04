@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–36.
+brand-level detail. Covers batches 01–37.
 
 ## New companies declared in more than one batch
 
@@ -52,6 +52,8 @@ and point every `new:<key>` at it.
 
 - **Merge:** Johnson & Johnson (18) with Johnson's Baby (19). Both are
   Johnson's Baby lines and both went to Kenvue.
+- **Polmlek (34) and Warmia (37):** Warmia is a Polmlek cheese, so Polmlek's
+  brand should take the new Polmlek company too.
 - **TRIMEKS (17): split.** Trimeks is a Skopje shop (vitamini.mk), not a
   brand. Its 67 products are NOW Foods and Nutrex Hawaii (Bioastin, Hawaiian
   spirulina). No listing moves were written, because the checker only takes
@@ -162,6 +164,7 @@ note on each brand says what's mixed.
 - **Elle (35):** elle.rs is the magazine, not the perfume maker.
 - **Massimo (36):** a Bauer page on benross.com; the listings are croissants.
 - **Neon (36):** stabilo.com; the listings are denture boxes.
+- **GB (37):** justerinis.com's J&B Rare page.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
   in this batch.
 
@@ -187,10 +190,13 @@ decision lines say `unknown`. A quick check would settle each one.
 | Hijos de Rivera | Estrella Galicia (21) |
 | Kao | Bioré (22) |
 | Alkaloid | Skopryl (33) |
-| Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35), Valsacor, Wamlox, Co-Prenessa, Co-Roswera, Doreta, Elicea, Xerdoxo, Oprymea (36) |
+| Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35), Valsacor, Wamlox, Co-Prenessa, Co-Roswera, Doreta, Elicea, Xerdoxo, Oprymea (36), Roxiper, Helex (37) |
 | Novo Nordisk | Wegovy (33), Novofine (23), Ozempic, Rybelsus, Novonorm (36) |
 | Badel 1862 | Badel Vigor, Badel Korlat (36) |
 | Galafarm | Ibugal (36) |
+| Samyang Foods | Samyang (37; the site field is the US subsidiary) |
+| Berlin-Chemie | Siofor (37) |
+| Dr. Falk Pharma | Salofalk, Ursofalk (37) |
 | Frezyderm | AC-Norm (36, supplier code FREZ.) |
 | Nutrex Hawaii | Hawaiian (33), Bioastin (24) |
 | Hisense | Gorenje (22) |
@@ -215,6 +221,7 @@ code it has been used:
 | TRIM | Trimeks |
 | VIZI | Viziomed GBG, from stomachon.mk |
 | TOS | Tosama |
+| FREZ | Frezyderm (AC-Norm, 36; from memory, not confirmed) |
 
 Otherwise the code is only quoted in the note. A wholesaler-to-company table
 would turn many `unknown` distributors into MK distributors in one pass.
