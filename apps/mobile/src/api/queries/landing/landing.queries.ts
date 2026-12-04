@@ -8,13 +8,15 @@ export const PRODUCTS_PAGE_SIZE = 24;
 
 export const PRODUCTS_QUERY_KEY = ['products'];
 
+const HOUR_MS = 60 * 60 * 1000;
+
 const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =>
   (lastPage.page + 1) * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined;
 
-/** products a page at a time: a search (`q`, already debounced), a brand's
- *  (`brandId`) or a chain's (`chain` slug) */
+/** products a page at a time: a search (`q`, already debounced), a
+ *  department's or subcategory's, a brand's (`brandId`) or a chain's (`chain` slug) */
 export const useProductsInfiniteQuery = (
-  filter: Pick<Partial<TLandingProductsQuery>, 'q' | 'brandId' | 'categoryId' | 'chain'>,
+  filter: Pick<Partial<TLandingProductsQuery>, 'q' | 'brandId' | 'departmentId' | 'categoryId' | 'chain'>,
   enabled = true,
 ) =>
   useInfiniteQuery({
@@ -25,6 +27,16 @@ export const useProductsInfiniteQuery = (
     getNextPageParam: nextPage,
     enabled,
     placeholderData: keepPreviousData,
+  });
+
+/** Search's chips: the departments, or with `departmentId` its subcategories */
+export const useProductCategoriesQuery = (departmentId?: string, enabled = true) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, 'categories', departmentId ?? 'all'],
+    queryFn: () => landingService.getProductRows(departmentId),
+    select: (data) => data.rows.map((row) => ({ ...row.category, total: row.total })),
+    staleTime: HOUR_MS,
+    enabled,
   });
 
 export const useProductPageQuery = (id: string) =>
@@ -47,7 +59,6 @@ export const useListProductsQuery = (ids: string[]) =>
     placeholderData: keepPreviousData,
   });
 
-const HOUR_MS = 60 * 60 * 1000;
 
 /** today's deal departments and total (prices change once a day) */
 export const useDealsQuery = () =>

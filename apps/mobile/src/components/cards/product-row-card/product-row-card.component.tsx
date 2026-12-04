@@ -13,7 +13,8 @@ import type { IProductRowCardProps } from './product-row-card.types';
 
 // One product in a list (ui-components.md, "Product rows"): the photo opens
 // full size, the name opens the product page, Add to list is its own
-// button. The price is the cheapest chain's.
+// button. The price is the cheapest chain's (its logo under it); a
+// promotion's badge sits on the photo, as on apps/web's product card.
 export const ProductRowCard = ({ product, actions }: IProductRowCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('ProductRow');
@@ -22,29 +23,29 @@ export const ProductRowCard = ({ product, actions }: IProductRowCardProps) => {
   const isPromo = product.regularPrice !== undefined && product.regularPrice > product.price;
 
   return (
-    <View className="flex-row items-center gap-3 border-b border-line py-3">
-      <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} />
+    <View className="flex-row items-center gap-3 border-b border-line py-3.5">
+      <View>
+        <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} size={72} />
+        {isPromo && product.discountPct ? (
+          <View pointerEvents="none" className="absolute left-1 top-1 rounded-chip bg-amber px-1">
+            <Text className="text-xs font-semibold text-ink">{t('off', { pct: product.discountPct })}</Text>
+          </View>
+        ) : null}
+      </View>
       <View className="flex-1 gap-1">
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push({ pathname: '/products/[id]', params: { id: product.goldProductId } })}
           hitSlop={4}
         >
-          <Text numberOfLines={2} className="text-base text-foreground">
+          <Text numberOfLines={2} className="text-[15px] font-medium leading-5 text-foreground">
             {name}
           </Text>
         </Pressable>
-        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
-          <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>
-            {formatDenars(product.price, locale)}
-          </Text>
+        <View className="flex-row flex-wrap items-baseline gap-x-2">
+          <Text className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</Text>
           {isPromo && product.regularPrice !== undefined ? (
-            <Text className="text-sm text-slate line-through">{formatDenars(product.regularPrice, locale)}</Text>
-          ) : null}
-          {isPromo && product.discountPct ? (
-            <View className="rounded-chip border border-amber bg-amber-soft px-1.5">
-              <Text className="text-xs font-medium text-amber">{t('off', { pct: product.discountPct })}</Text>
-            </View>
+            <Text className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</Text>
           ) : null}
         </View>
         <View className="flex-row items-center gap-2">

@@ -263,7 +263,11 @@ React Native `Modal`, with "Open the product page"), the name is a
 is its own target. Rows: `cards/product-row-card` (search, promotions, a
 brand's or a chain's products, all through `lists/product-list`, which
 pages), `cards/list-line-card` (shopping list). Home's promotion tiles
-(`cards/deal-tile-card`) are whole-tile links, like the site's cards.
+(`cards/deal-tile-card`) are whole-tile links, like the site's cards. Both
+follow the site's product card: a promotion's badge sits on the photo
+(solid `amber`, `ink` text), the price is `foreground` with the old one
+struck through beside or under it, and the tile holds its name to two
+lines so prices line up along the row.
 
 ## `apps/mobile`
 
@@ -293,7 +297,8 @@ undone (no system dialogs); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
 larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
 `shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one
-picked (`bg-foreground`/`text-background`); `buttons/browse-link-button` a
+picked (`bg-foreground`/`text-background`), `isSmall` for a second,
+narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
