@@ -3,6 +3,7 @@ import type {
   IReportPage,
   ReportStatusEnum,
   IBrandPage,
+  ICompanyDirectory,
   ICompanyPage,
   IChainPage,
   ISitemapEntries,
@@ -118,6 +119,7 @@ import type {
   TLandingSimilarQuery,
   TLandingDealsQuery,
   TLandingCompanyDealsQuery,
+  TLandingCompanyDirectoryQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -289,7 +291,17 @@ export class ApiClient {
     return this.get(`/landing/brands/${encodeURIComponent(id)}`);
   }
 
-  /** public: a company page's header, its brands and department chips */
+  /** public: the companies directory, a page at a time, optionally a name search */
+  getCompanyDirectory(query: Partial<TLandingCompanyDirectoryQuery> = {}): Promise<ICompanyDirectory> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params.set(key, String(value));
+    }
+    const qs = params.toString();
+    return this.get(`/landing/companies${qs ? `?${qs}` : ''}`);
+  }
+
+  /** public: a company's page (header, brands, department chips) */
   getCompanyPage(id: string): Promise<ICompanyPage> {
     return this.get(`/landing/companies/${encodeURIComponent(id)}`);
   }

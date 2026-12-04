@@ -352,9 +352,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   brand's categories as `filter-chip`s that filter the compare list below
   (`brandId`, `categoryId`), then similar brands on `brand-ribbon`) and
   `/companies/[id]` (`layouts/company-page`: a maker's, brand owner's or
-  distributor's page, **signed-in users only for now**: the server renders
+  distributor's page; `/companies` (`layouts/company-directory-page`,
+  `cards/company-directory-card`) lists them, linked from the header and
+  mobile menu as "Companies"; both **signed-in users only for now**: the server renders
   an empty `noindex` shell, the client 404s anyone not signed in, and
-  `manufacturer-card` links only for signed-in users; to make it public,
+  `manufacturer-card` and the menus link only for signed-in users;
+  countries are stored in English and shown per locale by
+  `utils/helpers/country.helpers.ts` (Intl.DisplayNames); to make it public,
   restore the server fetch, metadata, Organization JSON-LD and sitemap entry
   from git history. Header with kind, country, description, counts and
   website; "Its brands" and "Brands it distributes in North Macedonia" as

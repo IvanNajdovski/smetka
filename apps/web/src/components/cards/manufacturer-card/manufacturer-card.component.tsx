@@ -1,13 +1,14 @@
 import { ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
 
 import { CompanyKindEnum } from '@smetka/shared-types';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
+import { countryName } from '@/utils/helpers/country.helpers';
 
 import type { IManufacturerCardProps } from './manufacturer-card.types';
 
@@ -20,6 +21,7 @@ import type { IManufacturerCardProps } from './manufacturer-card.types';
 export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked = true, className = '' }: IManufacturerCardProps) => {
   const t = useTranslations('Manufacturer');
   const localName = useLocalName();
+  const locale = useLocale();
   const { isAuthenticated } = useAuth();
   const name = localName({ mk: manufacturer.name, en: manufacturer.nameEn });
   const description = manufacturer.description
@@ -54,7 +56,7 @@ export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked =
           ) : (
             <p className="truncate font-semibold text-foreground">{name}</p>
           )}
-          {manufacturer.country ? <p className="text-xs text-slate">{manufacturer.country}</p> : null}
+          {manufacturer.country ? <p className="text-xs text-slate">{countryName(manufacturer.country, locale)}</p> : null}
         </div>
       </div>
       {description ? <p className="mt-3 text-sm leading-6 text-ink-2">{description}</p> : null}

@@ -1,7 +1,9 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
-import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingCompanyDealsQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema } from '@smetka/validation';
-import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingCompanyDealsQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
+import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingCompanyDealsQuerySchema,
+  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingCompanyDealsQuery,
+  TLandingCompanyDirectoryQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -112,6 +114,13 @@ export class LandingController {
   @Get('brands/:id')
   async brand(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.brandPage(id);
+  }
+
+  /** the /companies page: every company with a page, a page at a time,
+   *  optionally a name search (declared before companies/:id) */
+  @Get('companies')
+  async companies(@Query(new ZodValidationPipe(landingCompanyDirectoryQuerySchema)) query: TLandingCompanyDirectoryQuery) {
+    return this.landingService.companyDirectory(query);
   }
 
   /** the company page: a maker's or distributor's header and brands */

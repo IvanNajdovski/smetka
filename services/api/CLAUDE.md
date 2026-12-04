@@ -913,6 +913,10 @@ stores (not `excluded_from_comparison`) with coordinates from
 `geocode_confidence < 0.9`; a label repeated as address or town is dropped
 (`toChainStore()`), and `cities` counts the towns left.
 
+`GET /landing/companies` is the companies directory: every company with a
+page (the same rule as below), most products first, with brand and product
+counts and its top 4 brands, `q` searched in its names and translations,
+paged in SQL, not cached (declared before `companies/:id`).
 `GET /landing/companies/:id` is the company page's header: the company
 (name, `nameSq` from `manufacturer_translations`, kind, country, website,
 logo, description), `madeBrands` (`brands.manufacturer_id`) and

@@ -213,7 +213,8 @@
     "menu": "Menu",
     "products": "Products",
     "logIn": "Log in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "companies": "Companies"
   },
   "Highlight": {
     "viewAll": "View all",
@@ -663,6 +664,18 @@
     "metaTitle": "Brands and their prices · Сметка",
     "metaDescription": "{count} brands sold at the chains in North Macedonia: find a brand and compare its products' prices.",
     "metaDescriptionGeneric": "The brands sold at the chains in North Macedonia: find a brand and compare its products' prices."
+  },
+  "CompanyDirectory": {
+    "title": "Companies",
+    "subtitle": "Makers and distributors with products on Сметка, the ones with the most products first.",
+    "searchLabel": "Find a company",
+    "searchPlaceholder": "Company name, in Cyrillic or Latin",
+    "count": "{count, plural, one {{count} company} other {{count} companies}}",
+    "found": "{count, plural, one {{count} company found} other {{count} companies found}}",
+    "counts": "{brands, plural, one {{brands} brand} other {{brands} brands}} · {products, plural, one {{products} product} other {{products} products}}",
+    "unavailable": "The companies could not be loaded. Try again in a moment.",
+    "noMatch": "No company matches “{q}”.",
+    "empty": "No companies yet."
   },
   "ProductsPage": {
     "title": "Products",

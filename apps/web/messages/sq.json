@@ -213,7 +213,8 @@
     "menu": "Menyja",
     "products": "Produktet",
     "logIn": "Hyr",
-    "signUp": "Regjistrohu"
+    "signUp": "Regjistrohu",
+    "companies": "Kompanitë"
   },
   "Highlight": {
     "viewAll": "Shiko të gjitha",
@@ -663,6 +664,18 @@
     "metaTitle": "Brendet dhe çmimet e tyre · Сметка",
     "metaDescription": "{count} brende që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij.",
     "metaDescriptionGeneric": "Brendet që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij."
+  },
+  "CompanyDirectory": {
+    "title": "Kompanitë",
+    "subtitle": "Prodhuesit dhe distributorët me produkte në Сметка, së pari ata me më shumë produkte.",
+    "searchLabel": "Gjej një kompani",
+    "searchPlaceholder": "Emri i kompanisë, në cirilik ose latinisht",
+    "count": "{count, plural, one {{count} kompani} other {{count} kompani}}",
+    "found": "{count, plural, one {U gjet {count} kompani} other {U gjetën {count} kompani}}",
+    "counts": "{brands, plural, one {{brands} markë} other {{brands} marka}} · {products, plural, one {{products} produkt} other {{products} produkte}}",
+    "unavailable": "Kompanitë nuk mund të ngarkoheshin. Provoni përsëri pas pak.",
+    "noMatch": "Asnjë kompani nuk përputhet me “{q}”.",
+    "empty": "Ende nuk ka kompani."
   },
   "ProductsPage": {
     "title": "Produktet",

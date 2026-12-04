@@ -213,6 +213,22 @@ export const useBrandDirectoryInfiniteQuery = (q: string | undefined, department
     staleTime: 10 * 60 * 1000,
   });
 
+export const COMPANY_DIRECTORY_PAGE_SIZE = 30;
+
+// the /companies page (signed-in users only): every company with a page, a
+// page at a time ("Load more"), optionally a name search; fetched only once
+// the session is known (`enabled`)
+export const useCompanyDirectoryInfiniteQuery = (q: string | undefined, enabled: boolean) =>
+  useInfiniteQuery({
+    queryKey: ['landing', 'companies', 'directory', q ?? ''],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) => landingService.getCompanyDirectory({ q, page: pageParam, pageSize: COMPANY_DIRECTORY_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
+    staleTime: 10 * 60 * 1000,
+  });
+
 // the /products page's rows: every department, or one department's
 // subcategories; the server renders the department rows (`initialData`)
 export const useProductRowsQuery = (departmentId?: string, initialData?: ILandingProductRows, enabled = true) =>

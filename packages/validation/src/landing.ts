@@ -48,6 +48,15 @@ export const landingDealsQuerySchema = z.object({
 });
 export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
 
+// GET /landing/companies — the companies directory, a page at a time,
+// optionally a name search (each word in one of its names)
+export const landingCompanyDirectoryQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(0).max(500).default(0),
+  pageSize: z.coerce.number().int().min(1).max(60).default(30),
+});
+export type TLandingCompanyDirectoryQuery = z.infer<typeof landingCompanyDirectoryQuerySchema>;
+
 // GET /landing/companies/:id/deals — one page of the company's deals today
 export const landingCompanyDealsQuerySchema = z.object({
   page: z.coerce.number().int().min(0).max(1000).default(0),
