@@ -1,0 +1,123 @@
+{"type": "new_company", "key": "jens-schleicher", "name": "Јенс Шлајхер", "name_en": "Jens Schleicher", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://www.quickbury.de/impressum", "website": "https://www.quickbury.de/"}
+{"type": "new_company", "key": "mega-disposables", "name": "Мега Диспозаблс", "name_en": "Mega Disposables", "country": "Greece", "kind": "manufacturer", "evidence_url": "https://megadis.gr/en/products/family/pet-care-products/", "website": "https://megadis.gr/"}
+{"type": "new_company", "key": "anakom", "name": "Анаком", "name_en": "Anakom", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://www.anakom.mk/", "website": "https://www.anakom.mk/"}
+{"type": "new_company", "key": "alma-m", "name": "Алма-М", "name_en": "Alma-M", "country": "North Macedonia", "kind": "distributor", "evidence_url": "https://alma-m.mk/brands/hohe/", "website": "https://alma-m.mk/"}
+{"type": "new_company", "key": "marlenka", "name": "Марленка", "name_en": "Marlenka International", "country": "Czech Republic", "kind": "manufacturer", "evidence_url": "https://www.marlenka.cz/", "website": "https://www.marlenka.cz/"}
+{"type": "new_company", "key": "ponti", "name": "Понти", "name_en": "Ponti", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.pontiweb.it/en/", "website": "https://www.pontiweb.it/"}
+{"type": "new_company", "key": "granice", "name": "Границе", "name_en": "Granice", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://granice.rs/", "website": "https://granice.rs/"}
+{"type": "new_company", "key": "yenicag", "name": "Јеничаг", "name_en": "Yeniçağ Gıda", "country": "Turkey", "kind": "manufacturer", "evidence_url": "https://www.eceolives.com/en/", "website": "https://www.eceolives.com/"}
+{"type": "new_company", "key": "kukhnya-bez-granits", "name": "Кухња без граници", "name_en": "Torgovy Dom Kukhnya bez Granits", "country": "Russia", "kind": "brand_owner", "evidence_url": "https://big-lunch.ru/", "website": "https://big-lunch.ru/"}
+{"type": "new_company", "key": "bbc-spirits", "name": "БиБиСи Спиритс", "name_en": "BBC Spirits", "country": "France", "kind": "brand_owner", "evidence_url": "https://etsugin.com/en/"}
+{"type": "new_company", "key": "obala-grupa", "name": "Обала Група", "name_en": "Obala Grupa", "country": "Croatia", "kind": "brand_owner", "evidence_url": "https://www.obalagrupa.com/en/brands/limona/", "website": "https://www.obalagrupa.com/"}
+{"type": "new_company", "key": "izvor-vadin", "name": "Извор Вадин", "name_en": "Izvor Vadin", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://js.ugd.edu.mk/index.php/ijemt/article/download/4891/4334"}
+{"type": "brand", "brand_id": "59272157-44d3-4ef6-8c58-d003705eba36", "maker": "unknown", "distributor": "unknown", "note": "searched Хармони Фудс spices; nothing"}
+{"type": "brand", "brand_id": "94ec8563-a899-4745-bca3-58b208ed3f23", "maker": "new:jens-schleicher", "maker_evidence_url": "https://www.quickbury.de/impressum", "distributor": "unknown", "note": "quickbury.de is Jens Schleicher GmbH, Quickborn. Several raws also read 'ЈАУС' (Jaus Bakery, batch 05), so the bread may be Jaus's sold under Quickbury"}
+{"type": "brand", "brand_id": "81ef7d9f-32c4-4219-bc3a-e50c4f0c9fe0", "maker": "unknown", "distributor": "unknown", "note": "'crunchy' muesli; searched Кранчи, nothing; may be a product word"}
+{"type": "brand", "brand_id": "f126e9ad-ca16-4504-9bbc-4594997784b9", "maker": "new:mega-disposables", "maker_evidence_url": "https://megadis.gr/en/products/family/pet-care-products/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "6029d04c-c7de-4a07-bd8b-b74c355f36d3", "maker": "new:anakom", "maker_evidence_url": "https://www.anakom.mk/", "distributor": "none", "note": "anakom.mk is the brand's own site (it returned nothing to automated fetches); a local poultry producer"}
+{"type": "brand", "brand_id": "0cd6459d-e6b4-41a7-b11f-629e644424e6", "maker": "unknown", "distributor": "unknown", "note": "a Marvel licence on cups, boxes and napkins from various makers, not a maker's brand"}
+{"type": "brand", "brand_id": "d3d4b3fd-22e9-4b16-aecd-22e076f6c9f0", "maker": "unknown", "distributor": "new:alma-m", "distributor_country": "MK", "distributor_evidence_url": "https://alma-m.mk/brands/hohe/", "note": "Alma-M lists Hohe among its brands; the wafer maker isn't named"}
+{"type": "brand", "brand_id": "8ac2b7c6-a496-472b-b787-e2742930647f", "maker": "unknown", "distributor": "unknown", "note": "searched Дипло cleaners; nothing"}
+{"type": "brand", "brand_id": "91831638-167c-4681-a248-b6ae03b103bd", "maker": "unknown", "distributor": "unknown", "note": "egg dyes; not obviously Kendy (80a070f8); searched nothing more"}
+{"type": "brand", "brand_id": "d9231096-6512-4fd2-bcfb-8bc46b18319e", "maker": "new:marlenka", "maker_evidence_url": "https://www.marlenka.cz/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "ba3898a9-353f-44df-adbd-e38ee8bed384", "maker": "new:ponti", "maker_evidence_url": "https://www.pontiweb.it/en/", "distributor": "unknown", "note": "pontiweb.it returned nothing to automated fetches; it is the brand's own site"}
+{"type": "brand", "brand_id": "65d909cc-e768-442b-be75-69fb7edc7dd5", "maker": "unknown", "distributor": "unknown", "note": "searched Франка sudjuk and prosciutto; nothing"}
+{"type": "brand", "brand_id": "75b4ab92-94c0-4e07-9add-09ca1fee725f", "maker": "unknown", "distributor": "unknown", "note": "searched Јами tortillas; nothing"}
+{"type": "brand", "brand_id": "2efb4c30-d344-4da8-9788-52291b584faa", "maker": "unknown", "distributor": "unknown", "note": "peanuts plus e-cigarettes under one name"}
+{"type": "brand", "brand_id": "07f99b1c-b967-44a2-8587-1b37de0aaf0c", "maker": "unknown", "distributor": "unknown", "note": "lighters plus promo sets (MK cream, chocolate milk); 'MK' is too short to pin down"}
+{"type": "brand", "brand_id": "a38b9d29-01cb-4c5e-bb70-bae3bdcc5f40", "maker": "unknown", "distributor": "unknown", "note": "some raws add 'SPAR'; maybe a Spar private label"}
+{"type": "brand", "brand_id": "f338e9d7-96cd-4dd9-9c62-bd71f42083f8", "maker": "9ecd5109-2746-41fc-9334-a4c917e3c934", "maker_evidence_url": "https://www.tottis-bingo.gr/en/products.htm?brand=15", "distributor": "unknown", "note": "Champion croissants are Tottis Bingo's. 'ЈАФА ШАМПИОН' juices and the sparkling wine are other brands"}
+{"type": "brand", "brand_id": "1d3d96af-73fb-47ca-9ab8-6dcf75cfeb70", "maker": "unknown", "distributor": "unknown", "note": "candy with toys plus a toy hair dryer; searched, nothing"}
+{"type": "brand", "brand_id": "1ac395f3-5d8e-406c-b65f-5bad5a149572", "maker": "unknown", "distributor": "unknown", "note": "zaumorganic.com is a Skopje brand site that names no company"}
+{"type": "brand", "brand_id": "19453b97-acde-4cd4-a047-09f4dae72462", "maker": "unknown", "distributor": "unknown", "note": "croissant raws read 'ДЕЈЛИ ... ЕЛКА'; no company Elka found"}
+{"type": "brand", "brand_id": "08a55b6c-4228-4984-94be-4cc698357c79", "maker": "unknown", "distributor": "unknown", "note": "searched Дијана baklava; nothing"}
+{"type": "brand", "brand_id": "1e368cca-89ac-46cf-b2e8-c6d3aac25957", "maker": "unknown", "distributor": "unknown", "note": "bathroom accessories and bins; searched, nothing"}
+{"type": "brand", "brand_id": "920678a8-ee23-4378-8aba-ec652c7bb02a", "maker": "unknown", "distributor": "unknown", "note": "searched Вортекс cloths; nothing"}
+{"type": "brand", "brand_id": "e7a86e71-7278-495f-aabc-d7e3b8cfbb3d", "maker": "unknown", "distributor": "unknown", "note": "shop.delicia.mk is a shop naming no maker; frozen vegetables plus biscuits"}
+{"type": "brand", "brand_id": "6ca4df1c-884e-49a9-ba56-002fc86b562c", "maker": "unknown", "distributor": "unknown", "note": "searched Ирко cheese; nothing"}
+{"type": "brand", "brand_id": "c05d4ed7-ce8f-4376-892d-274e334d6051", "maker": "1d7306ed-0efc-4d40-9cae-9395b76f9ca8", "maker_evidence_url": "https://swisslion-takovo.com/en/proizvodi/linea-en/", "distributor": "unknown", "note": "the napolitanke read 'ЛИНЕА СЛ'. The wet wipes ('ЛИНЕА КАСА') and a bowl are other brands"}
+{"type": "brand", "brand_id": "7ee9fefb-0783-49fd-8b91-c582b3900f71", "maker": "unknown", "distributor": "unknown", "note": "tortillas; one raw reads 'ГРАНДИСИМО'; may be a product word"}
+{"type": "brand", "brand_id": "d4749c6d-cea9-49b5-84de-7915f2905de2", "maker": "unknown", "distributor": "unknown", "note": "'molino' means mill: Molino Pasini flours and Molino Peila polenta, two makers"}
+{"type": "brand", "brand_id": "54bfb416-1769-4f89-94fe-3a70396457ed", "maker": "unknown", "distributor": "unknown", "note": "searched Боксер deodorants; nothing"}
+{"type": "brand", "brand_id": "e273a572-730b-4ee9-bea7-b65fd38e3455", "maker": "unknown", "distributor": "unknown", "note": "searched Инкафе instant coffee; nothing"}
+{"type": "brand", "brand_id": "eaa6424e-f364-4d8e-b692-e33ff042601b", "maker": "unknown", "distributor": "unknown", "note": "pastries plus brooms under one name"}
+{"type": "brand", "brand_id": "4fd316c6-0d11-410c-bb14-b88b75c0ccee", "maker": "unknown", "distributor": "unknown", "note": "searched Тимко fish; nothing"}
+{"type": "brand", "brand_id": "005d3a44-913f-412f-a1d5-5973466d5b79", "maker": "unknown", "distributor": "unknown", "note": "Bavarella and Alpinetta mozzarella suggest Käserei Jäger, Germany; no page checked. Not Mast-Jägermeister"}
+{"type": "brand", "brand_id": "cd204940-188b-4594-a5eb-baf9fee7c488", "maker": "05ae8187-ebac-4592-a2fd-06eab9e2e899", "maker_evidence_url": "https://www.biscuitpeople.com/company/vincinni/contact", "distributor": "none", "note": "raws read 'АЛМИ ВИНЧИНИ'"}
+{"type": "brand", "brand_id": "92c8cbbc-ee5b-495c-9ec7-1590b265931d", "maker": "unknown", "distributor": "unknown", "note": "searched Алфол foil and bags; nothing"}
+{"type": "brand", "brand_id": "1c753f45-9fc2-4a8d-b97f-2ff17026bba0", "maker": "unknown", "distributor": "unknown", "note": "searched Бачило cheese; nothing"}
+{"type": "brand", "brand_id": "22d20b10-08d1-48bd-b56f-fcba121be6a9", "maker": "new:granice", "maker_evidence_url": "https://granice.rs/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "2554163e-c2b2-4e3a-99a6-0dcba60576c2", "maker": "e6180b31-6c2f-4ba1-b0fb-8d80c4bf5f67", "maker_evidence_url": "https://www.detrical.rs/", "distributor": "unknown", "note": "detrical.rs's footer reads 'Dr Theiss doo Beograd'"}
+{"type": "brand", "brand_id": "7fbaafcd-b1ab-4563-a9fb-59f99433df75", "maker": "new:yenicag", "maker_evidence_url": "https://www.eceolives.com/en/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "f0fbe414-2307-4882-aff1-51342808f653", "maker": "unknown", "distributor": "unknown", "note": "fish; searched Клара, nothing"}
+{"type": "brand", "brand_id": "03ebcff7-1419-48c2-8b89-c1336dc48b54", "maker": "new:kukhnya-bez-granits", "maker_evidence_url": "https://big-lunch.ru/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "64a11274-8ec7-472c-a4ac-0e51cd2f79e0", "maker": "unknown", "distributor": "unknown", "note": "canned cocktails; searched, nothing"}
+{"type": "brand", "brand_id": "5f4cdd63-c531-4374-96c7-5cae0a63e19e", "maker": "unknown", "distributor": "unknown", "note": "searched Кофета coffee creamer; nothing"}
+{"type": "brand", "brand_id": "f22044ab-4324-4447-85b4-d41480076454", "maker": "db4ad69b-97e4-4572-b9ba-264cc93710bc", "maker_evidence_url": "https://www.linex-probio.com/si-sl/domov/", "distributor": "unknown", "note": "Linex is Sandoz's (Lek) probiotic; the site returned nothing to automated fetches"}
+{"type": "brand", "brand_id": "7fd7dac4-2215-4af7-956e-ff5772bc27ba", "maker": "unknown", "distributor": "unknown", "note": "searched Оки Доки ajvar; nothing"}
+{"type": "brand", "brand_id": "66e10f05-90fd-414a-be65-411c819ef87b", "maker": "unknown", "distributor": "unknown", "note": "searched Брејк wafers; nothing"}
+{"type": "brand", "brand_id": "a69ba59c-42bd-4f6c-88ca-6af2359a60aa", "maker": "unknown", "distributor": "unknown", "note": "searched Го-Тини biscuits; nothing"}
+{"type": "brand", "brand_id": "95f56bb5-5eff-424a-8c1f-ae1316b99e56", "maker": "unknown", "distributor": "unknown", "note": "ice cream plus stuffed peppers and mushrooms; two makers"}
+{"type": "brand", "brand_id": "c7b94403-3e68-4af9-b46f-ed828b5a92ab", "maker": "05ae8187-ebac-4592-a2fd-06eab9e2e899", "maker_evidence_url": "https://www.biscuitpeople.com/company/vincinni/contact", "distributor": "none", "note": "raws read 'ДОЛЧЕЗА ... ВИНЧИНИ'; the gelatine may be another product"}
+{"type": "brand", "brand_id": "5835b25f-f020-4045-bf2c-d1d9818de106", "maker": "new:bbc-spirits", "maker_evidence_url": "https://etsugin.com/en/", "distributor": "unknown", "note": "etsugin.com names BBC Spirits as the brand's owner"}
+{"type": "brand", "brand_id": "6d37a759-c8dd-4771-abb2-e06beb6ff76f", "maker": "unknown", "distributor": "unknown", "note": "the website field credo-capital.com is a seller's page; Cleanic is believed to be Harper Hygienics (Poland), not checked"}
+{"type": "brand", "brand_id": "b7170617-aee4-47f7-8311-42a0881599b9", "maker": "unknown", "distributor": "unknown", "note": "searched Куалико chicken; nothing"}
+{"type": "brand", "brand_id": "58a6e07c-cc7b-4d28-a7c8-d16e805f8e5b", "maker": "c2ddb36a-e1b0-45cc-8aea-63f7827d657d", "maker_evidence_url": "https://cermat.com.mk", "distributor": "none", "note": "raws read 'ЛЕО ... ЦЕРМАТ'"}
+{"type": "brand", "brand_id": "881de754-d93c-4f22-b605-875757a839c9", "maker": "71b94565-79fd-427f-8e6c-d25779714603", "maker_evidence_url": "https://www.vitaminka.com.mk", "distributor": "none", "note": "the corn flakes read 'MILKOS VITAMINKA'. The UHT milk 'МИЛКОС' is another brand"}
+{"type": "brand", "brand_id": "462be4c2-c538-4769-a088-163b5b4e1e23", "maker": "unknown", "distributor": "unknown", "note": "a licence on croissants, water, plates and ice cream from various makers"}
+{"type": "brand", "brand_id": "8f3dd4ac-22d3-45ff-834a-d19ac010291b", "maker": "371b1a72-371e-48c7-9ee6-18ac866ec0e9", "maker_evidence_url": "https://bimilk.mk/", "distributor": "none", "note": "bimilk.mk names its coffee 'Flert'. The Флирт vodka is another brand"}
+{"type": "brand", "brand_id": "aabfe7ed-fba7-4771-a9ad-4aa9177df2c1", "maker": "unknown", "distributor": "unknown", "note": "jam, chocolate bananas and bread; searched, nothing"}
+{"type": "brand", "brand_id": "bc49dca2-821b-44cd-b463-9619d3e5f423", "maker": "unknown", "distributor": "unknown", "note": "alita.lt (Lithuania) returned nothing to automated fetches; Alita AB is likely the maker, not checked"}
+{"type": "brand", "brand_id": "4f9598ff-1faf-4852-851e-89d457537df5", "maker": "b793e2c7-a3f9-4b9d-83a0-1609bcd59249", "maker_evidence_url": "https://www.vindija.hr/en/products", "distributor": "unknown", "note": "vindija.hr promotes Vilikis yoghurt. Vindija is in companies.jsonl twice (b793e2c7 and df6077b2)"}
+{"type": "brand", "brand_id": "23531d3c-1359-4d80-b4ee-7a9003333e38", "maker": "unknown", "distributor": "unknown", "note": "the website field dinotoys.bg is a Bulgarian toy shop; candy eggs, toys and a flashlight under one name"}
+{"type": "brand", "brand_id": "36537d22-fd8a-40d8-9655-a834985347cd", "maker": "unknown", "distributor": "unknown", "note": "Domaćica tea biscuits are Kraš's in Croatia, but the 'Банини Домачица' raws suggest a Serbian Banini line; not checked"}
+{"type": "brand", "brand_id": "6a95b4ba-ad20-4684-acd0-b8ad656d145e", "maker": "unknown", "distributor": "unknown", "note": "searched Камра pâté; nothing"}
+{"type": "brand", "brand_id": "7d62a135-882a-4ca6-b7f4-39af8a79a795", "maker": "unknown", "distributor": "unknown", "note": "mymotto.eu shows no text"}
+{"type": "brand", "brand_id": "2579d324-4dcc-4342-89d5-1ff56fcb0faa", "maker": "unknown", "distributor": "unknown", "note": "parmesan and hard cheeses; one raw is Zdravje cheese ('КАШКАВАЛ ЗДРАВЈЕ ... МОН')"}
+{"type": "brand", "brand_id": "c1858f00-9d5c-49a0-963a-6d0017d1abc4", "maker": "unknown", "distributor": "unknown", "note": "shoe wipes and foam; searched, nothing"}
+{"type": "brand", "brand_id": "d930bbea-2a29-4a0d-a5ee-9484ca24a775", "maker": "unknown", "distributor": "unknown", "note": "rolling tobacco; searched, nothing"}
+{"type": "brand", "brand_id": "17bc6330-08b5-4d95-9de7-34f3e8835f4d", "maker": "unknown", "distributor": "unknown", "note": "searched Тофита candies; nothing"}
+{"type": "brand", "brand_id": "09a32cc1-71b9-4d78-afc0-b90625912946", "maker": "unknown", "distributor": "unknown", "note": "searched Фреска yoghurt; nothing"}
+{"type": "brand", "brand_id": "41e2b212-ebec-4d69-b6b9-1b815f684783", "maker": "506ddcb1-1f19-4f4d-b4dc-dc0ce9409c15", "maker_evidence_url": "https://www.parmalat.com/en/", "distributor": "unknown", "note": "raws read 'ШЕФ ПАРМАЛАТ'; Parmalat is Lactalis's"}
+{"type": "brand", "brand_id": "e1a1a111-1111-4111-8111-111111111111", "maker": "unknown", "distributor": "unknown", "note": "gouda and edam; probably not Bavaria (Netherlands, b9ebcdde), the brewer"}
+{"type": "brand", "brand_id": "032098d1-1655-48c2-ad8d-0b960dd1ff9d", "maker": "bd963027-412f-4dc1-8693-765d86603b32", "maker_evidence_url": "https://www.belvederevodka.com", "distributor": "unknown", "note": "Belvedere is an LVMH (Moët Hennessy) vodka"}
+{"type": "brand", "brand_id": "cd470318-0b1a-4123-a26a-da384e8d0397", "maker": "cef1e2f3-a2c4-49da-9d83-ab32f05df9c4", "maker_evidence_url": "https://www.alkaloid.com.mk", "distributor": "none", "note": "raw 'ЛОСИОН АЛКАЛОИД 100мл ДОМИНО'"}
+{"type": "brand", "brand_id": "409b5a74-4eab-4279-bf9a-d7242467d019", "maker": "unknown", "distributor": "unknown", "note": "searched Паста Гранде; nothing. May be the same as Grande (pasta), batch 05"}
+{"type": "brand", "brand_id": "ab5d2da5-879d-493a-a70b-aff130380f19", "maker": "unknown", "distributor": "unknown", "note": "a licence on sweets and juice"}
+{"type": "brand", "brand_id": "e7fd3de2-adf0-4eb3-af00-7a1d1edc01c9", "maker": "unknown", "distributor": "unknown", "note": "searched Типерс cotton buds; nothing"}
+{"type": "brand", "brand_id": "e17908b9-34e2-4a09-b4b8-aac313021de0", "maker": "new:izvor-vadin", "maker_evidence_url": "https://js.ugd.edu.mk/index.php/ijemt/article/download/4891/4334", "distributor": "none", "note": "as in batch 04, Еврозачин is Izvor Vadin's; create Izvor Vadin once"}
+{"type": "brand", "brand_id": "4f742e7f-044d-4fa1-a4bd-c7bdaa540ec9", "maker": "8e51e060-1c5a-4a37-9f8d-0792222f5a99", "maker_evidence_url": "https://www.kahlua.com/en-us/", "distributor": "unknown", "note": "Kahlúa is Pernod Ricard's"}
+{"type": "brand", "brand_id": "60d39a26-ac27-4445-a732-8ba964faf629", "maker": "unknown", "distributor": "unknown", "note": "bread named after Ovče Pole; one raw adds 'АЛ'"}
+{"type": "brand", "brand_id": "c3f2aea8-42f5-4408-9f36-18e9bb92f152", "maker": "unknown", "distributor": "unknown", "note": "searched Пикси-Викси wipes; nothing"}
+{"type": "brand", "brand_id": "697614e1-5aa4-422a-b768-ef32026b4ac6", "maker": "unknown", "distributor": "unknown", "note": "vodka; probably not Skyy (Campari); no page checked"}
+{"type": "brand", "brand_id": "c99753b6-6bb2-4273-95ce-50b449d3e131", "maker": "unknown", "distributor": "unknown", "note": "searched Хиги wipes; nothing"}
+{"type": "brand", "brand_id": "b1a57ccf-4b1e-4d56-9b85-9dce5d954385", "maker": "unknown", "distributor": "unknown", "note": "searched Мр Џекил absinthe; nothing"}
+{"type": "brand", "brand_id": "1c7fa68f-09f6-4836-b84b-27f04783c485", "maker": "unknown", "distributor": "unknown", "note": "searched Аме soap; nothing"}
+{"type": "brand", "brand_id": "77a8af06-5469-4eb3-850c-1f7a2d2b052e", "maker": "e6180b31-6c2f-4ba1-b0fb-8d80c4bf5f67", "maker_evidence_url": "https://www.apuretin.rs/", "distributor": "unknown", "note": "apuretin.rs's footer reads 'Dr Theiss doo Beograd'"}
+{"type": "brand", "brand_id": "a048b2a1-c1fb-4bdd-a31f-92a2fbd04552", "maker": "unknown", "distributor": "unknown", "note": "searched Ариси pesto; nothing"}
+{"type": "brand", "brand_id": "175d64f7-72ca-430d-95b1-a21f20952a3f", "maker": "unknown", "distributor": "unknown", "note": "searched Galileo sweetener; nothing"}
+{"type": "brand", "brand_id": "8a84c85b-8d9c-4157-8a10-a5481ea6f702", "maker": "unknown", "distributor": "unknown", "note": "searched Деликата pâté; nothing"}
+{"type": "brand", "brand_id": "0714cfec-bad9-482c-b5e7-d5bce6fa1213", "maker": "unknown", "distributor": "unknown", "note": "ice cubes; searched, nothing"}
+{"type": "brand", "brand_id": "0fe04165-1b2d-423a-b86b-394cd32811b4", "maker": "unknown", "distributor": "unknown", "note": "clancampbell.com didn't answer; once Pernod Ricard's, its current owner is not confirmed"}
+{"type": "brand", "brand_id": "6ae85e7b-f6f1-4c44-a57d-7c759300d7e9", "maker": "new:obala-grupa", "maker_evidence_url": "https://www.obalagrupa.com/en/brands/limona/", "distributor": "unknown", "note": "Obala Grupa, Zagreb, is a wholesaler and owns the brand"}
+{"type": "brand", "brand_id": "d0a4a0a4-9e24-4394-afa1-9b2cf273f53d", "maker": "unknown", "distributor": "unknown", "note": "hot sauce; searched, nothing"}
+{"type": "brand", "brand_id": "88a705ff-a973-4f66-9673-88f33af8973a", "maker": "8e51e060-1c5a-4a37-9f8d-0792222f5a99", "maker_evidence_url": "https://en.wikipedia.org/wiki/Monkey_47", "distributor": "unknown", "note": "Pernod Ricard holds a majority of Monkey 47"}
+{"type": "brand", "brand_id": "1f51d3a1-0d99-4fcb-9ca9-eccdb0b145f5", "maker": "unknown", "distributor": "unknown", "note": "searched Мартињак brandy; nothing"}
+{"type": "brand", "brand_id": "06b689d7-83d0-4259-8758-c95cd0c968a1", "maker": "unknown", "distributor": "unknown", "note": "a product description ('half thin'), probably not a brand"}
+{"type": "listing", "silver_id": "ed115371-5b67-4f23-be54-17f66db2ddb5", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "bc1819c3-6376-4420-a284-c56729b05bc1", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "cad84603-d900-43dc-9837-604bdd25667d", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "4a3f0daf-35eb-4231-a755-fcbba86a0c77", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "51e974ea-9ba6-4909-806b-ffe45e01626e", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "7d66547e-18dd-46fd-ab42-c4168fe27afe", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "6236ecd3-2475-4ab6-9046-6a1aefcfee0a", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "1b7c3d0a-3989-49fc-a3e4-fe9cb92e5b75", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "02b1bb55-7e56-41b5-9c0b-52456bf54e3d", "brand": "none", "unsure": true, "why": "not Tottis's Champion croissants"}
+{"type": "listing", "silver_id": "0c00a7b9-74f9-4065-8c3d-b2eb56391492", "brand": "none", "unsure": true, "why": "not Swisslion's Linea napolitanke"}
+{"type": "listing", "silver_id": "a913858a-0562-46f4-9da2-4904973c8e90", "brand": "none", "unsure": true, "why": "not Swisslion's Linea napolitanke"}
+{"type": "listing", "silver_id": "12eba0b4-5776-4162-9980-8c86d07ecc4f", "brand": "none", "unsure": true, "why": "not Swisslion's Linea napolitanke"}
+{"type": "listing", "silver_id": "fb4b4082-220e-436a-85b7-69c19111a30d", "brand": "none", "unsure": true, "why": "UHT milk, not Vitaminka's Milkos corn flakes"}
+{"type": "listing", "silver_id": "2d653490-3114-45e0-8291-2fc5639fba27", "brand": "none", "unsure": true, "why": "UHT milk, not Vitaminka's Milkos corn flakes"}
+{"type": "listing", "silver_id": "a536bbdc-eb2e-40ae-ad5b-7813079c9c5e", "brand": "none", "unsure": true, "why": "UHT milk, not Vitaminka's Milkos corn flakes"}
+{"type": "listing", "silver_id": "117663ed-92cb-4e7c-8249-b60a8674e547", "brand": "none", "unsure": true, "why": "vodka, not Bimilk's Flert coffee"}
+{"type": "listing", "silver_id": "f906e209-0c66-4330-b5a4-8e1c8457c453", "brand": "none", "unsure": true, "why": "vodka, not Bimilk's Flert coffee"}
