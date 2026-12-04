@@ -2,6 +2,6 @@ import type { ICompanyPage } from '@smetka/shared-types';
 
 export interface ICompanyPageProps {
   companyId: string;
-  /** rendered on the server (`app/companies/[id]/page.tsx`) */
+  /** unused while company pages are signed-in only (the server renders no data) */
   initialData?: ICompanyPage;
 }

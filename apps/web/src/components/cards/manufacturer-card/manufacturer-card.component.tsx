@@ -4,6 +4,7 @@ import { CompanyKindEnum } from '@smetka/shared-types';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
+import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -12,12 +13,14 @@ import type { IManufacturerCardProps } from './manufacturer-card.types';
 
 // who makes or distributes a brand, on the brand and product pages: logo (or
 // an icon), name, country, the description when one has been written, and the
-// website; the name links to the company page. A distributor company (Adrijus
+// website; the name links to the company page for signed-in users only
+// (company pages are hidden from everyone else for now). A distributor company (Adrijus
 // behind "Zogi") is labelled "Distributor", the brand's MK distributor
 // "Distributed in North Macedonia by".
 export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked = true, className = '' }: IManufacturerCardProps) => {
   const t = useTranslations('Manufacturer');
   const localName = useLocalName();
+  const { isAuthenticated } = useAuth();
   const name = localName({ mk: manufacturer.name, en: manufacturer.nameEn });
   const description = manufacturer.description
     ? localName({ mk: manufacturer.descriptionMk || manufacturer.description, en: manufacturer.description, sq: manufacturer.descriptionSq })
@@ -41,7 +44,7 @@ export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked =
           </span>
         )}
         <div className="min-w-0">
-          {linked ? (
+          {linked && isAuthenticated ? (
             <Link
               href={`/companies/${manufacturer.id}`}
               className="block truncate font-semibold text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"

@@ -1,5 +1,8 @@
 'use client';
 
+import { notFound } from 'next/navigation';
+import { useAuth } from '@/context/auth/useAuth.hook';
+
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon, BuildingOffice2Icon } from '@heroicons/react/20/solid';
@@ -23,7 +26,22 @@ import type { ICompanyPageProps } from './company-page.types';
 // website), the brands it makes and the brands it distributes in North
 // Macedonia, its products on promotion today (the home page's deals), then
 // every product of those brands on the compare list with department chips
-export const CompanyPage = ({ companyId, initialData }: ICompanyPageProps) => {
+// signed-in users only for now: nothing renders until the session is known,
+// and anyone else gets the 404 page
+export const CompanyPage = (props: ICompanyPageProps) => {
+  const { isHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
+  if (!isHydrated || (Boolean(accessToken) && isUserLoading)) {
+    return (
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
+        <Skeleton className="mt-10 h-56 rounded-card" />
+      </section>
+    );
+  }
+  if (!isAuthenticated) notFound();
+  return <CompanyPageContent {...props} />;
+};
+
+const CompanyPageContent = ({ companyId, initialData }: ICompanyPageProps) => {
   const t = useTranslations('CompanyPage');
   const tp = useTranslations('ProductPage');
   const localName = useLocalName();
