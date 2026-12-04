@@ -1,0 +1,108 @@
+{"type": "new_company", "key": "vogue-international", "name": "Вог Интернешнал", "name_en": "Vogue International", "country": "United States", "kind": "brand_owner", "evidence_url": "https://www.mauimoisture.com/", "website": "https://www.mauimoisture.com/"}
+{"type": "new_company", "key": "laktoza-kamjan", "name": "Лактоза Камјан", "name_en": "Laktoza Kamjan", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://www.laktozakamjan.com.mk/mk/", "website": "https://www.laktozakamjan.com.mk/"}
+{"type": "new_company", "key": "jgl", "name": "Јадран Галенски Лабораториј", "name_en": "Jadran Galenski Laboratorij (JGL)", "country": "Croatia", "kind": "manufacturer", "evidence_url": "https://www.jgl.hr/proizvodi/meralys", "website": "https://www.jgl.hr"}
+{"type": "new_company", "key": "nesti-dante", "name": "Нести Данте", "name_en": "Nesti Dante", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://nestidantesoap.co.uk/", "website": "https://nestidantesoap.co.uk/"}
+{"type": "new_company", "key": "otosan", "name": "Отосан", "name_en": "Otosan", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.otosan.com/it/", "website": "https://www.otosan.com/"}
+{"type": "new_company", "key": "tehnoalat-komerc", "name": "Техноалат Комерц - Атанас", "name_en": "Tehnoalat Komerc - Atanas", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://hinaproducts.mk/mk/", "website": "https://hinaproducts.mk/"}
+{"type": "new_company", "key": "koska", "name": "Коска", "name_en": "Koska", "country": "Turkey", "kind": "manufacturer", "evidence_url": "https://www.koska.com/tr", "website": "https://www.koska.com/"}
+{"type": "new_company", "key": "molendini", "name": "Молендини", "name_en": "Molendini", "country": "Serbia", "kind": "manufacturer", "evidence_url": "https://molendini.rs/", "website": "https://molendini.rs/"}
+{"type": "new_company", "key": "sis-industries", "name": "СИС Индастрис", "name_en": "SIS Industries", "country": "Bulgaria", "kind": "manufacturer", "evidence_url": "https://savoy.bg/", "website": "https://savoy.bg/"}
+{"type": "new_company", "key": "alcon", "name": "Алкон", "name_en": "Alcon", "country": "Switzerland", "kind": "manufacturer", "evidence_url": "https://systane.myalcon.com/", "website": "https://www.alcon.com"}
+{"type": "new_company", "key": "ursapharm", "name": "Урзафарм", "name_en": "URSAPHARM", "country": "Germany", "kind": "manufacturer", "evidence_url": "https://hylo.gr/", "website": "https://www.ursapharm.de"}
+{"type": "new_company", "key": "intermed", "name": "Интермед", "name_en": "InterMed Pharmaceutical Laboratories", "country": "Greece", "kind": "manufacturer", "evidence_url": "https://chlorhexil.rs/"}
+{"type": "new_company", "key": "alpiland", "name": "Алпиленд", "name_en": "Alpiland", "country": "Greece", "kind": "manufacturer", "evidence_url": "https://www.alpiland.gr/", "website": "https://www.alpiland.gr/"}
+{"type": "brand", "brand_id": "62c06c8d-5347-456b-9849-0554df9de7a4", "maker": "new:vogue-international", "maker_evidence_url": "https://www.mauimoisture.com/", "distributor": "unknown", "note": "mauimoisture.com: '©Vogue International LLC'. Vogue International is believed to be part of Kenvue (bd624693)"}
+{"type": "brand", "brand_id": "a5819516-e292-4c99-a7df-e5020cb54028", "maker": "new:laktoza-kamjan", "maker_evidence_url": "https://www.laktozakamjan.com.mk/mk/", "distributor": "none", "note": "'© Laktoza Kamjan'"}
+{"type": "brand", "brand_id": "99946046-a983-45e0-8319-1f264d606f0f", "maker": "new:jgl", "maker_evidence_url": "https://www.jgl.hr/proizvodi/meralys", "distributor": "unknown", "note": "JGL is also new in batches 14 and 20: create it once"}
+{"type": "brand", "brand_id": "b10c6eac-98c1-4ae7-8c3f-15d19a3537e7", "maker": "new:nesti-dante", "maker_evidence_url": "https://nestidantesoap.co.uk/", "distributor": "unknown", "note": "the UK site: '© Nesti Dante'; Italy (Florence) is from memory"}
+{"type": "brand", "brand_id": "83c0bea3-c406-4d80-8b9e-0d897f2d41a0", "maker": "new:otosan", "maker_evidence_url": "https://www.otosan.com/it/", "distributor": "unknown", "note": "'Otosan Srl'"}
+{"type": "brand", "brand_id": "a1d10de8-f9c7-42fe-9a90-1329850c56ec", "maker": "new:tehnoalat-komerc", "maker_evidence_url": "https://hinaproducts.mk/mk/", "distributor": "none", "note": "hinaproducts.mk: 'Техноалат Комерц - Атанас ДООЕЛ Гевгелија - Хина Продуктс'"}
+{"type": "brand", "brand_id": "b69853ea-8845-4488-aa20-15fe89ff7542", "maker": "new:koska", "maker_evidence_url": "https://www.koska.com/tr", "distributor": "unknown"}
+{"type": "brand", "brand_id": "9e208c5f-e009-4db1-b3d5-0f2c49e871b1", "maker": "new:molendini", "maker_evidence_url": "https://molendini.rs/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "6754278c-1284-47fc-8aed-c0c77ea8b462", "maker": "new:sis-industries", "maker_evidence_url": "https://savoy.bg/", "distributor": "unknown", "note": "savoy.bg: '© 2025 СИС Индустрийс ООД'"}
+{"type": "brand", "brand_id": "fb20ea00-e406-4178-85e4-f13bebc6d19a", "maker": "new:alcon", "maker_evidence_url": "https://systane.myalcon.com/", "distributor": "unknown"}
+{"type": "brand", "brand_id": "da157be9-52fc-4a60-9634-701c8b0013fe", "maker": "new:ursapharm", "maker_evidence_url": "https://hylo.gr/", "distributor": "unknown", "note": "hylo.gr names URSAPHARM S.A. (Athens), the Greek arm of Germany's URSAPHARM"}
+{"type": "brand", "brand_id": "d9e79150-321a-4b8e-ad36-ee9f34d9e01e", "maker": "new:intermed", "maker_evidence_url": "https://chlorhexil.rs/", "distributor": "unknown", "note": "chlorhexil.rs: 'Proizvođač i uvoznik INTERMED S.A.', Athens; Andromeda Pharm d.o.o. (Belgrade) runs the Serbian site"}
+{"type": "brand", "brand_id": "e3697610-c5af-452c-a28e-21d7e7d834bb", "maker": "new:alpiland", "maker_evidence_url": "https://www.alpiland.gr/", "distributor": "unknown", "note": "'© 2026 Alpiland S.A'"}
+{"type": "brand", "brand_id": "86914cda-6c5b-4ab5-b06b-cd65f27ca48a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d1fc17c0-0985-41a0-8fa6-51eafadb0601", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "c3536458-83ce-41b4-864c-b43644d7117e", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "857a5588-2355-45e6-b28f-d2d89b4be278", "maker": "unknown", "distributor": "unknown", "note": "omron-healthcare.com returned almost nothing; believed to be Omron Healthcare (Japan), not confirmed"}
+{"type": "brand", "brand_id": "4691920c-7794-4a60-8f3a-0630eb74ef73", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "619a0c1b-4d15-4a87-a877-f7282f2331f0", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8194059a-2af6-4ac4-9883-c71438c5adfc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "02e2a4b9-672f-4a0a-8180-076609c7b5bf", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f231d998-43aa-4c52-9892-ccbeb16cc3aa", "maker": "unknown", "distributor": "unknown", "note": "dried fruit plus body care: not one brand"}
+{"type": "brand", "brand_id": "074e16ab-e96d-447d-86ad-6c5258ba7ef5", "maker": "unknown", "distributor": "unknown", "note": "mosquito devices plus sun care: not one brand"}
+{"type": "brand", "brand_id": "19a8109b-cfc2-4997-a010-3de0850c40da", "maker": "unknown", "distributor": "unknown", "note": "chalpha.bg names no company; believed to be Gelita's (Germany), not confirmed"}
+{"type": "brand", "brand_id": "f8b3ff66-c615-4633-9b15-126974b7e296", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "b0a6a642-0f6a-4b4e-b216-d9bb1eef3004", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a3d9dd60-bbad-4590-bda6-39097ee16a6c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "2eeec34c-2148-4ea4-aebb-b69fbfc665e7", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "bcdfb896-13fc-4885-b24c-30ee501acb4d", "maker": "unknown", "distributor": "unknown", "note": "breads and strudels ('ЖП'); probably the Prilep bakery Žito Prilep, no page found"}
+{"type": "brand", "brand_id": "5e7f56b1-5341-448d-a8c2-074821a7faf1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "6c2fc222-6c40-4af8-8706-d09051727a25", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cc86226b-53fc-4446-ab1d-ba5233d00030", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "4910fb74-4ce9-450b-b527-c26319f6d2b7", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ce88b93e-9fd7-4d28-9a75-3109e21820e1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "41b4a8c1-6a78-44d5-87d9-8ee3bbf3c702", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "15aca9a9-3d22-4755-82c9-8ca747ffaa25", "maker": "unknown", "distributor": "unknown", "note": "orthomol.mk names no company; believed to be Orthomol GmbH (Germany), not confirmed"}
+{"type": "brand", "brand_id": "65d028ab-c61b-46aa-a81e-e04442756da8", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "bf25c84b-9639-4de3-87e2-26f4fa93e259", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "0790a9ce-01a6-47ad-84ac-31d173811b65", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "39733763-0564-4efc-893c-318ae4c2eb07", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "b0514715-3fe0-4eb2-ab32-d289992051bc", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a0f4e072-336b-49a6-a75a-91e7b23e2efe", "maker": "unknown", "distributor": "unknown", "note": "detergents and liquid soaps ('ФЕМИЛИ КЛИН'); nothing found"}
+{"type": "brand", "brand_id": "32f7637b-d5f6-47cb-9df8-7587d053f49f", "maker": "unknown", "distributor": "unknown", "note": "herbanatura.mk: '© Herba Natura', no legal entity"}
+{"type": "brand", "brand_id": "f78fafc6-330a-40f9-937a-83f37cc65ab6", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cab54d17-9338-4c0d-b053-a4ea728e1846", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "dd0e58d2-b202-49a0-bc24-d988ca12f012", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "55040f65-f0ac-465d-b9ee-c877e872e171", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8e621d3e-3f4f-4c81-b003-db62720014c1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "5d7831e2-ac78-4d85-9bdb-a02dd243a7b6", "maker": "unknown", "distributor": "unknown", "note": "granola plus chocolate candy: probably not one brand"}
+{"type": "brand", "brand_id": "3ac3baad-0a85-4832-9fd9-7e1a28858359", "maker": "unknown", "distributor": "unknown", "note": "cigars; believed to be Imperial Brands' (Tabacalera), not checked"}
+{"type": "brand", "brand_id": "9a5cfb8a-32d1-49bf-9d4d-1f1a01cad857", "maker": "unknown", "distributor": "unknown", "note": "jam plus frozen quail and duck: not one brand"}
+{"type": "brand", "brand_id": "b1b88d31-d4f1-4efc-98dc-f4dbd5037c4a", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "ec93ddbe-013c-4648-b9f3-da4c69606e27", "maker": "unknown", "distributor": "unknown", "note": "oils at dm; no link to Gala Luks or Galafarm found"}
+{"type": "brand", "brand_id": "308ad707-61a8-4ec3-a49e-4f3f0615135f", "maker": "unknown", "distributor": "unknown", "note": "bureks; the company Gala Luks (14f7e76a) has the same name, but nothing links them on a page"}
+{"type": "brand", "brand_id": "64ddf081-8018-4251-9c93-d790a5043cf1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b63cf0bf-71bc-46b2-9cc6-50ccf73eef90", "maker": "unknown", "distributor": "unknown", "note": "raws read 'ВИЛЕДА ГЛИТЗИ': a Vileda line, which is Freudenberg's (79740eb0); no page checked"}
+{"type": "brand", "brand_id": "1c76b31f-b028-44e2-b60c-216b9c30e34d", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "1c3f8210-c25c-4383-920c-184818623a35", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "fc84d1f2-d23b-4ae8-911c-2f757536e429", "maker": "unknown", "distributor": "unknown", "note": "estrellagalicia.com refused automated fetches; believed to be Hijos de Rivera's, not confirmed"}
+{"type": "brand", "brand_id": "383c96cf-fbe4-4eb4-97a2-a542098fcf15", "maker": "unknown", "distributor": "unknown", "note": "believed to be UPSA's, not checked"}
+{"type": "brand", "brand_id": "3cccb14f-e136-4eaf-ad80-66cd79d837b2", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e1c57394-b1cf-4e78-8b4f-ed1785cff37d", "maker": "unknown", "distributor": "unknown", "note": "ksecret.com: '© K-SECRET', no legal entity"}
+{"type": "brand", "brand_id": "5ab4daf3-fb65-4d0b-b06c-5c9f99a7eb36", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "01dc090c-fe72-4534-9754-0180d4b80cd1", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "53556851-515a-42b6-9120-8367dc09d496", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "111d1e68-8bb1-4a12-90f2-687bf381f368", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3eba6377-0ff2-41d2-9c96-97e74f0e7f15", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f06d8e59-8c61-4425-9259-ec586b3cd65f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "766b44a1-b147-427c-8d4f-bfa577d8dc65", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "351822b3-316d-4799-82da-6d08873a03cf", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "9acb7a1f-bee1-4f4d-a766-009eb8240b54", "maker": "unknown", "distributor": "unknown", "note": "the website field is A. Le Coq (Estonia), which does make cocktails; its page names no company"}
+{"type": "brand", "brand_id": "a1d78b99-181f-4ac8-bf5b-87565de51503", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "8c2dc1ed-8e7e-4fdc-9d6f-780989ee9895", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "f1db8351-e840-4238-b3f2-b9eb55b8872f", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "77f4fb0b-ef22-4416-abe7-227a30721e09", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d282d73c-18fa-4f0a-9071-cd0457160d61", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "b67ad610-3c79-4e91-ac5c-7ee7a89348a9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "cc66453d-cb72-4dd4-b365-bab54b752955", "maker": "unknown", "distributor": "unknown", "note": "believed to be Lohmann & Rauscher's, not checked"}
+{"type": "brand", "brand_id": "b77f72c9-0b27-4569-9b7c-86001d00864f", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a33bf3c6-a37c-4865-9635-0c8540329b9b", "maker": "unknown", "distributor": "unknown", "note": "cigars; believed to be Manifatture Sigaro Toscano's, not checked"}
+{"type": "brand", "brand_id": "550c92c6-ef2d-48bf-943a-61c2da691d5b", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "0f1db710-386a-4dec-aba9-812c5612b9fa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "467b9e8a-35ab-46c6-b1e3-86ad164000ba", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "aa881faf-d1d2-42d7-aeb6-2d86833778ac", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "97fbfb2f-8fd8-4749-9cb3-06f48ae593f9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "e243e9d6-b103-4314-b51f-8202b4b3c831", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "a532aecf-bc93-4da2-8cc6-b433e832738c", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "7b6e3606-6072-4ac1-9d48-db97b429208c", "maker": "unknown", "distributor": "unknown", "note": "ardbeg.com refused automated fetches; believed to be LVMH's (Glenmorangie), not confirmed"}
+{"type": "brand", "brand_id": "ccb96633-3470-4aec-b190-ad4509f00c6b", "maker": "unknown", "distributor": "unknown", "note": "listed only at DIM and Žur Market with identical texts, like Top and Twisty"}
+{"type": "brand", "brand_id": "652f78f0-e800-45e7-925d-541bc28ff9b9", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "d2af98ec-bdfc-4059-b1c0-4dbd4e46368d", "maker": "unknown", "distributor": "unknown", "note": "raws carry the code '(SPAN)'; believed to be Spanish (Catalysis), not checked"}
+{"type": "brand", "brand_id": "c0b16e74-cfdc-40a8-bcc6-b10b96d213db", "maker": "unknown", "distributor": "unknown", "note": "believed to be Abbott's (Viatris in some markets), not checked"}
+{"type": "brand", "brand_id": "81399f26-d388-4954-9ce6-21cd522a8787", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
+{"type": "brand", "brand_id": "3964ef93-f9a1-406f-8efa-3d1ae4eba44d", "maker": "unknown", "distributor": "unknown", "note": "'VAL PLUS' valsartan tablets plus one hair-styling product: not one brand"}
+{"type": "brand", "brand_id": "e51a89b8-3e62-498a-b462-5ecbe6ad5faa", "maker": "unknown", "distributor": "unknown", "note": "not researched beyond the listing texts, which name no maker"}
