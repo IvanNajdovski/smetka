@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–29.
+brand-level detail. Covers batches 01–30.
 
 ## New companies declared in more than one batch
 
@@ -32,6 +32,7 @@ and point every `new:<key>` at it.
 | Dietpharm | 15, 18, 22 |
 | Pharmas | 16, 22 |
 | Labo International | 19, 20 |
+| Dabest 1985 | 19, 30 |
 
 - **Medis Slovenia vs Medis MK.** `medis-si` (batch 14, Defendyl's owner)
   is Medis Slovenia; `medis` is the MK distributor. They may be one group.
@@ -115,7 +116,7 @@ Some of these are real third-party brands, so check before flagging:
 | Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29). The chain is company `96222a67`. |
 | Ramstore | Princip (19) |
 | Tinex | Moja Pekara (27): 54 breads, "my bakery"; Königlich (28): 46 cleaning products |
-| Spar | Duo Food, Smit Gastronom (28): ready meals and salads, maybe deli suppliers |
+| Spar | Duo Food, Smit Gastronom (28), Kreativ (30): ready meals and salads, maybe deli suppliers. Dabest (30) is one: Dabest 1985. |
 | Vero | Belle France (27): the French buying group CABF's label, which Vero imports |
 | Žito | the "Pure" rows now under Pure Air (18) |
 

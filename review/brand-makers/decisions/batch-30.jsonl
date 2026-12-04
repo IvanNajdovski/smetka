@@ -1,0 +1,47 @@
+{"type": "new_company", "key": "theras", "name": "Терас Консјумер Хелт", "name_en": "Theras Consumer Health", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.picsolution.com/en", "website": "https://www.picsolution.com/"}
+{"type": "new_company", "key": "vendoleo", "name": "Вендолео", "name_en": "Vendoleo", "country": "Germany", "kind": "brand_owner", "evidence_url": "https://www.treaclemoon.de/", "website": "https://www.treaclemoon.de/"}
+{"type": "new_company", "key": "dabest-1985", "name": "Дабест 1985", "name_en": "Dabest 1985", "country": "North Macedonia", "kind": "manufacturer", "evidence_url": "https://aksamluk.mk/", "website": "https://aksamluk.mk/"}
+{"type": "brand", "brand_id": "949a4c64-ef81-4557-8305-40c90286c90d", "maker": "new:theras", "maker_evidence_url": "https://www.picsolution.com/en", "distributor": "unknown", "note": "'© 2002-2026 Theras Consumer Health S.r.l.'"}
+{"type": "brand", "brand_id": "0f58f61b-f9e9-451c-bd4f-bc5538ce4e85", "maker": "new:vendoleo", "maker_evidence_url": "https://www.treaclemoon.de/", "distributor": "unknown", "note": "'die 2011 gegründete Vendoleo GmbH in München'"}
+{"type": "brand", "brand_id": "65dfed52-cb2b-4e83-855d-b5908858da4f", "maker": "new:dabest-1985", "maker_evidence_url": "https://aksamluk.mk/", "distributor": "none", "note": "ready meals at Spar under the company's own name; aksamluk.mk is '© ДАБЕСТ – 1985 ДООЕЛ'. Dabest 1985 is new in batch 19 too (Akšamluk): create once"}
+{"type": "brand", "brand_id": "07757a42-cf39-4b6a-8cc4-5f343bba8d94", "maker": "unknown", "distributor": "unknown", "note": "toothpastes at Zegin; nothing found"}
+{"type": "brand", "brand_id": "a1ca7891-3321-4898-bad2-25a3ef502465", "maker": "unknown", "distributor": "unknown", "note": "pasta, all at Tinex; believed to be Antico Pastificio Morelli (Italy), not checked"}
+{"type": "brand", "brand_id": "e7629f9b-68b8-4152-b7e2-ba13a2332b4c", "maker": "unknown", "distributor": "unknown", "note": "breast pumps and milk bags at Zegin; nothing found"}
+{"type": "brand", "brand_id": "c0c0eac9-5114-44c6-9480-99efe9365cac", "maker": "unknown", "distributor": "unknown", "note": "barber products at Tinex; believed to be Schorem/Reuzel BV (Netherlands), not checked"}
+{"type": "brand", "brand_id": "aa6d544d-b0b2-4856-9a98-8ef78cfaba08", "maker": "unknown", "distributor": "unknown", "note": "hair and beauty tools at Ramstore; believed to be Sibel (Belgium), not checked"}
+{"type": "brand", "brand_id": "3a63dd05-c3ca-44d8-a916-32710fbc0b7a", "maker": "unknown", "distributor": "unknown", "note": "small appliances at Amaro; believed to be De'Longhi's, not checked"}
+{"type": "brand", "brand_id": "dfdd27ca-b16c-4d98-98a2-60150d6bae05", "maker": "unknown", "distributor": "unknown", "note": "inopharm.eu names no company in its page text"}
+{"type": "brand", "brand_id": "d0cb6558-ed31-4140-ac43-6eeee7a38fce", "maker": "unknown", "distributor": "unknown", "note": "Greek yogurt, all at Tinex; believed to be Koukakis Farm (Greece), not checked"}
+{"type": "brand", "brand_id": "db065402-e85f-4751-8cd3-d775bac664dd", "maker": "unknown", "distributor": "unknown", "note": "midha.co.kr: 'Copyright © 미다' (Korean), no legal entity in English"}
+{"type": "brand", "brand_id": "703a5622-0ef6-49ac-b6f0-2e4f7492bd36", "maker": "unknown", "distributor": "unknown", "note": "pet food, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "0d2e96e8-ee21-465c-bb32-fc518b6dbbf4", "maker": "unknown", "distributor": "unknown", "note": "mops and cleaning tools, all at Ramstore; nothing found"}
+{"type": "brand", "brand_id": "538c532e-05f4-4a20-99a8-05cab1f4f2f3", "maker": "unknown", "distributor": "unknown", "note": "joanna.pl: '© 2026 Joanna', no legal entity (Poland)"}
+{"type": "brand", "brand_id": "d31d3e2d-8816-40b3-bd30-cdf82f516f0b", "maker": "unknown", "distributor": "unknown", "note": "sun and face care at Viola; nothing found"}
+{"type": "brand", "brand_id": "4ab340e0-6857-4268-98c0-ca0d79985eab", "maker": "unknown", "distributor": "unknown", "note": "Korean cosmetics at Zegin; nothing found"}
+{"type": "brand", "brand_id": "c48ee888-4ffb-4544-80f3-72c44d18a3ca", "maker": "unknown", "distributor": "unknown", "note": "luvum.co.kr: '© 2024 Luvum', no legal entity (South Korea)"}
+{"type": "brand", "brand_id": "0ec9d9e8-a92b-43e8-bef8-641cee73affe", "maker": "unknown", "distributor": "unknown", "note": "hair masks at Spar; nothing found"}
+{"type": "brand", "brand_id": "a1d154dd-5c96-4737-9aa8-f9e8a7512096", "maker": "unknown", "distributor": "unknown", "note": "buebchen.de refused automated fetches; Bübchen is believed to be Nestlé's, not checked"}
+{"type": "brand", "brand_id": "ba4e097d-db0d-4d3e-b9ec-3629a878352a", "maker": "unknown", "distributor": "unknown", "note": "phone holders and lamps at Stokomak; nothing found"}
+{"type": "brand", "brand_id": "d67e5890-c889-4c97-88df-6a8648ac92c5", "maker": "unknown", "distributor": "unknown", "note": "napkins and paper towels, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "b6cd7233-a1e9-4404-b020-09bdda59326b", "maker": "unknown", "distributor": "unknown", "note": "centellian24.com refused automated fetches; believed to be Dongkook Pharmaceutical's, not checked"}
+{"type": "brand", "brand_id": "052b70f7-48db-429a-a115-84f4027bc006", "maker": "unknown", "distributor": "unknown", "note": "favaris.com returned nothing"}
+{"type": "brand", "brand_id": "3e72dd81-9bc2-4888-9c09-ff22f9c0f5a4", "maker": "unknown", "distributor": "unknown", "note": "frozen fish and fruit at Spar; 'Jugokokta' reads like an MK frozen-food importer's name; jugokokta.com.mk returned nothing"}
+{"type": "brand", "brand_id": "2c30e4e8-ee0e-4f15-abdb-8f887471c1f7", "maker": "unknown", "distributor": "unknown", "note": "crackers and cakes at Vero; nothing found"}
+{"type": "brand", "brand_id": "747bea48-5167-4b89-9e0c-d53b2e6f074d", "maker": "unknown", "distributor": "unknown", "note": "gluten-free biscuits and flours at dm; nothing found"}
+{"type": "brand", "brand_id": "1b05b0af-4890-44f4-a9d8-065ba6029e58", "maker": "unknown", "distributor": "unknown", "note": "wound dressings at Eurofarm; nothing found"}
+{"type": "brand", "brand_id": "1952a8b5-b153-487a-8718-018bcb8f7e0e", "maker": "unknown", "distributor": "unknown", "note": "baby accessories at Spar; nothing found"}
+{"type": "brand", "brand_id": "c4880b77-d2ce-4c12-ac9b-4f554458b213", "maker": "unknown", "distributor": "unknown", "note": "pastries, all at Spar; probably a local bakery, nothing found"}
+{"type": "brand", "brand_id": "f0d1f518-f6fb-4d64-b3d0-a815013c9472", "maker": "unknown", "distributor": "unknown", "note": "Korean cosmetics at Zegin; nothing found"}
+{"type": "brand", "brand_id": "2f14677e-6974-4c13-999d-c059daca7c19", "maker": "unknown", "distributor": "unknown", "note": "economicparfemi.mk: '© Economic Parfemi Makedonija', no legal suffix: probably the MK seller, not the maker"}
+{"type": "brand", "brand_id": "dfe2091f-f677-4a75-b8e8-0f3271cbaa40", "maker": "unknown", "distributor": "unknown", "note": "candies at Žito; believed to be Kraš's (Croatia), not checked"}
+{"type": "brand", "brand_id": "52dbf9d2-49cf-4706-9d2a-c3f6e283f74e", "maker": "unknown", "distributor": "unknown", "note": "bandages with codes like 'LC L4102' at Zegin; nothing found"}
+{"type": "brand", "brand_id": "392921e9-4543-4653-b645-ed99cde7bfb9", "maker": "unknown", "distributor": "unknown", "note": "body sprays at Žito; nothing found"}
+{"type": "brand", "brand_id": "fdf77f52-fdb5-48b1-8a0f-071cd5cfb7ea", "maker": "unknown", "distributor": "unknown", "note": "orientalexpress.eu names no company in its page text"}
+{"type": "brand", "brand_id": "cdbad741-db97-4465-8932-540c5f9f3db0", "maker": "unknown", "distributor": "unknown", "note": "fries at Tinex; believed to be Pizzoli S.p.A. (Italy), not checked"}
+{"type": "brand", "brand_id": "ef76bbad-5916-4f0d-b507-d965e5147f59", "maker": "unknown", "distributor": "unknown", "note": "perfumes under licence, at dm; licensee not named"}
+{"type": "brand", "brand_id": "1c5f3078-4da5-4aea-b01b-c36ab7df8f87", "maker": "unknown", "distributor": "unknown", "note": "cold cuts, all at Tinex; nothing found"}
+{"type": "brand", "brand_id": "fc6a8a9c-4365-4e03-bf1c-8e86f39896db", "maker": "unknown", "distributor": "unknown", "note": "ready meals and pies, all at Spar; nothing found"}
+{"type": "brand", "brand_id": "2b7bc7ae-7f70-4cb2-a101-b459ac500a6d", "maker": "unknown", "distributor": "unknown", "note": "hair dyes at dm; believed to be Henkel's Live Color, not checked"}
+{"type": "brand", "brand_id": "ae5029c2-0f4e-4a06-9c3c-19753b3bcdd2", "maker": "unknown", "distributor": "unknown", "note": "supplements at Viola; believed to be Medex d.o.o. (Slovenia), medex.si returned nothing"}
+{"type": "brand", "brand_id": "aa19fa49-ea80-483b-b9b4-c6e5f646a524", "maker": "unknown", "distributor": "unknown", "note": "melmond.com returned nothing"}
+{"type": "brand", "brand_id": "195909bc-9d54-41d5-be1f-10eb68167586", "maker": "unknown", "distributor": "unknown", "note": "coffee and tea, all at Kipper; nothing found"}
