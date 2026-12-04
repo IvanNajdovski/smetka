@@ -197,6 +197,16 @@ const soldAt = (chain?: string) =>
         where l.gold_product_id = g.id)`
     : sql``;
 
+// which brands the home brand section shows: no chain's own labels on the
+// home page; on a chain page that chain's own labels too, or only them
+const brandScope = (chain?: string, ownOnly = false) =>
+  !chain
+    ? sql`and b.private_label_chain_id is null`
+    : ownOnly
+      ? sql`and b.private_label_chain_id = (select id from chains where slug = ${chain})`
+      : sql`and (b.private_label_chain_id is null
+          or b.private_label_chain_id = (select id from chains where slug = ${chain}))`;
+
 // "Similar by" (products(), `similar`): `g` is a gold_products row
 const SIMILAR_SIZED = sql`g.size_value > 0 and g.size_unit is not null`;
 /** price per unit only compares within one unit; sizeless products compare
@@ -1034,39 +1044,55 @@ export class LandingService implements OnApplicationBootstrap {
     return rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url }));
   }
 
-  /** the home brand section: a page of the brands with a logo (not a
-   *  chain's own label) with the most released products with an image,
-   *  optionally counting one department only, plus the departments to
-   *  filter by. Both lists are cached like the hero. */
+  /** the home brand section: a page of the brands with a logo with the most
+   *  released products with an image, optionally counting one department
+   *  only, plus the departments to filter by. Own labels only on their own
+   *  chain's page (beside the others, or alone with `ownOnly`). The lists
+   *  are cached like the hero. */
   async brandsPage(query: TLandingBrandsQuery): Promise<ILandingBrandsPage> {
     const { page, pageSize } = query;
+    const ownOnly = Boolean(query.chain && query.ownOnly);
     if (query.q) {
       const [found, departments] = await Promise.all([
-        this.searchBrands(query.q, query.departmentId, page, pageSize, query.chain),
+        this.searchBrands(query.q, query.departmentId, page, pageSize, query.chain, ownOnly),
         this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
       ]);
-      return { ...found, page, pageSize, departments };
+      const ownBrandCount = query.chain ? (await this.rankedBrands(undefined, query.chain, true)).length : undefined;
+      return { ...found, page, pageSize, departments, ownBrandCount };
     }
-    const key = `${query.departmentId ?? ''}|${query.chain ?? ''}`;
+    const [ranked, departments, own] = await Promise.all([
+      this.rankedBrands(query.departmentId, query.chain, ownOnly),
+      this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
+      query.chain ? this.rankedBrands(undefined, query.chain, true) : undefined,
+    ]);
+    return {
+      items: ranked.slice(page * pageSize, (page + 1) * pageSize),
+      total: ranked.length,
+      page,
+      pageSize,
+      departments,
+      ownBrandCount: own?.length,
+    };
+  }
+
+  /** sectionBrands, cached per department, chain and own-only */
+  private rankedBrands(departmentId?: string, chain?: string, ownOnly = false): Promise<ILandingBrandRef[]> {
+    const key = `${departmentId ?? ''}|${chain ?? ''}|${ownOnly ? 'own' : ''}`;
     let slot = this.brandListSlots.get(key);
     if (!slot) {
       slot = {};
       this.brandListSlots.set(key, slot);
     }
-    const [ranked, departments] = await Promise.all([
-      this.cached(slot, () => this.sectionBrands(query.departmentId, query.chain)),
-      this.cached(this.brandDepartmentsSlot, () => this.sectionDepartments()),
-    ]);
-    return { items: ranked.slice(page * pageSize, (page + 1) * pageSize), total: ranked.length, page, pageSize, departments };
+    return this.cached(slot, () => this.sectionBrands(departmentId, chain, ownOnly));
   }
 
-  private async sectionBrands(departmentId?: string, chain?: string): Promise<ILandingBrandRef[]> {
+  private async sectionBrands(departmentId?: string, chain?: string, ownOnly = false): Promise<ILandingBrandRef[]> {
     const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string }>(sql`
       select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
       from brands b
       join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
       ${departmentId ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
-      where b.logo_url is not null and b.private_label_chain_id is null ${soldAt(chain)}
+      where b.logo_url is not null ${brandScope(chain, ownOnly)} ${soldAt(chain)}
       group by b.id
       order by count(*) desc, b.canonical_name
       limit ${SECTION_BRANDS}`);
@@ -1212,6 +1238,7 @@ export class LandingService implements OnApplicationBootstrap {
     page: number,
     pageSize: number,
     chain?: string,
+    ownOnly = false,
   ): Promise<{ items: ILandingBrandRef[]; total: number }> {
     const match = brandNameMatch(q);
     const rows = await this.db.execute<{ id: string; name: string; name_en: string | null; logo_url: string | null; total: number }>(sql`
@@ -1219,11 +1246,11 @@ export class LandingService implements OnApplicationBootstrap {
       from brands b
       join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
       ${departmentId ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
-      where true ${match} ${soldAt(chain)}
+      where true ${match} ${soldAt(chain)} ${chain && ownOnly ? brandScope(chain, true) : sql``}
       group by b.id
       order by count(*) desc, b.canonical_name
       limit ${pageSize} offset ${page * pageSize}`);
-    const total = rows[0]?.total ?? (page > 0 ? (await this.searchBrands(q, departmentId, 0, 1, chain)).total : 0);
+    const total = rows[0]?.total ?? (page > 0 ? (await this.searchBrands(q, departmentId, 0, 1, chain, ownOnly)).total : 0);
     return {
       items: rows.map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url ?? undefined })),
       total,

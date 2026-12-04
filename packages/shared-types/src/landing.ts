@@ -230,6 +230,8 @@ export interface ILandingBrandsPage {
   pageSize: number;
   /** departments with at least two such brands, most brands first */
   departments: ILandingDepartmentRef[];
+  /** with `chain`: how many of the chain's own labels the section has (0 hides the "Only at" chip) */
+  ownBrandCount?: number;
 }
 
 /** one chain on the /chains page with its stores */

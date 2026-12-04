@@ -65,6 +65,11 @@ export const landingBrandsQuerySchema = z.object({
     .string()
     .regex(/^[a-z0-9_-]{1,64}$/)
     .optional(),
+  /** with `chain`: only that chain's own labels (the "Only at" chip) */
+  ownOnly: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
   /** words to find in the brand's names or aliases (either script) */
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(0).max(100).default(0),
