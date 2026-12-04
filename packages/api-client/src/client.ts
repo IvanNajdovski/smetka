@@ -568,8 +568,10 @@ export class ApiClient {
     search?: string,
     chain?: string,
     kind?: string,
+    minScore?: number,
   ): Promise<IAdminPage<IGoldAuditFinding>> {
     const extra = new URLSearchParams();
+    if (minScore !== undefined) extra.set('minScore', String(minScore));
     if (search) extra.set('search', search);
     if (chain) extra.set('chain', chain);
     if (kind) extra.set('blocker', kind);

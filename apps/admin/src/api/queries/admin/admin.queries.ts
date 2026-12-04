@@ -385,6 +385,8 @@ export interface IQueueFilters {
   search?: string;
   chain?: string;
   blocker?: string;
+  /** To review > Audit only */
+  minScore?: number;
 }
 
 const queueQuery = (filters: IQueueFilters, page: number, pageSize: number): TReviewQueueQueryInput => ({

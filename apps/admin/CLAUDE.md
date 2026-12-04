@@ -86,8 +86,9 @@ chain edits) invalidate it too.
   approves the ticked subset; "Not the same" rejects the group (its pairs
   never merge or come back). The Gold list's toolbar links here with the
   count.
-- To review > Audit (searchable, chain select, kind chips with counts):
-  open `gold_audit_findings` scored 5+ from
+- To review > Audit (searchable, chain select, score select, kind chips with
+  counts): open `gold_audit_findings` scored 4+ (the select: 5+, 3+ or all,
+  `score` in the URL) from
   `services/ingest/audit_gold_findings.py`, highest score first
   (`GET /admin/audit-findings`, the kind travels as `blocker`). One
   `cards/audit-finding-card` each: the evidence in words, the product(s)

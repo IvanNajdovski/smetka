@@ -56,6 +56,7 @@ import { usePageClamp } from '@/hooks/use-page-clamp/use-page-clamp.hook';
 
 import {
   ALL_TABS,
+  AUDIT_SCORE_OPTIONS,
   BLOCKER_CHIPS,
   FILTERABLE_TABS,
   MISSING_IMAGE_DEPARTMENT_PILLS,
@@ -83,6 +84,7 @@ const ToReviewContent = () => {
   const tab: TReviewTab = urlTab && ALL_TABS.includes(urlTab) ? urlTab : 'listings';
   const chain = list.get('chain');
   const blocker = list.get('blocker');
+  const auditScore = list.get('score') ?? '';
   const filters = useMemo<IQueueFilters>(() => ({ search: list.query, chain, blocker }), [list.query, chain, blocker]);
   const page = list.page;
   // only the open tab pages; the others ask for their first page
@@ -94,7 +96,12 @@ const ToReviewContent = () => {
   const { data: chains } = useChainsQuery();
   const listingsQuery = useListingChecksQuery(pageOf('listings'), QUEUE_PAGE_SIZE, filtersOf('listings'), tab === 'listings');
   const duplicatesQuery = useDuplicatesQuery(pageOf('duplicates'), QUEUE_PAGE_SIZE, filtersOf('duplicates'), tab === 'duplicates');
-  const auditQuery = useAuditFindingsQuery(pageOf('audit'), QUEUE_PAGE_SIZE, filtersOf('audit'), tab === 'audit');
+  const auditQuery = useAuditFindingsQuery(
+    pageOf('audit'),
+    QUEUE_PAGE_SIZE,
+    { ...filtersOf('audit'), minScore: auditScore ? Number(auditScore) : undefined },
+    tab === 'audit',
+  );
   const heldGoldQuery = useHeldGoldQuery(pageOf('heldGold'), QUEUE_PAGE_SIZE, filtersOf('heldGold'), tab === 'heldGold');
   const imagesQuery = useImageSuggestionsQuery(pageOf('images'), QUEUE_PAGE_SIZE);
   const brandImagesQuery = useBrandImageSuggestionsQuery(pageOf('brandImages'), QUEUE_PAGE_SIZE, tab === 'brandImages');
@@ -293,6 +300,16 @@ const ToReviewContent = () => {
                 options={[{ value: '', label: 'All chains' }, ...(chains ?? []).map((c) => ({ value: c.slug, label: c.name }))]}
               />
             </div>
+            {queueTab === 'audit' ? (
+              <div className="w-full sm:w-56">
+                <BaseSelect
+                  aria-label="Lowest score"
+                  value={auditScore}
+                  onChange={(e) => list.set('score', e.target.value || undefined)}
+                  options={AUDIT_SCORE_OPTIONS}
+                />
+              </div>
+            ) : null}
           </div>
         ) : null}
         {blockerChips ? (

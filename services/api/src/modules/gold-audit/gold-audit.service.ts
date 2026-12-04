@@ -10,8 +10,9 @@ import { CatalogAdminService } from '../catalog-admin/catalog-admin.service.js';
 import { goldSearch } from '../gold-admin/gold-admin.service.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
-/** findings below this score are mostly noise; the queue and its count skip them */
-export const AUDIT_MIN_SCORE = 5;
+/** the queue's default floor and its count's: below it, findings are mostly noise
+ *  (a small price gap, generic products); the tab's score select goes lower */
+export const AUDIT_MIN_SCORE = 4;
 
 type TFindingRow = {
   id: string;
@@ -81,10 +82,10 @@ export class GoldAuditService {
     return row;
   }
 
-  /** open, scored high enough, with a product left; search and chain look at both products */
+  /** open, scored at least minScore, with a product left; search and chain look at both products */
   private where(q: TReviewQueueQuery): SQL {
     const search = goldSearch(q.search);
-    return sql`f.status = 'open' and f.score >= ${AUDIT_MIN_SCORE}
+    return sql`f.status = 'open' and f.score >= ${q.minScore ?? AUDIT_MIN_SCORE}
       and coalesce(f.gold_product_id, f.other_gold_product_id) is not null
       ${search ? sql`and exists (select 1 from gold_products g left join brands b on b.id = g.brand_id
           where g.id in (f.gold_product_id, f.other_gold_product_id) and ${search})` : sql``}

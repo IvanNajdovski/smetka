@@ -91,6 +91,8 @@ export const reviewQueueQuerySchema = z.object({
     .string()
     .regex(/^[a-z_]{1,40}$/)
     .optional(),
+  /** To review > Audit: the lowest finding score shown (default: the API's AUDIT_MIN_SCORE) */
+  minScore: z.coerce.number().min(0).max(100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });

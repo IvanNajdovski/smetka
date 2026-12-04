@@ -49,7 +49,7 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
   {
     tab: 'audit',
     label: 'Audit',
-    hint: 'What the nightly audit thinks may be wrong: a listing that doesn’t belong (price far off, words or sizes that disagree, another brand named) or two products that may be one. Highest score first; the listings it points at are in amber. Looks right records that you checked it, so it never comes back. A wrong listing: open the product, Split it off, then press Fixed. A duplicate pair merges here.',
+    hint: 'What the nightly audit thinks may be wrong: a listing that doesn’t belong (price far off, words or sizes that disagree, another brand named) or two products that may be one. Highest score first (the score select goes lower); the listings it points at are in amber. Looks right records that you checked it, so it never comes back. A wrong listing: open the product, Split it off, then press Fixed. A duplicate pair merges here.',
   },
   {
     tab: 'heldGold',
@@ -109,6 +109,14 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
 ];
 
 export const QUEUE_PAGE_SIZE = 20;
+
+/** To review > Audit: the lowest score shown ('' is the API's default, 4) */
+export const AUDIT_SCORE_OPTIONS: { value: string; label: string }[] = [
+  { value: '5', label: 'Score 5 or more' },
+  { value: '', label: 'Score 4 or more' },
+  { value: '3', label: 'Score 3 or more' },
+  { value: '0', label: 'Every open finding' },
+];
 
 
 /** To review > No photo: the department filter ("All" is the three together) */
