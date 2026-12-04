@@ -120,7 +120,9 @@ def audit_product(members: list[dict], codes: set[str], phrases=None) -> list[di
         fam = _BRAND_FAMILY.get(m["brand_id"], m["brand_id"])
         named = named_brands(m["raw"], phrases)
         other = {b for b in named if _BRAND_FAMILY.get(b, b) != fam}
-        if other and m["brand_id"] not in named:
+        # naming its own maker ("ЧАЈ АЛКАЛОИД" under Гуд Нејчр) is no mismatch,
+        # whatever common word ("ДУПЛЕКС") is also some brand's name
+        if other and len(other) == len(named):
             flags.append({"check": "brand", "odd": [f"{m['raw']} [brand {m['brand_names'][0]}; text names {len(other)} other]"]})
     return flags
 

@@ -91,7 +91,7 @@ def reviewed_pairs(conn) -> set[frozenset]:
     return out
 
 
-def find_pairs(rows, skip: set[frozenset]):
+def find_pairs(rows, skip: set[frozenset], set_min: float = SET_MIN, sort_min: float = SORT_MIN):
     products = []
     blocks = collections.defaultdict(list)
     for gid, brand_id, cat_id, size, unit, pack, name, brand_mk, brand_en, chains, raws in rows:
@@ -111,10 +111,10 @@ def find_pairs(rows, skip: set[frozenset]):
                 if a["chains"] & b["chains"] or frozenset((a["id"], b["id"])) in skip:
                     continue
                 s_set = fuzz.token_set_ratio(a["text"], b["text"])
-                if s_set < SET_MIN:
+                if s_set < set_min:
                     continue
                 s_sort = fuzz.token_sort_ratio(a["text"], b["text"])
-                if s_sort < SORT_MIN or any(variant_conflict(ra, rb) for ra in a["raws"] for rb in b["raws"]):
+                if s_sort < sort_min or any(variant_conflict(ra, rb) for ra in a["raws"] for rb in b["raws"]):
                     continue
                 pairs.append((round((s_set + s_sort) / 2, 2), s_set, s_sort, a, b))
     pairs.sort(key=lambda p: -p[0])

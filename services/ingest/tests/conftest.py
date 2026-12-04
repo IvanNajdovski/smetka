@@ -23,7 +23,7 @@ TABLES = [
     "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
     "silver_products", "silver_products_staging", "gold_products", "gold_product_images", "silver_products_gold_product",
     "raw_products", "prices", "price_stores", "store_days",
-    "ingest_runs", "ingest_run_chains", "silver_runs", "gold_runs",
+    "ingest_runs", "ingest_run_chains", "silver_runs", "gold_runs", "gold_audit_findings",
 ]
 
 # price_observations_v as migration 0046 defines it, recreated in the scratch
