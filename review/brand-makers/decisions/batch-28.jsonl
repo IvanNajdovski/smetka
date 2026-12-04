@@ -1,0 +1,22 @@
+{"type": "new_company", "key": "revuele", "name": "Ревуеле", "name_en": "Revuele", "country": "Bulgaria", "kind": "manufacturer", "evidence_url": "https://revuele.eu", "website": "https://revuele.eu"}
+{"type": "new_company", "key": "lacote", "name": "Лакоте", "name_en": "Lacote", "country": "Italy", "kind": "manufacturer", "evidence_url": "https://www.guam.it/", "website": "https://www.guam.it/"}
+{"type": "new_company", "key": "grupa-inco", "name": "Група Инко", "name_en": "Grupa INCO", "country": "Poland", "kind": "manufacturer", "evidence_url": "https://ludwik.pl/", "website": "https://ludwik.pl/"}
+{"type": "brand", "brand_id": "f3de5be0-f6fa-4c9a-9732-d8d4065afd25", "maker": "unknown", "distributor": "unknown", "note": "54 supplements at Zegin ('SD BIO ...'); nothing names a company"}
+{"type": "brand", "brand_id": "eb8350f2-0a50-4ce1-823e-dc10a7fb49c3", "maker": "unknown", "distributor": "unknown", "note": "ruf.eu refused automated fetches; believed to be Ruf Lebensmittelwerk (Germany), not confirmed. All 51 products are at Stokomak"}
+{"type": "brand", "brand_id": "759e2621-2c4c-4d22-a1ec-a871b70540eb", "maker": "unknown", "distributor": "unknown", "note": "bourjois.fr refused automated fetches; Bourjois passed from Coty to Kiko in 2022, not confirmed"}
+{"type": "brand", "brand_id": "afba8356-fb92-4dc4-b361-23fa2d43eb5a", "maker": "unknown", "distributor": "unknown", "note": "46 cleaning products, all at Tinex; nothing found: maybe a Tinex import label"}
+{"type": "brand", "brand_id": "a75d09ab-c405-48eb-a58a-66775b361b40", "maker": "new:revuele", "maker_evidence_url": "https://revuele.eu", "distributor": "unknown", "note": "'© 2026 REVUELE AD'"}
+{"type": "brand", "brand_id": "1f811547-b600-48a1-9711-f93e43ea8a46", "maker": "unknown", "distributor": "unknown", "note": "41 ready meals, all at Spar ('DUO FUD'): probably a deli supplier or Spar's own counter; nothing found"}
+{"type": "brand", "brand_id": "36a11ee1-89be-4bcd-a48c-00417daecf5c", "maker": "unknown", "distributor": "unknown", "note": "tirtir.global refused automated fetches; a Korean cosmetics brand, company not confirmed"}
+{"type": "brand", "brand_id": "b372c25c-41fe-4a18-a685-98a813ac179d", "maker": "new:lacote", "maker_evidence_url": "https://www.guam.it/", "distributor": "unknown", "note": "'© 2024 LACOTE S.R.L.'"}
+{"type": "brand", "brand_id": "c73c8b0d-fb51-4ab0-bdad-38cc3fc50e15", "maker": "unknown", "distributor": "unknown", "note": "manoard.com refused automated fetches"}
+{"type": "brand", "brand_id": "5ab93f53-a760-45bf-b85d-ffa7210beebd", "maker": "unknown", "distributor": "unknown", "note": "35 ready meals and salads, all at Spar: probably a deli supplier ('Smit Gastronom'); nothing found"}
+{"type": "brand", "brand_id": "02c37da7-a1a2-487c-a77e-011d209200cf", "maker": "unknown", "distributor": "unknown", "note": "drbrownsbaby.com refused automated fetches; believed to be Handi-Craft Company (US), not confirmed"}
+{"type": "brand", "brand_id": "2a0ad7ea-b01b-41b6-83bf-cf5427b17f17", "maker": "unknown", "distributor": "unknown", "note": "orjena-global.com names no company"}
+{"type": "brand", "brand_id": "906ea310-912f-4554-9dfc-54c29642103e", "maker": "unknown", "distributor": "unknown", "note": "Korean hair care at Zegin; nothing checked"}
+{"type": "brand", "brand_id": "f463dd40-af65-445e-bf44-868a3bc9277c", "maker": "unknown", "distributor": "unknown", "note": "revoxb77.com refused automated fetches"}
+{"type": "brand", "brand_id": "ef618fc8-2772-4644-b7f0-74c7d83b30ae", "maker": "unknown", "distributor": "unknown", "note": "amalficare.com: '© 2025 amalfi', no legal entity; all 31 products at Montenegro"}
+{"type": "brand", "brand_id": "bc3c2c20-5510-4bca-a191-c20ab9a0ad29", "maker": "unknown", "distributor": "unknown", "note": "31 diapers, toilet paper and kitchen rolls, all at Kipper: maybe Kipper's label; nothing found"}
+{"type": "brand", "brand_id": "3a80cc38-5db0-4b36-9884-06dd3050988d", "maker": "unknown", "distributor": "unknown", "note": "believed to be Laboratoires SVR (France), not checked"}
+{"type": "brand", "brand_id": "ac6e34af-c55c-4810-9d91-5c5a41c6d266", "maker": "unknown", "distributor": "unknown", "note": "believed to be Rohto/Mentholatum's, not checked"}
+{"type": "brand", "brand_id": "aa3beb31-41a5-4b03-8fd0-fd7ae9dc05c8", "maker": "new:grupa-inco", "maker_evidence_url": "https://ludwik.pl/", "distributor": "unknown", "note": "'GRUPA INCO S.A.'"}
