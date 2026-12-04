@@ -30,6 +30,7 @@ const KIND_OPTIONS = [
   { value: CompanyKindEnum.Manufacturer, label: 'Manufacturer' },
   { value: CompanyKindEnum.BrandOwner, label: 'Brand owner' },
   { value: CompanyKindEnum.Distributor, label: 'Distributor' },
+  { value: CompanyKindEnum.Both, label: 'Manufacturer and distributor' },
 ];
 
 const INPUT_CLASS =

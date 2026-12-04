@@ -722,7 +722,8 @@
     "kind": {
       "manufacturer": "Prodhues",
       "brand_owner": "Pronar markash",
-      "distributor": "Distributor"
+      "distributor": "Distributor",
+      "both": "Prodhues dhe distributor"
     },
     "website": "Faqja e internetit",
     "statBrands": "Marka",

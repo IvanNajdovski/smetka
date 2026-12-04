@@ -77,6 +77,8 @@ export enum CompanyKindEnum {
   Manufacturer = 'manufacturer',
   BrandOwner = 'brand_owner',
   Distributor = 'distributor',
+  /** makes brands of its own and distributes others' (Swisslion, Montenegro) */
+  Both = 'both',
 }
 
 /** the countries a brand distributor is recorded for: North Macedonia, else

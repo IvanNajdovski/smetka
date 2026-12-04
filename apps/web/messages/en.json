@@ -722,7 +722,8 @@
     "kind": {
       "manufacturer": "Manufacturer",
       "brand_owner": "Brand owner",
-      "distributor": "Distributor"
+      "distributor": "Distributor",
+      "both": "Manufacturer and distributor"
     },
     "website": "Website",
     "statBrands": "Brands",

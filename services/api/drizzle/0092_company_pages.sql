@@ -1,17 +1,18 @@
 -- Company pages (docs/tasks/company-page.md).
 --
 -- 1. manufacturers.kind: manufacturer (makes the goods), brand_owner (owns the
---    brands, others produce them) or distributor (imports and sells others'
---    brands); null until the maker review says which. 0086's enum defaulted
---    every company to 'manufacturer' without anyone checking, so that value
---    becomes null; 'both' becomes 'distributor'.
+--    brands, others produce them), distributor (imports and sells others'
+--    brands) or both (makes its own and distributes others'); null for a
+--    company not reviewed yet. The values 0086's enum holds are kept as they
+--    are: the maker review (applied to the NAS 2026-12-04, before this
+--    migration) set kind on every company, so they are reviewed values.
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns
              WHERE table_name = 'manufacturers' AND column_name = 'kind' AND udt_name = 'company_kind') THEN
     ALTER TABLE "manufacturers" ALTER COLUMN "kind" DROP DEFAULT;
     ALTER TABLE "manufacturers" ALTER COLUMN "kind" DROP NOT NULL;
     ALTER TABLE "manufacturers" ALTER COLUMN "kind" TYPE varchar(20)
-      USING (CASE "kind"::text WHEN 'manufacturer' THEN NULL WHEN 'both' THEN 'distributor' ELSE "kind"::text END);
+      USING ("kind"::text);
   END IF;
 END $$;
 ALTER TABLE "manufacturers" ADD COLUMN IF NOT EXISTS "kind" varchar(20);

@@ -127,7 +127,7 @@ const manufacturerFields = {
   notes: z.string().max(2000).nullable().optional(),
   // shared-types' CompanyKindEnum values (this package doesn't depend on it);
   // null = not reviewed yet
-  kind: z.enum(['manufacturer', 'brand_owner', 'distributor']).nullable().optional(),
+  kind: z.enum(['manufacturer', 'brand_owner', 'distributor', 'both']).nullable().optional(),
 };
 export const createManufacturerSchema = z.object({
   name: z.string().trim().min(1).max(160),

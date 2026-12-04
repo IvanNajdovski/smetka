@@ -346,8 +346,8 @@ export const manufacturers = pgTable('manufacturers', {
   logoUrl: varchar('logo_url', { length: 512 }),
   // light or white ink on transparency: shown on a dark plate (migration 0069)
   logoOnDark: boolean('logo_on_dark').notNull().default(false),
-  // CompanyKindEnum: manufacturer, brand_owner or distributor (Adrijus imports
-  // "Zogi" chicken under its own brand); null until reviewed (migration 0092)
+  // CompanyKindEnum: manufacturer, brand_owner, distributor (Adrijus imports
+  // "Zogi" chicken under its own brand) or both; null until reviewed (migration 0092)
   kind: varchar('kind', { length: 20 }).$type<CompanyKindEnum>(),
   gs1Prefix: varchar('gs1_prefix', { length: 12 }),
   // public description for the brand page; LLM-written from the maker's own

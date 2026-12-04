@@ -555,8 +555,9 @@ Gold-layer catalog surgery for `apps/web`'s admin pages:
   an alias. A new FK to `brands` must be added to the merge.
 - Manufacturers: list, create, update (incl. `kind`), brands of a manufacturer.
 - **Companies** (`manufacturers`, migration 0092): `kind` is `manufacturer`,
-  `brand_owner` or `distributor` (`CompanyKindEnum`), null until the maker
-  review sets it. `brands.manufacturer_id` is the company behind the brand:
+  `brand_owner`, `distributor` or `both` (makes its own brands and
+  distributes others': Swisslion, Montenegro) (`CompanyKindEnum`), null
+  until reviewed; the maker review (applied 2026-12-04) set every company's. `brands.manufacturer_id` is the company behind the brand:
   for a distributor's own brand (Adrijus's "Zogi", Aktuel's "Delisimo") that
   is the distributor, since the real maker is unknown. `brand_distributors`
   (brand, company, `country` char(2): MK, else one of RS HR SI BA ME XK AL
