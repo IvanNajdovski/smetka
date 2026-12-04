@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–28.
+brand-level detail. Covers batches 01–29.
 
 ## New companies declared in more than one batch
 
@@ -110,8 +110,9 @@ Some of these are real third-party brands, so check before flagging:
 
 | Chain | Brands |
 |---|---|
-| Kipper | Ada (18), Hello (28) |
-| Montenegro | Monteverde (18), Sarp (19). The chain is company `96222a67`. |
+| Kipper | Ada (18), Hello (28), Yellows, Fugano (29) |
+| Stokomak | Del Gusto (29) |
+| Montenegro | Monteverde (18), Sarp (19), BF, Hans, Nutrilend, Sunrise (29). The chain is company `96222a67`. |
 | Ramstore | Princip (19) |
 | Tinex | Moja Pekara (27): 54 breads, "my bakery"; Königlich (28): 46 cleaning products |
 | Spar | Duo Food, Smit Gastronom (28): ready meals and salads, maybe deli suppliers |
@@ -149,6 +150,8 @@ note on each brand says what's mixed.
   the listings are mustards. It is set as the maker but flagged.
 - **Favorit (24):** points to vestel.com, which shows no Favorit product.
 - **Baš, Zielona Budka (24):** Facebook pages.
+- **Kalogiros (29):** a greengrocer in Crete, probably not the olive packer.
+- **Silel (29):** TITANIA Fabrik, which shows no Silel brand.
 - **Mia Mari (23):** points to Vajomag, an MK importer that is also a brand
   in this batch.
 
