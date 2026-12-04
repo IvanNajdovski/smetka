@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–24.
+brand-level detail. Covers batches 01–25.
 
 ## New companies declared in more than one batch
 
@@ -22,7 +22,9 @@ and point every `new:<key>` at it.
 | Medis (MK, distributor) | 13, 15, 16 |
 | JGL (Jadran Galenski Laboratorij) | 14, 20, 21, 23, 24 |
 | STADA | 15, 16, 23 |
-| Engelhard Arzneimittel | 16, 23, 24 |
+| Engelhard Arzneimittel | 16, 23, 24, 25 |
+| Bausch + Lomb | 24, 25 |
+| Nava | 24, 25 |
 | Fipko | 20, 24 |
 | Trimeks | 17, 24 |
 | Alcon | 21, 23 |
@@ -74,7 +76,7 @@ and point every `new:<key>` at it.
 `brands.jsonl` has a `store_brand` field. These brands aren't flagged, but
 their listings point to one chain.
 
-**Only at DIM and Žur Market, with identical texts (120 brands).** If the two
+**Only at DIM and Žur Market, with identical texts (208 brands).** If the two
 chains are one group, these are probably its labels:
 
 | Batch | Brands |
@@ -87,6 +89,7 @@ chains are one group, these are probably its labels:
 | 22 | Wolpertinger, Elbebek, Capicua, Klasi, Rina, Snegulka, Tener, Yezhiki, Eco Zona, Zolotoi, Kaiserwin, Manela, Otto von Schrøder, Tandoor, Arni, Bio Zen |
 | 23 | Go Choco, Dimsa, Kityus, Luxory, Moe Maslinče, Mr Fisherman, Naš Leb, Okop, Power, Rito, Al-Go, Arrivo, Aspor, Bella Serrata, Viva Fruity, VRG, Giana, Gofit, Deli, Dresdner, Dua Drink, Marques Del Turia, Milky, Neveks, Olivelo, Padex, Parodont Activ |
 | 24 | Soft King, Thron, Schare, Aqua Plus, I Love My Cat, Babado, Bananita, Biomax, Bifesta, Blefs, Bombo, Vitaful, Gelatissimo, Grandoro, Grazioso, Grosmeister, Dark Cafe, Datur, Degusto, Don Cornelone, Dr. Fruit, Eko Dom, Emi Media, Zainini, Insomnia, Kafe Ce, Colotis, Kondi Mak, Košutnjak, Cucina, Cookies & Dreams, Leskovac, Maxi Matic, Minties, Mis F, Parhlan, Pit Power, Polipak, Pompom, Premium Light, Rollo, Sandra, Tipitop, Toi Moi, Frutavit, Cedrob |
+| 25 | Choco Santa, Shimmer, Just Cafe, A60term, Arist, Artur, Askania, Asti, B&M, Balkana, Barenheim, Baron de Rivero, Butterfly, Beazpiner, Bim Bom, Brasmar, V Safe, Walker, Vočko, Garneli, Graf Artos, Grunhof, Gurmeta, Deer, Dorty, Eurobiskvit, Žaki, Zlati, Ideal Casa, KM Company, Kabis, Calm, Karlina, Karlini, Carroll's, Kajzerica, Killa Angels, Kronbrau, Lindener, Macedonian, Max Secko, Maršbon, Million, Mozaik, Montare, Moonleh, Mr. Fish, Multiplex 3, Nickov, Oka, Pilsator, Pipilon, Pozzi, Prague Rocks, Red Cake, Rendi, Repetito, Rainbow, Ribel, Royal Cake, Sanjo, Skin Science, Sladokrem, Smile, Spencer, Super Woods, Super Oranj, Tapas, Tom Tom, Tons Form, Toys, Unija, Fine Duo, Firestarter, Fiona, Frankfurter, Fruit Tree, Fumah, House Hold, Highland Reserve, Highlands Friends, Hommie, HYU, Čistko, Choco Tartin, Šampanjel, Sheik, Schlossbacher |
 
 Some of these are real third-party brands, so check before flagging:
 
@@ -94,6 +97,11 @@ Some of these are real third-party brands, so check before flagging:
 - Deli (23) was matched to Deli Group, China.
 - Some batch-24 names are known third-party brands (Cedrob, Bifesta,
   Košutnjak, Minties).
+- Batch 25 has real makers among them: Fiona (Linker Group, Tetovo),
+  Pilsator (Frankfurter Brauhaus), Brasmar.
+- So far these chains' exclusives are mostly imports and small MK labels, not
+  one own label. The pattern looks like the shape of the two chains' catalogue,
+  not proof of an own label.
 - Wolpertinger, Kaiserwin and Otto von Schrøder may be imported beers.
 
 **Mostly at one other chain:**
