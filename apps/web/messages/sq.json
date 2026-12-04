@@ -371,6 +371,7 @@
     "unavailable": "Kjo markë nuk është e disponueshme tani.",
     "filterLabel": "Filtro markat sipas kategorisë",
     "all": "Të gjitha",
+    "onlyAt": "Vetëm në {chain}",
     "showMore": "Shfaq edhe 2 marka",
     "shown": "{shown} nga {total} marka",
     "emptyDepartment": "Ende nuk ka marka në këtë kategori.",

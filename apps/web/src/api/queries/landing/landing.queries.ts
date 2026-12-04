@@ -108,12 +108,30 @@ export const useLandingProductsInfiniteQuery = ({
 // the brand and product pages; the API caches the brand page for 10 minutes
 // the brand and product pages; the server renders them with `initialData`
 // the home brand section: two brands per page, optionally one department's
-export const useLandingBrandsInfiniteQuery = ({ departmentId, q, chain }: { departmentId?: string; q?: string; chain?: string }) =>
+// (on a chain page, `ownOnly` keeps the chain's own labels only)
+export const useLandingBrandsInfiniteQuery = ({
+  departmentId,
+  q,
+  chain,
+  ownOnly,
+}: {
+  departmentId?: string;
+  q?: string;
+  chain?: string;
+  ownOnly?: boolean;
+}) =>
   useInfiniteQuery({
-    queryKey: ['landing', 'brands', departmentId ?? 'all', q ?? '', chain ?? ''],
+    queryKey: ['landing', 'brands', departmentId ?? 'all', q ?? '', chain ?? '', ownOnly ? 'own' : ''],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
-      landingService.getLandingBrands({ departmentId, q, chain, page: pageParam, pageSize: LANDING_BRANDS_PAGE_SIZE }),
+      landingService.getLandingBrands({
+        departmentId,
+        q,
+        chain,
+        ownOnly: ownOnly || undefined,
+        page: pageParam,
+        pageSize: LANDING_BRANDS_PAGE_SIZE,
+      }),
     initialPageParam: 0,
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,

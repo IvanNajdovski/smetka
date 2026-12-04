@@ -24,22 +24,33 @@ import type { IBrandSpotlightProps } from './brand-spotlight.types';
 // (GET /landing/brands, most released products first); at the bottom, the
 // brands with the most products on the site on the tilted band (from the
 // hero's quick request, already loaded). On a chain page (`chain`): only
-// that chain's brands and products, without the band.
+// that chain's brands and products (its own labels among them), without the
+// band, and a first chip "Only at <chain>" for its own labels when it has any.
+const OWN_CHIP = 'own';
+
 export const BrandSpotlight = ({ chain }: IBrandSpotlightProps = {}) => {
   const t = useTranslations('BrandSpotlight');
   const tBrands = useTranslations('Brands');
   const localName = useLocalName();
-  const [departmentId, setDepartmentId] = useState<string | undefined>();
+  // a department id, OWN_CHIP or undefined ("All")
+  const [filter, setFilter] = useState<string | undefined>();
+  const ownOnly = Boolean(chain) && filter === OWN_CHIP;
+  const departmentId = ownOnly ? undefined : filter;
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isPending, isError, isFetching, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useLandingBrandsInfiniteQuery({ departmentId, q, chain: chain?.slug });
+    useLandingBrandsInfiniteQuery({ departmentId, q, chain: chain?.slug, ownOnly });
   const { data: heroChains } = useLandingHeroChainsQuery(!chain);
 
   const brands = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data]);
   const departments = data?.pages[0]?.departments ?? [];
   const total = data?.pages[0]?.total ?? 0;
+  const ownBrandCount = data?.pages[0]?.ownBrandCount ?? 0;
+  const chips = [
+    ...(chain && (ownBrandCount || ownOnly) ? [{ id: OWN_CHIP, label: t('onlyAt', { chain: chain.name }) }] : []),
+    ...departments.map((d) => ({ id: d.id, label: localName({ mk: d.name, en: d.nameEn, sq: d.nameSq }) })),
+  ];
   useTrackSearch(q, 'home-brands', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
 
   if (isError && !data) return null;
@@ -59,11 +70,11 @@ export const BrandSpotlight = ({ chain }: IBrandSpotlightProps = {}) => {
           placeholder={t('brandSearchPlaceholder')}
           className="max-w-md"
         />
-        {departments.length ? (
+        {chips.length ? (
           <FilterChipRow
-            options={departments.map((d) => ({ id: d.id, label: localName({ mk: d.name, en: d.nameEn, sq: d.nameSq }) }))}
-            value={departmentId}
-            onChange={setDepartmentId}
+            options={chips}
+            value={filter}
+            onChange={setFilter}
             allLabel={t('all')}
             label={t('filterLabel')}
           />
