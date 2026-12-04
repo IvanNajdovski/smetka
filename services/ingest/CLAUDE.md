@@ -976,12 +976,17 @@ for a person. It never merges or splits. Kinds:
 - per product: `price_outlier` (a chain more than 1.6x from the others'
   median, each chain at the median of its last 7 days in
   `gold_chain_prices`: chains publish on different days, so one day rarely
-  holds two; loose produce x0.3, per kg vs per piece), `word_conflict` (curated opposites, "без X" vs X, variant_guard
+  holds two; loose produce x0.3, per kg vs per piece), `unit_price` (the
+  same gap, explained by a pack count in the listings: Viola's per-sachet
+  "(x1)", Zegin's "/20" cartons; a pricing problem, x0.3),
+  `word_conflict` (curated opposites, "без X" or "нон-X" vs X, variant_guard
   groups, one-sided markers like refill only with a price gap, and a chain
   lacking a word all others share at a price gap: that last one alone is
   strength 0.5, often a dropped brand word), `category_split` (departments 1,
-  categories 0.6), and gold_audit's `brand_mismatch`, `code_conflict`,
-  `size_conflict`;
+  categories 0.6), and gold_audit's `brand_mismatch` (x0.3 when that chain
+  prices like the others: mostly an abbreviation like "PAM." or a common
+  word that is also a brand), `code_conflict`, `size_conflict` (dropped when
+  size x pack count agree: 20 x 2 g = 40 g);
 - per pair: `same_name` (0.3 when both sit only at one chain: a naming job)
   and `near_duplicate` (find_gold_duplicates' rules looser, but names that
   conflict, a marker on one name, or prices over 1.3x apart are dropped).
