@@ -2,7 +2,7 @@
 
 Things the per-batch `decisions/batch-NN.jsonl` lines can't express, or that
 span several batches. Each decision line's `note` still holds the
-brand-level detail. Covers batches 01–40.
+brand-level detail. Covers batches 01–41.
 
 ## New companies declared in more than one batch
 
@@ -67,8 +67,9 @@ and point every `new:<key>` at it.
 - **Fipko (20)** is an MK importer (York, Colombo, Coronet, Masta), not a
   brand. Colombo (22) is one of the brands it imports.
 - **Nelt (38)** is a Serbian/MK distributor's name, not a brand.
-- **Licensed character names (39, 40):** Ben 10, Marvel, Disney Princess,
-  Masha and the Bear, Cocomelon, Labubu. These name no maker; each product's
+- **Licensed character names (39–41):** Ben 10, Marvel, Disney Princess,
+  Masha and the Bear, Cocomelon, Labubu, Snoopy, Ninja Turtles, PJ Masks,
+  Super Mario, Superman, Popeye. These name no maker; each product's
   maker is someone else.
 - **Elseve Plump Hyaluron (40)** is an L'Oréal Elseve line; merge into Elseve.
 - **Glitzi (21)** is a Vileda line. Vileda (`9424b20f`) already has
@@ -200,7 +201,7 @@ decision lines say `unknown`. A quick check would settle each one.
 | Kao | Bioré (22) |
 | Alkaloid | Skopryl (33) |
 | Krka | Enap (33), Atoris, Valsacombi, Co-Amlessa (34), Amlessa, Co-Atoris, Valtricom, Roswera, Emanera, Lorista (35), Valsacor, Wamlox, Co-Prenessa, Co-Roswera, Doreta, Elicea, Xerdoxo, Oprymea (36), Roxiper, Helex (37) |
-| Novartis | Azarga, Azopt, Vigamox (39), Tobrex (38), Duotrav, Maxidex, Maxitrol (40) |
+| Novartis | Azarga, Azopt, Vigamox (39), Tobrex (38), Duotrav, Maxidex, Maxitrol (40), Travatan, Tobradex, Patanol, Nevanac (41) |
 | Novo Nordisk | Wegovy (33), Novofine (23), Ozempic, Rybelsus, Novonorm (36) |
 | Badel 1862 | Badel Vigor, Badel Korlat (36) |
 | Galafarm | Ibugal (36) |
