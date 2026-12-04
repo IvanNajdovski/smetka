@@ -116,11 +116,13 @@
     "allInDepartment": "All {department}",
     "subtitle": {
       "promotions": "Promotions across every chain, each at the chain where it's cheapest.",
-      "all": "Every product on the chains' lists today, promotions first, with each chain's price."
+      "all": "Every product on the chains' lists today, promotions first, with each chain's price.",
+      "new": "Products no chain sold before the last 30 days, newest first"
     },
     "tabs": {
       "promotions": "Promotions",
-      "all": "All products"
+      "all": "All products",
+      "new": "New"
     },
     "tabsLabel": "Show",
     "searchLabel": "Search products",
@@ -128,9 +130,11 @@
     "noMatch": "Nothing matches “{q}”.",
     "empty": {
       "promotions": "No promotions here today.",
-      "all": "Nothing to compare here today."
+      "all": "Nothing to compare here today.",
+      "new": "No new products in the last 30 days."
     },
-    "dealsIn": "Promotions: {department}"
+    "dealsIn": "Promotions: {department}",
+    "newInDepartment": "New in {department}"
   },
   "Diet": {
     "label": "Diet facts",
@@ -252,7 +256,10 @@
       "label": "Range · {department}",
       "value": "{value, plural, one {{value} product} other {{value} products}}",
       "detail": "on its price list today"
-    }
+    },
+    "newAt": "New at {chain}",
+    "newCount": "{count, plural, one {# product} other {# products}}",
+    "newDetail": "first listed in the last 30 days"
   },
   "Home": {
     "pitch": "Every price on Сметка comes from the price lists the chains must publish each day. We collect them so you can see where your shopping costs less.",

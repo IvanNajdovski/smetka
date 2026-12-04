@@ -29,9 +29,10 @@ import {
   SHOW_PROMOTIONS_EVENT,
 } from './products-section.constants';
 
-// the home page's products: two tabs over one grid. "Promotions" is this
-// week's deals, each at the chain where it's cheapest; "All products" is
-// every comparable product (promotions first). The department chips and
+// the home page's products: three tabs over one grid. "Promotions" is this
+// week's deals, each at the chain where it's cheapest; "New" is products
+// new to the market (first listed at any chain in the last 30 days, newest
+// first); "All products" is every comparable product (promotions first). The department chips and
 // the name search (either script) stay when switching tabs; only the
 // visible tab's list is fetched.
 export const ProductsSection = () => {
@@ -58,7 +59,9 @@ export const ProductsSection = () => {
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const dealsQuery = useLandingDealsInfiniteQuery({ departmentId, q, enabled: tab === ProductsTabEnum.Promotions });
   const allQuery = useLandingProductsInfiniteQuery({ departmentId, q, enabled: tab === ProductsTabEnum.All });
-  const active = tab === ProductsTabEnum.Promotions ? dealsQuery : allQuery;
+  const newQuery = useLandingProductsInfiniteQuery({ departmentId, q, fresh: true, enabled: tab === ProductsTabEnum.New });
+  const active =
+    tab === ProductsTabEnum.Promotions ? dealsQuery : tab === ProductsTabEnum.New ? newQuery : allQuery;
 
   const departments = useMemo(() => data?.departments ?? [], [data]);
   const products = useMemo(() => active.data?.pages.flatMap((p) => p.items) ?? [], [active.data]);
@@ -73,9 +76,13 @@ export const ProductsSection = () => {
       ? departmentId
         ? t('dealsIn', { department: filterLabel })
         : t('tabs.promotions')
-      : departmentId
-        ? t('allInDepartment', { department: filterLabel })
-        : t('everyProduct');
+      : tab === ProductsTabEnum.New
+        ? departmentId
+          ? t('newInDepartment', { department: filterLabel })
+          : t('tabs.new')
+        : departmentId
+          ? t('allInDepartment', { department: filterLabel })
+          : t('everyProduct');
 
   if (isLoading) {
     return (

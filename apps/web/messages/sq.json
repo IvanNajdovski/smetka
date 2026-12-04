@@ -116,11 +116,13 @@
     "allInDepartment": "{department}: të gjitha",
     "subtitle": {
       "promotions": "Aksione në të gjithë marketet, secili te marketi ku është më i lirë.",
-      "all": "Çdo produkt në listat e marketeve sot, fillimisht aksionet, me çmimin në çdo market."
+      "all": "Çdo produkt në listat e marketeve sot, fillimisht aksionet, me çmimin në çdo market.",
+      "new": "Produkte që asnjë zinxhir nuk i shiste para 30 ditëve të fundit, më të rejat së pari"
     },
     "tabs": {
       "promotions": "Aksione",
-      "all": "Të gjitha produktet"
+      "all": "Të gjitha produktet",
+      "new": "Të reja"
     },
     "tabsLabel": "Shfaq",
     "searchLabel": "Kërko produkte",
@@ -128,9 +130,11 @@
     "noMatch": "Asgjë nuk përputhet me “{q}”.",
     "empty": {
       "promotions": "Sot nuk ka aksione këtu.",
-      "all": "Sot nuk ka asgjë për të krahasuar këtu."
+      "all": "Sot nuk ka asgjë për të krahasuar këtu.",
+      "new": "Nuk ka produkte të reja në 30 ditët e fundit."
     },
-    "dealsIn": "Aksione: {department}"
+    "dealsIn": "Aksione: {department}",
+    "newInDepartment": "Të reja në {department}"
   },
   "Diet": {
     "label": "Të dhëna dietike",
@@ -252,7 +256,10 @@
       "label": "Asortimenti · {department}",
       "value": "{value, plural, one {{value} produkt} other {{value} produkte}}",
       "detail": "në listën e tij të çmimeve sot"
-    }
+    },
+    "newAt": "Të reja te {chain}",
+    "newCount": "{count, plural, one {# produkt} other {# produkte}}",
+    "newDetail": "në ofertë për herë të parë në 30 ditët e fundit"
   },
   "Home": {
     "pitch": "Çdo çmim në Сметка vjen nga listat e çmimeve që marketet duhet t'i publikojnë çdo ditë. I mbledhim që të shihni ku blerjet tuaja kushtojnë më pak.",

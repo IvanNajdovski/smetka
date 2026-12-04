@@ -20,6 +20,7 @@ import {
   productsKey,
   toOffer,
   matchesSearch,
+  newProductLists,
 } from './landing.helpers.js';
 import type { IDepartmentProducts, IDepartmentStatRow } from './landing.helpers.js';
 
@@ -457,5 +458,21 @@ describe('compareProduct grade', () => {
     expect(compareProduct(row(2), chains).offers[0].grade).toBe(2);
     expect(compareProduct(row(null), chains).offers[0].grade).toBeUndefined();
     expect(compareProduct(row(7), chains).offers[0].grade).toBeUndefined();
+  });
+});
+
+describe('newProductLists', () => {
+  it("keeps a chain's trusted rows and lists a product new to the market once, from its first chain", () => {
+    const lists = newProductLists([
+      { chain_id: 'vero', gid: 'a', ok: true, market: true },
+      { chain_id: 'spar', gid: 'a', ok: true, market: false },
+      // a chain's first weeks: not new there, and not new to the market
+      { chain_id: 'tinex', gid: 'b', ok: false, market: false },
+      { chain_id: 'spar', gid: 'c', ok: true, market: false },
+    ]);
+    expect(lists.market).toEqual(['a']);
+    expect(lists.byChain.get('vero')).toEqual(['a']);
+    expect(lists.byChain.get('spar')).toEqual(['a', 'c']);
+    expect(lists.byChain.has('tinex')).toBe(false);
   });
 });

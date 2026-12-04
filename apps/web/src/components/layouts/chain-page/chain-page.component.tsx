@@ -13,6 +13,7 @@ import { formatDay } from '@/utils/helpers/date.helpers';
 
 import { Skeleton } from '@smetka/ui';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
+import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-new-products.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
@@ -195,6 +196,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
         ) : (
           <p className="text-slate">{t('noHighlights', { chain: chain.name })}</p>
         )}
+        <ChainNewProducts chainSlug={chain.slug} chainName={chain.name} className="mt-6 border-t border-line pt-6" />
 
         {data.stores.length ? (
           <section aria-labelledby="stores-heading" className="mt-14">

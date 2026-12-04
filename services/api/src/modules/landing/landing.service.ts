@@ -65,7 +65,7 @@ import {
   MIN_SAVER_RATIO,
   PRODUCTS_PER_HIGHLIGHT,
   PROMO_DISCOUNT_BAND,
-  LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES } from './landing.constants.js';
+  LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES, NEW_PRODUCT_DAYS, NEW_PRODUCT_CHAIN_TRUST_DAYS } from './landing.constants.js';
 import {
   attachBrands,
   attachImages,
@@ -84,9 +84,10 @@ import {
   withPriceRange,
   EXACT_GEOCODE_CONFIDENCE,
   heroSlideOrder,
+  newProductLists,
 } from './landing.helpers.js';
 
-import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow } from './landing.helpers.js';
+import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
 
 // the sitemap changes when gold is released, at most daily
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
@@ -239,6 +240,7 @@ export class LandingService implements OnApplicationBootstrap {
   /** product list pages without a search (home, department, chain, brand,
    *  category), keyed by the query; the oldest are dropped past the cap */
   private productSlots = new Map<string, ICacheSlot<ILandingProductsPage>>();
+  private newProductsSlot: ICacheSlot<INewProducts> = {};
   private similarSlots = new Map<string, ICacheSlot<unknown>>();
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
@@ -261,7 +263,7 @@ export class LandingService implements OnApplicationBootstrap {
     if (query.ids) return this.withDepartments(this.products(query, undefined, undefined, query.ids.split(',')));
     if (query.q?.trim()) return this.products(query);
     const key = JSON.stringify([
-      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.sort, query.page, query.pageSize,
+      query.departmentId, query.chain, query.brandId, query.categoryId, query.preferDepartmentId, query.sort, query.fresh, query.page, query.pageSize,
     ]);
     let slot = this.productSlots.get(key);
     if (!slot) {
@@ -386,6 +388,11 @@ export class LandingService implements OnApplicationBootstrap {
     }
     const day = await this.priceDay();
     if (!day) return { day, department, chain, items: [], total: 0, page, pageSize };
+    // "New": the ids, newest first (an empty list is an empty page)
+    const fresh = query.fresh ? await this.newProducts() : undefined;
+    const freshIds = fresh ? (chain ? (fresh.byChain.get(chain.id) ?? []) : fresh.market) : undefined;
+    if (freshIds && !freshIds.length) return { day, department, chain, items: [], total: 0, page, pageSize };
+    const freshArray = freshIds ? sql`array[${sql.join(freshIds.map((id) => sql`${id}::uuid`), sql`, `)}]` : undefined;
 
     const own = chain ? sql`${chain.id}::uuid` : sql`null::uuid`;
     const baseOrder = chain
@@ -399,9 +406,11 @@ export class LandingService implements OnApplicationBootstrap {
       ? sim.order
       : query.sort
         ? priceOrder
-        : query.preferDepartmentId
-          ? sql`preferred desc, ${baseOrder}`
-          : baseOrder;
+        : freshArray
+          ? sql`array_position(${freshArray}, gid), name, gid`
+          : query.preferDepartmentId
+            ? sql`preferred desc, ${baseOrder}`
+            : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -429,6 +438,7 @@ export class LandingService implements OnApplicationBootstrap {
           ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
           ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
           ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
+          ${freshArray ? sql`and g.id = any(${freshArray})` : sql``}
           ${similar ? sql`and g.category_id = (select category_id from gold_products where id = ${similar.id}::uuid)` : sql``}
           ${
             goldIds?.length
@@ -535,6 +545,36 @@ export class LandingService implements OnApplicationBootstrap {
           ? (await this.products({ ...query, page: 0, pageSize: 1 }, undefined, undefined, undefined, similar)).total
           : await this.countAfterEnd(query);
     return { day, department, chain, items, total, page, pageSize };
+  }
+
+  /**
+   * New products (products()' `fresh`): per chain, the products whose
+   * earliest listing there was first seen in the last NEW_PRODUCT_DAYS days
+   * (counted per product, so a renamed listing or a dm misreading of an
+   * old product isn't new), and new to the market: no chain listed it
+   * earlier. A chain's first NEW_PRODUCT_CHAIN_TRUST_DAYS days in the archive
+   * never count (it listed everything then). Newest first; cached like the
+   * hero (the query reads every listing's first day, ~1.5 s).
+   */
+  private newProducts(): Promise<INewProducts> {
+    return this.cached(this.newProductsSlot, async () => {
+      const rows = await this.db.execute<{ chain_id: string; gid: string; ok: boolean; market: boolean }>(sql`
+        with trusted as (
+          select chain_id, min(first_seen) + ${NEW_PRODUCT_CHAIN_TRUST_DAYS}::int as since from raw_products group by chain_id),
+        cg as (
+          select r.chain_id, m.gold_product_id as gid, min(r.first_seen) as fs
+          from raw_products r join silver_products_gold_product m on m.silver_product_id = r.silver_product_id
+          group by 1, 2),
+        w as (
+          select cg.chain_id, cg.gid, cg.fs, cg.fs >= t.since as ok,
+                 min(cg.fs) over (partition by cg.gid) as market_fs,
+                 bool_and(cg.fs >= t.since) over (partition by cg.gid) as market_ok
+          from cg join trusted t on t.chain_id = cg.chain_id)
+        select chain_id, gid, ok, (fs = market_fs and market_ok) as market
+        from w where fs >= current_date - ${NEW_PRODUCT_DAYS}::int
+        order by fs desc, gid`);
+      return newProductLists(Array.from(rows));
+    });
   }
 
   /** the product page's "Similar by" row: one option, one page (cached
