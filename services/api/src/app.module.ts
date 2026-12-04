@@ -10,6 +10,7 @@ import { SiteReportsWithAdminModule } from './modules/site-reports/site-reports.
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
 import { PipelineRunsAdminModule } from './modules/pipeline-runs-admin/pipeline-runs-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { GoldAuditModule } from './modules/gold-audit/gold-audit.module.js';
 import { MergeReviewModule } from './modules/merge-review/merge-review.module.js';
 import { ReviewQueueModule } from './modules/review-queue/review-queue.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
@@ -34,6 +35,7 @@ import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
     PushModule,
     LandingModule,
     MergeReviewModule,
+    GoldAuditModule,
     CatalogAdminModule,
     SilverAdminModule,
     GoldAdminModule,

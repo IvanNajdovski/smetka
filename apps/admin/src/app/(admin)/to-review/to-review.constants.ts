@@ -1,6 +1,7 @@
 import type { TMissingImageDepartment } from '@smetka/validation';
+import { AUDIT_KIND_LABELS } from '@/components/cards/audit-finding-card/audit-finding-card.constants';
 
-export type TQueueTab = 'listings' | 'duplicates' | 'heldGold' | 'images' | 'missingImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
+export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -27,7 +28,7 @@ export const NEW_TABS: { tab: TNewTab; label: string; hint: string }[] = [
 
 /** the page's tabs, grouped by what they review */
 export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
-  { label: 'Gold', tabs: ['duplicates', 'heldGold', 'images', 'missingImages', 'copyrightImages', 'categories', 'sizes'] },
+  { label: 'Gold', tabs: ['duplicates', 'audit', 'heldGold', 'images', 'missingImages', 'copyrightImages', 'categories', 'sizes'] },
   { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
   { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
@@ -44,6 +45,11 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     tab: 'duplicates',
     label: 'Duplicates',
     hint: 'Groups of gold products we are confident are one product: same brand, size and numbers, no chain in common, every two names alike. Surest first. Untick any that differ, pick the one to keep, and Merge moves the others’ listings, photos and barcodes into it. Not the same records the group so it never comes back.',
+  },
+  {
+    tab: 'audit',
+    label: 'Audit',
+    hint: 'What the nightly audit thinks may be wrong: a listing that doesn’t belong (price far off, words or sizes that disagree, another brand named) or two products that may be one. Highest score first; the listings it points at are in amber. Looks right records that you checked it, so it never comes back. A wrong listing: open the product, Split it off, then press Fixed. A duplicate pair merges here.',
   },
   {
     tab: 'heldGold',
@@ -114,12 +120,13 @@ export const MISSING_IMAGE_DEPARTMENT_PILLS: { label: string; department: TMissi
 ];
 
 /** the tabs with a search box and a chain select */
-export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'duplicates', 'heldGold', 'names', 'englishNames', 'brands', 'brandDoubts'];
+export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'duplicates', 'audit', 'heldGold', 'names', 'englishNames', 'brands', 'brandDoubts'];
 
 /** reason chips: the flag reasons on Listings, the release blockers on Held gold
  *  (keys as release_gold.py writes them; labels from CHECK_BLOCKER_LABELS) */
 export const BLOCKER_CHIPS: Partial<Record<TQueueTab, string[]>> = {
   listings: ['brand_not_in_raw', 'size_not_raw', 'size_differs', 'category_differs', 'brand_differs'],
+  audit: Object.keys(AUDIT_KIND_LABELS),
   heldGold: ['no_image', 'no_size', 'members_not_checked', 'no_name_en', 'no_name', 'no_category', 'brands_disagree'],
 };
 

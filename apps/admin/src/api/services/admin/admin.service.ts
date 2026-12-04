@@ -6,6 +6,7 @@ import type {
 import type {
   TAddGoldImageInput,
   TAttachAliasInput,
+  TResolveAuditFindingInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideImageSuggestionInput,
@@ -183,6 +184,10 @@ export const listDuplicates = (query: TReviewQueueQueryInput) =>
 export const approveDuplicate = (id: string, keeperProductId: string, memberProductIds: string[]) =>
   apiClient.approveMergeCandidate(id, keeperProductId, memberProductIds);
 export const rejectDuplicate = (id: string) => apiClient.rejectMergeCandidate(id);
+
+export const listAuditFindings = (query: TReviewQueueQueryInput) =>
+  apiClient.listAuditFindings(query.limit, query.offset, query.search, query.chain, query.blocker);
+export const resolveAuditFinding = (id: string, body: TResolveAuditFindingInput) => apiClient.resolveAuditFinding(id, body);
 
 export const resolveListingCheck = (silverProductId: string, body: TResolveListingCheckInput) =>
   apiClient.resolveListingCheck(silverProductId, body);

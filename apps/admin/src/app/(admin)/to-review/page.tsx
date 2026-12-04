@@ -18,6 +18,7 @@ import {
   useSilverReviewSampleQuery,
   useSizeReviewsQuery,
   useDuplicatesQuery,
+  useAuditFindingsQuery,
 } from '@/api/queries/admin/admin.queries';
 import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
@@ -37,6 +38,8 @@ import { ImageSuggestionCard } from '@/components/cards/image-suggestion-card/im
 import { ListingCheckCard } from '@/components/cards/listing-check-card/listing-check-card.component';
 import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
 import { ProductNameCard } from '@/components/cards/product-name-card/product-name-card.component';
+import { AuditFindingCard } from '@/components/cards/audit-finding-card/audit-finding-card.component';
+import { auditKindLabel } from '@/components/cards/audit-finding-card/audit-finding-card.helpers';
 import { DuplicatePairCard } from '@/components/cards/duplicate-pair-card/duplicate-pair-card.component';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
@@ -91,6 +94,7 @@ const ToReviewContent = () => {
   const { data: chains } = useChainsQuery();
   const listingsQuery = useListingChecksQuery(pageOf('listings'), QUEUE_PAGE_SIZE, filtersOf('listings'), tab === 'listings');
   const duplicatesQuery = useDuplicatesQuery(pageOf('duplicates'), QUEUE_PAGE_SIZE, filtersOf('duplicates'), tab === 'duplicates');
+  const auditQuery = useAuditFindingsQuery(pageOf('audit'), QUEUE_PAGE_SIZE, filtersOf('audit'), tab === 'audit');
   const heldGoldQuery = useHeldGoldQuery(pageOf('heldGold'), QUEUE_PAGE_SIZE, filtersOf('heldGold'), tab === 'heldGold');
   const imagesQuery = useImageSuggestionsQuery(pageOf('images'), QUEUE_PAGE_SIZE);
   const brandImagesQuery = useBrandImageSuggestionsQuery(pageOf('brandImages'), QUEUE_PAGE_SIZE, tab === 'brandImages');
@@ -128,6 +132,10 @@ const ToReviewContent = () => {
   const duplicates = useMemo(
     () => (duplicatesQuery.data?.items ?? []).filter((c) => !done.has(c.id)),
     [duplicatesQuery.data, done],
+  );
+  const auditFindings = useMemo(
+    () => (auditQuery.data?.items ?? []).filter((f) => !done.has(f.id)),
+    [auditQuery.data, done],
   );
   const heldGold = heldGoldQuery.data?.items ?? [];
   const imageGroups = useMemo(
@@ -167,6 +175,7 @@ const ToReviewContent = () => {
   const activeQuery = {
     listings: listingsQuery,
     duplicates: duplicatesQuery,
+    audit: auditQuery,
     heldGold: heldGoldQuery,
     images: imagesQuery,
     missingImages: missingImagesQuery,
@@ -184,6 +193,7 @@ const ToReviewContent = () => {
   const activeCount = {
     listings: listings.length,
     duplicates: duplicates.length,
+    audit: auditFindings.length,
     heldGold: heldGold.length,
     images: imageGroups.length,
     missingImages: missingGroups.length,
@@ -202,7 +212,14 @@ const ToReviewContent = () => {
   const showFilters = FILTERABLE_TABS.includes(queueTab) && !isNewTab;
   const blockerChips = isNewTab ? undefined : BLOCKER_CHIPS[queueTab];
   const blockerCounts =
-    queueTab === 'listings' ? listingsQuery.data?.filterCounts : queueTab === 'heldGold' ? heldGoldQuery.data?.filterCounts : undefined;
+    queueTab === 'listings'
+      ? listingsQuery.data?.filterCounts
+      : queueTab === 'heldGold'
+        ? heldGoldQuery.data?.filterCounts
+        : queueTab === 'audit'
+          ? auditQuery.data?.filterCounts
+          : undefined;
+  const chipLabel = queueTab === 'audit' ? auditKindLabel : blockerLabel;
 
   const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
   const goToPage = list.setPage;
@@ -285,7 +302,7 @@ const ToReviewContent = () => {
               .map((key) => (
                 <FilterChip
                   key={key}
-                  label={blockerLabel(key)}
+                  label={chipLabel(key)}
                   count={blockerCounts?.[key]}
                   checked={blocker === key}
                   onChange={(on) => list.set('blocker', on ? key : undefined)}
@@ -378,6 +395,12 @@ const ToReviewContent = () => {
         <div className="space-y-4">
           {duplicates.map((c) => (
             <DuplicatePairCard key={c.id} candidate={c} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'audit' ? (
+        <div className="space-y-4">
+          {auditFindings.map((f) => (
+            <AuditFindingCard key={f.id} finding={f} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'sizes' ? (
