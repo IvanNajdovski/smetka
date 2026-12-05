@@ -168,3 +168,15 @@ def test_finding_lifecycle(conn):
     conn.execute("update gold_audit_findings set status = 'open'")
     assert a.write(conn, day3 + dt.timedelta(3), [], {g: [{"id": "s1"}]})["fixed"] == 1
     assert conn.execute("select count(*) from gold_audit_findings").fetchone()[0] == 1
+
+
+def test_second_run_on_the_same_day_closes_what_it_no_longer_finds(conn):
+    # a hand re-run after a merge used to leave the first run's rows open,
+    # since only rows last seen on an earlier day were closed
+    day = dt.date(2026, 12, 4)
+    g = "00000000-0000-0000-0000-0000000000a2"
+    f = {"kind": "same_name", "gid": g, "other": None, "fingerprint": a.fingerprint(["s1", "s2"]),
+         "evidence": {}, "score": 6.0}
+    a.write(conn, day, [f], {g: [{"id": "s1"}, {"id": "s2"}]})
+    assert a.write(conn, day, [], {g: [{"id": "s1"}, {"id": "s2"}, {"id": "s3"}]})["fixed"] == 1
+    assert conn.execute("select status from gold_audit_findings").fetchone()[0] == "fixed"
