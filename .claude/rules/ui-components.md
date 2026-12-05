@@ -129,7 +129,9 @@ kind-by-kind to what each app actually ends up needing):
   arrow buttons, the selected tile carrying the autoplay countdown bar
   (`tab-progress` keyframes in `globals.css`); `shop-store-tabs`: the
   shopping list's stores as ARIA tabs, each with its total, found meter and
-  price badge, on a sideways-scrolling row), and account actions
+  price badge, on a sideways-scrolling row; the mix tab's stop logos take
+  turns in one logo's room, flipping in (`logo-flip` in `globals.css`), still
+  under reduced motion), and account actions
   (web `user-menu`: the header's avatar and its Headless UI `Menu`),
   filters (web `filter-chip-row`: one scrolling line of `FilterChip`s with
   an arrow at an end that has more, the picked chip kept in view; every

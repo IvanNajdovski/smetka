@@ -1030,7 +1030,6 @@
     "progressDone": "{done} of {total} in the basket",
     "storeTabsLabel": "Stores",
     "tabMix": "Cheapest mix",
-    "tabMixStores": "{count, plural, one {{count} store} other {{count} stores}}",
     "estimateAt": "Today at {store}",
     "estimateTrip": "Today, at these stores",
     "priceAt": "{amount}",
