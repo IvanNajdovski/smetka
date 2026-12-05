@@ -139,7 +139,9 @@ Per `docs/SCAFFOLD.md` §8.
 
 ## Tests and CI
 
-`.github/workflows/ci.yml`, on every push and PR:
+`.github/workflows/ci.yml`, on every PR and every push to master (not for
+changes that only touch `review/`, `docs/`, `data/`, `.claude/` or `*.md`;
+the repo is private, so Actions minutes are capped monthly):
 - **node**: `pnpm install --frozen-lockfile`, `build`, `lint`, `typecheck`,
   `test` (Node 22). API specs mock the database.
 - **python**: `uv sync --frozen` + `uv run pytest` in `services/ingest`, with
