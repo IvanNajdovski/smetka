@@ -27,6 +27,7 @@ import { whereAll } from '../../common/search/admin-search.helpers.js';
 import { goldSearch } from '../gold-admin/gold-admin.service.js';
 import { silverSearch } from '../silver-admin/silver-admin.service.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
+import { AUDIT_MIN_SCORE } from '../gold-audit/gold-audit.service.js';
 
 // The listings of each gold product with a category, and the gold products
 // whose listings disagree. Live, so a conflict disappears the moment it is
@@ -105,6 +106,7 @@ export class ReviewQueueService {
       brand_images: number;
       brand_doubts: number;
       duplicates: number;
+      audit: number;
     }>(sql`
       with ${CONFLICTS}
       select (select count(*)::int from conflicts) categories,
@@ -129,7 +131,9 @@ export class ReviewQueueService {
            where s.brand_review is not null
              and coalesce(pc.name, c.name, '') not in ${[...OUT_OF_SCOPE_MAIN_CATEGORY_NAMES]}) brand_doubts,
         (select count(*)::int from gold_merge_candidates mc where mc.status = 'pending'
-           and (select count(*) from gold_merge_candidate_members m where m.merge_candidate_id = mc.id) >= 2) duplicates
+           and (select count(*) from gold_merge_candidate_members m where m.merge_candidate_id = mc.id) >= 2) duplicates,
+        (select count(*)::int from gold_audit_findings f where f.status = 'open' and f.score >= ${AUDIT_MIN_SCORE}
+           and coalesce(f.gold_product_id, f.other_gold_product_id) is not null) audit
     `);
     return {
       categories: row.categories,
@@ -145,6 +149,7 @@ export class ReviewQueueService {
       brandImages: row.brand_images,
       brandDoubts: row.brand_doubts,
       duplicates: row.duplicates,
+      audit: row.audit,
     };
   }
 

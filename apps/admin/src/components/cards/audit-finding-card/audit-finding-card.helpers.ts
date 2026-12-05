@@ -1,0 +1,69 @@
+import type { IGoldAuditFinding } from '@smetka/shared-types';
+
+import { AUDIT_KIND_LABELS } from './audit-finding-card.constants';
+
+export const auditKindLabel = (kind: string): string => AUDIT_KIND_LABELS[kind] ?? kind;
+
+type TEvidence = Record<string, unknown>;
+interface IConflict {
+  what?: string;
+  chain?: string;
+  lacks?: string[];
+  raws?: string[];
+  plain?: string[];
+  marked?: string[];
+  price_ratio?: number;
+  a?: { raw: string; chain: string };
+  b?: { raw: string; chain: string };
+}
+
+const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+const ratio = (v: unknown): string => (typeof v === 'number' ? `${v.toFixed(1)}×` : '');
+
+const conflictLine = (c: IConflict): string => {
+  const what = c.what ?? '';
+  if (what === 'odd_listing') return `${c.chain}: lacks “${(c.lacks ?? []).join('”, “')}” the others share`;
+  if (what.startsWith('marker:'))
+    return `${what.slice(7)} only at ${(c.marked ?? []).join(', ')}; not at ${(c.plain ?? []).join(', ') || '—'}`;
+  if (what.startsWith('variant:') && c.a && c.b) return `${what.slice(8)}: ${c.a.chain} “${c.a.raw}” vs ${c.b.chain} “${c.b.raw}”`;
+  return [what, c.chain, (c.raws ?? []).join(' | ')].filter(Boolean).join(': ');
+};
+
+/** what the audit saw, one line each, in words */
+export const evidenceLines = (f: IGoldAuditFinding): string[] => {
+  const e: TEvidence = f.evidence ?? {};
+  switch (f.kind) {
+    case 'price_outlier':
+      return [`${list(e.odd).join(', ')} priced ${ratio(e.ratio)} off the others`];
+    case 'unit_price': {
+      const perUnit = Object.entries((e.per_unit as Record<string, number>) ?? {}).map(([c, n]) => `${c} ×${n}`);
+      return [`${list(e.odd).join(', ')} priced ${ratio(e.ratio)} off`, `fits a pack price: ${perUnit.join(', ')}`];
+    }
+    case 'word_conflict':
+      return ((e.conflicts as IConflict[]) ?? []).map(conflictLine);
+    case 'brand_mismatch':
+    case 'size_conflict':
+    case 'code_conflict':
+      return list(e.listings);
+    case 'category_split':
+      return Object.entries((e.groups as Record<string, string[]>) ?? {}).map(([cat, raws]) => `${cat}: ${raws.join(' | ')}`);
+    case 'same_name':
+      return [`both named “${String(e.name ?? '')}” (${list(e.sizes).join(' / ')})`, `shared chains: ${list(e.shared_chains).join(', ') || 'none'}`];
+    case 'near_duplicate':
+      return [`names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`];
+    default:
+      return [JSON.stringify(e)];
+  }
+};
+
+/** chains the evidence points at; their listings are marked on the card */
+export const flaggedChains = (f: IGoldAuditFinding): Set<string> => {
+  const e: TEvidence = f.evidence ?? {};
+  const chains = list(e.odd);
+  for (const c of (e.conflicts as IConflict[]) ?? []) {
+    if (c.chain) chains.push(c.chain);
+    if (c.marked && c.plain) chains.push(...(c.marked.length <= c.plain.length ? c.marked : c.plain));
+    if (c.a && c.b) chains.push(c.a.chain, c.b.chain);
+  }
+  return new Set(chains);
+};

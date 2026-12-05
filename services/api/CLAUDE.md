@@ -724,6 +724,16 @@ the shared `silverSearch`/`goldSearch`.
 The lists are `limit`/`offset` paged. `SECOND` is a reserved word in
 Postgres: don't use it as a column alias.
 
+### Gold audit
+
+`gold-audit` (`/admin/audit-findings`): To review > Audit. Lists open
+`gold_audit_findings` with `score >= minScore` (the query's, else
+`AUDIT_MIN_SCORE`, 4, which the review-queue `audit` count also uses), both products hydrated with
+`hydrateGoldProducts`; `blocker` filters the kind. `POST :id/resolve` sets
+`correct` or `fixed` with `resolved_by`. The nightly run never reopens a
+`correct` finding; a `fixed` one found again with the same listings
+reopens, so "Fixed" without a real split comes back.
+
 ### Merge review and category review (no web page)
 
 `merge-review` (`/admin/merge-candidates`) and `category-review`

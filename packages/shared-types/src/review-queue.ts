@@ -33,6 +33,9 @@ export interface IReviewQueueCounts {
   /** possible duplicate gold pairs waiting for a person
    *  (services/ingest/find_gold_duplicates.py) */
   duplicates: number;
+  /** open gold_audit_findings scored 5 or more: possible wrong matches and
+   *  duplicates (services/ingest/audit_gold_findings.py) */
+  audit: number;
 }
 
 /** Why align_gold_categories.py left a gold product for a person. */

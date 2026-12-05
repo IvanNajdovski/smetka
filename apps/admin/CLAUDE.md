@@ -72,8 +72,8 @@ chain edits) invalidate it too.
   Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
   (not on the site yet). Tab, page, search (`q`), `chain` and `blocker`
   live in the URL (`useAdminListParams`; switching tabs starts clean via
-  `replaceAll`). Listings, Duplicates, Held gold, Names, English names and No brand
-  have the search box and chain select; Listings and Held gold also have
+  `replaceAll`). Listings, Duplicates, Audit, Held gold, Names, English names and No brand
+  have the search box and chain select; Listings, Audit and Held gold also have
   reason chips with counts (`BLOCKER_CHIPS`). Listings shows one
   `cards/listing-check-card` per gold product: each waiting listing with
   Approve / Split off, and "Approve all" (one request at a time, stops on
@@ -86,6 +86,16 @@ chain edits) invalidate it too.
   approves the ticked subset; "Not the same" rejects the group (its pairs
   never merge or come back). The Gold list's toolbar links here with the
   count.
+- To review > Audit (searchable, chain select, score select, kind chips with
+  counts): open `gold_audit_findings` scored 4+ (the select: 5+, 3+ or all,
+  `score` in the URL) from
+  `services/ingest/audit_gold_findings.py`, highest score first
+  (`GET /admin/audit-findings`, the kind travels as `blocker`). One
+  `cards/audit-finding-card` each: the evidence in words, the product(s)
+  with every listing, the chains it points at in amber. "Looks right" sets
+  `correct` (never comes back), "Fixed" sets `fixed` after you split a
+  listing off on the product page; a same-name / near-duplicate pair merges
+  into the product with more listings and is marked `fixed`.
 - To review > Brand doubts: silver rows with `brand_review` set (migration
   0076): a listing outside its brand's usual department whose raw text never
   names the brand, the reason (and a guessed brand) shown in amber on a
