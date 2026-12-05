@@ -20,8 +20,9 @@ import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists
 import { LISTS_PAGE_PRICED_MAX } from './lists-page.constants';
 
 // /lists: every saved shopping list as a card (photos, name, count, today's
-// estimate); a card opens it on /list to add, remove and shop; a new list
-// starts empty or from the favourites
+// estimate); a card opens it on /list to add, remove and shop (the list page
+// has no switcher: you come back here for another list); a new list starts
+// empty or from the favourites, named first
 export const ListsPage = () => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
@@ -41,15 +42,21 @@ export const ListsPage = () => {
     [prices.data],
   );
 
-  const create = async (fromFavourites: boolean) => {
-    setIsBusy(true);
-    try {
-      const id = await createList(tl('newListName', { number: lists.length + 1 }), fromFavourites);
-      router.push(`/list/${id}`);
-    } finally {
-      setIsBusy(false);
-    }
-  };
+  // a new list is named first (a suggested name, ready to type over), then opens
+  const create = (fromFavourites: boolean) =>
+    openModal(ModalTypeEnum.RenameList, {
+      name: tl('newListName', { number: lists.length + 1 }),
+      isNew: true,
+      onSave: async (name: string) => {
+        setIsBusy(true);
+        try {
+          const id = await createList(name, fromFavourites);
+          router.push(`/list/${id}`);
+        } finally {
+          setIsBusy(false);
+        }
+      },
+    });
 
   const newListMenu = (
     <Menu as="div" className="relative">
@@ -68,7 +75,7 @@ export const ListsPage = () => {
           <MenuItem key={String(fromFavourites)}>
             <button
               type="button"
-              onClick={() => void create(fromFavourites)}
+              onClick={() => create(fromFavourites)}
               className="flex w-full items-start gap-2 rounded-control px-3 py-2 text-left text-sm data-focus:bg-background"
             >
               {fromFavourites ? (

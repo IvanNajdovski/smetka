@@ -27,6 +27,7 @@ import type {
   IReceipt,
   IShopPlanResult,
   ISavedShoppingList,
+  ISharedShoppingList,
   ICostOverTime,
   IShopRouteResult,
   IShopTown,
@@ -431,6 +432,16 @@ export class ApiClient {
 
   deleteShoppingList(id: string): Promise<{ id: string }> {
     return this.delete(`/shopping-lists/${id}`);
+  }
+
+  /** turns a saved list's read-only share link on (the list comes back with its shareToken) or off */
+  shareShoppingList(id: string, isShared: boolean): Promise<ISavedShoppingList> {
+    return isShared ? this.post(`/shopping-lists/${id}/share`) : this.delete(`/shopping-lists/${id}/share`);
+  }
+
+  /** a list opened from its share link (no account needed) */
+  getSharedShoppingList(token: string): Promise<ISharedShoppingList> {
+    return this.get(`/shopping-lists/shared/${encodeURIComponent(token)}`);
   }
 
   /** adds a gold product to the user's watchlist (a heart on a product card) */

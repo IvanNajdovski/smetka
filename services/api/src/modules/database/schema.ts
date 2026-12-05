@@ -1574,11 +1574,15 @@ export const shoppingLists = pgTable(
       .references(() => appUsers.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 60 }).notNull(),
     items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    // the read-only share link's code (/list/shared/<token>, migration 0095);
+    // null when the list isn't shared
+    shareToken: varchar('share_token', { length: 32 }),
     ...timestamps,
   },
   (table) => [
-    // a user's lists, the switcher's order
+    // a user's lists, last changed first
     index('shopping_lists_user_id_idx').on(table.userId),
+    uniqueIndex('shopping_lists_share_token_key').on(table.shareToken).where(sql`share_token is not null`),
   ],
 );
 

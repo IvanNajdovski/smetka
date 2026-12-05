@@ -1,18 +1,21 @@
+import type { TShopPlanState } from '@/hooks/use-shop-plan/use-shop-plan.hook';
+import type { SHOP_MAX_KM_OPTIONS } from './shop-plan-panel.constants';
+
 export interface IShopPlanPanelProps {
-  /** the list's lines still to buy, with how many of each */
-  items: { id: string; qty: number }[];
-  /** what the shown trip can't buy, so the list can mark those lines; the
-   *  store's chain when it is one stop. undefined while there's no plan */
-  onMissingChange?: (missing: IShopMissing | undefined) => void;
+  /** the list's "Where to buy" (useShopPlan) */
+  shop: TShopPlanState;
 }
 
-export interface IShopMissing {
-  ids: string[];
+/** the picked tab's trip, as the list shows it */
+export interface IShopTripSummary {
+  /** the list products the trip can't buy */
+  missingIds: string[];
+  /** each product the trip buys, at the price of the store it's bought at */
+  prices: Record<string, number>;
+  total: number;
   /** the one stop's chain; absent when the trip has several stops */
   storeName?: string;
 }
-
-import type { SHOP_MAX_KM_OPTIONS } from './shop-plan-panel.constants';
 
 export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];
 

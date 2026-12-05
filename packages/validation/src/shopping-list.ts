@@ -41,3 +41,6 @@ export const updateShoppingListSchema = z
 export type TShoppingListLineInput = z.infer<typeof shoppingListLineSchema>;
 export type TCreateShoppingListInput = z.infer<typeof createShoppingListSchema>;
 export type TUpdateShoppingListInput = z.infer<typeof updateShoppingListSchema>;
+
+/** a share link's code: 22 url-safe characters (16 random bytes) */
+export const SHOPPING_LIST_SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;

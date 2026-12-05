@@ -9,7 +9,19 @@ import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { ShoppingListsService } from './shopping-lists.service.js';
 
-/** A signed-in user's saved shopping lists (the website's /list switcher). */
+/** A list opened from its read-only share link: no account. Declared
+ *  apart from the signed-in routes so their guard doesn't cover it. */
+@Controller('shopping-lists/shared')
+export class SharedShoppingListsController {
+  constructor(private readonly shoppingListsService: ShoppingListsService) {}
+
+  @Get(':token')
+  async shared(@Param('token') token: string) {
+    return this.shoppingListsService.shared(token);
+  }
+}
+
+/** A signed-in user's saved shopping lists (the website's /list and /lists). */
 @Controller('shopping-lists')
 @UseGuards(JwtAuthGuard)
 export class ShoppingListsController {
@@ -35,6 +47,17 @@ export class ShoppingListsController {
     @Body(new ZodValidationPipe(updateShoppingListSchema)) body: TUpdateShoppingListInput,
   ) {
     return this.shoppingListsService.update(user.sub, id, body);
+  }
+
+  /** the read-only share link on (POST) or off (DELETE) */
+  @Post(':id/share')
+  async share(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.shoppingListsService.setShared(user.sub, id, true);
+  }
+
+  @Delete(':id/share')
+  async unshare(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.shoppingListsService.setShared(user.sub, id, false);
   }
 
   @Delete(':id')

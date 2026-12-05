@@ -25,6 +25,8 @@ export interface IShoppingListSummary {
   count: number;
   items: IShoppingListItem[];
   updatedAt: string;
+  /** the read-only share link's code; absent when not shared */
+  shareToken?: string;
 }
 
 export interface IShoppingListContextValue {
@@ -42,6 +44,10 @@ export interface IShoppingListContextValue {
   /** resolves to the new list's id (now open) */
   createList: (name: string, fromFavourites: boolean) => Promise<string>;
   renameList: (name: string) => void;
+  /** a saved list's read-only share link on or off; resolves to its code (undefined when off) */
+  setShared: (id: string, isShared: boolean) => Promise<string | undefined>;
+  /** a new list holding these lines (a shared list's copy); resolves to its id, now open */
+  importList: (name: string, items: IShoppingListItem[]) => Promise<string>;
   /** deletes a list (the open one by default; then the next opens, a new
    *  empty one if none is left) */
   /** resolves to the list now open */

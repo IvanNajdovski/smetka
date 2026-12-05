@@ -444,6 +444,13 @@ fills it from the user's un-muted `user_product_stats`, released gold only,
 at most 60), `PATCH /:id` (name and/or every line, written whole),
 `DELETE /:id`. Lines are one jsonb array in the web's list shape
 (`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
+the link on (keeps the code while it's on) and `DELETE /:id/share` turns it
+off, so turning it on again makes a new code and old links stay dead.
+Neither touches `updatedAt`. `GET /shopping-lists/shared/:token` needs no
+account (its own controller, without the guard) and returns only the name,
+lines and `updatedAt` (`ISharedShoppingList`), never the owner; a malformed
+or unknown code is a 404.
 
 ### Shop (`shop`, public)
 

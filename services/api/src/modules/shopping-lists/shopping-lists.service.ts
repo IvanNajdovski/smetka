@@ -1,9 +1,11 @@
+import { randomBytes } from 'node:crypto';
+
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { and, desc, eq, sql } from 'drizzle-orm';
 
-import type { ISavedShoppingList, IShoppingListLine } from '@smetka/shared-types';
-import { SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES } from '@smetka/validation';
+import type { ISavedShoppingList, ISharedShoppingList, IShoppingListLine } from '@smetka/shared-types';
+import { SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
 import type { TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
@@ -16,6 +18,7 @@ const toList = (row: TListRow): ISavedShoppingList => ({
   name: row.name,
   items: (row.items as IShoppingListLine[]) ?? [],
   updatedAt: row.updatedAt.toISOString(),
+  ...(row.shareToken ? { shareToken: row.shareToken } : {}),
 });
 
 /** A signed-in user's saved shopping lists. The web writes a list's lines
@@ -66,6 +69,31 @@ export class ShoppingListsService {
       .returning({ id: shoppingLists.id });
     if (!row) throw new NotFoundException('List not found');
     return row;
+  }
+
+  /** turns the list's read-only share link on (the same code while it stays
+   *  on) or off; turning it on again makes a new code, so an old link stays dead.
+   *  Doesn't touch updatedAt: sharing isn't an edit. */
+  async setShared(userId: string, id: string, isShared: boolean): Promise<ISavedShoppingList> {
+    const [row] = await this.db
+      .update(shoppingLists)
+      .set({
+        shareToken: isShared
+          ? sql`coalesce(${shoppingLists.shareToken}, ${randomBytes(16).toString('base64url')})`
+          : null,
+      })
+      .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
+      .returning();
+    if (!row) throw new NotFoundException('List not found');
+    return toList(row);
+  }
+
+  /** a list opened from its share link, for anyone: the name and lines only */
+  async shared(token: string): Promise<ISharedShoppingList> {
+    if (!SHOPPING_LIST_SHARE_TOKEN_PATTERN.test(token)) throw new NotFoundException('List not found');
+    const [row] = await this.db.select().from(shoppingLists).where(eq(shoppingLists.shareToken, token));
+    if (!row) throw new NotFoundException('List not found');
+    return { name: row.name, items: (row.items as IShoppingListLine[]) ?? [], updatedAt: row.updatedAt.toISOString() };
   }
 
   /** the user's followed products (released gold only) as list lines,
