@@ -139,12 +139,17 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <ProductPhotoButton imageUrl={line.productImageUrl} name={name} productId={line.goldProductId} />
                     <div className="min-w-0">
-                      <Link
-                        href={`/products/${line.goldProductId}`}
-                        className="line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                      >
-                        {name}
-                      </Link>
+                      {/* a product with no photo has no public page yet: plain text */}
+                      {line.productImageUrl ? (
+                        <Link
+                          href={`/products/${line.goldProductId}`}
+                          className="line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                        >
+                          {name}
+                        </Link>
+                      ) : (
+                        <p className="line-clamp-2 text-sm text-foreground">{name}</p>
+                      )}
                       <p className="mt-0.5 text-xs text-slate">{paid(line.qty, line.unitPriceOrNull, line.lineTotal)}</p>
                       {line.cheaperAt?.length ? (
                         <div className="mt-1 flex flex-wrap items-center gap-1">

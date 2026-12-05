@@ -50,6 +50,9 @@ export interface ILandingProduct {
   /** every image of the gold product in display order (the first is
    *  `imageUrl`); more than one shows a gallery on the card */
   imageUrls: string[];
+  /** no public product page (not released, or no photo): only My products
+   *  sends these, for what a scanned receipt matched; shown unlinked */
+  unlisted?: boolean;
   /** median price across the chain's stores that day, MKD */
   price: number;
   /** on promotion: the median regular price */

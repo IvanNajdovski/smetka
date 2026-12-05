@@ -252,7 +252,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/login`), `my-products` (`/my-products`: the followed products on the
   compare list with `followed`, from `GET /watchlist/products`; unfollowing
   shows an "Undo" toast for 8 s that follows again, found through
-  `useMutationState` on `WATCHLIST_TOGGLE_KEY`), `receipts-page`
+  `useMutationState` on `WATCHLIST_TOGGLE_KEY`; it also lists followed
+  products with no public page, unreleased or with no photo, as a scanned
+  receipt follows whatever it matched: the API marks them `unlisted`, and
+  `product-card` shows them with a photo placeholder and no product link,
+  as a receipt line with no photo shows plain text), `receipts-page`
   (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
   `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
