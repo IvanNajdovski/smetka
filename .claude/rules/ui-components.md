@@ -49,15 +49,14 @@ kind-by-kind to what each app actually ends up needing):
   `home-about`: the home page's pitch beside its features printed as a
   receipt; `app-teaser`: the coming app on the dark brand band;
   `shopping-list`: the `/list` page, its lines grouped by department in
-  accordions (one line is `cards/shopping-list-line`); `shop-plan-panel`: its "where
-  to buy" answer; `lists/shop-plan-other-stores`: the other chains' stores against
-  the one-store answer; `cards/shop-plan-trip-bar`: the answer's bar and
+  accordions (one line is `cards/shopping-list-line`); `shop-plan-header`: its "Where to buy" place
+  and store tabs, above the list; `shop-plan-panel`: the picked tab's trip
+  (both fed by `hooks/use-shop-plan`); `cards/shop-plan-trip-bar`: the answer's bar and
   store chips;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
-  `modals/rename-list-modal`; `charts/cost-over-time-chart`: receipts over time;
+  `modals/rename-list-modal`; `modals/share-list-modal`: a list's read-only link on or off, sent or copied; `shared-list`: the `/list/shared/<token>` page; `charts/cost-over-time-chart`: receipts over time;
   `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
-  a receipt priced today;
-  `forms/shopping-list-switcher`: a signed-in user's lists; `buttons/confirm-button`:
+  a receipt priced today; `buttons/confirm-button`:
   a destructive action in two taps;
   `site-footer`: every page's footer, rendered after `<main>` like the
   header before it; `account-shell`: the account pages' tabs, title and
@@ -128,7 +127,9 @@ kind-by-kind to what each app actually ends up needing):
   `label`, the brand section's), every chain as a
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile carrying the autoplay countdown bar
-  (`tab-progress` keyframes in `globals.css`)), and account actions
+  (`tab-progress` keyframes in `globals.css`); `shop-store-tabs`: the
+  shopping list's stores as ARIA tabs, each with its total, found meter and
+  price badge, on a sideways-scrolling row), and account actions
   (web `user-menu`: the header's avatar and its Headless UI `Menu`),
   filters (web `filter-chip-row`: one scrolling line of `FilterChip`s with
   an arrow at an end that has more, the picked chip kept in view; every

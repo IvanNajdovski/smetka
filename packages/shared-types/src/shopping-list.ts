@@ -21,4 +21,13 @@ export interface ISavedShoppingList {
   name: string;
   items: IShoppingListLine[];
   updatedAt: string;
+  /** the read-only share link's code; absent when not shared */
+  shareToken?: string;
+}
+
+/** a list opened from its share link: name and lines, nothing about the owner */
+export interface ISharedShoppingList {
+  name: string;
+  items: IShoppingListLine[];
+  updatedAt: string;
 }

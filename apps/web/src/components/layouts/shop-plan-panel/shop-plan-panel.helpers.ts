@@ -40,64 +40,9 @@ export const shareOut = (
   return { stores: shared, missing, total: Math.round(shared.reduce((t, s) => t + s.subtotal, 0) * 100) / 100 };
 };
 
-// the visitor's store kept (everything it has is bought there) and one
-// more store for what it lacks; with `moveCheaper`, what the added store
-// sells for less goes there too (strictly less: a tie stays put)
-export const keepAndAdd = (
-  kept: IShopPlanStore,
-  added: IShopPlanStore,
-  products: IShopPlanItem[],
-  moveCheaper = false,
-): { stores: IShopPlanStore[]; missing: IShopPlanItem[]; total: number } => {
-  const keptItems: IShopPlanItem[] = [];
-  const addedItems: IShopPlanItem[] = [];
-  const missing: IShopPlanItem[] = [];
-  for (const product of products) {
-    const atKept = kept.offers.find((o) => o.goldProductId === product.goldProductId);
-    const atAdded = added.offers.find((o) => o.goldProductId === product.goldProductId);
-    const toAdded = atAdded && (!atKept || (moveCheaper && atAdded.price < atKept.price));
-    const offer = toAdded ? atAdded : atKept;
-    if (!offer) missing.push(product);
-    else (toAdded ? addedItems : keptItems).push({ ...product, price: offer.price, regularPrice: offer.regularPrice });
-  }
-  const withItems = (store: IShopPlanStore, items: IShopPlanItem[]) => ({
-    ...store,
-    items: items.sort((x, y) => x.name.localeCompare(y.name)),
-    subtotal: Math.round(items.reduce((t, i) => t + (i.price ?? 0) * (i.quantity ?? 1), 0) * 100) / 100,
-  });
-  const stores = [withItems(kept, keptItems), withItems(added, addedItems)];
-  return { stores, missing, total: Math.round(stores.reduce((t, x) => t + x.subtotal, 0) * 100) / 100 };
-};
-
-// the store to add to `kept`: of the other chains' stores, the one that
-// has the most of what `kept` lacks, then the cheapest for those, then the
-// nearest
-export const bestAddition = (
-  kept: IShopPlanStore,
-  candidates: IShopPlanStore[],
-  products: IShopPlanItem[],
-): { store: IShopPlanStore; more: number; trip: ReturnType<typeof keepAndAdd> } | undefined => {
-  const lacking = products.filter((p) => !kept.offers.some((o) => o.goldProductId === p.goldProductId)).length;
-  if (lacking === 0) return undefined;
-  let best: { store: IShopPlanStore; more: number; trip: ReturnType<typeof keepAndAdd> } | undefined;
-  for (const store of candidates) {
-    if (store.chain.id === kept.chain.id) continue;
-    const trip = keepAndAdd(kept, store, products);
-    const more = lacking - trip.missing.length;
-    if (more === 0) continue;
-    const better =
-      !best ||
-      more > best.more ||
-      (more === best.more && trip.total < best.trip.total) ||
-      (more === best.more && trip.total === best.trip.total && (store.distanceKm ?? Infinity) < (best.store.distanceKm ?? Infinity));
-    if (better) best = { store, more, trip };
-  }
-  return best;
-};
-
-// a bigger split from the API worth offering beside the kept store (and
-// its addition): as much found, more stores, and it saves at least
-// SPLIT_MIN_SHARE and SPLIT_MIN_DENARS against that trip
+// the API's bigger split worth its own tab beside the cheapest store: as
+// much found, more stores, and it saves at least SPLIT_MIN_SHARE and
+// SPLIT_MIN_DENARS against that store
 export const savingSplit = (
   plans: IShopPlan[],
   base: { stores: unknown[]; missing: unknown[]; total: number },
@@ -112,8 +57,8 @@ export const savingSplit = (
   return best;
 };
 
-// another store against the one-store answer: how many list products it
-// has, and what the ones both stores have cost there more (or less)
+// another store against the cheapest one: how many list products it has,
+// and what the ones both stores have cost there more (or less)
 export const compareStore = (
   other: IShopPlanStore,
   chosen: IShopPlanStore,

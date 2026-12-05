@@ -8,7 +8,8 @@ import type { IRenameListModalProps } from './rename-list-modal.types';
 
 const LIST_NAME_MAX = 60;
 
-// a shopping list's new name: the field opens filled and selected
+// a shopping list's name, renaming one or naming a new one (`isNew`):
+// the field opens filled and selected
 export const RenameListModal = ({ config, onClose }: IRenameListModalProps) => {
   const t = useTranslations('ShoppingList');
   const [name, setName] = useState(config.name);
@@ -26,12 +27,12 @@ export const RenameListModal = ({ config, onClose }: IRenameListModalProps) => {
             onSubmit={(e) => {
               e.preventDefault();
               if (!trimmed) return;
-              if (trimmed !== config.name) config.onSave(trimmed);
+              if (config.isNew || trimmed !== config.name) config.onSave(trimmed);
               onClose();
             }}
             className="flex flex-col gap-5"
           >
-            <DialogTitle className="text-lg font-semibold tracking-tight">{t('renameTitle')}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold tracking-tight">{config.isNew ? t('newListTitle') : t('renameTitle')}</DialogTitle>
             <Field>
               <Label className="text-sm font-medium text-foreground">{t('listName')}</Label>
               <Input
@@ -56,7 +57,7 @@ export const RenameListModal = ({ config, onClose }: IRenameListModalProps) => {
                 disabled={!trimmed}
                 className="rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
-                {t('save')}
+                {config.isNew ? t('create') : t('save')}
               </button>
             </div>
           </form>

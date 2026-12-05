@@ -119,9 +119,18 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`/shopping-lists`; edits show at once and are written whole after 600 ms,
   and on tab hide): the first sign-in moves the browser's list into the
   account, or starts "Shopping list" from the favourites; the open list is
-  `smetka.list.current`. `forms/shopping-list-switcher` (menu, rename via
-  pencil, "New shopping list" empty or from the favourites, opening with its
-  name ready, delete) shows only signed in. Each department group has "Clear"
+  `smetka.list.current`. There is no list switcher on the list page: lists
+  are picked as cards on `/lists`, and "New shopping list" there (empty or
+  from the favourites) asks for the name first (`modals/rename-list-modal`
+  with `isNew`), then opens the list. The list page has "← My lists" above
+  the name, with Share, Rename and Delete as icons beside it. Share opens
+  `modals/share-list-modal`: "Create link", then the phone's share sheet
+  (`navigator.share`) or Copy link, and Stop sharing (the icon is teal
+  while shared). The link, `/list/shared/<token>` (`layouts/shared-list`,
+  `noindex`, no referrer), is open to anyone: the name, read-only lines
+  (`ShoppingListLine` `isReadOnly`: no tick, no − qty +), today's prices and
+  the same store tabs and trip (`useShopPlan`, from where the viewer is);
+  signed in, "Copy to my lists" saves a copy (`importList`) and opens it. Each department group has "Clear"
   and the list "Clear all", both two-tap `buttons/confirm-button` (no
   browser dialogs).
   Signed in, each list has its own page `/list/<id>` (`/list` goes to the
@@ -152,8 +161,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
   lines and list lines (from `useListProductsQuery`: missing = unpriced).
   Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)
-  or "Not in these stores", counted on each department accordion's header
-  (`ShopPlanPanel` `onMissingChange` → the list layout).
+  or "Not in these stores", counted on each department accordion's header,
+  and the lines show the picked tab's prices ("Today at X" as the total).
+  All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
+  once by the list layout); `layouts/shop-plan-header` (place and
+  `navigation/shop-store-tabs`) sits above the list on every screen, so a
+  phone picks the store first, and `layouts/shop-plan-panel` (the trip) sits
+  beside the list on wide screens and under it on a phone.
   The account tabs
   are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
   each saved list as `cards/shopping-list-summary-card` (every photo in
@@ -169,31 +183,23 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `GET /landing/products?ids=`, kept on the list item so groups show at
   once; none known → "Other", last), each with today's lowest price,
   − qty +, tap to tick off (ticked lines sink in their group, "Clear ticked"), and `lists/shop-product-search` behind "Add
-  products". `layouts/shop-plan-panel` answers "where to buy" for the
+  products". `useShopPlan` answers "where to buy" for the
   unticked lines (`POST /shop/plan`, quantities debounced 600 ms): the
   visitor's location by default (asked when the panel opens, sent rounded
   to 3 decimals), the remembered town (`smetka.shopTown`, `GET /shop/towns`)
   meanwhile and when it's denied; picking a town over the location sets
   `smetka.shopWhere = 'town'` and the location isn't asked again until
   "Use my location". With the location, a 1 / 3 / 5 km switch (default 3,
-  `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. One answer:
-  the cheapest single store and its total; a "Find N more by adding X" line keeps the store as
-  it is (the answer's, or one picked from "Other stores") and adds the
-  store with most of what it lacks, cheapest for those (`bestAddition`,
-  `keepAndAdd`), with "Only X" to undo; then "Also buy N cheaper at X ·
-  save Y" moves what the added store sells for strictly less there too
-  (`keepAndAdd(…, true)`), "Keep at …" moves them back; "Save X (more) with 3 stores" is the
-  API's bigger split, offered for the answer's own store only when it saves
-  at least 10% and 100 den against that trip (`savingSplit`). Under the
-  one-store answer, `cards/shop-plan-trip-bar` (in the answer card) draws the trip as one bar
-  split per stop by item count, with a chip per store (count, subtotal) and
-  a savings pill beside the total. `lists/shop-plan-other-stores` pins the
-  answer's store on top as the yardstick, with a found meter and a
-  green/amber price badge per row, and lists every other
-  chain's store (`others`): found of total, and the products both stores
-  have cost more or less there (`compareStore`). Tapping a row shows that store as
-  the trip (map, route, card, "Everything at X") with "Back to the
-  cheapest"; tapping it again goes back. Stops render as
+  `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. The
+  answer is a row of store tabs (ARIA tabs, swiped sideways): the cheapest
+  single store ("Best"), then every other chain's store (`others`,
+  most of the list first, then cheapest for the same products), each with
+  its total, a found meter and a teal/amber "N den less/more for the same N"
+  badge (`compareStore`), and first of all a "Cheapest mix" tab, shown only when the
+  API's split saves at least 10% and 100 den against the cheapest store
+  (`savingSplit`). The picked tab is the trip: `cards/shop-plan-trip-bar`
+  (in the answer card) draws it as one bar split per stop by item count,
+  with a chip per store (count, subtotal) and a savings pill. Stops render as
   `cards/shop-plan-store-card`s (quantities shown as "2 ×") with the
   Closest toggle, `cards/shop-plan-missing-card` for what no store has, and
   `maps/shop-route-map` draws them: the rounded start, numbered stops

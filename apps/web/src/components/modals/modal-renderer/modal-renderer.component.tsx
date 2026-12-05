@@ -15,6 +15,9 @@ const ReceiptScanModal = lazy(() =>
   import('@/components/modals/receipt-scan-modal/receipt-scan-modal.component').then((m) => ({ default: m.ReceiptScanModal })),
 );
 
+const ShareListModal = lazy(() =>
+  import('@/components/modals/share-list-modal/share-list-modal.component').then((m) => ({ default: m.ShareListModal })),
+);
 const RenameListModal = lazy(() =>
   import('@/components/modals/rename-list-modal/rename-list-modal.component').then((m) => ({ default: m.RenameListModal })),
 );
@@ -42,6 +45,8 @@ export const ModalRenderer = () => {
         return <RequestChainModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ReceiptScan:
         return <ReceiptScanModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.ShareList:
+        return <ShareListModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.RenameList:
         return <RenameListModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.Confirm:

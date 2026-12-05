@@ -17,9 +17,18 @@ const STEP_BUTTON =
   'flex size-7 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
 
 // one line of the shopping list: tick when it's in the basket, the photo
-// opens at full size and the name links to the product, today's lowest price, − qty + (− at 1 takes it off); a ticked
-// line greys out and offers only removing it
-export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showUnavailable = false }: IShoppingListLineProps) => {
+// opens at full size and the name links to the product, the price at the picked store (else today's lowest, "from"), − qty + (− at 1 takes it off); a ticked
+// line greys out and offers only removing it; `isReadOnly` (a shared list)
+// keeps only the photo, name, price and quantity
+export const ShoppingListLine = ({
+  item,
+  price,
+  isStorePrice = false,
+  isPriceLoading,
+  missingAt,
+  showUnavailable = false,
+  isReadOnly = false,
+}: IShoppingListLineProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
@@ -30,6 +39,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
 
   return (
     <div className={`flex items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 ${item.checked ? 'bg-background' : ''}`}>
+      {isReadOnly ? null : (
       <button
         type="button"
         role="checkbox"
@@ -42,6 +52,7 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
       >
         {item.checked ? <CheckIcon aria-hidden className="size-4" /> : null}
       </button>
+      )}
       <div className={`flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 ${item.checked ? 'opacity-50' : ''}`}>
         <ProductPhotoButton
           imageUrl={item.imageUrl}
@@ -63,8 +74,8 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
             <span className="block text-xs text-slate tabular-nums">
               {price !== undefined
                 ? item.qty > 1
-                  ? t('priceTimes', { amount: formatDenars(price, locale), qty: item.qty })
-                  : t('priceFrom', { amount: formatDenars(price, locale) })
+                  ? t(isStorePrice ? 'priceAtTimes' : 'priceTimes', { amount: formatDenars(price, locale), qty: item.qty })
+                  : t(isStorePrice ? 'priceAt' : 'priceFrom', { amount: formatDenars(price, locale) })
                 : isNoPrice
                   ? t('noPriceToday')
                   : '…'}
@@ -78,7 +89,9 @@ export const ShoppingListLine = ({ item, price, isPriceLoading, missingAt, showU
           ) : null}
         </span>
       </div>
-      {item.checked ? (
+      {isReadOnly ? (
+        <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{t('qtyTimes', { qty: item.qty })}</span>
+      ) : item.checked ? (
         <button
           type="button"
           onClick={() => remove(item.id)}

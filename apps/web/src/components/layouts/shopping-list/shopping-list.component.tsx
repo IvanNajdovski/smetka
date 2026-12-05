@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { CheckIcon, ChevronDownIcon, NoSymbolIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ArrowLeftIcon, ShareIcon, CheckIcon, ChevronDownIcon, NoSymbolIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
 import { Skeleton } from '@smetka/ui';
 
@@ -14,22 +14,23 @@ import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
-import { ShoppingListSwitcher } from '@/components/forms/shopping-list-switcher/shopping-list-switcher.component';
+import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
 import type { IShoppingListProps } from './shopping-list.types';
-import type { IShopMissing } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 
 // The shopping list (/list): what's on it, by department in accordions,
-// with today's lowest price and how many, ticked off in the store (ticked
+// with the price at the store picked in "Where to buy" (today's lowest
+// before a plan) and how many, ticked off in the store (ticked
 // lines sink within their group and grey out), then where to buy what's
-// left. Signed out it's one list kept in the browser; signed in, the
-// account's lists with a switcher. A section or the whole list clears in
+// left. Signed out it's one list kept in the browser; signed in, one of the
+// account's lists (picked on /lists, linked above the name). A section or the whole list clears in
 // two taps. Signed in, each list has its own page (/list/<id>): its name as
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
 // the open one.
@@ -61,6 +62,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const isSwitching = isSaved && !!listId && listExists && listId !== currentListId;
 
   const rename = () => current && openModal(ModalTypeEnum.RenameList, { name: current.name, onSave: renameList });
+  const share = () => current && openModal(ModalTypeEnum.ShareList, { listId: current.id });
   const remove = () =>
     current &&
     openModal(ModalTypeEnum.Confirm, {
@@ -76,12 +78,18 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
     });
   const [isAdding, setIsAdding] = useState(false);
 
-  // the lines the "Where to buy" trip can't buy (from ShopPlanPanel)
-  const [missing, setMissing] = useState<IShopMissing | undefined>(undefined);
-  // signed-in only (logged-out visitors see the list as before)
-  const missingIds = useMemo(() => new Set(isSaved ? (missing?.ids ?? []) : []), [missing, isSaved]);
   const prices = useListProductsQuery(items.map((i) => i.id));
-  const priceOf = useMemo(
+  // "Where to buy": the store tabs on top, the picked tab's trip beside or under the list
+  const left = items.filter((i) => !i.checked);
+  const shop = useShopPlan(
+    left.map((i) => ({ id: i.id, qty: i.qty })),
+    left.length > 0 && isHydrated && !isSwitching,
+  );
+  // the picked tab's trip: its prices and what it can't buy
+  const trip = shop.tripSummary;
+  // signed-in only (logged-out visitors see the list as before)
+  const missingIds = new Set(isSaved ? (trip?.missingIds ?? []) : []);
+  const lowestOf = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
     [prices.data],
   );
@@ -115,10 +123,12 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
       (a, b) => Number(a.key === 'other') - Number(b.key === 'other') || a.name.localeCompare(b.name, locale),
     );
   }, [items, localName, locale, t]);
-  const left = items.filter((i) => !i.checked);
   const checkedCount = items.length - left.length;
-  const planItems = left.map((i) => ({ id: i.id, qty: i.qty }));
-  const estimate = left.reduce((sum, i) => sum + (priceOf.get(i.id) ?? 0) * i.qty, 0);
+  // with a trip, a line shows its price at the trip's store (the lowest anywhere otherwise)
+  const priceOf = (id: string) => (trip && id in trip.prices ? trip.prices[id] : lowestOf.get(id));
+  const isAtStore = (id: string) => Boolean(trip && id in trip.prices);
+  // the trip's total, or every line at its lowest price
+  const estimate = trip ? trip.total : left.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
 
   if (isResolvingAuth || !isAuthenticated) {
     return (
@@ -130,40 +140,55 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight break-words sm:text-3xl">
+      {/* back to every list (the cards on /lists pick another), then the name with Rename and Delete beside it */}
+      {isSaved ? (
+        <Link
+          href="/lists"
+          className="-my-1 inline-flex items-center gap-1 py-1 text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+        >
+          <ArrowLeftIcon aria-hidden className="size-4" />
+          {t('myLists')}
+        </Link>
+      ) : null}
+      <div className="mt-1 flex items-start gap-2">
+        <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
           {isSaved && listId ? (current && !isSwitching ? current.name : '\u00a0') : t('title')}
         </h1>
-        <p className={`mt-1 text-sm text-slate ${isSaved ? 'hidden sm:block' : ''}`}>{isSaved ? t('introSaved') : t('intro')}</p>
+        {isSaved && listId && current && !isSwitching ? (
+          <span className="flex shrink-0 items-center gap-1 pt-0.5">
+            <button
+              type="button"
+              onClick={share}
+              aria-label={t('shareList')}
+              title={t('shareList')}
+              className={`rounded-control p-2 hover:bg-background focus-visible:outline-2 focus-visible:outline-teal ${
+                current.shareToken ? 'text-teal' : 'text-slate hover:text-foreground'
+              }`}
+            >
+              <ShareIcon aria-hidden className="size-5" />
+            </button>
+            <button
+              type="button"
+              onClick={rename}
+              aria-label={t('renameList')}
+              title={t('renameList')}
+              className="rounded-control p-2 text-slate hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <PencilSquareIcon aria-hidden className="size-5" />
+            </button>
+            <button
+              type="button"
+              onClick={remove}
+              aria-label={t('deleteList')}
+              title={t('deleteList')}
+              className="rounded-control p-2 text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger"
+            >
+              <TrashIcon aria-hidden className="size-5" />
+            </button>
+          </span>
+        ) : null}
       </div>
-      {/* the list switcher, Rename and Delete in one row (icons only on phones) */}
-      {isSaved && listExists ? (
-        <div className="mt-3 flex items-center gap-2 sm:mt-4">
-          <ShoppingListSwitcher className="min-w-0 flex-1" />
-          {listId && current && !isSwitching ? (
-            <>
-              <button
-                type="button"
-                onClick={rename}
-                aria-label={t('renameList')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface p-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-3"
-              >
-                <PencilSquareIcon aria-hidden className="size-4 text-slate" />
-                <span className="hidden sm:inline">{t('renameList')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={remove}
-                aria-label={t('deleteList')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-danger/40 bg-surface p-2 text-sm font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger sm:px-3"
-              >
-                <TrashIcon aria-hidden className="size-4" />
-                <span className="hidden sm:inline">{t('deleteList')}</span>
-              </button>
-            </>
-          ) : null}
-        </div>
-      ) : null}
+      {!isSaved ? <p className="mt-1 text-sm text-slate">{t('intro')}</p> : null}
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} className="mt-6" /> : null}
 
       {isSaved && !listExists ? (
@@ -202,12 +227,20 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </div>
         </div>
       ) : (
+        <>
+        {left.length > 0 ? (
+          <div className="mt-6">
+            <ShopPlanHeader shop={shop} />
+          </div>
+        ) : null}
         <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
           <div className="flex flex-col gap-3">
             <div className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs text-slate">{t('estimateLabel')}</p>
+                  <p className="text-xs text-slate">
+                    {trip ? (trip.storeName ? t('estimateAt', { store: trip.storeName }) : t('estimateTrip')) : t('estimateLabel')}
+                  </p>
                   <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {estimate > 0 ? formatDenars(estimate, locale) : '—'}
                   </p>
@@ -260,8 +293,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                       {groupMissing > 0 ? (
                         <span className="mt-1 inline-flex items-center gap-1 rounded-chip bg-amber-soft px-1.5 py-0.5 text-xs font-medium text-foreground">
                           <NoSymbolIcon aria-hidden className="size-3.5 shrink-0 text-amber" />
-                          {missing?.storeName
-                            ? t('groupMissingAt', { count: groupMissing, store: missing.storeName })
+                          {trip?.storeName
+                            ? t('groupMissingAt', { count: groupMissing, store: trip.storeName })
                             : t('groupMissing', { count: groupMissing })}
                         </span>
                       ) : null}
@@ -290,10 +323,11 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                       <li key={item.id}>
                         <ShoppingListLine
                           item={item}
-                          price={priceOf.get(item.id)}
+                          price={priceOf(item.id)}
+                          isStorePrice={isAtStore(item.id)}
                           isPriceLoading={prices.isLoading}
                           showUnavailable={isSaved}
-                          missingAt={!item.checked && missingIds.has(item.id) ? (missing?.storeName ?? '') : undefined}
+                          missingAt={!item.checked && missingIds.has(item.id) ? (trip?.storeName ?? '') : undefined}
                         />
                       </li>
                     ))}
@@ -324,12 +358,13 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
 
           {left.length > 0 ? (
             <div className="lg:sticky lg:top-4">
-              <ShopPlanPanel items={planItems} onMissingChange={setMissing} />
+              <ShopPlanPanel shop={shop} />
             </div>
           ) : items.length > 0 ? (
             <p className="rounded-card border border-line bg-background px-4 py-6 text-center text-sm text-slate">{t('allTicked')}</p>
           ) : null}
         </div>
+        </>
       )}
     </section>
   );

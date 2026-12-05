@@ -15,3 +15,8 @@ export const SPLIT_MIN_SHARE = 0.1;
 export const SPLIT_MIN_DENARS = 100;
 // quantity taps settle before a new plan is asked for
 export const PLAN_DEBOUNCE_MS = 600;
+
+/** the store tab of the cheapest split over several stores */
+export const MIX_TAB = 'mix';
+/** the tab panel the store tabs control (the trip under the list) */
+export const STORE_TAB_PANEL_ID = 'store-tab-panel';

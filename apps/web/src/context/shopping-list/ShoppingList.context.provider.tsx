@@ -8,6 +8,7 @@ import type { ILandingDepartmentRef, ISavedShoppingList } from '@smetka/shared-t
 import {
   createShoppingList,
   deleteShoppingList,
+  shareShoppingList,
   getShoppingLists,
   updateShoppingList,
 } from '@/api/services/shopping-lists/shopping-lists.service';
@@ -234,6 +235,26 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     },
     [currentListId],
   );
+  const setShared = useCallback(async (id: string, isShared: boolean) => {
+    const list = await shareShoppingList(id, isShared);
+    setSaved((lists) => lists?.map((l) => (l.id === id ? { ...l, shareToken: list.shareToken } : l)));
+    return list.shareToken;
+  }, []);
+  const importList = useCallback(
+    async (name: string, lines: IShoppingListItem[]) => {
+      flush();
+      const now = Date.now();
+      const list = await createShoppingList({
+        name: name.trim().slice(0, 60),
+        items: lines.map((l, i) => ({ ...l, checked: false, addedAt: now + i })),
+      });
+      setSaved((lists) => [{ ...list, items: parseShoppingList(JSON.stringify(list.items)) }, ...(lists ?? [])]);
+      setCurrentListId(list.id);
+      LocalStorageService.set(SHOPPING_LIST_CURRENT_KEY, list.id);
+      return list.id;
+    },
+    [flush],
+  );
   // the open list, or another (the Lists page's cards)
   const deleteList = useCallback(async (listId?: string) => {
     const id = listId ?? currentListId;
@@ -263,11 +284,14 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         count: l.items.length,
         items: l.items,
         updatedAt: l.updatedAt,
+        ...(l.shareToken ? { shareToken: l.shareToken } : {}),
       })),
       currentListId: isSaved ? currentListId : undefined,
       switchList,
       createList,
       renameList,
+      setShared,
+      importList,
       deleteList,
       removeMany,
       has: (id) => ids.has(id),
@@ -291,6 +315,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     switchList,
     createList,
     renameList,
+    setShared,
+    importList,
     deleteList,
     removeMany,
     add,
