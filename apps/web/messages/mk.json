@@ -1030,7 +1030,6 @@
     "progressDone": "{done} од {total} во кошничката",
     "storeTabsLabel": "Продавници",
     "tabMix": "Најевтина комбинација",
-    "tabMixStores": "{count, plural, one {{count} продавница} other {{count} продавници}}",
     "estimateAt": "Денес во {store}",
     "estimateTrip": "Денес, во овие продавници",
     "priceAt": "{amount}",

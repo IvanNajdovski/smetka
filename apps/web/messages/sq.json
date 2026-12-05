@@ -1030,7 +1030,6 @@
     "progressDone": "{done} nga {total} në shportë",
     "storeTabsLabel": "Dyqanet",
     "tabMix": "Kombinimi më i lirë",
-    "tabMixStores": "{count, plural, one {{count} dyqan} other {{count} dyqane}}",
     "estimateAt": "Sot te {store}",
     "estimateTrip": "Sot, në këto dyqane",
     "priceAt": "{amount}",

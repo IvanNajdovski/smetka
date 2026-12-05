@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { SparklesIcon } from '@heroicons/react/20/solid';
@@ -10,6 +10,9 @@ import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import type { IShopStoreTab, IShopStoreTabsProps, TShopStoreTabTone } from './shop-store-tabs.types';
+
+/** how long each of the mix's logos shows before the next turns in */
+const LOGO_FLIP_MS = 2200;
 
 const BADGE_CLASS: Record<TShopStoreTabTone, string> = {
   teal: 'bg-teal-soft text-teal',
@@ -27,27 +30,52 @@ const FoundMeter = ({ found, total }: { found: number; total: number }) => (
   </span>
 );
 
-const Logos = ({ tab }: { tab: IShopStoreTab }) =>
-  tab.isMix && tab.logos.length === 0 ? (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-teal-soft">
-      <SparklesIcon aria-hidden className="size-4 text-teal" />
-    </span>
-  ) : (
-    // several stores' logos overlap, smaller, in about one logo's width so the name fits
-    <span className={`flex shrink-0 ${tab.logos.length > 1 ? '-space-x-3' : ''}`}>
-      {tab.logos.map((logo, i) => (
-        <span
-          key={i}
-          className={`flex items-center justify-center overflow-hidden rounded-control ring-2 ring-surface ${tab.logos.length > 1 ? 'size-6' : 'size-8'} ${logoPlateClass(logo.onDark)}`}
-        >
-          {logo.url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- API-served images, no next/image loader
-            <img src={resolveThumbUrl(logo.url)} alt="" className={tab.logos.length > 1 ? 'max-h-4 max-w-5 object-contain' : 'max-h-6 max-w-7 object-contain'} />
-          ) : null}
+const LogoPlate = ({ logo }: { logo: IShopStoreTab['logos'][number] }) => (
+  <span className={`flex size-8 items-center justify-center overflow-hidden rounded-control ${logoPlateClass(logo.onDark)}`}>
+    {logo.url ? (
+      // eslint-disable-next-line @next/next/no-img-element -- API-served images, no next/image loader
+      <img src={resolveThumbUrl(logo.url)} alt="" className="max-h-6 max-w-7 object-contain" />
+    ) : null}
+  </span>
+);
+
+// one logo in one logo's room; the mix's stops take turns, each turning in
+// like a card (`logo-flip` in globals.css) every LOGO_FLIP_MS. Under reduced
+// motion the first stop's logo stays (the subtitle names every stop).
+const Logos = ({ tab }: { tab: IShopStoreTab }) => {
+  const [shown, setShown] = useState(0);
+  const count = tab.logos.length;
+
+  useEffect(() => {
+    if (count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(() => setShown((i) => (i + 1) % count), LOGO_FLIP_MS);
+    return () => clearInterval(timer);
+  }, [count]);
+
+  if (count === 0) {
+    return (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-teal-soft">
+        <SparklesIcon aria-hidden className="size-4 text-teal" />
+      </span>
+    );
+  }
+  const logo = tab.logos[shown % count];
+  return (
+    <span className="relative flex size-8 shrink-0">
+      <span key={shown} className={count > 1 ? 'animate-[logo-flip_450ms_ease-out]' : undefined}>
+        <LogoPlate logo={logo} />
+      </span>
+      {count > 1 ? (
+        // which stop is showing: a dot per stop
+        <span aria-hidden className="absolute -bottom-1.5 left-1/2 flex -translate-x-1/2 gap-0.5">
+          {tab.logos.map((_, i) => (
+            <span key={i} className={`size-1 rounded-full ${i === shown % count ? 'bg-teal' : 'bg-line'}`} />
+          ))}
         </span>
-      ))}
+      ) : null}
     </span>
   );
+};
 
 // "Where to buy"'s store picker: the cheapest single store first (Best),
 // then every other chain's nearest store, then the cheapest mix when

@@ -160,7 +160,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   const productCount = products.length;
   const covered = trip ? productCount - trip.missing.length : 0;
 
-  const logoOf = (store: IShopPlanStore) => ({ url: store.chain.logoUrl, onDark: store.chain.logoOnDark });
+  const logoOf = (store: IShopPlanStore) => ({ url: store.chain.logoUrl, onDark: store.chain.logoOnDark, name: store.chain.name });
   const whereOf = (store: IShopPlanStore) =>
     store.distanceKm !== undefined
       ? `${store.name} · ${tl('kmShort', { km: store.distanceKm.toLocaleString(locale, { maximumFractionDigits: 1 }) })}`
@@ -176,7 +176,8 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
                 {
                   id: MIX_TAB,
                   title: tl('tabMix'),
-                  subtitle: tl('tabMixStores', { count: saving.plan.stores.length }),
+                  // the stores by name ("KAM + Ramstore"), the logos flip through them
+                  subtitle: saving.plan.stores.map((s) => s.chain.name).join(' + '),
                   logos: saving.plan.stores.map(logoOf),
                   total: saving.plan.total,
                   found: productCount - saving.plan.missing.length,

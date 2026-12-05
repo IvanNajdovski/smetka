@@ -7,7 +7,7 @@ export interface IShopStoreTab {
   /** under the title: the store's branch and distance, or how many stores */
   subtitle?: string;
   /** the chains' logos (one for a store, each stop's for the mix) */
-  logos: { url?: string; onDark?: boolean }[];
+  logos: { url?: string; onDark?: boolean; name?: string }[];
   total: number;
   /** how many of the list's products it covers, of `productCount` */
   found: number;
