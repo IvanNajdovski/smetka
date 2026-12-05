@@ -1,11 +1,29 @@
 name: CI
 
+# Private repo: every minute here counts against the monthly Actions
+# allowance. Push runs only on master (other branches are checked by their
+# PR, not twice); changes that only touch review/docs/data files skip CI
+# (that covers the review-* data branches too).
 on:
   push:
+    branches: [master]
+    paths-ignore:
+      - review/**
+      - docs/**
+      - data/**
+      - .claude/**
+      - '**/*.md'
   pull_request:
+    paths-ignore:
+      - review/**
+      - docs/**
+      - data/**
+      - .claude/**
+      - '**/*.md'
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # a newer push to the same branch or PR cancels the run still going
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
