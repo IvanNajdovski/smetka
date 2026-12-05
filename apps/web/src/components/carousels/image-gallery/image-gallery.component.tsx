@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
+import { PhotoIcon } from '@heroicons/react/24/outline';
 
 import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
@@ -73,7 +74,13 @@ export const ImageGallery = ({ images, alt, href, onOpen, full = false, classNam
                 <img src={src(images[0])} alt={alt} loading="lazy" draggable={false} className={IMAGE_CLASS} />,
                 0,
               )
-            : null}
+            : (
+                // no photo yet (a product only My products shows): a faint
+                // placeholder on the plate (ink, as the plate is light in both themes)
+                <div className="flex h-full items-center justify-center" aria-hidden>
+                  <PhotoIcon className="size-1/3 text-ink/20" />
+                </div>
+              )}
         </div>
       </div>
     );

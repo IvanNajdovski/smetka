@@ -404,7 +404,9 @@ export class LandingService implements OnApplicationBootstrap {
    * only what that chain sells, at its own price, its promotions first
    * (widely sold, then the deeper cut), then where it's under the market
    * median (biggest saving first), then the rest. `followedBy` (a user id,
-   * the watchlist's own route) keeps only that user's followed products.
+   * the watchlist's own route) keeps only that user's followed products,
+   * also those with no public page (unreleased or no photo: `unlisted`), as
+   * a scanned receipt follows whatever it matched.
    */
   async products(
     query: TLandingProductsQuery,
@@ -464,6 +466,7 @@ export class LandingService implements OnApplicationBootstrap {
       name: string;
       name_en: string | null;
       image_url: string;
+      listed: boolean;
       n: number;
       m: number | null;
       offers: ICompareOfferRow[];
@@ -475,7 +478,8 @@ export class LandingService implements OnApplicationBootstrap {
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
         left join chain_day_stores cds on cds.day = gcp.day and cds.chain_id = gcp.chain_id
-        join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
+        join gold_products g on g.id = gcp.gold_product_id
+          ${followedBy ? sql`` : sql`and g.status = 'released' and g.image_url is not null`}
         ${
           department
             ? sql`join categories c on c.id = g.category_id and coalesce(c.parent_id, c.id) = ${department.id}::uuid`
@@ -529,6 +533,7 @@ export class LandingService implements OnApplicationBootstrap {
         ${chain ? sql`having bool_or(chain_id = ${own})` : sql``}),
       ranked as (
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
+               (g.status = 'released' and g.image_url is not null) as listed,
                ${
                  similar
                    ? sql`${SIMILAR_UNIT_KEY} as unit_key,
@@ -564,7 +569,7 @@ export class LandingService implements OnApplicationBootstrap {
               where g.id = ${similar.id}::uuid)`
           : sql``
       }
-      select gid, name, name_en, image_url, n, m, offers, count(*) over ()::int as total
+      select gid, name, name_en, image_url, listed, n, m, offers, count(*) over ()::int as total
       from ranked
       ${sim ? sql`cross join tgt where ranked.gid <> ${similar!.id}::uuid and ${sim.where}` : sql``}
       order by ${order}

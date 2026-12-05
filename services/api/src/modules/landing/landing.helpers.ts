@@ -362,7 +362,7 @@ export const toOffer = (chain: ILandingChainRef, price: number, regular?: number
  * chain, or from `ownChainId` on a list filtered to one chain.
  */
 export const compareProduct = (
-  row: { gid: string; name: string; name_en: string | null; image_url: string; n: number; m: number | null; offers: ICompareOfferRow[] },
+  row: { gid: string; name: string; name_en: string | null; image_url: string | null; listed?: boolean; n: number; m: number | null; offers: ICompareOfferRow[] },
   chains: Map<string, ILandingChainRef>,
   ownChainId?: string,
 ): ILandingCompareProduct => {
@@ -388,8 +388,9 @@ export const compareProduct = (
     goldProductId: row.gid,
     name: row.name,
     nameEn: row.name_en ?? undefined,
-    imageUrl: row.image_url,
+    imageUrl: row.image_url ?? undefined,
     imageUrls: [],
+    ...(row.listed === false ? { unlisted: true } : {}),
     price: top?.price ?? 0,
     regularPrice: top?.regularPrice,
     discountPct: top?.discountPct,

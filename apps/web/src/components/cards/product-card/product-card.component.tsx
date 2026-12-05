@@ -55,7 +55,8 @@ export const ProductCard = ({ product, offers, showListButton: wantsListButton =
   const rows = offers ?? [];
   const shownRows = rows.slice(0, OFFERS_SHOWN);
   const hiddenRows = rows.length - OFFERS_SHOWN;
-  const productHref = `/products/${product.goldProductId}`;
+  // no public page (My products' unreleased or photo-less products): nothing links to it
+  const productHref = product.unlisted ? undefined : `/products/${product.goldProductId}`;
   const pathname = usePathname();
   const from = pathname === '/' ? 'home' : (pathname.split('/')[1]?.replace(/s$/, '') ?? 'other');
   const trackOpen = () => AnalyticsServices.track(AnalyticsEventEnum.OpenProduct, { from });
@@ -169,9 +170,13 @@ export const ProductCard = ({ product, offers, showListButton: wantsListButton =
         </p>
         <h3 className={`col-start-2 max-sm:self-start ${showListButton ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
           {/* the whole two-line block is the link: a 40px tap target */}
-          <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
-            {name}
-          </Link>
+          {productHref ? (
+            <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
+              {name}
+            </Link>
+          ) : (
+            <span className="line-clamp-3 sm:line-clamp-2 sm:min-h-10">{name}</span>
+          )}
         </h3>
 
         {rows.length ? (
