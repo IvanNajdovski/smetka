@@ -11,7 +11,7 @@ let closeCurrent: (() => void) | undefined;
 // a Headless UI Popover driven by our own state (render its PopoverPanel
 // `static`, only while `open`): a mouse opens it on hover and it closes
 // HOVER_CLOSE_MS after leaving both button and panel; a tap, a click, Enter
-// or Space toggles it; a click outside or Escape closes it. Headless UI's own
+// or Space toggles it, and a touch inside the panel (scrolling it) keeps it; a click outside or Escape closes it. Headless UI's own
 // toggle is skipped (preventDefault), since its close() moves focus back to
 // the button, which showed the focus ring and closed the next popover
 export const useHoverPopover = () => {
@@ -46,13 +46,16 @@ export const useHoverPopover = () => {
     else show(false);
   }, [hide, open, show]);
 
+  // hover is mouse only: a touch fires pointerleave when the finger lifts or
+  // starts scrolling, which closed the popover the moment it was touched
+  const onMouseLeave = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') leave();
+  };
   const button = {
     onPointerEnter: (e: PointerEvent) => {
       if (e.pointerType === 'mouse') show(true);
     },
-    onPointerLeave: (e: PointerEvent) => {
-      if (e.pointerType === 'mouse') leave();
-    },
+    onPointerLeave: onMouseLeave,
     onClick: (e: MouseEvent) => {
       e.preventDefault();
       toggle();
@@ -64,7 +67,7 @@ export const useHoverPopover = () => {
       } else if (e.key === 'Escape') hide();
     },
   };
-  const panel = { ref: panelRef, onPointerEnter: keep, onPointerLeave: leave };
+  const panel = { ref: panelRef, onPointerEnter: keep, onPointerLeave: onMouseLeave };
 
   useEffect(() => {
     if (!open) return;
