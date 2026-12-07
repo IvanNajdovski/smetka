@@ -33,7 +33,7 @@ export const StoreAvailabilityStores = ({ goldProductId, chain }: IStoreAvailabi
   if (!stores.length) return null;
 
   return (
-    <div className="mt-2 max-h-72 overflow-y-auto border-t border-line pt-2">
+    <div className="mt-2 max-h-72 min-h-0 overflow-y-auto overscroll-contain border-t border-line pt-2">
       {groupByCity(stores, t('otherTown')).map(([city, list]) => (
         <div key={city} className="mt-2 first:mt-0">
           <h3 className="text-[11px] font-semibold tracking-wide text-slate uppercase">

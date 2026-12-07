@@ -5,11 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@smetka/ui';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
-import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 
-import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
@@ -24,9 +23,8 @@ export const BrandProductRow = ({ brandId, brandName, categories, preferDepartme
   const tb = useTranslations('BrandPage');
   const tc = useTranslations('Compare');
   const localName = useLocalName();
-  const [search, setSearch] = useState('');
+  const [debounced, setDebounced] = useState('');
   const [categoryId, setCategoryId] = useState<string | undefined>();
-  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
 
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isPending, isError, isPlaceholderData, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -40,9 +38,9 @@ export const BrandProductRow = ({ brandId, brandName, categories, preferDepartme
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <SearchInput
-        value={search}
-        onChange={setSearch}
+      <DebouncedSearchInput
+        onSearch={setDebounced}
+        delayMs={SEARCH_DEBOUNCE_MS}
         label={t('searchLabel', { brand: brandName })}
         placeholder={t('searchPlaceholder', { brand: brandName })}
         className="max-w-md"
