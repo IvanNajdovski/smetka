@@ -208,14 +208,22 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
               total: shareOut([store], products).total,
               found: cmp.found,
               productCount,
+              // the whole list compared: just the difference ("+120 ден");
+              // part of it: for how many products ("+120 ден for 4 products")
               badge:
                 cmp.shared === 0
                   ? { text: tl('otherNoneShared'), tone: 'neutral' }
-                  : cmp.diff > 0
-                    ? { text: tl('otherMore', { amount: formatDenars(cmp.diff, locale), count: cmp.shared }), tone: 'amber' }
-                    : cmp.diff < 0
-                      ? { text: tl('otherLess', { amount: formatDenars(-cmp.diff, locale), count: cmp.shared }), tone: 'teal' }
-                      : { text: tl('otherSame', { count: cmp.shared }), tone: 'neutral' },
+                  : cmp.shared === productCount
+                    ? cmp.diff > 0
+                      ? { text: tl('otherMoreAll', { amount: formatDenars(cmp.diff, locale) }), tone: 'amber' }
+                      : cmp.diff < 0
+                        ? { text: tl('otherLessAll', { amount: formatDenars(-cmp.diff, locale) }), tone: 'teal' }
+                        : { text: tl('otherSameAll'), tone: 'neutral' }
+                    : cmp.diff > 0
+                      ? { text: tl('otherMore', { amount: formatDenars(cmp.diff, locale), count: cmp.shared }), tone: 'amber' }
+                      : cmp.diff < 0
+                        ? { text: tl('otherLess', { amount: formatDenars(-cmp.diff, locale), count: cmp.shared }), tone: 'teal' }
+                        : { text: tl('otherSame', { count: cmp.shared }), tone: 'neutral' },
             })),
         ]
       : [];
