@@ -16,7 +16,6 @@
     "@smetka/ui": "workspace:*",
     "@smetka/validation": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
-    "embla-carousel-auto-height": "8.6.0",
     "embla-carousel-autoplay": "8.6.0",
     "embla-carousel-react": "8.6.0",
     "maplibre-gl": "5.24.0",

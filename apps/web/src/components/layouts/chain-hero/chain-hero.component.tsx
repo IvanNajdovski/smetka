@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useLocale, useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
-import AutoHeight from 'embla-carousel-auto-height';
 
 import { useLandingHeroChainsQuery, useLandingHeroQuery } from '@/api/queries/landing/landing.queries';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
@@ -49,9 +48,6 @@ export const ChainHero = () => {
         stopOnMouseEnter: true,
         stopOnFocusIn: true,
       }),
-      // the row takes the shown slide's height, not the tallest chain's, so
-      // a short slide leaves no gap above the chain tiles
-      AutoHeight(),
     ],
     [reducedMotion],
   );
@@ -91,6 +87,34 @@ export const ChainHero = () => {
       emblaApi.off('autoplay:timerset', onTimerSet).off('autoplay:timerstopped', onTimerStopped);
     };
   }, [emblaApi, reducedMotion]);
+
+  // the row takes the shown slide's height, not the tallest chain's, so a
+  // short slide leaves no gap above the chain tiles. Watched with a
+  // ResizeObserver rather than Embla's AutoHeight plugin: a slide grows
+  // after GET /landing/hero and the new-products query land, and AutoHeight
+  // (measured on select only; Embla's own resize watch ignores height) kept
+  // the first, short height and cut the rows off
+  useEffect(() => {
+    if (!emblaApi) return;
+    const container = emblaApi.containerNode();
+    let observer: ResizeObserver | undefined;
+    const follow = () => {
+      observer?.disconnect();
+      const slide = emblaApi.slideNodes()[emblaApi.selectedScrollSnap()];
+      if (!slide) return;
+      observer = new ResizeObserver(() => {
+        container.style.height = `${slide.offsetHeight}px`;
+      });
+      observer.observe(slide);
+    };
+    follow();
+    emblaApi.on('select', follow).on('reInit', follow);
+    return () => {
+      observer?.disconnect();
+      emblaApi.off('select', follow).off('reInit', follow);
+      container.style.height = '';
+    };
+  }, [emblaApi]);
 
   // Embla owns the position; the tabs and the inert panels follow it
   useEffect(() => {
