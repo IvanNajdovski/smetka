@@ -6,10 +6,9 @@ import { Skeleton } from '@smetka/ui';
 
 import { useLandingBrandsInfiniteQuery, useLandingHeroChainsQuery } from '@/api/queries/landing/landing.queries';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 
-import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
 
 import { BrandSpotlightItem } from '@/components/layouts/brand-spotlight-item/brand-spotlight-item.component';
@@ -36,8 +35,7 @@ export const BrandSpotlight = ({ chain }: IBrandSpotlightProps = {}) => {
   const [filter, setFilter] = useState<string | undefined>();
   const ownOnly = Boolean(chain) && filter === OWN_CHIP;
   const departmentId = ownOnly ? undefined : filter;
-  const [search, setSearch] = useState('');
-  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
+  const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isPending, isError, isFetching, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useLandingBrandsInfiniteQuery({ departmentId, q, chain: chain?.slug, ownOnly });
@@ -63,9 +61,9 @@ export const BrandSpotlight = ({ chain }: IBrandSpotlightProps = {}) => {
       <p className="mt-1 text-sm text-slate">{chain ? t('chainSubtitle', { chain: chain.name }) : t('subtitle')}</p>
 
       <div className="mt-5 flex flex-col gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
+        <DebouncedSearchInput
+          onSearch={setDebounced}
+          delayMs={SEARCH_DEBOUNCE_MS}
           label={t('brandSearchLabel')}
           placeholder={t('brandSearchPlaceholder')}
           className="max-w-md"

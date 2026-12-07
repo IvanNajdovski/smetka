@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ILandingDepartmentRef } from '@smetka/shared-types';
 
 import { useLandingProductsInfiniteQuery, useProductRowsQuery } from '@/api/queries/landing/landing.queries';
-import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 import { getPathname, usePathname } from '@/i18n/navigation';
@@ -13,7 +12,7 @@ import type { TLocale } from '@/i18n/routing';
 import { categoryPath, categorySlug, parseCategoryPath } from '@/utils/helpers/category-path.helpers';
 
 import { Skeleton } from '@smetka/ui';
-import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { ProductCategoryRow } from '@/components/lists/product-category-row/product-category-row.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
@@ -33,8 +32,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const localName = useLocalName();
   const locale = useLocale() as TLocale;
   const pathname = usePathname();
-  const [search, setSearch] = useState('');
-  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
+  const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
 
   const { departmentSlug, subcategorySlug } = parseCategoryPath(pathname);
@@ -98,7 +96,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
       <h1 className="text-3xl font-semibold tracking-tight">{heading}</h1>
       <p className="mt-1 text-slate">{current ? t('categorySubtitle', { count: current.total }) : t('subtitle')}</p>
 
-      <SearchInput value={search} onChange={setSearch} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="mt-6 max-w-md" />
+      <DebouncedSearchInput onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="mt-6 max-w-md" />
 
       {departmentOptions.length ? (
         <FilterChipRow label={t('departmentsLabel')} allLabel={t('all')} options={departmentOptions} value={departmentId} onChange={pickDepartment} className="mt-4" />

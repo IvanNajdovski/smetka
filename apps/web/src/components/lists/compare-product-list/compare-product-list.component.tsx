@@ -4,10 +4,9 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
-import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 
-import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from './compare-product-list.constants';
@@ -28,8 +27,7 @@ export const CompareProductList = ({
   cardFooter,
 }: ICompareProductListProps) => {
   const t = useTranslations('Compare');
-  const [search, setSearch] = useState('');
-  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
+  const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, q, followed });
@@ -40,9 +38,9 @@ export const CompareProductList = ({
 
   return (
     <>
-      <SearchInput
-        value={search}
-        onChange={setSearch}
+      <DebouncedSearchInput
+        onSearch={setDebounced}
+        delayMs={SEARCH_DEBOUNCE_MS}
         label={t('searchLabel', { label })}
         placeholder={t('searchPlaceholder')}
         className="mb-6 max-w-md"

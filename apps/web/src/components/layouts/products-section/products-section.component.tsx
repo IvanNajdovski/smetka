@@ -8,14 +8,13 @@ import {
   useLandingDealsQuery,
   useLandingProductsInfiniteQuery,
 } from '@/api/queries/landing/landing.queries';
-import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 
-import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
@@ -40,7 +39,7 @@ export const ProductsSection = () => {
   const localName = useLocalName();
   const [tab, setTab] = useState(ProductsTabEnum.Promotions);
   const [filterId, setFilterId] = useState(ALL_FILTER_ID);
-  const [search, setSearch] = useState('');
+  const [debounced, setDebounced] = useState('');
 
   // the footer's link (or a shared /#todays-promotions URL): Promotions, all departments
   useEffect(() => {
@@ -52,7 +51,6 @@ export const ProductsSection = () => {
     window.addEventListener(SHOW_PROMOTIONS_EVENT, showPromotions);
     return () => window.removeEventListener(SHOW_PROMOTIONS_EVENT, showPromotions);
   }, []);
-  const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const { data, isLoading } = useLandingDealsQuery();
 
   const departmentId = filterId === ALL_FILTER_ID ? undefined : filterId;
@@ -136,9 +134,9 @@ export const ProductsSection = () => {
       </div>
 
       <div className="mt-5 flex flex-col gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
+        <DebouncedSearchInput
+          onSearch={setDebounced}
+          delayMs={SEARCH_DEBOUNCE_MS}
           label={t('searchLabel')}
           placeholder={t('searchPlaceholder')}
           className="max-w-md"
