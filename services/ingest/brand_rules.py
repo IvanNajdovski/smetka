@@ -106,8 +106,62 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Kraš", r"бајадер|bajader", "Bajadera"),
     ("Swisslion", r"еурокрем|eurokrem", "Eurokrem"),
     ("Takovo", r"еурокрем|eurokrem", "Eurokrem"),
+    # Roshen's Lovita cookies, and the jelly cakes some chains sell as plain
+    # "РОШЕН ЈАФА" / "РОШЕН КАРОЛИНА РЕСАНА" (2026-12-08)
+    ("Roshen", r"ловита|lovita|јафа|jafa|ресана|resana", "Lovita"),
+    # more maker/line splits found by find_line_splits.py (2026-12-08)
+    ("Swisslion", r"ресана|resana", "Resana"),
+    ("Podravka", r"долчела|dolcela|dolčela|dolчela", "Dolcela"),
+    ("Frikom", r"кватро|kvatro|quattro", "Quattro"),
+    ("Dalvina", r"амфора|amfora|amphora", "Amphora"),
+    # maker/line pairs from find_line_splits.py, batch 4 (2026-12-08)
+    ("Belupo", r"апсориа|apsoria", "Apsoria"),
+    ("Marbo", r"чипси|čipsi|cipsi", "Chipsy"),
+    ("Nivea", r"^(?!.*(сет|несесер|кутија|пакет|set|neseser|\+)).*(лабело|labell?o)", "Labello"),
+    ("Tikveš", r"александри|aleksandri", "Aleksandria"),
+    ("Gillette", r"венус|venus", "Venus"),
+    ("Gillette", r"фјужн|фузион|фусион|fusion", "Fusion"),
+    ("Bioderma", r"фотодерм|photoderm|fotoderm", "Photoderm"),
+    ("Violeta", r"дабл ?кер|double ?care|dabl ?ker", "Double Care"),
+    ("Aura", r"^(?!.*(пудра|pudra)).*(велвет|velvet)", "Velvet Ton"),
+    ("Kri-Kri", r"хартмејд|heartmade|hartmejd", "Heartmade"),
+    ("Alva", r"кристал|kristal", "Kristal"),
+    ("Lazar", r"еригон|erigon", "Erigon"),
+    ("Urban Winery", r"парагон|paragon", "Paragon"),
+    ("Swisslion", r"(?<!\w)(хелоу?|hellow?)(?!\w)", "Hello"),
+    ("Dr. Theiss", r"мукоплант|mukoplant|mucoplant", "Mucoplant"),
+    ("Petit Beurre", r"улкер|ulker|ülker", "Ülker"),
+    ("Milibrod", r"(?<!\w)(неда|neda)(?!\w)", "Neda"),
+    ("Jaffa", r"о'? ?кејк|o'? ?cake", "O'Cake"),
+    ("Bimilk", r"баланс|balans", "Balans"),
+    ("Roshen", r"конафето|konafeto|conafetto", "Konafeto"),
+    ("Evropa", r"чоколокум|čokolokum", "Čokolokum"),
+    ("Koho", r".", "Metro"),
+    # Vitaminka's Fruti soft cakes: "Јафа" there is the cake type, not Jaffa Crvenka
+    ("Vitaminka", r"(?<!\w)(фрути|fruti)(?!\w)", "Fruti Jafa"),
+    ("Jaffa", r"(?<!\w)(фрути|fruti)(?!\w)", "Fruti Jafa"),
+    ("Resana", r"(?<!\w)(фрути|fruti)(?!\w)", "Fruti Jafa"),
+    ("Bimilk", r"битолск|bitolsk|ајран|ajran", "Bitolsko"),
+    ("Tikveš", r"бабуна|babuna", "Babuna"),
+    ("Leona", r"сирма|sirma", "Sirma"),
+    ("Vitalia", r"(?<!\w)(спорт|sport)(?!\w)", "Sport"),
+    ("Plazma", r"сладолед|sladoled", "Frikom"),
+    ("Resana", r"јаф?фа|jaf?fa", "Jaffa"),
+    # "Алва" is halva, not a brand: send the maker-named rows to the maker
+    ("Alva", r"donia|донија", "Donia"),
+    ("Alva", r"zlaten vek|златен век|^зв ", "Zlaten Vek"),
+    ("Alva", r"gesa|гесаш", "Gesaš"),
+    # Bako's lines (2026-12-08)
+    ("Bako", r"(?<!\w)(болд|bold)(?!\w)", "Bold"),
+    ("Bako", r"(?<!\w)(фрутс|fruts|fruits)(?!\w)", "Fruts"),
+    ("Bako", r"тајм ?(аут|оут)|tajm ?(aut|out)", "Time Out"),
+    ("Malena", r"колор ?фаст|kolor ?fast|color ?fast", "Colorfast"),
+    # Garnier's Color Sensation hair colour, in every chain's spelling
+    # ("Сензатион", "Senzacija", Tinex's "Колор Сензитив"); not the
+    # Sensitive skin care (2026-12-08)
+    ("Garnier", r"сензејш|sensation|сензациј|senzacij|сенз[aа]тион|колор сензитив|коса сензитив|колор сенс(?!\w)", "Color Sensation"),
     # "ЧИПСИ ВЕЈ ЧИПС" is Chips Way (chipsway.rs), not PepsiCo's Čipsi
-    ("Čipsi", r"(?<!\w)(веј|vej)(?!\w)", "Vej"),
+    ("Chipsy", r"(?<!\w)(веј|vej)(?!\w)", "Chips Way"),
     # Bajadera liqueur is Badel's, the cappuccino Franck's (2026-09-30)
     ("Bajadera", r"ликер|liker", "Badel"),
     ("Bajadera", r"капучино|kapuчino|kapucino", "Frank"),
@@ -175,6 +229,11 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # "МЕТРО" is Metro AD's fish and seafood; Metro chocolate bars are
     # Ülker's (Spar types "ЧOKOLADO" in mixed scripts) (2026-11-26)
     ("Metro", r"улкер|ulker|ч[oо][kк][oо][lл][aа][dд]", "Metro (Ülker)"),
+    # "САНТЕ" is Poland's Santé (granola, Fit biscuits); the 1 l / 2 l juices
+    # at Dim and Zurmarket are another, unknown maker (2026-12-01)
+    ("Santé", r"(?<!\w)[12]\s*[лl](?!\w)|сок(?!\w)|sok(?!\w)", "Sante Juice"),
+    # "ВЕЈ 100% ПРОТЕИН" is whey protein, not Chips Way: no brand (2026-12-01)
+    ("Chips Way", r"протеин|protein", None),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
