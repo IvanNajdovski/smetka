@@ -9,6 +9,7 @@ import type {
   ILandingProductRows,
   IChainStore,
   ILandingBrandDirectory,
+  ILandingBrandRows,
   ILandingBrandRef,
   ILandingChainRef,
   ILandingDeals,
@@ -59,7 +60,7 @@ import {
   SECTION_BRANDS,
   PRODUCT_ROW_SIZE,
   CHAIN_DIRECTORY_PRODUCTS,
-  BRAND_DIRECTORY_PRODUCTS,
+  BRAND_DIRECTORY_PRODUCTS, BRAND_ROW_SIZE, BRAND_ROWS_PARALLEL,
   BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
   HERO_CHAIN_SLUGS,
@@ -283,6 +284,7 @@ export class LandingService implements OnApplicationBootstrap {
   private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
   private chainDirectorySlot: ICacheSlot<IChainDirectory> = {};
   private brandDirectoryDepartmentsSlot: ICacheSlot<ILandingBrandDirectory['departments']> = {};
+  private brandRowsSlot: ICacheSlot<ILandingBrandRows> = {};
   private productRowSlots = new Map<string, ICacheSlot<ILandingProductRows>>();
   private sitemapCache?: { at: number; value: ISitemapEntries };
   /** product list pages without a search (home, department, chain, brand,
@@ -298,6 +300,7 @@ export class LandingService implements OnApplicationBootstrap {
     void this.hero().catch((e: unknown) => this.logger.warn(`hero warm-up failed: ${String(e)}`));
     // the /products page's department rows, which take a few seconds
     void this.productRows({}).catch((e: unknown) => this.logger.warn(`product rows warm-up failed: ${String(e)}`));
+    void this.brandRows().catch((e: unknown) => this.logger.warn(`brand rows warm-up failed: ${String(e)}`));
     // the home page's All products, which takes seconds to compute
     void this.cachedProducts({ page: 0, pageSize: LANDING_PRODUCTS_WARM_PAGE_SIZE }).catch((e: unknown) =>
       this.logger.warn(`products warm-up failed: ${String(e)}`),
@@ -1175,6 +1178,26 @@ export class LandingService implements OnApplicationBootstrap {
     };
   }
 
+  /** the /brands "By category" view: every department with brands (the
+   *  chips' order) as a row of its BRAND_ROW_SIZE brands with the most
+   *  products there, each a directory page; cached like the chips (a cold
+   *  build runs BRAND_ROWS_PARALLEL departments at a time) */
+  async brandRows(): Promise<ILandingBrandRows> {
+    return this.cached(this.brandRowsSlot, async () => {
+      const departments = await this.cached(this.brandDirectoryDepartmentsSlot, () => this.brandDirectoryDepartments());
+      const rows: ILandingBrandRows['rows'] = [];
+      for (let i = 0; i < departments.length; i += BRAND_ROWS_PARALLEL) {
+        const batch = departments.slice(i, i + BRAND_ROWS_PARALLEL);
+        const pages = await Promise.all(batch.map((d) => this.brandDirectory({ departmentId: d.id, page: 0, pageSize: BRAND_ROW_SIZE })));
+        batch.forEach((d, j) => {
+          if (!pages[j].items.length) return;
+          rows.push({ category: { id: d.id, name: d.name, nameEn: d.nameEn, nameSq: d.nameSq }, total: pages[j].total, items: pages[j].items });
+        });
+      }
+      return { rows };
+    });
+  }
+
   /** the /brands chips: every department with a released product with an
    *  image, with how many brands have one there; highlight departments
    *  first, then the most brands */
@@ -1505,17 +1528,26 @@ export class LandingService implements OnApplicationBootstrap {
    *  `departmentId` its subcategories (biggest first), each with its
    *  PRODUCT_ROW_SIZE most widely sold products (then the deeper promotion)
    *  priced like the compare list */
-  async productRows(query: TLandingProductRowsQuery): Promise<ILandingProductRows> {
-    const key = query.departmentId ?? '';
+  async productRows(query: TLandingProductRowsQuery, followedBy?: string): Promise<ILandingProductRows> {
+    // a user's own rows ("My products" by category) change with every follow: never cached
+    if (followedBy) return this.buildProductRows(query.departmentId, undefined, followedBy);
+    const key = `${query.departmentId ?? ''}|${query.brandId ?? ''}`;
     let slot = this.productRowSlots.get(key);
     if (!slot) {
       slot = {};
       this.productRowSlots.set(key, slot);
+      if (this.productRowSlots.size > PRODUCT_CACHE_MAX_ENTRIES) {
+        const oldest = this.productRowSlots.keys().next().value;
+        if (oldest !== undefined) this.productRowSlots.delete(oldest);
+      }
     }
-    return this.cached(slot, () => this.buildProductRows(query.departmentId));
+    return this.cached(slot, () => this.buildProductRows(query.departmentId, query.brandId));
   }
 
-  private async buildProductRows(departmentId?: string): Promise<ILandingProductRows> {
+  /** `brandId`: one brand's products (the brand page); `followedBy`: one user's followed products, released or not
+   *  (My products), a row per department or, with `departmentId`, per
+   *  subcategory */
+  private async buildProductRows(departmentId?: string, brandId?: string, followedBy?: string): Promise<ILandingProductRows> {
     let department: ILandingProductRows['department'];
     if (departmentId) {
       const [row] = await this.db.execute<{ id: string; name: string; name_en: string; name_sq: string | null }>(
@@ -1527,11 +1559,12 @@ export class LandingService implements OnApplicationBootstrap {
     }
     const day = await this.priceDay();
     if (!day) return { day, department, rows: [] };
-    // one query picks every row's products; the compare list prices them in one more
-    const picks = await this.db.execute<{ row_id: string; gid: string; total: number }>(sql`
-      with cur as (
-        select gcp.gold_product_id as gid, g.canonical_name as name,
-               ${departmentId ? sql`c.id` : sql`coalesce(c.parent_id, c.id)`} as row_id,
+    // rows are departments (each with its subcategories for chips) unless one is open
+    const byDepartment = !departmentId;
+    const cur = sql`
+      cur as (
+        select gcp.gold_product_id as gid, g.canonical_name as name, c.id as cat_id,
+               ${byDepartment ? sql`coalesce(c.parent_id, c.id)` : sql`c.id`} as row_id,
                count(distinct gcp.chain_id) as n,
                max(100 * (1 - gcp.price / gcp.regular)) filter (
                  where gcp.regular > gcp.price and not gcp.second_class
@@ -1539,16 +1572,39 @@ export class LandingService implements OnApplicationBootstrap {
                ) as best_cut
         from gold_chain_prices gcp
         join chains ch on ch.id = gcp.chain_id and ch.enabled
-        join gold_products g on g.id = gcp.gold_product_id and g.status = 'released' and g.image_url is not null
+        join gold_products g on g.id = gcp.gold_product_id
+          ${followedBy ? sql`` : sql`and g.status = 'released' and g.image_url is not null`}
         join categories c on c.id = g.category_id
           ${departmentId ? sql`and coalesce(c.parent_id, c.id) = ${departmentId}::uuid` : sql``}
         where gcp.day = ${day}::date
-        group by 1, 2, 3),
-      ranked as (
-        select cur.*, row_number() over (partition by row_id order by n desc, best_cut desc nulls last, name, gid) as rn,
-               count(*) over (partition by row_id)::int as total
-        from cur)
-      select row_id, gid, total from ranked where rn <= ${PRODUCT_ROW_SIZE} order by row_id, rn`);
+          ${brandId ? sql`and g.brand_id = ${brandId}::uuid` : sql``}
+          ${
+            followedBy
+              ? sql`and gcp.gold_product_id in (select gold_product_id from user_product_stats
+                                              where user_id = ${followedBy}::uuid and not muted)`
+              : sql``
+          }
+        group by 1, 2, 3, 4)`;
+    // one query picks every row's products; the compare list prices them in one more
+    const [picks, subs] = await Promise.all([
+      this.db.execute<{ row_id: string; gid: string; total: number }>(sql`
+        with ${cur},
+        ranked as (
+          select cur.*, row_number() over (partition by row_id order by n desc, best_cut desc nulls last, name, gid) as rn,
+                 count(*) over (partition by row_id)::int as total
+          from cur)
+        select row_id, gid, total from ranked where rn <= ${PRODUCT_ROW_SIZE} order by row_id, rn`),
+      // each department row's subcategories (its chips), biggest first
+      byDepartment
+        ? this.db.execute<{ row_id: string; id: string; name: string; name_en: string | null; name_sq: string | null; total: number }>(sql`
+            with ${cur}
+            select cur.row_id, c.id, c.name, c.name_en,
+                   (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as name_sq,
+                   count(*)::int as total
+            from cur join categories c on c.id = cur.cat_id
+            group by 1, 2, 3, 4 order by cur.row_id, total desc, c.name`)
+        : Promise.resolve([]),
+    ]);
     if (!picks.length) return { day, department, rows: [] };
     const rowIds = [...new Set(picks.map((p) => p.row_id))];
     const gids = picks.map((p) => p.gid);
@@ -1560,7 +1616,7 @@ export class LandingService implements OnApplicationBootstrap {
           rowIds.map((id) => sql`${id}::uuid`),
           sql`, `,
         )})`),
-      this.products({ page: 0, pageSize: gids.length }, undefined, undefined, gids),
+      this.products({ page: 0, pageSize: gids.length }, followedBy, undefined, gids),
     ]);
     const byGid = new Map(priced.items.map((p) => [p.goldProductId, p]));
     const catById = new Map(cats.map((c) => [c.id, c]));
@@ -1569,7 +1625,17 @@ export class LandingService implements OnApplicationBootstrap {
       const mine = picks.filter((p) => p.row_id === id);
       const items = mine.flatMap((p) => byGid.get(p.gid) ?? []);
       if (!c || !items.length) return [];
-      return [{ category: { id: c.id, name: c.name, nameEn: c.name_en ?? undefined, nameSq: c.name_sq ?? undefined }, total: mine[0].total, items }];
+      const subcategories = subs
+        .filter((r) => r.row_id === id)
+        .map((r) => ({ category: { id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined }, total: r.total }));
+      return [
+        {
+          category: { id: c.id, name: c.name, nameEn: c.name_en ?? undefined, nameSq: c.name_sq ?? undefined },
+          total: mine[0].total,
+          items,
+          ...(byDepartment ? { subcategories } : {}),
+        },
+      ];
     });
     const rank = (nameEn?: string) => {
       const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');

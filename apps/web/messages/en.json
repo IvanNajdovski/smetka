@@ -663,7 +663,8 @@
     "all": "All",
     "metaTitle": "Brands and their prices · Сметка",
     "metaDescription": "{count} brands sold at the chains in North Macedonia: find a brand and compare its products' prices.",
-    "metaDescriptionGeneric": "The brands sold at the chains in North Macedonia: find a brand and compare its products' prices."
+    "metaDescriptionGeneric": "The brands sold at the chains in North Macedonia: find a brand and compare its products' prices.",
+    "viewAll": "View all"
   },
   "CompanyDirectory": {
     "title": "Companies",
@@ -684,8 +685,10 @@
     "searchPlaceholder": "Search products, e.g. млеко or mleko",
     "departmentsLabel": "Filter by department",
     "subcategoriesLabel": "Filter by category",
+    "rowSubcategoriesLabel": "{name}: filter by category",
     "all": "All",
     "allInDepartment": "All in this department",
+    "allDepartments": "All departments",
     "productCount": "{count, plural, one {{count} product} other {{count} products}}",
     "viewAll": "View all",
     "gridLabel": "Products",
@@ -1120,5 +1123,10 @@
     "open": "Show the photo of {name}",
     "close": "Close",
     "openProduct": "Open the product page"
+  },
+  "ViewModeToggle": {
+    "label": "Show products",
+    "byCategory": "By category",
+    "all": "All"
   }
 }

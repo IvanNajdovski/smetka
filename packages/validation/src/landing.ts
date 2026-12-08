@@ -90,6 +90,8 @@ export type TLandingBrandsQuery = z.infer<typeof landingBrandsQuerySchema>;
 // department, or one department's subcategories
 export const landingProductRowsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
+  /** one brand's products, a row per department (the brand page's "By category") */
+  brandId: z.string().uuid().optional(),
 });
 export type TLandingProductRowsQuery = z.infer<typeof landingProductRowsQuerySchema>;
 

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { ArrowLeftIcon } from '@heroicons/react/16/solid';
 import type { ILandingDepartmentRef } from '@smetka/shared-types';
 
 import { useLandingProductsInfiniteQuery, useProductRowsQuery } from '@/api/queries/landing/landing.queries';
@@ -11,12 +12,16 @@ import { getPathname, usePathname } from '@/i18n/navigation';
 import type { TLocale } from '@/i18n/routing';
 import { categoryPath, categorySlug, parseCategoryPath } from '@/utils/helpers/category-path.helpers';
 
-import { Skeleton } from '@smetka/ui';
+
 import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
-import { ProductCategoryRow } from '@/components/lists/product-category-row/product-category-row.component';
+import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
+import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
+import { ProductCategoryRows } from '@/components/lists/product-category-rows/product-category-rows.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 
 import type { IProductsPageProps } from './products-page.types';
 
@@ -26,13 +31,20 @@ import type { IProductsPageProps } from './products-page.types';
 // subcategories (with a second chip row for them); a subcategory, or a
 // search, shows the full compare grid for it, a page at a time. The picked
 // department and subcategory live in the URL: a chip pushes the category's
-// address without a server round trip (the search stays), and Back undoes it
+// address without a server round trip (the search stays), and Back undoes it.
+// "All" (the view toggle) skips the rows: every product of the picked
+// department or subcategory in the compare grid, the chips as filters
 export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }: IProductsPageProps) => {
   const t = useTranslations('ProductsPage');
   const localName = useLocalName();
   const locale = useLocale() as TLocale;
   const pathname = usePathname();
   const [debounced, setDebounced] = useState('');
+  const [view, setView] = useState(ProductViewModeEnum.Categories);
+  // the toggle flips at once; the heavier list catches up
+  const shownView = useDeferredValue(view);
+  // until the new view has rendered, its placeholder instead of the old one
+  const isSwitching = view !== shownView;
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
 
   const { departmentSlug, subcategorySlug } = parseCategoryPath(pathname);
@@ -46,7 +58,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const subcategoryRows = departmentId && subcategories.data?.department?.id === departmentId ? subcategories.data.rows : [];
   const subcategoryRow = subcategorySlug ? subcategoryRows.find((r) => categorySlug(r.category) === subcategorySlug) : undefined;
   const categoryId = subcategoryRow?.category.id;
-  const showGrid = Boolean(q || categoryId);
+  const showGrid = Boolean(q || categoryId) || shownView === ProductViewModeEnum.All;
+
 
   const list = useLandingProductsInfiniteQuery({
     departmentId,
@@ -81,8 +94,18 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const pickCategory = (id: string | undefined) => go(href(department, id ? subcategoryById(id) : undefined));
   // "View all" on a row: a department row opens the department, a
   // subcategory row its grid
-  const viewAll = (id: string) => (departmentId ? pickCategory(id) : pickDepartment(id));
-  const rowHref = (category: ILandingDepartmentRef) => (departmentId ? href(department, category) : href(category));
+  // with a department row's subcategory chip picked, "View all" opens that subcategory
+  const viewAll = (category: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
+    departmentId ? pickCategory(category.id) : sub ? go(href(category, sub)) : pickDepartment(category.id);
+  const rowHref = (category: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
+    departmentId ? href(department, category) : href(category, sub);
+
+  // a new view starts from the top: the department (and subcategory) picked
+  // in the other one is dropped, so its chips don't linger
+  const switchView = (mode: ProductViewModeEnum) => {
+    setView(mode);
+    if (departmentId) pickDepartment(undefined);
+  };
 
   useTrackSearch(q, 'products', list.data?.pages[0]?.total, !list.isFetching && !list.isPlaceholderData);
   // a chip changes the address without a server render, so the tab title follows here
@@ -96,10 +119,26 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
       <h1 className="text-3xl font-semibold tracking-tight">{heading}</h1>
       <p className="mt-1 text-slate">{current ? t('categorySubtitle', { count: current.total }) : t('subtitle')}</p>
 
-      <DebouncedSearchInput onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="mt-6 max-w-md" />
+      <div className="mt-6 flex items-center gap-3">
+        <DebouncedSearchInput onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
+        <ViewModeToggle value={view} onChange={switchView} />
+      </div>
 
-      {departmentOptions.length ? (
+      {/* "All": the department chips filter the grid; "By category": the rows
+          are the departments, so only an opened one gets chips (its
+          subcategories) and a way back */}
+      {view === ProductViewModeEnum.All && departmentOptions.length ? (
         <FilterChipRow label={t('departmentsLabel')} allLabel={t('all')} options={departmentOptions} value={departmentId} onChange={pickDepartment} className="mt-4" />
+      ) : null}
+      {view === ProductViewModeEnum.Categories && departmentId ? (
+        <button
+          type="button"
+          onClick={() => pickDepartment(undefined)}
+          className="mt-3 inline-flex self-start items-center gap-1 py-1 text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          <ArrowLeftIcon aria-hidden className="size-4" />
+          {t('allDepartments')}
+        </button>
       ) : null}
       {subcategoryOptions.length > 1 ? (
         <FilterChipRow
@@ -113,7 +152,12 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
       ) : null}
 
       <div className="mt-8">
-        {showGrid ? (
+        {isSwitching ? (
+          <ProductListSkeleton
+            variant={view === ProductViewModeEnum.All ? ProductListSkeletonVariantEnum.Grid : ProductListSkeletonVariantEnum.Rows}
+            withChips={!departmentId}
+          />
+        ) : showGrid ? (
           <ProductGrid
             products={products}
             label={t('gridLabel')}
@@ -126,22 +170,18 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             onLoadMore={() => list.fetchNextPage()}
             emptyText={q ? t('noMatch', { q }) : t('empty')}
           />
-        ) : rowsQuery.isLoading ? (
-          <div aria-busy="true" className="flex flex-col gap-10">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-96 rounded-card" />
-            ))}
-          </div>
         ) : rowsQuery.isError && !rows.length ? (
           <p className="text-slate">{t('unavailable')}</p>
-        ) : rows.length ? (
-          <div className={`flex flex-col gap-12 ${rowsQuery.isPlaceholderData ? 'opacity-60' : ''}`}>
-            {rows.map((row) => (
-              <ProductCategoryRow key={row.category.id} row={row} href={rowHref(row.category)} onViewAll={viewAll} />
-            ))}
-          </div>
         ) : (
-          <p className="text-slate">{t('empty')}</p>
+          <ProductCategoryRows
+            rows={rows}
+            isLoading={rowsQuery.isLoading}
+            withChips={!departmentId}
+            isStale={rowsQuery.isPlaceholderData}
+            emptyText={t('empty')}
+            hrefOf={rowHref}
+            onViewAll={viewAll}
+          />
         )}
       </div>
     </section>

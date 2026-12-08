@@ -909,6 +909,10 @@ a product there; the cards' products and counts are from it too; the
 response carries the department chips, cached), an optional `q` (the brand search's
 either-script name/alias/translation match, `brandNameMatch`), paged in SQL
 (`pageSize` up to 40), not cached. It's declared before `brands/:id`.
+`GET /landing/brands/rows` is its "By category": every department (the
+chips' order) with its `BRAND_ROW_SIZE` brands with the most products there,
+each built as a directory page; cached and warmed at startup (declared
+before `brands/:id` too).
 `GET /landing/chains` is the web `/chains` page: every enabled chain with its
 stores (the chain page's store rules: no excluded or permanently closed
 stores, map-only branches for a nationally priced chain), by town then name,
@@ -922,7 +926,13 @@ subcategories (biggest first), each with `PRODUCT_ROW_SIZE` products (most
 widely sold, then the deeper promotion). One query picks every row's
 products and `products()` prices them all at once (its `goldIds` argument);
 cached per department like the hero, the department rows warmed at start
-(a cold build takes about 3 s). Declared before `products/:id`.
+(a cold build takes about 3 s). Declared before `products/:id`. With
+`brandId`: that brand's products, a row per department like /products
+(the brand page's "By category"), cached per brand (oldest dropped past
+`PRODUCT_CACHE_MAX_ENTRIES`). `GET /watchlist/products/rows` builds the same
+rows from one user's followed products (released or not, uncached).
+Department rows also carry `subcategories` (each with its product count,
+biggest first, from the same `cur` CTE) for the row's own chips.
 
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
 otherwise), its highlights and flyers taken from the cached hero slide (so

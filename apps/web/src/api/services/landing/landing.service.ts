@@ -29,7 +29,8 @@ export const getChainDirectory = () => apiClient.getChainDirectory();
 export const getCompanyDirectory = (query: Partial<TLandingCompanyDirectoryQuery>) => apiClient.getCompanyDirectory(query);
 export const getBrandDirectory = (query: Partial<TLandingBrandDirectoryQuery>) => apiClient.getLandingBrandDirectory(query);
 
-export const getProductRows = (departmentId?: string) => apiClient.getLandingProductRows({ departmentId });
+export const getBrandRows = () => apiClient.getLandingBrandRows();
+export const getProductRows = (departmentId?: string, brandId?: string) => apiClient.getLandingProductRows({ departmentId, brandId });
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
 
 export const getSimilarProducts = (id: string, query: Partial<TLandingSimilarQuery>) => apiClient.getLandingSimilarProducts(id, query);

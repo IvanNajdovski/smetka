@@ -20,4 +20,13 @@ export interface ICompareProductListProps {
   label: string;
   /** actions under each card (My products: the bell and Remove) */
   cardFooter?: (product: ILandingCompareProduct) => ReactNode;
+  /** beside the search box (the "By category | All" toggle) */
+  toolbar?: ReactNode;
+  /** between the search and the products (category chips) */
+  filters?: ReactNode;
+  /** the "By category" rows, shown instead of the grid while `showRows` and no search */
+  rowsView?: ReactNode;
+  showRows?: boolean;
+  /** a view switch is rendering: this placeholder (indicators/product-list-skeleton) instead of the old view */
+  pendingSkeleton?: ReactNode;
 }

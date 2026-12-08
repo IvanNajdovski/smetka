@@ -111,6 +111,13 @@ export class LandingController {
     return this.landingService.brandDirectory(query);
   }
 
+  /** the /brands page's "By category": every department as a row of brands
+   *  (declared before brands/:id, which would take "rows" for an id) */
+  @Get('brands/rows')
+  async brandRows() {
+    return this.landingService.brandRows();
+  }
+
   @Get('brands/:id')
   async brand(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.brandPage(id);

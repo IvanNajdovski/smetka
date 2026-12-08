@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 
-import { landingProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
-import type { TLandingProductsQuery, TWatchlistNotifyInput } from '@smetka/validation';
+import { landingProductRowsQuerySchema, landingProductsQuerySchema, watchlistNotifySchema } from '@smetka/validation';
+import type { TLandingProductRowsQuery, TLandingProductsQuery, TWatchlistNotifyInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -45,6 +45,16 @@ export class WatchlistController {
     @Body(new ZodValidationPipe(watchlistNotifySchema)) body: TWatchlistNotifyInput,
   ) {
     return this.watchlistService.setNotify(user.sub, productId, body.notify);
+  }
+
+  /** "My products" by category: a row per department of the followed
+   *  products, or with `departmentId` per subcategory */
+  @Get('products/rows')
+  async productRows(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Query(new ZodValidationPipe(landingProductRowsQuerySchema)) query: TLandingProductRowsQuery,
+  ) {
+    return this.landingService.productRows({ departmentId: query.departmentId }, user.sub);
   }
 
   /** the web's "My products": followed products priced like the compare

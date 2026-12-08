@@ -59,6 +59,7 @@ import type {
   IChainDirectory,
   ILandingProductRows,
   ILandingBrandDirectory,
+  ILandingBrandRows,
   ILandingBrandsPage,
   ILandingProductsPage,
   IProductSimilarOptions,
@@ -271,13 +272,17 @@ export class ApiClient {
   /** public: the /brands page, every brand with a released product, most products first */
   /** public: the /products page's rows, every department or one's subcategories */
   getLandingProductRows(query: Partial<TLandingProductRowsQuery> = {}): Promise<ILandingProductRows> {
-    const qs = query.departmentId ? `?departmentId=${encodeURIComponent(query.departmentId)}` : '';
-    return this.get(`/landing/products/rows${qs}`);
+    return this.get(`/landing/products/rows${toQuery(query)}`);
   }
 
   /** public: the /chains page, every chain with its stores */
   getChainDirectory(): Promise<IChainDirectory> {
     return this.get('/landing/chains');
+  }
+
+  /** public: the /brands page's "By category", every department as a row of brands */
+  getLandingBrandRows(): Promise<ILandingBrandRows> {
+    return this.get('/landing/brands/rows');
   }
 
   getLandingBrandDirectory(query: Partial<TLandingBrandDirectoryQuery> = {}): Promise<ILandingBrandDirectory> {
@@ -386,6 +391,12 @@ export class ApiClient {
 
   setReportStatus(id: string, status: ReportStatusEnum): Promise<{ id: string; status: ReportStatusEnum }> {
     return this.patch(`/admin/reports/${id}`, { status });
+  }
+
+  /** authenticated: "My products" by category, every department of the
+   *  followed products or one department's subcategories */
+  getWatchlistProductRows(query: Partial<TLandingProductRowsQuery> = {}): Promise<ILandingProductRows> {
+    return this.get(`/watchlist/products/rows${toQuery(query)}`);
   }
 
   getWatchlistProducts(query: Partial<TLandingProductsQuery> = {}): Promise<ILandingProductsPage> {
