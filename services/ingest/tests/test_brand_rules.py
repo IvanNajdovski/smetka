@@ -41,3 +41,32 @@ def test_rule_drops_brand():
     assert rule_drops_brand("some-id", None)
     assert not rule_drops_brand(None, None)
     assert not rule_drops_brand("some-id", "other-id")
+
+
+# 2026-12-08: Freshmatic listings the "ЕРВИК"/"AIRVIK" aliases sent to Air Wick
+@pytest.mark.parametrize("raw", [
+    "ЕАРВИК ФРЕШМАТИК РЕФИЛ ЛАВАНДА",
+    "AIRVIK FREШ MATIK REF. 2/1 VANILA",
+    "ЕРВИК РЕФИЛ СПРЕЈ ФРЕШМАТИК БЕЛИ ЦВЕТОВИ 250МЛ",
+    "ЕАРВИК ФРЕШМАТ РЕФИЛ МАГНОЛИЈА 250",
+    "АИРВИК РЕШМАТИК ВАНИЛА И ОРХИДЕЈА",
+    "АИРВИК РЕФИЛ КАШМИР/ВАНИЛА 250МЛ",
+    "ЕАРВИК РЕФИЛ МИСТИК 250МЛ",
+    "АИРВИК РЕЗЕРВА 250мл",
+    "AIRVIK APARAT FREШ MATIK LAVANDA",
+])
+def test_freshmatic_line(raw):
+    assert rule_target("Air Wick", raw) == "Freshmatic"
+
+
+@pytest.mark.parametrize("raw", [
+    "ФРЕШМАТИК ЕРВИК РЕФИЛ 2*19мл ДУО ПАК",
+    "ЕРВИК МИСТ АПАРАТ ФРЕШМАТИК ВАНИЛА 20МЛ",
+    "АИРВИК ЕЛ. ОСВЕЖ. РЕФИЛ 19мл",
+    "ОЗОНЕР ЕРВИК 250 МЛ",
+    "AIRVIK SPREJ 237ML FREШ PUMPA",
+    "АИРВИК АКТИВ ФРЕШ АПАРАТ ВАНИЛА 228МЛ",
+    "АИР ВИК СЕТ ОЗОНЕРИ 3Х300МЛ",
+])
+def test_air_wick_stays(raw):
+    assert rule_target("Air Wick", raw) == "Air Wick"

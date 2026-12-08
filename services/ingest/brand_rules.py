@@ -234,6 +234,16 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Santé", r"(?<!\w)[12]\s*[лl](?!\w)|сок(?!\w)|sok(?!\w)", "Sante Juice"),
     # "ВЕЈ 100% ПРОТЕИН" is whey protein, not Chips Way: no brand (2026-12-01)
     ("Chips Way", r"протеин|protein", None),
+    # Air Wick's automatic spray line is its own brand, Freshmatic (2026-12-08): chains
+    # write it "ЕРВИК ФРЕШМАТИК", "AIRVIK FREШ MATIK", typo "РЕШМАТИК", or only as a
+    # 250 ml refill. The 19 ml plug-in refills and the Mist diffuser stay Air Wick,
+    # even where a chain types "ФРЕШМАТИК" on them.
+    (
+        "Air Wick",
+        r"^(?!.*(19\s*(мл|ml)|[2xх*]\s*19|мист(?!ик|ич)|mist(?!ik|ič))).*((ф?решм|фреш\s+мат|fre[шs]h?\s*mat)"
+        r"|250\s*(мл|ml).*(реф|риф|резерв|ref|rezer)|(реф|риф|резерв|ref|rezer).*250\s*(мл|ml))",
+        "Freshmatic",
+    ),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
