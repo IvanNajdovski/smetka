@@ -170,6 +170,37 @@ def test_b11_skips_reviewed_distinct_pairs(conn, seed, monkeypatch):
     assert qc.b11_duplicate_brands(conn)["count"] == 1
 
 
+def test_b16_line_split_brands(conn, seed):
+    vero, kam, spar = seed.chain("vero"), seed.chain("kam"), seed.chain("spar")
+    sweets = seed.category("Слатки")
+    roshen, lovita = seed.brand("Рошен", "Roshen"), seed.brand("Ловита", "Lovita")
+    other = seed.brand("Друг", "Other")
+    g = dict(size_value=127, unit_type="weight", category_id=sweets)
+
+    def listing(chain, raw, brand):
+        return seed.silver(chain, raw, category_id=sweets, brand_id=brand)
+
+    a = seed.gold("РОШЕН Ловита Бисквит Чоко Полнење 127г", [listing(vero, "РОШЕН ЛОВИТА БИСКВИТ ЧОКО ПОЛНЕЊЕ 127Г", roshen)],
+                  brand_id=roshen, **g)
+    listing(vero, "КОЛАЧИ РОШЕН ЛОВИТА ЈАГОДА 168ГР", roshen)
+    b = seed.gold("ЛОВИТА Бисквит Чоко Полнење 127г", [listing(kam, "РОШЕН ЛОВИТА БИСКВИТ ЧОКО ПОЛНЕЊЕ 127ГР", lovita)],
+                  brand_id=lovita, **g)
+    listing(kam, "РОШЕН ЛОВИТА БРАУНИ 152ГР", lovita)
+    # not a duplicate: a chain in common, and another size
+    seed.gold("ЛОВИТА Бисквит Чоко Полнење 127г", [listing(vero, "ЛОВИТА ЧОКО 127 РОШЕН", lovita)], brand_id=lovita, **g)
+    seed.gold("ЛОВИТА Бисквит Чоко Полнење 150г", [listing(spar, "LOVITA ROШEN 150GR", lovita)],
+              brand_id=lovita, **{**g, "size_value": 150})
+    # a brand named one way only is no split
+    listing(spar, "ДРУГ РОШЕН ПАКЕТ", other)
+    listing(spar, "ДРУГ РОШЕН КУТИЈА", other)
+    res = qc.b16_line_split_brands(conn)
+    assert [(r["a"], r["b"]) for r in res["examples"]] in ([("Рошен", "Ловита")], [("Ловита", "Рошен")])
+    assert res["examples"][0]["gold_pairs"] == 1
+    import find_line_splits
+    pairs = find_line_splits.line_splits(conn)[0]["gold_pairs"]
+    assert {frozenset((p["a_gold"], p["b_gold"])) for p in pairs} == {frozenset((a, b))}
+
+
 def test_b12_blocked_brand_names(conn, seed):
     blocked = seed.brand("Премиум", "Premium")
     one_char = seed.brand("М", "M")
@@ -500,7 +531,7 @@ def test_runner_skips_checks_on_empty_tables_and_never_writes(conn, seed):
     conn.commit()
     conn.read_only = True
     results = qc.run_checks(conn)
-    assert len(results) == 36
+    assert len(results) == 37
     assert results["b09_unused_brands"]["skipped"] == "no rows in brands"
     assert results["c01_category_tree"]["count"] is None
     assert results["s17_unbranded_names"]["count"] == 1

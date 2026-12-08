@@ -1,0 +1,6 @@
+# Brand pairs a person checked: their listings name each other, but they are
+# not one line split across two brands. One pair per line, "A | B", by
+# canonical_name. Read by find_line_splits.py (quality check b16).
+Милка | Орео
+Винчини | Петит Бер
+Рајс | Бенлиан

@@ -969,6 +969,23 @@ words are dropped (family members name different lines: ПОДРАВКА/ЛИН�
 some are different products one word apart, so judge each (several
 independent runs, act on agreement) before moving categories or merging.
 
+**Line split across two brands**: when a maker and its line are both
+brands (Рошен / Ловита), chains split the line's listings between them and
+the same product sits under two brands. `find_gold_duplicates.py` and the
+audit compare one brand at a time, so those gold products are never merged.
+`find_line_splits.py` (read-only, about 6 s; `--write` saves JSONL) flags
+brand pairs whose listings name each other, at least 2 each way (whole
+words after transliteration; a name inside the brand's own name, "Лукс" in
+"Жито Лукс", doesn't count), and lists the likely duplicate gold between
+them (same department, unit, size, pack, no shared chain, same numbers,
+names ≥ 85 alike without either brand's words). Quality check b16 counts
+the pairs (95 after the 2026-12-08 clean-up, nearly all with no duplicate
+gold between them: only the brand page a product shows on differs). Fix
+with the brand-fix-pass skill: move the line's rows, add a
+`brand_rules.py` rule, merge the pairs that are one
+product (`rejected_pair()` still applies). Pairs a person found fine go in
+`data/line_split_ok.txt` ("A | B").
+
 **Audit findings** (`audit_gold_findings.py`, nightly in `run_gold_daily.sh`
 after `chain_stats.py`; dry run by default, `--apply` writes): possible
 wrong matches and duplicates into `gold_audit_findings` (migration 0094)
