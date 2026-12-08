@@ -52,6 +52,8 @@ import type {
 import { SIMILAR_BY } from '@smetka/validation';
 
 import { searchVariants } from '../../common/search/mk-translit.helpers.js';
+import { escapeLike } from '../../common/search/admin-search.helpers.js';
+import { FUZZY_MIN_WORD_LENGTH, searchWords } from '../../common/search/search-skeleton.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import {
   MIN_DEALS_FOR_FILTER,
@@ -100,19 +102,42 @@ import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreR
 // the sitemap changes when gold is released, at most daily
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
-/** every word of `q` must be in the gold's Macedonian or English name, in
- *  either script (mk-translit's variants); LIKE wildcards are literal */
+// the gold's names in the search spelling (search-skeleton.helpers.ts); the
+// same expression as migration 0097's index, so the index is used
+const GOLD_SEARCH_TEXT = sql.raw(`search_skeleton(gs.canonical_name || ' ' || coalesce(gs.canonical_name_en, ''))`);
+
+/** a search word against one text in the search spelling: a substring
+ *  (`atStart`: from the start of a word), or for a long word also a near
+ *  spelling (typos, endings) */
+const wordMatch = (word: string, text: SQL, atStart = false): SQL => {
+  const exact = atStart ? sql`${text} ~ ${`\\m${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`}` : sql`${text} like ${`%${escapeLike(word)}%`}`;
+  return word.length >= FUZZY_MIN_WORD_LENGTH ? sql`(${exact} or ${word} <<% ${text})` : exact;
+};
+
+/** every word of `q` must be found, in any order, whatever the script or
+ *  č/š/ž ("milka cokolado" = "чоколада милка"), in one of: the gold's
+ *  Macedonian or English name, its name in another language
+ *  (gold_product_translations: Albanian, Serbian), or the Albanian name of
+ *  its own category ("qumësht" finds the milk; never a whole department).
+ *  Long words also match a near spelling. */
 const searchFilter = (q?: string) => {
-  const words = (q ?? '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  const words = searchWords(q);
   if (!words.length) return sql``;
+  // one id list per word, each part through its own index, rather than an
+  // "or exists" per row (that took a second a search)
   return sql.join(
-    words.map((word) => {
-      const variants = searchVariants(word).map((v) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-      return sql`and (${sql.join(
-        variants.flatMap((v) => [sql`g.canonical_name ilike ${v}`, sql`g.canonical_name_en ilike ${v}`]),
-        sql` or `,
-      )})`;
-    }),
+    words.map(
+      (word) => sql`and g.id in (
+        select gs.id from gold_products gs where ${wordMatch(word, GOLD_SEARCH_TEXT)}
+        union
+        select st.gold_product_id from gold_product_translations st
+        where st.name is not null and ${wordMatch(word, sql`search_skeleton(st.name)`)}
+        union
+        select gs.id from gold_products gs
+        where gs.category_id in (select sc.category_id from category_translations sc
+                                 join categories scc on scc.id = sc.category_id and scc.parent_id is not null
+                                 where sc.locale = 'sq' and sc.name is not null and ${wordMatch(word, sql`search_skeleton(sc.name)`, true)}))`,
+    ),
     sql` `,
   );
 };
