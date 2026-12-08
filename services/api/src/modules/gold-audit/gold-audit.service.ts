@@ -14,6 +14,9 @@ import type { TDrizzleDB } from '../database/drizzle.provider.js';
  *  (a small price gap, generic products); the tab's score select goes lower */
 export const AUDIT_MIN_SCORE = 4;
 
+/** a finding still about something: a product left, or a line_split (two brands) */
+export const LIVE_FINDING = sql`(coalesce(f.gold_product_id, f.other_gold_product_id) is not null or f.kind = 'line_split')`;
+
 type TFindingRow = {
   id: string;
   kind: GoldAuditKindEnum;
@@ -82,13 +85,17 @@ export class GoldAuditService {
     return row;
   }
 
-  /** open, scored at least minScore, with a product left; search and chain look at both products */
+  /** open, scored at least minScore, with a product left (a line_split is
+   *  about two brands and may have none); search and chain look at both
+   *  products, and search at a line_split's two brand names too */
   private where(q: TReviewQueueQuery): SQL {
     const search = goldSearch(q.search);
+    const like = `%${q.search ?? ''}%`;
     return sql`f.status = 'open' and f.score >= ${q.minScore ?? AUDIT_MIN_SCORE}
-      and coalesce(f.gold_product_id, f.other_gold_product_id) is not null
-      ${search ? sql`and exists (select 1 from gold_products g left join brands b on b.id = g.brand_id
-          where g.id in (f.gold_product_id, f.other_gold_product_id) and ${search})` : sql``}
+      and ${LIVE_FINDING}
+      ${search ? sql`and (exists (select 1 from gold_products g left join brands b on b.id = g.brand_id
+          where g.id in (f.gold_product_id, f.other_gold_product_id) and ${search})
+        or (f.kind = 'line_split' and (f.evidence->'a'->>'name' ilike ${like} or f.evidence->'b'->>'name' ilike ${like})))` : sql``}
       ${q.chain ? sql`and exists (select 1 from silver_products_gold_product l
           join silver_products s on s.id = l.silver_product_id join chains ch on ch.id = s.chain_id
           where l.gold_product_id in (f.gold_product_id, f.other_gold_product_id) and ch.slug = ${q.chain})` : sql``}`;

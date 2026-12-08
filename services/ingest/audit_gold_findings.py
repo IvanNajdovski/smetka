@@ -29,6 +29,13 @@ Checks on pairs of gold products (duplicates):
   near_duplicate  find_gold_duplicates' rules, looser (NEAR_SET_MIN /
                   NEAR_SORT_MIN): same brand, size and name numbers, no chain
                   in common, names alike, no variant conflict
+Checks on pairs of brands:
+  line_split      a maker and its line both brands (Рошен / Ловита), each
+                  one's listings naming the other (find_line_splits.py). The
+                  products are the likeliest duplicate pair between them, if
+                  any; the evidence lists the rest. Scored >= LINE_SPLIT_DUP_SCORE
+                  only with a duplicate pair: without one only which brand
+                  page a product shows on differs.
 Pairs already queued or rejected in gold_merge_candidates are skipped.
 
 Score = strength (how sure the evidence is) x impact (chains with a price
@@ -60,6 +67,7 @@ from pathlib import Path
 
 import db
 import find_gold_duplicates as fgd
+import find_line_splits as fls
 import gold_audit as ga
 import variant_guard as vg
 from build_gold_products import load_brand_families
@@ -78,6 +86,10 @@ NEAR_PRICE_RATIO = 1.3    # one product twice sells at about one price
 SAME_NAME_MAX_GROUP = 6   # bigger groups are generic names ("БАНАНИ"), not duplicates
 HELD_IMPACT = 0.5         # a product not released yet is hidden from shoppers
 REPORT_TOP = 60
+LINE_SPLIT_DUP_SCORE = 4.0   # a brand pair with a likely duplicate gold pair: the queue's floor
+LINE_SPLIT_PER_DUP = 1.5     # each further duplicate pair
+LINE_SPLIT_MAX_PLAIN = 3.0   # a pair with no duplicate stays under the floor
+LINE_SPLIT_EVIDENCE_PAIRS = 10
 # gold_audit check -> (kind, strength); its "variant" check is word_conflict's
 BRAND_AT_PRICE_WEIGHT = 0.3  # brand_mismatch whose chain prices like the others
 GOLD_AUDIT_KINDS = {"brand": ("brand_mismatch", 1.2), "code": ("code_conflict", 1.5), "size": ("size_conflict", 1.0)}
@@ -398,6 +410,31 @@ def near_duplicate_pairs(rows, skip: set[frozenset], slugs: dict[str, str] | Non
     return out
 
 
+def line_split_findings(splits: list[dict]) -> list[dict]:
+    """find_line_splits.line_splits() rows -> findings. The fingerprint is
+    the brand pair plus its duplicate gold pairs: "looks right" sticks while
+    no new duplicate shows up, and more listings naming the other brand
+    don't reopen it."""
+    out = []
+    for r in splits:
+        a, b, pairs = r["a"], r["b"], r["gold_pairs"]
+        mentions = a["naming_b"] + b["naming_a"]
+        if pairs:
+            score = LINE_SPLIT_DUP_SCORE + LINE_SPLIT_PER_DUP * (len(pairs) - 1)
+        else:
+            score = min(LINE_SPLIT_MAX_PLAIN, 1 + math.log2(mentions) / 2)
+        top = pairs[0] if pairs else None
+        gid, other = (sorted((top["a_gold"], top["b_gold"])) if top else (None, None))
+        brands = sorted((a["id"], b["id"]))
+        dup_keys = sorted("+".join(sorted((p["a_gold"], p["b_gold"]))) for p in pairs)
+        out.append({"kind": "line_split", "gid": gid, "other": other,
+                    "fingerprint": fingerprint(brands, dup_keys),
+                    "evidence": {"a": a, "b": b, "duplicates": len(pairs),
+                                 "gold_pairs": pairs[:LINE_SPLIT_EVIDENCE_PAIRS]},
+                    "score": round(score, 3)})
+    return out
+
+
 # ---------------------------------------------------------------- loading
 
 def totals_agree(members: list[dict]) -> bool:
@@ -534,6 +571,8 @@ def find_all(conn, day: dt.date, ids: list[str] | None = None) -> tuple[list[dic
         imp = max(impact(g, products, prices, users, receipts, sday) for g in (f["gid"], f["other"]) if g)
         extra = len(kinds_on[f["gid"]]) - 1
         f["score"] = round(f["strength"] * imp * (1 + 0.5 * extra), 3)
+    if ids is None:
+        found += line_split_findings(fls.line_splits(conn))
     found.sort(key=lambda f: -f["score"])
     return found, {"listings": listings_all, "products": products}
 
@@ -576,7 +615,9 @@ def write(conn, day: dt.date, found: list[dict], listings) -> Counter:
                from gold_audit_findings where status = 'open'""").fetchall():
         if (kind, fpr) in seen:
             continue
-        status = "gone" if fp(gid, other) == fpr else "fixed"
+        # a brand pair no longer flagged, or its duplicate pairs changed:
+        # someone moved listings or merged (fixed)
+        status = "fixed" if kind == "line_split" else "gone" if fp(gid, other) == fpr else "fixed"
         conn.execute("update gold_audit_findings set status = %s, resolved_at = now() where id = %s", (status, fid))
         stats[status] += 1
     return stats
@@ -592,6 +633,11 @@ def report(day: dt.date, found: list[dict], ctx, stats: Counter | None, apply: b
     products, listings = ctx["products"], ctx["listings"]
     for f in found[:REPORT_TOP]:
         p = products.get(f["gid"], {})
+        if f["kind"] == "line_split":
+            ev = f["evidence"]
+            lines += [f"## line_split · {f['score']} · {ev['a']['name']} <-> {ev['b']['name']} ({ev['duplicates']} duplicate pair(s))",
+                      f"- {ev['a']['examples'][0]}  ||  {ev['b']['examples'][0]}", ""]
+            continue
         head = f"## {f['kind']} · {f['score']} · {p.get('name')}  `{f['gid']}`"
         if f["other"]:
             head += f" + {products.get(f['other'], {}).get('name')}  `{f['other']}`"

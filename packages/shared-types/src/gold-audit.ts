@@ -11,6 +11,8 @@ export enum GoldAuditKindEnum {
   CategorySplit = 'category_split',
   SameName = 'same_name',
   NearDuplicate = 'near_duplicate',
+  /** two brands, a maker and its line, each one's listings naming the other */
+  LineSplit = 'line_split',
 }
 
 export enum GoldAuditStatusEnum {
@@ -24,8 +26,9 @@ export enum GoldAuditStatusEnum {
 }
 
 /** To review > Audit: one open gold_audit_findings row, its product (and
- *  the pair's other product for same_name / near_duplicate) hydrated with
- *  every listing. `evidence` is the audit's own JSON, shaped per kind. */
+ *  the pair's other product for same_name / near_duplicate / line_split)
+ *  hydrated with every listing. A line_split with no duplicate pair has
+ *  neither product. `evidence` is the audit's own JSON, shaped per kind. */
 export interface IGoldAuditFinding {
   id: string;
   kind: GoldAuditKindEnum;

@@ -1425,7 +1425,7 @@ export const goldAuditFindings = pgTable(
   'gold_audit_findings',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // price_outlier | word_conflict | category_split | same_name | near_duplicate
+    // audit_gold_findings.py's kinds (GoldAuditKindEnum); line_split is about two brands
     kind: varchar('kind', { length: 40 }).notNull(),
     goldProductId: uuid('gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
     // the second product of a duplicate pair
