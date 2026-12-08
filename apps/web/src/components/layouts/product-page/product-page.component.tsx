@@ -166,62 +166,72 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                           : 'border-t border-line px-3 py-2.5 first:border-t-0'
                       }`}
                     >
-                      <Link
-                        href={`/chains/${o.chain.slug}`}
-                        className="flex min-w-0 items-center gap-3 rounded-control hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-                      >
+                      {/* the chain: logo and name link to its page; under the
+                          name, store availability (a popover, so outside the link) */}
+                      <Link href={`/chains/${o.chain.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
                         {o.chain.logoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
                           <img
                             src={resolveAssetUrl(o.chain.logoUrl)}
                             alt=""
-                            className={`${top ? 'size-10' : 'size-8'} shrink-0 rounded-control border border-line object-contain p-0.5 ${logoPlateClass(o.chain.logoOnDark)}`}
+                            className={`${top ? 'size-10' : 'size-8'} rounded-control border border-line object-contain p-0.5 ${logoPlateClass(o.chain.logoOnDark)}`}
                           />
                         ) : (
-                          <span aria-hidden className={`${top ? 'size-10' : 'size-8'} shrink-0`} />
+                          <span className={`block ${top ? 'size-10' : 'size-8'}`} />
                         )}
-                        <span className="flex min-w-0 flex-col">
-                          {top && data.offers.length > 1 ? (
-                            <span className="text-xs font-semibold tracking-wide text-teal uppercase">{t('cheapest')}</span>
-                          ) : null}
-                          <span className={`truncate ${top ? 'font-semibold text-foreground' : 'text-sm text-ink-2'}`}>{o.chain.name}</span>
-                          {o.unconfirmed ? (
-                            <span className="text-xs text-slate">
-                              {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
-                            </span>
-                          ) : null}
-                          {o.grade !== undefined || o.secondClass ? (
-                            <span className="flex items-center gap-1.5 text-xs text-slate">
-                              <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} />
-                              {o.secondClass ? t('secondClass') : null}
-                            </span>
-                          ) : null}
-                        </span>
                       </Link>
-                      <span className="ml-auto flex shrink-0 flex-col items-end">
-                        <span className="flex items-baseline gap-2">
-                          {o.discountPct ? (
-                            <span className="rounded-chip bg-amber px-2 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
-                          ) : null}
-                          {o.regularPrice ? (
-                            <span className="text-xs text-slate line-through">{formatDenars(o.regularPrice, locale)}</span>
-                          ) : null}
-                          <span
-                            className={`tabular-nums ${
-                              top ? 'text-xl font-bold text-teal' : aside ? 'text-sm text-slate' : 'text-sm font-medium text-foreground'
-                            }`}
-                          >
-                            {formatDenars(o.price, locale)}
+                      <span className="flex min-w-0 flex-col items-start">
+                        {top && data.offers.length > 1 ? (
+                          <span className="max-w-full truncate text-xs font-semibold tracking-wide text-teal uppercase">{t('cheapest')}</span>
+                        ) : null}
+                        <Link
+                          href={`/chains/${o.chain.slug}`}
+                          className={`max-w-full truncate rounded-control hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                            top ? 'font-semibold text-foreground' : 'text-sm text-ink-2'
+                          }`}
+                        >
+                          {o.chain.name}
+                        </Link>
+                        {o.unconfirmed ? (
+                          <span className="text-xs text-slate">
+                            {t('unconfirmed', { stores: o.unconfirmed.stores, total: o.unconfirmed.stores30d })}
                           </span>
+                        ) : null}
+                        {o.grade !== undefined || o.secondClass ? (
+                          <span className="flex items-center gap-1.5 text-xs text-slate">
+                            <ProduceGrade grade={o.grade ?? ProduceGradeEnum.Second} />
+                            {o.secondClass ? t('secondClass') : null}
+                          </span>
+                        ) : null}
+                        {o.availability && !o.unconfirmed ? (
+                          <StoreAvailability
+                            availability={o.availability}
+                            stores={{ goldProductId: data.goldProductId, chain: o.chain }}
+                            withLabel
+                            className="mt-0.5"
+                          />
+                        ) : null}
+                      </span>
+                      {/* the price alone on top; under it the discount and old
+                          price, how far above the cheapest, the price-spread bars */}
+                      <span className="ml-auto flex shrink-0 flex-col items-end gap-0.5">
+                        <span
+                          className={`tabular-nums ${
+                            top ? 'text-xl font-bold text-teal' : aside ? 'text-sm text-slate' : 'text-sm font-medium text-foreground'
+                          }`}
+                        >
+                          {formatDenars(o.price, locale)}
                         </span>
-                        {/* under the price: how far above the cheapest, the price-spread bars and the store-availability pie */}
-                        {more || ((o.availability || o.priceRange) && !o.unconfirmed) ? (
+                        {o.discountPct || o.regularPrice || more || (o.priceRange && !o.unconfirmed) ? (
                           <span className="flex items-center gap-2">
+                            {o.discountPct ? (
+                              <span className="rounded-chip bg-amber px-1.5 py-0.5 text-xs font-semibold text-ink">−{o.discountPct}%</span>
+                            ) : null}
+                            {o.regularPrice ? (
+                              <span className="text-xs text-slate tabular-nums line-through">{formatDenars(o.regularPrice, locale)}</span>
+                            ) : null}
                             {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
                             {o.priceRange && !o.unconfirmed ? <PriceRange priceRange={o.priceRange} /> : null}
-                            {o.availability && !o.unconfirmed ? (
-                              <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} withLabel />
-                            ) : null}
                           </span>
                         ) : null}
                       </span>
