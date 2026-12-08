@@ -1052,6 +1052,17 @@ allows 15 product reads a minute and answers 429 above that (a 59-barcode
 API test lost 34 to 429s). Data is ODbL and photos CC BY-SA, so the app must
 credit Open Food Facts where it shows them.
 
+**Label data** (`product_label_data`, one row per barcode and source:
+`gs1_mk` from `fetch_gs1_labels.py`, `paket`, `manufacturer`): a maker's
+site that prints no barcode (vincinni.com: nutrition tables as images,
+ingredients in English) gets rows that name the gold product instead
+(`gold_product_id`, migration 0098), one per product and source; a gold
+merge moves them. The product page reads the maker's row first, then
+GS1, then the rest, then Open Food Facts, and prefers a Macedonian
+ingredient list. `label_facts.py` reads Macedonian text only, so English
+lists add no diet facts. The Vincinni catalogue and the nutrition read
+from its images are in `data/brand-catalogs/vincinni_*.json`.
+
 ## Images
 
 - A gold product has several images (`gold_product_images`, by `position`);

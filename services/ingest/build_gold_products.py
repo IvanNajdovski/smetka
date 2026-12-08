@@ -1505,6 +1505,13 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             )
             # barcodes follow their product (gold_product_barcodes, 2026-11-05)
             cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
+            # label data named by product (0098), unless the keeper has that source's
+            cur.execute(
+                """delete from product_label_data f where f.gold_product_id = %s and exists (
+                     select 1 from product_label_data k where k.gold_product_id = %s and k.source = f.source)""",
+                (merge_id, keep_id),
+            )
+            cur.execute("update product_label_data set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
             move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
             # a released product stays live when merged into a pending one
             cur.execute(
