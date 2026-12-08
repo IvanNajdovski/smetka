@@ -703,6 +703,7 @@
     "breadcrumbHome": "Home"
   },
   "Availability": {
+    "label": "Availability",
     "allStores": "Available at all {of} stores",
     "someStores": "Available at {stores} of {of} stores",
     "otherTown": "Other",

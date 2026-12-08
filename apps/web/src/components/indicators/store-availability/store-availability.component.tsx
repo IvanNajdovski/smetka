@@ -12,9 +12,9 @@ import type { IStoreAvailabilityProps } from './store-availability.types';
 // how many of a chain's stores list the product today, as a small pie (full
 // teal at every store, an amber slice for some). Hovering, focusing or
 // tapping it opens a Headless UI popover with the words ("at 23 of 40
-// stores"); with `stores` (the product page) it also lists those stores with
+// stores"), and `withLabel` puts the word "Availability" beside it; with `stores` (the product page) it also lists those stores with
 // directions. The popover stays while the pointer is on it
-export const StoreAvailability = ({ availability, stores: storesFor, className = '' }: IStoreAvailabilityProps) => {
+export const StoreAvailability = ({ availability, stores: storesFor, withLabel = false, className = '' }: IStoreAvailabilityProps) => {
   const t = useTranslations('Availability');
   const { open, buttonRef, button, panel } = useHoverPopover();
   const { stores, of } = availability;
@@ -28,7 +28,7 @@ export const StoreAvailability = ({ availability, stores: storesFor, className =
         aria-label={label}
         {...button}
         aria-expanded={open}
-        className="-m-1 rounded-full p-1 focus-visible:outline-2 focus-visible:outline-teal"
+        className={`-m-1 inline-flex items-center gap-1 p-1 focus-visible:outline-2 focus-visible:outline-teal ${withLabel ? 'rounded-control' : 'rounded-full'}`}
       >
         <svg viewBox="0 0 16 16" aria-hidden className="size-3.5 -rotate-90">
           <circle cx="8" cy="8" r={PIE_RADIUS} fill="none" strokeWidth="3" className="stroke-slate/35" />
@@ -42,6 +42,7 @@ export const StoreAvailability = ({ availability, stores: storesFor, className =
             className={everywhere ? 'stroke-teal' : 'stroke-amber'}
           />
         </svg>
+        {withLabel ? <span className="text-xs text-slate">{t('label')}</span> : null}
       </PopoverButton>
       {open ? (
         <PopoverPanel

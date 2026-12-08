@@ -220,7 +220,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                             {more ? <span className="text-xs text-slate tabular-nums">+{formatDenars(more, locale)}</span> : null}
                             {o.priceRange && !o.unconfirmed ? <PriceRange priceRange={o.priceRange} /> : null}
                             {o.availability && !o.unconfirmed ? (
-                              <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} />
+                              <StoreAvailability availability={o.availability} stores={{ goldProductId: data.goldProductId, chain: o.chain }} withLabel />
                             ) : null}
                           </span>
                         ) : null}
