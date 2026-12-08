@@ -100,7 +100,7 @@ def check_archive(conn, day: date, sample: int) -> None:
                 by_store.setdefault(m.group(1), []).append(f)
         picked = random.Random(f"{day}{slug}").sample(sorted(by_store), min(sample, len(by_store)))
         files = [f for ext in picked for f in by_store[ext]]
-        _, batch, read, _, _ = parse.read_chain_day(conn, slug, {"files": files}, parser)
+        _, batch, read, _, _ = parse.read_chain_day(conn, slug, {"files": files}, parser, day)
         for store_id in read:
             want = {_key(r) for (s, _), r in batch.items() if s == store_id}
             got = {_key(dict(zip(["raw_string", *COMPARED], r))) for r in conn.execute(f"""
@@ -166,7 +166,7 @@ def check_reparse(conn, day: date) -> None:
     slug = min(entries, key=lambda s: len(entries[s]["files"]))
     snapshot = "select pp.id, ps.store_no, ps.first_seen, ps.last_seen from price_stores ps join prices pp on pp.id = ps.price_id where pp.chain_id = %s order by 1, 2, 3"
     try:
-        chain_id, batch, read, _, _ = parse.read_chain_day(conn, slug, entries[slug], parse.PARSERS[slug])
+        chain_id, batch, read, _, _ = parse.read_chain_day(conn, slug, entries[slug], parse.PARSERS[slug], day)
         before = conn.execute(snapshot, (chain_id,)).fetchall()
         write_chain_day(conn, chain_id, day, list(batch.values()), read)
         after = conn.execute(snapshot, (chain_id,)).fetchall()
