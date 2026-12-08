@@ -152,8 +152,24 @@ const SVG_ALLOWED_ATTRS = {
     'font-family', 'font-size', 'font-weight', 'text-anchor',
   ],
   svg: ['xmlns', 'xmlns:xlink', 'version'],
-  use: ['href'], // xlink:href/href to a LOCAL "#id" fragment only — never a remote URL (see allowedSchemesAppliedToAttributes below)
+  // a LOCAL "#id" reference only (localHrefsOnly drops anything else): <use>
+  // draws a shape from <defs>, and a gradient or pattern borrows another's
+  // stops and settings (Illustrator and web exports chain them; without the
+  // reference those gradients have no colour and the shapes vanish: Lazar,
+  // Edrington, 2026-12-08)
+  use: ['href', 'xlink:href'],
+  linearGradient: ['href', 'xlink:href'],
+  radialGradient: ['href', 'xlink:href'],
+  pattern: ['href', 'xlink:href'],
 };
+
+/** keeps href/xlink:href only as a same-document "#id" reference: a relative
+ *  path or anything else the sanitizer lets through is removed */
+export function localHrefsOnly(svg: string): string {
+  return svg.replace(/\s(?:xlink:)?href\s*=\s*("[^"]*"|'[^']*')/g, (attr: string, value: string) =>
+    /^["']#[^"'\s]+["']$/.test(value) ? attr : '',
+  );
+}
 
 /** Strips scripting/event-handlers/external references from an uploaded
  *  SVG and writes the sanitized result to `dir/filenameBase-<hash>.svg`. Real
@@ -205,7 +221,7 @@ export async function saveSanitizedSvg(
     // SVG's case-sensitive names survive.
     parser: { xmlMode: true },
   });
-  const clean = withSvgNamespaces(sanitized);
+  const clean = withSvgNamespaces(localHrefsOnly(sanitized));
   const filename = `${filenameBase}-${fingerprint(clean)}.svg`;
   await writeFile(join(dir, filename), clean, 'utf8');
   return { filename, files: [filename] };
