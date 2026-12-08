@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { removeOtherVersions, saveResizedImage, saveSanitizedSvg, withSvgNamespaces } from './image-storage.helpers.js';
+import { localHrefsOnly, removeOtherVersions, saveResizedImage, saveSanitizedSvg, withSvgNamespaces } from './image-storage.helpers.js';
 
 const png = (color: string) =>
   sharp({ create: { width: 600, height: 400, channels: 3, background: color } }).png().toBuffer();
@@ -89,5 +89,25 @@ describe('image storage', () => {
     expect(text).toContain('stop-color="#b5734c"');
     expect(text).toContain('stop-opacity=".9"');
     expect(text).not.toContain('onclick');
+  });
+
+  it('keeps a gradient borrowing another by href (Lazar, Edrington, 2026-12-08)', async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2 1"><defs>' +
+        '<linearGradient id="a"><stop offset="0" stop-color="#906b3f"></stop></linearGradient>' +
+        '<linearGradient id="b" xlink:href="#a" x1="0"></linearGradient>' +
+        '<linearGradient id="c" href="#a"></linearGradient></defs>' +
+        '<rect width="1" height="1" fill="url(#b)"></rect><rect x="1" width="1" height="1" fill="url(#c)"></rect></svg>',
+    );
+    const stored = await saveSanitizedSvg(svg, dir, 'lazar-logo');
+    const text = await readFile(join(dir, stored.filename), 'utf8');
+    expect(text).toContain('xlink:href="#a"');
+    expect(text).toContain('href="#a"');
+  });
+
+  it('drops an href that is not a same-document #id', () => {
+    expect(localHrefsOnly('<use href="#ok"></use><use xlink:href="other.svg#x"></use><use href="/img.png"></use>')).toBe(
+      '<use href="#ok"></use><use></use><use></use>',
+    );
   });
 });
