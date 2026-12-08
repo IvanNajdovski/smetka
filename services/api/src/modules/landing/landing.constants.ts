@@ -74,6 +74,10 @@ export const PRODUCT_ROW_SIZE = 12;
 export const CHAIN_DIRECTORY_PRODUCTS = 10;
 /** product thumbnails on each /brands card */
 export const BRAND_DIRECTORY_PRODUCTS = 4;
+// /brands "By category": the brands on each department's row (most products there first)
+export const BRAND_ROW_SIZE = 8;
+// how many departments' rows are built at once (each is a directory query)
+export const BRAND_ROWS_PARALLEL = 4;
 
 /** price-spread bars: below the first share between the 10th and 90th
  *  percentile store price is 1 bar, below the second 2, above it 3 */

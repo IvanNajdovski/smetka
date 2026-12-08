@@ -14,7 +14,9 @@ import type { ICompareProductListProps } from './compare-product-list.types';
 
 // every comparable product as deals-style cards (one row per chain, cheapest
 // first), a page at a time with "Load more", and a name search (either
-// script); the API sorts (promotions first)
+// script); the API sorts (promotions first). A page can add a toolbar
+// beside the search, filters under it, and rows that stand in for the grid
+// until a search is typed
 export const CompareProductList = ({
   departmentId,
   chain,
@@ -25,12 +27,18 @@ export const CompareProductList = ({
   emptyText,
   label,
   cardFooter,
+  toolbar,
+  filters,
+  rowsView,
+  showRows = false,
+  pendingSkeleton,
 }: ICompareProductListProps) => {
   const t = useTranslations('Compare');
   const [debounced, setDebounced] = useState('');
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
+  const gridOn = !rowsView || !showRows || Boolean(q);
   const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, q, followed });
+    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, q, followed, enabled: gridOn });
 
   const products = useMemo(() => (data?.pages ?? []).flatMap((p) => p.items), [data]);
   const total = data?.pages[0]?.total ?? 0;
@@ -38,26 +46,36 @@ export const CompareProductList = ({
 
   return (
     <>
-      <DebouncedSearchInput
-        onSearch={setDebounced}
-        delayMs={SEARCH_DEBOUNCE_MS}
-        label={t('searchLabel', { label })}
-        placeholder={t('searchPlaceholder')}
-        className="mb-6 max-w-md"
-      />
-      <ProductGrid
-        products={products}
-        label={label}
-        isLoading={isLoading}
-        isError={isError}
-        isStale={isPlaceholderData}
-        total={total}
-        hasNextPage={hasNextPage}
-        isFetchingNextPage={isFetchingNextPage}
-        onLoadMore={() => fetchNextPage()}
-        emptyText={q ? t('noMatch', { q }) : (emptyText ?? t('empty'))}
-        cardFooter={cardFooter}
-      />
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <DebouncedSearchInput
+          onSearch={setDebounced}
+          delayMs={SEARCH_DEBOUNCE_MS}
+          label={t('searchLabel', { label })}
+          placeholder={t('searchPlaceholder')}
+          className="min-w-0 max-w-md flex-1"
+        />
+        {toolbar}
+      </div>
+      {filters ? <div className="-mt-3 mb-6 flex flex-col gap-2">{filters}</div> : null}
+      {pendingSkeleton ? (
+        pendingSkeleton
+      ) : gridOn ? (
+        <ProductGrid
+            products={products}
+            label={label}
+            isLoading={isLoading}
+            isError={isError}
+            isStale={isPlaceholderData}
+            total={total}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={() => fetchNextPage()}
+            emptyText={q ? t('noMatch', { q }) : (emptyText ?? t('empty'))}
+            cardFooter={cardFooter}
+          />
+      ) : (
+        rowsView
+      )}
     </>
   );
 };

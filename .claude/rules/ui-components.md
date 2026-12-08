@@ -246,6 +246,18 @@ config interface lives in the modal's own `.types.ts`) and one `case` in
 `{ config, onClose }`, render their `Dialog` with `open` always true (the
 renderer mounts them only while open) and start fresh on each open.
 
+## Long lists (`apps/web`)
+
+A list that can render hundreds of cards (rows of carousels, long grids
+with no paging) is virtualized with `@tanstack/react-virtual`
+(`useWindowVirtualizer` for page-level lists: `measureElement` for
+items of varying height, `scrollMargin` for the list's offset on the
+page, `initialRect` so the server renders the first items). Use `lists/window-virtual-list` (shared by the
+product and brand rows) rather than calling the hook again. Don't add a second
+virtualizer library, and don't hide a heavy view with `display: none` to
+"keep it mounted": showing it again lays out every card at once. Paged
+lists ("Load more") don't need it.
+
 ## Product rows (both apps)
 
 Every row that shows a product's photo beside its name (receipt lines,

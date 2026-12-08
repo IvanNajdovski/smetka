@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 
-import { useBrandPageQuery } from '@/api/queries/landing/landing.queries';
+import { useBrandPageQuery, useBrandProductRowsQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
@@ -15,6 +15,11 @@ import { FilterChip, Skeleton } from '@smetka/ui';
 import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.component';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
+import { ProductCategoryRows } from '@/components/lists/product-category-rows/product-category-rows.component';
+import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
+import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import type { IBrandPageProps } from './brand-page.types';
@@ -23,7 +28,8 @@ import type { IBrandPageProps } from './brand-page.types';
 // category counts, buttons to the prices and its website; on the right its
 // most widely sold products and the maker; the brand's categories as chips
 // that filter the list), then its products on
-// the compare list with a search, then similar brands on the ribbon
+// the compare list with a search ("By category": a row per department, each
+// with its own subcategory chips, until a chip, "View all" or a search narrows it), then similar brands on the ribbon
 export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const t = useTranslations('BrandPage');
   const tp = useTranslations('ProductPage');
@@ -31,6 +37,25 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const { data, isLoading, isError } = useBrandPageQuery(brandId, initialData);
 
   const [categoryId, setCategoryId] = useState<string | undefined>();
+  // a department row's "View all" (By category): that department's products in the grid
+  const [departmentId, setDepartmentId] = useState<string | undefined>();
+  const pickCategory = (id: string | undefined) => {
+    setCategoryId(id);
+    setDepartmentId(undefined);
+  };
+  const [view, setView] = useState(ProductViewModeEnum.All);
+  // the toggle flips at once; the heavier list catches up
+  const shownView = useDeferredValue(view);
+  // until the new view has rendered, its placeholder instead of the old one
+  const pendingSkeleton =
+    view === shownView ? undefined : view === ProductViewModeEnum.All ? (
+      <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Grid} />
+    ) : (
+      <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Rows} />
+    );
+  const hasCategories = (data?.categories.length ?? 0) > 1;
+  const showRows = hasCategories && shownView === ProductViewModeEnum.Categories && !categoryId && !departmentId;
+  const rows = useBrandProductRowsQuery(brandId, showRows);
 
   const brand = data?.brand;
   const name = brand ? localName({ mk: brand.name, en: brand.nameEn }) : '';
@@ -167,13 +192,13 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                 <div className="border-t border-line px-5 py-4 sm:px-8">
                   <p className="mb-2 text-xs font-medium tracking-wide text-slate uppercase">{t('categories')}</p>
                   <div role="group" aria-label={t('filterLabel')} className="flex flex-wrap gap-2">
-                    <FilterChip label={t('all')} checked={!categoryId} onChange={() => setCategoryId(undefined)} />
+                    <FilterChip label={t('all')} checked={!categoryId && !departmentId} onChange={() => pickCategory(undefined)} />
                     {data.categories.map((c) => (
                       <FilterChip
                         key={c.id}
                         label={`${localName({ mk: c.name, en: c.nameEn, sq: c.nameSq })} · ${c.productCount}`}
                         checked={categoryId === c.id}
-                        onChange={(checked) => setCategoryId(checked ? c.id : undefined)}
+                        onChange={(checked) => pickCategory(checked ? c.id : undefined)}
                       />
                     ))}
                   </div>
@@ -184,9 +209,32 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
             <h2 id="brand-products" className="mt-10 mb-4 scroll-mt-20 text-xl font-semibold tracking-tight">{t('products', { brand: name })}</h2>
             <CompareProductList
               brandId={brandId}
+              departmentId={departmentId}
               categoryId={categoryId}
               label={t('products', { brand: name })}
               emptyText={t('empty', { brand: name })}
+              toolbar={hasCategories ? <ViewModeToggle
+                    value={view}
+                    onChange={(mode) => {
+                      // a new view starts from the top, without the other one's picks
+                      setView(mode);
+                      pickCategory(undefined);
+                    }}
+                  /> : undefined}
+              showRows={showRows}
+              pendingSkeleton={pendingSkeleton}
+              rowsView={
+                
+                  <ProductCategoryRows
+                    rows={rows.data?.rows ?? []}
+                    isLoading={rows.isLoading}
+                    emptyText={t('empty', { brand: name })}
+                    hrefOf={(c, sub) => `#${(sub ?? c).id}`}
+                    onViewAll={(category, sub) => (sub ? pickCategory(sub.id) : setDepartmentId(category.id))}
+                    brandId={brandId}
+                  />
+                
+              }
             />
           </>
         )}

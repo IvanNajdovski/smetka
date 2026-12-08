@@ -663,7 +663,8 @@
     "all": "Të gjitha",
     "metaTitle": "Brendet dhe çmimet e tyre · Сметка",
     "metaDescription": "{count} brende që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij.",
-    "metaDescriptionGeneric": "Brendet që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij."
+    "metaDescriptionGeneric": "Brendet që shiten në marketet në Maqedoninë e Veriut: gjeni një brend dhe krahasoni çmimet e produkteve të tij.",
+    "viewAll": "Shiko të gjitha"
   },
   "CompanyDirectory": {
     "title": "Kompanitë",
@@ -684,8 +685,10 @@
     "searchPlaceholder": "Kërkoni produkte, p.sh. млеко ose mleko",
     "departmentsLabel": "Filtro sipas repartit",
     "subcategoriesLabel": "Filtro sipas kategorisë",
+    "rowSubcategoriesLabel": "{name}: filtro sipas kategorisë",
     "all": "Të gjitha",
     "allInDepartment": "Të gjitha në repart",
+    "allDepartments": "Të gjitha repartet",
     "productCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "viewAll": "Shiko të gjitha",
     "gridLabel": "Produktet",
@@ -1120,5 +1123,10 @@
     "open": "Shfaq foton e {name}",
     "close": "Mbyll",
     "openProduct": "Hap faqen e produktit"
+  },
+  "ViewModeToggle": {
+    "label": "Shfaq produktet",
+    "byCategory": "Sipas kategorisë",
+    "all": "Të gjitha"
   }
 }

@@ -242,6 +242,24 @@ export const useProductRowsQuery = (departmentId?: string, initialData?: ILandin
     staleTime: 10 * 60 * 1000,
   });
 
+// the brand page's "By category": a row per subcategory of the brand's products
+// /brands "By category": every department as a row of brands, fetched on the first switch
+export const useBrandRowsQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['landing', 'brands', 'rows'],
+    enabled,
+    queryFn: landingService.getBrandRows,
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const useBrandProductRowsQuery = (brandId: string, enabled = true) =>
+  useQuery({
+    queryKey: ['landing', 'products', 'rows', 'brand', brandId],
+    enabled,
+    queryFn: () => landingService.getProductRows(undefined, brandId),
+    staleTime: 10 * 60 * 1000,
+  });
+
 // the product page's stores per chain: fetched when a chain's availability
 // popover first opens, then shared by every chain's
 export const useProductStoresQuery = (goldProductId: string) =>

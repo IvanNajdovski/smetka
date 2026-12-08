@@ -262,6 +262,14 @@ export interface ILandingProductRow {
   /** every product in it on the price day */
   total: number;
   items: ILandingCompareProduct[];
+  /** a department row's subcategories with products, biggest first (the
+   *  row's own chips in "By category"); absent on subcategory rows */
+  subcategories?: ILandingProductRowSubcategory[];
+}
+
+export interface ILandingProductRowSubcategory {
+  category: ILandingDepartmentRef;
+  total: number;
 }
 
 /** GET /landing/products/rows: every department as a row, or with
@@ -301,6 +309,20 @@ export interface ILandingBrandDirectory {
   pageSize: number;
   /** the filter chips: departments with brands, most brands first, each with its brand count */
   departments: (ILandingDepartmentRef & { brandCount: number })[];
+}
+
+/** one /brands "By category" row: a department and its brands with the
+ *  most products there (each card's products and counts from it) */
+export interface ILandingBrandRow {
+  category: ILandingDepartmentRef;
+  /** every brand with a product there */
+  total: number;
+  items: ILandingBrandDirectoryItem[];
+}
+
+/** GET /landing/brands/rows: every department with brands as a row, in the chips' order */
+export interface ILandingBrandRows {
+  rows: ILandingBrandRow[];
 }
 
 export interface ILandingProductsPage {

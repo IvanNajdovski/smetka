@@ -297,9 +297,43 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/chains/[slug]/[departmentId]` ("View all", `chain-department-products`)
   is every product the chain sells in that department, on the same compare
   list filtered to the chain.
+- **By category | All** (`navigation/view-mode-toggle`, `ProductViewModeEnum`):
+  two icon buttons (name in the tooltip and `aria-label`) at the far right
+  of the search row on `/products`, My products and the brand page. "By
+  category" is a row per category (`lists/product-category-rows`, from
+  `GET /landing/products/rows`, `?brandId=` for a brand, or
+  `GET /watchlist/products/rows` for My products); "All" is the compare
+  grid. Department chips show only in "All" (they filter the grid); in "By
+  category" an opened department gets its subcategory chips and an "All
+  departments" link back. Each department row has its own subcategory
+  chips (`subcategories` on the row): one picked loads that subcategory's
+  first page into the row (`GET /landing/products?categoryId=`, `followed`
+  on My products, `brandId` on a brand page) and "View all" opens it (a
+  department's "View all" on a brand page fills the grid with that
+  department); a department with one subcategory gets no chips; the picks live in
+  `product-category-rows`, so a row scrolled out and back keeps its chip.
+  Each page keeps its old default (/products: By category; My products and
+  brands: All). The content follows the toggle through `useDeferredValue`,
+  so the buttons flip at once; until the new view has rendered, the list
+  shows the coming view's `indicators/product-list-skeleton` (Grid, Rows,
+  or one Row while a chip loads), never the old items. Rows match a real
+  row's size (heading + "View all", a chip row of pills unless the rows are
+  an open department's subcategories (`withChips`), 30 rem cards: ~570 px),
+  so nothing jumps when the rows arrive; keep them in step if the row
+  changes.
+- **Long lists are virtualized**: a list that can put hundreds of cards in
+  the DOM (the category rows: 20 rows × 12 cards) renders through
+  `@tanstack/react-virtual`'s `useWindowVirtualizer` (window scroll,
+  `measureElement` for rows of varying height, `scrollMargin` = the list's
+  page offset, `initialRect` so the server renders the first rows), as
+  `lists/window-virtual-list` does (used by the product and brand rows);
+  render through it rather than a new virtualizer. Unvirtualized, the 20 rows were
+  ~16k elements and every switch took ~0.5-0.9 s of layout. A paged grid
+  ("Load more", 12 at a time) doesn't need it. Use TanStack Virtual for any
+  new long list rather than adding another virtualizer.
 - **Products, chains and brands indexes**: `/products`
   (`layouts/products-page`, `GET /landing/products/rows`) has department
-  chips and a search. "All" shows every department as a
+  chips and a search. "By category" shows every department as a
   `lists/product-category-row` (name, count, "View all", its most widely
   sold products on a `highlight-product-list` with every chain's price); a
   department chip (or a row's "View all") swaps the rows for its
@@ -320,7 +354,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `cards/brand-directory-card`s two to a row (maker, product and chain
   counts, four products with their lowest price), most products first,
   "Load more", department chips (the cards' products and counts follow the
-  department) and the API's either-script name search. The server renders
+  department) and the API's either-script name search. Its "By category"
+  toggle (default "All") shows `lists/brand-category-rows` instead: a row
+  per department of its top brands (`GET /landing/brands/rows`), no chips,
+  "View all" opens the department in "All"; a search always shows cards. The server renders
   the first data of each. All three are in the sitemap and the header.
 - **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
   hero's logo, the department page's heading and the product page's price

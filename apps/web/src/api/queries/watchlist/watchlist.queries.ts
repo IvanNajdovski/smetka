@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
 
@@ -91,3 +91,14 @@ export const useFollowManyMutation = () => {
     },
   });
 };
+
+// My products by category: a row per department of the followed products,
+// or one department's subcategories (under ['watchlist', 'products'], so an
+// unfollow refreshes them too)
+export const useWatchlistProductRowsQuery = (departmentId: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: ['watchlist', 'products', 'rows', departmentId ?? 'all'],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: () => watchlistService.getWatchlistProductRows(departmentId),
+  });

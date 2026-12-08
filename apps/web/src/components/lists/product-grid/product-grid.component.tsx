@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { ProductCard } from '@/components/cards/product-card/product-card.component';
-import { Skeleton } from '@smetka/ui';
+import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
+import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
 
 import type { IProductGridProps } from './product-grid.types';
 
@@ -27,13 +28,7 @@ export const ProductGrid = ({
   const tc = useTranslations('Common');
 
   if (isLoading) {
-    return (
-      <div aria-busy="true" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-44 rounded-card sm:h-96" />
-        ))}
-      </div>
-    );
+    return <ProductListSkeleton variant={ProductListSkeletonVariantEnum.Grid} />;
   }
   if (isError) return <p className="text-slate">{t('error')}</p>;
   if (!products.length) return <p className="text-slate">{emptyText}</p>;

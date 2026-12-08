@@ -1,25 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useBrandDirectoryInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { useBrandDirectoryInfiniteQuery, useBrandRowsQuery } from '@/api/queries/landing/landing.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
 
-import { Skeleton } from '@smetka/ui';
 import { BrandDirectoryCard } from '@/components/cards/brand-directory-card/brand-directory-card.component';
+import { BrandListSkeleton } from '@/components/indicators/brand-list-skeleton/brand-list-skeleton.component';
+import { BrandListSkeletonVariantEnum } from '@/components/indicators/brand-list-skeleton/brand-list-skeleton.constants';
+import { BrandCategoryRows } from '@/components/lists/brand-category-rows/brand-category-rows.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
+import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
+import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 
 import type { IBrandDirectoryPageProps } from './brand-directory-page.types';
 
 // /brands: every brand with a product on the site as logo tiles, most
 // products first, "Load more" for the next page; department chips keep the
 // brands with products there (their cards then show those); the search finds a brand
-// by any of its names, aliases or translations, in either script (the API)
+// by any of its names, aliases or translations, in either script (the API).
+// The toggle's "By category" shows a row of top brands per department instead
+// (chips hidden, "View all" opens that department in "All"); a search always
+// shows the matches as cards
 export const BrandDirectoryPage = ({ initialPage }: IBrandDirectoryPageProps) => {
   const t = useTranslations('BrandDirectory');
   const tc = useTranslations('Common');
@@ -28,6 +35,16 @@ export const BrandDirectoryPage = ({ initialPage }: IBrandDirectoryPageProps) =>
   const [departmentId, setDepartmentId] = useState<string | undefined>();
   const debounced = useDebounce(search.trim(), SEARCH_DEBOUNCE_MS);
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
+  const [view, setView] = useState(ProductViewModeEnum.All);
+  // the toggle flips at once; the heavy list follows (its placeholder meanwhile)
+  const shownView = useDeferredValue(view);
+  const showRows = shownView === ProductViewModeEnum.Categories && !q;
+  const rowsQuery = useBrandRowsQuery(view === ProductViewModeEnum.Categories);
+  const switchView = (mode: ProductViewModeEnum) => {
+    // a new view starts from the top, without the other one's department
+    setView(mode);
+    setDepartmentId(undefined);
+  };
   const { data, isLoading, isError, isFetching, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useBrandDirectoryInfiniteQuery(q, departmentId, initialPage);
 
@@ -52,15 +69,16 @@ export const BrandDirectoryPage = ({ initialPage }: IBrandDirectoryPageProps) =>
       <p className="mt-1 text-slate">{t('subtitle')}</p>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <SearchInput value={search} onChange={setSearch} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="w-full max-w-md" />
+        <SearchInput value={search} onChange={setSearch} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
         {total !== undefined ? (
           <p aria-live="polite" className="text-sm text-slate">
             {q ? t('found', { count: total }) : t('count', { count: total })}
           </p>
         ) : null}
+        <ViewModeToggle value={view} onChange={switchView} />
       </div>
 
-      {departmentOptions.length ? (
+      {departmentOptions.length && (view === ProductViewModeEnum.All || q) ? (
         <FilterChipRow
           label={t('departmentsLabel')}
           allLabel={t('all')}
@@ -71,11 +89,26 @@ export const BrandDirectoryPage = ({ initialPage }: IBrandDirectoryPageProps) =>
         />
       ) : null}
 
-      {isLoading ? (
-        <div aria-busy="true" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-64 rounded-card" />
-          ))}
+      {view !== shownView && !q ? (
+        <div className="mt-6">
+          <BrandListSkeleton variant={view === ProductViewModeEnum.All ? BrandListSkeletonVariantEnum.Grid : BrandListSkeletonVariantEnum.Rows} />
+        </div>
+      ) : showRows ? (
+        <div className="mt-6">
+          <BrandCategoryRows
+            rows={rowsQuery.data?.rows ?? []}
+            isLoading={rowsQuery.isLoading}
+            isError={rowsQuery.isError}
+            onViewAll={(department) => {
+              setView(ProductViewModeEnum.All);
+              setDepartmentId(department.id);
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        </div>
+      ) : isLoading ? (
+        <div className="mt-6">
+          <BrandListSkeleton variant={BrandListSkeletonVariantEnum.Grid} />
         </div>
       ) : isError && !brands.length ? (
         <p className="mt-6 text-slate">{t('unavailable')}</p>

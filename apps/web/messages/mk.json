@@ -663,7 +663,8 @@
     "all": "Сите",
     "metaTitle": "Брендови и нивните цени · Сметка",
     "metaDescription": "{count} брендови во маркетите во Македонија: најдете бренд и споредете ги цените на неговите производи.",
-    "metaDescriptionGeneric": "Брендовите во маркетите во Македонија: најдете бренд и споредете ги цените на неговите производи."
+    "metaDescriptionGeneric": "Брендовите во маркетите во Македонија: најдете бренд и споредете ги цените на неговите производи.",
+    "viewAll": "Види ги сите"
   },
   "CompanyDirectory": {
     "title": "Компании",
@@ -684,8 +685,10 @@
     "searchPlaceholder": "Пребарајте производи, на пр. млеко или mleko",
     "departmentsLabel": "Филтрирај по оддел",
     "subcategoriesLabel": "Филтрирај по категорија",
+    "rowSubcategoriesLabel": "{name}: филтрирај по категорија",
     "all": "Сите",
     "allInDepartment": "Сè во одделот",
+    "allDepartments": "Сите оддели",
     "productCount": "{count, plural, one {{count} производ} other {{count} производи}}",
     "viewAll": "Види ги сите",
     "gridLabel": "Производи",
@@ -1120,5 +1123,10 @@
     "open": "Прикажи ја сликата од {name}",
     "close": "Затвори",
     "openProduct": "Отвори ја страницата на производот"
+  },
+  "ViewModeToggle": {
+    "label": "Прикажи производи",
+    "byCategory": "По категорија",
+    "all": "Сите"
   }
 }
