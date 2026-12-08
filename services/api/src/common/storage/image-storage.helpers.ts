@@ -161,6 +161,16 @@ const SVG_ALLOWED_ATTRS = {
  *  comment on ALLOWED_IMAGE_MIME_TYPES) precisely because sharp can't
  *  meaningfully "resize" a vector, so this is the only guard between an
  *  uploaded file and what gets served back to every visitor. */
+/** Everything before the <svg> tag: the XML declaration, comments and a
+ *  DOCTYPE. Editors such as Vectornator write a DOCTYPE with an inline DTD
+ *  ("[ <!ATTLIST ...> ]"); the sanitizer drops the tags but keeps its
+ *  closing "]>" as text before <svg>, which makes the file invalid and the
+ *  logo blank. None of it is needed to draw the image. */
+export function withoutProlog(svg: string): string {
+  const start = svg.search(/<svg[\s>/]/);
+  return start > 0 ? svg.slice(start) : svg;
+}
+
 /** An <svg> copied from a web page ("Copy outerHTML") has no xmlns: a
  *  page doesn't need one, but loaded as an image file such an SVG doesn't
  *  render at all. Adds it to the root element (and xmlns:xlink when
@@ -180,7 +190,7 @@ export async function saveSanitizedSvg(
   filenameBase: string,
 ): Promise<IStoredImage> {
   await mkdir(dir, { recursive: true });
-  const sanitized = sanitizeHtml(buffer.toString('utf8'), {
+  const sanitized = sanitizeHtml(withoutProlog(buffer.toString('utf8')), {
     allowedTags: SVG_ALLOWED_TAGS,
     allowedAttributes: SVG_ALLOWED_ATTRS,
     // no protocol-relative/absolute URLs anywhere (only a same-document
