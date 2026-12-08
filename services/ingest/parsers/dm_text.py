@@ -39,6 +39,9 @@ _HEADER_WORDS = {"ТЕКОВНА", "ПРОДАЖНА", "ЕДИНЕЧНА", "ЦЕ
                  "ПРОИЗВОД", "ДОСТАПНОСТ", "100МЛ/100Г/1", "ПАРЧЕ"}
 _NUM = r"(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?|-)"
 _PRICE_RE = re.compile(rf"{_NUM}\s*ден\.?")
+# a whole-denar price: a selling price, never a unit price (those have decimals)
+_WHOLE_PRICE_RE = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})*\s*ден\.|(?<![\d.,])\d+\s*ден\.")
+_UNIT_PRICE_RE = re.compile(r"((?:\d{1,3}(?:,\d{3})+|\d+)[.,]\d{2}\s*ден\.)")
 _GLUED_PRICE_RE = re.compile(rf"(?<=[А-ШЃЅЈЉЊЌЏ])\d+(?:[.,]\d+)?\s*ден\.?$")
 _SKU_RE = re.compile(r"\d{4,7}")
 # the availability column names stores in Latin ("dm City Mall"); a name
@@ -114,9 +117,37 @@ class PageText:
         for sku, name in self.by_sku.items():
             skus_of.setdefault(name, set()).add(sku)
         self.sku_of_name = {name: next(iter(s)) for name, s in skus_of.items() if len(s) == 1}
-        # every price printed on the page: OCR's price is checked against it
+        # every selling price printed on the page: OCR's price is checked
+        # against it. Selling prices are whole denars ("915 ден.", "1,199
+        # ден.", a promo line's "185 ден. 129 ден."); unit prices always
+        # print two decimals ("35.19 ден.", "9.00 ден.") and are left out,
+        # or a misread "9" passed as Ariel's price because "9.00 ден." was a
+        # unit price on its page (2026-12-08).
         self.prices = {v for v in (_price_or_none(m.group()) for line in lines
-                                   for m in re.finditer(rf"{_NUM}\s*ден\.", line)) if v is not None}
+                                   for m in _WHOLE_PRICE_RE.finditer(line)) if v is not None}
+        # each SKU's own price and unit price, by position: the current-price
+        # cells ("915 ден." alone on a line, each followed by its unit price
+        # when the page prints one) run in row order like the SKUs, so when
+        # there are exactly as many as SKUs the i-th is the i-th row's (178
+        # of 215 pages on 2026-12-08). Not always right: on some pages the
+        # cells come out in another order with the count still equal
+        # (Mr. Muscolo 355 read as 79), so parsers/dm_mk.py only takes it
+        # with OCR's agreement or as a tie-break. A SKU given two prices is
+        # left out.
+        cells: list[tuple[float, float | None]] = []
+        for i, line in enumerate(lines):
+            if _WHOLE_PRICE_RE.fullmatch(line):
+                nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                unit = _UNIT_PRICE_RE.match(nxt)
+                cells.append((_price(line), _price(unit.group(1)) if unit else None))
+        self.price_by_sku: dict[str, tuple[float, float | None]] = {}
+        if cells and len(cells) == len(self.skus):
+            clash: set[str] = set()
+            for sku, cell in zip(self.skus, cells):
+                if self.price_by_sku.setdefault(sku, cell)[0] != cell[0]:
+                    clash.add(sku)
+            for sku in clash:
+                del self.price_by_sku[sku]
 
 
 def _price(s: str) -> float:

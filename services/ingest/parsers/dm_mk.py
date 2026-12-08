@@ -62,6 +62,7 @@ one bucket and then split at the first token containing "сите" or
 """
 
 import hashlib
+from collections import Counter
 import io
 import re
 
@@ -530,21 +531,75 @@ def _page_text(label: str, load) -> "dm_text.PageText | None":
     return entry["pages"][page]
 
 
-def parse_with_context(image_bytes: bytes, label: str, load) -> tuple[list[dict], int]:
+# OCR's price may differ from the previous day's by up to this factor when
+# the page text can't confirm it (a real price change); further is a misread
+PLAUSIBLE_CHANGE = 2.5
+
+
+def choose_price(ocr: float, text: tuple[float, float | None] | None, printed: set,
+                 previous: float | None) -> tuple[float | None, str]:
+    """The price to store for one row, and why (counted in the parse log).
+
+    - OCR and the text's own price for the SKU agree: that price.
+    - They disagree: the one matching the product's previous price; else the
+      text's when OCR's isn't a selling price printed on the page at all
+      (Ariel's "9" against 915); else none that day, since either can be
+      the wrong one (the text's cells come out of row order on some pages).
+    - No text price for the SKU: OCR's, if it is printed on the page and,
+      when there is a previous price, within PLAUSIBLE_CHANGE of it.
+    A wrong price is worse than none: a row without one is skipped."""
+    if text is not None:
+        if ocr == text[0]:
+            return ocr, "agree"
+        if previous is not None and previous in (ocr, text[0]):
+            return previous, "previous"
+        if ocr not in printed:
+            return text[0], "text"
+        return None, "disagree"
+    if ocr not in printed:
+        return None, "unprinted"
+    if previous is not None and not previous / PLAUSIBLE_CHANGE <= ocr <= previous * PLAUSIBLE_CHANGE:
+        return None, "implausible"
+    return ocr, "ocr"
+
+
+def parse_with_context(image_bytes: bytes, label: str, load, previous: dict | None = None) -> tuple[list[dict], int]:
     """parse() with the category's archived page text when the day has one
     (`load(label)` gives another file of the same chain-day, or None):
-    exact names and SKUs (dm_text.correct_rows), and no price that isn't
-    printed on the page. OCR misreads ~16% of prices ("16" for a 145 ден.
-    ring, 2026-11-08); of a product's two rows the copy with a printed price
-    is kept, and a row with none is skipped, since a wrong price is worse
-    than none. Days archived before the text files keep plain OCR."""
+    exact names and SKUs (dm_text.correct_rows), and each row's price
+    settled by choose_price() from OCR, the text's own price for the SKU and
+    `previous` ({chain_sku: the last stored price}, from parse.py). OCR
+    misreads ~5% of prices ("9" for a 915 ден. Ariel, 2026-12-08); of a
+    product's two rows the copy with a printed price is kept. Days archived
+    before the text files keep plain OCR."""
     page = _page_text(label, load)
     if page is None:
         return parse(image_bytes)
     rows, unavailable = parse(image_bytes, page.prices)
-    rows = [r for r in rows if r["price"] in page.prices]
     rows, _how = dm_text.correct_rows(rows, page)
-    return rows, unavailable
+    previous = previous or {}
+    kept = []
+    for row in rows:
+        sku = row.get("chain_sku")
+        text = page.price_by_sku.get(sku) if sku else None
+        price, why = choose_price(row["price"], text, page.prices, previous.get(sku) if sku else None)
+        _PRICE_CHOICES[why] += 1
+        if price is None:
+            continue
+        if price != row["price"]:
+            if row.get("regular_price") == row["price"]:
+                row["regular_price"] = price
+            row["price"] = price
+        if text is not None and price == text[0] and text[1] is not None:
+            row["unit_price"] = text[1]  # OCR misreads it with the price (3519 for 35.19)
+        kept.append(row)
+    return kept, unavailable
+
+
+# how each row's price was settled, for the parse log (parse.py prints it)
+_PRICE_CHOICES: Counter = Counter()
+parse_with_context.wants_previous = True
+parse_with_context.choices = _PRICE_CHOICES
 
 
 parse.with_context = parse_with_context

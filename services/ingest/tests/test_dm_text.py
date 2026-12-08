@@ -31,7 +31,8 @@ def test_skus_and_names_line_up():
         "162962": "АВАНТИ ШНОЛИ 2 ПАРЧИЊА",
         "148017": "ДЕНКМИТ АВТОМАТСКИ ОСВЕЖУВАЧ НА ПРОСТОРИИ ВАНИЛА И ОРХИДЕЈА 250МЛ",
     }
-    assert {1112.5, 72.5, 185.0, 129.0} <= page.prices
+    # selling prices only: whole denars, a promo line's too; never a unit price
+    assert page.prices == {145.0, 185.0, 129.0}
 
 
 def test_line_kinds():
@@ -98,3 +99,44 @@ def test_parse_with_context_skips_unprinted_prices(monkeypatch):
     # a day archived before the text files keeps plain OCR
     out, _ = dm_mk.parse_with_context(b"", "store=national&category=k&page=3", lambda label: None)
     assert len(out) == 2
+
+
+# a household page as dm printed it on 2026-12-08: SKUs, names, then each
+# row's current price followed by its unit price
+ARIEL = "\n".join([
+    "ОПИС", "ДОМАЌИНСТВО", "ДОМАЌИНСТВО", "ДОМАЌИНСТВО",
+    "ШИФРА", "159847", "163163", "163164",
+    "НАЗИВ НА ПРОИЗВОД",
+    "АРИЕЛ КАПСУЛИ МАУНТАИН СПРИНК 15 ПАРЧИЊА", "АРИЕЛ ПРАШОК КОЛОР 2.6КГ", "АРИЕЛ ПРАШОК СПРИНГ 2.6КГ",
+    "ТЕКОВНА", "ПРОДАЖНА ЕДИНЕЧНА ЦЕНА", "ЦЕНА", "100МЛ/100Г/1 ПАРЧЕ",
+    "479 ден.", "31.93 ден. во сите dm дрогерии",
+    "915 ден.", "35.19 ден. во сите dm дрогерии",
+    "915 ден.", "35.19 ден. во сите dm дрогерии",
+    # another row's unit price that happens to read like OCR's misread "9"
+    "9.00 ден. во сите dm дрогерии",
+])
+
+
+def test_price_by_sku_lines_up_by_position():
+    page = dm_text.PageText(ARIEL)
+    assert page.price_by_sku == {"159847": (479.0, 31.93), "163163": (915.0, 35.19), "163164": (915.0, 35.19)}
+    assert 9.0 not in page.prices
+
+
+def test_no_price_by_sku_when_the_counts_differ():
+    # HAIR has 5 SKU lines and 3 current-price cells
+    assert dm_text.PageText(HAIR).price_by_sku == {}
+
+
+def test_parse_with_context_takes_the_text_price_over_a_misread(monkeypatch):
+    from parsers import dm_mk
+    rows = [{"raw_string": "АРИЕЛ ПРАШОК КОЛОР 2 6кГ", "chain_sku": "163163", "price": 9.0,
+             "regular_price": 9.0, "unit_price": 3519.0},
+            {"raw_string": "АРИЕЛ ПРАШОК СПРИНГ 2.6КГ", "chain_sku": "163164", "price": 915.0,
+             "regular_price": 915.0, "unit_price": 35.19}]
+    monkeypatch.setattr(dm_mk, "parse", lambda blob, printed=None: ([dict(r) for r in rows], 0))
+    part = json.dumps([{"pages": [{"number": 2, "text": ARIEL}]}]).encode()
+    load = lambda label: part if label == "text&category=d&part=1" else None
+    out, _ = dm_mk.parse_with_context(b"", "store=national&category=d&page=2", load, {})
+    assert [(r["chain_sku"], r["price"], r["regular_price"], r["unit_price"]) for r in out] == [
+        ("163163", 915.0, 915.0, 35.19), ("163164", 915.0, 915.0, 35.19)]

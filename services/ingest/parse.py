@@ -113,7 +113,36 @@ def fix_zero_price(row: dict) -> dict | None:
     return None
 
 
-def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | None, dict, set[str], set[str], int]:
+PREVIOUS_PRICE_DAYS = 60
+
+
+def previous_prices(conn, chain_id: str, day: date) -> dict[str, float]:
+    """{chain_sku: price} of each listing's price on its last day seen before
+    `day` (within PREVIOUS_PRICE_DAYS), for a parser that weighs a doubtful
+    reading against it (dm). A SKU whose listings showed different prices
+    on that day is left out: dm OCR once made two listings of one SKU, and
+    either price could be the misread one (Mr. Proper at 67 and 165,
+    2026-11-22..12-02). A re-parse of `day` ignores the day's own rows."""
+    rows = conn.execute(
+        """with spans as (
+             select rp.chain_sku, p.price, least(ps.last_seen, %(before)s) as seen
+             from raw_products rp join prices p on p.raw_product_id = rp.id
+             join price_stores ps on ps.price_id = p.id
+             where rp.chain_id = %(chain)s and rp.chain_sku is not null
+               and ps.first_seen < %(day)s and ps.last_seen >= %(since)s),
+           latest as (
+             select chain_sku, max(seen) as seen from spans group by chain_sku)
+           select s.chain_sku, min(s.price)
+           from spans s join latest l on l.chain_sku = s.chain_sku and l.seen = s.seen
+           group by s.chain_sku
+           having count(distinct s.price) = 1""",
+        {"chain": chain_id, "day": day, "before": day - timedelta(days=1),
+         "since": day - timedelta(days=PREVIOUS_PRICE_DAYS)}).fetchall()
+    return {sku: float(price) for sku, price in rows}
+
+
+def read_chain_day(conn, chain_slug: str, entry: dict, parser,
+                   day: date | None = None) -> tuple[str | None, dict, set[str], set[str], int]:
     """Parses one chain's files of a manifest day, without writing:
     (chain_id, {(store_id, raw_string): row}, store ids read, unknown
     external ids, unavailable-item count). check_price_store.py reuses it to
@@ -133,6 +162,8 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | No
     # parser that asks for it (`parser.with_context`)
     extras = {f["label"]: f["sha256"] for f in entry["files"] if not _STORE_LABEL_RE.match(f["label"])}
     with_context = getattr(parser, "with_context", None)
+    previous = (previous_prices(conn, chain_id, day)
+                if day and chain_id and getattr(with_context, "wants_previous", False) else None)
 
     def load_extra(label: str) -> bytes | None:
         return load_blob(extras[label]) if label in extras else None
@@ -149,7 +180,10 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser) -> tuple[str | No
 
         blob = load_blob(f["sha256"])
         parsed_stores.add(store_id)
-        rows, unavailable = with_context(blob, f["label"], load_extra) if with_context else parser(blob)
+        if previous is not None:
+            rows, unavailable = with_context(blob, f["label"], load_extra, previous)
+        else:
+            rows, unavailable = with_context(blob, f["label"], load_extra) if with_context else parser(blob)
         total_unavailable += unavailable
         for row in rows:
             row = fix_zero_price(row)
@@ -184,7 +218,7 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> list[str]:
 
         run_log.chain_parse(chain_slug, "running")
         try:
-            chain_id, batch, parsed_stores, skipped_stores, total_unavailable = read_chain_day(conn, chain_slug, entry, parser)
+            chain_id, batch, parsed_stores, skipped_stores, total_unavailable = read_chain_day(conn, chain_slug, entry, parser, day)
             counts = write_chain_day(conn, chain_id, day, list(batch.values()), parsed_stores) if parsed_stores else {}
         except Exception as e:  # noqa: BLE001 — one chain failing must not stop the others
             conn.rollback()
@@ -215,6 +249,11 @@ def parse_day(conn, day: date, chains: set[str] | None = None) -> list[str]:
             f"{counts.get('new_prices', 0)} new prices, {counts.get('extended', 0)} spans extended, "
             f"{counts.get('inserted', 0)} started ({total_unavailable} marked unavailable)"
         )
+        choices = getattr(getattr(parser, "with_context", None), "choices", None)
+        if choices:
+            # how each row's price was settled (dm: OCR vs its page text)
+            print(f"{day} {chain_slug}: prices {dict(sorted(choices.items()))}")
+            choices.clear()
         run_log.chain_parse(chain_slug, "ok", day=day, rows=len(batch), stores=len(parsed_stores),
                             new_prices=counts.get("new_prices", 0))
     return failed
