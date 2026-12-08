@@ -1,5 +1,6 @@
 """Turn product_label_data (label text from GS1 katalog.mk and later other
-sources) into gold_product_dietary facts, matched by barcode.
+sources) into gold_product_dietary facts, matched by barcode or, for a
+source with no barcode, by the gold product the row names.
 
 Only positive readings are taken from free text: an ingredient list that
 names milk means "contains milk"; one that doesn't name it proves nothing
@@ -210,8 +211,11 @@ def main() -> None:
             'contains_oil', 'contains_alcohol', 'is_vegan', 'is_vegetarian', 'allergens', 'additives',
             'nova_group', 'nutri_score')
     with db.connect() as conn, conn.cursor() as cur:
-        cur.execute("""select b.gold_product_id::text, d.id::text, d.source, d.ingredients_text, d.allergens_text, d.fields
-                       from product_label_data d join gold_product_barcodes b on b.barcode = d.barcode
+        # by barcode, or by gold product for sources with no barcode (0098)
+        cur.execute("""select g.gold_product_id::text, d.id::text, d.source, d.ingredients_text, d.allergens_text, d.fields
+                       from product_label_data d
+                       join lateral (select b.gold_product_id from gold_product_barcodes b where b.barcode = d.barcode
+                                     union select d.gold_product_id where d.gold_product_id is not null) g on true
                        where d.found order by d.fetched_at""")
         labels = cur.fetchall()
         cur.execute("""select b.gold_product_id::text, p.allergens, p.ingredients_text, p.nova_group, p.nutriscore_grade

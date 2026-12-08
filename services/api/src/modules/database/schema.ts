@@ -880,14 +880,18 @@ export const brandImageSuggestions = pgTable(
 );
 
 // label data as a source published it, one row per (barcode, source):
-// gs1_mk (gs1katalog.mk), off, shop, photo. found=false records a barcode the
-// source doesn't have, so it isn't fetched again. Never edited by hand; the
-// derived facts live on gold_product_dietary.
+// gs1_mk (gs1katalog.mk), paket, manufacturer, off, shop, photo. found=false
+// records a barcode the source doesn't have, so it isn't fetched again. A
+// source that publishes no barcode (a maker's own site) names the gold
+// product instead (0098): barcode, gold product or both, one row per
+// (gold product, source). Never edited by hand; the derived facts live on
+// gold_product_dietary.
 export const productLabelData = pgTable(
   'product_label_data',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    barcode: varchar('barcode', { length: 14 }).notNull(),
+    barcode: varchar('barcode', { length: 14 }),
+    goldProductId: uuid('gold_product_id').references(() => goldProducts.id, { onDelete: 'cascade' }),
     source: varchar('source', { length: 30 }).notNull(),
     sourceUrl: varchar('source_url', { length: 1024 }),
     found: boolean('found').notNull(),
@@ -904,6 +908,10 @@ export const productLabelData = pgTable(
   (table) => [
     unique('product_label_data_barcode_source_unique').on(table.barcode, table.source),
     index('product_label_data_barcode_idx').on(table.barcode),
+    uniqueIndex('product_label_data_gold_source_unique')
+      .on(table.goldProductId, table.source)
+      .where(sql`${table.goldProductId} is not null`),
+    check('product_label_data_barcode_or_gold_check', sql`${table.barcode} is not null or ${table.goldProductId} is not null`),
   ],
 );
 

@@ -105,6 +105,11 @@ export async function mergeGold(db: TSqlRunner, keeperId: string, memberIds: str
       delete from gold_product_barcodes f where f.gold_product_id = ${memberId}
       and exists (select 1 from gold_product_barcodes k where k.gold_product_id = ${keeperId} and k.barcode = f.barcode)`);
     await db.execute(sql`update gold_product_barcodes set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
+    // label data named by product (0098), unless the keeper has that source's
+    await db.execute(sql`
+      delete from product_label_data f where f.gold_product_id = ${memberId}
+      and exists (select 1 from product_label_data k where k.gold_product_id = ${keeperId} and k.source = f.source)`);
+    await db.execute(sql`update product_label_data set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
     await db.execute(sql`
       delete from gold_product_images f where f.gold_product_id = ${memberId}
       and exists (select 1 from gold_product_images k where k.gold_product_id = ${keeperId} and k.url = f.url)`);

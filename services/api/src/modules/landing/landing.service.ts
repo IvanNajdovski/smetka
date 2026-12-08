@@ -2053,27 +2053,34 @@ export class LandingService implements OnApplicationBootstrap {
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
       this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`),
-      // the first barcode with data: the label (GS1 MK) before Open Food Facts
+      // the first source with data: the maker's own site, then the label
+      // (GS1 MK, then other label sources), then Open Food Facts. Label rows
+      // match by barcode, or name the product when the source has no barcode
       this.db.execute<{
         source: 'label' | 'off';
         ingredients: string | null;
         lang: string | null;
         nutrition: Record<string, unknown> | null;
       }>(sql`
-        select 'label' as source, l.ingredients_text as ingredients, l.ingredients_lang as lang, l.nutrition
-        from gold_product_barcodes b join product_label_data l on l.barcode = b.barcode and l.found
-        where b.gold_product_id = ${id}::uuid
-        union all
-        select 'off', pd.ingredients_text, null,
-               case when pd.energy_kcal is not null then json_build_object(
-                 'energy_kcal', pd.energy_kcal, 'fat', pd.fat, 'saturated_fat', pd.saturated_fat,
-                 'carbs', pd.carbohydrates, 'sugars', pd.sugars, 'fibre', pd.fiber,
-                 'protein', pd.proteins, 'salt', pd.salt)::jsonb end
-        from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
-        where b.gold_product_id = ${id}::uuid`),
+        select source, ingredients, lang, nutrition from (
+          select 'label' as source, l.ingredients_text as ingredients, l.ingredients_lang as lang, l.nutrition,
+                 case l.source when 'manufacturer' then 0 when 'gs1_mk' then 1 else 2 end as rank
+          from product_label_data l
+          where l.found and (l.gold_product_id = ${id}::uuid
+            or l.barcode in (select b.barcode from gold_product_barcodes b where b.gold_product_id = ${id}::uuid))
+          union all
+          select 'off', pd.ingredients_text, null,
+                 case when pd.energy_kcal is not null then json_build_object(
+                   'energy_kcal', pd.energy_kcal, 'fat', pd.fat, 'saturated_fat', pd.saturated_fat,
+                   'carbs', pd.carbohydrates, 'sugars', pd.sugars, 'fibre', pd.fiber,
+                   'protein', pd.proteins, 'salt', pd.salt)::jsonb end, 3
+          from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
+          where b.gold_product_id = ${id}::uuid
+        ) r order by rank`),
     ]);
     const item = priced.items[0];
-    const withIngredients = labelRows.find((r) => r.ingredients);
+    // a Macedonian list before one in another language (vincinni.com's is English)
+    const withIngredients = labelRows.find((r) => r.ingredients && r.lang === 'mk') ?? labelRows.find((r) => r.ingredients);
     const withNutrition = labelRows.find((r) => r.nutrition && Object.values(r.nutrition).some((v) => v !== null));
     const num = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v));
     const nut = withNutrition?.nutrition;
