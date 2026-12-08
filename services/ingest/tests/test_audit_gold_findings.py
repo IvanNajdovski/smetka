@@ -180,3 +180,28 @@ def test_second_run_on_the_same_day_closes_what_it_no_longer_finds(conn):
     a.write(conn, day, [f], {g: [{"id": "s1"}, {"id": "s2"}]})
     assert a.write(conn, day, [], {g: [{"id": "s1"}, {"id": "s2"}, {"id": "s3"}]})["fixed"] == 1
     assert conn.execute("select status from gold_audit_findings").fetchone()[0] == "fixed"
+
+
+def _split(dups=0, naming=(3, 2)):
+    pairs = [{"score": 90.0, "a_gold": f"g{i}a", "a": f"A {i}", "b_gold": f"g{i}b", "b": f"B {i}"} for i in range(dups)]
+    return {"a": {"id": "brand-b", "name": "Рошен", "naming_b": naming[0], "examples": ["РОШЕН ЛОВИТА 150Г"]},
+            "b": {"id": "brand-a", "name": "Ловита", "naming_a": naming[1], "examples": ["ЛОВИТА РОШЕН 127Г"]},
+            "gold_pairs": pairs}
+
+
+def test_line_split_with_a_duplicate_pair_reaches_the_queue_and_carries_it():
+    [f] = a.line_split_findings([_split(dups=2)])
+    assert f["kind"] == "line_split" and f["score"] >= a.LINE_SPLIT_DUP_SCORE
+    assert (f["gid"], f["other"]) == ("g0a", "g0b")  # the top pair, lower id first
+    assert f["evidence"]["duplicates"] == 2
+
+
+def test_line_split_without_duplicates_stays_under_the_queue_floor():
+    [f] = a.line_split_findings([_split(dups=0, naming=(400, 300))])
+    assert f["score"] < a.LINE_SPLIT_DUP_SCORE and f["gid"] is None and f["other"] is None
+
+
+def test_line_split_fingerprint_ignores_more_mentions_but_not_a_new_duplicate():
+    base = a.line_split_findings([_split(dups=1)])[0]["fingerprint"]
+    assert a.line_split_findings([_split(dups=1, naming=(9, 9))])[0]["fingerprint"] == base
+    assert a.line_split_findings([_split(dups=2)])[0]["fingerprint"] != base

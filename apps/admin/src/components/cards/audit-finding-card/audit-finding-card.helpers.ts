@@ -17,7 +17,35 @@ interface IConflict {
   b?: { raw: string; chain: string };
 }
 
+interface ISplitBrand {
+  id?: string;
+  name?: string;
+  naming_a?: number;
+  naming_b?: number;
+  examples?: string[];
+}
+interface IGoldPair {
+  a?: string;
+  b?: string;
+}
+
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+
+const lineSplitLines = (e: TEvidence): string[] => {
+  const a = (e.a as ISplitBrand) ?? {};
+  const b = (e.b as ISplitBrand) ?? {};
+  const pairs = (e.gold_pairs as IGoldPair[]) ?? [];
+  const dups = Number(e.duplicates ?? pairs.length);
+  return [
+    `${a.naming_b ?? 0} listings under ${a.name} name ${b.name}; ${b.naming_a ?? 0} under ${b.name} name ${a.name}`,
+    `under ${a.name}: ${list(a.examples).slice(0, 3).join(' | ')}`,
+    `under ${b.name}: ${list(b.examples).slice(0, 3).join(' | ')}`,
+    dups
+      ? `${dups} likely duplicate product pair${dups > 1 ? 's' : ''}; the first is below. Move the line's listings to one brand (brand-fix-pass) so new ones stop splitting`
+      : 'no duplicate products between them: only the brand page a product shows on differs',
+    ...pairs.slice(1).map((p) => `also: ${p.a} ↔ ${p.b}`),
+  ];
+};
 const ratio = (v: unknown): string => (typeof v === 'number' ? `${v.toFixed(1)}×` : '');
 
 const conflictLine = (c: IConflict): string => {
@@ -51,6 +79,8 @@ export const evidenceLines = (f: IGoldAuditFinding): string[] => {
       return [`both named “${String(e.name ?? '')}” (${list(e.sizes).join(' / ')})`, `shared chains: ${list(e.shared_chains).join(', ') || 'none'}`];
     case 'near_duplicate':
       return [`names ${Math.round(Number(e.token_set ?? 0))}% alike (word order ${Math.round(Number(e.token_sort ?? 0))}%)`];
+    case 'line_split':
+      return lineSplitLines(e);
     default:
       return [JSON.stringify(e)];
   }

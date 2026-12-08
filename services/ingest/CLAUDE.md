@@ -983,8 +983,12 @@ the pairs (95 after the 2026-12-08 clean-up, nearly all with no duplicate
 gold between them: only the brand page a product shows on differs). Fix
 with the brand-fix-pass skill: move the line's rows, add a
 `brand_rules.py` rule, merge the pairs that are one
-product (`rejected_pair()` still applies). Pairs a person found fine go in
-`data/line_split_ok.txt` ("A | B").
+product (`rejected_pair()` still applies). The nightly audit also writes
+each pair as a `line_split` finding (To review -> Audit): products = its
+likeliest duplicate pair (Merge settles it), score >= 4 only with one, so
+pairs with no duplicate sit below the default filter. "Looks right" there
+sticks until a new duplicate pair appears. Pairs listed in
+`data/line_split_ok.txt` ("A | B") are skipped everywhere.
 
 **Audit findings** (`audit_gold_findings.py`, nightly in `run_gold_daily.sh`
 after `chain_stats.py`; dry run by default, `--apply` writes): possible
