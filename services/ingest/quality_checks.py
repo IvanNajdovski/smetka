@@ -37,6 +37,7 @@ from brand_rules import brand_name_key, is_alias_spelling, is_blocked_brand_name
 from build_gold_products import _same_listing
 from categorize import out_of_scope_main_ids
 from find_cross_department import cross_department_pairs
+from find_line_splits import line_splits
 from normalize import parse_size
 from rebuild_silver_names import stale_ids
 
@@ -421,6 +422,18 @@ def b15_shared_website(conn):
 
 
 # --- silver ----------------------------------------------------------------
+
+@check("b16_line_split_brands", "brands",
+       "two brands whose listings name each other (a line split between maker and line, count = brand pairs)",
+       needs=("brands",))
+def b16_line_split_brands(conn):
+    # find_gold_duplicates and the audit compare one brand at a time, so a
+    # product split this way is never merged (Lovita/Roshen, 2026-12-08);
+    # biggest duplicate lists first. Full list: find_line_splits.py --write
+    return _result([{"a": r["a"]["name"], "b": r["b"]["name"], "a_naming_b": r["a"]["naming_b"],
+                     "b_naming_a": r["b"]["naming_a"], "gold_pairs": len(r["gold_pairs"]),
+                     "example": f"{r['a']['examples'][0]}  ||  {r['b']['examples'][0]}"} for r in line_splits(conn)])
+
 
 @check("s16_brand_status_mismatch", "silver", "brand_status disagrees with brand_id")
 def s16_brand_status_mismatch(conn):

@@ -12,6 +12,9 @@ logo; a product line is its own brand with `manufacturer_id` set.
 1. **Look first**: list the brand's rows (raw_string, chain) before changing
    anything. A whole brand looking "inconsistent" usually means a diverse
    maker; a minority of odd rows is the real problem.
+   For a maker and its line split across two brands (Рошен / Ловита), start
+   from `uv run python find_line_splits.py`: the rows each way and the
+   gold pairs to merge after the move.
 2. **Write ops** to a JSON file and run
    `PYTHONPATH=. uv run python brand_fix_ops.py ops.json`:
    `["move", FROM, REGEX, TO]`, `["merge", FROM, INTO]` (add `"ok-url"` only
