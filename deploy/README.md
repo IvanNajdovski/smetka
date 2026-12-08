@@ -109,7 +109,7 @@ To update `cloudflared`, change its image version in `synology/tunnel/docker-com
 Merge to `master`. The workflow builds both images in a few minutes and the `deploy` job restarts the containers right after. A change to `synology/docker-compose.yml` is applied the same way; don't edit the copy on the NAS.
 
 - The worker is restarted only when no ingest or gold run is in progress; otherwise that deploy leaves it on the old image, and the next deploy (or **Run workflow**) picks it up.
-- A new migration (`services/api/drizzle/NNNN_*.sql`) is applied by hand to the NAS database (`psql -v ON_ERROR_STOP=1 -f ...` from the PC) before the merge that needs it.
+- A new migration (`services/api/drizzle/NNNN_*.sql`) is applied to the NAS database before the merge that needs it: Actions → **migrate** → Run workflow, with the file name and the PR's branch (`.github/workflows/migrate.yml`, runs psql in `smetka-postgres` on the NAS runner), or by hand with `psql -v ON_ERROR_STOP=1 -f ...` from the PC.
 - `NEXT_PUBLIC_*` values are baked into the web image at build: change the variable, then run the workflow.
 - The sitemap built into the image is empty (no API during the build); it fills on the first revalidation, within an hour of a deploy.
 
