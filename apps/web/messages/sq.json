@@ -703,6 +703,7 @@
     "breadcrumbHome": "Kreu"
   },
   "Availability": {
+    "label": "Disponueshmëria",
     "allStores": "Në dispozicion në të gjitha {of} dyqanet",
     "someStores": "Në dispozicion në {stores} nga {of} dyqane",
     "otherTown": "Tjetër",

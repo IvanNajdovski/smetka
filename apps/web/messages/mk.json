@@ -703,6 +703,7 @@
     "breadcrumbHome": "Почетна"
   },
   "Availability": {
+    "label": "Достапност",
     "allStores": "Достапно во сите {of} продавници",
     "someStores": "Достапно во {stores} од {of} продавници",
     "otherTown": "Друго",
