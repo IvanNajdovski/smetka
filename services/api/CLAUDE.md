@@ -79,6 +79,18 @@ rather than the `dotenv` package (it prints an ad banner aimed at AI agents).
 - **Trigram indexes**: GIN (`gin_trgm_ops`) serves `%`/`ILIKE` filtering;
   only GiST (`gist_trgm_ops`) serves `<->` KNN ordering. Check new search
   queries with `EXPLAIN ANALYZE`.
+- **The site's product search** (`landing.service.ts` `searchFilter`) compares
+  in one simplified spelling, `search_skeleton()` in SQL (migration 0097)
+  and `searchSkeleton()` in TS, which must stay identical (the spec pins one
+  string): Cyrillic, Latin with or without č/š/ž/ç/ë and ch/sh/zh meet.
+  Every word must match, any order, in the gold's mk/en name, a
+  `gold_product_translations` name (Albanian, Serbian) or the Albanian name
+  of its own category (never a department: "qumësht" would bring all of
+  dairy). Words of 6+ letters also match a near spelling (pg_trgm `<<%`,
+  threshold 0.5), shorter ones only as typed ("milka" would otherwise find
+  every "milk"). Each word is one `id in (… union …)` list so every part
+  uses its index; an `or exists` per row took ~1 s. The gold expression is
+  the index's, so change both together.
 - Workspace packages are consumed as built output: after changing
   `packages/*`, rebuild them, or `apps/web` keeps running the old client
   without any error.

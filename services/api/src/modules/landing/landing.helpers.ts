@@ -1,6 +1,6 @@
 import { LandingHighlightKindEnum, ProduceGradeEnum } from '@smetka/shared-types';
 
-import { searchVariants } from '../../common/search/mk-translit.helpers.js';
+import { searchSkeleton, searchWords } from '../../common/search/search-skeleton.helpers.js';
 import type {
   IChainStore,
   ILandingBrandRef,
@@ -471,12 +471,12 @@ export const storeCities = (stores: IChainStore[]): { city: string; count: numbe
     .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city, 'mk'));
 };
 
-/** the in-memory form of the compare list's SQL search: every word of `q`
- *  (up to 8) is in the Macedonian or English name, in either script */
+/** the in-memory form of the compare list's SQL search (deals): every word
+ *  of `q` (up to 8) in the names, any order, in the search spelling; no near
+ *  spellings here */
 export const matchesSearch = (q: string, names: (string | undefined)[]): boolean => {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
-  const haystack = names.filter(Boolean).map((n) => n!.toLowerCase());
-  return words.every((word) => searchVariants(word).some((v) => haystack.some((n) => n.includes(v))));
+  const haystack = searchSkeleton(names.filter(Boolean).join(' '));
+  return searchWords(q).every((word) => haystack.includes(word));
 };
 
 /** the hero's order per request: paid places 1-3 first in place order, then

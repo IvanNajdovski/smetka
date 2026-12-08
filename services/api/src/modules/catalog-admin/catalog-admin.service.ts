@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 
 import type {
   CompanyKindEnum,
@@ -32,7 +32,7 @@ import type { IAdminPage, IPage } from '@smetka/shared-types';
 import type { TAdminListQuery } from '@smetka/validation';
 import { mergeGold, recomputeGoldAttributes, splitListing } from '../../common/gold-links/gold-links.helpers.js';
 import { pageTotal } from '../../common/utils/page.utils.js';
-import { filterCountColumns, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
+import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import { BrandMatchStatusEnum, ProductAliasSourceEnum, GoldStatusEnum, SaleTypeEnum, SetKindEnum } from '@smetka/shared-types';
 import type {
   TAddBrandDistributorInput,
@@ -46,7 +46,6 @@ import type {
 } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { isUniqueViolation } from '../../common/utils/postgres-error.utils.js';
-import { searchVariants } from '../../common/search/mk-translit.helpers.js';
 import {
   brandAliases,
   brandAliasesStaging,
@@ -250,15 +249,9 @@ export class CatalogAdminService {
       const categoryIds = await this.categoryAndSubcategoryIds(categoryId);
       conditions.push(inArray(goldProducts.categoryId, categoryIds));
     }
-    if (search) {
-      // same cross-script matching listProducts's own search already
-      // uses — see mk-translit.helpers.ts.
-      const searchConditions = searchVariants(search).flatMap((variant) => {
-        const term = `%${variant}%`;
-        return [sql`${goldProducts.canonicalName} ilike ${term}`, sql`${goldProducts.canonicalNameEn} ilike ${term}`];
-      });
-      conditions.push(or(...searchConditions)!);
-    }
+    // every word, in any order, in either script (mk-translit.helpers.ts)
+    const match = nameSearch(search, [(p) => sql`${goldProducts.canonicalName} ilike ${p}`, (p) => sql`${goldProducts.canonicalNameEn} ilike ${p}`]);
+    if (match) conditions.push(match);
 
     const where = conditions.length > 0 ? and(...conditions) : undefined;
     const filteringChains = minChains != null || maxChains != null;
@@ -916,8 +909,9 @@ export class CatalogAdminService {
       conditions.push(sql`sp.chain_id = ${chainId}`);
     }
     if (search) {
-      const variantConditions = searchVariants(search).map((variant) => sql`sp.raw_string ilike ${`%${variant}%`}`);
-      conditions.push(sql`(${sql.join(variantConditions, sql` or `)})`);
+      // every word, in any order
+      const match = nameSearch(search, [(p) => sql`sp.raw_string ilike ${p}`]);
+      if (match) conditions.push(match);
     }
 
     const rows = await this.db.execute<{ chain_id: string; chain_slug: string; raw_string: string }>(sql`
@@ -1053,7 +1047,8 @@ export class CatalogAdminService {
   ) {
     const { search, checkRelatedProducts, missingWebsite, missingLogo, missingImage, logoPending } = params;
     const conditions = [];
-    if (search) conditions.push(ilike(brands.canonicalName, `%${search}%`));
+    const match = nameSearch(search, [(p) => sql`${brands.canonicalName} ilike ${p}`]);
+    if (match) conditions.push(match);
     if (checkRelatedProducts) conditions.push(eq(brands.checkRelatedProducts, true));
     if (missingWebsite) conditions.push(isNull(brands.websiteUrl));
     if (missingLogo) conditions.push(isNull(brands.logoUrl));
@@ -1457,7 +1452,7 @@ export class CatalogAdminService {
     const rows = await this.db
       .select({ row: manufacturers, brandCount: brandCountSql })
       .from(manufacturers)
-      .where(search ? or(ilike(manufacturers.name, `%${search}%`), ilike(manufacturers.nameEn, `%${search}%`)) : undefined)
+      .where(nameSearch(search, [(p) => sql`${manufacturers.name} ilike ${p}`, (p) => sql`${manufacturers.nameEn} ilike ${p}`]))
       .orderBy(desc(brandCountSql), asc(manufacturers.name))
       .limit(limit)
       .offset(offset);
@@ -1556,9 +1551,8 @@ export class CatalogAdminService {
     ];
     if (categoryId) conditions.push(eq(silverProducts.categoryId, categoryId));
     if (chainId) conditions.push(eq(silverProducts.chainId, chainId));
-    if (search) {
-      conditions.push(or(ilike(silverProducts.rawString, `%${search}%`), ilike(silverProducts.brandRaw, `%${search}%`))!);
-    }
+    const match = nameSearch(search, [(p) => sql`${silverProducts.rawString} ilike ${p}`, (p) => sql`${silverProducts.brandRaw} ilike ${p}`]);
+    if (match) conditions.push(match);
 
     const orderBy =
       kind === 'brand'
