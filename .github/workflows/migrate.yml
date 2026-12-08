@@ -1,0 +1,49 @@
+# Applies one migration (services/api/drizzle/NNNN_*.sql) to smetka.mk's
+# database on the NAS, by hand: Actions → migrate → Run workflow, with the
+# file name. Runs psql inside the smetka-postgres container through the NAS's
+# own runner, so the database is never opened to the network. Apply a
+# migration before merging the PR that needs it (deploy never migrates);
+# the migrations are written to be safe to run twice (IF NOT EXISTS, OR
+# REPLACE), but check before re-running an older one.
+name: migrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: Migration file name in services/api/drizzle, e.g. 0097_search_skeleton.sql
+        required: true
+        type: string
+      ref:
+        description: Branch the file is on (a PR's branch before its merge)
+        required: true
+        default: master
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: [self-hosted, nas]
+    # one at a time, and never alongside a deploy's restart
+    concurrency: deploy-nas
+    environment: nas
+    steps:
+      - name: Check the inputs
+        env:
+          FILE: ${{ inputs.file }}
+          REF: ${{ inputs.ref }}
+        run: |
+          echo "$FILE" | grep -Eq '^[0-9]{4}_[a-z0-9_]+\.sql$' || { echo "not a migration file name: $FILE"; exit 1; }
+          echo "$REF" | grep -Eq '^[A-Za-z0-9._/-]+$' || { echo "not a branch name: $REF"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: services/api/drizzle
+      - name: Apply it
+        env:
+          FILE: ${{ inputs.file }}
+        run: |
+          test -f "services/api/drizzle/$FILE" || { echo "no such file on that branch: $FILE"; exit 1; }
+          docker exec -i smetka-postgres psql -U smetka -d smetka -v ON_ERROR_STOP=1 -e < "services/api/drizzle/$FILE"
