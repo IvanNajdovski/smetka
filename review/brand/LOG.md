@@ -151,3 +151,21 @@ Products: 465 → 277 golds (426 → 252 released). Ops: `ops/004_hipp.json`
 - Not merged although names look alike: Combiotik 1 vs 2, Pure vs
   Organik, codes 42534 (three different products under it), 84000
   (smoothie vs porridge), 90026 (sensitive vs blue wipes), 8043.
+
+## 005 Pampers (Procter & Gamble), 16 chains
+
+Page: site, logo (SVG) and EN/MK/SQ text OK; left as is.
+
+Products: 183 → 95 golds (170 → 92 released). Ops: `ops/005_pampers.json`.
+- Nappies are one product per line (Active Baby, Premium Care, Pants,
+  Splashers, Harmony) + size number + count. Chains write the line in many
+  ways: АБ/Актив/ГП/Giant Pack/Џамбо/JPM, ВП/VP/Value Pack = Premium Care,
+  МБ/Mega Box, ГПП = Pants. Merged on line + size + count.
+- Zegin "PAM.N/COUNT" rows: the count decides. Split out of wrong golds:
+  Pants 3/62 JP, Premium Pants 5/34 VP, Pants 7/74 Mega Box.
+- Moves: Zegin Pants 4/66 into Pants GP 4 66, dm "ГАЌИ БР.7 38" and Vero
+  "ПЕНТС ЏП 7 38" into Pants 7 38, Spar "4 GPP 90" out of Mega Box 132.
+- Wipes merged on line (Fresh Clean, Sensitive, Aqua/Harmonie, Water 99%)
+  + sheets x packs; "2+1" packs are 3 packs.
+- Left: Zegin's 5 "GRATIS PAMPERS PREMIUM VP" rows (no gold, gifts);
+  Vero's pet-diaper rows noted on the brand.
