@@ -4,7 +4,7 @@
     PYTHONPATH=. uv run python makers_review_apply.py data/logs/makers_review_NN.json
 
 {"makers": [{"id": ..., "website_url": "https://..." | "" (clears a wrong one),
-             "logo": "<image URL found on the maker's own site>",
+             "logo": "<image URL found on the maker's own site>" | "file:<path>",
              "logo_on_dark": true, "country": "MK", "kind": "manufacturer",
              "notes": "...", "en": "...", "mk": "...", "sq": "..."}],
  "brands": [{"id": ..., "manufacturer_id": "<uuid>" | null, "logo": "<URL>", "en": ..., "mk": ..., "sq": ...}]}
@@ -24,7 +24,20 @@ import json
 import sys
 
 import db
-from image_store import store_logo
+import hashlib
+
+from download_remote_logos import to_file
+from image_store import CONTENT_TYPES, FINGERPRINT_LENGTH, _put, public_base, store_logo
+
+
+def logo_url(table: str, row_id: str, src: str) -> str | None:
+    """A logo URL, or "file:<path>" for a local file checked (and cropped) by hand."""
+    if not src.startswith("file:"):
+        return store_logo(table, row_id, "logo", src)
+    body, ext = to_file(open(src[5:], "rb").read())
+    key = f"{table}/{row_id}-logo-{hashlib.sha256(body).hexdigest()[:FINGERPRINT_LENGTH]}.{ext}"
+    _put(key, body, CONTENT_TYPES.get(ext, "image/png"))
+    return f"{public_base()}/{key}"
 
 ACTOR = "9df8c26c-fcb8-4988-b061-c797610e0a92"
 MAKER_COLS = ("website_url", "logo_url", "logo_on_dark", "country", "kind", "notes")
@@ -68,7 +81,7 @@ def main() -> None:
             if "website_url" in new:
                 new["website_url"] = new["website_url"] or None
             if m.get("logo"):
-                url = store_logo("manufacturers", m["id"], "logo", m["logo"])
+                url = logo_url("manufacturers", m["id"], m["logo"])
                 if url:
                     new["logo_url"] = url
             entry = {"id": m["id"], **{k: v for k, v in zip(MAKER_COLS, old) if k in new}}
@@ -92,7 +105,7 @@ def main() -> None:
                 entry["manufacturer_id"] = str(old[0]) if old[0] else None
                 c.execute("update brands set manufacturer_id=%s where id=%s", (b["manufacturer_id"], b["id"]))
             if b.get("logo"):
-                url = store_logo("brands", b["id"], "logo", b["logo"])
+                url = logo_url("brands", b["id"], b["logo"])
                 if url:
                     entry["logo_url"] = old[1]
                     c.execute("update brands set logo_url=%s where id=%s", (url, b["id"]))
