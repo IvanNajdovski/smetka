@@ -91,3 +91,32 @@ Images (`ops/002b_durex_images.json`): DuckDuckGo image search through
 match). 9 added: Love 12/3, Jeans 12/3, Performa 3, Total Contact 12,
 Perfect Glide 50, Comfort XL 6, Intense Vibe Bullet. 37 of 45 have one.
 The Durex sites and Serbian shops are bot-walled or JS-only.
+
+## 003 Nivea (Beiersdorf), 17 chains
+
+Page: site nivea.com, logo OK (blue roundel), maker Beiersdorf. Text was
+already good (Hamburg 1911, the blue tin); left as is.
+
+Products: 1,501 → 1,168 golds (1,355 → 1,069 released). Ops in
+`ops/nivea/`, applied in order a-d, each with its `_revert.json`.
+- a: hair, baby, shower gel. Zegin, Viola and Tinex each had a gold per
+  scent beside the other chains' one (Creme Care, Creme Soft, Hawaii,
+  Diamond, Pure Impact, Total Relax...). Moved Spar's 2-in-1 boys pump and
+  men's Sensitive out of wrong golds, Zegin's Deep 500 to Deep.
+- b: deodorants (unisex and women). Nivea's article codes (printed by
+  Montenegro, Viola, Zegin, Spar) settle which line a listing is:
+  88670 = B&W Fresh roll-on, 82230 = Invisible Pure, 83490 = B&W Ultimate,
+  85345/85346 = Pearl & Beauty Soft & Smooth (its own SKU, not classic
+  Pearl & Beauty 83731/83735), 98522/98525 = Fresh Sensation, 80054 =
+  Fresh Ocean roll-on, 82809 = Fresh Natural, 91765 = Derma Defend Extra
+  Comfort, 91783 = Derma Restore. Split: Montenegro's MEN invisible fresh
+  200 and Ramstore's Tropical Sunrise.
+- c: men's deodorants, same approach (95663 Active Energy, 95670 Deep
+  Beat, 98953 Derma Defend, 83215 Cool Kick spray, 83218 roll-on).
+- d: face and body, picked from the dump's duplicate list: dm OCR copies
+  (Q10 serums, Luminous 630), spelling pairs (Крем/Крема, Есеншал/Есеншл),
+  Nivea Creme 30/150/250 ml, Soft 50/100/200. Split Vero's energy micellar
+  toner out of the Rose micellar water.
+Left: gift sets (seasonal, names alike, contents differ), Zegin's
+code-only rows (one gold per code), dm's 159 ml copies of 150 ml sprays,
+40 ml sticks, Vero's Q10 night cream inside the 65+ night cream gold.

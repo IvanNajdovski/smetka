@@ -1,0 +1,467 @@
+{
+ "brand": {
+  "id": "4f1e53e5-7de5-43de-8881-0c4f7daeb79b",
+  "canonical_name": "Нивеа",
+  "canonical_name_en": "Nivea",
+  "website_url": "https://www.nivea.com",
+  "logo_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-logo-8a5635e348.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-image.webp",
+  "logo_source_url": null,
+  "description": "Nivea is Beiersdorf's skin care brand from Hamburg, Germany, launched in 1911 with the cream in the blue tin. Today it covers creams, body lotions, deodorants, shower gels, sun care and men's care.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нивеа е брендот за нега на кожа на Бајерсдорф од Хамбург, Германија, лансиран во 1911 година со кремата во сината кутија. Денес опфаќа креми, лосиони за тело, дезодоранси, гелови за туширање, заштита од сонце и машка нега."
+  ],
+  [
+   "sq",
+   null,
+   "Nivea është marka e Beiersdorf për kujdesin e lëkurës nga Hamburgu, Gjermani, e lansuar në vitin 1911 me kremin në kutinë blu. Sot përfshin kremra, locione trupi, deodorantë, xhel dushi, mbrojtje nga dielli dhe kujdes për meshkuj."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "0a104ec4-a5bf-4bfd-8162-1accf5ff4d7d",
+   "canonical_name": "НИВЕА Дневен Крем Ку10 Пауер ЗФ30 50мл",
+   "canonical_name_en": "NIVEA Q10 Power Day Cream SPF30 50ml"
+  },
+  {
+   "id": "5f61f6a7-16c8-4aae-b178-e0578ae57ee5",
+   "canonical_name": "НИВЕА Дневен Крем КУ10 Пауер ЗФ15 50мл",
+   "canonical_name_en": "NIVEA Q10 Power Day Cream SPF15 50ml"
+  },
+  {
+   "id": "8aa52ba0-7c45-4672-a6f0-16cdfb887809",
+   "canonical_name": "НИВЕА Универзална Крема 30мл",
+   "canonical_name_en": "NIVEA Universal Cream 30ml"
+  },
+  {
+   "id": "3d4f6987-4436-4071-bdf1-ed579d6448a0",
+   "canonical_name": "НИВЕА Крема 250мл",
+   "canonical_name_en": "NIVEA Cream 250ml"
+  },
+  {
+   "id": "320ea910-8aea-4a1a-8707-add403cf229f",
+   "canonical_name": "НИВЕА Крема 150мл",
+   "canonical_name_en": "NIVEA Cream 150ml"
+  }
+ ],
+ "links": [
+  {
+   "from": "0aa3610d-7815-41ac-96e4-4ce4a0284d10",
+   "new": "356bc5ed-07b8-4515-809c-9e09c573cb80",
+   "silver": [
+    "1fad0958-555e-49cd-8455-715dde60b59e"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "c3c31591-36c0-4cf6-834a-ad9fb0bf2200",
+   "gone": "53c3a222-cdec-4653-99ee-87d53e13ad8c",
+   "name": "НИВЕА Шампон За Суво Миење Дарк 200 мл",
+   "members": [
+    "564b464d-647f-4c34-815b-6f95502d879f"
+   ]
+  },
+  {
+   "keep": "2ea231b8-771c-4c5b-ac4f-51458a38a6cc",
+   "gone": "cfdb90d8-3b9c-482d-96ce-d0bbe7137055",
+   "name": "НИВЕА Тоник За Лице Дерма Скин Клир 200мл",
+   "members": [
+    "dbd18175-a4ff-467e-a5cb-6ed21a10dc54"
+   ]
+  },
+  {
+   "keep": "2ea231b8-771c-4c5b-ac4f-51458a38a6cc",
+   "gone": "28e0bb6b-0979-4181-9b39-a9bae969ba23",
+   "name": "НИВЕА Тоник За Лице Дерма Скин Клир 200мл",
+   "members": [
+    "b0cf5519-bde1-46c3-b23e-a549f3c2b4e3"
+   ]
+  },
+  {
+   "keep": "56d07d02-aba7-4b8f-b3c2-4cebdc1f0063",
+   "gone": "9f1c87e3-5076-42ef-a56b-bb94efa57ecc",
+   "name": "НИВЕА Интензивна Хидратантна Крема 200мл",
+   "members": [
+    "0af1606e-85a3-4439-a01e-9fff838b314f"
+   ]
+  },
+  {
+   "keep": "079d4146-2fec-4e9b-a21f-9aa67724ee3a",
+   "gone": "4f3e9e19-f6c0-4f44-952e-2e8fed48cb53",
+   "name": "НИВЕА Лосион За Тело Q10 Енерџи Серум 200мл",
+   "members": [
+    "36291f4b-84df-4c5b-a7cc-1c1c24f6e542",
+    "11a03ba5-5849-402c-a83b-7c6d1b47d26d"
+   ]
+  },
+  {
+   "keep": "1062f852-0f0c-41f8-ba26-9fbe317371e6",
+   "gone": "806b9dd6-8435-463e-918f-4fbf00e17725",
+   "name": "НИВЕА Софт Крем 200мл.",
+   "members": [
+    "14cfa413-1c5b-4ffd-ac2d-b2d24954ab6f",
+    "91806472-eba1-405e-94f1-5f010433edd8",
+    "dc49ca1a-4458-4760-8a9b-7c0b3060f5b4"
+   ]
+  },
+  {
+   "keep": "4ce5d04f-191b-4de6-bd95-880dee0b6a2c",
+   "gone": "491a65f4-c568-4e1f-8983-463ece293b29",
+   "name": "НИВЕА Спреј За Сончање СПФ30 200мл",
+   "members": [
+    "0840b164-cf74-4cd0-a422-7321525f8865"
+   ]
+  },
+  {
+   "keep": "0078cadc-1b28-4af2-9dc2-900a837d2d2a",
+   "gone": "f7906d83-4116-4a44-b95a-6b86da3e8759",
+   "name": "НИВЕА Женски Сет Винтер Џој Кутија",
+   "members": [
+    "9e5a4e08-61d2-4da0-9b90-38e6918db27c"
+   ]
+  },
+  {
+   "keep": "5b877940-14d5-4d14-b797-9aa9e28efdde",
+   "gone": "060251e3-5b5c-43c9-9317-530d88785a82",
+   "name": "НИВЕА Женски Сет Нуриш Енд Кер Несесер",
+   "members": [
+    "579111ed-f3f7-4a8f-842a-8468f3de9d17"
+   ]
+  },
+  {
+   "keep": "e9c607e7-88e5-4dda-9d90-2bd06e5b3c50",
+   "gone": "1d9d5a73-fcf1-4320-80d0-262fd2642015",
+   "name": "НИВЕА Мен Тајм То Преформ Сет",
+   "members": [
+    "f3f77d4f-46d7-48cf-982e-b37c19deb30a"
+   ]
+  },
+  {
+   "keep": "2607212b-3be1-4da6-a6f0-af3bfefa2e95",
+   "gone": "460f41be-31a9-4779-aa03-529da52647e7",
+   "name": "НИВЕА Тригер Спреј За Сончање SPF 50",
+   "members": [
+    "0986be26-0872-47c4-8c9d-8d3e961767b3"
+   ]
+  },
+  {
+   "keep": "e83a1c6e-20cd-4e20-bdd2-8cb2a4c3ad07",
+   "gone": "5eeb9748-e971-436b-9cbe-7117e174df9b",
+   "name": "НИВЕА Дневен Флуид Дерма Скин",
+   "members": [
+    "5e6211fd-143e-47c6-a38a-6937b88f9f3f"
+   ]
+  },
+  {
+   "keep": "9b85fd4e-aa00-4c5b-9860-79c020774ec0",
+   "gone": "f39560fb-6c9b-4a2e-8c04-8005da087db5",
+   "name": "НИВЕА Флуид За Лице Целулар Луминоус",
+   "members": [
+    "170f2d42-3e7c-459c-a8ea-f9bc53bffcf0"
+   ]
+  },
+  {
+   "keep": "0c16f925-4bcf-4fb5-b6c3-590438b1439d",
+   "gone": "40e56e13-35c7-430f-81e7-e041135f9977",
+   "name": "НИВЕА Млеко За Тело Фирминг Ку То Гоомл",
+   "members": [
+    "9567a81e-1384-484f-8de9-36754f98782d"
+   ]
+  },
+  {
+   "keep": "e63517fc-0976-408a-9d55-3337b6ca985e",
+   "gone": "f685f17b-54e4-4071-8d36-62e3f2cd5267",
+   "name": "НИВЕА 2-фазен Лосион За Отстранување Шминка",
+   "members": [
+    "199fce22-25fd-4e99-8e8c-cade07990840"
+   ]
+  },
+  {
+   "keep": "4acf20b6-50f7-4dd0-9144-40d91895186f",
+   "gone": "3df4a2b0-0481-49a3-833e-204a9f1d2e48",
+   "name": "НИВЕА Софт Крем 100мл",
+   "members": [
+    "e7cacbc5-68af-4923-98bd-31cb5a0cf82b",
+    "e989a0f4-f25e-4db1-8f07-38c351b1e946",
+    "ef3dac21-6067-4b1a-b766-2065bf57f41c",
+    "95432252-d9cc-40d3-b769-dcb6d051ce32",
+    "dbfcfde5-e3bf-4e88-8430-eb4bde943618"
+   ]
+  },
+  {
+   "keep": "c516476e-263d-44f4-824a-843ef8d6d5fb",
+   "gone": "1b7f1ef7-d47d-4b31-b020-bb7afeeb0d87",
+   "name": "НИВЕА Крема За Раце Интензив 100мл",
+   "members": [
+    "b39fd8b8-26b2-4817-8896-36f132863b0a"
+   ]
+  },
+  {
+   "keep": "e0ff35be-1004-42cd-ac19-4f00755df7b5",
+   "gone": "4e5afb3a-d8cb-4266-957b-ccf12768db89",
+   "name": "НИВЕА Крем За Бричење Сензитив 100мл",
+   "members": [
+    "13d96000-6044-410b-8f48-5ee9165a8848",
+    "a4666d2b-bade-490b-be10-d4fa3663889a"
+   ]
+  },
+  {
+   "keep": "2b1b2c4a-5bd9-490e-94d5-b99360a1391a",
+   "gone": "f6f1e687-285b-46f9-881a-cd4f5d2e0931",
+   "name": "НИВЕА Интимо Лосион Фреш 250мл",
+   "members": [
+    "cde5007f-fe15-4821-9a0a-a40520c9c8bb"
+   ]
+  },
+  {
+   "keep": "3d4f6987-4436-4071-bdf1-ed579d6448a0",
+   "gone": "ac7b840f-a852-479e-9ba4-d566b7280813",
+   "name": "НИВЕА Крем 250мл",
+   "members": [
+    "deca76bf-4f2a-4848-a593-b1c773e54bb3",
+    "d9d2e89d-7b58-4edc-ab15-0d175bf61523"
+   ]
+  },
+  {
+   "keep": "320ea910-8aea-4a1a-8707-add403cf229f",
+   "gone": "5c158e6a-1e7e-4e50-a5e4-6d878d11cba7",
+   "name": "НИВЕА Крем 150мл",
+   "members": [
+    "20c7d588-feb7-4c79-8157-383aef524b22",
+    "a832adb0-1c1c-4a26-a2f8-9b65396dfa93"
+   ]
+  },
+  {
+   "keep": "8aa52ba0-7c45-4672-a6f0-16cdfb887809",
+   "gone": "78a79026-6d98-4afa-be76-8d04ac082971",
+   "name": "НИВЕА Крем 30мл",
+   "members": [
+    "667b3b68-c2ca-425b-b693-fafa814e7146",
+    "3a7ecede-124f-4e67-bb07-09739214e696"
+   ]
+  },
+  {
+   "keep": "8aa52ba0-7c45-4672-a6f0-16cdfb887809",
+   "gone": "e48c8ebe-1495-42b1-a6ae-1f1a877536d4",
+   "name": "НИВЕА Крема 30мл",
+   "members": [
+    "f137efb1-d869-44f1-be6e-51acd6090ec7"
+   ]
+  },
+  {
+   "keep": "43fe4cc1-1c3d-4f79-99bf-1af5d6885cbb",
+   "gone": "ebf60267-d18f-4ed7-bbb8-131426c3b7c2",
+   "name": "НИВЕА Дневен Крем КУ10 Екстра Ноуриш 50мл",
+   "members": [
+    "22c8aea3-1df3-4996-b71e-f77e212768b3"
+   ]
+  },
+  {
+   "keep": "36c1e6ac-e327-4645-81f4-d2549ee3ff4d",
+   "gone": "7ca78d24-7176-4e77-a92a-9692999c8dc3",
+   "name": "НИВЕА Дневен Крем Кут Енерџи 50мл",
+   "members": [
+    "df0c9e14-d4fc-4fcd-ade2-b01c2d402911"
+   ]
+  },
+  {
+   "keep": "5f61f6a7-16c8-4aae-b178-e0578ae57ee5",
+   "gone": "01915f8a-0020-4a17-8be7-91994111b733",
+   "name": "НИВЕА Дневен Крем Куто Пауер 3915 50мл",
+   "members": [
+    "dbcf0b98-f134-499c-8d3e-1acc56d6bcf0"
+   ]
+  },
+  {
+   "keep": "0a104ec4-a5bf-4bfd-8162-1accf5ff4d7d",
+   "gone": "5164e988-262a-4533-a242-37813891e20f",
+   "name": "НИВЕА Дневен Крем Куо Пауер 3030 50мл",
+   "members": [
+    "1563fb24-8668-4504-9494-0e76bd4e8fd8"
+   ]
+  },
+  {
+   "keep": "0a104ec4-a5bf-4bfd-8162-1accf5ff4d7d",
+   "gone": "775f2485-9230-48a7-8c0c-abb11402fc20",
+   "name": "НИВЕА Дневен Крем Куто Пауер 3930 50мл",
+   "members": [
+    "d30d287d-7732-491d-b69b-87c3a93928e1"
+   ]
+  },
+  {
+   "keep": "12dcc4ff-7277-49e3-a5fa-57c83106e123",
+   "gone": "2ab2380e-3f1c-4ef7-9dbe-6b8b58dd0899",
+   "name": "НИВЕА Ноќен Крем Куто Пауер 50мл",
+   "members": [
+    "a73525bf-9913-45d5-82da-2ef2963f5dda"
+   ]
+  },
+  {
+   "keep": "4081bc3b-af64-49c5-8a40-f1b1f68bdd16",
+   "gone": "047a3cbf-061f-4b3b-986c-46e7b5ec0d36",
+   "name": "НИВЕА Дневен Крем Против Брчки 45+ 50мл",
+   "members": [
+    "bad0654e-ee82-4674-b6e8-7f7586a54236",
+    "3ee456ee-c06f-46fa-9747-96c2fa5cd860"
+   ]
+  },
+  {
+   "keep": "8e964973-3027-49e4-8472-4324105c9b45",
+   "gone": "2a22ad38-910c-477a-b0a1-704b1370ee18",
+   "name": "НИВЕА Ноќна Крема Против Брчки 55+ 50 мл",
+   "members": [
+    "4b9977c3-7d00-4fe4-b148-db3f1a8de6fd"
+   ]
+  },
+  {
+   "keep": "8e964973-3027-49e4-8472-4324105c9b45",
+   "gone": "cf44fd9f-33d9-4bf8-9751-5b2a9a3cdf0e",
+   "name": "НИВЕА Ноќен Крем Против Брчки 55+ 50мл",
+   "members": [
+    "96865649-8bb9-4589-a02c-83b8290b156d",
+    "6491d629-0543-4925-bdb5-35ac5ad1af2f"
+   ]
+  },
+  {
+   "keep": "2b57b0d8-90be-46ad-9627-bfaf0b9b01cf",
+   "gone": "64af3508-92e2-4078-9720-e10082d140ed",
+   "name": "НИВЕА Есеншл Дневна Крема За Нормална Кожа 50 мл",
+   "members": [
+    "cbf6e0c7-2626-4586-83b4-44db0ef052fb"
+   ]
+  },
+  {
+   "keep": "792fdfe2-a087-4589-9dc5-facd9d200dde",
+   "gone": "bed25a97-c319-4709-950f-430756dde52a",
+   "name": "НИВЕА Есеншл Дневна Крема За Сува Кожа 50 мл",
+   "members": [
+    "431814e1-1254-4f14-820d-85b2ac9af3db"
+   ]
+  },
+  {
+   "keep": "a749ce44-2001-4cf7-af9a-13b147ebc3e9",
+   "gone": "63212180-53dd-4a11-9eef-48409de84a8e",
+   "name": "НИВЕА Мен Енерџи КУ10 Крем 50мл",
+   "members": [
+    "ea635c32-a937-4728-9de2-66f8ad9df2a8",
+    "866fa3cf-bc68-45cf-ae18-c62627e08c40"
+   ]
+  },
+  {
+   "keep": "42e251ea-6b6d-4a97-ab87-75687f05f46b",
+   "gone": "6a3b04c4-1667-445e-8f37-64f38817cb6a",
+   "name": "НИВЕА Соут Крема 50мл",
+   "members": [
+    "99ae2577-0079-49c5-84e7-c618f36469c6"
+   ]
+  },
+  {
+   "keep": "8d5ec300-8f6b-485a-841c-2da05483c06f",
+   "gone": "340db9be-7ea9-4200-b1da-d729685712eb",
+   "name": "НИВЕА Мицеларна Вода Регенерација 400мл",
+   "members": [
+    "5eff323e-3834-414f-b160-72893a042473"
+   ]
+  },
+  {
+   "keep": "0aa3610d-7815-41ac-96e4-4ce4a0284d10",
+   "gone": "7cd71985-17b4-45d1-adb4-48ffd515118a",
+   "name": "НИВЕА Мицеларна Вода Розе 400 мл",
+   "members": [
+    "2fcbc3f3-2b5d-43a0-af52-b9caa3a6429b",
+    "1fad0958-555e-49cd-8455-715dde60b59e",
+    "514a4cab-5b8d-49b6-bc91-460a545f4a61",
+    "9781017a-3e78-4943-8eaa-4d4844314163"
+   ]
+  },
+  {
+   "keep": "959fc014-69d8-4c0d-bb07-60b37cb72559",
+   "gone": "469dbb87-4dbd-4721-98cb-261dbc131a24",
+   "name": "НИВЕА Шампон Hair Milk Shine 400мл",
+   "members": [
+    "434a956a-d90a-47a5-87e2-851de1f2a0ab"
+   ]
+  },
+  {
+   "keep": "1604380c-5772-4b01-afd9-62e01403f650",
+   "gone": "2188d877-bd80-4424-9686-25f43439052d",
+   "name": "НИВЕА Лосион За Тело Рипер Енд Кер 400мл",
+   "members": [
+    "fcaaa323-84e5-4de6-ac98-e56cb5709ed8"
+   ]
+  },
+  {
+   "keep": "f400c6b4-cc9b-44ea-8f8b-ec0ca777ffba",
+   "gone": "45305beb-eb1a-49e5-8bcb-857b2adb14ab",
+   "name": "НИВЕА Серум Луминоус Скин Глоу 15мл",
+   "members": [
+    "94798c35-3377-46aa-985f-311c544e1a59"
+   ]
+  },
+  {
+   "keep": "f400c6b4-cc9b-44ea-8f8b-ec0ca777ffba",
+   "gone": "d2b0d737-f605-4723-9fb3-c5e375becc79",
+   "name": "НИВЕА Серум Луминоус Скин Глоу 15мл",
+   "members": [
+    "3c93674b-15f9-49f9-adf3-0bd45b005862"
+   ]
+  },
+  {
+   "keep": "9224a441-f39a-479b-9f01-de0dee8a3dda",
+   "gone": "a8161140-b7fe-4628-9e5c-22b4b2fbd9aa",
+   "name": "НИВЕА Серум Луминоус Скин Глоу 30мл",
+   "members": [
+    "8814a6f8-872a-4f60-bc6f-325f401b55fd"
+   ]
+  },
+  {
+   "keep": "0ca4a2b7-9410-48d6-baf7-a4b7b88883c8",
+   "gone": "5cc764d8-e871-4cd8-870e-6ccf4292ac46",
+   "name": "НИВЕА Мен Серум Лице Хидрокер 30мл",
+   "members": [
+    "f534904f-bab5-46d1-a09b-318ada99be93"
+   ]
+  },
+  {
+   "keep": "99b44d3b-f376-4b15-b4d9-2c3d4b738701",
+   "gone": "fa5c4a70-24bb-4d1b-a037-3feb89a27097",
+   "name": "НИВЕА Обновувачки Серум За Лице Витамин Ц 30мл",
+   "members": [
+    "c8c15ca7-0804-4d3b-8a21-c6d7c462ec75"
+   ]
+  },
+  {
+   "keep": "01c7ae2d-ac4c-4ab0-8cc1-cef5180836d3",
+   "gone": "6459e659-f133-4144-b0f4-cbccbf77442e",
+   "name": "НИВЕА Серум За Лице Колаген Експерт 30мл",
+   "members": [
+    "74bf54d3-628e-4e33-835d-ebda7d920b02"
+   ]
+  },
+  {
+   "keep": "bef839ae-4f12-48d6-806d-b2e12d03cd91",
+   "gone": "56047170-0e3f-4454-890b-77dedb3824e1",
+   "name": "НИВЕА Серум За Лице Против Брчки 30мл",
+   "members": [
+    "17dc7315-bb6c-4fb1-a41e-a6150a40463b"
+   ]
+  },
+  {
+   "keep": "7c5b1238-29f2-4897-b9c9-e3e5525fdd44",
+   "gone": "0b4c007d-a28f-412b-b85d-2bf6f1baa449",
+   "name": "НИВЕА Серум За Лице Хијалурон Риплампинг 30мл",
+   "members": [
+    "f636a892-bad5-48cd-97af-7e88f5194c94"
+   ]
+  }
+ ],
+ "images": []
+}

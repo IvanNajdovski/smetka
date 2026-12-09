@@ -1,0 +1,581 @@
+{
+ "brand": "Nivea",
+ "move": [
+  [
+   "52f4b432",
+   "3e1aa778"
+  ],
+  [
+   "c4d4a3d1",
+   "a692ea2e"
+  ],
+  [
+   "b826e8fd",
+   "9783b0c5"
+  ],
+  [
+   "bfbdf722",
+   "9b4776e6"
+  ],
+  [
+   "8822cdb3",
+   "9783b0c5"
+  ],
+  [
+   "80e33f1d",
+   "64591b02"
+  ],
+  [
+   "187d3969",
+   "64591b02"
+  ],
+  [
+   "1246da30",
+   "9f6b7fff"
+  ],
+  [
+   "e9091a76",
+   "4db080db"
+  ],
+  [
+   "e7682300",
+   "51a4f80a"
+  ],
+  [
+   "097c71c9",
+   "030f18ac"
+  ],
+  [
+   "27dcca46",
+   "9b4776e6"
+  ],
+  [
+   "33239d95",
+   "55d10bbf"
+  ],
+  [
+   "2a3c89e3",
+   "119af85b"
+  ],
+  [
+   "8f66f1cb",
+   "50c2a2ae"
+  ],
+  [
+   "c7030010",
+   "275d8ebf"
+  ],
+  [
+   "4d6a2f39",
+   "275d8ebf"
+  ],
+  [
+   "c79af943",
+   "f554f43c"
+  ]
+ ],
+ "merge": [
+  [
+   "14d37c4b",
+   [
+    "45fe5e54"
+   ]
+  ],
+  [
+   "0f8bb65c",
+   [
+    "49397cba",
+    "7a30faaf",
+    "f655cd5e"
+   ]
+  ],
+  [
+   "3e1aa778",
+   [
+    "3851705a"
+   ]
+  ],
+  [
+   "a692ea2e",
+   [
+    "6516c122"
+   ]
+  ],
+  [
+   "9783b0c5",
+   [
+    "210fb5c2"
+   ]
+  ],
+  [
+   "f99444b5",
+   [
+    "0bb0b700",
+    "0d52e41f"
+   ]
+  ],
+  [
+   "2d65d80b",
+   [
+    "0cac2a25"
+   ]
+  ],
+  [
+   "64591b02",
+   [
+    "2a230b47"
+   ]
+  ],
+  [
+   "474fe092",
+   [
+    "732593ea",
+    "eadee237"
+   ]
+  ],
+  [
+   "9f6b7fff",
+   [
+    "db0ba7c4"
+   ]
+  ],
+  [
+   "738b7302",
+   [
+    "7dd75c2b",
+    "503548a7"
+   ]
+  ],
+  [
+   "474a60f9",
+   [
+    "9d808160"
+   ]
+  ],
+  [
+   "51a4f80a",
+   [
+    "76d8ca21",
+    "399adc78"
+   ]
+  ],
+  [
+   "da3ad8de",
+   [
+    "2f5b066b",
+    "b1484d2a"
+   ]
+  ],
+  [
+   "e64cbc5d",
+   [
+    "4e11a680"
+   ]
+  ],
+  [
+   "9b4776e6",
+   [
+    "20d2d45f"
+   ]
+  ],
+  [
+   "18de6c73",
+   [
+    "642b6353",
+    "9b0eb9d4",
+    "0ec0cba7"
+   ]
+  ],
+  [
+   "ece3cea3",
+   [
+    "584b0246",
+    "9ba72754",
+    "a0ceaa61"
+   ]
+  ],
+  [
+   "279fc372",
+   [
+    "45324bc6",
+    "7e7f7273",
+    "c1548faa"
+   ]
+  ],
+  [
+   "595614e8",
+   [
+    "e2d64f8c",
+    "740acfa9",
+    "c3338caf"
+   ]
+  ],
+  [
+   "a25ee14f",
+   [
+    "45dd6b53",
+    "642f7aca",
+    "4e2bd079",
+    "ee3a37b3"
+   ]
+  ],
+  [
+   "364a48cc",
+   [
+    "16714a4a",
+    "a8f2ab7f"
+   ]
+  ],
+  [
+   "3aefa0b1",
+   [
+    "e27b4303",
+    "8e94cf62"
+   ]
+  ],
+  [
+   "119af85b",
+   [
+    "9e23926d"
+   ]
+  ],
+  [
+   "55d10bbf",
+   [
+    "5c235343"
+   ]
+  ],
+  [
+   "14d1e0f3",
+   [
+    "71f8c04d"
+   ]
+  ],
+  [
+   "3e6813b5",
+   [
+    "263344e2",
+    "6037e6d8",
+    "9808b2cb"
+   ]
+  ],
+  [
+   "923d83da",
+   [
+    "93c81710",
+    "12fd02da"
+   ]
+  ],
+  [
+   "fa321da5",
+   [
+    "1116e159",
+    "c13c075b",
+    "25743968"
+   ]
+  ],
+  [
+   "d99d3c14",
+   [
+    "4ca8ded8",
+    "a19fdfac",
+    "76859d2b",
+    "36f6a4ef",
+    "803dc7ca"
+   ]
+  ],
+  [
+   "5792ba25",
+   [
+    "f911e34a",
+    "37e566bc",
+    "c0935466",
+    "fa5e943f",
+    "70e95f84"
+   ]
+  ],
+  [
+   "275d8ebf",
+   [
+    "5f4ba49b",
+    "9cff1531",
+    "425d36eb"
+   ]
+  ],
+  [
+   "50c2a2ae",
+   [
+    "6d02ccc9",
+    "0dfbdd74"
+   ]
+  ],
+  [
+   "7cace619",
+   [
+    "33d842c9",
+    "1bcddc9c",
+    "8a6aa125"
+   ]
+  ],
+  [
+   "8c0ff938",
+   [
+    "f2e6f999"
+   ]
+  ],
+  [
+   "b8737262",
+   [
+    "452d5df2",
+    "cc9e3461"
+   ]
+  ],
+  [
+   "edaf476f",
+   [
+    "46ffe260",
+    "084d2c77",
+    "ef222b06"
+   ]
+  ],
+  [
+   "54c99c15",
+   [
+    "18f6fdcc",
+    "143d595b"
+   ]
+  ],
+  [
+   "e2e3f4f2",
+   [
+    "b60ed73e",
+    "46ddf346",
+    "d2c17999"
+   ]
+  ],
+  [
+   "78cb65eb",
+   [
+    "56daf434",
+    "d5336da1",
+    "be736db4",
+    "ab9e5c31"
+   ]
+  ],
+  [
+   "f554f43c",
+   [
+    "5338e1eb",
+    "251fe14b",
+    "86f1a537"
+   ]
+  ],
+  [
+   "b1b21a4a",
+   [
+    "13f1ef7b"
+   ]
+  ],
+  [
+   "021bc54e",
+   [
+    "f95c4c8b",
+    "ae7f557e",
+    "6e7a5777"
+   ]
+  ],
+  [
+   "a67f7fa0",
+   [
+    "30fca74b",
+    "43577e69",
+    "536f2fa3"
+   ]
+  ],
+  [
+   "06d4f6e5",
+   [
+    "f529d83e",
+    "e91c4f55",
+    "7aba49e2",
+    "0c72c4ff"
+   ]
+  ],
+  [
+   "76336f37",
+   [
+    "035e0e3a",
+    "8bdd0347",
+    "9dab0767",
+    "c387c491"
+   ]
+  ],
+  [
+   "17f014a1",
+   [
+    "6fdd535c"
+   ]
+  ],
+  [
+   "c368271e",
+   [
+    "1df8b567",
+    "6bd70107",
+    "14233bed"
+   ]
+  ],
+  [
+   "17ff2720",
+   [
+    "5c6af748"
+   ]
+  ]
+ ],
+ "rename": [
+  [
+   "14d37c4b",
+   "НИВЕА МЕН Део Спреј Deep 150мл",
+   "NIVEA Men Deo Spray Deep 150ml"
+  ],
+  [
+   "0f8bb65c",
+   "НИВЕА МЕН Део Спреј Deep Sport 150мл",
+   "NIVEA Men Deo Spray Deep Sport 150ml"
+  ],
+  [
+   "3e1aa778",
+   "НИВЕА МЕН Део Спреј Deep Beat 150мл",
+   "NIVEA Men Deo Spray Deep Beat 150ml"
+  ],
+  [
+   "a692ea2e",
+   "НИВЕА МЕН Део Спреј Fresh Active 150мл",
+   "NIVEA Men Deo Spray Fresh Active 150ml"
+  ],
+  [
+   "9783b0c5",
+   "НИВЕА МЕН Део Спреј Fresh Sensation 150мл",
+   "NIVEA Men Deo Spray Fresh Sensation 150ml"
+  ],
+  [
+   "474fe092",
+   "НИВЕА МЕН Део Спреј Fresh Ocean 150мл",
+   "NIVEA Men Deo Spray Fresh Ocean 150ml"
+  ],
+  [
+   "738b7302",
+   "НИВЕА МЕН Део Рол-Он Fresh 50мл",
+   "NIVEA Men Deo Roll-On Fresh 50ml"
+  ],
+  [
+   "51a4f80a",
+   "НИВЕА МЕН Део Спреј Invisible Black & White Ultimate Impact 150мл",
+   "NIVEA Men Deo Spray Invisible Black & White Ultimate Impact 150ml"
+  ],
+  [
+   "da3ad8de",
+   "НИВЕА МЕН Део Спреј Aqua Cool 150мл",
+   "NIVEA Men Deo Spray Aqua Cool 150ml"
+  ],
+  [
+   "9b4776e6",
+   "НИВЕА МЕН Део Спреј Cool Kick Fresh 150мл",
+   "NIVEA Men Deo Spray Cool Kick Fresh 150ml"
+  ],
+  [
+   "18de6c73",
+   "НИВЕА МЕН Део Рол-Он Cool Kick Fresh 50мл",
+   "NIVEA Men Deo Roll-On Cool Kick Fresh 50ml"
+  ],
+  [
+   "ece3cea3",
+   "НИВЕА МЕН Део Спреј Protect & Care 150мл",
+   "NIVEA Men Deo Spray Protect & Care 150ml"
+  ],
+  [
+   "279fc372",
+   "НИВЕА МЕН Део Рол-Он Protect & Care 50мл",
+   "NIVEA Men Deo Roll-On Protect & Care 50ml"
+  ],
+  [
+   "a25ee14f",
+   "НИВЕА МЕН Део Спреј Silver Protect 150мл",
+   "NIVEA Men Deo Spray Silver Protect 150ml"
+  ],
+  [
+   "364a48cc",
+   "НИВЕА МЕН Део Рол-Он Silver Protect 50мл",
+   "NIVEA Men Deo Roll-On Silver Protect 50ml"
+  ],
+  [
+   "119af85b",
+   "НИВЕА МЕН Део Рол-Он Deep 50мл",
+   "NIVEA Men Deo Roll-On Deep 50ml"
+  ],
+  [
+   "55d10bbf",
+   "НИВЕА МЕН Део Рол-Он Deep Beat 50мл",
+   "NIVEA Men Deo Roll-On Deep Beat 50ml"
+  ],
+  [
+   "d99d3c14",
+   "НИВЕА МЕН Део Стик Invisible Black & White Epic Night 50мл",
+   "NIVEA Men Deo Stick Invisible Black & White Epic Night 50ml"
+  ],
+  [
+   "5792ba25",
+   "НИВЕА МЕН Део Рол-Он Invisible Black & White Epic Night 50мл",
+   "NIVEA Men Deo Roll-On Invisible Black & White Epic Night 50ml"
+  ],
+  [
+   "275d8ebf",
+   "НИВЕА МЕН Део Спреј Invisible Black & White Epic Night 150мл",
+   "NIVEA Men Deo Spray Invisible Black & White Epic Night 150ml"
+  ],
+  [
+   "50c2a2ae",
+   "НИВЕА МЕН Део Спреј Invisible Black & White Fresh 150мл",
+   "NIVEA Men Deo Spray Invisible Black & White Fresh 150ml"
+  ],
+  [
+   "8c0ff938",
+   "НИВЕА МЕН Део Спреј Invisible Black & White Authentic 200мл",
+   "NIVEA Men Deo Spray Invisible Black & White Authentic 200ml"
+  ],
+  [
+   "edaf476f",
+   "НИВЕА МЕН Део Спреј Invisible Black & White Original 150мл",
+   "NIVEA Men Deo Spray Invisible Black & White Original 150ml"
+  ],
+  [
+   "78cb65eb",
+   "НИВЕА МЕН Део Рол-Он Invisible Black & White Original 50мл",
+   "NIVEA Men Deo Roll-On Invisible Black & White Original 50ml"
+  ],
+  [
+   "f554f43c",
+   "НИВЕА МЕН Део Рол-Он Invisible Black & White Ultimate Impact 50мл",
+   "NIVEA Men Deo Roll-On Invisible Black & White Ultimate Impact 50ml"
+  ],
+  [
+   "021bc54e",
+   "НИВЕА МЕН Део Спреј Derma Control Defend 150мл",
+   "NIVEA Men Deo Spray Derma Control Defend 150ml"
+  ],
+  [
+   "06d4f6e5",
+   "НИВЕА МЕН Део Рол-Он Derma Control Sensitive 50мл",
+   "NIVEA Men Deo Roll-On Derma Control Sensitive 50ml"
+  ],
+  [
+   "76336f37",
+   "НИВЕА МЕН Део Спреј Active Energy 150мл",
+   "NIVEA Men Deo Spray Active Energy 150ml"
+  ],
+  [
+   "c368271e",
+   "НИВЕА МЕН Део Спреј Fresh 150мл",
+   "NIVEA Men Deo Spray Fresh 150ml"
+  ]
+ ]
+}

@@ -1,0 +1,1182 @@
+{
+ "brand": {
+  "id": "4f1e53e5-7de5-43de-8881-0c4f7daeb79b",
+  "canonical_name": "Нивеа",
+  "canonical_name_en": "Nivea",
+  "website_url": "https://www.nivea.com",
+  "logo_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-logo-8a5635e348.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-image.webp",
+  "logo_source_url": null,
+  "description": "Nivea is Beiersdorf's skin care brand from Hamburg, Germany, launched in 1911 with the cream in the blue tin. Today it covers creams, body lotions, deodorants, shower gels, sun care and men's care.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нивеа е брендот за нега на кожа на Бајерсдорф од Хамбург, Германија, лансиран во 1911 година со кремата во сината кутија. Денес опфаќа креми, лосиони за тело, дезодоранси, гелови за туширање, заштита од сонце и машка нега."
+  ],
+  [
+   "sq",
+   null,
+   "Nivea është marka e Beiersdorf për kujdesin e lëkurës nga Hamburgu, Gjermani, e lansuar në vitin 1911 me kremin në kutinë blu. Sot përfshin kremra, locione trupi, deodorantë, xhel dushi, mbrojtje nga dielli dhe kujdes për meshkuj."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "14d37c4b-1a30-42f5-a62b-1ecf3c49223a",
+   "canonical_name": "НИВЕА Мен Део Спреј Дип 150мл",
+   "canonical_name_en": "NIVEA Men Deo Spray Deep 150ml"
+  },
+  {
+   "id": "0f8bb65c-c0b1-4114-8f5c-c84927db6daf",
+   "canonical_name": "НИВЕА Део Дип Спорт 150мл",
+   "canonical_name_en": "NIVEA Deo Deep Sport 150ml"
+  },
+  {
+   "id": "3e1aa778-93bf-4be1-9647-cbc95ad37d7d",
+   "canonical_name": "НИВЕА Део Спреј Дип Бит 150мл",
+   "canonical_name_en": "NIVEA Deo Spray Deep Beat 150ml"
+  },
+  {
+   "id": "a692ea2e-2856-4c98-ad6e-b6e8e5a51ff0",
+   "canonical_name": "НИВЕА Део Спреј Фреш Актив Мен 150мл",
+   "canonical_name_en": "NIVEA Deo Spray Fresh Active Men 150ml"
+  },
+  {
+   "id": "9783b0c5-c93e-4d22-8a39-e37bccd59ab8",
+   "canonical_name": "НИВЕА Men Fresh Sensation Спреј",
+   "canonical_name_en": "NIVEA Men Fresh Sensation Spray"
+  },
+  {
+   "id": "474fe092-73d4-4ed5-8a14-c315d163cc8c",
+   "canonical_name": "НИВЕА Део Фреш Оушн 150мл",
+   "canonical_name_en": "NIVEA Deo Fresh Ocean 150ml"
+  },
+  {
+   "id": "738b7302-ea41-4ea9-9294-e18bebdf211e",
+   "canonical_name": "НИВЕА Ролон Fresh 50мл",
+   "canonical_name_en": "NIVEA Roll-On Fresh 50ml"
+  },
+  {
+   "id": "51a4f80a-afe3-4824-9c86-d4a3b92c4d3e",
+   "canonical_name": "НИВЕА Дезодоранс B&V Ultim 150мл",
+   "canonical_name_en": "NIVEA Men Deodorant B&V Ultim 150ml"
+  },
+  {
+   "id": "da3ad8de-179b-43c7-862c-486d670b18e0",
+   "canonical_name": "НИВЕА Део Спреј За Мажи Аква Кул 150мл",
+   "canonical_name_en": "NIVEA Deo Spray For Men Aqua Cool 150ml"
+  },
+  {
+   "id": "9b4776e6-7ca4-4763-a7bc-9656186c5897",
+   "canonical_name": "НИВЕА Део Спреј За Мажи Кул Кик Фреш 150мл",
+   "canonical_name_en": "NIVEA Men Deo Spray Cool Kick Fresh 150ml"
+  },
+  {
+   "id": "18de6c73-0993-41b0-9fa4-bd0d17de806f",
+   "canonical_name": "НИВЕА Ролон М Кул Кик 50мл",
+   "canonical_name_en": "NIVEA Roll-On Cool Kick 50ml"
+  },
+  {
+   "id": "ece3cea3-fa1d-4ed4-b8be-1cd78b8c291d",
+   "canonical_name": "НИВЕА Део Спреј Протект Кеар За Мажи 150мл",
+   "canonical_name_en": "NIVEA Protect & Care Men Deodorant Spray 150ml"
+  },
+  {
+   "id": "279fc372-6276-4554-808b-0c2c3ff23090",
+   "canonical_name": "НИВЕА Део Ролон За Мажи Протект Енд Кеар 50мл",
+   "canonical_name_en": "NIVEA Deo Roll-On For Men Protect And Care 50ml"
+  },
+  {
+   "id": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "canonical_name": "НИВЕА Део М Силвер Протект 150мл",
+   "canonical_name_en": "NIVEA Deo Silver Protect 150ml"
+  },
+  {
+   "id": "364a48cc-d3fe-4704-97be-c6ef4270ae05",
+   "canonical_name": "НИВЕА Део Ролон Силвер Мен 50мл",
+   "canonical_name_en": "NIVEA Silver Men Roll-On Deo 50ml"
+  },
+  {
+   "id": "119af85b-be52-4091-9851-ee7a78b8b368",
+   "canonical_name": "НИВЕА Ролон Deep 50мл",
+   "canonical_name_en": "NIVEA Roll-On Deep 50ml"
+  },
+  {
+   "id": "55d10bbf-82d6-4107-9fc1-e419b128f99e",
+   "canonical_name": "НИВЕА Ролон Машки Дип 50мл",
+   "canonical_name_en": "NIVEA Roll On Men Deep 50ml"
+  },
+  {
+   "id": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "canonical_name": "НИВЕА Део Стик Инвизибл Б&В Епик Најт 50мл",
+   "canonical_name_en": "NIVEA Deo Stick Invisible B&W Epic Night 50ml"
+  },
+  {
+   "id": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "canonical_name": "НИВЕА Ролон Мен Епик Најт Инв.б&В 50 мл.",
+   "canonical_name_en": "NIVEA Men Roll-On Epic Night Invisible Black & White 50ml"
+  },
+  {
+   "id": "275d8ebf-f13b-40ee-bee3-719f2a873626",
+   "canonical_name": "НИВЕА Део Спреј За Мажи Епик Најт 150мл",
+   "canonical_name_en": "NIVEA Men Deo Spray Epic Night 150ml"
+  },
+  {
+   "id": "50c2a2ae-97b6-44cb-be47-e7c4775b2250",
+   "canonical_name": "НИВЕА Део Спреј За Мажи Инвизибл Фреш 150мл",
+   "canonical_name_en": "NIVEA Men Invisible Fresh Deo Spray 150ml"
+  },
+  {
+   "id": "8c0ff938-3311-4ada-8679-081b5ebe6444",
+   "canonical_name": "НИВЕА Део Инвизибл Оригинал 200мл",
+   "canonical_name_en": "NIVEA Deo Invisible Original 200ml"
+  },
+  {
+   "id": "edaf476f-b468-4e18-83db-a4c18390fadd",
+   "canonical_name": "НИВЕА Део Спреј Инвизибл За Мажи 150мл",
+   "canonical_name_en": "NIVEA Invisible Men Deodorant Spray 150ml"
+  },
+  {
+   "id": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "canonical_name": "НИВЕА Рол Он 50мл. Машки Оригинал",
+   "canonical_name_en": "NIVEA Roll On Men's Original 50ml"
+  },
+  {
+   "id": "f554f43c-2647-4863-803f-283c30d54c48",
+   "canonical_name": "НИВЕА Део Ролон Инвизибал Ултимејт Импакт За Мажи 50мл",
+   "canonical_name_en": "NIVEA Invisible Ultimate Impact Men's Roll-On Deo 50ml"
+  },
+  {
+   "id": "021bc54e-600f-4f25-b475-b1ba3f49df1e",
+   "canonical_name": "НИВЕА Мен Део Спреј Дерма Контрол Дефенд 150мл",
+   "canonical_name_en": "NIVEA Men Deo Spray Derma Control Defend 150ml"
+  },
+  {
+   "id": "06d4f6e5-e4ef-47c4-a2d4-5bd51bfdfd99",
+   "canonical_name": "НИВЕА Ролон Мен Дерма Сензитив 50мл 8298",
+   "canonical_name_en": "NIVEA Men Roll-On Derma Sensitive 50ml"
+  },
+  {
+   "id": "76336f37-0807-4c76-ac3d-41fc2f39d6ef",
+   "canonical_name": "НИВЕА Deo Spray Men Energy 150мл.",
+   "canonical_name_en": "NIVEA Deo Spray Men Energy 150 ml."
+  },
+  {
+   "id": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "canonical_name": "НИВЕА Мен Фреш Део Спреј 150мл",
+   "canonical_name_en": "NIVEA Men Fresh Deo Spray 150ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "52f4b432-3b6d-4c86-9355-1638b70370c5",
+   "from": "a692ea2e-2856-4c98-ad6e-b6e8e5a51ff0",
+   "to": "3e1aa778-93bf-4be1-9647-cbc95ad37d7d"
+  },
+  {
+   "silver": "c4d4a3d1-186a-47ed-9e57-b888fcd0130c",
+   "from": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "to": "a692ea2e-2856-4c98-ad6e-b6e8e5a51ff0"
+  },
+  {
+   "silver": "b826e8fd-5fa6-4f02-bb20-28e0b2130475",
+   "from": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "to": "9783b0c5-c93e-4d22-8a39-e37bccd59ab8"
+  },
+  {
+   "silver": "bfbdf722-e95c-4345-aa9b-84394a4a647b",
+   "from": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "to": "9b4776e6-7ca4-4763-a7bc-9656186c5897"
+  },
+  {
+   "silver": "8822cdb3-ccb7-41b9-a399-76644c16f92a",
+   "from": "0bb0b700-837e-4d80-a287-414742498d80",
+   "to": "9783b0c5-c93e-4d22-8a39-e37bccd59ab8"
+  },
+  {
+   "silver": "80e33f1d-f9c9-41c4-bfa5-a9b8408d4691",
+   "from": "7dd75c2b-2e54-4b10-a042-deca81e41a67",
+   "to": "64591b02-a009-4b9f-9c83-07ee04b9c114"
+  },
+  {
+   "silver": "187d3969-2d4f-45a0-b95d-039423832997",
+   "from": "e64cbc5d-023d-4438-a8ca-720b9fee9d54",
+   "to": "64591b02-a009-4b9f-9c83-07ee04b9c114"
+  },
+  {
+   "silver": "1246da30-b717-4bff-80ea-f1a88f6a7d44",
+   "from": "738b7302-ea41-4ea9-9294-e18bebdf211e",
+   "to": "9f6b7fff-8f29-40fa-be4e-bd4926713dd6"
+  },
+  {
+   "silver": "e9091a76-a002-4dc2-8a9f-2ee539e46ce6",
+   "from": "738b7302-ea41-4ea9-9294-e18bebdf211e",
+   "to": "4db080db-579e-4f91-9317-e0cf9b3e9151"
+  },
+  {
+   "silver": "e7682300-9cca-4782-8197-8ce81cfce0e8",
+   "from": "da3ad8de-179b-43c7-862c-486d670b18e0",
+   "to": "51a4f80a-afe3-4824-9c86-d4a3b92c4d3e"
+  },
+  {
+   "silver": "097c71c9-e9e9-4def-8dc3-9118c5bfe4f8",
+   "from": "399adc78-157a-4466-9a79-c26b47a367df",
+   "to": "030f18ac-0aef-4d1b-8434-c1a11e901750"
+  },
+  {
+   "silver": "27dcca46-c37e-4188-bb2a-1a0b1bd6a2c3",
+   "from": "2f5b066b-8e5a-4667-aad8-81913f6cbeb3",
+   "to": "9b4776e6-7ca4-4763-a7bc-9656186c5897"
+  },
+  {
+   "silver": "33239d95-3b61-4b4a-8f35-2b47870a24e2",
+   "from": "119af85b-be52-4091-9851-ee7a78b8b368",
+   "to": "55d10bbf-82d6-4107-9fc1-e419b128f99e"
+  },
+  {
+   "silver": "2a3c89e3-1bb5-4b62-bc14-73d33ad9a82b",
+   "from": "14d1e0f3-c521-4233-bed8-99717cd08680",
+   "to": "119af85b-be52-4091-9851-ee7a78b8b368"
+  },
+  {
+   "silver": "8f66f1cb-c7b6-4f7e-9205-09f04b7fbdd6",
+   "from": "5f4ba49b-a680-424b-abb9-a56a7ac3085b",
+   "to": "50c2a2ae-97b6-44cb-be47-e7c4775b2250"
+  },
+  {
+   "silver": "c7030010-18a5-4dc6-a95f-fb157dc22748",
+   "from": "6d02ccc9-9122-4474-9c9d-33fdc1894495",
+   "to": "275d8ebf-f13b-40ee-bee3-719f2a873626"
+  },
+  {
+   "silver": "4d6a2f39-5c44-4f91-bc5d-b62f88a411c7",
+   "from": "6d02ccc9-9122-4474-9c9d-33fdc1894495",
+   "to": "275d8ebf-f13b-40ee-bee3-719f2a873626"
+  },
+  {
+   "silver": "c79af943-5656-43de-b19b-04b0a03ce26b",
+   "from": "1b8b1537-97da-44ec-94e3-327040c6a1c5",
+   "to": "f554f43c-2647-4863-803f-283c30d54c48"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "14d37c4b-1a30-42f5-a62b-1ecf3c49223a",
+   "gone": "45fe5e54-9edd-482f-a1ea-06c0a779b202",
+   "name": "НИВЕА Дезодоранс За Мажи Диип 150мл",
+   "members": [
+    "445284aa-ccc2-45c7-b340-ac43e5d8058b",
+    "3f4a6576-2e59-424c-bf4e-fd894281b5fe",
+    "388f7dfe-6f69-4ee6-a3e1-790eb5016705",
+    "599dd2a7-7d48-4bd0-bc7c-f1b3c5b77ad7"
+   ]
+  },
+  {
+   "keep": "0f8bb65c-c0b1-4114-8f5c-c84927db6daf",
+   "gone": "49397cba-78be-4903-b858-50d5b4550bf9",
+   "name": "НИВЕА Део Спреј Дип Спорт 150мл",
+   "members": [
+    "09c0c05d-fea5-452b-96e4-67af9693491c",
+    "a8886063-acdf-495d-9ccd-e8d4b2be7b65"
+   ]
+  },
+  {
+   "keep": "0f8bb65c-c0b1-4114-8f5c-c84927db6daf",
+   "gone": "7a30faaf-8b85-4ab3-8bb8-501190ad5825",
+   "name": "НИВЕА Deo Спреј Deep Sport 150мл",
+   "members": [
+    "2a30ce8b-8290-4b9d-a6cb-8dcc87b64c5b"
+   ]
+  },
+  {
+   "keep": "0f8bb65c-c0b1-4114-8f5c-c84927db6daf",
+   "gone": "f655cd5e-60d0-449b-8975-ca750881a5e4",
+   "name": "НИВЕА 93381 Deep Sport Men Deo Sprej",
+   "members": [
+    "6a9463db-5a18-4f21-bfe3-a1451528f1bb"
+   ]
+  },
+  {
+   "keep": "3e1aa778-93bf-4be1-9647-cbc95ad37d7d",
+   "gone": "3851705a-195c-4266-abd0-4248ef673946",
+   "name": "НИВЕА 95670 Деп Бит Спреј 150мл",
+   "members": [
+    "5c7fbbe2-faa0-4b41-8b14-dd2e3ff36d9d"
+   ]
+  },
+  {
+   "keep": "a692ea2e-2856-4c98-ad6e-b6e8e5a51ff0",
+   "gone": "6516c122-c6a4-4541-bbd8-ae99ab56dccf",
+   "name": "НИВЕА Deo Спреј Fresh Active 150мл",
+   "members": [
+    "1e9fdaac-8e31-4c61-95c1-e61c87c643df"
+   ]
+  },
+  {
+   "keep": "9783b0c5-c93e-4d22-8a39-e37bccd59ab8",
+   "gone": "210fb5c2-0262-4b62-a1ad-f210ac36f08f",
+   "name": "НИВЕА Део Спреј За Мажи Фреш Сензејшн 150мл",
+   "members": [
+    "ae9b2ce1-df92-436e-b601-5a88029eef08",
+    "67059575-2e10-4f3d-a142-37ae6496e2a2"
+   ]
+  },
+  {
+   "keep": "f99444b5-8ef6-45b9-b75a-463260079b5c",
+   "gone": "0bb0b700-837e-4d80-a287-414742498d80",
+   "name": "НИВЕА Део Фреш Сензејшн 150мл",
+   "members": [
+    "0bded2ae-93bf-4ab3-add0-58d645ff78f4",
+    "e4a7b5c2-9f78-440b-b0de-b082969dda31",
+    "5ba4a41c-7a8f-4aa9-9e21-045bd12345a9"
+   ]
+  },
+  {
+   "keep": "f99444b5-8ef6-45b9-b75a-463260079b5c",
+   "gone": "0d52e41f-9048-492a-bbda-bf8e0d6d3419",
+   "name": "НИВЕА Men Fresh Sensation Дезодоранс 98522",
+   "members": [
+    "2c9c377c-533c-488f-9454-fdc03ce718c7"
+   ]
+  },
+  {
+   "keep": "2d65d80b-3457-456b-a31b-9daeeb9ea984",
+   "gone": "0cac2a25-07d2-4307-a074-a1d291373555",
+   "name": "НИВЕА Men Fresh Sensation Дезодоранс 98525",
+   "members": [
+    "b0e42545-5ac2-42b9-bcaf-b237f6559f1e"
+   ]
+  },
+  {
+   "keep": "64591b02-a009-4b9f-9c83-07ee04b9c114",
+   "gone": "2a230b47-f8da-4934-bb24-5b1af06016d7",
+   "name": "НИВЕА Men Fresh Sensation Рол-Он",
+   "members": [
+    "2c0e43d2-44ed-469a-80c6-dbeb8a28dff5"
+   ]
+  },
+  {
+   "keep": "474fe092-73d4-4ed5-8a14-c315d163cc8c",
+   "gone": "732593ea-43cf-4b33-b3ff-cc843f5a13ef",
+   "name": "НИВЕА Men Fresh Ocean Спреј",
+   "members": [
+    "92ffd2ec-4a41-4724-9a9b-ae0c807ab7d1"
+   ]
+  },
+  {
+   "keep": "474fe092-73d4-4ed5-8a14-c315d163cc8c",
+   "gone": "eadee237-4034-4345-894f-af8c92adcfe7",
+   "name": "НИВЕА Deo Спреј Fresh Ocean 150мл",
+   "members": [
+    "d52a6661-6a69-4114-8218-1687c1f7db57"
+   ]
+  },
+  {
+   "keep": "9f6b7fff-8f29-40fa-be4e-bd4926713dd6",
+   "gone": "db0ba7c4-fddd-4576-80aa-47f2c6a4a12e",
+   "name": "НИВЕА Ролон Фреш Оушн Мен 50мл. 80054",
+   "members": [
+    "305baa94-db00-49ad-9b35-bb9059afca7b"
+   ]
+  },
+  {
+   "keep": "738b7302-ea41-4ea9-9294-e18bebdf211e",
+   "gone": "7dd75c2b-2e54-4b10-a042-deca81e41a67",
+   "name": "НИВЕА Део Ролон Фреш За Мажи 50мл",
+   "members": [
+    "94b441d6-97db-44dc-9737-0f48beafe665",
+    "f1079935-4a6f-4785-9eba-1c5b405ee391",
+    "54331c72-0ea1-4771-880a-d038a28523be"
+   ]
+  },
+  {
+   "keep": "738b7302-ea41-4ea9-9294-e18bebdf211e",
+   "gone": "503548a7-6350-40a2-bb30-3176e3f1c82b",
+   "name": "НИВЕА Ролон Фреш За Мажи 50мл",
+   "members": [
+    "46fa1f16-ff0b-4ba3-b236-8dc064deb3b4"
+   ]
+  },
+  {
+   "keep": "474a60f9-7b49-4a90-a338-cc7a116d0dce",
+   "gone": "9d808160-b9a2-4e70-9d4f-7ec1c716a05e",
+   "name": "НИВЕА Deo Roll-On Fresh Men 50мл",
+   "members": [
+    "2df52f4b-f9cb-4a18-ae6c-fcda65a10f61"
+   ]
+  },
+  {
+   "keep": "51a4f80a-afe3-4824-9c86-d4a3b92c4d3e",
+   "gone": "76d8ca21-10c6-44fe-9cb2-93b3ae4872a8",
+   "name": "НИВЕА Део Блек Енд Вајт Ултимате 150мл",
+   "members": [
+    "2f603e35-527a-4e1b-8455-adc58f92771f"
+   ]
+  },
+  {
+   "keep": "51a4f80a-afe3-4824-9c86-d4a3b92c4d3e",
+   "gone": "399adc78-157a-4466-9a79-c26b47a367df",
+   "name": "НИВЕА Део Инвизибл Б&В Ултимејт 150мл",
+   "members": [
+    "1353caac-0c32-4ca5-9fc4-305652b6822d",
+    "26cac05d-aeb1-4def-9127-821e8fca9b4d",
+    "8afbdc9d-2703-4739-be26-e031a57ae01d"
+   ]
+  },
+  {
+   "keep": "da3ad8de-179b-43c7-862c-486d670b18e0",
+   "gone": "2f5b066b-8e5a-4667-aad8-81913f6cbeb3",
+   "name": "НИВЕА Део Спреј Мен Аква Кул 150мл",
+   "members": [
+    "c9a540de-b4d0-4f02-ae17-dba928cebd7b"
+   ]
+  },
+  {
+   "keep": "da3ad8de-179b-43c7-862c-486d670b18e0",
+   "gone": "b1484d2a-0bf9-4309-9e6c-c97e4cb480a9",
+   "name": "НИВЕА Мен Део Спреј Аква Кул 150мл",
+   "members": [
+    "fd7f9f7b-b4f9-44e7-a8c9-1064277fd0b0"
+   ]
+  },
+  {
+   "keep": "e64cbc5d-023d-4438-a8ca-720b9fee9d54",
+   "gone": "4e11a680-833e-4f5b-bce9-70018f1f9cfb",
+   "name": "НИВЕА Део Ролон За Мажи Аква Кул 50мл",
+   "members": [
+    "c2a7b292-7aa9-4d99-9fc5-0593a325fe67"
+   ]
+  },
+  {
+   "keep": "9b4776e6-7ca4-4763-a7bc-9656186c5897",
+   "gone": "20d2d45f-d768-4f1c-bbc8-a177d022cfe1",
+   "name": "НИВЕА Men Cool Kick Fresh Спреј",
+   "members": [
+    "eb7d1c0d-3b54-42ca-a9c2-8f21f70c010c"
+   ]
+  },
+  {
+   "keep": "18de6c73-0993-41b0-9fa4-bd0d17de806f",
+   "gone": "642b6353-5d30-47e1-8781-efddfefae975",
+   "name": "НИВЕА Део Ролон За Мажи Кул Кик Фреш 50мл",
+   "members": [
+    "df4ae694-5272-4013-b457-35e21a1a7c25"
+   ]
+  },
+  {
+   "keep": "18de6c73-0993-41b0-9fa4-bd0d17de806f",
+   "gone": "9b0eb9d4-41a5-4324-bd33-eb0c2656856f",
+   "name": "НИВЕА Men Cool Kick Fresh Рол-Он",
+   "members": [
+    "b381192e-0402-4e95-b46d-2068aef42206"
+   ]
+  },
+  {
+   "keep": "18de6c73-0993-41b0-9fa4-bd0d17de806f",
+   "gone": "0ec0cba7-3f9d-4363-aac6-de3516015973",
+   "name": "НИВЕА Фреш Кул Кик Рол-Он 50мл",
+   "members": [
+    "4caf4acc-62b6-4106-9ccf-6fe5d1cba3d7"
+   ]
+  },
+  {
+   "keep": "ece3cea3-fa1d-4ed4-b8be-1cd78b8c291d",
+   "gone": "584b0246-ad40-498f-94ef-f7dc14ea1792",
+   "name": "НИВЕА Мен Део Спреј Протект & Кер 150мл",
+   "members": [
+    "314e380a-1a0f-432f-a1f6-0e33357f01bc",
+    "29c64f2a-e078-4b5d-ba25-23beb208bfeb"
+   ]
+  },
+  {
+   "keep": "ece3cea3-fa1d-4ed4-b8be-1cd78b8c291d",
+   "gone": "9ba72754-e149-4fbb-b8ec-e23b6b73405b",
+   "name": "НИВЕА Deo Спреј Protect & Care Men 150мл",
+   "members": [
+    "6d8451f3-7a69-4c32-8978-dbc9785ff645"
+   ]
+  },
+  {
+   "keep": "ece3cea3-fa1d-4ed4-b8be-1cd78b8c291d",
+   "gone": "a0ceaa61-b9ac-4ffc-9c83-2437406480f1",
+   "name": "НИВЕА Men Protect & Care Дезодоранс",
+   "members": [
+    "4baf5666-9088-49ac-9d5a-19f236c9757b"
+   ]
+  },
+  {
+   "keep": "279fc372-6276-4554-808b-0c2c3ff23090",
+   "gone": "45324bc6-3257-4629-bc4f-1fbfa10759ef",
+   "name": "НИВЕА Рол Он Протект&Кеар Мен 50мл 85948",
+   "members": [
+    "2db3998f-8633-476b-bd21-c83ece904974"
+   ]
+  },
+  {
+   "keep": "279fc372-6276-4554-808b-0c2c3ff23090",
+   "gone": "7e7f7273-c7be-4575-981f-072a198f4bfa",
+   "name": "НИВЕА Deo Roll-On Protect & Care Men",
+   "members": [
+    "7b31d160-efb5-4ebe-844a-2728d57664b8"
+   ]
+  },
+  {
+   "keep": "279fc372-6276-4554-808b-0c2c3ff23090",
+   "gone": "c1548faa-2f93-4173-9f04-8ed69fd3f441",
+   "name": "НИВЕА Ролон M Protekt&Ker 50мл",
+   "members": [
+    "9abd1c15-4866-4f71-96a6-a7485d95b84c"
+   ]
+  },
+  {
+   "keep": "595614e8-6704-4c0e-9e4b-9bedbd542fd0",
+   "gone": "e2d64f8c-081d-4b90-ba4b-261610bd1c0f",
+   "name": "НИВЕА Део Спреј Сензитив За Мажи 150мл",
+   "members": [
+    "6fc7409f-e0e5-4e6d-8e18-b3b686914145",
+    "bde939d8-c501-4aab-a75d-70d5f38200f7"
+   ]
+  },
+  {
+   "keep": "595614e8-6704-4c0e-9e4b-9bedbd542fd0",
+   "gone": "740acfa9-1454-4ae1-88f5-5df369c8c31a",
+   "name": "НИВЕА Deo Sensitive Man 150мл.",
+   "members": [
+    "3ff108a3-29d5-4113-8337-a15cca5b18ac"
+   ]
+  },
+  {
+   "keep": "595614e8-6704-4c0e-9e4b-9bedbd542fd0",
+   "gone": "c3338caf-4441-43b9-8c58-26f725b1a0c4",
+   "name": "НИВЕА Deo Спреј Sensitive 150мл",
+   "members": [
+    "2f0dff6f-8849-4b57-a7d6-1751aa6c2cdc"
+   ]
+  },
+  {
+   "keep": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "gone": "45dd6b53-db9c-4687-97b4-9a0f8c0a9eff",
+   "name": "НИВЕА Део Спреј Силвер Мен 150мл",
+   "members": [
+    "8b0419f2-9d98-4aad-b5e5-398d74ae9571",
+    "88e2c98e-2a2f-462b-acaa-30818985266e"
+   ]
+  },
+  {
+   "keep": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "gone": "642f7aca-4995-4979-a79c-a5344922f25e",
+   "name": "НИВЕА Дезодоранс Силвер За Мажи 150мл",
+   "members": [
+    "a3fc9182-976c-45a2-aa8c-354aaa895b0e"
+   ]
+  },
+  {
+   "keep": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "gone": "4e2bd079-7e94-41bd-939d-9f8cf10383dc",
+   "name": "НИВЕА Men Silver Protect Дезодоранс",
+   "members": [
+    "cf9edecf-8ec3-4b23-9b8a-1f81835c9df6"
+   ]
+  },
+  {
+   "keep": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "gone": "ee3a37b3-0eca-4f3a-992b-67e994a0c0aa",
+   "name": "НИВЕА Део Силвер Протект 150мл",
+   "members": [
+    "0def87d0-7711-4a7c-b1e7-fef5a2fef2fe"
+   ]
+  },
+  {
+   "keep": "364a48cc-d3fe-4704-97be-c6ef4270ae05",
+   "gone": "16714a4a-fa3e-412c-8b15-cfd10ce108b9",
+   "name": "НИВЕА Ролон Silver Protect 50мл",
+   "members": [
+    "b8a98e87-fa6e-4314-88bd-c478263aff63",
+    "1d0270c1-8b86-4b19-95b5-a94da2c43bc1"
+   ]
+  },
+  {
+   "keep": "364a48cc-d3fe-4704-97be-c6ef4270ae05",
+   "gone": "a8f2ab7f-89d2-44e1-8a72-b79e62f66f78",
+   "name": "НИВЕА Deo Roll-On Silver Protect",
+   "members": [
+    "6e76c025-e6c6-4414-ba7e-8eeced3ef73a",
+    "12d0e8ee-2b1c-4326-b594-52c262a20ddb"
+   ]
+  },
+  {
+   "keep": "3aefa0b1-8d03-44a5-bc77-68aa3537e2d0",
+   "gone": "e27b4303-3d7b-4f1c-85f1-da0e9d6262b4",
+   "name": "НИВЕА Део Стик За Мажи Силвер Протект 50мл",
+   "members": [
+    "e1dae0d5-89de-4b94-a445-cac8b91cfe36",
+    "7dc6bde5-2ae8-4613-83d3-d67bfc690f8d",
+    "c87d2882-fdb7-4e28-b8fd-ab2f17545a8d"
+   ]
+  },
+  {
+   "keep": "3aefa0b1-8d03-44a5-bc77-68aa3537e2d0",
+   "gone": "8e94cf62-28cf-4454-850f-7c152b42a43e",
+   "name": "НИВЕА 83181 Silver Protect Men",
+   "members": [
+    "67471c8f-71a1-4450-9362-9b0fbf768ee9"
+   ]
+  },
+  {
+   "keep": "119af85b-be52-4091-9851-ee7a78b8b368",
+   "gone": "9e23926d-4879-46e5-bd6f-abb514334fb3",
+   "name": "НИВЕА Део Ролон Дип 50мл",
+   "members": [
+    "ba7b8259-bf2e-4ecc-bfac-6147a61a34df",
+    "5bf90241-91dd-4e6a-aea1-2d5553cb1443",
+    "51107c3c-352b-479e-8323-373b213bdb74"
+   ]
+  },
+  {
+   "keep": "55d10bbf-82d6-4107-9fc1-e419b128f99e",
+   "gone": "5c235343-a61c-45b2-a06a-607539e8a783",
+   "name": "НИВЕА Men Deep Beat Рол-Он",
+   "members": [
+    "55a74e2b-91a1-4b85-a5a6-321ae483f5de"
+   ]
+  },
+  {
+   "keep": "14d1e0f3-c521-4233-bed8-99717cd08680",
+   "gone": "71f8c04d-beff-4c92-8ee6-21bed0009cf7",
+   "name": "НИВЕА Men Deep Sport Дезодоранс",
+   "members": [
+    "f0f4db13-cd0b-44d4-8913-10b5bd128303"
+   ]
+  },
+  {
+   "keep": "3e6813b5-3a10-4b39-bf93-f67cb456f439",
+   "gone": "263344e2-43d5-4c0a-a61d-b17a39066732",
+   "name": "НИВЕА Део Стик Дип За Мажи 50мл",
+   "members": [
+    "78878510-b2da-4234-85b4-aef9e6a90228",
+    "826e1210-365a-4521-a58a-15c7b6e18d1a"
+   ]
+  },
+  {
+   "keep": "3e6813b5-3a10-4b39-bf93-f67cb456f439",
+   "gone": "6037e6d8-b5ac-4310-942d-be55af09a3bc",
+   "name": "НИВЕА Део Стик Deep 50мл",
+   "members": [
+    "efd584a4-81a8-40bc-a0dd-91a58c568c33"
+   ]
+  },
+  {
+   "keep": "3e6813b5-3a10-4b39-bf93-f67cb456f439",
+   "gone": "9808b2cb-20f3-4a11-b24a-bcea1d78a044",
+   "name": "НИВЕА Дезодоранс Стик Машки 50мл",
+   "members": [
+    "58930ab0-eb00-4b1f-9d53-1f4efc570ffa"
+   ]
+  },
+  {
+   "keep": "923d83da-f335-437d-a0aa-a1507a7ba434",
+   "gone": "93c81710-eb47-42fc-b627-048be9095ec3",
+   "name": "НИВЕА Deo Men Fresh Active Стик",
+   "members": [
+    "b3d995e9-f060-4e83-9e82-ab530dc64709"
+   ]
+  },
+  {
+   "keep": "923d83da-f335-437d-a0aa-a1507a7ba434",
+   "gone": "12fd02da-7fcd-4b3f-938e-8c3a4eaed2a1",
+   "name": "НИВЕА Men Fresh Active Дезодоранс",
+   "members": [
+    "3e5b1aec-9443-4ec7-a6ea-db205a95ec47"
+   ]
+  },
+  {
+   "keep": "fa321da5-a9f8-45b7-ad0d-80764e256ec4",
+   "gone": "1116e159-c8c3-4ce3-bf06-2abec62f11d6",
+   "name": "НИВЕА Део Стик За Мажи Фреш Актив 50мл",
+   "members": [
+    "3146b79f-33dc-4906-b1bc-f6f7058d6a2e",
+    "9b063802-671c-4bed-8af5-ea8c1e242dc8"
+   ]
+  },
+  {
+   "keep": "fa321da5-a9f8-45b7-ad0d-80764e256ec4",
+   "gone": "c13c075b-6568-46af-aba5-f3a673401e7b",
+   "name": "НИВЕА 83143 Fresh Kick Men Deo Stik",
+   "members": [
+    "3549187b-a328-4eea-a0d6-85facb187ec7"
+   ]
+  },
+  {
+   "keep": "fa321da5-a9f8-45b7-ad0d-80764e256ec4",
+   "gone": "25743968-ddaf-4ad2-afd8-ccf74d8feddc",
+   "name": "НИВЕА Deo Fresh Kick Стик 50мл",
+   "members": [
+    "637927d9-1a66-4902-8aa0-cf101d0e173a"
+   ]
+  },
+  {
+   "keep": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "gone": "4ca8ded8-15d6-4da6-bb37-a936aba25fdc",
+   "name": "НИВЕА Део Инвизибл Епик Стик За Мажи 50мл",
+   "members": [
+    "97eb23f0-bb19-4b33-a4aa-3856a18f2ddf"
+   ]
+  },
+  {
+   "keep": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "gone": "a19fdfac-24ee-4e6e-a89a-a8632da1ebb3",
+   "name": "НИВЕА Men Invisible Epic Night Стик",
+   "members": [
+    "aed20450-859d-4fb6-a3e5-02134dd82087"
+   ]
+  },
+  {
+   "keep": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "gone": "76859d2b-be61-4ffc-8189-44ebf7f60292",
+   "name": "НИВЕА Део Ролон Инвизибл Блек Енд Вајт Епик За Мажи 50мл",
+   "members": [
+    "3dbc2487-bf1a-423f-96d5-a8c102b5ac4b"
+   ]
+  },
+  {
+   "keep": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "gone": "36f6a4ef-1a5e-4156-8de7-10e5105682a6",
+   "name": "НИВЕА Men Invisible Black & White Дезодоранс",
+   "members": [
+    "77582288-0eb5-4696-aac8-8b493b725086"
+   ]
+  },
+  {
+   "keep": "d99d3c14-7b42-4311-8545-646a2dd6070a",
+   "gone": "803dc7ca-c918-4fbe-b5fc-a9c8d46309b5",
+   "name": "НИВЕА Део Стик Инв. Бев Епик Најт 50мл",
+   "members": [
+    "f72ba699-eaf8-4c14-896f-aac88eae1b17"
+   ]
+  },
+  {
+   "keep": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "gone": "f911e34a-ed59-48cf-9ed7-cd76af7fa2ae",
+   "name": "НИВЕА Део Ролон Ивизибл Блек Енд Вајт Епик За Мажи 50мл",
+   "members": [
+    "6f1ebfc2-1b49-428c-a674-3b1006f7795c"
+   ]
+  },
+  {
+   "keep": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "gone": "37e566bc-0ef6-4dcb-b815-a1b358202fcb",
+   "name": "НИВЕА Део Инвизибл Епик Ролон За Мажи 50мл",
+   "members": [
+    "208b3cb0-a1a5-4a03-9e89-8b3fc8bf4f57"
+   ]
+  },
+  {
+   "keep": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "gone": "c0935466-cd5a-4b02-b21f-38a0bc95ace0",
+   "name": "НИВЕА Део Men Invisible Epic Night Рол-Он",
+   "members": [
+    "d292dcff-2aac-4a32-9155-ec48ff3337d6"
+   ]
+  },
+  {
+   "keep": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "gone": "fa5e943f-9725-4175-b0e6-78d7cdbdff09",
+   "name": "НИВЕА Deo Roll-On Black & White Epic Night",
+   "members": [
+    "edfb3d02-2f73-4bbf-ba14-1543546359c9"
+   ]
+  },
+  {
+   "keep": "5792ba25-29b0-4cea-ad9d-906165b78751",
+   "gone": "70e95f84-1516-46cb-92fb-5fdd8394fefb",
+   "name": "НИВЕА 98960 DEO MEN Invisible B&W",
+   "members": [
+    "cbc1f00a-56e8-42c4-85a0-d48a932f2f4f"
+   ]
+  },
+  {
+   "keep": "275d8ebf-f13b-40ee-bee3-719f2a873626",
+   "gone": "5f4ba49b-a680-424b-abb9-a56a7ac3085b",
+   "name": "НИВЕА Део Спреј Инвизибл Епик Најт За Мажи 150мл",
+   "members": [
+    "3b2782f4-a102-4606-b50a-ee56f41f0d2d"
+   ]
+  },
+  {
+   "keep": "275d8ebf-f13b-40ee-bee3-719f2a873626",
+   "gone": "9cff1531-a135-4036-9534-7bfe81037c95",
+   "name": "НИВЕА Дезодоранс Део Спреј Епик Најт 150мл",
+   "members": [
+    "10305ef7-42f6-4246-a101-5f0a6d398234"
+   ]
+  },
+  {
+   "keep": "275d8ebf-f13b-40ee-bee3-719f2a873626",
+   "gone": "425d36eb-a321-425c-84d4-f82a91a39c86",
+   "name": "НИВЕА Deo Men Invisible Black & White Epic Спреј 150мл",
+   "members": [
+    "0a28e095-2ae9-488c-8d2a-934d4d284a93"
+   ]
+  },
+  {
+   "keep": "50c2a2ae-97b6-44cb-be47-e7c4775b2250",
+   "gone": "6d02ccc9-9122-4474-9c9d-33fdc1894495",
+   "name": "НИВЕА Део М Инвизибл БВ 150мл",
+   "members": [
+    "babbfbf2-3bfd-42bc-aef4-9ed5b967b1c9",
+    "0e1c9ea5-824b-43b8-801d-e11fce0c5b9d",
+    "56fd96ae-51c5-4634-986d-a2f0cce4546f",
+    "c7dfb7e3-4823-487f-b359-17543e6e5e26"
+   ]
+  },
+  {
+   "keep": "50c2a2ae-97b6-44cb-be47-e7c4775b2250",
+   "gone": "0dfbdd74-593d-493f-9129-6275f8817fe1",
+   "name": "НИВЕА Deo Invisible Fresh Men 150мл.",
+   "members": [
+    "74908a72-dd42-485c-9ec3-771745ab6f6b"
+   ]
+  },
+  {
+   "keep": "7cace619-6bd3-4fe8-b587-8f69f6f8e44f",
+   "gone": "33d842c9-b448-4cb5-983a-3e366fbe8e4e",
+   "name": "НИВЕА Део Мен Инвизибл Епик Најт Спреј 200мл",
+   "members": [
+    "4bfaeb18-ace7-41e7-8a25-5b514a6151a5"
+   ]
+  },
+  {
+   "keep": "7cace619-6bd3-4fe8-b587-8f69f6f8e44f",
+   "gone": "1bcddc9c-c2c2-42e0-b282-1ad35e75f8ae",
+   "name": "НИВЕА Deo Men Invisible Black & White Epic Спреј 200мл",
+   "members": [
+    "66617a5d-cc39-4135-a9c5-4dc726b12258"
+   ]
+  },
+  {
+   "keep": "7cace619-6bd3-4fe8-b587-8f69f6f8e44f",
+   "gone": "8a6aa125-616c-4fd4-9fd8-f87c02e825c3",
+   "name": "НИВЕА Men Invisible Black & White Дезодоранс",
+   "members": [
+    "7576968e-d12f-485d-867d-e5bd08fa42b8"
+   ]
+  },
+  {
+   "keep": "8c0ff938-3311-4ada-8679-081b5ebe6444",
+   "gone": "f2e6f999-1260-47db-a377-712f29987ed3",
+   "name": "НИВЕА Део Инвизибл Аутентик 200мл",
+   "members": [
+    "7b41dda0-bfcf-434c-afe4-314164e2519c",
+    "f92c5abe-a280-4997-98f0-7b4af2657850",
+    "4ede09be-d7fb-455d-bf98-cbceec5a0632"
+   ]
+  },
+  {
+   "keep": "b8737262-2ae0-466e-bce0-c9663c94d87f",
+   "gone": "452d5df2-4cf3-43f2-aef6-19d55ceaa60a",
+   "name": "НИВЕА Део Мен Инвизибл Б&Њ Фреш 200мл",
+   "members": [
+    "a8c7981a-db40-4ea7-bf41-4066531d395c"
+   ]
+  },
+  {
+   "keep": "b8737262-2ae0-466e-bce0-c9663c94d87f",
+   "gone": "cc9e3461-ed30-4902-8ee4-80a13bc3e252",
+   "name": "НИВЕА Дезодоранс Машки 200мл Инвизибл",
+   "members": [
+    "eb6a17d6-d15b-4520-b8bd-a6e65d1594a6"
+   ]
+  },
+  {
+   "keep": "edaf476f-b468-4e18-83db-a4c18390fadd",
+   "gone": "46ffe260-f941-440a-b281-d0ff0e0764e6",
+   "name": "НИВЕА Део М Инвизибл БВ Оригинал 150мл",
+   "members": [
+    "722a24a0-eb06-4b26-926c-628cee4bf2fa"
+   ]
+  },
+  {
+   "keep": "edaf476f-b468-4e18-83db-a4c18390fadd",
+   "gone": "084d2c77-fa50-4883-91b2-cdf108d5c039",
+   "name": "НИВЕА Део Блек Енд Вајт Оригинал 150мл",
+   "members": [
+    "93009a27-51b9-4628-a0e3-e56f4d11aa10",
+    "c7b2ded0-bbac-4b76-add1-f1136ac526dd"
+   ]
+  },
+  {
+   "keep": "edaf476f-b468-4e18-83db-a4c18390fadd",
+   "gone": "ef222b06-95b1-4e81-ad32-fbbee7f235b5",
+   "name": "НИВЕА Мен Део Спреј Блек&Вајт 150мл",
+   "members": [
+    "984036d4-9ffc-43b2-856f-673d20d0178b"
+   ]
+  },
+  {
+   "keep": "54c99c15-366f-4584-90e7-9277b6297f09",
+   "gone": "18f6fdcc-140a-4a8f-8ce7-2cfbdaf6a34c",
+   "name": "НИВЕА Део Ролон За Мажи Инвизибл Пауер 50мл",
+   "members": [
+    "965fa9e1-4c72-4ef8-8e4c-c173cd8555c7"
+   ]
+  },
+  {
+   "keep": "54c99c15-366f-4584-90e7-9277b6297f09",
+   "gone": "143d595b-32ea-44e6-8ab6-fdeb421ba3d4",
+   "name": "НИВЕА Deo Roll-On Men Invisible Power",
+   "members": [
+    "9e5bb489-e9e5-47cc-991a-e6186d1faedf"
+   ]
+  },
+  {
+   "keep": "e2e3f4f2-596f-4de0-9d92-07dcc1de668c",
+   "gone": "b60ed73e-a204-4240-a8dd-c70e8833177d",
+   "name": "НИВЕА Мен Део Инвизибл Пауер 150мл",
+   "members": [
+    "93c3300c-dd2a-4519-8818-e878fd2fef47"
+   ]
+  },
+  {
+   "keep": "e2e3f4f2-596f-4de0-9d92-07dcc1de668c",
+   "gone": "46ddf346-0950-4665-b525-96ae74880106",
+   "name": "НИВЕА Дезодоранс За Мажи Инвизибл Пауер 150мл",
+   "members": [
+    "94c03715-42c2-43a6-b25d-f7eea9620396"
+   ]
+  },
+  {
+   "keep": "e2e3f4f2-596f-4de0-9d92-07dcc1de668c",
+   "gone": "d2c17999-bff3-4e94-b072-6dd1ce665368",
+   "name": "НИВЕА Део Спреј Инвизибил Пауер 150 мл",
+   "members": [
+    "d5399b8c-53da-4ea8-81cf-4ea7007e9a76"
+   ]
+  },
+  {
+   "keep": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "gone": "56daf434-9dc6-4df8-ab37-353f5d712bfe",
+   "name": "НИВЕА Men Ролон Invisible Original 50мл",
+   "members": [
+    "e02e7547-3cee-461e-a83b-77884221fd91"
+   ]
+  },
+  {
+   "keep": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "gone": "d5336da1-1063-4b08-886e-7b09687206af",
+   "name": "НИВЕА Ролон Машки Инвизибл Оригинал Б&В 50мл",
+   "members": [
+    "4d429b76-4996-41ce-acf3-56d47a5b1455"
+   ]
+  },
+  {
+   "keep": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "gone": "be736db4-b021-43e1-a259-cfd3e38bfb91",
+   "name": "НИВЕА Мен Рол Он Инвизибл Блек & Вајт 50мл",
+   "members": [
+    "72754a6d-c3f8-4884-8b94-f91797b869c9"
+   ]
+  },
+  {
+   "keep": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "gone": "ab9e5c31-62c1-4c21-abd8-009c0b9192b2",
+   "name": "НИВЕА Мен Ролон Инвизибл Блек И Вајт 50мл",
+   "members": [
+    "5c139aac-ad94-45a6-8be1-b22c5242fc48"
+   ]
+  },
+  {
+   "keep": "f554f43c-2647-4863-803f-283c30d54c48",
+   "gone": "5338e1eb-ffd3-476e-bf34-06b6f21156c2",
+   "name": "НИВЕА Део Ролон Инвизибл Ултимејт Импакт",
+   "members": [
+    "4fe5ecc1-fb9a-4790-b985-0f18df22df23"
+   ]
+  },
+  {
+   "keep": "f554f43c-2647-4863-803f-283c30d54c48",
+   "gone": "251fe14b-763d-41de-83a5-a31138ec6ad9",
+   "name": "НИВЕА Ролон Мен Б&В Ултимејт 50мл 85392",
+   "members": [
+    "868129ba-2981-4f2b-8b0c-624ce475ff1a"
+   ]
+  },
+  {
+   "keep": "f554f43c-2647-4863-803f-283c30d54c48",
+   "gone": "86f1a537-2a95-424f-8ed8-04128a9f92f4",
+   "name": "НИВЕА 85392 Deo Men Invisible B&W",
+   "members": [
+    "0f9925c8-32d5-440c-afd7-4d82bc53be11"
+   ]
+  },
+  {
+   "keep": "b1b21a4a-5c5f-4996-bb28-4a2f9602508d",
+   "gone": "13f1ef7b-7f28-4619-8bed-7d1df559bce7",
+   "name": "НИВЕА Део Спреј Дерма Контрол За Мажи 150мл",
+   "members": [
+    "cea9a1ca-7a01-462f-a3ef-504552fb0a26",
+    "3a3b7674-d6e8-4032-aa89-81bc27bf2e59",
+    "91518385-7a3c-4367-8c38-e7f9b96270a9"
+   ]
+  },
+  {
+   "keep": "021bc54e-600f-4f25-b475-b1ba3f49df1e",
+   "gone": "f95c4c8b-d043-4693-9d87-1b034544e3ef",
+   "name": "НИВЕА Део Спреј Дифенд Дерма Контрол За Мажи 150мл",
+   "members": [
+    "8e5e17c6-968a-41fc-826d-f54fd8d10905"
+   ]
+  },
+  {
+   "keep": "021bc54e-600f-4f25-b475-b1ba3f49df1e",
+   "gone": "ae7f557e-33dc-43a1-b512-3d68345c5066",
+   "name": "НИВЕА Део Дезодоранс Дерма Дефенд Екстра",
+   "members": [
+    "0a8ddc2c-9361-41d4-b681-ce4f4458b96c",
+    "39cab4fc-47fb-4184-928f-2f4fe21195b1"
+   ]
+  },
+  {
+   "keep": "021bc54e-600f-4f25-b475-b1ba3f49df1e",
+   "gone": "6e7a5777-4456-4f51-a843-2162cbd91894",
+   "name": "НИВЕА Deo Спреј Derma Control 150мл",
+   "members": [
+    "c1cd1f51-e66d-408c-a8ac-e25d6ce8ae26"
+   ]
+  },
+  {
+   "keep": "a67f7fa0-2c92-4cce-b8c7-3be2f53aede2",
+   "gone": "30fca74b-68c5-4da1-8509-4fb8ecf95948",
+   "name": "НИВЕА Део Ролон Дифенд Дерма Контрол За Мажи 50мл",
+   "members": [
+    "f3da3ed5-f015-4cf2-b1e3-b6729f6c2fd2"
+   ]
+  },
+  {
+   "keep": "a67f7fa0-2c92-4cce-b8c7-3be2f53aede2",
+   "gone": "43577e69-a463-47cf-9c34-940a0424477d",
+   "name": "НИВЕА Deo Men Derma Control Defence Roll-On",
+   "members": [
+    "59270589-06d0-42bf-ac26-c53479a57736"
+   ]
+  },
+  {
+   "keep": "a67f7fa0-2c92-4cce-b8c7-3be2f53aede2",
+   "gone": "536f2fa3-a3e1-4b56-93c1-3b85d0d4bb17",
+   "name": "НИВЕА Men Derma Дезодоранс",
+   "members": [
+    "f4dd96b6-2955-4998-b767-d0a1df724f0e"
+   ]
+  },
+  {
+   "keep": "06d4f6e5-e4ef-47c4-a2d4-5bd51bfdfd99",
+   "gone": "f529d83e-6923-42af-ab97-d1c9005bc39c",
+   "name": "НИВЕА Deo Men Derma Control Sensitive Roll-On",
+   "members": [
+    "dad938e8-2f06-4176-ae29-9ff0fd0c0ca0"
+   ]
+  },
+  {
+   "keep": "06d4f6e5-e4ef-47c4-a2d4-5bd51bfdfd99",
+   "gone": "e91c4f55-0d6b-4969-9d77-3dd3083753ef",
+   "name": "НИВЕА 82983 DEO MEN Derma",
+   "members": [
+    "336c30c4-1b0c-452e-beba-27be95802681"
+   ]
+  },
+  {
+   "keep": "06d4f6e5-e4ef-47c4-a2d4-5bd51bfdfd99",
+   "gone": "7aba49e2-1eea-4dee-a4f9-6a6da96bd9d3",
+   "name": "НИВЕА Ролон 50мл Дерма Контрол",
+   "members": [
+    "088a3a89-1ccc-4620-ab28-342030d60f6b",
+    "4d730411-1be7-4bf1-9a36-4f60686682f6"
+   ]
+  },
+  {
+   "keep": "06d4f6e5-e4ef-47c4-a2d4-5bd51bfdfd99",
+   "gone": "0c72c4ff-c5e8-441c-8418-36a271851e91",
+   "name": "НИВЕА Део Мен Дерма Контрол Ролон 50мл",
+   "members": [
+    "2f008d9c-1fce-4695-8f5d-1b1a2ec56742",
+    "c1d8a4a9-7c0e-4087-899e-3e168397551b"
+   ]
+  },
+  {
+   "keep": "76336f37-0807-4c76-ac3d-41fc2f39d6ef",
+   "gone": "035e0e3a-2b5d-462b-b383-1c2def86ded8",
+   "name": "НИВЕА Део Спреј Актив Енерџи За Мажи 150мл",
+   "members": [
+    "7cd04cfb-74e7-4a6e-ad3b-7e22d28c9447"
+   ]
+  },
+  {
+   "keep": "76336f37-0807-4c76-ac3d-41fc2f39d6ef",
+   "gone": "8bdd0347-ba7a-4b12-b223-22355e55c404",
+   "name": "НИВЕА Дезодоранс Akti.ener 150мл",
+   "members": [
+    "213ce23e-858e-48b9-8365-7da37cfba5d3"
+   ]
+  },
+  {
+   "keep": "76336f37-0807-4c76-ac3d-41fc2f39d6ef",
+   "gone": "9dab0767-cf2a-4669-bb24-4e1f395e3d88",
+   "name": "НИВЕА Men Active Energy Дезодоранс",
+   "members": [
+    "ca95eda5-ef8e-4dc2-a228-bedaf56d0dc0"
+   ]
+  },
+  {
+   "keep": "76336f37-0807-4c76-ac3d-41fc2f39d6ef",
+   "gone": "c387c491-0676-483e-9acf-a7a0525c0e9a",
+   "name": "НИВЕА Мен Део Спреј Актив Енерџи 150мл",
+   "members": [
+    "5afb076f-7ccb-4f80-b5b7-3e09b4e7289f"
+   ]
+  },
+  {
+   "keep": "17f014a1-3402-4ee6-87b5-224a6f59a810",
+   "gone": "6fdd535c-69e0-4134-8bf7-26a87e4fdddb",
+   "name": "НИВЕА Ролон Актив Енерги За Мажи 50мл",
+   "members": [
+    "ff0f6e29-ab1d-40f9-98d2-5bf338ce8a0d"
+   ]
+  },
+  {
+   "keep": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "gone": "1df8b567-2de4-41ca-9b87-4a1b8df07452",
+   "name": "НИВЕА Део Спреј Фреш За Мажи 150мл",
+   "members": [
+    "0bd9aaa9-050b-453b-94f3-e92b9d62b2d3"
+   ]
+  },
+  {
+   "keep": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "gone": "6bd70107-5ec6-4247-8197-e28467ff60ce",
+   "name": "НИВЕА Дезодоранс Машки 150мл Фреш",
+   "members": [
+    "4f675c63-a2f0-439a-baaa-631e77c81728"
+   ]
+  },
+  {
+   "keep": "c368271e-5b72-412f-b08d-8f07713eb4cc",
+   "gone": "14233bed-3796-4c9a-a7e4-62b5918e6fe6",
+   "name": "НИВЕА Мен Део Фреш 150мл",
+   "members": [
+    "9a97fc23-59c4-4fdd-9fda-6e85731af3c4"
+   ]
+  },
+  {
+   "keep": "17ff2720-46f0-45bc-98fd-b7e14bfd675b",
+   "gone": "5c6af748-1cd9-42fc-a27f-2d136f415479",
+   "name": "НИВЕА Део За Мажи Екстра Комфор 150мл",
+   "members": [
+    "49adb4b9-59f2-4d8c-816b-2c3ab394bb54"
+   ]
+  }
+ ],
+ "images": []
+}

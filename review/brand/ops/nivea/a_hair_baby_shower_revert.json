@@ -1,0 +1,532 @@
+{
+ "brand": {
+  "id": "4f1e53e5-7de5-43de-8881-0c4f7daeb79b",
+  "canonical_name": "Нивеа",
+  "canonical_name_en": "Nivea",
+  "website_url": "https://www.nivea.com",
+  "logo_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-logo-8a5635e348.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-image.webp",
+  "logo_source_url": null,
+  "description": "Nivea is Beiersdorf's skin care brand from Hamburg, Germany, launched in 1911 with the cream in the blue tin. Today it covers creams, body lotions, deodorants, shower gels, sun care and men's care.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нивеа е брендот за нега на кожа на Бајерсдорф од Хамбург, Германија, лансиран во 1911 година со кремата во сината кутија. Денес опфаќа креми, лосиони за тело, дезодоранси, гелови за туширање, заштита од сонце и машка нега."
+  ],
+  [
+   "sq",
+   null,
+   "Nivea është marka e Beiersdorf për kujdesin e lëkurës nga Hamburgu, Gjermani, e lansuar në vitin 1911 me kremin në kutinë blu. Sot përfshin kremra, locione trupi, deodorantë, xhel dushi, mbrojtje nga dielli dhe kujdes për meshkuj."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "canonical_name": "НИВЕА Гел За Туширање Хаваи Крем 250мл",
+   "canonical_name_en": "NIVEA Hawaii Cream Shower Gel 250ml"
+  },
+  {
+   "id": "e366822d-8c84-4f28-b426-32ace6020334",
+   "canonical_name": "НИВЕА 2во1 Гел За Туширање За Девојчиња 250мл",
+   "canonical_name_en": "NIVEA 2in1 Shower Gel For Girls 250ml"
+  },
+  {
+   "id": "8fa0ab60-437a-4ecb-b295-7b399f3e669a",
+   "canonical_name": "НИВЕА 2во1 Гел За Туширање За Момчиња 250мл",
+   "canonical_name_en": "NIVEA 2in1 Shower Gel For Boys 250ml"
+  },
+  {
+   "id": "7789f756-149c-4c78-8d30-39584a4dca4f",
+   "canonical_name": "НИВЕА Купка Дајмонд 250мл",
+   "canonical_name_en": "NIVEA Bath Cream Diamond 250ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "7558a04f-a766-4d9d-9c59-5ae533d79b7b",
+   "from": "dd5930e4-4452-46fc-a6a1-ecd58751893e",
+   "to": "c427b6ff-bdf5-408d-a89b-2d93593c9a5a"
+  },
+  {
+   "silver": "fed4c71a-f89e-4a6d-abfc-a945d44d4607",
+   "from": "042e0e47-76c4-40a9-8f6e-384f1483450a",
+   "to": "5d5b0331-3600-478a-a45b-2d8a3ef53225"
+  },
+  {
+   "silver": "b816bfde-26ff-403b-9a83-108f7334ab4f",
+   "from": "c00431ea-88eb-4d56-b6a4-3e1a3bba1f96",
+   "to": "7b85456c-2b59-4d3d-91ac-b28cb59b3986"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "5a1ffed2-4825-4fe7-b84a-284c443ad3ec",
+   "gone": "ed3a0223-5575-499b-9ede-3d66270d53b1",
+   "name": "НИВЕА Балзам За Сјај Со Млечни Протеини За Права Коса 20",
+   "members": [
+    "b96661ec-4dcf-4e0f-acff-8fdf7f1af509",
+    "cb31ea7f-11b4-4801-8400-2ccbc39bd580"
+   ]
+  },
+  {
+   "keep": "1a359b7f-fde7-4e28-9b91-dd151494a887",
+   "gone": "d1f9cb58-626f-4ba9-a06a-b0be030424e5",
+   "name": "НИВЕА Балсам За Коса Color & Protect 200мл",
+   "members": [
+    "ad2f25a3-69d2-43da-9f6c-f624adcb82ab"
+   ]
+  },
+  {
+   "keep": "90ac3cee-d8d2-42b2-ab14-a815e1124834",
+   "gone": "f25d35e8-2b05-4bdd-8ffc-76fcf60954a9",
+   "name": "НИВЕА Бебешки Лосион Bed Time",
+   "members": [
+    "59e5dd9c-b78b-4b52-8506-6c84bc9e98db"
+   ]
+  },
+  {
+   "keep": "aa8a89f1-1450-4302-8704-00fa6bdccc50",
+   "gone": "1b77e6e6-2690-4728-a9f0-7958f494ef68",
+   "name": "НИВЕА Бејби Шампон За Коса И Тело",
+   "members": [
+    "18185f96-5fe4-42f3-ab7e-5e3e5eb5baf7"
+   ]
+  },
+  {
+   "keep": "bfe95108-f8a2-4bed-8280-86a218cf3f9a",
+   "gone": "1d6ec807-5e03-4348-aff3-546471ab5494",
+   "name": "НИВЕА Беби Марамчиња Софт Полнител",
+   "members": [
+    "9c0eb433-f7ff-4007-83b9-c19f63f3f840"
+   ]
+  },
+  {
+   "keep": "73e4849c-9c08-4c10-8113-890f2a0c04ec",
+   "gone": "05492ee3-fc2b-4175-abd0-c1ab873f3706",
+   "name": "НИВЕА 2in1 Девојки Гел За Туширање 500мл",
+   "members": [
+    "015e5b8d-e7a8-4224-a0dd-5128bd5ae4e9"
+   ]
+  },
+  {
+   "keep": "5d5b0331-3600-478a-a45b-2d8a3ef53225",
+   "gone": "1dcaf3e6-6039-4e33-91af-1e69d495ae51",
+   "name": "НИВЕА 2in1 Момчиња Гел За Туширање 500мл",
+   "members": [
+    "4203e552-766d-48a9-b035-5c968245bba7"
+   ]
+  },
+  {
+   "keep": "e366822d-8c84-4f28-b426-32ace6020334",
+   "gone": "1df0b612-4b0f-42e3-8497-5e51af113eae",
+   "name": "НИВЕА Туш Гел За Девојчиња 2x250мл",
+   "members": [
+    "aa7849cd-0a1a-4805-a924-02980a988b2a"
+   ]
+  },
+  {
+   "keep": "e366822d-8c84-4f28-b426-32ace6020334",
+   "gone": "49451918-eebe-4a8a-91b5-286dbe7cc84d",
+   "name": "НИВЕА Гел За Туширање За Девојчиња 2x250мл",
+   "members": [
+    "0d1425b3-8ab8-40c1-b16e-5713c991ff82"
+   ]
+  },
+  {
+   "keep": "8fa0ab60-437a-4ecb-b295-7b399f3e669a",
+   "gone": "12e6cc27-5d0b-4fc3-9a08-f973a1e3b525",
+   "name": "НИВЕА Гел За Туширање За Мажи 2x250мл",
+   "members": [
+    "5ea0fdd2-bf54-4bb7-a906-280eb8640923"
+   ]
+  },
+  {
+   "keep": "ad6f7c2a-ce7f-4b18-81e5-2fd1c80c1460",
+   "gone": "0ee3b47b-87ab-4445-80fd-1160cd8083a5",
+   "name": "НИВЕА Creme Care Гел 250мл",
+   "members": [
+    "dc6f1cc7-379c-46cd-9850-759936ac9c93"
+   ]
+  },
+  {
+   "keep": "ad6f7c2a-ce7f-4b18-81e5-2fd1c80c1460",
+   "gone": "334ef007-16d9-450f-988d-a87959190456",
+   "name": "НИВЕА Гел За Туширање Creme Care 250мл",
+   "members": [
+    "ce5c6095-e321-4464-a0a2-2f95a1878049"
+   ]
+  },
+  {
+   "keep": "ad6f7c2a-ce7f-4b18-81e5-2fd1c80c1460",
+   "gone": "707978b3-2a3d-4c7c-b655-f621a8985c21",
+   "name": "НИВЕА Creme Care Гел За Туширање",
+   "members": [
+    "3cfe9184-8ef7-4cf0-a91a-23acbefd8dbc"
+   ]
+  },
+  {
+   "keep": "ad6f7c2a-ce7f-4b18-81e5-2fd1c80c1460",
+   "gone": "654ea803-bb3b-4b54-87a2-7f3468d01f71",
+   "name": "НИВЕА Купка Крем Кер 250мл",
+   "members": [
+    "45406e9a-a67e-4224-a343-5d3be95668db",
+    "0c19d38a-74be-4e93-95f1-5cd3a96d556d",
+    "ff9ec69a-dd60-4e35-a868-cd4ea1c6aac9"
+   ]
+  },
+  {
+   "keep": "b418e00a-7839-454b-a450-b55c66a8a122",
+   "gone": "6fb00d32-2026-44d0-b969-67dd56e964a1",
+   "name": "НИВЕА Гел За Туширање Крем Кеар 500мл",
+   "members": [
+    "6fe249ef-39a7-4d35-b571-93666af1e0c6",
+    "4113d46b-018f-4a67-9602-5e6e33921c43",
+    "0b82b6ca-a025-4a33-8483-98937efde1e0",
+    "cbc9f6eb-3ff6-4411-aab9-03a4dd136ec4"
+   ]
+  },
+  {
+   "keep": "b418e00a-7839-454b-a450-b55c66a8a122",
+   "gone": "ab83362b-f815-45ad-bb2f-f02552c94434",
+   "name": "НИВЕА Creme Care Гел За Туширање 500мл",
+   "members": [
+    "a88f3176-b5c4-42a4-9f48-edebcabe14ba"
+   ]
+  },
+  {
+   "keep": "801c7de8-9f72-4759-a214-f761811638a8",
+   "gone": "55c38b73-84e2-46ce-97ab-4eb2d93975b3",
+   "name": "НИВЕА Гел За Туширање Creme Soft 250мл",
+   "members": [
+    "48b9c90c-10a3-4f07-b6ac-4d2399df5e81"
+   ]
+  },
+  {
+   "keep": "801c7de8-9f72-4759-a214-f761811638a8",
+   "gone": "8e65407d-c68d-4899-9deb-940f410d6fed",
+   "name": "НИВЕА Creme Soft Krem Gel Za Tusiranje",
+   "members": [
+    "c1389aec-6e08-448c-a8e6-3ce7f7ce790d"
+   ]
+  },
+  {
+   "keep": "801c7de8-9f72-4759-a214-f761811638a8",
+   "gone": "65530dd2-57c5-4d08-a7f9-76d914cefede",
+   "name": "НИВЕА Купка Creme Soft 250мл",
+   "members": [
+    "4de591d5-956a-4497-98a6-89d155eb387e"
+   ]
+  },
+  {
+   "keep": "377e05f6-88a4-4f57-855f-e5c8fee37e34",
+   "gone": "ed536fa7-0809-4ae6-95f5-638a570ed6fe",
+   "name": "НИВЕА Гел За Туширање Софт Крем 500мл",
+   "members": [
+    "7faef7b6-5cc6-4413-b74d-5c137ee70f61",
+    "237f1912-12c1-4a46-9bca-fb3df02bb01e"
+   ]
+  },
+  {
+   "keep": "377e05f6-88a4-4f57-855f-e5c8fee37e34",
+   "gone": "93a09b0b-29b8-491a-bec3-1ec0f826bbcc",
+   "name": "НИВЕА Гел За Туширање Женски Creme Soft 500мл",
+   "members": [
+    "b67d6a8f-d44b-4767-951c-69a8bb728999"
+   ]
+  },
+  {
+   "keep": "9d536cfa-304f-46b1-8521-05a569065704",
+   "gone": "d785ff1f-df1f-48ce-ae97-cf9fe730f733",
+   "name": "НИВЕА Туш Гел Крем Кокос 250мл",
+   "members": [
+    "081fa4dd-c717-4e95-80a2-944649acad49"
+   ]
+  },
+  {
+   "keep": "6fb50ffc-fb2c-4e4a-bd8f-6d9afcf0c13e",
+   "gone": "4e2833ef-521e-4a29-8c0f-53276ec8423e",
+   "name": "НИВЕА 95365 Cream Protect Gel Za",
+   "members": [
+    "bc6babc9-3fb5-4c3c-b363-4e8ae3c43722"
+   ]
+  },
+  {
+   "keep": "c4d11385-cb35-46b3-8cbb-6b4ece0b6e20",
+   "gone": "ad5b7c86-5cd2-435e-88f7-f30c0621dcaa",
+   "name": "НИВЕА Гел За Туширање Men Energy 500мл",
+   "members": [
+    "e71e2423-6dc8-48d4-8105-cadb54a9dbae"
+   ]
+  },
+  {
+   "keep": "eece5855-3978-4b56-a0d5-36e13a082099",
+   "gone": "21293bc6-0127-45bb-b159-378667d6b0aa",
+   "name": "НИВЕА Активи Клин Гел За Туширање 500мл",
+   "members": [
+    "18c850b9-b386-45e7-8698-54612c8b97e0"
+   ]
+  },
+  {
+   "keep": "585209b2-fa0d-4ffb-a939-ff579748c25f",
+   "gone": "327b0fe3-bf0e-47bd-911a-aee0b28254d4",
+   "name": "НИВЕА Гел За Туширање Актив Клин Машки 250мл",
+   "members": [
+    "035d044a-2982-4c4e-ac48-6e5c2014b296",
+    "5a105f23-aa4a-4cf6-9373-3a6486863b66"
+   ]
+  },
+  {
+   "keep": "585209b2-fa0d-4ffb-a939-ff579748c25f",
+   "gone": "ea2167bd-9000-4522-9837-0eb71ac0f67c",
+   "name": "НИВЕА Active Clean Gel Za Tusiranje MEN",
+   "members": [
+    "1a84f2cc-29cc-402c-a177-6f4495f27a65"
+   ]
+  },
+  {
+   "keep": "4a604daa-82d0-4fa4-b852-dc165b150979",
+   "gone": "edb3f33c-2f02-428f-b4a5-a7a7755351ab",
+   "name": "НИВЕА Гел За Туширање Алпине Бриз 250мл",
+   "members": [
+    "94bb8a1b-26cc-41c7-9043-5bcff795817d"
+   ]
+  },
+  {
+   "keep": "a7a9c068-c6bc-4469-a110-b7b592b9c60d",
+   "gone": "0969485c-0f61-45c8-ad64-0bf19e561dd1",
+   "name": "НИВЕА Гел За Туширање Ватерлили 250мл",
+   "members": [
+    "09e8dfa1-d491-4a4b-bf45-a5b9ac5f4b8e"
+   ]
+  },
+  {
+   "keep": "05936caf-a7e1-447e-a547-0b01c670ad52",
+   "gone": "9d5b1f3d-fc06-4bc1-8160-b028e268cdf1",
+   "name": "НИВЕА Гел За Туширање Диип 250мл",
+   "members": [
+    "f677e59d-3897-4d19-834d-746eac79d422",
+    "30f0c028-ac52-4f29-90c5-458633b99284",
+    "3e47798e-2ccb-41f6-9c7c-5c2be414610c"
+   ]
+  },
+  {
+   "keep": "c3ef1886-e54c-44da-a7af-44b842423b16",
+   "gone": "4b88a28a-0856-45bb-878c-ac6c13a4c936",
+   "name": "НИВЕА Гел За Туширање Pure Impact 250мл",
+   "members": [
+    "ea0bebc3-9d69-4ea6-a70d-16643d96c28e",
+    "5ff9cfc9-d296-451c-9360-37f7d5e0224c",
+    "02d66d0a-1b64-4424-904b-7cad1cba64ea"
+   ]
+  },
+  {
+   "keep": "c3ef1886-e54c-44da-a7af-44b842423b16",
+   "gone": "656b9918-10a4-4c9c-b6b3-a0ca9a72fbce",
+   "name": "НИВЕА Pure Impact Gel Za Tusiranje MEN",
+   "members": [
+    "1c6f234e-c2fc-46a6-9a53-dc3ec4f085e5",
+    "a83dddae-788d-4055-b878-a54267383694"
+   ]
+  },
+  {
+   "keep": "fdc5403e-dbfd-4538-b99c-19e6ce937ad5",
+   "gone": "ec0b72f4-be77-4857-b8d5-c29a998d9449",
+   "name": "НИВЕА Protect&Care Gel Za Tusiranje",
+   "members": [
+    "bb4479c0-e62f-434c-b2f8-58d98830d49c"
+   ]
+  },
+  {
+   "keep": "58b2d5bc-53f3-450c-b264-f94548a8ce87",
+   "gone": "813d4c80-6bfe-413d-a3d2-d0d191118130",
+   "name": "НИВЕА Купка За Мажи Cool Kick 250мл",
+   "members": [
+    "83882f09-2938-40e0-8b4f-cba012169538"
+   ]
+  },
+  {
+   "keep": "92fc0b23-7d5f-4557-855d-996454717dcf",
+   "gone": "bab69e18-fddc-43b9-aa01-17504ec694d1",
+   "name": "НИВЕА Гел За Туширање Power 250мл",
+   "members": [
+    "033a97be-bd9c-447d-83bb-b06605d5cf57"
+   ]
+  },
+  {
+   "keep": "92fc0b23-7d5f-4557-855d-996454717dcf",
+   "gone": "57f69bc7-ae98-4dd8-828b-b980c064fc63",
+   "name": "НИВЕА Гел За Туширање Пауер Рефреш Мен 250мл",
+   "members": [
+    "0347e2f2-f2bd-417f-b911-9e35509065f6"
+   ]
+  },
+  {
+   "keep": "1bc343f7-cad9-4e22-8bf0-e023779ccf0c",
+   "gone": "c15dac56-b5d3-4eeb-8f9f-d575ea43be0a",
+   "name": "НИВЕА Гел За Туширање Pure Fresh 250мл",
+   "members": [
+    "d194a51e-4bfa-495e-9900-1624bb7494e8"
+   ]
+  },
+  {
+   "keep": "3ab0830d-6229-436d-9cec-6cc8bb2166d9",
+   "gone": "12286714-d954-4b76-9a95-0bc17ed5d2c3",
+   "name": "НИВЕА Гел За Туширање Роуз 250мл",
+   "members": [
+    "796cc363-5041-486f-a252-511d85f5367b"
+   ]
+  },
+  {
+   "keep": "3ab0830d-6229-436d-9cec-6cc8bb2166d9",
+   "gone": "1c5be48f-2637-472c-b308-c8a5b475b27d",
+   "name": "НИВЕА Гел За Туширање Женски Роза 250мл",
+   "members": [
+    "b0d6a777-26df-4fa3-8e0e-f1988f4fd372"
+   ]
+  },
+  {
+   "keep": "ee0944eb-15a2-47fd-8932-2c2b66a1aed8",
+   "gone": "5e707964-47d8-46b4-a319-203e0f64dc2e",
+   "name": "НИВЕА Гел За Туширање Силвер Протект Мен 250мл",
+   "members": [
+    "578de9a6-1c84-49ef-a932-e7294cf517d1"
+   ]
+  },
+  {
+   "keep": "3ec2feab-4bbb-45d5-a05b-4f1d323a5955",
+   "gone": "c09bbc36-9715-443a-b3c8-941f57a0e69b",
+   "name": "НИВЕА Гел За Туширање Тотал Релакс 250мл",
+   "members": [
+    "eeb71b8a-8625-4ec4-91ad-5ea463119bc5",
+    "96fad535-ee8b-4617-9e1b-33dfe6e058cb"
+   ]
+  },
+  {
+   "keep": "3ec2feab-4bbb-45d5-a05b-4f1d323a5955",
+   "gone": "be58cdb5-8363-46d3-962b-7f93432ae9ff",
+   "name": "НИВЕА Гел За Туширање Men Total Relax",
+   "members": [
+    "9141bb67-79fe-4b77-9872-6b2eb36a189c"
+   ]
+  },
+  {
+   "keep": "deefbdb1-e4b7-4f4f-a4d3-08eb1d9ed60a",
+   "gone": "34e8a0b8-699a-48c5-9c89-826e2ecca5e5",
+   "name": "НИВЕА Тотал Релакс Гел За Туширање За Мажи 500мл",
+   "members": [
+    "5d4841ed-fd25-4dcc-9844-6a85473bda4a"
+   ]
+  },
+  {
+   "keep": "100aa511-bb11-49eb-a2a8-9b0b564200be",
+   "gone": "5f2e4191-1181-4cbd-921e-606bdc52a8de",
+   "name": "НИВЕА Floral Love Гел За Туширање 250мл",
+   "members": [
+    "4836e20a-da2f-4a74-8638-e0d9bbd68f14"
+   ]
+  },
+  {
+   "keep": "aa75b8e4-2c84-47cb-a572-2d8331a7629e",
+   "gone": "48622223-217c-4adf-a41b-d4daedbfe7f7",
+   "name": "НИВЕА Fruity Delight Гел За Туширање 250мл",
+   "members": [
+    "4792b54c-fb72-45b3-a71e-554cdbacad9a"
+   ]
+  },
+  {
+   "keep": "2eeadb8f-6921-4b87-9be3-3c9178667c73",
+   "gone": "6177807e-abaa-415e-ad27-66a3d5e48648",
+   "name": "НИВЕА Exotic Гел За Туширање 250мл",
+   "members": [
+    "acaa3b23-047d-4f85-a50b-85f86c7e557d"
+   ]
+  },
+  {
+   "keep": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "gone": "461bf10f-99c3-4df8-8c7a-0ff5c48b8133",
+   "name": "НИВЕА Гел За Туширање Женски Hawaii 250мл",
+   "members": [
+    "a4551273-eebc-4dda-8b3f-2625f491b9a7"
+   ]
+  },
+  {
+   "keep": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "gone": "1fef9ef9-86bb-4982-88e7-aa2ebe22703d",
+   "name": "НИВЕА Гел За Туширање Хаваи Флауер 250мл",
+   "members": [
+    "d00a7d20-9511-488c-9b7e-67211096af18"
+   ]
+  },
+  {
+   "keep": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "gone": "a9337a65-2200-4f1c-9043-3ca1daff93a8",
+   "name": "НИВЕА Туш Гел Хаваи Флауер 250мл",
+   "members": [
+    "35a40262-ffc4-4a52-aa35-2aef0646c50e"
+   ]
+  },
+  {
+   "keep": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "gone": "c42457cf-45fe-4e7f-83e6-50512f9b3b42",
+   "name": "НИВЕА Гел За Туширање Хаваи Флауер Енд Ојл 259мл",
+   "members": [
+    "4ff1be4d-0f7f-40ea-94fb-b81b57a3e773"
+   ]
+  },
+  {
+   "keep": "c67c7679-2f1e-40d2-aef3-67a3770e6355",
+   "gone": "89cd0d24-8153-4656-adfe-5f2c0d65884f",
+   "name": "НИВЕА Hawaii Flower&Oil Gel Za",
+   "members": [
+    "3f7ea85d-6b26-461d-83e9-6eea917b2f3b"
+   ]
+  },
+  {
+   "keep": "ac5d9517-dc63-4504-bc10-8d4777b4e78e",
+   "gone": "b4ba7d37-0f37-4a7f-83f6-7c285b772040",
+   "name": "НИВЕА Diamond Touch Гел За Туширање 500мл",
+   "members": [
+    "34f384d5-9189-4a28-8ed6-374fc9c9c45a"
+   ]
+  },
+  {
+   "keep": "7789f756-149c-4c78-8d30-39584a4dca4f",
+   "gone": "1e8c27a0-6953-401a-8c97-884f7be93d1d",
+   "name": "НИВЕА Гел За Туширање Дајмонд Тач 250мл",
+   "members": [
+    "63c97481-9267-4a92-955d-b2e5cef6f461"
+   ]
+  },
+  {
+   "keep": "7789f756-149c-4c78-8d30-39584a4dca4f",
+   "gone": "0df4b0a2-9b32-4c7c-a008-c8aa0022f0d2",
+   "name": "НИВЕА Туш Гел Дајмонд Енд Арган Ојл 250мл",
+   "members": [
+    "c170b180-e89a-4c01-8205-bd414ea03b31"
+   ]
+  },
+  {
+   "keep": "2fb17881-c7b6-4695-a5de-7ef097f52a83",
+   "gone": "391bc614-d98f-44d3-9094-44e9025b1e38",
+   "name": "НИВЕА Туш Гел Дерма Контрол 500мл",
+   "members": [
+    "e32413bb-2479-45c6-99fe-0b45dcdff5e1"
+   ]
+  },
+  {
+   "keep": "8c87549b-2bfb-4721-946d-f687452eddbd",
+   "gone": "c3722455-b634-46cf-bad7-ae63370165aa",
+   "name": "НИВЕА Гел За Туширање Кашмир 250мл",
+   "members": [
+    "6143f369-b9e3-4037-9f10-772eb7201d8b",
+    "598452b9-055b-4649-a065-f87a94a8e1f7"
+   ]
+  }
+ ],
+ "images": []
+}
