@@ -6,7 +6,6 @@ import { ChevronDownIcon } from '@heroicons/react/16/solid';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
-import { useAuth } from '@/context/auth/useAuth.hook';
 import { useNavChains } from '@/hooks/use-nav-chains/use-nav-chains.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -16,13 +15,12 @@ import { MOBILE_NAV_ROW_CLASS } from './mobile-nav.constants';
 
 // the header's menu on narrow screens: a hamburger opening a panel under the
 // header with Chains (unfolds to every chain, "All chains" first), Brands,
-// Companies (signed-in users only) and Products;
+// Companies and Products;
 // following a link closes it. The panel hangs off the header, which is
 // `relative`.
 export const MobileNav = () => {
   const t = useTranslations('Header');
   const chains = useNavChains();
-  const { isAuthenticated } = useAuth();
 
   return (
     <Popover className="md:hidden">
@@ -76,11 +74,9 @@ export const MobileNav = () => {
           <CloseButton as={Link} href="/brands" className={MOBILE_NAV_ROW_CLASS}>
             {t('brands')}
           </CloseButton>
-          {isAuthenticated ? (
-            <CloseButton as={Link} href="/companies" className={MOBILE_NAV_ROW_CLASS}>
-              {t('companies')}
-            </CloseButton>
-          ) : null}
+          <CloseButton as={Link} href="/companies" className={MOBILE_NAV_ROW_CLASS}>
+            {t('companies')}
+          </CloseButton>
           <CloseButton as={Link} href="/products" className={MOBILE_NAV_ROW_CLASS}>
             {t('products')}
           </CloseButton>

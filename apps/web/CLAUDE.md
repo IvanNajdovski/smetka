@@ -400,14 +400,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`brandId`, `categoryId`), then similar brands on `brand-ribbon`) and
   `/companies/[id]` (`layouts/company-page`: a maker's, brand owner's or
   distributor's page; `/companies` (`layouts/company-directory-page`,
-  `cards/company-directory-card`) lists them, linked from the header and
-  mobile menu as "Companies"; both **signed-in users only for now**: the server renders
-  an empty `noindex` shell, the client 404s anyone not signed in, and
-  `manufacturer-card` and the menus link only for signed-in users;
+  `cards/company-directory-card`: logo, kind and country, a two-line
+  description, up to 6 brand logo tiles that link to their brand pages
+  beside the card's own stretched link, counts; name search plus department
+  and country `filter-chip-row`s, where a department narrows the counts and
+  tiles to its products) lists them, linked from the header and
+  mobile menu as "Companies"; both public: the company page is
+  server-rendered like the brand page with an Organization JSON-LD, the
+  directory's list is fetched on the client, and both are in the sitemap;
   countries are stored in English and shown per locale by
-  `utils/helpers/country.helpers.ts` (Intl.DisplayNames); to make it public,
-  restore the server fetch, metadata, Organization JSON-LD and sitemap entry
-  from git history. Header with kind, country, description, counts and
+  `utils/helpers/country.helpers.ts` (Intl.DisplayNames). Header with kind, country, description, counts and
   website; "Its brands" and "Brands it distributes in North Macedonia" as
   `cards/company-brand-card`s (a group with none is hidden); its products on
   promotion today (`GET /landing/companies/:id/deals` on `product-grid`,
@@ -468,9 +470,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
   no canonical. `app/sitemap.ts` lists
-  home, chains, products and brands from `GET /landing/sitemap` (companies left out while signed-in only) (one file
+  home, chains, products and brands from `GET /landing/sitemap` (one file
   until 50,000 URLs, then split with `generateSitemaps()` and list each part
-  in `robots.ts`); `app/robots.ts` keeps out login, sign-up, My
+  in `robots.ts`); each company page is in its own file,
+  `app/sitemap_manufacturers.xml/route.ts` (a route handler writing the XML
+  by hand: Next's `sitemap.ts` convention can't take that name), from the
+  same endpoint's `companies`, and both files are listed in `robots.ts`;
+  `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
   (`utils/constants/site.constants.ts`; unset is localhost, so set it in
   production). The lists on these pages still load in the browser, so a

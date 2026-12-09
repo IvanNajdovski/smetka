@@ -52,6 +52,10 @@ export type TLandingDealsQuery = z.infer<typeof landingDealsQuerySchema>;
 // optionally a name search (each word in one of its names)
 export const landingCompanyDirectoryQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
+  /** companies with a product in this department */
+  departmentId: z.string().uuid().optional(),
+  /** companies from this country (manufacturers.country, English) */
+  country: z.string().trim().min(1).max(80).optional(),
   page: z.coerce.number().int().min(0).max(500).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(30),
 });

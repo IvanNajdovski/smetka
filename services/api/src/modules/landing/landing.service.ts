@@ -99,6 +99,12 @@ import {
 
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
 
+// the manufacturer card lists this many of the company's brands (one more
+// than it shows, so the brand the page is about can be left out)
+const COMPANY_CARD_BRANDS = 5;
+/** brands (logos) on each /companies card */
+const COMPANY_DIRECTORY_BRANDS = 6;
+
 // the sitemap changes when gold is released, at most daily
 const SITEMAP_CACHE_MS = 60 * 60 * 1000;
 
@@ -309,6 +315,7 @@ export class LandingService implements OnApplicationBootstrap {
   private brandDepartmentsSlot: ICacheSlot<ILandingDepartmentRef[]> = {};
   private chainDirectorySlot: ICacheSlot<IChainDirectory> = {};
   private brandDirectoryDepartmentsSlot: ICacheSlot<ILandingBrandDirectory['departments']> = {};
+  private companyDirectoryFacetsSlot: ICacheSlot<Pick<ICompanyDirectory, 'departments' | 'countries'>> = {};
   private brandRowsSlot: ICacheSlot<ILandingBrandRows> = {};
   private productRowSlots = new Map<string, ICacheSlot<ILandingProductRows>>();
   private sitemapCache?: { at: number; value: ISitemapEntries };
@@ -2155,11 +2162,23 @@ export class LandingService implements OnApplicationBootstrap {
    * The /companies page: every company with a page (companyPage()'s rule: a
    * brand it makes or distributes in North Macedonia has a released product
    * with an image; own labels left out), most products first, with its
-   * brand and product counts and its top 4 brands; optionally a name search.
-   * Paged in SQL, not cached.
+   * description, brand and product counts and its top COMPANY_DIRECTORY_BRANDS
+   * brands (logos for the card); optionally a name search, a department
+   * (counts and brands then cover only that department's products) and a
+   * country. Paged in SQL; the chips (departments, countries) are cached.
    */
   async companyDirectory(query: TLandingCompanyDirectoryQuery): Promise<ICompanyDirectory> {
     const { page, pageSize } = query;
+    const live = sql`
+      select b.id as brand_id, b.canonical_name, b.canonical_name_en, b.logo_url, b.manufacturer_id, count(*)::int as n
+      from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      ${inDepartment(query.departmentId)}
+      where b.private_label_chain_id is null group by b.id`;
+    const links = sql`
+      select manufacturer_id as company_id, live.* from live where manufacturer_id is not null
+      union
+      select bd.company_id, live.* from brand_distributors bd join live on live.brand_id = bd.brand_id
+      where bd.country = 'MK'`;
     const rows = await this.db.execute<{
       id: string;
       name: string;
@@ -2168,54 +2187,47 @@ export class LandingService implements OnApplicationBootstrap {
       kind: string | null;
       country: string | null;
       logo_url: string | null;
+      description: string | null;
+      description_mk: string | null;
+      description_sq: string | null;
       brands: number;
       products: number;
       total: number;
     }>(sql`
-      with live as (
-        select b.id as brand_id, b.manufacturer_id, count(*)::int as n
-        from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
-        where b.private_label_chain_id is null group by b.id),
-      links as (
-        select manufacturer_id as company_id, brand_id, n from live where manufacturer_id is not null
-        union
-        select bd.company_id, live.brand_id, live.n from brand_distributors bd join live on live.brand_id = bd.brand_id
-        where bd.country = 'MK'),
+      with live as (${live}), links as (${links}),
       agg as (select company_id, count(*)::int as brands, sum(n)::int as products from links group by company_id)
-      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, agg.brands, agg.products,
+      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, m.description, agg.brands, agg.products,
              (select t.name from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as name_sq,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'mk') as description_mk,
+             (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as description_sq,
              count(*) over ()::int as total
       from agg join manufacturers m on m.id = agg.company_id
-      where true ${query.q ? companyNameMatch(query.q) : sql``}
+      where true ${query.q ? companyNameMatch(query.q) : sql``} ${query.country ? sql`and m.country = ${query.country}` : sql``}
       order by agg.products desc, m.name
       limit ${pageSize} offset ${page * pageSize}`);
     // past the last page the window count is gone: ask for the first row's
     const total = rows[0]?.total ?? (page > 0 ? (await this.companyDirectory({ ...query, page: 0, pageSize: 1 })).total : 0);
-    const top = new Map<string, { name: string; nameEn?: string }[]>();
+    const top = new Map<string, ILandingBrandRef[]>();
     if (rows.length) {
       const ids = sql.join(
         rows.map((r) => sql`${r.id}::uuid`),
         sql`, `,
       );
-      const brandRows = await this.db.execute<{ company_id: string; name: string; name_en: string | null }>(sql`
-        with live as (
-          select b.id, b.canonical_name, b.canonical_name_en, b.manufacturer_id, count(*) as n
-          from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
-          where b.private_label_chain_id is null group by b.id),
-        links as (
-          select live.manufacturer_id as company_id, live.* from live where live.manufacturer_id in (${ids})
-          union
-          select bd.company_id, live.* from brand_distributors bd join live on live.id = bd.brand_id
-          where bd.country = 'MK' and bd.company_id in (${ids})),
-        ranked as (select *, row_number() over (partition by company_id order by n desc, canonical_name) as r from links)
-        select company_id, canonical_name as name, canonical_name_en as name_en from ranked where r <= 4
+      const brandRows = await this.db.execute<{ company_id: string; brand_id: string; name: string; name_en: string | null; logo_url: string | null }>(sql`
+        with live as (${live}), links as (${links}),
+        ranked as (
+          select *, row_number() over (partition by company_id order by n desc, canonical_name) as r
+          from links where company_id in (${ids}))
+        select company_id, brand_id, canonical_name as name, canonical_name_en as name_en, logo_url
+        from ranked where r <= ${COMPANY_DIRECTORY_BRANDS}
         order by company_id, r`);
       for (const b of brandRows) {
         const list = top.get(b.company_id) ?? [];
-        list.push({ name: b.name, nameEn: b.name_en ?? undefined });
+        list.push({ id: b.brand_id, name: b.name, nameEn: b.name_en ?? undefined, logoUrl: b.logo_url ?? undefined });
         top.set(b.company_id, list);
       }
     }
+    const facets = await this.cached(this.companyDirectoryFacetsSlot, () => this.companyDirectoryFacets());
     return {
       items: rows.map((r) => ({
         id: r.id,
@@ -2225,6 +2237,9 @@ export class LandingService implements OnApplicationBootstrap {
         kind: (r.kind ?? undefined) as CompanyKindEnum | undefined,
         country: r.country ?? undefined,
         logoUrl: r.logo_url ?? undefined,
+        description: r.description ?? undefined,
+        descriptionMk: r.description_mk ?? undefined,
+        descriptionSq: r.description_sq ?? undefined,
         brandCount: Number(r.brands),
         productCount: Number(r.products),
         topBrands: top.get(r.id) ?? [],
@@ -2232,6 +2247,49 @@ export class LandingService implements OnApplicationBootstrap {
       total,
       page,
       pageSize,
+      ...facets,
+    };
+  }
+
+  /** the /companies chips: departments with how many companies have a
+   *  product there (highlight departments first, like /brands), and
+   *  countries with how many companies with a page come from each */
+  private async companyDirectoryFacets(): Promise<Pick<ICompanyDirectory, 'departments' | 'countries'>> {
+    const links = sql`
+      with live as (
+        select b.id as brand_id, b.manufacturer_id, d.id as dept_id
+        from brands b
+        join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+        join categories c on c.id = g.category_id
+        join categories d on d.id = coalesce(c.parent_id, c.id)
+        where b.private_label_chain_id is null group by b.id, d.id)
+      select manufacturer_id as company_id, dept_id from live where manufacturer_id is not null
+      union
+      select bd.company_id, live.dept_id from brand_distributors bd join live on live.brand_id = bd.brand_id where bd.country = 'MK'`;
+    const [departments, countries] = await Promise.all([
+      this.db.execute<{ id: string; name: string; name_en: string | null; name_sq: string | null; companies: number }>(sql`
+        with links as (${links})
+        select d.id, d.name, d.name_en,
+               (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
+               count(distinct links.company_id)::int as companies
+        from links join categories d on d.id = links.dept_id
+        group by d.id order by companies desc, d.name`),
+      this.db.execute<{ country: string; companies: number }>(sql`
+        with links as (${links})
+        select m.country, count(distinct m.id)::int as companies
+        from links join manufacturers m on m.id = links.company_id
+        where m.country is not null
+        group by m.country order by companies desc, m.country`),
+    ]);
+    const rank = (nameEn: string | null) => {
+      const i = (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn ?? '');
+      return i < 0 ? Infinity : i;
+    };
+    return {
+      departments: departments
+        .sort((a, b) => rank(a.name_en) - rank(b.name_en) || b.companies - a.companies)
+        .map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined, companyCount: r.companies })),
+      countries: countries.map((r) => ({ country: r.country, companyCount: r.companies })),
     };
   }
 
@@ -2246,7 +2304,7 @@ export class LandingService implements OnApplicationBootstrap {
     const cached = this.companyPageCache.get(id);
     if (cached && Date.now() - cached.at < HERO_CACHE_MS) return cached.value;
     const [c] = await this.db.execute<Record<string, string | null>>(sql`
-      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, m.website_url, m.description,
+      select m.id, m.name, m.name_en, m.kind, m.country, m.logo_url, m.logo_on_dark::text, m.website_url, m.description,
              (select t.name from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as name_sq,
              (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'mk') as description_mk,
              (select t.description from manufacturer_translations t where t.manufacturer_id = m.id and t.locale = 'sq') as description_sq
@@ -2257,10 +2315,11 @@ export class LandingService implements OnApplicationBootstrap {
       name: string;
       name_en: string | null;
       logo_url: string | null;
+      logo_on_dark: boolean;
       made: boolean;
       n: number;
     }>(sql`
-      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url,
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url, b.logo_on_dark,
              b.manufacturer_id is not distinct from ${id}::uuid as made,
              (select count(*)::int from gold_products g
               where g.brand_id = b.id and g.status = 'released' and g.image_url is not null) as n
@@ -2270,6 +2329,7 @@ export class LandingService implements OnApplicationBootstrap {
       name: b.name,
       nameEn: b.name_en ?? undefined,
       logoUrl: b.logo_url ?? undefined,
+      logoOnDark: b.logo_on_dark || undefined,
       productCount: Number(b.n),
     });
     const { madeBrands, distributedBrands } = companyBrandGroups(
@@ -2297,6 +2357,7 @@ export class LandingService implements OnApplicationBootstrap {
         kind: opt(c.kind) as CompanyKindEnum | undefined,
         country: opt(c.country),
         logoUrl: opt(c.logo_url),
+        logoOnDark: c.logo_on_dark === 'true' || undefined,
         websiteUrl: opt(c.website_url),
         description: opt(c.description),
         descriptionMk: opt(c.description_mk),
@@ -2336,13 +2397,38 @@ export class LandingService implements OnApplicationBootstrap {
     };
   }
 
+  /** the company's brands with released products (made or distributed in
+   *  North Macedonia, own labels left out), most products first: the few
+   *  the manufacturer card lists */
+  private async companyTopBrands(companyId: string): Promise<ILandingBrandRef[]> {
+    const rows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      logo_url: string | null;
+      logo_on_dark: boolean;
+    }>(sql`
+      select b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url, b.logo_on_dark
+      from brands b join gold_products g on g.brand_id = b.id and g.status = 'released' and g.image_url is not null
+      where b.id in ${companyBrandIds(companyId)}
+      group by b.id order by count(*) desc, b.canonical_name limit ${COMPANY_CARD_BRANDS}`);
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      nameEn: r.name_en ?? undefined,
+      logoUrl: r.logo_url ?? undefined,
+      logoOnDark: r.logo_on_dark || undefined,
+    }));
+  }
+
   private async loadCatalogBrand(id: string): Promise<ICatalogBrand | undefined> {
     const [b] = await this.db.execute<Record<string, string | null>>(sql`
-      select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.image_url, b.website_url, b.description,
+      select b.id, b.canonical_name, b.canonical_name_en, b.logo_url, b.logo_on_dark::text, b.image_url, b.website_url, b.description,
              m.id as m_id, m.name as m_name, m.name_en as m_name_en, m.country as m_country,
-             m.logo_url as m_logo_url, m.website_url as m_website_url, m.description as m_description,
+             m.logo_url as m_logo_url, m.logo_on_dark::text as m_logo_on_dark, m.website_url as m_website_url, m.description as m_description,
              m.kind as m_kind, d.id as d_id, d.name as d_name, d.name_en as d_name_en, d.kind as d_kind,
-             d.country as d_country, d.logo_url as d_logo_url, d.website_url as d_website_url, d.description as d_description,
+             d.country as d_country, d.logo_url as d_logo_url, d.logo_on_dark::text as d_logo_on_dark,
+             d.website_url as d_website_url, d.description as d_description,
              (select t.description from manufacturer_translations t where t.manufacturer_id = d.id and t.locale = 'mk') as d_description_mk,
              (select t.description from manufacturer_translations t where t.manufacturer_id = d.id and t.locale = 'sq') as d_description_sq,
              (select t.description from brand_translations t where t.brand_id = b.id and t.locale = 'mk') as description_mk,
@@ -2359,6 +2445,12 @@ export class LandingService implements OnApplicationBootstrap {
       where b.id = ${id}::uuid`);
     if (!b) return undefined;
     const opt = (v: string | null) => v ?? undefined;
+    // postgres booleans come back as 'true'/'false' text here (cast above)
+    const dark = (v: string | null) => v === 'true' || undefined;
+    const [mBrands, dBrands] = await Promise.all([
+      b.m_id ? this.companyTopBrands(b.m_id) : Promise.resolve(undefined),
+      b.d_id ? this.companyTopBrands(b.d_id) : Promise.resolve(undefined),
+    ]);
     // `m_*` columns: the manufacturer, `d_*`: the distributor
     const company = (p: 'm' | 'd'): ICatalogManufacturer | undefined =>
       b[`${p}_id`]
@@ -2369,10 +2461,12 @@ export class LandingService implements OnApplicationBootstrap {
             kind: opt(b[`${p}_kind`]) as CompanyKindEnum | undefined,
             country: opt(b[`${p}_country`]),
             logoUrl: opt(b[`${p}_logo_url`]),
+            logoOnDark: dark(b[`${p}_logo_on_dark`]),
             websiteUrl: opt(b[`${p}_website_url`]),
             description: opt(b[`${p}_description`]),
             descriptionMk: opt(b[`${p}_description_mk`]),
             descriptionSq: opt(b[`${p}_description_sq`]),
+            brands: p === 'm' ? mBrands : dBrands,
           }
         : undefined;
     return {
@@ -2380,6 +2474,7 @@ export class LandingService implements OnApplicationBootstrap {
       name: b.canonical_name!,
       nameEn: opt(b.canonical_name_en),
       logoUrl: opt(b.logo_url),
+      logoOnDark: dark(b.logo_on_dark),
       imageUrl: opt(b.image_url),
       websiteUrl: opt(b.website_url),
       description: opt(b.description),

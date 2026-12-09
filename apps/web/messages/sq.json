@@ -299,7 +299,9 @@
     "madeBy": "Prodhuesi",
     "distributedBy": "Distributori",
     "website": "Faqja e internetit",
-    "distributedInMk": "Distributori në Maqedoninë e Veriut"
+    "distributedInMk": "Distributori në Maqedoninë e Veriut",
+    "otherBrands": "Marka të tjera",
+    "otherDistributedBrands": "Marka të tjera që shpërndan"
   },
   "Metadata": {
     "title": "Сметка — pazari, më i lehtë",
@@ -676,7 +678,15 @@
     "counts": "{brands, plural, one {{brands} markë} other {{brands} marka}} · {products, plural, one {{products} produkt} other {{products} produkte}}",
     "unavailable": "Kompanitë nuk mund të ngarkoheshin. Provoni përsëri pas pak.",
     "noMatch": "Asnjë kompani nuk përputhet me “{q}”.",
-    "empty": "Ende nuk ka kompani."
+    "empty": "Ende nuk ka kompani.",
+    "metaTitle": "Kompanitë: prodhues dhe distributorë · Сметка",
+    "metaDescription": "Prodhuesit dhe distributorët e produkteve që shiten në marketet në Maqedoninë e Veriut, me brendet e tyre dhe çmimet e sotme.",
+    "departmentsLabel": "Filtro sipas repartit",
+    "allDepartments": "Të gjitha repartet",
+    "countriesLabel": "Filtro sipas vendit",
+    "allCountries": "Të gjitha vendet",
+    "brandsLabel": "Brendet e {company}",
+    "noFilterMatch": "Asnjë kompani nuk përputhet me këto filtra."
   },
   "ProductsPage": {
     "title": "Produktet",

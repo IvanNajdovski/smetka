@@ -343,9 +343,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
           </div>
           {brand.manufacturer || brand.distributor ? (
             <div className="flex flex-col gap-4">
-              {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} linked={!brand.privateLabelChain} /> : null}
+              {brand.manufacturer ? <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.manufacturer} linked={!brand.privateLabelChain} /> : null}
               {brand.distributor ? (
-                <ManufacturerCard manufacturer={brand.distributor} asDistributor linked={!brand.privateLabelChain} />
+                <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.distributor} asDistributor linked={!brand.privateLabelChain} />
               ) : null}
             </div>
           ) : null}

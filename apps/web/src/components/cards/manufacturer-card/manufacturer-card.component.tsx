@@ -4,7 +4,6 @@ import { CompanyKindEnum } from '@smetka/shared-types';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
-import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -14,19 +13,28 @@ import type { IManufacturerCardProps } from './manufacturer-card.types';
 
 // who makes or distributes a brand, on the brand and product pages: logo (or
 // an icon), name, country, the description when one has been written, and the
-// website; the name links to the company page for signed-in users only
-// (company pages are hidden from everyone else for now). A distributor company (Adrijus
+// website; the name links to the company page. A distributor company (Adrijus
 // behind "Zogi") is labelled "Distributor", the brand's MK distributor
-// "Distributed in North Macedonia by".
-export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked = true, className = '' }: IManufacturerCardProps) => {
+// "Distributed in North Macedonia by". Below the description, up to
+// CARD_BRAND_COUNT of the company's other brands (most products first), each
+// linking to its brand page.
+const CARD_BRAND_COUNT = 4;
+
+export const ManufacturerCard = ({
+  manufacturer,
+  asDistributor = false,
+  linked = true,
+  currentBrandId,
+  className = '',
+}: IManufacturerCardProps) => {
   const t = useTranslations('Manufacturer');
   const localName = useLocalName();
   const locale = useLocale();
-  const { isAuthenticated } = useAuth();
   const name = localName({ mk: manufacturer.name, en: manufacturer.nameEn });
   const description = manufacturer.description
     ? localName({ mk: manufacturer.descriptionMk || manufacturer.description, en: manufacturer.description, sq: manufacturer.descriptionSq })
     : undefined;
+  const otherBrands = (manufacturer.brands ?? []).filter((b) => b.id !== currentBrandId).slice(0, CARD_BRAND_COUNT);
   return (
     <div className={`rounded-card border border-line bg-surface p-4 ${className}`}>
       <p className="text-xs font-medium tracking-wide text-slate uppercase">
@@ -46,7 +54,7 @@ export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked =
           </span>
         )}
         <div className="min-w-0">
-          {linked && isAuthenticated ? (
+          {linked ? (
             <Link
               href={`/companies/${manufacturer.id}`}
               className="block truncate font-semibold text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -60,6 +68,23 @@ export const ManufacturerCard = ({ manufacturer, asDistributor = false, linked =
         </div>
       </div>
       {description ? <p className="mt-3 text-sm leading-6 text-ink-2">{description}</p> : null}
+      {otherBrands.length ? (
+        <div className="mt-3">
+          <p className="text-xs font-medium text-slate">{t(asDistributor ? 'otherDistributedBrands' : 'otherBrands')}</p>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+            {otherBrands.map((b) => (
+              <li key={b.id}>
+                <Link
+                  href={`/brands/${b.id}`}
+                  className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2 hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  {localName({ mk: b.name, en: b.nameEn })}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {manufacturer.websiteUrl ? (
         <a
           href={manufacturer.websiteUrl}

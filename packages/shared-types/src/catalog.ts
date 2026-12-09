@@ -18,6 +18,9 @@ export interface ICatalogManufacturer {
   /** `description` translated (manufacturer_translations), when there is one */
   descriptionMk?: string;
   descriptionSq?: string;
+  /** a few of the company's brands with released products, most products
+   *  first (brand and product pages only) */
+  brands?: ILandingBrandRef[];
 }
 
 /** a brand as the public pages show it */
@@ -89,8 +92,12 @@ export interface ICompanyDirectoryItem {
   brandCount: number;
   /** released products with an image across those brands */
   productCount: number;
-  /** up to 4 of those brands' names, most products first */
-  topBrands: { name: string; nameEn?: string }[];
+  /** the English description and its translations, when written */
+  description?: string;
+  descriptionMk?: string;
+  descriptionSq?: string;
+  /** up to 6 of those brands, most products first (in the department when one is picked) */
+  topBrands: ILandingBrandRef[];
 }
 
 /** GET /landing/companies: every company with a page, most products first */
@@ -99,6 +106,10 @@ export interface ICompanyDirectory {
   total: number;
   page: number;
   pageSize: number;
+  /** the filter chips: departments with companies, each with its company count */
+  departments: (ILandingDepartmentRef & { companyCount: number })[];
+  /** the filter chips: countries (English names), most companies first */
+  countries: { country: string; companyCount: number }[];
 }
 
 /** GET /landing/companies/:id: the company page's header, its brands and

@@ -52,6 +52,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry('/products', 'daily', 0.8),
     entry('/chains', 'daily', 0.7),
     entry('/brands', 'weekly', 0.6),
+    entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
     entry('/privacy', 'weekly', 0.2),
     entry('/terms', 'weekly', 0.2),
   ];
