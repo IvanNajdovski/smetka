@@ -41,6 +41,9 @@ def check(url: str | None) -> str:
 
 def main() -> None:
     off, lim = int(sys.argv[1]), int(sys.argv[2])
+    # --skip FILE: leave out these maker ids (one per line), then take off/lim
+    # from what remains, so new releases reshuffling the ranking skip nobody.
+    skip = set(open(sys.argv[sys.argv.index("--skip") + 1]).read().split()) if "--skip" in sys.argv else set()
     with db.connect() as c:
         c.read_only = True
         makers = c.execute(f"""with live as ({LIVE}),
@@ -49,8 +52,8 @@ def main() -> None:
                           join live on live.id=bd.brand_id where bd.country='MK'),
           agg as (select cid, sum(n) n from links group by cid)
           select m.id, coalesce(m.name_en, m.name), m.name, m.kind, m.country, m.website_url, m.logo_url, m.description, agg.n
-          from agg join manufacturers m on m.id=agg.cid order by agg.n desc, m.name offset %s limit %s""",
-                           (off, lim)).fetchall()
+          from agg join manufacturers m on m.id=agg.cid order by agg.n desc, m.name""").fetchall()
+        makers = [m for m in makers if str(m[0]) not in skip][off:off + lim]
         with ThreadPoolExecutor(8) as ex:
             sites = list(ex.map(check, [m[5] for m in makers]))
         for i, ((mid, en, mk, kind, country, web, logo, desc, n), site) in enumerate(zip(makers, sites)):
