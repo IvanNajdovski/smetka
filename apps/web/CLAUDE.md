@@ -470,12 +470,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
   no canonical. `app/sitemap.ts` lists
-  home, chains, products and brands from `GET /landing/sitemap` (one file
-  until 50,000 URLs, then split with `generateSitemaps()` and list each part
-  in `robots.ts`); each company page is in its own file,
-  `app/sitemap_manufacturers.xml/route.ts` (a route handler writing the XML
-  by hand: Next's `sitemap.ts` convention can't take that name), from the
-  same endpoint's `companies`, and both files are listed in `robots.ts`;
+  home, the index pages, products and brands from `GET /landing/sitemap`
+  (one file until 50,000 URLs, then split with `generateSitemaps()` and list
+  each part in `robots.ts`); company pages and chain pages have files of
+  their own, `app/sitemap_manufacturers.xml/route.ts` and
+  `app/sitemap_chains.xml/route.ts` (route handlers writing the XML by hand:
+  Next's `sitemap.ts` convention can't take those names), from the same
+  endpoint's `companies` and `chains`, all listed in `robots.ts`. The chains
+  file has one `<url>` per chain and language (mk, en, sq), each with all
+  three hreflang alternates and mk as `x-default`;
   `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`
   (`utils/constants/site.constants.ts`; unset is localhost, so set it in
