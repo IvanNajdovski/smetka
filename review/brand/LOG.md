@@ -130,3 +130,24 @@ roll-on, the Intimo gold (it mixes Mild/Natural/Sensitive listings: needs
 a split), Russian-only dry shampoo, 2-in-1 shampoo, micellar for normal
 skin, Men Energy Q10. Two sheets came back empty (Epic Night 150, Ultimate
 Impact 150). Imageless at 3 chains (57) and fewer: not searched yet.
+
+## 004 HiPP (HiPP, Germany), 17 chains
+
+Page: site hipp.com, logo OK (SVG). Text enriched EN/MK/SQ (Pfaffenhofen,
+1932, organic farming since the 1950s, the ranges sold here).
+
+Products: 465 → 277 golds (426 → 252 released). Ops: `ops/004_hipp.json`
+(merges by article code), `004b_hipp_names.json`, `004c_hipp_more.json`.
+- HiPP prints a 4-5 digit article code on the jar, and Spar (trailing
+  number), Viola ("HIPP 4710") and Zegin ("HIP.AL4710", "ROK HIP.HR5513")
+  carry it. Grouping golds by shared code (`codes.py` in the scratchpad,
+  worth turning into a tool) found 97 groups: Zegin's "ROK" (short-dated)
+  and plain rows of one product each had a sizeless gold beside the other
+  chains' one.
+- Moves by code: Viola 6143 into veal-rice-carrot, Spar 6280 into
+  carrot-corn-veal, Zegin HR5515 and Vero's "ноќна со гриз" into Semolina
+  (5515, not banana-semolina 5512), Montenegro's veal-veg-potato out of
+  Williams pear, Zegin 31361 (apple-banana-oats) out of 8508.
+- Not merged although names look alike: Combiotik 1 vs 2, Pure vs
+  Organik, codes 42534 (three different products under it), 84000
+  (smoothie vs porridge), 90026 (sensitive vs blue wipes), 8043.

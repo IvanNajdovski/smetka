@@ -1,0 +1,62 @@
+{
+ "brand": {
+  "id": "3392b43b-adfb-4bb1-af14-4cd0a5f7007e",
+  "canonical_name": "Хип",
+  "canonical_name_en": "HiPP",
+  "website_url": "https://www.hipp.com",
+  "logo_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-image.webp",
+  "logo_source_url": null,
+  "description": "HiPP is the German family company's organic baby food brand. It makes baby cereals and porridges, fruit and vegetable purées, meals in jars, baby teas and infant milk.",
+  "notes": null,
+  "manufacturer_id": "f5ffc60d-69da-4b68-985e-794e80a3d597"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Хип е брендот органска храна за бебиња на германската семејна компанија. Произведува житни каши, овошни и зеленчукови пиреа, оброци во тегли, чаеви за бебиња и млеко за доенчиња."
+  ],
+  [
+   "sq",
+   null,
+   "HiPP është marka e ushqimit organik për foshnja e kompanisë gjermane familjare. Prodhon qull me drithëra, pure frutash dhe perimesh, gatime në kavanoza, çajra për foshnja dhe qumësht foshnjash."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "2b63916e-99ad-44b7-aa99-c5d7dfd12d4d",
+   "canonical_name": "ХИП HIP.AL30405 Org.multiceralija",
+   "canonical_name_en": "HIPP AL30405 Organic Multi-Cereal"
+  },
+  {
+   "id": "4b156800-c486-4823-92bf-d0eacdbbf0eb",
+   "canonical_name": "ХИП ROK HIP.AL30407 Org.multicerealija So",
+   "canonical_name_en": "HIPP AL30407 Organic Multicereal With"
+  },
+  {
+   "id": "86cbb0f1-0ebb-488a-8966-f468367c8cd9",
+   "canonical_name": "ХИП ROK HIP.DA84500 Krusa,Banana,",
+   "canonical_name_en": "HIPP DA84500 Pear, Banana"
+  },
+  {
+   "id": "50b460c5-8dbb-43ed-8ce0-dbd101aab688",
+   "canonical_name": "ХИП ROK HIP.6152 Zelen^uk SO Kompir I",
+   "canonical_name_en": "HIPP 6152 Vegetables With Potatoes"
+  },
+  {
+   "id": "3100cb18-76bb-4610-b70e-0e6db54f76c1",
+   "canonical_name": "ХИП ROK HIP.AL3600 Komoraca ~Aj VO",
+   "canonical_name_en": "HIPP Fennel Baby Tea"
+  },
+  {
+   "id": "37865be3-ecd7-4e0e-82cc-803fdaa0f1e9",
+   "canonical_name": "ХИП Hrana 2 300г Kombiotik 2036",
+   "canonical_name_en": "HIPP Combiotic Baby Food 2 300g"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}

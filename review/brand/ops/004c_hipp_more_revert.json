@@ -1,0 +1,119 @@
+{
+ "brand": {
+  "id": "3392b43b-adfb-4bb1-af14-4cd0a5f7007e",
+  "canonical_name": "Хип",
+  "canonical_name_en": "HiPP",
+  "website_url": "https://www.hipp.com",
+  "logo_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-image.webp",
+  "logo_source_url": null,
+  "description": "HiPP is the German family company's organic baby food brand. It makes baby cereals and porridges, fruit and vegetable purées, meals in jars, baby teas and infant milk.",
+  "notes": null,
+  "manufacturer_id": "f5ffc60d-69da-4b68-985e-794e80a3d597"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Хип е брендот органска храна за бебиња на германската семејна компанија. Произведува житни каши, овошни и зеленчукови пиреа, оброци во тегли, чаеви за бебиња и млеко за доенчиња."
+  ],
+  [
+   "sq",
+   null,
+   "HiPP është marka e ushqimit organik për foshnja e kompanisë gjermane familjare. Prodhon qull me drithëra, pure frutash dhe perimesh, gatime në kavanoza, çajra për foshnja dhe qumësht foshnjash."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "16eddf9c-d872-4d02-9287-790458aabb4e",
+   "canonical_name": "ХИП Каша Кајсија Јаболко 125г Органик",
+   "canonical_name_en": "HIPP Apricot Apple Puree 125g Organic"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "debbda5f-158d-4bee-8c4d-a55190cbf60c",
+   "gone": "98a657ff-1413-4c41-ba4f-a56262b60ad7",
+   "name": "ХИП Сок Јаболко-Морков 200мл",
+   "members": [
+    "d24e13aa-1139-4010-871d-5103a0d7aedd"
+   ]
+  },
+  {
+   "keep": "8bd5e8d9-ab84-4496-8dbc-0e0728960853",
+   "gone": "43360ecb-5dc9-4a6d-a36f-92a41d4dcaf5",
+   "name": "ХИП Новогодишно Пакетче",
+   "members": [
+    "f5fc7ab6-6ce9-4600-ba51-a4b84bcbfc70"
+   ]
+  },
+  {
+   "keep": "da8857a2-2fe3-4c9c-bf77-ef5a507645df",
+   "gone": "aea8735c-8c99-4e36-9025-36aafc90d5db",
+   "name": "ХИП Кашичка Житарици И Мешано Овошје 190 г.",
+   "members": [
+    "6042dff3-2747-469d-af1c-2e8bebc92d59"
+   ]
+  },
+  {
+   "keep": "16eddf9c-d872-4d02-9287-790458aabb4e",
+   "gone": "a4cd7b81-0683-4862-b0f6-d35695cb0cb0",
+   "name": "ХИП Кајсија Во Јаболко Орг. 125гр",
+   "members": [
+    "e18a8c37-dbc3-4c40-bebe-7224f6059cb2"
+   ]
+  },
+  {
+   "keep": "16eddf9c-d872-4d02-9287-790458aabb4e",
+   "gone": "cb195235-475f-455f-82ae-0d7f5440c103",
+   "name": "ХИП Кајсија И Јаболко Органска 125г",
+   "members": [
+    "722c094d-0981-4cf1-9941-29c117eb17a3",
+    "b68ddaca-f163-474c-83c3-55328fbaeb9d"
+   ]
+  },
+  {
+   "keep": "06670f19-6f17-4172-8c1b-d8a128ea8437",
+   "gone": "18c1d854-48b3-422e-b76a-299ea7c17365",
+   "name": "ХИП Цереалија Со Ориз 200г",
+   "members": [
+    "8cf6fa9e-551f-491e-b0a8-cb5bc03542a7"
+   ]
+  },
+  {
+   "keep": "06670f19-6f17-4172-8c1b-d8a128ea8437",
+   "gone": "9d4d75f8-e062-4747-a29b-94ce8f9027e6",
+   "name": "ХИП Цереали Ориз 200г",
+   "members": [
+    "ed2d4655-3266-4587-a9d7-563c86581791"
+   ]
+  },
+  {
+   "keep": "0d67ae65-c6e7-46c1-bba3-e26779d3868e",
+   "gone": "3249b8ae-8000-48d7-8365-d322ea7f5275",
+   "name": "ХИП Влажни Марамици 56ком",
+   "members": [
+    "0b9c0675-8c01-4851-a1a2-63b85aae4e0a"
+   ]
+  },
+  {
+   "keep": "7993c958-e179-4916-95b1-0f5c3a083101",
+   "gone": "c723f471-2ad6-4adc-8c97-b8691ac7d968",
+   "name": "ХИП Смути Црвено Овошје И Банана 120мл",
+   "members": [
+    "a52ee9ee-e1c7-4fb9-b676-1e17bc2d699e"
+   ]
+  },
+  {
+   "keep": "34de4ac0-dfe7-4bde-8d07-8596c8c5856b",
+   "gone": "ae74dc92-d23f-4399-a230-ba1a9bfdc5cc",
+   "name": "ХИП Каша Јаболко/Банана/Морков 100г",
+   "members": [
+    "4074c13b-3463-43a9-80fc-58a039e849e7"
+   ]
+  }
+ ],
+ "images": []
+}

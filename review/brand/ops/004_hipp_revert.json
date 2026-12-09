@@ -1,0 +1,1520 @@
+{
+ "brand": {
+  "id": "3392b43b-adfb-4bb1-af14-4cd0a5f7007e",
+  "canonical_name": "Хип",
+  "canonical_name_en": "HiPP",
+  "website_url": "https://www.hipp.com",
+  "logo_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-image.webp",
+  "logo_source_url": null,
+  "description": "HiPP is the German family company's organic baby food brand. It makes baby cereals and porridges, fruit and vegetable purées, meals in jars, baby teas and infant milk.",
+  "notes": null,
+  "manufacturer_id": "f5ffc60d-69da-4b68-985e-794e80a3d597"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Хип е брендот органска храна за бебиња на германската семејна компанија. Произведува житни каши, овошни и зеленчукови пиреа, оброци во тегли, чаеви за бебиња и млеко за доенчиња."
+  ],
+  [
+   "sq",
+   null,
+   "HiPP është marka e ushqimit organik për foshnja e kompanisë gjermane familjare. Prodhon qull me drithëra, pure frutash dhe perimesh, gatime në kavanoza, çajra për foshnja dhe qumësht foshnjash."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "315904d6-7b52-4e87-8676-dc183628c9ca",
+   "from": "a68b40b6-4724-47af-bde4-c1f3ea50ac0d",
+   "to": "2d16c7d2-6f86-4199-8663-414aca3f450e"
+  },
+  {
+   "silver": "de5a3cde-3d2b-43ac-b63d-1113258ed757",
+   "from": "6b9ecca8-3f01-45a6-8851-436f2bbd91c5",
+   "to": "76ec527c-b96e-4685-becb-ccc59358afff"
+  },
+  {
+   "silver": "803a59ec-c269-4751-a134-55f8283a6e59",
+   "from": "b06579bd-04c2-43e6-aca8-a040e5c9f436",
+   "to": "81d548a2-f8d2-44f3-bcd6-83fe1ceb5894"
+  },
+  {
+   "silver": "343bf299-e8e5-4720-87ed-7d6fb217322a",
+   "from": "d477fa8a-029f-4d14-a669-3ea3c4acf7de",
+   "to": "0d497fe7-e749-481a-a1de-6b1d4e71d18d"
+  },
+  {
+   "silver": "64c74bc4-4041-4270-b2fb-dd2097ebf8ae",
+   "from": "d477fa8a-029f-4d14-a669-3ea3c4acf7de",
+   "to": "0d497fe7-e749-481a-a1de-6b1d4e71d18d"
+  },
+  {
+   "silver": "983b5a45-199a-4138-9950-7fcbce311e31",
+   "from": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "to": "045cab38-5509-4bf5-a7bd-de4cf4227d25"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "d3a1c998-4fde-4a1e-9c09-46ff62da5c09",
+   "gone": "711767fd-487e-4399-92fb-4d3e97ab4bbf",
+   "name": "ХИП 1 Органско",
+   "members": [
+    "b81d04ae-1495-4a03-8f83-9d631a838a60"
+   ]
+  },
+  {
+   "keep": "1c5a4711-821d-4d42-b37b-fef44c33cfb6",
+   "gone": "6ea0cce7-340a-4fcd-9e7c-0e54b0009926",
+   "name": "ХИП 2 Organsko",
+   "members": [
+    "f39fe4a1-66ea-49ef-a57d-8b108cec0fa2"
+   ]
+  },
+  {
+   "keep": "57a5f7d6-d329-458e-8ede-6dd1537b388f",
+   "gone": "e747e230-0e24-4800-b5af-327901340891",
+   "name": "ХИП 1 Комбиотик Органик",
+   "members": [
+    "c92f5c41-4248-4bc1-80f8-7fda5272a5bc"
+   ]
+  },
+  {
+   "keep": "574357dc-9541-46f2-91b4-197bbcf2e17e",
+   "gone": "515d5824-5bf0-4b79-b9eb-12c621eeffa7",
+   "name": "ХИП 2 Комбиотик Органик",
+   "members": [
+    "c1c0a3a6-96a0-4370-a2cd-37fc78f50744"
+   ]
+  },
+  {
+   "keep": "b3c0e3a3-94bb-4114-8878-36887fb694f1",
+   "gone": "c53a080a-812c-449a-8dd2-9c4d2350b5ef",
+   "name": "ХИП 1 Комбиотик Органик М",
+   "members": [
+    "21c18909-363f-4f0e-bfad-ce89d5593d00"
+   ]
+  },
+  {
+   "keep": "49d8046f-75ec-481f-a8fe-dc323eb6d1cb",
+   "gone": "edf51218-02bb-48ec-b5dd-121897f25f24",
+   "name": "ХИП 2 Комбиотик Органско",
+   "members": [
+    "89dd5d49-3507-4e5f-bda0-9324ba3fa7be"
+   ]
+  },
+  {
+   "keep": "ceac4ec0-f26a-4aef-9259-c640bb321fcd",
+   "gone": "81f7eb44-72d0-4a19-a890-027984fc26a8",
+   "name": "ХИП Млеко HA 1 Combiotik 350г",
+   "members": [
+    "22075feb-70e5-4e3c-90a8-5dc6611dbbf5"
+   ]
+  },
+  {
+   "keep": "2c247f52-163e-4218-8eef-9d53a8cc7a19",
+   "gone": "beba28b5-f6f9-46d8-ad04-3f194a7cf50c",
+   "name": "ХИП Ха 2 Комбиотик",
+   "members": [
+    "85590ff7-7369-42ea-a3d7-7c05506c4071"
+   ]
+  },
+  {
+   "keep": "ea30e58f-b71c-4d8b-b3e4-5d6a5191a786",
+   "gone": "61bf3eec-7076-4fc4-b601-34b99f716d7c",
+   "name": "ХИП ORS 200 Јаболко",
+   "members": [
+    "83494d29-87cf-4b6a-b71b-3c12a979e5f2"
+   ]
+  },
+  {
+   "keep": "27c33551-ceb2-4e48-b60f-151fd8ab05ab",
+   "gone": "7c214b7b-631d-451f-b0de-cae44182dc52",
+   "name": "ХИП Анти-Рефлукс Органско",
+   "members": [
+    "c6627c43-932a-43a9-9ffb-765d674e5858"
+   ]
+  },
+  {
+   "keep": "146e5e0c-da43-427c-bc55-e82162f02805",
+   "gone": "3fda69cd-fbd7-4c03-a656-d8e3c68ac9f5",
+   "name": "ХИП Doilki Čaj 200г",
+   "members": [
+    "a26fe898-a999-4ea1-a953-2fd3bbfd5a32"
+   ]
+  },
+  {
+   "keep": "146e5e0c-da43-427c-bc55-e82162f02805",
+   "gone": "5f6b818e-c960-4f3d-ab9e-c33202795dde",
+   "name": "ХИП Чај За Доилки",
+   "members": [
+    "1535750e-7f83-456c-a037-de0a7c78f5c4"
+   ]
+  },
+  {
+   "keep": "146e5e0c-da43-427c-bc55-e82162f02805",
+   "gone": "64e017c6-6604-416b-96c0-9c41602bda89",
+   "name": "ХИП Чај За Доилки",
+   "members": [
+    "13c86e10-4154-4dc9-adc0-ff3da88155a0"
+   ]
+  },
+  {
+   "keep": "09297929-ebec-4e18-986b-2caa30c2a3b7",
+   "gone": "638b6fcd-e33b-43bd-b827-0b6dd5bba662",
+   "name": "ХИП Органска Каша Пченка 100%",
+   "members": [
+    "d5ae05ba-17ff-4cf0-a80e-9ee83ab12590"
+   ]
+  },
+  {
+   "keep": "09297929-ebec-4e18-986b-2caa30c2a3b7",
+   "gone": "ff4ac27d-2f07-4ebc-89ce-09816914a99d",
+   "name": "ХИП Органска Бебешка Пченка",
+   "members": [
+    "fc50c6ef-79ba-42e0-8ecd-77feb544c9a3"
+   ]
+  },
+  {
+   "keep": "c4c670f0-2d16-4a68-9d71-4bb21a3ea2ae",
+   "gone": "368b551b-21b5-43b9-83a9-29d8a40452f6",
+   "name": "ХИП ROK HIP.AL2918 5 Zitarici SO Sliva",
+   "members": [
+    "a1b3eeda-cec1-4f8b-967d-ef6ad3cfe564"
+   ]
+  },
+  {
+   "keep": "dba7a7fd-0d12-466b-b7aa-8b1b0e6f29f1",
+   "gone": "78730eef-b5d1-4555-92b6-1459bb3dcd9c",
+   "name": "ХИП HIP.AL2951 Bebi Griz Ka{a 250г.",
+   "members": [
+    "a9615200-88c9-4352-b6e5-c9fcbf63ff97",
+    "485e72f0-367a-473c-9bf0-110fd8cd6df2",
+    "a5373c27-71d1-42ff-a3cb-433dfec80b6c"
+   ]
+  },
+  {
+   "keep": "a214ecae-b25d-4e8a-9054-18d54c74201a",
+   "gone": "8b2ac575-96c2-40e5-88db-b0bedeade510",
+   "name": "ХИП Каша Пченица Со Овошје",
+   "members": [
+    "5d037452-93d2-4079-b877-d2eefa92987a"
+   ]
+  },
+  {
+   "keep": "a214ecae-b25d-4e8a-9054-18d54c74201a",
+   "gone": "bb9dacd2-4a68-4a3a-867f-fd30a46d4307",
+   "name": "ХИП Каша Пченка Со Овошје",
+   "members": [
+    "b4e74dc7-02cf-45b9-a0c7-305df46afd7d"
+   ]
+  },
+  {
+   "keep": "04adf58f-0266-4b81-b8d7-77f00ba1e3d2",
+   "gone": "0bd1d778-a9f6-457c-96ee-e128bf7e3638",
+   "name": "ХИП Ноќна Каша Јаболко",
+   "members": [
+    "ca14cf0e-9f81-4cce-ac32-67f2e58e0e86"
+   ]
+  },
+  {
+   "keep": "04adf58f-0266-4b81-b8d7-77f00ba1e3d2",
+   "gone": "5a0e4da5-de10-490c-8cc8-b4bfde347161",
+   "name": "ХИП Каша Од Јаболко И Коморача",
+   "members": [
+    "356b5438-5620-4d48-93da-b5abc1fc5e9c"
+   ]
+  },
+  {
+   "keep": "3386ee90-b78c-444a-a01f-a71c449ccb0d",
+   "gone": "5d002d8f-d8ad-4f6c-bf6c-6f312f782bc9",
+   "name": "ХИП Ноќна Каша Со Кекс",
+   "members": [
+    "a069cae8-c8a8-4960-893e-74e7b8b081f9",
+    "eb65910b-6fe4-436f-adb7-1039a4ce351d"
+   ]
+  },
+  {
+   "keep": "3386ee90-b78c-444a-a01f-a71c449ccb0d",
+   "gone": "d691edae-85cd-410f-8705-9f76dc2f5f91",
+   "name": "ХИП Ноќна Каша Со Кекс 250г",
+   "members": [
+    "bb3aec6e-4146-4799-889c-07e7f2da8f81"
+   ]
+  },
+  {
+   "keep": "06670f19-6f17-4172-8c1b-d8a128ea8437",
+   "gone": "c4fb1fe8-3f0c-47f6-95ae-1b49e7f1c463",
+   "name": "ХИП Органска Каша Ориз 100%",
+   "members": [
+    "52809c91-ab13-459d-bb16-e7ca8730ca5e"
+   ]
+  },
+  {
+   "keep": "2b63916e-99ad-44b7-aa99-c5d7dfd12d4d",
+   "gone": "a1b66445-cbbd-45a2-8886-00448518aa1f",
+   "name": "ХИП Цереалија Мулти Грејн 100%",
+   "members": [
+    "11f89f3e-5ed9-4636-af4c-4806313d28fc"
+   ]
+  },
+  {
+   "keep": "4b156800-c486-4823-92bf-d0eacdbbf0eb",
+   "gone": "51abc337-9772-41f2-9ab7-d2143b93992e",
+   "name": "ХИП Органска Каша Мултицерелија",
+   "members": [
+    "c6148550-329c-4b59-b648-f64817c6c42d"
+   ]
+  },
+  {
+   "keep": "5563f9a7-c5a4-42bb-9ad6-00abbb4acbb8",
+   "gone": "efc3ed36-5c76-4697-934f-e4832ba01e57",
+   "name": "ХИП Малина, Банана, Јаболко",
+   "members": [
+    "0a972705-271e-4237-974d-fb225a19c4be"
+   ]
+  },
+  {
+   "keep": "85379690-647b-49f2-802e-83abdc27283c",
+   "gone": "57d2f413-18f0-4f67-990a-690994e2861d",
+   "name": "ХИП HIP.AL3331 Jabolko SO Oves Nokna",
+   "members": [
+    "073e4e24-68bd-4b1d-86a6-cd859c208a46"
+   ]
+  },
+  {
+   "keep": "85379690-647b-49f2-802e-83abdc27283c",
+   "gone": "c1fa62db-e772-4175-a114-893639a47427",
+   "name": "ХИП Јаболко Со Овес",
+   "members": [
+    "858ca7d5-de85-490a-b60d-9c8837a401d6"
+   ]
+  },
+  {
+   "keep": "85379690-647b-49f2-802e-83abdc27283c",
+   "gone": "e9f585f9-06d3-4422-a5a1-2592048a236e",
+   "name": "ХИП Каша Јаболко И Овес 250г",
+   "members": [
+    "8fe7be6c-c792-461f-9995-1edf20686ab5"
+   ]
+  },
+  {
+   "keep": "bef6be20-69ef-4722-9c85-e2ec1a49e4df",
+   "gone": "02b5f04c-bd4a-4654-9ddc-6149294268b4",
+   "name": "ХИП 3533-01 Органски Снегулки 200г",
+   "members": [
+    "01ac4306-ba98-4c30-9775-60f8323cc491"
+   ]
+  },
+  {
+   "keep": "436bf97d-07f1-411a-811c-c3181c7cf02e",
+   "gone": "f37233bd-8376-424a-8215-3f6358b67825",
+   "name": "ХИП Крцкави Прстени",
+   "members": [
+    "9c93dde9-168b-4df6-8444-dd3941360d06"
+   ]
+  },
+  {
+   "keep": "54ba98d9-496e-4ddc-900e-83a811632ea0",
+   "gone": "a715b452-0cbd-40fb-9dec-5add3d00a02b",
+   "name": "ХИП Органски Оризови Колачиња",
+   "members": [
+    "ef897a2d-bc59-47d8-b1d2-bf2d8e2f5cb5"
+   ]
+  },
+  {
+   "keep": "54ba98d9-496e-4ddc-900e-83a811632ea0",
+   "gone": "d612649f-6cdd-496f-b918-e386c685345a",
+   "name": "ХИП Органски Оризови Колачиња",
+   "members": [
+    "841d9e8e-bb47-4a24-b92e-326b52b26c2b"
+   ]
+  },
+  {
+   "keep": "353fdf60-a616-4c66-84d7-3fbf74d804f2",
+   "gone": "da7a9685-ccb6-4867-bbb0-d1dc9625ee4f",
+   "name": "ХИП Каша Боровница И Ориз",
+   "members": [
+    "1e016640-14f7-4897-a348-b5a9199c1ac7"
+   ]
+  },
+  {
+   "keep": "6a61efb8-a4e9-4f3f-acd5-f91d3b38a2a4",
+   "gone": "99ada13e-55b4-41a4-865c-7fd62280d9b9",
+   "name": "ХИП Каша Брокула Со Ориз",
+   "members": [
+    "a831b2ce-74b6-479b-98dc-fba05bd27855"
+   ]
+  },
+  {
+   "keep": "5500fb52-d3af-4eed-9643-364f95374168",
+   "gone": "65ca5b7f-03df-4016-a045-d606bfdeb7db",
+   "name": "ХИП HIP.AL4013 Me[an Zelen^uk Ka{a",
+   "members": [
+    "77bed95f-7f3b-40a4-b342-46fab26f57c9"
+   ]
+  },
+  {
+   "keep": "a8c1f33d-c6f3-46cf-8650-566b374f5070",
+   "gone": "ab51685e-00b9-44b6-8dea-7321116daf43",
+   "name": "ХИП ROK HIP.DA41008 Org.jagoda,",
+   "members": [
+    "716e09f1-f634-4a13-8d21-20ed288c5e71"
+   ]
+  },
+  {
+   "keep": "a8c1f33d-c6f3-46cf-8650-566b374f5070",
+   "gone": "d2103b3b-1170-4d28-87a4-186ce8b2b016",
+   "name": "ХИП HIP.DA41008 Org.jagoda,Malina,",
+   "members": [
+    "622f8095-0d90-491c-8449-1a4f8d44d5b6"
+   ]
+  },
+  {
+   "keep": "73612f5b-d0ff-477e-8412-68e5336232ba",
+   "gone": "4315afa8-4de8-48a6-9e11-110df538e4c3",
+   "name": "ХИП HIP.DA41010 Org.mango,Jagoda,",
+   "members": [
+    "36bebfab-04c8-4740-9790-6d693bd689fe"
+   ]
+  },
+  {
+   "keep": "73612f5b-d0ff-477e-8412-68e5336232ba",
+   "gone": "465ec2bd-cd22-4e58-881a-10be70bb7a29",
+   "name": "ХИП Органска Каша Од Манго",
+   "members": [
+    "7d3669c3-82e6-4f26-93e1-122099794995"
+   ]
+  },
+  {
+   "keep": "3302ea73-113f-4e9a-b3f6-ff80982f0612",
+   "gone": "b0706d89-fea4-477e-bea2-d3f81e665bab",
+   "name": "ХИП HIP.AL4204 Sliva SO Jabolko Ka{a",
+   "members": [
+    "d524d1c4-eb8a-4947-b554-6959ddd76f10"
+   ]
+  },
+  {
+   "keep": "3302ea73-113f-4e9a-b3f6-ff80982f0612",
+   "gone": "fb42efa5-74a9-4316-b71f-c883fa88859b",
+   "name": "ХИП ROK HIP.AL4204 Sliva SO Jabolko Ka",
+   "members": [
+    "6c0f9630-cec5-49ff-83d8-2122f6c14e30"
+   ]
+  },
+  {
+   "keep": "041476e0-e3d0-4a98-9741-8ab830135b73",
+   "gone": "5ab8391c-3dda-48d7-a416-3f12a4e4fa71",
+   "name": "ХИП Каша Праска Со Круша",
+   "members": [
+    "e28bcf79-5354-495b-8ff9-4011d0c115fc"
+   ]
+  },
+  {
+   "keep": "041476e0-e3d0-4a98-9741-8ab830135b73",
+   "gone": "9fb61ca2-77a0-4440-af91-234e89b7531f",
+   "name": "ХИП Праска Со Круша",
+   "members": [
+    "e6c80b17-be01-412f-9b70-a27a3d4434b4"
+   ]
+  },
+  {
+   "keep": "3e2ff86a-4e36-4bf1-9e3a-97f00e6f47ed",
+   "gone": "b4b5958e-887a-4e71-bb95-47843e422c16",
+   "name": "ХИП HIP.AL4212-KAJSIJA Ka{a 125г",
+   "members": [
+    "58507a15-8860-4830-ba27-a30d7a221ab2"
+   ]
+  },
+  {
+   "keep": "16eddf9c-d872-4d02-9287-790458aabb4e",
+   "gone": "6219cc02-08d0-419b-87bd-e290ecaa4c44",
+   "name": "ХИП Каша Кајсија Во Јаболко",
+   "members": [
+    "8da3b079-5f40-451f-84e6-c91b9b9e3f05"
+   ]
+  },
+  {
+   "keep": "16eddf9c-d872-4d02-9287-790458aabb4e",
+   "gone": "dbaef6a4-4e19-47c5-a044-f47a5ed56111",
+   "name": "ХИП ROK HIP.AL4221-KAJSIJA VO Jabolko",
+   "members": [
+    "52c42e70-53fc-49b5-965c-1449b36ad33e"
+   ]
+  },
+  {
+   "keep": "9e5f7a59-56a1-4878-9843-8fceb775a522",
+   "gone": "9ed3f9a0-e082-4fea-932a-f0a24c8863ef",
+   "name": "ХИП HIP.AL4224 Mesano Ovosje (SUN",
+   "members": [
+    "2cc1d853-5b31-497e-8bde-a35d27d1bf06"
+   ]
+  },
+  {
+   "keep": "b9e85857-e6ed-481f-85ff-cb0c176e5d77",
+   "gone": "a1bcf257-783d-4cef-91a3-1fa7324ddc37",
+   "name": "ХИП Каша Од Јаболко",
+   "members": [
+    "b8886c71-511f-4faa-87c1-f00c35b09af9"
+   ]
+  },
+  {
+   "keep": "78768885-4335-4c40-9f7c-2769b9b1b9bd",
+   "gone": "4a287c3c-ab81-4ed9-a77a-a99b462b4bb9",
+   "name": "ХИП Каша Калинка, Ацерола И Јаболко",
+   "members": [
+    "4a97786e-eb88-4c3c-8e2c-bf7085adf2d1"
+   ]
+  },
+  {
+   "keep": "78768885-4335-4c40-9f7c-2769b9b1b9bd",
+   "gone": "ab73cfe7-8243-4fe1-a24a-a45629d437b1",
+   "name": "ХИП Каша Калинка, Ацерола",
+   "members": [
+    "78d2ffed-5237-4ef4-906c-8b9be06684b1"
+   ]
+  },
+  {
+   "keep": "78768885-4335-4c40-9f7c-2769b9b1b9bd",
+   "gone": "b4e17ba0-3517-413c-8860-026893719ef8",
+   "name": "ХИП Каша 100гр Калинка Ацерола Јаболко Малина",
+   "members": [
+    "e4d18428-1a69-40d1-9123-5739380a323b"
+   ]
+  },
+  {
+   "keep": "78768885-4335-4c40-9f7c-2769b9b1b9bd",
+   "gone": "d34b3a73-086a-43e0-a131-24edd2ba45a2",
+   "name": "ХИП Hipis Калинка Ацерола 100г",
+   "members": [
+    "ba62fd48-7f41-46f4-a0a1-915ee0cb7969"
+   ]
+  },
+  {
+   "keep": "7012b52b-f47c-412e-ad90-fd963a95891a",
+   "gone": "445aebb3-4a36-468f-a424-da035a0fdf73",
+   "name": "ХИП Круша Виљамовка",
+   "members": [
+    "0f921e00-5386-4066-8244-5cfc863f1ee8"
+   ]
+  },
+  {
+   "keep": "7012b52b-f47c-412e-ad90-fd963a95891a",
+   "gone": "e1d5d02b-02a0-4b45-88a8-387e4be1f608",
+   "name": "ХИП ROK HIP.AL4262-KRU[A Viljamovka Ka",
+   "members": [
+    "7da8258e-cd71-4034-bd7d-db01615ce223"
+   ]
+  },
+  {
+   "keep": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "gone": "117cc087-c925-4f20-b4bb-ca7bddf506ab",
+   "name": "ХИП Каша Круша Виљамовка 190г",
+   "members": [
+    "362484b6-b7cc-44da-bd8f-85bd30a8b019",
+    "a3e18d49-1534-457b-8961-1dc2c9a85569"
+   ]
+  },
+  {
+   "keep": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "gone": "84cf17cb-740d-43a9-98c1-b6de6805c983",
+   "name": "ХИП Каша Круша 190г",
+   "members": [
+    "444e8c96-9d95-4d7a-8194-769b88cd434c"
+   ]
+  },
+  {
+   "keep": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "gone": "92aee37e-a77f-465a-9950-6b491a1958f3",
+   "name": "ХИП HIP.4300-02 Krusa Viljamovka SO",
+   "members": [
+    "9b4781e6-ae79-4656-9bf2-aa39d9c9cd2f"
+   ]
+  },
+  {
+   "keep": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "gone": "d3678f67-9556-48b4-bf7e-47533911145b",
+   "name": "ХИП ROK HIP.HR4300-KRU[A Viljamovka Ka",
+   "members": [
+    "4af9511d-5986-477f-8660-3515576676dd"
+   ]
+  },
+  {
+   "keep": "db91d72e-cee2-42be-9285-945c016e78bd",
+   "gone": "1ce41810-46ca-43ac-bb9b-378d20f3fa8d",
+   "name": "ХИП Детска Храна Со Круша Виљамовка И Јаболко 190гр",
+   "members": [
+    "330d31a3-7c20-4451-9f57-b4256170769b"
+   ]
+  },
+  {
+   "keep": "48ae89ab-afe0-4f36-bc7c-3ee0b3746af0",
+   "gone": "177206a9-8d9e-432b-b3f4-c59c02bd4de3",
+   "name": "ХИП Каша Од Круша И Јаболко",
+   "members": [
+    "e1ecbe7d-b88d-4571-970a-64e60dee281e"
+   ]
+  },
+  {
+   "keep": "48ae89ab-afe0-4f36-bc7c-3ee0b3746af0",
+   "gone": "c2de5d91-a173-49b9-b54f-9382cfe84e35",
+   "name": "ХИП ROK HIP.AL4320-KRU[A I Jabolko Ka{a",
+   "members": [
+    "916ea741-06a6-4d41-80d1-e23c15cac054"
+   ]
+  },
+  {
+   "keep": "2254cde0-0bda-4959-8dd6-d9fda7ceed9e",
+   "gone": "427669b6-44d9-4733-a5aa-1f9600f12e48",
+   "name": "ХИП Каша Кајсија Со Јаболко 190г",
+   "members": [
+    "fb1ad83f-9f8e-477d-9383-be8737a5fcc8",
+    "8886505c-10e9-43e8-a7dd-5b78cbced453",
+    "319f2dcb-bb82-437a-b0bc-feee9e52c27f",
+    "7064daee-6d2a-4a7a-b64b-db5f5460b273"
+   ]
+  },
+  {
+   "keep": "2254cde0-0bda-4959-8dd6-d9fda7ceed9e",
+   "gone": "d44dde1a-0b08-4d78-959d-1a4eafa00f6f",
+   "name": "ХИП Кашичка Кајсија-Јаболко 190 гр.",
+   "members": [
+    "4f9ceaae-8085-46a5-90f8-4bf9db3d0a6e"
+   ]
+  },
+  {
+   "keep": "2254cde0-0bda-4959-8dd6-d9fda7ceed9e",
+   "gone": "b0620c4a-0af7-4a08-bea3-7c89fd21cbde",
+   "name": "ХИП Детска Храна Со Кајсија И Јаболко 190г",
+   "members": [
+    "bafabe2c-09a6-413b-a823-9ef48ccc31b1",
+    "d96d09ea-faae-49c4-9084-dfb7d70ee471",
+    "e2e9686b-58b9-46c9-ae7d-6e0040b71481",
+    "b806596b-ff79-46d7-9b31-7805986ca437"
+   ]
+  },
+  {
+   "keep": "0f7698f3-0c36-49be-90d9-fbb16c2d8e62",
+   "gone": "469a6109-192a-4cf7-a771-1f00d0dc527b",
+   "name": "ХИП ROK HIP.HR4341-PRASKA SO Krusa Ka",
+   "members": [
+    "fc9e0ea2-83ed-4d82-87f9-bf226c0c41c5"
+   ]
+  },
+  {
+   "keep": "0f7698f3-0c36-49be-90d9-fbb16c2d8e62",
+   "gone": "64a52ffe-a134-4023-9bc2-028505192273",
+   "name": "ХИП Каша Праска Со Круша 190г",
+   "members": [
+    "aab3d573-daae-493e-b0be-fff2f8832f66"
+   ]
+  },
+  {
+   "keep": "0f7698f3-0c36-49be-90d9-fbb16c2d8e62",
+   "gone": "d12d5799-09a7-4734-8dc7-aff40b395b5b",
+   "name": "ХИП Каша Праска Со Круша",
+   "members": [
+    "3bebee56-0cdb-4738-8aa7-d8b4d0518f06"
+   ]
+  },
+  {
+   "keep": "c503e456-efbb-4da9-9e9a-037f0f681981",
+   "gone": "66c19104-4102-4b3c-b212-c347402d41f2",
+   "name": "ХИП HIP.AL4396-PRASKA I Banana Ka{a",
+   "members": [
+    "ce4d76e7-539f-4e05-911c-799c90bcd038"
+   ]
+  },
+  {
+   "keep": "c503e456-efbb-4da9-9e9a-037f0f681981",
+   "gone": "ec35ecda-ab51-48a2-bb3a-581f737b1ad4",
+   "name": "ХИП Каша Праска И Банана",
+   "members": [
+    "c20ac707-a60e-4acc-b394-78ca37a8d86c"
+   ]
+  },
+  {
+   "keep": "3a0c9296-7b79-47a3-920f-90f8dfcfc82f",
+   "gone": "afebf3e7-0bac-46a1-abdb-ade96efa6e4f",
+   "name": "ХИП HIP.DA44003 Org.sliva ,Krusa ,INT.",
+   "members": [
+    "452f9811-2a21-48b7-9e11-48de1f62a8ac"
+   ]
+  },
+  {
+   "keep": "3a0c9296-7b79-47a3-920f-90f8dfcfc82f",
+   "gone": "c5ea32e4-5075-477d-b5cb-94919b694f3a",
+   "name": "ХИП Органска Каша Од Слива, Круша И Јаболко",
+   "members": [
+    "c2f9cab9-938a-4157-aa51-e8770d97555e"
+   ]
+  },
+  {
+   "keep": "e00bd287-59fd-43ef-8426-25d12a8caf27",
+   "gone": "0e25362d-9afe-4f89-b673-ed73020f2997",
+   "name": "ХИП Каша Јаболко, Банана",
+   "members": [
+    "00ba09e7-e7e5-4397-a9a9-33a0ea9429d9"
+   ]
+  },
+  {
+   "keep": "e00bd287-59fd-43ef-8426-25d12a8caf27",
+   "gone": "974ebe4d-e0ea-4099-badb-b08b427843d3",
+   "name": "ХИП ROK HIP.DA47011 Jabolko,Banana,",
+   "members": [
+    "004bdb55-b99f-4ea6-a1bb-bf98cd58c1c1"
+   ]
+  },
+  {
+   "keep": "f36aeedc-ebcb-42e1-b7d3-832a88412264",
+   "gone": "6dc6d09f-6ba4-4dc9-871b-439533f14be6",
+   "name": "ХИП Каша Праска, Јаболко И Ориз 190г",
+   "members": [
+    "cdeaddd1-d1b1-48a9-98a5-b10a14d98d7e"
+   ]
+  },
+  {
+   "keep": "f36aeedc-ebcb-42e1-b7d3-832a88412264",
+   "gone": "7297f593-7a32-4277-9918-0a112dfc939b",
+   "name": "ХИП Каша Интегрално Жито Со Ориз И Овошје",
+   "members": [
+    "45ce59c6-44b7-4a89-b56e-ea41c1052831"
+   ]
+  },
+  {
+   "keep": "2c020855-d462-4ea3-a38d-a3510166037b",
+   "gone": "0aad0469-beb7-45a0-a394-3f9e15a2e434",
+   "name": "ХИП HIP.AL4710 Int.zit,Ban.keks Ka{a 190",
+   "members": [
+    "bf08d0d0-3685-435f-906c-d3ee0df046ac"
+   ]
+  },
+  {
+   "keep": "2c020855-d462-4ea3-a38d-a3510166037b",
+   "gone": "e7ec354c-116d-40c6-941a-8630c78aad2b",
+   "name": "ХИП ROK HIP.AL4710 Int.zit,Ban.keks Ka",
+   "members": [
+    "f0989176-942c-4f85-8410-9401d1104d1c"
+   ]
+  },
+  {
+   "keep": "2c020855-d462-4ea3-a38d-a3510166037b",
+   "gone": "b5455d53-f6a7-4d12-a1ff-60c61a3b862e",
+   "name": "ХИП Детска Храна Јаболко, Банана И Бисквит 190г",
+   "members": [
+    "f40417cf-fda1-494d-9d78-e0dfba2e7fd2"
+   ]
+  },
+  {
+   "keep": "5bdc8ace-19bc-4500-9cf7-4ab7d9b48575",
+   "gone": "d50b8581-ee7b-4e29-864d-b597f25c7cfd",
+   "name": "ХИП HIP.AL4800-INTEG. @It. SO Me[ano",
+   "members": [
+    "1173103a-a020-4be6-9537-dff9b5b6ada4"
+   ]
+  },
+  {
+   "keep": "aa80885d-831a-45fb-b983-4cb1f24cc91a",
+   "gone": "26576a94-7a9a-41eb-9625-ff5f84aac15c",
+   "name": "ХИП HIP.AL4803-INTEGR.@IT. SO JAB I",
+   "members": [
+    "11d51ed4-834a-416f-bdcb-51b9a1dca316"
+   ]
+  },
+  {
+   "keep": "aa80885d-831a-45fb-b983-4cb1f24cc91a",
+   "gone": "2cc6f792-7ecf-488f-9420-cf5ca8af7970",
+   "name": "ХИП Каша Житарки/Јаболко/Банана 190г",
+   "members": [
+    "f5019ba6-dddc-4282-96d7-38d2e41bcba8"
+   ]
+  },
+  {
+   "keep": "807d61f1-44dd-4b19-bc10-1b3def363945",
+   "gone": "6939349d-c65b-48a6-b82f-057ae9ae1eb2",
+   "name": "ХИП HIP.AL5509-U Griz,Jabolko,Praska",
+   "members": [
+    "5a105d51-b94e-4f5a-b7d8-61bceff9d677"
+   ]
+  },
+  {
+   "keep": "807d61f1-44dd-4b19-bc10-1b3def363945",
+   "gone": "c2703238-e188-4445-8ba7-adc5c4715d1d",
+   "name": "ХИП Каша Гриз Со Јаболко",
+   "members": [
+    "b620e680-7514-442b-bcba-6e199140e3a3"
+   ]
+  },
+  {
+   "keep": "d477fa8a-029f-4d14-a669-3ea3c4acf7de",
+   "gone": "20f37b67-4fea-4175-9824-5bcff15776fa",
+   "name": "ХИП Каша Банана И Гриз",
+   "members": [
+    "90263183-21dc-4f2d-96f7-679a836ab8e3"
+   ]
+  },
+  {
+   "keep": "d477fa8a-029f-4d14-a669-3ea3c4acf7de",
+   "gone": "5fdf3f72-82b7-4dbd-897c-2f5d768b0d92",
+   "name": "ХИП Каша Ноќна Гриз Банана 190г Органик",
+   "members": [
+    "4f22b1a6-e839-4b3b-b4ef-60a8341e46a7",
+    "5c65184f-2716-4a63-ad84-e17836189a45",
+    "f8c080ff-c3d4-49c2-8658-eefa9e7b49c6"
+   ]
+  },
+  {
+   "keep": "d477fa8a-029f-4d14-a669-3ea3c4acf7de",
+   "gone": "a325e1de-8271-4ebd-9857-3d52d999e172",
+   "name": "ХИП Каша Банана И Гриз За Ноќ",
+   "members": [
+    "6f23afd8-ffb6-4572-844f-c3d28ca837b7"
+   ]
+  },
+  {
+   "keep": "0f94a74f-e153-4d62-8671-432def2b041b",
+   "gone": "2f426e06-3da8-45bc-a3ff-68dba582df69",
+   "name": "ХИП ROK HIP.HR5513 Kakao SO Banana",
+   "members": [
+    "3cd51460-68ea-40b8-9998-a45c1df16196"
+   ]
+  },
+  {
+   "keep": "0f94a74f-e153-4d62-8671-432def2b041b",
+   "gone": "99420815-e996-4573-ae73-69f2f8980518",
+   "name": "ХИП HIP.HR5513 Kakao SO Banana Nok.",
+   "members": [
+    "8eeef8d0-7247-49b4-9cab-dc918c97e5eb"
+   ]
+  },
+  {
+   "keep": "e852dc1c-dfd1-4cf4-9eb3-18f69bd98598",
+   "gone": "6935dce0-9d73-4f95-9922-6679cae8b068",
+   "name": "ХИП Ноќна Кашичка Јаболко/Бисквит 190г",
+   "members": [
+    "f76efb1c-ef1e-4b34-a801-7a4f5bc56937",
+    "5dbfc66e-b734-4185-a3d5-3feb81282ae8",
+    "56b4d35c-5592-4f7b-9fce-97f3ded61845"
+   ]
+  },
+  {
+   "keep": "e852dc1c-dfd1-4cf4-9eb3-18f69bd98598",
+   "gone": "7620f8b5-a26b-4a94-9ddc-2056e72cb18c",
+   "name": "ХИП HIP.AL5514-U Bebi Keks SO Jabolko",
+   "members": [
+    "b9dfc41d-11f9-48ff-9ce5-907eca20f28c"
+   ]
+  },
+  {
+   "keep": "e852dc1c-dfd1-4cf4-9eb3-18f69bd98598",
+   "gone": "9c8c4b55-d5b0-46f1-a45b-6fa1ce9cebe7",
+   "name": "ХИП ROK HIP.AL5514-U Bebi Keks SO",
+   "members": [
+    "fc06c7e9-cd6e-4f1c-9bcb-1986bb237283"
+   ]
+  },
+  {
+   "keep": "e852dc1c-dfd1-4cf4-9eb3-18f69bd98598",
+   "gone": "0ea19181-645b-4d61-9eca-00378e33179a",
+   "name": "ХИП Ноќна Каша Кекс И Јаболко 190г",
+   "members": [
+    "336ea906-8ae5-4b7e-8742-8d277ed971fb",
+    "487d9a94-3194-4c7b-ad7f-93fe6c1ffe27",
+    "1b975547-fd90-461f-ac54-88bbc0321eb0"
+   ]
+  },
+  {
+   "keep": "2b877ac0-dac5-4380-92ac-49eb5c89753e",
+   "gone": "2730ac32-3225-44bb-8ed7-4dfb5e9149f2",
+   "name": "ХИП Каша 7 Житарки",
+   "members": [
+    "abb5ed6e-9193-4bea-9e95-cca561122a40"
+   ]
+  },
+  {
+   "keep": "2b877ac0-dac5-4380-92ac-49eb5c89753e",
+   "gone": "78f4944d-5527-4965-8c38-988d4ca98014",
+   "name": "ХИП Каша 7 Житарки",
+   "members": [
+    "c76c2fa1-e17b-402f-9b7f-29205db37014"
+   ]
+  },
+  {
+   "keep": "2b877ac0-dac5-4380-92ac-49eb5c89753e",
+   "gone": "814e7905-d23d-4111-8e79-1708d4fd545f",
+   "name": "ХИП Каша 7 Житарки",
+   "members": [
+    "c89a0b45-cbe6-4051-8b5e-6f84b8f5eb2e"
+   ]
+  },
+  {
+   "keep": "2b877ac0-dac5-4380-92ac-49eb5c89753e",
+   "gone": "95d592ea-93ac-4aa2-b385-7954839a7809",
+   "name": "ХИП Бебешка Кашичка Ноќна 7 Житарки 190гр",
+   "members": [
+    "7b4d3aef-bbff-46f5-8b71-4d28ea6fa163",
+    "aed9b84b-33fd-468e-9660-e4051d42004f"
+   ]
+  },
+  {
+   "keep": "2298b40a-755d-4012-9e9f-1780b8f3069c",
+   "gone": "0d9b23aa-b9e3-492f-b01b-68b96cd94c33",
+   "name": "ХИП ROK HIP.5805-02 Mini Deserti",
+   "members": [
+    "b51de5c6-d6ad-4a8f-a840-b34d5c72813f"
+   ]
+  },
+  {
+   "keep": "2298b40a-755d-4012-9e9f-1780b8f3069c",
+   "gone": "9d88c6e0-1cb4-41df-a60b-bda8e19746ef",
+   "name": "ХИП Мини Десерт Јаболко",
+   "members": [
+    "9f38296c-48bf-44aa-ad25-371594fb492a"
+   ]
+  },
+  {
+   "keep": "7089bfc8-8147-4960-86b2-af0b3d6ec26f",
+   "gone": "f155143c-d0d8-4dbf-9788-a90cd56ed888",
+   "name": "ХИП Мини Десерт Со Јаболко",
+   "members": [
+    "b2aa6c52-d6a6-4c09-ba4d-38a950b6dc7d"
+   ]
+  },
+  {
+   "keep": "96900497-eeaa-477a-8bd4-4d8bd38c9a15",
+   "gone": "0ab0c857-5da3-48f7-844d-27dcd2ec7a8d",
+   "name": "ХИП ROK HIP.6105 Morkov SO Kompir I",
+   "members": [
+    "3abc7ede-a318-4450-96f7-aec4a8163c2d"
+   ]
+  },
+  {
+   "keep": "96900497-eeaa-477a-8bd4-4d8bd38c9a15",
+   "gone": "194952fb-8544-4de9-957e-f838c68c1c44",
+   "name": "ХИП HIP.6105 Morkov SO Kompir I Losos",
+   "members": [
+    "2012aa9e-a2d9-416b-a4e9-d2829bb071c0"
+   ]
+  },
+  {
+   "keep": "96900497-eeaa-477a-8bd4-4d8bd38c9a15",
+   "gone": "438cb30f-e91e-45f2-996d-9c63d15052e2",
+   "name": "ХИП Каша Со Морков, Компир И Лосос 190г",
+   "members": [
+    "6e9da226-6598-4e46-9eb6-737d630155a5"
+   ]
+  },
+  {
+   "keep": "96900497-eeaa-477a-8bd4-4d8bd38c9a15",
+   "gone": "16da185b-f80c-435c-b480-da049482da9b",
+   "name": "ХИП Детска Храна Морков, Компир И Лосос 190г",
+   "members": [
+    "0226b46d-3218-4c5e-ab84-857d563fe953"
+   ]
+  },
+  {
+   "keep": "76ec527c-b96e-4685-becb-ccc59358afff",
+   "gone": "dbf683e2-c352-4ed4-b5d8-f975674f8548",
+   "name": "ХИП HIP.6143/255-TEL.OBROK SO Oriz I",
+   "members": [
+    "d3c7b30c-2557-4b4d-84d5-7f67e1f05f57"
+   ]
+  },
+  {
+   "keep": "76ec527c-b96e-4685-becb-ccc59358afff",
+   "gone": "b06579bd-04c2-43e6-aca8-a040e5c9f436",
+   "name": "ХИП Детска Храна Оброк Морков, Ориз И Телешко 190г",
+   "members": [
+    "06d2df27-51dd-45f6-8acb-3b37ff6bad1d",
+    "fd2edc4c-5e40-4fc1-b358-dc39948b35c5"
+   ]
+  },
+  {
+   "keep": "76ec527c-b96e-4685-becb-ccc59358afff",
+   "gone": "2c4a1520-2ef8-42ce-8bee-abfbb8f26cf3",
+   "name": "ХИП Морков Со Ориз И Телешко 190г",
+   "members": [
+    "68d6567a-c286-4b49-ae1c-41130abd17c1",
+    "094a27bc-e443-44b7-a15a-48fc8ac5d062"
+   ]
+  },
+  {
+   "keep": "045cab38-5509-4bf5-a7bd-de4cf4227d25",
+   "gone": "deca4a8e-35fe-4689-8671-8759fbd4e438",
+   "name": "ХИП Каша Телешко/Зеленчук 190г",
+   "members": [
+    "c5539551-4ed2-43ef-9436-fde74b77e003"
+   ]
+  },
+  {
+   "keep": "e8f2c0f2-3661-4d55-a8a4-a3ec9cfc7b21",
+   "gone": "c8b74c59-5225-44b9-b1b6-9f02743b33d8",
+   "name": "ХИП Каша Пченка, Компир И Мисирка",
+   "members": [
+    "dec0d360-7b68-49d7-9a97-615e5e8389ce",
+    "810fbc4a-3d54-4d46-90f9-5c3c22afb431"
+   ]
+  },
+  {
+   "keep": "0953298d-7f5f-4385-8ef5-e62a217955d1",
+   "gone": "7725c12d-0564-4d17-8ab1-7d717697c716",
+   "name": "ХИП Беби Оброк Болоњезе 190г",
+   "members": [
+    "75c9cd20-ddff-4eec-adfc-856b0f4a9696",
+    "d8a0bd3a-63a2-46fb-b415-c26b3be7b12c",
+    "d2aeba3b-c9c7-4159-a5c2-90016e546df6"
+   ]
+  },
+  {
+   "keep": "0953298d-7f5f-4385-8ef5-e62a217955d1",
+   "gone": "885a2606-82f8-4e0d-b1b7-3945db08d99c",
+   "name": "ХИП Шпагети Болоњезе",
+   "members": [
+    "70206ac0-844f-494f-8b18-565acf0649f8"
+   ]
+  },
+  {
+   "keep": "7cd287d8-9374-4424-8ace-15c1f6228c66",
+   "gone": "6b9ecca8-3f01-45a6-8851-436f2bbd91c5",
+   "name": "ХИП Каша Пилешко, Ориз И Зеленчук 190г",
+   "members": [
+    "4fc6f253-f802-4d60-9ceb-dcba4eeee7e2",
+    "281630d0-953b-4b53-a867-6b641ca18100"
+   ]
+  },
+  {
+   "keep": "7cd287d8-9374-4424-8ace-15c1f6228c66",
+   "gone": "80c70aec-ce21-4384-a012-a40da5b9687b",
+   "name": "ХИП HIP.HR6250-PIL.SO Oriz I Zelen^uk",
+   "members": [
+    "679ba6d9-dcac-4661-9f7c-f7b24896afa2"
+   ]
+  },
+  {
+   "keep": "7cd287d8-9374-4424-8ace-15c1f6228c66",
+   "gone": "deb31b03-8489-49a5-9098-6b09d264ce9d",
+   "name": "ХИП Каша Пилешко Ориз И Зеленчук 190г",
+   "members": [
+    "0a543490-9014-4b4a-b90c-2066f961d082",
+    "ff3a8c2f-6a55-4cfa-89f9-fe016f65fd34",
+    "4551a86e-a507-4746-a570-ab490b63734e"
+   ]
+  },
+  {
+   "keep": "7cd287d8-9374-4424-8ace-15c1f6228c66",
+   "gone": "088d829c-e917-4582-9899-5c541f2ab4e8",
+   "name": "Хипп Детска Храна Пилешко, Ориз И Зеленчук 190г",
+   "members": [
+    "2253268e-3897-49da-966f-3d9e7ddff1ee",
+    "f1f34646-d155-44b9-8f0b-a4431f036cc3"
+   ]
+  },
+  {
+   "keep": "5c208add-7c2d-4be5-bb2e-b80c2c311a8e",
+   "gone": "3e9c832a-4156-402c-817c-e7edb0426481",
+   "name": "ХИП Каша Ориз Со Зеленчук И Пилешко",
+   "members": [
+    "d7b6d850-054d-43f2-b78c-847ea14a4536"
+   ]
+  },
+  {
+   "keep": "5c208add-7c2d-4be5-bb2e-b80c2c311a8e",
+   "gone": "ade43ec6-273f-4e01-9710-3eb3f86836da",
+   "name": "ХИП Каша Ориз Со Зеленчук",
+   "members": [
+    "489bae8a-d49b-41a0-a0cf-475213e70e4e"
+   ]
+  },
+  {
+   "keep": "1b2d979f-4017-48aa-a7f3-3bf9d541abd2",
+   "gone": "81d548a2-f8d2-44f3-bcd6-83fe1ceb5894",
+   "name": "ХИП Каша Морков Пченка/Телешко 190г",
+   "members": [
+    "803a59ec-c269-4751-a134-55f8283a6e59",
+    "5fc4bb1a-057b-46b4-b8b6-91932a5b7f94"
+   ]
+  },
+  {
+   "keep": "1b2d979f-4017-48aa-a7f3-3bf9d541abd2",
+   "gone": "8c155b50-7792-43b9-a0a1-ec8f1055960c",
+   "name": "ХИП Морков Со Пченка",
+   "members": [
+    "6f84c16f-7bb3-4b15-9738-d54f271bcaa8",
+    "177066b0-933a-428b-996e-6eac2861ffcf"
+   ]
+  },
+  {
+   "keep": "1b2d979f-4017-48aa-a7f3-3bf9d541abd2",
+   "gone": "e85c86aa-a8c6-4cb9-adb9-4fbffffc81e0",
+   "name": "ХИП Каша Морков, Пченка И Телешко Месо 190г",
+   "members": [
+    "8382668d-6e37-4d9d-8222-45da134b2c77"
+   ]
+  },
+  {
+   "keep": "1b2d979f-4017-48aa-a7f3-3bf9d541abd2",
+   "gone": "70637f6a-27cb-4db5-9e8a-39ce4b9245cc",
+   "name": "ХИП Кашичка Морков, Пченка И Телешко 190 г.",
+   "members": [
+    "4088d71b-af64-45ae-bbaa-14ebca2b10e6"
+   ]
+  },
+  {
+   "keep": "253679c7-ccea-44d9-9f27-a74451566c61",
+   "gone": "d810025e-8f31-4e9a-a103-8912bb6b45a4",
+   "name": "ХИП HIP.AL6400-01-U Spageti SO Domati I",
+   "members": [
+    "d0a89a19-e657-4b95-a122-c4635654a78e"
+   ]
+  },
+  {
+   "keep": "fccccfd3-c834-4373-935e-0760b25498ac",
+   "gone": "02e12094-56ad-42bb-9712-50b46bc592ae",
+   "name": "ХИП Тестенини Со Риба",
+   "members": [
+    "f0f8dfbb-1eaa-41b2-b275-48f4cdcdc75e"
+   ]
+  },
+  {
+   "keep": "fccccfd3-c834-4373-935e-0760b25498ac",
+   "gone": "d2a8c459-1dca-4fd4-816f-37929884a46d",
+   "name": "ХИП ROK HIP.AL6550-01-U Test.so Riba,",
+   "members": [
+    "122e9f77-dc9b-4d38-95a0-6a0e974ac381"
+   ]
+  },
+  {
+   "keep": "7f3fd5c5-24f7-4352-ba9f-775042d0603b",
+   "gone": "ce66cb59-a52f-4fdd-93ce-89837cd772ca",
+   "name": "ХИП HIP.AL6803-01 Zelencuk SO",
+   "members": [
+    "c10b9298-bc82-4c25-aa97-7831b6b3a195"
+   ]
+  },
+  {
+   "keep": "3f2d3fcf-ad2a-42fe-afa9-bf4e3e61c06c",
+   "gone": "0653aa41-6864-45a3-ab91-4bb2163125e9",
+   "name": "ХИП Каша Со Тестенини",
+   "members": [
+    "9a9e9be4-8238-4fde-be4b-431849971023"
+   ]
+  },
+  {
+   "keep": "69b72b01-9ac3-484c-b3cd-3f6baba26f67",
+   "gone": "5f2ea7d8-93b7-420f-98e4-ec7f8976edeb",
+   "name": "ХИП Сок Црвени Плодови 200мл",
+   "members": [
+    "15760f22-0e63-4240-88ef-d25a694f11f7",
+    "76715e31-55c7-4536-ba47-ac1985be342f",
+    "00451d42-33a6-48d4-88b9-0823c5449555"
+   ]
+  },
+  {
+   "keep": "69b72b01-9ac3-484c-b3cd-3f6baba26f67",
+   "gone": "f34777d3-3be0-45e1-af8a-5df73af1275d",
+   "name": "ХИП Сок Од Црвено Овошје",
+   "members": [
+    "d6e2c744-2731-46ba-b6f1-6828358d3a1c"
+   ]
+  },
+  {
+   "keep": "69b72b01-9ac3-484c-b3cd-3f6baba26f67",
+   "gone": "f518488c-b153-42ce-b61d-107c03cc4470",
+   "name": "ХИП HIP.AL8003 Crveno Ovo[je Sok 200",
+   "members": [
+    "2ec8a6c0-7901-41a3-ab2e-467ef2e9d89d"
+   ]
+  },
+  {
+   "keep": "bed7bf46-cfa3-462e-8b7d-dc17b0590f29",
+   "gone": "be81798d-575e-4dfe-9450-a00c8438ac4c",
+   "name": "ХИП Сок Јаболко 200г",
+   "members": [
+    "c64bd43e-f34c-4c78-a03b-7c46139fdd6e"
+   ]
+  },
+  {
+   "keep": "b5fd2882-8d4e-46e5-8c3e-90da5b74fb2d",
+   "gone": "13993a6d-735d-4214-9eb6-cd2ff4e73dd4",
+   "name": "ХИП HIP.AL8022-MULTIVITAMINSKI Sok 200",
+   "members": [
+    "196c483d-4963-4d70-93d4-eafe24c6891d"
+   ]
+  },
+  {
+   "keep": "8f471ce9-ac92-45ec-98e9-226e19ed1f2f",
+   "gone": "7bda1549-df75-4a05-a8c5-4665466046d5",
+   "name": "ХИП Сок Од Грозје И Јаболко",
+   "members": [
+    "0c57c2e1-69cb-48c7-bf7d-a9469e407f67"
+   ]
+  },
+  {
+   "keep": "1b63ae3f-1344-45f6-8052-f550bfda2a58",
+   "gone": "c0ef4bb3-cf0b-42bb-a3f6-376f3026aa18",
+   "name": "ХИП Сок Од Модри Сливи 200мл",
+   "members": [
+    "ead03ab3-4209-4590-a1d5-0c8753cf4c04"
+   ]
+  },
+  {
+   "keep": "9baa2e55-3900-46fc-861a-bd6356dc093b",
+   "gone": "0bfe77ef-9604-4fe5-9acc-f7c188596c10",
+   "name": "ХИП HIP.EH82013 Org.mini Dinosaurusi",
+   "members": [
+    "96df8c43-be3b-4b19-9f82-53f8c26d5f97"
+   ]
+  },
+  {
+   "keep": "3df7f36a-4e99-4945-a79e-e57b17b97510",
+   "gone": "32e762b8-74fd-422b-be05-252faa1f827d",
+   "name": "ХИП Органски Мини Ѕвезди",
+   "members": [
+    "4cc605f2-2c8e-47bf-bef3-f64dc2ee61ad",
+    "25f9de18-2d90-43bf-83c7-3923e68a13b3"
+   ]
+  },
+  {
+   "keep": "659473b3-37e4-4458-888e-e99038f0c168",
+   "gone": "ccb41536-000d-4e59-b508-784bf2911081",
+   "name": "ХИП HIP.AL82017 Organski Bebi Biskvit",
+   "members": [
+    "5cd56fa6-24aa-4d09-860e-55a3ac6574e0"
+   ]
+  },
+  {
+   "keep": "659473b3-37e4-4458-888e-e99038f0c168",
+   "gone": "fed44297-bf7c-4fbb-af4e-ee6872219f49",
+   "name": "ХИП ROK HIP.AL82017 Organski Bebi",
+   "members": [
+    "5485f6a9-db5e-4815-b5c0-2c3c71309fc7"
+   ]
+  },
+  {
+   "keep": "0a77bcfd-48f6-47d8-8969-23585d100c2e",
+   "gone": "35e742ab-ac6e-4a2e-82f3-0cf683f0da79",
+   "name": "ХИП Каша Праска, Банана",
+   "members": [
+    "ebb5c472-3dd3-4150-8c6c-c431eadb2aef"
+   ]
+  },
+  {
+   "keep": "0a77bcfd-48f6-47d8-8969-23585d100c2e",
+   "gone": "a256b736-7721-461d-b5b8-5e6c16c41454",
+   "name": "ХИП HIP.84007 Praska, Banana, Jabolko",
+   "members": [
+    "cc8789d5-b2f6-484e-934f-a34c4ad4334f"
+   ]
+  },
+  {
+   "keep": "86cbb0f1-0ebb-488a-8966-f468367c8cd9",
+   "gone": "960355ce-fa9d-4dbe-a7ff-57aa72cb2b11",
+   "name": "ХИП HIP.DA84500 Krusa,Banana,Grozje",
+   "members": [
+    "65df3184-4efc-498c-8170-5592459146ff"
+   ]
+  },
+  {
+   "keep": "86cbb0f1-0ebb-488a-8966-f468367c8cd9",
+   "gone": "fab3f6b2-ec9d-4973-9ec6-ad0b44777ced",
+   "name": "ХИП Каша Круша, Банана И Грозје",
+   "members": [
+    "e9c286cf-22e9-4bcc-aa2a-61ee9c2c515c"
+   ]
+  },
+  {
+   "keep": "1d851c34-97d7-4454-9fcd-1fb4f81e4df2",
+   "gone": "8d035a35-d0c2-4834-a4fa-ec804b968775",
+   "name": "ХИП Каша Банана И Портокал",
+   "members": [
+    "670d2a52-a65f-41e1-8364-5f185c0281f6"
+   ]
+  },
+  {
+   "keep": "8631bf20-f2c3-4645-8460-2c2647b07916",
+   "gone": "f34973e2-e949-4236-9979-ff0bed9df190",
+   "name": "ХИП ROK HIP.AL8508 Jabolko Banana SO",
+   "members": [
+    "f885bcf5-f3cf-4f11-bf80-58dc604e9ef7"
+   ]
+  },
+  {
+   "keep": "8631bf20-f2c3-4645-8460-2c2647b07916",
+   "gone": "f67655aa-07f9-43fa-ac31-754306edefab",
+   "name": "ХИП Каша Јаболко Банана",
+   "members": [
+    "34b1631b-405f-4dd1-9323-127611a2d68e"
+   ]
+  },
+  {
+   "keep": "8631bf20-f2c3-4645-8460-2c2647b07916",
+   "gone": "a68b40b6-4724-47af-bde4-c1f3ea50ac0d",
+   "name": "ХИП ROK HIP.31361 Jabolko, Banana,",
+   "members": [
+    "6772cf7f-e56a-4232-b01d-df39f3fba20e"
+   ]
+  },
+  {
+   "keep": "8a25c26b-d3fc-4b4b-a165-ace69d3f5594",
+   "gone": "6e82dbdb-a773-49c5-95fc-da70a172dd50",
+   "name": "ХИП Каша Јаболко, Круша, Банана",
+   "members": [
+    "90473ef0-9dfc-4da1-bcb1-57fc892c64f4"
+   ]
+  },
+  {
+   "keep": "8a25c26b-d3fc-4b4b-a165-ace69d3f5594",
+   "gone": "f3009926-e5c0-4bfe-b3d7-e9b997135730",
+   "name": "ХИП Каша Јаболко Круша Банана Органска 90г",
+   "members": [
+    "835767b1-365a-4c8e-acfc-fa3fd2a6e453"
+   ]
+  },
+  {
+   "keep": "8a25c26b-d3fc-4b4b-a165-ace69d3f5594",
+   "gone": "627829ff-1939-48b4-a8f7-a0e376607cf2",
+   "name": "ХИП Хипис Каша Јаболко, Круша, Банана 100гр",
+   "members": [
+    "e804089b-9a06-4e79-85d6-8eb74e9ea841"
+   ]
+  },
+  {
+   "keep": "8a25c26b-d3fc-4b4b-a165-ace69d3f5594",
+   "gone": "25400a56-acf0-46d9-830f-2b302e30715f",
+   "name": "ХИП Хипис Кашичка Јаболко, Круша И Банана 100гр",
+   "members": [
+    "e578f1d5-6e13-473a-bfe8-839eeb2ac977",
+    "3eb2d80b-469e-454e-bf4f-7556210bab96"
+   ]
+  },
+  {
+   "keep": "fed72db0-6e9a-47a6-ba4e-693078d6c0dc",
+   "gone": "58e68cdd-0332-432b-a8af-295a380b1cb4",
+   "name": "ХИП HIP.AL8521-02 Jagoda,Banana,Jab",
+   "members": [
+    "afa2de01-50e0-47cd-8fc8-ccae5227d3a3"
+   ]
+  },
+  {
+   "keep": "fed72db0-6e9a-47a6-ba4e-693078d6c0dc",
+   "gone": "6db0a7cb-fd8d-43c0-a4b6-f3c1f23845cb",
+   "name": "ХИП Каша Јагода Банана Јаболко 90г",
+   "members": [
+    "06e0af54-4e8b-4671-b39d-e738058de003"
+   ]
+  },
+  {
+   "keep": "fed72db0-6e9a-47a6-ba4e-693078d6c0dc",
+   "gone": "91a7ec8f-1478-4122-ae1a-d273ddd73472",
+   "name": "ХИП Каша Јагода, Банана",
+   "members": [
+    "ba6c693a-33fb-4b9f-96e2-18dc39de5011"
+   ]
+  },
+  {
+   "keep": "fed72db0-6e9a-47a6-ba4e-693078d6c0dc",
+   "gone": "efe6e098-0b90-47c6-85cd-ef6295caef2c",
+   "name": "ХИП Хипис Каша Јагода, Банана, Јаболко 100гр",
+   "members": [
+    "f64e0a59-2177-4807-93f1-e0ca4c90b48e"
+   ]
+  },
+  {
+   "keep": "76a5b321-93ff-45ae-90b1-fe8a67ba042e",
+   "gone": "6d5d2f34-cfc2-44fe-a9e4-156e9bc740e6",
+   "name": "ХИП Каша Банана Круша Манго 90г",
+   "members": [
+    "55d9a13d-cc87-4dfd-bf66-c548d7fb1069"
+   ]
+  },
+  {
+   "keep": "76a5b321-93ff-45ae-90b1-fe8a67ba042e",
+   "gone": "8187fbdb-177d-46e3-bd0d-028e91cd4f10",
+   "name": "ХИП HIP.AL8523-02 Ban,Krusa,Mango",
+   "members": [
+    "cd69bbb7-79b7-4554-9543-d89c9e8d720f"
+   ]
+  },
+  {
+   "keep": "dad3aa83-16d0-492f-8ee4-0222916a08ed",
+   "gone": "05088e2d-abdc-4233-8170-0622134713e9",
+   "name": "ХИП HIP.AB8525-02 Jabolka I Praska SO",
+   "members": [
+    "0c859145-8100-4463-b17c-c9ce0415d726"
+   ]
+  },
+  {
+   "keep": "dad3aa83-16d0-492f-8ee4-0222916a08ed",
+   "gone": "2fce3bc7-3d7e-4431-a77e-575fabd61bff",
+   "name": "ХИП Каша Јаболко Праска Шумско Овошје 100г",
+   "members": [
+    "3478315f-f4aa-45dd-99d8-b9bdfa60b2a0"
+   ]
+  },
+  {
+   "keep": "dad3aa83-16d0-492f-8ee4-0222916a08ed",
+   "gone": "78103006-0bcb-4ba5-94d7-922c528b7266",
+   "name": "ХИП Јаболко И Праска",
+   "members": [
+    "a4d0da39-f050-4275-ac79-452121613ed5"
+   ]
+  },
+  {
+   "keep": "dad3aa83-16d0-492f-8ee4-0222916a08ed",
+   "gone": "9b301563-8427-4b7d-b24c-df670eed848b",
+   "name": "ХИП Овошна Каша Јаболко И Праска Со Шумско Овошје 100г",
+   "members": [
+    "6485af44-d5ad-4aac-84b4-c703ba056515"
+   ]
+  },
+  {
+   "keep": "38b6d523-3218-4489-b061-5c8f5c4f901e",
+   "gone": "2ca2ed34-f81c-47e5-bc63-9c66a5f6d6a5",
+   "name": "ХИП Каша Од Слива И Црна Рибизла",
+   "members": [
+    "41747f79-ecc2-4934-95a5-e33fdd796c29"
+   ]
+  },
+  {
+   "keep": "38b6d523-3218-4489-b061-5c8f5c4f901e",
+   "gone": "3bdca764-733c-4f32-ad28-e059d0a3fefb",
+   "name": "ХИП Каша Слива Црна Рибизла Круша 90г",
+   "members": [
+    "9f348088-7ff7-42bc-b320-f48373a561eb"
+   ]
+  },
+  {
+   "keep": "38b6d523-3218-4489-b061-5c8f5c4f901e",
+   "gone": "637beddc-bf89-4ddd-b6d1-e52f95688b48",
+   "name": "ХИП Sliva Crna",
+   "members": [
+    "8e1fb52d-04f6-45a2-a243-d897e2882318"
+   ]
+  },
+  {
+   "keep": "a63b97d2-755e-47e1-add0-f07cc05d0f2d",
+   "gone": "7f7bbb04-95ae-46e3-8051-34ee6ac342c4",
+   "name": "ХИП HIP.AB8534-02 Int.zitar.jab.",
+   "members": [
+    "e79135f4-eedf-407f-b7c3-193d14e497d0"
+   ]
+  },
+  {
+   "keep": "a63b97d2-755e-47e1-add0-f07cc05d0f2d",
+   "gone": "9e996e2c-25e5-4548-9662-19856a6b85a0",
+   "name": "ХИП HIP.AB8534-02F Int.zitar.jab.",
+   "members": [
+    "ef105f50-f4cd-468e-9b08-0a56be4d2d6f"
+   ]
+  },
+  {
+   "keep": "a63b97d2-755e-47e1-add0-f07cc05d0f2d",
+   "gone": "e9b4b1ca-96a0-4a9a-8682-8c1329e62f01",
+   "name": "ХИП Инстант Житарки Со Јаболко",
+   "members": [
+    "de315e35-a24a-487b-9126-f2d1b96aa989"
+   ]
+  },
+  {
+   "keep": "dff2a3e4-eae2-4dab-847e-957cbaee799d",
+   "gone": "dc492c0c-3ef7-4aa5-8677-3af5d6509289",
+   "name": "ХИП Каша Од Јаболко И Банана",
+   "members": [
+    "5c74312c-e04f-46c4-96c8-883196b3022f"
+   ]
+  },
+  {
+   "keep": "47efe4a3-6b83-4cd8-9254-f6bb2694abcd",
+   "gone": "5b0a58e8-429f-4592-9f20-8a0728536e5f",
+   "name": "ХИП Каша Боровинки Со Јаболко",
+   "members": [
+    "e3552e23-a3c8-402c-a0ad-0d52e163b385"
+   ]
+  },
+  {
+   "keep": "47efe4a3-6b83-4cd8-9254-f6bb2694abcd",
+   "gone": "91fb2f61-ce2c-4fa0-ad83-4d463cbb0e7c",
+   "name": "ХИП ROK HIP.8604 Borovinki SO Jabolko",
+   "members": [
+    "cc3d989b-2ab0-4c9a-811d-30ff14395d3d"
+   ]
+  },
+  {
+   "keep": "9d16587c-597b-4d47-9eb4-466fe938bea5",
+   "gone": "dabb271e-a397-486c-87de-79ff0f709965",
+   "name": "ХИП Спорт Круша Банана Грозје 120г",
+   "members": [
+    "0fb40a58-edfc-4449-b3ec-1e5142d45cdc"
+   ]
+  },
+  {
+   "keep": "3a94bd8a-3ae4-4dfa-b0a7-c19de90a3b75",
+   "gone": "ab636ba0-99d3-4333-81d0-61b97a138fc7",
+   "name": "ХИП ROK HIP.DA90030 Vlazni Maramici",
+   "members": [
+    "6be168d1-09be-44fd-9ffc-19ec9fea1cbb"
+   ]
+  },
+  {
+   "keep": "3a94bd8a-3ae4-4dfa-b0a7-c19de90a3b75",
+   "gone": "df95dfca-ce51-4820-a9df-d424906629f6",
+   "name": "ХИП Зелени Влажни Марамици 48 Капаче",
+   "members": [
+    "97497306-98c6-44db-b32b-79a94f21b689"
+   ]
+  },
+  {
+   "keep": "6ab2ba9e-c443-4730-ab80-5d44a21db223",
+   "gone": "996b3a50-7953-42dd-8a01-83f6c6353572",
+   "name": "ХИП Влажни Марамици 48ком",
+   "members": [
+    "19972956-84f8-4fbb-a568-c50b073447c6",
+    "77a1fb46-d02a-4fd6-8695-638239db5fed"
+   ]
+  },
+  {
+   "keep": "5ece71ca-76c0-4d9d-a30e-bb5daf490d93",
+   "gone": "eb919ea8-665f-4d46-a7e1-afe2dea4dc26",
+   "name": "ХИП Бебешки Шампон",
+   "members": [
+    "810a4a42-dc69-477f-b254-0293bb2601c6"
+   ]
+  },
+  {
+   "keep": "25e861dc-10b1-4251-a273-fa7b7d5443a6",
+   "gone": "6618daab-f2a2-4b19-a797-3354d5caad00",
+   "name": "ХИП Бебешка Пена За Миење",
+   "members": [
+    "3f158034-234e-4908-88ea-eb65cb164f71"
+   ]
+  },
+  {
+   "keep": "037c8d3b-c5c3-4e06-b35c-4907a92e9db6",
+   "gone": "5877ff9f-191d-4f2f-8d81-e4a7078e19cc",
+   "name": "ХИП Средство За Капење",
+   "members": [
+    "7e290c1b-5e4c-48c8-8c4e-a0577213c9de"
+   ]
+  },
+  {
+   "keep": "0fa10655-4032-4d7a-b9d2-03fdd1eabd79",
+   "gone": "86305c5c-1ba6-45a5-97d4-50062760cf38",
+   "name": "ХИП Foka Шампон И Гел За Капење",
+   "members": [
+    "41b0ef7a-2d5d-420f-b47f-3c99628f62e1"
+   ]
+  },
+  {
+   "keep": "3e7e6fa7-3112-46d1-b44a-a204c936021f",
+   "gone": "ae9b337e-0c1d-4c25-bc84-34f996c4ecb7",
+   "name": "ХИП Бебешки Млечен Лосион",
+   "members": [
+    "6ae3e1f1-0c50-4f67-90b9-e122382f64fe"
+   ]
+  }
+ ],
+ "images": []
+}
