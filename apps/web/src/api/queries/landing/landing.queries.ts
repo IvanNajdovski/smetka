@@ -218,12 +218,11 @@ export const COMPANY_DIRECTORY_PAGE_SIZE = 30;
 // the /companies page (signed-in users only): every company with a page, a
 // page at a time ("Load more"), optionally a name search; fetched only once
 // the session is known (`enabled`)
-export const useCompanyDirectoryInfiniteQuery = (q: string | undefined, enabled: boolean) =>
+export const useCompanyDirectoryInfiniteQuery = (q: string | undefined, departmentId?: string, country?: string) =>
   useInfiniteQuery({
-    queryKey: ['landing', 'companies', 'directory', q ?? ''],
-    enabled,
+    queryKey: ['landing', 'companies', 'directory', q ?? '', departmentId ?? '', country ?? ''],
     placeholderData: keepPreviousData,
-    queryFn: ({ pageParam }) => landingService.getCompanyDirectory({ q, page: pageParam, pageSize: COMPANY_DIRECTORY_PAGE_SIZE }),
+    queryFn: ({ pageParam }) => landingService.getCompanyDirectory({ q, departmentId, country, page: pageParam, pageSize: COMPANY_DIRECTORY_PAGE_SIZE }),
     initialPageParam: 0,
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,

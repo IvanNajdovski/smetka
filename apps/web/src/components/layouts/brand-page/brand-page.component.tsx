@@ -151,10 +151,10 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                     <ReportProblemButton target="brand" id={brandId} name={name} className="ml-auto self-center px-2 py-2.5" />
                   </div>
                   {brand.manufacturer && !showcase.length ? (
-                    <ManufacturerCard manufacturer={brand.manufacturer} linked={linkCompanies} />
+                    <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.manufacturer} linked={linkCompanies} />
                   ) : null}
                   {brand.distributor && !showcase.length ? (
-                    <ManufacturerCard manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
+                    <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
                   ) : null}
                 </div>
 
@@ -180,9 +180,9 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                       ))}
                     </ul>
                   ) : null}
-                  {brand.manufacturer ? <ManufacturerCard manufacturer={brand.manufacturer} linked={linkCompanies} /> : null}
+                  {brand.manufacturer ? <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.manufacturer} linked={linkCompanies} /> : null}
                   {brand.distributor ? (
-                    <ManufacturerCard manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
+                    <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.distributor} asDistributor linked={linkCompanies} />
                   ) : null}
                 </div>
                 ) : null}

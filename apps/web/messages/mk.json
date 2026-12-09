@@ -299,7 +299,9 @@
     "madeBy": "Производител",
     "distributedBy": "Дистрибутер",
     "website": "Веб-страница",
-    "distributedInMk": "Дистрибутер во Македонија"
+    "distributedInMk": "Дистрибутер во Македонија",
+    "otherBrands": "Други брендови",
+    "otherDistributedBrands": "Други брендови што ги дистрибуира"
   },
   "Metadata": {
     "title": "Сметка — пазарувањето, полесно",
@@ -676,7 +678,15 @@
     "counts": "{brands, plural, one {{brands} бренд} other {{brands} брендови}} · {products, plural, one {{products} производ} other {{products} производи}}",
     "unavailable": "Компаниите не можеа да се вчитаат. Обидете се повторно за момент.",
     "noMatch": "Ниедна компанија не одговара на „{q}“.",
-    "empty": "Сè уште нема компании."
+    "empty": "Сè уште нема компании.",
+    "metaTitle": "Компании: производители и дистрибутери · Сметка",
+    "metaDescription": "Производителите и дистрибутерите на производите во маркетите во Македонија, со нивните брендови и денешните цени.",
+    "departmentsLabel": "Филтрирај по оддел",
+    "allDepartments": "Сите оддели",
+    "countriesLabel": "Филтрирај по земја",
+    "allCountries": "Сите земји",
+    "brandsLabel": "Брендови на {company}",
+    "noFilterMatch": "Ниедна компанија не одговара на овие филтри."
   },
   "ProductsPage": {
     "title": "Производи",

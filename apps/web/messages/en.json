@@ -299,7 +299,9 @@
     "madeBy": "Made by",
     "distributedBy": "Distributor",
     "website": "Website",
-    "distributedInMk": "Distributed in North Macedonia by"
+    "distributedInMk": "Distributed in North Macedonia by",
+    "otherBrands": "Other brands",
+    "otherDistributedBrands": "Other brands it distributes"
   },
   "Metadata": {
     "title": "Сметка — shopping, made easier",
@@ -676,7 +678,15 @@
     "counts": "{brands, plural, one {{brands} brand} other {{brands} brands}} · {products, plural, one {{products} product} other {{products} products}}",
     "unavailable": "The companies could not be loaded. Try again in a moment.",
     "noMatch": "No company matches “{q}”.",
-    "empty": "No companies yet."
+    "empty": "No companies yet.",
+    "metaTitle": "Companies: makers and distributors · Сметка",
+    "metaDescription": "The makers and distributors behind the products sold at the chains in North Macedonia, with their brands and today's prices.",
+    "departmentsLabel": "Filter by department",
+    "allDepartments": "All departments",
+    "countriesLabel": "Filter by country",
+    "allCountries": "All countries",
+    "brandsLabel": "{company}'s brands",
+    "noFilterMatch": "No company matches these filters."
   },
   "ProductsPage": {
     "title": "Products",
