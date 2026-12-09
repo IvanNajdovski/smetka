@@ -64,3 +64,30 @@ sizes 2 and 3). Their R2 files stay orphaned. 124 → 167 of 237 golds with an
 image. Lesson: look at a site photo before using it for several sizes.
 Still without: multipacks, gift sets and sun collections, Kids Vits, zegin
 code-only rows, the wipes sizes above, liquid soap 250/750, toothpaste 50.
+
+## 002 Durex (Reckitt), 16 chains
+
+Page: site durex.co.uk, logo OK (SVG, real mark), maker Reckitt. Text
+rewritten EN/MK/SQ with the lines it really sells here.
+
+Products: 82 → 45 golds (38 merged in, 7 listings moved, 1 split, 5 renamed).
+Ops: `ops/002_durex.json`.
+- Every pack size was split per chain: Zegin's "/3", "/6", "/12", Eurofarm,
+  Viola and dm each had their own gold. Merged by line + count.
+- Moved out: Spar's "SENZITIV 12/1" from Invisible Extra Thin; Žito's
+  "ПЛЕЈ КЛАСИК" (a lubricant) from Classic condoms; Tinex's Pleasuremax 3
+  from a sizeless gold.
+- Play Classic = Play Feel (dm "КЛАСИК ФИЛ", Zegin "PLAY CLASSIC (FEEL)"):
+  merged. Massage gels: aloe and guarana each in one gold now.
+- Vibrating rings: "Little Devil" (Ѓавол) and the plain ring were mixed over
+  3 golds; now one each. Eurofarm's "VIBRATOR INTENSE 9.2 CM" was inside the
+  Devil ring gold: split out (830851e3).
+- Intense Pure Fantasy vibrator: 3 golds merged.
+Not done: sizeless "Classic"/"Sensitive"/"Performer" golds from Amaro, Dim,
+Zurmarket, Montenegro, Kipper, Vero (count unknown).
+
+Images (`ops/002b_durex_images.json`): DuckDuckGo image search through
+`image_sheet.py` (contact sheet, picked by eye; pack name and count must
+match). 9 added: Love 12/3, Jeans 12/3, Performa 3, Total Contact 12,
+Perfect Glide 50, Comfort XL 6, Intense Vibe Bullet. 37 of 45 have one.
+The Durex sites and Serbian shops are bot-walled or JS-only.

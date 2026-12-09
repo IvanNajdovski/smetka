@@ -1,0 +1,404 @@
+{
+ "brand": {
+  "id": "62e49bcc-d87a-439d-976d-05bc219bf2d7",
+  "canonical_name": "Дурекс",
+  "canonical_name_en": "Durex",
+  "website_url": "https://www.durex.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/62e49bcc-d87a-439d-976d-05bc219bf2d7-logo-a3398c07f5.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/62e49bcc-d87a-439d-976d-05bc219bf2d7-image-e4d30e3ed4.webp",
+  "logo_source_url": null,
+  "description": "Durex is Reckitt's British brand of condoms, lubricants and massage gels.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дурекс е британски бренд на Рекит за кондоми, лубриканти и гелови за масажа."
+  ],
+  [
+   "sq",
+   null,
+   "Durex është markë britanike e Reckitt për prezervativë, lubrifikantë dhe xhel masazhi."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "27ab1555-db56-4b1d-92f6-e5f9b6536beb",
+   "canonical_name": "ДУРЕКС Плеј Вибрирачки Прстен Гавол",
+   "canonical_name_en": "DUREX Play Vibrating Ring Devil"
+  },
+  {
+   "id": "47da6fdd-f742-4b39-9630-1f6aa2a831cd",
+   "canonical_name": "ДУРЕКС Intense Fantasy Вибратор 17 цм",
+   "canonical_name_en": "DUREX Intense Fantasy Vibrator 17 cm"
+  },
+  {
+   "id": "14c4b69e-615b-48f6-b50f-b25853fe2606",
+   "canonical_name": "ДУРЕКС Плеј Класик Лубрикант 50мл",
+   "canonical_name_en": "DUREX Play Classic Lubricant 50ml"
+  },
+  {
+   "id": "049eadcd-10b4-439a-8d0a-84d0940d4761",
+   "canonical_name": "ДУРЕКС Guarana Гел 200мл",
+   "canonical_name_en": "DUREX Guarana Gel 200ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "068d02a6-ebe9-4562-9fae-a87bba5cf714",
+   "from": "a3b48297-6fb3-4581-947d-d1837f05711a",
+   "to": "b3541ec8-2dc4-418f-907f-e75cedf28e76"
+  },
+  {
+   "silver": "0540121d-05db-440f-a378-3530bac96113",
+   "from": "083344ab-664a-46b9-92d8-4fbf4fc1318a",
+   "to": "14c4b69e-615b-48f6-b50f-b25853fe2606"
+  },
+  {
+   "silver": "b9a84751-935c-4eac-9046-88f468670cfa",
+   "from": "c9b582aa-d6be-4852-a577-a4e311bd7ace",
+   "to": "4d35ba6c-3793-458c-bb3d-9a5190c65a81"
+  },
+  {
+   "silver": "bee74a66-93b2-460d-adb5-b725371fae36",
+   "from": "03bbfe09-cc54-40ab-b22c-293d9356c4d9",
+   "to": "5e2314cd-cef4-4762-8d44-23cbaf3bedb3"
+  },
+  {
+   "silver": "7e298292-bcc0-44a0-b7a2-41a4b69f434c",
+   "from": "454271ac-c3d4-4de5-9993-0bc44cd64c01",
+   "to": "27ab1555-db56-4b1d-92f6-e5f9b6536beb"
+  },
+  {
+   "silver": "70d35bd1-6080-4bbf-9674-3324ba676637",
+   "from": "454271ac-c3d4-4de5-9993-0bc44cd64c01",
+   "to": "27ab1555-db56-4b1d-92f6-e5f9b6536beb"
+  },
+  {
+   "silver": "1245cf88-97e6-41e5-aefa-5de43df3f918",
+   "from": "e672d404-f277-4d58-bc44-057ff1d5e3f0",
+   "to": "27ab1555-db56-4b1d-92f6-e5f9b6536beb"
+  },
+  {
+   "from": "27ab1555-db56-4b1d-92f6-e5f9b6536beb",
+   "new": "830851e3-1b0b-40f6-8889-bc3244dce07f",
+   "silver": [
+    "11a46e53-f370-4a53-b53d-d54a033d059f"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "b3541ec8-2dc4-418f-907f-e75cedf28e76",
+   "gone": "3dfad9c7-b37b-4880-9332-52455d165889",
+   "name": "ДУРЕКС Classic 3/1",
+   "members": [
+    "3c0c4ef9-aa32-40c6-9182-624542bb4cca"
+   ]
+  },
+  {
+   "keep": "40894bed-ae78-45bb-8981-f3f6efd0ec69",
+   "gone": "083344ab-664a-46b9-92d8-4fbf4fc1318a",
+   "name": "ДУРЕКС Класик Презервативи",
+   "members": [
+    "db22b151-b7f8-40e9-b683-1aa17104a0e9",
+    "f99ea2cd-1d23-4e02-9cd2-e8d9c0805f0d"
+   ]
+  },
+  {
+   "keep": "3d53776f-dd98-4742-8b35-cd9d9e5e5cd8",
+   "gone": "4a9e442a-a855-493f-898f-7d621415dd5f",
+   "name": "ДУРЕКС Extra Safe Кондоми 3ком",
+   "members": [
+    "06e5cbe8-3a75-4a3b-938f-a7a390f21085"
+   ]
+  },
+  {
+   "keep": "3d53776f-dd98-4742-8b35-cd9d9e5e5cd8",
+   "gone": "72af28f8-0ed5-4192-ad62-1c597042db2e",
+   "name": "ДУРЕКС Extra Safe",
+   "members": [
+    "37386e27-d26c-4246-9ec1-ef35c9d27cba"
+   ]
+  },
+  {
+   "keep": "99044306-812e-49e0-a8f3-a89b947695ff",
+   "gone": "bdcc5b90-ad3e-41de-ae6d-757c8d1baebf",
+   "name": "ДУРЕКС Extra Safe Кондоми 6ком",
+   "members": [
+    "52ebf2c2-c5c9-4c8e-9f6d-b7490c95a66d"
+   ]
+  },
+  {
+   "keep": "99044306-812e-49e0-a8f3-a89b947695ff",
+   "gone": "0f7ae228-9821-4f2b-a23f-913749bdf415",
+   "name": "ДУРЕКС Extra Safe 6/1",
+   "members": [
+    "0bd34e00-b6e0-4593-ad0c-81b25ce20364"
+   ]
+  },
+  {
+   "keep": "99044306-812e-49e0-a8f3-a89b947695ff",
+   "gone": "fbdf805d-352b-43bb-b6a0-603d3f26c3df",
+   "name": "ДУРЕКС Extra Safe",
+   "members": [
+    "607dcd32-0d65-49fc-80d4-d012d92fc685"
+   ]
+  },
+  {
+   "keep": "04c97958-25fd-4d71-9f3f-cac499c1b894",
+   "gone": "bfe44c80-8c81-409a-a667-ac9de0ac8c9d",
+   "name": "ДУРЕКС Extended Pleasure Кондоми 3ком",
+   "members": [
+    "bb0eae61-5f23-41ba-94cb-74bfae9d4d63"
+   ]
+  },
+  {
+   "keep": "a87ea76b-db9c-4e1d-aa1d-fc3863e3bd8b",
+   "gone": "e0de9445-6000-48fa-9ac8-46960f1c16ec",
+   "name": "ДУРЕКС Екстендид Перформер 12 Презервативи",
+   "members": [
+    "b865b705-6055-44f2-9b21-06c716869d5f"
+   ]
+  },
+  {
+   "keep": "3c8bf806-3851-461f-90e7-0d37a5be275f",
+   "gone": "7bb1512c-1168-4219-8f9d-57b0492d6f2b",
+   "name": "ДУРЕКС Перформер 3ком",
+   "members": [
+    "8a486414-3432-4b46-bbbc-4ff9e51badcf"
+   ]
+  },
+  {
+   "keep": "0e38f35f-0dde-43f4-a448-4924c420bf1f",
+   "gone": "0a17aba5-fcf5-41a8-ae9c-714a0f7ef633",
+   "name": "ДУРЕКС Кондоми Перформакс Интенс",
+   "members": [
+    "4d2702cc-c2c7-4be3-a0f0-67afd2f19994"
+   ]
+  },
+  {
+   "keep": "69541bf6-d492-4ca7-b556-03bcd69a29af",
+   "gone": "e70c5b65-867d-438e-92a0-4dd8192cd669",
+   "name": "ДУРЕКС Плежер Макс /12 Презервативи",
+   "members": [
+    "5985c3ff-55ab-4d87-8376-6e90ba82b453"
+   ]
+  },
+  {
+   "keep": "4d35ba6c-3793-458c-bb3d-9a5190c65a81",
+   "gone": "97ad2296-bdcb-4677-b063-fbc8e1c2757b",
+   "name": "ДУРЕКС Плежермакс 3ком",
+   "members": [
+    "7dbbfbc0-6c16-41ca-b7bb-fc1e93f93811"
+   ]
+  },
+  {
+   "keep": "56d980e7-5648-4f7f-9bc7-2dd4e7daa870",
+   "gone": "5490bb7d-be6b-4faa-9927-ff1b9adcb28c",
+   "name": "ДУРЕКС Плежермакс 6ком",
+   "members": [
+    "c6f3cc39-a7bd-457f-94cd-ce2ef305f750"
+   ]
+  },
+  {
+   "keep": "5e2314cd-cef4-4762-8d44-23cbaf3bedb3",
+   "gone": "61f4dc47-ea4d-4e56-9aa7-d68744b6755f",
+   "name": "ДУРЕКС Sensitive 12",
+   "members": [
+    "528102ee-e02f-4669-905e-4822108f205a"
+   ]
+  },
+  {
+   "keep": "ead31fe9-435e-47d3-aa42-7f1de866393a",
+   "gone": "7e0f7e62-1e89-4c21-b499-3b5f185f07d9",
+   "name": "ДУРЕКС Сензитив 3ком",
+   "members": [
+    "718990db-f6b8-4788-9fd2-02fd2a9bbc4f"
+   ]
+  },
+  {
+   "keep": "663b03b2-c268-4864-afcb-ec469b5c93fd",
+   "gone": "1fc0768b-200d-462f-8ea0-4b73939991d9",
+   "name": "ДУРЕКС Сензитив 6ком",
+   "members": [
+    "f5fc4167-989f-45fc-bb11-120974668990"
+   ]
+  },
+  {
+   "keep": "c0253f1c-48fb-4af9-943e-0ff62f5db676",
+   "gone": "064df76c-1b03-4f1f-9e84-5a86ab2bc6f8",
+   "name": "ДУРЕКС Сензитив Кондоми",
+   "members": [
+    "aff97fc0-4918-407e-a5c5-363121db7190"
+   ]
+  },
+  {
+   "keep": "467d5df8-057f-41fb-951e-f4c330bce801",
+   "gone": "991af71d-8a36-420f-9ab3-ea3377ca900e",
+   "name": "ДУРЕКС Real Feel Кондоми 12ком",
+   "members": [
+    "69256799-a572-4b6f-8c73-891b8121a30f"
+   ]
+  },
+  {
+   "keep": "467d5df8-057f-41fb-951e-f4c330bce801",
+   "gone": "c02cbc69-7f2d-49cb-b625-38be629ce4b6",
+   "name": "ДУРЕКС |Дурексрил Фил 12 Парчиња",
+   "members": [
+    "e9463f4e-e342-4214-95a3-5e6310204b4a",
+    "b640cf27-5a43-43a4-bd01-84a2bcf15760"
+   ]
+  },
+  {
+   "keep": "467d5df8-057f-41fb-951e-f4c330bce801",
+   "gone": "0aae4016-90ee-4671-9ff6-af2cc9191822",
+   "name": "ДУРЕКС Real Feel",
+   "members": [
+    "fdf27cae-e06e-43ea-b20d-4a71c67690ab"
+   ]
+  },
+  {
+   "keep": "4c0e7079-7ec7-445b-a8cc-a1082f4ecd95",
+   "gone": "3f01f0dd-a500-4b00-9640-446760abb573",
+   "name": "ДУРЕКС Лав /12 Презервативи",
+   "members": [
+    "3b01e49a-fa61-4438-9c5b-b61ab0c00e81"
+   ]
+  },
+  {
+   "keep": "03bbfe09-cc54-40ab-b22c-293d9356c4d9",
+   "gone": "2d91499a-df0b-4de0-9f7f-e75a5d729bca",
+   "name": "ДУРЕКС Extra TENKI/12 Prezerv.",
+   "members": [
+    "50059e83-ec5b-4450-b5e0-a17ca03b2350"
+   ]
+  },
+  {
+   "keep": "2984394c-5b53-4169-a902-e85003f4002c",
+   "gone": "171ecb61-6d99-466c-a8be-d1f0854322ec",
+   "name": "ДУРЕКС Feel Intimate",
+   "members": [
+    "5be27dba-13c5-42bc-947f-c40e08374a88"
+   ]
+  },
+  {
+   "keep": "14c4b69e-615b-48f6-b50f-b25853fe2606",
+   "gone": "7a060a17-b844-432c-a524-1d8836667487",
+   "name": "ДУРЕКС Play Classic Гел За Подмачкување 50гр",
+   "members": [
+    "5606b57f-03d7-4ffb-9f54-bf6d02f024ba"
+   ]
+  },
+  {
+   "keep": "14c4b69e-615b-48f6-b50f-b25853fe2606",
+   "gone": "a7077c5a-04dd-4add-8652-45de585ec983",
+   "name": "ДУРЕКС Плеј Фил Гел 50мл",
+   "members": [
+    "9b56178e-439f-4c5c-a8da-9fb20cadf209"
+   ]
+  },
+  {
+   "keep": "57d8c734-8d2f-49d1-be62-f5490774eb70",
+   "gone": "5c3da7af-1849-421a-8417-ffdcef9ba8e5",
+   "name": "ДУРЕКС Перфект Конекшн Гел 50мл",
+   "members": [
+    "4f67eae7-f869-4146-9a86-a9fac61cda30"
+   ]
+  },
+  {
+   "keep": "06fdb242-451f-4966-b278-6473ab66f4df",
+   "gone": "fa247970-2159-4914-8ed9-07528029a49e",
+   "name": "ДУРЕКС Лубрикант Јагода",
+   "members": [
+    "49f92f19-8317-4fb5-b7bf-d132f894a714"
+   ]
+  },
+  {
+   "keep": "1840348a-6db6-4d5c-af35-080406cca9cd",
+   "gone": "fb5dc07b-c0ea-481c-b6ec-2496cfa730f2",
+   "name": "ДУРЕКС Плеј Гел За Масажа 2 Во 1 Алое Вера",
+   "members": [
+    "fd377ea0-f5f0-4f01-b3fa-63dabda18c2b"
+   ]
+  },
+  {
+   "keep": "1840348a-6db6-4d5c-af35-080406cca9cd",
+   "gone": "53656ddc-7aa0-4659-a87f-2558851fba89",
+   "name": "ДУРЕКС Плеј Масажен Гел Алое",
+   "members": [
+    "c6561125-84c2-4870-a670-bed60fb7ddd0"
+   ]
+  },
+  {
+   "keep": "1840348a-6db6-4d5c-af35-080406cca9cd",
+   "gone": "5c8f5bbd-b0f5-4224-bcfc-d437bee75207",
+   "name": "ДУРЕКС Play Алое Гел 2x200мл",
+   "members": [
+    "9dc4f8ae-4386-4244-8859-632653a19b3e"
+   ]
+  },
+  {
+   "keep": "1840348a-6db6-4d5c-af35-080406cca9cd",
+   "gone": "13ddb7c0-8310-47ab-93f9-8b7b44edea9f",
+   "name": "ДУРЕКС Кондоми",
+   "members": [
+    "9f853200-c399-4709-9289-4c7fba6b4967"
+   ]
+  },
+  {
+   "keep": "049eadcd-10b4-439a-8d0a-84d0940d4761",
+   "gone": "332ad22b-15ac-4f33-871a-299f59fda261",
+   "name": "ДУРЕКС Play Massage 2in1 Guarana",
+   "members": [
+    "889d0ef5-11d0-49ed-b5df-8da5ca3c42c2",
+    "b4d905c5-34a8-4996-ba79-377645564baa"
+   ]
+  },
+  {
+   "keep": "049eadcd-10b4-439a-8d0a-84d0940d4761",
+   "gone": "1a01e21b-1655-467f-991d-499521cf91d8",
+   "name": "ДУРЕКС Плеј Гел За Масажа 2во1 Гуарана",
+   "members": [
+    "bc75fa39-fec9-44e9-9338-1ee18aa835a8"
+   ]
+  },
+  {
+   "keep": "e672d404-f277-4d58-bc44-057ff1d5e3f0",
+   "gone": "454271ac-c3d4-4de5-9993-0bc44cd64c01",
+   "name": "ДУРЕКС Вибраторски Прстен",
+   "members": [
+    "7e0399e0-17af-40fd-b486-f0defa1d4ab4",
+    "b0726807-704a-4776-a058-c46d80566029"
+   ]
+  },
+  {
+   "keep": "27ab1555-db56-4b1d-92f6-e5f9b6536beb",
+   "gone": "0554abc6-8a51-444c-9af4-7622f37b7301",
+   "name": "ДУРЕКС Вибрирачки Прстен Ѓавол 1 Парче 1ком",
+   "members": [
+    "5cf4bce3-ba4f-4546-8358-68de5e0a6c50"
+   ]
+  },
+  {
+   "keep": "47da6fdd-f742-4b39-9630-1f6aa2a831cd",
+   "gone": "c52bc7e2-f61b-4b45-845a-6514ca460fd5",
+   "name": "ДУРЕКС Интенс Пјур Фантази",
+   "members": [
+    "84f67b64-a70d-4f7a-a0bc-a29fe4e3b78b"
+   ]
+  },
+  {
+   "keep": "47da6fdd-f742-4b39-9630-1f6aa2a831cd",
+   "gone": "7d65b998-de3e-4567-b1ca-c53cbcee1661",
+   "name": "ДУРЕКС Вибратор Фантази",
+   "members": [
+    "a61d13b2-b0f4-48d0-a1cd-2b7291f4c97a"
+   ]
+  }
+ ],
+ "images": []
+}

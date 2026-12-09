@@ -1,0 +1,74 @@
+{
+ "brand": {
+  "id": "62e49bcc-d87a-439d-976d-05bc219bf2d7",
+  "canonical_name": "Дурекс",
+  "canonical_name_en": "Durex",
+  "website_url": "https://www.durex.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/62e49bcc-d87a-439d-976d-05bc219bf2d7-logo-a3398c07f5.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/62e49bcc-d87a-439d-976d-05bc219bf2d7-image-e4d30e3ed4.webp",
+  "logo_source_url": null,
+  "description": "Durex is Reckitt's British brand of condoms (Classic, Sensitive, Extra Safe, Performax Intense, Pleasuremax, latex-free Real Feel, Invisible extra thin), Play lubricants and 2-in-1 massage gels, and vibrating rings and vibrators.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дурекс е британскиот бренд на Рекит за кондоми (Класик, Сензитив, Екстра сејф, Перформакс интенс, Плежермакс, Реал фил без латекс, Невидливо екстра тенки), лубриканти Плеј и гелови за масажа 2 во 1, и вибрирачки прстени и вибратори."
+  ],
+  [
+   "sq",
+   null,
+   "Durex është marka britanike e Reckitt për prezervativë (Classic, Sensitive, Extra Safe, Performax Intense, Pleasuremax, Real Feel pa lateks, Invisible ekstra të hollë), lubrifikantë Play dhe xhel masazhi 2 në 1, si dhe unaza vibruese dhe vibratorë."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "830851e3-1b0b-40f6-8889-bc3244dce07f",
+   "canonical_name": "ДУРЕКС Vibrator Intense",
+   "canonical_name_en": "DUREX Intense Vibrator 9.2cm"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "4c0e7079-7ec7-445b-a8cc-a1082f4ecd95",
+   "url": "https://sg.sampsonstore.com/shop/sh85/mmobj/5038483188842-condom-durexlove-front.jpg"
+  },
+  {
+   "gold": "f990ff7c-95ac-41f5-adb7-1d1595e2beb6",
+   "url": "https://cdn2.arogga.com/eyJidWNrZXQiOiJhcm9nZ2EiLCJrZXkiOiJQcm9kdWN0LXBfaW1hZ2VzXC84MTExNFwvODExMTQtVW50aXRsZWQtMTAwMC14LTEwMDAtcHgtMTAwMC14LTEwMDAtcHgtMTAwMC14LTEwMDAtcHgtNDAwLXgtNDAwLXB4LTE4MDAteC05NDUtcHgtMTAwMC14LTEwMDAtcHgtNDAwLXgtNDAwLXB4LTE4MDAteC05NDUtcHgtMTAwMC14LTEwMDAtcHgtMTUwMC14LTE1MDAtcHgtNDAwLXgtNDAwLXB4LTE4LTIwMjUtMDYtMjVUMTQwNzU4LTljeHhyMi5wbmciLCJlZGl0cyI6W119"
+  },
+  {
+   "gold": "ad30b79f-4bdb-4f0a-aecf-63d42f0f4bad",
+   "url": "https://manmohni.pk/cdn/shop/files/Durex_Classic_Jeans_Condoms_12_Pieces_buy_online_in_Pakistan__19521.1647515792_1200x.jpg?v=1717088797"
+  },
+  {
+   "gold": "b0b0e7c0-20ed-4cbb-b7ab-72a999d72e30",
+   "url": "https://bluemorpho.com.cy/wp-content/uploads/2023/09/7290002427094-2023-09-14T122710.133.png"
+  },
+  {
+   "gold": "3c8bf806-3851-461f-90e7-0d37a5be275f",
+   "url": "https://pharmacylanka.com/wp-content/uploads/2022/12/Durex-perfoma.jpg"
+  },
+  {
+   "gold": "2d98e9b7-f9a9-4840-b86a-f7e8a642035b",
+   "url": "https://epharmadora.com/mediastream/w640/files/products/b49132dc86743a19150b29e126d8a9b7.jpg.webp"
+  },
+  {
+   "gold": "9bdcbe2f-72af-46d6-a7cc-8691f1841e2a",
+   "url": "https://m.media-amazon.com/images/I/61B6cgP8TXL.jpg"
+  },
+  {
+   "gold": "f9d978a7-2296-4be1-93ad-fd60692db002",
+   "url": "https://www.pharmaserena.it/920-large_default/durex-comfort-xl-condom-6-pieces.jpg"
+  },
+  {
+   "gold": "a36b2458-f073-4d4f-a934-62dfb1c48f6c",
+   "url": "https://groceries.morrisons.com/images-v3/4b85987b-1398-4173-a0c1-3546047c9d74/7c4a04dd-fbdc-4e30-970f-8430af3deb6f/1280x1280.jpg"
+  }
+ ]
+}

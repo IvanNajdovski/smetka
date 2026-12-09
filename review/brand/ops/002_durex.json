@@ -1,0 +1,48 @@
+{"brand": "62e49bcc-d87a-439d-976d-05bc219bf2d7",
+ "text": {
+  "en": "Durex is Reckitt's British brand of condoms (Classic, Sensitive, Extra Safe, Performax Intense, Pleasuremax, latex-free Real Feel, Invisible extra thin), Play lubricants and 2-in-1 massage gels, and vibrating rings and vibrators.",
+  "mk": "Дурекс е британскиот бренд на Рекит за кондоми (Класик, Сензитив, Екстра сејф, Перформакс интенс, Плежермакс, Реал фил без латекс, Невидливо екстра тенки), лубриканти Плеј и гелови за масажа 2 во 1, и вибрирачки прстени и вибратори.",
+  "sq": "Durex është marka britanike e Reckitt për prezervativë (Classic, Sensitive, Extra Safe, Performax Intense, Pleasuremax, Real Feel pa lateks, Invisible ekstra të hollë), lubrifikantë Play dhe xhel masazhi 2 në 1, si dhe unaza vibruese dhe vibratorë."},
+ "move": [
+  ["068d02a6", "b3541ec8"],
+  ["0540121d", "14c4b69e"],
+  ["b9a84751", "4d35ba6c"],
+  ["bee74a66", "5e2314cd"],
+  ["7e298292", "27ab1555"], ["70d35bd1", "27ab1555"], ["1245cf88", "27ab1555"]
+ ],
+ "split": [["27ab1555", ["11a46e53"], "Eurofarm's 9.2 cm vibrator is not the Devil ring"]],
+ "merge": [
+  ["b3541ec8", ["3dfad9c7"]],
+  ["40894bed", ["083344ab"]],
+  ["3d53776f", ["4a9e442a", "72af28f8"]],
+  ["99044306", ["bdcc5b90", "0f7ae228", "fbdf805d"]],
+  ["04c97958", ["bfe44c80"]],
+  ["a87ea76b", ["e0de9445"]],
+  ["3c8bf806", ["7bb1512c"]],
+  ["0e38f35f", ["0a17aba5"]],
+  ["69541bf6", ["e70c5b65"]],
+  ["4d35ba6c", ["97ad2296"]],
+  ["56d980e7", ["5490bb7d"]],
+  ["5e2314cd", ["61f4dc47"]],
+  ["ead31fe9", ["7e0f7e62"]],
+  ["663b03b2", ["1fc0768b"]],
+  ["c0253f1c", ["064df76c"]],
+  ["467d5df8", ["991af71d", "c02cbc69", "0aae4016"]],
+  ["4c0e7079", ["3f01f0dd"]],
+  ["03bbfe09", ["2d91499a"]],
+  ["2984394c", ["171ecb61"]],
+  ["14c4b69e", ["7a060a17", "a7077c5a"]],
+  ["57d8c734", ["5c3da7af"]],
+  ["06fdb242", ["fa247970"]],
+  ["1840348a", ["fb5dc07b", "53656ddc", "5c8f5bbd", "13ddb7c0"]],
+  ["049eadcd", ["332ad22b", "1a01e21b"]],
+  ["e672d404", ["454271ac"]],
+  ["27ab1555", ["0554abc6"]],
+  ["47da6fdd", ["c52bc7e2", "7d65b998"]]
+ ],
+ "rename": [
+  ["27ab1555", "ДУРЕКС Плеј Вибрирачки Прстен Ѓавол", "DUREX Play Vibrating Ring Little Devil"],
+  ["47da6fdd", "ДУРЕКС Интенс Пјур Фантази Вибратор", "DUREX Intense Pure Fantasy Vibrator"],
+  ["14c4b69e", "ДУРЕКС Плеј Класик (Фил) Лубрикант 50мл", "DUREX Play Classic (Feel) Lubricant 50ml"],
+  ["049eadcd", "ДУРЕКС Плеј Гел За Масажа 2во1 Гуарана 200мл", "DUREX Play Massage 2in1 Guarana 200ml"]
+ ]}
