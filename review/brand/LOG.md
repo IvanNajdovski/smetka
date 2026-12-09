@@ -169,3 +169,11 @@ Products: 183 → 95 golds (170 → 92 released). Ops: `ops/005_pampers.json`.
   + sheets x packs; "2+1" packs are 3 packs.
 - Left: Zegin's 5 "GRATIS PAMPERS PREMIUM VP" rows (no gold, gifts);
   Vero's pet-diaper rows noted on the brand.
+
+HiPP images (`ops/004d_hipp_images.json`): 21 added from contact sheets of
+the 31 imageless golds sold at 3+ chains, so 141 of 277 golds now have an
+image. Skipped: blank sheets (fruit purée with oats and coconut, Hippis
+Sport), and where the pack or recipe didn't clearly match (peach-pear 190g,
+cereal-rice-fruit, semolina, veal-veg-potato, wipes with lid,
+strawberry-raspberry-apple). Also skipped where the only match carried a
+shop watermark (Violey).
