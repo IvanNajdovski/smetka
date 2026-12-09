@@ -1,7 +1,11 @@
 """Tinex: ceni.tinex.mk runs the same price-check software as
 proverkanaceni.mk (same `org`/`search`/`perPage`/`page` GET, same table and
 "Прикажи 1 - 100 од N артикли" text; checked live 2026-11-15), on Tinex's
-own host. http and https both answer.
+own host. http and https both answer. Since 2026-11-29 the NAS worker's
+https connections get "Connection reset by peer" (a PC on the same line
+still gets 200), so `discover()` falls back to plain http when https is
+cut, and `TINEX_BASE` (env) can pin either one. The prices are public, so
+http loses nothing.
 
 Every store with a price list is archived (user, 2026-11-30). On 2026-11-15
 the server took ~0.6 s a row (55-95 s a page), so only 7 Skopje stores were
@@ -20,12 +24,14 @@ rows (left out: 512 Аеродром, 513 Карпош 4, 521 Кисела Во�
 there; the rest keep their town only.
 """
 
+import os
 import re
 import time
 
 import httpx
 
-BASE = "https://ceni.tinex.mk"
+BASE = os.environ.get("TINEX_BASE", "https://ceni.tinex.mk").rstrip("/")
+HTTP_BASE = "http://ceni.tinex.mk"
 PER_PAGE = 100
 # seconds between this module's own requests, and the 403 back-off
 FIRST_PAGE_DELAY = 20.0
@@ -80,8 +86,20 @@ def list_stores(client: httpx.Client) -> list[dict]:
     return [dict(s) for s in STORES]
 
 
-def _url(store: str, page: int) -> str:
-    return f"{BASE}/?org={store}&search=&perPage={PER_PAGE}&page={page}"
+def _url(store: str, page: int, base: str = BASE) -> str:
+    return f"{base}/?org={store}&search=&perPage={PER_PAGE}&page={page}"
+
+
+def _pick_base(client: httpx.Client, first_store: str) -> tuple[str, httpx.Response]:
+    """BASE, or plain http when the https connection is cut (reset, TLS
+    handshake timeout); returns the base and the first store's first page."""
+    try:
+        return BASE, _get_paced(client, _url(first_store, 1))
+    except httpx.TransportError as exc:
+        if not BASE.startswith("https://"):
+            raise
+        print(f"tinex: https failed ({exc!r}), trying {HTTP_BASE}", flush=True)
+        return HTTP_BASE, _get_paced(client, _url(first_store, 1, HTTP_BASE))
 
 
 def _get_paced(client: httpx.Client, url: str) -> httpx.Response:
@@ -99,13 +117,16 @@ def discover(client: httpx.Client) -> list[tuple[str, str]]:
     """Every page of every store's list. A store showing no rows today gets
     no targets (its list may be back tomorrow)."""
     targets: list[tuple[str, str]] = []
+    base = BASE
     for n, store in enumerate(STORES):
+        sid = store["external_id"]
         if n:
             time.sleep(FIRST_PAGE_DELAY)
-        sid = store["external_id"]
-        resp = _get_paced(client, _url(sid, 1))
+            resp = _get_paced(client, _url(sid, 1, base))
+        else:
+            base, resp = _pick_base(client, sid)
         m = _TOTAL_ITEMS_RE.search(resp.text)
         total = int(m.group(1).replace(",", "")) if m else 0
         pages = -(-total // PER_PAGE)
-        targets += [(f"store={sid}&page={p}", _url(sid, p)) for p in range(1, pages + 1)]
+        targets += [(f"store={sid}&page={p}", _url(sid, p, base)) for p in range(1, pages + 1)]
     return targets
