@@ -1,0 +1,264 @@
+{
+ "brand": {
+  "id": "aeb78989-4fbd-4b55-8846-7b8987fbd59b",
+  "canonical_name": "Бекутан",
+  "canonical_name_en": "Becutan",
+  "website_url": "https://becutan.mk",
+  "logo_url": "https://img.smetka.mk/brands/110164f9-59e8-4c5a-9657-0ee97a77ebdf-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/110164f9-59e8-4c5a-9657-0ee97a77ebdf-image.webp",
+  "logo_source_url": null,
+  "description": "Becutan is Alkaloid's baby and children's care brand, made in Skopje since 1978 (the name joins \"bebe\" and \"cutis\", skin). It covers creams and vitamin ointment, body milks and oils, shampoos and 2-in-1 shampoo and bath, soaps, baby powder, wet wipes, nappies and changing mats, children's teas and electrolytes, sun care, and laundry detergent, softener and capsules for baby clothes, with a Sensitive line and the \"Bibi's World\" line for older children.",
+  "notes": null,
+  "manufacturer_id": "cef1e2f3-a2c4-49da-9d83-ab32f05df9c4"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Бекутан е брендот на Алкалоид за нега на бебиња и деца, што се прави во Скопје од 1978 година (името ги спојува „бебе“ и „cutis“, кожа). Опфаќа креми и витаминска маст, млека и масла за тело, шампони и шампон и купка 2 во 1, сапуни, пудра, влажни марамчиња, пелени и подлоги за повивање, детски чаеви и електролити, заштита од сонце, и течен детергент, омекнувач и капсули за перење бебешка облека, со линијата Сензитив и линијата „Светот на Биби“ за поголеми деца."
+  ],
+  [
+   "sq",
+   null,
+   "Becutan është marka e Alkaloid për kujdesin e foshnjave dhe fëmijëve, e prodhuar në Shkup që nga viti 1978 (emri bashkon \"bebe\" dhe \"cutis\", lëkurë). Përfshin kremra dhe pomadë me vitamina, qumësht dhe vajra trupi, shampo dhe shampo e banjë 2 në 1, sapunë, pudër, peceta të lagura, pelena dhe shtroja për ndërrim, çajra për fëmijë dhe elektrolite, mbrojtje nga dielli, si dhe detergjent të lëngshëm, zbutës dhe kapsula për rrobat e foshnjave, me linjën Sensitive dhe linjën \"Bota e Bibit\" për fëmijët më të rritur."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "75058623-b51f-42c1-8a43-1c84d6c25016",
+   "url": "https://becutan.mk/images/products/657/sampon_penlivolavanda_MK.png"
+  },
+  {
+   "gold": "1e610600-3c10-4322-9f93-2c276c230e5d",
+   "url": "https://becutan.mk/images/products/657/sampon_penlivolavanda_MK.png"
+  },
+  {
+   "gold": "2578f37a-2d2b-4efa-8b93-cf4787e24830",
+   "url": "https://becutan.mk/images/products/655/Sampon_penlivo_2_1_novo_MK_novo.png"
+  },
+  {
+   "gold": "c9a71e4e-d626-4ce9-a941-c9a4d7891e6a",
+   "url": "https://becutan.mk/images/products/655/Sampon_penlivo_2_1_novo_MK_novo.png"
+  },
+  {
+   "gold": "64bdf045-f25f-4e83-b278-51ed8d14a9d4",
+   "url": "https://becutan.mk/images/products/651/sampon_oves_MK.png"
+  },
+  {
+   "gold": "fd90d9ca-7c46-4c5b-b014-4815eeb03dde",
+   "url": "https://becutan.mk/images/products/654/sampon_penlivo_D_pante_MK.png"
+  },
+  {
+   "gold": "d21d33fc-8278-439d-987a-183341cdbe6c",
+   "url": "https://becutan.mk/images/products/653/penlivo_kamilica_MK.png"
+  },
+  {
+   "gold": "06ceb1e3-bc0a-4539-be4b-d8cd47e5731a",
+   "url": "https://becutan.mk/images/products/649/sampon_test_.png"
+  },
+  {
+   "gold": "6317fac9-c1b7-42e1-9a92-0f8be8daf940",
+   "url": "https://becutan.mk/images/products/649/sampon_test_.png"
+  },
+  {
+   "gold": "4c636731-a98a-472f-8c1f-8877bf100873",
+   "url": "https://becutan.mk/images/products/715/sampon_kamilica_MK_1.png"
+  },
+  {
+   "gold": "8edf82fd-b01e-427f-8acc-ba3e023a206a",
+   "url": "https://becutan.mk/images/products/715/sampon_kamilica_MK_1.png"
+  },
+  {
+   "gold": "86a1ea86-78dc-493e-9f50-b9b118c732ad",
+   "url": "https://becutan.mk/images/products/715/sampon_kamilica_MK_1.png"
+  },
+  {
+   "gold": "3bd13c81-1e3b-4506-a1d7-d139b5c09561",
+   "url": "https://becutan.mk/images/products/755/becutan_svetot_na_bibi_sampon_i_penlivo-01.png"
+  },
+  {
+   "gold": "3163c58d-4722-40de-9021-6c36439dcc16",
+   "url": "https://becutan.mk/images/products/716/tecen_sapun_trender_zaedno.png"
+  },
+  {
+   "gold": "51f88b7a-93a9-4a2f-a577-6f271465738b",
+   "url": "https://becutan.mk/images/products/716/tecen_sapun_trender_zaedno.png"
+  },
+  {
+   "gold": "ee41c296-cad6-4dd1-8a9a-46f6f246ba73",
+   "url": "https://becutan.mk/images/products/716/tecen_sapun_trender_zaedno.png"
+  },
+  {
+   "gold": "bbd52a21-dcee-409a-a281-fe8038acdd4d",
+   "url": "https://becutan.mk/images/products/716/tecen_sapun_trender_zaedno.png"
+  },
+  {
+   "gold": "b3f77e12-90ee-4825-b1af-d8a9d228f21f",
+   "url": "https://becutan.mk/images/products/753/Becutan_svetot_na_bibi-05.png"
+  },
+  {
+   "gold": "e359d8a0-1e33-4ae8-a10d-c82a3d63320d",
+   "url": "https://becutan.mk/images/products/753/Becutan_svetot_na_bibi-05.png"
+  },
+  {
+   "gold": "add08f9a-f5d1-4a50-b151-67c946aff4b2",
+   "url": "https://becutan.mk/images/products/670/pena_za_race_i_lice.png"
+  },
+  {
+   "gold": "6bb9b614-f087-4c62-b3a4-8832877a8073",
+   "url": "https://becutan.mk/images/products/751/gel_za_dezinfekcija_bibi.png"
+  },
+  {
+   "gold": "ecf550ee-d487-475f-88e1-1fd184d0e76f",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "f197b248-47ea-441e-8c78-5fa41b99749b",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "092d7394-a402-4c68-babd-2047eed9c950",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "1b33a2a0-c362-4319-9f80-1b7c43eaf0da",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "4d928dc7-712b-4898-aa3b-a0778eceb0ec",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "f0ab27fc-fbdd-4995-a024-2e42bfc416dc",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "f5cc2b61-2ced-4f87-9faf-a36836213e01",
+   "url": "https://becutan.mk/images/products/675/becutan_vlm_kamilica_kapace-01.png"
+  },
+  {
+   "gold": "cc08fee8-c085-42f6-ac18-e7d1e592a560",
+   "url": "https://becutan.mk/images/products/766/becutan_almond_oil_web-01-01.png"
+  },
+  {
+   "gold": "34f5871e-91d8-4159-8a47-50b716a18778",
+   "url": "https://becutan.mk/images/products/766/becutan_almond_oil_web-01-01.png"
+  },
+  {
+   "gold": "d912bbf0-2231-4a1b-a535-aad71ed88d1d",
+   "url": "https://becutan.mk/images/products/766/becutan_almond_oil_web-01-01.png"
+  },
+  {
+   "gold": "7ca12b6e-18ad-4314-bb1a-d89a10727565",
+   "url": "https://becutan.mk/images/products/766/becutan_almond_oil_web-01-01.png"
+  },
+  {
+   "gold": "98542029-c023-4932-8e30-4450e03ddb21",
+   "url": "https://becutan.mk/images/products/673/becutan_aqua_pure_web-01-01.png"
+  },
+  {
+   "gold": "8c7b8d28-a171-4fbb-853a-cc8a7d54733b",
+   "url": "https://becutan.mk/images/products/673/becutan_aqua_pure_web-01-01.png"
+  },
+  {
+   "gold": "7ee3c409-7319-4061-bcaa-0832d9700bb5",
+   "url": "https://becutan.mk/images/products/793/Becutan_svetot_na_bibi-06.png"
+  },
+  {
+   "gold": "c90cfe8d-63ef-4bd7-95cd-ffe17b5be487",
+   "url": "https://becutan.mk/images/products/805/Wet%20toilet%20paper%20kapace%20MOCKUP%20450x690-webinitial-01.png"
+  },
+  {
+   "gold": "272dd63c-4af4-4fe0-852b-bdd0bed21add",
+   "url": "https://becutan.mk/images/products/805/Wet%20toilet%20paper%20kapace%20MOCKUP%20450x690-webinitial-01.png"
+  },
+  {
+   "gold": "b1a75c6a-a675-4fb9-bcc2-a6d9aaffb4e2",
+   "url": "https://becutan.mk/images/products/679/cink_tuba-tegla-01.png"
+  },
+  {
+   "gold": "49a5fbe5-f81e-4378-a7d2-7c37e3a6998f",
+   "url": "https://becutan.mk/images/products/680/Bademov_krem_MK.png"
+  },
+  {
+   "gold": "eae5717a-51b3-4b65-9c6f-382229897a6d",
+   "url": "https://becutan.mk/images/products/661/Pudra%20100g%20200g_450x690px-03.png"
+  },
+  {
+   "gold": "c3f2117e-81f0-4d2b-a443-7dfd3647f139",
+   "url": "https://becutan.mk/images/products/795/1_Sensitive-pudra-Becutan-450x690px.png"
+  },
+  {
+   "gold": "1447c8ce-5fbb-44a3-baa9-e4c686bc682b",
+   "url": "https://becutan.mk/images/products/658/Hidratantno_mleko_MK.png"
+  },
+  {
+   "gold": "d49ad5ce-6b3b-4540-b303-39bf19a62809",
+   "url": "https://becutan.mk/images/products/683/peleni_1.png"
+  },
+  {
+   "gold": "9fdb4fc4-3995-4597-88da-80b23e864897",
+   "url": "https://becutan.mk/images/products/683/peleni_1.png"
+  },
+  {
+   "gold": "5124e553-ffeb-4c8b-b422-cf20a7850370",
+   "url": "https://becutan.mk/images/products/705/podloga_za_povivanje_MK.png"
+  },
+  {
+   "gold": "a08f6ee4-66c2-4ffc-bf4f-48795e4182e8",
+   "url": "https://becutan.mk/images/products/776/Bibi-after-sun_450x690px.png"
+  },
+  {
+   "gold": "09c87a0c-c7de-4a70-924d-e69e23ae1264",
+   "url": "https://becutan.mk/images/products/775/Bibi-Sun-spf30_450x690px.png"
+  },
+  {
+   "gold": "3368b26b-acaf-4ad2-9697-50582411a2c8",
+   "url": "https://becutan.mk/images/products/775/Bibi-Sun-spf30_450x690px.png"
+  },
+  {
+   "gold": "af9b4538-159a-47aa-a851-bce0a549289b",
+   "url": "https://becutan.mk/images/products/774/Bibi-Sun-spf50_450x690px.png"
+  },
+  {
+   "gold": "5b1c890b-7e20-4cd6-a2ca-4d393b0bc2ed",
+   "url": "https://becutan.mk/images/products/774/Bibi-Sun-spf50_450x690px.png"
+  },
+  {
+   "gold": "b8c1d759-1868-471d-b916-752cfd14a976",
+   "url": "https://becutan.mk/images/products/783/becutan_elektroliti-01.png"
+  },
+  {
+   "gold": "979fcf1e-b229-484e-a45e-a4b906c85f6b",
+   "url": "https://becutan.mk/images/products/783/becutan_elektroliti-01.png"
+  },
+  {
+   "gold": "28141d0c-a18b-4633-9dcd-e305f751838c",
+   "url": "https://becutan.mk/images/products/794/detski_caj_bibi_zaedno_now.png"
+  },
+  {
+   "gold": "7d3eacdc-5294-4a66-8391-fcd4df34d591",
+   "url": "https://becutan.mk/images/products/581/instant_caj_anason_kamilica_matocina_3.png"
+  },
+  {
+   "gold": "03cabe5f-8b0c-4d57-8088-0cbb28015d16",
+   "url": "https://becutan.mk/images/products/581/instant_caj_anason_kamilica_matocina_3.png"
+  },
+  {
+   "gold": "5b11de95-c847-4613-a614-58fcb1dedfb3",
+   "url": "https://becutan.mk/images/products/579/instant_caj_anason_3.png"
+  },
+  {
+   "gold": "20176d7c-513f-4e78-a074-019d27c7d880",
+   "url": "https://becutan.mk/images/products/763/Becutan_svetot_na_bibi-09.png"
+  },
+  {
+   "gold": "328c0ef7-3b9a-4880-90b6-2923d9effb4e",
+   "url": "https://becutan.mk/images/products/763/Becutan_svetot_na_bibi-09.png"
+  }
+ ]
+}
