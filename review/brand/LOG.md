@@ -120,3 +120,13 @@ Products: 1,501 → 1,168 golds (1,355 → 1,069 released). Ops in
 Left: gift sets (seasonal, names alike, contents differ), Zegin's
 code-only rows (one gold per code), dm's 159 ml copies of 150 ml sprays,
 40 ml sticks, Vero's Q10 night cream inside the 65+ night cream gold.
+
+Images (`ops/nivea/e_images_1.json`, `e_images_2.json`): contact sheets
+for the 41 imageless golds sold at 4+ chains (sets left out). 28 added;
+288 of 1,169 have one. Skipped where the photo can't show our variant:
+Invisible Power vs Original roll-on, Pearl & Beauty classic vs Soft &
+Smooth, B&W 200 ml (sheets showed 150), Derma Control 200, Men Fresh
+roll-on, the Intimo gold (it mixes Mild/Natural/Sensitive listings: needs
+a split), Russian-only dry shampoo, 2-in-1 shampoo, micellar for normal
+skin, Men Energy Q10. Two sheets came back empty (Epic Night 150, Ultimate
+Impact 150). Imageless at 3 chains (57) and fewer: not searched yet.

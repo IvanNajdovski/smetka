@@ -1,0 +1,72 @@
+{
+ "brand": {
+  "id": "4f1e53e5-7de5-43de-8881-0c4f7daeb79b",
+  "canonical_name": "Нивеа",
+  "canonical_name_en": "Nivea",
+  "website_url": "https://www.nivea.com",
+  "logo_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-logo-8a5635e348.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4f1e53e5-7de5-43de-8881-0c4f7daeb79b-image.webp",
+  "logo_source_url": null,
+  "description": "Nivea is Beiersdorf's skin care brand from Hamburg, Germany, launched in 1911 with the cream in the blue tin. Today it covers creams, body lotions, deodorants, shower gels, sun care and men's care.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нивеа е брендот за нега на кожа на Бајерсдорф од Хамбург, Германија, лансиран во 1911 година со кремата во сината кутија. Денес опфаќа креми, лосиони за тело, дезодоранси, гелови за туширање, заштита од сонце и машка нега."
+  ],
+  [
+   "sq",
+   null,
+   "Nivea është marka e Beiersdorf për kujdesin e lëkurës nga Hamburgu, Gjermani, e lansuar në vitin 1911 me kremin në kutinë blu. Sot përfshin kremra, locione trupi, deodorantë, xhel dushi, mbrojtje nga dielli dhe kujdes për meshkuj."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "78cb65eb-c6a5-4c06-be50-e776306ba327",
+   "url": "https://cdn11.bigcommerce.com/s-tgrcca6nho/images/stencil/1280x1280/products/70191/149313/NIVEA-Men-Black-White-Invisible-Original-Deodorant-Roll-On-50ml-4005900036049_149312__54414.1769574388.jpg?c=1"
+  },
+  {
+   "gold": "a25ee14f-ef9a-49f0-8920-5429c04c963b",
+   "url": "https://subra.bg/files/richeditor/os-product-images/12/82959.jpg"
+  },
+  {
+   "gold": "fccdde09-6fdf-4cdf-b02c-cfc7fa789dd3",
+   "url": "https://auchan.vtexassets.com/arquivos/ids/315155/deodorant-roll-on-nivea-black-white-authentic-50-ml.jpg?v=639120311269100000"
+  },
+  {
+   "gold": "3a203f2c-f1e8-4b70-a083-1c3fc7be286d",
+   "url": "https://cdn-prd-02.pnp.co.za/sys-master/images/h93/h8b/65307043037214/silo-product-image-v2-23Jul2026-060039-42438861-Straight_on-448433-120_400Wx400H"
+  },
+  {
+   "gold": "9783b0c5-c93e-4d22-8a39-e37bccd59ab8",
+   "url": "https://www.farmasave.it/media/9d/60/a6/1751383090/986876858_1_.jpg?ts=1751383090"
+  },
+  {
+   "gold": "585209b2-fa0d-4ffb-a939-ff579748c25f",
+   "url": "https://www.billjumla.com/cdn/shop/products/NVA102BDF01428_2048x2048.jpg?v=1697008884"
+  },
+  {
+   "gold": "55414077-f689-497f-a1cd-06fdb8b311f7",
+   "url": "https://www.wibra.fr/wp-content/uploads/sites/5/2025/11/40000290-000-01.jpg"
+  },
+  {
+   "gold": "6e4a99ef-ea06-4b2c-9330-b77fb2f74bcb",
+   "url": "https://cdn.notinoimg.com/social/nivea/42495758_01-o/facial-night___260421.jpg"
+  },
+  {
+   "gold": "81081e91-f557-4dbf-a0c5-4d2e2ce4a81a",
+   "url": "https://lcdn.altex.ro/media/catalog/product/8/2/82333_NIVEA_Crema_de_zi_BB_Cream_Light_50ml_4132fd03_48f40a28.jpg"
+  },
+  {
+   "gold": "9f6b7fff-8f29-40fa-be4e-bd4926713dd6",
+   "url": "https://images-us.nivea.com/-/media/miscellaneous/media-center-items/9/6/d/263094-web_1010x1180_transparent_png.png"
+  }
+ ]
+}
