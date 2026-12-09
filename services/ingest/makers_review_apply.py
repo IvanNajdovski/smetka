@@ -7,9 +7,13 @@
              "logo": "<image URL found on the maker's own site>",
              "logo_on_dark": true, "country": "MK", "kind": "manufacturer",
              "notes": "...", "en": "...", "mk": "...", "sq": "..."}],
- "brands": [{"id": ..., "manufacturer_id": "<uuid>" | null, "en": ..., "mk": ..., "sq": ...}]}
+ "brands": [{"id": ..., "manufacturer_id": "<uuid>" | null, "logo": "<URL>", "en": ..., "mk": ..., "sq": ...}]}
 
 en/mk/sq are descriptions: en goes to the row, mk/sq to its translations.
+
+A maker without "id" is created: give "name" (Cyrillic, as shown in MK),
+"name_en" and a "ref"; a brand's "manufacturer_ref" then points at it. The
+revert file lists created ids under "created" (delete them after relinking).
 
 Only the keys given change. A logo goes through image_store.store_logo()
 (downloaded to R2; the database refuses outside URLs). Brand -> maker links
@@ -44,10 +48,18 @@ def describe(c, table: str, tt: str, key: str, x: dict) -> dict | None:
 def main() -> None:
     path = sys.argv[1]
     data = json.load(open(path))
-    revert = {"makers": [], "brands": []}
+    revert = {"makers": [], "brands": [], "created": []}
+    refs: dict[str, str] = {}
     with db.connect() as c:
         c.execute("select set_config('smetka.actor_id', %s, false)", (ACTOR,))
         for m in data.get("makers", []):
+            if "id" not in m:
+                m["id"] = str(c.execute("insert into manufacturers (name, name_en) values (%s, %s) returning id",
+                                        (m["name"], m["name_en"])).fetchone()[0])
+                revert["created"].append(m["id"])
+                print("created", m["name_en"], m["id"])
+            if m.get("ref"):
+                refs[m["ref"]] = m["id"]
             old = c.execute(f"select {', '.join(MAKER_COLS)} from manufacturers where id=%s", (m["id"],)).fetchone()
             if old is None:
                 print("MISSING maker", m["id"])
@@ -69,14 +81,21 @@ def main() -> None:
             if len(entry) > 1:
                 revert["makers"].append(entry)
         for b in data.get("brands", []):
-            old = c.execute("select manufacturer_id from brands where id=%s", (b["id"],)).fetchone()
+            old = c.execute("select manufacturer_id, logo_url from brands where id=%s", (b["id"],)).fetchone()
             if old is None:
                 print("MISSING brand", b["id"])
                 continue
             entry = {"id": b["id"]}
+            if "manufacturer_ref" in b:
+                b["manufacturer_id"] = refs[b["manufacturer_ref"]]
             if "manufacturer_id" in b:
                 entry["manufacturer_id"] = str(old[0]) if old[0] else None
                 c.execute("update brands set manufacturer_id=%s where id=%s", (b["manufacturer_id"], b["id"]))
+            if b.get("logo"):
+                url = store_logo("brands", b["id"], "logo", b["logo"])
+                if url:
+                    entry["logo_url"] = old[1]
+                    c.execute("update brands set logo_url=%s where id=%s", (url, b["id"]))
             d = describe(c, "brands", "brand_translations", "brand_id", b)
             if d:
                 entry["description"] = d
