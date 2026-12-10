@@ -15,6 +15,8 @@ export interface IShopTripSummary {
   total: number;
   /** the one stop's chain; absent when the trip has several stops */
   storeName?: string;
+  /** every stop's chain, in trip order (logos on the list's total card) */
+  chains: { name: string; logoUrl?: string; logoOnDark?: boolean }[];
 }
 
 export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];

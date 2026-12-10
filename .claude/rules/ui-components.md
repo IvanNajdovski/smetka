@@ -50,7 +50,7 @@ kind-by-kind to what each app actually ends up needing):
   receipt; `app-teaser`: the coming app on the dark brand band;
   `shopping-list`: the `/list` page, its lines grouped by department in
   accordions (one line is `cards/shopping-list-line`); `shop-plan-header`: its "Where to buy" place
-  and store tabs, above the list; `shop-plan-panel`: the picked tab's trip
+  and store tabs, in the list page's Where to buy tab; `shop-plan-panel`: the picked tab's trip
   (both fed by `hooks/use-shop-plan`); `cards/shop-plan-trip-bar`: the answer's bar and
   store chips;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);

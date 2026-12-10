@@ -164,10 +164,22 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   or "Not in these stores", counted on each department accordion's header,
   and the lines show the picked tab's prices ("Today at X" as the total).
   All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
-  once by the list layout); `layouts/shop-plan-header` (place and
-  `navigation/shop-store-tabs`) sits above the list on every screen, so a
-  phone picks the store first, and `layouts/shop-plan-panel` (the trip) sits
-  beside the list on wide screens and under it on a phone.
+  once by the list layout). The page has two Headless UI tabs
+  (`ShoppingListTabEnum`): **List** (the lines to tick off, with the count
+  left) and **Where to buy** (`layouts/shop-plan-header`: place and
+  `navigation/shop-store-tabs`; then `layouts/shop-plan-panel`: the trip, map,
+  stops and what the picked store lacks; an amber count on the tab when it
+  lacks some). The plan is computed in the list layout either way, so the
+  List tab prices lines at the picked store and marks the missing ones; the
+  total card (the trip's chain logos from `tripSummary.chains`, its total,
+  what the store lacks, progress) has "Change store" / "Pick a store" for
+  the second tab, which ends with "Back to the list". The tab bar is sticky
+  while the list scrolls; the open tab is kept as `#where`
+  (`SHOPPING_LIST_WHERE_HASH`) so a reload mid-shopping stays put. The
+  Where to buy panel remounts on each visit, so the map sizes itself. The
+  panel's summary box (total, coverage, `cards/shop-plan-trip-bar`) shows
+  only for a split trip: a single store's total and coverage are on its
+  picked store tab already.
   The account tabs
   are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
   each saved list as `cards/shopping-list-summary-card` (every photo in

@@ -104,6 +104,11 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         prices: Object.fromEntries(trip.stores.flatMap((st) => st.items.map((i) => [i.goldProductId, i.price ?? 0]))),
         total: trip.total,
         ...(trip.stores.length === 1 ? { storeName: trip.stores[0].chain.name } : {}),
+        chains: trip.stores.map((st) => ({
+          name: st.chain.name,
+          logoUrl: st.chain.logoUrl,
+          logoOnDark: st.chain.logoOnDark,
+        })),
       }
     : undefined;
 
