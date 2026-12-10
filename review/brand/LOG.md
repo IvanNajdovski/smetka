@@ -1133,3 +1133,24 @@ Viola/Zegin/Spar names rewritten.
 
 Images: 7 of 11 imageless golds at 3+ chains (Miami/Oceana 3+1, Simply 3
 Plus single and Sugarberry razor had no matching pack).
+
+## 046 Metro (Metro AD, Skopje fish), 12 chains
+
+Page: logo and text OK.
+
+Products: 110 → 87 (`ops/046_metro.json`). Merged one product across
+chains that file it in different words: sprat 800 g, hake fillet 500 g
+("ЛИСТ"), panga 800 g, cold-smoked salmon 100 g, salmon portions 2x100 g
+(Tinex's "ФИЛЕТИ"), the anchovy jars (Tinex's "МАРЕ АДРИАТИК" names),
+loose mackerel, cleaned mussels 400 g, chopped and whole squid 500 g,
+jumbo shrimp 16/20 and 31/40, carp, fish fingers. Tinex's 400-600 g sea
+bass moved out of Vero's 1500+ g; Vero's 400/600 sea bream out of Spar's
+uncalibrated one, which joined the uncalibrated group.
+Left: Vero's black olives (not fish, kept for a later pass), Montenegro's
+two 500 g jumbo shrimp listings, Vero's two coho salmon kg rows, Kam's
+and Spar's bare hake, Kipper's 1 kg hake/panga.
+Names: line words first (Лосос Кохо, Ослич Филети), "Рефус" for loose
+fish, Latin Spar names rewritten.
+
+Images: none; the search finds other makers' jars and METRO the
+German retailer's packs.

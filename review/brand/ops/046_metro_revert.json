@@ -1,0 +1,235 @@
+{
+ "brand": {
+  "id": "f3327fed-0307-42e9-872d-74e162e37643",
+  "canonical_name": "Метро",
+  "canonical_name_en": "Metro",
+  "website_url": "http://www.metroad.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/f3327fed-0307-42e9-872d-74e162e37643-logo-8ae6496d35.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/f3327fed-0307-42e9-872d-74e162e37643-image-8ae6496d35.webp",
+  "logo_source_url": null,
+  "description": "Metro is the Skopje fish company's own name on fresh and frozen fish such as sea bream, anchovies and salmon, and on sushi boxes.",
+  "notes": "REVIEW: moved \"БЕБЕТО МЕТРО МАСТИКИ\" to Bebeto. Not Metro fish, left: Spar \"METRO 7.5M*25MM\"/\"METRO 3M\" tape rows.",
+  "manufacturer_id": "ee09884a-8904-4add-9877-3642670867cb"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Метро е името на скопската компанија за риба на свежа и замрзната риба како орада, инчуни и лосос, и на суши кутии."
+  ],
+  [
+   "sq",
+   null,
+   "Metro është emri i vetë kompanisë së peshkut nga Shkupi mbi peshk të freskët dhe të ngrirë si koce, açuge dhe salmon, si dhe mbi kutitë sushi."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "91d535d0-fc25-43ec-a60a-6d1e7a03167a",
+   "from": "12fa3ef5-238d-48c7-82f9-4d2dc6fe5fb4",
+   "to": "1e22ec61-0f07-4e79-9e1d-7c0b8cc034f8"
+  },
+  {
+   "silver": "f6a976fc-9ae0-43fe-bd5d-76497303059a",
+   "from": "6bd70d68-baba-4601-b8a7-42bfc048f57f",
+   "to": "0d757263-8e65-4743-b8b1-a971454b9006"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "b3be8b5c-d517-46da-a5ff-e1d1ed236456",
+   "gone": "847f0983-9806-4caa-b92f-e44a0dbbb6fe",
+   "name": "МЕТРО Папалина 800гр",
+   "members": [
+    "135893fb-f77d-442e-95f7-bc3d9c649250"
+   ]
+  },
+  {
+   "keep": "4c837da1-3291-4fd6-8dca-7a0b81dfbe0d",
+   "gone": "00487e9f-1b04-4a38-a734-12a1a1934f1c",
+   "name": "МЕТРО Ослиќ Филета 500г",
+   "members": [
+    "c90e0546-68bb-4726-a1dd-81f359379fce",
+    "f5c943e2-ac50-4ed0-bf30-7eb97f5cc3a2",
+    "c7855453-1a9e-46eb-8e67-2857354236a8"
+   ]
+  },
+  {
+   "keep": "7a74e4ca-b7bc-438d-bb95-5cc41b21ee06",
+   "gone": "6ad39d58-3fb8-4df9-be39-6191a94bdf10",
+   "name": "МЕТРО Риба Панга 800г",
+   "members": [
+    "35d035b6-5d6f-42be-878d-b139414fbafd"
+   ]
+  },
+  {
+   "keep": "4026d747-7b5c-41eb-bae4-28f015a6d68a",
+   "gone": "17b6dc84-8c46-4706-aca1-7fb49d41c8eb",
+   "name": "МЕТРО Див Лосос 1кг",
+   "members": [
+    "077c5182-cd64-40a9-9b59-67d07db51f9b"
+   ]
+  },
+  {
+   "keep": "228a8a30-4edf-48e4-be79-f7067b5c1492",
+   "gone": "52769822-fd4d-43aa-99a1-e9a0032898d9",
+   "name": "МЕТРО Лосос Котлети",
+   "members": [
+    "cecadc52-acdc-41af-a3c4-de25763d6182"
+   ]
+  },
+  {
+   "keep": "7afcf6fd-dd66-4c0f-9dcc-2d3b1bba517a",
+   "gone": "d2d60e22-d2c6-4ee4-8edd-2fa2e84a2963",
+   "name": "МЕТРО Лосос Ладно Чаден 100г",
+   "members": [
+    "304ec25a-796d-4312-8eeb-b9bebef62072",
+    "13444e55-43c2-42f7-8b34-979ce3149614",
+    "6f1473da-f7f9-4cd5-9331-6d7d31b3a471"
+   ]
+  },
+  {
+   "keep": "072bb846-ab17-4546-922b-2c3291171ecd",
+   "gone": "b7c0e747-3606-4b3f-8dfe-7ba87df69b93",
+   "name": "МЕТРО Лосос Филети 2x100г",
+   "members": [
+    "b0d14a66-4d3b-49d5-8140-dc11a7086b06"
+   ]
+  },
+  {
+   "keep": "15b166be-45df-4045-815e-9b43790fe4fc",
+   "gone": "dc473dec-fb09-4f67-a9bd-454ab9bcecf2",
+   "name": "МЕТРО Маре Адриатик Инчун Фил Со Сончогледово Масло 140гр",
+   "members": [
+    "e06efad9-1b05-4533-9566-454b92be992f"
+   ]
+  },
+  {
+   "keep": "465fce99-0dcd-43fe-b7d4-e0ba2ff2b395",
+   "gone": "6d23221c-450b-49da-8e80-0319e4e72d8b",
+   "name": "МЕТРО Маре Адриатик Инчун Фил Со Маслиново Масло 140гр",
+   "members": [
+    "5fcd267d-075f-4804-8122-ba9bba8c3bde"
+   ]
+  },
+  {
+   "keep": "95684f81-187e-4e84-9927-9f37325ba930",
+   "gone": "37e663ad-4d3c-4eef-8436-8b9ea77312bc",
+   "name": "МЕТРО Маре Адриатик Инчун Фил Со Маслиново Масло 80гр",
+   "members": [
+    "9a85925f-d195-43e7-b633-bb2319b00c32"
+   ]
+  },
+  {
+   "keep": "df0af5d3-2807-4b9c-bece-d1307acf6619",
+   "gone": "d14a892d-3540-4aad-85b3-70bbcab3caca",
+   "name": "МЕТРО Инчун Филети Солени Во Сончогледово Масло 80г",
+   "members": [
+    "cec0edd1-24cf-4eac-9938-853b3cc94cea"
+   ]
+  },
+  {
+   "keep": "df0af5d3-2807-4b9c-bece-d1307acf6619",
+   "gone": "6de7f9d7-c660-443a-bf62-4bf399a9e65c",
+   "name": "МЕТРО Маре Адриатик Инчун Фил Со Сончогледово Масло 80гр",
+   "members": [
+    "21649e13-ccab-4210-b31b-6fb79c77d26c"
+   ]
+  },
+  {
+   "keep": "5eba45c4-0dd3-480d-adc9-9b9c45a21121",
+   "gone": "8851e6a8-2394-422c-91e2-8b2a57caad1d",
+   "name": "МЕТРО Скуша Рефус 1кг",
+   "members": [
+    "1d1ca55e-cf6e-4fb4-821a-2f570279aa07"
+   ]
+  },
+  {
+   "keep": "5eba45c4-0dd3-480d-adc9-9b9c45a21121",
+   "gone": "54291136-fa00-4187-a1ca-dfdd6967d734",
+   "name": "МЕТРО Риба Скуша",
+   "members": [
+    "a2498878-55f1-4361-93bf-045dd4364ea7"
+   ]
+  },
+  {
+   "keep": "0e8da4e1-4194-400d-a145-3f3a43ba9dec",
+   "gone": "62104c3b-7753-4b20-a1be-a6404567a57d",
+   "name": "МЕТРО Скуша",
+   "members": [
+    "ae451991-bdd8-4947-8b43-c0262ce9d385",
+    "3bb26f60-ac38-4ecf-a678-f2ef6baa25f3",
+    "52208363-5112-4597-92fe-f0e77f4fa71a"
+   ]
+  },
+  {
+   "keep": "af032b6e-d326-48f7-a479-87148ae04b7a",
+   "gone": "d9bb24ee-5ce3-4b87-b94f-be25c2ee3415",
+   "name": "МЕТРО Ракови Чистени Џамбо 16/20 500гр",
+   "members": [
+    "b377786f-9d98-48f7-ab5d-4459fca6d14c"
+   ]
+  },
+  {
+   "keep": "39e70a01-2009-415b-9b30-defa817235d2",
+   "gone": "d4061e2c-fa63-4efd-8880-c2a47851f075",
+   "name": "МЕТРО Ракчиња Цели Чистени 31/40 400гр",
+   "members": [
+    "fc6ba1b8-08cd-4fa5-80cc-232a7c34579e"
+   ]
+  },
+  {
+   "keep": "24e90f6b-ad80-4514-a2ce-d4380f13204f",
+   "gone": "1502ae6e-ed93-484d-b0c4-c42536d310e1",
+   "name": "МЕТРО Школки Чистени 400г",
+   "members": [
+    "be727095-7338-4557-a34f-067b4909214a",
+    "9eb79891-7880-4578-ad7b-2ecebc83a6a8",
+    "cced9d97-ed4b-4414-9a62-e38ba853d1f5"
+   ]
+  },
+  {
+   "keep": "b68fb0d7-cca3-42f4-b2b2-3a6b8f0e8046",
+   "gone": "363daaa2-0f73-4033-9ba6-683547064019",
+   "name": "МЕТРО Сецкани Лигњи 500г",
+   "members": [
+    "daa75fe8-d436-40aa-880f-1f1e78ca0270"
+   ]
+  },
+  {
+   "keep": "3fe0de0a-2935-47dd-b767-7858eb118c12",
+   "gone": "0b994b6a-7dd9-425f-8c16-4a139e155652",
+   "name": "МЕТРО Лигња Цела Чистена 500г",
+   "members": [
+    "d671dce0-0fe1-4c46-bdec-d697edd15721"
+   ]
+  },
+  {
+   "keep": "b1f2d249-3654-418c-a5bc-b8f85bfa7148",
+   "gone": "6bd70d68-baba-4601-b8a7-42bfc048f57f",
+   "name": "МЕТРО Ципура Свежа",
+   "members": [
+    "50ecf365-0381-46e9-a2aa-01f68e434a18"
+   ]
+  },
+  {
+   "keep": "88f5e9c1-55eb-45f9-acd9-ca68780e6290",
+   "gone": "4f0bab36-d344-47b3-afa0-857b31eca1af",
+   "name": "МЕТРО Крап Свеж кг",
+   "members": [
+    "be367961-15f5-4bf4-8a47-623df12cbb5f"
+   ]
+  },
+  {
+   "keep": "276f9cd1-2dee-481f-afa3-010e5ba4751c",
+   "gone": "ae967e41-5084-459b-aad2-6b5a28febc6d",
+   "name": "МЕТРО Риба Фишфингер Рефус",
+   "members": [
+    "c6bd1214-796c-415a-a813-8f49271513a1"
+   ]
+  }
+ ],
+ "images": []
+}
