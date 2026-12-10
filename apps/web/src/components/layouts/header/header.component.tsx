@@ -39,16 +39,16 @@ export const Header = () => {
         <nav aria-label={t('menu')} className="hidden items-center gap-1 md:flex">
           <ChainsMenu />
           <Link
-            href="/brands"
-            className="rounded-control px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            {t('brands')}
-          </Link>
-          <Link
             href="/companies"
             className="rounded-control px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             {t('companies')}
+          </Link>
+          <Link
+            href="/brands"
+            className="rounded-control px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            {t('brands')}
           </Link>
           <Link
             href="/products"
