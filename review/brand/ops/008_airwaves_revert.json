@@ -1,0 +1,289 @@
+{
+ "brand": {
+  "id": "cbd4e77b-5af5-45d4-a44c-08136ad0cef5",
+  "canonical_name": "Ервејвс",
+  "canonical_name_en": "Airwaves",
+  "website_url": "https://www.airwavesgum.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/cbd4e77b-5af5-45d4-a44c-08136ad0cef5-logo-7fa2e458e0.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Airwaves is Mars's (Wrigley) sugar-free chewing gum with a strong menthol and eucalyptus cooling.",
+  "notes": null,
+  "manufacturer_id": "0dab0e8f-7051-4402-8b41-bac43fd87221"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ервејвс е мастика без шеќер на Марс (Wrigley) со силно ладење од ментол и еукалиптус."
+  ],
+  [
+   "sq",
+   null,
+   "Airwaves është çamçakëz pa sheqer e Mars (Wrigley) me freskim të fortë mentoli dhe eukalipti."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "canonical_name": "ЕРВЕЈВС Дражеи Екстрим 14г",
+   "canonical_name_en": "AIRWAVES Extreme Dragees 14g"
+  },
+  {
+   "id": "8842ca99-89b6-4ef6-a109-dbbdfad4b85d",
+   "canonical_name": "ЕРВЕЈВС Гуми За Џвакање Екстрим Шише 46ком 64г",
+   "canonical_name_en": "AIRWAVES Extreme Bottle 46 pcs 64g"
+  },
+  {
+   "id": "62268091-c8fe-4739-ad84-fe61c13fa3bb",
+   "canonical_name": "ЕРВЕЈВС Гуми За Џвакање Црна Рибизла Дражеи 14гр",
+   "canonical_name_en": "AIRWAVES Black Currant Dragees 14g"
+  },
+  {
+   "id": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "canonical_name": "ЕРВЕЈВС Дражеи Црна Рибизла 64г",
+   "canonical_name_en": "AIRWAVES Dragees Blackcurrant 64g"
+  },
+  {
+   "id": "960d1066-30c1-4541-b674-64d3590b200f",
+   "canonical_name": "ЕРВЕЈВС Дражеи Блек Минт",
+   "canonical_name_en": "AIRWAVES Dragees Black Mint"
+  },
+  {
+   "id": "229e5b67-7445-4141-a612-02b3e808195e",
+   "canonical_name": "ЕРВЕЈВС Гуми За Џвакање Ментол И Еукалиптус Дражеи 14гр",
+   "canonical_name_en": "AIRWAVES Menthol And Eucalyptus Dragees 14g"
+  },
+  {
+   "id": "fcfd38cf-b9cd-47cc-9ed4-26a924224dae",
+   "canonical_name": "ЕРВЕЈВС Ер Дражеи",
+   "canonical_name_en": "AIRWAVES Air Dragees"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "gone": "d963e2e3-98c9-4dc4-83d2-8f937b44a2d9",
+   "name": "ЕРВЕЈВС Гуми За Џвакање Екстрим Дражеи 14г",
+   "members": [
+    "6e383074-71cc-4bf1-b852-b70dfe74055d",
+    "ae5fe5f4-6406-43b8-96ae-52b615b30576",
+    "6b2b2a1d-7de7-4454-8d37-d4b084b8c655",
+    "67afb0f1-b1ca-4460-8646-3f5602d0e61c"
+   ]
+  },
+  {
+   "keep": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "gone": "04821cc7-bdae-47f0-8812-cfd7c117947b",
+   "name": "ЕРВЕЈВС Еирвеис Екстрим 10ком Мастики",
+   "members": [
+    "2b0205a3-e828-4bf1-87a9-acb944b717ee"
+   ]
+  },
+  {
+   "keep": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "gone": "1cdb2d83-9f54-482d-bc4d-dc306d650bae",
+   "name": "ЕРВЕЈВС Екстрем Дражеи",
+   "members": [
+    "99c65b20-329e-46be-a578-e2d08eee1be9"
+   ]
+  },
+  {
+   "keep": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "gone": "e20bfcd1-8f36-4b2c-95e3-b0e88b617608",
+   "name": "ЕРВЕЈВС Екстрим",
+   "members": [
+    "6341cc31-efdd-4058-989b-39eba465d052"
+   ]
+  },
+  {
+   "keep": "721429a7-0f70-4589-a9d3-7ed4832c1900",
+   "gone": "e870d73d-96fd-47b7-9fe1-deb0e3329a45",
+   "name": "ЕРВЕЈВС Ервеивс Гуми За Џвакање Екстрим 10ком",
+   "members": [
+    "a0cff4bc-9379-4982-baa3-5cd38b69d3aa"
+   ]
+  },
+  {
+   "keep": "8842ca99-89b6-4ef6-a109-dbbdfad4b85d",
+   "gone": "6884626b-12c2-45d9-b6f1-66b251a9f938",
+   "name": "ЕРВЕЈВС Екстрим Шише 46ком",
+   "members": [
+    "451b7380-4a2b-4f50-8efe-820ee2b27945",
+    "bd487062-60d1-4ee2-a6c7-823f069e64a7",
+    "498163d4-7ca1-479a-8f57-7f814319a9ed",
+    "638d2c4c-5177-4f7a-bcae-b529ce37a2b9",
+    "7a20de32-ce87-4b0e-a0b4-1f58cdd8e412"
+   ]
+  },
+  {
+   "keep": "8842ca99-89b6-4ef6-a109-dbbdfad4b85d",
+   "gone": "7a029a69-e830-46a1-84f5-64a9d56d0f3a",
+   "name": "ЕРВЕЈВС Еирвеис Екстрим Дражеи 46",
+   "members": [
+    "01ab032e-dc34-44e3-bf01-6112e680411a"
+   ]
+  },
+  {
+   "keep": "8842ca99-89b6-4ef6-a109-dbbdfad4b85d",
+   "gone": "d372b9a1-5ab4-4c18-bc25-67cf961ddb98",
+   "name": "ЕРВЕЈВС Мастики Екстрим 46",
+   "members": [
+    "3bc2fa88-66aa-4a2d-b257-e30896611a34"
+   ]
+  },
+  {
+   "keep": "8842ca99-89b6-4ef6-a109-dbbdfad4b85d",
+   "gone": "dd90879f-12da-4275-8981-36391d31aab0",
+   "name": "ЕРВЕЈВС Bottle Extreme Novi",
+   "members": [
+    "579c4dde-db81-463f-9b1c-7a567d68484e",
+    "fa1a7c3a-3711-4c31-bab7-76fbfff0abf0"
+   ]
+  },
+  {
+   "keep": "62268091-c8fe-4739-ad84-fe61c13fa3bb",
+   "gone": "1e78a1b5-6eb7-47b4-acde-de0a7f7b1f44",
+   "name": "ЕРВЕЈВС Дражеи Касис",
+   "members": [
+    "ce9e4a97-0b86-4b15-a10d-2283fdfcf3ab",
+    "4f7a0128-181e-4f20-a031-ef9c6c0bdc81",
+    "abffc940-9474-4b1f-bc79-6f63cf555fbb",
+    "f2654707-ac9d-45ae-b2f8-f9e36c8cd7c1"
+   ]
+  },
+  {
+   "keep": "62268091-c8fe-4739-ad84-fe61c13fa3bb",
+   "gone": "bec549c5-1ef9-4dd0-8ff3-9b6930aa928f",
+   "name": "ЕРВЕЈВС Касис Дражеи",
+   "members": [
+    "7e630542-0663-4eb1-9935-de803df9045b",
+    "0af13538-7995-406f-91dc-1c28e377a5c0",
+    "fdb85ed6-891c-4319-ae60-466db73d6c63",
+    "c7fb9945-e2e8-4ac6-9f22-a69fb20cf538"
+   ]
+  },
+  {
+   "keep": "62268091-c8fe-4739-ad84-fe61c13fa3bb",
+   "gone": "46d9c3b3-c084-4b1b-8810-639e0695a8df",
+   "name": "ЕРВЕЈВС Гуми За Џвакање Кул Касис 14г",
+   "members": [
+    "50f110d7-59d0-4118-99be-364ca580e76e"
+   ]
+  },
+  {
+   "keep": "62268091-c8fe-4739-ad84-fe61c13fa3bb",
+   "gone": "bcd6a00f-866e-4278-b67e-4bc42449dc7d",
+   "name": "ЕРВЕЈВС Еирвеис Касик 10ком Мастики",
+   "members": [
+    "5314c0a7-6697-4419-93d5-b79ac33227f0"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "28e0d167-d642-452e-89f9-204217929c97",
+   "name": "ЕРВЕЈВС Црна Рибизла Шише 46 Парчиња",
+   "members": [
+    "fd008c66-d6fb-43bc-af29-2eb59b6a8c42",
+    "ddac526b-9db7-442d-850a-1111a154d126",
+    "8d6fcfa9-96d1-4800-b8d8-8dbc109bb061"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "fce00095-acfc-4241-9a51-e7432aff4fd0",
+   "name": "ЕРВЕЈВС Црна Рибизла Батл 46",
+   "members": [
+    "167e03a6-d14f-4cb8-8a47-fd0f8dd190df"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "c22a09e2-6bc4-4355-96da-4467b26945ea",
+   "name": "ЕРВЕЈВС Касис Батл 64",
+   "members": [
+    "e4fc8bce-2e19-49ca-a098-4162d5b9138c"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "8fad46c4-5772-4f5d-b254-a6a8bb3eab1e",
+   "name": "ЕРВЕЈВС Касис (Airwaves Bottle Blackcurrant)",
+   "members": [
+    "2febf986-842a-4af3-aad6-d56bd7c37c36"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "eb35c80c-7d2f-4117-a18e-0cbd6c06996d",
+   "name": "ЕРВЕЈВС Блеккурант Боца 46ком 64гр",
+   "members": [
+    "d29c8d6c-82be-40fe-8931-b2d17708b318"
+   ]
+  },
+  {
+   "keep": "960d1066-30c1-4541-b674-64d3590b200f",
+   "gone": "40a35ea9-5395-4303-836a-3a0797f3c7aa",
+   "name": "ЕРВЕЈВС Блекминт Дражеи",
+   "members": [
+    "449dfe5a-e253-4cd2-a414-976209d79ff7",
+    "b507d4d6-67e6-4686-a75e-e2a70692bc60"
+   ]
+  },
+  {
+   "keep": "960d1066-30c1-4541-b674-64d3590b200f",
+   "gone": "d3ea6513-be53-4747-baf9-ea6aad54ad28",
+   "name": "ЕРВЕЈВС Гуми За Џвакање Блек Минт 14г",
+   "members": [
+    "f21446e6-0df0-4722-ba88-39482213aeef"
+   ]
+  },
+  {
+   "keep": "960d1066-30c1-4541-b674-64d3590b200f",
+   "gone": "bff606a1-a9b4-47de-bf90-954b4c689239",
+   "name": "ЕРВЕЈВС Гуми За Џвакање Блек Минт Дражеи 14гр",
+   "members": [
+    "acc9d978-fb9b-4abe-b56c-1892c37de5b4",
+    "337ba02b-2ce1-4a95-8f25-6b0777dc0e73"
+   ]
+  },
+  {
+   "keep": "229e5b67-7445-4141-a612-02b3e808195e",
+   "gone": "981f4fce-eecf-4f51-ac17-85e8438ef1da",
+   "name": "ЕРВЕЈВС Ментол И Еукалиптус Дражеи",
+   "members": [
+    "bdec3037-c9fa-48b0-8a08-23dc54fbd7cb",
+    "744bac57-d01d-482e-9992-41bae6fd41b0",
+    "ba105c40-b785-4eb5-824c-f1a565c88387",
+    "afdfedf4-d395-4afe-8b2a-d56ee4c72173"
+   ]
+  },
+  {
+   "keep": "229e5b67-7445-4141-a612-02b3e808195e",
+   "gone": "34f8fd3f-266e-4207-b03c-4fcd6a169b4b",
+   "name": "ЕРВЕЈВС Гуми За Џвакање Ментол Еукалиптус",
+   "members": [
+    "dfb89839-b95d-4642-8d96-effc3aece77d"
+   ]
+  },
+  {
+   "keep": "fcfd38cf-b9cd-47cc-9ed4-26a924224dae",
+   "gone": "f3b80166-8d21-4f1b-951e-5acc41ad0e70",
+   "name": "ЕРВЕЈВС ROK AIR Drg. (Almarok)",
+   "members": [
+    "23f5aa4c-5c38-4d0c-85bb-1636e15c99d1"
+   ]
+  },
+  {
+   "keep": "fcfd38cf-b9cd-47cc-9ed4-26a924224dae",
+   "gone": "f4e24f94-767b-4552-976e-86784f10d51c",
+   "name": "ЕРВЕЈВС Гума За Џвакање 10ком",
+   "members": [
+    "9adaaa85-19dd-4dbc-9453-39b43a032765"
+   ]
+  }
+ ],
+ "images": []
+}

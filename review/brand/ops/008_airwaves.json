@@ -1,0 +1,17 @@
+{"brand": "Airwaves",
+ "merge": [
+  ["721429a7", ["d963e2e3", "04821cc7", "1cdb2d83", "e20bfcd1", "e870d73d"]],
+  ["8842ca99", ["6884626b", "7a029a69", "d372b9a1", "dd90879f"]],
+  ["62268091", ["1e78a1b5", "bec549c5", "46d9c3b3", "bcd6a00f"]],
+  ["7bb0b710", ["28e0d167", "fce00095", "c22a09e2", "8fad46c4", "eb35c80c"]],
+  ["960d1066", ["40a35ea9", "d3ea6513", "bff606a1"]],
+  ["229e5b67", ["981f4fce", "34f8fd3f"]],
+  ["fcfd38cf", ["f3b80166", "f4e24f94"]]],
+ "rename": [
+  ["721429a7", "ЕРВЕЈВС Екстрим Дражеи 14г", "AIRWAVES Extreme Pellets 14g"],
+  ["8842ca99", "ЕРВЕЈВС Екстрим Шише 46ком 64г", "AIRWAVES Extreme Bottle 46pcs 64g"],
+  ["62268091", "ЕРВЕЈВС Касис Дражеи 14г", "AIRWAVES Cassis Pellets 14g"],
+  ["7bb0b710", "ЕРВЕЈВС Касис Шише 46ком 64г", "AIRWAVES Cassis Bottle 46pcs 64g"],
+  ["960d1066", "ЕРВЕЈВС Блек Минт Дражеи 14г", "AIRWAVES Black Mint Pellets 14g"],
+  ["229e5b67", "ЕРВЕЈВС Ментол И Еукалиптус Дражеи 14г", "AIRWAVES Menthol And Eucalyptus Pellets 14g"],
+  ["fcfd38cf", "ЕРВЕЈВС Ер Дражеи 14г", "AIRWAVES Air Pellets 14g"]]}

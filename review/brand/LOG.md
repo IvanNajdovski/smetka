@@ -225,3 +225,20 @@ Products: 87 → 55 golds (79 → 54 released). Ops: `ops/007_cedevita.json`.
 
 Images (`ops/007b_cedevita_images.json`): 1 (lemon-blackberry water); 34 of
 55 now. Candy pouches 19.5 g and gift sets skipped (pack unclear).
+
+## 008 Airwaves (Mars / Wrigley), 16 chains
+
+Page: site and logo OK, no brand image; EN/MK/SQ text OK.
+
+Products: 36 → 11 golds (all released, 6 with an image). Ops:
+`ops/008_airwaves.json`, images `008b_airwaves_images.json` (menthol &
+eucalyptus).
+- Same packs as Orbit: dragées 14 g / 10 pellets ("10/1" at KAM and
+  Tinex, "30/1" at Montenegro is the carton), bottles 46 pellets / 64 g.
+  Merged per flavour (Extreme, Cassis = Црна Рибизла, Black Mint, Menthol
+  & Eucalyptus, Air) and pack.
+- Gold sizes set by SQL (no revert): 14 g on Black Mint and Air, which had
+  none.
+- Left: Zegin's bare "ROK AIRWAVES BOTTLE", Viola's "drazei +",
+  Montenegro's bare "ДРАЖЕИ", Viola's "bottle x46" (flavour unknown).
+  No image found for "Air" (variant unclear).
