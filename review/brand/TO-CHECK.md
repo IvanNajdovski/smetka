@@ -57,6 +57,13 @@ settled.
   move to a brand of their own? Kipper's "ДЕЛИКАТ/МЕД" and "СОФТ/СЕНСУАЛ"
   400 ml name two scents each, left alone.
 
+- **Bic**: single razors sized 24 pieces from the chains' "1/24" box note
+  (`3d05ea78` 3 Sensitive, `12f1ea87` Pure 3 Pink): size should be 1.
+  Super glue 3 g (`292a778b`, Kipper) is probably not Bic. Pencils
+  (`fd6350b4`, `afad0626`) are office goods filed under body care and eye
+  make-up: out of scope? Montenegro's "Ј3 СЛИМ МАТ КОЛОР" lighter
+  (`56092d80`) is unbranded but is Bic's J3.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
