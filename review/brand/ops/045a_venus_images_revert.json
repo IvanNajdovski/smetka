@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "6b91fb4f-cff8-45af-8db0-59320e0a7831",
+  "canonical_name": "Венус",
+  "canonical_name_en": "Venus",
+  "website_url": "https://venus.gillette.com",
+  "logo_url": "https://img.smetka.mk/brands/6b91fb4f-cff8-45af-8db0-59320e0a7831-logo-da684501a9.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Venus is Gillette's razor line for women, from Procter & Gamble. It makes reusable razors with refill blades and disposable razors.",
+  "notes": "REVIEW: not Gillette Venus, left: Ramstore \"ВЕНУС СЕТ ЗА ТОРТА\", \"ВЕНУС ВЛОШКИ ЦИКЛУСНИ\" (pads).",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Венус е линијата брилачи за жени на Жилет, од Procter & Gamble. Произведува брилачи со резервни ножиња и брилачи за еднократна употреба."
+  ],
+  [
+   "sq",
+   null,
+   "Venus është linja e makinave të rruajtjes për gra e Gillette, nga Procter & Gamble. Prodhon makina të ripërdorshme me brisqe zëvendësuese dhe makina njëpërdorimshe."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0a74b0b4-e6e7-4510-9ea8-c5c9e2944a29",
+   "url": "https://s13emagst.akamaized.net/products/60068/60067484/images/res_76566159e00a9ab2c34b6066e273260d.png"
+  },
+  {
+   "gold": "1e45f3a1-9129-448f-953a-9040dfa6301a",
+   "url": "https://us-i.makeupstore.com/7/7n/7nwfwor3z1yb.jpg"
+  },
+  {
+   "gold": "2b761a01-91d2-4cc1-9fb6-2e75e91e825b",
+   "url": "https://sidalih.com/cdn/shop/files/156_77aa54b5-ac27-48a3-ad81-1dcea235528d.jpg?v=1729536021"
+  },
+  {
+   "gold": "9fa0a690-19e5-42fd-bee5-7211736ede1b",
+   "url": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/56836/ad4263bc-7110-4059-b108-3cbc8a06a7f8_size3840_cropCenter.jpg"
+  },
+  {
+   "gold": "ab2c96fb-1e15-48d8-b1ad-9aa4709e40c1",
+   "url": "https://i5.walmartimages.com/asr/a29acd47-9f8b-4901-af1f-2895be2412a6.da2ec468f17432e6729c576868cf735c.jpeg"
+  },
+  {
+   "gold": "b55dad43-3d1a-4635-b72e-a1bad6c28beb",
+   "url": "https://pharmily.co.ke/storage/files/2025/10/11/284-E1L_10_37_16_gillette-venus-breeze-comfortglide-cartridge-blades-4s.jpeg"
+  },
+  {
+   "gold": "ba53ca66-0629-42cf-bcae-0c54d3297728",
+   "url": "https://mazenonline.com/cdn/shop/files/61qiGb-QTtL._AC_SL1500.jpg?v=1699698243"
+  }
+ ]
+}

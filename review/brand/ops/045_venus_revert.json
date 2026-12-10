@@ -1,0 +1,340 @@
+{
+ "brand": {
+  "id": "6b91fb4f-cff8-45af-8db0-59320e0a7831",
+  "canonical_name": "Венус",
+  "canonical_name_en": "Venus",
+  "website_url": "https://venus.gillette.com",
+  "logo_url": "https://img.smetka.mk/brands/6b91fb4f-cff8-45af-8db0-59320e0a7831-logo-da684501a9.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Venus is Gillette's razor line for women, from Procter & Gamble. It makes reusable razors with refill blades and disposable razors.",
+  "notes": "REVIEW: not Gillette Venus, left: Ramstore \"ВЕНУС СЕТ ЗА ТОРТА\", \"ВЕНУС ВЛОШКИ ЦИКЛУСНИ\" (pads).",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Венус е линијата брилачи за жени на Жилет, од Procter & Gamble. Произведува брилачи со резервни ножиња и брилачи за еднократна употреба."
+  ],
+  [
+   "sq",
+   null,
+   "Venus është linja e makinave të rruajtjes për gra e Gillette, nga Procter & Gamble. Prodhon makina të ripërdorshme me brisqe zëvendësuese dhe makina njëpërdorimshe."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "82755409-b93f-416a-8394-31acfdef760b",
+   "from": "de5518bb-2aa0-4606-bc35-15242cb89130",
+   "to": "4f53d356-0cf8-4c3f-a0de-e225f8ca839d"
+  },
+  {
+   "silver": "f77c1ec1-a9c0-4c91-bada-ceeb292f3434",
+   "from": "4f53d356-0cf8-4c3f-a0de-e225f8ca839d",
+   "to": "de5518bb-2aa0-4606-bc35-15242cb89130"
+  },
+  {
+   "silver": "5fe533e8-e694-4dce-88f3-415ed4ed4d94",
+   "from": "5643f1cd-d741-4f07-93ad-a3ab06806d51",
+   "to": "27bb174a-2ff4-43d2-befa-47596034701a"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "3b145f1f-4139-4693-b85e-3800becd7082",
+   "gone": "2090ae95-ed79-48d8-bd96-5b85de0d3126",
+   "name": "ВЕНУС 2 Женски Брич 6 Парчиња",
+   "members": [
+    "cd3861cf-4c54-480a-a068-699507d09d8d"
+   ]
+  },
+  {
+   "keep": "de5518bb-2aa0-4606-bc35-15242cb89130",
+   "gone": "3d3cf39b-82b1-4f6d-933d-92bf4eb5ccf1",
+   "name": "ВЕНУС 3 Плус Колор 4ком",
+   "members": [
+    "00d3ccf8-a7ff-44a2-a10b-16f2be2f6206"
+   ]
+  },
+  {
+   "keep": "de5518bb-2aa0-4606-bc35-15242cb89130",
+   "gone": "d20b45b9-20f1-4677-a8a8-67c11ac28990",
+   "name": "ВЕНУС Жилет 3 Plus Бричеви 4бр",
+   "members": [
+    "f7906d4a-aae7-4974-9bfe-98775dbfb89b"
+   ]
+  },
+  {
+   "keep": "de5518bb-2aa0-4606-bc35-15242cb89130",
+   "gone": "66f7364e-dd2e-4d05-be0d-e513cc5b0b49",
+   "name": "ВЕНУС Жилете Симпли 3 Плус 4ком Колор",
+   "members": [
+    "8b7dea4d-9a29-43ad-a05c-9f4deae57fab"
+   ]
+  },
+  {
+   "keep": "4f53d356-0cf8-4c3f-a0de-e225f8ca839d",
+   "gone": "fb07f6bb-4b22-4b44-9db8-e7b2ff828954",
+   "name": "ВЕНУС 3 4 Парчиња 4ком",
+   "members": [
+    "4fc096ee-1a83-4c6c-8aaf-a147f64ccdc3"
+   ]
+  },
+  {
+   "keep": "37f111d5-d2bb-4d25-9ea6-86932c357f76",
+   "gone": "7bffa30b-d153-49e5-b4c9-607c05b6531d",
+   "name": "ВЕНУС Gil. 3 Plus Dragonfruit 4pcs",
+   "members": [
+    "e312ec1c-9e72-4400-9580-04587b5d90c2"
+   ]
+  },
+  {
+   "keep": "37f111d5-d2bb-4d25-9ea6-86932c357f76",
+   "gone": "8643d159-0388-4bc3-820b-8bb20657f8d5",
+   "name": "ВЕНУС 3 Драгонфрут 4",
+   "members": [
+    "0159a24b-112d-4881-ac5e-989ea4be138e"
+   ]
+  },
+  {
+   "keep": "548baeba-15ad-45d5-9e49-8a4be6e0a99e",
+   "gone": "b050ab9d-2879-4587-aa68-a12d995a7571",
+   "name": "ВЕНУС Брич 3 Плус",
+   "members": [
+    "3aabd037-f089-40f3-bdb9-da0c1071a5dd",
+    "bdac05f7-0bec-406e-9cfd-00560ee7b7b2"
+   ]
+  },
+  {
+   "keep": "6e8b3dd0-99c0-40a1-bcff-7c143f389a45",
+   "gone": "c86af7b5-6b98-4273-b78e-d8deb12a1613",
+   "name": "ВЕНУС Жилете Дисп Хрдц Симпли 3+ П&Г",
+   "members": [
+    "538c0adc-3754-4bf1-8a63-a91eaf4f3fba"
+   ]
+  },
+  {
+   "keep": "2b761a01-91d2-4cc1-9fb6-2e75e91e825b",
+   "gone": "92d9814d-e2b6-4f03-8dca-1dd8b9c20079",
+   "name": "ВЕНУС Жилете Дисп Хрдц Симпли 2",
+   "members": [
+    "d3363282-4082-4996-9fb2-1b5275e1ac26"
+   ]
+  },
+  {
+   "keep": "2b761a01-91d2-4cc1-9fb6-2e75e91e825b",
+   "gone": "1a8e2355-20ba-4a22-b684-afa4722e25ee",
+   "name": "ВЕНУС 2 Жилети",
+   "members": [
+    "dcd53f06-c357-4985-8bda-85ae584cda8e"
+   ]
+  },
+  {
+   "keep": "2b761a01-91d2-4cc1-9fb6-2e75e91e825b",
+   "gone": "fd7ea8ea-fe5a-4179-87d2-6504b61b33dd",
+   "name": "ВЕНУС Simply 2 Бричеви",
+   "members": [
+    "b6fa6fd8-0794-4a2b-b1f0-23c16ccc2275"
+   ]
+  },
+  {
+   "keep": "88754ce4-7551-4fbf-9c79-fda4939d9152",
+   "gone": "2966779d-62b2-4a64-bd7b-cf3a3952665a",
+   "name": "ВЕНУС 3 4+2",
+   "members": [
+    "e8d92db0-19a0-4204-9901-ae09e8b7646a",
+    "cd74210c-b6ad-4c33-a08b-4d5547a46a88"
+   ]
+  },
+  {
+   "keep": "c97a685a-757b-4ef4-9064-900a8baab3fd",
+   "gone": "139400de-2410-4018-b856-0e369a5121de",
+   "name": "ВЕНУС GIL.9316 Simply 2 4+2'S (ST)",
+   "members": [
+    "456b631c-4a0c-447a-a24d-fdea92efce6f"
+   ]
+  },
+  {
+   "keep": "a0cb4e46-3095-4321-b098-74666e4f324f",
+   "gone": "65f54b9c-5475-44fb-a7d5-33bc8259666e",
+   "name": "ВЕНУС Симпли 3 Бејзик Бричеви 24x1 ком",
+   "members": [
+    "1728e4c3-a5e0-43d9-a816-1b63a3a44cde"
+   ]
+  },
+  {
+   "keep": "a0cb4e46-3095-4321-b098-74666e4f324f",
+   "gone": "53ad9ff6-adab-46c0-9148-88c568f72b86",
+   "name": "ВЕНУС Simply Basic 24",
+   "members": [
+    "3d446a7e-52c1-4819-bb32-eecbe50635d8"
+   ]
+  },
+  {
+   "keep": "373b4eb3-7877-4dd3-91f2-9f53c9ef9e69",
+   "gone": "b3328832-98d1-4e7b-8771-e2070d88530e",
+   "name": "ВЕНУС Жилете Симпли 3 Бејзик 4 ком 4ком",
+   "members": [
+    "87d3786d-6eee-4d9f-b4c6-a9c05c939afd"
+   ]
+  },
+  {
+   "keep": "373b4eb3-7877-4dd3-91f2-9f53c9ef9e69",
+   "gone": "e39784d0-ad68-4062-9014-a4e2c749c6dd",
+   "name": "ВЕНУС 3 Бејзик 4",
+   "members": [
+    "b3a9b93e-59aa-49b6-ba89-3504249c79ad"
+   ]
+  },
+  {
+   "keep": "1e45f3a1-9129-448f-953a-9040dfa6301a",
+   "gone": "80743fe8-86fc-4979-a331-b1f801187dc5",
+   "name": "ВЕНУС Мајами",
+   "members": [
+    "0ac41bef-739d-49bc-90d1-2ff194bf7dae",
+    "f04f4005-fcef-453b-8bfe-f66e87dd4758"
+   ]
+  },
+  {
+   "keep": "9aa64654-9fe0-4afb-8072-0f6f7750bc84",
+   "gone": "3e878b95-d29d-4396-8e37-4f2e29682c71",
+   "name": "ВЕНУС Брич Мајами 3+1",
+   "members": [
+    "43510a41-d883-4a3b-bc66-cf54c564aa33"
+   ]
+  },
+  {
+   "keep": "9aa64654-9fe0-4afb-8072-0f6f7750bc84",
+   "gone": "33eea71e-c4a7-46a3-bae6-35dc57fb6d54",
+   "name": "ВЕНУС Мајами Брич",
+   "members": [
+    "7857e327-e381-4a88-a563-211c983447db"
+   ]
+  },
+  {
+   "keep": "9aa64654-9fe0-4afb-8072-0f6f7750bc84",
+   "gone": "944d4d76-8946-4176-8202-a20f354209c7",
+   "name": "ВЕНУС Brijac Mami Vibes 3+1 kom",
+   "members": [
+    "e8046194-e080-41f4-bbe6-fb4a4efa9cfc"
+   ]
+  },
+  {
+   "keep": "ba53ca66-0629-42cf-bcae-0c54d3297728",
+   "gone": "b94bf240-23a8-45c0-9ce9-04f18f9aa34d",
+   "name": "ВЕНУС Брич Жилете Бриз 2ком П&Г",
+   "members": [
+    "dfb3508c-bf95-4971-bdf9-9f289a03f437"
+   ]
+  },
+  {
+   "keep": "b55dad43-3d1a-4635-b72e-a1bad6c28beb",
+   "gone": "01f8043e-641b-4b42-90f4-16399b03c049",
+   "name": "ВЕНУС Бриз Резервни Патрони 1/4",
+   "members": [
+    "80dd32c6-a5da-4af5-91ac-ad98a6466f0d",
+    "8565d744-85d3-42a4-b226-ca67991b0911"
+   ]
+  },
+  {
+   "keep": "9fa0a690-19e5-42fd-bee5-7211736ede1b",
+   "gone": "97768287-bef0-4ac2-8559-12db54b6e85c",
+   "name": "ВЕНУС Ривиера 2 Парчиња",
+   "members": [
+    "058690dd-33b7-405b-95ef-79bbab3ee974"
+   ]
+  },
+  {
+   "keep": "9fa0a690-19e5-42fd-bee5-7211736ede1b",
+   "gone": "eb6c2f31-51e6-4aea-9aea-c860339ee07b",
+   "name": "ВЕНУС Ривиера",
+   "members": [
+    "3f774154-d06f-44e6-97a9-d56a73c4297b"
+   ]
+  },
+  {
+   "keep": "ce58bc87-edc0-4c30-b57c-b14e1a560f6a",
+   "gone": "9e1f3785-c043-4502-908f-ce6532826803",
+   "name": "ВЕНУС Амбрејс Снеп",
+   "members": [
+    "28581fdc-6be7-4153-a824-60ac45696908"
+   ]
+  },
+  {
+   "keep": "253f19c8-d535-4c22-9414-c1e15cb639e6",
+   "gone": "dbddb643-b677-4278-b625-8adfba773b49",
+   "name": "ВЕНУС Флексибол Свирл Брич",
+   "members": [
+    "5a666dcc-0a9f-4234-b5c8-d4089b99613c"
+   ]
+  },
+  {
+   "keep": "ff9be709-725f-4253-ad38-569760dcac8b",
+   "gone": "8591bacf-3fed-4c95-88c8-5cd845c20f2e",
+   "name": "ВЕНУС Флексибал Свирл Патрони За Бричење 2ком",
+   "members": [
+    "88797229-baeb-464b-b6f1-5c8c6dbe09bd"
+   ]
+  },
+  {
+   "keep": "b324f3a5-2efd-4629-b451-d5968fcd90b9",
+   "gone": "1706d441-6b8d-416a-9abd-f936ac518d76",
+   "name": "ВЕНУС Шугарбери Брич",
+   "members": [
+    "7dceee49-22df-4d02-9770-0eba306788dd"
+   ]
+  },
+  {
+   "keep": "b324f3a5-2efd-4629-b451-d5968fcd90b9",
+   "gone": "f0436a5d-220a-46cc-a235-d5c1e0576d24",
+   "name": "ВЕНУС Шугарбери Рачка",
+   "members": [
+    "01e7478d-cdd6-42a1-a0e3-5bf58bfa5dc2"
+   ]
+  },
+  {
+   "keep": "5643f1cd-d741-4f07-93ad-a3ab06806d51",
+   "gone": "05905749-3c7a-4f02-8c18-ed2ef8482252",
+   "name": "ВЕНУС Тропикал Брич 3 Пакување",
+   "members": [
+    "983850a8-a085-41b5-b5c8-8c7a3667cef4"
+   ]
+  },
+  {
+   "keep": "3faf7a78-8f3e-42aa-bcf8-a0ee649723f7",
+   "gone": "f2527658-d5f5-4481-ab7b-1d5e1cde984e",
+   "name": "ВЕНУС Сет Со Држач",
+   "members": [
+    "85875841-41ab-49ee-a3ab-28b98fbf7715"
+   ]
+  },
+  {
+   "keep": "ff03c3a4-ec3b-4404-9d36-44ce82025ba0",
+   "gone": "e034a68d-be82-4642-9808-5bbed7ceee18",
+   "name": "ВЕНУС Сет Шугарбер. Х+3 +Држач+Несесер",
+   "members": [
+    "feb732c6-43c7-45a0-8e18-7b82ffc3f5c7"
+   ]
+  },
+  {
+   "keep": "2a1c1f02-098a-4af5-8977-7078950f2b66",
+   "gone": "b458e40e-4a6a-4a64-8b1d-1957c8d21982",
+   "name": "ВЕНУС Сет За Бричење",
+   "members": [
+    "cb64003f-7196-4df1-b415-353ffc38c4cc"
+   ]
+  },
+  {
+   "keep": "b1b4d797-5de8-4080-b3ca-49d597605988",
+   "gone": "8d43161b-437f-40d8-bce9-df081f4e5374",
+   "name": "ВЕНУС Влошки Циклусни Нормал БР.1 10-1",
+   "members": [
+    "b23c00c9-76c6-49b8-b2f2-f382e76911c5"
+   ]
+  }
+ ],
+ "images": []
+}

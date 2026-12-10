@@ -1113,3 +1113,23 @@ Names: Latin Spar names, "ПП"/"гр" leftovers, missing "Пилешки" added
 
 Images: none added; the search finds other-market Natur trays and bags
 with no readable size.
+
+## 045 Venus (Gillette, P&G), 12 chains
+
+Page: logo and text OK; no brand image.
+
+Products: 109 → 82 (`ops/045_venus.json`). Chains mixed the two Simply
+Venus 3 four-packs: plain "Simply 3" (dm "3 КОЛОР", Kam "С ВЕНУС 3",
+Ramstore "ВЕНУС 3 4ПАРЧИЊА") and "3 Плус Колор" (Ramstore "3+ колор");
+Ramstore's two rows swapped. dm's "447 ПИНК" went from Spar's Tropical 3
+to Vero's pink 447. Merged the Simply 2/3/3 Basic single and multipack
+twins across chains (ХРДЦ/ДИСП = disposable), Miami 3+1 (Spar's "MAMI
+VIBES"), Breeze, Riviera, Swirl, Sugarberry, Dragonfruit and the
+Comfortglide/Sugarberry sets.
+Left: the "Venus" pads at Dim/Zur (not Gillette; noted earlier), dm's
+OCR-only "БРИЧ ЌЕСА" rows, Smooth 5 vs Smooth + 5, Spar's "VENUS 3 HRDC".
+Names: "Симпли … Брич Еднократен N ком", line names first, Latin
+Viola/Zegin/Spar names rewritten.
+
+Images: 7 of 11 imageless golds at 3+ chains (Miami/Oceana 3+1, Simply 3
+Plus single and Sugarberry razor had no matching pack).
