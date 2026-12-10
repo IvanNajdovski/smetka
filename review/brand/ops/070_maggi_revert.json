@@ -1,0 +1,187 @@
+{
+ "brand": {
+  "id": "008c5da7-7ed7-49f8-9612-052e69e31a58",
+  "canonical_name": "Маги",
+  "canonical_name_en": "Maggi",
+  "website_url": "https://www.maggi.bg/",
+  "logo_url": "https://img.smetka.mk/brands/008c5da7-7ed7-49f8-9612-052e69e31a58-logo-661cdaf0c3.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/008c5da7-7ed7-49f8-9612-052e69e31a58-image-717f941543.webp",
+  "logo_source_url": null,
+  "description": "Maggi is Nestlé's Swiss cooking brand. It makes soups, stock cubes, instant noodles and seasoning mixes.",
+  "notes": "REVIEW: \"ВЛАЖНИ МАРАМЧИЊА ЗА НАОЧАРИ МАГИНИ 30\" are glasses wipes, not Maggi; left in place.",
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Маги е швајцарскиот бренд на Нестле за готвење. Произведува супи, коцки за супа, инстант тестенини и мешавини зачини."
+  ],
+  [
+   "sq",
+   null,
+   "Maggi është marka zvicerane e Nestlé për gatim. Prodhon supa, kubikë supe, fide të menjëhershme dhe përzierje erëzash."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "409b84fe-ad07-4d47-9a02-6b75e9eccd03",
+   "from": "542f97ee-1993-4729-832f-ca55ed7cae9c",
+   "to": "22c7bb39-fa7b-4974-aa4f-848a87ce95c6"
+  },
+  {
+   "silver": "f1b1332b-051d-4904-b7d6-57dea09b0867",
+   "from": "15ebf209-c289-4d3d-b6f5-87d32de8f6dc",
+   "to": "0940a4c3-7ee3-4338-a4bc-739344e505cd"
+  },
+  {
+   "silver": "f6e48c45-734e-4aaa-847e-1aceb12878b7",
+   "from": "a5eb8e3a-8a9b-4ebb-8377-21a037a88582",
+   "to": "965fd046-933d-4584-8163-1ef6bec31110"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "c887eb2b-5a3c-410c-955c-21f228f43d3a",
+   "gone": "9b9d992b-20ce-4087-9f90-3aba52150cd8",
+   "name": "МАГИ Фикс Сос За Макарони 4 Сирења",
+   "members": [
+    "a311b664-6ffa-4b7c-831b-2150dfc1343c"
+   ]
+  },
+  {
+   "keep": "6e18aa10-8230-4d4e-9651-55c926493042",
+   "gone": "b9b714f0-9109-4539-b160-f95ce260efe1",
+   "name": "МАГИ Смеса За Крцкаво Пилешко Со Пиперка",
+   "members": [
+    "3273aae9-2e04-4740-8b7d-bfb1e98c3ebb"
+   ]
+  },
+  {
+   "keep": "77756626-759a-4afe-b9b5-859aeebfd16c",
+   "gone": "0b3ef8a7-9f28-44fb-be09-11a0aaca6831",
+   "name": "МАГИ Вурзе Сос 125г",
+   "members": [
+    "5729ae83-1192-4f64-8024-351c2bdb0a49",
+    "0e33c035-52db-4e79-a36f-b77efd92459f"
+   ]
+  },
+  {
+   "keep": "0f62642b-19a6-4985-95f6-a46c8f2bb389",
+   "gone": "6773c971-5a48-4df3-8f65-7794b93b29f9",
+   "name": "МАГИ Говедска Коцка За Супа 12ком",
+   "members": [
+    "375ab46e-3f83-4b94-96cc-360f695e51ed",
+    "856a90bc-550a-473a-9673-754b1733ccb1"
+   ]
+  },
+  {
+   "keep": "bb0e9d82-4ca6-4104-94ed-075594c0e6ed",
+   "gone": "f8ae5c7d-c307-42a1-a010-18d0c5dbe8e6",
+   "name": "МАГИ Коцка Говедска Супа 6ком",
+   "members": [
+    "64f768c6-481e-47f2-93ce-05dd54b4ee48"
+   ]
+  },
+  {
+   "keep": "8c32f103-687f-4977-b9b6-dea8b5c7d819",
+   "gone": "572c1bf7-b988-4577-b0cc-b0b679e45ce6",
+   "name": "МАГИ Коцка Пилешка Супа 6ком",
+   "members": [
+    "ebcac739-f591-4fd4-bdeb-5ea98e67841f"
+   ]
+  },
+  {
+   "keep": "84199a59-ca65-44e3-ab4a-24f4a0baa166",
+   "gone": "dc51aa8d-33ea-4095-801b-cc7638d47bfe",
+   "name": "МАГИ Супа Коцка Зеленчук 120г",
+   "members": [
+    "7a268e63-4068-4bdb-a8ab-cb4b85301761"
+   ]
+  },
+  {
+   "keep": "f44c7017-b0fc-40b1-8a44-4c67b1d50229",
+   "gone": "a00716bd-6c29-4a2e-bd60-e60a33f19b1f",
+   "name": "МАГИ Пилешки Бујон 120г",
+   "members": [
+    "cb46bd3b-e21c-4ec2-86f7-fc8b7b58d4ef"
+   ]
+  },
+  {
+   "keep": "ee9b5cb0-b73d-4178-9330-57decacd0ddd",
+   "gone": "af8e2e22-e2f7-4966-ad30-565b753f50d3",
+   "name": "МАГИ Супа Коцка Пилешки Бујон 200гр",
+   "members": [
+    "848289ac-253f-461a-9215-74173971d14d"
+   ]
+  },
+  {
+   "keep": "965fd046-933d-4584-8163-1ef6bec31110",
+   "gone": "bbacb052-e56f-44aa-994e-c1a5b7ed6892",
+   "name": "МАГИ Супа Алпска 47гр",
+   "members": [
+    "653a2aa8-43c6-4ba7-8794-d1cd0d68e81b"
+   ]
+  },
+  {
+   "keep": "2d4029ff-e003-47d8-961f-8992770a271e",
+   "gone": "0f675491-29e3-4037-9e7c-f4718a9771c8",
+   "name": "МАГИ Пилешко Со Печурки Супа 42г",
+   "members": [
+    "3487b615-9f09-4f06-ad28-2a28f12cf2b4"
+   ]
+  },
+  {
+   "keep": "b5c12e7a-9743-47d3-90ca-9c55d6deeda4",
+   "gone": "c6a0a0f2-d35f-4cba-a432-7a0f180fae06",
+   "name": "МАГИ Нудли Говедско 59гр",
+   "members": [
+    "e7b521ca-7834-442b-9e70-69090b420803"
+   ]
+  },
+  {
+   "keep": "00cc2678-ebf2-4441-8429-449f7c60468d",
+   "gone": "fe2cb579-0d7e-427a-9714-42c0f385c12f",
+   "name": "МАГИ Нудли Зеленчук 59гр",
+   "members": [
+    "35f7fe2d-5be1-4088-b64d-bde50b2e3836"
+   ]
+  },
+  {
+   "keep": "2ef523cd-1bc6-424d-8713-e30fcc32ac9f",
+   "gone": "bdf75b26-60f9-44ae-805b-25df9dc4751a",
+   "name": "МАГИ Нудли Пилешко 59г",
+   "members": [
+    "3c951ba1-ff9b-4f2f-961c-7a07fd2ae500"
+   ]
+  },
+  {
+   "keep": "2ef523cd-1bc6-424d-8713-e30fcc32ac9f",
+   "gone": "caf26b09-0cd0-4c38-862a-4fff380549d7",
+   "name": "МАГИ Пилешки Нудли 59.2г",
+   "members": [
+    "cc48f68c-5ed9-4fcc-a264-ca8e3f3337d0"
+   ]
+  },
+  {
+   "keep": "1a4ad75f-c79e-418d-ad19-0dfc25f9d32b",
+   "gone": "8478143a-f6ad-472e-a461-1566e8479a39",
+   "name": "МАГИ Нудли Во Чаша Кари 63г",
+   "members": [
+    "8f2fbe34-1e06-46dc-aece-6b2b02c34bac",
+    "8ddabcc5-dae1-481d-b9b7-b6b764fb4497"
+   ]
+  },
+  {
+   "keep": "5e5ef4d1-b6fa-4c69-bd42-c6e8151a1a2c",
+   "gone": "82a1c16e-ce84-4b6e-9ad1-2719a6e1a3ba",
+   "name": "МАГИ Нудли Пилешко 75г",
+   "members": [
+    "40a5dfc7-3133-4381-b2c5-93dd16ebbdcd"
+   ]
+  }
+ ],
+ "images": []
+}

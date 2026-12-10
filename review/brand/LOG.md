@@ -1691,3 +1691,26 @@ Salakis named on the white cheeses.
 
 Images: 1 of 8 imageless golds at 3+ chains (butter 10 g). The Salakis and
 kashkaval packs found are other markets' (Serbia, the Gulf).
+
+## 070 Maggi, 11 chains
+
+maggi.bg (Nestlé). Products: 97 → 80 (`ops/070_maggi.json`).
+Aliases deleted: "МАГИНИ", "Магини" (glasses wipes, not Maggi).
+Merged: Spar's listings into their products (stock cubes "6/1" = 60 g,
+chicken stock 120/200 g, vegetable cubes 120 g, Würze 125 g, noodles 59 g,
+chicken sesame cup 75 g, crispy chicken paprika), Dim's and Zur's beef
+cubes "12/1" into 120 g, Ramstore's chicken noodles 59.2 g and curry cup,
+Vero's sizeless 4 cheeses fix, Spar's "PILEŠKO SO PEČURKI 42GR" into the
+Fix chicken with mushrooms, alpine soup 47 g (Ramstore, Zito, Spar's
+"ALPSKA" moved out of the semolina dumpling soup).
+Moved: Ramstore's teriyaki and sweet chili cups out of Vero's short-date
+listings into the regular products.
+Left: alpine soup 46 vs 47 g, Milanese 45/50/55 g, Bolognese 50/60 g,
+broccoli and mushroom cream soups 52 vs 56/57 g, Tinex's clear soups
+40 g, Stokomak's two Swiss 3x49 g listings, short-date ("КРАТОК РОК")
+listings.
+Names: all 80 as "МАГИ <product> <size>" / "MAGGI <product> <size>"
+(Fix, Magic Asia, stock cubes).
+
+Images: 10 of 19 imageless golds at 3+ chains; skipped German-only Fix
+packs, Asian stock cube boxes and the seasoning bags.

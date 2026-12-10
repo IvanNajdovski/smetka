@@ -1,0 +1,72 @@
+{
+ "brand": {
+  "id": "008c5da7-7ed7-49f8-9612-052e69e31a58",
+  "canonical_name": "Маги",
+  "canonical_name_en": "Maggi",
+  "website_url": "https://www.maggi.bg/",
+  "logo_url": "https://img.smetka.mk/brands/008c5da7-7ed7-49f8-9612-052e69e31a58-logo-661cdaf0c3.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/008c5da7-7ed7-49f8-9612-052e69e31a58-image-717f941543.webp",
+  "logo_source_url": null,
+  "description": "Maggi is Nestlé's Swiss cooking brand. It makes soups, stock cubes, instant noodles and seasoning mixes.",
+  "notes": "REVIEW: \"ВЛАЖНИ МАРАМЧИЊА ЗА НАОЧАРИ МАГИНИ 30\" are glasses wipes, not Maggi; left in place.",
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Маги е швајцарскиот бренд на Нестле за готвење. Произведува супи, коцки за супа, инстант тестенини и мешавини зачини."
+  ],
+  [
+   "sq",
+   null,
+   "Maggi është marka zvicerane e Nestlé për gatim. Prodhon supa, kubikë supe, fide të menjëhershme dhe përzierje erëzash."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "a65f3dcf-6e64-4167-98cc-96bfcdf92cbc",
+   "url": "https://img.bazzar.cloud/XRvpGiQ/s:1000:1000/czM6Ly9kYXRhc3Rv/cmUuYmF6emFyLmhy/L3RlMmJ4Y21zcTls/b3lxeHZqNHNpY3Jh/ajg4YmE"
+  },
+  {
+   "gold": "1a4ad75f-c79e-418d-ad19-0dfc25f9d32b",
+   "url": "https://azgkybhrcq.cloudimg.io/v7/https://cdn.transgourmet.de/dam/sftp-prod/d/de9/de9ea28dbe3c06f7bc06419d23cb0485c4420bc7/253a98a5f5114825bf84fd9ecef77cdd.jpg"
+  },
+  {
+   "gold": "1e79b688-048e-4943-ba27-502134bca3b1",
+   "url": "https://tomsgrocery.com/cdn/shop/files/797d0bf5-e476-4490-9892-0b23fd07d1fc.jpg?v=1768303136&width=1500"
+  },
+  {
+   "gold": "2ef523cd-1bc6-424d-8713-e30fcc32ac9f",
+   "url": "https://www.stama.co/wp-content/uploads/MAGGINOODLESCHICKEN59.2g.jpg"
+  },
+  {
+   "gold": "00cc2678-ebf2-4441-8429-449f7c60468d",
+   "url": "https://www.ministopkiosk.gr/image/cache/catalog/prosucts%2011/VEGGETABLE%20MIX-450x450h.png"
+  },
+  {
+   "gold": "b5c12e7a-9743-47d3-90ca-9c55d6deeda4",
+   "url": "https://mita.si/wp-content/uploads/2025/03/5201219488794.webp"
+  },
+  {
+   "gold": "5e5ef4d1-b6fa-4c69-bd42-c6e8151a1a2c",
+   "url": "https://www.hyha.cz/i/?i=7613037683417.jpg&w=450&h=450"
+  },
+  {
+   "gold": "743d74c0-506b-4765-944d-d0a6824ee286",
+   "url": "https://totalblue.ro/wp-content/uploads/2024/02/maggi-noodles-chillii-totallbue01.jpg"
+  },
+  {
+   "gold": "b6e6778a-1798-4baa-9cd8-ecc83dd1a483",
+   "url": "https://www.stama.co/wp-content/uploads/MAGGIFIXSPAGHETTICARBONARA37g.jpg"
+  },
+  {
+   "gold": "2d4029ff-e003-47d8-961f-8992770a271e",
+   "url": "https://www.stama.co/wp-content/uploads/MAGGIFIXCHICKENMUSHROOMCREAM42g.jpg"
+  }
+ ]
+}
