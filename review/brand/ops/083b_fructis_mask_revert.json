@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "9da12223-227b-43c5-8d4d-b7f0064fc718",
+  "canonical_name": "Фруктис",
+  "canonical_name_en": "Fructis",
+  "website_url": "https://www.garnierusa.com/about-our-brands/fructis",
+  "logo_url": "https://img.smetka.mk/brands/9da12223-227b-43c5-8d4d-b7f0064fc718-logo-faabf97be4.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Fructis is Garnier's hair care line, from L'Oréal in France. It makes shampoos, conditioners and Hair Food masks with fruit scents.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фруктис е линијата за нега на коса на Гарние, од L'Oréal во Франција. Произведува шампони, регенератори и маски Hair Food со овошни мириси."
+  ],
+  [
+   "sq",
+   null,
+   "Fructis është linja e Garnier për kujdesin e flokëve, nga L'Oréal në Francë. Prodhon shampo, balsame dhe maska Hair Food me aroma frutash."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "29d12d81-d12e-45c1-ae68-7700dbf640b6",
+   "gone": "cb2fe621-c62e-4061-bb95-a89043d8c2c6",
+   "name": "ФРУКТИС Гарниер Маска За Коса",
+   "members": [
+    "39199c9b-3276-4f47-9866-e6b775bba1e6"
+   ]
+  }
+ ],
+ "images": []
+}

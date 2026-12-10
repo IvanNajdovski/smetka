@@ -1,0 +1,181 @@
+{
+ "brand": {
+  "id": "9da12223-227b-43c5-8d4d-b7f0064fc718",
+  "canonical_name": "Фруктис",
+  "canonical_name_en": "Fructis",
+  "website_url": "https://www.garnierusa.com/about-our-brands/fructis",
+  "logo_url": "https://img.smetka.mk/brands/9da12223-227b-43c5-8d4d-b7f0064fc718-logo-faabf97be4.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Fructis is Garnier's hair care line, from L'Oréal in France. It makes shampoos, conditioners and Hair Food masks with fruit scents.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фруктис е линијата за нега на коса на Гарние, од L'Oréal во Франција. Произведува шампони, регенератори и маски Hair Food со овошни мириси."
+  ],
+  [
+   "sq",
+   null,
+   "Fructis është linja e Garnier për kujdesin e flokëve, nga L'Oréal në Francë. Prodhon shampo, balsame dhe maska Hair Food me aroma frutash."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "from": "29d12d81-d12e-45c1-ae68-7700dbf640b6",
+   "new": "54f9b052-af9e-4c2b-9548-c05adda3b16e",
+   "silver": [
+    "9f4aa827-c956-4484-a919-b7c756599267"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "4ca56800-c03c-4cd9-aa6c-3937cc313dc9",
+   "gone": "871aa7eb-fe1d-4dcf-aa10-99cff0f1ff30",
+   "name": "ФРУКТИС Сос Рипер Регенератор За Обоена Коса 200 мл",
+   "members": [
+    "bf027af9-6772-4971-9bdf-cb296dbf3b7c"
+   ]
+  },
+  {
+   "keep": "4ca56800-c03c-4cd9-aa6c-3937cc313dc9",
+   "gone": "c7d91216-7d98-483b-bbfc-49b3714e11cb",
+   "name": "ФРУКТИС Гарниер Регенератор SOS За Оштетена Коса 200мл",
+   "members": [
+    "5fcf4acf-9447-4019-bf12-2f1a36d38cbc"
+   ]
+  },
+  {
+   "keep": "8683125b-5dcc-47ad-8ace-12121953bc5c",
+   "gone": "0a0199e9-76af-4dfe-8dbf-63242a1ae644",
+   "name": "ФРУКТИС Регенератор За Коса 200мл",
+   "members": [
+    "02c212c0-2137-4fc1-968b-e356e6a1a13f"
+   ]
+  },
+  {
+   "keep": "0ffad2a2-fbf5-4b3d-8689-1cf59c185ed7",
+   "gone": "e3676570-41a3-4b2a-84b3-1f3787b0fedb",
+   "name": "ФРУКТИС SOS Крема За Коса 400мл",
+   "members": [
+    "e8190eba-3c94-4f17-9d77-6df5bd1b68d4",
+    "c66185e9-6e42-4da2-92c1-c25ccddcf961"
+   ]
+  },
+  {
+   "keep": "aac92fb0-a7d8-4c98-ba99-d00b6b8405a0",
+   "gone": "2b26cb67-2f3e-460a-bca4-72094b475e46",
+   "name": "ФРУКТИС Гарниер Крем За Коса Гроу 400мл",
+   "members": [
+    "58f098ad-df63-40e7-b7f3-03a33f8d779a"
+   ]
+  },
+  {
+   "keep": "4911d25d-ba7b-4b7a-b973-2bb6e535e79d",
+   "gone": "9b2dced6-2d25-4ebc-a543-f4c5d5634d06",
+   "name": "ФРУКТИС Гарниер Крем За Коса Алое Хидра Бомб 400мл",
+   "members": [
+    "95188502-0df0-4c1a-9da9-c6c0fc7926e8"
+   ]
+  },
+  {
+   "keep": "4911d25d-ba7b-4b7a-b973-2bb6e535e79d",
+   "gone": "df1c4e5a-7c3c-4582-8d0b-2509a6541ef6",
+   "name": "ФРУКТИС Гарниер Крем Алое Лив Ин Регенератор 400мл",
+   "members": [
+    "d0e8a4f9-003f-479b-bad4-f116f23dbcd1"
+   ]
+  },
+  {
+   "keep": "06d40d77-82ed-4bcf-b88e-10bfaf0be264",
+   "gone": "f5101f68-beff-4371-92fa-301f2d494694",
+   "name": "ФРУКТИС Гарниер Маска За Коса Банана 390мл",
+   "members": [
+    "e8bdfcd8-4805-4d7e-9153-59a59f45ac01",
+    "71c08a18-080d-47e0-83bb-21c2d3e7d500"
+   ]
+  },
+  {
+   "keep": "f86492e2-74ee-4ddd-80ff-b7f2f00579bb",
+   "gone": "9265978d-288a-4998-b54d-7036badb56b8",
+   "name": "ФРУКТИС Гарниер Третман За Оштетена Коса Сос 200мл",
+   "members": [
+    "b5e02b5e-b8e2-4e19-a395-b1025ffc4128"
+   ]
+  },
+  {
+   "keep": "249c19ae-45cd-4b1f-943c-405b9e9204e5",
+   "gone": "9908dcbf-a211-4d1f-b08a-3fa939588c32",
+   "name": "ФРУКТИС Гарниер Кера Филер За Коса 200мл",
+   "members": [
+    "94552e1d-0b1d-4b67-9b5e-49f59d3671a9"
+   ]
+  },
+  {
+   "keep": "f82e81ab-2260-43fa-a42b-3553071c0849",
+   "gone": "1669ee86-cd6a-4404-8c91-b7a9a6c2610a",
+   "name": "ФРУКТИС Спреј За Коса 10во1 150мл",
+   "members": [
+    "263970f8-e346-4cdf-aecb-2d60759d2ad4",
+    "5f402fc5-da4d-4d43-b280-88a59ab18dbe"
+   ]
+  },
+  {
+   "keep": "e7ae9319-4434-42e1-9155-b8f2bbae1be9",
+   "gone": "d12bf347-560f-4540-ae17-ab389d0c715a",
+   "name": "ФРУКТИС Гарниер Шампон Портокал + Биотин 400мл",
+   "members": [
+    "3473f076-9608-4203-a6d9-a712f032f5be"
+   ]
+  },
+  {
+   "keep": "3a66d713-b746-4562-b131-eb5257fd1161",
+   "gone": "5c756a23-658a-4688-b9a6-028021445a79",
+   "name": "ФРУКТИС Хранлив Шампон За Коса Ананас 350мл",
+   "members": [
+    "785817fa-6af4-4f60-be53-81916be06331"
+   ]
+  },
+  {
+   "keep": "724cb381-93bf-4a51-abaa-43c804249b92",
+   "gone": "4f30f5ad-ca4e-4ca7-a81e-34c316789501",
+   "name": "ФРУКТИС Хранлив Шампон За Коса Банана 350мл",
+   "members": [
+    "9e350d13-4bec-43f6-b7ce-fa3c52ff2485"
+   ]
+  },
+  {
+   "keep": "dade5a3d-5056-4574-8632-a29352279d3b",
+   "gone": "658f7bd8-48b3-4a80-982a-07c320facb69",
+   "name": "ФРУКТИС Гарниер Шампон Сос 400мл",
+   "members": [
+    "948db175-f807-4a50-a2bd-0b89e0cf7ec2",
+    "1c699906-6d5f-43dc-b03e-6848b755510a",
+    "a4bef158-7388-4c3e-93ee-3ff848421b7b"
+   ]
+  },
+  {
+   "keep": "28c4c499-68b3-4f25-a69c-5b52df117faa",
+   "gone": "ec9b467c-18fc-4195-9842-0f116a83479a",
+   "name": "ФРУКТИС Гроу Стронг Шампон Против Опаѓање 400мл",
+   "members": [
+    "c664134d-297b-425b-a456-57d0d7c26c0f"
+   ]
+  },
+  {
+   "keep": "28c4c499-68b3-4f25-a69c-5b52df117faa",
+   "gone": "61aa949b-8460-4eee-a2f6-65c1ac24f820",
+   "name": "ФРУКТИС Шампон Grow Strong 10in1 400мл",
+   "members": [
+    "dfb42486-2169-40b9-8681-0781976f286d"
+   ]
+  }
+ ],
+ "images": []
+}

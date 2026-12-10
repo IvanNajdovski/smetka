@@ -1,0 +1,64 @@
+{
+ "brand": {
+  "id": "9da12223-227b-43c5-8d4d-b7f0064fc718",
+  "canonical_name": "Фруктис",
+  "canonical_name_en": "Fructis",
+  "website_url": "https://www.garnierusa.com/about-our-brands/fructis",
+  "logo_url": "https://img.smetka.mk/brands/9da12223-227b-43c5-8d4d-b7f0064fc718-logo-faabf97be4.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Fructis is Garnier's hair care line, from L'Oréal in France. It makes shampoos, conditioners and Hair Food masks with fruit scents.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фруктис е линијата за нега на коса на Гарние, од L'Oréal во Франција. Произведува шампони, регенератори и маски Hair Food со овошни мириси."
+  ],
+  [
+   "sq",
+   null,
+   "Fructis është linja e Garnier për kujdesin e flokëve, nga L'Oréal në Francë. Prodhon shampo, balsame dhe maska Hair Food me aroma frutash."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0ffad2a2-fbf5-4b3d-8689-1cf59c185ed7",
+   "url": "https://isplatise.ba/wp-content/uploads/2023/09/FRUCTIS-SOS-REPAIR-LEAVE-IN-10U1-400ML.jpg"
+  },
+  {
+   "gold": "28c4c499-68b3-4f25-a69c-5b52df117faa",
+   "url": "https://magpiely.com.bd/cdn/shop/products/GAR-FGSFS-400.jpg?v=1656679929&width=1000"
+  },
+  {
+   "gold": "249c19ae-45cd-4b1f-943c-405b9e9204e5",
+   "url": "https://img.ep-cdn.com/i/500/500/mz/mzxlsfvoeidtkajrhgyb/garnier-fructis-sos-keratin-filler-tretman-za-kosu-s-ispiranjem-200-ml-cijene.jpg"
+  },
+  {
+   "gold": "4911d25d-ba7b-4b7a-b973-2bb6e535e79d",
+   "url": "https://www.apotekajankovic.rs/image/cache/wp/gj/3600542117630-640x640.webp"
+  },
+  {
+   "gold": "4ca56800-c03c-4cd9-aa6c-3937cc313dc9",
+   "url": "https://www.babypark.rs/files/images/slike_proizvoda/media/ORB/ORBC4721922/images/ORBC4721922.jpg"
+  },
+  {
+   "gold": "f82e81ab-2260-43fa-a42b-3553071c0849",
+   "url": "https://www.letu.ru/common/img/pim/2026/04/TL_afac9491-9619-4500-88b7-55ca770a3041.jpg"
+  },
+  {
+   "gold": "3cf3acab-ba9e-467f-b829-8ab376bffae3",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/634074/dt_sub.jpg"
+  },
+  {
+   "gold": "29d12d81-d12e-45c1-ae68-7700dbf640b6",
+   "url": "https://media.s-bol.com/B2rW8mpxD9JX/7QA6jB/550x550.jpg"
+  }
+ ]
+}

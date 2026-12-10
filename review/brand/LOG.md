@@ -1960,3 +1960,28 @@ Names: 8 fixed (tub, Exclusive, urda, sour cream, salted butter).
 
 Images: none added; the 2 imageless golds at 3+ chains are counter cheese
 (kashkaval wheel vacuum, mixed kashkaval loose).
+
+## 083 Fructis, 11 chains
+
+Garnier Fructis (L'Oréal). Products: 68 → 51 (`ops/083_fructis.json`,
+`083b_fructis_mask.json`).
+Split: Spar's plain "MASKA ZA KOSA FRUKTIS 320ML" out of Grow Strong Bomb
+(new `54f9b052`), then Spar's "320ml BOMB GRO.STR." merged in.
+Merged: SOS Repair conditioner 200 (Ramstore, dm), Grow Strong conditioner
+200 (Spar's "PROTIV OPAGANJE", Vero's "ГЛОЅ СТРОНГ"), SOS leave-in milk
+400 (dm/Viola's "SOS cream"), Grow Strong leave-in 400 (dm's "КРЕМ ГРОУ"),
+Aloe leave-in 400 (dm's Aloe Hydra Bomb cream, Vero's "КРЕМ АЛОЕ ЛИВ ИН"),
+Hair Food banana mask 390 (dm OCR twin, Viola), dm's SOS treatment OCR
+twins, SOS Keratin filler 200 (Tinex), SOS Keratin 10in1 spray 150,
+orange+biotin shampoo 400, Hair Food pineapple and banana shampoo 350 (dm,
+Vero), SOS Repair shampoo 400 (dm, Viola, Zito), Grow Strong shampoo 400
+(Ramstore, Viola's "10in1").
+Left: Zegin's sizeless listings, Vero's two Grow Strong shampoo 250,
+Spar's "ZA OBOENA KOSA 400", Kipper/Spar's plain hair milk 400, Spar's
+"BEZЖIVOTNA KOSA" conditioner, Viola's citrus shampoo.
+Names: all 51 as "ФРУКТИС <line> <product> <size>" / "FRUCTIS …"; the
+maker word Garnier dropped, dm's pineapple conditioner no longer called
+Botanic Therapy charcoal.
+
+Images: 8 of 12 imageless golds at 3+ chains (Grow Strong and Aloe shampoo
+250, SOS shampoo 250: size can't be told; cocoa mask: other-market packs).
