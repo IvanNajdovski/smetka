@@ -7,27 +7,11 @@ settled.
 
 ## Images to confirm
 
-- **Kim** mild ketchup doypack 300 ml (`590973b8`) and light mayonnaise
-  doypack 300 ml (`3f8ee06d`): the images are Kim's squeeze bottles.
-  Chains write "ДОЈПАК"; if Kim's doypack is a pouch, both images are
-  wrong.
 
 ## Possibly one product, left apart
 
-- **Gliss Ultimate Repair conditioner 200 ml**: four golds (`329cc499`,
-  `c747df50`, `e261aefd`, `e40ecdec`). Each is an express spray or a rinse-off
-  conditioner, but every chain lists two and the "ЕКСПРЕС" word doesn't
-  line up across chains. Decide which pairs are the same.
-- **Gliss** Tinex's two Ultimate Repair shampoo 400 ml listings
-  (`9bdbfad0` "УЛТРИМЕИН" vs the rest in `a5846443`): typo twin or two
-  products.
-- **Vileda** Viva Neo vs Viva Star Neo ironing boards (`acdc2c02`,
-  `11abe354`): Vero lists both.
-- **Vileda** Montenegro's sponge cloth 8+2 (`0336ed77`) and 10/1 (in
-  `a313cea7`) carry the same code 23118В.
 - **Kim** Tinex's sizeless rosehip marmalade (`b66ce650`): likely the
   660 g (`b76ec4db`), but the size is cut off.
-- **Kim** Spar's apricot jam 400 g (`8db9d37f`) vs 360 g (`74384abb`).
 - **Divella** Tinex's "МАКАРОНИ 21/22" (`0ceefcd4`) and plain "ЈУФКИ
   500ГР" (`9ebb8c87`); Spar's gluten-free No.27 500 g (`417d14db`).
 - **Vitaminka** Spar's sizeless chocolate pudding (40 or 50 g), BBQ
@@ -38,36 +22,15 @@ settled.
   so the same bulb can sit in two golds; Spar's LED 50 W and 80 W under
   different item codes.
 
-- **Evropa** Spar's Simfonija box 17 g (`d01a0ad3`): probably 170 g, which
-  would make it Zito's Simfonija With Love 170 g (`1579e575`).
-- **Evropa** Spar's red Simfonija 200 g (`af39e83e`) vs the mix
-  (`02e3bc9d`).
-
-- **Frosch** Viola's "baby sensitive tecnost 500 ml" (`fab933a3`): Viola
-  lists it beside the baby bottle cleaner (`b7e73f34`); the bottle cleaner
-  or a separate baby product?
-- **Frosch** Tinex's two vinegar descalers 1 l (`0398e09e` and its row in
-  `acfba415`): one may be the raspberry one (`8421cdd1`).
-- **Frosch** green lemon vs lemon dish liquid 500 ml (`f70e54ab`,
-  `e3aebdc9`): Montenegro's "ЗЕЛЕН ЛИМОН" sits in the lemon one, Zur's
-  "ЛИМОН" in the green lemon one.
-
 - **Swisslion** Vero's "БИСКВИТ СВИСЛИОН 300ГР" sits in the choco biscuit
-  300 g (`344cbead`) while Vero's "ЧОКО БИСКВИТ 300 ГР" is its own
-  (`c624b7dd`): one of them may be the Euro biscuit (`318d67a0`).
-- **Swisslion** Petit Beurre 570 g: Ramstore's classic (`9510bfad`), Zito's
-  plain (`5c0cc45d`) and Spar's family pack (`3640de54`): butter or lean?
-
-- **Air Wick** plug-in device vs refill 19 ml: sorted by the rule in
-  LOG 067. Unsure: Ramstore's lavender, satin & lily and mulled wine
-  listings (no refill of their own), Kipper's sizeless "ЕЛЕКТ. ОСВЕЖ.
-  19мл" (`112aae44`), Zur's violet (`3c1c4236`), Spar's vanilla refill
-  "NA VTOR 50%" (`e04e78bb`, a promo listing of `15cab862`?).
+  300 g (`344cbead`), now with Vero's "ЧОКО БИСКВИТ 300 ГР" (merged
+  2026-12-10): it may be a plain biscuit or the Euro one (`318d67a0`).
+- **Air Wick** Kipper's sizeless "ЕЛЕКТ. ОСВЕЖ. 19мл" (`112aae44`) and
+  Zur's violet (`3c1c4236`): device or refill unknown.
 
 - **Franck** Dim's and Zur's sizeless instant 2in1 (`080416ae`) and 3in1
   (`e9194589`); Ramstore's 3in1 16.5 g (`d5fcce1c`) vs 18 g; Spar's Irish
-  cream box "8x18" (`723b010c`) vs 8x20 g (`3e287c84`); Kipper's and
-  Tinex's plain "ЗЕЛЕН 35" inside green tea with mint (`6eee31bf`).
+  cream box "8x18" (`723b010c`) vs 8x20 g (`3e287c84`); (Kipper's and Tinex's plain green 35 g moved to `991d3bfe`, 2026-12-10).
 
 - **Président** kashkaval sold by weight: cow vacuum (`c82d70cd`, Spar's
   "KOCKA" inside), cube 1 kg (`081deb12`), wheel (`92f58c22`), small wheel
@@ -78,6 +41,55 @@ settled.
 
 ## Kept apart on purpose (a rule, not a doubt)
 
+Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
+pack; Spar's Air Wick vanilla "NA VTOR 50%" is the two-pack price (1.5 x
+259); Kim apricot 400 g and 360 g, Evropa Simfonija red and mix, the three
+Vitaminka 120 g eggs and Frosch Viola's baby sensitive liquid are separate
+products; Ramstore's Air Wick electric listings are devices.
+
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
 baking powder, Ramstore's two instant polenta 60 g), short-date ("КРАТОК
 РОК") listings and bonus packs stay their own products.
+
+## Resolved 2026-12-10 (owner review)
+
+Applied to the local database (snapshot taken first); the NAS still has
+the old state. Each says what was done and why.
+
+- **Kim** ketchup and light mayonnaise doypack 300 ml (`590973b8`,
+  `3f8ee06d`): photos removed. Both showed the 500 g / 500 ml squeeze
+  bottle, wrong size whatever the doypack looks like.
+- **Gliss Ultimate Repair conditioner 200 ml**: four products became two,
+  split by price, which is cleaner than the "ЕКСПРЕС" word. Express spray
+  (285-319 ден, plus dm's "СПРЕЈ") is `e261aefd`, which kept the express
+  photo; rinse-off (175-235 ден) is `329cc499`, whose photo was the spray
+  and was removed. The two names were swapped to match; `c747df50` and
+  `e40ecdec` were merged in. Tinex has no prices, so its listings followed
+  the "ЕКСПРЕС" word.
+- **Gliss** Tinex's "УЛТРИМЕИН" shampoo (`9bdbfad0`): merged into
+  `a5846443`. A typo of the same product; same-chain duplicates merge.
+- **Vileda** Viva Neo: Montenegro and Spar (code 163309В) and Zito say
+  plain "ВИВА НЕО" at 2,199-3,620 ден, so they moved from Star Neo to
+  `acdc2c02`. Only Vero says "СТАР НЕО" (4,529 ден). The photo moved with
+  them: it shows the plain Neo board.
+- **Frosch** lemon dish liquid: Montenegro's "ЗЕЛЕН ЛИМОН" moved to green
+  lemon (`f70e54ab`), Zur's "ЛИМОН" to lemon (`e3aebdc9`): each follows its
+  own words.
+- **Frosch** vinegar descaler: Tinex's `0398e09e` merged into `acfba415`
+  (neither Tinex listing says raspberry). Spar's "ANTI-BIGOR UNIVERZAL 1L"
+  moved there from the raspberry product: it's Montenegro's wording for the
+  plain one and names no raspberry.
+- **Franck** green tea: Kipper's "ЗЕЛЕН ЧАЈ 35г" and Tinex's "ЧАЈ ФИЛТЕР
+  ЗЕЛЕН 35 ГР" moved from green tea with mint to plain green tea 35 g
+  (`991d3bfe`, 5 chains): neither mentions mint.
+- **Swisslion** Petit Beurre 570 g: `9510bfad` (classic) and `3640de54`
+  (family) merged into `5c0cc45d`. One chain each, 139-149 ден, none says
+  lean (посни). Vero's "ЧОКО БИСКВИТ 300 ГР" (`c624b7dd`) merged into the
+  choco biscuit `344cbead`: it names the choco biscuit outright.
+- **Evropa** Spar's Simfonija 17 g (`d01a0ad3`): merged into the 170 g
+  With Love box (`1579e575`); a 17 g box is a typo.
+- **Air Wick** satin & violet device: `e6b9ac01` merged into `50aae80b`.
+  It existed only because one dm listing was OCR'd as "Т9МЛ".
+- **Bare "ХАНЗАПЛАСТ" gets no brand** (rule kept): listings like "100/1
+  АП-110" and "ТП110-5" carry supplier codes of generic plasters, not
+  Beiersdorf products.
