@@ -1,0 +1,128 @@
+{
+ "brand": {
+  "id": "95405717-47a1-48b9-871b-640047529199",
+  "canonical_name": "Вегета",
+  "canonical_name_en": "Vegeta",
+  "website_url": "https://vegeta.com/mk/",
+  "logo_url": "https://img.smetka.mk/brands/95405717-47a1-48b9-871b-640047529199-logo-2775af198c.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/95405717-47a1-48b9-871b-640047529199-image-f1bb5bd5c4.webp",
+  "logo_source_url": null,
+  "description": "Vegeta is Podravka's all-purpose seasoning from Croatia, made since 1959 and one of the best-known kitchen staples in the region. The range also has the Maestro single spices, Natur blends and stock cubes.",
+  "notes": "REVIEW: \"ВЕГЕТ'С ЧИПС ОД ЗЕЛЕНЧУК И ЛЕЌА 50ГР\" is a different chips brand; \"SUPA KOCKA PODRAVKA 60GR\" says Podravka, not Vegeta. Left in place.\nREVIEW: moved Spar \"SUPA KOCKA PODRAVKA 60GR\" to Подравка 9b881434-a639-43ef-bedf-55807a39b129.",
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Вегета е универзалниот зачин на Подравка од Хрватска, кој се прави од 1959 година и е една од најпознатите намирници во регионот. Асортиманот има и поединечни зачини Маестро, мешавини Натур и коцки за супа."
+  ],
+  [
+   "sq",
+   null,
+   "Vegeta është erëza universale e Podravkës nga Kroacia, e prodhuar që nga viti 1959 dhe një nga produktet më të njohura të kuzhinës në rajon. Gama ka edhe erëzat e veçanta Maestro, përzierjet Natur dhe kubikët e supës."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "from": "56a69159-b843-4189-8496-e40c25bb21fc",
+   "new": "63c23afb-a063-4285-9bc5-80e4f02cf184",
+   "silver": [
+    "b43b77c3-7d77-4311-ad22-7f6e256e2662"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "24e91f8b-d2c1-4b32-81fb-1e3a5f6c7f05",
+   "gone": "3782a80b-adb8-4ec1-9243-50e3c059358b",
+   "name": "ВЕГЕТА Куркума 44г",
+   "members": [
+    "bb7e703b-0d4d-45e0-8497-1c06715b138c"
+   ]
+  },
+  {
+   "keep": "c142cb81-53ce-4cad-b6e0-c24438eaa2a4",
+   "gone": "aa6753a0-92d3-4179-bb83-c402902e46b3",
+   "name": "ВЕГЕТА Цимет Мелен 45гр",
+   "members": [
+    "17c1b3d4-7796-46c0-89fe-8acc38abcb3c"
+   ]
+  },
+  {
+   "keep": "8cc518c1-391d-4506-8175-800aa3492c4e",
+   "gone": "eef1de4e-3d9e-46ae-864e-02734febad0a",
+   "name": "ВЕГЕТА Зачин За Рижото",
+   "members": [
+    "4bf0e9c1-e057-44e4-804c-5fccc5812b39"
+   ]
+  },
+  {
+   "keep": "02d21cc4-28f7-4129-92ee-193e38c3b571",
+   "gone": "23965698-fa7e-4349-a9fc-ddc83d2cf0f0",
+   "name": "ВЕГЕТА Пикант Зачин",
+   "members": [
+    "1e87e37a-659a-4aef-8b08-573911a7082d"
+   ]
+  },
+  {
+   "keep": "0cc910b7-d017-4744-9f77-14f1b47e5d70",
+   "gone": "24877890-a6ae-4d2e-a363-d2e7c4110d73",
+   "name": "ВЕГЕТА Зачин Маестро Копар Лист 18г",
+   "members": [
+    "25f49004-27b2-433d-b66e-ebda21e3c590"
+   ]
+  },
+  {
+   "keep": "9b87321a-8779-4690-97a7-c976927bb97b",
+   "gone": "d39f99d7-7e5c-4815-8449-f7faad4a0f5e",
+   "name": "ВЕГЕТА Зачин Маестро Лук Мелен 50г",
+   "members": [
+    "619fdb59-bef1-415e-a1d2-e25e1f0fa7af"
+   ]
+  },
+  {
+   "keep": "148d2195-94c0-4611-bdc1-d4a41ce53747",
+   "gone": "fef7fd0b-62b8-4335-ba6d-7ea4cc0ff45f",
+   "name": "ВЕГЕТА Маестро Црн Бибер Мелен 100г",
+   "members": [
+    "2252584f-c8bc-4fa9-8711-24d9d32b09cd"
+   ]
+  },
+  {
+   "keep": "0796b1ff-bc66-4733-9614-b4a914101d16",
+   "gone": "7db36f0d-6a2c-472c-8a0f-9b2787ab53d4",
+   "name": "ВЕГЕТА Црн Пипер Во Зрно 42г",
+   "members": [
+    "06781fbb-abb8-4b72-b697-4af71bc8d759"
+   ]
+  },
+  {
+   "keep": "069b2a95-e72e-4486-8e2b-c8318201faf5",
+   "gone": "8554fa9e-35f0-49d0-a378-467dee51fbb4",
+   "name": "ВЕГЕТА Црн Бибер Во Зрно",
+   "members": [
+    "7e7501a6-e87e-484c-a9cd-cfae0047a044"
+   ]
+  },
+  {
+   "keep": "069b2a95-e72e-4486-8e2b-c8318201faf5",
+   "gone": "c04006be-3b2e-40c8-8c1d-fef3ab7b9526",
+   "name": "ВЕГЕТА Црн Пипер Зрно 15г",
+   "members": [
+    "883469c3-4534-4d33-979c-b0bb8f4680c5"
+   ]
+  },
+  {
+   "keep": "46ec538d-7321-4665-8762-4240afdd5725",
+   "gone": "abbe9a62-20d3-4bef-9fda-2d91f2161fee",
+   "name": "ВЕГЕТА Зачин Tvist 30г За Компирчиња",
+   "members": [
+    "84443f7b-98b4-4955-b655-ef326d348cb0"
+   ]
+  }
+ ],
+ "images": []
+}

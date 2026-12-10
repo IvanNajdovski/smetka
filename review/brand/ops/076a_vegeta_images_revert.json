@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "95405717-47a1-48b9-871b-640047529199",
+  "canonical_name": "Вегета",
+  "canonical_name_en": "Vegeta",
+  "website_url": "https://vegeta.com/mk/",
+  "logo_url": "https://img.smetka.mk/brands/95405717-47a1-48b9-871b-640047529199-logo-2775af198c.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/95405717-47a1-48b9-871b-640047529199-image-f1bb5bd5c4.webp",
+  "logo_source_url": null,
+  "description": "Vegeta is Podravka's all-purpose seasoning from Croatia, made since 1959 and one of the best-known kitchen staples in the region. The range also has the Maestro single spices, Natur blends and stock cubes.",
+  "notes": "REVIEW: \"ВЕГЕТ'С ЧИПС ОД ЗЕЛЕНЧУК И ЛЕЌА 50ГР\" is a different chips brand; \"SUPA KOCKA PODRAVKA 60GR\" says Podravka, not Vegeta. Left in place.\nREVIEW: moved Spar \"SUPA KOCKA PODRAVKA 60GR\" to Подравка 9b881434-a639-43ef-bedf-55807a39b129.",
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Вегета е универзалниот зачин на Подравка од Хрватска, кој се прави од 1959 година и е една од најпознатите намирници во регионот. Асортиманот има и поединечни зачини Маестро, мешавини Натур и коцки за супа."
+  ],
+  [
+   "sq",
+   null,
+   "Vegeta është erëza universale e Podravkës nga Kroacia, e prodhuar që nga viti 1959 dhe një nga produktet më të njohura të kuzhinës në rajon. Gama ka edhe erëzat e veçanta Maestro, përzierjet Natur dhe kubikët e supës."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "069b2a95-e72e-4486-8e2b-c8318201faf5",
+   "url": "https://cdn.vegeta.com/eng/2025/11/Vegeta-maestro-crni-papar-zrno-3d-a0573db8-498c-11ea-8744-5200a71caea1.webp"
+  },
+  {
+   "gold": "d3aaaaf6-ab7c-4cce-8933-28ed0967a9aa",
+   "url": "https://eurofoodmart.com/cdn/shop/products/vegeta-maestro-hot-paprika-100g-3-5-oz-euro-food-mart.jpg?v=1700788651"
+  },
+  {
+   "gold": "bc46764d-a57a-411f-824d-73f0ddb9a76f",
+   "url": "https://www.tommy.hr/_next/image?url=https:%2F%2Fspiza.tommy.hr%2Fmedia%2Fcache%2Fsylius_shop_api_2xLG%2F16%2F17%2Fa6469479397a6e8aca24d7da23b8.jpg&w=1920&q=100"
+  },
+  {
+   "gold": "148d2195-94c0-4611-bdc1-d4a41ce53747",
+   "url": "https://cdn.vegeta.com/eng/2025/11/Vegeta-maestro-crni-papar-mljeveni-50g-3d-9f4940c4-498c-11ea-acf4-0a38030d5478.webp"
+  }
+ ]
+}

@@ -1822,3 +1822,21 @@ Ramstore's "НОРМАЛ УЛТРА 4ММ 10" renamed from "Classic Normal 9".
 
 Images: 7 of 10 imageless golds at 3+ chains (Invisible Super Duo 16,
 Invisible Normal 10 and Slim 64 left: no matching pack).
+
+## 076 Vegeta, 11 chains
+
+vegeta.com/mk (Podravka). Products: 78 → 68 (`ops/076_vegeta.json`).
+Split: Montenegro's "ОРЕВ МУСКАТЕН МЕЛЕН 38 Г" (ground nutmeg) out of
+Cayenne pepper 38 g.
+Merged: Tinex's turmeric 44 g and cinnamon 45 g, Spar's sizeless risotto,
+Pikant 100, dill leaves 18 g, ground garlic 50 g and Twist crispy potatoes
+30 g, Montenegro's ground black pepper 100 g, Tinex's grinder 42 g, whole
+black pepper 15 g (Ramstore's sizeless sachet, Zur).
+Left: Veget's chickpea/lentil chips (Ramstore, 4 products): another brand,
+no brand row for it yet; Tinex's "ЦРН БИБЕР СО МЕЛНИЦА 45 ГР" (no such
+grinder size); Stokomak's sizeless "сладок пикантен".
+Names: 64 as "ВЕГЕТА <line> <product> <size>" / "VEGETA …" (Natur,
+Maestro, plain Vegeta as "Додаток За Јадења"); the chips keep their names.
+
+Images: 4 of 7 imageless golds at 3+ chains (garlic, Mediterranean mix and
+turmeric 110 g left: pack size unclear).
