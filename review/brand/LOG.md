@@ -963,3 +963,21 @@ container), Montenegro's 130 g rolls (other size), Ramstore's "БАКЛАВА С
 Names: the maker word "Бамби"/"Bambi" dropped after the brand.
 
 Images: 7 of 13 imageless golds at 3+ chains (sets skipped).
+
+## 038 Lenor (P&G), 13 chains
+
+Page: logo and text OK; website is the UK site (left).
+
+Products: 87 → 65 (`ops/038_lenor.json`). Sizes follow the wash count
+(21 ml a wash: 1155 = 55, 1239 = 59, 1491 = 71, 1827 = 87), so the
+chains' "1497 мл" and "1872 мл" are typos of 1491 and 1827 (same wash
+counts) and were merged into those; Zito's Gold 1.115 l into 1.155 l,
+dm's OCR "т2З9МЛ" into Floral 1.239 l. Lavender = Lavender & Camomile
+(merged by size). Also merged: Spring 2.65 l twins, Ocean Breeze
+1.15/1.155 l, Montenegro's Sensitive and Ocean twins, Fresh Meadow (dm),
+Spring 2-packs (2x1.239, 2x1.491, 2x1.75), Fresh Air 462 ml (Spar's "33
+ПРАЊА" = 462 ml), beads (Gold 150, Spring 150/270, Unstoppables 210).
+Names: Latin/abbreviated Spar names rewritten brand-first.
+
+Images: 8 of 12 imageless golds at 3+ chains, each with the printed wash
+count matching (sets and beads without a readable weight skipped).

@@ -1,0 +1,291 @@
+{
+ "brand": {
+  "id": "1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade",
+  "canonical_name": "Ленор",
+  "canonical_name_en": "Lenor",
+  "website_url": "https://www.lenor.co.uk/en-gb",
+  "logo_url": "https://img.smetka.mk/brands/1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade-logo-0c21d07dbd.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade-image-2c167f134c.webp",
+  "logo_source_url": null,
+  "description": "Lenor is Procter & Gamble's fabric softener brand. It comes in many scents, from Spring Awakening to Ocean Breeze, as liquids and scent boosters.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ленор е брендот на Procter & Gamble за омекнувачи. Доаѓа во многу мириси, од Spring Awakening до Ocean Breeze, како течен омекнувач и мирисни зрнца."
+  ],
+  [
+   "sq",
+   null,
+   "Lenor është marka e Procter & Gamble për zbutës rrobash. Vjen në shumë aroma, nga Spring Awakening te Ocean Breeze, si lëng dhe kokrriza aromatike."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "72a70d9b-9063-4b08-9ef4-2eec21df615e",
+   "canonical_name": "ЛЕНОР Омекнувач Лаванда И Камилица 1.491л",
+   "canonical_name_en": "LENOR Fabric Softener Lavender And Chamomile 1.491l"
+  },
+  {
+   "id": "0a247dd7-f195-4fae-979e-e9d38d68db00",
+   "canonical_name": "ЛЕНОР Омекнувач Спринг Авејк 1.491л",
+   "canonical_name_en": "LENOR Fabric Softener Spring Awake 1.491l"
+  },
+  {
+   "id": "2561b5cd-0846-4813-88fc-c04f898268b4",
+   "canonical_name": "ЛЕНОР Омекнувач Лаванда 1827мл",
+   "canonical_name_en": "LENOR Lavender Fabric Softener 1827ml"
+  },
+  {
+   "id": "af7e325a-f530-4aee-943f-8a1f4725254a",
+   "canonical_name": "ЛЕНОР Омекнувач Спринг Авејкенинг 1827мл",
+   "canonical_name_en": "LENOR Spring Awakening Fabric Softener 1827ml"
+  },
+  {
+   "id": "a90cb804-8008-4882-be50-c9f16a41c6d3",
+   "canonical_name": "ЛЕНОР Омекнувач Лаванда/Камилица 1.625л",
+   "canonical_name_en": "LENOR Fabric Softener Lavender/Chamomile 1.625l"
+  },
+  {
+   "id": "c36dd6f5-bd39-4b99-928a-92f3fb0f3db8",
+   "canonical_name": "ЛЕНОР Омекнувач Спринг 2.65л",
+   "canonical_name_en": "LENOR Softener Spring 2.65l"
+  },
+  {
+   "id": "46cf6eb5-3605-46da-a9d5-bb291656468c",
+   "canonical_name": "ЛЕНОР Омекнувач Океан 1155мл",
+   "canonical_name_en": "LENOR Ocean Fabric Softener 1155ml"
+  },
+  {
+   "id": "4450223d-c3c8-459b-8683-3835a5e66ea9",
+   "canonical_name": "ЛЕНОР Фреш Ер Фреш Вајнд 462мл",
+   "canonical_name_en": "LENOR Fresh Air Fresh Wind 462ml"
+  },
+  {
+   "id": "a16169a2-c4e5-4f50-b3a1-7ad85f2cc4ea",
+   "canonical_name": "ЛЕНОР Фреш Ер Тропска Сончева Затока 462мл",
+   "canonical_name_en": "LENOR Fresh Air Tropical Sunset 462ml"
+  },
+  {
+   "id": "f3b62244-6c06-4f84-842a-04397b1d3f35",
+   "canonical_name": "ЛЕНОР Омекнувач Фреш Ер Лили",
+   "canonical_name_en": "LENOR Fabric Softener Fresh Air Lily"
+  },
+  {
+   "id": "2b78105b-6a90-4445-a36a-5023b3677f6b",
+   "canonical_name": "ЛЕНОР Омекнувач Фреш Ер Лили",
+   "canonical_name_en": "LENOR Softener Fresh AIR Lily"
+  },
+  {
+   "id": "adf9fceb-c7ec-4210-88cf-8ee370a6379f",
+   "canonical_name": "ЛЕНОР Омекнувач Фреш Ер Тропикал",
+   "canonical_name_en": "LENOR Fabric Softener Fresh Air Tropical"
+  },
+  {
+   "id": "b50f4752-c441-4b18-87ec-e04d8cebcf13",
+   "canonical_name": "ЛЕНОР Омекнувач Универзален 210гр",
+   "canonical_name_en": "LENOR Softener Universal 210g"
+  },
+  {
+   "id": "2f15dcd2-e0d0-475e-96f8-b4e26648cd2b",
+   "canonical_name": "ЛЕНОР Omeknuvaч 2h1.625L Spring",
+   "canonical_name_en": "LENOR Fabric Softener 2x1.625l Spring"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "72a70d9b-9063-4b08-9ef4-2eec21df615e",
+   "gone": "84a1ec59-45d1-4eca-afa5-dc7bdc277a23",
+   "name": "ЛЕНОР Омекнувач Лаванда 1.497л",
+   "members": [
+    "b83c6240-d1b4-48cf-adcb-55f58bf433c5",
+    "00b0bbf2-037e-4856-a111-f8ad03797743",
+    "d093caef-b6b3-4868-bfec-ce5b1862e3c4"
+   ]
+  },
+  {
+   "keep": "0a247dd7-f195-4fae-979e-e9d38d68db00",
+   "gone": "3302afcd-bef3-4998-afbd-6c6baa6c8c14",
+   "name": "ЛЕНОР Омекнувач Спринг 1.497л",
+   "members": [
+    "b184c75d-caed-4bbe-aef0-1ed2f76a2587",
+    "3166730a-6561-4427-b98b-04da0eca4247",
+    "d843c293-63d7-4f14-9c2e-db7271fbb010"
+   ]
+  },
+  {
+   "keep": "2561b5cd-0846-4813-88fc-c04f898268b4",
+   "gone": "7a0c8a31-a2b2-4a89-9b23-d0fa8272283a",
+   "name": "ЛЕНОР Омекнувач Лаванда И Камилица 1.872л",
+   "members": [
+    "d730c6ac-ec0e-4ac9-89f1-f1beaab62bed",
+    "e1660a88-4682-415c-8af8-570aeda60042"
+   ]
+  },
+  {
+   "keep": "af7e325a-f530-4aee-943f-8a1f4725254a",
+   "gone": "c142630b-10cc-4119-af7b-7a9f3d6814ab",
+   "name": "ЛЕНОР Омекнувач Спринг Авејк 1.872л",
+   "members": [
+    "c2287a5f-89e8-4bd9-ba3f-67b0c99b0519",
+    "621cdd00-63e0-4a72-a464-85ec8d2e8c09",
+    "cabaeb05-1078-4669-9b40-25a92fc4c7c4"
+   ]
+  },
+  {
+   "keep": "a90cb804-8008-4882-be50-c9f16a41c6d3",
+   "gone": "af2dcf27-07e5-4235-9211-07f604044b0d",
+   "name": "ЛЕНОР Омекнувач Лаванда 1.625л",
+   "members": [
+    "3ad443df-5286-4f00-946c-ab00efdd75a3"
+   ]
+  },
+  {
+   "keep": "c36dd6f5-bd39-4b99-928a-92f3fb0f3db8",
+   "gone": "4f62a393-e31a-4727-8c19-19bcaed10ac2",
+   "name": "ЛЕНОР Спринг 2650мл",
+   "members": [
+    "0b1adcc5-d04f-498b-9790-3ec4dad70282",
+    "04ea1721-7f84-40a1-b1d4-f158a5e18a3e",
+    "a133eed3-bdf2-47fb-976e-babee63bb609",
+    "62f6c52c-6f72-4e82-b8fb-e15d9541108d",
+    "416dd9d5-827a-4eee-95c4-f787ff3fa24f"
+   ]
+  },
+  {
+   "keep": "46cf6eb5-3605-46da-a9d5-bb291656468c",
+   "gone": "80d174f9-ead9-4079-8e08-400cb8396efd",
+   "name": "ЛЕНОР Омекнувач Океан Бриз 1.15л",
+   "members": [
+    "813b67c0-a860-4270-99c5-9676e0923c0e"
+   ]
+  },
+  {
+   "keep": "0696f7d9-e852-49e2-964a-d0036a0ec90b",
+   "gone": "d15265c9-b370-4688-9099-381c2617730c",
+   "name": "ЛЕНОР Окан Бриз 1239мл",
+   "members": [
+    "6ff5df58-4d09-46fe-a639-2d643e7776d0",
+    "d8730de7-6268-4432-9e89-f7b89142d512"
+   ]
+  },
+  {
+   "keep": "0f607309-7558-453a-8371-be5e1bb0b143",
+   "gone": "c669f83d-0f54-4216-aa03-5ec64f2aeb18",
+   "name": "ЛЕНОР Сензитив 1.239л 59 Перења",
+   "members": [
+    "b2e87c6c-8d47-483c-901b-4c6b0cd26272"
+   ]
+  },
+  {
+   "keep": "d637294e-5b65-475c-9828-b63b3a651f23",
+   "gone": "89da19ad-323f-4f9e-af96-7704a1279733",
+   "name": "ЛЕНОР Омекнувач Голд Орхидеја 1.115л",
+   "members": [
+    "d22b5a1e-524b-485d-966c-859260bcef59"
+   ]
+  },
+  {
+   "keep": "c65972ce-9123-4880-aae5-16afdc9dd5cf",
+   "gone": "cf50eb56-8857-4b73-921c-75bf841cb9bb",
+   "name": "ЛЕНОР Омекнувач Фреш Медоу 1491мл",
+   "members": [
+    "d3974625-5129-44ac-8e00-0a5eee7b87b6"
+   ]
+  },
+  {
+   "keep": "7771062e-14df-4ae7-8f21-35fe0adc599a",
+   "gone": "b44bb730-1520-48a9-96bf-825afd92594a",
+   "name": "ЛЕНОР Спринг 1.239л (59 Перења) Сет 2/1",
+   "members": [
+    "2a7b93f2-48c2-4037-a940-d6e1bc869fad"
+   ]
+  },
+  {
+   "keep": "cfedeb08-e51d-4995-9032-40f0ad51ad53",
+   "gone": "bf27f152-b592-44ab-a1bd-250f8a8bbc4d",
+   "name": "ЛЕНОР Омекнувач Spring",
+   "members": [
+    "d773f5f5-8ce2-46d3-9ad5-cd32eba497f0"
+   ]
+  },
+  {
+   "keep": "cfedeb08-e51d-4995-9032-40f0ad51ad53",
+   "gone": "c906f2d2-0bb7-4119-94fc-a3db363cac20",
+   "name": "ЛЕНОР Омекнувач Спринг 2x1.49л",
+   "members": [
+    "70778639-f5d5-48a0-839c-0b97716e5c47"
+   ]
+  },
+  {
+   "keep": "ccc6cb2b-9b8c-4485-9ed5-3e474e38554b",
+   "gone": "bd4bdf11-8613-467e-83ec-13271a8c859e",
+   "name": "ЛЕНОР Омекнувач Спринг",
+   "members": [
+    "43b7872a-d755-4dbb-8a16-e93ca0c47433"
+   ]
+  },
+  {
+   "keep": "37ffd3f8-bcf0-433a-95b2-742c1ae809a8",
+   "gone": "7100400e-005c-4005-95ca-045157f1304f",
+   "name": "ЛЕНОР Голд Орхидеја Арома Перли 150 г.",
+   "members": [
+    "33a31c22-cb43-415a-8566-0ea4981d6cc9"
+   ]
+  },
+  {
+   "keep": "abb3fc42-6aac-4220-b3f3-e05bc965dc3c",
+   "gone": "c17d1024-3ffc-4430-ae23-dee38f389d81",
+   "name": "ЛЕНОР Спринг Авејк Арома Перли 150 г.",
+   "members": [
+    "9fe523dd-939d-45e9-b964-e66f66e9d9a6"
+   ]
+  },
+  {
+   "keep": "a255d41d-cec7-47da-9f4a-102848c9f886",
+   "gone": "7a616d39-2a55-4615-b23b-07da59d7f30a",
+   "name": "ЛЕНОР Гранули Спринг 270г",
+   "members": [
+    "c601b124-b661-40ee-99c9-e969631fa6b4"
+   ]
+  },
+  {
+   "keep": "b50f4752-c441-4b18-87ec-e04d8cebcf13",
+   "gone": "97a97b2a-5619-4aa1-bc09-378071626853",
+   "name": "ЛЕНОР Гранули 210гр",
+   "members": [
+    "bd20b3d6-632d-4c83-835b-09ea9447ebf5"
+   ]
+  },
+  {
+   "keep": "4450223d-c3c8-459b-8683-3835a5e66ea9",
+   "gone": "e728ed67-bdae-469a-8198-068c2c395fa2",
+   "name": "ЛЕНОР Omek.lenor EIR Freш Vajnd 33 Prawa",
+   "members": [
+    "ecd09703-0411-465f-934c-dadaf0b762b4"
+   ]
+  },
+  {
+   "keep": "a16169a2-c4e5-4f50-b3a1-7ad85f2cc4ea",
+   "gone": "9fb60395-4c25-4883-80d2-358af5f02392",
+   "name": "ЛЕНОР Omek.lenor Freш EIR Tropikal 33 Prawa",
+   "members": [
+    "f5c93d7f-8b9e-49b4-914d-0d7555e80c02"
+   ]
+  },
+  {
+   "keep": "4abbd155-799d-42a1-90eb-be2fe7e4a5e5",
+   "gone": "fffe4b5b-a5d9-4ef6-9efd-5e706cf05f2a",
+   "name": "ЛЕНОР Омекнувач Флорал 239мл",
+   "members": [
+    "378b7880-0fdf-4be1-8c45-d2e3d9b1871b"
+   ]
+  }
+ ],
+ "images": []
+}

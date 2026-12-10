@@ -1,0 +1,64 @@
+{
+ "brand": {
+  "id": "1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade",
+  "canonical_name": "Ленор",
+  "canonical_name_en": "Lenor",
+  "website_url": "https://www.lenor.co.uk/en-gb",
+  "logo_url": "https://img.smetka.mk/brands/1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade-logo-0c21d07dbd.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1edd57c1-edd9-4ff9-a4ed-fbc5cc56bade-image-2c167f134c.webp",
+  "logo_source_url": null,
+  "description": "Lenor is Procter & Gamble's fabric softener brand. It comes in many scents, from Spring Awakening to Ocean Breeze, as liquids and scent boosters.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ленор е брендот на Procter & Gamble за омекнувачи. Доаѓа во многу мириси, од Spring Awakening до Ocean Breeze, како течен омекнувач и мирисни зрнца."
+  ],
+  [
+   "sq",
+   null,
+   "Lenor është marka e Procter & Gamble për zbutës rrobash. Vjen në shumë aroma, nga Spring Awakening te Ocean Breeze, si lëng dhe kokrriza aromatike."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "1392d150-fdac-4db1-a17c-68c70dd0ff7c",
+   "url": "https://s13emagst.akamaized.net/products/92366/92365027/images/res_b9ca7c0edcae47276252bd7ce5cde12f.jpg"
+  },
+  {
+   "gold": "b603e2f2-ccc9-4ae9-9e22-f3d45c9a7906",
+   "url": "https://www.helenscare.gr/wp-content/uploads/2024/05/LENOR-%CE%9C%CE%91%CE%9B%CE%91%CE%9A%CE%A4%CE%99%CE%9A%CE%9F-82%CE%BC%CE%B5%CE%B6.-1722ml-GOLD-ORCHID-JOY.jpg"
+  },
+  {
+   "gold": "2561b5cd-0846-4813-88fc-c04f898268b4",
+   "url": "https://s13emagst.akamaized.net/products/92366/92365056/images/res_3ca774f265597e505eb73c24fc61de0d.jpg"
+  },
+  {
+   "gold": "46cf6eb5-3605-46da-a9d5-bb291656468c",
+   "url": "https://images.ctfassets.net/s0lodsnpsezb/216750_M/64866ebb843da56d5fd1484d8e54323a/216750.png"
+  },
+  {
+   "gold": "af7e325a-f530-4aee-943f-8a1f4725254a",
+   "url": "https://www.pure-gaming.fr/4001425-large_default/lenor-concentrated-fabric-softener-spring-awakening-87-washes.jpg"
+  },
+  {
+   "gold": "d673d9b3-2c98-4de5-b933-78d3b20bcb12",
+   "url": "https://s13emagst.akamaized.net/products/92366/92365031/images/res_37b351bf0250ff07aa8381204e33c8af.jpg?width=450&height=450&hash=F9803178063424FD737C14CA29E595EA"
+  },
+  {
+   "gold": "df8a4a85-036e-4c2b-bf46-8ce6f8370c1e",
+   "url": "https://s13emagst.akamaized.net/products/118667/118666028/images/res_ab5fe6ebcc5bef3b634a5ab21ff849ac.png"
+  },
+  {
+   "gold": "f872e6ea-db3e-4d17-b745-0906645f109f",
+   "url": "https://s13emagst.akamaized.net/products/119808/119807856/images/res_8fbaf4a371ca265e42b06212814d6503.png"
+  }
+ ]
+}
