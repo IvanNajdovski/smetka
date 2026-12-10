@@ -269,6 +269,11 @@ Products: 352 → 232 golds (321 → 219 released). Ops: `ops/009_colgate.json`.
   "Максфреш 100" (white?), Total Sensitivity vs Sensitivity & Gum,
   bare "360" brushes, sets.
 
+Images (`ops/009b_colgate_images.json`): 11 of 25 imageless golds sold at
+3+ chains. Skipped where the variant or pack couldn't be told from the name
+(Max White and Multi mouthwashes, Maxfresh colour, sets, plain/360
+toothbrushes, single vs 2-pack brushes, Sensation vs Advanced White).
+
 ## 010 Dove (Unilever), 18 chains
 
 Page: site, logo and EN/MK/SQ text OK. Alias "Еко Јорк" deleted (it
