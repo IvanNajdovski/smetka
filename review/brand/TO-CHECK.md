@@ -38,6 +38,11 @@ settled.
   so the same bulb can sit in two golds; Spar's LED 50 W and 80 W under
   different item codes.
 
+- **Evropa** Spar's Simfonija box 17 g (`d01a0ad3`): probably 170 g, which
+  would make it Zito's Simfonija With Love 170 g (`1579e575`).
+- **Evropa** Spar's red Simfonija 200 g (`af39e83e`) vs the mix
+  (`02e3bc9d`).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
