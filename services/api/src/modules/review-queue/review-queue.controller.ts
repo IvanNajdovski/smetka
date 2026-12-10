@@ -7,6 +7,7 @@ import {
   resolveListingCheckSchema,
   resolveSizeReviewSchema,
   reviewQueueQuerySchema,
+  setStoreHoursSchema,
 } from '@smetka/validation';
 import type {
   TResolveCategoryConflictInput,
@@ -15,6 +16,7 @@ import type {
   TResolveListingCheckInput,
   TResolveSizeReviewInput,
   TReviewQueueQuery,
+  TSetStoreHoursInput,
 } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
@@ -108,6 +110,20 @@ export class ReviewQueueController {
   @Get('held-gold')
   async heldGold(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
     return this.reviewQueueService.heldGold(query);
+  }
+
+  // To review > Store hours: the chain's, Google's and a person's week per store
+  @Get('store-hours')
+  async storeHours(@Query(new ZodValidationPipe(reviewQueueQuerySchema)) query: TReviewQueueQuery) {
+    return this.reviewQueueService.storeHours(query);
+  }
+
+  @Post('store-hours/:storeId')
+  async setStoreHours(
+    @Param('storeId', ParseUUIDPipe) storeId: string,
+    @Body(new ZodValidationPipe(setStoreHoursSchema)) body: TSetStoreHoursInput,
+  ) {
+    return this.reviewQueueService.setStoreHours(storeId, body);
   }
 
   private limit(raw: string | undefined, fallback: number): number {

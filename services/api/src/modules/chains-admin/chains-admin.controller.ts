@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import type { FastifyRequest } from 'fastify';
 
-import { adminListQuerySchema, updateChainSchema } from '@smetka/validation';
-import type { TAdminListQuery, TUpdateChainInput } from '@smetka/validation';
+import { adminListQuerySchema, updateChainSchema, updateStoreStatusSchema } from '@smetka/validation';
+import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreStatusInput } from '@smetka/validation';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   removeOtherVersions,
@@ -47,6 +47,20 @@ export class ChainsAdminController {
   @Get('page')
   async page(@Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
     return this.chainsAdminService.page(query);
+  }
+
+  // the chain page: its stores with hours and open/closed status
+  @Get(':slug/stores')
+  async stores(@Param('slug') slug: string, @Query(new ZodValidationPipe(adminListQuerySchema)) query: TAdminListQuery) {
+    return this.chainsAdminService.stores(slug, query);
+  }
+
+  @Patch('stores/:storeId/status')
+  async setStoreStatus(
+    @Param('storeId', ParseUUIDPipe) storeId: string,
+    @Body(new ZodValidationPipe(updateStoreStatusSchema)) body: TUpdateStoreStatusInput,
+  ) {
+    return this.chainsAdminService.setStoreStatus(storeId, body);
   }
 
   @Patch(':id')

@@ -15,6 +15,7 @@ import {
   primaryKey,
   smallint,
   text,
+  time,
   timestamp,
   unique,
   uniqueIndex,
@@ -225,6 +226,9 @@ export const stores = pgTable(
     // CLOSED_TEMPORARILY or CLOSED_PERMANENTLY, with when it was fetched
     businessStatus: varchar('business_status', { length: 24 }),
     businessStatusCheckedAt: timestamp('business_status_checked_at', { withTimezone: true }),
+    // set by a person on the admin's chain page: the Google scripts leave
+    // business_status alone (migration 0100)
+    businessStatusManual: boolean('business_status_manual').notNull().default(false),
     // a branch of a chain priced nationally (dm, Eurofarm): shown on the
     // chain page's map, matched by receipts, never given prices (those stay
     // on the chain's one synthetic store); migration 0071
@@ -244,6 +248,34 @@ export const stores = pgTable(
       table.externalId,
     ),
     uniqueIndex('stores_store_no_idx').on(table.storeNo),
+  ],
+);
+
+// Opening hours per store, weekday (ISO 1 Monday .. 7 Sunday) and source:
+// 'site' (the chain's own data), 'google' (Places regularOpeningHours) or
+// 'manual'. One row per opening period (a lunch break makes two); a closed
+// day is one row with opens/closes NULL; no row = unknown. Written by
+// services/ingest's store_hours.py (migration 0100).
+export const storeOpeningHours = pgTable(
+  'store_opening_hours',
+  {
+    storeId: uuid('store_id')
+      .notNull()
+      .references(() => stores.id, { onDelete: 'cascade' }),
+    source: varchar('source', { length: 16 }).notNull(),
+    weekday: smallint('weekday').notNull(),
+    period: smallint('period').notNull().default(0),
+    opens: time('opens'),
+    closes: time('closes'),
+    // the text the hours were read from
+    raw: text('raw'),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.storeId, table.source, table.weekday, table.period] }),
+    check('store_opening_hours_weekday_check', sql`${table.weekday} BETWEEN 1 AND 7`),
+    check('store_opening_hours_source_check', sql`${table.source} IN ('site', 'google', 'manual')`),
+    check('store_opening_hours_times_check', sql`(${table.opens} IS NULL) = (${table.closes} IS NULL)`),
   ],
 );
 

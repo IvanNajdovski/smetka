@@ -32,6 +32,96 @@ export interface IStore {
   geocodeConfidence?: number;
 }
 
+export type TStoreHoursSource = 'site' | 'google' | 'manual';
+
+/** one opening period of a store on one weekday (store_opening_hours, migration 0100); opens/closes null = closed that day */
+export interface IStoreOpeningHours {
+  storeId: string;
+  source: TStoreHoursSource;
+  /** ISO weekday: 1 Monday .. 7 Sunday */
+  weekday: number;
+  /** 0, or 1 for the second period of a day with a break */
+  period: number;
+  /** HH:MM:SS */
+  opens?: string;
+  /** HH:MM:SS; 24:00:00 = until midnight */
+  closes?: string;
+  raw?: string;
+  checkedAt: string;
+}
+
+/** why a store is on To review > Store hours (the chips' keys) */
+export enum StoreHoursReasonEnum {
+  /** the chain's hours and Google's differ on some day */
+  Differ = 'differ',
+  /** only Google has hours */
+  GoogleOnly = 'google_only',
+  /** only the chain has hours (Google couldn't confirm the store) */
+  SiteOnly = 'site_only',
+  /** no hours from anywhere yet */
+  NoHours = 'no_hours',
+  /** a person entered them (source 'manual'); kept findable for edits */
+  Done = 'done',
+}
+
+/** one opening period, HH:MM ("24:00" = until midnight) */
+export interface IStoreHoursPeriod {
+  opens: string;
+  closes: string;
+}
+
+/** one weekday (ISO 1 Monday .. 7 Sunday); no periods = closed. A day missing from a list is unknown. */
+export interface IStoreHoursDay {
+  weekday: number;
+  periods: IStoreHoursPeriod[];
+}
+
+/** To review > Store hours: one store with every source's week side by side */
+export interface IStoreHoursReviewItem {
+  storeId: string;
+  chainSlug: string;
+  chainName: string;
+  name: string;
+  address: string;
+  town?: string;
+  lat?: number;
+  lng?: number;
+  googlePlaceId?: string;
+  /** Google's OPERATIONAL / CLOSED_TEMPORARILY / CLOSED_PERMANENTLY */
+  businessStatus?: string;
+  /** none when the chain and Google agree */
+  reason?: StoreHoursReasonEnum;
+  site: IStoreHoursDay[];
+  google: IStoreHoursDay[];
+  manual: IStoreHoursDay[];
+  /** the text each source's hours were read from */
+  siteRaw?: string;
+  googleRaw?: string;
+}
+
+/** Google's business status values, also what a person sets on the chain page */
+export type TStoreBusinessStatus = 'OPERATIONAL' | 'CLOSED_TEMPORARILY' | 'CLOSED_PERMANENTLY';
+
+/** the admin's chain page: one store with its hours and status */
+export interface IChainStoreAdmin extends IStoreHoursReviewItem {
+  /** the status was set by a person (the Google scripts leave it alone) */
+  businessStatusManual: boolean;
+  /** a branch of a nationally priced chain (dm, Eurofarm): no price list of its own */
+  locatorOnly: boolean;
+}
+
+/** quick filters of a chain's store list */
+export enum ChainStoreFilterEnum {
+  /** the chain's hours and Google's differ */
+  Differ = 'differ',
+  /** only one source has hours */
+  OneSource = 'oneSource',
+  /** no hours at all */
+  NoHours = 'noHours',
+  /** temporarily or permanently closed */
+  Closed = 'closed',
+}
+
 /** fiscal till serial parsed from a receipt QR (ACnnnnnnnnn). Several tills per store — this maps a scan to a store with certainty, no OCR needed. */
 export interface IFiscalDevice {
   id: string;

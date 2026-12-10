@@ -27,6 +27,7 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
+  TSetStoreHoursInput,
 } from '@smetka/validation';
 
 import * as adminService from '@/api/services/admin/admin.service';
@@ -567,6 +568,28 @@ export const useHeldGoldQuery = (page: number, pageSize: number, filters: IQueue
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+export const useStoreHoursReviewQuery = (page: number, pageSize: number, filters: IQueueFilters = {}, enabled = true) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'store-hours', filters, page],
+    queryFn: () => adminService.listStoreHoursReview(queueQuery(filters, page, pageSize)),
+    enabled,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useSetStoreHoursMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ storeId, body }: { storeId: string; body: TSetStoreHoursInput }) => adminService.setStoreHours(storeId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      // the chain page shows the store's new hours at once
+      queryClient.invalidateQueries({ queryKey: [...ADMIN_DATA_QUERY_KEY, 'chain-stores'] });
+    },
+  });
+};
 
 export const useImageSuggestionsQuery = (page: number, pageSize: number) =>
   useQuery({

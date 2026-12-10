@@ -20,6 +20,7 @@ import {
   useSizeReviewsQuery,
   useDuplicatesQuery,
   useAuditFindingsQuery,
+  useStoreHoursReviewQuery,
 } from '@/api/queries/admin/admin.queries';
 import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
@@ -28,6 +29,7 @@ import {
   ChainAdminFilterEnum,
   ManufacturerAdminFilterEnum,
   SilverReviewModeEnum,
+  StoreHoursReasonEnum,
 } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -42,6 +44,8 @@ import { ProductNameCard } from '@/components/cards/product-name-card/product-na
 import { AuditFindingCard } from '@/components/cards/audit-finding-card/audit-finding-card.component';
 import { auditKindLabel } from '@/components/cards/audit-finding-card/audit-finding-card.helpers';
 import { DuplicatePairCard } from '@/components/cards/duplicate-pair-card/duplicate-pair-card.component';
+import { StoreHoursCard } from '@/components/cards/store-hours-card/store-hours-card.component';
+import { STORE_HOURS_REASON_LABELS } from '@/components/cards/store-hours-card/store-hours-card.constants';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
 import { FilterChip, Skeleton } from '@smetka/ui';
@@ -119,6 +123,7 @@ const ToReviewContent = () => {
   const sizesQuery = useSizeReviewsQuery(pageOf('sizes'), QUEUE_PAGE_SIZE);
   const productNamesQuery = useProductNameReviewsQuery(pageOf('names'), QUEUE_PAGE_SIZE, filtersOf('names'), tab === 'names');
   const namesQuery = useEnglishNameReviewsQuery(pageOf('englishNames'), QUEUE_PAGE_SIZE, filtersOf('englishNames'), tab === 'englishNames');
+  const storeHoursQuery = useStoreHoursReviewQuery(pageOf('storeHours'), QUEUE_PAGE_SIZE, filtersOf('storeHours'), tab === 'storeHours');
   const brandsQuery = useSilverReviewSampleQuery(
     SilverReviewModeEnum.UndeterminedBrand,
     pageOf('brands'),
@@ -180,6 +185,10 @@ const ToReviewContent = () => {
     () => (brandDoubtsQuery.data?.items ?? []).filter((s) => !done.has(s.id)),
     [brandDoubtsQuery.data, done],
   );
+  const storeHours = useMemo(
+    () => (storeHoursQuery.data?.items ?? []).filter((s) => !done.has(s.storeId)),
+    [storeHoursQuery.data, done],
+  );
   const isNewTab = NEW_TABS.some((t) => t.tab === tab);
   const queueTab = (isNewTab ? 'listings' : tab) as TQueueTab;
   const activeQuery = {
@@ -198,6 +207,7 @@ const ToReviewContent = () => {
     brands: brandsQuery,
     brandDoubts: brandDoubtsQuery,
     brandImages: brandImagesQuery,
+    storeHours: storeHoursQuery,
   }[queueTab];
   const activeHint = [...QUEUE_TABS, ...NEW_TABS].find((t) => t.tab === tab)?.hint;
   const tabLabel = (t: TReviewTab) => [...QUEUE_TABS, ...NEW_TABS].find((q) => q.tab === t)?.label ?? t;
@@ -217,6 +227,7 @@ const ToReviewContent = () => {
     brands: brandRows.length,
     brandDoubts: brandDoubtRows.length,
     brandImages: brandImageGroups.length,
+    storeHours: storeHours.length,
   }[queueTab];
 
   const activeTotal = activeQuery.data?.total;
@@ -230,8 +241,15 @@ const ToReviewContent = () => {
         ? heldGoldQuery.data?.filterCounts
         : queueTab === 'audit'
           ? auditQuery.data?.filterCounts
-          : undefined;
-  const chipLabel = queueTab === 'audit' ? auditKindLabel : blockerLabel;
+          : queueTab === 'storeHours'
+            ? storeHoursQuery.data?.filterCounts
+            : undefined;
+  const chipLabel =
+    queueTab === 'audit'
+      ? auditKindLabel
+      : queueTab === 'storeHours'
+        ? (key: string) => STORE_HOURS_REASON_LABELS[key as StoreHoursReasonEnum] ?? key
+        : blockerLabel;
 
   const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
   const goToPage = list.setPage;
@@ -429,6 +447,12 @@ const ToReviewContent = () => {
         <div className="space-y-4">
           {auditFindings.map((f) => (
             <AuditFindingCard key={f.id} finding={f} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'storeHours' ? (
+        <div className="space-y-3">
+          {storeHours.map((s) => (
+            <StoreHoursCard key={s.storeId} item={s} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'sizes' ? (

@@ -1,6 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TAdminSilverListQuery,
+  TUpdateAdminGoldInput,
+  TUpdateAdminSilverInput,
+  TUpdateStoreStatusInput,
+} from '@smetka/validation';
 
 import * as adminDataService from '@/api/services/admin/admin-data.service';
 
@@ -23,6 +29,21 @@ export const useChainsPageQuery = (query: Partial<TAdminListQuery>) =>
     queryFn: () => adminDataService.pageChains(query),
     placeholderData: keepPreviousData,
   });
+
+export const useChainStoresQuery = (slug: string, query: Partial<TAdminListQuery>) =>
+  useQuery({
+    queryKey: [...ADMIN_DATA_QUERY_KEY, 'chain-stores', slug, query],
+    queryFn: () => adminDataService.pageChainStores(slug, query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useSetStoreStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ storeId, body }: { storeId: string; body: TUpdateStoreStatusInput }) => adminDataService.setStoreStatus(storeId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...ADMIN_DATA_QUERY_KEY, 'chain-stores'] }),
+  });
+};
 
 export const useBrandsPageQuery = (query: Partial<TAdminListQuery>) =>
   useQuery({
