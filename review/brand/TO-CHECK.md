@@ -82,6 +82,15 @@ settled.
   Vegeta (brand rule). Tinex's "ЦРН БИБЕР СО МЕЛНИЦА 45 ГР" (`e9f6397a`):
   grinder 42 g or ground 45 g?
 
+- **Labello**: the "ЛАБЕЛО МЕЛЕМ" 4.5 g lip ointments (Vero, Ramstore,
+  Spar "MELEM ZA USNI"; `844db4ee`, `3603a8f4`, `9d5afc3a`, `852ea909`,
+  `0c9d2bd3`, `cce11ecd`) look like a separate "Мелем" brand, not
+  Beiersdorf; Spar's "BON LIP 4.5GR" (`01b6b629`) and Montenegro's
+  "ДЕТСКО 059 АИМА" (`78a3c4aa`) too. Watermelon 4.8 g sits in two
+  products (`e1875550`, `1509f7ee`; dm and Montenegro list both, one as
+  Disney). Chains' Nivea codes disagree (85071/85072 are cherry, cherry
+  apple or Forest depending on the chain).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
