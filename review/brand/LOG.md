@@ -320,3 +320,25 @@ muesli 750.
   plain oat flakes, Spar's vegan peanut/cocoa/chickpea spread, dm's
   probiotic quinoa porridge, Elements chips and Bronhovit/Sovita under their
   own brands.
+
+## 012 Rexona (Unilever), 18 chains
+
+Page: site, logo, EN/MK/SQ text OK.
+
+Products: 215 → 117 golds (105 released, 51 with image). Ops:
+`ops/012_rexona.json`.
+- Several chains list a scent twice, plain and "АДВАНС" (Vero, Ramstore and
+  dm: Aloe Vera; Ramstore, Montenegro and Zurmarket: Sexy; Montenegro,
+  Zurmarket and Vero: Cobalt; Ramstore and Vero: Quantum, Clear vs
+  Invisible Pure/Aqua). Those stay two products, and listings that name
+  the line were sorted between them. Where no chain lists both, the
+  spellings were merged into one.
+- Zegin's and Spar's sizeless rows merged, Tinex's typos (СЕХУ, СХОМЕР,
+  АДВЕНТЕ) too. Moved out: dm's and Montenegro's "АОБ ВАЈЛД РОУЗ" from
+  Diamond Black, Vero's "БЕЛИ ЦВЕТОВИ" from Cotton, Viola's B&W stick from
+  Cotton, Kipper's "ИНВИЗ. БВ" from Invisible Ice, KAM's generic men's spray.
+- Left: chains that don't say which line (Kipper, Dim, Spar, Zito, Zurmarket's
+  plain names beside Advanced ones), Vero's "МАКС ПРОТЕКШН КОБАЛТ" (in plain
+  Cobalt), dm's "АДВАНС АКВА" in men's Marine, Spar's Sport Gold Defence,
+  Zegin's second rows, Ramstore's "ЗА МАЖИ БЛЕК&ВАЈТ", women's "Clear Aqua"
+  vs "Invisible Aqua" sticks, generic "ДЕО ЗА ЖЕНИ/МАЖИ" rows, sets.
