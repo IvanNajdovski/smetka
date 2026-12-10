@@ -451,3 +451,23 @@ Images: none added. The 4 imageless golds at 3+ chains (loose mint 30 g,
 rosehip 100 g, green 50 g, Energy+Imuno set) only found photos of the US
 "Good Nature" tea brand or of other sets; goodnature.com.mk is the place to
 look by hand.
+
+## 017 Head & Shoulders (P&G)
+
+Page: site, logo, EN/MK/SQ text OK. Alias "Манки Шолдерс" moved to the
+Monkey Shoulder whisky brand by SQL (no Head & Shoulders row used it).
+
+Products: 85 → 75 golds (72 released, 33 with image). Ops:
+`ops/017_head_shoulders.json`. Already well matched; merged Zegin's
+sizeless Classic Clean 2in1 330/625, Zito's second Classic 330, dm's second
+Menthol Fresh 625, Spar's 2in1 Citrus 360, Derma X Pro Soothe 145 and
+Hydration 220 conditioners, Thick & Strong 800, Kipper's Classic 400.
+Kept apart where one chain lists both: plain vs 2in1 Citrus 360 (Spar,
+Zurmarket), Menthol Fresh vs "УЗО" Menthol 400 (dim, Zurmarket). Split
+Ramstore's "КАПЕТАН 800 МЛ" out of Classic Clean 800 (new ca135fc7); moved
+Vero's Classic Clean 2in1 800 to the 2in1 gold.
+- Left: Stokomak's "2во1 КЛАСИК 400" in plain Classic 400, Zito's "БАЛЗАМ
+  ДЕРМА Х 145" (Soothe or Hydration?), the 220 ml Derma X Pro conditioner
+  gold mixing Ramstore Soothe with unnamed Tinex/Zito rows, Spar's 7in1 and
+  220 ml Derma rows, Zegin's "SOOTHE.BALM" under shampoo, Kam's "ЗА КОСА
+  Х'Ш 800МЛ" in Menthol 800.

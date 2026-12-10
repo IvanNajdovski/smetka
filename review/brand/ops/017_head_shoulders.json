@@ -1,0 +1,22 @@
+{"brand": "Head & Shoulders",
+ "move": [["be34d038", "b90d17a9"]],
+ "merge": [
+  ["6e949b57", ["28cc4f08"]],
+  ["9b762c67", ["42deb183"]],
+  ["90832d16", ["f79c0116"]],
+  ["39b53d1a", ["e1407f08"]],
+  ["a613a22c", ["a4aa2cfb"]],
+  ["878f3576", ["e664bede"]],
+  ["189a5938", ["2a1bcd0e"]],
+  ["1553177c", ["4f42b378"]],
+  ["7df7d1bf", ["ad6667ba"]],
+  ["40be26db", ["a9e3420d"]],
+  ["7bed6cf2", ["c355b602"]]],
+ "split": [["a44f1872", ["b1f35c05"], "Ramstore's Captain 800 ml is not Classic Clean"]],
+ "rename": [
+  ["6e949b57", "ХЕД ЕНД ШОЛДЕРС Дерма Х Про Сут Балсам 145мл", "Head & Shoulders Derma X Pro Soothe Conditioner 145ml"],
+  ["9b762c67", "ХЕД ЕНД ШОЛДЕРС Дерма Х Про Хидрејшн Регенератор 220мл", "Head & Shoulders Derma X Pro Hydration Conditioner 220ml"],
+  ["90832d16", "ХЕД ЕНД ШОЛДЕРС Шампон 2во1 Цитрус 360мл", "Head & Shoulders Citrus Fresh 2in1 Shampoo 360ml"],
+  ["39b53d1a", "ХЕД ЕНД ШОЛДЕРС Шампон Ментол УЗО 400мл", "Head & Shoulders Menthol Shampoo UZO 400ml"],
+  ["b90d17a9", "ХЕД ЕНД ШОЛДЕРС Шампон 2во1 Класик Клин 800мл", "Head & Shoulders Classic Clean 2in1 Shampoo 800ml"],
+  ["40be26db", "ХЕД ЕНД ШОЛДЕРС Шампон Тик&Стронг 800мл", "Head & Shoulders Thick & Strong Shampoo 800ml"]]}
