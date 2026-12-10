@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "c4368c5a-98a2-440b-a84b-030a35227382",
+  "canonical_name": "Дивела",
+  "canonical_name_en": "Divella",
+  "website_url": "https://www.divella.it/en/",
+  "logo_url": "https://img.smetka.mk/brands/c4368c5a-98a2-440b-a84b-030a35227382-logo-a387bb6786.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c4368c5a-98a2-440b-a84b-030a35227382-image-4d6e396681.webp",
+  "logo_source_url": null,
+  "description": "Divella is the pasta of the Italian company of the same name from Rutigliano near Bari, made from durum wheat, with whole-wheat and gluten-free lines.",
+  "notes": "Tomato sauce (500g brick, \"Bela Rosa Divela\") — no identifiable producer/official site found under this exact name. The ДИВЕЛА ЗАЧИН seasonings (250/450/900 g) are Divella-branded for MK, confirmed by the user 2026-09-29 — not a separate company.",
+  "manufacturer_id": "d9eeaabb-66a5-4e7e-84f3-bd20911250fd"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дивела е тестенината на истоимената италијанска компанија од Рутиљано кај Бари, од дурум пченица, со интегрална и безглутенска линија."
+  ],
+  [
+   "sq",
+   null,
+   "Divella është makarona e kompanisë italiane me të njëjtin emër nga Rutigliano pranë Barit, nga grurë i fortë, me linja integrale dhe pa gluten."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "f67c1e9c-9f75-4148-9ef5-54a2e44bcf4c",
+   "url": "https://mercantilnovaera.vteximg.com.br/arquivos/ids/176676-1000-1000/Massa-Italiana-Fettuccine-N%C2%B090-Divella-Pacote-500g.jpg?v=637530791126570000"
+  }
+ ]
+}

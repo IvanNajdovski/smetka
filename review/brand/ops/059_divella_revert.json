@@ -1,0 +1,361 @@
+{
+ "brand": {
+  "id": "c4368c5a-98a2-440b-a84b-030a35227382",
+  "canonical_name": "Дивела",
+  "canonical_name_en": "Divella",
+  "website_url": "https://www.divella.it/en/",
+  "logo_url": "https://img.smetka.mk/brands/c4368c5a-98a2-440b-a84b-030a35227382-logo-a387bb6786.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c4368c5a-98a2-440b-a84b-030a35227382-image-4d6e396681.webp",
+  "logo_source_url": null,
+  "description": "Divella is the pasta of the Italian company of the same name from Rutigliano near Bari, made from durum wheat, with whole-wheat and gluten-free lines.",
+  "notes": "Tomato sauce (500g brick, \"Bela Rosa Divela\") — no identifiable producer/official site found under this exact name. The ДИВЕЛА ЗАЧИН seasonings (250/450/900 g) are Divella-branded for MK, confirmed by the user 2026-09-29 — not a separate company.",
+  "manufacturer_id": "d9eeaabb-66a5-4e7e-84f3-bd20911250fd"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дивела е тестенината на истоимената италијанска компанија од Рутиљано кај Бари, од дурум пченица, со интегрална и безглутенска линија."
+  ],
+  [
+   "sq",
+   null,
+   "Divella është makarona e kompanisë italiane me të njëjtin emër nga Rutigliano pranë Barit, nga grurë i fortë, me linja integrale dhe pa gluten."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "9b82100b-74ec-4cb3-8697-1f2c7a34cd9b",
+   "from": "572ba3b3-a273-45dd-9f24-be90c552c85e",
+   "to": "ab1cd9c3-2e8f-4003-b35a-a97f231a9b7e"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "fed2b6fe-4dea-439e-8868-8662d056fd6e",
+   "gone": "188c5dc7-aaf3-4a63-af04-f2989436b089",
+   "name": "ДИВЕЛА Шпагети 500г",
+   "members": [
+    "f10a162c-9259-4520-aeff-f066ba18050f"
+   ]
+  },
+  {
+   "keep": "02f1c90c-e79a-436c-8c7c-19bb587eb8e2",
+   "gone": "95e1a37c-d11c-424d-89c4-c0979cd6551b",
+   "name": "ДИВЕЛА Шпагети 9 500г",
+   "members": [
+    "d1378367-00f9-48da-9084-170eb82e9606"
+   ]
+  },
+  {
+   "keep": "baf257c7-dd70-454c-808a-a566b9e4645e",
+   "gone": "43afac4f-8ec0-40e8-a103-73f298a10da8",
+   "name": "ДИВЕЛА Шпагети 6 Букатини 500г",
+   "members": [
+    "c7e06e62-765f-4e5a-a6e8-ab0f9f25c3b0"
+   ]
+  },
+  {
+   "keep": "b99a9f0c-fe85-44e3-9a81-2edae5292988",
+   "gone": "413bc0a1-6d83-4e6b-a649-c46337c8b26d",
+   "name": "ДИВЕЛА Макарони 17 500г",
+   "members": [
+    "3fc2107c-e2d1-41cb-8d08-b7a8bd9674f4"
+   ]
+  },
+  {
+   "keep": "5dc1d9c4-3b3e-4f44-8213-da2f683bf00a",
+   "gone": "5a6598ac-d61f-416a-b6b6-c181074191c0",
+   "name": "ДИВЕЛА Макарони 21",
+   "members": [
+    "a10bf648-fe5c-42fc-a0ea-07b299b8d9a2"
+   ]
+  },
+  {
+   "keep": "5dc1d9c4-3b3e-4f44-8213-da2f683bf00a",
+   "gone": "f79fc19b-db73-484d-b354-0f120587902e",
+   "name": "ДИВЕЛА Макарони Цанерони Ригати бр.21 500г",
+   "members": [
+    "caa2641d-88d7-4672-bc21-a7a017a07185"
+   ]
+  },
+  {
+   "keep": "fe934582-bbb5-4a3f-a615-787cbf4fc5c1",
+   "gone": "33e64df7-0f6e-460b-b746-3ce3defcf6e1",
+   "name": "ДИВЕЛА Макарони 24",
+   "members": [
+    "3909888d-540f-4fc0-ac5d-9504ec7b72f6"
+   ]
+  },
+  {
+   "keep": "be806288-ca7c-4a87-a3f7-4ad1f67ebaf5",
+   "gone": "0ba87830-d190-496e-9440-046e2b96ba4f",
+   "name": "ДИВЕЛА Макарони 27",
+   "members": [
+    "62d1deb4-397a-4850-87fc-92934d650ed6"
+   ]
+  },
+  {
+   "keep": "be806288-ca7c-4a87-a3f7-4ad1f67ebaf5",
+   "gone": "3965ba21-75ce-4e3e-819e-281363a352ff",
+   "name": "ДИВЕЛА Макарони 27 Пене Ригате 500г",
+   "members": [
+    "5c5ba0d2-1689-497a-9255-1775eceb148d"
+   ]
+  },
+  {
+   "keep": "cf098972-1a3b-4e8a-985b-d8cc045732ae",
+   "gone": "7c13090a-cb51-4323-ae09-9ec2ad47c19e",
+   "name": "ДИВЕЛА Макарони 29 500г",
+   "members": [
+    "816b09f0-2638-4a51-86dc-8e1eae78a7d6"
+   ]
+  },
+  {
+   "keep": "cf098972-1a3b-4e8a-985b-d8cc045732ae",
+   "gone": "23033abb-c496-489d-b8fa-5a609071a09b",
+   "name": "ДИВЕЛА Макарони бр.29 500г",
+   "members": [
+    "803b26f8-b9f6-4177-aeb9-25d9b4b63a4d",
+    "3ad01274-f7d8-4c17-881d-2fc352ee837f"
+   ]
+  },
+  {
+   "keep": "8e1ca40f-3163-4fc5-ba4b-2fdb5b6d72ee",
+   "gone": "046dcd16-fc69-44b5-b05c-73ad3831649e",
+   "name": "ДИВЕЛА Макарони 40",
+   "members": [
+    "8e48af15-103d-4d65-9fb3-408b1072fd97"
+   ]
+  },
+  {
+   "keep": "a503fb96-e117-4356-b617-fd8aa4b9514a",
+   "gone": "02acc516-1380-4dcb-b0a4-377d666fc939",
+   "name": "ДИВЕЛА Макарони 48",
+   "members": [
+    "aeff41ae-2d90-49db-9e6f-ab0dfd77a638"
+   ]
+  },
+  {
+   "keep": "711d7821-2657-4e2e-9dda-1ec28d804d9e",
+   "gone": "91634402-5b5e-48bf-88c8-6df391703753",
+   "name": "ДИВЕЛА Макарони 53",
+   "members": [
+    "189a1e24-3c39-4b71-80c1-aa39cb447053"
+   ]
+  },
+  {
+   "keep": "b4b034df-4b8d-4579-b86c-4653ab575b20",
+   "gone": "3b129ae8-2ec3-49c5-b868-50bb8e1e16ce",
+   "name": "ДИВЕЛА Макарони 54 500г",
+   "members": [
+    "bae48285-783c-4b87-9a5a-ea18ae6f85e9"
+   ]
+  },
+  {
+   "keep": "1b67b0df-aec9-4afc-b410-436cacace757",
+   "gone": "ee333760-6cbe-4cde-af85-0ff758170859",
+   "name": "ДИВЕЛА Тарана 500г",
+   "members": [
+    "ba9d7c44-95dc-48b2-9e21-a459d550f921"
+   ]
+  },
+  {
+   "keep": "1b67b0df-aec9-4afc-b410-436cacace757",
+   "gone": "c09761ca-a13c-4e17-b924-6bba4d166baa",
+   "name": "ДИВЕЛА Тестенини Семе Ди Мелоне 500г",
+   "members": [
+    "72f17a07-f62d-4410-bb6a-a944471d14f0"
+   ]
+  },
+  {
+   "keep": "2440322d-9a81-4214-b358-771f0bbf39a3",
+   "gone": "c07481af-f23d-4257-b8b7-1589a890ec09",
+   "name": "ДИВЕЛА Стелине бр. 74 Тестенини 500г",
+   "members": [
+    "375c2223-5d19-403e-b961-b42344dc1761"
+   ]
+  },
+  {
+   "keep": "4f8ee547-d0f6-4bd2-9ad5-0b86b367e687",
+   "gone": "b3333e4a-7ef8-4f0c-8528-a769b50efed2",
+   "name": "ДИВЕЛА Фиде бр.93 500г",
+   "members": [
+    "b9f7703d-3c86-4c9b-ac98-842def24c7f3"
+   ]
+  },
+  {
+   "keep": "f67c1e9c-9f75-4148-9ef5-54a2e44bcf4c",
+   "gone": "4f83c96c-4662-4119-aadd-044791aa854c",
+   "name": "ДИВЕЛА 90 Јуфки 500г",
+   "members": [
+    "58e264dc-6863-463b-8153-2c6d7e3c9f6b"
+   ]
+  },
+  {
+   "keep": "b8e4ae2b-0b11-41c5-afa0-c601768ebdf7",
+   "gone": "0dd5add2-7321-4e5d-be37-34109562ca51",
+   "name": "ДИВЕЛА Тестенини Лазањи бр.109 500г",
+   "members": [
+    "832e0904-5e98-4bfc-9785-d76dd8624997"
+   ]
+  },
+  {
+   "keep": "14049b4d-57ce-420e-8412-d4a636d2dab3",
+   "gone": "dd8fd8ec-4bca-4ad6-8b0a-f513073f9b61",
+   "name": "ДИВЕЛА Макарони 27 Интегрални 500г",
+   "members": [
+    "9e466115-29da-4969-89f3-68c01a4c14f6"
+   ]
+  },
+  {
+   "keep": "14049b4d-57ce-420e-8412-d4a636d2dab3",
+   "gone": "ac74b3a7-e16c-4965-82d5-106698a13c5f",
+   "name": "ДИВЕЛА Интегрални Тестенини 27 500г",
+   "members": [
+    "05287a7e-df7b-4415-8653-2cfff21c6cc3"
+   ]
+  },
+  {
+   "keep": "0fb8ca31-64c0-45bd-89ba-9e2c4e0b7fe5",
+   "gone": "92e4128c-ce49-4f21-963f-1f2a5e024f43",
+   "name": "ДИВЕЛА Интегрални Макарони 500гр",
+   "members": [
+    "f7655729-3772-4c5a-94f6-d6eca8f67532"
+   ]
+  },
+  {
+   "keep": "6ae6bb73-df17-4bf8-a135-c71f67435114",
+   "gone": "401e02ea-d137-49ff-910f-a6427f8bfa25",
+   "name": "ДИВЕЛА Интегрални Тестенини 8 500г",
+   "members": [
+    "58c49ab7-6e78-4391-b853-7eac18279de9"
+   ]
+  },
+  {
+   "keep": "6d1b2e2e-03ac-4470-aaf6-bbf365c939f1",
+   "gone": "53a85a85-09e8-4e7a-b631-b3e81ae29603",
+   "name": "ДИВЕЛА Макарони Колор 40 500гр",
+   "members": [
+    "9a560f96-0114-4233-a4a3-84c09d34d9b2"
+   ]
+  },
+  {
+   "keep": "6d1b2e2e-03ac-4470-aaf6-bbf365c939f1",
+   "gone": "0e6a10e8-e5ab-4ee6-935f-d47c29552a95",
+   "name": "ДИВЕЛА Макарони Колор 500гр",
+   "members": [
+    "3f67bafb-10c8-4251-ab13-6989d9ee2cae"
+   ]
+  },
+  {
+   "keep": "29be9dba-c070-4c0b-a13c-8a90f30dfd28",
+   "gone": "32bbe5e3-c14b-45f3-b673-0bea8baa1df3",
+   "name": "ДИВЕЛА Макарони Колор 500г",
+   "members": [
+    "8fae7796-7705-4bd2-9c00-66a09462bebc"
+   ]
+  },
+  {
+   "keep": "92564a07-360f-4571-989c-f0cff50186cf",
+   "gone": "40521368-628b-45c3-9182-f21d207b09ce",
+   "name": "ДИВЕЛА Макарони Без Глутен гр 400г",
+   "members": [
+    "004459e5-bda6-407b-9903-824310c0131f"
+   ]
+  },
+  {
+   "keep": "92564a07-360f-4571-989c-f0cff50186cf",
+   "gone": "82d7c867-1155-463a-9ca9-3b094acca989",
+   "name": "ДИВЕЛА Пење Ригате Без Глутен",
+   "members": [
+    "bab522ad-0721-46d2-b5d1-f77527c3dffd"
+   ]
+  },
+  {
+   "keep": "92564a07-360f-4571-989c-f0cff50186cf",
+   "gone": "9e29a2d2-0e44-4ed4-894c-3044dd9b400f",
+   "name": "ДИВЕЛА Безглутен Тестенини Пченка/Ориз",
+   "members": [
+    "6ffc245a-9332-40c6-b7ab-4868d2ce26ef"
+   ]
+  },
+  {
+   "keep": "57183c0e-999f-4a78-8bf8-eb1f6b61c94a",
+   "gone": "9232594c-b64e-4def-9a08-d27603c90f3d",
+   "name": "ДИВЕЛА Тестенини Фусили Без Глутен 400г",
+   "members": [
+    "bc150ca3-6a8a-4bc8-9efa-7260f59790fa"
+   ]
+  },
+  {
+   "keep": "57183c0e-999f-4a78-8bf8-eb1f6b61c94a",
+   "gone": "55b8719b-aa20-4a59-b6f7-5ed522aa38e0",
+   "name": "ДИВЕЛА Фусили Без Глутен 400г",
+   "members": [
+    "4beb17e3-98b1-4ce5-9076-12588cc76a55"
+   ]
+  },
+  {
+   "keep": "57183c0e-999f-4a78-8bf8-eb1f6b61c94a",
+   "gone": "e1fa2cae-6f5a-4075-8885-d9d6944f8a9e",
+   "name": "ДИВЕЛА Фусили Без Пченка/Ориз 400г",
+   "members": [
+    "05a9075b-19c5-49fa-a3ba-8188d607e7fa"
+   ]
+  },
+  {
+   "keep": "a3dd4aa6-e76e-43e1-86bd-7df36f7817e6",
+   "gone": "904c8bb0-3842-4154-a2f8-4f87275d6af8",
+   "name": "ДИВЕЛА Сос Пронто Медитеранеа 680мл",
+   "members": [
+    "cabbee33-710e-4720-9c66-948e85110f6c"
+   ]
+  },
+  {
+   "keep": "3d9ed79b-6bd1-4453-b22d-71535f5001b0",
+   "gone": "842a1902-a786-4a08-970e-be7b09e6e14b",
+   "name": "ДИВЕЛА Њоки 500г",
+   "members": [
+    "c694467a-a44d-4215-8ed9-e975b8487b23",
+    "67ba599c-a4a4-4f33-9cc4-955f36108772"
+   ]
+  },
+  {
+   "keep": "adfeef48-5c34-4114-90a6-cb805cb2c687",
+   "gone": "138c4779-1b37-459f-9ae9-b8f5467cb690",
+   "name": "ДИВЕЛА Екстра Вирџин Маслиново Масло 1л",
+   "members": [
+    "a1ccdebf-f62b-46bc-9f09-112dbf6a27e3"
+   ]
+  },
+  {
+   "keep": "d21a7e58-63d9-462a-b54f-06de076a9e66",
+   "gone": "d32d9f8d-e73a-4688-9412-4f6fb193e331",
+   "name": "ДИВЕЛА Ottimini Integralni Kolaci",
+   "members": [
+    "4e5ad692-a677-4780-8fa1-de8f3d1813f1",
+    "5f586697-6ea4-484e-be71-a0274b560764"
+   ]
+  },
+  {
+   "keep": "bbc17829-7456-4b59-a562-cc55a067d350",
+   "gone": "a0219866-0b33-4393-b39a-1f74c6faf932",
+   "name": "ДИВЕЛА Колачи 400гр",
+   "members": [
+    "a962e6c0-9043-450c-8aaa-bed94dc7794c"
+   ]
+  },
+  {
+   "keep": "0b9eaca8-4641-445c-bdcb-e841439d083a",
+   "gone": "8127e94e-8bc2-47e3-822a-e5a139be22ed",
+   "name": "ДИВЕЛА Сет Тестенини 2+1 Гратис 3x500г",
+   "members": [
+    "4c399c29-4e93-4082-a384-fd91b7224e55"
+   ]
+  }
+ ],
+ "images": []
+}

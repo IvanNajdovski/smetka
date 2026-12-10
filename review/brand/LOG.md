@@ -1436,3 +1436,25 @@ Names: 59 tidied (units, "Вит."/"Витам" leftovers, bonus packs as
 
 Images: 2 of 10 imageless golds at 3+ chains (aluminium-free baking
 soda 300 g, peppermint sweets); no exact packs for the rest.
+
+## 059 Divella, 11 chains
+
+divella.it. Products: 128 → 88 (`ops/059_divella.json`). Pasta is keyed by
+Divella's shape number: Montenegro's sizeless "МАКАРОНИ 21/24/27/40/48/53"
+and the numbered twins went into the named shape (21 Cannerozzi Rigati,
+24 Cannerozzetti, 27 Penne Ziti Rigate, 29 Pennoni Rigati, 40 Fusilli,
+48 Cifferini, 53 Gomiti, 54, 72 Seme di Melone/тарана, 74 Stelline,
+90 jufki, 93 fide 500 g, 109 lasagne, 6 Bucatini, 9, 15, 17 Rigatoni).
+Lines merged within themselves: wholegrain 8/27/40, colour 27/40,
+gluten-free 400 g penne (27) and fusilli (40) incl. Zegin's and the
+corn/rice ones. Also gnocchi, Pronto Mediterraneo sauce, EV olive oil
+1 l, Ottimini wholegrain, Grottoli (Spar's "KOLAЧI ... GROTOLI"), the
+2+1 pasta set. Ramstore's "ИЗЛУПЕНИ ДОМАТИ 400Г" moved from diced to
+pelati 400 g.
+Left: Tinex's "21/22" and plain "ЈУФКИ 500ГР", Spar's gluten-free
+27 500 g, sizeless numbers with no pair, 1 kg packs (Ramstore only),
+Zur seasonings (foil vs jar).
+Names: all 88 as "ДИВЕЛА <shape> бр.N <size>" / "DIVELLA <shape> No.N".
+
+Images: 1 of 3 imageless golds at 3+ chains (Fettuccine No.90); the 2+1
+set and fide 93 250 g had no exact pack.
