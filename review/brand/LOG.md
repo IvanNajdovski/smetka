@@ -537,3 +537,19 @@ Result: 36 → 12 golds, all real Hansaplast (Viola, Zegin). Ops:
 
 Images: none; no Hansaplast gold is sold at 3+ chains (the one with an
 image was the plain "10ком" product, now unbranded).
+
+## 020 Čokolino (Podravka)
+
+Page: site (podravka.com), logo, EN/MK/SQ text OK.
+
+Products: 30 → 16 golds (16 released, 7 → 11 with image). Ops:
+`ops/020_cokolino.json`. Chains file Čokolino under baby food or cereal,
+so the same pack sat twice: merged plain 200/500 g, hazelnut 200/500 g
+(Zegin's "ROK" short-dated rows too), gluten-free 200 g, Dark 350 g,
+Protein 330 and 350 g. Tinex's "ЛЕШНИК ... 500ГР" moved from plain 500 to
+hazelnut 500. Linked Zegin's Fit 350 and Protein Power Whey 330 (no gold).
+Kept apart: 330 g boxes vs 350 g pouches (Spar and Vero list both), Fit
+330/350/400, the 500+20 and 500+100 bonus packs, Baby 210 g, Lino 1 kg.
+
+Images (`ops/020b_cokolino_images.json`): Protein and Dark, box for 330 g,
+pouch for 350 g. Skipped 500+100 g (no bonus-pack photo).
