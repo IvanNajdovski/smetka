@@ -112,6 +112,12 @@ settled.
   Spar/Zito's plain machine cleaner 250 ml (`88f4049d`) is regular or
   lemon?
 
+- **Tikveš**: Spar's "VINO ALEKSAND. KUVE 0.187 CRVENO" (`5e1aca9f`)
+  belongs on the Aleksandria brand (c9d67344) the owner split off. Gordon
+  2 l bag-in-box red/rosé (Zito, `3dc9317b`, `212d7e53`): a Tikveš line?
+  Spar's "VINO TIKVEШ 2L CRVENO" (`ab678312`) may be Gordon. Zito's
+  colourless "ВАСЕ ДЕ ПИЕР" (`58de1f53`) red or white?
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
