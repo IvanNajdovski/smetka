@@ -52,6 +52,12 @@ settled.
   `e3aebdc9`): Montenegro's "ЗЕЛЕН ЛИМОН" sits in the lemon one, Zur's
   "ЛИМОН" in the green lemon one.
 
+- **Swisslion** Vero's "БИСКВИТ СВИСЛИОН 300ГР" sits in the choco biscuit
+  300 g (`344cbead`) while Vero's "ЧОКО БИСКВИТ 300 ГР" is its own
+  (`c624b7dd`): one of them may be the Euro biscuit (`318d67a0`).
+- **Swisslion** Petit Beurre 570 g: Ramstore's classic (`9510bfad`), Zito's
+  plain (`5c0cc45d`) and Spar's family pack (`3640de54`): butter or lean?
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
