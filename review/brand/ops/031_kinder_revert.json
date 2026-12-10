@@ -1,0 +1,598 @@
+{
+ "brand": {
+  "id": "6cdb7604-2a3b-409d-b72d-ee80ffb2652c",
+  "canonical_name": "Киндер",
+  "canonical_name_en": "Kinder",
+  "website_url": "https://www.ferrero.com/int/en/our-brands/kinder",
+  "logo_url": "https://img.smetka.mk/brands/6cdb7604-2a3b-409d-b72d-ee80ffb2652c-logo-ccc3b21396.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/6cdb7604-2a3b-409d-b72d-ee80ffb2652c-image-0928b65042.webp",
+  "logo_source_url": null,
+  "description": "Kinder is a confectionery brand owned by the Ferrero Group that specializes in chocolate treats, snack bars, and novelty eggs designed for children and families.",
+  "notes": null,
+  "manufacturer_id": "1e466d4f-b004-44fc-a881-55b97924d5f2"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Киндер е бренд на слатки во сопственост на групацијата Ferrero, специјализиран за чоколадни слатки, грицки и јајца-изненадување за деца и семејства."
+  ],
+  [
+   "sq",
+   null,
+   "Kinder është një markë ëmbëlsirash në pronësi të Grupit Ferrero, e specializuar në ëmbëlsira me çokollatë, bare snack dhe vezë me surprizë për fëmijë dhe familje."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "0454ea27-bc97-4341-ae6d-ee8981f94eac",
+   "canonical_name": "КИНДЕР Чоколадо Новогодишно",
+   "canonical_name_en": "KINDER Chocolate Christmas"
+  },
+  {
+   "id": "71588745-b5c5-4507-9e75-cbbab8455585",
+   "canonical_name": "КИНДЕР Чоколадо Халоувин 12 Барови 150г",
+   "canonical_name_en": "KINDER Chocolate Halloween 12 Bars 150g"
+  },
+  {
+   "id": "81973fb1-f4dc-4210-ac87-1b52c4143e4e",
+   "canonical_name": "КИНДЕР Среќни Моменти",
+   "canonical_name_en": "KINDER Happy Moments"
+  },
+  {
+   "id": "fdc740e9-9d53-4d6c-bd36-85d7f73e9a98",
+   "canonical_name": "КИНДЕР Јајце Принцез 20г",
+   "canonical_name_en": "KINDER Princess EGG 20g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "4d6e3e15-f288-4ec7-a761-7c07af0d3c10",
+   "from": "2df6f9b1-9720-4f59-964e-6217211d638a",
+   "to": "0989e511-4c5b-4398-9f28-33875e697067"
+  },
+  {
+   "silver": "a2b203c5-4a75-4203-a256-cd2776c4e546",
+   "from": "2df6f9b1-9720-4f59-964e-6217211d638a",
+   "to": "0989e511-4c5b-4398-9f28-33875e697067"
+  },
+  {
+   "silver": "6e622c96-2a8d-49aa-9e4b-b454bded70f6",
+   "from": "4c5f5cb0-3d76-410c-935e-4f44b9f1380d",
+   "to": "2df6f9b1-9720-4f59-964e-6217211d638a"
+  },
+  {
+   "silver": "88f13f9e-bf92-4543-9863-be7f6ae705e2",
+   "from": "1daf084a-6b45-4263-82f9-be1320a48b1c",
+   "to": "25aca162-f39e-476c-94ff-0db8c3deccbf"
+  },
+  {
+   "silver": "c03895ed-77bf-4492-9e7f-660d27a1f64d",
+   "from": "1daf084a-6b45-4263-82f9-be1320a48b1c",
+   "to": "25aca162-f39e-476c-94ff-0db8c3deccbf"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "0989e511-4c5b-4398-9f28-33875e697067",
+   "gone": "4407cc41-3a97-4a55-a5c9-d90704a240c3",
+   "name": "КИНДЕР Јои Чоко Јајце 20г",
+   "members": [
+    "92d78ac6-d318-45a7-a3dc-3fee103aa950",
+    "e0f11e38-a137-4930-acef-ad04323c2d1b",
+    "b07613f3-71db-4604-94a0-2870ec8af7b2"
+   ]
+  },
+  {
+   "keep": "0989e511-4c5b-4398-9f28-33875e697067",
+   "gone": "5e34e9e4-2048-4006-903f-1bab49ddc15b",
+   "name": "КИНДЕР Джои Чоко Јајце 20 гр",
+   "members": [
+    "dbefd5f7-d4db-4d01-ae6e-afde9ec2da4a"
+   ]
+  },
+  {
+   "keep": "0989e511-4c5b-4398-9f28-33875e697067",
+   "gone": "ac9c8808-9c39-4803-a929-e2be062b6eb5",
+   "name": "КИНДЕР Џој Чоколадно Јајце Т72",
+   "members": [
+    "3e6a8983-bb07-4124-935d-1bfe18122ccd",
+    "70fc83ee-785a-4cb0-9e6b-d9dd12178b82"
+   ]
+  },
+  {
+   "keep": "0989e511-4c5b-4398-9f28-33875e697067",
+   "gone": "a3c75c35-633c-4a0f-873a-56c25d0540d3",
+   "name": "КИНДЕР Џој Чоколадно Јајце",
+   "members": [
+    "c1b1b073-1489-4f8f-8d4a-a0bf32cb6d11"
+   ]
+  },
+  {
+   "keep": "2df6f9b1-9720-4f59-964e-6217211d638a",
+   "gone": "167bb6ff-1b5b-48df-aec0-980c877cb1da",
+   "name": "КИНДЕР Јајце 20г",
+   "members": [
+    "9572e052-6b6a-4e71-861f-dc5201313f14"
+   ]
+  },
+  {
+   "keep": "2df6f9b1-9720-4f59-964e-6217211d638a",
+   "gone": "c436151d-999a-470d-80c6-15fb4916eea0",
+   "name": "КИНДЕР Сурприз",
+   "members": [
+    "6d3a3cbd-9c6e-46aa-94b9-a50a7469bd6c"
+   ]
+  },
+  {
+   "keep": "2df6f9b1-9720-4f59-964e-6217211d638a",
+   "gone": "5f38899c-9abf-44f9-9593-353ba75db0d6",
+   "name": "КИНДЕР Суприз Чоколадно Јајце",
+   "members": [
+    "e51171a9-38d5-4316-a82e-a4b1eb9cd743",
+    "5a8eabd1-c8ce-49d4-b4ef-443603dc2e06"
+   ]
+  },
+  {
+   "keep": "fdc740e9-9d53-4d6c-bd36-85d7f73e9a98",
+   "gone": "5b56bb0c-903f-4ce7-b89b-5ead70018384",
+   "name": "КИНДЕР Јајце Сапраис Принцези",
+   "members": [
+    "5b04fc98-a337-482c-a0ea-68f54bdf8d09",
+    "0ae820f8-f1fe-4b96-a72d-aee1a9be8d0e",
+    "6ec2e1ab-823c-4e07-a8ce-1dc976b3c6a4",
+    "d4dad596-1de1-4f4c-8d29-b59d97c040f7",
+    "cd5b2223-59d7-4ada-92e4-dd08c332920d"
+   ]
+  },
+  {
+   "keep": "fdc740e9-9d53-4d6c-bd36-85d7f73e9a98",
+   "gone": "f9d80323-c84d-4fd2-ac3b-1bcc91455c30",
+   "name": "КИНДЕР Изненадување Принцези 20гр",
+   "members": [
+    "a160fb36-7844-43f4-baef-d5cb65e8b6ae"
+   ]
+  },
+  {
+   "keep": "fdc740e9-9d53-4d6c-bd36-85d7f73e9a98",
+   "gone": "71bc9471-68ac-4c99-9dc7-37ab42af62c8",
+   "name": "КИНДЕР Чоколадно Јајце Сарпрајз 20г",
+   "members": [
+    "3f619bb8-5ccf-4b5f-bb9d-4362a5eb5529"
+   ]
+  },
+  {
+   "keep": "1daf084a-6b45-4263-82f9-be1320a48b1c",
+   "gone": "27b9e463-7bae-4eb4-a29e-c651dbf8c17a",
+   "name": "КИНДЕР Деличе 39гр",
+   "members": [
+    "c518d1e2-7b46-48f9-9b0b-33ba601be62c"
+   ]
+  },
+  {
+   "keep": "1daf084a-6b45-4263-82f9-be1320a48b1c",
+   "gone": "659b15f5-6107-4d1f-9959-96b7727015cc",
+   "name": "КИНДЕР Делице 39г",
+   "members": [
+    "64b1d8bb-e6bd-4aac-9cb9-2ffc82c3e4e9"
+   ]
+  },
+  {
+   "keep": "ff06d2f2-6048-4a79-bbc8-68b21c8c8746",
+   "gone": "4cd7f2f3-239b-4fdd-8a85-40456d5189a6",
+   "name": "КИНДЕР Буено Т2 44гр",
+   "members": [
+    "5dcbeb1d-054b-44a6-8960-e2dabba7d2c0"
+   ]
+  },
+  {
+   "keep": "23fd4ab4-7dcf-4468-8237-bf656ceaea9f",
+   "gone": "0bbb8df4-22c3-47e0-9e3b-e039ab9c3d7f",
+   "name": "КИНДЕР Буено Т5",
+   "members": [
+    "ca96b9df-fbe2-4248-9003-6677bf3f74e5"
+   ]
+  },
+  {
+   "keep": "23fd4ab4-7dcf-4468-8237-bf656ceaea9f",
+   "gone": "bff7a68b-6dc1-484a-bda0-dfe2c7889dc6",
+   "name": "КИНДЕР Буено 107гр",
+   "members": [
+    "814e93f6-6691-43fb-a98f-ce05ec97461a"
+   ]
+  },
+  {
+   "keep": "23fd4ab4-7dcf-4468-8237-bf656ceaea9f",
+   "gone": "2bc287a0-23be-4823-9fea-d24b7767e0fa",
+   "name": "КИНДЕР Буено 107,5гр",
+   "members": [
+    "6537a5b7-1f57-466e-9766-b0e08cfd783d"
+   ]
+  },
+  {
+   "keep": "100b43ed-969b-497e-9635-8503b493cab1",
+   "gone": "74d0123b-ac53-474c-9cd2-2f960bc1bfa6",
+   "name": "КИНДЕР Буено Бело Т5",
+   "members": [
+    "0fb2810d-e220-45c5-a8b6-c19a208741a6"
+   ]
+  },
+  {
+   "keep": "100b43ed-969b-497e-9635-8503b493cab1",
+   "gone": "6ac78ff6-bea4-4573-b0ac-a31ba78fdd7b",
+   "name": "КИНДЕР Буено Бело Чоко 97гр",
+   "members": [
+    "874a3d11-534d-41d2-a521-4050ce64b818"
+   ]
+  },
+  {
+   "keep": "100b43ed-969b-497e-9635-8503b493cab1",
+   "gone": "05560f57-7c2f-4647-8cbf-5acf6f576665",
+   "name": "КИНДЕР Буено Чоколадо 97.5гр",
+   "members": [
+    "94f92aac-a6ea-4013-a97e-996a9a4212eb",
+    "8678de63-5a15-4126-bf41-f35caca59218"
+   ]
+  },
+  {
+   "keep": "25aca162-f39e-476c-94ff-0db8c3deccbf",
+   "gone": "78fb0305-6c01-4a3b-9943-80e6d9a43ae7",
+   "name": "КИНДЕР Буено Бело Чоколадо 40г",
+   "members": [
+    "4370694e-a928-4b52-9091-8693577e5c2a",
+    "d7497898-b0b0-48e1-a5e5-cbf4c61e2684",
+    "385ba24f-71b4-40dd-9c2f-34c9f9cd1b07"
+   ]
+  },
+  {
+   "keep": "888877b3-719a-43a3-bdc9-9c2c669a49a4",
+   "gone": "e7b51c4f-7b39-45a8-af42-b9579ae4f1e9",
+   "name": "КИНДЕР Буено Чоколадни Јајца",
+   "members": [
+    "241f7baa-08cf-4195-a3bc-5b70815dc03a",
+    "b5aef969-29e5-48e1-83d3-f176c100d9d8"
+   ]
+  },
+  {
+   "keep": "888877b3-719a-43a3-bdc9-9c2c669a49a4",
+   "gone": "539361eb-35cc-43f7-b71b-7dab4dbfaf94",
+   "name": "КИНДЕР Буено Јајца 1/8",
+   "members": [
+    "f258a407-c736-4550-932e-6b4e56b6554b"
+   ]
+  },
+  {
+   "keep": "888877b3-719a-43a3-bdc9-9c2c669a49a4",
+   "gone": "fc32f68f-02f5-4818-a309-ebeb0ecdc0aa",
+   "name": "КИНДЕР Буено Јајца",
+   "members": [
+    "6f192516-0e7a-46aa-971d-9362a21ea87c"
+   ]
+  },
+  {
+   "keep": "c50a2075-19ae-4480-9560-8ae144be43c9",
+   "gone": "c77c1d3c-526c-4e39-b1ca-63ff1238012e",
+   "name": "КИНДЕР Чоколадо Т8 100гр",
+   "members": [
+    "3bd84e1c-c9af-4f25-a839-d4bac5782878"
+   ]
+  },
+  {
+   "keep": "497ccc4e-a6a1-415f-b0f0-f8ce61e5ee3a",
+   "gone": "831f082a-d80e-446b-a088-8104d887bacd",
+   "name": "КИНДЕР Чоколадо 125г",
+   "members": [
+    "c1110cb0-2c09-443a-a4b9-ee5403e99cdd"
+   ]
+  },
+  {
+   "keep": "c9b78edb-2fef-4ed8-a2d5-48f8a674b7f7",
+   "gone": "118282e7-24ff-442a-ab27-8807cca4b3d3",
+   "name": "КИНДЕР Чоколадо 150гр",
+   "members": [
+    "5acb02a4-e07d-4559-a346-25e3cba12c9a",
+    "3f5826b1-1be3-4982-a400-be779544d7ed",
+    "262b21c2-1b2e-4078-ade9-f67a2ecb8af7"
+   ]
+  },
+  {
+   "keep": "0454ea27-bc97-4341-ae6d-ee8981f94eac",
+   "gone": "6032f8fa-7891-4d2f-ae56-6a20c16115b4",
+   "name": "КИНДЕР Чоколадо Новогодишно 150г",
+   "members": [
+    "4037d083-7674-46cc-853b-9f6b2d9b3498"
+   ]
+  },
+  {
+   "keep": "0454ea27-bc97-4341-ae6d-ee8981f94eac",
+   "gone": "f5fa3f36-dbe1-4cf3-97ca-b6eec615bdcc",
+   "name": "КИНДЕР Новогодишно 150гр",
+   "members": [
+    "8ce065b6-fb9c-4d98-813f-fd68f0103e2e"
+   ]
+  },
+  {
+   "keep": "71588745-b5c5-4507-9e75-cbbab8455585",
+   "gone": "95a81d88-8f7a-4b83-aef8-09046bc35809",
+   "name": "КИНДЕР Чоколадо Халовин 150г",
+   "members": [
+    "20225315-a0d7-42e3-8fec-6810ed5310e2"
+   ]
+  },
+  {
+   "keep": "71588745-b5c5-4507-9e75-cbbab8455585",
+   "gone": "e8a3b805-69c1-4577-8cf5-21bbd3bb05e7",
+   "name": "КИНДЕР Чоколадо 150г",
+   "members": [
+    "402e33eb-54d4-4af8-97e7-7a7a22a76a86"
+   ]
+  },
+  {
+   "keep": "315dc33b-450a-43de-a9d7-d088746b6f9b",
+   "gone": "4d28d202-ac2e-4ef6-bfd6-afaee8e4dcee",
+   "name": "КИНДЕР Кардс 25г",
+   "members": [
+    "61846b25-172e-4cc1-8a37-85d8d16fb3b0",
+    "71874205-8359-4eb3-b1d4-c54bfce807b5",
+    "915d95c7-4973-4f01-8dde-72262aa09e0d"
+   ]
+  },
+  {
+   "keep": "72735e2d-9394-43b9-99ff-73e01228e787",
+   "gone": "7cd43a4b-0fce-4ac0-bc2c-42d0a7a88aec",
+   "name": "КИНДЕР Кардс Чоколадо 128гр",
+   "members": [
+    "344f8212-604f-49af-ab4f-d57da5dcba73"
+   ]
+  },
+  {
+   "keep": "7e895eea-9a4e-4010-84a6-79be883a06d3",
+   "gone": "c62b3297-937d-4e13-948a-2ae9a1fe0f69",
+   "name": "КИНДЕР Хапи Хипо 103.5гр",
+   "members": [
+    "26a23e6c-a314-4d5f-898a-261e0c3e365a"
+   ]
+  },
+  {
+   "keep": "f3f3cb5e-af2e-4806-b593-6b9dc2efa352",
+   "gone": "d0daa80a-2c37-4509-8251-0161d5b388d1",
+   "name": "КИНДЕР Пингуи 30 гр.",
+   "members": [
+    "97faf3bc-318c-47b9-9fc1-1c6a33bc7eed"
+   ]
+  },
+  {
+   "keep": "f3f3cb5e-af2e-4806-b593-6b9dc2efa352",
+   "gone": "b3c417a2-27fc-408b-b3f8-101613262583",
+   "name": "КИНДЕР Пингуи 30г",
+   "members": [
+    "160bd05a-ebbc-49ad-980c-f571d64ffff9"
+   ]
+  },
+  {
+   "keep": "f3f3cb5e-af2e-4806-b593-6b9dc2efa352",
+   "gone": "bf474ed9-e66e-4ab2-bc11-8477a6ae7e96",
+   "name": "КИНДЕР Пингуин 30.5г",
+   "members": [
+    "7e99cd0a-1194-4425-8bb5-9ea5f6a35d01"
+   ]
+  },
+  {
+   "keep": "4e7d4bd2-d012-4805-b5ea-f36c6713a404",
+   "gone": "e3a65de4-8eff-48d6-8677-84700af5687c",
+   "name": "КИНДЕР Милк Шнит 28г",
+   "members": [
+    "a83a0d95-0b59-43ef-9fea-af636e21ea87"
+   ]
+  },
+  {
+   "keep": "30e632a5-4301-4230-90c5-a8359406995f",
+   "gone": "40762cc1-5b52-4fea-b87f-79a05f3dfd17",
+   "name": "КИНДЕР Чокофреш 41г",
+   "members": [
+    "87b415eb-61eb-43ba-acb2-6d7f54300aa8"
+   ]
+  },
+  {
+   "keep": "3e7c779b-3f56-4f05-af16-d9a97f2c5f26",
+   "gone": "a7740e97-f755-48f9-85da-34a85235ee6c",
+   "name": "КИНДЕР Каунтри Чоколадо 23г",
+   "members": [
+    "57551195-68b7-4333-b3fe-880bba97f4c8"
+   ]
+  },
+  {
+   "keep": "3e7c779b-3f56-4f05-af16-d9a97f2c5f26",
+   "gone": "a32c027e-aad6-44e2-8846-410dbc54ffe4",
+   "name": "КИНДЕР Чоколадо Кантри 23,3гр",
+   "members": [
+    "f66e2191-7682-4750-aadc-7f3cef3afd1d"
+   ]
+  },
+  {
+   "keep": "07be6de4-cb1a-4880-886a-a4c5971b7532",
+   "gone": "2d68a6a4-5cd2-4840-99dd-f287bc2a16ea",
+   "name": "КИНДЕР Хепи Моменти 231г",
+   "members": [
+    "c6ced951-1473-4428-9e2a-c87ee56781e5"
+   ]
+  },
+  {
+   "keep": "81973fb1-f4dc-4210-ac87-1b52c4143e4e",
+   "gone": "e893784b-bd18-48f7-9188-860aef82cadb",
+   "name": "КИНДЕР Хепи Моменти 184г",
+   "members": [
+    "d2740705-49ac-4168-b0e6-54ae6ec42bdc"
+   ]
+  },
+  {
+   "keep": "71f4868a-a497-4a14-87e1-3cb325bd59ac",
+   "gone": "469c3256-b50c-4d22-8d58-889b52a25889",
+   "name": "КИНДЕР Новогодишна Чоколадна Фигура",
+   "members": [
+    "060460b5-72bf-4419-92cf-e16d370ec9b4"
+   ]
+  },
+  {
+   "keep": "71f4868a-a497-4a14-87e1-3cb325bd59ac",
+   "gone": "bd7ea67b-d97d-44b1-91c9-d81d0a76dbb1",
+   "name": "КИНДЕР Фигура",
+   "members": [
+    "0abab3ff-a672-4d68-b099-7d5dd5823c82"
+   ]
+  },
+  {
+   "keep": "7b43816a-a066-4b9b-8350-a91ef42f8968",
+   "gone": "a7b43f4d-40f5-4e44-8892-05d22c052498",
+   "name": "КИНДЕР Макси Велигденско 100г",
+   "members": [
+    "4e184b19-1eb6-48cc-9fca-da11a8e63d33",
+    "a8cc0c52-53a1-4510-9789-c1d233d9ac00",
+    "40040bd3-9879-41c6-a4bf-78b82a914beb"
+   ]
+  },
+  {
+   "keep": "7b43816a-a066-4b9b-8350-a91ef42f8968",
+   "gone": "ac790d56-a289-4143-a994-97dd9d57721d",
+   "name": "КИНДЕР Jajce Maksi 100г Шtrumf",
+   "members": [
+    "b581a7ea-7331-423e-983a-820d14324051"
+   ]
+  },
+  {
+   "keep": "5feeb488-b1f2-4db0-b30e-140777ab7de7",
+   "gone": "65e49bd8-2396-4578-be99-c24b49873a9e",
+   "name": "КИНДЕР Сладолед Буено Бело Чоколадо 4х90мл",
+   "members": [
+    "15a493fa-2b44-4be6-93b2-29b18bcaaaa7"
+   ]
+  },
+  {
+   "keep": "5feeb488-b1f2-4db0-b30e-140777ab7de7",
+   "gone": "2bcb20a9-3b1a-4f30-9a3a-5a10984e01d0",
+   "name": "КИНДЕР Сладолед Буено Вајт 4ком",
+   "members": [
+    "dc7b5d83-569b-416b-8f5a-4f09f684eb36"
+   ]
+  },
+  {
+   "keep": "5feeb488-b1f2-4db0-b30e-140777ab7de7",
+   "gone": "af4a0adf-6cbe-4f30-b2b8-8cb4aead9340",
+   "name": "КИНДЕР Буено Сладолед Бел Крем 248гр 4/1",
+   "members": [
+    "d42d25c2-8b71-4ad2-9a3b-43daea7d34dc"
+   ]
+  },
+  {
+   "keep": "5feeb488-b1f2-4db0-b30e-140777ab7de7",
+   "gone": "806735ba-2a15-4cf9-8ec1-ad0710084761",
+   "name": "КИНДЕР Буено Сладолед Вајт 245мл",
+   "members": [
+    "6518f2fb-e22d-4eec-8490-f78d831272e6",
+    "fe668dfc-034d-429a-b544-07c2f67947c1"
+   ]
+  },
+  {
+   "keep": "da80faf6-61da-4cc6-a806-8df316ad54de",
+   "gone": "0c79cf39-0e58-4bf3-ba54-67331ede0cec",
+   "name": "КИНДЕР Сладолед Буено 4х90мл",
+   "members": [
+    "b34647b9-161a-4a42-b184-b590f0b439e2"
+   ]
+  },
+  {
+   "keep": "da80faf6-61da-4cc6-a806-8df316ad54de",
+   "gone": "cd280cb2-95ab-4e31-9b94-d0813537dadf",
+   "name": "КИНДЕР Сладолед Буено Класик 4ком",
+   "members": [
+    "5238fb4b-4586-4e1a-a6ab-de9211fafbad"
+   ]
+  },
+  {
+   "keep": "da80faf6-61da-4cc6-a806-8df316ad54de",
+   "gone": "a147f9d6-2456-4ff2-93b1-2fbe5931a6ee",
+   "name": "КИНДЕР Буено Сладолед Класик 248гр 4/1",
+   "members": [
+    "637ed011-a401-4bfa-86d5-1db0bcb0cfc4"
+   ]
+  },
+  {
+   "keep": "da80faf6-61da-4cc6-a806-8df316ad54de",
+   "gone": "d175cec3-8b72-471f-af73-878d92323e9b",
+   "name": "КИНДЕР Буено Сладолед Класик 245мл",
+   "members": [
+    "50e71830-b1dd-4fb0-8c46-861b1eb86395",
+    "c4bb51ff-30ed-410d-8df6-3751fa5e750c"
+   ]
+  },
+  {
+   "keep": "cb464fd2-32ce-4ea4-8505-b75e9657a399",
+   "gone": "e2676d31-c34d-467c-a226-8ea682dabb91",
+   "name": "КИНДЕР Буено Сладолед Класик 62мл",
+   "members": [
+    "412be298-91dc-45fa-92fb-b00e646cbf0f",
+    "f2cb4e60-ec6d-4528-a7a5-166db7af0eb5"
+   ]
+  },
+  {
+   "keep": "cb464fd2-32ce-4ea4-8505-b75e9657a399",
+   "gone": "6552ea0f-cb6a-4559-ac05-3ea88b6cffbd",
+   "name": "КИНДЕР Буено Сладолед Класик 90мл",
+   "members": [
+    "364b3f1f-1360-4b41-a7fe-9d095e89c429"
+   ]
+  },
+  {
+   "keep": "cb464fd2-32ce-4ea4-8505-b75e9657a399",
+   "gone": "0612a1ea-f80e-45ba-866e-dec1de488fa2",
+   "name": "КИНДЕР Сладолед Буено Класик Корнет",
+   "members": [
+    "12ba4e82-3a59-4ccb-9e0d-dc193443643f"
+   ]
+  },
+  {
+   "keep": "e42f6b1e-ac1b-47d4-a9df-d9decc2c4edb",
+   "gone": "ad5a3a5d-150b-4e6a-830b-48da3f1c7f4e",
+   "name": "КИНДЕР Буено Сладолед Бело Чоколадо 90мл",
+   "members": [
+    "e8bd62e1-70c8-4b6a-9295-dae70af672cf"
+   ]
+  },
+  {
+   "keep": "e42f6b1e-ac1b-47d4-a9df-d9decc2c4edb",
+   "gone": "7d45530b-bf08-415a-b52d-d4021b7eb18c",
+   "name": "КИНДЕР Сладолед Буено Бел Корнет",
+   "members": [
+    "e8db06a3-e432-4e8e-ae5c-a0f14dfe340a",
+    "eadbd74d-3d7e-4533-a545-311bcfdbf617",
+    "33091ace-24a9-4373-a791-26c5a20d66a7"
+   ]
+  },
+  {
+   "keep": "5b565ab9-557d-4b95-9515-c3e36f731a7f",
+   "gone": "1ed07494-3d6f-4fb7-b425-e4c39862de99",
+   "name": "КИНДЕР Сладолед Чоколадо 4х55мл",
+   "members": [
+    "48a10f18-1f89-4806-8f3e-3537e4b9d6ea"
+   ]
+  },
+  {
+   "keep": "5b565ab9-557d-4b95-9515-c3e36f731a7f",
+   "gone": "fc6e264c-9f84-456a-b04f-923661df54b3",
+   "name": "КИНДЕР Чоколадо 4ком",
+   "members": [
+    "1d2270c6-98a3-45f9-a0ad-556d85512c21"
+   ]
+  },
+  {
+   "keep": "5b565ab9-557d-4b95-9515-c3e36f731a7f",
+   "gone": "b6d26c31-c8dc-441e-8697-db502e13deb6",
+   "name": "КИНДЕР Сладолед 152гр 4/1",
+   "members": [
+    "f260a2df-b576-4895-a7cf-3528f7502574"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -800,3 +800,33 @@ mouthwash 300 ml in Sensitive, dm's Baby 0-2 55 ml (new range), Multi
 Effect + vitamins.
 
 Images: 9 of 11 imageless golds at 3+ chains (promo packs skipped).
+
+## 031 Kinder (Ferrero), 13 chains
+
+Page: Ferrero's Kinder page, logo, text OK. The old note (socks, Ramstore
+tomatoes) was stale: only Stokomak's "ДОМАТИ КИНДЕР /КГР" was left; it is
+unbranded now with a `brand_rules.py` rule (Kinder + домат -> none), note
+cleared.
+
+Products: 166 → 102 (`ops/031_kinder.json`). Moved: Kipper's and Zito's
+Joy rows out of Surprise 20 g into Joy, Tinex's Surprise into Surprise,
+Dim's and Zurmarket's "БУЕНО БЕЛО 39Г" out of Délice into Bueno White 39 g.
+Merged: Joy 20 g (incl. sizeless Zegin/Vero T72 and ROK), Surprise 20 g
+(sizeless ones too), Princess 20 g, Délice 39 g, Bueno 43/44 g, Bueno T5
+107.5 g, Bueno White T5 97.5 g (Tinex "ВАЈТ", Vero's plain 97.5 g), Bueno
+White 39/40 g, Bueno Eggs 80 g, short-dated twins, Cards 2-pack 25/25.6 g,
+Cards 128 g, Happy Hippo 103/103.5 g, Pingui 30/30.5 g, Milk Slice 28 g,
+Chocofresh 41/41.6 g, Country 23/23.3/23.5 g, Happy Moments 231 g and 184 g,
+Maxi eggs 100 g (Easter/Smurf editions), Kinder Chocolate T12 150 g, the
+New Year and Halloween 150 g packs each into one, holiday figures 35 g.
+Bueno ice cream by kind: chains give a cone as 62 g or 90 ml and a 4-pack
+as 248 g, 245 or 360 ml, so classic/white single and 4-pack are one product
+each; Kinder Chocolate ice cream 4-pack 220 ml / 4x55 / 152 g.
+
+Left alone: Easter/New Year/Halloween 150 g packs kept apart from the
+plain T12 (different wrappers), Pingui 29 and 31 g, Milk Slice 29.3/30 g,
+Happy Hippo 105 g, Bueno white 43 g (Vero, Tinex "летен вкус"), sizeless
+"БУЕНО" (Amaro, KAM, Zurmarket's eggs), Zegin/KAM/Stokomak "egg with toy"
+rows marked other brand, Mini Friends variants, advent calendars.
+
+Images: 11 of 18 imageless golds at 3+ chains; seasonal packs skipped.

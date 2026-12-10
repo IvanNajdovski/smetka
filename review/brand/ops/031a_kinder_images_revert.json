@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "6cdb7604-2a3b-409d-b72d-ee80ffb2652c",
+  "canonical_name": "Киндер",
+  "canonical_name_en": "Kinder",
+  "website_url": "https://www.ferrero.com/int/en/our-brands/kinder",
+  "logo_url": "https://img.smetka.mk/brands/6cdb7604-2a3b-409d-b72d-ee80ffb2652c-logo-ccc3b21396.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/6cdb7604-2a3b-409d-b72d-ee80ffb2652c-image-0928b65042.webp",
+  "logo_source_url": null,
+  "description": "Kinder is a confectionery brand owned by the Ferrero Group that specializes in chocolate treats, snack bars, and novelty eggs designed for children and families.",
+  "notes": null,
+  "manufacturer_id": "1e466d4f-b004-44fc-a881-55b97924d5f2"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Киндер е бренд на слатки во сопственост на групацијата Ferrero, специјализиран за чоколадни слатки, грицки и јајца-изненадување за деца и семејства."
+  ],
+  [
+   "sq",
+   null,
+   "Kinder është një markë ëmbëlsirash në pronësi të Grupit Ferrero, e specializuar në ëmbëlsira me çokollatë, bare snack dhe vezë me surprizë për fëmijë dhe familje."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "888877b3-719a-43a3-bdc9-9c2c669a49a4",
+   "url": "https://m.media-amazon.com/images/I/81Pyq5LmiFL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "cb464fd2-32ce-4ea4-8505-b75e9657a399",
+   "url": "https://www.bestwaywholesale.co.uk/img/products/1000/1/8000500385081.jpg"
+  },
+  {
+   "gold": "da80faf6-61da-4cc6-a806-8df316ad54de",
+   "url": "https://mcos.coldstorage.com.sg/uploads/product/273092/005163561.jpg?v=1775806098"
+  },
+  {
+   "gold": "5feeb488-b1f2-4db0-b30e-140777ab7de7",
+   "url": "https://www.bestwaywholesale.co.uk/img/products/1000/8/8000500384718.jpg"
+  },
+  {
+   "gold": "315dc33b-450a-43de-a9d7-d088746b6f9b",
+   "url": "https://images.snoonu.com/images/b7472257-8b1a-42aa-9790-06d4e9d22504_80874652.jpg"
+  },
+  {
+   "gold": "23390a93-9076-4dbe-b947-f9bc91c17027",
+   "url": "https://tareeqalkawther.com/wp-content/uploads/2024/02/WhatsApp-Image-2024-02-28-at-10.01.17-AM-2-600x600.jpeg"
+  },
+  {
+   "gold": "07be6de4-cb1a-4880-886a-a4c5971b7532",
+   "url": "https://www.kinder.com/bg/sites/kinder_bg/files/2023-09/kinder-happy-moments_1.png?t=1718873481"
+  },
+  {
+   "gold": "81973fb1-f4dc-4210-ac87-1b52c4143e4e",
+   "url": "https://cdn.auchan.fr/media/S01000000041K1EPRIMARY_2048x2048/B2CD/?format=rw&quality=75&width=1200&height=1200"
+  },
+  {
+   "gold": "e42f6b1e-ac1b-47d4-a9df-d9decc2c4edb",
+   "url": "https://www.bestwaywholesale.co.uk/img/products/1000/8/8000500385098.jpg"
+  },
+  {
+   "gold": "5b565ab9-557d-4b95-9515-c3e36f731a7f",
+   "url": "https://www.knuspr.de/cdn-cgi/image/f=auto,w=800,h=800,q=75/https://cdn.knuspr.de/images/grocery/products/89859/89859-1754493461786.jpg"
+  },
+  {
+   "gold": "4e7d4bd2-d012-4805-b5ea-f36c6713a404",
+   "url": "https://asdagroceries.scene7.com/is/image/asdagroceries/0000040084725"
+  }
+ ]
+}
