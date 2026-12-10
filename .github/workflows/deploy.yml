@@ -145,6 +145,11 @@ jobs:
       SMTP_USER: ${{ secrets.SMTP_USER }}
       SMTP_PASS: ${{ secrets.SMTP_PASS }}
       MAIL_FROM: ${{ vars.MAIL_FROM }}
+      # a second provider for messages the first refuses (its daily limit, an outage)
+      SMTP_FALLBACK_HOST: ${{ vars.SMTP_FALLBACK_HOST }}
+      SMTP_FALLBACK_PORT: ${{ vars.SMTP_FALLBACK_PORT }}
+      SMTP_FALLBACK_USER: ${{ secrets.SMTP_FALLBACK_USER }}
+      SMTP_FALLBACK_PASS: ${{ secrets.SMTP_FALLBACK_PASS }}
       # one variable turns receipt scanning on in both the site and the API
       RECEIPTS_ENABLED: ${{ vars.NEXT_PUBLIC_RECEIPTS_ENABLED }}
       # and one turns on reading receipt photos with Gemini (site checkbox + API)
@@ -198,6 +203,7 @@ jobs:
               -e SMETKA_PG_SHARED_BUFFERS -e SMETKA_PG_EFFECTIVE_CACHE_SIZE -e SMETKA_PG_WORK_MEM \
               -e JWT_SECRET -e AUTH_SIGNUP_ENABLED -e RECEIPTS_ENABLED -e RECEIPT_PHOTO_READ_ENABLED \
               -e SMTP_HOST -e SMTP_PORT -e SMTP_USER -e SMTP_PASS -e MAIL_FROM \
+              -e SMTP_FALLBACK_HOST -e SMTP_FALLBACK_PORT -e SMTP_FALLBACK_USER -e SMTP_FALLBACK_PASS \
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
               < deploy/synology/docker-compose.yml
           }

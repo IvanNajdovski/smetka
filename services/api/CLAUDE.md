@@ -201,7 +201,8 @@ bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`
   32 random bytes in the link, only the sha256 stored, single use. Forgot
   password answers `{ ok: true }` whether or not the address has an
   account. Emails (`auth-emails.ts`, mk/en/sq) go through `MailService`
-  (`common/mail`, SMTP via nodemailer, `SMTP_*`, `MAIL_FROM`); links open
+  (`common/mail`, SMTP via nodemailer, `SMTP_*`, `MAIL_FROM`; a message the
+  first server refuses goes through `SMTP_FALLBACK_*` when set, `sendWithFallback()`); links open
   `PUBLIC_SITE_URL/<locale>/…`. Without `SMTP_HOST` nothing is sent and,
   outside production, the text with its link is logged.
 - **Limits** (`auth.constants.ts`, in memory per process): login per sender,
