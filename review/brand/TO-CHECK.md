@@ -51,6 +51,12 @@ settled.
   (`fe088c6c`/`f15ffe94`, `a6e3dba2`/`91924a99`, `7bf908ac`/`b8773e2e`)
   probably match the 75 ml products but Zegin lists each twice.
 
+- **Teo** (Ficosota): children's vitamin cream 50/300 ml (`77822035`,
+  `9467b687`), acetone 80 ml (`e6208639`) and St. John's wort oil 50 ml
+  (`a04ae95b`) are likely a local "ТЕО" cosmetics maker, not Ficosota:
+  move to a brand of their own? Kipper's "ДЕЛИКАТ/МЕД" and "СОФТ/СЕНСУАЛ"
+  400 ml name two scents each, left alone.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
