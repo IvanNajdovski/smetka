@@ -97,6 +97,13 @@ settled.
   (`cd6e73e7`) may be the 650 ml jar. Ramstore's "КЕЧАП ТОМАТО-БЛАГ КЕСА
   90ГР" (now `a18251f5`) needs its real brand.
 
+- **Lino**: Zegin lists Vanilino, baby biscuit, Medolino Junior and
+  semolina dessert twice (one "ROK …", one plain; `56cec339`, `dd7627d5`,
+  `ea64fad2`, `b29ed472` are the leftovers): is "ROK" a short-date mark?
+  Vero sells two white-cream pillows 250 g (`864748ea`, `8c00a5a6`).
+  Vero's Crunch / Crunch Duo 225 g rows were linked crosswise; moved to
+  follow their wording (check prices).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
