@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf",
+  "canonical_name": "Цедевита",
+  "canonical_name_en": "Cedevita",
+  "website_url": "https://www.cedevita.com",
+  "logo_url": "https://img.smetka.mk/brands/b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf-logo-fe4ca5bcdb.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf-image.webp",
+  "logo_source_url": null,
+  "description": "Cedevita is Atlantic Grupa's Croatian vitamin drink, a favourite across the former Yugoslavia. It is sold as instant powder in flavours like orange, lime and blood orange, and ready to drink as Cedevita Go.",
+  "notes": null,
+  "manufacturer_id": "8db0392d-3007-470a-9416-6d58debb7df5"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Cedevita është pija kroate me vitamina e Atlantic Grupa, e preferuar në ish-Jugosllavi. Shitet si pluhur i menjëhershëm me shije portokalli, limeje dhe portokalli të kuq, dhe gati për pirje si Cedevita Go."
+  ],
+  [
+   "mk",
+   null,
+   "Цедевита е хрватскиот витамински напиток на Атлантик Група, омилен низ поранешна Југославија. Се продава како инстант прашок со вкусови портокал, лимета и црвен портокал, и готов за пиење како Цедевита Го."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "35d8fb98-2c67-4ccd-88bd-89a439ad325b",
+   "url": "https://www.cedevita.com/var/site/storage/images/naslovnica/proizvodi/vitaminska-voda/lemon-blackberry-0.5l/80978-1-cro-HR/lemon-blackberry-0.5l.png"
+  }
+ ]
+}

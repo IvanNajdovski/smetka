@@ -206,3 +206,22 @@ Products: 114 → 43 golds (91 → 38 released). Ops: `ops/006_orbit.json`.
 Orbit images (`ops/006b_orbit_images.json`): 6 added (21 of 43 now). Skipped:
 Professional menthol (no matching tube) and raspberry-blackberry (only
 pomegranate packs found).
+
+## 007 Cedevita (Atlantic Grupa), 17 chains
+
+Page: site, logo (SVG) and EN/MK/SQ text OK; left as is.
+
+Products: 87 → 55 golds (79 → 54 released). Ops: `ops/007_cedevita.json`.
+- Wrong merges moved out: Spar's "LIM.KAPINA" (lemon-blackberry) from
+  lime-lemongrass water, Spar's "LIMON-KALI" (pomegranate) from
+  lemon-blackberry water; Dim's and Zurmarket's "58.5 ХХЛ" candies into
+  the XXL golds (Spar prints 58.5 g, dm and the others 60 g: one pack).
+- Merged Zegin's sizeless "ROK"/"vitam.voda" rows, dm's OCR-garbled
+  "ЗАОМЛ" (340 ml Go) rows, Montenegro's "ЗЕЛЕН ЛИМОН 200" (= lime).
+- Left: 18 g vs 19.5 g candies (a new pack size, kept apart), Frikom's
+  Cedevita ice-cream tubes (Montenegro), gift sets, Zegin's "ŠUMSKO
+  OVOĆE" ROK row, dm's "АТЛАНТИК ЛИМОН 340МЛ" in lemongrass Go (OCR
+  can't tell), 3 Zegin GRATIS rows without gold.
+
+Images (`ops/007b_cedevita_images.json`): 1 (lemon-blackberry water); 34 of
+55 now. Candy pouches 19.5 g and gift sets skipped (pack unclear).

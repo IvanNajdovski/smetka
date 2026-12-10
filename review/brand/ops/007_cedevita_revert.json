@@ -1,0 +1,410 @@
+{
+ "brand": {
+  "id": "b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf",
+  "canonical_name": "Цедевита",
+  "canonical_name_en": "Cedevita",
+  "website_url": "https://www.cedevita.com",
+  "logo_url": "https://img.smetka.mk/brands/b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf-logo-fe4ca5bcdb.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/b6abc0db-89ee-42ef-bbbd-c2b55d6e12bf-image.webp",
+  "logo_source_url": null,
+  "description": "Cedevita is Atlantic Grupa's Croatian vitamin drink, a favourite across the former Yugoslavia. It is sold as instant powder in flavours like orange, lime and blood orange, and ready to drink as Cedevita Go.",
+  "notes": null,
+  "manufacturer_id": "8db0392d-3007-470a-9416-6d58debb7df5"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Cedevita është pija kroate me vitamina e Atlantic Grupa, e preferuar në ish-Jugosllavi. Shitet si pluhur i menjëhershëm me shije portokalli, limeje dhe portokalli të kuq, dhe gati për pirje si Cedevita Go."
+  ],
+  [
+   "mk",
+   null,
+   "Цедевита е хрватскиот витамински напиток на Атлантик Група, омилен низ поранешна Југославија. Се продава како инстант прашок со вкусови портокал, лимета и црвен портокал, и готов за пиење како Цедевита Го."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "8c76dbc9-40b6-43b0-abbd-5c11f7acd17a",
+   "canonical_name": "ЦЕДЕВИТА Витаминска Вода Лимета-Лимон 0.5л",
+   "canonical_name_en": "CEDEVITA Vitamin Water Lime-Lemon 0.5l"
+  },
+  {
+   "id": "35d8fb98-2c67-4ccd-88bd-89a439ad325b",
+   "canonical_name": "ЦЕДЕВИТА Витаминска Вода Лимон-Капина 0.5л",
+   "canonical_name_en": "CEDEVITA Vitamin Water Lemon-Blackberry 0.5l"
+  },
+  {
+   "id": "4441de35-1f7a-442e-b5b1-3b0168fec5e9",
+   "canonical_name": "ЦЕДЕВИТА Витаминска Вода Портокал Папаја 0.5л",
+   "canonical_name_en": "CEDEVITA Vitamin Water Orange Papaya 0.5l"
+  },
+  {
+   "id": "00dae161-df28-4c39-9a34-767c698c747d",
+   "canonical_name": "ЦЕДЕВИТА Витаминска Вода Јагода-Јузи 0.5л",
+   "canonical_name_en": "CEDEVITA Vitamin Water Strawberry-Yuzu 0.5l"
+  },
+  {
+   "id": "9868a2d8-3a35-4fbc-9e1a-c8f8d1ac9b2b",
+   "canonical_name": "ЦЕДЕВИТА Инстант Напиток Лимета 200г",
+   "canonical_name_en": "CEDEVITA Instant Drink Lime 200g"
+  },
+  {
+   "id": "dc961195-96dc-4167-b219-014bc55c5dcf",
+   "canonical_name": "ЦЕДЕВИТА Инстант Напиток Лимон 200г",
+   "canonical_name_en": "CEDEVITA Instant Drink Lemon 200g"
+  },
+  {
+   "id": "4e41395f-b750-4630-81c2-0cb5ef9efdab",
+   "canonical_name": "ЦЕДЕВИТА Портокал 200г",
+   "canonical_name_en": "CEDEVITA Orange 200g"
+  },
+  {
+   "id": "7b22624e-3832-431e-b8de-bdf79a682042",
+   "canonical_name": "ЦЕДЕВИТА Портокал 455г",
+   "canonical_name_en": "CEDEVITA Orange 455g"
+  },
+  {
+   "id": "2bf03bf0-a6af-40b2-9707-30e42779ecab",
+   "canonical_name": "ЦЕДЕВИТА Ананас И Манго 455г",
+   "canonical_name_en": "CEDEVITA Pineapple And Mango 455g"
+  },
+  {
+   "id": "5e670d2b-958f-4d60-aa95-da9714265918",
+   "canonical_name": "ЦЕДЕВИТА Ананас И Манго 900г",
+   "canonical_name_en": "CEDEVITA Pineapple And Mango 900g"
+  },
+  {
+   "id": "6e971bbd-2eb8-4305-98ab-d3f4c4f6c148",
+   "canonical_name": "ЦЕДЕВИТА Лимонска Трева 200г",
+   "canonical_name_en": "CEDEVITA Lemongrass 200g"
+  },
+  {
+   "id": "83372e28-cc76-4205-833a-ee220b76a3b1",
+   "canonical_name": "ЦЕДЕВИТА Лимон ХХЛ 1000г",
+   "canonical_name_en": "CEDEVITA Lemon XXL 1000g"
+  },
+  {
+   "id": "4b5ce086-f728-443e-9c78-127208f25300",
+   "canonical_name": "ЦЕДЕВИТА Портокал ХХЛ 1000г",
+   "canonical_name_en": "CEDEVITA Orange XXL 1000g"
+  },
+  {
+   "id": "cd9df0b9-fb8b-4931-a9ee-4e5d78f885d1",
+   "canonical_name": "ЦЕДЕВИТА Инстант Напиток Го Лимон 340мл",
+   "canonical_name_en": "CEDEVITA Instant Drink Go Lemon 340ml"
+  },
+  {
+   "id": "8873486a-f06d-4b86-96c2-8375870535e6",
+   "canonical_name": "ЦЕДЕВИТА Бонбони ХХЛ Овошен Микс 60гр",
+   "canonical_name_en": "CEDEVITA Candies XXL Fruit Mix 60g"
+  },
+  {
+   "id": "cc314821-6771-48ad-9fd0-a9cb870c11ea",
+   "canonical_name": "ЦЕДЕВИТА Портокал Бонбони 60г",
+   "canonical_name_en": "CEDEVITA Orange Candies 60g"
+  },
+  {
+   "id": "65f2283e-cc0b-43da-88d1-3ef4a5d45c7d",
+   "canonical_name": "ЦЕДЕВИТА Бомбони Портокал 18г",
+   "canonical_name_en": "CEDEVITA Orange Bonbons 18g"
+  },
+  {
+   "id": "b0678c9e-cdac-4e8c-a71a-497c3128d078",
+   "canonical_name": "ЦЕДЕВИТА Шумско Овошје Бонбони 18г",
+   "canonical_name_en": "CEDEVITA Forest Fruit Candy 18g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "e82ffdc8-bfa5-437d-be0d-34a6d726529b",
+   "from": "1304b932-3521-4cda-bf81-ed88c3fd466f",
+   "to": "35d8fb98-2c67-4ccd-88bd-89a439ad325b"
+  },
+  {
+   "silver": "c527474f-2bbc-49f6-ad22-0edc355665af",
+   "from": "35d8fb98-2c67-4ccd-88bd-89a439ad325b",
+   "to": "566364d8-20e1-48f8-a6cd-bb6dcfc9b562"
+  },
+  {
+   "silver": "5fd0726c-2740-480d-a90d-4e450a2311b9",
+   "from": "2b49e6e4-c29b-485a-89ce-d13396ec3ea4",
+   "to": "8873486a-f06d-4b86-96c2-8375870535e6"
+  },
+  {
+   "silver": "cb2c6991-c650-4792-9303-041aad3c44c2",
+   "from": "ac486a81-11e4-46af-b7c7-9da8abe4a214",
+   "to": "cc314821-6771-48ad-9fd0-a9cb870c11ea"
+  },
+  {
+   "silver": "89a900f7-c09b-40ce-921f-1b8ed05a1eb5",
+   "from": "ac486a81-11e4-46af-b7c7-9da8abe4a214",
+   "to": "cc314821-6771-48ad-9fd0-a9cb870c11ea"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "8c76dbc9-40b6-43b0-abbd-5c11f7acd17a",
+   "gone": "1304b932-3521-4cda-bf81-ed88c3fd466f",
+   "name": "ЦЕДЕВИТА Витаминска Вода Лимета И Лимонска Трева 500мл",
+   "members": [
+    "33405c05-6b08-43f6-b96b-2581e89d3c18"
+   ]
+  },
+  {
+   "keep": "4441de35-1f7a-442e-b5b1-3b0168fec5e9",
+   "gone": "57388ccd-8c8f-43ef-a8a0-87cd639103fb",
+   "name": "ЦЕДЕВИТА Витаминска Вода Портокал-Папаја 0.5л",
+   "members": [
+    "fa2bc2d3-bc1d-4c57-807d-ef23814964ba"
+   ]
+  },
+  {
+   "keep": "4441de35-1f7a-442e-b5b1-3b0168fec5e9",
+   "gone": "d219c371-d328-43af-b68b-7c390b18170c",
+   "name": "ЦЕДЕВИТА Портокал-Папаја",
+   "members": [
+    "486745ba-5060-4e47-a689-357804b5956e"
+   ]
+  },
+  {
+   "keep": "00dae161-df28-4c39-9a34-767c698c747d",
+   "gone": "84621222-f0e7-480a-a282-585f991eb41c",
+   "name": "ЦЕДЕВИТА Витаминска Вода Јагода-Јузу",
+   "members": [
+    "dcabac5d-b704-4ed5-9adb-90f68fea7648"
+   ]
+  },
+  {
+   "keep": "9e8b4cf6-2d86-4724-8645-f6ea4e24067b",
+   "gone": "6b6a769b-5ef1-4926-8d18-8b16cb6d8246",
+   "name": "ЦЕДЕВИТА Витаминска Вода Лимон-Ананас",
+   "members": [
+    "6638105b-f109-43a8-9a5b-103647062421"
+   ]
+  },
+  {
+   "keep": "9e8b4cf6-2d86-4724-8645-f6ea4e24067b",
+   "gone": "412a13e1-ca2a-40e3-a7c3-c9a9426adf23",
+   "name": "ЦЕДЕВИТА ROK Limon-Ananas Vitam.",
+   "members": [
+    "c3a1b70b-9f20-4732-b22c-eb3ecd6b36e6",
+    "2f235329-904e-4518-ac8c-9b100abb6316"
+   ]
+  },
+  {
+   "keep": "566364d8-20e1-48f8-a6cd-bb6dcfc9b562",
+   "gone": "1c34230b-3df8-482c-839a-26c4c7f6ee96",
+   "name": "ЦЕДЕВИТА Limon-Kalinka Vitam.voda",
+   "members": [
+    "c74d7893-3281-4442-83c9-5dd9c07f16e5"
+   ]
+  },
+  {
+   "keep": "566364d8-20e1-48f8-a6cd-bb6dcfc9b562",
+   "gone": "75641d5f-5fb2-40f4-8f5f-c60925ab5fb5",
+   "name": "ЦЕДЕВИТА Лимон-Калинка",
+   "members": [
+    "88b1bae6-dace-4dc7-8c16-8061c6aff675"
+   ]
+  },
+  {
+   "keep": "cd9df0b9-fb8b-4931-a9ee-4e5d78f885d1",
+   "gone": "4716cb45-960e-4892-b6e3-7f06b3bbd0cd",
+   "name": "ЦЕДЕВИТА Лимон",
+   "members": [
+    "5ae3f7e0-12cc-423f-8d2b-e24dbd49ee4a",
+    "009b3db5-4dd6-4d98-b669-53618f03df65"
+   ]
+  },
+  {
+   "keep": "cd9df0b9-fb8b-4931-a9ee-4e5d78f885d1",
+   "gone": "7ea9a9c1-041b-4693-9ea6-fde252d6c784",
+   "name": "ЦЕДЕВИТА Го Лимон 0.34л",
+   "members": [
+    "e849ba15-c7e8-41a2-a7d3-b0c28a4571cd"
+   ]
+  },
+  {
+   "keep": "cd9df0b9-fb8b-4931-a9ee-4e5d78f885d1",
+   "gone": "b3ad4f12-30b2-4bc8-b417-2dbc6edeec58",
+   "name": "ЦЕДЕВИТА Го Лимон 345мл",
+   "members": [
+    "9bcc4018-a2c9-4bf4-a85b-d6a4d9123355"
+   ]
+  },
+  {
+   "keep": "313674fe-a501-454e-9fc8-1668449d98db",
+   "gone": "16ccc6e3-d543-4a88-8510-30f3a85f9e93",
+   "name": "ЦЕДЕВИТА Портокал",
+   "members": [
+    "c1228c2a-535c-41c9-842b-2827487ec8a9"
+   ]
+  },
+  {
+   "keep": "313674fe-a501-454e-9fc8-1668449d98db",
+   "gone": "afaf8ef7-72f9-4da0-8141-e9dfaf7839ca",
+   "name": "ЦЕДЕВИТА Пијалок Портокал 340 мл",
+   "members": [
+    "bb468f9e-2741-4b19-82cb-ab82e9d9b21e"
+   ]
+  },
+  {
+   "keep": "cc2e4556-8372-4a7f-ab2e-484a1c8c1c8e",
+   "gone": "7dda459b-05ad-4d77-9c32-79e5b2f0d0a7",
+   "name": "ЦЕДЕВИТА Атланик Лимета 340мл",
+   "members": [
+    "deeb6bfe-0987-4fe0-a1bb-dbd335d8e978"
+   ]
+  },
+  {
+   "keep": "cc2e4556-8372-4a7f-ab2e-484a1c8c1c8e",
+   "gone": "5995fb6f-85d1-4679-9dbc-ced70b5df45b",
+   "name": "ЦЕДЕВИТА Атланик Лимета 340мл",
+   "members": [
+    "228544f7-07a9-4acd-9f4f-b6a1ad878ba3"
+   ]
+  },
+  {
+   "keep": "38425c2b-03f4-40a8-8c79-085724908798",
+   "gone": "ed8b2e9d-8ab0-428d-8315-07078dee3a4d",
+   "name": "ЦЕДЕВИТА GO Лимонска Трева",
+   "members": [
+    "5c25d149-d0ed-45ec-9625-f1f543579c79"
+   ]
+  },
+  {
+   "keep": "26f5b09f-063c-49ef-ae76-d92fd1090fba",
+   "gone": "f303691c-ed2f-43d9-97ed-16d63f2cbccf",
+   "name": "ЦЕДЕВИТА Го Бозел И Лимон 340г",
+   "members": [
+    "9f8d7ae8-46b7-464a-8b42-c8e3e56835d1"
+   ]
+  },
+  {
+   "keep": "a91353b4-5794-4916-b8ac-389d6960f43d",
+   "gone": "656fe97a-92b3-4f3c-a821-2de4370992c6",
+   "name": "ЦЕДЕВИТА GO 340г Ananas I Mango",
+   "members": [
+    "5ca2b927-1cb3-4be4-8ff4-ddc96c7d70a9"
+   ]
+  },
+  {
+   "keep": "9868a2d8-3a35-4fbc-9e1a-c8f8d1ac9b2b",
+   "gone": "43ba5a64-c1dc-44b4-b771-6151c3684c6d",
+   "name": "ЦЕДЕВИТА Лимета 200г",
+   "members": [
+    "c869c2b9-dd7c-4117-b9c2-4c2ff325d08f",
+    "3bab12b8-48d2-4c0b-aae2-79a12ecf25c2",
+    "6988e6c9-2cc7-4834-ba23-8bc5dbbf1485"
+   ]
+  },
+  {
+   "keep": "9868a2d8-3a35-4fbc-9e1a-c8f8d1ac9b2b",
+   "gone": "9cdd2d7e-9eb5-4146-b48d-6d209b256673",
+   "name": "ЦЕДЕВИТА Лимета 200гр",
+   "members": [
+    "f88b86b3-95d2-4742-9fcb-ca44577e4f80"
+   ]
+  },
+  {
+   "keep": "9868a2d8-3a35-4fbc-9e1a-c8f8d1ac9b2b",
+   "gone": "3607f874-a1d3-4d93-bb53-fd0c7b139e0e",
+   "name": "ЦЕДЕВИТА Зелен Лимон 200 гр.",
+   "members": [
+    "7a6ae6a1-5e7f-4d20-a7ce-ac2533f03a11"
+   ]
+  },
+  {
+   "keep": "dc961195-96dc-4167-b219-014bc55c5dcf",
+   "gone": "698c8cee-ab36-4764-a15f-def8b47fe9f2",
+   "name": "ЦЕДЕВИТА Лимон 200г",
+   "members": [
+    "0ae25e1f-cc8c-4c4b-a5df-28783580cbad",
+    "155303cb-a62a-4754-85c0-87eef4b330b8"
+   ]
+  },
+  {
+   "keep": "4e41395f-b750-4630-81c2-0cb5ef9efdab",
+   "gone": "becf5025-f8f0-4718-b533-91af5387fd70",
+   "name": "ЦЕДЕВИТА Портокал 200гр",
+   "members": [
+    "1b360fa7-27fe-405e-aedf-110f64af952d"
+   ]
+  },
+  {
+   "keep": "4e41395f-b750-4630-81c2-0cb5ef9efdab",
+   "gone": "f60cfba3-1d3a-4b13-a1d7-137c9d5bd450",
+   "name": "ЦЕДЕВИТА Портокал 200гр",
+   "members": [
+    "b699a9e8-02a0-4749-bbb5-bdabe2c8b93c"
+   ]
+  },
+  {
+   "keep": "84f31cd1-f6de-4773-a007-5b1b1212a8ae",
+   "gone": "20f1ee4b-cae3-438a-b0b4-c23cec876cff",
+   "name": "ЦЕДЕВИТА Лимета 455гр",
+   "members": [
+    "566ca9c8-4576-46c2-88f6-bdab7bf39479"
+   ]
+  },
+  {
+   "keep": "4ae77e7a-8da6-4670-ab1c-f203a175d922",
+   "gone": "10f61fd2-cc08-46b7-8285-13205b1131bb",
+   "name": "ЦЕДЕВИТА ROK Limon 455г (Vicirok)",
+   "members": [
+    "09273702-c372-430a-8b33-d9ec9e1fe8bd"
+   ]
+  },
+  {
+   "keep": "10f10cda-1ec6-445a-9653-eecfd9dc9b41",
+   "gone": "2a1f46c1-1172-4196-b211-7dc5066bad65",
+   "name": "ЦЕДЕВИТА Limon Bomboni 18г (Vici)",
+   "members": [
+    "8fb1d91b-96ae-4919-82d3-2a085f70d5ad"
+   ]
+  },
+  {
+   "keep": "8873486a-f06d-4b86-96c2-8375870535e6",
+   "gone": "34dddfea-bc97-45c4-959c-e7ce51014cb9",
+   "name": "ЦЕДЕВИТА XXL Бонбони Овошен Микс 58.5г",
+   "members": [
+    "304de0df-8261-402e-a724-2e2eb760edfb"
+   ]
+  },
+  {
+   "keep": "8873486a-f06d-4b86-96c2-8375870535e6",
+   "gone": "1578c1d9-a327-46ba-a590-a97d64b14a8d",
+   "name": "ЦЕДЕВИТА Атлантик Бонбони ХХ Овошен Микс 60г",
+   "members": [
+    "abd4b05f-2b11-4221-88d3-a3491859ad63"
+   ]
+  },
+  {
+   "keep": "cc314821-6771-48ad-9fd0-a9cb870c11ea",
+   "gone": "a2ccfca2-c4c6-4cd2-9509-5773f8eb4da0",
+   "name": "ЦЕДЕВИТА XXL Бонбони Портокал 58.5г",
+   "members": [
+    "c678230a-765e-4d02-9fbc-f9299c9b9c69"
+   ]
+  },
+  {
+   "keep": "cc314821-6771-48ad-9fd0-a9cb870c11ea",
+   "gone": "30d21dc2-b482-432f-a5fd-5f292d5ef085",
+   "name": "ЦЕДЕВИТА Атлантик Бонбони ХХ Портокал 60г",
+   "members": [
+    "dc218bbc-d569-412e-8e75-b04f0a5d5a64"
+   ]
+  },
+  {
+   "keep": "b0678c9e-cdac-4e8c-a71a-497c3128d078",
+   "gone": "b7a3b0ad-e921-4078-b503-8b6509357b43",
+   "name": "ЦЕДЕВИТА Бонбони Шумско Овошје",
+   "members": [
+    "afc99382-11ee-4149-a7b2-6819da67e1e9"
+   ]
+  }
+ ],
+ "images": []
+}
