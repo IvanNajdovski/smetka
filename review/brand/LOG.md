@@ -376,3 +376,19 @@ own after the download finished): 27 of 38 imageless golds sold at 3+
 chains (47 → 74). Skipped: sets, Vitamin E 3+1 (only tiny photos), Honey &
 Milk 500 ml liquid soap (pump or refill?), Nourishing 300 ml (no photos),
 Coconut 500 ml bath, Revitalizing bath, Men 4-in-1 (which scent?).
+
+## 014 Always (P&G), 18 chains
+
+Page: site, logo, EN/MK/SQ text OK.
+
+Products: 138 → 62 golds (60 released, 32 with image). Ops:
+`ops/014_always.json`. Matched on line (Ultra, Platinum, Classic/"Тик"/
+"ТХК"/Maxi, Sensitive, Secure Night), size (normal/super/night, "С1-С5",
+"Големина") and count; Viola's and Zegin's P&G article codes (4998, 5070,
+9906, 9821, 1052, 3932) tied their rows to the others.
+- Moved: Ramstore's "ПЛАТИНУМ СУПЕР (7)" out of the 14-pad gold, dm's
+  misread "ГОЛЕМИНА 4.20 ПАРЧИЊА" to Platinum Secure Night Quatro 20.
+- Left: Zegin's Quatro and code-pair rows (9119/3845), Zegin's "ULTRA
+  SECURE NIGHT DUO" 2469, Tinex's "УЛТРА НАЈТ 10/1", dm's Ultimate Night,
+  Protection Duo 16 and Day & Night 22, Montenegro's "УЛТРА 12Х18", Viola's
+  Night Plus 7, sets, Eurofarm's Discreet liners.
