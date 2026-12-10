@@ -298,6 +298,11 @@ Products: 360 → 246 golds (317 → 224 released). Ops: `ops/010_dove.json`.
   rows, Zegin's sizeless AOB/roll-on rows, "Normal" vs "Intensive" cream,
   sets, Kipper's sizeless shampoos.
 
+Images (`ops/010b_dove_images.json`): 16 of 22 imageless golds sold at 3+
+chains (84 → 100). Skipped: Advanced Care "Fresh", AOB Original, women's
+Advanced Fresh stick, Men+Care Advanced Extra Fresh stick, Original 720 ml
+gel, Dragon Fruit soap (only US multi-bar packs found).
+
 ## 011 Vitalia (incl. Go Nutri), 17 chains
 
 Page: site, logo, EN/MK/SQ text OK (reviewed before; 244 of 272 had images).
