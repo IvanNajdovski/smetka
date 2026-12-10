@@ -2,13 +2,14 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { sql, type SQL } from 'drizzle-orm';
 
-import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES } from '@smetka/shared-types';
+import { OUT_OF_SCOPE_MAIN_CATEGORY_NAMES, StoreHoursReasonEnum } from '@smetka/shared-types';
 import type {
   CategoryHintReasonEnum,
   ICategoryConflict,
   IEnglishNameReview,
   IAdminPage,
   IHeldGold,
+  IStoreHoursReviewItem,
   IListingCheckGroup,
   IListingCheckMember,
   IPage,
@@ -19,7 +20,8 @@ import type {
   ISizeReview,
   SizeReviewReasonEnum,
 } from '@smetka/shared-types';
-import type { TResolveListingCheckInput, TResolveSizeReviewInput, TReviewQueueQuery } from '@smetka/validation';
+import type { TResolveListingCheckInput, TResolveSizeReviewInput, TReviewQueueQuery, TSetStoreHoursInput } from '@smetka/validation';
+import { STORE_HOURS_CTE, STORE_HOURS_OPEN, STORE_HOURS_ORDER, toDays } from './store-hours.queries.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { BROKEN_IMAGE_URL, MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
 import { splitListing } from '../../common/gold-links/gold-links.helpers.js';
@@ -103,6 +105,7 @@ export class ReviewQueueService {
       images: number;
       missing_images: number;
       broken_images: number;
+      store_hours: number;
       copyright_images: number;
       brand_images: number;
       brand_doubts: number;
@@ -127,6 +130,7 @@ export class ReviewQueueService {
            and not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)) missing_images,
         (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images,
         (select count(distinct i.gold_product_id)::int from gold_product_images i where ${BROKEN_IMAGE_URL}) broken_images,
+        (with ${STORE_HOURS_CTE} select count(*)::int from store_hours where ${STORE_HOURS_OPEN}) store_hours,
         (select count(distinct brand_id)::int from brand_image_suggestions where status = 'pending') brand_images,
         (select count(*)::int from silver_products s
            left join categories c on c.id = s.category_id left join categories pc on pc.id = c.parent_id
@@ -148,6 +152,7 @@ export class ReviewQueueService {
       images: row.images,
       missingImages: row.missing_images,
       brokenImages: row.broken_images,
+      storeHours: row.store_hours,
       copyrightImages: row.copyright_images,
       brandImages: row.brand_images,
       brandDoubts: row.brand_doubts,
@@ -614,6 +619,83 @@ export class ReviewQueueService {
       members: members.filter((m) => m.gid === r.id).map((m) => this.stripGid(m)),
     }));
     return { items, total: await pageTotal(list, q.offset, () => this.heldGold(firstRow(q))), filterCounts };
+  }
+
+  /** To review > Store hours: stores whose opening hours need a person,
+   *  disagreements first. `blocker` picks one reason (Done finds stores
+   *  already entered); counts per reason feed the chips. */
+  async storeHours(q: TReviewQueueQuery): Promise<IAdminPage<IStoreHoursReviewItem>> {
+    const term = q.search?.trim() ? `%${q.search.trim()}%` : undefined;
+    const base = [
+      q.chain ? sql`slug = ${q.chain}` : undefined,
+      term ? sql`(name ilike ${term} or address ilike ${term} or town ilike ${term})` : undefined,
+    ];
+    const picked = [...base, q.blocker ? sql`reason = ${q.blocker}` : STORE_HOURS_OPEN];
+    const [rows, counts] = await Promise.all([
+      this.db.execute<{
+        total_count: number;
+        id: string;
+        slug: string;
+        chain_name: string;
+        name: string;
+        address: string;
+        town: string | null;
+        lat: string | null;
+        lng: string | null;
+        google_place_id: string | null;
+        business_status: string | null;
+        reason: StoreHoursReasonEnum;
+        site: unknown;
+        google: unknown;
+        manual: unknown;
+        site_raw: string | null;
+        google_raw: string | null;
+      }>(sql`with ${STORE_HOURS_CTE}
+        select count(*) over ()::int total_count, * from store_hours ${whereAll(picked)}
+        order by ${STORE_HOURS_ORDER}, slug, name, id
+        limit ${q.limit} offset ${q.offset}`),
+      this.db.execute<{ reason: string; n: number }>(sql`with ${STORE_HOURS_CTE}
+        select reason, count(*)::int n from store_hours ${whereAll([...base, sql`reason is not null`])} group by 1`),
+    ]);
+    const list = [...rows];
+    const items = list.map((r) => ({
+      storeId: r.id,
+      chainSlug: r.slug,
+      chainName: r.chain_name,
+      name: r.name,
+      address: r.address,
+      town: r.town ?? undefined,
+      lat: r.lat === null ? undefined : Number(r.lat),
+      lng: r.lng === null ? undefined : Number(r.lng),
+      googlePlaceId: r.google_place_id ?? undefined,
+      businessStatus: r.business_status ?? undefined,
+      reason: r.reason,
+      site: toDays(r.site),
+      google: toDays(r.google),
+      manual: toDays(r.manual),
+      siteRaw: r.site_raw ?? undefined,
+      googleRaw: r.google_raw ?? undefined,
+    }));
+    const filterCounts = Object.fromEntries([...counts].map((c) => [c.reason, c.n]));
+    return { items, total: await pageTotal(list, q.offset, () => this.storeHours(firstRow(q))), filterCounts };
+  }
+
+  /** a person's week for one store: replaces its 'manual' hours (a day left
+   *  out stays unknown, no periods = closed); the site prefers them */
+  async setStoreHours(storeId: string, body: TSetStoreHoursInput): Promise<{ storeId: string; days: number }> {
+    const [store] = await this.db.execute<{ id: string }>(sql`select id from stores where id = ${storeId}`);
+    if (!store) throw new NotFoundException(`store ${storeId} not found`);
+    await this.db.transaction(async (tx) => {
+      await tx.execute(sql`delete from store_opening_hours where store_id = ${storeId} and source = 'manual'`);
+      for (const d of body.days) {
+        const periods = d.periods.length ? d.periods : [null];
+        for (const [i, p] of periods.entries()) {
+          await tx.execute(sql`insert into store_opening_hours (store_id, source, weekday, period, opens, closes, raw)
+            values (${storeId}, 'manual', ${d.weekday}, ${i}, ${p?.opens ?? null}, ${p?.closes ?? null}, null)`);
+        }
+      }
+    });
+    return { storeId, days: body.days.length };
   }
 
   private async members(goldIds: string[]): Promise<(IListingCheckMember & { gid: string })[]> {

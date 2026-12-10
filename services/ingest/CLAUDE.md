@@ -364,6 +364,19 @@ own store pages, `site_store_pins.py`).
   distance); 4 hand picks that share a pin with a store at another address
   stay at 0.85 until checked (Ramstore Север, Охрид Експрес, Тетово 3, Spar
   M.1 Штип).
+- `store_hours.py --chain X` (dry run, `--apply`, `--no-google`): opening
+  hours into `store_opening_hours` (migration 0100), the chain's own
+  (`site`, a reader per chain in `SITE_SOURCES`: KAM's roster
+  WorkingHours = Mon-Sat, SundayWorkingHours = Sunday) beside Google's
+  (`regularOpeningHours`: Place Details for stores with a place id, else
+  google_store_locations' search and matching; cached in
+  `data/cache/google_places_hours/`, a pricier Places field, so ask before
+  a chain's first run). Report `data/logs/store_hours_<chain>_<ts>.md`:
+  agree / differ (which days) / one source. A person's week (`manual`, from
+  the admin) wins on the site. Done: KAM (2026-12-10: 65 agree, 3 differ,
+  17 Google ambiguous). `stores.business_status_manual` = a person set the
+  status on the admin chain page; this script and
+  `google_store_locations.py` leave such a status alone.
 - `site_store_pins.py --chain kipper|spar|zegin|zito` (dry run, `--apply`):
   pins and street addresses from a chain's own site, on demand only.
   - Kipper: each kipper.mk store page has Град/Адреса/Општина and a Google

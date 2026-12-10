@@ -2,12 +2,13 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 
 import { and, asc, eq, inArray, ne, sql, type SQL } from 'drizzle-orm';
 
-import { ChainAdminFilterEnum } from '@smetka/shared-types';
-import type { IAdminPage, IChain, IChainIngestRequest, IChainIngestStop } from '@smetka/shared-types';
-import type { TAdminListQuery, TUpdateChainInput } from '@smetka/validation';
+import { ChainAdminFilterEnum, ChainStoreFilterEnum, StoreHoursReasonEnum } from '@smetka/shared-types';
+import type { IAdminPage, IChain, IChainIngestRequest, IChainIngestStop, IChainStoreAdmin } from '@smetka/shared-types';
+import type { TAdminListQuery, TUpdateChainInput, TUpdateStoreStatusInput } from '@smetka/validation';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { chains, ingestRunChains, ingestRuns } from '../database/schema.js';
+import { storeHoursCte, toDays } from '../review-queue/store-hours.queries.js';
 
 /** Chains page quick filters, on the unaliased `chains` table */
 const CHAIN_FILTER_SQL: Record<ChainAdminFilterEnum, string> = {
@@ -17,6 +18,14 @@ const CHAIN_FILTER_SQL: Record<ChainAdminFilterEnum, string> = {
     join silver_products_gold_product l on l.silver_product_id = s.id
     join gold_products g on g.id = l.gold_product_id and g.status = 'released'
     where s.chain_id = chains.id)`,
+};
+
+/** a chain's store list quick filters, on the `store_hours` CTE */
+const CHAIN_STORE_FILTER_SQL: Record<ChainStoreFilterEnum, string> = {
+  [ChainStoreFilterEnum.Differ]: `reason = '${StoreHoursReasonEnum.Differ}'`,
+  [ChainStoreFilterEnum.OneSource]: `reason in ('${StoreHoursReasonEnum.GoogleOnly}', '${StoreHoursReasonEnum.SiteOnly}')`,
+  [ChainStoreFilterEnum.NoHours]: `reason = '${StoreHoursReasonEnum.NoHours}'`,
+  [ChainStoreFilterEnum.Closed]: `business_status in ('CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY')`,
 };
 
 const chainSearch = (term?: string): SQL | undefined =>
@@ -127,6 +136,61 @@ export class ChainsAdminService {
       this.db.execute<Record<string, number>>(sql`select ${filterCountColumns(CHAIN_FILTER_SQL)} from chains ${whereAll(conditions)}`),
     ]);
     return { items: rows.map(this.toIChain), ...splitCounts<ChainAdminFilterEnum>(counts) };
+  }
+
+  /** the chain page: its stores with their hours (every source) and status,
+   *  paged in SQL, permanently closed ones included */
+  async stores(slug: string, q: TAdminListQuery): Promise<IAdminPage<IChainStoreAdmin, ChainStoreFilterEnum>> {
+    const term = q.search?.trim() ? `%${q.search.trim()}%` : undefined;
+    const base = [
+      sql`slug = ${slug}`,
+      term ? sql`(name ilike ${term} or address ilike ${term} or town ilike ${term})` : undefined,
+    ];
+    const picked = [
+      ...base,
+      ...parseFilterKeys(q.filter, Object.values(ChainStoreFilterEnum)).map((k) => sql.raw(`(${CHAIN_STORE_FILTER_SQL[k]})`)),
+    ];
+    const cte = storeHoursCte(true);
+    const [rows, [counts]] = await Promise.all([
+      this.db.execute<Record<string, unknown>>(sql`with ${cte} select * from store_hours ${whereAll(picked)}
+        order by town nulls last, name, id limit ${q.limit} offset ${q.offset}`),
+      this.db.execute<Record<string, number>>(
+        sql`with ${cte} select ${filterCountColumns(CHAIN_STORE_FILTER_SQL)} from store_hours ${whereAll(base)}`,
+      ),
+    ]);
+    const [{ total }] = await this.db.execute<{ total: number }>(
+      sql`with ${cte} select count(*)::int total from store_hours ${whereAll(picked)}`,
+    );
+    const items = [...rows].map((r) => ({
+      storeId: r.id as string,
+      chainSlug: r.slug as string,
+      chainName: r.chain_name as string,
+      name: r.name as string,
+      address: r.address as string,
+      town: (r.town as string | null) ?? undefined,
+      lat: r.lat === null ? undefined : Number(r.lat),
+      lng: r.lng === null ? undefined : Number(r.lng),
+      googlePlaceId: (r.google_place_id as string | null) ?? undefined,
+      businessStatus: (r.business_status as string | null) ?? undefined,
+      businessStatusManual: Boolean(r.business_status_manual),
+      locatorOnly: Boolean(r.locator_only),
+      reason: (r.reason as StoreHoursReasonEnum | null) ?? undefined,
+      site: toDays(r.site),
+      google: toDays(r.google),
+      manual: toDays(r.manual),
+      siteRaw: (r.site_raw as string | null) ?? undefined,
+      googleRaw: (r.google_raw as string | null) ?? undefined,
+    }));
+    return { items, total, filterCounts: splitCounts<ChainStoreFilterEnum>(counts).filterCounts };
+  }
+
+  /** a person sets a store open / temporarily / permanently closed; the
+   *  Google scripts leave a person's status alone */
+  async setStoreStatus(storeId: string, body: TUpdateStoreStatusInput): Promise<{ storeId: string; businessStatus: string }> {
+    const rows = await this.db.execute<{ id: string }>(sql`update stores set business_status = ${body.businessStatus},
+      business_status_checked_at = now(), business_status_manual = true where id = ${storeId} returning id`);
+    if (![...rows].length) throw new NotFoundException(`store ${storeId} not found`);
+    return { storeId, businessStatus: body.businessStatus };
   }
 
   async update(chainId: string, body: TUpdateChainInput): Promise<IChain> {

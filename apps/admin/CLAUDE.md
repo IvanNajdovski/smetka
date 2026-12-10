@@ -68,8 +68,12 @@ chain edits) invalidate it too.
   opens `image-preview-modal` with Remove (asks once more); the separate
   `buttons/image-upload-button` "+" takes clicked or dropped files
   (appended; the first stays primary).
+- `/chains/<slug>` (the chain card's "Stores & hours"): the chain's stores
+  with an open-now dot (Skopje time; the week is yours, else the chain's,
+  else Google's), a status select (a person's status sticks) and "Edit
+  hours", which opens To review's `store-hours-card`.
 - To review groups its queues as Gold, Silver, Brands, Manufacturers,
-  Chains; the New tabs are those lists with `fixedFilter` = `unreleased`
+  Chains (Chains also holds Store hours); the New tabs are those lists with `fixedFilter` = `unreleased`
   (not on the site yet). Tab, page, search (`q`), `chain` and `blocker`
   live in the URL (`useAdminListParams`; switching tabs starts clean via
   `replaceAll`). Listings, Duplicates, Audit, Held gold, Names, English names and No brand

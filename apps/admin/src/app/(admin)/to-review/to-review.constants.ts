@@ -1,7 +1,8 @@
+import { StoreHoursReasonEnum } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { AUDIT_KIND_LABELS } from '@/components/cards/audit-finding-card/audit-finding-card.constants';
 
-export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
+export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages' | 'storeHours';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -32,10 +33,15 @@ export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
   { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
   { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
-  { label: 'Chains', tabs: ['newChains'] },
+  { label: 'Chains', tabs: ['newChains', 'storeHours'] },
 ];
 
 export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
+  {
+    tab: 'storeHours',
+    label: 'Store hours',
+    hint: 'Opening hours per store: the chain’s own (its site or store list) beside Google’s, days they disagree on in amber. Fill in or fix the week (use Google Maps ↗ to check) and Save: your hours win on the site. Empty day = unknown. Chips: disagreeing, only one source, nothing yet, and the ones you already entered (to edit). Chain hours come from store_hours.py, run per chain.',
+  },
   {
     tab: 'listings',
     label: 'Listings',
@@ -133,13 +139,14 @@ export const MISSING_IMAGE_DEPARTMENT_PILLS: { label: string; department: TMissi
 ];
 
 /** the tabs with a search box and a chain select */
-export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'duplicates', 'audit', 'heldGold', 'names', 'englishNames', 'brands', 'brandDoubts'];
+export const FILTERABLE_TABS: TQueueTab[] = ['listings', 'duplicates', 'audit', 'heldGold', 'names', 'englishNames', 'brands', 'brandDoubts', 'storeHours'];
 
 /** reason chips: the flag reasons on Listings, the release blockers on Held gold
  *  (keys as release_gold.py writes them; labels from CHECK_BLOCKER_LABELS) */
 export const BLOCKER_CHIPS: Partial<Record<TQueueTab, string[]>> = {
   listings: ['brand_not_in_raw', 'size_not_raw', 'size_differs', 'category_differs', 'brand_differs'],
   audit: Object.keys(AUDIT_KIND_LABELS),
+  storeHours: Object.values(StoreHoursReasonEnum),
   heldGold: ['no_image', 'no_size', 'members_not_checked', 'no_name_en', 'no_name', 'no_category', 'brands_disagree'],
 };
 

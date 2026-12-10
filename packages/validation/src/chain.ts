@@ -17,3 +17,30 @@ export const updateChainSchema = z.object({
     .optional(),
 });
 export type TUpdateChainInput = z.infer<typeof updateChainSchema>;
+
+const hhmm = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, 'HH:MM');
+
+/** To review > Store hours: a person's week for one store (source 'manual').
+ *  A day left out is unknown; a day with no periods is closed; two periods
+ *  = a lunch break. Replaces the store's earlier manual hours. */
+export const setStoreHoursSchema = z.object({
+  days: z
+    .array(
+      z.object({
+        weekday: z.number().int().min(1).max(7),
+        periods: z
+          .array(z.object({ opens: hhmm, closes: hhmm }).refine((p) => p.opens < p.closes, 'closes before it opens'))
+          .max(2),
+      }),
+    )
+    .max(7)
+    .refine((days) => new Set(days.map((d) => d.weekday)).size === days.length, 'a weekday twice'),
+});
+export type TSetStoreHoursInput = z.infer<typeof setStoreHoursSchema>;
+
+
+/** the admin's chain page: a person sets a store open or closed */
+export const updateStoreStatusSchema = z.object({
+  businessStatus: z.enum(['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY']),
+});
+export type TUpdateStoreStatusInput = z.infer<typeof updateStoreStatusSchema>;

@@ -47,6 +47,8 @@ import type {
   IReviewQueueCounts,
   ISizeReview,
   IHeldGold,
+  IStoreHoursReviewItem,
+  IChainStoreAdmin,
   IGoldImageSuggestionGroup,
   IImageSuggestionDecision,
   IBrandImageSuggestionGroup,
@@ -97,6 +99,8 @@ import type {
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TSetStoreHoursInput,
+  TUpdateStoreStatusInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TMissingImagesQueryInput,
@@ -1001,6 +1005,16 @@ export class ApiClient {
     return this.get(`/admin/to-review/held-gold?${this.queueQuery(query)}`);
   }
 
+  /** To review > Store hours; filterCounts counts stores per reason */
+  listStoreHoursReview(query: TReviewQueueQueryInput = {}): Promise<IAdminPage<IStoreHoursReviewItem>> {
+    return this.get(`/admin/to-review/store-hours?${this.queueQuery(query)}`);
+  }
+
+  /** a person's week for one store (replaces its manual hours) */
+  setStoreHours(storeId: string, body: TSetStoreHoursInput): Promise<{ storeId: string; days: number }> {
+    return this.post(`/admin/to-review/store-hours/${storeId}`, body);
+  }
+
   listImageSuggestions(limit?: number, offset?: number): Promise<IPage<IGoldImageSuggestionGroup>> {
     return this.get(`/admin/catalog/image-suggestions?${this.page(limit, offset)}`);
   }
@@ -1096,6 +1110,16 @@ export class ApiClient {
   }
 
   // --- admin data lists (search, quick filters, pages) ---
+
+  /** the chain page: its stores with hours and status */
+  pageChainStores(slug: string, query: Partial<TAdminListQuery>): Promise<IAdminPage<IChainStoreAdmin>> {
+    return this.get(`/admin/chains/${slug}/stores${toQuery(query)}`);
+  }
+
+  /** a person sets a store open / temporarily / permanently closed */
+  setStoreStatus(storeId: string, body: TUpdateStoreStatusInput): Promise<{ storeId: string; businessStatus: string }> {
+    return this.patch(`/admin/chains/stores/${storeId}/status`, body);
+  }
 
   pageChains(query: Partial<TAdminListQuery>): Promise<IAdminPage<IChain>> {
     return this.get(`/admin/chains/page${toQuery(query)}`);

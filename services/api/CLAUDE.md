@@ -653,6 +653,19 @@ ingest, see the ingest scheduler) and `POST :id/ingest/stop`. Same shape
 as the brand endpoints. Chains have no cover image any more: the
 `chains.image_url` column is left over, nothing reads it.
 
+Stores (migration 0100): `GET :slug/stores` (the admin's `/chains/<slug>`,
+paged in SQL, filters differ / oneSource / noHours / closed) returns each
+store with its three weeks from `store_opening_hours` (`site`, `google`,
+`manual`) and its status; `PATCH stores/:storeId/status` sets
+`business_status` and `business_status_manual` (the Google scripts then
+leave it). Both lists share `review-queue/store-hours.queries.ts`
+(`storeHoursCte`): the weeks as JSON and a `reason` (differ, google_only,
+site_only, no_hours, done = manual hours; null = chain and Google agree).
+The chains' synthetic stores (national/online/company) are left out.
+To review > Store hours (`GET/POST /admin/to-review/store-hours[/:storeId]`)
+lists the non-agreeing stores; the POST replaces a store's `manual` week
+(a day left out = unknown, no periods = closed, up to two periods).
+
 ### Quality review (`quality-review`, `/admin/review`)
 
 Spot-check samples instead of queues: `GET gold?mode=random|low_confidence|cross_chain|price_spread&chain=&limit=&offset=`,

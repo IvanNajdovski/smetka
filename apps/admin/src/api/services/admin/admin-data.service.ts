@@ -1,4 +1,10 @@
-import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TAdminSilverListQuery,
+  TUpdateAdminGoldInput,
+  TUpdateAdminSilverInput,
+  TUpdateStoreStatusInput,
+} from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -6,6 +12,8 @@ import { apiClient } from '@/api/api-client';
 // search, quick filters and pages, one contract for all five
 export const pageManufacturers = (query: Partial<TAdminListQuery>) => apiClient.pageManufacturers(query);
 export const pageChains = (query: Partial<TAdminListQuery>) => apiClient.pageChains(query);
+export const pageChainStores = (slug: string, query: Partial<TAdminListQuery>) => apiClient.pageChainStores(slug, query);
+export const setStoreStatus = (storeId: string, body: TUpdateStoreStatusInput) => apiClient.setStoreStatus(storeId, body);
 export const pageBrands = (query: Partial<TAdminListQuery>) => apiClient.pageBrands(query);
 
 export const pageSilver = (query: Partial<TAdminSilverListQuery>) => apiClient.pageSilver(query);

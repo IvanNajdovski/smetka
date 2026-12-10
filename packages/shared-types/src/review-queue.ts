@@ -26,6 +26,8 @@ export interface IReviewQueueCounts {
   missingImages: number;
   /** gold products with an image on a local path the site can't show */
   brokenImages: number;
+  /** stores whose opening hours need a person (sources differ, one source, or none) */
+  storeHours: number;
   /** product images staged for replacing (copyright doubt, watermark) */
   copyrightImages: number;
   /** brand_image_suggestions still pending, counted per brand */

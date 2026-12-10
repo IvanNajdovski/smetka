@@ -77,6 +77,9 @@ CHAINS = {
     "montenegro": ("Монтенегро маркет", r"montenegro"),
     "amaro": ("Амаро маркет", r"amaro"),
     "tinex": ("Тинекс", r"tinex|tineks"),
+    # KAM's pins come from its own roster ('feed'), so this script never
+    # re-pins it; store_hours.py uses the entry to find its places
+    "kam": ("КАМ маркет", r"\bkam\b"),
 }
 # search radius around the current pin, by how good that pin is
 RADIUS_M = {0.9: 2000, 0.6: 4000, 0.3: 12000}
@@ -287,7 +290,8 @@ def run(apply: bool, chain: str | None, limit: int | None, missing: bool = False
             # open/closed as Google has it, and a town only where none is set
             # (set_store_towns.py's rules or a person come first; migration 0079)
             conn.execute(
-                "update stores set business_status = %s, business_status_checked_at = now() where id = %s",
+                "update stores set business_status = %s, business_status_checked_at = now()"
+                " where id = %s and not business_status_manual",
                 (e.get("g_status"), e["id"]),
             )
             if e.get("g_town") in TOWNS:
