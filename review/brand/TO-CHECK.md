@@ -1,0 +1,45 @@
+# Brand review: decisions left for the owner
+
+Things the brand review (branch `review-brand`, `review/brand/LOG.md`)
+couldn't settle from the listings alone. Each says what to decide; ids are
+the first 8 characters of the gold product id. Remove an entry once it's
+settled.
+
+## Images to confirm
+
+- **Kim** mild ketchup doypack 300 ml (`590973b8`) and light mayonnaise
+  doypack 300 ml (`3f8ee06d`): the images are Kim's squeeze bottles.
+  Chains write "ДОЈПАК"; if Kim's doypack is a pouch, both images are
+  wrong.
+
+## Possibly one product, left apart
+
+- **Gliss Ultimate Repair conditioner 200 ml**: four golds (`329cc499`,
+  `c747df50`, `e261aefd`, `e40ecdec`). Each is an express spray or a rinse-off
+  conditioner, but every chain lists two and the "ЕКСПРЕС" word doesn't
+  line up across chains. Decide which pairs are the same.
+- **Gliss** Tinex's two Ultimate Repair shampoo 400 ml listings
+  (`9bdbfad0` "УЛТРИМЕИН" vs the rest in `a5846443`): typo twin or two
+  products.
+- **Vileda** Viva Neo vs Viva Star Neo ironing boards (`acdc2c02`,
+  `11abe354`): Vero lists both.
+- **Vileda** Montenegro's sponge cloth 8+2 (`0336ed77`) and 10/1 (in
+  `a313cea7`) carry the same code 23118В.
+- **Kim** Tinex's sizeless rosehip marmalade (`b66ce650`): likely the
+  660 g (`b76ec4db`), but the size is cut off.
+- **Kim** Spar's apricot jam 400 g (`8db9d37f`) vs 360 g (`74384abb`).
+- **Divella** Tinex's "МАКАРОНИ 21/22" (`0ceefcd4`) and plain "ЈУФКИ
+  500ГР" (`9ebb8c87`); Spar's gluten-free No.27 500 g (`417d14db`).
+- **Vitaminka** Spar's sizeless chocolate pudding (40 or 50 g), BBQ
+  sauce 355 g vs 385 g (Zur), the 120 g chocolate eggs (Zito "ВЕСЕЛИ",
+  Spar "LAMPION", Tinex "КРЕМ И КРИСПИ").
+- **Dr. Oetker** mug puddings at 30, 31 and 35 g.
+- **Philips** bulbs: chains state the LED watts or the old equivalent,
+  so the same bulb can sit in two golds; Spar's LED 50 W and 80 W under
+  different item codes.
+
+## Kept apart on purpose (a rule, not a doubt)
+
+Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
+baking powder, Ramstore's two instant polenta 60 g), short-date ("КРАТОК
+РОК") listings and bonus packs stay their own products.
