@@ -275,6 +275,10 @@
         "title": "Aksione që ia vlejnë",
         "body": "Aksionet e kësaj jave nga të gjithë marketet, secili te marketi ku sot është më i lirë."
       },
+      "list": {
+        "title": "Lista juaj, me çmime",
+        "body": "Shtoni produkte në një listë blerjesh, pastaj shihni cili dyqan afër jush i ka më lirë, ose kombinimin më të lirë të dyqaneve. Nuk ju duhet llogari; me llogari mbani disa lista dhe i ndani."
+      },
       "stores": {
         "title": "Gjeni dyqanet",
         "body": "Dyqanet e çdo marketi në hartë, sipas qytetit, pranë asaj që shet dhe ku është nën tregun."

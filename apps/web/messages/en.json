@@ -275,6 +275,10 @@
         "title": "Promotions worth it",
         "body": "This week's deals from every chain, each shown at the chain where it's cheapest today."
       },
+      "list": {
+        "title": "Your list, priced",
+        "body": "Add products to a shopping list, then see which store near you has them for the least, or the cheapest mix of stores. No account needed; with one, keep several lists and share them."
+      },
       "stores": {
         "title": "Find the stores",
         "body": "Each chain's stores on a map, filtered by town, next to what it sells and where it's below the market."
