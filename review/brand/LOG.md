@@ -488,3 +488,20 @@ four Flex 5 razor 3-pack golds into b43d52dd. Renames in
 `fix/015_supermax.json`, `fix/015_philips.json`; silver names rebuilt by id.
 `brand_rules.py` gets Gillette -> Bic / Super Max / Philips rules
 (reapply dry run: 0 other rows move).
+
+## 018 Veet (Reckitt)
+
+Page: site (Reckitt's Veet page), logo, EN/MK/SQ text OK. Aliases
+VIT/Вит/VET/Вет only brand Veet rows (all depilation).
+
+Products: 64 → 44 golds (44 released, 18 with image). Ops:
+`ops/018_veet.json`. Creams: "цветен" (floral), "розе" and Tinex's "нормална
+кожа" are one 100 ml cream (normal skin, lotus & jasmine; Zegin spells it
+"(CVETEN) LOTUS MLEKO I JASMIN"); Spar's and Vero's "PLAVA/ПЛАВА" 100 ml
+moved to Sensitive (dim's "СЕНЗИТИВ ПЛАВ"), Eurofarm's blue aloe merged in.
+Strips merged by body part and count: body 20 and 40, Minima legs 16,
+bikini & underarm 16, Minima face 16, face 20 and 32; men's intimate kit
+100+50 ml; Beauty Styler.
+- Left: Zegin's /8 and /10 packs, Montenegro's "30 ГР" wax rows, Kipper's
+  plain cream 100, dm's plain 400 ml pump, Spar's "GOLEMI 20/1 ROZEVI" in
+  Sensitive strips, Montenegro's "НАТУРАЛ" 100 ml cream.
