@@ -177,3 +177,32 @@ Sport), and where the pack or recipe didn't clearly match (peach-pear 190g,
 cereal-rice-fruit, semolina, veal-veg-potato, wipes with lid,
 strawberry-raspberry-apple). Also skipped where the only match carried a
 shop watermark (Violey).
+
+Pampers images (`ops/005b_pampers_images.json`): 7 of the 11 imageless
+golds sold at 2+ chains, now 58 of 95. Skipped where the line or count on
+the pack didn't match or the pack was another market's (Middle East aloe
+Jumbo boxes, Russian Pants).
+
+## 006 Orbit (Mars / Wrigley), 17 chains
+
+Page: site, logo and EN/MK/SQ text OK; left as is.
+
+Products: 114 → 43 golds (91 → 38 released). Ops: `ops/006_orbit.json`.
+- Every Orbit dragée pack is 14 g / 10 pellets at ~35-42 den, whatever the
+  chain prints: KAM, Tinex and dm say "10/1", dm and Zegin say "30" (a
+  carton count), Zurmarket "30/1". Merged per flavour on price + flavour.
+- Bottles: 46 pellets = 64 g (~150 den); Refreshers bottles 30 = 67 g
+  (~159 den); Refreshers small 7 pcs = 15.6 g (~40 den). Mints roll 28 g =
+  KAM/Tinex/Zur "16/1" (~55 den). Professional candies: Ramstore's "77Г
+  (70П)" shows the "70ГР" listings are the 70-piece 77 g tube.
+- Gold sizes set by SQL (not in the ops file, no revert): 14 g on 6
+  dragée golds that had none, 64 g on 4 bottles and 67 g on 2 Refreshers
+  bottles that were stored as piece counts.
+- Left: Amaro's "Пеперминт 60" (180 den), Viola's assortment rows,
+  KAM's "Диња" and Zito's "МЕЛОН", dm's "24 ПАРЧИЊА" mints, Zito's
+  "СТРОНГ МИНТ 14гр", Zegin's unspecified "BOTTLE REFRESHERS"; 11 Amaro,
+  Zegin and dm listings without gold.
+
+Orbit images (`ops/006b_orbit_images.json`): 6 added (21 of 43 now). Skipped:
+Professional menthol (no matching tube) and raspberry-blackberry (only
+pomegranate packs found).

@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "d2af7db2-1eb3-44ae-a8aa-c608d96724c9",
+  "canonical_name": "Орбит",
+  "canonical_name_en": "Orbit",
+  "website_url": "https://www.orbitgum.com/",
+  "logo_url": "https://img.smetka.mk/brands/d2af7db2-1eb3-44ae-a8aa-c608d96724c9-logo-d6c8cd59cd.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d2af7db2-1eb3-44ae-a8aa-c608d96724c9-image-8dde584624.webp",
+  "logo_source_url": null,
+  "description": "Orbit is Mars's (Wrigley) sugar-free chewing gum, in mint and fruit flavours, in packs and bottles.",
+  "notes": "REVIEW: \"РЕНГА ЧАША СО КАПАК 450МЛ ЗА МУСЛИ ОРБИТ ПЕТ\" is a plastic cup, not Orbit gum; left in place.",
+  "manufacturer_id": "0dab0e8f-7051-4402-8b41-bac43fd87221"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Орбит е мастика без шеќер на Марс (Wrigley), со вкус на нане и овошје, во пакувања и шишенца."
+  ],
+  [
+   "sq",
+   null,
+   "Orbit është çamçakëz pa sheqer e Mars (Wrigley), me shije mente dhe frutash, në pako dhe shishe."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "3630a91c-dfcf-473e-93cd-fdfa5ccb147c",
+   "url": "https://marketexpress.ro/wp-content/uploads/2025/04/wrigley-s-orbit-refreshers-sugar-free-fruit-flavored-chewing-gum-with-sweeteners-30-pcs-67-g-236-oz1.jpg"
+  },
+  {
+   "gold": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/647920/dt_zoom.jpg"
+  },
+  {
+   "gold": "4db93746-5cbc-4a47-a255-9866b3b4ddd7",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/0fb6d5b7-498b-4040-8897-fdf935c877b9/476a53bc-71ab-44f5-87ec-01dd0c0174ff_715710690.jpeg"
+  },
+  {
+   "gold": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/550321/dt_zoom.jpg"
+  },
+  {
+   "gold": "5c8d1c02-99f8-4535-b75b-66794825635a",
+   "url": "https://presse.skills.at/Content/624299/dbd36b89-bc13-498a-9c62-efd4b4ef49d0/1200/2400/.jpg"
+  },
+  {
+   "gold": "61a7ca26-8097-4fcf-9de0-3fb5f3c69f84",
+   "url": "https://images.prod.ecom.mueller.de/_next/image/?url=https%3A%2F%2Fstatic.prod.ecom.mueller.de%2F_default_upload_bucket%2F4009900468565.jpg&w=640&q=75"
+  }
+ ]
+}

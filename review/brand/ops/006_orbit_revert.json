@@ -1,0 +1,750 @@
+{
+ "brand": {
+  "id": "d2af7db2-1eb3-44ae-a8aa-c608d96724c9",
+  "canonical_name": "Орбит",
+  "canonical_name_en": "Orbit",
+  "website_url": "https://www.orbitgum.com/",
+  "logo_url": "https://img.smetka.mk/brands/d2af7db2-1eb3-44ae-a8aa-c608d96724c9-logo-d6c8cd59cd.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d2af7db2-1eb3-44ae-a8aa-c608d96724c9-image-8dde584624.webp",
+  "logo_source_url": null,
+  "description": "Orbit is Mars's (Wrigley) sugar-free chewing gum, in mint and fruit flavours, in packs and bottles.",
+  "notes": "REVIEW: \"РЕНГА ЧАША СО КАПАК 450МЛ ЗА МУСЛИ ОРБИТ ПЕТ\" is a plastic cup, not Orbit gum; left in place.",
+  "manufacturer_id": "0dab0e8f-7051-4402-8b41-bac43fd87221"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Орбит е мастика без шеќер на Марс (Wrigley), со вкус на нане и овошје, во пакувања и шишенца."
+  ],
+  [
+   "sq",
+   null,
+   "Orbit është çamçakëz pa sheqer e Mars (Wrigley), me shije mente dhe frutash, në pako dhe shishe."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "9fbeba4c-a609-454c-be78-528f00947340",
+   "canonical_name": "ОРБИТ Спеарминт Дражеи",
+   "canonical_name_en": "ORBIT Spearmint Gum Dragees"
+  },
+  {
+   "id": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "canonical_name": "ОРБИТ Пеперминт Дражеи 14г",
+   "canonical_name_en": "ORBIT Peppermint Chewers 14g"
+  },
+  {
+   "id": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "canonical_name": "ОРБИТ Баблминт Дражеи",
+   "canonical_name_en": "ORBIT Bablmint Chewers"
+  },
+  {
+   "id": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "canonical_name": "ОРБИТ Дражеи Боровинка 14г",
+   "canonical_name_en": "ORBIT Blueberry Gum 14g"
+  },
+  {
+   "id": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "canonical_name": "ОРБИТ Лубеница Дражеи 14г",
+   "canonical_name_en": "ORBIT Watermelon Gum Dragees 14g"
+  },
+  {
+   "id": "b8116797-8456-4d69-9f5a-bb72cea0f2e7",
+   "canonical_name": "ОРБИТ Еукалиптус",
+   "canonical_name_en": "ORBIT Eucalyptus"
+  },
+  {
+   "id": "e8e1b141-3534-4292-b4e3-ad6eecf4366b",
+   "canonical_name": "ОРБИТ Вајт Спермиинт",
+   "canonical_name_en": "ORBIT White Spearmint"
+  },
+  {
+   "id": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "canonical_name": "ОРБИТ Вајт Фремшминт Дражеи",
+   "canonical_name_en": "ORBIT White Freshmint Chewers"
+  },
+  {
+   "id": "5c8d1c02-99f8-4535-b75b-66794825635a",
+   "canonical_name": "ОРБИТ Вајт Дражеи Малина И Калинка",
+   "canonical_name_en": "ORBIT White Chewers Raspberry & Strawberry"
+  },
+  {
+   "id": "650fc958-8ddf-420a-9caa-1f7d18a8f6de",
+   "canonical_name": "ОРБИТ Малина И Капина 14гр",
+   "canonical_name_en": "ORBIT Raspberry And Blackberry 14g"
+  },
+  {
+   "id": "66285899-9b89-4167-b545-0bb4f5d64ad5",
+   "canonical_name": "ОРБИТ Гуми За Џвакање Рефрешерс Спеарминт 15.6гр",
+   "canonical_name_en": "ORBIT Refreshers Spearmint 15.6g"
+  },
+  {
+   "id": "097690be-ffae-4573-9024-f173794bfc23",
+   "canonical_name": "ОРБИТ Спеарминт Дражеи Шише 46ком",
+   "canonical_name_en": "ORBIT Spearmint Gum Bottle 46 pcs"
+  },
+  {
+   "id": "9fc2924f-9b44-4a78-8696-c1c91cbae7ec",
+   "canonical_name": "ОРБИТ Пеперминт Дражеи Шише 46ком",
+   "canonical_name_en": "ORBIT Peppermint Bottle 46 pcs"
+  },
+  {
+   "id": "10b9bb02-eed2-4af8-8c97-35f32e9b34fe",
+   "canonical_name": "ОРБИТ Лубеница Дражеи Шише 46ком",
+   "canonical_name_en": "ORBIT Watermelon Dragees Bottle 46 pcs"
+  },
+  {
+   "id": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "canonical_name": "ОРБИТ Вајт Фрешминт Дражеи Шише 46ком",
+   "canonical_name_en": "ORBIT White Freshmint Dragees Bottle 46 pcs"
+  },
+  {
+   "id": "3630a91c-dfcf-473e-93cd-fdfa5ccb147c",
+   "canonical_name": "ОРБИТ Рефреш Тропикал 30ком",
+   "canonical_name_en": "ORBIT Refresh Tropical 30pcs"
+  },
+  {
+   "id": "4db93746-5cbc-4a47-a255-9866b3b4ddd7",
+   "canonical_name": "ОРБИТ Рефрешерс Спеарминт Шише 30ком",
+   "canonical_name_en": "ORBIT Refreshers Spearmint Bottle 30 pcs"
+  },
+  {
+   "id": "477d782e-4be1-4237-85a4-3456f0014bcd",
+   "canonical_name": "ОРБИТ Гуми За Џвакање Лубеница И Малина Шише 30ком 67г",
+   "canonical_name_en": "ORBIT Watermelon And Raspberry Bottle 30 pcs 67g"
+  },
+  {
+   "id": "67e56dc7-67b8-40eb-bc93-8b31a6fa751c",
+   "canonical_name": "ОРБИТ Бомбони Минтс Спеарминт 28г",
+   "canonical_name_en": "ORBIT Mints Spearmint 28g"
+  },
+  {
+   "id": "781adcb8-ef89-43db-bfa3-89924c63db5a",
+   "canonical_name": "ОРБИТ Минтс Стронг Бомбони 28г",
+   "canonical_name_en": "ORBIT Mints Strong Candies 28g"
+  },
+  {
+   "id": "ea0ac1ef-98d9-4141-a37c-4d1fb4101995",
+   "canonical_name": "ОРБИТ Профешнл Бонбони Ментол 77гр",
+   "canonical_name_en": "ORBIT Professional Candies Menthol 77g"
+  },
+  {
+   "id": "61a7ca26-8097-4fcf-9de0-3fb5f3c69f84",
+   "canonical_name": "ОРБИТ Профешнл Бонбони Шумско Овошје 77гр",
+   "canonical_name_en": "ORBIT Professional Candies Forest Fruit 77g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "7a1dfc58-a8ca-4600-a729-a0d46f0410d2",
+   "from": "01b3f8d3-683f-466b-b758-bce022cba8e2",
+   "to": "fd079f51-68ba-48a9-87f4-09091c6945eb"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "9fbeba4c-a609-454c-be78-528f00947340",
+   "gone": "5e9f4bb6-0a44-4da9-8ed5-c9578ef8c0cc",
+   "name": "ОРБИТ Гуми За Џвакање Спеарминт Дражеи 14г",
+   "members": [
+    "7f19ac1b-ecb9-4fb3-8f3f-46fd54c6774a",
+    "761658d6-b5f8-4e3f-8f1f-8a3d01d4ceb9",
+    "d8ddec62-0e04-4982-a3d4-10d1c5ce5ead",
+    "03b42703-b65d-42df-91ab-2ebd73970193"
+   ]
+  },
+  {
+   "keep": "9fbeba4c-a609-454c-be78-528f00947340",
+   "gone": "3d6dab14-a53c-4d1b-bf59-376f613a8abc",
+   "name": "ОРБИТ Гуми За Џвакање Спеарминт 14г",
+   "members": [
+    "fcb9fd96-93ca-4872-9d30-89e4ffe66510"
+   ]
+  },
+  {
+   "keep": "9fbeba4c-a609-454c-be78-528f00947340",
+   "gone": "98d523e7-9e04-4a93-aa3c-60460cc5138d",
+   "name": "ОРБИТ Спеарминт 10ком Мастики",
+   "members": [
+    "dd605de4-6145-4eb1-bd93-c9531c4edd17"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "4e7f09d7-c2e8-4e9c-a85b-c0906581ccf6",
+   "name": "ОРБИТ Pepermint Drg. (Alma)",
+   "members": [
+    "1369c122-301b-480b-981c-b1f8d4ae3c7a"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "85ad8dc8-cbc0-4b91-8294-e95883f6e87b",
+   "name": "ОРБИТ Гуми За Џвакање Пеперминт Дражеи 14гр",
+   "members": [
+    "cd293572-dd4c-4696-ad27-9cf1dc6565b7",
+    "3feb8a88-f9a6-4f89-8eae-6280c0b6b5b2"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "c40575c0-3357-46c7-9c01-7196af75c84f",
+   "name": "ОРБИТ Гуми За Џвакање Пеперминт 14г",
+   "members": [
+    "ea3fac8e-4a81-41fb-91fd-460c93be9335"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "a1b561a0-0c04-480c-8240-4f555745b7a3",
+   "name": "ОРБИТ Пеперминт 10ком Мастики",
+   "members": [
+    "7fc6dea2-6a6a-469d-bbe7-ccc276b42429"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "73539049-6ba9-4941-99f1-f8b75907e588",
+   "name": "ОРБИТ Пеперминт 30 Парчиња",
+   "members": [
+    "e74e2823-4f91-4772-bf5f-065b192c0167"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "b74060d7-c57f-443c-bd91-43a28f2d19a3",
+   "name": "ОРБИТ Пеперминт Дражеи",
+   "members": [
+    "04ede2fa-559e-464c-8c1b-3064612e6194"
+   ]
+  },
+  {
+   "keep": "268fff1a-4432-4da4-91e6-e2f397208c9c",
+   "gone": "47b42288-9bc6-4640-b432-fd48caeb4881",
+   "name": "ОРБИТ Пеперминт",
+   "members": [
+    "7df41a49-4018-4686-b187-97c6864c7802"
+   ]
+  },
+  {
+   "keep": "44d83852-dbcf-4eed-81b0-d5017da3e259",
+   "gone": "ed48f716-54bf-4d25-9238-207032cc9c94",
+   "name": "ОРБИТ Јагода",
+   "members": [
+    "d9819afe-9060-4320-9513-9b9768d4ff4d"
+   ]
+  },
+  {
+   "keep": "44d83852-dbcf-4eed-81b0-d5017da3e259",
+   "gone": "c75dc13e-3dab-4a9b-ac3b-fde759e36e15",
+   "name": "ОРБИТ Јагода 30 Парчиња",
+   "members": [
+    "eb1fadeb-0ee8-4859-9b2d-135a737fd0cf"
+   ]
+  },
+  {
+   "keep": "44d83852-dbcf-4eed-81b0-d5017da3e259",
+   "gone": "8ecadc3e-5c01-4f0e-b024-d4de512c34c8",
+   "name": "ОРБИТ Јагода Дражеи",
+   "members": [
+    "920140f7-9193-49ab-b127-579827131764"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "e096a395-2dab-44ef-b3ed-a6ebfa50043f",
+   "name": "ОРБИТ Бабл Дражеи 14гр",
+   "members": [
+    "ca9be5b5-8206-449e-a9c8-4bd726cb95dc",
+    "38c91d3f-54f5-4a95-b68f-c7d784852298"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "08a6cd4b-c292-4046-bc3e-f91476ed5418",
+   "name": "ОРБИТ Бабл Минт 30 Парчиња",
+   "members": [
+    "5776d946-67f5-44dd-9935-1727866bc5dc"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "ee7532dc-c51d-4956-8e76-f6d8359ec38e",
+   "name": "ОРБИТ Бабл Минт Дражеи",
+   "members": [
+    "7418683e-22d4-40c0-a1c8-4a5465626d6f"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "2c1d4f32-2392-48a6-b89b-476f6dd4f208",
+   "name": "ОРБИТ Баблминт",
+   "members": [
+    "9ca9d1a1-4672-420e-baf0-4bdb1ef70d3c"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "f7353270-37dc-478f-8b7c-5b81e7c0c61e",
+   "name": "ОРБИТ Гуми За Џвакање Баблминт 10ком",
+   "members": [
+    "0e391745-1df5-4e3f-9526-609fde9716fe"
+   ]
+  },
+  {
+   "keep": "67a84a2e-ccdf-48db-88db-0287e345e157",
+   "gone": "8a142a92-0b61-4edc-b6aa-7c2c9406db7e",
+   "name": "ОРБИТ Дражеи Баблминт 10ком",
+   "members": [
+    "ebbb5042-78b9-48b7-bfba-5eb4e73e09bf"
+   ]
+  },
+  {
+   "keep": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "gone": "bee715cc-5460-4d43-9053-062a13d35203",
+   "name": "ОРБИТ Блубери",
+   "members": [
+    "98e3e82c-bb16-489e-baf0-e781b133de0d"
+   ]
+  },
+  {
+   "keep": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "gone": "f63c2816-9a9c-4f5a-b33c-12fa53269304",
+   "name": "ОРБИТ Блубери 10ком Мастики",
+   "members": [
+    "40b0a157-973d-4496-97f7-6aacbc4c5d86"
+   ]
+  },
+  {
+   "keep": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "gone": "a48109a2-79c5-4dee-a055-86b6a93bf6b7",
+   "name": "ОРБИТ Блубери 30 Парчиња",
+   "members": [
+    "9d03ff1b-a7d2-462d-825c-184d3c3b2e53",
+    "6e745064-f7c4-4f34-a6bd-3d7f5f91a1cc"
+   ]
+  },
+  {
+   "keep": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "gone": "f746a169-bad1-46f0-b698-1903f0cc4b1f",
+   "name": "ОРБИТ Гуми За Џвакање Блубери Пелтс Дражеи 14гр",
+   "members": [
+    "7a435d64-df98-4125-b1ef-e4b228114013",
+    "7208e60b-24bb-4ec0-9586-8e8007660d5a"
+   ]
+  },
+  {
+   "keep": "79341600-d1b6-4afb-9fae-b67bfc19d3d4",
+   "gone": "433a4eaf-7f3d-46d6-8bd3-48d437eac48f",
+   "name": "ОРБИТ Гуми За Џвакање Боровница 14г",
+   "members": [
+    "e4b56bcb-edc0-4780-a7c7-2e64efea124c"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "6d461186-655f-435a-a645-1098e80d01c2",
+   "name": "ОРБИТ Гуми За Џвакање Вотермелон Дражеи 14г",
+   "members": [
+    "47378b91-54f9-4434-ab60-384ec6796af1",
+    "224cd4bd-4ce6-4353-b7dc-45fb9b62b316",
+    "6963e13a-6c92-47ca-b547-2250c7dcab56"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "f25fed7f-e04d-40a4-acab-02d85f9ac54e",
+   "name": "ОРБИТ Гуми За Џвакање Лубеница 14г",
+   "members": [
+    "9fccea16-a555-4f46-882d-97204edd2c3d"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "4241909e-6475-49da-b9f0-8f262f67badc",
+   "name": "ОРБИТ Лубеница",
+   "members": [
+    "99321621-f773-40c1-8f06-a32ec83efdfc"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "4ac90704-90a1-42ed-acf9-45068bcbad59",
+   "name": "ОРБИТ Лубеница 10ком Мастики",
+   "members": [
+    "76487cf1-a06b-4c64-9d5e-43d52823ba26"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "309410f5-21e8-4d86-98a2-e830fd1a33e2",
+   "name": "ОРБИТ Лубеница 30 Парчиња",
+   "members": [
+    "80c9c437-4ee2-4a93-ab3a-b42e8a085d2e"
+   ]
+  },
+  {
+   "keep": "fd079f51-68ba-48a9-87f4-09091c6945eb",
+   "gone": "ba9faf87-3d33-4886-b765-b1a560702f23",
+   "name": "ОРБИТ Лубеница 30 Парчиња (Alma)",
+   "members": [
+    "6f354e02-d6c4-4bf0-81e3-8bafca8e5b4c"
+   ]
+  },
+  {
+   "keep": "b8116797-8456-4d69-9f5a-bb72cea0f2e7",
+   "gone": "efc178ae-5ab0-4552-941d-a79aac49ad84",
+   "name": "ОРБИТ Гуми За Џвакање Еукалиптус Дражеи 14гр",
+   "members": [
+    "a3332177-b4fb-46de-8fc7-ee6de59ab5a5",
+    "ff143800-f8b9-4fae-ac11-cf4ef2cb5621"
+   ]
+  },
+  {
+   "keep": "b8116797-8456-4d69-9f5a-bb72cea0f2e7",
+   "gone": "ff816afe-8855-4603-928d-cb4df86df307",
+   "name": "ОРБИТ Еукалиптус 10ком",
+   "members": [
+    "28002d4a-36aa-48d5-9ad9-68a0e26cd215",
+    "ff84a654-8073-4ee0-b8d6-774c8786f50d"
+   ]
+  },
+  {
+   "keep": "e8e1b141-3534-4292-b4e3-ad6eecf4366b",
+   "gone": "9eea1621-8223-40ec-b9b0-e03a63ffedf0",
+   "name": "ОРБИТ Вајт Спеарминт 30 Парчиња",
+   "members": [
+    "d96f25d8-2073-4d48-8b01-0ca3c828f554",
+    "ec94506b-eecc-4dc0-a79d-5a8a3f79b609"
+   ]
+  },
+  {
+   "keep": "e8e1b141-3534-4292-b4e3-ad6eecf4366b",
+   "gone": "aef6656e-18a6-45b9-89cf-2c3413b9f667",
+   "name": "ОРБИТ Гуми За Џвакање Вајт Спеарминт 10ком",
+   "members": [
+    "e80b7356-3297-49de-b42c-1c97e41581f7"
+   ]
+  },
+  {
+   "keep": "e8e1b141-3534-4292-b4e3-ad6eecf4366b",
+   "gone": "4a29f2f4-d964-4740-9f8a-48a5039f4410",
+   "name": "ОРБИТ Гуми За Џвакање Вајт Спеарминт Дражеи 14гр",
+   "members": [
+    "47e12d25-013f-47e5-868a-e84e7654829c"
+   ]
+  },
+  {
+   "keep": "e8e1b141-3534-4292-b4e3-ad6eecf4366b",
+   "gone": "584bb80b-bc2c-4cb8-aeac-1be850915e3f",
+   "name": "ОРБИТ Вајт Дражеи",
+   "members": [
+    "bd0ec749-a33a-44ce-a165-337282a24ec2",
+    "a5498405-50ab-4f0b-98cf-61aadddf78c3",
+    "a91446b4-88ce-45a4-af8d-679547031cfe",
+    "0628f05e-faf7-4a69-8f51-ca6ee548d93a"
+   ]
+  },
+  {
+   "keep": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "gone": "11218da8-6b76-44a5-ae2f-f0b8d7aa6c07",
+   "name": "ОРБИТ White Freshmint Drg. /30",
+   "members": [
+    "14968fe2-ec47-4a49-9fac-6afbab5dbb4f",
+    "c7318931-3d6a-4d00-bba3-6ce4c4073980",
+    "8ef77ab3-41bb-4a5d-9cd4-34afe0ad3d75"
+   ]
+  },
+  {
+   "keep": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "gone": "0cc5a670-6246-467a-9191-b3479620054b",
+   "name": "ОРБИТ Вајт Фрешерминт",
+   "members": [
+    "2018d7b3-f4e1-4d6b-9b59-4f3d5a963bfa"
+   ]
+  },
+  {
+   "keep": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "gone": "5f0dad5d-bd53-445c-9ff8-0191ed62045d",
+   "name": "ОРБИТ Гуми За Џвакање Фреш Минт Вајт 10ком",
+   "members": [
+    "7d175fdf-ec8c-4288-8d16-d0116e0d7032"
+   ]
+  },
+  {
+   "keep": "e1ac37c3-eb43-435a-803c-e5a965860592",
+   "gone": "40a96169-12ad-4cb8-bbb0-eddc72c7d57b",
+   "name": "ОРБИТ Гуми За Џвакање Фреш Минт Вајт Дражеи 14гр",
+   "members": [
+    "69de8057-22d9-44a7-930e-43e85e397b74"
+   ]
+  },
+  {
+   "keep": "5c8d1c02-99f8-4535-b75b-66794825635a",
+   "gone": "5b695db6-c8d4-4f0d-84fd-58bfef3a9c0a",
+   "name": "ОРБИТ Вајт Дражеи Малина И Калинка",
+   "members": [
+    "3cb70a41-2609-4b60-8400-e36b2874d368"
+   ]
+  },
+  {
+   "keep": "5c8d1c02-99f8-4535-b75b-66794825635a",
+   "gone": "b5ce9d58-9a14-4a30-bde2-0b06067f4271",
+   "name": "ОРБИТ Гуми За Џвакање Вајт Малина И Калинка Дражеи 14гр",
+   "members": [
+    "dbbaa2ca-14d8-49a2-8940-d09268792c8c"
+   ]
+  },
+  {
+   "keep": "5c8d1c02-99f8-4535-b75b-66794825635a",
+   "gone": "daab6183-c040-4b34-99d5-7e896a8d0f64",
+   "name": "ОРБИТ Дражеи Малина/Калинка 30 Парчиња",
+   "members": [
+    "83a0140f-182e-4edc-8ee4-d0212672cdef"
+   ]
+  },
+  {
+   "keep": "650fc958-8ddf-420a-9caa-1f7d18a8f6de",
+   "gone": "15b645c3-8e56-477a-9cdc-f2b994fc6a5a",
+   "name": "ОРБИТ Вајт Малина И Капина 14г",
+   "members": [
+    "2262139d-7440-4e61-8edc-7c8d8a70aa25"
+   ]
+  },
+  {
+   "keep": "66285899-9b89-4167-b545-0bb4f5d64ad5",
+   "gone": "0a985921-822c-4e30-94b4-980d198a50ec",
+   "name": "ОРБИТ Спеарминт 7 Парчиња",
+   "members": [
+    "bfb107f9-9a30-4f55-976e-b50f4dbd1054",
+    "7386d935-93f6-48e8-bfcd-77524b86470f"
+   ]
+  },
+  {
+   "keep": "66285899-9b89-4167-b545-0bb4f5d64ad5",
+   "gone": "b40f0c05-c9e5-48f3-a2dc-5652b71b98f7",
+   "name": "ОРБИТ Рефрешерс Спеарминт",
+   "members": [
+    "3fe82c0b-1e55-4e80-a45f-659e5ef43987",
+    "a60e4871-370d-4f92-93ae-274ed4c30136"
+   ]
+  },
+  {
+   "keep": "097690be-ffae-4573-9024-f173794bfc23",
+   "gone": "2618e1c7-713d-46cf-a9f5-fae4d2049f18",
+   "name": "ОРБИТ Спеарминт Мастики 64г",
+   "members": [
+    "b7b6648d-a7c8-4b68-b8f9-3b288c48ba32",
+    "166ecbf2-6651-4710-b7ff-b2c18d6e8d61"
+   ]
+  },
+  {
+   "keep": "097690be-ffae-4573-9024-f173794bfc23",
+   "gone": "66906cd7-c1bf-4851-9483-33eab73baa87",
+   "name": "ОРБИТ Спеарминт Шише 46",
+   "members": [
+    "24d8e375-6867-4fe1-a9e4-994c43efd05b",
+    "e5514362-aa5f-4769-9ed5-a5b28748a2a3",
+    "5bac21bb-ddba-4aae-9e40-44793c147e5a"
+   ]
+  },
+  {
+   "keep": "9fc2924f-9b44-4a78-8696-c1c91cbae7ec",
+   "gone": "42c9eeed-0206-4645-ba42-bfdb15009e70",
+   "name": "ОРБИТ Гуми За Џвакање Пеперминт Шише 46 Парчиња 64гр",
+   "members": [
+    "74964d81-4f81-4d91-b471-3c75468f4837",
+    "a5b0eed7-de94-49f9-9a00-60fc5e161ffc"
+   ]
+  },
+  {
+   "keep": "9fc2924f-9b44-4a78-8696-c1c91cbae7ec",
+   "gone": "9f19567b-ca4b-417a-a551-424d0b10fbd5",
+   "name": "ОРБИТ Мастики Пеперминт Шише 46",
+   "members": [
+    "e45f58a3-cf68-4a7b-91e8-17da64a88926"
+   ]
+  },
+  {
+   "keep": "9fc2924f-9b44-4a78-8696-c1c91cbae7ec",
+   "gone": "c696665a-3958-4c5c-8804-ad8e0dfdf9f5",
+   "name": "ОРБИТ Гуми За Џвакање Пеперминт Туба 46 Парчиња",
+   "members": [
+    "2bb44f26-1a6a-4d5e-ad4f-1744e9fc39f5"
+   ]
+  },
+  {
+   "keep": "10b9bb02-eed2-4af8-8c97-35f32e9b34fe",
+   "gone": "34a09272-3304-4d34-b986-78774b5d64df",
+   "name": "ОРБИТ Гуми За Џвакање Лубеница Шише 46 Парчиња 64гр",
+   "members": [
+    "3763ca2c-c80c-4e6a-8a69-056e2caac206",
+    "fc92e566-fde8-4035-8c8e-193376a9af33"
+   ]
+  },
+  {
+   "keep": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "gone": "4ef655e5-2654-4118-9c05-622ed9c268f3",
+   "name": "ОРБИТ Вајт Боца Фрешминт Х46КОМ. 64гр",
+   "members": [
+    "f6cd3061-8a01-4008-9ee5-1028426dfa47"
+   ]
+  },
+  {
+   "keep": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "gone": "c9bc319f-cbc6-4e7f-a3d7-b4a14032f9c1",
+   "name": "ОРБИТ Гуми За Џвакање Фреш Минт Шише 46 Парчиња 64гр",
+   "members": [
+    "1dd0b614-d46e-456c-b9a7-45e14cd50b12"
+   ]
+  },
+  {
+   "keep": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "gone": "87a350bb-facc-4ba5-8990-2685f68f4bb6",
+   "name": "ОРБИТ Фрешминт Шише 46ком",
+   "members": [
+    "a494fffd-d317-47ad-a1ea-b0415a202eb5"
+   ]
+  },
+  {
+   "keep": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "gone": "1e54c172-84e5-4db2-a0c7-f899870c98f1",
+   "name": "ОРБИТ Ботл Вајт Фрешминт Драже",
+   "members": [
+    "f8c37481-4122-4d9b-bbb7-4bcb9dc6307a"
+   ]
+  },
+  {
+   "keep": "1f2ff98b-7e9e-46d4-a69d-519c5498d55e",
+   "gone": "5c88a43a-e049-461c-aae3-90ff4c24a5a1",
+   "name": "ОРБИТ White Freshmint Мастики",
+   "members": [
+    "302103f1-47ff-4d5b-8e55-085ec990d474"
+   ]
+  },
+  {
+   "keep": "3630a91c-dfcf-473e-93cd-fdfa5ccb147c",
+   "gone": "412f0715-6bd9-4551-96dc-19194b252c49",
+   "name": "ОРБИТ Рефреш Тропикал Шише 30",
+   "members": [
+    "49282e86-624e-4b65-aca4-ce94e7fc739b",
+    "e883bc3b-9ecd-41f4-b9dc-413de5378124"
+   ]
+  },
+  {
+   "keep": "3630a91c-dfcf-473e-93cd-fdfa5ccb147c",
+   "gone": "57e74bb9-64fe-44df-855a-b77a09dbcb5b",
+   "name": "ОРБИТ Рефрешерс Тропикал Мастики 67г",
+   "members": [
+    "5eb73d68-b70c-424b-9dab-ccbe32126b6b",
+    "9119a638-2bfc-477c-8a72-f0bef822b590"
+   ]
+  },
+  {
+   "keep": "3630a91c-dfcf-473e-93cd-fdfa5ccb147c",
+   "gone": "d9120a2b-9274-4514-9011-98774abe1803",
+   "name": "ОРБИТ Рефрешерс Тропикал",
+   "members": [
+    "a3e3ecdb-53cb-4839-88fb-9deedc25308b"
+   ]
+  },
+  {
+   "keep": "4db93746-5cbc-4a47-a255-9866b3b4ddd7",
+   "gone": "0601fade-a600-46bc-8486-791a8dd8fcbd",
+   "name": "ОРБИТ Рефрешерс Спеарминт Мастики 67г",
+   "members": [
+    "ab6e0059-09f2-4df8-8fa3-85a3ecf890c5",
+    "cdcf8810-436a-42ec-9c72-74fd63078d91"
+   ]
+  },
+  {
+   "keep": "477d782e-4be1-4237-85a4-3456f0014bcd",
+   "gone": "759884ab-ca42-49a0-a10b-09a31b267537",
+   "name": "ОРБИТ Рефрешерс Лубеница/Малина 30 Парчиња",
+   "members": [
+    "1b4ce464-99b1-4de6-aa78-8e245521af86",
+    "6b111963-ef3f-4ed3-b0f4-dcdd896ab01e",
+    "1def5da5-d6c5-4a0b-92c7-1528b9f7bfd7"
+   ]
+  },
+  {
+   "keep": "67e56dc7-67b8-40eb-bc93-8b31a6fa751c",
+   "gone": "2ea9a3ad-f279-46aa-8e54-2d6a30de8c97",
+   "name": "ОРБИТ Бонбони Минтс Спеарминт 16ком",
+   "members": [
+    "704572d1-2cc8-41ef-a5e2-46baf97a24fd",
+    "35bbbd02-ec38-4dff-9e8c-62bba0edc79c",
+    "a0f8daf5-f8c3-4ec5-af9e-07f098dda366"
+   ]
+  },
+  {
+   "keep": "67e56dc7-67b8-40eb-bc93-8b31a6fa751c",
+   "gone": "3aba2e46-cb78-498f-bd8c-613ceb3bd7a9",
+   "name": "ОРБИТ Минтс Спирмин Ролпак",
+   "members": [
+    "a415d268-d8c1-4746-8fd6-7898d010ab6f"
+   ]
+  },
+  {
+   "keep": "67e56dc7-67b8-40eb-bc93-8b31a6fa751c",
+   "gone": "207b39a0-68f6-433e-99b6-7149f19bc5be",
+   "name": "ОРБИТ Минтс Спирмин Ролпак",
+   "members": [
+    "bb445eca-6b3d-4e55-9a2e-0216afee8956"
+   ]
+  },
+  {
+   "keep": "781adcb8-ef89-43db-bfa3-89924c63db5a",
+   "gone": "637fef7d-9f10-4870-b7a3-b888736db235",
+   "name": "ОРБИТ Стронг Минт 16ком",
+   "members": [
+    "e7cb4a2a-3066-458c-a450-0822a12b84b0",
+    "d9869453-4d80-4a40-b2dc-a0158cf75cc0"
+   ]
+  },
+  {
+   "keep": "781adcb8-ef89-43db-bfa3-89924c63db5a",
+   "gone": "64095b21-21db-47cd-b2df-2df6a6231fd8",
+   "name": "ОРБИТ Mints Strongmint Rollpak",
+   "members": [
+    "0edb3ed8-cb37-4dd0-9228-6ed548d429f9",
+    "152d0c50-0f17-4258-960f-aecd8ab6c6c5"
+   ]
+  },
+  {
+   "keep": "ea0ac1ef-98d9-4141-a37c-4d1fb4101995",
+   "gone": "7302989c-1301-4fec-b36b-bdb8403b6375",
+   "name": "ОРБИТ Бонбони Професионал Ментол 70г",
+   "members": [
+    "ed05490a-5a8a-4312-ab4f-af174e059ff6"
+   ]
+  },
+  {
+   "keep": "ea0ac1ef-98d9-4141-a37c-4d1fb4101995",
+   "gone": "06eb37b8-c738-4784-8941-d92f147b9ca3",
+   "name": "ОРБИТ Бонбони Ментол",
+   "members": [
+    "10e9d964-6663-4b6d-85b7-6a3da0f90712"
+   ]
+  },
+  {
+   "keep": "61a7ca26-8097-4fcf-9de0-3fb5f3c69f84",
+   "gone": "08ba998d-54a4-4de4-9407-848c4c6e3124",
+   "name": "ОРБИТ Бонбони Професионал Шумско Овошје 70г",
+   "members": [
+    "97bf568e-000d-467e-8427-a35fb314b477"
+   ]
+  },
+  {
+   "keep": "61a7ca26-8097-4fcf-9de0-3fb5f3c69f84",
+   "gone": "3b2d349d-fc88-4adb-871d-f4272a9481ac",
+   "name": "ОРБИТ Profesional Bonboni Шumsko Ovoшje",
+   "members": [
+    "dacc5cc4-2bb7-4c53-a31b-b8ffc6297e80"
+   ]
+  }
+ ],
+ "images": []
+}
