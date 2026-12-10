@@ -1600,3 +1600,24 @@ Names: all 78 as "ФРОШ <product> <size>" / "FROSCH <product> <size>".
 
 Images: 18 of 19 imageless golds at 3+ chains (skipped Spiritus glass
 750 ml: no pack of that size found).
+
+## 066 Swisslion, 11 chains
+
+swisslion-takovo.com. Products: 98 → 96 (`ops/066_swisslion.json`).
+Merged: Ramstore's Eurobiscuit cocoa 300 g into the Euro choco biscuit,
+Ramstore's Softi orange 105 g (filed under juices) into Vero's,
+Montenegro's Koko Max 250 g, Spar's choco banana 8x18 g bag.
+Split: Ramstore's Softi orange biscuit 500 g out of the orange honey
+cookies 500 g; Vero's Petit Beurre with butter 570 g out of the lean
+("ПОСНИ") Petit Beurre.
+Left: Vero's plain "БИСКВИТ 300ГР" sits in the choco biscuit 300 g while
+Vero's "ЧОКО БИСКВИТ 300 ГР" is its own; Ramstore's twins (choco biscuit
+300 g, orange biscuit 115 g); Petit Beurre 570 g classic/family/plain
+listings; New Year packs (every chain's weights differ).
+Names: all 96 as "СВИСЛИОН <product> <size>" / "SWISSLION <product> <size>",
+the "СЛ"/"Свислајон"/"Златиборац" words dropped.
+
+Images: 1 of 8 imageless golds at 3+ chains (Euro choco biscuit). The
+choco banana boxes look alike at every count, the Petit Beurre found is
+the butter one, and no Swisslion pretzels, Hello peanut sticks or honey
+cookies 500 g turned up.

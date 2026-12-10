@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "26664aad-db21-4ed0-8bf1-3fdfa8458ea2",
+  "canonical_name": "Свислион",
+  "canonical_name_en": "Swisslion",
+  "website_url": "https://swisslion-takovo.com/en/",
+  "logo_url": "https://img.smetka.mk/brands/26664aad-db21-4ed0-8bf1-3fdfa8458ea2-logo-c8a430df96.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/26664aad-db21-4ed0-8bf1-3fdfa8458ea2-image-3555387b37.webp",
+  "logo_source_url": null,
+  "description": "Swisslion is Swisslion-Takovo's own name on chocolates, biscuits, salty sesame sticks and fruit drinks.",
+  "notes": null,
+  "manufacturer_id": "1d7306ed-0efc-4d40-9cae-9395b76f9ca8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Свислион е името на Свислион-Таково на чоколади, бисквити, солени стапчиња со сусам и овошни напитоци."
+  ],
+  [
+   "sq",
+   null,
+   "Swisslion është emri i Swisslion-Takovo në çokollata, biskota, shkopinj të kripur me susam dhe pije frutash."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "318d67a0-b133-437b-a48e-5b341021839c",
+   "url": "https://marketonline.mk/wp-content/uploads/2025/11/67404-01.jpg"
+  }
+ ]
+}
