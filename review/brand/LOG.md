@@ -902,3 +902,23 @@ Products: 114 → 91 (`ops/034_fructal.json`).
 Images: 11 of 26 imageless golds at 3+ chains (Prizma = Superior packs).
 Skipped: instant drinks (no Fructal photo found), Slim, sets, 0.2 l 50%
 orange, Superior multivitamin 25% (only 100% packs found), Mangonada.
+
+## 035 EveryDay (Megadis), 13 chains
+
+Page: site, logo and text OK. The old note's batteries and doughnuts are no
+longer under the brand; note cleared.
+
+Products: 116 → 66 (`ops/035_everyday.json`, names `035b`). Zegin's and
+Viola's article codes match the chains' (0613 Normal Fresh, 0614 Super
+Fresh, 0615 Maxi Night Fresh, 0634/0635/0636 Hyperdry Normal/Super/Maxi
+Night Active, 0637/0638/0639 Sensitive, 0865 Extra Long, 0024 Extra Dry 60,
+0025 All Cotton 60), so the code rows were merged into those products;
+18xx codes are 10-packs (1836 → Maxi Night Active 10, Viola's "06364" →
+the 18-pack). Also merged: Giga packs 30 (Zegin's "Hyperdry Giga" =
+Active), Regular 20, Fresh Normal 30, Sensitive Maxi Night 10, the wipes and
+Super+Regular sets, dm's twins. Montenegro's "МАКСИНАЈТ 10/1 АКТИВ" moved
+from Fresh to Active. Left: the Ultra Plus 10-packs (Ramstore/Vero names
+don't say which is which), Viola's newer 180xx HD codes, Zurmarket's
+"ФРЕШ НОРМАЛ 40+20". Latin and brandless names rewritten brand-first.
+
+Images: 7 of 11 imageless golds at 3+ chains (Giga 30s, Sensitive).

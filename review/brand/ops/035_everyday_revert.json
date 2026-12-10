@@ -1,0 +1,453 @@
+{
+ "brand": {
+  "id": "4556f694-3f3c-4794-91ff-3d10f0d21fd5",
+  "canonical_name": "Евридеј",
+  "canonical_name_en": "EveryDay",
+  "website_url": "https://everyday.gr/",
+  "logo_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-logo-b3bb271e5d.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-image-bae856aac8.webp",
+  "logo_source_url": null,
+  "description": "Everyday is Megadis' Greek brand of sanitary pads and panty liners: normal, maxi, sensitive and extra dry versions, often in value packs.",
+  "notes": "REVIEW: maker set to Megadis (Mega Disposables, Greece). Rows that are not the EveryDay pads and were left in place: Spar batteries \"BATERII EVRIDEJ …\" (4 rows), Dim/Zur Market \"ЕВРИДЕЈ КРОФНА ЧОКОЛАДНА 45Г\" (2 rows).",
+  "manufacturer_id": "80fdc1b1-5180-4809-8b32-b4d36f22b6f8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Евридеј е грчкиот бренд хигиенски влошки и дневни влошки на Мегадис: нормал, макси, сензитив и екстра суви верзии, често во поголеми пакувања."
+  ],
+  [
+   "sq",
+   null,
+   "Everyday është marka greke e Megadis për peceta higjienike dhe të përditshme: versione normale, maxi, sensitive dhe ekstra të thata, shpesh në paketime ekonomike."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "56d2e97e-7246-42f8-b29e-a6d9f8ca2448",
+   "from": "125b202c-24b9-4909-8344-72c30e16176e",
+   "to": "e586fdf3-8560-4a34-8bd1-db69f0d3a343"
+  },
+  {
+   "silver": "624d727f-aa09-41f4-b797-f38d0d2e327f",
+   "from": "f0b35dd4-fc96-4c30-b341-88f5f65d8bdd",
+   "to": "8ca391ad-e10f-4670-a30a-db0f7be29e67"
+  },
+  {
+   "silver": "33956713-8e16-49a6-9d08-3862e7fb6ed5",
+   "from": "0f0e0ba3-62a8-4d6c-acf3-b8acd508e264",
+   "to": "61aab38f-399c-41ae-b208-11d59116f59b"
+  },
+  {
+   "silver": "f1b14ef0-cf40-40d7-9e91-30eccac8f808",
+   "from": "23c1529c-1922-4432-9e6a-658c6484e9cb",
+   "to": "80f966df-a1ae-4da8-ba45-004ec47299ff"
+  },
+  {
+   "silver": "1940eb2a-d49e-4144-9296-195466e89d49",
+   "from": "23c1529c-1922-4432-9e6a-658c6484e9cb",
+   "to": "80f966df-a1ae-4da8-ba45-004ec47299ff"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "8ca391ad-e10f-4670-a30a-db0f7be29e67",
+   "gone": "361b6a8d-7e51-4979-9bfa-28015b195fde",
+   "name": "ЕВРИДЕЈ Evony Normal Fresh Economy",
+   "members": [
+    "8bfbc516-356b-4d4d-8f45-82ae33f4cdf3"
+   ]
+  },
+  {
+   "keep": "e2a6a9e5-6e74-4828-841e-4b24da222173",
+   "gone": "8a06f3ff-f3a3-489c-97c3-cfd9525873ed",
+   "name": "ED 0614 Super Fresh Economy Влошки",
+   "members": [
+    "f5f72e20-42e4-483e-9666-46e6107e5662"
+   ]
+  },
+  {
+   "keep": "e2a6a9e5-6e74-4828-841e-4b24da222173",
+   "gone": "a8ba3bad-d019-4020-a2e9-967ad04b7628",
+   "name": "ЕВРИДЕЈ Супер Фреш Економи 18ком",
+   "members": [
+    "4c282241-09d1-4798-ada0-0cc016ae91a7"
+   ]
+  },
+  {
+   "keep": "e2a6a9e5-6e74-4828-841e-4b24da222173",
+   "gone": "896fd186-150e-43e0-92d7-226015866f0e",
+   "name": "ЕВРИДЕЈ Fresh Super 18",
+   "members": [
+    "22f24b20-5688-4b07-bfbe-da10e773abea"
+   ]
+  },
+  {
+   "keep": "fe35ce6a-05f0-48f4-ba16-8bb12d55deac",
+   "gone": "dee7e7f5-f493-4114-b4c9-682fa704f376",
+   "name": "ЕВРИДЕЈ ED 0615 Maxi Night Fresh Economy",
+   "members": [
+    "54cf3796-7ccc-493e-ba6c-26cbc49da747"
+   ]
+  },
+  {
+   "keep": "fe35ce6a-05f0-48f4-ba16-8bb12d55deac",
+   "gone": "202842f4-aa24-4129-91ac-a795dbc9fecc",
+   "name": "ЕВРИДЕЈ Улошки Масинајт Фреш 18/1 Економи",
+   "members": [
+    "4bea4204-fd59-49d2-bbe6-c687086b6ad9"
+   ]
+  },
+  {
+   "keep": "cc44d4a5-fbb2-4fa3-842e-99d5cf9ead6d",
+   "gone": "46eafd84-5d94-4e36-81d9-5470f8169780",
+   "name": "ЕВРИДЕЈ Улошки Н.актив Економи 1/18",
+   "members": [
+    "8765adf4-d636-45b4-8e3b-71a5eed1358f"
+   ]
+  },
+  {
+   "keep": "cc44d4a5-fbb2-4fa3-842e-99d5cf9ead6d",
+   "gone": "fc8f333c-9220-4063-ab33-726bbf995c72",
+   "name": "ЕВРИДЕЈ HD Нормал 18",
+   "members": [
+    "79d73838-9719-4a45-be83-58c8d7db15a6"
+   ]
+  },
+  {
+   "keep": "050c785b-78c7-49d3-92a1-814b2a36c1c7",
+   "gone": "45b18969-5b00-4ab5-bb17-dbf6e441da78",
+   "name": "ЕВРИДЕЈ Улошки С.актив Економи 18/1",
+   "members": [
+    "ca9098ea-5516-4ee8-bdf5-6ec2d2f4f5a5"
+   ]
+  },
+  {
+   "keep": "61aab38f-399c-41ae-b208-11d59116f59b",
+   "gone": "879281ed-5d0e-46bc-b8c6-0023b21d9077",
+   "name": "ED Maxi Night Aktiv",
+   "members": [
+    "89a9aa76-9e28-4f98-bce0-5fb22dac0ae7"
+   ]
+  },
+  {
+   "keep": "61aab38f-399c-41ae-b208-11d59116f59b",
+   "gone": "3bc6aa75-69b1-47f2-91bd-91f701204bf7",
+   "name": "ЕВРИДЕЈ Максинајт Хипер Драј 18ком",
+   "members": [
+    "768e02d8-71e7-4d09-a87a-f258a481f064",
+    "2affc4df-7abb-44cf-ac02-b825b47a0032"
+   ]
+  },
+  {
+   "keep": "e586fdf3-8560-4a34-8bd1-db69f0d3a343",
+   "gone": "0f0e0ba3-62a8-4d6c-acf3-b8acd508e264",
+   "name": "ЕВРИДЕЈ ED 1836 HD Maxi Night Aktiv Vlo{ki",
+   "members": [
+    "f55b09c1-85b4-4ba3-bc1d-c0a58afc37f3"
+   ]
+  },
+  {
+   "keep": "e586fdf3-8560-4a34-8bd1-db69f0d3a343",
+   "gone": "4cefd3b1-2b35-4cad-a805-cfff85984e1e",
+   "name": "ЕВРИДЕЈ Hyperdry Maxi Night 10",
+   "members": [
+    "155cdc08-90aa-4f95-b864-1ed828b3948f",
+    "a0a21006-6740-4fe1-a7a7-ebb4b03aee44"
+   ]
+  },
+  {
+   "keep": "e586fdf3-8560-4a34-8bd1-db69f0d3a343",
+   "gone": "496bc31e-2dbd-4e2f-a75c-0bfae503ca61",
+   "name": "ЕВРИДЕЈ Циклусни Влошки Максинајт Актив 10/1",
+   "members": [
+    "d288dcd4-656c-4efd-967c-6357d51d13e4"
+   ]
+  },
+  {
+   "keep": "6d1a7838-ea56-42e0-920d-2c8bdbfb552a",
+   "gone": "c7ab2c5c-e43b-425a-9a6d-6ff08faf40d1",
+   "name": "ЕВРИДЕЈ Циклусни Влошки ХД Супер Актив 10/1",
+   "members": [
+    "593dfdd8-44df-4de4-9ff4-63413b0bb0fb"
+   ]
+  },
+  {
+   "keep": "3d5e2114-74a2-4903-b140-9815eea8aba1",
+   "gone": "8033530f-3a56-446d-a842-95dc6309c453",
+   "name": "ED 0637 Normal Sensitive Economy",
+   "members": [
+    "f7a03ff5-3539-4798-b6bb-aab58e71b655"
+   ]
+  },
+  {
+   "keep": "3d5e2114-74a2-4903-b140-9815eea8aba1",
+   "gone": "2e2afa82-41d4-4429-9c85-87b7a37cb4c9",
+   "name": "ЕВРИДЕЈ Нормал Фреш Сензитив 18ком",
+   "members": [
+    "065ee2ce-9292-47af-8425-d9423eec3a8b"
+   ]
+  },
+  {
+   "keep": "f552663e-0010-4206-894c-57ee78021ce1",
+   "gone": "c41835cd-15b6-4f21-93ec-35a650b95ebf",
+   "name": "ЕВРИДЕЈ ED Super Sens. Economy Влошки",
+   "members": [
+    "58c9f5ae-be5a-48f5-8b0d-f793977eef12",
+    "f1de33ae-f728-4bce-83a4-6f7d2e363b8d"
+   ]
+  },
+  {
+   "keep": "f552663e-0010-4206-894c-57ee78021ce1",
+   "gone": "2db8c7dc-f610-4a0c-a4fe-4c12d0c8059b",
+   "name": "ЕВРИДЕЈ Super Sensitive 18",
+   "members": [
+    "d2d1391d-b029-412b-a0ca-27b3ac590a2f"
+   ]
+  },
+  {
+   "keep": "f552663e-0010-4206-894c-57ee78021ce1",
+   "gone": "3b1c1fd2-62a2-4aa8-92e1-5aa3956613a2",
+   "name": "ЕВРИДЕЈ Супер Фреш Сензитив 18ком",
+   "members": [
+    "d101ed22-c7f6-4e70-b4d7-be5c03911343"
+   ]
+  },
+  {
+   "keep": "f8694ac2-6bfb-491e-9a94-93c149e0660e",
+   "gone": "6681196d-4e48-461f-88a5-405b12807aae",
+   "name": "ЕВРИДЕЈ Evony Maxi Night Pads",
+   "members": [
+    "383ce94f-b183-4c69-a839-26769d98be21"
+   ]
+  },
+  {
+   "keep": "f8694ac2-6bfb-491e-9a94-93c149e0660e",
+   "gone": "c9ddd89e-95eb-4e73-bf0a-5daf01b678c0",
+   "name": "ЕВРИДЕЈ Maxi Sensitive 18",
+   "members": [
+    "22306896-8dc9-4293-9bc5-796219a3abd2"
+   ]
+  },
+  {
+   "keep": "f8694ac2-6bfb-491e-9a94-93c149e0660e",
+   "gone": "cf545510-b50b-4576-b457-8c2ad3eae996",
+   "name": "ЕВРИДЕЈ Макси Сензитив 18 Парчиња",
+   "members": [
+    "8f8670a3-6167-48e9-a0b7-7b08772cc773"
+   ]
+  },
+  {
+   "keep": "89f7d4af-0a9d-4e2b-be13-fb3f4192f075",
+   "gone": "19f44fdf-9a9a-4ca0-a6c6-3d3b6770c814",
+   "name": "ЕВРИДЕЈ XL Economy 18/16",
+   "members": [
+    "136ed936-c740-4d35-8a9b-804e94fa9c12"
+   ]
+  },
+  {
+   "keep": "800d3161-af79-4a08-8093-4788bc8af936",
+   "gone": "272bd4ee-d47f-4d56-a7d8-2213e6066066",
+   "name": "ЕВРИДЕЈ XL Double Dry 16",
+   "members": [
+    "aed7d907-c8cb-4634-8735-3292cf887a29"
+   ]
+  },
+  {
+   "keep": "116b2d16-c7ac-4b8d-a407-17c079fe340c",
+   "gone": "229a22a9-2c93-4cf4-814e-2e0eb5de98ac",
+   "name": "ЕВРИДЕЈ Extra Dry Нормал 60",
+   "members": [
+    "b68df988-a253-4e90-8bce-445047739fb1"
+   ]
+  },
+  {
+   "keep": "116b2d16-c7ac-4b8d-a407-17c079fe340c",
+   "gone": "7ef0b3ca-db6b-4684-a5cd-4e7809768331",
+   "name": "ЕВРИДЕЈ Нормал Екстра Драј Влошки 60ком",
+   "members": [
+    "f9641c3d-93f2-4407-819c-68064517e1d0"
+   ]
+  },
+  {
+   "keep": "116b2d16-c7ac-4b8d-a407-17c079fe340c",
+   "gone": "ce42e0d8-817a-4c1e-b6d3-eb982609719c",
+   "name": "ЕВРИДЕЈ Драј Влошки Нормал 60ком",
+   "members": [
+    "d6f999ed-7d61-4736-9a7d-fdeb5cca9e87"
+   ]
+  },
+  {
+   "keep": "80f966df-a1ae-4da8-ba45-004ec47299ff",
+   "gone": "a0973c06-c9b4-4d83-be72-2d83237753da",
+   "name": "ЕВРИДЕЈ Дневни Влошки Ол Котон Фреш 60/1",
+   "members": [
+    "d432344a-05e8-481b-ac09-6ff5d1efc138"
+   ]
+  },
+  {
+   "keep": "80f966df-a1ae-4da8-ba45-004ec47299ff",
+   "gone": "9480db78-9f8e-4817-b8d5-8fc7c72076b9",
+   "name": "ЕВРИДЕЈ Ол Котон Секојдневни Влошки",
+   "members": [
+    "6ba4bf02-186a-4e8f-9f46-02b1edd1580b"
+   ]
+  },
+  {
+   "keep": "2ca1395e-e1e7-4817-9a98-4ba323b19238",
+   "gone": "28ea1abc-d6d1-49b0-85d6-bfc112b2391d",
+   "name": "ЕВРИДЕЈ Влошки Нормал ХД",
+   "members": [
+    "09c79adc-608c-4e5b-bd2c-8dd051a1da14"
+   ]
+  },
+  {
+   "keep": "125b202c-24b9-4909-8344-72c30e16176e",
+   "gone": "226dd026-614f-4446-9fd8-2c69c74cd550",
+   "name": "ЕВРИДЕЈ Улошки Масинајт Фреш 10/1",
+   "members": [
+    "7e13e71d-6498-43be-ac88-52c4f93d494d"
+   ]
+  },
+  {
+   "keep": "92b40f03-35be-4f76-911a-8e4ea5dc3537",
+   "gone": "e38b9a07-57f9-41a9-b622-06133e11d1a1",
+   "name": "ЕВРИДЕЈ Влошки Регулар 20ком",
+   "members": [
+    "f119f71c-7c00-409f-a7d6-a781d63f9c26"
+   ]
+  },
+  {
+   "keep": "92b40f03-35be-4f76-911a-8e4ea5dc3537",
+   "gone": "ea7562dd-804a-4b71-b7d1-740f237df610",
+   "name": "ЕВРИДЕЈ Улошки Регулар 20/1",
+   "members": [
+    "2821fe36-21a5-42ef-9f84-0b812a541ee2"
+   ]
+  },
+  {
+   "keep": "aa757b0f-dc6b-416a-96ff-6b864716a723",
+   "gone": "6fe30090-9b9b-4242-b780-94e3b21356a7",
+   "name": "ЕВРИДЕЈ Макси Најт Актив Влошки 30 Парчиња",
+   "members": [
+    "d2fca960-fbb9-4921-9457-2dbc74cb4d91"
+   ]
+  },
+  {
+   "keep": "aa757b0f-dc6b-416a-96ff-6b864716a723",
+   "gone": "3aaf2f6b-470e-4a2f-ae27-9957afa38073",
+   "name": "ED Maxi Night Hyperdry Giga Pak",
+   "members": [
+    "3c4e5e94-efb2-4b50-95d0-ea1df337b804"
+   ]
+  },
+  {
+   "keep": "b0ab59b4-99ae-45bb-ad74-e3b57cf50b6e",
+   "gone": "7096925b-3fe9-41b7-a5d9-86510780e974",
+   "name": "ЕВРИДЕЈ Нормал Сензитив Гига Пак 30ком",
+   "members": [
+    "c4ac1119-6df7-4b31-b3b2-aa7d9c771cb1"
+   ]
+  },
+  {
+   "keep": "b0ab59b4-99ae-45bb-ad74-e3b57cf50b6e",
+   "gone": "e70193e9-b314-44b0-aae8-c5ab018040bf",
+   "name": "ЕВРИДЕЈ Влошки Нормал Сензитив",
+   "members": [
+    "6affff1b-b6fe-40cb-a23a-1d7b218f94c8"
+   ]
+  },
+  {
+   "keep": "8e7c53bc-b138-4955-bf28-9c3ab1d6610b",
+   "gone": "bf5bacc4-26e9-4d3c-b06b-5698f22b7b68",
+   "name": "ЕВРИДЕЈ Макси Сензитив 30ком",
+   "members": [
+    "0c1f6d2a-e6db-40af-a529-880b9dc16d0c"
+   ]
+  },
+  {
+   "keep": "bc3251d8-d26b-481d-bd67-393f12604f1f",
+   "gone": "ba91c4f4-6c9f-4840-a4b0-c4e1573af1f3",
+   "name": "ЕВРИДЕЈ Макси Влошки Сет Со Марамчиња",
+   "members": [
+    "94d07851-a325-4e62-b934-65f6ed106637"
+   ]
+  },
+  {
+   "keep": "9bf76cea-a7e3-481b-ab70-4aa0772ef89b",
+   "gone": "2712283b-f9dd-4b04-8387-f3970b5441b6",
+   "name": "ЕВРИДЕЈ Гига Супер И Регулар Сет 30ком",
+   "members": [
+    "1c27640d-10cb-491c-a6c6-eb2674b54251"
+   ]
+  },
+  {
+   "keep": "4309f644-4870-48a2-9f07-2401268c95a6",
+   "gone": "973d1b32-5203-4efd-a023-c5aafcc87bc1",
+   "name": "ЕВРИДЕЈ Сет Влошки 18ком",
+   "members": [
+    "c90711f4-6d0a-4bd1-8627-a698009c2625"
+   ]
+  },
+  {
+   "keep": "4a05086f-fd50-4a16-a7d9-7fffc7d9c5fc",
+   "gone": "1b129cb2-3a54-4dfe-bed8-dcb262a9f88b",
+   "name": "ЕВРИДЕЈ Fresh-Deo Нормал 20",
+   "members": [
+    "128179ed-f143-4cb6-8ec6-02c87bd1bc1d"
+   ]
+  },
+  {
+   "keep": "6af31428-0d6f-4cfe-b82b-032c805dde01",
+   "gone": "932f7654-b903-48ed-82d4-1b4249e835c2",
+   "name": "ЕВРИДЕЈ 30 Нормал Фреш",
+   "members": [
+    "d57d376e-3193-4ec6-a16d-4dacde0813ec"
+   ]
+  },
+  {
+   "keep": "6af31428-0d6f-4cfe-b82b-032c805dde01",
+   "gone": "b92c5077-45b8-459d-9081-43ea160ae4ae",
+   "name": "ЕВРИДЕЈ Фреш Нормал Влошки 30ком",
+   "members": [
+    "32269f02-5c90-46d5-8ea6-6b1eb9dd0ac7"
+   ]
+  },
+  {
+   "keep": "cbf81c99-7081-475d-893a-96b35a28b6a1",
+   "gone": "5cdd1ffe-612e-422a-9325-84d20d2a4b67",
+   "name": "ЕВРИДЕЈ Sensitive Maxi Night 10",
+   "members": [
+    "439c80d9-67f9-4483-8e97-59483b3c6f60"
+   ]
+  },
+  {
+   "keep": "cbf81c99-7081-475d-893a-96b35a28b6a1",
+   "gone": "85245d23-e023-4efa-8718-ee8949c52429",
+   "name": "ЕВРИДЕЈ Влошки Сензитив Макси Ноќни 10ком",
+   "members": [
+    "001d365c-f41e-4162-8811-a6576dac143b"
+   ]
+  },
+  {
+   "keep": "b01e6c8f-1ea2-4728-ba14-060d1dd28427",
+   "gone": "84de5da0-1e6c-4db7-b4c0-be069b44e4fc",
+   "name": "ЕВРИДЕЈ ED Normal Hyperdry Giga PAK",
+   "members": [
+    "6d3bdb26-dc85-4c10-bf36-fb9d4beb0089"
+   ]
+  },
+  {
+   "keep": "daa8b94f-fdf0-4503-9da0-80ea55dd6443",
+   "gone": "b1a178b0-d16f-4ad6-933c-acec1166c8e4",
+   "name": "ЕВРИДЕЈ ED Super Hyperdry Giga Pak Влошки",
+   "members": [
+    "b2952a28-b4b4-4076-88db-009594d58ae6"
+   ]
+  }
+ ],
+ "images": []
+}

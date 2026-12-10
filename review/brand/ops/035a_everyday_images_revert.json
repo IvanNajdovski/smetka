@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "4556f694-3f3c-4794-91ff-3d10f0d21fd5",
+  "canonical_name": "Евридеј",
+  "canonical_name_en": "EveryDay",
+  "website_url": "https://everyday.gr/",
+  "logo_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-logo-b3bb271e5d.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-image-bae856aac8.webp",
+  "logo_source_url": null,
+  "description": "Everyday is Megadis' Greek brand of sanitary pads and panty liners: normal, maxi, sensitive and extra dry versions, often in value packs.",
+  "notes": null,
+  "manufacturer_id": "80fdc1b1-5180-4809-8b32-b4d36f22b6f8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Евридеј е грчкиот бренд хигиенски влошки и дневни влошки на Мегадис: нормал, макси, сензитив и екстра суви верзии, често во поголеми пакувања."
+  ],
+  [
+   "sq",
+   null,
+   "Everyday është marka greke e Megadis për peceta higjienike dhe të përditshme: versione normale, maxi, sensitive dhe ekstra të thata, shpesh në paketime ekonomike."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "aa757b0f-dc6b-416a-96ff-6b864716a723",
+   "url": "https://images.pharm24.gr/5201263181108.jpg"
+  },
+  {
+   "gold": "8e7c53bc-b138-4955-bf28-9c3ab1d6610b",
+   "url": "https://assets.vita4you.gr/pub/media/catalog/product/E/V/EVD1139.jpg?width=400&height=400&store=en&image-type=image"
+  },
+  {
+   "gold": "cbf81c99-7081-475d-893a-96b35a28b6a1",
+   "url": "https://www.bambinijo.com/cdn/shop/products/5201263018374-2.png?v=1605250178&width=1445"
+  },
+  {
+   "gold": "b01e6c8f-1ea2-4728-ba14-060d1dd28427",
+   "url": "https://pharmadot.gr/wp-content/uploads/2026/04/3858c2c5-9d3f-4b8b-bbbf-3b0e022a633d.png"
+  },
+  {
+   "gold": "daa8b94f-fdf0-4503-9da0-80ea55dd6443",
+   "url": "https://beautyboxjo.com/cdn/shop/files/EveryDayGigaPackSanitaryPadsHyperdrySuperUltraPlus30pcs.jpg?v=1754310896&width=1946"
+  },
+  {
+   "gold": "33837709-c955-451d-8cac-c669a3b6efb0",
+   "url": "https://cdn.pharm24.gr/images/515x515-90/5201263181122.jpg"
+  },
+  {
+   "gold": "f552663e-0010-4206-894c-57ee78021ce1",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2026/01/every-day-sensitive-super-ulosci-18kom-69765ffd87d1f.png"
+  }
+ ]
+}

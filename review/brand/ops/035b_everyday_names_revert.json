@@ -1,0 +1,122 @@
+{
+ "brand": {
+  "id": "4556f694-3f3c-4794-91ff-3d10f0d21fd5",
+  "canonical_name": "Евридеј",
+  "canonical_name_en": "EveryDay",
+  "website_url": "https://everyday.gr/",
+  "logo_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-logo-b3bb271e5d.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/4556f694-3f3c-4794-91ff-3d10f0d21fd5-image-bae856aac8.webp",
+  "logo_source_url": null,
+  "description": "Everyday is Megadis' Greek brand of sanitary pads and panty liners: normal, maxi, sensitive and extra dry versions, often in value packs.",
+  "notes": null,
+  "manufacturer_id": "80fdc1b1-5180-4809-8b32-b4d36f22b6f8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Евридеј е грчкиот бренд хигиенски влошки и дневни влошки на Мегадис: нормал, макси, сензитив и екстра суви верзии, често во поголеми пакувања."
+  ],
+  [
+   "sq",
+   null,
+   "Everyday është marka greke e Megadis për peceta higjienike dhe të përditshme: versione normale, maxi, sensitive dhe ekstra të thata, shpesh në paketime ekonomike."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "8f6432d1-3746-4349-a533-97bafd2af037",
+   "canonical_name": "ED Extra Long Double Dry",
+   "canonical_name_en": "EVERYDAY Extra Long Double Dry"
+  },
+  {
+   "id": "1ce77456-47bd-4b4f-8ab5-41cd1d330039",
+   "canonical_name": "ЕВРИДЕЈ HD Maksi Night Fresh Влошки 10ком",
+   "canonical_name_en": "EVERYDAY HD Maxi Night Fresh Pads 10/1"
+  },
+  {
+   "id": "6d1a7838-ea56-42e0-920d-2c8bdbfb552a",
+   "canonical_name": "ЕВРИДЕЈ HD Super Aktiv Влошки 10ком",
+   "canonical_name_en": "EVERYDAY HD Super Aktiv Pads 10/1"
+  },
+  {
+   "id": "8e7c53bc-b138-4955-bf28-9c3ab1d6610b",
+   "canonical_name": "ЕВРИДЕЈ Maksi Najt Senzitiv Влошки 30ком",
+   "canonical_name_en": "EVERYDAY Maxi Night Sensitive Pads 30/1"
+  },
+  {
+   "id": "7cf3c91d-38e0-411d-9327-0f119cf95afa",
+   "canonical_name": "ЕВРИДЕЈ Maxi HD 18",
+   "canonical_name_en": "EVERYDAY Maxi HD 18"
+  },
+  {
+   "id": "4ac676ee-a15c-4efa-a636-1d46dbfb96da",
+   "canonical_name": "ЕВРИДЕЈ Super Active 18 + Гратис",
+   "canonical_name_en": "EVERYDAY Super Active 18 + Free Pack"
+  },
+  {
+   "id": "78913927-0db0-47d5-9202-2377988f7468",
+   "canonical_name": "ЕВРИДЕЈ Super Fresh 18 + Гратис",
+   "canonical_name_en": "EVERYDAY Super Fresh 18 + Free Pack"
+  },
+  {
+   "id": "1e553d0f-fe6a-40fd-8417-821da5fbca5f",
+   "canonical_name": "ЕВРИДЕЈ Super HD 18",
+   "canonical_name_en": "EVERYDAY Super HD 18"
+  },
+  {
+   "id": "3baa5a1d-5069-47c4-a453-bbaf53a99524",
+   "canonical_name": "ЕВРИДЕЈ Super Sensitive Ultra 10",
+   "canonical_name_en": "EVERYDAY Super Sensitive Ultra 10"
+  },
+  {
+   "id": "81c3d7d2-5845-46eb-a780-c2eff50f3f6b",
+   "canonical_name": "ЕВРИДЕЈ Vloшki Normal Freш Senz 10ком",
+   "canonical_name_en": "EVERYDAY Normal Fresh Sense Pads 10 pcs"
+  },
+  {
+   "id": "23c1529c-1922-4432-9e6a-658c6484e9cb",
+   "canonical_name": "ЕВРИДЕЈ Влошки Normal 60",
+   "canonical_name_en": "EVERYDAY Pads Normal 60"
+  },
+  {
+   "id": "01dc13b2-acde-43a5-83b6-b47eb810814b",
+   "canonical_name": "ЕВРИДЕЈ Влошки Секојдневни Еври Деј 30ком",
+   "canonical_name_en": "EVERYDAY Daily Liners 30 pcs"
+  },
+  {
+   "id": "fc99e4bd-cfa4-4a2e-a2a1-36521be76c2c",
+   "canonical_name": "ЕВРИДЕЈ Влошки Ултра Плус Нормал 10ком",
+   "canonical_name_en": "EVERYDAY Evri Day Ultra Plus Normal 1/10"
+  },
+  {
+   "id": "001d8114-d13a-4609-b5e8-d8fc6c0f62a4",
+   "canonical_name": "ЕВРИДЕЈ Ед 1837 Ултра Плус Макси Најт",
+   "canonical_name_en": "EVERYDAY ED 1837 Ultra Plus Maxi Night"
+  },
+  {
+   "id": "4e2128be-dfe6-42de-b310-9df16053b5f9",
+   "canonical_name": "ЕВРИДЕЈ Нормал HD 18",
+   "canonical_name_en": "EVERYDAY Normal HD 18"
+  },
+  {
+   "id": "d21075a5-5a39-4495-842b-3e1a5c959da8",
+   "canonical_name": "Ед Макси Најт Влошки Дабл Драј 16 Парчиња",
+   "canonical_name_en": "EVERYDAY Maxi Night Pads Double Dry 16 Pieces"
+  },
+  {
+   "id": "40219175-11af-410a-ae0e-be7a1c07dd84",
+   "canonical_name": "ЕВРИДЕЈ Супер Марамици 18ком",
+   "canonical_name_en": "EVERYDAY Super Pads With Wipes 18 pcs"
+  },
+  {
+   "id": "00b5281e-6e33-4d6b-bb86-abd3c31ae80f",
+   "canonical_name": "ЕВРИДЕЈ Макси Најт 18ком",
+   "canonical_name_en": "EVERYDAY Maxi Night Sanitary Pads 18 pcs"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}
