@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "420e50a3-aaf3-43a0-9eec-d7a73c3fd234",
+  "canonical_name": "Либрес",
+  "canonical_name_en": "Libresse",
+  "website_url": "https://www.libresse.com/",
+  "logo_url": "https://img.smetka.mk/brands/420e50a3-aaf3-43a0-9eec-d7a73c3fd234-logo-469b81280e.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/420e50a3-aaf3-43a0-9eec-d7a73c3fd234-image-bd7c77943d.webp",
+  "logo_source_url": null,
+  "description": "Libresse is Essity's feminine care brand: Invisible, Super and Natural pads and daily liners.",
+  "notes": null,
+  "manufacturer_id": "ef80fe9f-1e60-4663-b457-a3c95cee85c7"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Либрес е брендот за женска нега на Есити: влошки Инвизибл, Супер и Натурал и дневни влошки."
+  ],
+  [
+   "sq",
+   null,
+   "Libresse është marka e kujdesit femëror e Essity: peceta Invisible, Super dhe Natural dhe peceta të përditshme."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "56e90882-0cef-4287-833c-f37adeea763f",
+   "url": "https://s13emagst.akamaized.net/products/861/860543/images/res_412254ecf1bae57dbd85eefb55371ae0.jpg"
+  },
+  {
+   "gold": "c742fae9-9e92-405e-a7eb-a100fa8227b9",
+   "url": "https://befit.bg/media/catalog/product/cache/68446741de36922fefa91fd2d372a773/6/2/620341libresse_classic_protection_normal_duo_18_.jpg"
+  },
+  {
+   "gold": "70a59104-b60a-4ecd-9bbb-51033ed636cd",
+   "url": "https://s13emagst.akamaized.net/products/861/860526/images/res_974b13f9167f391c64f732681ef22f08.jpg"
+  },
+  {
+   "gold": "c64d0120-0ea6-45f6-9643-295f3a768bc0",
+   "url": "https://www.med24.dk/imgsrv/2025-10-13/25462188/8/libresse-ultra-normal-wing-big-pack-26-stk-120113.jpg?c=IwNeRF"
+  },
+  {
+   "gold": "f2bba839-1d59-4080-9003-f3e6e374635e",
+   "url": "https://storage.medialib.dev/media/cosmetics/2026/03/17/1773747092kbkehlxmpm1y6has.jpg?cacheControl=1773747102"
+  },
+  {
+   "gold": "84cdc891-4170-49aa-b167-e07c61c247c2",
+   "url": "https://cdn.pandashop.md/i/?i=/i/products/300/3003953.jpg&w=715&h=715"
+  },
+  {
+   "gold": "e7f61198-7457-400b-bce3-50ac0086152c",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_1200,w_1200/v1747509899/assets/pas/images/48868858-9888-4a39-b763-58beec3f23b5/libresse-goodnight-ciklusni-ulosci-ultra-large"
+  }
+ ]
+}

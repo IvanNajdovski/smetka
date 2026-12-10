@@ -1,0 +1,145 @@
+{
+ "brand": {
+  "id": "420e50a3-aaf3-43a0-9eec-d7a73c3fd234",
+  "canonical_name": "Либрес",
+  "canonical_name_en": "Libresse",
+  "website_url": "https://www.libresse.com/",
+  "logo_url": "https://img.smetka.mk/brands/420e50a3-aaf3-43a0-9eec-d7a73c3fd234-logo-469b81280e.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/420e50a3-aaf3-43a0-9eec-d7a73c3fd234-image-bd7c77943d.webp",
+  "logo_source_url": null,
+  "description": "Libresse is Essity's feminine care brand: Invisible, Super and Natural pads and daily liners.",
+  "notes": null,
+  "manufacturer_id": "ef80fe9f-1e60-4663-b457-a3c95cee85c7"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Либрес е брендот за женска нега на Есити: влошки Инвизибл, Супер и Натурал и дневни влошки."
+  ],
+  [
+   "sq",
+   null,
+   "Libresse është marka e kujdesit femëror e Essity: peceta Invisible, Super dhe Natural dhe peceta të përditshme."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "82531e05-e2a7-4450-b8ec-9d87144083ce",
+   "from": "687dd3d0-80b0-4f3e-a92e-889c2adc7a71",
+   "to": "9548d99c-4d73-4aff-b22e-502d64bc8f33"
+  },
+  {
+   "silver": "61a956cc-931b-42f6-b29a-cf452ede385c",
+   "from": "c29bc501-47a4-40e0-86d4-97fb2fa10378",
+   "to": "64b02edf-1872-485b-a247-cfbbb164744a"
+  },
+  {
+   "silver": "ba7b13e2-11e1-4834-a6da-55aac06841ba",
+   "from": "4e5b65dd-6bfc-47e5-bf51-e80eea0abb2c",
+   "to": "70a59104-b60a-4ecd-9bbb-51033ed636cd"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "4e5b65dd-6bfc-47e5-bf51-e80eea0abb2c",
+   "gone": "48db1619-8e6f-4003-8c9f-8d580d65f285",
+   "name": "ЛИБРЕС Normal Duo x20",
+   "members": [
+    "9ac64502-e021-44b7-a9f4-7c7686b165fd",
+    "b178e337-22dc-420a-a17c-bfe059d54ea5"
+   ]
+  },
+  {
+   "keep": "4e5b65dd-6bfc-47e5-bf51-e80eea0abb2c",
+   "gone": "583bf5a4-7803-40c9-958e-347e3dbbfc56",
+   "name": "ЛИБРЕС Фрешнес 8 Протекшн Дуо Влошки 20ком",
+   "members": [
+    "30cfa5a0-294a-4c1a-ae07-ad8b3f0a1958"
+   ]
+  },
+  {
+   "keep": "4e5b65dd-6bfc-47e5-bf51-e80eea0abb2c",
+   "gone": "5ec890b0-52be-4377-8178-32e53d2851ab",
+   "name": "ЛИБРЕС Влошки Нормал Дуо 2х10пар",
+   "members": [
+    "189067cb-8c8a-48d3-91d9-38a249d61602"
+   ]
+  },
+  {
+   "keep": "70a59104-b60a-4ecd-9bbb-51033ed636cd",
+   "gone": "18058001-2d31-4a9e-862a-b116f3616dea",
+   "name": "ЛИБРЕС Натурал Кер Дуо Влошки 20ком",
+   "members": [
+    "3b70d799-9ed6-4c14-9623-20f9591d7a30"
+   ]
+  },
+  {
+   "keep": "70a59104-b60a-4ecd-9bbb-51033ed636cd",
+   "gone": "1f99e5fc-76b3-48fc-80e1-6aa96c4d5ef2",
+   "name": "ЛИБРЕС Натурал Нормал /20",
+   "members": [
+    "ef1d05bb-2316-4785-96e8-447fdd1a16e7"
+   ]
+  },
+  {
+   "keep": "0afbec24-73d7-40d3-b0d8-7b82680d9262",
+   "gone": "d6ff18d6-7664-437f-b749-95d50c2e0d15",
+   "name": "ЛИБРЕС Инвизибл Нормал Влошки 10ком",
+   "members": [
+    "a88aa75b-3629-4a33-bf4a-244a88d2ea02"
+   ]
+  },
+  {
+   "keep": "4a239b08-2658-49af-97c2-ace02aaae122",
+   "gone": "3d31caeb-2a97-49ae-80ce-3beb4808db0c",
+   "name": "ЛИБРЕС Супер Дуо Влошки 16ком",
+   "members": [
+    "6ec3df1b-cc7e-44d7-a4ff-06fa563099b4"
+   ]
+  },
+  {
+   "keep": "e7f61198-7457-400b-bce3-50ac0086152c",
+   "gone": "6974d26b-3269-429a-9a76-cdeae16d58ee",
+   "name": "ЛИБРЕС Влошки Ултра Долги Ноќни 2x8",
+   "members": [
+    "7e643d09-550f-449e-83f9-e72aaa5d63ec"
+   ]
+  },
+  {
+   "keep": "e7f61198-7457-400b-bce3-50ac0086152c",
+   "gone": "c3e7123d-7465-444e-8f18-dbdfb7b6ad91",
+   "name": "ЛИБРЕС Ноќни Ултра Лајт Влошки 16ком",
+   "members": [
+    "7eaa80fc-228f-470d-9844-681a408931b0"
+   ]
+  },
+  {
+   "keep": "0dd71fc3-452b-4134-b691-042815067d9d",
+   "gone": "04f8fa97-25f1-4488-9a6b-81bff20b538e",
+   "name": "ЛИБРЕС Улошки Ноќни 10/1",
+   "members": [
+    "4f2520a3-a136-4eff-b5a5-f8b653b978cb"
+   ]
+  },
+  {
+   "keep": "e959b8a2-6d1a-4b41-8346-2d6ef7fa86c5",
+   "gone": "e6361021-729e-47b7-9471-b4de4fa48e52",
+   "name": "ЛИБРЕС Нега На Тело Ао\" -\" Јлибрес Циклусни Влошки Ултра Лонг 12 Парчиња 12ком",
+   "members": [
+    "3aac9227-2329-4960-a8ce-2fe64f9cfdf1"
+   ]
+  },
+  {
+   "keep": "56e90882-0cef-4287-833c-f37adeea763f",
+   "gone": "1ac24ee5-02fa-467a-b72b-8043cf55403a",
+   "name": "ЛИБРЕС Влошки Класик Супер Дуо Пакување",
+   "members": [
+    "bf6c25a4-a1a5-4889-9035-fdc56fad6d13"
+   ]
+  }
+ ],
+ "images": []
+}

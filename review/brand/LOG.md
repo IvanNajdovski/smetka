@@ -1801,3 +1801,24 @@ Names: all 57 as "АВАКС <product> <size>" / "AVAKS …".
 
 Images: 4 of 9 imageless golds at 3+ chains; no Avaks pack found for Vim,
 disinfectant, multi cleaner, liquid abrasive; WC gel pack unclear.
+
+## 075 Libresse, 11 chains
+
+libresse.com (Essity). Products: 82 → 70 (`ops/075_libresse.json`).
+Moved: Viola's "so slim/32" liners out of Ramstore's normal 32 into Slim
+32; Vero's "МАКСИ НОЌНИ ДУО 2Х10" out of Maxi Goodnight (sizeless) into
+Maxi Night Duo 20; Vero's "НАТУРАЛ ДУО 20/1" out of Normal Duo 20 into
+Natural Duo 20.
+Merged: Normal Duo 20 (Tinex, Viola, dm's second OCR reading, Vero's
+2x10), Natural Duo 20 (dm, Ramstore), Spar's Invisible Normal 10, Viola's
+Super Duo 16, Night Ultra Large 16 (Vero 2x8, Ramstore's "УЛТРА ЛАЈТ 16"),
+Tinex's night 10 into Maxi Night 10, dm's junk "НЕГА НА ТЕЛО …" Ultra Long
+12, Montenegro's Classic Super Duo.
+Left: bonus packs (10+4, 8+4, 9+3) and gift packs; Zegin's sizeless
+listings (codes cut off) where Zegin already sits in the counted product;
+dm's and Viola's second night-large 8 listings; Spar's two Ultra Long 8.
+Names: all 70 as "ЛИБРЕС <line> <type> <variant> <count>" / "LIBRESSE …";
+Ramstore's "НОРМАЛ УЛТРА 4ММ 10" renamed from "Classic Normal 9".
+
+Images: 7 of 10 imageless golds at 3+ chains (Invisible Super Duo 16,
+Invisible Normal 10 and Slim 64 left: no matching pack).
