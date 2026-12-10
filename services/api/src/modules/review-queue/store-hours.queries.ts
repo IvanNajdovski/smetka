@@ -24,7 +24,9 @@ export const storeHoursCte = (includeClosed = false): SQL => sql`store_hours as 
   select w.*,
     case
       when w.manual is not null then ${StoreHoursReasonEnum.Done}
-      when w.site is not null and w.google is not null and w.site <> w.google then ${StoreHoursReasonEnum.Differ}
+      -- only days both name: a chain silent on Sunday doesn't disagree
+      when exists (select 1 from jsonb_array_elements(w.site) a join jsonb_array_elements(w.google) b
+                   on a->'weekday' = b->'weekday' where a->'periods' <> b->'periods') then ${StoreHoursReasonEnum.Differ}
       when w.site is null and w.google is not null then ${StoreHoursReasonEnum.GoogleOnly}
       when w.site is not null and w.google is null then ${StoreHoursReasonEnum.SiteOnly}
       when w.site is null then ${StoreHoursReasonEnum.NoHours}

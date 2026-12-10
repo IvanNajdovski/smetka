@@ -15,8 +15,8 @@ import { effectiveWeek, openState, weekSummary } from './chain-store-card.helper
 import type { IChainStoreCardProps } from './chain-store-card.types';
 
 // One store on its chain's page: a dot for open / closed right now (Skopje
-// time, from your hours, else the chain's, else Google's), the week the site
-// shows with where it comes from, the status (a person's choice sticks: the
+// time; each day from your hours, else the chain's, else Google's), the week
+// the site shows with where it comes from, the status (a person's choice sticks: the
 // Google scripts leave it alone) and "Edit hours", which opens the To review
 // card with every source side by side.
 export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
@@ -54,7 +54,9 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
           </div>
           <p className="mt-1 text-xs text-ink-2">
             {summary || <span className="text-slate">No hours yet</span>}
-            {week.source ? <span className="text-slate"> · {SOURCE_LABELS[week.source]}</span> : null}
+            {week.sources.length ? (
+              <span className="text-slate"> · {week.sources.map((s) => SOURCE_LABELS[s]).join(' + ')}</span>
+            ) : null}
             {store.reason === 'differ' ? <span className="text-amber"> · chain and Google differ</span> : null}
           </p>
         </div>

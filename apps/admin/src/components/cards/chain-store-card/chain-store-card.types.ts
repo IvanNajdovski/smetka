@@ -8,7 +8,8 @@ export interface IChainStoreCardProps {
 export type TEffectiveSource = 'manual' | 'site' | 'google';
 
 export interface IEffectiveWeek {
-  source?: TEffectiveSource;
+  /** every source a day came from, in priority order */
+  sources: TEffectiveSource[];
   days: IStoreHoursDay[];
 }
 

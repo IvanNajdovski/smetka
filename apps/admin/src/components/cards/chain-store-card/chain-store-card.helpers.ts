@@ -1,13 +1,24 @@
 import type { IChainStoreAdmin, IStoreHoursDay } from '@smetka/shared-types';
 
 import { DAY_SHORT, STORE_TIME_ZONE } from './chain-store-card.constants';
-import type { IEffectiveWeek, TOpenState } from './chain-store-card.types';
+import type { IEffectiveWeek, TEffectiveSource, TOpenState } from './chain-store-card.types';
 
+/** each day from yours, else the chain's, else Google's: a chain that names
+ *  no Sunday gets Google's Sunday */
 export const effectiveWeek = (s: IChainStoreAdmin): IEffectiveWeek => {
-  if (s.manual.length) return { source: 'manual', days: s.manual };
-  if (s.site.length) return { source: 'site', days: s.site };
-  if (s.google.length) return { source: 'google', days: s.google };
-  return { days: [] };
+  const days: IStoreHoursDay[] = [];
+  const sources = new Set<TEffectiveSource>();
+  for (let w = 1; w <= 7; w++) {
+    for (const [source, list] of [['manual', s.manual], ['site', s.site], ['google', s.google]] as const) {
+      const day = list.find((d) => d.weekday === w);
+      if (day) {
+        days.push(day);
+        sources.add(source);
+        break;
+      }
+    }
+  }
+  return { sources: (['manual', 'site', 'google'] as const).filter((x) => sources.has(x)), days };
 };
 
 const dayText = (d?: IStoreHoursDay): string =>
