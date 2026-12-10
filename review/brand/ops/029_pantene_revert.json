@@ -1,0 +1,280 @@
+{
+ "brand": {
+  "id": "5ca8edc5-ec9b-4ca2-af38-ccd6c0f1272d",
+  "canonical_name": "Пантене",
+  "canonical_name_en": "Pantene",
+  "website_url": "https://pantene.com/en-us",
+  "logo_url": "https://img.smetka.mk/brands/5ca8edc5-ec9b-4ca2-af38-ccd6c0f1272d-logo-a344735bfc.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/5ca8edc5-ec9b-4ca2-af38-ccd6c0f1272d-image-4e384280e3.webp",
+  "logo_source_url": null,
+  "description": "Pantene is Procter & Gamble's hair care brand. It makes shampoos, conditioners, masks and hair oils for different hair needs.",
+  "notes": "REVIEW: baby rows (\"КРЕМ ПАНТЕН ЗА БЕБЕ 50МЛ\", \"КУПКА И ШАМПОН ПАНТЕН ЗА БЕБЕ 400МЛ\") look like a panthenol baby line, not Pantene; left in place.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Пантене е брендот на Procter & Gamble за нега на коса. Произведува шампони, регенератори, маски и масла за коса за различни потреби."
+  ],
+  [
+   "sq",
+   null,
+   "Pantene është marka e Procter & Gamble për kujdesin e flokëve. Prodhon shampo, balsame, maska dhe vajra flokësh për nevoja të ndryshme."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "02b3cda3-e88b-4d4d-b229-58c8d9fdbd19",
+   "from": "9e1488ed-8c65-4dde-83b8-f931a5b12200",
+   "to": "ae75b35b-9c01-4fe1-bd90-f78a03370944"
+  },
+  {
+   "silver": "4776b66f-a177-47a6-a074-d7a45164f7a2",
+   "from": "ae75b35b-9c01-4fe1-bd90-f78a03370944",
+   "to": "9329dad9-c8d8-49e5-8cee-e215439afa8e"
+  },
+  {
+   "silver": "f1b082ba-d34d-47ad-8142-6b3707aaf18b",
+   "from": "ae75b35b-9c01-4fe1-bd90-f78a03370944",
+   "to": "9329dad9-c8d8-49e5-8cee-e215439afa8e"
+  },
+  {
+   "silver": "9f3a4ce6-0c5b-4786-ab0b-ab6710ee6565",
+   "from": "42ab94b8-e7e2-485b-b187-bd3cb2b26c38",
+   "to": "559285bc-7b96-4481-8123-2162af1b6430"
+  },
+  {
+   "from": "0b730077-32f9-4559-913d-b236fa8de911",
+   "new": "04259b77-1236-47f4-aa32-5316676fc2c4",
+   "silver": [
+    "60916b93-4c19-472a-b754-6f6a7b10695a"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "42ab94b8-e7e2-485b-b187-bd3cb2b26c38",
+   "gone": "cacaf075-7950-4054-8d71-abc2c552c6c4",
+   "name": "ПАНТЕНЕ Шампон Моистуре 800мл",
+   "members": [
+    "42ba05a2-b747-4bd3-ab9b-b5b02e60d083",
+    "7051a2a1-0aa2-4781-993e-0cf936b4baef"
+   ]
+  },
+  {
+   "keep": "b2fb0923-02f8-4a90-a376-db9cf48690ab",
+   "gone": "6a2f4bb1-8e23-4b4a-b043-452b03f232c7",
+   "name": "ПАНТЕНЕ Регенератор Рипеар & Протект 220мл",
+   "members": [
+    "922000a2-311d-4103-b296-433238545509"
+   ]
+  },
+  {
+   "keep": "b2fb0923-02f8-4a90-a376-db9cf48690ab",
+   "gone": "f1012049-d173-4317-b363-e025883eea32",
+   "name": "ПАНТЕНЕ Репаир & Протект Маска 3 Minute Miracle 220 мл",
+   "members": [
+    "d3c58ed2-e415-4507-a408-99f8cb66ffbb"
+   ]
+  },
+  {
+   "keep": "83d5aca8-6c9a-4003-b858-b1a242263eeb",
+   "gone": "7972257d-6db9-4916-b438-caed6f83c2fa",
+   "name": "ПАНТЕНЕ Регенератор Рипеар & Протект 230мл",
+   "members": [
+    "1133c9b4-d546-411f-ac5e-9cdf072b2a28"
+   ]
+  },
+  {
+   "keep": "f0669c2e-b953-4fb3-8726-b2aa9eddadfe",
+   "gone": "41c5c9e3-d20d-47bb-b57f-905ae3d8eb20",
+   "name": "ПАНТЕНЕ Регенератор Рипеар & Протект 275мл",
+   "members": [
+    "ea6e746a-facf-4c2e-9f81-640cfac07fe1"
+   ]
+  },
+  {
+   "keep": "189a521d-bc86-4038-9606-dbb306de611d",
+   "gone": "d66042e1-20f7-4c05-a95b-5a90a1fceecb",
+   "name": "ПАНТЕНЕ Кондиционер Аквалајт 200мл",
+   "members": [
+    "37708a39-c646-442c-8630-4bdea84adbf3"
+   ]
+  },
+  {
+   "keep": "49cb4644-0811-437c-98a1-46d451c5f062",
+   "gone": "1eddbbf1-99f0-4ed5-ad0d-325bcd0c07e4",
+   "name": "ПАНТЕНЕ Кондиционер Smooth & Sleek 500мл",
+   "members": [
+    "debd0ca5-a9eb-4efa-8f67-b45df9e5479f"
+   ]
+  },
+  {
+   "keep": "b669cea0-8e5c-4ab4-85c2-8e361aaf1b7e",
+   "gone": "148b08cc-3134-4179-bbe4-bd67306f73bb",
+   "name": "ПАНТЕНЕ Регенератор Миракл 200мл",
+   "members": [
+    "6784d499-359a-40c2-8009-ce7fe449adb6",
+    "9a5d5d1b-1485-48c5-973f-15f1c1ffd27c"
+   ]
+  },
+  {
+   "keep": "3215af1e-ce76-4119-af0b-f5d9d55efa01",
+   "gone": "f7f7ceb1-0cca-461c-a98a-a1324a886807",
+   "name": "ПАНТЕНЕ Регенератор Хидра Мириклс 160мл",
+   "members": [
+    "8d9f60c3-9cb7-49da-af7e-0b835040f7c5"
+   ]
+  },
+  {
+   "keep": "20825d1a-caa5-47a0-853a-8dcf1591488b",
+   "gone": "12418d87-33db-4d55-b95c-805a430ee21d",
+   "name": "ПАНТЕНЕ Шампон Хидра Миракл 250мл",
+   "members": [
+    "218dac2c-dfb0-4ab2-8bf5-c1f818400493"
+   ]
+  },
+  {
+   "keep": "aec4b7aa-23d1-4b6c-bdc5-25d83c64772e",
+   "gone": "e9e555c3-f4db-4e8c-9647-3da57bf7822d",
+   "name": "ПАНТЕНЕ Шампон 300мл Миракл Хидра",
+   "members": [
+    "d016608b-b012-43d9-baed-ca8e12aa1785"
+   ]
+  },
+  {
+   "keep": "f4aa11ff-882d-4264-b75d-700b3f38abe4",
+   "gone": "9faa49c6-0714-4d5e-8cf8-e8c0eb3d3064",
+   "name": "ПАНТЕНЕ Регенератор Моистуре",
+   "members": [
+    "f2be9bf8-55e1-4de5-bfee-d260ff01c835"
+   ]
+  },
+  {
+   "keep": "06d39201-c316-466a-93cb-4c698f56a475",
+   "gone": "e13d8d88-5b83-432f-94b1-28645334e7d8",
+   "name": "ПАНТЕНЕ Маска Moisture 300мл",
+   "members": [
+    "91feec54-2889-4d33-99de-2f6e1a70b3e7",
+    "58f37807-8558-4ad9-bd45-f77b0827da4f",
+    "f9dea4c1-9bf5-418b-8809-12d110bda873"
+   ]
+  },
+  {
+   "keep": "63a99274-cf37-44af-9b48-78defdae0aeb",
+   "gone": "bdcd05bf-417c-4892-817a-e6b8c7b17380",
+   "name": "ПАНТЕНЕ Шампон Моистуре 400мл",
+   "members": [
+    "f4949b73-ff2d-4d47-b778-ca412be4df12"
+   ]
+  },
+  {
+   "keep": "20e71b7b-9883-44bb-83fd-ecfa878b1378",
+   "gone": "69a98b3e-1d0b-445c-9e29-8d5aafb156ab",
+   "name": "ПАНТЕНЕ Масло За Коса Со Кокос",
+   "members": [
+    "e48ded4f-2804-48e1-9aea-817a9096688b"
+   ]
+  },
+  {
+   "keep": "7251b452-9dd3-4558-b90f-30f6fe5200e2",
+   "gone": "c892dce6-68b7-41f5-8939-bead2cb6c556",
+   "name": "ПАНТЕНЕ Маска За Коса Кератин Смут & Слик 300мл",
+   "members": [
+    "bab309e8-0c15-49df-b736-87e68efec923"
+   ]
+  },
+  {
+   "keep": "3fbed428-c005-47ba-ba81-88491e4938eb",
+   "gone": "d0b65c01-aadb-489c-92e5-23bd4b0a1306",
+   "name": "ПАНТЕНЕ Маска За Коса Мираклс Молекулар Рипеар 300мл",
+   "members": [
+    "7bb6cc59-9b29-4013-bc33-dcae9b5f4623"
+   ]
+  },
+  {
+   "keep": "ddcd24f3-103c-4832-9e0e-ecaf5a45bc11",
+   "gone": "cab3d6f9-dd7a-4aea-b221-6587ede8bd88",
+   "name": "ПАНТЕНЕ Третман Молекулар Рипеар 90мл",
+   "members": [
+    "a130226c-a461-40ac-9a58-60dcf603b8d5"
+   ]
+  },
+  {
+   "keep": "4c08a184-42a9-4dc4-a3e7-2b27cde90147",
+   "gone": "1e6bae95-111d-4958-ab1e-2d51a9675c45",
+   "name": "ПАНТЕНЕ Шампон Рипеар & Протект 400мл",
+   "members": [
+    "9615175b-e378-4300-82ce-ab976065f410"
+   ]
+  },
+  {
+   "keep": "4c08a184-42a9-4dc4-a3e7-2b27cde90147",
+   "gone": "679aec56-e2e3-45d2-ad92-94537863ba4d",
+   "name": "ПАНТЕНЕ Шампон Рипеар 4. Протект 400мл",
+   "members": [
+    "13b05e1e-713c-4108-92ec-3ed95bbcb8b4"
+   ]
+  },
+  {
+   "keep": "4c08a184-42a9-4dc4-a3e7-2b27cde90147",
+   "gone": "5338f667-d5e3-4833-af35-22d521e76ff8",
+   "name": "ПАНТЕНЕ Шампон Репаир Протекшн 400мл",
+   "members": [
+    "2f48a61a-83f0-4f6f-852e-5d2dec751935"
+   ]
+  },
+  {
+   "keep": "931be223-ce7a-4132-b500-6dcabbab7773",
+   "gone": "40b5d0bc-35f9-4546-822e-a160e71f9d66",
+   "name": "ПАНТЕНЕ Шампон За Коса Рипеар & Протект 300мл",
+   "members": [
+    "ddaae433-714d-43b3-9600-79af66253a68"
+   ]
+  },
+  {
+   "keep": "9e1488ed-8c65-4dde-83b8-f931a5b12200",
+   "gone": "67c70470-50de-4992-9445-dfcc8d9589d7",
+   "name": "ПАНТЕНЕ Шампон За Коса Смут & Слик 400мл",
+   "members": [
+    "6eafb912-14a2-403f-b3a8-44b28287fe06"
+   ]
+  },
+  {
+   "keep": "c18911c5-10ce-463a-9d28-57b1fe836e0b",
+   "gone": "5c8083c2-84aa-4f02-b518-cd9f97c866a8",
+   "name": "ПАНТЕНЕ Сет Репеар&Протект Шампон 400МЛ+3ММ 220мл",
+   "members": [
+    "ff15c110-2bf9-483f-b7a9-e99a71ad29ea"
+   ]
+  },
+  {
+   "keep": "c18911c5-10ce-463a-9d28-57b1fe836e0b",
+   "gone": "3ab853be-59f3-4f24-a6f2-f239b2c8083b",
+   "name": "ПАНТЕНЕ Сет Шампон И Маска 400мл+220мл",
+   "members": [
+    "2442b6f5-ee5b-406d-a25a-253a1c4b8499"
+   ]
+  },
+  {
+   "keep": "25d47dc8-5dac-4b16-b85e-fe9dbf39bc50",
+   "gone": "95c1bfd3-bbc2-4629-a8c5-200a2b2cd9d4",
+   "name": "ПАНТЕНЕ Ампули Р&П 3x15мл",
+   "members": [
+    "177c97d9-99eb-446e-851a-21a52570894a"
+   ]
+  },
+  {
+   "keep": "25d47dc8-5dac-4b16-b85e-fe9dbf39bc50",
+   "gone": "4638da1a-f135-4bd1-8396-33de8f9a29f5",
+   "name": "ПАНТЕНЕ Пан. Ампули За Коса Repair & Protect",
+   "members": [
+    "21a1413f-47e2-476d-bd6e-eb95d86febda"
+   ]
+  }
+ ],
+ "images": []
+}

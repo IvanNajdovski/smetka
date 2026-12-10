@@ -756,3 +756,26 @@ jars, Viola's two codes per Lab Junior flavour where the names differ.
 
 Images: 5 of 16 imageless golds at 3+ chains. Jars skipped (125 g and 190 g
 look alike), organic pouches only had zegin-watermarked photos.
+
+## 029 Pantene (P&G), 13 chains
+
+Page: pantene.com, logo, text OK. Aliases fine (AKVALAJT is Aqua Light).
+
+Products: 150 → 124 (`ops/029_pantene.json`). Moved: dm's Defined Curls
+shampoo 400 out of Smooth & Sleek into Curls; Tinex's and Zito's "АКВА
+ЛАЈТ 400" out of Curls into Aqua Light 400; Zito's Smooth & Silk 800 out
+of Moisture 800. Split: dm's "РЕГЕНЕРАТОР ЛАВ 220" (Love line) out of Aqua
+Light 220. Merged: dm's OCR twins (Moisture, Repair & Protect, coconut
+oil), Repair & Protect shampoos 300/400 and conditioners 220/230/275,
+Hydra Glow / Miracles Hydra by size, Moisture mask 300, Moisture 800,
+Smooth & Sleek 500 and mask 300, Molecular = Bond Repair (dm's name) for
+the mask and the 90 ml treatment, the R&P shampoo + 3MM sets, R&P ampoules.
+
+Left alone: 3MM vs plain conditioner at 220 ml (Vero and Zito list both),
+Infinite Lengths 200/220, Spar's 360 ml sets, Zurmarket's "РИПЕР КЕР 360",
+SOS spray 150 (Ramstore vs Vero, not sure it's one product), Kipper's
+variantless "ШАМПОН 625мл", Vero's "ШАМПОН ПАНТЕН ЗА БЕБЕ" (see brand note).
+
+Images: 10 of 27 imageless golds at 3+ chains (masks, oils, sprays,
+ampoules, serum, 800 ml pumps). Tubes and bottles skipped where one design
+comes in several sizes.
