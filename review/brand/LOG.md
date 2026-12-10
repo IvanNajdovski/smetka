@@ -370,3 +370,9 @@ Products: 202 → 161 golds (154 released, 47 with image). Ops:
   pink in one), Spar's "VELNES BALANS" in Flower Field 250, Montenegro's
   "300+300" in the 300 ml refill, KAM's "КРЕМ МАК/БАДЕМ 500" in a shaving
   category, olive oil vs olive milk vs "маслинка" baths, sets.
+
+Images (`ops/013b_palmolive_images.json`; the last one was applied on its
+own after the download finished): 27 of 38 imageless golds sold at 3+
+chains (47 → 74). Skipped: sets, Vitamin E 3+1 (only tiny photos), Honey &
+Milk 500 ml liquid soap (pump or refill?), Nourishing 300 ml (no photos),
+Coconut 500 ml bath, Revitalizing bath, Men 4-in-1 (which scent?).
