@@ -69,6 +69,13 @@ settled.
   degreaser "500МЛ+250МЛ" (`8995ba8f`) is kept apart as a bonus bottle,
   though it may be the regular 750 ml pack.
 
+- **Libresse**: Zegin's sizeless listings (Invisible Normal, Invisible
+  Super, Super, Goodnight Ultra, Natural Normal Duo; the PDF cuts the
+  count off) sit alone beside counted products. Vero's "НАТУРАЛ 20ПАР"
+  (`04228380`) vs "НАТУРАЛ ДУО 20/1" (`70a59104`) may be one pack.
+  Night Large 8: `e56c99b1` vs `912f35c6`/`b199b0d5` (dm and Viola list
+  two each). Ramstore's "НОЌНИ УЛТРА ЛАЈТ 16" was read as Ultra Large 16.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
