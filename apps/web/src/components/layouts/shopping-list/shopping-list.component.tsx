@@ -19,6 +19,7 @@ import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
+import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
@@ -101,14 +102,18 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const prices = useListProductsQuery(items.map((i) => i.id));
   // "Where to buy": the store tabs on top, the picked tab's trip beside or under the list
   const left = items.filter((i) => !i.checked);
+  // planned over the whole list, ticked lines too: ticking one in the shop
+  // mustn't re-plan and move the rest to other stores mid-trip
   const shop = useShopPlan(
-    left.map((i) => ({ id: i.id, qty: i.qty })),
-    left.length > 0 && isHydrated && !isSwitching,
+    items.map((i) => ({ id: i.id, qty: i.qty })),
+    items.length > 0 && isHydrated && !isSwitching,
   );
   // the picked tab's trip: its prices and what it can't buy
   const trip = shop.tripSummary;
   // signed-in only (logged-out visitors see the list as before)
-  const missingIds = new Set(isSaved ? (trip?.missingIds ?? []) : []);
+  // what's still to buy and the trip can't get (ticked lines are in the basket already)
+  const tickedIds = new Set(items.filter((i) => i.checked).map((i) => i.id));
+  const missingIds = new Set(isSaved ? (trip?.missingIds ?? []).filter((id) => !tickedIds.has(id)) : []);
   const lowestOf = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
     [prices.data],
@@ -125,6 +130,34 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
 
   // departments by name in the page's language, "Other" (none known) last;
   // in each, to buy first (in the order added), ticked ones after
+  // a split trip: one section per stop (its logo, store and subtotal), what
+  // no stop has last; in each, to buy first, by department, ticked after
+  const isSplit = Boolean(trip && trip.chains.length > 1);
+  const storeGroups = useMemo(() => {
+    if (!trip || trip.chains.length < 2) return [];
+    const stopOf = new Map(trip.chains.flatMap((c) => c.productIds.map((id) => [id, c.storeId] as const)));
+    const deptName = (item: (typeof items)[number]) =>
+      item.department
+        ? localName({ mk: item.department.name, en: item.department.nameEn, sq: item.department.nameSq })
+        : t('otherGroup');
+    const order = (list: typeof items) =>
+      [...list].sort(
+        (a, b) => Number(a.checked) - Number(b.checked) || deptName(a).localeCompare(deptName(b), locale) || a.addedAt - b.addedAt,
+      );
+    const sections = trip.chains.map((c) => ({
+      key: c.storeId,
+      name: c.name,
+      storeName: c.storeName,
+      chain: c,
+      subtotal: c.subtotal,
+      items: order(items.filter((i) => stopOf.get(i.id) === c.storeId)),
+    }));
+    const elsewhere = order(items.filter((i) => !stopOf.has(i.id)));
+    return [
+      ...sections.filter((s) => s.items.length > 0),
+      ...(elsewhere.length ? [{ key: 'elsewhere', name: t('notAtStops'), storeName: undefined, chain: undefined, subtotal: undefined, items: elsewhere }] : []),
+    ];
+  }, [trip, items, localName, locale, t]);
   const groups = useMemo(() => {
     const byKey = new Map<string, { key: string; name: string; items: typeof items }>();
     for (const item of items) {
@@ -148,7 +181,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const priceOf = (id: string) => (trip && id in trip.prices ? trip.prices[id] : lowestOf.get(id));
   const isAtStore = (id: string) => Boolean(trip && id in trip.prices);
   // the trip's total, or every line at its lowest price
-  const estimate = trip ? trip.total : left.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
+  const estimate = trip ? trip.total : items.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
 
   if (isResolvingAuth || !isAuthenticated) {
     return (
@@ -278,13 +311,13 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             <div className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 {trip && trip.chains.length > 0 ? (
-                  <span className="flex shrink-0 -space-x-3">
-                    {trip.chains.slice(0, 3).map((c) => (
-                      <span key={c.name} className="rounded-full ring-2 ring-surface">
-                        <ChainMark logoUrl={c.logoUrl} logoOnDark={c.logoOnDark} name={c.name} size="lg" />
-                      </span>
+                  // a split trip's stops take turns, as on its Where to buy tab
+                  <FlipLogos
+                    sizeClass="size-11"
+                    logos={trip.chains.map((c) => (
+                      <ChainMark key={c.storeId} logoUrl={c.logoUrl} logoOnDark={c.logoOnDark} name={c.name} size="lg" />
                     ))}
-                  </span>
+                  />
                 ) : (
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
                     <ShoppingCartIcon aria-hidden className="size-6" />
@@ -345,8 +378,62 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               </button>
             )}
 
+            {/* a split trip: by store, each an accordion (open at first) */}
+            {isSplit
+              ? storeGroups.map((group) => {
+                  const groupLeft = group.items.filter((i) => !i.checked).length;
+                  return (
+                    <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
+                      <DisclosureButton className="group flex w-full items-center gap-3 rounded-card px-3 py-3 text-left sm:px-4 hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
+                        {group.chain ? (
+                          <ChainMark logoUrl={group.chain.logoUrl} logoOnDark={group.chain.logoOnDark} name={group.name} size="sm" />
+                        ) : (
+                          <NoSymbolIcon aria-hidden className="size-5 shrink-0 text-amber" />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-foreground">
+                            {group.chain ? t('buyAt', { store: group.name }) : group.name}
+                          </span>
+                          {group.storeName && group.storeName !== group.name ? (
+                            <span className="block truncate text-xs text-slate">{group.storeName}</span>
+                          ) : null}
+                        </span>
+                        {group.subtotal !== undefined ? (
+                          <span className="text-sm font-semibold whitespace-nowrap text-foreground tabular-nums">
+                            {formatDenars(group.subtotal, locale)}
+                          </span>
+                        ) : null}
+                        {groupLeft === 0 ? (
+                          <CheckIcon aria-label={t('groupDone')} className="size-4 text-teal" />
+                        ) : (
+                          <span className="text-xs text-slate tabular-nums">
+                            {groupLeft === group.items.length
+                              ? group.items.length
+                              : t('groupLeft', { left: String(groupLeft), total: String(group.items.length) })}
+                          </span>
+                        )}
+                        <ChevronDownIcon aria-hidden className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180" />
+                      </DisclosureButton>
+                      <DisclosurePanel as="ul" className="divide-y divide-line border-t border-line">
+                        {group.items.map((item) => (
+                          <li key={item.id}>
+                            <ShoppingListLine
+                              item={item}
+                              price={priceOf(item.id)}
+                              isStorePrice={isAtStore(item.id)}
+                              isPriceLoading={prices.isLoading}
+                              showUnavailable={isSaved}
+                            />
+                          </li>
+                        ))}
+                      </DisclosurePanel>
+                    </Disclosure>
+                  );
+                })
+              : null}
+
             {/* by department, each an accordion (open at first) */}
-            {groups.map((group) => {
+            {(isSplit ? [] : groups).map((group) => {
               const groupLeft = group.items.filter((i) => !i.checked).length;
               const groupMissing = group.items.filter((i) => !i.checked && missingIds.has(i.id)).length;
               return (

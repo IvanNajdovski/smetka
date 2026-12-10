@@ -1058,6 +1058,8 @@
     "unavailableHint": "No chain lists this product today, so it has no price and may not be in stores.",
     "missingAt": "Not at {store}",
     "missingInTrip": "Not in these stores",
+    "buyAt": "Buy at {store}",
+    "notAtStops": "Not at these stores",
     "groupMissingAt": "{count} not at {store}",
     "groupMissing": "{count} not in these stores",
     "loadFailed": "Your lists couldn’t be loaded.",
