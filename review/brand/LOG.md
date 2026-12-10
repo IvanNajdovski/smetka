@@ -509,3 +509,31 @@ bikini & underarm 16, Minima face 16, face 20 and 32; men's intimate kit
 Images (`ops/018b_veet_images.json`): 1 of 2 imageless golds sold at 3+
 chains (18 → 19): Sensitive 400 ml pump. Skipped strips "со билки" (no
 matching pack).
+
+## 019 Hansaplast (Beiersdorf)
+
+Page: site, logo, EN/MK/SQ text OK. "Ханзапласт" is also the plain
+Macedonian word for a sticking plaster, so chains filed other makers'
+plasters under it. User decisions (2026-12-10): new brands for the
+plaster lines, unbranded for a bare "ХАНЗАПЛАСТ" with a count.
+
+Result: 36 → 12 golds, all real Hansaplast (Viola, Zegin). Ops:
+- `fix/019_hansaplast_lines.json`: Doctor's rows (5) to Докторс; dm's and
+  Spar's "ХЕПИ ФЛАСТ"/"HEPI" plasters (11) to the new brand Хепи Фласт /
+  Hepi Flast (5c48ca95, no site or maker known; not the Хепи wet wipes);
+  Пеликан/Сантавик (5) to a new brand, then `fix/019b_pelikan_to_doctors.json`
+  merged it into Докторс, because Zegin sells "DOCTOR S PELIKAN hanzaplast
+  x10". Aliases "ХЕПИ ФЛАСТ"/"Хепи Фласт" removed from Hansaplast.
+- `ops/019_hansaplast.json`: Vero's "20пар" split out of Hansaplast
+  Universal 20; then `brand_rules.py` (Hansaplast -> Doctor's / Hepi Flast,
+  and a None rule for a bare "ХАНЗАПЛАСТ"/"БАНТ"/"ТП110"/"АП-110" with a
+  count) moved 13 rows to no brand, 8 golds followed (unbranded now).
+- `fix/019c_doctors.json`, `fix/019d_hepi_flast.json`: merges (Pelikan 10
+  with Zegin's and Montenegro's Santavik, Flesh Color 25, Economic 6x25;
+  Hepi 7413 10-pack, kids 7407, strips 7406) and brand-first renames.
+  Silver names: the leading "ХАНЗАПЛАСТ" swapped for the new brand by SQL
+  (rebuild_silver_names made them worse).
+- Brand notes' old "REVIEW: not Hansaplast, left: dm ХЕПИ..." cleared.
+
+Images: none; no Hansaplast gold is sold at 3+ chains (the one with an
+image was the plain "10ком" product, now unbranded).

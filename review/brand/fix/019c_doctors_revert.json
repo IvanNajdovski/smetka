@@ -1,0 +1,95 @@
+{
+ "brand": {
+  "id": "d75660e9-cc40-4f5c-a12b-e43c98c442a5",
+  "canonical_name": "Докторс",
+  "canonical_name_en": "Doctor's",
+  "website_url": "https://www.doctors.com.mk/",
+  "logo_url": "https://img.smetka.mk/brands/d75660e9-cc40-4f5c-a12b-e43c98c442a5-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d75660e9-cc40-4f5c-a12b-e43c98c442a5-image.webp",
+  "logo_source_url": null,
+  "description": "Doctor's is a Macedonian brand of cosmetics, hygiene products and supplements.",
+  "notes": "REVIEW: mixed: cosmetics, condoms, supplements, diet chocolate, mosquito bracelets, madžun. All sold as Doctor's; left.",
+  "manufacturer_id": "7d2b0088-0633-47a3-9022-782c4fb22288"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Докторс е македонски бренд на козметика, хигиенски производи и додатоци во исхраната."
+  ],
+  [
+   "sq",
+   null,
+   "Doctor's është një markë maqedonase kozmetike, produktesh higjienike dhe suplementesh."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "b7c61b0d-6a1d-4d93-90fa-40d6e3c90e08",
+   "canonical_name": "ХАНЗАПЛАСТ Пеликан 10ком",
+   "canonical_name_en": "HANSAPLAST Pelikan 10 pcs"
+  },
+  {
+   "id": "58003e42-030f-4bfb-abdb-812d84eb7dbc",
+   "canonical_name": "ХАНЗАПЛАСТ Пеликан",
+   "canonical_name_en": "HANSAPLAST Pelikan 1/1"
+  },
+  {
+   "id": "704e0438-a406-4bd2-9c0f-017d271bd428",
+   "canonical_name": "ХАНЗАПЛАСТ Flesh Color Doctor's 25",
+   "canonical_name_en": "HANSAPLAST Flesh Color Doctor's 25"
+  },
+  {
+   "id": "ef2a6a48-648a-425f-99f9-2df0e62bf51e",
+   "canonical_name": "ХАНЗАПЛАСТ Doctor's 6смx25см Економичен",
+   "canonical_name_en": "HANSAPLAST Doctor's 6cmx25cm Economy"
+  },
+  {
+   "id": "aa96b058-c60c-45f4-8497-8545043c7687",
+   "canonical_name": "ХАНЗАПЛАСТ Докторс Кидс Х25",
+   "canonical_name_en": "HANSAPLAST Hansoplast Doctor's Kids x25"
+  },
+  {
+   "id": "951c4f96-2fe7-4082-bd37-11db1da95817",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Економик 50ком",
+   "canonical_name_en": "HANSAPLAST Happy Economic 50pcs"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "b7c61b0d-6a1d-4d93-90fa-40d6e3c90e08",
+   "gone": "b7856ff5-a2f6-4c73-8365-bb79f331d90f",
+   "name": "ДОКТОРС Pelikan Hanzaplast X10",
+   "members": [
+    "fbab137a-0a5d-4617-b3ed-20266893f8d0"
+   ]
+  },
+  {
+   "keep": "b7c61b0d-6a1d-4d93-90fa-40d6e3c90e08",
+   "gone": "42884598-e3e3-460a-b978-2ae065d7385a",
+   "name": "ХАНЗАПЛАСТ Сантавик 10ком",
+   "members": [
+    "4c581e9c-1e7d-4baa-a24c-6832771d876f"
+   ]
+  },
+  {
+   "keep": "704e0438-a406-4bd2-9c0f-017d271bd428",
+   "gone": "699e23fd-2372-4198-8708-580a60864031",
+   "name": "ДОКТОРС Flesh Colo Hanzaplast",
+   "members": [
+    "afbd6bdf-4e65-468a-91b1-6217ce85da47"
+   ]
+  },
+  {
+   "keep": "ef2a6a48-648a-425f-99f9-2df0e62bf51e",
+   "gone": "837545e6-3b17-4eb2-9770-4d5cbe03e7a5",
+   "name": "ДОКТОРС Economic Hanzaplast 6x25",
+   "members": [
+    "6ca65f20-8e8e-42c1-a7f7-5475e6b14fa1"
+   ]
+  }
+ ],
+ "images": []
+}

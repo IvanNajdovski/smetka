@@ -1,0 +1,10 @@
+{"brand": "Doctor's",
+ "merge": [["b7c61b0d", ["b7856ff5", "42884598"]],
+           ["704e0438", ["699e23fd"]],
+           ["ef2a6a48", ["837545e6"]]],
+ "rename": [["b7c61b0d", "ДОКТОРС Пеликан Фластери 10ком", "Doctor's Pelikan Plasters 10pcs"],
+            ["58003e42", "ДОКТОРС Пеликан Фластер 1ком", "Doctor's Pelikan Plaster 1pc"],
+            ["704e0438", "ДОКТОРС Фластери Флеш Колор 25ком", "Doctor's Flesh Color Plasters 25pcs"],
+            ["ef2a6a48", "ДОКТОРС Фластер Економичен 6x25см", "Doctor's Economic Plaster 6x25cm"],
+            ["aa96b058", "ДОКТОРС Кидс Фластери 25ком", "Doctor's Kids Plasters 25pcs"],
+            ["951c4f96", "ДОКТОРС Фластери Економик 50ком", "Doctor's Economic Plasters 50pcs"]]}

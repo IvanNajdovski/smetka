@@ -1,0 +1,81 @@
+{
+ "brand": {
+  "id": "5c48ca95-515f-4cfb-ac24-7270f73294b5",
+  "canonical_name": "Хепи Фласт",
+  "canonical_name_en": "Hepi Flast",
+  "website_url": null,
+  "logo_url": null,
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": null,
+  "notes": "Plaster line sold as \"ХЕПИ ФЛАСТ\"/\"HEPI\" at dm and Spar (codes 7406/7407/7413); maker unknown. Not the Хепи wet-wipes brand. Created in the Hansaplast review 2026-12-10.",
+  "manufacturer_id": null
+ },
+ "translations": [],
+ "gold": [
+  {
+   "id": "906daf4c-ccbf-47a5-8ad7-f7d0d96d16c2",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи 10 Парчиња 7413",
+   "canonical_name_en": "HANSAPLAST Happy 10 Pieces 7413"
+  },
+  {
+   "id": "142a7838-9378-40f8-9a68-a1e20c7c3ef1",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Фласт Стрипс За Деца А20",
+   "canonical_name_en": "HANSAPLAST Happy Plast Strips For Kids A20"
+  },
+  {
+   "id": "d4c5e12a-247b-4dcb-a059-96461b33d962",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Стрипс",
+   "canonical_name_en": "HANSAPLAST Happy Strips"
+  },
+  {
+   "id": "18e1d637-f46c-4a57-a8e4-762d3cacac50",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Стрипс Колор",
+   "canonical_name_en": "HANSAPLAST Happy Strips Color"
+  },
+  {
+   "id": "eb531263-0b23-4ad3-98e5-bd498882e859",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Фласт Стрипс Прозирен А20",
+   "canonical_name_en": "HANSAPLAST Happy Strips Transparent 20 pcs"
+  },
+  {
+   "id": "99a31d3c-e1e2-4d53-8921-de8d317c942a",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Економик",
+   "canonical_name_en": "HANSAPLAST Happy Economic"
+  },
+  {
+   "id": "07de2220-852f-4dfd-846a-8cd06f861fca",
+   "canonical_name": "ХАНЗАПЛАСТ Хепи Стрипс",
+   "canonical_name_en": "HANSAPLAST Happy Strips"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "906daf4c-ccbf-47a5-8ad7-f7d0d96d16c2",
+   "gone": "01624bb6-c04a-4a04-92f7-815d76ecc176",
+   "name": "ХАНЗАПЛАСТ Хепи Хепи А10 Нпак 7413",
+   "members": [
+    "7ee123d8-df27-4520-bc3a-c239c83230ef"
+   ]
+  },
+  {
+   "keep": "142a7838-9378-40f8-9a68-a1e20c7c3ef1",
+   "gone": "787980f7-396d-4548-ae04-bae0eff05009",
+   "name": "ХАНЗАПЛАСТ Hepi Kids A20 7407",
+   "members": [
+    "0ff4ca53-dc9d-4a6b-8a45-19197bdcb811"
+   ]
+  },
+  {
+   "keep": "d4c5e12a-247b-4dcb-a059-96461b33d962",
+   "gone": "d31ffcce-b3d0-4a40-b0b3-630ff2b22f9e",
+   "name": "ХАНЗАПЛАСТ Хепи Стрипс",
+   "members": [
+    "f98331e0-52b0-4346-84f7-613d3ca2b487"
+   ]
+  }
+ ],
+ "images": []
+}
