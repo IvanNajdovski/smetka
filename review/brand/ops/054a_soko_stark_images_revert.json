@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "a2c73658-c3a3-470d-9dd7-b8e59cde8491",
+  "canonical_name": "Соко Штарк",
+  "canonical_name_en": "Soko Štark",
+  "website_url": "https://www.stark.rs/",
+  "logo_url": "https://img.smetka.mk/brands/a2c73658-c3a3-470d-9dd7-b8e59cde8491-logo-aed01d4d58.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/a2c73658-c3a3-470d-9dd7-b8e59cde8491-image-515ab65e85.webp",
+  "logo_source_url": null,
+  "description": "Soko Štark is a Serbian confectionery maker from Belgrade, part of Atlantic Grupa. It makes Smoki peanut snacks, Choco biscuits and other sweets.",
+  "notes": null,
+  "manufacturer_id": "8db0392d-3007-470a-9416-6d58debb7df5"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Соко Штарк е српски производител на слатки од Белград, дел од Атлантик Група. Произведува Смоки, чоко бисквити и други слатки."
+  ],
+  [
+   "sq",
+   null,
+   "Soko Štark është një prodhues serb ëmbëlsirash nga Beogradi, pjesë e Atlantic Grupa. Prodhon Smoki, biskota me çokollatë dhe ëmbëlsira të tjera."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "090854e4-da65-411f-8410-0a13a743adf6",
+   "url": "https://starkshop.rs/media/catalog/product/cache/d81b5e72d7a0c5ea0d5d160ef35ad50a/s/t/stark_skroz_lenja_visnja_135g_3d_mockup_1500x1500px.jpg"
+  },
+  {
+   "gold": "237c9ec7-38d1-41e0-b0ef-e8a248e2cac2",
+   "url": "https://cdn.powered-by-nitrosell.com/product_images/23/5695/large-stark-bananica-chocolate-banana-dessert-with-raspberry-filling-28g.jpg"
+  },
+  {
+   "gold": "2acd7eee-cd5f-4524-82fc-256dc17358eb",
+   "url": "https://i.ytimg.com/vi/xq5BTMgLlBw/maxresdefault.jpg"
+  },
+  {
+   "gold": "d61bf9d6-1f67-4c28-8317-934f09f307fd",
+   "url": "https://starkshop.rs/media/catalog/product/cache/d81b5e72d7a0c5ea0d5d160ef35ad50a/s/t/stark_napolitanke_bananica_2024_180g_3d_960x960px.jpg"
+  }
+ ]
+}

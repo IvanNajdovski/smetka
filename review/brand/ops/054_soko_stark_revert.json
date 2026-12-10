@@ -1,0 +1,185 @@
+{
+ "brand": {
+  "id": "a2c73658-c3a3-470d-9dd7-b8e59cde8491",
+  "canonical_name": "Соко Штарк",
+  "canonical_name_en": "Soko Štark",
+  "website_url": "https://www.stark.rs/",
+  "logo_url": "https://img.smetka.mk/brands/a2c73658-c3a3-470d-9dd7-b8e59cde8491-logo-aed01d4d58.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/a2c73658-c3a3-470d-9dd7-b8e59cde8491-image-515ab65e85.webp",
+  "logo_source_url": null,
+  "description": "Soko Štark is a Serbian confectionery maker from Belgrade, part of Atlantic Grupa. It makes Smoki peanut snacks, Choco biscuits and other sweets.",
+  "notes": null,
+  "manufacturer_id": "8db0392d-3007-470a-9416-6d58debb7df5"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Соко Штарк е српски производител на слатки од Белград, дел од Атлантик Група. Произведува Смоки, чоко бисквити и други слатки."
+  ],
+  [
+   "sq",
+   null,
+   "Soko Štark është një prodhues serb ëmbëlsirash nga Beogradi, pjesë e Atlantic Grupa. Prodhon Smoki, biskota me çokollatë dhe ëmbëlsira të tjera."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "fce4c7a7-17dc-4346-953e-56ce0a5b552f",
+   "from": "1187c1de-1948-4880-951f-6fd4369bd6a2",
+   "to": "a4134201-3aa0-4910-9a35-cf410ed7a821"
+  },
+  {
+   "silver": "e1edec4c-3d82-41ad-9bac-74073cef3f80",
+   "from": "1187c1de-1948-4880-951f-6fd4369bd6a2",
+   "to": "a4134201-3aa0-4910-9a35-cf410ed7a821"
+  },
+  {
+   "silver": "29e01311-1188-4004-b82b-adbe958e69dd",
+   "from": "1187c1de-1948-4880-951f-6fd4369bd6a2",
+   "to": "28f3f3e5-7f2a-4657-84e9-e857f83ce8b8"
+  },
+  {
+   "silver": "606d0431-69cf-47b1-9b38-42f9b355fdac",
+   "from": "1187c1de-1948-4880-951f-6fd4369bd6a2",
+   "to": "28f3f3e5-7f2a-4657-84e9-e857f83ce8b8"
+  },
+  {
+   "silver": "54738ef4-c741-432b-866d-84982623ce80",
+   "from": "7623fb0b-2306-4250-bc2a-2a8615d6897d",
+   "to": "d61bf9d6-1f67-4c28-8317-934f09f307fd"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "a4134201-3aa0-4910-9a35-cf410ed7a821",
+   "gone": "7623fb0b-2306-4250-bc2a-2a8615d6897d",
+   "name": "СОКО ШТАРК Бананица Чоколадни Наполитанки 180г",
+   "members": [
+    "2a9da4e1-960d-4f6f-ab0f-b891df94423c",
+    "fcdbbfee-e5c6-46bb-94ff-0e28b71b1da0"
+   ]
+  },
+  {
+   "keep": "ed342274-1e2e-4b9f-8365-8d3a229536bc",
+   "gone": "cffd99f9-eee6-4bc9-a4d3-bd2f333ce1be",
+   "name": "СОКО ШТАРК Наполитанки 360г",
+   "members": [
+    "ee161ffc-80e7-4ba2-92eb-8600e8caf053"
+   ]
+  },
+  {
+   "keep": "a67ff183-df4c-4109-840b-fdb9cb01a7b1",
+   "gone": "1b76d0f9-7e25-43e2-acf9-a53c59cbb8c0",
+   "name": "СОКО ШТАРК Неда Чајно Пециво 230г",
+   "members": [
+    "08274180-233e-4c60-a812-749ab95ae9cb"
+   ]
+  },
+  {
+   "keep": "275ddc3e-f5f6-4a3c-83b7-b18054b0b161",
+   "gone": "b5d1dd8b-bb40-4f09-8e5f-a6647b23cf40",
+   "name": "СОКО ШТАРК Нела Наполитанка 132гр",
+   "members": [
+    "61fbe62f-ca82-4738-bbd2-a3fa6946e955"
+   ]
+  },
+  {
+   "keep": "02151d5d-cef4-4854-96ba-adfa40c9a888",
+   "gone": "1c7e9b1a-31db-4c42-8ef6-467e4c9d1cfe",
+   "name": "СОКО ШТАРК Бананички 40 Парчиња",
+   "members": [
+    "e83be5ae-dc59-469f-91f9-d13a73c5630a"
+   ]
+  },
+  {
+   "keep": "0996b301-9764-4bc4-9376-b66acf5906c5",
+   "gone": "498e848c-3e75-477f-a275-bfdedab825da",
+   "name": "СОКО ШТАРК Чоколадна Бананка Чоко-Малина 30г",
+   "members": [
+    "e67bdec4-085c-4d35-84d7-f744db070828"
+   ]
+  },
+  {
+   "keep": "6cbce8ea-1779-443d-b845-09e5b4f8f553",
+   "gone": "bf788400-c39e-44f8-8990-3bf70dbd9338",
+   "name": "СОКО ШТАРК Кремасти Банани Портокал 28г",
+   "members": [
+    "7b5d71bf-af3c-456a-b0e3-3b6ed0e412f2"
+   ]
+  },
+  {
+   "keep": "243e1f40-1f27-4254-93ee-72c94769ede0",
+   "gone": "b2124ea1-9067-4bf4-add9-4cb8a5f6d291",
+   "name": "СОКО ШТАРК Новогодишно Пакетче 2026 Бр.1 658г",
+   "members": [
+    "2e11851e-1b08-4bde-b916-4bcb32cbe43a",
+    "47f11850-988a-4e04-98f9-c64538339646"
+   ]
+  },
+  {
+   "keep": "76758432-1ad4-4539-9790-c5cba5d23ee2",
+   "gone": "e0508947-6918-4c39-acb8-3e99d613cf15",
+   "name": "СОКО ШТАРК Новогодишно Пакетче БР.2 856гр, 2026",
+   "members": [
+    "baf73a41-43bb-40bf-90a4-394d93f700eb",
+    "84ed80f6-a9ab-4831-a26a-6cac01324329",
+    "afe08a0f-b804-4e30-b36a-333e86dc0a54",
+    "45d6e628-363d-42ce-b25e-b885fce84d17"
+   ]
+  },
+  {
+   "keep": "76758432-1ad4-4539-9790-c5cba5d23ee2",
+   "gone": "7b5a3d30-4f53-4e3f-8c21-c2789cf3caa7",
+   "name": "СОКО ШТАРК Новогодишно пак. БР.2 856гр Зелено",
+   "members": [
+    "14336912-0b42-4ca9-a7a5-845c8540a647",
+    "6113f950-a999-491f-8ebc-bbd9587b93b6"
+   ]
+  },
+  {
+   "keep": "3bcbca60-a95a-4e25-bc3b-96aa0b046a12",
+   "gone": "1f0975a9-4a40-40b5-b099-a70f9112a4a3",
+   "name": "СОКО ШТАРК Новогодишно Пакетче бр. 2",
+   "members": [
+    "8760bd07-2623-4208-8482-ab8247ad015a"
+   ]
+  },
+  {
+   "keep": "55ce97d6-d3b9-4a4d-9f9f-604a69feb04e",
+   "gone": "47529cc4-743a-4e52-a0aa-ec3a173501ec",
+   "name": "СОКО ШТАРК Новогодишно Пакетче БР.3 1046гр, 2026",
+   "members": [
+    "d644fb12-9eab-40ae-bf14-c4bc4c00671f",
+    "9ec6280c-f78d-4ff5-98cd-80b643ea7810"
+   ]
+  },
+  {
+   "keep": "63dec80d-5664-4da6-a0fa-02ade9e61916",
+   "gone": "cdcb6ea5-c933-40ea-8164-8b06f426095e",
+   "name": "СОКО ШТАРК Чоко Смоки 40 гр",
+   "members": [
+    "85645129-1331-45ba-81bd-0a4f47b4e42f"
+   ]
+  },
+  {
+   "keep": "1baef95e-f0a0-4269-8f07-3548688d4427",
+   "gone": "a60018a1-d3d1-4ab5-a87b-feb6acb3164e",
+   "name": "СОКО ШТАРК Смокице Јами Сирење 85г",
+   "members": [
+    "e21fdaf6-536e-4bbc-b78c-d3f8eb958fbe"
+   ]
+  },
+  {
+   "keep": "5d95da35-600d-4f27-93ed-61db930922a2",
+   "gone": "13310685-0eff-4d5f-9e04-36cb861f7e00",
+   "name": "СОКО ШТАРК Смокице Пилешко 85г",
+   "members": [
+    "785207c0-42e0-4a9d-9703-83651e25e0ad"
+   ]
+  }
+ ],
+ "images": []
+}

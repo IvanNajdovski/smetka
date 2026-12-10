@@ -1312,3 +1312,28 @@ hair range, "Купка …"/"Лосион За Тело …" for the adult Vita
 
 Images: 15 of 16 imageless golds at 3+ chains (bubble bath 750 had no
 exact pack).
+
+## 054 Soko Štark (Atlantic Grupa), 12 chains
+
+Page: stark.rs, logo and text OK.
+
+Products: 77 → 62 (`ops/054_soko_stark.json`). Merged single-chain
+twins: Neda 230 g, Nela 132 g, the 1 kg / 40-piece Bananica box,
+Bananica orange and raspberry (30 g), the New Year packs (No.1 658 g,
+No.2 856 g incl. Dim/Zur "ЗЕЛЕНО", 2025's No.2 861/862 g, No.3 1046 g),
+Amaro's "Чоко Смоки 40", Smokice cheese and teriyaki chicken, and Zur's
+plain 360 g wafers into the cocoa 360 g.
+Untangled the 180 g wafers: "Наполитанки со кикирики" also held
+Montenegro's and Vero's chocolate wafers (moved to cocoa) and Dim's and
+Zur's bare "НАПОЛИТАНКИ ШТАРК 180ГР" (moved beside their own bare
+"…180" twin); the cocoa 180 g took Spar's and Zito's "ЧОКОЛАДНА 180"
+from a gold that also held Vero's Bananica wafers (moved to Bananica).
+Left: Dim/Zur's bare 180 g wafers (flavour unknown), Spar's 697 g No.1
+pack, Spar's "25GR 1KG TRANSP." (box or piece unclear), Tinex's Smoki
+Party 225 g, Prima/Menaž listings under their own brands.
+Names: "СОКО ШТАРК Бананица …", "СОКО ШТАРК Смоки …", "Наполитанки
+Какао/Кикирики/Бананица …", New Year packs as "Бр.N <weight>".
+
+Images: 4 of 6 imageless golds at 3+ chains (Lenja Pita sour cherry,
+Bananica choco raspberry, Choco Keksići orange, Bananica wafers); none
+exact for Nela 132 g or Lenja Pita apple.
