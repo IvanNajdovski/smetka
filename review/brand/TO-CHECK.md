@@ -64,6 +64,11 @@ settled.
   19мл" (`112aae44`), Zur's violet (`3c1c4236`), Spar's vanilla refill
   "NA VTOR 50%" (`e04e78bb`, a promo listing of `15cab862`?).
 
+- **Franck** Dim's and Zur's sizeless instant 2in1 (`080416ae`) and 3in1
+  (`e9194589`); Ramstore's 3in1 16.5 g (`d5fcce1c`) vs 18 g; Spar's Irish
+  cream box "8x18" (`723b010c`) vs 8x20 g (`3e287c84`); Kipper's and
+  Tinex's plain "ЗЕЛЕН 35" inside green tea with mint (`6eee31bf`).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
