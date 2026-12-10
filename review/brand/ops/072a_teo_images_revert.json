@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "6d9be315-00fc-49a4-b69b-9752dd512b2e",
+  "canonical_name": "Тео",
+  "canonical_name_en": "Teo",
+  "website_url": "https://teobeauty.eu/",
+  "logo_url": "https://img.smetka.mk/brands/6d9be315-00fc-49a4-b69b-9752dd512b2e-logo-112d02efbb.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/6d9be315-00fc-49a4-b69b-9752dd512b2e-image-112d02efbb.svg",
+  "logo_source_url": null,
+  "description": "Teo is Ficosota's Bulgarian brand of bar and liquid soaps, shower gels and hair care, including a milk line.",
+  "notes": "REVIEW: not Teo soap (Bulgaria), left: \"ТЕО\" pet food and cat litter, \"ТЕО СТРЕЧ ФОЛИЈА\", \"ЧЕПКАЛКИ … ТЕО\". Brand unclear.",
+  "manufacturer_id": "a37a48f0-82e0-478a-a10f-e78031283868"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Тео е бугарски бренд на Фикосота за цврсти и течни сапуни, гелови за туширање и нега на коса, вклучително и линија со млеко."
+  ],
+  [
+   "sq",
+   null,
+   "Teo është markë bullgare e Ficosota për sapunë të fortë dhe të lëngshëm, xhel dushi dhe kujdes flokësh, përfshirë një linjë me qumësht."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "14167f3e-31c2-476a-ad97-e03b2d96bbbf",
+   "url": "https://s13emagst.akamaized.net/products/28510/28509853/images/res_99d7902388f92d9486cebbcfb1148366.jpg"
+  },
+  {
+   "gold": "15474eaa-039b-4dfc-97e6-ad0e71a35fa3",
+   "url": "https://brick-romania.ro/images/products/img_202303151123/30303/normal/teo-sapun-rich-milk-delicate-care-90g-22361-teo-65545.jpg"
+  },
+  {
+   "gold": "56da1bea-74b9-4099-bf9e-a7c78be966a2",
+   "url": "https://agat.am/images/virtuemart/product/3800024045219.webp"
+  },
+  {
+   "gold": "61cb9f5c-6a4b-4add-8526-6abf061df6aa",
+   "url": "https://varus.ua/img/carousel/1140/1140/2651863/0?t=1742986750"
+  },
+  {
+   "gold": "83790deb-2cfc-4320-93f8-e7eb24ae4b22",
+   "url": "https://ttmarket.bg/cdn/img/products/10240/teo-nature-2-in-1-shampoo-and-conditioner-corals-sampoan-i-balsam-za-kosa-2-v-1-s-korali-za-normalna-kosa-350-ml-image_60d9f2d4ac91b.png?width=800&height=800&v=1777589530"
+  },
+  {
+   "gold": "b5ad1a9a-98bf-40af-8178-5b10b159b20d",
+   "url": "https://s13emagst.akamaized.net/products/100623/100622418/images/res_fabed4357b41f53d08423ac63c3fe6b6.jpg"
+  },
+  {
+   "gold": "d91204e5-8c5a-4db4-bd90-85d52f14eac5",
+   "url": "https://aptekifenix.bg/image/cache/catalog/imagesnew/domashni-potrebi/teo/teo-nature-elixir-avocado-and-almond-milk-liquid-soap-300--1000x1000.jpg"
+  }
+ ]
+}

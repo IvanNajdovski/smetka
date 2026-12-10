@@ -1,0 +1,123 @@
+{
+ "brand": {
+  "id": "6d9be315-00fc-49a4-b69b-9752dd512b2e",
+  "canonical_name": "Тео",
+  "canonical_name_en": "Teo",
+  "website_url": "https://teobeauty.eu/",
+  "logo_url": "https://img.smetka.mk/brands/6d9be315-00fc-49a4-b69b-9752dd512b2e-logo-112d02efbb.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/6d9be315-00fc-49a4-b69b-9752dd512b2e-image-112d02efbb.svg",
+  "logo_source_url": null,
+  "description": "Teo is Ficosota's Bulgarian brand of bar and liquid soaps, shower gels and hair care, including a milk line.",
+  "notes": "REVIEW: not Teo soap (Bulgaria), left: \"ТЕО\" pet food and cat litter, \"ТЕО СТРЕЧ ФОЛИЈА\", \"ЧЕПКАЛКИ … ТЕО\". Brand unclear.",
+  "manufacturer_id": "a37a48f0-82e0-478a-a10f-e78031283868"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Тео е бугарски бренд на Фикосота за цврсти и течни сапуни, гелови за туширање и нега на коса, вклучително и линија со млеко."
+  ],
+  [
+   "sq",
+   null,
+   "Teo është markë bullgare e Ficosota për sapunë të fortë dhe të lëngshëm, xhel dushi dhe kujdes flokësh, përfshirë një linjë me qumësht."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "65287a54-d3d5-4d24-9cc1-d518887ae4b6",
+   "from": "e79c20d2-c77f-4f18-a9a7-49c27c659ea9",
+   "to": "ef8de9d4-b008-420a-8a6b-4b85242a1a9c"
+  },
+  {
+   "silver": "40a9522d-6130-4174-b6e8-1cd250cf6b4b",
+   "from": "15474eaa-039b-4dfc-97e6-ad0e71a35fa3",
+   "to": "3045e2d0-db26-4b46-9648-b941b716312c"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "b003d060-d3e7-4f45-82ff-d12240b6dce7",
+   "gone": "19f0b516-9e49-4642-a310-cd7cec3c5176",
+   "name": "ТЕО Чери Блосом Розев Сапун 70гр",
+   "members": [
+    "5edd2272-6f9d-41e7-bc98-92f932231bd5"
+   ]
+  },
+  {
+   "keep": "61cb9f5c-6a4b-4add-8526-6abf061df6aa",
+   "gone": "4367600e-1580-4415-9904-4f8df3ab6352",
+   "name": "ТЕО Течен Сапун Авокадо И Бадем 900мл",
+   "members": [
+    "1519d6cc-a2ee-4453-b81f-679c3261eed2"
+   ]
+  },
+  {
+   "keep": "61cb9f5c-6a4b-4add-8526-6abf061df6aa",
+   "gone": "2c00f970-3b75-4466-9087-cc255133625d",
+   "name": "ТЕО Течен Сапун Авокадо И Бадем 900мл",
+   "members": [
+    "0fc47d68-022e-41ce-a2b3-132cc2a5e264"
+   ]
+  },
+  {
+   "keep": "b5ad1a9a-98bf-40af-8178-5b10b159b20d",
+   "gone": "6e679880-2684-4e97-997c-69738b14d49b",
+   "name": "ТЕО Пинк Грејпфрут И Лимон Течен Сапун",
+   "members": [
+    "937d1c36-d4e8-48ca-9d7c-d3c66591f8e2"
+   ]
+  },
+  {
+   "keep": "b5ad1a9a-98bf-40af-8178-5b10b159b20d",
+   "gone": "94c24ea3-c441-4d18-8d95-f48f18d82e97",
+   "name": "ТЕО Течен Сапун Пинк Грејпфрут 900мл",
+   "members": [
+    "9bdaea86-b066-4e17-a6b6-3e913e1ef0e3"
+   ]
+  },
+  {
+   "keep": "ac2b729b-4799-4d70-8650-6c875d6dc9b1",
+   "gone": "27d96168-aade-4fac-bc4d-e3a55f6a3399",
+   "name": "ТЕО Милк Рич Течен Сапун Хани 400мл",
+   "members": [
+    "a3d51d31-229d-43d6-80af-c69f7546e1f1"
+   ]
+  },
+  {
+   "keep": "02961f57-45b5-4ff6-8afe-217d14f75cd5",
+   "gone": "5068d6b6-395c-4b02-8844-34c896a32464",
+   "name": "ТЕО Милк Рич Течен Сапун Деликајт Кер 400мл",
+   "members": [
+    "82ff9f31-41a6-4cd3-8780-aadd13239423"
+   ]
+  },
+  {
+   "keep": "4f8ae9d0-90a6-4e20-97ea-b9a3d519113c",
+   "gone": "447ba508-594c-4047-a740-a77bfb1ac6b9",
+   "name": "ТЕО Милк Рич Течен Сапун 400мл",
+   "members": [
+    "c5e922da-36af-4b74-baa1-ebc418fbe83a"
+   ]
+  },
+  {
+   "keep": "fed58735-fbc7-42cc-8895-4d154963e11c",
+   "gone": "3b7ddaf4-37e9-4c94-a037-6cddb19ee6e7",
+   "name": "ТЕО Течен Сапун Сензитив Гел 400 мл",
+   "members": [
+    "fbffa515-c504-4135-8df4-1e0e438f877d"
+   ]
+  },
+  {
+   "keep": "3dcdcfe3-d170-4f45-95c8-4d6d169164b9",
+   "gone": "60e78e3c-5fb2-4cb3-814f-ecf87ce606c1",
+   "name": "ТЕО Мен Фреш 3ВО1 Шампон 350мл",
+   "members": [
+    "9989df9d-9078-4b0a-888c-c309a1d2230b"
+   ]
+  }
+ ],
+ "images": []
+}

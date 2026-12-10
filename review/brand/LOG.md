@@ -1737,3 +1737,25 @@ Names: all 46 as "ЕЛМЕКС <line> <type> <size>" / "ELMEX <line> <type> <siz
 Images: 14 of 17 imageless golds at 3+ chains; skipped German/French-only
 packs (Caries Professional, the second caries mouthwash) and the Expert
 Precision caries brush (no clear match).
+
+## 072 Teo, 11 chains
+
+teobeauty.eu (Ficosota, Bulgaria). Products: 78 → 68 (`ops/072_teo.json`).
+Moved: Zito's "ПЈУР КАМЕЛИ 800мл" out of Spar's Ultra Hygiene 800 ml into
+Pure Camellia 800 ml; Montenegro's Milk Rich "СЕНЗУАЛ КЕАР 90 Г" out of
+Delicate Care into Sensual Care.
+Merged: Vero's "ЧЕРИ БЛОСОМ" bar into Bouquet Romantic (Zito: "ШЕРИ
+БЛОС/РОМАНТИК"), Elixir avocado & almond 900 ml (Ramstore, Spar, Tinex),
+Elixir grapefruit & lemongrass 900 ml (Spar's "pink grapefruit & lemon",
+Tinex's "пинк грејпфрут"), Ramstore's Milk Rich honey, delicate care
+(= Delicate Rose) and sensual care (= Sensual Dahlia) 400 ml, sensitive
+400 ml, men's 3in1 shampoo.
+Left: Kipper's "ДЕЛИКАТ/МЕД" and "СОФТ/СЕНСУАЛ" 400 ml (either scent),
+Vero's colour-named pumps (жолт, син, аквариум), Vero's Maxi Lotus beside
+Minerals & Lotus, Milk Rich Gentle Care vs Gentle Rose bars.
+Not Ficosota but left on the brand (unclear maker): children's vitamin
+cream 50/300 ml, acetone 80 ml, St. John's wort oil 50 ml.
+Names: all 68 as "ТЕО <type> <line> <variant> <size>" / "TEO …".
+
+Images: 7 of 8 imageless golds at 3+ chains (Elixir avocado 300 ml left:
+no shot that shows the size).
