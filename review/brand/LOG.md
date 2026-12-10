@@ -1453,7 +1453,7 @@ corn/rice ones. Also gnocchi, Pronto Mediterraneo sauce, EV olive oil
 pelati 400 g.
 Left: Tinex's "21/22" and plain "ЈУФКИ 500ГР", Spar's gluten-free
 27 500 g, sizeless numbers with no pair, 1 kg packs (Ramstore only),
-Zur seasonings (foil vs jar).
+the seasonings (Ramstore and Vero foil vs Spar jar).
 Names: all 88 as "ДИВЕЛА <shape> бр.N <size>" / "DIVELLA <shape> No.N".
 
 Images: 1 of 3 imageless golds at 3+ chains (Fettuccine No.90); the 2+1
