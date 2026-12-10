@@ -17,7 +17,7 @@ import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-ne
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
 import { ChainPricePanel } from '@/components/layouts/chain-price-panel/chain-price-panel.component';
-import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { FlyerLinkList } from '@/components/lists/flyer-link-list/flyer-link-list.component';
 import { BrandSpotlight } from '@/components/layouts/brand-spotlight/brand-spotlight.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
@@ -151,23 +151,20 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                     data-umami-event-chain={chain.slug}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-control px-3 py-2.5 text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
                     {t('website')}
-                    <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5" />
+                    <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5 text-ink-2" />
                   </a>
                 ) : null}
               </div>
 
               {data.flyers?.length ? (
-                <section id="flyers" aria-labelledby="flyers-heading" className="scroll-mt-24 min-w-0">
-                  <h2 id="flyers-heading" className="mb-2 text-xs font-medium tracking-wide text-slate uppercase">
+                <section id="flyers" aria-labelledby="flyers-heading" className="scroll-mt-24 border-t border-line pt-4">
+                  <h2 id="flyers-heading" className="mb-2.5 text-xs font-medium tracking-wide text-slate uppercase">
                     {t('flyersTitle', { chain: chain.name })}
                   </h2>
-                  {/* the list only scrolls itself on phones; here it keeps to the column */}
-                  <div className="-mx-2 overflow-x-auto">
-                    <FlyerList flyers={data.flyers} chainName={chain.name} />
-                  </div>
+                  <FlyerLinkList flyers={data.flyers} chainName={chain.name} />
                 </section>
               ) : null}
             </div>
