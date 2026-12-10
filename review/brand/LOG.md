@@ -417,3 +417,7 @@ Cool 200 ml).
 - Left: Kam's unbranded "НОЖИЊА ЗА БРИЧЕЊЕ" rows, Zegin's code-only
   Sensitive foams (4455, 7039), Mach3 + gel sets (metal box vs plain),
   Blue Plus Red 3+1 vs Blue3 Plus Red, Turbo razor with/without refills.
+
+Images (`ops/015b_gillette_images.json`): 10 of 13 imageless golds sold at
+3+ chains (13 → 23). Skipped Cooling foam 200, Mach3 Base +5 and Mach3
+Start +3 (no photo of that pack).
