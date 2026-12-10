@@ -1285,3 +1285,30 @@ liquid (chains say "сјај" for it), not a rinse aid.
 Images: 5 of 9 imageless golds at 3+ chains (Platinum Plus 45/59/74,
 Original 60, Max Power pomegranate); no exact pack for the twin packs,
 Extra+ 900 or the 650 citrus.
+
+## 053 Johnson's (Kenvue), 12 chains
+
+Page: johnsonsbaby.ru, logo and text OK.
+
+Brand: "Johnson's Baby" (johnsonsbaby.com; dm's "Џ&Џ"/"ЏОНСОН&ЏОНСОН",
+Viola, some Tinex) was the same range under a second brand, which left 14
+shared gold products with no brand. Merged into Johnson's with the user's
+OK (`fix/053_johnsons_baby_merge.json`, 76 listings); its names kept as
+aliases.
+
+Products: 77 + 64 = 141 → 56 (`ops/053_johnsons.json`). dm's OCR'd
+"ЏОНСОНАЏОНСОН/ЕЏОНСОН/ВЏ" spellings, Zegin's "JOHN." and Viola's Latin
+listings had a gold each; merged per product. Bedtime = lavender
+(the 300 ml gold already held both), "Златен" = plain baby shampoo,
+"СИНА"/"ПЛАВА" = the blue baby bath.
+Split: the Bedtime lotion (Tinex, Vero, Viola) out of the pink baby
+lotion; Spar's plain "ШАМПОН 500ML" out of the curl shampoo into the
+plain 500 ml; Vero's "СО СМИРУВАЧКО ДЕЈСТВО" out of pomegranate (Vero
+lists pomegranate too) to the soothing bath.
+Left: dm's unreadable "ОНСОнАџонСОн купка"; Spar's two "+ПОДАРОК"
+bath sets; Ramstore's soothing bath vs the jojoba one.
+Names: "ЏОНСОНС Беби …" for the baby range, "Кидс …" for the kids'
+hair range, "Купка …"/"Лосион За Тело …" for the adult Vita-Rich line.
+
+Images: 15 of 16 imageless golds at 3+ chains (bubble bath 750 had no
+exact pack).
