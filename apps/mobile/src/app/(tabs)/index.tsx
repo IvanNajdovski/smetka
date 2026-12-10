@@ -14,6 +14,8 @@ import { MyDealsCarousel } from '@/components/carousels/my-deals-carousel/my-dea
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import {
   compareMonths,
   INFLATION_MIN_MONTHS,
@@ -27,18 +29,23 @@ import {
 // inflation once receipts span about 3 months; today's promotions below.
 // New or signed out: an invitation to scan, the promotions and the ways to
 // browse, plus the list when it has products.
+// While receipts are off (RECEIPTS_ENABLED), Home leads with the shopping
+// list: the list card, or an invitation to start one while it's empty
+// (signed out it also offers sign-in for several lists), then the
+// promotions and the ways to browse.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
+  const { items } = useShoppingList();
   const t = useTranslations();
-  const spendingQuery = useSpendingQuery(isAuthenticated);
+  const spendingQuery = useSpendingQuery(isAuthenticated && RECEIPTS_ENABLED);
 
   const months = useMemo(() => spendingQuery.data?.months ?? [], [spendingQuery.data]);
-  const hasReceipts = isAuthenticated && months.length > 0;
+  const hasReceipts = RECEIPTS_ENABLED && isAuthenticated && months.length > 0;
   const showsInflation = hasReceipts && monthsOfReceipts(months, new Date()) >= INFLATION_MIN_MONTHS;
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
 
-  if (isAuthenticated && spendingQuery.isLoading) return <ScreenLoader />;
+  if (RECEIPTS_ENABLED && isAuthenticated && spendingQuery.isLoading) return <ScreenLoader />;
 
   return (
     <ScreenShell edges={['top']}>
@@ -55,6 +62,30 @@ const HomeScreen = () => {
             <HomeListCard />
             {showsInflation && inflation.length > 0 ? <PersonalInflationCard points={inflation} /> : null}
             <DealsCarousel />
+          </>
+        ) : !RECEIPTS_ENABLED ? (
+          <>
+            {items.length > 0 ? (
+              <HomeListCard />
+            ) : (
+              <View className="gap-4 rounded-card border border-line p-5">
+                <View className="gap-2">
+                  <Text className="text-xl font-semibold text-foreground">{t('Home.listTitle')}</Text>
+                  <Text className="text-base text-slate">
+                    {isAuthenticated ? t('Home.listTextAccount') : t('Home.listTextPhone')}
+                  </Text>
+                </View>
+                <ActionButton label={t('Home.listAction')} onPress={() => router.navigate('/search')} />
+                {!isAuthenticated ? (
+                  <ActionButton label={t('Home.listSignIn')} variant="secondary" onPress={() => router.push('/login')} />
+                ) : null}
+              </View>
+            )}
+            <DealsCarousel />
+            <View className="gap-3">
+              <BrowseLinkButton title={t('Browse.brands')} text={t('Browse.brandsText')} onPress={() => router.push('/brands')} />
+              <BrowseLinkButton title={t('Browse.chains')} text={t('Browse.chainsText')} onPress={() => router.push('/chains')} />
+            </View>
           </>
         ) : (
           <>

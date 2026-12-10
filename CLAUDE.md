@@ -34,8 +34,10 @@ comparison sites; this product knows what each user actually buys.
 - **Drizzle, not Prisma** (`services/api/src/modules/database/schema.ts` is
   the source of truth).
 - **Custom email+password auth** in `services/api` (bcryptjs + JWT), not
-  Supabase/magic links. Email verification, password reset and refresh
-  tokens are deferred; add them preprop-style (tokens carry a `purpose`).
+  Supabase/magic links, with email confirmation, password reset and
+  logins ended by a per-account version, and 15-minute access tokens
+  renewed by a rotating per-device refresh token (`services/api/CLAUDE.md`,
+  Auth).
 - **No `packages/config`**: each app keeps its scaffolder's config; only
   `tsconfig.base.json` is shared, by `packages/*`.
 - **Three packages instead of `packages/shared`**: `shared-types`,

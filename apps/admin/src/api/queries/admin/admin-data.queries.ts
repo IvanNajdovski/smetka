@@ -1,6 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TAdminSilverListQuery,
+  TUpdateAdminGoldInput,
+  TUpdateAdminSilverInput,
+  TUpdateAdminUserInput,
+} from '@smetka/validation';
 
 import * as adminDataService from '@/api/services/admin/admin-data.service';
 
@@ -90,5 +96,30 @@ export const useSplitGoldListingsMutation = () => {
   return useMutation({
     mutationFn: ({ goldId, silverIds }: { goldId: string; silverIds: string[] }) => adminDataService.splitGoldListings(goldId, silverIds),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+const USERS_KEY = [...ADMIN_DATA_QUERY_KEY, 'users'];
+
+export const useUsersPageQuery = (query: Partial<TAdminListQuery>) =>
+  useQuery({
+    queryKey: [...USERS_KEY, query],
+    queryFn: () => adminDataService.pageUsers(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useUpdateUserMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TUpdateAdminUserInput }) => adminDataService.updateUser(id, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+};
+
+export const useDeleteUserMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminDataService.deleteUser(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: USERS_KEY }),
   });
 };

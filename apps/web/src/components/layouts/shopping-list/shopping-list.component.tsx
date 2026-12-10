@@ -8,6 +8,8 @@ import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
+import { authHref } from '@/utils/helpers/return-to.helpers';
+import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
@@ -29,9 +31,9 @@ import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-p
 // with the price at the store picked in "Where to buy" (today's lowest
 // before a plan) and how many, ticked off in the store (ticked
 // lines sink within their group and grey out), then where to buy what's
-// left. Signed out it's one list kept in the browser; signed in, one of the
-// account's lists (picked on /lists, linked above the name). A section or the whole list clears in
-// two taps. Signed in, each list has its own page (/list/<id>): its name as
+// left. Signed out it's one list kept in the browser (it can't be shared);
+// signed in, one of the account's lists (picked on /lists, linked above the
+// name). A section or the whole list clears in two taps. Signed in, each list has its own page (/list/<id>): its name as
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
 // the open one.
 export const ShoppingList = ({ listId }: IShoppingListProps) => {
@@ -45,13 +47,15 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const listExists = !listId || lists.some((l) => l.id === listId);
   const current = lists.find((l) => l.id === currentListId);
 
-  // signed in only: a logged-out visitor goes to the login page (like the
-  // account pages), and nothing renders until the session is known
+  // logged out it's the one list kept in the browser (no lists page, no
+  // share, rename or delete); /list/<id> is an account's list, so a logged-out
+  // visitor goes to /list. Nothing renders until the session is known, so a
+  // signed-in user never sees the browser's list flash first.
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
   const isResolvingAuth = !isAuthHydrated || (Boolean(accessToken) && isUserLoading);
   useEffect(() => {
-    if (!isResolvingAuth && !isAuthenticated) router.replace('/login');
-  }, [isResolvingAuth, isAuthenticated, router]);
+    if (!isResolvingAuth && !isAuthenticated && listId) router.replace('/list');
+  }, [isResolvingAuth, isAuthenticated, listId, router]);
 
   // signed in: /list opens the current list's page; /list/<id> opens that list
   useEffect(() => {
@@ -130,7 +134,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   // the trip's total, or every line at its lowest price
   const estimate = trip ? trip.total : left.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
 
-  if (isResolvingAuth || !isAuthenticated) {
+  if (isResolvingAuth || (!isAuthenticated && listId)) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
         <Skeleton className="h-96 rounded-card" />
@@ -188,7 +192,24 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </span>
         ) : null}
       </div>
-      {!isSaved ? <p className="mt-1 text-sm text-slate">{t('intro')}</p> : null}
+      {!isSaved ? (
+        <p className="mt-1 text-sm text-slate">
+          {t('intro')}
+          {/* logged out: one list on this device; an account keeps several and shares them */}
+          {SIGNUP_ENABLED && !isAuthenticated ? (
+            <>
+              {' '}
+              {t.rich('guestHint', {
+                login: (chunks) => (
+                  <Link href={authHref('/login', '/list')} className="font-medium text-teal hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} className="mt-6" /> : null}
 
       {isSaved && !listExists ? (

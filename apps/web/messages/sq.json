@@ -214,7 +214,15 @@
     "products": "Produktet",
     "logIn": "Hyr",
     "signUp": "Regjistrohu",
-    "companies": "Kompanitë"
+    "companies": "Kompanitë",
+    "accountMenu": "Llogaria",
+    "accountHint": "Hyni për të mbajtur disa lista blerjesh, për t’i ndarë dhe për të ndjekur produkte.",
+    "searchLabel": "Kërko produkte",
+    "searchPlaceholder": "Kërko produkte…",
+    "searchClose": "Mbyll kërkimin",
+    "searchNoMatch": "Asnjë produkt për “{q}”.",
+    "searchFrom": "nga {amount}",
+    "searchAll": "Të gjitha {count, plural, one {# rezultat} other {# rezultatet}} për “{q}”"
   },
   "Highlight": {
     "viewAll": "Shiko të gjitha",
@@ -272,6 +280,10 @@
       "promotions": {
         "title": "Aksione që ia vlejnë",
         "body": "Aksionet e kësaj jave nga të gjithë marketet, secili te marketi ku sot është më i lirë."
+      },
+      "list": {
+        "title": "Lista juaj, me çmime",
+        "body": "Shtoni produkte në një listë blerjesh, pastaj shihni cili dyqan afër jush i ka më lirë, ose kombinimin më të lirë të dyqaneve. Nuk ju duhet llogari; me llogari mbani disa lista dhe i ndani."
       },
       "stores": {
         "title": "Gjeni dyqanet",
@@ -397,6 +409,7 @@
     "rights": "© {year} Сметка",
     "language": "Gjuha",
     "disclaimer": "Pa cookies, pa llogari. Çmimet janë të vetë marketeve; vlen çmimi në raft në dyqan.",
+    "disclaimerWithAccounts": "Pa cookies. Çmimet janë të vetë marketeve; vlen çmimi në raft në dyqan.",
     "privacy": "Privatësia",
     "terms": "Kushtet e përdorimit",
     "legal": "Informacione ligjore",
@@ -507,7 +520,7 @@
   },
   "Privacy": {
     "title": "Politika e privatësisë",
-    "description": "Çfarë mbledh Сметка, pse, sa kohë e ruan dhe të drejtat tuaja. Pa llogari, pa cookies, pa reklama.",
+    "description": "Çfarë mbledh Сметка, pse, sa kohë e ruan dhe të drejtat tuaja. Pa cookies, pa reklama.",
     "intro": "Сметка (smetka.mk) krahason çmimet nga listat që rrjetet dhe farmacitë në Maqedoninë e Veriut publikojnë çdo ditë. Mund ta përdorni pa llogari dhe pa na treguar asgjë për veten. Kjo faqe shpjegon të dhënat e pakta personale që përpunon faqja.",
     "sections": [
       {
@@ -522,7 +535,17 @@
           "- Pa llogari dhe pa regjistrim.",
           "- Pa cookies, pa reklama dhe pa ndjekje nëpër faqe të tjera.",
           "- Nuk i shesim kurrë të dhënat personale dhe nuk i ndajmë për reklama."
-        ]
+        ],
+        "without": "accounts"
+      },
+      {
+        "h": "Shkurt",
+        "p": [
+          "- Llogaria është opsionale: gjithçka në faqe funksionon edhe pa të.",
+          "- Pa cookies, pa reklama dhe pa ndjekje nëpër faqe të tjera.",
+          "- Nuk i shesim kurrë të dhënat personale dhe nuk i ndajmë për reklama."
+        ],
+        "with": "accounts"
       },
       {
         "h": "Çfarë përpunojmë dhe pse",
@@ -534,6 +557,17 @@
           "- Email-et drejt nesh: e ruajmë mesazhin dhe adresën sa nevojitet për t'u përgjigjur. Nëse kërkuat të njoftoheni kur del aplikacioni, adresën e ruajmë derisa t'ju njoftojmë, pastaj e fshijmë.",
           "- Hartat e dyqaneve: kur hapni hartën e dyqaneve të një rrjeti, imazhet e hartës ngarkohen nga OpenFreeMap, i cili merr adresën tuaj IP për t'i dërguar. Të dhënat e hartës © kontribuesit e OpenStreetMap."
         ]
+      },
+      {
+        "h": "Nëse krijoni llogari",
+        "p": [
+          "- Çfarë ruajmë: adresën tuaj të emailit, fjalëkalimin si hash njëdrejtimësh (kurrë vetë fjalëkalimin), kur u krijua llogaria dhe kur hytë së fundi, dhe atë që ruani: listat e blerjeve, produktet e ndjekura dhe, nëse i skanoni, faturat me rreshtat, dyqanin dhe kohën.",
+          "- Pse: për t'ju dhënë mundësitë e llogarisë që kërkuat (kontratë). Emailet e llogarisë (konfirmimi i adresës, fjalëkalimi i ri) dërgohen përmes një shërbimi dërgimi emailesh, i cili merr adresën tuaj dhe mesazhin.",
+          "- Sa gjatë: derisa ta fshini llogarinë. Mund ta fshini kurdo te Cilësimet e llogarisë, gjë që e heq llogarinë dhe gjithçka në të menjëherë; një llogari e fshirë nuk mund të kthehet.",
+          "- Në pajisjen tuaj: hyrja ruan një kod hyrjeje në memorien lokale të shfletuesit (jo cookie) që të mbeteni të kyçur; dalja e fshin.",
+          "- Kopja juaj: te Cilësimet e llogarisë ka \"Shkarko të dhënat e mia\", një skedar me gjithçka që ruhet për llogarinë tuaj."
+        ],
+        "with": "accounts"
       },
       {
         "h": "Baza ligjore",
@@ -844,9 +878,9 @@
     "tabLogin": "Hyr",
     "tabSignup": "Regjistrohu",
     "loginTitle": "Mirë se u kthyet",
-    "loginSubtitle": "Hyni për të parë produktet e ruajtura dhe ku kushtojnë më pak.",
+    "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet e ruajtura dhe ku kushtojnë më pak.",
     "signupTitle": "Krijoni llogarinë",
-    "signupSubtitle": "Falas. Ruani produktet që blini dhe gjeni dyqanet më të lira për listën tuaj.",
+    "signupSubtitle": "Falas. Mbani disa lista blerjesh, ndajini ato dhe gjeni dyqanet më të lira për to.",
     "email": "Email",
     "emailPlaceholder": "ju@shembull.com",
     "password": "Fjalëkalimi",
@@ -869,15 +903,40 @@
     "panelTitle": "Lista juaj e blerjeve, me çmime në çdo dyqan.",
     "panelFooter": "Çmime nga 15 markete dhe farmaci, çdo ditë",
     "feature": {
+      "lists": {
+        "title": "Disa lista, për t’i ndarë",
+        "text": "Një listë për çdo dyqan ose rast, në çdo pajisje. Ndajeni me familjen, me çmimet e sotme."
+      },
       "save": {
         "title": "Ruani atë që blini",
-        "text": "Produktet tuaja në një listë, gati për çdo blerje."
+        "text": "Produktet tuaja në një vend, gati për çdo listë."
       },
       "promo": {
         "title": "Kapni ofertat",
         "text": "Shihni kur produktet e ruajtura janë në ofertë."
       }
-    }
+    },
+    "forgotLink": "Keni harruar fjalëkalimin?",
+    "forgotTitle": "Keni harruar fjalëkalimin?",
+    "forgotSubtitle": "Shkruani emailin e llogarisë dhe do t'ju dërgojmë një lidhje për fjalëkalim të ri.",
+    "forgotSubmit": "Dërgo lidhjen",
+    "forgotLoading": "Po dërgohet…",
+    "forgotSent": "Nëse {email} ka llogari, lidhja për fjalëkalim të ri është rrugës. Vlen 1 orë. Kontrolloni edhe dosjen spam.",
+    "backToLogin": "Kthehu te hyrja",
+    "resetTitle": "Zgjidhni fjalëkalim të ri",
+    "resetSubtitle": "Do të dilni nga të gjitha pajisjet, pastaj hyni me fjalëkalimin e ri.",
+    "newPassword": "Fjalëkalimi i ri",
+    "resetSubmit": "Ruaj fjalëkalimin e ri",
+    "resetLoading": "Po ruhet…",
+    "resetDone": "Fjalëkalimi u ndryshua. Hyni me të riun.",
+    "linkExpired": "Kjo lidhje ka skaduar ose është përdorur tashmë.",
+    "askNewLink": "Kërkoni një të re",
+    "verifyTitle": "Konfirmoni emailin",
+    "verifySubtitle": "Një moment, po e kontrollojmë lidhjen.",
+    "verifyDone": "Emaili u konfirmua. Faleminderit.",
+    "verifyFailed": "Kjo lidhje ka skaduar ose është përdorur tashmë. Mund të dërgoni një të re nga Cilësimet e llogarisë.",
+    "accountDisabled": "Kjo llogari është çaktivizuar. Shkruani në contact@smetka.mk nëse mendoni se është gabim.",
+    "tooManyAttempts": "Shumë përpjekje. Prisni disa minuta dhe provoni përsëri."
   },
   "Account": {
     "tabsLabel": "Llogaria",
@@ -959,12 +1018,14 @@
     "usuallyCheaperCount": "{count, plural, one {# produkt zakonisht është më i lirë diku tjetër} other {# produkte zakonisht janë më të lira diku tjetër}}",
     "usuallyCheaperHint": "Në 8 javët e fundit, një market tjetër i shiti më lirë në shumicën e javëve. Janë shënuar më poshtë.",
     "lineUsuallyCheaperHint": "Më lirë atje në {weeks} nga {total} javë, mesatarisht me {amount}",
-    "lineUsuallyCheaperAt": "Zakonisht më lirë te:"
+    "lineUsuallyCheaperAt": "Zakonisht më lirë te:",
+    "settings": "Cilësimet e llogarisë"
   },
   "ShoppingList": {
     "title": "Lista",
     "metaTitle": "Lista e blerjeve",
     "intro": "Shto produkte, pastaj shiko ku kushtojnë më pak afër teje. Ruhet në këtë pajisje.",
+    "guestHint": "<login>Hyr</login> për të ruajtur disa lista dhe për t'i ndarë me të tjerët.",
     "add": "Shto në listë",
     "onList": "Në listë",
     "addNamed": "Shto {name} në listë",
@@ -1139,5 +1200,40 @@
     "label": "Shfaq produktet",
     "byCategory": "Sipas kategorisë",
     "all": "Të gjitha"
+  },
+  "AccountSettings": {
+    "title": "Cilësimet e llogarisë",
+    "intro": "Emaili, fjalëkalimi dhe të dhënat tuaja.",
+    "emailTitle": "Emaili",
+    "emailConfirmed": "I konfirmuar",
+    "emailNotConfirmed": "I pakonfirmuar",
+    "resendConfirm": "Dërgo përsëri lidhjen e konfirmimit",
+    "confirmSent": "U dërgua. Hapni lidhjen në email për të konfirmuar adresën.",
+    "confirmFailed": "Nuk mundëm ta dërgojmë tani. Provoni pas disa minutash.",
+    "passwordTitle": "Fjalëkalimi",
+    "passwordText": "Këtu mbeteni të kyçur, ndërsa në të gjitha pajisjet e tjera do të dilni.",
+    "currentPassword": "Fjalëkalimi aktual",
+    "changePassword": "Ndrysho fjalëkalimin",
+    "saving": "Po ruhet…",
+    "passwordChanged": "Fjalëkalimi u ndryshua. Pajisjet e tjera dolën nga llogaria.",
+    "wrongPassword": "Fjalëkalimi nuk është i saktë.",
+    "dataTitle": "Të dhënat tuaja",
+    "dataText": "Shkarkoni gjithçka që ruhet për llogarinë tuaj (lista, produkte të ndjekura, fatura) në një skedar.",
+    "dataTextNoReceipts": "Shkarkoni gjithçka që ruhet për llogarinë tuaj (lista blerjesh, produkte të ndjekura) në një skedar.",
+    "download": "Shkarko të dhënat e mia",
+    "downloadFailed": "Nuk mundëm ta përgatisim skedarin. Provoni përsëri.",
+    "deleteTitle": "Fshirja e llogarisë",
+    "deleteText": "Fshin llogarinë dhe gjithçka në të: lista, produkte të ndjekura dhe fatura. Nuk mund të kthehet.",
+    "deleteTextNoReceipts": "Fshin llogarinë dhe gjithçka në të: lista blerjesh dhe produkte të ndjekura. Nuk mund të kthehet.",
+    "confirmWithPassword": "Fjalëkalimi juaj, për konfirmim",
+    "deleteAccount": "Fshij llogarinë time",
+    "deleteConfirm": "Prekni përsëri për ta fshirë përgjithmonë",
+    "changeEmailTitle": "Ndrysho emailin",
+    "changeEmailText": "Do të dërgojmë një lidhje në adresën e re. Llogaria kalon në të sapo ta hapni lidhjen.",
+    "newEmail": "Emaili i ri",
+    "changeEmail": "Dërgo lidhjen",
+    "emailChangeSent": "U dërgua në {email}. Hapni lidhjen atje për ta kaluar llogarinë.",
+    "emailInUse": "Një llogari tjetër e përdor tashmë atë email.",
+    "emailSame": "Ky është tashmë emaili juaj."
   }
 }

@@ -13,7 +13,7 @@ export interface IAccountShellProps {
 }
 
 export interface IAccountTab {
-  href: '/lists' | '/my-products' | '/receipts';
+  href: '/lists' | '/my-products' | '/receipts' | '/account';
   /** the label's key in the Account namespace */
-  labelKey: 'lists' | 'myProducts' | 'receipts';
+  labelKey: 'lists' | 'myProducts' | 'receipts' | 'settings';
 }

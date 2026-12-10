@@ -11,6 +11,10 @@ import type {
   IProductRedirect,
   IProductStoreAvailability,
   IAppUser,
+  IAuthTokens,
+  IAdminUser,
+  IAccountExport,
+  AdminUserFilterEnum,
   IBrand,
   IBrandProduct,
   IChain,
@@ -90,6 +94,15 @@ import type {
   TCreateManufacturerInput,
   TListReceiptsQueryInput,
   TLoginInput,
+  TRefreshTokenInput,
+  TForgotPasswordInput,
+  TResetPasswordInput,
+  TVerifyEmailInput,
+  TResendVerificationInput,
+  TChangePasswordInput,
+  TChangeEmailInput,
+  TDeleteAccountInput,
+  TUpdateAdminUserInput,
   TRegisterInput,
   TResolveAuditFindingInput,
   TResolveBrandInput,
@@ -137,11 +150,28 @@ import type {
   TPushTokenInput,
 } from '@smetka/validation';
 
+type TMaybePromise<T> = T | Promise<T>;
+
+/** where an app keeps its tokens (localStorage, the phone's keystore) */
+export interface IAuthTokenStore {
+  getAccessToken: () => TMaybePromise<string | undefined>;
+  getRefreshToken: () => TMaybePromise<string | undefined>;
+  setTokens: (tokens: IAuthTokens) => TMaybePromise<void>;
+  /** the session is over (refresh refused): forget both tokens and show signed out */
+  clear: () => TMaybePromise<void>;
+}
+
 export interface IApiClientOptions {
   baseUrl: string;
-  /** Called on every request; return undefined for no auth header. */
+  /** Called on every request; return undefined for no auth header. Ignored when tokenStore is set. */
   getAuthToken?: () => string | undefined | Promise<string | undefined>;
+  /** with a store, a 401 on a signed-in request trades the refresh token for
+   *  a new pair once (shared by requests that fail together) and retries */
+  tokenStore?: IAuthTokenStore;
 }
+
+/** routes whose 401 means wrong credentials, not an expired access token */
+const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/register'];
 
 export class ApiError extends Error {
   constructor(
@@ -153,11 +183,69 @@ export class ApiError extends Error {
 }
 
 export class ApiClient {
+  /** the refresh in flight, so requests failing together refresh once */
+  private refreshing: Promise<string | undefined> | undefined;
+
   constructor(private readonly options: IApiClientOptions) {}
 
+  private accessToken(): Promise<string | undefined> {
+    const { tokenStore, getAuthToken } = this.options;
+    return Promise.resolve(tokenStore ? tokenStore.getAccessToken() : getAuthToken?.());
+  }
+
+  /** one request, and on a 401 with an access token sent: a refresh and one retry */
+  private async send(path: string, build: (token: string | undefined) => RequestInit): Promise<Response> {
+    const token = await this.accessToken();
+    const res = await fetch(`${this.options.baseUrl}${path}`, build(token));
+    if (res.status !== 401 || !token || !this.options.tokenStore || NO_REFRESH_PATHS.includes(path)) return res;
+    const fresh = await this.refreshTokens(token);
+    return fresh ? fetch(`${this.options.baseUrl}${path}`, build(fresh)) : res;
+  }
+
+  /** a new access token from the stored refresh token, or undefined when the session is over */
+  private refreshTokens(rejected: string): Promise<string | undefined> {
+    this.refreshing ??= this.doRefresh(rejected).finally(() => {
+      this.refreshing = undefined;
+    });
+    return this.refreshing;
+  }
+
+  private async doRefresh(rejected: string): Promise<string | undefined> {
+    const store = this.options.tokenStore;
+    if (!store) return undefined;
+    // another tab or request may have refreshed already
+    const current = await store.getAccessToken();
+    if (current && current !== rejected) return current;
+    const refreshToken = await store.getRefreshToken();
+    if (!refreshToken) {
+      await store.clear();
+      return undefined;
+    }
+    let res: Response;
+    try {
+      res = await fetch(`${this.options.baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+    } catch {
+      return undefined; // offline: keep the session, the request fails as it would anyway
+    }
+    if (res.ok) {
+      const tokens = (await res.json()) as IAuthTokens;
+      await store.setTokens(tokens);
+      return tokens.accessToken;
+    }
+    if (res.status === 401) {
+      // a tab that refreshed at the same moment won the swap and stored the new pair
+      if ((await store.getRefreshToken()) !== refreshToken) return (await store.getAccessToken()) ?? undefined;
+      await store.clear();
+    }
+    return undefined;
+  }
+
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
-    const token = await this.options.getAuthToken?.();
-    const res = await fetch(`${this.options.baseUrl}${path}`, {
+    const res = await this.send(path, (token) => ({
       ...init,
       headers: {
         // only set for a real body — Fastify's JSON body parser rejects an
@@ -170,7 +258,7 @@ export class ApiClient {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init?.headers,
       },
-    });
+    }));
 
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
@@ -481,12 +569,61 @@ export class ApiClient {
     return this.post('/auth/register', input);
   }
 
-  login(input: TLoginInput): Promise<{ accessToken: string }> {
+  login(input: TLoginInput): Promise<IAuthTokens> {
     return this.post('/auth/login', input);
+  }
+
+  /** a new pair for the device's refresh token (the client does this itself on a 401) */
+  refreshSession(input: TRefreshTokenInput): Promise<IAuthTokens> {
+    return this.post('/auth/refresh', input);
+  }
+
+  /** sign out on this device: ends its session on the server */
+  logout(input: TRefreshTokenInput): Promise<{ ok: true }> {
+    return this.post('/auth/logout', input);
   }
 
   getMe(): Promise<IAppUser> {
     return this.get('/auth/me');
+  }
+
+  /** emails a reset link if the address has an account; answers the same either way */
+  forgotPassword(input: TForgotPasswordInput): Promise<{ ok: true }> {
+    return this.post('/auth/forgot-password', input);
+  }
+
+  /** the emailed token and a new password; signs out every device */
+  resetPassword(input: TResetPasswordInput): Promise<{ ok: true }> {
+    return this.post('/auth/reset-password', input);
+  }
+
+  verifyEmail(input: TVerifyEmailInput): Promise<{ ok: true }> {
+    return this.post('/auth/verify-email', input);
+  }
+
+  /** authenticated: the confirm-your-email message again */
+  resendVerification(input: TResendVerificationInput): Promise<{ ok: true }> {
+    return this.post('/auth/resend-verification', input);
+  }
+
+  /** authenticated: a new password; every device is signed out, this one gets a new session */
+  changePassword(input: TChangePasswordInput): Promise<IAuthTokens> {
+    return this.post('/auth/change-password', input);
+  }
+
+  /** authenticated: sends a confirm link to the new address; the account moves once it's opened */
+  changeEmail(input: TChangeEmailInput): Promise<{ ok: true }> {
+    return this.post('/auth/change-email', input);
+  }
+
+  /** authenticated: deletes the account and everything it holds */
+  deleteAccount(input: TDeleteAccountInput): Promise<void> {
+    return this.post('/auth/delete-account', input);
+  }
+
+  /** authenticated: everything stored for the account ("Download my data") */
+  exportAccount(): Promise<IAccountExport> {
+    return this.get('/auth/export');
   }
 
   /** Raw QR bytes (base64) + OCR lines; the server parses both. Check `parseStatus` on the result — only `ok` is a usable receipt. */
@@ -667,15 +804,14 @@ export class ApiClient {
   // sourceUrl: the page the file came from; sent before the file, since the
   // API reads the fields that arrive ahead of it
   async uploadGoldImage(productId: string, file: File, sourceUrl?: string): Promise<IGoldProductWithMembers> {
-    const token = await this.options.getAuthToken?.();
     const form = new FormData();
     if (sourceUrl) form.append('sourceUrl', sourceUrl);
     form.append('file', file);
-    const res = await fetch(`${this.options.baseUrl}/admin/catalog/products/${productId}/images`, {
+    const res = await this.send(`/admin/catalog/products/${productId}/images`, (token) => ({
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }));
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
       throw new ApiError(res.status, body);
@@ -685,15 +821,14 @@ export class ApiClient {
 
   // To review > Copyright: the new file takes the staged image's place
   async replaceGoldImage(productId: string, imageId: string, file: File, sourceUrl?: string): Promise<IGoldProductWithMembers> {
-    const token = await this.options.getAuthToken?.();
     const form = new FormData();
     if (sourceUrl) form.append('sourceUrl', sourceUrl);
     form.append('file', file);
-    const res = await fetch(`${this.options.baseUrl}/admin/catalog/products/${productId}/images/${imageId}/replace`, {
+    const res = await this.send(`/admin/catalog/products/${productId}/images/${imageId}/replace`, (token) => ({
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }));
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
       throw new ApiError(res.status, body);
@@ -814,14 +949,13 @@ export class ApiClient {
   }
 
   private async uploadBrandAsset(brandId: string, file: File, path: 'logo' | 'image'): Promise<IBrand> {
-    const token = await this.options.getAuthToken?.();
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${this.options.baseUrl}/admin/catalog/brands/${brandId}/${path}`, {
+    const res = await this.send(`/admin/catalog/brands/${brandId}/${path}`, (token) => ({
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }));
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
       throw new ApiError(res.status, body);
@@ -1032,6 +1166,21 @@ export class ApiClient {
     return this.post('/admin/catalog/brands', body);
   }
 
+  /** Admin > Users: people's accounts, newest first */
+  pageUsers(query: Partial<TAdminListQuery>): Promise<IAdminPage<IAdminUser, AdminUserFilterEnum>> {
+    return this.get(`/admin/users/page${toQuery(query)}`);
+  }
+
+  /** role, or disable / enable (disabling signs the user out) */
+  updateUser(userId: string, body: TUpdateAdminUserInput): Promise<IAdminUser> {
+    return this.patch(`/admin/users/${userId}`, body);
+  }
+
+  /** deletes a user-role account and everything it holds */
+  deleteUser(userId: string): Promise<void> {
+    return this.delete(`/admin/users/${userId}`);
+  }
+
   listManufacturers(params: { search?: string; limit?: number; offset?: number } = {}): Promise<IManufacturer[]> {
     const search = new URLSearchParams();
     if (params.search) search.set('search', params.search);
@@ -1050,14 +1199,13 @@ export class ApiClient {
   }
 
   async uploadManufacturerLogo(manufacturerId: string, file: File): Promise<IManufacturer> {
-    const token = await this.options.getAuthToken?.();
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${this.options.baseUrl}/admin/catalog/manufacturers/${manufacturerId}/logo`, {
+    const res = await this.send(`/admin/catalog/manufacturers/${manufacturerId}/logo`, (token) => ({
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }));
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
       throw new ApiError(res.status, body);
@@ -1169,14 +1317,13 @@ export class ApiClient {
 
   // same multipart-bypass reasoning as uploadBrandAsset above.
   private async uploadChainAsset(chainId: string, file: File, path: 'logo'): Promise<IChain> {
-    const token = await this.options.getAuthToken?.();
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${this.options.baseUrl}/admin/chains/${chainId}/${path}`, {
+    const res = await this.send(`/admin/chains/${chainId}/${path}`, (token) => ({
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }));
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
       throw new ApiError(res.status, body);

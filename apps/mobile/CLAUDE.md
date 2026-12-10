@@ -126,6 +126,17 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `expo/bundledNativeModules.json`, React Navigation is vendored inside it).
   `Tabs` comes from `expo-router/js-tabs` — the `Tabs` export on
   `expo-router` itself is deprecated in 57.
+- **Receipts are hidden for now** (`utils/constants/features.constants.ts`
+  `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
+  build time). While off: no Scan button, the receipts / spending / capture
+  routes don't exist (their `Stack.Protected` guard includes the flag), Me
+  has no Receipts or Spending, and Home leads with the shopping list. The
+  account is pitched on lists: login and register show
+  `lists/account-benefit-list` (several lists, the same lists on smetka.mk
+  and shared from there, followed products), Me opens with the lists at a
+  glance (count and the open list; signed out, the phone's one list and
+  what an account adds), and Home shows the list card, or "Start a shopping
+  list" while it's empty (signed out with sign-in for several lists).
 - **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   route: it opens `/capture`, or `/login` when signed out. Icons are
@@ -140,10 +151,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **expo-router's `Link` drops NativeWind's `className`** (it rendered
   unthemed black text): use a `Pressable` around a themed `Text` with
   `router.push`/`replace` instead.
-- **Token storage: `expo-secure-store`** (Keychain/Keystore), cached in
-  memory by `utils/services/session.services.ts` since reads are async. A
-  401 from `/auth/me` is treated as signed out and clears storage — there's
-  no refresh endpoint yet (root `CLAUDE.md`, Auth decisions).
+- **Token storage: `expo-secure-store`** (Keychain/Keystore): the access
+  token and the refresh token, cached in memory by
+  `utils/services/session.services.ts` since reads are async. `ApiClient`'s
+  `tokenStore` refreshes an expired access token and retries; a refused
+  refresh clears both, and `AuthProvider` (subscribed to the store) signs
+  out and clears the query cache. `signOut` also calls `/auth/logout`.
 - **Forms:** `useFormSubmit` + `@smetka/validation` schemas, same as
   `apps/web`. `formError` is a string here, not a `ReactNode`.
 - **API:** only through `@smetka/api-client` (`api/api-client.ts`), never

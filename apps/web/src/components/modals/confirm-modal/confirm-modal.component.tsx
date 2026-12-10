@@ -29,7 +29,7 @@ export const ConfirmModal = ({ config, onClose }: IConfirmModalProps) => {
         >
           <div className="flex gap-4">
             {config.isDanger ? (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-danger-soft">
                 <ExclamationTriangleIcon aria-hidden className="size-5 text-danger" />
               </span>
             ) : null}

@@ -4,7 +4,14 @@ export interface ILegalPageProps {
 }
 
 /** one section in the messages: a heading and its paragraphs ("- " starts a list item) */
+/** a site feature a section depends on */
+export type TLegalFeature = 'accounts';
+
 export interface ILegalSection {
+  /** shown only while this feature is on */
+  with?: TLegalFeature;
+  /** shown only while this feature is off */
+  without?: TLegalFeature;
   h: string;
   p: string[];
 }

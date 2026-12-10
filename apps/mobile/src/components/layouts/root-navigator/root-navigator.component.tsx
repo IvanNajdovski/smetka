@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
 
@@ -11,7 +12,7 @@ import { useTheme } from '@/context/theme/useTheme.hook';
 // removes the guarded routes entirely when the guard is false, and
 // expo-router moves to the first available screen, so signing in/out needs
 // no manual navigation: sign-in closes its modal, sign-out leaves a
-// receipts screen.
+// receipts screen. Receipts, spending and capture also need RECEIPTS_ENABLED.
 export const RootNavigator = () => {
   const { accessToken, isAuthenticated, isHydrated, isUserLoading } = useAuth();
   const { theme } = useTheme();
@@ -39,6 +40,9 @@ export const RootNavigator = () => {
         <Stack.Screen name="town" options={{ headerShown: true, title: t('Town.title') }} />
         <Stack.Protected guard={isAuthenticated}>
           <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
+        </Stack.Protected>
+        {/* receipts are hidden for now (RECEIPTS_ENABLED): their routes don't exist while off */}
+        <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
           <Stack.Screen name="receipts/index" options={{ headerShown: true, title: t('Receipts.title') }} />
           <Stack.Screen name="receipts/[id]" options={{ headerShown: true, title: t('Receipts.detailTitle') }} />
           <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />

@@ -46,7 +46,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatDenars(trip.total, locale)}</p>
           {savedNote ? (
-            <span className="rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal tabular-nums">{savedNote}</span>
+            <span className="rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal tabular-nums">{savedNote}</span>
           ) : null}
         </div>
         <p className="mb-3 text-sm text-slate">

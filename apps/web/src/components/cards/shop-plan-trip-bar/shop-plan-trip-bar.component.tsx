@@ -42,10 +42,10 @@ export const ShopPlanTripBar = ({ stores, productCount }: IShopPlanTripBarProps)
         {stores.map((store, i) => (
           <li
             key={store.storeId}
-            className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-xs"
+            className="flex items-center gap-2 rounded-chip border border-line bg-surface py-1 pr-3 pl-1 text-xs"
           >
             <span
-              className={`flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full ${logoPlateClass(store.chain.logoOnDark)}`}
+              className={`flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-chip ${logoPlateClass(store.chain.logoOnDark)}`}
             >
               {store.chain.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element

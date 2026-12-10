@@ -51,6 +51,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `compare-product-list.constants.ts`. A new search box reuses them; never
   query per keystroke. The analytics `search` event fires once per settled
   term, after the debounced query has loaded.
+- **Header search** (`navigation/header-search`): a field from `lg` up (the
+  slogan beside the logo now shows only from `2xl`, to make room), a
+  magnifier below `lg` that opens it in a row under the header. Its
+  dropdown shows the first 6 matches (`HEADER_SEARCH_RESULTS`; same 500 ms /
+  2 letters as every search) and "All N results"; Enter opens
+  `/products?q=…`. The Products page keeps its search in the address: a
+  `?q=` changed from outside (the header, Back) resets the box, the box's
+  own changes only `replaceState` the address. `navigation/url-query-sync`
+  reads `?q=` inside its own `<Suspense>` so the page still renders on the
+  server; never call `useSearchParams` in a page component itself.
 - **Analytics (Umami on the NAS)**: `providers/analytics-script` loads it
   only when `NEXT_PUBLIC_UMAMI_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are
   set (baked in at build; `NEXT_PUBLIC_UMAMI_DOMAINS=smetka.mk` in
@@ -99,11 +109,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Account flags** (`utils/constants/features.constants.ts`, baked at
   build): `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turns on log in, My products
   and saving (off: `app/[locale]/(account)/layout.tsx` 404s them).
-  `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and the header's Log in /
-  Sign up buttons (off: /signup 404s, existing accounts open /login
+  `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and, logged out, the
+  header's guest avatar (`navigation/guest-menu`: a person icon in the
+  account menu's spot, opening a one-line pitch, Log in and Sign up) (off: /signup 404s, existing accounts open /login
   directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
-  Receipts pages (off: nothing mentions receipts; the public API has no
-  receipt routes anyway). `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
+  Receipts pages (off: nothing mentions receipts, Account settings' export
+  and delete texts included (`*NoReceipts` keys); the public API has no
+  receipt routes anyway). Log in / Sign up's side panel pitches the account
+  on shopping lists first (several lists, shared), then saved products and
+  promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
   Scan receipt's "Let Google's Gemini read the photo" checkbox (remembered
   in local storage) and, on a receipt that doesn't add up, "Read the photo
   with Gemini instead": the photo (JPEG, 2000 px) goes to `POST /receipts`
@@ -111,7 +125,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   privacy text must name Google as a recipient. Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
-- **Shopping list** (`/list`, signed in only; the context still keeps a local copy): `context/shopping-list`
+- **Shopping list** (`/list`; logged out it's one list in the browser, never shared): `context/shopping-list`
   keeps `{id, qty, checked, name, nameEn, imageUrl, addedAt}` lines in
   localStorage (`smetka.list.v1`, at most 60, read after mount so the first
   paint matches the server; other tabs follow via the `storage` event).
@@ -140,11 +154,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt page draw `charts/cost-over-time-chart` (hand-written SVG, one
   teal line, dashed "paid" line, crosshair tooltip, sr-only table) from
   `GET /receipts/cost-over-time`.
-  The shopping list is signed in only: the header button, every "Add to
-  list" (`ListButton` renders nothing logged out) and `/list`, `/list/<id>`
-  (logged out goes to /login, like the account pages).
+  Logged out, the shopping list still works: the header button, every "Add
+  to list" and `/list` use the one browser list (no /lists, Share, Rename or
+  Delete; the intro adds "Log in to keep several lists and share them" while
+  sign-up is on, like the header's Log in). `/list/<id>` sends a logged-out visitor to `/list`; a
+  shared link shows Log in instead of "Copy to my lists".
   The header's list button (`buttons/list-link-button`, after the theme
-  toggle, beside the account menu) is a cart pill, teal while the list has
+  toggle, beside the account menu) is a cart button (square corners, like the rest), teal while the list has
   products or you're on it. Scan receipt is only in the account menu (and
   the empty Receipts page). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`) on its
@@ -490,12 +506,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   from the schema (`Extract<keyof TInput, string>`), so call sites pass no
   type arguments; preprop's `useFormSubmit<TField>(...)` shape doesn't
   typecheck here.
-- **Auth**: `context/auth` (`AuthProvider`/`useAuth`) reads the token from
-  `localStorage` via `useSyncExternalStore` (no SSR mismatch;
-  `utils/services/session.services.ts`). No refresh token: an expired token
-  fails `/auth/me` and the header shows "Log in". Sign-up logs in right after
-  `POST /auth/register` (which returns the user, not a token); a 409 shows on
-  the email field.
+- **Auth**: `context/auth` (`AuthProvider`/`useAuth`) reads the access
+  token from `localStorage` via `useSyncExternalStore` (no SSR mismatch;
+  `utils/services/session.services.ts`, which also keeps the refresh token
+  and follows other tabs through the `storage` event). `ApiClient`'s
+  `tokenStore` refreshes an expired access token and retries; a refused
+  refresh clears both tokens, so every tab shows "Log in". Forms hand the
+  pair to `setSession`; `signOut` also ends the session server-side
+  (`/auth/logout`). Sign-up logs in right after `POST /auth/register` (which
+  returns the user, not tokens); a 409 shows on the email field.
 - **API**: `api/api-client.ts` (an `@smetka/api-client` `ApiClient` with
   `NEXT_PUBLIC_API_URL` from `.env.local`, default `http://localhost:3001`),
   then `api/services/*` and `api/queries/*` (react-query hooks).

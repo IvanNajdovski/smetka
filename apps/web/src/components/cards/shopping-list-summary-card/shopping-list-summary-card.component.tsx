@@ -49,7 +49,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, onDelete }: 
               <p className="mt-0.5 text-xs text-slate">{t('listUpdated', { date: updated })}</p>
             </div>
             {isCurrent ? (
-              <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
+              <span className="shrink-0 rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
             ) : null}
             <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-slate group-hover:text-teal" />
           </div>

@@ -5,6 +5,7 @@ import { EnvelopeIcon } from '@heroicons/react/24/outline';
 import { AppLogo } from '@smetka/ui';
 
 import { Link } from '@/i18n/navigation';
+import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 import { useLandingHeroChainsQuery } from '@/api/queries/landing/landing.queries';
 
 import { RequestChainButton } from '@/components/buttons/request-chain-button/request-chain-button.component';
@@ -109,7 +110,7 @@ export const SiteFooter = () => {
           <p>
             {t('rights', { year: String(new Date().getFullYear()) })}
             <span aria-hidden className="mx-2">·</span>
-            {t('disclaimer')}
+            {t(ACCOUNTS_ENABLED ? 'disclaimerWithAccounts' : 'disclaimer')}
           </p>
           <nav aria-label={t('legal')} className="flex items-center gap-4">
             <Link href="/privacy" className={FOOTER_LINK_CLASS}>

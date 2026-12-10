@@ -105,3 +105,87 @@ describe('ApiClient receipt methods', () => {
     expect(lastCall().headers.Authorization).toBeUndefined();
   });
 });
+
+describe('ApiClient session refresh', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  let tokens: { accessToken?: string; refreshToken?: string };
+  let cleared: number;
+  let client: ApiClient;
+
+  beforeEach(() => {
+    tokens = { accessToken: 'old-access', refreshToken: 'refresh-1' };
+    cleared = 0;
+    client = new ApiClient({
+      baseUrl: BASE_URL,
+      tokenStore: {
+        getAccessToken: () => tokens.accessToken,
+        getRefreshToken: async () => tokens.refreshToken,
+        setTokens: (next) => {
+          tokens = { ...next };
+        },
+        clear: () => {
+          tokens = {};
+          cleared += 1;
+        },
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const stub = (handler: (url: string, init: RequestInit) => Response) => {
+    fetchMock = vi.fn().mockImplementation(async (url: string, init: RequestInit) => handler(url, init));
+    vi.stubGlobal('fetch', fetchMock);
+  };
+  const auth = (init: RequestInit) => (init.headers as Record<string, string> | undefined)?.Authorization;
+
+  it('an expired access token is refreshed once and the request retried', async () => {
+    stub((url, init) => {
+      if (url.endsWith('/auth/refresh')) return jsonResponse({ accessToken: 'new-access', refreshToken: 'refresh-2' });
+      return auth(init) === 'Bearer new-access' ? jsonResponse({ id: 'me' }) : jsonResponse({}, 401);
+    });
+    await expect(client.getMe()).resolves.toEqual({ id: 'me' });
+    expect(tokens).toEqual({ accessToken: 'new-access', refreshToken: 'refresh-2' });
+    const refreshCall = fetchMock.mock.calls.find(([url]) => (url as string).endsWith('/auth/refresh'));
+    expect(JSON.parse((refreshCall?.[1] as RequestInit).body as string)).toEqual({ refreshToken: 'refresh-1' });
+  });
+
+  it('requests that fail together share one refresh', async () => {
+    stub((url, init) => {
+      if (url.endsWith('/auth/refresh')) return jsonResponse({ accessToken: 'new-access', refreshToken: 'refresh-2' });
+      return auth(init) === 'Bearer new-access' ? jsonResponse({}) : jsonResponse({}, 401);
+    });
+    await Promise.all([client.getMe(), client.getMe(), client.getMe()]);
+    expect(fetchMock.mock.calls.filter(([url]) => (url as string).endsWith('/auth/refresh'))).toHaveLength(1);
+  });
+
+  it('a refused refresh clears the tokens and the 401 reaches the caller', async () => {
+    stub(() => jsonResponse({}, 401));
+    await expect(client.getMe()).rejects.toMatchObject({ status: 401 });
+    expect(cleared).toBe(1);
+    expect(tokens).toEqual({});
+  });
+
+  it('a refresh that fails for another reason (offline, 500) keeps the session', async () => {
+    stub((url) => (url.endsWith('/auth/refresh') ? jsonResponse({}, 503) : jsonResponse({}, 401)));
+    await expect(client.getMe()).rejects.toMatchObject({ status: 401 });
+    expect(cleared).toBe(0);
+    expect(tokens.refreshToken).toBe('refresh-1');
+  });
+
+  it('a wrong password at login is not treated as an expired session', async () => {
+    stub(() => jsonResponse({}, 401));
+    await expect(client.login({ email: 'a@b.mk', password: 'x' })).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(cleared).toBe(0);
+  });
+
+  it('signed out (no access token): a 401 is returned as is, no refresh', async () => {
+    tokens = {};
+    stub(() => jsonResponse({}, 401));
+    await expect(client.getMe()).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

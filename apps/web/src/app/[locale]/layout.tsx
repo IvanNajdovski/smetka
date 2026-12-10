@@ -74,7 +74,13 @@ const RootLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
         </Script>
         <AnalyticsScript />
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            {/* the page in its own box, not straight in <body>: password
+                managers and other extensions add nodes to <body> (on the
+                login page especially), and React placing the next page's
+                header, main and footer among them could put the footer first */}
+            <div className="flex min-h-full flex-1 flex-col">{children}</div>
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

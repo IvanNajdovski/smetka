@@ -48,7 +48,7 @@ export const ShopPlanStoreCard = ({
       className="scroll-mt-4 rounded-card border border-line bg-surface"
     >
       <DisclosureButton className="group flex w-full items-center gap-3 rounded-card p-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-semibold text-paper">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-teal text-xs font-semibold text-paper">
           {position}
         </span>
         <span

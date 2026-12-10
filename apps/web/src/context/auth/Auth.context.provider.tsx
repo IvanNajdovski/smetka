@@ -2,20 +2,14 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
+import type { IAuthTokens } from '@smetka/shared-types';
+
+import { apiClient } from '@/api/api-client';
 import { useMeQuery } from '@/api/queries/auth/auth.queries';
 import { SessionServices } from '@/utils/services/session.services';
 
 import { AuthContext } from './Auth.context';
 import type { IAuthProviderProps } from './Auth.context.types';
-
-const accessTokenListeners = new Set<() => void>();
-
-const subscribeToAccessToken = (listener: () => void) => {
-  accessTokenListeners.add(listener);
-  return () => accessTokenListeners.delete(listener);
-};
-
-const notifyAccessTokenChanged = () => accessTokenListeners.forEach((listener) => listener());
 
 // isHydrated never changes after the first client read, so there's nothing to
 // subscribe to — this is just a way to get "false during SSR, true on the
@@ -30,7 +24,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   // React-sanctioned way to read it, since its getServerSnapshot keeps the
   // server render and the client's first (pre-hydration) render in sync
   const accessToken = useSyncExternalStore(
-    subscribeToAccessToken,
+    SessionServices.subscribe,
     SessionServices.getAccessToken,
     () => undefined,
   );
@@ -41,14 +35,14 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     getIsHydratedServerSnapshot,
   );
 
-  const setAccessToken = useCallback((token: string) => {
-    SessionServices.setAccessToken(token);
-    notifyAccessTokenChanged();
-  }, []);
+  const setSession = useCallback((tokens: IAuthTokens) => SessionServices.setTokens(tokens), []);
 
-  const clearAccessToken = useCallback(() => {
-    SessionServices.clearAccessToken();
-    notifyAccessTokenChanged();
+  // this device's session ends on the server too; the tokens go at once, so
+  // a slow or failed request doesn't keep anyone signed in here
+  const signOut = useCallback(() => {
+    const refreshToken = SessionServices.getRefreshToken();
+    SessionServices.clear();
+    if (refreshToken) void apiClient.logout({ refreshToken }).catch(() => undefined);
   }, []);
 
   const meQuery = useMeQuery(Boolean(accessToken));
@@ -62,8 +56,8 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
     <AuthContext.Provider
       value={{
         accessToken,
-        setAccessToken,
-        clearAccessToken,
+        setSession,
+        signOut,
         user: meQuery.data,
         isUserLoading: meQuery.isLoading,
         isAuthenticated,

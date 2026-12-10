@@ -12,8 +12,8 @@ import type { IDebouncedSearchInputProps } from './debounced-search-input.types'
 // parent only the trimmed text once typing pauses. A parent holding the raw
 // text re-rendered its whole product grid or rows on every keystroke, which
 // made typing lag on the products page
-export const DebouncedSearchInput = ({ onSearch, delayMs, ...rest }: IDebouncedSearchInputProps) => {
-  const [text, setText] = useState('');
+export const DebouncedSearchInput = ({ onSearch, delayMs, initialValue = '', ...rest }: IDebouncedSearchInputProps) => {
+  const [text, setText] = useState(initialValue);
   const debounced = useDebounce(text.trim(), delayMs);
 
   useEffect(() => {

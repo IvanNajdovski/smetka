@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
-import { HeartIcon, TagIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, QueueListIcon, TagIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@smetka/ui';
 
@@ -9,10 +9,12 @@ import { Link } from '@/i18n/navigation';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
 import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
+import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import type { IAuthShellProps } from './auth-shell.types';
 
 const FEATURES = [
+  { key: 'lists', Icon: QueueListIcon },
   { key: 'save', Icon: HeartIcon },
   { key: 'promo', Icon: TagIcon },
 ] as const;
@@ -21,8 +23,9 @@ const FEATURES = [
 // back to the site, language and theme), and on wide screens a panel in the
 // page's inverse colors (dark on light, light on dark) with what an account
 // gives you. Tabs switch between the two pages.
-export const AuthShell = ({ mode, children }: IAuthShellProps) => {
+export const AuthShell = ({ mode, returnTo, children }: IAuthShellProps) => {
   const t = useTranslations('Auth');
+  const showTabs = SIGNUP_ENABLED && (mode === 'login' || mode === 'signup');
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">
@@ -44,12 +47,12 @@ export const AuthShell = ({ mode, children }: IAuthShellProps) => {
         <main className="flex flex-1 items-center justify-center px-4 pt-4 pb-12 sm:px-8">
           <div className="w-full max-w-md">
             <div className="rounded-card border border-line bg-surface p-6 shadow-sm sm:p-8">
-              {SIGNUP_ENABLED ? (
+              {showTabs ? (
               <nav aria-label={t('tabsLabel')} className="grid grid-cols-2 gap-1 rounded-control bg-background p-1 text-sm font-medium">
                 {(['login', 'signup'] as const).map((m) => (
                   <Link
                     key={m}
-                    href={m === 'login' ? '/login' : '/signup'}
+                    href={authHref(m === 'login' ? '/login' : '/signup', returnTo)}
                     aria-current={mode === m ? 'page' : undefined}
                     className={`rounded-control px-3 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-teal ${
                       mode === m ? 'bg-surface text-foreground shadow-sm' : 'text-slate hover:text-foreground'
@@ -61,28 +64,26 @@ export const AuthShell = ({ mode, children }: IAuthShellProps) => {
               </nav>
               ) : null}
 
-              <h1 className={`${SIGNUP_ENABLED ? 'mt-6' : ''} text-2xl font-semibold tracking-tight text-foreground`}>
-                {t(mode === 'login' ? 'loginTitle' : 'signupTitle')}
+              <h1 className={`${showTabs ? 'mt-6' : ''} text-2xl font-semibold tracking-tight text-foreground`}>
+                {t(`${mode}Title`)}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate">
-                {t(mode === 'login' ? 'loginSubtitle' : 'signupSubtitle')}
-              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate">{t(`${mode}Subtitle`)}</p>
 
               <div className="mt-6">{children}</div>
             </div>
 
-            {SIGNUP_ENABLED ? (
+            {showTabs ? (
             <p className="mt-6 text-center text-sm text-slate">
               {t(mode === 'login' ? 'noAccount' : 'haveAccount')}{' '}
               <Link
-                href={mode === 'login' ? '/signup' : '/login'}
+                href={authHref(mode === 'login' ? '/signup' : '/login', returnTo)}
                 className="font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
               >
                 {t(mode === 'login' ? 'tabSignup' : 'tabLogin')}
               </Link>
             </p>
             ) : null}
-            <p className={`${SIGNUP_ENABLED ? 'mt-3' : 'mt-6'} text-center`}>
+            <p className={`${showTabs ? 'mt-3' : 'mt-6'} text-center`}>
               <Link
                 href="/"
                 className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal"
