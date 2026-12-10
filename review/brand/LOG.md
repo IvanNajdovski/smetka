@@ -297,3 +297,21 @@ Products: 360 → 246 golds (317 → 224 released). Ops: `ops/010_dove.json`.
   Montenegro's "ДЕО ФРЕШ", Kipper's "Ж ФРЕШ КЕР", KAM's two-scent spray
   rows, Zegin's sizeless AOB/roll-on rows, "Normal" vs "Intensive" cream,
   sets, Kipper's sizeless shampoos.
+
+## 011 Vitalia (incl. Go Nutri), 17 chains
+
+Page: site, logo, EN/MK/SQ text OK (reviewed before; 244 of 272 had images).
+
+Products: 272 → 231 golds (226 released, 206 with image). Ops:
+`ops/011_vitalia.json`. Merged Spar's and Zegin's sizeless rows, Vero's
+"(КРАТОК РОК)" short-dated copies and spelling twins. Vero sells protein
+granola and a no-added-sugar coconut/almond/white chocolate granola side by
+side: the latter renamed (0d0aeb24), Spar's plain "GRANOLA KOKOS BADEM" left
+in it. Moved: Tinex's pumpkin seeds, Zito's plain granola 60 g, three
+Vitalia cranberry rows out of a gold full of unbranded ones, Tinex's soy
+Natural out of Vitamins, Tinex's "МУСЛИ ТРОПИКАЛ 750" out of chocolate
+muesli 750.
+- Left: dm's "БАР РЕД" vs "БАР РЕД ФРУТ" (dm lists both), zurmarket's
+  plain oat flakes, Spar's vegan peanut/cocoa/chickpea spread, dm's
+  probiotic quinoa porridge, Elements chips and Bronhovit/Sovita under their
+  own brands.
