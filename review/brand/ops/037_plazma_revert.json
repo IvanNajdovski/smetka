@@ -1,0 +1,250 @@
+{
+ "brand": {
+  "id": "96cdd300-9173-4c9a-8607-cbeb86049b1f",
+  "canonical_name": "Плазма",
+  "canonical_name_en": "Plazma",
+  "website_url": "https://www.bambi.rs/plazma",
+  "logo_url": "https://img.smetka.mk/brands/96cdd300-9173-4c9a-8607-cbeb86049b1f-logo-cf2db5d90d.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/96cdd300-9173-4c9a-8607-cbeb86049b1f-image-e4a6df29a4.webp",
+  "logo_source_url": null,
+  "description": "Plazma is Bambi's classic Serbian tea biscuit, sold whole and ground for cakes, and in chocolate, filled and seasonal versions.",
+  "notes": "REVIEW: row 72ee0c4f (Plazma Plus) moved here from Плазма Плус in 0j.",
+  "manufacturer_id": "14b19a15-0291-4c56-b6c5-83dbf44d95c6"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Плазма е класичниот српски чаен бисквит на Бамби, што се продава цел и мелен за торти, и во чоколадни, полнети и сезонски верзии."
+  ],
+  [
+   "sq",
+   null,
+   "Plazma është biskota klasike serbe e çajit e Bambi, që shitet e plotë dhe e bluar për torta, dhe në versione me çokollatë, të mbushura dhe sezonale."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "8851dc4a-effb-4ebd-a159-4e93b84efaf1",
+   "from": "75132598-8e98-480f-8bc4-46a4394618d6",
+   "to": "94cc3f26-9f3b-4a1c-994c-2ee749048ea0"
+  },
+  {
+   "silver": "3b445c14-a858-42ea-b2a6-285d0cbe9422",
+   "from": "4302a8d9-c25f-4bb4-9a05-a98c86cea49b",
+   "to": "c78fa817-cb60-43ff-afd9-8c1fed25fc56"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "db97f16d-d6c0-4e86-b7ed-9744c5c1286f",
+   "gone": "9c32ba6f-9389-4fcd-b824-f0d2f0941c41",
+   "name": "ПЛАЗМА Коцка 130гр",
+   "members": [
+    "e6491f25-fc9c-47b1-8737-8b302cfb9cb1"
+   ]
+  },
+  {
+   "keep": "d9ba4cc3-3ff2-47ff-97c5-2a5137407d32",
+   "gone": "4e327073-02a4-4592-b76a-58469eef015f",
+   "name": "ПЛАЗМА Стикс Млечно Чоколадо 125г",
+   "members": [
+    "d318c5a3-976f-445b-8697-30832ff0cf61"
+   ]
+  },
+  {
+   "keep": "73f1aae7-01fb-41d9-a748-ad7b697e3d95",
+   "gone": "65559ad2-f2aa-4ead-90a7-12eaf23e615b",
+   "name": "ПЛАЗМА Стикси Кикирики И Карамел Чоколадо 30г",
+   "members": [
+    "ed171f58-bafd-4b12-aa13-4331acbe7cbb"
+   ]
+  },
+  {
+   "keep": "73f1aae7-01fb-41d9-a748-ad7b697e3d95",
+   "gone": "16a1256a-3954-4fea-8f5d-27ab24d9ae20",
+   "name": "ПЛАЗМА (Краток Рок) Мини Колачи Стикси Кикирики И Карамела Со Млечно Чоколадо 30гр",
+   "members": [
+    "73822910-2bcf-4544-9956-3d7cbe0638de"
+   ]
+  },
+  {
+   "keep": "440401be-3944-498c-bee1-e66255c9c416",
+   "gone": "6cd50ffb-34b3-44f2-8c02-08e870e1c88d",
+   "name": "ПЛАЗМА Стикси Кикирики+Карам.+Чоко 120г",
+   "members": [
+    "5cec7fe1-635e-4932-8217-f2dc1c31a4a4"
+   ]
+  },
+  {
+   "keep": "969a695b-dc91-467d-a29c-64662ef5c90f",
+   "gone": "f1b6ecb0-f2ac-4031-ad21-51192eaa1e96",
+   "name": "ПЛАЗМА Колачи Од Срце Со Вкус На Портокал 100гр",
+   "members": [
+    "270155c9-dcfc-4ffe-b767-89f25a8088f2"
+   ]
+  },
+  {
+   "keep": "49b08acb-c87c-406d-8bb6-e80306b27dc5",
+   "gone": "41b59285-8b62-479b-beff-93a0265388f8",
+   "name": "ПЛАЗМА Со Брусница И Бадем 150г",
+   "members": [
+    "dae6a2f3-4224-4c21-b78a-4a0c89c95a46"
+   ]
+  },
+  {
+   "keep": "49b08acb-c87c-406d-8bb6-e80306b27dc5",
+   "gone": "33597333-c83e-43fc-9a49-4607bb2df419",
+   "name": "ПЛАЗМА Кекс Зимска 150гр Јаболка И Брус.",
+   "members": [
+    "19d2890d-8cbb-454c-b412-7742f24fcf7a"
+   ]
+  },
+  {
+   "keep": "49e51032-8b60-44b0-90dd-746d563e9665",
+   "gone": "c5277a15-5162-4ec9-af6d-7f340177b298",
+   "name": "ПЛАЗМА Крекери Солени Сирење И Маслинки 130г",
+   "members": [
+    "f9245953-daf7-4742-a4f1-e530f73d4b3c"
+   ]
+  },
+  {
+   "keep": "8d06885c-2d1d-4f28-abb7-42bc5ccc9546",
+   "gone": "3f26f3c1-dd3c-40ed-9b7f-bba37e6bfe72",
+   "name": "ПЛАЗМА Солени Бисквити Сирење И Маслинки 140гр",
+   "members": [
+    "8dd177b5-8275-438f-8407-4fb11a01da5a"
+   ]
+  },
+  {
+   "keep": "fdd1c1cc-a05d-4eb4-bdfc-ff5e3660be5d",
+   "gone": "86929418-72e9-4f47-a8da-8ee88f0bfc6e",
+   "name": "ПЛАЗМА Бисквити Бамби Мини Чоко Јагода 170гр",
+   "members": [
+    "c6ac143d-0225-4e46-a259-56f8298c0671",
+    "c8eea0d6-fcc7-400e-87b2-741a5f2e6ab6"
+   ]
+  },
+  {
+   "keep": "f61369e1-8466-4639-a8e6-7aa5292faf02",
+   "gone": "03fa9922-cc0b-41e0-a623-80250a86ecbc",
+   "name": "ПЛАЗМА Бамби 170гр Мини Мини Чоколадо",
+   "members": [
+    "e8982bff-5ed9-4d0f-b68e-4f2021336782"
+   ]
+  },
+  {
+   "keep": "f61369e1-8466-4639-a8e6-7aa5292faf02",
+   "gone": "8296afa6-85dc-4334-8d28-1d7dd9b0a598",
+   "name": "ПЛАЗМА Мини Со Чоколаден Прелив 170г",
+   "members": [
+    "61dee046-87e1-49ad-beb7-bbbde7aabf8e"
+   ]
+  },
+  {
+   "keep": "037494fb-b231-4208-9391-edcc8003afc3",
+   "gone": "8c66fbc8-0907-415c-890f-521f419fcccf",
+   "name": "ПЛАЗМА Бамби Мини Мини Банана 45г",
+   "members": [
+    "a2376e69-e186-4164-8733-720848d69d38"
+   ]
+  },
+  {
+   "keep": "4ab9a2fb-f2ec-4310-939f-4f937edc5d2f",
+   "gone": "50ac04ee-8d59-4b01-9f28-b4f337da6fc4",
+   "name": "ПЛАЗМА Мини Мини 4+1 5x275г",
+   "members": [
+    "ee4c4e27-bd22-4b14-8dae-de1993db668d"
+   ]
+  },
+  {
+   "keep": "4ab9a2fb-f2ec-4310-939f-4f937edc5d2f",
+   "gone": "a6c859b0-baae-42f1-82e1-7b5a9cbf95ce",
+   "name": "ПЛАЗМА Сет Мини Мини 4+1 Подарок",
+   "members": [
+    "9f4c4360-2edb-4c0e-b4eb-027336fbb933"
+   ]
+  },
+  {
+   "keep": "ae63c260-e037-41c6-b284-c81c2083d260",
+   "gone": "7cd5d1bc-e6d5-45ba-9c80-e632c6dc9a22",
+   "name": "ПЛАЗМА Мелена Сет 2*300г Со Подарок",
+   "members": [
+    "1c962b9a-70c1-41ed-a67d-3747d1848ff3",
+    "b2326829-fdca-4c4e-a06f-825d5767c6b7"
+   ]
+  },
+  {
+   "keep": "ae63c260-e037-41c6-b284-c81c2083d260",
+   "gone": "e7256030-722e-4b6d-bc0d-c8f201fa8e57",
+   "name": "ПЛАЗМА Мелена Со Фриго Чинија 2x300г",
+   "members": [
+    "16bfc541-a05c-4f60-92f0-426c7a2275e5"
+   ]
+  },
+  {
+   "keep": "ae63c260-e037-41c6-b284-c81c2083d260",
+   "gone": "3cc40ac1-7f4e-4985-8e7d-c9b305db3d80",
+   "name": "ПЛАЗМА Мелена Со Подарок Фриго 2х300гр",
+   "members": [
+    "a8064845-8245-42ea-a0e4-a2f9e0eb30be"
+   ]
+  },
+  {
+   "keep": "5ce50225-c60c-40ba-96de-b9a1d43e77a0",
+   "gone": "83164bb5-9075-41ae-aed0-26903c7e4302",
+   "name": "ПЛАЗМА Кекс Мелен 2х300гр + Лимена Кутија",
+   "members": [
+    "8d478563-04ca-4b05-bbbf-bf941474a212"
+   ]
+  },
+  {
+   "keep": "c78fa817-cb60-43ff-afd9-8c1fed25fc56",
+   "gone": "f192cf0e-5e5d-4b2e-8ad8-43095269d71a",
+   "name": "ПЛАЗМА Бамби Сет 3+1 4x150г",
+   "members": [
+    "21dc7778-e1a1-4385-b850-dc7eb89419a5"
+   ]
+  },
+  {
+   "keep": "c78fa817-cb60-43ff-afd9-8c1fed25fc56",
+   "gone": "46b86eb4-675a-44f8-9842-87eb03f481ef",
+   "name": "ПЛАЗМА 3+1 -150 Gratis",
+   "members": [
+    "358710b4-1320-4eb7-88ab-1022ce992818"
+   ]
+  },
+  {
+   "keep": "6d79987c-67b3-4a69-8b2d-eaa42ba14481",
+   "gone": "2e05c9c4-749e-4c73-9f5b-625238ea4af4",
+   "name": "ПЛАЗМА Ролс Вафли Со Кокос",
+   "members": [
+    "ca24ba1d-c18f-40bf-86de-1632ec7deaaf",
+    "2c8d23ee-8e58-4717-9d4e-11e808a1d371"
+   ]
+  },
+  {
+   "keep": "d726e8f3-64e8-4d4b-9028-172b05290f50",
+   "gone": "84a09700-66e3-4fa9-9958-d27a55c84a71",
+   "name": "ПЛАЗМА Ролс Вафли Со Крем Од Кикирики",
+   "members": [
+    "65b967cc-fae2-4585-8c3a-90efcf1e958d",
+    "ca485fb5-d98b-4776-ae44-cca060da6701",
+    "bda85b10-01a3-4076-91aa-6a3faecaf3b8"
+   ]
+  },
+  {
+   "keep": "021347e0-cccc-4d09-b90b-c31eccd20e03",
+   "gone": "1e29e77a-2d5d-460a-9e70-680daff48596",
+   "name": "ПЛАЗМА Ролс Вафли Со Крем Од Лешник",
+   "members": [
+    "d1946bc1-4578-49ca-b73e-da31320ed577",
+    "a39d7ff2-17e0-45d2-9f9a-78b3c0983347",
+    "696746cb-0a36-469d-92a9-3cb218037393"
+   ]
+  }
+ ],
+ "images": []
+}

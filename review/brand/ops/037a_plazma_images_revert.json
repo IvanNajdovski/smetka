@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "96cdd300-9173-4c9a-8607-cbeb86049b1f",
+  "canonical_name": "Плазма",
+  "canonical_name_en": "Plazma",
+  "website_url": "https://www.bambi.rs/plazma",
+  "logo_url": "https://img.smetka.mk/brands/96cdd300-9173-4c9a-8607-cbeb86049b1f-logo-cf2db5d90d.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/96cdd300-9173-4c9a-8607-cbeb86049b1f-image-e4a6df29a4.webp",
+  "logo_source_url": null,
+  "description": "Plazma is Bambi's classic Serbian tea biscuit, sold whole and ground for cakes, and in chocolate, filled and seasonal versions.",
+  "notes": "REVIEW: row 72ee0c4f (Plazma Plus) moved here from Плазма Плус in 0j.",
+  "manufacturer_id": "14b19a15-0291-4c56-b6c5-83dbf44d95c6"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Плазма е класичниот српски чаен бисквит на Бамби, што се продава цел и мелен за торти, и во чоколадни, полнети и сезонски верзии."
+  ],
+  [
+   "sq",
+   null,
+   "Plazma është biskota klasike serbe e çajit e Bambi, që shitet e plotë dhe e bluar për torta, dhe në versione me çokollatë, të mbushura dhe sezonale."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "583a0dab-74d3-47f8-a19e-42e21bde3e2e",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2025/08/keks-bambi-plazma-400g-68a4587dd2b6d.png"
+  },
+  {
+   "gold": "49b08acb-c87c-406d-8bb6-e80306b27dc5",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/11/keks-plazma-jabuka-brusnica-150g-6916dc23e12fa.jpeg"
+  },
+  {
+   "gold": "2af4f542-09a8-48f1-ae57-749693287f0f",
+   "url": "https://www.ukusibalkana.com/wp-content/uploads/2017/10/P635589240564374512_coko_plazma_135-1.gif"
+  },
+  {
+   "gold": "fdd1c1cc-a05d-4eb4-bdfc-ff5e3660be5d",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/08/keks-plazma-mini-mini-coko-jagoda-milshake-170g-68a45537eb1de.png"
+  },
+  {
+   "gold": "021347e0-cccc-4d09-b90b-c31eccd20e03",
+   "url": "https://cdn.powered-by-nitrosell.com/product_images/23/5695/large-bambi-plazma-chocolate-rolls-filled-with-hazelnut-cream-98g.jpg"
+  },
+  {
+   "gold": "d726e8f3-64e8-4d4b-9028-172b05290f50",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2026/02/vafl-plazma-rolsi-kiriki-130g-6999695d2e4ea.png"
+  },
+  {
+   "gold": "6d79987c-67b3-4a69-8b2d-eaa42ba14481",
+   "url": "https://img.ep-cdn.com/i/500/500/rf/rfsujaoiqblnephxvcty/plazma-vafl-rolsi-kokos-130g-cene.jpg"
+  }
+ ]
+}

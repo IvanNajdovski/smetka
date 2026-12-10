@@ -944,3 +944,22 @@ Products: 104 → 76 (`ops/036_perfex.json`).
   Perfex cloths), Spar's Mega 2/1 and yellow 2/1 kitchen rolls.
 
 Images: 6 of 11 imageless golds at 3+ chains.
+
+## 037 Plazma (Bambi), 13 chains
+
+Page: Bambi's Plazma page, logo and text OK.
+
+Products: 94 → 69 (`ops/037_plazma.json`). Tinex's "МЕЛЕНА 800" moved
+from whole to ground 800 g; Vero's "3+1 (450ГР)" set moved from the 450 g
+biscuit to the 3x150+150 set. Merged: Tinex's bare "КОЦКА 130" and
+"СТИКСИ"-less twins, Zurmarket's Stiksi rows, Vero's short-dated copies,
+cranberry-almond winter 150 g (Zito's "јаболка и брусница" too), cheese
+and olive 140 g, mini mini chocolate 170 g (three wordings), mini mini
+strawberry-choco 170 g, the 4+1 mini mini and 3+1 biscuit sets, the frigo
+2x300 g sets, waffle rolls with no size into the 98 g ones.
+Left: the 2x300 g ground sets with different gifts (tin box, cup,
+container), Montenegro's 130 g rolls (other size), Ramstore's "БАКЛАВА СО
+ОРЕВИ 60Г" (no Plazma word; probably not Bambi, left for a brand pass).
+Names: the maker word "Бамби"/"Bambi" dropped after the brand.
+
+Images: 7 of 13 imageless golds at 3+ chains (sets skipped).
