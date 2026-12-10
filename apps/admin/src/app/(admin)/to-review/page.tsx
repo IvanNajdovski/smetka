@@ -264,10 +264,10 @@ const ToReviewContent = () => {
       </div>
 
       <div className="mb-6 space-y-3">
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <div className="flex flex-col gap-3">
           {REVIEW_GROUPS.map((g) => (
-            <div key={g.label} className="flex flex-col gap-1.5" role="group" aria-label={g.label}>
-              <span className="text-xs font-medium uppercase tracking-wide text-slate">{g.label}</span>
+            <div key={g.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4" role="group" aria-label={g.label}>
+              <span className="text-xs font-medium uppercase tracking-wide text-slate sm:w-28 sm:shrink-0 sm:pt-2">{g.label}</span>
               <div className="flex flex-wrap gap-2">
                 {g.tabs.map((t) => (
                   <button key={t} type="button" className={pillClass(tab === t)} onClick={() => pickTab(t)}>
