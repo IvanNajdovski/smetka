@@ -8,6 +8,8 @@ import type {
   ILandingCompareProduct,
   ILandingHighlight,
   ILandingOffer,
+  ILandingPriceLevel,
+  ILandingPriceMoves,
   ILandingProduct,
   TLandingDeal,
   TPosno,
@@ -518,4 +520,75 @@ export const newProductLists = (rows: { chain_id: string; gid: string; ok: boole
     }
   }
   return { market, byChain };
+};
+
+/** each chain's price level from its department rows (those with an index):
+ *  the index weighted by products compared, and every department, most
+ *  products compared first. A chain under `minCompared` gets none. */
+export const priceLevels = (rows: IDepartmentStatRow[], minCompared: number): Map<string, ILandingPriceLevel> => {
+  const byChain = new Map<string, IDepartmentStatRow[]>();
+  for (const r of rows) {
+    if (r.priceIndex === null || r.productsCompared <= 0) continue;
+    byChain.set(r.chainId, [...(byChain.get(r.chainId) ?? []), r]);
+  }
+  const out = new Map<string, ILandingPriceLevel>();
+  for (const [chainId, list] of byChain) {
+    const compared = list.reduce((n, r) => n + r.productsCompared, 0);
+    if (compared < minCompared) continue;
+    const index = list.reduce((n, r) => n + (r.priceIndex as number) * r.productsCompared, 0) / compared;
+    out.set(chainId, {
+      index: Math.round(index * 1000) / 1000,
+      productsCompared: compared,
+      departments: [...list]
+        .sort((a, b) => b.productsCompared - a.productsCompared || a.departmentNameEn.localeCompare(b.departmentNameEn))
+        .map((r) => ({
+          id: r.departmentId,
+          name: r.departmentName,
+          nameEn: r.departmentNameEn,
+          nameSq: r.departmentNameSq,
+          index: r.priceIndex as number,
+          productsCompared: r.productsCompared,
+        })),
+    });
+  }
+  return out;
+};
+
+/** one chain and department's shelf price moves (landing.service priceMoves) */
+export interface IPriceMoveRow {
+  chainId: string;
+  since: string;
+  day: string;
+  departmentId: string;
+  name: string;
+  nameEn: string;
+  nameSq?: string;
+  compared: number;
+  down: number;
+  up: number;
+}
+
+/** each chain's moves summed over its departments, with the department that
+ *  changed most; a chain under `minCompared` products gets none */
+export const priceMovesByChain = (rows: IPriceMoveRow[], minCompared: number): Map<string, ILandingPriceMoves> => {
+  const out = new Map<string, ILandingPriceMoves>();
+  const top = new Map<string, IPriceMoveRow>();
+  for (const r of rows) {
+    const m = out.get(r.chainId) ?? { since: r.since, day: r.day, compared: 0, down: 0, up: 0 };
+    m.compared += r.compared;
+    m.down += r.down;
+    m.up += r.up;
+    out.set(r.chainId, m);
+    const best = top.get(r.chainId);
+    if (r.down + r.up > 0 && (!best || r.down + r.up > best.down + best.up)) top.set(r.chainId, r);
+  }
+  for (const [chainId, m] of out) {
+    if (m.compared < minCompared) {
+      out.delete(chainId);
+      continue;
+    }
+    const t = top.get(chainId);
+    if (t) m.topDepartment = { id: t.departmentId, name: t.name, nameEn: t.nameEn, nameSq: t.nameSq, down: t.down, up: t.up };
+  }
+  return out;
 };

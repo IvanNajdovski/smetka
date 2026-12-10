@@ -23,8 +23,10 @@ import {
   newProductLists,
   dealsOfBrands,
   companyBrandGroups,
+  priceLevels,
+  priceMovesByChain,
 } from './landing.helpers.js';
-import type { IDepartmentProducts, IDepartmentStatRow } from './landing.helpers.js';
+import type { IDepartmentProducts, IDepartmentStatRow, IPriceMoveRow } from './landing.helpers.js';
 
 const row = (chainId: string, dept: string, o: Partial<IDepartmentStatRow>): IDepartmentStatRow => ({
   chainId,
@@ -520,5 +522,55 @@ describe('companyBrandGroups', () => {
     expect(madeBrands.map((b) => b.id)).toEqual(['m3', 'm1']);
     // m1 is made by the company, so only under "makes"
     expect(distributedBrands.map((b) => b.id)).toEqual(['d2', 'd1']);
+  });
+});
+
+describe('priceLevels', () => {
+  const row = (chainId: string, dept: string, compared: number, priceIndex: number | null): IDepartmentStatRow => ({
+    chainId,
+    departmentId: dept,
+    departmentName: dept,
+    departmentNameEn: dept,
+    products: compared,
+    promos: 0,
+    productsCompared: compared,
+    priceIndex,
+  });
+
+  it('weights the index by products compared and lists departments biggest first', () => {
+    const levels = priceLevels([row('a', 'drinks', 100, 1.1), row('a', 'dairy', 300, 0.9), row('a', 'meat', 50, null)], 100);
+    expect(levels.get('a')?.index).toBe(0.95);
+    expect(levels.get('a')?.productsCompared).toBe(400);
+    expect(levels.get('a')?.departments.map((d) => d.id)).toEqual(['dairy', 'drinks']);
+  });
+
+  it('leaves out a chain with too few products compared', () => {
+    expect(priceLevels([row('b', 'dairy', 40, 0.8)], 100).has('b')).toBe(false);
+  });
+});
+
+describe('priceMovesByChain', () => {
+  const row = (chainId: string, dept: string, compared: number, down: number, up: number): IPriceMoveRow => ({
+    chainId,
+    since: '2026-12-02',
+    day: '2026-12-09',
+    departmentId: dept,
+    name: dept,
+    nameEn: dept,
+    compared,
+    down,
+    up,
+  });
+
+  it('sums the departments and names the one that changed most', () => {
+    const m = priceMovesByChain([row('a', 'dairy', 100, 5, 1), row('a', 'drinks', 100, 2, 9)], 100).get('a');
+    expect(m).toMatchObject({ compared: 200, down: 7, up: 10, since: '2026-12-02', day: '2026-12-09' });
+    expect(m?.topDepartment?.id).toBe('drinks');
+  });
+
+  it('has no top department when nothing moved, and drops small chains', () => {
+    const moves = priceMovesByChain([row('a', 'dairy', 150, 0, 0), row('b', 'dairy', 20, 3, 0)], 100);
+    expect(moves.get('a')?.topDepartment).toBeUndefined();
+    expect(moves.has('b')).toBe(false);
   });
 });

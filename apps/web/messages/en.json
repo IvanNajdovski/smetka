@@ -65,7 +65,20 @@
     "viewChain": "Visit {chain}",
     "storesAndOffers": "Stores and flyers",
     "flyers": "Current flyers",
-    "fallbackLead": "Prices and promotions from {chain}'s own lists, every day."
+    "fallbackLead": "Prices and promotions from {chain}'s own lists, every day.",
+    "priceLevel": "Price level",
+    "priceBelow": "{pct}% below the market",
+    "priceAbove": "{pct}% above the market",
+    "priceEven": "At the market price",
+    "priceCompared": "Across {count, plural, one {# product} other {# products}} also sold at other chains",
+    "priceMoves": "Shelf prices since {since}",
+    "pricesDown": "{count} cheaper",
+    "pricesUp": "{count} dearer",
+    "pricesMostIn": "Most changes in {department}",
+    "pricesSteady": "No changes across {count, plural, one {# product} other {# products}}",
+    "flyersLink": "{count, plural, one {Flyer} other {Flyers (#)}}",
+    "priceAll": "{count, plural, one {# more department} other {# more departments}}",
+    "priceFewer": "Show fewer"
   },
   "ChainPage": {
     "unavailable": "This chain isn't available right now.",
@@ -89,7 +102,8 @@
     "statTowns": "Towns",
     "statProducts": "Products today",
     "viewDeals": "This week's deals",
-    "findStore": "Find a store"
+    "findStore": "Find a store",
+    "flyersTitle": "{chain} flyers"
   },
   "ChainTabs": {
     "scrollLeft": "Scroll left",
@@ -402,7 +416,10 @@
     "legal": "Legal",
     "slogan": "Shopping, made easier",
     "allBrands": "All brands",
-    "allChains": "All chains and stores"
+    "allChains": "All chains and stores",
+    "social": "Smetka on social media",
+    "facebook": "Smetka on Facebook (opens in a new tab)",
+    "instagram": "Smetka on Instagram (opens in a new tab)"
   },
   "FilterChipRow": {
     "scrollLeft": "Scroll left",

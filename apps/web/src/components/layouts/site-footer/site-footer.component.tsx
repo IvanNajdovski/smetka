@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { EnvelopeIcon } from '@heroicons/react/24/outline';
+
+import { SocialIcon } from '@/components/icons/social-icon/social-icon.component';
 import { AppLogo } from '@smetka/ui';
 
 import { Link } from '@/i18n/navigation';
@@ -14,7 +16,7 @@ import {
   SHOW_PROMOTIONS_EVENT,
 } from '@/components/layouts/products-section/products-section.constants';
 
-import { FOOTER_CONTACT_EMAIL, FOOTER_LINK_CLASS } from './site-footer.constants';
+import { FOOTER_CONTACT_EMAIL, FOOTER_SOCIAL_LINKS, FOOTER_LINK_CLASS } from './site-footer.constants';
 
 // every page's footer: the wordmark and what the site is, the chains (from
 // the hero's quick request, cached), the home page's sections, contact (with the store requests) and
@@ -96,6 +98,23 @@ export const SiteFooter = () => {
             <EnvelopeIcon aria-hidden className="size-4" />
             {FOOTER_CONTACT_EMAIL}
           </a>
+          <ul aria-label={t('social')} className="mt-3 flex items-center gap-2">
+            {FOOTER_SOCIAL_LINKS.map((l) => (
+              <li key={l.network}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  data-umami-event="social"
+                  data-umami-event-network={l.network}
+                  aria-label={t(l.network === 'facebook' ? 'facebook' : 'instagram')}
+                  className="flex size-9 items-center justify-center rounded-control border border-line text-ink-2 transition-colors hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                  <SocialIcon network={l.network} className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
           <div className="mt-4 flex flex-col items-start gap-3">
             <RequestChainButton />
             <RequestChainButton owner />

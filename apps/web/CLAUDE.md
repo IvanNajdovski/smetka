@@ -260,7 +260,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
   `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
-- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the logo panel with the flyers under it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
+- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
   each highlight row is its own Embla row of `product-card`s, with "View
@@ -280,7 +280,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the next page loading at the row's end; under the brands and "Show more", all brands, top 30 by products, on the tilted `band` ribbon, from `GET /landing/hero/chains`), then
   `layouts/home-about` and `layouts/app-teaser`. Every page ends with
   `layouts/site-footer` (chains from `GET /landing/hero/chains`, home
-  sections, contact, language). Nested carousels pass
+  sections, contact with the Facebook and Instagram links from
+  `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
@@ -362,10 +363,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
   hero's logo, the department page's heading and the product page's price
   rows; product cards don't link chains, the card is already a link): the
-  chain with website, store count and flyers, its hero highlights
+  chain with website and store count, the same `chain-price-panel` as its
+  hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, then everything it
-  sells on the compare list. **Server-rendered**: `page.tsx` fetches
+  `maps/store-map` beside a list with a town filter, everything it
+  sells on the compare list, and its brands. Its flyers sit in the header
+  under the buttons as `lists/flyer-link-list` rows (small cover, name,
+  dates; 2 columns from sm), `#flyers`, where the hero's flyer link lands. **Server-rendered**: `page.tsx` fetches
   `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
   `API_URL` overrides the base on the server), passes it as react-query
   `initialData`, sets `generateMetadata` and revalidates hourly. Anything a

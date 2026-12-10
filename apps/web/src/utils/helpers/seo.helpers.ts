@@ -1,7 +1,7 @@
 import type { IBrandPage, ICompanyPage, IProductPage } from '@smetka/shared-types';
 
 import { isAsideOffer } from './offer.helpers';
-import { SITE_CONTACT_EMAIL, SITE_NAME, SITE_URL } from '@/utils/constants/site.constants';
+import { SITE_CONTACT_EMAIL, SITE_FACEBOOK_URL, SITE_INSTAGRAM_URL, SITE_NAME, SITE_URL } from '@/utils/constants/site.constants';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -140,6 +140,7 @@ export const siteJsonLd = (locale: TLocale, description: string): object => ({
       url: SITE_URL,
       logo: `${SITE_URL}/icon1.png`,
       email: SITE_CONTACT_EMAIL,
+      sameAs: [SITE_FACEBOOK_URL, SITE_INSTAGRAM_URL],
     },
     {
       '@type': 'WebSite',

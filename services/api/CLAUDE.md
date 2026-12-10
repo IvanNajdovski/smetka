@@ -813,7 +813,13 @@ product is dropped. Plus the chain's flyers from its latest
 `fetch_flyers.py` run that haven't expired, by `position`, and the slide's
 `brands`: the chain's `CHAIN_BRANDS` brands (with a logo) with the most
 released gold it listed in the last 14 days (its own label counts, other
-chains' don't). `GET /landing/hero/chains` is the quick part (chains, flyers,
+chains' don't). Each slide also gets `priceLevel` (`priceLevels()`: the
+department price indexes weighted by products compared, 100+ compared,
+and every department, most compared first) and `priceMoves`
+(`priceMovesByChain()`: shelf prices, the regular price where on promotion,
+of released first-class gold that moved over 1% between the oldest and the
+newest of the chain's own kept `gold_chain_prices` days, 100+ products
+priced on both, with the department that changed most). `GET /landing/hero/chains` is the quick part (chains, flyers,
 day, all-brands `brands`; cheap queries) so the web draws the tabs before the
 slow highlights. No auth. Both are cached in memory for 10 minutes; a stale
 value is served while it rebuilds in the background, and the hero is built
@@ -953,7 +959,7 @@ Department rows also carry `subcategories` (each with its product count,
 biggest first, from the same `cur` CTE) for the row's own chips.
 
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
-otherwise), its highlights and flyers taken from the cached hero slide (so
+otherwise), its highlights, flyers, `priceLevel` and `priceMoves` taken from the cached hero slide (so
 they match the home page; empty when the chain has no slide), and its
 stores (not `excluded_from_comparison`) with coordinates from
 `services/ingest`'s `geocode_stores.py`. `approximate` is

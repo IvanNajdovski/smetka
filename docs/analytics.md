@@ -29,6 +29,7 @@ ask for its numbers.
   | `follow` / `unfollow` | `productId` |
   | `open-product` | `from: hero \| deals \| compare \| brand \| chain` |
   | `chain-website`, `chain-flyer` | `chain` (slug) |
+  | `social` | `network` (facebook, instagram): a footer social link |
   | `sign-up`, `log-in` | none |
   | `theme` | `mode: light \| dark` |
 

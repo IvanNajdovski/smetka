@@ -112,6 +112,46 @@ export interface ILandingSlide {
   /** the brands with the most products at this chain (with a logo), for the
    *  slide's own ribbon */
   brands?: ILandingBrandRef[];
+  /** how its prices compare with the other chains' (none with too few
+   *  products compared) */
+  priceLevel?: ILandingPriceLevel;
+  /** its shelf prices that changed over the last week (none without two
+   *  days of prices) */
+  priceMoves?: ILandingPriceMoves;
+}
+
+/** a department's (or the whole chain's) price index: the chain's price over
+ *  the other chains' median, averaged over the products compared; 0.92 = 8%
+ *  below the market */
+export interface ILandingPriceLevelDepartment {
+  id: string;
+  name: string;
+  nameEn: string;
+  nameSq?: string;
+  index: number;
+  productsCompared: number;
+}
+
+export interface ILandingPriceLevel {
+  /** over every department with an index, weighted by products compared */
+  index: number;
+  productsCompared: number;
+  /** every department with an index, most products compared first */
+  departments: ILandingPriceLevelDepartment[];
+}
+
+/** shelf (regular, not promotion) prices that moved by more than 1% between
+ *  two days of the chain's prices */
+export interface ILandingPriceMoves {
+  /** the earlier and the later day (YYYY-MM-DD) */
+  since: string;
+  day: string;
+  /** products priced on both days */
+  compared: number;
+  down: number;
+  up: number;
+  /** the department with the most changes, if any changed */
+  topDepartment?: { id: string; name: string; nameEn: string; nameSq?: string; down: number; up: number };
 }
 
 /** the hero's quick part (GET /landing/hero/chains): the tabs, logos and
