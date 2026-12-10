@@ -505,3 +505,7 @@ bikini & underarm 16, Minima face 16, face 20 and 32; men's intimate kit
 - Left: Zegin's /8 and /10 packs, Montenegro's "30 ГР" wax rows, Kipper's
   plain cream 100, dm's plain 400 ml pump, Spar's "GOLEMI 20/1 ROZEVI" in
   Sensitive strips, Montenegro's "НАТУРАЛ" 100 ml cream.
+
+Images (`ops/018b_veet_images.json`): 1 of 2 imageless golds sold at 3+
+chains (18 → 19): Sensitive 400 ml pump. Skipped strips "со билки" (no
+matching pack).
