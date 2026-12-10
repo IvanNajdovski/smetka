@@ -1,0 +1,322 @@
+{
+ "brand": {
+  "id": "df50cff4-f159-439b-9851-8814cacce923",
+  "canonical_name": "Фруктал",
+  "canonical_name_en": "Fructal",
+  "website_url": "https://www.fructal.si/",
+  "logo_url": "https://img.smetka.mk/brands/df50cff4-f159-439b-9851-8814cacce923-logo-9f0c79774c.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/df50cff4-f159-439b-9851-8814cacce923-image-67a3b20040.webp",
+  "logo_source_url": null,
+  "description": "Fructal is the Slovenian maker's own name on fruit juices and nectars, beetroot and other vegetable juices, and Frst drinks such as aloe vera and orange-ginger detox.",
+  "notes": "REVIEW: Zur Market \"ШЕКЕР КАФЕАВ ДЕМЕРАРА 400Г ФРУК\" is probably not Fructal; left in place.",
+  "manufacturer_id": "2783af54-7bb6-46a6-b635-f1639d9ea21e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фруктал е името на словенечкиот производител на овошни сокови и нектари, сок од цвекло и други зеленчукови сокови и пијалоци Фрст како алое вера и детокс со портокал и ѓумбир."
+  ],
+  [
+   "sq",
+   null,
+   "Fructal është emri i vetë prodhuesit slloven mbi lëngje frutash dhe nektarë, lëng panxhari dhe lëngje të tjera perimesh, si dhe pijet Frst si aloe vera dhe detoks portokall-xhenxhefil."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea",
+   "canonical_name": "ФРУКТАЛ Сок Од Портокал 100% 1л",
+   "canonical_name_en": "FRUCTAL Orange Juice 100% 1l"
+  },
+  {
+   "id": "f3412eed-0714-4025-92b3-77c07c5a6fd2",
+   "canonical_name": "ФРУКТАЛ Сок Портокал 100% 1л",
+   "canonical_name_en": "FRUCTAL Orange Juice 100% 1l"
+  },
+  {
+   "id": "20ac36e1-9bda-415b-aab3-f6c1cdc3dc0f",
+   "canonical_name": "ФРУКТАЛ Наоми Сок Од Цвекло 0.7л",
+   "canonical_name_en": "FRUCTAL Naomi Beetroot Juice 0.7l"
+  },
+  {
+   "id": "98535f11-7baa-4c93-9473-a7a23b8f5494",
+   "canonical_name": "ФРУКТАЛ Двојно Ц 0.2л",
+   "canonical_name_en": "FRUCTAL Double C 0.2l"
+  },
+  {
+   "id": "7f9e3057-f421-4f30-9ab4-75d98cbb5052",
+   "canonical_name": "ФРУКТАЛ Двојно Ц 1л",
+   "canonical_name_en": "FRUCTAL Double C 1l"
+  },
+  {
+   "id": "ff215e6c-87c5-473d-b880-2a55bf003b1a",
+   "canonical_name": "ФРУКТАЛ Сок Двоен Ц Слим 1л",
+   "canonical_name_en": "FRUCTAL Double C Slim Juice 1l"
+  },
+  {
+   "id": "a0787e2f-1596-47d3-9794-205770c67526",
+   "canonical_name": "ФРУКТАЛ Коктел Морков И Портокал 1л",
+   "canonical_name_en": "FRUCTAL Cocktail Carrot & Orange 1l"
+  },
+  {
+   "id": "4647eb08-cd62-41fa-8656-eb317f65ae31",
+   "canonical_name": "ФРУКТАЛ Нектар Портокал Слим 1л",
+   "canonical_name_en": "FRUCTAL Nectar Orange Slim 1l"
+  }
+ ],
+ "links": [
+  {
+   "silver": "e0a39ce7-dda8-4063-8a25-cefb4ff3758d",
+   "from": "f3412eed-0714-4025-92b3-77c07c5a6fd2",
+   "to": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea"
+  },
+  {
+   "silver": "49ee99c4-0d4c-4c3d-8574-2180eabd151d",
+   "from": "f3412eed-0714-4025-92b3-77c07c5a6fd2",
+   "to": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea"
+  },
+  {
+   "silver": "57a53adc-78be-467d-9afb-3cb2d3dcfb87",
+   "from": "f3412eed-0714-4025-92b3-77c07c5a6fd2",
+   "to": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea"
+  },
+  {
+   "silver": "fab1981c-ca84-40bd-93be-aac1f1bfc759",
+   "from": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea",
+   "to": "f3412eed-0714-4025-92b3-77c07c5a6fd2"
+  },
+  {
+   "silver": "b55d746f-0047-421b-98e2-e72b408f5475",
+   "from": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea",
+   "to": "f3412eed-0714-4025-92b3-77c07c5a6fd2"
+  },
+  {
+   "silver": "f9abcc24-9755-4474-9a67-3821c28f60a6",
+   "from": "c5476ce0-ae4e-4343-b17f-8ccfb0186fea",
+   "to": "f3412eed-0714-4025-92b3-77c07c5a6fd2"
+  },
+  {
+   "silver": "b9be4130-8fe4-47fb-a3e8-726130e59888",
+   "from": "97004daa-f125-4267-83ea-d8fa22065be3",
+   "to": "ff215e6c-87c5-473d-b880-2a55bf003b1a"
+  },
+  {
+   "silver": "762b7671-00a8-4e81-9707-f2ad38577937",
+   "from": "97004daa-f125-4267-83ea-d8fa22065be3",
+   "to": "7f9e3057-f421-4f30-9ab4-75d98cbb5052"
+  },
+  {
+   "silver": "1fc869db-1283-402c-8e2e-ca3f2e5d20de",
+   "from": "97004daa-f125-4267-83ea-d8fa22065be3",
+   "to": "97004daa-f125-4267-83ea-d8fa22065be3"
+  },
+  {
+   "from": "74431237-2ead-418f-8068-02300391ac8c",
+   "new": "915a9cf8-2b99-46c6-98f3-0945b68bd6e7",
+   "silver": [
+    "cb3e89e3-f302-4675-acb4-1df1044ea48a"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "3310ed05-e0c2-46f3-b56c-c271b354b4e8",
+   "gone": "83a03dcd-afb6-492c-a8b1-5a32448f0c4b",
+   "name": "ФРУКТАЛ Класик Боровница Грозје 1л",
+   "members": [
+    "9b9b4b7e-e1b2-45a4-ace1-9f412334c319"
+   ]
+  },
+  {
+   "keep": "3310ed05-e0c2-46f3-b56c-c271b354b4e8",
+   "gone": "fc27730c-f3f3-4a2c-9977-10850625f51c",
+   "name": "ФРУКТАЛ Класик Сок Боровница И Грозје 1л",
+   "members": [
+    "dfff093b-10d2-4399-bdc9-bb205178a9ab"
+   ]
+  },
+  {
+   "keep": "74431237-2ead-418f-8068-02300391ac8c",
+   "gone": "da20b276-c694-48c5-ab1c-48e96509c8e5",
+   "name": "ФРУКТАЛ Класик Сок Вишна И Јаболко 1л",
+   "members": [
+    "f60ea95a-4dc1-40d0-8dff-191a46c6749c",
+    "214758b3-ef66-4570-a417-3a8afe2310f8"
+   ]
+  },
+  {
+   "keep": "e1620b0b-9658-4694-b984-3b8ef9490061",
+   "gone": "7c64ac32-dfb7-4714-ba65-dc95529b12b3",
+   "name": "ФРУКТАЛ Класик Праска 1000мл",
+   "members": [
+    "18d0bf63-cfe7-468a-869e-177b332595fd"
+   ]
+  },
+  {
+   "keep": "07a14f0b-8469-450c-9b84-aa6d7d7d7862",
+   "gone": "e32b9d6d-f933-4d42-be99-827d2732389e",
+   "name": "ФРУКТАЛ Фруктил Сок Класик Малина 1л",
+   "members": [
+    "0cf9c733-8cb6-499b-8489-57386ea740ca"
+   ]
+  },
+  {
+   "keep": "a0787e2f-1596-47d3-9794-205770c67526",
+   "gone": "72ed6e61-fb29-45a7-b962-95cfd221c8ab",
+   "name": "ФРУКТАЛ Класик Морков И Портокал 1л",
+   "members": [
+    "22fa9b74-c44f-4c5b-b7f3-4b3e81fa076f",
+    "dba71099-54e1-4d01-9d66-37d666557b76"
+   ]
+  },
+  {
+   "keep": "a0787e2f-1596-47d3-9794-205770c67526",
+   "gone": "14b0f5cd-69b5-400f-9644-54ecc1eeffff",
+   "name": "ФРУКТАЛ Мор-Портокал Лимон 1л",
+   "members": [
+    "4ea35863-5d8f-4c12-9876-f55cbeb39f6a"
+   ]
+  },
+  {
+   "keep": "d97146e9-aecf-43e8-b8f5-4016cd899b03",
+   "gone": "b2571674-9c97-4a76-b676-929661069d0f",
+   "name": "ФРУКТАЛ Пијалок Вишна Слим 1л",
+   "members": [
+    "dcabdce4-3ef7-4a27-83d2-fe45f3314d51"
+   ]
+  },
+  {
+   "keep": "4647eb08-cd62-41fa-8656-eb317f65ae31",
+   "gone": "75e0c1df-e405-4ec6-8e42-7d27c19cb181",
+   "name": "ФРУКТАЛ Портокал Слим 1л",
+   "members": [
+    "af196f68-84f5-452e-b7b5-fd7259b808c4"
+   ]
+  },
+  {
+   "keep": "ff215e6c-87c5-473d-b880-2a55bf003b1a",
+   "gone": "4dfb0579-ecaa-475a-ac30-2157b850e59c",
+   "name": "ФРУКТАЛ Пијалок Двојно Ц Слим 1л",
+   "members": [
+    "227ba7c2-4810-4921-8e00-4b7cdd9f5b16"
+   ]
+  },
+  {
+   "keep": "98535f11-7baa-4c93-9473-a7a23b8f5494",
+   "gone": "3c598b79-5aea-4fb6-aa76-13526df0a33e",
+   "name": "ФРУКТАЛ Сок Од Портокал Двојно Ц 200мл",
+   "members": [
+    "11f9c9f0-b42f-4f1a-a3d5-343f0cc90268"
+   ]
+  },
+  {
+   "keep": "98535f11-7baa-4c93-9473-a7a23b8f5494",
+   "gone": "0473d69c-d258-45aa-ba8e-34f633adae6c",
+   "name": "ФРУКТАЛ Двоен Ц Сок 0.2л",
+   "members": [
+    "4d21a1fe-c324-409d-889e-507a578caaa4"
+   ]
+  },
+  {
+   "keep": "97004daa-f125-4267-83ea-d8fa22065be3",
+   "gone": "0e710ad1-26cc-4ece-af1c-65152bd48263",
+   "name": "ФРУКТАЛ Сок Двојни Ц Аце 1л",
+   "members": [
+    "6795d4c8-ae43-47a7-a896-73c7f8c6261d",
+    "da40cb52-12f8-4cab-b3a3-d8f24dbf78d5"
+   ]
+  },
+  {
+   "keep": "7f9e3057-f421-4f30-9ab4-75d98cbb5052",
+   "gone": "d50ae41c-9464-4425-a3aa-16441b311fbd",
+   "name": "ФРУКТАЛ Сок Портокал Двојно Ц 1л",
+   "members": [
+    "c29f6eb5-eb19-409d-b566-2976f9263249"
+   ]
+  },
+  {
+   "keep": "ade2c3a8-e9d2-44d3-990f-a12d571afa1e",
+   "gone": "75f4423d-0c65-4425-889c-b0fa6b475872",
+   "name": "ФРУКТАЛ Двојно Ц Аце 250мл",
+   "members": [
+    "9dbb35b9-3c65-40ab-b0d5-d4899a0ce3e0"
+   ]
+  },
+  {
+   "keep": "0fbb0397-b569-4e9a-930f-25567699a5d9",
+   "gone": "79e7e9da-3b39-433c-9a4a-ffddbcaad997",
+   "name": "ФРУКТАЛ Сет Вишна И Јаболко 1л",
+   "members": [
+    "fe95ff91-1620-451d-a828-4a1e343ed985",
+    "c7566e9e-43d7-4061-a4f4-354cada42683"
+   ]
+  },
+  {
+   "keep": "0fbb0397-b569-4e9a-930f-25567699a5d9",
+   "gone": "f94aff2a-589e-4594-9bbb-3fface031dc2",
+   "name": "ФРУКТАЛ Слим Сок Вишна И Јаболко 1л",
+   "members": [
+    "209220e8-cf30-40e4-83ef-9c940d5e5960"
+   ]
+  },
+  {
+   "keep": "b00751c1-4bb7-4e9f-bea0-e5b8bc67c4b5",
+   "gone": "c38cb5be-5320-4a98-b04b-eef2ecdbbee0",
+   "name": "ФРУКТАЛ Класик Сок Боровница И Коктел 2л",
+   "members": [
+    "0c82cd28-b416-4ac5-8834-5a9c1cb625e1"
+   ]
+  },
+  {
+   "keep": "63adf616-73d5-424a-a8a5-5d812884e3ae",
+   "gone": "18311a1b-6466-4f45-9a00-96306933e471",
+   "name": "ФРУКТАЛ Леден Чај Сет 10х0.2л",
+   "members": [
+    "bbeff86d-8460-452b-af3a-2a5e252a1110"
+   ]
+  },
+  {
+   "keep": "20ac36e1-9bda-415b-aab3-f6c1cdc3dc0f",
+   "gone": "733e9380-bfc2-4d16-9f69-36c29a36aa7f",
+   "name": "ФРУКТАЛ Сок Од Цвекло 700мл",
+   "members": [
+    "2810eb7e-6de0-4fd8-8dd0-f98ff94a1303"
+   ]
+  },
+  {
+   "keep": "ba0c0bc4-fe9d-4efa-a43a-59cdacf51456",
+   "gone": "ed52f415-b1f7-4e92-9948-e3ef64754768",
+   "name": "ФРУКТАЛ Сок Натура Целер 0.7л (Краток Рок)",
+   "members": [
+    "6c6b0a11-a094-4169-b5f2-1f1ebfc0cdd3"
+   ]
+  },
+  {
+   "keep": "c6816083-223b-41b3-b7b9-a698481759b8",
+   "gone": "5105552b-c14b-4ebe-997c-33f5d620a78b",
+   "name": "ФРУКТАЛ Призма Црна Рибизла 1000мл",
+   "members": [
+    "b1d24b4f-cd0e-413a-8ace-47a5108b4de3"
+   ]
+  },
+  {
+   "keep": "c6816083-223b-41b3-b7b9-a698481759b8",
+   "gone": "30a42ada-9710-40bf-b946-bf7abc1be847",
+   "name": "ФРУКТАЛ Сок Рибизла 1л",
+   "members": [
+    "149a192f-cc2a-47d6-8e06-be8d1fafa98d"
+   ]
+  },
+  {
+   "keep": "21017b98-a6cf-4316-acca-16215fb015ab",
+   "gone": "f20415ce-bc3b-425c-ae6c-56ae68cf240b",
+   "name": "ФРУКТАЛ Призма Ананас 1л",
+   "members": [
+    "ec103f34-602e-43c3-bc67-0b6596a7231b"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "df50cff4-f159-439b-9851-8814cacce923",
+  "canonical_name": "Фруктал",
+  "canonical_name_en": "Fructal",
+  "website_url": "https://www.fructal.si/",
+  "logo_url": "https://img.smetka.mk/brands/df50cff4-f159-439b-9851-8814cacce923-logo-9f0c79774c.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/df50cff4-f159-439b-9851-8814cacce923-image-67a3b20040.webp",
+  "logo_source_url": null,
+  "description": "Fructal is the Slovenian maker's own name on fruit juices and nectars, beetroot and other vegetable juices, and Frst drinks such as aloe vera and orange-ginger detox.",
+  "notes": "REVIEW: Zur Market \"ШЕКЕР КАФЕАВ ДЕМЕРАРА 400Г ФРУК\" is probably not Fructal; left in place.",
+  "manufacturer_id": "2783af54-7bb6-46a6-b635-f1639d9ea21e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фруктал е името на словенечкиот производител на овошни сокови и нектари, сок од цвекло и други зеленчукови сокови и пијалоци Фрст како алое вера и детокс со портокал и ѓумбир."
+  ],
+  [
+   "sq",
+   null,
+   "Fructal është emri i vetë prodhuesit slloven mbi lëngje frutash dhe nektarë, lëng panxhari dhe lëngje të tjera perimesh, si dhe pijet Frst si aloe vera dhe detoks portokall-xhenxhefil."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "351ef92b-0ad4-4229-9f6e-4dc6ffb2d9c6",
+   "url": "https://mercatoronline.si/img/products/4752/00567218.jpg"
+  },
+  {
+   "gold": "c6816083-223b-41b3-b7b9-a698481759b8",
+   "url": "https://webshop.rotodinamic.hr/image/cache/cache/3001-4000/3983/main/44af-5647-0-3-800x1200.jpg"
+  },
+  {
+   "gold": "1a62fc02-8194-4eea-b290-c123d8ff78a3",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/306718/dt_zoom.jpg"
+  },
+  {
+   "gold": "7f9e3057-f421-4f30-9ab4-75d98cbb5052",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2025/07/fructal-dvojni-c-naranca-sok-1l-68678ce1e277f.jpeg"
+  },
+  {
+   "gold": "4c0be40a-7b33-4be5-9546-71a9761409e7",
+   "url": "https://www.letshop.si/image/cache/catalog/slide_fruc_crni_ribez_aronija_half-800x800.png"
+  },
+  {
+   "gold": "1853d69a-7e0f-4a29-91b3-c84bf914d89c",
+   "url": "https://mercatoronline.si/img/products/8992/00600874.jpg"
+  },
+  {
+   "gold": "0e58c457-3e97-4ebf-8ee9-60290d4e038f",
+   "url": "https://webshop.rotodinamic.hr/image/cache/cache/5001-6000/5740/main/b88d-7902-0-3-800x1200.jpg"
+  },
+  {
+   "gold": "ba0c0bc4-fe9d-4efa-a43a-59cdacf51456",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/654889/dt_zoom.jpg"
+  },
+  {
+   "gold": "5766e6d6-ca31-4242-b9c1-b54272b8f8b1",
+   "url": "https://mercatoronline.si/img/products/9887/00062941.jpg"
+  },
+  {
+   "gold": "439e466f-75c2-4092-922d-04f005d9ecea",
+   "url": "https://www.letshop.si/image/cache/data/Fructal/F_783-800x800.jpg"
+  },
+  {
+   "gold": "a59e0012-7ba0-4abd-8411-7d94862ed40d",
+   "url": "https://mercatoronline.si/img/products/4829/00774282.jpg"
+  }
+ ]
+}

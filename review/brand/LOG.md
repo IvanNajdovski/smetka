@@ -878,3 +878,27 @@ already one product; Kipper/Zito "Розе"/"Роуз" powders by size.
 Images: 3 of 23 imageless (Universal discs 13/40/100, pack count readable).
 The rest skipped: one pack design across sizes and many country variants,
 so a photo can't be matched to the size.
+
+## 034 Fructal, 13 chains
+
+Page: site, logo and text OK. Old note on Zurmarket's demerara sugar left
+(no such row under Fructal now).
+
+Products: 114 → 91 (`ops/034_fructal.json`).
+- 100% orange 1 l: chains list a **Prizma** pack and a plain one side by
+  side (Spar, Vero, Ramstore, Montenegro), so the rows were sorted by the
+  word: Prizma into c5476ce0, the rest into f3412eed.
+- **Двојно Ц** (orange) vs **Двојно Ц АЦЕ**: Ramstore and Spar list both, so
+  Montenegro's ACE 1 l and Spar's plain 1 l swapped products; Zito's
+  "ДВОЈНИ Ц СЛИМ" moved to Double C Slim, Vero's Slim merged there.
+- KAM's "ПИЈАЛОК ФРУКТАЛ КОКТЕЛ 1 ЛИТ" split out of Klasik cherry-apple.
+- Merged: Klasik blueberry-grape, cherry-apple, peach, raspberry, carrot-
+  orange(-lemon) cocktail; Slim cherry and orange; Prizma blackcurrant and
+  pineapple; Double C 0.2 l, ACE cans, cherry+apple Slim set,
+  blueberry+cocktail set, iced tea 10x200 ml; Ramstore's beetroot twin;
+  Vero's short-dated celery.
+- Names: "Наоми" -> "Натура" (beetroot), "First" -> "Frst".
+
+Images: 11 of 26 imageless golds at 3+ chains (Prizma = Superior packs).
+Skipped: instant drinks (no Fructal photo found), Slim, sets, 0.2 l 50%
+orange, Superior multivitamin 25% (only 100% packs found), Mangonada.
