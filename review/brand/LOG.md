@@ -1118,7 +1118,7 @@ with no readable size.
 
 Page: logo and text OK; no brand image.
 
-Products: 109 → 82 (`ops/045_venus.json`). Chains mixed the two Simply
+Products: 109 → 73 (`ops/045_venus.json`). Chains mixed the two Simply
 Venus 3 four-packs: plain "Simply 3" (dm "3 КОЛОР", Kam "С ВЕНУС 3",
 Ramstore "ВЕНУС 3 4ПАРЧИЊА") and "3 Плус Колор" (Ramstore "3+ колор");
 Ramstore's two rows swapped. dm's "447 ПИНК" went from Spar's Tropical 3
