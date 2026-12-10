@@ -76,7 +76,9 @@
     "pricesUp": "{count} dearer",
     "pricesMostIn": "Most changes in {department}",
     "pricesSteady": "No changes across {count, plural, one {# product} other {# products}}",
-    "flyersLink": "{count, plural, one {Flyer} other {Flyers (#)}}"
+    "flyersLink": "{count, plural, one {Flyer} other {Flyers (#)}}",
+    "priceAll": "{count, plural, one {# more department} other {# more departments}}",
+    "priceFewer": "Show fewer"
   },
   "ChainPage": {
     "unavailable": "This chain isn't available right now.",

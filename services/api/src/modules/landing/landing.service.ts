@@ -66,7 +66,6 @@ import {
   BRAND_DIRECTORY_PRODUCTS, BRAND_ROW_SIZE, BRAND_ROWS_PARALLEL,
   BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
-  PRICE_LEVEL_DEPARTMENTS,
   PRICE_LEVEL_MIN_COMPARED,
   PRICE_MOVE_MIN_SHARE,
   PRICE_MOVES_MIN_COMPARED,
@@ -1083,7 +1082,7 @@ export class LandingService implements OnApplicationBootstrap {
         }),
       );
     const highlights = pickHighlights(statRows, products, heroIds);
-    const levels = priceLevels(statRows, PRICE_LEVEL_MIN_COMPARED, PRICE_LEVEL_DEPARTMENTS);
+    const levels = priceLevels(statRows, PRICE_LEVEL_MIN_COMPARED);
     return {
       day,
       slides: slides.map(

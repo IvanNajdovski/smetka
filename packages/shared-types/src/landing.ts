@@ -136,7 +136,7 @@ export interface ILandingPriceLevel {
   /** over every department with an index, weighted by products compared */
   index: number;
   productsCompared: number;
-  /** the departments with the most products compared, most first */
+  /** every department with an index, most products compared first */
   departments: ILandingPriceLevelDepartment[];
 }
 

@@ -1,13 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, NewspaperIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, NewspaperIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { formatShortDay } from '@/utils/helpers/date.helpers';
 
-import { PRICE_BAR_FULL_PCT, PRICE_LEVEL_EVEN_PCT } from './chain-price-panel.constants';
+import { PRICE_BAR_FULL_PCT, PRICE_LEVEL_EVEN_PCT, PRICE_LEVEL_VISIBLE_DEPARTMENTS } from './chain-price-panel.constants';
 import type { IChainPricePanelProps } from './chain-price-panel.types';
 
 // percent off the market: an index of 0.91 is -9
@@ -21,9 +22,13 @@ const pctOff = (index: number) => Math.round((index - 1) * 100);
 export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: IChainPricePanelProps) => {
   const t = useTranslations('ChainHero');
   const locale = useLocale();
+  const [showAll, setShowAll] = useState(false);
   const localName = useLocalName();
   const overall = priceLevel ? pctOff(priceLevel.index) : 0;
   const even = Math.abs(overall) < PRICE_LEVEL_EVEN_PCT;
+  const allDepartments = priceLevel?.departments ?? [];
+  const hidden = allDepartments.length - PRICE_LEVEL_VISIBLE_DEPARTMENTS;
+  const departments = showAll ? allDepartments : allDepartments.slice(0, PRICE_LEVEL_VISIBLE_DEPARTMENTS);
 
   return (
     <div className="relative flex h-full flex-col gap-5 p-5 sm:p-6">
@@ -37,8 +42,8 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
           </p>
           <p className="mt-0.5 text-sm text-ink-2">{t('priceCompared', { count: priceLevel.productsCompared })}</p>
 
-          <ul className="mt-4 flex flex-col gap-2">
-            {priceLevel.departments.map((d) => {
+          <ul id={`price-departments-${chainSlug}`} className="mt-4 flex flex-col gap-2">
+            {departments.map((d) => {
               const pct = pctOff(d.index);
               const width = `${Math.min(Math.abs(pct) / PRICE_BAR_FULL_PCT, 1) * 50}%`;
               return (
@@ -60,6 +65,18 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
               );
             })}
           </ul>
+          {hidden > 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              aria-controls={`price-departments-${chainSlug}`}
+              className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-ink-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {showAll ? t('priceFewer') : t('priceAll', { count: hidden })}
+              <ChevronDownIcon aria-hidden className={`size-4 transition-transform ${showAll ? 'rotate-180' : ''}`} />
+            </button>
+          ) : null}
         </section>
       ) : null}
 

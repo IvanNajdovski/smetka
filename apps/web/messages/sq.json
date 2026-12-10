@@ -76,7 +76,9 @@
     "pricesUp": "{count} më shtrenjtë",
     "pricesMostIn": "Më shumë ndryshime te {department}",
     "pricesSteady": "Pa ndryshime te {count, plural, one {# produkt} other {# produkte}}",
-    "flyersLink": "{count, plural, one {Fletëpalosje} other {Fletëpalosje (#)}}"
+    "flyersLink": "{count, plural, one {Fletëpalosje} other {Fletëpalosje (#)}}",
+    "priceAll": "{count, plural, one {Edhe # repart} other {Edhe # reparte}}",
+    "priceFewer": "Shfaq më pak"
   },
   "ChainPage": {
     "unavailable": "Ky market nuk është i disponueshëm tani.",

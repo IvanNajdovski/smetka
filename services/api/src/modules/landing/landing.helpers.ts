@@ -523,13 +523,9 @@ export const newProductLists = (rows: { chain_id: string; gid: string; ok: boole
 };
 
 /** each chain's price level from its department rows (those with an index):
- *  the index weighted by products compared, and the departments with the
- *  most products compared. A chain under `minCompared` gets none. */
-export const priceLevels = (
-  rows: IDepartmentStatRow[],
-  minCompared: number,
-  departments: number,
-): Map<string, ILandingPriceLevel> => {
+ *  the index weighted by products compared, and every department, most
+ *  products compared first. A chain under `minCompared` gets none. */
+export const priceLevels = (rows: IDepartmentStatRow[], minCompared: number): Map<string, ILandingPriceLevel> => {
   const byChain = new Map<string, IDepartmentStatRow[]>();
   for (const r of rows) {
     if (r.priceIndex === null || r.productsCompared <= 0) continue;
@@ -545,7 +541,6 @@ export const priceLevels = (
       productsCompared: compared,
       departments: [...list]
         .sort((a, b) => b.productsCompared - a.productsCompared || a.departmentNameEn.localeCompare(b.departmentNameEn))
-        .slice(0, departments)
         .map((r) => ({
           id: r.departmentId,
           name: r.departmentName,

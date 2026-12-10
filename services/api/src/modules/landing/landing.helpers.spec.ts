@@ -537,15 +537,15 @@ describe('priceLevels', () => {
     priceIndex,
   });
 
-  it('weights the index by products compared and lists the biggest departments', () => {
-    const levels = priceLevels([row('a', 'dairy', 300, 0.9), row('a', 'drinks', 100, 1.1), row('a', 'meat', 50, null)], 100, 1);
+  it('weights the index by products compared and lists departments biggest first', () => {
+    const levels = priceLevels([row('a', 'drinks', 100, 1.1), row('a', 'dairy', 300, 0.9), row('a', 'meat', 50, null)], 100);
     expect(levels.get('a')?.index).toBe(0.95);
     expect(levels.get('a')?.productsCompared).toBe(400);
-    expect(levels.get('a')?.departments.map((d) => d.id)).toEqual(['dairy']);
+    expect(levels.get('a')?.departments.map((d) => d.id)).toEqual(['dairy', 'drinks']);
   });
 
   it('leaves out a chain with too few products compared', () => {
-    expect(priceLevels([row('b', 'dairy', 40, 0.8)], 100, 4).has('b')).toBe(false);
+    expect(priceLevels([row('b', 'dairy', 40, 0.8)], 100).has('b')).toBe(false);
   });
 });
 

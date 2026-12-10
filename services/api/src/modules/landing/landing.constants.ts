@@ -84,9 +84,9 @@ export const BRAND_ROWS_PARALLEL = 4;
 export const PRICE_RANGE_LEVELS = [0.05, 0.15] as const;
 
 /** the slide's price level needs this many products compared over all
- *  departments, and shows this many departments' bars */
+ *  departments (every department with an index is sent; the web shows the
+ *  first few and a toggle for the rest) */
 export const PRICE_LEVEL_MIN_COMPARED = 100;
-export const PRICE_LEVEL_DEPARTMENTS = 4;
 /** a shelf price "moved" when it changed by more than this share (median
  *  prices over stores wobble by a few denars) */
 export const PRICE_MOVE_MIN_SHARE = 0.01;

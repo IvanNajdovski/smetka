@@ -76,7 +76,9 @@
     "pricesUp": "{count} поскапи",
     "pricesMostIn": "Најмногу промени во {department}",
     "pricesSteady": "Без промени кај {count, plural, one {# производ} other {# производи}}",
-    "flyersLink": "{count, plural, one {Флаер} other {Флаери (#)}}"
+    "flyersLink": "{count, plural, one {Флаер} other {Флаери (#)}}",
+    "priceAll": "Уште {count, plural, one {# оддел} other {# оддели}}",
+    "priceFewer": "Прикажи помалку"
   },
   "ChainPage": {
     "unavailable": "Овој маркет моментално не е достапен.",

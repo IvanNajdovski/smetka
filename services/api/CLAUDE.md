@@ -815,7 +815,7 @@ product is dropped. Plus the chain's flyers from its latest
 released gold it listed in the last 14 days (its own label counts, other
 chains' don't). Each slide also gets `priceLevel` (`priceLevels()`: the
 department price indexes weighted by products compared, 100+ compared,
-and the 4 departments with most compared) and `priceMoves`
+and every department, most compared first) and `priceMoves`
 (`priceMovesByChain()`: shelf prices, the regular price where on promotion,
 of released first-class gold that moved over 1% between the oldest and the
 newest of the chain's own kept `gold_chain_prices` days, 100+ products
