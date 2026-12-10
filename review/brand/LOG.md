@@ -1223,3 +1223,23 @@ Names: line first in Cyrillic (Анти Имперфекшн, Хијалурон
 
 Images: 1 of 4 imageless golds at 3+ chains (Baby Wash); the
 anti-dryness fluids had no exact pack.
+
+## 050 Septona, 12 chains
+
+Page: septona.gr, logo and text OK.
+
+Products: 85 → 57 (`ops/050_septona.json`). Merged chain-worded twins:
+aloe/chamomile/calendula baby wipes (Zegin's "SEPT.", dm's plain names),
+the 3x60 aloe multipack (three single-chain golds), the 4x15 (2+2)
+antibacterial lemon/orange sets, 80+40 = 120 cotton pads, 60+60 pads
+(incl. Montenegro's "ТУФЕРИ"), Eco Life round pads, the 200+100 bag of
+buds (Spar/Dim/Zur/Vero/Tinex wordings), 300-pc box, kids' and Eco Life
+buds, baby buds with stopper (dm's Calm & Care, Zegin's "граничник").
+Left: Ramstore's "ПАМУЧНИ ДИСКОВИ 120/1" (no 80+40 wording, own gold),
+Spar's two changing-pad sizes (60x90 vs 90x180) and the pet pads by size;
+Tinex's 300 in a bag vs box.
+Names: "СЕПТОНА Бејби Влажни Марамчиња …", "СЕПТОНА Стапчиња За Уши …",
+"Памучни Дискови" for дискови/туфери, packs as "80+40ком".
+
+Images: 8 of 12 imageless golds at 3+ chains; the 4x15 multipacks and
+3x60 aloe had no exact pack.

@@ -1,0 +1,264 @@
+{
+ "brand": {
+  "id": "2e17c7d2-fde5-4f5f-a2b2-b26bd122b88a",
+  "canonical_name": "Септона",
+  "canonical_name_en": "Septona",
+  "website_url": "https://www.septona.gr/",
+  "logo_url": "https://img.smetka.mk/brands/2e17c7d2-fde5-4f5f-a2b2-b26bd122b88a-logo-95d0f34cec.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Septona is the Greek brand of cotton pads (often in bonus packs), cotton buds, wet wipes and baby care.",
+  "notes": null,
+  "manufacturer_id": "45c0b6fa-8659-467b-9f3c-12e2859db062"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Септона е грчкиот бренд козметички дискови (често во пакувања со гратис), стапчиња за уши, влажни марамчиња и нега за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Septona është marka greke e disqeve të pambukut (shpesh në paketime me bonus), shkopinjve të veshëve, pecetave të lagura dhe kujdesit për foshnja."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "e469fe7b-2ccb-4324-857c-5256e7e73d20",
+   "gone": "42c0c6b1-0311-4443-a714-2915beaa945d",
+   "name": "СЕПТОНА Вл.марамици Алое Вера Бебе 60ком",
+   "members": [
+    "135d1205-e121-4e5d-ac15-71818d49d430",
+    "6a907986-e682-457b-8b3c-1f8f3965fd76",
+    "6c69e18f-84dd-4c4f-b142-59333d8743ae"
+   ]
+  },
+  {
+   "keep": "73214258-7830-4990-8f8c-b5f1e2d07a09",
+   "gone": "c4c4b53b-c71c-42a2-9b30-e7c327f9ee81",
+   "name": "СЕПТОНА Сет Бебешки Влажни Марамици Алое 3х60пар",
+   "members": [
+    "1807f726-9db2-4502-be1d-85eda367350f"
+   ]
+  },
+  {
+   "keep": "73214258-7830-4990-8f8c-b5f1e2d07a09",
+   "gone": "17fe63f5-8e93-44a3-b870-b16c14aa2919",
+   "name": "СЕПТОНА Сет Бебешки Марамици Алое 3x60",
+   "members": [
+    "43dcf86b-ec20-4282-a608-5d42944a1aa3"
+   ]
+  },
+  {
+   "keep": "73214258-7830-4990-8f8c-b5f1e2d07a09",
+   "gone": "18b94682-9761-41c2-9bc2-4cbd884b9179",
+   "name": "СЕПТОНА Sept. Влажни Марамици Алое Бејби 3x60ком",
+   "members": [
+    "84d92194-5066-4950-bf77-76cd41a62913"
+   ]
+  },
+  {
+   "keep": "4070af06-ed07-49d9-a4fc-dea588b9f4e6",
+   "gone": "5e81a935-5d78-4f12-96df-fb171e46a54e",
+   "name": "СЕПТОНА Сет Бебешки Влажни Марамчиња Камилица 3х80",
+   "members": [
+    "4da3a770-1f00-4228-9b82-1e6dd2f28974"
+   ]
+  },
+  {
+   "keep": "43e0cd7f-df27-41c6-9339-f4da515079ee",
+   "gone": "d8dadf40-d0f9-4f07-9e04-0b8b93581146",
+   "name": "СЕПТОНА Бебешки Влажни Марамици Невен 72ком",
+   "members": [
+    "ab944f41-6622-4eeb-837f-8eb07b7b330b",
+    "088f44c2-f334-4eea-9e11-f675ab800efb"
+   ]
+  },
+  {
+   "keep": "d9725ff3-eb2d-43cc-9ecc-47c44a51d256",
+   "gone": "f4e017a7-1b9b-4f64-849b-cac6839a3d23",
+   "name": "СЕПТОНА Влажни Марамици Макс 60 Парчиња",
+   "members": [
+    "fcdd02c1-4242-44c9-b587-db4e2452cafa"
+   ]
+  },
+  {
+   "keep": "664f9069-2ba4-4505-8f2d-8a186e2ef71a",
+   "gone": "5ed369df-e2a2-4a2a-bbff-5135d281630a",
+   "name": "СЕПТОНА Влажни Марамици Фемили 100 Парчиња",
+   "members": [
+    "734eb2ae-1de9-4f0b-b7bf-a0e2fa0f4e62"
+   ]
+  },
+  {
+   "keep": "f2dede21-be1d-4c0e-9e1c-c55aa43a0139",
+   "gone": "1d061e16-9a37-449e-8122-2d3809588cf2",
+   "name": "СЕПТОНА Антибактериски Влажни Марамчиња 15/1",
+   "members": [
+    "7dccc9ff-d2ec-4dd6-b3c7-706b6740a533"
+   ]
+  },
+  {
+   "keep": "f003e90b-2f9a-474f-8c48-23721651b763",
+   "gone": "743f4b83-9fd0-4615-a481-e83c3c81e196",
+   "name": "СЕПТОНА Марамици Лимон x15 (x4)",
+   "members": [
+    "7fc25359-6cce-4158-8eea-eb3a432b5da9"
+   ]
+  },
+  {
+   "keep": "f003e90b-2f9a-474f-8c48-23721651b763",
+   "gone": "ae0f82c1-6704-4ab7-9afe-232106241fe5",
+   "name": "СЕПТОНА Антибактериски Лимон Влажни Марамчиња 2+2 4x60ком",
+   "members": [
+    "71ff6c52-362d-4697-9f15-74c17c4ba1af"
+   ]
+  },
+  {
+   "keep": "154609f3-b7c7-472d-89d5-ece6124a49f7",
+   "gone": "d8ca1f6a-9ec6-47c5-9afd-3d9b6a8d2c23",
+   "name": "СЕПТОНА Памучни Дискови За Лице 80+40",
+   "members": [
+    "602002fb-1bcb-4911-b8ad-bb4fd0bcd0fb",
+    "3d4f4348-ca9d-401a-970a-bda8fd9f14a9",
+    "a73146ac-23da-4a45-a79d-753cedb76599"
+   ]
+  },
+  {
+   "keep": "154609f3-b7c7-472d-89d5-ece6124a49f7",
+   "gone": "cfce6cbd-82e6-43fc-ad1e-a296227cab6f",
+   "name": "СЕПТОНА Дискови 120ком",
+   "members": [
+    "7c703a0e-9d7f-4d6a-8d16-1b0be1365167"
+   ]
+  },
+  {
+   "keep": "21f3908d-4152-455b-92e4-b8e11f7bd59a",
+   "gone": "a85613f7-0247-42e9-a1fe-e052e76161ce",
+   "name": "СЕПТОНА Дискови За Лице 80 Парчиња",
+   "members": [
+    "db8df28a-f4f0-462b-99ca-4a543bba770d"
+   ]
+  },
+  {
+   "keep": "72eb29f0-7871-44e0-b498-7f82a43c0e02",
+   "gone": "60c314bd-ba6a-4352-b569-5630327dfc37",
+   "name": "СЕПТОНА Блазници 60+60ком",
+   "members": [
+    "ba3a1b88-3cf9-4575-8296-5e355cf60ac0"
+   ]
+  },
+  {
+   "keep": "72eb29f0-7871-44e0-b498-7f82a43c0e02",
+   "gone": "2cccc7fc-7327-4482-870e-bcf525a7de9e",
+   "name": "СЕПТОНА Туфери За Лице 60+60",
+   "members": [
+    "70ecdfa6-72ce-4c29-9e98-44ad6231c357"
+   ]
+  },
+  {
+   "keep": "cf7861af-a582-4f8d-b796-b98ec2295136",
+   "gone": "b2d43cce-2215-4347-8a33-d2dd3672ce89",
+   "name": "СЕПТОНА Округли Дискови Еко Лајф 100ком",
+   "members": [
+    "0d607c30-98d6-4abb-8070-890f9740692a"
+   ]
+  },
+  {
+   "keep": "cf7861af-a582-4f8d-b796-b98ec2295136",
+   "gone": "f70f8bc5-cb01-4ced-8041-600755cd38e9",
+   "name": "СЕПТОНА Sept.ecolife Okrugli Diskovi Za",
+   "members": [
+    "d258e9ba-4162-4bef-9d0e-22308bf40f8d"
+   ]
+  },
+  {
+   "keep": "b4ce7fe6-a977-44a6-a1b6-d9b83ccfad8d",
+   "gone": "21c5dd90-1ba6-42aa-921f-d3fc1cc07b6d",
+   "name": "СЕПТОНА Чепкалки За Уши 200+100",
+   "members": [
+    "c7720bf4-aad7-4a58-a0c4-cb8673431f80",
+    "5bbf9137-ad2f-494c-a653-6f1a7cd39e6a"
+   ]
+  },
+  {
+   "keep": "b4ce7fe6-a977-44a6-a1b6-d9b83ccfad8d",
+   "gone": "660d3da4-ee4d-4ea6-ab16-23c4d4a8a72d",
+   "name": "СЕПТОНА Стапчиња За Уши 200+100",
+   "members": [
+    "f1b1586e-b7e4-48fd-bfff-8c8b338dc3f7"
+   ]
+  },
+  {
+   "keep": "b4ce7fe6-a977-44a6-a1b6-d9b83ccfad8d",
+   "gone": "9b751448-6489-4953-a310-1ff402d59786",
+   "name": "СЕПТОНА Чepkalki 200/1+100/1 Kese",
+   "members": [
+    "38ce31d3-072a-4f3b-b0b1-7a17b7b3fdbb"
+   ]
+  },
+  {
+   "keep": "b4ce7fe6-a977-44a6-a1b6-d9b83ccfad8d",
+   "gone": "48716ebb-b901-485d-b6a1-3bbf297edc0a",
+   "name": "СЕПТОНА Чепкалки За Уши 300ком",
+   "members": [
+    "2b544a9f-8e50-4e2f-b6b1-6978bc8eebdf"
+   ]
+  },
+  {
+   "keep": "63e12fa6-ce98-4c1d-a42b-a045e96dfd35",
+   "gone": "f61469f9-f42b-46df-b563-55cb1ffc4d81",
+   "name": "СЕПТОНА Чепкалки Во Кутија 300ком",
+   "members": [
+    "98d7a375-b46e-4552-abc3-d2b55c292131"
+   ]
+  },
+  {
+   "keep": "7edbe647-6ef4-4457-8e86-bf771425671d",
+   "gone": "b3e8670d-676d-4ab5-9cbe-d917324b6575",
+   "name": "СЕПТОНА SEPT.3542 Detski~ep.u{i /100 (Sept)",
+   "members": [
+    "425d91a8-35d9-4156-abbe-e021898c8830"
+   ]
+  },
+  {
+   "keep": "6ac1fcc1-ba6c-4abb-b2ee-2dad4a6cfc90",
+   "gone": "c206e15a-68db-4e84-a56a-97a169226abe",
+   "name": "СЕПТОНА Еколајф Чепкалки За Уши 100ком",
+   "members": [
+    "1d1a1a2b-4368-44d8-a996-5ebff4aecc18"
+   ]
+  },
+  {
+   "keep": "2e1f1ec9-3040-438f-bdbb-4c5dad21f305",
+   "gone": "bc45a553-04fa-4cd6-826c-da8f06309716",
+   "name": "СЕПТОНА Sept. Чепкалки За Уши",
+   "members": [
+    "fb455d20-c11e-48ea-8df0-13bdb2a702c2"
+   ]
+  },
+  {
+   "keep": "19eb7a36-1378-4e5f-829b-9947625b8a9c",
+   "gone": "48dc6f67-3d48-486b-b720-80ec17bdcc9d",
+   "name": "СЕПТОНА Бебешки Чепкалки За Уши 50 Парчиња",
+   "members": [
+    "0d12635f-cb46-4960-9139-f9244791aeb8",
+    "087a242f-1894-4340-ae38-9f314b808a58",
+    "df7a8b40-b19f-4e05-b319-ac83f1a25821"
+   ]
+  },
+  {
+   "keep": "19eb7a36-1378-4e5f-829b-9947625b8a9c",
+   "gone": "8822f2cc-70e8-46bf-b3fc-4902d6e06c10",
+   "name": "СЕПТОНА Sept. Baby Вратен Капка Со Граничник",
+   "members": [
+    "c035a6de-040b-4efb-bf76-53731a87c5de"
+   ]
+  }
+ ],
+ "images": []
+}

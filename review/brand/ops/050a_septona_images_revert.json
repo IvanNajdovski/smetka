@@ -1,0 +1,64 @@
+{
+ "brand": {
+  "id": "2e17c7d2-fde5-4f5f-a2b2-b26bd122b88a",
+  "canonical_name": "Септона",
+  "canonical_name_en": "Septona",
+  "website_url": "https://www.septona.gr/",
+  "logo_url": "https://img.smetka.mk/brands/2e17c7d2-fde5-4f5f-a2b2-b26bd122b88a-logo-95d0f34cec.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Septona is the Greek brand of cotton pads (often in bonus packs), cotton buds, wet wipes and baby care.",
+  "notes": null,
+  "manufacturer_id": "45c0b6fa-8659-467b-9f3c-12e2859db062"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Септона е грчкиот бренд козметички дискови (често во пакувања со гратис), стапчиња за уши, влажни марамчиња и нега за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Septona është marka greke e disqeve të pambukut (shpesh në paketime me bonus), shkopinjve të veshëve, pecetave të lagura dhe kujdesit për foshnja."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "19eb7a36-1378-4e5f-829b-9947625b8a9c",
+   "url": "https://beautyboxjo.com/cdn/shop/files/SeptonaSafetyCottonBudsBaby50pcsBiodegradable_df08e45d-9cae-44f3-86a3-8f6c1c8a68b6.jpg?v=1771156649&width=1445"
+  },
+  {
+   "gold": "43e0cd7f-df27-41c6-9339-f4da515079ee",
+   "url": "https://dsm.ly/Admin/Public/GetImage.ashx?image=%2FFiles%2FImages%2F33763.png&width=640&format=webp"
+  },
+  {
+   "gold": "5eca9e42-b09f-4e41-b0e0-24c02ba5f9b4",
+   "url": "https://lillydrogerie.bg/media/catalog/product/cache/207e23213cf636ccdef205098cf3c8a3/1/2/121484-5201410240016.jpg"
+  },
+  {
+   "gold": "664f9069-2ba4-4505-8f2d-8a186e2ef71a",
+   "url": "https://beautyboxjo.com/cdn/shop/files/SeptonaFamilyWipesWater100Pcs.jpg?v=1698569353&width=1946"
+  },
+  {
+   "gold": "b02f1600-4b2a-4bd1-9f7b-4e0de275b28d",
+   "url": "https://static.wixstatic.com/media/ab3e4a_ac8569caab2d400bbd898e3aa509186a~mv2.png/v1/fill/w_378,h_697,al_c,q_85,enc_auto/ab3e4a_ac8569caab2d400bbd898e3aa509186a~mv2.png"
+  },
+  {
+   "gold": "cf7861af-a582-4f8d-b796-b98ec2295136",
+   "url": "https://tajclass.com/cdn/shop/files/6awtGmZe0cf7F49W5A0efdg2ifVILIYqWYYCA8dJ.webp?v=1751638621&width=1946"
+  },
+  {
+   "gold": "d9725ff3-eb2d-43cc-9ecc-47c44a51d256",
+   "url": "https://musthavesmalta.com/cdn/shop/files/Must-Haves-Imagedimensions_9_ae88b5ad-7dcc-4e4e-8487-a85ec898fc92.png?v=1701852740"
+  },
+  {
+   "gold": "f6e5e160-107d-44b9-a1e0-e5462325efbb",
+   "url": "https://musthavesmalta.com/cdn/shop/files/SeptonaCottonWool100G_50_Promo.jpg?v=1768984575&width=480"
+  }
+ ]
+}
