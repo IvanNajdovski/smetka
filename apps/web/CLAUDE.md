@@ -280,7 +280,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the next page loading at the row's end; under the brands and "Show more", all brands, top 30 by products, on the tilted `band` ribbon, from `GET /landing/hero/chains`), then
   `layouts/home-about` and `layouts/app-teaser`. Every page ends with
   `layouts/site-footer` (chains from `GET /landing/hero/chains`, home
-  sections, contact, language). Nested carousels pass
+  sections, contact with the Facebook and Instagram links from
+  `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a

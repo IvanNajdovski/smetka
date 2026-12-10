@@ -416,7 +416,10 @@
     "legal": "Legal",
     "slogan": "Shopping, made easier",
     "allBrands": "All brands",
-    "allChains": "All chains and stores"
+    "allChains": "All chains and stores",
+    "social": "Smetka on social media",
+    "facebook": "Smetka on Facebook (opens in a new tab)",
+    "instagram": "Smetka on Instagram (opens in a new tab)"
   },
   "FilterChipRow": {
     "scrollLeft": "Scroll left",

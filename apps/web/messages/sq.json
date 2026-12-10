@@ -416,7 +416,10 @@
     "legal": "Informacione ligjore",
     "slogan": "Pazari, më i lehtë",
     "allBrands": "Të gjitha brendet",
-    "allChains": "Të gjithë marketet dhe dyqanet"
+    "allChains": "Të gjithë marketet dhe dyqanet",
+    "social": "Smetka në rrjetet sociale",
+    "facebook": "Smetka në Facebook (hapet në skedë të re)",
+    "instagram": "Smetka në Instagram (hapet në skedë të re)"
   },
   "FilterChipRow": {
     "scrollLeft": "Lëviz majtas",
