@@ -91,6 +91,12 @@ settled.
   Disney). Chains' Nivea codes disagree (85071/85072 are cherry, cherry
   apple or Forest depending on the chain).
 
+- **Polimark**: Delikates mayonnaise 500 ml (`748bce30`, jar) vs 500 g
+  (`78b67e5a`, bottle) and fine mustard 500 g jar (`d426a9a1`) vs bottle
+  (`15fe381a`): kept apart as two packs; Zito's mayonnaise 617 g
+  (`cd6e73e7`) may be the 650 ml jar. Ramstore's "КЕЧАП ТОМАТО-БЛАГ КЕСА
+  90ГР" (now `a18251f5`) needs its real brand.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
