@@ -118,6 +118,10 @@ settled.
   Spar's "VINO TIKVEШ 2L CRVENO" (`ab678312`) may be Gordon. Zito's
   colourless "ВАСЕ ДЕ ПИЕР" (`58de1f53`) red or white?
 
+- **Osogovski**: Vero lists sheep cheese Exclusive 850 g twice ("СИРЕЊЕ
+  ЈОГО ОВЧО ЕКСКЛУЗИВ" `11b12904` with Spar, "СИРЕЊЕ ОСОГОВСКО ОВЧО
+  ЕКСКЛУЗИВ" `3e2b2dbc`): a renamed listing? Merge if so.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
