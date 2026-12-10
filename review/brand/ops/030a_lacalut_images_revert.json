@@ -1,0 +1,68 @@
+{
+ "brand": {
+  "id": "37e0fed2-f6c1-4715-b51d-249aaedc74ed",
+  "canonical_name": "Лакалут",
+  "canonical_name_en": "Lacalut",
+  "website_url": "https://www.lacalut.com/",
+  "logo_url": "https://img.smetka.mk/brands/37e0fed2-f6c1-4715-b51d-249aaedc74ed-logo-56de456b3f.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/37e0fed2-f6c1-4715-b51d-249aaedc74ed-image-8484146e24.webp",
+  "logo_source_url": null,
+  "description": "Lacalut is Dr. Theiss's German toothpaste and mouthwash brand, with Activ, White and Sensitive lines and a teens version.",
+  "notes": null,
+  "manufacturer_id": "e6180b31-6c2f-4ba1-b0fb-8d80c4bf5f67"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лакалут е германски бренд на Др. Тајс за паста за заби и течност за уста, со линии Activ, White и Sensitive и верзија за тинејџери."
+  ],
+  [
+   "sq",
+   null,
+   "Lacalut është markë gjermane e Dr. Theiss për pastë dhëmbësh dhe shpëlarës, me linjat Activ, White dhe Sensitive dhe një version për adoleshentë."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "cd676cf7-3c39-439b-ab49-e0c8e54f512f",
+   "url": "https://cdn.vergleich.org/v2/comparison-tables/lacalut-aktiv-duo-pack.png?d=1000x1000&q=70&fill=true"
+  },
+  {
+   "gold": "79f14d11-604c-4954-9b56-4fabab85e593",
+   "url": "https://myteeth.store/cdn/shop/files/qtZF6qNqpGc3vENqQYIGn1HwudSrSYCnuQC3abJ6.jpg?v=1743508782"
+  },
+  {
+   "gold": "d2337ce0-5220-49e4-8654-d160ea939ae4",
+   "url": "https://i.makeup.ae/c/cr/crq3varrza7y.jpg"
+  },
+  {
+   "gold": "2cb5d1f1-c88a-471c-ad4c-6814f062be6b",
+   "url": "https://www.lacalut.com/_default_upload_bucket/image-thumb__5719__WebProductCarouselLC/546004_Lac_ZaSp_sens_FSFL_300_GB.png"
+  },
+  {
+   "gold": "8aed4b9d-3bc4-4d09-b9e2-cecb4c13d4a4",
+   "url": "https://pharmalife.master.al/web/image/product.product/2572/image_1024/LACALUT%20White%20Mouthwash%20300%20ml?unique=978fa1a"
+  },
+  {
+   "gold": "812c78bf-a902-4da5-b92b-b6362d6fcf67",
+   "url": "https://www.nazuby.eu/file/view/p282740"
+  },
+  {
+   "gold": "6fb42f8b-9b0c-4b5c-8504-31d58cac8c15",
+   "url": "https://www.plusfarma.ro/7077-large_default/lacalut-kids-2-6-ani-pasta-de-dinti-protectie-anticarie-si-zaharuri-55-mililitri-zdrovit.jpg"
+  },
+  {
+   "gold": "e37476fd-1ffd-4998-a8af-c04f644b0435",
+   "url": "https://www.gosupps.com/media/catalog/product/7/1/71ScixJNL2L.jpg"
+  },
+  {
+   "gold": "620d980e-f88c-4ee1-ab7a-5f36717f1026",
+   "url": "https://aleenbeauty.com/cdn/shop/files/119b49dc-f7aa-449c-8aa1-94601440bd9f.jpg?v=1741997154"
+  }
+ ]
+}

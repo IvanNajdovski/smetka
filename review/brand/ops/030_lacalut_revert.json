@@ -1,0 +1,353 @@
+{
+ "brand": {
+  "id": "37e0fed2-f6c1-4715-b51d-249aaedc74ed",
+  "canonical_name": "Лакалут",
+  "canonical_name_en": "Lacalut",
+  "website_url": "https://www.lacalut.com/",
+  "logo_url": "https://img.smetka.mk/brands/37e0fed2-f6c1-4715-b51d-249aaedc74ed-logo-56de456b3f.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/37e0fed2-f6c1-4715-b51d-249aaedc74ed-image-8484146e24.webp",
+  "logo_source_url": null,
+  "description": "Lacalut is Dr. Theiss's German toothpaste and mouthwash brand, with Activ, White and Sensitive lines and a teens version.",
+  "notes": null,
+  "manufacturer_id": "e6180b31-6c2f-4ba1-b0fb-8d80c4bf5f67"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лакалут е германски бренд на Др. Тајс за паста за заби и течност за уста, со линии Activ, White и Sensitive и верзија за тинејџери."
+  ],
+  [
+   "sq",
+   null,
+   "Lacalut është markë gjermane e Dr. Theiss për pastë dhëmbësh dhe shpëlarës, me linjat Activ, White dhe Sensitive dhe një version për adoleshentë."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "36108dc5-eef2-4741-ac4d-85a2248f7714",
+   "canonical_name": "ЛАКАЛУТ Детска Паста За Заби 50мл",
+   "canonical_name_en": "LACALUT Kids Toothpaste 50ml"
+  },
+  {
+   "id": "ea78c23a-4e43-4bbf-9c6e-06eb57be60c4",
+   "canonical_name": "ЛАКАЛУТ Паста Aktiv 100мл 33% Гратис",
+   "canonical_name_en": "LACALUT Aktiv Toothpaste 100ml 33% Free"
+  }
+ ],
+ "links": [
+  {
+   "silver": "cf55b4f8-7bbc-4d3b-87ce-9e3771b79eea",
+   "from": "36108dc5-eef2-4741-ac4d-85a2248f7714",
+   "to": "3e410f09-2d53-42fe-8f0e-16a5e9013798"
+  },
+  {
+   "silver": "0a1aa072-ed05-4538-99df-4f33ca06b0c4",
+   "from": "9276e11b-8a16-4b54-a3f8-c557cf77f2d1",
+   "to": "97b57b11-6787-48c7-8060-1192c7c3203c"
+  },
+  {
+   "silver": "6823987f-0564-42f7-9091-7195e53b36b1",
+   "from": "be9060c1-ffac-4717-891b-1b64f0b5e86c",
+   "to": "4bef6bcf-5b8b-4b91-b358-a6d8faa88d8b"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "36108dc5-eef2-4741-ac4d-85a2248f7714",
+   "gone": "62f095c7-8645-4813-90b8-58005667afd8",
+   "name": "ЛАКАЛУТ Паста За Заби Тинс 8+ 50мл",
+   "members": [
+    "040ac3ee-1391-42e4-9511-c49af32162d5",
+    "4d1b6110-31b6-417b-aaf8-1c18eeaa306a"
+   ]
+  },
+  {
+   "keep": "1d74098e-784a-4ddb-9506-65f67b1222d0",
+   "gone": "be9060c1-ffac-4717-891b-1b64f0b5e86c",
+   "name": "ЛАКАЛУТ Паста White 75мл",
+   "members": [
+    "0fdfc7ef-2380-487b-84ba-7d34e78f35ab"
+   ]
+  },
+  {
+   "keep": "79f14d11-604c-4954-9b56-4fabab85e593",
+   "gone": "dfbf43b2-963b-4c3a-ade7-53c3257a4193",
+   "name": "ЛАКАЛУТ Паста Baby 0-4 Год. 50мл",
+   "members": [
+    "39ee0928-11b9-440a-9ae5-a48f5f8d30c2"
+   ]
+  },
+  {
+   "keep": "79f14d11-604c-4954-9b56-4fabab85e593",
+   "gone": "d3d18292-0328-42c0-bde2-f8abc14e7a00",
+   "name": "ЛАКАЛУТ Детска Паста За Заби 0-4 50мл",
+   "members": [
+    "ea7d4d36-b47c-450d-917b-9750d19567c4"
+   ]
+  },
+  {
+   "keep": "79f14d11-604c-4954-9b56-4fabab85e593",
+   "gone": "bb0b062a-3025-4b8d-bbc3-e3e1c78d37f6",
+   "name": "ЛАКАЛУТ Беби Паста За Заби 50г",
+   "members": [
+    "c5cdfe93-8cee-4d82-9b9f-b9695526e425"
+   ]
+  },
+  {
+   "keep": "3e410f09-2d53-42fe-8f0e-16a5e9013798",
+   "gone": "2a496593-b29a-42ff-8d7f-01dcf291ffe9",
+   "name": "ЛАКАЛУТ Паста За Заби Кидс 4-8Г 50мл",
+   "members": [
+    "d95cf269-5075-4734-aa9f-b1efca8912d7"
+   ]
+  },
+  {
+   "keep": "3e410f09-2d53-42fe-8f0e-16a5e9013798",
+   "gone": "e9a3e084-cde3-4af9-9707-2e4da00369f1",
+   "name": "ЛАКАЛУТ Кидс Паста За Заби 4-8 Години 50мл",
+   "members": [
+    "4ced806f-3062-47a2-8f9e-c28a482f2b3b"
+   ]
+  },
+  {
+   "keep": "6fb42f8b-9b0c-4b5c-8504-31d58cac8c15",
+   "gone": "e7cde154-b091-4404-a2c3-0372067edb95",
+   "name": "ЛАКАЛУТ Детска Паста За Заби 2-6 Години 55мл",
+   "members": [
+    "7bf71750-d494-4b8f-9f1e-be4e2c01f449"
+   ]
+  },
+  {
+   "keep": "f5508842-a0e6-4997-87d2-a70ec7b43ddd",
+   "gone": "b13bc3e2-f0ee-4fe3-bfa7-5eadd5c0c187",
+   "name": "ЛАКАЛУТ Паста За Заби Детска Јуниор 55мл",
+   "members": [
+    "27d6c937-a735-4406-ae27-fa7b4e9ebeec"
+   ]
+  },
+  {
+   "keep": "97b57b11-6787-48c7-8060-1192c7c3203c",
+   "gone": "f323b2de-1d80-42d7-8175-a3013261567d",
+   "name": "ЛАКАЛУТ Актив Паста За Заби 75мл",
+   "members": [
+    "83352818-4779-4d5e-bdff-e6e32e92c469",
+    "94e45c2a-35d7-4e93-ae6d-b47baee6e2c2"
+   ]
+  },
+  {
+   "keep": "97b57b11-6787-48c7-8060-1192c7c3203c",
+   "gone": "494bbba0-790b-4d4a-88a9-3044212f1df9",
+   "name": "ЛАКАЛУТ Паста За Заби Актив 75гр",
+   "members": [
+    "164d9f45-ac7e-44f5-9e03-b979796c3c02"
+   ]
+  },
+  {
+   "keep": "ea78c23a-4e43-4bbf-9c6e-06eb57be60c4",
+   "gone": "93042a59-56bb-4b07-bf86-57e5388b4e0f",
+   "name": "ЛАКАЛУТ Актив Паста За Заби +33% 75мл",
+   "members": [
+    "762c5510-1d23-43de-817f-2cc6181747dd",
+    "ae0a55f2-af10-4acd-acf2-ddc2cc0b4d7f"
+   ]
+  },
+  {
+   "keep": "ea78c23a-4e43-4bbf-9c6e-06eb57be60c4",
+   "gone": "fbe3bc50-24c8-4b47-8776-bed954dcf826",
+   "name": "ЛАКАЛУТ Pasta 75мл AKTIV+33% Gratis",
+   "members": [
+    "a107f3f7-776f-48f7-8a7a-5cc24cddd1f0"
+   ]
+  },
+  {
+   "keep": "ea78c23a-4e43-4bbf-9c6e-06eb57be60c4",
+   "gone": "d07cc84e-2a37-4cc4-a8d1-becc82b3ebd0",
+   "name": "ЛАКАЛУТ Паста За Заби 100мл 33% Гратис",
+   "members": [
+    "a1caeae6-2994-42f5-8edf-9360a4cbedff"
+   ]
+  },
+  {
+   "keep": "ea78c23a-4e43-4bbf-9c6e-06eb57be60c4",
+   "gone": "56ddac4f-50d9-4fec-93b3-2d8e41aab86f",
+   "name": "ЛАКАЛУТ Актив Паста За Заби 100мл",
+   "members": [
+    "b3e5e567-af7e-41d7-88eb-544c52742de5"
+   ]
+  },
+  {
+   "keep": "7f70152d-f09e-498f-964b-369c76b3fa80",
+   "gone": "5ce096d1-28b1-4a44-9335-46d8c7498fde",
+   "name": "ЛАКАЛУТ Актив Паста 75+ГРАТИС Лабело",
+   "members": [
+    "9f8f824f-d362-4d6f-bdd1-f11c55a7819d",
+    "a96b708d-adb9-46b7-a07f-aab48e146208"
+   ]
+  },
+  {
+   "keep": "7f70152d-f09e-498f-964b-369c76b3fa80",
+   "gone": "08f6b738-12c4-40d4-a055-129526ac3984",
+   "name": "ЛАКАЛУТ Паста Aktiv + Балсам За Усни Гратис",
+   "members": [
+    "95fd531b-56a5-4e4b-9ed7-d8fb79a79b1d"
+   ]
+  },
+  {
+   "keep": "7f70152d-f09e-498f-964b-369c76b3fa80",
+   "gone": "19d40963-74fa-4e98-9d2a-14b001f9032f",
+   "name": "ЛАКАЛУТ Паста За Заби + Лабело Гратис 75мл",
+   "members": [
+    "04beb4c5-c098-4753-9927-015e6380cf1c"
+   ]
+  },
+  {
+   "keep": "27a869ce-e6e5-4a0b-88a5-71fcff0f7839",
+   "gone": "19c2f7fe-b432-4fd5-b186-75c74a2accf7",
+   "name": "ЛАКАЛУТ Хербал 75мл",
+   "members": [
+    "da2f58ea-e753-45d2-82b5-17a022324625",
+    "95448785-4e23-46b4-8e28-e522fc3acaab"
+   ]
+  },
+  {
+   "keep": "27a869ce-e6e5-4a0b-88a5-71fcff0f7839",
+   "gone": "ffc74639-2bd3-47f8-ba6c-64b0751cd458",
+   "name": "ЛАКАЛУТ Паста За Заби Актив Хербал 75гр",
+   "members": [
+    "fec82851-92f8-4ff8-ba70-604d545bc384"
+   ]
+  },
+  {
+   "keep": "9c2662fa-8933-42be-a4b0-150196b0ef27",
+   "gone": "78bddc05-75c6-445f-bb67-78fcac817b18",
+   "name": "ЛАКАЛУТ Паста За Заби Сензитив 75гр",
+   "members": [
+    "268e0361-6d5c-47fa-9a31-141a336ba83a"
+   ]
+  },
+  {
+   "keep": "4bef6bcf-5b8b-4b91-b358-a6d8faa88d8b",
+   "gone": "1d8c4606-823a-4357-b389-3ebe7e43899e",
+   "name": "ЛАКАЛУТ Паста За Заби Вајт И Репаир 75гр",
+   "members": [
+    "66e7cb3a-3aa5-42ad-ad93-e2fe0b2a4bb3"
+   ]
+  },
+  {
+   "keep": "e37476fd-1ffd-4998-a8af-c04f644b0435",
+   "gone": "bdcf2344-b05b-4f15-9f38-870b0f1e1083",
+   "name": "ЛАКАЛУТ Activ Gum Protect Паста 75мл",
+   "members": [
+    "43e13c6a-5024-4038-b681-36cf606836b6"
+   ]
+  },
+  {
+   "keep": "cd676cf7-3c39-439b-ab49-e0c8e54f512f",
+   "gone": "d48823a6-d752-488a-bfb7-6d3e86060e51",
+   "name": "ЛАКАЛУТ Актив Паста За Заби",
+   "members": [
+    "57f67948-1254-42b8-ac19-adf8d35890e8"
+   ]
+  },
+  {
+   "keep": "712b8a57-587e-472d-a0d4-1f84e7112fa0",
+   "gone": "d9f331f4-e5b0-4632-a0f2-974573da614a",
+   "name": "ЛАКАЛУТ Четка За Заби Вајт",
+   "members": [
+    "08731c0b-b381-4f0e-ab94-72fcf4fe7348"
+   ]
+  },
+  {
+   "keep": "344a6d54-5122-4dbf-be90-9ace3fe53ed5",
+   "gone": "458baaf7-0504-4f39-9698-d199d987e3c4",
+   "name": "ЛАКАЛУТ Сензитив Четка За Заби",
+   "members": [
+    "44b3d2ca-271b-471f-847f-75cb5604ee11"
+   ]
+  },
+  {
+   "keep": "d2337ce0-5220-49e4-8654-d160ea939ae4",
+   "gone": "16053d2b-9124-43c4-8dfb-0db569df27f6",
+   "name": "ЛАКАЛУТ Флора Четка За Заби",
+   "members": [
+    "b51012db-b2b7-4ea7-a46a-e2b9a9439e96"
+   ]
+  },
+  {
+   "keep": "434da3dc-f7b7-45f8-960f-32560ef6cecc",
+   "gone": "bfe2fec8-103b-4b46-862b-2cf44d6b09a8",
+   "name": "ЛАКАЛУТ Четка За Заби Детска До 4 Години",
+   "members": [
+    "0b31241c-070c-4811-8134-9f7aafc95a65",
+    "3cecc263-740b-4cb9-bbbf-84e82e11b3be"
+   ]
+  },
+  {
+   "keep": "434da3dc-f7b7-45f8-960f-32560ef6cecc",
+   "gone": "73aaffcb-d5bb-4f71-b5cd-339238801e0e",
+   "name": "ЛАКАЛУТ Четка За Бебиња 0-4 Год.",
+   "members": [
+    "bf838dfa-25d7-46e9-9039-e517ff2c16d8"
+   ]
+  },
+  {
+   "keep": "676e44db-a53e-4953-b5cb-b8396d581852",
+   "gone": "cd7e3bd2-faed-4729-8e9e-bf7d6c132cab",
+   "name": "ЛАКАЛУТ Четка За Деца 4+",
+   "members": [
+    "8e5239ff-bb95-4833-996e-6e54b3807ec5"
+   ]
+  },
+  {
+   "keep": "676e44db-a53e-4953-b5cb-b8396d581852",
+   "gone": "06dda4e8-895b-441c-be1e-c69eaa6f22ba",
+   "name": "ЛАКАЛУТ Четка За Заби Софт 4+ Години",
+   "members": [
+    "fa6732f2-e9fd-49ea-ba3a-160f24bc726a"
+   ]
+  },
+  {
+   "keep": "cf93942e-f866-4da5-a60d-f7506021e15b",
+   "gone": "6779aee5-2e79-4a75-a6c0-415ea9e18474",
+   "name": "ЛАКАЛУТ Inter.dent.cetki (XXS) x5",
+   "members": [
+    "a9291e76-23f4-4993-a45d-c1693a3cebac"
+   ]
+  },
+  {
+   "keep": "61ee06c7-bcb2-4db9-9b52-40ddec5fcf5d",
+   "gone": "ada031bb-0128-4cab-acb1-4ab9f2f429d7",
+   "name": "ЛАКАЛУТ Четка За Заби Интердентална 3мм 5 Парчиња",
+   "members": [
+    "e9b1902c-cb4a-4cb3-8ef3-de2e6b2ddb38"
+   ]
+  },
+  {
+   "keep": "8aed4b9d-3bc4-4d09-b9e2-cecb4c13d4a4",
+   "gone": "3ff17827-097e-4e8f-9090-953f11c21fc6",
+   "name": "ЛАКАЛУТ Вајт Течност За Уста 300мл",
+   "members": [
+    "43f609ae-d57c-4576-ac23-fc41790fd518"
+   ]
+  },
+  {
+   "keep": "97f20ba7-fea5-4032-87d9-a61aad332b90",
+   "gone": "8c062c4d-68a0-47ec-b213-88f432ffbd8d",
+   "name": "ЛАКАЛУТ Fiks Mint",
+   "members": [
+    "4a4cae60-5cfd-4b20-894d-76c49a30e9ef"
+   ]
+  },
+  {
+   "keep": "381dde2b-7733-4928-a32a-f0ba00fa30c2",
+   "gone": "d07b9a79-0feb-4315-9665-f72d3093daf2",
+   "name": "ЛАКАЛУТ Фикс Неутрал",
+   "members": [
+    "e7bbe665-c145-4198-885e-88eafc2d9f2e"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -779,3 +779,24 @@ variantless "ШАМПОН 625мл", Vero's "ШАМПОН ПАНТЕН ЗА БЕ�
 Images: 10 of 27 imageless golds at 3+ chains (masks, oils, sprays,
 ampoules, serum, 800 ml pumps). Tubes and bottles skipped where one design
 comes in several sizes.
+
+## 030 Lacalut (Dr. Theiss), 13 chains
+
+Page: lacalut.com, logo, text OK.
+
+Products: 140 → 104 (`ops/030_lacalut.json`). Moved: Tinex's kids 4-8
+paste out of the Teens 8+ product (now named Teens 8+), Zegin's "ACTIVE
+med.zab." (a paste) out of the Activ toothbrush, dm's White & Repair out
+of White. Merged: Activ 75 ml, Herbal, Sensitive, White & Repair and Gum
+Protect pastes across chains; Activ "75 ml + 33%" = "100 ml 33% gratis"
+(and Vero's Activ 100 ml); Activ + free lip balm/Labello; Activ duo 2x75;
+kids Baby 0-4, Kids 4-8, Premium 2-6, Junior 6+/6-9; toothbrushes (White,
+Sensitive, Flora, kids 0-4 and 4+); interdental XXS and dm's 3 mm OCR
+twin; White mouthwash 300; Fix cream Mint / Neutral (Zegin = Viola 40 g).
+
+Left alone: Zegin's sizeless paste listings (Multi-Effect, White & Repair
+...) and "SENSITIVE GENTLE" in the Sensitive brush, Spar's variantless
+mouthwash 300 ml in Sensitive, dm's Baby 0-2 55 ml (new range), Multi
+Effect + vitamins.
+
+Images: 9 of 11 imageless golds at 3+ chains (promo packs skipped).
