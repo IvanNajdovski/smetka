@@ -1,18 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { SparklesIcon } from '@heroicons/react/20/solid';
 
+import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import type { IShopStoreTab, IShopStoreTabsProps, TShopStoreTabTone } from './shop-store-tabs.types';
-
-/** how long each of the mix's logos shows before the next turns in */
-const LOGO_FLIP_MS = 2200;
 
 const BADGE_CLASS: Record<TShopStoreTabTone, string> = {
   teal: 'bg-teal-soft text-teal',
@@ -39,42 +37,16 @@ const LogoPlate = ({ logo }: { logo: IShopStoreTab['logos'][number] }) => (
   </span>
 );
 
-// one logo in one logo's room; the mix's stops take turns, each turning in
-// like a card (`logo-flip` in globals.css) every LOGO_FLIP_MS. Under reduced
-// motion the first stop's logo stays (the subtitle names every stop).
+// the tab's stop(s): one logo, or the mix's taking turns (FlipLogos)
 const Logos = ({ tab }: { tab: IShopStoreTab }) => {
-  const [shown, setShown] = useState(0);
-  const count = tab.logos.length;
-
-  useEffect(() => {
-    if (count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setShown((i) => (i + 1) % count), LOGO_FLIP_MS);
-    return () => clearInterval(timer);
-  }, [count]);
-
-  if (count === 0) {
+  if (tab.logos.length === 0) {
     return (
       <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-teal-soft">
         <SparklesIcon aria-hidden className="size-4 text-teal" />
       </span>
     );
   }
-  const logo = tab.logos[shown % count];
-  return (
-    <span className="relative flex size-8 shrink-0">
-      <span key={shown} className={count > 1 ? 'animate-[logo-flip_450ms_ease-out]' : undefined}>
-        <LogoPlate logo={logo} />
-      </span>
-      {count > 1 ? (
-        // which stop is showing: a dot per stop
-        <span aria-hidden className="absolute -bottom-1.5 left-1/2 flex -translate-x-1/2 gap-0.5">
-          {tab.logos.map((_, i) => (
-            <span key={i} className={`size-1 rounded-full ${i === shown % count ? 'bg-teal' : 'bg-line'}`} />
-          ))}
-        </span>
-      ) : null}
-    </span>
-  );
+  return <FlipLogos sizeClass="size-8" logos={tab.logos.map((logo, i) => <LogoPlate key={i} logo={logo} />)} />;
 };
 
 // "Where to buy"'s store picker: the cheapest single store first (Best),

@@ -180,6 +180,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   panel's summary box (total, coverage, `cards/shop-plan-trip-bar`) shows
   only for a split trip: a single store's total and coverage are on its
   picked store tab already.
+  The plan covers the whole list, ticked lines too, so ticking one in a shop
+  never re-plans the rest onto other stores. A split trip (2+ stops) turns
+  the List tab from departments into one section per stop ("Buy at Vero",
+  its store, subtotal, count; `tripSummary.chains[].productIds`), what no
+  stop has last; its card's logos take turns with
+  `indicators/flip-logos`, the same component as the mix's store tab.
   The account tabs
   are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
   each saved list as `cards/shopping-list-summary-card` (every photo in

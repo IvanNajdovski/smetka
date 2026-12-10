@@ -1058,6 +1058,8 @@
     "unavailableHint": "Ниеден маркет денес не го нуди овој производ, па нема цена и можеби го нема во продавниците.",
     "missingAt": "Нема во {store}",
     "missingInTrip": "Нема во овие продавници",
+    "buyAt": "Купи во {store}",
+    "notAtStops": "Ги нема во овие продавници",
     "groupMissingAt": "{count} нема во {store}",
     "groupMissing": "{count} нема во овие продавници",
     "loadFailed": "Листите не можеа да се вчитаат.",
