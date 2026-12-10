@@ -268,3 +268,27 @@ Products: 352 → 232 golds (321 → 219 released). Ops: `ops/009_colgate.json`.
   Optic vs Max White One Optic vs Crystal, Smiles 6+ vs 6-9 vs Big Kids,
   "Максфреш 100" (white?), Total Sensitivity vs Sensitivity & Gum,
   bare "360" brushes, sets.
+
+## 010 Dove (Unilever), 18 chains
+
+Page: site, logo and EN/MK/SQ text OK. Alias "Еко Јорк" deleted (it
+belongs to York's cleaning cloth, Vero).
+
+Products: 360 → 246 golds (317 → 224 released). Ops: `ops/010_dove.json`.
+- Women's 150 ml sprays are three lines a chain sells side by side: plain
+  Original, Advanced Care (АДВАНС/72h) and All Over Body (АОБ / "за цело
+  тело"). AOB and Advanced listings moved out of plain Original; Original
+  golds merged. Advanced Care flavours merged with Zegin's sizeless "72h"
+  rows and dm's "АДВАНСД" rows; dm's "КОКОНАТ" moved out of Talco, Viola's
+  "Kalinka" out of Men's Marine.
+- Men+Care: Extra Fresh and Clean Comfort each exist plain and Advanced
+  (Ramstore and Vero list both); listings sorted between the two.
+  Tinex's "КЛИН КОМФОРТ" moved out of AOB Velour.
+- Soaps: Spar's "100GR/90GR" bars merged into the 90 g golds (one bar,
+  repacked); "Џентл Ексфолиатинг" = Exfoliating. Gold size set by SQL on
+  Go Fresh Cucumber (90 g, no revert).
+- Body: Ramstore's "МЛЕКО ЗА ТЕЛО ЕСЕНШЛ 400" moved out of Shea Butter 400.
+- Left: Advanced vs plain Fresh/Invisible where chains don't say,
+  Montenegro's "ДЕО ФРЕШ", Kipper's "Ж ФРЕШ КЕР", KAM's two-scent spray
+  rows, Zegin's sizeless AOB/roll-on rows, "Normal" vs "Intensive" cream,
+  sets, Kipper's sizeless shampoos.
