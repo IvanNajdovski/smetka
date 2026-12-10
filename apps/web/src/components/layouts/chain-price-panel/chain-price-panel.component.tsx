@@ -17,7 +17,8 @@ const pctOff = (index: number) => Math.round((index - 1) * 100);
 // The hero slide's right-hand panel: how the chain's prices sit against the
 // other chains' (the overall index, then its biggest departments as bars
 // growing left for cheaper, right for dearer), its shelf prices that moved
-// this week, and a small link to its flyers. Numbers only, so it doesn't
+// this week, and a small link to its flyers. On phones each department's
+// bar goes under its name and percentage, full width. Numbers only, so it doesn't
 // repeat the product cards under the slide.
 export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: IChainPricePanelProps) => {
   const t = useTranslations('ChainHero');
@@ -42,14 +43,17 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
           </p>
           <p className="mt-0.5 text-sm text-ink-2">{t('priceCompared', { count: priceLevel.productsCompared })}</p>
 
-          <ul id={`price-departments-${chainSlug}`} className="mt-4 flex flex-col gap-2">
+          <ul id={`price-departments-${chainSlug}`} className="mt-4 flex flex-col gap-3 sm:gap-2">
             {departments.map((d) => {
               const pct = pctOff(d.index);
               const width = `${Math.min(Math.abs(pct) / PRICE_BAR_FULL_PCT, 1) * 50}%`;
               return (
-                <li key={d.id} className="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
+                <li
+                  key={d.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3rem]"
+                >
                   <span className="truncate text-ink-2">{localName({ mk: d.name, en: d.nameEn, sq: d.nameSq })}</span>
-                  <span aria-hidden className="relative h-2 bg-line/60">
+                  <span aria-hidden className="relative col-span-2 row-start-2 h-2 bg-line sm:col-span-1 sm:row-start-auto">
                     <span className="absolute inset-y-[-3px] left-1/2 w-px bg-ink-2/40" />
                     {pct !== 0 ? (
                       <span
