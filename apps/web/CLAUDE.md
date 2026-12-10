@@ -464,8 +464,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/brands`) have titles and descriptions in the page's language (`metaTitle`
   / `metaDescription` / `categoryMeta*` messages) and print a
   `BreadcrumbList` plus an `ItemList` of the pages they link to
-  (`breadcrumbJsonLd()`, `itemListJsonLd()`). The sitemap also lists every
-  department and subcategory page. A brand with no products is `noindex`.
+  (`breadcrumbJsonLd()`, `itemListJsonLd()`). A brand with no products is `noindex`.
   A product that 404s asks `getProductRedirect()` and answers with a 308 to
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
@@ -474,10 +473,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (one file until 50,000 URLs, then split with `generateSitemaps()` and list
   each part in `robots.ts`); company pages and chain pages have files of
   their own, `app/sitemap_manufacturers.xml/route.ts` and
-  `app/sitemap_chains.xml/route.ts` (route handlers writing the XML by hand:
+  `app/sitemap_chains.xml/route.ts`, and so do the department and
+  subcategory pages, `app/sitemap_categories.xml/route.ts` from the
+  product rows (route handlers writing the XML by hand:
   Next's `sitemap.ts` convention can't take those names), from the same
   endpoint's `companies` and `chains`, all listed in `robots.ts`. The chains
-  file has one `<url>` per chain and language (mk, en, sq), each with all
+  and categories files have one `<url>` per page and language (mk, en, sq), each with all
   three hreflang alternates and mk as `x-default`;
   `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`

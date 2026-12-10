@@ -32,6 +32,7 @@ cached in data/cache/google_places/, so a rerun sends nothing new.
 Run:
     uv run google_store_locations.py                  # dry run: what would match
     uv run google_store_locations.py --chain zito --limit 10
+    uv run google_store_locations.py --missing        # only stores with no pin yet
     uv run google_store_locations.py --apply
 """
 from __future__ import annotations
@@ -216,15 +217,16 @@ class Places:
         return r.json().get("places", [])
 
 
-def run(apply: bool, chain: str | None, limit: int | None) -> None:
+def run(apply: bool, chain: str | None, limit: int | None, missing: bool = False) -> None:
     conn = db.connect()
     rows = conn.execute(
         """select s.id, c.slug, s.name, s.address, s.city, s.lat, s.lng, s.geocode_confidence
            from stores s join chains c on c.id = s.chain_id
            where c.enabled and c.slug = any(%(chains)s)
              and coalesce(s.geocode_source, '') not in ('feed', 'google', 'site')
+             and (not %(missing)s or s.lat is null)
            order by c.slug, s.name""",
-        {"chains": [chain] if chain else list(CHAINS)},
+        {"chains": [chain] if chain else list(CHAINS), "missing": missing},
     ).fetchall()
     stores = [{"id": str(r[0]), "chain": r[1], "name": r[2], "address": r[3], "city": r[4],
                "lat": float(r[5]) if r[5] is not None else None, "lng": float(r[6]) if r[6] is not None else None,
@@ -311,5 +313,6 @@ if __name__ == "__main__":
     p.add_argument("--apply", action="store_true", help="write the matched coordinates")
     p.add_argument("--chain", help="one chain slug")
     p.add_argument("--limit", type=int)
+    p.add_argument("--missing", action="store_true", help="only stores with no pin yet")
     a = p.parse_args()
-    run(a.apply, a.chain, a.limit)
+    run(a.apply, a.chain, a.limit, a.missing)

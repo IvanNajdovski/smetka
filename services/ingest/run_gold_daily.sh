@@ -77,6 +77,9 @@ flock 9
     where gp.id = x.g and gp.brand_id is distinct from x.b;"
   # after the brand sync: the English name puts the gold brand first
   uv run python build_gold_products.py fill-english
+  # the stored size into names that leave it out, spirits' ages one way
+  echo "=== name sizes $(date -Is)"
+  uv run python fix_name_sizes.py --apply
 
   echo "=== counts $(date -Is)"
   db_psql -At -c "
