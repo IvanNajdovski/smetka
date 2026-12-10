@@ -471,3 +471,6 @@ Vero's Classic Clean 2in1 800 to the 2in1 gold.
   gold mixing Ramstore Soothe with unnamed Tinex/Zito rows, Spar's 7in1 and
   220 ml Derma rows, Zegin's "SOOTHE.BALM" under shampoo, Kam's "ЗА КОСА
   Х'Ш 800МЛ" in Menthol 800.
+
+Images (`ops/017b_head_shoulders_images.json`): 6 of 7 imageless golds sold
+at 3+ chains (33 → 39). Skipped the mixed 220 ml Derma X Pro conditioner.
