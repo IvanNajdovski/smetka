@@ -43,6 +43,15 @@ settled.
 - **Evropa** Spar's red Simfonija 200 g (`af39e83e`) vs the mix
   (`02e3bc9d`).
 
+- **Frosch** Viola's "baby sensitive tecnost 500 ml" (`fab933a3`): Viola
+  lists it beside the baby bottle cleaner (`b7e73f34`); the bottle cleaner
+  or a separate baby product?
+- **Frosch** Tinex's two vinegar descalers 1 l (`0398e09e` and its row in
+  `acfba415`): one may be the raspberry one (`8421cdd1`).
+- **Frosch** green lemon vs lemon dish liquid 500 ml (`f70e54ab`,
+  `e3aebdc9`): Montenegro's "ЗЕЛЕН ЛИМОН" sits in the lemon one, Zur's
+  "ЛИМОН" in the green lemon one.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
