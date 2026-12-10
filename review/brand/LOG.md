@@ -630,3 +630,12 @@ and "Вио" (dishwashing) aren't brands yet.
 
 Images (`ops/023c_violeta_images.json`): 18 of the 32 imageless golds sold
 at 3+ chains.
+
+## 024 Airwaves (Mars)
+
+Page: site, logo, EN/MK/SQ text OK. 14 → 12 golds (`ops/024_airwaves.json`):
+cassis bottle and cassis dragée duplicates merged; KAM's "КАСИК" (cassis)
+linked to the cassis dragées. The one-listing brand "Ервејс Екстрим /
+Airwaves Xtreme" merged into Airwaves (`fix/024_airwaves_xtreme.json`) and
+Amaro's Extreme bottle linked. Left alone: flavourless rows (Viola's
+"drazei +" and "bottle x46", Ramstore/Montenegro "ДРАЖЕИ", Zegin's bottle).
