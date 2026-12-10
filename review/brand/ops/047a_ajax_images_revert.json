@@ -1,0 +1,64 @@
+{
+ "brand": {
+  "id": "7f8eef69-af2f-46db-9ef8-dd6dbaacf696",
+  "canonical_name": "Ајакс",
+  "canonical_name_en": "Ajax",
+  "website_url": "https://www.ajax.com/en-au",
+  "logo_url": "https://img.smetka.mk/brands/7f8eef69-af2f-46db-9ef8-dd6dbaacf696-logo-e164749eb1.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/7f8eef69-af2f-46db-9ef8-dd6dbaacf696-image-e24d5d0f7f.webp",
+  "logo_source_url": null,
+  "description": "Ajax is Colgate-Palmolive's household cleaning brand. It makes all-purpose floor cleaners, bathroom and multi-surface sprays.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ајакс е брендот на Colgate-Palmolive за чистење на домот. Произведува универзални средства за подови и спрејови за бања и повеќе површини."
+  ],
+  [
+   "sq",
+   null,
+   "Ajax është marka e Colgate-Palmolive për pastrimin e shtëpisë. Prodhon pastrues universalë për dysheme dhe spraj për banjë dhe sipërfaqe të ndryshme."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "01a5a5ff-6def-489f-9af0-b0f63a449587",
+   "url": "https://www.mil-pop.com/files/thumbs/files/images/slike_proizvoda/thumbs_600/8718951048669_600_600px.jpg.webp"
+  },
+  {
+   "gold": "13b0aa64-5584-4065-b911-cc6e078322c8",
+   "url": "https://www.alloffice.se/globalassets/productimages/52060029_01.jpg?ref=8D50885704&w=1440&scale=down&format=jpg"
+  },
+  {
+   "gold": "40c5934b-6d89-4529-90d4-6decc9d10007",
+   "url": "https://kainos-img.dgn.lt/photos2_25_451278667/universalus-valiklis-ajax-peach-blossom-universalaus-naudojimo-1-l.jpg"
+  },
+  {
+   "gold": "556b306a-a1df-404c-a749-604269747932",
+   "url": "https://bigmarketcitypark.com/wp-content/uploads/2020/04/8718951048799.jpg"
+  },
+  {
+   "gold": "60c5509c-8fad-4322-a980-3c3480dc5c5a",
+   "url": "https://produkt.eva.cz/eva/files/D/R/O/3037ebe84918f7b250d2adc53ca5e387_800.jpg"
+  },
+  {
+   "gold": "8284107f-a949-437d-9a02-c59e0455fd73",
+   "url": "https://luxplus.imgix.net/content/product/image/127949-34204-1706777740.png?auto=format,compress&w=800&h=800&fill-color=FFFFFF&fill=solid&fit=fillmax"
+  },
+  {
+   "gold": "c8bcb796-332e-4a21-b381-175f8aab4e7e",
+   "url": "https://cdn1.interspar.at/cachableservlets/articleImage.dam/si/665166/dt_zoom.jpg"
+  },
+  {
+   "gold": "e0f3f0f5-f681-4dc3-8215-3cddca111dee",
+   "url": "https://s13emagst.akamaized.net/products/62201/62200002/images/res_b59d85a063f62d3b03b3c3f3a1ef1e3c.jpg"
+  }
+ ]
+}

@@ -1154,3 +1154,24 @@ fish, Latin Spar names rewritten.
 
 Images: none; the search finds other makers' jars and METRO the
 German retailer's packs.
+
+## 047 Ajax (Colgate-Palmolive), 12 chains
+
+Page: logo and text OK.
+
+Products: 103 → 62 (`ops/047_ajax.json`). Mostly dm OCR twins ("ТЛ" = 1 л,
+"ЗВОТ"/"301"/"3801" = 3во1, "759МЛ" = 750 мл, "ЏАЈАКС"), merged into the
+multi-chain product: almond wood cleaner, Multi 3в1 Neroli/Lavender
+sprays, Boost Lavender, Floral Fiesta Lavender, Violet, Peach, Relax,
+Hibiscus, Uplift, glass green/blue/Kristal. One scent under different
+words: Spring Flowers = green (Vero "СПРИНГ ЗЕЛЕНО", Montenegro, Tinex),
+Wild Flowers = red (Vero, Dim/Tinex/Zur "РЕД ФЛАУЕРС", dm), Lilac Breeze
+= Јоргован, Shower Power 500 ml, Strong & Safe 1 l, two glass sets.
+Left: Violet vs Lilac, Lily Breeze vs Lilac Breeze, Floral Fiesta vs
+Lagoon Flowers (Ramstore lists both), Kipper's 1.2 l floor and Kam's
+1.3 l bottles, Ramstore's sets with a cut-off second item.
+Names: "Универзално Средство <scent> 1л", "Средство За Стакло <colour>
+750мл", sets as "Сет A + B".
+
+Images: 8 of 8 imageless golds at 3+ chains (pink is Fête des Fleurs;
+English-label packs preferred over Greek).

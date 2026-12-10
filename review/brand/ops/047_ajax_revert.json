@@ -1,0 +1,362 @@
+{
+ "brand": {
+  "id": "7f8eef69-af2f-46db-9ef8-dd6dbaacf696",
+  "canonical_name": "Ајакс",
+  "canonical_name_en": "Ajax",
+  "website_url": "https://www.ajax.com/en-au",
+  "logo_url": "https://img.smetka.mk/brands/7f8eef69-af2f-46db-9ef8-dd6dbaacf696-logo-e164749eb1.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/7f8eef69-af2f-46db-9ef8-dd6dbaacf696-image-e24d5d0f7f.webp",
+  "logo_source_url": null,
+  "description": "Ajax is Colgate-Palmolive's household cleaning brand. It makes all-purpose floor cleaners, bathroom and multi-surface sprays.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ајакс е брендот на Colgate-Palmolive за чистење на домот. Произведува универзални средства за подови и спрејови за бања и повеќе површини."
+  ],
+  [
+   "sq",
+   null,
+   "Ajax është marka e Colgate-Palmolive për pastrimin e shtëpisë. Prodhon pastrues universalë për dysheme dhe spraj për banjë dhe sipërfaqe të ndryshme."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "a690e33c-ed64-4500-a2c3-f4b3331f8317",
+   "gone": "c7a05299-8623-43aa-b369-e69501a33296",
+   "name": "АЈАКС Средство За Дрво Бадем 1000мл",
+   "members": [
+    "2cd6ac1f-8959-4be6-a331-c3e0b1eba147"
+   ]
+  },
+  {
+   "keep": "a690e33c-ed64-4500-a2c3-f4b3331f8317",
+   "gone": "104a85e9-f348-4a50-b73e-797306923405",
+   "name": "АЈАКС Средство За Дрво Бадем 1000мл",
+   "members": [
+    "3ad62f6f-b36e-4fc7-8041-bc75ee7883f8"
+   ]
+  },
+  {
+   "keep": "7f30874c-4571-4776-a015-21585d8004a0",
+   "gone": "a482f556-eef2-4a40-9cea-2091d052eeef",
+   "name": "АЈАКС Шауер Пауер 500мл",
+   "members": [
+    "ff11fa2c-1faf-41ef-9119-2ae3a1276a50"
+   ]
+  },
+  {
+   "keep": "165578bd-a197-4a1d-83b9-282411ae9c5f",
+   "gone": "3fa5683a-ace7-4514-bfca-c3a60dfa37f7",
+   "name": "АЈАКС Џајаксмулти 301 Спреј Нероли 500мл",
+   "members": [
+    "ef7a4762-f1f0-4ed7-96db-3e5a7390ebe0"
+   ]
+  },
+  {
+   "keep": "165578bd-a197-4a1d-83b9-282411ae9c5f",
+   "gone": "18470159-22ac-4ca5-b319-28f1fc240ae4",
+   "name": "АЈАКС Ајаксмулти 3801 Спреј Нероли 500мл",
+   "members": [
+    "d530ba03-6066-4be5-97be-9d29d481cd64"
+   ]
+  },
+  {
+   "keep": "165578bd-a197-4a1d-83b9-282411ae9c5f",
+   "gone": "fe9767c2-88c8-4515-a390-fbe612290d3f",
+   "name": "АЈАКС Мулти Спреј 500мл",
+   "members": [
+    "d7cb5e62-2b07-4da3-9a4b-835eb9be6844"
+   ]
+  },
+  {
+   "keep": "1e2e8fe8-6972-420b-b7d7-87656617cf16",
+   "gone": "9f68518a-a99d-468f-bce3-c6a814032717",
+   "name": "АЈАКС Мулти Звот Спреј Лаванда 500мл",
+   "members": [
+    "d4d00f7c-18f9-4707-aff8-3b13345da02a"
+   ]
+  },
+  {
+   "keep": "c75bb208-5a47-4c4a-9f8a-a8a426ea2e30",
+   "gone": "67bc88ee-b6ca-409a-af60-0b8f96286913",
+   "name": "АЈАКС Ајаксбуст Лаванда ТЛ",
+   "members": [
+    "449f4cc4-6428-408a-88af-bf60a83da8d4"
+   ]
+  },
+  {
+   "keep": "c75bb208-5a47-4c4a-9f8a-a8a426ea2e30",
+   "gone": "c5a7cf12-306a-42fd-8263-155cb7dc2e40",
+   "name": "АЈАКС Ајаксбуст Лаванда ТЛ",
+   "members": [
+    "d9ad3a8c-b9bb-4932-86d0-7a752748b8d6"
+   ]
+  },
+  {
+   "keep": "c75bb208-5a47-4c4a-9f8a-a8a426ea2e30",
+   "gone": "00ee92be-dad4-448d-9150-0a5dfebb1ae3",
+   "name": "АЈАКС Буст Лаванда",
+   "members": [
+    "7845297e-72f2-4bdb-852f-0e40d58aa82c"
+   ]
+  },
+  {
+   "keep": "c75bb208-5a47-4c4a-9f8a-a8a426ea2e30",
+   "gone": "127aae12-7f66-4af6-897e-94029ce5b987",
+   "name": "АЈАКС Универзал Лаванда 1л",
+   "members": [
+    "c886e525-2156-456f-aaac-fd85c1fd4aca"
+   ]
+  },
+  {
+   "keep": "9eaf5423-0a68-4c2b-acda-6d14431558dd",
+   "gone": "b9edeb07-a804-4e74-9da5-26f1995d140c",
+   "name": "АЈАКС Флорал Фиеста Лаванда",
+   "members": [
+    "2efac618-9fa4-4707-92fa-32021d55c120"
+   ]
+  },
+  {
+   "keep": "9eaf5423-0a68-4c2b-acda-6d14431558dd",
+   "gone": "e0d4c902-e3a9-47ed-ab0c-f169dac3142f",
+   "name": "АЈАКС Флорал Фиеста Лаванда",
+   "members": [
+    "41d73e4f-5fcd-4acf-ad1d-2854f4481e7a"
+   ]
+  },
+  {
+   "keep": "9fd93763-0284-4871-99b2-6e6169b19111",
+   "gone": "baa23548-1033-4464-9e75-09b9c274c945",
+   "name": "АЈАКС Ајаксфлорал Фиеста Лагун Флауерстл",
+   "members": [
+    "4f0c07f1-f014-481b-973a-17536fe61a64"
+   ]
+  },
+  {
+   "keep": "d1e5b748-d971-4e04-b632-6287b6079af4",
+   "gone": "1bbd66a3-43b6-4a44-b308-88296512c25a",
+   "name": "АЈАКС Универзално Средство Виолетово 1000мл",
+   "members": [
+    "d24d0b58-d939-45ec-baec-c901531419ab"
+   ]
+  },
+  {
+   "keep": "d1e5b748-d971-4e04-b632-6287b6079af4",
+   "gone": "42a6a166-cf3a-415c-892b-80cc7c446d23",
+   "name": "АЈАКС Универзално Средство Виолетово 1000мл",
+   "members": [
+    "7352cdef-1d2c-4997-b1f3-aafedf7ede4e"
+   ]
+  },
+  {
+   "keep": "54912239-5e0b-45de-9be5-4f158ff92043",
+   "gone": "8d630a86-b80d-4572-91ed-7af005d41e06",
+   "name": "АЈАКС Универзално Средство Јоргован 1л",
+   "members": [
+    "e406f724-c725-4887-b163-25a02ba68234"
+   ]
+  },
+  {
+   "keep": "54912239-5e0b-45de-9be5-4f158ff92043",
+   "gone": "91872d02-9455-44e5-bd8f-6760b1e96dc0",
+   "name": "АЈАКС Универзално Средство Лилак Бриз 1л",
+   "members": [
+    "fcf46475-5706-4225-bf5a-601a23905352"
+   ]
+  },
+  {
+   "keep": "40c5934b-6d89-4529-90d4-6decc9d10007",
+   "gone": "c9723546-ac20-4096-918b-e9ec48be0169",
+   "name": "АЈАКС Универзално Средство Праска 1000мл",
+   "members": [
+    "c3e07bf1-2da9-4c1b-b71a-fb225f2664d2"
+   ]
+  },
+  {
+   "keep": "40c5934b-6d89-4529-90d4-6decc9d10007",
+   "gone": "ecf2c6ab-75c9-4aa3-8a8a-aae366dd6c57",
+   "name": "АЈАКС Универзално Средство Праска 1л",
+   "members": [
+    "05761b2e-8b7f-44be-8712-4116e8ce2739"
+   ]
+  },
+  {
+   "keep": "6fbbe988-ec53-41c5-9c00-0cc7fe6cf828",
+   "gone": "7e19ea99-38d4-4b93-82d5-a9bcb107a9d1",
+   "name": "АЈАКС Универзално Средство Релакс 1000мл",
+   "members": [
+    "96f75ca2-a2b6-475c-8dac-484d8367cff4"
+   ]
+  },
+  {
+   "keep": "6fbbe988-ec53-41c5-9c00-0cc7fe6cf828",
+   "gone": "85185edb-5bb9-42ac-9444-fbc134e980f1",
+   "name": "АЈАКС Универзално Средство Релакс 1л",
+   "members": [
+    "f1751525-e448-4db5-9db4-1804d0114a9b"
+   ]
+  },
+  {
+   "keep": "520f21c2-82ad-4f7e-8fe4-55dd9ac6f2f0",
+   "gone": "2dcbb108-2492-46c4-b167-ffe1e2713f26",
+   "name": "АЈАКС Универзално Средство Хибискус 1000мл",
+   "members": [
+    "f960ad48-ec2e-4385-88ac-57c34bf08e1b"
+   ]
+  },
+  {
+   "keep": "3cbfb5ba-a560-4a59-992d-708eedb646e0",
+   "gone": "1ab45224-37a0-4c66-94fc-87f439a7163e",
+   "name": "АЈАКС Универзално Средство Зелено 1000мл",
+   "members": [
+    "a347225d-1362-4a96-8d64-64a61787d903"
+   ]
+  },
+  {
+   "keep": "3cbfb5ba-a560-4a59-992d-708eedb646e0",
+   "gone": "a05f0a28-a6ce-4825-9dc5-6075d455977d",
+   "name": "АЈАКС Средство Спринг Зелено 1л",
+   "members": [
+    "0a6347d1-0c7e-4122-a186-c6c4fa2828e6"
+   ]
+  },
+  {
+   "keep": "3cbfb5ba-a560-4a59-992d-708eedb646e0",
+   "gone": "be4a25e9-45fb-4110-b8da-c2faa8287645",
+   "name": "АЈАКС Спринг Фловерс Зелено 1л",
+   "members": [
+    "68f97085-8576-43d0-99c0-b38afc57141b"
+   ]
+  },
+  {
+   "keep": "3cbfb5ba-a560-4a59-992d-708eedb646e0",
+   "gone": "37c1e365-1b73-4f88-a14a-10e2d879859f",
+   "name": "АЈАКС Универзално Средство Спринг Флауерс 1л",
+   "members": [
+    "14f6485a-5016-480f-ab29-e5c08236b305"
+   ]
+  },
+  {
+   "keep": "6e19482d-4b25-4aed-87a4-828b2e62ba8f",
+   "gone": "e5839c18-04ed-4e52-8206-5db35e036135",
+   "name": "АЈАКС Универзално Средство Црвено 1000мл",
+   "members": [
+    "01854dd4-69d9-4499-b3fd-e713f43fbe3e"
+   ]
+  },
+  {
+   "keep": "6e19482d-4b25-4aed-87a4-828b2e62ba8f",
+   "gone": "953b3f8e-c3ad-4f99-9880-dd8528af5066",
+   "name": "АЈАКС Средство Вајлд Флауерс Црвено 1л",
+   "members": [
+    "9c3ab32f-7799-4ed5-80a2-f5ed741af08c"
+   ]
+  },
+  {
+   "keep": "6e19482d-4b25-4aed-87a4-828b2e62ba8f",
+   "gone": "ed03c181-3efd-4d12-8b95-9d191ee2a1c1",
+   "name": "АЈАКС Универзал Црвен 1л",
+   "members": [
+    "43d33f96-0e6e-49a2-8d50-5f1a34963899",
+    "cba3cb5e-cbc2-44d5-ad73-c2303e1f550e",
+    "2be1cbd3-afff-45dd-b4cb-1bb6fa5eefb0"
+   ]
+  },
+  {
+   "keep": "5c771561-8c26-49b0-96f7-2dff1976a10d",
+   "gone": "7add1d5c-97ee-462f-a2fa-23067c2b67ee",
+   "name": "АЈАКС Универзално Средство Буст Лимон 1000мл",
+   "members": [
+    "01a4b1d5-242c-4f98-a05e-b9c93056458b"
+   ]
+  },
+  {
+   "keep": "f0dd6f9d-a83b-4c74-9e3c-435aa9e37ac8",
+   "gone": "fed383ff-fc55-4701-a275-a7c8aff4e246",
+   "name": "АЈАКС Универзално Средство За Чистење",
+   "members": [
+    "70608579-6b29-4a6c-8381-e3e353edf1a8"
+   ]
+  },
+  {
+   "keep": "647bac8e-81d0-423c-9fdc-174cb453d48c",
+   "gone": "ee72a832-1437-4af1-829b-71d12b0528c4",
+   "name": "АЈАКС Универзално Средство Strong & Safe",
+   "members": [
+    "2297ed5e-89a7-4392-abfa-29319e11ce24"
+   ]
+  },
+  {
+   "keep": "9b67370b-35a6-4466-b874-0e3ad5cc548b",
+   "gone": "56185a81-fe64-463b-8e8e-d17bc9d1c185",
+   "name": "АЈАКС Средство За Стакло 750мл",
+   "members": [
+    "6c23af0c-98af-40f4-af05-d4bb5c67c67b"
+   ]
+  },
+  {
+   "keep": "9b67370b-35a6-4466-b874-0e3ad5cc548b",
+   "gone": "f66699c8-21f0-417f-a4ed-2b6cade210ca",
+   "name": "АЈАКС Ајаксза Стакло Зелено 759мл",
+   "members": [
+    "ba14a6e2-cdbf-402e-a79c-01df6732414d"
+   ]
+  },
+  {
+   "keep": "9b67370b-35a6-4466-b874-0e3ad5cc548b",
+   "gone": "9509406d-e759-4120-911d-ffb39bc95257",
+   "name": "АЈАКС Чистач За Стакло Зелен",
+   "members": [
+    "23473dc1-400d-4d56-ab1e-ae5b51db1c06"
+   ]
+  },
+  {
+   "keep": "cd44c95f-ba5c-44e8-bd84-0a508d94598e",
+   "gone": "bc8999ad-6098-48ff-b8d2-52fb24911c0c",
+   "name": "АЈАКС Средство За Стакло 759мл",
+   "members": [
+    "1531bd31-f683-4b94-847d-2a0ac34c2a63"
+   ]
+  },
+  {
+   "keep": "447af337-a162-4803-b8e0-74d179d62599",
+   "gone": "87c2c156-3d91-421b-a42b-02a2fdd93e2f",
+   "name": "АЈАКС За Стакло 759мл",
+   "members": [
+    "30210b57-c641-4eac-a64b-f6daf1ea1adf"
+   ]
+  },
+  {
+   "keep": "408e9494-b7f6-4316-bfea-f64b88e8db51",
+   "gone": "a4a5ae8c-35da-4046-a3c1-58c0450e1b78",
+   "name": "АЈАКС Кристал За Стакло Рефил",
+   "members": [
+    "1f1dfe38-42d7-44af-9392-ecb1ea103398"
+   ]
+  },
+  {
+   "keep": "b6061bfb-e332-4bc4-a1ab-78ee7b505a4d",
+   "gone": "4e3ffd33-3a2d-41e9-9fbf-75098c97446a",
+   "name": "АЈАКС Сет Лилјак И Ајакс Пинк 750мл",
+   "members": [
+    "60bebc44-d4ae-4b29-a531-d791d6d68490"
+   ]
+  },
+  {
+   "keep": "135a093d-5ddb-4511-b3bc-f41b4738d7bb",
+   "gone": "ea298b01-12ee-4927-be61-e707e2a40217",
+   "name": "АЈАКС Сет Црвено 1л + Стакло Пинк 750мл",
+   "members": [
+    "ccfa89ce-00d2-40be-ae9c-5f07c0f5152b"
+   ]
+  }
+ ],
+ "images": []
+}
