@@ -26,3 +26,44 @@ export interface IAppUser {
   role: UserRoleEnum;
   createdAt: string;
 }
+
+/** what sign-in, refresh and a password change return: a short-lived
+ *  access token for the Authorization header, and the device's refresh
+ *  token, which buys the next pair at POST /auth/refresh (used once) */
+export interface IAuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+/** Admin > Users quick filters */
+export enum AdminUserFilterEnum {
+  Admin = 'admin',
+  Disabled = 'disabled',
+  Unverified = 'unverified',
+}
+
+/** Admin > Users: one account with what it holds */
+export interface IAdminUser {
+  id: string;
+  email: string;
+  role: UserRoleEnum;
+  emailVerified: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  /** set while the account is disabled: it can't log in and its logins stopped working */
+  disabledAt: string | null;
+  disabledReason: string | null;
+  receiptCount: number;
+  listCount: number;
+  followedCount: number;
+}
+
+/** GET /auth/export: everything stored for the signed-in account */
+export interface IAccountExport {
+  exportedAt: string;
+  account: IAppUser;
+  receipts: unknown[];
+  shoppingLists: unknown[];
+  followedProducts: unknown[];
+  notifications: unknown[];
+}

@@ -9,7 +9,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { usePush } from '@/context/push/usePush.hook';
 
 const MeScreen = () => {
-  const { isAuthenticated, user, clearAccessToken } = useAuth();
+  const { isAuthenticated, user, signOut } = useAuth();
   const { forgetAccount } = usePush();
   const t = useTranslations('Me');
 
@@ -55,7 +55,7 @@ const MeScreen = () => {
         {isAuthenticated ? (
           <ActionButton label={t('signOut')} variant="secondary" onPress={() => {
               // this account stops getting notifications on this phone
-              void forgetAccount().finally(() => void clearAccessToken());
+              void forgetAccount().finally(() => void signOut());
             }} />
         ) : null}
       </ScrollView>

@@ -13,7 +13,7 @@ import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 
 
 export const LoginForm = () => {
-  const { setAccessToken } = useAuth();
+  const { setSession } = useAuth();
   const t = useTranslations('Auth');
   const loginMutation = useLoginMutation();
 
@@ -26,7 +26,7 @@ export const LoginForm = () => {
     genericErrorMessage: t('genericError'),
     // no navigation here: RootNavigator's Stack.Protected switches to the
     // signed-in screens once the token and /auth/me are in
-    onSuccess: (accessToken) => setAccessToken(accessToken),
+    onSuccess: (tokens) => setSession(tokens),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
         setFormError(t('invalidCredentials'));

@@ -4,8 +4,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { LEGAL_UPDATED, SITE_CONTACT_EMAIL, SITE_OPERATOR } from '@/utils/constants/site.constants';
 import { formatDay } from '@/utils/helpers/date.helpers';
+import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 
-import type { ILegalPageProps, ILegalSection } from './legal-page.types';
+import type { ILegalPageProps, ILegalSection, TLegalFeature } from './legal-page.types';
+
+const FEATURES: Record<TLegalFeature, boolean> = { accounts: ACCOUNTS_ENABLED };
 
 // {operator} and {email} in the texts become the operator's name and a
 // mailto link; a paragraph starting "- " is a list item
@@ -25,13 +28,17 @@ const fill = (text: string, operator: string): ReactNode[] =>
     );
 
 // The privacy policy and the terms of use: a plain reading page, texts in
-// the Privacy / Terms namespaces (sections as an array, read with t.raw)
+// the Privacy / Terms namespaces (sections as an array, read with t.raw). A
+// section marked "with"/"without" a feature shows only while it's on/off
+// (Privacy's account section, and its "In short" with or without accounts).
 export const LegalPage = ({ namespace }: ILegalPageProps) => {
   const t = useTranslations(namespace);
   const tl = useTranslations('Legal');
   const locale = useLocale();
   const operator = SITE_OPERATOR[locale] ?? SITE_OPERATOR.mk;
-  const sections = t.raw('sections') as ILegalSection[];
+  const sections = (t.raw('sections') as ILegalSection[]).filter(
+    (s) => (!s.with || FEATURES[s.with]) && (!s.without || !FEATURES[s.without]),
+  );
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">

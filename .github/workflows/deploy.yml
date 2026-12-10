@@ -139,6 +139,12 @@ jobs:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
       AUTH_SIGNUP_ENABLED: ${{ vars.AUTH_SIGNUP_ENABLED }}
+      # account emails (reset password, confirm email) over SMTP; none sent while SMTP_HOST is empty
+      SMTP_HOST: ${{ vars.SMTP_HOST }}
+      SMTP_PORT: ${{ vars.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
       # one variable turns receipt scanning on in both the site and the API
       RECEIPTS_ENABLED: ${{ vars.NEXT_PUBLIC_RECEIPTS_ENABLED }}
       # and one turns on reading receipt photos with Gemini (site checkbox + API)
@@ -191,6 +197,7 @@ jobs:
               -e CLOUDFLARE_R2_BUCKET_NAME -e CLOUDFLARE_R2_PUBLIC_BASE_URL -e GHCR_TOKEN -e GHCR_USER \
               -e SMETKA_PG_SHARED_BUFFERS -e SMETKA_PG_EFFECTIVE_CACHE_SIZE -e SMETKA_PG_WORK_MEM \
               -e JWT_SECRET -e AUTH_SIGNUP_ENABLED -e RECEIPTS_ENABLED -e RECEIPT_PHOTO_READ_ENABLED \
+              -e SMTP_HOST -e SMTP_PORT -e SMTP_USER -e SMTP_PASS -e MAIL_FROM \
               docker:29-cli sh -c 'echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null && docker compose -p smetka -f - "$@"' compose "$@" \
               < deploy/synology/docker-compose.yml
           }

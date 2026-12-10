@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 
 import type { IAppConfig } from '../../config/app-config.type.js';
+import { MailModule } from '../../common/mail/mail.module.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -10,6 +11,7 @@ import { AuthService } from './auth.service.js';
 @Module({
   imports: [
     DatabaseModule,
+    MailModule,
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],

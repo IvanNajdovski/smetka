@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
+import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { ACCOUNTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
@@ -18,7 +19,8 @@ import { UserMenu } from '@/components/navigation/user-menu/user-menu.component'
 
 export const Header = () => {
   const t = useTranslations('Header');
-  const { isAuthenticated, isHydrated, isUserLoading, accessToken, user, clearAccessToken } =
+  const pathname = usePathname();
+  const { isAuthenticated, isHydrated, isUserLoading, accessToken, user, signOut } =
     useAuth();
 
   // before hydration we can't yet tell logged-in from logged-out (SSR-consistent
@@ -66,14 +68,14 @@ export const Header = () => {
         ) : isAuthenticated ? (
           user ? (
             // Scan receipt lives in the account menu
-            <UserMenu email={user.email} onLogout={clearAccessToken} />
+            <UserMenu email={user.email} onLogout={signOut} />
           ) : null
         ) : !SIGNUP_ENABLED ? null : (
           <>
-            <LinkButton href="/login" variant="ghost">
+            <LinkButton href={authHref('/login', pathname)} variant="ghost">
               {t('logIn')}
             </LinkButton>
-            <LinkButton href="/signup" variant="secondary">
+            <LinkButton href={authHref('/signup', pathname)} variant="secondary">
               {t('signUp')}
             </LinkButton>
           </>

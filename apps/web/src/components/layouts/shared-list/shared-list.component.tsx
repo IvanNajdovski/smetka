@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { DocumentDuplicateIcon, LinkSlashIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { authHref } from '@/utils/helpers/return-to.helpers';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { useSharedShoppingListQuery } from '@/api/queries/shopping-lists/shopping-lists.queries';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -30,6 +31,7 @@ export const SharedList = ({ token }: ISharedListProps) => {
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const localName = useLocalName();
   const { isAuthenticated } = useAuth();
   const { isSaved, importList } = useShoppingList();
@@ -129,7 +131,7 @@ export const SharedList = ({ token }: ISharedListProps) => {
           </button>
         ) : (
           <Link
-            href="/login"
+            href={authHref('/login', pathname)}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-control border border-line px-4 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal"
           >
             {t('sharedSignIn')}

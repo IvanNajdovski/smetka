@@ -8,6 +8,7 @@ import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
+import { authHref } from '@/utils/helpers/return-to.helpers';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
@@ -50,7 +51,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
   const isResolvingAuth = !isAuthHydrated || (Boolean(accessToken) && isUserLoading);
   useEffect(() => {
-    if (!isResolvingAuth && !isAuthenticated) router.replace('/login');
+    if (!isResolvingAuth && !isAuthenticated) router.replace(authHref('/login', '/list'));
   }, [isResolvingAuth, isAuthenticated, router]);
 
   // signed in: /list opens the current list's page; /list/<id> opens that list

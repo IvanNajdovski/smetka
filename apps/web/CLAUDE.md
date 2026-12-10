@@ -490,12 +490,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   from the schema (`Extract<keyof TInput, string>`), so call sites pass no
   type arguments; preprop's `useFormSubmit<TField>(...)` shape doesn't
   typecheck here.
-- **Auth**: `context/auth` (`AuthProvider`/`useAuth`) reads the token from
-  `localStorage` via `useSyncExternalStore` (no SSR mismatch;
-  `utils/services/session.services.ts`). No refresh token: an expired token
-  fails `/auth/me` and the header shows "Log in". Sign-up logs in right after
-  `POST /auth/register` (which returns the user, not a token); a 409 shows on
-  the email field.
+- **Auth**: `context/auth` (`AuthProvider`/`useAuth`) reads the access
+  token from `localStorage` via `useSyncExternalStore` (no SSR mismatch;
+  `utils/services/session.services.ts`, which also keeps the refresh token
+  and follows other tabs through the `storage` event). `ApiClient`'s
+  `tokenStore` refreshes an expired access token and retries; a refused
+  refresh clears both tokens, so every tab shows "Log in". Forms hand the
+  pair to `setSession`; `signOut` also ends the session server-side
+  (`/auth/logout`). Sign-up logs in right after `POST /auth/register` (which
+  returns the user, not tokens); a 409 shows on the email field.
 - **API**: `api/api-client.ts` (an `@smetka/api-client` `ApiClient` with
   `NEXT_PUBLIC_API_URL` from `.env.local`, default `http://localhost:3001`),
   then `api/services/*` and `api/queries/*` (react-query hooks).

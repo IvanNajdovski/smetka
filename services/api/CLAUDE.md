@@ -161,7 +161,8 @@ the data gets there is `services/ingest/CLAUDE.md`.
 ## Modules
 
 All admin controllers are guarded by `@UseGuards(JwtAuthGuard, AdminGuard)`.
-`role` is put in the JWT at login, so a role change needs a fresh login.
+`JwtAuthGuard` reads the account row on every request, so a role change or
+disabling applies at once.
 
 **Every admin list is paged in SQL** (user rule): `limit`/`offset` in, `{ items, total }`
 out (`IPage`, or `IAdminPage` for the data sections). `total` comes from
@@ -172,11 +173,53 @@ slice. Exceptions: typeahead pickers (top 10-20) and the gold detail's members.
 
 ### Auth (`auth`)
 
-`POST /auth/register`, `POST /auth/login`, `GET /auth/me`. bcryptjs hashes,
-JWTs via `@nestjs/jwt`. `JwtAuthGuard` sets `request.user = { sub, email,
-role }`; `@CurrentUser()` reads it. Not built yet: email verification,
-password reset, refresh tokens. Add them the way preprop's `apps/api` does
-(tokens carry a `purpose`).
+`register`, `login`, `me`, `forgot-password`, `reset-password`,
+`verify-email`, `resend-verification`, `change-password`, `change-email`,
+`delete-account`,
+`export` under `/auth`. All POST/GET: the public API's CORS has no PATCH.
+bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`.
+
+- **Logins end on purpose**: `tv` is `app_users.token_version` at login.
+  `JwtAuthGuard` checks the row on every request (exists, not disabled,
+  same version) and takes `role` from it. A password change or reset and
+  an admin disabling the account bump the version. Tokens from before
+  migration 0096 have no `tv` and count as 0.
+- **Sessions** (`auth_sessions`, migration 0099): login and a password
+  change return `{ accessToken, refreshToken }`. The access token lasts
+  `JWT_EXPIRATION` (15m) and carries `sid`, the device's session; the guard
+  refuses it once the session is revoked. `POST /auth/refresh` swaps the
+  refresh token (32 random bytes, sha256 stored, used once) for a new pair
+  in one UPDATE; a session lasts 60 days past its last refresh, a year at
+  most. The token just replaced is kept as `previous_hash`: shown again
+  within 60 s (two tabs) it's only refused, later it ends the session (a
+  copy is in use). `POST /auth/logout` ends one device; a password change
+  or reset, or an admin disabling the account, ends them all. Clients never
+  refresh by hand: `@smetka/api-client`'s `tokenStore` does it on a 401.
+- **Email tokens** (`auth_tokens`, purpose `reset` 1 h / `verify` 7 days /
+  `email` 1 day, carrying `new_email`; the address changes only when that
+  link is opened, through `verify-email`, and the old address gets a notice):
+  32 random bytes in the link, only the sha256 stored, single use. Forgot
+  password answers `{ ok: true }` whether or not the address has an
+  account. Emails (`auth-emails.ts`, mk/en/sq) go through `MailService`
+  (`common/mail`, SMTP via nodemailer, `SMTP_*`, `MAIL_FROM`); links open
+  `PUBLIC_SITE_URL/<locale>/…`. Without `SMTP_HOST` nothing is sent and,
+  outside production, the text with its link is logged.
+- **Limits** (`auth.constants.ts`, in memory per process): login per sender,
+  site-wide and per account; email requests per sender and per address
+  (past the address limit forgot-password answers as usual and sends
+  nothing); token tries per sender.
+- **Deleting** (`account-data.ts`, also used by Admin > Users): receipts and
+  lines, followed products, notification log, then the user (lists, push
+  rows, tokens cascade). Admin accounts are refused (their id is on review
+  decisions): make them a user first. Emails are stored lower-case at
+  sign-up; lookups are case-insensitive.
+
+### Users (`users-admin`, local API only)
+
+`GET /admin/users/page` (search by email; filters admin / disabled /
+unverified; system actors never listed), `PATCH /admin/users/:id` (role,
+disabled + reason; disabling bumps `token_version`), `DELETE
+/admin/users/:id`. An admin can't disable, demote or delete themselves.
 
 ### Receipts (`receipts`)
 

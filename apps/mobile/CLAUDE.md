@@ -140,10 +140,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **expo-router's `Link` drops NativeWind's `className`** (it rendered
   unthemed black text): use a `Pressable` around a themed `Text` with
   `router.push`/`replace` instead.
-- **Token storage: `expo-secure-store`** (Keychain/Keystore), cached in
-  memory by `utils/services/session.services.ts` since reads are async. A
-  401 from `/auth/me` is treated as signed out and clears storage — there's
-  no refresh endpoint yet (root `CLAUDE.md`, Auth decisions).
+- **Token storage: `expo-secure-store`** (Keychain/Keystore): the access
+  token and the refresh token, cached in memory by
+  `utils/services/session.services.ts` since reads are async. `ApiClient`'s
+  `tokenStore` refreshes an expired access token and retries; a refused
+  refresh clears both, and `AuthProvider` (subscribed to the store) signs
+  out and clears the query cache. `signOut` also calls `/auth/logout`.
 - **Forms:** `useFormSubmit` + `@smetka/validation` schemas, same as
   `apps/web`. `formError` is a string here, not a `ReactNode`.
 - **API:** only through `@smetka/api-client` (`api/api-client.ts`), never

@@ -397,6 +397,7 @@
     "rights": "© {year} Сметка",
     "language": "Language",
     "disclaimer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts.",
+    "disclaimerWithAccounts": "No cookies. Prices are the chains' own; the shelf price in the store is what counts.",
     "privacy": "Privacy",
     "terms": "Terms of use",
     "legal": "Legal",
@@ -507,7 +508,7 @@
   },
   "Privacy": {
     "title": "Privacy policy",
-    "description": "What Сметка collects, why, how long it keeps it and your rights. No accounts, no cookies, no ads.",
+    "description": "What Сметка collects, why, how long it keeps it and your rights. No cookies, no ads.",
     "intro": "Сметка (smetka.mk) compares prices from the price lists that chains and pharmacies in North Macedonia publish every day. You can use it without an account and without telling us anything about yourself. This page explains the little personal data the site does handle.",
     "sections": [
       {
@@ -522,7 +523,17 @@
           "- No accounts and no sign-up.",
           "- No cookies, no advertising and no tracking across sites.",
           "- We never sell personal data or share it for advertising."
-        ]
+        ],
+        "without": "accounts"
+      },
+      {
+        "h": "In short",
+        "p": [
+          "- An account is optional: everything on the site works without one.",
+          "- No cookies, no advertising and no tracking across sites.",
+          "- We never sell personal data or share it for advertising."
+        ],
+        "with": "accounts"
       },
       {
         "h": "What we handle and why",
@@ -534,6 +545,17 @@
           "- Emails to us: we keep your message and address as long as needed to answer. If you asked to be told when the app is out, we keep your address until we have told you, then delete it.",
           "- Store maps: when you open a chain's store map, map images load from OpenFreeMap, which receives your IP address to send them. Map data © OpenStreetMap contributors."
         ]
+      },
+      {
+        "h": "If you create an account",
+        "p": [
+          "- What we store: your email address, your password as a one-way hash (never the password itself), when the account was created and last logged in, and what you save: shopping lists, followed products and, if you scan them, receipts with their lines, store and time.",
+          "- Why: to give you the account features you asked for (contract). Account emails (confirming your address, resetting your password) are sent through an email delivery service, which receives your address and the message.",
+          "- How long: until you delete the account. You can delete it at any time in Account settings, which removes the account and everything in it at once; a deleted account can't be restored.",
+          "- On your device: logging in saves a login code in your browser's local storage (not a cookie) so you stay logged in; logging out removes it.",
+          "- Your copy: Account settings has \"Download my data\", a file with everything stored for your account."
+        ],
+        "with": "accounts"
       },
       {
         "h": "Legal basis",
@@ -877,7 +899,28 @@
         "title": "Catch the promotions",
         "text": "See when the products you saved are on offer."
       }
-    }
+    },
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Forgot your password?",
+    "forgotSubtitle": "Enter your account's email and we'll send you a link to choose a new password.",
+    "forgotSubmit": "Send the link",
+    "forgotLoading": "Sending…",
+    "forgotSent": "If {email} has an account, a link to choose a new password is on its way. It works for 1 hour. Check your spam folder too.",
+    "backToLogin": "Back to log in",
+    "resetTitle": "Choose a new password",
+    "resetSubtitle": "You'll be logged out on every device, then you can log in with the new password.",
+    "newPassword": "New password",
+    "resetSubmit": "Save the new password",
+    "resetLoading": "Saving…",
+    "resetDone": "Your password is changed. Log in with the new one.",
+    "linkExpired": "This link has expired or was already used.",
+    "askNewLink": "Ask for a new one",
+    "verifyTitle": "Confirm your email",
+    "verifySubtitle": "One moment while we check the link.",
+    "verifyDone": "Your email is confirmed. Thank you.",
+    "verifyFailed": "This link has expired or was already used. You can send a new one from Account settings.",
+    "accountDisabled": "This account is disabled. Write to contact@smetka.mk if you think this is a mistake.",
+    "tooManyAttempts": "Too many tries. Wait a few minutes and try again."
   },
   "Account": {
     "tabsLabel": "Account",
@@ -959,7 +1002,8 @@
     "usuallyCheaperCount": "{count, plural, one {# product is usually cheaper elsewhere} other {# products are usually cheaper elsewhere}}",
     "usuallyCheaperHint": "Over the last 8 weeks, another market sold them for less in most weeks. They’re marked below.",
     "lineUsuallyCheaperHint": "Cheaper there in {weeks} of {total} weeks, by {amount} on average",
-    "lineUsuallyCheaperAt": "Usually cheaper at:"
+    "lineUsuallyCheaperAt": "Usually cheaper at:",
+    "settings": "Account settings"
   },
   "ShoppingList": {
     "title": "List",
@@ -1139,5 +1183,38 @@
     "label": "Show products",
     "byCategory": "By category",
     "all": "All"
+  },
+  "AccountSettings": {
+    "title": "Account settings",
+    "intro": "Your email, password and data.",
+    "emailTitle": "Email",
+    "emailConfirmed": "Confirmed",
+    "emailNotConfirmed": "Not confirmed",
+    "resendConfirm": "Send the confirm link again",
+    "confirmSent": "Sent. Open the link in the email to confirm your address.",
+    "confirmFailed": "Couldn't send it now. Try again in a few minutes.",
+    "passwordTitle": "Password",
+    "passwordText": "You'll stay logged in here and be logged out everywhere else.",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "saving": "Saving…",
+    "passwordChanged": "Password changed. Other devices are logged out.",
+    "wrongPassword": "That password isn't right.",
+    "dataTitle": "Your data",
+    "dataText": "Download everything stored for your account (lists, followed products, receipts) as one file.",
+    "download": "Download my data",
+    "downloadFailed": "Couldn't prepare the file. Try again in a moment.",
+    "deleteTitle": "Delete account",
+    "deleteText": "Deletes your account and everything in it: lists, followed products and receipts. This can't be undone.",
+    "confirmWithPassword": "Your password, to confirm",
+    "deleteAccount": "Delete my account",
+    "deleteConfirm": "Tap again to delete for good",
+    "changeEmailTitle": "Change email",
+    "changeEmailText": "We'll send a link to the new address. Your account switches to it once you open the link.",
+    "newEmail": "New email",
+    "changeEmail": "Send the link",
+    "emailChangeSent": "Sent to {email}. Open the link there to switch your account to it.",
+    "emailInUse": "Another account already uses that email.",
+    "emailSame": "That is already your email."
   }
 }

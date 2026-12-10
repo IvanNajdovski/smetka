@@ -3,7 +3,7 @@
 import { ApiError } from '@smetka/api-client';
 import { registerSchema } from '@smetka/validation';
 import { FormBanner, FormField } from '@smetka/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
 import { useRouter } from '@/i18n/navigation';
@@ -13,9 +13,10 @@ import { useRegisterMutation } from '@/api/queries/auth/auth.queries';
 import { SubmitButton } from '@/components/buttons/submit-button/submit-button.component';
 import { PasswordRevealButton } from '@/components/buttons/password-reveal-button/password-reveal-button.component';
 
-export const SignupForm = () => {
+export const SignupForm = ({ returnTo = '/' }: { returnTo?: string }) => {
   const t = useTranslations('Auth');
-  const { setAccessToken } = useAuth();
+  const locale = useLocale() as 'mk' | 'en' | 'sq';
+  const { setSession } = useAuth();
   const registerMutation = useRegisterMutation();
   const router = useRouter();
 
@@ -29,9 +30,9 @@ export const SignupForm = () => {
     schema: registerSchema,
     mutateAsync: registerMutation.mutateAsync,
     genericErrorMessage: t('genericError'),
-    onSuccess: (accessToken) => {
-      setAccessToken(accessToken);
-      router.push('/');
+    onSuccess: (tokens) => {
+      setSession(tokens);
+      router.push(returnTo);
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
@@ -45,7 +46,7 @@ export const SignupForm = () => {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     setIsEmailTaken(false);
-    void submit({ email: email.trim(), password });
+    void submit({ email: email.trim(), password, locale });
   };
 
   return (

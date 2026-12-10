@@ -1251,15 +1251,77 @@ export const appUsers = pgTable('app_users', {
   pushLocale: varchar('push_locale', { length: 2 }),
   emailVerified: boolean('email_verified').notNull().default(false),
   verificationToken: varchar('verification_token', { length: 255 }),
-  // gates the merge-review admin area (see modules/merge-review). Stamped
-  // into the JWT at sign-in time (see auth.service.ts) rather than looked
-  // up per-request — a role change needs re-login to take effect, an
-  // accepted tradeoff for what's currently a single-admin internal tool.
+  // gates the admin API (AdminGuard). Stamped into the JWT at sign-in, but
+  // JwtAuthGuard reads the current value from this row on every request, so
+  // a change applies at once.
   role: userRoleEnum('role').notNull().default(UserRoleEnum.User),
+  /** stamped into each login (JWT "tv"); bumped by a password change or
+   *  reset and by disabling, which ends every earlier login (migration 0096) */
+  tokenVersion: integer('token_version').notNull().default(0),
+  lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+  /** set by an admin: no login, and earlier logins stop working */
+  disabledAt: timestamp('disabled_at', { withTimezone: true }),
+  disabledReason: varchar('disabled_reason', { length: 300 }),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
+
+// Single-use tokens from account emails: "reset your password" (1 hour),
+// "confirm your email" (7 days) and "confirm your new email" (1 day). Only the sha256 of the token is stored, so
+// a database copy can't be used to take over an account. Rows go with the
+// user (migration 0096).
+export const authTokens = pgTable(
+  'auth_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUsers.id, { onDelete: 'cascade' }),
+    // 'reset' | 'verify' | 'email' (change the address to newEmail)
+    purpose: varchar('purpose', { length: 20 }).notNull(),
+    newEmail: varchar('new_email', { length: 255 }),
+    /** the language the request came in, for any follow-up email */
+    locale: varchar('locale', { length: 2 }),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    ...createdAt,
+  },
+  (table) => [
+    uniqueIndex('auth_tokens_token_hash_idx').on(table.tokenHash),
+    index('auth_tokens_user_id_idx').on(table.userId),
+  ],
+);
+
+// One signed-in device (migration 0099). The client trades its refresh token
+// at POST /auth/refresh for a 15-minute access token and a new refresh token;
+// only hashes are stored. previousHash is the token just replaced: seeing it
+// again means a copy is in use, and the session ends. Access tokens carry the
+// session id (`sid`), and JwtAuthGuard refuses one whose session has ended.
+export const authSessions = pgTable(
+  'auth_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUsers.id, { onDelete: 'cascade' }),
+    refreshHash: varchar('refresh_hash', { length: 64 }).notNull(),
+    previousHash: varchar('previous_hash', { length: 64 }),
+    /** the browser or phone, from its User-Agent, for a future "your devices" list */
+    device: varchar('device', { length: 200 }),
+    /** 60 days after the last refresh, never past a year from sign-in */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    rotatedAt: timestamp('rotated_at', { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    ...createdAt,
+  },
+  (table) => [
+    uniqueIndex('auth_sessions_refresh_hash_idx').on(table.refreshHash),
+    index('auth_sessions_previous_hash_idx').on(table.previousHash),
+    index('auth_sessions_user_id_idx').on(table.userId),
+  ],
+);
 
 // Groups of goldProducts suspected to be one product, queued for an admin to
 // merge or reject (merge-review module; written by find_exact_duplicates.py /

@@ -1,4 +1,4 @@
-import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput } from '@smetka/validation';
+import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput, TUpdateAdminUserInput } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -7,6 +7,10 @@ import { apiClient } from '@/api/api-client';
 export const pageManufacturers = (query: Partial<TAdminListQuery>) => apiClient.pageManufacturers(query);
 export const pageChains = (query: Partial<TAdminListQuery>) => apiClient.pageChains(query);
 export const pageBrands = (query: Partial<TAdminListQuery>) => apiClient.pageBrands(query);
+
+export const pageUsers = (query: Partial<TAdminListQuery>) => apiClient.pageUsers(query);
+export const updateUser = (id: string, body: TUpdateAdminUserInput) => apiClient.updateUser(id, body);
+export const deleteUser = (id: string) => apiClient.deleteUser(id);
 
 export const pageSilver = (query: Partial<TAdminSilverListQuery>) => apiClient.pageSilver(query);
 export const getSilver = (id: string) => apiClient.getSilver(id);
