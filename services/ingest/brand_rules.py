@@ -119,9 +119,11 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # more maker/line splits found by find_line_splits.py (2026-12-08)
     ("Swisslion", r"ресана|resana", "Resana"),
     ("Podravka", r"долчела|dolcela|dolčela|dolчela", "Dolcela"),
-    ("Podravka", r"пудинг|puding|шлаг|šlag|шlag|ванилин|vanila 10gr|прашо?а?к за пе[цч]иво|pra[шs]ok za pecivo|желатин|прелив за торт|preliv za tort|протеин|protein", "Dolcela"),
+    # Dolcela's baking and dessert line; not Podravka's Lino and Čokolino
+    # cereals ("ЛИНО ВАНИЛИНО", "ЧОКОЛИНО ... ПРОТЕИН")
+    ("Podravka", r"^(?!.*((?<!\w)(лино|lino)(?!\w)|ванилино|vanilino|чоколино|čokolino|cokolino|[чc]okolino)).*(пудинг|puding|шлаг|šlag|шlag|ванилин|vanila 10gr|прашо?а?к за пе[цч]иво|pra[шs]ok za pecivo|желатин|прелив за торт|preliv za tort|протеин|protein)", "Dolcela"),
     ("Podravka", r"нудли|nudli|фини.?мини|fini.?mini", "Fini-Mini"),
-    ("Podravka", r"талиан|(макарони|тестенини)[^0-9]*(болоњ|карбонар)|болоњезе 160|160 ?гр? ?болоњ|резанци|rezanci|сос од печурки 140", "Talianetta"),
+    ("Podravka", r"(?<!\w)(талиан|talian)|(макарони|тестенини)[^0-9]*(болоњ|карбонар)|болоњезе 160|160 ?гр? ?болоњ|резанци|rezanci|сос од печурки 140", "Talianetta"),
     ("Podravka", r"туна|tuna|сардин|sardin", "Eva"),
     ("Nescafé", r"долче|dolce|д\. ?густо|густо|(^|[^а-яa-z])(дг|dg)([^а-яa-z]|$)|капсул|kapsul|[0-9] ?кап\.?( |$)|кортадо|cortado|сет оле", "Dolce Gusto"),
     ("Frikom", r"кватро|kvatro|quattro", "Quattro"),
@@ -136,14 +138,16 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # "жилет" is also the plain word for a razor blade, so other makers'
     # razors land on Gillette (2026-12-10)
     ("Gillette", r"(?<!\w)(бик|bic|bik)(?!\w)", "Bic"),
-    ("Gillette", r"супер ?ма[хк]с?(?!\w)|super ?max", "Super Max"),
-    ("Gillette", r"он[еа]? ?блејд|one ?blade", "Philips"),
+    ("Gillette", r"супер ?ма[хк]с?(?!\w)|super ?(max|maks?)(?!\w)", "Super Max"),
+    ("Gillette", r"он[еа]? ?блејд|one ?blade", "OneBlade"),  # Philips' line, its own brand
     # "ханзапласт" is the plain word for a plaster: chains put it on other
     # makers' plasters, and alone with a count it names no brand (2026-12-10)
     ("Hansaplast", r"докторс|doctor", "Doctor's"),
     ("Hansaplast", r"(?<!\w)(хепи|hepi)(?!\w)", "Hepi Flast"),
     ("Hansaplast", r"пеликан|pelikan|сантавик", "Doctor's"),  # Zegin: "DOCTOR S PELIKAN hanzaplast"
-    ("Hansaplast", r"^\W*(детски\s+)?(ханзапласт|hanzaplast)\W*(\d+\s*(/\s*\d+|пар|ком|к)?\W*)*((тп|ап)\s*-?\s*110(-\d+)?|бант)?\W*$", None),
+    # each count needs a separator before it, so the repeat can't split a
+    # long number many ways (the nested form took seconds on 20+ digits)
+    ("Hansaplast", r"^\W*(детски\s+)?(ханзапласт|hanzaplast)(\W+\d+(\s*/\s*\d+|\s*(пар|ком|к)(?!\w))?)*(\W+((тп|ап)\s*-?\s*110(-\d+)?|бант))?\W*$", None),
     # Blue and Mach3 razors in every chain's spelling (2026-12-10); "Мах"
     # alone is Amaro's dessert brand, so only with the 3 (or "M3 ")
     ("Gillette", r"(?<!\w)(блу|blu|blue)(?!\w)|блу ?[23]|blu ?(ii|[23])|бли 2", "Gillette Blue"),
