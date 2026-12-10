@@ -366,8 +366,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
   `maps/store-map` beside a list with a town filter, everything it
-  sells on the compare list, and its brands. Its flyers are a row along
-  the foot of the header (`#flyers`, where the hero's flyer link lands). **Server-rendered**: `page.tsx` fetches
+  sells on the compare list, and its brands. Its flyers sit in the header
+  under the buttons and website link (`#flyers`, where the hero's flyer link lands). **Server-rendered**: `page.tsx` fetches
   `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
   `API_URL` overrides the base on the server), passes it as react-query
   `initialData`, sets `generateMetadata` and revalidates hourly. Anything a

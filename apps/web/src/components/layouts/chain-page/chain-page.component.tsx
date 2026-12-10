@@ -32,12 +32,11 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
 // town / product counts, buttons to the deals, the map and its website; the
 // price panel on its colour on the right, as on its home slide; its flyers
-// in a row along the header's foot), its home
+// under the buttons and the website link), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
-// everything it sells on the compare list and its brands. The current
-// flyers are a row along the foot of the header (#flyers, where the home
-// slide's flyer link lands).
+// everything it sells on the compare list and its brands. The flyers'
+// #flyers is where the home slide's flyer link lands.
 export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   const t = useTranslations('ChainPage');
   const tc = useTranslations('ChainHero');
@@ -159,6 +158,18 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                   </a>
                 ) : null}
               </div>
+
+              {data.flyers?.length ? (
+                <section id="flyers" aria-labelledby="flyers-heading" className="scroll-mt-24 min-w-0">
+                  <h2 id="flyers-heading" className="mb-2 text-xs font-medium tracking-wide text-slate uppercase">
+                    {t('flyersTitle', { chain: chain.name })}
+                  </h2>
+                  {/* the list only scrolls itself on phones; here it keeps to the column */}
+                  <div className="-mx-2 overflow-x-auto">
+                    <FlyerList flyers={data.flyers} chainName={chain.name} />
+                  </div>
+                </section>
+              ) : null}
             </div>
 
             <div
@@ -169,7 +180,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               {/* one box on the chain's colour, as on its home slide: its price
                   level and this week's shelf price moves; a chain with neither
                   shows its logo (from lg; on a phone it sits beside the name).
-                  The flyers have their own row at the foot of this header. */}
+                  The flyers sit under the buttons on the left. */}
               <div aria-hidden className="absolute inset-0 bg-(--chain)/10" />
               {hasPrices ? (
                 <ChainPricePanel chainSlug={chain.slug} priceLevel={data.priceLevel} priceMoves={data.priceMoves} />
@@ -187,15 +198,6 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               )}
             </div>
           </div>
-
-          {data.flyers?.length ? (
-            <section id="flyers" aria-labelledby="flyers-heading" className="scroll-mt-24 border-t border-line px-5 py-5 sm:px-8">
-              <h2 id="flyers-heading" className="mb-3 text-xs font-medium tracking-wide text-slate uppercase">
-                {t('flyersTitle', { chain: chain.name })}
-              </h2>
-              <FlyerList flyers={data.flyers} chainName={chain.name} />
-            </section>
-          ) : null}
         </header>
 
         <div id="this-week" className="mt-10 mb-6 scroll-mt-20">
