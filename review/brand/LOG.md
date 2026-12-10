@@ -1510,3 +1510,20 @@ sponge cloth 8+2 and 10/1 (same code, both listed), sizeless gloves.
 Names: all 91 as "ВИЛЕДА <product>" / "VILEDA <product>".
 
 Images: 18 of 24 imageless golds at 3+ chains.
+
+## 062 Philips, 11 chains
+
+philips.com. Products: 136 → 129 (`ops/062_philips.json`). Mostly
+appliances and bulbs, each sold at one chain. Merged where a model code
+matches: Sonicare HX3651/13, HX3673/11, HX3673/13, HX3826/31 and HX6052/10
+(Tinex and Zegin), Zegin's two HX6012/87 listings, Ramstore's induction
+hob typo twin. Moved Viola's "FIRSTsh 1324/20" to OneBlade QP1324/20 (it
+sat with Zegin's QP1326/20).
+Left: the bulbs (chains name watts two ways, as LED watts or the old
+equivalent, and dm's are OCR readings), Spar's LED 50 W and 80 W under
+different item codes, OneBlade listings with no model code.
+Names: 63 tidied (Sonicare with model codes, OneBlade as "Ван Блејд",
+batteries as AA/AAA, Zegin's Latin words).
+
+Images: none; the 4 imageless products at 3+ chains are bulbs, and every
+pack found was another market's line.

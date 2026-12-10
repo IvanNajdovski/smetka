@@ -1,0 +1,94 @@
+{
+ "brand": {
+  "id": "9f6e9340-cc6a-418f-b931-0e4972680875",
+  "canonical_name": "Филипс",
+  "canonical_name_en": "Philips",
+  "website_url": "https://www.philips.com/",
+  "logo_url": "https://img.smetka.mk/brands/9f6e9340-cc6a-418f-b931-0e4972680875-logo-8ee84d811f.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Philips is the Dutch brand's name on alkaline AA and AAA batteries (Ultra, LongLife) and small appliances.",
+  "notes": null,
+  "manufacturer_id": "45922720-81a3-47d9-9856-13dff2a143e9"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Филипс е името на холандскиот бренд на алкални батерии AA и AAA (Ултра, ЛонгЛајф) и мали апарати."
+  ],
+  [
+   "sq",
+   null,
+   "Philips është emri i markës holandeze mbi bateritë alkaline AA dhe AAA (Ultra, LongLife) dhe pajisje të vogla."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "e262cabb-0603-4cd9-904e-99952b1cee33",
+   "from": "2031066f-2ade-4597-89db-10129347e951",
+   "to": "968e77c3-2d2f-4db1-88a5-d87a4a33a87f"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "332a2931-e4b9-43fa-9064-0f53540cd80c",
+   "gone": "ef676847-7471-4096-b0ed-8a345866081b",
+   "name": "ФИЛИПС 2100 Бела Ел.четка 3651/13",
+   "members": [
+    "0841333a-0a87-4ba1-9142-e06aa9f88cbf"
+   ]
+  },
+  {
+   "keep": "2f5aba58-11b5-4f53-8842-478872c2f524",
+   "gone": "f9c93e9b-5444-475b-9618-847782e31ba0",
+   "name": "ФИЛИПС 3100 Ел.четка Розе 3673/11",
+   "members": [
+    "1bc200c1-ed30-40c4-bcd1-51886142e102"
+   ]
+  },
+  {
+   "keep": "afbb0ffd-9963-450d-8343-174effe5ee0e",
+   "gone": "086a0f8b-044f-4d5b-8f7d-0c3a8871352f",
+   "name": "ФИЛИПС Електрична Четка За Заби 3100 (HX3673/13)",
+   "members": [
+    "4e72299b-f123-43f4-bbe4-22097d557225"
+   ]
+  },
+  {
+   "keep": "39f09dfe-e25d-4ee2-90d8-b3230dd0b240",
+   "gone": "71566808-18d8-4042-93ad-f47776b46548",
+   "name": "ФИЛИПС Флосер За Заби 3826/31",
+   "members": [
+    "279e9ef1-eb8e-4820-9760-e24722df628b"
+   ]
+  },
+  {
+   "keep": "514de2da-25ee-4305-b118-4432edcd67ca",
+   "gone": "3cd42458-6af1-4959-bea3-0aa083d035ea",
+   "name": "ФИЛИПС Резервна Глава За Четка Сензитив 2ком",
+   "members": [
+    "863a074f-504c-4b41-bd32-d68459990a6e"
+   ]
+  },
+  {
+   "keep": "7b66bdf8-964e-4a96-bc09-5a5ab07be7ac",
+   "gone": "0eae2818-2cda-4699-a026-3975a06a5676",
+   "name": "ФИЛИПС Philips Sonicare Hx",
+   "members": [
+    "7358bdba-234b-4d09-bd65-d967a38cdeed"
+   ]
+  },
+  {
+   "keep": "4f061fbb-a296-498c-9c38-e220e422f418",
+   "gone": "bf7519d0-c21d-4452-a4a6-876a635446de",
+   "name": "ФИЛИПС Индукциска Плотна 200W",
+   "members": [
+    "4dacd969-8415-41a8-85de-503efce92822"
+   ]
+  }
+ ],
+ "images": []
+}
