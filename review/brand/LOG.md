@@ -1485,3 +1485,28 @@ Names: all 93 as "КИМ <product> <size>" / "KIM <product> <size>".
 Images: 3 of 19 imageless golds at 3+ chains (mild ketchup and light
 mayonnaise squeeze bottles, pistachio topping); the rest found only other
 makers' packs.
+
+## 061 Vileda, 11 chains
+
+vileda.com. Products: 120 → 91 (`ops/061_vileda.json`).
+Merged twins: steam cleaner, Bumper, standard and outdoor 2-in-1 brooms,
+SuperMocio mop (Dim's and Tinex's "СУПЕР ... ЛЕНТИ СО ДРЖАЧ" is the
+strip-head SuperMocio), Active Max flat mop, EasyWring & Clean Turbo
+(Ramstore's "ТУРБО ... ИЗИВРИН", Vero's and Montenegro's "ИЗИВРИНГ",
+Dim's and Zur's "ТУРБО" are one product) and its refill, Mocio strip
+refill, SuperMocio string refill, Promist Max refill, Viva Express
+Comfort Plus and Rapid covers ("НАВЛАКА" = "ПОДЛОГА"), Extra Sensation
+gloves by number (Ramstore's 8 = M, 9 = L), Glitzi Standard, steel
+scourer 1 and 3, Actifibre cloth, colour microfibre 4, Pur Active
+sponge, hygienic sponges 10, dm's OCR twins.
+Moved: Vero's "ЕКО ЧИСТАЧ РЕЗЕРВА" out of the SuperMocio refill into
+the Eco refill; Vero's "СЕТ КРПИ 3+1 МУЛТИ КВАТРО" out of Kipper's and
+Spar's sponge cloth 3+1 into Multi Quattro; Zito's Smile Silver 18 m
+airer into Smile Silver (Vero's plain metal airer left on its own).
+Split: Tinex's "ТУРБО СМАРТ" set out of Turbo (a different model).
+Left: Viva Neo vs Viva Star Neo boards (Vero sells both), Glitzi black
+vs crystal black, Pur Active 2-packs (thin vs household), Montenegro's
+sponge cloth 8+2 and 10/1 (same code, both listed), sizeless gloves.
+Names: all 91 as "ВИЛЕДА <product>" / "VILEDA <product>".
+
+Images: 18 of 24 imageless golds at 3+ chains.

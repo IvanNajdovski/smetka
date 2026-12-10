@@ -1,0 +1,290 @@
+{
+ "brand": {
+  "id": "9424b20f-a5de-4f36-b3c9-019c3bf0132c",
+  "canonical_name": "Виледа",
+  "canonical_name_en": "Vileda",
+  "website_url": "https://www.vileda.com/",
+  "logo_url": "https://img.smetka.mk/brands/9424b20f-a5de-4f36-b3c9-019c3bf0132c-logo-9f6316ec89.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9424b20f-a5de-4f36-b3c9-019c3bf0132c-image-4865a78b2b.webp",
+  "logo_source_url": null,
+  "description": "Vileda is Freudenberg's household cleaning brand: mops and buckets with wringers, microfibre cloths, sponges and ironing boards.",
+  "notes": null,
+  "manufacturer_id": "79740eb0-8d14-4f67-a316-a25a54e8e655"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Виледа е брендот на Фројденберг за чистење на домот: џогери и кофи со цедачи, крпи од микрофибер, сунѓери и даски за пеглање."
+  ],
+  [
+   "sq",
+   null,
+   "Vileda është marka e Freudenberg për pastrimin e shtëpisë: fshesa me leckë dhe kova me shtrydhëse, lecka mikrofibre, sfungjerë dhe dërrasa hekurosjeje."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "025f8689-c736-455b-8a26-b092d4ce3e0d",
+   "from": "382f5056-9af5-45bf-a0e1-33fb0b446f0a",
+   "to": "dece7e7b-7398-4277-ba1d-5ca81e9783d3"
+  },
+  {
+   "silver": "76c5e268-1d10-4dd2-a226-311d75d7cdc4",
+   "from": "b5205d05-78ca-4742-b1d6-7d933738a558",
+   "to": "470d3ee9-f1ad-4a71-8d38-6612988b1fc5"
+  },
+  {
+   "silver": "fb09af85-5e34-4a8a-9ea8-4e87b468b677",
+   "from": "d4ccf17a-6926-423f-898f-c18e37a5c6ec",
+   "to": "e36ee879-e2dc-4036-bbde-d616b2f414ea"
+  },
+  {
+   "from": "7525f7b1-092d-4932-ac41-4d18bf025e6e",
+   "new": "3bfbdace-5de6-4b1b-9133-e0edb6da6e79",
+   "silver": [
+    "017fb126-9dce-4319-b404-4f653490bab2"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "7aa592df-b9cc-4733-9f63-21e38af97810",
+   "gone": "5af1051c-e1ae-4101-ad64-648cdbd28bad",
+   "name": "ВИЛЕДА Стим Чистач За Под На Пареа 46574",
+   "members": [
+    "b289ec3c-a066-404d-ab19-a8f7d91f93f1"
+   ]
+  },
+  {
+   "keep": "59b7780e-6c5a-48d8-94e5-a691bed02a50",
+   "gone": "3257b6b6-e065-4658-bf03-1b76d92939af",
+   "name": "ВИЛЕДА Бампер Метла Со Држач",
+   "members": [
+    "f17737f3-782f-4ccd-89c8-e25759c2ad96"
+   ]
+  },
+  {
+   "keep": "1cbeb413-c08e-4818-a664-5862755de74e",
+   "gone": "7e327476-1ac7-4e49-b485-7fc62647024e",
+   "name": "ВИЛЕДА Метла Со Држач Стандард",
+   "members": [
+    "94d17c51-2060-4a12-93b5-a4400c0fb5ef"
+   ]
+  },
+  {
+   "keep": "1cbeb413-c08e-4818-a664-5862755de74e",
+   "gone": "da328ae5-d5ec-4b22-b56e-ede915d3f5fe",
+   "name": "ВИЛЕДА Стандард Метла Со Држач",
+   "members": [
+    "91d417cd-58c9-46c2-bfba-0a67ce75977c"
+   ]
+  },
+  {
+   "keep": "0ca9278f-f8d8-4ad6-9a35-13e651eb5557",
+   "gone": "f16f1a1f-2e3d-4e8f-96c8-270ce9658309",
+   "name": "ВИЛЕДА Метла За Надворешна Употреба",
+   "members": [
+    "1dbc3c7e-3a2c-4954-8984-2c0e212367b4"
+   ]
+  },
+  {
+   "keep": "0ca9278f-f8d8-4ad6-9a35-13e651eb5557",
+   "gone": "2ee2dc6f-44bf-4bf1-9b94-c99b017829c9",
+   "name": "ВИЛЕДА Метла 2ВО1 Аутдор",
+   "members": [
+    "9782935c-86fc-41fb-8a94-cd0856aaf47e"
+   ]
+  },
+  {
+   "keep": "c2581578-b22e-4f83-97c7-94296b839391",
+   "gone": "7b4da6bf-6cae-488a-93aa-a3d904b1561b",
+   "name": "ВИЛЕДА Мочо Џогер Со Ленти И Држач",
+   "members": [
+    "dae29849-c995-4069-bc3a-198d37524327",
+    "b05d7748-7989-4bf2-b0cf-9290b11df2ca"
+   ]
+  },
+  {
+   "keep": "f8a40738-2240-4343-acd8-611acd527610",
+   "gone": "00049c9e-567e-41fc-8835-19a81c9b3939",
+   "name": "ВИЛЕДА Брисач За Под Актив Моп",
+   "members": [
+    "7952ecd6-aa50-404c-af11-78a280b75b54",
+    "c64bc806-1703-4d55-8939-b08072ac9144"
+   ]
+  },
+  {
+   "keep": "7525f7b1-092d-4932-ac41-4d18bf025e6e",
+   "gone": "1d3c4dcf-5bc1-4258-a822-da2f1715b9df",
+   "name": "ВИЛЕДА Изивринг Сет За Чистење Подни Површини",
+   "members": [
+    "214cd264-97e6-41f4-b778-455dd02d4893",
+    "49395899-bc30-484c-96fc-36a3a5d9eced"
+   ]
+  },
+  {
+   "keep": "7525f7b1-092d-4932-ac41-4d18bf025e6e",
+   "gone": "698d4927-4b73-410d-89f0-5a5887b74e9f",
+   "name": "ВИЛЕДА Сет За Чистење Изивринг 140825В",
+   "members": [
+    "c852cace-dd97-4211-80e3-75dfe0d32b51"
+   ]
+  },
+  {
+   "keep": "105e7604-186a-4011-a030-16a05b56d561",
+   "gone": "09e775e0-cd60-475b-b090-1a47a310f2f6",
+   "name": "ВИЛЕДА Турбо Моп Рефил",
+   "members": [
+    "25dfb916-79c7-41b0-8b3e-c3c3b4c8bd0f"
+   ]
+  },
+  {
+   "keep": "f7571b04-b76f-41a8-8095-5d71779fe8fb",
+   "gone": "8e368bb6-2065-4340-88fa-e3ac9c325bc3",
+   "name": "ВИЛЕДА Домаќинство (ТВ Мочо Ленти Рефил",
+   "members": [
+    "67042166-4d7e-412c-a475-2bb420169c4e"
+   ]
+  },
+  {
+   "keep": "f7571b04-b76f-41a8-8095-5d71779fe8fb",
+   "gone": "52e29d8d-0f6b-42bc-b862-cd52fe822580",
+   "name": "ВИЛЕДА Ленти Рефил 73665В",
+   "members": [
+    "fdf1235d-9c4d-4cc4-ad8c-b3d65f127d4f"
+   ]
+  },
+  {
+   "keep": "382f5056-9af5-45bf-a0e1-33fb0b446f0a",
+   "gone": "e69039f0-b175-4ba2-8044-5ab7e0cfdd00",
+   "name": "ВИЛЕДА Мочо Резервна Реса",
+   "members": [
+    "bdcc099e-825c-4ca1-82dc-2cad3d6f7c35"
+   ]
+  },
+  {
+   "keep": "2b6c0140-bf3a-4090-a5c5-7dfe85140a5c",
+   "gone": "8477f725-2c88-4ac4-a172-decfe952b26d",
+   "name": "ВИЛЕДА Промист Спреј Моп Рефил",
+   "members": [
+    "c7b2a19c-c6d1-4468-bb1b-364cedcddecd"
+   ]
+  },
+  {
+   "keep": "562d0ff0-5add-4eb2-aca6-8930b5c60451",
+   "gone": "886a1ba4-46f2-4f30-891a-0f0f3e0bfde6",
+   "name": "ВИЛЕДА Комфорт Навлака За Даска За Пеглање",
+   "members": [
+    "f6edd832-338e-4a7b-ab70-111750dbb7f9"
+   ]
+  },
+  {
+   "keep": "4a2038ba-bc6e-4834-9c6a-d7cad257f7f5",
+   "gone": "bb37f65b-fd2e-4efb-b3f9-e22e5013439b",
+   "name": "ВИЛЕДА Рапид Навлака За Даска За Пеглање",
+   "members": [
+    "7608e5d2-7872-40c1-8d60-77cd3c6c555f"
+   ]
+  },
+  {
+   "keep": "ada906f2-0160-4ba9-87f4-3cc80b338e66",
+   "gone": "5848dd36-433b-46bd-b9c9-c33bf22b1144",
+   "name": "ВИЛЕДА Ракавици Екстра Сензитив 9",
+   "members": [
+    "034320a0-e41e-4f89-a208-b32c00f2723e"
+   ]
+  },
+  {
+   "keep": "d83a224a-f439-44e0-a51d-e925e7eace0a",
+   "gone": "326ebefd-de87-40fd-bbb2-189209822d79",
+   "name": "ВИЛЕДА Ракавици Екстра Сензитив 8",
+   "members": [
+    "d4417f23-4eff-4ae8-bf19-caf5fa33c4c8"
+   ]
+  },
+  {
+   "keep": "df062a0a-0bc5-43d3-b6cd-3e2d8af7e06f",
+   "gone": "9c4fbd49-d64d-4cdd-a639-6a1abfe7a203",
+   "name": "ВИЛЕДА Сунгер Глитзи Плус",
+   "members": [
+    "f93a042a-965b-4448-bbd8-9bad88bedef9"
+   ]
+  },
+  {
+   "keep": "df062a0a-0bc5-43d3-b6cd-3e2d8af7e06f",
+   "gone": "097075f5-3f50-477e-941b-c0eb96d8ba01",
+   "name": "ВИЛЕДА Глитзи Стандард Зелен",
+   "members": [
+    "242510f3-bec0-4353-9c37-0031f92ae8ee"
+   ]
+  },
+  {
+   "keep": "df062a0a-0bc5-43d3-b6cd-3e2d8af7e06f",
+   "gone": "3d75df0d-5f39-4bb6-86bb-e6c7be2277b3",
+   "name": "ВИЛЕДА Сунгер 22560В 22563В",
+   "members": [
+    "4fa86084-1141-4213-91bb-a590d5611f4c"
+   ]
+  },
+  {
+   "keep": "4f2793cc-33fd-47b6-9d69-d0f291c557a4",
+   "gone": "4a716714-635a-48e4-9109-7885aeb8a0c5",
+   "name": "ВИЛЕДА Метална Жица 3ком",
+   "members": [
+    "3d060165-f48c-48af-86da-cba4a6fb6564"
+   ]
+  },
+  {
+   "keep": "b459320c-7647-477f-96a0-f0173f258315",
+   "gone": "52996ff3-80d9-48ac-b232-d8260a498e7b",
+   "name": "ВИЛЕДА Метална Спирална Жица",
+   "members": [
+    "89e9535b-1ac7-4c4e-882e-590a838cce14"
+   ]
+  },
+  {
+   "keep": "5b45d19e-9815-4b8d-9256-9efa62c41eac",
+   "gone": "83cdb117-1923-4d32-94cf-d15b092e2e26",
+   "name": "ВИЛЕДА Повеќенаменска Крпа Активфибер",
+   "members": [
+    "7d569ca9-467f-444f-b5fd-71dae08bb603"
+   ]
+  },
+  {
+   "keep": "470d3ee9-f1ad-4a71-8d38-6612988b1fc5",
+   "gone": "179e05ee-cd51-4b32-8876-d2c3cbca5cfe",
+   "name": "ВИЛЕДА Мулти Кватро Крпа 3+1",
+   "members": [
+    "3f3ffc1e-d6c3-4a4b-9581-c52c1c84da15"
+   ]
+  },
+  {
+   "keep": "78ea661c-a7b2-42d7-8e69-29544961dd26",
+   "gone": "bbc2f0b3-daa4-4c01-9c5e-d58c14733300",
+   "name": "ВИЛЕДА Микрофибер Крпа",
+   "members": [
+    "b77a925b-7fb2-4c6b-a411-8ebd728a8cf8"
+   ]
+  },
+  {
+   "keep": "bb353d1c-097e-444a-9155-7638cb29af4a",
+   "gone": "f31e88e0-dd79-4ce7-8ef4-c3fbd0948527",
+   "name": "ВИЛЕДА Пурактив Сунѓер",
+   "members": [
+    "2c2a0e33-8fd7-4122-a228-17428ecd2118"
+   ]
+  },
+  {
+   "keep": "add51ce0-e157-4339-bb4b-dbbb96e1720d",
+   "gone": "a9ef6bce-84a8-4b1f-ad93-11311b069716",
+   "name": "ВИЛЕДА Сунѓер Хигиенски 10ком",
+   "members": [
+    "aff44f85-f419-42f0-a630-70e3a098ba4d"
+   ]
+  }
+ ],
+ "images": []
+}
