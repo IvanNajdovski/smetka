@@ -1,0 +1,397 @@
+{
+ "brand": {
+  "id": "8933eb43-d405-451f-bf17-e203a986c449",
+  "canonical_name": "Милка",
+  "canonical_name_en": "Milka",
+  "website_url": "https://www.milka.com",
+  "logo_url": "https://img.smetka.mk/brands/8933eb43-d405-451f-bf17-e203a986c449-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/8933eb43-d405-451f-bf17-e203a986c449-image.svg",
+  "logo_source_url": null,
+  "description": "Milka is Mondelez's milk chocolate, made with Alpine milk since 1901 and known for its lilac wrapper. It makes chocolate bars, boxed pralines and biscuits.",
+  "notes": "REVIEW: row 1ccdbb99 (Milkinis) moved here from Милкинис in 0j.",
+  "manufacturer_id": "6fb358fa-5735-47b1-bbdb-7b8d9040406c"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Милка е млечното чоколадо на Mondelez, со алпско млеко од 1901 година, познато по виолетовото пакување. Произведува чоколади, бомбоњери и бисквити."
+  ],
+  [
+   "sq",
+   null,
+   "Milka është çokollata me qumësht e Mondelez, me qumësht alpin që nga viti 1901, e njohur për ambalazhin lejla. Prodhon çokollata, kuti pralinash dhe biskota."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "010996b8-d9a6-4eaa-b9fc-56b9a5d9ad41",
+   "from": "cbd76a69-c2a3-4bf8-bdac-38592b7b6ed9",
+   "to": "4edbc2f0-2650-4e57-853b-4797e81414c2"
+  },
+  {
+   "silver": "ab4edbef-a258-4cab-bafd-b6a3c855438f",
+   "from": "cbd76a69-c2a3-4bf8-bdac-38592b7b6ed9",
+   "to": "4edbc2f0-2650-4e57-853b-4797e81414c2"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "22b35744-abca-4e57-a6eb-9a505db4211c",
+   "gone": "34a17663-c60d-4d41-b8b9-f9fe035dd767",
+   "name": "МИЛКА Колачи Чоко Лиластикс 112 гр (Краток Рок)",
+   "members": [
+    "abb19a76-7408-49d1-bc59-f3b62e81bd20"
+   ]
+  },
+  {
+   "keep": "2a0409ee-b25d-4066-b19c-974230298883",
+   "gone": "ff30c6dc-f5ec-485b-889d-24461dac1ed9",
+   "name": "МИЛКА Колачи Чокоминис 150г",
+   "members": [
+    "c26cf4f9-8a07-454e-a139-0136c8a74a67"
+   ]
+  },
+  {
+   "keep": "2a0409ee-b25d-4066-b19c-974230298883",
+   "gone": "84ce1eb5-ae15-49e9-9a38-86edbf665f40",
+   "name": "МИЛКА Чокоминис 150г",
+   "members": [
+    "2037b8bd-05b1-462a-8722-9800ce48434e",
+    "34c58c2b-1771-483e-b465-81e60bf4076e"
+   ]
+  },
+  {
+   "keep": "00db85b1-603c-4fb9-9978-898a37bcdc13",
+   "gone": "a1869f1d-dacb-43a1-8683-d8d4361a0605",
+   "name": "МИЛКА Сензејшн 52гр",
+   "members": [
+    "38f1280b-ae65-46e4-b54f-519ca049127e",
+    "ccafc0d2-c4e9-4c21-b496-7b7604532c93"
+   ]
+  },
+  {
+   "keep": "21bd1e5a-93db-4157-bbfe-88346430e4f9",
+   "gone": "df62e3d2-08a9-4572-9077-b60769046329",
+   "name": "МИЛКА Сензејшн Чоко 156г",
+   "members": [
+    "d42016cd-e224-4114-b484-979185b07a09"
+   ]
+  },
+  {
+   "keep": "b0a918e6-2228-49e2-83db-627a8cca663d",
+   "gone": "3ee910b3-3713-4a22-8518-7df86ab4bc93",
+   "name": "МИЛКА Бонбониера Те Сакам Млечно Чоколадо 110ГР(КРАТОК Рок)",
+   "members": [
+    "639c4584-5756-4782-978e-c9ca4514d844"
+   ]
+  },
+  {
+   "keep": "857f55da-ffef-4e1e-b4a1-555a6f0cf9f3",
+   "gone": "ecb73fd4-76cc-4d80-951a-57c27b366931",
+   "name": "МИЛКА Бонбониера Те Сакам Нугат 110г",
+   "members": [
+    "698bb074-6893-4f92-b8f3-d878ec6dd4c4"
+   ]
+  },
+  {
+   "keep": "857f55da-ffef-4e1e-b4a1-555a6f0cf9f3",
+   "gone": "4e0e3a91-3d55-4d64-ba9d-97ed418c6070",
+   "name": "МИЛКА Пралине Хазелнут Крем Срце 110гр",
+   "members": [
+    "3b89c5ff-4e8f-4255-8558-d7f52e3dd5f4"
+   ]
+  },
+  {
+   "keep": "bbea73d0-218d-40ca-a38e-15f178352d96",
+   "gone": "06288dad-4fdf-4e05-86f0-811f1e6d3fb2",
+   "name": "МИЛКА Бонбониера Благодарам Млечен Крем 114г",
+   "members": [
+    "9c09918a-75ec-4b96-ab6e-f02e29ba9589"
+   ]
+  },
+  {
+   "keep": "48f37430-230e-45f9-b2b2-242ac0c73f7c",
+   "gone": "9ebd1060-23b3-4590-9568-087c9cb8a676",
+   "name": "МИЛКА Бонбониера Со Љубов Кранчи Лешник 105г",
+   "members": [
+    "a45efde1-9e20-4987-bf32-b0f75b512ede"
+   ]
+  },
+  {
+   "keep": "568a8076-68e2-41e3-b622-78ff1ac00c79",
+   "gone": "7547961b-3c0c-4695-b48b-a4ff46181f3c",
+   "name": "МИЛКА Крем Чоколаден 350г",
+   "members": [
+    "68278115-6892-46c8-868c-325a108c159b"
+   ]
+  },
+  {
+   "keep": "568a8076-68e2-41e3-b622-78ff1ac00c79",
+   "gone": "7d8079d8-c0ef-4bdf-b583-317fcc4f47ca",
+   "name": "МИЛКА Крем Чоколаден 350гр (Краток Рок)",
+   "members": [
+    "032aa589-ddc1-4acd-ae74-28d100454db8"
+   ]
+  },
+  {
+   "keep": "c958e9d1-e808-437e-94bb-2c52e2d74196",
+   "gone": "fca12877-7f24-4885-b9d1-3364fff3e3b1",
+   "name": "МИЛКА Чоколаден Крем 600гр",
+   "members": [
+    "85be630b-e8cf-4751-ad5c-b97c3b5dcce7",
+    "a5bf38f9-937a-4dea-8608-79d805577aa0"
+   ]
+  },
+  {
+   "keep": "c958e9d1-e808-437e-94bb-2c52e2d74196",
+   "gone": "011d029d-c01c-4be0-bfae-0ebef0667a45",
+   "name": "МИЛКА Крем 600г",
+   "members": [
+    "c63b0d4a-c572-44aa-bd60-806bafbecf86"
+   ]
+  },
+  {
+   "keep": "016e6dd2-02a5-4357-b2c5-22e0a7afaecb",
+   "gone": "c086f4b6-42d1-4641-931b-38cd8a1ab020",
+   "name": "МИЛКА Вафелини Чоко 31гр",
+   "members": [
+    "ef06a6d2-0879-4cff-a6c9-c8fef324ed15",
+    "6517e6e7-9a6e-4596-8eb2-8b5aec0610d1"
+   ]
+  },
+  {
+   "keep": "c66a39ef-3ea3-48ff-8fb3-c8ecd1cc03d8",
+   "gone": "ac216b72-605a-4034-ac11-3c7926f2e43a",
+   "name": "МИЛКА Вафер Лешник 30гр",
+   "members": [
+    "aa9c6daa-b327-4fb0-a175-045cbdb7235b",
+    "e03483fe-2b5d-4520-8d4f-774dcf339109"
+   ]
+  },
+  {
+   "keep": "936d83da-707c-457c-8642-0a7a7c8c73c2",
+   "gone": "a77c4b97-a752-43e5-aa40-4022c4d4370b",
+   "name": "МИЛКА Чоко Јафа Малина 147гр",
+   "members": [
+    "c4a34b21-58c2-49de-9498-4a13fbfef84d"
+   ]
+  },
+  {
+   "keep": "936d83da-707c-457c-8642-0a7a7c8c73c2",
+   "gone": "4d03375c-68e1-453f-a988-83496fe09f09",
+   "name": "МИЛКА Чоко Десерт 147гр Росбери",
+   "members": [
+    "eb171b79-bfd1-487a-ae3c-7d419b3d2fac"
+   ]
+  },
+  {
+   "keep": "8b71694b-00b3-49ef-948d-b72d970788f7",
+   "gone": "8822bc07-d6d4-426c-b4c8-3826ae661c92",
+   "name": "МИЛКА Чоко Јафа Портокал 147г",
+   "members": [
+    "4f8c8a5e-4af5-45ac-850b-95739106e366"
+   ]
+  },
+  {
+   "keep": "53ab38de-4acb-432f-b4a8-82e2a2873004",
+   "gone": "68c4efc0-6283-474a-987f-d071c0b0e98e",
+   "name": "МИЛКА Чоко Јафа Чоколадо 128г",
+   "members": [
+    "e1ebbe4e-93e3-4091-8131-f29cee5f8c62"
+   ]
+  },
+  {
+   "keep": "bc02035a-7b91-448e-8ddf-b2063c23fe1a",
+   "gone": "1e06817f-21fd-4bcc-98c4-00a4ffa25429",
+   "name": "МИЛКА Орео Новогодишно Пакетче",
+   "members": [
+    "8fe1a3ac-ac65-45b3-88ba-33f2d3c4c0bb"
+   ]
+  },
+  {
+   "keep": "102f7e5b-4077-42a7-a5be-09bc1d779332",
+   "gone": "65b4b1a6-7a86-46ac-84ce-f26ba149991c",
+   "name": "МИЛКА Орео Новогодишно Пакетче 783г",
+   "members": [
+    "7a15f601-d392-4427-bbc2-de9272c50042"
+   ]
+  },
+  {
+   "keep": "102f7e5b-4077-42a7-a5be-09bc1d779332",
+   "gone": "23d4a56a-0866-4b5e-b2e0-ccac2b04d859",
+   "name": "МИЛКА Новогодишно Пакетче Сет 2 783г",
+   "members": [
+    "39f2dcf0-1ab7-4739-8ced-f94dbb12fb1c"
+   ]
+  },
+  {
+   "keep": "345c2539-2975-4b8d-b301-12f9600720c4",
+   "gone": "f16d8eb4-7462-413e-9616-26684fb95f52",
+   "name": "МИЛКА Новогодишно Пакетче Ексклузивно 1653г",
+   "members": [
+    "fd5ab36c-42a7-4ebb-8cda-0b082c5636cb"
+   ]
+  },
+  {
+   "keep": "b32bbd9c-1af5-416e-ba48-818382122db6",
+   "gone": "669e5b67-e13f-4fdb-b22c-19c5c1070de5",
+   "name": "МИЛКА Новогодишно Пакетче Кутија Со Подарок Играчка 1652.5гр, 2026",
+   "members": [
+    "4baef0b6-4c6b-463c-9bfa-51b673b3c734"
+   ]
+  },
+  {
+   "keep": "c0c03e65-b69b-4cf0-8bc9-e66e920727ca",
+   "gone": "7e4a4034-efe5-4179-b1a9-7c5bd1e1d9dc",
+   "name": "МИЛКА Велигденски Зајак 90г",
+   "members": [
+    "007627cb-ab32-42ff-8da6-719b30569f1f"
+   ]
+  },
+  {
+   "keep": "d1dd2340-9cd3-43c0-b432-aa67b32716a6",
+   "gone": "dbe2a5d2-e958-49e2-8332-aa4066cc4fa8",
+   "name": "МИЛКА Чоко Бонбони Мини 100гр (Сезонски)",
+   "members": [
+    "cd586b39-da6a-4d57-9d65-6fce6212e32f"
+   ]
+  },
+  {
+   "keep": "a99d808e-1e63-4533-a7d4-1fb016c14a2f",
+   "gone": "33687d84-85ab-4fa4-8e42-711b424bc6be",
+   "name": "МИЛКА Сладолед Корнет 4х100гр",
+   "members": [
+    "c5255571-81b0-4823-adf1-3ae46d4b9f27"
+   ]
+  },
+  {
+   "keep": "ccd79f48-e83c-40d3-a5c9-8f4c9eb4779a",
+   "gone": "6800da45-93ca-495a-b1eb-2b3234748274",
+   "name": "МИЛКА Нестле Класик Стик Сладолед 270мл",
+   "members": [
+    "0ed1502d-3d84-420a-a179-09d2d3cc80c2"
+   ]
+  },
+  {
+   "keep": "1fc5e65e-e19c-4cc3-8a12-96ad28dfa74f",
+   "gone": "0848f57f-2655-4ceb-a86a-ce196a4032d8",
+   "name": "МИЛКА Цел Лешник 100г",
+   "members": [
+    "b2846303-a307-4740-ab5d-91bce47d47c0",
+    "5d4aaa69-94d1-4bd4-ac6e-653eb1eef1bb",
+    "498686e2-6086-4f59-a2e2-27486fdbcac6"
+   ]
+  },
+  {
+   "keep": "1fc5e65e-e19c-4cc3-8a12-96ad28dfa74f",
+   "gone": "ae9962ff-4021-41ec-8c44-860ee6dbd804",
+   "name": "МИЛКА Цел Лешник 95г",
+   "members": [
+    "b9e65511-941a-4b83-8ef2-09a83a154f45",
+    "75305e6b-b1de-468a-9c68-14cba850e632",
+    "50a621a8-35b6-4627-b813-9bc038bd9bec",
+    "c104e166-0411-4210-b279-8a756dfd86c6"
+   ]
+  },
+  {
+   "keep": "794f55b5-b491-43da-9e28-4b391e50762b",
+   "gone": "7e729611-a051-4972-80f6-884e63762fb2",
+   "name": "МИЛКА Чоколадо Цел Лешник 250г",
+   "members": [
+    "66528091-62bc-4c80-9b36-388627e00c36",
+    "6a8a6d8f-a80b-43ee-a2ab-d570385a428b",
+    "3e77d5b9-408c-405d-9574-beb282d00b56",
+    "242022c3-e133-497a-a57e-782b411f06f8",
+    "92031598-5cb7-4516-bd12-a99834aceed4"
+   ]
+  },
+  {
+   "keep": "cbd76a69-c2a3-4bf8-bdac-38592b7b6ed9",
+   "gone": "cc90cfe9-d0bb-496b-85aa-56741d9e03e1",
+   "name": "МИЛКА Цел Лешник 270г",
+   "members": [
+    "f0a1104a-85d4-4a85-8b59-34df6e9a8d2d"
+   ]
+  },
+  {
+   "keep": "2a404c9b-6403-493d-a891-b823df3ad212",
+   "gone": "9c05a8a2-58b0-413f-a616-ea3b3a442afa",
+   "name": "МИЛКА Чоколадо Ноисет 250гр",
+   "members": [
+    "62ec7bda-a879-475f-8aa3-457c301a96c6",
+    "f5394042-f328-420b-8985-b5e511afcd69"
+   ]
+  },
+  {
+   "keep": "d07c44b5-4736-4058-a2a9-a447144fc04d",
+   "gone": "b178001b-2333-45e4-9749-4edaa3580444",
+   "name": "МИЛКА Чоколадо Јагода И Чизкејк 300гр Рок",
+   "members": [
+    "dcdd69d5-41e9-4d68-abba-f6305a5493e3",
+    "958d7dce-3a60-4d88-984d-f36ad8fcc5cd"
+   ]
+  },
+  {
+   "keep": "32d61238-16fd-4462-b7b5-945acca7a99c",
+   "gone": "0528a440-a5b5-43c5-a1dd-33c1835b8c91",
+   "name": "МИЛКА Чоколадо Алмонд Карамел 300г",
+   "members": [
+    "05ca0a06-f942-4d39-b6a2-41b6e6f4d902"
+   ]
+  },
+  {
+   "keep": "6be1af76-c901-4eeb-9b08-12ad269fd057",
+   "gone": "dce24d5b-ec17-401e-ae13-5d3f91f68684",
+   "name": "МИЛКА Чоколадо Екстра Какао 90гр",
+   "members": [
+    "5664f034-3bb6-4315-85f7-f03fb3e988f0"
+   ]
+  },
+  {
+   "keep": "a8991b52-ceea-49e4-b480-e68bbc6ae8df",
+   "gone": "47290fc0-aed6-4973-ad72-36c3d5b40ade",
+   "name": "МИЛКА Чоколадо Тофифи Со Лешник 300г",
+   "members": [
+    "ea7d82ca-4d62-40f0-aa40-35af2d5e505f",
+    "c836d5c0-19e9-42ce-bba8-cc00a34a0134",
+    "7a79075a-38db-4583-a359-9b64940e35fc"
+   ]
+  },
+  {
+   "keep": "a8991b52-ceea-49e4-b480-e68bbc6ae8df",
+   "gone": "fefbdea9-d4ef-415f-acdb-1fcb00dec500",
+   "name": "МИЛКА Чоколадо Со Цел Лешник И Карамела 300гр",
+   "members": [
+    "ac04deb4-c09b-4f94-bc15-0e79b32be597"
+   ]
+  },
+  {
+   "keep": "2f44ce37-7e4a-49f9-a1b5-99c658bc6c6a",
+   "gone": "6c426202-dd86-464d-9725-34a7d6dba32d",
+   "name": "МИЛКА Чоколадо Лешник Крем И Бисквита 46г",
+   "members": [
+    "0adf7e15-fad4-4f50-84a9-f9ede3ffc4de"
+   ]
+  },
+  {
+   "keep": "bae662b9-fcf2-4bde-ac23-ad25806b2087",
+   "gone": "134dea75-3ffd-40d7-b6b5-46b177b96553",
+   "name": "МИЛКА Милкинис Чоколадо 87,5гр",
+   "members": [
+    "0ef70e8f-f11c-40c1-9d6e-85cf0bf2b78d"
+   ]
+  },
+  {
+   "keep": "3aa1ce3d-ee6c-423a-91fe-e2ae031a0b56",
+   "gone": "4d8b5226-5e5e-4a40-87ea-be62f30d9ea3",
+   "name": "МИЛКА Нусини 32гр",
+   "members": [
+    "f999417e-ce45-4392-ac92-2943877fdf4e"
+   ]
+  }
+ ],
+ "images": []
+}

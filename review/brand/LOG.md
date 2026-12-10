@@ -1046,3 +1046,26 @@ Names: brand prefix added where missing, Spar Latin/code names rewritten.
 Images: none added. Bako's bags are clear film with the panda logo and no
 product name or weight, and the search results for the rest were other
 brands; loose goods get generic photos, not pack photos.
+
+## 042 Milka (Mondelez), 12 chains
+
+Page: site, logo and text OK.
+
+Products: 212 → 170 (`ops/042_milka.json`). Vero's "(КРАТОК РОК)"
+short-dated twins and Tinex's "РОК" ones merged into the plain product.
+Spar's "RESANA" 147/128 g are the Choco Jaffa desserts (raspberry,
+orange, chocolate). Whole hazelnut 100 g → 95 g (Amaro prints "100гр/95
+гр"), one product. Dim's and Zur's "НОИСЕТ 270Г" sat under Whole Hazelnut
+270 g: moved to Noisette 270 g. Toffee Whole Nut 300 g: chains call it
+"Тофи лешник", "Тофифи кршен лешник" and "цел лешник & карамела".
+Thank You / Благодарам Milk Cream 114 g, I Love nut nougat 110 g (+ Montenegro's
+"хазелнут крем срце"), Vero's chocolate spread 350/600 g into the hazelnut
+cream jars, the 3x90 classic stick multipack (Zito's "Нестле 270мл").
+Left: Alpine Milk 250 g vs "Алпско млеко" 250 g (Ramstore lists both),
+Bubbly milk 90 vs 95 g, the seasonal packs (contents change each year),
+Oreo New Year bonbons vs Easter eggs 86 g, Montenegro's Pretzel 100 ml.
+Names: Latin and "Бобониера"/"Чокол." leftovers rewritten.
+
+Images: 17 of 26 imageless golds at 3+ chains (skipped the seasonal
+bunnies/packs, Cow, the 85 g nougat bar and white 90 g whose size could
+not be read).
