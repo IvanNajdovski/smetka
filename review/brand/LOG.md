@@ -1390,3 +1390,28 @@ Names: "СЈОС Боја За Коса <code> <shade>", "СЈОС Олео Ин
 Перфекшн 440мл").
 
 Images: 19 of 19 imageless golds at 3+ chains.
+
+## 057 Dr. Oetker, 11 chains
+
+oetker.com. Products: 142 → 115 (`ops/057_dr_oetker.json`). Merged:
+protein raspberry-blackberry oats (Montenegro's 64 g = 63 g), chocolate
+oats (Montenegro 62 g, KAM sizeless), yeast 4x7 g (Ramstore "28 ГР
+4/1", Spar), baking powder 12 g (Montenegro sizeless), 6x12 g (Tinex's
+72 g), the 6+1 baking powder and vanilla sugar bonus packs, Gelfix
+Super 3:1 and 2:1, Choco Lava muffin mix, the 36 g milkshakes (vanilla,
+strawberry, chocolate), vanilla pudding 3+1 (152 g), chocolate pudding
+3x47 g, milk and dark cooking chocolate (Tinex), rum aroma, gel food
+colours, Gustin 200 g.
+Moved: Tinex's coloured sprinkles out of cocoa sprinkles; Spar's and
+Zito's heart mix from sprinkles mix to sugar hearts; Vero's beef
+polenta swapped so the short-date listing sits apart.
+Left: short-date ("КРАТОК РОК") listings on their own; Zur's second
+6+1 baking powder ("ПРАШАК", listed beside "ПРАШОК"); Ramstore's two
+instant polenta 60 g listings; mug puddings at 30/31/35 g; milkshake
+vanilla 32 g; Ramstore's 49 g and 45 g puddings; whipped cream 58 vs
+60 g.
+Names: by product type first ("ДР. ЕТКЕР Пудинг Во Шолја Ванила 30г",
+"… Прашок За Пециво 7x12г 6+1 Гратис", "… Декор Микс Ноќно Небо 50г").
+
+Images: 3 of 13 imageless golds at 3+ chains (Gelfix Super 3:1, Plazma
+cheesecake, sugar hearts mix); the rest only had other-market packs.

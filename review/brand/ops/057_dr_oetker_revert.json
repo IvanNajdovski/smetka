@@ -1,0 +1,280 @@
+{
+ "brand": {
+  "id": "13912047-6441-4b02-bccc-5f7fc51bab90",
+  "canonical_name": "Др. Еткер",
+  "canonical_name_en": "Dr. Oetker",
+  "website_url": "https://www.oetker.com/",
+  "logo_url": "https://img.smetka.mk/brands/13912047-6441-4b02-bccc-5f7fc51bab90-logo-15e760bcab.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/13912047-6441-4b02-bccc-5f7fc51bab90-image-d639bf3d35.webp",
+  "logo_source_url": null,
+  "description": "Dr. Oetker is the German company's own name on baking powder, vanilla sugar, flavourings, puddings, cake and dessert mixes, glazes, instant polenta and frozen pizza.",
+  "notes": null,
+  "manufacturer_id": "0ff4de41-dff3-4c4b-b011-19a50fafac92"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Др. Еткер е името на германската компанија на прашок за печиво, ванилин шеќер, ароми, пудинзи, мешавини за колачи и десерти, преливи, инстант палента и замрзната пица."
+  ],
+  [
+   "sq",
+   null,
+   "Dr. Oetker është emri i vetë kompanisë gjermane mbi pluhur pjekjeje, sheqer vanilje, aroma, puding, përzierje për kek dhe ëmbëlsira, glazura, polentë të menjëhershme dhe pica të ngrira."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "737eae3e-bb24-4fab-a308-2ee6c831bcfb",
+   "from": "139b6b2a-a696-4864-b016-f119bffce58c",
+   "to": "dfe35721-bdc7-4ab7-befd-75bc12253f4f"
+  },
+  {
+   "silver": "a2740193-3a64-45a0-a2cb-e40a847e727f",
+   "from": "528f5c07-b0a9-487a-b314-f21c633b812a",
+   "to": "ce36d81f-e65f-47f9-ace6-fab1c75cdaf5"
+  },
+  {
+   "silver": "0add8b7d-07ae-4413-adae-a729771a3b05",
+   "from": "528f5c07-b0a9-487a-b314-f21c633b812a",
+   "to": "ce36d81f-e65f-47f9-ace6-fab1c75cdaf5"
+  },
+  {
+   "silver": "00f83c47-061f-49f6-908d-abd379642bcd",
+   "from": "0aa196fb-c8eb-47ff-a6ac-fe057a70d7b7",
+   "to": "f4023152-fbf6-4c6f-8d72-1e70b9f7fa67"
+  },
+  {
+   "silver": "9d276bd9-0dc3-451e-9723-32d0238b8168",
+   "from": "f4023152-fbf6-4c6f-8d72-1e70b9f7fa67",
+   "to": "0aa196fb-c8eb-47ff-a6ac-fe057a70d7b7"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "114c463a-4087-4047-bcb2-8b76687b3626",
+   "gone": "3fa262d6-a6ea-40ab-99ba-a3bc4b98400d",
+   "name": "ДР. ЕТКЕР Овесна Каша Протеин Малина И Капина 64г",
+   "members": [
+    "39905cea-8b70-473b-a5af-4337192379e0"
+   ]
+  },
+  {
+   "keep": "91ea426c-aef9-4f70-8217-8747d5e934ef",
+   "gone": "5afc6464-60fa-41d6-92e3-db65946f095d",
+   "name": "ДР. ЕТКЕР Овесна Каша Чоколадо 62г",
+   "members": [
+    "5a93abce-b474-4bab-8837-f0aeda01c7ce"
+   ]
+  },
+  {
+   "keep": "91ea426c-aef9-4f70-8217-8747d5e934ef",
+   "gone": "406d32b8-e80f-48f9-90c7-6c3da7188851",
+   "name": "ДР. ЕТКЕР Овесна Каша Со Чоколадо",
+   "members": [
+    "ad3eec68-79c6-4d3a-8d26-026e731d3383"
+   ]
+  },
+  {
+   "keep": "03bd46cf-a78b-4ea4-a39b-cce341375c44",
+   "gone": "6e05958e-5283-4559-a561-78e10aaaea43",
+   "name": "ДР. ЕТКЕР Сув Квасец 4x28г",
+   "members": [
+    "3187d511-26e3-41e0-9053-4eb788cf003c"
+   ]
+  },
+  {
+   "keep": "03bd46cf-a78b-4ea4-a39b-cce341375c44",
+   "gone": "c32ee1d3-8054-4775-a5ad-ba85e6d9513f",
+   "name": "ДР. ЕТКЕР Сув Квасец 4x7г",
+   "members": [
+    "f8cfa31d-9aa2-44c2-b1b1-489738e930b7"
+   ]
+  },
+  {
+   "keep": "4da3ed0d-7e20-467d-be3f-82f39f024bd4",
+   "gone": "2d3c09f2-e7b9-4997-a9bf-54c7e80d01da",
+   "name": "ДР. ЕТКЕР Прашок За Пециво",
+   "members": [
+    "c9abc64c-d78b-4c93-b0c7-ea97ff1b2b5f"
+   ]
+  },
+  {
+   "keep": "edeca475-f708-47e2-a94f-cf95aad7521d",
+   "gone": "a92a1463-16b0-4a48-8a14-6c5c70bfe777",
+   "name": "ДР. ЕТКЕР Прашок За Пециво 72гр",
+   "members": [
+    "e52e492b-0077-4cb4-b8ac-700fac1400f1"
+   ]
+  },
+  {
+   "keep": "cb7112a8-2edd-48c9-b2d5-d98c5b78031e",
+   "gone": "d41b1583-6053-44c5-82cf-dfb8fda42354",
+   "name": "ДР. ЕТКЕР Прашок За Пециво 7x12г 6+1",
+   "members": [
+    "323cb32e-6f6c-4c04-a164-af8bb774286d"
+   ]
+  },
+  {
+   "keep": "cb7112a8-2edd-48c9-b2d5-d98c5b78031e",
+   "gone": "540f4c74-1ee3-4773-a99b-cf6d0cdc1b42",
+   "name": "ДР. ЕТКЕР Прашок За Пециво 7x12г 6+1 Гратис",
+   "members": [
+    "567a9ae4-3d4e-4c7d-8197-171259ef46cd"
+   ]
+  },
+  {
+   "keep": "cb7112a8-2edd-48c9-b2d5-d98c5b78031e",
+   "gone": "2b5f7a87-f532-4754-a2fd-641350f21c23",
+   "name": "ДР. ЕТКЕР Пециво 7x12г 6+1 Гратис",
+   "members": [
+    "e75c1b00-3f21-4562-82fd-0cde3c10fd1c"
+   ]
+  },
+  {
+   "keep": "8dfba142-4022-4e33-8326-1ab0bb1edc6d",
+   "gone": "49fa1c49-f1ef-472e-ad96-46b9d806e273",
+   "name": "ДР. ЕТКЕР Ванилин Шеќер 6+1 Гратис",
+   "members": [
+    "23acf372-bab5-4fb2-9e62-d4896505fa2d",
+    "cd182b4a-3069-47ce-97e1-d426532a3e87",
+    "ab50b334-abbc-495d-9f34-8e1802d81c14"
+   ]
+  },
+  {
+   "keep": "8dfba142-4022-4e33-8326-1ab0bb1edc6d",
+   "gone": "41f4b66a-d5b0-4093-b852-7f5429c6c09e",
+   "name": "ДР. ЕТКЕР Ванилин Шеќер",
+   "members": [
+    "470421f3-fb9a-4d65-9b2d-682505ccc2da"
+   ]
+  },
+  {
+   "keep": "0d600a21-3c70-45b7-a47a-c8cd81c3f0d6",
+   "gone": "840d9c67-56cb-45c9-85e7-e01d7f17cacb",
+   "name": "ДР. ЕТКЕР Xemfiks 3:1",
+   "members": [
+    "8a96770b-8519-4b49-b3fe-07990b13ba54"
+   ]
+  },
+  {
+   "keep": "cbafa3dd-5390-4343-86e8-b6c9a469eaa3",
+   "gone": "6a0fe198-e0d8-4ef0-819a-30c117b0861c",
+   "name": "ДР. ЕТКЕР Џемфикс 2ком",
+   "members": [
+    "b057be30-156c-45d1-8930-c7739af7fdc9"
+   ]
+  },
+  {
+   "keep": "5c92ce45-0429-4db2-b50e-02904a696088",
+   "gone": "b683660e-a584-4730-9bf3-6132edddca2c",
+   "name": "ДР. ЕТКЕР Мафини Чоко Лава 260 гр.",
+   "members": [
+    "49745225-4d99-4ef1-b274-697162a2b4f4"
+   ]
+  },
+  {
+   "keep": "784f2cf1-6101-4e43-9d10-e0e9dee4db07",
+   "gone": "63d2b9a8-dbd3-4bce-9ca1-29caf5996a71",
+   "name": "ДР. ЕТКЕР Прашок За Милкшејк Ванила 36 г",
+   "members": [
+    "53902a92-27b0-4893-afe3-dfc784acf6da",
+    "27b87486-dfe6-4fc6-a433-4ff4fda0c542"
+   ]
+  },
+  {
+   "keep": "24201475-64cb-498d-8983-44e6673f7878",
+   "gone": "11618c85-2f4f-4eec-bfe5-5aa2cdad5257",
+   "name": "ДР. ЕТКЕР Прашок За Милкшејк Јагода 36 г",
+   "members": [
+    "c2099d95-f619-4321-bb55-f76d91f66a35",
+    "b9d6b755-6234-410d-aae2-b939b2b42009"
+   ]
+  },
+  {
+   "keep": "080727a4-39a1-4f8e-8c6b-afa4d18ae3d9",
+   "gone": "1b9a94a4-c9a4-44f5-bdcc-0e720ac7c92f",
+   "name": "ДР. ЕТКЕР Прашок За Милкшејк Чоколадо 36 г",
+   "members": [
+    "77aec9c2-9d13-44aa-bafc-8bb61265e428"
+   ]
+  },
+  {
+   "keep": "32a2fb93-c50c-4d78-a1a7-e203c6e858af",
+   "gone": "2cc27374-1a5a-4d0b-964d-8341e03899f6",
+   "name": "ДР. ЕТКЕР Пудинг Ванила Сет 3+1 4x38г",
+   "members": [
+    "fa8f097c-d5f0-48f8-9c48-dcfa3364f869",
+    "f1b19df3-82c8-4ade-9fab-0737d845de9f"
+   ]
+  },
+  {
+   "keep": "16be9522-f91a-455b-8fea-116895b675cc",
+   "gone": "73f4b6f3-0138-422f-94ce-869b99ba6528",
+   "name": "ДР. ЕТКЕР Пудинг Чоколадо 3x47г",
+   "members": [
+    "97170973-c1b6-4c59-8312-09b3ae6e2fe4"
+   ]
+  },
+  {
+   "keep": "16be9522-f91a-455b-8fea-116895b675cc",
+   "gone": "a26f273e-0420-45b4-9ca9-a207afbad3e0",
+   "name": "ДР. ЕТКЕР Пудинг Прашок Чоколадо 3ком",
+   "members": [
+    "def7e862-ba57-4ead-b7fb-1c6f6a3cb78a",
+    "88c64887-68e8-4725-89d4-76608b7e9e5f"
+   ]
+  },
+  {
+   "keep": "e966a1ab-8d0a-40f9-a061-fa71bbd28c93",
+   "gone": "9cce7a3e-fe22-4e21-9898-55e09b7b8f3d",
+   "name": "ДР. ЕТКЕР Млечна Чоколада 150г",
+   "members": [
+    "e5c47f9f-e54d-4e68-b850-c35722f4344d"
+   ]
+  },
+  {
+   "keep": "bbe172ff-67b5-41b8-abe9-3c86df991963",
+   "gone": "184267c1-130f-434e-9c88-d4e346daf51c",
+   "name": "ДР. ЕТКЕР Црна Чоколада 150г",
+   "members": [
+    "54733fc5-eae4-4404-a205-02b09ac86de3"
+   ]
+  },
+  {
+   "keep": "33a7bdc1-1c7a-4ae6-b7e4-6aba9b1c9834",
+   "gone": "64842734-4660-411f-9177-1a0f98999412",
+   "name": "ДР. ЕТКЕР Арома Рум 38 Мл.др.еткер",
+   "members": [
+    "72cffbc5-666c-4d44-a513-49d267a94637"
+   ]
+  },
+  {
+   "keep": "36a80e38-02f9-47d9-acf8-010d82fcdf36",
+   "gone": "b0a6f749-779f-4725-9324-2e79b6463270",
+   "name": "ДР. ЕТКЕР Гел Бои За Торта 4ком",
+   "members": [
+    "dff80aef-7936-4fe4-b15f-4f53f6593e53"
+   ]
+  },
+  {
+   "keep": "36a80e38-02f9-47d9-acf8-010d82fcdf36",
+   "gone": "14d55b4e-6551-4425-a208-e5cb4844af7c",
+   "name": "ДР. ЕТКЕР Гел Бои За Храна",
+   "members": [
+    "1a5955cb-a132-45d2-9750-ef0a40010478"
+   ]
+  },
+  {
+   "keep": "98c77530-c10b-4cf2-9ae7-44ed308cda7d",
+   "gone": "42970c20-7687-4f34-b9ab-a27535899981",
+   "name": "ДР. ЕТКЕР Густин 200гр",
+   "members": [
+    "50fd1c93-5690-49d3-846c-ff34a3a627a0"
+   ]
+  }
+ ],
+ "images": []
+}

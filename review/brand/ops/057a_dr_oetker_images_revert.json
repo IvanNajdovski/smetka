@@ -1,0 +1,44 @@
+{
+ "brand": {
+  "id": "13912047-6441-4b02-bccc-5f7fc51bab90",
+  "canonical_name": "Др. Еткер",
+  "canonical_name_en": "Dr. Oetker",
+  "website_url": "https://www.oetker.com/",
+  "logo_url": "https://img.smetka.mk/brands/13912047-6441-4b02-bccc-5f7fc51bab90-logo-15e760bcab.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/13912047-6441-4b02-bccc-5f7fc51bab90-image-d639bf3d35.webp",
+  "logo_source_url": null,
+  "description": "Dr. Oetker is the German company's own name on baking powder, vanilla sugar, flavourings, puddings, cake and dessert mixes, glazes, instant polenta and frozen pizza.",
+  "notes": null,
+  "manufacturer_id": "0ff4de41-dff3-4c4b-b011-19a50fafac92"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Др. Еткер е името на германската компанија на прашок за печиво, ванилин шеќер, ароми, пудинзи, мешавини за колачи и десерти, преливи, инстант палента и замрзната пица."
+  ],
+  [
+   "sq",
+   null,
+   "Dr. Oetker është emri i vetë kompanisë gjermane mbi pluhur pjekjeje, sheqer vanilje, aroma, puding, përzierje për kek dhe ëmbëlsira, glazura, polentë të menjëhershme dhe pica të ngrira."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0d600a21-3c70-45b7-a47a-c8cd81c3f0d6",
+   "url": "https://www.oetker.ba/assets/hygraph/AVtdz8Pl3QxerK0kYX32fz/compress=metadata:true/quality=value:75/output=format:webp/resize=fit:clip,height:662,width:662/cmdelmzysb77j07w0vuns34u2?opt"
+  },
+  {
+   "gold": "2b947bb6-2b80-46d5-96b3-4c4d45b36047",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/dr-oetker-smesa-plazma-cheesecake-200g-65f5cd9dce68b.png"
+  },
+  {
+   "gold": "ce36d81f-e65f-47f9-ace6-fab1c75cdaf5",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/dr-oetker-dekor-mix-srca-10g-65ec40d9df292.png"
+  }
+ ]
+}
