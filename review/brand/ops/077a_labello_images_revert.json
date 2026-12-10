@@ -1,0 +1,80 @@
+{
+ "brand": {
+  "id": "89c68cc0-c911-43a5-913c-fb0a02939ff5",
+  "canonical_name": "Лабело",
+  "canonical_name_en": "Labello",
+  "website_url": "https://www.labello.com/",
+  "logo_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-logo-13c9b333bc.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-image-388f13c102.webp",
+  "logo_source_url": null,
+  "description": "Labello is Beiersdorf's German lip care brand. It makes lip balms in plain, tinted and flavoured versions, including limited editions.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лабело е германскиот бренд на Бајерсдорф за нега на усни. Произведува балсами за усни во обични, обоени и ароматизирани варијанти, вклучително и ограничени изданија."
+  ],
+  [
+   "sq",
+   null,
+   "Labello është marka gjermane e Beiersdorf për kujdesin e buzëve. Prodhon balsame buzësh në versione të thjeshta, me ngjyrë dhe me aroma, përfshirë edicione të kufizuara."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "88459b95-7c5a-4db9-8011-b237495b1d8f",
+   "url": "https://cdn.idealo.com/folder/Product/204266/1/204266157/s1_produktbild_max/labello-levender-over-night-care-lip-balm-5-5ml.jpg"
+  },
+  {
+   "gold": "49ff0f3f-0e04-4705-b959-6edd3d1475a2",
+   "url": "https://cdn.idealo.com/folder/Product/208624/2/208624211/s10_produktbild_max/labello-3pz-disney-princess-cherry-apple-dream-burrocacao-labbra-bambine-4-8g.jpg"
+  },
+  {
+   "gold": "d0057e14-8dbf-445f-9503-e07ea082a8c5",
+   "url": "https://lyko.com/globalassets/product-images/labello-hydro-care-lip-balm-48-g-2467-119-0000_1.jpg?ref=49F0392613&w=960&h=960&mode=max&quality=75&format=jpg"
+  },
+  {
+   "gold": "c6dbaa34-20cd-4687-bfb8-3b1c6f410ed0",
+   "url": "https://cdn.notinoimg.com/detail_main_lq/labello/9005800404363_01-o/disney-princess-vanilla-buttercream___260424.jpg"
+  },
+  {
+   "gold": "1b12a6bc-c282-48c3-b7a7-af5951fe08c4",
+   "url": "https://m.media-amazon.com/images/I/71K1Hv-FL4L.__AC_SX300_SY300_QL70_ML2_.jpg"
+  },
+  {
+   "gold": "e1875550-e676-4a23-b1e0-de9a992bf8a6",
+   "url": "https://img.nivea.com/-/media/miscellaneous/media-center-items/0/4/9/3f0714a4f1a349edb1ce136daa2cbe54-web_1010x1180_transparent_png.png?mw=640&hash=A6C14EAF60C4073F8422D4DE9F8EF668"
+  },
+  {
+   "gold": "cb3ad4bf-7a84-4293-9487-4b4cdaa9bb73",
+   "url": "https://www.nuvoledibellezza.com/wp-content/uploads/2026/01/labello-x-bridgerton-04.jpg"
+  },
+  {
+   "gold": "b9ab0e1d-250b-4cdd-87ff-931e8cdacc1e",
+   "url": "https://static.beautytocare.com/cdn-cgi/image/width=1600,height=1600,f=auto/media/catalog/product/l/a/labello-bridgerton-lip-balm-vanilla-biscuit-4-8g-2.jpg"
+  },
+  {
+   "gold": "5f65addc-0608-4665-8489-96280c4e2fdd",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2024/08/labello-caring-beauty-nude-5-5g-66b33622ce89a.png"
+  },
+  {
+   "gold": "924f62fc-4757-4bba-a5be-6784ecc70231",
+   "url": "https://www.eshaistic.pk/wp-content/uploads/2025/04/labello-hydro-care-limited-disney-edition-lip-balm-4-8g.jpg"
+  },
+  {
+   "gold": "12e02dcf-3054-46cf-8ee3-65535b313497",
+   "url": "https://d3pllp7nz3wmw5.cloudfront.net/product_images/kLB006_vivantis_FULL.jpg"
+  },
+  {
+   "gold": "c6c6530e-7102-4f6f-8610-3f2489264ed6",
+   "url": "https://www.haar-shop.ch/media/catalog/product/thumbnail/e11b3a7787873b60a15baa99512d760ce660b4a71b4e9cc2c640ddf2/image/0/1200x1200/111/99/7/5/752d27fcaa750701055609ca49a820a0e4e7a55d_4006000239309_ai_bridgerton_blackberry_pie_lip_1.jpg"
+  }
+ ]
+}

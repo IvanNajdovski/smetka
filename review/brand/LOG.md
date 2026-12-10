@@ -1840,3 +1840,25 @@ Maestro, plain Vegeta as "Додаток За Јадења"); the chips keep the
 
 Images: 4 of 7 imageless golds at 3+ chains (garlic, Mediterranean mix and
 turmeric 110 g left: pack size unclear).
+
+## 077 Labello, 11 chains
+
+labello.com (Beiersdorf). Products: 80 → 62 (`ops/077_labello.json`,
+`077b_labello_duo.json`).
+Moved: Viola's "lip care Cherry 4,8g" out of Hydro Care into Cherry.
+Merged: Tinex's cherry, classic and Disney princess strawberry/watermelon
+singles; dm's Bridgerton OCR twins with Ramstore's/Vero's (rose meringue,
+blackberry pie, peach tea); Spar's Disney princess vanilla buttercream and
+cherry apple, hydro care; Zegin's Disney hydro care ("PAJO"), overnight
+and Original Duo; Tinex's Beauty Pink 5.5 into Caring Beauty Rosé; Viola's
+medical; dm's Hyaluron Plus pink into Vero's Hyaluron Moisture Pink.
+Left: Zegin's code-only listings (85071, 85235, 88069, 88071, Forest,
+Minnie, Mickey) where Zegin already sits in a counted product or the code
+is ambiguous; two watermelon 4.8 g products (dm and Montenegro list both);
+Montenegro's two Pearl & Shine listings (same code 85028).
+Not Labello but left on the brand: Vero/Ramstore/Spar "МЕЛЕМ" 4.5 g lip
+ointments, Spar's "BON LIP", Montenegro's "ДЕТСКО 059 АИМА".
+Names: all 62 as "ЛАБЕЛО <variant> Балсам За Усни <size>" / "LABELLO …".
+
+Images: 12 of 14 imageless golds at 3+ chains (Medical and Caring Beauty
+Rosé 5.5 g left: no matching pack).

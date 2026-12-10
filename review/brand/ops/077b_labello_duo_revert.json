@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "89c68cc0-c911-43a5-913c-fb0a02939ff5",
+  "canonical_name": "Лабело",
+  "canonical_name_en": "Labello",
+  "website_url": "https://www.labello.com/",
+  "logo_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-logo-13c9b333bc.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-image-388f13c102.webp",
+  "logo_source_url": null,
+  "description": "Labello is Beiersdorf's German lip care brand. It makes lip balms in plain, tinted and flavoured versions, including limited editions.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лабело е германскиот бренд на Бајерсдорф за нега на усни. Произведува балсами за усни во обични, обоени и ароматизирани варијанти, вклучително и ограничени изданија."
+  ],
+  [
+   "sq",
+   null,
+   "Labello është marka gjermane e Beiersdorf për kujdesin e buzëve. Prodhon balsame buzësh në versione të thjeshta, me ngjyrë dhe me aroma, përfshirë edicione të kufizuara."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "71fa80de-5d53-4be2-bf7b-ddba7eae3eb0",
+   "gone": "e3148b1e-a5d8-40fa-be1e-dd269e433843",
+   "name": "ЛАБЕЛО 85002 Original DUO",
+   "members": [
+    "2e06ded2-54f0-44c3-9c3d-419d291c1f89"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -1,0 +1,174 @@
+{
+ "brand": {
+  "id": "89c68cc0-c911-43a5-913c-fb0a02939ff5",
+  "canonical_name": "Лабело",
+  "canonical_name_en": "Labello",
+  "website_url": "https://www.labello.com/",
+  "logo_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-logo-13c9b333bc.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/89c68cc0-c911-43a5-913c-fb0a02939ff5-image-388f13c102.webp",
+  "logo_source_url": null,
+  "description": "Labello is Beiersdorf's German lip care brand. It makes lip balms in plain, tinted and flavoured versions, including limited editions.",
+  "notes": null,
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лабело е германскиот бренд на Бајерсдорф за нега на усни. Произведува балсами за усни во обични, обоени и ароматизирани варијанти, вклучително и ограничени изданија."
+  ],
+  [
+   "sq",
+   null,
+   "Labello është marka gjermane e Beiersdorf për kujdesin e buzëve. Prodhon balsame buzësh në versione të thjeshta, me ngjyrë dhe me aroma, përfshirë edicione të kufizuara."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "343df2d9-82d3-440f-b9ff-3e422b58f543",
+   "from": "d0057e14-8dbf-445f-9503-e07ea082a8c5",
+   "to": "0da1d753-e3c1-45eb-8ef0-dc9cfd1701e0"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "0da1d753-e3c1-45eb-8ef0-dc9cfd1701e0",
+   "gone": "e837b993-78d9-4a8a-8ed1-8ae954769cad",
+   "name": "ЛАБЕЛО Цреша 4.8г",
+   "members": [
+    "0d6468b0-aacf-4d12-8303-00306272a3bb"
+   ]
+  },
+  {
+   "keep": "4df2786d-2bda-4d65-81e8-66422dc3d22f",
+   "gone": "f1f18b9c-a2f0-4664-9346-a935ea2e613c",
+   "name": "ЛАБЕЛО Класик 4.8г",
+   "members": [
+    "c82a8314-d9be-4814-90b9-24f0efa59ab9"
+   ]
+  },
+  {
+   "keep": "12e02dcf-3054-46cf-8ee3-65535b313497",
+   "gone": "fd7c8372-ccd4-4db0-8a8d-2c38d750742f",
+   "name": "ЛАБЕЛО Балсам За Усни Бриџ.Роуз 4.8г",
+   "members": [
+    "e3e2f0c2-2b9b-42cd-b2ed-fa4a49144c6f"
+   ]
+  },
+  {
+   "keep": "12e02dcf-3054-46cf-8ee3-65535b313497",
+   "gone": "caa14bec-4a59-4ca6-a377-5f2ac8a1a586",
+   "name": "ЛАБЕЛО Балсам За Усни Бриџ.Роуз 4.8г",
+   "members": [
+    "8ed910fd-188d-4d12-ba19-61fa7baaa68a"
+   ]
+  },
+  {
+   "keep": "c6c6530e-7102-4f6f-8610-3f2489264ed6",
+   "gone": "652adb7e-ed99-4cab-a88d-47bc83ef215b",
+   "name": "ЛАБЕЛО Пита Капина Бриџертон 4.8гр",
+   "members": [
+    "45cfddc3-6ce5-4106-9159-6b2836c2d3de"
+   ]
+  },
+  {
+   "keep": "cb3ad4bf-7a84-4293-9487-4b4cdaa9bb73",
+   "gone": "51e0a5fb-f236-4c52-918b-b6e10edecb37",
+   "name": "ЛАБЕЛО Балсам За Усни Бриџ.праска 4.8гр",
+   "members": [
+    "43457532-eb9f-43ab-846f-af642a24c899"
+   ]
+  },
+  {
+   "keep": "cb3ad4bf-7a84-4293-9487-4b4cdaa9bb73",
+   "gone": "7363d061-af90-4f0e-aa3b-cfeff9bd9da8",
+   "name": "ЛАБЕЛО Балсам За Усни Праска 4.8г",
+   "members": [
+    "0024b809-8d34-43a3-80df-9eb2dfd533da"
+   ]
+  },
+  {
+   "keep": "4b9dce11-a53c-4507-b843-9228f50375e9",
+   "gone": "83498459-cc77-4b4d-9ef8-5ef566af03a1",
+   "name": "ЛАБЕЛО Принцеза Лабело Јагода 4.8г",
+   "members": [
+    "b0b2e8f9-d395-470d-858d-0c96bbf6d619"
+   ]
+  },
+  {
+   "keep": "1b12a6bc-c282-48c3-b7a7-af5951fe08c4",
+   "gone": "45234aaa-6e0a-4c17-bbf8-86a3f30b65be",
+   "name": "ЛАБЕЛО Принцеза Лабело Лубеница 4.8г",
+   "members": [
+    "7396e4bb-64f7-460c-ad62-ac558a9c73c7"
+   ]
+  },
+  {
+   "keep": "c6dbaa34-20cd-4687-bfb8-3b1c6f410ed0",
+   "gone": "35bbd7af-c28f-4eea-a2bc-75bade148cc1",
+   "name": "ЛАБЕЛО Ванила Дизни",
+   "members": [
+    "50ac844e-e931-4e23-926f-08b5861e845a"
+   ]
+  },
+  {
+   "keep": "49ff0f3f-0e04-4705-b959-6edd3d1475a2",
+   "gone": "bda1c095-c47a-43c4-94ea-29a461f214b8",
+   "name": "ЛАБЕЛО Балзам За Усни Цреша Дизни Принцези 4.8",
+   "members": [
+    "7bcf68de-f015-4d50-9870-c1642e846785"
+   ]
+  },
+  {
+   "keep": "924f62fc-4757-4bba-a5be-6784ecc70231",
+   "gone": "df8be9f3-bec1-43ad-a1d2-6b19d7f282f2",
+   "name": "ЛАБЕЛО Disney Pajo Hydro",
+   "members": [
+    "bb292d65-223b-4a64-b46c-d63ed21b2071"
+   ]
+  },
+  {
+   "keep": "cb440926-880a-4d6b-a4b2-aab542a7d4ae",
+   "gone": "779bedf8-0140-4c35-a1ea-a6189537606d",
+   "name": "ЛАБЕЛО Бјути Пинк 5.5гр",
+   "members": [
+    "46337ecc-6186-4eb7-a7ad-f8456aaa9257"
+   ]
+  },
+  {
+   "keep": "88459b95-7c5a-4db9-8011-b237495b1d8f",
+   "gone": "447986e4-c875-424f-bd21-aac519b85fa8",
+   "name": "ЛАБЕЛО Овернајт",
+   "members": [
+    "a55142d9-ccc2-45d3-a0d9-9c44ca92e8bc"
+   ]
+  },
+  {
+   "keep": "655368b5-4668-40e6-bd22-08d96607f62e",
+   "gone": "f6425818-367d-449d-87a8-1d020e8dfb4b",
+   "name": "ЛАБЕЛО Lip Care Medical 4.8г",
+   "members": [
+    "5f7f8bc3-89d2-488f-a412-ae73980f2a21"
+   ]
+  },
+  {
+   "keep": "d0057e14-8dbf-445f-9503-e07ea082a8c5",
+   "gone": "8f5afb9b-7600-4bae-8c34-5888a9935b01",
+   "name": "ЛАБЕЛО Балзам За Усни Hidro Kear",
+   "members": [
+    "b821e3a4-a709-45a2-a104-83396efdf4f5"
+   ]
+  },
+  {
+   "keep": "b711420c-f255-482a-bc7e-b3e3b18723f9",
+   "gone": "446af2fd-7c80-4512-a493-1caecaea35e7",
+   "name": "ЛАБЕЛО Хијалурон Плус 5.2г",
+   "members": [
+    "5ed60d3e-c570-4a0d-baa1-632fcbdd8859"
+   ]
+  }
+ ],
+ "images": []
+}
