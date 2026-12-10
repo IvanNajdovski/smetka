@@ -1,0 +1,88 @@
+{
+ "brand": {
+  "id": "973e848f-7847-4b67-888c-3669b4129251",
+  "canonical_name": "Глис",
+  "canonical_name_en": "Gliss",
+  "website_url": "https://www.schwarzkopf.international/brands/hair-care/gliss.html",
+  "logo_url": "https://img.smetka.mk/brands/973e848f-7847-4b67-888c-3669b4129251-logo-023fbd0caf.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/973e848f-7847-4b67-888c-3669b4129251-image-46c1d65ddc.webp",
+  "logo_source_url": null,
+  "description": "Gliss is Schwarzkopf's hair repair line from Henkel in Germany. It makes shampoos, conditioners, masks and express leave-in conditioners for damaged and long hair.",
+  "notes": null,
+  "manufacturer_id": "bf83c5c5-fafa-482e-99cc-9f570162dff8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Глис е линијата за обнова на коса на Шварцкопф од Хенкел во Германија. Произведува шампони, регенератори, маски и експрес регенератори без плакнење за оштетена и долга коса."
+  ],
+  [
+   "sq",
+   null,
+   "Gliss është linja e Schwarzkopf për riparimin e flokëve nga Henkel në Gjermani. Prodhon shampo, balsame, maska dhe balsame ekspres pa shpëlarje për flokë të dëmtuar dhe të gjatë."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "4a79a672-7f8b-40e5-8af7-8b3ec96a273d",
+   "url": "https://www.brings.st/wp-content/uploads/2025/11/8015700162851_Gliss_Ultimate_Repair_Shampoo_250ml_2929571_it_front-800x2119.webp"
+  },
+  {
+   "gold": "5d0a2614-653c-4aed-88e1-738b24907a7b",
+   "url": "https://cdncloudcart.com/16381/products/images/6972/gliss-split-ends-miracle-express-repair-conditioner-200ml-sprej-balsam-s-jonen-kompleks-i-maslo-ot-grozdovi-semki-za-uvredena-kosa-i-caftasi-kraisa-66f51bcc2e3eb_1280x1280.jpeg?1727339572"
+  },
+  {
+   "gold": "8013d7f4-e232-4b0d-a962-000374fc33d4",
+   "url": "https://assets.icanet.se/image/upload/cs_srgb/t_product_large_2x_v1/v1700050680/v4oygvseyj8a6c4ldaur.webp"
+  },
+  {
+   "gold": "2192b98b-e8dd-4777-8159-65c0d4cb9d72",
+   "url": "https://www.beautiegen.com/images/thumbs/0013061_schwarzkopf-gliss-4-in-1-regeneration-bond-building-hair-mask-400ml_510.png"
+  },
+  {
+   "gold": "ccdb43cd-bf30-409e-a6ba-87a9659584d4",
+   "url": "https://lyko.com/globalassets/product-images/schwarzkopf-protection-shampoo-supreme-length-250-ml-1276-412-0250_1.jpeg?ref=4FAD297BDF"
+  },
+  {
+   "gold": "dd88de03-5715-4f85-b3fa-29c35a95913b",
+   "url": "https://glamorhair.co.za/366-large_default/schwarzkopf-gliss-color-protect-shine-shampoo-250ml.jpg"
+  },
+  {
+   "gold": "4081e80c-1b19-4987-960a-c0dcb9989855",
+   "url": "https://media.apotea.se/product-images/XL/schwarzkopf-gliss-express-repair-conditioner-spray-total-repair-200-ml-0.jpg"
+  },
+  {
+   "gold": "c7e7092b-78d4-4f71-99b4-2ee7972911dc",
+   "url": "https://m.media-amazon.com/images/I/61Hi23EIMFL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "64895ada-20a7-4579-bac8-55a5cdb42eb9",
+   "url": "https://media.apotea.se/product-images/XL/schwarzkopf-gliss-color-protect-conditioner-200-ml-1.jpg"
+  },
+  {
+   "gold": "8586bae4-6d59-400a-ba21-dd6aac0c23e1",
+   "url": "https://bf1af2.akinoncloudcdn.com/products/2025/11/11/623675/ca8207d7-0040-4b98-83ee-ec49688f67f2.jpg"
+  },
+  {
+   "gold": "329cc499-590a-4f51-8731-904ad413e32c",
+   "url": "https://cdn.taw9eel.com/media/catalog/product/cache/1/image/519x/9df78eab33525d08d6e5fb8d27136e95/b/i/bish349_2.jpg"
+  },
+  {
+   "gold": "4333a466-296f-42ef-ae02-87a24b817e9f",
+   "url": "https://images.prisradar.no/uploads/images/product_image/big/80/avfd8A7DSqCEjhLmfn3bruLo1f70ldHkSWkAfjNeH41jAl4jLlHg5RZIxzfLi3.jpg?20251104104649"
+  },
+  {
+   "gold": "d3985f80-4ab4-4fb9-a257-64fb2e2ce9c9",
+   "url": "https://www.norwayamericana.no/users/norwayamerican_mystore_no/images/FetdQ_Gliss_7_Sec__Repair_Treatment_Ultimate__Repa_1.jpeg"
+  },
+  {
+   "gold": "66aa0acd-858e-42ee-b421-ede6e69e2eb0",
+   "url": "https://nutritienda-cdn.sirv.com/catalog/big/be/152813-schwarzkopf-gliss-7-sec-express-repair-treatment-oil-nutritive-200ml.jpg?scale.width=560"
+  }
+ ]
+}

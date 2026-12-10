@@ -1,0 +1,344 @@
+{
+ "brand": {
+  "id": "973e848f-7847-4b67-888c-3669b4129251",
+  "canonical_name": "Глис",
+  "canonical_name_en": "Gliss",
+  "website_url": "https://www.schwarzkopf.international/brands/hair-care/gliss.html",
+  "logo_url": "https://img.smetka.mk/brands/973e848f-7847-4b67-888c-3669b4129251-logo-023fbd0caf.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/973e848f-7847-4b67-888c-3669b4129251-image-46c1d65ddc.webp",
+  "logo_source_url": null,
+  "description": "Gliss is Schwarzkopf's hair repair line from Henkel in Germany. It makes shampoos, conditioners, masks and express leave-in conditioners for damaged and long hair.",
+  "notes": null,
+  "manufacturer_id": "bf83c5c5-fafa-482e-99cc-9f570162dff8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Глис е линијата за обнова на коса на Шварцкопф од Хенкел во Германија. Произведува шампони, регенератори, маски и експрес регенератори без плакнење за оштетена и долга коса."
+  ],
+  [
+   "sq",
+   null,
+   "Gliss është linja e Schwarzkopf për riparimin e flokëve nga Henkel në Gjermani. Prodhon shampo, balsame, maska dhe balsame ekspres pa shpëlarje për flokë të dëmtuar dhe të gjatë."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "4c24caaa-7a59-4f9d-800b-d57a2438caa8",
+   "from": "4a6f4804-5369-4630-af24-f00a11f74ecb",
+   "to": "5d0a2614-653c-4aed-88e1-738b24907a7b"
+  },
+  {
+   "silver": "998d1c8b-edf2-483d-a9d6-23dc8ca61370",
+   "from": "5d0a2614-653c-4aed-88e1-738b24907a7b",
+   "to": "4a6f4804-5369-4630-af24-f00a11f74ecb"
+  },
+  {
+   "silver": "81e162c8-7b67-4ea0-9e01-d66bd5a3c4d0",
+   "from": "f26315fb-321b-428d-9513-2e17703c6759",
+   "to": "37fc8631-903c-454a-9eee-682453903c5a"
+  },
+  {
+   "silver": "1e3d2584-4f89-43ef-a501-ef9645d6a11c",
+   "from": "37fc8631-903c-454a-9eee-682453903c5a",
+   "to": "f26315fb-321b-428d-9513-2e17703c6759"
+  },
+  {
+   "silver": "331a0878-5801-4a53-bdcb-401cc6e25a02",
+   "from": "037089d2-f2d6-4b5b-b438-b78f1b7d2a9c",
+   "to": "4dae7bf4-6c97-4c5a-a4c7-d50708704e60"
+  },
+  {
+   "silver": "11769a3a-c2ee-4dbd-9709-93bb820013b3",
+   "from": "4dae7bf4-6c97-4c5a-a4c7-d50708704e60",
+   "to": "037089d2-f2d6-4b5b-b438-b78f1b7d2a9c"
+  },
+  {
+   "silver": "5b64c194-ed74-44e2-9590-846f31f1415d",
+   "from": "ebd2b12f-a5dc-4729-a8e8-0f2ba869f82e",
+   "to": "4fddd6e1-7c05-4ecc-aa1c-6239adeefcad"
+  },
+  {
+   "silver": "3b194979-6514-4ab0-9aa8-a6991f770871",
+   "from": "4fddd6e1-7c05-4ecc-aa1c-6239adeefcad",
+   "to": "ebd2b12f-a5dc-4729-a8e8-0f2ba869f82e"
+  },
+  {
+   "silver": "c985f40a-2273-4343-ab2e-94013ef995d3",
+   "from": "ebd2b12f-a5dc-4729-a8e8-0f2ba869f82e",
+   "to": "4fddd6e1-7c05-4ecc-aa1c-6239adeefcad"
+  },
+  {
+   "silver": "80d41160-ab07-43ce-a23b-c7ba6aca9f78",
+   "from": "64895ada-20a7-4579-bac8-55a5cdb42eb9",
+   "to": "480f7126-76f1-4021-ba58-81feefed1339"
+  },
+  {
+   "silver": "5fb5e2ab-95f2-40bf-8f32-76ce6e27bff9",
+   "from": "64895ada-20a7-4579-bac8-55a5cdb42eb9",
+   "to": "480f7126-76f1-4021-ba58-81feefed1339"
+  },
+  {
+   "silver": "674a1790-ae12-4378-b2aa-eb62f57b5435",
+   "from": "f646010b-5917-49fa-a3ea-c908670a2cf3",
+   "to": "9948b6f5-57a8-4cb0-80a0-a892f83f2234"
+  },
+  {
+   "silver": "97e507a0-5036-4829-b42a-c4d5b854450c",
+   "from": "dd88de03-5715-4f85-b3fa-29c35a95913b",
+   "to": "4333a466-296f-42ef-ae02-87a24b817e9f"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "5d0a2614-653c-4aed-88e1-738b24907a7b",
+   "gone": "08fad199-63bf-4b41-bd9f-f6b1bc502789",
+   "name": "ГЛИС Експрес Сплит Енд Миракл Регенератор 200мл",
+   "members": [
+    "32ff0fb8-84a1-4529-9ab4-6c7066367845"
+   ]
+  },
+  {
+   "keep": "5d0a2614-653c-4aed-88e1-738b24907a7b",
+   "gone": "c3fb982d-5a17-4b84-bfc1-53829562dadf",
+   "name": "ГЛИС Експрес Регенератор Сплит Енд Миракл 200мл",
+   "members": [
+    "dd3be26f-e86f-4477-8b01-54b9a42ee1c3"
+   ]
+  },
+  {
+   "keep": "4a6f4804-5369-4630-af24-f00a11f74ecb",
+   "gone": "f61b744d-63c6-47bb-9225-b1f784df5769",
+   "name": "ГЛИС Регенератор Сплит Миракл 200мл",
+   "members": [
+    "5a7872c8-fc79-46dc-b30c-ec5553885110"
+   ]
+  },
+  {
+   "keep": "480f7126-76f1-4021-ba58-81feefed1339",
+   "gone": "33861b22-5b87-45aa-9c5b-57966229bbdd",
+   "name": "ГЛИС Експрес Регенератор За Фарбана Коса",
+   "members": [
+    "88e48fdf-cb9a-4677-a0f0-5d0ec713ffc6"
+   ]
+  },
+  {
+   "keep": "480f7126-76f1-4021-ba58-81feefed1339",
+   "gone": "6f562e13-957c-486c-a735-25dc91e8225f",
+   "name": "ГЛИС Експрес Колор Енд Протект Регенератор 200 мл",
+   "members": [
+    "7e8f7fbe-0327-4dc6-bb0b-5fd07d4c775b"
+   ]
+  },
+  {
+   "keep": "4fddd6e1-7c05-4ecc-aa1c-6239adeefcad",
+   "gone": "6c6d5b30-2c8c-456d-bb26-994852066667",
+   "name": "ГЛИС Спреј Регенератор Оил",
+   "members": [
+    "8bf21f4d-d703-4e1f-92e9-e6a6a0f57f42"
+   ]
+  },
+  {
+   "keep": "4081e80c-1b19-4987-960a-c0dcb9989855",
+   "gone": "a6be2372-0dd3-4538-8a87-b84d0630166f",
+   "name": "ГЛИС Регенератор Тотал Репеир 200мл",
+   "members": [
+    "d75adc4f-6a1f-4534-a62d-fdfb92057714"
+   ]
+  },
+  {
+   "keep": "1460c02e-1ee4-4e3c-a575-db40c8da0065",
+   "gone": "04f439bf-c48a-4bd0-b998-8ff8f7aea6e7",
+   "name": "ГЛИС 7 Sec Erp Split Ends Miracle 200мл",
+   "members": [
+    "8e0447c3-700e-4548-8aa7-c62738527a81"
+   ]
+  },
+  {
+   "keep": "66aa0acd-858e-42ee-b421-ede6e69e2eb0",
+   "gone": "b9420212-d0c3-4a8b-a7d0-d6bf72c83bea",
+   "name": "ГЛИС 7 Секунди Ерт Оил Нутриве",
+   "members": [
+    "8c5be6f3-3b82-429c-8a58-2bfa7a667d65"
+   ]
+  },
+  {
+   "keep": "d3985f80-4ab4-4fb9-a257-64fb2e2ce9c9",
+   "gone": "001f7b96-769a-4b97-8b84-b46c3afd4376",
+   "name": "ГЛИС 7 Секунди Ултимате Репаир",
+   "members": [
+    "ef31ea8a-efc3-4535-814c-46bbf711af50"
+   ]
+  },
+  {
+   "keep": "2192b98b-e8dd-4777-8159-65c0d4cb9d72",
+   "gone": "fcb60fd8-07f6-436b-8c7d-63151eada31d",
+   "name": "ГЛИС Маска За Коса Регенерејшн 4 Во 1 400мл",
+   "members": [
+    "cf7b08b1-37cd-4657-96a8-15674a64f07d"
+   ]
+  },
+  {
+   "keep": "2192b98b-e8dd-4777-8159-65c0d4cb9d72",
+   "gone": "ab08eca4-722c-4fa0-91ed-482a547f30e9",
+   "name": "ГЛИС Реџенерејшн 4 Во 1 Маска За Коса 400мл",
+   "members": [
+    "97e50814-1138-4dcc-8411-6990ee46de1b"
+   ]
+  },
+  {
+   "keep": "2192b98b-e8dd-4777-8159-65c0d4cb9d72",
+   "gone": "c274bce9-2bcf-462b-91ed-7c53e1b6c208",
+   "name": "ГЛИС Маска За Коса 4во1 Регенератор 400мл",
+   "members": [
+    "e98c985e-f930-49f7-91fe-a7bcec8e2051"
+   ]
+  },
+  {
+   "keep": "8586bae4-6d59-400a-ba21-dd6aac0c23e1",
+   "gone": "0a58528b-3680-4070-959c-c7b0ada2f785",
+   "name": "ГЛИС Аква Моистур 4 Во 1 Маска За Коса 400мл",
+   "members": [
+    "73bc08ec-6f66-4563-8b5b-61b1abe4178e"
+   ]
+  },
+  {
+   "keep": "8586bae4-6d59-400a-ba21-dd6aac0c23e1",
+   "gone": "c192bd47-6005-464d-906f-da16c41682f2",
+   "name": "ГЛИС Маска За Коса 4во1 Моистуре 400мл",
+   "members": [
+    "0211a1f4-b596-437e-a1e7-2eb4f302d7b3"
+   ]
+  },
+  {
+   "keep": "18e07878-b2f1-41f6-b200-51e594409529",
+   "gone": "f646010b-5917-49fa-a3ea-c908670a2cf3",
+   "name": "ГЛИС Маска За Коса 4 Во 1 Репаир 400мл",
+   "members": [
+    "54b4e3d5-a997-44b9-a9e1-dd7728a3b0ec"
+   ]
+  },
+  {
+   "keep": "18e07878-b2f1-41f6-b200-51e594409529",
+   "gone": "844ab78c-739a-4585-88c4-09a83136f309",
+   "name": "ГЛИС Маска За Коса Репеар 4 Во 1 400мл",
+   "members": [
+    "5cea9741-e640-48f9-9ed4-ebee89236875"
+   ]
+  },
+  {
+   "keep": "dd88de03-5715-4f85-b3fa-29c35a95913b",
+   "gone": "54709b52-8fb4-453a-81be-5444028ddd86",
+   "name": "ГЛИС Шампон Color & Protect 250мл",
+   "members": [
+    "34e0ec46-ea44-416d-bdeb-ffc95799d0cc"
+   ]
+  },
+  {
+   "keep": "4a79a672-7f8b-40e5-8af7-8b3ec96a273d",
+   "gone": "95c99211-c0c9-427d-b723-bd9fcd42c04d",
+   "name": "ГЛИС Шампон За Коса Ultimate Repair 250мл",
+   "members": [
+    "a6ac3a1a-e733-4e6e-9323-f910d22f6cec",
+    "38fde313-72e3-4651-ac16-093c472ea47c"
+   ]
+  },
+  {
+   "keep": "4a79a672-7f8b-40e5-8af7-8b3ec96a273d",
+   "gone": "4afd0997-2a0c-4e27-95f1-91a47be4d376",
+   "name": "ГЛИС Шампон Ултимејт Репеар 250мл",
+   "members": [
+    "794151db-744d-4c33-bcc8-96095000da05"
+   ]
+  },
+  {
+   "keep": "a5846443-944a-4f94-a4a2-5c83113c53b9",
+   "gone": "33978508-583c-4132-94fd-1d4e0128be0e",
+   "name": "ГЛИС Шампон Ултимате Репер 400мл",
+   "members": [
+    "e3e0a3a9-550a-4f32-9c28-ead990360948"
+   ]
+  },
+  {
+   "keep": "a5846443-944a-4f94-a4a2-5c83113c53b9",
+   "gone": "d991b521-f6bb-4533-9f0d-a7565785d788",
+   "name": "ГЛИС Шампон Ултимејт Рипеар 400мл",
+   "members": [
+    "448da10c-d94f-4bbe-8bda-2a241d48fe71",
+    "8a577bd3-cdf9-46f1-aa5b-990fd4649739",
+    "a2b608da-58ad-4698-a682-0e65e449a014"
+   ]
+  },
+  {
+   "keep": "a5846443-944a-4f94-a4a2-5c83113c53b9",
+   "gone": "5d84d7f2-ec6e-48e4-a411-251a7ca24b3f",
+   "name": "ГЛИС Шампон Ултимејт Репаир 400мл",
+   "members": [
+    "87091a7c-6c58-4068-8196-2394377055d9"
+   ]
+  },
+  {
+   "keep": "fd3fb950-868d-4b9f-966b-1020c8ea4dd5",
+   "gone": "b643b63e-13cf-497f-b6ce-e325bc7e686f",
+   "name": "ГЛИС Шампон Сплит Енд Мирикл 250мл",
+   "members": [
+    "00ffebf7-e003-445e-a0a1-640e779586f6",
+    "9393e5bf-43aa-4f46-befd-7d9427cc603f",
+    "5e39a543-102d-41cf-8cf8-70e9565a600b"
+   ]
+  },
+  {
+   "keep": "ccdb43cd-bf30-409e-a6ba-87a9659584d4",
+   "gone": "1a4180e0-a87b-454e-84c6-d18166837963",
+   "name": "ГЛИС Шампон Супреме Ленгтх 250мл",
+   "members": [
+    "6169da12-8aa4-4e7d-a88f-5448f15301be"
+   ]
+  },
+  {
+   "keep": "1e7b9bf9-b870-465b-a0c6-f5467d50bc67",
+   "gone": "38484fc8-2cd9-4dd4-b73c-848abe1077cc",
+   "name": "ГЛИС Шампон За Сува Коса 250мл",
+   "members": [
+    "c9d74de8-5c7b-4725-b097-d2cb191a1ebf"
+   ]
+  },
+  {
+   "keep": "2cd9e5d5-804d-46d5-a27f-0f758aa91bc2",
+   "gone": "20a67a0a-1142-4ea7-98a5-aff2e6f4b537",
+   "name": "ГЛИС Сет 2ком",
+   "members": [
+    "0593dcea-4852-4c32-ac26-d43112e9e63e",
+    "cfbdadaa-a989-4c4c-a940-e37a21c339f0"
+   ]
+  },
+  {
+   "keep": "2cd9e5d5-804d-46d5-a27f-0f758aa91bc2",
+   "gone": "db5fc6fa-ccd3-451f-a379-a47658333ace",
+   "name": "ГЛИС Кутија Ултимејт (Шампон + Регенератор)",
+   "members": [
+    "d394eab2-1c35-4d22-bf80-5d0b32a806bf"
+   ]
+  },
+  {
+   "keep": "12a2c0a9-e917-4f9e-95ec-33ecd1fd2a3e",
+   "gone": "101f2c20-f549-4d57-90cc-b3a9bc49de08",
+   "name": "ГЛИС Сет Оил",
+   "members": [
+    "ae1b2584-1f32-440c-92f6-397cb1f9dc67"
+   ]
+  },
+  {
+   "keep": "e7c3694f-b27c-460d-b8fd-fdc103980bcb",
+   "gone": "b69e111d-40b3-40c6-ab35-f09288263564",
+   "name": "ГЛИС Серум Скалп 100мл",
+   "members": [
+    "fd4b37ee-a89d-41ad-88c3-c3c5f9f4a82b"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -1527,3 +1527,28 @@ batteries as AA/AAA, Zegin's Latin words).
 
 Images: none; the 4 imageless products at 3+ chains are bulbs, and every
 pack found was another market's line.
+
+## 063 Gliss, 11 chains
+
+Schwarzkopf's Gliss page. Products: 110 → 80 (`ops/063_gliss.json`).
+Express (leave-in spray) and rinse-off conditioners are two products per
+line, and chains swap the "ЕКСПРЕС" word between them. Each chain's pair
+was sorted by its own wording, with dm's "СПРЕЈ" as the anchor: Vero's
+Split Ends Miracle and Supreme Length, Ramstore's Full Hair Wonder and
+dm's Oil Nutritive listings swapped; Spar's and Tinex's express colour
+listings moved to express Colour & Protect; Zito's express oil moved to
+express Oil Nutritive.
+Merged: 7 sec treatments (Tinex and dm into Ramstore/Vero), 4-in-1
+masks by line (Regeneration, Moisture, Repair; dm's "НОУРИШМЕНТ" moved
+to Nourishment), shampoos by line and size (Ultimate Repair 250 and 400,
+Split Ends 250, Supreme 250, Colour & Protect 250, Total Repair for dry
+hair 250), the Ultimate and Oil gift boxes, scalp activator.
+Moved Ramstore's "ГЛИС ШАМПОН 250МЛ ФУЛ" from Colour & Protect to Full
+Hair Wonder.
+Left: Ultimate Repair conditioners (four golds; every chain lists two
+and the express word doesn't line up), Tinex's two Ultimate 400 ml
+shampoo listings, sizeless Zegin and dm listings.
+Names: all 80 as "ГЛИС <type> <line> <size>" / "GLISS <type> <line> <size>".
+
+Images: 14 of 16 imageless golds at 3+ chains (not the gift set or
+express Colour & Protect, whose current pack is another line).
