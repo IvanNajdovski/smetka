@@ -1883,3 +1883,23 @@ Names: all 58 as "ПОЛИМАРК <product> <pack> <size>" / "POLIMARK …".
 
 Images: 4 of 5 imageless golds at 3+ chains (Pemi soy sauce left: no
 pack shot).
+
+## 079 Lino, 11 chains
+
+lino.eu (Podravka). Products: 72 → 59 (`ops/079_lino.json`).
+Merged: baby biscuit 140 g (Montenegro/Spar/Tinex "КЕКС"/"БИСКВИТИ"),
+baby flips 25 g (Zur), baby flips with carrot 25 g (dm, Vero), fruit with
+whole grains 190 g (Vero twin, Spar), apple-mango-biscuit 190 g, Crunch 500 g
+(Ramstore), milk desserts 2x100 g with the 200 g listings (semolina,
+biscuit with dm's, chocolate, pear-apricot), Mami Starter set (Ramstore).
+Moved (`079b_lino_crunch.json`): Vero's "КРАНЧ ДУО 225Г" sat in plain
+Crunch 225 g and its "КРАНЧ 225ГР" in Crunch Duo; each went to its own.
+Left: short-date ("КРАТОК РОК") listings, Zegin's second listings of
+Vanilino, baby biscuit, Medolino Junior and semolina dessert (Zegin is
+already in the main product), Njami 275 g vs 275+25 g bonus, Vero's two
+white-cream pillows 250 g, Spar's two apple-plum 190 g (with and without
+semolina), pear 130 vs 190 g.
+Names: all 59 as "ЛИНО <product> <size>" / "LINO …"; "Кашичка" = Puree.
+
+Images: 6 of 10 imageless golds at 3+ chains (apple-plum with semolina,
+fruit with whole grains, Crunch 500 g, white pillows 500 g left).

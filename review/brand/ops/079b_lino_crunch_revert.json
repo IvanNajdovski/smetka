@@ -1,0 +1,52 @@
+{
+ "brand": {
+  "id": "d173402c-caca-4f1d-a900-c1a6b7cc58a1",
+  "canonical_name": "Лино",
+  "canonical_name_en": "Lino",
+  "website_url": "https://lino.eu/",
+  "logo_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-logo-e83f1b9b84.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-image-883d55af67.webp",
+  "logo_source_url": null,
+  "description": "Lino is Podravka's Croatian brand of food for babies and children. It makes baby cereals and porridges, fruit purées, milk desserts and filled cereal pillows.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лино е хрватскиот бренд на Подравка за храна за бебиња и деца. Произведува житни каши за бебиња, овошни пиреа, млечни десерти и полнети житни перничиња."
+  ],
+  [
+   "sq",
+   null,
+   "Lino është marka kroate e Podravkës për ushqim për foshnja dhe fëmijë. Prodhon qull me drithëra për foshnja, pure frutash, ëmbëlsira me qumësht dhe jastëkë drithërash të mbushur."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "b1dc08f1-5ac2-4709-b5c7-2dbb18431601",
+   "from": "2ed962b5-7f5a-4747-9978-a721a6ca0563",
+   "to": "44483b22-85d0-4993-979e-68d9d554fc42"
+  },
+  {
+   "silver": "3a0168e9-f5ae-4992-99d4-862e994eb1a1",
+   "from": "2ed962b5-7f5a-4747-9978-a721a6ca0563",
+   "to": "44483b22-85d0-4993-979e-68d9d554fc42"
+  },
+  {
+   "silver": "6bf392ed-6da2-4627-8736-236051a6c379",
+   "from": "44483b22-85d0-4993-979e-68d9d554fc42",
+   "to": "2ed962b5-7f5a-4747-9978-a721a6ca0563"
+  },
+  {
+   "silver": "c4d1d7be-7106-40ab-a8b4-debb2c30a9c4",
+   "from": "44483b22-85d0-4993-979e-68d9d554fc42",
+   "to": "2ed962b5-7f5a-4747-9978-a721a6ca0563"
+  }
+ ],
+ "merged": [],
+ "images": []
+}

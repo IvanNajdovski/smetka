@@ -1,0 +1,147 @@
+{
+ "brand": {
+  "id": "d173402c-caca-4f1d-a900-c1a6b7cc58a1",
+  "canonical_name": "Лино",
+  "canonical_name_en": "Lino",
+  "website_url": "https://lino.eu/",
+  "logo_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-logo-e83f1b9b84.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-image-883d55af67.webp",
+  "logo_source_url": null,
+  "description": "Lino is Podravka's Croatian brand of food for babies and children. It makes baby cereals and porridges, fruit purées, milk desserts and filled cereal pillows.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лино е хрватскиот бренд на Подравка за храна за бебиња и деца. Произведува житни каши за бебиња, овошни пиреа, млечни десерти и полнети житни перничиња."
+  ],
+  [
+   "sq",
+   null,
+   "Lino është marka kroate e Podravkës për ushqim për foshnja dhe fëmijë. Prodhon qull me drithëra për foshnja, pure frutash, ëmbëlsira me qumësht dhe jastëkë drithërash të mbushur."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "884c2ac3-e15e-4cf6-910f-560cf652e658",
+   "gone": "33a9f1d9-3735-418b-99ff-a04cb9d987d6",
+   "name": "ЛИНО Бејби Кекс 140г",
+   "members": [
+    "1a021d02-e1c8-4dbc-bdcb-acfea280eb35",
+    "90bc603b-0170-4528-9f0c-706360331bb6",
+    "5fa708f8-6d88-448b-b117-f618f8333376",
+    "c47709d5-8427-4a8a-b3f7-4f59bd992915"
+   ]
+  },
+  {
+   "keep": "13e381d5-bef1-4eae-bae6-fd20768b87ab",
+   "gone": "c8fc9476-e7ad-4645-985b-9764d766db91",
+   "name": "ЛИНО Флипс 25г",
+   "members": [
+    "2c029a48-487e-4dd9-9d4a-2116b3451009"
+   ]
+  },
+  {
+   "keep": "2e5287af-5235-4f06-a83a-8bdb457dbd84",
+   "gone": "33ae6304-6c4d-4688-8e45-7d3b1d3e7c29",
+   "name": "ЛИНО Флипс За Бебиња Со Морков 25гр",
+   "members": [
+    "ad73366e-7083-4b64-9880-0b63e04b6939",
+    "7e78468f-8071-4a26-92a5-554739eafbd3"
+   ]
+  },
+  {
+   "keep": "9ec12c81-bd3a-407e-add9-d977276d5cfd",
+   "gone": "eba0114e-0e61-4435-a132-871261a93beb",
+   "name": "ЛИНО Овошје Со Интегрални Житарици 190г",
+   "members": [
+    "f2e0382c-2446-4933-be60-862f412a6c83"
+   ]
+  },
+  {
+   "keep": "9ec12c81-bd3a-407e-add9-d977276d5cfd",
+   "gone": "4ed03b56-140f-4c90-ace3-bb9eaa7682e9",
+   "name": "ЛИНО Каша Со Овошје 190г",
+   "members": [
+    "e1838aac-01be-4a35-8e08-15b037d61e46"
+   ]
+  },
+  {
+   "keep": "7420be2e-2d0c-48c4-a4e5-7e576bec6bcd",
+   "gone": "a670b823-e3c9-44bb-a72b-d44f6eab6e14",
+   "name": "ЛИНО Кашичка Јаболко, Манго И Кекс 190г",
+   "members": [
+    "230ccc5e-e98e-4a1b-8c6b-a7e2c668ad92"
+   ]
+  },
+  {
+   "keep": "626b045d-058a-420f-8941-c817116f78d5",
+   "gone": "794fafb0-82bb-4814-a65f-e1bf3a7faac0",
+   "name": "ЛИНО Кранч 500г",
+   "members": [
+    "5dad5ad8-6d56-435a-b22f-049b76fa4f65"
+   ]
+  },
+  {
+   "keep": "389670b8-be0a-4f2c-9c8d-0f057e0eb262",
+   "gone": "7eeac5f4-5024-47dc-b6ca-b4e0007b0f4a",
+   "name": "ЛИНО Млечен Десерт Гриз 200г",
+   "members": [
+    "becbfcde-79f6-4873-9ddc-43aafcc2d789",
+    "ce8aeb61-4c4c-461c-802c-5be19c94bed1",
+    "be594308-f215-4eca-913b-c5af3d116b2b"
+   ]
+  },
+  {
+   "keep": "6004df7d-1656-49a8-9cbe-db62717c9862",
+   "gone": "2ff4ba34-e5f1-48d3-9ebc-efbf1e15480b",
+   "name": "ЛИНО Млечен Десерт Кекс 200г",
+   "members": [
+    "6448f169-2730-4709-b5f5-494a027f87dd",
+    "e52dd0d1-30c5-45e8-bb43-d5efb9f2904d",
+    "0e44fe2f-ab28-4e92-9f43-66db9a168f6a",
+    "6a7706e4-6d69-47e2-85b8-1e9212d8bbaf"
+   ]
+  },
+  {
+   "keep": "6004df7d-1656-49a8-9cbe-db62717c9862",
+   "gone": "99e2fc5b-e1e3-45f2-acd2-12e7066a222e",
+   "name": "ЛИНО Млечен Десерт Кекс 2x100г",
+   "members": [
+    "c2ff4fe6-3683-464f-8880-4c9b490dfdbd"
+   ]
+  },
+  {
+   "keep": "7e4f19a8-1197-46f5-9213-97f55c04ee03",
+   "gone": "f7adf2c7-c5d4-4b89-8a8c-782b18f4dee1",
+   "name": "ЛИНО Млечен Десерт Чоколадо 200г",
+   "members": [
+    "c092c2f4-3d77-488a-b9c4-b9334fb0c206",
+    "e61d1807-f7f0-4326-bae6-03d259b7f52e",
+    "782ca800-3861-40a9-b74f-682bc4aeb7f7"
+   ]
+  },
+  {
+   "keep": "0207039f-be55-4b04-8ecc-6fd1e7acb6cf",
+   "gone": "18857224-e42e-4b78-83b1-f127578a0692",
+   "name": "ЛИНО Млечен Десерт Од Круша И Кајсија 200г",
+   "members": [
+    "879f82e7-13d7-4218-8c67-d57ae7e62565"
+   ]
+  },
+  {
+   "keep": "f5030e5b-a2df-4108-bf7a-735e392664a0",
+   "gone": "ee442a92-a265-4c43-84fe-e9ea44c2014d",
+   "name": "ЛИНО Сет Мами Стартер пак",
+   "members": [
+    "dfdc8639-2d42-4021-ab9f-ed63fb167b64"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "d173402c-caca-4f1d-a900-c1a6b7cc58a1",
+  "canonical_name": "Лино",
+  "canonical_name_en": "Lino",
+  "website_url": "https://lino.eu/",
+  "logo_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-logo-e83f1b9b84.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d173402c-caca-4f1d-a900-c1a6b7cc58a1-image-883d55af67.webp",
+  "logo_source_url": null,
+  "description": "Lino is Podravka's Croatian brand of food for babies and children. It makes baby cereals and porridges, fruit purées, milk desserts and filled cereal pillows.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Лино е хрватскиот бренд на Подравка за храна за бебиња и деца. Произведува житни каши за бебиња, овошни пиреа, млечни десерти и полнети житни перничиња."
+  ],
+  [
+   "sq",
+   null,
+   "Lino është marka kroate e Podravkës për ushqim për foshnja dhe fëmijë. Prodhon qull me drithëra për foshnja, pure frutash, ëmbëlsira me qumësht dhe jastëkë drithërash të mbushur."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "79b29352-f987-4acf-8854-e82c8b2bfcb5",
+   "url": "https://img.bazzar.cloud/-33ngDw/rs:fit:500:500:1:1:ce/fn:g191hr_vanilino-200g/czM6Ly9kYXRhc3Rv/cmUuYmF6emFyLmhy/L2lUeHZVVmdvWU5W/cDJnVmRLSDl2TEY2/bg"
+  },
+  {
+   "gold": "0701e6aa-7298-4ef8-9164-2ca961bb9fcc",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/09/lino-duo-pillows-jastucici-sa-kremom-250g-68ca6632e1e88.jpeg"
+  },
+  {
+   "gold": "16e0d76b-add6-4fce-896a-0a72474b136a",
+   "url": "https://www.apotekajankovic.rs/image/cache/catalog/proizvodi/6949/lino-instant-kasa-rizolino-150g-800x800h.png"
+  },
+  {
+   "gold": "f89aab24-065e-49fb-b72b-fcf16ca6a8b2",
+   "url": "https://www.aksa.rs/files/images/slike_proizvoda/A093526.jpg"
+  },
+  {
+   "gold": "1228fec8-7d75-4604-8ac5-b9a73c13e2ff",
+   "url": "https://media.podravkaexpert.com/cro/2024/10/H351HR_3850104263514__3D_originalMT.png"
+  },
+  {
+   "gold": "4b1d7c82-1a08-469f-a8fb-9b2fabb6954e",
+   "url": "https://img.bazzar.cloud/8xJDw1w/s:1000:1000/czM6Ly9kYXRhc3Rv/cmUuYmF6emFyLmhy/L3k1bWpqOXllaDMw/bnhvejdyaWQ1anE3/NHA4aTM"
+  }
+ ]
+}
