@@ -1,0 +1,256 @@
+{
+ "brand": {
+  "id": "48e561b1-8dd2-450c-b19f-79e419c1c3b5",
+  "canonical_name": "Персил",
+  "canonical_name_en": "Persil",
+  "website_url": "https://www.persil.com/uk/home.html",
+  "logo_url": "https://img.smetka.mk/brands/48e561b1-8dd2-450c-b19f-79e419c1c3b5-logo-8661494f46.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/48e561b1-8dd2-450c-b19f-79e419c1c3b5-image-a83b97b3bd.webp",
+  "logo_source_url": null,
+  "description": "Persil is Henkel's German laundry detergent, on the market since 1907. It makes powders, gels and capsules.",
+  "notes": null,
+  "manufacturer_id": "bf83c5c5-fafa-482e-99cc-9f570162dff8"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Persil është detergjenti gjerman i Henkel për rroba, në treg që nga viti 1907. Prodhon pluhur, xhel dhe kapsula."
+  ],
+  [
+   "mk",
+   null,
+   "Персил е германскиот детергент за перење на Хенкел, на пазарот од 1907 година. Произведува прашоци, гелови и капсули."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "72391c21-5c25-494e-9b30-70ec1ab8555b",
+   "from": "d798e43f-63ae-4457-9591-90fdefe3cfb3",
+   "to": "12b4ff71-cf0e-46dd-a45e-3e7a83601520"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "5dab66b8-c5c2-4717-84f0-fd6c1e293404",
+   "gone": "7bd90731-fd14-48b6-9902-a9de4fc12301",
+   "name": "ПЕРСИЛ Гел Детергент Регулар 2.97л",
+   "members": [
+    "f7ec2764-9b7a-4919-be98-56d8f4a11505"
+   ]
+  },
+  {
+   "keep": "5dab66b8-c5c2-4717-84f0-fd6c1e293404",
+   "gone": "65e299c8-631d-4dfa-bd71-751a98c1c9fd",
+   "name": "ПЕРСИЛ Гел Регулар 2.97л",
+   "members": [
+    "dd7624d9-3ff8-494a-90f8-d13bfdfee8b2"
+   ]
+  },
+  {
+   "keep": "512fc017-74ac-43e8-9b59-a8713dff1ba9",
+   "gone": "8f61c7a9-4db8-48d5-8d4f-3183ebfeed21",
+   "name": "ПЕРСИЛ 2.47л",
+   "members": [
+    "42eef8de-d18f-48b3-90aa-3fdbf3779eb0"
+   ]
+  },
+  {
+   "keep": "a8a7e943-9a84-49cc-9c51-b8b6b214b010",
+   "gone": "87f52e9d-4f70-4d4d-b020-df17df5cfd4f",
+   "name": "ПЕРСИЛ Детергент Сензитив",
+   "members": [
+    "496c62eb-d4bb-451c-b2db-d1caa93dff1b"
+   ]
+  },
+  {
+   "keep": "1293b92c-32bf-44dc-aa1c-4a0673cf1f60",
+   "gone": "980d587a-e70a-4a83-93e9-6ead8f97c58d",
+   "name": "ПЕРСИЛ Детергент Течен 1.485л",
+   "members": [
+    "677bb4d3-6910-4010-971d-3ac448d77300"
+   ]
+  },
+  {
+   "keep": "31325e3c-0639-4d6e-9590-2ab9427a42f1",
+   "gone": "03acd8e9-86e5-407b-99ab-18eb25d8eda1",
+   "name": "ПЕРСИЛ Капсули Експерт 11 Парчиња",
+   "members": [
+    "8457441b-8157-499f-bda2-ed86eb97b7a7"
+   ]
+  },
+  {
+   "keep": "31325e3c-0639-4d6e-9590-2ab9427a42f1",
+   "gone": "7fdc32e8-d2b3-4db9-928c-b04a4b68e5b8",
+   "name": "ПЕРСИЛ Капсули Експерт 11/1",
+   "members": [
+    "6bd5474f-b5d2-4160-ae91-7c8ddca1b0c3"
+   ]
+  },
+  {
+   "keep": "94bdbfa4-f2f3-4ec5-967c-b43dbe194bd3",
+   "gone": "08aad760-cde6-4baa-bdac-562e3bff7e8c",
+   "name": "ПЕРСИЛ Гел Детергент Диск Експерт 22 WL",
+   "members": [
+    "738c8595-ed31-42d3-812e-e20b664e0fd3"
+   ]
+  },
+  {
+   "keep": "e7fb82ad-317e-4ce7-ac03-926290d07169",
+   "gone": "03217e5d-58aa-4887-b28a-42e61e236431",
+   "name": "ПЕРСИЛ Капсули Експерт 26 Парчиња",
+   "members": [
+    "646fedad-0b66-4612-9972-979cccb09859"
+   ]
+  },
+  {
+   "keep": "187b6da3-9b6c-4c5f-87fb-15be799d832c",
+   "gone": "3b35da19-7f27-46f0-be63-f20f813dddf8",
+   "name": "ПЕРСИЛ Диск Универзал",
+   "members": [
+    "fdfc4217-124e-4276-85b6-aa0c472cab71"
+   ]
+  },
+  {
+   "keep": "187b6da3-9b6c-4c5f-87fb-15be799d832c",
+   "gone": "bc49cfb5-a8b6-4d44-a9be-6b890b5e1bbd",
+   "name": "ПЕРСИЛ Капсули Универзални 13 Парчиња",
+   "members": [
+    "1a761d41-08d5-4f0a-92e4-6efe860cab9f"
+   ]
+  },
+  {
+   "keep": "187b6da3-9b6c-4c5f-87fb-15be799d832c",
+   "gone": "30996ae8-6027-4eb8-95ec-e4adbb3bea69",
+   "name": "ПЕРСИЛ Диск Регулар 13 Перења",
+   "members": [
+    "81e5db75-38b8-461d-b95c-414ada6d4814"
+   ]
+  },
+  {
+   "keep": "2dffbd6f-c483-42d8-b03d-d834a535d77c",
+   "gone": "763e3584-852f-4aac-8178-77f854177ea1",
+   "name": "ПЕРСИЛ Диск Колор 13 Перења 195г",
+   "members": [
+    "f3501e6a-51cb-4fa6-b680-664062b17a26"
+   ]
+  },
+  {
+   "keep": "2dffbd6f-c483-42d8-b03d-d834a535d77c",
+   "gone": "7936ddeb-b556-4c95-889c-8d706b895764",
+   "name": "ПЕРСИЛ Капсули Диск Колор 13ком",
+   "members": [
+    "5e032374-aa04-4d46-88ef-98a73c0376de"
+   ]
+  },
+  {
+   "keep": "2dffbd6f-c483-42d8-b03d-d834a535d77c",
+   "gone": "51dc7a15-fc2e-4644-9f58-cf9ae70ad02c",
+   "name": "ПЕРСИЛ Капсули Колор 13ком",
+   "members": [
+    "5981e503-e03f-4d8c-ad24-1c7ce1d2d28f"
+   ]
+  },
+  {
+   "keep": "3ee891cf-932b-491f-ac25-9845ab9b5133",
+   "gone": "3013d9bb-5aeb-4f6a-a480-d2d18517530a",
+   "name": "ПЕРСИЛ Детергент Диск Колор 26ком",
+   "members": [
+    "18214afe-1cfb-44d8-9e90-1aa70c418a5a"
+   ]
+  },
+  {
+   "keep": "924c20e4-168e-4be8-999f-e9cd53de87bc",
+   "gone": "29232bc1-9bd1-41c9-b07f-1708f0dda4ce",
+   "name": "ПЕРСИЛ Капсули Универзал 40 WL",
+   "members": [
+    "8c14c623-a021-480f-ab65-d142c09415be"
+   ]
+  },
+  {
+   "keep": "4dfaeed9-4d54-4f27-a368-c80f62348938",
+   "gone": "671248d7-b387-489c-b914-f6399ac47748",
+   "name": "ПЕРСИЛ Капсули Универзал 42 Парчиња 42ком",
+   "members": [
+    "229232c0-beda-4035-8d16-c968dfd75709"
+   ]
+  },
+  {
+   "keep": "3770dd45-dbb7-4299-8302-320a3b3f0e76",
+   "gone": "c3ce0f00-9d29-42cb-a7e5-f223bf25b507",
+   "name": "ПЕРСИЛ Капсули Колор",
+   "members": [
+    "4608a8de-bd08-439d-a00a-b9e097d51e64",
+    "1d2263fe-ba6d-44a1-887a-5cacc2af6c3b"
+   ]
+  },
+  {
+   "keep": "3770dd45-dbb7-4299-8302-320a3b3f0e76",
+   "gone": "8613977b-f0d0-4914-9767-a420736380d0",
+   "name": "ПЕРСИЛ Капсули Колор 60 WL",
+   "members": [
+    "baa247e0-f536-43d3-8c85-f043cbf32665"
+   ]
+  },
+  {
+   "keep": "3c1a5020-cd0b-41ff-a527-15e3130935b4",
+   "gone": "e3f8f635-2801-4352-8507-20819760143a",
+   "name": "ПЕРСИЛ Капсули Универзал",
+   "members": [
+    "919e4150-7bb4-4b72-87bc-d12d992e0a1c"
+   ]
+  },
+  {
+   "keep": "1743975d-f7a9-41ff-8f4f-58e50fa1db95",
+   "gone": "dc1c73c5-8b6f-4cd1-b6a5-2af8617c7c03",
+   "name": "ПЕРСИЛ Прашок FBS 5.4кг",
+   "members": [
+    "2bd1b0c2-1f2c-4fad-89c2-101721185459"
+   ]
+  },
+  {
+   "keep": "1743975d-f7a9-41ff-8f4f-58e50fa1db95",
+   "gone": "253bd772-ade3-4395-a8d6-86a3ed6fed9d",
+   "name": "ПЕРСИЛ ФБС 5.4КГР",
+   "members": [
+    "036e81df-b6a2-4ce7-9f97-84274ae01e46"
+   ]
+  },
+  {
+   "keep": "59cadc4b-df34-40de-b203-072439e3e15d",
+   "gone": "64a88a93-4e1c-4eea-93d4-d1c40285c6b7",
+   "name": "ПЕРСИЛ Детергент",
+   "members": [
+    "0560bad5-375a-413f-8c39-422fc1738ead"
+   ]
+  },
+  {
+   "keep": "162d126f-fb39-4cf7-9cb6-091fa29ce595",
+   "gone": "925d4522-66ea-46cf-bf49-fd7b3befc649",
+   "name": "ПЕРСИЛ Регулар 7.2кг",
+   "members": [
+    "204aeddb-2687-4b28-9283-b3bc9cc167e0"
+   ]
+  },
+  {
+   "keep": "f506bea6-7bd1-46ef-8b0a-50b5d8b73f0e",
+   "gone": "e385a81d-9289-4e61-8f8b-8f96359acefb",
+   "name": "ПЕРСИЛ Диск Колор 60 Капсули + Первол 1л",
+   "members": [
+    "1e4be238-1c3e-48b0-918e-35742f76a408",
+    "a21ff637-b35c-4ed5-a5ae-b9c3c929b212"
+   ]
+  },
+  {
+   "keep": "9421ddb5-a703-4858-a472-ce373cd428ac",
+   "gone": "d798e43f-63ae-4457-9591-90fdefe3cfb3",
+   "name": "ПЕРСИЛ Течен Детергент Колор",
+   "members": [
+    "ecd38b16-b44f-4558-a7f7-11473b173f49"
+   ]
+  }
+ ],
+ "images": []
+}

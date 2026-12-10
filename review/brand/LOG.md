@@ -859,3 +859,22 @@ Go Nutri -> "ВИТАЛИЈА Го Нутри", Bebivita -> "ХИП Бебиви
 "ПОДРАВКА Зик Зак", "ВЕЕТ" -> "ВИТ", missing brands added).
 
 Images: 8 of 10 imageless golds at 3+ chains.
+
+## 033 Persil (Henkel), 13 chains
+
+Page: logo and text OK. Website was persil.com/uk, which is Unilever's
+Persil (UK and Ireland only); set to Henkel's persil.de.
+
+Products: 140 → 113 (`ops/033_persil.json`). Merged by line, form and
+size/count: Regular gel 2.97 l (Spar's), 2.47 l, Sensitive powder 1.35 kg,
+gel 1.485 l, discs Expert 11/22/26, Universal 13 (Tinex "13 ВЛ", dm,
+Montenegro's "Регулар 13"), Color 13/26, Universal 40/42, Color 60, Power
+caps 60, FBS 5.4 kg / 1.35 kg, Regular 7.2 kg, the Color capsules + Perwoll
+set. dm's OCR "КОЛОР 1,981" moved to Color gel 1.98 l; Zurmarket's Color gel
++ K2r set merged into Ramstore's same set.
+Left apart: Montenegro's "Лаванда Колор 0.900" vs Vero's Lavender 900 ml
+already one product; Kipper/Zito "Розе"/"Роуз" powders by size.
+
+Images: 3 of 23 imageless (Universal discs 13/40/100, pack count readable).
+The rest skipped: one pack design across sizes and many country variants,
+so a photo can't be matched to the size.

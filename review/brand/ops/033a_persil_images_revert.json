@@ -1,0 +1,44 @@
+{
+ "brand": {
+  "id": "48e561b1-8dd2-450c-b19f-79e419c1c3b5",
+  "canonical_name": "Персил",
+  "canonical_name_en": "Persil",
+  "website_url": "https://www.persil.de/",
+  "logo_url": "https://img.smetka.mk/brands/48e561b1-8dd2-450c-b19f-79e419c1c3b5-logo-8661494f46.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/48e561b1-8dd2-450c-b19f-79e419c1c3b5-image-a83b97b3bd.webp",
+  "logo_source_url": null,
+  "description": "Persil is Henkel's German laundry detergent, on the market since 1907. It makes powders, gels and capsules.",
+  "notes": null,
+  "manufacturer_id": "bf83c5c5-fafa-482e-99cc-9f570162dff8"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Persil është detergjenti gjerman i Henkel për rroba, në treg që nga viti 1907. Prodhon pluhur, xhel dhe kapsula."
+  ],
+  [
+   "mk",
+   null,
+   "Персил е германскиот детергент за перење на Хенкел, на пазарот од 1907 година. Произведува прашоци, гелови и капсули."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "924c20e4-168e-4be8-999f-e9cd53de87bc",
+   "url": "https://i.moyo.ua/img/products/6141/31_600.jpg?1730208854"
+  },
+  {
+   "gold": "8edfc792-e95c-4ea2-91c3-efb6db9a95fa",
+   "url": "https://a.allegroimg.com/s720/119b9f/f9cb15c6413a9fe29cba96018dd4/Persil-Universal-kapsle-na-prani-100-prani"
+  },
+  {
+   "gold": "187b6da3-9b6c-4c5f-87fb-15be799d832c",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/persil-discs-regular-4in1-13kom-65f0d05343682.png"
+  }
+ ]
+}
