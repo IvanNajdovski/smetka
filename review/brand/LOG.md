@@ -1243,3 +1243,20 @@ Names: "СЕПТОНА Бејби Влажни Марамчиња …", "СЕП�
 
 Images: 8 of 12 imageless golds at 3+ chains; the 4x15 multipacks and
 3x60 aloe had no exact pack.
+
+## 051 Nutini (Čeza Komerc), 12 chains
+
+Page: Čeza Komerc's Nutini category page, logo and text OK.
+
+Products: 82 → 80 (`ops/051_nutini.json`). Chains already agreed on most
+of the range; merged Ramstore's "УРМА 600 ГР" into the dates and Tinex's
+"ОРЕВ 200ГР" into Vero's walnut kernels. Pack types stay apart: zip bag
+(130 g), cup (200 g) and the plain 50 g / 100 g bags, and Spar's
+"КАНЧЕ РЕФУС" bulk.
+Left: Spar's "NUTINO PAUЧ" baby pouch (not Nutini, per the brand note),
+Tinex's "ЧЕЗА БАДЕМ ПЕЧЕН 100ГР" under the maker brand.
+Names: nut first, then roast, then pack ("НУТИНИ Индиски Орев Печен Зип
+130г"); bulk products had "100g"/"1кг" mixed in their names, now "Рефус"/"Bulk".
+
+Images: 4 of 10 imageless golds at 3+ chains (the premium zip bags:
+Passion Mix, pistachios, cashews, cashew & cranberry); no exact cup packs.

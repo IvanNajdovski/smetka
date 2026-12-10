@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "ea1df301-15cd-46fa-9ba7-b118319d645f",
+  "canonical_name": "Нутини",
+  "canonical_name_en": "Nutini",
+  "website_url": "https://cezakomerc.com.mk/en/product-category/%D0%BD%D1%83%D1%82%D0%B8%D0%BD%D0%B8/",
+  "logo_url": "https://img.smetka.mk/brands/ea1df301-15cd-46fa-9ba7-b118319d645f-logo-92de71620d.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/ea1df301-15cd-46fa-9ba7-b118319d645f-image-32d7215b6e.webp",
+  "logo_source_url": null,
+  "description": "Nutini is Čeza Komerc's Macedonian brand of nuts, seeds, dried fruit and popcorn.",
+  "notes": "REVIEW: not Nutini, left: Spar \"NUTINO PAUЧ 100G JABOLKA SLIVA\" (baby fruit pouch).",
+  "manufacturer_id": "7faca585-bdef-462a-a08c-b02bd4f65e71"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нутини е македонски бренд на Чеза Комерц за јаткасти плодови, семки, сушено овошје и пуканки."
+  ],
+  [
+   "sq",
+   null,
+   "Nutini është markë maqedonase e Čeza Komerc për arra, fara, fruta të thata dhe kokoshka."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "38677fda-79a4-4286-9699-930013b02392",
+   "gone": "94ed2b4f-d542-4e3b-85e0-653adff3f16a",
+   "name": "НУТИНИ Урма 600г",
+   "members": [
+    "33fe6863-1ece-4515-8cbc-a35e8f587325"
+   ]
+  },
+  {
+   "keep": "ad0f3576-ab85-44e6-a9d3-9fb7153581c4",
+   "gone": "da78322b-c325-440a-b32c-9b0f39ab5cf7",
+   "name": "НУТИНИ Орев 200гр",
+   "members": [
+    "907fa40d-110f-421f-a5ad-42d60345147d"
+   ]
+  }
+ ],
+ "images": []
+}
