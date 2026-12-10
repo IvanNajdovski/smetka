@@ -38,6 +38,7 @@ import type {
   ILandingDepartmentRef,
   IProductSimilarOptions,
   TSimilarBy,
+  ILandingPriceMoves,
 } from '@smetka/shared-types';
 import type {
   TLandingProductRowsQuery,
@@ -65,6 +66,10 @@ import {
   BRAND_DIRECTORY_PRODUCTS, BRAND_ROW_SIZE, BRAND_ROWS_PARALLEL,
   BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
+  PRICE_LEVEL_DEPARTMENTS,
+  PRICE_LEVEL_MIN_COMPARED,
+  PRICE_MOVE_MIN_SHARE,
+  PRICE_MOVES_MIN_COMPARED,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
@@ -82,6 +87,8 @@ import {
   interleaveDeals,
   matchesSearch,
   pickHighlights,
+  priceLevels,
+  priceMovesByChain,
   posnoOf,
   productsKey,
   sizeLabelOf,
@@ -1056,13 +1063,13 @@ export class LandingService implements OnApplicationBootstrap {
           where s.day = ${day}`)
       : [];
     const priceDay = day ? await this.priceDay() : undefined;
-    const [products, chainBrands, brands] = await Promise.all([
+    const [products, chainBrands, brands, moves] = await Promise.all([
       priceDay ? this.departmentProducts(priceDay) : Promise.resolve(new Map<string, IDepartmentProducts>()),
       this.chainBrands(),
       this.ribbonBrands(),
+      this.priceMoves(),
     ]);
-    const highlights = pickHighlights(
-      [...stats].map(
+    const statRows = [...stats].map(
         (r): IDepartmentStatRow => ({
           chainId: r.chain_id,
           departmentId: r.department_id,
@@ -1074,10 +1081,9 @@ export class LandingService implements OnApplicationBootstrap {
           productsCompared: Number(r.products_compared),
           priceIndex: r.price_index === null ? null : Number(r.price_index),
         }),
-      ),
-      products,
-      heroIds,
-    );
+      );
+    const highlights = pickHighlights(statRows, products, heroIds);
+    const levels = priceLevels(statRows, PRICE_LEVEL_MIN_COMPARED, PRICE_LEVEL_DEPARTMENTS);
     return {
       day,
       slides: slides.map(
@@ -1085,10 +1091,69 @@ export class LandingService implements OnApplicationBootstrap {
           ...s,
           highlights: highlights.get(s.chain.id) ?? [],
           brands: chainBrands.get(s.chain.id) ?? [],
+          priceLevel: levels.get(s.chain.id),
+          priceMoves: moves.get(s.chain.id),
         }),
       ),
       brands,
     };
+  }
+
+  /** per chain, its shelf prices that moved between the oldest and the newest
+   *  of its kept gold_chain_prices days (a week): the regular price where on
+   *  promotion (promotions are the deals section's), released gold, first
+   *  class only. Each chain on its own days, so a chain that arrives late
+   *  isn't compared with a missing day. */
+  private async priceMoves(): Promise<Map<string, ILandingPriceMoves>> {
+    const rows = await this.db.execute<{
+      chain_id: string;
+      since: string;
+      day: string;
+      dept: string;
+      name: string;
+      name_en: string;
+      name_sq: string | null;
+      compared: number;
+      down: number;
+      up: number;
+    }>(sql`
+      with span as (
+        select chain_id, min(day) as d0, max(day) as d1 from gold_chain_prices group by chain_id
+      ),
+      p as (
+        select s.chain_id, s.d0, s.d1, coalesce(c.parent_id, c.id) as dept,
+               coalesce(b.regular, b.price) as new_price, coalesce(a.regular, a.price) as old_price
+        from span s
+        join chains ch on ch.id = s.chain_id and ch.enabled
+        join gold_chain_prices a on a.chain_id = s.chain_id and a.day = s.d0 and not a.second_class
+        join gold_chain_prices b on b.chain_id = s.chain_id and b.day = s.d1 and not b.second_class
+          and b.gold_product_id = a.gold_product_id
+        join gold_products g on g.id = a.gold_product_id and g.status = 'released'
+        join categories c on c.id = g.category_id
+        where s.d1 > s.d0
+      )
+      select p.chain_id, p.d0::text as since, p.d1::text as day, p.dept, d.name, d.name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
+             count(*)::int as compared,
+             (count(*) filter (where new_price < old_price * (1 - ${PRICE_MOVE_MIN_SHARE}::float8)))::int as down,
+             (count(*) filter (where new_price > old_price * (1 + ${PRICE_MOVE_MIN_SHARE}::float8)))::int as up
+      from p join categories d on d.id = p.dept
+      group by p.chain_id, p.d0, p.d1, p.dept, d.id`);
+    return priceMovesByChain(
+      rows.map((r) => ({
+        chainId: r.chain_id,
+        since: r.since,
+        day: r.day,
+        departmentId: r.dept,
+        name: r.name,
+        nameEn: r.name_en,
+        nameSq: r.name_sq ?? undefined,
+        compared: Number(r.compared),
+        down: Number(r.down),
+        up: Number(r.up),
+      })),
+      PRICE_MOVES_MIN_COMPARED,
+    );
   }
 
   /** the brands with the most released gold (with an image), with a logo and

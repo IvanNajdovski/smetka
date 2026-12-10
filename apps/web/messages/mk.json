@@ -65,7 +65,18 @@
     "viewChain": "Посети {chain}",
     "storesAndOffers": "Продавници и флаери",
     "flyers": "Актуелни флаери",
-    "fallbackLead": "Цени и акции од ценовниците на {chain}, секој ден."
+    "fallbackLead": "Цени и акции од ценовниците на {chain}, секој ден.",
+    "priceLevel": "Ниво на цени",
+    "priceBelow": "{pct}% под пазарот",
+    "priceAbove": "{pct}% над пазарот",
+    "priceEven": "На ниво на пазарот",
+    "priceCompared": "Според {count, plural, one {# производ} other {# производи}} што ги има и во други маркети",
+    "priceMoves": "Редовни цени од {since}",
+    "pricesDown": "{count} поевтини",
+    "pricesUp": "{count} поскапи",
+    "pricesMostIn": "Најмногу промени во {department}",
+    "pricesSteady": "Без промени кај {count, plural, one {# производ} other {# производи}}",
+    "flyersLink": "{count, plural, one {Флаер} other {Флаери (#)}}"
   },
   "ChainPage": {
     "unavailable": "Овој маркет моментално не е достапен.",

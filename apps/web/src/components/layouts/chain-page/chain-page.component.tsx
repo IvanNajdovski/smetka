@@ -158,7 +158,8 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
             </div>
 
             <div
-              className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
+              id="flyers"
+              className={`relative min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card border border-line bg-surface ${
                 data.flyers?.length ? 'flex' : 'hidden lg:flex'
               }`}
             >

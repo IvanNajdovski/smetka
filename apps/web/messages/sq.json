@@ -65,7 +65,18 @@
     "viewChain": "Vizito {chain}",
     "storesAndOffers": "Dyqanet dhe fletushkat",
     "flyers": "Fletushkat aktuale",
-    "fallbackLead": "Çmime dhe aksione nga listat e {chain}, çdo ditë."
+    "fallbackLead": "Çmime dhe aksione nga listat e {chain}, çdo ditë.",
+    "priceLevel": "Niveli i çmimeve",
+    "priceBelow": "{pct}% nën tregun",
+    "priceAbove": "{pct}% mbi tregun",
+    "priceEven": "Në nivelin e tregut",
+    "priceCompared": "Sipas {count, plural, one {# produkti} other {# produkteve}} që shiten edhe në zinxhirë të tjerë",
+    "priceMoves": "Çmimet e rregullta që nga {since}",
+    "pricesDown": "{count} më lirë",
+    "pricesUp": "{count} më shtrenjtë",
+    "pricesMostIn": "Më shumë ndryshime te {department}",
+    "pricesSteady": "Pa ndryshime te {count, plural, one {# produkt} other {# produkte}}",
+    "flyersLink": "{count, plural, one {Fletëpalosje} other {Fletëpalosje (#)}}"
   },
   "ChainPage": {
     "unavailable": "Ky market nuk është i disponueshëm tani.",
