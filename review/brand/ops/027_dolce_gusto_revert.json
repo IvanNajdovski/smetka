@@ -1,0 +1,286 @@
+{
+ "brand": {
+  "id": "e496d875-62d4-49ae-9d78-f6b75e3fff69",
+  "canonical_name": "Долче Густо",
+  "canonical_name_en": "Dolce Gusto",
+  "website_url": "https://www.dolce-gusto.com/",
+  "logo_url": "https://img.smetka.mk/brands/e496d875-62d4-49ae-9d78-f6b75e3fff69-logo-5b9b98b8e7.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": "https://commons.wikimedia.org/wiki/File:Nescafe%20dolcegusto%20logo.png",
+  "description": "Dolce Gusto is Nescafé's capsule coffee system, from Nestlé. Capsules include espresso, cappuccino, latte and Kit Kat hot chocolate.",
+  "notes": null,
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Dolce Gusto është sistemi i kapsulave të kafesë i Nescafé, nga Nestlé. Kapsulat përfshijnë espresso, kapuçino, latte dhe çokollatë të nxehtë Kit Kat."
+  ],
+  [
+   "mk",
+   null,
+   "Долче Густо е системот капсули за кафе на Нескафе, од Нестле. Капсулите вклучуваат еспресо, капучино, лате и топло чоколадо Кит Кет."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "2306d988-21db-40dc-a096-c9b2b4830d8d",
+   "gone": "7ea647ba-9762-4645-84b8-e00664f542e3",
+   "name": "НЕСКАФЕ Долче Густо Бариста Капсули 16x6.3гр",
+   "members": [
+    "60aafcb3-f340-4178-844e-c3db5f84f011"
+   ]
+  },
+  {
+   "keep": "2306d988-21db-40dc-a096-c9b2b4830d8d",
+   "gone": "dcd22c0b-8e0a-434a-b9ab-b915e9ff20e0",
+   "name": "ДОЛЧЕ ГУСТО Бариста 104г",
+   "members": [
+    "be9b498c-ae06-4934-ba5e-8510db1b078b",
+    "2445c666-22aa-4acb-bb97-d6947c4e51ea",
+    "4cd3e5a7-4fc8-411a-ae2a-434416cd82d7"
+   ]
+  },
+  {
+   "keep": "ff91a9be-866d-4be0-8842-0ab225bf9cd2",
+   "gone": "1e8696be-005f-4959-820d-8c58f16c27b6",
+   "name": "НЕСКАФЕ Долче Густо Еспресо Бариста 30",
+   "members": [
+    "09edf62f-bff8-4f5a-ad16-27bd3c4de687"
+   ]
+  },
+  {
+   "keep": "ff91a9be-866d-4be0-8842-0ab225bf9cd2",
+   "gone": "187b7c57-93e0-46f8-a93a-3aba646b56e2",
+   "name": "НЕСКАФЕ Кафе Долче Густо Мега Бариста 195г",
+   "members": [
+    "813c47a1-dc6c-41a8-bb73-4527f3f9a4e9"
+   ]
+  },
+  {
+   "keep": "6f3f69ef-22b5-480d-b3c6-d95fd87c4de0",
+   "gone": "0eb40872-b379-44f6-b764-ff761588032b",
+   "name": "НЕСКАФЕ Долче Густо Кортадо Капсули 16x6.3гр",
+   "members": [
+    "2a0da717-6847-4d41-b20f-63023e2c25a0"
+   ]
+  },
+  {
+   "keep": "6f3f69ef-22b5-480d-b3c6-d95fd87c4de0",
+   "gone": "dd1ef57b-d7b5-48e0-9f90-912753cd28ef",
+   "name": "ДОЛЧЕ ГУСТО Нескафе Кортадо 16х6.3г",
+   "members": [
+    "ac8c84df-f5d3-4b28-8a49-ed0670a2399c",
+    "87d28919-60b7-42d3-bcf5-2aadb4204561"
+   ]
+  },
+  {
+   "keep": "6f3f69ef-22b5-480d-b3c6-d95fd87c4de0",
+   "gone": "6b89f92c-0fc4-462e-a3d3-5ad6b4d367f3",
+   "name": "НЕСКАФЕ Кафе Долче Густо Кортадо 16 Капсули 100г",
+   "members": [
+    "92962f0e-78e7-416e-a1ea-0237aca9ac85"
+   ]
+  },
+  {
+   "keep": "6f3f69ef-22b5-480d-b3c6-d95fd87c4de0",
+   "gone": "ee11eef4-4697-43ee-938a-6de41685405d",
+   "name": "ДОЛЧЕ ГУСТО Кортадо 100.8гр",
+   "members": [
+    "328478a8-081e-4a17-97bb-bf5dfc6e2b3e"
+   ]
+  },
+  {
+   "keep": "6f3f69ef-22b5-480d-b3c6-d95fd87c4de0",
+   "gone": "4f6bc779-8ec6-49b7-ba57-5ebb91cf8b9b",
+   "name": "ДОЛЧЕ ГУСТО Кафе Кортадо 100г",
+   "members": [
+    "d4c72a76-c547-441f-90cf-bd246aadc9cc"
+   ]
+  },
+  {
+   "keep": "0adeed9c-dfd8-4bd8-931d-e5b0c051e49c",
+   "gone": "365d4365-0bf1-4b8e-ac7d-662a39c648d9",
+   "name": "НЕСКАФЕ Кафе Долче Густо Кортакдо Еспресо 30",
+   "members": [
+    "33eca22d-cd19-4e23-bef9-1ff895e10c90"
+   ]
+  },
+  {
+   "keep": "0adeed9c-dfd8-4bd8-931d-e5b0c051e49c",
+   "gone": "1454860a-dd54-4210-a564-45cf23f19203",
+   "name": "НЕСКАФЕ Кафе Долче Густо Мега Кортадо 189г",
+   "members": [
+    "24f5b521-cc94-4e58-a0a7-d1199b18c68b"
+   ]
+  },
+  {
+   "keep": "3f0288b2-94fd-4899-b1b7-4af40c442d64",
+   "gone": "7f0829d6-dcc8-4bec-a538-d15625f9e311",
+   "name": "НЕСКАФЕ Долче Густо Еспресо Интенсо 16x7гр",
+   "members": [
+    "81956668-b143-4e6e-8192-49d028af3e49"
+   ]
+  },
+  {
+   "keep": "3f0288b2-94fd-4899-b1b7-4af40c442d64",
+   "gone": "d6ab9632-9b95-4113-b36d-2b5d5bc12d84",
+   "name": "НЕСКАФЕ Долче Густо Еспресо Интенсо 112г",
+   "members": [
+    "e67daf2b-4263-475d-8937-d7ac1be1eebe",
+    "0815ff91-6b72-4b89-a373-0c7d72ffeafd"
+   ]
+  },
+  {
+   "keep": "8d37b698-fe1b-42b3-9f26-92a384e7a002",
+   "gone": "5a93fdd3-c00c-44b1-bd6e-7483af2a0529",
+   "name": "НЕСКАФЕ Долче Густо Еспресо Интенсо 30 Капсули",
+   "members": [
+    "5cdb743f-1c1f-4534-8596-06d2993cc6f2"
+   ]
+  },
+  {
+   "keep": "8d37b698-fe1b-42b3-9f26-92a384e7a002",
+   "gone": "4fde6451-c0db-4268-9b67-0c22e8ed6d53",
+   "name": "НЕСКАФЕ Кафе Долче Густо Мега Еспресо Интенсо 210г",
+   "members": [
+    "4bb71543-49d3-457f-a54f-5a868ad9bb6a"
+   ]
+  },
+  {
+   "keep": "241fd000-4985-43b2-a106-70f0f1b6395b",
+   "gone": "68499141-7561-47f1-a984-3bdcdf41c3e7",
+   "name": "НЕСКАФЕ Кафе Долче Густо Арденца 16 Капсули 112г",
+   "members": [
+    "1bbad46f-7832-4cac-b21f-5ec6e29e1d32"
+   ]
+  },
+  {
+   "keep": "47efc5ef-e402-4dfe-ab79-d4130dc6a677",
+   "gone": "3da1e8d8-6f65-4883-82d9-8e7b699cbec5",
+   "name": "НЕСКАФЕ Долче Густо Лунго Капсули 16x7гр",
+   "members": [
+    "ac8033f0-9790-4be4-80eb-86a9afa36dff"
+   ]
+  },
+  {
+   "keep": "0b672b37-ee1c-47f0-9330-36009faf44fc",
+   "gone": "bd4e1d32-f897-4f53-93a4-2418441b8a9e",
+   "name": "НЕСКАФЕ Долче Густо Наполи 16x7гр",
+   "members": [
+    "f237f046-c0f6-49e0-a2dd-eb5e8f3437db"
+   ]
+  },
+  {
+   "keep": "0b672b37-ee1c-47f0-9330-36009faf44fc",
+   "gone": "463f393c-70a2-4330-959f-d378a2af9cfa",
+   "name": "ДОЛЧЕ ГУСТО Еспресо Наполи 128гр",
+   "members": [
+    "0170cda7-a7fa-46f1-bad3-09b613ba31e0",
+    "47d54e74-1331-4515-af6a-4f0aea6447a2",
+    "5ff13716-fa97-4ee9-8945-97ef4f76dc3a"
+   ]
+  },
+  {
+   "keep": "7b0fcbe3-f993-43b2-a981-6b1d669720d1",
+   "gone": "ece04146-2afe-43a0-93b1-e90439cc5229",
+   "name": "НЕСКАФЕ Долче Густо Ау Лат 16x10гр",
+   "members": [
+    "4762116d-067a-40ff-a3a0-710225d50d23"
+   ]
+  },
+  {
+   "keep": "c18df043-1068-4da0-b319-5dcbb9f438c5",
+   "gone": "ffc63a53-3032-412b-b231-529f5985a813",
+   "name": "НЕСКАФЕ Долче Густо Макијато Капсули 16x7гр",
+   "members": [
+    "158852ed-f325-406a-9e3a-54a58e1abdbf"
+   ]
+  },
+  {
+   "keep": "160e26f8-5b77-48e7-b17d-c0b34f63c931",
+   "gone": "a0bc42b4-0e71-41c8-ac7c-b30054978e67",
+   "name": "ДОЛЧЕ ГУСТО Капучино 16ком",
+   "members": [
+    "f43cdc94-26ce-4a33-b283-bcdb95510091"
+   ]
+  },
+  {
+   "keep": "160e26f8-5b77-48e7-b17d-c0b34f63c931",
+   "gone": "7b1a08f5-a41f-40f5-a9f7-c44e45a39d00",
+   "name": "ДОЛЧЕ ГУСТО Нескафе Капучино 16x11.65г",
+   "members": [
+    "4bac9411-8d0a-459b-94d7-52ce139ca66e"
+   ]
+  },
+  {
+   "keep": "29048b9a-ba59-4465-9a27-3bfef9e5c70d",
+   "gone": "51bc160b-3406-4d1a-b76d-5d1110ed53a3",
+   "name": "ДОЛЧЕ ГУСТО Флет Вајт 16x16г",
+   "members": [
+    "5a39fec5-2d47-4494-8457-dc1063812dc3"
+   ]
+  },
+  {
+   "keep": "29048b9a-ba59-4465-9a27-3bfef9e5c70d",
+   "gone": "54f4265f-a741-48ca-a891-ff0c04e723c6",
+   "name": "ДОЛЧЕ ГУСТО Флет Вајт 187.2г",
+   "members": [
+    "87c17943-aefc-4106-a8a4-ff97dada7da3"
+   ]
+  },
+  {
+   "keep": "29048b9a-ba59-4465-9a27-3bfef9e5c70d",
+   "gone": "1d56bcf5-83ae-47bd-b845-77a8fa64f3cb",
+   "name": "НЕСКАФЕ Долче Густо Флет Вајт 187г",
+   "members": [
+    "77eb2491-6193-4cdd-9412-d98712465276"
+   ]
+  },
+  {
+   "keep": "d7204c77-6b3e-4a47-aac7-94f936a1b95a",
+   "gone": "049f42ad-ea80-4d09-ab63-049de40f3437",
+   "name": "НЕСКАФЕ Долче Густо Кит Кат Чоколадо",
+   "members": [
+    "f69a611a-140b-4423-b42d-c71e09ee6ae7"
+   ]
+  },
+  {
+   "keep": "d7204c77-6b3e-4a47-aac7-94f936a1b95a",
+   "gone": "abb02374-42e5-4b94-b4fe-56ed3c0cb46a",
+   "name": "ДОЛЧЕ ГУСТО Кит Кат Топло Чоколадо 16х16г",
+   "members": [
+    "dc979549-d851-4592-a989-42f8aacc7f0d"
+   ]
+  },
+  {
+   "keep": "d7204c77-6b3e-4a47-aac7-94f936a1b95a",
+   "gone": "fb482fc2-6cfb-4b84-b21c-747ce6cb53e1",
+   "name": "ДОЛЧЕ ГУСТО Нескафе Кит Кат Чоколадо Вкус 16 Капсули",
+   "members": [
+    "385560f9-4530-408d-89f2-4054918af44c"
+   ]
+  },
+  {
+   "keep": "d7204c77-6b3e-4a47-aac7-94f936a1b95a",
+   "gone": "bd1603f9-d281-4ca7-8261-9296ca2443d4",
+   "name": "НЕСКАФЕ Кафе Долче Густо Кит Кат Чоколадо 256г",
+   "members": [
+    "a45337a2-2c3b-4317-94b2-6d75af4c3fab"
+   ]
+  },
+  {
+   "keep": "1d9ebd67-c224-42bd-a105-8bea16819fc0",
+   "gone": "90db3809-99a1-4aa0-9f97-f736dc745e05",
+   "name": "ДОЛЧЕ ГУСТО Кафе Ладно Фрапе 16ком",
+   "members": [
+    "891d9240-9d81-4535-b2a5-6cb962ea5998"
+   ]
+  }
+ ],
+ "images": []
+}

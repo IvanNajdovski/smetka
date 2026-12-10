@@ -1,0 +1,304 @@
+{
+ "brand": {
+  "id": "3465ccde-6fc7-47c8-a2de-3cc79b0f0d47",
+  "canonical_name": "Нескафе",
+  "canonical_name_en": "Nescafé",
+  "website_url": "https://www.nescafe.com",
+  "logo_url": "https://img.smetka.mk/brands/3465ccde-6fc7-47c8-a2de-3cc79b0f0d47-logo-ea1817e75f.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/3465ccde-6fc7-47c8-a2de-3cc79b0f0d47-image-4e10a8c1e1.webp",
+  "logo_source_url": null,
+  "description": "Nescafé is Nestlé's Swiss coffee brand, launched in 1938 and the best-known instant coffee in the world. It covers instant coffee such as Gold, 3-in-1 sachets and Dolce Gusto capsules.",
+  "notes": "REVIEW: not Nescafé products, left in place: Spar \"MIKSER ZA NESKAFE RM-02 1409\", Ramstore \"СТАКЛЕНА ЧАША ЗА НЕСКАФЕ A-5325\".",
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нескафе е швајцарскиот бренд за кафе на Нестле, лансиран во 1938 година и најпознатото инстант кафе во светот. Опфаќа инстант кафе како Gold, кесички 3 во 1 и капсули Dolce Gusto."
+  ],
+  [
+   "sq",
+   null,
+   "Nescafé është marka zvicerane e kafesë e Nestlé, e lansuar në vitin 1938 dhe kafeja e menjëhershme më e njohur në botë. Përfshin kafe të menjëhershme si Gold, qese 3 në 1 dhe kapsula Dolce Gusto."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "e171af12-99eb-4f60-a363-50124261ba83",
+   "canonical_name": "НЕСКАФЕ Голд 190гр",
+   "canonical_name_en": "NESCAFÉ Gold 190g"
+  },
+  {
+   "id": "2a414066-dad1-40d2-ad7f-caa2818c3c7e",
+   "canonical_name": "НЕСКАФЕ Голд 190г",
+   "canonical_name_en": "NESCAFÉ Gold 190g"
+  },
+  {
+   "id": "5a30ecbb-5f4b-4228-bb03-93db38484f3b",
+   "canonical_name": "НЕСКАФЕ Голд Инстант Кафе 2г",
+   "canonical_name_en": "NESCAFÉ Gold Instant Coffee 2g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "e278874b-eec0-4fde-b266-8aafbd76bb65",
+   "from": "2a414066-dad1-40d2-ad7f-caa2818c3c7e",
+   "to": "e171af12-99eb-4f60-a363-50124261ba83"
+  },
+  {
+   "silver": "369c34ac-d782-45c3-890d-0737bda29f46",
+   "from": "e171af12-99eb-4f60-a363-50124261ba83",
+   "to": "2a414066-dad1-40d2-ad7f-caa2818c3c7e"
+  },
+  {
+   "silver": "aaba81a7-3b77-45dd-956b-d281bed6ecc7",
+   "from": "e171af12-99eb-4f60-a363-50124261ba83",
+   "to": "2a414066-dad1-40d2-ad7f-caa2818c3c7e"
+  },
+  {
+   "silver": "9c65939d-6194-4400-bb34-a86b9b452a41",
+   "from": "0543da7c-8d73-4993-b5fb-adab929513de",
+   "to": "4924ee19-f1be-435c-af6f-dcd2393e77d1"
+  },
+  {
+   "from": "5a30ecbb-5f4b-4228-bb03-93db38484f3b",
+   "new": "34766f52-b450-4dd3-983e-46a279855127",
+   "silver": [
+    "774797da-756c-4ce2-910c-5a1864e78c63"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "e171af12-99eb-4f60-a363-50124261ba83",
+   "gone": "d616e6cf-d8d2-4e25-8134-5a5c91e3e60c",
+   "name": "НЕСКАФЕ Кафе Голд Крема 190г",
+   "members": [
+    "7c70a6a2-f914-4a38-940b-8f7b39af748b",
+    "8fe0b470-93b2-4f56-bc5c-665f5259f957"
+   ]
+  },
+  {
+   "keep": "e171af12-99eb-4f60-a363-50124261ba83",
+   "gone": "e3434e0d-f1ee-45a9-a017-848717dea214",
+   "name": "НЕСКАФЕ Кафе Голд Крема 190г",
+   "members": [
+    "1321295c-76ed-40e8-852a-f3eb073e7eb4"
+   ]
+  },
+  {
+   "keep": "5a30ecbb-5f4b-4228-bb03-93db38484f3b",
+   "gone": "305760ca-d3f5-4a50-a80c-859585adb273",
+   "name": "НЕСКАФЕ Голд 2г",
+   "members": [
+    "4ae0abcb-95cd-43a1-ba54-a2ac165efcda",
+    "b914c5cd-a733-40d3-90a5-dce7e1107805",
+    "4fda1723-075f-44b5-b834-48c7a96a4fc0",
+    "7fe62e78-fc05-41db-b457-26acd6da8931"
+   ]
+  },
+  {
+   "keep": "0543da7c-8d73-4993-b5fb-adab929513de",
+   "gone": "c2203723-750a-4058-a508-4421e0b68b04",
+   "name": "НЕСКАФЕ Крем Сензација 95гр",
+   "members": [
+    "f54ca614-90bf-4c5a-8a32-e06292eb4e87"
+   ]
+  },
+  {
+   "keep": "71c7cb9b-141b-47c9-b196-7f0aff4a600c",
+   "gone": "86cf1b9b-5d59-437d-8902-3da4e49812d4",
+   "name": "НЕСКАФЕ 2ВО1 8г",
+   "members": [
+    "1152f209-a6c5-41de-8d96-16be1a98ad43"
+   ]
+  },
+  {
+   "keep": "2661f801-9e0a-4706-83c5-8201969bbcbc",
+   "gone": "cf475cfe-4029-4ea2-a488-d3d610b30a68",
+   "name": "НЕСКАФЕ Инстант Кафе 2 Во 1 Ќеса 80гр",
+   "members": [
+    "27d0ca7a-a0a1-4d2a-99b9-0b198e719598"
+   ]
+  },
+  {
+   "keep": "090e812b-749d-466d-886d-71e95180340c",
+   "gone": "3f6dd123-297e-4a15-8a3e-1a7c4fb98c55",
+   "name": "НЕСКАФЕ 3во1 Класик Кеса 12ком",
+   "members": [
+    "6f44ae52-b9ef-4292-9a81-479858770a0c"
+   ]
+  },
+  {
+   "keep": "090e812b-749d-466d-886d-71e95180340c",
+   "gone": "c660cc44-c14c-476c-81db-b291b4f20d82",
+   "name": "НЕСКАФЕ Кафе 3/1 Инстант 10+2",
+   "members": [
+    "4c6a5f19-6666-49d4-b989-cb0d5948ced5"
+   ]
+  },
+  {
+   "keep": "6adde301-692e-4e2a-9435-68953cf3bc99",
+   "gone": "1ca212cc-3d32-4abb-a378-3ea7975836af",
+   "name": "НЕСКАФЕ Кафе 3 Во 1 Класик Кеса 155гр",
+   "members": [
+    "306f08c2-3c5d-4718-b591-17afa746bbdc"
+   ]
+  },
+  {
+   "keep": "8d2d35da-10b0-4ddc-b901-fafba8fb9e8a",
+   "gone": "20606a28-2508-4eff-8a39-2eb59037f795",
+   "name": "НЕСКАФЕ Класик Дисплеј 23+5",
+   "members": [
+    "f4119963-3eb0-4031-b8c9-0ae88fcd32c7"
+   ]
+  },
+  {
+   "keep": "501019bd-b7d6-487f-924a-f62342080419",
+   "gone": "ac973566-2e85-41d1-9f37-15d74e73b9f2",
+   "name": "НЕСКАФЕ 3во1 Стронг Кеса 10ком",
+   "members": [
+    "cf242911-8aa0-401a-9560-8b6a0c56917d"
+   ]
+  },
+  {
+   "keep": "cdea9e26-ffb8-4ede-b973-2be95d948d2b",
+   "gone": "c3428ad5-db67-478e-b554-2b21fbb49c3d",
+   "name": "НЕСКАФЕ 3во1 Фрапе Кеса 8/1 120г",
+   "members": [
+    "4ea80919-957a-4c84-a5a8-302417915e6e"
+   ]
+  },
+  {
+   "keep": "cdea9e26-ffb8-4ede-b973-2be95d948d2b",
+   "gone": "0ff47201-b70f-4dac-b80a-a96a93aeffd6",
+   "name": "НЕСКАФЕ Инстант Кафе 3 Во 1 Фрапе 8ком",
+   "members": [
+    "93d838c3-aab0-4ad9-b657-8a02730ef02b"
+   ]
+  },
+  {
+   "keep": "139efe56-a3ad-4df6-b6f6-8697394b520a",
+   "gone": "3faedf0c-679f-4c9c-9785-9fe1cfeff5bb",
+   "name": "НЕСКАФЕ Крем Лате 3во1 Кеса 10ком",
+   "members": [
+    "167e5bd8-80d6-4916-8bd1-f1ef86880b6e"
+   ]
+  },
+  {
+   "keep": "9f3476a4-1377-4073-a245-f2c694d73d54",
+   "gone": "f30b7bfa-c7d4-4925-abef-e4df414327d8",
+   "name": "НЕСКАФЕ Класик 200гр + Подарок Чаша",
+   "members": [
+    "e554cc62-7096-484f-8c01-d91d17fa3ad1"
+   ]
+  },
+  {
+   "keep": "55390129-6d52-4ffb-8951-b26b8247d4ca",
+   "gone": "d5280b3e-9f43-44bf-9234-2fd24cbd53f9",
+   "name": "НЕСКАФЕ Klasik + Crvena Шоља 200г",
+   "members": [
+    "093dd802-3ba4-4a6b-8c4b-9282760e8745"
+   ]
+  },
+  {
+   "keep": "c2b9212f-3b90-4e4b-87f2-7cc23629087f",
+   "gone": "da4ed3f6-d182-4a7e-99fb-e54a00c9daf4",
+   "name": "НЕСКАФЕ 3во1 Класик 17.5г",
+   "members": [
+    "8a73e161-5b68-4117-80e3-65f492d833d0"
+   ]
+  },
+  {
+   "keep": "3d2e8e66-8618-4aad-ba5f-b037296ec246",
+   "gone": "4abc8386-7a31-4fec-b2e2-c8e3457e3ea1",
+   "name": "НЕСКАФЕ ROK 3 Vo 1 Strong 17.5г",
+   "members": [
+    "c9ad204a-256e-4898-baf9-07165a2d4fa6"
+   ]
+  },
+  {
+   "keep": "464b9538-9549-47b1-97b0-f6790f2ca096",
+   "gone": "6fa2ae82-a848-4458-a790-9d7123141379",
+   "name": "НЕСКАФЕ ROK 2 Vo 1 Cofee+Creamer",
+   "members": [
+    "ab2906f8-3b16-420f-9e3a-96db749742ca"
+   ]
+  },
+  {
+   "keep": "bb63cbe8-46cf-46aa-82c8-213d95898d9b",
+   "gone": "062ff1b5-d91e-4a50-b5cd-e17e243207d4",
+   "name": "НЕСКАФЕ ROK 3 Vo 1 Classic Bag",
+   "members": [
+    "8ca7d66b-27ed-4dc7-b303-e6697d515b6d"
+   ]
+  },
+  {
+   "keep": "e45f1096-b1b9-4132-ad8c-6097c981a8bf",
+   "gone": "261418e2-0ba4-4d94-a59f-42f6bcbd28f7",
+   "name": "НЕСКАФЕ 3 Во 1 Стронг Кесичка",
+   "members": [
+    "e479b6a5-4204-4636-9b7f-9ddec8171bcd"
+   ]
+  },
+  {
+   "keep": "bd101488-c1fe-45eb-b557-03e00028ee35",
+   "gone": "3823f957-273e-4324-8841-4ebac9928292",
+   "name": "НЕСКАФЕ Latte Mac 250мл",
+   "members": [
+    "c681cad9-ad11-41ac-9f5c-12d98b3d0030"
+   ]
+  },
+  {
+   "keep": "9ef4f9bb-ff93-43ef-a8c5-7e0697dd0156",
+   "gone": "ac06dd9e-90ca-48aa-b6ba-a99b0a8236d7",
+   "name": "НЕСКАФЕ White Cappucicino",
+   "members": [
+    "17353611-08fa-4fe5-b485-0b31278bb65e"
+   ]
+  },
+  {
+   "keep": "c3ba977c-eea1-481f-831e-d015a864d577",
+   "gone": "6de3acd5-8270-44b2-9bf2-9698f5ad164b",
+   "name": "НЕСКАФЕ 3 Во 1 Фрапе 16гр",
+   "members": [
+    "a12feaa9-a075-4453-afe4-9e5fa5662e57"
+   ]
+  },
+  {
+   "keep": "43de847f-195e-4e39-beba-b84ba544318c",
+   "gone": "d6aff40d-aa18-4a14-86c6-05fcbb751cdf",
+   "name": "НЕСКАФЕ Капучино Тирамису 8x14гр",
+   "members": [
+    "7faa7925-eff8-4c40-ae63-665de0abe046"
+   ]
+  },
+  {
+   "keep": "0fc58691-ea81-4e55-8ba9-3e960feec062",
+   "gone": "d078415a-69e0-473f-927d-8cb9ab70b5bd",
+   "name": "НЕСКАФЕ Експрес Бариста Американо 250мл",
+   "members": [
+    "3e1ebfb8-3489-4b05-ab25-66b98e50dc1a"
+   ]
+  },
+  {
+   "keep": "2c10fc13-654a-4ee3-987f-083baf2b0278",
+   "gone": "f66bb3b1-612d-418f-a743-5154df5b999a",
+   "name": "НЕСКАФЕ Експрес Бариста Капучино 250мл",
+   "members": [
+    "295c3f30-0cfa-4daa-92cb-a2bb3dfdcabb"
+   ]
+  },
+  {
+   "keep": "bf2990c6-1e45-4194-8b28-50d6f5e2b33d",
+   "gone": "045bdc42-a15c-4418-9d5f-1ffe402ef5d8",
+   "name": "НЕСКАФЕ Експрес Бариста Лате 250мл",
+   "members": [
+    "e2f98c1b-2484-435b-a4b0-fd13f97f3a2e"
+   ]
+  }
+ ],
+ "images": []
+}

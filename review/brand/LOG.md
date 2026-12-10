@@ -707,3 +707,30 @@ vs Vitalizing Fresh, refills without a count, Zegin's GRATIS refills
 
 Images (`ops/026b_oral_b_images.json`): 6 of 14 imageless golds at 3+
 chains (refills, bamboo brush, 3D White Arctic Fresh 125 ml).
+
+## 027 Nescafé, Dolce Gusto (Nestlé)
+
+Page: nescafe.com and dolce-gusto.com, logos, text OK.
+
+Line split (`fix/027_nescafe_dolce_gusto.json`, rule in `brand_rules.py`):
+70 Nescafé rows that are Dolce Gusto capsules ("ДОЛЧЕ ГУСТО", "Д.ГУСТО",
+"ДГ", "КАПСУЛИ", "16 КАП", Cortado) moved to the Dolce Gusto brand, which
+already held the same boxes. Names re-prefixed by SQL.
+
+Products: Nescafé 200 → 130, Dolce Gusto 26 + 47 moved → 42
+(`ops/027*`). Capsule boxes merged by variant and count: a 16-capsule box
+listed by count, "16x6.3г" or its weight (Cortado 100.8 g, Kit Kat 256 g,
+Flat White 187 g) is one product; 30-capsule boxes are Vero's "Мега" and
+Spar's "30". Nescafé: Gold 190 g vs Gold Crema 190 g untangled (Tinex and
+Zur rows swapped between them, Ramstore/Vero Crema merged), Spar's "GOLD
+KREM 95" to Gold Crema 95, Sensazione 95 duplicates, Gold 2 g sticks (Spar's
+plain "NESKAFE 2GR" split off, may be Classic), 2-in-1 and 3-in-1 bags and
+boxes by count, Zegin's ROK (short-dated) twins, Barista cans = Ramstore's
+"Експрес Бариста".
+
+Left alone: Barista 112/120 g and Lungo Forte 112 g boxes (weights don't say
+the count), latte macchiato 183.2 vs 194.4 g, sachet weights 15/15.5/16/16.5/
+17/17.5 g (Nestlé changed the recipe; chains list old and new), classic
+tin vs jar 200 g, gift sets, Vero's "СЕТ ОЛЕ 3Х160ГР".
+
+Images: 17 of 26 imageless golds at 3+ chains (6 Dolce Gusto, 11 Nescafé).

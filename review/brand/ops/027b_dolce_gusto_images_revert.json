@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "e496d875-62d4-49ae-9d78-f6b75e3fff69",
+  "canonical_name": "Долче Густо",
+  "canonical_name_en": "Dolce Gusto",
+  "website_url": "https://www.dolce-gusto.com/",
+  "logo_url": "https://img.smetka.mk/brands/e496d875-62d4-49ae-9d78-f6b75e3fff69-logo-5b9b98b8e7.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": "https://commons.wikimedia.org/wiki/File:Nescafe%20dolcegusto%20logo.png",
+  "description": "Dolce Gusto is Nescafé's capsule coffee system, from Nestlé. Capsules include espresso, cappuccino, latte and Kit Kat hot chocolate.",
+  "notes": null,
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Dolce Gusto është sistemi i kapsulave të kafesë i Nescafé, nga Nestlé. Kapsulat përfshijnë espresso, kapuçino, latte dhe çokollatë të nxehtë Kit Kat."
+  ],
+  [
+   "mk",
+   null,
+   "Долче Густо е системот капсули за кафе на Нескафе, од Нестле. Капсулите вклучуваат еспресо, капучино, лате и топло чоколадо Кит Кет."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "ff91a9be-866d-4be0-8842-0ab225bf9cd2",
+   "url": "https://cdn.auchan.fr/media/S01000000041XNRPRIMARY_0x0/B2CD/?width=2048&height=2048&fit=pad&format=rw&quality=75"
+  },
+  {
+   "gold": "3867e85f-3029-4fc8-ad4e-0db7fe20245e",
+   "url": "https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_175792456/fee_786_587_png"
+  },
+  {
+   "gold": "0adeed9c-dfd8-4bd8-931d-e5b0c051e49c",
+   "url": "https://kaffekapslen.media/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/d/o/dolcegusto-nescafe-30-cortado-1202.webp"
+  },
+  {
+   "gold": "8d37b698-fe1b-42b3-9f26-92a384e7a002",
+   "url": "https://bf1af2.akinoncloudcdn.com/products/2025/01/10/122558/fc4d2f00-789f-42b0-873a-2f824f7d348d.jpg"
+  },
+  {
+   "gold": "d7204c77-6b3e-4a47-aac7-94f936a1b95a",
+   "url": "https://www.continente.pt/on/demandware.static/-/Sites-col-master-catalog/default/dw88991def/images/col/809/8091409-frente.jpg"
+  },
+  {
+   "gold": "0b672b37-ee1c-47f0-9330-36009faf44fc",
+   "url": "https://bf1af2.akinoncloudcdn.com/products/2025/01/10/94751/730bd180-3438-4f9b-a289-05e65586e62b.jpg"
+  }
+ ]
+}

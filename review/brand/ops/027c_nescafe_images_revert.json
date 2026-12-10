@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "3465ccde-6fc7-47c8-a2de-3cc79b0f0d47",
+  "canonical_name": "Нескафе",
+  "canonical_name_en": "Nescafé",
+  "website_url": "https://www.nescafe.com",
+  "logo_url": "https://img.smetka.mk/brands/3465ccde-6fc7-47c8-a2de-3cc79b0f0d47-logo-ea1817e75f.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/3465ccde-6fc7-47c8-a2de-3cc79b0f0d47-image-4e10a8c1e1.webp",
+  "logo_source_url": null,
+  "description": "Nescafé is Nestlé's Swiss coffee brand, launched in 1938 and the best-known instant coffee in the world. It covers instant coffee such as Gold, 3-in-1 sachets and Dolce Gusto capsules.",
+  "notes": "REVIEW: not Nescafé products, left in place: Spar \"MIKSER ZA NESKAFE RM-02 1409\", Ramstore \"СТАКЛЕНА ЧАША ЗА НЕСКАФЕ A-5325\".",
+  "manufacturer_id": "cd45761c-5e67-4d89-a130-3e65a902fcef"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нескафе е швајцарскиот бренд за кафе на Нестле, лансиран во 1938 година и најпознатото инстант кафе во светот. Опфаќа инстант кафе како Gold, кесички 3 во 1 и капсули Dolce Gusto."
+  ],
+  [
+   "sq",
+   null,
+   "Nescafé është marka zvicerane e kafesë e Nestlé, e lansuar në vitin 1938 dhe kafeja e menjëhershme më e njohur në botë. Përfshin kafe të menjëhershme si Gold, qese 3 në 1 dhe kapsula Dolce Gusto."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "23becfbc-a236-4bb4-9447-548996a3ac1b",
+   "url": "https://eurofoodmart.com/cdn/shop/files/NESCAFE3IN1BLACKROASTSTICK.png?v=1721692779"
+  },
+  {
+   "gold": "8e7bc6f0-6971-4804-8d35-8cbb49ec6a46",
+   "url": "https://yumland.pl/wp-content/uploads/2025/02/ee914fcc118db3a915150ab4469de0ee.jpg"
+  },
+  {
+   "gold": "5b96506a-aa7c-441a-b28e-f21e2cf1df30",
+   "url": "https://image.maudau.com.ua/webp/size/xl/products/1d/78/6f/1d786f70ed4b4d4558ae177863c829f4.jpg"
+  },
+  {
+   "gold": "7a225027-3553-4e3a-8f02-1e75f1c9c5e3",
+   "url": "https://cdn.ozone.bg/media/catalog/product/cache/1/image/a4e40ebdc3e371adff845072e1c73f37/r/a/cf30186462c6c4a46bdd825b06126614/raztvorim-kafe-spetsialitet-nescafe----vanilla-cappuccino--8-h-14-g-32.jpg"
+  },
+  {
+   "gold": "990695e4-fa62-401a-9f56-e4c48a371ce0",
+   "url": "https://shopnet.rs/wp-content/uploads/2020/11/NESCAFE-Instant-kafa-classic-250-g.png"
+  },
+  {
+   "gold": "3ddbe570-c1f0-477a-9cfa-1734b9a32776",
+   "url": "https://www.emaja24.pl/environment/cache/images/productGfx_22069_500_500/nescafe-3in1-classic-kawa-rozpuszczalna-10x16%2C5g-7613036842365.webp"
+  },
+  {
+   "gold": "b572f7be-f60e-4624-8f98-ec3728839816",
+   "url": "https://www.nescafe.com/rs/sites/default/files/2024-09/3in1_Frappe_Stick_FOP_960x960px.png"
+  },
+  {
+   "gold": "6c7e2ed2-ee42-43ab-9b36-368397985a1e",
+   "url": "https://www.nescafe.com/rs/sites/default/files/2024-09/nescafe_frappe_caramel_sachet_960x960px.png"
+  },
+  {
+   "gold": "5a30ecbb-5f4b-4228-bb03-93db38484f3b",
+   "url": "https://www.nestleprofessional.com.my/sites/default/files/styles/np_product_detail/public/2022-10/nescafe_gold_sticks_2g_removebg.png?itok=_aJGjV3O"
+  },
+  {
+   "gold": "2adf04c9-421b-4657-9fc6-57266b05406f",
+   "url": "https://cdn.mall.adeptmind.ai/https://cdn-tp2.mozu.com/28945-m4/cms/files/L9542408.jpg_large.webp"
+  },
+  {
+   "gold": "4ebaadd0-75a9-47a4-8258-2267202ef07b",
+   "url": "https://i.bnfcl.io/tmi-g/62317_rxwx9YPLw.jpg"
+  }
+ ]
+}
