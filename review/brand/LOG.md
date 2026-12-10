@@ -1337,3 +1337,31 @@ Names: "СОКО ШТАРК Бананица …", "СОКО ШТАРК Смок
 Images: 4 of 6 imageless golds at 3+ chains (Lenja Pita sour cherry,
 Bananica choco raspberry, Choco Keksići orange, Bananica wafers); none
 exact for Nela 132 g or Lenja Pita apple.
+
+## 055 Palette (Henkel / Schwarzkopf), 11 chains
+
+palette-hair.com. Products: 303 → 107 (`ops/055_palette.json`). Chains
+list one shade two or three ways ("Н1 1-0 ФАРБА ИЦЦ 50МЛ", "Н1 ФАРБА
+ИЦЦ", dm's "ИЦЦ 1-0 (Н1)", Spar's "ICC N1."), so every listing was keyed
+by (line, shade) and each key became one gold. Lines kept apart:
+Intensive Color Creme (ИЦЦ, letter code + number code, e.g. N1 = 1-0,
+C1 = 1-1, RFE3 = 4-89, RI5 = 6-88, C9 = 9.5-1, A10 = 10-2, E20 = 0-00),
+Permanent Natural Colors (ПНЦ/Натурал, 3-digit code; 400 = 7-0,
+765 = 4-65), Deluxe (3-digit or X-YY; U71 kept apart from 11-11),
+Creme Supreme and the root retoucher powder.
+7 listings moved out of golds that mixed shades: Tinex C1 out of N1,
+Spar R4 out of N4, Spar RFE3 out of RF3, Spar/Ramstore Deluxe 11-11 out
+of U71, Spar VV5 and the W5 (nougat) rows out of V5 (intensive violet),
+Vero C10 out of A10. 188 single-key golds merged.
+Moved to Garnier (`fix/055_palette_garnier.json`): Ramstore's "КОЛОР
+НАТУРАЛ БОЈА ЗА КОСА 6 / 7.1 / 111" (Garnier Color Naturals shade
+numbers). Ramstore's egg-dye stickers gold lost the Palette brand (its
+listing names no brand).
+Left: Tinex's bare "ФАРБА 1-0 ЦРНА" and "ФАРБА 5-1" (line unknown),
+"ФАРБА 12 НУДЕ", Zegin's "ICC 8 GRANAT", dm's "ДЕ ЛУКСУЛТ", Ramstore's
+Creme Supreme lightener, Spar's root powder (shade unknown).
+Names: "ПАЛЕТ <line> <code> (<number code>) <shade>" / "PALETTE
+Intensive Color Creme N1 (1-0) Black".
+
+Images: 27 of 30 imageless golds at 3+ chains; none exact for Natural
+909, ICC 5-1 or Deluxe 900.

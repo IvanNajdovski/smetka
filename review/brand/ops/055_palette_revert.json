@@ -1,0 +1,1630 @@
+{
+ "brand": {
+  "id": "5bfd23fb-d515-4484-ad0c-37c643c01066",
+  "canonical_name": "Палет",
+  "canonical_name_en": "Palette",
+  "website_url": "https://www.palette-hair.com/",
+  "logo_url": "https://img.smetka.mk/brands/5bfd23fb-d515-4484-ad0c-37c643c01066-logo-bde7f9005f.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/5bfd23fb-d515-4484-ad0c-37c643c01066-image-ae4d352c67.webp",
+  "logo_source_url": null,
+  "description": "Palette is Schwarzkopf's permanent hair colour from Henkel in Germany. Its colour creams come in many shades, from ash blonde to deep black.",
+  "notes": "REVIEW: split: 18 \"ПАЛЕТА БОЈА ЗА ЈАЈЦА\"/\"ПАЛЕТА ЧЕТИРИ БОИ\" egg-dye rows moved to e06334b9-e125-4f6f-a096-79de3b534b6a. Left: 3 \"КОЛОР НАТУРАЛ БОЈА ЗА КОСА\" rows (may be Garnier Color Naturals).",
+  "manufacturer_id": "bf83c5c5-fafa-482e-99cc-9f570162dff8"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Палет е трајната боја за коса на Шварцкопф од Хенкел во Германија. Кремите за боење доаѓаат во многу нијанси, од пепелно руса до длабоко црна."
+  ],
+  [
+   "sq",
+   null,
+   "Palette është ngjyra e përhershme e flokëve e Schwarzkopf nga Henkel në Gjermani. Kremrat e ngjyrosjes vijnë në shumë nuanca, nga biondja e hirtë te e zeza e thellë."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "c454cbab-ed68-4ee1-a195-2abe6b763bf7",
+   "from": "439b494a-7b43-4985-bef2-c33711727878",
+   "to": "72ca2449-e282-4c5c-847f-ebc342c89898"
+  },
+  {
+   "silver": "b3de77bc-33a7-47d9-ba19-2ebe786518ec",
+   "from": "7ff113a3-a2d0-4cb5-aa18-8ff4a9a92257",
+   "to": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e"
+  },
+  {
+   "silver": "20f6a8d2-5a7a-4614-b237-90b514232bdd",
+   "from": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "to": "cf8e93e8-3677-4156-8499-f92f7c9125a3"
+  },
+  {
+   "silver": "15cd7ab7-c174-4cd9-87ce-ed4212a803a5",
+   "from": "9c27c67c-6272-4407-8ac7-20131f27ce18",
+   "to": "00326d3d-1200-4dcc-a647-56fac50f02cb"
+  },
+  {
+   "silver": "b15d6152-a2ef-4460-9389-36538f065611",
+   "from": "9c27c67c-6272-4407-8ac7-20131f27ce18",
+   "to": "00326d3d-1200-4dcc-a647-56fac50f02cb"
+  },
+  {
+   "silver": "fdc72e27-2432-41ff-9eba-49a3ad99b4f3",
+   "from": "a4646a9d-71f1-4f2c-b168-57eeea84db3c",
+   "to": "588d7a89-4e45-4715-a0cb-ea3d00f37db2"
+  },
+  {
+   "silver": "0f3e5a07-fd75-457f-a8a7-872346134df8",
+   "from": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "to": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "2f7513e1-8eb2-473c-b592-1a3a248b8f6e",
+   "gone": "1b54d6ff-797e-4c4d-aff7-48777e5df619",
+   "name": "ПАЛЕТ Делукс 240",
+   "members": [
+    "1d03b2a0-8ba4-4e3c-bfc1-d77c791be846"
+   ]
+  },
+  {
+   "keep": "2f7513e1-8eb2-473c-b592-1a3a248b8f6e",
+   "gone": "e5f6804a-3bb0-4442-8d3f-67039afd7207",
+   "name": "ПАЛЕТ Делукс Боја За Коса 240 Плава",
+   "members": [
+    "d340e9ad-964b-42dc-8404-55a2678cbca2"
+   ]
+  },
+  {
+   "keep": "f384fd7c-99c2-4b0d-820f-cd5590b6e764",
+   "gone": "27cc4edc-1831-4cda-9f7e-02c9669ec945",
+   "name": "ПАЛЕТ Де Лукс 400",
+   "members": [
+    "9782b566-1514-483f-bd9e-3a046feee484",
+    "46af84fb-1d4a-44fc-8579-d80745058613"
+   ]
+  },
+  {
+   "keep": "f8d0b8ad-6b71-4fed-96b6-5d44313dfa79",
+   "gone": "b64c124c-4996-4753-be9c-9e3ea97c4d40",
+   "name": "ПАЛЕТ Де Лукс 575",
+   "members": [
+    "9af96604-373b-4478-83f0-6846b5224eb2"
+   ]
+  },
+  {
+   "keep": "6d2d671b-7b67-4146-b2e6-1de8d0f9c783",
+   "gone": "15efc3b1-ebab-48b4-a20c-7c92aa744213",
+   "name": "ПАЛЕТ Де Лукс 750",
+   "members": [
+    "aaaaabe0-0518-40f0-9617-d39b1d0e4055"
+   ]
+  },
+  {
+   "keep": "6d2d671b-7b67-4146-b2e6-1de8d0f9c783",
+   "gone": "a9758563-d589-4021-a70a-030ff33bc5ab",
+   "name": "ПАЛЕТ Делукс Боја За Коса Чоколадно Кафена 750",
+   "members": [
+    "54e79947-4653-4e59-b100-dbe32a5a2de5"
+   ]
+  },
+  {
+   "keep": "f5cacf05-e7e5-4982-ac99-8b0d6b4de70f",
+   "gone": "498d0a1b-7d45-4055-9ffc-1b820c90ad45",
+   "name": "ПАЛЕТ Де Лукс Фарба За Коса 8-11",
+   "members": [
+    "66d2d6f4-61cc-4a08-b021-a5c2da359813"
+   ]
+  },
+  {
+   "keep": "f5cacf05-e7e5-4982-ac99-8b0d6b4de70f",
+   "gone": "a0a0f0f1-9bed-4495-87f3-183d56d9f0c1",
+   "name": "ПАЛЕТ Де Лукс 8-11 Ладна Руса",
+   "members": [
+    "13665253-c95e-42f4-8532-f785472ae8fa"
+   ]
+  },
+  {
+   "keep": "c0188278-d8d3-451e-a633-e8c91aa73b14",
+   "gone": "f0a4c5ed-3e76-45ea-b6b6-2d056021d80e",
+   "name": "ПАЛЕТ Де Лукс 800",
+   "members": [
+    "dbccf855-1113-428e-af5a-e9bc25899376"
+   ]
+  },
+  {
+   "keep": "35836133-dc6b-4ff0-9710-6f73f794439d",
+   "gone": "0ce9e365-346b-48cd-84cb-95c44c29498e",
+   "name": "ПАЛЕТ Боја За Коса Делукс 880 Модар Патлиџан",
+   "members": [
+    "f2a4d10e-1bdf-4bc6-8e25-feaad15cbccf"
+   ]
+  },
+  {
+   "keep": "d0a52d59-b885-4f24-92ed-455b22d20ded",
+   "gone": "5aad24ff-8e8a-49c1-bfc8-eb91e9687e89",
+   "name": "ПАЛЕТ Делукс 9-11 Светло Сиво Розе",
+   "members": [
+    "b1593e9c-edfc-4a42-81bd-abfdb4c31dbd"
+   ]
+  },
+  {
+   "keep": "d0a52d59-b885-4f24-92ed-455b22d20ded",
+   "gone": "ee956879-f9f8-4ae1-9f31-56a33ea4c59a",
+   "name": "ПАЛЕТ Фарба За Коса Де Лукс 9-11",
+   "members": [
+    "31139300-d5c3-44f9-8f45-6a3f0c568d97"
+   ]
+  },
+  {
+   "keep": "d3ce77f9-3058-4d35-a39e-d3bbe66769b4",
+   "gone": "23767463-da60-4c55-9b38-445d205e6cc4",
+   "name": "ПАЛЕТ Делукс Боја За Коса 900 Интензивна Црна",
+   "members": [
+    "c8f911cc-2908-4b08-b303-5cdbc2b39bfb"
+   ]
+  },
+  {
+   "keep": "d3ce77f9-3058-4d35-a39e-d3bbe66769b4",
+   "gone": "7b5bd773-7c13-4021-a3a2-f2e08657cb79",
+   "name": "ПАЛЕТ Боја За Коса Де Лукс 900 Интензивна Црна",
+   "members": [
+    "71238b56-61b5-4fcd-87b0-92413e1828a4"
+   ]
+  },
+  {
+   "keep": "7a4b3185-92b0-436f-89f3-687dd0241219",
+   "gone": "2503b289-0c82-41b3-9a08-0c0fd751cb11",
+   "name": "ПАЛЕТ Де Лукс 909",
+   "members": [
+    "96e92cb2-fc4b-43a8-bf6d-5153de579eb7"
+   ]
+  },
+  {
+   "keep": "7a4b3185-92b0-436f-89f3-687dd0241219",
+   "gone": "f42ee400-dcff-461f-a1a1-22bcee414603",
+   "name": "ПАЛЕТ Делукс Боја За Коса Сино-Црна 909",
+   "members": [
+    "27a7a207-425b-402c-a568-b1d70bd31a3f"
+   ]
+  },
+  {
+   "keep": "9c27c67c-6272-4407-8ac7-20131f27ce18",
+   "gone": "8570a678-785f-488e-bbce-570abb27d26e",
+   "name": "ПАЛЕТ Делукс У71 Ледено Сребрена",
+   "members": [
+    "d1dfa718-b275-4bf0-a9d2-80ce0ed38988"
+   ]
+  },
+  {
+   "keep": "9c27c67c-6272-4407-8ac7-20131f27ce18",
+   "gone": "bbeead13-ec82-4a03-9f6e-eb71ba17abb7",
+   "name": "ПАЛЕТ Фарба За Коса Де Лукс У71",
+   "members": [
+    "46247d9e-6878-469d-bf67-baa42a45237e"
+   ]
+  },
+  {
+   "keep": "c98a21c6-e8af-450b-9283-5d48bd7d1eb6",
+   "gone": "2d0e7ece-9fe8-40d5-b359-5abc7b472a9c",
+   "name": "ПАЛЕТ Боја За Коса Ицц 10-19 50мл",
+   "members": [
+    "127c2af6-f933-446a-adaf-48d4651b7142"
+   ]
+  },
+  {
+   "keep": "c98a21c6-e8af-450b-9283-5d48bd7d1eb6",
+   "gone": "31b47868-f263-4e39-8ed8-4dc4a87fb1ae",
+   "name": "ПАЛЕТ Ицц Фарба За Коса 10-19 Ладна Сребрено Руса",
+   "members": [
+    "cb3ef19e-e0ca-4b7a-922a-871408dad73d"
+   ]
+  },
+  {
+   "keep": "c98a21c6-e8af-450b-9283-5d48bd7d1eb6",
+   "gone": "ec9cf6b2-e36a-4955-8f41-1971eeb84c20",
+   "name": "ПАЛЕТ Pal.icc 10-19 Ладна Сребрено-Руса",
+   "members": [
+    "1f9a0b66-cfa1-415b-a9fa-4167d6f881e5"
+   ]
+  },
+  {
+   "keep": "c98a21c6-e8af-450b-9283-5d48bd7d1eb6",
+   "gone": "f516432d-6eab-49c0-a7c3-a06c0d88356b",
+   "name": "ПАЛЕТ Интензивна Боја 10-19 Ладна Сребрена",
+   "members": [
+    "87cf2f24-2138-481e-b1e1-b98138c55b8a"
+   ]
+  },
+  {
+   "keep": "9f2b5f75-35d0-42d9-a5a6-fad409140c60",
+   "gone": "2ce9362e-8668-4749-9aed-89301c487389",
+   "name": "ПАЛЕТ Боја За Коса Ицц 12-21 50мл",
+   "members": [
+    "877fe391-08ba-40f8-b60e-f1420bdf1d1b"
+   ]
+  },
+  {
+   "keep": "9f2b5f75-35d0-42d9-a5a6-fad409140c60",
+   "gone": "c3821697-81d0-41a1-a07e-912a62a8192e",
+   "name": "ПАЛЕТ Ицц Фарба 12-21 Сребрена Пепел-Руса",
+   "members": [
+    "9a8ab40e-8801-4e44-898a-f735b7203990",
+    "26830fce-bb8a-474a-9ba2-a24eee4275a9"
+   ]
+  },
+  {
+   "keep": "9f2b5f75-35d0-42d9-a5a6-fad409140c60",
+   "gone": "eb4b3719-c12b-4a4d-9104-064d46c024dd",
+   "name": "ПАЛЕТ Интензивна Боја 12-21 Пепеласто Плава",
+   "members": [
+    "9b5a93fd-8c1d-4f86-9abe-30cfbf3d87cf"
+   ]
+  },
+  {
+   "keep": "d81d6284-6140-4127-a84c-51dd6d6838e3",
+   "gone": "1f91b0f4-7cf9-4790-b70f-1490eea40f52",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC 4-60",
+   "members": [
+    "521f5d40-6bc1-42f6-8a3b-207d6d85c24d"
+   ]
+  },
+  {
+   "keep": "d81d6284-6140-4127-a84c-51dd6d6838e3",
+   "gone": "70e9dd0e-3e2c-4d49-bc72-e13d5d19d203",
+   "name": "ПАЛЕТ Ицц 4-60 Средно Кафена",
+   "members": [
+    "8b3c0cae-6550-435d-a0b6-41ae8dc447c3"
+   ]
+  },
+  {
+   "keep": "b7c12e83-8f50-425a-8cff-a311b9d62e00",
+   "gone": "978979ec-a1e3-4e34-9dda-4d2c62a20c94",
+   "name": "ПАЛЕТ Исс 5-1 Светло Кафеава",
+   "members": [
+    "f98b4f2e-601a-42fd-a0c3-6f9b8f8d6ddd"
+   ]
+  },
+  {
+   "keep": "b7c12e83-8f50-425a-8cff-a311b9d62e00",
+   "gone": "a5f96956-b76a-4bd7-b1a5-11ba85f7244b",
+   "name": "ПАЛЕТ Schwarzkopf ICC 5-1",
+   "members": [
+    "769d9728-9398-485c-9c4d-d3991a0e3949"
+   ]
+  },
+  {
+   "keep": "f97ab5e3-826f-4f94-a8de-f780bd5d9ab7",
+   "gone": "2a7fc291-ab8a-4048-af4b-c31bc7d80516",
+   "name": "ПАЛЕТ Ицц 7-1",
+   "members": [
+    "a08fe1fb-a0e8-4789-94d1-972811b800b3"
+   ]
+  },
+  {
+   "keep": "f97ab5e3-826f-4f94-a8de-f780bd5d9ab7",
+   "gone": "8e7663e1-7575-4bd1-bd22-bb0cd9d79e72",
+   "name": "ПАЛЕТ Фарба Schwarzkopf Icc 7-1",
+   "members": [
+    "835c02e4-a844-4d3f-973a-fe74b8e7f723"
+   ]
+  },
+  {
+   "keep": "f97ab5e3-826f-4f94-a8de-f780bd5d9ab7",
+   "gone": "b6253662-6f4d-4313-b614-66608a9f4c1b",
+   "name": "ПАЛЕТ 7-1 Ледено Руса Боја За Коса 50мл",
+   "members": [
+    "20083af6-8364-4b35-ae63-1505c5bbd04e"
+   ]
+  },
+  {
+   "keep": "f97ab5e3-826f-4f94-a8de-f780bd5d9ab7",
+   "gone": "d4285ada-b713-4dfa-99a4-61add52c0e39",
+   "name": "ПАЛЕТ Фарба За Коса 7-1 Ледено Руса",
+   "members": [
+    "2dcc6b52-aa2a-4cca-ac0f-ae59ef87c0df"
+   ]
+  },
+  {
+   "keep": "87d0932a-e357-498b-885b-620ecf31d29a",
+   "gone": "476a7bb0-9922-4999-b221-c5690461ee87",
+   "name": "ПАЛЕТ Farba Schwarzkopf ICC 7-77",
+   "members": [
+    "284f85fa-56f9-4033-a134-5f0aa000583d"
+   ]
+  },
+  {
+   "keep": "89d55df9-4b02-4dda-822c-4251d2d46ac6",
+   "gone": "085df276-b6f3-4d20-ab0c-5c74c55e4f10",
+   "name": "ПАЛЕТ Фарба За Коса 8-21 Пепелаво Руса",
+   "members": [
+    "723d2b7f-3eec-4dac-b416-ef4033a1c3ed"
+   ]
+  },
+  {
+   "keep": "89d55df9-4b02-4dda-822c-4251d2d46ac6",
+   "gone": "77222d58-63b7-4aef-93d3-8fca82849671",
+   "name": "ПАЛЕТ Ицц 8-21 Пепелаво Светло Руса",
+   "members": [
+    "b59dc8f4-e1d3-4ada-a88c-dee242480902",
+    "d001cb5c-cd72-47cd-a249-f5ab54345447"
+   ]
+  },
+  {
+   "keep": "89d55df9-4b02-4dda-822c-4251d2d46ac6",
+   "gone": "e0e8ab1f-2575-4320-b4fb-bd32d898fb28",
+   "name": "ПАЛЕТ ICC Фарба 8-21",
+   "members": [
+    "d4a3f46d-bb27-45e5-929a-4712d563383b"
+   ]
+  },
+  {
+   "keep": "cf2ab681-e7d0-4025-b2a4-46f77e1f0e83",
+   "gone": "17fe3fb7-6cf0-4f22-8ef5-ee95e81decee",
+   "name": "ПАЛЕТ ICC 8-50 Zlatno Rusa",
+   "members": [
+    "ce27bbf4-6fab-462b-a4f4-f77eae46979a",
+    "b3b14267-3443-4db2-94bf-e1489c4e87db"
+   ]
+  },
+  {
+   "keep": "8b71cbda-b2e8-4de9-8b53-107a1277130a",
+   "gone": "5960ac31-cedf-4bf3-9fed-7da3a24cac33",
+   "name": "ПАЛЕТ Ицц 9-1",
+   "members": [
+    "9a02f67b-f05f-44be-8e3c-42efb72c4531"
+   ]
+  },
+  {
+   "keep": "8b71cbda-b2e8-4de9-8b53-107a1277130a",
+   "gone": "73afeb54-666b-412c-85b1-ad9c63a22ce6",
+   "name": "ПАЛЕТ Боја За Коса ICC Светло Руса 9-1",
+   "members": [
+    "938ff386-004d-4efd-8e0c-64ae556dbab4"
+   ]
+  },
+  {
+   "keep": "8b71cbda-b2e8-4de9-8b53-107a1277130a",
+   "gone": "b565abf9-4d80-48ed-9c50-91c92f9194fd",
+   "name": "ПАЛЕТ Фарба За Коса 9-1 Многу Светла Руса",
+   "members": [
+    "6efd2183-819a-4fe6-b948-8713e0f887cc"
+   ]
+  },
+  {
+   "keep": "406c7edb-5d47-4831-8a33-c8ca4bc4a15f",
+   "gone": "77f5b077-88ad-4ecb-85d2-20c76d7d89c5",
+   "name": "ПАЛЕТ Фарба За Коса 9.5-21 Блеск.руса",
+   "members": [
+    "cfe0dbc0-a22b-46cd-b63e-0c06326f177b"
+   ]
+  },
+  {
+   "keep": "406c7edb-5d47-4831-8a33-c8ca4bc4a15f",
+   "gone": "9e8cd3fa-d5d8-4b84-9a48-cdd534902f98",
+   "name": "ПАЛЕТ Ицц 9.5-21 Блескаво Сребрена Руса",
+   "members": [
+    "040e044c-cdf5-4b62-a8c7-f61f705d159c"
+   ]
+  },
+  {
+   "keep": "406c7edb-5d47-4831-8a33-c8ca4bc4a15f",
+   "gone": "dceac11d-c95e-4d5d-8455-cf8a2f3eaab4",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 9.5-21",
+   "members": [
+    "6e1f6000-0c0a-4e34-9433-354da01bf664"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "4a922247-c7ca-45b4-b766-d079ebd352ad",
+   "name": "ПАЛЕТ А10 Ицц Фарба 50мл",
+   "members": [
+    "05a3c34d-e974-49f1-a5d5-e8d941894c2e"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "5c539c2d-5410-4b72-a641-b7724479e9b5",
+   "name": "ПАЛЕТ ICC A10 Ултра Пепелаво Руса",
+   "members": [
+    "3efb6ef4-e705-425b-890a-b60b082c3f15",
+    "e58b61ce-4b72-4bde-831b-472454bf24fd"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "768fc3f5-d746-4fe3-babc-e09c3ff25a56",
+   "name": "ПАЛЕТ Ицц Боја За Коса А10 Пепеласто Руса 50мл",
+   "members": [
+    "4c6204f9-4937-4aaa-8302-3b547ff45a4c",
+    "553124ce-c443-4cb9-868c-247b63fedb10"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "b7f7c047-77f9-4614-8a16-f50a2a928b6c",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC A10",
+   "members": [
+    "9682eba2-7448-42b7-9118-4a7039de33a2"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "ba533a69-bfb1-4e59-9cf8-f029393c7167",
+   "name": "ПАЛЕТ Боја За Коса А10 - Ултра Пепелава Руса",
+   "members": [
+    "d1061760-ebdd-4f97-8cb4-50189309935e"
+   ]
+  },
+  {
+   "keep": "f7e3e043-406e-4d1e-a49f-0533a0cc96c7",
+   "gone": "ed5952d0-efef-4909-95ba-a625bf7a0b39",
+   "name": "ПАЛЕТ А10 10-2 Боја За Коса 50мл",
+   "members": [
+    "8aaa8b52-3796-48e3-9dea-bb637febb684",
+    "90ee7125-d01e-48ff-b2de-814830f200d8"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "20c57ca5-f23d-423b-b3d4-7b3962979d08",
+   "name": "ПАЛЕТ Schwarzkopf ICC C1",
+   "members": [
+    "ad803651-2b09-406e-a21f-08b658d80c16"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "2a9e6bbc-65ea-498c-8f2e-fcfb99beae7f",
+   "name": "ПАЛЕТ Ицц Ц1 Боја За Коса",
+   "members": [
+    "3e1122af-573c-4455-b6c4-d39e893400de"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "350d5ef0-374d-4d83-a651-d05299341c6b",
+   "name": "ПАЛЕТ Ц1 Црна",
+   "members": [
+    "816ef635-4c6f-4fd1-ba89-2f36fb22bd10"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "408adf52-f4cc-4f2c-96f9-c1ca73736176",
+   "name": "ПАЛЕТ Ц1",
+   "members": [
+    "e844d1df-427d-40a1-a3a4-f5ef392230f9"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "50d143a2-6d57-485e-a12b-021be983e14a",
+   "name": "ПАЛЕТ Боја За Коса Сино Црна Ц1",
+   "members": [
+    "97705e65-4929-4522-be59-0abf8bec6ed5",
+    "b19d06de-0952-4f00-a851-d20c489a38ad"
+   ]
+  },
+  {
+   "keep": "bb8e5e56-5762-4fed-b6e6-0a69ec780c8e",
+   "gone": "852b54a2-674b-4eab-ad40-73eb86d1d464",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 1-1",
+   "members": [
+    "8eefe4a9-eb2b-4161-8083-3049590f9f5c"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "03db4aa7-3bbb-4b2c-bdec-d36b3e25b58c",
+   "name": "ПАЛЕТ Ц10 10-1 Боја За Коса 50мл",
+   "members": [
+    "ff7f39cf-c313-4ec0-a301-00f653268b62"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "2083297c-80c4-4ec3-b56e-f99e234496bf",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC C10",
+   "members": [
+    "42f2048d-74c1-4c8d-b94e-e150f0954377"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "a315ef78-efdc-41f4-9cfe-35f92aad8dec",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 10-1",
+   "members": [
+    "40040197-7a42-412d-8483-77e68d7eb4e8"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "ab784329-a74c-4aca-86cc-7a2830cc61ac",
+   "name": "ПАЛЕТ Ицц Боја За Коса Ц10 Арктик Сребрено Руса",
+   "members": [
+    "74fa241b-5ba6-4970-a77a-331caac4b45d"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "f01f52b0-0d29-4c17-8691-aa5cde114726",
+   "name": "ПАЛЕТ Боја За Коса Сребрено Руса Ц10 50мл",
+   "members": [
+    "aa448dca-edc3-42bf-a93c-dd7f16ea9924"
+   ]
+  },
+  {
+   "keep": "9ccf2ed2-8eb0-4f5e-bf56-a3777d9c9311",
+   "gone": "fd4cf217-0f77-4515-b4cd-b966accbcb70",
+   "name": "ПАЛЕТ Ц10",
+   "members": [
+    "d4c713de-7c9e-4b8a-bc23-19eb917e5c7c"
+   ]
+  },
+  {
+   "keep": "5e29c9e0-2077-4520-898e-acc0ff68664a",
+   "gone": "38547bdc-cb75-449d-90d6-a5d22fed7695",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 9.5-1 Ц9",
+   "members": [
+    "5c35032e-5397-4752-a24e-c42c97630277"
+   ]
+  },
+  {
+   "keep": "5e29c9e0-2077-4520-898e-acc0ff68664a",
+   "gone": "5cbfed55-db32-4ead-8cab-da0b275b53e2",
+   "name": "ПАЛЕТ С9",
+   "members": [
+    "f114cdc2-d4f3-4f69-8b54-b3d6e2748238"
+   ]
+  },
+  {
+   "keep": "5e29c9e0-2077-4520-898e-acc0ff68664a",
+   "gone": "64ab1df1-4578-4f6c-bd54-a8f0d73201ff",
+   "name": "ПАЛЕТ Silver Blond Боја Ц9 50мл",
+   "members": [
+    "0a7914e6-4ce5-4d63-9eaa-8da750375fb7",
+    "62397ffe-c026-4b66-8d11-1bee5291c4cf"
+   ]
+  },
+  {
+   "keep": "5e29c9e0-2077-4520-898e-acc0ff68664a",
+   "gone": "8007568f-24ae-4280-9382-77dbb47af3bb",
+   "name": "ПАЛЕТ Интензив Цолор Црем Фарба За Коса Ц9",
+   "members": [
+    "bee25d56-19d4-4dd5-8959-b18bf7a4eac9"
+   ]
+  },
+  {
+   "keep": "5e29c9e0-2077-4520-898e-acc0ff68664a",
+   "gone": "a64418e9-f7da-4eda-984f-cd3bc13a18a8",
+   "name": "ПАЛЕТ Schwarzkopf ICC C9",
+   "members": [
+    "1e5d06d8-8752-489a-af2a-e7b35316458f"
+   ]
+  },
+  {
+   "keep": "dbbd04ce-942d-4f0d-8176-9f0f10899f08",
+   "gone": "06ceba0c-6c99-43ec-938b-e5b04d3eb5d5",
+   "name": "ПАЛЕТ ICC E20 Супер Руса",
+   "members": [
+    "118682d9-dcff-4477-bb56-dc3c28e39872"
+   ]
+  },
+  {
+   "keep": "dbbd04ce-942d-4f0d-8176-9f0f10899f08",
+   "gone": "1a06cb98-8880-4519-addf-52f259e7bcea",
+   "name": "ПАЛЕТ Боја За Коса Супер Руса Е20",
+   "members": [
+    "15d8322b-acf6-4a66-bf9e-da061f118554"
+   ]
+  },
+  {
+   "keep": "dbbd04ce-942d-4f0d-8176-9f0f10899f08",
+   "gone": "bb47d3da-9a74-47c1-a8a5-d01b5a468700",
+   "name": "ПАЛЕТ Интензив Цолор Црем Фарба За Коса Е20",
+   "members": [
+    "cf8e65af-8791-4a31-ba40-8b77e8f1a903"
+   ]
+  },
+  {
+   "keep": "487e3ab4-34ca-4e51-a780-6dc2a63e6fb1",
+   "gone": "b7657da8-3448-49b0-acb1-69967a4ee416",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC G3 4-5",
+   "members": [
+    "07832ab6-e094-42f1-8e99-f74fa2b068c7"
+   ]
+  },
+  {
+   "keep": "e61aa408-8c95-4c43-8456-6978fb34b4ad",
+   "gone": "755d7fc9-abc8-4454-98c3-5d885b2eb148",
+   "name": "ПАЛЕТ Боја За Коса Ицц ЛГ5 Свет Ноугат 50+50мл",
+   "members": [
+    "53eb9016-fa9f-412e-90c3-1eac1d6dc695"
+   ]
+  },
+  {
+   "keep": "e61aa408-8c95-4c43-8456-6978fb34b4ad",
+   "gone": "a2555003-4148-4635-8dc4-5a9a390b9967",
+   "name": "ПАЛЕТ Ицц Светло Лешник ЛГ5",
+   "members": [
+    "cba13fe9-0663-4c6d-bccc-af892194667b"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "0c6cb190-ef88-4fee-8617-bbbf165d43fc",
+   "name": "ПАЛЕТ Н1 1-0 Боја За Коса 50мл",
+   "members": [
+    "e2cfef8d-48aa-4838-a8aa-9d691063b814",
+    "477a83d2-eadf-4020-a0e6-f524f0a79a4a"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "7ff113a3-a2d0-4cb5-aa18-8ff4a9a92257",
+   "name": "ПАЛЕТ ICC Боја За Коса Н1 Црна 50мл",
+   "members": [
+    "ca7eb976-39a0-4185-9535-63a07f98244e"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "ac416609-7bfe-4a25-a1ec-e91c4694be03",
+   "name": "ПАЛЕТ Боја За Коса H1 Црна",
+   "members": [
+    "8b8d9bf8-346c-4b21-8d3e-60d8d3bf78f7"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "bed55d98-3e4d-42c0-8d77-1b1b868ce58c",
+   "name": "ПАЛЕТ Ицц Н1 Боја За Коса",
+   "members": [
+    "f3b1ab36-576c-4709-b2d6-84138fec3f49"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "c950cd5f-a8ac-42f4-b11f-fe743b2e8f18",
+   "name": "ПАЛЕТ Н1 Фарба Ицц 50мл",
+   "members": [
+    "ab9c39a8-b54e-48ad-a72c-a0aeef9b4617"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "eb42694f-3f54-43fd-b610-9fb3923f7f58",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC N1",
+   "members": [
+    "942aa524-5cef-4736-8ef0-f9bb4bfed438"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "f2101b4b-cb75-4be1-a7c2-8f7c0a4141bf",
+   "name": "ПАЛЕТ Црна Боја За Коса Н1 50мл",
+   "members": [
+    "c46d0c40-e7ff-433a-8332-10de9758ab12"
+   ]
+  },
+  {
+   "keep": "9643a3ec-2788-4b9f-9b7d-c95062c804de",
+   "gone": "fd3c96e6-e1cd-4e09-bed2-663a05083d3e",
+   "name": "ПАЛЕТ Ицц Фарба За Коса N1 Црна",
+   "members": [
+    "51adff98-acb2-4c4b-9031-b7972dc65812"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "37600f4d-8cca-4c1b-bf19-4b5305d78023",
+   "name": "ПАЛЕТ Н2",
+   "members": [
+    "41d94ec5-8e2d-459e-b7ee-8508b5892ea3"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "8f1565d2-7a78-460a-910c-02a9ee49b3c3",
+   "name": "ПАЛЕТ Н2 3-0 Боја За Коса 50мл",
+   "members": [
+    "3e61bbc0-8e79-47d0-9092-13a7dc1ee5f6",
+    "2c72fb68-d91a-4567-b2ac-e7d7d51fe6d9"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "90f5ba8c-168d-4f87-b29f-adf3fadf6eb2",
+   "name": "ПАЛЕТ Ицц Боја За Коса Н2 Темно Кафена 50мл",
+   "members": [
+    "2db1ea15-a7fc-4e41-90c3-fab15d5254fc"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "d4bf86ef-b1a5-4c38-ad84-7e6209516e74",
+   "name": "ПАЛЕТ Ицц Н2 Боја За Коса",
+   "members": [
+    "a40e7262-1b58-4f58-95ae-558b3808b185"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "e12646f8-3295-4b9f-a02e-96a1ad407b45",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC N2",
+   "members": [
+    "26a0ac06-c063-447c-8111-70cdf20132f2"
+   ]
+  },
+  {
+   "keep": "aba85fd8-a1aa-41f8-b8fd-315bfe1c0e9b",
+   "gone": "f484bba5-e2ac-48b6-bece-68e62da325ad",
+   "name": "ПАЛЕТ Боја За Коса H2 Темно Кафена",
+   "members": [
+    "b569f873-605f-42d5-b4ab-671fb15a2d68",
+    "000b2a55-a9dc-442a-8c37-fc0734980855"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "0e9903cb-262b-4e37-b5ed-3f89b8389bb1",
+   "name": "ПАЛЕТ Ицц 4-0",
+   "members": [
+    "2542757f-e0b2-453b-90e4-282f0b6c549a"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "2c6abe8f-ed62-4160-be38-21b2a845dc2d",
+   "name": "ПАЛЕТ Ицц Н3 Боја За Коса",
+   "members": [
+    "73e098ac-4d92-44c5-b584-6202ae69b63c"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "39e09594-d6ee-4d02-a277-c4abf7030651",
+   "name": "ПАЛЕТ Ицц Боја За Коса Н3 Средно Кафена 50мл",
+   "members": [
+    "bb02e95d-be2e-477a-b3ec-0acf382edc93"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "400206e4-0319-4ad1-9ea1-f8702b0ab7f3",
+   "name": "ПАЛЕТ ICC N3 Sredno Kafena",
+   "members": [
+    "f4fff7fd-ba9f-479b-9427-81c87bf9f771"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "597f2b50-cfa0-475f-a8d4-e10ac5425765",
+   "name": "ПАЛЕТ Боја За Коса Кафена Н3 50мл",
+   "members": [
+    "ed917bf0-51ce-474d-9129-605cdff52741"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "741002cb-3c18-4cfd-98bf-acc00ee99ea0",
+   "name": "ПАЛЕТ Боја За Коса H3 Средно Кафена",
+   "members": [
+    "44dd62df-f657-4722-a345-dabea86c33d2",
+    "be8aec41-bb8b-473c-a074-481ac96ad7ec"
+   ]
+  },
+  {
+   "keep": "f3bc2ec5-6cb7-43e8-bf55-57c81332fc72",
+   "gone": "94949a77-370a-4a56-82a7-c577f4644191",
+   "name": "ПАЛЕТ Н3",
+   "members": [
+    "21e8de60-999c-4e75-a458-d765c5c13f46",
+    "6ba6297e-899f-440f-abcf-0cb53588cd6c"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "019e053e-988a-4e86-a5bd-d457ab9e39d6",
+   "name": "ПАЛЕТ Н4",
+   "members": [
+    "30b28374-00e2-477c-ad23-a3c755d8257c"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "13c021e5-61bb-4519-b94d-f72cfd739ad1",
+   "name": "ПАЛЕТ Боја За Коса Светло Кафена Н4 50мл",
+   "members": [
+    "be43dca4-929b-452d-abd7-e4ad1802f209"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "277847e0-a721-4235-98ba-a75aee496683",
+   "name": "ПАЛЕТ ICC N4",
+   "members": [
+    "c9dde15f-7975-43d6-b140-ee056997205a"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "439b494a-7b43-4985-bef2-c33711727878",
+   "name": "ПАЛЕТ Боја За Коса H4 Светло Кафена",
+   "members": [
+    "ab5474bd-b6da-4712-873e-62a5c0af10cf",
+    "4ec5b3e0-e9ae-4696-bccf-c7ae2bc4c78e"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "5668fccb-249e-4334-ab59-37754722aae9",
+   "name": "ПАЛЕТ Фарба Schwarzkopf ICC N4",
+   "members": [
+    "c8b0a961-d48f-441c-aa7f-6d051c3657a4"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "8344b0a4-5bca-4c1b-9ab4-5e766e514691",
+   "name": "ПАЛЕТ Ицц Фарба За Коса 5-0",
+   "members": [
+    "c16d1f78-82fd-4746-ae4d-7d36c3a69278"
+   ]
+  },
+  {
+   "keep": "73f4b626-297e-4eba-9dff-a846ca55d42d",
+   "gone": "bd32cbdc-fe1f-4034-a578-221a2cc70bc2",
+   "name": "ПАЛЕТ Ицц Н4 Боја За Коса",
+   "members": [
+    "0dbedc6a-6a1a-49f0-82e6-8e7af479bfc2"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "32e93d26-3da2-4f3a-b586-9a4e81776a8d",
+   "name": "ПАЛЕТ Боја За Коса Средно Руса Н6 50мл",
+   "members": [
+    "a1f1728d-e76f-4b2e-91ef-00ffbe62fa48"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "54ea13db-d808-4ef1-a9b4-95f0b4cda2e9",
+   "name": "ПАЛЕТ Ицц Н6 Боја За Коса",
+   "members": [
+    "8294c1ea-bff2-4006-bac0-4b1b7e0a46dc"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "5b680962-6fcb-42f0-803f-84338aeb92ba",
+   "name": "ПАЛЕТ Schwarzkopf ICC N6",
+   "members": [
+    "2e3ada33-036e-4ea2-af85-f7c9f9fcef20"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "9b6bb603-13a4-4011-a293-12ef2c855860",
+   "name": "ПАЛЕТ Боја За Коса H6 Средно Руса",
+   "members": [
+    "b2238f3b-e609-4e83-93e1-65a49854b48f",
+    "eec03093-05d4-44e4-a488-6fce95c452c0"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "a0aa8133-1d3f-4b4b-9b9d-2315774f4672",
+   "name": "ПАЛЕТ ICC 7-0",
+   "members": [
+    "2660a4c1-b30e-4c8f-909a-ab856d1ca220"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "ad0d0a4d-f851-4dd8-94c2-3a6f414c0419",
+   "name": "ПАЛЕТ Н6 Фарба Ицц 50мл",
+   "members": [
+    "a8b0b67c-f3e8-471b-a528-88981c31f85a",
+    "2f9e45e2-eb06-4705-ac9c-32266d730850"
+   ]
+  },
+  {
+   "keep": "c40b903c-aa2d-467f-bb84-5e110d935c47",
+   "gone": "f15dcac4-a647-4deb-89bd-f3df8e1b2f51",
+   "name": "ПАЛЕТ Pal.icc N6 Sredno Rusa Farba Za",
+   "members": [
+    "e9000c0b-1c7a-482b-9031-e1ab9cb6736e"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "363ca3a5-56bc-491b-8103-c70cdd51fc84",
+   "name": "ПАЛЕТ Schwarzkopf ICC N7",
+   "members": [
+    "09c744ed-9902-4f56-a772-658db13962f2",
+    "06fa6711-f8ff-4b94-aab8-9ae047d958c0"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "8e20f3f2-26f4-4347-9808-7142144e59b8",
+   "name": "ПАЛЕТ Ицц 8-0",
+   "members": [
+    "4d911ddb-c2ea-41b8-9792-cb363d2c8445"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "9338955c-9a26-455b-8e87-c7bba63ef4fd",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 8-9",
+   "members": [
+    "9f2d947e-242f-49b0-a280-70e9c2a12824"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "c07416e6-95bf-47e6-9d84-b29de92bca88",
+   "name": "ПАЛЕТ Фарба За Коса Н7 Светло Руса",
+   "members": [
+    "0ed5da7c-be9c-4738-9d01-3d7ae7ee73ea",
+    "03a6f9c1-13f4-4a9c-b8de-4a121c5a2014"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "c58d897c-7372-45c0-9ec5-275fbd7839da",
+   "name": "ПАЛЕТ Н7 8-0 Фарба Ицц 50мл",
+   "members": [
+    "0ca13379-3546-4943-93d1-1958ed3e8c03"
+   ]
+  },
+  {
+   "keep": "b882c037-c94f-4729-87b5-12ddfae579cf",
+   "gone": "e1d517a7-4202-4f7d-a312-7c8d6ab71d50",
+   "name": "ПАЛЕТ Ицц Н7 Боја За Коса",
+   "members": [
+    "cd1928db-494a-4358-ae7b-6e9041e83df1"
+   ]
+  },
+  {
+   "keep": "c53ed0a9-f235-43ed-a34a-4c56213a7e00",
+   "gone": "4e1c0ffd-04c8-4cc2-bcee-25f6ab311c01",
+   "name": "ПАЛЕТ Schwarzkopf ICC R2",
+   "members": [
+    "ff3d1304-92cd-4774-8b4f-363f3e6cc66f"
+   ]
+  },
+  {
+   "keep": "c53ed0a9-f235-43ed-a34a-4c56213a7e00",
+   "gone": "6c112f8d-bb30-4b14-a348-b50b230d4ba4",
+   "name": "ПАЛЕТ Ицц Р2 Боја За Коса",
+   "members": [
+    "8b479851-c67f-4360-abec-b028bcd157f7"
+   ]
+  },
+  {
+   "keep": "c53ed0a9-f235-43ed-a34a-4c56213a7e00",
+   "gone": "965d28a8-d952-4fd4-93ab-4b829c4d6a06",
+   "name": "ПАЛЕТ Р2 3-68 Боја За Коса 50мл",
+   "members": [
+    "f2dc75c7-3b37-4c21-93dc-7a9df2bc3ab0"
+   ]
+  },
+  {
+   "keep": "c53ed0a9-f235-43ed-a34a-4c56213a7e00",
+   "gone": "d631d06c-411e-4f53-a22a-4a80809124ad",
+   "name": "ПАЛЕТ Ицц Фарба За Коса 3-68",
+   "members": [
+    "769faee4-0474-434c-b62a-45aedafc267d"
+   ]
+  },
+  {
+   "keep": "c53ed0a9-f235-43ed-a34a-4c56213a7e00",
+   "gone": "e415c373-8fc2-4948-b792-147cca35bfcb",
+   "name": "ПАЛЕТ Р2",
+   "members": [
+    "d28be731-f364-402d-a7ee-42b71cf4b2d5"
+   ]
+  },
+  {
+   "keep": "72ca2449-e282-4c5c-847f-ebc342c89898",
+   "gone": "2fcdaae0-d2f4-4ee8-b63e-a0bcaf281c6e",
+   "name": "ПАЛЕТ Ицц Боја За Коса Р4 Средно Кестенеста 50мл",
+   "members": [
+    "cd73383d-5bb3-46c3-bd45-fdb5add979c4"
+   ]
+  },
+  {
+   "keep": "72ca2449-e282-4c5c-847f-ebc342c89898",
+   "gone": "431b33fc-b6cb-4521-acb5-8054fa307b19",
+   "name": "ПАЛЕТ Ицц Р4 Средно Костенлива",
+   "members": [
+    "7cef1c27-7e28-4b17-8274-7d8d92c271e1"
+   ]
+  },
+  {
+   "keep": "72ca2449-e282-4c5c-847f-ebc342c89898",
+   "gone": "64c1e618-c497-4a62-9f73-b067a01c8812",
+   "name": "ПАЛЕТ Ицц Р4 Боја За Коса",
+   "members": [
+    "84584dc5-52cb-4088-8ca7-18b0f20a93bc"
+   ]
+  },
+  {
+   "keep": "72ca2449-e282-4c5c-847f-ebc342c89898",
+   "gone": "f89a6a98-f90e-4c10-a0cd-d68219b63ea6",
+   "name": "ПАЛЕТ Боја За Коса Средно Костенлива Р4 50мл",
+   "members": [
+    "8909b6ff-77cd-477d-b9dd-dd5db5625f41"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "042fbf8d-29f2-4a65-99ed-07d8622a5566",
+   "name": "ПАЛЕТ Боја За Коса РФ3 - Темно Црвена",
+   "members": [
+    "eff2150b-e6ad-4177-9c40-4f5a6830d69a"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "4daddc17-43d3-4a3f-b0b1-941b3e2600f4",
+   "name": "ПАЛЕТ Ицц Боја За Коса РФ3 Темно Црвена 50мл",
+   "members": [
+    "855c096c-76fb-4834-859d-3d66e9702331"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "869d720b-de51-4a15-b5d2-4995cf21cf25",
+   "name": "ПАЛЕТ ICC Фарба RF3",
+   "members": [
+    "e329a84c-a196-4f18-a7f9-00b80a6435c6"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "86a16314-7989-4400-a2bb-df9c45cdac1d",
+   "name": "ПАЛЕТ Ицц 4-88",
+   "members": [
+    "6c2f6a90-00a4-4e09-9d9d-cf0a48d38fb5"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "a0c88c94-27dd-4959-956f-0c88ca166d4b",
+   "name": "ПАЛЕТ РФ3",
+   "members": [
+    "9b2fa4db-7d85-4aad-b710-19d76a85a2ac"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "a2cbb023-c8b2-416e-ba8d-41295a78a282",
+   "name": "ПАЛЕТ РФ3 4-88 Боја За Коса 50мл",
+   "members": [
+    "c2372aeb-99f7-45d2-9dc0-41eec02c65a3"
+   ]
+  },
+  {
+   "keep": "85a5537c-0708-4ed1-a014-db5eec74980a",
+   "gone": "e4e3ca2e-b936-49dc-b2b7-49afc1e2eef9",
+   "name": "ПАЛЕТ Ицц Рф 3 Боја За Коса",
+   "members": [
+    "dc4f6455-6662-4e91-800b-1c525a7d8ff1"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "0209b9f0-0fb2-4fa9-b063-5ae5415f90bc",
+   "name": "ПАЛЕТ Боја За Коса РФЕ3 - Модар Патлиџан",
+   "members": [
+    "91709b9b-cf9b-44f4-a490-1b1d468db03d",
+    "20e2dec7-a864-4d7c-b64b-4c5e0aea2b17"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "022666e0-f057-411a-bdc4-afb32318dc2a",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 4-89",
+   "members": [
+    "3ccddbc0-980d-4e37-b21b-9f4cb48044f5"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "3059efe7-f10b-4b0e-b99c-141c425c38a6",
+   "name": "ПАЛЕТ Ицц RFE3 Модар Патлиџан",
+   "members": [
+    "a757be50-a7fb-401b-9d5b-200a96f0d918",
+    "107d2f3b-190f-4688-9b50-5cd55131aae0"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "3f6a395a-1c3c-470d-ade9-ecfd9a34afc2",
+   "name": "ПАЛЕТ РФЕ3 4-89 Боја За Коса 50мл",
+   "members": [
+    "1cddfd49-c189-495d-8d0d-6ece85ad18ce",
+    "fdd98e0d-66bc-4375-8cf1-812e6ec15eab"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "4a1531f2-904d-450a-a6bf-f1ecc3d6e2c1",
+   "name": "ПАЛЕТ Ицц РФЕ3 Боја За Коса",
+   "members": [
+    "da51d445-bc6f-4a23-902b-25340e2acc5d"
+   ]
+  },
+  {
+   "keep": "cf8e93e8-3677-4156-8499-f92f7c9125a3",
+   "gone": "a14a4a71-e917-4285-ab11-a35e65891df0",
+   "name": "ПАЛЕТ Ицц 4-89",
+   "members": [
+    "1a99e099-2901-4e7e-9606-e83e14f9b726"
+   ]
+  },
+  {
+   "keep": "45b90fcd-058e-4353-b6e9-880169c098e1",
+   "gone": "0d4b9a99-3e17-49f1-9eac-019e21491846",
+   "name": "ПАЛЕТ РИ5",
+   "members": [
+    "82728654-839d-4498-8865-fc42171f6410"
+   ]
+  },
+  {
+   "keep": "45b90fcd-058e-4353-b6e9-880169c098e1",
+   "gone": "3b0d2f5a-bf3f-4a59-a589-897ccbcea43c",
+   "name": "ПАЛЕТ Ицц Ри 5 Боја За Коса",
+   "members": [
+    "0e44cae1-f31e-4b52-a0b5-d2f7a084c81a",
+    "8f3b8e0c-edb8-4344-91b1-42eef07c62cd"
+   ]
+  },
+  {
+   "keep": "45b90fcd-058e-4353-b6e9-880169c098e1",
+   "gone": "b5d69890-19b4-4422-a6b0-bf8b1259cb42",
+   "name": "ПАЛЕТ ICC RI5 Интензивно Црвена",
+   "members": [
+    "c0259a83-e159-4126-9fea-85d165cf5980"
+   ]
+  },
+  {
+   "keep": "45b90fcd-058e-4353-b6e9-880169c098e1",
+   "gone": "da6e0cbd-4198-4618-8b7a-741d59f3e86d",
+   "name": "ПАЛЕТ Интензивна Боја За Коса РИ5 Црвена",
+   "members": [
+    "2a31c2db-d79e-4afc-95a7-776ec9a4336b",
+    "374a8162-1568-46a0-9ead-0472d7b6575b"
+   ]
+  },
+  {
+   "keep": "45b90fcd-058e-4353-b6e9-880169c098e1",
+   "gone": "f52d3bf6-ba3b-41cf-afe1-c3a7e78d913c",
+   "name": "ПАЛЕТ РИ5 6-88 Боја За Коса 50мл",
+   "members": [
+    "eca978d9-070a-4ab0-bf02-436509c8e97a",
+    "999a1bd3-aa97-4d7d-84d6-72724aa4be57"
+   ]
+  },
+  {
+   "keep": "7db972e1-a67c-4783-acfc-5ae3f839ed26",
+   "gone": "17e677c7-937f-4521-a00b-94650a9c9586",
+   "name": "ПАЛЕТ РВ6 7-887 Боја За Коса 50мл",
+   "members": [
+    "811f352d-a65f-4371-ba55-211fe68fa5c9"
+   ]
+  },
+  {
+   "keep": "7db972e1-a67c-4783-acfc-5ae3f839ed26",
+   "gone": "1bf7bdd7-3f9b-49c8-85d9-8dfdf20037e8",
+   "name": "ПАЛЕТ Боја За Коса ICC RV6 Гримизна Црвена",
+   "members": [
+    "76aeefa6-160b-40f0-99af-af6a9ba59bea"
+   ]
+  },
+  {
+   "keep": "7db972e1-a67c-4783-acfc-5ae3f839ed26",
+   "gone": "21d5bd40-6dfb-4558-bfe6-9a06c4309384",
+   "name": "ПАЛЕТ Фарба За Коса Гримизна Црвена РВ6",
+   "members": [
+    "7257fe09-c5e3-416c-9854-1c6d4352df1e"
+   ]
+  },
+  {
+   "keep": "7db972e1-a67c-4783-acfc-5ae3f839ed26",
+   "gone": "2d41776f-7668-4330-92ba-a21ef2523107",
+   "name": "ПАЛЕТ Ицц Рв 6 Фарба За Коса",
+   "members": [
+    "ab13eaa7-f534-48db-9d05-1601b640e8b6"
+   ]
+  },
+  {
+   "keep": "e59a33ac-a08c-4b9b-857b-d7161ecc6477",
+   "gone": "5f4ebc2b-c746-417c-8016-d4d4c24db90d",
+   "name": "ПАЛЕТ ICC 6-99",
+   "members": [
+    "5c9dccf6-f168-4720-b485-d3d426866a48"
+   ]
+  },
+  {
+   "keep": "e59a33ac-a08c-4b9b-857b-d7161ecc6477",
+   "gone": "89c157b0-f178-4cb4-8e55-f22cb5f244c8",
+   "name": "ПАЛЕТ Боја За Коса Интенз. Виолетова В5",
+   "members": [
+    "bfa02565-e78e-4790-8eb1-a4d6fec31eee"
+   ]
+  },
+  {
+   "keep": "cfbc1e18-2f15-4e8f-8da5-8124e0809c5e",
+   "gone": "fcc101cd-caca-4ded-b2ef-9008b796657a",
+   "name": "ПАЛЕТ ICC Фарба VV2 3-65",
+   "members": [
+    "b01a256b-aa32-461b-9865-c571babb1a19"
+   ]
+  },
+  {
+   "keep": "588d7a89-4e45-4715-a0cb-ea3d00f37db2",
+   "gone": "2fdc298b-2956-48db-ac59-22daa05dd775",
+   "name": "ПАЛЕТ ВВ5 6-65 Боја За Коса 50мл",
+   "members": [
+    "e45d4155-6be2-4bb2-8c87-11f50ab4238f"
+   ]
+  },
+  {
+   "keep": "588d7a89-4e45-4715-a0cb-ea3d00f37db2",
+   "gone": "86d30430-eb83-4be4-9e71-f410c350fab3",
+   "name": "ПАЛЕТ ВВ5 6-65 Фарба Ицц 50мл",
+   "members": [
+    "e18daf2c-04ec-4c94-ba6b-408d04b66201"
+   ]
+  },
+  {
+   "keep": "588d7a89-4e45-4715-a0cb-ea3d00f37db2",
+   "gone": "e0f62181-8e6d-4982-a323-4091a79ccae9",
+   "name": "ПАЛЕТ Фарба За Коса Ицц 6-65 Њ5",
+   "members": [
+    "97966cc0-53b9-4a66-8ef0-9d5337fcdc31"
+   ]
+  },
+  {
+   "keep": "a4646a9d-71f1-4f2c-b168-57eeea84db3c",
+   "gone": "830c1d50-1afc-46bf-b1a4-f46b21dad6d4",
+   "name": "ПАЛЕТ Боја За Коса W5 Нугат",
+   "members": [
+    "ed0719fb-66da-4a3a-8386-9d4ac2423e0b"
+   ]
+  },
+  {
+   "keep": "a4646a9d-71f1-4f2c-b168-57eeea84db3c",
+   "gone": "e7191ba4-ef95-47ab-aa7f-627d8ad1107b",
+   "name": "ПАЛЕТ Боја За Коса Нугат В5 50мл",
+   "members": [
+    "06a87f51-4565-489e-b78c-74ec112c261d"
+   ]
+  },
+  {
+   "keep": "55f42f2e-07d5-4abf-82e2-c222ab965362",
+   "gone": "147594cd-9dd4-4d76-829d-802baafadf52",
+   "name": "ПАЛЕТ Боја За Коса Натурал 100 Скандинавска Руса",
+   "members": [
+    "0422f747-09b4-43a1-a840-6e8bc9cd9304"
+   ]
+  },
+  {
+   "keep": "55f42f2e-07d5-4abf-82e2-c222ab965362",
+   "gone": "6ab074f4-8cbf-4038-838d-f08ece4950cc",
+   "name": "ПАЛЕТ Natural Боја За Коса Скандинавско Руса 100 50мл",
+   "members": [
+    "03a737f2-d84d-4a2c-8274-bfa01c3a340c"
+   ]
+  },
+  {
+   "keep": "55f42f2e-07d5-4abf-82e2-c222ab965362",
+   "gone": "7c270ea4-d6c6-4a58-a2f1-1b7f3fbe0bf8",
+   "name": "ПАЛЕТ Натурал Колор 100",
+   "members": [
+    "a25aeb43-51a2-42b9-a55f-213cef8b027b"
+   ]
+  },
+  {
+   "keep": "55f42f2e-07d5-4abf-82e2-c222ab965362",
+   "gone": "eecccbc1-1e42-4a0d-9d6e-cbaa2d37508c",
+   "name": "ПАЛЕТ Фарба За Коса Натурал Колорс 100",
+   "members": [
+    "6bfb491e-aa9e-4cd9-a841-9e98db351075"
+   ]
+  },
+  {
+   "keep": "55f42f2e-07d5-4abf-82e2-c222ab965362",
+   "gone": "f996c040-dee0-4c25-a556-fa1680182597",
+   "name": "ПАЛЕТ 100 ПНЦ",
+   "members": [
+    "77c7f1d4-f4a3-4db9-bc4f-8962ea1b7916"
+   ]
+  },
+  {
+   "keep": "3eb45146-39ee-4430-a7d2-9a7fd31923b9",
+   "gone": "2286385d-c97c-462e-b3a2-9a0cf9d25bc7",
+   "name": "ПАЛЕТ Боја За Коса Натурал 219 Супер Пепелаво Руса",
+   "members": [
+    "a3e0350d-da51-4a8a-b374-98f35125732d"
+   ]
+  },
+  {
+   "keep": "3eb45146-39ee-4430-a7d2-9a7fd31923b9",
+   "gone": "53b49333-b6d1-4121-b963-da9a21bc8ae2",
+   "name": "ПАЛЕТ 219 Боја За Коса 50мл",
+   "members": [
+    "405d39a0-3302-4ad7-b61f-22e13dcb0f2e"
+   ]
+  },
+  {
+   "keep": "3eb45146-39ee-4430-a7d2-9a7fd31923b9",
+   "gone": "7a6c872a-e58e-4dec-b6c3-8b10a77ed3e1",
+   "name": "ПАЛЕТ ПНЦ Натурал Колор 219 50мл",
+   "members": [
+    "6a371228-1c75-4bb4-9674-9cbe0903ba94"
+   ]
+  },
+  {
+   "keep": "3eb45146-39ee-4430-a7d2-9a7fd31923b9",
+   "gone": "7d0456dc-d865-4937-9a62-1f0cf0fbb14b",
+   "name": "ПАЛЕТ ПНЦ 219",
+   "members": [
+    "6adcd3d0-02aa-4664-ac01-e602616a8395"
+   ]
+  },
+  {
+   "keep": "3eb45146-39ee-4430-a7d2-9a7fd31923b9",
+   "gone": "ad77b60f-c53d-43eb-a20a-728f58f6a19b",
+   "name": "ПАЛЕТ Natural Боја За Коса Супер Пепелаво Руса 219 50мл",
+   "members": [
+    "b5b70d2c-9bfd-4557-a3d3-8a8b48ccc415"
+   ]
+  },
+  {
+   "keep": "9eb40238-dfe2-483d-bb87-a1b17281ca8b",
+   "gone": "1796e493-1374-42e5-8ca2-5aaa2eeda0bf",
+   "name": "ПАЛЕТ 300 ПНЦ",
+   "members": [
+    "89be423b-f85a-4cc9-8181-db73d10cf95c"
+   ]
+  },
+  {
+   "keep": "9eb40238-dfe2-483d-bb87-a1b17281ca8b",
+   "gone": "290f1651-743d-4e72-a340-117e95caff3e",
+   "name": "ПАЛЕТ Натурал Колор 300",
+   "members": [
+    "90122766-c55b-4419-a469-afce477610ae"
+   ]
+  },
+  {
+   "keep": "9eb40238-dfe2-483d-bb87-a1b17281ca8b",
+   "gone": "381cf527-8e81-4d83-8549-eb8f597e6a1a",
+   "name": "ПАЛЕТ Натурал Боја За Коса Светло Руса 300",
+   "members": [
+    "3cc9c386-57e9-4f42-95c9-5969f05818b5",
+    "94ca9dac-c63e-4cab-bc5e-ef2449f1fafc"
+   ]
+  },
+  {
+   "keep": "de099ee1-8d7c-4082-8952-9ffd1cf7e810",
+   "gone": "09fb4fcd-561e-41ff-9a58-c8687b7e4c31",
+   "name": "ПАЛЕТ Натурал Колор 400",
+   "members": [
+    "177fb455-7d3f-4f97-8bea-0be295667edf"
+   ]
+  },
+  {
+   "keep": "de099ee1-8d7c-4082-8952-9ffd1cf7e810",
+   "gone": "9204f898-0848-45b9-bee4-d95d4a6aba60",
+   "name": "ПАЛЕТ PNC 400 (7-0) Боја За Коса 50мл",
+   "members": [
+    "7271ba04-0ea3-4be0-b89c-8b4bc8f249a2"
+   ]
+  },
+  {
+   "keep": "de099ee1-8d7c-4082-8952-9ffd1cf7e810",
+   "gone": "a34d03e4-09e9-4fd0-86fc-40ebabbba5fa",
+   "name": "ПАЛЕТ Фарба За Коса Натурал Колорс 7-0",
+   "members": [
+    "c425a6be-5e35-4b1a-92b0-a0ce7b56ad9c"
+   ]
+  },
+  {
+   "keep": "de099ee1-8d7c-4082-8952-9ffd1cf7e810",
+   "gone": "ab257613-30a1-4a52-a6bb-6bf273146265",
+   "name": "ПАЛЕТ 400",
+   "members": [
+    "ae944b95-5e8f-415a-9af4-407860f78590"
+   ]
+  },
+  {
+   "keep": "9fda6de8-2948-430d-87a0-fe32fcd1e764",
+   "gone": "1399be34-8bef-4581-b76b-72c00e9115de",
+   "name": "ПАЛЕТ 500 ПНЦ",
+   "members": [
+    "032cae9b-3b0c-4377-934d-8533b5ebe388"
+   ]
+  },
+  {
+   "keep": "9fda6de8-2948-430d-87a0-fe32fcd1e764",
+   "gone": "5797d219-d0db-40f4-9f22-64c1ebfa524c",
+   "name": "ПАЛЕТ ПНЦ Фарба 500 Темноплава",
+   "members": [
+    "2b41744f-e668-4404-90bf-09d334aa7930"
+   ]
+  },
+  {
+   "keep": "9fda6de8-2948-430d-87a0-fe32fcd1e764",
+   "gone": "f322604e-7e1b-475c-a029-784b25abb857",
+   "name": "ПАЛЕТ PNC Фарба 500",
+   "members": [
+    "8a15cd77-73eb-4808-9f55-c6777954bf9a"
+   ]
+  },
+  {
+   "keep": "ee596aa4-33f9-4d87-aedb-0910f00ffff9",
+   "gone": "5788bf29-c56b-43b0-9a76-b32ff6c653a0",
+   "name": "ПАЛЕТ ПНЦ Фарба 600 Сет. Смеѓа",
+   "members": [
+    "a5d1f6ea-ac7e-4a2f-ba30-2b17b5d98076"
+   ]
+  },
+  {
+   "keep": "ee596aa4-33f9-4d87-aedb-0910f00ffff9",
+   "gone": "8a0cbd0a-0cae-48b5-b5a8-a35b490c7089",
+   "name": "ПАЛЕТ 600 Боја За Коса 50мл",
+   "members": [
+    "cc0ae8d8-5dc8-46bd-825d-277a57b33caf"
+   ]
+  },
+  {
+   "keep": "ee596aa4-33f9-4d87-aedb-0910f00ffff9",
+   "gone": "d1fdc3f6-19d2-49d8-a1ff-0b126c81cbce",
+   "name": "ПАЛЕТ Натурал Колор 600",
+   "members": [
+    "b9cc1025-7aaf-4b64-afbd-a73672319bce"
+   ]
+  },
+  {
+   "keep": "870fa617-e9c3-4828-9a87-cf445138e896",
+   "gone": "71f6bd92-f21c-4022-9a73-57a91b28acfb",
+   "name": "ПАЛЕТ Боја За Коса Натуран 700 Светло Кафена",
+   "members": [
+    "3a8562f8-e2b3-4fcd-903e-4ae9dfab12cb"
+   ]
+  },
+  {
+   "keep": "41b6b254-287a-4dd6-890f-6bda665e3239",
+   "gone": "4475e510-cef7-41b6-9b17-8b2668cb4767",
+   "name": "ПАЛЕТ PNC 765 (4-65) Боја За Коса 50мл",
+   "members": [
+    "1254cb37-a452-4643-8c95-94097c5f15fe"
+   ]
+  },
+  {
+   "keep": "4b36e35c-1111-43c2-a0e0-cb570f71dc96",
+   "gone": "133ea4e4-e11a-44fc-9a99-b4ec7f7b5b3a",
+   "name": "ПАЛЕТ Боја За Коса Натуран 800 Темно Кафена",
+   "members": [
+    "6cae54aa-dd7b-4960-867f-c50fcefe48bd"
+   ]
+  },
+  {
+   "keep": "4b36e35c-1111-43c2-a0e0-cb570f71dc96",
+   "gone": "5b2d67c6-b9ab-4a34-9c4c-f1c3bc00c559",
+   "name": "ПАЛЕТ PNC Фарба 800",
+   "members": [
+    "bdc4932f-18e8-4dfe-9b5f-c65ccad30beb"
+   ]
+  },
+  {
+   "keep": "4b36e35c-1111-43c2-a0e0-cb570f71dc96",
+   "gone": "9bccc4e8-7ea7-4b90-8e59-64b37993642c",
+   "name": "ПАЛЕТ Натурал Боја За Коса Темно Кафена 800",
+   "members": [
+    "c089c1ea-4861-408e-a89e-4d80ec7c7428"
+   ]
+  },
+  {
+   "keep": "4b36e35c-1111-43c2-a0e0-cb570f71dc96",
+   "gone": "b3478b6e-1f00-4090-948e-8c05d4fd1cac",
+   "name": "ПАЛЕТ Натурал Колор 800",
+   "members": [
+    "c1586db2-dfd5-45a6-804a-2cbcb83508e4"
+   ]
+  },
+  {
+   "keep": "4b36e35c-1111-43c2-a0e0-cb570f71dc96",
+   "gone": "cf509a57-d98c-48f9-a6ed-042276f6c1ed",
+   "name": "ПАЛЕТ 800 ПНЦ",
+   "members": [
+    "23598325-abf1-47c0-9e08-2892bc95d609"
+   ]
+  },
+  {
+   "keep": "df43e727-fc48-4519-946d-f030b3b32123",
+   "gone": "33e322be-e73e-440f-bcf9-da88fbd35114",
+   "name": "ПАЛЕТ Натурал 868 Боја За Коса",
+   "members": [
+    "32c87f25-0f24-4752-b8af-1bbcf83b3ab0"
+   ]
+  },
+  {
+   "keep": "df43e727-fc48-4519-946d-f030b3b32123",
+   "gone": "a9165b9c-148b-4ad7-afb6-9203945c81d9",
+   "name": "ПАЛЕТ Натурал Колор 868",
+   "members": [
+    "452b2459-d8c5-4ef4-aa5e-e5ce88a0a757"
+   ]
+  },
+  {
+   "keep": "f0c4e538-0551-48f5-9107-2b14e11108cd",
+   "gone": "53855740-bff8-4f3a-b0c5-9fd4a6afd8a5",
+   "name": "ПАЛЕТ Боја За Коса ПНЦ Ладна Беж Руса 9-1",
+   "members": [
+    "6b76af03-7d9a-48db-adbe-2dcde5b19acc"
+   ]
+  },
+  {
+   "keep": "b65c065a-603c-4895-806e-dd800e050168",
+   "gone": "1dbaa339-b4c8-4630-bc1a-127f51865f68",
+   "name": "ПАЛЕТ ПНЦ Фарба 900 Темна Морска Црна",
+   "members": [
+    "b3c6f3b2-05f1-4612-ab40-b55b89f202a8"
+   ]
+  },
+  {
+   "keep": "b65c065a-603c-4895-806e-dd800e050168",
+   "gone": "727b3875-1a06-4ee8-b817-ec9bea27f8d3",
+   "name": "ПАЛЕТ 900 ПНЦ",
+   "members": [
+    "59ff45b9-932a-414d-b5d0-dfeacde17bdb"
+   ]
+  },
+  {
+   "keep": "244ef115-4cc8-47d1-8a64-3eac358348b4",
+   "gone": "6b030c02-a457-4e54-ba07-abc993b85598",
+   "name": "ПАЛЕТ ПНЦ Фарба 909 Сино-Црна",
+   "members": [
+    "f7ff1e06-a1d6-4fa1-b34c-22ec989f47e7"
+   ]
+  },
+  {
+   "keep": "244ef115-4cc8-47d1-8a64-3eac358348b4",
+   "gone": "99c1d252-5400-4675-9837-b0389db6a0d9",
+   "name": "ПАЛЕТ PNC Фарба 909",
+   "members": [
+    "88c7a828-cb22-4391-9856-15af9339f92c"
+   ]
+  },
+  {
+   "keep": "244ef115-4cc8-47d1-8a64-3eac358348b4",
+   "gone": "b120ddc5-7f7d-4386-accd-2ed12afb9ff0",
+   "name": "ПАЛЕТ Натурал Боја За Коса Сино-Црна 909",
+   "members": [
+    "1f59ea4e-c0d6-496d-a37a-1aba9489f8f4"
+   ]
+  },
+  {
+   "keep": "244ef115-4cc8-47d1-8a64-3eac358348b4",
+   "gone": "fb6b16c5-0381-40f1-b4dd-dfd889f4789d",
+   "name": "ПАЛЕТ 909 ПНЦ",
+   "members": [
+    "371a9d74-5de7-4a95-b3f5-0b2f7b90f4c9"
+   ]
+  }
+ ],
+ "images": []
+}
