@@ -474,3 +474,17 @@ Vero's Classic Clean 2in1 800 to the 2in1 gold.
 
 Images (`ops/017b_head_shoulders_images.json`): 6 of 7 imageless golds sold
 at 3+ chains (33 → 39). Skipped the mixed 220 ml Derma X Pro conditioner.
+
+### 015 Gillette: wrong-brand rows resolved
+
+"ЖИЛЕТ" is also the plain word for a razor blade, so other makers' razors
+were branded Gillette. `fix/015_gillette_foreign.json` (brand_fix_ops.py)
+moved Tinex's 3 BIC rows to Bic, Vero's Super Max Lady to Super Max and
+Vero's OneBlade 360 set to Philips; their 5 golds followed. In Bic
+(`fix/015_bic.json`) the moved golds merged with Bic's own: Flex 5 Hybrid
+cartridges 4 (1186053e), Flex 3 Hybrid Sensitive cartridges 4 (b5fd6041,
+with Spar's second row), Flex 3 Hybrid cartridges 4 (93270c5d), and Bic's
+four Flex 5 razor 3-pack golds into b43d52dd. Renames in
+`fix/015_supermax.json`, `fix/015_philips.json`; silver names rebuilt by id.
+`brand_rules.py` gets Gillette -> Bic / Super Max / Philips rules
+(reapply dry run: 0 other rows move).

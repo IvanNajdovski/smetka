@@ -1,0 +1,37 @@
+{
+ "brand": {
+  "id": "9f6e9340-cc6a-418f-b931-0e4972680875",
+  "canonical_name": "Филипс",
+  "canonical_name_en": "Philips",
+  "website_url": "https://www.philips.com/",
+  "logo_url": "https://img.smetka.mk/brands/9f6e9340-cc6a-418f-b931-0e4972680875-logo-8ee84d811f.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Philips is the Dutch brand's name on alkaline AA and AAA batteries (Ultra, LongLife) and small appliances.",
+  "notes": null,
+  "manufacturer_id": "45922720-81a3-47d9-9856-13dff2a143e9"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Филипс е името на холандскиот бренд на алкални батерии AA и AAA (Ултра, ЛонгЛајф) и мали апарати."
+  ],
+  [
+   "sq",
+   null,
+   "Philips është emri i markës holandeze mbi bateritë alkaline AA dhe AAA (Ultra, LongLife) dhe pajisje të vogla."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "3faf12c8-56d6-48a2-bec5-a92553b442d2",
+   "canonical_name": "ЖИЛЕТ Онле Блејд 360+Подурок Довел Гел За Туширање И Део Спреј",
+   "canonical_name_en": "GILLETTE Mach 360+Refill Dove Gel For Shaving And Deo Spray"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}

@@ -1,0 +1,9 @@
+{"brand": "Bic",
+ "merge": [["1186053e", ["c81d4caf", "1f43ba4d"]],
+           ["b5fd6041", ["7046ceb9", "34eefe57"]],
+           ["93270c5d", ["d7e4b878"]],
+           ["b43d52dd", ["bf089bed", "3acaa219", "87dbd38f"]]],
+ "rename": [["1186053e", "БИК Флекс 5 Хибрид Патрони 4ком", "BIC Flex 5 Hybrid Cartridges 4pcs"],
+            ["b5fd6041", "БИК Флекс 3 Хибрид Сензитив Патрони 4ком", "BIC Flex 3 Hybrid Sensitive Cartridges 4pcs"],
+            ["93270c5d", "БИК Флекс 3 Хибрид Патрони 4ком", "BIC Flex 3 Hybrid Cartridges 4pcs"],
+            ["2c252f77", "БИК Флекс 5 4ком", "BIC Flex 5 4pcs"]]}

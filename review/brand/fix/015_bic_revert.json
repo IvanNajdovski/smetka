@@ -1,0 +1,117 @@
+{
+ "brand": {
+  "id": "62c56511-b077-4e4c-876d-8445873161de",
+  "canonical_name": "Бик",
+  "canonical_name_en": "Bic",
+  "website_url": "https://eu.bic.com/",
+  "logo_url": "https://img.smetka.mk/brands/62c56511-b077-4e4c-876d-8445873161de-logo-fae2b6f646.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/62c56511-b077-4e4c-876d-8445873161de-image-4c73faff59.webp",
+  "logo_source_url": null,
+  "description": "BIC is the French brand of disposable razors such as Pure 3 and Miss Soleil, lighters, pens and colouring pencils.",
+  "notes": "REVIEW: rows 6ae5b8a1 (from Биг Мис) and a5caefd4 (from Биксолеил), BIC Soleil razors, moved here in 0i.",
+  "manufacturer_id": "a73ec39a-5e91-4eba-a56e-78ebb047310a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "БИК е францускиот бренд бричеви за еднократна употреба како Пјур 3 и Мис Солеј, запалки, пенкала и боици."
+  ],
+  [
+   "sq",
+   null,
+   "BIC është marka franceze e brisqeve njëpërdorimshe si Pure 3 dhe Miss Soleil, çakmakëve, stilolapsave dhe lapsave me ngjyra."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "1186053e-8ad4-42d2-b3ca-b70b722daf2f",
+   "canonical_name": "БИК 5 Хибрид Патрони За Бричење 4ком",
+   "canonical_name_en": "BIC 5 Hybrid Cartridges 4/1"
+  },
+  {
+   "id": "b5fd6041-ba9d-4e70-8f41-8386366e8d3a",
+   "canonical_name": "БИК Жилет Хибрид 3 Сенс B4 10",
+   "canonical_name_en": "BIC Gillette Hybrid 3 Sens B4 10"
+  },
+  {
+   "id": "93270c5d-08db-4618-847a-86efddc6beda",
+   "canonical_name": "БИК Флекс 3 Хибрид Патрони 4",
+   "canonical_name_en": "BIC Flex 3 Hybrid Cartridges 4"
+  },
+  {
+   "id": "2c252f77-d9d0-47f1-bc8b-58330a411ee7",
+   "canonical_name": "ЖИЛЕТ Бик Флекс 5 Патрони",
+   "canonical_name_en": "GILLETTE BIC Flex 5 Cartridges"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "1186053e-8ad4-42d2-b3ca-b70b722daf2f",
+   "gone": "c81d4caf-862e-44fb-8574-bab091f65323",
+   "name": "ЖИЛЕТ Бик Хибрид 5 Патрони 4",
+   "members": [
+    "12bcb950-c9d6-4116-8276-2c862d35a983"
+   ]
+  },
+  {
+   "keep": "1186053e-8ad4-42d2-b3ca-b70b722daf2f",
+   "gone": "1f43ba4d-8f20-4f65-96e7-0c61c4ae97d5",
+   "name": "БИК Флекс 5 Хибрид Патрони 4",
+   "members": [
+    "f531fd9b-e3d8-4176-8320-45f932303c5e"
+   ]
+  },
+  {
+   "keep": "b5fd6041-ba9d-4e70-8f41-8386366e8d3a",
+   "gone": "7046ceb9-e54f-4a09-93ba-c626a1e60111",
+   "name": "ЖИЛЕТ Хибрид 3 Сензитив Патрони 4",
+   "members": [
+    "cad8ae79-1450-4271-86b9-22504fcda645"
+   ]
+  },
+  {
+   "keep": "b5fd6041-ba9d-4e70-8f41-8386366e8d3a",
+   "gone": "34eefe57-9960-4462-9bed-95c1a2a22c68",
+   "name": "БИК Жилет Хибрид 3 Сенс Катрикс B4",
+   "members": [
+    "a768c34f-b1a4-4e69-a402-a238a9658d3f"
+   ]
+  },
+  {
+   "keep": "93270c5d-08db-4618-847a-86efddc6beda",
+   "gone": "d7e4b878-ea8a-455e-957b-9cfa1a57b612",
+   "name": "БИК Хибрид 3 Патрони",
+   "members": [
+    "6ef9918d-9bda-42c8-b057-76135de80dd5"
+   ]
+  },
+  {
+   "keep": "b43d52dd-9f03-4f8e-8414-b98320adaa34",
+   "gone": "bf089bed-73d9-4615-99e4-5dc5fc42be6e",
+   "name": "БИК Флекс 5",
+   "members": [
+    "ad402a27-d89d-4ed3-99a3-b873806ad618"
+   ]
+  },
+  {
+   "keep": "b43d52dd-9f03-4f8e-8414-b98320adaa34",
+   "gone": "3acaa219-5905-42f5-85c1-46e3c8c26d87",
+   "name": "БИК Жилети Флекс 5 Б3",
+   "members": [
+    "8defe09d-9a39-4476-866a-d95a4290e0cb"
+   ]
+  },
+  {
+   "keep": "b43d52dd-9f03-4f8e-8414-b98320adaa34",
+   "gone": "87dbd38f-06d8-4440-b1ff-3c6536fe0796",
+   "name": "БИК Жилети 5 Флекс 3ком",
+   "members": [
+    "eb7495e3-39ee-46fb-8e64-e9e90ba9269c"
+   ]
+  }
+ ],
+ "images": []
+}

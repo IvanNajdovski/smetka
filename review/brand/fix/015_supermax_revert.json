@@ -1,0 +1,37 @@
+{
+ "brand": {
+  "id": "ca215f85-ca91-45e0-ace5-dc151dbea2a0",
+  "canonical_name": "Супер Макс",
+  "canonical_name_en": "Super Max",
+  "website_url": null,
+  "logo_url": null,
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Super-Max is a brand of razors, shaving foam and depilation strips.",
+  "notes": null,
+  "manufacturer_id": "caba787a-fbac-41fa-a673-9ec9bcd47905"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Супер-Макс е бренд на жилети, пени за бричење и ленти за депилација."
+  ],
+  [
+   "sq",
+   null,
+   "Super-Max është një markë briskash, shkumash rruajtjeje dhe shiritash depilimi."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "12b2f53a-be84-45dc-a805-de29cad073e6",
+   "canonical_name": "ЖИЛЕТ Супер Мак Лејди 1/1",
+   "canonical_name_en": "GILLETTE Super Max Lady 1/1"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}
