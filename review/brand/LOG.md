@@ -830,3 +830,32 @@ Happy Hippo 105 g, Bueno white 43 g (Vero, Tinex "летен вкус"), sizeles
 rows marked other brand, Mini Friends variants, advent calendars.
 
 Images: 11 of 18 imageless golds at 3+ chains; seasonal packs skipped.
+
+## 032 Elseve (L'Oréal), 13 chains
+
+Page: logo, text OK. Website is L'Oréal USA's Elvive page (a hair-colour
+path); left, worth replacing with the EU Elseve page. Aliases "Лореал
+Екселенс" (hair colour) and "Лореал Ревиталиф" (skin care) deleted: other
+L'Oréal lines, nothing branded by them yet. Spar's and others' "LOREAL ..."
+rows are all Elseve lines.
+
+Products: 139 → 74 (`ops/032_elseve.json`). Hyaluron **Plump** and
+Hyaluron **Pure** were mixed: Ramstore, Vero and Tinex write Pure as
+"Пламп Хијалурон Пјур", Montenegro writes Plump as "СЛИВА"; rows sorted by
+the Pure/Plump word into shampoo 250/400, conditioner 200, serum 102
+(Dim's and Zurmarket's bare "ХИЈАЛУРОН 400", beside their own Pure row, go
+to Plump). Moved: Tinex's Arginine mask out of Total Repair 5, Viola's
+"maska glycolic" out of Arginine, Tinex's "ЗА ЈАКА КОСА 250" (Arginine
+Resist) out of Color Vive, dm's Dream Long cream to the hair milk / No
+Haircut Cream. Merged by line and size: Color Vive, Dream Long, Total
+Repair 5, Collagen Lifter, Glycolic Gloss (Viola's "rince-off" = the
+treatment), Arginine, Growth Booster, Full Resist; dm OCR twins; sizeless
+Zegin rows only where the product is plain.
+
+Names: stray "Лореал"/"L'oreal" after the brand removed from 17 golds.
+Across every brand reviewed so far, names now start with the brand in
+capitals in both languages (159 English prefixes upper-cased, 66 renamed:
+Go Nutri -> "ВИТАЛИЈА Го Нутри", Bebivita -> "ХИП Бебивита", Zik Zak ->
+"ПОДРАВКА Зик Зак", "ВЕЕТ" -> "ВИТ", missing brands added).
+
+Images: 8 of 10 imageless golds at 3+ chains.

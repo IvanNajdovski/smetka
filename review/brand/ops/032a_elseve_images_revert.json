@@ -1,0 +1,64 @@
+{
+ "brand": {
+  "id": "196ce272-2166-4921-9c0c-775c21e04d19",
+  "canonical_name": "Елсев",
+  "canonical_name_en": "Elseve",
+  "website_url": "https://www.lorealparisusa.com/hair-color/elvive",
+  "logo_url": "https://img.smetka.mk/brands/196ce272-2166-4921-9c0c-775c21e04d19-logo-2f458f8640.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/196ce272-2166-4921-9c0c-775c21e04d19-image-e7d98bbb9d.webp",
+  "logo_source_url": null,
+  "description": "Elseve (Elvive in some countries) is L'Oréal Paris's hair care line from France. It makes shampoos, conditioners, masks and oils, in ranges such as Arginine Resist and Hyaluron Plump.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Елсев (во некои земји Elvive) е линијата за нега на коса на L'Oréal Paris од Франција. Произведува шампони, регенератори, маски и масла, во линии како Arginine Resist и Hyaluron Plump."
+  ],
+  [
+   "sq",
+   null,
+   "Elseve (Elvive në disa vende) është linja e L'Oréal Paris për kujdesin e flokëve nga Franca. Prodhon shampo, balsame, maska dhe vajra, në gama si Arginine Resist dhe Hyaluron Plump."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "a5ccf29c-aeec-4b5f-baad-5d38b9ab105c",
+   "url": "https://destro.fbitsstatic.net/img/p/condicionador-elseve-arginina-resist-x3-200ml-73521/260071.jpg?w=500&h=500&v=202501231555&qs=ignore"
+  },
+  {
+   "gold": "cc5402de-ed94-478a-8b1e-a963f829e645",
+   "url": "https://static.ladymakeup.pl/img/1/8/189201_800x800_3600524251321.jpg?1775116949"
+  },
+  {
+   "gold": "6d0b7778-bcd6-4886-bfec-1583a39957da",
+   "url": "https://www.loreal-paris-me.com/-/media/project/loreal/brand-sites/oap/emea/mena/products/hair/hair-care/elseve/dream-length/hair-cream-no-haircut/packshot/hair-cream-elseve-dream-length-packshot.png"
+  },
+  {
+   "gold": "c177abd6-648f-4199-91c9-c07d6a298539",
+   "url": "https://coopsp.vtexassets.com/arquivos/ids/238771/7908615060385.jpg?v=638514738057730000"
+  },
+  {
+   "gold": "15ad8482-81a9-4789-88d1-367aa471e91e",
+   "url": "https://i5.walmartimages.com/seo/Loreal-Elseve-Glycolic-Gloss-200ml-Lamination_65458fb4-b467-499b-bb7a-7aef283716e4.ae4c0dc00b56ceae13df0d89b99629bb.jpeg"
+  },
+  {
+   "gold": "14a5b750-3657-4725-8a76-463691d3e5bd",
+   "url": "https://mira-mart.com/wp-content/uploads/2025/04/L16131.jpg"
+  },
+  {
+   "gold": "205dd1fe-a07d-47f7-b03b-c8926f735c3f",
+   "url": "https://beautypalast.ch/images/products/29057_1_LOreal_Paris_Elseve_-_Glycolic_Gloss_Leave-In_Serum.jpg?v=1707763493"
+  },
+  {
+   "gold": "4f03b0b5-0052-4c21-9eda-e78eeb38e332",
+   "url": "https://images.nenna.fi/storage/product/jpg/full/2023/06/16/l-oreal-paris-elseve-color-vive-purple-keltaisuutta-neutraloiva-shampoo-200-ml-1.jpg"
+  }
+ ]
+}

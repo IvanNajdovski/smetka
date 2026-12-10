@@ -1,0 +1,656 @@
+{
+ "brand": {
+  "id": "196ce272-2166-4921-9c0c-775c21e04d19",
+  "canonical_name": "Елсев",
+  "canonical_name_en": "Elseve",
+  "website_url": "https://www.lorealparisusa.com/hair-color/elvive",
+  "logo_url": "https://img.smetka.mk/brands/196ce272-2166-4921-9c0c-775c21e04d19-logo-2f458f8640.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/196ce272-2166-4921-9c0c-775c21e04d19-image-e7d98bbb9d.webp",
+  "logo_source_url": null,
+  "description": "Elseve (Elvive in some countries) is L'Oréal Paris's hair care line from France. It makes shampoos, conditioners, masks and oils, in ranges such as Arginine Resist and Hyaluron Plump.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Елсев (во некои земји Elvive) е линијата за нега на коса на L'Oréal Paris од Франција. Произведува шампони, регенератори, маски и масла, во линии како Arginine Resist и Hyaluron Plump."
+  ],
+  [
+   "sq",
+   null,
+   "Elseve (Elvive në disa vende) është linja e L'Oréal Paris për kujdesin e flokëve nga Franca. Prodhon shampo, balsame, maska dhe vajra, në gama si Arginine Resist dhe Hyaluron Plump."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "21b065a2-3e06-489d-a8ae-516d644a5836",
+   "canonical_name": "ЕЛСЕВ Пламп Хијалурон Шампон 400мл",
+   "canonical_name_en": "ELSEVE Plump Hyaluron Shampoo 400ml"
+  },
+  {
+   "id": "70e37682-3a03-4561-84b0-068e2cdc76bc",
+   "canonical_name": "ЕЛСЕВ Шампон Хијалурон Пјур 400мл",
+   "canonical_name_en": "ELSEVE Shampoo Hyaluron Pure 400ml"
+  },
+  {
+   "id": "81fc68b7-999f-48fd-aef9-9fc7fa446681",
+   "canonical_name": "ЕЛСЕВ Шампон Пламп Хијалурон Пјур 250мл",
+   "canonical_name_en": "ELSEVE Hyaluron Plump Pure Shampoo 250ml"
+  },
+  {
+   "id": "b2fc56e8-1642-424d-8988-0597bcdad284",
+   "canonical_name": "ЕЛСЕВ Регенератор Плум Хијалурон 200мл",
+   "canonical_name_en": "ELSEVE Plump Hyaluron Conditioner 200ml"
+  },
+  {
+   "id": "48afef7f-9e93-4cb6-a3be-74a3352f8091",
+   "canonical_name": "ЕЛСЕВ Лореал Регенератор Хијалурон Пјур 200мл",
+   "canonical_name_en": "ELSEVE L'oréal Conditioner Hyaluron Pure 200ml"
+  },
+  {
+   "id": "6d0b7778-bcd6-4886-bfec-1583a39957da",
+   "canonical_name": "ЕЛСЕВ Лореал Млеко За Коса Дрим Лонг 200мл",
+   "canonical_name_en": "ELSEVE Loreal Hair Milk Dream Long 200ml"
+  },
+  {
+   "id": "d36cfc43-6c27-4214-87e8-2972d3a0a8da",
+   "canonical_name": "ЕЛСЕВ Лореал Дрим Лонг Спреј За Коса 150 мл",
+   "canonical_name_en": "ELSEVE L'oreal Dream Long Hair Spray 150 ml"
+  },
+  {
+   "id": "80291b72-7be4-428c-a4c5-335972e59b67",
+   "canonical_name": "ЕЛСЕВ Sprej ZA Kosa Kolagen Lifter 200",
+   "canonical_name_en": "ELSEVE Hair Spray Collagen Lifter 200ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "262e3830-8c08-40a2-9fdb-a61d5d6cac1c",
+   "from": "f8de771d-6b8c-43ca-b691-a31c85170bf4",
+   "to": "21b065a2-3e06-489d-a8ae-516d644a5836"
+  },
+  {
+   "silver": "95ca35c7-20cd-4630-8b58-5793a50e7c96",
+   "from": "f8de771d-6b8c-43ca-b691-a31c85170bf4",
+   "to": "21b065a2-3e06-489d-a8ae-516d644a5836"
+  },
+  {
+   "silver": "0e6738a7-481d-463a-80c1-a248da0646b0",
+   "from": "70e37682-3a03-4561-84b0-068e2cdc76bc",
+   "to": "21b065a2-3e06-489d-a8ae-516d644a5836"
+  },
+  {
+   "silver": "b8b656b0-da4c-4f4d-96b9-842c9d289e4d",
+   "from": "70e37682-3a03-4561-84b0-068e2cdc76bc",
+   "to": "21b065a2-3e06-489d-a8ae-516d644a5836"
+  },
+  {
+   "silver": "0385d270-b8a2-4849-9750-bd32d233a387",
+   "from": "42a03b0c-94f8-46c8-935e-353a111927a5",
+   "to": "b2fc56e8-1642-424d-8988-0597bcdad284"
+  },
+  {
+   "silver": "f55d8d8c-6782-4b80-aaa3-9b23ea76bfa0",
+   "from": "48afef7f-9e93-4cb6-a3be-74a3352f8091",
+   "to": "b2fc56e8-1642-424d-8988-0597bcdad284"
+  },
+  {
+   "silver": "5b9b53bb-9ba0-465c-8c76-48e94ab41720",
+   "from": "1aa557d4-6450-4b92-b664-e97c59311ca5",
+   "to": "9f3684b2-1038-4c03-b669-942284f2dafa"
+  },
+  {
+   "silver": "8b622805-02c1-40d1-ae07-a16c75aef072",
+   "from": "9f3684b2-1038-4c03-b669-942284f2dafa",
+   "to": "b38332d4-ed5b-4caa-b0a3-e39a02f61c5d"
+  },
+  {
+   "silver": "36075e66-ab1d-4dfd-9da3-f1c7a036522d",
+   "from": "badfe68f-73da-461a-b4f7-5c3fe60e4a2c",
+   "to": "8fddeda2-7fd9-4ec1-866a-8bdc4c719ba0"
+  },
+  {
+   "silver": "3ec82987-a9e5-4044-ad90-ff76927aafe5",
+   "from": "90d18dbe-13ff-4ef7-9c05-5f2af89a326a",
+   "to": "6d0b7778-bcd6-4886-bfec-1583a39957da"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "21b065a2-3e06-489d-a8ae-516d644a5836",
+   "gone": "9880ff4e-3a24-4d5d-9bf3-76ab3e725144",
+   "name": "ЕЛСЕВ Шампон Hyaluron Plump 400мл",
+   "members": [
+    "998d67de-2fdf-4334-815b-10b15396fee4",
+    "0fe92b73-2e02-4074-97c0-a524cdc8b6a0"
+   ]
+  },
+  {
+   "keep": "70e37682-3a03-4561-84b0-068e2cdc76bc",
+   "gone": "f8de771d-6b8c-43ca-b691-a31c85170bf4",
+   "name": "ЕЛСЕВ Шампон Хијалурон 400мл",
+   "members": [
+    "e03fd1fb-b46a-4d02-8534-666a160be7cf",
+    "f6e7d116-0ef1-4eb5-8df8-e7d0a62a1f98",
+    "9c113a81-3c6f-4381-96ea-215e5ecbc597"
+   ]
+  },
+  {
+   "keep": "81fc68b7-999f-48fd-aef9-9fc7fa446681",
+   "gone": "b05e7787-307e-4899-bc38-411da81f3c83",
+   "name": "ЕЛСЕВ Шампон Хијалурон Пјур 250мл",
+   "members": [
+    "71a55617-082d-4331-bd00-7e094c499727",
+    "a9d91d53-7d5b-4545-bc57-846eb62ee76f"
+   ]
+  },
+  {
+   "keep": "81fc68b7-999f-48fd-aef9-9fc7fa446681",
+   "gone": "6ce4cc72-c10b-4478-8e92-fa24864088b9",
+   "name": "ЕЛСЕВ Шампон Hyaluron Pure 250мл",
+   "members": [
+    "c832327a-fd84-4e18-95ea-4d6fa236c1fd"
+   ]
+  },
+  {
+   "keep": "b2fc56e8-1642-424d-8988-0597bcdad284",
+   "gone": "2d0a2b1f-6917-4ae7-9771-2c8562ab3fd4",
+   "name": "ЕЛСЕВ Регенератор Hyaluron Plump 200мл",
+   "members": [
+    "02c3db2a-0549-4097-96ab-66d26a8663b6"
+   ]
+  },
+  {
+   "keep": "b2fc56e8-1642-424d-8988-0597bcdad284",
+   "gone": "7e2e5eed-6cb3-4b21-9810-64d55cb10ff1",
+   "name": "ЕЛСЕВ Plump Hyaluron Регенератор",
+   "members": [
+    "1c0b3386-b198-4d4c-b639-beb3b7f5e684"
+   ]
+  },
+  {
+   "keep": "48afef7f-9e93-4cb6-a3be-74a3352f8091",
+   "gone": "42a03b0c-94f8-46c8-935e-353a111927a5",
+   "name": "ЕЛСЕВ Хијалурон Пјур Регенератор 200мл",
+   "members": [
+    "93a261fc-d4ae-448f-bbcb-f425ca2d89c9",
+    "bb7b5262-0011-4f8a-8c16-a12d430bf425",
+    "ddcaf40c-75ab-4f82-87d7-c5452d648111"
+   ]
+  },
+  {
+   "keep": "48afef7f-9e93-4cb6-a3be-74a3352f8091",
+   "gone": "8b8ae65b-1ce3-4540-a954-33301251442b",
+   "name": "ЕЛСЕВ Регенератор Hyaluron Pure 200мл",
+   "members": [
+    "e0d3fcfc-972e-41a7-a99f-0e2e5b67fa3a"
+   ]
+  },
+  {
+   "keep": "48afef7f-9e93-4cb6-a3be-74a3352f8091",
+   "gone": "a2bc9fe9-ef4e-49e7-b9d9-40454e2e8f93",
+   "name": "ЕЛСЕВ Hyaluron Pure Регенератор",
+   "members": [
+    "3be69325-93c4-42a6-a8bb-7d40f38cf920"
+   ]
+  },
+  {
+   "keep": "8f1bf680-72e0-45f8-8fbb-0db53bf060cc",
+   "gone": "543f36d8-ae6a-4741-bb71-01484c163045",
+   "name": "ЕЛСЕВ Лореал Серум Плумп Хијалурон Пуре 102мл",
+   "members": [
+    "9d837eab-8da7-4108-83b9-1da42ebd24a0"
+   ]
+  },
+  {
+   "keep": "32f1f9c1-3b34-40f5-8beb-ee7e7cc0ea99",
+   "gone": "2f36ee71-2ccf-4b05-b86b-486bb6e38da6",
+   "name": "ЕЛСЕВ Пламп Хијалурон Маска За Коса",
+   "members": [
+    "e1f67c98-fe09-4293-b769-46d7a9dbdd80"
+   ]
+  },
+  {
+   "keep": "e01e3b05-2723-4468-8da4-804f71cdc1e7",
+   "gone": "94ea32e2-1579-41ae-baa2-a8e0004dafcc",
+   "name": "ЕЛСЕВ Колор Виве 400мл",
+   "members": [
+    "0de80663-bff4-4749-ac85-557419dbdda3",
+    "3e6c0f9b-44dc-4a96-b339-cecb81bee6fb"
+   ]
+  },
+  {
+   "keep": "e01e3b05-2723-4468-8da4-804f71cdc1e7",
+   "gone": "423da82a-2dd1-4d54-b2b5-be9f76e03951",
+   "name": "ЕЛСЕВ Шампон За Обоена Коса Колор Вив 400мл",
+   "members": [
+    "2a132cf8-711a-4f01-ac16-fdef43fcb496",
+    "4608442b-efd0-4ca4-94f0-a25a8bfd2bdb"
+   ]
+  },
+  {
+   "keep": "2a0fe8b9-469a-425d-bff6-5fff3f6281db",
+   "gone": "90d18dbe-13ff-4ef7-9c05-5f2af89a326a",
+   "name": "ЕЛСЕВ Регенератор Дрим Лонг 200мл",
+   "members": [
+    "60db0b47-3e1e-4946-936d-724f2c73354b",
+    "8b736333-a62e-4271-8a37-ef73fbdcc70d",
+    "eea6c698-2501-494f-b17d-1bea961c10cd"
+   ]
+  },
+  {
+   "keep": "2a0fe8b9-469a-425d-bff6-5fff3f6281db",
+   "gone": "eb8e9a1b-d0d4-4e8c-aee6-ad39deb64e2d",
+   "name": "ЕЛСЕВ L'oreal Dream Long Регенератор",
+   "members": [
+    "7b3ae6c7-e6fc-48a0-af7e-3dbf05b572f1"
+   ]
+  },
+  {
+   "keep": "2a0fe8b9-469a-425d-bff6-5fff3f6281db",
+   "gone": "66f2834e-a492-4485-8078-aff8f3351fce",
+   "name": "ЕЛСЕВ L'oreal Paris Dream Long Регенератор За Коса 200мл",
+   "members": [
+    "c55cabca-d554-4105-bc77-03e20708adf5"
+   ]
+  },
+  {
+   "keep": "2a0fe8b9-469a-425d-bff6-5fff3f6281db",
+   "gone": "d53f0e31-74de-4669-833f-147a9c315c79",
+   "name": "ЕЛСЕВ Dream Long Регенератор",
+   "members": [
+    "01e37399-2169-4238-b277-2cf2732f7ff9"
+   ]
+  },
+  {
+   "keep": "6d0b7778-bcd6-4886-bfec-1583a39957da",
+   "gone": "7e2006fd-3cb2-4ab2-bcdd-ae0d455c6157",
+   "name": "ЕЛСЕВ Млеко За Коса Дрим Лонг 200мл",
+   "members": [
+    "82765742-39c4-481b-907b-734f26483fa0"
+   ]
+  },
+  {
+   "keep": "6d0b7778-bcd6-4886-bfec-1583a39957da",
+   "gone": "3e0703e8-3a8e-4976-a1dc-dfc4926b983a",
+   "name": "ЕЛСЕВ Дрим Лонг Млеко За Коса",
+   "members": [
+    "79014fde-c7cf-4854-b820-3ef55176f95a"
+   ]
+  },
+  {
+   "keep": "61c5e741-a252-472e-afba-c3fa83c90acb",
+   "gone": "b08fdfc8-d4ef-4c23-9b4a-eee0741e33e3",
+   "name": "ЕЛСЕВ Тотал Рипер Регенератор 200мл",
+   "members": [
+    "c7bb015a-9d78-40b5-aed9-d3c7f507242f",
+    "fb0b8277-a426-4625-b59e-ed223b8ea82b"
+   ]
+  },
+  {
+   "keep": "61c5e741-a252-472e-afba-c3fa83c90acb",
+   "gone": "dd24137e-fbb4-41a5-a5f3-d7b53f71acd0",
+   "name": "ЕЛСЕВ L'oreal Paris Total Repair 5 Регенератор За Коса 200мл",
+   "members": [
+    "396e30ea-6af3-4405-81e0-5e88f2fcd853"
+   ]
+  },
+  {
+   "keep": "61c5e741-a252-472e-afba-c3fa83c90acb",
+   "gone": "b91cfc47-7d13-4e2e-abfa-f075e462ccb6",
+   "name": "ЕЛСЕВ Total Repair 5 Регенератор",
+   "members": [
+    "8d2cbc2b-3e69-444d-bbf2-ae841c09ec92"
+   ]
+  },
+  {
+   "keep": "cc5402de-ed94-478a-8b1e-a963f829e645",
+   "gone": "777258ac-e65b-44d2-a2b2-39287790e22a",
+   "name": "ЕЛСЕВ Лореал Лифтер Регенератор 200мл",
+   "members": [
+    "e492f7dd-e9e7-48af-b892-94bf0db623ef",
+    "2f8249b3-846c-4693-be19-c3eb5349309f"
+   ]
+  },
+  {
+   "keep": "cc5402de-ed94-478a-8b1e-a963f829e645",
+   "gone": "66bc9705-3988-41b8-bf31-ede54922f917",
+   "name": "ЕЛСЕВ Колаген Лифт Регенератор",
+   "members": [
+    "42b44df3-af7b-4b99-ad8d-065d955555af"
+   ]
+  },
+  {
+   "keep": "cc5402de-ed94-478a-8b1e-a963f829e645",
+   "gone": "f3db0097-2ab6-4089-accd-ab7b7a1af0f3",
+   "name": "ЕЛСЕВ Collagen Lifter Регенератор",
+   "members": [
+    "b8935fcf-fa92-40c8-a469-1712f65ceb59"
+   ]
+  },
+  {
+   "keep": "15ad8482-81a9-4789-88d1-367aa471e91e",
+   "gone": "adb4c949-9048-4179-afae-23462a4a73a8",
+   "name": "ЕЛСЕВ Rinse-Off Glycolic Gloss 200мл",
+   "members": [
+    "d88814f8-56a9-4f7a-bba5-bd1bb32566c4"
+   ]
+  },
+  {
+   "keep": "3e821030-6fa0-4c98-ac09-af6f11b42db0",
+   "gone": "98952dce-85d6-4928-b08c-bba8012ca478",
+   "name": "ЕЛСЕВ Glycolic Gloss Регенератор",
+   "members": [
+    "42cf03ec-7d4e-4416-beea-642ff8e25b47"
+   ]
+  },
+  {
+   "keep": "14a5b750-3657-4725-8a76-463691d3e5bd",
+   "gone": "47833fbe-06ca-4754-bddf-7d33322a3e00",
+   "name": "ЕЛСЕВ Лореал Регенератор Гликолик 150мл",
+   "members": [
+    "1aa65902-6f81-4e4d-af99-785e9682c422"
+   ]
+  },
+  {
+   "keep": "14a5b750-3657-4725-8a76-463691d3e5bd",
+   "gone": "f67a035f-848b-427d-9e2e-bbc9081ec371",
+   "name": "ЕЛСЕВ Регенератор Glycolic Gloss 150мл",
+   "members": [
+    "cfcef66f-c19a-4932-9663-78f4d3e4f392"
+   ]
+  },
+  {
+   "keep": "c177abd6-648f-4199-91c9-c07d6a298539",
+   "gone": "2bb4732b-3213-42a0-9c8e-35119341debf",
+   "name": "ЕЛСЕВ Гликолик Шампон За Коса 200 мл",
+   "members": [
+    "c88f53ea-777b-4c31-9203-8cc3d460fd90"
+   ]
+  },
+  {
+   "keep": "c177abd6-648f-4199-91c9-c07d6a298539",
+   "gone": "ba470691-d0d2-4957-82ca-7469daca2be9",
+   "name": "ЕЛСЕВ Шампон Glukolik 200мл",
+   "members": [
+    "b1c9eaff-0498-4acc-bb9a-ff105f20ab97"
+   ]
+  },
+  {
+   "keep": "7455817a-798f-478a-ad03-d3927dad83d9",
+   "gone": "feffe6c5-2b38-4b8f-9758-d7a73d9a49fb",
+   "name": "ЕЛСЕВ Шампон Глос Кор 400мл",
+   "members": [
+    "53094203-7c4a-4f90-919f-644c6963a1bc"
+   ]
+  },
+  {
+   "keep": "205dd1fe-a07d-47f7-b03b-c8926f735c3f",
+   "gone": "782c45e8-62cc-44d7-969b-ef8295dec6f1",
+   "name": "ЕЛСЕВ Лореал Гликолик Глос Серум 200мл",
+   "members": [
+    "5446015b-78ff-4358-b51b-b0544cb75a3b"
+   ]
+  },
+  {
+   "keep": "205dd1fe-a07d-47f7-b03b-c8926f735c3f",
+   "gone": "e80e933d-931b-4b6e-8559-b745ee6499ea",
+   "name": "ЕЛСЕВ Серум За Коса Лив Ин Глос Кор 200 мл",
+   "members": [
+    "9df7cbef-86cf-43ac-92c9-8423851e4b50"
+   ]
+  },
+  {
+   "keep": "205dd1fe-a07d-47f7-b03b-c8926f735c3f",
+   "gone": "101c9e35-03f9-4ad3-84a1-5cf1fdecf50f",
+   "name": "ЕЛСЕВ Гликолик Глос Лив-Ин Третман",
+   "members": [
+    "f946c1ab-0942-42fc-9187-3866e64d6fe8"
+   ]
+  },
+  {
+   "keep": "a5ccf29c-aeec-4b5f-baad-5d38b9ab105c",
+   "gone": "211ac63b-83ba-42d5-a1d6-ba0a466d80d2",
+   "name": "ЕЛСЕВ Арги Резист Регенератор 200мл",
+   "members": [
+    "7b40217a-a5d1-4e84-9402-1f4a6117f32c"
+   ]
+  },
+  {
+   "keep": "a5ccf29c-aeec-4b5f-baad-5d38b9ab105c",
+   "gone": "9f2d0e84-4229-41bb-915c-1683b3854d4e",
+   "name": "ЕЛСЕВ Arginine Resist Балзам",
+   "members": [
+    "5f0cbefb-5dc0-433c-bb03-422ed5eb5291"
+   ]
+  },
+  {
+   "keep": "e78425b1-9e89-4765-9244-f33687f49cc5",
+   "gone": "035fcd77-5cb2-4b94-8607-bf36a01cc991",
+   "name": "ЕЛСЕВ Шампон Аргинин 400 мл.",
+   "members": [
+    "8f9c7ba1-deb9-4830-a9ab-4b451b302ea1"
+   ]
+  },
+  {
+   "keep": "c112885e-9e12-44a4-a871-4445274887df",
+   "gone": "0d3ce8de-2062-4323-98e3-12048a8e0a9a",
+   "name": "ЕЛСЕВ Регенератор За Коса Gro.boste 150мл",
+   "members": [
+    "04ebb13a-7bf0-43ab-898c-9beb40f7baeb"
+   ]
+  },
+  {
+   "keep": "45960fa1-a6d3-4ac5-9c96-d9a7ffd9c92b",
+   "gone": "b5ce2298-d2e1-4749-882d-6605c92a1183",
+   "name": "ЕЛСЕВ Лореал Шампон Гроут Бустер",
+   "members": [
+    "a8140c53-4895-4ea8-95d4-b2e3b6f52101"
+   ]
+  },
+  {
+   "keep": "45960fa1-a6d3-4ac5-9c96-d9a7ffd9c92b",
+   "gone": "76acf9db-1672-46e8-b1f0-3a746769b5ae",
+   "name": "ЕЛСЕВ Шампон Growth Booster 200мл",
+   "members": [
+    "59470d58-b43c-41bc-b562-6258607ca3ae"
+   ]
+  },
+  {
+   "keep": "45960fa1-a6d3-4ac5-9c96-d9a7ffd9c92b",
+   "gone": "c9c89d42-7c32-423c-8d56-fab3f2700220",
+   "name": "ЕЛСЕВ Шампон Бустер За Растење 200 мл",
+   "members": [
+    "3653f27f-fa3a-4001-bd5a-ed4759c24901"
+   ]
+  },
+  {
+   "keep": "1965795b-9a09-4a77-8efb-ae4b90c71dfc",
+   "gone": "2f8851fd-77d8-4d17-90fd-4316dccfafda",
+   "name": "ЕЛСЕВ Лореал Гроут Бустер Серум",
+   "members": [
+    "a7ee955d-0075-42ea-a066-65b490fcdb43"
+   ]
+  },
+  {
+   "keep": "ed372d58-e14c-4807-9e87-01272e879446",
+   "gone": "427442b8-54f6-4959-a004-1562ca797198",
+   "name": "ЕЛСЕВ Лореал Дрим Лонг Маска За Коса 300мл",
+   "members": [
+    "b95889ef-279a-4198-8c4b-0ec8372befbf"
+   ]
+  },
+  {
+   "keep": "d36cfc43-6c27-4214-87e8-2972d3a0a8da",
+   "gone": "1587eebc-dfc3-4380-95f0-65767e6c6f59",
+   "name": "ЕЛСЕВ Спреј За Коса 150мл",
+   "members": [
+    "39d64fa5-7342-4f93-9975-62cfdf381196"
+   ]
+  },
+  {
+   "keep": "d36cfc43-6c27-4214-87e8-2972d3a0a8da",
+   "gone": "d138a223-9bd2-49ab-ba1b-34c3d0a27681",
+   "name": "ЕЛСЕВ Спреј За Коса Iron 150мл",
+   "members": [
+    "805ad1a9-f094-43da-8c60-c87fc667e5da"
+   ]
+  },
+  {
+   "keep": "d36cfc43-6c27-4214-87e8-2972d3a0a8da",
+   "gone": "6d0e7613-467f-436b-aabe-2bb1f24d11fd",
+   "name": "ЕЛСЕВ Лореал Лонг Спреј За Коса 150мл",
+   "members": [
+    "794dbea0-587f-4d78-a1ab-60ba7f3a3181"
+   ]
+  },
+  {
+   "keep": "a708b894-dfee-487b-85e0-dfb275141c0a",
+   "gone": "8503b7f6-c097-4440-bff6-afadff5c64e8",
+   "name": "ЕЛСЕВ Лореал Шампон Колаген 400мл",
+   "members": [
+    "32171b2c-9c89-4ca3-ba4c-2ac5c45f0b71"
+   ]
+  },
+  {
+   "keep": "0f4dbd5b-dac1-4d49-b962-67eb9153f665",
+   "gone": "eff515d3-734b-4181-9136-e0c4a7654339",
+   "name": "ЕЛСЕВ Лореал Шампон Колаген Лифт 250мл",
+   "members": [
+    "d0507f02-8498-4c9e-931b-ff8a9470ffd8"
+   ]
+  },
+  {
+   "keep": "80291b72-7be4-428c-a4c5-335972e59b67",
+   "gone": "447a556c-1b2d-4b86-9dd4-fe67434a2d6c",
+   "name": "ЕЛСЕВ Лифтер Спреј За Коса 200мл",
+   "members": [
+    "2f0247d0-45ed-40c0-b2a6-5db32e63e1c8"
+   ]
+  },
+  {
+   "keep": "80291b72-7be4-428c-a4c5-335972e59b67",
+   "gone": "db80f182-29d5-46a0-b408-af4b0e01be60",
+   "name": "ЕЛСЕВ Спреј За Волумен Колаген Лифт 200мл",
+   "members": [
+    "225572a3-9396-4644-989d-ecb6108532ed"
+   ]
+  },
+  {
+   "keep": "700552ea-2f53-4065-baf4-b43aa60e5234",
+   "gone": "1061d2a3-aad4-4b30-b801-c5b4d8909f7a",
+   "name": "ЕЛСЕВ Лореал Шампон Тотал Репеар 5 250мл",
+   "members": [
+    "7449e46b-14f4-410e-9125-3a272ad94dfb"
+   ]
+  },
+  {
+   "keep": "700552ea-2f53-4065-baf4-b43aa60e5234",
+   "gone": "ab8d63cb-afae-4a92-b84a-66a714d2781a",
+   "name": "ЕЛСЕВ Шампон Тотал 250мл",
+   "members": [
+    "684004bb-4da5-4e54-bac6-e7ac22135746"
+   ]
+  },
+  {
+   "keep": "700552ea-2f53-4065-baf4-b43aa60e5234",
+   "gone": "212638cb-513c-4299-bd61-1cb7d2b89d33",
+   "name": "ЕЛСЕВ Total Repair 5 Шампон",
+   "members": [
+    "b2ba5857-4106-43f0-9024-728ef84640fd"
+   ]
+  },
+  {
+   "keep": "bd7bd594-c197-4a54-82ee-b91e3d8ceab6",
+   "gone": "004d5746-0346-4a01-b673-a23521600257",
+   "name": "ЕЛСЕВ Лореал Шампон Total Repair 5 400мл",
+   "members": [
+    "a16acf61-0208-4504-bbe9-bed9557d4b16"
+   ]
+  },
+  {
+   "keep": "bd7bd594-c197-4a54-82ee-b91e3d8ceab6",
+   "gone": "9b92b398-cb75-4eb0-85d9-baf5c3bff892",
+   "name": "ЕЛСЕВ Total Repair 5 Шампон",
+   "members": [
+    "fcd4bd53-82da-4345-a141-c932e6b3f5f8"
+   ]
+  },
+  {
+   "keep": "1aa557d4-6450-4b92-b664-e97c59311ca5",
+   "gone": "c6809f31-4432-41e2-9852-812ef61d83f8",
+   "name": "ЕЛСЕВ Лореал Тотал Репаир 5 Маска За Коса 300мл",
+   "members": [
+    "437ae3a7-57fc-4975-8c6c-3fcab30b2758"
+   ]
+  },
+  {
+   "keep": "55d5426e-62ac-4bd7-86e7-7cb1f6233e97",
+   "gone": "ebd639db-bde6-455e-aea1-4e5d3634f243",
+   "name": "ЕЛСЕВ Лореал Маска За Коса Колор Вив 300мл",
+   "members": [
+    "fd412a36-74d8-4d8c-83db-ef92f3607b6f"
+   ]
+  },
+  {
+   "keep": "d3609120-5eb6-4de4-bb43-84ec16b51503",
+   "gone": "cfb3ec3b-05b9-4000-b74f-28f85798212e",
+   "name": "ЕЛСЕВ Лореал Маска За Коса Фул Ресист 300мл",
+   "members": [
+    "32f89d48-c384-4b43-8b26-588921c06bde"
+   ]
+  },
+  {
+   "keep": "6a824907-b4e2-4f38-8bd7-a71d31a5ef2e",
+   "gone": "34d18910-f013-4f52-9429-38585540c42f",
+   "name": "ЕЛСЕВ Лореал Шампон Фул Ресист Оомл",
+   "members": [
+    "2e7d084c-c27c-4e1c-a8a6-5c16d3d16dfd"
+   ]
+  },
+  {
+   "keep": "36d28a63-c11b-4cd8-bee7-cbf1d7663913",
+   "gone": "363ca1d1-21be-4cbb-a222-33a1727cb27e",
+   "name": "ЕЛСЕВ Лореал Шампон Дрим Лонг 400мл",
+   "members": [
+    "772394a2-3bab-4aef-9de4-691adb8c758d"
+   ]
+  },
+  {
+   "keep": "badfe68f-73da-461a-b4f7-5c3fe60e4a2c",
+   "gone": "1d59de4c-bdc5-4b6f-96ac-e3a76fd93e6e",
+   "name": "ЕЛСЕВ Шампон Колор 250мл",
+   "members": [
+    "ce84529f-726c-4a71-9938-730583767af8"
+   ]
+  },
+  {
+   "keep": "ae09ef6b-d74a-43d2-b0cc-8ac52683dad9",
+   "gone": "12dd6652-f64e-4cde-861d-6ff301969f83",
+   "name": "ЕЛСЕВ Color Vive Регенератор",
+   "members": [
+    "7fa624c6-ba8c-4cc3-a9b9-a336e3367ee5"
+   ]
+  },
+  {
+   "keep": "9f3684b2-1038-4c03-b669-942284f2dafa",
+   "gone": "4c55eb43-d93f-4939-946d-440eded2c07e",
+   "name": "ЕЛСЕВ Аргинин Резист Маска За Коса",
+   "members": [
+    "6f7310c2-3e46-4047-b991-6b2de6e9d1c0"
+   ]
+  },
+  {
+   "keep": "b38332d4-ed5b-4caa-b0a3-e39a02f61c5d",
+   "gone": "9fc1cda7-5c90-44d4-89d0-791a417a8f76",
+   "name": "ЕЛСЕВ Гликолик Глос Маска За Коса",
+   "members": [
+    "67619351-6bf9-4a40-a2c4-59fcaf7c499e"
+   ]
+  }
+ ],
+ "images": []
+}
