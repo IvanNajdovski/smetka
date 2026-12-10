@@ -100,7 +100,8 @@
     "statTowns": "Towns",
     "statProducts": "Products today",
     "viewDeals": "This week's deals",
-    "findStore": "Find a store"
+    "findStore": "Find a store",
+    "flyersTitle": "{chain} flyers"
   },
   "ChainTabs": {
     "scrollLeft": "Scroll left",

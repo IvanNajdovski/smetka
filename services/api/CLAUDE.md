@@ -959,7 +959,7 @@ Department rows also carry `subcategories` (each with its product count,
 biggest first, from the same `cur` CTE) for the row's own chips.
 
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
-otherwise), its highlights and flyers taken from the cached hero slide (so
+otherwise), its highlights, flyers, `priceLevel` and `priceMoves` taken from the cached hero slide (so
 they match the home page; empty when the chain has no slide), and its
 stores (not `excluded_from_comparison`) with coordinates from
 `services/ingest`'s `geocode_stores.py`. `approximate` is

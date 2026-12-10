@@ -237,6 +237,9 @@ export interface IChainPage {
   day?: string;
   highlights: ILandingHighlight[];
   flyers: IChainFlyer[];
+  /** its price level and this week's shelf price moves (as on its hero slide) */
+  priceLevel?: ILandingSlide['priceLevel'];
+  priceMoves?: ILandingSlide['priceMoves'];
   stores: IChainStore[];
   /** towns with a store, most stores first */
   cities: { city: string; count: number }[];

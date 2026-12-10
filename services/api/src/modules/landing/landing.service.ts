@@ -1910,6 +1910,8 @@ export class LandingService implements OnApplicationBootstrap {
       day: hero.day,
       highlights: slide?.highlights ?? [],
       flyers: slide?.flyers ?? [],
+      priceLevel: slide?.priceLevel,
+      priceMoves: slide?.priceMoves,
       stores,
       cities: storeCities(stores),
     };

@@ -362,10 +362,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
   hero's logo, the department page's heading and the product page's price
   rows; product cards don't link chains, the card is already a link): the
-  chain with website, store count and flyers, its hero highlights
+  chain with website and store count, the same `chain-price-panel` as its
+  hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, then everything it
-  sells on the compare list. **Server-rendered**: `page.tsx` fetches
+  `maps/store-map` beside a list with a town filter, everything it
+  sells on the compare list, its brands, and its flyers last (`#flyers`,
+  where the hero's flyer link lands). **Server-rendered**: `page.tsx` fetches
   `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
   `API_URL` overrides the base on the server), passes it as react-query
   `initialData`, sets `generateMetadata` and revalidates hourly. Anything a

@@ -16,6 +16,7 @@ import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-ch
 import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-new-products.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { CompareProductList } from '@/components/lists/compare-product-list/compare-product-list.component';
+import { ChainPricePanel } from '@/components/layouts/chain-price-panel/chain-price-panel.component';
 import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
 import { BrandSpotlight } from '@/components/layouts/brand-spotlight/brand-spotlight.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -30,11 +31,11 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
 // town / product counts, buttons to the deals, the map and its website; the
-// logo on its colour on the right, wide screens only, the current flyers
-// on their own row under it), its home
+// price panel on its colour on the right, as on its home slide), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
-// everything it sells on the compare list
+// everything it sells on the compare list, its brands, and its current
+// flyers last (#flyers, the home slide's flyer link lands there)
 export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   const t = useTranslations('ChainPage');
   const tc = useTranslations('ChainHero');
@@ -72,6 +73,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   const { chain } = data;
   const pinnedCount = data.stores.filter((s) => s.lat !== undefined).length;
   // the chain's own colour (chains.brand_color) tints the header, as on the home hero
+  const hasPrices = Boolean(data.priceLevel || data.priceMoves);
   const accent = { '--chain': chain.brandColor ?? 'var(--color-teal)' } as CSSProperties;
   const stats = [
     { label: t('statStores'), value: data.stores.length },
@@ -158,32 +160,29 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
             </div>
 
             <div
-              id="flyers"
-              className={`relative min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-card border border-line bg-surface ${
-                data.flyers?.length ? 'flex' : 'hidden lg:flex'
+              className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
+                hasPrices ? 'flex' : 'hidden lg:flex'
               }`}
             >
-              {/* one box on the chain's colour. With flyers, the flyers fill it,
-                  large and centred from lg (the logo is already beside the name); a
-                  phone sees them in a row. Without flyers it shows the logo, from lg
-                  only (on a phone the logo sits beside the name). */}
-              <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
-              <div aria-hidden className={`relative hidden min-h-64 flex-1 items-center justify-center ${data.flyers?.length ? '' : 'lg:flex'}`}>
-                {chain.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img
-                    src={resolveAssetUrl(chain.logoUrl)}
-                    alt=""
-                    className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
-                  />
-                ) : null}
-              </div>
-              {data.flyers?.length ? (
-                <div className="relative px-4 pt-3 pb-2 lg:flex lg:min-h-64 lg:flex-1 lg:flex-col lg:justify-center lg:p-6">
-                  <p className="text-xs font-medium tracking-wide text-ink-2 uppercase lg:sr-only">{tc('flyers')}</p>
-                  <FlyerList flyers={data.flyers} chainName={chain.name} large />
+              {/* one box on the chain's colour, as on its home slide: its price
+                  level and this week's shelf price moves; a chain with neither
+                  shows its logo (from lg; on a phone it sits beside the name).
+                  The flyers have their own section at the foot of the page. */}
+              <div aria-hidden className="absolute inset-0 bg-(--chain)/10" />
+              {hasPrices ? (
+                <ChainPricePanel chainSlug={chain.slug} priceLevel={data.priceLevel} priceMoves={data.priceMoves} />
+              ) : (
+                <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+                  {chain.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                    <img
+                      src={resolveAssetUrl(chain.logoUrl)}
+                      alt=""
+                      className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+                    />
+                  ) : null}
                 </div>
-              ) : null}
+              )}
             </div>
           </div>
         </header>
@@ -257,6 +256,15 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
       </section>
 
       <BrandSpotlight chain={{ slug: chain.slug, name: chain.name }} />
+
+      {data.flyers?.length ? (
+        <section id="flyers" aria-labelledby="flyers-heading" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pb-16 sm:px-6">
+          <h2 id="flyers-heading" className="mb-4 text-xl font-semibold tracking-tight">
+            {t('flyersTitle', { chain: chain.name })}
+          </h2>
+          <FlyerList flyers={data.flyers} chainName={chain.name} />
+        </section>
+      ) : null}
     </>
   );
 };

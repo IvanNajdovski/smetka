@@ -100,7 +100,8 @@
     "statTowns": "Градови",
     "statProducts": "Производи денес",
     "viewDeals": "Акции оваа недела",
-    "findStore": "Најди продавница"
+    "findStore": "Најди продавница",
+    "flyersTitle": "Флаери на {chain}"
   },
   "ChainTabs": {
     "scrollLeft": "Лизгај лево",

@@ -100,7 +100,8 @@
     "statTowns": "Qytete",
     "statProducts": "Produkte sot",
     "viewDeals": "Ofertat e kësaj jave",
-    "findStore": "Gjej një dyqan"
+    "findStore": "Gjej një dyqan",
+    "flyersTitle": "Fletëpalosjet e {chain}"
   },
   "ChainTabs": {
     "scrollLeft": "Lëviz majtas",
