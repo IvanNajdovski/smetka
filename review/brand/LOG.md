@@ -637,5 +637,11 @@ Page: site, logo, EN/MK/SQ text OK. 14 → 12 golds (`ops/024_airwaves.json`):
 cassis bottle and cassis dragée duplicates merged; KAM's "КАСИК" (cassis)
 linked to the cassis dragées. The one-listing brand "Ервејс Екстрим /
 Airwaves Xtreme" merged into Airwaves (`fix/024_airwaves_xtreme.json`) and
-Amaro's Extreme bottle linked. Left alone: flavourless rows (Viola's
-"drazei +" and "bottle x46", Ramstore/Montenegro "ДРАЖЕИ", Zegin's bottle).
+Amaro's Extreme bottle linked. Flavourless rows (`ops/024a_airwaves_plain.json`): Montenegro's "ЕРВЕЈВС
+ДРАЖЕИ" carries barcode 50173167, whose Open Food Facts photo is the
+Menthol & Eucalyptus pack; Ramstore's "ЕИРВЕЈС ДРАЖЕИ" is the one flavour
+Ramstore doesn't otherwise list, so both joined Menthol & Eucalyptus.
+Zegin's "ROK AIRWAVES BOTTLE" pairs with its "BOTTLE BLACKCURRANT" (every
+other ROK row names its regular twin), so it joined the cassis bottle.
+Left alone: Viola's "drazei +" and "mastiki bottle x46" (Viola lists one of
+each, nothing tells the flavour). 10 golds.
