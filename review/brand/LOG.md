@@ -1365,3 +1365,28 @@ Intensive Color Creme N1 (1-0) Black".
 
 Images: 27 of 30 imageless golds at 3+ chains; none exact for Natural
 909, ICC 5-1 or Deluxe 900.
+
+## 056 Syoss (Henkel), 11 chains
+
+syoss.net. Products: 178 → 94 (`ops/056_syoss.json`).
+Hair colours keyed by shade code (no gold mixed two codes): 33 codes,
+63 duplicates merged; Zito's "АРКТИЧКА РУСА" joined 10-13. Lines in
+names: plain Color/Baseline and Oleo Intense (1-10, 3-10, 4-18, 4-60,
+5-54, 5-86, 5-92, 6-10, 6-76, 7-10, 7-77, 8-05, 9-10).
+dm OCR twins merged: 259 ml repair conditioner, "З00МЛ" glaze and max
+hold hairsprays, "44ОМЛ" Intense Plex shampoo, 3 keratin heat sprays.
+Singles joined: Tinex Keratin Perfection 400 ml (= 440), Color (= Color
+Guard), Repair Therapy, keratin conditioner, heat spray; Vero glaze
+conditioner, Full Hair 5D shampoo, Volume Lift mousse; Ramstore curls
+conditioner; Spar men's shampoo; dm/Montenegro anti-grease dry shampoo
+into the oily-hair one (user OK); dm volume dry shampoo into Volume Lift.
+Moved: Spar "DRAJ 200ML VOLUMEN" from Pure Volume to Volume Lift dry
+shampoo (user OK).
+Left: Zegin's sizeless anti-dandruff and curls shampoos, KAM's two
+500 ml shampoos, dm's "ПЈУР" dry shampoo (Pure what?), Ramstore's
+"СПРЕЈ ЗА КОСА КЕРАТИН".
+Names: "СЈОС Боја За Коса <code> <shade>", "СЈОС Олео Интенз Боја За
+Коса <code> <shade>", products by line ("СЈОС Шампон Кератин
+Перфекшн 440мл").
+
+Images: 19 of 19 imageless golds at 3+ chains.
