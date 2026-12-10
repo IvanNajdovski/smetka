@@ -24,6 +24,7 @@ export const INGEST_JOB_OPTIONS: { value: IngestJobEnum | ''; label: string }[] 
   { value: '', label: 'All ingest jobs' },
   { value: IngestJobEnum.PollDaily, label: 'Poll' },
   { value: IngestJobEnum.RunDaily, label: 'Daily (11:00)' },
+  { value: IngestJobEnum.RunDailySlow, label: 'Tinex (11:00)' },
   { value: IngestJobEnum.RunRsDaily, label: 'Serbia (11:15)' },
   { value: IngestJobEnum.Manual, label: 'Manual' },
 ];

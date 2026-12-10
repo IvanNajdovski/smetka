@@ -32,6 +32,8 @@ export enum PipelineRunSourceEnum {
 export enum IngestJobEnum {
   PollDaily = 'poll_daily',
   RunDaily = 'run_daily',
+  /** the 11:00 run of the chains that take most of the day (Tinex), in a queue of their own */
+  RunDailySlow = 'run_daily_slow',
   RunRsDaily = 'run_rs_daily',
   /** the admin's "Ingest now" on the Chains page */
   Manual = 'manual',
