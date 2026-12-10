@@ -44,6 +44,13 @@ settled.
   (`ca853eb3`): Maggi sells one chili and one chicken cup, so likely two
   pairs. Alpine soup 46 vs 47 g (`a65f3dcf`, `965fd046`).
 
+- **Elmex** caries mouthwash 400 ml: `5f94cddc` (dm, Tinex, Viola,
+  Zegin) vs `622b6541` (Ramstore, Vero, Zegin); Zegin lists both, so left
+  apart, but they may be one product. Junior paste 75 ml `23da47d1` vs
+  "6-12 years" 75 ml `2c2f217d` (dm in both). Zegin's sizeless pairs
+  (`fe088c6c`/`f15ffe94`, `a6e3dba2`/`91924a99`, `7bf908ac`/`b8773e2e`)
+  probably match the 75 ml products but Zegin lists each twice.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
