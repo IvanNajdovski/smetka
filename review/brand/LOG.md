@@ -1196,3 +1196,30 @@ scent names (Ѓурѓевак = Lily of the Valley).
 
 Images: 10 of 13 imageless golds at 3+ chains (Selection Fresh 8 kg, Baby
 Care 800 ml and Blue Angel softener had no exact pack).
+
+## 049 Mixa (L'Oréal), 12 chains
+
+Page: logo and text OK.
+
+Products: 91 → 40 (`ops/049_mixa.json`, `049b_mixa_serum.json`). Zegin,
+Viola, Eurofarm and Tinex list in Latin/English, dm by ingredient
+("САЛИЦИЛНА КИСЕЛИНА+НИАЦИНАМИД" = Anti-Imperfection serum), so most
+products were 2-4 golds; merged into one per product across the face
+(Anti-Imperfection serum/fluid/gel, Anti-Dryness serum = the hyaluronic
+acid serum, Anti-Dark Spots serum/fluid, Hyaluron Light/Rich/Night,
+Vitamin C serum), body (Ceramide, Panthenol, Cica Urea creams and
+lotions), hand (Allantoin) and baby lines.
+Untangled: the oily baby shampoo & bath ("МАСЛЕНА", Mixa's orange
+bottle) from the plain 2-in-1, with Ramstore, Viola, Zito and Zur moved
+across; Hyaluron Rich (Spar, Vero, Viola) out of the Night group;
+Ramstore's "ФЛУИД ЗА СУВА КОЖА" out of Anti-Imperfection into
+Anti-Dryness. Anti-Dryness fluid with and without SPF50 kept apart
+(Tinex lists both).
+Left: Ramstore's bare "КРЕМА ЗА ЛИЦЕ ХИЈАЛУРОН 50МЛ" (its own gold, with
+a Night photo; Ramstore also lists Rich and Night), Spar's "BABY WASH"
+vs "2 VO 1", dm's 50 ml gel, Viola's 400 ml body lotion.
+Names: line first in Cyrillic (Анти Имперфекшн, Хијалурон Рич,
+Цика Уреа, Бебе …).
+
+Images: 1 of 4 imageless golds at 3+ chains (Baby Wash); the
+anti-dryness fluids had no exact pack.

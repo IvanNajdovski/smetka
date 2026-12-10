@@ -1,0 +1,43 @@
+{
+ "brand": {
+  "id": "fd6b83fd-2d14-487b-88e5-ee1ee63dab85",
+  "canonical_name": "Микса",
+  "canonical_name_en": "Mixa",
+  "website_url": "https://www.mixa.fr/",
+  "logo_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-logo-9f473c5749.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-image-ff9fc7ee21.webp",
+  "logo_source_url": null,
+  "description": "Mixa is L'Oréal's French skin care brand for sensitive skin. It makes body balms, face creams and serums and baby care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Микса е францускиот бренд на L'Oréal за нега на чувствителна кожа. Произведува балсами за тело, креми и серуми за лице и нега за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Mixa është marka franceze e L'Oréal për kujdesin e lëkurës së ndjeshme. Prodhon balsame trupi, kremra e serume fytyre dhe kujdes për foshnja."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "ac9a1712-d27f-4f6c-9b4a-1b703b5994eb",
+   "gone": "0de2623c-c149-46a6-a9de-428bc4c87ba1",
+   "name": "МИКСА Хијалуронска Киселина Серум За Лице 30мл",
+   "members": [
+    "3f8be8d0-b661-47ae-bb7f-32c74e6acfdf",
+    "b7c818d9-48bf-4731-a0fb-b96969e9618f",
+    "fc938618-55c7-4b5c-a68e-bb3667947907",
+    "9b1816f7-eb9d-4ab8-84af-d3bd52fe78b4"
+   ]
+  }
+ ],
+ "images": []
+}

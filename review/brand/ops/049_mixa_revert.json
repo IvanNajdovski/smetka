@@ -1,0 +1,492 @@
+{
+ "brand": {
+  "id": "fd6b83fd-2d14-487b-88e5-ee1ee63dab85",
+  "canonical_name": "Микса",
+  "canonical_name_en": "Mixa",
+  "website_url": "https://www.mixa.fr/",
+  "logo_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-logo-9f473c5749.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-image-ff9fc7ee21.webp",
+  "logo_source_url": null,
+  "description": "Mixa is L'Oréal's French skin care brand for sensitive skin. It makes body balms, face creams and serums and baby care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Микса е францускиот бренд на L'Oréal за нега на чувствителна кожа. Произведува балсами за тело, креми и серуми за лице и нега за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Mixa është marka franceze e L'Oréal për kujdesin e lëkurës së ndjeshme. Prodhon balsame trupi, kremra e serume fytyre dhe kujdes për foshnja."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "bb78ea9c-9ed4-49ac-8596-b91d6ab081b6",
+   "from": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "to": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7"
+  },
+  {
+   "silver": "adca6098-1638-4f7f-8dac-dbe53c4fcd95",
+   "from": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "to": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7"
+  },
+  {
+   "silver": "f4217d5e-1e16-4afc-b1b0-d3bbeb71c511",
+   "from": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "to": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7"
+  },
+  {
+   "silver": "4201a0f6-5692-4597-b596-daa92dc1367d",
+   "from": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "to": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7"
+  },
+  {
+   "silver": "fd99d9dd-194e-415e-ae65-fdb712e62875",
+   "from": "9eec3d2e-86ff-4eb3-b677-528338f3cf98",
+   "to": "1c100701-4af6-4f49-8528-fbd59666452e"
+  },
+  {
+   "silver": "368b8377-7ad9-4318-b17b-bc97d0cd45bf",
+   "from": "9eec3d2e-86ff-4eb3-b677-528338f3cf98",
+   "to": "1c100701-4af6-4f49-8528-fbd59666452e"
+  },
+  {
+   "silver": "afc25e92-446a-4197-a65b-7e65ea29618a",
+   "from": "9eec3d2e-86ff-4eb3-b677-528338f3cf98",
+   "to": "1c100701-4af6-4f49-8528-fbd59666452e"
+  },
+  {
+   "silver": "f1465f67-ecf7-4b27-8aff-ea1097cf123f",
+   "from": "9eec3d2e-86ff-4eb3-b677-528338f3cf98",
+   "to": "3f006b13-d2a0-4095-988a-f79d5d8e3952"
+  },
+  {
+   "silver": "616d6ecc-fcdf-4e63-a03b-571b3c7daa46",
+   "from": "9eec3d2e-86ff-4eb3-b677-528338f3cf98",
+   "to": "3f006b13-d2a0-4095-988a-f79d5d8e3952"
+  },
+  {
+   "silver": "128658d0-b1d9-4d10-a8ce-50b77d7a2703",
+   "from": "605df97e-ddcf-40a9-956c-05136aab4046",
+   "to": "79513776-a34d-4275-b968-0a86bf1a83f4"
+  },
+  {
+   "silver": "4746c21f-8395-4dbf-ae94-6926e06e3aa1",
+   "from": "700f8af4-0156-4419-9e27-6e4b6c4acc92",
+   "to": "b2cc47aa-825c-4f83-b2f1-249f7babb884"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7",
+   "gone": "62e495e3-9026-409f-81a6-6523200e8a91",
+   "name": "МИКСА Купка Маслена За Бебе 400мл",
+   "members": [
+    "133b58af-caea-487a-8c68-b7f54ab51a03"
+   ]
+  },
+  {
+   "keep": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7",
+   "gone": "1ce2c3be-0819-4381-9c7b-bd5b982ac112",
+   "name": "МИКСА Шампон И Купка 400мл",
+   "members": [
+    "a5720b15-3bec-41b7-b1cc-672be8f6298e"
+   ]
+  },
+  {
+   "keep": "347190ba-d0b0-4cfd-af00-6e31ab52a3f7",
+   "gone": "fe3680fa-d20d-4e98-96ea-b4a2eda1b8ee",
+   "name": "МИКСА Бејби Маслен Шампон И Купка",
+   "members": [
+    "b93d6957-d0d3-426c-ac82-52b3e2d521eb"
+   ]
+  },
+  {
+   "keep": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "gone": "da1a9cf0-d857-495d-87ac-30579d0cc4a7",
+   "name": "МИКСА 2во1 Шампон И Купка 400мл",
+   "members": [
+    "824a3290-af72-4a2a-99e7-1245d13b13e9",
+    "8e79008a-026f-4373-82a5-59db37c728aa"
+   ]
+  },
+  {
+   "keep": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "gone": "8e9a3614-3a67-43b1-b8b7-498aef5d1123",
+   "name": "МИКСА 2во1 Шампон И Купка 400мл",
+   "members": [
+    "5cd3fc23-32e2-4a3e-ad9b-5acd87463f6f"
+   ]
+  },
+  {
+   "keep": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "gone": "775e4d54-5745-4432-9b86-c762497db4f3",
+   "name": "МИКСА Baby Wash 2 In 1 400мл",
+   "members": [
+    "d450c5a4-a372-4859-9f4c-5deb597128f0"
+   ]
+  },
+  {
+   "keep": "35affee8-b5fd-4f04-b914-c8f8794040cd",
+   "gone": "dca1e133-ecb7-4e58-9c8b-93bd40cf26c6",
+   "name": "МИКСА Бејби 2во1 Шампон И Купка",
+   "members": [
+    "8dfba0f3-224d-4839-98a7-37a89763b3cf"
+   ]
+  },
+  {
+   "keep": "1c100701-4af6-4f49-8528-fbd59666452e",
+   "gone": "65d74689-3e18-4b58-b9ef-f9c542eaf84b",
+   "name": "МИКСА Дневен Крем За Лице Хијалурон Рич 50мл",
+   "members": [
+    "c1caddaf-ea64-409d-8486-da3e917e8d2a"
+   ]
+  },
+  {
+   "keep": "1c100701-4af6-4f49-8528-fbd59666452e",
+   "gone": "8119e7d1-bd89-40c7-96eb-f9cc3e3e0349",
+   "name": "МИКСА Дневен Крем Хијалурон Рич 59мл",
+   "members": [
+    "ba852c23-8aac-4dc3-996f-bd43aca67f62"
+   ]
+  },
+  {
+   "keep": "1c100701-4af6-4f49-8528-fbd59666452e",
+   "gone": "29d978a3-6166-44c3-b597-7b931c114bc4",
+   "name": "МИКСА Hyaluron Rich Krema Za Lice",
+   "members": [
+    "5c9f0a07-1606-4cf7-bd17-cb738c6a6328"
+   ]
+  },
+  {
+   "keep": "3f006b13-d2a0-4095-988a-f79d5d8e3952",
+   "gone": "1b90ba8b-75ab-48fd-b913-572d8ac018db",
+   "name": "МИКСА Hyaluron Night - Ноќен Крем За Лице 50мл",
+   "members": [
+    "521a911f-76ca-450e-8b1a-39b244644b55"
+   ]
+  },
+  {
+   "keep": "3f006b13-d2a0-4095-988a-f79d5d8e3952",
+   "gone": "feb4fe60-0727-44d4-9ae6-de445faf24cc",
+   "name": "МИКСА Hyaluron Ноќен Крем За Лице",
+   "members": [
+    "5c9edbc5-e0ac-43b3-a4fb-0df63f6914d4"
+   ]
+  },
+  {
+   "keep": "3f006b13-d2a0-4095-988a-f79d5d8e3952",
+   "gone": "f4985f4c-ce93-4c62-9dcb-d851d90fe2d8",
+   "name": "МИКСА Hyaluron Ноќна Крема За Лице 50мл",
+   "members": [
+    "ed7d21be-27c3-4007-b042-a47cadf61d96"
+   ]
+  },
+  {
+   "keep": "cdb41c70-5d0a-4b65-9f57-477729e8d8d3",
+   "gone": "32d7be7d-bfd0-497c-9267-b12111a03fcd",
+   "name": "МИКСА Hyaluron Лесен Крем За Лице 50мл",
+   "members": [
+    "007b2be8-cc87-4161-b37c-cec5842df8e6"
+   ]
+  },
+  {
+   "keep": "cdb41c70-5d0a-4b65-9f57-477729e8d8d3",
+   "gone": "484e4d2c-ea4b-4bae-9c68-82e68f7749cf",
+   "name": "МИКСА Hyaluron Light Krem Za Lice",
+   "members": [
+    "8c3cfea3-648b-41d3-bc95-1d4cbe285d78"
+   ]
+  },
+  {
+   "keep": "cdb41c70-5d0a-4b65-9f57-477729e8d8d3",
+   "gone": "7da960c7-088c-4277-992d-df23d6034622",
+   "name": "МИКСА Дневен Крем За Лице Хијалурогел 50мл",
+   "members": [
+    "7491e985-2612-4a02-ab5f-e41ceec15570"
+   ]
+  },
+  {
+   "keep": "79513776-a34d-4275-b968-0a86bf1a83f4",
+   "gone": "0554d2b0-8aca-46c2-81b6-935f7758900f",
+   "name": "МИКСА Anti-Imperfection Серум За Лице 30мл",
+   "members": [
+    "07c2fd3d-6cfc-4f5f-a42b-a63166c6f6fc"
+   ]
+  },
+  {
+   "keep": "79513776-a34d-4275-b968-0a86bf1a83f4",
+   "gone": "4bf36737-2463-4976-8904-da744d7b89e5",
+   "name": "МИКСА Anti-Imperfection Serum Za Lice",
+   "members": [
+    "55067e84-f5ea-44b4-8a76-8695eb441ade"
+   ]
+  },
+  {
+   "keep": "605df97e-ddcf-40a9-956c-05136aab4046",
+   "gone": "0c067ee6-83ef-4712-b227-1c083022d0fd",
+   "name": "МИКСА Серум Против Темни Дамки",
+   "members": [
+    "3130a420-57fe-4abc-85d6-5f079aa0e802"
+   ]
+  },
+  {
+   "keep": "700f8af4-0156-4419-9e27-6e4b6c4acc92",
+   "gone": "36706aed-0481-4a4b-afc5-2928c8252048",
+   "name": "МИКСА Флуид За Лице Анти Имперфекшн 50 мл",
+   "members": [
+    "f017ef46-8326-4d1c-a2e1-6a27bfbd2a4c",
+    "8837798e-97cb-4ac1-8900-e29707fa1793"
+   ]
+  },
+  {
+   "keep": "700f8af4-0156-4419-9e27-6e4b6c4acc92",
+   "gone": "e20711b7-0f4f-4df0-aa32-b0f735873a73",
+   "name": "МИКСА Anti-Imperfection Флуид За Лице 50мл",
+   "members": [
+    "7559f913-627b-4ff6-a5cb-ae9d26749a6c",
+    "daf188d3-70ec-42b8-83bb-26fa1602f2ef"
+   ]
+  },
+  {
+   "keep": "b2cc47aa-825c-4f83-b2f1-249f7babb884",
+   "gone": "8f3cba6f-9920-4a52-a4c9-69d18c3ad4a5",
+   "name": "МИКСА Флуид За Лице Анти Драјнес 50мл",
+   "members": [
+    "0dc9f324-34f7-477c-8de4-ee878afbda8e"
+   ]
+  },
+  {
+   "keep": "4a50bd47-2a7e-44d3-9b4a-ba37bb338c8e",
+   "gone": "eeeba55a-a287-4f62-bfec-53d10c931df6",
+   "name": "МИКСА Флуид За Лице Анти Драјнес СПФ50 50мл",
+   "members": [
+    "ac2c8cf2-43bf-4633-b4e3-a8f228831358",
+    "0ede5b54-6901-4595-914d-ad55251938c8"
+   ]
+  },
+  {
+   "keep": "ac9a1712-d27f-4f6c-9b4a-1b703b5994eb",
+   "gone": "48ba2b9f-418b-4912-b053-18011d21ae14",
+   "name": "МИКСА Серум За Лице Анти Драјнес 30мл",
+   "members": [
+    "5928f527-503e-42be-8c61-b39870f25eba"
+   ]
+  },
+  {
+   "keep": "ac9a1712-d27f-4f6c-9b4a-1b703b5994eb",
+   "gone": "9f51fb5d-66dc-4181-a868-737520cb52bc",
+   "name": "МИКСА Anti-Dryness Серум За Лице",
+   "members": [
+    "15d2e848-e11e-4771-a0a3-9ca9fdc90af5"
+   ]
+  },
+  {
+   "keep": "92cfcd87-cfae-414c-b80d-65fc9ef1d2f7",
+   "gone": "3da31d76-311e-46a8-b5bd-a71720846776",
+   "name": "МИКСА Флуид Против Темни Дамки 50мл",
+   "members": [
+    "af60353b-5548-46ff-80b1-69aa024befda"
+   ]
+  },
+  {
+   "keep": "92cfcd87-cfae-414c-b80d-65fc9ef1d2f7",
+   "gone": "d51266b9-01b8-43e2-8689-1c464c80af95",
+   "name": "МИКСА Anti-Dark Spots Fluid Za Lice",
+   "members": [
+    "843f5e79-ed26-4ea5-83db-babecb677865"
+   ]
+  },
+  {
+   "keep": "92cfcd87-cfae-414c-b80d-65fc9ef1d2f7",
+   "gone": "f0d69f76-50b6-44a7-97af-e8610375850a",
+   "name": "МИКСА Крем За Лице Против Црни Дамки 50мл",
+   "members": [
+    "bf580ae5-9d25-4944-95b8-56d8b805079e"
+   ]
+  },
+  {
+   "keep": "0de2623c-c149-46a6-a9de-428bc4c87ba1",
+   "gone": "fce1ea16-b8c2-47a0-be4a-3e2e653fba4b",
+   "name": "МИКСА Серум За Лице Хијалуронска Киселина 30мл",
+   "members": [
+    "9b1816f7-eb9d-4ab8-84af-d3bd52fe78b4"
+   ]
+  },
+  {
+   "keep": "0de2623c-c149-46a6-a9de-428bc4c87ba1",
+   "gone": "5ea164d5-bcc9-443d-9288-2a78d327f083",
+   "name": "МИКСА Hyaluronic Acid Серум За Лице 30мл",
+   "members": [
+    "b7c818d9-48bf-4731-a0fb-b96969e9618f"
+   ]
+  },
+  {
+   "keep": "f4bbc711-42ba-40f6-b5ad-e3ddfb2b213a",
+   "gone": "2359e0a4-54c6-44e4-ba8c-0aef278049a3",
+   "name": "МИКСА Серум За Лице Витамин Ц/Гликолна Киселина 30мл",
+   "members": [
+    "12c5f01e-f8c2-41f9-92f5-07ce017833aa"
+   ]
+  },
+  {
+   "keep": "f4bbc711-42ba-40f6-b5ad-e3ddfb2b213a",
+   "gone": "bd1a2ce6-57b6-4ec5-81be-93d071d85024",
+   "name": "МИКСА Серум За Лице Витамин Гликолна Зомл",
+   "members": [
+    "caaa1af2-544e-4a83-82fd-464ad44e558f"
+   ]
+  },
+  {
+   "keep": "f4bbc711-42ba-40f6-b5ad-e3ddfb2b213a",
+   "gone": "06165558-7e0c-40bc-ac7f-99e34c1453b4",
+   "name": "МИКСА Витамин C Серум За Лице 30мл",
+   "members": [
+    "89e28298-01ed-44e1-a6f0-f9edc9edb5e2"
+   ]
+  },
+  {
+   "keep": "5f196af0-026e-4544-a3e3-16e008f8625a",
+   "gone": "b0784ad4-1a3b-403a-ac05-c21a8c067664",
+   "name": "МИКСА Anti-Imperfection Гел За Лице 150мл",
+   "members": [
+    "708b7644-b0ea-499e-bd7c-0f1039c0549d"
+   ]
+  },
+  {
+   "keep": "5f196af0-026e-4544-a3e3-16e008f8625a",
+   "gone": "7b41e720-f1eb-4e39-b0b6-e552e5cc6527",
+   "name": "МИКСА Anti-Imperfection Гел За Миење",
+   "members": [
+    "c33ad49f-06e3-4a74-90ba-8c796606467f"
+   ]
+  },
+  {
+   "keep": "9fd86483-ea71-45e2-a96c-c1566fba30cc",
+   "gone": "f94c12c7-ee69-4cba-af01-bc0f55ffc30f",
+   "name": "МИКСА Крем За Тело Кирамиде 400мл",
+   "members": [
+    "4e7b75f8-fe2b-488b-90dd-61ea7f1fa8f9"
+   ]
+  },
+  {
+   "keep": "9fd86483-ea71-45e2-a96c-c1566fba30cc",
+   "gone": "fecc3506-430b-47bd-a5b3-4ee92f732ad7",
+   "name": "МИКСА Крем За Тело Со Керамиди",
+   "members": [
+    "c03840b7-39c9-4a8e-8b1a-de0c7e51b77e"
+   ]
+  },
+  {
+   "keep": "9fd86483-ea71-45e2-a96c-c1566fba30cc",
+   "gone": "5ea07eb5-5d97-44c3-bcfe-225a73b8d104",
+   "name": "МИКСА Body Ceramide Крема За Тело 400мл",
+   "members": [
+    "653245d2-4792-4d9b-82c2-3445014e0d1c"
+   ]
+  },
+  {
+   "keep": "9fd86483-ea71-45e2-a96c-c1566fba30cc",
+   "gone": "eeb52d18-60f7-48e0-998e-4fdd852cb4eb",
+   "name": "МИКСА Ceramide Protect Крема",
+   "members": [
+    "6c7fa8a5-f149-417b-bb7d-c790a14c6a12"
+   ]
+  },
+  {
+   "keep": "f54d15e7-c7f3-42c1-abb7-a3b9f1b26b90",
+   "gone": "9b2968df-e10d-4b9a-8689-93e499213222",
+   "name": "МИКСА Ceramide Protect Лосион За Тело",
+   "members": [
+    "0d89faa9-3230-468c-8edd-8926d97e37f3"
+   ]
+  },
+  {
+   "keep": "ee5f25ea-2a88-4ed3-adb8-901230cbb22b",
+   "gone": "3e489819-828b-4cf6-a26c-90668a82255d",
+   "name": "МИКСА Body Пантенол Крема За Тело 400мл",
+   "members": [
+    "5af6b952-5709-4484-b60b-91a4ed8a8471"
+   ]
+  },
+  {
+   "keep": "ee5f25ea-2a88-4ed3-adb8-901230cbb22b",
+   "gone": "c2e2f46c-66c2-452c-aa7b-f3461220933e",
+   "name": "МИКСА Panthenol Comfort Krema",
+   "members": [
+    "589af782-e939-4bfe-8c26-46c8b33d330e"
+   ]
+  },
+  {
+   "keep": "68d4a8ce-5a87-4b8c-8b7a-4e4e372a8237",
+   "gone": "5501ba0c-8d09-45ef-a2ea-ff81198e45bc",
+   "name": "МИКСА Пантенол Уреа Лосион За Тело 400мл",
+   "members": [
+    "0e4f49fe-c36e-4db2-91a5-5613950d463b"
+   ]
+  },
+  {
+   "keep": "9eef0e0e-902c-4028-afc0-2bd8a31861bb",
+   "gone": "ee4da4ec-5818-4623-b0e1-577527ea6bbf",
+   "name": "МИКСА Body Urea Крема За Тело 400мл",
+   "members": [
+    "c3e76686-b611-48ce-99a4-3b9f6253cbf5"
+   ]
+  },
+  {
+   "keep": "9eef0e0e-902c-4028-afc0-2bd8a31861bb",
+   "gone": "db8f53f5-4cd4-4f92-b357-ce80db64a92f",
+   "name": "МИКСА Urea Cica Repair Крема",
+   "members": [
+    "1f2e8b9d-bf52-4d8c-a5cb-7ca3e518b70d"
+   ]
+  },
+  {
+   "keep": "3bc9989f-127e-44c5-a984-d896a8dff76a",
+   "gone": "d05f4c31-d14f-45a8-8c08-79b07d34f356",
+   "name": "МИКСА Urea Cica Repair Млеко За Тело",
+   "members": [
+    "2fe558ae-5dd1-4eac-af7c-97951899d68d"
+   ]
+  },
+  {
+   "keep": "55836a12-49e5-4986-a8fa-36930a292d46",
+   "gone": "879fd15e-63bc-4d84-b784-c957ebc2a6a7",
+   "name": "МИКСА Allantoin Restore Крема За Тело",
+   "members": [
+    "1c8a7799-b45a-4bf4-9502-6e46048e5fa6"
+   ]
+  },
+  {
+   "keep": "fcef40f1-9df7-4198-9015-3f057bd59179",
+   "gone": "58ba9972-5f53-4b2b-9e2d-c3c4d09f441f",
+   "name": "МИКСА Бебешко Масло Atopicalm",
+   "members": [
+    "e900be03-7a33-48f0-a4d7-64e7cecae822"
+   ]
+  },
+  {
+   "keep": "933db004-70dd-454f-a216-6351835b2573",
+   "gone": "7cf45e27-bfb5-46f4-be18-82acdb4b1d09",
+   "name": "МИКСА Бебе Мицеларен Шампон 300мл",
+   "members": [
+    "e98a6312-8a11-4b4a-9757-fb4eca0aedab"
+   ]
+  },
+  {
+   "keep": "933db004-70dd-454f-a216-6351835b2573",
+   "gone": "e035e5b1-2fda-4e09-84fa-e87daf48e6dc",
+   "name": "МИКСА Бејби Благ Мицеларен Шампон",
+   "members": [
+    "5c10dfc6-8843-49ab-8401-68abdff48be6"
+   ]
+  }
+ ],
+ "images": []
+}

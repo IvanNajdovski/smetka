@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "fd6b83fd-2d14-487b-88e5-ee1ee63dab85",
+  "canonical_name": "Микса",
+  "canonical_name_en": "Mixa",
+  "website_url": "https://www.mixa.fr/",
+  "logo_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-logo-9f473c5749.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/fd6b83fd-2d14-487b-88e5-ee1ee63dab85-image-ff9fc7ee21.webp",
+  "logo_source_url": null,
+  "description": "Mixa is L'Oréal's French skin care brand for sensitive skin. It makes body balms, face creams and serums and baby care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Микса е францускиот бренд на L'Oréal за нега на чувствителна кожа. Произведува балсами за тело, креми и серуми за лице и нега за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Mixa është marka franceze e L'Oréal për kujdesin e lëkurës së ndjeshme. Prodhon balsame trupi, kremra e serume fytyre dhe kujdes për foshnja."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "a1a0dced-0126-4b8e-9257-8a417f427516",
+   "url": "https://static.ladymakeup.pl/img/1/6/161707_500x500_Mixa_-_Baby_-_agodny_szampon_i_p_yn_do_k_pieli_2w1_-_Sk_ra_wra_liwa_i_delikatna_-_400_ml.jpg?1748425848"
+  }
+ ]
+}
