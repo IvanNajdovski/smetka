@@ -1,0 +1,72 @@
+{
+ "brand": {
+  "id": "33ee7e58-6f71-4028-8492-06a48ae9eecd",
+  "canonical_name": "Дуел",
+  "canonical_name_en": "Duel",
+  "website_url": "https://beohemija.com/en/",
+  "logo_url": "https://img.smetka.mk/brands/33ee7e58-6f71-4028-8492-06a48ae9eecd-logo-da33c492b1.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/33ee7e58-6f71-4028-8492-06a48ae9eecd-image-af21b3f6a7.webp",
+  "logo_source_url": null,
+  "description": "Duel is Beohemija's Serbian laundry brand: powder detergents in scents such as lilac, lotus and mountain, liquid detergents and fabric softeners.",
+  "notes": null,
+  "manufacturer_id": "77c9323b-f4f6-48e7-9b4a-3bcdbe2727e7"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дуел е српскиот бренд за перење на Беохемија: детергенти во прав со мириси како јоргован, лотос и планински, течни детергенти и омекнувачи."
+  ],
+  [
+   "sq",
+   null,
+   "Duel është marka serbe e larjes e Beohemija: detergjentë pluhur me aroma si jargavan, lotus dhe mali, detergjentë të lëngshëm dhe zbutës rrobash."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "03122bea-b530-45f9-99d9-2f41618aa300",
+   "url": "https://beohemija.com/wp-content/uploads/2026/05/duel-adriatic-sense-800ml.png"
+  },
+  {
+   "gold": "0fec0d28-9388-4879-8111-af930c23a61d",
+   "url": "https://www.pametno.rs/slike/products/37/75/46597537/thumb290_duel-prasak-za-ves-selection-universal-3kg_54786ca4.jpeg"
+  },
+  {
+   "gold": "169d836d-74fa-43c4-8cc5-dc42224d87a0",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2026/04/duel-love-actually-omeksivac-za-ves-68-pranja-1-6l-69d74474ed198.png"
+  },
+  {
+   "gold": "5c2ad02f-26e8-436e-a59f-47379bdeaf93",
+   "url": "https://boss.co.rs/fajlovi/product/duel-praskasti-deterdzent-za-ves-djurdjevak-2-7kg-776.jpg"
+  },
+  {
+   "gold": "746a92b5-928c-49f0-9a77-aabc60216185",
+   "url": "https://img.ep-cdn.com/i/500/500/ig/igzqhlajeoutdnfvwsxy/duel-planinska-svezina-praskasti-deterdzent-2-7kg-cene.jpg"
+  },
+  {
+   "gold": "7e2abf35-2346-4506-bf3f-bc785fab3578",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2026/04/duel-jorgovan-deterdzent-za-ves-4-pranja-360g-69d6240cd6cbe.png"
+  },
+  {
+   "gold": "86ccdd04-78eb-4e21-a0b8-783eeb92ddb4",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2026/04/duel-strong-whiteness-deterdzent-30-pranja-2-7kg-69d6268623eef.png"
+  },
+  {
+   "gold": "a17d4a92-0420-4927-82f6-b8d6c46c278b",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2026/04/selection-tecni-deterdzent-80-pranja-3-6l-69d747cf36d85.png"
+  },
+  {
+   "gold": "a96806ca-09a1-4515-921c-76b6668f2578",
+   "url": "https://beohemija.com/wp-content/uploads/2026/05/duel-aurora-borealis-1600ml.png"
+  },
+  {
+   "gold": "e1e1b022-a7f0-4c35-8c7c-2bf9d6b0586d",
+   "url": "https://img.ep-cdn.com/i/500/500/dk/dkrmqiowzauelgfpytvb/duel-omeksivac-dan-i-noc-1-6l-cene.jpg"
+  }
+ ]
+}

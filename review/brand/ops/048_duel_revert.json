@@ -1,0 +1,174 @@
+{
+ "brand": {
+  "id": "33ee7e58-6f71-4028-8492-06a48ae9eecd",
+  "canonical_name": "Дуел",
+  "canonical_name_en": "Duel",
+  "website_url": "https://beohemija.com/en/",
+  "logo_url": "https://img.smetka.mk/brands/33ee7e58-6f71-4028-8492-06a48ae9eecd-logo-da33c492b1.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/33ee7e58-6f71-4028-8492-06a48ae9eecd-image-af21b3f6a7.webp",
+  "logo_source_url": null,
+  "description": "Duel is Beohemija's Serbian laundry brand: powder detergents in scents such as lilac, lotus and mountain, liquid detergents and fabric softeners.",
+  "notes": null,
+  "manufacturer_id": "77c9323b-f4f6-48e7-9b4a-3bcdbe2727e7"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дуел е српскиот бренд за перење на Беохемија: детергенти во прав со мириси како јоргован, лотос и планински, течни детергенти и омекнувачи."
+  ],
+  [
+   "sq",
+   null,
+   "Duel është marka serbe e larjes e Beohemija: detergjentë pluhur me aroma si jargavan, lotus dhe mali, detergjentë të lëngshëm dhe zbutës rrobash."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "a2308e13-ec73-4852-b5c5-4e30fe53b259",
+   "from": "f02d1a3b-bf30-4286-ab1e-6e582a388d86",
+   "to": "20395fc4-a5a1-4ca9-9efa-35d227e211bb"
+  },
+  {
+   "silver": "be23784e-2a73-42d6-a044-ec0d0bb27fe4",
+   "from": "61247183-c1b2-47c3-b70d-c9cabf3da048",
+   "to": "7347eb74-1754-454b-9924-c9858f9a4a77"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "4db3e73a-2e15-4049-aeae-ac837e5734ce",
+   "gone": "eb3659f1-2b49-4177-862e-787dd6e7693d",
+   "name": "ДУЕЛ Течен Детергент Колор Кеар",
+   "members": [
+    "07866c44-e644-4f4d-8e32-455f7ff36144"
+   ]
+  },
+  {
+   "keep": "88a954c4-6fd7-4f15-9338-8cdfc3d8505f",
+   "gone": "85ccacec-1e37-461a-a15a-9be920fddf65",
+   "name": "ДУЕЛ Течен Детергент Перфект Блек 2.451",
+   "members": [
+    "0419f434-06a7-43d1-a46b-4f7b1c1ac1d0",
+    "aedba154-7ebd-4ad9-8967-43a2ee0b4577"
+   ]
+  },
+  {
+   "keep": "9460265e-84b7-478f-bb74-9fb78b1c6521",
+   "gone": "f96e5e5b-4b87-44b6-a54b-fd6c28e02931",
+   "name": "ДУЕЛ Течен Детергент Универзал",
+   "members": [
+    "66cf04ec-e89e-4076-aaae-aa5a3301390f",
+    "4464be3e-2785-4e45-93ad-88ac74d37aa5"
+   ]
+  },
+  {
+   "keep": "af97b2d9-55e6-41d3-ab52-2e3992e8f986",
+   "gone": "e6fccd82-489b-45ee-a3ae-fa3deab01529",
+   "name": "ДУЕЛ Омекнувач Бејби Кер",
+   "members": [
+    "3d99852e-f9c9-429d-8564-8595d4546245"
+   ]
+  },
+  {
+   "keep": "296d294a-4971-4ad6-af49-e6224e7f937d",
+   "gone": "15423996-97b3-41af-b3bc-1cdb4a470b25",
+   "name": "ДУЕЛ Бејби Кер Омекнувач 1.7л",
+   "members": [
+    "24296a90-ccb8-4f76-9473-50a0d5c845e7"
+   ]
+  },
+  {
+   "keep": "5f8cd135-67e2-47ff-af30-5c38c06fd660",
+   "gone": "61247183-c1b2-47c3-b70d-c9cabf3da048",
+   "name": "ДУЕЛ Омекнувач Софт Лотус",
+   "members": [
+    "c10561ab-48d8-4e28-8642-8273deeb087c",
+    "26a4cfea-77e0-4223-a5c7-3b9b44cb178d"
+   ]
+  },
+  {
+   "keep": "5f8cd135-67e2-47ff-af30-5c38c06fd660",
+   "gone": "e7bcaf55-4614-47fb-8704-92882a9ad3f9",
+   "name": "ДУЕЛ Сет Омекнувач Лотус + Лотус 1.6л",
+   "members": [
+    "286aabce-1d6a-4f30-b092-49065c0f3869"
+   ]
+  },
+  {
+   "keep": "169d836d-74fa-43c4-8cc5-dc42224d87a0",
+   "gone": "abeb00bc-76fd-4e3a-89a1-6cafa7b3ca17",
+   "name": "ДУЕЛ Омекнувач Лаванда",
+   "members": [
+    "022de6e9-9809-4771-86bb-f5a3d7ad2df7"
+   ]
+  },
+  {
+   "keep": "1a632236-69e6-4aaa-af4c-0f4d075e7d95",
+   "gone": "5fad9bb9-c385-4de7-8fcc-9f1481e9cee8",
+   "name": "ДУЕЛ Омекнувач Сет Дајмонд И Лотус",
+   "members": [
+    "fbca1792-c778-4ded-93ce-0687f4b56fab"
+   ]
+  },
+  {
+   "keep": "1a632236-69e6-4aaa-af4c-0f4d075e7d95",
+   "gone": "5da50fa2-b322-4de2-a57d-f3e78ce58fe2",
+   "name": "ДУЕЛ Омекшивач Омек.софт Лотус + Омек Диамант 1600мл",
+   "members": [
+    "2e997a76-3cff-431f-8f3e-53d74d080f39"
+   ]
+  },
+  {
+   "keep": "1430fd8c-21d6-4ae0-8d7a-d08a809c8aae",
+   "gone": "33d373db-061d-4acb-b60d-aca6bd35c021",
+   "name": "ДУЕЛ Сет Омекнувач Блу Ноар + Пурпул Дрим 1.6л",
+   "members": [
+    "38a02671-804a-430f-a293-f9e489995247"
+   ]
+  },
+  {
+   "keep": "1430fd8c-21d6-4ae0-8d7a-d08a809c8aae",
+   "gone": "c98a49fa-0e1a-4b4a-b2ef-86ba020df3b1",
+   "name": "ДУЕЛ Омекнувач Сет П.Дрем1600+Блу Ноер 1600мл",
+   "members": [
+    "d5c7c4fe-2c4f-4ecf-ba3b-57d20ac13235"
+   ]
+  },
+  {
+   "keep": "1430fd8c-21d6-4ae0-8d7a-d08a809c8aae",
+   "gone": "a564f226-7072-44c4-acf8-6ec0544f9a26",
+   "name": "ДУЕЛ Омекнувач Дрим Блу",
+   "members": [
+    "4c9683ff-b72b-4757-a061-35e8167e6e2c"
+   ]
+  },
+  {
+   "keep": "8df7c0ab-22d9-4d4d-b6ce-e7b3cfaf17a6",
+   "gone": "eafd5c88-8985-4f78-b565-51d8b1d2932b",
+   "name": "ДУЕЛ Сет Течен 2450мл И Омекнувач 1600мл",
+   "members": [
+    "ec946cfc-9bed-44e1-878f-46d8fe79cc41"
+   ]
+  },
+  {
+   "keep": "5c2ad02f-26e8-436e-a59f-47379bdeaf93",
+   "gone": "829cb33e-9499-462e-9aa8-4a6a945fed3e",
+   "name": "ДУЕЛ Детергент Ѓурѓевак 2.7кг",
+   "members": [
+    "20716e7f-e179-4e03-98a8-cf1fcfe2dbdc"
+   ]
+  },
+  {
+   "keep": "0fec0d28-9388-4879-8111-af930c23a61d",
+   "gone": "23606ac2-26ef-40e9-a72b-970e0d335f0d",
+   "name": "ДУЕЛ Детергент Самер Селекшн 3кг",
+   "members": [
+    "b8786b71-ba14-4b62-afe3-811ff04846d7"
+   ]
+  }
+ ],
+ "images": []
+}

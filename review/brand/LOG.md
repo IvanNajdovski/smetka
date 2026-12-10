@@ -1175,3 +1175,24 @@ Names: "Универзално Средство <scent> 1л", "Средство 
 
 Images: 8 of 8 imageless golds at 3+ chains (pink is Fête des Fleurs;
 English-label packs preferred over Greek).
+
+## 048 Duel (Beohemija), 12 chains
+
+Page: logo and text OK.
+
+Products: 95 → 79 (`ops/048_duel.json`). dm OCR twins ("2.451" = 2.45 л,
+"ЛАВ" = Love, "1.61" = 1.6 л) merged into the colour/black/universal
+liquids and Baby Care/Love softeners. Ramstore's plain "ДАЈМОНД" 1.6 л
+moved out of Blue Diamond (Vero lists both); dm's "СОФТ ЛОТУС 1.6/" out
+of the 2x1.6 l set group, which then took the other two-pack listings.
+Merged the softener two-pack sets (Lotus+Diamond, Purple Dream+Blue Noir),
+Zito's detergent+softener set, Spar's Ђурђевак 2.7 kg and "SAMER
+SELEKШN" 3 kg (= Selection Universal, as at 8 kg).
+Left: the 1.7 l "1.7/1.6L" promo bottles apart from 1.6 l (a bonus pack),
+Zito's 2.6 l liquids apart from 2.45 l, Dim's two detergent+softener sets,
+Tinex's scentless 2.7 kg and Stokomak's 5.4 kg powder.
+Names: "Течен Детергент / Омекнувач / Прашок <line> <size>", English
+scent names (Ђурђевак = Lily of the Valley).
+
+Images: 10 of 13 imageless golds at 3+ chains (Selection Fresh 8 kg, Baby
+Care 800 ml and Blue Angel softener had no exact pack).
