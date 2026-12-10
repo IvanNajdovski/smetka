@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "46376860-fe7a-4d07-9231-96abfe386bd1",
+  "canonical_name": "Президент",
+  "canonical_name_en": "Président",
+  "website_url": "https://lactalismk.mk/proizvodi/president/",
+  "logo_url": "https://img.smetka.mk/brands/46376860-fe7a-4d07-9231-96abfe386bd1-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/46376860-fe7a-4d07-9231-96abfe386bd1-image.webp",
+  "logo_source_url": null,
+  "description": "Président is Lactalis's French dairy brand: butter, cream, cheeses and white brined cheese.",
+  "notes": "REVIEW: not Président dairy, left in place: \"СЛИВА ПРЕЗИДЕНТ КГ\" (plum variety) and a markers row.\nREVIEW: also not Président: vero stationery (ruler, glue, corrector, felt pens \"ПРЕЗИДЕНТ/ПРЕСИДЕНТ\") and 4 vero \"NO@ICI … PREZIDENT\" scissors rows.",
+  "manufacturer_id": "506ddcb1-1f19-4f4d-b4dc-dc0ce9409c15"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Президент е француски млечен бренд на Лакталис: путер, павлака, сирења и бело сирење во саламура."
+  ],
+  [
+   "sq",
+   null,
+   "Président është markë franceze bulmeti e Lactalis: gjalpë, ajkë, djathëra dhe djathë i bardhë në shëllirë."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "1e4e647d-75d3-4ed2-a731-442acc72a897",
+   "url": "https://www.shopping-d.com/cdn/shop/products/PRESIDENTButterMiniUnsalted10g_700x700.png?v=1653815339"
+  }
+ ]
+}

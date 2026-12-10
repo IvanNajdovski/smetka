@@ -1,0 +1,175 @@
+{
+ "brand": {
+  "id": "46376860-fe7a-4d07-9231-96abfe386bd1",
+  "canonical_name": "Президент",
+  "canonical_name_en": "Président",
+  "website_url": "https://lactalismk.mk/proizvodi/president/",
+  "logo_url": "https://img.smetka.mk/brands/46376860-fe7a-4d07-9231-96abfe386bd1-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/46376860-fe7a-4d07-9231-96abfe386bd1-image.webp",
+  "logo_source_url": null,
+  "description": "Président is Lactalis's French dairy brand: butter, cream, cheeses and white brined cheese.",
+  "notes": "REVIEW: not Président dairy, left in place: \"СЛИВА ПРЕЗИДЕНТ КГ\" (plum variety) and a markers row.\nREVIEW: also not Président: vero stationery (ruler, glue, corrector, felt pens \"ПРЕЗИДЕНТ/ПРЕСИДЕНТ\") and 4 vero \"NO@ICI … PREZIDENT\" scissors rows.",
+  "manufacturer_id": "506ddcb1-1f19-4f4d-b4dc-dc0ce9409c15"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Президент е француски млечен бренд на Лакталис: путер, павлака, сирења и бело сирење во саламура."
+  ],
+  [
+   "sq",
+   null,
+   "Président është markë franceze bulmeti e Lactalis: gjalpë, ajkë, djathëra dhe djathë i bardhë në shëllirë."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "40866c73-8777-4097-ad51-7e1f45c31d7b",
+   "from": "efdd223a-eaa2-4374-b77c-06273cc3ef3f",
+   "to": "b55c452a-1181-4076-8416-dd29e7a30f1a"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "05c276bc-022e-4d50-b1a6-a9ba41acf8c6",
+   "gone": "ac6a807f-9cef-4bb8-872e-5d1852269da3",
+   "name": "ПРЕЗИДЕНТ Салакис Козјо Сирење 330г",
+   "members": [
+    "21aad86b-6c5d-4a6e-adf5-7860a85022fe"
+   ]
+  },
+  {
+   "keep": "05c276bc-022e-4d50-b1a6-a9ba41acf8c6",
+   "gone": "52fa5bc0-6453-4134-8603-386d94fa1139",
+   "name": "ПРЕЗИДЕНТ Козјо Сирење 330 гр",
+   "members": [
+    "5a18e073-7700-4a09-a1d8-79bfeccb7a7d"
+   ]
+  },
+  {
+   "keep": "79cbadab-4b23-4a13-bb0c-c607cbe15c1f",
+   "gone": "cfd7e4fa-0c18-4b7f-bb1b-4f7d026d07c4",
+   "name": "ПРЕЗИДЕНТ Салакис Овчо Сирење 330гр",
+   "members": [
+    "2fae278e-d7f4-45ee-9dc6-3c0b82505557"
+   ]
+  },
+  {
+   "keep": "1e67cc1c-a757-4b58-838b-34e4e036c6d1",
+   "gone": "eb2f5274-e6ba-4780-bc4e-2ebd1c1b4949",
+   "name": "ПРЕЗИДЕНТ Сирење Биено Вакуум кг",
+   "members": [
+    "72e9faf6-6bd8-4a97-bb0c-2352593b56be"
+   ]
+  },
+  {
+   "keep": "1e67cc1c-a757-4b58-838b-34e4e036c6d1",
+   "gone": "f3894f2c-43ea-45f0-a79c-adf8d608f5c4",
+   "name": "ПРЕЗИДЕНТ Биено Сирење",
+   "members": [
+    "857ee952-561b-441e-981f-e84730f48a06"
+   ]
+  },
+  {
+   "keep": "52914cd5-d411-42d3-974a-06e4b69bca1c",
+   "gone": "69645c76-a543-4abe-b6d4-8a295cf960c9",
+   "name": "ПРЕЗИДЕНТ Кашкавал Тост 120гр",
+   "members": [
+    "46c5b9e1-986b-4139-af96-a6cb73f147da"
+   ]
+  },
+  {
+   "keep": "52914cd5-d411-42d3-974a-06e4b69bca1c",
+   "gone": "67ffe665-b698-43d4-9b37-d2c5bfa6de73",
+   "name": "ПРЕЗИДЕНТ Топено Сирење Слајс Тост 120г",
+   "members": [
+    "e476469b-5150-4ac3-9cd6-761b70d5db5f"
+   ]
+  },
+  {
+   "keep": "0d95504c-c6c1-486e-b4d6-5677e9258b49",
+   "gone": "1b117834-58b1-4655-a15c-88476fb1474e",
+   "name": "ПРЕЗИДЕНТ Сендвич 120г",
+   "members": [
+    "3a7d4839-f145-448e-9456-384fb6f53e20"
+   ]
+  },
+  {
+   "keep": "0d95504c-c6c1-486e-b4d6-5677e9258b49",
+   "gone": "b5e57278-18cc-45ad-8d42-8f84daa614c9",
+   "name": "ПРЕЗИДЕНТ Чедар Сендвич 120гр",
+   "members": [
+    "64a7a90a-c8d7-4e6f-93e9-5cfaf895cae8",
+    "45f7aaa0-2a6b-4552-87c4-6eed8a48a19d"
+   ]
+  },
+  {
+   "keep": "efdd223a-eaa2-4374-b77c-06273cc3ef3f",
+   "gone": "deb4289a-baea-4916-8d6c-d8bba4f016ad",
+   "name": "ПРЕЗИДЕНТ Кашкавал Мешан Вакум",
+   "members": [
+    "9f42d93c-5cd7-4bd1-bf67-732f05828657"
+   ]
+  },
+  {
+   "keep": "efdd223a-eaa2-4374-b77c-06273cc3ef3f",
+   "gone": "3c0d45f1-a06d-4b29-8d92-e1884fd0f971",
+   "name": "ПРЕЗИДЕНТ Мешан Кашкавал Вакум 1кг",
+   "members": [
+    "9a4a5b48-8fdb-418d-b1b1-811d30bd891c"
+   ]
+  },
+  {
+   "keep": "b55c452a-1181-4076-8416-dd29e7a30f1a",
+   "gone": "e95997de-75c8-471c-9dbe-16e2942eb128",
+   "name": "ПРЕЗИДЕНТ Мешан Кашкавал 1кг",
+   "members": [
+    "8307b458-9afe-42a6-af0a-3be70ce73cee"
+   ]
+  },
+  {
+   "keep": "db0536d6-1537-4305-ad86-b27e5c30acc8",
+   "gone": "bf5aa157-27ac-48ce-a67e-3eaba5a902df",
+   "name": "ПРЕЗИДЕНТ Мешан Кашкавал Круг",
+   "members": [
+    "a500a045-f7bd-4509-a3ee-e75f1057d5c5"
+   ]
+  },
+  {
+   "keep": "fbb7481c-336f-4b52-a8ac-13a0dfc570b1",
+   "gone": "8a1c8862-1961-4058-84c5-c47ace29bc6e",
+   "name": "ПРЕЗИДЕНТ Кашкавал Кравји Штека Рефус 1кг",
+   "members": [
+    "c4503f0f-8d85-4707-b044-3b9854f76085"
+   ]
+  },
+  {
+   "keep": "edaa8cab-16ce-4ed5-ab45-d80e70d636ef",
+   "gone": "7331b5a0-828b-4f0b-beb1-0e2803ecf77f",
+   "name": "ПРЕЗИДЕНТ Кисела Павлака 18% 180гр",
+   "members": [
+    "7e3c8afa-d7e9-4979-b1bc-d8d89767f713"
+   ]
+  },
+  {
+   "keep": "d4246ee7-fed6-4aa1-b024-c57e0217731b",
+   "gone": "b46bbce6-673f-43e6-94aa-b8b305c15c38",
+   "name": "ПРЕЗИДЕНТ Sirewe Жolto Brie Pita",
+   "members": [
+    "bedc23b4-e8f6-49a4-b2ea-ed2b4148a547"
+   ]
+  },
+  {
+   "keep": "231abe6c-32a7-4fdd-9245-d4a1a5dd88ba",
+   "gone": "e1e7800b-96c9-4f48-a25a-b49d6310e6e7",
+   "name": "ПРЕЗИДЕНТ Кашкавал Топен/Крем Сир 140г",
+   "members": [
+    "2d7a9ea2-752d-4475-b508-bda6d6d98963"
+   ]
+  }
+ ],
+ "images": []
+}

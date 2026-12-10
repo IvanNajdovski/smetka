@@ -1671,3 +1671,23 @@ Names: all 66 as "ФРАНК <product> <size>" / "FRANCK <product> <size>";
 
 Images: 11 of 12 imageless golds at 3+ chains (Crema 175 g skipped: only
 the Rituali Crema and sizeless bags found).
+
+## 069 Président, 11 chains
+
+lactalismk.mk (Lactalis). Products: 106 → 89 (`ops/069_president.json`).
+Merged: Salakis goat and sheep 330 g (Tinex, Stokomak), Bieno vacuum 1 kg
+(Tinex "1КГ", Vero "КГ", Spar sizeless), processed-cheese slices "Тост"
+(Vero, Tinex "КАШКАВАЛ ТОСТ", Zur) and "Сендвич" (Vero, Dim/Zur,
+Montenegro "ЧЕДАР", Tinex "КАШКАВАЛ"), mixed kashkaval by cut (vacuum,
+block "ШТЕКА" with Zito's block moved out of the vacuum, wheel), cow
+kashkaval block, Tinex's sour cream 180 g, Brie wheel loose (Spar, Vero),
+KAM's processed kashkaval 140 g.
+Left: kashkaval sold by weight under several cut names that chains don't
+keep apart (cow vacuum/cube/wheel/loose), Zito's two cow 2x300 g sets,
+Tinex's classic vs original dairy spread 140 g, Vero's salted butter
+250 g box vs bar.
+Names: all 89 as "ПРЕЗИДЕНТ <product> <size>" / "PRÉSIDENT <product> <size>",
+Salakis named on the white cheeses.
+
+Images: 1 of 8 imageless golds at 3+ chains (butter 10 g). The Salakis and
+kashkaval packs found are other markets' (Serbia, the Gulf).
