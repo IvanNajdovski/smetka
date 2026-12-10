@@ -69,6 +69,13 @@ settled.
   cream box "8x18" (`723b010c`) vs 8x20 g (`3e287c84`); Kipper's and
   Tinex's plain "ЗЕЛЕН 35" inside green tea with mint (`6eee31bf`).
 
+- **Président** kashkaval sold by weight: cow vacuum (`c82d70cd`, Spar's
+  "KOCKA" inside), cube 1 kg (`081deb12`), wheel (`92f58c22`), small wheel
+  vacuum (`a7fc58cf`), loose (`ba2f8ac8`, Tinex's "МАЛ КРУГ 1КГ" inside):
+  which cuts are one product?
+- **Président** Zito's two cow cheese 2x300 g sets (`589b0550`,
+  `facc35f1`); Tinex's "МЛЕЧЕН НАМАЗ класик" (`2594d33d`) vs original.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
