@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useTranslations } from 'use-intl';
 
 import { RegisterForm } from '@/components/forms/register-form/register-form.component';
+import { AccountBenefitList } from '@/components/lists/account-benefit-list/account-benefit-list.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 
 const RegisterScreen = () => {
@@ -22,6 +23,7 @@ const RegisterScreen = () => {
             <Text className="text-3xl font-semibold text-foreground">{t('Auth.signupTitle')}</Text>
             <Text className="text-base text-slate">{t('Auth.signupSubtitle')}</Text>
           </View>
+          <AccountBenefitList />
           <RegisterForm />
           <Pressable accessibilityRole="link" onPress={() => router.replace('/login')} hitSlop={8}>
             <Text className="text-center text-base text-teal">{t('Auth.haveAccount')}</Text>

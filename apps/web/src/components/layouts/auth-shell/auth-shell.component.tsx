@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
-import { HeartIcon, TagIcon } from '@heroicons/react/24/outline';
+import { HeartIcon, QueueListIcon, TagIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@smetka/ui';
 
@@ -14,6 +14,7 @@ import { authHref } from '@/utils/helpers/return-to.helpers';
 import type { IAuthShellProps } from './auth-shell.types';
 
 const FEATURES = [
+  { key: 'lists', Icon: QueueListIcon },
   { key: 'save', Icon: HeartIcon },
   { key: 'promo', Icon: TagIcon },
 ] as const;

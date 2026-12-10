@@ -7,17 +7,52 @@ import { AppSettings } from '@/components/layouts/app-settings/app-settings.comp
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { usePush } from '@/context/push/usePush.hook';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
+// Me: the account (or how to get one) and the app's settings. The
+// shopping lists come first: signed in, how many lists and the open one;
+// signed out, the phone's one list and what an account adds (several lists,
+// the same lists on smetka.mk, shared from there). Receipts and Spending
+// only show while receipts are on (RECEIPTS_ENABLED).
 const MeScreen = () => {
   const { isAuthenticated, user, signOut } = useAuth();
   const { forgetAccount } = usePush();
+  const { items, isSaved, lists, currentListId } = useShoppingList();
   const t = useTranslations('Me');
+  const tList = useTranslations('List');
 
   const links = [
     { label: t('followed'), onPress: () => router.push('/followed') },
-    { label: t('receipts'), onPress: () => router.push('/receipts') },
-    { label: t('spending'), onPress: () => router.push('/spending') },
+    ...(RECEIPTS_ENABLED
+      ? [
+          { label: t('receipts'), onPress: () => router.push('/receipts') },
+          { label: t('spending'), onPress: () => router.push('/spending') },
+        ]
+      : []),
   ];
+  const openName = (isSaved && lists.find((list) => list.id === currentListId)?.name) || tList('title');
+
+  // the shopping lists at a glance; opens the List tab
+  const listsSummary = (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.navigate('/list')}
+      className="flex-row items-center justify-between gap-3 rounded-card border border-line px-4 py-4 active:bg-surface"
+    >
+      <View className="flex-1 gap-1">
+        <Text className="text-base font-medium text-foreground">
+          {isSaved ? t('listsTitle', { count: lists.length }) : tList('title')}
+        </Text>
+        <Text className="text-sm text-slate">
+          {isSaved
+            ? t('listsOpen', { name: openName, count: items.length })
+            : `${tList('count', { count: items.length })} · ${tList('savedOnPhone')}`}
+        </Text>
+      </View>
+      <Text className="text-base text-slate">›</Text>
+    </Pressable>
+  );
 
   return (
     <ScreenShell title={t('title')} edges={['top']}>
@@ -25,6 +60,8 @@ const MeScreen = () => {
         {isAuthenticated ? (
           <View className="gap-3">
             <Text className="text-sm text-slate">{t('signedInAs', { email: user?.email ?? '' })}</Text>
+            {listsSummary}
+            <Text className="text-sm text-slate">{t('listsHint')}</Text>
             <View className="rounded-card border border-line">
               {links.map((link, index) => (
                 <Pressable
@@ -41,9 +78,10 @@ const MeScreen = () => {
           </View>
         ) : (
           <View className="gap-4">
+            {listsSummary}
             <View className="gap-1">
               <Text className="text-lg font-semibold text-foreground">{t('signedOutTitle')}</Text>
-              <Text className="text-base text-slate">{t('signedOutText')}</Text>
+              <Text className="text-base text-slate">{RECEIPTS_ENABLED ? t('signedOutText') : t('signedOutListsText')}</Text>
             </View>
             <ActionButton label={t('signIn')} onPress={() => router.push('/login')} />
             <ActionButton label={t('createAccount')} variant="secondary" onPress={() => router.push('/register')} />

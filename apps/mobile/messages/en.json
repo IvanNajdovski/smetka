@@ -33,7 +33,12 @@
     "missingCount": "{count, plural, one {# product not there} other {# products not there}}",
     "inflationTitle": "My inflation",
     "inflationText": "Your basket from your receipts, same products at the same chains, at today’s prices against then.",
-    "inflationPeriod": "vs {months} months ago"
+    "inflationPeriod": "vs {months} months ago",
+    "listTitle": "Start a shopping list",
+    "listTextPhone": "Add products from Search, then see which store near you has them for the least. Your list is saved on this phone.",
+    "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too.",
+    "listAction": "Find products",
+    "listSignIn": "Sign in to keep several lists"
   },
   "List": {
     "title": "Shopping list",
@@ -96,13 +101,17 @@
     "notificationsHint": "At most one a day: your products that got cheaper or went on promotion, and list products on promotion where you shop.",
     "notificationsBlocked": "Notifications are off in your phone’s settings. Open settings",
     "notificationsUnavailable": "This version of the app can’t receive notifications yet.",
-    "notificationsDenied": "Notifications weren’t allowed."
+    "notificationsDenied": "Notifications weren’t allowed.",
+    "listsTitle": "{count, plural, one {# shopping list} other {# shopping lists}}",
+    "listsOpen": "Open: {name} · {count, plural, one {# product} other {# products}}",
+    "listsHint": "The same lists are on smetka.mk when you sign in there, and you can share a list from the site.",
+    "signedOutListsText": "Without an account you have one shopping list, saved on this phone. Sign in to keep several lists, use them on smetka.mk too and share them from there, and follow products to hear when they get cheaper."
   },
   "Auth": {
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Sign in to see your receipts, your spending and where your products cost least.",
+    "loginSubtitle": "Sign in to see your shopping lists, your products and where they cost least.",
     "signupTitle": "Create your account",
-    "signupSubtitle": "Free. Your receipts are only visible to you.",
+    "signupSubtitle": "Free. Your lists and products are only visible to you.",
     "email": "Email",
     "password": "Password",
     "passwordWithRule": "Password (at least 8 characters)",
@@ -117,7 +126,21 @@
     "signupSubmit": "Create account",
     "signupLoading": "Creating account…",
     "noAccount": "No account yet? Create one",
-    "haveAccount": "Already have an account? Sign in"
+    "haveAccount": "Already have an account? Sign in",
+    "benefit": {
+      "lists": {
+        "title": "Several shopping lists",
+        "text": "One for each shop or occasion. The list on this phone moves into your account."
+      },
+      "everywhere": {
+        "title": "On your phone and on smetka.mk",
+        "text": "The same lists in both places, and you can share a list from the site."
+      },
+      "followed": {
+        "title": "Follow your products",
+        "text": "Hear when they get cheaper or go on promotion."
+      }
+    }
   },
   "Receipts": {
     "title": "Receipts",

@@ -10,6 +10,7 @@ import { AccountShell } from '@/components/layouts/account-shell/account-shell.c
 import { ChangeEmailForm } from '@/components/forms/change-email-form/change-email-form.component';
 import { ChangePasswordForm } from '@/components/forms/change-password-form/change-password-form.component';
 import { DeleteAccountForm } from '@/components/forms/delete-account-form/delete-account-form.component';
+import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 const Section = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
   <section className="rounded-card border border-line bg-surface p-5 sm:p-6">
@@ -63,7 +64,7 @@ export const AccountSettings = () => {
           <ChangePasswordForm />
         </Section>
 
-        <Section title={t('dataTitle')} text={t('dataText')}>
+        <Section title={t('dataTitle')} text={t(RECEIPTS_ENABLED ? 'dataText' : 'dataTextNoReceipts')}>
           {download.isError ? (
             <div className="mb-3">
               <FormBanner tone="error">{t('downloadFailed')}</FormBanner>
@@ -74,7 +75,7 @@ export const AccountSettings = () => {
           </button>
         </Section>
 
-        <Section title={t('deleteTitle')} text={t('deleteText')}>
+        <Section title={t('deleteTitle')} text={t(RECEIPTS_ENABLED ? 'deleteText' : 'deleteTextNoReceipts')}>
           <DeleteAccountForm />
         </Section>
       </div>

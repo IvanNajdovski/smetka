@@ -866,9 +866,9 @@
     "tabLogin": "Log in",
     "tabSignup": "Sign up",
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Log in to see your saved products and where they cost least.",
+    "loginSubtitle": "Log in to see your shopping lists, saved products and where they cost least.",
     "signupTitle": "Create your account",
-    "signupSubtitle": "Free. Save the products you buy and find the cheapest stores for your list.",
+    "signupSubtitle": "Free. Keep several shopping lists, share them, and find the cheapest stores for them.",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
     "password": "Password",
@@ -891,9 +891,13 @@
     "panelTitle": "Your shopping list, priced at every store.",
     "panelFooter": "Prices from 15 chains and pharmacies, updated every day",
     "feature": {
+      "lists": {
+        "title": "Several lists, shared",
+        "text": "A list for each shop or occasion, on any device. Share one with your family, with today’s prices."
+      },
       "save": {
         "title": "Save what you buy",
-        "text": "Your products in one list, ready for every trip."
+        "text": "Your products in one place, ready for any list."
       },
       "promo": {
         "title": "Catch the promotions",
@@ -1203,10 +1207,12 @@
     "wrongPassword": "That password isn't right.",
     "dataTitle": "Your data",
     "dataText": "Download everything stored for your account (lists, followed products, receipts) as one file.",
+    "dataTextNoReceipts": "Download everything stored for your account (shopping lists, followed products) as one file.",
     "download": "Download my data",
     "downloadFailed": "Couldn't prepare the file. Try again in a moment.",
     "deleteTitle": "Delete account",
     "deleteText": "Deletes your account and everything in it: lists, followed products and receipts. This can't be undone.",
+    "deleteTextNoReceipts": "Deletes your account and everything in it: shopping lists and followed products. This can't be undone.",
     "confirmWithPassword": "Your password, to confirm",
     "deleteAccount": "Delete my account",
     "deleteConfirm": "Tap again to delete for good",

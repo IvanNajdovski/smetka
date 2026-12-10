@@ -33,7 +33,12 @@
     "missingCount": "{count, plural, one {# produkt mungon} other {# produkte mungojnë}}",
     "inflationTitle": "Inflacioni im",
     "inflationText": "Shporta juaj nga faturat, të njëjtat produkte në të njëjtat zinxhirë, me çmimet e sotme kundrejt atëherë.",
-    "inflationPeriod": "kundrejt {months} muajve më parë"
+    "inflationPeriod": "kundrejt {months} muajve më parë",
+    "listTitle": "Filloni një listë blerjesh",
+    "listTextPhone": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Lista ruhet në këtë telefon.",
+    "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk.",
+    "listAction": "Gjej produkte",
+    "listSignIn": "Hyni për të mbajtur disa lista"
   },
   "List": {
     "title": "Lista e blerjeve",
@@ -96,13 +101,17 @@
     "notificationsHint": "Më së shumti një në ditë: produktet tuaja që u lirësuan ose janë në ofertë, dhe produkte nga lista në ofertë aty ku blini.",
     "notificationsBlocked": "Njoftimet janë të çaktivizuara në cilësimet e telefonit. Hap cilësimet",
     "notificationsUnavailable": "Ky version i aplikacionit ende nuk mund të marrë njoftime.",
-    "notificationsDenied": "Njoftimet nuk u lejuan."
+    "notificationsDenied": "Njoftimet nuk u lejuan.",
+    "listsTitle": "{count, plural, one {# listë blerjesh} other {# lista blerjesh}}",
+    "listsOpen": "E hapur: {name} · {count, plural, one {# produkt} other {# produkte}}",
+    "listsHint": "Të njëjtat lista i keni edhe në smetka.mk kur hyni atje, dhe nga faqja mund ta ndani një listë.",
+    "signedOutListsText": "Pa llogari keni një listë blerjesh, të ruajtur në këtë telefon. Hyni për të mbajtur disa lista, për t’i përdorur edhe në smetka.mk dhe për t’i ndarë prej andej, si dhe për të ndjekur produkte e për të mësuar kur lirohen."
   },
   "Auth": {
     "loginTitle": "Mirë se u kthyet",
-    "loginSubtitle": "Hyni për të parë faturat, shpenzimet dhe ku kushtojnë më pak produktet tuaja.",
+    "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet dhe ku kushtojnë më pak.",
     "signupTitle": "Krijoni llogarinë",
-    "signupSubtitle": "Falas. Faturat tuaja i shihni vetëm ju.",
+    "signupSubtitle": "Falas. Listat dhe produktet tuaja i shihni vetëm ju.",
     "email": "Email",
     "password": "Fjalëkalimi",
     "passwordWithRule": "Fjalëkalimi (të paktën 8 karaktere)",
@@ -117,7 +126,21 @@
     "signupSubmit": "Krijo llogarinë",
     "signupLoading": "Duke krijuar llogarinë…",
     "noAccount": "Nuk keni llogari? Krijoni një",
-    "haveAccount": "Keni tashmë llogari? Hyni"
+    "haveAccount": "Keni tashmë llogari? Hyni",
+    "benefit": {
+      "lists": {
+        "title": "Disa lista blerjesh",
+        "text": "Një për çdo dyqan ose rast. Lista nga ky telefon kalon në llogarinë tuaj."
+      },
+      "everywhere": {
+        "title": "Në telefon dhe në smetka.mk",
+        "text": "Të njëjtat lista në të dyja vendet, dhe nga faqja mund ta ndani një listë."
+      },
+      "followed": {
+        "title": "Ndiqni produktet tuaja",
+        "text": "Mësoni kur lirohen ose dalin në aksion."
+      }
+    }
   },
   "Receipts": {
     "title": "Faturat",

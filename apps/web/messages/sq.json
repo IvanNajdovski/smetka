@@ -866,9 +866,9 @@
     "tabLogin": "Hyr",
     "tabSignup": "Regjistrohu",
     "loginTitle": "Mirë se u kthyet",
-    "loginSubtitle": "Hyni për të parë produktet e ruajtura dhe ku kushtojnë më pak.",
+    "loginSubtitle": "Hyni për të parë listat tuaja të blerjeve, produktet e ruajtura dhe ku kushtojnë më pak.",
     "signupTitle": "Krijoni llogarinë",
-    "signupSubtitle": "Falas. Ruani produktet që blini dhe gjeni dyqanet më të lira për listën tuaj.",
+    "signupSubtitle": "Falas. Mbani disa lista blerjesh, ndajini ato dhe gjeni dyqanet më të lira për to.",
     "email": "Email",
     "emailPlaceholder": "ju@shembull.com",
     "password": "Fjalëkalimi",
@@ -891,9 +891,13 @@
     "panelTitle": "Lista juaj e blerjeve, me çmime në çdo dyqan.",
     "panelFooter": "Çmime nga 15 markete dhe farmaci, çdo ditë",
     "feature": {
+      "lists": {
+        "title": "Disa lista, për t’i ndarë",
+        "text": "Një listë për çdo dyqan ose rast, në çdo pajisje. Ndajeni me familjen, me çmimet e sotme."
+      },
       "save": {
         "title": "Ruani atë që blini",
-        "text": "Produktet tuaja në një listë, gati për çdo blerje."
+        "text": "Produktet tuaja në një vend, gati për çdo listë."
       },
       "promo": {
         "title": "Kapni ofertat",
@@ -1203,10 +1207,12 @@
     "wrongPassword": "Fjalëkalimi nuk është i saktë.",
     "dataTitle": "Të dhënat tuaja",
     "dataText": "Shkarkoni gjithçka që ruhet për llogarinë tuaj (lista, produkte të ndjekura, fatura) në një skedar.",
+    "dataTextNoReceipts": "Shkarkoni gjithçka që ruhet për llogarinë tuaj (lista blerjesh, produkte të ndjekura) në një skedar.",
     "download": "Shkarko të dhënat e mia",
     "downloadFailed": "Nuk mundëm ta përgatisim skedarin. Provoni përsëri.",
     "deleteTitle": "Fshirja e llogarisë",
     "deleteText": "Fshin llogarinë dhe gjithçka në të: lista, produkte të ndjekura dhe fatura. Nuk mund të kthehet.",
+    "deleteTextNoReceipts": "Fshin llogarinë dhe gjithçka në të: lista blerjesh dhe produkte të ndjekura. Nuk mund të kthehet.",
     "confirmWithPassword": "Fjalëkalimi juaj, për konfirmim",
     "deleteAccount": "Fshij llogarinë time",
     "deleteConfirm": "Prekni përsëri për ta fshirë përgjithmonë",

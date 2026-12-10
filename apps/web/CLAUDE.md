@@ -102,8 +102,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and the header's Log in /
   Sign up buttons (off: /signup 404s, existing accounts open /login
   directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
-  Receipts pages (off: nothing mentions receipts; the public API has no
-  receipt routes anyway). `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
+  Receipts pages (off: nothing mentions receipts, Account settings' export
+  and delete texts included (`*NoReceipts` keys); the public API has no
+  receipt routes anyway). Log in / Sign up's side panel pitches the account
+  on shopping lists first (several lists, shared), then saved products and
+  promotions. `NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED=true` adds
   Scan receipt's "Let Google's Gemini read the photo" checkbox (remembered
   in local storage) and, on a receipt that doesn't add up, "Read the photo
   with Gemini instead": the photo (JPEG, 2000 px) goes to `POST /receipts`
