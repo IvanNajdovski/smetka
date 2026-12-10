@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "66d9d1e5-ea10-407f-937c-7c2793cadb3f",
+  "canonical_name": "Орал-Б",
+  "canonical_name_en": "Oral-B",
+  "website_url": "https://oralb.com/",
+  "logo_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-logo-5c270658a7.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-image-ec4c09c7e9.webp",
+  "logo_source_url": null,
+  "description": "Oral-B is Procter & Gamble's oral care brand. It makes electric and manual toothbrushes, replacement heads, children's brushes with cartoon characters and toothpaste.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Орал-Б е брендот за орална нега на Procter & Gamble. Произведува електрични и обични четки за заби, резервни глави, детски четки со ликови од цртани филмови и паста за заби."
+  ],
+  [
+   "sq",
+   null,
+   "Oral-B është marka e Procter & Gamble për kujdesin oral. Prodhon furça dhëmbësh elektrike dhe manuale, koka zëvendësuese, furça për fëmijë me personazhe filmash vizatimorë dhe pastë dhëmbësh."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0dd6f44d-6dd4-4c69-86eb-8f37b3a10825",
+   "url": "https://images-na.ssl-images-amazon.com/images/I/81ws5IOsc1L._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "7a5826bf-5a8d-4fce-aec0-73a8b0103c63",
+   "url": "https://lyko.com/globalassets/product-images/oral-b-bamboo-toothbrush-1228-414-0000_1.jpg?ref=44F509AB69&w=392&h=2000&quality=75"
+  },
+  {
+   "gold": "ce4149ae-0b47-44a2-9721-0b4b1d467970",
+   "url": "https://i.makeup.ae/m/mn/mn5qzqozyjgy.jpg"
+  },
+  {
+   "gold": "2abb474d-6a28-4662-b02c-ba91e0b13420",
+   "url": "https://assets.henryschein.com/1202199_UK_Front_01_-OralB-Cross-Action-Refill-2pk.jpg"
+  },
+  {
+   "gold": "65e8af4a-9753-40ff-99af-43e076cf3433",
+   "url": "https://m.media-amazon.com/images/S/aplus-media/sota/7c629258-e9b6-4ae9-b5e5-f448c74b04db.__CR0,0,300,300_PT0_SX300_V1___.jpg"
+  },
+  {
+   "gold": "dd83936c-902f-4b23-954e-e5df69c47ea3",
+   "url": "https://media.farmaciatei.ro/gallery/103207/pasta-de-dinti-pro-3d-white-arctic-fresh-125-ml-oral-b-2656.jpg"
+  }
+ ]
+}

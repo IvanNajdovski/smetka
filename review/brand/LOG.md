@@ -679,3 +679,31 @@ both), Eva's own tuna duplicates (Eva gets its own pass).
 
 Images: 4 (Dolcela cocoa, chocolate powder, cooking chocolate; cream of 9
 vegetables soup) of 11 imageless golds at 3+ chains.
+
+## 026 Oral-B (P&G)
+
+Page: oralb.com, logo, image and EN/MK/SQ text OK. 191 → 142 golds
+(`ops/026_oral_b.json`); most of the rest are single-chain SKUs (Zegin's
+and Viola's coded rows, dm's OCR names, gift sets) with nothing to merge.
+- Toothpaste: kids 0-6 50 ml, Calm Sensitive, Pro-Expert Sensitive,
+  Pro-Expert Original (Eurofarm's Complete Protect&Clean moved out to
+  Protect&Clean).
+- Floss: Essential 50 m, Satin 25 m. Mouthwash Protect 250 ml.
+- Manual brushes: Classic 40, Indicator 123, Delicate White 1+1, Complete 5
+  Way 1+1, Pro 40 Medium 1+1, Pro-Expert All-in-One 1+1, Pro-Expert
+  Clinical 2, 3D White Fresh 1+1, Ultrathin 1+1, Bamboo, Stages Star Wars,
+  Junior Galaxy.
+- Refills by line and count (Cross Action 2/4, Black 2/4, 3D White 4,
+  Frozen 2).
+- Electric: Vitality Pro blue (Viola's row moved out of the black TC gold),
+  Vitality Pro lilac (Ramstore's "ЕЛ.ЧЕТКА ПРО ВИОЛЕТОВА" was filed as a
+  hair brush; category fixed), Spiderman D100, Frozen D100, Pro 1 black
+  (dm's OCR "ПРОТ" = "ПРО1").
+Left alone: colour-unspecified Vitality Pro and Spiderman/Frozen kids sets
+(D100 vs Pro vs gift box can't be told apart), Zito's "ВИТАЛИТИ КРОС"
+beside Spar's "VITALITI KARS", Spar's "GUM&ENAM GV", 3D White fresh 75 ml
+vs Vitalizing Fresh, refills without a count, Zegin's GRATIS refills
+(gifts, unpriced).
+
+Images (`ops/026b_oral_b_images.json`): 6 of 14 imageless golds at 3+
+chains (refills, bamboo brush, 3D White Arctic Fresh 125 ml).

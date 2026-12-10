@@ -1,0 +1,42 @@
+{
+ "brand": {
+  "id": "66d9d1e5-ea10-407f-937c-7c2793cadb3f",
+  "canonical_name": "Орал-Б",
+  "canonical_name_en": "Oral-B",
+  "website_url": "https://oralb.com/",
+  "logo_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-logo-5c270658a7.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-image-ec4c09c7e9.webp",
+  "logo_source_url": null,
+  "description": "Oral-B is Procter & Gamble's oral care brand. It makes electric and manual toothbrushes, replacement heads, children's brushes with cartoon characters and toothpaste.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Орал-Б е брендот за орална нега на Procter & Gamble. Произведува електрични и обични четки за заби, резервни глави, детски четки со ликови од цртани филмови и паста за заби."
+  ],
+  [
+   "sq",
+   null,
+   "Oral-B është marka e Procter & Gamble për kujdesin oral. Prodhon furça dhëmbësh elektrike dhe manuale, koka zëvendësuese, furça për fëmijë me personazhe filmash vizatimorë dhe pastë dhëmbësh."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "1e5a3787-70be-4888-8ce9-805259f729ea",
+   "canonical_name": "ОРАЛ-Б Elektr. Чetka Vitalit PRO Lilak",
+   "canonical_name_en": "ORAL-B Electric Toothbrush Vitality Pro Lilac"
+  },
+  {
+   "id": "97a67d92-ca30-47e0-8a7a-a74ee3b5602f",
+   "canonical_name": "ОРАЛ-Б Електрична Четка Про1",
+   "canonical_name_en": "ORAL-B Electric Toothbrush Pro1"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}

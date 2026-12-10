@@ -1,0 +1,439 @@
+{
+ "brand": {
+  "id": "66d9d1e5-ea10-407f-937c-7c2793cadb3f",
+  "canonical_name": "Орал-Б",
+  "canonical_name_en": "Oral-B",
+  "website_url": "https://oralb.com/",
+  "logo_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-logo-5c270658a7.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/66d9d1e5-ea10-407f-937c-7c2793cadb3f-image-ec4c09c7e9.webp",
+  "logo_source_url": null,
+  "description": "Oral-B is Procter & Gamble's oral care brand. It makes electric and manual toothbrushes, replacement heads, children's brushes with cartoon characters and toothpaste.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Орал-Б е брендот за орална нега на Procter & Gamble. Произведува електрични и обични четки за заби, резервни глави, детски четки со ликови од цртани филмови и паста за заби."
+  ],
+  [
+   "sq",
+   null,
+   "Oral-B është marka e Procter & Gamble për kujdesin oral. Prodhon furça dhëmbësh elektrike dhe manuale, koka zëvendësuese, furça për fëmijë me personazhe filmash vizatimorë dhe pastë dhëmbësh."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "461c9522-1ee8-4523-8970-b1495d65b0ed",
+   "from": "45bdf066-a3b0-447a-8908-3c8a1e1ec933",
+   "to": "549b4952-9963-49f6-ab07-ab7183bc75df"
+  },
+  {
+   "silver": "1b412e95-af45-4cb9-807b-8c9ade618f2f",
+   "from": "8f3a6270-a04d-4354-87cc-c6506a28352f",
+   "to": "4d8f18c8-e95e-462a-b8b1-40870eaf37b8"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "f3088e6a-ff63-4638-998a-19cd7c219439",
+   "gone": "80560423-6c03-4e19-a9d1-696e6fb2ef25",
+   "name": "ОРАЛ-Б Конец За Заби Essential 50м",
+   "members": [
+    "a79effce-cc52-443c-9d6b-4ac604c0f53d",
+    "30a77019-f18b-4b53-92c9-2fff8edc2fb3",
+    "90643999-f5d2-4ead-8fe2-f2e1cc8cb377"
+   ]
+  },
+  {
+   "keep": "f3088e6a-ff63-4638-998a-19cd7c219439",
+   "gone": "21ce664c-cf94-4073-b5e6-76a3ac8ccf95",
+   "name": "ОРАЛ-Б Конец",
+   "members": [
+    "7798bc3c-fc76-47c0-a6a9-41a97a5a1e91"
+   ]
+  },
+  {
+   "keep": "671113be-3f4e-4d5d-af7c-856d57a517d2",
+   "gone": "0fb7abb4-5516-4e73-95c1-cb6eeec0c835",
+   "name": "ОРАЛ-Б Сатин Конец За Заби 25м",
+   "members": [
+    "8a486da5-e099-457b-9a10-ddddd4f72051"
+   ]
+  },
+  {
+   "keep": "e5d18624-3a6e-442f-a535-3f2178d1caab",
+   "gone": "34d5dd68-604f-4c1c-a29a-b415fd716777",
+   "name": "ОРАЛ-Б Течност За Уста Профешнл Протект 250мл",
+   "members": [
+    "7df312ec-de22-4593-8361-2557f37c5684"
+   ]
+  },
+  {
+   "keep": "e5d18624-3a6e-442f-a535-3f2178d1caab",
+   "gone": "86e59fb3-ef9f-40da-89bf-30c9cc3b0ec5",
+   "name": "ОРАЛ-Б Течност За Заштита 250мл",
+   "members": [
+    "30299d62-f989-49cc-adf1-05d1035d3350"
+   ]
+  },
+  {
+   "keep": "3b598d25-2581-4406-92cc-a00e8f2e1fc6",
+   "gone": "99c393b1-00bb-411f-b499-a4289fd0b3b6",
+   "name": "ОРАЛ-Б Паста За Заби Kids 0-6 Год 50мл",
+   "members": [
+    "2542ada3-892d-4085-866e-bfee93c9ebc0"
+   ]
+  },
+  {
+   "keep": "243b9c44-cadc-4401-a59c-663100176f85",
+   "gone": "fafb0cdc-55f0-4235-808d-51ea498b3133",
+   "name": "ОРАЛ-Б Калм Сензитив Оригинал Паста За Заби 75мл",
+   "members": [
+    "1aaecc2a-794a-48da-b2ba-0840a121e434"
+   ]
+  },
+  {
+   "keep": "ea8e6191-5544-4e41-ab71-0bc946d3cd82",
+   "gone": "1682aabd-4bfa-4c9b-8496-264259142bd3",
+   "name": "ОРАЛ-Б Pro-Expert Sensitive Pasta",
+   "members": [
+    "0c644dc1-3ef3-4c4c-aa2f-1d8ec456b44a"
+   ]
+  },
+  {
+   "keep": "45bdf066-a3b0-447a-8908-3c8a1e1ec933",
+   "gone": "3b7d66f5-91f2-4ef6-a398-c8e59755bfc6",
+   "name": "ОРАЛ-Б Pro-Expert Original Pasta",
+   "members": [
+    "6021933c-5680-4b42-9448-30440b065fef"
+   ]
+  },
+  {
+   "keep": "45bdf066-a3b0-447a-8908-3c8a1e1ec933",
+   "gone": "ec3ad82e-0ad2-4006-bfe8-5d34aed027d7",
+   "name": "ОРАЛ-Б Про Експерт Паста За Заби 75мл",
+   "members": [
+    "d87cffc7-6453-40d3-b29f-af741070f0b6"
+   ]
+  },
+  {
+   "keep": "dc23fcd8-1e31-47a1-8eec-c037a732801a",
+   "gone": "30c7886a-c7b8-49dc-8014-70e35bb6215e",
+   "name": "ОРАЛ-Б Четка За Заби Класик 40МЕД",
+   "members": [
+    "089d270f-baf8-46c6-8f45-dfa488044017",
+    "3952a481-5af5-44a7-8f84-614357a5c16c"
+   ]
+  },
+  {
+   "keep": "9681040a-ee15-49ec-81d9-78002402dcad",
+   "gone": "46bb53b0-6a74-4799-8978-7d4af96cc909",
+   "name": "ОРАЛ-Б Indicator Четка За Заби Со Капаче",
+   "members": [
+    "a94c2606-0efb-4ef6-8a9f-5024be0f8f61"
+   ]
+  },
+  {
+   "keep": "9681040a-ee15-49ec-81d9-78002402dcad",
+   "gone": "a9938468-0879-4b5a-b99f-bb06269cdd1d",
+   "name": "ОРАЛ-Б Четка Индикатор 123 40м Кап",
+   "members": [
+    "3f05cd4f-4bdd-41ab-ab05-63ec00f29857"
+   ]
+  },
+  {
+   "keep": "9681040a-ee15-49ec-81d9-78002402dcad",
+   "gone": "5b5355bd-9c83-498c-aa89-001ef159f10d",
+   "name": "ОРАЛ-Б Indicator 123 Четка За Заби",
+   "members": [
+    "908c0f8d-cc9b-41c1-a8fd-be5164b4134b"
+   ]
+  },
+  {
+   "keep": "e1c86ac8-b524-41cf-ba41-803d7a2472ab",
+   "gone": "20a0a37e-4efe-40e5-af1c-2bc6bb4853a8",
+   "name": "ОРАЛ-Б Четка За Заби Delicate White 1+1",
+   "members": [
+    "bcc5172f-eccd-4ac4-8722-c84aa3746587"
+   ]
+  },
+  {
+   "keep": "e1c86ac8-b524-41cf-ba41-803d7a2472ab",
+   "gone": "b00c447c-da90-45e4-8fad-66107e277296",
+   "name": "ОРАЛ-Б Чetka 1+1 Delikat Vajt",
+   "members": [
+    "8651b022-503f-49ee-9957-7f19a7d13097"
+   ]
+  },
+  {
+   "keep": "5437accc-2263-47ca-baa0-a020f9be5fc1",
+   "gone": "a763df75-4174-495f-a8ab-9e43b9b80fd3",
+   "name": "ОРАЛ-Б Четка За Заби Complete 5 Way 1+1",
+   "members": [
+    "4cfc9822-9ca8-43c4-be3e-b34cd3411bc5"
+   ]
+  },
+  {
+   "keep": "5437accc-2263-47ca-baa0-a020f9be5fc1",
+   "gone": "1dd42699-ca47-46b9-9add-ca92c6246490",
+   "name": "ОРАЛ-Б Комплит 5 Веј Четка За Заби 1+1",
+   "members": [
+    "cb1eed2a-37a5-4a99-9e61-53f749f0a418"
+   ]
+  },
+  {
+   "keep": "5437accc-2263-47ca-baa0-a020f9be5fc1",
+   "gone": "c92f2a9f-6d6e-444f-9a8f-742efc1627b7",
+   "name": "ОРАЛ-Б Чetka KOMPLIT5VEJ Klin 40MED 1+1",
+   "members": [
+    "eb5c2124-7281-4ead-8d10-ddc2337b894a"
+   ]
+  },
+  {
+   "keep": "b65844b9-3294-4d99-a00e-82eb47ccfc6b",
+   "gone": "65021ddb-ee07-49a3-94cc-3fc059c67c5b",
+   "name": "ОРАЛ-Б Про 40 Медиум Четка 1+1",
+   "members": [
+    "fb85ffaa-c666-4ec0-aafa-44bb30568efe"
+   ]
+  },
+  {
+   "keep": "ab882a21-83b4-4717-9d20-e0a363389b89",
+   "gone": "2b50669f-36c5-479c-a951-a58040c331ad",
+   "name": "ОРАЛ-Б Про-Експерт Ол Ин Ван 40 Медиум Четка За Заби Сет 1+1",
+   "members": [
+    "7a6f90c0-8b5f-48ec-b8e7-40446f0bde92"
+   ]
+  },
+  {
+   "keep": "8b3d27c8-ccb8-478c-adbc-9ee8f4754359",
+   "gone": "96369973-be45-48ef-86e1-ea6acabc55ca",
+   "name": "ОРАЛ-Б Про-Експерт Клиникал Четка За Заби (2)",
+   "members": [
+    "1cf6d4e2-4c1e-44a0-8004-2c235abb76d3"
+   ]
+  },
+  {
+   "keep": "cc1c22f8-e753-4c46-a152-7441e8a57114",
+   "gone": "5a2136b9-c0aa-4a91-8a58-d6cea7d6fa98",
+   "name": "ОРАЛ-Б 3Д Вајт Фреш Мед Четка 1+1",
+   "members": [
+    "0969f35b-4d7b-44ab-ae58-25d90771a7cd"
+   ]
+  },
+  {
+   "keep": "a42d2c19-b443-4a0a-9964-0bbad885d7db",
+   "gone": "5cd9f515-5b3f-42ac-88dc-be7cb28036cf",
+   "name": "ОРАЛ-Б Мануел Ултратин Четки За Заби 2 Парчиња",
+   "members": [
+    "9915e7a7-9e90-467d-8023-dac60f2ff40f"
+   ]
+  },
+  {
+   "keep": "7a5826bf-5a8d-4fce-aec0-73a8b0103c63",
+   "gone": "e0a7f54f-1f1c-412b-a699-0a21b5320d18",
+   "name": "ОРАЛ-Б Бамбус Нормал Четка За Заби",
+   "members": [
+    "10843bb2-593f-4c5d-8814-1da9f336e2a8"
+   ]
+  },
+  {
+   "keep": "483a5791-8899-4f4b-a4a5-f745aeba7f22",
+   "gone": "596e26af-776b-4db5-b99b-8d4c4fc01b3f",
+   "name": "ОРАЛ-Б Stages Star Wars Четка За Заби 6-12",
+   "members": [
+    "fe244bb8-4565-42d4-b604-8c0906b3aaf0"
+   ]
+  },
+  {
+   "keep": "483a5791-8899-4f4b-a4a5-f745aeba7f22",
+   "gone": "07bee9f3-d394-45fc-a2fa-c7bbfb6de2ae",
+   "name": "ОРАЛ-Б Stages Star Wars Четка За Заби 6-12 Год",
+   "members": [
+    "e4355925-af9b-42b6-b496-312b884f9dae"
+   ]
+  },
+  {
+   "keep": "8851561e-2ca9-4dcb-b047-0a1df3670df1",
+   "gone": "212b8f4d-9b1c-4e4c-812d-aa78673f6994",
+   "name": "ОРАЛ-Б Junior 6+ Galaxy",
+   "members": [
+    "ba2fd4c0-f434-451c-b750-b4e491e72c85"
+   ]
+  },
+  {
+   "keep": "2abb474d-6a28-4662-b02c-ba91e0b13420",
+   "gone": "32cb6180-8a61-4d31-89de-5d50e61b6b4b",
+   "name": "ОРАЛ-Б Резервни Глави Cross Action 2 Парчиња",
+   "members": [
+    "1ded4138-4023-4590-aae7-8167aa6f0ae6"
+   ]
+  },
+  {
+   "keep": "bdadf24f-ad87-4404-a258-744873732e96",
+   "gone": "5097176c-b577-41f8-90bb-668591261a30",
+   "name": "ОРАЛ-Б Refil Cross Action",
+   "members": [
+    "b543f8e5-3bfd-4ea0-91ce-5853eec385b5",
+    "5e6ba551-e736-4b06-97a3-d35acbd24d91"
+   ]
+  },
+  {
+   "keep": "bdadf24f-ad87-4404-a258-744873732e96",
+   "gone": "269f416f-c82f-4eee-9b37-5204c6065ac4",
+   "name": "ОРАЛ-Б Рефил За Електрична Четка За Заби Крос Екшн 4ком",
+   "members": [
+    "2035ec2b-522b-4540-87cc-911893cd844d"
+   ]
+  },
+  {
+   "keep": "ce4149ae-0b47-44a2-9721-0b4b1d467970",
+   "gone": "52c42c24-5b61-46ba-9be1-c978f90fb715",
+   "name": "ОРАЛ-Б Резервни Глави Cross Action Black 2 Парчиња",
+   "members": [
+    "d0eca263-c999-4ee4-bb67-b2ef0b82fa09"
+   ]
+  },
+  {
+   "keep": "ce4149ae-0b47-44a2-9721-0b4b1d467970",
+   "gone": "d318da8c-6306-48b5-a676-4215f00c5f6a",
+   "name": "ОРАЛ-Б Резервни Глави Крос Екшн",
+   "members": [
+    "20be5c17-c7c3-402d-a123-b5ec9368e694"
+   ]
+  },
+  {
+   "keep": "413c77da-8fd8-4b81-b1af-4b3b5b4cfb96",
+   "gone": "b2db77bf-aac2-4354-a8eb-cd2ce7e135cd",
+   "name": "ОРАЛ-Б Четка За Заби Електрична Блек Крос Екшн Рефил 4ком",
+   "members": [
+    "c289dc5f-1310-400e-9dac-69ddbc5e0282"
+   ]
+  },
+  {
+   "keep": "0dd6f44d-6dd4-4c69-86eb-8f37b3a10825",
+   "gone": "f0de5123-265b-425e-973b-24a6b57b70ce",
+   "name": "ОРАЛ-Б Резервни Глави 3D White 4 Парчиња",
+   "members": [
+    "0ca93eb8-dbf1-4158-b699-8e786610c233"
+   ]
+  },
+  {
+   "keep": "0dd6f44d-6dd4-4c69-86eb-8f37b3a10825",
+   "gone": "e7518cc1-8263-4e4d-9c71-4c020d4784a7",
+   "name": "ОРАЛ-Б Четка За Заби Електрична 3Д Вајт Рефил 4ком",
+   "members": [
+    "eff24fe7-15ee-4978-a769-75604fb6e310"
+   ]
+  },
+  {
+   "keep": "65e8af4a-9753-40ff-99af-43e076cf3433",
+   "gone": "b72b8bbb-0188-41ca-b685-11f42228a8e9",
+   "name": "ОРАЛ-Б Рефил Електрична Четка За Деца Фроузен 2ком",
+   "members": [
+    "1283a216-9ee7-4d85-81e6-4111e7e0cc02"
+   ]
+  },
+  {
+   "keep": "65e8af4a-9753-40ff-99af-43e076cf3433",
+   "gone": "3549da88-81dd-44d3-a5a9-25e9a82d7e42",
+   "name": "ОРАЛ-Б Power Refil Frozen",
+   "members": [
+    "cdfb2d0d-dd90-4714-8769-86f67062f036"
+   ]
+  },
+  {
+   "keep": "4d8f18c8-e95e-462a-b8b1-40870eaf37b8",
+   "gone": "0cf16a01-0c6b-4e80-9613-f65ef23d7aa4",
+   "name": "ОРАЛ-Б Vitality Pro Blue Електрична Четка",
+   "members": [
+    "cec64d76-7956-4560-b0a0-0b9343337a58"
+   ]
+  },
+  {
+   "keep": "4d8f18c8-e95e-462a-b8b1-40870eaf37b8",
+   "gone": "ac645042-63fc-4986-9d64-e969cc7362c9",
+   "name": "ОРАЛ-Б Vitality Pro Електрична Четка",
+   "members": [
+    "daa9e960-be69-4dfc-b1f7-0fa51283e1c9"
+   ]
+  },
+  {
+   "keep": "1e5a3787-70be-4888-8ce9-805259f729ea",
+   "gone": "5c085dd3-1478-4347-80f9-e68cdb92d5c2",
+   "name": "ОРАЛ-Б Vitality Lilac",
+   "members": [
+    "71bc9468-af3c-4960-80c9-be553bdc3392"
+   ]
+  },
+  {
+   "keep": "1e5a3787-70be-4888-8ce9-805259f729ea",
+   "gone": "35971955-a443-4867-b9f5-43045f27260f",
+   "name": "ОРАЛ-Б Vitality Pro Лила",
+   "members": [
+    "ed005750-acaa-41be-b377-b698e7294e6f"
+   ]
+  },
+  {
+   "keep": "1e5a3787-70be-4888-8ce9-805259f729ea",
+   "gone": "79ee3c1b-5e7e-4720-8539-dcf5c024b765",
+   "name": "ОРАЛ-Б Четка За Заби Виталити Про",
+   "members": [
+    "326fcf85-d6d2-4cf9-adcb-60ff4f04bc1e"
+   ]
+  },
+  {
+   "keep": "1e5a3787-70be-4888-8ce9-805259f729ea",
+   "gone": "8f37ee08-c782-4f99-8c15-0b4fdf00abbc",
+   "name": "ОРАЛ-Б Четка За Коса Виолетова Боја",
+   "members": [
+    "8c24b786-adb0-4c81-86d2-a7ea3a4feb47"
+   ]
+  },
+  {
+   "keep": "8a6824ab-ff08-4529-a524-27a51b77833a",
+   "gone": "aa77ab1c-4673-4360-8ee9-d51b41e8a7c1",
+   "name": "ОРАЛ-Б Elektriчna Чetka POC100 Spajderm",
+   "members": [
+    "7ae4dce7-27c4-4c2c-a864-2069f6066055"
+   ]
+  },
+  {
+   "keep": "33b0d4c7-65dc-4330-a52b-12969ac03399",
+   "gone": "5d5acf02-2b63-4e5a-9b5d-d37972ec10a8",
+   "name": "ОРАЛ-Б Електрична Четка За Заби Д100 Виталити Фроузен",
+   "members": [
+    "4c621f36-7995-4d14-928a-e6fae0e25f96"
+   ]
+  },
+  {
+   "keep": "97a67d92-ca30-47e0-8a7a-a74ee3b5602f",
+   "gone": "0a8039e0-1228-45b8-8795-9c55a14bc4d2",
+   "name": "ОРАЛ-Б Elektricna Cetka PRO T C",
+   "members": [
+    "51dc5ca3-d67a-49a6-b504-e4c28d86ce79"
+   ]
+  },
+  {
+   "keep": "97a67d92-ca30-47e0-8a7a-a74ee3b5602f",
+   "gone": "f22dc5d4-dfbe-4d8c-91f5-5560b1de2a83",
+   "name": "ОРАЛ-Б Четка За Заби Про 1 Со Паста",
+   "members": [
+    "1c2a48f8-86ca-40c2-b649-91dda2ebda7b"
+   ]
+  },
+  {
+   "keep": "972bdc8d-680f-402e-8d68-c095cdb3f65a",
+   "gone": "31f77513-fb75-486c-a202-9ee27975508a",
+   "name": "ОРАЛ-Б Кидс Фрозен Сет",
+   "members": [
+    "bcdc59f6-73b4-4975-ae05-f607d4ef402e"
+   ]
+  }
+ ],
+ "images": []
+}
