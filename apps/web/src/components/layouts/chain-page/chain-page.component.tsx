@@ -31,11 +31,13 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
 // town / product counts, buttons to the deals, the map and its website; the
-// price panel on its colour on the right, as on its home slide), its home
+// price panel on its colour on the right, as on its home slide; its flyers
+// in a row along the header's foot), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
 // in the list flies the map there, a pin picks its store in the list), then
-// everything it sells on the compare list, its brands, and its current
-// flyers last (#flyers, the home slide's flyer link lands there)
+// everything it sells on the compare list and its brands. The current
+// flyers are a row along the foot of the header (#flyers, where the home
+// slide's flyer link lands).
 export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   const t = useTranslations('ChainPage');
   const tc = useTranslations('ChainHero');
@@ -167,7 +169,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               {/* one box on the chain's colour, as on its home slide: its price
                   level and this week's shelf price moves; a chain with neither
                   shows its logo (from lg; on a phone it sits beside the name).
-                  The flyers have their own section at the foot of the page. */}
+                  The flyers have their own row at the foot of this header. */}
               <div aria-hidden className="absolute inset-0 bg-(--chain)/10" />
               {hasPrices ? (
                 <ChainPricePanel chainSlug={chain.slug} priceLevel={data.priceLevel} priceMoves={data.priceMoves} />
@@ -185,6 +187,15 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               )}
             </div>
           </div>
+
+          {data.flyers?.length ? (
+            <section id="flyers" aria-labelledby="flyers-heading" className="scroll-mt-24 border-t border-line px-5 py-5 sm:px-8">
+              <h2 id="flyers-heading" className="mb-3 text-xs font-medium tracking-wide text-slate uppercase">
+                {t('flyersTitle', { chain: chain.name })}
+              </h2>
+              <FlyerList flyers={data.flyers} chainName={chain.name} />
+            </section>
+          ) : null}
         </header>
 
         <div id="this-week" className="mt-10 mb-6 scroll-mt-20">
@@ -256,15 +267,6 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
       </section>
 
       <BrandSpotlight chain={{ slug: chain.slug, name: chain.name }} />
-
-      {data.flyers?.length ? (
-        <section id="flyers" aria-labelledby="flyers-heading" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pb-16 sm:px-6">
-          <h2 id="flyers-heading" className="mb-4 text-xl font-semibold tracking-tight">
-            {t('flyersTitle', { chain: chain.name })}
-          </h2>
-          <FlyerList flyers={data.flyers} chainName={chain.name} />
-        </section>
-      ) : null}
     </>
   );
 };
