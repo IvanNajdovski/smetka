@@ -4,7 +4,6 @@ import { serverApiClient } from '@/api/server-api-client';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/utils/constants/site.constants';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
-import { categoryPath } from '@/utils/helpers/category-path.helpers';
 import { localePath } from '@/utils/helpers/seo.helpers';
 
 // one entry per page (the Macedonian URL) with its English and Albanian
@@ -28,28 +27,10 @@ const entry = (path: string, changeFrequency: 'daily' | 'weekly', priority: numb
 // once the product pages pass that.
 export const dynamic = 'force-dynamic';
 
-// every department's and subcategory's page; with the rows unavailable the
-// sitemap goes out without them rather than failing (the product, chain and
-// brand pages matter more)
-const categoryPaths = async (): Promise<string[]> => {
-  try {
-    const all = await serverApiClient.getLandingProductRows();
-    const perDepartment = await Promise.all(
-      all.rows.map(async (d) => {
-        const subs = await serverApiClient.getLandingProductRows({ departmentId: d.category.id });
-        return [categoryPath(d.category), ...subs.rows.map((s) => categoryPath(d.category, s.category))];
-      }),
-    );
-    return perDepartment.flat();
-  } catch {
-    return [];
-  }
-};
-
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const home: MetadataRoute.Sitemap = [
     entry('/', 'daily', 1),
-    entry('/products', 'daily', 0.8),
+    entry('/products', 'daily', 0.8), // each department's and subcategory's page: /sitemap_categories.xml
     entry('/chains', 'daily', 0.7), // each chain's page: /sitemap_chains.xml
     entry('/brands', 'weekly', 0.6),
     entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
@@ -58,10 +39,9 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product and brand pages
-  const [{ products, productImages, brands }, categories] = await Promise.all([serverApiClient.getSitemapEntries(), categoryPaths()]);
+  const { products, productImages, brands } = await serverApiClient.getSitemapEntries();
   return [
     ...home,
-    ...categories.map((path) => entry(path, 'daily', 0.7)),
     ...products.map((id) => {
       const image = productImages?.[id];
       return entry(`/products/${id}`, 'daily', 0.6, image ? [resolveAssetUrl(image)] : undefined);

@@ -15,7 +15,7 @@ const robots = (): MetadataRoute.Robots => ({
     allow: '/',
     disallow: ['/api/', ...routing.locales.flatMap((l) => PRIVATE.map((p) => localePath(l, p)))],
   },
-  sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap_manufacturers.xml`, `${SITE_URL}/sitemap_chains.xml`],
+  sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap_manufacturers.xml`, `${SITE_URL}/sitemap_chains.xml`, `${SITE_URL}/sitemap_categories.xml`],
 });
 
 export default robots;
