@@ -242,3 +242,29 @@ eucalyptus).
 - Left: Zegin's bare "ROK AIRWAVES BOTTLE", Viola's "drazei +",
   Montenegro's bare "ДРАЖЕИ", Viola's "bottle x46" (flavour unknown).
   No image found for "Air" (variant unclear).
+
+## 009 Colgate (Colgate-Palmolive), 18 chains
+
+Page: site, logo and EN/MK/SQ text OK; left as is.
+
+Products: 352 → 232 golds (321 → 219 released). Ops: `ops/009_colgate.json`.
+- Mouthwash: Plax green, Multi Protection (blue, Cool Mint) 250/500 ml,
+  charcoal, Max White; Zegin's and Viola's Latin rows merged in.
+- Toothpaste moves: Viola's "Max fresh cool blue 75" out of Sparkle
+  Diamonds, Montenegro's "МАКС ВАЈТ ПРПЛ" out of Advanced White Purple into
+  Max White Purple Reveal, Spar's "MAKS VAJT 1" and Viola's "bye stains"
+  out of plain Max White, Tinex's "АДВА ВАЈТ СОДА" into Advanced White
+  Baking Soda, Ramstore's and Zurmarket's "Diamonds" out of Optic White,
+  Zurmarket's "МАКС ВАЈТ ЈАГЛЕН" out of the paste+brush set.
+- Max Fresh Cool Mint = Max Fresh Blue (75 and 125 ml); Max White One =
+  Max White 1; "Coffee/Tea/Stains" one product (Bye Bye Stains kept
+  apart).
+- Brushes merged on line + pack (single, 1+1 = 2/1 = "2 ПАРЧИЊА", 3/1):
+  Zig Zag, Extra Clean, 360 (black, medium, fresh protect, gold, optic),
+  Max White, Max Fresh, Slim Soft, High Density, Ultra Soft, Gentle Clean,
+  Smiles by age band, battery Batman/Barbie. Zegin's single "(2558) EXTRA
+  CLEAN" split out of Premier Clean.
+- Left (unclear from text): Max Expert / Expert White / Expert Pure,
+  Optic vs Max White One Optic vs Crystal, Smiles 6+ vs 6-9 vs Big Kids,
+  "Максфреш 100" (white?), Total Sensitivity vs Sensitivity & Gum,
+  bare "360" brushes, sets.
