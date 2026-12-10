@@ -1,0 +1,283 @@
+{
+ "brand": {
+  "id": "7a89a542-4f3f-4d5b-b7e5-2a1d11cef842",
+  "canonical_name": "Ер Вик",
+  "canonical_name_en": "Air Wick",
+  "website_url": "https://www.airwick.us",
+  "logo_url": "https://img.smetka.mk/brands/7a89a542-4f3f-4d5b-b7e5-2a1d11cef842-logo-8c9e1053da.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/7a89a542-4f3f-4d5b-b7e5-2a1d11cef842-image-0f05dfd1ce.webp",
+  "logo_source_url": null,
+  "description": "Air Wick is Vestacy's air freshener brand (formerly Reckitt): plug-in diffusers and refills, automatic sprays and aerosols.",
+  "notes": "REVIEW: row 242bdb69 (Air Wick refill) moved here from Ервик-Рефил in 0i.",
+  "manufacturer_id": "6daba9e1-5833-4de5-a7e3-85cee9f34b3c"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ер Вик е брендот освежители на Вестаси (порано Рекит): електрични дифузери и полнења, автоматски спрејови и аеросоли."
+  ],
+  [
+   "sq",
+   null,
+   "Air Wick është marka e freskuesve të ajrit e Vestacy (më parë Reckitt): difuzorë elektrikë dhe rimbushje, spërkatës automatikë dhe aerosole."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "f132a94c-3dc8-446b-8034-e9e013dbac00",
+   "from": "25a6b17d-9fb6-4fdd-8d95-f731fabf9461",
+   "to": "ec3db9bc-b38a-49a7-9db9-7993cbe17117"
+  },
+  {
+   "silver": "1482647a-e039-4079-810b-7ecd54bea332",
+   "from": "25a6b17d-9fb6-4fdd-8d95-f731fabf9461",
+   "to": "ec3db9bc-b38a-49a7-9db9-7993cbe17117"
+  },
+  {
+   "silver": "4bd9dca7-343e-4884-a1a7-bd4b8197ebeb",
+   "from": "15cab862-eea9-42ba-986e-1dc516a45704",
+   "to": "b96454e1-94b4-412b-a21c-8a2a77d29962"
+  },
+  {
+   "silver": "377fa482-709f-4cb2-8f53-922fc7fede59",
+   "from": "e04e78bb-30d4-4242-b61a-5c6fa0fdcca3",
+   "to": "409c605d-25c5-4ad9-860c-d831c95b1c85"
+  },
+  {
+   "silver": "c8f6a989-ab49-44b6-aee6-7b27ec673dd4",
+   "from": "e04e78bb-30d4-4242-b61a-5c6fa0fdcca3",
+   "to": "15cab862-eea9-42ba-986e-1dc516a45704"
+  },
+  {
+   "silver": "531d7b8f-0131-403a-8d51-da41d8d9f73a",
+   "from": "e04e78bb-30d4-4242-b61a-5c6fa0fdcca3",
+   "to": "15cab862-eea9-42ba-986e-1dc516a45704"
+  },
+  {
+   "silver": "4422d329-674e-41e1-9076-c6dfddd88cd1",
+   "from": "50aae80b-304f-4d74-8017-93c1355879d6",
+   "to": "a4459acd-3489-4efb-9a6b-ae6dc66456b4"
+  },
+  {
+   "silver": "6618a4e7-984d-4107-b304-f7075d19c899",
+   "from": "50aae80b-304f-4d74-8017-93c1355879d6",
+   "to": "e3e89d39-c809-4347-b572-6ef862deaa6a"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "25a6b17d-9fb6-4fdd-8d95-f731fabf9461",
+   "gone": "c2e7e81a-b026-48b4-8c0b-b0c7d354df68",
+   "name": "ЕР ВИК Апарат Лаванда",
+   "members": [
+    "5f80d15d-0240-443c-8230-42efdce1e07f"
+   ]
+  },
+  {
+   "keep": "25a6b17d-9fb6-4fdd-8d95-f731fabf9461",
+   "gone": "636d3296-2a8d-4d51-8493-2cad03ccaf61",
+   "name": "ЕР ВИК Електричен Освежувач Лаванда 19мл",
+   "members": [
+    "93ffdeeb-4a19-460f-aed2-c2913e961289"
+   ]
+  },
+  {
+   "keep": "ec3db9bc-b38a-49a7-9db9-7993cbe17117",
+   "gone": "4f152dab-27e9-41d0-bc62-1f91b857dca6",
+   "name": "ЕР ВИК Рефил Лаванда 19мл",
+   "members": [
+    "3260c9c2-db53-414b-94db-130e9bb0760f"
+   ]
+  },
+  {
+   "keep": "ec3db9bc-b38a-49a7-9db9-7993cbe17117",
+   "gone": "9e96e1f1-dded-4618-9928-2264cc785641",
+   "name": "ЕР ВИК Електричен Освежувач Лаванда Рефил",
+   "members": [
+    "b2606d5a-ac73-47a3-b763-90e03dee8885"
+   ]
+  },
+  {
+   "keep": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "gone": "f2be7a8e-48bd-4e84-a1dd-83f8d1a2a030",
+   "name": "ЕР ВИК Електричен Апарат Ванила 19мл",
+   "members": [
+    "b77b7218-fca0-4f6e-850b-57850b86cf9e"
+   ]
+  },
+  {
+   "keep": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "gone": "8fb640b9-1b50-481f-a5e2-31ded2569b82",
+   "name": "ЕР ВИК Апарат За Штекер Ванила",
+   "members": [
+    "2a1073a9-14bd-4862-8b92-bf8cb31d2e3b"
+   ]
+  },
+  {
+   "keep": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "gone": "c86047a8-eae8-4718-ade9-f83847686fa4",
+   "name": "ЕР ВИК Електричен Освежувач Ванила",
+   "members": [
+    "b763079c-ccd3-4a5c-b401-9fd7c3c5f22d"
+   ]
+  },
+  {
+   "keep": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "gone": "59eb83d4-eb24-42a9-b4f0-f0599e7542d5",
+   "name": "ЕР ВИК Електричен Освежувач Ванила 19мл",
+   "members": [
+    "2562d090-0771-4638-89c8-7eb295c48dc6"
+   ]
+  },
+  {
+   "keep": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "gone": "fd3018c1-9d75-495a-a585-810563260a3b",
+   "name": "ЕР ВИК Ванила Електричен Освежувач 19мл",
+   "members": [
+    "00cb3681-017a-4d90-bc83-ae8d975cbeda"
+   ]
+  },
+  {
+   "keep": "15cab862-eea9-42ba-986e-1dc516a45704",
+   "gone": "86893411-1b75-4923-b5de-c422fc68d51e",
+   "name": "ЕР ВИК Течност Рефил Ванила 19мл",
+   "members": [
+    "2b595c60-4ca3-40e8-91ca-35b679f4fda0"
+   ]
+  },
+  {
+   "keep": "15cab862-eea9-42ba-986e-1dc516a45704",
+   "gone": "dac2a739-799d-45d7-a27e-c4ed42228c0f",
+   "name": "ЕР ВИК Електричен Освежувач Ванила Рефил",
+   "members": [
+    "e397d89d-c042-4454-9a9d-0f88f9eb9211"
+   ]
+  },
+  {
+   "keep": "50aae80b-304f-4d74-8017-93c1355879d6",
+   "gone": "e5e34b49-5624-4dd6-a397-004b58ce04b4",
+   "name": "ЕР ВИК Апарат За Штекер Сатен И Љубичица",
+   "members": [
+    "b51a41af-7af8-4869-b8ce-181ef4d95a68"
+   ]
+  },
+  {
+   "keep": "efde1b3d-3a7e-4a74-89dc-96c328d17997",
+   "gone": "23692623-d61b-4b48-8df0-b3318060438a",
+   "name": "ЕР ВИК Течност Рефил Јасмин 19мл",
+   "members": [
+    "7cf783eb-0093-4385-9ac7-9ed80928ed62",
+    "ffb4e4b4-84ca-406e-90db-25c005649007",
+    "5a47e12a-117d-411f-b564-cde281466481"
+   ]
+  },
+  {
+   "keep": "c7c64182-c334-4098-ae2e-4987631dda7c",
+   "gone": "09dce569-ada3-4fab-a13b-cafc213ae46e",
+   "name": "ЕР ВИК Апарат За Штекер Тиркизна Оаза 19мл",
+   "members": [
+    "43c2bab8-ead8-46d7-9fd7-36cb48919b22"
+   ]
+  },
+  {
+   "keep": "c7c64182-c334-4098-ae2e-4987631dda7c",
+   "gone": "70f154a0-ff74-4d04-95ba-935fa9927c02",
+   "name": "ЕР ВИК Електричен Апарат Тиркизна Оаза 19мл",
+   "members": [
+    "8d861725-9b19-4b71-be5d-0a76f7945636"
+   ]
+  },
+  {
+   "keep": "c7c64182-c334-4098-ae2e-4987631dda7c",
+   "gone": "6633bb54-ac0f-48e2-8ccb-6e00282200c8",
+   "name": "ЕР ВИК Електричен Освежувач Тиркизна Оаза 19мл",
+   "members": [
+    "42e32bb4-ed84-485a-95fc-94ab158031a6"
+   ]
+  },
+  {
+   "keep": "d52ce2b7-6a10-4879-aa20-ca01ebbdd92d",
+   "gone": "e9697b98-c0ec-4dfa-b009-9b559ab6a77b",
+   "name": "ЕР ВИК Освежувач Део Ванила 20мл",
+   "members": [
+    "687ca9b8-2f0e-4d9e-995c-81d050bd10d5"
+   ]
+  },
+  {
+   "keep": "edfbb89a-9277-4c89-8c4e-7e3b688bf738",
+   "gone": "c9ab9997-6c13-4f0a-aa85-5735e11489ad",
+   "name": "ЕР ВИК Мист Рефил Лаванда 19мл",
+   "members": [
+    "d5d3b7e4-71a9-4445-8a24-1d55ec08b8cc"
+   ]
+  },
+  {
+   "keep": "edfbb89a-9277-4c89-8c4e-7e3b688bf738",
+   "gone": "a0ba4034-8fc6-407f-bc8b-f6e1aa1577d4",
+   "name": "ЕР ВИК Мист Рефил Лаванда 20мл",
+   "members": [
+    "d38627d4-86b9-42f3-8ad5-1d71414e7cb2"
+   ]
+  },
+  {
+   "keep": "b3bdb196-2b6a-475e-bd56-924b3e54582e",
+   "gone": "14de2f59-e9dd-46f4-af32-5ee764eee551",
+   "name": "ЕР ВИК Пумпа Спреј Котон 237мл",
+   "members": [
+    "ac3fa0a6-5827-47de-90d3-b3a14eefeaee"
+   ]
+  },
+  {
+   "keep": "eec36999-0400-4e9f-a244-71af8b33e5f0",
+   "gone": "e3424b20-256e-4588-b60d-515f84963737",
+   "name": "ЕР ВИК Пумпа Спреј Лаванда 237мл",
+   "members": [
+    "477ccf39-78a9-46ef-bcb3-5a48caf1e1ff"
+   ]
+  },
+  {
+   "keep": "a3282ee6-d6ca-4f70-adb6-5857f981a664",
+   "gone": "24b0f93b-6a49-4db7-9703-9e10e68284eb",
+   "name": "ЕР ВИК Пумпа Спреј Фреш 237мл",
+   "members": [
+    "59252cef-e9c6-4ff9-99fe-1c3d740c5ea4"
+   ]
+  },
+  {
+   "keep": "0919060a-609d-4452-a077-bd3876593ca8",
+   "gone": "f1976daa-1e28-4695-a752-5d4457ad5fe4",
+   "name": "ЕР ВИК Миризлива Свеќа Роза",
+   "members": [
+    "017b4fb1-1914-4678-b8b0-d4b7d0d7eb2e"
+   ]
+  },
+  {
+   "keep": "c10bb1dd-73ee-49ed-8f7a-8b781289dbd5",
+   "gone": "ec7aeaa6-75d1-4460-9c57-ed567687b687",
+   "name": "ЕР ВИК Миризлива Свеќа Варено Вино",
+   "members": [
+    "69b0624d-cec3-450d-8a2b-2ef075f50ab2"
+   ]
+  },
+  {
+   "keep": "7bf24342-25ee-4285-a5e2-4684559a9d70",
+   "gone": "7abc0e89-e452-4200-bdba-0d00796e984d",
+   "name": "ЕР ВИК Миризлива Свеќа Ванила",
+   "members": [
+    "db475a04-0839-4bcb-b95f-9571d3513cd8"
+   ]
+  },
+  {
+   "keep": "ed466c01-7ae1-470c-ab78-d94e3d83bbca",
+   "gone": "0f8d0a6f-ea51-4f82-9eed-d68ac3f1195c",
+   "name": "ЕР ВИК Миризливи Стапчиња Шумски Бор 25мл",
+   "members": [
+    "dc91a1de-eee3-42cb-8525-0b730b088602"
+   ]
+  }
+ ],
+ "images": []
+}

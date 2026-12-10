@@ -1,0 +1,80 @@
+{
+ "brand": {
+  "id": "7a89a542-4f3f-4d5b-b7e5-2a1d11cef842",
+  "canonical_name": "Ер Вик",
+  "canonical_name_en": "Air Wick",
+  "website_url": "https://www.airwick.us",
+  "logo_url": "https://img.smetka.mk/brands/7a89a542-4f3f-4d5b-b7e5-2a1d11cef842-logo-8c9e1053da.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/7a89a542-4f3f-4d5b-b7e5-2a1d11cef842-image-0f05dfd1ce.webp",
+  "logo_source_url": null,
+  "description": "Air Wick is Vestacy's air freshener brand (formerly Reckitt): plug-in diffusers and refills, automatic sprays and aerosols.",
+  "notes": "REVIEW: row 242bdb69 (Air Wick refill) moved here from Ервик-Рефил in 0i.",
+  "manufacturer_id": "6daba9e1-5833-4de5-a7e3-85cee9f34b3c"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ер Вик е брендот освежители на Вестаси (порано Рекит): електрични дифузери и полнења, автоматски спрејови и аеросоли."
+  ],
+  [
+   "sq",
+   null,
+   "Air Wick është marka e freskuesve të ajrit e Vestacy (më parë Reckitt): difuzorë elektrikë dhe rimbushje, spërkatës automatikë dhe aerosole."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "b96454e1-94b4-412b-a21c-8a2a77d29962",
+   "url": "https://a.fsimg.co.nz/product/retail/fan/image/400x400/5337209.png?w=640"
+  },
+  {
+   "gold": "15cab862-eea9-42ba-986e-1dc516a45704",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/e08ac7f8-4a1f-48b6-bb27-b402b0a5d21e/7235dce3-98bc-442f-be3c-e03889d9cb17_243306565.jpeg?h=960&w=960"
+  },
+  {
+   "gold": "ec3db9bc-b38a-49a7-9db9-7993cbe17117",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/b3ef6bfd-a4c0-40d7-9047-24f277d75a03/ef5b4e7e-4771-49c1-80e4-d84197780666_1786133065.jpeg?h=960&w=960"
+  },
+  {
+   "gold": "87e97d57-96cd-49ea-85c5-d7429b53f9b4",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/ef0008e9-89e0-40c6-b4b4-068fe663c1b3/440d77b3-fabd-4299-bfe8-3d518ce7aea7_2139241323.jpeg"
+  },
+  {
+   "gold": "0b01e4a3-6caf-4b50-80e5-4a12e73f1add",
+   "url": "https://cdn.pgmall.my/image/cache/catalog/seller_store/store22199/product/Air-Wick-Life-Scents-Air-Freshener-Turquoise-Oasis-Plug-In-Refill-19ml-3042736_0003_Layer-35-400x400.jpg"
+  },
+  {
+   "gold": "c7c64182-c334-4098-ae2e-4987631dda7c",
+   "url": "https://m.media-amazon.com/images/I/81Wf-8MbjnL._AC_SX679_.jpg"
+  },
+  {
+   "gold": "c80e74d9-23b9-4747-936a-a5c55be1a16e",
+   "url": "https://media.home.bargains/product-images/4/e/9/c/4e9cf5b99bc12641aa19f3d8798653718ab39bce.jpg?x=676&y=676&fit=cover"
+  },
+  {
+   "gold": "edfbb89a-9277-4c89-8c4e-7e3b688bf738",
+   "url": "https://www.supermart.ng/cdn/shop/files/spmtsc051.jpg?v=1760729021&width=2365"
+  },
+  {
+   "gold": "c76b1fbe-abd6-472e-870c-3e146ffaf2af",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/b9748ca5-04a7-43d1-a561-17a22ff92970/85a14206-394b-4807-92bd-bc2689370f82_1329148019.jpeg?h=960&w=960"
+  },
+  {
+   "gold": "111c59d5-f8c5-42aa-bd1d-650f098d7d44",
+   "url": "https://ttmarket.bg/cdn/img/products/40290/air-wick-active-fresh-refill-lavender-meadow--bluebells-palnitel-za-avtomaticen-aromatizator-s-aromat-na-lavandula-i-kambanki-s-naturalni-etericni-masla-be-69d359089c76f.jpeg?width=800&height=800&v=1777589871"
+  },
+  {
+   "gold": "b3bdb196-2b6a-475e-bd56-924b3e54582e",
+   "url": "https://imagedelivery.net/8fY6if2LOxn7UCgUdZYwog/22800/medium?format=webp&width=3840&quality=75"
+  },
+  {
+   "gold": "bc0a4cee-e61a-4cd7-9831-82557f9b39ec",
+   "url": "https://www.maxdrogeria.pl/images/mini2/b8bad95bd20872dec911e5b47841f9fa.jpg"
+  }
+ ]
+}

@@ -1621,3 +1621,31 @@ Images: 1 of 8 imageless golds at 3+ chains (Euro choco biscuit). The
 choco banana boxes look alike at every count, the Petit Beurre found is
 the butter one, and no Swisslion pretzels, Hello peanut sticks or honey
 cookies 500 g turned up.
+
+## 067 Air Wick, 11 chains
+
+airwick.us (Vestacy, formerly Reckitt). Products: 106 → 80
+(`ops/067_air_wick.json`).
+Plug-in device (starter kit) vs refill, 19 ml: chains call both
+"ЕЛЕКТРИЧЕН ОСВЕЖУВАЧ". Rule used: РЕФИЛ / REZERVA / ТЕЧНОСТ is the refill,
+АПАРАТ / APARAT the device, and a bare "ЕЛЕКТРИЧЕН ОСВЕЖУВАЧ <scent>" is
+the device when that chain also lists the scent's refill.
+Moved: Spar's and Zito's lavender refills out of the lavender device;
+Vero's vanilla device out of the vanilla refill; dm's and Zur's vanilla
+refills next to Montenegro's; Tinex's vanilla "ДУО" into the 2x19 ml;
+Spar's satin & violet refill out of the device; Tinex's satin & lily out
+of satin & violet.
+Merged: devices by scent (vanilla 7 chains, lavender, jasmine, turquoise
+oasis, satin & violet), lavender and vanilla refills, Mist lavender
+refill (Ramstore's "19МЛ"), Montenegro's Mist "ДЕО" vanilla device,
+Tinex's pump sprays 237 ml, candles (mulled wine, rose, vanilla),
+forest pine reed sticks.
+Left: dm's OCR twins (dm already sits in the real product), Spar's
+vanilla refill "second at 50%", Vero's two Active Fresh magnolia and
+sandalwood devices, candles at 105/115/150 g.
+Names: all 80 as "ЕР ВИК <product> <size>" / "AIR WICK <product> <size>"
+(Plug-In Diffuser / Plug-In Refill / Essential Mist / Active Fresh).
+
+Images: 12 of 23 imageless golds at 3+ chains; skipped where the scent
+wasn't certain (jasmine device, magnolia, pumps lavender/fresh, candles,
+mulled wine, gel sticks, vanilla duo pack).
