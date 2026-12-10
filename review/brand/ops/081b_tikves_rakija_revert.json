@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "d30f0cce-84f9-49a3-90bd-f9d0325d2a4d",
+  "canonical_name": "Тиквеш",
+  "canonical_name_en": "Tikveš",
+  "website_url": "https://tikves.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/d30f0cce-84f9-49a3-90bd-f9d0325d2a4d-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d30f0cce-84f9-49a3-90bd-f9d0325d2a4d-image.webp",
+  "logo_source_url": null,
+  "description": "Tikveš is the Kavadarci winery's own name on everyday and reserve wines such as Vranec, Smederevka and Temjanika, and on grape rakija.",
+  "notes": "REVIEW: the 80 Aleksandria wine rows were looked at and moved to c9d67344 (Александрија), per the owner's split.",
+  "manufacturer_id": "8ba71edf-9443-4aaf-9046-88230c6ceb7f"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Тиквеш е името на винаријата од Кавадарци на секојдневни и резервни вина како Вранец, Смедеревка и Темјаника и на лозова ракија."
+  ],
+  [
+   "sq",
+   null,
+   "Tikveš është emri i verarisë nga Kavadarci në verëra të përditshme dhe rezervë si Vranec, Smederevka dhe Temjanika, si dhe në raki rrushi."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "b33ca911-0ad4-4b93-b61b-c04a2b65a324",
+   "gone": "6fc84fe8-a950-4941-bf66-355d2df96a26",
+   "name": "ТИКВЕШ ВС Лозова Жолта 45% 700мл",
+   "members": [
+    "c79a0f7b-fff0-4123-9dc2-531e2f22bab4"
+   ]
+  },
+  {
+   "keep": "b33ca911-0ad4-4b93-b61b-c04a2b65a324",
+   "gone": "180cf983-d0c1-44e0-8bd7-f1e02d1dd0ad",
+   "name": "ТИКВЕШ Ракија Лозова Жолта 45% 700мл",
+   "members": [
+    "8af1c26d-2aae-47f6-a8bf-6ddcc167d316"
+   ]
+  }
+ ],
+ "images": []
+}

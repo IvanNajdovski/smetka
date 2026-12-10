@@ -1,0 +1,160 @@
+{
+ "brand": {
+  "id": "d30f0cce-84f9-49a3-90bd-f9d0325d2a4d",
+  "canonical_name": "Тиквеш",
+  "canonical_name_en": "Tikveš",
+  "website_url": "https://tikves.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/d30f0cce-84f9-49a3-90bd-f9d0325d2a4d-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/d30f0cce-84f9-49a3-90bd-f9d0325d2a4d-image.webp",
+  "logo_source_url": null,
+  "description": "Tikveš is the Kavadarci winery's own name on everyday and reserve wines such as Vranec, Smederevka and Temjanika, and on grape rakija.",
+  "notes": "REVIEW: the 80 Aleksandria wine rows were looked at and moved to c9d67344 (Александрија), per the owner's split.",
+  "manufacturer_id": "8ba71edf-9443-4aaf-9046-88230c6ceb7f"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Тиквеш е името на винаријата од Кавадарци на секојдневни и резервни вина како Вранец, Смедеревка и Темјаника и на лозова ракија."
+  ],
+  [
+   "sq",
+   null,
+   "Tikveš është emri i verarisë nga Kavadarci në verëra të përditshme dhe rezervë si Vranec, Smederevka dhe Temjanika, si dhe në raki rrushi."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "2764529b-4d4b-48fa-818b-437b6a503807",
+   "from": "ddb8d39b-77b7-4b1e-a3cb-e4cf55a07c23",
+   "to": "917d6eab-9cb1-488c-806b-6af0fc1ba57b"
+  },
+  {
+   "silver": "b09c1319-16db-482e-95e8-a0b072fc474d",
+   "from": "fe424bbd-20f7-4bdf-8378-38a533124bf8",
+   "to": "bceb7c28-8a79-4589-87fe-5c1191224cf8"
+  },
+  {
+   "silver": "f9fe3ea9-d2fe-40f7-b472-3c65fc332057",
+   "from": "098eeb79-e258-4601-813a-59038603f196",
+   "to": "977663b5-e4d2-4805-b3ad-374eb481f145"
+  },
+  {
+   "from": "452f2ae7-2630-4d93-a7be-ed1238cd77fe",
+   "new": "a3f0a45f-eeeb-4f0a-b20e-6a6c51e2dcb8",
+   "silver": [
+    "ae66868f-a006-4ea0-8bd2-0ac857b5dc1a"
+   ]
+  },
+  {
+   "from": "b33ca911-0ad4-4b93-b61b-c04a2b65a324",
+   "new": "59d269be-1c69-424d-b5b6-2f9b12e074f8",
+   "silver": [
+    "179fe0db-b82e-4a2f-8f52-967af7846b9e"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "3d29e985-6b14-4a12-a125-3e4023c74127",
+   "gone": "8cd67972-7e35-4680-b798-d4a17ead619e",
+   "name": "ТИКВЕШ Вино Смедеревка 1л",
+   "members": [
+    "804c2d7b-477d-4227-828b-3c274749db3a",
+    "61115a23-99cd-4dd7-9baa-85a631be2337"
+   ]
+  },
+  {
+   "keep": "4c0a9033-726f-4990-9915-004442d46cc8",
+   "gone": "e0fbbb90-5ed1-42ea-9af3-53e63e657b4a",
+   "name": "ТИКВЕШ Темјаника Класик 187мл",
+   "members": [
+    "90157367-54f4-41bc-a4f0-373d6394fc32",
+    "1bb65195-9b90-4a4f-92ca-b6e783910825"
+   ]
+  },
+  {
+   "keep": "86e542bb-cd27-4427-b283-079a793bfcfe",
+   "gone": "f5744b47-fcdf-4d62-848e-bb1b1a5c3b45",
+   "name": "ТИКВЕШ Ликса ВС Вињак 0.7л 40 %",
+   "members": [
+    "06b6824c-5deb-4fc1-9f59-d12d8041846f"
+   ]
+  },
+  {
+   "keep": "89883460-9366-4730-a07a-fc107d0ca538",
+   "gone": "c98445c8-d1e1-46e0-ab62-cc5b6c27204a",
+   "name": "ТИКВЕШ Ликса Всоп Вињак 0.7л 40 %",
+   "members": [
+    "20a818dc-b9f1-4dad-984e-d7a619658a43"
+   ]
+  },
+  {
+   "keep": "94aa8ee4-3b47-4116-ae07-489f26e6f8ba",
+   "gone": "f4bb0e2b-cb62-493c-b0cd-043774dd6b1c",
+   "name": "ТИКВЕШ Вино Васе Пјер 750мл",
+   "members": [
+    "48430800-68f7-498b-9f97-d3e060c61cef"
+   ]
+  },
+  {
+   "keep": "617a035a-d73a-4792-afd5-8f62b875055c",
+   "gone": "78097fc0-cfc7-434c-aa52-a2cfb90ed36e",
+   "name": "ТИКВЕШ Гранд Куве Лепово Терауаро Вино 0.75л",
+   "members": [
+    "515567ff-b026-4cd1-8686-499f4f29ba3e"
+   ]
+  },
+  {
+   "keep": "617a035a-d73a-4792-afd5-8f62b875055c",
+   "gone": "c8aacbb3-f0a8-42f9-9c47-10c5cfbe03f7",
+   "name": "ТИКВЕШ Вино Гранд Куве 0.75л",
+   "members": [
+    "308eb021-ed63-4437-af79-1f149558230d"
+   ]
+  },
+  {
+   "keep": "397ecf67-0185-4ba1-8b14-601cdc54f417",
+   "gone": "4cd70a64-a461-4fbb-b38c-8401e313a2ef",
+   "name": "ТИКВЕШ Терасо Ломбре Вино",
+   "members": [
+    "492647b4-cc2c-435c-8fd9-cbe69bd067a7"
+   ]
+  },
+  {
+   "keep": "a474e86f-13cd-4533-8eea-cb158e7547cc",
+   "gone": "6ff356a4-a9a6-4d96-94c8-06fe373c9e8b",
+   "name": "ТИКВЕШ Вино Розе Класик 750мл",
+   "members": [
+    "ceb3bbfb-8fbe-47f1-b6e0-5d69d2349e72"
+   ]
+  },
+  {
+   "keep": "3a09d237-91ce-4d99-bc8a-3caa519f57c4",
+   "gone": "7d5f7b1c-9705-41d3-8ee2-0bcbdaac2b18",
+   "name": "ТИКВЕШ Фонтаине Ду Сут 0,75л",
+   "members": [
+    "adfa22ca-c9bc-4595-bc02-d52f4fb2fbd9"
+   ]
+  },
+  {
+   "keep": "6f15f532-bfc1-4b52-9285-9d2ba8e0e71d",
+   "gone": "b25ef15b-1804-4356-951c-05192c04c440",
+   "name": "ТИКВЕШ Вранец-Мерло Црвено Вино 0,75л",
+   "members": [
+    "f61f1822-eebe-49bb-ba64-5d18266fb405"
+   ]
+  },
+  {
+   "keep": "897695e1-183c-4288-9194-60d374015cc1",
+   "gone": "e4fca222-7960-402c-8f24-d90ed2a3581a",
+   "name": "ТИКВЕШ Тиквешко Црно 3л",
+   "members": [
+    "8195fc22-bb65-4a8f-aae2-60b5959758f4"
+   ]
+  }
+ ],
+ "images": []
+}

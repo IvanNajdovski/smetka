@@ -1922,3 +1922,26 @@ Names: all 51 as "ФИНИШ <line> Таблети <variant> <N>ком" / "FINIS
 
 Images: 9 of 12 imageless golds at 3+ chains (Quantum 77, Max gel regular
 600 ml, All in 1 Max 27 left).
+
+## 081 Tikveš, 13 chains
+
+tikves.com.mk. Products: 82 → 70 (`ops/081_tikves.json`,
+`081b_tikves_rakija.json`).
+Split: Tinex's Bela Voda Terroir red out of the white (new `a3f0a45f`);
+Ramstore's yellow rakija 0.7 l + 2 glasses (gift set, new `59d269be`).
+Moved: Zito's plain Traminec 750 ml out of Spar's Luda Mara Traminec into
+Traminec Classic; Tinex's Chardonnay Classic into Chardonnay 0.75 l; Tinex's
+yellow rakija 40% 0.7 l (no box) into yellow rakija 0.7 l.
+Merged: Smederevka 1 l (Dim, Zur), Temjanika Classic 187 ml, Liksa VS and
+VSOP (Vero, Amaro), Vase de Pierre red (Tinex), Domaine Lepovo Grand Cuvée
+(Amaro, Spar), Terrasses à l'Ombre (Amaro), Rosé Classic 0.75 (Tinex),
+Fontaine du Sud (Amaro), Vranec-Merlot (Amaro), Montenegro's "ТИКВЕШКО
+ЦРНО 3Л" into the red bag-in-box, VS yellow rakija 45% (Ramstore, Tinex).
+Left: Ramstore's and Zur's comma/dot twins (Temjanika 187, Chardonnay),
+Zito's colourless Vase de Pierre, Vero's Smederevka + water set (Vero is
+in the main set), Gordon 2 l bag-in-box and Spar's red 2 l, Spar's
+Alexandria Cuvée 187 ml (Aleksandria was split off as its own brand).
+Names: all 70 as "ТИКВЕШ <wine> <colour> Вино <size>" / "TIKVEŠ …".
+
+Images: 1 of 3 imageless golds at 3+ chains (Le Coq Rosé and Traminer
+187 ml left: no matching bottle).
