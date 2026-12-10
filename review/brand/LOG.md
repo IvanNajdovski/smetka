@@ -1090,3 +1090,26 @@ Names: Latin Spar and OCR names rewritten.
 
 Images: 11 of 17 imageless golds at 3+ chains, wash count on the pack
 matching (Turkish/other-market powders skipped).
+
+## 044 Perutnina Ptuj, 12 chains
+
+Page: logo and text OK.
+
+Products: 152 → 109 (`ops/044_perutnina_ptuj.json`). Three salamis that
+chains had mixed up, told apart by chains listing two of them side by side
+(Dim, Tinex, Spar, Ramstore, Vero) and checked against the pack photos:
+Pileća (Пилешка) Посебна, Perutninska Посебна and Ptujska Посебна. The 400 g
+Pileća rows moved out of Perutninska; Atanasovski's and Tinex's "Птујска"
+800 g moved out of Pileća, and Montenegro's "Пилешка посебна" 800 g in.
+"Екстра салама" = "Екстра посебна" (Spar's "POSEBNA EKSTRA SALAMA 900GR").
+Merged Vero's "(КРАТОК РОК)" twins, Spar's "-30%" and typo twins (2.5 kg
+refus packs, 500-600 g trays, wings MAP), the frozen 800 g steak/fillet and
+wings, frozen-tray fillet kg, small/large chicken, Ramstore's crispy wings
+with Vero's breaded 600 g, and the 2+1 frankfurter sets.
+Left: fresh vs frozen vs MAP vs tray parts where a chain lists both
+(Vero, Ramstore, Montenegro), Tinex's "ПРЕМ." medallions, Kam's two whole
+chickens, Atanasovski's bare "0.400gr".
+Names: Latin Spar names, "ПП"/"гр" leftovers, missing "Пилешки" added.
+
+Images: none added; the search finds other-market Natur trays and bags
+with no readable size.

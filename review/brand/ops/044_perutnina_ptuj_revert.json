@@ -1,0 +1,427 @@
+{
+ "brand": {
+  "id": "1461bd8f-9167-49cb-a7f9-3453bdad8369",
+  "canonical_name": "Перутнина Птуј",
+  "canonical_name_en": "Perutnina Ptuj",
+  "website_url": "https://www.perutnina.com/int/en/home/",
+  "logo_url": "https://img.smetka.mk/brands/1461bd8f-9167-49cb-a7f9-3453bdad8369-logo-cd93ca2016.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1461bd8f-9167-49cb-a7f9-3453bdad8369-image-c81897781b.webp",
+  "logo_source_url": null,
+  "description": "Perutnina Ptuj is the Slovenian company's own name on fresh chicken and turkey, such as whole chickens, breast and medallions.",
+  "notes": null,
+  "manufacturer_id": "0f989ea3-3a22-4060-8d32-8b025f7bcfad"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Перутнина Птуј е името на словенечката компанија на свежо пилешко и мисирка, како цели пилиња, гради и медалјони."
+  ],
+  [
+   "sq",
+   null,
+   "Perutnina Ptuj është emri i kompanisë sllovene në mish pule dhe gjeli deti të freskët, si pula të plota, gjoks dhe medaljone."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "f28ffeda-dd2a-4561-9776-3d1eeda01310",
+   "from": "2e81afc6-ab05-4cda-a7d4-1cc61e195880",
+   "to": "fa60c4dd-67e9-4f71-b4b8-6650ac2c096b"
+  },
+  {
+   "silver": "a39fc3a7-c16e-4cf9-9134-b2ac3e7b7c3e",
+   "from": "2e81afc6-ab05-4cda-a7d4-1cc61e195880",
+   "to": "fa60c4dd-67e9-4f71-b4b8-6650ac2c096b"
+  },
+  {
+   "silver": "bb47c2cb-0991-4aa3-bd38-7328c7a68fb4",
+   "from": "22a6940f-8b8a-4f32-bc0a-695226c516c9",
+   "to": "2e81afc6-ab05-4cda-a7d4-1cc61e195880"
+  },
+  {
+   "silver": "8bd425ed-6569-46b2-9929-e2000d232f5d",
+   "from": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "to": "25df5898-c278-456f-bd4b-bba18ccac8c3"
+  },
+  {
+   "silver": "faf926d7-9592-44c7-9145-4c20d4792d76",
+   "from": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "to": "25df5898-c278-456f-bd4b-bba18ccac8c3"
+  },
+  {
+   "silver": "77c3fd31-147c-4759-9a48-fa5bfd7eef68",
+   "from": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "to": "25df5898-c278-456f-bd4b-bba18ccac8c3"
+  },
+  {
+   "silver": "6880372d-37ee-4279-8b8c-d0e13c8d2e34",
+   "from": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "to": "25df5898-c278-456f-bd4b-bba18ccac8c3"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "fa60c4dd-67e9-4f71-b4b8-6650ac2c096b",
+   "gone": "22a6940f-8b8a-4f32-bc0a-695226c516c9",
+   "name": "ПЕРУТНИНА ПТУЈ Посебна Пилешка Салама 800г",
+   "members": [
+    "159f2ddd-731a-4c4d-a3cb-b717bb3be57d"
+   ]
+  },
+  {
+   "keep": "fa60c4dd-67e9-4f71-b4b8-6650ac2c096b",
+   "gone": "f04b881f-ea52-4ac5-b7b6-3f2a7563e1d0",
+   "name": "ПЕРУТНИНА ПТУЈ Птујска Посебна Салама 800г",
+   "members": [
+    "df008de6-fc73-43ac-aad6-27ead2abb946"
+   ]
+  },
+  {
+   "keep": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "gone": "2a194dd2-ff2f-4347-ac91-bbdb3cd28999",
+   "name": "ПЕРУТНИНА ПТУЈ Перутнинска Салама 400г",
+   "members": [
+    "88d454f8-f120-4a71-b80c-a865b7804527",
+    "73c0bd08-4fb6-4c72-9586-2d36fe4efa60"
+   ]
+  },
+  {
+   "keep": "5c6a41e2-3aef-4682-9f62-be9e65ef4645",
+   "gone": "990120b2-b5f8-427c-8342-cc4be84fc7b2",
+   "name": "ПЕРУТНИНА ПТУЈ Посебна Салама 400гр",
+   "members": [
+    "550c3a9a-1b09-4d6a-b582-f0c86229e7cf",
+    "83c9fa09-c6b3-4224-9fe6-0435fb4b4ff9"
+   ]
+  },
+  {
+   "keep": "383ab47f-b2ce-489e-b858-0310b83bf3d5",
+   "gone": "3456ea2b-934e-4bf1-8949-9431df9c15b8",
+   "name": "ПЕРУТНИНА ПТУЈ Виршла 3*100г",
+   "members": [
+    "a36a0e4a-6563-41f2-8ac1-c9cfa4611b60",
+    "bef09eb5-eb6e-4e11-a0e2-3c383e00cf76"
+   ]
+  },
+  {
+   "keep": "383ab47f-b2ce-489e-b858-0310b83bf3d5",
+   "gone": "6f8145ee-9058-4189-bad3-d71643463189",
+   "name": "ПЕРУТНИНА ПТУЈ Виршла Сет 3ком",
+   "members": [
+    "44ed0fe2-9c86-4821-b3ed-e9758d6608b9"
+   ]
+  },
+  {
+   "keep": "ed402f94-a689-45cf-ad0d-36df0eb9cb70",
+   "gone": "e8e87a4a-506f-46a9-ba0a-6d639fd42d9b",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Црн Дроб",
+   "members": [
+    "900c6243-1cc3-4250-9de2-2cc093d29497"
+   ]
+  },
+  {
+   "keep": "ea744661-176e-4c43-9961-c2964a8888ab",
+   "gone": "4c99c048-7c02-4393-a2fa-052c5e3fac9f",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Џигер 1кг",
+   "members": [
+    "3cfd8da8-fe6a-4ea2-86f1-1c1862646512"
+   ]
+  },
+  {
+   "keep": "ab37f705-e625-4390-8d7e-1449e7a8fbf0",
+   "gone": "8587ff01-24d8-4c0f-8ea9-bb829b865778",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Црн Дроб, Срца, Слез",
+   "members": [
+    "23ca78b0-dfae-4329-b92a-2c6a86fd3d19"
+   ]
+  },
+  {
+   "keep": "068ca10e-2144-4529-9ae4-465d9923c040",
+   "gone": "58d0500b-9acf-42e8-835b-12a6b89167ae",
+   "name": "ПЕРУТНИНА ПТУЈ Екстра Пилешка Салама 900гр",
+   "members": [
+    "85661f59-1c8e-4c34-9172-c6d314a96267"
+   ]
+  },
+  {
+   "keep": "068ca10e-2144-4529-9ae4-465d9923c040",
+   "gone": "f18ea9be-1e1d-4b3d-aaa1-224189637255",
+   "name": "ПЕРУТНИНА ПТУЈ Екстра Посебна 900г",
+   "members": [
+    "bfe682f3-c460-45ed-a936-1f1d63853b86",
+    "b58bafea-3f7c-4894-afff-203c5d7c841e"
+   ]
+  },
+  {
+   "keep": "3757d71e-25c0-4c35-b3c8-8934014d899b",
+   "gone": "6dca30c9-33e3-4242-b472-7a3e4d162509",
+   "name": "ПЕРУТНИНА ПТУЈ Салама Екстра",
+   "members": [
+    "b5b937ee-dad6-448f-bc90-fe1120916bfb"
+   ]
+  },
+  {
+   "keep": "0684e69d-b5d2-4456-b5c4-94f0ec2adb97",
+   "gone": "6c04e84c-f52e-47ad-9c14-0dc64f9e12c3",
+   "name": "ПЕРУТНИНА ПТУЈ Салама Екстра 500г",
+   "members": [
+    "4e9a8202-3e62-4d5a-ae0e-676b71ffb6c1"
+   ]
+  },
+  {
+   "keep": "ad32d17d-f4af-4ca9-a0cf-7af83401f4f1",
+   "gone": "2a4db1d4-40c9-4868-a99f-2af99baa2782",
+   "name": "ПЕРУТНИНА ПТУЈ Екстра Посебна Слајс 200гр",
+   "members": [
+    "3bab11bd-82ff-4f7c-8648-5767a2fd8c35",
+    "aa8f1b01-57a1-4c45-aadb-383774982a56"
+   ]
+  },
+  {
+   "keep": "a5a459c4-429d-4961-87be-45c0ac239997",
+   "gone": "50db844b-5ea6-46df-8058-1cf95352ae25",
+   "name": "ПЕРУТНИНА ПТУЈ Салама Пилешка 800г + 200г Гратис Вакум (Краток Рок)",
+   "members": [
+    "47c8cc70-e672-4150-b3dd-1f35a47c4878"
+   ]
+  },
+  {
+   "keep": "edb63091-61b9-41fb-a7ea-bb3979247e94",
+   "gone": "83e556e8-e143-40ab-b621-2590d0a2a367",
+   "name": "ПЕРУТНИНА ПТУЈ ПП Пилешки Медаљон Кеса 400гр",
+   "members": [
+    "91b3cce5-b071-4cb5-a3b2-ab2a9be966da"
+   ]
+  },
+  {
+   "keep": "1848dce3-f687-486e-abe0-2f837132de50",
+   "gone": "a2ef2f05-b133-432a-856a-b5b56a114034",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Медаљони Панирани 900 гр. ПП",
+   "members": [
+    "cae891a7-e7a6-4bfd-aaaf-b6b7ee32898f"
+   ]
+  },
+  {
+   "keep": "000fee79-1d0a-43ff-b078-0da1a9817311",
+   "gone": "99769680-ae15-41e7-8baf-c5507c2df8d5",
+   "name": "ПЕРУТНИНА ПТУЈ ПП Печени Пилешки Прсти 750гр",
+   "members": [
+    "29b37f7f-3ddb-4f4a-8db5-6baed79ce269",
+    "5e66c224-a1c9-436a-9ce2-efa0466fdbba",
+    "cd897402-17e8-4037-bb90-edf56ced2709"
+   ]
+  },
+  {
+   "keep": "928f8700-64c9-4ef8-b8bd-d9e5b43e2c53",
+   "gone": "e2b4910e-deeb-4c1c-a67f-5ebb5d74a2e8",
+   "name": "ПЕРУТНИНА ПТУЈ Замрзнат Пилешки Стек 800г",
+   "members": [
+    "e3ced1e0-5a12-428a-ae56-a5b72d0128a5"
+   ]
+  },
+  {
+   "keep": "928f8700-64c9-4ef8-b8bd-d9e5b43e2c53",
+   "gone": "2c7e7bde-9198-499f-b0ce-43d5157899ed",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешко Филе Смрзнато 800г",
+   "members": [
+    "c42c7f7f-bb1c-417a-9b69-82c90ba0b26f"
+   ]
+  },
+  {
+   "keep": "9fc1617d-4fec-41fd-9906-50f8b146055b",
+   "gone": "0880c3e6-3284-4481-adae-d8629f022f10",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Крилца 800гр",
+   "members": [
+    "c562b094-1e5a-4154-9f3d-16359575f465"
+   ]
+  },
+  {
+   "keep": "9fc1617d-4fec-41fd-9906-50f8b146055b",
+   "gone": "68015558-f4c0-4b2e-894e-c3adbbb7739e",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Крилца 800г",
+   "members": [
+    "c978f596-5b9f-4955-9c08-2465157055d5"
+   ]
+  },
+  {
+   "keep": "15606075-5e1d-47b4-87ad-007e547eaa54",
+   "gone": "1c0e6d52-648b-41a3-83b1-198a61579027",
+   "name": "ПЕРУТНИНА ПТУЈ Копан Со Надкопан 2.5кг",
+   "members": [
+    "798f939b-89a8-4b61-a019-251b20d2cb44"
+   ]
+  },
+  {
+   "keep": "b7a50812-d934-470f-a546-60228f06a2df",
+   "gone": "278436b2-4db2-4145-97c1-f33c2a1cebc7",
+   "name": "ПЕРУТНИНА ПТУЈ Копан Краток 2.5кг",
+   "members": [
+    "9f4a653a-0560-48a9-9d69-feb3d78ad880"
+   ]
+  },
+  {
+   "keep": "847a1be1-2902-4279-b017-3630dcc8a72d",
+   "gone": "8428a050-bda7-457f-819d-7e90a95cd04f",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешко Филе 2.5кг",
+   "members": [
+    "00c1b60c-5342-4c11-b83d-f5992e514ab3"
+   ]
+  },
+  {
+   "keep": "9205f0ed-dee7-4718-8d4a-cdaa66d4c394",
+   "gone": "1ac3a8e6-2aa4-4cb2-84e3-600764c5bf64",
+   "name": "ПЕРУТНИНА ПТУЈ Pileшki Kopan 500-600GR SVEЖO-30%",
+   "members": [
+    "dbc22171-bf8c-4339-8c3a-75875bec7df6"
+   ]
+  },
+  {
+   "keep": "e61f3736-af5d-4d15-8800-167208657556",
+   "gone": "becb3588-30a5-44b1-b3c3-31772c54af09",
+   "name": "Пилешки Крилца",
+   "members": [
+    "e142e725-36d1-41b0-8d5d-62c8175f81cd",
+    "11f5d30c-1a0e-4c94-95c2-91373daf4d13"
+   ]
+  },
+  {
+   "keep": "8b9e446d-ef9f-40d6-9d12-75f599b57108",
+   "gone": "3c859938-2c35-4cf9-af53-6530c72e4601",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешко Филе Свежо Реф. 1кг Ср",
+   "members": [
+    "9bfd3306-3c17-4605-b98b-d1139dfa4fbc"
+   ]
+  },
+  {
+   "keep": "dfbbb8b2-e64b-408c-b4dd-889a613d353a",
+   "gone": "9e417705-de97-4859-a278-458223040f60",
+   "name": "ПЕРУТНИНА ПТУЈ Копан Пилешки Краток Рок",
+   "members": [
+    "d915e322-550f-4bfd-8524-a99240ac4f6c"
+   ]
+  },
+  {
+   "keep": "1643dc65-21dd-4735-86a1-5d4dc0bb4949",
+   "gone": "d89544a3-0218-4926-bfcd-32f931fc787c",
+   "name": "ПЕРУТНИНА ПТУЈ Пиле Свежо Грил (Краток Рок)",
+   "members": [
+    "f1fe9e92-0bbd-41dc-8789-db13f5d35df2"
+   ]
+  },
+  {
+   "keep": "504b275e-c702-48d9-b6f2-6b030f787a58",
+   "gone": "1b7675c8-78fc-477e-966e-d14dcf0dd06e",
+   "name": "ПЕРУТНИНА ПТУЈ Прутј Круpно Пиле",
+   "members": [
+    "a15fd1ac-8d47-4a5c-8b8c-47bb4b542830"
+   ]
+  },
+  {
+   "keep": "504b275e-c702-48d9-b6f2-6b030f787a58",
+   "gone": "c2e4c51e-567b-447a-a836-925cb49b3c8f",
+   "name": "ПЕРУТНИНА ПТУЈ Пиле Смрзнато Крупно",
+   "members": [
+    "6359877b-b872-4cb9-832f-0dc28093119b"
+   ]
+  },
+  {
+   "keep": "c43339d8-c81b-479b-a975-7ec9d61f39f9",
+   "gone": "873e748c-2d1e-4d10-9fee-7e89ebac666c",
+   "name": "ПЕРУТНИНА ПТУЈ Пиле Смрзнато Ситно",
+   "members": [
+    "13338d39-ab48-437d-8af7-ec6b8f47331a"
+   ]
+  },
+  {
+   "keep": "c43339d8-c81b-479b-a975-7ec9d61f39f9",
+   "gone": "d14ccaf8-297c-4ab6-a2e9-2edb3cf7641a",
+   "name": "ПЕРУТНИНА ПТУЈ Пиле Ситно",
+   "members": [
+    "bdf6d045-5acb-46fb-a8fe-c1bb20e94e65",
+    "d9c75986-06ba-4f9b-a0b2-fd534d31b764",
+    "fa1c5300-33a8-4f2a-9f58-4401227df8b2"
+   ]
+  },
+  {
+   "keep": "8fdf7d39-8455-4485-9673-6046670c0544",
+   "gone": "df1f17a7-944f-4ebf-b405-242c693484c9",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Копан Фемили Свеж 800г",
+   "members": [
+    "f10b4c0b-30a6-49d1-aa9b-f2e987d01c86"
+   ]
+  },
+  {
+   "keep": "986a7ea5-33d9-4e65-8894-07abbcac673f",
+   "gone": "55452419-7fa6-4f85-a8cc-0edad5a24517",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Надкопан БКК 800гр",
+   "members": [
+    "9162f972-fd75-4880-994c-bc7b594db91b"
+   ]
+  },
+  {
+   "keep": "278141e2-49a6-4f92-86a3-257bdd75ceca",
+   "gone": "103da083-b867-4d74-ab2a-a618428ee215",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Копан Со Надкопан 1кг",
+   "members": [
+    "4c793ff9-0bdc-40ce-bdb4-231b27d6bd45"
+   ]
+  },
+  {
+   "keep": "c0b154f2-abbf-443e-9b96-a2c60cdadf0b",
+   "gone": "25dbc1b3-5286-49d7-9e4c-69677a85a043",
+   "name": "ПЕРУТНИНА ПТУЈ Краток Копан 1000г",
+   "members": [
+    "cd963af9-c985-4931-8558-84ee2c4d2a15"
+   ]
+  },
+  {
+   "keep": "4069a592-6836-48f6-847c-00673f9ed174",
+   "gone": "08ad8760-2a7f-4071-93f7-fa1b9214e86a",
+   "name": "ПЕРУТНИНА ПТУЈ Крилца Пилешки 1кг Кеса",
+   "members": [
+    "49970660-a122-4819-a0c3-f36247b1c227"
+   ]
+  },
+  {
+   "keep": "d3a65ae3-180c-416c-9786-e46da5943119",
+   "gone": "6f3e5693-a8e8-4283-8539-431d62350e1e",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешко Филе Свежо",
+   "members": [
+    "5ff21ca7-3232-4acf-b973-a2407d34a4a9"
+   ]
+  },
+  {
+   "keep": "8a6222f5-973a-434d-bb16-6a6902063600",
+   "gone": "6919a65f-45b7-4816-b860-fdfbd165674d",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешко Филе Тацна Кгр",
+   "members": [
+    "d5169f8f-5044-4779-8270-5ba25e0bf739",
+    "6753c8c6-bc69-4b5c-8724-95ae32108817",
+    "9246f259-ace7-4574-9805-00a8469eb353",
+    "f499a502-2376-46b5-a82c-d18a4a802209",
+    "9f6e054c-5894-414e-8c1c-ccc8096b48d6",
+    "de7bf631-d2ae-42c8-839e-b2763eb5ce10"
+   ]
+  },
+  {
+   "keep": "19ce6e36-e741-45c0-97ea-40e74ea9484b",
+   "gone": "8b718d60-47e3-4423-b529-9f18d5d03cac",
+   "name": "ПЕРУТНИНА ПТУЈ ПП Замрзнат Џигер 1кг",
+   "members": [
+    "59df2170-07a9-4411-9f75-d20d45f1459c"
+   ]
+  },
+  {
+   "keep": "45a7d51e-9bed-4b96-bc12-abe357c369c0",
+   "gone": "a22fddc0-c014-4f35-8648-e11d05a365b9",
+   "name": "ПЕРУТНИНА ПТУЈ Пилешки Крилца Панирани 600г",
+   "members": [
+    "58457954-7ab1-4875-ba74-ff36e06af7d1"
+   ]
+  }
+ ],
+ "images": []
+}
