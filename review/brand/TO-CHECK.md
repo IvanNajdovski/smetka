@@ -58,6 +58,12 @@ settled.
 - **Swisslion** Petit Beurre 570 g: Ramstore's classic (`9510bfad`), Zito's
   plain (`5c0cc45d`) and Spar's family pack (`3640de54`): butter or lean?
 
+- **Air Wick** plug-in device vs refill 19 ml: sorted by the rule in
+  LOG 067. Unsure: Ramstore's lavender, satin & lily and mulled wine
+  listings (no refill of their own), Kipper's sizeless "ЕЛЕКТ. ОСВЕЖ.
+  19мл" (`112aae44`), Zur's violet (`3c1c4236`), Spar's vanilla refill
+  "NA VTOR 50%" (`e04e78bb`, a promo listing of `15cab862`?).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Two listings one chain sells side by side (Zur's "ПРАШАК"/"ПРАШОК" 6+1
