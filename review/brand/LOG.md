@@ -342,3 +342,8 @@ Products: 215 → 117 golds (105 released, 51 with image). Ops:
   Cobalt), dm's "АДВАНС АКВА" in men's Marine, Spar's Sport Gold Defence,
   Zegin's second rows, Ramstore's "ЗА МАЖИ БЛЕК&ВАЈТ", women's "Clear Aqua"
   vs "Invisible Aqua" sticks, generic "ДЕО ЗА ЖЕНИ/МАЖИ" rows, sets.
+
+Images (`ops/012b_rexona_images.json`): 8 of 12 imageless golds sold at 3+
+chains (51 → 59). Skipped: Clear Pure (only small old photos), FIFA Ultra
+Fresh (several FIFA designs), men's Fresh Active (Active Protection Fresh
+or Active Fresh?), Advance Invisible B&W (men's or women's unclear).
