@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "17ee772a-bb98-4f75-8b76-642bb4b5de33",
+  "canonical_name": "Перфекс",
+  "canonical_name_en": "Perfex",
+  "website_url": "https://perfex.bg/en/home/",
+  "logo_url": "https://img.smetka.mk/brands/17ee772a-bb98-4f75-8b76-642bb4b5de33-logo-6884814132.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/17ee772a-bb98-4f75-8b76-642bb4b5de33-image-676509c136.webp",
+  "logo_source_url": null,
+  "description": "Perfex is Ficosota's Bulgarian brand of paper products: toilet paper, kitchen towels, tissues and cleaning cloths.",
+  "notes": null,
+  "manufacturer_id": "a37a48f0-82e0-478a-a10f-e78031283868"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Перфекс е бугарски бренд на Фикосота за хартиени производи: тоалетна хартија, кујнски крпи, марамчиња и крпи за чистење."
+  ],
+  [
+   "sq",
+   null,
+   "Perfex është markë bullgare e Ficosota për produkte letre: letër higjienike, peshqirë kuzhine, shami dhe lecka pastrimi."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "f906c013-7847-4cd9-b109-c501e01da4a2",
+   "url": "https://www.barat.hu/img/p/31558-111895-thickbox.jpg"
+  },
+  {
+   "gold": "5c572b06-9c75-414a-acb9-2d966f9997bf",
+   "url": "https://drenik-zg.com/wp-content/uploads/2021/07/Toaletni-papir-BONI-PERFEX-24-2-slojni-8600101745446-640x480-1.jpg"
+  },
+  {
+   "gold": "2ae6df52-e958-4236-b21d-c219639a5254",
+   "url": "https://cdn.comfy.ua/media/catalog/product/p/e/perfex_jumbo_2_1_._5999860406075__01_1.jpg"
+  },
+  {
+   "gold": "bc22929b-aa96-455f-9c26-6860f01b0c82",
+   "url": "https://www.szerek.hu/img/46010/PE8600101745910/PE8600101745910.webp"
+  },
+  {
+   "gold": "6e34e62e-dba2-42fd-991a-b9e9c98aab5e",
+   "url": "https://www.snuffelstore.be/wp-content/uploads/2024/01/8606110850522.jpg"
+  },
+  {
+   "gold": "da6e1521-0c21-4c2b-9a7a-63dddbdf0cff",
+   "url": "https://drenik-zg.com/wp-content/uploads/2021/07/Toaletni-papir-PERFEX-DE-LUXE-breskva-4-3-slojni-8600101745101-640x480-1.jpg"
+  }
+ ]
+}

@@ -1,0 +1,350 @@
+{
+ "brand": {
+  "id": "17ee772a-bb98-4f75-8b76-642bb4b5de33",
+  "canonical_name": "Перфекс",
+  "canonical_name_en": "Perfex",
+  "website_url": "https://perfex.bg/en/home/",
+  "logo_url": "https://img.smetka.mk/brands/17ee772a-bb98-4f75-8b76-642bb4b5de33-logo-6884814132.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/17ee772a-bb98-4f75-8b76-642bb4b5de33-image-676509c136.webp",
+  "logo_source_url": null,
+  "description": "Perfex is Ficosota's Bulgarian brand of paper products: toilet paper, kitchen towels, tissues and cleaning cloths.",
+  "notes": null,
+  "manufacturer_id": "a37a48f0-82e0-478a-a10f-e78031283868"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Перфекс е бугарски бренд на Фикосота за хартиени производи: тоалетна хартија, кујнски крпи, марамчиња и крпи за чистење."
+  ],
+  [
+   "sq",
+   null,
+   "Perfex është markë bullgare e Ficosota për produkte letre: letër higjienike, peshqirë kuzhine, shami dhe lecka pastrimi."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "canonical_name": "ПЕРФЕКС Тоалетна Хартија Праска 3-слојна 8+2",
+   "canonical_name_en": "PERFEX Toilet Paper Peach 3-ply 8+2"
+  },
+  {
+   "id": "5b827819-7251-4a8e-a6a5-1890bac6fde1",
+   "canonical_name": "ПЕРФЕКС Тоалетна Хартија Праски 8+2 3-слојна",
+   "canonical_name_en": "PERFEX Toilet Paper Peach 8+2 3-ply"
+  },
+  {
+   "id": "a114756f-eea1-48bd-9062-da9ff520aaa0",
+   "canonical_name": "ПЕРФЕКС Тоалетна Хартија Камилица 3-слојна 8+2",
+   "canonical_name_en": "PERFEX Toilet Paper Chamomile 3-ply 8+2"
+  },
+  {
+   "id": "f906c013-7847-4cd9-b109-c501e01da4a2",
+   "canonical_name": "ПЕРФЕКС Делукс Тоалетна Хартија Камилица 8+2 3-слојна",
+   "canonical_name_en": "PERFEX Deluxe Chamomile Toilet Paper 8+2 3-ply"
+  },
+  {
+   "id": "0c63be6e-bbca-4ff4-9413-0bb68b962f29",
+   "canonical_name": "ПЕРФЕКС Салфети 28*28 см 100ком 100%",
+   "canonical_name_en": "PERFEX Decorative Napkins 33x33 cm 2-ply 100 pcs"
+  },
+  {
+   "id": "ae640489-2975-479b-89a9-01400f74fbe1",
+   "canonical_name": "ПЕРФЕКС Салфети 33*33 100ком",
+   "canonical_name_en": "PERFEX Napkins 33*33 100/1 100 pcs"
+  },
+  {
+   "id": "4ae8226c-f949-440f-ad11-9fb65fac39b4",
+   "canonical_name": "ПЕРФЕКС Брисач 50м 2-сл.",
+   "canonical_name_en": "PERFEX Wiper 50m 1/1 2-ply"
+  },
+  {
+   "id": "550075cf-d818-445f-8eef-172f23fd9146",
+   "canonical_name": "ПЕРФЕКС Kuj.brisaчi 75m 2 SL",
+   "canonical_name_en": "PERFEX Kitchen Paper Towels 75m 2-ply"
+  },
+  {
+   "id": "47f67e01-59e4-4f9d-b187-5d3ba25187ae",
+   "canonical_name": "ПЕРФЕКС Кујнски Бришачи 100 м 2 Сл",
+   "canonical_name_en": "PERFEX Kitchen Paper Towels 100m 2-ply"
+  },
+  {
+   "id": "61cc4bd8-85cc-460c-a700-b774fdeae02a",
+   "canonical_name": "ПЕРФЕКС Briшaчi ZA Race 4ком Жolti Жolti",
+   "canonical_name_en": "PERFEX Hand Wipes Yellow 4 pcs"
+  },
+  {
+   "id": "b8e1be2f-9484-4cd5-9f52-eedc9c72a6ef",
+   "canonical_name": "ПЕРФЕКС Брисачи Mega 2ком",
+   "canonical_name_en": "PERFEX Mega 2-ply Towels 2 pcs"
+  },
+  {
+   "id": "b4c081c6-7903-405e-8de6-64b509d3ff32",
+   "canonical_name": "ПЕРФЕКС Брисачи Mega 3SL 1ком",
+   "canonical_name_en": "PERFEX Kitchen Paper Towels And Rolls 1/1"
+  }
+ ],
+ "links": [
+  {
+   "silver": "8a61d264-d18d-4a7c-a19e-08245c43809a",
+   "from": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "to": "5b827819-7251-4a8e-a6a5-1890bac6fde1"
+  },
+  {
+   "silver": "5d7499b6-ff28-41de-a883-c63e15f5491f",
+   "from": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "to": "5b827819-7251-4a8e-a6a5-1890bac6fde1"
+  },
+  {
+   "silver": "a46dde43-4ef7-47f0-9aa6-90d7163414c9",
+   "from": "88ba04a0-ddfd-4baf-95e5-6aa2f51bddf0",
+   "to": "0c63be6e-bbca-4ff4-9413-0bb68b962f29"
+  },
+  {
+   "from": "942b89b3-3cc0-4801-a448-8da886504ef7",
+   "new": "5293674d-b0b0-434e-82a1-6e4229e4dfa5",
+   "silver": [
+    "9fcacd9a-944a-4eb6-8028-09a009228d23"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "gone": "b3681208-1af3-4c3f-8de6-2b8693caa3b8",
+   "name": "ПЕРФЕКС Toалет Хартија Deluks 8+2",
+   "members": [
+    "39823cbf-febe-434b-932e-ae724b2eaafb"
+   ]
+  },
+  {
+   "keep": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "gone": "3dbeaf8e-7445-467e-b0a0-0b5d2ab5cee5",
+   "name": "ПЕРФЕКС Де Лукс Праска 3сл 8+2/1",
+   "members": [
+    "caa5da29-f386-45cb-b273-028dec323ab1"
+   ]
+  },
+  {
+   "keep": "8558406f-8187-4b54-b49b-c9a03a3b549c",
+   "gone": "9b6b05a7-1fc8-46e5-be6f-d1f5ca73193d",
+   "name": "ПЕРФЕКС Де Лукс Праска Тоалетна Хартија 8ком+2",
+   "members": [
+    "3a3f0624-f8e8-448a-84e6-d3866a825de2"
+   ]
+  },
+  {
+   "keep": "5b827819-7251-4a8e-a6a5-1890bac6fde1",
+   "gone": "97773a2c-b9f0-4153-a24b-5f6da14d6bee",
+   "name": "ПЕРФЕКС Бела Праска Тоалетна Хартија 8ком+2",
+   "members": [
+    "cfc5517d-df20-417e-85aa-6ab59e490353"
+   ]
+  },
+  {
+   "keep": "a114756f-eea1-48bd-9062-da9ff520aaa0",
+   "gone": "729d3916-78e4-46f4-9d9d-c763e0b3cff9",
+   "name": "ПЕРФЕКС Бела Камилица Тоалетна Хартија 8ком+2",
+   "members": [
+    "c2eed986-bc2b-42b2-96f8-aa3bebdcf7d2"
+   ]
+  },
+  {
+   "keep": "f906c013-7847-4cd9-b109-c501e01da4a2",
+   "gone": "0e1cfd38-c38b-4f84-9af8-f38651b990cf",
+   "name": "ПЕРФЕКС Тоалетна Хартија Deluks 8+2 Камилица",
+   "members": [
+    "c8ca0c09-b562-420e-b541-0f89b0732ba2"
+   ]
+  },
+  {
+   "keep": "f906c013-7847-4cd9-b109-c501e01da4a2",
+   "gone": "d8a82be6-d047-4f0d-a73c-0ed1bfd1854d",
+   "name": "ПЕРФЕКС Де Лукс Камилица Тоалетна Хартија 8ком+2",
+   "members": [
+    "8675453f-a7d2-4aa4-bfd9-9c8bd7d69579"
+   ]
+  },
+  {
+   "keep": "942b89b3-3cc0-4801-a448-8da886504ef7",
+   "gone": "e37dbf8c-3a1b-459e-b788-34a1a931d76a",
+   "name": "ПЕРФЕКС Т.хартија Софт Пуре Бела 16ком 3С",
+   "members": [
+    "f3a3f99a-3ddc-49e8-aedc-14d641396972"
+   ]
+  },
+  {
+   "keep": "ae640489-2975-479b-89a9-01400f74fbe1",
+   "gone": "88ba04a0-ddfd-4baf-95e5-6aa2f51bddf0",
+   "name": "ПЕРФЕКС Салфети 100ком",
+   "members": [
+    "43a29dd8-b7f4-426c-9991-7773194d7dd5"
+   ]
+  },
+  {
+   "keep": "fbb1ea7f-df16-46b8-bd52-b09965fc4005",
+   "gone": "6cd75bad-78e5-4eec-8d40-d38361818f18",
+   "name": "ПЕРФЕКС Тоалетна Хартија Лајт Камилица 3-слојна",
+   "members": [
+    "fde23d99-13a5-4639-b105-5fa3948517cd"
+   ]
+  },
+  {
+   "keep": "fbb1ea7f-df16-46b8-bd52-b09965fc4005",
+   "gone": "703ed247-482e-4309-951c-43a489798ce0",
+   "name": "ПЕРФЕКС Тоалетна Хартија Бела Камилица 10ком",
+   "members": [
+    "439d54a0-fae0-416c-a074-21483e9012ed"
+   ]
+  },
+  {
+   "keep": "fc90c64d-19f5-49f5-918d-f13b5229b4d9",
+   "gone": "64e8133e-444e-45a6-ae3d-29664d367b87",
+   "name": "ПЕРФЕКС Тоалетна Хартија Бела Праска 10ком",
+   "members": [
+    "e22d428c-e3a4-4007-bba2-7b7907ecf73c"
+   ]
+  },
+  {
+   "keep": "a58a68b1-fd04-4e16-9bd3-73d344c18348",
+   "gone": "c9bd32ff-fca9-49fe-a84d-8083b98c817e",
+   "name": "ПЕРФЕКС Делукс Камилица 3-слојна 4ком",
+   "members": [
+    "905a5de9-b647-48bb-8a63-8ffcc8e23e64"
+   ]
+  },
+  {
+   "keep": "24206830-8693-4ad2-a73c-807fcb654ca8",
+   "gone": "240cb99d-bff0-4bb7-ae5b-93f5ae1a7292",
+   "name": "ПЕРФЕКС Тоалетна Хартија Трослојна 10ком",
+   "members": [
+    "a16573dc-c158-47ed-be1e-6d6a515a0605"
+   ]
+  },
+  {
+   "keep": "ee71ff47-b2a8-4e3b-91e8-14fce2bb8625",
+   "gone": "7360ab7c-839c-4d46-8b41-442828c19d03",
+   "name": "ПЕРФЕКС Тоалетна Хартија Комфорт Натурал 10ком",
+   "members": [
+    "e94f12e9-86c3-4dcd-9300-e481fe2aa8b7"
+   ]
+  },
+  {
+   "keep": "ee71ff47-b2a8-4e3b-91e8-14fce2bb8625",
+   "gone": "3e5d4a48-0701-4d15-8da4-6914c306a1e1",
+   "name": "ПЕРФЕКС Тоалетна Хартија Комфорт Нат. 3-Слојна 10ком",
+   "members": [
+    "8e597a95-457b-407d-b3d1-e00ee6cedee9"
+   ]
+  },
+  {
+   "keep": "6e34e62e-dba2-42fd-991a-b9e9c98aab5e",
+   "gone": "9a2a709c-c80a-49aa-851e-db951bb87a1a",
+   "name": "ПЕРФЕКС Тоалетна Хартија Комфорт Лајн Мега Трослојна 16ком",
+   "members": [
+    "50772f46-920f-4553-8a6b-a4e598657c88"
+   ]
+  },
+  {
+   "keep": "5a3c0d14-9a9f-46f9-b717-b29fd7130de8",
+   "gone": "896db807-85e1-47fe-9e57-5fa006be8e9b",
+   "name": "ПЕРФЕКС Тоалетна Хартија Котон Невен 10ком 3 Слоја",
+   "members": [
+    "0fee6a59-f620-43fd-bdaa-6e4014270ac6",
+    "b2e8faf9-6893-4c7e-8b63-17d542486dca"
+   ]
+  },
+  {
+   "keep": "bc22929b-aa96-455f-9c26-6860f01b0c82",
+   "gone": "67a10abf-332c-473f-8a47-c78e5618334a",
+   "name": "ПЕРФЕКС Тоалетна Хартија Пуре Вајт 3-Слојна 10ком",
+   "members": [
+    "5958a778-5a14-4fb5-9043-4d571a790cd4"
+   ]
+  },
+  {
+   "keep": "382fdeb6-2f83-4c0b-a3de-e793c0a1e994",
+   "gone": "1eb88485-a3c2-4251-bc1f-3efc4f217ee1",
+   "name": "ПЕРФЕКС Котон Лајк Беби Паудер 10ком",
+   "members": [
+    "7d00eb76-6e04-49f6-8b5a-ecc8e3f97d98"
+   ]
+  },
+  {
+   "keep": "382fdeb6-2f83-4c0b-a3de-e793c0a1e994",
+   "gone": "a549403d-8ffc-48ac-aca4-35f663cf48d8",
+   "name": "ПЕРФЕКС Тоалетна Хартија Беби Пудра",
+   "members": [
+    "cc77579a-ef64-4102-8954-87a16e5951ae"
+   ]
+  },
+  {
+   "keep": "4ae8226c-f949-440f-ad11-9fb65fac39b4",
+   "gone": "0e847cb4-2d89-4c50-94fd-74b6e481e2bc",
+   "name": "ПЕРФЕКС Кујнски Брисач 50м",
+   "members": [
+    "65940e19-1ce6-4ff1-a36b-cb76fd4e60fd",
+    "992ec159-9c8e-4817-8e21-6efda10a39d7"
+   ]
+  },
+  {
+   "keep": "550075cf-d818-445f-8eef-172f23fd9146",
+   "gone": "8e34ccfe-6cda-42f8-b25b-e807095a3ee7",
+   "name": "ПЕРФЕКС Кујнски Брисач 75м",
+   "members": [
+    "b7ce6708-22bf-4d66-b8f6-5937e6d61695"
+   ]
+  },
+  {
+   "keep": "47f67e01-59e4-4f9d-b187-5d3ba25187ae",
+   "gone": "90686c17-1cb8-45d5-a06f-7a9308910784",
+   "name": "ПЕРФЕКС Кујнски Брисач 100м",
+   "members": [
+    "7a9dc9c2-2e91-424b-bb5b-ba8c45faf7b7"
+   ]
+  },
+  {
+   "keep": "5ed1d659-ac77-43a0-80f6-06cecb3b3b00",
+   "gone": "f5b33f3d-15b5-4b39-8dfc-4d7a0101d326",
+   "name": "ПЕРФЕКС Кујнски Бришач Мега XXL Двослоен 2",
+   "members": [
+    "43c983f3-d50c-4ebf-b408-6a73bdf3e70d"
+   ]
+  },
+  {
+   "keep": "8c64330f-8c53-480d-9631-c9df565b5a9f",
+   "gone": "8378d029-dfe4-4c9a-8c0f-7d6022e287d1",
+   "name": "ПЕРФЕКС Бришач Професионал 3-Слоен 1",
+   "members": [
+    "4cec6927-0c73-4f25-bc6c-5269a6ed1d67"
+   ]
+  },
+  {
+   "keep": "c43a829f-c3dc-402f-9d23-3a4c093bbf7e",
+   "gone": "56c3f4d0-8086-4ea4-bdd6-e9795e522fad",
+   "name": "ПЕРФЕКС Делукс Хартија За Кујна 3-слојна",
+   "members": [
+    "886cbb0f-b55c-4eae-a0f9-949b210c616b"
+   ]
+  },
+  {
+   "keep": "f3885003-bad1-49cf-8477-2a40a563f1a8",
+   "gone": "5b2a2edd-3d1c-44fc-90a2-593ce88d35b8",
+   "name": "ПЕРФЕКС Абразивен Сунѓер",
+   "members": [
+    "702cda65-a094-42ba-88db-c48e0641ad4f"
+   ]
+  },
+  {
+   "keep": "123696c4-2a44-4f14-82a9-6499877721e5",
+   "gone": "0aec03c1-b1d5-4740-b6d1-271ce622aab2",
+   "name": "ПЕРФЕКС Сунѓереста Крпа 3ком",
+   "members": [
+    "fcc6979f-fc53-4385-aa24-31e11c9983e7"
+   ]
+  }
+ ],
+ "images": []
+}

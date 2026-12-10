@@ -922,3 +922,25 @@ don't say which is which), Viola's newer 180xx HD codes, Zurmarket's
 "ФРЕШ НОРМАЛ 40+20". Latin and brandless names rewritten brand-first.
 
 Images: 7 of 11 imageless golds at 3+ chains (Giga 30s, Sensitive).
+
+## 036 Perfex (Ficosota), 13 chains
+
+Page: site, logo and text OK.
+
+Products: 104 → 76 (`ops/036_perfex.json`).
+- 8+2 toilet paper: Montenegro, Zito and Spar each list a **Бела**
+  (white) and a **Де Лукс** chamomile/peach pack side by side, so they were
+  split that way (Spar's plain "8+2 3sl KAMILICA/PRASKA" and Zurmarket's
+  "... БЕЛА" to Бела; "DELUKS", "ДЕ ЛУКС", Ramstore's to De Luxe).
+- Montenegro's "СОФТ АЛОЕ 16/1" split out of Soft & Light Pure White 16;
+  Montenegro's "СОФТ ПУРЕ БЕЛА 16/1" merged in.
+- Napkins: one- and two-ply 33x33 100 were mixed; Zito's two-ply moved to
+  the two-ply product, the rest merged into one-ply.
+- Merged by line and count: chamomile/peach 10, 3-ply 10 Komfort, Komfort
+  Natural 10, Comfort Line 16, Cotton Neven 10, Pure White 10, Baby powder
+  10, kitchen rolls 50/75/100 m, Mega XXL 2, Professional, Deluxe kitchen
+  roll, sponges, sponge cloths, Spar's renamed red 4-pack.
+- Left: Montenegro's "Ф457 РЕ-ОР" cloths (another brand, beside Spar's
+  Perfex cloths), Spar's Mega 2/1 and yellow 2/1 kitchen rolls.
+
+Images: 6 of 11 imageless golds at 3+ chains.
