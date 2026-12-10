@@ -99,8 +99,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Account flags** (`utils/constants/features.constants.ts`, baked at
   build): `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` turns on log in, My products
   and saving (off: `app/[locale]/(account)/layout.tsx` 404s them).
-  `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and the header's Log in /
-  Sign up buttons (off: /signup 404s, existing accounts open /login
+  `NEXT_PUBLIC_SIGNUP_ENABLED=true` adds /signup and, logged out, the
+  header's guest avatar (`navigation/guest-menu`: a person icon in the
+  account menu's spot, opening a one-line pitch, Log in and Sign up) (off: /signup 404s, existing accounts open /login
   directly). `NEXT_PUBLIC_RECEIPTS_ENABLED=true` adds Scan receipt and the
   Receipts pages (off: nothing mentions receipts, Account settings' export
   and delete texts included (`*NoReceipts` keys); the public API has no

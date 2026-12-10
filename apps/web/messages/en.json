@@ -214,7 +214,9 @@
     "products": "Products",
     "logIn": "Log in",
     "signUp": "Sign up",
-    "companies": "Companies"
+    "companies": "Companies",
+    "accountMenu": "Account",
+    "accountHint": "Log in to keep several shopping lists, share them and follow products."
   },
   "Highlight": {
     "viewAll": "View all",

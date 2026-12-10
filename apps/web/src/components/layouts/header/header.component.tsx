@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { ACCOUNTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
@@ -14,6 +13,7 @@ import { AppLogo, Skeleton } from '@smetka/ui';
 import { ChainsMenu } from '@/components/navigation/chains-menu/chains-menu.component';
 import { MobileNav } from '@/components/navigation/mobile-nav/mobile-nav.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
+import { GuestMenu } from '@/components/navigation/guest-menu/guest-menu.component';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
 export const Header = () => {
@@ -63,30 +63,14 @@ export const Header = () => {
         <ThemeToggleButton />
         <ListLinkButton />
         {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (
-          <Skeleton className="h-9 w-24" />
+          <Skeleton className="size-9 rounded-full" />
         ) : isAuthenticated ? (
           user ? (
             // Scan receipt lives in the account menu
             <UserMenu email={user.email} onLogout={signOut} />
           ) : null
         ) : !SIGNUP_ENABLED ? null : (
-          // like the list button beside them (same height, square corners):
-          // Log in quiet, Sign up filled; on narrow phones only Log in (its
-          // page has a Sign up tab)
-          <span className="ml-1 flex items-center gap-1">
-            <Link
-              href={authHref('/login', pathname)}
-              className="inline-flex h-9 items-center rounded-control px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            >
-              {t('logIn')}
-            </Link>
-            <Link
-              href={authHref('/signup', pathname)}
-              className="hidden h-9 items-center rounded-control bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:inline-flex"
-            >
-              {t('signUp')}
-            </Link>
-          </span>
+          <GuestMenu returnTo={pathname} />
         )}
         <MobileNav />
       </div>
