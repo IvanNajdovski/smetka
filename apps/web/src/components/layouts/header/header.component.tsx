@@ -70,19 +70,19 @@ export const Header = () => {
             <UserMenu email={user.email} onLogout={signOut} />
           ) : null
         ) : !SIGNUP_ENABLED ? null : (
-          // pills like the list button beside them (same height, round):
+          // like the list button beside them (same height, square corners):
           // Log in quiet, Sign up filled; on narrow phones only Log in (its
           // page has a Sign up tab)
           <span className="ml-1 flex items-center gap-1">
             <Link
               href={authHref('/login', pathname)}
-              className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className="inline-flex h-9 items-center rounded-control px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
             >
               {t('logIn')}
             </Link>
             <Link
               href={authHref('/signup', pathname)}
-              className="hidden h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:inline-flex"
+              className="hidden h-9 items-center rounded-control bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:inline-flex"
             >
               {t('signUp')}
             </Link>

@@ -14,7 +14,7 @@ import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unav
 import type { IShoppingListLineProps } from './shopping-list-line.types';
 
 const STEP_BUTTON =
-  'flex size-7 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
+  'flex size-7 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-teal-soft hover:text-teal disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-teal sm:size-8';
 
 // one line of the shopping list: tick when it's in the basket, the photo
 // opens at full size and the name links to the product, the price at the picked store (else today's lowest, "from"), − qty + (− at 1 takes it off); a ticked
@@ -46,7 +46,7 @@ export const ShoppingListLine = ({
         aria-checked={item.checked}
         aria-label={t(item.checked ? 'untick' : 'tick', { name })}
         onClick={() => toggleChecked(item.id)}
-        className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+        className={`flex size-6 shrink-0 items-center justify-center rounded-control border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
           item.checked ? 'border-teal bg-teal text-paper' : 'border-line hover:border-teal'
         }`}
       >
@@ -101,7 +101,7 @@ export const ShoppingListLine = ({
           <TrashIcon aria-hidden className="size-4" />
         </button>
       ) : (
-        <div className="flex shrink-0 items-center rounded-full border border-line bg-surface p-0.5" role="group" aria-label={t('qtyFor', { name })}>
+        <div className="flex shrink-0 items-center rounded-control border border-line bg-surface p-0.5" role="group" aria-label={t('qtyFor', { name })}>
           <button
             type="button"
             onClick={() => (item.qty > 1 ? setQty(item.id, item.qty - 1) : remove(item.id))}

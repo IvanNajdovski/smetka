@@ -149,7 +149,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   sign-up is on, like the header's Log in). `/list/<id>` sends a logged-out visitor to `/list`; a
   shared link shows Log in instead of "Copy to my lists".
   The header's list button (`buttons/list-link-button`, after the theme
-  toggle, beside the account menu) is a cart pill, teal while the list has
+  toggle, beside the account menu) is a cart button (square corners, like the rest), teal while the list has
   products or you're on it. Scan receipt is only in the account menu (and
   the empty Receipts page). A receipt's name is chain · store · date, time
   (`receiptTitle`), with the chain's logo (`indicators/chain-mark`) on its

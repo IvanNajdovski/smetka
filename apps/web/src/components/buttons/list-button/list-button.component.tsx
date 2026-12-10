@@ -41,11 +41,11 @@ export const ListButton = ({ product, name, from, tone = 'photo', className = ''
             : 'rounded-control text-teal ring-1 ring-teal/40 ring-inset hover:bg-teal-soft'
           : tone === 'card'
             ? isOn
-              ? 'rounded-control bg-teal text-paper hover:opacity-90 sm:rounded-full sm:shadow-md sm:shadow-ink/20'
-              : 'rounded-control text-teal ring-1 ring-teal/40 ring-inset hover:bg-teal-soft sm:rounded-full sm:bg-surface/95 sm:shadow-md sm:shadow-ink/20 sm:ring-0 sm:hover:bg-surface'
+              ? 'rounded-control bg-teal text-paper hover:opacity-90 sm:shadow-md sm:shadow-ink/20'
+              : 'rounded-control text-teal ring-1 ring-teal/40 ring-inset hover:bg-teal-soft sm:bg-surface/95 sm:shadow-md sm:shadow-ink/20 sm:ring-0 sm:hover:bg-surface'
             : isOn
-              ? 'rounded-full bg-teal text-paper shadow-md shadow-ink/20 hover:opacity-90'
-              : 'rounded-full bg-surface/95 text-teal shadow-md shadow-ink/20 hover:bg-surface'
+              ? 'rounded-control bg-teal text-paper shadow-md shadow-ink/20 hover:opacity-90'
+              : 'rounded-control bg-surface/95 text-teal shadow-md shadow-ink/20 hover:bg-surface'
       } ${className}`}
     >
       <Icon aria-hidden className="size-5" strokeWidth={2.25} />
