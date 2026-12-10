@@ -17,16 +17,16 @@ export const useAdminListParams = () => {
 
   const urlSearch = params.get('q') ?? '';
   const [search, setSearch] = useState(urlSearch);
-  // the URL's search as last seen, to notice Back/Forward changing it
-  const [seenUrlSearch, setSeenUrlSearch] = useState(urlSearch);
   const debouncedSearch = useDebounce(search, 300);
 
-  // Back/Forward bring the URL's search back to the box (set during render,
-  // React's pattern for state that follows a changed value)
-  if (urlSearch !== seenUrlSearch) {
-    setSeenUrlSearch(urlSearch);
-    if (urlSearch !== search.trim()) setSearch(urlSearch);
-  }
+  // Back/Forward bring the URL's search back to the box. Only those: our
+  // own debounced write lands while the box may already hold more letters,
+  // and copying it back would drop them (the box lost its last letter).
+  useEffect(() => {
+    const onPop = () => setSearch(new URLSearchParams(window.location.search).get('q') ?? '');
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const filters = useMemo(() => new Set((params.get('f') ?? '').split(',').filter(Boolean)), [params]);
   const page = Math.max(0, Number(params.get('page') ?? '1') - 1) || 0;
@@ -78,6 +78,7 @@ export const useAdminListParams = () => {
     update,
     /** a clean query with only these keys (To review switching tabs) */
     replaceAll: (values: Record<string, string | undefined>) => {
+      setSearch(values.q ?? '');
       const next = new URLSearchParams();
       for (const [key, value] of Object.entries(values)) if (value) next.set(key, value);
       const qs = next.toString();
