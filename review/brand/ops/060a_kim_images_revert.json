@@ -1,0 +1,44 @@
+{
+ "brand": {
+  "id": "601ec76b-3ca1-430d-bbed-72aa51a6ddf5",
+  "canonical_name": "Ким",
+  "canonical_name_en": "Kim",
+  "website_url": "https://kim.com.mk/",
+  "logo_url": "https://img.smetka.mk/brands/601ec76b-3ca1-430d-bbed-72aa51a6ddf5-logo-a6c37cd5ee.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/601ec76b-3ca1-430d-bbed-72aa51a6ddf5-image-39dcec1143.webp",
+  "logo_source_url": null,
+  "description": "Kim is the Macedonian maker's own name on ketchup, sauces such as Andaluz and barbecue, mayonnaise, peeled tomatoes, ajvar, pickles and jams.",
+  "notes": null,
+  "manufacturer_id": "e5724814-5753-4e7a-a639-af978e781322"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ким е името на македонскиот производител на кечап, сосови како андалуз и сос за скара, мајонез, лупени домати, ајвар, туршии и џемови."
+  ],
+  [
+   "sq",
+   null,
+   "Kim është emri i vetë prodhuesit maqedonas mbi keçap, salca si andaluz dhe barbekju, majonezë, domate të qëruara, ajvar, turshi dhe reçel."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "590973b8-84e3-486c-bbaf-2cffe315a4bc",
+   "url": "https://www.balkanfoodshop.de/storage/images/image?remote=https:%2F%2Fwww.balkanfoodshop.de%2FWebRoot%2FStore31%2FShops%2F87309998%2F656F%2F3863%2F52F8%2FB53A%2F3228%2F0A0C%2F6D0C%2FD64A%2FPhotoRoom-20231205-153442.jpeg&shop=87309998"
+  },
+  {
+   "gold": "3f8ee06d-0338-420a-a46c-a7a83406d938",
+   "url": "https://www.balkanfoodshop.de/storage/images/image?remote=https:%2F%2Fwww.balkanfoodshop.de%2FWebRoot%2FStore31%2FShops%2F87309998%2F656F%2F3703%2F816F%2F036E%2FCD14%2F0A0C%2F6D12%2FA14A%2FPhotoRoom-20231205-153455.jpeg&shop=87309998"
+  },
+  {
+   "gold": "70529de7-3ed5-42b6-a840-a4317d26f20b",
+   "url": "https://befoodscorp.com/cdn/shop/files/04-032.jpg?v=1757773848&width=1946"
+  }
+ ]
+}

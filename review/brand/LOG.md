@@ -1458,3 +1458,30 @@ Names: all 88 as "ДИВЕЛА <shape> бр.N <size>" / "DIVELLA <shape> No.N".
 
 Images: 1 of 3 imageless golds at 3+ chains (Fettuccine No.90); the 2+1
 set and fide 93 250 g had no exact pack.
+
+## 060 Kim, 11 chains
+
+kim.com.mk. Products: 118 → 93 (`ops/060_kim.json`).
+Caraway: "КИМ" is also the spice, so caraway packets sat under Kim. New
+`brand_rules.py` rules (not committed, like the file's other changes) send
+"КИМ ... МАКС" to Max (food), "... РАЈСКА ГРАДИНА" to Rajska Gradina and
+"КИМ КОТАНИ" to Kotányi (its 28 g gold merged into Kotányi's), and leave a
+bare "КИМ 10ГР" unbranded; that gold is now unbranded "Ким Зачин 10г".
+Moved: Dim's and Zur's "КАРИ МАЈОНЕЗЕН СОС" out of cheddar sauce into
+curry mayonnaise; Dim's "ДЕЛИКАТЕСЕН ДОЈПАК" out of light mayonnaise;
+Spar's "PASATA RUSTIKA" out of passata Klasik; Montenegro's "ДОМАТНА
+САЛЦА" and Zito's "ДОМАТНО САЛЦЕ" 700 g out of strained tomatoes (Spar
+sells both side by side) into tomato sauce; Ramstore's plain "МАЈОНЕЗ
+50 МЛ" out of lenten into plain.
+Merged: g/ml twins of one pack (ketchup doypack 300, ketchup 500, tartar
+500 and 90, burger, onion/garlic and chili sauces 350), Spar's and
+Montenegro's pizza ketchup 1 kg, majun 350, jam twins (sour cherry 360,
+rosehip 360, plum 660, mixed 660), Kipper's mayonnaise 90, BBQ sauce 360,
+pear juice 0.75 l.
+Left: Tinex's sizeless rosehip marmalade, Spar's apricot 400 g vs 360 g,
+Rajska Gradina's caraway 30 g vs 20 g, short-date listings.
+Names: all 93 as "КИМ <product> <size>" / "KIM <product> <size>".
+
+Images: 3 of 19 imageless golds at 3+ chains (mild ketchup and light
+mayonnaise squeeze bottles, pistachio topping); the rest found only other
+makers' packs.

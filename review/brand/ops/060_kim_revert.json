@@ -1,0 +1,258 @@
+{
+ "brand": {
+  "id": "601ec76b-3ca1-430d-bbed-72aa51a6ddf5",
+  "canonical_name": "Ким",
+  "canonical_name_en": "Kim",
+  "website_url": "https://kim.com.mk/",
+  "logo_url": "https://img.smetka.mk/brands/601ec76b-3ca1-430d-bbed-72aa51a6ddf5-logo-a6c37cd5ee.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/601ec76b-3ca1-430d-bbed-72aa51a6ddf5-image-39dcec1143.webp",
+  "logo_source_url": null,
+  "description": "Kim is the Macedonian maker's own name on ketchup, sauces such as Andaluz and barbecue, mayonnaise, peeled tomatoes, ajvar, pickles and jams.",
+  "notes": null,
+  "manufacturer_id": "e5724814-5753-4e7a-a639-af978e781322"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ким е името на македонскиот производител на кечап, сосови како андалуз и сос за скара, мајонез, лупени домати, ајвар, туршии и џемови."
+  ],
+  [
+   "sq",
+   null,
+   "Kim është emri i vetë prodhuesit maqedonas mbi keçap, salca si andaluz dhe barbekju, majonezë, domate të qëruara, ajvar, turshi dhe reçel."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "0a67efe4-1910-4f94-90e2-073aa74a1095",
+   "from": "595c812b-072b-45a1-b69c-5b9d4776b336",
+   "to": "0d365614-f0c3-482d-bfd3-297a5b647cff"
+  },
+  {
+   "silver": "a9645ef4-b4b9-4759-987c-ba67e472b312",
+   "from": "12f71237-64bc-4797-ba19-b41429498803",
+   "to": "0ab6c05d-d653-4dd8-95fd-07a6132ca22a"
+  },
+  {
+   "silver": "3871c1bf-3935-42a6-9cc2-19548f7fafff",
+   "from": "12f71237-64bc-4797-ba19-b41429498803",
+   "to": "0ab6c05d-d653-4dd8-95fd-07a6132ca22a"
+  },
+  {
+   "silver": "3ce736fb-1543-44d0-b9c2-b9972b88ad75",
+   "from": "3f8ee06d-0338-420a-a46c-a7a83406d938",
+   "to": "6bfcf64d-3209-4e6d-8963-803aecaae9af"
+  },
+  {
+   "silver": "634bf2c5-bb0f-4201-898f-02256e6bfca9",
+   "from": "97e2de77-eaa7-4cb5-9a70-1f2efae269db",
+   "to": "f0613d6b-cddf-4bf0-b1b4-49601b44e7eb"
+  },
+  {
+   "silver": "6fd05e13-3186-4a35-a496-b844ae1317a7",
+   "from": "e7a12de8-d861-46d6-8bf8-5da349204205",
+   "to": "db571f52-384c-4ff0-94dd-ac113b36d20d"
+  },
+  {
+   "silver": "697e6a1d-733c-4e37-9614-20eab6878340",
+   "from": "e7a12de8-d861-46d6-8bf8-5da349204205",
+   "to": "db571f52-384c-4ff0-94dd-ac113b36d20d"
+  },
+  {
+   "silver": "42aa0a96-6dc3-4069-8751-a07d0f3933d8",
+   "from": "657ced1d-1e3f-4acd-a729-253477045298",
+   "to": "c2351330-3068-4805-b90e-9731682b625b"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "04d76b41-1c82-4227-b4dc-834039bbb714",
+   "gone": "28e91d30-36fa-48c5-a245-6f85b8bedfbe",
+   "name": "КИМ Котани 28г",
+   "members": [
+    "d40472d5-0465-433f-bc74-3bdc73cb33be"
+   ]
+  },
+  {
+   "keep": "0ab6c05d-d653-4dd8-95fd-07a6132ca22a",
+   "gone": "a90da719-dd4b-44f7-a0f9-6fbade25b63a",
+   "name": "КИМ Мајонезен Кари Сос 350г",
+   "members": [
+    "1fcb54f4-cccd-4a17-87e6-d34e6f3329f8"
+   ]
+  },
+  {
+   "keep": "6bfcf64d-3209-4e6d-8963-803aecaae9af",
+   "gone": "23907b42-4fb5-410d-94e3-6047493ead54",
+   "name": "КИМ Деликатесен Мајонез 300мл",
+   "members": [
+    "32d1d009-e11f-4816-9ed4-8648c013ef94"
+   ]
+  },
+  {
+   "keep": "db571f52-384c-4ff0-94dd-ac113b36d20d",
+   "gone": "acbb9895-a0e4-4c5f-bbab-4d36340f10b5",
+   "name": "КИМ Доматна Салца 700г",
+   "members": [
+    "ab3bff0f-cb98-4c11-814b-e031e9973dc6"
+   ]
+  },
+  {
+   "keep": "590973b8-84e3-486c-bbaf-2cffe315a4bc",
+   "gone": "9d8fa1ca-e447-47da-98d5-963da5306dbf",
+   "name": "КИМ Благ Кечап 300гр",
+   "members": [
+    "1416465c-0802-47cc-a117-4f264454b4c2",
+    "f1bdf351-7371-4849-9a12-a8d03d1c0bc3"
+   ]
+  },
+  {
+   "keep": "ea12d0b4-afc0-4208-8c16-1895b99ac0e6",
+   "gone": "00dcd55a-9e5e-48df-b476-2634b84850a2",
+   "name": "КИМ Кечап Благ 500мл",
+   "members": [
+    "6acb22ca-e537-4ec7-8da3-65282cddbecd"
+   ]
+  },
+  {
+   "keep": "f2d1545f-ac78-40a3-8200-e3b15fc808ab",
+   "gone": "d20c2cd5-44c0-440d-b089-8d4680259edb",
+   "name": "КИМ Пица Кечап 1кг",
+   "members": [
+    "2c08b017-ad66-4cb7-97c6-cbc3f42b9cbe"
+   ]
+  },
+  {
+   "keep": "2540db1f-2b5c-45dd-a60b-dd3753482413",
+   "gone": "6ccc30c1-7842-467f-9d34-0c86e928ea03",
+   "name": "КИМ Максун Гроздов Слад 350г",
+   "members": [
+    "2bb54cf5-50ed-4787-8b71-fa7220dcdc02"
+   ]
+  },
+  {
+   "keep": "b6ba3556-dae7-4458-9cdb-dbc95c12f114",
+   "gone": "cfe7819d-e4e3-46ef-a5eb-c8b1df1bf32f",
+   "name": "КИМ Џем Од Вишна 360гр",
+   "members": [
+    "86ad1584-7dda-41ed-936a-26488cb81627"
+   ]
+  },
+  {
+   "keep": "88039dad-1b91-4e13-8079-67eb79621286",
+   "gone": "58eef0c1-fdc9-4b8c-aa02-17ed38d5c49e",
+   "name": "КИМ Џем Од Шипки 360гр",
+   "members": [
+    "d25d1bcf-43e5-44ff-a76b-b1a0ed27c651"
+   ]
+  },
+  {
+   "keep": "0439605a-0dd2-4762-950e-61f96dcc20fe",
+   "gone": "90f0b7aa-536a-4264-a6f5-f80dbc9b662c",
+   "name": "КИМ Мармалад Од Слива",
+   "members": [
+    "056c7507-8d3e-41a6-9843-805c611c4986"
+   ]
+  },
+  {
+   "keep": "a52b3211-60f6-4fa2-9dba-f71d5718ae3b",
+   "gone": "334c05d9-b598-4a50-b256-a1cc671af6de",
+   "name": "КИМ Мешан Мармалад 660гр",
+   "members": [
+    "38ea665e-4075-4613-a903-d3d0cd2e7232"
+   ]
+  },
+  {
+   "keep": "a52b3211-60f6-4fa2-9dba-f71d5718ae3b",
+   "gone": "11fd2ddf-d356-45b0-a616-f116eb5a37ad",
+   "name": "КИМ Мешан Производ 660г",
+   "members": [
+    "a2cfc8b2-5580-40d9-8d71-9def60df83d4"
+   ]
+  },
+  {
+   "keep": "f207e618-1443-4b9f-9031-fef304c15f05",
+   "gone": "1f31c435-e790-4b1d-997d-a00666db34bd",
+   "name": "КИМ Мајонез 90г",
+   "members": [
+    "97053928-a391-4e26-8223-153e0ddd7ec6"
+   ]
+  },
+  {
+   "keep": "981ffde5-2af7-42cf-90c3-410a26b3ab8c",
+   "gone": "6d6d8204-1fff-46b0-93af-da6088f131c1",
+   "name": "КИМ Прелив Со Лук 350мл",
+   "members": [
+    "0c3943a5-2bdb-4d43-81a8-fd4a2fcff331"
+   ]
+  },
+  {
+   "keep": "1bcbd258-38be-432a-9beb-4fa46852e427",
+   "gone": "3bc6dca8-33c4-4cfb-924f-9c4e4829fe98",
+   "name": "КИМ Прелив Со Чили 350мл",
+   "members": [
+    "86cc946f-daa2-45b0-9d50-4cca536472c3"
+   ]
+  },
+  {
+   "keep": "66c9d537-f9fd-4622-b4ed-846c791f7c99",
+   "gone": "e11f5892-437b-414f-ac5f-0adf0b2d9bf4",
+   "name": "КИМ Сос Бургер 350г",
+   "members": [
+    "cbe83448-0dbe-4c39-8eca-13e53503180f"
+   ]
+  },
+  {
+   "keep": "1c0c971e-4f05-4fea-883e-b5bd0652ed79",
+   "gone": "9c7ba0bf-4137-482e-a3f7-7fe7146b016b",
+   "name": "КИМ Сос За Скара 360гр.",
+   "members": [
+    "613ffb36-90c9-405e-911e-4a6935f30406"
+   ]
+  },
+  {
+   "keep": "1c0c971e-4f05-4fea-883e-b5bd0652ed79",
+   "gone": "760b36ef-79a5-40ff-8de6-753b95e8339a",
+   "name": "КИМ Сос За Скара",
+   "members": [
+    "abe302be-9cf4-4df1-9fbf-847e3268aef7"
+   ]
+  },
+  {
+   "keep": "0f001f81-0449-48d8-b80b-2efab40ab214",
+   "gone": "ff06660e-3536-48ae-a640-fa7993cdb1af",
+   "name": "КИМ Тартар Сос 500г",
+   "members": [
+    "086dc983-026f-4b68-afe1-14bfb8ce2a11"
+   ]
+  },
+  {
+   "keep": "ca07d216-064e-4e58-90f9-e9a55db3a98c",
+   "gone": "1c0095b0-abb7-4a20-a793-bc651853bda5",
+   "name": "КИМ Тартар Сос 90г",
+   "members": [
+    "d1b37488-42e2-49a0-a78f-30b902413ede"
+   ]
+  },
+  {
+   "keep": "7c8adc08-d2ad-4975-a367-6cef3a346af7",
+   "gone": "6a20b3d4-6175-45d1-bea8-0c593a8853cb",
+   "name": "КИМ Сок Круша 100% 0.75л",
+   "members": [
+    "1ed0b5ea-5580-48d0-b803-5a84a777c8b4"
+   ]
+  },
+  {
+   "keep": "7c8adc08-d2ad-4975-a367-6cef3a346af7",
+   "gone": "a9ec3130-bf3e-4c33-a9c8-edb0ddee6fa2",
+   "name": "КИМ Цеден Сок Од Круша 100% 750мл",
+   "members": [
+    "7d8d2fae-e799-4d0d-9f18-c6930ecb8d85"
+   ]
+  }
+ ],
+ "images": []
+}
