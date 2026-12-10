@@ -1009,6 +1009,7 @@
     "title": "Lista",
     "metaTitle": "Lista e blerjeve",
     "intro": "Shto produkte, pastaj shiko ku kushtojnë më pak afër teje. Ruhet në këtë pajisje.",
+    "guestHint": "<login>Hyr</login> për të ruajtur disa lista dhe për t'i ndarë me të tjerët.",
     "add": "Shto në listë",
     "onList": "Në listë",
     "addNamed": "Shto {name} në listë",

@@ -1009,6 +1009,7 @@
     "title": "List",
     "metaTitle": "Shopping list",
     "intro": "Add products, then see where they cost least near you. Saved on this device.",
+    "guestHint": "<login>Log in</login> to keep several lists and share them.",
     "add": "Add to list",
     "onList": "On your list",
     "addNamed": "Add {name} to the list",

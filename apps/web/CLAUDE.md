@@ -111,7 +111,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   privacy text must name Google as a recipient. Locally set all three in `.env.local`; production
   sets only accounts. Account pages are out of robots and analytics
   (`robots.ts`, `UNTRACKED_PATHS`).
-- **Shopping list** (`/list`, signed in only; the context still keeps a local copy): `context/shopping-list`
+- **Shopping list** (`/list`; logged out it's one list in the browser, never shared): `context/shopping-list`
   keeps `{id, qty, checked, name, nameEn, imageUrl, addedAt}` lines in
   localStorage (`smetka.list.v1`, at most 60, read after mount so the first
   paint matches the server; other tabs follow via the `storage` event).
@@ -140,9 +140,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   receipt page draw `charts/cost-over-time-chart` (hand-written SVG, one
   teal line, dashed "paid" line, crosshair tooltip, sr-only table) from
   `GET /receipts/cost-over-time`.
-  The shopping list is signed in only: the header button, every "Add to
-  list" (`ListButton` renders nothing logged out) and `/list`, `/list/<id>`
-  (logged out goes to /login, like the account pages).
+  Logged out, the shopping list still works: the header button, every "Add
+  to list" and `/list` use the one browser list (no /lists, Share, Rename or
+  Delete; the intro adds "Log in to keep several lists and share them" while
+  sign-up is on, like the header's Log in). `/list/<id>` sends a logged-out visitor to `/list`; a
+  shared link shows Log in instead of "Copy to my lists".
   The header's list button (`buttons/list-link-button`, after the theme
   toggle, beside the account menu) is a cart pill, teal while the list has
   products or you're on it. Scan receipt is only in the account menu (and

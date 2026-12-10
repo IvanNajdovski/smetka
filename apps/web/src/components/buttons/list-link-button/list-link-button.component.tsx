@@ -4,12 +4,12 @@ import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/i18n/navigation';
-import { useAuth } from '@/context/auth/useAuth.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-// the header's way to the shopping list, signed in only: a cart pill with how
-// many products are left to buy. It fills teal while the list has products
-// (and on the list itself); on phones it's the cart with the count on it.
+// the header's way to the shopping list (logged out too: the browser's one
+// list): a cart pill with how many products are left to buy. It fills teal
+// while the list has products (and on the list itself); on phones it's the
+// cart with the count on it.
 export const ListLinkButton = () => {
   const t = useTranslations('ShoppingList');
   const pathname = usePathname();
@@ -17,9 +17,6 @@ export const ListLinkButton = () => {
   const left = isHydrated ? items.filter((i) => !i.checked).length : 0;
   const isHere = pathname === '/list' || pathname.startsWith('/list/');
   const isFilled = left > 0 || isHere;
-  const { isAuthenticated } = useAuth();
-
-  if (!isAuthenticated) return null;
 
   return (
     <Link

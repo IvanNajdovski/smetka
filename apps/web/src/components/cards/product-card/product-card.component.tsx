@@ -14,7 +14,6 @@ import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { useAuth } from '@/context/auth/useAuth.hook';
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
@@ -40,10 +39,7 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, showListButton: wantsListButton = true, footer }: IProductCardProps) => {
-  // "Add to list" is for signed-in users only
-  const { isAuthenticated } = useAuth();
-  const showListButton = wantsListButton && isAuthenticated;
+export const ProductCard = ({ product, offers, showListButton = true, footer }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
