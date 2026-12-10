@@ -64,6 +64,11 @@ settled.
   make-up: out of scope? Montenegro's "Ј3 СЛИМ МАТ КОЛОР" lighter
   (`56092d80`) is unbranded but is Bic's J3.
 
+- **Avaks**: Zito's "АВАКС ЦЕВОМИЛ 1л" was merged into Cevosan 1 l
+  (`22bdaed3`) as a typo; confirm Andros has no "Цевомил". Dim/Zur's
+  degreaser "500МЛ+250МЛ" (`8995ba8f`) is kept apart as a bonus bottle,
+  though it may be the regular 750 ml pack.
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
