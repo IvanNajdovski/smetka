@@ -1,0 +1,228 @@
+{
+ "brand": {
+  "id": "bc7cfeec-b53c-44a1-b150-1302fbe0570d",
+  "canonical_name": "Авакс",
+  "canonical_name_en": "Avaks",
+  "website_url": "https://www.andros.com.mk/",
+  "logo_url": "https://img.smetka.mk/brands/bc7cfeec-b53c-44a1-b150-1302fbe0570d-logo-5b3b100845.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Avaks is Andros' Macedonian range of household cleaners: abrasive cream, Cevosan drain cleaner, furniture polish, glass, bathroom and kitchen cleaners.",
+  "notes": null,
+  "manufacturer_id": "7c33f9a7-9438-4eae-a51e-69a27b60d6f6"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Авакс е македонскиот асортиман на Андрос со средства за чистење на домот: абразивна крема, Цевосан за одзатнување, политура, средства за стакло, бања и кујна."
+  ],
+  [
+   "sq",
+   null,
+   "Avaks është gama maqedonase e Andros e pastruesve shtëpiakë: krem abraziv, Cevosan për kanalet, lustrues mobiliesh, pastrues xhami, banje dhe kuzhine."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "from": "fcc6dcdd-32be-4423-b7e4-97525be45e8d",
+   "new": "8995ba8f-9c29-4c8f-ad8e-03950adefefc",
+   "silver": [
+    "bca493b1-9a24-4913-a368-ced69a2bebf1",
+    "19f7c27e-d160-4100-909b-19313c8d6670"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "22bdaed3-ffbc-4041-97bb-aebdef35f742",
+   "gone": "5c3df994-b50e-4355-9504-6ec73b6f6c92",
+   "name": "АВАКС За Отпушување На Цевки 1л",
+   "members": [
+    "ccd45243-7296-4923-963e-0f4add87d46d"
+   ]
+  },
+  {
+   "keep": "22bdaed3-ffbc-4041-97bb-aebdef35f742",
+   "gone": "a68b3d8b-3d0a-496a-a597-eb960a111386",
+   "name": "АВАКС Цевомил 1000мл",
+   "members": [
+    "d526fb4e-435d-4ff2-ab66-4cfd79a25d57"
+   ]
+  },
+  {
+   "keep": "6cbab440-33bf-4433-a302-55cf7ce35822",
+   "gone": "9def49d4-ea8a-4eec-b088-6589640ec8a6",
+   "name": "АВАКС Авакссредство За Паркети 750мл",
+   "members": [
+    "7e5a11f9-fe3d-46f2-afe0-8c755bf050ff"
+   ]
+  },
+  {
+   "keep": "1fb817d8-c8a6-461e-8673-b7076648bd4b",
+   "gone": "fa46653f-40eb-456e-b6a8-bb154db3484c",
+   "name": "АВАКС За Чистење Теписи 500мл",
+   "members": [
+    "fe0f564f-85b6-4612-b48a-8357aa3bea3b"
+   ]
+  },
+  {
+   "keep": "1fb817d8-c8a6-461e-8673-b7076648bd4b",
+   "gone": "39a980de-5860-407d-8b29-a1294331b5df",
+   "name": "АВАКС За Теписи",
+   "members": [
+    "92cac363-892b-4bf9-a536-7e0a2d273fed"
+   ]
+  },
+  {
+   "keep": "410731a4-a0ef-45ea-8fa4-be6447f64291",
+   "gone": "bd5361fb-000f-4ece-94f7-8ea557a87706",
+   "name": "АВАКС Паркет И Ламинат",
+   "members": [
+    "ec1f8f55-ec8b-4f61-aeb7-f6f4e39d6a51",
+    "38e17ee2-4589-423d-b846-0430c8a279c7"
+   ]
+  },
+  {
+   "keep": "410731a4-a0ef-45ea-8fa4-be6447f64291",
+   "gone": "eea406b5-317f-4795-9425-fd7ea12ff75e",
+   "name": "АВАКС Средство За Чистење Паркети Ламинат Дрво 1000мл",
+   "members": [
+    "28abdfac-084f-444f-953b-c1b7b642228d"
+   ]
+  },
+  {
+   "keep": "5e7e40c1-3ad0-4579-9c59-77030465dc76",
+   "gone": "1dbfeb14-84b8-42fc-a018-0e5d2fcba1f8",
+   "name": "АВАКС Средство За Чистење Кожа 500мл",
+   "members": [
+    "af6c0e46-28e8-4567-88eb-95635009f500"
+   ]
+  },
+  {
+   "keep": "559939a9-3a55-4846-b5dd-d5f97fbde102",
+   "gone": "649a7010-52a1-4038-950f-d375cd3b234f",
+   "name": "АВАКС Антибактериски Детергент За Бања 750мл",
+   "members": [
+    "14c170a0-336d-4a6f-84e5-ad5075a65388"
+   ]
+  },
+  {
+   "keep": "4feb92e5-18d5-4122-844e-ab752057e3bb",
+   "gone": "f44c6e3a-ce31-4b0e-b983-565629ed7df3",
+   "name": "АВАКС За Санитарија 0.5л Со Пумпа",
+   "members": [
+    "e8799a8b-839d-48b1-a213-909d521f8244",
+    "93ead64c-1437-4765-96bd-fb188251e9ae"
+   ]
+  },
+  {
+   "keep": "4feb92e5-18d5-4122-844e-ab752057e3bb",
+   "gone": "9e84aec7-2f12-4dfe-a1c8-80345917e40e",
+   "name": "АВАКС За Чистење Санитарија Со Пумпа 0.57л",
+   "members": [
+    "18de5b66-ce8a-4bc9-b9c2-b0f932c49857"
+   ]
+  },
+  {
+   "keep": "4feb92e5-18d5-4122-844e-ab752057e3bb",
+   "gone": "42f873b5-4e99-4625-9482-6397b274e133",
+   "name": "АВАКС Средство За Чистење Санитарија 500мл",
+   "members": [
+    "540bbeea-b994-4734-a281-3ac13584288e"
+   ]
+  },
+  {
+   "keep": "4feb92e5-18d5-4122-844e-ab752057e3bb",
+   "gone": "a764ed7a-ee62-4033-a55a-d222ed2033d8",
+   "name": "АВАКС Средство За Купатило 500 мл Пумпа",
+   "members": [
+    "8a557ee7-7b69-4ddb-97d1-324b610dc75f"
+   ]
+  },
+  {
+   "keep": "b71bd63d-a0bd-4c19-a7b7-7c88a183b306",
+   "gone": "5bed5e1c-ba8f-487f-89fc-f266d5a99f76",
+   "name": "АВАКС Санитар Резерва 500мл",
+   "members": [
+    "fd8c47dd-af8c-4977-97c2-a895d2dee505"
+   ]
+  },
+  {
+   "keep": "9682d9cf-aa85-49e7-9ba7-e6aeed1487fc",
+   "gone": "c68449f5-5532-4f10-8f96-7eb13c1c7880",
+   "name": "АВАКС Средство За Чистење Плотни 250М/",
+   "members": [
+    "f4b7dac0-1a90-4ac4-84e7-6f3bc6d0ec84"
+   ]
+  },
+  {
+   "keep": "6c1584b3-ce15-4c9c-9282-bbdf12e7d5d5",
+   "gone": "1aaef5fe-e78f-4df7-b4ae-16eb647c09ed",
+   "name": "АВАКС Средство За Инокс 750мл",
+   "members": [
+    "56957d35-6d32-43cb-9c4e-3d34994c2986"
+   ]
+  },
+  {
+   "keep": "71842d12-46d2-487e-84bc-ffabc9f0eca0",
+   "gone": "fc172cfd-30bb-4ca2-bf3a-ea73d60a3371",
+   "name": "АВАКС Абразив 500мл",
+   "members": [
+    "16f38aae-8c74-4670-943a-a68370af7071"
+   ]
+  },
+  {
+   "keep": "5e42ee67-9ed9-49de-a915-771620e7c5d9",
+   "gone": "208a14f4-b43e-48f3-8063-e9dd5b6e25e9",
+   "name": "АВАКС Средство Мулти Клинер Пумпа 500мл",
+   "members": [
+    "df663e47-ae88-4612-8cd2-79720e3d5361"
+   ]
+  },
+  {
+   "keep": "5e42ee67-9ed9-49de-a915-771620e7c5d9",
+   "gone": "4b4d839a-7b87-48a1-9c6e-164633520c47",
+   "name": "АВАКС Универзално Средство За Чистење 500мл",
+   "members": [
+    "104a7413-a4a3-4548-97fa-297be3af37e0",
+    "1cbb0c3c-9833-401a-a7bf-1a537deb5035"
+   ]
+  },
+  {
+   "keep": "b6093b97-9fd1-4fcf-8afd-e3569579ceef",
+   "gone": "aff8dd00-a29a-4608-96ba-01f7e8d61d42",
+   "name": "АВАКС Средство Против Дамки 500мл",
+   "members": [
+    "61c33c12-8699-4f0d-960a-bcd488087a59"
+   ]
+  },
+  {
+   "keep": "48a4e8ec-4f04-431d-b338-53a689d159b9",
+   "gone": "84daa6ff-d329-48c6-aaef-ac40e8a7db80",
+   "name": "АВАКС Средство За Стакло 750мл Резерва",
+   "members": [
+    "fae1d956-48c7-4dc4-9a1d-2486eca84d78"
+   ]
+  },
+  {
+   "keep": "10f45a36-e56d-45ff-95ba-d6d14c461ee2",
+   "gone": "0676c580-74d3-4505-b914-62fbc1a3b950",
+   "name": "АВАКС Жица За Чистење",
+   "members": [
+    "d99ab9a7-b83a-47c2-80ed-b83e030d6ffc"
+   ]
+  },
+  {
+   "keep": "f7a24d52-a52e-4224-af91-1e59fe20f658",
+   "gone": "ea543e13-f0de-448d-a042-bdfdf815abd9",
+   "name": "АВАКС ВЦ Стик Резерва",
+   "members": [
+    "4180b8a1-1fee-4c6e-a186-fc8ee4309d13"
+   ]
+  }
+ ],
+ "images": []
+}

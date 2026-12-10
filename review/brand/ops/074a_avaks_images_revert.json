@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "bc7cfeec-b53c-44a1-b150-1302fbe0570d",
+  "canonical_name": "Авакс",
+  "canonical_name_en": "Avaks",
+  "website_url": "https://www.andros.com.mk/",
+  "logo_url": "https://img.smetka.mk/brands/bc7cfeec-b53c-44a1-b150-1302fbe0570d-logo-5b3b100845.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Avaks is Andros' Macedonian range of household cleaners: abrasive cream, Cevosan drain cleaner, furniture polish, glass, bathroom and kitchen cleaners.",
+  "notes": null,
+  "manufacturer_id": "7c33f9a7-9438-4eae-a51e-69a27b60d6f6"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Авакс е македонскиот асортиман на Андрос со средства за чистење на домот: абразивна крема, Цевосан за одзатнување, политура, средства за стакло, бања и кујна."
+  ],
+  [
+   "sq",
+   null,
+   "Avaks është gama maqedonase e Andros e pastruesve shtëpiakë: krem abraziv, Cevosan për kanalet, lustrues mobiliesh, pastrues xhami, banje dhe kuzhine."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "1fb817d8-c8a6-461e-8673-b7076648bd4b",
+   "url": "https://amadel.ba/wp-content/uploads/2023/08/Sredstvo-za-rucno-i-masinsko-ciscenje-tepiha-Avaks-500-ml-700x587.png"
+  },
+  {
+   "gold": "6871ffcb-7834-4c51-a178-9be4965b9641",
+   "url": "https://assets.gstroy.bg/media/filer_public_thumbnails/filer_public_thumbnails/filer_public/c5/c3/c5c3b955-b386-43a3-bf5a-ccffba39aa1e/31900060455-1w.jpg__570x526_crop-pad_subsampling-2.png"
+  },
+  {
+   "gold": "a321bf93-01f5-4bb0-b008-ea5a721ec5f0",
+   "url": "https://marketonline.mk/wp-content/uploads/2025/07/39042-01.jpg"
+  },
+  {
+   "gold": "d57fa82c-4021-49ca-b44c-e08824d6210a",
+   "url": "https://marketonline.mk/wp-content/uploads/2020/03/5125-01.jpg"
+  }
+ ]
+}

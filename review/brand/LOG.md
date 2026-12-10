@@ -1781,3 +1781,23 @@ Names: all 76 as "БИК <line> <type> <count>" / "BIC …".
 
 Images: 7 of 8 imageless golds at 3+ chains (Miss Soleil Colour single
 left: colours vary).
+
+## 074 Avaks, 11 chains
+
+andros.com.mk (Andros, MK). Products: 79 → 57 (`ops/074_avaks.json`).
+Split: Dim's and Zur's degreaser "500МЛ+250МЛ" bonus bottle out of the
+plain 750 ml.
+Merged: Tinex's "за отпушување на цевки" and Zito's "ЦЕВОМИЛ" into
+Cevosan 1 l, dm's OCR twins (parquet 750, carpets, antibacterial bathroom,
+sanitary 0.5/0.57, hob cleaner, abrasive), Dim/Zur's "1/1 паркет и
+ламинат" and dm's 1000 ml into parquet & laminate 1 l, leather cleaner
+(dm, Vero), sanitary pump 500 ml (Dim, Zur, dm, Vero's "купатило"), its
+refill (Dim, Vero), inox 750 ml (Ramstore), multi cleaner / universal pump
+500 ml, dm's "против дамки" into the stain remover, glass refill 750 ml,
+steel wool, WC stick refill.
+Left: Vim 850 g beside 800 g (Ramstore lists both), oven & grill 550 ml
+(Ramstore lists 500 too), Vero's plain dish liquid vs Montenegro's apple.
+Names: all 57 as "АВАКС <product> <size>" / "AVAKS …".
+
+Images: 4 of 9 imageless golds at 3+ chains; no Avaks pack found for Vim,
+disinfectant, multi cleaner, liquid abrasive; WC gel pack unclear.
