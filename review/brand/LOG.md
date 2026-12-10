@@ -1649,3 +1649,25 @@ Names: all 80 as "ЕР ВИК <product> <size>" / "AIR WICK <product> <size>"
 Images: 12 of 23 imageless golds at 3+ chains; skipped where the scent
 wasn't certain (jasmine device, magnolia, pumps lavender/fresh, candles,
 mulled wine, gel sticks, vanilla duo pack).
+
+## 068 Franck, 11 chains
+
+franck.eu. Products: 97 → 66 (`ops/068_franck.json`). Brand note's old
+"no producer found" line removed.
+Merged: cappuccino boxes (8 sachets) under one product per flavour
+whether a chain gives the total (144/148/160 g) or "8x18.5"; single
+sachets listed at 18 and 18.5 g (Griotte, Fontana); Spar's "BOKS"
+chocolate and coconut into the boxes; iced coffee 18 g ("ЛАДНО" at Dim,
+Zur) and 16 g; Montenegro's 2in1 12 g; teas by flavour and weight
+(Vero's "20/1" and Spar's/Zegin's sizeless listings, Tinex's cranberry
+"55ГР" into 52 g); Montenegro's plain green tea moved out of green tea
+with blueberry.
+Left: Dim's and Zur's sizeless 2in1 and 3in1 (12 or 15 g? 16.5 or 18 g?),
+Ramstore's 3in1 16.5 vs 18 g, Spar's/Zito's vanilla "18GR" vs 18.5 g,
+Spar's Irish cream "8x18" vs 8x20 g, plain green tea sold as "ЗЕЛЕН" at
+Kipper/Tinex inside green tea with mint, lemongrass 40 vs 60 g.
+Names: all 66 as "ФРАНК <product> <size>" / "FRANCK <product> <size>";
+"Крем За Кафе" corrected to "Крема Кафе" (the Crema blend).
+
+Images: 11 of 12 imageless golds at 3+ chains (Crema 175 g skipped: only
+the Rituali Crema and sizeless bags found).

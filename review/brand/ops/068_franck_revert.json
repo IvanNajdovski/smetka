@@ -1,0 +1,289 @@
+{
+ "brand": {
+  "id": "c24ef35f-71be-4a00-ab4e-d2e8fd19822f",
+  "canonical_name": "Франк",
+  "canonical_name_en": "Franck",
+  "website_url": "https://www.franck.eu/en/",
+  "logo_url": "https://img.smetka.mk/brands/c24ef35f-71be-4a00-ab4e-d2e8fd19822f-logo-f462aae6ec.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c24ef35f-71be-4a00-ab4e-d2e8fd19822f-image-e50f37f5d3.webp",
+  "logo_source_url": null,
+  "description": "Franck is the Zagreb company's own name on ground and filter coffee, such as the Jubilarna blend, and on fruit and herbal teas like forest fruits and bearberry.",
+  "notes": "Filter coffee (250g vacuum, \"Frank Ritual\") — no identifiable producer/official site found under this exact name.\nREVIEW: English name Frank → Franck (the company's own spelling, franck.eu).",
+  "manufacturer_id": "71f7fba7-3650-4186-99fb-bec91a5473ea"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Франк е името на загрепската компанија на мелено и филтер кафе, како мешавината Јубиларна, и на овошни и билни чаеви како шумско овошје и мечкино грозје."
+  ],
+  [
+   "sq",
+   null,
+   "Franck është emri i vetë kompanisë së Zagrebit mbi kafe të bluar dhe filtër, si përzierja Jubilarna, dhe mbi çajra frutash e bimësh si fruta pylli dhe rrush ariu."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "94b15f2e-019f-45a5-9c5b-6c5f57ae819e",
+   "from": "24201924-d29c-4b13-ae6e-cc6059f45491",
+   "to": "991d3bfe-aa01-4484-815a-4671668ea6f8"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "78205d3e-d228-4501-86eb-cc2272c8c8bb",
+   "gone": "0ee002df-6dcc-4cf8-a6b2-e4d4fafdc618",
+   "name": "ФРАНК Кафе Инстант 2во1 12г",
+   "members": [
+    "51f13e46-9f77-4f6e-b342-0412f8378d03"
+   ]
+  },
+  {
+   "keep": "2f37c9e7-1b90-4643-912e-afe3ddd17999",
+   "gone": "d05647b4-4370-4d7b-a0b7-d1a683187c69",
+   "name": "ФРАНК Ладно Кафе 18г",
+   "members": [
+    "226e93d2-1379-4d5d-8677-6881e2465496",
+    "55edcd36-1ab2-482c-b3c5-eb501f5d760c"
+   ]
+  },
+  {
+   "keep": "ba38c181-ac64-4656-90c8-b972f8b6bbb7",
+   "gone": "64a8a40b-9ebb-45f1-ab91-209eafc7f8ba",
+   "name": "ФРАНК Кафе Инстант 3ВО1 Ледено 16г",
+   "members": [
+    "e6eff00d-5b11-4b60-a03c-03828fd7c9d3"
+   ]
+  },
+  {
+   "keep": "f68ef147-ba29-46f6-95ce-9980685526eb",
+   "gone": "2bf0deaa-ed66-4a35-a9f6-059412d06ee6",
+   "name": "ФРАНК Кафе Капучино Ванила 18.5г",
+   "members": [
+    "264152ca-f17e-4c16-8407-3c08e760e304"
+   ]
+  },
+  {
+   "keep": "f68ef147-ba29-46f6-95ce-9980685526eb",
+   "gone": "60dbd6d6-b221-4c50-bc1d-f1530fecf0b5",
+   "name": "ФРАНК Капучино Ванила 148 гр",
+   "members": [
+    "1a76bfaf-7643-4883-a5b5-da49d753748a"
+   ]
+  },
+  {
+   "keep": "16c18638-03cc-4327-9f8d-c9697536042f",
+   "gone": "9efd8689-1951-4d81-8397-7392eced084a",
+   "name": "ФРАНК Бајадера Капучино 148г",
+   "members": [
+    "287dd4d0-3138-4940-af91-360c87e9f981",
+    "75ea601d-c2a2-4397-ad91-67b961ddb188"
+   ]
+  },
+  {
+   "keep": "16c18638-03cc-4327-9f8d-c9697536042f",
+   "gone": "e4becccd-4950-4652-965b-988bc5b2bac2",
+   "name": "ФРАНК Капучино Бајадера 148гр",
+   "members": [
+    "20a8af7f-7c14-4d40-a593-b6fc4ca56145"
+   ]
+  },
+  {
+   "keep": "3d80fbd2-f677-4860-b185-30ff3dc4af86",
+   "gone": "e0a2d60d-8e44-4bc0-bde8-7e64a12439f4",
+   "name": "ФРАНК Капучино Гриоте 144гр",
+   "members": [
+    "310d6d6b-4282-4de7-baaf-80360f3c5862"
+   ]
+  },
+  {
+   "keep": "b66657f3-1fae-486e-bf0a-e27947922599",
+   "gone": "2df68ae7-ffa6-48c9-a7f0-6b5e681d63f3",
+   "name": "ФРАНК Капучино Гриоте 18.5г",
+   "members": [
+    "4e2c092f-de0a-4552-ad9a-a4cb5c608fba"
+   ]
+  },
+  {
+   "keep": "3e287c84-25df-440a-8f57-152a352b563b",
+   "gone": "5d68276a-c2b0-455f-b8e9-3e78c616af2c",
+   "name": "ФРАНК Капучино Ирско 160г",
+   "members": [
+    "59c03a5d-1b3e-4a30-b51e-4b77683afa67"
+   ]
+  },
+  {
+   "keep": "5ccbe776-c679-4537-9ac3-1f23c6723642",
+   "gone": "a68fe1ea-41cb-4294-881f-7f3e9e31b151",
+   "name": "ФРАНК Капучино Фонтана 144гр",
+   "members": [
+    "a0c95872-f5d5-4be2-9adb-06e21baecd07"
+   ]
+  },
+  {
+   "keep": "4c923ce9-7beb-4794-988d-94c2eb6a6ceb",
+   "gone": "d820f779-ec11-4650-b833-f696a8a43fc7",
+   "name": "ФРАНК Капучино Фонтана 18.5г",
+   "members": [
+    "3c37ab89-f048-4895-96da-68830cecfefe"
+   ]
+  },
+  {
+   "keep": "83cd83d5-656e-4f14-83dc-5d35d3c45d86",
+   "gone": "a813b041-578e-4f31-9d5e-2f0cadc950f0",
+   "name": "ФРАНК Капучино Чоколадо 144г",
+   "members": [
+    "bfbe7d2a-4937-48da-bff6-fd4e5ce82eac"
+   ]
+  },
+  {
+   "keep": "83cd83d5-656e-4f14-83dc-5d35d3c45d86",
+   "gone": "cc968080-339e-463e-8246-206861fa024a",
+   "name": "ФРАНК Капучино Чоколадо 18г",
+   "members": [
+    "8919ac9a-d873-4744-9ed9-9f697267e161"
+   ]
+  },
+  {
+   "keep": "4c214988-1545-4776-8e06-913afe728371",
+   "gone": "8862911e-6c51-471e-91a9-f3019d538d0a",
+   "name": "ФРАНК Kapucino Kokos I Belo Chokolado 18г",
+   "members": [
+    "ee6ba01a-68f0-4c60-96cc-bd39b2bdb2c8"
+   ]
+  },
+  {
+   "keep": "24201924-d29c-4b13-ae6e-cc6059f45491",
+   "gone": "b6265634-2b2d-4ac8-acef-729705c1be0c",
+   "name": "ФРАНК Чај Зелен Со Боровница",
+   "members": [
+    "855dbdf2-f8c7-4fd4-be4b-316d343ca724"
+   ]
+  },
+  {
+   "keep": "991d3bfe-aa01-4484-815a-4671668ea6f8",
+   "gone": "008040bf-f40c-4219-a7c1-f854aa015185",
+   "name": "ФРАНК Чај Зелен 20 Филтер Вреќички 35г",
+   "members": [
+    "4898e6be-c1de-476d-af1d-e300d4931e83"
+   ]
+  },
+  {
+   "keep": "38ab2b5f-2baa-406b-8d21-5b0014953a6c",
+   "gone": "0465a137-9c70-45fb-87d1-fdb22bfd1b72",
+   "name": "ФРАНК Јаболко Цимет Чај 20x3г",
+   "members": [
+    "8193af96-6cbb-40f4-824e-bd6fda6b2bd6"
+   ]
+  },
+  {
+   "keep": "38ab2b5f-2baa-406b-8d21-5b0014953a6c",
+   "gone": "899411bb-b1ed-44b8-91ed-f439220298f3",
+   "name": "ФРАНК Чaj Jabolko+Cimet",
+   "members": [
+    "d26174cc-4777-43ae-bd26-709b1f219ab6"
+   ]
+  },
+  {
+   "keep": "179ea52d-c221-4536-904f-02e150ad7b4f",
+   "gone": "ccd8bdcf-408e-462a-a8ff-8e2f7d39cc7c",
+   "name": "ФРАНК Јагода Ванила Чај 20/1 55г",
+   "members": [
+    "d355d279-0216-4787-8db4-aca8737fe875"
+   ]
+  },
+  {
+   "keep": "1bc9c286-c29b-44fc-8792-eab442d12283",
+   "gone": "f4b74b9e-428f-4a2c-b5c5-5ef350a12681",
+   "name": "ФРАНК Боровница Чај 20/1 55г",
+   "members": [
+    "15be31d1-f783-48bc-b70f-e251886d6239"
+   ]
+  },
+  {
+   "keep": "1bc9c286-c29b-44fc-8792-eab442d12283",
+   "gone": "1aaf8b49-f137-4b17-a8ae-e3a168e3bb4a",
+   "name": "ФРАНК Чaj Borovinka",
+   "members": [
+    "22692998-903c-48ee-8beb-dd86db18019c"
+   ]
+  },
+  {
+   "keep": "79d9b9ed-bfa0-463f-9f34-25dc3dd7e36f",
+   "gone": "12a8b218-6a08-4351-98c6-20ddf361b6a2",
+   "name": "ФРАНК Чaj Шumsko Ovoшje",
+   "members": [
+    "28f0aab1-cfc9-456a-bf6b-c7218f426428",
+    "1ed3339d-b5ef-420d-ba1a-9ed5b6670ea9"
+   ]
+  },
+  {
+   "keep": "79d9b9ed-bfa0-463f-9f34-25dc3dd7e36f",
+   "gone": "dfc6eac4-a4b6-4f99-9e2b-a58cacf311fc",
+   "name": "ФРАНК Шумско Овошје Чај 20/1 55г",
+   "members": [
+    "54794d60-dbc8-48fb-8e2d-336668d80164"
+   ]
+  },
+  {
+   "keep": "c24ae8a5-1be3-4755-897f-8c55c61f4287",
+   "gone": "042b7163-2c48-4ee9-8bbe-c81726613458",
+   "name": "ФРАНК Камилица Чај 10x4г",
+   "members": [
+    "8982ef85-f31c-4ac1-aa89-486a56d75731"
+   ]
+  },
+  {
+   "keep": "0619194d-5ca8-4d3d-8c9f-c997fe7744ad",
+   "gone": "da6a524c-6718-4439-876e-a92ff1f70f07",
+   "name": "ФРАНК Чај Камилица 20 Филтер Вреќички 20x1г",
+   "members": [
+    "56d6518c-3a24-4583-91ef-88ee12837bfd"
+   ]
+  },
+  {
+   "keep": "bd16ed1a-ef99-486a-9eec-5d04c9f9c420",
+   "gone": "8c5efaf0-1d15-446b-bcdd-6fe04cb26bd4",
+   "name": "ФРАНК Чај Индиски 20 Филтер Вреќички 20x1.5г",
+   "members": [
+    "cdae2dda-4173-4557-9053-ac153c57edb4"
+   ]
+  },
+  {
+   "keep": "bd16ed1a-ef99-486a-9eec-5d04c9f9c420",
+   "gone": "b4aaa63b-923a-473e-8def-697a15d93c86",
+   "name": "ФРАНК Чај Индиски",
+   "members": [
+    "52f44af5-6956-46d9-9856-5ef80889a6bf"
+   ]
+  },
+  {
+   "keep": "2d535ac7-890d-469b-94ee-6da197b785a0",
+   "gone": "008eb409-9138-4e3f-b8b7-af9c3d3f0a4f",
+   "name": "ФРАНК Чај Нане 20x1.5г",
+   "members": [
+    "5c6c639e-c57e-452a-9534-89008b0bee7c"
+   ]
+  },
+  {
+   "keep": "0b54542c-bf84-47c2-90d8-ef8c3964f026",
+   "gone": "6a466f16-25b2-4fd8-8d3f-f406f3773036",
+   "name": "ФРАНК Увин Чај 20х1.5гр",
+   "members": [
+    "6396d9d3-ae36-4077-b48f-a1ceca219b9c"
+   ]
+  },
+  {
+   "keep": "aea19ead-ed66-422a-830f-aa65f17dfed4",
+   "gone": "6f307942-5275-4864-a9b6-4ffccc369dab",
+   "name": "ФРАНК Чај Брусница 55гр",
+   "members": [
+    "1aae42c7-80d0-4513-b6df-b242369eb838"
+   ]
+  }
+ ],
+ "images": []
+}

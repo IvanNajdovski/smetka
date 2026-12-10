@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "c24ef35f-71be-4a00-ab4e-d2e8fd19822f",
+  "canonical_name": "Франк",
+  "canonical_name_en": "Franck",
+  "website_url": "https://www.franck.eu/en/",
+  "logo_url": "https://img.smetka.mk/brands/c24ef35f-71be-4a00-ab4e-d2e8fd19822f-logo-f462aae6ec.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c24ef35f-71be-4a00-ab4e-d2e8fd19822f-image-e50f37f5d3.webp",
+  "logo_source_url": null,
+  "description": "Franck is the Zagreb company's own name on ground and filter coffee, such as the Jubilarna blend, and on fruit and herbal teas like forest fruits and bearberry.",
+  "notes": "REVIEW: English name Frank → Franck (the company's own spelling, franck.eu).",
+  "manufacturer_id": "71f7fba7-3650-4186-99fb-bec91a5473ea"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Франк е името на загрепската компанија на мелено и филтер кафе, како мешавината Јубиларна, и на овошни и билни чаеви како шумско овошје и мечкино грозје."
+  ],
+  [
+   "sq",
+   null,
+   "Franck është emri i vetë kompanisë së Zagrebit mbi kafe të bluar dhe filtër, si përzierja Jubilarna, dhe mbi çajra frutash e bimësh si fruta pylli dhe rrush ariu."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "2f37c9e7-1b90-4643-912e-afe3ddd17999",
+   "url": "https://www.jamyachtsupply.com/images/super/Ice_coffe_1.jpg"
+  },
+  {
+   "gold": "c24ae8a5-1be3-4755-897f-8c55c61f4287",
+   "url": "https://globalimportexp.com/wp-content/uploads/2023/10/Franck-Tea-Kamilica-Chamomile-Maxi-Pack-40g-Global-Imports-Exports-Wholesale-European-Food-Distributors-300x300.webp"
+  },
+  {
+   "gold": "16c18638-03cc-4327-9f8d-c9697536042f",
+   "url": "https://shop.franck.eu/media/uploads/proizvodi/kava/kras_capp_bajadera_kutija_600px_copy.jpg"
+  },
+  {
+   "gold": "4b682f1c-1769-4887-8168-4693800e14ca",
+   "url": "https://balkanshopdh.com/uploads/e72997a472f784b15eb7962404c67f83.jpg"
+  },
+  {
+   "gold": "b66657f3-1fae-486e-bf0a-e27947922599",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/12/instant-kafa-franck-cappuccino-griotte-18g-676b19dfd3a73.jpeg"
+  },
+  {
+   "gold": "ce3b6c2b-deac-4b4c-a05d-3e2fd19e8ae8",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2025/07/franck-cafe-instant-kava-2u1-15g-686cb642138b5.jpeg"
+  },
+  {
+   "gold": "aa024559-84c5-44b6-ab1b-8b7c929dbee4",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/intant-kafa-franck-cappuccino-kokos-bela-cokolada-18-5g-65ef24572a5ae.jpeg"
+  },
+  {
+   "gold": "f68ef147-ba29-46f6-95ce-9980685526eb",
+   "url": "https://www.magazaonline.co.uk/cdn/shop/files/franckcappuccinovanillacream148g_1_7fc43e1d-ca38-48d6-ba31-7241137fca2f_2000x.png?v=1698831452"
+  },
+  {
+   "gold": "3e287c84-25df-440a-8f57-152a352b563b",
+   "url": "https://shop.franck.eu/media/_versions/proizvodi/kava/capp_irish-cream_kutija_h_550.jpg"
+  },
+  {
+   "gold": "4c923ce9-7beb-4794-988d-94c2eb6a6ceb",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/12/instant-kafa-franck-cappuccino-fontana-ledene-kocke-18g-676b1b057ecac.jpeg"
+  },
+  {
+   "gold": "49cce9d8-76ab-416f-b98a-085a6fe364a6",
+   "url": "https://cdn11.bigcommerce.com/s-19zi4c5hyb/images/stencil/1280x1280/products/663/920/577fb40f-378c-4dce-9e59-8003380cc7ca__70103.1686690008.jpg?c=1"
+  }
+ ]
+}
