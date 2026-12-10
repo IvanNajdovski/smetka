@@ -1,0 +1,160 @@
+{
+ "brand": {
+  "id": "efd08b7b-a41e-44a1-8c5c-ee3cbf7a7d08",
+  "canonical_name": "Афродита",
+  "canonical_name_en": "Afrodita",
+  "website_url": "https://webshop.afroditacosmetics.com",
+  "logo_url": "https://img.smetka.mk/brands/efd08b7b-a41e-44a1-8c5c-ee3cbf7a7d08-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/efd08b7b-a41e-44a1-8c5c-ee3cbf7a7d08-image.webp",
+  "logo_source_url": null,
+  "description": "Afrodita is the Slovenian brand of Kozmetika Afrodita: face creams and masks, body lotions, hand creams, sun care and acetone-free nail polish removers.",
+  "notes": "REVIEW: \"NAPITOK ENERGETSKI 250ML. GUARANA AFROD\" is an energy drink, not Afrodita cosmetics; left in place.\nREVIEW: moved Spar \"NAPITOK ENERGETSKI … GUARANA AFROD\" to Гуарана 41893c93-75f5-4fda-a0cf-f6979c4b7fed.",
+  "manufacturer_id": "304b03bc-0303-4a3e-bcd6-d54f0d7f8a35"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Афродита е словенечкиот бренд на Козметика Афродита: креми и маски за лице, лосиони за тело, креми за раце, заштита од сонце и лакочистачи."
+  ],
+  [
+   "sq",
+   null,
+   "Afrodita është marka sllovene e Kozmetika Afrodita: kremra dhe maska fytyre, losione trupi, kremra duarsh, mbrojtje nga dielli dhe heqës llaku."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "02e659ae-15b5-4577-8336-7ee501c39107",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_1200,w_1200/v1747427031/assets/pas/images/5868cbd4-a350-4304-bd0f-a76d7ed9f9b7/afrodita-ceramides-rich-dnevna-krema-za-lice"
+  },
+  {
+   "gold": "068cad77-439e-4f84-9e05-fd7f2f364d48",
+   "url": "https://img.ep-cdn.com/i/500/500/rg/rgaeymxvsuhcibqdtfpz/afrodita-cosmetics-skin-specialist-collagen-lifting-serum-30ml-cene.jpg"
+  },
+  {
+   "gold": "0af16382-e2ec-4581-b4e6-4d1c9b769f5f",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_1200,w_1200/v1747427022/assets/pas/images/8ffffba2-c936-4e5e-9edb-d74785c7188b/afrodita-depilacijska-krema-sensitive"
+  },
+  {
+   "gold": "0cc9abad-3246-41a6-917a-7877d0a0f96a",
+   "url": "https://img.ep-cdn.com/i/500/500/fj/fjthkvodrpexbuazsnyq/afrodita-cosmetics-clean-phase-micellar-solution-micelarna-pena-150ml-cene.jpg"
+  },
+  {
+   "gold": "21647485-d7f3-4a55-903a-a87c4f9619df",
+   "url": "https://webshop.afroditacosmetics.com/int/image/cache/catalog/products_2025/Losion-COLLAGEN-LIFT_250-ml-450x520-450x520.jpg"
+  },
+  {
+   "gold": "32e58293-cfad-4093-8585-bab7098059a7",
+   "url": "https://subra.bg/files/richeditor/46250.jpg"
+  },
+  {
+   "gold": "336d72a7-152b-44aa-b4e0-e1ca99707f3b",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/05/afrodita-clean-phase-di-peptide-emulzija-za-ciscenje-lica-100ml-6822d5cc7e1b6.png"
+  },
+  {
+   "gold": "344d5658-39da-4894-b2b8-f5abee4cc965",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/03/afrodita-young-and-pure-3u1-gel-piling-i-maska-za-lice-150ml-67eaa6ced5642.png"
+  },
+  {
+   "gold": "34f99c94-4323-4ded-b539-ce5efed458de",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_1200,w_1200/v1747427229/assets/pas/images/e80fa281-1ab1-42f0-b8ee-79973544f98b/afrodita-active-c-boost-vitaminska-hranjiva-krema-za-lice"
+  },
+  {
+   "gold": "3a300d12-81ae-42d2-bfa2-793ecb3bde76",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_440,w_500/v1747427387/assets/pas/images/58d75fb6-79c2-469d-bf53-8e25391bd95f/afrodita-vitaminska-vlazilna-krema-active-c-boost"
+  },
+  {
+   "gold": "4273b046-68fe-4a4d-98bf-0b828380ba31",
+   "url": "https://www.hiper.rs/media/amasty/webp/catalog/product/cache/b2fdf2bb992e4c4679ee98d1ade3bed2/a/f/afrodita-tecni-sapun-argan-300ml_jpg.webp"
+  },
+  {
+   "gold": "44c3549e-b93a-4b60-9c82-d91969487898",
+   "url": "https://www.hiper.rs/media/amasty/webp/catalog/product/cache/b2fdf2bb992e4c4679ee98d1ade3bed2/a/f/afrodita-anti-age-vitamin-c-serum-30ml_jpg.webp"
+  },
+  {
+   "gold": "485853bf-39ca-4ee9-be4a-71c8e63f6f89",
+   "url": "https://www.esteto.ro/static/images/produse/3008/cosmetica%20afrodita%20-%20gel%20pentru%20pustule%20young%20&%20pure%20spot%20-%20drying%20gel%2015%20ml.jpg"
+  },
+  {
+   "gold": "4bb83657-2ec7-4332-b734-83294964dcec",
+   "url": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_1200,w_1200/v1760369349/assets/pas/images/8fbd9dab-7997-4f90-987e-c5787301f9af/afrodita-hydra-b5-light-anti-age-krema-za-lice"
+  },
+  {
+   "gold": "5c1451f9-9b5c-42cf-95e5-faba5c481d24",
+   "url": "https://storage.medialib.dev/media/cosmetics/2020/12/01/1606856255-3831070654926-i_1125x1125.jpg?cacheControl=1606856392"
+  },
+  {
+   "gold": "5ffa576f-104e-4a7d-a3d7-dd7153242ab5",
+   "url": "https://img.ep-cdn.com/i/500/500/co/codafrqkzmutnlwgijsb/afrodita-cosmetics-ceramides-losion-za-telo-250ml-cene.jpg"
+  },
+  {
+   "gold": "78b2e18a-c272-413e-a25e-d8147236ee89",
+   "url": "https://www.beauty.store.bg/lrgimg/220615/osvezhavasht-tonik-za-normalna-do-mazna-kozha-afrodita-cosmetics-young-pure.jpg"
+  },
+  {
+   "gold": "83336bf0-e877-435d-8f10-901d1d633e7e",
+   "url": "https://img.ep-cdn.com/i/500/500/xl/xlcpkrmjagoiwfbnsyuh/afrodita-cosmetics-why-maska-niacinamide-2x6ml-cene.jpg"
+  },
+  {
+   "gold": "854e25e0-0d10-42a1-9d39-36dcf6328d11",
+   "url": "https://elakolije.rs/slike_pro/pro_v_1294058.jpg"
+  },
+  {
+   "gold": "972c70a5-48f0-4a26-86af-209bd73fd3d9",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/gel-za-tusiranje-afrodita-red-grapes-250ml-65fcb0c153f3d.png"
+  },
+  {
+   "gold": "9c617693-934c-4919-a5e2-057884cb59f7",
+   "url": "https://www.hiper.rs/media/catalog/product/cache/a6dd2558f2d112dd8250d531cfe009b9/a/f/afrodita-gel-za-ciscenje-lica-150ml.jpg"
+  },
+  {
+   "gold": "a39b714a-1f06-450e-b19f-1ec1f505e1ae",
+   "url": "https://webshop.afroditacosmetics.com/rs/image/cache/cache/1-1000/580/main/dac3-Mleko-za-telo-NATURAL-VANILLA_250-ml-450x520-0-2-450x520.jpg"
+  },
+  {
+   "gold": "af9b22c4-deb5-4255-a649-b635096e6c87",
+   "url": "https://img.ep-cdn.com/i/500/500/nc/ncehtzdwulyrmjsaoibp/afrodita-cosmetics-gel-za-tusiranje-violet-sapphire-250ml-cene.jpg"
+  },
+  {
+   "gold": "b15b786c-c303-4f42-ac75-d9f40b0de9a1",
+   "url": "https://img.ep-cdn.com/i/500/500/ls/lsmujrkxivqpfatbezyw/afrodita-cosmetics-mleko-za-suncanje-u-spreju-sun-care-f30-200ml-cene.jpg"
+  },
+  {
+   "gold": "b3881f39-1583-43e4-93a6-784c3a726624",
+   "url": "https://www.beauty.store.bg/dcrimg/968928141/pochistvashta-piana-za-lice-afrodita-kozmetiks.jpg"
+  },
+  {
+   "gold": "bc85ac3e-85b5-4f65-8629-e56e24e96e25",
+   "url": "https://webshop.afroditacosmetics.com/int/image/cache/catalog/products_2021/CLEAN-PHASE-Enzyme-Solution-tonik_200-ml-450x520-450x520.jpg"
+  },
+  {
+   "gold": "be82cf9e-ba6b-4b3e-a4d1-75c4b48a7eb8",
+   "url": "https://webshop.afroditacosmetics.com/int/image/cache/catalog/products_2022/clean-phase-RE--BALANCE-cistilna_pena-450x520-450x520.jpg"
+  },
+  {
+   "gold": "c867017d-4012-4d6e-97c2-7ffece9e9ed3",
+   "url": "https://www.apotekaflos.rs/image/cache/catalog/proizvodi/afrodita-why-mask-4d-collagen-2x6ml-62aad8091dfc5-640x640.jpg.webp"
+  },
+  {
+   "gold": "e19d0869-4c41-4cb3-a061-eb94e469a24c",
+   "url": "https://img.ep-cdn.com/i/500/500/vq/vqgtiyjhrebanswdlouc/afrodita-cosmetics-gel-za-tusiranje-frozen-dreams-250ml-cene.jpg"
+  },
+  {
+   "gold": "e728176f-1d90-49f9-b851-a210003ab822",
+   "url": "https://cdn.chanhtuoi.com/uploads/23/06/afrodita-ceramides-rich-night-cream_front_photo_original.jpeg"
+  },
+  {
+   "gold": "e95b65f7-3c9b-4a59-bd63-800afdc8b1fb",
+   "url": "https://webshop.afroditacosmetics.com/int/image/cache/cache/1001-2000/1051/main/b49c-Gel-za-prhanje-GOLDEN-BLISS-450x520--0-2-900x900.jpg"
+  },
+  {
+   "gold": "f698cb8d-900c-4635-b637-11088ba05719",
+   "url": "https://cdn.ozone.bg/media/catalog/product/cache/1/image/500x622/9df78eab33525d08d6e5fb8d27136e95/a/f/079bce2c3dab26b699c0bccb0cf8e94f/afrodita-100--spa-cherry-blossom-masazhno-olio--150-ml-30.jpg"
+  }
+ ]
+}

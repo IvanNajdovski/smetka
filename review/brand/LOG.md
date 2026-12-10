@@ -1001,3 +1001,26 @@ Family lavender refill.
 
 Images: 3 of 6 imageless golds at 3+ chains (the others' found packs are
 US or Middle-East editions).
+
+## 040 Afrodita (Kozmetika Afrodita, Slovenia), 12 chains
+
+Page: webshop, logo and text OK.
+
+Products: 319 → 221 (`ops/040_afrodita.json`). Mostly dm's OCR twins
+("59мл"/"159мл" for 50/150, "Т2МЛ" for 12 ml, "2594" for 250 ml, "17" for
+1 l) and Zegin's "AFR.ESSENCE" codes joined to the chains' products.
+Masks: 2x6 ml = 12 ml. Hydra B5: Light = "Лахка/Лесна", Rich = "Хранлива"
+= "Анти-Ејџ Богата" (Montenegro's wording). Night calendula held dm's day
+calendula row (moved), the nourishing grape cream Spar's hydra one
+(moved), the coconut-milk shampoo Ramstore's argan one (moved), the
+raspberry set Zur's Sweet Cherry set (moved). Sets merged only where the
+contents match (Jojoba, Grapes, Love, Flower Bouquet, Wake Up, Men
+Sensitive, Essence, Sweet Cherry, Cherry Chic, Papaya).
+Left: the collagen face creams (chains list two or three per size and the
+lines' names overlap), niacinamide and hyaluron creams (two rows at the
+same chains), the cherry/Sweet Cherries sets at Vero, Young & Pure foam
+vs charcoal foam.
+Names: dm/Spar/Zegin leftovers rewritten.
+
+Images: 32 of 43 imageless non-set golds at 3+ chains (sets skipped;
+skipped hand-held/watermarked shots and the collagen/hyaluron creams).
