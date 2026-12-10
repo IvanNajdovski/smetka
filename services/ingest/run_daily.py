@@ -22,7 +22,10 @@ Zegin, Kipper and dm that way kept the NAS's 4 cores busy for hours on
 
 This is what the scheduler calls (services/api's IngestSchedulerModule,
 11:00 daily), not archiver.py alone:
-    uv run run_daily.py [--all] [--no-silver] [--missing-only]
+    uv run run_daily.py [--all] [--no-silver] [--missing-only] [--except=tinex,...]
+`--except` leaves chains out of the default list: the scheduler runs Tinex
+(~12.5 h of paced pages) as a job of its own, so it never holds up the
+other chains' 11:00 run or the polls queued behind it.
 """
 
 import queue
@@ -108,15 +111,26 @@ def missing_only(chains: list[str], day) -> list[str]:
     return [c for c in chains if c not in have]
 
 
+def pick_chains(argv: list[str]) -> list[str]:
+    """Named chains, or every chain (`--all`), or those poll_daily.py
+    doesn't cover; minus `--except=a,b`."""
+    named = [a for a in argv if not a.startswith("--")]
+    unknown = [c for c in named if c not in archiver.CHAINS]
+    if unknown:
+        raise SystemExit(f"unknown chain(s): {', '.join(unknown)}")
+    chains = named or (list(archiver.CHAINS) if "--all" in argv else [c for c in archiver.CHAINS if c not in freshness.PROBES])
+    excluded = {c for a in argv if a.startswith("--except=") for c in a.split("=", 1)[1].split(",") if c}
+    return [c for c in chains if c not in excluded]
+
+
 if __name__ == "__main__":
     # `run_daily.py tinex zito`: only those chains (the admin's "Ingest now",
     # probed chains included); `--all`: every chain; neither: the chains
     # poll_daily.py doesn't cover
-    named = [a for a in sys.argv[1:] if not a.startswith("--")]
-    unknown = [c for c in named if c not in archiver.CHAINS]
-    if unknown:
-        raise SystemExit(f"unknown chain(s): {', '.join(unknown)}")
-    chains = named or (list(archiver.CHAINS) if "--all" in sys.argv else [c for c in archiver.CHAINS if c not in freshness.PROBES])
+    chains = pick_chains(sys.argv[1:])
+    if not chains:
+        print("no chains left after --except")
+        raise SystemExit(0)
     if "--missing-only" in sys.argv:
         skipped = set(chains)
         chains = missing_only(chains, archiver.TODAY)

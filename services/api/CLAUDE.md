@@ -1033,6 +1033,15 @@ fallback) it refreshes the site's prices once (`chain_stats.py --day
 <today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`). Only
 `gold_runs` with source `scheduler` count as "gold ran tonight". Gold is
 outside the MK queue: it takes hours.
+- **Slow chains** (`SLOW_CHAINS`, Tinex: ~2,000 pages paced 20 s apart,
+  ~12.5 h): the 11:00 run takes `--except=tinex`, and a second 11:00 job,
+  `run_daily_slow` (`run_daily.py --no-silver tinex`, log
+  `run_daily_slow.log`), runs in a queue of its own beside the MK queue, then
+  refreshes prices. Catch-up checks each job on its own. "Ingest now" sends
+  Tinex to that queue too (a run row of its own when the request also names
+  other chains), so it never holds up the other chains or the polls. When
+  Tinex was in the 11:00 run, its one process held the MK queue all day:
+  the next 11:00 run was skipped and the polls waited behind it.
 - **Manual ingest** ("Ingest now" on the admin Chains page):
   `POST /admin/chains/:id/ingest` inserts an `ingest_runs` row with job
   `manual`, status `queued` and `requested_chains` (migration 0083; 409

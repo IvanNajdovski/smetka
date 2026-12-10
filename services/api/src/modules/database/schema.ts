@@ -1694,7 +1694,7 @@ export const ingestRuns = pgTable(
   'ingest_runs',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // poll_daily | run_daily | run_rs_daily | manual
+    // poll_daily | run_daily | run_daily_slow | run_rs_daily | manual
     job: varchar('job', { length: 32 }).notNull(),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
