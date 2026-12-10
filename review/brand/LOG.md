@@ -444,3 +444,10 @@ the 20x1.5 g bags, so it is its own gold (renamed Loose 30g). Forest fruit
 - Left: "30Г" herbal rows without "филтер" (dim, Zurmarket, Montenegro;
   may be loose), Spar's 2x1.5 g camomile rows, Zito's Energy C 20 g,
   Vero's apple 40 g, Zegin's other-brand ("ALEA", sets) rows.
+- `ops/016a_good_nature_mountain.json`: dm/Tinex/Viola plain mountain tea
+  (50225260) merged into 44b70a58 (92 golds).
+
+Images: none added. The 4 imageless golds at 3+ chains (loose mint 30 g,
+rosehip 100 g, green 50 g, Energy+Imuno set) only found photos of the US
+"Good Nature" tea brand or of other sets; goodnature.com.mk is the place to
+look by hand.
