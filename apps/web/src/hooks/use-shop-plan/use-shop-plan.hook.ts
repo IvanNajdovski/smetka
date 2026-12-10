@@ -105,9 +105,13 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         total: trip.total,
         ...(trip.stores.length === 1 ? { storeName: trip.stores[0].chain.name } : {}),
         chains: trip.stores.map((st) => ({
+          storeId: st.storeId,
           name: st.chain.name,
+          storeName: st.name,
           logoUrl: st.chain.logoUrl,
           logoOnDark: st.chain.logoOnDark,
+          productIds: st.items.map((i) => i.goldProductId),
+          subtotal: st.subtotal,
         })),
       }
     : undefined;

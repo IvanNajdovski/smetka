@@ -1058,6 +1058,8 @@
     "unavailableHint": "Asnjë market nuk e ofron këtë produkt sot, ndaj nuk ka çmim dhe mund të mos jetë në dyqane.",
     "missingAt": "Nuk ka në {store}",
     "missingInTrip": "Nuk ka në këto dyqane",
+    "buyAt": "Bli te {store}",
+    "notAtStops": "Nuk gjenden në këto dyqane",
     "groupMissingAt": "{count} nuk ka në {store}",
     "groupMissing": "{count} nuk ka në këto dyqane",
     "loadFailed": "Listat nuk u ngarkuan.",

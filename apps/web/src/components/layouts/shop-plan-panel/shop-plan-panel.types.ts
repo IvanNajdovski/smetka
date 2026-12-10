@@ -15,8 +15,18 @@ export interface IShopTripSummary {
   total: number;
   /** the one stop's chain; absent when the trip has several stops */
   storeName?: string;
-  /** every stop's chain, in trip order (logos on the list's total card) */
-  chains: { name: string; logoUrl?: string; logoOnDark?: boolean }[];
+  /** every stop, in trip order: its chain (logos on the list's card) and
+   *  the products bought there (the list's per-store sections on a split trip) */
+  chains: {
+    storeId: string;
+    name: string;
+    /** the store's own name ("Веро 9"), for the section header */
+    storeName: string;
+    logoUrl?: string;
+    logoOnDark?: boolean;
+    productIds: string[];
+    subtotal: number;
+  }[];
 }
 
 export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];
