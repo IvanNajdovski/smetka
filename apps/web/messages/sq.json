@@ -216,7 +216,13 @@
     "signUp": "Regjistrohu",
     "companies": "Kompanitë",
     "accountMenu": "Llogaria",
-    "accountHint": "Hyni për të mbajtur disa lista blerjesh, për t’i ndarë dhe për të ndjekur produkte."
+    "accountHint": "Hyni për të mbajtur disa lista blerjesh, për t’i ndarë dhe për të ndjekur produkte.",
+    "searchLabel": "Kërko produkte",
+    "searchPlaceholder": "Kërko produkte…",
+    "searchClose": "Mbyll kërkimin",
+    "searchNoMatch": "Asnjë produkt për “{q}”.",
+    "searchFrom": "nga {amount}",
+    "searchAll": "Të gjitha {count, plural, one {# rezultat} other {# rezultatet}} për “{q}”"
   },
   "Highlight": {
     "viewAll": "Shiko të gjitha",

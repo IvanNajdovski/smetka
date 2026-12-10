@@ -216,7 +216,13 @@
     "signUp": "Sign up",
     "companies": "Companies",
     "accountMenu": "Account",
-    "accountHint": "Log in to keep several shopping lists, share them and follow products."
+    "accountHint": "Log in to keep several shopping lists, share them and follow products.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search products…",
+    "searchClose": "Close search",
+    "searchNoMatch": "No products match “{q}”.",
+    "searchFrom": "from {amount}",
+    "searchAll": "All {count, plural, one {# result} other {# results}} for “{q}”"
   },
   "Highlight": {
     "viewAll": "View all",

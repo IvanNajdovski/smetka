@@ -51,6 +51,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `compare-product-list.constants.ts`. A new search box reuses them; never
   query per keystroke. The analytics `search` event fires once per settled
   term, after the debounced query has loaded.
+- **Header search** (`navigation/header-search`): a field from `lg` up (the
+  slogan beside the logo now shows only from `2xl`, to make room), a
+  magnifier below `lg` that opens it in a row under the header. Its
+  dropdown shows the first 6 matches (`HEADER_SEARCH_RESULTS`; same 500 ms /
+  2 letters as every search) and "All N results"; Enter opens
+  `/products?q=…`. The Products page keeps its search in the address: a
+  `?q=` changed from outside (the header, Back) resets the box, the box's
+  own changes only `replaceState` the address. `navigation/url-query-sync`
+  reads `?q=` inside its own `<Suspense>` so the page still renders on the
+  server; never call `useSearchParams` in a page component itself.
 - **Analytics (Umami on the NAS)**: `providers/analytics-script` loads it
   only when `NEXT_PUBLIC_UMAMI_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are
   set (baked in at build; `NEXT_PUBLIC_UMAMI_DOMAINS=smetka.mk` in

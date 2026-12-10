@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -13,6 +15,7 @@ import { AppLogo, Skeleton } from '@smetka/ui';
 import { ChainsMenu } from '@/components/navigation/chains-menu/chains-menu.component';
 import { MobileNav } from '@/components/navigation/mobile-nav/mobile-nav.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
+import { HeaderSearch } from '@/components/navigation/header-search/header-search.component';
 import { GuestMenu } from '@/components/navigation/guest-menu/guest-menu.component';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
 
@@ -27,6 +30,8 @@ export const Header = () => {
   // user yet is still "might be logged in" — render a skeleton for both cases
   // rather than flashing "Log in" before /me resolves
   const isResolvingAuth = !isHydrated || (Boolean(accessToken) && isUserLoading);
+  // below lg the search is an icon that opens a row under the header
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
     <header className="relative flex items-center justify-between gap-4 border-b border-ink-2/10 px-4 py-4 sm:px-10 sm:py-5">
@@ -34,7 +39,7 @@ export const Header = () => {
         <Link href="/" className="flex shrink-0 items-center gap-2 text-ink-2">
           <AppLogo animated className="h-7 w-auto" />
           <span className="font-brand text-xl font-semibold">Сметка</span>
-          <span className="ml-1 hidden border-l border-line pl-3 text-sm text-slate lg:inline">{t('slogan')}</span>
+          <span className="ml-1 hidden border-l border-line pl-3 text-sm text-slate 2xl:inline">{t('slogan')}</span>
         </Link>
         <nav aria-label={t('menu')} className="hidden items-center gap-1 md:flex">
           <ChainsMenu />
@@ -59,6 +64,16 @@ export const Header = () => {
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        <HeaderSearch className="mr-1 hidden w-52 lg:block xl:w-72" />
+        <button
+          type="button"
+          onClick={() => setIsSearchOpen((v) => !v)}
+          aria-expanded={isSearchOpen}
+          aria-label={isSearchOpen ? t('searchClose') : t('searchLabel')}
+          className="flex size-9 items-center justify-center rounded-control text-ink-2 hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal lg:hidden"
+        >
+          {isSearchOpen ? <XMarkIcon aria-hidden className="size-5" /> : <MagnifyingGlassIcon aria-hidden className="size-5" />}
+        </button>
         <LanguageSwitcher />
         <ThemeToggleButton />
         <ListLinkButton />
@@ -74,6 +89,11 @@ export const Header = () => {
         )}
         <MobileNav />
       </div>
+      {isSearchOpen ? (
+        <div className="absolute inset-x-0 top-full z-40 border-b border-line bg-background px-4 py-3 sm:px-10 lg:hidden">
+          <HeaderSearch autoFocus onNavigate={() => setIsSearchOpen(false)} />
+        </div>
+      ) : null}
     </header>
   );
 };
