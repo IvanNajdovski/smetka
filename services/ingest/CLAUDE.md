@@ -120,6 +120,10 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   for that day's new listings (`new_listings.py`), gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
+  `fill-english`, `fix_name_sizes.py --apply` (the stored size appended to
+  gold names that print none, never "1 count" or loose 1 kg; spirits' ages
+  written "N Години" / "N Year Old" on gold and silver; each apply logs a
+  `_revert.json` in `data/logs/`),
   `flag_gold_sizes.py --apply` (gold names that state a different size
   than the size columns -> `gold_size_reviews`, the `/admin/to-review`
   Sizes tab; a reading is `suggested` only when the readings share a unit
@@ -355,6 +359,11 @@ own store pages, `site_store_pins.py`).
   by stores at different addresses goes to review
   (`data/logs/google_store_review_<ts>.tsv`). The key's daily cap is small
   (~100 searches): it stops on a 429 and a rerun continues from the cache.
+  Places picked by hand from that review are written at confidence 0.9
+  (the site treats anything lower as approximate: no map pin, no
+  distance); 4 hand picks that share a pin with a store at another address
+  stay at 0.85 until checked (Ramstore Север, Охрид Експрес, Тетово 3, Spar
+  M.1 Штип).
 - `site_store_pins.py --chain kipper|spar|zegin|zito` (dry run, `--apply`):
   pins and street addresses from a chain's own site, on demand only.
   - Kipper: each kipper.mk store page has Град/Адреса/Општина and a Google
@@ -1148,6 +1157,10 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   images, applied only when accepted.
 - `match_brand_website_images.py` crawls brands' own sites (JSON-LD
   products). It needed per-site work for most brands; search scales better.
+- **Save all research in `data/brand-catalogs/`** (user rule): catalogs
+  (PDF + text), product lists with sizes and URLs, image URLs, cut-out
+  photos and maker evidence, with a section in its README, in the same
+  turn they're found. Check there before researching a brand again.
 
 ## Python gotchas seen here
 

@@ -97,6 +97,15 @@ cd services/ingest && uv sync && uv run pytest -q
   local only; copy `data/db-snapshots/` elsewhere if they must survive the
   machine.
 
+- **Save all research in `data/brand-catalogs/`.** Anything found on
+  the web about brands, makers or products goes there as it's found, with a
+  section in that folder's README, never only in the scratchpad or chat.
+  That covers downloaded catalogs (PDF plus extracted text), product lists
+  with sizes and URLs, image URLs, cut-out photos, and ownership evidence
+  (source URL and quote). Check the folder before researching a brand
+  again. Facts from the descriptions pass also go in
+  `data/logs/descriptions_unconfirmed.md`.
+
 ## Working efficiently (token budget)
 
 - Read the module's own `CLAUDE.md` and the file you're changing; don't

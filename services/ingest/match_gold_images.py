@@ -30,6 +30,9 @@ Run:
     # most widely sold first, matches to a TSV to check by eye, then write them:
     uv run match_gold_images.py --min-chains 6 --limit 50 --review ../../data/logs/images_review.tsv
     uv run match_gold_images.py --apply-review ../../data/logs/images_review.tsv
+    # foreign makers' products, searched by their stored English name (no
+    # translate request; only the verify step uses the model):
+    uv run match_gold_images.py --foreign --english --min-chains 3 --limit 50 --review ../../data/logs/images_review_en.tsv
 """
 
 import argparse
@@ -98,7 +101,7 @@ def _chunks(items: list, n: int):
 
 def target_rows(conn, like: str | None = None, cross_chain_only: bool = True, min_chains: int | None = None,
                 limit: int | None = None, skip: set[str] | None = None,
-                promoted: bool = False) -> list[tuple[str, str, str | None]]:
+                promoted: bool = False, foreign: bool = False) -> list[tuple[str, str, str | None]]:
     """[(id, canonical_name, brand_name_or_None), ...] for every
     gold_products row with no image yet. `cross_chain_only` (default,
     matching how this script is actually meant to be run) restricts to
@@ -106,7 +109,9 @@ def target_rows(conn, like: str | None = None, cross_chain_only: bool = True, mi
     already-verified-real subset, worth imaging before the much larger
     single-chain backlog. `promoted`: only products on promotion at some
     chain on the latest stats day (the home page's deals and compare list
-    show only gold with an image)."""
+    show only gold with an image). `foreign`: only products whose brand's
+    maker is from outside North Macedonia (their English names find the
+    same pack sold abroad)."""
     sql = """
         select gp.id::text, gp.canonical_name, b.canonical_name
         from gold_products gp
@@ -136,6 +141,11 @@ def target_rows(conn, like: str | None = None, cross_chain_only: bool = True, mi
                   and p.is_promo and p.regular_price > p.price
                   and ps.last_seen >= (select max(day) from chain_department_stats)
                   and ps.first_seen <= (select max(day) from chain_department_stats))
+        """
+    if foreign:
+        sql += """
+            and exists (select 1 from manufacturers mf where mf.id = b.manufacturer_id
+                        and mf.country is not null and mf.country <> 'North Macedonia')
         """
     if like:
         sql += " and gp.canonical_name ilike %s"
@@ -224,16 +234,36 @@ def apply_review(path: str, extra: bool = False) -> None:
     print(f"{n}/{len(rows)} image(s) written")
 
 
+def english_queries(conn, ids: list[str]) -> dict[str, str]:
+    """{gold id: search query} from canonical_name_en, the brand put back
+    in its own case ("THOMY Mayonnaise 85g" -> "Thomy Mayonnaise 85g");
+    products without an English name are left out."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """select gp.id::text, gp.canonical_name_en, coalesce(b.canonical_name_en, b.canonical_name)
+               from gold_products gp left join brands b on b.id = gp.brand_id
+               where gp.id::text = any(%s) and gp.canonical_name_en is not null""",
+            (ids,),
+        )
+        out = {}
+        for rid, name_en, brand in cur.fetchall():
+            if brand and name_en.upper().startswith(brand.upper()):
+                name_en = brand + name_en[len(brand):]
+            out[rid] = name_en
+        return out
+
+
 def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool = True,
         min_chains: int | None = None, limit: int | None = None, review: str | None = None,
-        skip: set[str] | None = None, promoted: bool = False, chunk: int | None = None) -> None:
+        skip: set[str] | None = None, promoted: bool = False, chunk: int | None = None,
+        foreign: bool = False, english: bool = False) -> None:
     caller = _PROVIDERS[provider]
     # Groq's 8k-tokens-per-request cap answers 400 to a 100-name prompt
     translate_chunk = chunk or TRANSLATE_CHUNK_SIZE
     verify_chunk = min(chunk or VERIFY_CHUNK_SIZE, VERIFY_CHUNK_SIZE)
     out = open(review, "a") if review else None
     with db.connect() as conn:
-        targets = target_rows(conn, like, cross_chain_only, min_chains, limit, skip, promoted)
+        targets = target_rows(conn, like, cross_chain_only, min_chains, limit, skip, promoted, foreign)
         scope = "cross-chain" if cross_chain_only else "all"
         print(f"{len(targets)} {scope} gold product(s) need an image")
         if not targets:
@@ -242,11 +272,16 @@ def run(provider: str, like: str | None, dry_run: bool, cross_chain_only: bool =
         total_matched = total_targets = 0
         with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}) as client:
             for chunk in _chunks(targets, translate_chunk):
-                try:
-                    queries = parse_translate_response(caller(build_translate_prompt(chunk), _TRANSLATE_SYSTEM_PROMPT))
-                except Exception as e:  # noqa: BLE001
-                    print(f"  translate FAILED for a chunk of {len(chunk)}, skipping it: {e}")
-                    continue
+                if english:
+                    # the stored English name is already a clean search
+                    # query (brand + line + size): no translate request
+                    queries = english_queries(conn, [rid for rid, _, _ in chunk])
+                else:
+                    try:
+                        queries = parse_translate_response(caller(build_translate_prompt(chunk), _TRANSLATE_SYSTEM_PROMPT))
+                    except Exception as e:  # noqa: BLE001
+                        print(f"  translate FAILED for a chunk of {len(chunk)}, skipping it: {e}")
+                        continue
 
                 if dry_run:
                     for rid, name, brand in chunk[:5]:
@@ -319,6 +354,10 @@ if __name__ == "__main__":
     parser.add_argument("--apply-review", metavar="TSV", help="write the matches left in a review TSV")
     parser.add_argument("--extra", action="store_true",
                         help="with --apply-review: add to products that already have images")
+    parser.add_argument("--foreign", action="store_true",
+                        help="only products whose brand's maker is from outside North Macedonia")
+    parser.add_argument("--english", action="store_true",
+                        help="search with the stored English name instead of translating (no translate request)")
     parser.add_argument("--skip", metavar="TSV", action="append", default=[],
                         help="skip the gold products in this TSV (first column), e.g. rejected matches; repeatable")
     args = parser.parse_args()
@@ -327,4 +366,5 @@ if __name__ == "__main__":
     else:
         run(args.provider, args.like, args.dry_run, cross_chain_only=not args.all_chains,
             min_chains=args.min_chains, limit=args.limit, review=args.review, promoted=args.promoted, chunk=args.chunk,
+            foreign=args.foreign, english=args.english,
             skip={l.split("\t", 1)[0] for f in args.skip for l in open(f) if l.strip()})

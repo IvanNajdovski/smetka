@@ -121,6 +121,13 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Tikveš", r"александри|aleksandri", "Aleksandria"),
     ("Gillette", r"венус|venus", "Venus"),
     ("Gillette", r"фјужн|фузион|фусион|fusion", "Fusion"),
+    # Blue and Mach3 razors in every chain's spelling (2026-12-10); "Мах"
+    # alone is Amaro's dessert brand, so only with the 3 (or "M3 ")
+    ("Gillette", r"(?<!\w)(блу|blu|blue)(?!\w)|блу ?[23]|blu ?(ii|[23])|бли 2", "Gillette Blue"),
+    ("Gillette", r"(ма[чхкџ]|макс|меч|mach|match|mah|mak|maч) ?3|(?<!\w)m3 ", "Mach3"),
+    # P&G's Discreet liners, which some chains file as "ОЛВЕЈС ДИСКРЕТ"; the
+    # pack says only Discreet (2026-12-10)
+    ("Always", r"дискр|дисктр|diskr|discr", "Discreet"),
     ("Bioderma", r"фотодерм|photoderm|fotoderm", "Photoderm"),
     ("Violeta", r"дабл ?кер|double ?care|dabl ?ker", "Double Care"),
     ("Aura", r"^(?!.*(пудра|pudra)).*(велвет|velvet)", "Velvet Ton"),
