@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "9949ecef-762b-4b84-bb24-3a779d2ce291",
+  "canonical_name": "Осоговски",
+  "canonical_name_en": "Osogovski",
+  "website_url": "https://jogomerkur.mk/mk/",
+  "logo_url": "https://img.smetka.mk/brands/9949ecef-762b-4b84-bb24-3a779d2ce291-logo-5f3bf1445d.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9949ecef-762b-4b84-bb24-3a779d2ce291-image-8f05d3b4d5.webp",
+  "logo_source_url": null,
+  "description": "Osogovski is Jogo Merkur's dairy brand from its Osogovo dairy near Kočani: white brined cheese, cow, sheep, goat and mixed kashkaval, smoked cheese and kajmak.",
+  "notes": null,
+  "manufacturer_id": "4dc090fe-074b-4538-a96b-9ec8ad794806"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Осоговски е млечниот бренд на Јого Меркур од млекарата Осогово кај Кочани: бело саламурено сирење, кравји, овчи, козји и мешан кашкавал, чадено сирење и кајмак."
+  ],
+  [
+   "sq",
+   null,
+   "Osogovski është marka e bulmetit e Jogo Merkur nga bulmetorja Osogovo pranë Koçanit: djathë i bardhë në shëllirë, kaçkaval lope, dele, dhie dhe i përzier, djathë i tymosur dhe kajmak."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "e3871392-3581-466d-b32b-64dbb18f72dd",
+   "gone": "90d21e25-bc74-4ad8-a7d9-66d6863d44da",
+   "name": "ОСОГОВСКИ Urda Kravja SO Piperki OSOGOV.1/1 Kanta",
+   "members": [
+    "96bfe980-acd0-4505-933d-101f824acb30"
+   ]
+  }
+ ],
+ "images": []
+}

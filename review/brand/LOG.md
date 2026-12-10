@@ -1945,3 +1945,18 @@ Names: all 70 as "ТИКВЕШ <wine> <colour> Вино <size>" / "TIKVEŠ …".
 
 Images: 1 of 3 imageless golds at 3+ chains (Le Coq Rosé and Traminer
 187 ml left: no matching bottle).
+
+## 082 Osogovski, 13 chains
+
+jogomerkur.mk (Jogo Merkur). Products: 67 → 66 (`ops/082_osogovski.json`).
+Already clean: cheeses split by milk, vacuum / loose / tub / wheel / pie /
+triangle, and the chains agree.
+Merged: Spar's "URDA KRAVJA SO PIPERKI 1/1 KANTA" into urda with peppers
+1 kg.
+Left: Vero's two sheep Exclusive 850 g listings ("ЈОГО" and "ОСОГОВСКО",
+`11b12904`, `3e2b2dbc`), Stokomak's "БИЕНО КАНЧЕ 800" and Vero's "КАШКАВАЛ
+ОВЧИ ПИТА" (no brand printed; left where they sit).
+Names: 8 fixed (tub, Exclusive, urda, sour cream, salted butter).
+
+Images: none added; the 2 imageless golds at 3+ chains are counter cheese
+(kashkaval wheel vacuum, mixed kashkaval loose).
