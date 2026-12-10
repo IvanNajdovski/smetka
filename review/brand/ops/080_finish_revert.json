@@ -1,0 +1,210 @@
+{
+ "brand": {
+  "id": "3e7ac9d9-1749-4aa7-91b6-ff197ece84b3",
+  "canonical_name": "Финиш",
+  "canonical_name_en": "Finish",
+  "website_url": "https://www.finishdishwashing.com/products/dishwasher-cleaners/",
+  "logo_url": "https://img.smetka.mk/brands/3e7ac9d9-1749-4aa7-91b6-ff197ece84b3-logo-9d93d7f700.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3e7ac9d9-1749-4aa7-91b6-ff197ece84b3-image-56c9cd9397.webp",
+  "logo_source_url": null,
+  "description": "Finish is Reckitt's dishwasher brand: tablets, gels, rinse aid and machine cleaner.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Финиш е бренд на Рекит за машини за садови: таблети, гелови, средство за плакнење и чистач за машината."
+  ],
+  [
+   "sq",
+   null,
+   "Finish është markë e Reckitt për makinën e enëve: tableta, xhel, shpëlarës dhe pastrues makine."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "642712f5-6943-4c50-a49e-a1684e188198",
+   "from": "6460add7-b3a4-49eb-9044-331b40b9ae61",
+   "to": "12fbfac0-bc9a-4879-bb6b-ce8ec296a715"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "74570705-98d7-4834-98f3-fdfb1e0272eb",
+   "gone": "63d1272b-1ec6-4374-9fb8-d9ceee726c39",
+   "name": "ФИНИШ Квантум Се Во 1 Лимон 120 Таблети",
+   "members": [
+    "fcf34236-4cce-446a-b2c9-9705cd2ddaec"
+   ]
+  },
+  {
+   "keep": "74570705-98d7-4834-98f3-fdfb1e0272eb",
+   "gone": "3a6fedff-cbc8-4a18-b440-e189900737d5",
+   "name": "ФИНИШ Таблети Квантум 120п Лимон",
+   "members": [
+    "a4398109-5b14-4c23-b9ce-2ef5277a06d5"
+   ]
+  },
+  {
+   "keep": "ac1525ec-b2a2-434d-a4bc-912836698e10",
+   "gone": "2e1f0a92-22ed-48dd-ad53-0a3beba0fdcb",
+   "name": "ФИНИШ Таблети Квантум Се Во 1 18парЛИМОН",
+   "members": [
+    "8718dead-bf1f-415c-819b-cd5bafd0cff3"
+   ]
+  },
+  {
+   "keep": "f8011b6d-3d5b-4d8d-b636-2a385e384be3",
+   "gone": "3ce5ac42-e558-4edc-920d-040dbd32c3e5",
+   "name": "ФИНИШ Таблети Квантум Се Во 1 77 Лимон",
+   "members": [
+    "8b53580b-bee7-4390-b6d6-902de46eae95"
+   ]
+  },
+  {
+   "keep": "afb0ca23-83f0-4ed6-a3b6-8bad99574d30",
+   "gone": "b4047235-c1b0-4b6c-941b-5b7ae0bc376e",
+   "name": "ФИНИШ Сѐ Во Еден Квантум Таблети За Садови Лимон",
+   "members": [
+    "8f98538e-bc7c-40d6-9d44-baef0ab6e942"
+   ]
+  },
+  {
+   "keep": "94067f44-277c-4f48-adda-02e237995ad5",
+   "gone": "fb0902d8-21ab-4779-8342-d05cb326de5d",
+   "name": "ФИНИШ Tableti Ultimejt Plus 48 Limon",
+   "members": [
+    "0ad53aec-3e3e-41ed-a0c3-fafd388be434"
+   ]
+  },
+  {
+   "keep": "4d0d0984-1e75-4292-ada9-a1a52925aea0",
+   "gone": "6da34117-71a0-4af5-bd85-10d522e45dba",
+   "name": "ФИНИШ Ultimate Таблети За Машина 100",
+   "members": [
+    "7bebe287-2a60-43ae-b225-458c66913b77"
+   ]
+  },
+  {
+   "keep": "29a18cd2-f164-42b8-9013-fdd2dc568ca5",
+   "gone": "fb471269-4797-4772-8688-0abbf0ee1873",
+   "name": "ФИНИШ Ултимејд Се Во 1 25 Лимон",
+   "members": [
+    "12cb5b66-20d3-4126-82b1-60f4cfbeb60f"
+   ]
+  },
+  {
+   "keep": "185b8f40-71f5-4427-a1ac-814ebf081ce5",
+   "gone": "04dd5021-ff6d-4b21-957c-5f0ea225e334",
+   "name": "ФИНИШ Ултимејт Плус Таблети За Садови Лимон",
+   "members": [
+    "9caf7495-6f22-40cd-ad63-151a1e3ec5ba",
+    "21433807-144a-4fe5-aac3-b5ab7bf164f6"
+   ]
+  },
+  {
+   "keep": "848f6245-c3c6-4a4e-936d-1a70d051d6b4",
+   "gone": "86ae31c1-14b9-431a-93b2-42013c6c4618",
+   "name": "ФИНИШ Таблети За Машина За Садови Павер 40ком",
+   "members": [
+    "2ec3d0fa-a0be-482f-b783-d6fa6bb34d18"
+   ]
+  },
+  {
+   "keep": "ef7c1241-571d-4d7b-a19e-3ccae8da3007",
+   "gone": "726fc90f-e418-410b-81ac-1a44138720b8",
+   "name": "ФИНИШ Таблети Се Во 1 Макс 85",
+   "members": [
+    "5f5f56e3-af07-41ca-9e45-1a34c64a38d9"
+   ]
+  },
+  {
+   "keep": "f37eff52-cc8c-4d96-b49d-10be5548260f",
+   "gone": "b971bb46-387f-43d3-beb6-f66aaae71c06",
+   "name": "ФИНИШ Таблети Се Во 1 Лимон 27",
+   "members": [
+    "f2d2a88a-64aa-411d-abdd-2eec7a41eae7"
+   ]
+  },
+  {
+   "keep": "f37eff52-cc8c-4d96-b49d-10be5548260f",
+   "gone": "a07ef468-237d-40c1-823b-c5a5df8ae0cc",
+   "name": "ФИНИШ Се Во Едно Макс Лимон 27ком",
+   "members": [
+    "f84d06cc-4c5f-43a8-9cba-d0d231c8fb4b"
+   ]
+  },
+  {
+   "keep": "7ecc5c08-26b7-4bdd-8fa4-9cd129166ef9",
+   "gone": "ae72acbb-1ea3-4de8-93c4-133a57260b4f",
+   "name": "ФИНИШ Квантум Таблети 36ком Кеса",
+   "members": [
+    "17748ab1-94a0-446a-8c90-69fd373ccdaa"
+   ]
+  },
+  {
+   "keep": "6460add7-b3a4-49eb-9044-331b40b9ae61",
+   "gone": "fca8088d-22a5-47aa-8942-eebf5dcdb2c3",
+   "name": "ФИНИШ Сјај Плав 400мл",
+   "members": [
+    "bf76b33f-6b39-4fca-ba4f-b481e650e45d"
+   ]
+  },
+  {
+   "keep": "6460add7-b3a4-49eb-9044-331b40b9ae61",
+   "gone": "42489d33-9759-45a4-a4aa-c4b0ba0f6e54",
+   "name": "ФИНИШ Средство За Сјај На Садовите 400мл",
+   "members": [
+    "a9e97088-a7b0-41cd-ba39-2004a50722fa"
+   ]
+  },
+  {
+   "keep": "12fbfac0-bc9a-4879-bb6b-ce8ec296a715",
+   "gone": "a011d91b-4842-443e-b7c6-bb66cc9a1284",
+   "name": "ФИНИШ Сјај За Машина За Садови Лимон",
+   "members": [
+    "8dbdecb6-d87d-45e8-8d01-5fad73ffcf77"
+   ]
+  },
+  {
+   "keep": "68fbd8b6-6482-43e3-a9ab-4115dbf87ca3",
+   "gone": "8578039a-7b2e-44c5-9ba3-7f533ac43d56",
+   "name": "ФИНИШ Течност За Чистење Машини",
+   "members": [
+    "f54df7c9-c9b5-4c01-9244-ead1176108ea",
+    "57b7eb32-ff0c-4b28-94c3-1809ee3a265e",
+    "f58b1d83-28df-4818-b59e-d24caa792827"
+   ]
+  },
+  {
+   "keep": "68fbd8b6-6482-43e3-a9ab-4115dbf87ca3",
+   "gone": "2653afeb-63e8-4861-b688-edd3d0bf1a06",
+   "name": "ФИНИШ Средство За Чистење Машини 250г",
+   "members": [
+    "487ac527-3bc8-4a7f-aec4-10bfe5be19f1"
+   ]
+  },
+  {
+   "keep": "4d23ee09-2b5c-489c-b381-805e44b05b39",
+   "gone": "690fc3f9-672a-40f9-b103-c3c2e4707110",
+   "name": "ФИНИШ Течност За Чистење Машина За Садови Лимон",
+   "members": [
+    "740a1cae-218e-4bbd-a391-b07f7660b505",
+    "3c34150d-04f8-4e29-a028-066e27f4d105"
+   ]
+  },
+  {
+   "keep": "b730c613-2846-4082-a927-888e3d24c31c",
+   "gone": "8b83d56a-156d-4fad-af37-d4ec297cfa9c",
+   "name": "ФИНИШ Освежувач За Машини Цитрофреш 4мл",
+   "members": [
+    "d0cbb1de-dfa2-4a6a-868b-f7335196359d"
+   ]
+  }
+ ],
+ "images": []
+}

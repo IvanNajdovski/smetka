@@ -1,0 +1,68 @@
+{
+ "brand": {
+  "id": "3e7ac9d9-1749-4aa7-91b6-ff197ece84b3",
+  "canonical_name": "Финиш",
+  "canonical_name_en": "Finish",
+  "website_url": "https://www.finishdishwashing.com/products/dishwasher-cleaners/",
+  "logo_url": "https://img.smetka.mk/brands/3e7ac9d9-1749-4aa7-91b6-ff197ece84b3-logo-9d93d7f700.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3e7ac9d9-1749-4aa7-91b6-ff197ece84b3-image-56c9cd9397.webp",
+  "logo_source_url": null,
+  "description": "Finish is Reckitt's dishwasher brand: tablets, gels, rinse aid and machine cleaner.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Финиш е бренд на Рекит за машини за садови: таблети, гелови, средство за плакнење и чистач за машината."
+  ],
+  [
+   "sq",
+   null,
+   "Finish është markë e Reckitt për makinën e enëve: tableta, xhel, shpëlarës dhe pastrues makine."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "329fc9ed-d4c0-4b41-b156-255d7b725d79",
+   "url": "https://m.media-amazon.com/images/I/81Bq32YD7qL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "afb0ca23-83f0-4ed6-a3b6-8bad99574d30",
+   "url": "https://image.ceneostatic.pl/data/products/161071666/i-finish-kapsulki-quantum-all-in-1-90-lemon.jpg"
+  },
+  {
+   "gold": "ef7c1241-571d-4d7b-a19e-3ccae8da3007",
+   "url": "https://media.naheed.pk/catalog/product/cache/2f2d0cb0c5f92580479e8350be94f387/1/2/1203303-1.jpg"
+  },
+  {
+   "gold": "29a18cd2-f164-42b8-9013-fdd2dc568ca5",
+   "url": "https://www.nappylandnsw.com.au/wp-content/uploads/2025/12/IMG_1164.jpeg"
+  },
+  {
+   "gold": "185b8f40-71f5-4427-a1ac-814ebf081ce5",
+   "url": "https://cdn.productimages.coles.com.au/productimages/1/1634173.jpg"
+  },
+  {
+   "gold": "5f35d4c5-16c4-40e2-a47a-c1c7696bb621",
+   "url": "https://britishchemist.co.uk/wp-content/uploads/2024/11/KD16324_9grg-mt.jpg"
+  },
+  {
+   "gold": "4d23ee09-2b5c-489c-b381-805e44b05b39",
+   "url": "https://www.thewarehouse.co.nz/dw/image/v2/BDMG_PRD/on/demandware.static/-/Sites-twl-master-catalog/default/dw5919e237/images/hi-res/13/78/R3067870_30.jpg?sw=765&sh=765"
+  },
+  {
+   "gold": "848f6245-c3c6-4a4e-936d-1a70d051d6b4",
+   "url": "https://eu-images.contentstack.com/v3/assets/bltf66eb2ba30842434/bltcb96724e9e3c7850/67789862ecb93edfbf720b7a/en-AU-4067714_finish_reborn_2.0_3d_packshot_renders_jan_2024_power_lemon_40sfop_w3500xh3500_v2.png"
+  },
+  {
+   "gold": "94067f44-277c-4f48-adda-02e237995ad5",
+   "url": "https://image.ceneostatic.pl/data/products/192642407/i-finish-powerball-ultimate-plus-all-in-1-lemon-kapsulki-do-zmywarki-48szt.jpg"
+  }
+ ]
+}

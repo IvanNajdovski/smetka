@@ -1903,3 +1903,22 @@ Names: all 59 as "ЛИНО <product> <size>" / "LINO …"; "Кашичка" = Pu
 
 Images: 6 of 10 imageless golds at 3+ chains (apple-plum with semolina,
 fruit with whole grains, Crunch 500 g, white pillows 500 g left).
+
+## 080 Finish, 11 chains
+
+finishdishwashing.com (Reckitt). Products: 72 → 51 (`ops/080_finish.json`).
+Moved: Spar's "SJAJ 400ML ЖOLT" (yellow = lemon) from regular rinse aid
+into lemon; Spar's "PLAV" (blue) then merged into regular.
+Merged by line and count, chains not overlapping: Quantum All in 1 lemon
+120/18/77/90, Ultimate lemon 100/25, Ultimate Plus 48/14, Power 40, All in 1
+Max 85 and lemon 27 (Vero, Zito, Zur), Quantum Max 36 (Zito's bag),
+rinse aid regular (Zito) and lemon (Zur), machine cleaner regular (dm, Zur,
+Vero's "РЕГ. 250Г") and lemon (dm, Ramstore), Citro Fresh (Zito).
+Left: Zito's and dm's line-less "ТАБЛЕТИ ЛИМОН 25/70", Ramstore's two
+Ultimate 70 listings (`329fc9ed`, `64ae483f`), Spar's two Ultimate 65,
+Dim's two Ultimate 100, Spar/Zito plain machine cleaner 250 ml, Quantum
+counts sold at one chain (30, 50, 56, 60, 72, 100), All in 1 Max regular 27.
+Names: all 51 as "ФИНИШ <line> Таблети <variant> <N>ком" / "FINISH …".
+
+Images: 9 of 12 imageless golds at 3+ chains (Quantum 77, Max gel regular
+600 ml, All in 1 Max 27 left).
