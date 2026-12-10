@@ -39,6 +39,11 @@ settled.
 - **Président** Zito's two cow cheese 2x300 g sets (`589b0550`,
   `facc35f1`); Tinex's "МЛЕЧЕН НАМАЗ класик" (`2594d33d`) vs original.
 
+- **Maggi** Magic Asia cups 63 g: "чили" (`743d74c0`) vs "чили халапењо"
+  (`121f98c3`), and "пилешко" (`35c46f63`) vs "пилешко црн пипер и чили"
+  (`ca853eb3`): Maggi sells one chili and one chicken cup, so likely two
+  pairs. Alpine soup 46 vs 47 g (`a65f3dcf`, `965fd046`).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
