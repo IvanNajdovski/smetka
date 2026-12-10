@@ -347,3 +347,26 @@ Images (`ops/012b_rexona_images.json`): 8 of 12 imageless golds sold at 3+
 chains (51 → 59). Skipped: Clear Pure (only small old photos), FIFA Ultra
 Fresh (several FIFA designs), men's Fresh Active (Active Protection Fresh
 or Active Fresh?), Advance Invisible B&W (men's or women's unclear).
+
+## 013 Palmolive (Colgate-Palmolive), 18 chains
+
+Page: site, logo, EN/MK/SQ text OK. Alias "AKVARIUM" deleted (Aquarium is
+a liquid-soap scent, and the word brands aquarium accessories).
+
+Products: 202 → 161 golds (154 released, 47 with image). Ops:
+`ops/013_palmolive.json`.
+- Merged dm's OCR twins ("151" = 1+1, "759МЛ" = 750, "31 ПАРЧИЊА" = 3+1),
+  Spar's and Zegin's rows, Tinex's "2Х500" sets with the "500+500" sets,
+  and orchid = black orchid, Naturals coconut = pure coconut, absolute
+  relax = sunset relax at 250 ml (the 500 ml gold already held both).
+- Moved: Tinex's olive milk gel out of Spar's "маслинки", Spar's "SMUT
+  DILAJT MAKADA" into Macadamia, dm/Tinex honey-and-milk 500 ml refill into
+  the Honey & Milk 500 ml gold; the gold they left now holds only Ramstore's
+  Lavender & Bergamot refill and was renamed. KAM's "РЕФИЛ 1" went to the
+  1 l refill.
+- Split: dm's shaving cream Classic 100 ml out of Glycermil hand cream
+  (new 077a3a0b).
+- Left: the 2-in-1 shampoo gold (dm Hydra Balance, Spar peach, Vero/Zito
+  pink in one), Spar's "VELNES BALANS" in Flower Field 250, Montenegro's
+  "300+300" in the 300 ml refill, KAM's "КРЕМ МАК/БАДЕМ 500" in a shaving
+  category, olive oil vs olive milk vs "маслинка" baths, sets.
