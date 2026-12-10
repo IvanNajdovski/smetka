@@ -588,3 +588,45 @@ Images (`ops/021f_garnier_images.json`): 26 of the 38 imageless golds sold
 at 3+ chains. Skipped: no exact shade found (5.52, 4.15 CN, 7.40, 7.3),
 other-market packs only, and products whose chains mix variants (Clinic,
 blue Hydra Bomb, vitamin C SPF50 fluid, the vitamin C set).
+
+## 022-023 Violeta, Double Care, Veš
+
+Page: Violeta site, logo and text OK. Its line brands Дабл Кер / Double Care
+(doublecare.violeta.com) and Веш / Veš (vesh.violeta.com) already existed
+with Violeta as maker.
+
+Brands (`fix/022_violeta_lines.json`, rules in `brand_rules.py`):
+- 89 Violeta rows to Double Care: every diaper and pants row naming Double
+  Care (ДК, DK, DC, "2kaDK", Дабал Кер), Air Dry (Ер Драј, Ердрај, AYR
+  DRY, DL AIR), or only a diaper size and count (Viola's "peleni br.3
+  x66", Tinex's "ПЕЛЕНИ 4 7-18КГ 60/1"), plus Zegin's DK detergent and
+  softener. Names re-prefixed by SQL (the rebuild dropped the weight class).
+  Left with Violeta: Premium Cotton and Medium diapers (unclear line).
+- 4 Tinex laundry-capsule rows to Veš (they sat in Veš golds).
+- Viola's Watercare wipes back from Double Care to Violeta
+  (`fix/022b_watercare_back.json`).
+
+Products: Violeta 334 → 207, Double Care 71 → 34. Ops `ops/022*`, `023*`:
+- Diapers merged by size, weight class and count (Air Dry, Maxi, Premium
+  Air Dry, pants), uniform names "ДАБЛ КЕР Ер Драј Пелени 4 7-18кг 60ком".
+  Eurofarm's 3-6/76 and 9-20/56 rows moved out of Premium Air Dry 3 / 5;
+  Spar's pants 6 out of Premium Cotton 6.
+- Wipes by line, count and pack (single, duo, trio, 2+1), napkins by colour,
+  tissues by scent, toilet paper, kitchen towels, pads (Air Fit and Cotton
+  by type and count; Spar's "SENZITIV ... KOTON" pads filed as liners
+  merged into Cotton), softeners (1.7 = 1.71 l, 1.6 = 1.61 l, Рај =
+  Парадајс), detergents, floor cleaners.
+- Montenegro's "2ВО1 РЕПАИР 2.7Л" split off Blushing Bloom 2.7 l.
+
+Left alone: Zegin's unsized diaper rows (4 Giant Pack, Junior 16+,
+Premium 1 Newborn), "Лагун" vs "Плав" softeners, Ocean Spa vs blue floor
+cleaner, the glass wiper gold (holds other brands' wipers), Vero's
+"ЕР ФИТ НОРМАЛ 21".
+
+Open question for the owner: Violeta's baby wipes (Watercare, chamomile,
+almond) and wet toilet paper now come in Double Care packs, but chains name
+them Violeta, so they stay under Violeta for now. "Тета Виолета" (home care)
+and "Вио" (dishwashing) aren't brands yet.
+
+Images (`ops/023c_violeta_images.json`): 18 of the 32 imageless golds sold
+at 3+ chains.
