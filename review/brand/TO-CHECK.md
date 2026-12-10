@@ -76,6 +76,12 @@ settled.
   Night Large 8: `e56c99b1` vs `912f35c6`/`b199b0d5` (dm and Viola list
   two each). Ramstore's "НОЌНИ УЛТРА ЛАЈТ 16" was read as Ultra Large 16.
 
+- **Vegeta**: Ramstore's four "ВЕГЕТ'С ЧИПС" (chickpea/lentil chips,
+  `cd3bae54`, `4b5e468b`, `fc552db0`, `06ca00d8`) are another brand
+  (Veget's); create it and move them? The "ВЕГЕТ'С" text must not alias to
+  Vegeta (brand rule). Tinex's "ЦРН БИБЕР СО МЕЛНИЦА 45 ГР" (`e9f6397a`):
+  grinder 42 g or ground 45 g?
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
