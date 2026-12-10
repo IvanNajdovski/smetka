@@ -577,6 +577,16 @@ export const useImageSuggestionsQuery = (page: number, pageSize: number) =>
     refetchOnWindowFocus: false,
   });
 
+export const useBrokenImagesQuery = (page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'brokenImages', page],
+    queryFn: () => adminService.listBrokenImages(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
 export const useMissingImagesQuery = (
   page: number,
   pageSize: number,

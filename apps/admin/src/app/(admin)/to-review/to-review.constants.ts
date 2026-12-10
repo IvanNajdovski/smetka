@@ -1,7 +1,7 @@
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { AUDIT_KIND_LABELS } from '@/components/cards/audit-finding-card/audit-finding-card.constants';
 
-export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
+export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -28,7 +28,7 @@ export const NEW_TABS: { tab: TNewTab; label: string; hint: string }[] = [
 
 /** the page's tabs, grouped by what they review */
 export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
-  { label: 'Gold', tabs: ['duplicates', 'audit', 'heldGold', 'images', 'missingImages', 'copyrightImages', 'categories', 'sizes'] },
+  { label: 'Gold', tabs: ['duplicates', 'audit', 'heldGold', 'images', 'missingImages', 'brokenImages', 'copyrightImages', 'categories', 'sizes'] },
   { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
   { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
@@ -65,6 +65,11 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     tab: 'missingImages',
     label: 'No photo',
     hint: 'Meat, fruit & vegetables and fish with no image yet, most widely sold first. "Loose only" keeps the unbranded ones (counter meat, produce, fresh fish); turn it off to see packaged products too. Upload one or more photos per product; a card stays until you refresh, so you can add several.',
+  },
+  {
+    tab: 'brokenImages',
+    label: 'Broken photo',
+    hint: 'Products with a photo the site can’t show: its file stayed on the computer that uploaded it and never reached R2 (an upload through an admin whose API had no R2 settings). The broken image shows as empty. Upload a new photo, then Remove the broken one; a card stays until you refresh.',
   },
   {
     tab: 'copyrightImages',

@@ -726,6 +726,12 @@ Queues of decisions `services/ingest` left for a person, each with a count
   English names), most chains first, in the Images group shape with no
   suggestions, so the same card uploads and removes. `looseOnly` (default
   true) keeps unbranded ones; `counts.missingImages` counts those.
+- `GET /admin/catalog/image-suggestions/broken?limit=&offset=` (the Broken
+  photo tab): gold products with an image on a local `/uploads/...` path
+  (`BROKEN_IMAGE_URL`), which the public site can't show: an upload through
+  an API without the `CLOUDFLARE_R2_*` settings keeps the file on that
+  machine only. Same group shape and card as No photo (upload a new one,
+  Remove the broken one); `counts.brokenImages` counts products.
 - `GET listings` / `POST listings/:silverProductId {action: approve|split}`:
   gold products with listings `release_gold.py` flagged or hasn't checked,
   **one item per gold product** (`IListingCheckGroup`: `open` listings,

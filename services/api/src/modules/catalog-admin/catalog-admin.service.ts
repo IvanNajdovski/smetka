@@ -23,6 +23,7 @@ import {
   BRAND_FILTER_SQL,
   MANUFACTURER_FILTER_SQL,
   MISSING_IMAGE_DEPARTMENTS,
+  BROKEN_IMAGE_URL,
   brandSearch,
   manufacturerSearch,
   type TMissingImageDepartment,
@@ -553,6 +554,47 @@ export class CatalogAdminService {
       })),
     }));
     return { items, total: await pageTotal(rows, offset, () => this.listImageSuggestions(1, 0)) };
+  }
+
+  /** To review > Broken photo: gold products with an image the public site
+   *  can't show, a local `/uploads/...` path that never reached R2 (an
+   *  upload through an API without the CLOUDFLARE_R2_* settings), most
+   *  chains first, in the Images tab's group shape: every current image
+   *  with its Remove button, and the card's upload to replace it. */
+  async listBrokenImages(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
+    const rows = await this.db.execute<{
+      gold_product_id: string;
+      gold_name: string;
+      gold_name_en: string | null;
+      chain_count: number;
+      listings: string[];
+      current_images: IGoldProductImage[];
+      total_count: number;
+    }>(sql`
+      select count(*) over ()::int as total_count, g.id gold_product_id, g.canonical_name gold_name, g.canonical_name_en gold_name_en,
+             (select count(distinct s.chain_id)::int from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id) chain_count,
+             coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
+                join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
+             coalesce((select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position,
+                                                         'source', i.source, 'sourceUrl', i.source_url,
+                                                         'replaceReason', i.replace_reason)
+                                       order by i.position, i.created_at)
+                       from gold_product_images i where i.gold_product_id = g.id), '[]') current_images
+      from gold_products g
+      where exists (select 1 from gold_product_images i where i.gold_product_id = g.id and ${BROKEN_IMAGE_URL})
+      order by chain_count desc, g.canonical_name
+      limit ${limit} offset ${offset}`);
+    const items = rows.map((r) => ({
+      goldProductId: r.gold_product_id,
+      goldName: r.gold_name,
+      goldNameEn: r.gold_name_en,
+      chainCount: r.chain_count,
+      listings: r.listings,
+      currentImages: r.current_images.map(toImage),
+      suggestions: [],
+    }));
+    return { items, total: await pageTotal(rows, offset, () => this.listBrokenImages(1, 0)) };
   }
 
   /** To review > No photo: gold products with no image in the loose-goods

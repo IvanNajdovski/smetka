@@ -1005,6 +1005,11 @@ export class ApiClient {
     return this.get(`/admin/catalog/image-suggestions?${this.page(limit, offset)}`);
   }
 
+  /** To review > Broken photo: gold images on a local path the site can't show */
+  listBrokenImages(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
+    return this.get(`/admin/catalog/image-suggestions/broken?limit=${limit}&offset=${offset}`);
+  }
+
   listMissingImages(query: TMissingImagesQueryInput = {}): Promise<IPage<IGoldImageSuggestionGroup>> {
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(query)) if (v !== undefined) params.set(k, String(v));

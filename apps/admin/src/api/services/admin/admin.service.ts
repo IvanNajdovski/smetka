@@ -201,6 +201,7 @@ export const replaceGoldImage = (productId: string, imageId: string, file: File,
 export const flagGoldImage = (productId: string, imageId: string, body: TFlagGoldImageInput) =>
   apiClient.flagGoldImage(productId, imageId, body);
 export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.listMissingImages(query);
+export const listBrokenImages = (limit: number, offset: number) => apiClient.listBrokenImages(limit, offset);
 
 export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
   apiClient.decideImageSuggestion(id, body);
