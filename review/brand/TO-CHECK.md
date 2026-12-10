@@ -122,6 +122,13 @@ settled.
   ЈОГО ОВЧО ЕКСКЛУЗИВ" `11b12904` with Spar, "СИРЕЊЕ ОСОГОВСКО ОВЧО
   ЕКСКЛУЗИВ" `3e2b2dbc`): a renamed listing? Merge if so.
 
+- **Fructis**: merged dm/Viola "SOS крем 400" into the SOS leave-in milk,
+  dm's "КРЕМ ГРОУ 400" into Grow Strong leave-in and dm's Aloe Hydra Bomb
+  cream into the Aloe leave-in (Fructis' leave-ins are sold as cream or
+  milk): check prices. Spar's plain mask 320 ml (`54f9b052`) is Grow Strong
+  or SOS Bomb? Spar's "ZA OBOENA KOSA 400" (`9fafd950`) is likely SOS
+  Repair (`dade5a3d`, where Spar's "NOV" listing sits).
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
