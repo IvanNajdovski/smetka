@@ -1,0 +1,307 @@
+{
+ "brand": {
+  "id": "9c24b012-4c24-4629-bc9f-c38ee7e11073",
+  "canonical_name": "Елмекс",
+  "canonical_name_en": "Elmex",
+  "website_url": "https://www.elmex.com/",
+  "logo_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-logo-5c7291bd42.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-image-6b6afd37a9.webp",
+  "logo_source_url": null,
+  "description": "Elmex is a Swiss oral care brand from Colgate-Palmolive, recommended by dentists for caries protection. It makes toothpastes, mouthwashes, floss and children's toothbrushes.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Elmex është një markë zvicerane e Colgate-Palmolive për kujdesin oral, e rekomanduar nga dentistët për mbrojtje nga kariesi. Prodhon pasta, ujë goje, fill dentar dhe furça për fëmijë."
+  ],
+  [
+   "mk",
+   null,
+   "Елмекс е швајцарски бренд за орална нега на Colgate-Palmolive, препорачуван од стоматолози за заштита од кариес. Произведува пасти, води за уста, конец и детски четки."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "30351316-7691-415d-905e-018832e04d0c",
+   "from": "efe1f5d2-96b6-4260-b7f0-5194c129d6e7",
+   "to": "b87c9024-d81b-4c39-a0dd-942c28ba3aaf"
+  },
+  {
+   "silver": "d0546341-8230-47a5-a235-e46d1f376546",
+   "from": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "to": "83da550a-5062-41fa-8c08-1b0c752abee0"
+  },
+  {
+   "silver": "62e54736-8b92-4238-94f5-cd734628e335",
+   "from": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "to": "48a1f590-811d-4dc4-9cf2-008a05c6cf52"
+  },
+  {
+   "silver": "264232bf-3ea2-4b66-993b-d7312b8d9127",
+   "from": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "to": "48a1f590-811d-4dc4-9cf2-008a05c6cf52"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "f258ba2d-ff9b-4c4f-b0ad-5d0f41edefaa",
+   "gone": "6741b897-500c-412f-b1ef-932d6924a813",
+   "name": "ЕЛМЕКС Конец За Заби",
+   "members": [
+    "20b9033f-36d6-443c-ac97-facf8555438e",
+    "529d6147-de00-491a-a4a2-c7220f17af18"
+   ]
+  },
+  {
+   "keep": "7f71f449-9671-46ac-b7db-c95376142d11",
+   "gone": "16ab8019-d971-4861-92ea-371a0c9b9757",
+   "name": "ЕЛМЕКС Паста За Заби Кидс 0-6 Години 50мл",
+   "members": [
+    "9fa82725-ea11-4a5e-822f-2a2bde345f76"
+   ]
+  },
+  {
+   "keep": "23da47d1-88de-4bd6-aacc-7bef0460372c",
+   "gone": "235bd74d-de37-4ba2-bb2d-d36dd08311eb",
+   "name": "ЕЛМЕКС Caries Protection Junior 6",
+   "members": [
+    "69d64283-1974-4e6c-86b2-878b6ab5f7b8"
+   ]
+  },
+  {
+   "keep": "38601f13-0328-4e7b-8f4f-c33f7b2564fd",
+   "gone": "2d2475dd-6855-49a4-923b-f84213d4f7eb",
+   "name": "ЕЛМЕКС Паста За Заби Кариес Протекшн Фреш 75мл",
+   "members": [
+    "972baea9-25cb-41c7-8969-ecc19cbde8d1"
+   ]
+  },
+  {
+   "keep": "31e3e19c-3344-46fe-88a2-da8775669288",
+   "gone": "191c7e74-aef0-43ae-9d06-ae33f2f47719",
+   "name": "ЕЛМЕКС Паста Karies Protection Whitening 75мл",
+   "members": [
+    "cd60506e-0b3a-4870-a05a-20b6663ee9cd"
+   ]
+  },
+  {
+   "keep": "31e3e19c-3344-46fe-88a2-da8775669288",
+   "gone": "ee810ea7-62ae-4833-b322-961c4681a811",
+   "name": "ЕЛМЕКС Паста За Заби Кариес Заштита И Белење 75мл",
+   "members": [
+    "dc411220-4a5e-460c-a5c9-2aebaf078026"
+   ]
+  },
+  {
+   "keep": "b87c9024-d81b-4c39-a0dd-942c28ba3aaf",
+   "gone": "1485dae7-5f4c-4924-a74c-c9be45e40f76",
+   "name": "ЕЛМЕКС Паста За Заби Против Кариес Професионал 75мл",
+   "members": [
+    "123f7252-427c-4218-8412-4c3a113cc05f"
+   ]
+  },
+  {
+   "keep": "efe1f5d2-96b6-4260-b7f0-5194c129d6e7",
+   "gone": "3e694bb8-5c78-4be0-9d52-8468dddfbb33",
+   "name": "ЕЛМЕКС Паста Opti-Namel 75мл",
+   "members": [
+    "f7360a1c-3774-474e-8024-2ab99b090c89"
+   ]
+  },
+  {
+   "keep": "d15a4755-1060-49d4-b23a-d618b61e0889",
+   "gone": "a616c5bb-e95c-4e4d-a328-951b1bafe12b",
+   "name": "ЕЛМЕКС Паста За Заби Комплит Кер 75мл",
+   "members": [
+    "ff724783-b786-48ff-ae61-2fd60b493595"
+   ]
+  },
+  {
+   "keep": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "gone": "4e7f6fc3-9010-439d-9646-80863e2e6232",
+   "name": "ЕЛМЕКС Паста За Заби Сензитив Профешнал 75мл",
+   "members": [
+    "8315d437-b23e-423b-9076-3d73b9f6ba30",
+    "ab76d39e-8cf1-4e6b-a4b1-219554fb79e6"
+   ]
+  },
+  {
+   "keep": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "gone": "a87b54c9-e415-4800-8555-f688f0f119ae",
+   "name": "ЕЛМЕКС Паста Sensitive Professional 75мл",
+   "members": [
+    "a4df14a4-f538-4888-ba57-6b718b1b44ca"
+   ]
+  },
+  {
+   "keep": "83da550a-5062-41fa-8c08-1b0c752abee0",
+   "gone": "0ccfd1ba-c141-4a44-9b55-a76239764c37",
+   "name": "ЕЛМЕКС Паста Sensitive Complete Protect 75мл",
+   "members": [
+    "85b5879d-4ce1-4b63-aaea-64e2b9396b45"
+   ]
+  },
+  {
+   "keep": "fccc5167-0085-4181-8850-b9764d228131",
+   "gone": "7caf5fc8-942c-4a5a-89fa-6496f05a7167",
+   "name": "ЕЛМЕКС Паста Sensitive + Gum 75мл",
+   "members": [
+    "82272030-4184-4518-a630-efec3173c7a9"
+   ]
+  },
+  {
+   "keep": "fccc5167-0085-4181-8850-b9764d228131",
+   "gone": "42e8ee2d-3768-4122-b0e6-19aba1aaf58b",
+   "name": "ЕЛМЕКС Паста За Заби Осетливи Непца 75мл",
+   "members": [
+    "8693c2cc-adee-4277-a1f9-a67cc483c247"
+   ]
+  },
+  {
+   "keep": "73b142b9-5947-46e7-aaa9-23da0e7351f3",
+   "gone": "08e42873-a0ac-448a-9b81-59a79d147dba",
+   "name": "ЕЛМЕКС Паста Сензитив Вајтенинг 75мл",
+   "members": [
+    "0e04d5d1-7ee0-4ffb-b3bf-baa9de99313b",
+    "7fd5e0e4-da72-49af-9c47-1f7ff20bfe25"
+   ]
+  },
+  {
+   "keep": "c73b69c9-c316-47e6-a22c-6b53a5b86b04",
+   "gone": "81d83842-8feb-4d88-b79f-8b5b3c975950",
+   "name": "ЕЛМЕКС Паста Sensitive + Gum + Whitening 75мл",
+   "members": [
+    "0a85b99a-6a0c-4a43-8b4a-d74a6705ca05"
+   ]
+  },
+  {
+   "keep": "26f2a9a6-322a-4639-9f76-a936074b6cfd",
+   "gone": "5ef74a4a-1250-4f6c-9e2c-2484e658847e",
+   "name": "ЕЛМЕКС Паста За Заби Сензитив 75мл Дуопак",
+   "members": [
+    "1b66ca46-6705-4473-a26d-d835f41d0d1d"
+   ]
+  },
+  {
+   "keep": "5eb4e320-dd4e-47a3-bd10-acf6dc301c34",
+   "gone": "7e50f1fd-47a8-43b4-b9d8-fd0c0ba7547d",
+   "name": "ЕЛМЕКС Detska Cetka 0-3 + Pasta",
+   "members": [
+    "e6eb98d4-9b0a-486f-b9c3-2951463bd96b"
+   ]
+  },
+  {
+   "keep": "b3cb7fb6-46dc-4c16-abfd-47310f564f53",
+   "gone": "ee67b4c1-b9c3-4e5b-bb85-dd2f483aee89",
+   "name": "ЕЛМЕКС Четка За Заби Ultra Soft",
+   "members": [
+    "35b26e9f-5ff3-4477-97a2-cf9d650cd494"
+   ]
+  },
+  {
+   "keep": "b3cb7fb6-46dc-4c16-abfd-47310f564f53",
+   "gone": "012d2b5f-6b99-48bf-a3e0-c506dd7853e7",
+   "name": "ЕЛМЕКС Ultra Soft Edinecna ~Etka",
+   "members": [
+    "282c1bdc-2768-4f1c-86ac-460828180f59"
+   ]
+  },
+  {
+   "keep": "78d6e320-ca37-4323-a7f2-12f626a8d34e",
+   "gone": "22c3c777-52b9-4d9b-bbcc-813a12ef4df5",
+   "name": "ЕЛМЕКС Четка Ultra Soft Дуо",
+   "members": [
+    "707603f2-8f02-40f8-8f26-2202016939f7"
+   ]
+  },
+  {
+   "keep": "78d6e320-ca37-4323-a7f2-12f626a8d34e",
+   "gone": "d3e93452-1b5d-46e6-8d9f-47a55a6ee80d",
+   "name": "ЕЛМЕКС Ultra Soft DUO ~Etka Za Zabi",
+   "members": [
+    "59ee4b90-da78-44c0-ba80-8f6b21630547",
+    "583e9a51-1bc0-410e-b36d-26a8a9be9d83"
+   ]
+  },
+  {
+   "keep": "207d6fb5-4613-4c2a-b500-dc153d38be22",
+   "gone": "596b7cc2-5e93-4f56-99d1-ac00af2ed25c",
+   "name": "ЕЛМЕКС Четка За Заби Ultra Soft Тројно",
+   "members": [
+    "1ee02605-f6de-4766-b879-c75fde8639e2"
+   ]
+  },
+  {
+   "keep": "207d6fb5-4613-4c2a-b500-dc153d38be22",
+   "gone": "cd710f92-29b3-461a-8a6c-9b2d666d65b7",
+   "name": "ЕЛМЕКС Четка За Заби Ултра Софт Тројно Пакување",
+   "members": [
+    "617e1fe7-e3f9-4019-9909-1064d83bf344"
+   ]
+  },
+  {
+   "keep": "107d257a-8418-4b44-8d29-14cc5bae5ec4",
+   "gone": "6dbaa92a-2e64-4567-b536-a76d8d677249",
+   "name": "ЕЛМЕКС Супер Софт Четка За Заби",
+   "members": [
+    "15f085db-009c-4ee1-ad33-c2a1783a7ebc"
+   ]
+  },
+  {
+   "keep": "107d257a-8418-4b44-8d29-14cc5bae5ec4",
+   "gone": "4485d826-a735-416c-bfe3-2a09193dc406",
+   "name": "ЕЛМЕКС Super Soft 4360 Cetka Za Zabi",
+   "members": [
+    "323f9ad6-32ca-4478-8bf1-7fec2359182f"
+   ]
+  },
+  {
+   "keep": "75fea4a5-c739-41d7-9fdf-64185e048575",
+   "gone": "ecb1223c-7f5f-4af0-b4db-54bbf912ae24",
+   "name": "ЕЛМЕКС Четка За Заби Јуниор",
+   "members": [
+    "384e6f0b-26a8-47d3-b86a-5d2b2d5c6c18",
+    "e97ec809-4b6b-4c31-800b-8d9c6068d1e1"
+   ]
+  },
+  {
+   "keep": "8d2a8148-01b2-4cca-935d-607aba2aad9e",
+   "gone": "5d33eccd-bcfa-4301-a49e-2ba8443c73de",
+   "name": "ЕЛМЕКС Четка За Заби Експертска Прецизност Кариес",
+   "members": [
+    "796b14ac-515c-4bfd-8628-5de55c4cf09c"
+   ]
+  },
+  {
+   "keep": "7f58d95c-0f46-4bc9-a6bf-9b2517b2194e",
+   "gone": "3c0e03e7-f413-465d-9e3b-bdc0b75f9e65",
+   "name": "ЕЛМЕКС Четка За Заби Експерт Пресижн Сензитив",
+   "members": [
+    "355e867b-9587-4304-aa60-2331ce293764",
+    "83e56488-1fcf-40c8-9288-55eea8a74a26"
+   ]
+  },
+  {
+   "keep": "a69fdad6-f79e-4da0-9a56-bd429dbacea0",
+   "gone": "58c1e3e6-6499-4f7d-9c39-42347b56e415",
+   "name": "ЕЛМЕКС Четка За Заби Precise Sensitive Дуопак",
+   "members": [
+    "56e5b5fb-cfb1-453c-84da-f592ad294a01"
+   ]
+  },
+  {
+   "keep": "4b401298-1f0e-4847-b12a-51f17eb304cd",
+   "gone": "10749584-01f6-4241-bd87-9ec10a651204",
+   "name": "ЕЛМЕКС Четка За Заби За Деца 2-6 Години",
+   "members": [
+    "670faf8f-6369-4154-b488-29600cf6a04c"
+   ]
+  }
+ ],
+ "images": []
+}

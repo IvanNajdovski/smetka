@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "9c24b012-4c24-4629-bc9f-c38ee7e11073",
+  "canonical_name": "Елмекс",
+  "canonical_name_en": "Elmex",
+  "website_url": "https://www.elmex.com/",
+  "logo_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-logo-5c7291bd42.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-image-6b6afd37a9.webp",
+  "logo_source_url": null,
+  "description": "Elmex is a Swiss oral care brand from Colgate-Palmolive, recommended by dentists for caries protection. It makes toothpastes, mouthwashes, floss and children's toothbrushes.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Elmex është një markë zvicerane e Colgate-Palmolive për kujdesin oral, e rekomanduar nga dentistët për mbrojtje nga kariesi. Prodhon pasta, ujë goje, fill dentar dhe furça për fëmijë."
+  ],
+  [
+   "mk",
+   null,
+   "Елмекс е швајцарски бренд за орална нега на Colgate-Palmolive, препорачуван од стоматолози за заштита од кариес. Произведува пасти, води за уста, конец и детски четки."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "b047f48a-299d-488b-89da-d3c5243def49",
+   "gone": "ec77d489-9b6d-4b15-9bbe-b0420b450370",
+   "name": "ЕЛМЕКС Caries Protection Duopak",
+   "members": [
+    "52f37294-94e4-4ced-b45b-e2c759877e0d"
+   ]
+  }
+ ],
+ "images": []
+}

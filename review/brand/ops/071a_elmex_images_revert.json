@@ -1,0 +1,88 @@
+{
+ "brand": {
+  "id": "9c24b012-4c24-4629-bc9f-c38ee7e11073",
+  "canonical_name": "Елмекс",
+  "canonical_name_en": "Elmex",
+  "website_url": "https://www.elmex.com/",
+  "logo_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-logo-5c7291bd42.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-image-6b6afd37a9.webp",
+  "logo_source_url": null,
+  "description": "Elmex is a Swiss oral care brand from Colgate-Palmolive, recommended by dentists for caries protection. It makes toothpastes, mouthwashes, floss and children's toothbrushes.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Elmex është një markë zvicerane e Colgate-Palmolive për kujdesin oral, e rekomanduar nga dentistët për mbrojtje nga kariesi. Prodhon pasta, ujë goje, fill dentar dhe furça për fëmijë."
+  ],
+  [
+   "mk",
+   null,
+   "Елмекс е швајцарски бренд за орална нега на Colgate-Palmolive, препорачуван од стоматолози за заштита од кариес. Произведува пасти, води за уста, конец и детски четки."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "f258ba2d-ff9b-4c4f-b0ad-5d0f41edefaa",
+   "url": "https://www.gosupps.com/media/catalog/product/cache/25/image/1500x/040ec09b1e35df139433887a97daa66f/6/1/61gKA3VPywL._SL1500_.jpg"
+  },
+  {
+   "gold": "a69fdad6-f79e-4da0-9a56-bd429dbacea0",
+   "url": "https://media.superpharm.eu/media/catalog/product/8/7/8718951760790-Elmex-Szczoteczka-do-z_b_w-Expert-Precision-Sensitive_-2-pack.jpg"
+  },
+  {
+   "gold": "26f2a9a6-322a-4639-9f76-a936074b6cfd",
+   "url": "https://pharmacie-citypharma.fr/246004-large_default/elmex-sensitive-dentifrice-set-of-2x75ml.jpg"
+  },
+  {
+   "gold": "fccc5167-0085-4181-8850-b9764d228131",
+   "url": "https://rimibaltic-res.cloudinary.com/image/upload/b_white,c_limit,dpr_auto,f_auto,h_480,q_1,w_480/d_ecommerce:backend-fallback.png/MAT_7310494_PCE_LV"
+  },
+  {
+   "gold": "78d6e320-ca37-4323-a7f2-12f626a8d34e",
+   "url": "https://pharmacie-citypharma.fr/192316-medium_default/elmex-ultra-soft-toothbrush-set-of-2.jpg"
+  },
+  {
+   "gold": "7f58d95c-0f46-4bc9-a6bf-9b2517b2194e",
+   "url": "https://assets.vita4you.gr/pub/media/catalog/product/E/L/ELM8875.jpg?width=400&height=400&store=en&image-type=image"
+  },
+  {
+   "gold": "b047f48a-299d-488b-89da-d3c5243def49",
+   "url": "https://www.mon-pharmacien-conseil.com/10093-large_default/elmex-toothpaste-caries-protection-tubes-2x75ml.jpg"
+  },
+  {
+   "gold": "107d257a-8418-4b44-8d29-14cc5bae5ec4",
+   "url": "https://i.otto.de/i/otto/4e057757-107a-53e9-b436-1b2ad3351595/elmex-zahnbuerste-toothbrush-super-soft-1-pc.jpg?$formatz$"
+  },
+  {
+   "gold": "31e3e19c-3344-46fe-88a2-da8775669288",
+   "url": "https://cdn.wasserman.eu/generated/images/s960/1198612/elmex-toothpaste-caries-protection-whitening-75ml"
+  },
+  {
+   "gold": "5f94cddc-09b2-43f1-a2c5-7b477bd6e3de",
+   "url": "https://cdn.pharm24.gr/images/578x578-90/8718951714090.jpg"
+  },
+  {
+   "gold": "83da550a-5062-41fa-8c08-1b0c752abee0",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_16x9/uploads/2024/05/pasta-elmex-sensitive-complete-protection-75ml-6634d7369f001.png"
+  },
+  {
+   "gold": "d15a4755-1060-49d4-b23a-d618b61e0889",
+   "url": "https://cmx.prodejparfemu.cz/img/products/669/552383_caries_protection_plus_complete_care_toothpaste_zubni_pasta_l.jpg"
+  },
+  {
+   "gold": "efe1f5d2-96b6-4260-b7f0-5194c129d6e7",
+   "url": "https://image.ceneostatic.pl/data/products/139679057/4b708bcd-f37f-4ddc-8af1-79ad460c2f64_i-elmex-pasta-do-zebow-ochrona-szkliwa-opti-namel-75ml.jpg"
+  },
+  {
+   "gold": "e8438578-2ed1-4df1-9513-5b70fa7110d4",
+   "url": "https://cdn.notinoimg.com/detail_main_lq/elmex/8718951435094_02/elmex-super-soft-super-soft-toothbrush___221027.jpg"
+  }
+ ]
+}

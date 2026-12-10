@@ -1714,3 +1714,26 @@ Names: all 80 as "МАГИ <product> <size>" / "MAGGI <product> <size>"
 
 Images: 10 of 19 imageless golds at 3+ chains; skipped German-only Fix
 packs, Asian stock cube boxes and the seasoning bags.
+
+## 071 Elmex, 11 chains
+
+elmex.com (Colgate-Palmolive). Products: 83 → 46 (`ops/071_elmex.json`,
+`071b_elmex_zegin.json`, `071c_elmex_duo.json`).
+Moved: Viola's "protiv karies profes." out of Opti-Namel into Caries
+Professional; Ramstore's "СЕНЗИТИВ ЦЕЛОСНА ЗАШТИТА" out of Sensitive
+Professional into Sensitive Complete Protection; Viola's and Zegin's plain
+"SENSITIVE 75ml" out of Sensitive Professional into Sensitive.
+Merged: chains' wordings of one product (Professional / Профешнал,
+Caries Protection Whitening, Complete Care, Sensitive + Gum, Ultra Soft
+single / duo / trio, Super Soft single, Expert Precision sensitive and
+caries brushes, kids paste 0-6, junior brush), Zegin's single listings into
+the 75 ml products where Zegin had no other listing, and the duo packs.
+Left: Zegin's sizeless pairs it lists side by side (Caries Protection,
+Caries Professional, Complete Care), the two caries mouthwashes 400 ml
+(Zegin in both), junior paste 75 ml vs "6-12 years" 75 ml (dm in both),
+Ramstore's "за деца 75 мл".
+Names: all 46 as "ЕЛМЕКС <line> <type> <size>" / "ELMEX <line> <type> <size>".
+
+Images: 14 of 17 imageless golds at 3+ chains; skipped German/French-only
+packs (Caries Professional, the second caries mouthwash) and the Expert
+Precision caries brush (no clear match).

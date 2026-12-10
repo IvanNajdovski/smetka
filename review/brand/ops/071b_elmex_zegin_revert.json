@@ -1,0 +1,72 @@
+{
+ "brand": {
+  "id": "9c24b012-4c24-4629-bc9f-c38ee7e11073",
+  "canonical_name": "Елмекс",
+  "canonical_name_en": "Elmex",
+  "website_url": "https://www.elmex.com/",
+  "logo_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-logo-5c7291bd42.png",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9c24b012-4c24-4629-bc9f-c38ee7e11073-image-6b6afd37a9.webp",
+  "logo_source_url": null,
+  "description": "Elmex is a Swiss oral care brand from Colgate-Palmolive, recommended by dentists for caries protection. It makes toothpastes, mouthwashes, floss and children's toothbrushes.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Elmex është një markë zvicerane e Colgate-Palmolive për kujdesin oral, e rekomanduar nga dentistët për mbrojtje nga kariesi. Prodhon pasta, ujë goje, fill dentar dhe furça për fëmijë."
+  ],
+  [
+   "mk",
+   null,
+   "Елмекс е швајцарски бренд за орална нега на Colgate-Palmolive, препорачуван од стоматолози за заштита од кариес. Произведува пасти, води за уста, конец и детски четки."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "73b142b9-5947-46e7-aaa9-23da0e7351f3",
+   "gone": "60fa9dd6-793d-4eff-83cd-4b0d912ec6cf",
+   "name": "ЕЛМЕКС Senz.whitening Pasta Za Zabi",
+   "members": [
+    "475dcc39-1e05-45a5-99bb-7119de0a4352"
+   ]
+  },
+  {
+   "keep": "fccc5167-0085-4181-8850-b9764d228131",
+   "gone": "685f311c-3b01-4bd8-a9d7-83ec4652314e",
+   "name": "ЕЛМЕКС Sensitive + Gum Care Паста",
+   "members": [
+    "d95f045e-e9b2-490c-bc0d-bff9f5f56cfd"
+   ]
+  },
+  {
+   "keep": "83da550a-5062-41fa-8c08-1b0c752abee0",
+   "gone": "2f89321f-50eb-47ae-95c9-54119dff2bfe",
+   "name": "ЕЛМЕКС Senz.complete Protection",
+   "members": [
+    "93e1caf3-7da3-496d-a0cf-9f08a6d15f1b"
+   ]
+  },
+  {
+   "keep": "d8b18b72-09b9-471a-bc95-45ce80d5aeff",
+   "gone": "245e9a6f-7b9d-4926-b444-73c717d7c911",
+   "name": "ЕЛМЕКС Senzitiv Profesional Pasta",
+   "members": [
+    "d192a937-c573-4444-99f3-0e5a362ad5d5"
+   ]
+  },
+  {
+   "keep": "26f2a9a6-322a-4639-9f76-a936074b6cfd",
+   "gone": "81949d51-6480-42b3-8f63-66f858613467",
+   "name": "ЕЛМЕКС Sensitive Duopak Pasta Za",
+   "members": [
+    "aa943982-2382-4b8a-b49a-992f7e8e4940"
+   ]
+  }
+ ],
+ "images": []
+}
