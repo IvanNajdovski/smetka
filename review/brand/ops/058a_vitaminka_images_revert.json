@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "f755bd38-b7bc-4550-a5d7-b77a856100a7",
+  "canonical_name": "Витаминка",
+  "canonical_name_en": "Vitaminka",
+  "website_url": "https://vitaminka.company",
+  "logo_url": "https://img.smetka.mk/brands/f755bd38-b7bc-4550-a5d7-b77a856100a7-logo-a253e02e33.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/f755bd38-b7bc-4550-a5d7-b77a856100a7-image.webp",
+  "logo_source_url": null,
+  "description": "Vitaminka is the Prilep company's own brand. It covers soups, ketchup, mustard, spices, biscuits and holiday gift sets.",
+  "notes": null,
+  "manufacturer_id": "71b94565-79fd-427f-8e6c-d25779714603"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Vitaminka është marka e vetë kompanisë së Prilepit. Përfshin supa, ketchup, mustardë, erëza, biskota dhe pako dhuratash për festa."
+  ],
+  [
+   "mk",
+   null,
+   "Витаминка е сопствениот бренд на прилепската компанија. Опфаќа супи, кечап, сенф, зачини, бисквити и празнични подарочни пакети."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "2dab12ce-d788-4a5a-897f-90d568bf9177",
+   "url": "https://kreis-suisse.ch/wp-content/uploads/2021/11/7028.png"
+  },
+  {
+   "gold": "ea3c523f-b060-4986-a8ae-2a63eb6c0768",
+   "url": "https://vitaminka.company/wp-content/uploads/2018/12/bonboni-pepermint-1.png"
+  }
+ ]
+}

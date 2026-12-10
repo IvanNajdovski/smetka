@@ -1,0 +1,95 @@
+{
+ "brand": {
+  "id": "f755bd38-b7bc-4550-a5d7-b77a856100a7",
+  "canonical_name": "Витаминка",
+  "canonical_name_en": "Vitaminka",
+  "website_url": "https://vitaminka.company",
+  "logo_url": "https://img.smetka.mk/brands/f755bd38-b7bc-4550-a5d7-b77a856100a7-logo-a253e02e33.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/f755bd38-b7bc-4550-a5d7-b77a856100a7-image.webp",
+  "logo_source_url": null,
+  "description": "Vitaminka is the Prilep company's own brand. It covers soups, ketchup, mustard, spices, biscuits and holiday gift sets.",
+  "notes": null,
+  "manufacturer_id": "71b94565-79fd-427f-8e6c-d25779714603"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Vitaminka është marka e vetë kompanisë së Prilepit. Përfshin supa, ketchup, mustardë, erëza, biskota dhe pako dhuratash për festa."
+  ],
+  [
+   "mk",
+   null,
+   "Витаминка е сопствениот бренд на прилепската компанија. Опфаќа супи, кечап, сенф, зачини, бисквити и празнични подарочни пакети."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "6887b0c2-4873-4a15-bdd7-b852a124d177",
+   "from": "e8ab7d1e-0708-4474-9443-399d5e60abdb",
+   "to": "302ec4b8-0f1c-459c-814b-36e7935fe704"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "a4ad1b00-dc8d-459f-a6b0-c4d923221d9e",
+   "gone": "b24523f4-4cbc-4321-b645-993162653f74",
+   "name": "ВИТАМИНКА Зачин Црн Бибер",
+   "members": [
+    "1c8750a7-32ed-4f29-ae8e-aba516996e46"
+   ]
+  },
+  {
+   "keep": "5f4b1ee9-f114-4073-8d6f-83bf9859dcc3",
+   "gone": "b2ac3e2a-0746-43f1-bc54-a0a739d692ec",
+   "name": "ВИТАМИНКА Зачин Црн Бибер 4+1",
+   "members": [
+    "0c3ef3fb-300b-4598-9030-6d626fef7e2d"
+   ]
+  },
+  {
+   "keep": "51c3750a-eb92-4b63-b3d3-44bac7ba261b",
+   "gone": "6199b1e1-cb0f-431a-a5ca-0c92bdd9e1b6",
+   "name": "ВИТАМИНКА Puding Jagoda",
+   "members": [
+    "537e8495-dc68-4839-a9ec-1a8a85173e15"
+   ]
+  },
+  {
+   "keep": "ea3c523f-b060-4986-a8ae-2a63eb6c0768",
+   "gone": "666512c9-17a9-49e1-afce-0e0be0b0dff6",
+   "name": "ВИТАМИНКА Бонбони Пеперминт",
+   "members": [
+    "f432f1c6-dc01-49cf-8bd4-2ab7b0e6f9ff"
+   ]
+  },
+  {
+   "keep": "be424f07-6d3a-4033-9985-0cde8538b9e5",
+   "gone": "e8ab7d1e-0708-4474-9443-399d5e60abdb",
+   "name": "ВИТАМИНКА Новогодишно Пакетче",
+   "members": [
+    "64eeadea-496b-4666-aa9f-74eba592cfaa"
+   ]
+  },
+  {
+   "keep": "be424f07-6d3a-4033-9985-0cde8538b9e5",
+   "gone": "6c682e53-faf8-4fef-84e1-026f7c86c1f7",
+   "name": "ВИТАМИНКА Новогодишно Пакетче",
+   "members": [
+    "ff61510c-5779-49b7-8ece-4e37720e5204",
+    "a21957ad-6caf-477a-a2c7-c66f5b353ad6"
+   ]
+  },
+  {
+   "keep": "2183ff3e-c652-4392-ad1a-e550f52deab5",
+   "gone": "f5b4019f-60d8-47a8-9716-c3a2adf57a61",
+   "name": "ВИТАМИНКА Новогодишно Пакетче 400",
+   "members": [
+    "7d159f1e-44af-4437-9599-0b645f6e7a7c"
+   ]
+  }
+ ],
+ "images": []
+}

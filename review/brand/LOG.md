@@ -1415,3 +1415,24 @@ Names: by product type first ("ДР. ЕТКЕР Пудинг Во Шолја В�
 
 Images: 3 of 13 imageless golds at 3+ chains (Gelfix Super 3:1, Plazma
 cheesecake, sugar hearts mix); the rest only had other-market packs.
+
+## 058 Vitaminka, 11 chains
+
+vitaminka.company. Products: 124 → 117 (`ops/058_vitaminka.json`).
+Merged: Zur's sizeless peppercorns, Vero's "ЦРН БИБЕР 4+1", Spar's
+sizeless strawberry pudding and peppermint sweets. New Year packs: the
+chains' codes "ТИП 100/300/400" are types 1/3/4 (Vero's "ТИП 100" sits
+in the 394 g type 1), so Tinex's "ТИП 300" and Spar's "T-3" joined type 3
+and Tinex's "400" type 4; Spar's "T-2" moved to type 2.
+Aliases deleted (product words, not the brand's name): "BROWNIE",
+"AMERIKANSKI SKARA", "ВИТАМИН", "ВИТАМИ" ("ВИТАМИН" alone is vitamin;
+"ВИТАМ." and "ВИТАМИН." stay).
+Left: Spar's sizeless chocolate pudding (40 or 50 g), Zur's BBQ sauce
+355 g vs 385 g, Dim's "ТИП1 КЕСА 593ГР", the 120 g chocolate eggs
+(Zito "ВЕСЕЛИ", Spar "LAMPION", Tinex "КРЕМ И КРИСПИ"), short-date
+listings.
+Names: 59 tidied (units, "Вит."/"Витам" leftovers, bonus packs as
+"5x10г 4+1 Гратис", seasonings).
+
+Images: 2 of 10 imageless golds at 3+ chains (aluminium-free baking
+soda 300 g, peppermint sweets); no exact packs for the rest.
