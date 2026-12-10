@@ -1,0 +1,393 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnierusa.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "5bb3995c-2e87-4fdb-a404-b19ea9009df1",
+   "canonical_name": "ГАРНИЕ Интензив Кер Крема За Сува Кожа На Раце 75мл",
+   "canonical_name_en": "GARNIER Intensive Care Hand Cream For Dry Skin 75ml"
+  },
+  {
+   "id": "d7c1e5aa-beec-40da-865a-12306f2a4415",
+   "canonical_name": "ГАРНИЕ Мицеларна Вода Со Витамин Ц 400мл",
+   "canonical_name_en": "GARNIER Micellar Water With Vitamin C 400ml"
+  },
+  {
+   "id": "0295996f-6741-4b18-ad22-f9907d0ce5bd",
+   "canonical_name": "ГАРНИЕ Мицеларна Вода Ружа 400мл",
+   "canonical_name_en": "GARNIER Micellar Water Rose 400ml"
+  },
+  {
+   "id": "f0afa8cc-19a1-4902-b7fe-7b9a04d4e039",
+   "canonical_name": "ГАРНИЕ Мицеларна Вода Салицил 400мл",
+   "canonical_name_en": "GARNIER Micellar Water Salicylic 400ml"
+  },
+  {
+   "id": "e5c0008e-fbbd-44ae-a25c-2eb9158449c6",
+   "canonical_name": "ГАРНИЕ Мицеларна Вода За Мешана И Осетлива Кожа 400мл",
+   "canonical_name_en": "GARNIER Micellar Water For Combination And Sensitive Skin 400ml"
+  },
+  {
+   "id": "326a8a68-cbd3-4791-a236-870d32f20949",
+   "canonical_name": "ГАРНИЕ Мицеларна Вода Сензитив За Чистење Лице 100мл",
+   "canonical_name_en": "GARNIER Micellar Water Sensitive For Facial Cleansing 100ml"
+  },
+  {
+   "id": "d99bcdf0-67ce-4502-9a79-4f3f04f232c8",
+   "canonical_name": "ГАРНИЕ Ботаник Терапи Шампон Мед И Прополис 400мл",
+   "canonical_name_en": "GARNIER Botanic Therapy Honey & Propolis Shampoo 400ml"
+  },
+  {
+   "id": "f1e89630-aabe-4445-a9d5-21a97fb53fb4",
+   "canonical_name": "ГАРНИЕ Ботаник Терапи Шампон Рицинус И Бадем 400мл",
+   "canonical_name_en": "GARNIER Botanic Therapy Castor & Almond Shampoo 400ml"
+  },
+  {
+   "id": "e40c3e26-78c6-46d5-bce7-745148404d5b",
+   "canonical_name": "ГАРНИЕ Ботаник Терапи Шампон Со Јаглен 400мл",
+   "canonical_name_en": "GARNIER Botanic Therapy Charcoal Shampoo 400ml"
+  },
+  {
+   "id": "5812f708-8992-492e-be21-06684d923327",
+   "canonical_name": "ГАРНИЕ Ботаник Терапи Шампон Овесно Млеко 400мл",
+   "canonical_name_en": "GARNIER Botanic Therapy Oat Milk Shampoo 400ml"
+  },
+  {
+   "id": "9fe36c70-e2b8-4b21-b664-026fc93c866d",
+   "canonical_name": "ГАРНИЕ Фрукдис Шампон Сос Обоена Коса 250мл",
+   "canonical_name_en": "GARNIER Fructis SOS Colored Hair Shampoo 250ml"
+  },
+  {
+   "id": "c97cb435-18d6-4c22-a53f-2630cf87ea12",
+   "canonical_name": "ГАРНИЕ Тониран Флуид Светол Вит Ц 40мл",
+   "canonical_name_en": "GARNIER Tinted Fluid Light Vit C 40ml"
+  },
+  {
+   "id": "984ab825-4b5e-494c-9ed3-0afb034ce187",
+   "canonical_name": "ГАРНИЕ Тониран Флуид Медиум Вит Ц 40мл",
+   "canonical_name_en": "GARNIER Tinted Fluid Medium Vit C 40ml"
+  },
+  {
+   "id": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "canonical_name": "ГАРНИЕ ББ Дневен Крем 5-во-1 Лајт 50мл",
+   "canonical_name_en": "GARNIER BB Day Cream 5-in-1 Light 50ml"
+  },
+  {
+   "id": "8e7345fd-5361-40af-aa18-ab7935629969",
+   "canonical_name": "ГАРНИЕ ББ Дневен Крем 5-во-1 Медиум 50мл",
+   "canonical_name_en": "GARNIER BB Day Cream 5-in-1 Medium 50ml"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "f830276d-73a8-4a6c-9428-a263df1a6306",
+   "gone": "df1e22ce-c017-4e48-b037-17838e02b7b2",
+   "name": "ГАРНИЕ Олиа 4.15 Чоколадна",
+   "members": [
+    "eb32fefc-2843-4a69-9f11-74050bc3ed19"
+   ]
+  },
+  {
+   "keep": "bebc8334-b28e-440c-80c8-e193193259e3",
+   "gone": "116a4773-1dd3-4ed5-87ab-1945c42a5e93",
+   "name": "ГАРНИЕ Олиа 6.0 Светло Кафена",
+   "members": [
+    "dc5dae20-5e1f-4e9d-8869-49003744a137"
+   ]
+  },
+  {
+   "keep": "aeae67fc-3d5e-494c-a3cf-4eb70896a3d4",
+   "gone": "ad81233c-3d51-434d-bba4-5a5707295e17",
+   "name": "ГАРНИЕ Олиа 6.12 Темно Кафена",
+   "members": [
+    "5f021f61-f0a6-4391-8c33-50827b55b824"
+   ]
+  },
+  {
+   "keep": "8b076857-7be5-4a0e-a0cc-926eacb19606",
+   "gone": "3cab5878-e1d7-4068-92ca-ebe932a23249",
+   "name": "ГАРНИЕ Олиа 8.0 Плава",
+   "members": [
+    "f5e0f89f-8891-4921-a528-7c9d1f56d12a"
+   ]
+  },
+  {
+   "keep": "5bb3995c-2e87-4fdb-a404-b19ea9009df1",
+   "gone": "f5c0bebe-d526-4b74-88f0-93dd436b64b2",
+   "name": "ГАРНИЕ Крема За Екстремно Сува Кожа На Раце",
+   "members": [
+    "dffd90d1-0d0c-4eca-8414-ad40867a87a5"
+   ]
+  },
+  {
+   "keep": "5bb3995c-2e87-4fdb-a404-b19ea9009df1",
+   "gone": "b6bcd74e-a266-4426-9756-dad5f081d109",
+   "name": "ГАРНИЕ Интензивна Крема За Раце За Екстра Сува Кожа",
+   "members": [
+    "cb1cbf9c-281c-4521-bc4c-e7c34e45596c"
+   ]
+  },
+  {
+   "keep": "d7c1e5aa-beec-40da-865a-12306f2a4415",
+   "gone": "5a6bc710-2aac-4161-bff2-00692263e0d0",
+   "name": "ГАРНИЕ Мицеларна Вода Ц-Витамин 400мл",
+   "members": [
+    "fa493fec-259c-496c-bbb5-21ebac8e1799"
+   ]
+  },
+  {
+   "keep": "d7c1e5aa-beec-40da-865a-12306f2a4415",
+   "gone": "0bc14325-19ce-4812-9161-ffed658688a8",
+   "name": "ГАРНИЕ Vitamin C Мицеларна Вода 400мл",
+   "members": [
+    "146d27e4-80c5-4c30-82ab-18bd5cec3595"
+   ]
+  },
+  {
+   "keep": "0295996f-6741-4b18-ad22-f9907d0ce5bd",
+   "gone": "59315ea8-c185-4867-9b89-d6eee996cfeb",
+   "name": "ГАРНИЕ Мицеларна Вода Со Ружа 400мл",
+   "members": [
+    "fa77f845-f3fd-4c74-b482-60bc2c963d6e"
+   ]
+  },
+  {
+   "keep": "0295996f-6741-4b18-ad22-f9907d0ce5bd",
+   "gone": "86de712c-7208-487c-aaab-3b282077e45e",
+   "name": "ГАРНИЕ Розе Мицеларна Вода",
+   "members": [
+    "2e7a5adf-0b6a-4526-b058-2e58518d20af"
+   ]
+  },
+  {
+   "keep": "f0afa8cc-19a1-4902-b7fe-7b9a04d4e039",
+   "gone": "4890afd3-3e16-4374-b760-043045bc1152",
+   "name": "ГАРНИЕ Мицеларна Salicylic Acid 400мл",
+   "members": [
+    "75855bed-aff1-4bef-8d1b-8bc7643440fe"
+   ]
+  },
+  {
+   "keep": "f0afa8cc-19a1-4902-b7fe-7b9a04d4e039",
+   "gone": "2c9e3153-cad4-43f4-a7a5-dea8b132eaff",
+   "name": "ГАРНИЕ Салицилна Мицеларна Вода",
+   "members": [
+    "47a03dde-f336-4f96-9289-108a6ee0a3d8"
+   ]
+  },
+  {
+   "keep": "bddcba82-2e9a-4986-bd88-397ee4feb55c",
+   "gone": "554e11b4-9b24-4e1b-8b84-7438d007032c",
+   "name": "ГАРНИЕ Aloe Hyaluronic Micellar Water",
+   "members": [
+    "f42be859-ba68-4033-9191-44a59e106609"
+   ]
+  },
+  {
+   "keep": "e5c0008e-fbbd-44ae-a25c-2eb9158449c6",
+   "gone": "2b180658-32e6-4c4b-bfe2-3f595f215564",
+   "name": "ГАРНИЕ Мицеларна Вода Комбинирана/Осетлива Кожа 400мл",
+   "members": [
+    "8876925d-189e-433a-82d1-db312e1f6e3d"
+   ]
+  },
+  {
+   "keep": "e5c0008e-fbbd-44ae-a25c-2eb9158449c6",
+   "gone": "ed66cdbf-4293-4c8a-a495-12b784506ae3",
+   "name": "ГАРНИЕ Micellar Water For Combination Skin",
+   "members": [
+    "4b0fc23b-7e49-4bf4-ac22-6f039e59e541"
+   ]
+  },
+  {
+   "keep": "06d920cf-75f9-427e-b946-8c6ecb533cee",
+   "gone": "3248a889-a34c-4852-98e6-5faa6944cc49",
+   "name": "ГАРНИЕ Мицеларна Вода Вода Двофазна Двооазна Аоомл",
+   "members": [
+    "14bee6b0-14ee-4bdc-9119-33339a1b9d03"
+   ]
+  },
+  {
+   "keep": "326a8a68-cbd3-4791-a236-870d32f20949",
+   "gone": "37a92abd-6f90-4dfc-bb9b-6f72b74f18ef",
+   "name": "ГАРНИЕ Мицеларна Вода За Лице 100мл",
+   "members": [
+    "2e732e84-e59a-48e1-acf0-e409c8e90cd6"
+   ]
+  },
+  {
+   "keep": "ce2e6a67-bc08-4808-8e43-adbfe889b533",
+   "gone": "52b2a35a-3761-4540-89b4-40734910082d",
+   "name": "ГАРНИЕ Гел За Миење Лице Pure 3 Во 1",
+   "members": [
+    "7f2ea7f7-9f7a-48ed-9556-2201d3802cad"
+   ]
+  },
+  {
+   "keep": "28c427e4-b787-4b45-a7ca-5e4ff7bd47ea",
+   "gone": "08a6b627-86a8-49e8-80d0-8b87e876e966",
+   "name": "ГАРНИЕ Aloe Hyaluronic Гел За Миење",
+   "members": [
+    "aea3bee2-8ea5-4390-a001-05c17b6c1ec6"
+   ]
+  },
+  {
+   "keep": "d99bcdf0-67ce-4502-9a79-4f3f04f232c8",
+   "gone": "9b9be262-d153-41a1-bea0-80acd9782ebb",
+   "name": "ГАРНИЕ Ботаник Шампон Мед И Прополис 400мл",
+   "members": [
+    "e0eea1a3-a758-43a0-b738-b621a2c5630c",
+    "39336958-c066-41de-8cdc-4ab0e0292cfe",
+    "d4f6ebb0-d1c9-4e63-87dd-95563b83e7b8"
+   ]
+  },
+  {
+   "keep": "d99bcdf0-67ce-4502-9a79-4f3f04f232c8",
+   "gone": "51620a48-7387-4794-8184-42139e746544",
+   "name": "ГАРНИЕ Ботаник Шампон Терапи Хани 400мл",
+   "members": [
+    "15f59a6d-9b04-4b5a-97c9-380c80f3a723"
+   ]
+  },
+  {
+   "keep": "f1e89630-aabe-4445-a9d5-21a97fb53fb4",
+   "gone": "c5491120-8486-4a5d-a9c1-f6ac071eb311",
+   "name": "ГАРНИЕ Ботаник Шампон Терапи Рицин Алмонд 400мл",
+   "members": [
+    "513a73a9-9052-484a-ab31-26f0a18973e6"
+   ]
+  },
+  {
+   "keep": "f1e89630-aabe-4445-a9d5-21a97fb53fb4",
+   "gone": "05557fda-def1-49f3-a14c-f7a5ed9e0ee0",
+   "name": "ГАРНИЕ Шампон Рицин Оил 400 мл.",
+   "members": [
+    "5d9bbd8e-cd35-405d-8c10-a9620201442f"
+   ]
+  },
+  {
+   "keep": "f1e89630-aabe-4445-a9d5-21a97fb53fb4",
+   "gone": "120996b2-9542-4936-8083-87ca31ff78a2",
+   "name": "ГАРНИЕ Шампон Рицинус И Бадем 400мл",
+   "members": [
+    "0762cab1-3dd1-4589-85a5-9895a4dc1091"
+   ]
+  },
+  {
+   "keep": "e40c3e26-78c6-46d5-bce7-745148404d5b",
+   "gone": "fb1fcffe-b501-43d4-9527-94f5bac2cb7b",
+   "name": "ГАРНИЕ Шампон Јаглен 400мл",
+   "members": [
+    "d3163d62-649f-44c4-9f5f-7afc9207a71d"
+   ]
+  },
+  {
+   "keep": "5812f708-8992-492e-be21-06684d923327",
+   "gone": "f7c95dd0-bb11-4634-bfea-c991a0a7040a",
+   "name": "ГАРНИЕ Шампон Овесно Млеко 400мл",
+   "members": [
+    "43e853c1-f990-47f9-960e-eb25d5267674",
+    "9a5cd8c8-544f-425d-b9af-e582e72e31f4",
+    "9b98a2bc-8df5-4635-82cf-326bb0637c63"
+   ]
+  },
+  {
+   "keep": "9fe36c70-e2b8-4b21-b664-026fc93c866d",
+   "gone": "a709da9b-5b7d-48a2-9066-09ca99d0c1ff",
+   "name": "ГАРНИЕ Фрук Шампон Сос Обоена Коса 250мл",
+   "members": [
+    "2df21fff-a17b-41c0-ae52-aee2e6e7d0b0"
+   ]
+  },
+  {
+   "keep": "15003b32-493d-42ca-ba7f-f4acff81d4b0",
+   "gone": "247a39d8-7059-49a9-975b-aeff6cfa8be6",
+   "name": "ГАРНИЕ Фруктис Алое Вера Шампон 250мл",
+   "members": [
+    "5dd59f3d-ed2e-4e36-907d-86061da5c744"
+   ]
+  },
+  {
+   "keep": "c97cb435-18d6-4c22-a53f-2630cf87ea12",
+   "gone": "a1e7bc88-5cf8-49b0-8b5c-31d865ac52a2",
+   "name": "ГАРНИЕ Тониран Флуид Светло Вит Ц",
+   "members": [
+    "2c319bc9-e424-42be-8f6f-4caef99f1656"
+   ]
+  },
+  {
+   "keep": "984ab825-4b5e-494c-9ed3-0afb034ce187",
+   "gone": "ebc53afc-3481-4eea-8f64-ce9cafd9250d",
+   "name": "ГАРНИЕ Тониран Флуид Медиум 0мл",
+   "members": [
+    "6473a08c-f0f0-48d6-a5e7-c3bd78f4aa27"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "73723e9e-2e9a-453e-a746-8c0cdc2f9c5b",
+   "name": "ГАРНИЕ Дневен ББ Крем Лајт 50мл",
+   "members": [
+    "49bf7f34-bdf9-42b6-b482-cddc44401e83"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "59d67748-da18-491c-83e2-1cae710cbbdb",
+   "name": "ГАРНИЕ Дневен Крем ББ Класик Лајт 50мл",
+   "members": [
+    "03b3144d-51d1-4f78-b956-b1e8039f88fb"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "d158462e-447e-47ee-8641-59f520fb3f0a",
+   "name": "ГАРНИЕ ББ Миракл Скајн Перфектор",
+   "members": [
+    "065c2fe3-9226-4e5b-ac34-1b8878210e80",
+    "3910cfb9-101e-4de4-906f-819c7a981e31"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "124d95f0-c3b0-4e93-bd1e-f67d63296c94",
+   "name": "ГАРНИЕ Gar.bb Mirikl Light Skin Protektor",
+   "members": [
+    "7f38c644-bc06-4a47-a52c-02f6acdaee0a"
+   ]
+  },
+  {
+   "keep": "8e7345fd-5361-40af-aa18-ab7935629969",
+   "gone": "00a9e57a-1297-4486-8a47-40219339851b",
+   "name": "ГАРНИЕ Miracle Skin Perfector Medium",
+   "members": [
+    "4ea7d888-560b-4a55-a511-42126c0b9cac"
+   ]
+  }
+ ],
+ "images": []
+}

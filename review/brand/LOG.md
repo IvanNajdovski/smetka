@@ -553,3 +553,38 @@ Kept apart: 330 g boxes vs 350 g pouches (Spar and Vero list both), Fit
 
 Images (`ops/020b_cokolino_images.json`): Protein and Dark, box for 330 g,
 pouch for 350 g. Skipped 500+100 g (no bonus-pack photo).
+
+## 021 Garnier
+
+Page: logo and EN/MK/SQ text OK. Website was garnierusa.com, now
+garnier.com (`ops/021e_garnier_site.json`).
+
+Products: 348 → 240 golds. Ops `ops/021*_garnier_*.json`:
+- Hair colour (021, 021a): every listing keyed by line (Color Naturals or
+  Olia) and shade, 2.10 = 2.1, 7.40 = 7.4, Zegin's 10/1 = 10.1. Each shade
+  merged into one gold with a uniform name, "ГАРНИЕ Колор Натуралс Боја За
+  Коса 5.52" / "Garnier Color Naturals Hair Colour 5.52" (Olia: "… Олиа …").
+  Four rows moved to their own shade: Tinex "10" off 1.0, Spar "8" off 8.1,
+  and two from a mixed 7 / 7N gold. Ramstore's Olia kits sat under hair
+  care and styling; merged into their shades too.
+- Hair care and deodorants (021b): Botanic Therapy conditioners, masks and
+  leave-in by ingredient and size; Zegin's unsized rows joined where only
+  one size exists. Magnesium sprays split men / women, Hyaluronic and Action
+  Control Thermic by spray vs roll-on.
+- Face (021c), cleansing, shampoo, BB (021d): vitamin C serum, night serum,
+  day cream, sorbets, eye cream, serum-cream SPF25, aloe serum and night gel,
+  sheet masks by colour (dm's blue Hydra Bomb moved off vitamin C), micellar
+  waters by variant, Botanic shampoos by ingredient and size, Miracle Skin
+  Perfector BB light/medium, tinted fluids.
+- 021g: Ramstore's men's magnesium roll-on moved to the men's gold.
+
+Left alone (unsure): aloe jelly day creams (gel vs cream for dry/sensitive
+skin, chains mix the wording), "sensitive" vs "dry and sensitive" micellar
+waters, the 700 ml micellar waters, Clinic deos where chains don't say men or
+women, Zegin's unsized Vitamin C + Milky / Invisible pimple patch, Viola's
+50 ml tinted fluids vs dm's 40 ml.
+
+Images (`ops/021f_garnier_images.json`): 26 of the 38 imageless golds sold
+at 3+ chains. Skipped: no exact shade found (5.52, 4.15 CN, 7.40, 7.3),
+other-market packs only, and products whose chains mix variants (Clinic,
+blue Hydra Bomb, vitamin C SPF50 fluid, the vitamin C set).

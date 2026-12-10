@@ -1,0 +1,37 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnier.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "1ae8c702-7e1b-45ad-8b7f-fd99e08cabf3",
+   "from": "0bd19843-fbb9-458c-9721-c1a72397614f",
+   "to": "75730c7e-cb71-4d97-9023-f1c8dcb49872"
+  }
+ ],
+ "merged": [],
+ "images": []
+}

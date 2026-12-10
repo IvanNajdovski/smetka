@@ -1,0 +1,387 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnierusa.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "1eb3cdd5-c2e7-4cec-aa34-1792f265a6e0",
+   "canonical_name": "ГАРНИЕ Витамин Ц Серум За Лице 30мл",
+   "canonical_name_en": "GARNIER Vitamin C Face Serum 30ml"
+  },
+  {
+   "id": "18e9a334-81c4-4f09-9109-f23c4cbb3bf7",
+   "canonical_name": "ГАРНИЕ Алое Желе Хијалурон Серум За Лице 30мл",
+   "canonical_name_en": "GARNIER Aloe Jelly Hyaluronic Face Serum 30ml"
+  },
+  {
+   "id": "184500cc-dce9-4ffe-9c55-cf0ce0a7aadb",
+   "canonical_name": "ГАРНИЕ Ноќен Гел За Лице Хијалуроник Алое 50мл",
+   "canonical_name_en": "GARNIER Night Face Gel Hyaluronic Aloe 50ml"
+  },
+  {
+   "id": "f5494d8f-e3ff-483e-988b-05fec6c5e80b",
+   "canonical_name": "ГАРНИЕ Витамин Ц Крема + Серум СПФ25 50мл",
+   "canonical_name_en": "GARNIER Vitamin C Cream + Serum SPF25 50ml"
+  },
+  {
+   "id": "6cc754c5-94ce-4f89-84d3-f08ebef6d8c0",
+   "canonical_name": "ГАРНИЕ Хидра Бомб Маска За Лице Плава",
+   "canonical_name_en": "GARNIER Hydra Bomb Face Mask Blue"
+  },
+  {
+   "id": "4e402087-fb5d-48aa-bd73-cc83822e7e2d",
+   "canonical_name": "ГАРНИЕ Маска Марамица За Лице Хидра Бомб Зелена 1 Парче",
+   "canonical_name_en": "GARNIER Face Sheet Mask Hydra Bomb Green 1 Piece"
+  },
+  {
+   "id": "c6f5c573-c770-44a1-a596-95f9fe664f72",
+   "canonical_name": "ГАРНИЕ Маска Марамица За Лице Витамин Ц",
+   "canonical_name_en": "GARNIER Vitamin C Tissue Face Mask"
+  },
+  {
+   "id": "220942b4-5162-4724-a85e-062ce0b8165f",
+   "canonical_name": "ГАРНИЕ Серум За Лице Со Активен Јаглен 30мл",
+   "canonical_name_en": "GARNIER Face Serum With Activated Charcoal 30ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "17853395-541b-4ad2-be64-b844090e4c0c",
+   "from": "e30b6332-5539-4040-88ae-d496109eb077",
+   "to": "6cc754c5-94ce-4f89-84d3-f08ebef6d8c0"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "1eb3cdd5-c2e7-4cec-aa34-1792f265a6e0",
+   "gone": "f75fa060-48f3-4c07-a848-e3e879d256d1",
+   "name": "ГАРНИЕ Витамин C Серум 30мл",
+   "members": [
+    "485765e0-ac13-458b-bdb9-231f2726994f",
+    "7739ecf3-6370-48c7-9700-3b6e496853e7",
+    "6ec170f2-b30e-4ad2-a343-f85390c7c56e"
+   ]
+  },
+  {
+   "keep": "1eb3cdd5-c2e7-4cec-aa34-1792f265a6e0",
+   "gone": "d4d38be0-9d69-4ee5-a99a-b054c4fce022",
+   "name": "ГАРНИЕ Vitamin C Super Serum",
+   "members": [
+    "f05224f7-d6d6-4012-9a70-7ffe7b0f8fdc"
+   ]
+  },
+  {
+   "keep": "1eb3cdd5-c2e7-4cec-aa34-1792f265a6e0",
+   "gone": "2f9179f0-e36f-4d36-8476-67f5b61c4597",
+   "name": "Серум За Лице Витамин Ц 30мл",
+   "members": [
+    "138bb0ef-7bc7-4cce-80d3-c080d307ff80"
+   ]
+  },
+  {
+   "keep": "0711194f-d54b-4d9b-a4d4-5e36c3f8323f",
+   "gone": "c8ceb0bb-c184-40dd-acbe-1039420abab0",
+   "name": "ГАРНИЕ Vitamin C Night Serum",
+   "members": [
+    "e35507d8-6eab-4a7c-a7ff-67e648621cf8"
+   ]
+  },
+  {
+   "keep": "25cbcd0f-400e-4f30-b156-dab8c10ed153",
+   "gone": "722f85f4-5cdd-4841-a1e1-e0b948671cff",
+   "name": "ГАРНИЕ Витамин Ц Дневен Крем 50мл",
+   "members": [
+    "ac0681a8-9ca5-4c7f-9227-0a7d1bf49654"
+   ]
+  },
+  {
+   "keep": "25cbcd0f-400e-4f30-b156-dab8c10ed153",
+   "gone": "f6578bf6-9307-4422-a113-26396fef3833",
+   "name": "ГАРНИЕ Витамин C Дневна Хидратантна Крема 50мл",
+   "members": [
+    "6e3d214f-9478-4c4b-aa2e-a05db5c81344"
+   ]
+  },
+  {
+   "keep": "542fe789-aab1-41d8-96df-cdf3716b7ac3",
+   "gone": "20b68b23-41e4-49f4-8464-fb59afc391a3",
+   "name": "ГАРНИЕ Крем За Лице Сорбет Витамин Ц",
+   "members": [
+    "90970f33-3d9b-4a7f-98d4-ce9cfcc2fd11"
+   ]
+  },
+  {
+   "keep": "542fe789-aab1-41d8-96df-cdf3716b7ac3",
+   "gone": "1a464b75-96d7-46b4-acb1-5cc0a1d5c63b",
+   "name": "ГАРНИЕ Vitamin C Sorbet Krema Za Lice",
+   "members": [
+    "7c838818-e2e4-4f49-a385-a61638739de4"
+   ]
+  },
+  {
+   "keep": "10195785-b7bc-4643-b997-4ec473f0e8ce",
+   "gone": "fa82e45d-f40f-4dc6-b9a7-4aa83734ebe3",
+   "name": "ГАРНИЕ Gar.hyaluron Sorbet Krema Za Lice",
+   "members": [
+    "bf99371d-47ee-437b-ab06-4d88947c3a4b"
+   ]
+  },
+  {
+   "keep": "6daba8cb-2335-4aa5-9e32-39dc91819756",
+   "gone": "bb5b28c5-1167-4c93-bc7b-52ea9a5b7900",
+   "name": "ГАРНИЕ Gar.salicylic Sorbet Krema Za Lice",
+   "members": [
+    "adaa6092-0574-469f-83cb-d6df04276a7b"
+   ]
+  },
+  {
+   "keep": "eff1b21b-2a5e-4540-8862-b1ad0c650b8a",
+   "gone": "2d7bb334-82b6-47fa-a95f-0bcbb8cfd046",
+   "name": "ГАРНИЕ Vitamin C Eye Cream",
+   "members": [
+    "8c437d42-0b7e-46f1-94bb-dad774983621"
+   ]
+  },
+  {
+   "keep": "f5494d8f-e3ff-483e-988b-05fec6c5e80b",
+   "gone": "2c10f2f7-f9b4-4ac0-a4ed-598e2c0fff3c",
+   "name": "ГАРНИЕ Витамин Ц Серум Крем За Лице СПФ25 50мл",
+   "members": [
+    "a8698464-2794-4e50-8fa1-13607f9d6619"
+   ]
+  },
+  {
+   "keep": "f5494d8f-e3ff-483e-988b-05fec6c5e80b",
+   "gone": "797971d6-3b1d-4759-a583-292b04e7f617",
+   "name": "ГАРНИЕ Серум Крем За Лице ЗФ 25 50мл",
+   "members": [
+    "b4b630dc-61c1-42c8-9f12-094275cc857e"
+   ]
+  },
+  {
+   "keep": "f5494d8f-e3ff-483e-988b-05fec6c5e80b",
+   "gone": "cb6b0d69-1752-4f74-92d5-aca52d58281e",
+   "name": "ГАРНИЕ Серум И Крем 25.5мл",
+   "members": [
+    "5628ccfb-ce4e-422b-9713-4f87ae913842"
+   ]
+  },
+  {
+   "keep": "7ed70496-04cd-413c-ac89-14dbad34195e",
+   "gone": "950f6711-ce18-448d-813e-7423a752be20",
+   "name": "ГАРНИЕ Дневен Крем Со Витамин Ц СПФ50 40мл",
+   "members": [
+    "c67aa9ff-fb44-433a-a8d2-25a9b28e761b"
+   ]
+  },
+  {
+   "keep": "18e9a334-81c4-4f09-9109-f23c4cbb3bf7",
+   "gone": "518e36ae-f0b9-4d85-ae1f-948404d795a4",
+   "name": "ГАРНИЕ Gar.aloe Jelly Hyaluron Serum Za",
+   "members": [
+    "2fec3855-b0da-43fd-87f2-c03bedce3ef9"
+   ]
+  },
+  {
+   "keep": "18e9a334-81c4-4f09-9109-f23c4cbb3bf7",
+   "gone": "583b80bf-285d-4942-8712-f41f15618a18",
+   "name": "ГАРНИЕ Серум За Лице Алое Вера 30мл",
+   "members": [
+    "a1f6c077-96d2-4259-a2a0-4b34c0b46cfb",
+    "22a2aa59-27f3-42e7-8dd0-adefb4375d94"
+   ]
+  },
+  {
+   "keep": "18e9a334-81c4-4f09-9109-f23c4cbb3bf7",
+   "gone": "96432e54-5e21-4be5-abc9-27b630055670",
+   "name": "ГАРНИЕ Sreum Hual Ouromik Aloe",
+   "members": [
+    "39d153ac-11b9-4784-9d4e-d743f19981e7"
+   ]
+  },
+  {
+   "keep": "184500cc-dce9-4ffe-9c55-cf0ce0a7aadb",
+   "gone": "2e40e03d-f96e-4fed-bdce-84bd53868697",
+   "name": "ГАРНИЕ Нега На Лице Наобог. Ноќенгел За Лице Лице Жијалуроник Алое 50мл",
+   "members": [
+    "9c9cce01-95b8-42c2-92b6-282b4a36de09"
+   ]
+  },
+  {
+   "keep": "184500cc-dce9-4ffe-9c55-cf0ce0a7aadb",
+   "gone": "f0429e52-da70-44d2-9997-1840c4c8c5f1",
+   "name": "ГАРНИЕ Алое Џели Хијалурон Ноќна",
+   "members": [
+    "f913923b-d18b-42a9-be77-dc899c55e8b5"
+   ]
+  },
+  {
+   "keep": "9233b319-a0bd-4b2b-b184-38a68f0e152b",
+   "gone": "a6bb6fe2-5857-4085-95ed-3e1895883977",
+   "name": "ГАРНИЕ Aloe Jelly Hyaluron Rose",
+   "members": [
+    "0100ea12-2f2e-4a0e-b16e-9a41808e2647"
+   ]
+  },
+  {
+   "keep": "8e7345fd-5361-40af-aa18-ab7935629969",
+   "gone": "53d2b6dd-1401-43e1-8561-913ebf70737b",
+   "name": "ГАРНИЕ Дневен Крем ББ Класик Медиум 50мл",
+   "members": [
+    "2751c0f8-1565-4748-a258-d0d1c4d04de8"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "ebe44705-2a08-41b9-8750-283a2f6cc6ee",
+   "name": "ГАРНИЕ Перфект 5 Во 1 ББ Лајт Крема 50мл",
+   "members": [
+    "4f71ff6d-9b00-4fd4-88ee-da376f69c208"
+   ]
+  },
+  {
+   "keep": "471f3cde-f9df-4eee-8de7-a8ca75cb3fc5",
+   "gone": "6db82018-192d-494a-8eed-72f918243fff",
+   "name": "ГАРНИЕ Граниер Дневна Крема Миракл 5во1 Лајт",
+   "members": [
+    "f3be0f6a-416c-4514-9249-94245471259d"
+   ]
+  },
+  {
+   "keep": "6cc754c5-94ce-4f89-84d3-f08ebef6d8c0",
+   "gone": "7c99c4af-c92e-42c0-bc67-ac8b0375fce2",
+   "name": "ГАРНИЕ Hydra Bomb Маска За Лице",
+   "members": [
+    "bcee9a7f-bbe9-4676-bcdf-e9533bd6eae5"
+   ]
+  },
+  {
+   "keep": "4e402087-fb5d-48aa-bd73-cc83822e7e2d",
+   "gone": "b250b84f-74c9-4989-a631-b9db71226d73",
+   "name": "ГАРНИЕ Хидра Бомб Маска За Лице Зелена",
+   "members": [
+    "96dae4d7-5418-4d3a-8496-79d90d840153"
+   ]
+  },
+  {
+   "keep": "4e402087-fb5d-48aa-bd73-cc83822e7e2d",
+   "gone": "04da8045-0381-4bf2-84e9-338fc324e979",
+   "name": "ГАРНИЕ Маска За Лице Skin Nat Moist Fres",
+   "members": [
+    "c65a8574-132e-4101-adc3-aa57b3632cb0"
+   ]
+  },
+  {
+   "keep": "c6f5c573-c770-44a1-a596-95f9fe664f72",
+   "gone": "e30b6332-5539-4040-88ae-d496109eb077",
+   "name": "ГАРНИЕ Витамин Ц Маска За Лице Во Марамица",
+   "members": [
+    "9cbaa1f1-593a-4116-bce3-5bde1ec409f0"
+   ]
+  },
+  {
+   "keep": "c6f5c573-c770-44a1-a596-95f9fe664f72",
+   "gone": "49e78c1b-fd93-4ae8-b20c-4a120a886f36",
+   "name": "ГАРНИЕ Тишу Маска Витамин Ц",
+   "members": [
+    "6f2256cd-72ff-4e79-8c9a-52c05dc785ce"
+   ]
+  },
+  {
+   "keep": "c6f5c573-c770-44a1-a596-95f9fe664f72",
+   "gone": "60a73690-1c35-42ad-b79a-12ce50fb91a6",
+   "name": "ГАРНИЕ Маска За Лице Со Ц Витамин",
+   "members": [
+    "e067af6a-6bd8-4441-901e-2a681248383a",
+    "debdbb9e-a4a2-4b3e-9c75-8d8f7bb1caf1"
+   ]
+  },
+  {
+   "keep": "5ac9dc68-730c-42c2-a159-2e9cea2d757b",
+   "gone": "c4316193-019a-4700-aa0a-3b7bc0a38f21",
+   "name": "ГАРНИЕ Тису Маска За Лице Пробиотик",
+   "members": [
+    "3aa636d3-e834-4c77-b934-6b5c5d35f6e5"
+   ]
+  },
+  {
+   "keep": "5ac9dc68-730c-42c2-a159-2e9cea2d757b",
+   "gone": "2808087a-35b4-4ec5-b380-80611c6c8dfa",
+   "name": "ГАРНИЕ Gar.tissue Probiotic Mask (TP)",
+   "members": [
+    "5582614d-c8eb-40dd-8b03-663259b85047"
+   ]
+  },
+  {
+   "keep": "f92de3da-f336-4dab-93e7-5004993bb97e",
+   "gone": "4b3bb2e7-7be0-42b1-b5af-5d2cf1b7d54b",
+   "name": "ГАРНИЕ Алое Вера Маска За Лице 28г",
+   "members": [
+    "75bf47b3-c889-4153-b8b4-d3a46fd9426f"
+   ]
+  },
+  {
+   "keep": "152c2ecb-bd53-4b9b-9ae5-fad391d0c623",
+   "gone": "8634c325-a703-459a-b727-3e975ebbeca3",
+   "name": "ГАРНИЕ Фластери За Акни Пјур Актив",
+   "members": [
+    "7cf93527-0b27-4cfe-9777-27d31ab662fc"
+   ]
+  },
+  {
+   "keep": "f0db9027-c978-4c0f-8fb8-dcaecf2748ee",
+   "gone": "68c1f5b4-d388-4df6-912e-aabbcb5b0d60",
+   "name": "ГАРНИЕ Pure Active Salicylic Serum",
+   "members": [
+    "50b8387a-75d6-4752-aed3-31453b447aec"
+   ]
+  },
+  {
+   "keep": "220942b4-5162-4724-a85e-062ce0b8165f",
+   "gone": "f68002ec-5561-4aa6-9623-6d1ed3183814",
+   "name": "ГАРНИЕ Серум За Лице Со Активен Јаглен 30мл",
+   "members": [
+    "3799e39c-b177-4909-8d69-dbb37233d730"
+   ]
+  },
+  {
+   "keep": "220942b4-5162-4724-a85e-062ce0b8165f",
+   "gone": "0b0f2bb1-307e-4aa9-b753-3390980581ac",
+   "name": "ГАРНИЕ GAR. Pure Active Black Out Серум",
+   "members": [
+    "6b54bd0d-59de-48aa-9c7f-0c6b46da52b6"
+   ]
+  },
+  {
+   "keep": "b3591f5c-498d-4862-ab2c-324018482651",
+   "gone": "6917c31b-b913-43b1-8938-d8471000f7c3",
+   "name": "ГАРНИЕ Витамин Ц Серум+Крема+Мицеларна Вода Сет",
+   "members": [
+    "50853341-0fc3-4878-8cf7-32db9464d8f7"
+   ]
+  }
+ ],
+ "images": []
+}

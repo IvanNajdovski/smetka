@@ -1,0 +1,307 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnierusa.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 1",
+   "canonical_name_en": "GARNIER Color Naturals Hair Dye 1"
+  },
+  {
+   "id": "37fb5c75-645f-4759-92dc-0d91745240bb",
+   "canonical_name": "ГАРНИЕ Боја За Коса Колор Натуранс 1.10",
+   "canonical_name_en": "GARNIER Hair Dye Color Naturals 1.10"
+  },
+  {
+   "id": "9a912f43-45c3-4172-9f38-6f2729e6eb54",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натуран 10",
+   "canonical_name_en": "GARNIER Hair Dye Natural 10"
+  },
+  {
+   "id": "664758ec-28c3-4dab-a27e-da52a5a98859",
+   "canonical_name": "ГАРНИЕ Фарба За Коса Колор Натурал 101",
+   "canonical_name_en": "GARNIER Hair Color Color Naturals 101"
+  },
+  {
+   "id": "efabde93-8f5d-40ad-93e6-4eb0c2c04b3f",
+   "canonical_name": "ГАРНИЕ Color Natural 102 Боја За Коса Platinum",
+   "canonical_name_en": "GARNIER Color Natural 102 Hair Dye Platinum"
+  },
+  {
+   "id": "3cbd2ce1-2747-4068-aace-52adffc9a4d8",
+   "canonical_name": "ГАРНИЕ Color Naturals 110",
+   "canonical_name_en": "GARNIER Color Naturals 110"
+  },
+  {
+   "id": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "canonical_name": "ГАРНИЕ Color Naturals 111",
+   "canonical_name_en": "GARNIER Color Naturals 111"
+  },
+  {
+   "id": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал 2.10",
+   "canonical_name_en": "GARNIER Hair Dye Natural 2.10"
+  },
+  {
+   "id": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "canonical_name": "ГАРНИЕ 3",
+   "canonical_name_en": "GARNIER 3"
+  },
+  {
+   "id": "793fb7ef-f1a9-40ab-bf4b-ab54ec2e68d1",
+   "canonical_name": "ГАРНИЕ Колор Нешнлс 3.61",
+   "canonical_name_en": "GARNIER Color Naturals 3.61"
+  },
+  {
+   "id": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "canonical_name": "ГАРНИЕ Фарба 4",
+   "canonical_name_en": "GARNIER Color Naturals 4"
+  },
+  {
+   "id": "650ca099-a31d-43fa-b842-e64efeb4353f",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 4.15",
+   "canonical_name_en": "GARNIER Color Naturals Hair Dye 4.15"
+  },
+  {
+   "id": "0222e9b7-028b-4c92-bdfd-787a286fb6e4",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал 4.3",
+   "canonical_name_en": "GARNIER Color Naturals Hair Color 4.3"
+  },
+  {
+   "id": "2c8ed7f8-3d44-41c9-b0a5-59e8195e263d",
+   "canonical_name": "ГАРНИЕ Колор Натурелс 4.5",
+   "canonical_name_en": "GARNIER Color Naturals 4.5"
+  },
+  {
+   "id": "b2eb19f5-c289-4763-9a3a-3224675ec189",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 4.61",
+   "canonical_name_en": "GARNIER Natural Hair Color 4.61"
+  },
+  {
+   "id": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 5",
+   "canonical_name_en": "GARNIER Color Naturals Hair Dye 5"
+  },
+  {
+   "id": "184dbc43-518e-4f69-af67-7a74987324fe",
+   "canonical_name": "ГАРНИЕ Боја За Коса Колор Натуранс 5.25",
+   "canonical_name_en": "GARNIER Hair Dye Color Naturals 5.25"
+  },
+  {
+   "id": "598fc1b9-7a37-4426-bf80-a53b71f947f4",
+   "canonical_name": "ГАРНИЕ Колор Натурал 5.52",
+   "canonical_name_en": "GARNIER Color Naturals 5.52"
+  },
+  {
+   "id": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "canonical_name": "ГАРНИЕ 6",
+   "canonical_name_en": "GARNIER 6"
+  },
+  {
+   "id": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал 6.34",
+   "canonical_name_en": "GARNIER Color Naturals Hair Color 6.34"
+  },
+  {
+   "id": "d252537e-aec0-47d6-9073-970cb8494aef",
+   "canonical_name": "ГАРНИЕ Боја За Коса Колор Натуранс 6.41",
+   "canonical_name_en": "GARNIER Hair Dye Color Naturals 6.41"
+  },
+  {
+   "id": "98e2e3a7-f0c4-4fce-8eb9-f369558f1f2b",
+   "canonical_name": "ГАРНИЕ Натуралс Фарба За Коса 660 156г",
+   "canonical_name_en": "GARNIER Naturals Hair Color 660 156g"
+  },
+  {
+   "id": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал БР.7",
+   "canonical_name_en": "GARNIER Natural Hair Color Shade 7"
+  },
+  {
+   "id": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал 7.1",
+   "canonical_name_en": "GARNIER Natural Hair Dye 7.1"
+  },
+  {
+   "id": "88afac8c-477e-4a8d-9762-fdcbe43659f7",
+   "canonical_name": "ГАРНИЕ Колор Натуралс 7.3",
+   "canonical_name_en": "GARNIER Color Naturals 7.3"
+  },
+  {
+   "id": "dc4f954d-d174-451f-a328-9fd0775193e4",
+   "canonical_name": "ГАРНИЕ Боја За Коса Натурал 7",
+   "canonical_name_en": "GARNIER Natural 7 Hair Dye"
+  },
+  {
+   "id": "6190d986-8f0e-420b-b2ae-10ff89a1744d",
+   "canonical_name": "ГАРНИЕ Колор Натуралс 7Н",
+   "canonical_name_en": "GARNIER Color Naturals 7N"
+  },
+  {
+   "id": "4075a493-d457-4c48-87d3-495897f49067",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 8",
+   "canonical_name_en": "GARNIER Color Naturals Hair Dye 8"
+  },
+  {
+   "id": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 8.1",
+   "canonical_name_en": "GARNIER Natural Hair Color 8.1"
+  },
+  {
+   "id": "b8e66c76-4230-43d3-965e-9e711c6ced25",
+   "canonical_name": "ГАРНИЕ Фарба За Коса Колор 8.31",
+   "canonical_name_en": "GARNIER Hair Color Color 8.31"
+  },
+  {
+   "id": "c6b5e820-a4df-4782-a280-6ad630478661",
+   "canonical_name": "ГАРНИЕ Колор Натурал Боја За Коса 8Н",
+   "canonical_name_en": "GARNIER Color Naturals Hair Color 8N"
+  },
+  {
+   "id": "cf4d3c4c-0eeb-4a3b-95a3-c0cf4f3da591",
+   "canonical_name": "ГАРНИЕ Колор Натурал 9",
+   "canonical_name_en": "GARNIER Color Naturals 9"
+  },
+  {
+   "id": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "canonical_name": "ГАРНИЕ Колор Натуралс 9.1",
+   "canonical_name_en": "GARNIER Color Naturals 9.1"
+  },
+  {
+   "id": "19a059c8-0c7b-42c5-a27d-bd18e4b7f633",
+   "canonical_name": "ГАРНИЕ Боја За Коса Колор Натуралс 9Н",
+   "canonical_name_en": "GARNIER Color Naturals Hair Dye 9N"
+  },
+  {
+   "id": "bf001287-d69a-4553-8c40-8f78f74c9403",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Црна 1.0",
+   "canonical_name_en": "GARNIER Olia Hair Color Black 1.0"
+  },
+  {
+   "id": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "canonical_name": "ГАРНИЕ Фарба За Коса Олиа Кит 10.1",
+   "canonical_name_en": "GARNIER Hair Color Olia Kit 10.1"
+  },
+  {
+   "id": "55424b19-3ba6-407b-adf0-fb1cf998a773",
+   "canonical_name": "ГАРНИЕ Фарба Олио 110",
+   "canonical_name_en": "GARNIER Olia 110"
+  },
+  {
+   "id": "6b8746fb-f9b5-48ca-a589-51d129e3a178",
+   "canonical_name": "ГАРНИЕ Олиа 3.0",
+   "canonical_name_en": "GARNIER Olia 3.0"
+  },
+  {
+   "id": "d2783c78-f33a-4d9c-8478-851867f3ac52",
+   "canonical_name": "ГАРНИЕ Боја Olia 4.0",
+   "canonical_name_en": "GARNIER Olia 4.0"
+  },
+  {
+   "id": "79c717af-273b-4a76-94fe-4103a3e85c0c",
+   "canonical_name": "ГАРНИЕ Фарба Olia 4.12",
+   "canonical_name_en": "GARNIER Olia 4.12"
+  },
+  {
+   "id": "f830276d-73a8-4a6c-9428-a263df1a6306",
+   "canonical_name": "ГАРНИЕ Farba Olia 4.15",
+   "canonical_name_en": "GARNIER Olia 4.15"
+  },
+  {
+   "id": "3795cf3e-83a4-4b64-936e-e23f99bbff3d",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Кафена 5.0",
+   "canonical_name_en": "GARNIER Hair Dye Olia Brown 5.0"
+  },
+  {
+   "id": "84894122-0b5d-44bc-93fe-e91fa5798bf5",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Глоу И Браун 5.12",
+   "canonical_name_en": "GARNIER Olia Glow And Brown Hair Dye 5.12"
+  },
+  {
+   "id": "1f116e80-3489-440b-a205-9df7dba2b555",
+   "canonical_name": "ГАРНИЕ Олиа 5.3",
+   "canonical_name_en": "GARNIER Olia 5.3"
+  },
+  {
+   "id": "db920486-110d-4116-8104-f294d064e40e",
+   "canonical_name": "ГАРНИЕ Олиа Кит 5.52 Гласи Мерло",
+   "canonical_name_en": "GARNIER Olia Kit 5.52 Glace Merlot"
+  },
+  {
+   "id": "bebc8334-b28e-440c-80c8-e193193259e3",
+   "canonical_name": "ГАРНИЕ Фарба Olia 6",
+   "canonical_name_en": "GARNIER Olia 6"
+  },
+  {
+   "id": "aeae67fc-3d5e-494c-a3cf-4eb70896a3d4",
+   "canonical_name": "ГАРНИЕ Фарба Олио 6.12",
+   "canonical_name_en": "GARNIER Olia 6.12"
+  },
+  {
+   "id": "298ace66-3faa-4bdb-8478-bd5812449214",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Златно Светло Кафена 6.3",
+   "canonical_name_en": "GARNIER Hair Dye Olia Golden Light Brown 6.3"
+  },
+  {
+   "id": "cb2e84e1-5238-4d0d-8231-7edae5d9ffdc",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Интензивно Црвена 6.60",
+   "canonical_name_en": "GARNIER Hair Dye Olia Intense Red 6.60"
+  },
+  {
+   "id": "037be5d8-5bf8-423a-b7b5-a1c49a3ad0ed",
+   "canonical_name": "ГАРНИЕ Олиа 6.66",
+   "canonical_name_en": "GARNIER Olia 6.66"
+  },
+  {
+   "id": "98a4edf0-ec98-4ca2-8da5-f0562ae68a27",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Темно Плава 7.0",
+   "canonical_name_en": "GARNIER Hair Dye Olia Dark Blonde 7.0"
+  },
+  {
+   "id": "bda7be6f-3052-41ff-9159-c8bbdf82f065",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Беж Темно Плава 7.13",
+   "canonical_name_en": "GARNIER Olia Kit 7.13 Beige Dark Blue"
+  },
+  {
+   "id": "49cf99eb-033c-47a0-808c-a141b79b630c",
+   "canonical_name": "ГАРНИЕ Фарба Olia 7.40",
+   "canonical_name_en": "GARNIER Olia 7.40"
+  },
+  {
+   "id": "8b076857-7be5-4a0e-a0cc-926eacb19606",
+   "canonical_name": "ГАРНИЕ Фарба Olia 8",
+   "canonical_name_en": "GARNIER Olia 8"
+  },
+  {
+   "id": "1f43228f-5089-4f78-ae84-a7e104e59fbb",
+   "canonical_name": "ГАРНИЕ Боја За Коса Олиа Светло Плава 9.0",
+   "canonical_name_en": "GARNIER Hair Dye Olia Light Blonde 9.0"
+  }
+ ],
+ "links": [],
+ "merged": [],
+ "images": []
+}

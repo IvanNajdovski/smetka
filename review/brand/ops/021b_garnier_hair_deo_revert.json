@@ -1,0 +1,371 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnierusa.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "109c5e10-68a6-40f2-abdf-980c0eef5a84",
+   "canonical_name": "ГАРНИЕ Ботаник Терапи Авокадо Регенератор За Коса 200мл",
+   "canonical_name_en": "GARNIER Botanic Therapy Avocado Hair Conditioner 200ml"
+  },
+  {
+   "id": "446f3cb4-cad6-4e61-a0a2-cc74deede239",
+   "canonical_name": "ГАРНИЕ Ботаник Третман За Коса Авокадо 200мл",
+   "canonical_name_en": "GARNIER Botanic Hair Treatment Avocado 200ml"
+  },
+  {
+   "id": "789aba3d-0f1a-48a0-a3d5-e2fc58f1f36c",
+   "canonical_name": "ГАРНИЕ Гарниер Ботаник Маска За Коса Рицинус И Бадем 340мл",
+   "canonical_name_en": "GARNIER Botanic Hair Mask Castor And Almond"
+  },
+  {
+   "id": "0d1adf7c-c8e6-4505-8ea7-57076570bd2a",
+   "canonical_name": "ГАРНИЕ Маска За Коса Ботаник Овес 340мл",
+   "canonical_name_en": "GARNIER Hair Mask Botanic Oat 340ml"
+  },
+  {
+   "id": "b3591f5c-498d-4862-ab2c-324018482651",
+   "canonical_name": "ГАРНИЕ Витамин Ц Сет Мицеларна Вода, Дневен Крем И Серум Крем 400мл",
+   "canonical_name_en": "GARNIER Vitamin C Set Micellar Water, Day Cream And Serum Cream 400ml"
+  },
+  {
+   "id": "24076b49-86d1-4059-8af1-0266626b5220",
+   "canonical_name": "ГАРНИЕ Део Спреј Магнезиум 150мл",
+   "canonical_name_en": "GARNIER Deo Spray Magnesium 150ml"
+  },
+  {
+   "id": "dad900ef-50d1-4e6f-b9b6-8d5999576ee6",
+   "canonical_name": "ГАРНИЕ Магнезиум Део Спреј 150мл",
+   "canonical_name_en": "GARNIER Magnesium Deo Spray 150ml"
+  },
+  {
+   "id": "31ad3878-da23-4abf-b24d-e743e3190432",
+   "canonical_name": "ГАРНИЕ Део Спреј Хијалурон 150мл",
+   "canonical_name_en": "GARNIER Deo Spray Hyaluron 150ml"
+  },
+  {
+   "id": "caeb2dda-5204-487f-95a8-dc52cb4b191c",
+   "canonical_name": "ГАРНИЕ Ролон За Жени Хијалурон 50 мл",
+   "canonical_name_en": "GARNIER Roll-On For Women Hyaluronic 50 ml"
+  },
+  {
+   "id": "9c7fddb5-82b4-4bdd-b3be-c1a8c6221ecf",
+   "canonical_name": "ГАРНИЕ Део Рол-Он Акшн Контрол Термик 50мл",
+   "canonical_name_en": "GARNIER Deo Roll-On Action Control Termic 50ml"
+  },
+  {
+   "id": "7ac6cee2-fb96-4213-9d2b-da5e2039fe6e",
+   "canonical_name": "ГАРНИЕ Део Спреј Экшн Контрол За Жени 150мл",
+   "canonical_name_en": "GARNIER Deo Spray Action Control For Women 150ml"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "793fb7ef-f1a9-40ab-bf4b-ab54ec2e68d1",
+   "gone": "3cc53e5d-a3f3-4429-bfbe-9bd8ce89c9df",
+   "name": "ГАРНИЕ Колор Натурал Боја За Коса 3.61",
+   "members": [
+    "dfcab5cc-5a97-40f0-9ff2-2fbe1a250c19"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "bcbab7db-a6e7-4fa6-9f6c-1c7c14e94f06",
+   "name": "ГАРНИЕ Колор Натурал Боја За Коса 4",
+   "members": [
+    "9c842687-c0b7-4d69-8cc1-97b002a44dfb"
+   ]
+  },
+  {
+   "keep": "184dbc43-518e-4f69-af67-7a74987324fe",
+   "gone": "b326560e-2bff-4c69-a719-d2e9af364b08",
+   "name": "ГАРНИЕ Колор Натурал Боја За Коса 5.25",
+   "members": [
+    "79964019-9089-41d2-9238-b74c98f1ff49"
+   ]
+  },
+  {
+   "keep": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "gone": "67597870-4444-4db8-adca-57e90c71ff8e",
+   "name": "ГАРНИЕ Олиа 10.1 Еши Веривери Лајт",
+   "members": [
+    "c32542e1-0e0a-458c-9de7-a15fed21e8fe"
+   ]
+  },
+  {
+   "keep": "d2783c78-f33a-4d9c-8478-851867f3ac52",
+   "gone": "3bea26d6-5f62-4e6d-ad68-332cca4033c7",
+   "name": "ГАРНИЕ Олиа 4.0 Темно Кафена",
+   "members": [
+    "1b8cfda2-2581-4103-ab17-934386590e35"
+   ]
+  },
+  {
+   "keep": "79c717af-273b-4a76-94fe-4103a3e85c0c",
+   "gone": "6520f290-f04c-4620-83a4-c82ace40a66c",
+   "name": "ГАРНИЕ Олиа 4.12 Темно Кафена",
+   "members": [
+    "ceccab3e-9da3-48c6-90aa-8e3467cd2fe0"
+   ]
+  },
+  {
+   "keep": "1f116e80-3489-440b-a205-9df7dba2b555",
+   "gone": "822ed709-b339-48c4-9de5-80f3ca1981ef",
+   "name": "ГАРНИЕ Олиа Кит 5.3 Златно Кафе",
+   "members": [
+    "e40471aa-fbd6-4374-82e5-1b19868ebf8d"
+   ]
+  },
+  {
+   "keep": "109c5e10-68a6-40f2-abdf-980c0eef5a84",
+   "gone": "bac1b819-0f78-449f-b622-28c75db6a3df",
+   "name": "ГАРНИЕ Ботаник Терапи Авокадо Регенератор 200мл",
+   "members": [
+    "dc9c019c-f7ed-4354-a810-02f92d155129",
+    "3e2d768c-340d-4295-aeeb-107a79858565",
+    "bdec2dfc-de91-4b60-a019-9175b3aa82c3",
+    "0a5a78f5-0268-4a12-a752-0020245fc336"
+   ]
+  },
+  {
+   "keep": "74b93b2c-9b54-4d6e-b0c9-d987c9171978",
+   "gone": "b036ef8b-9cd1-4817-963b-39be71f9c3e9",
+   "name": "ГАРНИЕ Регенератор Мед И Прополис 200мл",
+   "members": [
+    "8c4ff73f-9edb-4b78-a3eb-daf7f5e7cb2b"
+   ]
+  },
+  {
+   "keep": "1d9087a3-8234-402c-8254-18610f3f81a9",
+   "gone": "ddcaef59-987e-46d6-b74c-22a2d392197a",
+   "name": "ГАРНИЕ Регенератор Рицин Оил 200мл",
+   "members": [
+    "cd095bb4-b02f-420b-bf20-17625fb50680"
+   ]
+  },
+  {
+   "keep": "446f3cb4-cad6-4e61-a0a2-cc74deede239",
+   "gone": "ffbb6c58-3e3e-4b23-9f01-c199a2b1713d",
+   "name": "ГАРНИЕ Ботаник Третман За Коса Авокадо 200мл",
+   "members": [
+    "546b833c-df8f-46e0-a09d-301c1c79e6d5"
+   ]
+  },
+  {
+   "keep": "446f3cb4-cad6-4e61-a0a2-cc74deede239",
+   "gone": "cc366e0d-5e56-47f7-b7e4-7285ac3333b3",
+   "name": "ГАРНИЕ БТ Авокадо Ливин 200мл",
+   "members": [
+    "125e175d-fa11-49ba-b491-8cb7b65b5d4c"
+   ]
+  },
+  {
+   "keep": "620320a7-7632-4dae-9ea8-56488408006d",
+   "gone": "98474700-25e5-4577-902d-1f3a5d8e9ac2",
+   "name": "ГАРНИЕ Ботаник Маска Коса Авокадо 340мл",
+   "members": [
+    "a223009c-2e40-4b05-a09a-ab2af9f23d86"
+   ]
+  },
+  {
+   "keep": "3fecb7bf-2a69-4059-bb3e-45f815ec40e8",
+   "gone": "7a4314c9-a912-47d5-84d2-5051114778ba",
+   "name": "ГАРНИЕ Ботаник Маска За Коса Јаглен 340мл",
+   "members": [
+    "497b8db2-f70c-413b-8f77-dba6302cf6d1"
+   ]
+  },
+  {
+   "keep": "5e1091e3-48bd-4c8b-902b-105df962a99d",
+   "gone": "9d03db90-dd0c-4b4c-9b40-35831b143fa8",
+   "name": "ГАРНИЕ Ботаник Маска За Коса Мед И Прополис 340мл",
+   "members": [
+    "bccb7589-2748-4673-a602-ccf75d4dc224"
+   ]
+  },
+  {
+   "keep": "5e1091e3-48bd-4c8b-902b-105df962a99d",
+   "gone": "a0d6c56f-9e01-4138-9d5c-8123e5a67ac9",
+   "name": "ГАРНИЕ Гар. Ботаник Мед И Прополис Маска За Коса",
+   "members": [
+    "4644f779-aed0-4797-8237-873d4e476df5"
+   ]
+  },
+  {
+   "keep": "789aba3d-0f1a-48a0-a3d5-e2fc58f1f36c",
+   "gone": "4d1ba812-3e45-498b-bdf7-4df4ceb3e7a4",
+   "name": "ГАРНИЕ Ботаник Терапи Маска За Коса Бадемово Масло 340мл",
+   "members": [
+    "0dd52aac-a30f-4491-a51e-ea494796f36c"
+   ]
+  },
+  {
+   "keep": "789aba3d-0f1a-48a0-a3d5-e2fc58f1f36c",
+   "gone": "2e1499f4-333f-48e7-a713-72266d520a47",
+   "name": "ГАРНИЕ Масло За Коса Рицинус И Бадем 340мл",
+   "members": [
+    "928f64ad-1447-431d-b02a-80aaae20fe73"
+   ]
+  },
+  {
+   "keep": "789aba3d-0f1a-48a0-a3d5-e2fc58f1f36c",
+   "gone": "ec82e278-9073-4755-b6e5-d1042ef72eb1",
+   "name": "ГАРНИЕ Ботаник Рицинус И Бадем Масло За Коса",
+   "members": [
+    "7ac769ae-a85c-4339-a31c-b5e01df1c252"
+   ]
+  },
+  {
+   "keep": "0d1adf7c-c8e6-4505-8ea7-57076570bd2a",
+   "gone": "7bf6ce4a-e739-4973-a174-96fc3f588241",
+   "name": "ГАРНИЕ Гар. Ботаник Овес Маска За Коса",
+   "members": [
+    "a0717def-6dee-439f-8876-14819faa6a32"
+   ]
+  },
+  {
+   "keep": "b3591f5c-498d-4862-ab2c-324018482651",
+   "gone": "9eb56896-a21b-4a5a-89f5-3c41391edfde",
+   "name": "ГАРНИЕ Сет Витамин Ц",
+   "members": [
+    "d57ac659-ebb5-41e9-82aa-c4de73bd53cc"
+   ]
+  },
+  {
+   "keep": "b3591f5c-498d-4862-ab2c-324018482651",
+   "gone": "af50bf0b-f4ab-4b39-a1b3-a0dffb8d4cd2",
+   "name": "ГАРНИЕ Ц Витамин Сет",
+   "members": [
+    "c5f47f06-5c32-4bd7-a868-ab72d595e3c1"
+   ]
+  },
+  {
+   "keep": "24076b49-86d1-4059-8af1-0266626b5220",
+   "gone": "641534b7-22be-47e1-8479-d0dd6cd84507",
+   "name": "ГАРНИЕ Део Спреј Мен Магнезиум 150мл",
+   "members": [
+    "316e8cbe-368e-49e5-8a34-b0d2190d933e"
+   ]
+  },
+  {
+   "keep": "24076b49-86d1-4059-8af1-0266626b5220",
+   "gone": "d8094c40-f531-4a6c-be0c-fc27a0163dcb",
+   "name": "ГАРНИЕ Gar.men Magnezium Deo Sprej 150",
+   "members": [
+    "c8e69422-8bf9-46d4-a7ab-54497086722f"
+   ]
+  },
+  {
+   "keep": "dad900ef-50d1-4e6f-b9b6-8d5999576ee6",
+   "gone": "10a85445-51a7-4467-8aee-88f4d9963fc0",
+   "name": "ГАРНИЕ Део Ж Магнезиум 150мл",
+   "members": [
+    "5108f461-3848-4741-b413-0a6fec4fddaf"
+   ]
+  },
+  {
+   "keep": "dad900ef-50d1-4e6f-b9b6-8d5999576ee6",
+   "gone": "67590cbd-d76f-4e53-9b01-b8bddfa4e91e",
+   "name": "ГАРНИЕ Дезодоранс Magnesium Спреј 150мл",
+   "members": [
+    "52bac6cf-6ab6-4886-a7e6-f37e8e97f91b"
+   ]
+  },
+  {
+   "keep": "4a7de9e6-1d41-40e8-ad29-5f344d83c213",
+   "gone": "915d7c0c-0236-4d56-99e7-b8cd825df993",
+   "name": "ГАРНИЕ Дезодоранс Clinic Roll-On За Жени 50мл",
+   "members": [
+    "c3c2bc2e-ed96-45d6-b0b9-bb00cbcbdca3"
+   ]
+  },
+  {
+   "keep": "31ad3878-da23-4abf-b24d-e743e3190432",
+   "gone": "454019a6-112a-468d-b242-d0e67ad4a42f",
+   "name": "ГАРНИЕ Дезодоранс Women Хијалурон Спреј",
+   "members": [
+    "86c5dfbb-fcd2-43b6-aa39-7fdbae97d0b8"
+   ]
+  },
+  {
+   "keep": "31ad3878-da23-4abf-b24d-e743e3190432",
+   "gone": "8edba968-faff-4d18-a006-5298355e7c76",
+   "name": "ГАРНИЕ Део Спреј Хијалуроник Кеар Сензитив 150мл",
+   "members": [
+    "52b3bec7-ee98-4f38-b123-75833b58d0d1"
+   ]
+  },
+  {
+   "keep": "caeb2dda-5204-487f-95a8-dc52cb4b191c",
+   "gone": "731f679b-d13b-4215-9f14-f3c49543665d",
+   "name": "ГАРНИЕ Ролон Хијалурон 50мл",
+   "members": [
+    "0941d879-0969-4af8-8b63-cbb56dd05db6"
+   ]
+  },
+  {
+   "keep": "caeb2dda-5204-487f-95a8-dc52cb4b191c",
+   "gone": "9fec7186-1aa0-4a91-91b0-9b033d5c216f",
+   "name": "ГАРНИЕ Дезодоранс Women Хијалурон Roll-On",
+   "members": [
+    "a82a5594-9cc4-489a-a6ca-74089cf66c71"
+   ]
+  },
+  {
+   "keep": "9c7fddb5-82b4-4bdd-b3be-c1a8c6221ecf",
+   "gone": "0f8718a5-ef07-4059-a58f-7ac79878559b",
+   "name": "ГАРНИЕ Део Екшн Контрол Термик Ролон 50мл",
+   "members": [
+    "e90c6741-f879-4222-86ee-1568619f6ec6"
+   ]
+  },
+  {
+   "keep": "9c7fddb5-82b4-4bdd-b3be-c1a8c6221ecf",
+   "gone": "f8c1dba9-df31-4055-b50a-437933be6d27",
+   "name": "ГАРНИЕ Gar.action Control Termic Roll-On",
+   "members": [
+    "f449f2dc-c1e2-437b-9503-8550831b58ba"
+   ]
+  },
+  {
+   "keep": "9c7fddb5-82b4-4bdd-b3be-c1a8c6221ecf",
+   "gone": "d411adb7-deb3-4a07-97ee-9d2a0cd04650",
+   "name": "ГАРНИЕ Део Актион Контрола Рол Он 50мл",
+   "members": [
+    "99133a4f-cf8c-46bf-ba1f-7c243bd2f016"
+   ]
+  },
+  {
+   "keep": "7ac6cee2-fb96-4213-9d2b-da5e2039fe6e",
+   "gone": "fa25f648-b87b-4349-99d8-3d053af6adbd",
+   "name": "ГАРНИЕ Gar.action Control Termic Deo",
+   "members": [
+    "62287557-0b5b-4558-8914-90f7a3f2ed00"
+   ]
+  }
+ ],
+ "images": []
+}

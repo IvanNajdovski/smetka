@@ -1,0 +1,1509 @@
+{
+ "brand": {
+  "id": "10773c50-8bdc-477f-8699-a79420b2ea41",
+  "canonical_name": "Гарние",
+  "canonical_name_en": "Garnier",
+  "website_url": "https://www.garnierusa.com",
+  "logo_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-logo-78a172b971.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10773c50-8bdc-477f-8699-a79420b2ea41-image.webp",
+  "logo_source_url": null,
+  "description": "Garnier is L'Oréal's French beauty brand for hair and skin. It makes Olia and Color Naturals hair colour, Fructis hair care, micellar water and Botanical skin care.",
+  "notes": null,
+  "manufacturer_id": "d0108a01-be99-4bc9-b5cf-e0677777da1e"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гарние е францускиот бренд за убавина на L'Oréal за коса и кожа. Произведува бои за коса Olia и Color Naturals, нега за коса Fructis, мицеларна вода и нега за кожа Botanical."
+  ],
+  [
+   "sq",
+   null,
+   "Garnier është marka franceze e bukurisë e L'Oréal për flokët dhe lëkurën. Prodhon ngjyrat e flokëve Olia dhe Color Naturals, kujdesin për flokët Fructis, ujë micelar dhe kujdesin për lëkurën Botanical."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "15939c73-fc2a-4a5d-a850-dc2c1c8daf91",
+   "from": "5335bd6f-4a19-40ce-a719-70da34fdc05a",
+   "to": "9a912f43-45c3-4172-9f38-6f2729e6eb54"
+  },
+  {
+   "silver": "f34e20a3-7239-4ba1-a1e9-20818c5049bf",
+   "from": "dc4f954d-d174-451f-a328-9fd0775193e4",
+   "to": "3bc20058-377f-4bfc-b234-417385ead5d8"
+  },
+  {
+   "silver": "35f589e4-a21e-4fcc-807c-26aa8464bb65",
+   "from": "dc4f954d-d174-451f-a328-9fd0775193e4",
+   "to": "6190d986-8f0e-420b-b2ae-10ff89a1744d"
+  },
+  {
+   "silver": "61a4deaf-c10a-4c7a-9bb8-46974486f31f",
+   "from": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "to": "4075a493-d457-4c48-87d3-495897f49067"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "0222e9b7-028b-4c92-bdfd-787a286fb6e4",
+   "gone": "7935e557-858a-43b1-ba43-4bd3bfc3f7c9",
+   "name": "ГАРНИЕ Фарба Color Naturals 4.3",
+   "members": [
+    "3f8716ca-5db8-4d27-87a6-2996b05d9f96"
+   ]
+  },
+  {
+   "keep": "0222e9b7-028b-4c92-bdfd-787a286fb6e4",
+   "gone": "80b736fb-fcad-4046-b1a8-a4b8234bfd9d",
+   "name": "ГАРНИЕ Color Natural 4.3 Боја За Коса 013",
+   "members": [
+    "8db9fbbf-cf7b-4fb1-a664-e3169ffd65e4",
+    "1df7f23e-ce5c-47f1-9ed1-4cc13f6e6fd5"
+   ]
+  },
+  {
+   "keep": "0222e9b7-028b-4c92-bdfd-787a286fb6e4",
+   "gone": "28ba3989-965f-4182-8e5b-fb75784606ef",
+   "name": "ГАРНИЕ Колор Натурал 4.3",
+   "members": [
+    "f68afbd3-f100-448e-865b-96720c1bf27f"
+   ]
+  },
+  {
+   "keep": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "gone": "5335bd6f-4a19-40ce-a719-70da34fdc05a",
+   "name": "ГАРНИЕ Колор Натуралс 1.0",
+   "members": [
+    "e8f43d9a-033d-49b3-a1fa-cb68dc1c4416",
+    "b50c4789-0b88-4cdd-ab63-de69b346d950"
+   ]
+  },
+  {
+   "keep": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "gone": "adfa5e5a-403e-4b03-95e7-096bb9ec61a9",
+   "name": "ГАРНИЕ Боја За Коса Натуралс 1",
+   "members": [
+    "a42bb275-a2b0-4410-9dc0-c9531a05019d",
+    "158f6bf1-63ff-4627-8ae6-09f1a522fdc9"
+   ]
+  },
+  {
+   "keep": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "gone": "d77556b0-a304-46bc-980a-1c2e4db4162e",
+   "name": "ГАРНИЕ 1",
+   "members": [
+    "c6655151-429e-4cc8-b08e-fa625c937a41"
+   ]
+  },
+  {
+   "keep": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "gone": "a13a956d-1a9c-4a9e-b060-b9a8a685e160",
+   "name": "ГАРНИЕ Фарба БР.1",
+   "members": [
+    "78f7dc0a-0dc2-4533-a61a-17e543a098b4",
+    "587f9d01-393c-4078-8fc2-2cc35bc1e4bc"
+   ]
+  },
+  {
+   "keep": "1f3f19e2-fbe2-43c5-a3df-48fbd7bee052",
+   "gone": "6608769e-a3a8-455e-8e66-6b851967a5a0",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 1 156г",
+   "members": [
+    "d239e613-e3df-4f43-a0d9-826df20a6bca"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "de1b4607-e3db-426e-9890-215cb465b360",
+   "name": "ГАРНИЕ Color Naturals 6",
+   "members": [
+    "4709d68a-4870-4595-bf96-355e4d95515c"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "2484aedb-1317-4e40-9f4b-9322695a185b",
+   "name": "ГАРНИЕ Фарба За Коса Колор Натуралс 6",
+   "members": [
+    "2ff2d102-97df-4bfe-8185-7798f78196db"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "8a1d15d7-f5af-491e-b1a2-287f570dfd7a",
+   "name": "ГАРНИЕ Фарба За Коса Колор Натуралс 6.0",
+   "members": [
+    "0d400cf0-9a8a-4ff2-97bf-b1178d344fd8"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "664ae42e-e73c-40a5-8086-4a14317d6892",
+   "name": "ГАРНИЕ Колор Натуралс 6",
+   "members": [
+    "90b6d13f-6a17-4685-bdc5-b83dde7e0888"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "f967c5a7-55eb-4f27-891c-d3d9e6d669a6",
+   "name": "ГАРНИЕ Color Natural 6 Боја За Коса 005",
+   "members": [
+    "04449b5c-d2c8-44d3-8021-d2c577218e18"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "9bd039de-a7a8-444f-bac5-fece71a5bf28",
+   "name": "ГАРНИЕ Фарба БР.6",
+   "members": [
+    "4e76bdf2-a535-423e-8132-d232b8d5ea5b",
+    "aa542540-8e4e-4ca8-bfac-e8dd470d0cde"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "746dd94e-a10c-45b4-bf81-e59962315770",
+   "name": "ГАРНИЕ Боја За Коса Натуран 6",
+   "members": [
+    "24402b75-9c26-495a-ace9-e5e066fd539b",
+    "87f4077b-c8b4-46d6-ab05-9cb79b709712"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "ece90bd5-513d-40ac-b69a-861a8d1f0d74",
+   "name": "ГАРНИЕ Фарба 6",
+   "members": [
+    "488edce7-6bef-42cd-91a9-5a02f2c27d55",
+    "035bcdd3-1eed-48ff-a960-bc554c4203bf"
+   ]
+  },
+  {
+   "keep": "1f16eb38-e10e-40c5-99fa-6296fe3ee470",
+   "gone": "de81b541-a74d-4571-b34b-f1199ed024bf",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 6 156г",
+   "members": [
+    "8b1e984e-6392-4a49-ad85-f22dcf5e3c1c"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "2d68f869-bdca-4591-8c69-70eaa86b1e44",
+   "name": "ГАРНИЕ Колор Натурал 5",
+   "members": [
+    "620273c5-ff57-4418-b48f-f39f7ddee54f"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "ce23cff5-5b2b-4b5a-a4d6-43862b131e51",
+   "name": "ГАРНИЕ Фарба Color Naturals 5",
+   "members": [
+    "22b92c83-46e3-4408-a456-91cf6dba8c41"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "e06f4f51-e503-498e-8def-36bbdc1bda7e",
+   "name": "ГАРНИЕ Color Naturals 5",
+   "members": [
+    "909ce2a8-1e21-432b-8d82-6bd61f10b668"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "9deb9a73-e0f6-4bc3-83a2-7b7e3ab798ad",
+   "name": "ГАРНИЕ Color Naturals 5.0",
+   "members": [
+    "27cb9ae0-7953-4ad5-b5fb-ca6ddbe30b1a"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "f862ab6f-7758-48fa-b1db-901cb1ddcfe4",
+   "name": "ГАРНИЕ Боја За Коса Натурал Бр.5",
+   "members": [
+    "7d5a6887-06be-45fa-9d8c-a22cdd06c2a3"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "15b5cb08-0eec-4583-b41d-200b8fbfde23",
+   "name": "ГАРНИЕ 5",
+   "members": [
+    "6a7d94e0-4731-4502-a2f3-356075bdee1b"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "1954674f-cf59-4872-9754-b7edac3c6fdc",
+   "name": "ГАРНИЕ Color Natural 5 Боја За Коса 004",
+   "members": [
+    "a289b251-7151-4a3c-a69e-d88346149906"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "568e6bcf-c731-4ce3-9ee1-eb8599d29835",
+   "name": "ГАРНИЕ Фарба БР.5",
+   "members": [
+    "0127fcd5-5827-4700-82f9-8ee7f2423c66"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "caa1e2b1-d60d-4f56-aef3-6c7f4bd1252d",
+   "name": "ГАРНИЕ Колор Натуралс 5",
+   "members": [
+    "501bffd9-eb0a-4fc3-9eda-a59a129b7af7"
+   ]
+  },
+  {
+   "keep": "f21c7515-dc7d-492c-9a01-d640119033c0",
+   "gone": "e12c8669-1319-4299-94e7-37124f791631",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 5 156г",
+   "members": [
+    "51b5634b-d8c0-48ef-9c94-7ea858938444"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "b62bdd4f-4174-49c1-8c56-5b8c9643f754",
+   "name": "ГАРНИЕ Колор Натуралс 3.0",
+   "members": [
+    "4061b570-d7e1-4022-9770-3c35cbd2b94d"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "d581be31-b1f8-437d-8016-8df2f65cae6a",
+   "name": "ГАРНИЕ Фарба 3",
+   "members": [
+    "0112386e-3101-47e8-b5b2-c7a62265f78a"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "2850f343-1e2a-47c3-bbd9-b573edde08c9",
+   "name": "ГАРНИЕ Колор Натурал 3",
+   "members": [
+    "a1cd6b19-5dc6-4dfa-9497-7b9482487bd2"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "7c03e9d6-7b6b-47ef-bba2-5c95c0d6d108",
+   "name": "ГАРНИЕ 3",
+   "members": [
+    "a262d13a-fb2b-45d2-82d6-74225a6a5925"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "d91e754f-f6df-4eae-bf3b-cbfa1e9bee37",
+   "name": "ГАРНИЕ Фарба За Коса 3",
+   "members": [
+    "39607b08-7238-4893-ba53-cce01ac3c8cc"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "13b8794e-92e1-4f25-826d-77b628e9bab7",
+   "name": "ГАРНИЕ Gar.color NAT.3 Farba Za Kosa (TP)",
+   "members": [
+    "f5eb1541-ffa2-403b-ba2f-4f5484e36f58",
+    "71eb6f12-5a89-4586-993c-b42cb70433ea"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "866dccd2-5464-4a04-976f-74ebbf6483e6",
+   "name": "ГАРНИЕ Color Natural 3 Боја За Коса 002",
+   "members": [
+    "b4bb41c0-3509-4ab3-b7c5-43a67352a825"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "f6600079-ccd9-487e-8813-d33f17bdf797",
+   "name": "ГАРНИЕ Боја За Коса Натуралс 3",
+   "members": [
+    "a28c6b50-64cf-491a-a987-8047356de7fc",
+    "70ead232-d18e-423d-93f8-ec80e1efa4ea"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "4719946b-e9c0-4590-9dd6-0ade645153bd",
+   "name": "ГАРНИЕ Колор Натуралс 3",
+   "members": [
+    "128391a2-6ced-4f75-9e92-a5286d73b2d9"
+   ]
+  },
+  {
+   "keep": "b2d1759d-e2a0-40f4-9305-721f320afc4b",
+   "gone": "ef1cc9f1-6bf8-4e54-8824-83d3e1ea77d9",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 3 156г",
+   "members": [
+    "74c6d2ec-a757-4d4c-8eb2-68d3d9a3fbf7"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "552b94d4-f1b8-49c4-a53f-ae18553742be",
+   "name": "ГАРНИЕ Фарба 7.10",
+   "members": [
+    "1b94f1a3-fff3-43c8-a82f-6027506b5e12",
+    "bf240dbf-d9b6-4231-b71b-0fc94d57e045"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "0b3758cf-5d3b-4f4e-a24a-c59186d05a16",
+   "name": "ГАРНИЕ Фарба Color Naturals 7.1",
+   "members": [
+    "b6306e7d-cb09-4d14-9404-c5f3d2a6261c"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "902270bf-30a6-45ad-9a04-bb880cd5c28d",
+   "name": "ГАРНИЕ 7.1",
+   "members": [
+    "bdee4155-3f5d-424e-b35c-44cf4461f638",
+    "43d348d6-977b-4af5-bc0e-40c9a3afc887"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "74a494d6-b2fc-4920-b251-be3ace5dba4b",
+   "name": "ГАРНИЕ Фарба За Коса Колор Натуралас 7.1",
+   "members": [
+    "b15835af-fc88-4071-a163-c1af77535a62",
+    "9986e769-3980-4ee3-bc1c-68f284b4affa"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "a73a6d24-13d2-41fa-b451-1b0aeb0eb74f",
+   "name": "ГАРНИЕ Color Naturals 7.10",
+   "members": [
+    "464993a5-3546-4c0f-ad74-ac24097b662e"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "557060a3-3d19-4e36-aadc-fd54fa1b2a54",
+   "name": "ГАРНИЕ Фарба За Коса 7.1",
+   "members": [
+    "af1d1053-eac3-4629-aa41-cdcf3bc6320e"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "2d82430b-9d96-4892-aea8-dfb40565aa3c",
+   "name": "ГАРНИЕ Color Natural 7.1 Боја За Коса 010",
+   "members": [
+    "404a8bd1-a462-45a3-b242-2a8b0229ae92"
+   ]
+  },
+  {
+   "keep": "c57a21dc-ee30-475c-be61-472c10d29748",
+   "gone": "474bef05-aa69-4e6b-8053-2369dbd35017",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 7.10 156г",
+   "members": [
+    "cabdd5f4-e837-491b-ba88-52b59938c141"
+   ]
+  },
+  {
+   "keep": "dc4f954d-d174-451f-a328-9fd0775193e4",
+   "gone": "2d49df28-5ada-4fb2-9534-1d59eab4b61d",
+   "name": "ГАРНИЕ Колор Натурал Боја За Коса 7.40 Еш Блонд",
+   "members": [
+    "644ba920-5ed7-4ab4-90cb-72aa6bb400a6"
+   ]
+  },
+  {
+   "keep": "dc4f954d-d174-451f-a328-9fd0775193e4",
+   "gone": "c4ef9bef-0c26-4b62-9efb-2183fb3b6e68",
+   "name": "ГАРНИЕ Боја За Коса Колор Натуралс Пепеласто Плава 7.40",
+   "members": [
+    "c4bca8fc-b5e2-451b-a1e4-16b2c2bc6d87"
+   ]
+  },
+  {
+   "keep": "88afac8c-477e-4a8d-9762-fdcbe43659f7",
+   "gone": "44a3533f-de59-4535-b27e-d03a13641542",
+   "name": "ГАРНИЕ Колор Натурал Боја За Коса 7.3",
+   "members": [
+    "a82a9fbe-99e6-4a3c-b805-f2f924940996"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "2ed89ee3-3638-4cbf-8725-68dd707ead7c",
+   "name": "ГАРНИЕ Фарба 7",
+   "members": [
+    "9ff7a6e6-0bac-445b-b9bb-ae2d0cfc5e3a"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "b6ab0705-6c29-49ba-a41d-496466746200",
+   "name": "ГАРНИЕ Color Natural 7 Боја За Коса 006",
+   "members": [
+    "aad8ca51-6aef-490d-8528-48db2deb8fba",
+    "78f6bc3c-1c87-4554-b681-a8cbfcfe3ba2"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "589f6ce9-679f-4833-8597-2f00d9240e24",
+   "name": "ГАРНИЕ Колор Натуралс 7",
+   "members": [
+    "313d5bc6-5c47-49da-b165-615e30cefa8b"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "6b501407-0998-4c0d-8401-8c7e8828965f",
+   "name": "ГАРНИЕ 7",
+   "members": [
+    "29d876e5-8553-43c4-a7c9-c59028913ed6"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "f387b6c0-5711-4e86-97d4-1cdf912c4012",
+   "name": "ГАРНИЕ 7",
+   "members": [
+    "8276b676-35ee-4fb8-8c51-92e8c084f5d0"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "1cd44452-5c3a-4b4f-b74c-d8fb633d9e09",
+   "name": "ГАРНИЕ Color Naturals 7",
+   "members": [
+    "a56dded9-0107-4d35-9c41-830255a4f71b"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "90f738be-d986-4249-b9f0-e8d76528578c",
+   "name": "ГАРНИЕ Фарба БР.7",
+   "members": [
+    "4bdff1ad-a4d0-4ca9-9872-f0a4f701103f"
+   ]
+  },
+  {
+   "keep": "3bc20058-377f-4bfc-b234-417385ead5d8",
+   "gone": "bc7c1aaa-b215-4eed-bc19-0bdb3bf8c527",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 7 156г",
+   "members": [
+    "ac2a75e4-23f6-4466-b3e1-64ea3e511f54"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "717035a3-262e-4741-9aeb-f0c828616614",
+   "name": "ГАРНИЕ Фарба Color Naturals 9.1",
+   "members": [
+    "05ab65da-efb7-48c7-b103-6403cf655993"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "fc838e00-9ced-4b75-b167-03b9cd64e7b3",
+   "name": "ГАРНИЕ Боја За Коса Натурал 9.1",
+   "members": [
+    "aef4f307-066e-43c6-be1e-c898dabd8e3c",
+    "30e62609-c953-438e-b717-50ec9bdeedba"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "31ee9177-e34b-4563-bae1-c26249a84ff8",
+   "name": "ГАРНИЕ Фарба За Коса 9.1",
+   "members": [
+    "a13b3ebd-2b35-4c85-9e05-1aca1687a98a",
+    "0299edb2-8412-4e86-94e6-f4f967bd5a3c"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "155d97a1-0af1-4e5e-9ac0-3c36bb72f711",
+   "name": "ГАРНИЕ Фарба 9.10",
+   "members": [
+    "3afb2dac-e767-4473-b1a9-e5fb7020c7cb",
+    "58247e3d-d9cb-4d7f-a03f-924af99dba3b"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "3eb076af-9c17-4948-b607-894a6d056d20",
+   "name": "ГАРНИЕ Color Natural 9.1 Боја За Коса 012",
+   "members": [
+    "8e6d7dca-f433-4467-a291-56e76a68c3fa"
+   ]
+  },
+  {
+   "keep": "a08c6f4f-dce4-42a3-a3fa-692a2f5c82e9",
+   "gone": "b69d505e-a6cd-45b8-911d-b54aa1a564f0",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 9.10 156г",
+   "members": [
+    "a4e7701e-faa8-4ef3-8bf3-ed063b7b2365"
+   ]
+  },
+  {
+   "keep": "bf001287-d69a-4553-8c40-8f78f74c9403",
+   "gone": "9e5f6a24-ec1f-469e-b975-e23bef0cef6a",
+   "name": "ГАРНИЕ Фарба Olio 1.0",
+   "members": [
+    "13e3514c-7951-437b-8251-3b141c8324f6"
+   ]
+  },
+  {
+   "keep": "bf001287-d69a-4553-8c40-8f78f74c9403",
+   "gone": "b3af8565-2b88-4bbb-abf7-6aee9d7fd4b2",
+   "name": "ГАРНИЕ Olia 1.0",
+   "members": [
+    "19a02c58-0012-4da9-b3e5-89c85dd34594"
+   ]
+  },
+  {
+   "keep": "bf001287-d69a-4553-8c40-8f78f74c9403",
+   "gone": "6d592442-329b-40bd-84aa-f84f3b0c18c0",
+   "name": "ГАРНИЕ Олиа Фарба За Коса 1.0 Најт Блек",
+   "members": [
+    "441d847b-ae68-47bb-b387-cf74f32d4875"
+   ]
+  },
+  {
+   "keep": "bf001287-d69a-4553-8c40-8f78f74c9403",
+   "gone": "c8790ede-793e-48bd-99b2-bd9d21f6b998",
+   "name": "ГАРНИЕ Gar.olia 1.0 Night Deep Black Farba",
+   "members": [
+    "16ee04c3-55f6-40f0-b855-f3182fd52308"
+   ]
+  },
+  {
+   "keep": "3795cf3e-83a4-4b64-936e-e23f99bbff3d",
+   "gone": "c1259ffe-9480-444c-944b-c5fd4081fcfd",
+   "name": "ГАРНИЕ Боја За Коса Olia 5",
+   "members": [
+    "fa73bf21-9de5-4a40-879e-944a4c040010"
+   ]
+  },
+  {
+   "keep": "3795cf3e-83a4-4b64-936e-e23f99bbff3d",
+   "gone": "9bff91fc-f1e0-402f-afe8-44f875e037ec",
+   "name": "ГАРНИЕ Олиа 5.0",
+   "members": [
+    "7f1c4c2d-c066-466d-8e54-f5be22344e8c"
+   ]
+  },
+  {
+   "keep": "3795cf3e-83a4-4b64-936e-e23f99bbff3d",
+   "gone": "a438caee-9f7e-41a2-a455-e874fa699a25",
+   "name": "ГАРНИЕ Olia 5.0",
+   "members": [
+    "0dd86689-44f3-48e6-b879-6760a25c146e"
+   ]
+  },
+  {
+   "keep": "037be5d8-5bf8-423a-b7b5-a1c49a3ad0ed",
+   "gone": "ceb8748d-ff5d-4b2c-b1a0-646673865df3",
+   "name": "ГАРНИЕ Фарба Olia 6.66",
+   "members": [
+    "e0217538-9f22-471e-9dbb-7b36d08a5a62"
+   ]
+  },
+  {
+   "keep": "037be5d8-5bf8-423a-b7b5-a1c49a3ad0ed",
+   "gone": "b75e5a81-1354-45bf-8d56-ab64fde68099",
+   "name": "ГАРНИЕ Олиа 6.66",
+   "members": [
+    "a30b2b98-fcdb-4737-a19c-e41d746b1706"
+   ]
+  },
+  {
+   "keep": "037be5d8-5bf8-423a-b7b5-a1c49a3ad0ed",
+   "gone": "3c85a614-aafb-4c22-adc3-1fea8b49b3a0",
+   "name": "ГАРНИЕ Олиа 6.66 Кармин Боја За Коса",
+   "members": [
+    "d5f28274-b458-42e9-8a0a-d1c709e12f63"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "eb820bcb-ab6b-4428-846b-f259b6d0098a",
+   "name": "ГАРНИЕ Фарба Color Sensation 111",
+   "members": [
+    "9047ad06-693e-44f2-8ea9-7fffa8c7b33b"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "df9e34ea-55c8-4fbf-94e8-925dc762e679",
+   "name": "ГАРНИЕ Колор Натуралс 111",
+   "members": [
+    "666c2b88-a74d-4f56-8fef-f8c05eca3634"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "55ae45bd-fb8f-48c8-9cf4-3d5158dfa3f0",
+   "name": "ГАРНИЕ 111",
+   "members": [
+    "e6df55b2-6b40-4785-a26c-431fc87680b7"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "ffd5348f-8873-4d67-a27b-d03420fb9c5d",
+   "name": "ГАРНИЕ 111",
+   "members": [
+    "de4df341-18fb-4961-8fa5-d2035703d2a7"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "402ee866-dc0f-45e8-af9f-b2134ca7a685",
+   "name": "ГАРНИЕ Фарба За Коса 111",
+   "members": [
+    "3dfa8e37-1082-462e-9da0-8c2caab32dbc",
+    "06a11546-ac37-444b-a94a-01839b9aab22"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "9bb1a98d-d0ce-4d93-abb9-fd77b46959db",
+   "name": "ГАРНИЕ Фарба БР.111",
+   "members": [
+    "35567e56-18b0-46a2-9a69-df814dd17651"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "1328ae22-47d4-4cf5-a76d-58b2d50c8429",
+   "name": "ГАРНИЕ Color Natural 111 Боја За Коса 018",
+   "members": [
+    "8db2e186-bf51-47e8-84ad-ff9520707a95"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "6ddd4c29-37be-41d4-94f7-87f7feaef1a1",
+   "name": "ГАРНИЕ Колор Натурал Блонд 111",
+   "members": [
+    "95bae891-9b1a-4c47-89e7-2ea30dcf96e0",
+    "dd840f9d-c385-4ced-95f5-b059310bdf2c"
+   ]
+  },
+  {
+   "keep": "afc4fb10-9156-4ee8-8ef0-6ab8a6b78d68",
+   "gone": "d7101f4b-149c-44aa-b269-4b072f037de3",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 111 156г",
+   "members": [
+    "7ab3bd1f-3e2a-43a7-b531-8c22f474e29e"
+   ]
+  },
+  {
+   "keep": "bebc8334-b28e-440c-80c8-e193193259e3",
+   "gone": "7f97b066-eb49-4a32-bf8a-d63c9b150935",
+   "name": "ГАРНИЕ Олиа 6.0",
+   "members": [
+    "eb62093d-7f2c-4956-9f51-2a43f06d38a6"
+   ]
+  },
+  {
+   "keep": "bebc8334-b28e-440c-80c8-e193193259e3",
+   "gone": "53ea6c39-e75e-4ec4-9db8-9cb8f2038464",
+   "name": "ГАРНИЕ Олиа 6.0 Светло Кафена",
+   "members": [
+    "7ef919c4-aa03-4a1a-9bb5-28e691443f57"
+   ]
+  },
+  {
+   "keep": "bebc8334-b28e-440c-80c8-e193193259e3",
+   "gone": "ada54140-9818-40b8-935b-384b37e2f64e",
+   "name": "ГАРНИЕ Боја За Коса Олиа Светло Кафена 6.0",
+   "members": [
+    "804fc66a-99ba-4f50-a033-ebc9204bbd0d"
+   ]
+  },
+  {
+   "keep": "c6b5e820-a4df-4782-a280-6ad630478661",
+   "gone": "056d3b44-4182-4bc4-9336-a0398a459903",
+   "name": "ГАРНИЕ Колор Натуралс 8Н",
+   "members": [
+    "7985320e-e16e-4ec7-ab1e-f3af1734b2b4"
+   ]
+  },
+  {
+   "keep": "c6b5e820-a4df-4782-a280-6ad630478661",
+   "gone": "d46ec558-e246-4a18-86bf-89caddca5bf1",
+   "name": "ГАРНИЕ Колорнатуралс 8N",
+   "members": [
+    "db8df336-4f8f-40bd-a6b3-e76e3b4bb6eb",
+    "166d70ab-7cbd-46ec-8bb6-f7eaf5fd3565"
+   ]
+  },
+  {
+   "keep": "c6b5e820-a4df-4782-a280-6ad630478661",
+   "gone": "dc834e99-fa20-41ec-b803-3a105fec53ed",
+   "name": "ГАРНИЕ 8Н Фарба",
+   "members": [
+    "400aa388-796c-46f8-9606-95c0d4d998a4"
+   ]
+  },
+  {
+   "keep": "c6b5e820-a4df-4782-a280-6ad630478661",
+   "gone": "172df3d9-7ec1-44a6-bd2f-2696fcce43e4",
+   "name": "ГАРНИЕ Color Natural 8N Боја За Коса 030",
+   "members": [
+    "cc41a1f4-f78f-44b0-a1c2-85b24d32d675"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "d06800bf-ab88-4697-bdfb-25916928228a",
+   "name": "ГАРНИЕ Боја За Коса Натурал 8.1",
+   "members": [
+    "82a9e3ad-ac58-47d7-9c2e-0a82079b47e6",
+    "57f01f68-aeaf-439d-b0d5-9335cfc7b5f6"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "bfccc802-0ec1-4ea9-b052-721bc5a4bef0",
+   "name": "ГАРНИЕ Колор Натуралс 8.1",
+   "members": [
+    "8bb03489-f87d-4321-b5fb-f88a875c6f7d",
+    "1cb99549-8a17-40ed-9b18-4a32ab9b45f4"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "f906b696-ddee-4c7c-a611-69364b381df5",
+   "name": "ГАРНИЕ Color Naturals 8.10",
+   "members": [
+    "bebc513e-8b17-440a-9260-267a76c113a7"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "0813d3cc-9304-4a81-bd46-f95ed47728a2",
+   "name": "ГАРНИЕ Color Naturals 8.1",
+   "members": [
+    "caf5f31e-cfd0-47f5-b7f4-ae070f9c84e0"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "f80107fe-54eb-438e-a0de-79b3a378d195",
+   "name": "ГАРНИЕ 8.10",
+   "members": [
+    "447dbc81-820b-45f1-91b4-b05f17c8851f"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "99e20751-97bc-4e20-a16e-1a0359c58fc5",
+   "name": "ГАРНИЕ 8.1",
+   "members": [
+    "66bd6bf4-40b4-44a7-a48a-c5572eba9599"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "7ead5045-0c00-4d9a-bd47-8d2f6ec8c414",
+   "name": "ГАРНИЕ Фарба За Коса 8.1",
+   "members": [
+    "a594a90d-a701-46a5-a706-0e4018f6d4bf"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "dca78199-50dc-4390-9780-3d6f5cf66337",
+   "name": "ГАРНИЕ Фарба За Коса 8.10",
+   "members": [
+    "9b4d30c9-4b8f-47e9-a3ae-5826eb0b6de6"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "dcbfb23b-f09e-46a1-aa44-88f48342f77d",
+   "name": "ГАРНИЕ Color Natural 8.1 Боја За Коса 011",
+   "members": [
+    "13eebe36-d366-41de-ae73-ce4bafadced4"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "b2cb82b5-f140-4d96-968e-91251d9c705f",
+   "name": "ГАРНИЕ Color Naturals 8.1",
+   "members": [
+    "6c199023-61a3-4474-9d7f-7ff08b94ec73"
+   ]
+  },
+  {
+   "keep": "2012113b-0a3e-4175-b3c0-9c4ef12d0a8c",
+   "gone": "a003c17d-a491-45f2-8b2b-d14036545ede",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 8.10 156г",
+   "members": [
+    "0da30099-e959-4b86-b6c1-52a3c646ef62"
+   ]
+  },
+  {
+   "keep": "98a4edf0-ec98-4ca2-8da5-f0562ae68a27",
+   "gone": "43b79263-482a-4a7e-962a-7d71f97c35f0",
+   "name": "ГАРНИЕ Фарба Olia 7",
+   "members": [
+    "7aed10cb-9ce0-40b7-a380-699f895e3917"
+   ]
+  },
+  {
+   "keep": "98a4edf0-ec98-4ca2-8da5-f0562ae68a27",
+   "gone": "aa86126a-ff7d-4cd3-9e73-9bd509d769a2",
+   "name": "ГАРНИЕ Олиа 7.0",
+   "members": [
+    "da71eb60-eab9-40f7-93ce-8e373a4d148c"
+   ]
+  },
+  {
+   "keep": "98a4edf0-ec98-4ca2-8da5-f0562ae68a27",
+   "gone": "32e88c3d-60b7-4e58-a7ec-6bc1eb4446f6",
+   "name": "ГАРНИЕ Олиа Фарба За Коса 7.0 Темно Руса",
+   "members": [
+    "d28693f6-4a32-467d-90ff-7f2530f5e223"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "e965956e-5df4-4a32-a831-0b312559cf59",
+   "name": "ГАРНИЕ Color Naturals 4",
+   "members": [
+    "bb34a687-7d24-4775-96cf-576020c0ebfb"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "b1d9da3d-8b01-4354-a3d0-7d05043cf9eb",
+   "name": "ГАРНИЕ Колор Натуралс 4",
+   "members": [
+    "8ac341ab-7469-4366-8196-831c05a60be0"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "d7b53509-12cd-47d8-84e5-7942d5516dc0",
+   "name": "ГАРНИЕ 4",
+   "members": [
+    "0474f0b5-3015-4dbe-8113-7921a0b1b98b",
+    "7582f9cd-61a4-4fa7-a830-ba6f69ef5897"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "4f1a941a-76a6-4d3c-ac72-5d50e0b8fb69",
+   "name": "ГАРНИЕ Фарба За Коса 4",
+   "members": [
+    "39634503-c7d6-474c-88ce-4131b6f4d75f"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "f2acdb83-b8a2-436b-a3db-59c562199b52",
+   "name": "ГАРНИЕ 4",
+   "members": [
+    "7e2ac875-c019-4583-bbb4-29a3be8f3fa3"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "614fbc75-ac99-4cc2-94d2-5196a165049e",
+   "name": "ГАРНИЕ Color Natural 4 Боја За Коса 003",
+   "members": [
+    "2be4a103-c901-4f3b-864b-2c75a5f9964e"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "93bb84fd-aa59-4df7-aa23-8939203938e2",
+   "name": "ГАРНИЕ Колор Натуралс Боја За Коса 4",
+   "members": [
+    "4fea06dd-36af-4907-bd93-7bb056236693",
+    "fcda27ee-0d4c-4730-a03e-e736319c67eb",
+    "09aa3b84-791d-45a4-a225-1496965e2696"
+   ]
+  },
+  {
+   "keep": "32d78187-2bc2-4a27-99c4-474cd13405f2",
+   "gone": "febe59ef-dfc3-46db-9748-c645bd2bb1a2",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 4 156г",
+   "members": [
+    "83e8145d-e1bd-419d-9803-cf699e495170"
+   ]
+  },
+  {
+   "keep": "298ace66-3faa-4bdb-8478-bd5812449214",
+   "gone": "ee6a9773-a7a6-4e62-b5b9-cef3b0009237",
+   "name": "ГАРНИЕ Олиа Фарба За Коса 6.3 Голден Лајт",
+   "members": [
+    "1ee9197a-9f9e-4abd-9f6b-ca8400682f29"
+   ]
+  },
+  {
+   "keep": "298ace66-3faa-4bdb-8478-bd5812449214",
+   "gone": "0ac4cbf3-67d3-402f-bc50-1e0a846446b4",
+   "name": "ГАРНИЕ Олиа 6.3",
+   "members": [
+    "f05cc809-1238-4b15-a4cd-726ea97a5765"
+   ]
+  },
+  {
+   "keep": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "gone": "b0e9dc89-ed35-4c57-be0c-a9f9f36d7cb6",
+   "name": "ГАРНИЕ Колор Натурал 6.34",
+   "members": [
+    "a3b0dc0b-36e5-426c-9750-8846fa2ea578"
+   ]
+  },
+  {
+   "keep": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "gone": "d5721f4c-1938-4462-aae1-7a5f81a3e40d",
+   "name": "ГАРНИЕ Фарба 6.34",
+   "members": [
+    "a93dfce9-282e-4f9a-8a2e-d1153aead07a"
+   ]
+  },
+  {
+   "keep": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "gone": "1aeb5ec8-3d12-4f61-b4aa-2483b2d2e11d",
+   "name": "ГАРНИЕ Колор Натуралс 6.34",
+   "members": [
+    "ab45d3f6-f23f-490f-9de4-0ba4178436b7"
+   ]
+  },
+  {
+   "keep": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "gone": "8f489eaf-e333-4599-9267-cad56a2dd0c0",
+   "name": "ГАРНИЕ Color Natural 6.34 Боја За Коса 019",
+   "members": [
+    "d3fde610-a134-47f0-b6ef-d24017456ad5"
+   ]
+  },
+  {
+   "keep": "6d56e125-c90c-411b-afa1-73e764a26e15",
+   "gone": "c6d1140d-2cdf-4c53-933b-f9b521c6fca5",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 6.34 156г",
+   "members": [
+    "f7d1198b-a8eb-4a49-bbf4-09ac8e51ead2"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "a91f0187-82f0-4354-b539-de13e569dad3",
+   "name": "ГАРНИЕ Колор Натуралс 8",
+   "members": [
+    "2529f8e2-c5fa-4d78-acef-3f86692dac38"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "7339b4af-39f4-4e13-bfe3-a06ee5b3de0b",
+   "name": "ГАРНИЕ Колор Натурелс 8",
+   "members": [
+    "ec53397d-1aac-47d4-ab99-0d388e0bf644"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "817827cd-8df2-44d9-81c5-1fe68f3dc53e",
+   "name": "ГАРНИЕ Фарба За Коса Колор Натуралс 8.0",
+   "members": [
+    "29716852-bd3b-4bbd-91f7-66ccdb788675"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "7a0ae8d8-9653-4bd9-a4fc-25b54c419612",
+   "name": "ГАРНИЕ 8",
+   "members": [
+    "85009ab0-5e6d-4b61-8300-25c1ae3c3486"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "57efe505-ec09-4da1-adba-cc71a282be3d",
+   "name": "ГАРНИЕ Фарба 8",
+   "members": [
+    "b66b4416-8ab9-47ab-b96d-794b8d706248"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "2935118a-13b5-493d-adce-bb2f02f619b5",
+   "name": "ГАРНИЕ Color Natural 8 Боја За Коса 007",
+   "members": [
+    "59feee98-cbb3-4f4e-8af3-7a4bdbfd016e"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "7d922cb1-5a29-43ee-8bcc-c13eadec9266",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 8 156г",
+   "members": [
+    "7a462984-a526-4ca0-a6fb-ac39edb705b8"
+   ]
+  },
+  {
+   "keep": "4075a493-d457-4c48-87d3-495897f49067",
+   "gone": "edc1e7fd-cbfa-424a-a7e0-0c952363f338",
+   "name": "ГАРНИЕ Колор Фарба За Коса Натурал 8Х",
+   "members": [
+    "1217c7d3-753d-4f54-b0f7-3bf9fdd9b189"
+   ]
+  },
+  {
+   "keep": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "gone": "b629adf6-a4dc-4d07-8da9-d6432c52c33b",
+   "name": "ГАРНИЕ Фарба Color Naturals 2.10",
+   "members": [
+    "0e65c017-4c31-4075-9960-e7b84c22bea7"
+   ]
+  },
+  {
+   "keep": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "gone": "a987f174-970c-4222-b0cd-35bc7e6fdfb8",
+   "name": "ГАРНИЕ Колор Натуралс 2.1",
+   "members": [
+    "cf77fe89-07b0-406d-a740-bea9c36372db"
+   ]
+  },
+  {
+   "keep": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "gone": "3036e716-1425-4acc-aa38-a748d28082cf",
+   "name": "ГАРНИЕ 2.10",
+   "members": [
+    "b7de854a-5c9d-4deb-bb8d-66f497140b34"
+   ]
+  },
+  {
+   "keep": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "gone": "7763ae59-4c20-42ce-8490-6a3ebed7504a",
+   "name": "ГАРНИЕ Color Natural 2.10 Боја За Коса 024",
+   "members": [
+    "30c4275a-788b-4a15-9827-4b2d784d2c37"
+   ]
+  },
+  {
+   "keep": "d0a43ae9-0354-4e0d-b927-14a8f43ef7cf",
+   "gone": "5d33e73c-95f1-48fe-8625-37937df24e39",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 2.10 156г",
+   "members": [
+    "ac467b34-88c0-4b85-8ec1-3d53d099d864"
+   ]
+  },
+  {
+   "keep": "bda7be6f-3052-41ff-9159-c8bbdf82f065",
+   "gone": "a343050c-64ca-401f-a7b7-748dffa967d2",
+   "name": "ГАРНИЕ Олиа 7.13 Dark Blonde",
+   "members": [
+    "c75deb6a-8244-4962-986e-ce72f85f9328"
+   ]
+  },
+  {
+   "keep": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "gone": "1caac0ac-3a4e-413f-8043-6a8666c7c0e7",
+   "name": "ГАРНИЕ Олиа Фарба За Коса БР.10/1",
+   "members": [
+    "8a4d3553-0808-468c-b7a9-1c3c7795f3a7"
+   ]
+  },
+  {
+   "keep": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "gone": "0fffb601-b47e-49d6-a5ab-954e2cd14356",
+   "name": "ГАРНИЕ Olia 10.1",
+   "members": [
+    "44e60e03-ec4f-4de3-88b6-3e8c332bee11"
+   ]
+  },
+  {
+   "keep": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "gone": "e350348c-275d-43de-be99-983b36284443",
+   "name": "ГАРНИЕ Олиа 10.1 Ashy Very Light",
+   "members": [
+    "81d6dbc9-5153-4af5-adbd-87e3c3b741ad"
+   ]
+  },
+  {
+   "keep": "45161e68-3d2a-4f16-9c5c-edbcc833022f",
+   "gone": "77932de3-2cd5-4020-8bb0-71ef18c2a7ae",
+   "name": "ГАРНИЕ Боја За Коса Олиа Пепеласто Светло Плава 10.1",
+   "members": [
+    "cbbef202-4682-4ae0-8a49-217f5895a9df"
+   ]
+  },
+  {
+   "keep": "19a059c8-0c7b-42c5-a27d-bd18e4b7f633",
+   "gone": "68f97739-540b-4877-b600-726ebe38d2b1",
+   "name": "ГАРНИЕ Color Naturals 9N",
+   "members": [
+    "909465b9-fec6-4424-95ec-b4758aa198da"
+   ]
+  },
+  {
+   "keep": "9a912f43-45c3-4172-9f38-6f2729e6eb54",
+   "gone": "f11d8796-bd44-4002-9032-d82c0b0705d5",
+   "name": "ГАРНИЕ Колор Натуралс 10",
+   "members": [
+    "939a503f-a727-4070-8772-9e169024f3ff"
+   ]
+  },
+  {
+   "keep": "9a912f43-45c3-4172-9f38-6f2729e6eb54",
+   "gone": "8627bc78-c557-46a9-95c9-16923a441ad5",
+   "name": "ГАРНИЕ Color Natural 10 Боја За Коса 009",
+   "members": [
+    "a4190d8b-ef38-4243-b12a-fe1d6001382c"
+   ]
+  },
+  {
+   "keep": "9a912f43-45c3-4172-9f38-6f2729e6eb54",
+   "gone": "d4f91454-59a9-4458-83a2-2db506130d4c",
+   "name": "ГАРНИЕ Колор Натурал 10",
+   "members": [
+    "9dec7f57-7bef-4848-a62d-0fa96495b84c"
+   ]
+  },
+  {
+   "keep": "9a912f43-45c3-4172-9f38-6f2729e6eb54",
+   "gone": "3d55e6c4-4318-4a09-a507-abbbaecf3584",
+   "name": "ГАРНИЕ Натуралс Фарба За Коса 10 156г",
+   "members": [
+    "1f02472a-2fef-476a-af17-cd119ea0c9ce"
+   ]
+  },
+  {
+   "keep": "84894122-0b5d-44bc-93fe-e91fa5798bf5",
+   "gone": "77ce31be-edad-480c-90f1-5f6842ae2166",
+   "name": "ГАРНИЕ Олиа 5.12",
+   "members": [
+    "10c1e250-b471-445f-9d66-9ba4140ddf80"
+   ]
+  },
+  {
+   "keep": "84894122-0b5d-44bc-93fe-e91fa5798bf5",
+   "gone": "9e8ead44-2b12-48e2-99ae-d600205fee7d",
+   "name": "ГАРНИЕ Олиа Кит 5.12 Иридесент Кафена",
+   "members": [
+    "151bc720-017c-47bf-80d6-5eb97de56b8e"
+   ]
+  },
+  {
+   "keep": "f830276d-73a8-4a6c-9428-a263df1a6306",
+   "gone": "d0b3c3e4-4e90-4224-96d5-15870f0b6af7",
+   "name": "ГАРНИЕ Олиа 4.15",
+   "members": [
+    "88b80e24-5013-432a-aad9-5ac417621980"
+   ]
+  },
+  {
+   "keep": "f830276d-73a8-4a6c-9428-a263df1a6306",
+   "gone": "4eb6966b-85b3-4bab-8192-605b807d39b7",
+   "name": "ГАРНИЕ Олиа 4.15 Iced Chocolate",
+   "members": [
+    "5f9a2d68-eb89-4151-8880-bc08071ed76c"
+   ]
+  },
+  {
+   "keep": "f830276d-73a8-4a6c-9428-a263df1a6306",
+   "gone": "5c5557ef-3adb-461d-ba0a-1c1749289ee1",
+   "name": "ГАРНИЕ Боја За Коса Олиа Ледено Чоколадна 4.15",
+   "members": [
+    "7c309f23-bb91-4d9f-b26f-d0dcf5cc8031"
+   ]
+  },
+  {
+   "keep": "55424b19-3ba6-407b-adf0-fb1cf998a773",
+   "gone": "ccfd0f5b-597d-41f3-96df-7ab2f32c2978",
+   "name": "ГАРНИЕ Олиа 110",
+   "members": [
+    "84565727-c9bd-4e81-8a3c-7bb0c653f03e"
+   ]
+  },
+  {
+   "keep": "55424b19-3ba6-407b-adf0-fb1cf998a773",
+   "gone": "6c772932-19ef-4571-a098-b4d25b99f052",
+   "name": "ГАРНИЕ Олиа 110",
+   "members": [
+    "24c618bf-006b-4cdb-b0a4-77b4471e215b"
+   ]
+  },
+  {
+   "keep": "55424b19-3ba6-407b-adf0-fb1cf998a773",
+   "gone": "a018aaa2-4e76-4cb7-921e-09a68a35aec0",
+   "name": "ГАРНИЕ Олиа 110 Суперлајт Природна",
+   "members": [
+    "95f31fef-8f6e-46f1-a666-c1749baf1b69"
+   ]
+  },
+  {
+   "keep": "55424b19-3ba6-407b-adf0-fb1cf998a773",
+   "gone": "2eba3b39-c99c-4182-8adf-d0f5e6f96be3",
+   "name": "ГАРНИЕ Боја За Коса Олиа Супер Светла 110",
+   "members": [
+    "349fd606-14d4-45c0-9550-1a5c5ba9482c"
+   ]
+  },
+  {
+   "keep": "650ca099-a31d-43fa-b842-e64efeb4353f",
+   "gone": "b3e5548f-c258-45a2-8b7c-a3d8f0b6a744",
+   "name": "ГАРНИЕ Колор Натуралс 4.15",
+   "members": [
+    "6334792c-fa19-4266-95cf-40c6107af80d"
+   ]
+  },
+  {
+   "keep": "650ca099-a31d-43fa-b842-e64efeb4353f",
+   "gone": "e6666a9e-1a8c-4037-b6c1-db430eb3c568",
+   "name": "ГАРНИЕ Color Naturals 4.15",
+   "members": [
+    "f47ad37c-c6fa-43e2-a399-759cf7615a07"
+   ]
+  },
+  {
+   "keep": "650ca099-a31d-43fa-b842-e64efeb4353f",
+   "gone": "ff256859-73f0-40b6-93ee-4757f40cae77",
+   "name": "ГАРНИЕ Боја За Коса Колор Натуранс 4.15",
+   "members": [
+    "be68fc3f-af18-4d4c-839a-c119670fed5b"
+   ]
+  },
+  {
+   "keep": "598fc1b9-7a37-4426-bf80-a53b71f947f4",
+   "gone": "3ec3f72b-ed8d-4e67-8f7c-8a10b087e05e",
+   "name": "ГАРНИЕ Color Naturals 5.52",
+   "members": [
+    "c215c70e-29b7-45c9-9ee2-ba32987b4843"
+   ]
+  },
+  {
+   "keep": "598fc1b9-7a37-4426-bf80-a53b71f947f4",
+   "gone": "deaf5b15-5b97-4c6a-8dbe-cd8e5b17a805",
+   "name": "ГАРНИЕ Color Natural 5.52 Боја За Коса 016",
+   "members": [
+    "1c8aa42b-6b10-4589-a5f7-61374272a31e"
+   ]
+  },
+  {
+   "keep": "598fc1b9-7a37-4426-bf80-a53b71f947f4",
+   "gone": "ba4f7a6c-6362-4d51-a15a-6e4835efa9cd",
+   "name": "ГАРНИЕР НАТУРАЛС 5.52 Боја За Коса",
+   "members": [
+    "4f84797d-83ae-41af-b02f-27de1a1ac3ba"
+   ]
+  },
+  {
+   "keep": "efabde93-8f5d-40ad-93e6-4eb0c2c04b3f",
+   "gone": "b500f565-d437-48a8-b98b-71f2254f6888",
+   "name": "ГАРНИЕ Колор Натуралс 102",
+   "members": [
+    "741efc1f-b361-40b7-b59d-476ddff43a55"
+   ]
+  },
+  {
+   "keep": "efabde93-8f5d-40ad-93e6-4eb0c2c04b3f",
+   "gone": "c60bb06d-2dfb-4bbc-a933-e0943afd8a57",
+   "name": "ГАРНИЕ Фарба За Коса Колор Натуралс 102",
+   "members": [
+    "e1807601-0294-49cf-a1e5-b348717d1114"
+   ]
+  },
+  {
+   "keep": "efabde93-8f5d-40ad-93e6-4eb0c2c04b3f",
+   "gone": "3480a003-e4f1-48e3-a321-63aff6462551",
+   "name": "ГАРНИЕ Color Naturals 102",
+   "members": [
+    "ed743a58-3b56-47cd-be98-d5e309f21185"
+   ]
+  },
+  {
+   "keep": "8b076857-7be5-4a0e-a0cc-926eacb19606",
+   "gone": "46b9c22c-d10b-403b-b6c4-7772ebaf6751",
+   "name": "ГАРНИЕ Olia 8.0 Blond",
+   "members": [
+    "79528145-8fc6-4971-89b0-bd3ea15344ca"
+   ]
+  },
+  {
+   "keep": "8b076857-7be5-4a0e-a0cc-926eacb19606",
+   "gone": "2f175226-d91d-4e0c-a519-79e2ca2c6930",
+   "name": "ГАРНИЕ Олиа 8.0",
+   "members": [
+    "a013f293-1e07-4041-b21d-9cc2382fd000"
+   ]
+  },
+  {
+   "keep": "8b076857-7be5-4a0e-a0cc-926eacb19606",
+   "gone": "5619bfb4-213e-458b-a96c-8aea5dabb616",
+   "name": "ГАРНИЕ Боја За Коса Олиа Плава 8.0",
+   "members": [
+    "8ec882d9-5092-4704-9fe4-fb4a28f184bc"
+   ]
+  },
+  {
+   "keep": "6190d986-8f0e-420b-b2ae-10ff89a1744d",
+   "gone": "531d8eea-0b86-462e-89b2-ead980425bb4",
+   "name": "ГАРНИЕ Колор Натуралс 7 N",
+   "members": [
+    "37bab621-9fb5-419b-a111-1b357d65a1c8"
+   ]
+  },
+  {
+   "keep": "6190d986-8f0e-420b-b2ae-10ff89a1744d",
+   "gone": "001ce6c0-1f20-43a1-82b9-a61b1998f2ef",
+   "name": "ГАРНИЕ Боја За Коса Колор Натуран 7 Н 34600",
+   "members": [
+    "08e35d42-19df-4d0e-8109-ece2ac23dcfa"
+   ]
+  },
+  {
+   "keep": "6190d986-8f0e-420b-b2ae-10ff89a1744d",
+   "gone": "43f5f19f-eb64-46b5-832b-127eba6d5717",
+   "name": "ГАРНИЕ Color Natural 7N Боја За Коса 029",
+   "members": [
+    "fd4caed0-9ec2-40d9-9aa9-8ebd3c277f59"
+   ]
+  },
+  {
+   "keep": "1f43228f-5089-4f78-ae84-a7e104e59fbb",
+   "gone": "276e91e1-d62e-401c-a8d1-8cd31fcde54c",
+   "name": "ГАРНИЕ Олиа 9.0",
+   "members": [
+    "4f8d2836-2f5e-49aa-89f5-cd9a2a07510b"
+   ]
+  },
+  {
+   "keep": "d2783c78-f33a-4d9c-8478-851867f3ac52",
+   "gone": "664f93ae-9cc4-4218-a33a-3127f53ed4d9",
+   "name": "ГАРНИЕ Олиа 4.0",
+   "members": [
+    "7ee9530d-c784-413a-ba4e-68b0da2e57f9"
+   ]
+  },
+  {
+   "keep": "d2783c78-f33a-4d9c-8478-851867f3ac52",
+   "gone": "2f140b2a-a9b0-4b5b-bc4e-71769d41102a",
+   "name": "ГАРНИЕ Олиа 4.0",
+   "members": [
+    "33b1aab0-db54-45f4-9d8b-a2cd3e43b6a2"
+   ]
+  },
+  {
+   "keep": "d2783c78-f33a-4d9c-8478-851867f3ac52",
+   "gone": "0cbd43bd-2bed-4b78-acd1-76eb8da26890",
+   "name": "ГАРНИЕ Боја За Коса Олиа Темно Кафена 4.0",
+   "members": [
+    "9d635f60-c8b0-4fde-8a79-e9679262b2f5"
+   ]
+  },
+  {
+   "keep": "664758ec-28c3-4dab-a27e-da52a5a98859",
+   "gone": "be0bf793-8e07-4417-9c6c-21e6d2b2215d",
+   "name": "ГАРНИЕ Колор Натуралс 101 Платинум Ајс",
+   "members": [
+    "4c465d31-9630-41dc-acd8-0656ea0e4eaa"
+   ]
+  },
+  {
+   "keep": "664758ec-28c3-4dab-a27e-da52a5a98859",
+   "gone": "5f6091b2-fdf1-48d0-9e9a-aaf7a821e6b6",
+   "name": "ГАРНИЕ Color Naturals 101 Platinum Ice",
+   "members": [
+    "f8831626-b2c2-4ffa-9c27-fc80fccbb9cb"
+   ]
+  },
+  {
+   "keep": "664758ec-28c3-4dab-a27e-da52a5a98859",
+   "gone": "86111643-b1b3-40ca-aa26-3670804f3657",
+   "name": "ГАРНИЕ Color Natural 101 Боја За Коса Platinum",
+   "members": [
+    "ba371f1e-91ca-465e-9d5f-c7c4cda45adf"
+   ]
+  },
+  {
+   "keep": "6b8746fb-f9b5-48ca-a589-51d129e3a178",
+   "gone": "a7c54402-37a8-4938-be14-d46482780ae6",
+   "name": "ГАРНИЕ Олиа Кит 3.0 Софт Блек",
+   "members": [
+    "f18565d1-f265-4097-bfe7-0a6de3dbb769"
+   ]
+  },
+  {
+   "keep": "6b8746fb-f9b5-48ca-a589-51d129e3a178",
+   "gone": "c498f6dd-cb72-47e4-a81f-295a54561bb0",
+   "name": "ГАРНИЕ Боја За Коса Олиа Софт Блек 3.0",
+   "members": [
+    "8c324921-67ac-44a5-ac14-b91ccffba65c"
+   ]
+  },
+  {
+   "keep": "2c8ed7f8-3d44-41c9-b0a5-59e8195e263d",
+   "gone": "99a73fa3-804b-45f8-8c00-c843f05ae7fa",
+   "name": "ГАРНИЕ Боја За Коса Колор Натуранс 4.5",
+   "members": [
+    "b6f40cf5-ba90-4923-8ad3-2d50d68350fe"
+   ]
+  },
+  {
+   "keep": "2c8ed7f8-3d44-41c9-b0a5-59e8195e263d",
+   "gone": "ec91e956-cea6-4efc-be10-b77b2755cc7a",
+   "name": "ГАРНИЕ Color Naturals Боја За Коса 4.5",
+   "members": [
+    "ae072c21-0c8d-4796-b6f8-daa2f25a6e70"
+   ]
+  },
+  {
+   "keep": "37fb5c75-645f-4759-92dc-0d91745240bb",
+   "gone": "b8d102d4-0b88-4368-91d5-8274c1067393",
+   "name": "ГАРНИЕ Боја За Коса Натурал 1.10.1",
+   "members": [
+    "6fff0c86-0237-4277-9923-0d07c74e5932"
+   ]
+  },
+  {
+   "keep": "1f116e80-3489-440b-a205-9df7dba2b555",
+   "gone": "37a41412-f9e9-4eb2-ab90-9bd76b3c4aed",
+   "name": "ГАРНИЕ Боја За Коса Олиа Златно Кафена 5.3",
+   "members": [
+    "25601a2c-6c9e-4e4a-91ec-06cd23f994d8"
+   ]
+  },
+  {
+   "keep": "49cf99eb-033c-47a0-808c-a141b79b630c",
+   "gone": "f09022de-d7fd-4c49-bca0-c938d3205fd9",
+   "name": "ГАРНИЕ Олиа Кит 7.4 Интензивен Бакар",
+   "members": [
+    "4afc2785-b842-4535-be7c-5bb876f6675e"
+   ]
+  },
+  {
+   "keep": "db920486-110d-4116-8104-f294d064e40e",
+   "gone": "1966f8c6-8362-4f25-92db-1759659a434e",
+   "name": "ГАРНИЕ Гарниер Фарба За Коса Олиа 5.52",
+   "members": [
+    "ac97e341-75cd-44bf-8fce-d24043af7a2d"
+   ]
+  }
+ ],
+ "images": []
+}
