@@ -104,6 +104,14 @@ settled.
   Vero's Crunch / Crunch Duo 225 g rows were linked crosswise; moved to
   follow their wording (check prices).
 
+- **Finish**: Ramstore lists Ultimate 70 lemon twice (`329fc9ed` with
+  dm/Montenegro/Spar/Vero/Zito, `64ae483f` with Tinex); Spar Ultimate 65
+  twice (`f2ba039f`, `ee353547`); Dim Ultimate 100 twice (`4d0d0984`,
+  `4f565930`): old and new packs, or Ultimate vs Ultimate Plus? Zito's
+  "ТАБЛЕТИ … 25/70 ЛИМОН" and dm's "ТАБЛЕТИ ЛИМОН 25" name no line.
+  Spar/Zito's plain machine cleaner 250 ml (`88f4049d`) is regular or
+  lemon?
+
 ## Kept apart on purpose (a rule, not a doubt)
 
 Settled 2026-12-10 (owner review): Vileda sponge cloth 8+2 is a bonus
