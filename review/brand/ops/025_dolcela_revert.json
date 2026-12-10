@@ -1,0 +1,295 @@
+{
+ "brand": {
+  "id": "a4b0c75a-24f2-4e1c-83a2-585f7c846740",
+  "canonical_name": "Долчела",
+  "canonical_name_en": "Dolcela",
+  "website_url": "https://www.podravka.com/",
+  "logo_url": "https://img.smetka.mk/brands/a4b0c75a-24f2-4e1c-83a2-585f7c846740-logo-2eb5b8c0fc.webp",
+  "logo_on_dark": "true",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Dolcela is Podravka's Croatian baking brand. It makes baking powder, dry yeast, vanilla sugar, gelatine, whipped cream powder and pudding and cake mixes.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Долчела е хрватскиот бренд на Подравка за печење. Произведува прашок за печење, сув квасец, ванилин шеќер, желатин, шлаг во прав и мешавини за пудинг и колачи."
+  ],
+  [
+   "sq",
+   null,
+   "Dolcela është marka kroate e Podravkës për pjekje. Prodhon pluhur pjekjeje, maja të thatë, sheqer vanilje, xhelatinë, pluhur kremi të rrahur dhe përzierje për puding dhe ëmbëlsira."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "a8c63cd0-9ed4-417f-8fec-d454d05a6c16",
+   "from": "56592b77-361b-433e-a487-a260c043b49e",
+   "to": "5c591ccc-95b9-4547-a1e3-aeaf547d62cb"
+  },
+  {
+   "silver": "6dbfdba5-ab95-4c05-87da-1864cefa1d10",
+   "from": "95d1e2ac-cbe4-40d2-987b-0bb2fc7975bb",
+   "to": "207aee96-c66b-4423-b896-13de09b2de12"
+  },
+  {
+   "silver": "3f95fd89-520c-4f47-87f4-8d1a275f47c0",
+   "from": null,
+   "to": "3e038cfd-a761-4e2a-a66e-dfc90e44f777"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "3dc11b9b-87f2-4cef-852f-41451a752009",
+   "gone": "0535e8ab-8043-45dd-8db0-e6aaeb900e9a",
+   "name": "ПОДРАВКА Пудинг Ванила 37г",
+   "members": [
+    "2e87f047-3345-4f03-8ff4-d47ae935af92",
+    "9c24607b-fb5c-444e-b56e-f8eb04140720",
+    "e498a2ab-8d02-4b3a-85fd-4fd2e9714320"
+   ]
+  },
+  {
+   "keep": "7cd43b89-02da-493a-9683-dec9ba2bbe8c",
+   "gone": "301b8630-8c9c-4d6c-b958-cda67fab022c",
+   "name": "ДОЛЧЕЛА Пудинг Ванила 37г 3 пак",
+   "members": [
+    "d3b449b1-955b-47c5-9a03-049b988e3179",
+    "d127d05a-32ad-4475-bb5e-2310f60e9446"
+   ]
+  },
+  {
+   "keep": "7cd43b89-02da-493a-9683-dec9ba2bbe8c",
+   "gone": "0d401a06-bc6b-4302-b427-0a803c14f5db",
+   "name": "ДОЛЧЕЛА Пудинг Ванила 37г",
+   "members": [
+    "85b2cbd4-1fde-4263-9b0d-366412d5f883"
+   ]
+  },
+  {
+   "keep": "7cd43b89-02da-493a-9683-dec9ba2bbe8c",
+   "gone": "1c78902e-8d91-4861-a5d2-727eb8aeba9d",
+   "name": "ПОДРАВКА Пудинг Ванила 3ком",
+   "members": [
+    "54d26aec-614d-4475-be19-46b7ff338cd1"
+   ]
+  },
+  {
+   "keep": "b4e4aa3a-3ec4-4fd6-86c8-d82b2456f40a",
+   "gone": "de13fb68-a704-4ee9-94a1-c68e797aa287",
+   "name": "ДОЛЧЕЛА Пудинг Ванила 4 Пакувања",
+   "members": [
+    "00f5d592-814a-415f-a388-3ed789cb314a"
+   ]
+  },
+  {
+   "keep": "ae0a7042-d8e2-4177-aff0-ce1cfb0eb2b9",
+   "gone": "14f2baa5-7ba2-41b2-879d-1eaadcd3e088",
+   "name": "ПОДРАВКА Пудинг Чоколадо 45г",
+   "members": [
+    "506cddb5-7d34-458e-92d1-5a226086e19f",
+    "ac4aedf4-3d45-4482-ab6c-ef5bee4c76ff",
+    "4015693d-ca8b-47dd-b085-09e807f526b0"
+   ]
+  },
+  {
+   "keep": "30dcbd48-2dfe-4ae0-8145-d1da173e8de1",
+   "gone": "56592b77-361b-433e-a487-a260c043b49e",
+   "name": "ДОЛЧЕЛА Пудинг Чоколадо 45г",
+   "members": [
+    "2154bc50-669c-4640-a291-8e74d0046bf9",
+    "7a8c41bd-6375-469a-b8b0-77e21778a78a"
+   ]
+  },
+  {
+   "keep": "30dcbd48-2dfe-4ae0-8145-d1da173e8de1",
+   "gone": "9917bbef-cb00-475d-b013-c61267b174a3",
+   "name": "ДОЛЧЕЛА Пудинг Чоколадо 3 пак",
+   "members": [
+    "715dd8a5-05d0-437a-b55e-20017c204b75"
+   ]
+  },
+  {
+   "keep": "30dcbd48-2dfe-4ae0-8145-d1da173e8de1",
+   "gone": "8c2a47a9-ae8b-40ae-8909-ffe4a0bc4645",
+   "name": "ПОДРАВКА Пудинг Чоколадо 3ком",
+   "members": [
+    "4a15e041-4e85-4205-b28e-f19a3140dce4"
+   ]
+  },
+  {
+   "keep": "5c591ccc-95b9-4547-a1e3-aeaf547d62cb",
+   "gone": "8b282aee-f020-473f-8e9b-bbf98eaaed98",
+   "name": "ПОДРАВКА Пудинг Чоколадо 4x45г 3+1",
+   "members": [
+    "cb3dcd31-30d8-46a3-8db7-be24d21f7a51"
+   ]
+  },
+  {
+   "keep": "99f067c6-dcc7-421e-b6c5-63ba574ddbbf",
+   "gone": "b97d4432-a39b-476f-9338-caeced83c072",
+   "name": "ПОДРАВКА Шлаг Пена 36г 4Пак",
+   "members": [
+    "649db71b-edf6-4f73-b839-a4bdf016c945"
+   ]
+  },
+  {
+   "keep": "99f067c6-dcc7-421e-b6c5-63ba574ddbbf",
+   "gone": "fbb5e899-f78a-44dd-8dad-7a109319d0a8",
+   "name": "ПОДРАВКА Шлаг Пена 3+1",
+   "members": [
+    "2c6cf0e3-51b9-4aab-a46a-179f69a9adf9"
+   ]
+  },
+  {
+   "keep": "5fc5a6a0-3c22-4213-95e7-e897d7f84722",
+   "gone": "e89c3570-f8fd-41ac-8245-0a8d3ff7acc7",
+   "name": "ПОДРАВКА Шлаг Пена 4x57г 3+1гратис",
+   "members": [
+    "84e2fc0b-c060-42d7-8334-fd88d86881f7"
+   ]
+  },
+  {
+   "keep": "e8d8c87c-c918-4b18-9e4d-6b523478e289",
+   "gone": "6f0eaf91-0b86-4875-bdb1-c50bb4324e6c",
+   "name": "ПОДРАВКА Ванилин Шеќер 8г 6/1",
+   "members": [
+    "66309819-8b98-46c5-b5d7-8479a8fcc21f",
+    "80b26d99-1698-4651-9bd7-3ea0e3e4ea4f"
+   ]
+  },
+  {
+   "keep": "e8d8c87c-c918-4b18-9e4d-6b523478e289",
+   "gone": "69e3e06c-c047-42c9-a18e-25d7400e9f16",
+   "name": "ПОДРАВКА Ванилин Шеќер 8гр 6пак",
+   "members": [
+    "c48f6e4b-0b83-4c05-852a-41198dd8e75e"
+   ]
+  },
+  {
+   "keep": "e8d8c87c-c918-4b18-9e4d-6b523478e289",
+   "gone": "f3ccb81d-e072-40a3-93a4-bd5cbfb83779",
+   "name": "ДОЛЧЕЛА Ванилин Шеќер 5+1 6x8г",
+   "members": [
+    "aa7247c6-abe7-4697-90ab-abdcfb92940b"
+   ]
+  },
+  {
+   "keep": "e8d8c87c-c918-4b18-9e4d-6b523478e289",
+   "gone": "9a97dcf4-6360-44e6-9cf9-2b23a34319a5",
+   "name": "ДОЛЧЕЛА Ванилин Шеќер 6x8г 5+1 Гратис (Краток Рок)",
+   "members": [
+    "29269281-660d-45e9-8c9f-58db4418b224"
+   ]
+  },
+  {
+   "keep": "f2f058b7-89c9-4bd8-9b99-bdf20c3e28bc",
+   "gone": "0ab27c10-2d58-47ce-b1f1-6d6b17432a38",
+   "name": "ПОДРАВКА Ванилин Шеќер 6x10г",
+   "members": [
+    "a7e2cd58-7148-4fcf-96d6-2928f4d6f0b6"
+   ]
+  },
+  {
+   "keep": "d29faa34-7cbb-4724-a2da-210ff68f2feb",
+   "gone": "a61337a8-6e84-4434-a564-333633f4ed40",
+   "name": "ПОДРАВКА Прашок За Пециво 6x12г",
+   "members": [
+    "870c7c40-85df-4309-9322-45d6d5c090a6"
+   ]
+  },
+  {
+   "keep": "d29faa34-7cbb-4724-a2da-210ff68f2feb",
+   "gone": "bd7f2b2f-e663-4875-a407-125e5d7b3908",
+   "name": "ДОЛЧЕЛА Прашок За Пециво 72гр",
+   "members": [
+    "d5ad0967-f8e9-489b-aa5b-50b5f7adb5a4"
+   ]
+  },
+  {
+   "keep": "583faaea-9e68-408c-a851-89b418303d4a",
+   "gone": "f45d5c1b-04b1-475b-a2b7-7b8481096f34",
+   "name": "ДОЛЧЕЛА Желатин 10г",
+   "members": [
+    "8d0692c0-bfff-48dc-8ff1-dffc552a5846"
+   ]
+  },
+  {
+   "keep": "583faaea-9e68-408c-a851-89b418303d4a",
+   "gone": "625be0c6-63bd-4f5b-a20d-03fd99a2de4e",
+   "name": "ДОЛЧЕЛА Мелен Желатин Бел 30гр",
+   "members": [
+    "5e891cb3-1fec-457f-adfb-791ad277a491"
+   ]
+  },
+  {
+   "keep": "583faaea-9e68-408c-a851-89b418303d4a",
+   "gone": "9a1baeed-3e41-459d-a7e1-326f5a4f6790",
+   "name": "ПОДРАВКА Говедски Желатин 10 г. 3/1",
+   "members": [
+    "73344d0f-ce76-469f-8d58-b289968c676d"
+   ]
+  },
+  {
+   "keep": "33c362ee-9527-4712-bb86-f76741e2624f",
+   "gone": "58a099cb-3897-4c2d-aede-b5e1a3423382",
+   "name": "ДОЛЧЕЛА Лимон Шеќер 10гр",
+   "members": [
+    "0182a6f9-5580-4c10-802d-21eaeea1fdc4"
+   ]
+  },
+  {
+   "keep": "08417f04-0289-417f-93be-18a679eab571",
+   "gone": "4fc89e3c-55d0-4f58-bb44-9676c5c1790d",
+   "name": "ДОЛЧЕЛА Рум Шеќер 10гр",
+   "members": [
+    "a65a5d60-a749-41bb-82f4-9aaa243156d2"
+   ]
+  },
+  {
+   "keep": "0e3716df-f996-422f-b6f4-2681aa749552",
+   "gone": "d9d13088-c861-4a02-b528-385d4c089639",
+   "name": "ДОЛЧЕЛА Смеса Лава Мафинс 350 гр (Краток Рок)",
+   "members": [
+    "32f2994b-244b-4d83-b6e5-3f8764346b0a"
+   ]
+  },
+  {
+   "keep": "0dc8ca90-9078-4b58-974e-90b9968e520c",
+   "gone": "456f995b-0008-42a7-a1a7-f3944f3df89e",
+   "name": "ДОЛЧЕЛА Смеса За Мафини 350г",
+   "members": [
+    "345b3fe5-6059-4ec8-a7a7-d7c9655d99a8"
+   ]
+  },
+  {
+   "keep": "98deb453-396f-474e-b206-b8ae8d93dac4",
+   "gone": "c0b199ad-ab72-40e9-a129-052c311b89ba",
+   "name": "ДОЛЧЕЛА Смеса Бел Фондан 450 гр (Краток Рок)",
+   "members": [
+    "41c41aa4-ff7b-462f-aa62-cf149ea99756"
+   ]
+  },
+  {
+   "keep": "4fafab23-9d1d-48de-94ba-6de53d84e66f",
+   "gone": "698ff452-c4e4-495d-b638-54313b4b6422",
+   "name": "ПОДРАВКА Podr Пудинг Инстант Протеин Ванила 35г",
+   "members": [
+    "9c344af4-7d82-47e4-ac8b-38b512f73967"
+   ]
+  },
+  {
+   "keep": "9ce8969f-8508-41b4-a295-32d323c05adc",
+   "gone": "1bcef542-fef3-4f96-8872-67e3f4f3174c",
+   "name": "ДОЛЧЕЛА Шлаг Со Вкус На Ванила 75гр",
+   "members": [
+    "d3a4823a-7d88-484a-b98b-f8f24a99b02a"
+   ]
+  }
+ ],
+ "images": []
+}

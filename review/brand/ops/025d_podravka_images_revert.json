@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "9b881434-a639-43ef-bedf-55807a39b129",
+  "canonical_name": "Подравка",
+  "canonical_name_en": "Podravka",
+  "website_url": "https://podravkagrupa.com",
+  "logo_url": "https://img.smetka.mk/brands/9b881434-a639-43ef-bedf-55807a39b129-logo-5ee555e720.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9b881434-a639-43ef-bedf-55807a39b129-image.webp",
+  "logo_source_url": null,
+  "description": "Podravka is the Croatian food company's own brand. It covers soups, spices and herbal teas, canned vegetables and pulses, olives, jams and ready meals.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Подравка е сопствениот бренд на хрватската прехранбена компанија. Опфаќа супи, зачини и билни чаеви, конзервиран зеленчук и мешунки, маслинки, џемови и готови јадења."
+  ],
+  [
+   "sq",
+   null,
+   "Podravka është marka e vetë kompanisë ushqimore kroate. Përfshin supa, erëza dhe çajra bimorë, perime dhe bishtajore të konservuara, ullinj, reçele dhe gatime të gatshme."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "725c5745-4eef-41a4-826e-7241e4146df7",
+   "url": "https://www.eurofooddeals.com/wp-content/uploads/2012/09/41106.png"
+  }
+ ]
+}

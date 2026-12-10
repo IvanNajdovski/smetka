@@ -645,3 +645,37 @@ Zegin's "ROK AIRWAVES BOTTLE" pairs with its "BOTTLE BLACKCURRANT" (every
 other ROK row names its regular twin), so it joined the cassis bottle.
 Left alone: Viola's "drazei +" and "mastiki bottle x46" (Viola lists one of
 each, nothing tells the flavour). 10 golds.
+
+## 025 Podravka (Dolcela, Fini-Mini, Talianetta, Eva)
+
+Page: maker site podravkagrupa.com, logo, image and EN/MK/SQ text OK.
+
+Lines (`fix/025_podravka_lines.json`, rules in `brand_rules.py`): chains
+name the maker, not the line, so 72 Podravka rows went to Podravka's own
+line brands, whose golds already held the same products:
+- 56 to Dolcela: pudding, whipped cream, vanilla sugar, baking powder,
+  gelatin, cake glaze, protein pudding/shake.
+- 6 to Fini-Mini (noodles, instant soups), 8 to Talianetta (pasta in
+  sauce 160 g, noodles in mushroom sauce 140 g), 2 to Eva (tuna, sardines).
+- Left with Podravka: strawberry-vanilla tea, Bolognese/basil sauces 410 g,
+  Karamelino, Rižolino, Baby semolina.
+Name prefixes swapped by SQL. `brand_fix_ops.py` has no `--dry-run`: the
+"dry run" applied (the moves were the reviewed ones).
+
+Products: Podravka 247 → 176; Dolcela 81 → ~60 (`ops/025*`). Pudding and
+whipped cream merged by pack (single, 3-pack, 4-pack/3+1: "3ПАР", "3/1",
+"3 ПАК" are 3-packs, not singles); vanilla sugar 6x8 (5+1 = 6/1 = 6ПАК);
+gelatin 3x10 (Ramstore's "10Г 3 ПАРЧИЊА", Montenegro's beef gelatin);
+short-dated twins of soups, cubes, ketchups, teas; 410 ml = 410 g sauces;
+tube mustards 100 g; lentils, chickpeas, peeled tomatoes. Tinex's red beans
+and Swiss chicken soup moved out of wrong golds; Zur's "ЗЕЛЕН ЧАЈ ЛИМОН
+30Г" split off Urosal Uvin tea.
+
+Left alone: pudding 36 vs 37 g and 43 vs 45 g, chocolate whipped cream 60 vs
+65 g, Mesen vs Svinski narezok (Spar sells both), pineapple light 825 vs
+850 g, ketchup 500 g vs Montenegro's 500 ml, sizeless rows (Vero's ketchup
+1 kg, noodles 75 g, Zito's Swiss soup), chicken vs hen cubes (chains sell
+both), Eva's own tuna duplicates (Eva gets its own pass).
+
+Images: 4 (Dolcela cocoa, chocolate powder, cooking chocolate; cream of 9
+vegetables soup) of 11 imageless golds at 3+ chains.

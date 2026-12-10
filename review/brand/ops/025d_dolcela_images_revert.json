@@ -1,0 +1,44 @@
+{
+ "brand": {
+  "id": "a4b0c75a-24f2-4e1c-83a2-585f7c846740",
+  "canonical_name": "Долчела",
+  "canonical_name_en": "Dolcela",
+  "website_url": "https://www.podravka.com/",
+  "logo_url": "https://img.smetka.mk/brands/a4b0c75a-24f2-4e1c-83a2-585f7c846740-logo-2eb5b8c0fc.webp",
+  "logo_on_dark": "true",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Dolcela is Podravka's Croatian baking brand. It makes baking powder, dry yeast, vanilla sugar, gelatine, whipped cream powder and pudding and cake mixes.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Долчела е хрватскиот бренд на Подравка за печење. Произведува прашок за печење, сув квасец, ванилин шеќер, желатин, шлаг во прав и мешавини за пудинг и колачи."
+  ],
+  [
+   "sq",
+   null,
+   "Dolcela është marka kroate e Podravkës për pjekje. Prodhon pluhur pjekjeje, maja të thatë, sheqer vanilje, xhelatinë, pluhur kremi të rrahur dhe përzierje për puding dhe ëmbëlsira."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "dc677e04-4859-4a31-a8c1-1023d547ce7e",
+   "url": "https://mezehub.com/cdn/shop/products/dolcelacocoa_1024x1024.png?v=1605112519"
+  },
+  {
+   "gold": "3cd2aae0-0a13-44aa-8272-9b73c74ded40",
+   "url": "https://isplatise.ba/wp-content/uploads/2026/01/A027024.jpg"
+  },
+  {
+   "gold": "5a287746-b84e-4167-9fd0-9488712e3a00",
+   "url": "https://pametnokupuj.ba/wp-content/uploads/2023/02/DOLCELA-COKOLADA-U-PRAHU-100g-isplati-se-online-kupovina.jpg"
+  }
+ ]
+}

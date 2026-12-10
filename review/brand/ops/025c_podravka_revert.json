@@ -1,0 +1,360 @@
+{
+ "brand": {
+  "id": "9b881434-a639-43ef-bedf-55807a39b129",
+  "canonical_name": "Подравка",
+  "canonical_name_en": "Podravka",
+  "website_url": "https://podravkagrupa.com",
+  "logo_url": "https://img.smetka.mk/brands/9b881434-a639-43ef-bedf-55807a39b129-logo-5ee555e720.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/9b881434-a639-43ef-bedf-55807a39b129-image.webp",
+  "logo_source_url": null,
+  "description": "Podravka is the Croatian food company's own brand. It covers soups, spices and herbal teas, canned vegetables and pulses, olives, jams and ready meals.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Подравка е сопствениот бренд на хрватската прехранбена компанија. Опфаќа супи, зачини и билни чаеви, конзервиран зеленчук и мешунки, маслинки, џемови и готови јадења."
+  ],
+  [
+   "sq",
+   null,
+   "Podravka është marka e vetë kompanisë ushqimore kroate. Përfshin supa, erëza dhe çajra bimorë, perime dhe bishtajore të konservuara, ullinj, reçele dhe gatime të gatshme."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "f2a093d0-570a-4b33-8ee7-80054e0e1f35",
+   "from": "0fec1392-8f23-4968-8de9-773b4998d685",
+   "to": "48695e97-0f25-4329-8bf5-bb0b967ff266"
+  },
+  {
+   "silver": "63ab8eee-f829-4cf4-b507-82a6cb1da8c7",
+   "from": "a229afbd-befd-4da0-85b0-f2e41269a0e5",
+   "to": "65c2734c-ff4e-4cd0-a807-02e4d5d76f6a"
+  },
+  {
+   "silver": "5836dfd3-9054-4bdf-abb5-6804e98a45fb",
+   "from": null,
+   "to": "5658ebc2-2c39-460c-a4eb-119dee7a1404"
+  },
+  {
+   "from": "4e15b447-e845-4f55-b81b-0bb0addc8bb4",
+   "new": "5f96c3f6-f995-4f11-bf2b-871a00f99247",
+   "silver": [
+    "86ec47de-719b-4437-8c41-5562530490a9"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "6bbee9fb-2551-48bc-ae2f-353f708c7eb5",
+   "gone": "59eb1256-130e-454c-a887-5f14ed027712",
+   "name": "ПОДРАВКА Џем Од Јагода Екстра 330гр",
+   "members": [
+    "8b235341-3507-464d-8480-c248c1fafc36"
+   ]
+  },
+  {
+   "keep": "e9fecbf0-7fa3-4e6e-b79f-b97e73716446",
+   "gone": "bcf1a31a-e0d3-48d3-b405-5b7f11198c58",
+   "name": "ПОДРАВКА Намаз Брусница И Јагода 220гр",
+   "members": [
+    "712a696e-2740-4053-8bd8-925593ddc90e"
+   ]
+  },
+  {
+   "keep": "97ec7b66-01d1-4ffc-9b28-f6e9101eddbc",
+   "gone": "11597dc3-c162-48fc-99b3-a2a91698f77f",
+   "name": "ПОДРАВКА Грав Со Сланина 400гр",
+   "members": [
+    "0f677953-51ea-402c-9ebd-59553651551c"
+   ]
+  },
+  {
+   "keep": "009dc4a2-4adb-4475-9159-ac728ddb8336",
+   "gone": "0f075ee2-2e70-424d-8176-297998d29a54",
+   "name": "ПОДРАВКА Леќа 400гр",
+   "members": [
+    "56b9f23c-e514-4d00-abf9-e5fa1baedebb"
+   ]
+  },
+  {
+   "keep": "009dc4a2-4adb-4475-9159-ac728ddb8336",
+   "gone": "519c280f-7c8e-411a-b474-6e5cf2586028",
+   "name": "ПОДРАВКА Леќа Лименка 400гр",
+   "members": [
+    "d3687599-c1c5-4530-b6b5-a6d9e102e356"
+   ]
+  },
+  {
+   "keep": "88c4c214-d182-46e3-9a22-ebe89f4dbe4f",
+   "gone": "e8291415-c420-43a3-b072-83fa949ec9c2",
+   "name": "ПОДРАВКА Науt Лименка 400гр",
+   "members": [
+    "385fb8da-17c1-4f73-9ce1-a6edb2745d46"
+   ]
+  },
+  {
+   "keep": "02f68c1f-d497-4678-bc44-2e96edea610e",
+   "gone": "5e76e3e2-368e-4b54-b648-7c767c742273",
+   "name": "ПОДРАВКА Лупени Домати Пелати 400гр",
+   "members": [
+    "b3fd7aab-1ee1-4f3c-84b7-d0fa1cd43095"
+   ]
+  },
+  {
+   "keep": "4c2c00a9-4da4-4eae-a018-c966b289fe29",
+   "gone": "0a5b2cf0-282b-4288-b48c-1e8fd0f201d6",
+   "name": "ПОДРАВКА Лупени Домати Пелати 800гр",
+   "members": [
+    "2cc88c12-a3c5-4469-8324-47dc157c0d57",
+    "8a1e8794-f347-4b32-b647-5cf8c55e8582"
+   ]
+  },
+  {
+   "keep": "f39c83e3-9708-45f1-9d3d-ecbaa085a181",
+   "gone": "9872ae17-b3af-4088-b6a9-de9c119e7afd",
+   "name": "ПОДРАВКА Грашок 800гр",
+   "members": [
+    "dfc2363b-2f74-428b-8295-588f8a1a4540"
+   ]
+  },
+  {
+   "keep": "bd0024c4-1a19-4474-90d8-fd3566750eef",
+   "gone": "212f2020-ee5f-4e9a-80c3-b7c7c782b256",
+   "name": "ПОДРАВКА Кокошкина Коцка Супа 10гр",
+   "members": [
+    "2119ab02-322c-4572-a479-b2749f072d66"
+   ]
+  },
+  {
+   "keep": "3e79ac2a-1cfd-4ed2-bf3f-6d8bf03ce1af",
+   "gone": "c354510a-b203-4c20-91b9-9a24b9073563",
+   "name": "ПОДРАВКА Кокошкина Коцка За Супа 120г",
+   "members": [
+    "8d9dffd5-7757-4bdd-87a6-21fe68bb5bbc"
+   ]
+  },
+  {
+   "keep": "3e79ac2a-1cfd-4ed2-bf3f-6d8bf03ce1af",
+   "gone": "df909e87-fb23-4edc-b3b7-d9752b394550",
+   "name": "ПОДРАВКА Коцка Пилешка Супа 120г",
+   "members": [
+    "9aa12a2d-5899-4e1e-8f1d-bc79095bb82d"
+   ]
+  },
+  {
+   "keep": "2b87e830-ed8d-4dc2-a5ce-f9fb912b789a",
+   "gone": "54adbe84-48e4-4a80-b6d6-8fcc6d1d78ea",
+   "name": "ПОДРАВКА Супа Од Зеленчук Коцка 10гр",
+   "members": [
+    "20c4edce-db48-4e0f-ac3c-7d12c07768b6"
+   ]
+  },
+  {
+   "keep": "8dff1f3d-cc5f-4228-94e0-19051652bbac",
+   "gone": "2665a113-e5de-4434-8fd1-98ecb92cdce4",
+   "name": "ПОДРАВКА Говедска Коцка Ретро 6x10г",
+   "members": [
+    "6ff4d4a2-25d8-47e5-a854-e85d67a115eb"
+   ]
+  },
+  {
+   "keep": "f479dfd8-5fe2-4c77-bed5-50b2d2f510ff",
+   "gone": "e96549bc-dda2-4a36-8cf4-5ea28d85cc6d",
+   "name": "ПОДРАВКА Супа Коцка Кокошкина 60г",
+   "members": [
+    "571e6a12-3b52-43e3-acc8-406dc3c7479d"
+   ]
+  },
+  {
+   "keep": "7a0a3547-927c-4d1c-9688-73624bbf8b81",
+   "gone": "d9d29bd1-bf37-47dd-8648-182487383d31",
+   "name": "ПОДРАВКА Супа Зеленчукова Со Тестенини 60гр",
+   "members": [
+    "f8961cb6-c559-4363-81c6-093c9e5dc277"
+   ]
+  },
+  {
+   "keep": "b32aa75a-cf09-46e1-8c5b-8cfeb236b172",
+   "gone": "942111dc-5144-4d0b-b907-37b9bb861c3f",
+   "name": "ПОДРАВКА Супа Брокули 57г",
+   "members": [
+    "b31a73fd-f0b5-45a7-87c4-44c0acd0c965"
+   ]
+  },
+  {
+   "keep": "cfd5cb86-f6a6-438b-a323-65a72a0d72d1",
+   "gone": "a83bfa74-619a-4c5b-aed6-76e4924231f9",
+   "name": "ПОДРАВКА Крем Супа Од Шампињони 63г (Краток Рок)",
+   "members": [
+    "4ffb48f7-6e2a-4d30-97a8-97d96d46003e"
+   ]
+  },
+  {
+   "keep": "09edb6b4-6dec-4ca3-a550-965654aa2e2d",
+   "gone": "a0357ee8-8e95-417b-98f9-ea59ceb3ecab",
+   "name": "ПОДРАВКА Супа Француска 64г (Краток Рок)",
+   "members": [
+    "5552a444-36e1-488c-8607-28bfec004c5e"
+   ]
+  },
+  {
+   "keep": "315fb6bb-97d3-442b-b9b9-1c3bfa3bc2e8",
+   "gone": "56941264-bc1d-4f18-a3db-577b32515586",
+   "name": "ПОДРАВКА Супа Говедска Со Тестенини 60г",
+   "members": [
+    "13558aa2-13a2-4138-a3cc-9bff2c2ca16d"
+   ]
+  },
+  {
+   "keep": "725c5745-4eef-41a4-826e-7241e4146df7",
+   "gone": "185129e9-1be5-47e1-ba2e-b266185b6e8b",
+   "name": "ПОДРАВКА Supa Krem SO 9 Vida Zelenчuk",
+   "members": [
+    "75373695-6a70-4e84-bfb9-242dc531f0f8"
+   ]
+  },
+  {
+   "keep": "d0a1aeed-1324-4254-a271-e9ec281f0355",
+   "gone": "ac745167-929c-48b5-809e-237ad5c9bc88",
+   "name": "ПОДРАВКА Супа Кокошка Со Тестенини 62гр",
+   "members": [
+    "2b7ba79d-1845-42cc-8069-9709e0e56938"
+   ]
+  },
+  {
+   "keep": "8b51c6e5-107e-4246-ab44-e16cae92a59b",
+   "gone": "6d39d1ba-52e8-418a-bfdf-6f843b768002",
+   "name": "ПОДРАВКА Кокошја Супа 6x62г 5+1 Гратис",
+   "members": [
+    "bbf635ab-cdc2-4d33-8809-8bdeaff374db"
+   ]
+  },
+  {
+   "keep": "8b51c6e5-107e-4246-ab44-e16cae92a59b",
+   "gone": "c59c1cc8-a6b3-41f5-9f03-f122b89a4ddb",
+   "name": "ПОДРАВКА Супа Кокошкина 5+1",
+   "members": [
+    "b6d68560-5c1f-48a2-b2d4-bd90efbe26c9"
+   ]
+  },
+  {
+   "keep": "d7fc4aa4-f3c6-447c-a1e1-05cc37c39ead",
+   "gone": "dc1e7d5f-d039-4fef-b746-8182c1255356",
+   "name": "ПОДРАВКА Супа Кокошкина Со Месо 60г",
+   "members": [
+    "86a21b43-c778-4190-af4e-ea59c2caaee7"
+   ]
+  },
+  {
+   "keep": "8939693f-090e-4ee3-ae32-d002ed0f16a3",
+   "gone": "b7edb928-ba15-4a70-846e-1759aed4fb1b",
+   "name": "ПОДРАВКА Говедска Супа Коцка 65г",
+   "members": [
+    "e49ec490-d362-40c5-a0cc-60a590409b79"
+   ]
+  },
+  {
+   "keep": "40d09d82-10c7-4360-ab4d-94c19b61d512",
+   "gone": "b9ba0ca6-c5e6-483b-9249-9e4996bab6af",
+   "name": "ПОДРАВКА Супа Со Месни И Гриз Кнедли",
+   "members": [
+    "0445ca16-fe3b-4f62-8b8d-6a30efd893dd"
+   ]
+  },
+  {
+   "keep": "7d5f4851-f579-47fc-9093-0f31f5f62b28",
+   "gone": "c7260f36-e1e5-4736-aafe-c92d9dec713d",
+   "name": "ПОДРАВКА Чај Нане 20x1.5гр",
+   "members": [
+    "5e37a96c-3b07-4c34-b23c-e0c66fec1133"
+   ]
+  },
+  {
+   "keep": "699a8858-d26d-405e-96f5-75a9499fbb56",
+   "gone": "5b91f948-8539-4e97-bef0-39cdc9c29c39",
+   "name": "ПОДРАВКА Чај Камилица 20 Филтер Вреќички 20x1г",
+   "members": [
+    "a2f1e48c-df6c-447e-bd6b-89c846a259ab"
+   ]
+  },
+  {
+   "keep": "a4143e98-6432-4daf-8b00-19073a838af3",
+   "gone": "903ed2fc-febb-4314-a847-d6fb0f55964e",
+   "name": "ПОДРАВКА Чај Мајчина Душица 20 Филтер Вреќички 20x1г",
+   "members": [
+    "35f6a4d2-1860-4d81-92bc-a2d3b1735d17"
+   ]
+  },
+  {
+   "keep": "eb3a6842-094a-4014-b184-1fca08786435",
+   "gone": "e1f0e38a-92f0-49b6-966b-6fb80c5827f3",
+   "name": "ПОДРАВКА Лимета Чај 20x2.5г",
+   "members": [
+    "20f3bc28-cfa6-4767-9f03-2e32e9f608db"
+   ]
+  },
+  {
+   "keep": "3bad53ff-f658-471f-99d8-0fb2e121e6d3",
+   "gone": "a027aff6-2b09-461a-853a-181b0fc4da20",
+   "name": "ПОДРАВКА Болоњезе Сос 410мл",
+   "members": [
+    "6aa30fc6-5a6c-45d5-afbd-d70b1b1a5a98"
+   ]
+  },
+  {
+   "keep": "62af74c2-350f-46b9-9ef6-3211ded37108",
+   "gone": "b928daa5-fb07-4fc9-8f9d-988035bc3676",
+   "name": "ПОДРАВКА Сос Со Босилек 410мл",
+   "members": [
+    "187602f1-6b31-468f-aa05-785cb1386688"
+   ]
+  },
+  {
+   "keep": "00c02acc-97ee-4b20-b7ca-c0cbd68fd49e",
+   "gone": "525a51e6-bd47-4d42-a9ff-02ca2e96e984",
+   "name": "ПОДРАВКА Сос Со Шампињони",
+   "members": [
+    "c43adfd2-054d-45fe-bc69-658cd631d9d7"
+   ]
+  },
+  {
+   "keep": "2d33afeb-2661-40c1-96c2-ebdbe6725eaf",
+   "gone": "62626a6f-278a-47a5-a731-2809f1276a47",
+   "name": "ПОДРАВКА Сенф Естрагон Туба 100мл",
+   "members": [
+    "811525cf-4cb1-4c68-8c7f-b66e8046a7d5"
+   ]
+  },
+  {
+   "keep": "2d33afeb-2661-40c1-96c2-ebdbe6725eaf",
+   "gone": "4ac7f4eb-336c-43f0-8544-1f075e8be36d",
+   "name": "ПОДРАВКА Естрагон Сенф Во Туба 100гр",
+   "members": [
+    "d1bc5f60-7e39-42b0-9abb-b70429b3b516"
+   ]
+  },
+  {
+   "keep": "06f3e15c-cf3b-4690-986a-a3693c60d885",
+   "gone": "f95a34e9-bc39-427c-985b-7adfbd8c6b87",
+   "name": "ПОДРАВКА Сенф Естрагон 200гр",
+   "members": [
+    "413ebcdc-da19-412d-a9a7-78fd33f85f3c"
+   ]
+  },
+  {
+   "keep": "0abea95c-14dc-474a-921d-b2910fdd0e84",
+   "gone": "5f62b687-902b-4e4e-9d26-b711714ba9e4",
+   "name": "ПОДРАВКА Пикант Кокошкина Паштета 95г",
+   "members": [
+    "7f1e825d-88ee-4cbb-b18e-7e216d5a6209"
+   ]
+  }
+ ],
+ "images": []
+}

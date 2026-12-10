@@ -1,0 +1,80 @@
+{
+ "brand": {
+  "id": "d10f178e-4147-46dc-bda3-d74ecb069661",
+  "canonical_name": "Талианета",
+  "canonical_name_en": "Talianetta",
+  "website_url": "https://www.podravka.com",
+  "logo_url": "https://img.smetka.mk/brands/d10f178e-4147-46dc-bda3-d74ecb069661-logo-c0170142f5.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Talianetta is a Podravka pasta meal.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Талијанета е оброк со тестенини на Podravka."
+  ],
+  [
+   "sq",
+   null,
+   "Talianetta është një vakt me makarona i Podravka."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "27f8f776-41c8-4be2-8daa-9e2e5aeb2db7",
+   "canonical_name": "ПОДРАВКА Резанци Со Печурки 140г",
+   "canonical_name_en": "PODRAVKA Mushroom Noodles 140g"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "958593ef-ba1f-4edf-9d69-fd64e4120fc0",
+   "gone": "6d318e60-71f3-4a0d-a617-eb9787d4664d",
+   "name": "ПОДРАВКА Тестенини Болоњезе 160гр",
+   "members": [
+    "e109843e-8ae9-4f0d-99f9-c38629d41914",
+    "75cc6f71-59fb-4617-8d47-7ce5dc572e2c",
+    "f847e88c-2a44-4dd7-ba0d-64abbaf423f2"
+   ]
+  },
+  {
+   "keep": "853e3e27-c61f-4f38-8ded-6e389fefcfa7",
+   "gone": "8834ef3b-8264-4a18-a486-a4a080231b12",
+   "name": "ПОДРАВКА Тестенини Карбонара 160г",
+   "members": [
+    "cbbe2945-3d22-472e-a80a-5a959964a65e"
+   ]
+  },
+  {
+   "keep": "7e1b7aff-22d7-4988-a3c5-f0f5396e8821",
+   "gone": "13139fe9-edd7-4f64-94ae-982ab46a6d46",
+   "name": "ТАЛИАНЕТА Наполитана 160г",
+   "members": [
+    "24714313-d5ca-4aad-b8ee-b2bd9aa47d45"
+   ]
+  },
+  {
+   "keep": "27f8f776-41c8-4be2-8daa-9e2e5aeb2db7",
+   "gone": "ce93251b-9285-455b-9a63-18bd6a405e10",
+   "name": "ПОДРАВКА Резанци Во Сос Од Печурки 140 гр",
+   "members": [
+    "9dd1cfb3-9261-4f78-b6dd-c6574dc6abef"
+   ]
+  },
+  {
+   "keep": "27f8f776-41c8-4be2-8daa-9e2e5aeb2db7",
+   "gone": "aafc4ed8-ec32-451d-996e-ae6eb969a881",
+   "name": "ТАЛИАНЕТА Тестенини Со Печурки 140г Подравка",
+   "members": [
+    "783c4d65-67d9-4abd-b1c0-69aa6b9c0366"
+   ]
+  }
+ ],
+ "images": []
+}

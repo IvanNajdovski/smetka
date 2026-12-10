@@ -1,0 +1,103 @@
+{
+ "brand": {
+  "id": "8fa7e235-dd74-47cf-a944-3ba00b1c365d",
+  "canonical_name": "Фини-Мини",
+  "canonical_name_en": "Fini-Mini",
+  "website_url": "https://www.podravka.com",
+  "logo_url": "https://img.smetka.mk/brands/8fa7e235-dd74-47cf-a944-3ba00b1c365d-logo-df32bbaac3.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Fini-Mini is a Podravka brand of instant noodles and soups.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фини-Мини е бренд на Podravka за инстант нудли и супи."
+  ],
+  [
+   "sq",
+   null,
+   "Fini-Mini është një markë e Podravka për makarona dhe supa të çastit."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "70e1afc9-08b9-4174-81e5-0fe6e38a849f",
+   "from": null,
+   "to": "7472a9cb-cca3-47e4-997f-9786bc4f37a9"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "bd79c188-2448-4300-96f6-464a20b54682",
+   "gone": "8ae0fe32-9263-4bcb-bd05-e247d7b6c915",
+   "name": "ФИНИ-МИНИ Нудли Подравка Говедско 75г",
+   "members": [
+    "c0f9efaf-aaa2-46e5-b988-4f65ad789172"
+   ]
+  },
+  {
+   "keep": "498df06e-be9b-4239-bbee-365fe7a3f0bd",
+   "gone": "19ae73a1-1383-42de-a60e-77c902a5340d",
+   "name": "ФИНИ-МИНИ Зеленчукови Нудли 75г",
+   "members": [
+    "f198e83d-7def-4716-9e6a-557d6efdb817",
+    "55b45edf-764b-4a5d-97de-69cf96e017d8"
+   ]
+  },
+  {
+   "keep": "74be39b1-ec32-403e-823b-3524e1183d2a",
+   "gone": "be1c78a9-b39e-457e-b84b-c14c087206e0",
+   "name": "ФИНИ-МИНИ Нудли Подравка Симпли Говедски 355г",
+   "members": [
+    "03e42130-ccbd-4fc8-b000-9acba6d04032"
+   ]
+  },
+  {
+   "keep": "74be39b1-ec32-403e-823b-3524e1183d2a",
+   "gone": "eb6eca5f-9904-48be-adb5-215c7366b62f",
+   "name": "ПОДРАВКА Фини-Мини Симпли Говедски Нудли 355гр",
+   "members": [
+    "9f5df905-2fea-4254-9bca-2bc8459f44ce"
+   ]
+  },
+  {
+   "keep": "1d68b827-2843-4e11-9316-f93fbd9a0f98",
+   "gone": "b246b679-5561-4f32-9504-e86684bbbf8f",
+   "name": "ПОДРАВКА Фини-Мини Симпли Пилешки Нудли 355гр",
+   "members": [
+    "23686356-43bc-4777-84a0-712c98a7f87e"
+   ]
+  },
+  {
+   "keep": "ada3409d-fcfd-4d9c-b8c9-17ee8a56766f",
+   "gone": "e5a0f121-fd84-4026-8124-0430cb68375f",
+   "name": "ФИНИ-МИНИ Зеленчукови Нудли 375гр",
+   "members": [
+    "0b9a97dd-b6cd-4b87-a28a-988a7490a291"
+   ]
+  },
+  {
+   "keep": "f17b4c37-9074-4f5a-9eef-c568a66c02da",
+   "gone": "642878d3-9c8a-4418-a40a-015cbec5df13",
+   "name": "ПОДРАВКА (Краток Рок) Супа Фини-Мини Говедска Инстант 18г",
+   "members": [
+    "601b1003-03ac-4e24-8db6-4534b1d8c116"
+   ]
+  },
+  {
+   "keep": "060fd19e-049a-400c-b235-355b0b72864c",
+   "gone": "ac1e78cd-72ac-4d47-9179-d23ba8f465c8",
+   "name": "ФИНИ-МИНИ Подравка Мини Крем Супа Од Печурки 23г",
+   "members": [
+    "8da23829-4f0e-49ba-9cd5-fb12adc0dcb6"
+   ]
+  }
+ ],
+ "images": []
+}
