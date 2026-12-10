@@ -1,0 +1,44 @@
+{
+ "brand": {
+  "id": "92776004-c0f8-40d1-a234-38e859704d44",
+  "canonical_name": "Рејд",
+  "canonical_name_en": "Raid",
+  "website_url": "https://www.raid.com/",
+  "logo_url": "https://img.smetka.mk/brands/92776004-c0f8-40d1-a234-38e859704d44-logo-f772b14c83.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/92776004-c0f8-40d1-a234-38e859704d44-image-7f77ccf2dd.webp",
+  "logo_source_url": null,
+  "description": "Raid is SC Johnson's insecticide brand: plug-in mosquito repellers, cockroach traps, sprays and moth protection.",
+  "notes": null,
+  "manufacturer_id": "8a7b0e44-82d9-460e-a118-060ee9a00928"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Рејд е бренд на SC Johnson за инсектициди: апарати против комарци, стапици за бубашваби, спрејови и заштита од молци."
+  ],
+  [
+   "sq",
+   null,
+   "Raid është markë e SC Johnson për insekticide: pajisje kundër mushkonjave, kurthe për kacabu, sprej dhe mbrojtje nga tenjat."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "4afed191-b4f3-4e2a-bdf4-865486974e5b",
+   "url": "https://www.farmacosmo.com/1892986-original_fc/electric-liquid-refill-60-nights-eucalyptus-36-ml.webp"
+  },
+  {
+   "gold": "4347564f-57fc-4b86-8751-26108e06c334",
+   "url": "https://www.ladetergenza.com/public/img/INSETFORNERALRF.jpg"
+  },
+  {
+   "gold": "4f22b04e-ce01-4fb3-b7b1-26c4c278fbe7",
+   "url": "https://d105l4nean2ez7.cloudfront.net/media/catalog/product/R/a/Raid-Anti-Tarme-Gel-Vestiti--Per-Capi-Piacevolmente-Pro_4032928_-t1fTzAnVmNW8kxrIN-VzGA4LJliOcpUTnFlXY7Kn5bJfCtTVNE6cc7zh6P0iu2oOM9hP6oXJagWT33eu5dyse1TZNn6VX4n2_2.jpg"
+  }
+ ]
+}

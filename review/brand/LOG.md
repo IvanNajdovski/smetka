@@ -981,3 +981,23 @@ Names: Latin/abbreviated Spar names rewritten brand-first.
 
 Images: 8 of 12 imageless golds at 3+ chains, each with the printed wash
 count matching (sets and beads without a readable weight skipped).
+
+## 039 Raid (SC Johnson), 13 chains
+
+Page: site, logo and text OK.
+
+Products: 73 → 38 (`ops/039_raid.json`). Viola's and Zegin's article
+codes tie their rows to the chains' products: 3341/6778 electric device +
+liquid 30 nights (seven golds into one), 5887 refill 30 nights, 9721
+duopack, 8157 double refill 60 nights, 7162/7163 lavender device/refill,
+8848 eucalyptus refill, 3648 spirals, 8551 lavender gel 2/1, 9825 lavender
+tablets 18 (Ramstore's "ТЕРМЕ ТАБЕТИ" too). Zito's lavender gel moved out
+of the tablets into the 2-pack. Also merged: fly strips 4 (Spar/Vero "4ГР"
+= 4 strips), ant/cockroach foam 400 ml, ant spray 300 ml twins, cockroach
+traps 6, light trap base, the 21 ml device and refill.
+Left: Zegin's code-only sprays (5959, 2406, 8506), Montenegro's "сите
+видови летечки инсекти", the freeze sprays (400 vs 350 ml), Viola's
+Family lavender refill.
+
+Images: 3 of 6 imageless golds at 3+ chains (the others' found packs are
+US or Middle-East editions).

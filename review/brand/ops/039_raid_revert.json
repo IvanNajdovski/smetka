@@ -1,0 +1,378 @@
+{
+ "brand": {
+  "id": "92776004-c0f8-40d1-a234-38e859704d44",
+  "canonical_name": "Рејд",
+  "canonical_name_en": "Raid",
+  "website_url": "https://www.raid.com/",
+  "logo_url": "https://img.smetka.mk/brands/92776004-c0f8-40d1-a234-38e859704d44-logo-f772b14c83.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/92776004-c0f8-40d1-a234-38e859704d44-image-7f77ccf2dd.webp",
+  "logo_source_url": null,
+  "description": "Raid is SC Johnson's insecticide brand: plug-in mosquito repellers, cockroach traps, sprays and moth protection.",
+  "notes": null,
+  "manufacturer_id": "8a7b0e44-82d9-460e-a118-060ee9a00928"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Рејд е бренд на SC Johnson за инсектициди: апарати против комарци, стапици за бубашваби, спрејови и заштита од молци."
+  ],
+  [
+   "sq",
+   null,
+   "Raid është markë e SC Johnson për insekticide: pajisje kundër mushkonjave, kurthe për kacabu, sprej dhe mbrojtje nga tenjat."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "canonical_name": "РЕЈД Електричен Апарат Против Комарци 30 Ноќи",
+   "canonical_name_en": "RAID Electric Mosquito Device 30 Nights"
+  },
+  {
+   "id": "3fdc81ec-6f1c-4a9e-ab2c-869148908fed",
+   "canonical_name": "РЕЈД Средство За Електрични Апарати Против Комарци 30 Ноќи",
+   "canonical_name_en": "RAID Refill For Electric Anti-Mosquito Devices 30 Nights"
+  },
+  {
+   "id": "4becf100-968e-418e-9e10-09eb70e2f35e",
+   "canonical_name": "РЕЈД Течност Против Комарци 60 Ноќи Рефил",
+   "canonical_name_en": "RAID Mosquito Liquid 60 Nights Refill"
+  },
+  {
+   "id": "4ae741ad-d3bb-4d4a-8bb0-11498c385f31",
+   "canonical_name": "РЕЈД Терме Лаванда 18г",
+   "canonical_name_en": "RAID Terme Lavender 18g"
+  },
+  {
+   "id": "282fb18b-7e91-4d47-9b93-49573229a32e",
+   "canonical_name": "РЕЈД Мирисни Плочки За Молци Лаванда 2ком",
+   "canonical_name_en": "RAID Scented Moth Strips Lavender 2 pcs"
+  },
+  {
+   "id": "5d62187d-3cf5-4d59-8494-99dc5d0056f8",
+   "canonical_name": "РЕЈД Ленти За Муви 4ком",
+   "canonical_name_en": "RAID Fly Ribbons 4 pcs"
+  },
+  {
+   "id": "276bfeba-8927-46d1-9280-617f45769ec9",
+   "canonical_name": "РЕЈД Стапица За Лебарки 6ком",
+   "canonical_name_en": "RAID Cockroach Trap 6 pcs"
+  },
+  {
+   "id": "60ac0d38-6c74-44ce-957d-425d66803fa6",
+   "canonical_name": "РЕЈД 5959 Sprej Za Lete~ki Insekti",
+   "canonical_name_en": "RAID 5959 Spray For Flying Insects"
+  },
+  {
+   "id": "252a3116-0ab9-4167-840d-8945d317e193",
+   "canonical_name": "РЕЈД Спреј Фриз Против Лажечки Инсекти 400 мл 400мл",
+   "canonical_name_en": "RAID Spray Freeze Against Crawling Insects 400ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "18412158-f707-49f8-9944-8165ce37888a",
+   "from": "f68fc057-5de9-4b56-84a7-fc2555373e8a",
+   "to": "282fb18b-7e91-4d47-9b93-49573229a32e"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "5a7a6138-c057-4aef-852a-f298dcd7783f",
+   "name": "РЕЈД Електричен Апарат Со Течност Против Комарци 30 Ноќи",
+   "members": [
+    "0146691d-8979-4351-9501-e58f7e9ed767",
+    "d133909a-cad2-4e4a-977b-c065aa813c9c",
+    "116f6310-525a-4a3c-a1c6-3aa2cd7f2a89"
+   ]
+  },
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "32ba6ac5-485d-41b4-9986-f216d87bd8cd",
+   "name": "РЕЈД Апарат Со Течност 30 Ноќи",
+   "members": [
+    "6a509a89-37e6-492c-b68f-346986ce11df"
+   ]
+  },
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "17b41752-8d7d-4b95-920a-5deb703e75bc",
+   "name": "РЕЈД Електричен Апарат Со Течност 30 Ноќи",
+   "members": [
+    "aba8bb35-6f4c-4ebe-9b84-77c053ed5d79"
+   ]
+  },
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "1cb0554c-9aa4-4f53-b6f5-e73155a47386",
+   "name": "РЕЈД Елект.апарат Со Теч. 30 Ноќи",
+   "members": [
+    "3e951cb5-b26d-4838-8457-efa082ba455f"
+   ]
+  },
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "2e14d2dc-3817-4e47-b416-4c9eae69441e",
+   "name": "РЕЈД Апарат Со Течност Против Комарци 30 Ноќи 2ком",
+   "members": [
+    "bd59ddf9-3993-44a8-9130-70069a3b8d84"
+   ]
+  },
+  {
+   "keep": "e99cafef-5cf0-4645-b539-85f8f539cff7",
+   "gone": "505e58fb-2297-441f-acd8-4a7ca1db5da8",
+   "name": "РЕЈД Електричен Апарат Со Течност Против Комарци",
+   "members": [
+    "e0093cdc-054f-421f-9279-b6001a264319"
+   ]
+  },
+  {
+   "keep": "3fdc81ec-6f1c-4a9e-ab2c-869148908fed",
+   "gone": "0b33cf57-308c-423d-b0b1-7f36d6b41fee",
+   "name": "РЕЈД Течност Рефил 30 Ноќи",
+   "members": [
+    "b1149a36-c3d4-41e3-bccd-27612122b72a"
+   ]
+  },
+  {
+   "keep": "3fdc81ec-6f1c-4a9e-ab2c-869148908fed",
+   "gone": "b2cff04f-c5cb-4aff-8a14-cbd9aa56ab48",
+   "name": "РЕЈД Течност Против Комарци Рефил",
+   "members": [
+    "1c1dd7a8-e1e9-45c7-a179-97d9cfc2750e"
+   ]
+  },
+  {
+   "keep": "70d548cd-40e2-4a44-b831-e5b8669c2a9e",
+   "gone": "2f9be47e-0ea0-40fa-93e1-055a49f68c48",
+   "name": "РЕЈД Апарат Duopack Комарци 60 Ноќи",
+   "members": [
+    "21f3d4bd-5270-4cec-b925-95ceecf0c071"
+   ]
+  },
+  {
+   "keep": "4becf100-968e-418e-9e10-09eb70e2f35e",
+   "gone": "51b389e2-88b5-44e4-9ee4-53a0f7bc3062",
+   "name": "РЕЈД Течност За Апарат Двоен Рефил",
+   "members": [
+    "1869b6a7-e75a-439f-928f-7676744b779f",
+    "d0d6c293-04f7-4a2b-9ac0-97867ad80694"
+   ]
+  },
+  {
+   "keep": "4becf100-968e-418e-9e10-09eb70e2f35e",
+   "gone": "e3f79e04-e43f-46dc-8f1a-689446f6e24f",
+   "name": "РЕЈД Течност Двоен Рефил 60 Ноќи",
+   "members": [
+    "7a331d9d-9f28-49ed-8f30-f27a4bc68aaf"
+   ]
+  },
+  {
+   "keep": "21c7f4e8-9c0e-4dec-a64b-a59f8f7d3652",
+   "gone": "2699b009-d10e-437d-917f-1a1fcc9dfd8a",
+   "name": "РЕЈД Апарат За Комарци 6+ Лаванда",
+   "members": [
+    "ad0c5ac7-306e-4ba0-935b-e10e4deb0512"
+   ]
+  },
+  {
+   "keep": "21c7f4e8-9c0e-4dec-a64b-a59f8f7d3652",
+   "gone": "0b156590-f558-4f2b-ad1c-b48096f0a619",
+   "name": "РЕЈД Апарат Со Течност Лаванда",
+   "members": [
+    "a76d8b07-d47e-4fb6-97d5-cda154581fb1"
+   ]
+  },
+  {
+   "keep": "4347564f-57fc-4b86-8751-26108e06c334",
+   "gone": "e959c86b-0aef-4b87-a8d0-57eaf6a937f3",
+   "name": "РЕЈД Течност Против Комарци Лаванда Рефил",
+   "members": [
+    "e41af40c-7858-4f78-8d44-796dd92c439c"
+   ]
+  },
+  {
+   "keep": "4347564f-57fc-4b86-8751-26108e06c334",
+   "gone": "3906cfa1-51cd-4345-828b-8cc7c6e48201",
+   "name": "РЕЈД Течност Рефил Лаванда 6+",
+   "members": [
+    "96b82ec9-cfc3-42c5-80b0-2d8ed263e138"
+   ]
+  },
+  {
+   "keep": "4347564f-57fc-4b86-8751-26108e06c334",
+   "gone": "4f0f6a16-b16c-4b10-9bf9-0f0163e248b9",
+   "name": "РЕЈД Течност 60н Лаванда",
+   "members": [
+    "d26d7a14-2330-460e-938d-91d5cc8c6974"
+   ]
+  },
+  {
+   "keep": "4afed191-b4f3-4e2a-bdf4-865486974e5b",
+   "gone": "25db8057-0186-4732-b51c-9e9696582f86",
+   "name": "РЕЈД Течност Рефил Евкалиптус 60 Ноќи",
+   "members": [
+    "2d0763cd-ae88-494e-803e-09a6b5c8cd8c"
+   ]
+  },
+  {
+   "keep": "81ed8249-7145-4fce-af2c-d92060861b53",
+   "gone": "c30ebc6d-acf5-4f17-90ac-1febc9eafc06",
+   "name": "РЕЈД Спирали Против Комарци 10 ком",
+   "members": [
+    "ba8e613f-8435-4c84-9064-61669386bcbc",
+    "9e4cafad-12b6-4b57-8f25-3c6773ec9da7",
+    "fda010df-30e3-478b-bb32-43a817e95897"
+   ]
+  },
+  {
+   "keep": "282fb18b-7e91-4d47-9b93-49573229a32e",
+   "gone": "693088ec-0aaa-4c4b-b4bf-03a723d39c78",
+   "name": "РЕЈД Миризливи Плочки Против Молци Лаванда",
+   "members": [
+    "82ef5e69-96c3-4324-b24f-fea6ed73ce06",
+    "c20aea23-bc50-47a6-9488-ca6666dfcbdb",
+    "289246b7-e7a3-4edd-8907-c8b8d578f9e4"
+   ]
+  },
+  {
+   "keep": "4ae741ad-d3bb-4d4a-8bb0-11498c385f31",
+   "gone": "f68fc057-5de9-4b56-84a7-fc2555373e8a",
+   "name": "РЕЈД Мирисни Плочки Против Молци Лаванда",
+   "members": [
+    "01b97e6b-6b88-476b-a496-6e380a425a64",
+    "5c4371bf-da21-4e57-a7fb-23a8509257cf"
+   ]
+  },
+  {
+   "keep": "4ae741ad-d3bb-4d4a-8bb0-11498c385f31",
+   "gone": "f0aafba8-36f3-407d-88ef-84c1dd118a07",
+   "name": "РЕЈД Таблети Против Молци Лаванда 18ком",
+   "members": [
+    "0c6d3e13-3a82-470d-9de2-0270705846a4"
+   ]
+  },
+  {
+   "keep": "4ae741ad-d3bb-4d4a-8bb0-11498c385f31",
+   "gone": "b7d837b9-bcb9-4678-b068-869a3efe4555",
+   "name": "РЕЈД Таблети Против Молци 79ком",
+   "members": [
+    "eccd8280-138a-4e79-abfb-71a07773aee3"
+   ]
+  },
+  {
+   "keep": "4f22b04e-ce01-4fb3-b7b1-26c4c278fbe7",
+   "gone": "2e540b91-e99f-4a50-8a86-2794fb48c55f",
+   "name": "РЕЈД Мирисни Плочки Против Молци Бор",
+   "members": [
+    "aa63f46f-82cc-4b5b-83f2-4ace2a3de2fd"
+   ]
+  },
+  {
+   "keep": "5d62187d-3cf5-4d59-8494-99dc5d0056f8",
+   "gone": "5bea1ebd-02a5-4bc2-969c-6bfdd8a2e15c",
+   "name": "РЕЈД Ленти За Муви 4 гр Џонсон",
+   "members": [
+    "b2b48009-0699-4f7b-a8fe-4b4be9946d68",
+    "3beeb3c5-e8da-4e83-8909-c4d7ff963a0b"
+   ]
+  },
+  {
+   "keep": "5d62187d-3cf5-4d59-8494-99dc5d0056f8",
+   "gone": "5869e482-6b6b-4ed7-9475-0b7891115acf",
+   "name": "РЕЈД Лента За Муви",
+   "members": [
+    "ba808cc1-799a-4a66-a043-c8028998063d"
+   ]
+  },
+  {
+   "keep": "5d62187d-3cf5-4d59-8494-99dc5d0056f8",
+   "gone": "c718f6a0-3b83-4fae-98fe-38d948b309d4",
+   "name": "РЕЈД Лента Против Инсекти",
+   "members": [
+    "53abcbe8-31ad-4014-9934-e7d91d095e9b"
+   ]
+  },
+  {
+   "keep": "a8ada9c7-8c1d-479c-a3c2-012673831553",
+   "gone": "99b08a67-f9db-4584-9bbd-ec053cce4a79",
+   "name": "РЕЈД Пена Инсектицид 400мл Спреј",
+   "members": [
+    "0bad91fd-c954-4ae2-ad51-ba5e54ff911b",
+    "ed54ee77-66fc-4915-b3c7-9c31b66d492d"
+   ]
+  },
+  {
+   "keep": "a8ada9c7-8c1d-479c-a3c2-012673831553",
+   "gone": "8b3f3759-1d2f-41d2-a4da-2ed488169ac6",
+   "name": "РЕЈД Пена Против Мравки",
+   "members": [
+    "74631f0d-e5da-49ee-8322-dcabfba3ea63"
+   ]
+  },
+  {
+   "keep": "731ab9ef-fc6f-4210-9199-02ca3ff739de",
+   "gone": "df9c652c-b7f8-425f-b0e3-05670f58aae6",
+   "name": "РЕЈД Спреј Макс Мравки И Лебарки 300мл",
+   "members": [
+    "686f0267-4dc9-49c1-84a1-5c15d8d78014",
+    "05cc17ae-871a-4d88-b1e5-7ef81fe82f24",
+    "6fdcee85-2a19-46cd-b538-feec92b9b818",
+    "82749c6f-e6f2-4d89-8601-0c4ebe4fbfe7"
+   ]
+  },
+  {
+   "keep": "2621527e-e14b-4c66-890d-c90836f6e012",
+   "gone": "4e0f7ea5-6527-4230-b484-577982422ca3",
+   "name": "РЕЈД Спреј Против Инсекти",
+   "members": [
+    "d85834ac-e3eb-4491-8672-27e93edecd71"
+   ]
+  },
+  {
+   "keep": "8f9288c3-58c9-46e9-a347-3b09ab746d03",
+   "gone": "d4be21bb-00b0-4af1-afba-2d1c1e1689a4",
+   "name": "РЕЈД Спреј За Летечки Инсекти Еукалиптус",
+   "members": [
+    "97124ca4-8081-4d46-9376-82bd1271c350"
+   ]
+  },
+  {
+   "keep": "f703f517-a153-4619-8ac7-556216267844",
+   "gone": "4bf19851-12e8-4659-874a-35935bbce3da",
+   "name": "РЕЈД Електричен Апарат Со Течност 21мл",
+   "members": [
+    "cda5e605-7b44-4382-adcc-814043781d48"
+   ]
+  },
+  {
+   "keep": "c904174d-6bd9-44ef-91f7-9ac3553f9f1c",
+   "gone": "75dbfcb1-96c4-40c1-8274-6bf5de3bebc9",
+   "name": "РЕЈД Течност За Апарат 21мл Резерва",
+   "members": [
+    "da5d3bef-0d03-411d-ac98-daac8e7d94f1"
+   ]
+  },
+  {
+   "keep": "276bfeba-8927-46d1-9280-617f45769ec9",
+   "gone": "42e0f271-c818-4076-bb25-c5ff7d618b01",
+   "name": "РЕЈД Баит Стапица За Лебарки Џонсон 6ком",
+   "members": [
+    "bc7da80f-3918-474b-9797-5eaf3a172561",
+    "1320ca4d-7510-414c-9057-e16ffe6e9920"
+   ]
+  },
+  {
+   "keep": "37b91b5e-01d7-49f4-9e56-ff9dc319332b",
+   "gone": "065b7cff-e6d0-492e-8e47-fa4e7adebc32",
+   "name": "РЕЈД Електричен Апарат Против Комарци",
+   "members": [
+    "124a5d90-69e8-49da-b4bf-60a3a82e4b85"
+   ]
+  }
+ ],
+ "images": []
+}
