@@ -392,3 +392,6 @@ Products: 138 → 62 golds (60 released, 32 with image). Ops:
   SECURE NIGHT DUO" 2469, Tinex's "УЛТРА НАЈТ 10/1", dm's Ultimate Night,
   Protection Duo 16 and Day & Night 22, Montenegro's "УЛТРА 12Х18", Viola's
   Night Plus 7, sets, Eurofarm's Discreet liners.
+
+Images (`ops/014b_always_images.json`): 7 of 8 imageless golds sold at 3+
+chains (32 → 39). Skipped Ultra Fresh Duo 18 (no "fresh" pack found).
