@@ -21,7 +21,7 @@ import type {
 } from '@smetka/shared-types';
 import type { TResolveListingCheckInput, TResolveSizeReviewInput, TReviewQueueQuery } from '@smetka/validation';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
+import { BROKEN_IMAGE_URL, MISSING_IMAGE_DEPARTMENTS } from '../catalog-admin/catalog-admin.constants.js';
 import { splitListing } from '../../common/gold-links/gold-links.helpers.js';
 import { whereAll } from '../../common/search/admin-search.helpers.js';
 import { goldSearch } from '../gold-admin/gold-admin.service.js';
@@ -102,6 +102,7 @@ export class ReviewQueueService {
       held_gold: number;
       images: number;
       missing_images: number;
+      broken_images: number;
       copyright_images: number;
       brand_images: number;
       brand_doubts: number;
@@ -125,6 +126,7 @@ export class ReviewQueueService {
          where g.brand_id is null
            and not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)) missing_images,
         (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images,
+        (select count(distinct i.gold_product_id)::int from gold_product_images i where ${BROKEN_IMAGE_URL}) broken_images,
         (select count(distinct brand_id)::int from brand_image_suggestions where status = 'pending') brand_images,
         (select count(*)::int from silver_products s
            left join categories c on c.id = s.category_id left join categories pc on pc.id = c.parent_id
@@ -145,6 +147,7 @@ export class ReviewQueueService {
       heldGold: row.held_gold,
       images: row.images,
       missingImages: row.missing_images,
+      brokenImages: row.broken_images,
       copyrightImages: row.copyright_images,
       brandImages: row.brand_images,
       brandDoubts: row.brand_doubts,

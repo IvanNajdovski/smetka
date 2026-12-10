@@ -13,6 +13,7 @@ import {
   useListingChecksQuery,
   useCopyrightImagesQuery,
   useMissingImagesQuery,
+  useBrokenImagesQuery,
   useProductNameReviewsQuery,
   useReviewQueueCountsQuery,
   useSilverReviewSampleQuery,
@@ -112,6 +113,7 @@ const ToReviewContent = () => {
     looseOnly,
     tab === 'missingImages',
   );
+  const brokenImagesQuery = useBrokenImagesQuery(pageOf('brokenImages'), QUEUE_PAGE_SIZE, tab === 'brokenImages');
   const copyrightQuery = useCopyrightImagesQuery(pageOf('copyrightImages'), QUEUE_PAGE_SIZE, tab === 'copyrightImages');
   const conflictsQuery = useCategoryConflictsQuery(pageOf('categories'), QUEUE_PAGE_SIZE);
   const sizesQuery = useSizeReviewsQuery(pageOf('sizes'), QUEUE_PAGE_SIZE);
@@ -155,6 +157,7 @@ const ToReviewContent = () => {
   );
   // cards stay after an upload: a product can take several photos
   const missingGroups = missingImagesQuery.data?.items ?? [];
+  const brokenGroups = brokenImagesQuery.data?.items ?? [];
   const copyrightGroups = useMemo(
     () => (copyrightQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [copyrightQuery.data, done],
@@ -186,6 +189,7 @@ const ToReviewContent = () => {
     heldGold: heldGoldQuery,
     images: imagesQuery,
     missingImages: missingImagesQuery,
+    brokenImages: brokenImagesQuery,
     copyrightImages: copyrightQuery,
     categories: conflictsQuery,
     sizes: sizesQuery,
@@ -204,6 +208,7 @@ const ToReviewContent = () => {
     heldGold: heldGold.length,
     images: imageGroups.length,
     missingImages: missingGroups.length,
+    brokenImages: brokenGroups.length,
     copyrightImages: copyrightGroups.length,
     categories: conflicts.length,
     sizes: sizes.length,
@@ -387,6 +392,12 @@ const ToReviewContent = () => {
       ) : tab === 'missingImages' ? (
         <div className="space-y-4">
           {missingGroups.map((g) => (
+            <ImageSuggestionCard key={g.goldProductId} item={g} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'brokenImages' ? (
+        <div className="space-y-4">
+          {brokenGroups.map((g) => (
             <ImageSuggestionCard key={g.goldProductId} item={g} onResolved={settle} />
           ))}
         </div>

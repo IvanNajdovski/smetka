@@ -24,6 +24,8 @@ export interface IReviewQueueCounts {
   images: number;
   /** unbranded meat, fruit & vegetables and fish gold products with no image */
   missingImages: number;
+  /** gold products with an image on a local path the site can't show */
+  brokenImages: number;
   /** product images staged for replacing (copyright doubt, watermark) */
   copyrightImages: number;
   /** brand_image_suggestions still pending, counted per brand */
