@@ -1,0 +1,52 @@
+{
+ "brand": {
+  "id": "3c61068f-8d79-4d3a-a918-3be38f38c2b6",
+  "canonical_name": "Нутрино",
+  "canonical_name_en": "Nutrino",
+  "website_url": "https://nutrinofood.com/",
+  "logo_url": "https://img.smetka.mk/brands/3c61068f-8d79-4d3a-a918-3be38f38c2b6-logo-55597e0faa.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3c61068f-8d79-4d3a-a918-3be38f38c2b6-image-55597e0faa.webp",
+  "logo_source_url": null,
+  "description": "Nutrino is a Serbian baby food brand from Fabrika dečje hrane in Dobanovci: fruit and vegetable purées in jars and pouches, dry milk and cereal porridges, and snacks for children from six months.",
+  "notes": null,
+  "manufacturer_id": "feaafff5-0550-41ba-8b39-ec5d5c9e1e12"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Нутрино е српски бренд храна за бебиња од Фабрика дечје хране во Добановци: пириња од овошје и зеленчук во тегли и кесички, суви млечни и житни каши и грицки за деца од шест месеци."
+  ],
+  [
+   "sq",
+   null,
+   "Nutrino është një markë serbe e ushqimit për foshnja nga Fabrika dečje hrane në Dobanovci: pure frutash dhe perimesh në kavanoza dhe qese, qull i thatë me qumësht dhe drithëra, dhe ushqime të lehta për fëmijë nga gjashtë muaj."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "5370877e-b2f6-4fc2-980e-778e4cff04ca",
+   "url": "https://www.annifarm.com.mk/wp-content/uploads/2026/06/60-Watermark-NUTRINO-Sok-od-jabolko-200ml_Anni-farm.jpg"
+  },
+  {
+   "gold": "1eb64704-500f-4ee8-971f-cb9e84b2a14f",
+   "url": "https://www.shop.apotekalaurus.rs/image/cache/catalog/proizvodi/35166/35166-1280x1280h.png"
+  },
+  {
+   "gold": "32c70728-32a7-46a1-9664-6f5d272bc1f6",
+   "url": "https://auchan.vtexassets.com/arquivos/ids/318501/piure-pasteurizat-cu-mere-portocale-morcovi-si-ghimbir-wake-up-mix-200-g-nutrino-lab-9759.webp?v=639165977481500000"
+  },
+  {
+   "gold": "ec5d2416-f9cc-4ecd-a537-bdc9fed1ba9e",
+   "url": "https://static.maxi.rs/medias/sys_master/products/hc2/h05/9210807418910.jpg?buildNumber=7314f1c628b31db1405f1b35130f0cc5c045b6859f4cb8a9cf45d1646bf42030"
+  },
+  {
+   "gold": "06b4db24-e361-480e-a522-659cd9d3cf05",
+   "url": "https://www.aksa.rs/files/images/slike_proizvoda/A093313.jpg"
+  }
+ ]
+}

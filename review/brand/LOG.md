@@ -734,3 +734,25 @@ the count), latte macchiato 183.2 vs 194.4 g, sachet weights 15/15.5/16/16.5/
 tin vs jar 200 g, gift sets, Vero's "СЕТ ОЛЕ 3Х160ГР".
 
 Images: 17 of 26 imageless golds at 3+ chains (6 Dolce Gusto, 11 Nescafé).
+
+## 028 Nutrino (Fabrika dečje hrane, Serbia), 13 chains
+
+Page: nutrinofood.com, logo, text OK. Aliases "LAB"/"LAB ROT" checked: every
+row under the brand is baby food, so they brand nothing else.
+
+Products: 164 → 130 (`ops/028_nutrino.json`). Spar's and Viola's own
+article numbers (1100xxx) tie listings across chains. Merged: Lab pouches
+by line (Strong / Plenty Energy Boost, Matcha, Power (Up) Mix, Take It
+Easy, Very Berry, Cocoa Mix, Fitness, Pina Famosa, Go Mango, Junior mixes),
+Zegin's ROK (short-dated) and Latin-named twins, the 2+1 Lab sets, apple /
+apple-pear / apple-peach / apple-plum juices, the meat purée 190 g. Moved:
+Spar's 1100273 (apple-pear-banana-cereal pouch, was in the pear-peach one),
+Viola's 1100839 (matcha) and the Power / Plenty rows out of Strong Energy
+Boost, Ramstore's mango-maracuja row out of mango-papaya; Zur's
+"ЈАБОЛКО+ПРАСКА+МАЛИНА" product renamed to what it is.
+
+Left alone: 180 g vs 200 g Lab pouches (Nutrino sold both), 125 g vs 190 g
+jars, Viola's two codes per Lab Junior flavour where the names differ.
+
+Images: 5 of 16 imageless golds at 3+ chains. Jars skipped (125 g and 190 g
+look alike), organic pouches only had zegin-watermarked photos.
