@@ -1862,3 +1862,24 @@ Names: all 62 as "ЛАБЕЛО <variant> Балсам За Усни <size>" / "L
 
 Images: 12 of 14 imageless golds at 3+ chains (Medical and Caring Beauty
 Rosé 5.5 g left: no matching pack).
+
+## 078 Polimark, 11 chains
+
+polimark.net (Serbia). Products: 73 → 58 (`ops/078_polimark.json`,
+`078b_polimark_ketchup.json`).
+Split: Ramstore's "КЕЧАП ТОМАТО-БЛАГ КЕСА 90ГР" (another brand's
+ketchup) out of mild ketchup 90 g; then Ramstore's and Tinex's mild pouch
+90 g merged in.
+Merged where chains print the same pack in g or ml: Junior ketchup 300,
+mild ketchup 500 (Zito's ml), cooking cream 200/500/1000, mayonnaise
+Delikates 90 (Tinex), 45 (Montenegro), 650 jar (Ramstore), light doypack
+300 (Tinex), Zur's 500 ml and 500 g plastic into the matching 500 ml jar
+and 500 g bottle, fine mustard jar 500 (Ramstore, Vero), tartar 300 (Zito's
+doypack), peeled tomatoes 400 g (Zur, Vero).
+Left: mayonnaise 500 ml jar vs 500 g bottle (Ramstore/Tinex/Vero sell
+one each, Zur both), fine mustard 500 jar vs bottle, Zito's 617 g, light
+280 vs 300 ml doypacks, Tinex's sizeless-type "СЕНФ 500ГР".
+Names: all 58 as "ПОЛИМАРК <product> <pack> <size>" / "POLIMARK …".
+
+Images: 4 of 5 imageless golds at 3+ chains (Pemi soy sauce left: no
+pack shot).

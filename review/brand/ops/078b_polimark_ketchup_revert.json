@@ -1,0 +1,41 @@
+{
+ "brand": {
+  "id": "c677a064-ee52-4fdb-b53f-9b4d649dd8eb",
+  "canonical_name": "Полимарк",
+  "canonical_name_en": "Polimark",
+  "website_url": "https://polimark.net/en/",
+  "logo_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-logo-828e7debf8.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-image-cd9c1174b7.webp",
+  "logo_source_url": null,
+  "description": "Polimark is the Serbian maker's own name on ketchup in mild and hot versions, mayonnaise, mustard, ajvar and sauces, from small sachets to 1 kg packs.",
+  "notes": null,
+  "manufacturer_id": "5799dbda-a1b7-400f-9cce-8188a4e39b16"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Полимарк е името на српскиот производител на благ и лут кечап, мајонез, сенф, ајвар и сосови, од мали кесички до пакувања од 1 кг."
+  ],
+  [
+   "sq",
+   null,
+   "Polimark është emri i vetë prodhuesit serb mbi keçap të butë dhe djegës, majonezë, mustardë, ajvar dhe salca, nga qeset e vogla deri te paketimet 1 kg."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "735a42cc-8da0-4ca9-ba3b-95a7ffe5dadf",
+   "gone": "81aaaaf8-4466-469a-827a-73bbe7234c54",
+   "name": "ПОЛИМАРК Кечап Кеса Благ 90г",
+   "members": [
+    "ad12501a-12ad-4769-9c20-71ce71755a00",
+    "6678fc86-9cfe-4b23-8a18-570b3bb1ea0d"
+   ]
+  }
+ ],
+ "images": []
+}

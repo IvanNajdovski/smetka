@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "c677a064-ee52-4fdb-b53f-9b4d649dd8eb",
+  "canonical_name": "Полимарк",
+  "canonical_name_en": "Polimark",
+  "website_url": "https://polimark.net/en/",
+  "logo_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-logo-828e7debf8.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-image-cd9c1174b7.webp",
+  "logo_source_url": null,
+  "description": "Polimark is the Serbian maker's own name on ketchup in mild and hot versions, mayonnaise, mustard, ajvar and sauces, from small sachets to 1 kg packs.",
+  "notes": null,
+  "manufacturer_id": "5799dbda-a1b7-400f-9cce-8188a4e39b16"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Полимарк е името на српскиот производител на благ и лут кечап, мајонез, сенф, ајвар и сосови, од мали кесички до пакувања од 1 кг."
+  ],
+  [
+   "sq",
+   null,
+   "Polimark është emri i vetë prodhuesit serb mbi keçap të butë dhe djegës, majonezë, mustardë, ajvar dhe salca, nga qeset e vogla deri te paketimet 1 kg."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "d729db7b-d8c6-49f2-8dbd-e8dc098a49ff",
+   "url": "https://hercules.rs/fajlovi/product/kecap-polimark-junior-boca-300g.jpg"
+  },
+  {
+   "gold": "7d239b6e-b29b-4a62-a381-5c5956e38733",
+   "url": "https://elakolije.rs/slike_pro/pro_v_0067514.jpg"
+  },
+  {
+   "gold": "f6afc620-2bc0-47e6-81fc-800cefeb38aa",
+   "url": "https://elakolije.rs/slike_pro/pro_v_0067518.jpg"
+  },
+  {
+   "gold": "68ca8787-25fa-4e1b-a1cc-d60451eba247",
+   "url": "https://elakolije.rs/slike_pro/pro_v_0067516.jpg"
+  }
+ ]
+}

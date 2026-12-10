@@ -1,0 +1,155 @@
+{
+ "brand": {
+  "id": "c677a064-ee52-4fdb-b53f-9b4d649dd8eb",
+  "canonical_name": "Полимарк",
+  "canonical_name_en": "Polimark",
+  "website_url": "https://polimark.net/en/",
+  "logo_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-logo-828e7debf8.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/c677a064-ee52-4fdb-b53f-9b4d649dd8eb-image-cd9c1174b7.webp",
+  "logo_source_url": null,
+  "description": "Polimark is the Serbian maker's own name on ketchup in mild and hot versions, mayonnaise, mustard, ajvar and sauces, from small sachets to 1 kg packs.",
+  "notes": null,
+  "manufacturer_id": "5799dbda-a1b7-400f-9cce-8188a4e39b16"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Полимарк е името на српскиот производител на благ и лут кечап, мајонез, сенф, ајвар и сосови, од мали кесички до пакувања од 1 кг."
+  ],
+  [
+   "sq",
+   null,
+   "Polimark është emri i vetë prodhuesit serb mbi keçap të butë dhe djegës, majonezë, mustardë, ajvar dhe salca, nga qeset e vogla deri te paketimet 1 kg."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "from": "735a42cc-8da0-4ca9-ba3b-95a7ffe5dadf",
+   "new": "a18251f5-6496-4bd4-8bab-66bd80a85a76",
+   "silver": [
+    "9df849c9-7c59-4a7f-bc01-cbeec6f06d18"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "d729db7b-d8c6-49f2-8dbd-e8dc098a49ff",
+   "gone": "9658c5d4-eeff-4074-93fe-69b7b858a24f",
+   "name": "ПОЛИМАРК Кечап Јуниор 300мл",
+   "members": [
+    "daaa9deb-94ea-4019-83fc-14b4b1f0016e"
+   ]
+  },
+  {
+   "keep": "2bc3fcad-1005-4717-9058-0b08bf0376ae",
+   "gone": "35011593-d846-4ae8-8148-1cbf73766118",
+   "name": "ПОЛИМАРК Кечап Благ 500мл",
+   "members": [
+    "3b880efa-ec1f-46f0-a059-dbf5b09dc915"
+   ]
+  },
+  {
+   "keep": "748bce30-7032-4096-9207-c3bf04a84337",
+   "gone": "102028e0-a8c0-4002-8cfe-b7523d51abfc",
+   "name": "ПОЛИМАРК Мајонез 500мл",
+   "members": [
+    "f2540089-3636-4d13-8c22-5ff79185d80f"
+   ]
+  },
+  {
+   "keep": "78b67e5a-c458-4406-a9b8-6ba76ade0aa5",
+   "gone": "16bb967f-80b7-4037-b1ef-d80fc5614422",
+   "name": "ПОЛИМАРК Мајонез 500г",
+   "members": [
+    "e802826f-b1f1-469a-ae31-049f6b40c044"
+   ]
+  },
+  {
+   "keep": "84be7c5f-161a-4bf9-96cd-4df131e2f08a",
+   "gone": "630e1c97-b564-41d0-a614-bfd4a1f5952e",
+   "name": "ПОЛИМАРК Мајонез 650г",
+   "members": [
+    "90935f26-ae4b-4c54-be3a-5b684899f214"
+   ]
+  },
+  {
+   "keep": "f70cb8c7-21bb-480e-bbfc-a438552b37a3",
+   "gone": "63c45f6a-e140-4cde-ad74-d88d9bff4768",
+   "name": "ПОЛИМАРК Мајонез Деликатес Кеса 90г",
+   "members": [
+    "f002bd47-006c-4249-9a93-49d204d116c1"
+   ]
+  },
+  {
+   "keep": "6b4c69da-69f3-405d-8e16-5a26bc9752ec",
+   "gone": "3f44aa4f-ba3e-4f44-9b93-4a75e4a1116e",
+   "name": "ПОЛИМАРК Мајонез Кеса 45г",
+   "members": [
+    "b21b8ab2-e040-4eeb-8f16-f0e776925b06"
+   ]
+  },
+  {
+   "keep": "b3135adc-38bb-4911-9ae0-c4ed891d3b46",
+   "gone": "c0174720-95cf-413f-9440-a3bd62f21842",
+   "name": "ПОЛИМАРК Мајонез Лајт 300мл",
+   "members": [
+    "0c1c22bc-39e0-40df-a923-9fc3fa6733dd"
+   ]
+  },
+  {
+   "keep": "44f2f1e6-8c11-415c-b270-adab1d5414dc",
+   "gone": "cebf0a46-b8fe-4912-ac0f-41e97eb5860b",
+   "name": "ПОЛИМАРК Крем За Готвење 1000г",
+   "members": [
+    "84156f04-4c50-43bf-b55a-a9d33a7570a6",
+    "23d55422-bc4d-450d-9546-fe0b2f24b0bd"
+   ]
+  },
+  {
+   "keep": "d4f0000f-ac52-40a8-988a-af8c340a9131",
+   "gone": "97f8f072-0958-40e9-a2c8-ccca05b94b2a",
+   "name": "ПОЛИМАРК Крем За Готвење 200г",
+   "members": [
+    "3a13eec7-98b4-4b1d-838c-282caeae3ec7",
+    "2e6e8031-c13e-4abd-aa99-5d6c6fd3288e"
+   ]
+  },
+  {
+   "keep": "39d46987-528d-4f8e-aab1-aaacf58702fe",
+   "gone": "635616db-7893-42de-8f17-3e9420704544",
+   "name": "ПОЛИМАРК Крем За Готвење 500г",
+   "members": [
+    "f9338cf8-82ab-4d97-b9be-df409aa9d31f",
+    "f0a59bbe-cb7a-4517-8c6a-5194069ae994"
+   ]
+  },
+  {
+   "keep": "d426a9a1-f262-4737-a75b-2c5236668ba5",
+   "gone": "798cd4d9-2751-4d5c-8a34-20045b135ba4",
+   "name": "ПОЛИМАРК Сенф Фини 500мл",
+   "members": [
+    "318c8163-e6c1-4a83-9311-594c165e9a2b"
+   ]
+  },
+  {
+   "keep": "70923f64-15ec-4f2d-9aea-323a80bb0191",
+   "gone": "75ee5927-b6db-4176-bdbf-9d230ebc480f",
+   "name": "ПОЛИМАРК Тартар Сос 300гр",
+   "members": [
+    "5c61ddec-0bd3-4979-9c68-7204474c39a9"
+   ]
+  },
+  {
+   "keep": "73c5544d-e6dd-40fe-8648-3199042ab976",
+   "gone": "858a6212-73d7-43f8-a08f-dba88e91917e",
+   "name": "ПОЛИМАРК Пелати 400г",
+   "members": [
+    "5e4d0f1a-1782-41d7-8534-cd8cedccc539"
+   ]
+  }
+ ],
+ "images": []
+}
