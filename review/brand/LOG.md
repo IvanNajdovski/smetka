@@ -1069,3 +1069,24 @@ Names: Latin and "Бобониера"/"Чокол." leftovers rewritten.
 Images: 17 of 26 imageless golds at 3+ chains (skipped the seasonal
 bunnies/packs, Cow, the 85 g nougat bar and white 90 g whose size could
 not be read).
+
+## 043 Ariel (P&G), 12 chains
+
+Page: logo and text OK; website is the UK site (left).
+
+Products: 170 → 146 (`ops/043_ariel.json`). Liquids run at 45 ml a wash
+(0.9 l = 20, 1.8 l = 40, 3.6 l = 80, 4.5 l = 100), so the size-less
+"100 перења"/"40 перења" Spar rows joined those sizes; dm's ".8л" sensitive
+is 1.8 l and its "боП" pods are 60. Merged Spar's twin listings (1 l and 2 l
+Mountain Spring, 2 l Colour, 4 l MS), tine's "Спринг" powder/pods into
+Mountain Spring, and the 300 g / 4.5 kg / 1.5 kg powder twins. Spar's
+"EKSTRA KLIN 12/1" pods moved from the Mountain Spring 12 to Extra Clean 12.
+Zito's "ПЛАНИНСКИ ВЕТЕР" 7 kg renamed Mountain Spring.
+Left: Montenegro's "ЛИКВИД ... 1. Л." (size cut off), Zito's 3150 ml
+Colour/White under Spar's 4 l Touch of Lenor, Kam's "ЕКСТРА КЛИН 10ПАР"
+beside Dim's Arctic Colour 10, Vero's "МС 14/1" beside Zito's Colour 14,
+the 76/80 promo packs.
+Names: Latin Spar and OCR names rewritten.
+
+Images: 11 of 17 imageless golds at 3+ chains, wash count on the pack
+matching (Turkish/other-market powders skipped).

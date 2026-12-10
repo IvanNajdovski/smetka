@@ -1,0 +1,235 @@
+{
+ "brand": {
+  "id": "87926413-cc29-4692-80a8-8d1199a98eae",
+  "canonical_name": "Ариел",
+  "canonical_name_en": "Ariel",
+  "website_url": "https://www.ariel.co.uk/en-gb",
+  "logo_url": "https://img.smetka.mk/brands/87926413-cc29-4692-80a8-8d1199a98eae-logo-b48e8f927a.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/87926413-cc29-4692-80a8-8d1199a98eae-image-f81785b574.webp",
+  "logo_source_url": null,
+  "description": "Ariel is Procter & Gamble's laundry detergent brand. It makes powders, liquid detergents and Pods capsules for whites and colours.",
+  "notes": "REVIEW: not Ariel detergent, left in place: a book (\"ЗАМРЗНАТАТА РЕКА-АРИЕЛ ЛОХОН\") and a children's sports item.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ариел е брендот на Procter & Gamble за детергенти за перење. Произведува прашоци, течни детергенти и капсули Pods за бели и обоени алишта."
+  ],
+  [
+   "sq",
+   null,
+   "Ariel është marka e Procter & Gamble për detergjentë rrobash. Prodhon pluhur, detergjentë të lëngshëm dhe kapsula Pods për rroba të bardha dhe me ngjyra."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "6ec1b4dc-40e2-44b9-8d40-9fe6d417e760",
+   "from": "f94e7454-5675-4ef3-b121-3302ad7a99d7",
+   "to": "0fe43176-b919-403e-b551-c064e32ecc93"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "03648b79-0fed-4bec-8331-25a98c5480f8",
+   "gone": "263230c8-3ac8-4eac-bd40-5a6352035343",
+   "name": "АРИЕЛ Течен Детергент Extra Clean",
+   "members": [
+    "b667c543-af48-4577-b224-f4a197ac465b",
+    "1596cce1-c64a-4723-8d52-58a5ec589f29"
+   ]
+  },
+  {
+   "keep": "ec425180-3e26-4bbe-b661-3abf7ebddaf1",
+   "gone": "28551cee-4267-4f00-b894-c817a4e8896d",
+   "name": "АРИЕЛ Течен Детергент 1л 20перења Маунтин Спринг",
+   "members": [
+    "861509e4-8905-4bde-9e23-16994d59c5c6"
+   ]
+  },
+  {
+   "keep": "b4ab4fc2-52bf-4f19-822e-29d79c5b078a",
+   "gone": "0d598acf-2133-48f0-b830-e72b1321525f",
+   "name": "АРИЕЛ Течен Детергент Mountain Spring 2л",
+   "members": [
+    "323cca9f-354a-4ff6-94e3-d37b821c3e3d"
+   ]
+  },
+  {
+   "keep": "3209b072-0ead-4230-a079-857d551be520",
+   "gone": "0cdcfd30-4b57-4df6-8c0d-878ffdb17ac1",
+   "name": "АРИЕЛ Течен Детергент Колор 2л",
+   "members": [
+    "97029b6b-d7f1-405c-9008-96c5a24e3544",
+    "f1b058cd-df46-4cfd-b683-0bfe26511c84"
+   ]
+  },
+  {
+   "keep": "837ab4e9-7dbc-46a9-83ec-20d5c64fe653",
+   "gone": "8e9db01b-5e9b-402b-a9be-caef71774cf5",
+   "name": "АРИЕЛ Течен Детергент Маунтин Спринг 4л",
+   "members": [
+    "57a5e929-3a31-44ba-a2a0-3bf32ccb1188"
+   ]
+  },
+  {
+   "keep": "3e0f30fb-1e8e-46c6-95b6-aa2ed286b7c8",
+   "gone": "8303c912-4ca9-4e79-b356-10a7cce69608",
+   "name": "АРИЕЛ Течен Детергент Маунтин Спринг 100 Перења",
+   "members": [
+    "6d75093e-7b2e-47d8-86a4-89cd5406b6cc",
+    "ceb80e0e-4968-4b74-b317-8adc3430a185"
+   ]
+  },
+  {
+   "keep": "49922cae-4142-4d9b-b502-5bbf9584860f",
+   "gone": "9fb2f200-0216-43c1-ae2b-533904480b71",
+   "name": "АРИЕЛ Течен Детергент Сензитив 1800мл",
+   "members": [
+    "295c3abb-0cd1-4464-8e4c-a4a5cee17acd"
+   ]
+  },
+  {
+   "keep": "49922cae-4142-4d9b-b502-5bbf9584860f",
+   "gone": "0d917f7c-510b-44e4-a0f6-7d553087c130",
+   "name": "АРИЕЛ Ариелтечендетергент Сензитив .8л",
+   "members": [
+    "cfb22e02-66e1-4554-afee-e9c78ebea82e"
+   ]
+  },
+  {
+   "keep": "49922cae-4142-4d9b-b502-5bbf9584860f",
+   "gone": "be3d3575-571d-48d8-9120-562de5f71a3e",
+   "name": "АРИЕЛ Течен Детергент Sensitive",
+   "members": [
+    "a2644b0a-ecc9-483f-9695-2930afb2db81"
+   ]
+  },
+  {
+   "keep": "5f28ff3f-374d-4494-9eb3-103c175f5a0f",
+   "gone": "3598d7a9-7194-4bab-9637-6b2b9fed1fdf",
+   "name": "АРИЕЛ Т.детергент МС 900мл",
+   "members": [
+    "113b6ae3-d5d4-4f51-9194-553d31afbe22",
+    "8e025665-bd5b-4f4f-8c9f-142db0ae3bb7"
+   ]
+  },
+  {
+   "keep": "867ddb8e-7833-43e5-b550-6d4968c8f0d8",
+   "gone": "697503e3-4d74-4dcb-89f4-63cf8f8baf24",
+   "name": "АРИЕЛ Капсули Колор 30 Парчиња",
+   "members": [
+    "94945dc3-6190-4a2a-b63b-c96ab922b0e7"
+   ]
+  },
+  {
+   "keep": "3352a3dc-3ab6-4bea-abe9-c74ffd9bd8bf",
+   "gone": "b7e6c33c-8278-4f46-b117-93e455a94e08",
+   "name": "АРИЕЛ Капсули Колор",
+   "members": [
+    "1154d706-54d4-49a3-af48-3ff8b6931138"
+   ]
+  },
+  {
+   "keep": "3352a3dc-3ab6-4bea-abe9-c74ffd9bd8bf",
+   "gone": "5ee56787-6ea4-47a3-bd92-c40357b25f79",
+   "name": "АРИЕЛ Капсули Колор Боп",
+   "members": [
+    "7bac5941-e562-4262-9d17-3d0ccb459bf1"
+   ]
+  },
+  {
+   "keep": "956e236c-8f4f-4881-a257-4f92fe10449d",
+   "gone": "0e4eef73-95f9-4325-a6a0-592bc5283d1d",
+   "name": "АРИЕЛ Капсули Mountain Spring 60п.",
+   "members": [
+    "7865fb43-1df7-4758-ae91-64b365caf9a7"
+   ]
+  },
+  {
+   "keep": "956e236c-8f4f-4881-a257-4f92fe10449d",
+   "gone": "2dbb3c1c-5043-4913-9d65-cb1a113bb5a3",
+   "name": "АРИЕЛ Капсули Спринг 60ком",
+   "members": [
+    "849f3b94-7917-4c8e-987f-c408a2f4ea9c"
+   ]
+  },
+  {
+   "keep": "6dcf68db-9de6-4436-ad55-ae4d6e7efec0",
+   "gone": "f5544d70-f4c8-4eba-8387-eb9d01684727",
+   "name": "АРИЕЛ Капсули Моунтаин Спринг 80ком",
+   "members": [
+    "8884281c-9bf4-4e5b-b594-e7ee041a2d5f"
+   ]
+  },
+  {
+   "keep": "46112e0e-f4a1-43c2-bbd2-b893c860f739",
+   "gone": "e7626d7b-3dd3-407a-af9c-a2c46337e969",
+   "name": "АРИЕЛ Детергент Капсули МС 76ком",
+   "members": [
+    "f9464b29-383c-4a10-a760-b28c9f617797"
+   ]
+  },
+  {
+   "keep": "f1353706-f955-475f-803e-f00ff751868e",
+   "gone": "4454a0bd-a564-4440-815a-d298610f71f1",
+   "name": "АРИЕЛ Колор 1.3 кг. 20 Перња",
+   "members": [
+    "788f6cb1-e969-4eea-8e3a-a5108978da75"
+   ]
+  },
+  {
+   "keep": "a3d3d102-0d4e-4228-967a-95a885593c09",
+   "gone": "131816dc-c974-4e8f-864d-637dff5c1e09",
+   "name": "АРИЕЛ Детергент Спринг 1.3кг",
+   "members": [
+    "b351f2e0-2568-4912-bfeb-952d0ff59845"
+   ]
+  },
+  {
+   "keep": "b5b3fb94-8089-492d-8f2d-b84bf2f4b204",
+   "gone": "44fb98f4-3774-4119-a864-8867bb3501b6",
+   "name": "АРИЕЛ Прашок За Перење 1.5кг Колор",
+   "members": [
+    "8ca98f57-1352-4557-a52c-bd98433ebe45",
+    "44b86550-dcef-4a3b-a1a6-d60ab0f5fe3b"
+   ]
+  },
+  {
+   "keep": "54f44802-3bfb-4d47-904b-264f9b349c40",
+   "gone": "87ee27cf-489f-424a-95f1-5ac90408fc3c",
+   "name": "АРИЕЛ Детергент Екстра Клин 4.5кг",
+   "members": [
+    "12e6363c-d129-4ba9-8118-67bae8b2238f"
+   ]
+  },
+  {
+   "keep": "ec2c1db8-b51b-47d1-999b-15b173e97b57",
+   "gone": "bbcfcea1-fc6c-4c6f-b4b9-2b8e3f444f0b",
+   "name": "АРИЕЛ Прашок 2.6кг",
+   "members": [
+    "7f4b5275-d838-43c6-95f8-bcba766e2ad8"
+   ]
+  },
+  {
+   "keep": "c3993ba9-dadc-476b-8440-3a278ff7e683",
+   "gone": "d9dbe696-0c45-4228-907f-5e651f6be7f0",
+   "name": "АРИЕЛ Ариелпрашок Колор 2 6кг",
+   "members": [
+    "5cef949d-946e-4fb6-b9dc-006a1e70cc2a"
+   ]
+  },
+  {
+   "keep": "e0a05aa3-c0b4-4645-bbe6-25b7ce38260d",
+   "gone": "9f2fcc83-6037-4ac8-b009-ef37d6f61022",
+   "name": "АРИЕЛ Детергент Маунтин Спринг 300гр",
+   "members": [
+    "2f88cd08-a584-4e93-97b7-25d0ae61eb37"
+   ]
+  }
+ ],
+ "images": []
+}

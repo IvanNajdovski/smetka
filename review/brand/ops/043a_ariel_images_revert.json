@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "87926413-cc29-4692-80a8-8d1199a98eae",
+  "canonical_name": "Ариел",
+  "canonical_name_en": "Ariel",
+  "website_url": "https://www.ariel.co.uk/en-gb",
+  "logo_url": "https://img.smetka.mk/brands/87926413-cc29-4692-80a8-8d1199a98eae-logo-b48e8f927a.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/87926413-cc29-4692-80a8-8d1199a98eae-image-f81785b574.webp",
+  "logo_source_url": null,
+  "description": "Ariel is Procter & Gamble's laundry detergent brand. It makes powders, liquid detergents and Pods capsules for whites and colours.",
+  "notes": "REVIEW: not Ariel detergent, left in place: a book (\"ЗАМРЗНАТАТА РЕКА-АРИЕЛ ЛОХОН\") and a children's sports item.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ариел е брендот на Procter & Gamble за детергенти за перење. Произведува прашоци, течни детергенти и капсули Pods за бели и обоени алишта."
+  ],
+  [
+   "sq",
+   null,
+   "Ariel është marka e Procter & Gamble për detergjentë rrobash. Prodhon pluhur, detergjentë të lëngshëm dhe kapsula Pods për rroba të bardha dhe me ngjyra."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "03648b79-0fed-4bec-8331-25a98c5480f8",
+   "url": "https://xpd.ro/wp-content/uploads/2024/09/detergent-de-rufe-lichid-ariel-cold-extra-clean-power-3.5-l-70-spalari.jpg"
+  },
+  {
+   "gold": "24f73b3e-f371-448a-82cf-555f166757b9",
+   "url": "https://s13emagst.akamaized.net/products/99378/99377328/images/res_9a81c04bf559b4dd0342057b82f2925c.png"
+  },
+  {
+   "gold": "3209b072-0ead-4230-a079-857d551be520",
+   "url": "https://eurofoodmart.com/cdn/shop/products/ariel-color-liquid-detergent-2-2-l-40-wl-euro-food-mart.jpg?v=1700788753"
+  },
+  {
+   "gold": "3e41791d-9fe3-4ccb-995e-a51d7b8d6425",
+   "url": "https://s1.sklavenitis.gr/images/1600x1600/files/ProductMedia/Products/1686185/1.jpg"
+  },
+  {
+   "gold": "46112e0e-f4a1-43c2-bbd2-b893c860f739",
+   "url": "https://s13emagst.akamaized.net/products/99378/99377332/images/res_970bde673c6c68ca8e105f726a674a7c.png"
+  },
+  {
+   "gold": "6dcf68db-9de6-4436-ad55-ae4d6e7efec0",
+   "url": "https://auchan.vtexassets.com/arquivos/ids/327634-300-300?v=639239432003030000&width=300&height=300&aspect=true"
+  },
+  {
+   "gold": "c5b9cb06-24e9-45a6-8baf-d2d825ff0189",
+   "url": "https://s13emagst.akamaized.net/products/99157/99156042/images/res_124287d4ce4e16845fdb546de11a079e.png"
+  },
+  {
+   "gold": "d2d9cfa3-2692-468c-acf0-9ac735458fcf",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2025/04/ariel-pods-color-arctic-kapsule-za-ves-15kom-67fcc6edb4163.jpeg"
+  },
+  {
+   "gold": "f0217de0-d1ca-4eec-93d8-61a4b129c156",
+   "url": "https://www.noi.ro/images/thumbnails/500/500/detailed/63/41135.jpg"
+  },
+  {
+   "gold": "f1353706-f955-475f-803e-f00ff751868e",
+   "url": "https://s13emagst.akamaized.net/products/118667/118666008/images/res_a9e613b2e9528eaa8efb22f51e8da47c.png"
+  },
+  {
+   "gold": "fbfb3b2f-82a8-49e9-b832-80296a782a87",
+   "url": "https://xalkiadakis.gr/products/211109.jpg?v=1776258137"
+  }
+ ]
+}
