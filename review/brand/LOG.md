@@ -1759,3 +1759,25 @@ Names: all 68 as "ТЕО <type> <line> <variant> <size>" / "TEO …".
 
 Images: 7 of 8 imageless golds at 3+ chains (Elixir avocado 300 ml left:
 no shot that shows the size).
+
+## 073 Bic, 11 chains
+
+eu.bic.com. Products: 92 → 76 (`ops/073_bic.json`).
+Moved: Spar's "BIK 3 PINK LEJDI" out of Miss Soleil into Pure 3 Lady Pink;
+Ramstore's "ФЛЕКС3 СЕНЗ Б3" (3 razors) out of Montenegro's Flex 3
+Sensitive cartridges into Zur's Flex 3 Sensitive 3 pcs; dm's "Ј3 СЛИМ
+ДЕКОР" lighter out of Slim Matt Colour into dm's Slim Decor.
+Merged: Ramstore's "БИГ КЛАСИК СЕНЗИТИВ 1/5 ОРАНЖ" into BIC 1 Sensitive
+5 pcs, single 3 Sensitive razors, 3 Sensitive 4+2, 3 Sensitive 6 pcs
+(dm, Tinex), Flex 3 Comfort single (Tinex), Vero's Flex HC into Flex 3,
+Miss Soleil singles and colour, Pure 3 Pink single (Tinex), Miss Soleil
+Sensitive 3 pcs (Ramstore), Soleil Click 3 razor + 4 (dm), Soleil Click 3
+Sensitive + 2 (dm) and cartridges 4 (dm), Soleil Click 5 cartridges
+(Montenegro), Soleil Escape lavender 3 pcs (dm's two OCR readings).
+Left: bonus packs (4+2, 3+1, 5+1) apart from plain ones; Tinex's three
+Soleil Click 3 listings (Ц4, Б4, cartridge Б4); Flex 3 HC "1/10" vs
+Flex 3 Comfort (dm and Zito in both); Spar's two Hybrid 3 Sensitive B4.
+Names: all 76 as "БИК <line> <type> <count>" / "BIC …".
+
+Images: 7 of 8 imageless golds at 3+ chains (Miss Soleil Colour single
+left: colours vary).

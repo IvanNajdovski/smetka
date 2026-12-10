@@ -1,0 +1,182 @@
+{
+ "brand": {
+  "id": "62c56511-b077-4e4c-876d-8445873161de",
+  "canonical_name": "Бик",
+  "canonical_name_en": "Bic",
+  "website_url": "https://eu.bic.com/",
+  "logo_url": "https://img.smetka.mk/brands/62c56511-b077-4e4c-876d-8445873161de-logo-fae2b6f646.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/62c56511-b077-4e4c-876d-8445873161de-image-4c73faff59.webp",
+  "logo_source_url": null,
+  "description": "BIC is the French brand of disposable razors such as Pure 3 and Miss Soleil, lighters, pens and colouring pencils.",
+  "notes": "REVIEW: rows 6ae5b8a1 (from Биг Мис) and a5caefd4 (from Биксолеил), BIC Soleil razors, moved here in 0i.",
+  "manufacturer_id": "a73ec39a-5e91-4eba-a56e-78ebb047310a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "БИК е францускиот бренд бричеви за еднократна употреба како Пјур 3 и Мис Солеј, запалки, пенкала и боици."
+  ],
+  [
+   "sq",
+   null,
+   "BIC është marka franceze e brisqeve njëpërdorimshe si Pure 3 dhe Miss Soleil, çakmakëve, stilolapsave dhe lapsave me ngjyra."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "e16d26d1-7480-4527-ab3b-2d5432e1c121",
+   "from": "c0dbe56c-07f1-4821-bb7b-08cc0419e1d5",
+   "to": "12f1ea87-dadf-4ea4-ba41-a4b11ce15481"
+  },
+  {
+   "silver": "19d5c056-cdb2-468d-8969-964d0ce35d4d",
+   "from": "1972fd78-7143-4718-abb9-0e83f11cfd3b",
+   "to": "95095f23-a8b9-4760-bdc1-eccd093b134b"
+  },
+  {
+   "silver": "34ef8d41-039b-4c04-8add-35569aa41779",
+   "from": "6ab1aaf6-b747-465e-ac38-93abfa17cd43",
+   "to": "228e1e8a-c880-442e-ae58-7ef2c3f507e0"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "13fcb5ef-9893-4e8c-952b-23cb3c88eb97",
+   "gone": "f3d85841-6e4f-4d09-86fc-6a1784cd0a15",
+   "name": "БИГ БУЛ Класик Сензитив 5ком Оранж",
+   "members": [
+    "d563bb3e-ef23-4496-b3e4-e2b6b48a1ea0"
+   ]
+  },
+  {
+   "keep": "3d05ea78-9dbd-477a-af29-a590c8a5f313",
+   "gone": "973e3934-3dc7-4a41-b51e-a2bd3427ae59",
+   "name": "БИК 3 Сензитив Брич 1ком",
+   "members": [
+    "82770261-604d-4b7b-9f57-f394294ff19c",
+    "019bdaeb-fee1-4a59-8c14-27184e3b1061",
+    "b3599f48-231c-4d71-bf5d-cb40f7378bf6"
+   ]
+  },
+  {
+   "keep": "38c54655-cd5c-4833-b908-23a3f17c3661",
+   "gone": "ee66e3f2-4843-4ca7-9a0e-ed0274ba6d44",
+   "name": "БИК 3 3 Сензитив Кеса (4+2)",
+   "members": [
+    "95d48bed-85cc-40cb-bc22-ffed1e1b54cf",
+    "f793267e-d4ab-4a1c-9f5d-ccdb9f5e3a24"
+   ]
+  },
+  {
+   "keep": "7fad0ec3-410b-4463-9adb-1746e65b42f2",
+   "gone": "2fe69904-cec7-4624-b381-53b8e09b8b5d",
+   "name": "БИК Ноже 3 Сензитив 6ком",
+   "members": [
+    "41b1df09-d231-42ec-bfad-5ec0409c3cf5"
+   ]
+  },
+  {
+   "keep": "c22fc7b5-2b1b-492b-b777-50a23a758fb9",
+   "gone": "f647f66e-dfc0-4620-a2b6-ffbe7843efbe",
+   "name": "БИК Жилет 3 Флекс Комфорт ХЦ 10",
+   "members": [
+    "1b4a57ba-6f29-40e4-a1e1-cd49503830fe"
+   ]
+  },
+  {
+   "keep": "2edb92a3-6af3-4ccc-821b-26677d30d5c8",
+   "gone": "4b327ab3-6199-40c6-8e93-85c7cf173c33",
+   "name": "БИК Флекс ХЦ Сечиво 1980142",
+   "members": [
+    "ae6c1b10-4eb6-40f4-aed2-441b7aefbc8a"
+   ]
+  },
+  {
+   "keep": "88e8ad28-6432-406f-bc57-1bc44f74e32e",
+   "gone": "0fc42c6a-0576-44e3-a776-33afd20ff020",
+   "name": "БИК Рејзер Мис Солеил Колор",
+   "members": [
+    "d46abf4e-4480-4e37-80a7-2c0434e54f6d",
+    "1a880299-2238-4cdf-855d-0ac924aff533"
+   ]
+  },
+  {
+   "keep": "3cd7de65-1e59-464d-a1dd-38fe56a07ac3",
+   "gone": "c0dbe56c-07f1-4821-bb7b-08cc0419e1d5",
+   "name": "БИК Мис Солеил",
+   "members": [
+    "1dff0438-7374-4212-adad-93f2681dbab6",
+    "79dbe0e5-0470-467f-ab0d-a16cdb36059c",
+    "8d90c845-b46b-4a5a-be29-69d856930980"
+   ]
+  },
+  {
+   "keep": "12f1ea87-dadf-4ea4-ba41-a4b11ce15481",
+   "gone": "2bd98062-6777-4185-a482-88a738059af1",
+   "name": "БИК Пјур 3",
+   "members": [
+    "93bdea49-b9f7-4c7c-a201-876f914b5467"
+   ]
+  },
+  {
+   "keep": "f371965a-ce3e-4de4-a084-d1a17fb6af24",
+   "gone": "502e02ce-c840-4dab-991d-d16bf4064cac",
+   "name": "БИК Миссолеил Сензитив Б3",
+   "members": [
+    "2beb937e-58a1-48a1-8de5-9a72301dbc5a"
+   ]
+  },
+  {
+   "keep": "b3c822d0-9970-4aca-bf17-7fa960490a12",
+   "gone": "4e1e161d-c45c-4302-a0ff-97afa454d1df",
+   "name": "БИК Брич Солеил 3 + 4 Патрони",
+   "members": [
+    "a020c32a-0f4a-45f1-a43d-93918de92eb0"
+   ]
+  },
+  {
+   "keep": "11963a0b-ff58-4e7c-9f17-c008d50f4c87",
+   "gone": "8a22bef8-1fc1-4d37-bb81-52d9ad489ef8",
+   "name": "БИК Брич Солеил Сензитив +2 Патрони",
+   "members": [
+    "2544c562-1a1c-4193-95bd-4d506736cf50"
+   ]
+  },
+  {
+   "keep": "22692845-7603-42cb-b3c6-bd0097c052ac",
+   "gone": "b9fbf3f0-0d05-4869-a8b7-fcc1e2deae9a",
+   "name": "БИК Солеил Сензитив Патрони 4ком",
+   "members": [
+    "0dfcd5af-9455-4cd6-9df5-352b11f64a76"
+   ]
+  },
+  {
+   "keep": "b414f2cd-fca4-4180-9116-9dccdc74f9e1",
+   "gone": "235f14e9-60f2-47c4-b952-55c2ca311fbc",
+   "name": "БИК Солеил 5 Клик Патрони 4",
+   "members": [
+    "a2bdd523-e365-4de5-980d-1383bb0dff36"
+   ]
+  },
+  {
+   "keep": "8115b7e7-3016-4a69-a852-755efc730dfa",
+   "gone": "e9e5d709-051a-4526-bcf5-d058968e063f",
+   "name": "БИК Солеил Лаванда 3ком",
+   "members": [
+    "a5caefd4-4ce5-4bc9-90b5-4f492a3dfd1e"
+   ]
+  },
+  {
+   "keep": "8115b7e7-3016-4a69-a852-755efc730dfa",
+   "gone": "b1118e4f-3b19-402a-b24d-6c46a618bf9f",
+   "name": "БИК Солеил Лаванда Брич",
+   "members": [
+    "65c60e3f-c4bb-47de-8d63-4711fc935cc4"
+   ]
+  }
+ ],
+ "images": []
+}
