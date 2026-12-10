@@ -1,0 +1,65 @@
+{
+ "brand": {
+  "id": "32e6f91b-6243-4cf8-b23d-e6f26f10b8eb",
+  "canonical_name": "Дабл Кер",
+  "canonical_name_en": "Double Care",
+  "website_url": "https://doublecare.violeta.com/",
+  "logo_url": "https://img.smetka.mk/brands/32e6f91b-6243-4cf8-b23d-e6f26f10b8eb-logo-dd587c6003.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Double Care is Violeta's range of baby nappies, pants and wet wipes.",
+  "notes": null,
+  "manufacturer_id": "05e7cbda-5580-4e52-a750-5d4fa5840e43"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Double Care е линијата на Виолета за пелени, гаќички и влажни марамчиња за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Double Care është linja e Violeta për pelena, pelena-brekë dhe peceta të lagura për foshnja."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "db13c152-de37-4178-ab38-2b2f56bc8375",
+   "canonical_name": "ДАБЛ КЕР Омекнувач 900мл",
+   "canonical_name_en": "DOUBLE CARE Fabric Softener 900ml"
+  },
+  {
+   "id": "6da7fd2d-20f4-451c-b184-3ce1c87b871b",
+   "canonical_name": "ДАБЛ КЕР Течен Детергент 1л",
+   "canonical_name_en": "DOUBLE CARE Liquid Detergent 1l"
+  }
+ ],
+ "links": [
+  {
+   "silver": "7132bf0b-74c4-4b91-94be-81e172afcb4d",
+   "from": "3307f849-0b3a-439c-aebd-52d669c257c0",
+   "to": "62673ac0-4339-485d-966d-41c9275cc87b"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "db13c152-de37-4178-ab38-2b2f56bc8375",
+   "gone": "bd7e5251-a023-4d7f-8032-f91d851cfbbd",
+   "name": "ДАБЛ КЕР Омекнувач 900мл",
+   "members": [
+    "9933bb2c-7a1c-4a94-9f1a-38d7d3fe8a4d"
+   ]
+  },
+  {
+   "keep": "6da7fd2d-20f4-451c-b184-3ce1c87b871b",
+   "gone": "276269e5-dfb5-4acb-8130-d43f2649109c",
+   "name": "ДАБЛ КЕР Детергент За Садови",
+   "members": [
+    "b203a486-e5d8-4e99-948b-6e2850450823"
+   ]
+  }
+ ],
+ "images": []
+}

@@ -1,0 +1,437 @@
+{
+ "brand": {
+  "id": "32e6f91b-6243-4cf8-b23d-e6f26f10b8eb",
+  "canonical_name": "Дабл Кер",
+  "canonical_name_en": "Double Care",
+  "website_url": "https://doublecare.violeta.com/",
+  "logo_url": "https://img.smetka.mk/brands/32e6f91b-6243-4cf8-b23d-e6f26f10b8eb-logo-dd587c6003.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Double Care is Violeta's range of baby nappies, pants and wet wipes.",
+  "notes": null,
+  "manufacturer_id": "05e7cbda-5580-4e52-a750-5d4fa5840e43"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Double Care е линијата на Виолета за пелени, гаќички и влажни марамчиња за бебиња."
+  ],
+  [
+   "sq",
+   null,
+   "Double Care është linja e Violeta për pelena, pelena-brekë dhe peceta të lagura për foshnja."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "22a88d0d-75f3-4ae4-ad0d-168a4358f6fe",
+   "canonical_name": "ДАБЛ КЕР Пелени 1 Големина 44 Парчиња + Влажни Марамици 44ком",
+   "canonical_name_en": "DOUBLE CARE Diapers Size 1"
+  },
+  {
+   "id": "e0340a60-6255-4864-a365-103deb349c8e",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Пелени 2 3-6кг 76ком",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 2 3-6kg 76 pcs"
+  },
+  {
+   "id": "625759c0-feac-44f3-8d01-1270ca7ed620",
+   "canonical_name": "ДАБЛ КЕР Premium Air Dry 2",
+   "canonical_name_en": "DOUBLE CARE Premium Air Dry 2"
+  },
+  {
+   "id": "46793285-b78e-4198-aa31-ccc78c70abc9",
+   "canonical_name": "ДАБЛ КЕР Виолета Пелени 3-ка",
+   "canonical_name_en": "DOUBLE CARE Violeta Diapers Size 3"
+  },
+  {
+   "id": "e56eaf1f-e10e-4fd9-8e03-7266d6824cee",
+   "canonical_name": "ДАБЛ КЕР Premium Air Dry 3",
+   "canonical_name_en": "DOUBLE CARE Premium Air Dry 3"
+  },
+  {
+   "id": "08807778-71b8-4a0d-800b-c5f3a17394f9",
+   "canonical_name": "ДАБЛ КЕР Пелени 4 7-18кг 60ком",
+   "canonical_name_en": "DOUBLE CARE Diapers 4 7-18kg 60 pcs"
+  },
+  {
+   "id": "24fafc6f-6be8-48b0-a75f-313a983fdc2f",
+   "canonical_name": "ДАБЛ КЕР 4/58 (7-18kg) Prem.airdry",
+   "canonical_name_en": "DOUBLE CARE 4/58 (7-18kg) Premium Air Dry"
+  },
+  {
+   "id": "3e1cac16-60ac-4a25-88d7-ac8655e85b50",
+   "canonical_name": "ДАБЛ КЕР Пелени 4+ 9-20 кг 56/1",
+   "canonical_name_en": "DOUBLE CARE Diapers 4+ 9-20 kg 56/1"
+  },
+  {
+   "id": "78b0306f-69b4-4be7-9e92-e039804bb813",
+   "canonical_name": "ДАБЛ КЕР Пелени 4 104ком",
+   "canonical_name_en": "DOUBLE CARE Diapers Size 4 104/1"
+  },
+  {
+   "id": "ac7c42e2-08de-40e3-ab8b-b98176484060",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Макси Пелени 4 7-18кг 92/1",
+   "canonical_name_en": "DOUBLE CARE Air Dry Maxi Diapers 4 7-18kg 92/1"
+  },
+  {
+   "id": "0b22af6a-2b44-4ae2-80fa-5696fc587719",
+   "canonical_name": "ДАБЛ КЕР ДК Ер Драј Пелени 5 11-25кг 52/1",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 5 11-25kg 52/1"
+  },
+  {
+   "id": "b9b36e0b-0e84-4921-925e-1b8bd5a14021",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Макси Пелени 5 11-25кг 94/1",
+   "canonical_name_en": "DOUBLE CARE Air Dry Maxi Diapers 5 11-25kg 94/1"
+  },
+  {
+   "id": "e258f30a-6dd7-45e6-81e9-8b3fca082bb5",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Макси Пелени 5",
+   "canonical_name_en": "DOUBLE CARE Air Dry Maxi Diapers 5"
+  },
+  {
+   "id": "89c3954a-20ed-4478-a37b-12528712327b",
+   "canonical_name": "ДАБЛ КЕР Premium Air Dry 5",
+   "canonical_name_en": "DOUBLE CARE Premium Air Dry 5"
+  },
+  {
+   "id": "fc7347b9-7a01-437c-8243-75b33afadb8e",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Пелени 6 16+кг 48ком",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 6 16+kg 48 pcs"
+  },
+  {
+   "id": "1fa3f10f-b4d4-4307-9a2d-37d7f1a7c998",
+   "canonical_name": "ДАБЛ КЕР Еир Драј Пелени Макси бр. 6",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers Maxi No. 6"
+  },
+  {
+   "id": "0802a103-938c-46bc-bb02-73aa3ff64733",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Пелени 6",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 6"
+  },
+  {
+   "id": "a377e794-a25d-4219-ab91-24876690b416",
+   "canonical_name": "ДАБЛ КЕР Пелени Премиум 6",
+   "canonical_name_en": "DOUBLE CARE Diapers Premium 6"
+  },
+  {
+   "id": "9b1cc700-6e46-42ff-b1e0-9dbfde88c38e",
+   "canonical_name": "ДАБЛ КЕР Панц Пелени бр. 4",
+   "canonical_name_en": "DOUBLE CARE Pants Diapers No. 4"
+  },
+  {
+   "id": "2eae48a1-6b61-40b2-bef0-540a6f544e92",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Пелени 5 Панц 12-17кг 48/1",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 5 Pants 12-17kg 48/1"
+  },
+  {
+   "id": "62673ac0-4339-485d-966d-41c9275cc87b",
+   "canonical_name": "ДАБЛ КЕР Ер Драј Пелени 6 Панц 15-25кг 44/1",
+   "canonical_name_en": "DOUBLE CARE Air Dry Diapers 6 Pants 15-25kg 44/1"
+  }
+ ],
+ "links": [
+  {
+   "silver": "0c13f22f-3c8f-446a-85eb-400f482ff24c",
+   "from": "e56eaf1f-e10e-4fd9-8e03-7266d6824cee",
+   "to": "e0340a60-6255-4864-a365-103deb349c8e"
+  },
+  {
+   "silver": "ea82ddbc-194f-4dfb-88b3-9ca04b771e56",
+   "from": "89c3954a-20ed-4478-a37b-12528712327b",
+   "to": "3e1cac16-60ac-4a25-88d7-ac8655e85b50"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "e0340a60-6255-4864-a365-103deb349c8e",
+   "gone": "aa043166-b50b-4c50-b3e5-a5f3d42d0f02",
+   "name": "ДАБЛ КЕР ДК Пелени Драј +В.мар. 76ком",
+   "members": [
+    "5abdd2ee-fd7b-416d-b582-301b1e403cb8"
+   ]
+  },
+  {
+   "keep": "e0340a60-6255-4864-a365-103deb349c8e",
+   "gone": "e8d44216-560a-4cd2-91c5-df21b22858db",
+   "name": "ДАБЛ КЕР Пелени 2КАДК 3-6кг 76/1+ВЛ.МАРАМ 76ком",
+   "members": [
+    "78442348-532a-439d-b6f2-264090312921"
+   ]
+  },
+  {
+   "keep": "e0340a60-6255-4864-a365-103deb349c8e",
+   "gone": "2d4c5f8d-bc1d-490d-b6a1-7907d46b5d44",
+   "name": "ДАБЛ КЕР Пелени бр. 2 (3-6 кг) 76 Парчиња",
+   "members": [
+    "702abf7c-d455-48f8-96ae-4591e4411279"
+   ]
+  },
+  {
+   "keep": "625759c0-feac-44f3-8d01-1270ca7ed620",
+   "gone": "842ad197-4a18-4d91-8a87-14b7ff67befa",
+   "name": "ДАБЛ КЕР Премиум Бр.2 (3-6кг) x64",
+   "members": [
+    "833cdf73-1758-47c5-8d13-3273c290b46b"
+   ]
+  },
+  {
+   "keep": "625759c0-feac-44f3-8d01-1270ca7ed620",
+   "gone": "31cd6666-9347-4f8c-ae2e-287875cf5542",
+   "name": "ДАБЛ КЕР Peleni 2kaDK 3-6kg 64/1+VL.MARAM",
+   "members": [
+    "eefe02f9-7d74-4659-94ad-e9b06d595a85"
+   ]
+  },
+  {
+   "keep": "46793285-b78e-4198-aa31-ccc78c70abc9",
+   "gone": "52ecac40-29d8-410c-a21b-4a044468fa99",
+   "name": "ДАБЛ КЕР Ер Драј Пелени 3 4-9кг 66ком",
+   "members": [
+    "79927f61-8318-41d9-8694-993cae2fe9a7",
+    "ea8cbbe1-87d0-4c55-bcd6-a0c6fb8d12e0",
+    "7a8528ae-2f88-4234-a30f-7d8af0e894b7"
+   ]
+  },
+  {
+   "keep": "e56eaf1f-e10e-4fd9-8e03-7266d6824cee",
+   "gone": "bd918302-0e88-4b54-a76c-d265f90195f4",
+   "name": "ДАБЛ КЕР Премиум Бр.3 (4-9кг) x64",
+   "members": [
+    "97ab1ced-321b-49c7-9219-6c36300b741d"
+   ]
+  },
+  {
+   "keep": "08807778-71b8-4a0d-800b-c5f3a17394f9",
+   "gone": "c76ba8de-1b07-4e50-acfe-614ab9058b4b",
+   "name": "ДАБЛ КЕР Пелени 4kaDK 60ком",
+   "members": [
+    "08747d35-1f82-4719-8cde-b730d2d16a47"
+   ]
+  },
+  {
+   "keep": "08807778-71b8-4a0d-800b-c5f3a17394f9",
+   "gone": "d82a36a0-f5d8-45e9-9e78-0fd36b584707",
+   "name": "ДАБЛ КЕР Пелени Бр.4 7-18кг 60 Парчиња",
+   "members": [
+    "1a0d90c9-4d44-4070-a0a8-e11edd557c48"
+   ]
+  },
+  {
+   "keep": "08807778-71b8-4a0d-800b-c5f3a17394f9",
+   "gone": "05f30bbb-20e1-4e58-ae91-351c0c87c663",
+   "name": "ДАБЛ КЕР Пелени 4",
+   "members": [
+    "7b053f7d-fc21-44b1-88d3-4178134d7b94"
+   ]
+  },
+  {
+   "keep": "08807778-71b8-4a0d-800b-c5f3a17394f9",
+   "gone": "733f54df-e973-4d43-88c4-225ed8e0216d",
+   "name": "ДАБЛ КЕР Пелени ДК Ердрај 7-18кг",
+   "members": [
+    "8a168458-b8df-4a76-beff-35e06d888d41",
+    "a896f86a-d1d5-4cfa-ae8e-68c60c30c2ad",
+    "6c90ce58-4058-41a8-954a-b4998579439d"
+   ]
+  },
+  {
+   "keep": "3e1cac16-60ac-4a25-88d7-ac8655e85b50",
+   "gone": "b0c09cda-01f7-49ae-b17b-5ed6227ac115",
+   "name": "ДАБЛ КЕР Пелени Бр.4+ (9-15кг) x56",
+   "members": [
+    "0a9b8963-4fe5-454a-a661-858837f81aae"
+   ]
+  },
+  {
+   "keep": "3e1cac16-60ac-4a25-88d7-ac8655e85b50",
+   "gone": "8156bae8-88e0-42a4-936d-2d18d84cbf29",
+   "name": "ДАБЛ КЕР 4+ Double Care Air Dry",
+   "members": [
+    "f5086762-f507-4dd6-bdb4-143ad0d4db83"
+   ]
+  },
+  {
+   "keep": "78b0306f-69b4-4be7-9e92-e039804bb813",
+   "gone": "6043909b-7bd2-484d-ba87-dd28112efdf2",
+   "name": "ДАБЛ КЕР Пелени 4 (7-18кг) 104 Парчиња",
+   "members": [
+    "ef02e68d-e7ab-4eaa-afca-86f3fa9f032a"
+   ]
+  },
+  {
+   "keep": "78b0306f-69b4-4be7-9e92-e039804bb813",
+   "gone": "86e0cb06-1048-48eb-9c56-6b537f2b3e4f",
+   "name": "ДАБЛ КЕР Пелени Air Dry 7-18/104",
+   "members": [
+    "412986b5-de72-4e70-8c70-14f16891fcda"
+   ]
+  },
+  {
+   "keep": "78b0306f-69b4-4be7-9e92-e039804bb813",
+   "gone": "ed3c2929-3f54-4a8d-9c80-eaf751702263",
+   "name": "ДАБЛ КЕР Пелени XXL Бр.4 (7-18) x104",
+   "members": [
+    "44550698-6795-4d0d-b573-f4876535bc40"
+   ]
+  },
+  {
+   "keep": "ac7c42e2-08de-40e3-ab8b-b98176484060",
+   "gone": "de7145db-d09d-4bce-be92-b04c9400eec6",
+   "name": "ДАБЛ КЕР Пелени Макси Бр.4 x92",
+   "members": [
+    "e570287b-218a-453a-a36f-743e0a7606f9"
+   ]
+  },
+  {
+   "keep": "ac7c42e2-08de-40e3-ab8b-b98176484060",
+   "gone": "5b9c97ec-4931-4c9a-bf0d-97d599ef3d08",
+   "name": "ДАБЛ КЕР Premium Air Dry 4",
+   "members": [
+    "4f6be0d2-cf23-40bc-863a-f9bd4a5d9de6"
+   ]
+  },
+  {
+   "keep": "0b22af6a-2b44-4ae2-80fa-5696fc587719",
+   "gone": "8ce232d5-c37d-469c-b09a-d86998c1926d",
+   "name": "ДАБЛ КЕР Пелени ДК Ердрај 11-25кг",
+   "members": [
+    "40fb95d2-3ac9-40d4-8879-579d69f3d20e",
+    "8bfa1a91-308c-4cff-a8d7-9cabc3c35344",
+    "e6ffd806-4fe0-4b82-a8a8-ee86fc815492"
+   ]
+  },
+  {
+   "keep": "b9b36e0b-0e84-4921-925e-1b8bd5a14021",
+   "gone": "3a004e9b-54b2-4451-acee-f188bb1b456b",
+   "name": "ДАБЛ КЕР Пелени 5 94ком",
+   "members": [
+    "54cfb91e-cc6c-4193-92e5-2d4b490a166f",
+    "824da46c-3f66-4fef-8e5e-b988da14b23e"
+   ]
+  },
+  {
+   "keep": "b9b36e0b-0e84-4921-925e-1b8bd5a14021",
+   "gone": "5ca652ea-3cf2-4fbb-bf6f-4163c5785c5a",
+   "name": "ДАБЛ КЕР Dk Air Dry Peleni XXL 11-25/94",
+   "members": [
+    "9a8aa67d-4334-4975-96ac-4881c07ab35b"
+   ]
+  },
+  {
+   "keep": "b9b36e0b-0e84-4921-925e-1b8bd5a14021",
+   "gone": "a94dc324-6305-4613-9197-5cee9bbd7c4e",
+   "name": "ДАБЛ КЕР 5",
+   "members": [
+    "9acec5f0-5db6-4ad6-810a-1f65027f60b4"
+   ]
+  },
+  {
+   "keep": "e258f30a-6dd7-45e6-81e9-8b3fca082bb5",
+   "gone": "1db91441-1d96-4326-82ed-b13936d3665d",
+   "name": "ДАБЛ КЕР Пелени Макси Бр.5 x80",
+   "members": [
+    "f6f6b243-2a84-4e83-9953-051b4ea54326"
+   ]
+  },
+  {
+   "keep": "fc7347b9-7a01-437c-8243-75b33afadb8e",
+   "gone": "61ab7ab6-60dc-4773-9e86-a6ee565f07dd",
+   "name": "ДАБЛ КЕР Пелени Air Dry 16+/48",
+   "members": [
+    "3f6a7f14-1d8e-4378-8510-b5cffbcd2f6c"
+   ]
+  },
+  {
+   "keep": "fc7347b9-7a01-437c-8243-75b33afadb8e",
+   "gone": "88914b8a-41d4-490f-b273-e3542a8768dc",
+   "name": "ДАБЛ КЕР ДК Пелени Ердрај Вл.марам.",
+   "members": [
+    "3ac5fc24-7228-443c-a61c-4b7b36a8fbc0",
+    "addde745-3aa7-4356-8714-5a38093fd95c"
+   ]
+  },
+  {
+   "keep": "1fa3f10f-b4d4-4307-9a2d-37d7f1a7c998",
+   "gone": "fe3110c7-c563-41f6-ad23-463c5f43ae02",
+   "name": "ДАБЛ КЕР Dk Air Dry Peleni XXL 16+/86",
+   "members": [
+    "b4033cbb-40f9-4ea9-b92c-a958c93a5623"
+   ]
+  },
+  {
+   "keep": "1fa3f10f-b4d4-4307-9a2d-37d7f1a7c998",
+   "gone": "2e97e763-dfd6-4408-a45f-58d733edda10",
+   "name": "ДАБЛ КЕР Пелени 6 (16+кг) 86 Парчиња",
+   "members": [
+    "785d4f6d-d192-4b22-bd7c-0691aa033cc5"
+   ]
+  },
+  {
+   "keep": "0802a103-938c-46bc-bb02-73aa3ff64733",
+   "gone": "704d65b9-e03b-4e2f-a1dd-bd2fc80a560a",
+   "name": "ДАБЛ КЕР Пелени Макси Бр.6 x74",
+   "members": [
+    "c99bc6a3-d76f-4fb2-a28f-66e768a7b137"
+   ]
+  },
+  {
+   "keep": "a377e794-a25d-4219-ab91-24876690b416",
+   "gone": "1aa6574b-fb31-4331-9e5c-b354e2c9c1b6",
+   "name": "ДАБЛ КЕР Premium 6 x44 44ком",
+   "members": [
+    "2a2ffea9-7de7-46a0-89b6-3e9e3635eb76"
+   ]
+  },
+  {
+   "keep": "2eae48a1-6b61-40b2-bef0-540a6f544e92",
+   "gone": "c39d6f97-3474-41fb-9c19-578037b19135",
+   "name": "ДАБЛ КЕР Гаќички 5 (12-17кг) x48",
+   "members": [
+    "973644fc-98d9-439f-aa55-02b831d3e6b1"
+   ]
+  },
+  {
+   "keep": "2eae48a1-6b61-40b2-bef0-540a6f544e92",
+   "gone": "1aaae9be-610d-4610-b9aa-714e0ed0dfab",
+   "name": "ДАБЛ КЕР 5 Double Care Pants",
+   "members": [
+    "1860ae96-f2de-49eb-82a8-a283da4dccdb"
+   ]
+  },
+  {
+   "keep": "62673ac0-4339-485d-966d-41c9275cc87b",
+   "gone": "2807df52-e361-4bf1-b88d-e3346301dda9",
+   "name": "ДАБЛ КЕР Double Care Air Dry Pants 6",
+   "members": [
+    "39e0cdba-e636-4494-a46c-376f0bbf7f3d"
+   ]
+  },
+  {
+   "keep": "22a88d0d-75f3-4ae4-ad0d-168a4358f6fe",
+   "gone": "ecc26882-b793-4e55-95f9-bb23232d2579",
+   "name": "ДАБЛ КЕР Пелени 1 Големина 44 Парчиња + Влажни Марамици 489 Ден.",
+   "members": [
+    "e1ce37bc-f87c-481a-ba59-e84dd69f6faf"
+   ]
+  },
+  {
+   "keep": "22a88d0d-75f3-4ae4-ad0d-168a4358f6fe",
+   "gone": "f7d9cb81-f9f4-4c01-8fdc-ec54ca689751",
+   "name": "ДАБЛ КЕР Пелени 2-5 кг 44/1",
+   "members": [
+    "8a09df53-3105-4315-8659-d6b4734e8a51"
+   ]
+  },
+  {
+   "keep": "22a88d0d-75f3-4ae4-ad0d-168a4358f6fe",
+   "gone": "5928cf5f-130c-4410-9199-7c07e0af67c5",
+   "name": "ДАБЛ КЕР Peleni Dl Air 2-5/44",
+   "members": [
+    "e6f6d600-f5d8-4ba5-92ee-40eacc4e5711"
+   ]
+  }
+ ],
+ "images": []
+}

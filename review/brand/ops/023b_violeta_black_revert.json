@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c",
+  "canonical_name": "Виолета",
+  "canonical_name_en": "Violeta",
+  "website_url": "https://violeta.com",
+  "logo_url": "https://img.smetka.mk/brands/6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c-logo-c48797dd8e.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/42d2c673-ca03-4bf5-bbde-bbfba2483137-image.webp",
+  "logo_source_url": null,
+  "description": "Violeta is the hygiene brand of the company from Grude, Bosnia and Herzegovina: toilet paper, kitchen towels, wet wipes and nappies.",
+  "notes": null,
+  "manufacturer_id": "05e7cbda-5580-4e52-a750-5d4fa5840e43"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Виолета е хигиенскиот бренд на компанијата од Груде, Босна и Херцеговина: тоалетна хартија, кујнски крпи, влажни марамчиња и пелени."
+  ],
+  [
+   "sq",
+   null,
+   "Violeta është marka higjienike e kompanisë nga Grude, Bosnjë e Hercegovinë: letër higjienike, peshqirë kuzhine, peceta të lagura dhe pelena."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "49ead805-b83e-481c-af77-1b0cd909709f",
+   "gone": "89d26d0d-a9b5-49c9-a203-7dc8b2a34d9d",
+   "name": "ВИОЛЕТА Течен Детергент Black 1.8л",
+   "members": [
+    "7986ad5d-9a8f-4236-8a2e-6f89fe905d94"
+   ]
+  }
+ ],
+ "images": []
+}

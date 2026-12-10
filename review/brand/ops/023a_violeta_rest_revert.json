@@ -1,0 +1,504 @@
+{
+ "brand": {
+  "id": "6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c",
+  "canonical_name": "Виолета",
+  "canonical_name_en": "Violeta",
+  "website_url": "https://violeta.com",
+  "logo_url": "https://img.smetka.mk/brands/6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c-logo-c48797dd8e.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/42d2c673-ca03-4bf5-bbde-bbfba2483137-image.webp",
+  "logo_source_url": null,
+  "description": "Violeta is the hygiene brand of the company from Grude, Bosnia and Herzegovina: toilet paper, kitchen towels, wet wipes and nappies.",
+  "notes": null,
+  "manufacturer_id": "05e7cbda-5580-4e52-a750-5d4fa5840e43"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Виолета е хигиенскиот бренд на компанијата од Груде, Босна и Херцеговина: тоалетна хартија, кујнски крпи, влажни марамчиња и пелени."
+  ],
+  [
+   "sq",
+   null,
+   "Violeta është marka higjienike e kompanisë nga Grude, Bosnjë e Hercegovinë: letër higjienike, peshqirë kuzhine, peceta të lagura dhe pelena."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "b8704142-e798-4f99-83c8-135a773661b8",
+   "canonical_name": "ВИОЛЕТА Омекнувач Оригинал 1.71л",
+   "canonical_name_en": "VIOLETA Softener Original 1.71l"
+  },
+  {
+   "id": "9bc707b7-6947-4e51-8095-f5de392c4e39",
+   "canonical_name": "ВИОЛЕТА Омекнувач Парадајс 1.71л",
+   "canonical_name_en": "VIOLETA Softener Paradise 1.71l"
+  },
+  {
+   "id": "e5b46209-d965-4a77-9968-69bcddbe0dba",
+   "canonical_name": "ВИОЛЕТА Омекнувач Парадајс 900мл",
+   "canonical_name_en": "VIOLETA Softener Paradise 900ml"
+  },
+  {
+   "id": "59aece4f-2ad0-424a-8efa-3a7e648dc7e8",
+   "canonical_name": "ВИОЛЕТА Омекнувач Плав 1.61л",
+   "canonical_name_en": "VIOLETA Fabric Softener Blue 1.61l"
+  },
+  {
+   "id": "cd1d8fdc-3b38-4700-8f3e-560536b2753b",
+   "canonical_name": "ВИОЛЕТА Омекнувач Сензитив 1.71л",
+   "canonical_name_en": "VIOLETA Softener Sensitive 1.71l"
+  },
+  {
+   "id": "18329cee-9bdf-4531-90f6-340956cc9321",
+   "canonical_name": "ВИОЛЕТА Тета Течен Детергент Блек 3.96л",
+   "canonical_name_en": "VIOLETA Teta Liquid Detergent Black 3.96l"
+  },
+  {
+   "id": "206aec8b-b1fa-4378-856e-82fbaddf5d30",
+   "canonical_name": "ВИОЛЕТА Течен Детергент Колор 3.96л",
+   "canonical_name_en": "VIOLETA Color Liquid Detergent 3.96l"
+  },
+  {
+   "id": "0ea04f39-44bb-4e1e-b431-ec89ceb78a2a",
+   "canonical_name": "ВИОЛЕТА Кујнски Брисач Макси Се Во Едно 1ком",
+   "canonical_name_en": "VIOLETA Kitchen Towel Maxi All-In-One 1 pcs"
+  },
+  {
+   "id": "d661e2f6-e636-4310-8d73-b8d8a7f09d9e",
+   "canonical_name": "ВИОЛЕТА Марамчиња Камилица 3 Слоја 10ком",
+   "canonical_name_en": "VIOLETA Tissues Chamomile 3 Ply 10/1"
+  },
+  {
+   "id": "b6cd8381-e180-4088-b4e2-0671b6340ffe",
+   "canonical_name": "ВИОЛЕТА Тоалетна Хартија Стронг И Софт 24ком 3 Слоја",
+   "canonical_name_en": "VIOLETA Toilet Paper Strong & Soft 24/1 3-layer"
+  }
+ ],
+ "links": [
+  {
+   "silver": "db3075ac-1029-4018-a869-a9ade302eacf",
+   "from": "28f96068-8f96-42f5-b127-1c546b68c049",
+   "to": "30c62c76-6082-4d23-bb9e-d85fa6b377dc"
+  },
+  {
+   "from": "89f413f3-3955-4c4b-8d8f-3d82e51f2539",
+   "new": "dca99a34-e56a-4874-b962-7b068cf3a4a6",
+   "silver": [
+    "32e922ac-c39f-4dc3-b53a-0b4c7ddccbfc"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "b9baa616-253c-45c1-9cc4-8b03470b57a1",
+   "gone": "d5ed2891-0451-4d69-af89-f4519ffd3854",
+   "name": "ВИОЛЕТА Ер Фит Нормал Влошки 10ком",
+   "members": [
+    "51e0d934-19d5-4af6-8b52-e0cde88fbd74"
+   ]
+  },
+  {
+   "keep": "b9baa616-253c-45c1-9cc4-8b03470b57a1",
+   "gone": "59a223fd-0f49-4d45-980e-daa3413e4881",
+   "name": "ВИОЛЕТА Хигиенски Влошки Аир Фит Нормал 10 Парчиња",
+   "members": [
+    "d63245bf-0f36-45f6-ac9b-ab125d2f16f8"
+   ]
+  },
+  {
+   "keep": "289a4b95-09c7-4d35-be55-89e715b95edf",
+   "gone": "90739f60-f736-4384-9ea9-7b5b24f32115",
+   "name": "ВИОЛЕТА Ер Фит Ноќни Влошки 10ком",
+   "members": [
+    "cdac37f2-6b56-42f1-90ba-5f4001a6f29d"
+   ]
+  },
+  {
+   "keep": "e30d7a1a-02e2-45cc-aa3b-eb61c107e70d",
+   "gone": "88fd0a32-1be8-4496-9743-ceda0a9dbbdd",
+   "name": "ВИОЛЕТА Хигиенски Влошки Котон Нормал 10 Парчиња",
+   "members": [
+    "9934a113-7385-422c-9a71-ea56bd116fb9"
+   ]
+  },
+  {
+   "keep": "5b233487-2831-4be3-8ac0-0ca6e2f40c71",
+   "gone": "fff7e330-2924-4274-b906-8829982ea0dd",
+   "name": "ВИОЛЕТА Хигиенски Влошки Памук Супер 20 Парчиња",
+   "members": [
+    "029dedfa-52ad-453e-a0cc-0a24008a85f3"
+   ]
+  },
+  {
+   "keep": "5b233487-2831-4be3-8ac0-0ca6e2f40c71",
+   "gone": "6b8a314d-7248-4e9a-bb25-7c6814b99f7d",
+   "name": "ВИОЛЕТА Дневни Влошки Сензитив Супер Котон",
+   "members": [
+    "d3f15f5d-4256-4305-87a3-85ab0c9be213"
+   ]
+  },
+  {
+   "keep": "1b5dd987-b6b6-4f63-b5c6-ad3436192328",
+   "gone": "fcc2b2ee-aa18-48dd-956b-e0df1e313ebd",
+   "name": "ВИОЛЕТА Senzitiv Normal Koton Влошки 20ком",
+   "members": [
+    "de224069-7d93-4247-99a4-ab056b639384"
+   ]
+  },
+  {
+   "keep": "11d81852-1438-42ab-bad2-ed2f1c13cfce",
+   "gone": "ea435757-0b7d-4416-8409-202811024c46",
+   "name": "ВИОЛЕТА Air Fit Day And Night Влошки",
+   "members": [
+    "ae2e57a3-22db-4098-ae00-4bb1e4fb5bd1"
+   ]
+  },
+  {
+   "keep": "9639fde7-d1e5-46fa-8ee6-dcf7cca480e9",
+   "gone": "583f2949-2b03-4ea7-8559-5330fee8b935",
+   "name": "ВИОЛЕТА Дневни Нормални Air Fit 20ком",
+   "members": [
+    "6005af4d-b94f-4177-afdc-d9bd7031032d"
+   ]
+  },
+  {
+   "keep": "2394c063-6565-427e-9316-e0184807a820",
+   "gone": "ac00fe4e-d328-46ee-ac51-e96d1a762c12",
+   "name": "ВИОЛЕТА Кујнски Брисач Пикник 2ком",
+   "members": [
+    "4dd8f8c2-112c-4a0b-bc86-4b902a6f9315",
+    "834c4c52-41bf-49c5-bdab-a6297a24460d",
+    "0a549018-b4e2-495c-b148-fd522a69e480",
+    "43dc36d9-f8e4-4554-80cf-3bdd6d0bb19f",
+    "45248b46-5f65-4e1b-b6f5-4ee464e43cfa"
+   ]
+  },
+  {
+   "keep": "f2331434-a0d2-4327-8705-9d4f5801aeb5",
+   "gone": "c0722b32-6dc6-44d8-af9f-7cb07f3d9d73",
+   "name": "ВИОЛЕТА Брисачи За Раце XXL 2ком",
+   "members": [
+    "232bab77-acdd-4f86-91f3-83e35c0a6dac"
+   ]
+  },
+  {
+   "keep": "288016ab-31c4-46f1-b6cf-d7d6771d55bc",
+   "gone": "6abc8c24-096a-4e56-a4c6-17ea169d3774",
+   "name": "ВИОЛЕТА Брисач Премиум 8во1 3-слоен",
+   "members": [
+    "812da431-939c-435a-ac3e-fad3b77a9e9f"
+   ]
+  },
+  {
+   "keep": "0ea04f39-44bb-4e1e-b431-ec89ceb78a2a",
+   "gone": "d4b0a3eb-38d0-42a5-9ab4-b370818a871b",
+   "name": "ВИОЛЕТА Брисач Макси Алл Ин Оне",
+   "members": [
+    "aba61065-0adc-4683-8c73-99874679183f"
+   ]
+  },
+  {
+   "keep": "0ea04f39-44bb-4e1e-b431-ec89ceb78a2a",
+   "gone": "286bbe97-1316-4c78-a239-c6d84b6ea88e",
+   "name": "ВИОЛЕТА Кујнски Брисач Макаси Апл",
+   "members": [
+    "61b73081-91e8-424e-a487-0accbe8e7fac"
+   ]
+  },
+  {
+   "keep": "0ea04f39-44bb-4e1e-b431-ec89ceb78a2a",
+   "gone": "71732044-bbf9-49e0-b43a-fd6289b2b059",
+   "name": "ВИОЛЕТА Макси Сѐ Во Едно Хартија За Кујна 2-слојна 450 Листа 450гр",
+   "members": [
+    "3367059a-44df-4b04-9744-93c0f368eb82"
+   ]
+  },
+  {
+   "keep": "30f1edda-750d-476e-ade3-886d1e158798",
+   "gone": "d0377fb5-dca7-404c-93b5-f25084b60bba",
+   "name": "ВИОЛЕТА Љубичица Хартиени Марамици 10ком",
+   "members": [
+    "b7d43d2c-dcbf-4d2c-8428-28dfd5c93a0a"
+   ]
+  },
+  {
+   "keep": "30f1edda-750d-476e-ade3-886d1e158798",
+   "gone": "1c2dc175-3c60-4f77-8a19-80ece009f706",
+   "name": "ВИОЛЕТА Марамчиња Љубичица",
+   "members": [
+    "02e30922-9613-49f1-bf69-0b6e576d98b0"
+   ]
+  },
+  {
+   "keep": "63f3b9e7-157a-4a9e-a6cd-44f5c665ef44",
+   "gone": "35c7f689-a00c-461d-b0a4-d51d926c6b1a",
+   "name": "ВИОЛЕТА Mentol Har.mar. /10 (Acti)",
+   "members": [
+    "b1900d7b-f234-42fa-8951-bddb085726aa"
+   ]
+  },
+  {
+   "keep": "63f3b9e7-157a-4a9e-a6cd-44f5c665ef44",
+   "gone": "f1c11dff-2df0-4a8a-8b5c-e7bf718c95a6",
+   "name": "ВИОЛЕТА Хартиени Марамици Ментол",
+   "members": [
+    "60b8bb66-254e-4455-b318-7da05c9fa46d"
+   ]
+  },
+  {
+   "keep": "d661e2f6-e636-4310-8d73-b8d8a7f09d9e",
+   "gone": "8369e78b-af4b-41c3-a71b-9139c4271cd9",
+   "name": "ВИОЛЕТА Салфети Камилица 10парчиња",
+   "members": [
+    "2da804cd-c8a2-40af-a03c-ca05da43c542"
+   ]
+  },
+  {
+   "keep": "d661e2f6-e636-4310-8d73-b8d8a7f09d9e",
+   "gone": "3e3b1dd3-64a6-46c1-93c2-74a4144fd0c5",
+   "name": "ВИОЛЕТА Хартиени Марамици Камилица",
+   "members": [
+    "debb0884-e56c-48e2-baac-a307bc8c2404"
+   ]
+  },
+  {
+   "keep": "d661e2f6-e636-4310-8d73-b8d8a7f09d9e",
+   "gone": "397f252c-cd72-40dd-8f12-2ebe387effe4",
+   "name": "ВИОЛЕТА Марамчиња Мирисни Камилица 10ком",
+   "members": [
+    "69e38226-0f57-4fb3-8f8f-e2a050d8b51f"
+   ]
+  },
+  {
+   "keep": "ccf77ef8-724e-4d8a-bc81-6f9a1273f6b2",
+   "gone": "876ffa22-6bdb-4df5-801a-04f09c098313",
+   "name": "ВИОЛЕТА Салфети 10парчиња",
+   "members": [
+    "34c590fb-a1e3-4de1-bf63-5f2dd3b75c22"
+   ]
+  },
+  {
+   "keep": "ccf77ef8-724e-4d8a-bc81-6f9a1273f6b2",
+   "gone": "6418e82c-e06d-4d32-96d6-715d86408cae",
+   "name": "ВИОЛЕТА Марамици Обични 10ком",
+   "members": [
+    "2abba255-3150-4c50-a39e-16245f459491"
+   ]
+  },
+  {
+   "keep": "ccf77ef8-724e-4d8a-bc81-6f9a1273f6b2",
+   "gone": "29e747d1-1c35-40b3-b694-2b541c494d01",
+   "name": "ВИОЛЕТА Марамчиња Класик",
+   "members": [
+    "61b751bc-10ab-418b-985c-74643a665e1b"
+   ]
+  },
+  {
+   "keep": "5452dd9b-fdde-4c95-ae19-bf853e363c12",
+   "gone": "cd66749f-7bd7-453f-94c7-a785681ebf61",
+   "name": "ВИОЛЕТА Салфети 3-слојни",
+   "members": [
+    "17cb80a8-931b-415c-b3d7-68f7bf2315a6"
+   ]
+  },
+  {
+   "keep": "49caa7da-b821-4895-9493-403e3513cfa6",
+   "gone": "11cae069-0fb0-4c43-bd2e-bdc25c94dd87",
+   "name": "ВИОЛЕТА Салфети Крем",
+   "members": [
+    "cc8b9bf6-1666-4434-8a09-015edf15a594"
+   ]
+  },
+  {
+   "keep": "49caa7da-b821-4895-9493-403e3513cfa6",
+   "gone": "aef89008-0dae-4b18-bc95-b133626c7952",
+   "name": "ВИОЛЕТА Салфети Крем 2-слојни",
+   "members": [
+    "956c5329-4851-4885-832a-e3c20d3af2f0"
+   ]
+  },
+  {
+   "keep": "93cf9d58-5b6c-4917-a8a9-407eff767736",
+   "gone": "4a54b02c-2617-4829-855a-54446d7a44cf",
+   "name": "ВИОЛЕТА Салфетки 2 Слојни Плави",
+   "members": [
+    "24721afa-b486-4476-8853-adb65f026d12"
+   ]
+  },
+  {
+   "keep": "6217629a-1829-4fbf-9b78-7ecd37e2bc26",
+   "gone": "b34715c2-bc67-4ad9-86a7-0db37d43644d",
+   "name": "ВИОЛЕТА Розеви Салфети 2-слојни 25x25",
+   "members": [
+    "993d3f24-4059-4bd4-9618-a38872153d04"
+   ]
+  },
+  {
+   "keep": "6217629a-1829-4fbf-9b78-7ecd37e2bc26",
+   "gone": "31d17892-683c-40a4-ad91-f4e436086f72",
+   "name": "ВИОЛЕТА Салфети 2 Слоја Розева",
+   "members": [
+    "505c9462-ff9c-4ad7-be34-474f2e0765dd"
+   ]
+  },
+  {
+   "keep": "35b4a170-03f9-4d6c-a3b8-b46c0955f9d1",
+   "gone": "c80bb45e-a372-4101-97f8-c91c618a4776",
+   "name": "ВИОЛЕТА Салфети 2 Слоја Бели",
+   "members": [
+    "0d4284d3-d939-460f-96c3-a129cd81b8e7"
+   ]
+  },
+  {
+   "keep": "1500b316-de25-4b9d-b1d0-71240e70e34d",
+   "gone": "510fa347-0bf6-4186-885d-759b20249fd0",
+   "name": "ВИОЛЕТА Салфети Хепи Холидеј 25/1 38х38",
+   "members": [
+    "e884df31-2e6f-471a-8f07-0838103000a9"
+   ]
+  },
+  {
+   "keep": "4becf1a4-6aeb-4fbc-a5fe-c56251ab4cf2",
+   "gone": "0e8cb3e4-1183-4ab0-bb98-8477b226feee",
+   "name": "ВИОЛЕТА Салфети Мери Брајт Холидеј 25/1",
+   "members": [
+    "56c96c22-8211-4046-9ea3-577960fc47b7"
+   ]
+  },
+  {
+   "keep": "0e027875-b669-4afc-851c-796d3c7e04a2",
+   "gone": "d99b7d93-3a52-426d-8d1f-68ed8b5c5ad2",
+   "name": "ВИОЛЕТА Салфети Бордо Декор 50ком",
+   "members": [
+    "9a034cf7-37f0-4c18-99ac-16e64e4abdad"
+   ]
+  },
+  {
+   "keep": "01a5a9a7-e09d-4cd2-9d18-0c921a076661",
+   "gone": "11e27a20-4862-40fc-9bb2-72b076e9ba77",
+   "name": "ВИОЛЕТА Тоалетна Хартија Стронг 3-Слојна 10ком",
+   "members": [
+    "8975e7c2-df0a-4b6d-8312-5e43f3bae9e7"
+   ]
+  },
+  {
+   "keep": "01a5a9a7-e09d-4cd2-9d18-0c921a076661",
+   "gone": "43acd460-d2ce-4c95-9923-eed9b8b30649",
+   "name": "ВИОЛЕТА Тоалетна Хартија Пјур & Стронг 3 Слојна 10 Парчиња",
+   "members": [
+    "2eb1b4b0-472a-46fe-95eb-f02109a1f73c"
+   ]
+  },
+  {
+   "keep": "b6cd8381-e180-4088-b4e2-0671b6340ffe",
+   "gone": "0eb443a9-19c0-4d5a-85c9-f7e9367abb05",
+   "name": "ВИОЛЕТА Тоалет 24ком Стронг 3СЛ.",
+   "members": [
+    "5b73ca76-c660-463d-8526-f0b40f8a6627"
+   ]
+  },
+  {
+   "keep": "d3c83615-2367-426e-8ad0-955af478f427",
+   "gone": "e92dfa71-6368-4a0a-9db8-97e1d4614df9",
+   "name": "ВИОЛЕТА Влажна Тоалетна Хартија Камилица 0ком",
+   "members": [
+    "f9d4fb88-96d3-48a2-825a-7b46655119eb"
+   ]
+  },
+  {
+   "keep": "b8704142-e798-4f99-83c8-135a773661b8",
+   "gone": "9860add0-6331-4240-9f47-974fe8944248",
+   "name": "ВИОЛЕТА Омекнувач Оригинал 1.7л",
+   "members": [
+    "2907fd5f-e9f0-42d5-b713-eaedba4e2208",
+    "019c1825-16c2-41b7-9f63-939d6ee56e39",
+    "c7aa47dd-7bb2-4820-8f2d-d2df526e228d"
+   ]
+  },
+  {
+   "keep": "9bc707b7-6947-4e51-8095-f5de392c4e39",
+   "gone": "449476c0-2739-48b3-9db9-7e1c403a629b",
+   "name": "ВИОЛЕТА Омекнувач Парадајс 1.7л",
+   "members": [
+    "673c6734-6cdc-40e6-b2af-a57fa12ff96e",
+    "0a27edfa-8fbd-43b6-ba2c-3ef6290a10e5"
+   ]
+  },
+  {
+   "keep": "e5b46209-d965-4a77-9968-69bcddbe0dba",
+   "gone": "cf7fd437-de63-495e-a78c-53f580fbbbe5",
+   "name": "ВИОЛЕТА Омекнувач Рај 900мл",
+   "members": [
+    "e6e5d083-bfe2-4ba7-9512-4ea91728c907"
+   ]
+  },
+  {
+   "keep": "59aece4f-2ad0-424a-8efa-3a7e648dc7e8",
+   "gone": "13f0569e-a6ca-4c31-bd55-4ad36c0eb490",
+   "name": "ВИОЛЕТА Омекнувач Плав 1.6л",
+   "members": [
+    "2f89c2eb-eb79-4389-b835-9f5e62fa27b2"
+   ]
+  },
+  {
+   "keep": "cd1d8fdc-3b38-4700-8f3e-560536b2753b",
+   "gone": "9d403c77-b71f-4b27-8e91-60360eae8cd8",
+   "name": "ВИОЛЕТА Омекнувач Сензитив 1.7л",
+   "members": [
+    "64b3357e-8e89-44fa-88a4-8bcf6158427f"
+   ]
+  },
+  {
+   "keep": "2b491fdb-fe67-490e-98e1-90a127c5b5f6",
+   "gone": "9b38e2c2-66b8-4466-ab25-cdc65120a34e",
+   "name": "ВИОЛЕТА Тета Омекнувач Мистик 1550мл",
+   "members": [
+    "59426f88-56c4-49c2-915d-d8effcc816dd"
+   ]
+  },
+  {
+   "keep": "237e2f77-532c-415c-a347-7ca7cf2b03a5",
+   "gone": "eb6e13e1-2658-40b1-be5c-5782c3d81c3c",
+   "name": "ВИОЛЕТА Омекнувач За Деца 900мл",
+   "members": [
+    "c6845570-ba4a-4763-a567-f3177924df88"
+   ]
+  },
+  {
+   "keep": "206aec8b-b1fa-4378-856e-82fbaddf5d30",
+   "gone": "7e5c9481-5765-4dca-b88f-98596c54b3f0",
+   "name": "ВИОЛЕТА Тета Течен Детергент Колор",
+   "members": [
+    "93c322e6-fe96-4f2b-83a5-cc70d1a86fde",
+    "c63076fc-2812-40d3-b211-55ed5c612bd4"
+   ]
+  },
+  {
+   "keep": "18329cee-9bdf-4531-90f6-340956cc9321",
+   "gone": "f119f048-8f38-4f23-ba09-ba54f4264796",
+   "name": "ВИОЛЕТА Течен Детергент За Црни Алишта 3.96л",
+   "members": [
+    "6369f923-37c7-414f-a71e-b822fc531e3a"
+   ]
+  },
+  {
+   "keep": "08dbded0-4361-4c53-b4f0-dea7184fddcd",
+   "gone": "26fe3ab6-0803-439e-8cb8-ece46e251642",
+   "name": "ВИОЛЕТА Средство За Под Виолетово 1л",
+   "members": [
+    "46107db7-acef-4275-92f3-4981d9efcb8f"
+   ]
+  },
+  {
+   "keep": "863f6835-2e38-49a7-8423-812a5faf5073",
+   "gone": "02da1db9-c943-4e5c-9154-331ad198108a",
+   "name": "ВИОЛЕТА Средство За Под Плаво",
+   "members": [
+    "d3f6f98f-ad16-49ef-9a28-9c2d77e8d334"
+   ]
+  }
+ ],
+ "images": []
+}

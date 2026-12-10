@@ -1,0 +1,287 @@
+{
+ "brand": {
+  "id": "6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c",
+  "canonical_name": "Виолета",
+  "canonical_name_en": "Violeta",
+  "website_url": "https://violeta.com",
+  "logo_url": "https://img.smetka.mk/brands/6d2a1e81-1851-4b17-9a39-5fe9c8baaf1c-logo-c48797dd8e.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/42d2c673-ca03-4bf5-bbde-bbfba2483137-image.webp",
+  "logo_source_url": null,
+  "description": "Violeta is the hygiene brand of the company from Grude, Bosnia and Herzegovina: toilet paper, kitchen towels, wet wipes and nappies.",
+  "notes": null,
+  "manufacturer_id": "05e7cbda-5580-4e52-a750-5d4fa5840e43"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Виолета е хигиенскиот бренд на компанијата од Груде, Босна и Херцеговина: тоалетна хартија, кујнски крпи, влажни марамчиња и пелени."
+  ],
+  [
+   "sq",
+   null,
+   "Violeta është marka higjienike e kompanisë nga Grude, Bosnjë e Hercegovinë: letër higjienike, peshqirë kuzhine, peceta të lagura dhe pelena."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "4e59b1f5-863d-4746-803c-4c41c061db0d",
+   "canonical_name": "ВИОЛЕТА Ватеркер Влажни Марамчиња 56ком",
+   "canonical_name_en": "VIOLETA Watercare Wet Wipes 56 pcs"
+  },
+  {
+   "id": "a26c4912-71b6-4e4b-a832-ab00382dbca2",
+   "canonical_name": "ВИОЛЕТА Марамчиња Влажни Ватеркер 2H56 2x56ком",
+   "canonical_name_en": "VIOLETA Wet Wipes Watercare 2x56"
+  },
+  {
+   "id": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "canonical_name": "ВИОЛЕТА Вотер Кеар Триопак Влажни Марамици 3x56ком",
+   "canonical_name_en": "VIOLETA Water Care Triopack Wet Wipes 3x56pcs"
+  },
+  {
+   "id": "3efc798e-ee84-4ed7-8e04-3e3452602625",
+   "canonical_name": "ВИОЛЕТА Влажни Марамчиња Вотеркер 20ком",
+   "canonical_name_en": "VIOLETA Wet Wipes Watercare 20/1"
+  },
+  {
+   "id": "714f3e33-8c95-4367-9741-a099ca29d4c3",
+   "canonical_name": "ВИОЛЕТА Влажни Марамици Бадем Дуо Пак 2x56ком",
+   "canonical_name_en": "VIOLETA Almond Wet Wipes Duo Pack 2x56 pcs"
+  },
+  {
+   "id": "04cdb873-d3ca-4553-9d27-e0beab8ace57",
+   "canonical_name": "ВИОЛЕТА Софт Влажни Марамици 72ком Сет 2+1",
+   "canonical_name_en": "VIOLETA Soft Wet Wipes 72 pcs Set 2+1"
+  },
+  {
+   "id": "a010aeea-99c5-4a05-bc76-9811a5eab83f",
+   "canonical_name": "ВИОЛЕТА Сензитив Влажни Марамици Сет 2+1",
+   "canonical_name_en": "VIOLETA Sensitive Wet Wipes Set 2+1"
+  },
+  {
+   "id": "7456d297-6d07-42bf-9972-77786d5ed527",
+   "canonical_name": "ВИОЛЕТА Влажна Тоалетна Хартија Детска 60 Парчиња",
+   "canonical_name_en": "VIOLETA Wet Toilet Paper For Kids 60 pcs"
+  }
+ ],
+ "links": [],
+ "merged": [
+  {
+   "keep": "4e59b1f5-863d-4746-803c-4c41c061db0d",
+   "gone": "d3933d0b-8d58-4155-83fc-ebb165e4a48a",
+   "name": "ВИОЛЕТА Влажни Марамици Ватеркер 56ком",
+   "members": [
+    "7e338ec6-849b-4526-847e-de8b735b9e2b",
+    "3de0b95f-1228-4bcf-9ce0-4bb5231fce2c"
+   ]
+  },
+  {
+   "keep": "a26c4912-71b6-4e4b-a832-ab00382dbca2",
+   "gone": "22a10035-42ae-4c45-a754-9091cbf2b007",
+   "name": "ВИОЛЕТА Watercare Maramici 56/1 Duopack",
+   "members": [
+    "229d7b0b-40c1-4762-9e19-1d467c876575"
+   ]
+  },
+  {
+   "keep": "a26c4912-71b6-4e4b-a832-ab00382dbca2",
+   "gone": "aad22997-61f7-408a-b5ef-1ffeea4473fd",
+   "name": "ВИОЛЕТА Вл.марамици Ватеркер 56/1 2/1",
+   "members": [
+    "f835f5b1-b821-41cc-97b7-9a0b7d3b3525"
+   ]
+  },
+  {
+   "keep": "a26c4912-71b6-4e4b-a832-ab00382dbca2",
+   "gone": "0a56e7f8-d46a-4737-93f6-22545c47bb2d",
+   "name": "ВИОЛЕТА Влажни Марамици Вотеркер Дуопак 56/1",
+   "members": [
+    "ebea84ba-add4-4d9a-90c4-a5669622e54d"
+   ]
+  },
+  {
+   "keep": "a26c4912-71b6-4e4b-a832-ab00382dbca2",
+   "gone": "e610768f-db41-455d-9314-4fd3dc73b48a",
+   "name": "ВИОЛЕТА Сет Влажни Марамчиња Вотеркер 2 пак. 56ком",
+   "members": [
+    "339ee90a-7eea-4a62-8c5d-37e66e4d9873"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "5911a96c-028b-46ec-99bb-dcd855208e0c",
+   "name": "ВИОЛЕТА Watercare Maramici Triopack 56 ком",
+   "members": [
+    "ac9229d8-6769-438f-b066-cbc7b5734a20"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "e6f759dd-e054-47bf-8a9a-3e87cad0b449",
+   "name": "ВИОЛЕТА Влажни Марамици Watercare Трио пак",
+   "members": [
+    "77c9b134-7f01-4663-895e-8b285bea5b34"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "da63de30-2e83-4b69-b915-b66918b6a415",
+   "name": "ВИОЛЕТА Влажни Марамици Ватеркер 56/1 Сет 3/1",
+   "members": [
+    "661d6730-bf59-4c21-8a85-efe41979520e",
+    "d6d22437-4b5b-4d1f-9504-ffd73e0f9bf1"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "43448f5d-a41a-4d5d-94c5-0f7f1feb33e6",
+   "name": "ВИОЛЕТА Ватеркер Влажни Марамици Триопак 56/1",
+   "members": [
+    "10fcd75d-dc88-41d0-8668-868c37eb84e1",
+    "44e135de-db3b-4be7-b22f-b2eeef3c793a"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "9138be81-4499-4ae8-8669-fd5b31455594",
+   "name": "ВИОЛЕТА Влажни Марамици Water 56ком",
+   "members": [
+    "a04eecb2-5d7e-4487-a129-6f4bd155e880"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "633c5c79-3a39-49ca-9926-15df1993e7f3",
+   "name": "ВИОЛЕТА Влажни Марамици Watercare 3ком",
+   "members": [
+    "a388b79b-99c7-45da-829f-3ca71e2b41a3"
+   ]
+  },
+  {
+   "keep": "c4454d44-dc92-4597-8c19-08920c76d963",
+   "gone": "ff4f3dbc-7bba-4829-af52-0d994e0af0d1",
+   "name": "ВИОЛЕТА Сет Влажни Марамици 3x56ком",
+   "members": [
+    "04c7b1a3-a803-4594-b01a-a5f33bb2fad1"
+   ]
+  },
+  {
+   "keep": "3efc798e-ee84-4ed7-8e04-3e3452602625",
+   "gone": "7fa83c00-2a72-44f5-9756-17427eb5bdf5",
+   "name": "ВИОЛЕТА Ватеркер Влажни Марамици 20ком",
+   "members": [
+    "6e30d7b6-2fcd-43b6-ad32-11224792bc8e"
+   ]
+  },
+  {
+   "keep": "4c98dd65-3911-4118-8ef4-0d717f114956",
+   "gone": "9710944d-4c4e-447c-958e-0f84c92a8054",
+   "name": "ВИОЛЕТА Vlaжni Maramici Badem 56/1",
+   "members": [
+    "981edc67-347e-4761-ac6c-45b2055de11d"
+   ]
+  },
+  {
+   "keep": "714f3e33-8c95-4367-9741-a099ca29d4c3",
+   "gone": "3a951088-d791-40e6-8a72-352751112796",
+   "name": "ВИОЛЕТА Влажни Марамици Бадем Дуопак 56x2",
+   "members": [
+    "3c378a7c-8e23-4388-b9c7-7f85986cbd69",
+    "496ec9ec-ad14-4d7f-b24a-8633f76acf5b",
+    "7e39f96b-0863-4963-85d4-cff33e68264a"
+   ]
+  },
+  {
+   "keep": "6616a8ae-b96c-44a2-953c-3c8d35d8d1b4",
+   "gone": "7802c6de-a6c8-4b8d-88c0-28e8898820d4",
+   "name": "ВИОЛЕТА Влажни Марамици Козјо Млеко 72 Парчиња",
+   "members": [
+    "1b7f263e-086e-44b4-9267-7337c8ccc734"
+   ]
+  },
+  {
+   "keep": "04cdb873-d3ca-4553-9d27-e0beab8ace57",
+   "gone": "03c711dd-554c-41a0-a5e0-3480b11dd5c9",
+   "name": "ВИОЛЕТА Софт Вл.марамици 72/1 3/1",
+   "members": [
+    "0c19e138-c36f-4454-abf3-85d552006dac"
+   ]
+  },
+  {
+   "keep": "08f0f66e-6691-4336-90c6-332aaee337f6",
+   "gone": "58cfcd46-eaad-4a96-8da9-e13f28aa63a1",
+   "name": "ВИОЛЕТА Влажни Марамици Лосион 72 Парчиња",
+   "members": [
+    "7265f007-07ad-4563-8f9c-52b15eac775f"
+   ]
+  },
+  {
+   "keep": "a010aeea-99c5-4a05-bc76-9811a5eab83f",
+   "gone": "a1abc170-b745-4c3c-aea2-c303c3a01efc",
+   "name": "ВИОЛЕТА Baby Sensitive Влажни Марамчиња 2+1",
+   "members": [
+    "260d445f-af61-44df-a70a-8c8849cbb465"
+   ]
+  },
+  {
+   "keep": "a010aeea-99c5-4a05-bc76-9811a5eab83f",
+   "gone": "b34cf96b-0be8-46bb-b8de-4841c995cce2",
+   "name": "ВИОЛЕТА Влажни Мар.сензитив 64ком 2+1 Сет",
+   "members": [
+    "78021bf7-328d-405b-b942-646806bd1b8a"
+   ]
+  },
+  {
+   "keep": "a010aeea-99c5-4a05-bc76-9811a5eab83f",
+   "gone": "7049a1c7-d92b-40de-bf13-eb57e93ef91d",
+   "name": "ВИОЛЕТА Влажни Марамици Сензитив 64/1",
+   "members": [
+    "aed27eaf-cbec-4b01-9989-34786fb577e4",
+    "40066144-748b-493c-8cb4-65c860938ef2"
+   ]
+  },
+  {
+   "keep": "3c66a752-6fc5-493d-9841-5b1dec186e16",
+   "gone": "16bd136f-5eb9-41e3-a0cb-177a14d4d26a",
+   "name": "ВИОЛЕТА Влажни Марамчиња",
+   "members": [
+    "d60c222e-78ee-4564-81af-70750a7c731b"
+   ]
+  },
+  {
+   "keep": "249c0399-85a1-4528-ac56-1ee08550b4bc",
+   "gone": "22f3ac34-ee65-47e6-b01d-fe541abab464",
+   "name": "ВИОЛЕТА Влажни Марамчиња Котон Оил 64ком",
+   "members": [
+    "680c9d29-1ec6-4a74-aeed-db7de81e2c4c"
+   ]
+  },
+  {
+   "keep": "7456d297-6d07-42bf-9972-77786d5ed527",
+   "gone": "ecfd0c16-23ad-40c6-ab85-f63577eaf5b9",
+   "name": "ВИОЛЕТА Влажна Тоалетна Хартија За Деца 60 Парчиња",
+   "members": [
+    "6eea8624-e13a-4ea9-988a-450f19e9fb09"
+   ]
+  },
+  {
+   "keep": "7456d297-6d07-42bf-9972-77786d5ed527",
+   "gone": "18fb00bc-036d-45f3-9ef5-2aac3d896469",
+   "name": "ВИОЛЕТА Т.хартија Влаж.виолета 60/1ДЕТСКА",
+   "members": [
+    "ed40e737-9d6b-4235-8a80-27c96dd9c45c"
+   ]
+  },
+  {
+   "keep": "8bbe6baf-6a98-4ed1-8785-47a8049962f9",
+   "gone": "376eafd0-7058-44e1-86ef-6c7efc106c02",
+   "name": "ВИОЛЕТА Baby Soft Vl.mar /72 (Acti)",
+   "members": [
+    "a123f58e-7511-472a-9b20-1c85ae67b270"
+   ]
+  }
+ ],
+ "images": []
+}
