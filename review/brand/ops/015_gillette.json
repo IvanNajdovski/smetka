@@ -1,0 +1,274 @@
+{
+ "brand": "Gillette",
+ "move": [
+  [
+   "9fea1a3c",
+   "642f3dbb"
+  ]
+ ],
+ "merge": [
+  [
+   "c6cb825a",
+   [
+    "dacae208"
+   ]
+  ],
+  [
+   "0afe4e2a",
+   [
+    "68759ca6"
+   ]
+  ],
+  [
+   "1320cbd4",
+   [
+    "d8793a28",
+    "c745803e",
+    "aef8fc8a"
+   ]
+  ],
+  [
+   "d90db532",
+   [
+    "483e0280",
+    "c566bbcd",
+    "820b03e0"
+   ]
+  ],
+  [
+   "2bd7f27e",
+   [
+    "aab197fe"
+   ]
+  ],
+  [
+   "20507af7",
+   [
+    "a2e74548",
+    "2d59cb23",
+    "842fbb64"
+   ]
+  ],
+  [
+   "a8fee1c4",
+   [
+    "7be3f1b8",
+    "acf004a3",
+    "6c65103b",
+    "90bef50c"
+   ]
+  ],
+  [
+   "ce550d0a",
+   [
+    "118b4804"
+   ]
+  ],
+  [
+   "73c6e809",
+   [
+    "f873a6aa"
+   ]
+  ],
+  [
+   "499f6bf4",
+   [
+    "03e7c199",
+    "b5875485"
+   ]
+  ],
+  [
+   "461d753e",
+   [
+    "ca015bc2",
+    "a91ac94a"
+   ]
+  ],
+  [
+   "2095228b",
+   [
+    "a0ee2b33"
+   ]
+  ],
+  [
+   "a99cc1b6",
+   [
+    "73396b84",
+    "78ee6e38"
+   ]
+  ],
+  [
+   "72cd55f7",
+   [
+    "bd01e37d"
+   ]
+  ],
+  [
+   "c17b749c",
+   [
+    "847e9a36"
+   ]
+  ],
+  [
+   "8b3dfb1c",
+   [
+    "ebc38b3e"
+   ]
+  ],
+  [
+   "ebbb9143",
+   [
+    "a162742c"
+   ]
+  ],
+  [
+   "0be1b841",
+   [
+    "a915afab"
+   ]
+  ],
+  [
+   "26c2bd7c",
+   [
+    "beb2899f"
+   ]
+  ],
+  [
+   "14ca0c2c",
+   [
+    "e7be5ebf"
+   ]
+  ],
+  [
+   "63c9aa82",
+   [
+    "1573fef6",
+    "e79d9e67"
+   ]
+  ],
+  [
+   "4bb71e75",
+   [
+    "6bee99e7"
+   ]
+  ]
+ ],
+ "split": [
+  [
+   "2095228b",
+   [
+    "1f0479d3"
+   ],
+   "Spar's 200 ml Sensitive Cool foam is not Revitalizing"
+  ]
+ ],
+ "rename": [
+  [
+   "c6cb825a",
+   "ЖИЛЕТ Проглајд Стајлер Брич",
+   "Gillette ProGlide Styler"
+  ],
+  [
+   "0afe4e2a",
+   "ЖИЛЕТ Блу 3 Комфорт Брич 1ком",
+   "Gillette Blue3 Comfort Disposable Razor 1pc"
+  ],
+  [
+   "1320cbd4",
+   "ЖИЛЕТ 2 Брич За Еднократна Употреба 1ком",
+   "Gillette 2 Disposable Razor 1pc"
+  ],
+  [
+   "d90db532",
+   "ЖИЛЕТ Мах3 Брич + 2 Патрони",
+   "Gillette Mach3 Razor + 2 Cartridges"
+  ],
+  [
+   "2bd7f27e",
+   "ЖИЛЕТ Мах3 Старт Брич + 3 Патрони",
+   "Gillette Mach3 Start Razor + 3 Cartridges"
+  ],
+  [
+   "20507af7",
+   "ЖИЛЕТ Мах3 Бејз Брич + 5 Патрони",
+   "Gillette Mach3 Base Razor + 5 Cartridges"
+  ],
+  [
+   "a8fee1c4",
+   "ЖИЛЕТ Клиар Гел Део Стик Арктик Ајс 70мл",
+   "Gillette Clear Gel Deodorant Stick Arctic Ice 70ml"
+  ],
+  [
+   "73c6e809",
+   "ЖИЛЕТ Сериес Гел За Бричење Моистурајзинг 200мл",
+   "Gillette Series Moisturizing Shave Gel 200ml"
+  ],
+  [
+   "499f6bf4",
+   "ЖИЛЕТ Пена За Бричење Кулинг 200мл",
+   "Gillette Cooling Shave Foam 200ml"
+  ],
+  [
+   "461d753e",
+   "ЖИЛЕТ Сериес Пена За Бричење Кондишнинг 200мл",
+   "Gillette Series Conditioning Shave Foam 200ml"
+  ],
+  [
+   "2095228b",
+   "ЖИЛЕТ Сериес Пена За Бричење Ревиталајзинг 200мл",
+   "Gillette Series Revitalizing Shave Foam 200ml"
+  ],
+  [
+   "a99cc1b6",
+   "ЖИЛЕТ Сериес Пена За Бричење Ревиталајзинг 250мл",
+   "Gillette Series Revitalizing Shave Foam 250ml"
+  ],
+  [
+   "72cd55f7",
+   "ЖИЛЕТ Сериес Пена За Бричење Кондишнинг 250мл",
+   "Gillette Series Conditioning Shave Foam 250ml"
+  ],
+  [
+   "c17b749c",
+   "ЖИЛЕТ Пена За Бричење Сензитив 300мл",
+   "Gillette Sensitive Shave Foam 300ml"
+  ],
+  [
+   "ebbb9143",
+   "ЖИЛЕТ Мах3 Патрони 2ком",
+   "Gillette Mach3 Cartridges 2pcs"
+  ],
+  [
+   "642f3dbb",
+   "ЖИЛЕТ Мах3 Патрони 4ком",
+   "Gillette Mach3 Cartridges 4pcs"
+  ],
+  [
+   "ca484f2d",
+   "ЖИЛЕТ Мах3 Сензитив Патрони 4ком",
+   "Gillette Mach3 Sensitive Cartridges 4pcs"
+  ],
+  [
+   "0be1b841",
+   "ЖИЛЕТ Мах3 Патрони 8ком",
+   "Gillette Mach3 Cartridges 8pcs"
+  ],
+  [
+   "63c9aa82",
+   "ЖИЛЕТ Скингард Патрони 4ком",
+   "Gillette SkinGuard Cartridges 4pcs"
+  ],
+  [
+   "4bb71e75",
+   "ЖИЛЕТ Блу 3 Брич За Еднократна Употреба 4ком",
+   "Gillette Blue3 Disposable Razors 4pcs"
+  ]
+ ],
+ "after_split_rename": [
+  [
+   "2b0536c9",
+   "ЖИЛЕТ Пена За Бричење Сензитив Кул 200мл",
+   "Gillette Sensitive Cool Shave Foam 200ml"
+  ]
+ ]
+}

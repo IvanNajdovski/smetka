@@ -395,3 +395,25 @@ Products: 138 → 62 golds (60 released, 32 with image). Ops:
 
 Images (`ops/014b_always_images.json`): 7 of 8 imageless golds sold at 3+
 chains (32 → 39). Skipped Ultra Fresh Duo 18 (no "fresh" pack found).
+
+## 015 Gillette (P&G)
+
+Page: site, logo, EN/MK/SQ text OK. Aliases keep "МЕЧ"/"Мач" (chains'
+spelling of Mach3).
+
+Products: 142 → 108 golds (95 released, 13 with image). Ops:
+`ops/015_gillette.json`. Merged shave gels and foams by line (Series
+Conditioning / Revitalizing / Moisturizing / Cooling, Sensitive) and size,
+Mach3 handle packs (+2, Start +3, Base +5), Mach3 cartridges 2/4/8 and
+charcoal 4/8, SkinGuard 4, Gillette 2 hardcard singles, Clear Gel Arctic
+Ice 70 ml. dm's "МЕЧ 3 ПАТРОНИ 4" moved to the plain 4-pack; the gold
+left with Tinex's Mach3 Sensitive 4 renamed to Sensitive. Split Spar's
+"200ML SENZ. KUL" out of Series Revitalizing 200 (new 2b0536c9, Sensitive
+Cool 200 ml).
+- Wrong brand, for a brand fix pass: Tinex's BIC Flex 5 (2c252f77), BIC
+  Hybrid 5 (c81d4caf), BIC Hybrid 3 Sensitive (7046ceb9); Vero's Super Max
+  Lady (12b2f53a); Vero's OneBlade 360 set with Dove gift (3faf12c8,
+  Philips).
+- Left: Kam's unbranded "НОЖИЊА ЗА БРИЧЕЊЕ" rows, Zegin's code-only
+  Sensitive foams (4455, 7039), Mach3 + gel sets (metal box vs plain),
+  Blue Plus Red 3+1 vs Blue3 Plus Red, Turbo razor with/without refills.
