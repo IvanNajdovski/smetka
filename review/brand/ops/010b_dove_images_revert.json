@@ -1,0 +1,96 @@
+{
+ "brand": {
+  "id": "677944f9-6c08-4948-ad8c-0592cb71ad2c",
+  "canonical_name": "Дав",
+  "canonical_name_en": "Dove",
+  "website_url": "https://www.dove.com",
+  "logo_url": "https://img.smetka.mk/brands/677944f9-6c08-4948-ad8c-0592cb71ad2c-logo-1e22b8de69.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/677944f9-6c08-4948-ad8c-0592cb71ad2c-image.webp",
+  "logo_source_url": null,
+  "description": "Dove is Unilever's personal care brand, known for its moisturising beauty bar. Here it sells deodorants, shower gels, soaps and hair care.",
+  "notes": null,
+  "manufacturer_id": "aa2a8e4f-26f5-413b-b1a0-47852acfeee5"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дав е брендот на Unilever за лична нега, познат по хидратантниот сапун. Кај нас се продаваат дезодоранси, гелови за туширање, сапуни и нега за коса."
+  ],
+  [
+   "sq",
+   null,
+   "Dove është marka e Unilever për kujdesin personal, e njohur për sapunin hidratues. Këtu shiten deodorantë, xhel dushi, sapunë dhe kujdes për flokët."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "fc0473b2-9ef8-4ca8-b685-2b62aff52c88",
+   "url": "https://geolaila.ro/wp-content/uploads/prod/8720181566868.jpg"
+  },
+  {
+   "gold": "7011e123-2532-4fc2-9a96-2216861d1108",
+   "url": "https://cdn.mymarket.gr/images/styles/large/21_04_25/9178ad3c-5177-40a1-8e91-69e2297ce397_EH.jpg"
+  },
+  {
+   "gold": "a1f97d8a-3bff-442c-9ae3-41bba7bf17df",
+   "url": "https://www.jumbo.com/dam-images/fit-in/360x360/Products/17022026_1771336007672_1771336011136_749158_BUS_08720181291425_H1N1.png"
+  },
+  {
+   "gold": "9cb4f37e-26b2-4c46-aaa1-d6272ea8e779",
+   "url": "https://www.osaka-fcv.jp/wp-content/uploads/2026/02/dove-deo-spray-acare-passion-fruit-150-ml-1.png"
+  },
+  {
+   "gold": "1c70bef7-b19e-4506-9869-ffe0c0c4094f",
+   "url": "https://www.jumbo.com/dam-images/fit-in/360x360/Products/17022026_1771336082885_1771336125154_749161_BUS_08720181291647_H1N1.png"
+  },
+  {
+   "gold": "30a27888-9664-498a-b8e7-7f7593025121",
+   "url": "https://cdn11.bigcommerce.com/s-vflxca1joe/images/stencil/608x608/products/26588/440681/114762-001_01__56320.1778612316.png?c=1"
+  },
+  {
+   "gold": "7b0d7d72-a1a4-4827-89b3-761cf07cd3dd",
+   "url": "https://img.ep-cdn.com/i/500/500/dq/dqkzhvgxaboprcmjeity/dove-gel-za-tusiranje-almond-cream-hibiscus-720ml-cene.jpg"
+  },
+  {
+   "gold": "7cd7c03c-8a4d-41b2-b916-757858fde3c9",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/347a73c4-2a7d-46ce-a803-c25b76ac03d1/260a11e4-051d-44a1-bc02-f8c61055ae73_1831686530.jpeg"
+  },
+  {
+   "gold": "0c662d61-c281-4694-aa4e-f1958d09ab5a",
+   "url": "https://res.cloudinary.com/tokmanni/image/upload/c_pad,b_white,f_auto,h_800,w_800/d_default.png/8720181291845.png"
+  },
+  {
+   "gold": "a624729a-1a67-4be0-87e3-9f1f392be57b",
+   "url": "https://www.trolley.co.uk/img/product/YGT789"
+  },
+  {
+   "gold": "de44168a-410a-48ad-bea0-985a1516d9ad",
+   "url": "https://s13emagst.akamaized.net/products/115940/115939690/images/res_8dc25f2509b181c3c533d5899ca3789a.jpg"
+  },
+  {
+   "gold": "f6055361-2e22-482b-a99c-af0c536cae53",
+   "url": "https://down-id.img.susercontent.com/file/e4ad572f2db04003354f0ef9fead84cc"
+  },
+  {
+   "gold": "a6c86986-837e-48a7-9bc6-5ecbac635e34",
+   "url": "https://milva.gr/storage/i3commerce/images/8/7/8720181573576.jpg"
+  },
+  {
+   "gold": "cc76287c-3069-4375-ba1a-cbd2dbbd8087",
+   "url": "https://media.s-bol.com/q0wYzE3B2por/oYj22mX/322x840.jpg"
+  },
+  {
+   "gold": "8ab254fc-20e4-4edb-8fee-9bb66c43595c",
+   "url": "https://cdn.s-cloud.fi/v1/w720h720@_q75/assets/dam-id/2VJQKQ4HK4IA9FEwE3ctVg.webp"
+  },
+  {
+   "gold": "7e7a552e-7653-4e0d-982e-2fb21dea61de",
+   "url": "https://www.apohem.se/cdn-cgi/image/width=1600,format=auto/globalassets/produktbilder/8720181055249_base.jpg?ref=B8E116C7BD"
+  }
+ ]
+}

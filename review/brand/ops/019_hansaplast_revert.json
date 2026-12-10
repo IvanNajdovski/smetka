@@ -1,0 +1,39 @@
+{
+ "brand": {
+  "id": "a3970b09-6c84-4964-9488-d8f052f0273c",
+  "canonical_name": "Ханзапласт",
+  "canonical_name_en": "Hansaplast",
+  "website_url": "https://www.hansaplast.com/",
+  "logo_url": "https://img.smetka.mk/brands/a3970b09-6c84-4964-9488-d8f052f0273c-logo-84bc112635.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Hansaplast is Beiersdorf's German brand of plasters and wound care. It makes plasters for everyday cuts, including children's designs.",
+  "notes": "REVIEW: not Hansaplast, left: dm \"ХЕПИ ФЛАСТ СТРИПС ЗА ДЕЦА\" (2 rows).",
+  "manufacturer_id": "1a3c0c04-ee82-4944-84b8-4d802855673a"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ханзапласт е германскиот бренд на Бајерсдорф за фластери и нега на рани. Произведува фластери за секојдневни посекотини, вклучително и детски дизајни."
+  ],
+  [
+   "sq",
+   null,
+   "Hansaplast është marka gjermane e Beiersdorf për fasha ngjitëse dhe kujdes plagësh. Prodhon fasha për prerjet e përditshme, përfshirë dizajne për fëmijë."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "from": "c6d15b8d-444a-429c-b6aa-e61d7628965c",
+   "new": "bff8ddb5-e941-4d0e-855f-e86f1fbd4be3",
+   "silver": [
+    "e275513f-23ff-4ea5-b743-630dcbf86292"
+   ]
+  }
+ ],
+ "merged": [],
+ "images": []
+}

@@ -1,0 +1,245 @@
+{
+ "brand": {
+  "id": "91355caa-737e-480e-927e-68ea81129bd2",
+  "canonical_name": "Чоколино",
+  "canonical_name_en": "Čokolino",
+  "website_url": "https://www.podravka.com/",
+  "logo_url": "https://img.smetka.mk/brands/91355caa-737e-480e-927e-68ea81129bd2-logo-3ad1101f06.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Čokolino is Podravka's Croatian chocolate cereal meal and a childhood classic across the former Yugoslavia. It is mixed with milk and also comes in baby, hazelnut and Fit versions.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Чоколино е хрватскиот чоколаден житен оброк на Подравка и класика од детството низ поранешна Југославија. Се меша со млеко, а има и варијанти за бебиња, со лешник и Фит."
+  ],
+  [
+   "sq",
+   null,
+   "Čokolino është vakti kroat me drithëra dhe çokollatë i Podravkës dhe një klasik i fëmijërisë në ish-Jugosllavi. Përzihet me qumësht dhe vjen edhe në versione për foshnja, me lajthi dhe Fit."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "64e428c2-dfe9-43d6-ad2b-3bef876dd1fc",
+   "canonical_name": "ЧОКОЛИНО Детска Храна 200г",
+   "canonical_name_en": "ČOKOLINO Baby Cereal 200g"
+  },
+  {
+   "id": "1ceb2b4a-24fb-4908-9bcc-31dd276f18d3",
+   "canonical_name": "ЧОКОЛИНО Детска Храна 500гр",
+   "canonical_name_en": "ČOKOLINO Chocolino 500g"
+  },
+  {
+   "id": "9ea1dbc6-445c-4be7-8446-47642a4cdd3f",
+   "canonical_name": "ЧОКОЛИНО Со Лешник 200г",
+   "canonical_name_en": "ČOKOLINO Hazelnut 200g"
+  },
+  {
+   "id": "3e15fe07-ad5c-4a51-9778-8541bd985dba",
+   "canonical_name": "ЧОКОЛИНО Со Лешник 500г",
+   "canonical_name_en": "ČOKOLINO Hazelnut 500g"
+  },
+  {
+   "id": "6a679879-ab68-4425-9d01-8773d968d325",
+   "canonical_name": "ЧОКОЛИНО Подравка Детска Храна Без Глутен 200г",
+   "canonical_name_en": "ČOKOLINO Podravka Gluten-Free Baby Food 200g"
+  },
+  {
+   "id": "8792069f-3112-4e92-a479-f18aa965b90c",
+   "canonical_name": "ЧОКОЛИНО Житарки Дарк 350г",
+   "canonical_name_en": "ČOKOLINO Dark Cereals 350g"
+  },
+  {
+   "id": "6a8c6523-3995-4d58-93bf-5334721c112a",
+   "canonical_name": "ЧОКОЛИНО Подравка Темно 330гр",
+   "canonical_name_en": "ČOKOLINO Podravka Dark 330g"
+  },
+  {
+   "id": "8f438879-51e2-45cb-826c-560e31b90a49",
+   "canonical_name": "ЧОКОЛИНО Подравка Протеин 330гр",
+   "canonical_name_en": "ČOKOLINO Podravka Protein 330g"
+  },
+  {
+   "id": "97232fa1-b3b9-4317-8fa0-601ab0e55b04",
+   "canonical_name": "ЧОКОЛИНО Храна Протеин 350гр",
+   "canonical_name_en": "ČOKOLINO Protein 350g"
+  },
+  {
+   "id": "4a19a52a-90b8-4e72-9bb6-71951a3d3c48",
+   "canonical_name": "ЧОКОЛИНО Подравка Фит 330гр",
+   "canonical_name_en": "ČOKOLINO Podravka Fit 330g"
+  },
+  {
+   "id": "10ebdd05-95bf-421e-b66b-49beaf922762",
+   "canonical_name": "ЧОКОЛИНО Фит",
+   "canonical_name_en": "ČOKOLINO Fit"
+  },
+  {
+   "id": "1057c68a-19a6-4fc6-bee4-ed8cf9210956",
+   "canonical_name": "ЧОКОЛИНО Лино Фит Житарки 400г",
+   "canonical_name_en": "ČOKOLINO Lino Fit Cereals 400g"
+  },
+  {
+   "id": "e3cbbbf7-fc31-46e4-9e35-a62d4f44e72c",
+   "canonical_name": "ЧОКОЛИНО Беби 210г",
+   "canonical_name_en": "ČOKOLINO Baby 210g"
+  },
+  {
+   "id": "07469f4d-7f14-4e4b-b2e1-24e60522f2a6",
+   "canonical_name": "ЧОКОЛИНО Подравка 500г+100г Гратис",
+   "canonical_name_en": "ČOKOLINO Podravka Cereal 500g + 100g Free"
+  },
+  {
+   "id": "691afe24-5605-499d-b4a0-ce1d0679f757",
+   "canonical_name": "ЧОКОЛИНО 500г + 20г Гратис",
+   "canonical_name_en": "ČOKOLINO 500g + 20g Free"
+  }
+ ],
+ "links": [
+  {
+   "silver": "b6ad429c-1958-4601-92d6-e21f09d02fdb",
+   "from": "1ceb2b4a-24fb-4908-9bcc-31dd276f18d3",
+   "to": "3e15fe07-ad5c-4a51-9778-8541bd985dba"
+  },
+  {
+   "silver": "8424a283-6fae-413d-9bb0-e07e32990ca7",
+   "from": null,
+   "to": "10ebdd05-95bf-421e-b66b-49beaf922762"
+  },
+  {
+   "silver": "e98f88af-084e-41e6-8103-4c512f08400e",
+   "from": null,
+   "to": "8f438879-51e2-45cb-826c-560e31b90a49"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "64e428c2-dfe9-43d6-ad2b-3bef876dd1fc",
+   "gone": "31c4b4e3-4094-4e73-b6ca-7b4bc89d1767",
+   "name": "ЧОКОЛИНО 200г",
+   "members": [
+    "2585b9a7-6a7c-46b9-b3d0-7099a5bee7ac",
+    "f4192970-e761-4a99-81fc-edca52cf957a",
+    "c6d8ff05-1a90-43cc-9df8-0da5ac2f3f5f",
+    "da734446-6433-4e73-a0d9-8fd6c30381c4"
+   ]
+  },
+  {
+   "keep": "1ceb2b4a-24fb-4908-9bcc-31dd276f18d3",
+   "gone": "51073d09-e0a5-4d2a-a020-2c7bdefc65e1",
+   "name": "ЧОКОЛИНО Подравка Лино 500г",
+   "members": [
+    "9ec2d71f-21b4-4af3-8664-e2c8f298b743",
+    "6532c1ae-a74e-40bf-b0dc-e63c3a304f75",
+    "2b80eba7-56e0-4dbb-b03c-8cb0c74dd9e4",
+    "70671c4d-41a9-4a44-804e-29c441a5e9c7"
+   ]
+  },
+  {
+   "keep": "1ceb2b4a-24fb-4908-9bcc-31dd276f18d3",
+   "gone": "f7c723b2-0ebd-4c47-ab75-0d00e8075e68",
+   "name": "ЧОКОЛИНО Детска Храна Подравка 500гр",
+   "members": [
+    "6c693d6a-c4cf-4099-9041-5602cf3bc56d"
+   ]
+  },
+  {
+   "keep": "9ea1dbc6-445c-4be7-8446-47642a4cdd3f",
+   "gone": "e4de54f6-011e-4767-af5c-710be06108c8",
+   "name": "ЧОКОЛИНО Лешник 200г",
+   "members": [
+    "7823175b-da07-408e-998a-636e26d1fc03"
+   ]
+  },
+  {
+   "keep": "9ea1dbc6-445c-4be7-8446-47642a4cdd3f",
+   "gone": "1bc9d028-4c17-498e-8fe7-e0488f1dc82c",
+   "name": "ЧОКОЛИНО Лешник 200г",
+   "members": [
+    "81023436-6764-475a-96ac-80c5dea355bf"
+   ]
+  },
+  {
+   "keep": "9ea1dbc6-445c-4be7-8446-47642a4cdd3f",
+   "gone": "47e89399-6945-4187-96fa-6283c172a93e",
+   "name": "ЧОКОЛИНО Лешник 200г",
+   "members": [
+    "139d22bf-3770-420a-928b-db6708b26361"
+   ]
+  },
+  {
+   "keep": "3e15fe07-ad5c-4a51-9778-8541bd985dba",
+   "gone": "1ba9b858-5cec-4a82-9524-44cda5a14b1a",
+   "name": "ЧОКОЛИНО Подравка Лешник 500гр",
+   "members": [
+    "d87a0e8a-e730-434a-9d70-5030ce748e87",
+    "6ce1ab51-d925-42e8-815e-5a29e6c4018c"
+   ]
+  },
+  {
+   "keep": "3e15fe07-ad5c-4a51-9778-8541bd985dba",
+   "gone": "2d22abb8-8b03-4baa-b028-109e9923e192",
+   "name": "ЧОКОЛИНО Лешник 500г",
+   "members": [
+    "918e5310-3dda-4c74-a9f9-c19d9c6fbbcf"
+   ]
+  },
+  {
+   "keep": "6a679879-ab68-4425-9d01-8773d968d325",
+   "gone": "5e46d801-2bf7-4c56-b0f4-0f42abcc20af",
+   "name": "ЧОКОЛИНО Подравка Без Глутен 200г",
+   "members": [
+    "a10ae133-5f17-4d34-b4d8-76b3578f71e0",
+    "95cfc036-2240-44eb-81d2-2151a34de7ff",
+    "b957dcfd-aca4-41d2-8eea-9d0faeb4c0f5"
+   ]
+  },
+  {
+   "keep": "8792069f-3112-4e92-a479-f18aa965b90c",
+   "gone": "0cd6cbd0-ace9-4941-9b31-5e97ff4ccc55",
+   "name": "ЧОКОЛИНО Дарк 350г",
+   "members": [
+    "c3e1405c-e95a-48a8-8b67-eff8ec87afa1"
+   ]
+  },
+  {
+   "keep": "8f438879-51e2-45cb-826c-560e31b90a49",
+   "gone": "989231bf-7dcc-4f00-b9cc-d530769d8046",
+   "name": "ЧОКОЛИНО Протеин 330г",
+   "members": [
+    "72e4ade9-99e9-4f50-a84f-9fd29a9ebcb7"
+   ]
+  },
+  {
+   "keep": "97232fa1-b3b9-4317-8fa0-601ab0e55b04",
+   "gone": "ef55aa57-d275-4d69-89f4-276c3755c4d6",
+   "name": "ЧОКОЛИНО Лино Protein 350г",
+   "members": [
+    "c95039a3-8e36-4583-a4ac-ce35b6507198"
+   ]
+  },
+  {
+   "keep": "97232fa1-b3b9-4317-8fa0-601ab0e55b04",
+   "gone": "58c3b6f6-f33e-4527-b599-1166187db643",
+   "name": "ЧОКОЛИНО Протеин Пауер",
+   "members": [
+    "d412928b-b32a-423d-a721-6e4c70dd0feb"
+   ]
+  },
+  {
+   "keep": "97232fa1-b3b9-4317-8fa0-601ab0e55b04",
+   "gone": "83d66fad-919b-480b-97fd-cd5f811bbd71",
+   "name": "ЧОКОЛИНО Протеин Пауер Веј",
+   "members": [
+    "782b7d9a-b59b-4ac4-ba28-528b415abfe6"
+   ]
+  }
+ ],
+ "images": []
+}

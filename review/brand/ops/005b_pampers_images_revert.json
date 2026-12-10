@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "e1b659d2-e148-4197-afa3-976821798461",
+  "canonical_name": "Памперс",
+  "canonical_name_en": "Pampers",
+  "website_url": "https://www.pampers.com/en-us",
+  "logo_url": "https://img.smetka.mk/brands/e1b659d2-e148-4197-afa3-976821798461-logo-23b872c213.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e1b659d2-e148-4197-afa3-976821798461-image-d5ab05c6e3.webp",
+  "logo_source_url": null,
+  "description": "Pampers is Procter & Gamble's American nappy brand, one of the best-selling in the world. It makes nappies in every size, pants, Splashers swim nappies and baby wipes.",
+  "notes": "REVIEW: 2 Vero rows are generic pet diapers (\"ПАМПЕРСИ ЗА ДОМ.МИЛЕНИЦИ 12пар\"), not Pampers; left in place.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Памперс е американскиот бренд на Procter & Gamble за пелени, еден од најпродаваните во светот. Произведува пелени во сите големини, гаќички, пелени за пливање Splashers и влажни марамчиња."
+  ],
+  [
+   "sq",
+   null,
+   "Pampers është marka amerikane e Procter & Gamble për pelena, një nga më të shiturat në botë. Prodhon pelena në të gjitha madhësitë, pelena-brekë, pelena noti Splashers dhe peceta të lagura."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "de8a4b87-87c3-4264-ae74-40106866aa8a",
+   "url": "https://uat.caphi-bestcare.com/images/thumbs/0074078_-5-10-_550.jpeg"
+  },
+  {
+   "gold": "1fa60741-6a8e-4a66-aa1e-a852d6cc7de6",
+   "url": "https://image.ceneostatic.pl/data/products/38136009/i-pampers-active-baby-dry-rozmiar-4-maxi-90-pieluszek.jpg"
+  },
+  {
+   "gold": "49efe0ca-c6d1-4676-b549-26aa926dc141",
+   "url": "https://nopwebimages.azureedge.net/nopweb/28337001_pampers-active-baby-base-giant-pack-2-4-8kg-96-pcs-eldobhato-pelenka-brendon-28337001_600.png"
+  },
+  {
+   "gold": "971bad18-b227-454d-8634-1ad51b84dda4",
+   "url": "https://abestore.ee/70614-large_default/pampers-pants-giant-pack-s7-44ct.jpg"
+  },
+  {
+   "gold": "d79fa17a-3483-46fc-9625-c0cc882a4c50",
+   "url": "https://cdn.pharm24.gr/images/515x515-90/8006530142113_1.jpg"
+  },
+  {
+   "gold": "5de18923-aa16-4b26-9186-23e5abcc882a",
+   "url": "https://images.e-menessaptieka.lv/unsafe/1200x/f7/a9/a261d5998c1e559f0b916f1d4a73.png"
+  },
+  {
+   "gold": "2f488df1-a611-435f-a8e4-540db2a0bec7",
+   "url": "https://benu.rs/data/images/product-640x640-webp/6/4_23866.webp"
+  }
+ ]
+}

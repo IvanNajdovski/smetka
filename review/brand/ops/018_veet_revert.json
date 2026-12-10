@@ -1,0 +1,289 @@
+{
+ "brand": {
+  "id": "0fd38b74-9349-4d04-b916-75873fac4526",
+  "canonical_name": "Вит",
+  "canonical_name_en": "Veet",
+  "website_url": "https://www.reckitt.com/brands/veet/",
+  "logo_url": "https://img.smetka.mk/brands/0fd38b74-9349-4d04-b916-75873fac4526-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/0fd38b74-9349-4d04-b916-75873fac4526-image.webp",
+  "logo_source_url": null,
+  "description": "Veet is Reckitt's hair removal brand: depilatory creams and wax strips for body and face.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Вит е бренд на Рекит за депилација: креми за депилација и восочни ленти за тело и лице."
+  ],
+  [
+   "sq",
+   null,
+   "Veet është markë e Reckitt për depilim: kremra depilues dhe shirita dylli për trupin dhe fytyrën."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "100a2230-c255-4f78-9152-df712612c0e4",
+   "canonical_name": "ВИТ Крем За Депилација Цветен 100мл",
+   "canonical_name_en": "VEET Floral Hair Removal Cream 100ml"
+  },
+  {
+   "id": "04693b28-6132-416a-8d54-c30f417eefb4",
+   "canonical_name": "ВИТ Депил Крема Сензитив 100мл",
+   "canonical_name_en": "VEET Depilatory Cream Sensitive 100ml"
+  },
+  {
+   "id": "c19f5566-cc20-40e8-8bd6-616d7b2292d1",
+   "canonical_name": "ВИТ Сет Крема За Интимни Делови За Мажи 100+50мл",
+   "canonical_name_en": "VEET Men Intimate Cream Set 100+50ml"
+  },
+  {
+   "id": "f3d42279-f2b5-45db-83a0-81043f9528bf",
+   "canonical_name": "ВИТ Ленти За Депилација 20ком",
+   "canonical_name_en": "VEET Hair Removal Strips 20pcs"
+  },
+  {
+   "id": "cb69fdbc-4a32-4cda-85d0-6e6c91197c64",
+   "canonical_name": "ВИТ Ладни Ленти За Депилација 40ком",
+   "canonical_name_en": "VEET Cold Depilation Strips 40 pcs"
+  },
+  {
+   "id": "53fce29e-d213-49f6-96d0-4780c624e174",
+   "canonical_name": "ВИТ Ленти За Депилација Минима 16ком",
+   "canonical_name_en": "VEET Minima Depilation Strips 16 pcs"
+  },
+  {
+   "id": "12d5a1b3-82ee-49be-a83a-a3df476f5a06",
+   "canonical_name": "ВИТ Ленти За Бикини И Под Пазуви 16 Парчиња",
+   "canonical_name_en": "VEET Bikini & Underarm Wax Strips 16 Strips"
+  },
+  {
+   "id": "69ffb8a3-94fb-4554-baf7-0457ea8598c1",
+   "canonical_name": "ВИТ Ленти За Депилација За Лице 16ком",
+   "canonical_name_en": "VEET Depilatory Strips For Face 16 pcs"
+  },
+  {
+   "id": "002b9fdc-cb2d-41a2-9030-e113940773fd",
+   "canonical_name": "ВИТ Ленти За Лице x20",
+   "canonical_name_en": "VEET Face Wax Strips x20"
+  },
+  {
+   "id": "87f752e0-6541-49e8-9dc5-9894d968ebd7",
+   "canonical_name": "ВИТ Ленти За Депилација За Лице 32ком",
+   "canonical_name_en": "VEET Facial Depilation Strips 32 pcs"
+  },
+  {
+   "id": "fd856dba-1af2-45c5-b70a-a5ee43c0df80",
+   "canonical_name": "ВИТ Beauty Styler",
+   "canonical_name_en": "VEET Beauty Styler"
+  }
+ ],
+ "links": [
+  {
+   "silver": "337fd524-4f37-42c3-9262-34786bedb4eb",
+   "from": "100a2230-c255-4f78-9152-df712612c0e4",
+   "to": "04693b28-6132-416a-8d54-c30f417eefb4"
+  },
+  {
+   "silver": "422b9a9c-d939-4b21-b1f5-03068d2a3c85",
+   "from": "100a2230-c255-4f78-9152-df712612c0e4",
+   "to": "04693b28-6132-416a-8d54-c30f417eefb4"
+  },
+  {
+   "silver": "2d1df17e-5749-4b27-a0f1-d9c96a9507e5",
+   "from": "74255db8-a86c-4093-ba8e-26f2698ca878",
+   "to": "53fce29e-d213-49f6-96d0-4780c624e174"
+  },
+  {
+   "silver": "b3cdc782-22e4-45be-aed8-3f48adf67d9c",
+   "from": "74255db8-a86c-4093-ba8e-26f2698ca878",
+   "to": "f3d42279-f2b5-45db-83a0-81043f9528bf"
+  },
+  {
+   "silver": "298f9236-8d2a-40e6-a46f-3a33c2d00ab5",
+   "from": "cde5987d-a645-4cb8-9bf6-81841c5327bf",
+   "to": "53fce29e-d213-49f6-96d0-4780c624e174"
+  },
+  {
+   "silver": "80592cbd-2956-4353-8782-cdecf157ed6a",
+   "from": "161349e7-55e5-4721-8f45-9a3088646c57",
+   "to": "69ffb8a3-94fb-4554-baf7-0457ea8598c1"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "04693b28-6132-416a-8d54-c30f417eefb4",
+   "gone": "169a2237-8554-4dd1-84ea-9dd072ab62fb",
+   "name": "ВИТ Крем За Депилација Сино Алое 100мл",
+   "members": [
+    "8a1fb25d-77b7-4586-ad3e-06e69a0922d9"
+   ]
+  },
+  {
+   "keep": "100a2230-c255-4f78-9152-df712612c0e4",
+   "gone": "6b32093c-6cc5-46d6-8ae0-24fcea1f5969",
+   "name": "ВИТ Крем За Депилација Розе 100мл",
+   "members": [
+    "af3b30f7-63f8-44dc-8542-120acc141b95",
+    "8f644d91-171c-4992-b195-2111b5cf82e6",
+    "fdd486da-f42c-4570-abcf-a938c49d56b5",
+    "e8fbe98e-6099-46b4-8cd8-7ea3e0a095b0",
+    "48f01ea1-d0fc-4ffd-ae4c-d4c855e4c61a"
+   ]
+  },
+  {
+   "keep": "100a2230-c255-4f78-9152-df712612c0e4",
+   "gone": "d46c5104-4b3d-466a-8566-99682849d90f",
+   "name": "ВИТ Крема За Депилација За Нормална Кожа 100мл",
+   "members": [
+    "62e12b4c-1baf-4cbc-bb65-177a7fb9eee6"
+   ]
+  },
+  {
+   "keep": "c19f5566-cc20-40e8-8bd6-616d7b2292d1",
+   "gone": "71254af3-cc43-4cb2-a232-ac4fd6bb17f8",
+   "name": "ВИТ Сет За Депилација Интима За Мажи 100+50мл",
+   "members": [
+    "0d8841b0-193b-4196-a062-40fe6083261a"
+   ]
+  },
+  {
+   "keep": "c19f5566-cc20-40e8-8bd6-616d7b2292d1",
+   "gone": "f498502c-ca2f-47b8-ab81-b958c6e338e5",
+   "name": "ВИТ Сет За Мажи За Депилација На Интимни Делови",
+   "members": [
+    "b1d0b648-1d6a-4e6c-bfd4-aca7fd5de657"
+   ]
+  },
+  {
+   "keep": "c19f5566-cc20-40e8-8bd6-616d7b2292d1",
+   "gone": "1555aa5a-04b1-40cf-a173-42601a107afe",
+   "name": "ВИТ Сет За Мази За Интимни Делови",
+   "members": [
+    "4ea4e51f-70ee-4956-a7c2-f85b1ec5cde7"
+   ]
+  },
+  {
+   "keep": "7ca01dcb-43be-4ee1-83d3-2eb2f10eb4cd",
+   "gone": "23584dfb-7040-4c4f-8810-11104c732200",
+   "name": "ВИТ Ленти За Депилација Сензитив 20ком",
+   "members": [
+    "33ed32c8-791d-43a3-afbb-f3b93ce66bad"
+   ]
+  },
+  {
+   "keep": "f3d42279-f2b5-45db-83a0-81043f9528bf",
+   "gone": "0ec7dcdb-bb4d-422b-95a2-31b16d21c5a4",
+   "name": "ВИТ Ленти За Тело Ладен Восок 20 Парчиња",
+   "members": [
+    "7d4eebfa-4fe9-4aa4-8490-dc7fe6b14229",
+    "4a8302f4-c5ed-49aa-bc86-59e1833fdcb4"
+   ]
+  },
+  {
+   "keep": "cb69fdbc-4a32-4cda-85d0-6e6c91197c64",
+   "gone": "72d2bdc3-87a9-4563-afd5-58baf47dea5d",
+   "name": "ВИТ Ленти За Депилација 40 Парчиња",
+   "members": [
+    "8f304dcd-a5c3-4eaf-9f7b-e887d8b48346"
+   ]
+  },
+  {
+   "keep": "cb69fdbc-4a32-4cda-85d0-6e6c91197c64",
+   "gone": "3e324084-a058-4144-9922-57a3369c0222",
+   "name": "ВИТ Ладни Восочни Траки",
+   "members": [
+    "98c77bab-c051-4b37-9e07-5c05ff0aa432"
+   ]
+  },
+  {
+   "keep": "cb69fdbc-4a32-4cda-85d0-6e6c91197c64",
+   "gone": "4c66b084-17e2-46cd-9bf3-bec9669637d7",
+   "name": "ВИТ Ленти За Тело 40 Парчиња",
+   "members": [
+    "c4baeaba-1ee7-4a43-a709-0af6b4f414af"
+   ]
+  },
+  {
+   "keep": "53fce29e-d213-49f6-96d0-4780c624e174",
+   "gone": "ae827c98-deda-497c-ab5e-3a4b2ee5ab2b",
+   "name": "ВИТ Ленти За Нозе 16 Парчиња",
+   "members": [
+    "508c7fa4-1760-4f60-92a6-6a62af7710b5"
+   ]
+  },
+  {
+   "keep": "12d5a1b3-82ee-49be-a83a-a3df476f5a06",
+   "gone": "9b89cdb2-5f1a-4618-8859-1e5f22999ecd",
+   "name": "ВИТ Ленти За Депилација На Бикини И Пазуви",
+   "members": [
+    "c6f7239b-4d51-4f98-a74c-0401b7176d20",
+    "e5542eb4-f5d2-4f9f-a71b-f7ca9bcfc41e",
+    "2bfb92ae-81b8-43bd-8f2d-9ceac905290c"
+   ]
+  },
+  {
+   "keep": "69ffb8a3-94fb-4554-baf7-0457ea8598c1",
+   "gone": "2848c435-13b6-43f4-8e40-3d30fc4431c5",
+   "name": "ВИТ Траки За Депилација На Лице 16 Парчиња",
+   "members": [
+    "ae58e29f-f6dd-4554-b03d-012244419f8c",
+    "745e470e-53df-4808-8fb2-6a56d3bd075e"
+   ]
+  },
+  {
+   "keep": "69ffb8a3-94fb-4554-baf7-0457ea8598c1",
+   "gone": "6054283c-9133-40a9-a85a-2dc1d0a3f3f8",
+   "name": "ВИТ Траки За Лице - Минима 16",
+   "members": [
+    "82e123d9-d4b0-4e5c-b810-93250b614d00"
+   ]
+  },
+  {
+   "keep": "69ffb8a3-94fb-4554-baf7-0457ea8598c1",
+   "gone": "2eedd162-aaee-4a52-a465-a13b23803673",
+   "name": "ВИТ Ленти За Лице 16 Парчиња",
+   "members": [
+    "22da7030-af9e-48f7-991f-624fbbb29a82"
+   ]
+  },
+  {
+   "keep": "002b9fdc-cb2d-41a2-9030-e113940773fd",
+   "gone": "161349e7-55e5-4721-8f45-9a3088646c57",
+   "name": "Ленти За Депилација На Лице И Тело",
+   "members": [
+    "224d3b58-7f95-4681-a2c8-c54b68f1ca78",
+    "0067d356-666b-4fe3-a082-2f5a91c032e0"
+   ]
+  },
+  {
+   "keep": "87f752e0-6541-49e8-9dc5-9894d968ebd7",
+   "gone": "9465973c-a3a4-4449-b495-032fd149d00d",
+   "name": "ВИТ Ленти За Лице 32 Парчиња",
+   "members": [
+    "fc21db50-083c-4a32-b2a8-a7efa11eb3f1",
+    "3adb301e-5dc3-41a8-ba2d-0b36ad807981"
+   ]
+  },
+  {
+   "keep": "87f752e0-6541-49e8-9dc5-9894d968ebd7",
+   "gone": "119dc937-b5ee-4d85-98ac-b73e77b1d9a3",
+   "name": "ВИТ Ленти За Депилација 32 Парчиња",
+   "members": [
+    "9bef8235-5747-403e-8810-7946ee1f2687"
+   ]
+  },
+  {
+   "keep": "fd856dba-1af2-45c5-b70a-a5ee43c0df80",
+   "gone": "28a8a3c0-64a2-470e-8915-57853e29f38a",
+   "name": "ВИТ Beauty Styler",
+   "members": [
+    "309ea492-6073-473a-87e0-a5ad1ecd46f9"
+   ]
+  }
+ ],
+ "images": []
+}

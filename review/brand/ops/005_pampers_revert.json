@@ -1,0 +1,877 @@
+{
+ "brand": {
+  "id": "e1b659d2-e148-4197-afa3-976821798461",
+  "canonical_name": "Памперс",
+  "canonical_name_en": "Pampers",
+  "website_url": "https://www.pampers.com/en-us",
+  "logo_url": "https://img.smetka.mk/brands/e1b659d2-e148-4197-afa3-976821798461-logo-23b872c213.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e1b659d2-e148-4197-afa3-976821798461-image-d5ab05c6e3.webp",
+  "logo_source_url": null,
+  "description": "Pampers is Procter & Gamble's American nappy brand, one of the best-selling in the world. It makes nappies in every size, pants, Splashers swim nappies and baby wipes.",
+  "notes": "REVIEW: 2 Vero rows are generic pet diapers (\"ПАМПЕРСИ ЗА ДОМ.МИЛЕНИЦИ 12пар\"), not Pampers; left in place.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Памперс е американскиот бренд на Procter & Gamble за пелени, еден од најпродаваните во светот. Произведува пелени во сите големини, гаќички, пелени за пливање Splashers и влажни марамчиња."
+  ],
+  [
+   "sq",
+   null,
+   "Pampers është marka amerikane e Procter & Gamble për pelena, një nga më të shiturat në botë. Prodhon pelena në të gjitha madhësitë, pelena-brekë, pelena noti Splashers dhe peceta të lagura."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "d85f9079-e863-4b9c-9b18-05c7218bb162",
+   "canonical_name": "ПАМПЕРС Панц Актив Бејби Пелени 7 52ком",
+   "canonical_name_en": "PAMPERS Pants Active Baby Diapers 7 52 pcs"
+  },
+  {
+   "id": "3099da4a-76dd-4225-bd4b-740b9b76b3af",
+   "canonical_name": "ПАМПЕРС Гаќички Giant Pack бр.7 38ком",
+   "canonical_name_en": "PAMPERS Pants Giant Pack Size 7 38/1"
+  },
+  {
+   "id": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "canonical_name": "ПАМПЕРС Актив Бејби Гаќички Giant Pack бр.8 38ком",
+   "canonical_name_en": "PAMPERS Active Baby Pants Giant Pack Size 8 38/1"
+  },
+  {
+   "id": "3a3b5c8d-f003-4629-9ca2-5438641a992e",
+   "canonical_name": "ПАМПЕРС Пелени Пентс 7",
+   "canonical_name_en": "PAMPERS Pants 7"
+  },
+  {
+   "id": "7d78052b-de3b-4004-921a-57a9ed4335e8",
+   "canonical_name": "ПАМПЕРС Pants 7",
+   "canonical_name_en": "PAMPERS Pants 7"
+  },
+  {
+   "id": "32b650d1-d250-4021-a58a-3318fc680566",
+   "canonical_name": "ПАМПЕРС Pants Maxi 4",
+   "canonical_name_en": "PAMPERS Pants Maxi 4"
+  },
+  {
+   "id": "afb14a2c-35bf-41a7-aa7d-af2057a1863f",
+   "canonical_name": "ПАМПЕРС Pants Midi 3",
+   "canonical_name_en": "PAMPERS Pants Midi 3"
+  },
+  {
+   "id": "a85866b0-d2d1-4e31-b411-05c08518d682",
+   "canonical_name": "ПАМПЕРС Ab Mb 5 Junior 111",
+   "canonical_name_en": "PAMPERS AB MB 5 Junior 111 pcs"
+  },
+  {
+   "id": "2d879631-5b02-487b-926e-a036d83e09ec",
+   "canonical_name": "ПАМПЕРС Пелени Премиум 4",
+   "canonical_name_en": "PAMPERS Premium 4"
+  },
+  {
+   "id": "2b2ecad4-a39b-42c7-8381-62703e6c029c",
+   "canonical_name": "ПАМПЕРС Премиум Кер Пелени 6 Мега Бокс 76ком",
+   "canonical_name_en": "PAMPERS Premium Care Diapers 6 Mega Box 76 pcs"
+  },
+  {
+   "id": "08b051d1-f236-4ccc-8988-b1f4ef6d20b1",
+   "canonical_name": "ПАМПЕРС Пелени Пентс Џамбо 6 44",
+   "canonical_name_en": "PAMPERS Pants Jumbo Diapers Size 6 44pcs"
+  }
+ ],
+ "links": [
+  {
+   "silver": "e5202831-b171-436c-a2f2-74272b9e943b",
+   "from": "32b650d1-d250-4021-a58a-3318fc680566",
+   "to": "bef211cf-80c5-4e95-af2e-b40fe617ddb4"
+  },
+  {
+   "silver": "2c497a9f-3dba-476d-a642-1a95df22d601",
+   "from": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "to": "3099da4a-76dd-4225-bd4b-740b9b76b3af"
+  },
+  {
+   "silver": "60b6f99b-263d-4f5a-ba54-7e3363671131",
+   "from": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "to": "3099da4a-76dd-4225-bd4b-740b9b76b3af"
+  },
+  {
+   "silver": "8abbab62-e482-461c-bdb9-5ed28a17c515",
+   "from": "bea7cc34-e070-4af7-9502-fb910e38c9a3",
+   "to": "1fa60741-6a8e-4a66-aa1e-a852d6cc7de6"
+  },
+  {
+   "from": "afb14a2c-35bf-41a7-aa7d-af2057a1863f",
+   "new": "2c62d021-c176-4572-b5cd-c40357d75d2f",
+   "silver": [
+    "19e74ff2-df44-426b-9cb7-ab9abea3c44b"
+   ]
+  },
+  {
+   "from": "7ec971b8-39e6-4de8-82f9-f1d4d29a1d05",
+   "new": "5c8b6eda-8fa4-460c-8e15-28560eadaf24",
+   "silver": [
+    "47d0586c-1083-4c66-93f8-19469f5cd92b"
+   ]
+  },
+  {
+   "from": "7d78052b-de3b-4004-921a-57a9ed4335e8",
+   "new": "1524a873-9b39-40e4-aa48-1e7bd45f09a8",
+   "silver": [
+    "3aa6d10d-192d-4097-bcab-544c7e156de6"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "d8c12a74-f15f-462d-94c8-458ed6534886",
+   "gone": "34d044d4-416b-41e9-95e0-158b84f32ab1",
+   "name": "ПАМПЕРС Fresh Влажни Марамици 2x80",
+   "members": [
+    "2d629f38-de75-42d9-b759-1fc6e12dfdc1"
+   ]
+  },
+  {
+   "keep": "d8c12a74-f15f-462d-94c8-458ed6534886",
+   "gone": "966bf4d1-4361-4282-b023-3bbbf372cab8",
+   "name": "ПАМПЕРС Влажни Марамчиња Фреш 2*80пар",
+   "members": [
+    "9ce3652b-a7df-403c-a2d4-c07e69014bfd"
+   ]
+  },
+  {
+   "keep": "d8c12a74-f15f-462d-94c8-458ed6534886",
+   "gone": "bdab2ab3-476f-42d5-b94b-0e6950de8fc1",
+   "name": "ПАМПЕРС Марамици Fresh 2x80",
+   "members": [
+    "f0f5d92d-99f4-4e7e-85fb-b3aadcc39e3d"
+   ]
+  },
+  {
+   "keep": "5c2a80dd-6d4d-43b6-b560-fcc0fd5a5063",
+   "gone": "b9beebb5-f0f2-4116-952f-c5693bd927f9",
+   "name": "ПАМПЕРС Влажни Марамчиња Сензитив 3*80пар 2+1",
+   "members": [
+    "8a37dc3e-1fe8-46d4-bb6d-2927b83f5aa3"
+   ]
+  },
+  {
+   "keep": "5c2a80dd-6d4d-43b6-b560-fcc0fd5a5063",
+   "gone": "bf0be6f5-17e2-4224-9eed-021356e4fefb",
+   "name": "ПАМПЕРС Whipes Sensitive pcs 2+1",
+   "members": [
+    "28805639-8c09-4317-8326-467f20acee26"
+   ]
+  },
+  {
+   "keep": "5c2a80dd-6d4d-43b6-b560-fcc0fd5a5063",
+   "gone": "771c11ab-2bc8-4de8-87f8-35a043233074",
+   "name": "ПАМПЕРС PAM. Влажни Марамици Сензитив",
+   "members": [
+    "350cb9ac-4105-4cd4-9319-3600b77a6822"
+   ]
+  },
+  {
+   "keep": "1006905a-e3c8-442a-a5e0-4dd5de8b6270",
+   "gone": "5217d67a-49d4-41e0-b099-4674ccbff8aa",
+   "name": "ПАМПЕРС Сензитив Влажни Марамчиња 4x52ком",
+   "members": [
+    "e28421b7-0d86-4d3d-be83-403f36e2bebc"
+   ]
+  },
+  {
+   "keep": "33e144bc-5517-44b3-946c-76d0512770a6",
+   "gone": "8f6d20d3-477b-42ad-b91f-82a218ac0796",
+   "name": "ПАМПЕРС Фреш Влажни Марамици 4х52",
+   "members": [
+    "15aa9441-fd14-4cfc-8f6b-d5039b211d71"
+   ]
+  },
+  {
+   "keep": "2e9bddd4-29de-47c8-a25f-7587f4010bf5",
+   "gone": "73ecfa77-4fbe-4e8b-a092-4d9b26fbb8f1",
+   "name": "ПАМПЕРС Фреш Влажни Марамици 6х52",
+   "members": [
+    "ec95456a-6f19-4584-bb7d-0350e7c2e60d"
+   ]
+  },
+  {
+   "keep": "09b9b093-24b6-4e96-bd4d-8856f4ce8fa8",
+   "gone": "2c7a324b-4625-44cc-99e0-878c9cc729d4",
+   "name": "ПАМПЕРС Марамици Sensitive 6x52",
+   "members": [
+    "1d0b38d2-804f-4ba3-b9ce-249ecb7afb5a"
+   ]
+  },
+  {
+   "keep": "09b9b093-24b6-4e96-bd4d-8856f4ce8fa8",
+   "gone": "cdca3133-ec59-453f-adff-420b6dae77d9",
+   "name": "ПАМПЕРС Влажни Марамици Сензитив 6x52",
+   "members": [
+    "10e1a958-7021-4e7c-ac33-fe74d5bb0c84"
+   ]
+  },
+  {
+   "keep": "d09fec06-6bf0-4922-86f8-a2ae9f02f953",
+   "gone": "3d280a64-bb6e-4465-ad45-d7b50d60572b",
+   "name": "ПАМПЕРС Сензитив Влажни Марамици 1х52",
+   "members": [
+    "b2191e0f-2ca9-4148-80b0-24db71da153b"
+   ]
+  },
+  {
+   "keep": "a2eb224e-dd41-44e6-a150-7702063b23cd",
+   "gone": "ca4bafa8-0d4a-4740-9580-96f693df08ca",
+   "name": "ПАМПЕРС Фреш Влажни Марамици 1х52",
+   "members": [
+    "f7e9b05d-9948-4504-904a-10e7cd43e50c"
+   ]
+  },
+  {
+   "keep": "ac7a9334-94e3-434c-ab1a-195282e69e13",
+   "gone": "4cfe61e4-c919-4090-86d4-dd908c19ab07",
+   "name": "ПАМПЕРС PAM.1 x 80 Fresh Vl.mar. (ST3)",
+   "members": [
+    "e7aed1a5-18b6-4056-b2b2-8499c52a740b",
+    "fd96224a-d0f6-4a67-9d36-b5ca9bd737a1"
+   ]
+  },
+  {
+   "keep": "ac7a9334-94e3-434c-ab1a-195282e69e13",
+   "gone": "89ce0908-fb6b-4e10-83b3-9d49a0ab5dc9",
+   "name": "ПАМПЕРС Влажни Марамици Клин 80ком",
+   "members": [
+    "e65d53a6-7246-4e9e-8f55-da5e8eed7ecc"
+   ]
+  },
+  {
+   "keep": "75fc9f20-9e11-471b-8799-547044a2cecd",
+   "gone": "aa0bd70e-1b18-4900-98f2-b521e1a0256f",
+   "name": "ПАМПЕРС 3 x 60 Вотер 99% Влажни Марамици",
+   "members": [
+    "593c8d50-d36a-4abd-84cf-85284b760e9e"
+   ]
+  },
+  {
+   "keep": "75fc9f20-9e11-471b-8799-547044a2cecd",
+   "gone": "e19dd32c-f5ad-44b7-8bca-4ef00806f5f8",
+   "name": "ПАМПЕРС Влажни Марамици 99% 180 Парчиња",
+   "members": [
+    "4af82852-446a-4a99-8b1f-f6c160306f6d"
+   ]
+  },
+  {
+   "keep": "4af2f49c-1092-4ab1-bc57-b1fd0d8144d5",
+   "gone": "6150c7c5-8b4c-4462-a9af-21f4c3f7846a",
+   "name": "ПАМПЕРС Влажни Марамици 99% 60 Парчиња",
+   "members": [
+    "0f91b267-d184-437a-b4ae-5606b963ca0f"
+   ]
+  },
+  {
+   "keep": "4af2f49c-1092-4ab1-bc57-b1fd0d8144d5",
+   "gone": "4744cf9b-dad4-4037-b58c-9b6f9fcfb765",
+   "name": "ПАМПЕРС Вотер 99% Влажни Марамици 1х60",
+   "members": [
+    "e4f6f232-89df-4289-a8dc-6406d1e9afa5"
+   ]
+  },
+  {
+   "keep": "d79fa17a-3483-46fc-9625-c0cc882a4c50",
+   "gone": "9b59dafe-2d4e-49a7-8969-bfb944fc9502",
+   "name": "ПАМПЕРС 3 x 48 Аква Софт Влажни Марамици",
+   "members": [
+    "2aa05289-d227-41ce-b60d-c915dd69ca06"
+   ]
+  },
+  {
+   "keep": "6367bd2c-a62f-4684-b094-7b4b9ee11a70",
+   "gone": "4655fe03-c3aa-4aea-bf05-700162d62dc3",
+   "name": "ПАМПЕРС 1 Пелени 2-5кг 43 Парчиња",
+   "members": [
+    "5a406285-86c7-48e8-ab47-cf432f2daaee"
+   ]
+  },
+  {
+   "keep": "00037135-cbfd-4905-9c77-20f2a5eca259",
+   "gone": "0f81b62a-1f09-4275-9b21-e77464063424",
+   "name": "ПАМПЕРС 3 Миди 6-10кг 104 Парчиња",
+   "members": [
+    "397eedc3-5c4c-4e94-9db5-829de57503d6"
+   ]
+  },
+  {
+   "keep": "00037135-cbfd-4905-9c77-20f2a5eca259",
+   "gone": "d664bb86-7368-4f11-95fa-3757a4dce55c",
+   "name": "ПАМПЕРС Пелени GPP 3 104ком",
+   "members": [
+    "a319e57d-3c3b-405f-a1bc-b30503d1162d",
+    "dd1ba03e-3caa-434d-92d8-d2efa3de498b"
+   ]
+  },
+  {
+   "keep": "c4dd9ff2-e9e3-430d-91f2-24a754871868",
+   "gone": "578c2571-96e5-40f9-b1e9-c2d3569c37d8",
+   "name": "ПАМПЕРС 3 Миди 6-10кг 29 Парчиња",
+   "members": [
+    "2e4b274c-44e0-41dc-b76a-a65261aa8725"
+   ]
+  },
+  {
+   "keep": "afb14a2c-35bf-41a7-aa7d-af2057a1863f",
+   "gone": "779abe3a-fb55-4e2f-970d-fe9cb73faa1b",
+   "name": "ПАМПЕРС Гаќички Midi 3 86 Парчиња",
+   "members": [
+    "4df42a5a-e036-499f-95b1-e9fa0f4a6104"
+   ]
+  },
+  {
+   "keep": "afb14a2c-35bf-41a7-aa7d-af2057a1863f",
+   "gone": "ae109f36-fcca-4c04-8331-5c703685f3fa",
+   "name": "ПАМПЕРС 3/86 Пантс ГПП",
+   "members": [
+    "11ec0357-2ee8-4474-b7ac-4dc4557a40ad"
+   ]
+  },
+  {
+   "keep": "32b650d1-d250-4021-a58a-3318fc680566",
+   "gone": "348d8b90-01c1-49c2-9da8-f07383a4b281",
+   "name": "ПАМПЕРС Гаќички Maxi 4 72 Парчиња",
+   "members": [
+    "ad8166ea-c17f-43e8-bead-349ea16d7eb5"
+   ]
+  },
+  {
+   "keep": "32b650d1-d250-4021-a58a-3318fc680566",
+   "gone": "2e71f5e8-7468-4595-a128-0058ceef692b",
+   "name": "ПАМПЕРС Pants GPP 4",
+   "members": [
+    "7aac5bfe-45a3-4c52-9f11-30ce7c0797c9"
+   ]
+  },
+  {
+   "keep": "32b650d1-d250-4021-a58a-3318fc680566",
+   "gone": "4ebd3570-9d0e-41e8-b01a-feb5eb6d4046",
+   "name": "ПАМПЕРС Гаќички 9-15кг 72 Парчиња C4 Кутија",
+   "members": [
+    "59e0157e-2278-4fbf-a290-01795d578338"
+   ]
+  },
+  {
+   "keep": "32b650d1-d250-4021-a58a-3318fc680566",
+   "gone": "62374b2c-3c11-414e-8d30-fa2e79e3f337",
+   "name": "ПАМПЕРС Панц Пелени ГПП4 72ком",
+   "members": [
+    "c8618361-77e1-4cf0-831e-0efdc713a72c"
+   ]
+  },
+  {
+   "keep": "32b650d1-d250-4021-a58a-3318fc680566",
+   "gone": "80f6dea6-6065-45fc-be36-f87bd5bea2f3",
+   "name": "ПАМПЕРС Панц Пелени бр. 4",
+   "members": [
+    "7c196909-68e3-418a-99de-aea7949a36df"
+   ]
+  },
+  {
+   "keep": "a85866b0-d2d1-4e31-b411-05c08518d682",
+   "gone": "a0b61096-601e-45a5-b9ed-5941a6bb66e4",
+   "name": "ПАМПЕРС Junior 5",
+   "members": [
+    "85c0110f-358a-4b29-8fa5-9a9984efda42",
+    "82844d7e-3a28-49a1-96f0-e5802ddcf30a"
+   ]
+  },
+  {
+   "keep": "a85866b0-d2d1-4e31-b411-05c08518d682",
+   "gone": "fbcc7778-b39a-4fca-a246-3cf97a313eab",
+   "name": "ПАМПЕРС Active Baby 5 112",
+   "members": [
+    "13f45b0d-38b6-4b06-ad8c-858bbe38a754"
+   ]
+  },
+  {
+   "keep": "29ad1a0b-2a5f-480c-a686-4f461eb98e0e",
+   "gone": "36244901-0fff-4c06-b368-0998a49645c8",
+   "name": "ПАМПЕРС 5 / 56-58 Панц Џуниор-GP",
+   "members": [
+    "c40e9aca-2bab-4dfb-94f1-d9c07c493b05"
+   ]
+  },
+  {
+   "keep": "7ec971b8-39e6-4de8-82f9-f1d4d29a1d05",
+   "gone": "95504256-af3a-4c2d-af48-84f326e1cbe6",
+   "name": "ПАМПЕРС Пантс 5",
+   "members": [
+    "75a9aedc-3ffa-457d-ae73-7e30ede40d4a",
+    "47d0586c-1083-4c66-93f8-19469f5cd92b"
+   ]
+  },
+  {
+   "keep": "806350c8-c9ae-405f-ae0a-0aeea0ec766b",
+   "gone": "e6a3edbc-ce44-47dd-bc2c-bc7d36368993",
+   "name": "ПАМПЕРС Пантс 6",
+   "members": [
+    "c5b6c9a3-d5b8-47e4-bd47-609eaff99932",
+    "7e67bb90-2a1b-4fdb-84e7-8f26fec3379b",
+    "35c8641b-3de5-474b-bdb6-a938f40210cc"
+   ]
+  },
+  {
+   "keep": "8307f5d5-0f6a-414e-99b9-bf798a0af7f2",
+   "gone": "5af638fe-716a-46a6-8cce-27660f028245",
+   "name": "ПАМПЕРС 6 Гаќички 14-19кг 60 Парчиња C6 Кутија",
+   "members": [
+    "0ff104ce-b3b8-460f-b323-a4a863fc5624"
+   ]
+  },
+  {
+   "keep": "74c56a59-32a1-4865-bd25-4ad65565c3ba",
+   "gone": "32430775-e46e-44c2-a961-2212bd4b16fa",
+   "name": "ПАМПЕРС Ab Pants Giant Pack",
+   "members": [
+    "50264bef-d62b-4895-a867-77c3d9e9261a"
+   ]
+  },
+  {
+   "keep": "7d78052b-de3b-4004-921a-57a9ed4335e8",
+   "gone": "07d3820f-31ec-49f3-adb0-829007b1894e",
+   "name": "ПАМПЕРС Pants 7",
+   "members": [
+    "ff92cb7c-5b78-4956-9a8e-fb96d85258b7"
+   ]
+  },
+  {
+   "keep": "3099da4a-76dd-4225-bd4b-740b9b76b3af",
+   "gone": "1b83894b-7cc6-4d32-bfbd-64da6bc84fc8",
+   "name": "ПАМПЕРС Пелени Пантс 7",
+   "members": [
+    "24e5d714-a361-4e71-a39d-2307e14f2277"
+   ]
+  },
+  {
+   "keep": "3099da4a-76dd-4225-bd4b-740b9b76b3af",
+   "gone": "fa2bbaa4-3c86-4c6e-836a-2512328acc11",
+   "name": "ПАМПЕРС 7 Гаќички 17+кг 38 Парчиња",
+   "members": [
+    "9d275582-2473-4231-ad15-a3d0de2a318b"
+   ]
+  },
+  {
+   "keep": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "gone": "d41a8861-3aa3-470f-b00e-2643937452ef",
+   "name": "ПАМПЕРС Pants 8",
+   "members": [
+    "769d1546-6334-4a98-91e7-741f4c443fa9",
+    "df3f3ff3-9fd9-40cd-bb39-cfc4b2aa5cb0"
+   ]
+  },
+  {
+   "keep": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "gone": "e4c6442c-3583-4e82-900a-54e587660519",
+   "name": "ПАМПЕРС Пантс 8",
+   "members": [
+    "a6a4e751-7297-4518-b9e8-be47660520c7"
+   ]
+  },
+  {
+   "keep": "17d11dfc-e85e-4d67-b723-8fa5140fc289",
+   "gone": "aa7a12a3-dc7b-409e-948d-eb767ba12857",
+   "name": "ПАМПЕРС Панц Пелени 7 38ком",
+   "members": [
+    "4724de07-a342-4c15-82b8-1502bfb9f4ed"
+   ]
+  },
+  {
+   "keep": "3a3b5c8d-f003-4629-9ca2-5438641a992e",
+   "gone": "882be582-7167-47c8-94ee-63018708eff5",
+   "name": "ПАМПЕРС Панц Пелени 7 42ком",
+   "members": [
+    "9aaf75f9-d091-4920-bbb3-0b6ec361004d"
+   ]
+  },
+  {
+   "keep": "3a3b5c8d-f003-4629-9ca2-5438641a992e",
+   "gone": "f8138d50-5169-4e1e-b390-88666e6029bf",
+   "name": "ПАМПЕРС 7 Гаќички 17+кг 42 Парчиња",
+   "members": [
+    "ceb77845-f14d-44c8-b812-9ef9da8378ec"
+   ]
+  },
+  {
+   "keep": "3a3b5c8d-f003-4629-9ca2-5438641a992e",
+   "gone": "8d5eaf11-6aa8-4e37-91a4-020c233fa533",
+   "name": "ПАМПЕРС Пелени Пантс 7",
+   "members": [
+    "f6837eb1-3c6d-4401-a00b-2863732d4974",
+    "33a3ef24-96a5-4eeb-894e-1c94c24cb1b3"
+   ]
+  },
+  {
+   "keep": "239fb342-6dce-49c9-a276-61c6a85d3a34",
+   "gone": "bea7cc34-e070-4af7-9502-fb910e38c9a3",
+   "name": "ПАМПЕРС Пелени 4",
+   "members": [
+    "e7d62382-8cc7-4b67-8d17-e4d0404a4ea8"
+   ]
+  },
+  {
+   "keep": "3df6726e-f568-4ec4-ad6a-d68a78d821fa",
+   "gone": "db697662-40a9-4d45-9874-9c64e76bf8cc",
+   "name": "ПАМПЕРС Пелени бр.4 76к",
+   "members": [
+    "a01107be-c064-43d1-8cb1-ab00ddc4643d",
+    "462c2e30-c7a4-4cbb-a769-0fd11d67df0a"
+   ]
+  },
+  {
+   "keep": "fdf927aa-ca5f-4074-99cd-fcc5321cf051",
+   "gone": "4d17c7bf-7cc8-4737-aa96-cb79cd3f0a17",
+   "name": "ПАМПЕРС Пелени бр.5 64к",
+   "members": [
+    "4618ee83-b5db-4420-aa8b-ebdb47c5655e",
+    "9f4b08fc-452c-4ab0-8c4d-a05eecdacd9d"
+   ]
+  },
+  {
+   "keep": "459544ab-3c9a-4d8c-b194-1540ca8f610c",
+   "gone": "997cb15c-eae6-49fb-9877-26ff3cffd0aa",
+   "name": "ПАМПЕРС Пелени бр.6 56к",
+   "members": [
+    "19682222-5655-43f0-ad6a-2e854a59c229"
+   ]
+  },
+  {
+   "keep": "1113c1ed-57d3-49ec-847f-616e36687ded",
+   "gone": "777ea557-7ad6-41d0-932c-18e9edee15a4",
+   "name": "ПАМПЕРС Пелени Аб ГП 3 Миди",
+   "members": [
+    "6cf1a3b6-15ad-4610-b015-290b9aa7a478"
+   ]
+  },
+  {
+   "keep": "1113c1ed-57d3-49ec-847f-616e36687ded",
+   "gone": "b6b445fd-dc50-44d8-9ddf-3eda6d0d3394",
+   "name": "ПАМПЕРС ГП 90ком",
+   "members": [
+    "31177720-d94e-49c4-b756-d367a519ae8b"
+   ]
+  },
+  {
+   "keep": "c9a791cb-f05b-4d31-a304-dcd9b125c79b",
+   "gone": "b176f184-d2d2-42be-8e82-1cbf655d8377",
+   "name": "ПАМПЕРС Active Baby Пелени Junior 5 78 Парчиња",
+   "members": [
+    "66424942-003b-4351-9a08-ab6e1f037b00"
+   ]
+  },
+  {
+   "keep": "8a458cdc-3e48-4c8f-a60c-97e014df58dc",
+   "gone": "ae3c4cfa-e063-4892-929a-ddec1250d347",
+   "name": "ПАМПЕРС Аб Џамбо Минус 48ком БР.6 Ларџ",
+   "members": [
+    "1cc0aba6-e345-4c3b-8f1b-923b31327c60",
+    "bab792d9-a0da-4ff7-aafe-a3bbc0086c0b"
+   ]
+  },
+  {
+   "keep": "57728fb6-ba9d-4bf6-a5c9-01afd466f15e",
+   "gone": "df8cbca8-ff00-449a-ac70-74212f1ffda0",
+   "name": "ПАМПЕРС Пелени Активе 6",
+   "members": [
+    "bc359dff-abcb-4e01-b0df-42723eca0db2"
+   ]
+  },
+  {
+   "keep": "e0c5ae2b-4fbd-4ccb-9e60-65367b4723c9",
+   "gone": "579d7af5-3554-449a-9f1a-2f6239e65199",
+   "name": "ПАМПЕРС Пантс 4 52ком",
+   "members": [
+    "45bc2b38-5ee6-456b-899b-2a9544081b6e"
+   ]
+  },
+  {
+   "keep": "458318a5-6423-4a29-a158-c5dac3856025",
+   "gone": "49ec456e-5f37-4b01-a5f6-68ba949dda63",
+   "name": "ПАМПЕРС Пелени Гаќички 3 76ком",
+   "members": [
+    "87b5d482-e730-4c6b-96c2-820d3daee15c"
+   ]
+  },
+  {
+   "keep": "458318a5-6423-4a29-a158-c5dac3856025",
+   "gone": "46477813-dc77-4021-b7e1-6bf5f2209abf",
+   "name": "ПАМПЕРС 3 Гаќички Миди 76 Парчиња",
+   "members": [
+    "7b5ff305-af6a-4c45-9ea9-f88ce2d83601"
+   ]
+  },
+  {
+   "keep": "08b051d1-f236-4ccc-8988-b1f4ef6d20b1",
+   "gone": "db98a6af-b892-4d18-b02a-039986bbd024",
+   "name": "ПАМПЕРС Пелени Гаќи Број 6 44 Парчиња",
+   "members": [
+    "9410c176-61f7-4d91-9149-4ddcd2eaa7b9"
+   ]
+  },
+  {
+   "keep": "08b051d1-f236-4ccc-8988-b1f4ef6d20b1",
+   "gone": "9aa1c54c-466c-4b98-9a08-4ac25b9f9359",
+   "name": "ПАМПЕРС 6 Гаќички 15+кг 44 Парчиња",
+   "members": [
+    "8ca0c4e6-068a-4372-b89d-ac895265d7aa"
+   ]
+  },
+  {
+   "keep": "2d879631-5b02-487b-926e-a036d83e09ec",
+   "gone": "63761ed1-8716-4027-8a99-50ad6960fd31",
+   "name": "ПАМПЕРС Премиум Пелени бр. 4",
+   "members": [
+    "bf9abdd4-41e5-41c2-87f3-ca85e65d2eef",
+    "540904a6-f567-407f-a818-c1eaf1bb08a5",
+    "afc82d97-c1ae-41b0-b312-f63abc16be63"
+   ]
+  },
+  {
+   "keep": "2d879631-5b02-487b-926e-a036d83e09ec",
+   "gone": "319eb6a3-434f-4ce9-acca-5dcb473aad34",
+   "name": "ПАМПЕРС Пелени Премиум Макси ВП 52",
+   "members": [
+    "d4b9465b-9fb1-4275-9c6c-2fdf96e5f57a",
+    "173d6280-9499-477b-85f2-d7eb274888ed"
+   ]
+  },
+  {
+   "keep": "2d879631-5b02-487b-926e-a036d83e09ec",
+   "gone": "b0f6112b-ad61-4c28-9f9b-bfecc0142d63",
+   "name": "ПАМПЕРС Пелени 8-14 кг",
+   "members": [
+    "999223ba-2c3d-4fb1-8ee4-dcbd587f9121"
+   ]
+  },
+  {
+   "keep": "2d879631-5b02-487b-926e-a036d83e09ec",
+   "gone": "6cba72de-ab6d-4afb-8a2d-0d5e583908a1",
+   "name": "ПАМПЕРС Premium 2",
+   "members": [
+    "644e28cc-439c-4e19-bb91-6846f10f50d6"
+   ]
+  },
+  {
+   "keep": "2a919a11-7cf2-475b-9c3e-a26849c9c3d9",
+   "gone": "67a55d83-db43-4cb7-b0a7-5a893ba82e3f",
+   "name": "ПАМПЕРС Premium Junior 5 44 ком",
+   "members": [
+    "99098234-eba5-4873-80cf-1b740bcb3ad2"
+   ]
+  },
+  {
+   "keep": "2a919a11-7cf2-475b-9c3e-a26849c9c3d9",
+   "gone": "e233c1ad-9a4b-425c-9cee-dff530eb6abf",
+   "name": "ПАМПЕРС Пелени Премиум Јуниор 44",
+   "members": [
+    "0c4e8804-6bb6-4a61-858e-0beb1a74507a",
+    "41eb6863-15d7-48ad-9618-3b28aaa5715c"
+   ]
+  },
+  {
+   "keep": "2a919a11-7cf2-475b-9c3e-a26849c9c3d9",
+   "gone": "25e138ee-829d-4a64-833f-e1fcc6485d59",
+   "name": "ПАМПЕРС Премиум Џуниор бр. 5 (11-18 кг) 44 Парчиња",
+   "members": [
+    "6d65e34f-69be-40fc-acdc-7d494acd2fcf"
+   ]
+  },
+  {
+   "keep": "bc02a593-78a3-429f-ba38-1c5487782406",
+   "gone": "958e75fd-95d1-4e68-a8ad-9eff195cd65f",
+   "name": "ПАМПЕРС Пелени Премиум Ларџ 6 38ком",
+   "members": [
+    "03d21306-844d-4f22-aba1-cb2794643459",
+    "318cf7ee-8591-4ea5-90ab-4ba30be239ae",
+    "6575d137-3ec0-4242-96ae-a3c6045ae876"
+   ]
+  },
+  {
+   "keep": "3d0f8651-8b0a-49d0-91c2-68b2cae420e7",
+   "gone": "60fbd5f6-d436-4114-8ddc-6b9566a0673c",
+   "name": "ПАМПЕРС Premium Пелени Value Pack 7 32 Парчиња",
+   "members": [
+    "df11bd41-002f-4eaf-b4c1-18260be04da2"
+   ]
+  },
+  {
+   "keep": "3d0f8651-8b0a-49d0-91c2-68b2cae420e7",
+   "gone": "26187a67-a493-4f56-99d2-35c3e1cfe20e",
+   "name": "ПАМПЕРС Премиум Пелени 7 (32 Парчиња)",
+   "members": [
+    "b84700b1-09eb-4321-b33d-5a99042406f6"
+   ]
+  },
+  {
+   "keep": "484f18da-99ea-4268-b697-13086526c80a",
+   "gone": "f1dadc4a-ad7a-436c-a3bb-046f7af2a6fd",
+   "name": "ПАМПЕРС Premium Midi 3 60 ком",
+   "members": [
+    "74b4d5c5-b784-4df5-8d38-e65cf66a1c0d"
+   ]
+  },
+  {
+   "keep": "484f18da-99ea-4268-b697-13086526c80a",
+   "gone": "4fa6be94-66a6-4fdf-8514-8cfb5b553063",
+   "name": "ПАМПЕРС Premium Midi 60 ком",
+   "members": [
+    "c9df5bb4-375f-4448-aeba-2a4e1c97acce"
+   ]
+  },
+  {
+   "keep": "484f18da-99ea-4268-b697-13086526c80a",
+   "gone": "e1712a65-14c0-486a-aa5a-2f14d26a8ebd",
+   "name": "ПАМПЕРС Пелени Премиум Миди 60",
+   "members": [
+    "8fc93149-95fe-4cc6-90af-de6b8ccd600b",
+    "cef6dbe3-9892-4632-a830-9b4a506d3dda"
+   ]
+  },
+  {
+   "keep": "484f18da-99ea-4268-b697-13086526c80a",
+   "gone": "1f3314cc-94c8-41e3-a454-1034c2b5fbb5",
+   "name": "ПАМПЕРС Премиум Миди бр. 3 (5-9 кг) 60 Парчиња",
+   "members": [
+    "33d6200b-9296-4307-aecd-04a1d098a1b5"
+   ]
+  },
+  {
+   "keep": "f7e168bb-863d-4c5f-8fb7-7ff4b21d86c0",
+   "gone": "e1ed272f-0907-41e1-8070-721076bc985e",
+   "name": "ПАМПЕРС Пелени Премиум Новородено 1 50",
+   "members": [
+    "4497a7d4-17cd-4de3-90c3-fc4b3eee8f31",
+    "cd3c3b60-9d3b-4dc7-bb33-6f6180446e34"
+   ]
+  },
+  {
+   "keep": "f7e168bb-863d-4c5f-8fb7-7ff4b21d86c0",
+   "gone": "3148b63b-f033-4310-af64-95ba85983ab9",
+   "name": "ПАМПЕРС Премиум Њуборн бр. 1 (2-5 кг) 50 Парчиња",
+   "members": [
+    "baf7a2ba-baeb-4607-83e5-6b042f2dde75"
+   ]
+  },
+  {
+   "keep": "f7e168bb-863d-4c5f-8fb7-7ff4b21d86c0",
+   "gone": "778952f6-12d8-45f2-9854-5c850f0e4ea4",
+   "name": "ПАМПЕРС Premium 1 Пелени 2-5кг 50 Парчиња",
+   "members": [
+    "bf242e99-b017-40c1-86d0-64208f859e48"
+   ]
+  },
+  {
+   "keep": "e955b116-cc57-4d2b-a782-cb0d47083959",
+   "gone": "62209fcb-a64f-4a82-a79c-08fac0dd8fbe",
+   "name": "ПАМПЕРС Премиум бр. 2 (4-8 кг) 46 Парчиња",
+   "members": [
+    "253abaec-8613-40a6-9057-8f691aeb9fae"
+   ]
+  },
+  {
+   "keep": "dbb3fb61-b7a4-4ca7-91ee-fe0a3f798082",
+   "gone": "3328ec5e-8045-4b86-abc4-2f5e7e3d7c81",
+   "name": "ПАМПЕРС Пелени 4 Макси",
+   "members": [
+    "7628ba45-7ada-49dc-92e6-c339fe32a3ac"
+   ]
+  },
+  {
+   "keep": "2b2ecad4-a39b-42c7-8381-62703e6c029c",
+   "gone": "f175942b-7fbd-4715-a030-df0e3f252c5f",
+   "name": "ПАМПЕРС 6/76 Премиум Мега Пек",
+   "members": [
+    "31263d0a-73c3-4fae-9013-9396ca348e1e"
+   ]
+  },
+  {
+   "keep": "2b2ecad4-a39b-42c7-8381-62703e6c029c",
+   "gone": "3f141d4f-fd96-404f-975c-5464644b3dbe",
+   "name": "ПАМПЕРС Premium Монтли Бокс 76 Парчиња",
+   "members": [
+    "87a3af6d-db4f-4d84-a7f7-fd09d5220afc"
+   ]
+  },
+  {
+   "keep": "290ea190-1639-40e9-9d65-e950e350fa1a",
+   "gone": "125a8351-0098-44a4-9028-16b290f789c8",
+   "name": "ПАМПЕРС Сплеш 3 Миди",
+   "members": [
+    "5e6a84a7-4b82-4dd6-ac47-d86f19334523"
+   ]
+  },
+  {
+   "keep": "de8a4b87-87c3-4264-ae74-40106866aa8a",
+   "gone": "f36ba29a-688a-4bc6-9a5b-644f3ef2bd5b",
+   "name": "ПАМПЕРС Сплеш 5 Јуниор",
+   "members": [
+    "da3eb90f-400b-46d9-ae96-2e0770265940"
+   ]
+  },
+  {
+   "keep": "de8a4b87-87c3-4264-ae74-40106866aa8a",
+   "gone": "3eff0c9a-440e-4391-9400-10c52e44de8e",
+   "name": "ПАМПЕРС Splashers 5 Џуниор 10 Парчиња",
+   "members": [
+    "e7786c1d-4655-4bee-b712-4726d3d62b96"
+   ]
+  },
+  {
+   "keep": "de8a4b87-87c3-4264-ae74-40106866aa8a",
+   "gone": "512e9ab6-bd90-48a9-bad7-4f4ab30caaa8",
+   "name": "ПАМПЕРС Splashers Maxi 5",
+   "members": [
+    "4ecff174-2e3b-47c6-a9ed-25627aa0b385"
+   ]
+  },
+  {
+   "keep": "36095fe0-a697-4b10-ae0a-d8b3bba5b201",
+   "gone": "acd5c4b7-c5f8-4791-b006-d04a620ae8cc",
+   "name": "ПАМПЕРС Splashers Maxi 4",
+   "members": [
+    "a71f8763-3616-45c3-939a-8d51550f7914"
+   ]
+  },
+  {
+   "keep": "36095fe0-a697-4b10-ae0a-d8b3bba5b201",
+   "gone": "6afaaca9-e145-418d-b7a6-8c8dc910a7f6",
+   "name": "ПАМПЕРС Сплеш Макси 4",
+   "members": [
+    "a15fc7a5-8e96-46ef-ba8f-02e2004d4d6a"
+   ]
+  },
+  {
+   "keep": "5de18923-aa16-4b26-9186-23e5abcc882a",
+   "gone": "abb9e25d-a695-4500-9915-1c6f53c178e0",
+   "name": "ПАМПЕРС Harmony C4 Макси 28 Парчиња",
+   "members": [
+    "c66a857b-03b3-4a8c-ba8a-2c601161e62c"
+   ]
+  },
+  {
+   "keep": "5de18923-aa16-4b26-9186-23e5abcc882a",
+   "gone": "e9fa1ff7-3b4f-4724-8ddb-dc2afede19bc",
+   "name": "ПАМПЕРС PAM. Пелени 9-14кг",
+   "members": [
+    "c462fcc0-0d36-4304-aaa4-55793f00a152"
+   ]
+  },
+  {
+   "keep": "d85f9079-e863-4b9c-9b18-05c7218bb162",
+   "gone": "82b730f3-a210-4478-a992-df5c2cdd6fa8",
+   "name": "ПАМПЕРС Пелени 7 52/1",
+   "members": [
+    "35c48401-e6dd-498e-8b6c-b4a8df970a42"
+   ]
+  }
+ ],
+ "images": []
+}

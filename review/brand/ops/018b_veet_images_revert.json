@@ -1,0 +1,36 @@
+{
+ "brand": {
+  "id": "0fd38b74-9349-4d04-b916-75873fac4526",
+  "canonical_name": "Вит",
+  "canonical_name_en": "Veet",
+  "website_url": "https://www.reckitt.com/brands/veet/",
+  "logo_url": "https://img.smetka.mk/brands/0fd38b74-9349-4d04-b916-75873fac4526-logo.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/0fd38b74-9349-4d04-b916-75873fac4526-image.webp",
+  "logo_source_url": null,
+  "description": "Veet is Reckitt's hair removal brand: depilatory creams and wax strips for body and face.",
+  "notes": null,
+  "manufacturer_id": "9163f0b9-d5b8-48bf-82e3-d855b3a1a300"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Вит е бренд на Рекит за депилација: креми за депилација и восочни ленти за тело и лице."
+  ],
+  [
+   "sq",
+   null,
+   "Veet është markë e Reckitt për depilim: kremra depilues dhe shirita dylli për trupin dhe fytyrën."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "2a62e0d8-caa4-4c4d-910f-c1a995685dc6",
+   "url": "https://m.media-amazon.com/images/I/71fYfFteDwL._AC_SL1500_.jpg"
+  }
+ ]
+}

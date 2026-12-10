@@ -1552,3 +1552,26 @@ Names: all 80 as "ГЛИС <type> <line> <size>" / "GLISS <type> <line> <size>".
 
 Images: 14 of 16 imageless golds at 3+ chains (not the gift set or
 express Colour & Protect, whose current pack is another line).
+
+## 064 Evropa, 11 chains
+
+evropa.com.mk. Products: 101 → 91 (`ops/064_evropa.json`).
+Aliases deleted: "EUKA" (matched every eucalyptus product), "BELA MENTA",
+"CRNA MENTA" (white/black mint, product words).
+Merged: New Year packs by number (Spar's "1 ELKA"/"2"/"3 MALA KUĆA" and
+Tinex's "БР." listings into the Elka 485 g, Santa 1544 g and House 2030 g
+packs), Spar's Easter pack 400 g into 407 g, Simfonija 200 g (Zito,
+Montenegro), Ramstore's New Year candy canes 170 g into Tinex's mini
+canes, 1882 dark cranberry (Tinex into Ramstore/Zito), Montenegro's
+"ХАЗЕЛНУТ 500" into hazelnut wafers 500 g, Tinex's cream bananas 544 g,
+Ramstore's cocoa 100 g into Prima cocoa.
+Montenegro's "ХАЗЕЛНУТ 45/100 ГР" are the hazelnut wafers, renamed from
+"Лешник" (hazelnuts).
+Left: Spar's Simfonija 17 g (likely a typo for 170 g), Spar's red
+Simfonija 200 g vs mix, cream banana boxes by count (17, 18, 21, 32
+bars), Zito's Dolciando choco banana, short-date and loose ("РЕФУС")
+listings.
+Names: all 91 as "ЕВРОПА <product> <size>" / "EVROPA <product> <size>".
+
+Images: 2 of 3 imageless golds at 3+ chains (cream banana 17 g, the
+"With Love" box); the Easter pack had none.

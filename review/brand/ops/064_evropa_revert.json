@@ -1,0 +1,116 @@
+{
+ "brand": {
+  "id": "2931575e-40a8-41ca-bcb9-0c85cc2a2b48",
+  "canonical_name": "Европа",
+  "canonical_name_en": "Evropa",
+  "website_url": "https://evropa.com.mk/en/",
+  "logo_url": "https://img.smetka.mk/brands/2931575e-40a8-41ca-bcb9-0c85cc2a2b48-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/2931575e-40a8-41ca-bcb9-0c85cc2a2b48-image.webp",
+  "logo_source_url": null,
+  "description": "Evropa is the Skopje confectioner's own name on chocolates, pralines, caramels, boxed chocolates and Evro Sol sea salt.",
+  "notes": "REVIEW: moved Spar \"EVRO ZAЧIN\" to Euro Začin and \"SOL EVRO\" (2) to Euro Sol. Not Evropa, left: \"ЕЛКА КОЛОРАДО\" Christmas tree, \"ЖIVOTNITE OD EVROPA\" toy.",
+  "manufacturer_id": "2eeddb75-10a8-4250-8751-d60c5c68d3ce"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Европа е името на скопскиот производител на слатки на чоколади, пралини, карамели, бонбоњери и морската сол Евро Сол."
+  ],
+  [
+   "sq",
+   null,
+   "Evropa është emri i prodhuesit të ëmbëlsirave nga Shkupi në çokollata, pralina, karamele, kuti çokollatash dhe kripën e detit Evro Sol."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "02e3bc9d-7866-4753-adcb-2076e4c37dce",
+   "gone": "b798254c-e074-4471-abf0-5a0547c5c688",
+   "name": "ЕВРОПА Бонбониера 200гр Симфони",
+   "members": [
+    "94af6cab-8f00-4df6-962c-c96f8ddce056"
+   ]
+  },
+  {
+   "keep": "089b8d33-5b6e-4fd1-8ea3-7ce869136002",
+   "gone": "0d17baca-e281-48f0-9fc2-075436bf3e0a",
+   "name": "ЕВРОПА Paketчe Novogodiшno 2 Kutija",
+   "members": [
+    "f8485040-d7d6-44b3-9f06-fdbe408d6ff6",
+    "ed2bc156-e98d-4c41-a64c-3bd975df6ea8"
+   ]
+  },
+  {
+   "keep": "b3ebfe85-b870-40e0-acfb-1b4375942ac9",
+   "gone": "1c087c43-492f-4af2-904f-9f366fe69bb9",
+   "name": "ЕВРОПА Новогодишно Пакетче",
+   "members": [
+    "cdfa168a-4d15-410e-8ac2-1228ccfb4595",
+    "2709fc14-6398-4a27-8532-166d323413d8"
+   ]
+  },
+  {
+   "keep": "d9dfccee-c3b0-48b2-ac04-d7569217705e",
+   "gone": "22b0d141-0a94-4437-bc1b-adad81e4b535",
+   "name": "ЕВРОПА Новогодишно Пакетче Елка",
+   "members": [
+    "a9a9bd44-9367-4837-b958-dd3bd83bcbf7",
+    "2bd55e04-1a15-4df2-8474-fbf6ad9e2506",
+    "177be7dc-0caf-4219-877a-87d0ae2a1086"
+   ]
+  },
+  {
+   "keep": "67e86f7b-ac7d-4f64-9e50-a8f6854ad764",
+   "gone": "344a902c-caa1-4bb9-b48e-452e109bb5db",
+   "name": "ЕВРОПА Велигденско Пакетче 400г",
+   "members": [
+    "63dacc60-0ed1-4ec4-bce9-846962187422"
+   ]
+  },
+  {
+   "keep": "04750bf5-d060-4962-9785-baad28984f31",
+   "gone": "04ed9fec-7875-4977-9079-c6a29dbfb36a",
+   "name": "ЕВРОПА Новогодишни Бастуни 170г",
+   "members": [
+    "36a31b30-2155-4bb8-b094-b676df94deb5"
+   ]
+  },
+  {
+   "keep": "6c63d965-fc31-4232-9fec-01b4b4b58b09",
+   "gone": "39f889d9-b85e-40a1-87db-ec3e5a11b5a3",
+   "name": "ЕВРОПА 1882 Чоколадо Темно Со Брусница 150г",
+   "members": [
+    "a752d3bf-7856-49d3-aab8-435414b8a8ce"
+   ]
+  },
+  {
+   "keep": "5ea6459e-7c9e-4e33-ad04-5843b2b30e00",
+   "gone": "f8a79478-70d5-4dc0-ae55-f28eafe3e536",
+   "name": "ЕВРОПА Лешник 500г",
+   "members": [
+    "92f90797-ecad-40fc-ae45-388b0779d704"
+   ]
+  },
+  {
+   "keep": "886641bb-aaf9-40ef-b162-67be080b9b94",
+   "gone": "3f8b2ed7-a97f-4968-a379-8c80e07da4d2",
+   "name": "ЕВРОПА Крем Банини 544г",
+   "members": [
+    "13a94ff0-4ee9-4a77-b4e5-13e9ca4ee069"
+   ]
+  },
+  {
+   "keep": "6833daba-bf38-4bfe-9492-8b8da04700a1",
+   "gone": "0441c0f9-5737-49ad-9f46-ca969ae590d3",
+   "name": "ЕВРОПА Какао Во Прав 100гр",
+   "members": [
+    "c972982d-a825-40c1-b772-c64ebd134277"
+   ]
+  }
+ ],
+ "images": []
+}

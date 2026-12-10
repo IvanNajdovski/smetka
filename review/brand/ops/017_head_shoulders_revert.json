@@ -1,0 +1,165 @@
+{
+ "brand": {
+  "id": "10ff6f78-c656-4779-bede-2a97e289400a",
+  "canonical_name": "Хед енд Шолдерс",
+  "canonical_name_en": "Head & Shoulders",
+  "website_url": "https://www.headandshoulders.com/",
+  "logo_url": "https://img.smetka.mk/brands/10ff6f78-c656-4779-bede-2a97e289400a-logo-c86a52ce71.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/10ff6f78-c656-4779-bede-2a97e289400a-image-5951658f6c.webp",
+  "logo_source_url": null,
+  "description": "Head & Shoulders is Procter & Gamble's American anti-dandruff brand. It makes shampoos for different hair types, 2-in-1s, conditioners and shower gels.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Хед енд Шолдерс е американскиот бренд на Procter & Gamble против првут. Произведува шампони за различни типови коса, 2 во 1, регенератори и гелови за туширање."
+  ],
+  [
+   "sq",
+   null,
+   "Head & Shoulders është marka amerikane e Procter & Gamble kundër zbokthit. Prodhon shampo për lloje të ndryshme flokësh, 2 në 1, balsame dhe xhel dushi."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "6e949b57-a980-49eb-8fff-c080586ffcf9",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Pro Soothe Балсам За Коса 145мл",
+   "canonical_name_en": "HEAD & SHOULDERS Pro Soothe Hair Conditioner 145ml"
+  },
+  {
+   "id": "9b762c67-000f-49bb-8bfa-7947c0e85f91",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Регенератор Хидра Дерма 220мл",
+   "canonical_name_en": "HEAD & SHOULDERS Conditioner Hydra Derma 220ml"
+  },
+  {
+   "id": "90832d16-5eaf-4c5e-af72-d21e0124d15c",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Едн 2ВО1 Цитрус 360мл",
+   "canonical_name_en": "HEAD & SHOULDERS In Citrus 360ml"
+  },
+  {
+   "id": "39b53d1a-6aeb-4496-ab88-ca3b1f5edbe1",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Ментол 400мл",
+   "canonical_name_en": "HEAD & SHOULDERS Menthol 400ml"
+  },
+  {
+   "id": "b90d17a9-5bbd-4030-a33d-e4c12ea8a010",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Х&С Шампон Класик Клин 2ВО1 800мл",
+   "canonical_name_en": "HEAD & SHOULDERS H&S Shampoo Classic Clean 2in1 800ml"
+  },
+  {
+   "id": "40be26db-5d0f-4ba8-9d6a-e3e3cc0b0668",
+   "canonical_name": "ХЕД ЕНД ШОЛДЕРС Х&С Шампон Тик&Стронг 800мл",
+   "canonical_name_en": "HEAD & SHOULDERS H&S Shampoo Thick & Strong 800ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "be34d038-b84f-476d-a91b-f5121eb94b38",
+   "from": "a44f1872-9281-4d90-adfd-8f57251a1dee",
+   "to": "b90d17a9-5bbd-4030-a33d-e4c12ea8a010"
+  },
+  {
+   "from": "a44f1872-9281-4d90-adfd-8f57251a1dee",
+   "new": "abd2eeb1-d8d9-449e-9c7b-40f6c71ff989",
+   "silver": [
+    "b1f35c05-02ca-4a5e-8efe-c1212dd8735d"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "6e949b57-a980-49eb-8fff-c080586ffcf9",
+   "gone": "28cc4f08-eec8-4b7a-9a74-a4ea078e9fbc",
+   "name": "ХЕД ЕНД ШОЛДЕРС Балзам Дерма X Про 145 мл",
+   "members": [
+    "878ee76f-960b-4c3c-b684-6ca39235cb47"
+   ]
+  },
+  {
+   "keep": "9b762c67-000f-49bb-8bfa-7947c0e85f91",
+   "gone": "42deb183-aae9-4009-8326-4cd9bb82e3dc",
+   "name": "ХЕД ЕНД ШОЛДЕРС Регенератор За Коса 220мл",
+   "members": [
+    "fb24ae82-54b9-4f12-a6e7-70ac7aca9b82"
+   ]
+  },
+  {
+   "keep": "90832d16-5eaf-4c5e-af72-d21e0124d15c",
+   "gone": "f79c0116-e3f9-4d36-b13b-97557c7c68ce",
+   "name": "ХЕД ЕНД ШОЛДЕРС Шампон 360мл",
+   "members": [
+    "73420230-9f0f-4f60-9f01-53a54f22c97d"
+   ]
+  },
+  {
+   "keep": "39b53d1a-6aeb-4496-ab88-ca3b1f5edbe1",
+   "gone": "e1407f08-b16c-4fe9-81aa-d25468addc92",
+   "name": "ХЕД ЕНД ШОЛДЕРС Шампон Ментол",
+   "members": [
+    "3612e16c-8230-4ecb-b874-56e14f2da4f0"
+   ]
+  },
+  {
+   "keep": "a613a22c-8a6a-41ba-a7ee-3ac531f25e1c",
+   "gone": "a4aa2cfb-a01a-4f24-a34d-abd4e3b4ca8c",
+   "name": "ХЕД ЕНД ШОЛДЕРС Хед&Шолдерс Шампон Ментол Фреш 625мл",
+   "members": [
+    "d890e229-762e-4a44-84b5-fc4ebab9772a"
+   ]
+  },
+  {
+   "keep": "878f3576-7ceb-4e80-873c-e10bdf13d8e3",
+   "gone": "e664bede-2320-48ea-aff1-6e2b3a7505d3",
+   "name": "ХЕД ЕНД ШОЛДЕРС Хед&Шолдерс Шампон 2 Во 1 Ментол 330мл",
+   "members": [
+    "2b2b3e31-09ba-4657-a70e-e75e901e3dbe",
+    "7e259389-94bc-4a21-b04d-847cb3cdcece"
+   ]
+  },
+  {
+   "keep": "189a5938-bfab-47c3-aec6-59a99cf35782",
+   "gone": "2a1bcd0e-e104-485d-979d-d7d08f8956d4",
+   "name": "ХЕД ЕНД ШОЛДЕРС Шампон 330мл Класик",
+   "members": [
+    "377e512b-32a6-4dc6-bf1c-b306ded04114"
+   ]
+  },
+  {
+   "keep": "1553177c-47c9-4ea1-881a-f8206b2c0b76",
+   "gone": "4f42b378-c7c4-44bf-9bd6-6e38ea0eca89",
+   "name": "ХЕД ЕНД ШОЛДЕРС Класик Клин 2во1 Шампон",
+   "members": [
+    "cb94f817-f413-4f09-9da1-cb5c665229e6"
+   ]
+  },
+  {
+   "keep": "7df7d1bf-f690-45a9-89cd-2849df12662c",
+   "gone": "ad6667ba-2c3e-4038-8af3-c2effaab315d",
+   "name": "ХЕД ЕНД ШОЛДЕРС Класик Клин 2во1 Шампон",
+   "members": [
+    "bdbc46bb-5c62-4852-a691-490212a5a03e"
+   ]
+  },
+  {
+   "keep": "40be26db-5d0f-4ba8-9d6a-e3e3cc0b0668",
+   "gone": "a9e3420d-dfeb-4d68-8d08-82bcd7876d5b",
+   "name": "ХЕД ЕНД ШОЛДЕРС Шампон Thick & Strong 800мл",
+   "members": [
+    "934b034a-d08d-450a-856b-dbed6b6afe96"
+   ]
+  },
+  {
+   "keep": "7bed6cf2-60dc-4194-a9a4-760ae261cceb",
+   "gone": "c355b602-0567-4266-bcbf-41f2c7d25e2b",
+   "name": "ХЕД ЕНД ШОЛДЕРС ХШ Шампон Класик 400мл",
+   "members": [
+    "aee90a50-f375-4737-b7c6-c647836f4ac7"
+   ]
+  }
+ ],
+ "images": []
+}

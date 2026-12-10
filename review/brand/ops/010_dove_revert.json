@@ -1,0 +1,1142 @@
+{
+ "brand": {
+  "id": "677944f9-6c08-4948-ad8c-0592cb71ad2c",
+  "canonical_name": "Дав",
+  "canonical_name_en": "Dove",
+  "website_url": "https://www.dove.com",
+  "logo_url": "https://img.smetka.mk/brands/677944f9-6c08-4948-ad8c-0592cb71ad2c-logo-1e22b8de69.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/677944f9-6c08-4948-ad8c-0592cb71ad2c-image.webp",
+  "logo_source_url": null,
+  "description": "Dove is Unilever's personal care brand, known for its moisturising beauty bar. Here it sells deodorants, shower gels, soaps and hair care.",
+  "notes": null,
+  "manufacturer_id": "aa2a8e4f-26f5-413b-b1a0-47852acfeee5"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Дав е брендот на Unilever за лична нега, познат по хидратантниот сапун. Кај нас се продаваат дезодоранси, гелови за туширање, сапуни и нега за коса."
+  ],
+  [
+   "sq",
+   null,
+   "Dove është marka e Unilever për kujdesin personal, e njohur për sapunin hidratues. Këtu shiten deodorantë, xhel dushi, sapunë dhe kujdes për flokët."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "canonical_name": "ДАВ Део Спреј Оригинал 150мл",
+   "canonical_name_en": "DOVE Original Deo Spray 150ml"
+  },
+  {
+   "id": "0f983023-a45c-4bfa-9baa-93654bf4feda",
+   "canonical_name": "ДАВ Део Спреј Адванс Оригинал 150мл",
+   "canonical_name_en": "DOVE Deo Spray Advance Original 150ml"
+  },
+  {
+   "id": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a",
+   "canonical_name": "ДАВ Део Спреј За Цело Тело Оригинал 150мл",
+   "canonical_name_en": "DOVE Whole Body Deo Spray Original 150ml"
+  },
+  {
+   "id": "944d2b9d-4f66-4191-96a8-442e2fa5abef",
+   "canonical_name": "ДАВ Део Спреј Адванс Фреш 150мл",
+   "canonical_name_en": "DOVE Advanced Deo Spray Fresh 150ml"
+  },
+  {
+   "id": "d9e5167e-ad60-47d8-883d-b47b6eee2d9d",
+   "canonical_name": "ДАВ Део Спреј Талк Адванс 150 мл",
+   "canonical_name_en": "DOVE Deo Spray Talk Advance 150 ml"
+  },
+  {
+   "id": "8f5cfa2d-15cc-4504-a3d6-ae3ed2dd3f92",
+   "canonical_name": "ДАВ Део Спреј Адванс Калинка 150мл",
+   "canonical_name_en": "DOVE Advanced Deo Spray Pomegranate 150ml"
+  },
+  {
+   "id": "9fce7cf1-0500-45cb-8e87-ef13c7afd8ad",
+   "canonical_name": "ДАВ Део Адванс Драгон Фруит 150мл",
+   "canonical_name_en": "DOVE Deo Advanced Dragon Fruit 150ml"
+  },
+  {
+   "id": "fb77f0c1-3e50-4ac3-8948-f879b41ad74d",
+   "canonical_name": "ДАВ Део Спреј Берис Адванс 150 мл",
+   "canonical_name_en": "DOVE Deo Spray Berries Advanced 150 ml"
+  },
+  {
+   "id": "7cd7c03c-8a4d-41b2-b916-757858fde3c9",
+   "canonical_name": "ДАВ Deo Spray Lavender & Chamomile 150мл",
+   "canonical_name_en": "DOVE Deo Spray Lavender & Chamomile 150ml"
+  },
+  {
+   "id": "754d3884-3596-4d07-85ea-12d2674ccd6e",
+   "canonical_name": "ДАВ Екстра Фреш За Мажи Адванс 150мл",
+   "canonical_name_en": "DOVE Men Extra Fresh Advance Deodorant Spray 150ml"
+  },
+  {
+   "id": "3c25e827-1392-4cd9-b7e5-927b88f55ea7",
+   "canonical_name": "ДАВ Део Спреј Екстра Фреш За Мажи 150мл",
+   "canonical_name_en": "DOVE Deo Spray Extra Fresh For Men 150ml"
+  },
+  {
+   "id": "d5b5fc19-4214-4f0d-9932-780f9508cf73",
+   "canonical_name": "ДАВ Дезодоранс За Мажи Клин Комфорт Адванс 150мл",
+   "canonical_name_en": "DOVE Clean Comfort Men's Deodorant Spray Advance 150ml"
+  },
+  {
+   "id": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "canonical_name": "ДАВ Мен Део Спреј Клин Комфорт 150мл",
+   "canonical_name_en": "DOVE Men Deo Spray Clean Comfort 150ml"
+  },
+  {
+   "id": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "canonical_name": "ДАВ Део Спреј За Цело Тело Марине За Мажи 150мл",
+   "canonical_name_en": "DOVE Whole Body Marine Men Deodorant Spray 150ml"
+  },
+  {
+   "id": "f6055361-2e22-482b-a99c-af0c536cae53",
+   "canonical_name": "ДАВ Стик За Мажи Кул Фреш 50мл",
+   "canonical_name_en": "DOVE Stick For Men Cool Fresh 50ml"
+  },
+  {
+   "id": "e6cfffa9-739b-4004-9c06-87cb54a4f3dd",
+   "canonical_name": "ДАВ Ексфолиант Сапун 90г",
+   "canonical_name_en": "DOVE Exfoliant Soap 90g"
+  },
+  {
+   "id": "e8e4e12b-e128-4728-b507-d8a5214dcd53",
+   "canonical_name": "ДАВ Оригинал Сапун 90г",
+   "canonical_name_en": "DOVE Original Soap 90g"
+  },
+  {
+   "id": "1720c64e-ef16-4e0c-afbc-308215021068",
+   "canonical_name": "ДАВ Go Fresh Краставица Сапун",
+   "canonical_name_en": "DOVE Go Fresh Cucumber Soap"
+  },
+  {
+   "id": "31697b5b-a970-4fde-b79b-ae16cfa7fcbf",
+   "canonical_name": "ДАВ Лосион За Тело Шеа Путер 400мл",
+   "canonical_name_en": "DOVE Shea Butter Body Lotion 400ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "f67144cf-7030-459a-9c76-076bc7d4007a",
+   "from": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "to": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a"
+  },
+  {
+   "silver": "060b0b3a-93ad-4425-84a3-95d26743b771",
+   "from": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "to": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a"
+  },
+  {
+   "silver": "e9e5ab2d-821c-4feb-aef6-5b18ba9a46e5",
+   "from": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "to": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a"
+  },
+  {
+   "silver": "56377241-ce95-40bb-a479-427167afc5a0",
+   "from": "f51b618a-a59b-4108-b294-5e9069376b70",
+   "to": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a"
+  },
+  {
+   "silver": "95535df1-6c80-47f6-87cb-c8d725d9f811",
+   "from": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "to": "0f983023-a45c-4bfa-9baa-93654bf4feda"
+  },
+  {
+   "silver": "7f26ac53-ebcd-493b-b645-8c9e075b339d",
+   "from": "8c12cafe-ab2b-4c1a-b57b-f8eae0211872",
+   "to": "0f983023-a45c-4bfa-9baa-93654bf4feda"
+  },
+  {
+   "silver": "cf32469f-f7ca-4719-bc42-61484ba6f4ca",
+   "from": "8c12cafe-ab2b-4c1a-b57b-f8eae0211872",
+   "to": "0f983023-a45c-4bfa-9baa-93654bf4feda"
+  },
+  {
+   "silver": "ebcf47ae-ee4b-4e34-b5f5-0afd805f3fe2",
+   "from": "d9e5167e-ad60-47d8-883d-b47b6eee2d9d",
+   "to": "65525193-6789-4c76-b9c4-7e47bd96ce44"
+  },
+  {
+   "silver": "4881b7bd-b836-4d38-82ea-122dcb330377",
+   "from": "6d0b979e-d27d-4b55-a1b3-ea479f58028a",
+   "to": "ea895389-dc85-4def-b136-17469b94b1d4"
+  },
+  {
+   "silver": "7f0c9ae1-08fe-4e2e-a88e-9f020065c6c2",
+   "from": "3c25e827-1392-4cd9-b7e5-927b88f55ea7",
+   "to": "754d3884-3596-4d07-85ea-12d2674ccd6e"
+  },
+  {
+   "silver": "fadd28f9-c441-4ec0-81da-31ee4cab6e36",
+   "from": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "to": "d5b5fc19-4214-4f0d-9932-780f9508cf73"
+  },
+  {
+   "silver": "34582758-bd04-46df-8ea7-7b94a74f8306",
+   "from": "d5b5fc19-4214-4f0d-9932-780f9508cf73",
+   "to": "f2029663-ccac-449e-b02d-2dd7f1e80e5c"
+  },
+  {
+   "silver": "67e5b300-730c-4b51-ae09-eb7ad6a01a31",
+   "from": "9df55c67-4895-40e4-a151-6a8f0cad1698",
+   "to": "f2029663-ccac-449e-b02d-2dd7f1e80e5c"
+  },
+  {
+   "silver": "4077fde7-1f35-4cf5-97fb-b37cdf84f9f0",
+   "from": "d16cde8f-7ea9-4143-850f-30dcd636b611",
+   "to": "f2029663-ccac-449e-b02d-2dd7f1e80e5c"
+  },
+  {
+   "silver": "7931321f-a722-4339-9ab3-7623666dcb81",
+   "from": "13fc93fc-98fd-4b02-a206-a1ff597d49ce",
+   "to": "8f5cfa2d-15cc-4504-a3d6-ae3ed2dd3f92"
+  },
+  {
+   "silver": "10c48e79-bf33-4a22-a4d9-142abfb5d694",
+   "from": "1009b1b8-9c8f-408f-9ba8-7cbfb17f8949",
+   "to": "f89920a6-59b7-4a7d-b104-6b9dbdedb412"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "119effea-b0fc-4ad4-8030-9c33623941b9",
+   "gone": "6a659b32-59d4-4e17-9771-b52710f97c44",
+   "name": "ДАВ Туш Гел Фреш Кеар 250мл",
+   "members": [
+    "c855ef46-e27e-4ab3-a9bd-8049e57f29fd"
+   ]
+  },
+  {
+   "keep": "d4469f20-58ea-4a61-845d-412cb2bb2028",
+   "gone": "4bd4f042-3501-4ee9-823c-4508bb51cfcf",
+   "name": "ДАВ Гел За Туширање Комфорт За Мажи 400мл",
+   "members": [
+    "5d8aaaf4-00d1-4f7b-8d6a-91a9a424e224"
+   ]
+  },
+  {
+   "keep": "d4469f20-58ea-4a61-845d-412cb2bb2028",
+   "gone": "2a2eee07-51ad-4d67-a3d7-a7bdb36bb53f",
+   "name": "ДАВ Гел За Туширање Clean Men 400мл",
+   "members": [
+    "edb5ef6f-d644-4487-ba4e-7cfa9c318912"
+   ]
+  },
+  {
+   "keep": "4fd27f40-d8a1-42f5-a7b6-468bb76e6429",
+   "gone": "1ee41fc1-1d14-4545-9c7e-eb8e79c43d38",
+   "name": "ДАВ Купка За Туш Шеа Батер И Ван",
+   "members": [
+    "920d97ee-36ad-4c60-b60d-e2bec0521c9a"
+   ]
+  },
+  {
+   "keep": "286d6788-6362-46b0-ac94-e6b7d4883c82",
+   "gone": "a4cf8da9-b814-46b5-963d-fed006f05048",
+   "name": "ДАВ Купка Сета Прециоза/Крем 720мл",
+   "members": [
+    "34bc4170-aeea-4557-b205-2ee293d8d8e2"
+   ]
+  },
+  {
+   "keep": "0f983023-a45c-4bfa-9baa-93654bf4feda",
+   "gone": "8f58ed48-d3f1-4de2-915d-7a500b93c0ed",
+   "name": "ДАВ Спреј Advance Original 150мл",
+   "members": [
+    "78ec521c-036b-4346-80c8-aa968f000782"
+   ]
+  },
+  {
+   "keep": "0f983023-a45c-4bfa-9baa-93654bf4feda",
+   "gone": "af245cd6-291e-4d26-8c74-bf2ff9306f4e",
+   "name": "ДАВ Advance 72h Original DEO",
+   "members": [
+    "3cdf825b-98ed-4503-aa14-327fcbfbd9d2"
+   ]
+  },
+  {
+   "keep": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "gone": "8c12cafe-ab2b-4c1a-b57b-f8eae0211872",
+   "name": "ДАВ Део Ж Оригинал 150мл",
+   "members": [
+    "be6e2824-6854-4536-a4fa-e242eb1ee123",
+    "3436e527-584f-443d-a1f9-9e22115c6c9d",
+    "4c4dcabc-eed7-4564-b0c4-c9b9e6eb4d95"
+   ]
+  },
+  {
+   "keep": "4b932f91-8362-4cbf-8c9a-47bdbdae5614",
+   "gone": "f51b618a-a59b-4108-b294-5e9069376b70",
+   "name": "ДАВ Део Оригинал 150мл",
+   "members": [
+    "a4383246-ebad-44c3-bc24-7657831d0a11",
+    "1507a75f-22b7-43c1-a1a2-844f769717c9",
+    "5d3b01af-4577-4ebe-95b1-bab2ec39d685"
+   ]
+  },
+  {
+   "keep": "a4b5edd5-b441-4fac-bce1-86a3bfd34f5a",
+   "gone": "9b3a1a48-3df6-4259-a5cb-57d7587b4006",
+   "name": "ДАВ AOB Original DEO Spray",
+   "members": [
+    "773fbbac-0e1c-4e02-8134-2dda72180ec4"
+   ]
+  },
+  {
+   "keep": "944d2b9d-4f66-4191-96a8-442e2fa5abef",
+   "gone": "c62e9737-d4e8-4f1a-8bbd-9030ffb73bb0",
+   "name": "ДАВ Део Спреј Адвансд Фреш 150мл",
+   "members": [
+    "0aa53c2a-edb1-4e6e-be27-a05187084457"
+   ]
+  },
+  {
+   "keep": "944d2b9d-4f66-4191-96a8-442e2fa5abef",
+   "gone": "842174e4-6a52-48d8-8a33-1dec9b85b041",
+   "name": "ДАВ Advance 72h Fresh DEO Spray",
+   "members": [
+    "9bd56d70-fc42-4e0a-88a9-545d9623ea6b"
+   ]
+  },
+  {
+   "keep": "2d50500b-d5c9-4f9a-992c-b9a1ebb51383",
+   "gone": "822b683b-cc50-4264-bf73-fecb6a75c1d6",
+   "name": "ДАВ Део Спреј Адвансд Флорал Инвизибл 150мл",
+   "members": [
+    "0eb20d33-660b-44fd-9ccc-51e1c2257ce7"
+   ]
+  },
+  {
+   "keep": "d9e5167e-ad60-47d8-883d-b47b6eee2d9d",
+   "gone": "3acf3e50-ee40-4dd5-8697-3c0c1d21182f",
+   "name": "ДАВ Део Спреј Адвансд Талко 150мл",
+   "members": [
+    "c5534049-7445-46b7-866b-24962dabc1f3"
+   ]
+  },
+  {
+   "keep": "d9e5167e-ad60-47d8-883d-b47b6eee2d9d",
+   "gone": "ad0e4d69-31c0-4c1b-95b6-f1fc7558bd89",
+   "name": "ДАВ Део Адванс Талко 150мл",
+   "members": [
+    "2b5a13cb-3e5d-438f-aa82-8b8efb32ec9c"
+   ]
+  },
+  {
+   "keep": "8803571b-7e23-4281-99ff-521a6449c1f0",
+   "gone": "a22571b9-68d8-47c9-b0a9-e7a3f687d9e4",
+   "name": "ДАВ Део Спреј Advance",
+   "members": [
+    "6f8b8681-3540-4f35-a552-7d26d440c197"
+   ]
+  },
+  {
+   "keep": "8f5cfa2d-15cc-4504-a3d6-ae3ed2dd3f92",
+   "gone": "b6a28188-f5b2-4059-a0ac-1341971708a3",
+   "name": "ДАВ Advance 72h Pomengranate",
+   "members": [
+    "9c6e05f5-48c3-4f72-b16c-8d7364fa2b1c"
+   ]
+  },
+  {
+   "keep": "8f5cfa2d-15cc-4504-a3d6-ae3ed2dd3f92",
+   "gone": "43366bb8-164d-4a21-b0b2-4457c64b1ae1",
+   "name": "ДАВ Део Калинка 150мл",
+   "members": [
+    "7bee0358-6885-4bfd-9c3e-b10123d27acb"
+   ]
+  },
+  {
+   "keep": "65525193-6789-4c76-b9c4-7e47bd96ce44",
+   "gone": "d1aa0871-962c-4e0c-aac9-a026d2044e8c",
+   "name": "ДАВ Advanced Care 72h Coconut Дезодоранс",
+   "members": [
+    "46aa1b75-1d58-4c56-953b-e340618db034"
+   ]
+  },
+  {
+   "keep": "9fce7cf1-0500-45cb-8e87-ef13c7afd8ad",
+   "gone": "102116ec-61d3-4d7d-9d5b-bb911d4324e5",
+   "name": "ДАВ Deo Spray Dragon Fruit 150мл",
+   "members": [
+    "7c501ddb-213d-447c-ae35-96dcee73c60f"
+   ]
+  },
+  {
+   "keep": "9fce7cf1-0500-45cb-8e87-ef13c7afd8ad",
+   "gone": "41264ab4-d4e2-48cc-8299-2a3eb1d21ae0",
+   "name": "ДАВ Део Спреј Адвансд Драгон Фруит 159мл",
+   "members": [
+    "9d273aa7-5da7-420f-831c-b75735202b81"
+   ]
+  },
+  {
+   "keep": "9fce7cf1-0500-45cb-8e87-ef13c7afd8ad",
+   "gone": "faec8ea6-ce3b-4779-8541-e7fe3471c270",
+   "name": "ДАВ Адванс 72ч Драгон Фрут",
+   "members": [
+    "ea2f7080-6d36-4ddc-9ef0-9b48fa43c7da"
+   ]
+  },
+  {
+   "keep": "1c70bef7-b19e-4506-9869-ffe0c0c4094f",
+   "gone": "e57aaaa5-7f0f-4055-b1c0-ffbcb392af0c",
+   "name": "ДАВ Део Адванс Мача 150мл",
+   "members": [
+    "7bb7f495-47af-457b-bb20-a1e447eff1ba"
+   ]
+  },
+  {
+   "keep": "1c70bef7-b19e-4506-9869-ffe0c0c4094f",
+   "gone": "02a07ba3-9f37-4d53-b546-221879241cd1",
+   "name": "ДАВ Део Спреј Адвансд Мача 150мл",
+   "members": [
+    "97986590-35b1-465e-9c4f-bd632c93aa34"
+   ]
+  },
+  {
+   "keep": "0c662d61-c281-4694-aa4e-f1958d09ab5a",
+   "gone": "b5c37825-62d9-4186-9797-796b3398b6f0",
+   "name": "ДАВ Deo Spray Soft Feel 150мл",
+   "members": [
+    "da350e65-f794-4470-97b4-49936d86ebf7"
+   ]
+  },
+  {
+   "keep": "0c662d61-c281-4694-aa4e-f1958d09ab5a",
+   "gone": "19092860-5921-44ec-b63a-1da64c0fa5a1",
+   "name": "ДАВ Део Спреј Адвансд Софт Фил 150мл",
+   "members": [
+    "ed8baae6-aa5d-44a7-abc9-6f9fa53925e0"
+   ]
+  },
+  {
+   "keep": "0c662d61-c281-4694-aa4e-f1958d09ab5a",
+   "gone": "e1cb6d4d-4db6-4992-a02b-b48fcdcdf2c6",
+   "name": "ДАВ Спреј Soft Feel 150мл",
+   "members": [
+    "5e92d083-57fe-4111-9b85-b973291b8457"
+   ]
+  },
+  {
+   "keep": "a1f97d8a-3bff-442c-9ae3-41bba7bf17df",
+   "gone": "850201f5-ba52-4267-9a08-aa44f9207b7a",
+   "name": "ДАВ Део Адванс Б. Финиш 150мл",
+   "members": [
+    "f5fb0f37-c714-41bb-a416-dd4bbc297d33"
+   ]
+  },
+  {
+   "keep": "a1f97d8a-3bff-442c-9ae3-41bba7bf17df",
+   "gone": "0f47e3ea-5573-4c5b-bfb0-4a0a1d62975c",
+   "name": "ДАВ Део Спреј Бјути Финиш 150мл",
+   "members": [
+    "5d686e3c-7fb8-42e4-9ef6-7e8101f3ebe1"
+   ]
+  },
+  {
+   "keep": "fb77f0c1-3e50-4ac3-8948-f879b41ad74d",
+   "gone": "bf6200ca-ccf4-4327-b925-f9c21c3cb920",
+   "name": "ДАВ Део Адванс Бери Ватерлили 150мл",
+   "members": [
+    "d711f3ce-ae28-4a6c-a3b9-b4aa2630c16e"
+   ]
+  },
+  {
+   "keep": "fb77f0c1-3e50-4ac3-8948-f879b41ad74d",
+   "gone": "95d72e11-d153-4e65-8525-8f6c05b151fe",
+   "name": "ДАВ Део Спреј Адванс Воден Лилјан 150мл",
+   "members": [
+    "c55a2b4b-624a-4d8b-8b22-8a728b35a0db"
+   ]
+  },
+  {
+   "keep": "fb77f0c1-3e50-4ac3-8948-f879b41ad74d",
+   "gone": "8093df18-254b-4422-84a7-5795083ab642",
+   "name": "ДАВ Дове Део Спреј Адвансд Кеар Бери Ватерлили 150мл",
+   "members": [
+    "6b6a0659-dab5-4ea0-bd7e-1275cbf2a40a"
+   ]
+  },
+  {
+   "keep": "7cd7c03c-8a4d-41b2-b916-757858fde3c9",
+   "gone": "4ce4d8b8-bfe7-4188-9c2c-a9caab59da98",
+   "name": "ДАВ Део Спреј Аоб Лаванда/Камилица 150мл",
+   "members": [
+    "f8ad96a6-c083-40b0-9d80-695a7b5bc81b"
+   ]
+  },
+  {
+   "keep": "7cd7c03c-8a4d-41b2-b916-757858fde3c9",
+   "gone": "e75dc9fc-74ce-432d-b55e-ffff581b2858",
+   "name": "ДАВ Део Спреј За Цело Тело Лаванда И Камилица 150 мл",
+   "members": [
+    "3336fbfb-eb5b-4761-9f7b-9a3b69c9ce4e"
+   ]
+  },
+  {
+   "keep": "58e53d00-9361-4528-bcf0-232ae245b5f1",
+   "gone": "c747074f-8b6f-4cb7-a67d-9b287dc4b46c",
+   "name": "ДАВ Део Спреј Аоб Малина И Роза 150мл",
+   "members": [
+    "7f78a2a2-2584-4373-a527-e0c0e7ee7823",
+    "1978bb4a-d761-4a96-ac46-1147f0e3cecc"
+   ]
+  },
+  {
+   "keep": "58e53d00-9361-4528-bcf0-232ae245b5f1",
+   "gone": "01784957-9cee-4b52-82b2-011c57a88f47",
+   "name": "ДАВ Дезодоранс AOB Малина/Роза Жени 150мл",
+   "members": [
+    "c5146a07-fb66-444d-8f14-64b53e1c3fc9"
+   ]
+  },
+  {
+   "keep": "6fe048ab-7595-4936-a9af-caf6cfdef715",
+   "gone": "a17e594d-ccbb-4a70-a2b0-f165498bdfa4",
+   "name": "ДАВ Део Фрути Фреск 150мл",
+   "members": [
+    "bc3eb628-b92e-4d30-993d-12d787ef4482"
+   ]
+  },
+  {
+   "keep": "63a0f025-943e-4e83-b088-1e645393b17e",
+   "gone": "349b9631-083f-41d2-9fdc-ef86b40de2bf",
+   "name": "ДАВ Део Фреш Тач 150мл",
+   "members": [
+    "f3f8944f-ac70-4295-939a-b82f57c350c7",
+    "a767e47a-fb83-44b3-b51b-67ca9789bbdd"
+   ]
+  },
+  {
+   "keep": "63a0f025-943e-4e83-b088-1e645393b17e",
+   "gone": "4ff81df5-8e7e-454f-baa7-bb4f25260f91",
+   "name": "ДАВ Fresh Touch DEO Spray",
+   "members": [
+    "f80d1b2a-c9e2-46de-8043-119323e598a2"
+   ]
+  },
+  {
+   "keep": "fc0473b2-9ef8-4ca8-b685-2b62aff52c88",
+   "gone": "d9e7ec58-3ee4-4221-958a-2a96f229726d",
+   "name": "ДАВ Invisible Fresh 48h DEO Spray",
+   "members": [
+    "2a65ea82-d328-48b5-ae06-ca104127ee03"
+   ]
+  },
+  {
+   "keep": "9cb4f37e-26b2-4c46-aaa1-d6272ea8e779",
+   "gone": "f5b9ae11-f950-4251-bdb9-5f857cb9dd87",
+   "name": "ДАВ Део Спреј Пешн Фруит 150 мл",
+   "members": [
+    "cfa67430-e62d-4606-83d8-4e312a6dc032"
+   ]
+  },
+  {
+   "keep": "9cb4f37e-26b2-4c46-aaa1-d6272ea8e779",
+   "gone": "32e10a8a-b470-4acf-855c-419e0e6d94e8",
+   "name": "ДАВ Гоу Фреш Пашн Фрут Део",
+   "members": [
+    "04d6ca63-7242-4356-9a7e-8316a46116c8"
+   ]
+  },
+  {
+   "keep": "6d0b979e-d27d-4b55-a1b3-ea479f58028a",
+   "gone": "f1475ae6-31c0-4d76-b2b3-d6242257b324",
+   "name": "ДАВ Рол Он Оригинал Вомен 50мл",
+   "members": [
+    "0b1b81fe-6cad-49bd-848f-82221c756f45"
+   ]
+  },
+  {
+   "keep": "b968f3cd-82b8-436f-b15c-4ee9dbf1b9f3",
+   "gone": "f1259fff-5b79-4429-806e-5a3adf6825ef",
+   "name": "ДАВ Део Рол Он Печурка 50мл",
+   "members": [
+    "5f0bcc2b-1831-4bb2-8f51-717303ea3ffd"
+   ]
+  },
+  {
+   "keep": "84b30fd2-8687-4b6e-ace3-e3aee2a07011",
+   "gone": "7ab397f0-c033-40e8-9e00-76bf5c6716cc",
+   "name": "ДАВ Стик Оригинал",
+   "members": [
+    "d02d88d9-3d7d-4573-a8c3-841440cb400f"
+   ]
+  },
+  {
+   "keep": "97ca680f-ba61-43b8-b833-31c3f2ae3437",
+   "gone": "0b82ecec-9902-4579-82ed-ff37810dd4de",
+   "name": "ДАВ Дезодоранс Стик Original Classic 50мл",
+   "members": [
+    "ceea71a7-b0f2-4f96-8ff5-d0c1c70f61da"
+   ]
+  },
+  {
+   "keep": "a624729a-1a67-4be0-87e3-9f1f392be57b",
+   "gone": "1ad99e83-b35f-4508-97bb-299e69232ead",
+   "name": "ДАВ Део Стик Адванс Инвисибл Драј 50мл",
+   "members": [
+    "b0f05cf7-a889-4386-8e43-993db7dda5ef"
+   ]
+  },
+  {
+   "keep": "a624729a-1a67-4be0-87e3-9f1f392be57b",
+   "gone": "11c596e4-e4b2-4528-a88a-5db1cb9c7735",
+   "name": "ДАВ Дезодоранс Стик Invisible Dry 50мл",
+   "members": [
+    "2fbe7ac5-0829-480b-80f8-dddc08b7bd4c"
+   ]
+  },
+  {
+   "keep": "0563dd06-fc4c-4de1-8fc5-63190b629810",
+   "gone": "e87879c2-ca0f-4aa0-9c4b-32d65bd1d28d",
+   "name": "ДАВ Дезодоранс Стик Advance Круша 50мл",
+   "members": [
+    "5b9ded70-7772-4476-9550-07650c530051"
+   ]
+  },
+  {
+   "keep": "ff3f71c7-8005-49ae-951f-f58608eff115",
+   "gone": "f200f8fe-8d97-4ae4-a0b3-2e92bd6fe930",
+   "name": "ДАВ Дове Део Стик Аоб Лаванда Камилица 75мл",
+   "members": [
+    "91e0879b-36b5-4289-ae5a-612eeeec3788"
+   ]
+  },
+  {
+   "keep": "754d3884-3596-4d07-85ea-12d2674ccd6e",
+   "gone": "7cda9169-fd06-471a-9c5f-9a5c69583591",
+   "name": "ДАВ Deo Advance Men Extra Fresh 150мл.",
+   "members": [
+    "4aabe535-884d-4972-a3bb-a0d444ee9e91",
+    "044d5825-c25c-4bea-8452-05d58dbd6fb5",
+    "be915e40-e692-4d89-818a-6dba3bcdf647"
+   ]
+  },
+  {
+   "keep": "3c25e827-1392-4cd9-b7e5-927b88f55ea7",
+   "gone": "c9b42906-1a52-464a-bb40-76e291b62526",
+   "name": "ДАВ Део Спреј Екстра Фреш 150мл",
+   "members": [
+    "328acb0a-09d6-4fdf-bac8-377758eaaeb3",
+    "a3ca43ab-4665-4215-8238-4c9b53469c74",
+    "e7820e0b-3ddc-46ef-95be-9c4d27f90b7f",
+    "fb8fe447-9f42-4b02-86e3-17a58b0ef518"
+   ]
+  },
+  {
+   "keep": "3c25e827-1392-4cd9-b7e5-927b88f55ea7",
+   "gone": "0b99dfb0-9b01-4cee-8d53-dcbb13c9b5cb",
+   "name": "ДАВ Men Extra Fresh Дезодоранс",
+   "members": [
+    "73e80826-327c-4c07-9832-c216f8cd1b54"
+   ]
+  },
+  {
+   "keep": "d5b5fc19-4214-4f0d-9932-780f9508cf73",
+   "gone": "9df55c67-4895-40e4-a151-6a8f0cad1698",
+   "name": "ДАВ Мен Адванс Клин Комфорт Део Спреј 150мл",
+   "members": [
+    "cdecbdb6-dbd8-4d1b-ac32-efd484f6151d",
+    "e856b8e7-dbd7-45ba-89d9-7b7df27ce372"
+   ]
+  },
+  {
+   "keep": "d5b5fc19-4214-4f0d-9932-780f9508cf73",
+   "gone": "3745780b-e445-4aae-983e-20bd06ea0933",
+   "name": "ДАВ Део Адванс Клин Комфорт Мен 150мл",
+   "members": [
+    "b6b9e145-b3db-461c-8a08-010108c79ce1",
+    "de60735a-4b55-47f9-aa9f-49a5b7500624"
+   ]
+  },
+  {
+   "keep": "d5b5fc19-4214-4f0d-9932-780f9508cf73",
+   "gone": "2da25a72-267b-4e04-b8e2-7773ee40b211",
+   "name": "ДАВ Advance 72h Clean Comfort",
+   "members": [
+    "0d5c0dcf-448f-4da6-9cdd-39fbf0024bef"
+   ]
+  },
+  {
+   "keep": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "gone": "4afbb06b-b4cb-4d5e-ab29-f48665f1eb85",
+   "name": "ДАВ Men Clean Comfort Дезодоранс 48h",
+   "members": [
+    "4f6743cd-5214-482a-b53f-d7e0d372aa23",
+    "2908e28f-e5e9-4a0d-ab46-5269db2148f7"
+   ]
+  },
+  {
+   "keep": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "gone": "410cf59d-b757-429b-94f0-286756f7c7e7",
+   "name": "ДАВ Мен Део Спреј Клин Комфорт 48ч 150мл",
+   "members": [
+    "60c60611-59b1-4864-b8b0-b6e14e2e6e4d"
+   ]
+  },
+  {
+   "keep": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "gone": "aa679856-f86d-49b1-bdbf-9e3e7bc00ded",
+   "name": "ДАВ Clean Comfort DEO Spray",
+   "members": [
+    "e86fe53f-6d2f-473a-8653-92162770e99f"
+   ]
+  },
+  {
+   "keep": "f2029663-ccac-449e-b02d-2dd7f1e80e5c",
+   "gone": "81d76913-5728-4c23-8b8e-3c23fc2ae241",
+   "name": "ДАВ Спреј Clean Мажи 150мл",
+   "members": [
+    "891f3881-a4ca-4854-855a-06e6b294f644"
+   ]
+  },
+  {
+   "keep": "7c96094e-42ea-4c54-aa67-ae78b337f79a",
+   "gone": "b589a71b-bd9b-48a0-bd41-7388d987f2a9",
+   "name": "ДАВ Део Адванс Инвизбл Мен 150мл",
+   "members": [
+    "daec5304-498d-4508-aa1e-b4a90c7bcb54"
+   ]
+  },
+  {
+   "keep": "7c96094e-42ea-4c54-aa67-ae78b337f79a",
+   "gone": "d67c62fb-62bc-43c3-b40c-680ff6c34182",
+   "name": "ДАВ Advance Invisible Dry Спреј Мажи 150мл",
+   "members": [
+    "cdf2949d-f8d5-4ba2-b269-3ddebdf4f134"
+   ]
+  },
+  {
+   "keep": "7c96094e-42ea-4c54-aa67-ae78b337f79a",
+   "gone": "a461a140-743c-4dfd-8720-f57592d06c24",
+   "name": "ДАВ Део Инвизибл Драј 150мл",
+   "members": [
+    "871de6fa-291f-4d1c-9356-45c079738795"
+   ]
+  },
+  {
+   "keep": "7011e123-2532-4fc2-9a96-2216861d1108",
+   "gone": "0e2acb51-0cca-4e7c-a104-a6a066ef956c",
+   "name": "ДАВ Deo Advance Men Fresh Invisible 150мл.",
+   "members": [
+    "477e1dbe-8f16-45b8-941a-b6ed7fadfa69"
+   ]
+  },
+  {
+   "keep": "7011e123-2532-4fc2-9a96-2216861d1108",
+   "gone": "a94478df-e3d1-4a9a-9795-9045082e8d94",
+   "name": "ДАВ Дезодоранс Advance Fresh Invisible Мажи 150мл",
+   "members": [
+    "8896ad4b-474a-4481-9254-1caaf5a1bfee"
+   ]
+  },
+  {
+   "keep": "7011e123-2532-4fc2-9a96-2216861d1108",
+   "gone": "c330d555-4494-4f98-82ee-c64bd393e8f9",
+   "name": "ДАВ Дове Мен Део Спреј Фреш Инвизибл 150мл",
+   "members": [
+    "bf886a22-3dd9-456b-aef4-36b51c5cf78e"
+   ]
+  },
+  {
+   "keep": "7011e123-2532-4fc2-9a96-2216861d1108",
+   "gone": "499c8801-7889-484e-b8f9-4c31992b9a35",
+   "name": "ДАВ МН Део Спреј Фреш Инвизибл Бомл",
+   "members": [
+    "33138791-0f27-498d-b026-18fc50148efb"
+   ]
+  },
+  {
+   "keep": "328ea302-9a90-4963-b673-b96bc43938ec",
+   "gone": "69fccea2-7f3f-4b08-9c04-7c91e6cc82c2",
+   "name": "ДАВ Део Адванс Кул Фреш Мен 150мл",
+   "members": [
+    "efb42eae-925e-4f1e-ac45-2c1c1a4267bf"
+   ]
+  },
+  {
+   "keep": "328ea302-9a90-4963-b673-b96bc43938ec",
+   "gone": "3d7d7793-9547-4f77-be10-bea90efa927c",
+   "name": "ДАВ Дове Мен Део Спреј Кер Кул Фреш 150мл",
+   "members": [
+    "0fa60c4a-64e4-4530-84b5-4444a5695d07"
+   ]
+  },
+  {
+   "keep": "328ea302-9a90-4963-b673-b96bc43938ec",
+   "gone": "f3757364-b427-47c6-be70-2a8d0abbef49",
+   "name": "ДАВ Део Спреј Кул Фреш 150мл",
+   "members": [
+    "782beb85-74c9-4c4d-8f1e-5f7fbb2e8e3f"
+   ]
+  },
+  {
+   "keep": "acb29393-1d8d-4473-b3af-4d07c47b1d8d",
+   "gone": "d4fa3503-e4d8-4582-a456-da928b4fab8b",
+   "name": "ДАВ Део Адванс Спорт Актив 150мл",
+   "members": [
+    "a1b4c0bb-b7a8-4483-9f77-dd4bc7e1aacf"
+   ]
+  },
+  {
+   "keep": "acb29393-1d8d-4473-b3af-4d07c47b1d8d",
+   "gone": "fc22e705-2e98-4fc4-bb92-8b5dd652f26b",
+   "name": "ДАВ Део М Спорт 150мл",
+   "members": [
+    "b2d89b39-c91a-4a83-b436-e92d3afaddb4",
+    "fedef8a8-c1fe-4bc6-aec3-b2910940f398"
+   ]
+  },
+  {
+   "keep": "6fb13239-1918-40e6-8e6e-654f46df86bd",
+   "gone": "ed5f7b62-05a1-41e5-beef-0f4c26586fd1",
+   "name": "ДАВ Deo Advance Vanilla Men 150мл.",
+   "members": [
+    "efd168c4-f747-4d26-96da-dcaeaf4c73d6"
+   ]
+  },
+  {
+   "keep": "de44168a-410a-48ad-bea0-985a1516d9ad",
+   "gone": "888d272d-4eb3-4084-aac7-2c89fb3de918",
+   "name": "ДАВ Дове Део Адванс Актив Фифа 26 Мен 150мл",
+   "members": [
+    "1afa1260-44ec-463e-bfd8-15f54d834d1d"
+   ]
+  },
+  {
+   "keep": "de44168a-410a-48ad-bea0-985a1516d9ad",
+   "gone": "11763c45-4107-4f9c-b1ad-7b5df6541ffc",
+   "name": "ДАВ Men Advance Fifa Спреј",
+   "members": [
+    "2fa7318f-eae3-4fe3-8e93-6c97211c18ba"
+   ]
+  },
+  {
+   "keep": "de44168a-410a-48ad-bea0-985a1516d9ad",
+   "gone": "50bc0a95-e33e-4b90-ab97-e01e346fdd6a",
+   "name": "ДАВ Deo Spray Active Comfort Fifa 2026 150мл",
+   "members": [
+    "26a083f8-fb0e-4659-b106-71015b0508c6"
+   ]
+  },
+  {
+   "keep": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "gone": "367b6805-e056-4fb4-8a59-613504c8f555",
+   "name": "ДАВ Deo Men Marine 150мл.",
+   "members": [
+    "90ed958c-048a-423b-976d-2cece40d5bd4"
+   ]
+  },
+  {
+   "keep": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "gone": "4d76fce0-130a-41d7-b3a8-efca3bca391e",
+   "name": "ДАВ Дезодоранс AOB Marine Мажи 150мл",
+   "members": [
+    "8484a8c7-5c64-4b80-ba8d-aa4b7f0ea313"
+   ]
+  },
+  {
+   "keep": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "gone": "ff608d44-71ae-4aff-b022-937f7702a71a",
+   "name": "ДАВ Део Аоб Марин 150мл",
+   "members": [
+    "48d32a4a-633c-4756-a3da-b9f2e0c2893b"
+   ]
+  },
+  {
+   "keep": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "gone": "13fc93fc-98fd-4b02-a206-a1ff597d49ce",
+   "name": "ДАВ Део Спреј Марине 150мл",
+   "members": [
+    "a8ef5acc-d747-41d7-ae3f-d60adfdd4e5c",
+    "b1b54689-a5d9-485b-af44-c10d75a6a58a"
+   ]
+  },
+  {
+   "keep": "a6d497f0-09b1-4e57-a913-33ea6b097223",
+   "gone": "0a6fc719-5a88-4ed9-a131-b7a7067e9270",
+   "name": "ДАВ Dove Aob Marine Deo Spray 150мл",
+   "members": [
+    "ef73e4b0-bb5d-47ca-9fd9-b73fbb714f40"
+   ]
+  },
+  {
+   "keep": "d16cde8f-7ea9-4143-850f-30dcd636b611",
+   "gone": "a25023a9-5608-4da7-8c3c-2cae331887f8",
+   "name": "ДАВ Део Спреј Велур 150мл",
+   "members": [
+    "2c19eb3d-b479-49bb-bdad-e1236b7c0d1c",
+    "dd3a8062-cfa0-44a5-920c-49414295a7f9"
+   ]
+  },
+  {
+   "keep": "987b76e7-69c2-4f3d-be8c-922cd64da356",
+   "gone": "e46e0451-714a-4e11-9d17-da8e265bbe1c",
+   "name": "ДАВ Dove Aob Fig & Suede Deo Spray",
+   "members": [
+    "b601a055-84c7-4567-bbcf-b05c00dce9fe"
+   ]
+  },
+  {
+   "keep": "30a27888-9664-498a-b8e7-7f7593025121",
+   "gone": "dfa6e9ca-2f76-4a92-b02a-5da23c987085",
+   "name": "ДАВ Мен Део Спреј Бамбус/Алое 150мл",
+   "members": [
+    "ed19f492-da9c-4692-a10d-8b2a88b27043"
+   ]
+  },
+  {
+   "keep": "30a27888-9664-498a-b8e7-7f7593025121",
+   "gone": "cbe49a69-401b-42f0-b0c5-beb96376a621",
+   "name": "ДАВ AOB Bamboo & Aloe DEO",
+   "members": [
+    "577b0c81-c101-4773-8cd7-13bac0dcbfb2"
+   ]
+  },
+  {
+   "keep": "d6fba75a-0b89-4e0d-8826-f9217f885780",
+   "gone": "9b1ca1e1-af3a-43d0-8194-169bf254b3e3",
+   "name": "ДАВ Men Energising Дезодоранс 48h",
+   "members": [
+    "47ec3ed4-b3f9-4f9f-8536-8b3fdfd86832"
+   ]
+  },
+  {
+   "keep": "bdc828ff-97ed-43bc-80ba-0837e8e2c27b",
+   "gone": "cabf67f9-c700-45ae-bd84-59d3d929cf87",
+   "name": "ДАВ Men Classic Спреј",
+   "members": [
+    "fa8a3881-c7f1-41a8-b922-30e09b7187db"
+   ]
+  },
+  {
+   "keep": "6155da71-9cf8-43b0-8155-7063912beb80",
+   "gone": "b571d7a4-4a39-4eb2-a4c8-39d71629f790",
+   "name": "ДАВ Стик Адванс Клин Комфорт Мен 50мл",
+   "members": [
+    "a6d1831b-724d-4e28-bca2-caf5f9afef34",
+    "bd6d81e3-e100-4520-a229-847e313933ff",
+    "13bed8cb-006f-47ab-ad96-a0bdbc56fa18"
+   ]
+  },
+  {
+   "keep": "f6055361-2e22-482b-a99c-af0c536cae53",
+   "gone": "374d39ec-c849-4f72-85f6-b0cd46c4c2e7",
+   "name": "ДАВ Стик Кул Фреш 50мл",
+   "members": [
+    "0d782fc8-a64a-4e52-8d77-6f25dacb62a6"
+   ]
+  },
+  {
+   "keep": "f6055361-2e22-482b-a99c-af0c536cae53",
+   "gone": "9f5dcd42-96a3-4b98-b368-ae7f1c8d97b0",
+   "name": "ДАВ Стик Кул Фреш Мен 50мл",
+   "members": [
+    "aec36b53-90d8-418f-a7a9-8b148e46de09"
+   ]
+  },
+  {
+   "keep": "f6055361-2e22-482b-a99c-af0c536cae53",
+   "gone": "a1515d88-abea-42d1-a565-04f794fc0d0f",
+   "name": "ДАВ Део Стик За Мажи Кул Фреш",
+   "members": [
+    "db2b0cef-4fc3-4593-96e4-da60c6cab963"
+   ]
+  },
+  {
+   "keep": "25099bb9-201a-4e66-b205-346a2508a670",
+   "gone": "a7e2aefa-088b-4be3-ae7d-79dc6a2a7a6f",
+   "name": "ДАВ Део Стик Адванс Екстра Фреш За Мажи 50мл",
+   "members": [
+    "8328ce18-5926-4e23-95fe-f72c2684b25a"
+   ]
+  },
+  {
+   "keep": "1fcfaa61-7c14-4204-8d28-760184ead577",
+   "gone": "02693fce-f85a-4abe-b991-059b3a39b9d1",
+   "name": "ДАВ Рол Он За Мажи Инвизибл Драј 50мл",
+   "members": [
+    "fdeb1104-ab1c-4be7-891d-6bada2a5b957"
+   ]
+  },
+  {
+   "keep": "55284b65-cd3b-470e-85a2-be58534bf8dc",
+   "gone": "27b0eabb-4dbc-434b-bf82-291539657a6c",
+   "name": "ДАВ Сапун Драј Оил 90/100гр",
+   "members": [
+    "f3d63b68-fb3b-4ab1-9dd7-e2aa12e7566d"
+   ]
+  },
+  {
+   "keep": "c7aa2dbf-ba51-4f93-89ce-0d63454589d1",
+   "gone": "ba34e0a8-65d0-49bc-aba1-0ab84da92f92",
+   "name": "ДАВ Фреш Тач Сапун 90гр",
+   "members": [
+    "fc1bf67a-231b-42dd-b556-0291b43017b5"
+   ]
+  },
+  {
+   "keep": "c7aa2dbf-ba51-4f93-89ce-0d63454589d1",
+   "gone": "81406af4-f2ba-407a-a60e-6c1224daefa4",
+   "name": "ДАВ Сапун Фреш 100г",
+   "members": [
+    "1ad51be0-930b-49d9-92f6-f4fd016a58e4"
+   ]
+  },
+  {
+   "keep": "e6cfffa9-739b-4004-9c06-87cb54a4f3dd",
+   "gone": "580ad6d2-d0c3-4163-8252-afa24cc8ba8d",
+   "name": "ДАВ Ексфолијатинг Сапун 90гр",
+   "members": [
+    "64bce4b2-6738-4f44-a22b-c64cecb4615b"
+   ]
+  },
+  {
+   "keep": "e6cfffa9-739b-4004-9c06-87cb54a4f3dd",
+   "gone": "3b86149d-e9c1-4aeb-b8d1-6078b8427fe8",
+   "name": "ДАВ Сапун Ексолатинг 90г",
+   "members": [
+    "cc5467b0-4379-437a-9381-020a0236cbc8"
+   ]
+  },
+  {
+   "keep": "e6cfffa9-739b-4004-9c06-87cb54a4f3dd",
+   "gone": "e62ddcd9-d496-4285-a193-cfcc14944ddd",
+   "name": "ДАВ Сапун Џентл Екфолиатинг 90г",
+   "members": [
+    "221e3a2a-2043-4444-bf46-686680d8afc4"
+   ]
+  },
+  {
+   "keep": "095999e0-7a57-4224-8c7a-3c55fa9cc6e9",
+   "gone": "837719d3-2ecc-43fc-9b9a-5a29e120d418",
+   "name": "ДАВ Сапун 100г/90г Пинк",
+   "members": [
+    "a5ecdf4d-2a0b-496a-9a39-95b4264ca5e7"
+   ]
+  },
+  {
+   "keep": "5543e660-17c8-438c-8b42-d8d477be7352",
+   "gone": "a94f3856-267d-4760-8b55-7fcf22f639c3",
+   "name": "ДАВ Sapun Shea Puter 100г",
+   "members": [
+    "38478ca6-23c3-452c-8bef-0393a06934e2"
+   ]
+  },
+  {
+   "keep": "e8e4e12b-e128-4728-b507-d8a5214dcd53",
+   "gone": "2e5e14ff-e66f-4a35-914d-d01a23de337e",
+   "name": "ДАВ Крем Сапун 100г",
+   "members": [
+    "ce68647f-bcb1-4bfc-8cad-2e254d973c0d",
+    "e61f2e50-e1b5-4c9d-8675-328826ceb419"
+   ]
+  },
+  {
+   "keep": "e8e4e12b-e128-4728-b507-d8a5214dcd53",
+   "gone": "d98b39be-30c6-4c44-80fb-0c3e760c385d",
+   "name": "ДАВ Сапун Бјути Креам 90г",
+   "members": [
+    "f7138922-aa61-4284-8d66-74fb4e8e208f"
+   ]
+  },
+  {
+   "keep": "e8e4e12b-e128-4728-b507-d8a5214dcd53",
+   "gone": "57b674d8-8d2d-4347-8268-37fab604cecd",
+   "name": "ДАВ Beauty Cream Bar Original Сапун",
+   "members": [
+    "7844664c-322f-4c04-95ee-340144368a1f"
+   ]
+  },
+  {
+   "keep": "e8e4e12b-e128-4728-b507-d8a5214dcd53",
+   "gone": "a5deb6f8-d8c3-4620-aa8c-74533cac5337",
+   "name": "ДАВ Сапун Класик 90г",
+   "members": [
+    "202fb7fa-1961-4152-8f64-4da7146bbfd8"
+   ]
+  },
+  {
+   "keep": "1720c64e-ef16-4e0c-afbc-308215021068",
+   "gone": "69334a5f-442b-4702-bd6d-846a72e23312",
+   "name": "ДАВ Сапун 90гр Кукумбер",
+   "members": [
+    "069318b6-e91d-4537-9fab-f4a92e83db0f"
+   ]
+  },
+  {
+   "keep": "c266f777-4c3c-4586-a8a1-da898fd20e0a",
+   "gone": "ba55e7dd-520a-445e-9efd-2ab145768ea3",
+   "name": "ДАВ Сапун Relaxing Кокос 90г",
+   "members": [
+    "8b3a00ab-b3ed-4a7e-90a8-3d06da0cf5b6"
+   ]
+  },
+  {
+   "keep": "79b9fdbe-6230-44b5-9297-86cc0494337a",
+   "gone": "792180c7-39f3-48a2-980a-014cfc1d7b81",
+   "name": "ДАВ Крема За Раце Мача 75мл",
+   "members": [
+    "49b070ab-5399-4719-87f2-ed05489a3d17"
+   ]
+  },
+  {
+   "keep": "09401dd1-bffb-4a72-bc76-d546dfc8e682",
+   "gone": "4f3971f0-a80e-4abc-a23a-2746e5ba05c1",
+   "name": "ДАВ Есеншл Кеар Крема За Раце",
+   "members": [
+    "baafc192-b802-4974-898e-04cec6d7ddd7"
+   ]
+  },
+  {
+   "keep": "7e7a552e-7653-4e0d-982e-2fb21dea61de",
+   "gone": "d7daa2d8-d41e-40bc-a310-f1b77a98264c",
+   "name": "ДАВ Протект 3во1 Крема За Раце",
+   "members": [
+    "db3fec73-0a60-4e78-84dd-d7b89be738bb"
+   ]
+  },
+  {
+   "keep": "b301cfc9-8de0-4861-86c7-1eedc1053b10",
+   "gone": "746df724-2bff-47b8-9569-98fba57d0789",
+   "name": "ДАВ Крема Интензив 150мл",
+   "members": [
+    "f4fb5e1f-d326-4f26-91ad-9c51fa68272e"
+   ]
+  },
+  {
+   "keep": "31697b5b-a970-4fde-b79b-ae16cfa7fcbf",
+   "gone": "1009b1b8-9c8f-408f-9ba8-7cbfb17f8949",
+   "name": "ДАВ Лосион За Тело Ши Путер 400мл",
+   "members": [
+    "76e634e8-e3b3-4850-bcbc-170631e6659d"
+   ]
+  },
+  {
+   "keep": "bab0e3e1-f231-481f-a289-95789ffb501e",
+   "gone": "03d0ddcf-d71b-4c16-8a4f-64381f16d3ec",
+   "name": "ДАВ Дов Балсам За Усни Есеншл",
+   "members": [
+    "be22c13a-62f6-413b-800e-46750b83dc54",
+    "5e937c41-44b1-40f4-aebc-826bba242cf7"
+   ]
+  },
+  {
+   "keep": "6c558d5a-b674-4b14-be9a-b9be9a7e05c3",
+   "gone": "35b7cdec-6c91-4264-9180-6a40b1c332c9",
+   "name": "ДАВ Лабело Хидро",
+   "members": [
+    "451fbbda-b325-4cd2-aabe-e8016757ae9b"
+   ]
+  }
+ ],
+ "images": []
+}

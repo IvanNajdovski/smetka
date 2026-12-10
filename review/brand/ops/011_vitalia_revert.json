@@ -1,0 +1,383 @@
+{
+ "brand": {
+  "id": "0bc2bab4-2ff7-4bb6-b8ae-343001acae60",
+  "canonical_name": "Виталија",
+  "canonical_name_en": "Vitalia",
+  "website_url": "https://www.vitalia.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/0bc2bab4-2ff7-4bb6-b8ae-343001acae60-logo-c4bd36d45a.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/0bc2bab4-2ff7-4bb6-b8ae-343001acae60-image.webp",
+  "logo_source_url": null,
+  "description": "Vitalia is the Macedonian health food maker's own brand. It makes muesli, granola and bars, nut and dried-fruit mixes, plant drinks and diet jams, with gluten-free and sugar-free lines.",
+  "notes": null,
+  "manufacturer_id": "8e8a8c45-a411-4d63-839a-550ed3454dc2"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Виталиа е сопствениот бренд на македонскиот производител на здрава храна. Произведува мусли, гранола и прачки, мешавини од јаткасти и сушено овошје, растителни напитоци и диетални џемови, со линии без глутен и без шеќер."
+  ],
+  [
+   "sq",
+   null,
+   "Vitalia është marka e vetë prodhuesit maqedonas të ushqimit të shëndetshëm. Prodhon musli, granola dhe shufra, përzierje arrash dhe frutash të thata, pije bimore dhe reçel dietik, me linja pa gluten dhe pa sheqer."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "0d0aeb24-e9ab-44da-b213-43f85b4724db",
+   "canonical_name": "ВИТАЛИЈА Протеин Гранола Кокос И Бадем 300г",
+   "canonical_name_en": "VITALIA Protein Granola Coconut And Almond 300g"
+  },
+  {
+   "id": "51fff964-311f-4b4b-8268-cf18f6c19eaf",
+   "canonical_name": "ВИТАЛИЈА Чоко Бар Нутс 35г",
+   "canonical_name_en": "VITALIA Choco Bar Nuts 35g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "898608ec-a77d-40cf-a066-a1a019df1187",
+   "from": "b662cd2c-7850-4cd8-bc9d-731edf69dee0",
+   "to": "3b629a87-9733-4c9d-b6d2-718f4abf928d"
+  },
+  {
+   "silver": "2f9078b8-8b55-411d-9c9e-e306e09c6133",
+   "from": "6c4216e7-b6cb-438b-8f84-1216032de718",
+   "to": "32d8d5b2-65f6-4124-a2c0-c89afd3d6b3f"
+  },
+  {
+   "silver": "296d1a4f-be5c-4d23-b80c-7a7346dfd10f",
+   "from": "35269804-fceb-4fb8-b906-f19e5a37eb3e",
+   "to": "c9ecf624-7cd9-4e12-962f-52b5addeab80"
+  },
+  {
+   "silver": "3c86d592-233d-4bc8-9d4e-e4c1b864ebe5",
+   "from": "35269804-fceb-4fb8-b906-f19e5a37eb3e",
+   "to": "c9ecf624-7cd9-4e12-962f-52b5addeab80"
+  },
+  {
+   "silver": "f04b65a5-0279-4be6-99a7-89ffe2482fa8",
+   "from": "35269804-fceb-4fb8-b906-f19e5a37eb3e",
+   "to": "c9ecf624-7cd9-4e12-962f-52b5addeab80"
+  },
+  {
+   "silver": "b8ac041f-4d2a-4c3f-be78-216a2deb6d0e",
+   "from": "287d5b92-f942-493f-be0e-8c43e895885c",
+   "to": "d157ea62-4287-4513-aa85-30bf40e4e742"
+  },
+  {
+   "silver": "e23d6082-3ca1-4331-8273-c05e486e0741",
+   "from": "112a7b69-92be-4f97-8033-19657324637a",
+   "to": "3f08b084-9a74-469b-9107-2b2c4d7cef39"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "cd5bd943-28aa-46df-ac14-c19ffac2f196",
+   "gone": "8b6b867c-2d70-4967-8608-4096d0b91295",
+   "name": "ВИТАЛИЈА Протеинска Гранола Кокос/Бадем 300г",
+   "members": [
+    "ec8d42e4-a609-4674-b7f5-0e85f865b143"
+   ]
+  },
+  {
+   "keep": "cd5bd943-28aa-46df-ac14-c19ffac2f196",
+   "gone": "0c56d087-1522-41d6-a60e-3c77068f3944",
+   "name": "ВИТАЛИЈА Мусли Гранола Протеин Кокос/Бадем 300гр",
+   "members": [
+    "e6010dfa-40e9-4dad-9ff2-31b2319bd390"
+   ]
+  },
+  {
+   "keep": "b4c74de4-da9a-4f0b-8570-0ff8b11b9bf1",
+   "gone": "6c4216e7-b6cb-438b-8f84-1216032de718",
+   "name": "Мусли Гранола Протеин Кокос И Бадем 60г",
+   "members": [
+    "c6e1c50b-5c94-4132-8b8b-ee08e8dde9b9"
+   ]
+  },
+  {
+   "keep": "7ac8a091-f393-41cb-95a5-ba49264378d9",
+   "gone": "974b5065-6795-4346-b534-ae0ed9a5fcf5",
+   "name": "ВИТАЛИЈА Млеко Во Прав Од Овес 300г",
+   "members": [
+    "c0ab6caf-1a97-4e43-9ba6-2473ea22dcb8"
+   ]
+  },
+  {
+   "keep": "20c67f71-1be3-4232-82c1-d5bfdbe5151f",
+   "gone": "c10e79ce-a4be-4a2b-bd8a-a725f6b400a1",
+   "name": "ВИТАЛИЈА Млеко Во Прав Од Ориз 300г",
+   "members": [
+    "11119cc0-2546-4067-a67c-08a006262b0c"
+   ]
+  },
+  {
+   "keep": "4a3b28ad-6a8e-4016-939d-bcfd15e0e491",
+   "gone": "ce9b7e33-2459-40ca-9981-6c6806907122",
+   "name": "ВИТАЛИЈА Крекер Овес Лук И Босилек 90гр",
+   "members": [
+    "6a5ab74f-44b7-4dde-8e52-00a23499526b"
+   ]
+  },
+  {
+   "keep": "e22101a9-896e-4529-a387-9f8a8a1ccb5d",
+   "gone": "7b97f3ce-496a-4a19-9229-f429385fd5a2",
+   "name": "ВИТАЛИЈА Ананас 100г",
+   "members": [
+    "9d53650c-f96e-4457-b5b2-6910540ac30e"
+   ]
+  },
+  {
+   "keep": "51fff964-311f-4b4b-8268-cf18f6c19eaf",
+   "gone": "70144548-6d71-443a-b289-cfdbfe85382f",
+   "name": "ВИТАЛИЈА Чоко И Нут Бар 35г",
+   "members": [
+    "be083bff-1946-4614-b5df-804c6640d8cb"
+   ]
+  },
+  {
+   "keep": "51fff964-311f-4b4b-8268-cf18f6c19eaf",
+   "gone": "6f7124db-26a1-40bf-a775-349c4f3f90a6",
+   "name": "ВИТАЛИЈА Бар Чоко Нутс 35г",
+   "members": [
+    "fdfb55c0-cc7c-4eb0-8dc9-18391095d008"
+   ]
+  },
+  {
+   "keep": "51fff964-311f-4b4b-8268-cf18f6c19eaf",
+   "gone": "64d1551c-7f47-4287-b4fa-364ae24654a4",
+   "name": "ВИТАЛИЈА Мусли Чоко И Јатки 35г",
+   "members": [
+    "10a44529-96bf-4fda-ae5d-4388fa3f6ef9"
+   ]
+  },
+  {
+   "keep": "cf76a905-6747-459d-8fab-ccf87f92aaf8",
+   "gone": "a54e0b4d-e2d2-4de5-89c6-1ed4027ff9d4",
+   "name": "ВИТАЛИЈА Демерара Кафеав Шеќер 500г",
+   "members": [
+    "9a961469-c2c6-45ab-9c93-b4bf9de48f46"
+   ]
+  },
+  {
+   "keep": "6cb9a6c3-52aa-4087-97b8-739f79b652cf",
+   "gone": "d5d138da-416f-4043-92ec-baaa275b5c90",
+   "name": "ГО НУТРИ Овесна Каша Чоколадо",
+   "members": [
+    "90a73b95-dbc7-4f5f-bbc3-fa6ebf0201ba"
+   ]
+  },
+  {
+   "keep": "cb9427e2-43cd-47d3-8dcf-788937e4370d",
+   "gone": "1082575a-42cc-465e-8033-5d5565500089",
+   "name": "ВИТАЛИЈА Овесна Плочка Урма, Орев, Јагода 30г",
+   "members": [
+    "ee9e548b-a5d5-4082-9fcf-68ef91291664"
+   ]
+  },
+  {
+   "keep": "807130cd-7b87-4a77-8d92-8972a5f6c137",
+   "gone": "2d91683c-965a-4156-af4f-210156385ea8",
+   "name": "ВИТАЛИЈА Плочка Сирова Портокал И Морков 30г",
+   "members": [
+    "f85c1d1a-1b9d-4faa-bf4e-8b0ab70622c9"
+   ]
+  },
+  {
+   "keep": "e0b6c805-0f85-404c-8449-7b2782c7b67a",
+   "gone": "4fe76d90-e3d4-435b-85fd-f23e3e6529ad",
+   "name": "ВИТАЛИЈА Тејкавеј Овесна Каша 85гр",
+   "members": [
+    "15472cd8-4c4f-4165-96b1-fce91e2786c8"
+   ]
+  },
+  {
+   "keep": "2a869b0f-08ea-401a-a40d-a0e016eb0c95",
+   "gone": "d6a70f41-bdc9-4892-b842-de1d8be9aac6",
+   "name": "ВИТАЛИЈА Бар Протеин Двојно Чоколадо Њпи 45гр.ВИТАЛИА(КРАТОК Рок)",
+   "members": [
+    "d8119fcc-6f2d-48e3-83bc-ef130b0038f0"
+   ]
+  },
+  {
+   "keep": "5ca3fba6-056b-431c-8308-3e4383857c56",
+   "gone": "779add93-08f1-4600-a105-496fa5af33b9",
+   "name": "ВИТАЛИЈА Бар Протеин Карамел WPI 45гр.ВИТАЛИА (Краток Рок)",
+   "members": [
+    "e9d4cc83-5dfc-4e22-b917-adb5da75fffb"
+   ]
+  },
+  {
+   "keep": "a707115a-40ee-4497-863b-30b00791c891",
+   "gone": "d3072627-ce50-4021-86ff-68c9194421ce",
+   "name": "ВИТАЛИЈА Топче Протеин, Кикири/Суво Грозје 40г",
+   "members": [
+    "201e2a5f-4a6d-40a9-b79d-5b6b81b612b7"
+   ]
+  },
+  {
+   "keep": "5a30eb6f-c6fe-4f58-811a-e33fe60706e3",
+   "gone": "29fd116b-b200-4fe6-8b4d-bfa4cd51a849",
+   "name": "ВИТАЛИЈА Засладувач Стевија 40ком",
+   "members": [
+    "dfaf12dc-1729-4126-abf1-b6cc6acf53e6"
+   ]
+  },
+  {
+   "keep": "350ba590-99a5-4c15-9708-dfde431dbb61",
+   "gone": "c91da9cc-d1a1-4499-b473-a35fea5b5753",
+   "name": "ВИТАЛИЈА Стевиа Засладувач",
+   "members": [
+    "2f02fa80-dc02-4330-8546-96e5c31938ab"
+   ]
+  },
+  {
+   "keep": "16d2647a-5c1f-46ac-ad07-48cab04eeb1e",
+   "gone": "60a6b3de-4e58-4e9a-8dbb-8c2e02ed7de4",
+   "name": "ВИТАЛИЈА Овесна Каша Пробиотик Киноа И Малина",
+   "members": [
+    "1b882ff6-3852-40ab-9f83-d07df1ecc529"
+   ]
+  },
+  {
+   "keep": "6f6d1ed5-36e4-48b1-859f-0b866b76c809",
+   "gone": "7b3e0833-23c2-4995-bb20-623bfcdb6e1e",
+   "name": "ВИТАЛИЈА Мусли Баланс Црвено Овошје 35г",
+   "members": [
+    "f3a275d7-bee2-482e-af6a-21c1ff143039"
+   ]
+  },
+  {
+   "keep": "8c821cc3-a039-44ff-bdce-0daf4717ce59",
+   "gone": "ca1b3926-9817-4a37-8ef0-1276d444875c",
+   "name": "ВИТАЛИЈА Таан Интегрален Сусам",
+   "members": [
+    "d538ef53-0063-4834-9e76-a9cbd9d5fbb0"
+   ]
+  },
+  {
+   "keep": "2e907a00-1c1a-4a61-aa0b-dfb500321aa7",
+   "gone": "39b621da-b879-4344-9ed8-97be42a51236",
+   "name": "ВИТАЛИЈА Ѓумбир 100г",
+   "members": [
+    "89d4e565-e78d-4cb0-9e5a-6b222348fcbe"
+   ]
+  },
+  {
+   "keep": "4befc6e6-0c3a-4939-b4f1-c4ebe97c3d72",
+   "gone": "79127f03-87a2-4e1f-9efc-b8a4c5d45509",
+   "name": "ВИТАЛИЈА Веган Намаз Со Лешник И Какао",
+   "members": [
+    "66fbaa51-9bdb-4807-80d4-ba7e47f36c1f"
+   ]
+  },
+  {
+   "keep": "f3daf122-caf6-487e-9140-8d17e58bf6d3",
+   "gone": "339bd4b7-61b9-48f1-8735-eeb7b078a2b1",
+   "name": "ВИТАЛИЈА Веган Крем Кикирики Какао 200г",
+   "members": [
+    "458b725d-8ce9-4f9a-b9e7-ab10fcc51082"
+   ]
+  },
+  {
+   "keep": "c943140e-4abb-40ca-934a-371c02ee5271",
+   "gone": "95760074-dce5-4f38-a604-0a98c955c5b9",
+   "name": "ВИТАЛИЈА Namaz Mleчen Kikir+Protein",
+   "members": [
+    "fe87f8e5-a42a-4969-b8f6-a41ae49ec33c"
+   ]
+  },
+  {
+   "keep": "fe3b197d-d514-4ca3-8fac-d45864ab8e9c",
+   "gone": "ac82ff5f-3081-4908-95c1-6f10d8fa0edf",
+   "name": "ВИТАЛИЈА Намаз Млечен Лешник ПРОТ.200ГР",
+   "members": [
+    "c5fca531-1546-4f14-b3dc-7691813409d3"
+   ]
+  },
+  {
+   "keep": "fe3b197d-d514-4ca3-8fac-d45864ab8e9c",
+   "gone": "44be498d-c841-4dcc-8080-b45592bb823b",
+   "name": "ВИТАЛИЈА Млечен Намаз Со Лешник И Протеин",
+   "members": [
+    "3acd15e3-9f12-4279-825e-dfe911b93cd9"
+   ]
+  },
+  {
+   "keep": "0a47327b-f9a7-4488-bfa4-ff925d0817bc",
+   "gone": "93e5591a-2f4d-44dd-a107-4290f67b3995",
+   "name": "ВИТАЛИЈА Папаја",
+   "members": [
+    "8fe7ed35-4b87-4e17-bd39-aa6095d63c8f"
+   ]
+  },
+  {
+   "keep": "98a53361-666d-4bc3-80a9-ca4a909b6748",
+   "gone": "c00ad623-2c40-40f8-82df-9ff79bd2bfda",
+   "name": "ВИТАЛИЈА Фруктин Овошен Шеќер",
+   "members": [
+    "0d82032f-b1df-43ed-94df-675d65c4a90e"
+   ]
+  },
+  {
+   "keep": "e9b5b745-c610-40e4-a2fe-5d881b482f61",
+   "gone": "bdd348cd-ad07-43a5-9cec-d9bef1d063b8",
+   "name": "ГО НУТРИ Корнфлекс Без Шеќер",
+   "members": [
+    "b2ca7f47-b58a-46b2-ae46-bfb2db3d8d35"
+   ]
+  },
+  {
+   "keep": "3831d0ad-7273-4202-b6d8-5c4d55428348",
+   "gone": "f65de0c4-5f6e-46bb-9fea-836d8e90ac6a",
+   "name": "ВИТАЛИЈА Колаче Пробиотско Путер Од Кикирики И Јаткасто Овошје",
+   "members": [
+    "69b49043-faf2-4a1c-b09a-2593104024a8"
+   ]
+  },
+  {
+   "keep": "44f2e2b6-c136-4a98-a7c3-f495e51947c8",
+   "gone": "d1800a1d-4116-46bf-9351-e3b48a6bdfa0",
+   "name": "ВИТАЛИЈА Колаче Пробиотско Темно Чоколадо И Лешник",
+   "members": [
+    "4ba9a098-db85-4bdc-bee6-93625da0e387"
+   ]
+  },
+  {
+   "keep": "44f2e2b6-c136-4a98-a7c3-f495e51947c8",
+   "gone": "5ad684ce-82cc-49a5-93c3-094b05bddc56",
+   "name": "ВИТАЛИЈА Пробио Колаче Чоколадо И Лешник 55г",
+   "members": [
+    "b5dda92c-919a-474b-9d8c-c09385445c60"
+   ]
+  },
+  {
+   "keep": "195980a6-c600-4599-998b-cf8548eae49a",
+   "gone": "55640442-4cc1-413f-bf24-183ab3ea2163",
+   "name": "ВИТАЛИЈА Колаче Пробиотско Црвено Овошје И Чиа",
+   "members": [
+    "5b1e3760-de27-4dbd-a6a4-40ec5175452a"
+   ]
+  },
+  {
+   "keep": "b1f6b46b-7fa7-4be4-b222-2402c13923d2",
+   "gone": "1c9c1c0e-1051-4b27-8da4-b989510eacd1",
+   "name": "ВИТАЛИЈА Бар Гранола Ванила Бел Крем Без Додаден Шеќер",
+   "members": [
+    "ef570dc5-b8be-4b8e-9382-8d518c3176ba"
+   ]
+  },
+  {
+   "keep": "0b133d25-556a-4339-b01f-a3265fad3817",
+   "gone": "700f5e4d-405b-472a-856d-af87c1dc8fc3",
+   "name": "ВИТАЛИЈА Бар Гранола Чоколаден Крем Без Дод. Шеќер",
+   "members": [
+    "fef308f7-ffb7-4cac-ab4d-579db2e22689"
+   ]
+  }
+ ],
+ "images": []
+}

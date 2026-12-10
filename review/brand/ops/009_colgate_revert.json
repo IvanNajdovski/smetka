@@ -1,0 +1,1199 @@
+{
+ "brand": {
+  "id": "e501f857-7cb2-490b-a06d-785a985a44f2",
+  "canonical_name": "Колгејт",
+  "canonical_name_en": "Colgate",
+  "website_url": "https://www.colgate.com",
+  "logo_url": "https://img.smetka.mk/brands/e501f857-7cb2-490b-a06d-785a985a44f2-logo-61dbd4eb5b.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e501f857-7cb2-490b-a06d-785a985a44f2-image.webp",
+  "logo_source_url": "https://www.colgate.com/content/dam/cp-sites-aem/oral-care/oral-care-center/global/logo/colgate-smile-badge-white.svg",
+  "description": "Colgate is Colgate-Palmolive's American oral care brand and one of the best-known toothpastes in the world. It makes toothpastes, including whitening and kids', toothbrushes and mouthwash.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Колгејт е американскиот бренд на Colgate-Palmolive за орална нега и една од најпознатите пасти за заби во светот. Произведува пасти, вклучително и за белеење и за деца, четки за заби и води за уста."
+  ],
+  [
+   "sq",
+   null,
+   "Colgate është marka amerikane e Colgate-Palmolive për kujdesin oral dhe një nga pastat e dhëmbëve më të njohura në botë. Prodhon pasta, përfshirë zbardhuese dhe për fëmijë, furça dhëmbësh dhe ujë goje."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "9bb5cffb-442a-47a2-b740-7d4d445acfa7",
+   "canonical_name": "КОЛГЕЈТ Плакс Течност За Уста 500мл",
+   "canonical_name_en": "COLGATE Plax Mouthwash 500ml"
+  },
+  {
+   "id": "349d667b-689e-4681-9666-223e43bd8481",
+   "canonical_name": "КОЛГЕЈТ Течност За Уста Мулти Протекшн Сина 500мл",
+   "canonical_name_en": "COLGATE Mouthwash Multi Protection Blue 500ml"
+  },
+  {
+   "id": "cb876538-0ad9-4b1a-a856-69439d2c1fed",
+   "canonical_name": "КОЛГЕЈТ Течност За Уста Сина 250мл",
+   "canonical_name_en": "COLGATE Mouthwash Blue 250ml"
+  },
+  {
+   "id": "d38200f4-e104-47f7-b964-98e40e9eaa0d",
+   "canonical_name": "КОЛГЕЈТ Течност За Уста Јаглен 500мл",
+   "canonical_name_en": "COLGATE Charcoal Mouthwash 500ml"
+  },
+  {
+   "id": "4cc1d277-88de-4bcf-9315-509cc5735279",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Смајлс До 5 Год. 50мл",
+   "canonical_name_en": "COLGATE Smiles Toothpaste Up To 5 Years 50ml"
+  },
+  {
+   "id": "79865255-75d4-4fc5-831d-8f7db5fb24f8",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Смајлс 50мл 6+",
+   "canonical_name_en": "COLGATE Smiles Toothpaste 50ml 6+"
+  },
+  {
+   "id": "71b3e232-b535-448e-84fd-a127afc20a38",
+   "canonical_name": "КОЛГЕЈТ Паста Макс Вајт Оне 75 мл",
+   "canonical_name_en": "COLGATE Paste Max White One 75 ml"
+  },
+  {
+   "id": "1879f401-1f53-4890-8fb4-a29462e5a55c",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Макс Вајт Кофи Стеинс 75мл",
+   "canonical_name_en": "COLGATE Toothpaste Max White Coffee Stains 75ml"
+  },
+  {
+   "id": "867e11d3-e7ee-4316-b423-d94679e3dfdc",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Макс Фреш Кул Минт 75мл",
+   "canonical_name_en": "COLGATE Max Fresh Cool Mint Toothpaste 75ml"
+  },
+  {
+   "id": "d4972724-adcc-4d1a-90a8-1fba1bd9803b",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Макс Фреш Блу 125мл",
+   "canonical_name_en": "COLGATE Max Fresh Blue Toothpaste 125ml"
+  },
+  {
+   "id": "b698fe9e-1981-4343-ad92-7de8fed09fba",
+   "canonical_name": "КОЛГЕЈТ Адванс Сода И Вулкански Пепел 75мл",
+   "canonical_name_en": "COLGATE Advance Soda & Volcanic Ash 75ml"
+  },
+  {
+   "id": "93d24f8a-c22c-422d-bad1-e06cd0a86103",
+   "canonical_name": "КОЛГЕЈТ Паста Адванс Сензејшн Вајтенинг 75мл",
+   "canonical_name_en": "COLGATE Toothpaste Advance Sensation Whitening 75ml"
+  },
+  {
+   "id": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Оптик Вајт 75мл",
+   "canonical_name_en": "COLGATE Optic White Toothpaste 75ml"
+  },
+  {
+   "id": "8da16739-5078-451e-af43-d495de489592",
+   "canonical_name": "КОЛГЕЈТ Паста За Заби Натурал Фреш Лимон 75мл",
+   "canonical_name_en": "COLGATE Toothpaste Natural Fresh Lemon 75ml"
+  },
+  {
+   "id": "2a04b6e7-5e2c-4dab-9fb0-438ea6c5d798",
+   "canonical_name": "КОЛГЕЈТ Зиг Заг Четка За Заби",
+   "canonical_name_en": "COLGATE Zig Zag Toothbrush"
+  },
+  {
+   "id": "545190dd-0f67-49b7-8f5d-ca1774f845db",
+   "canonical_name": "КОЛГЕЈТ Премиер Клин Четка За Заби",
+   "canonical_name_en": "COLGATE Premier Clean Toothbrush"
+  },
+  {
+   "id": "a2c57caf-31d9-4fb6-a36d-b7569562eb77",
+   "canonical_name": "КОЛГЕЈТ Макс Вајт Четка За Заби Сет 1+1",
+   "canonical_name_en": "COLGATE Max White Toothbrush 1+1 Set"
+  },
+  {
+   "id": "6698f28b-ca8c-4dfe-99ba-c13a2a8e63ef",
+   "canonical_name": "КОЛГЕЈТ Слим Софт Јаглен Мека Четка За Заби",
+   "canonical_name_en": "COLGATE Slim Soft Charcoal Soft Toothbrush"
+  },
+  {
+   "id": "60f19bd2-0b1d-42f1-9400-9d19fc03156e",
+   "canonical_name": "КОЛГЕЈТ Денсити Јаглен Софт Четка За Заби",
+   "canonical_name_en": "COLGATE Density Charcoal Soft Toothbrush"
+  },
+  {
+   "id": "283c176d-83ea-4a5d-af38-52e4fcf4ce3e",
+   "canonical_name": "КОЛГЕЈТ Детска Четка За Заби На Батерии Бетмен",
+   "canonical_name_en": "COLGATE Batman Kids Battery Toothbrush"
+  },
+  {
+   "id": "471560b2-f3f4-44d1-899a-ad2b23b92372",
+   "canonical_name": "КОЛГЕЈТ Четка За Заби Детска На Батерии Барби",
+   "canonical_name_en": "COLGATE Kids Barbie Battery Toothbrush"
+  },
+  {
+   "id": "757cf70d-3c88-4af0-a945-608aebf98c17",
+   "canonical_name": "КОЛГЕЈТ Смајлс Четка За Заби 6+",
+   "canonical_name_en": "COLGATE Smiles Toothbrush 6+"
+  },
+  {
+   "id": "194e87b0-2c08-4c05-a790-08ac8a47beb2",
+   "canonical_name": "КОЛГЕЈТ Четка За Заби Од 2 До 6 Години",
+   "canonical_name_en": "COLGATE Kids Toothbrush 2 To 6 Years"
+  },
+  {
+   "id": "193ebf75-d823-413a-bd43-a95f79421a55",
+   "canonical_name": "КОЛГЕЈТ Смајлс 3-5 Години Четка За Заби",
+   "canonical_name_en": "COLGATE Smiles 3-5 Years Toothbrush"
+  },
+  {
+   "id": "70ba504f-a552-4bc6-993d-a109d57c8c9a",
+   "canonical_name": "КОЛГЕЈТ Четка 360 Optic Max White",
+   "canonical_name_en": "COLGATE Toothbrush 360 Optic Max White"
+  }
+ ],
+ "links": [
+  {
+   "silver": "35c8d88b-e5a6-4d04-b360-c3a51b684b8a",
+   "from": "cd35bb89-e566-42fd-80bb-64010c4932cf",
+   "to": "867e11d3-e7ee-4316-b423-d94679e3dfdc"
+  },
+  {
+   "silver": "cbbf7c15-3af5-491f-93fe-7eb41ea961fd",
+   "from": "b94d976f-b394-4ea3-a79d-bcf92dead1cb",
+   "to": "29418178-8a34-4cd6-8bdc-5250d0cb9ea8"
+  },
+  {
+   "silver": "5c56d21a-bd7e-41a3-9b1d-9e0eeeda51c1",
+   "from": "c6cc4795-2149-4155-bb0f-3e22a3e6f0e6",
+   "to": "71b3e232-b535-448e-84fd-a127afc20a38"
+  },
+  {
+   "silver": "81d76baf-1048-4d77-a0a6-49efd203e996",
+   "from": "c6cc4795-2149-4155-bb0f-3e22a3e6f0e6",
+   "to": "10a8ece4-67b8-474a-9ed9-1050c7f967ac"
+  },
+  {
+   "silver": "0861928b-e70a-406f-886a-6f3d211fa657",
+   "from": "50c4098c-0466-4297-9c9c-8dc94fc2cb85",
+   "to": "b698fe9e-1981-4343-ad92-7de8fed09fba"
+  },
+  {
+   "silver": "1fb8aa42-1971-4e60-9a0c-28db7415c817",
+   "from": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "to": "cd35bb89-e566-42fd-80bb-64010c4932cf"
+  },
+  {
+   "silver": "3376416c-73d3-4d48-87da-c042baa47f23",
+   "from": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "to": "cd35bb89-e566-42fd-80bb-64010c4932cf"
+  },
+  {
+   "silver": "a7bd162b-dd90-4c19-b6cb-54071c1819e1",
+   "from": "75883cc4-e7b7-44e6-81f7-5760d216533f",
+   "to": "2916c55b-5a7c-42bf-81cb-b4d42d943a92"
+  },
+  {
+   "from": "545190dd-0f67-49b7-8f5d-ca1774f845db",
+   "new": "5ae659c6-0313-4853-a0a3-abf292b9a29a",
+   "silver": [
+    "c356bb5e-e91f-49f6-b719-c10d84f6f577"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "9bb5cffb-442a-47a2-b740-7d4d445acfa7",
+   "gone": "0be49c53-d4ec-479f-924d-c65127e80a30",
+   "name": "КОЛГЕЈТ Зелена Течност За Уста 500мл",
+   "members": [
+    "65f78684-0fd6-4398-bd66-04558ac728fb",
+    "dab07745-2324-4c01-9e6b-60cd68b29623"
+   ]
+  },
+  {
+   "keep": "349d667b-689e-4681-9666-223e43bd8481",
+   "gone": "6f489c6f-bdcc-4d5f-9c3e-87c832558de8",
+   "name": "КОЛГЕЈТ Течност За Уста Мултипротекшн 500мл",
+   "members": [
+    "f00c07fa-3f6b-4b27-ba90-f3cdc06bb989"
+   ]
+  },
+  {
+   "keep": "349d667b-689e-4681-9666-223e43bd8481",
+   "gone": "844d5f27-df09-4711-a56b-45b00e9ac939",
+   "name": "КОЛГЕЈТ Вода Течност За Уста Кулминт 500мл",
+   "members": [
+    "aebb5de9-86aa-474a-bc99-4f43f42377a1"
+   ]
+  },
+  {
+   "keep": "4d7da25a-def0-495c-a98a-3e8c87fe3ee5",
+   "gone": "3574ded1-c5a4-4331-b22f-058ec25207c5",
+   "name": "КОЛГЕЈТ Течност За Уста Плакс Софт Минт 500мл",
+   "members": [
+    "51520d9b-7f1a-4b33-a451-83806368e41f"
+   ]
+  },
+  {
+   "keep": "e20594c7-53c5-46b8-b49f-b38404aec706",
+   "gone": "4111edd6-7ce7-4d1a-acec-7cdb9e45e315",
+   "name": "КОЛГЕЈТ Plax Max White 1 Раствор 500мл",
+   "members": [
+    "3c9e64ba-beb2-491d-b5ef-f9556d626c71"
+   ]
+  },
+  {
+   "keep": "d2723ff3-bb15-4ca1-850a-ab66789d8d4d",
+   "gone": "7b688415-1712-4d8d-9c17-2b6308ed0f04",
+   "name": "КОЛГЕЈТ Течност Multi + Ice 500мл",
+   "members": [
+    "bc2f9865-8218-48b4-baa6-6eb16929cb7b"
+   ]
+  },
+  {
+   "keep": "d2723ff3-bb15-4ca1-850a-ab66789d8d4d",
+   "gone": "c91aa150-e428-4044-aee0-615fb4964598",
+   "name": "КОЛГЕЈТ Течност За Уста Кул Минт+Ајс 1+1",
+   "members": [
+    "0938d7d9-35b5-4a1a-9c33-9002b964f6c8"
+   ]
+  },
+  {
+   "keep": "1c972362-6bf0-4772-9ac4-e895c0f2a9e7",
+   "gone": "84b54f29-88ac-4fd4-8b28-2d010fa86f58",
+   "name": "КОЛГЕЈТ Течност Прпл+Макс Вајт 500мл",
+   "members": [
+    "4c7983e4-10db-413e-9c42-7535b6f9ac2f"
+   ]
+  },
+  {
+   "keep": "cb876538-0ad9-4b1a-a856-69439d2c1fed",
+   "gone": "c41e39d7-bded-40e3-9cf3-b8b24d695adf",
+   "name": "КОЛГЕЈТ Вода Течност За Уста Мултипротекција 250мл",
+   "members": [
+    "9359cc19-2898-459b-a72b-a94c79c1f609"
+   ]
+  },
+  {
+   "keep": "cb876538-0ad9-4b1a-a856-69439d2c1fed",
+   "gone": "05ebb2f1-8eba-437a-a877-9f2f6cf19b36",
+   "name": "КОЛГЕЈТ Plax Раствор Multiprotect Сина 250мл",
+   "members": [
+    "1eb22dfd-e36c-42c9-8fdb-0cbbc951e442"
+   ]
+  },
+  {
+   "keep": "f2d580a3-89ef-47f4-bf26-a64f956f9666",
+   "gone": "67156baa-ac5a-4f82-9fdd-c20b626e9cb7",
+   "name": "КОЛГЕЈТ Plax Раствор Total Сина 250мл",
+   "members": [
+    "c329e877-382e-424d-b7fc-f10aa39ff73d"
+   ]
+  },
+  {
+   "keep": "d38200f4-e104-47f7-b964-98e40e9eaa0d",
+   "gone": "47590e18-1504-4b4f-87b8-91aa591bc000",
+   "name": "КОЛГЕЈТ Plax Раствор За Уста Јаглен 500мл",
+   "members": [
+    "94f11096-2865-4aca-bc71-93059d505e57"
+   ]
+  },
+  {
+   "keep": "4cc1d277-88de-4bcf-9315-509cc5735279",
+   "gone": "446dd1da-357f-42b7-a4bb-e3e4940d5efd",
+   "name": "КОЛГЕЈТ Паста За Заби Смајлс До 5 Години",
+   "members": [
+    "379a00ec-4f28-4c67-b295-35d876aa4320",
+    "f474f04f-834d-4c44-821a-7c2e5fbdb0e8"
+   ]
+  },
+  {
+   "keep": "4cc1d277-88de-4bcf-9315-509cc5735279",
+   "gone": "597b8a1b-ece1-47c7-a774-c37f32af5208",
+   "name": "КОЛГЕЈТ Паста За Заби Смајл 0-5 Години 50мл",
+   "members": [
+    "009c6b34-79d2-46c6-851e-313478469b35",
+    "c962510e-5fa3-471e-8432-97a25d62ff00"
+   ]
+  },
+  {
+   "keep": "79865255-75d4-4fc5-831d-8f7db5fb24f8",
+   "gone": "35a87615-ded2-4727-94bb-df0c20d598a3",
+   "name": "КОЛГЕЈТ Паста За Заби Смајлс 6+",
+   "members": [
+    "56f3c173-164d-4d6a-9832-52c37f99a319",
+    "80d221fb-4414-4cb4-a42f-c6cf0fd303ef"
+   ]
+  },
+  {
+   "keep": "79865255-75d4-4fc5-831d-8f7db5fb24f8",
+   "gone": "a1563d93-8567-4278-8653-1adad308110f",
+   "name": "КОЛГЕЈТ Паста За Заби Јуниор Смајлс 6+ 50мл",
+   "members": [
+    "4401dd81-f2e0-4b1b-ac3e-b45bde8ecd8f"
+   ]
+  },
+  {
+   "keep": "d5db2beb-e121-4de5-bd98-69b5b482ba1f",
+   "gone": "7d6f02bd-38dc-40d1-ae1d-fa82aa26c980",
+   "name": "КОЛГЕЈТ Паста Smiles 6-9",
+   "members": [
+    "d160c755-40ee-4713-abe5-1dc12821ac88"
+   ]
+  },
+  {
+   "keep": "13389d16-945d-4904-a292-3548028912d8",
+   "gone": "fcece967-fd63-436d-ab3a-def4815c60d5",
+   "name": "КОЛГЕЈТ Паста За Заби Кидс Принт 3+ Години 50мл",
+   "members": [
+    "e288f597-6723-44ac-b9c1-609617ac5e74"
+   ]
+  },
+  {
+   "keep": "c78becf9-89f5-4f21-aee5-2c096b1a0a22",
+   "gone": "390c68e6-297a-469a-8806-0f163bcb551a",
+   "name": "КОЛГЕЈТ Паста За Заби Смајлс 0-6 50мл",
+   "members": [
+    "218ff968-8209-4897-a695-03e64dc845af"
+   ]
+  },
+  {
+   "keep": "c78becf9-89f5-4f21-aee5-2c096b1a0a22",
+   "gone": "f910d4b4-14ce-4c80-ba5f-b5960a4f184a",
+   "name": "КОЛГЕЈТ CO Smiles 0-6 Паста За Заби 6г",
+   "members": [
+    "3871c491-a26d-413f-b7cc-a1d034385ae6"
+   ]
+  },
+  {
+   "keep": "71b3e232-b535-448e-84fd-a127afc20a38",
+   "gone": "0e021ce7-586d-4abd-baca-8f54a8caca44",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт 1 75мл",
+   "members": [
+    "5177977c-d4cc-45f6-9702-fae722abefdb",
+    "0daef4bc-846c-493a-9d01-24f602222d90"
+   ]
+  },
+  {
+   "keep": "71b3e232-b535-448e-84fd-a127afc20a38",
+   "gone": "70baec4b-53ea-48e4-a029-043acf3b1e17",
+   "name": "КОЛГЕЈТ Паста За Заби Max White One",
+   "members": [
+    "1d196d89-322a-49a0-9400-659fa8932d58"
+   ]
+  },
+  {
+   "keep": "71b3e232-b535-448e-84fd-a127afc20a38",
+   "gone": "1537cb72-ad60-4a2b-82fa-66cd873950b1",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт Уан 75гр",
+   "members": [
+    "8da8f4e3-82a8-4638-a59c-f8a43849e47c"
+   ]
+  },
+  {
+   "keep": "c6cc4795-2149-4155-bb0f-3e22a3e6f0e6",
+   "gone": "032e56b7-cbf0-4ff7-9c3e-5ed18ef9ec98",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт 75 мл",
+   "members": [
+    "904d7cc7-c22e-4f50-a0d1-5647947719cd",
+    "ffb9f88a-3e1f-45d6-88d1-62dafa37afd5"
+   ]
+  },
+  {
+   "keep": "10a8ece4-67b8-474a-9ed9-1050c7f967ac",
+   "gone": "056b5de1-cf9e-4bfe-8c56-33eb0a2526e7",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт Сстеинс 75мл",
+   "members": [
+    "5b7e9ce1-d30f-4da2-9d1c-273ef4556e92"
+   ]
+  },
+  {
+   "keep": "1879f401-1f53-4890-8fb4-a29462e5a55c",
+   "gone": "7a0753b0-e5ee-494d-a10b-52b112526e37",
+   "name": "КОЛГЕЈТ Макс Вајт Кофи Паста За Заби",
+   "members": [
+    "b97592e5-c01d-4af1-893e-78b32b674ac7"
+   ]
+  },
+  {
+   "keep": "1879f401-1f53-4890-8fb4-a29462e5a55c",
+   "gone": "4999c3f4-bc12-4213-baea-7ef2a6edcc94",
+   "name": "КОЛГЕЈТ CO MAX White FOR Coffe,Tea AND",
+   "members": [
+    "169eaf7e-4a3c-4bdb-b852-95209b9426aa"
+   ]
+  },
+  {
+   "keep": "1879f401-1f53-4890-8fb4-a29462e5a55c",
+   "gone": "069f0a48-b5ec-4e04-b7f1-ae2fa779072b",
+   "name": "КОЛГЕЈТ Паста Макс Вајт 75мл",
+   "members": [
+    "faa390c7-824f-4d89-a8a8-ff0c7bcc32d4"
+   ]
+  },
+  {
+   "keep": "29418178-8a34-4cd6-8bdc-5250d0cb9ea8",
+   "gone": "0ab9b111-4c27-4793-b03c-e35f4228da53",
+   "name": "КОЛГЕЈТ Паста За Заби Вајт Пјур Рив 75мл",
+   "members": [
+    "61164c6b-155f-4496-8602-1b73605310bc"
+   ]
+  },
+  {
+   "keep": "b94d976f-b394-4ea3-a79d-bcf92dead1cb",
+   "gone": "7b853309-6b41-4595-ba93-f7fa8b600028",
+   "name": "КОЛГЕЈТ Advanced White Purple Паста За Заби",
+   "members": [
+    "0351dfa0-f264-42db-8ca8-30117aa646b6"
+   ]
+  },
+  {
+   "keep": "b94d976f-b394-4ea3-a79d-bcf92dead1cb",
+   "gone": "32d1a368-7929-4cfb-ae72-6dcfce3803b7",
+   "name": "КОЛГЕЈТ Паста Advanced White Purple 75мл",
+   "members": [
+    "a730d76f-f241-422a-903c-49aec1cc10fc"
+   ]
+  },
+  {
+   "keep": "e6d4ad3d-6779-41bb-a7f1-d485b3af09f4",
+   "gone": "4d1b7c47-b352-4c99-9b7f-19637701ace4",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт Ултра Актив Фоум 50мл",
+   "members": [
+    "37abc103-f403-41e3-90f1-fd45d726354b",
+    "e322513c-92f1-437f-b098-1b5833c5a2c0"
+   ]
+  },
+  {
+   "keep": "7518642d-4513-4963-aa4d-ff82dca51a02",
+   "gone": "7d300318-b867-48aa-ba07-4d7d6005bf98",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт Ултра Мулти Протект 50мл",
+   "members": [
+    "d5afd86f-1ee9-4849-aeaf-521e1552a9f9"
+   ]
+  },
+  {
+   "keep": "3ed79e03-5e53-4e5f-afdb-79a739f349d1",
+   "gone": "53824c06-7d02-43e5-ae60-c80fc419b55f",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Вајт Ултра Фрешнес Перлс 50мл",
+   "members": [
+    "857d0ca6-737d-403e-be37-c651aa55566a",
+    "c4c4e7bd-2613-49bf-aef5-1b35b7c3b493"
+   ]
+  },
+  {
+   "keep": "b698fe9e-1981-4343-ad92-7de8fed09fba",
+   "gone": "7cb9336e-3a1d-44be-8929-83a13d520be1",
+   "name": "КОЛГЕЈТ CO Advanced White-Baking Soda",
+   "members": [
+    "ef4e2bf6-6839-4d1a-8871-08051d2f4c7b"
+   ]
+  },
+  {
+   "keep": "b698fe9e-1981-4343-ad92-7de8fed09fba",
+   "gone": "c72e7ab0-772e-44d4-a568-d1791fb3b48d",
+   "name": "КОЛГЕЈТ Паста Advanced White Сода/Пепел 75мл",
+   "members": [
+    "7c79ea46-197a-45f0-9583-0f6a2ab478a7"
+   ]
+  },
+  {
+   "keep": "93d24f8a-c22c-422d-bad1-e06cd0a86103",
+   "gone": "4993154e-7e98-4d66-bb2a-6262ac708e0e",
+   "name": "КОЛГЕЈТ Паста Advanced Sensation Whitening 75мл",
+   "members": [
+    "2c712490-e98f-4729-b843-366fc1b1f123"
+   ]
+  },
+  {
+   "keep": "93d24f8a-c22c-422d-bad1-e06cd0a86103",
+   "gone": "206f9bb0-ac9a-4ae5-b7b1-c57727063ca5",
+   "name": "КОЛГЕЈТ Паста Вајт Сензејшн 75 мл",
+   "members": [
+    "fa2191bc-73fe-4e89-b637-760c4cec0a1d"
+   ]
+  },
+  {
+   "keep": "f82c3b10-9394-48c0-a6f6-79d7985e45d7",
+   "gone": "4d3faa51-9b70-4391-a816-be02643be41b",
+   "name": "КОЛГЕЈТ Паста За Заби Адванс Вајт Јаглен 75мл Дуо",
+   "members": [
+    "09c9efaa-c041-43fd-91c9-97ab7a46dc48"
+   ]
+  },
+  {
+   "keep": "0dac0490-6bb9-4218-aecb-40872a13d125",
+   "gone": "5c079a48-c701-4af4-91e7-d380257a4cac",
+   "name": "КОЛГЕЈТ Паста Cavity Protection 75мл",
+   "members": [
+    "f8e1848f-33c7-41f6-b8f8-b8585d65b58b"
+   ]
+  },
+  {
+   "keep": "0dac0490-6bb9-4218-aecb-40872a13d125",
+   "gone": "f2f96b27-fce2-4dc6-a844-c7cbd85fb149",
+   "name": "КОЛГЕЈТ CO Cavity Protection Pasta Za Zabi",
+   "members": [
+    "e2f0a7db-863f-4f06-8857-9009cb538469"
+   ]
+  },
+  {
+   "keep": "cd35bb89-e566-42fd-80bb-64010c4932cf",
+   "gone": "86bb7ca6-6a5c-4b4a-8151-f8a43928c980",
+   "name": "КОЛГЕЈТ Паста Max White Sparkle/Diamond 75мл",
+   "members": [
+    "a52ca473-894b-4fc2-b1d8-fa52e707824f"
+   ]
+  },
+  {
+   "keep": "03911e27-95c5-4bf9-9d30-b1ef8786aad3",
+   "gone": "f23d8e28-38e7-419b-9535-16246a9b9116",
+   "name": "КОЛГЕЈТ Паста Макс Клин Минерал 75мл",
+   "members": [
+    "3ba78014-f6b8-49a7-bc0f-3455f83e5719"
+   ]
+  },
+  {
+   "keep": "03911e27-95c5-4bf9-9d30-b1ef8786aad3",
+   "gone": "d9d1035d-3503-416e-93e4-52c830b80dcf",
+   "name": "КОЛГЕЈТ Паста Max Clean 75мл",
+   "members": [
+    "db4380b0-0687-4511-931a-6cca6182f76e"
+   ]
+  },
+  {
+   "keep": "03911e27-95c5-4bf9-9d30-b1ef8786aad3",
+   "gone": "22581a80-bade-4b3c-85bd-69e7d2779601",
+   "name": "КОЛГЕЈТ CO MAX Clean Mineral Scrub Pasta",
+   "members": [
+    "edb03bb4-1f46-4663-8d06-8b61b83c2840"
+   ]
+  },
+  {
+   "keep": "037b2b51-afa9-428c-b76e-1dc69a53cc80",
+   "gone": "1fad79ac-b573-43b4-a910-48c89add6870",
+   "name": "КОЛГЕЈТ CO MAX White Superior Clean Pasta",
+   "members": [
+    "aa692f20-5234-4020-b116-56e210fae34f"
+   ]
+  },
+  {
+   "keep": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "gone": "eb98a6a1-ab63-4c1a-870d-96e9ce84b350",
+   "name": "КОЛГЕЈТ Паста За Заби Оптик Вајт 75гр",
+   "members": [
+    "e0729c77-1279-43e6-a2a0-749aa3c4eac7"
+   ]
+  },
+  {
+   "keep": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "gone": "a2a92d34-3c71-4dde-8779-0f785e00856b",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Оптик 75мл",
+   "members": [
+    "2966cc93-8f21-4867-935a-ee9b98ef754c"
+   ]
+  },
+  {
+   "keep": "5122ac72-e5a2-4a8c-b65f-85f2f34a21eb",
+   "gone": "658b8f0b-c23b-4d12-aac1-1935e967c6f8",
+   "name": "КОЛГЕЈТ Паста За Заби Мах Вајт Оптик 75мл",
+   "members": [
+    "ae2e8fa7-f7dc-4092-ba66-9eb5b362762f"
+   ]
+  },
+  {
+   "keep": "867e11d3-e7ee-4316-b423-d94679e3dfdc",
+   "gone": "d194e6e8-12fe-46ea-b9ae-d67a7f1456d0",
+   "name": "КОЛГЕЈТ Паста За Заби Макс Фреш Минт Блу 75мл",
+   "members": [
+    "448a4e16-72e4-464d-a326-c84f9b0aacb3",
+    "f3498ade-a84d-4855-a59c-21d6b608c969"
+   ]
+  },
+  {
+   "keep": "867e11d3-e7ee-4316-b423-d94679e3dfdc",
+   "gone": "d80891b7-8397-408a-9159-4e2618503c97",
+   "name": "КОЛГЕЈТ Паста Max Fresh Cool Mint Blue 75мл",
+   "members": [
+    "c22b137d-9c99-4afa-b8e9-09420df340d6"
+   ]
+  },
+  {
+   "keep": "867e11d3-e7ee-4316-b423-d94679e3dfdc",
+   "gone": "2ca65afc-afda-458f-9e1a-6ef4c65fd990",
+   "name": "КОЛГЕЈТ Паста Кул Минт 75мл",
+   "members": [
+    "942c77df-a04f-4fa6-95a0-01ce4db73b6d"
+   ]
+  },
+  {
+   "keep": "d4972724-adcc-4d1a-90a8-1fba1bd9803b",
+   "gone": "8f7cf821-93cf-4bb1-ba4f-d00e0845b55f",
+   "name": "КОЛГЕЈТ CO MAX Fresh Cool Mint Blue Pasta",
+   "members": [
+    "c5d20641-ccd5-4b93-98e8-63c361057bf8",
+    "0a408c5c-665b-4d7f-b23c-f804edda7219"
+   ]
+  },
+  {
+   "keep": "d4972724-adcc-4d1a-90a8-1fba1bd9803b",
+   "gone": "b3af388e-9c03-4be1-af69-d890c423b79d",
+   "name": "КОЛГЕЈТ Течна Паста Кул Минт Блу 125мл",
+   "members": [
+    "0e7f288b-ecbb-4336-bc9e-4ba46ed83bb9"
+   ]
+  },
+  {
+   "keep": "75b80e6e-10d1-411b-b5b8-42ccd5cedc9f",
+   "gone": "2d310bde-fea3-44a0-8ba1-679582ff84e0",
+   "name": "КОЛГЕЈТ Паста Максфреш Плава 100мл",
+   "members": [
+    "f2bcaaff-1150-40a8-aaaf-1a2ed1751ca3"
+   ]
+  },
+  {
+   "keep": "8da16739-5078-451e-af43-d495de489592",
+   "gone": "0ab93390-00b8-40bd-97d9-b006da50b394",
+   "name": "КОЛГЕЈТ Паста Natural Extracts Лимон 75мл",
+   "members": [
+    "7d8baacc-d289-415a-9fc3-888ee7899cc1"
+   ]
+  },
+  {
+   "keep": "8da16739-5078-451e-af43-d495de489592",
+   "gone": "5f8d39d5-5138-4f71-8969-0ec48db1df34",
+   "name": "КОЛГЕЈТ Натуралс Фреш Лимон 75МЛА",
+   "members": [
+    "64d98e35-c785-41cf-ac98-7f1fe1f5b2cf"
+   ]
+  },
+  {
+   "keep": "8da16739-5078-451e-af43-d495de489592",
+   "gone": "1704ea2f-6f40-40be-91e5-e8b6484b0ede",
+   "name": "КОЛГЕЈТ Паста Naturals Fresh 75мл",
+   "members": [
+    "9b714df3-b9e2-40d6-888f-a26174d05064"
+   ]
+  },
+  {
+   "keep": "ac382fde-93a6-40b7-a4a0-b0bd84935588",
+   "gone": "9312baae-40ad-4963-9b8c-af15ac9a0485",
+   "name": "КОЛГЕЈТ Naturals Jaglen Паста За Заби",
+   "members": [
+    "acad0ab6-49d7-45a2-9063-ac8c5921c2f6"
+   ]
+  },
+  {
+   "keep": "97010b55-80ee-470d-b54a-9f78f0d32bd5",
+   "gone": "effdc94d-3578-46e3-b75d-292e8a579215",
+   "name": "КОЛГЕЈТ Паста За Заби Тотал Анти-Тартар 100мл",
+   "members": [
+    "0a05f70c-3628-468e-8fd0-1e54671a7c88"
+   ]
+  },
+  {
+   "keep": "87258058-157f-4844-8f0b-83270e735b67",
+   "gone": "9ef24ad5-355c-4966-b374-713c2ea7656b",
+   "name": "КОЛГЕЈТ Паста За Заби Тотал Актив Фреш 100мл",
+   "members": [
+    "d1d748ca-13fd-4ab5-80a8-271b93dead67"
+   ]
+  },
+  {
+   "keep": "372db02c-e949-4c74-aa51-2e14b4831f16",
+   "gone": "99a263a3-cb74-49b7-85bf-1bae98e75d90",
+   "name": "КОЛГЕЈТ CO Total GUM Care & Sensitivity",
+   "members": [
+    "439c11f7-2b3a-4195-9681-907a80b8efaf"
+   ]
+  },
+  {
+   "keep": "4a68398d-24c4-46f0-a823-a59256937b50",
+   "gone": "2b02b4d6-8d9f-40f3-bedf-6469a23fd599",
+   "name": "КОЛГЕЈТ Тотал Јуниор Паста 50мл (7-12)",
+   "members": [
+    "69ad917a-d07d-4e9f-8b55-f16dbacc789d"
+   ]
+  },
+  {
+   "keep": "cf156fe9-2c7f-4734-a6f4-c3218d4e20c4",
+   "gone": "846cfc67-7f0f-47b5-9c86-62ae61788b77",
+   "name": "КОЛГЕЈТ Сет Пасти Јаглен + Дајмонд 75мл",
+   "members": [
+    "10d1c88a-6f6e-4302-8e4d-e22c0a76dfdd"
+   ]
+  },
+  {
+   "keep": "2a04b6e7-5e2c-4dab-9fb0-438ea6c5d798",
+   "gone": "a0304011-bad2-4405-9ab0-76a4e6c535ec",
+   "name": "КОЛГЕЈТ Четка Zig Zag",
+   "members": [
+    "0921d791-8d3e-49b4-8132-5e6d51aeb252",
+    "8ccc3326-1975-4230-a50f-850057d6489d",
+    "cdd072a0-ea68-479b-a23c-ccf733b2f17c",
+    "9e129103-000d-4520-9366-e6e457a65552"
+   ]
+  },
+  {
+   "keep": "2a04b6e7-5e2c-4dab-9fb0-438ea6c5d798",
+   "gone": "52b66631-5577-421a-8e72-63563a542b9d",
+   "name": "КОЛГЕЈТ Четка За Заби Зиг Заг Медиум 1 Парче",
+   "members": [
+    "0fd2249a-65d8-40b3-8d5f-f00d6930ce12"
+   ]
+  },
+  {
+   "keep": "2a04b6e7-5e2c-4dab-9fb0-438ea6c5d798",
+   "gone": "ddd449d7-89a2-4ad3-8ee5-ce8162c5c356",
+   "name": "КОЛГЕЈТ Четка За Заби Зиг Заг Флекси Средна",
+   "members": [
+    "f29d4aa9-01f5-44b5-a016-b7a2485b1456"
+   ]
+  },
+  {
+   "keep": "2a04b6e7-5e2c-4dab-9fb0-438ea6c5d798",
+   "gone": "5f63252a-f864-4029-860c-70a791a7f124",
+   "name": "КОЛГЕЈТ Четка Зиг Заг Флекси Медиум",
+   "members": [
+    "3e0faa85-ba7c-4b3f-8df4-394d605ac37c"
+   ]
+  },
+  {
+   "keep": "f44d5e1f-f117-42ae-b5e3-9c9a0eeddf3c",
+   "gone": "4ad706d3-1614-4574-99d3-51eadb127093",
+   "name": "КОЛГЕЈТ Четка За Заби Екстра Клин 1+1",
+   "members": [
+    "0a3c2bec-b1ca-4221-a082-f63b90e5548c",
+    "289cfb93-8a6b-471e-a1a3-de3243db027a"
+   ]
+  },
+  {
+   "keep": "f44d5e1f-f117-42ae-b5e3-9c9a0eeddf3c",
+   "gone": "a0df5d52-e852-4e13-8cfa-1183f0d743da",
+   "name": "КОЛГЕЈТ Extra Clean Четки За Заби 2ком",
+   "members": [
+    "e66a2e49-3d40-4481-9ebb-d53e92ff0a32"
+   ]
+  },
+  {
+   "keep": "545190dd-0f67-49b7-8f5d-ca1774f845db",
+   "gone": "4f1c5f2f-c5df-4e6a-952e-bcd96f8081b5",
+   "name": "КОЛГЕЈТ Premier Clean Четка За Заби",
+   "members": [
+    "033c74e5-fadc-4fd7-bc66-59ad74de6473",
+    "f9ff8b5a-dc89-49eb-aa7c-5ff9a750a4e5",
+    "2cf7d1e4-a07a-48a5-95de-62b34df902fe"
+   ]
+  },
+  {
+   "keep": "6513ab64-841a-4635-93d2-aeb33603cc4a",
+   "gone": "97aed281-6fec-490d-81b6-714ce23c6663",
+   "name": "КОЛГЕЈТ Четка За Заби Црна 360* Х2",
+   "members": [
+    "1ed70225-6216-4a85-b8a0-0c9818f3c18c",
+    "a44a7eab-9e34-40b2-b932-97650fcdcb06"
+   ]
+  },
+  {
+   "keep": "e8e981c9-e367-4d7f-8e85-0b1bf9bfa916",
+   "gone": "ae33f537-f0e7-4720-99c1-3c2b7696003a",
+   "name": "КОЛГЕЈТ Четка За Заби 360 Медиум 2ком",
+   "members": [
+    "90464bdb-2981-4f01-990b-650a0234a81f"
+   ]
+  },
+  {
+   "keep": "fe85e3e7-9388-4f50-be03-4bafcd7271a0",
+   "gone": "ed259eb3-841a-4675-84be-4bb421eb1de6",
+   "name": "КОЛГЕЈТ 360 Фреш Протект Четка За Заби 2ком",
+   "members": [
+    "c9f12f2c-0b54-43c1-9aa9-df8537523489"
+   ]
+  },
+  {
+   "keep": "fe85e3e7-9388-4f50-be03-4bafcd7271a0",
+   "gone": "9df390a2-4013-4529-9a0f-0e9b1fbd4b1a",
+   "name": "КОЛГЕЈТ 360 Фреш Протекшн Четка За Заби 1+1",
+   "members": [
+    "de8bb2ef-e720-45c0-a587-dc86b1ca1b3d"
+   ]
+  },
+  {
+   "keep": "e69ecb5a-45da-4330-8c5c-a3ae3ff03c33",
+   "gone": "be97c1ac-21f4-4123-94f4-0c125a395fce",
+   "name": "КОЛГЕЈТ Colg (8019) Cetka ZA Zabi 360 Gold",
+   "members": [
+    "bc562a89-d20d-49ab-95cb-d920278824bc"
+   ]
+  },
+  {
+   "keep": "a5a1b6b6-e48f-4ffe-959a-5667a31441d2",
+   "gone": "ba03aa07-bc5f-4ebf-8ac8-57d4d075d1ef",
+   "name": "КОЛГЕЈТ Четка Голд 360 Дуопак",
+   "members": [
+    "15a5705d-a8c2-4493-a746-ce6290298382"
+   ]
+  },
+  {
+   "keep": "f99b18e1-d825-4ad1-a9f0-ed0ef3840f0f",
+   "gone": "304a0461-ca48-4723-949c-af0ce2bb57b8",
+   "name": "КОЛГЕЈТ Денсити Јаглен Четки За Заби 2ком",
+   "members": [
+    "5bee0543-7d9a-410c-9e80-f8a3bae68dd6",
+    "60ef47a5-751e-498f-8a38-400e1971433c"
+   ]
+  },
+  {
+   "keep": "f99b18e1-d825-4ad1-a9f0-ed0ef3840f0f",
+   "gone": "435412aa-866b-4266-b9a6-1628479a701d",
+   "name": "КОЛГЕЈТ Четка Микс Вајт Јаглен 2х1",
+   "members": [
+    "785f58cc-20d3-4690-8a03-9dfed4f40126"
+   ]
+  },
+  {
+   "keep": "a2c57caf-31d9-4fb6-a36d-b7569562eb77",
+   "gone": "853c7ed3-52e1-458d-ab46-307b2a09ac88",
+   "name": "КОЛГЕЈТ Max White Четки За Заби 2ком",
+   "members": [
+    "b36e76b5-7fbc-4c87-9f2d-68de85b2a53a"
+   ]
+  },
+  {
+   "keep": "a2c57caf-31d9-4fb6-a36d-b7569562eb77",
+   "gone": "e57349c8-3a40-42fc-ace3-bf301239d089",
+   "name": "КОЛГЕЈТ Четка За Заби Максвајт Медиум 1+1",
+   "members": [
+    "da2ca1f9-ba3d-479c-83f9-626b0facc9af"
+   ]
+  },
+  {
+   "keep": "a2c57caf-31d9-4fb6-a36d-b7569562eb77",
+   "gone": "7684745e-fea8-4f0b-ad53-6a1aa9185c77",
+   "name": "КОЛГЕЈТ Четка За Заби Max White Medium 1+1",
+   "members": [
+    "cd49b6ce-c7f9-45e2-8875-064ab47073e1"
+   ]
+  },
+  {
+   "keep": "a2c57caf-31d9-4fb6-a36d-b7569562eb77",
+   "gone": "c12c5522-10b7-4bea-a2ea-b0d44e9f8df8",
+   "name": "КОЛГЕЈТ Четка За Заби Макс Вајт Медиум 2ком",
+   "members": [
+    "13703aeb-4939-4933-aa73-a7fa8be7ac18"
+   ]
+  },
+  {
+   "keep": "4088c77a-565c-44a3-9c50-46ad35566890",
+   "gone": "c6cb2326-e0d4-48a2-b26a-75873f5b7e38",
+   "name": "КОЛГЕЈТ Max White Ultra Четка За Заби",
+   "members": [
+    "adb87297-4ff4-4011-b649-708b9ec90f26"
+   ]
+  },
+  {
+   "keep": "e9fa0d98-9eb1-4150-83ee-9f4f54645375",
+   "gone": "130aa0be-e63d-40ed-92a8-773b657804cd",
+   "name": "КОЛГЕЈТ Четка Max Fresh 1+1",
+   "members": [
+    "5c183495-eb59-4d9c-a3db-6a7964fbabf2"
+   ]
+  },
+  {
+   "keep": "e9fa0d98-9eb1-4150-83ee-9f4f54645375",
+   "gone": "324fefcb-5641-483c-834e-0cef30e07dcb",
+   "name": "КОЛГЕЈТ Четка За Заби Макс Фреш 2х1",
+   "members": [
+    "76b1d355-b9b0-4924-aebb-60c4aa68ecf7"
+   ]
+  },
+  {
+   "keep": "6698f28b-ca8c-4dfe-99ba-c13a2a8e63ef",
+   "gone": "0d2f9eda-d383-422e-a7bb-a4a4017af424",
+   "name": "КОЛГЕЈТ Четка За Заби Слим Мека Јаглен",
+   "members": [
+    "8c9c7488-f857-4808-a910-f5765a69a956"
+   ]
+  },
+  {
+   "keep": "6698f28b-ca8c-4dfe-99ba-c13a2a8e63ef",
+   "gone": "6c8700f9-4a55-4d4d-bd17-3d299b78ab06",
+   "name": "КОЛГЕЈТ Четка За Заби Слим Софт",
+   "members": [
+    "95cfe9d2-15fa-4620-8ee8-225924d6f959",
+    "f9dfe1ad-27e4-4582-87c0-30302dcd81b2",
+    "67d8e286-8c3a-47fc-80a1-62f127847006"
+   ]
+  },
+  {
+   "keep": "c0b0b892-4eed-4b7c-8887-2b8117f86755",
+   "gone": "0ce9c670-bda9-4062-8fed-0dcb739de0b8",
+   "name": "КОЛГЕЈТ Четка Slim Soft White",
+   "members": [
+    "8cde01f8-164b-4354-b858-2655d84213d0"
+   ]
+  },
+  {
+   "keep": "07dba9de-e7e6-49b6-9ebc-1d09759f5a40",
+   "gone": "67c84845-bc5b-474b-b363-2e934d09d833",
+   "name": "КОЛГЕЈТ Четка За Заби Слим Софт 2ком",
+   "members": [
+    "8b4d6c00-3b30-4322-a362-96899bc8210e",
+    "23682854-18e0-48ce-9e32-e40ba579a56a"
+   ]
+  },
+  {
+   "keep": "60f19bd2-0b1d-42f1-9400-9d19fc03156e",
+   "gone": "00b704b8-015b-4694-8bdc-76267d13e685",
+   "name": "КОЛГЕЈТ Четка За Заби Хај Денсити Јаглен Мека",
+   "members": [
+    "5932fbf8-25d3-4067-a9cb-4b05fa6d3d7e",
+    "5d394b9a-e531-4284-8eb8-b2cc6e073677"
+   ]
+  },
+  {
+   "keep": "60f19bd2-0b1d-42f1-9400-9d19fc03156e",
+   "gone": "d11ca7c3-a335-4aef-8ef4-caa7d2ec6c1a",
+   "name": "КОЛГЕЈТ Четка High Density Јаглен Мека",
+   "members": [
+    "31e62cb5-5608-446d-ad1e-ddabe1cc43d7"
+   ]
+  },
+  {
+   "keep": "e462c809-6cd7-48ee-a041-eea6b1d01f99",
+   "gone": "25f3a629-34f6-48d0-87ba-3145ef53358c",
+   "name": "КОЛГЕЈТ Денсити Јаглен Софт Четка За Заби",
+   "members": [
+    "7a840e51-0dcc-40c2-a4e5-af2e75fc8846"
+   ]
+  },
+  {
+   "keep": "e4cc092e-2a97-4c51-b6c1-0ae54589ea56",
+   "gone": "2d2d2cba-170c-4b27-9901-72f84f2e36c7",
+   "name": "КОЛГЕЈТ Четка За Заби Денсити Ултра Софт 3ком",
+   "members": [
+    "7b31085c-31c9-44ed-a0a4-c9f2bd232329"
+   ]
+  },
+  {
+   "keep": "e4cc092e-2a97-4c51-b6c1-0ae54589ea56",
+   "gone": "208de20f-55d8-4df6-827f-f5320960b689",
+   "name": "Четки За Заби 3 Парчиња",
+   "members": [
+    "630f2831-a032-4edf-8650-29000a030229"
+   ]
+  },
+  {
+   "keep": "541af6ad-ec82-4765-874d-6f9345338d00",
+   "gone": "eb97d060-64dc-4840-b935-36abcd5269af",
+   "name": "КОЛГЕЈТ Четка За Заби Ултра Софт 2ком",
+   "members": [
+    "76a5bd93-14ff-493c-bdc1-f2df72ec98a4",
+    "7aa034de-b0a6-4977-93e1-a02aaf2d21b2"
+   ]
+  },
+  {
+   "keep": "541af6ad-ec82-4765-874d-6f9345338d00",
+   "gone": "7d5b77d8-0407-4670-a5f0-54b8c005ce30",
+   "name": "КОЛГЕЈТ Четка За Заби Ултра Мека Дуопак",
+   "members": [
+    "ccc06756-375b-4143-ae74-e36cd0390c48"
+   ]
+  },
+  {
+   "keep": "da2d2bc6-ff7f-4467-ab25-26f1ae24211d",
+   "gone": "83a3b45c-8bc1-432f-bf6c-9462d083e213",
+   "name": "КОЛГЕЈТ Џентл Клин Сензитив Четка За Заби",
+   "members": [
+    "7d4b1b68-cc08-4d92-b94b-2928de923df1"
+   ]
+  },
+  {
+   "keep": "0d923c8a-4451-4a3d-abe8-9f702053df71",
+   "gone": "53b49c7f-9d6b-499b-9af3-d4df439d0a73",
+   "name": "КОЛГЕЈТ Сет Четки За Заби Џентл Клин Дуо",
+   "members": [
+    "7b74d5c9-ac21-46cf-a450-b8a76d47bcc2"
+   ]
+  },
+  {
+   "keep": "0d923c8a-4451-4a3d-abe8-9f702053df71",
+   "gone": "ae195a92-f365-411b-8645-8bb419574336",
+   "name": "КОЛГЕЈТ Четка За Заби Џентл Клин 2ком",
+   "members": [
+    "4fada0f9-775e-49e6-bdf9-304d7082e65a"
+   ]
+  },
+  {
+   "keep": "9610647e-5814-4ef3-82aa-77d9a75421c3",
+   "gone": "d6a72499-8c92-4f68-8a1a-97fd558ea29b",
+   "name": "КОЛГЕЈТ Четка За Заби Џентл Клин 3ком",
+   "members": [
+    "b17ab429-61fe-419e-b00b-520366aa45ee"
+   ]
+  },
+  {
+   "keep": "9610647e-5814-4ef3-82aa-77d9a75421c3",
+   "gone": "959decdd-7232-4546-b8de-22f86107fea7",
+   "name": "КОЛГЕЈТ Четка За Заби Џентл Клин Јаглен 3/1",
+   "members": [
+    "816792af-2e62-4341-983d-531bb5a3899b"
+   ]
+  },
+  {
+   "keep": "13faf4e1-8453-4017-81c1-4651f2c5ac82",
+   "gone": "77431af5-54d1-421c-8b5e-8ac474445bd4",
+   "name": "КОЛГЕЈТ Тотал Вајт Рестор Четка За Заби",
+   "members": [
+    "722e927e-c8b2-40dd-bddf-86fc6aeea716"
+   ]
+  },
+  {
+   "keep": "13faf4e1-8453-4017-81c1-4651f2c5ac82",
+   "gone": "f83fea3f-cfad-4a96-b246-1b4e0f169092",
+   "name": "КОЛГЕЈТ Четка За Заби Тотал За Побелување",
+   "members": [
+    "9792bda6-0aca-4f57-aac4-7c3d7ff1482f"
+   ]
+  },
+  {
+   "keep": "43e40fd6-0882-409a-a9d7-1d21ed93743a",
+   "gone": "e093bcd9-3259-47b8-a211-1894b00f1469",
+   "name": "КОЛГЕЈТ Четка За Заби Тотал Ф.клин 1ком",
+   "members": [
+    "0a3e8b5d-84c7-4b73-9777-cea316c19139"
+   ]
+  },
+  {
+   "keep": "283c176d-83ea-4a5d-af38-52e4fcf4ce3e",
+   "gone": "f473518d-d838-4d16-9b33-9636d3b8cdd2",
+   "name": "Детска Четка За Заби На Батерии",
+   "members": [
+    "de2bc46b-bc47-4a88-b7ba-802dcf714a40"
+   ]
+  },
+  {
+   "keep": "283c176d-83ea-4a5d-af38-52e4fcf4ce3e",
+   "gone": "863efe65-0121-4831-9452-8d9af618c31e",
+   "name": "КОЛГЕЈТ Четка За Заби На Батерии",
+   "members": [
+    "3fc3494f-f79b-44fc-aa54-475e9bd59f52"
+   ]
+  },
+  {
+   "keep": "283c176d-83ea-4a5d-af38-52e4fcf4ce3e",
+   "gone": "94fdcca5-4dfd-4470-aa2f-d36f4a837fb9",
+   "name": "КОЛГЕЈТ Четка За Заби На Батерии Batman",
+   "members": [
+    "576c9859-dfd4-41dc-9419-baa22c0d05ee"
+   ]
+  },
+  {
+   "keep": "283c176d-83ea-4a5d-af38-52e4fcf4ce3e",
+   "gone": "b491d262-7ebd-4108-a7c8-dd3396437409",
+   "name": "КОЛГЕЈТ Електрична Четка За Заби Бетмен",
+   "members": [
+    "42901d05-8ecb-41b3-9811-b76d7ef11b7c"
+   ]
+  },
+  {
+   "keep": "471560b2-f3f4-44d1-899a-ad2b23b92372",
+   "gone": "faa5243f-7335-446d-8145-e6f02398fae0",
+   "name": "КОЛГЕЈТ Електрична Четка Барби",
+   "members": [
+    "5d889c90-3e40-40f5-a605-b0bd76c400f0"
+   ]
+  },
+  {
+   "keep": "757cf70d-3c88-4af0-a945-608aebf98c17",
+   "gone": "d017c24f-bd26-4394-b80d-5ec922198979",
+   "name": "КОЛГЕЈТ Ко-Смајлс Детска Четка За Заби 6+",
+   "members": [
+    "0a9b52b4-95d6-4b1a-baaa-ef7d995eb031"
+   ]
+  },
+  {
+   "keep": "757cf70d-3c88-4af0-a945-608aebf98c17",
+   "gone": "5c22ebbd-5a33-4823-a962-161eabcd753f",
+   "name": "КОЛГЕЈТ Четка Smiles 6+ Години",
+   "members": [
+    "720b54bc-d3d1-4c12-b077-b317a3e525f2"
+   ]
+  },
+  {
+   "keep": "757cf70d-3c88-4af0-a945-608aebf98c17",
+   "gone": "e33a9313-c61d-4e52-b16f-c12eea65e86b",
+   "name": "КОЛГЕЈТ Детска Четка За Заби Смајл 6+ Год",
+   "members": [
+    "ff1cc163-3990-45b7-9b98-c1e9c579de87"
+   ]
+  },
+  {
+   "keep": "757cf70d-3c88-4af0-a945-608aebf98c17",
+   "gone": "1a189892-ad0d-4134-8a01-0001bcddef1f",
+   "name": "КОЛГЕЈТ Четка За Заби Смајлс 6-9 Години",
+   "members": [
+    "8a559676-763e-4c28-8864-1ff2652b1994"
+   ]
+  },
+  {
+   "keep": "194e87b0-2c08-4c05-a790-08ac8a47beb2",
+   "gone": "c64f1035-70a8-4840-a307-50e0e614ec6a",
+   "name": "КОЛГЕЈТ Смајлс Четка За Заби 2-6 Години",
+   "members": [
+    "f19fa713-ae22-460c-b5fd-30d4c4b4e809",
+    "8aaf2c5c-3ae7-4263-9494-7f518539ca8d"
+   ]
+  },
+  {
+   "keep": "194e87b0-2c08-4c05-a790-08ac8a47beb2",
+   "gone": "6e7759ef-9f1c-4b55-9d20-0e2e4c84a66f",
+   "name": "КОЛГЕЈТ Четка За Заби За Деца 2+",
+   "members": [
+    "64e00473-c785-4770-80e9-e2ac993c0895",
+    "68e66581-ba30-4b35-80a1-5a79b212cc2c"
+   ]
+  },
+  {
+   "keep": "193ebf75-d823-413a-bd43-a95f79421a55",
+   "gone": "3198d684-e162-4cb3-bcf3-39a858bead8f",
+   "name": "КОЛГЕЈТ Четка За Заби Смајлс 3-5 Год.",
+   "members": [
+    "a027b43f-f944-404b-9a42-f6e2bf67886a"
+   ]
+  },
+  {
+   "keep": "193ebf75-d823-413a-bd43-a95f79421a55",
+   "gone": "fef29396-4e85-4183-bc2b-c05ce81f88fe",
+   "name": "КОЛГЕЈТ Четка Smiles 3-5 Години",
+   "members": [
+    "254cd1a2-c1f8-47fe-bb59-03da23d4b18a"
+   ]
+  },
+  {
+   "keep": "18c4491c-6f17-4a20-9168-73b676c4a348",
+   "gone": "b8726149-ea42-4521-bb65-24f5164feff1",
+   "name": "КОЛГЕЈТ Четка Classic Clean Medium",
+   "members": [
+    "5d8b6575-e640-4a45-a36a-0b70b1963780"
+   ]
+  },
+  {
+   "keep": "70ba504f-a552-4bc6-993d-a109d57c8c9a",
+   "gone": "3430171c-593c-4c1b-8204-b16c316b863b",
+   "name": "КОЛГЕЈТ Max Четка 360 Optic White",
+   "members": [
+    "9845fc70-d178-4f72-b5af-a18db8f0ff85"
+   ]
+  },
+  {
+   "keep": "70ba504f-a552-4bc6-993d-a109d57c8c9a",
+   "gone": "2022dbe0-3342-4bf9-8019-bcddd93138bf",
+   "name": "КОЛГЕЈТ Четка За Заби 360 Оптик",
+   "members": [
+    "a4092cb5-c6e4-4464-beb1-eb28fb2ea252"
+   ]
+  }
+ ],
+ "images": []
+}

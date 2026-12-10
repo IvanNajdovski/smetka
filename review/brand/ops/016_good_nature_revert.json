@@ -1,0 +1,833 @@
+{
+ "brand": {
+  "id": "95d6193c-7917-44d8-8c09-8c6fff179e1c",
+  "canonical_name": "Гуд Нејчр",
+  "canonical_name_en": "Good Nature",
+  "website_url": "https://goodnature.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/95d6193c-7917-44d8-8c09-8c6fff179e1c-logo-74bc472223.svg",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Good Nature is Alkaloid's Macedonian tea brand. It makes herbal, fruit and functional teas in filter bags, from mint and chamomile to rooibos, ginger and slimming blends.",
+  "notes": null,
+  "manufacturer_id": "cef1e2f3-a2c4-49da-9d83-ab32f05df9c4"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гуд Нејчр е македонскиот бренд на Алкалоид за чаеви. Произведува билни, овошни и функционални чаеви во филтер кесички, од нане и камилица до роибос, ѓумбир и мешавини за слабеење."
+  ],
+  [
+   "sq",
+   null,
+   "Good Nature është marka maqedonase e Alkaloid për çajra. Prodhon çajra bimorë, frutash dhe funksionalë në qese filtri, nga nenexhiku dhe kamomili te rooibos, xhenxhefili dhe përzierjet për dobësim."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "5baaafde-41d7-4984-b9fe-086ffd62d5ab",
+   "canonical_name": "ГУД НЕЈЧР Чај Нане 30г",
+   "canonical_name_en": "GOOD NATURE Mint Tea 30g"
+  },
+  {
+   "id": "1f8f695a-0442-487a-9530-9b068fa6803e",
+   "canonical_name": "ГУД НЕЈЧР Чај Нане Филтер 20x1.5г",
+   "canonical_name_en": "GOOD NATURE Peppermint Filter Tea 20x1.5g"
+  },
+  {
+   "id": "df8bee95-1b53-441e-bcce-9f761bc453c8",
+   "canonical_name": "ГУД НЕЈЧР Чај Дуплекс Зелен 30г",
+   "canonical_name_en": "GOOD NATURE Duplex Green Tea 30g"
+  },
+  {
+   "id": "4520e6b7-c0cb-4f61-917d-0f6ed50c222b",
+   "canonical_name": "ГУД НЕЈЧР Холестри Чај Микс 40г",
+   "canonical_name_en": "GOOD NATURE Holestri Tea Mix 40g"
+  },
+  {
+   "id": "700ff0d7-78ce-4891-b233-09da7af5d0dd",
+   "canonical_name": "ГУД НЕЈЧР Брусница Чај 20x2г",
+   "canonical_name_en": "GOOD NATURE Cranberry Tea 20x2g"
+  },
+  {
+   "id": "3132cd71-4e8c-45a7-95c8-9dacf41e9ae8",
+   "canonical_name": "ГУД НЕЈЧР Чај Јагода 40г",
+   "canonical_name_en": "GOOD NATURE Strawberry Tea 40g"
+  },
+  {
+   "id": "f847630b-c4ce-45da-a2ec-eeba2d076f24",
+   "canonical_name": "ГУД НЕЈЧР Чај Шумско Овошје 30x1.8гр",
+   "canonical_name_en": "GOOD NATURE Forest Fruit Tea 30x1.8g"
+  }
+ ],
+ "links": [
+  {
+   "silver": "13356adf-19e1-4b8a-a1bb-eb3775f7a7a5",
+   "from": "0258c31e-15eb-4934-879a-957f8524d0c9",
+   "to": "44b70a58-7d60-4d3c-8f73-af332b8f6e3c"
+  },
+  {
+   "silver": "db3e5618-422b-43c0-b1a0-7086908a9b6f",
+   "from": "0258c31e-15eb-4934-879a-957f8524d0c9",
+   "to": "44b70a58-7d60-4d3c-8f73-af332b8f6e3c"
+  },
+  {
+   "silver": "6a337e2c-d013-4c08-ad45-bacff2fd321e",
+   "from": "0258c31e-15eb-4934-879a-957f8524d0c9",
+   "to": "44b70a58-7d60-4d3c-8f73-af332b8f6e3c"
+  },
+  {
+   "silver": "4406405e-48e1-4767-9426-f5efc251129c",
+   "from": "5baaafde-41d7-4984-b9fe-086ffd62d5ab",
+   "to": "1f8f695a-0442-487a-9530-9b068fa6803e"
+  },
+  {
+   "silver": "7421c368-efa2-4133-acc5-afb9b54fd7f4",
+   "from": "1f8f695a-0442-487a-9530-9b068fa6803e",
+   "to": "f37e25b4-b0c0-4a17-af20-015f9da268cd"
+  },
+  {
+   "silver": "1fb0557f-5370-4e2a-a198-dfd8ef3269d1",
+   "from": "af7c9cd6-b9b8-44fb-8572-77a88e79d4a4",
+   "to": "300b7006-fec7-47e2-a179-08a8ed41d7f9"
+  },
+  {
+   "silver": "e054ba6f-b40b-452b-9b6a-b4e7109ef02a",
+   "from": "af7c9cd6-b9b8-44fb-8572-77a88e79d4a4",
+   "to": "df8bee95-1b53-441e-bcce-9f761bc453c8"
+  },
+  {
+   "silver": "da698ca6-93b8-488e-8397-120f3c0458bd",
+   "from": "d5b56ade-91d4-4ab7-b114-dc3613e51608",
+   "to": "700ff0d7-78ce-4891-b233-09da7af5d0dd"
+  },
+  {
+   "silver": "b01845ae-f353-4694-98c6-59dda7c19a98",
+   "from": "d5b56ade-91d4-4ab7-b114-dc3613e51608",
+   "to": "700ff0d7-78ce-4891-b233-09da7af5d0dd"
+  },
+  {
+   "silver": "63daf3d7-785d-49a2-b344-5e5edeb0879c",
+   "from": "8b3ce888-b464-482a-b3aa-301b0333f05d",
+   "to": "1f9fd97b-72ad-4b6b-94c3-14550e1f10f0"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "d2761813-84d5-4879-94c0-76c912eb14e1",
+   "gone": "138554ff-08fb-41f2-872c-82aa0460e966",
+   "name": "ГУД НЕЈЧР Овошен Чај Јагода Со Ванила 20ком",
+   "members": [
+    "821924c3-17ad-4096-97eb-b314c71f258f"
+   ]
+  },
+  {
+   "keep": "3132cd71-4e8c-45a7-95c8-9dacf41e9ae8",
+   "gone": "2949f291-977d-4f14-9224-3ec7b7ca8271",
+   "name": "ГУД НЕЈЧР Чај Јагода 20x2г",
+   "members": [
+    "39eff2d6-af6e-441d-b8c0-47522ad569aa"
+   ]
+  },
+  {
+   "keep": "c02f00f1-7803-42d5-a40b-ee6050977417",
+   "gone": "6b9363c7-45be-41c9-9114-782ad5823a8c",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Кантарион 20x1.5г",
+   "members": [
+    "18142120-5ef3-45f3-82b2-58064809680a"
+   ]
+  },
+  {
+   "keep": "c02f00f1-7803-42d5-a40b-ee6050977417",
+   "gone": "7cd02f98-4951-4caf-96e1-4143b1c36eee",
+   "name": "ГУД НЕЈЧР Чај Кантарион Филтер 20x1.5г",
+   "members": [
+    "a82a6f32-332f-4a5f-acb8-4e65bd534ba5"
+   ]
+  },
+  {
+   "keep": "c02f00f1-7803-42d5-a40b-ee6050977417",
+   "gone": "b35cb468-3c5b-4add-8805-bb1f79e997c4",
+   "name": "ГУД НЕЈЧР Чај Кантарион 20ком",
+   "members": [
+    "a2de8fd5-bc04-4929-bcc5-ec744223776b"
+   ]
+  },
+  {
+   "keep": "0d7eba9a-dfc3-448b-9690-8447f764eb86",
+   "gone": "7c7775f3-2fc1-4a6e-8db8-d483486c0eba",
+   "name": "ГУД НЕЈЧР Органски Чај Кантарион",
+   "members": [
+    "8e629a97-4e12-43a9-bd35-86d85a71e491"
+   ]
+  },
+  {
+   "keep": "8bde760c-54d6-47b5-bbb1-431755fec5e5",
+   "gone": "c5f88399-c463-4fd4-82b9-f13cf38d3993",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Коприва 20x1.5г",
+   "members": [
+    "7b29646a-536e-42ff-be24-2c82eb521e7a"
+   ]
+  },
+  {
+   "keep": "8bde760c-54d6-47b5-bbb1-431755fec5e5",
+   "gone": "a3fc117e-cd44-4665-853a-54e2db5dd6a8",
+   "name": "ГУД НЕЈЧР Чај Коприва Филтер 20x1.5г",
+   "members": [
+    "23f3061a-0f9d-45b2-89a8-50cd044a9b58"
+   ]
+  },
+  {
+   "keep": "8bde760c-54d6-47b5-bbb1-431755fec5e5",
+   "gone": "bb8480c7-b578-4681-9118-526552b54d53",
+   "name": "ГУД НЕЈЧР Чај Коприва 20ком",
+   "members": [
+    "7a3c5169-ec12-4895-823c-fea30220151b"
+   ]
+  },
+  {
+   "keep": "fce692c4-3740-46b6-87a8-49a61fc0553f",
+   "gone": "fb741334-d617-44fe-96d3-c9e80bf47cfa",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Липа 20x1.5г",
+   "members": [
+    "70219be8-da3b-40b6-b90c-28ffa448ad3d",
+    "16a176f2-761a-4763-8945-96ab2d9f0f1f"
+   ]
+  },
+  {
+   "keep": "fce692c4-3740-46b6-87a8-49a61fc0553f",
+   "gone": "ba6fc720-abe9-4674-91e7-48e5f662d3cd",
+   "name": "ГУД НЕЈЧР Чај Липа 20ком",
+   "members": [
+    "d5142a90-af00-41dd-b22e-1e574159c137"
+   ]
+  },
+  {
+   "keep": "fce692c4-3740-46b6-87a8-49a61fc0553f",
+   "gone": "f697f1ce-ec8e-456e-bbd4-3735df449b8f",
+   "name": "ГУД НЕЈЧР Чај Липа",
+   "members": [
+    "e1a97034-5d93-4c10-89bb-2eba67f18e54"
+   ]
+  },
+  {
+   "keep": "a7fa5ac0-b63a-4981-b4c0-75a8da76ad29",
+   "gone": "a2bdfcfa-5091-4092-961f-b8d68a3f5d74",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Мајчина Душица 20x1.5г",
+   "members": [
+    "a4943749-191b-4ca2-a3eb-c438585ff788"
+   ]
+  },
+  {
+   "keep": "a7fa5ac0-b63a-4981-b4c0-75a8da76ad29",
+   "gone": "d8cc08c4-6229-4b74-8683-e707aab35c37",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Мајчина Душица 20ком",
+   "members": [
+    "51e5ae12-d48a-4661-a2f7-72faf717ee9a"
+   ]
+  },
+  {
+   "keep": "a7fa5ac0-b63a-4981-b4c0-75a8da76ad29",
+   "gone": "4573f002-6aee-4249-a8a7-752be8aae9fa",
+   "name": "ГУД НЕЈЧР Чај Мајчина Душица 20x1.5г",
+   "members": [
+    "fb4b80b5-ec34-4238-87e9-aaaddb255788"
+   ]
+  },
+  {
+   "keep": "a7fa5ac0-b63a-4981-b4c0-75a8da76ad29",
+   "gone": "188b26b8-00d9-4b4b-888d-70c6bab640b4",
+   "name": "ГУД НЕЈЧР Чај Мајчина Душица 20x1.5г",
+   "members": [
+    "1d2d14eb-86e8-4e29-beca-8c161d9ece65"
+   ]
+  },
+  {
+   "keep": "a7fa5ac0-b63a-4981-b4c0-75a8da76ad29",
+   "gone": "7855c953-35dc-4f28-ad9a-f71887a55b4c",
+   "name": "ГУД НЕЈЧР Чај Мајчина Душица 20ком",
+   "members": [
+    "7735540e-9d68-4a46-b593-06c589cc1d65"
+   ]
+  },
+  {
+   "keep": "0258c31e-15eb-4934-879a-957f8524d0c9",
+   "gone": "f47573b3-ad28-4b3d-a0d0-c844523c203a",
+   "name": "ГУД НЕЈЧР Органски Планински Чај",
+   "members": [
+    "c4c2dcce-1ad1-4b2d-8f4d-c649385609a4"
+   ]
+  },
+  {
+   "keep": "0258c31e-15eb-4934-879a-957f8524d0c9",
+   "gone": "9aa7b231-3c56-4ecb-888c-cd1a652e9472",
+   "name": "ГУД НЕЈЧР Органик Чај Планински 20ком",
+   "members": [
+    "6fa1cf27-9596-4546-b588-b1d2f33fa9cf"
+   ]
+  },
+  {
+   "keep": "1f8f695a-0442-487a-9530-9b068fa6803e",
+   "gone": "e6651b7c-ae4f-41bf-adc5-afad2ab4b569",
+   "name": "ГУД НЕЈЧР Чај Нане Филтер 30г",
+   "members": [
+    "c7085464-dd4f-4b82-9988-8137b14517b8"
+   ]
+  },
+  {
+   "keep": "1f8f695a-0442-487a-9530-9b068fa6803e",
+   "gone": "49f7d699-7b39-4de9-a752-7a4a64de53db",
+   "name": "ГУД НЕЈЧР Чај Нане 20ком",
+   "members": [
+    "540cd943-83d1-437e-98ae-5acf17c3906e"
+   ]
+  },
+  {
+   "keep": "1f8f695a-0442-487a-9530-9b068fa6803e",
+   "gone": "de72261f-f710-4a1a-8d76-9c09e9bdbc87",
+   "name": "ГУД НЕЈЧР Чај Нане Дуплекс 20x1.5г",
+   "members": [
+    "ca105c3e-21f4-4272-a5e7-2072775b59db"
+   ]
+  },
+  {
+   "keep": "5baaafde-41d7-4984-b9fe-086ffd62d5ab",
+   "gone": "4cc27b2c-aef8-494a-a593-71073493a105",
+   "name": "ГУД НЕЈЧР Чај Од Нане 30г",
+   "members": [
+    "cf66845b-75fe-41b2-904a-7e97c3277034"
+   ]
+  },
+  {
+   "keep": "f37e25b4-b0c0-4a17-af20-015f9da268cd",
+   "gone": "309e2df7-65b5-4117-a5f9-63fb698ee2f0",
+   "name": "ГУД НЕЈЧР Органик Чај Нане 20ком",
+   "members": [
+    "c4184bd3-4fe1-4462-b657-a990f68cf0ee"
+   ]
+  },
+  {
+   "keep": "073b2e09-8270-4cac-a55c-964c4b0ea593",
+   "gone": "3f41dbca-3955-43b0-84a6-b6fa7b884fd9",
+   "name": "ГУД НЕЈЧР Чај Камилица 20ком",
+   "members": [
+    "13f992ca-4887-4803-a18c-357299c40855"
+   ]
+  },
+  {
+   "keep": "b308191b-20e3-4371-b62b-d4f170abc8ab",
+   "gone": "73797226-d18e-46a4-b62c-a873be31cfbe",
+   "name": "ГУД НЕЈЧР Чај Камилица Со Мед 20 Филтер Вреќички 20x1г",
+   "members": [
+    "599d36bc-3d7e-4d4d-993a-e94baac78882",
+    "eee8575e-d3c2-4c29-a5b3-b8a74e9b2ac0"
+   ]
+  },
+  {
+   "keep": "b308191b-20e3-4371-b62b-d4f170abc8ab",
+   "gone": "502d68f1-0dcf-4893-987f-95c444eb3483",
+   "name": "ГУД НЕЈЧР Чај Камилица Со Мед 20x1г",
+   "members": [
+    "ed6b4a69-3f15-4da6-ba4d-58d30c31343e"
+   ]
+  },
+  {
+   "keep": "b308191b-20e3-4371-b62b-d4f170abc8ab",
+   "gone": "be2b675d-c1c7-4083-b6f7-6dcedffc612b",
+   "name": "ГУД НЕЈЧР Чај Камилица Со Мед 20ком",
+   "members": [
+    "14741b64-fbe3-4837-bcb8-c5d38c780dd4"
+   ]
+  },
+  {
+   "keep": "00e30024-bb83-4902-9548-59fda5ae9c6e",
+   "gone": "6308b79c-5a9b-42ca-b352-1aa2ff6888a6",
+   "name": "ГУД НЕЈЧР Дуплекс Чај Камилица Со Рузмарин 30x1г",
+   "members": [
+    "3da38b04-37d5-46ce-ba7f-879e669ebd34"
+   ]
+  },
+  {
+   "keep": "00e30024-bb83-4902-9548-59fda5ae9c6e",
+   "gone": "d5dccdaf-6081-410f-8ea7-6a2ad34f045b",
+   "name": "ГУД НЕЈЧР Чај Камилица И Рузмарин 30x1г",
+   "members": [
+    "7caf8320-0210-4250-b482-8141ecb389b2"
+   ]
+  },
+  {
+   "keep": "7afe5078-0757-4781-998d-7c8aedd2ef6c",
+   "gone": "784a151d-466b-49eb-b264-06e00547fc18",
+   "name": "ГУД НЕЈЧР Чај Нане И Сладок Анасон 30x1.5г",
+   "members": [
+    "7fd1d197-d2fb-48c0-9cac-0dd14ca1bbe7",
+    "1e5e2bca-f830-4560-b913-8acae6cdb9f2"
+   ]
+  },
+  {
+   "keep": "df8bee95-1b53-441e-bcce-9f761bc453c8",
+   "gone": "5e3f2f52-3128-404e-be1d-a9626693bec0",
+   "name": "ГУД НЕЈЧР Зелен Чај 20ком",
+   "members": [
+    "720026cd-9b21-42f6-bf46-bb3caa3578dc"
+   ]
+  },
+  {
+   "keep": "df8bee95-1b53-441e-bcce-9f761bc453c8",
+   "gone": "c4dd5bd4-4ef1-4bc6-b24e-7f4cb6197829",
+   "name": "ГУД НЕЈЧР Чај Зелен",
+   "members": [
+    "09e29e70-ab4c-4467-938b-2d2a51b5c793"
+   ]
+  },
+  {
+   "keep": "df8bee95-1b53-441e-bcce-9f761bc453c8",
+   "gone": "9e8685ea-aa4c-47f0-8c22-03b01ec699c8",
+   "name": "ГУД НЕЈЧР Зелен Чај 20x2гр",
+   "members": [
+    "4cdc12d4-b8bc-444a-b7e5-122a10b5f423"
+   ]
+  },
+  {
+   "keep": "300b7006-fec7-47e2-a179-08a8ed41d7f9",
+   "gone": "c6b79f28-6868-4aa8-b5fa-337cae2becba",
+   "name": "ГУД НЕЈЧР Зелен Нане Чај 20x2г",
+   "members": [
+    "50f4571a-bbe7-40fb-b633-f34957de20d8"
+   ]
+  },
+  {
+   "keep": "33276e0c-8566-41f3-8dbf-3f5bbf5cb007",
+   "gone": "aabfa49b-e0d3-46c7-87a1-1a18f3039e11",
+   "name": "ГУД НЕЈЧР Зелен Чај Со Лимон И Мед 20ком",
+   "members": [
+    "b5c9256b-6885-45c0-a86c-cf125e6bfa88"
+   ]
+  },
+  {
+   "keep": "bcbb00dd-5ee0-4d21-b450-9111366f84aa",
+   "gone": "050e2dd3-3fc6-42c0-a01f-e2cb8353b8b8",
+   "name": "ГУД НЕЈЧР Зелен Чај, Ѓумбир И Куркума 20ком",
+   "members": [
+    "7f34587a-7ae7-48d3-8a8e-ecb615f1e6bb",
+    "dda1a084-3775-432c-b72d-c66f35a69035"
+   ]
+  },
+  {
+   "keep": "bcbb00dd-5ee0-4d21-b450-9111366f84aa",
+   "gone": "41043bcc-3da8-4362-bf93-7273ceff6ef1",
+   "name": "ГУД НЕЈЧР Алкалоид Зелен Чај Ѓумбир/Куркума 40г",
+   "members": [
+    "04054c21-a43f-4f6a-8543-5fe41d5cdb31"
+   ]
+  },
+  {
+   "keep": "9ca6ab1d-d594-4c7e-a936-289802080b46",
+   "gone": "a6350139-4999-472f-942e-5318b64a6272",
+   "name": "ГУД НЕЈЧР Чај Бел Со Портокал 20ком",
+   "members": [
+    "d45b9d85-6407-48c2-b537-e50396c3e9b9"
+   ]
+  },
+  {
+   "keep": "43cb8f22-9db0-42ec-90a5-f49fe72870e4",
+   "gone": "88f42faf-8df5-4374-8dda-6c1551b98e90",
+   "name": "ГУД НЕЈЧР Божиќен Чај 20ком",
+   "members": [
+    "61e751cc-2cff-48de-8344-f6e76b2babd0"
+   ]
+  },
+  {
+   "keep": "700ff0d7-78ce-4891-b233-09da7af5d0dd",
+   "gone": "8850ea27-38ce-4589-b7c7-4d5a369c6ed2",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Брусница 20x2г",
+   "members": [
+    "5707166c-f449-41b9-b837-002b2e234034"
+   ]
+  },
+  {
+   "keep": "700ff0d7-78ce-4891-b233-09da7af5d0dd",
+   "gone": "5d47b465-e51b-4051-b629-b4721515bc13",
+   "name": "ГУД НЕЈЧР Чај Брусница 20x2г",
+   "members": [
+    "93c46359-6355-4a67-b699-42d6a6fc410d"
+   ]
+  },
+  {
+   "keep": "700ff0d7-78ce-4891-b233-09da7af5d0dd",
+   "gone": "c310e514-e4e5-4ac3-aa7d-304883838af6",
+   "name": "ГУД НЕЈЧР Чај Брусница 20ком",
+   "members": [
+    "01534344-0b44-431a-ae5f-d3258a1caa62"
+   ]
+  },
+  {
+   "keep": "700ff0d7-78ce-4891-b233-09da7af5d0dd",
+   "gone": "149015de-0b7a-407e-9f41-cc569aeb627f",
+   "name": "ГУД НЕЈЧР Брусница 20% Филтер Чај 20",
+   "members": [
+    "f2d1fa0b-a4b9-492d-9ae8-f81117a8f766"
+   ]
+  },
+  {
+   "keep": "73213715-11e6-44e2-b07e-c71109d039a4",
+   "gone": "2e55199f-df99-4923-9bb3-9625a4e59e3b",
+   "name": "ГУД НЕЈЧР Чај Овошен Брусница 100гр",
+   "members": [
+    "22c7b03c-1acf-4b1a-9a04-7202b477579e"
+   ]
+  },
+  {
+   "keep": "00296c7c-7a25-44f6-8a52-1e66d4a79408",
+   "gone": "05c0d398-7b58-447b-81c8-8ff247f4cf96",
+   "name": "ГУД НЕЈЧР Детски Чај 20ком",
+   "members": [
+    "50061e66-506e-4d68-8c41-2307ab00b242"
+   ]
+  },
+  {
+   "keep": "6fdacda7-3591-499c-9a88-a6388bcf315c",
+   "gone": "4aef6e98-9807-449f-8292-3b6278e12700",
+   "name": "ГУД НЕЈЧР Чај За Добра Ноќ 20ком",
+   "members": [
+    "1456759a-cec3-46f8-9c35-3069546fc477",
+    "e076d0f9-09e5-4939-8f4d-9eb5fe3930db"
+   ]
+  },
+  {
+   "keep": "7f6a5478-1db3-4865-ae09-b46e8ec64f75",
+   "gone": "aab8f57d-8a11-409e-ba41-d8473255b4d8",
+   "name": "ГУД НЕЈЧР Чај Добро Утро 20ком",
+   "members": [
+    "c7ba077e-553e-427a-8efd-312f00204acb"
+   ]
+  },
+  {
+   "keep": "00862526-ff80-4f91-aa63-89619b0cce4e",
+   "gone": "1de2c39c-99ee-4904-bf29-965e72d5d0f7",
+   "name": "ГУД НЕЈЧР Чај Енерџи 20ком",
+   "members": [
+    "386416c5-f3d9-4e4d-a4f2-d7f9b64ace13"
+   ]
+  },
+  {
+   "keep": "fe8e5ca6-6e84-4955-bbd4-8b26b4598f59",
+   "gone": "67fb029d-f08e-46a4-b744-66ce0de92f05",
+   "name": "ГУД НЕЈЧР Чај Имуно 20ком",
+   "members": [
+    "9d2e12a3-6d78-44c5-941b-e1c41bf4513b"
+   ]
+  },
+  {
+   "keep": "a2e47337-8a64-4975-bc7c-301e44770c29",
+   "gone": "34806454-0d51-4fa9-a11b-4b0e8c783a99",
+   "name": "ГУД НЕЈЧР Чај Моринга 20ком",
+   "members": [
+    "9ce822a4-4a06-49a2-be23-84ae923f3630"
+   ]
+  },
+  {
+   "keep": "037edb0e-2553-453d-9ddc-97a35e8bb824",
+   "gone": "1eaa14a6-9b62-4802-b232-e9335a6e9f4a",
+   "name": "ГУД НЕЈЧР Зимски Чај 20ком",
+   "members": [
+    "e7d556d2-8bb0-416c-a8f5-9d6b2d705f98"
+   ]
+  },
+  {
+   "keep": "6813fd5f-2b6e-44ba-9e0e-e7a0652ab04f",
+   "gone": "69f007d5-1995-4b72-8410-2e3827b1da93",
+   "name": "ГУД НЕЈЧР Чај Детокс Микс 20ком",
+   "members": [
+    "b997a489-292f-4820-b44e-5caa180abefc"
+   ]
+  },
+  {
+   "keep": "6813fd5f-2b6e-44ba-9e0e-e7a0652ab04f",
+   "gone": "4a894929-0d85-47b3-8737-00f62c0108bf",
+   "name": "ГУД НЕЈЧР Чај Дуплекс Детокс Микс 40г",
+   "members": [
+    "9af941d3-1ced-41c7-8562-62ce7e7178fd"
+   ]
+  },
+  {
+   "keep": "4520e6b7-c0cb-4f61-917d-0f6ed50c222b",
+   "gone": "87682966-9e86-4001-b60a-1d3d8613eb6a",
+   "name": "ГУД НЕЈЧР Холестри Чај Микс 20х2г",
+   "members": [
+    "7fce7235-5df0-495c-9acf-587806088f6b"
+   ]
+  },
+  {
+   "keep": "4520e6b7-c0cb-4f61-917d-0f6ed50c222b",
+   "gone": "3b68b8a9-0e10-4802-b1ea-9e9fe49610e1",
+   "name": "ГУД НЕЈЧР Чај Колестри Микс 20ком",
+   "members": [
+    "02bd062b-8326-40cc-a3e0-0aedea15447c"
+   ]
+  },
+  {
+   "keep": "fca7fecf-57dc-4bef-ad41-96c6215f93a1",
+   "gone": "c2dc6a3d-b973-4821-bcf4-0162192bb022",
+   "name": "ГУД НЕЈЧР Чај Јаболко Со Цимет 20х2г",
+   "members": [
+    "6db4aa9b-8180-44c7-be8c-e0372c6bc3f9"
+   ]
+  },
+  {
+   "keep": "fca7fecf-57dc-4bef-ad41-96c6215f93a1",
+   "gone": "cfd59aa2-6514-43b3-ba13-a9e3642f799b",
+   "name": "ГУД НЕЈЧР Овошен Чај Јаболко И Цимет 20ком",
+   "members": [
+    "e2ef0608-b7c6-4254-8cbc-d48a957d0cef"
+   ]
+  },
+  {
+   "keep": "32505c8f-cdc2-4236-809b-64168850d82d",
+   "gone": "72525844-7114-4824-b1a7-93948cec0c28",
+   "name": "ГУД НЕЈЧР Чај Боровинка 20ком",
+   "members": [
+    "87ca9803-9270-4d1b-a05b-887615104a34"
+   ]
+  },
+  {
+   "keep": "32505c8f-cdc2-4236-809b-64168850d82d",
+   "gone": "ac08d26c-cbee-4d45-9d3c-7efc5dc69b32",
+   "name": "ГУД НЕЈЧР Овошен Чај Боровница 20ком",
+   "members": [
+    "1a0e5923-f01a-41ee-8e83-44615950303b"
+   ]
+  },
+  {
+   "keep": "09fe9d0e-be28-45e3-9636-7217e4864d66",
+   "gone": "2f2d7501-fec6-49f4-91b6-870279e96c33",
+   "name": "ГУД НЕЈЧР Чај Хибискус 20x2г",
+   "members": [
+    "ce51fc4e-132c-426b-9d3f-c1dc5a0b9842"
+   ]
+  },
+  {
+   "keep": "09fe9d0e-be28-45e3-9636-7217e4864d66",
+   "gone": "ed5188b1-a491-4aa0-9c0e-346ca3bd6ba4",
+   "name": "ГУД НЕЈЧР Чај Хибискус 20ком",
+   "members": [
+    "786d684e-3962-4a2c-aa36-79ef74645da6"
+   ]
+  },
+  {
+   "keep": "1f9fd97b-72ad-4b6b-94c3-14550e1f10f0",
+   "gone": "17f87fff-f336-4b30-9e19-6c709c7a10ab",
+   "name": "ГУД НЕЈЧР Чај Шипка Со Хибискус 20x2.5г",
+   "members": [
+    "7171627e-da8f-4e4f-a4d8-1544c6d3ad09"
+   ]
+  },
+  {
+   "keep": "1f9fd97b-72ad-4b6b-94c3-14550e1f10f0",
+   "gone": "9daa1bc4-f3d9-40a7-a425-53db1c86f497",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Шипка/Хибискус 20x2.5г",
+   "members": [
+    "bfcf45a6-0949-4b9a-9287-c68d74992c54"
+   ]
+  },
+  {
+   "keep": "1f9fd97b-72ad-4b6b-94c3-14550e1f10f0",
+   "gone": "29aa090d-c165-49de-add8-4cda87699e2c",
+   "name": "ГУД НЕЈЧР Чај Шипка Хибискус 20ком",
+   "members": [
+    "df863ee4-5164-4fcb-95c3-8b1a7211c0d6"
+   ]
+  },
+  {
+   "keep": "c0ec0348-403b-442e-a6ad-f16982355af4",
+   "gone": "3ebd3bbe-3567-46f1-99b8-f428afd9bc4b",
+   "name": "ГУД НЕЈЧР Чај Шумско Овошје 20х2г",
+   "members": [
+    "89e9217f-fef9-4fd8-9fa6-173a7c5dc7ed"
+   ]
+  },
+  {
+   "keep": "c0ec0348-403b-442e-a6ad-f16982355af4",
+   "gone": "b899926c-f252-4764-9e5e-a714a1c2c931",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Шумско Овошје 20ком",
+   "members": [
+    "0f14494b-3245-47bd-9d07-48024e4fc155",
+    "50c90ad9-2406-46d3-a860-11d5a4c41328"
+   ]
+  },
+  {
+   "keep": "c0ec0348-403b-442e-a6ad-f16982355af4",
+   "gone": "8e5e4151-4fdc-42c5-9fcf-29d2f0d183b1",
+   "name": "ГУД НЕЈЧР Чај Филт.шумско ОВОШ.20х2гр.",
+   "members": [
+    "b32ce7eb-7057-4649-895c-1f7e427fa37c"
+   ]
+  },
+  {
+   "keep": "f847630b-c4ce-45da-a2ec-eeba2d076f24",
+   "gone": "6de998c8-2cdf-4cb7-b212-a54a0a2b7cd0",
+   "name": "ГУД НЕЈЧР Чај Шумско Овошје 54г",
+   "members": [
+    "c828dece-b610-4423-bdaa-145f517f01eb",
+    "db9a1fcb-c109-4ad3-bc20-70d44857254f"
+   ]
+  },
+  {
+   "keep": "0e2f633e-cfdc-4553-8e42-4aa82bd6853d",
+   "gone": "6bf85f39-e88a-4856-9371-419cf362d3a1",
+   "name": "ГУД НЕЈЧР Чај Алкалакс 20x1г",
+   "members": [
+    "43016cee-0c01-417c-81e9-fe61d7c7c72d"
+   ]
+  },
+  {
+   "keep": "0e2f633e-cfdc-4553-8e42-4aa82bd6853d",
+   "gone": "43b4001b-b65f-47ae-b708-78d815d7ab4a",
+   "name": "ГУД НЕЈЧР Чај Алкалакс 20x1г",
+   "members": [
+    "9a83d82d-171a-420a-aed2-14c3312501fc"
+   ]
+  },
+  {
+   "keep": "0e2f633e-cfdc-4553-8e42-4aa82bd6853d",
+   "gone": "1617f973-7bb0-48c1-a7ca-98a51bada911",
+   "name": "ГУД НЕЈЧР Чај Алкалакс 20ком",
+   "members": [
+    "24b521fe-de72-4247-bc00-c2d89dff8716"
+   ]
+  },
+  {
+   "keep": "59a94796-a472-495c-992c-4b720348b5b6",
+   "gone": "cf933a0b-7b91-44b1-a2bb-1ac171c97f99",
+   "name": "Магдонос Чај Филтер x20",
+   "members": [
+    "eb4b9727-0c21-418e-b87c-4b9d452dc0d9",
+    "81e8a0e1-fb7d-40f9-8660-03fd52242f80",
+    "a9adb821-7eb5-4110-b862-00646d948bfd"
+   ]
+  },
+  {
+   "keep": "27171330-a911-4c3a-95e2-b1537ee20f2a",
+   "gone": "031110e3-2780-49a3-a1a2-53601fc55b78",
+   "name": "ГУД НЕЈЧР Чај Релакс Б3 Б6 20*2 гр.",
+   "members": [
+    "313f915a-e9c9-4e15-8b95-86ad442a3277"
+   ]
+  },
+  {
+   "keep": "27171330-a911-4c3a-95e2-b1537ee20f2a",
+   "gone": "1b202361-b3fc-48b9-9e2a-530fb77960cf",
+   "name": "ГУД НЕЈЧР Чај Релакс Б3Б6 20ком",
+   "members": [
+    "efbf2d07-3d4e-433a-b19e-3128a41fca02"
+   ]
+  },
+  {
+   "keep": "a1d10684-ae3a-448b-b5d1-efc690bc43d9",
+   "gone": "971c2d73-3a88-41e5-9559-f85f75968ceb",
+   "name": "ГУД НЕЈЧР Слим Микс Филтер Чај 20x1.5г",
+   "members": [
+    "55fab105-bd5e-4724-926b-8988d18c8c4d"
+   ]
+  },
+  {
+   "keep": "a1d10684-ae3a-448b-b5d1-efc690bc43d9",
+   "gone": "f47188ba-347b-4d89-9f62-4cc9e6423ac1",
+   "name": "ГУД НЕЈЧР Чај Слим Микс 20ком",
+   "members": [
+    "7b3ce9b6-6f3d-4220-bebb-4d67d208ffbb"
+   ]
+  },
+  {
+   "keep": "2bb91bda-3b71-480f-9df8-894188615e09",
+   "gone": "25fbbc80-1a88-43ae-90de-4c0da9d33c12",
+   "name": "ГУД НЕЈЧР Чај Целулит Микс 20ком",
+   "members": [
+    "901d3fb5-be42-40a9-b17c-b695864b6e83"
+   ]
+  },
+  {
+   "keep": "b1b5a386-34cb-4110-87f5-3b499f02558a",
+   "gone": "bbf84b40-5078-4da2-9e48-4db2d0eaae16",
+   "name": "ГУД НЕЈЧР Чај Црн 20ком",
+   "members": [
+    "94027dc6-9117-4c21-8bf7-5735ae2550c3"
+   ]
+  },
+  {
+   "keep": "bd90cfef-2497-41f6-b9ee-cb700eca4c50",
+   "gone": "af04c61a-c232-45c6-9575-a404207b7fb2",
+   "name": "ГУД НЕЈЧР Чај Ѓумбир И Лимон 20х2гр",
+   "members": [
+    "a9c74167-6a28-4def-8e54-a75c6ccef4c2"
+   ]
+  },
+  {
+   "keep": "bd90cfef-2497-41f6-b9ee-cb700eca4c50",
+   "gone": "502ffe56-d302-4eef-918e-c618cdcfbbd6",
+   "name": "ГУД НЕЈЧР Чај Ѓумбир И Лимон 20x20гр",
+   "members": [
+    "34235c48-06e2-4bc9-9d63-df7c34a419b0"
+   ]
+  },
+  {
+   "keep": "b5f407e0-419f-49e2-98ba-1670877d520a",
+   "gone": "d35df26f-acbd-49df-a66e-cc09d873b288",
+   "name": "ГУД НЕЈЧР Чај Ѓумбир И Портокал 20 Кесички",
+   "members": [
+    "cb4bf906-62a3-4fa5-ad17-9f049dbdb40b"
+   ]
+  },
+  {
+   "keep": "b5f407e0-419f-49e2-98ba-1670877d520a",
+   "gone": "7779ca72-72f3-40c2-bf1e-95db9424f135",
+   "name": "ГУД НЕЈЧР Чај Ѓумбир Портокал 20ком",
+   "members": [
+    "6592b697-cb4a-40eb-b3c5-a164f63842dc"
+   ]
+  },
+  {
+   "keep": "4659a1e2-24ca-496f-a4c4-e5babda238ba",
+   "gone": "645d56d0-5bcd-48b8-a3c0-be6a143a9042",
+   "name": "ГУД НЕЈЧР Чај Ѓумбир Лимоноватрева 20ком",
+   "members": [
+    "93e529e2-616b-4ae3-b100-8ed74760c901"
+   ]
+  },
+  {
+   "keep": "995d450d-6e38-478f-9f77-f26861c3f2a5",
+   "gone": "05f83818-9712-404f-b770-5d1dc6a4a1c7",
+   "name": "ГУД НЕЈЧР Ројбос Рибизла 120",
+   "members": [
+    "1f0a6e74-7902-43b6-9597-088f2c5ed7d6"
+   ]
+  },
+  {
+   "keep": "5883fd02-561a-4bfd-a461-c2268cd2565b",
+   "gone": "a9a397e3-056f-4503-ba5a-a7c6a2989a1f",
+   "name": "ГУД НЕЈЧР Чај Бел Слез 50гр",
+   "members": [
+    "a1726025-7b4a-466f-993d-c57a959ed374"
+   ]
+  },
+  {
+   "keep": "9253789e-1dd6-4e96-9ff9-5bd1799334bd",
+   "gone": "1c63563e-0fe3-4a8a-88e1-e4df3d847708",
+   "name": "ГУД НЕЈЧР Алкалоид Чај Увемикс 30г",
+   "members": [
+    "3e58dfd7-e43a-407b-b15a-e3c1e2f84d56",
+    "482ce0da-11b7-46ba-8f4a-f3dc1ab3d471"
+   ]
+  },
+  {
+   "keep": "9253789e-1dd6-4e96-9ff9-5bd1799334bd",
+   "gone": "bd87c204-6838-4139-ab5f-a0cba9fa003b",
+   "name": "ГУД НЕЈЧР Уве Микс 20x2гр",
+   "members": [
+    "afde0e36-bfe4-44f6-99ad-a497ed210d61"
+   ]
+  }
+ ],
+ "images": []
+}

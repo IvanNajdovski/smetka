@@ -1,0 +1,48 @@
+{
+ "brand": {
+  "id": "91355caa-737e-480e-927e-68ea81129bd2",
+  "canonical_name": "Чоколино",
+  "canonical_name_en": "Čokolino",
+  "website_url": "https://www.podravka.com/",
+  "logo_url": "https://img.smetka.mk/brands/91355caa-737e-480e-927e-68ea81129bd2-logo-3ad1101f06.png",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Čokolino is Podravka's Croatian chocolate cereal meal and a childhood classic across the former Yugoslavia. It is mixed with milk and also comes in baby, hazelnut and Fit versions.",
+  "notes": null,
+  "manufacturer_id": "b3807d8d-160d-4761-abba-8d4a0980263b"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Чоколино е хрватскиот чоколаден житен оброк на Подравка и класика од детството низ поранешна Југославија. Се меша со млеко, а има и варијанти за бебиња, со лешник и Фит."
+  ],
+  [
+   "sq",
+   null,
+   "Čokolino është vakti kroat me drithëra dhe çokollatë i Podravkës dhe një klasik i fëmijërisë në ish-Jugosllavi. Përzihet me qumësht dhe vjen edhe në versione për foshnja, me lajthi dhe Fit."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "8f438879-51e2-45cb-826c-560e31b90a49",
+   "url": "https://selak.de/media/image/product/2725/lg/cokolino-protein-power-podravka-400g.jpg"
+  },
+  {
+   "gold": "6a8c6523-3995-4d58-93bf-5334721c112a",
+   "url": "https://pametnokupuj.ba/wp-content/uploads/2026/04/A036520.jpg"
+  },
+  {
+   "gold": "8792069f-3112-4e92-a479-f18aa965b90c",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/03/decija-hrana-podravka-cokolino-dark-350g-65f4bb912204f.png"
+  },
+  {
+   "gold": "97232fa1-b3b9-4317-8fa0-601ab0e55b04",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2024/07/decija-hrana-lino-cokolino-protein-350g-66978b5233657.png"
+  }
+ ]
+}

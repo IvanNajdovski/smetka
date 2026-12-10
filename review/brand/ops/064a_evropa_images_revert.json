@@ -1,0 +1,40 @@
+{
+ "brand": {
+  "id": "2931575e-40a8-41ca-bcb9-0c85cc2a2b48",
+  "canonical_name": "Европа",
+  "canonical_name_en": "Evropa",
+  "website_url": "https://evropa.com.mk/en/",
+  "logo_url": "https://img.smetka.mk/brands/2931575e-40a8-41ca-bcb9-0c85cc2a2b48-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/2931575e-40a8-41ca-bcb9-0c85cc2a2b48-image.webp",
+  "logo_source_url": null,
+  "description": "Evropa is the Skopje confectioner's own name on chocolates, pralines, caramels, boxed chocolates and Evro Sol sea salt.",
+  "notes": "REVIEW: moved Spar \"EVRO ZAЧIN\" to Euro Začin and \"SOL EVRO\" (2) to Euro Sol. Not Evropa, left: \"ЕЛКА КОЛОРАДО\" Christmas tree, \"ЖIVOTNITE OD EVROPA\" toy.",
+  "manufacturer_id": "2eeddb75-10a8-4250-8751-d60c5c68d3ce"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Европа е името на скопскиот производител на слатки на чоколади, пралини, карамели, бонбоњери и морската сол Евро Сол."
+  ],
+  [
+   "sq",
+   null,
+   "Evropa është emri i prodhuesit të ëmbëlsirave nga Shkupi në çokollata, pralina, karamele, kuti çokollatash dhe kripën e detit Evro Sol."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0b920302-5ba0-409d-ae7d-7165cb9f8751",
+   "url": "https://www.balkanfoodshop.de/storage/images/image?remote=https:%2F%2Fwww.balkanfoodshop.de%2FWebRoot%2FStore31%2FShops%2F87309998%2F5D84%2F9F31%2F52B9%2F74DC%2F8800%2F0A0C%2F6D0B%2FB8BC%2FPhotoroom-20250404-150657.jpeg&shop=87309998"
+  },
+  {
+   "gold": "07421c79-d3fc-40e3-9751-c5d881e00223",
+   "url": "https://evropa.com.mk/sites/default/files/styles/product/public/2023-09/With-Love-Choco-Box-200g-Mockup.png?itok=05YpMtMH"
+  }
+ ]
+}

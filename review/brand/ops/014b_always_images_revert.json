@@ -1,0 +1,60 @@
+{
+ "brand": {
+  "id": "554a445c-237b-4930-ac24-c909f78f21ba",
+  "canonical_name": "Олвејс",
+  "canonical_name_en": "Always",
+  "website_url": "https://www.always.com/en-us",
+  "logo_url": "https://img.smetka.mk/brands/554a445c-237b-4930-ac24-c909f78f21ba-logo.webp",
+  "logo_on_dark": "true",
+  "image_url": "https://img.smetka.mk/brands/554a445c-237b-4930-ac24-c909f78f21ba-image.webp",
+  "logo_source_url": null,
+  "description": "Always is Procter & Gamble's American brand of feminine hygiene. It makes day and night pads and daily panty liners, including Platinum and Sensitive lines.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Олвејс е американскиот бренд на Procter & Gamble за женска хигиена. Произведува дневни и ноќни влошки и дневни влошки, вклучително и линиите Platinum и Sensitive."
+  ],
+  [
+   "sq",
+   null,
+   "Always është marka amerikane e Procter & Gamble për higjienën femërore. Prodhon peceta dite dhe nate dhe peceta të përditshme, përfshirë linjat Platinum dhe Sensitive."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "217b1adf-3b0d-45c1-938c-f317c770f10b",
+   "url": "https://welzo.com/cdn/shop/files/always-dailies-liners-normal-wrap-welzo.jpg?v=1728830636"
+  },
+  {
+   "gold": "f2f23291-0ca7-438e-b75a-9fd31ba0a57a",
+   "url": "https://contestdistribution.com/images/products/medium/always-duo-clas-super-plus18-size2.jpg"
+  },
+  {
+   "gold": "a9d0ff3e-923b-4c26-b9e4-42d8bcfbc5c3",
+   "url": "https://www.farmaciamorpheus.ro/wp-content/uploads/2023/03/Farmacia-Morpheus-ALWAYS-Sensitive-Ultra-Plus-Duo-Pack-20-bucati-PG.jpg"
+  },
+  {
+   "gold": "feac267a-b09d-4eaa-bc3b-2cfc02d62d0a",
+   "url": "https://media-api.bgbx.eu/product-images/5012969/image-536x536.webp"
+  },
+  {
+   "gold": "d96c8c2c-261b-4105-b86b-92eb813b5d26",
+   "url": "https://contestdistribution.com/images/products/medium/always-sanitary-pads-ultra-plus-night-7pcs.jpg"
+  },
+  {
+   "gold": "631fec91-9133-45ae-98ab-f529d1c47119",
+   "url": "https://s13emagst.akamaized.net/products/32224/32223804/images/res_bef21500a6fff59bf1726bf1b56c7dcc.jpg"
+  },
+  {
+   "gold": "5411c354-9e0d-4d25-b388-a56c987e367a",
+   "url": "https://www.beautymind.com.bd/wp-content/uploads/2022/04/Always-Dailies-Extra-Protect-Panty-Liners-Large-52-Pcs-1-1024x1024.jpg"
+  }
+ ]
+}

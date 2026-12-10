@@ -1,0 +1,430 @@
+{
+ "brand": {
+  "id": "1de07f08-ae14-41d1-a3f0-c264010cc632",
+  "canonical_name": "Жилет",
+  "canonical_name_en": "Gillette",
+  "website_url": "https://gillette.com/",
+  "logo_url": "https://img.smetka.mk/brands/1de07f08-ae14-41d1-a3f0-c264010cc632-logo-d0c017d1ba.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1de07f08-ae14-41d1-a3f0-c264010cc632-image-0db8434f8c.webp",
+  "logo_source_url": null,
+  "description": "Gillette is Procter & Gamble's American shaving brand. It makes razors such as Mach3, replacement blades and shaving foams and gels.",
+  "notes": "REVIEW: moved 4 Ramstore \"МЕЧ\" rows (vegan burgers, oat meals) to Меч 55c4cc18-5684-4c6e-ae9a-df1972a7c34d.\nREVIEW: row 0fb9614f (GIL. shaving foam) moved here from Гил in 0i.\nREVIEW: row e9dbebd7 (SkinGuard cartridges) moved here from Скингард in 0k.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Жилет е американскиот бренд на Procter & Gamble за бричење. Произведува брилачи како Mach3, резервни ножиња и пени и гелови за бричење."
+  ],
+  [
+   "sq",
+   null,
+   "Gillette është marka amerikane e Procter & Gamble për rruajtje. Prodhon makina rroje si Mach3, brisqe zëvendësuese dhe shkumë e xhel rroje."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "c6cb825a-c48d-4c45-a81f-ae66b93ac57e",
+   "canonical_name": "ЖИЛЕТ Проглајд Стајлер Брич",
+   "canonical_name_en": "GILLETTE Proglide Styler"
+  },
+  {
+   "id": "0afe4e2a-b1ac-4b61-9ad5-aa3c3268d3fb",
+   "canonical_name": "ЖИЛЕТ Blue III Comfort Бричеви 1",
+   "canonical_name_en": "GILLETTE Blue III Comfort Razor 1"
+  },
+  {
+   "id": "1320cbd4-9583-4fc6-aa86-6087ebd41e27",
+   "canonical_name": "ЖИЛЕТ 2 Брич Фикст Хрдц",
+   "canonical_name_en": "GILLETTE 2 Fix Hard Razor"
+  },
+  {
+   "id": "d90db532-be25-41a8-b3d1-08d5135948c6",
+   "canonical_name": "ЖИЛЕТ Мах 3 Дршка Со 2 Патрони",
+   "canonical_name_en": "GILLETTE Mach 3 Handle With 2 Cartridges"
+  },
+  {
+   "id": "2bd7f27e-d8ce-459e-8c33-e2dd00dbf80e",
+   "canonical_name": "ЖИЛЕТ Мак 3 Старт Рачка + 3 Резерви",
+   "canonical_name_en": "GILLETTE Mach 3 Start Handle + 3 Cartridges"
+  },
+  {
+   "id": "20507af7-38c0-42fd-a774-482ee27280da",
+   "canonical_name": "ЖИЛЕТ Мах 3 Х+5 Патрони",
+   "canonical_name_en": "GILLETTE Mach 3 X+5 Cartridges"
+  },
+  {
+   "id": "a8fee1c4-96d6-4a6d-94e1-c5aa381726ea",
+   "canonical_name": "ЖИЛЕТ Гел Стик Арктик Ајс 70 мл.",
+   "canonical_name_en": "GILLETTE Clear Gel Arctic Ice 70ml"
+  },
+  {
+   "id": "73c6e809-4499-416b-8ffb-c0a5bd0867fc",
+   "canonical_name": "ЖИЛЕТ Гел За Бричење Сериес Моистур 200мл",
+   "canonical_name_en": "GILLETTE Series Moisturizing Shaving Gel 200ml"
+  },
+  {
+   "id": "499f6bf4-51be-4de7-bc12-f310ba74c3d6",
+   "canonical_name": "ЖИЛЕТ Кулинг Серијес Пена За Бричење 200мл",
+   "canonical_name_en": "GILLETTE Cooling Series Shaving Foam 200ml"
+  },
+  {
+   "id": "461d753e-c8b0-4371-ad6c-a2f99ae1e7cb",
+   "canonical_name": "ЖИЛЕТ Сериес Пена За Бричење Кондишнинг 200мл",
+   "canonical_name_en": "GILLETTE Series Conditioning Shaving Foam 200ml"
+  },
+  {
+   "id": "2095228b-0de2-4c7f-8ffe-f1b2d0677921",
+   "canonical_name": "ЖИЛЕТ Сериес Пена За Бричење Ревитализација 200мл",
+   "canonical_name_en": "GILLETTE Series Revitalizing Shaving Foam 200ml"
+  },
+  {
+   "id": "a99cc1b6-78ca-42b2-b02f-44dad1e51a65",
+   "canonical_name": "ЖИЛЕТ Пена За Бричење Ревиталајз 250мл",
+   "canonical_name_en": "GILLETTE Shaving Foam Revitalize 250ml"
+  },
+  {
+   "id": "72cd55f7-74e4-4347-99ef-7bd21c57b559",
+   "canonical_name": "ЖИЛЕТ Сериес Пена За Бричење 250мл",
+   "canonical_name_en": "GILLETTE Series Shaving Foam 250ml"
+  },
+  {
+   "id": "c17b749c-0074-4e3b-bc41-a27ca364fa51",
+   "canonical_name": "ЖИЛЕТ Пена За Бричење Сензитив Скин 300 мл",
+   "canonical_name_en": "GILLETTE Shaving Foam Sensitive Skin 300 ml"
+  },
+  {
+   "id": "ebbb9143-7a90-494d-9558-979d4542080a",
+   "canonical_name": "ЖИЛЕТ Мах 3 Резерва 2ком",
+   "canonical_name_en": "GILLETTE Mach 3 Refills 2 pcs"
+  },
+  {
+   "id": "642f3dbb-0554-415c-9aa4-2b8ad2079c56",
+   "canonical_name": "ЖИЛЕТ Мак 3 Резерви 4ком",
+   "canonical_name_en": "GILLETTE Mach3 Refills 4 pcs"
+  },
+  {
+   "id": "ca484f2d-f74c-4834-85a9-acba20ab3311",
+   "canonical_name": "ЖИЛЕТ Мак 3 Патрони 4/1",
+   "canonical_name_en": "GILLETTE Mach 3 Refills 4/1"
+  },
+  {
+   "id": "0be1b841-6c64-4408-b36d-88fc4a95603e",
+   "canonical_name": "ЖИЛЕТ Мач3 Резервни Патрони За Бричење 8ком",
+   "canonical_name_en": "GILLETTE Mach3 Replacement Cartridges 8 pcs"
+  },
+  {
+   "id": "63c9aa82-5336-4535-9952-3edb4073de69",
+   "canonical_name": "ЖИЛЕТ Скингард Патрони 4ком",
+   "canonical_name_en": "GILLETTE Skinguard Cartridges 4 pcs"
+  },
+  {
+   "id": "4bb71e75-bc92-44c3-a01b-a3b2c16c08aa",
+   "canonical_name": "ЖИЛЕТ БЛУ3 Брич 4",
+   "canonical_name_en": "GILLETTE Blue 3 Razor 4"
+  }
+ ],
+ "links": [
+  {
+   "silver": "9fea1a3c-90e9-471f-9527-20dfeac34dd7",
+   "from": "ca484f2d-f74c-4834-85a9-acba20ab3311",
+   "to": "642f3dbb-0554-415c-9aa4-2b8ad2079c56"
+  },
+  {
+   "from": "2095228b-0de2-4c7f-8ffe-f1b2d0677921",
+   "new": "2b0536c9-a08f-4291-b037-2a694e4c49f8",
+   "silver": [
+    "1f0479d3-74f2-4e1f-bb9c-5ccbc57cfed1"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "c6cb825a-c48d-4c45-a81f-ae66b93ac57e",
+   "gone": "dacae208-dd57-41d5-9c97-004039e8ff69",
+   "name": "ЖИЛЕТ Proglide Styler",
+   "members": [
+    "a94ae182-2214-42f3-b317-4fc4a1078db6"
+   ]
+  },
+  {
+   "keep": "0afe4e2a-b1ac-4b61-9ad5-aa3c3268d3fb",
+   "gone": "68759ca6-9dff-4fe5-9c41-6f06e46e4439",
+   "name": "ЖИЛЕТ БЛУ Гилете 3 3+1",
+   "members": [
+    "9cd6f34c-c8ca-4f98-a12e-a39e4aec6bb5"
+   ]
+  },
+  {
+   "keep": "1320cbd4-9583-4fc6-aa86-6087ebd41e27",
+   "gone": "d8793a28-e88b-4580-aff1-d3cb806cbdc3",
+   "name": "ЖИЛЕТ 2 Жилети",
+   "members": [
+    "352283f8-3186-4c0a-9432-33a918b3af68"
+   ]
+  },
+  {
+   "keep": "1320cbd4-9583-4fc6-aa86-6087ebd41e27",
+   "gone": "c745803e-4bca-4454-ae00-9a1b901508f2",
+   "name": "ЖИЛЕТ Гилете 2 Фикс",
+   "members": [
+    "b149bfbc-a2b9-4c2b-a137-d4b298b2324b"
+   ]
+  },
+  {
+   "keep": "1320cbd4-9583-4fc6-aa86-6087ebd41e27",
+   "gone": "aef8fc8a-d19f-484e-b0a6-a1c8e8e3c9f8",
+   "name": "ЖИЛЕТ 2 Брич На Парче",
+   "members": [
+    "ef2170c2-3550-45a1-a828-9084cd96ae97"
+   ]
+  },
+  {
+   "keep": "d90db532-be25-41a8-b3d1-08d5135948c6",
+   "gone": "483e0280-b92c-4097-be21-2d4e6edd529e",
+   "name": "ЖИЛЕТ Mach3 Бричеви + 2 Резервни Глави",
+   "members": [
+    "80948e33-ca07-4f20-8c30-6d1216138543"
+   ]
+  },
+  {
+   "keep": "d90db532-be25-41a8-b3d1-08d5135948c6",
+   "gone": "c566bbcd-cd09-4c2d-a08e-4aa715ee13b8",
+   "name": "ЖИЛЕТ GIL.0676 Mach 3 1UP + (ref.2) (ST0)",
+   "members": [
+    "853c0b26-ce18-46ad-915e-dde3417ff14e"
+   ]
+  },
+  {
+   "keep": "d90db532-be25-41a8-b3d1-08d5135948c6",
+   "gone": "820b03e0-27d9-46c1-bb99-304eff15db74",
+   "name": "ЖИЛЕТ Мач 3 Регулар Брич 2 Пакување",
+   "members": [
+    "0684c712-a2eb-45dd-8137-1f9b88ef60d2",
+    "97264f10-dc97-40c9-a5bc-ac3508f16bc3"
+   ]
+  },
+  {
+   "keep": "2bd7f27e-d8ce-459e-8c33-e2dd00dbf80e",
+   "gone": "aab197fe-cfc1-41ae-90cf-de65a6eb14f4",
+   "name": "ЖИЛЕТ Мах 3 Старт",
+   "members": [
+    "5cc4f12f-97b5-49eb-bd2b-7b7758fc02a5"
+   ]
+  },
+  {
+   "keep": "20507af7-38c0-42fd-a774-482ee27280da",
+   "gone": "a2e74548-e150-4a37-99fd-1130e1807145",
+   "name": "ЖИЛЕТ Мач 3 Бејз",
+   "members": [
+    "3766e99c-a5a2-4e9c-9706-badfd0300aac"
+   ]
+  },
+  {
+   "keep": "20507af7-38c0-42fd-a774-482ee27280da",
+   "gone": "2d59cb23-5032-4e44-9812-5ee97f6ad926",
+   "name": "ЖИЛЕТ Мач 3Х+5",
+   "members": [
+    "c4d0a3b7-b370-4f8f-a619-b62b0823dd40"
+   ]
+  },
+  {
+   "keep": "20507af7-38c0-42fd-a774-482ee27280da",
+   "gone": "842fbb64-32aa-40ce-8d82-fa20411144f9",
+   "name": "ЖИЛЕТ Брич И Патрони Мах3 Бејз 5ком",
+   "members": [
+    "e2e30551-eef1-42c2-aedd-ec7887b9537c"
+   ]
+  },
+  {
+   "keep": "a8fee1c4-96d6-4a6d-94e1-c5aa381726ea",
+   "gone": "7be3f1b8-f1f0-41d6-bfb5-c29edbb4e5c6",
+   "name": "ЖИЛЕТ Клеар Гел 70мл",
+   "members": [
+    "8e7854e7-87d9-4fd9-a414-787cf2e6868e"
+   ]
+  },
+  {
+   "keep": "a8fee1c4-96d6-4a6d-94e1-c5aa381726ea",
+   "gone": "acf004a3-526d-4cad-ab50-b4939120805f",
+   "name": "ЖИЛЕТ Део Стик Гел Артик Ајс 70мл",
+   "members": [
+    "10daec58-247d-4ffe-976a-c20bd2fd79aa"
+   ]
+  },
+  {
+   "keep": "a8fee1c4-96d6-4a6d-94e1-c5aa381726ea",
+   "gone": "6c65103b-161d-40dd-87b9-17de61a4bba2",
+   "name": "ЖИЛЕТ Clear Arctic Ice Дезодоранс Стик",
+   "members": [
+    "7a6c4789-e2e3-4d3d-9070-5e68082385e0"
+   ]
+  },
+  {
+   "keep": "a8fee1c4-96d6-4a6d-94e1-c5aa381726ea",
+   "gone": "90bef50c-99a2-4925-9dc7-82f8266499c7",
+   "name": "ЖИЛЕТ Ап Клиар Гел Аи 70мл",
+   "members": [
+    "10be6aee-7fb2-4833-b476-b84961da9a7b"
+   ]
+  },
+  {
+   "keep": "ce550d0a-906a-4a4f-bcad-de16538c1d0e",
+   "gone": "118b4804-e593-42c3-a795-bf6943d35ac1",
+   "name": "ЖИЛЕТ Гел За Бричење Ревитализирачки 200мл",
+   "members": [
+    "7fb6bffd-c078-4f1c-8a58-0dc3be529007",
+    "c39953aa-570e-4c3a-887a-eb25a41e0629",
+    "84c2ac0d-dff2-4509-b239-51b09ade692e"
+   ]
+  },
+  {
+   "keep": "73c6e809-4499-416b-8ffb-c0a5bd0867fc",
+   "gone": "f873a6aa-9916-418a-82b2-2e2f454886b5",
+   "name": "ЖИЛЕТ Гел За Бричење Моист 200мл",
+   "members": [
+    "7a4fbb85-53cd-4644-b14c-2cb70cafc832"
+   ]
+  },
+  {
+   "keep": "499f6bf4-51be-4de7-bc12-f310ba74c3d6",
+   "gone": "03e7c199-61c3-4b29-8c54-8a255831f201",
+   "name": "ЖИЛЕТ Гилете Пена За Бричење Кулинг 200мл",
+   "members": [
+    "d4cc4a08-9d20-44d1-8272-f7cfea03b4fb"
+   ]
+  },
+  {
+   "keep": "499f6bf4-51be-4de7-bc12-f310ba74c3d6",
+   "gone": "b5875485-1c5d-4ad2-988c-61dbde4ad62a",
+   "name": "ЖИЛЕТ Пена За Бричење Кулинг 200мл",
+   "members": [
+    "971ceec3-209e-491e-ac43-059f05b53d05"
+   ]
+  },
+  {
+   "keep": "461d753e-c8b0-4371-ad6c-a2f99ae1e7cb",
+   "gone": "ca015bc2-e21d-43aa-af1c-209452404a89",
+   "name": "ЖИЛЕТ Кондишн Пена За Бричење 200мл",
+   "members": [
+    "b03b6d58-bebe-4756-9eb2-bbcfec4a9863"
+   ]
+  },
+  {
+   "keep": "461d753e-c8b0-4371-ad6c-a2f99ae1e7cb",
+   "gone": "a91ac94a-399a-44f6-8d8e-8c9ab70b3546",
+   "name": "ЖИЛЕТ Пена За Бричење Кондишнинг 200мл",
+   "members": [
+    "a088ba67-8aa3-45cb-9ffd-adddb4c4ab01"
+   ]
+  },
+  {
+   "keep": "2095228b-0de2-4c7f-8ffe-f1b2d0677921",
+   "gone": "a0ee2b33-0bab-4367-9951-54a6974f3542",
+   "name": "ЖИЛЕТ Пена За Бричење Revitalizing 200мл",
+   "members": [
+    "acbda2cf-a397-4f2d-b0eb-e9da18817c9f"
+   ]
+  },
+  {
+   "keep": "a99cc1b6-78ca-42b2-b02f-44dad1e51a65",
+   "gone": "73396b84-b7fe-422b-acbe-b2812c8b6b0c",
+   "name": "ЖИЛЕТ Пена За Бричење Ревитализирачка 250мл",
+   "members": [
+    "23393ea6-6d94-451c-abfb-578287f874bd"
+   ]
+  },
+  {
+   "keep": "a99cc1b6-78ca-42b2-b02f-44dad1e51a65",
+   "gone": "78ee6e38-ce7c-4539-9367-5f03f736bd6e",
+   "name": "ЖИЛЕТ Пена За Бричење Сериес Ревиталајз 250мл",
+   "members": [
+    "0b9e315c-a34c-48a7-bc27-67042e8f8220"
+   ]
+  },
+  {
+   "keep": "72cd55f7-74e4-4347-99ef-7bd21c57b559",
+   "gone": "bd01e37d-0aa0-4a3e-a46b-8a2a20f3810d",
+   "name": "ЖИЛЕТ Пена За Бричење Сериес Кондитионинг 250мл",
+   "members": [
+    "26aeddf5-4031-4540-852d-6c6cc688ef09"
+   ]
+  },
+  {
+   "keep": "c17b749c-0074-4e3b-bc41-a27ca364fa51",
+   "gone": "847e9a36-5703-4aaf-8e56-60c3e93ae5ba",
+   "name": "ЖИЛЕТ Гилете Пена За Бричење Сензитив 300мл",
+   "members": [
+    "d0bc0e18-f101-4cb3-aa10-41b4d0b2d40c"
+   ]
+  },
+  {
+   "keep": "8b3dfb1c-48bf-44f1-a668-ca6b368698ca",
+   "gone": "ebc38b3e-14b7-4e6f-9617-5c7d65607f98",
+   "name": "ЖИЛЕТ Пена За Бричење Сензитив 400 мл",
+   "members": [
+    "33cedac5-2bd7-428a-bb65-b5217cb01bd8"
+   ]
+  },
+  {
+   "keep": "ebbb9143-7a90-494d-9558-979d4542080a",
+   "gone": "a162742c-d585-47fc-b7d0-1b084f7e4643",
+   "name": "ЖИЛЕТ Mach 3",
+   "members": [
+    "b6bf4b08-66aa-49da-b455-e2ec048dab4f"
+   ]
+  },
+  {
+   "keep": "0be1b841-6c64-4408-b36d-88fc4a95603e",
+   "gone": "a915afab-efd7-4db3-a001-058d96819b89",
+   "name": "ЖИЛЕТ Мак 3 Резерва 8ком",
+   "members": [
+    "c4b96ce5-6084-4c03-ac2b-7de58d5ebf92",
+    "668c7a38-bdf2-44cb-9690-5efcbe5de201"
+   ]
+  },
+  {
+   "keep": "26c2bd7c-24dd-42d5-988a-fa9f4ac2523e",
+   "gone": "beb2899f-5019-4a93-a1f5-cb54e212a256",
+   "name": "ЖИЛЕТ Mach 3 Јаглен Патрони 8",
+   "members": [
+    "31572490-247e-4b7f-898f-2db24da20b3e"
+   ]
+  },
+  {
+   "keep": "14ca0c2c-47e9-4336-b371-fbe8c448bac5",
+   "gone": "e7be5ebf-4fd9-495b-9e81-47a4a80ecdf4",
+   "name": "ЖИЛЕТ Патрони Јаглен 4 Парчиња",
+   "members": [
+    "0800fd1f-17f3-441d-9adf-402aaf011b5b"
+   ]
+  },
+  {
+   "keep": "63c9aa82-5336-4535-9952-3edb4073de69",
+   "gone": "1573fef6-70ba-4843-aac5-9aeed0323537",
+   "name": "ЖИЛЕТ Скингард Резервни Патрони 4",
+   "members": [
+    "0905ecbf-c26d-409c-8cba-9f0cdeedfea2"
+   ]
+  },
+  {
+   "keep": "63c9aa82-5336-4535-9952-3edb4073de69",
+   "gone": "e79d9e67-8988-4848-aa96-6dfb9eb9516d",
+   "name": "ЖИЛЕТ Гилете Скингард Патрони 4ком",
+   "members": [
+    "eedee210-265d-4101-a31c-9223bca1e959"
+   ]
+  },
+  {
+   "keep": "4bb71e75-bc92-44c3-a01b-a3b2c16c08aa",
+   "gone": "6bee99e7-8c52-4663-af22-f839fe053473",
+   "name": "ЖИЛЕТ Блуз Брич 4ком",
+   "members": [
+    "68005607-03e9-486e-83af-fe8488e7bd48"
+   ]
+  }
+ ],
+ "images": []
+}

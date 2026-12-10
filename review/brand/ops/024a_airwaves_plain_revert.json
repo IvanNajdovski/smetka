@@ -1,0 +1,56 @@
+{
+ "brand": {
+  "id": "cbd4e77b-5af5-45d4-a44c-08136ad0cef5",
+  "canonical_name": "Ервејвс",
+  "canonical_name_en": "Airwaves",
+  "website_url": "https://www.airwavesgum.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/cbd4e77b-5af5-45d4-a44c-08136ad0cef5-logo-7fa2e458e0.webp",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Airwaves is Mars's (Wrigley) sugar-free chewing gum with a strong menthol and eucalyptus cooling.",
+  "notes": null,
+  "manufacturer_id": "0dab0e8f-7051-4402-8b41-bac43fd87221"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Ервејвс е мастика без шеќер на Марс (Wrigley) со силно ладење од ментол и еукалиптус."
+  ],
+  [
+   "sq",
+   null,
+   "Airwaves është çamçakëz pa sheqer e Mars (Wrigley) me freskim të fortë mentoli dhe eukalipti."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "229e5b67-7445-4141-a612-02b3e808195e",
+   "gone": "07e26ac7-3a05-4514-a8b3-c7a0546317ed",
+   "name": "ЕРВЕЈВС Дражеи",
+   "members": [
+    "837d1985-739d-4179-8dc4-4c5b90d1f922"
+   ]
+  },
+  {
+   "keep": "229e5b67-7445-4141-a612-02b3e808195e",
+   "gone": "dc834357-dbca-4ce8-8c17-3bd61dce565f",
+   "name": "ЕРВЕЈВС Дражеи",
+   "members": [
+    "6074aca0-f1c7-4576-a491-6d9572873feb"
+   ]
+  },
+  {
+   "keep": "7bb0b710-f49c-41a7-bc1a-888aedd50c32",
+   "gone": "62309cbb-e178-4b51-866c-4b365b63772a",
+   "name": "ЕРВЕЈВС",
+   "members": [
+    "808fc990-831f-4fee-a495-cef322c63695"
+   ]
+  }
+ ],
+ "images": []
+}

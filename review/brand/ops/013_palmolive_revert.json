@@ -1,0 +1,424 @@
+{
+ "brand": {
+  "id": "f3696c23-4262-47f6-a9c4-ad80098ac214",
+  "canonical_name": "Палмолив",
+  "canonical_name_en": "Palmolive",
+  "website_url": "https://www.palmolive.co.uk",
+  "logo_url": "https://img.smetka.mk/brands/f3696c23-4262-47f6-a9c4-ad80098ac214-logo-f54016fd24.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/f3696c23-4262-47f6-a9c4-ad80098ac214-image.webp",
+  "logo_source_url": null,
+  "description": "Palmolive is Colgate-Palmolive's body care brand. It makes shower gels, liquid and bar soaps and men's 3-in-1 washes.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Палмолив е брендот на Colgate-Palmolive за нега на тело. Произведува гелови за туширање, течни и цврсти сапуни и машки 3 во 1."
+  ],
+  [
+   "sq",
+   null,
+   "Palmolive është marka e Colgate-Palmolive për kujdesin e trupit. Prodhon xhel dushi, sapunë të lëngshëm dhe copë dhe larës 3 në 1 për meshkuj."
+  ]
+ ],
+ "gold": [
+  {
+   "id": "e911ad8d-d75f-4286-a8dd-18726f95ef86",
+   "canonical_name": "ПАЛМОЛИВ Мед И Млеко Течен Сапун 500мл",
+   "canonical_name_en": "PALMOLIVE Honey And Milk Liquid Soap 500ml"
+  },
+  {
+   "id": "3708e6fa-6101-4af7-9dc1-76c9ccadb0d4",
+   "canonical_name": "ПАЛМОЛИВ Купка Црна Орхидеја 500мл",
+   "canonical_name_en": "PALMOLIVE Bath Black Orchid 500ml"
+  },
+  {
+   "id": "140a6320-1ea3-4b19-bf56-0b8234f27f12",
+   "canonical_name": "ПАЛМОЛИВ Гел Натуралс Кокос 250мл",
+   "canonical_name_en": "PALMOLIVE Naturals Coconut Shower Gel 250ml"
+  },
+  {
+   "id": "47b27e42-ff87-4ef5-839e-8f34c55b0e60",
+   "canonical_name": "ПАЛМОЛИВ Купка Натуралс Кокос 500мл",
+   "canonical_name_en": "PALMOLIVE Bath Naturals Coconut 500ml"
+  }
+ ],
+ "links": [
+  {
+   "silver": "0d90a66e-4f52-4a49-a241-067aeabc6e77",
+   "from": "0094c6ca-b07b-4fea-b48f-241d9f3f8625",
+   "to": "f90f18e2-0d8b-4d9f-b311-5aeff3cf9d36"
+  },
+  {
+   "silver": "a578b006-dbb1-4eaf-add7-d1cc63bc2968",
+   "from": "47b27e42-ff87-4ef5-839e-8f34c55b0e60",
+   "to": "9afb7f8b-9146-4409-8a65-188f3a20265e"
+  },
+  {
+   "silver": "19662287-af9a-4019-8c29-012e659f997b",
+   "from": "e911ad8d-d75f-4286-a8dd-18726f95ef86",
+   "to": "3b526d8c-f219-4c32-b1f3-b290977be8e3"
+  },
+  {
+   "silver": "38b2a9b5-fcb5-4bb7-a922-9661a7b8c912",
+   "from": "e911ad8d-d75f-4286-a8dd-18726f95ef86",
+   "to": "3b526d8c-f219-4c32-b1f3-b290977be8e3"
+  },
+  {
+   "silver": "5e11bb88-d01a-4b85-82b3-49c3c7fd56aa",
+   "from": "38995736-3291-4c8f-8a33-f33b9e86c18e",
+   "to": "5271dc55-b1ef-4a3a-9c7a-5ad8d2fe3f1c"
+  },
+  {
+   "from": "269ad656-26a8-44a8-833d-ce1022fb36d6",
+   "new": "95b9235c-66ee-4bc7-83e4-4fa2e7621ff3",
+   "silver": [
+    "eff6e232-79b1-451f-9171-c1183255e8ac"
+   ]
+  }
+ ],
+ "merged": [
+  {
+   "keep": "235754d4-a135-4268-9ce5-2edff4d3cda8",
+   "gone": "ea298569-7e53-4031-9b58-b23caf612118",
+   "name": "ПАЛМОЛИВ 5во1 Џез Ап Гел За Туширање 500мл",
+   "members": [
+    "d6878d2b-98b4-482c-829a-e71efb4ed705"
+   ]
+  },
+  {
+   "keep": "2f087710-6e3a-4410-a715-1f48f71edd8c",
+   "gone": "a80abb14-4df2-4ad0-b1b0-51f9c0739a60",
+   "name": "ПАЛМОЛИВ Гел За Туширање Велнес Спа 250мл",
+   "members": [
+    "ada4aac0-b843-4205-82fa-1dd37c37f33d"
+   ]
+  },
+  {
+   "keep": "17279bb4-9ac1-46e7-96fb-688b1f126e40",
+   "gone": "ee046ef1-5989-4564-9dbb-720c3466c301",
+   "name": "ПАЛМОЛИВ Туш Гел Милк И Хани 250мл",
+   "members": [
+    "6d5b5178-180f-4afd-91c0-7ffce0481347"
+   ]
+  },
+  {
+   "keep": "140a6320-1ea3-4b19-bf56-0b8234f27f12",
+   "gone": "1eb53dbc-bc48-4da4-9ab8-810326eef500",
+   "name": "ПАЛМОЛИВ Гел За Туширање Пјур Кокос 250мл",
+   "members": [
+    "0c4f3b09-43e0-41ba-a90a-4caac2800e4b"
+   ]
+  },
+  {
+   "keep": "6ce65183-52ec-49a9-8013-8d4da0ad1c76",
+   "gone": "280d3bfc-0593-48a2-901a-6a546482128c",
+   "name": "ПАЛМОЛИВ Купка Men Pure Arctic 750мл",
+   "members": [
+    "88e063f6-7127-4ee8-b274-9902c95b755f"
+   ]
+  },
+  {
+   "keep": "2dda6051-e06c-40de-8779-579cae74cd1a",
+   "gone": "8a1dee4e-5bbd-41e3-bb60-ed21439fdb7a",
+   "name": "ПАЛМОЛИВ Купка Бадем 2x500мл",
+   "members": [
+    "4286f5cb-28a4-40aa-9dd0-56302cf1a4cd"
+   ]
+  },
+  {
+   "keep": "6734b244-3fda-4305-92b8-65653e8e747c",
+   "gone": "d2b11753-21a1-4d86-81df-ca2a7edbc3d9",
+   "name": "ПАЛМОЛИВ Купка За Масажа 2x500мл",
+   "members": [
+    "badd46f9-6ca7-4d56-972b-cccb23e216ca"
+   ]
+  },
+  {
+   "keep": "1aa7ed96-be6a-4eda-a3cc-3b87cd295fee",
+   "gone": "95894392-c48b-4940-b89f-d005051a3b91",
+   "name": "ПАЛМОЛИВ Мед И Млеко Купка 500мл",
+   "members": [
+    "3b47a16d-534e-4445-b65c-76e5cc351cf3",
+    "f879d28d-a5c4-4c62-a5cc-992790473ab8"
+   ]
+  },
+  {
+   "keep": "cfa6d11a-2683-4113-a515-7d21b9843371",
+   "gone": "b1c31975-91b5-4859-bcd4-ead1b137b0b5",
+   "name": "ПАЛМОЛИВ Купка Мед И Млеко 500мл",
+   "members": [
+    "539b6335-6bf6-4123-9c0c-47a686eb222b"
+   ]
+  },
+  {
+   "keep": "cfa6d11a-2683-4113-a515-7d21b9843371",
+   "gone": "55ec183d-4219-4985-8e1c-e8d602dd4df4",
+   "name": "ПАЛМОЛИВ Сет Купка Мед И Млеко 500мл+500мл",
+   "members": [
+    "c483ef19-f229-482a-93fd-d0b72480b31d"
+   ]
+  },
+  {
+   "keep": "6117ca97-9b0a-4f05-899f-7f4d8aa01fe4",
+   "gone": "f7ea1985-8036-4604-bdf1-1ab0585331b4",
+   "name": "ПАЛМОЛИВ Купка Мед И Млеко 750ml",
+   "members": [
+    "c805383b-4d1a-47db-a020-cdbc02a18325"
+   ]
+  },
+  {
+   "keep": "6117ca97-9b0a-4f05-899f-7f4d8aa01fe4",
+   "gone": "37b5bd29-7063-4079-a531-d2d02dc0cded",
+   "name": "ПАЛМОЛИВ Palmolajv Kupka 750мл MED Mleko Pumpa",
+   "members": [
+    "7aacfe8a-6f11-4d11-bfc0-eac8c96c91a1"
+   ]
+  },
+  {
+   "keep": "934e73e5-ae09-4679-b4e2-e6916b3289d7",
+   "gone": "dc3974a7-5672-4de6-a1a2-c414b68bf677",
+   "name": "ПАЛМОЛИВ Купка Масажа Со Пумпа 759мл",
+   "members": [
+    "18e63333-a6e8-460a-823f-48918c1b4697"
+   ]
+  },
+  {
+   "keep": "3708e6fa-6101-4af7-9dc1-76c9ccadb0d4",
+   "gone": "79f246b7-e475-43cc-9b91-8dae3453b42b",
+   "name": "ПАЛМОЛИВ Орхидеа Купка 500мл",
+   "members": [
+    "990ef401-026f-46a9-a8e7-f2ece645fc8b",
+    "1ccf97b9-b738-4acd-bc9f-99fa1b18599b"
+   ]
+  },
+  {
+   "keep": "75e37e50-0af9-42aa-89e7-4c2c812401d2",
+   "gone": "08eb194f-854b-4893-bc9d-4efa02b5f8f5",
+   "name": "ПАЛМОЛИВ Палмолајв Туш Гел Апсолут Релакс 250мл",
+   "members": [
+    "834891ae-36ee-46e8-a0bd-4962db23bdce"
+   ]
+  },
+  {
+   "keep": "75e37e50-0af9-42aa-89e7-4c2c812401d2",
+   "gone": "0ff3098b-1e15-4bfd-91ae-bbbca5ffb243",
+   "name": "ПАЛМОЛИВ Гел За Туширање Абсолут Релакс 250мл",
+   "members": [
+    "d2287c66-a38e-45a0-9929-8ae5430fc013"
+   ]
+  },
+  {
+   "keep": "47b27e42-ff87-4ef5-839e-8f34c55b0e60",
+   "gone": "f14f036e-055e-4645-b2f7-a40adcc3eafd",
+   "name": "ПАЛМОЛИВ Купка Пјур Кокос 500мл",
+   "members": [
+    "9f299d4d-1ae1-4f69-849d-20f8c1ce4904"
+   ]
+  },
+  {
+   "keep": "eb04a39c-1348-4429-a768-945ab8c2709b",
+   "gone": "a0a36451-93de-4da8-b11c-38389d6f8b21",
+   "name": "ПАЛМОЛИВ Гел За Туширање Џентл Масажер 250мл",
+   "members": [
+    "9ec088c5-59cb-4354-8ae2-df8bf59395fa"
+   ]
+  },
+  {
+   "keep": "073c6fd1-8929-4afc-8167-7de9f49847cb",
+   "gone": "c466cc77-13da-4ca3-bf83-9f6e0025b34d",
+   "name": "ПАЛМОЛИВ Туш Гел Јасмин 250мл",
+   "members": [
+    "18f81d0b-9d85-4d26-80c1-d1878f18b6de"
+   ]
+  },
+  {
+   "keep": "ae2d057b-5ef3-40d6-a51f-5e66d959a71c",
+   "gone": "179bc14f-2062-4d0c-97f7-917b7091e799",
+   "name": "ПАЛМОЛИВ Туш Гел Папаја И Праска 250мл",
+   "members": [
+    "a4f1bcb3-368a-41d0-8a4f-b6fd8a2650d3"
+   ]
+  },
+  {
+   "keep": "6a70b2bc-1ebf-45bc-a227-d74bda212358",
+   "gone": "327abbd1-4814-44d1-bac6-d5f910cdac97",
+   "name": "ПАЛМОЛИВ Туштел Арома Сензејшн “ Масажа 151",
+   "members": [
+    "3fe794de-c698-42c8-be36-e46fb0e81f0f"
+   ]
+  },
+  {
+   "keep": "5bd18869-1061-4d4b-97a6-e7ee5135bf80",
+   "gone": "44993d6d-1a97-4ed1-99f3-2eb7c7760bf2",
+   "name": "ПАЛМОЛИВ Сапун Витамин Е 90г 31 Парчиња",
+   "members": [
+    "86d81d2a-2e47-4369-8b84-9550d828118d"
+   ]
+  },
+  {
+   "keep": "5bd18869-1061-4d4b-97a6-e7ee5135bf80",
+   "gone": "7d844cc6-e707-47d5-bd7d-3f30f98cc6a7",
+   "name": "ПАЛМОЛИВ Тоалетен Сапун Бел 4x90г 3+1",
+   "members": [
+    "4636d2bc-9f3f-49da-aaa4-011d3b383d3c"
+   ]
+  },
+  {
+   "keep": "c12a84ff-ced0-4fcb-bb59-568bb358e82a",
+   "gone": "6ed18c18-0666-490e-88a1-8c9176b0ec49",
+   "name": "ПАЛМОЛИВ Палмолајв Сапун 90гр Маслинка И Алое",
+   "members": [
+    "6d36b55b-4578-4966-91e8-0baa4bdf3fb6"
+   ]
+  },
+  {
+   "keep": "c12a84ff-ced0-4fcb-bb59-568bb358e82a",
+   "gone": "4ed8d796-2ac4-4889-b37a-9d15e6a808ae",
+   "name": "ПАЛМОЛИВ Сапун Маслина 90гр",
+   "members": [
+    "71bafb36-41d4-48bd-a6a7-e902ae389318"
+   ]
+  },
+  {
+   "keep": "805b93ae-c3f8-42e3-bcc7-11909fdf5972",
+   "gone": "60a08083-8012-40c4-b22f-e1fb9b075dc5",
+   "name": "ПАЛМОЛИВ Сапун Маслинка И Алое Вера 3+1 Парчиња 90г",
+   "members": [
+    "73834ad1-1b1b-4aa0-badd-267f3c80cf87"
+   ]
+  },
+  {
+   "keep": "805b93ae-c3f8-42e3-bcc7-11909fdf5972",
+   "gone": "959574a9-fa08-4cb0-ad8e-7495209dab2d",
+   "name": "ПАЛМОЛИВ Сапун Олив И Алое 4x90г 3+1",
+   "members": [
+    "3591eff2-1483-4b36-952f-57e6901b1a68"
+   ]
+  },
+  {
+   "keep": "805b93ae-c3f8-42e3-bcc7-11909fdf5972",
+   "gone": "4d01533a-f64e-472f-96d7-64fabe0ee21a",
+   "name": "ПАЛМОЛИВ Сапун Сет 3+1 Маслинка",
+   "members": [
+    "c4d6b15f-3c5f-4fcd-b2e0-5eb184d5ef37"
+   ]
+  },
+  {
+   "keep": "031e28c9-5c6e-4c34-b36f-3c13727dc37f",
+   "gone": "65e0dbd6-a579-43cd-8335-c1315eea7e32",
+   "name": "ПАЛМОЛИВ Сапун Бадем 4х90г",
+   "members": [
+    "c5e4d344-d3f0-4140-a9f1-a8ccf2a70431"
+   ]
+  },
+  {
+   "keep": "82cffbe4-1b98-4627-a005-3784949cf93d",
+   "gone": "fa12b4c1-19da-4d72-acef-8531113dd7cd",
+   "name": "ПАЛМОЛИВ Палмолајв Сапун 90гр Камилица",
+   "members": [
+    "a75fefaf-675f-40ac-bb2a-7c613a3b1cf3"
+   ]
+  },
+  {
+   "keep": "6ea03d3c-418f-4c06-a765-e054961ade0d",
+   "gone": "fedb7486-f43b-457f-a86c-8a0c85a10b8f",
+   "name": "ПАЛМОЛИВ Тоалетен Сапун Розов 3+1",
+   "members": [
+    "062ccae5-5997-40a8-976a-17840ca8e015"
+   ]
+  },
+  {
+   "keep": "6ea03d3c-418f-4c06-a765-e054961ade0d",
+   "gone": "83846978-b8c6-4336-8a06-3a764a35155f",
+   "name": "ПАЛМОЛИВ Сет Сапун Палмолајв 3+1 Розе",
+   "members": [
+    "e3c176e6-69e7-424b-add4-65f464b38b16"
+   ]
+  },
+  {
+   "keep": "7424117d-10e6-4ed9-9650-b6531dfaea04",
+   "gone": "2cc8b972-9aa0-4b6c-b045-9068b4de0fe2",
+   "name": "ПАЛМОЛИВ Сапун Роза 90г",
+   "members": [
+    "fdf293da-106d-412f-8a9b-c82cbee3ce26"
+   ]
+  },
+  {
+   "keep": "cb4c8d1c-4c2c-4435-8ff9-5a6f38c94699",
+   "gone": "67e4b815-1825-4bb7-9f59-1da0b6898038",
+   "name": "ПАЛМОЛИВ Сет Сапун Палмолајв 3+1 Црна Орхидеја",
+   "members": [
+    "1cd4b204-0042-4f96-8628-328ceec720db"
+   ]
+  },
+  {
+   "keep": "00ca12a9-4e74-4e98-84ae-533f5a1372fa",
+   "gone": "88111ef2-8389-46b5-9180-f7eda37cf751",
+   "name": "ПАЛМОЛИВ Аквариум Течен Сапун 500мл",
+   "members": [
+    "1e06c2b1-c7a7-4083-9813-2b63b5bdfc92"
+   ]
+  },
+  {
+   "keep": "2c0b9f2a-0fbb-4c17-a6b7-5e91787596d2",
+   "gone": "1e69c25c-33a7-42bf-86e6-1cb00f922301",
+   "name": "ПАЛМОЛИВ Течен Сапун Аквариум 151",
+   "members": [
+    "0a6fff54-4933-499a-862d-3601423b9c18"
+   ]
+  },
+  {
+   "keep": "d1160d97-76d3-4834-9859-c26c8906c2f9",
+   "gone": "85cb36f9-8e41-4544-acee-563a06dcc6a8",
+   "name": "ПАЛМОЛИВ Течен Сапун Мед И Млеко 151",
+   "members": [
+    "0c7a3a1e-f6b4-4ccb-80ba-a7db12e9feca"
+   ]
+  },
+  {
+   "keep": "4111258e-e861-4c47-bb73-eba305d8a396",
+   "gone": "dbe0190f-1276-4ab4-bcfc-30442555e831",
+   "name": "ПАЛМОЛИВ По Течен Сапун Мед И Млеко",
+   "members": [
+    "0f5a4610-0483-40a9-8a74-b25faa399d77"
+   ]
+  },
+  {
+   "keep": "20ae2fda-b346-4194-8e69-7d8c06ea1512",
+   "gone": "e0d7186a-ad57-4b46-860a-7f25e4f1665e",
+   "name": "ПАЛМОЛИВ Течен Сапун Бадем Рефил",
+   "members": [
+    "b576194f-8834-43fa-8a5e-e1c388ebcdc5"
+   ]
+  },
+  {
+   "keep": "295f303f-564f-453f-bc27-baefc83784dd",
+   "gone": "04ea6829-e034-4854-ade2-e877275545d0",
+   "name": "ПАЛМОЛИВ Течен Сапун Негувачки 300мл",
+   "members": [
+    "7b273a55-e2a6-4bc3-ac2c-854d35f2f0f4"
+   ]
+  },
+  {
+   "keep": "295f303f-564f-453f-bc27-baefc83784dd",
+   "gone": "cf68e72a-b30f-43fc-b2ef-0bb9f2a97b85",
+   "name": "ПАЛМОЛИВ Палмолајв Течен Сапун 300гр",
+   "members": [
+    "33b9e469-6306-4858-b6c0-b4f2479ca59e"
+   ]
+  },
+  {
+   "keep": "61ac9dd2-c40e-4ad3-a396-7d6161d87385",
+   "gone": "9a1687e3-55d3-4eb5-83a4-b2577d28048b",
+   "name": "ПАЛМОЛИВ Маслинка Течен Сапун 300мл Пумпа",
+   "members": [
+    "0189221c-ef67-4cfe-a359-cc3cf28a839d"
+   ]
+  }
+ ],
+ "images": []
+}

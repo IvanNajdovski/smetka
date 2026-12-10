@@ -1,0 +1,72 @@
+{
+ "brand": {
+  "id": "1de07f08-ae14-41d1-a3f0-c264010cc632",
+  "canonical_name": "Жилет",
+  "canonical_name_en": "Gillette",
+  "website_url": "https://gillette.com/",
+  "logo_url": "https://img.smetka.mk/brands/1de07f08-ae14-41d1-a3f0-c264010cc632-logo-d0c017d1ba.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1de07f08-ae14-41d1-a3f0-c264010cc632-image-0db8434f8c.webp",
+  "logo_source_url": null,
+  "description": "Gillette is Procter & Gamble's American shaving brand. It makes razors such as Mach3, replacement blades and shaving foams and gels.",
+  "notes": "REVIEW: moved 4 Ramstore \"МЕЧ\" rows (vegan burgers, oat meals) to Меч 55c4cc18-5684-4c6e-ae9a-df1972a7c34d.\nREVIEW: row 0fb9614f (GIL. shaving foam) moved here from Гил in 0i.\nREVIEW: row e9dbebd7 (SkinGuard cartridges) moved here from Скингард in 0k.",
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Жилет е американскиот бренд на Procter & Gamble за бричење. Произведува брилачи како Mach3, резервни ножиња и пени и гелови за бричење."
+  ],
+  [
+   "sq",
+   null,
+   "Gillette është marka amerikane e Procter & Gamble për rruajtje. Prodhon makina rroje si Mach3, brisqe zëvendësuese dhe shkumë e xhel rroje."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "d90db532-be25-41a8-b3d1-08d5135948c6",
+   "url": "https://lucxwholesale.com/wp-content/uploads/2021/09/71gn3UEXV0L._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "ebbb9143-7a90-494d-9558-979d4542080a",
+   "url": "https://down-my.img.susercontent.com/file/8d1969d1c73fda3dea419dbe6bb38aad"
+  },
+  {
+   "gold": "2095228b-0de2-4c7f-8ffe-f1b2d0677921",
+   "url": "https://www.pandashop.md/i/products/228/2288627.jpg"
+  },
+  {
+   "gold": "461d753e-c8b0-4371-ad6c-a2f99ae1e7cb",
+   "url": "https://i.makeup.ie/2/2i/2ilv0knfrk1u.jpg"
+  },
+  {
+   "gold": "63c9aa82-5336-4535-9952-3edb4073de69",
+   "url": "https://www.meganest.ca/cdn/shop/files/047400665095_large_1b4ed4ff-3759-4f33-9463-3dfdde0491b9.png?v=1745893004&width=416"
+  },
+  {
+   "gold": "1320cbd4-9583-4fc6-aa86-6087ebd41e27",
+   "url": "https://zraan.pk/cdn/shop/files/gillette-2-disposable-razor-1-ct-866595.webp?v=1730892696"
+  },
+  {
+   "gold": "2d984424-df90-4e3b-a558-c6c4a58cab95",
+   "url": "https://bargains2u.co.uk/cdn/shop/files/Gillette_Regular_Classic_Shaving_Gel_200ml_Pack_of_62.png?v=1759508131&width=1214"
+  },
+  {
+   "gold": "c6cb825a-c48d-4c45-a81f-ae66b93ac57e",
+   "url": "https://media6.ppl-media.com/tr:h-750,w-750,c-at_max,dpr-2/static/img/product/221176/gillette-fusion-proglide-styler-3-in-1-men-s-body-groomer-with-beard-trimmer_1_display_1681362968_86bf4d6b.jpg"
+  },
+  {
+   "gold": "1bba970e-7634-474e-bb88-496abd65fcd3",
+   "url": "https://dwatsoncosmetics.pk/cdn/shop/files/GILLETTE-SHAVING-GEL-240ML-SERIES-DWATSONS-COSMETICS-PK.webp?v=1741361180"
+  },
+  {
+   "gold": "f7d93976-9cd9-4a2f-98fc-74ff326a6928",
+   "url": "https://taganza.com/wp-content/uploads/2023/09/8006540765418-scaled.jpeg"
+  }
+ ]
+}

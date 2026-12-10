@@ -1,0 +1,42 @@
+{
+ "brand": {
+  "id": "95d6193c-7917-44d8-8c09-8c6fff179e1c",
+  "canonical_name": "Гуд Нејчр",
+  "canonical_name_en": "Good Nature",
+  "website_url": "https://goodnature.com.mk",
+  "logo_url": "https://img.smetka.mk/brands/95d6193c-7917-44d8-8c09-8c6fff179e1c-logo-74bc472223.svg",
+  "logo_on_dark": "false",
+  "image_url": null,
+  "logo_source_url": null,
+  "description": "Good Nature is Alkaloid's Macedonian tea brand. It makes herbal, fruit and functional teas in filter bags, from mint and chamomile to rooibos, ginger and slimming blends.",
+  "notes": null,
+  "manufacturer_id": "cef1e2f3-a2c4-49da-9d83-ab32f05df9c4"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Гуд Нејчр е македонскиот бренд на Алкалоид за чаеви. Произведува билни, овошни и функционални чаеви во филтер кесички, од нане и камилица до роибос, ѓумбир и мешавини за слабеење."
+  ],
+  [
+   "sq",
+   null,
+   "Good Nature është marka maqedonase e Alkaloid për çajra. Prodhon çajra bimorë, frutash dhe funksionalë në qese filtri, nga nenexhiku dhe kamomili te rooibos, xhenxhefili dhe përzierjet për dobësim."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "44b70a58-7d60-4d3c-8f73-af332b8f6e3c",
+   "gone": "50225260-4882-4554-9964-601372fbded3",
+   "name": "Планински Чај Филтер x20",
+   "members": [
+    "60bbe31f-31f1-4b16-ac19-691698dc529f",
+    "247ec4c9-546d-475a-9258-2638055014b1",
+    "e970ce96-eddc-46e0-88a6-73e8e4c92377"
+   ]
+  }
+ ],
+ "images": []
+}

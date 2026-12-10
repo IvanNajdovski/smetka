@@ -1,0 +1,116 @@
+{
+ "brand": {
+  "id": "3392b43b-adfb-4bb1-af14-4cd0a5f7007e",
+  "canonical_name": "Хип",
+  "canonical_name_en": "HiPP",
+  "website_url": "https://www.hipp.com",
+  "logo_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-logo.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/3392b43b-adfb-4bb1-af14-4cd0a5f7007e-image.webp",
+  "logo_source_url": null,
+  "description": "HiPP is a German family company from Pfaffenhofen in Bavaria, founded in 1932 and farming organically since the 1950s. Its baby food is organic: cereals and porridges, fruit and vegetable purées and pouches, meals in jars, baby juices and teas, snacks for toddlers and infant milk (Combiotik). It also makes a mild baby care range for bath, skin and nappy area.",
+  "notes": null,
+  "manufacturer_id": "f5ffc60d-69da-4b68-985e-794e80a3d597"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Хип (HiPP) е германска семејна компанија од Пфафенхофен во Баварија, основана во 1932 година, која органски одгледува суровини уште од 1950-тите. Нејзината храна за бебиња е органска: житни каши, овошни и зеленчукови пиреа и паучиња, оброци во тегли, сокови и чаеви за бебиња, грицки за мали деца и млечни формули (Combiotik). Прави и блага козметика за бебиња за капење, кожа и пелени."
+  ],
+  [
+   "sq",
+   null,
+   "HiPP është një kompani familjare gjermane nga Pfaffenhofen në Bavari, e themeluar në vitin 1932, që kultivon në mënyrë organike që nga vitet 1950. Ushqimi i saj për foshnja është organik: qull me drithëra, pure frutash dhe perimesh në kavanoza dhe qese, gatime, lëngje dhe çajra për foshnja, ushqime të lehta për fëmijë të vegjël dhe qumësht për foshnja (Combiotik). Prodhon edhe një linjë të butë kujdesi për banjë, lëkurë dhe zonën e pelenës."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "1b2d979f-4017-48aa-a7f3-3bf9d541abd2",
+   "url": "https://image.migros.ch/d/mo-boxed/v-w-1000-h-1000/o-af-1-t.clr-fff/7486c3c968c29b849e1f39d0a8a7588e3d1064df/hipp-bio-carrots-with-sweetcorn-organic-veal-from-6-months.jpg"
+  },
+  {
+   "gold": "2b877ac0-dac5-4380-92ac-49eb5c89753e",
+   "url": "https://image.migros.ch/d/mo-boxed/v-w-1000-h-1000/o-af-1-t.clr-fff/fc509427fa767a14ab6711af1c462ea16f006d0e/hipp-bio-good-night-7-grain-porridge-from-6th-month.jpg"
+  },
+  {
+   "gold": "96900497-eeaa-477a-8bd4-4d8bd38c9a15",
+   "url": "https://media.nedigital.sg/fairprice/fpol/media/images/product/XL/13110860_XL1_20220119.jpg"
+  },
+  {
+   "gold": "dff2a3e4-eae2-4dab-847e-957cbaee799d",
+   "url": "https://images.e-menessaptieka.lv/unsafe/fit-in/446x446/filters:quality(10)/d1/bd/fe3537d26369e794418e9137c04a.png"
+  },
+  {
+   "gold": "353fdf60-a616-4c66-84d7-3fbf74d804f2",
+   "url": "https://euromallusa.com/cdn/shop/files/hipp-organic-blueberry-rice-cakes-gluten-free-studio-cut_800x.png?v=1778356634"
+  },
+  {
+   "gold": "fccccfd3-c834-4373-935e-0760b25498ac",
+   "url": "https://prod-waitrose.azureedge.net/media/images/products/2025/10/9062300131434.jpg"
+  },
+  {
+   "gold": "1b63ae3f-1344-45f6-8052-f550bfda2a58",
+   "url": "https://babycaremalta.com/wp-content/uploads/2023/11/Untitled-design-15.png"
+  },
+  {
+   "gold": "7993c958-e179-4916-95b1-0f5c3a083101",
+   "url": "https://www.pandashop.md/i/products/290/2902585.jpg"
+  },
+  {
+   "gold": "3df7f36a-4e99-4945-a79e-e57b17b97510",
+   "url": "https://www.hipp.com.cy/fileadmin/media/CY/products/product_images/EX82015_V1_850x850px_WEBSITE.png"
+  },
+  {
+   "gold": "33915644-d995-4e8d-a2c9-0392bc8e89f7",
+   "url": "https://organicshopusa.com/cdn/shop/files/hipp-hippis-pear-apple-puree-100-g_495e038c-fdf7-48b2-b903-2eebcc8766ea.png?v=1773146019&width=1946"
+  },
+  {
+   "gold": "194db2dc-022b-46df-a16b-614fd65ac4ce",
+   "url": "https://pi.nice-cdn.com/upload/image/product/large/default/hipp-organic-baby-food-jar-plum-in-pear-with-whole-grain-cereals-160-g-1193492-en.webp"
+  },
+  {
+   "gold": "73612f5b-d0ff-477e-8412-68e5336232ba",
+   "url": "https://image.migros.ch/d/mo-boxed/v-w-1000-h-1000/o-af-1-t.clr-fff/7ce29ecd067755dc23289bafb2d0c7f3d6bb8f29/hipp-bio-mango-strawberry-in-apple-puree-from-6th-month.jpg"
+  },
+  {
+   "gold": "7603e0bf-6737-4661-b7ec-a2a581095546",
+   "url": "https://www.aklife.co/content/images/large/Ekran_grnts_2026_02_02_115240698065e57b3f8.png"
+  },
+  {
+   "gold": "7dcc3f8b-3ff0-4aee-ba8c-c3c03a57c6cb",
+   "url": "https://image.migros.ch/mo-boxed/v-w-1000-h-1000/a926632e5f9fa90bb8464bddefb7cf2307d6646f/hipp-bio-mais-mit-kartoffelpueree-pute.jpg"
+  },
+  {
+   "gold": "a367f6ea-638c-4c4d-91cd-11fd20365cb1",
+   "url": "https://image.migros.ch/d/mo-boxed/v-w-1000-h-1000/o-af-1-t.clr-fff/89940303c6305d089a777bddd05831a396898a54/hipp-bio-potatoes-with-wild-salmon-carrots-from-12-months.jpg"
+  },
+  {
+   "gold": "c503e456-efbb-4da9-9e9a-037f0f681981",
+   "url": "https://www.bgload.com/wp-content/uploads/2023/07/%D0%91%D0%98%D0%9E-%D0%91%D0%B0%D0%BD%D0%B0%D0%BD%D0%B8-%D1%81-%D0%BF%D1%80%D0%B0%D1%81%D0%BA%D0%BE%D0%B2%D0%B8-Copy-500x500.jpg?v=1740782332"
+  },
+  {
+   "gold": "f968b43a-d926-4736-9f39-e48353b20168",
+   "url": "https://wecare-lb.com/cdn/shop/files/IMG_1096.webp?v=1754834988&width=1946"
+  },
+  {
+   "gold": "da8857a2-2fe3-4c9c-bf77-ef5a507645df",
+   "url": "https://zoeecare.com/cdn/shop/files/HiPP_Fine_Fruits_With_Wholemeal_Cereal_6x_190g_Organic_Baby_Food.webp?v=1764540330&width=1780"
+  },
+  {
+   "gold": "6e6b3dac-d9ad-4443-8285-a4b8ae322930",
+   "url": "https://sweetsbysvea.com/cdn/shop/files/HippMiniDinosCranberryblackcurrant1-3Ar.jpg?v=1738313286&width=1080"
+  },
+  {
+   "gold": "233e8ed3-3c9a-4c08-88b7-e6e43e913ea7",
+   "url": "https://www.bonpek.com/cdn/shop/files/HiPPWetwipesUltraSensitive5x48pcs-240pcs.png?v=1707163339"
+  },
+  {
+   "gold": "436bf97d-07f1-411a-811c-c3181c7cf02e",
+   "url": "https://milanasbabyorganics.com/cdn/shop/files/hipp-organic-crispy-rings.jpg?v=1695238459&width=500"
+  }
+ ]
+}

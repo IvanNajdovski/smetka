@@ -1,0 +1,76 @@
+{
+ "brand": {
+  "id": "e501f857-7cb2-490b-a06d-785a985a44f2",
+  "canonical_name": "Колгејт",
+  "canonical_name_en": "Colgate",
+  "website_url": "https://www.colgate.com",
+  "logo_url": "https://img.smetka.mk/brands/e501f857-7cb2-490b-a06d-785a985a44f2-logo-61dbd4eb5b.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e501f857-7cb2-490b-a06d-785a985a44f2-image.webp",
+  "logo_source_url": "https://www.colgate.com/content/dam/cp-sites-aem/oral-care/oral-care-center/global/logo/colgate-smile-badge-white.svg",
+  "description": "Colgate is Colgate-Palmolive's American oral care brand and one of the best-known toothpastes in the world. It makes toothpastes, including whitening and kids', toothbrushes and mouthwash.",
+  "notes": null,
+  "manufacturer_id": "eb7290bc-b7a1-44a5-bb86-9fd60e74d2ff"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Колгејт е американскиот бренд на Colgate-Palmolive за орална нега и една од најпознатите пасти за заби во светот. Произведува пасти, вклучително и за белеење и за деца, четки за заби и води за уста."
+  ],
+  [
+   "sq",
+   null,
+   "Colgate është marka amerikane e Colgate-Palmolive për kujdesin oral dhe një nga pastat e dhëmbëve më të njohura në botë. Prodhon pasta, përfshirë zbardhuese dhe për fëmijë, furça dhëmbësh dhe ujë goje."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "8da16739-5078-451e-af43-d495de489592",
+   "url": "https://medino-product.imgix.net/colgate-natural-extracts-fresh-lemon-toothpaste-75ml-1877276167.png?h=374&bg=FFF&auto=format,compress,enhance&q=60"
+  },
+  {
+   "gold": "471560b2-f3f4-44d1-899a-ad2b23b92372",
+   "url": "https://www.medoget.com/cdn/shop/files/Colgate_Kids_Barbie_Battery_Toothbrush_3_Purple_1024x.png?v=1744723232"
+  },
+  {
+   "gold": "79865255-75d4-4fc5-831d-8f7db5fb24f8",
+   "url": "https://media.home.bargains/product-images/b/8/7/1/b8712db305dc2eccbd3f9f9de47e25cebc6972c0.png?x=630&y=630&fit=cover"
+  },
+  {
+   "gold": "fc561e03-94f2-451a-96a6-1efb0723292a",
+   "url": "https://api.cenoteka.rs/uploads/cache/product_large/uploads/2024/08/pasta-colgate-max-fresh-green-tea-75ml-66bf49d4aa16b.png"
+  },
+  {
+   "gold": "10a8ece4-67b8-474a-9ed9-1050c7f967ac",
+   "url": "https://www.trolley.co.uk/img/product/SYB184"
+  },
+  {
+   "gold": "18c4491c-6f17-4a20-9168-73b676c4a348",
+   "url": "https://amelapharmacy.com/files/8718951634855_main55cc11.webp"
+  },
+  {
+   "gold": "d080e876-23a0-4ac4-8641-df993802d23c",
+   "url": "https://s13emagst.akamaized.net/products/61782/61781630/images/res_2e424cd3cff7d941f91f17cab1bf14e4.jpg"
+  },
+  {
+   "gold": "d5b886a1-450f-41b1-85c5-98ffa2434416",
+   "url": "https://us-i.makeupstore.com/d/dd/ddz0ito5ndd9.jpg"
+  },
+  {
+   "gold": "e462c809-6cd7-48ee-a041-eea6b1d01f99",
+   "url": "https://cdn.comfy.ua/media/catalog/product/_/c/_colgate_high_density_charcoal_2__1.jpg"
+  },
+  {
+   "gold": "f82c3b10-9394-48c0-a6f6-79d7985e45d7",
+   "url": "https://a.allegroimg.com/original/111dbe/693fed8d47ba9513b70a329764b5/Colgate-ADVANCED-WHITE-CHARCOAL-pasta-do-zebow-2-x-75-ml"
+  },
+  {
+   "gold": "fe85e3e7-9388-4f50-be03-4bafcd7271a0",
+   "url": "https://i.dr.com.tr/cache/500x400-0/originals/0002196181001-1.jpg"
+  }
+ ]
+}
