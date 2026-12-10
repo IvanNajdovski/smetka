@@ -56,6 +56,13 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
         r"(?<!\w)ким(?!\w))",
         "Max (food)",
     ),
+    # Osogovski is Jogo Merkur's own dairy brand: Spar's "... JOGO MERKUR"
+    # rows are Osogovski unless they're an import it distributes (Edamer).
+    # "ЈОГО" on cheese is Jogo Merkur too, not Zott's Jogo yoghurt.
+    ("Jogo Merkur", r"osog|осог|ekskluziv|ексклузив", "Osogovski"),
+    ("Yogo", r"сирењ|sirew|кашкавал|ka[шs]kaval|урда|urda", "Osogovski"),
+    # "Медитерано" mixed kashkaval is Osogovski's line (Stokomak drops the maker)
+    ("Mediterraneo", r"(кашкавал|ka[шs]kaval).*(мешан|me[шs]an)|(мешан|me[шs]an).*(кашкавал|ka[шs]kaval)", "Osogovski"),
     # Žito Luks' 2 Good cookies (2026-11-25): "ГУД" alone is Marbo's peanuts
     ("Good", r"(?<!\w)(2|ту|tu)\s*(гуд|gud|good)", "2 Good"),
     # Ramstore's "ГУД Н. КОПРИВА ФИЛТЕР": Н. is Good Nature's teas, ГУД alone is Marbo's peanuts
@@ -112,6 +119,13 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # more maker/line splits found by find_line_splits.py (2026-12-08)
     ("Swisslion", r"ресана|resana", "Resana"),
     ("Podravka", r"долчела|dolcela|dolčela|dolчela", "Dolcela"),
+    # Dolcela's baking and dessert line; not Podravka's Lino and Čokolino
+    # cereals ("ЛИНО ВАНИЛИНО", "ЧОКОЛИНО ... ПРОТЕИН")
+    ("Podravka", r"^(?!.*((?<!\w)(лино|lino)(?!\w)|ванилино|vanilino|чоколино|čokolino|cokolino|[чc]okolino)).*(пудинг|puding|шлаг|šlag|шlag|ванилин|vanila 10gr|прашо?а?к за пе[цч]иво|pra[шs]ok za pecivo|желатин|прелив за торт|preliv za tort|протеин|protein)", "Dolcela"),
+    ("Podravka", r"нудли|nudli|фини.?мини|fini.?mini", "Fini-Mini"),
+    ("Podravka", r"(?<!\w)(талиан|talian)|(макарони|тестенини)[^0-9]*(болоњ|карбонар)|болоњезе 160|160 ?гр? ?болоњ|резанци|rezanci|сос од печурки 140", "Talianetta"),
+    ("Podravka", r"туна|tuna|сардин|sardin", "Eva"),
+    ("Nescafé", r"долче|dolce|д\. ?густо|густо|(^|[^а-яa-z])(дг|dg)([^а-яa-z]|$)|капсул|kapsul|[0-9] ?кап\.?( |$)|кортадо|cortado|сет оле", "Dolce Gusto"),
     ("Frikom", r"кватро|kvatro|quattro", "Quattro"),
     ("Dalvina", r"амфора|amfora|amphora", "Amphora"),
     # maker/line pairs from find_line_splits.py, batch 4 (2026-12-08)
@@ -121,6 +135,19 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Tikveš", r"александри|aleksandri", "Aleksandria"),
     ("Gillette", r"венус|venus", "Venus"),
     ("Gillette", r"фјужн|фузион|фусион|fusion", "Fusion"),
+    # "жилет" is also the plain word for a razor blade, so other makers'
+    # razors land on Gillette (2026-12-10)
+    ("Gillette", r"(?<!\w)(бик|bic|bik)(?!\w)", "Bic"),
+    ("Gillette", r"супер ?ма[хк]с?(?!\w)|super ?(max|maks?)(?!\w)", "Super Max"),
+    ("Gillette", r"он[еа]? ?блејд|one ?blade", "OneBlade"),  # Philips' line, its own brand
+    # "ханзапласт" is the plain word for a plaster: chains put it on other
+    # makers' plasters, and alone with a count it names no brand (2026-12-10)
+    ("Hansaplast", r"докторс|doctor", "Doctor's"),
+    ("Hansaplast", r"(?<!\w)(хепи|hepi)(?!\w)", "Hepi Flast"),
+    ("Hansaplast", r"пеликан|pelikan|сантавик", "Doctor's"),  # Zegin: "DOCTOR S PELIKAN hanzaplast"
+    # each count needs a separator before it, so the repeat can't split a
+    # long number many ways (the nested form took seconds on 20+ digits)
+    ("Hansaplast", r"^\W*(детски\s+)?(ханзапласт|hanzaplast)(\W+\d+(\s*/\s*\d+|\s*(пар|ком|к)(?!\w))?)*(\W+((тп|ап)\s*-?\s*110(-\d+)?|бант))?\W*$", None),
     # Blue and Mach3 razors in every chain's spelling (2026-12-10); "Мах"
     # alone is Amaro's dessert brand, so only with the 3 (or "M3 ")
     ("Gillette", r"(?<!\w)(блу|blu|blue)(?!\w)|блу ?[23]|blu ?(ii|[23])|бли 2", "Gillette Blue"),
@@ -129,7 +156,10 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     # pack says only Discreet (2026-12-10)
     ("Always", r"дискр|дисктр|diskr|discr", "Discreet"),
     ("Bioderma", r"фотодерм|photoderm|fotoderm", "Photoderm"),
-    ("Violeta", r"дабл ?кер|double ?care|dabl ?ker", "Double Care"),
+    # Violeta's diapers and baby line are Double Care; chains shorten it to
+    # ДК/DK/DC or name only Air Dry or the diaper size (2026-12-10)
+    ("Violeta", r"(дабл|dabl|double|дабал) ?(кер|кеар|care)|pants double|(^|[^а-яa-z])(дк|dk|dc)([^а-яa-z]|$)|[0-9]\+? ?ка ?дк|[0-9]\+? ?ka ?dk|(ер|еир|air|ayr) ?\.? ?(драј|dry)|ердрај|airdry|dl air|peleni (xxl|br|maxi)|pants [0-9]|gakicki|пелени (драј|[0-9])|premium (br\.?)?[0-9]", "Double Care"),
+    ("Violeta", r"капсули за алишта|kapsuli za ali", "Vesh"),
     ("Aura", r"^(?!.*(пудра|pudra)).*(велвет|velvet)", "Velvet Ton"),
     ("Kri-Kri", r"хартмејд|heartmade|hartmejd", "Heartmade"),
     ("Alva", r"кристал|kristal", "Kristal"),
@@ -213,6 +243,8 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
     ("Natura", r"(?<!\w)(млеко|mleko)(?!\w)", "Mig Natura"),
     # Ferrero's Kinder is chocolate; Doppelherz sells "Kinder" supplements (Omega-3 syrup)
     ("Kinder", r"omega|омега|sirup|сируп|vitamin|витамин", "Doppelherz"),
+    # "КИНДЕР" on tomatoes is a cherry-tomato variety, not Ferrero
+    ("Kinder", r"(?<!\w)(домат|domat)", None),
     # Crunchy (КРАНЧИ) is a muesli line (Bonavita's 375 g, "+ ЦА + МГ" at
     # Ramstore); on anything else the word is a descriptor ("БАКЛАВА КРАНЧИ",
     # "ПАНИРАН КРАНЧИ ПИЛЕШКИ БУРГЕР", "ТО ГО КРАНЧИ ВАФЕР"): no brand (2026-11-12)
@@ -251,6 +283,12 @@ BRAND_RULES: list[tuple[str, str, str | None]] = [
         r"|250\s*(мл|ml).*(реф|риф|резерв|ref|rezer)|(реф|риф|резерв|ref|rezer).*250\s*(мл|ml))",
         "Freshmatic",
     ),
+    # "КИМ" is also caraway: spice packets are the spice makers', not Kim's
+    # sauces (2026-12-10); a bare "КИМ 10ГР" has no brand
+    ("Kim", r"макс|maks", "Max (food)"),
+    ("Kim", r"рајска|rajska", "Rajska Gradina"),
+    ("Kim", r"котан|kotan", "Kotányi"),
+    ("Kim", r"^\W*(ким|kim)\W*\d+\s*(гр?|gr?)\W*$", None),
 ]
 
 _COMPILED = [(frm, re.compile(rx, re.IGNORECASE), to) for frm, rx, to in BRAND_RULES]
