@@ -421,3 +421,26 @@ Cool 200 ml).
 Images (`ops/015b_gillette_images.json`): 10 of 13 imageless golds sold at
 3+ chains (13 → 23). Skipped Cooling foam 200, Mach3 Base +5 and Mach3
 Start +3 (no photo of that pack).
+
+## 016 Good Nature (Alkaloid)
+
+Page: site, logo, EN/MK/SQ text OK. Aliases "HOLESTRI" and "Moringa"
+deleted (product names, not the brand; no chain).
+
+Products: 181 → 93 golds (86 released, 60 with image). Ops:
+`ops/016_good_nature.json`. Tinex's "20/1" and dm's "20 КЕСИ" rows joined
+their teas' 20xNg golds (herbal 20x1.5 g, camomile 20x1 g, fruit and
+duplex 20x2 g, rosehip-hibiscus 20x2.5 g). Organic ("ОРГАНСКИ/ОРГАНИК")
+herbals stay apart from the plain ones: Vero and Tinex list both. Mint
+30 g without "филтер" is loose tea: Vero, Tinex and Ramstore list it beside
+the 20x1.5 g bags, so it is its own gold (renamed Loose 30g). Forest fruit
+30x1.8 g = 54 g, merged.
+- Moved: Spar's organic mint to organic; Ramstore, Stokomak and Zegin plain
+  mountain tea out of the organic gold; Tinex's green with mint out of
+  plain green; Zito's rosehip-hibiscus out of plain rosehip.
+- Uve Mix (9253789e) and Lakta Mix 150 g (97952d66) golds had no brand;
+  set to Good Nature by SQL (not in the revert file), Uve Mix 30 g rows
+  merged in.
+- Left: "30Г" herbal rows without "филтер" (dim, Zurmarket, Montenegro;
+  may be loose), Spar's 2x1.5 g camomile rows, Zito's Energy C 20 g,
+  Vero's apple 40 g, Zegin's other-brand ("ALEA", sets) rows.
