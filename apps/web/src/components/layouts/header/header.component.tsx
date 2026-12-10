@@ -8,7 +8,6 @@ import { authHref } from '@/utils/helpers/return-to.helpers';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { ACCOUNTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 
-import { LinkButton } from '@/components/buttons/link-button/link-button.component';
 import { ListLinkButton } from '@/components/buttons/list-link-button/list-link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { AppLogo, Skeleton } from '@smetka/ui';
@@ -71,14 +70,23 @@ export const Header = () => {
             <UserMenu email={user.email} onLogout={signOut} />
           ) : null
         ) : !SIGNUP_ENABLED ? null : (
-          <>
-            <LinkButton href={authHref('/login', pathname)} variant="ghost">
+          // pills like the list button beside them (same height, round):
+          // Log in quiet, Sign up filled; on narrow phones only Log in (its
+          // page has a Sign up tab)
+          <span className="ml-1 flex items-center gap-1">
+            <Link
+              href={authHref('/login', pathname)}
+              className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-ink-2/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
               {t('logIn')}
-            </LinkButton>
-            <LinkButton href={authHref('/signup', pathname)} variant="secondary">
+            </Link>
+            <Link
+              href={authHref('/signup', pathname)}
+              className="hidden h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:inline-flex"
+            >
               {t('signUp')}
-            </LinkButton>
-          </>
+            </Link>
+          </span>
         )}
         <MobileNav />
       </div>
