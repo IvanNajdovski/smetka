@@ -1,0 +1,116 @@
+{
+ "brand": {
+  "id": "e61ab4b0-39df-4b6f-8c50-838f03e71304",
+  "canonical_name": "Фери",
+  "canonical_name_en": "Fairy",
+  "website_url": "https://fairy.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/e61ab4b0-39df-4b6f-8c50-838f03e71304-logo-43948f51a9.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e61ab4b0-39df-4b6f-8c50-838f03e71304-image-a2f1e46cf3.webp",
+  "logo_source_url": null,
+  "description": "Fairy is Procter & Gamble's dishwashing brand. It makes washing-up liquids in many scents, Platinum dishwasher tablets and surface wipes.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фери е брендот на Procter & Gamble за миење садови. Произведува течности за садови во многу мириси, таблети за машина Platinum и марамчиња за површини."
+  ],
+  [
+   "sq",
+   null,
+   "Fairy është marka e Procter & Gamble për larjen e enëve. Prodhon lëngje enësh në shumë aroma, tableta Platinum për makinën dhe peceta për sipërfaqe."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [
+  {
+   "keep": "06a4f6b2-86c7-4189-8074-63519e1fff52",
+   "gone": "532ad471-efa3-435d-8605-8f7de91953a8",
+   "name": "ФЕРИ Детергент За Садови Макс Пауер Лимон 545мл",
+   "members": [
+    "5a969580-da49-40b0-96a5-3bb689e2cc1e",
+    "216399d1-6e29-409e-923d-898c000139b1"
+   ]
+  },
+  {
+   "keep": "06a4f6b2-86c7-4189-8074-63519e1fff52",
+   "gone": "9651cca3-108d-4a8d-ae68-5488c1870155",
+   "name": "ФЕРИ Средство За Садови Лимон 545мл",
+   "members": [
+    "8f70f759-da2a-49a1-9966-64ad5384a23b"
+   ]
+  },
+  {
+   "keep": "2b2e7a87-f10e-4781-b455-21dc3b906886",
+   "gone": "71cac018-0618-4157-a8a6-ddb771bd3445",
+   "name": "ФЕРИ Макс Павер Детергент За Садови Калинка 545мл",
+   "members": [
+    "6ae81796-e215-4c5b-bfc4-3719e3aa91f1"
+   ]
+  },
+  {
+   "keep": "0e4f63c8-7fad-4a4c-aa36-63f34902720e",
+   "gone": "4dc4bab5-a2d4-42dd-9210-7ea72049b143",
+   "name": "ФЕРИ Детергент Таблети Оригинал За Машинско Миење Садови 60ком",
+   "members": [
+    "094e2090-05e6-4b5a-bf63-747572c8bea2"
+   ]
+  },
+  {
+   "keep": "4301a0fa-7baf-4c43-9a53-e5bf4801f56e",
+   "gone": "34662f2c-819b-4ddb-93ea-b41ee29fa743",
+   "name": "ФЕРИ Таблети За Машина За Садови",
+   "members": [
+    "2fffbc51-1d64-42ff-a243-0eca847c4487",
+    "19ef0c28-9990-40ae-942c-c6ca05e6951a"
+   ]
+  },
+  {
+   "keep": "74f657ba-685a-4ba5-805e-07d9baa761be",
+   "gone": "c0ad46db-0ff1-4ff7-88a7-8e9cf77d89cf",
+   "name": "ФЕРИ Таблети За Машина Платиниум Плус 38",
+   "members": [
+    "17941c57-8ff5-47e6-a089-fe05f7d00d9e"
+   ]
+  },
+  {
+   "keep": "6597c9de-a5bb-4417-8f4d-22eaca688fe2",
+   "gone": "077a8b12-d27e-42ab-83f4-dafc1898f53b",
+   "name": "ФЕРИ Таблети Еклектус 74",
+   "members": [
+    "0f2aff65-244a-4c3a-a6d5-f30678b7acae",
+    "ba16214c-b271-4710-93a9-a2e2dd31d71e"
+   ]
+  },
+  {
+   "keep": "e63e2c84-dbfe-426c-9067-b784ac89f09b",
+   "gone": "ed934625-fe37-4bec-965f-84235557616d",
+   "name": "ФЕРИ Таблети За Машина Платинум Лимон 104ком",
+   "members": [
+    "185617c3-d48c-4dd4-8a1f-052db7507b38"
+   ]
+  },
+  {
+   "keep": "d0b841fb-676d-414c-b891-948b0df07d05",
+   "gone": "cdada312-c388-4a69-8acf-fed45148d1b9",
+   "name": "ФЕРИ Сет Средство За Садови 2x900мл",
+   "members": [
+    "8c8061f0-0a8d-40e8-8296-d4e83c14b3a2"
+   ]
+  },
+  {
+   "keep": "7546628e-4ea9-43b6-8d12-1fe79485ac8f",
+   "gone": "37ad5ec8-4c07-40e3-994b-66dd4aa2e3ba",
+   "name": "ФЕРИ Сет Средство За Садови 2x800мл",
+   "members": [
+    "59623c84-2024-4de8-b005-c815a5bffe37",
+    "adf8541d-6a98-4557-9eac-fa4048c43281"
+   ]
+  }
+ ],
+ "images": []
+}

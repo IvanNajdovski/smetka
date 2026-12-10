@@ -1,0 +1,52 @@
+{
+ "brand": {
+  "id": "e61ab4b0-39df-4b6f-8c50-838f03e71304",
+  "canonical_name": "Фери",
+  "canonical_name_en": "Fairy",
+  "website_url": "https://fairy.co.uk/",
+  "logo_url": "https://img.smetka.mk/brands/e61ab4b0-39df-4b6f-8c50-838f03e71304-logo-43948f51a9.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/e61ab4b0-39df-4b6f-8c50-838f03e71304-image-a2f1e46cf3.webp",
+  "logo_source_url": null,
+  "description": "Fairy is Procter & Gamble's dishwashing brand. It makes washing-up liquids in many scents, Platinum dishwasher tablets and surface wipes.",
+  "notes": null,
+  "manufacturer_id": "b6c15193-8132-4ff7-b219-677864589590"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Фери е брендот на Procter & Gamble за миење садови. Произведува течности за садови во многу мириси, таблети за машина Platinum и марамчиња за површини."
+  ],
+  [
+   "sq",
+   null,
+   "Fairy është marka e Procter & Gamble për larjen e enëve. Prodhon lëngje enësh në shumë aroma, tableta Platinum për makinën dhe peceta për sipërfaqe."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "0c61ba7c-9f98-4d9d-91fc-e4c18aa825c2",
+   "url": "https://digitalcontent.api.tesco.com/v2/media/ghs/dad042e1-408c-4183-815e-d431f5694dba/b95e8711-39cf-46a4-9568-9426c87997de_1896562477.jpeg?h=960&w=960"
+  },
+  {
+   "gold": "0e4f63c8-7fad-4a4c-aa36-63f34902720e",
+   "url": "https://m.media-amazon.com/images/I/81bU7vrQbfL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "2b2e7a87-f10e-4781-b455-21dc3b906886",
+   "url": "https://s13emagst.akamaized.net/products/89099/89098319/images/res_07260df62b1487ccc2ad1cf6e9882101.jpg"
+  },
+  {
+   "gold": "2d974fad-ba95-43cc-a336-198462adf781",
+   "url": "https://m.media-amazon.com/images/I/812pr2hJ1gL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "6597c9de-a5bb-4417-8f4d-22eaca688fe2",
+   "url": "https://www.wilko.com/assets/bWFzdGVyfGltYWdlc3wyNzk2MjB8aW1hZ2UvanBlZ3xoZmUvaDUyLzEwMzU1NTE3MDMwNDMwLzg1MTM3MDdfMi5qcGd8MTI1MjViODZmMDNkZDNjNjdmMjcwMzdlMmQ0YzRhNGExNzJmYTZlYWJmZjNmZjI4OTE2Yzk2NzM1MDFjYWJjYg==/8513707-2.jpg"
+  }
+ ]
+}

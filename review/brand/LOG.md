@@ -1260,3 +1260,28 @@ Names: nut first, then roast, then pack ("НУТИНИ Индиски Орев �
 
 Images: 4 of 10 imageless golds at 3+ chains (the premium zip bags:
 Passion Mix, pistachios, cashews, cashew & cranberry); no exact cup packs.
+
+## 052 Fairy (Procter & Gamble), 12 chains
+
+Page: fairy.co.uk, logo and text OK.
+
+Products: 76 → 66 (`ops/052_fairy.json`). "Меркјури" (Vero, Zito,
+Ramstore, Montenegro) is the chains' name for Max Power: one gold already
+held both at 730 ml, so the 545 ml lemon and pomegranate Max Power golds
+were merged into the Меркјури ones (with Tinex's plain "ЛИМОН 545МЛ",
+the only 545 ml Fairy). Tablets: Original 60 = "AIO JELOU 60", Ol In One
+116 (Spar/Stokomak), Platinum Plus 38 yellow (Dim/Ramstore), Electus 74
+(Ramstore/Zito into Vero), Platinum 104 (Ramstore into Montenegro); the
+2x900 and 2x800 lemon twin packs.
+Left: 650 ml lemon is two products at Zito (plain and Меркјури side by
+side), so the 650 ml gold (Montenegro, Ramstore "МЕРКУРУ", Spar, Vero
+"ЦИТРУС", Zito Меркјури) and Zito's plain 650 stay apart; KAM's unscented
+1300 ml and Montenegro's lemon 1300 ml; Kipper's "650/654мл".
+Names: line first (Ол Ин Уан / Платинум / Платинум Плус / Макс Пауер /
+Екстра+), "Детергент За Садови" for every liquid, "Таблети За Машина За
+Садови" for every tablet. Kipper's "СЈАЈ ЛИМОН 2.5л" is the washing-up
+liquid (chains say "сјај" for it), not a rinse aid.
+
+Images: 5 of 9 imageless golds at 3+ chains (Platinum Plus 45/59/74,
+Original 60, Max Power pomegranate); no exact pack for the twin packs,
+Extra+ 900 or the 650 citrus.
