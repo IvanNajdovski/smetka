@@ -25,3 +25,20 @@ export const STATUS_OPTIONS: { value: TStoreBusinessStatus; label: string }[] = 
 ];
 
 export const DAY_SHORT = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** where a store's pin came from (stores.geocode_source) */
+export const PIN_SOURCE_LABELS: Record<string, string> = {
+  manual: 'your pin',
+  feed: 'chain’s feed',
+  site: 'chain’s site',
+  google: 'Google',
+  nominatim: 'OpenStreetMap search',
+  osm: 'OpenStreetMap',
+};
+
+export const PIN_ERRORS: Record<'short' | 'none' | 'outside', string> = {
+  short:
+    'A short maps.app.goo.gl link has no coordinates in it. Open it, right-click the shop’s pin and click the numbers at the top to copy them, then paste those.',
+  none: 'No coordinates found. Paste them as "41.977132, 21.443735" or a full Google Maps link.',
+  outside: 'That point is outside North Macedonia.',
+};

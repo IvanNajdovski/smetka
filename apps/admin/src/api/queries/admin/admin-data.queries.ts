@@ -6,6 +6,7 @@ import type {
   TUpdateAdminGoldInput,
   TUpdateAdminSilverInput,
   TUpdateStoreStatusInput,
+  TUpdateStoreLocationInput,
 } from '@smetka/validation';
 
 import * as adminDataService from '@/api/services/admin/admin-data.service';
@@ -41,6 +42,15 @@ export const useSetStoreStatusMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ storeId, body }: { storeId: string; body: TUpdateStoreStatusInput }) => adminDataService.setStoreStatus(storeId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...ADMIN_DATA_QUERY_KEY, 'chain-stores'] }),
+  });
+};
+
+export const useSetStoreLocationMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ storeId, body }: { storeId: string; body: TUpdateStoreLocationInput }) =>
+      adminDataService.setStoreLocation(storeId, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...ADMIN_DATA_QUERY_KEY, 'chain-stores'] }),
   });
 };

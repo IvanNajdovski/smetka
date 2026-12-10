@@ -7,6 +7,9 @@ from Google Places ('google'), side by side in store_opening_hours (migration
 Chain sources (add one per chain as its site is checked):
   - kam: the store roster (POST ShopsWeb/LoadShopList): WorkingHours is
     Monday-Saturday, SundayWorkingHours Sunday ("неработен ден" = closed).
+  - ramstore: /marketi/, each store's "Работно време" ("пон-саб 08:00 – 22:00
+    недела: 10:00 – 20:00"); a day it doesn't name stays unknown (29 of 36
+    stores name no Sunday, 2026-12-11), so Google's word decides it.
 
 Google: a store with stores.google_place_id gets one Place Details request;
 any other is found by google_store_locations.py's search and matching rules
@@ -127,6 +130,56 @@ def fmt(day: TDay | None) -> str:
 
 # --- the chains' own data ----------------------------------------------------
 
+# Macedonian day names and their usual shortenings -> ISO weekday
+_DAY_WORDS = [
+    (r"пон(?:еделник)?", 1), (r"вто(?:рник)?", 2), (r"сре(?:да)?", 3), (r"чет(?:врток)?", 4),
+    (r"пет(?:ок)?", 5), (r"саб(?:ота)?", 6), (r"нед(?:ела)?", 7),
+]
+_DAY_RE = "|".join(f"(?:{w})" for w, _ in _DAY_WORDS)
+_DAYS_SPAN_RE = re.compile(rf"({_DAY_RE})\.?(?:\s*[-–]\s*({_DAY_RE})\.?)?\s*:?\s*", re.I)
+
+
+def _day_no(word: str) -> int:
+    for pat, n in _DAY_WORDS:
+        if re.fullmatch(pat, word, re.I):
+            return n
+    raise ValueError(word)
+
+
+def parse_week_text(text: str) -> dict[int, TDay | None]:
+    """'пон-саб 08:00 – 22:00 недела: 10:00 – 20:00' -> {1..6: 08-22, 7: 10-20}.
+    A day range ('пон-саб') or a single day, each followed by its hours (or
+    a closed word); days the text doesn't name are left out (unknown)."""
+    week: dict[int, TDay | None] = {}
+    marks = list(_DAYS_SPAN_RE.finditer(text))
+    for i, m in enumerate(marks):
+        start = _day_no(m.group(1))
+        end = _day_no(m.group(2)) if m.group(2) else start
+        hours = parse_day(text[m.end(): marks[i + 1].start() if i + 1 < len(marks) else len(text)])
+        for d in range(start, end + 1):
+            week[d] = hours
+    return week
+
+
+def ramstore_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
+    """external_id (the store's slug) -> ({weekday: hours}, raw text) from /marketi/."""
+    from bs4 import BeautifulSoup
+    from adapters import ramstore
+    with httpx.Client(timeout=60, headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
+        resp = client.get(ramstore.STORE_LIST_URL)
+        resp.raise_for_status()
+    out = {}
+    for div in BeautifulSoup(resp.text, "lxml").find_all("div", class_="store"):
+        button = div.find("button")
+        m = re.search(r"location\.href='([^']+)'", (button.get("onclick") or "") if button else "")
+        text = div.get_text(" ", strip=True)
+        h = re.search(r"Работно време:?\s*(.*?)(?:Види Цени|$)", text)
+        if not m or not h:
+            continue
+        raw = h.group(1).strip()
+        out[m.group(1).rstrip("/").rsplit("/", 1)[-1]] = (parse_week_text(raw), raw)
+    return out
+
 def kam_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
     """external_id -> ({weekday: hours}, raw text) from KAM's roster."""
     from adapters import kam
@@ -141,7 +194,7 @@ def kam_site() -> dict[str, tuple[dict[int, TDay | None], str]]:
     return out
 
 
-SITE_SOURCES = {"kam": kam_site}
+SITE_SOURCES = {"kam": kam_site, "ramstore": ramstore_site}
 
 
 # --- Google -----------------------------------------------------------------

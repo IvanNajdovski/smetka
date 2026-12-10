@@ -658,7 +658,11 @@ paged in SQL, filters differ / oneSource / noHours / closed) returns each
 store with its three weeks from `store_opening_hours` (`site`, `google`,
 `manual`) and its status; `PATCH stores/:storeId/status` sets
 `business_status` and `business_status_manual` (the Google scripts then
-leave it). Both lists share `review-queue/store-hours.queries.ts`
+leave it); `PATCH stores/:storeId/location` sets a person's pin (and
+optionally the street) as `geocode_source = 'manual'`, confidence 1, which
+the daily store upsert and the pin scripts keep. The admin parses what is
+pasted (coordinates, a place link's `!3d!4d`, `@lat,lng`) in the browser;
+a short maps.app.goo.gl link has no coordinates until opened. Both lists share `review-queue/store-hours.queries.ts`
 (`storeHoursCte`): the weeks as JSON and a `reason` (differ, google_only,
 site_only, no_hours, done = manual hours; null = chain and Google agree).
 The chains' synthetic stores (national/online/company) are left out.

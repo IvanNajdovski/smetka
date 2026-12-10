@@ -318,8 +318,12 @@ live before assuming it matches anything here.
 
 **Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
 `stores.geocode_source` says where a pin came from (migration 0070):
-`feed` (KAM's roster), `nominatim`, `osm`, `google` or `site` (the chain's
-own store pages, `site_store_pins.py`).
+`feed` (KAM's roster), `nominatim`, `osm`, `google`, `site` (the chain's
+own store pages, `site_store_pins.py`) or `manual` (a person, on the
+admin's chain page). A `manual` pin and its street are kept by
+`seed_stores.py`'s daily upsert (even against feed coordinates), and
+`site_store_pins.py` / `google_store_locations.py` skip it
+(`tests/test_seed_stores.py`).
 - `geocode_stores.py` (dry run, `--apply`, `--chain`): stores without `lat`
   through OSM's Nominatim (1 request a second, generic User-Agent with no
   contact, answers cached in `data/cache/geocode/`, log
@@ -373,8 +377,12 @@ own store pages, `site_store_pins.py`).
   `data/cache/google_places_hours/`, a pricier Places field, so ask before
   a chain's first run). Report `data/logs/store_hours_<chain>_<ts>.md`:
   agree / differ (which days) / one source. A person's week (`manual`, from
-  the admin) wins on the site. Done: KAM (2026-12-10: 65 agree, 3 differ,
-  17 Google ambiguous). `stores.business_status_manual` = a person set the
+  the admin) wins on the site, day by day: a day one source doesn't name
+  comes from the next (Ramstore names no Sunday on 29 stores; Google's
+  fills it), and "differ" compares only days both name. Done: KAM
+  (2026-12-10: 65 agree, 3 differ, 17 Google ambiguous), Ramstore
+  (2026-12-11: 25 agree, 7 differ, 4 ambiguous; Вардар and Хоме 2 look
+  swapped between the chain and Google). `stores.business_status_manual` = a person set the
   status on the admin chain page; this script and
   `google_store_locations.py` leave such a status alone.
 - `site_store_pins.py --chain kipper|spar|zegin|zito` (dry run, `--apply`):

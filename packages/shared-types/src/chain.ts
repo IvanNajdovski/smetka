@@ -108,6 +108,10 @@ export interface IChainStoreAdmin extends IStoreHoursReviewItem {
   businessStatusManual: boolean;
   /** a branch of a nationally priced chain (dm, Eurofarm): no price list of its own */
   locatorOnly: boolean;
+  /** where the pin came from: feed, site, google, nominatim, osm, manual (a person) */
+  geocodeSource?: string;
+  /** 0.9+ is an exact pin; under that the site calls it approximate */
+  geocodeConfidence?: number;
 }
 
 /** quick filters of a chain's store list */

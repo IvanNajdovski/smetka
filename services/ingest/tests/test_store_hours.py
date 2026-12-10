@@ -1,7 +1,7 @@
 """store_hours.py: chains' opening-hours text and Google's periods (real values)."""
 import pytest
 
-from store_hours import Period, compare, google_week, parse_day
+from store_hours import Period, compare, google_week, parse_day, parse_week_text
 
 
 @pytest.mark.parametrize("text, want", [
@@ -60,3 +60,18 @@ def test_compare():
     assert compare(a, b) == ("differ", [7])
     assert compare(a, None) == ("site_only", [])
     assert compare(None, b) == ("google_only", [])
+
+
+_8_22 = (Period("08:00", "22:00"),)
+
+
+@pytest.mark.parametrize("text, want", [
+    ("пон-саб 08:00 – 22:00", {d: _8_22 for d in range(1, 7)}),  # Sunday unknown
+    ("пон-саб 08:00 – 22:00 недела: 10:00 – 20:00",
+     {d: _8_22 for d in range(1, 7)} | {7: (Period("10:00", "20:00"),)}),
+    ("пон-саб 08:00 – 22:00 недела: 08:00 – 22:00", {d: _8_22 for d in range(1, 8)}),
+    ("пон-пет 08-21, сабота 08-15, недела неработен ден",
+     {d: (Period("08:00", "21:00"),) for d in range(1, 6)} | {6: (Period("08:00", "15:00"),), 7: ()}),
+])
+def test_parse_week_text(text, want):
+    assert parse_week_text(text) == want

@@ -24,7 +24,9 @@ export const storeHoursCte = (includeClosed = false): SQL => sql`store_hours as 
   select w.*,
     case
       when w.manual is not null then ${StoreHoursReasonEnum.Done}
-      when w.site is not null and w.google is not null and w.site <> w.google then ${StoreHoursReasonEnum.Differ}
+      -- only days both name: a chain silent on Sunday doesn't disagree
+      when exists (select 1 from jsonb_array_elements(w.site) a join jsonb_array_elements(w.google) b
+                   on a->'weekday' = b->'weekday' where a->'periods' <> b->'periods') then ${StoreHoursReasonEnum.Differ}
       when w.site is null and w.google is not null then ${StoreHoursReasonEnum.GoogleOnly}
       when w.site is not null and w.google is null then ${StoreHoursReasonEnum.SiteOnly}
       when w.site is null then ${StoreHoursReasonEnum.NoHours}
@@ -32,6 +34,7 @@ export const storeHoursCte = (includeClosed = false): SQL => sql`store_hours as 
   from (
     select s.id, c.slug, c.name chain_name, s.name, s.address, coalesce(s.town, s.city) town, s.lat, s.lng,
       s.google_place_id, s.business_status, s.business_status_manual, s.locator_only,
+      s.geocode_source, s.geocode_confidence,
       ${week('site')} site, ${week('google')} google, ${week('manual')} manual,
       (select h.raw from store_opening_hours h where h.store_id = s.id and h.source = 'site' limit 1) site_raw,
       (select h.raw from store_opening_hours h where h.store_id = s.id and h.source = 'google' limit 1) google_raw
