@@ -7,6 +7,7 @@ import { FormBanner } from '@smetka/ui';
 
 import { useSetStoreStatusMutation } from '@/api/queries/admin/admin-data.queries';
 import { StoreHoursCard } from '@/components/cards/store-hours-card/store-hours-card.component';
+import { StoreLocationForm } from '@/components/forms/store-location-form/store-location-form.component';
 import { mapsUrl } from '@/components/cards/store-hours-card/store-hours-card.helpers';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
@@ -18,10 +19,11 @@ import type { IChainStoreCardProps } from './chain-store-card.types';
 // time; each day from your hours, else the chain's, else Google's), the week
 // the site shows with where it comes from, the status (a person's choice sticks: the
 // Google scripts leave it alone) and "Edit hours", which opens the To review
-// card with every source side by side.
+// card with every source side by side; "Location" moves the pin (paste
+// Google Maps' coordinates or a place link) and fixes the street.
 export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
   const statusMutation = useSetStoreStatusMutation();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<'hours' | 'location' | undefined>();
   const [now] = useState(() => new Date());
 
   const { state, note } = openState(store, now);
@@ -58,6 +60,11 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
               <span className="text-slate"> · {week.sources.map((s) => SOURCE_LABELS[s]).join(' + ')}</span>
             ) : null}
             {store.reason === 'differ' ? <span className="text-amber"> · chain and Google differ</span> : null}
+            {store.lat === undefined ? (
+              <span className="text-amber"> · no pin</span>
+            ) : store.geocodeConfidence !== undefined && store.geocodeConfidence < 0.9 ? (
+              <span className="text-amber"> · approximate pin</span>
+            ) : null}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -78,13 +85,19 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
             ))}
           </select>
           {store.businessStatusManual ? <span className="text-xs text-slate" title="Set by you; Google won’t change it">✎</span> : null}
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            className="rounded-lg border border-line px-2.5 py-1 text-xs text-foreground hover:border-ink-2/40"
-          >
-            {editing ? 'Close' : 'Edit hours'}
-          </button>
+          {(['hours', 'location'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => setEditing((v) => (v === kind ? undefined : kind))}
+              aria-pressed={editing === kind}
+              className={`rounded-lg border px-2.5 py-1 text-xs hover:border-ink-2/40 ${
+                editing === kind ? 'border-foreground text-foreground' : 'border-line text-foreground'
+              }`}
+            >
+              {kind === 'hours' ? 'Edit hours' : 'Location'}
+            </button>
+          ))}
         </div>
       </div>
       {statusMutation.error ? (
@@ -92,9 +105,13 @@ export const ChainStoreCard = ({ store }: IChainStoreCardProps) => {
           <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(statusMutation.error, 'Couldn’t save the status.')}</FormBanner>
         </div>
       ) : null}
-      {editing ? (
+      {editing === 'hours' ? (
         <div className="mt-3">
-          <StoreHoursCard item={store} onResolved={() => setEditing(false)} />
+          <StoreHoursCard item={store} onResolved={() => setEditing(undefined)} />
+        </div>
+      ) : editing === 'location' ? (
+        <div className="mt-3">
+          <StoreLocationForm store={store} onDone={() => setEditing(undefined)} />
         </div>
       ) : null}
     </div>

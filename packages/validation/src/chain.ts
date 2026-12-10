@@ -44,3 +44,13 @@ export const updateStoreStatusSchema = z.object({
   businessStatus: z.enum(['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY']),
 });
 export type TUpdateStoreStatusInput = z.infer<typeof updateStoreStatusSchema>;
+
+/** the admin's chain page: a person moves a store's pin (and may fix its
+ *  street); stored as geocode_source 'manual', which no script overwrites */
+export const updateStoreLocationSchema = z.object({
+  // North Macedonia with a margin
+  lat: z.number().min(40.5).max(42.6),
+  lng: z.number().min(20.2).max(23.3),
+  address: z.string().trim().min(1).max(240).optional(),
+});
+export type TUpdateStoreLocationInput = z.infer<typeof updateStoreLocationSchema>;

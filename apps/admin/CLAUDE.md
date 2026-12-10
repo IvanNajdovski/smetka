@@ -70,8 +70,11 @@ chain edits) invalidate it too.
   (appended; the first stays primary).
 - `/chains/<slug>` (the chain card's "Stores & hours"): the chain's stores
   with an open-now dot (Skopje time; the week is yours, else the chain's,
-  else Google's), a status select (a person's status sticks) and "Edit
-  hours", which opens To review's `store-hours-card`.
+  else Google's), a status select (a person's status sticks), "Edit
+  hours", which opens To review's `store-hours-card`, and "Location"
+  (`forms/store-location-form`: paste Google Maps' copied coordinates or a
+  place link, see how far the pin moves, fix the street; saved as a
+  `manual` pin the scripts keep).
 - To review groups its queues as Gold, Silver, Brands, Manufacturers,
   Chains (Chains also holds Store hours); the New tabs are those lists with `fixedFilter` = `unreleased`
   (not on the site yet). Tab, page, search (`q`), `chain` and `blocker`

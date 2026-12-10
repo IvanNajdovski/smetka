@@ -34,6 +34,7 @@ export const storeHoursCte = (includeClosed = false): SQL => sql`store_hours as 
   from (
     select s.id, c.slug, c.name chain_name, s.name, s.address, coalesce(s.town, s.city) town, s.lat, s.lng,
       s.google_place_id, s.business_status, s.business_status_manual, s.locator_only,
+      s.geocode_source, s.geocode_confidence,
       ${week('site')} site, ${week('google')} google, ${week('manual')} manual,
       (select h.raw from store_opening_hours h where h.store_id = s.id and h.source = 'site' limit 1) site_raw,
       (select h.raw from store_opening_hours h where h.store_id = s.id and h.source = 'google' limit 1) google_raw

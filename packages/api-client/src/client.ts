@@ -101,6 +101,7 @@ import type {
   TResolveSizeReviewInput,
   TSetStoreHoursInput,
   TUpdateStoreStatusInput,
+  TUpdateStoreLocationInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TMissingImagesQueryInput,
@@ -1119,6 +1120,11 @@ export class ApiClient {
   /** a person sets a store open / temporarily / permanently closed */
   setStoreStatus(storeId: string, body: TUpdateStoreStatusInput): Promise<{ storeId: string; businessStatus: string }> {
     return this.patch(`/admin/chains/stores/${storeId}/status`, body);
+  }
+
+  /** a person moves a store's pin (and may fix its street) */
+  setStoreLocation(storeId: string, body: TUpdateStoreLocationInput): Promise<{ storeId: string; lat: number; lng: number }> {
+    return this.patch(`/admin/chains/stores/${storeId}/location`, body);
   }
 
   pageChains(query: Partial<TAdminListQuery>): Promise<IAdminPage<IChain>> {

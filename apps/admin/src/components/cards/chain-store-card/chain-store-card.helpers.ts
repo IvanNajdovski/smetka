@@ -64,3 +64,32 @@ export const openState = (s: IChainStoreAdmin, now: Date): { state: TOpenState; 
   const later = today.periods.find((p) => p.opens > time);
   return { state: 'closed', note: later ? `opens ${later.opens}` : undefined };
 };
+
+/** a pin from what a person pastes: Google Maps' copied coordinates
+ *  ("41.977132, 21.443735"), a place link's `!3d…!4d…` (the shop itself),
+ *  or an `@lat,lng` / `q=lat,lng` link (the map's centre). A short
+ *  maps.app.goo.gl link holds no coordinates until opened. */
+export const parsePin = (text: string): { lat: number; lng: number } | { error: 'short' | 'none' | 'outside' } => {
+  const t = decodeURIComponent(text.trim());
+  if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl)\//i.test(t)) return { error: 'short' };
+  const found =
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(t) ??
+    /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(t) ??
+    /[?&](?:q|query|ll|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(t) ??
+    /^\(?\s*(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)\s*\)?$/.exec(t);
+  if (!found) return { error: 'none' };
+  const lat = Number(found[1]);
+  const lng = Number(found[2]);
+  // North Macedonia with a margin, as the API checks
+  if (lat < 40.5 || lat > 42.6 || lng < 20.2 || lng > 23.3) return { error: 'outside' };
+  return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+};
+
+/** metres between two pins */
+export const metresBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }): number => {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * 6371000 * Math.asin(Math.sqrt(h)));
+};
