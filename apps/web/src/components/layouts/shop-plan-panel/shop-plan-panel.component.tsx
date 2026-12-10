@@ -18,13 +18,12 @@ import type { IShopPlanPanelProps } from './shop-plan-panel.types';
 // The picked store tab's trip (the tabs are at the top of the list,
 // layouts/shop-plan-header): its total and how much of the list it covers,
 // the map and route, the stops with their products and the Closest toggle,
-// and what none of its stores lists. Beside the list on wide screens, under
-// it on a phone.
+// and what none of its stores lists. In the list page's Where to buy tab.
 export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
-  const { result, plan, trip, viewed, isMix, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
+  const { result, plan, trip, isMix, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
   if (!result || !plan || !trip || plan.stores.length === 0) return null;
 
   return (
@@ -34,14 +33,12 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
       aria-labelledby={`store-tab-${shop.selectedTab}`}
       className={`flex flex-col gap-4 transition-opacity ${shop.planQuery.isFetching ? 'opacity-60' : ''}`}
     >
-      {/* the picked tab's trip: the total, and how much of the list it covers */}
+      {/* a split trip: its total and which store takes what. A single store's
+          total and coverage are already on its picked tab, so no box for it */}
+      {isMix ? (
       <div className="rounded-card border border-line bg-background px-4 py-3">
         <p className="text-sm text-slate">
-          {isMix
-            ? tl('splitAnswer', { count: plan.stores.length })
-            : viewed
-              ? tl('viewingStore', { store: viewed.chain.name })
-              : tl('oneStoreAnswer', { store: result.plans[0].stores[0].chain.name })}
+          {tl('splitAnswer', { count: plan.stores.length })}
         </p>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatDenars(trip.total, locale)}</p>
@@ -54,6 +51,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
         </p>
         <ShopPlanTripBar stores={stops} productCount={productCount} />
       </div>
+      ) : null}
 
       <div className="isolate flex flex-col gap-2">
         <ShopRouteMap stores={stops} start={start} path={route?.path} />

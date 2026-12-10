@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
-import { ArrowLeftIcon, ShareIcon, CheckIcon, ChevronDownIcon, NoSymbolIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
-import { ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
+import { Disclosure, DisclosureButton, DisclosurePanel, Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
+import { ArrowLeftIcon, ShareIcon, CheckIcon, ChevronDownIcon, ListBulletIcon, MapIcon, NoSymbolIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
+import { ClipboardDocumentListIcon, ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
@@ -18,10 +18,13 @@ import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
+import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
+import { SHOPPING_LIST_WHERE_HASH } from './shopping-list.constants';
+import { ShoppingListTabEnum } from './shopping-list.types';
 import type { IShoppingListProps } from './shopping-list.types';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
 
@@ -29,7 +32,9 @@ import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-p
 // with the price at the store picked in "Where to buy" (today's lowest
 // before a plan) and how many, ticked off in the store (ticked
 // lines sink within their group and grey out), then where to buy what's
-// left. Signed out it's one list kept in the browser; signed in, one of the
+// left. Two tabs: List (the lines to tick off in the store) and Where to
+// buy (the store picker, the trip with its map and directions, and what the
+// picked store doesn't have). Signed out it's one list kept in the browser; signed in, one of the
 // account's lists (picked on /lists, linked above the name). A section or the whole list clears in
 // two taps. Signed in, each list has its own page (/list/<id>): its name as
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
@@ -77,6 +82,21 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
       },
     });
   const [isAdding, setIsAdding] = useState(false);
+  // the open tab, kept in the address (#where) so a reload mid-shopping stays put
+  // (the tabs only render after the session check, so the server's markup never depends on it)
+  const [tab, setTab] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash === SHOPPING_LIST_WHERE_HASH
+      ? ShoppingListTabEnum.WhereToBuy
+      : ShoppingListTabEnum.Items,
+  );
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // fromButton: a link inside a tab moved us, so bring the tabs' top into view
+  const pickTab = (next: ShoppingListTabEnum, fromButton = false) => {
+    setTab(next);
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, '', next === ShoppingListTabEnum.WhereToBuy ? SHOPPING_LIST_WHERE_HASH : `${pathname}${search}`);
+    if (fromButton) tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const prices = useListProductsQuery(items.map((i) => i.id));
   // "Where to buy": the store tabs on top, the picked tab's trip beside or under the list
@@ -132,58 +152,59 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
 
   if (isResolvingAuth || !isAuthenticated) {
     return (
-      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
+      <section className="mx-auto w-full max-w-4xl px-4 pt-4 pb-16 sm:px-6">
         <Skeleton className="h-96 rounded-card" />
       </section>
     );
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
-      {/* back to every list (the cards on /lists pick another), then the name with Rename and Delete beside it */}
-      {isSaved ? (
-        <Link
-          href="/lists"
-          className="-my-1 inline-flex items-center gap-1 py-1 text-sm font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
-        >
-          <ArrowLeftIcon aria-hidden className="size-4" />
-          {t('myLists')}
-        </Link>
-      ) : null}
-      <div className="mt-1 flex items-start gap-2">
-        <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
+    <section className="mx-auto w-full max-w-4xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
+      {/* one compact row: back to every list, the name, then Share / Rename / Delete */}
+      <div className="flex items-center gap-1">
+        {isSaved ? (
+          <Link
+            href="/lists"
+            aria-label={t('myLists')}
+            title={t('myLists')}
+            className="-ml-1.5 shrink-0 rounded-control p-1.5 text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+          >
+            <ArrowLeftIcon aria-hidden className="size-5" />
+          </Link>
+        ) : null}
+        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight sm:text-2xl">
           {isSaved && listId ? (current && !isSwitching ? current.name : '\u00a0') : t('title')}
         </h1>
         {isSaved && listId && current && !isSwitching ? (
-          <span className="flex shrink-0 items-center gap-1 pt-0.5">
+          <span className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={share}
               aria-label={t('shareList')}
               title={t('shareList')}
-              className={`rounded-control p-2 hover:bg-background focus-visible:outline-2 focus-visible:outline-teal ${
+              className={`rounded-control p-1.5 hover:bg-background focus-visible:outline-2 focus-visible:outline-teal ${
                 current.shareToken ? 'text-teal' : 'text-slate hover:text-foreground'
               }`}
             >
-              <ShareIcon aria-hidden className="size-5" />
+              <ShareIcon aria-hidden className="size-4" />
             </button>
             <button
               type="button"
               onClick={rename}
               aria-label={t('renameList')}
               title={t('renameList')}
-              className="rounded-control p-2 text-slate hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal"
+              className="rounded-control p-1.5 hover:bg-background focus-visible:outline-2 text-slate hover:text-foreground focus-visible:outline-teal"
             >
-              <PencilSquareIcon aria-hidden className="size-5" />
+              <PencilSquareIcon aria-hidden className="size-4" />
             </button>
             <button
               type="button"
               onClick={remove}
               aria-label={t('deleteList')}
               title={t('deleteList')}
-              className="rounded-control p-2 text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger"
+              className="rounded-control p-1.5 text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-danger"
             >
-              <TrashIcon aria-hidden className="size-5" />
+              <TrashIcon aria-hidden className="size-4" />
             </button>
           </span>
         ) : null}
@@ -227,42 +248,86 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </div>
         </div>
       ) : (
-        <>
-        {left.length > 0 ? (
-          <div className="mt-6">
-            <ShopPlanHeader shop={shop} />
+        <TabGroup ref={tabsRef} selectedIndex={tab} onChange={pickTab} className="mt-3">
+          {/* List: what to tick off in the store; Where to buy: stores, trip, missing.
+              The bar stays on screen while a long list scrolls. */}
+          <div className="sticky top-0 z-20 -mx-4 bg-background/95 px-4 py-1.5 backdrop-blur sm:-mx-6 sm:px-6">
+            <TabList className="flex gap-0.5 rounded-control border border-line bg-surface p-0.5 sm:inline-flex">
+              <Tab className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium sm:flex-none sm:px-4 text-ink-2 transition-colors hover:text-teal focus-visible:outline-2 focus-visible:outline-teal data-selected:bg-teal data-selected:text-paper data-selected:shadow-sm">
+                <ListBulletIcon aria-hidden className="size-4 shrink-0" />
+                {t('tabItems')}
+                <span className="rounded-chip bg-current/10 px-1.5 text-xs tabular-nums">{left.length}</span>
+              </Tab>
+              <Tab className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium sm:flex-none sm:px-4 text-ink-2 transition-colors hover:text-teal focus-visible:outline-2 focus-visible:outline-teal data-selected:bg-teal data-selected:text-paper data-selected:shadow-sm">
+                <MapIcon aria-hidden className="size-4 shrink-0" />
+                <span className="truncate">{t('whereToBuy')}</span>
+                {isSaved && trip && trip.missingIds.length > 0 ? (
+                  <span className="inline-flex items-center gap-0.5 rounded-chip bg-amber-soft px-1.5 text-xs text-foreground tabular-nums">
+                    <NoSymbolIcon aria-hidden className="size-3 text-amber" />
+                    {trip.missingIds.length}
+                    <span className="sr-only">{t('tabMissing', { count: trip.missingIds.length })}</span>
+                  </span>
+                ) : null}
+              </Tab>
+            </TabList>
           </div>
-        ) : null}
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+          <TabPanels className="mt-3">
+            <TabPanel className="focus-visible:outline-none">
           <div className="flex flex-col gap-3">
+            {/* where you're shopping: the picked trip's store(s), its total, how far along */}
             <div className="rounded-card border border-line bg-surface p-4">
-              <div className="flex items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs text-slate">
+              <div className="flex items-center gap-3">
+                {trip && trip.chains.length > 0 ? (
+                  <span className="flex shrink-0 -space-x-3">
+                    {trip.chains.slice(0, 3).map((c) => (
+                      <span key={c.name} className="rounded-full ring-2 ring-surface">
+                        <ChainMark logoUrl={c.logoUrl} logoOnDark={c.logoOnDark} name={c.name} size="lg" />
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
+                    <ShoppingCartIcon aria-hidden className="size-6" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs text-slate">
                     {trip ? (trip.storeName ? t('estimateAt', { store: trip.storeName }) : t('estimateTrip')) : t('estimateLabel')}
                   </p>
-                  <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                  <p className="mt-0.5 text-2xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
                     {estimate > 0 ? formatDenars(estimate, locale) : '—'}
                   </p>
                 </div>
-                <p className="shrink-0 text-right text-sm text-ink-2">
-                  {t('leftCount', { count: left.length })}
-                  {checkedCount > 0 ? (
-                    <span className="block text-xs text-slate tabular-nums">
-                      {t('progressDone', { done: checkedCount, total: items.length })}
-                    </span>
-                  ) : null}
-                </p>
+                {left.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => pickTab(ShoppingListTabEnum.WhereToBuy, true)}
+                    className="shrink-0 rounded-control border border-line px-2.5 py-1.5 text-xs font-medium text-teal hover:bg-teal-soft sm:px-3 sm:text-sm focus-visible:outline-2 focus-visible:outline-teal"
+                  >
+                    {trip ? t('changeStore') : t('pickStore')}
+                  </button>
+                ) : null}
               </div>
-              <div
-                className="mt-3 h-1.5 overflow-hidden rounded-full bg-background"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={items.length}
-                aria-valuenow={checkedCount}
-                aria-label={t('progressDone', { done: checkedCount, total: items.length })}
-              >
-                <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${(checkedCount / Math.max(items.length, 1)) * 100}%` }} />
+              {isSaved && trip?.storeName && missingIds.size > 0 ? (
+                <p className="mt-3 flex items-center gap-1.5 rounded-control bg-amber-soft px-2.5 py-1.5 text-xs text-foreground">
+                  <NoSymbolIcon aria-hidden className="size-3.5 shrink-0 text-amber" />
+                  {t('groupMissingAt', { count: missingIds.size, store: trip.storeName })}
+                </p>
+              ) : null}
+              <div className="mt-3 flex items-center gap-3">
+                <div
+                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-background"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={items.length}
+                  aria-valuenow={checkedCount}
+                  aria-label={t('progressDone', { done: checkedCount, total: items.length })}
+                >
+                  <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${(checkedCount / Math.max(items.length, 1)) * 100}%` }} />
+                </div>
+                <span className="shrink-0 text-xs text-slate tabular-nums">
+                  {t('progressDone', { done: checkedCount, total: items.length })}
+                </span>
               </div>
             </div>
             {isAdding ? (
@@ -355,16 +420,29 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               </div>
             ) : null}
           </div>
-
-          {left.length > 0 ? (
-            <div className="lg:sticky lg:top-4">
-              <ShopPlanPanel shop={shop} />
-            </div>
-          ) : items.length > 0 ? (
-            <p className="rounded-card border border-line bg-background px-4 py-6 text-center text-sm text-slate">{t('allTicked')}</p>
-          ) : null}
-        </div>
-        </>
+            </TabPanel>
+            {/* remounted on each visit, so the map measures its own size */}
+            <TabPanel className="focus-visible:outline-none">
+              {left.length > 0 ? (
+                <div className="flex flex-col gap-6">
+                  <ShopPlanHeader shop={shop} showTitle={false} />
+                  <ShopPlanPanel shop={shop} />
+                  {/* picked a store on a phone: straight back to ticking off */}
+                  <button
+                    type="button"
+                    onClick={() => pickTab(ShoppingListTabEnum.Items, true)}
+                    className="inline-flex items-center justify-center gap-2 self-center rounded-control bg-teal px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    <ListBulletIcon aria-hidden className="size-4" />
+                    {t('backToList')}
+                  </button>
+                </div>
+              ) : (
+                <p className="rounded-card border border-line bg-background px-4 py-6 text-center text-sm text-slate">{t('allTicked')}</p>
+              )}
+            </TabPanel>
+          </TabPanels>
+        </TabGroup>
       )}
     </section>
   );
