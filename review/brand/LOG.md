@@ -1575,3 +1575,28 @@ Names: all 91 as "ЕВРОПА <product> <size>" / "EVROPA <product> <size>".
 
 Images: 2 of 3 imageless golds at 3+ chains (cream banana 17 g, the
 "With Love" box); the Easter pack had none.
+
+## 065 Frosch, 11 chains
+
+frosch.de (Werner & Mertz). Products: 107 → 78 (`ops/065_frosch.json`).
+Merged: Zegin's and Viola's sizeless or Latin listings into their
+products (shower gels by scent, aloe soap refill, kids soap refill, baby
+softener, orange and lavender all-purpose cleaners), Tinex's and Viola's
+baby liquid detergent 1.5 l, the three baby powder 1452 g, kids shampoo
+& shower gel 300 ml (Tinex, Viola, Zegin, Ramstore into dm/Vero), the
+baby bottle cleaner 500 ml (dm, Ramstore, Zur, Viola's "za ispla."),
+dm's and Montenegro's bathroom limescale lemon 500 ml, dm's plain
+vinegar descaler 1 l, dm's lemon scouring cream, Lavender all-purpose
+1 l (dm, Zegin), Spiritus glass 500 ml (dm) and 750 ml (Tinex), Spar's
+green lemon dish liquid 500 ml.
+Moved: Ramstore's kids gel & shampoo out of the Viola adult sensitive
+gel; Ramstore's raspberry vinegar 1000 ml out of the plain vinegar 500 ml.
+Left: Viola's "baby sensitive tecnost 500" (Viola lists it beside the
+bottle cleaner), dm's OCR twins (baby softener "759мл", stain spray "З00",
+aloe gel "ЗООМЛ"; dm already sits in the real product), Tinex's two
+vinegar 1 l listings, almond softener 750 vs 900 ml, green lemon vs
+lemon dish liquid.
+Names: all 78 as "ФРОШ <product> <size>" / "FROSCH <product> <size>".
+
+Images: 18 of 19 imageless golds at 3+ chains (skipped Spiritus glass
+750 ml: no pack of that size found).

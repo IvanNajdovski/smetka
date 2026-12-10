@@ -1,0 +1,276 @@
+{
+ "brand": {
+  "id": "b57baa8e-6528-4401-b00a-7117ff25734d",
+  "canonical_name": "Фрош",
+  "canonical_name_en": "Frosch",
+  "website_url": "https://www.frosch.de",
+  "logo_url": "https://img.smetka.mk/brands/b57baa8e-6528-4401-b00a-7117ff25734d-logo-fa189bfcc5.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/b57baa8e-6528-4401-b00a-7117ff25734d-image-8e5b177315.webp",
+  "logo_source_url": null,
+  "description": "Frosch is Werner & Mertz's German eco brand with the frog logo: plant-based cleaners, dishwashing liquid, laundry detergent, and aloe vera shower gels and liquid soap.",
+  "notes": "REVIEW: website frosch.fortuna.bg (a Bulgarian distributor) → frosch.de.\nREVIEW: row 06964138 (Frosch Baby softener) moved here from Фрош Бебе in 0k.",
+  "manufacturer_id": "cde329de-6e0f-4b84-a7ef-ee4e38ceae7f"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Frosch është marka ekologjike gjermane e Werner & Mertz me logon e bretkosës: pastrues me bazë bimore, lëng enësh, detergjent rrobash, si dhe xhel dushi dhe sapun i lëngshëm me aloe vera."
+  ],
+  [
+   "mk",
+   null,
+   "Фрош е германскиот еколошки бренд на Вернер и Мерц со жабата: средства за чистење на растителна основа, детергент за садови, детергент за перење и гелови за туширање и течен сапун со алое вера."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "c9b3a821-0172-4efa-981b-fe60bd829234",
+   "from": "13125594-6adc-44f7-8325-50f58bac49e9",
+   "to": "6c8c54cf-6913-4890-8a39-9e16cb0f35b0"
+  },
+  {
+   "silver": "0002ef18-bf95-4253-99b7-387d48580bdf",
+   "from": "584bc332-db83-40c1-9021-91f5ad082b9d",
+   "to": "8421cdd1-96bc-4638-ae9e-0786b42dacaa"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "6c8c54cf-6913-4890-8a39-9e16cb0f35b0",
+   "gone": "e5641fa2-9109-4eaa-bbde-3b29e3f0120b",
+   "name": "ФРОШ Sensitive Детски Гел Шампон 300мл",
+   "members": [
+    "4bc57584-acb7-499c-aa09-d3cdaf7d0a67",
+    "5e61d52d-7263-423b-8b3f-1d23efc56a9c"
+   ]
+  },
+  {
+   "keep": "6c8c54cf-6913-4890-8a39-9e16cb0f35b0",
+   "gone": "95cbb382-77b2-44cb-8e47-421ed84158a5",
+   "name": "ФРОШ Сензитив Детски Шампон И Гел 300мл",
+   "members": [
+    "bd7ff5e4-95fd-4520-a57e-70a5797a2a61"
+   ]
+  },
+  {
+   "keep": "79baec69-1f40-4ad0-9c32-9f7bdad83749",
+   "gone": "940c6f2e-86ee-4b24-b5cd-95ca07718da4",
+   "name": "ФРОШ Tecen Sapun Za Deca-Refil",
+   "members": [
+    "94d2a124-5b39-40e9-8d3c-8189257bb67d"
+   ]
+  },
+  {
+   "keep": "79baec69-1f40-4ad0-9c32-9f7bdad83749",
+   "gone": "450c3e37-1c72-4e3d-9dfe-4c7303158de3",
+   "name": "ФРОШ Детски Течен Сапун 500мл Refill",
+   "members": [
+    "4290f90b-b58d-4782-8846-3d559a7bf89a"
+   ]
+  },
+  {
+   "keep": "7c967adf-2659-4268-99a2-2f87b29ea9cc",
+   "gone": "9fab7a86-a7d9-43ff-a147-99e68c690e0c",
+   "name": "ФРОШ Киндер Течен Сапун 300мл",
+   "members": [
+    "9c0bcff0-ead0-49ae-9263-6323074d3e11"
+   ]
+  },
+  {
+   "keep": "984e6cc9-11f9-4fdc-a954-7df89d80021a",
+   "gone": "4e66c5cd-aa63-4ec9-9359-b3c2f76263e9",
+   "name": "ФРОШ Baby Sensitive Течен Детергент 1500мл",
+   "members": [
+    "c7cdac72-139b-43ab-89eb-6990993ad152"
+   ]
+  },
+  {
+   "keep": "984e6cc9-11f9-4fdc-a954-7df89d80021a",
+   "gone": "3bf2a2cd-6427-444f-b820-6b9fe98492a2",
+   "name": "ФРОШ Бебе Сензитив Течен Детергент 1.5л",
+   "members": [
+    "c21cfb7f-5345-4aa1-86c5-e3b3360832f5"
+   ]
+  },
+  {
+   "keep": "b7e73f34-10d4-42ad-9d4f-1e9a867d4dac",
+   "gone": "ebfe041b-cd17-4970-b07c-b81773a0babe",
+   "name": "ФРОШ Бебе Сензитив Течност За Испирање 500мл",
+   "members": [
+    "84804243-fd55-4f9a-ad96-6edbd3846224"
+   ]
+  },
+  {
+   "keep": "b7e73f34-10d4-42ad-9d4f-1e9a867d4dac",
+   "gone": "0f7e4518-9391-4435-81ca-4849d86d667e",
+   "name": "ФРОШ Детергент За Садови Бебе 500мл",
+   "members": [
+    "72d048cc-de4e-4209-bc41-879c16892489"
+   ]
+  },
+  {
+   "keep": "b7e73f34-10d4-42ad-9d4f-1e9a867d4dac",
+   "gone": "f9b9c404-3ad2-47d7-82e0-f8ba22718c2f",
+   "name": "ФРОШ Baby Sensitive Течност За Испирање 500мл",
+   "members": [
+    "383676f4-daa4-4418-abc3-bbd64e7093bc"
+   ]
+  },
+  {
+   "keep": "9cbc1797-18e0-40d6-adcc-52ff0d8ffb8c",
+   "gone": "271bf496-22ff-4e8c-bf9f-e3fa3285e092",
+   "name": "ФРОШ Бебе Омекнувач 750мл",
+   "members": [
+    "48416eeb-4abc-493e-a5c5-bdbd4dd69a91"
+   ]
+  },
+  {
+   "keep": "9cbc1797-18e0-40d6-adcc-52ff0d8ffb8c",
+   "gone": "643ad3f3-bb1c-4dd7-a8c9-2ee4d0b0a1d1",
+   "name": "ФРОШ Omeknuvac Na Detski Alista",
+   "members": [
+    "945d1870-1b60-4b12-ab32-2fd46c3f1753"
+   ]
+  },
+  {
+   "keep": "cb737a7c-a37b-4fc4-9ecd-11f64eade480",
+   "gone": "eb48c569-1389-494d-b0cb-6cf8c8c6db86",
+   "name": "ФРОШ Baby Прашок Детергент За Ткаенини 1452г",
+   "members": [
+    "cbfa3421-9158-488d-adcf-c517998cf888"
+   ]
+  },
+  {
+   "keep": "cb737a7c-a37b-4fc4-9ecd-11f64eade480",
+   "gone": "4bc7d76a-0ab6-4c87-9d9d-8e5928900351",
+   "name": "ФРОШ Бебе Детергент За Детски Алишта 1.452кг",
+   "members": [
+    "2d1a4f7a-3924-49c3-bb23-5ed3d6a2ee31"
+   ]
+  },
+  {
+   "keep": "eb2ea04f-d238-42e8-abb2-098117cfca72",
+   "gone": "eab0e238-a6eb-4615-89f6-c1f3a6774d2b",
+   "name": "ФРОШ Aloe Vera Sens.gel Za Tus.",
+   "members": [
+    "7dd840e1-0f68-41a0-8f6d-2cb0b18468b9"
+   ]
+  },
+  {
+   "keep": "a466aa1d-f63e-4697-9326-addbb0d3aa7d",
+   "gone": "dc2a0002-8347-4cf8-90ff-a0a51eeaa77a",
+   "name": "ФРОШ Kalinka Sens.gel Za Tus.",
+   "members": [
+    "d76babb6-8bc4-4bdf-968e-effd126f7a40"
+   ]
+  },
+  {
+   "keep": "9e117e4b-b5f5-4772-885d-c10d2e253842",
+   "gone": "263117cb-627c-4a57-8801-f1fc928ba57b",
+   "name": "ФРОШ Orange Sens.gel Za Tus.",
+   "members": [
+    "e2f01fa7-cb05-4a49-8a66-3fb868c8d36e"
+   ]
+  },
+  {
+   "keep": "1b909768-a486-472a-8ef3-f10aacb09ada",
+   "gone": "060c578b-94a5-4228-a315-66237f70bd09",
+   "name": "ФРОШ Aloe Vera Tecen Sapun-Refil",
+   "members": [
+    "c6c2537e-d648-433c-b250-74f273cc551c"
+   ]
+  },
+  {
+   "keep": "4ed3964a-737b-4887-9d83-f8e71876285c",
+   "gone": "ffc8d7fe-8de8-4ce4-a87d-979e2504b133",
+   "name": "ФРОШ Срество За Чистење Бигор Од Бања 500мл",
+   "members": [
+    "88ba9456-ddc7-4c3c-be45-85f374b2f315"
+   ]
+  },
+  {
+   "keep": "4ed3964a-737b-4887-9d83-f8e71876285c",
+   "gone": "05bc2ca8-8331-4c93-a87d-12dcf95c65a6",
+   "name": "ФРОШ Средство Отстранувач Бигор Бањи 500мл",
+   "members": [
+    "4d22e3be-1633-4054-836d-59f85591ca33"
+   ]
+  },
+  {
+   "keep": "51aa56b3-258c-4b68-ab8e-3826f52957c7",
+   "gone": "4dd37d20-a92a-4783-8769-201e7db1ae11",
+   "name": "ФРОШ Течен Абразив Лимон 500мл",
+   "members": [
+    "b34a7c08-90ef-4374-8029-212f9c9af247"
+   ]
+  },
+  {
+   "keep": "bf816026-c789-4236-9902-a562334a0062",
+   "gone": "fe2dee7e-1867-407d-82c4-c70a660e8c91",
+   "name": "ФРОШ Лаванда Универзално Средство",
+   "members": [
+    "394555d4-15a0-44d6-86b5-f3e5c5c60173"
+   ]
+  },
+  {
+   "keep": "bf816026-c789-4236-9902-a562334a0062",
+   "gone": "38ed2836-b7c9-45e6-8be0-bb03153cb569",
+   "name": "ФРОШ Универзал Лаванда 1000мл",
+   "members": [
+    "7a83a788-ca40-4b47-b1fb-48930d4942fa"
+   ]
+  },
+  {
+   "keep": "408bc77a-d447-49d9-be60-7a5141552c7f",
+   "gone": "da5f4794-050b-4480-8b7d-da02d3d5f1b8",
+   "name": "ФРОШ Портокал Универзално Средство",
+   "members": [
+    "6bdd12a4-b73f-4c0a-aaf3-fbbea75909b4"
+   ]
+  },
+  {
+   "keep": "408bc77a-d447-49d9-be60-7a5141552c7f",
+   "gone": "af20e560-519a-4c12-84fc-ade80b04db14",
+   "name": "ФРОШ Универзално Средство За Чистење Оранж",
+   "members": [
+    "e0c9f4c2-97a6-45fb-a9bd-4ea5f4659e75"
+   ]
+  },
+  {
+   "keep": "086a8ee7-c1a2-4d72-9007-3700ece9c0b0",
+   "gone": "319249b3-ea33-4d6c-9330-b2edd63545b2",
+   "name": "ФРОШ Течност За Стаклени Површини 500мл",
+   "members": [
+    "5478ba6d-9859-45dd-94e1-2ccebc67331a"
+   ]
+  },
+  {
+   "keep": "955f689d-9278-4283-868d-8a48e52e41e0",
+   "gone": "1b3aba65-7d18-410a-b4b0-1bbe719b3cb9",
+   "name": "ФРОШ Средство За Стакло Спиритс 750мл",
+   "members": [
+    "dd67b2e8-f1f2-487a-8e90-bbb85f20811f"
+   ]
+  },
+  {
+   "keep": "acfba415-28fc-4d93-b1fd-708598f1b7b9",
+   "gone": "93aefd81-de6b-4b7f-b616-40faa9a92a39",
+   "name": "ФРОШ За Чистење Бигор Со Оцет 1000мл",
+   "members": [
+    "2d3d001f-77af-4e05-ad0f-d0370ddd5b2b"
+   ]
+  },
+  {
+   "keep": "f70e54ab-0121-415b-97df-ffbe202b27db",
+   "gone": "5de9ae89-1b50-47d0-9a34-fa72ea2011f7",
+   "name": "ФРОШ Течен Детергент За Садови Зелен Лимон 500мл",
+   "members": [
+    "1a9768b2-745b-45b1-ab9b-910f30ce8e07"
+   ]
+  }
+ ],
+ "images": []
+}

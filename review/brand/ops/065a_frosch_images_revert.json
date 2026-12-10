@@ -1,0 +1,104 @@
+{
+ "brand": {
+  "id": "b57baa8e-6528-4401-b00a-7117ff25734d",
+  "canonical_name": "Фрош",
+  "canonical_name_en": "Frosch",
+  "website_url": "https://www.frosch.de",
+  "logo_url": "https://img.smetka.mk/brands/b57baa8e-6528-4401-b00a-7117ff25734d-logo-fa189bfcc5.svg",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/b57baa8e-6528-4401-b00a-7117ff25734d-image-8e5b177315.webp",
+  "logo_source_url": null,
+  "description": "Frosch is Werner & Mertz's German eco brand with the frog logo: plant-based cleaners, dishwashing liquid, laundry detergent, and aloe vera shower gels and liquid soap.",
+  "notes": "REVIEW: website frosch.fortuna.bg (a Bulgarian distributor) → frosch.de.\nREVIEW: row 06964138 (Frosch Baby softener) moved here from Фрош Бебе in 0k.",
+  "manufacturer_id": "cde329de-6e0f-4b84-a7ef-ee4e38ceae7f"
+ },
+ "translations": [
+  [
+   "sq",
+   null,
+   "Frosch është marka ekologjike gjermane e Werner & Mertz me logon e bretkosës: pastrues me bazë bimore, lëng enësh, detergjent rrobash, si dhe xhel dushi dhe sapun i lëngshëm me aloe vera."
+  ],
+  [
+   "mk",
+   null,
+   "Фрош е германскиот еколошки бренд на Вернер и Мерц со жабата: средства за чистење на растителна основа, детергент за садови, детергент за перење и гелови за туширање и течен сапун со алое вера."
+  ]
+ ],
+ "gold": [],
+ "links": [],
+ "merged": [],
+ "images": [
+  {
+   "gold": "6c8c54cf-6913-4890-8a39-9e16cb0f35b0",
+   "url": "https://of.nice-cdn.com/upload/image/product/large/default/47398_76d24e30.1024x1024.png"
+  },
+  {
+   "gold": "f70e54ab-0121-415b-97df-ffbe202b27db",
+   "url": "https://aptekifenix.bg/image/cache/catalog/imagesnew/domashni-potrebi/frosh/preparat-za-miene-na-sadove-frosch---zelen-limon--500-ml-30-2-2000x2000h.jpg"
+  },
+  {
+   "gold": "7c967adf-2659-4268-99a2-2f87b29ea9cc",
+   "url": "https://m.media-amazon.com/images/I/81XpPcGcrPL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "938f5768-073b-44c5-9b9a-74371ec82374",
+   "url": "https://www.apotekajankovic.rs/image/cache/wp/gj/proizvodi/2154/FROSCH-RASPBERRY-ANTI-CALC-VINEGAR-500ML-640x640.webp"
+  },
+  {
+   "gold": "a466aa1d-f63e-4697-9326-addbb0d3aa7d",
+   "url": "https://beautyways.com/19154-large_default/frosch-senses-pomegranate-sensitive-shower-gel-300-ml-101-fl-oz.jpg"
+  },
+  {
+   "gold": "b69f8b07-ce6c-4015-a2e0-2607fa9dc390",
+   "url": "https://api.cjenoteka.hr/uploads/cache/product_large/uploads/2025/02/deterdzent-za-posude-frosch-citrus-750ml-67b84c8980e46.png"
+  },
+  {
+   "gold": "b7e73f34-10d4-42ad-9d4f-1e9a867d4dac",
+   "url": "https://m.media-amazon.com/images/I/41EPYr3l50L._AC_.jpg"
+  },
+  {
+   "gold": "eb2ea04f-d238-42e8-abb2-098117cfca72",
+   "url": "https://m.media-amazon.com/images/I/61dcWKlDxTL._AC_SL1500_.jpg"
+  },
+  {
+   "gold": "1b909768-a486-472a-8ef3-f10aacb09ada",
+   "url": "https://media.icdn.hu/product/GalleryMod/2023-08/930451/resp/3047430_candy-ffsz500avut-aloe-vera-folyekony-szappan-utantolto-500-ml.webp"
+  },
+  {
+   "gold": "1ce3fad2-4269-4745-96ea-d40f116599c4",
+   "url": "https://aptekifenix.bg/image/catalog/imagesnew/Za-Doma/Frosch/frosch-wc-gel-lavender-750ml.jpg"
+  },
+  {
+   "gold": "1723b77c-20f4-46d0-b7a7-119f3d964af9",
+   "url": "https://www.gosupps.com/media/catalog/product/5/1/51Wqr2qQczL.jpg"
+  },
+  {
+   "gold": "04e117ba-1918-43fe-ad34-b2cb000387af",
+   "url": "https://beautyways.com/15212-large_default/frosch-sensitive-cream-liquid-soap-500-ml-16-9-fl-oz-refill.jpg"
+  },
+  {
+   "gold": "79baec69-1f40-4ad0-9c32-9f7bdad83749",
+   "url": "https://api.bulmag.org/images/7ac91dea19d4d7f941105acfd230af64.jpeg"
+  },
+  {
+   "gold": "8307f753-6af1-467a-8de4-5b191a7d80ff",
+   "url": "https://www.frosch.eco/Content/Packshots/hun/new-design/frosch_softener_aloe-vera_750ml_h_product_detail.png"
+  },
+  {
+   "gold": "f6ead5ae-7e54-46bb-a620-489a8608b0a9",
+   "url": "https://media.veli.store/media/product/4009175963475.webp"
+  },
+  {
+   "gold": "9e117e4b-b5f5-4772-885d-c10d2e253842",
+   "url": "https://beautyways.com/19152-large_default/frosch-senses-aloe-vera-sensitive-shower-gel-300-ml-101-fl-oz.jpg"
+  },
+  {
+   "gold": "73131147-b74c-4d76-b11a-ddace0f16137",
+   "url": "https://lt2.pigugroup.eu/colours/652/058/13/65205813/audiniu-minkstiklis-frosch-hypoallergenic-fabric-softener-with-7c281_reference.jpg"
+  },
+  {
+   "gold": "bf816026-c789-4236-9902-a562334a0062",
+   "url": "https://aptekifenix.bg/image/cache/catalog/imagesnew/Za-Doma/Frosch/frosch-universalen-pochistvasht-preparat-lavender-2000x2000h.jpg"
+  }
+ ]
+}
