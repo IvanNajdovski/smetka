@@ -1024,3 +1024,25 @@ Names: dm/Spar/Zegin leftovers rewritten.
 
 Images: 32 of 43 imageless non-set golds at 3+ chains (sets skipped;
 skipped hand-held/watermarked shots and the collagen/hyaluron creams).
+
+## 041 Bako, 12 chains
+
+Page: site, logo and text OK. Alias "Egzonik" looks like an OCR of
+"Егзотик" (Bako's Exotic cocktail); left.
+
+Products: 236 → 174 (`ops/041_bako.json`). Mostly loose goods. Spar's
+numbers are Bako article codes, not grams (165 raw almond, 168 roasted,
+178/179 raw/roasted cashew, 180/181 red peanuts, 184 blanched, 185 fried,
+186 spiced, 214/215/216 hazelnut raw/roasted white/black salted, 221
+walnut, 226 big seeds, 230 pumpkin seeds, 232/234/235 sunflower white,
+black, peeled raw, 254/255 raisins, 269 pistachio, 586 appetiser mix), and
+Spar lists most of them twice ("... ЧАША" and "... 1 KLASA <code>"): both
+listings joined the chains' loose product. Vero's twin "ПАКУВАН КГ" rows
+merged. Moved Montenegro's and Spar's 350 g wheat out of a Suprimo gold.
+Left: Vero's "РЕФУС" vs "ПАКУВАН КГ" (Vero sells both, so they stay
+apart), Exotic vs Fantasy cocktail, Montenegro's BBQ corn under Bold.
+Names: brand prefix added where missing, Spar Latin/code names rewritten.
+
+Images: none added. Bako's bags are clear film with the panda logo and no
+product name or weight, and the search results for the rest were other
+brands; loose goods get generic photos, not pack photos.

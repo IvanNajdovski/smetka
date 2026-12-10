@@ -1,0 +1,542 @@
+{
+ "brand": {
+  "id": "1e5c3fd9-c16a-4f46-b24a-a14eaa638b68",
+  "canonical_name": "Бако",
+  "canonical_name_en": "Bako",
+  "website_url": "https://www.bako.mk/",
+  "logo_url": "https://img.smetka.mk/brands/1e5c3fd9-c16a-4f46-b24a-a14eaa638b68-logo-e1c35685fc.webp",
+  "logo_on_dark": "false",
+  "image_url": "https://img.smetka.mk/brands/1e5c3fd9-c16a-4f46-b24a-a14eaa638b68-image.webp",
+  "logo_source_url": null,
+  "description": "Bako is the Macedonian company's own brand of nuts, seeds, dried fruit and chocolate-coated nuts, packed or by weight.",
+  "notes": null,
+  "manufacturer_id": "3b125672-1b03-44ca-97a6-2f7c500ab898"
+ },
+ "translations": [
+  [
+   "mk",
+   null,
+   "Бако е сопствениот бренд на македонската компанија за јаткасти плодови, семки, сушено овошје и јаткасти плодови во чоколадо, пакувани или на мерење."
+  ],
+  [
+   "sq",
+   null,
+   "Bako është marka e vetë kompanisë maqedonase për arra, fara, fruta të thata dhe arra me çokollatë, të paketuara ose me peshë."
+  ]
+ ],
+ "gold": [],
+ "links": [
+  {
+   "silver": "446c5b6b-c4ee-411c-8a83-50002e2f9073",
+   "from": "275ffcaa-4112-4e70-b19d-590f6e1a2ec4",
+   "to": "289caeae-2019-45be-8998-5874f4a73e5b"
+  },
+  {
+   "silver": "8bf0d0f4-2802-4110-85cb-a07a9ef22402",
+   "from": "275ffcaa-4112-4e70-b19d-590f6e1a2ec4",
+   "to": "289caeae-2019-45be-8998-5874f4a73e5b"
+  }
+ ],
+ "merged": [
+  {
+   "keep": "8efdd9f4-3d66-48fe-80db-d2847d3a1125",
+   "gone": "9db9c309-de01-450e-b094-9b7165ec390b",
+   "name": "БАКО Бадем Непечен Пакуван кг",
+   "members": [
+    "9c694a47-b6a1-4a09-a586-6bc23ceeac10"
+   ]
+  },
+  {
+   "keep": "8efdd9f4-3d66-48fe-80db-d2847d3a1125",
+   "gone": "a54e6890-2fa8-41d0-93f1-bf3658a8f81c",
+   "name": "БАКО Бадем Непечен 165гр",
+   "members": [
+    "74a6c6d7-de05-4834-9714-dd56e6205718"
+   ]
+  },
+  {
+   "keep": "8efdd9f4-3d66-48fe-80db-d2847d3a1125",
+   "gone": "7ac0dbb1-e90e-4932-b164-f8f4a5c137df",
+   "name": "БАКО Бадем Непечен Чаша",
+   "members": [
+    "63f23e1a-7b54-423a-919d-06a7dc6180e5"
+   ]
+  },
+  {
+   "keep": "609697f7-1b3a-4aab-bd59-a04bbf3ebc05",
+   "gone": "364856c3-373d-4fb8-9ae1-5dce9a08546e",
+   "name": "БАКО Бадем Печен Пакуван кг",
+   "members": [
+    "8d422c84-8fa7-4c8d-a5ce-9cd5816a954b"
+   ]
+  },
+  {
+   "keep": "609697f7-1b3a-4aab-bd59-a04bbf3ebc05",
+   "gone": "9d31c3f4-7cac-4b3b-a430-4c90cb69f77b",
+   "name": "БАКО Бадем Печен Чаша",
+   "members": [
+    "27c6ce27-43de-485b-b47c-73b29a43b086"
+   ]
+  },
+  {
+   "keep": "609697f7-1b3a-4aab-bd59-a04bbf3ebc05",
+   "gone": "2aadf8d5-af7e-4d2d-a5ca-3f016e069a14",
+   "name": "БАКО Бадем Печен Чаша",
+   "members": [
+    "8ee4158d-7ef7-4919-875c-42cf04ee56cf"
+   ]
+  },
+  {
+   "keep": "d9d79e5c-9c96-42b2-a555-df97f7c6b05f",
+   "gone": "258d24fe-fbc5-4a35-abde-7f8f6f432304",
+   "name": "БАКО Индиски Орев Непечен 178гр",
+   "members": [
+    "8aa72cee-2658-4c4f-b40b-e1e10c93c8ba"
+   ]
+  },
+  {
+   "keep": "d9d79e5c-9c96-42b2-a555-df97f7c6b05f",
+   "gone": "254aa4a7-77bd-43ea-9715-e5c11eb57e83",
+   "name": "БАКО Индиски Орев Непечен 178гр",
+   "members": [
+    "5509d2d4-bffb-4617-b351-ebfb0a31a35f"
+   ]
+  },
+  {
+   "keep": "d9d79e5c-9c96-42b2-a555-df97f7c6b05f",
+   "gone": "09a5c80e-ed1f-4235-977a-ce49c3daf9a9",
+   "name": "БАКО Индиски Орев Непечен",
+   "members": [
+    "e4a75171-012a-4840-96fa-6cf4701c42a2"
+   ]
+  },
+  {
+   "keep": "e4dc09e0-8a1c-46dd-9a52-f0d23927f52c",
+   "gone": "1f968bad-59b1-4560-8b57-9d1180a89e74",
+   "name": "БАКО Индиски Орев Печен 179гр",
+   "members": [
+    "ca581881-1bee-430c-8256-819ebc7bcf19"
+   ]
+  },
+  {
+   "keep": "e4dc09e0-8a1c-46dd-9a52-f0d23927f52c",
+   "gone": "aa1c730a-63c8-4ed5-8924-e66e59965297",
+   "name": "БАКО Индиски Орев Печен 179гр",
+   "members": [
+    "197ab871-0b17-4195-94a6-a1e9cc86e51b"
+   ]
+  },
+  {
+   "keep": "475ebb7c-f15f-44f9-8734-3fb00d3daa8c",
+   "gone": "d8732835-9edd-44b9-8583-f2b3e0d874f1",
+   "name": "БАКО Кикирики Пржени 185гр",
+   "members": [
+    "54ceb14e-5ac8-4958-af60-6eb43162b115"
+   ]
+  },
+  {
+   "keep": "475ebb7c-f15f-44f9-8734-3fb00d3daa8c",
+   "gone": "bef7a3b6-16f1-4115-be92-7a9ae53bae33",
+   "name": "БАКО Кикирики Пржени Чаша",
+   "members": [
+    "8b570eac-2029-4432-bb6f-c8126da0475e"
+   ]
+  },
+  {
+   "keep": "b1606023-ba00-4efe-80a4-1f757121d61e",
+   "gone": "1564dd43-4343-4435-a1fe-eb38f90f8aa7",
+   "name": "БАКО Печени Кикиритки Црвени",
+   "members": [
+    "0b3596dd-79cb-49b4-914b-3c03319aa9b1"
+   ]
+  },
+  {
+   "keep": "b1606023-ba00-4efe-80a4-1f757121d61e",
+   "gone": "cdbf910d-ab62-457f-864f-1b9d561c91ed",
+   "name": "БАКО Печени Црвени Кикиритки",
+   "members": [
+    "e3663cfc-4177-4fc7-8fc7-3bdf426aed74"
+   ]
+  },
+  {
+   "keep": "6fe54c46-09f3-446a-a5ca-f6256eea47c7",
+   "gone": "145bf192-2295-4a21-8b0b-3bc1b201f605",
+   "name": "БАКО Непечени Црвени Кикиритки",
+   "members": [
+    "57d9d126-9613-4be6-baa3-f67fc2b5dc3d"
+   ]
+  },
+  {
+   "keep": "3204569c-2b6c-4142-a973-456927792a93",
+   "gone": "3fa0e305-2c9e-4980-98a7-1c26a7ca88f6",
+   "name": "БАКО Кикирики Непечени Бели",
+   "members": [
+    "4cf88fdd-96e1-479f-a6cd-1be9549c258c"
+   ]
+  },
+  {
+   "keep": "91eb2f77-fb12-4c4f-adab-9555cc61884a",
+   "gone": "cd10c4c7-d70a-4a38-b563-b2258e80bfa5",
+   "name": "БАКО Кикиритки Со Зачин 1кг",
+   "members": [
+    "857278d4-ac07-47f6-bdbd-ae7110fe56d8"
+   ]
+  },
+  {
+   "keep": "5952a1ea-7312-41b4-acfd-e816ada081df",
+   "gone": "9d11ad41-a7e9-4189-86f4-c13e36fd1f52",
+   "name": "БАКО Leшnik Nepeчen 1 Klasa 214",
+   "members": [
+    "8b5296fa-1f62-4513-8a08-311e41bad2b1"
+   ]
+  },
+  {
+   "keep": "5952a1ea-7312-41b4-acfd-e816ada081df",
+   "gone": "2765a1fa-6fe9-4bb2-b04b-cfae31f8f73a",
+   "name": "БАКО Лешник Непечен",
+   "members": [
+    "925643da-28b9-4d98-aec6-52ae14bfd6be"
+   ]
+  },
+  {
+   "keep": "3b5d6214-28f2-40a6-ac08-fca41a0230e7",
+   "gone": "cb242c16-9d28-4dc9-9f5c-ebef4f1ecc1c",
+   "name": "БАКО Печен Бел Лешник 215гр",
+   "members": [
+    "001b83b5-0f78-4729-9baf-596092b5d0d4"
+   ]
+  },
+  {
+   "keep": "3b5d6214-28f2-40a6-ac08-fca41a0230e7",
+   "gone": "26f7404c-3099-4059-a644-055333352221",
+   "name": "БАКО Лешник Печен Бел",
+   "members": [
+    "a243f8bb-d537-4d20-846a-4240531b292d"
+   ]
+  },
+  {
+   "keep": "e558fbc7-b7d1-4b0b-af2e-53074478588f",
+   "gone": "7588108a-547c-47fa-824a-8f5a17052933",
+   "name": "БАКО Рефус Црн Солен Лешник",
+   "members": [
+    "918b813b-d804-4a10-89e1-9e12d93d6811"
+   ]
+  },
+  {
+   "keep": "acaafa9f-2216-448b-991a-b0ce682c25b6",
+   "gone": "131e1135-3a54-410e-91f4-ee41d6e06cbb",
+   "name": "БАКО Фстак Печен Екстра",
+   "members": [
+    "f89d57df-7248-41d9-9918-6a623dedb17a"
+   ]
+  },
+  {
+   "keep": "984e650f-e33e-40b5-b02f-f3b3edc6efaa",
+   "gone": "cb24dcb0-8e57-4f23-b7d9-8b313db41b68",
+   "name": "БАКО Микс Апетисани",
+   "members": [
+    "06a579cb-164b-4c9b-8445-d7d0174c32a7"
+   ]
+  },
+  {
+   "keep": "0bbb3f5b-570c-4d4b-8296-8cbaf9155c02",
+   "gone": "017ee6a2-3743-40c8-b5e9-ae2201c913c7",
+   "name": "БАКО Орев Пакуван",
+   "members": [
+    "da40f8da-4a30-43d0-bcce-263e88645aea",
+    "feea89af-d43c-4521-a3c3-9313bf2c37e9"
+   ]
+  },
+  {
+   "keep": "0bbb3f5b-570c-4d4b-8296-8cbaf9155c02",
+   "gone": "f75d2644-64a3-42a0-8aeb-4ea41ade4dc0",
+   "name": "БАКО Орев Јатка",
+   "members": [
+    "7bb1f3fa-4871-4fcb-9244-f0c854be302e"
+   ]
+  },
+  {
+   "keep": "18697ec6-863d-465d-b405-16a0742b1e62",
+   "gone": "d5590f5b-bbff-48f2-97ce-df9becb6ea97",
+   "name": "БАКО Sonчogled BEL Peчen 232 Чaшa",
+   "members": [
+    "5f278601-6c62-4685-8ade-dbdb30c3395b"
+   ]
+  },
+  {
+   "keep": "5e73cd21-db39-4cce-b2fb-c5329af13837",
+   "gone": "9dab2f61-a924-4f00-9e0e-0d7ac242fc61",
+   "name": "БАКО Сончоглед Црн Печен",
+   "members": [
+    "4aa3014e-da10-48c2-944c-d305aec17d2f"
+   ]
+  },
+  {
+   "keep": "5e73cd21-db39-4cce-b2fb-c5329af13837",
+   "gone": "d3629e01-531b-490f-9f2b-8523312da410",
+   "name": "БАКО Sonчogled CRN Peчen 234 Чaшa",
+   "members": [
+    "46ab21df-32d7-42a1-a12d-d4a8e388ca5e"
+   ]
+  },
+  {
+   "keep": "b475920d-279d-4eeb-b370-3b876e4564cc",
+   "gone": "1b78f616-4b9a-4eb5-b644-7fae88222e03",
+   "name": "БАКО Сончоглед Лупен Непечен Рефус 235 1000г",
+   "members": [
+    "df754c5b-8430-473c-b334-de48d4a2fd85"
+   ]
+  },
+  {
+   "keep": "631088ca-c346-4ea9-be92-c0ebaf223c9b",
+   "gone": "b9ed5f35-b216-4152-afbd-7d98a5bacf28",
+   "name": "БАКО Семки Крупни Peceni Refus",
+   "members": [
+    "25ec4edc-5df6-42b6-8255-7b8e394001e4"
+   ]
+  },
+  {
+   "keep": "631088ca-c346-4ea9-be92-c0ebaf223c9b",
+   "gone": "be0c219a-8372-4b00-bc02-a8686c984b62",
+   "name": "БАКО Семки Печени",
+   "members": [
+    "610e5014-9db4-4ccc-a625-19df13870903"
+   ]
+  },
+  {
+   "keep": "a6177f0e-0fe4-455a-ba6f-24fb8ded29e9",
+   "gone": "44b1d949-0019-4a0d-94b2-87f305b743ca",
+   "name": "БАКО Лупена Семка Рефус",
+   "members": [
+    "40636d40-9907-4c8e-8de3-f973033298fb"
+   ]
+  },
+  {
+   "keep": "a6177f0e-0fe4-455a-ba6f-24fb8ded29e9",
+   "gone": "d21ca746-3dd7-44c2-ac99-13a818853669",
+   "name": "БАКО Лупени Семки",
+   "members": [
+    "5b24ec4e-9c9f-4d7f-a4c9-2060f347be6b"
+   ]
+  },
+  {
+   "keep": "0719b39a-6a3e-4c3b-92e7-d7990c61ca07",
+   "gone": "b5761471-d9d0-4cdd-8ee3-800edd87311e",
+   "name": "БАКО Леблебија Бела",
+   "members": [
+    "5000fad7-9287-469d-aa74-c04afd70d4d6"
+   ]
+  },
+  {
+   "keep": "0719b39a-6a3e-4c3b-92e7-d7990c61ca07",
+   "gone": "8de85bc1-9f10-4e44-a767-796e029f5964",
+   "name": "БАКО Пакувана Леблебија",
+   "members": [
+    "a9952274-584a-4a3a-a2ee-700f6c3fedfd"
+   ]
+  },
+  {
+   "keep": "774d5d9b-c042-4911-9621-ea22eaf04206",
+   "gone": "67653456-9e78-4aa3-9d5f-dc7da1835ba5",
+   "name": "БАКО Леблебија Шарена Во Чаша",
+   "members": [
+    "0c3b6a69-db7c-4ce1-a6b6-62b6f2cb7d55"
+   ]
+  },
+  {
+   "keep": "1be0aac4-35aa-41d2-9894-2ab7e079b06d",
+   "gone": "9c12caac-2bdc-4f1e-90a6-4541bd1d9cb0",
+   "name": "БАКО Леблебија Микс Со Грозје Чаша",
+   "members": [
+    "abeca369-0d46-4632-9db9-ae6f8671dd54"
+   ]
+  },
+  {
+   "keep": "1be0aac4-35aa-41d2-9894-2ab7e079b06d",
+   "gone": "25716fba-f133-4f00-8d3a-021b1007724a",
+   "name": "БАКО Леблебија Микс Со Грозје",
+   "members": [
+    "bc5a2a85-0c36-48ad-af2f-4b13e0ecdbab"
+   ]
+  },
+  {
+   "keep": "c880b5a1-aeb3-442d-9bcf-5afba9c5168f",
+   "gone": "9f3db5f8-78fc-4f63-ad80-ef0b253d80db",
+   "name": "БАКО Гарида Коктејл 1кг",
+   "members": [
+    "f90a3621-baf3-4bb5-baed-1b44cde3d5dd"
+   ]
+  },
+  {
+   "keep": "8828a47c-a462-4580-a609-a8aa3c01db8b",
+   "gone": "30b346ab-8487-492e-b7c4-ab1899a51942",
+   "name": "БАКО Егзотик Коктел Рефус",
+   "members": [
+    "af3202e5-bbd8-473c-8cdb-11a31bab1df6"
+   ]
+  },
+  {
+   "keep": "44cf42fa-3eca-41ad-b95b-e25640fccb84",
+   "gone": "f113bc57-2300-4152-beeb-e621c4df15f6",
+   "name": "БАКО Бело Суво Грозје 1кг",
+   "members": [
+    "da050095-c23a-4c94-afaf-1f26b312d3bc"
+   ]
+  },
+  {
+   "keep": "3f750116-7c71-4aad-a9f8-09a42cb5561e",
+   "gone": "63e853bd-671c-451c-a070-33fb60bcc6b3",
+   "name": "БАКО Грозје Полубело Суво Чаша",
+   "members": [
+    "f82efa07-5dd9-4113-8230-fdf6b355d0ec"
+   ]
+  },
+  {
+   "keep": "07da378f-65a8-434f-ab2c-4fd2bb8e1b84",
+   "gone": "391c5410-8e77-4cac-9b28-a07b89af390b",
+   "name": "БАКО Брусница Рефус",
+   "members": [
+    "a1d22c11-2c9d-409a-93d7-0cef7c247401",
+    "85de65ec-12f7-4a08-9331-d6e6fc064de2"
+   ]
+  },
+  {
+   "keep": "48cd65b0-39f3-409d-94ef-9f3c9c6418bc",
+   "gone": "4273ffad-b546-4a70-b564-103647729fb9",
+   "name": "БАКО Брусница 100гр",
+   "members": [
+    "1e4fd2ba-da07-49bd-af64-f885b6b5492a"
+   ]
+  },
+  {
+   "keep": "ab96596f-9087-4f1a-9c49-d2fe2e025a06",
+   "gone": "601ac7ad-5da4-471f-a531-c16346d03d05",
+   "name": "БАКО Суво Киви",
+   "members": [
+    "3f5b0b57-c5ff-4d2e-b6ad-73ed0d30bf39"
+   ]
+  },
+  {
+   "keep": "13d81904-a4ce-449d-a4a6-4e02e0d86eb0",
+   "gone": "27994cc6-9118-45a0-87d1-7a31646f2d8c",
+   "name": "БАКО Sušena Kajsija 180г",
+   "members": [
+    "bc6c7b79-c067-46a8-a418-20be34995ade",
+    "de96d022-4f54-461b-9e17-4d390a0df5b2"
+   ]
+  },
+  {
+   "keep": "6c329a3f-ac19-423b-83f8-0595977afbb7",
+   "gone": "6b60140d-9565-4853-b380-cdf2eec78f9d",
+   "name": "БАКО Ananas Listovi Suvi Чaшa Refus",
+   "members": [
+    "f533ac7b-4dd0-46ba-8e57-e0ef56c4d7e4"
+   ]
+  },
+  {
+   "keep": "ce2d994e-7b57-47ec-b439-46919988af7c",
+   "gone": "8b869d70-4838-4f28-aa75-a3541c8fa3ac",
+   "name": "БАКО Ананас Сув Прстен Пакуван кг",
+   "members": [
+    "a040536c-ad0d-4813-be69-aa784a02f12d"
+   ]
+  },
+  {
+   "keep": "9a8fec2d-4b27-4c1f-b378-8bbccc273f30",
+   "gone": "e128b9ab-8f21-4b08-a8dc-377184b176ea",
+   "name": "БАКО Urma BEZ Koska Чaшa",
+   "members": [
+    "1f871381-f3ef-4cd0-9595-2ecaafc01fdf"
+   ]
+  },
+  {
+   "keep": "4d3e2251-6614-43c3-8d76-9600904dfe3f",
+   "gone": "7f32dd62-9530-481d-9de0-6e1be212d995",
+   "name": "БАКО Сусам 100г",
+   "members": [
+    "72c2f5d6-e01d-4ad0-8afa-04383ca20e4e"
+   ]
+  },
+  {
+   "keep": "4ae4e672-885e-4095-b8d1-286e0d662942",
+   "gone": "ea155cf3-81f4-4732-9a98-f6f323381f09",
+   "name": "БАКО Чиа Семе 100гр",
+   "members": [
+    "444b6ae6-6744-44a1-8079-f859cdeedf6e"
+   ]
+  },
+  {
+   "keep": "c3338950-2f15-4755-9579-e91816def907",
+   "gone": "5fb9b6a6-629c-45cb-9c10-425091df7902",
+   "name": "БАКО Невзат Кадаиф",
+   "members": [
+    "ec060c73-5630-42d4-a2c0-d93fd41ab584"
+   ]
+  },
+  {
+   "keep": "fded8db7-94ab-4267-9476-4a27ad2cd389",
+   "gone": "28d3a109-2c65-4e23-b220-f067968ca9c5",
+   "name": "БАКО Нутс Пире 120гр",
+   "members": [
+    "5dcce31f-319d-47c8-a09a-2d3c1dead4b0"
+   ]
+  },
+  {
+   "keep": "0f172314-3a73-4fc0-9982-fd2f8a688a0d",
+   "gone": "bf46c380-68b1-4d09-8080-12b8184f7925",
+   "name": "БАКО Сончоглед 200гр",
+   "members": [
+    "4b150003-a58a-4349-8a29-1de95b67b982"
+   ]
+  },
+  {
+   "keep": "975bb1d7-2444-4aea-b1c0-6f05d203f65a",
+   "gone": "823416ac-9f71-4929-b0b6-fb7bc9c58234",
+   "name": "БАКО Семки Крупни Со Зачин 90г",
+   "members": [
+    "23c1538c-f28a-4e97-a9af-eb9fb5f668fa"
+   ]
+  },
+  {
+   "keep": "2f894000-1816-4a52-8ece-0af6854d91e7",
+   "gone": "4a607031-aa83-48d3-9f8d-fba3422abc95",
+   "name": "БАКО Пченка Со Сос Пакувана кг",
+   "members": [
+    "a4254565-3ccb-4d4e-a8ba-3f193fa7db70"
+   ]
+  },
+  {
+   "keep": "3810e664-db9e-488e-a497-52e956032bde",
+   "gone": "cf87c93f-849e-44cc-9966-2889be02c71b",
+   "name": "БАКО Леблебија Со Мед И Сусам",
+   "members": [
+    "bdd987da-c89f-48ea-bbe3-4b4ec14d2cf3"
+   ]
+  },
+  {
+   "keep": "51aa0ecb-0f0e-4c77-8f1e-99c9e1bd98bc",
+   "gone": "e1214d2c-672d-46c3-858a-04233a2c8353",
+   "name": "БАКО Кикирики Со Мед И Сусам",
+   "members": [
+    "6ec9776a-99ec-4ebb-bd4d-765eccfa6481"
+   ]
+  },
+  {
+   "keep": "6358baae-ca32-4b7e-a317-d7c6fbed5f38",
+   "gone": "2128d275-40a3-434b-bad2-7f45c3037db4",
+   "name": "БАКО Рефус Микс Натурал",
+   "members": [
+    "2f3b6fb8-9f27-4454-9d37-0c963110ff85"
+   ]
+  },
+  {
+   "keep": "4b4e9288-97b9-4458-9744-82b66a680e89",
+   "gone": "1d16a8b2-206a-493e-8a0a-5f3a40d85e08",
+   "name": "БАКО Коктел Суво Овошје",
+   "members": [
+    "d7c9257b-ab6e-4873-bbe7-e08afc1db555"
+   ]
+  }
+ ],
+ "images": []
+}
