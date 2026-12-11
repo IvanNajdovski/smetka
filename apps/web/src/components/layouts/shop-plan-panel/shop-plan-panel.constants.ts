@@ -1,8 +1,6 @@
-// the town picked when the location isn't available, remembered per browser
-export const SHOP_TOWN_STORAGE_KEY = 'smetka.shopTown';
-// 'town' once the visitor picks a town over their location; anything else
-// (the default) asks for the location when the panel opens
-export const SHOP_WHERE_STORAGE_KEY = 'smetka.shopWhere';
+// a pin the visitor placed on the map ("lat,lng", rounded), used over the
+// browser's location until they ask for that again
+export const SHOP_PIN_STORAGE_KEY = 'smetka.shopPin';
 // with the location: how far the stores may be (km), remembered per browser
 export const SHOP_MAX_KM_OPTIONS = [1, 3, 5] as const;
 export const SHOP_MAX_KM_DEFAULT = 3;

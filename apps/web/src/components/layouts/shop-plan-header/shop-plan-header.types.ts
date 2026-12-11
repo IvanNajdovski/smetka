@@ -5,4 +5,6 @@ export interface IShopPlanHeaderProps {
   shop: TShopPlanState;
   /** false inside the list's "Where to buy" tab, which already names it */
   showTitle?: boolean;
+  /** false in the list, whose tab row carries the location bar */
+  showLocation?: boolean;
 }

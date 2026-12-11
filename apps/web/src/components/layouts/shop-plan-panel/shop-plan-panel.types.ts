@@ -34,5 +34,5 @@ export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];
 export type TShopLocation =
   | { status: 'idle' }
   | { status: 'locating' }
-  | { status: 'found'; lat: number; lng: number }
+  | { status: 'found'; lat: number; lng: number; /** 'pin': placed on the map by the visitor */ source: 'browser' | 'pin' }
   | { status: 'unavailable' };

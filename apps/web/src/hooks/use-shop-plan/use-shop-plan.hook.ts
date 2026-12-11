@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ShopPlanAreaEnum, type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
+import { type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
-import { useShopPlanQuery, useShopRouteQuery, useShopTownsQuery } from '@/api/queries/shop/shop.queries';
+import { useShopPlanQuery, useShopRouteQuery } from '@/api/queries/shop/shop.queries';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -21,15 +21,14 @@ import {
   SHOP_MAX_KM_DEFAULT,
   SHOP_MAX_KM_OPTIONS,
   SHOP_MAX_KM_STORAGE_KEY,
-  SHOP_TOWN_STORAGE_KEY,
-  SHOP_WHERE_STORAGE_KEY,
+  SHOP_PIN_STORAGE_KEY,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { compareStore, roundCoordinate, savingSplit, shareOut } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
 // The shopping list's "Where to buy", shared by the store tabs at the top of
-// the list and the trip under it: where (the visitor's location by default,
-// else a town), the plan for the lines still to buy, the tabs (the cheapest
+// the list and the trip under it: where (the browser's location, or a pin the
+// visitor dropped), the plan for the lines still to buy, the tabs (the cheapest
 // single store, every other chain's store, the cheapest mix when it saves
 // real money) and the picked tab's trip, route and stops. Nothing is asked
 // for (location included) until `enabled`: there's something to buy.
@@ -39,7 +38,6 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   const tl = useTranslations('ShoppingList');
 
   const hasStarted = useRef(false);
-  const [town, setTown] = useState<string | undefined>();
   const [location, setLocation] = useState<TShopLocation>({ status: 'idle' });
   const [maxKm, setMaxKm] = useState<TShopMaxKm>(SHOP_MAX_KM_DEFAULT);
   // the picked tab: another chain's store, or MIX_TAB; null is the cheapest store
@@ -62,12 +60,9 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       ? undefined
       : isNearby
         ? { lat: location.lat, lng: location.lng, maxKm, items: sentItems }
-        : town
-          ? { town, items: sentItems }
-          : undefined;
+        : undefined;
   const planQuery = useShopPlanQuery(input);
   const result = input ? planQuery.data : undefined;
-  const towns = useShopTownsQuery(true);
 
   const products = result?.products ?? [];
   // the cards' Closest toggles applied to an API plan
@@ -262,6 +257,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
           status: 'found',
           lat: roundCoordinate(position.coords.latitude),
           lng: roundCoordinate(position.coords.longitude),
+          source: 'browser',
         });
       },
       () => setLocation({ status: 'unavailable' }),
@@ -269,17 +265,17 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     );
   };
 
-  const pickTown = (value: string) => {
-    resetView();
-    setTown(value);
-    setLocation({ status: 'idle' });
-    LocalStorageService.set(SHOP_TOWN_STORAGE_KEY, value);
-    LocalStorageService.set(SHOP_WHERE_STORAGE_KEY, 'town');
+  const locateMe = () => {
+    LocalStorageService.delete(SHOP_PIN_STORAGE_KEY);
+    locate();
   };
 
-  const locateMe = () => {
-    LocalStorageService.delete(SHOP_WHERE_STORAGE_KEY);
-    locate();
+  // a pin placed on the map: used, and remembered, over the browser's location
+  const placePin = (lat: number, lng: number) => {
+    resetView();
+    const at = { lat: roundCoordinate(lat), lng: roundCoordinate(lng) };
+    setLocation({ status: 'found', ...at, source: 'pin' });
+    LocalStorageService.set(SHOP_PIN_STORAGE_KEY, `${at.lat},${at.lng}`);
   };
 
   const toggleClosest = (chainId: string) =>
@@ -291,25 +287,20 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     LocalStorageService.set(SHOP_MAX_KM_STORAGE_KEY, String(km));
   };
 
-  const pickTownInstead = () => {
-    resetView();
-    setLocation({ status: 'idle' });
-    LocalStorageService.set(SHOP_WHERE_STORAGE_KEY, 'town');
-  };
-
   useEffect(() => {
-    // once there's something to buy: the remembered town (the fallback),
-    // then the location unless the visitor chose a town over it
+    // once there's something to buy: the visitor's pin if they placed one,
+    // else the browser's location
     if (!enabled || hasStarted.current) return;
     hasStarted.current = true;
     // remembered browser values, once
     /* eslint-disable react-hooks/set-state-in-effect */
-    setTown(LocalStorageService.get(SHOP_TOWN_STORAGE_KEY));
     const savedKm = Number(LocalStorageService.get(SHOP_MAX_KM_STORAGE_KEY));
     const km = SHOP_MAX_KM_OPTIONS.find((o) => o === savedKm);
     if (km) setMaxKm(km);
     /* eslint-enable react-hooks/set-state-in-effect */
-    if (LocalStorageService.get(SHOP_WHERE_STORAGE_KEY) !== 'town') locate();
+    const [lat, lng] = (LocalStorageService.get(SHOP_PIN_STORAGE_KEY) ?? '').split(',').map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && lat && lng) setLocation({ status: 'found', lat, lng, source: 'pin' });
+    else locate();
   }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // counted once per answer, without products or place
@@ -320,19 +311,13 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     // once per answer
   }, [answeredKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const areaLine =
-    result?.area === ShopPlanAreaEnum.Nearby
-      ? result.town
-        ? t('nearYouIn', { town: result.town, km: String(result.radiusKm) })
-        : t('nearYouWithin', { km: String(result.radiusKm) })
-      : result?.town
-        ? t('storesIn', { town: result.town })
-        : null;
+  const isPin = location.status === 'found' && location.source === 'pin';
+
 
   return {
-    input, result, planQuery, towns, products, productCount,
-    town, location, isNearby, maxKm, start, areaLine,
-    pickTown, locateMe, pickKm, pickTownInstead,
+    input, result, planQuery, products, productCount,
+    location, isNearby, maxKm, start,
+    locateMe, placePin, pickKm, isPin,
     tabs, selectedTab, selectTab,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,
