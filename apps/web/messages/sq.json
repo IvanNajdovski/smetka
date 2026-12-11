@@ -799,16 +799,8 @@
     "descriptionNoTowns": "{name} në Maqedoninë e Veriut: {stores, plural, one {# dyqan} other {# dyqane}}, aksionet e sotme dhe ku çmimet janë nën tregun."
   },
   "ShopPlan": {
-    "locating": "Po gjejmë dyqanet pranë jush…",
-    "noLocation": "Nuk e morëm dot vendndodhjen tuaj. Qyteti juaj:",
-    "yourTown": "Qyteti juaj:",
-    "pickTown": "Zgjidhni qytetin",
+    "noLocation": "Nuk e morëm dot vendndodhjen tuaj. Lejojeni në shfletues, ose vendosni një pin.",
     "useLocation": "Përdor vendndodhjen time",
-    "pickTownInstead": "ose zgjidhni qytetin",
-    "nearYou": "Pranë jush",
-    "nearYouIn": "Pranë jush në {town}, brenda {km} km",
-    "nearYouWithin": "Pranë jush, brenda {km} km",
-    "storesIn": "Dyqanet në {town}",
     "storesToVisit": "Dyqanet për t'u vizituar",
     "error": "Plani nuk u krijua dot. Provoni sërish.",
     "noStores": "Asnjë dyqan këtu nuk i ka sot produktet tuaja.",
@@ -854,7 +846,14 @@
     "offMapOne": "Ky dyqan ende nuk është në hartë: nuk e dimë vendin e saktë. Google Maps e gjen gjithsesi.",
     "offMapAll": "Këto dyqane ende nuk janë në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps i gjen gjithsesi.",
     "offMapSome": "{count, plural, one {Dyqani {stores} ende nuk është në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps e përfshin gjithsesi.} other {Dyqanet {stores} ende nuk janë në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps i përfshin gjithsesi.}}",
-    "and": "dhe"
+    "and": "dhe",
+    "addPin": "Vendos një pin",
+    "locatingShort": "Po ju gjejmë…",
+    "pinTitle": "Vendosni një pin nga nisni",
+    "pinHint": "Prekni hartën, pastaj tërhiqni pinin për ta saktësuar.",
+    "pinMap": "Harta: prekni për të vendosur pinin",
+    "pinSave": "Përdor këtë pin",
+    "movePin": "Lëviz pinin"
   },
   "Auth": {
     "tabsLabel": "Hyrje ose regjistrim",
@@ -1008,7 +1007,7 @@
     "pickStore": "Zgjidh dyqanin",
     "backToList": "Kthehu te lista",
     "whereToBuy": "Ku të blesh",
-    "pickPlace": "Zgjidh qytetin ose përdor vendndodhjen për të parë dyqanin më të lirë.",
+    "pickPlace": "Përdorni vendndodhjen tuaj ose vendosni një pin për të parë dyqanin më të lirë pranë jush.",
     "splitAnswer": "Ndarë në {count} dyqane",
     "allFound": "Gjithçka nga lista",
     "someFound": "U gjetën {covered} nga {total} produkte",

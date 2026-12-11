@@ -203,11 +203,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   − qty +, tap to tick off (ticked lines sink in their group, "Clear ticked"), and `lists/shop-product-search` behind "Add
   products". `useShopPlan` answers "where to buy" for the
   unticked lines (`POST /shop/plan`, quantities debounced 600 ms): the
-  visitor's location by default (asked when the panel opens, sent rounded
-  to 3 decimals), the remembered town (`smetka.shopTown`, `GET /shop/towns`)
-  meanwhile and when it's denied; picking a town over the location sets
-  `smetka.shopWhere = 'town'` and the location isn't asked again until
-  "Use my location". With the location, a 1 / 3 / 5 km switch (default 3,
+  start is the browser's location (asked when the panel opens, sent rounded
+  to 3 decimals) or a pin the visitor dropped (`modals/shop-pin-modal`, a
+  MapLibre map: tap, drag, "Use this pin"; kept in `smetka.shopPin` and
+  used over the location until "Use my location"). No town picker: with
+  neither, the panel asks for one. `layouts/shop-location-bar` holds the
+  two bare buttons and the km switch, at the end of the list's tab row
+  (in the shared list's header). With a start, a 1 / 3 / 5 km switch (default 3,
   `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. The
   answer is a row of store tabs (ARIA tabs, swiped sideways): the cheapest
   single store ("Best"), then every other chain's store (`others`,

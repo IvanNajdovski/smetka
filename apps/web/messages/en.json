@@ -799,16 +799,8 @@
     "descriptionNoTowns": "{name} in North Macedonia: {stores, plural, one {# store} other {# stores}}, today's promotions and where its prices are below the market."
   },
   "ShopPlan": {
-    "locating": "Finding stores near you…",
-    "noLocation": "We couldn't get your location. Your town:",
-    "yourTown": "Your town:",
-    "pickTown": "Pick a town",
+    "noLocation": "We couldn't get your location. Allow it in the browser, or drop a pin.",
     "useLocation": "Use my location",
-    "pickTownInstead": "or choose a city",
-    "nearYou": "Near you",
-    "nearYouIn": "Near you in {town}, within {km} km",
-    "nearYouWithin": "Near you, within {km} km",
-    "storesIn": "Stores in {town}",
     "storesToVisit": "Stores to visit",
     "error": "The plan couldn't be worked out. Try again.",
     "noStores": "None of the stores here lists your products today.",
@@ -854,7 +846,14 @@
     "offMapOne": "This store isn't on the map yet: we don't know its exact spot. Google Maps still finds it.",
     "offMapAll": "These stores aren't on the map yet: we don't know their exact spot. The Google Maps route still finds them.",
     "offMapSome": "{count, plural, one {Store {stores} isn't on the map yet: we don't know the exact spot. The Google Maps route still includes it.} other {Stores {stores} aren't on the map yet: we don't know the exact spot. The Google Maps route still includes them.}}",
-    "and": "and"
+    "and": "and",
+    "addPin": "Drop a pin",
+    "locatingShort": "Locating…",
+    "pinTitle": "Drop a pin where you start",
+    "pinHint": "Tap the map, then drag the pin to fine-tune.",
+    "pinMap": "Map: tap to drop your pin",
+    "pinSave": "Use this pin",
+    "movePin": "Move pin"
   },
   "Auth": {
     "tabsLabel": "Log in or sign up",
@@ -1008,7 +1007,7 @@
     "pickStore": "Pick a store",
     "backToList": "Back to the list",
     "whereToBuy": "Where to buy",
-    "pickPlace": "Pick your town, or use your location, to see the cheapest store.",
+    "pickPlace": "Use your location or drop a pin to see the cheapest store near you.",
     "splitAnswer": "Split over {count} stores",
     "allFound": "Everything on your list",
     "someFound": "{covered} of {total} products found",

@@ -6,6 +6,7 @@ import type { IImagePreviewModalConfig } from '@/components/modals/image-preview
 import type { IConfirmModalConfig } from '@/components/modals/confirm-modal/confirm-modal.types';
 import type { IRenameListModalConfig } from '@/components/modals/rename-list-modal/rename-list-modal.types';
 import type { IShareListModalConfig } from '@/components/modals/share-list-modal/share-list-modal.types';
+import type { IShopPinModalConfig } from '@/components/modals/shop-pin-modal/shop-pin-modal.types';
 import type { IRequestChainModalConfig } from '@/components/modals/request-chain-modal/request-chain-modal.types';
 
 /** Every modal the site can open; ModalRenderer switches on these. */
@@ -17,6 +18,7 @@ export enum ModalTypeEnum {
   ShareList = 'share_list',
   Confirm = 'confirm',
   ImagePreview = 'image_preview',
+  ShopPin = 'shop_pin',
 }
 
 /** Each type's config, defined beside its modal component. */
@@ -28,6 +30,7 @@ export interface IModalConfigByType {
   [ModalTypeEnum.ShareList]: IShareListModalConfig;
   [ModalTypeEnum.Confirm]: IConfirmModalConfig;
   [ModalTypeEnum.ImagePreview]: IImagePreviewModalConfig;
+  [ModalTypeEnum.ShopPin]: IShopPinModalConfig;
 }
 
 export type TOpenModal = {

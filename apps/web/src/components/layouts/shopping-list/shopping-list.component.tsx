@@ -22,6 +22,7 @@ import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.compone
 import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
+import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
 import { SHOPPING_LIST_WHERE_HASH } from './shopping-list.constants';
@@ -284,8 +285,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
         <TabGroup ref={tabsRef} selectedIndex={tab} onChange={pickTab} className="mt-3">
           {/* List: what to tick off in the store; Where to buy: stores, trip, missing.
               The bar stays on screen while a long list scrolls. */}
-          <div className="sticky top-0 z-20 -mx-4 bg-background/95 px-4 py-1.5 backdrop-blur sm:-mx-6 sm:px-6">
-            <TabList className="flex gap-0.5 rounded-control border border-line bg-surface p-0.5 sm:inline-flex">
+          <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-2 bg-background/95 px-4 py-1.5 backdrop-blur sm:-mx-6 sm:px-6">
+            <TabList className="flex w-full gap-0.5 rounded-control border border-line bg-surface p-0.5 sm:inline-flex sm:w-auto">
               <Tab className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium sm:flex-none sm:px-4 text-ink-2 transition-colors hover:text-teal focus-visible:outline-2 focus-visible:outline-teal data-selected:bg-teal data-selected:text-paper data-selected:shadow-sm">
                 <ListBulletIcon aria-hidden className="size-4 shrink-0" />
                 {t('tabItems')}
@@ -303,6 +304,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                 ) : null}
               </Tab>
             </TabList>
+            {/* where the trip starts, at the other end of the tabs */}
+            {left.length > 0 ? <ShopLocationBar shop={shop} className="sm:ml-auto" /> : null}
           </div>
           <TabPanels className="mt-3">
             <TabPanel className="focus-visible:outline-none">
@@ -512,7 +515,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             <TabPanel className="focus-visible:outline-none">
               {left.length > 0 ? (
                 <div className="flex flex-col gap-6">
-                  <ShopPlanHeader shop={shop} showTitle={false} />
+                  <ShopPlanHeader shop={shop} showTitle={false} showLocation={false} />
                   <ShopPlanPanel shop={shop} />
                   {/* picked a store on a phone: straight back to ticking off */}
                   <button
