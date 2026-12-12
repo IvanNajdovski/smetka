@@ -5,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 
 import { corsOrigins } from './common/cors/cors.helpers.js';
+import { registerTraffic } from './common/traffic/traffic.hook.js';
 import { PublicModule } from './public.module.js';
 
 // Public API for the website: landing, health, reports, log in, saved products and, with
@@ -29,6 +30,8 @@ async function bootstrap() {
     origin: corsOrigins(process.env.CORS_ORIGINS),
     methods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'],
   });
+  // per-visitor limits and the hourly busiest-IPs log (traffic.helpers.ts)
+  registerTraffic(app.getHttpAdapter().getInstance());
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();
