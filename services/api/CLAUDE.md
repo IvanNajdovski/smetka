@@ -16,7 +16,13 @@ Three processes from one build:
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
   website needs: `landing`, `health`, `site-reports`' three POST routes,
   `auth` and `watchlist` (log in, saved products), `shop` (the shopping list's plan), `/uploads/`,
-  CORS for GET, POST and DELETE, no multipart. A module the public site
+  CORS for GET, POST and DELETE from `https://smetka.mk` and
+  `https://www.smetka.mk` only (`CORS_ORIGINS`, comma-separated, replaces
+  that list; `common/cors/cors.helpers.ts`), no multipart. To point a local
+  `next dev` at the live API, go through the site's own `/api` rewrite
+  (`API_INTERNAL_URL=https://smetka.mk/api`,
+  `NEXT_PUBLIC_API_URL=http://localhost:<port>/api`): a direct cross-origin
+  call from localhost is refused. A module the public site
   needs goes into `public.module.ts` too; never admin. `receipts` is added
   only with `RECEIPTS_ENABLED=true` (the deploy sets it from the
   `NEXT_PUBLIC_RECEIPTS_ENABLED` variable).

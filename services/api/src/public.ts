@@ -4,6 +4,7 @@ import fastifyStatic from '@fastify/static';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 
+import { corsOrigins } from './common/cors/cors.helpers.js';
 import { PublicModule } from './public.module.js';
 
 // Public API for the website: landing, health, reports, log in, saved products and, with
@@ -23,7 +24,11 @@ async function bootstrap() {
     root: join(process.cwd(), '..', '..', 'data', 'uploads'),
     prefix: '/uploads/',
   });
-  app.enableCors({ methods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'] });
+  // only the site's own origins (see cors.helpers.ts)
+  app.enableCors({
+    origin: corsOrigins(process.env.CORS_ORIGINS),
+    methods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'],
+  });
   await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 await bootstrap();
