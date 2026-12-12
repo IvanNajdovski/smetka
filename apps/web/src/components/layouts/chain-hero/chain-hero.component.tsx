@@ -170,7 +170,7 @@ export const ChainHero = () => {
       className="mx-auto w-full max-w-6xl pt-2 pb-16 sm:px-6 lg:pt-6"
     >
       <div ref={viewportRef} data-carousel className="overflow-hidden">
-        <div className="flex touch-pan-y items-start transition-[height] duration-300 motion-reduce:transition-none">
+        <div className="-ml-4 flex touch-pan-y items-start transition-[height] duration-300 motion-reduce:transition-none sm:ml-0">
           {slides.map((slide, index) => {
             const isActive = index === selectedIndex;
             return (
@@ -181,7 +181,7 @@ export const ChainHero = () => {
                 aria-labelledby={`${tabs[index].panelId}-tab`}
                 aria-hidden={!isActive}
                 inert={!isActive}
-                className="min-w-0 shrink-0 grow-0 basis-full pr-4 sm:pr-6"
+                className="min-w-0 shrink-0 grow-0 basis-full pl-4 sm:pl-0 sm:pr-6"
               >
                 <ChainHeroSlide
                   slide={slide}
