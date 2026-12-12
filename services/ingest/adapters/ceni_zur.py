@@ -34,6 +34,8 @@ is far more likely a limit mix-up than a real catalog size.
 import httpx
 from bs4 import BeautifulSoup
 
+from adapters.stokomak import get_until
+
 AJAX_URL = "https://ceni.zur.mk/wp-admin/admin-ajax.php"
 PER_PAGE = 100
 
@@ -43,10 +45,12 @@ def list_stores(client: httpx.Client, page_url: str) -> list[dict]:
     No address available (same gap as Kipper/Stokomak). Both Dim and
     Zurmarket's markup include a couple of blank/duplicate placeholder
     options ahead of the real ones — dedupe on value, not just skip blanks."""
-    resp = client.get(page_url)
-    resp.raise_for_status()
+    resp = get_until(client, page_url,
+                     lambda r: 'id="org-list"' in r.text or 'name="org"' in r.text, "store list")
     soup = BeautifulSoup(resp.text, "lxml")
     select = soup.find("select", id="org-list") or soup.find("select", attrs={"name": "org"})
+    if select is None:
+        raise RuntimeError(f"no store dropdown on {page_url} ({len(resp.content)} bytes)")
 
     stores = []
     seen: set[str] = set()
