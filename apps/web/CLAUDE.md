@@ -27,7 +27,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `1.104`), so a server-rendered page would differ from the browser. The Albanian was written by Claude: have a native speaker
   review it.
 - **Links**: `Link`, `useRouter` and `usePathname` come from
-  `@/i18n/navigation` (they keep the locale), never `next/link`.
+  `@/i18n/navigation` (they keep the locale), never `next/link`. That `Link`
+  prefetches only on hover, touch or focus (`navigation/intent-link`); pass
+  `prefetch` to get Next.js's scroll-into-view prefetch for one link.
   `navigation/language-switcher` in the header swaps only the locale.
 - **Header nav**: wide screens (`md`+) show `navigation/chains-menu` (a Headless
   UI `Menu` of every chain plus "All chains", `/chains`), a Brands link
