@@ -43,7 +43,7 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
   return (
     <article
       style={accent}
-      className="relative isolate overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
+      className="relative isolate overflow-hidden border-y border-line sm:rounded-card sm:border-x bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
     >
       <div aria-hidden className="h-1.5 bg-(--chain)" />
 

@@ -130,8 +130,8 @@ export const ChainHero = () => {
   // and buttons, the store photo; then the tiles and the headline
   if (!slides.length && (isLoading || heroLoading)) {
     return (
-      <section aria-busy="true" aria-label={t('loading')} className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6">
-        <div className="overflow-hidden rounded-card border border-line">
+      <section aria-busy="true" aria-label={t('loading')} className="mx-auto w-full max-w-6xl pt-2 pb-16 sm:px-6 lg:pt-6">
+        <div className="overflow-hidden border-y border-line sm:rounded-card sm:border-x">
           <div className="h-1.5 bg-line" />
           <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10">
             <div className="flex flex-col gap-5">
@@ -149,12 +149,12 @@ export const ChainHero = () => {
             <Skeleton className="min-h-48 rounded-card sm:min-h-64" />
           </div>
         </div>
-        <div className="mt-6 flex gap-2 overflow-hidden py-1 sm:gap-3">
+        <div className="mt-6 flex gap-2 overflow-hidden px-4 py-1 sm:gap-3 sm:px-0">
           {Array.from({ length: 9 }, (_, i) => (
             <Skeleton key={i} className="h-14 w-24 shrink-0 rounded-control sm:h-16 sm:w-28" />
           ))}
         </div>
-        <div className="mt-12 flex flex-col items-center gap-2">
+        <div className="mt-12 flex flex-col items-center gap-2 px-4 sm:px-0">
           <Skeleton className="h-9 w-96 max-w-full" />
           <Skeleton className="h-4 w-72 max-w-full" />
         </div>
@@ -167,7 +167,7 @@ export const ChainHero = () => {
     <section
       aria-roledescription="carousel"
       aria-label={t('label')}
-      className="mx-auto w-full max-w-6xl px-4 pt-2 pb-16 sm:px-6 lg:pt-6"
+      className="mx-auto w-full max-w-6xl pt-2 pb-16 sm:px-6 lg:pt-6"
     >
       <div ref={viewportRef} data-carousel className="overflow-hidden">
         <div className="flex touch-pan-y items-start transition-[height] duration-300 motion-reduce:transition-none">
@@ -195,14 +195,14 @@ export const ChainHero = () => {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 px-4 sm:px-0">
         <ChainTabs tabs={tabs} selectedIndex={selectedIndex} onSelect={select} progress={reducedMotion ? undefined : progress} />
         <div className="mt-3 flex justify-end">
           <RequestChainButton />
         </div>
       </div>
 
-      <div className="mt-12 flex flex-col items-center gap-2 text-center">
+      <div className="mt-12 flex flex-col items-center gap-2 px-4 text-center sm:px-0">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {t('headline')}
         </h1>
