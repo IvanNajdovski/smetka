@@ -6,7 +6,7 @@ export const landingProductsQuerySchema = z.object({
   departmentId: z.string().uuid().optional(),
   chain: z
     .string()
-    .regex(/^[a-z0-9-]{1,64}$/)
+    .regex(/^[a-z0-9_-]{1,64}$/)
     .optional(),
   /** one brand's products (the brand page) */
   brandId: z.string().uuid().optional(),
