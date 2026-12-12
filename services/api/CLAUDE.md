@@ -22,7 +22,13 @@ Three processes from one build:
   `next dev` at the live API, go through the site's own `/api` rewrite
   (`API_INTERNAL_URL=https://smetka.mk/api`,
   `NEXT_PUBLIC_API_URL=http://localhost:<port>/api`): a direct cross-origin
-  call from localhost is refused. A module the public site
+  call from localhost is refused. Per-visitor limits (`common/traffic/`):
+  keyed on `cf-connecting-ip`, per minute: product routes 120, POST /shop/*
+  60, the rest 600; over it, 429 with `retry-after`. A request without that
+  header is the site's own server (SSR, sitemaps) and is never limited;
+  `/landing/sitemap` answers only it. Logs the busiest IPs hourly. Change a
+  limit in `TRAFFIC_GROUPS`, checking a real browsing session's calls first
+  (the home page alone makes ~20 listing calls). A module the public site
   needs goes into `public.module.ts` too; never admin. `receipts` is added
   only with `RECEIPTS_ENABLED=true` (the deploy sets it from the
   `NEXT_PUBLIC_RECEIPTS_ENABLED` variable).
