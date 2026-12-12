@@ -16,6 +16,7 @@ import re
 from datetime import date, datetime
 
 import pandas as pd
+from lxml import etree
 
 _NUM_RE = re.compile(r"[\d.,]+")
 _UNIT_PRICE_RE = re.compile(r"=\s*([\d.,]+)")
@@ -62,7 +63,14 @@ def _split_period(value) -> tuple[date | None, date | None]:
 def parse(html: bytes) -> tuple[list[dict], int]:
     """Returns (rows, unavailable_count) — see parsers/vero.py's parse()
     docstring for what this reports and why. Reused by parsers/zito.py."""
-    tables = [t for t in pd.read_html(io.BytesIO(html)) if t.shape[1] >= 8]
+    # lxml only: when it finds no table, read_html's default falls back to
+    # bs4+html5lib (not installed) and fails with "Import html5lib failed",
+    # which hid the real problem: a page with no table (see archiver.COMPLETE)
+    try:
+        found = pd.read_html(io.BytesIO(html), flavor="lxml")
+    except (ValueError, etree.XMLSyntaxError) as e:  # "No tables found" / empty body
+        raise ValueError(f"no price table in page ({len(html)} bytes)") from e
+    tables = [t for t in found if t.shape[1] >= 8]
     if not tables:
         return [], 0
     df = max(tables, key=lambda t: t.shape[1])
