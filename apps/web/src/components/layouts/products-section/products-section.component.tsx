@@ -108,7 +108,7 @@ export const ProductsSection = () => {
           </h2>
           <p className="mt-1 text-sm text-slate">{t(`subtitle.${tab}`)}</p>
         </div>
-        <div role="tablist" aria-label={t('tabsLabel')} className="flex shrink-0 rounded-control border border-line bg-surface p-0.5">
+        <div role="tablist" aria-label={t('tabsLabel')} className="grid w-full shrink-0 grid-cols-3 rounded-control border border-line bg-surface p-0.5 sm:flex sm:w-auto">
           {PRODUCTS_TABS.map((key) => {
             const selected = key === tab;
             return (
@@ -122,7 +122,7 @@ export const ProductsSection = () => {
                   if (key !== tab) AnalyticsServices.track(AnalyticsEventEnum.ProductsTab, { tab: key });
                   setTab(key);
                 }}
-                className={`rounded-control px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                className={`rounded-control px-1 py-1.5 text-center text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                   selected ? 'bg-ink text-paper' : 'text-ink-2 hover:text-foreground'
                 }`}
               >

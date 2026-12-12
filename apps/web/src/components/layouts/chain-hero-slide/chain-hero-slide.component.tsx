@@ -108,10 +108,10 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             <p className="text-lg text-ink-2">{t('fallbackLead', { chain: chain.name })}</p>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Link
               href={dealsHref}
-              className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className={`inline-flex items-center justify-center gap-1 rounded-control bg-ink px-2 py-2.5 text-[13px] font-medium whitespace-nowrap text-paper sm:gap-1.5 sm:px-4 sm:text-sm ${lead ? '' : 'col-span-2'} transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}
             >
               {lead ? t('viewDeals') : t('viewChain', { chain: chain.name })}
               <ArrowRightIcon aria-hidden className="size-4" />
@@ -119,7 +119,7 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             {lead ? (
               <Link
                 href={`/chains/${chain.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="inline-flex items-center justify-center gap-1 rounded-control border border-line bg-surface px-2 py-2.5 text-[13px] font-medium whitespace-nowrap text-foreground sm:gap-1.5 sm:px-4 sm:text-sm transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 <BuildingStorefrontIcon aria-hidden className="size-4 text-ink-2" />
                 {t('storesAndOffers')}
