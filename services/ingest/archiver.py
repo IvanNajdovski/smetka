@@ -73,6 +73,14 @@ UA = "smetka-archiver/0.1 (+https://smetka.mk; contact@smetka.mk)"
 # still are, so a wrong or self-signed certificate is refused as before.
 # Delete this (and the verify= below) once the site renews.
 EXPIRED_CERT_CHAINS = {"stokomak", "zito", "viola"}
+
+# A 200 that fails its chain's check here is retried like a network error and
+# never archived. proverkanaceni.mk now and then sends a page with no price
+# table at all; archived, it failed the chain's whole parse. A store with no
+# items still gets the table (header plus "од 0 артикли"), so this can't
+# reject a real empty store.
+_HAS_TABLE = lambda body: b"</table>" in body  # noqa: E731
+COMPLETE = {"stokomak": _HAS_TABLE, "zito": _HAS_TABLE, "viola": _HAS_TABLE, "amaro": _HAS_TABLE}
 EXPIRED_CERT_UNTIL = date(2026, 12, 15)
 _X509_V_FLAG_NO_CHECK_TIME = 0x200000  # OpenSSL flag; Python's ssl doesn't name it
 
@@ -185,7 +193,12 @@ def _retry_after(r: httpx.Response, attempt: int) -> float:
         return THROTTLE_BACKOFF * 2**attempt
 
 
-def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttle: Throttle | None = None) -> bytes:
+class IncompletePage(Exception):
+    pass
+
+
+def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttle: Throttle | None = None,
+          complete=None) -> bytes:
     throttle = throttle or Throttle()
     last: Exception | None = None
     errors = throttled = 0
@@ -202,6 +215,8 @@ def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttl
                 throttled += 1
                 continue
             r.raise_for_status()
+            if complete is not None and not complete(r.content):
+                raise IncompletePage(f"incomplete page ({len(r.content)} bytes)")
             return r.content
         except Exception as e:  # noqa: BLE001
             last = e
@@ -211,7 +226,7 @@ def fetch(client: httpx.Client, url: str, post_data: dict | None = None, throttl
 
 
 def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: float = 0.0,
-              backoff_403: float | None = None, on_done=None) -> list[tuple[bytes | None, Exception | None]]:
+              backoff_403: float | None = None, on_done=None, complete=None) -> list[tuple[bytes | None, Exception | None]]:
     """Fetches targets with `workers` threads, each waiting `delay` between
     its requests; results come back in the targets' order. `on_done(target,
     ok)` is called (from the fetching thread) as each target finishes."""
@@ -221,7 +236,7 @@ def fetch_all(client: httpx.Client, targets: list, workers: int = 1, delay: floa
         _label, url, *rest = target
         result: tuple[bytes | None, Exception | None]
         try:
-            result = fetch(client, url, rest[0] if rest else None, throttle), None
+            result = fetch(client, url, rest[0] if rest else None, throttle, complete), None
         except Exception as e:  # noqa: BLE001
             result = None, e
         if on_done is not None:
@@ -298,7 +313,7 @@ def archive_chain(name: str, discover) -> tuple[str, dict]:
 
         progress = StoreProgress(name, targets)
         results = fetch_all(client, targets, WORKERS.get(name, 1), DELAYS.get(name, DELAY), THROTTLE_403.get(name),
-                            on_done=progress.done)
+                            on_done=progress.done, complete=COMPLETE.get(name))
         progress.save(force=True)
         for (label, url, *_), (content, error) in zip(targets, results):
             if error is not None:
