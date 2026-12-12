@@ -26,6 +26,7 @@ matches a store with recordsTotal 3158) and an order of magnitude cheaper.
 """
 
 import re
+import time
 
 import httpx
 from bs4 import BeautifulSoup
@@ -33,6 +34,24 @@ from bs4 import BeautifulSoup
 BASE = "https://stokomak.proverkanaceni.mk"
 PER_PAGE = 100
 _TOTAL_ITEMS_RE = re.compile(r"Прикажи\s+[\d,]+\s*-\s*[\d,]+\s+од\s+([\d,]+)\s+артикли")
+TRIES = 3
+
+
+def get_until(client: httpx.Client, url: str, ok, what: str) -> httpx.Response:
+    """GET `url`, retrying while `ok(resp)` is false. These hosts now and then
+    answer 200 with an empty or cut-off body; parsing that as-is crashed
+    discovery ("'NoneType' object has no attribute 'find_all'") or, on a
+    store's page 1, quietly archived only that one page. Returns the last
+    response even if never ok; callers decide whether that is fatal."""
+    for attempt in range(TRIES):
+        resp = client.get(url)
+        resp.raise_for_status()
+        if ok(resp):
+            return resp
+        if attempt < TRIES - 1:
+            time.sleep(2 * (attempt + 1))
+    print(f"{what}: {url} still incomplete after {TRIES} tries ({len(resp.content)} bytes)")
+    return resp
 
 
 def list_stores(client: httpx.Client, base: str = BASE) -> list[dict]:
@@ -42,10 +61,11 @@ def list_stores(client: httpx.Client, base: str = BASE) -> list[dict]:
 
     `base` defaults to Stokomak's own domain — adapters/zito.py calls this
     with its own subdomain instead of duplicating the function."""
-    resp = client.get(f"{base}/")
-    resp.raise_for_status()
+    resp = get_until(client, f"{base}/", lambda r: 'name="org"' in r.text, "store list")
     soup = BeautifulSoup(resp.text, "lxml")
     select = soup.find("select", attrs={"name": "org"})
+    if select is None:
+        raise RuntimeError(f"no store dropdown on {base}/ ({len(resp.content)} bytes)")
 
     stores = []
     for option in select.find_all("option"):
@@ -63,8 +83,11 @@ def discover(client: httpx.Client, base: str = BASE) -> list[tuple[str, str]]:
     targets: list[tuple[str, str]] = []
     for store in list_stores(client, base):
         first_url = f"{base}/?org={store['external_id']}&search=&perPage={PER_PAGE}&page=1"
-        resp = client.get(first_url)
-        resp.raise_for_status()
+        # a store with no items has no "од N артикли" line either, but its
+        # page still ends in </html>; a cut-off body doesn't
+        resp = get_until(client, first_url,
+                         lambda r: bool(_TOTAL_ITEMS_RE.search(r.text)) or "</html>" in r.text,
+                         f"store {store['external_id']} page 1")
         m = _TOTAL_ITEMS_RE.search(resp.text)
         total_items = int(m.group(1).replace(",", "")) if m else 0
         num_pages = -(-total_items // PER_PAGE) if total_items else 0  # ceil div
