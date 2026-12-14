@@ -84,7 +84,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6">
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 max-sm:[--product-row-margin:-1rem] sm:px-6">
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
           <ArrowLeftIcon aria-hidden className="size-4" />
           {tp('home')}
@@ -92,7 +92,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
 
         <header
           style={accent}
-          className="relative isolate mt-4 overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
+          className="relative isolate -mx-4 mt-4 overflow-hidden border-y border-line sm:mx-0 sm:rounded-card sm:border-x bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
         >
           <div aria-hidden className="h-1.5 bg-(--chain)" />
           <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-10">

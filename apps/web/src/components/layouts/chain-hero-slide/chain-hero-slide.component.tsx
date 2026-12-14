@@ -173,9 +173,9 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-t border-line px-5 py-6 sm:px-8">
+      <div className="flex flex-col gap-6 border-t border-line px-5 py-6 max-sm:[--product-row-margin:-1.25rem] sm:px-8">
         {loadingDetails ? (
-          <div className="-ml-3 flex overflow-hidden">
+          <div className="-ml-3 flex overflow-hidden max-sm:-mr-5 max-sm:-ml-8">
             {Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="shrink-0 basis-[88%] pl-3 sm:basis-1/3 lg:basis-1/4">
                 <Skeleton className="h-40 rounded-card sm:h-80" />
