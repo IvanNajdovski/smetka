@@ -23,13 +23,13 @@ import {
   SHOP_MAX_KM_STORAGE_KEY,
   SHOP_PIN_STORAGE_KEY,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { compareStore, roundCoordinate, savingSplit, shareOut } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { bestSplit, chainPlans, compareTrips, roundCoordinate, sharedBasketStore, shareOut } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
 // The shopping list's "Where to buy", shared by the store tabs at the top of
 // the list and the trip under it: where (the browser's location, or a pin the
 // visitor dropped), the plan for the lines still to buy, the tabs (the cheapest
-// single store, every other chain's store, the cheapest mix when it saves
+// single store, every other chain's store, the cheapest mix when it adds products or saves
 // real money) and the picked tab's trip, route and stops. Nothing is asked
 // for (location included) until `enabled`: there's something to buy.
 export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean) => {
@@ -40,8 +40,9 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   const hasStarted = useRef(false);
   const [location, setLocation] = useState<TShopLocation>({ status: 'idle' });
   const [maxKm, setMaxKm] = useState<TShopMaxKm>(SHOP_MAX_KM_DEFAULT);
-  // the picked tab: another chain's store, or MIX_TAB; null is the cheapest store
+  // null follows the recommended trip until the shopper picks a tab.
   const [tabId, setTabId] = useState<string | null>(null);
+  const [onlyStore, setOnlyStore] = useState(false);
   // chains switched to their nearest store (the cards' Closest toggle)
   const [closestChains, setClosestChains] = useState<string[]>([]);
 
@@ -76,20 +77,33 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             products,
           ),
         };
-  const oneTrip = withClosest(result?.plans[0]);
   const cheapest = result?.plans[0]?.stores[0];
-  // the cheapest split over 2-3 stores, when it saves real money against the cheapest store
-  const saving = result?.plans[0] ? savingSplit(result.plans, result.plans[0]) : undefined;
   const others = (result?.others ?? []).filter((s) => s.offers.length > 0 && s.chain.id !== cheapest?.chain.id);
+  const stores = cheapest ? [cheapest, ...others] : [];
+  const options = chainPlans(stores, products);
+  const primary = sharedBasketStore(stores, products) ?? cheapest;
+  const single = primary && primary !== cheapest
+    ? { maxStores: 1, ...shareOut([primary], products) }
+    : result?.plans[0];
+  const mix = result && single ? bestSplit(result.plans, single) : undefined;
   const viewed = tabId && tabId !== MIX_TAB ? others.find((s) => s.storeId === tabId) : undefined;
-  const isMix = tabId === MIX_TAB && saving !== undefined;
-  // the API plan behind the stops (Closest toggles, cards' plan store)
-  const plan: IShopPlan | undefined = isMix ? saving.plan : result?.plans[0];
-  const trip = isMix
-    ? withClosest(saving.plan)
-    : viewed && result
-      ? { ...result.plans[0], ...shareOut([viewed], products) }
-      : oneTrip;
+  const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
+  const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && addsProducts));
+  const anchor = mixSelected ? primary : viewed ?? cheapest;
+  const option = anchor && options.get(anchor.storeId);
+  const canShopOnly = mixSelected ? addsProducts : (option?.stores.length ?? 0) > 1;
+  const showOnly = onlyStore && canShopOnly;
+  const isMix = mixSelected && !showOnly;
+  const plan: IShopPlan | undefined = isMix
+    ? mix.plan
+    : showOnly && anchor
+      ? { maxStores: 1, ...shareOut([anchor], products) }
+      : option;
+  const trip = withClosest(plan);
+  const toggleOnly = (only: boolean) => {
+    setOnlyStore(only);
+    setClosestChains([]);
+  };
   const start = isNearby ? { lat: location.lat, lng: location.lng } : undefined;
 
   // the shown trip for the list: its prices and what it can't buy
@@ -113,7 +127,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
 
   // what flipping one stop's Closest toggle changes in the total
   const closestNote = (planStore: IShopPlanStore): string | undefined => {
-    if (viewed || !planStore.closest || !plan || !trip) return undefined;
+    if (!planStore.closest || !plan || !trip) return undefined;
     const isOn = closestChains.includes(planStore.chain.id);
     const chains = isOn ? closestChains.filter((c) => c !== planStore.chain.id) : [...closestChains, planStore.chain.id];
     const flipped = shareOut(
@@ -138,8 +152,9 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   const stops = route ? [...route.order.map((i) => pinnedStops[i]), ...straight.filter((s) => !isPinned(s))] : straight;
   const stopsKm = routeKm(stops, start);
   // what the mix saves against buying everything at the cheapest store
-  const savedNote =
-    isMix && cheapest ? tl('savedVsOne', { amount: formatDenars(saving.saved, locale), store: cheapest.chain.name }) : undefined;
+  const mixSavings =
+    mix?.saved !== undefined && primary ? tl('savedVsOne', { amount: formatDenars(mix.saved, locale), store: primary.chain.name }) : undefined;
+  const savedNote = isMix ? mixSavings : undefined;
   // the cards' numbers of stores without an exact pin: off the map and out
   // of the drive time, so both say so
   const offMap = stops.flatMap((s, i) => (isPinned(s) ? [] : [i + 1]));
@@ -160,7 +175,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         : t('offMapAll')
       : t('offMapSome', { count: offMap.length, stores: offMap.join(` ${t('and')} `) });
   const planStoreOf = (shown: IShopPlanStore) =>
-    viewed ? shown : (plan?.stores.find((s) => s.chain.id === shown.chain.id) ?? shown);
+    plan?.stores.find((s) => s.chain.id === shown.chain.id) ?? shown;
   const productCount = products.length;
   const covered = trip ? productCount - trip.missing.length : 0;
 
@@ -169,24 +184,36 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     store.distanceKm !== undefined
       ? `${store.name} · ${tl('kmShort', { km: store.distanceKm.toLocaleString(locale, { maximumFractionDigits: 1 }) })}`
       : store.name;
-  // the mix first when splitting saves real money, then the cheapest store,
+  const tabPlan = (store: IShopPlanStore) =>
+    showOnly && anchor === store && plan ? plan : options.get(store.storeId)!;
+  const tabDetails = (store: IShopPlanStore) => {
+    const choice = tabPlan(store);
+    const stops = choice.stores;
+    return {
+      subtitle: stops.length > 1 ? stops.map((s) => s.chain.name).join(' + ') : whereOf(store),
+      logos: stops.map(logoOf),
+      total: choice.total,
+      found: productCount - choice.missing.length,
+    };
+  };
+  // the mix first when available, then the cheapest store,
   // then every other chain's store (most of the list first, then cheapest
   // for the same products)
   const tabs: IShopStoreTab[] =
     result && cheapest
       ? [
-          ...(saving
+          ...(mix
             ? [
                 {
                   id: MIX_TAB,
                   title: tl('tabMix'),
                   // the stores by name ("KAM + Ramstore"), the logos flip through them
-                  subtitle: saving.plan.stores.map((s) => s.chain.name).join(' + '),
-                  logos: saving.plan.stores.map(logoOf),
-                  total: saving.plan.total,
-                  found: productCount - saving.plan.missing.length,
+                  subtitle: mix.plan.stores.map((s) => s.chain.name).join(' + '),
+                  logos: mix.plan.stores.map(logoOf),
+                  total: mix.plan.total,
+                  found: productCount - mix.plan.missing.length,
                   productCount,
-                  badge: { text: tl('savedVsOne', { amount: formatDenars(saving.saved, locale), store: cheapest.chain.name }), tone: 'teal' as const },
+                  badge: mixSavings ? { text: mixSavings, tone: 'teal' as const } : undefined,
                   isMix: true,
                 },
               ]
@@ -194,23 +221,17 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
           {
             id: cheapest.storeId,
             title: cheapest.chain.name,
-            subtitle: whereOf(cheapest),
-            logos: [logoOf(cheapest)],
-            total: result.plans[0].total,
-            found: productCount - result.plans[0].missing.length,
+            ...tabDetails(cheapest),
             productCount,
             isBest: true,
           },
           ...others
-            .map((store) => ({ store, cmp: compareStore(store, cheapest, products) }))
+            .map((store) => ({ store, cmp: compareTrips(tabPlan(store), tabPlan(cheapest)) }))
             .sort((a, b) => b.cmp.found - a.cmp.found || a.cmp.diff - b.cmp.diff)
             .map(({ store, cmp }): IShopStoreTab => ({
               id: store.storeId,
               title: store.chain.name,
-              subtitle: whereOf(store),
-              logos: [logoOf(store)],
-              total: shareOut([store], products).total,
-              found: cmp.found,
+              ...tabDetails(store),
               productCount,
               // the whole list compared: just the difference ("+120 ден");
               // part of it: for how many products ("+120 ден for 4 products")
@@ -231,16 +252,18 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             })),
         ]
       : [];
-  const selectedTab = isMix ? MIX_TAB : (viewed?.storeId ?? cheapest?.storeId ?? '');
+  const selectedTab = isMix ? MIX_TAB : (anchor?.storeId ?? '');
 
-  // a new answer (place or list) starts from the cheapest store with no switches
+  // A new location starts from the recommended trip with no switches.
   const resetView = () => {
+    setOnlyStore(false);
     setTabId(null);
     setClosestChains([]);
   };
 
   const selectTab = (id: string) => {
-    setTabId(id === cheapest?.storeId ? null : id);
+    setOnlyStore(false);
+    setTabId(id);
     setClosestChains([]);
   };
 
@@ -318,7 +341,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     input, result, planQuery, products, productCount,
     location, isNearby, maxKm, start,
     locateMe, placePin, pickKm, isPin,
-    tabs, selectedTab, selectTab,
+    tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,
   };

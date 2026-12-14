@@ -51,7 +51,7 @@ const Logos = ({ tab }: { tab: IShopStoreTab }) => {
 
 // "Where to buy"'s store picker: the cheapest single store first (Best),
 // then every other chain's nearest store, then the cheapest mix when
-// splitting saves real money. Each tab says what the list costs there, how
+// splitting adds products or saves money. Each tab says what the list costs there, how
 // much of it the store has and, against the cheapest store, what the
 // products both have cost there. One row that scrolls sideways; WAI-ARIA
 // tabs with arrow keys (roving tabindex), the picked one kept in view.

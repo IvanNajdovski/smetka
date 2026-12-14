@@ -23,7 +23,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
-  const { result, plan, trip, isMix, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
+  const { result, plan, trip, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
   if (!result || !plan || !trip || plan.stores.length === 0) return null;
 
   return (
@@ -35,7 +35,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
     >
       {/* a split trip: its total and which store takes what. A single store's
           total and coverage are already on its picked tab, so no box for it */}
-      {isMix ? (
+      {trip.stores.length > 1 ? (
       <div className="rounded-card border border-line bg-background px-4 py-3">
         <p className="text-sm text-slate">
           {tl('splitAnswer', { count: plan.stores.length })}

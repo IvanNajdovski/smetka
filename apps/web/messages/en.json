@@ -1066,6 +1066,7 @@
     "estimateLabel": "Today, at the lowest prices",
     "progressDone": "{done} of {total} in the basket",
     "storeTabsLabel": "Stores",
+    "shopOnlyAt": "Shop only at {store}",
     "tabMix": "Cheapest mix",
     "estimateAt": "Today at {store}",
     "estimateTrip": "Today, at these stores",

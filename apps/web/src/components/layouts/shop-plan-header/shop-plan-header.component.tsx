@@ -1,5 +1,6 @@
 'use client';
 
+import { Field, Label, Switch } from '@headlessui/react';
 import { useTranslations } from 'next-intl';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
@@ -16,7 +17,7 @@ import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: IShopPlanHeaderProps) => {
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
-  const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab } = shop;
+  const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor } = shop;
 
   return (
     <section aria-label={tl('whereToBuy')} className="flex min-w-0 flex-col gap-3">
@@ -45,6 +46,20 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
       ) : (
         <div className={`transition-opacity ${planQuery.isFetching ? 'opacity-60' : ''}`}>
           <ShopStoreTabs tabs={tabs} selectedId={selectedTab} onSelect={shop.selectTab} panelId={STORE_TAB_PANEL_ID} />
+          {shop.canShopOnly && anchor ? (
+            <Field className="mt-3 flex items-center gap-2 text-sm">
+              <Switch
+                checked={shop.showOnly}
+                onChange={shop.toggleOnly}
+                className="group relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-line transition-colors focus-visible:outline-2 focus-visible:outline-teal data-checked:bg-teal"
+              >
+                <span className="size-4 translate-x-0.5 rounded-full bg-surface shadow transition-transform group-data-checked:translate-x-[18px]" />
+              </Switch>
+              <Label className="cursor-pointer font-medium text-foreground">
+                {tl('shopOnlyAt', { store: anchor.chain.name })}
+              </Label>
+            </Field>
+          ) : null}
         </div>
       )}
     </section>
