@@ -40,39 +40,81 @@ export const shareOut = (
   return { stores: shared, missing, total: Math.round(shared.reduce((t, s) => t + s.subtotal, 0) * 100) / 100 };
 };
 
-// the API's bigger split worth its own tab beside the cheapest store: as
-// much found, more stores, and it saves at least SPLIT_MIN_SHARE and
-// SPLIT_MIN_DENARS against that store
-export const savingSplit = (
-  plans: IShopPlan[],
-  base: { stores: unknown[]; missing: unknown[]; total: number },
-): { plan: IShopPlan; saved: number } | undefined => {
-  let best: { plan: IShopPlan; saved: number } | undefined;
-  for (const plan of plans) {
-    if (plan.stores.length <= base.stores.length || plan.missing.length > base.missing.length) continue;
-    const saved = Math.round((base.total - plan.total) * 100) / 100;
-    if (saved < SPLIT_MIN_DENARS || saved < base.total * SPLIT_MIN_SHARE) continue;
-    if (!best || saved > best.saved) best = { plan, saved };
+// Each tab keeps its chain's prices for shared items. Extra stops only
+// contribute items sold by that chain alone among the available options.
+export const chainPlans = (stores: IShopPlanStore[], products: IShopPlanItem[]) => {
+  const owner = new Map<string, string | null>();
+  for (const store of stores) {
+    for (const { goldProductId: id } of store.offers) {
+      if (!owner.has(id)) owner.set(id, store.chain.id);
+      else if (owner.get(id) !== store.chain.id) owner.set(id, null);
+    }
+  }
+  const extras = stores
+    .map((store) => ({
+      ...store,
+      closest: undefined,
+      offers: store.offers.filter((offer) => owner.get(offer.goldProductId) === store.chain.id),
+    }))
+    .filter((store) => store.offers.length)
+    .sort((a, b) => b.offers.length - a.offers.length);
+  const plans = new Map<string, IShopPlan>();
+  for (const store of stores) {
+    const stops = [store, ...extras.filter((extra) => extra.chain.id !== store.chain.id).slice(0, 2)];
+    plans.set(store.storeId, { maxStores: stops.length, ...shareOut(stops, products) });
+  }
+  return plans;
+};
+
+// Compare the shared basket separately so an exclusive product doesn't
+// make its chain the default single stop just because it carries more.
+export const sharedBasketStore = (stores: IShopPlanStore[], products: IShopPlanItem[]) => {
+  const counts = new Map<string, number>();
+  for (const store of stores) {
+    for (const { goldProductId: id } of store.offers) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const shared = products.filter((item) => (counts.get(item.goldProductId) ?? 0) > 1);
+  if (!shared.length || !products.some((item) => counts.get(item.goldProductId) === 1)) return undefined;
+
+  let best: IShopPlanStore | undefined;
+  let lowest = Infinity;
+  for (const store of stores) {
+    const prices = new Map(store.offers.map((offer) => [offer.goldProductId, offer.price]));
+    const total = shared.reduce((sum, item) => sum + (prices.get(item.goldProductId) ?? Infinity) * (item.quantity ?? 1), 0);
+    if (total < lowest) {
+      best = store;
+      lowest = total;
+    }
   }
   return best;
 };
 
-// another store against the cheapest one: how many list products it has,
-// and what the ones both stores have cost there more (or less)
-export const compareStore = (
-  other: IShopPlanStore,
-  chosen: IShopPlanStore,
-  products: IShopPlanItem[],
-): { found: number; shared: number; diff: number } => {
-  const qty = new Map(products.map((p) => [p.goldProductId, p.quantity ?? 1]));
-  const chosenPrice = new Map(chosen.offers.map((o) => [o.goldProductId, o.price]));
+// Prefer a more complete basket, then the lower total, then fewer stops.
+export const bestSplit = (plans: IShopPlan[], base: IShopPlan): { plan: IShopPlan; saved?: number } | undefined => {
+  const [best] = plans
+    .filter((plan) => plan.stores.length > base.stores.length && plan.missing.length <= base.missing.length)
+    .sort((a, b) => a.missing.length - b.missing.length || a.total - b.total || a.stores.length - b.stores.length);
+  if (!best) return undefined;
+  if (best.missing.length < base.missing.length) return { plan: best };
+
+  const missing = new Set(base.missing.map((item) => item.goldProductId));
+  if (best.missing.some((item) => !missing.has(item.goldProductId))) return undefined;
+  const saved = Math.round((base.total - best.total) * 100) / 100;
+  if (saved < SPLIT_MIN_DENARS || saved < base.total * SPLIT_MIN_SHARE) return undefined;
+  return { plan: best, saved };
+};
+
+// Compare only products included in both displayed trips.
+export const compareTrips = (other: IShopPlan, chosen: IShopPlan) => {
+  const prices = new Map(chosen.stores.flatMap((s) => s.items.map((item) => [item.goldProductId, item.price] as const)));
+  const items = other.stores.flatMap((s) => s.items);
   let shared = 0;
   let diff = 0;
-  for (const offer of other.offers) {
-    const here = chosenPrice.get(offer.goldProductId);
-    if (here === undefined) continue;
+  for (const item of items) {
+    const here = prices.get(item.goldProductId);
+    if (here === undefined || item.price === undefined) continue;
     shared += 1;
-    diff += (offer.price - here) * (qty.get(offer.goldProductId) ?? 1);
+    diff += (item.price - here) * (item.quantity ?? 1);
   }
-  return { found: other.offers.length, shared, diff: Math.round(diff * 100) / 100 };
+  return { found: items.length, shared, diff: Math.round(diff * 100) / 100 };
 };

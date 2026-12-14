@@ -1066,6 +1066,7 @@
     "estimateLabel": "Денес, по најниските цени",
     "progressDone": "{done} од {total} во кошничката",
     "storeTabsLabel": "Продавници",
+    "shopOnlyAt": "Купувај само во {store}",
     "tabMix": "Најевтина комбинација",
     "estimateAt": "Денес во {store}",
     "estimateTrip": "Денес, во овие продавници",

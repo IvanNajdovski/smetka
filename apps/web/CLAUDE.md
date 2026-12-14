@@ -217,9 +217,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   single store ("Best"), then every other chain's store (`others`,
   most of the list first, then cheapest for the same products), each with
   its total, a found meter and a teal/amber "N den less/more for the same N"
-  badge (`compareStore`), and first of all a "Cheapest mix" tab, shown only when the
-  API's split saves at least 10% and 100 den against the cheapest store
-  (`savingSplit`). The picked tab is the trip: `cards/shop-plan-trip-bar`
+  badge (`compareTrips`), and first of all a "Cheapest mix" tab, shown only when the
+  API's split finds more products or saves at least 10% and 100 den against the cheapest store
+  (`bestSplit`). Chain tabs add stops for exclusive items (up to three stores total), with a switch to shop only at the selected chain. The picked tab is the trip: `cards/shop-plan-trip-bar`
   (in the answer card) draws it as one bar split per stop by item count,
   with a chip per store (count, subtotal) and a savings pill. Stops render as
   `cards/shop-plan-store-card`s (quantities shown as "2 ×") with the
