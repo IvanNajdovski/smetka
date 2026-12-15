@@ -322,6 +322,8 @@
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
   "ProductCard": {
+    "itemsInside": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "viewContents": "Shiko përmbajtjen e {name} ({count, plural, one {{count} produkt} other {{count} produkte}})",
     "pricesLabel": "Çmimi në çdo market, fillimisht më i liri",
     "unconfirmedTitle": "Vetëm në {stores} nga {total} dyqanet që e kishin këtë muaj",
     "unconfirmed": "{stores}/{total} dyqane",
@@ -334,9 +336,16 @@
     "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
   "ProductPage": {
+    "setContents": "Çfarë ka në set",
+    "setCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "packContents": "Çfarë ka në pako",
     "packCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
-    "inPacks": "Gjendet edhe në këto pako",
+    "packTotal": "Gjithsej nëse blihen veçmas",
+    "packSubtotal": "Nëntotali ({priced} nga {count} me çmim)",
+    "packPriceBasis": "Për çdo produkt përdorim çmimin më të ulët të konfirmuar. Çmimet mund të jenë nga rrjete të ndryshme.",
+    "packNoPrice": "Çmimi mungon",
+    "packNoPrices": "Nuk ka çmime individuale të disponueshme.",
+    "inPacks": "Gjendet edhe në këto pako dhe sete",
     "unavailable": "Ky produkt nuk është i disponueshëm.",
     "breadcrumb": "Navigimi",
     "home": "Ballina",

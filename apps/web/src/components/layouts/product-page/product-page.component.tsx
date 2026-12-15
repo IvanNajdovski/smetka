@@ -30,6 +30,7 @@ import { formatSize } from '@/utils/helpers/size.helpers';
 import { NUTRITION_ROWS } from './product-page.constants';
 import { PRODUCT_LABEL_ENABLED } from '@/utils/constants/features.constants';
 import type { IProductPageProps } from './product-page.types';
+import { setBrands } from './product-page.helpers';
 
 const SECTION_CLASS = 'rounded-card border border-line bg-surface p-5 sm:p-6';
 const LABEL_CLASS = 'mb-2 text-xs font-medium tracking-wide text-slate uppercase';
@@ -67,10 +68,10 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
 
   const name = localName({ mk: data.name, en: data.nameEn });
   const brand = data.brand;
-  const brandName = brand ? localName({ mk: brand.name, en: brand.nameEn }) : undefined;
-  const brandDescription = brand?.description
-    ? localName({ mk: brand.descriptionMk || brand.description, en: brand.description, sq: brand.descriptionSq })
-    : undefined;
+  // a set or pack names its linked parts' brands (Tikveš + Kožuvčanka), else its own
+  const brands = setBrands(data);
+  // "About the brand": one block per brand of a set's or pack's parts, else the product's own
+  const aboutBrands = data.partBrands?.length ? data.partBrands : brand ? [brand] : [];
   const best = data.offers.find((o) => !isAsideOffer(o)) ?? data.offers[0];
   const d = data.dietary;
   const hasLabel = Boolean(data.ingredients || d?.allergens || d?.allergenTraces || d?.additives || data.nutrition);
@@ -108,17 +109,26 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
 
         <div className="flex flex-col gap-5">
           <div>
-            {brand ? (
-              <Link
-                href={`/brands/${brand.id}`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-slate hover:text-teal"
-              >
-                {brand.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img src={resolveAssetUrl(brand.logoUrl)} alt="" className={`size-6 rounded-sm object-contain p-px ${logoPlateClass(brand.logoOnDark)}`} />
-                ) : null}
-                {brandName}
-              </Link>
+            {brands.length ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {brands.map((b) => (
+                  <Link
+                    key={b.id}
+                    href={`/brands/${b.id}`}
+                    className={`inline-flex max-w-full items-center gap-2 text-sm font-medium hover:text-teal focus-visible:outline-2 focus-visible:outline-teal ${
+                      brands.length > 1
+                        ? 'rounded-chip border border-line bg-surface px-2.5 py-1 text-ink-2 hover:border-teal'
+                        : 'text-slate'
+                    }`}
+                  >
+                    {b.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- external and API-served images
+                      <img src={resolveAssetUrl(b.logoUrl)} alt="" className={`size-6 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(b.logoOnDark)}`} />
+                    ) : null}
+                    <span className="truncate">{localName({ mk: b.name, en: b.nameEn })}</span>
+                  </Link>
+                ))}
+              </div>
             ) : null}
             <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{name}</h1>
             {name !== data.name ? <p className="mt-1 text-sm text-slate">{data.name}</p> : null}
@@ -245,6 +255,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
 
           <PackContentsList
             items={data.packContents}
+            setKind={data.setKind}
             inPacks={data.inPacks}
             sectionClassName={SECTION_CLASS}
             labelClassName={LABEL_CLASS}
@@ -324,41 +335,47 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
         </div>
       </div>
 
-      {brand ? (
-        <div className="mt-10 grid gap-4 md:grid-cols-[1fr_20rem]">
-          <div className={SECTION_CLASS}>
-            <h2 className={LABEL_CLASS}>{t('aboutBrand')}</h2>
-            <div className="flex items-start gap-4">
-              <span className={`flex size-16 shrink-0 items-center justify-center rounded-card border border-line p-2 ${logoPlateClass(brand.logoOnDark)}`}>
-                {brand.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                  <img src={resolveAssetUrl(brand.logoUrl)} alt="" className="max-h-full max-w-full object-contain" />
-                ) : (
-                  <span aria-hidden className="text-2xl font-semibold text-ink">
-                    {brandName?.charAt(0)}
-                  </span>
-                )}
-              </span>
-              <div className="min-w-0">
-                <p className="font-semibold text-foreground">{brandName}</p>
-                {brandDescription ? <p className="mt-1 text-sm leading-6 text-ink-2">{brandDescription}</p> : null}
-                <Link href={`/brands/${brand.id}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-teal hover:underline">
-                  {t('allBrandProducts', { brand: brandName ?? '' })}
-                  <ChevronRightIcon aria-hidden className="size-4" />
-                </Link>
+      {aboutBrands.map((b, i) => {
+        const bName = localName({ mk: b.name, en: b.nameEn });
+        const bDescription = b.description
+          ? localName({ mk: b.descriptionMk || b.description, en: b.description, sq: b.descriptionSq })
+          : undefined;
+        return (
+          <div key={b.id} className={`${i === 0 ? 'mt-10' : 'mt-4'} grid gap-4 md:grid-cols-[1fr_20rem]`}>
+            <div className={SECTION_CLASS}>
+              <h2 className={LABEL_CLASS}>{t('aboutBrand')}</h2>
+              <div className="flex items-start gap-4">
+                <span className={`flex size-16 shrink-0 items-center justify-center rounded-card border border-line p-2 ${logoPlateClass(b.logoOnDark)}`}>
+                  {b.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                    <img src={resolveAssetUrl(b.logoUrl)} alt="" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span aria-hidden className="text-2xl font-semibold text-ink">
+                      {bName.charAt(0)}
+                    </span>
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground">{bName}</p>
+                  {bDescription ? <p className="mt-1 text-sm leading-6 text-ink-2">{bDescription}</p> : null}
+                  <Link href={`/brands/${b.id}`} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-teal hover:underline">
+                    {t('allBrandProducts', { brand: bName })}
+                    <ChevronRightIcon aria-hidden className="size-4" />
+                  </Link>
+                </div>
               </div>
             </div>
+            {b.manufacturer || b.distributor ? (
+              <div className="flex flex-col gap-4">
+                {b.manufacturer ? <ManufacturerCard currentBrandId={b.id} manufacturer={b.manufacturer} linked={!b.privateLabelChain} /> : null}
+                {b.distributor ? (
+                  <ManufacturerCard currentBrandId={b.id} manufacturer={b.distributor} asDistributor linked={!b.privateLabelChain} />
+                ) : null}
+              </div>
+            ) : null}
           </div>
-          {brand.manufacturer || brand.distributor ? (
-            <div className="flex flex-col gap-4">
-              {brand.manufacturer ? <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.manufacturer} linked={!brand.privateLabelChain} /> : null}
-              {brand.distributor ? (
-                <ManufacturerCard currentBrandId={brand.id} manufacturer={brand.distributor} asDistributor linked={!brand.privateLabelChain} />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+        );
+      })}
 
       {data.category ? (
         <SimilarProductRow

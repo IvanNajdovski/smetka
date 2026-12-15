@@ -285,11 +285,21 @@ export const attachImages = <T extends ILandingProduct>(products: T[], images: M
   return products;
 };
 
-/** gives each product its brand (`brands` maps gold id -> brand) */
-export const attachBrands = <T extends ILandingProduct>(products: T[], brands: Map<string, ILandingBrandRef>): T[] => {
+/** gives each product its brand (`brands` maps gold id -> brand) and, for a set or pack, its parts'
+ *  brands (`parts`: gold id -> the linked parts' brands, in contents order) */
+export const attachBrands = <T extends ILandingProduct>(
+  products: T[],
+  brands: Map<string, ILandingBrandRef>,
+  parts: Map<string, ILandingBrandRef[]> = new Map(),
+  counts: Map<string, number> = new Map(),
+): T[] => {
   for (const p of products) {
     const brand = brands.get(p.goldProductId);
     if (brand) p.brand = brand;
+    const count = counts.get(p.goldProductId);
+    if (count) p.packItemCount = count;
+    const partBrands = parts.get(p.goldProductId);
+    if (partBrands?.length) p.brands = partBrands;
   }
   return products;
 };

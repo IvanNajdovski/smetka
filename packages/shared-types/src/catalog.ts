@@ -200,8 +200,14 @@ export interface IProductPage {
   nutrition?: IProductNutrition;
   /** shown under the data when any of it came from Open Food Facts (ODbL) */
   dataCredit?: string;
-  /** a gift or New Year pack's contents, in the seller's order (gold_pack_items) */
+  /** a pack's or set's contents, in the seller's order (gold_pack_items) */
   packContents?: IProductPackItem[];
+  /** a set or pack: full details (description, maker) of its linked parts' brands, contents order,
+   *  each once; the page's "About the brand" shows one block per brand, else `brand` alone */
+  partBrands?: ICatalogBrand[];
+  /** 'bundle': several products sold together (a set), 'gift': one product
+   *  with a free extra; else a pack (New Year packs) or a plain product */
+  setKind?: 'gift' | 'bundle';
   /** the packs that hold this product */
   inPacks?: IProductPackRef[];
 }
@@ -211,6 +217,8 @@ export interface IProductPackItem {
   label: string;
   quantity: number;
   product?: IProductPackRef;
+  /** Lowest confirmed price for one separately sold item across enabled chains on the page's pricing day. */
+  unitPrice?: number;
 }
 
 export interface IProductPackRef {
@@ -218,6 +226,7 @@ export interface IProductPackRef {
   name: string;
   nameEn?: string;
   imageUrl?: string;
+  brand?: ILandingBrandRef;
 }
 
 /** every public page, for the web's sitemap.xml */

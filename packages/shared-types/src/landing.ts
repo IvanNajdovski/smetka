@@ -63,6 +63,10 @@ export interface ILandingProduct {
   marketPrice?: number;
   /** the gold product's brand (its own spelling; `nameEn` when it has one) */
   brand?: ILandingBrandRef;
+  /** Total quantity across all listed contents, including items without a linked product. */
+  packItemCount?: number;
+  /** Linked parts' brands in contents order, once each. */
+  brands?: ILandingBrandRef[];
   /** its department (the category's main one); only with `ids` (the shopping list groups by it) */
   department?: ILandingDepartmentRef;
 }

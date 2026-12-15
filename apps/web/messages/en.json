@@ -322,6 +322,8 @@
     "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
   },
   "ProductCard": {
+    "itemsInside": "{count, plural, one {{count} item inside} other {{count} items inside}}",
+    "viewContents": "View contents of {name} ({count, plural, one {{count} item} other {{count} items}})",
     "pricesLabel": "Price at each chain, cheapest first",
     "unconfirmedTitle": "Only at {stores} of the {total} stores that had it this month",
     "unconfirmed": "{stores}/{total} stores",
@@ -334,9 +336,16 @@
     "badgeSaverTitle": "{pct}% under the average price across chains"
   },
   "ProductPage": {
+    "setContents": "What's in the set",
+    "setCount": "{count, plural, one {{count} product} other {{count} products}}",
     "packContents": "What's in the pack",
     "packCount": "{count, plural, one {{count} item} other {{count} items}}",
-    "inPacks": "Also in these packs",
+    "packTotal": "Total if bought separately",
+    "packSubtotal": "Subtotal ({priced} of {count} priced)",
+    "packPriceBasis": "Uses the lowest confirmed price for each item, which may come from different chains.",
+    "packNoPrice": "Price unavailable",
+    "packNoPrices": "No individual prices available.",
+    "inPacks": "Also in these packs and sets",
     "unavailable": "This product isn't available.",
     "breadcrumb": "Breadcrumb",
     "home": "Home",

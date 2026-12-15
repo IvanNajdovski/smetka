@@ -123,3 +123,49 @@ describe('LandingService.products with companyId', () => {
     expect(queries[1]).toContain('brand_distributors');
   });
 });
+
+describe('LandingService.productPage pack prices', () => {
+  it('keeps prices per unit and preserves linked and unlinked rows without a price', async () => {
+    const { db } = createFakeDb([
+      [{ id: 'pack', name: 'Pack', image_url: 'pack.webp', size_value: null }],
+      [], // images
+      [], // pricing day
+      [], // diet
+      [], // labels
+      [
+        { label: 'Milk', quantity: 3, id: 'milk', name: 'Milk', unit_price: 52.5 },
+        { label: 'Cocoa', quantity: 1, id: 'cocoa', name: 'Cocoa', unit_price: null },
+        { label: 'Toy', quantity: 1, id: null, unit_price: null },
+      ],
+      [], // containing packs
+    ]);
+    const page = await new LandingService(db).productPage('pack');
+    expect(page.packContents).toMatchObject([
+      { quantity: 3, product: { id: 'milk' }, unitPrice: 52.5 },
+      { quantity: 1, product: { id: 'cocoa' }, unitPrice: undefined },
+      { label: 'Toy', product: undefined, unitPrice: undefined },
+    ]);
+  });
+});
+
+describe('LandingService.products pack indicators', () => {
+  it('counts repeated and unlinked items independently of the number of brands', async () => {
+    const { db } = createFakeDb([
+      [{ day: '2026-12-15' }],
+      ['pack', 'unlinked', 'single'].map((gid) => ({ gid, name: gid, offers: [], m: null, n: 0, total: 3 })),
+      [], // images
+      [], // own brands
+      [
+        { gid: 'pack', quantity: 3, id: 'brand', name: 'Brand' },
+        { gid: 'pack', quantity: 1, id: 'brand', name: 'Brand' },
+        { gid: 'pack', quantity: 1, id: null, name: null },
+        { gid: 'unlinked', quantity: 2, id: null, name: null },
+      ],
+    ]);
+    const { items } = await new LandingService(db).products({ page: 0, pageSize: 3 });
+    expect(items[0]).toMatchObject({ packItemCount: 5, brands: [{ id: 'brand' }] });
+    expect(items[1].packItemCount).toBe(2);
+    expect(items[1].brands).toBeUndefined();
+    expect(items[2].packItemCount).toBeUndefined();
+  });
+});
