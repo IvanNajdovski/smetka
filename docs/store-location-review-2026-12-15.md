@@ -14,9 +14,16 @@ Searches used branch names, storefront brands, street numbers and nearby landmar
 
 ## Stokomak Usje matches store 345 · КИСЕЛА ВОДА 2
 
-On 16 December, a fiscal receipt identified **СТОКОМАК ПРОДАВНИЦА БР 63** at **Мери Бошкова 97, Скопје**. The [retailer price roster](https://stokomak.proverkanaceni.mk/) maps external ID 63 to КИСЕЛА ВОДА 2, Smetka store 345. [InStore’s opening report](https://instore.mk/category/novi-objekti/13067) places that address opposite the Usje cement plant.
+A receipt dated 27 November 2026, reviewed on 16 December 2026, identified **СТОКОМАК ПРОДАВНИЦА БР 63** at **Мери Бошкова 97, Скопје**. The [retailer price roster](https://stokomak.proverkanaceni.mk/) maps external ID 63 to КИСЕЛА ВОДА 2, Smetka store 345. [InStore’s opening report](https://instore.mk/category/novi-objekti/13067) places that address opposite the Usje cement plant.
 
 The [shared map](https://share.google/So3VYDySMAgZGq7L4) shows Борис Трајковски 12 near Булевар Србија. [Pakomak](https://pakomak.mk/Pages/Index/povratni_vending_masini?selectPage=prezemi_aplikacija) lists Стокомак Усје on Борис Трајковски. Use the receipt address for the branch and verify the exact entrance before replacing the pin shared with store 285. This is a correction to an existing store, outside the 29 missing pins. Stores 296 and 348 remain unresolved.
+
+### Matching another receipt to a branch
+
+1. Read the branch number following `ПРОДАВНИЦА БР` and the address directly beneath it. The company address, receipt sequence and fiscal device number serve different purposes.
+2. Look up the number as `stores.external_id` within the same chain. For Stokomak, price roster ID 63 corresponds to Smetka `store_no` 345. ID 1 belongs to store 285 (КИСЕЛА ВОДА). Their shared pin cannot distinguish them.
+3. Cross-check the street and municipality against independent branch evidence. This example establishes one match. Other retailers may use different numbering systems. Leave conflicting matches open for review.
+4. Verify coordinates separately. Record the business details and supporting sources without publishing receipt images, transaction identifiers or barcodes.
 
 ## Retailer directions (2)
 
