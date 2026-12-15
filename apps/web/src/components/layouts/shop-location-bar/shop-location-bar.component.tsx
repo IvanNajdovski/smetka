@@ -46,8 +46,8 @@ export const ShopLocationBar = ({ shop, className = '' }: IShopLocationBarProps)
         <span className="hidden truncate sm:inline">{isPin ? t('movePin') : t('addPin')}</span>
       </button>
       {isNearby ? (
-        // how far: nothing beyond it is shown
-        <div role="radiogroup" aria-label={tl('maxDistance')} className="flex shrink-0 rounded-control border border-line bg-surface p-0.5">
+        // how far: nothing beyond it is shown; at the bar's right end
+        <div role="radiogroup" aria-label={tl('maxDistance')} className="ml-auto flex shrink-0 rounded-control border border-line bg-surface p-0.5">
           {SHOP_MAX_KM_OPTIONS.map((km) => (
             <button
               key={km}

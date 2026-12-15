@@ -305,7 +305,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
               </Tab>
             </TabList>
             {/* where the trip starts, at the other end of the tabs */}
-            {left.length > 0 ? <ShopLocationBar shop={shop} className="sm:ml-auto" /> : null}
+            {left.length > 0 ? <ShopLocationBar shop={shop} className="w-full sm:ml-auto sm:w-auto" /> : null}
           </div>
           <TabPanels className="mt-3">
             <TabPanel className="focus-visible:outline-none">
