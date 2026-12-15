@@ -301,6 +301,14 @@ live before assuming it matches anything here.
   keeps a week. A relink, silver check or gold category change shows on the
   site after the next fill; `chain_stats.py --prices-only [--day]` refills
   only this table (about a minute).
+- **A chain not parsed yet keeps its earlier prices**: a chain with no
+  rows of its own on the day (Tinex's ~12 h download, a chain still
+  downloading at the 17:00 fallback, a failed parse) gets its latest
+  earlier day's `gold_chain_prices`, `chain_day_stores`,
+  `unconfirmed_prices` and `chain_department_stats` copied to the day
+  (`carry_forward`, at most `CARRY_DAYS` = 3 days old; enabled chains only),
+  so the site never shows it priceless. The next refresh after its list
+  lands replaces them (`tests/test_chain_stats_carry.py`).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
   lists into `chain_flyers` (`position` = the page's order, 0 = main) and
   `data/uploads/flyers/<chain>/` (PDF + page-1 cover, or a cover + viewer

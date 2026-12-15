@@ -1071,7 +1071,9 @@ day's new listings, then every gold pass). Once every chain is in (after
 each `run_daily.py` and `poll_daily.py` it runs `day_complete.py`: exit 0 =
 today's run_daily finished and every probed chain was ingested; 17:00
 fallback) it refreshes the site's prices once (`chain_stats.py --day
-<today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`). Only
+<today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`); a chain not
+in by then keeps its earlier prices, and a poll that brings in more parsed
+stores (`store_days`) after the refresh refreshes them again. Only
 `gold_runs` with source `scheduler` count as "gold ran tonight". Gold is
 outside the MK queue: it takes hours.
 - **Slow chains** (`SLOW_CHAINS`, Tinex: ~2,000 pages paced 20 s apart,

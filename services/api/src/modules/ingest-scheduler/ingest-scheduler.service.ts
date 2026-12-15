@@ -119,6 +119,9 @@ export class IngestSchedulerService implements OnModuleInit {
   // the Skopje day the site's prices were last refreshed for (in memory: a
   // restart refreshes once more, which is harmless)
   private pricesDay: string | undefined;
+  // stores with a parsed list for pricesDay when its refresh ran: a chain
+  // whose poll lands later (after the 17:00 fallback) refreshes them again
+  private pricesStores = 0;
   // run_daily.py and poll_daily.py both parse MK days and end with
   // new_listings.py's silver step; run them one after the other, never
   // side by side
@@ -267,7 +270,18 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.pollRunning = false;
     }
+    if (this.enabled && this.pricesDay === this.skopjeNow().day) {
+      // the day's refresh ran before this chain was in; until now it showed its earlier prices
+      if ((await this.parsedStores(this.pricesDay)) > this.pricesStores) await this.refreshPrices('a chain came in after the refresh');
+      return;
+    }
     await this.refreshPricesIfDayComplete('every chain is in');
+  }
+
+  // stores with a parsed price list for the day (store_days)
+  private async parsedStores(day: string): Promise<number> {
+    const [row] = await this.db.execute<{ n: number }>(sql`select count(*)::int as n from store_days where day = ${day}::date`);
+    return row?.n ?? 0;
   }
 
   private inMkQueue(job: () => Promise<void>): Promise<void> {
@@ -327,7 +341,9 @@ export class IngestSchedulerService implements OnModuleInit {
     const { day } = this.skopjeNow();
     try {
       this.logger.log(`refreshing the site's prices for ${day}: ${why}`);
+      const stores = await this.parsedStores(day).catch(() => 0);
       await this.runPlainScript('chain_stats.py', ['--day', day], 'prices_refresh.log');
+      this.pricesStores = stores;
       await this.runPlainScript('fetch_flyers.py', [], 'prices_refresh.log');
       this.pricesDay = day;
       // the day's push notifications, once today's prices are in (one per
