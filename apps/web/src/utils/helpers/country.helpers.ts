@@ -1,40 +1,63 @@
-// companies' `country` is stored as an English name ("North Macedonia");
-// shown in the page's language through the platform's own country names
-// (Intl.DisplayNames), so no list of translations to keep. A name missing
-// here is shown as stored; add its ISO code when a new one appears.
-const COUNTRY_CODES: Record<string, string> = {
-  'North Macedonia': 'MK', Serbia: 'RS', Croatia: 'HR', Slovenia: 'SI', 'Bosnia and Herzegovina': 'BA', Montenegro: 'ME',
-  Kosovo: 'XK', Albania: 'AL', Bulgaria: 'BG', Greece: 'GR', Turkey: 'TR', Romania: 'RO', Hungary: 'HU',
-  Italy: 'IT', Germany: 'DE', France: 'FR', Spain: 'ES', Portugal: 'PT', Austria: 'AT', Switzerland: 'CH',
-  Netherlands: 'NL', Belgium: 'BE', Luxembourg: 'LU', Denmark: 'DK', Sweden: 'SE', Finland: 'FI', Norway: 'NO',
-  Ireland: 'IE', 'United Kingdom': 'GB', Poland: 'PL', 'Czech Republic': 'CZ', Slovakia: 'SK', Lithuania: 'LT',
-  Latvia: 'LV', Estonia: 'EE', Ukraine: 'UA', Russia: 'RU', Cyprus: 'CY', Israel: 'IL', Tunisia: 'TN',
-  'United States': 'US', Canada: 'CA', Mexico: 'MX', Brazil: 'BR', Argentina: 'AR', Bermuda: 'BM',
-  China: 'CN', 'Hong Kong': 'HK', Japan: 'JP', 'South Korea': 'KR', Vietnam: 'VN', Thailand: 'TH',
-  Indonesia: 'ID', India: 'IN', Australia: 'AU', 'New Zealand': 'NZ',
+// Snapshot of region names for the supported locales, including short US and HK labels.
+// Browser ICU coverage varies, so runtime Intl.DisplayNames can break hydration.
+const COUNTRY_NAMES: Record<string, Record<string, string>> = {
+  'North Macedonia': { mk: 'Северна Македонија', en: 'North Macedonia', sq: 'Maqedonia e Veriut' },
+  'Serbia': { mk: 'Србија', en: 'Serbia', sq: 'Serbi' },
+  'Croatia': { mk: 'Хрватска', en: 'Croatia', sq: 'Kroaci' },
+  'Slovenia': { mk: 'Словенија', en: 'Slovenia', sq: 'Slloveni' },
+  'Bosnia and Herzegovina': { mk: 'Босна и Херцеговина', en: 'Bosnia & Herzegovina', sq: 'Bosnjë-Hercegovinë' },
+  'Montenegro': { mk: 'Црна Гора', en: 'Montenegro', sq: 'Mal i Zi' },
+  'Kosovo': { mk: 'Косово', en: 'Kosovo', sq: 'Kosovë' },
+  'Albania': { mk: 'Албанија', en: 'Albania', sq: 'Shqipëri' },
+  'Bulgaria': { mk: 'Бугарија', en: 'Bulgaria', sq: 'Bullgari' },
+  'Greece': { mk: 'Грција', en: 'Greece', sq: 'Greqi' },
+  'Turkey': { mk: 'Турција', en: 'Türkiye', sq: 'Turqi' },
+  'Romania': { mk: 'Романија', en: 'Romania', sq: 'Rumani' },
+  'Hungary': { mk: 'Унгарија', en: 'Hungary', sq: 'Hungari' },
+  'Italy': { mk: 'Италија', en: 'Italy', sq: 'Itali' },
+  'Germany': { mk: 'Германија', en: 'Germany', sq: 'Gjermani' },
+  'France': { mk: 'Франција', en: 'France', sq: 'Francë' },
+  'Spain': { mk: 'Шпанија', en: 'Spain', sq: 'Spanjë' },
+  'Portugal': { mk: 'Португалија', en: 'Portugal', sq: 'Portugali' },
+  'Austria': { mk: 'Австрија', en: 'Austria', sq: 'Austri' },
+  'Switzerland': { mk: 'Швајцарија', en: 'Switzerland', sq: 'Zvicër' },
+  'Netherlands': { mk: 'Холандија', en: 'Netherlands', sq: 'Holandë' },
+  'Belgium': { mk: 'Белгија', en: 'Belgium', sq: 'Belgjikë' },
+  'Luxembourg': { mk: 'Луксембург', en: 'Luxembourg', sq: 'Luksemburg' },
+  'Denmark': { mk: 'Данска', en: 'Denmark', sq: 'Danimarkë' },
+  'Sweden': { mk: 'Шведска', en: 'Sweden', sq: 'Suedi' },
+  'Finland': { mk: 'Финска', en: 'Finland', sq: 'Finlandë' },
+  'Norway': { mk: 'Норвешка', en: 'Norway', sq: 'Norvegji' },
+  'Ireland': { mk: 'Ирска', en: 'Ireland', sq: 'Irlandë' },
+  'United Kingdom': { mk: 'Обединето Кралство', en: 'United Kingdom', sq: 'Mbretëria e Bashkuar' },
+  'Poland': { mk: 'Полска', en: 'Poland', sq: 'Poloni' },
+  'Czech Republic': { mk: 'Чешка', en: 'Czechia', sq: 'Çeki' },
+  'Slovakia': { mk: 'Словачка', en: 'Slovakia', sq: 'Sllovaki' },
+  'Lithuania': { mk: 'Литванија', en: 'Lithuania', sq: 'Lituani' },
+  'Latvia': { mk: 'Латвија', en: 'Latvia', sq: 'Letoni' },
+  'Estonia': { mk: 'Естонија', en: 'Estonia', sq: 'Estoni' },
+  'Ukraine': { mk: 'Украина', en: 'Ukraine', sq: 'Ukrainë' },
+  'Russia': { mk: 'Русија', en: 'Russia', sq: 'Rusi' },
+  'Cyprus': { mk: 'Кипар', en: 'Cyprus', sq: 'Qipro' },
+  'Israel': { mk: 'Израел', en: 'Israel', sq: 'Izrael' },
+  'Tunisia': { mk: 'Тунис', en: 'Tunisia', sq: 'Tunizi' },
+  'United States': { mk: 'САД', en: 'United States', sq: 'SHBA' },
+  'Canada': { mk: 'Канада', en: 'Canada', sq: 'Kanada' },
+  'Mexico': { mk: 'Мексико', en: 'Mexico', sq: 'Meksikë' },
+  'Brazil': { mk: 'Бразил', en: 'Brazil', sq: 'Brazil' },
+  'Argentina': { mk: 'Аргентина', en: 'Argentina', sq: 'Argjentinë' },
+  'Bermuda': { mk: 'Бермуди', en: 'Bermuda', sq: 'Bermude' },
+  'China': { mk: 'Кина', en: 'China', sq: 'Kinë' },
+  'Hong Kong': { mk: 'Хонгконг', en: 'Hong Kong', sq: 'Hong-Kong' },
+  'Japan': { mk: 'Јапонија', en: 'Japan', sq: 'Japoni' },
+  'South Korea': { mk: 'Јужна Кореја', en: 'South Korea', sq: 'Kore e Jugut' },
+  'Vietnam': { mk: 'Виетнам', en: 'Vietnam', sq: 'Vietnam' },
+  'Thailand': { mk: 'Тајланд', en: 'Thailand', sq: 'Tajlandë' },
+  'Indonesia': { mk: 'Индонезија', en: 'Indonesia', sq: 'Indonezi' },
+  'India': { mk: 'Индија', en: 'India', sq: 'Indi' },
+  'Australia': { mk: 'Австралија', en: 'Australia', sq: 'Australi' },
+  'New Zealand': { mk: 'Нов Зеланд', en: 'New Zealand', sq: 'Zelandë e Re' },
 };
 
-// "Hong Kong SAR China" and the like read badly on a label
-const SHORT: Record<string, Record<string, string>> = {
-  HK: { mk: 'Хонгконг', en: 'Hong Kong', sq: 'Hong-Kong' },
-  US: { mk: 'САД', en: 'United States', sq: 'SHBA' },
-};
-
-const displayNames = new Map<string, Intl.DisplayNames>();
-
-export const countryName = (country: string, locale: string): string => {
-  const code = COUNTRY_CODES[country];
-  if (!code) return country;
-  const short = SHORT[code]?.[locale];
-  if (short) return short;
-  try {
-    let names = displayNames.get(locale);
-    if (!names) {
-      names = new Intl.DisplayNames([locale], { type: 'region' });
-      displayNames.set(locale, names);
-    }
-    return names.of(code) ?? country;
-  } catch {
-    return country;
-  }
-};
+export const countryName = (country: string, locale: string): string =>
+  Object.hasOwn(COUNTRY_NAMES, country) ? COUNTRY_NAMES[country][locale] ?? country : country;
