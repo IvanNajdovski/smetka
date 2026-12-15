@@ -1,3 +1,5 @@
+**Start with the [Christmas pack contents handoff](CONTENTS.md).** The duplicate review below predates the current NAS category. Check current IDs before acting on an older group.
+
 # Новогодишно пакетче duplicate review
 
 Local catalogue snapshot, 15 December 2026. The nine candidate groups cover 48 store listings linked to 22 catalogue records (12 released and 10 pending). Only groups 1, 2, 6 and 9 have multiple released records. Start with groups 1 and 2 because they also have the strongest evidence.
