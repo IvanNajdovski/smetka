@@ -803,7 +803,7 @@
   },
   "ShopPlan": {
     "noLocation": "Nuk e morëm dot vendndodhjen tuaj. Lejojeni në shfletues, ose vendosni një pin.",
-    "useLocation": "Përdor vendndodhjen time",
+    "useLocation": "Vendndodhja ime",
     "storesToVisit": "Dyqanet për t'u vizituar",
     "error": "Plani nuk u krijua dot. Provoni sërish.",
     "noStores": "Asnjë dyqan këtu nuk i ka sot produktet tuaja.",
@@ -850,7 +850,7 @@
     "offMapAll": "Këto dyqane ende nuk janë në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps i gjen gjithsesi.",
     "offMapSome": "{count, plural, one {Dyqani {stores} ende nuk është në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps e përfshin gjithsesi.} other {Dyqanet {stores} ende nuk janë në hartë: nuk e dimë vendin e saktë. Rruga në Google Maps i përfshin gjithsesi.}}",
     "and": "dhe",
-    "addPin": "Vendos një pin",
+    "addPin": "Pin",
     "locatingShort": "Po ju gjejmë…",
     "pinTitle": "Vendosni një pin nga nisni",
     "pinHint": "Prekni hartën, pastaj tërhiqni pinin për ta saktësuar.",

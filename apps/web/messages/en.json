@@ -803,7 +803,7 @@
   },
   "ShopPlan": {
     "noLocation": "We couldn't get your location. Allow it in the browser, or drop a pin.",
-    "useLocation": "Use my location",
+    "useLocation": "My location",
     "storesToVisit": "Stores to visit",
     "error": "The plan couldn't be worked out. Try again.",
     "noStores": "None of the stores here lists your products today.",
@@ -850,7 +850,7 @@
     "offMapAll": "These stores aren't on the map yet: we don't know their exact spot. The Google Maps route still finds them.",
     "offMapSome": "{count, plural, one {Store {stores} isn't on the map yet: we don't know the exact spot. The Google Maps route still includes it.} other {Stores {stores} aren't on the map yet: we don't know the exact spot. The Google Maps route still includes them.}}",
     "and": "and",
-    "addPin": "Drop a pin",
+    "addPin": "Pin",
     "locatingShort": "Locating…",
     "pinTitle": "Drop a pin where you start",
     "pinHint": "Tap the map, then drag the pin to fine-tune.",
