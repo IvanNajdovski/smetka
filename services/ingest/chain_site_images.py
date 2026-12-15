@@ -32,6 +32,7 @@ Run:
     uv run chain_site_images.py --dry-run --limit 20        # what it would queue
     uv run chain_site_images.py --chain kam --limit 200
     uv run chain_site_images.py --since-days 7               # new gold only (daily)
+    uv run chain_site_images.py --brand Краш --with-images   # one maker's lines, photos or not
 """
 
 import argparse
@@ -170,9 +171,12 @@ class Ramstore(Chain):
 CHAINS: dict[str, type[Chain]] = {"kam": Kam, "ramstore": Ramstore}
 
 
-def candidates(conn, chain: str, since_days: int | None, limit: int) -> list[tuple[str, str, str]]:
-    """(gold id, gold name, listing raw text): gold with no image and nothing
-    pending, sold by the chain in the last 30 days; most chains first."""
+def candidates(
+    conn, chain: str, since_days: int | None, limit: int, brand: str | None = None, with_images: bool = False
+) -> list[tuple[str, str, str]]:
+    """(gold id, gold name, listing raw text): gold with no image (or, with_images, any) and nothing
+    pending, sold by the chain in the last 30 days; most chains first. brand: only gold whose brand or
+    brand's maker is named so (either name, ILIKE), e.g. every Kraš line whose photos are pack artwork."""
     return conn.execute(
         """
         with gold as (
@@ -180,8 +184,12 @@ def candidates(conn, chain: str, since_days: int | None, limit: int) -> list[tup
                  (select count(distinct s.chain_id) from silver_products_gold_product l
                     join silver_products s on s.id = l.silver_product_id where l.gold_product_id = g.id) chains
           from gold_products g
-          where not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)
+          where (%(with_images)s or not exists (select 1 from gold_product_images i where i.gold_product_id = g.id))
             and not exists (select 1 from gold_image_suggestions x where x.gold_product_id = g.id and x.status = 'pending')
+            and (%(brand)s::text is null or exists (
+                  select 1 from brands b left join manufacturers m on m.id = b.manufacturer_id
+                  where b.id = g.brand_id and (b.canonical_name ilike %(brand)s or b.canonical_name_en ilike %(brand)s
+                                               or m.name ilike %(brand)s)))
             and (%(since)s::int is null or g.created_at > now() - make_interval(days => %(since)s::int)))
         select distinct on (gold.chains, gold.id) gold.id::text, gold.canonical_name, r.raw_string
         from gold
@@ -192,7 +200,7 @@ def candidates(conn, chain: str, since_days: int | None, limit: int) -> list[tup
         order by gold.chains desc, gold.id, r.last_seen desc
         limit %(limit)s
         """,
-        {"chain": chain, "since": since_days, "limit": limit},
+        {"chain": chain, "since": since_days, "limit": limit, "brand": brand, "with_images": with_images},
     ).fetchall()
 
 
@@ -206,9 +214,12 @@ def save_cache(chain: str, cache: dict) -> None:
     (CACHE_DIR / f"{chain}.json").write_text(json.dumps(cache, ensure_ascii=False, indent=0))
 
 
-def run_chain(conn, client: httpx.Client, chain: Chain, since_days: int | None, limit: int, dry_run: bool) -> None:
-    rows = candidates(conn, chain.slug, since_days, limit)
-    print(f"{chain.slug}: {len(rows)} gold product(s) without an image")
+def run_chain(
+    conn, client: httpx.Client, chain: Chain, since_days: int | None, limit: int, dry_run: bool,
+    brand: str | None = None, with_images: bool = False,
+) -> None:
+    rows = candidates(conn, chain.slug, since_days, limit, brand, with_images)
+    print(f"{chain.slug}: {len(rows)} gold product(s){'' if with_images else ' without an image'}")
     if not rows or not chain.prepare(client):
         return
     cache = load_cache(chain.slug)
@@ -279,12 +290,17 @@ def main() -> None:
     parser.add_argument("--since-days", type=int, help="only gold created in the last N days")
     parser.add_argument("--limit", type=int, default=200, help="gold products per chain (default 200)")
     parser.add_argument("--dry-run", action="store_true", help="look up pages, download and write nothing")
+    parser.add_argument("--brand", help="only this brand or maker (ILIKE pattern, either name: 'Краш', 'Kra%%')")
+    parser.add_argument(
+        "--with-images", action="store_true",
+        help="products that already have photos too (a real shop photo for one shown as pack artwork)",
+    )
     args = parser.parse_args()
     with db.connect() as conn, httpx.Client(
         headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=30
     ) as client:
         for slug in args.chain or sorted(CHAINS):
-            run_chain(conn, client, CHAINS[slug](), args.since_days, args.limit, args.dry_run)
+            run_chain(conn, client, CHAINS[slug](), args.since_days, args.limit, args.dry_run, args.brand, args.with_images)
 
 
 if __name__ == "__main__":
