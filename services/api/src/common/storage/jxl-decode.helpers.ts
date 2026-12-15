@@ -36,8 +36,21 @@ const RASTER_SIGNATURES: [string, (b: Buffer) => boolean][] = [
  *  sent with. */
 export const detectImageMimeType = (buffer: Buffer, declared: string): string => {
   if (isJxl(buffer)) return JXL_MIME_TYPE;
-  return RASTER_SIGNATURES.find(([, matches]) => matches(buffer))?.[0] ?? declared;
+  const raster = RASTER_SIGNATURES.find(([, matches]) => matches(buffer))?.[0];
+  if (raster) return raster;
+  // an SVG sent with no type or a generic one (an accepted Brand images
+  // suggestion has none; some systems send text/xml or octet-stream)
+  return isSvg(buffer) ? SVG_MIME_TYPE : declared;
 };
+
+const SVG_MIME_TYPE = 'image/svg+xml';
+
+/** An SVG document: after a BOM, whitespace, an XML declaration, comments
+ *  and a doctype, the first element is `<svg`. */
+export const isSvg = (buffer: Buffer): boolean =>
+  /^(\uFEFF)?\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(
+    buffer.subarray(0, 4096).toString('utf8'),
+  );
 
 // emscripten would fetch() the .wasm by URL, which Node can't do for a
 // file path, so the module is compiled once from disk and passed in.

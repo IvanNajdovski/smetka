@@ -9,7 +9,7 @@ import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { ChevronDownIcon } from '@heroicons/react/20/solid';
+import { ChevronDownIcon, ChevronRightIcon, CubeIcon } from '@heroicons/react/20/solid';
 
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -49,7 +49,7 @@ export const ProductCard = ({ product, offers, showListButton: wantsListButton =
   const localName = useLocalName();
 
   const name = localName({ mk: product.name, en: product.nameEn });
-  const brandName = product.brand ? localName({ mk: product.brand.name, en: product.brand.nameEn }) : undefined;
+  const brand = product.brand;
   const badge = productBadge(product);
   const images = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : [];
   const rows = offers ?? [];
@@ -148,26 +148,36 @@ export const ProductCard = ({ product, offers, showListButton: wantsListButton =
       </div>
 
       <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
-        {/* always takes its line, so names line up across a row whether or not there's a brand */}
-        <p className={`col-start-2 flex h-4 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showListButton ? 'max-sm:pr-8' : ''}`}>
-          {product.brand ? (
+        <div className={`col-start-2 flex h-5 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showListButton ? 'max-sm:pr-8' : ''}`}>
+          {productHref && product.packItemCount ? (
             <Link
-              href={`/brands/${product.brand.id}`}
+              href={`${productHref}#pack-contents`}
+              onClick={trackOpen}
+              aria-label={t('viewContents', { name, count: product.packItemCount })}
+              className="inline-flex min-w-0 items-center gap-1 rounded-chip bg-teal-soft px-2 py-1 font-semibold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <CubeIcon aria-hidden className="size-3.5 shrink-0" />
+              <span className="truncate">{t('itemsInside', { count: product.packItemCount })}</span>
+              <ChevronRightIcon aria-hidden className="size-3 shrink-0" />
+            </Link>
+          ) : brand ? (
+            <Link
+              href={`/brands/${brand.id}`}
               className="-my-1 flex min-w-0 items-center gap-1.5 py-1 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
             >
-              {product.brand.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+              {brand.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images
                 <img
-                  src={resolveAssetUrl(product.brand.logoUrl)}
+                  src={resolveAssetUrl(brand.logoUrl)}
                   alt=""
                   loading="lazy"
-                  className={`size-4 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(product.brand.logoOnDark)}`}
+                  className={`size-4 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(brand.logoOnDark)}`}
                 />
               ) : null}
-              <span className="truncate">{brandName}</span>
+              <span className="truncate">{localName({ mk: brand.name, en: brand.nameEn })}</span>
             </Link>
           ) : null}
-        </p>
+        </div>
         <h3 className={`col-start-2 max-sm:self-start ${showListButton ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
           {/* the whole two-line block is the link: a 40px tap target */}
           {productHref ? (

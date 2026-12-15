@@ -557,6 +557,19 @@ The older array endpoints stay for the pickers.
   - brand and category are recomputed on both products;
   - the only listing can't be unlinked, or moved by a link (merge instead).
 
+  **Pack contents** (`gold_pack_items`, migration 0101): a gift or New Year
+  pack's lines as the seller printed them, each optionally linked to the
+  item's gold product. `POST /admin/gold/:id/pack-items {label, quantity?,
+  itemGoldProductId?, sourceUrl?}`, `PATCH .../pack-items/:itemId` (label,
+  quantity, `itemGoldProductId`; null unlinks) and `DELETE`; each returns the
+  detail, which carries `packItems` and `inPacks` (packs listing this
+  product). A pack can't hold itself. `mergeGold` moves both sides to the
+  keeper (an item merged into its own pack is unlinked). The public
+  `GET /landing/products/:id` carries `packContents` (lines, an item's
+  product only when released with a photo) and `inPacks`. It also carries `partBrands` (the linked parts' brands in full, contents order, for
+  the page's "About the brand" blocks), and list products (`loadBrands`) get `brands`, the same
+  parts' brands, which the web shows instead of `brand`.
+
   Every section has an `unreleased` filter (To review's New tabs): silver
   with its check pending or flagged; brands, makers and chains on no
   released gold product.

@@ -16,6 +16,7 @@ import { GoldImageList } from '@/components/lists/gold-image-list/gold-image-lis
 import { GoldLinkSearch } from '@/components/lists/gold-link-search/gold-link-search.component';
 import { GoldMemberList } from '@/components/lists/gold-member-list/gold-member-list.component';
 import { GoldMergeSearch } from '@/components/lists/gold-merge-search/gold-merge-search.component';
+import { GoldPackItemList } from '@/components/lists/gold-pack-item-list/gold-pack-item-list.component';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 const GoldDetailPage = () => {
@@ -92,6 +93,27 @@ const GoldDetailPage = () => {
               <GoldImageList productId={gold.id} images={gold.images} />
             </section>
           </div>
+
+          <section>
+            <h2 className="mb-1 text-sm font-semibold text-foreground">Pack contents</h2>
+            <p className="mb-3 text-xs text-slate">
+              For a gift or New Year pack: each item it holds, linked to its own product.
+            </p>
+            <GoldPackItemList goldId={gold.id} items={gold.packItems} />
+            {gold.inPacks.length ? (
+              <p className="mt-3 text-xs text-slate">
+                In packs:{' '}
+                {gold.inPacks.map((p, i) => (
+                  <span key={p.id}>
+                    {i ? ', ' : ''}
+                    <Link href={`/gold/${p.id}`} className="text-teal hover:underline">
+                      {p.canonicalName}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            ) : null}
+          </section>
 
           <section>
             <h2 className="mb-3 text-sm font-semibold text-foreground">Listings</h2>

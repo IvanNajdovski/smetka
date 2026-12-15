@@ -947,6 +947,38 @@ export const productLabelData = pgTable(
   ],
 );
 
+// what a pack holds (migration 0101): one row per contents line as the
+// seller printed it ("Milka Alpine 80 г"), linked to the item's gold product
+// once found. The rows go with the pack; a deleted item only clears the
+// link. A gold merge moves both sides to the keeper.
+export const goldPackItems = pgTable(
+  'gold_pack_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    packGoldProductId: uuid('pack_gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    itemGoldProductId: uuid('item_gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    label: varchar('label', { length: 200 }).notNull(),
+    quantity: smallint('quantity').notNull().default(1),
+    position: smallint('position').notNull().default(0),
+    // the page the contents were read from
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    createdBy: uuid('created_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    index('gold_pack_items_pack_gold_product_id_idx').on(table.packGoldProductId, table.position),
+    index('gold_pack_items_item_gold_product_id_idx').on(table.itemGoldProductId),
+    index('gold_pack_items_created_by_idx').on(table.createdBy),
+    check('gold_pack_items_quantity_check', sql`${table.quantity} BETWEEN 1 AND 99`),
+    check(
+      'gold_pack_items_not_self_check',
+      sql`${table.itemGoldProductId} IS NULL OR ${table.itemGoldProductId} <> ${table.packGoldProductId}`,
+    ),
+  ],
+);
+
 // diet, allergen and processing facts per gold product. Every flag is
 // three-state: null = unknown, never read as "no". `sources` maps each field to
 // where its value came from (category_rule:<rule>, gs1_mk, off, llm:<model>,
