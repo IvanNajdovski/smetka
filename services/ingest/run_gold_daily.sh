@@ -121,6 +121,9 @@ flock 9
   uv run python run_log.py gold-step snapshot
   cd "$ROOT" && bash scripts/db-snapshot.sh "daily gold run $DAY"
   ls -t "$ROOT"/data/db-snapshots/*.dump | tail -n +4 | while read -r f; do rm -f "$f" "${f%.dump}.info.txt"; done
+  # an encrypted copy off the NAS (private R2 bucket); a failure never stops the run
+  echo "=== off-site backup $(date -Is)"
+  cd "$ROOT/services/ingest" && { uv run python offsite_backup.py || echo "off-site backup FAILED (non-fatal)"; }
   cd "$ROOT/services/ingest" && uv run python run_log.py gold-finish $SYNC_ABORTED
   echo "=== done $(date -Is)"
 } >>"$LOG" 2>&1

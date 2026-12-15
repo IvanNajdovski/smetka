@@ -130,7 +130,7 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   and it alone is near the category's typical price per kg/l/piece; rows
   you settled stay settled until the gold size or name changes),
   `release_gold.py`, `chain_stats.py` and `fetch_flyers.py` (the web home
-  page, below), `quality_checks.py`, and a snapshot (last 3 kept). Logs to
+  page, below), `quality_checks.py`, a snapshot (last 3 kept) and its encrypted off-site copy (`offsite_backup.py`, private R2 bucket, deploy/README.md). Logs to
   `data/logs/gold_daily_<day>.log` (the price day); check that log, not a session.
 - **Run log**: `run_log.py` writes what each run did for the admin Runs
   page: `ingest_run_chains` (poll's probe, `archiver.py`'s archive and
