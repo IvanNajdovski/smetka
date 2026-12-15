@@ -12,11 +12,11 @@ The [Žito Ohrid listing](https://www.google.com/maps/search/?api=1&query=Zito+O
 
 Searches used branch names, storefront brands, street numbers and nearby landmarks. Candidates were compared with other stores in the same chain. A nearby address can identify a building without establishing which shop occupies it. The Maps links use place IDs so reviewers can reopen the results without committing Google coordinates or API responses. Follow the [ingest location guidance](../services/ingest/CLAUDE.md) before using any pin.
 
-## Stokomak Usje belongs outside the 29-store count
+## Stokomak Usje matches store 345 · КИСЕЛА ВОДА 2
 
-The [shared listing](https://share.google/So3VYDySMAgZGq7L4) shows Борис Трајковски 12 near Булевар Србија and Servis GTG. [Pakomak](https://pakomak.mk/Pages/Index/povratni_vending_masini?selectPage=prezemi_aplikacija) identifies the site as **СТОКОМАК УСЈЕ** at Борис Трајковски бр. 12. The map identifies the branch area but does not settle the full unit number.
+On 16 December, a fiscal receipt identified **СТОКОМАК ПРОДАВНИЦА БР 63** at **Мери Бошкова 97, Скопје**. The [retailer price roster](https://stokomak.proverkanaceni.mk/) maps external ID 63 to КИСЕЛА ВОДА 2, Smetka store 345. [InStore’s opening report](https://instore.mk/category/novi-objekti/13067) places that address opposite the Usje cement plant.
 
-Do not assign this listing to 296 (СИНГЕЛИЧ) or 348 (НОВОСЕЛСКИ ПАТ). The [Stokomak price roster](https://stokomak.proverkanaceni.mk/) had 81 entries and no Усје label. Stores 285 and 345 (КИСЕЛА ВОДА and КИСЕЛА ВОДА 2) share coordinates in the local database, which cannot establish a match. Keep Usje separate from price comparisons until an address or retailer store code links it to a price feed.
+The [shared map](https://share.google/So3VYDySMAgZGq7L4) shows Борис Трајковски 12 near Булевар Србија. [Pakomak](https://pakomak.mk/Pages/Index/povratni_vending_masini?selectPage=prezemi_aplikacija) lists Стокомак Усје on Борис Трајковски. Use the receipt address for the branch and verify the exact entrance before replacing the pin shared with store 285. This is a correction to an existing store, outside the 29 missing pins. Stores 296 and 348 remain unresolved.
 
 ## Retailer directions (2)
 
