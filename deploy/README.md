@@ -71,7 +71,15 @@ Repo → Settings → Environments → `nas` (created by the first run, or add i
 - In `services/api/.env` and `services/ingest/.env`, set `DATABASE_URL=postgres://smetka:<password>@<SMETKA_PG_BIND>:5433/smetka`, then restart `smetka-api.service`. The admin app (which goes through that local API), the API and every ingest script then work on the NAS's data.
 - `pnpm db:snapshot` and `db:restore` still use the local Postgres container. To dump the NAS from the PC: `SMETKA_DB_DIRECT=1 pnpm db:snapshot -- "<desc>"` (with `DATABASE_URL` set to the NAS), which needs `pg_dump` 17 on the PC.
 
-**Daily dumps on the NAS:** `run_gold_daily.sh` ends with `scripts/db-snapshot.sh`, which inside the worker (`SMETKA_DB_DIRECT=1`) dumps straight from `postgres` to `$SMETKA_DATA_DIR/data/db-snapshots/` and keeps the newest 3. Copy one to the PC now and then; a NAS failure takes the folder with it.
+**Daily dumps on the NAS:** `run_gold_daily.sh` ends with `scripts/db-snapshot.sh`, which inside the worker (`SMETKA_DB_DIRECT=1`) dumps straight from `postgres` to `$SMETKA_DATA_DIR/data/db-snapshots/` and keeps the newest 3. A NAS failure takes that folder with it, so the run then uploads the dump, encrypted, off the NAS (`services/ingest/offsite_backup.py`).
+
+**Off-site copies (R2):** the dump holds account data (emails, password hashes, lists), so it goes encrypted to a bucket of its own, never the images bucket (`img.smetka.mk` serves that one publicly).
+1. Cloudflare → R2 → Create bucket, e.g. `smetka-backups`. Leave public access off: no custom domain, no r2.dev URL.
+2. R2 → Manage API tokens → Create: *Object Read & Write*, limited to that bucket. Put its keys in secrets `BACKUP_R2_ACCESS_KEY_ID` and `BACKUP_R2_SECRET_ACCESS_KEY` (without them the images token is used, which works only if it can reach every bucket).
+3. Variable `BACKUP_R2_BUCKET` = the bucket's name; secret `BACKUP_PASSPHRASE` = a long random passphrase. Save the passphrase in a password manager as well: GitHub never shows a secret again, and without it the copies can't be decrypted.
+4. Redeploy. Each night's log (`data/logs/gold_daily_*.log`) shows `=== off-site backup` and `uploaded … -> …`. To try it at once: `docker exec smetka-worker sh -c 'cd /app/services/ingest && uv run python offsite_backup.py'`.
+
+It keeps the newest 7, one per week for 4 weeks and one per month for 6 months (about 17 copies of ~200 MB, inside R2's free 10 GB). Restore: `uv run python offsite_backup.py --list`, then `--fetch <key> --out restore.dump` (decrypts and checks the sha256), then `pg_restore` as in step 4 above. Without the settings the step logs a warning and the run goes on.
 
 ### 6. Cloudflare Tunnel (DNS, HTTPS, no open ports)
 The home IP changes, so the site is served through a Cloudflare Tunnel: `cloudflared` on the NAS (`synology/tunnel/`) connects out to Cloudflare, and Cloudflare sends `smetka.mk` down it. No router forward, no reverse proxy, no certificate on the NAS, and an IP change doesn't matter.

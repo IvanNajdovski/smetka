@@ -15,6 +15,8 @@
 #   NEXT_PUBLIC_RECEIPTS_ENABLED  "true": receipt scanning for logged-in users (site + API)
 #   NEXT_PUBLIC_RECEIPT_PHOTO_READ_ENABLED  "true": receipt photos read by Gemini, with consent (site + API)
 #   GEMINI_API_KEY, GOOGLE_API_KEY, CLOUDFLARE_*, ... the worker's keys (secrets)
+#   BACKUP_R2_BUCKET (variable), BACKUP_PASSPHRASE (secret), optional BACKUP_R2_ACCESS_KEY_ID /
+#     BACKUP_R2_SECRET_ACCESS_KEY: the nightly dump's encrypted off-site copy
 #
 # Data layout under $SMETKA_DATA_DIR/data mirrors the repo's data/ folder
 # (archive/, logs/, uploads/, cache/, db-snapshots/), so every script's
@@ -155,6 +157,11 @@ services:
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: "${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}"
       CLOUDFLARE_R2_BUCKET_NAME: "${CLOUDFLARE_R2_BUCKET_NAME:-}"
       CLOUDFLARE_R2_PUBLIC_BASE_URL: "${CLOUDFLARE_R2_PUBLIC_BASE_URL:-}"
+      # the nightly dump's encrypted off-site copy (offsite_backup.py): a PRIVATE bucket
+      BACKUP_R2_BUCKET: "${BACKUP_R2_BUCKET:-}"
+      BACKUP_PASSPHRASE: "${BACKUP_PASSPHRASE:-}"
+      BACKUP_R2_ACCESS_KEY_ID: "${BACKUP_R2_ACCESS_KEY_ID:-}"
+      BACKUP_R2_SECRET_ACCESS_KEY: "${BACKUP_R2_SECRET_ACCESS_KEY:-}"
     volumes:
       - "${SMETKA_DATA_DIR}/data:/app/data"
     security_opt:
