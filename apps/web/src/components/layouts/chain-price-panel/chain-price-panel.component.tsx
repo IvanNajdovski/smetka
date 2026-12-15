@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, NewspaperIcon } from '@heroicons/react/20/solid';
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, InformationCircleIcon, NewspaperIcon } from '@heroicons/react/20/solid';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
-import { formatShortDay } from '@/utils/helpers/date.helpers';
 
 import { PRICE_BAR_FULL_PCT, PRICE_LEVEL_EVEN_PCT, PRICE_LEVEL_VISIBLE_DEPARTMENTS } from './chain-price-panel.constants';
 import type { IChainPricePanelProps } from './chain-price-panel.types';
@@ -23,6 +22,7 @@ const pctOff = (index: number) => Math.round((index - 1) * 100);
 export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: IChainPricePanelProps) => {
   const t = useTranslations('ChainHero');
   const locale = useLocale();
+  const [showInfo, setShowInfo] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const localName = useLocalName();
   const overall = priceLevel ? pctOff(priceLevel.index) : 0;
@@ -86,12 +86,34 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
 
       {priceMoves ? (
         <section aria-labelledby={`price-moves-${chainSlug}`} className={priceLevel ? 'border-t border-line pt-4' : ''}>
-          <p id={`price-moves-${chainSlug}`} className="text-xs font-medium tracking-wide text-slate uppercase">
-            {t('priceMoves', { since: formatShortDay(priceMoves.since, locale) })}
+          <div className="flex items-center gap-1">
+            <h3 id={`price-moves-${chainSlug}`} className="text-base font-semibold text-foreground">
+              {t('priceMoves')}
+            </h3>
+            <button
+              type="button"
+              aria-label={t('priceMovesInfo')}
+              aria-expanded={showInfo}
+              aria-controls={`price-info-${chainSlug}`}
+              onClick={() => setShowInfo((open) => !open)}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-2 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <InformationCircleIcon aria-hidden className="size-5" />
+            </button>
+          </div>
+          <p className="text-sm text-ink-2">
+            {t('priceMovesSince', {
+              since: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+                new Date(priceMoves.since),
+              ),
+            })}
+          </p>
+          <p id={`price-info-${chainSlug}`} hidden={!showInfo} className="mt-2 text-sm text-ink-2">
+            {t('priceMovesExplanation')}
           </p>
           {priceMoves.down + priceMoves.up > 0 ? (
             <>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-medium text-foreground">
+              <p className="mt-1.5 flex flex-col gap-1 text-base font-medium text-foreground">
                 <span className="inline-flex items-center gap-1">
                   <ArrowDownIcon aria-hidden className="size-4 text-teal" />
                   {t('pricesDown', { count: priceMoves.down })}
