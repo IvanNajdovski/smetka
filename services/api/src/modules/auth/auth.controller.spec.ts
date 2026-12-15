@@ -3,7 +3,7 @@ import type { FastifyRequest } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthController } from './auth.controller.js';
-import { EMAIL_REQUESTS_PER_ADDRESS, LOGIN_ATTEMPTS_PER_WINDOW } from './auth.constants.js';
+import { EMAIL_REQUESTS_PER_ADDRESS, LOGIN_ATTEMPTS_PER_WINDOW, SIGNUPS_PER_SENDER, SIGNUPS_SITE_PER_WINDOW } from './auth.constants.js';
 import type { AuthService } from './auth.service.js';
 
 const service = () =>
@@ -23,14 +23,31 @@ describe('AuthController', () => {
 
   it('refuses registration while sign-up is closed (the default)', async () => {
     const s = service();
-    await expect(new AuthController(s).register(input)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(new AuthController(s).register(input, req('9.9.9.9'))).rejects.toBeInstanceOf(ForbiddenException);
     expect(s.register).not.toHaveBeenCalled();
   });
 
   it('registers when AUTH_SIGNUP_ENABLED=true', async () => {
     process.env.AUTH_SIGNUP_ENABLED = 'true';
     const s = service();
-    await expect(new AuthController(s).register(input)).resolves.toEqual({ id: 'u1' });
+    await expect(new AuthController(s).register(input, req('9.9.9.9'))).resolves.toEqual({ id: 'u1' });
+  });
+
+  it('rate limits sign-up per address', async () => {
+    process.env.AUTH_SIGNUP_ENABLED = 'true';
+    const s = service();
+    const c = new AuthController(s);
+    for (let i = 0; i < SIGNUPS_PER_SENDER; i++) await c.register(input, req('4.4.4.4'));
+    await expect(c.register(input, req('4.4.4.4'))).rejects.toBeInstanceOf(HttpException);
+    await expect(c.register(input, req('5.5.5.5'))).resolves.toEqual({ id: 'u1' });
+    expect(s.register).toHaveBeenCalledTimes(SIGNUPS_PER_SENDER + 1);
+  });
+
+  it('caps sign-ups site-wide', async () => {
+    process.env.AUTH_SIGNUP_ENABLED = 'true';
+    const c = new AuthController(service());
+    for (let i = 0; i < SIGNUPS_SITE_PER_WINDOW; i++) await c.register(input, req(`6.6.${i >> 8}.${i & 255}`));
+    await expect(c.register(input, req('7.7.7.7'))).rejects.toBeInstanceOf(HttpException);
   });
 
   it('rate limits login per address', async () => {

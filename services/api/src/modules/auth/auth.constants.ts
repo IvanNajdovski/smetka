@@ -11,6 +11,12 @@ export const EMAIL_REQUESTS_PER_ADDRESS = 3;
 export const EMAIL_REQUESTS_SITE_PER_WINDOW = 100;
 export const EMAIL_WINDOW_MS = 60 * 60 * 1000;
 
+// sign-ups: each sends a confirm email, so per sender and a site-wide cap
+// kept under the mail provider's daily quota (Resend free: 100 a day)
+export const SIGNUPS_PER_SENDER = 5;
+export const SIGNUPS_SITE_PER_WINDOW = 30;
+export const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
 // reset and confirm links: tries per sender (guessing a token is hopeless,
 // but there's no reason to allow it)
 export const TOKEN_ATTEMPTS_PER_WINDOW = 20;

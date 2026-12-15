@@ -9,7 +9,6 @@ import {
   Post,
   Req,
   UseGuards,
-  UsePipes,
 } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 
@@ -52,6 +51,9 @@ import {
   LOGIN_ATTEMPTS_PER_WINDOW,
   LOGIN_ATTEMPTS_SITE_PER_WINDOW,
   LOGIN_WINDOW_MS,
+  SIGNUPS_PER_SENDER,
+  SIGNUPS_SITE_PER_WINDOW,
+  SIGNUP_WINDOW_MS,
   REFRESH_ATTEMPTS_PER_WINDOW,
   TOKEN_ATTEMPTS_PER_WINDOW,
 } from './auth.constants.js';
@@ -77,15 +79,17 @@ export class AuthController {
   private readonly emailAddressLimiter = new ReportRateLimiter(EMAIL_REQUESTS_PER_ADDRESS, Infinity, EMAIL_WINDOW_MS);
   /** reset and confirm links tried, per sender */
   private readonly tokenLimiter = new ReportRateLimiter(TOKEN_ATTEMPTS_PER_WINDOW, Infinity, LOGIN_WINDOW_MS);
+  /** sign-ups per sender and site-wide: each one sends a confirm email */
+  private readonly signupLimiter = new ReportRateLimiter(SIGNUPS_PER_SENDER, SIGNUPS_SITE_PER_WINDOW, SIGNUP_WINDOW_MS);
   /** refreshes per sender */
   private readonly refreshLimiter = new ReportRateLimiter(REFRESH_ATTEMPTS_PER_WINDOW, Infinity, LOGIN_WINDOW_MS);
 
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @UsePipes(new ZodValidationPipe(registerSchema))
-  async register(@Body() body: TRegisterInput) {
+  async register(@Body(new ZodValidationPipe(registerSchema)) body: TRegisterInput, @Req() req: FastifyRequest) {
     if (!isSignupEnabled()) throw new ForbiddenException('Sign-up is closed');
+    if (!this.signupLimiter.allow(senderOf(req.headers, req.ip))) throw tooMany();
     return this.authService.register(body);
   }
 

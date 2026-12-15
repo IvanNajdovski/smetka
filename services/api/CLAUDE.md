@@ -208,7 +208,8 @@ bcryptjs hashes, JWTs via `@nestjs/jwt` carrying `{ sub, email, role, tv, sid }`
 - **Limits** (`auth.constants.ts`, in memory per process): login per sender,
   site-wide and per account; email requests per sender and per address
   (past the address limit forgot-password answers as usual and sends
-  nothing); token tries per sender.
+  nothing); token tries per sender; sign-ups per sender and site-wide (each
+  sends a confirm email, so the site cap stays under the mail quota).
 - **Deleting** (`account-data.ts`, also used by Admin > Users): receipts and
   lines, followed products, notification log, then the user (lists, push
   rows, tokens cascade). Admin accounts are refused (their id is on review
