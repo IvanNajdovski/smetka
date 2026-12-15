@@ -12,7 +12,11 @@ The [Žito Ohrid listing](https://www.google.com/maps/search/?api=1&query=Zito+O
 
 Searches used branch names, storefront brands, street numbers and nearby landmarks. Candidates were compared with other stores in the same chain. A nearby address can identify a building without establishing which shop occupies it. The Maps links use place IDs so reviewers can reopen the results without committing Google coordinates or API responses. Follow the [ingest location guidance](../services/ingest/CLAUDE.md) before using any pin.
 
-The [shared Stokomak listing](https://share.google/So3VYDySMAgZGq7L4) identifies the chain. Its branch address could not be verified. Compare it with stores 296 and 348 before assigning it.
+## Stokomak Usje belongs outside the 29-store count
+
+The [shared listing](https://share.google/So3VYDySMAgZGq7L4) shows Борис Трајковски 12 near Булевар Србија and Servis GTG. [Pakomak](https://pakomak.mk/Pages/Index/povratni_vending_masini?selectPage=prezemi_aplikacija) identifies the site as **СТОКОМАК УСЈЕ** at Борис Трајковски бр. 12. The map identifies the branch area but does not settle the full unit number.
+
+Do not assign this listing to 296 (СИНГЕЛИЧ) or 348 (НОВОСЕЛСКИ ПАТ). The [Stokomak price roster](https://stokomak.proverkanaceni.mk/) had 81 entries and no Усје label. Stores 285 and 345 (КИСЕЛА ВОДА and КИСЕЛА ВОДА 2) share coordinates in the local database, which cannot establish a match. Keep Usje separate from price comparisons until an address or retailer store code links it to a price feed.
 
 ## Retailer directions (2)
 
