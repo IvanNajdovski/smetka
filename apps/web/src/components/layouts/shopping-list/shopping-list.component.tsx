@@ -17,12 +17,14 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
+import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
@@ -187,7 +189,9 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const priceOf = (id: string) => (trip && id in trip.prices ? trip.prices[id] : lowestOf.get(id));
   const isAtStore = (id: string) => Boolean(trip && id in trip.prices);
   // the trip's total, or every line at its lowest price
-  const estimate = trip ? trip.total : items.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
+  const lowestEstimate = estimatePrices(items, lowestOf);
+  const priced = trip ? items.filter(item => typeof trip.prices[item.id] === 'number').length : lowestEstimate.priced;
+  const estimate = trip ? trip.total : lowestEstimate.subtotal;
 
   if (isResolvingAuth || (!isAuthenticated && listId)) {
     return (
@@ -248,6 +252,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </span>
         ) : null}
       </div>
+      <ListStatus />
       {!isSaved ? (
         <p className="mt-1 text-sm text-slate">
           {t('intro')}
@@ -355,6 +360,10 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                   <p className="mt-0.5 text-2xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
                     {estimate > 0 ? formatDenars(estimate, locale) : '—'}
                   </p>
+                  {!trip && prices.isError ? <p className="text-xs text-danger">{t('pricesUnavailable')}</p> :
+                    priced < items.length && (trip || prices.isSuccess) ? (
+                      <p className="text-xs text-slate">{t('partialPrices', { priced, total: items.length })}</p>
+                    ) : null}
                 </div>
                 {left.length > 0 ? (
                   <button

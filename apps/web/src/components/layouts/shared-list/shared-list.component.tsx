@@ -14,6 +14,7 @@ import { localizeListName, parseShoppingList } from '@/context/shopping-list/Sho
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
+import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
@@ -75,7 +76,9 @@ export const SharedList = ({ token }: ISharedListProps) => {
   // a default name ("Shopping list 2") in the page's language, like the owner sees it
   const name = shared.data ? localizeListName(shared.data.name, t('defaultListName'), (number) => t('newListName', { number })) : '';
   const priceOf = (id: string) => (trip && id in trip.prices ? trip.prices[id] : lowestOf.get(id));
-  const estimate = trip ? trip.total : items.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
+  const lowestEstimate = estimatePrices(items, lowestOf);
+  const priced = trip ? items.filter(item => typeof trip.prices[item.id] === 'number').length : lowestEstimate.priced;
+  const estimate = trip ? trip.total : lowestEstimate.subtotal;
 
   const copy = async () => {
     if (!shared.data) return;
@@ -161,6 +164,10 @@ export const SharedList = ({ token }: ISharedListProps) => {
                   <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                     {estimate > 0 ? formatDenars(estimate, locale) : '—'}
                   </p>
+                  {!trip && prices.isError ? <p className="text-xs text-danger">{t('pricesUnavailable')}</p> :
+                    priced < items.length && (trip || prices.isSuccess) ? (
+                      <p className="text-xs text-slate">{t('partialPrices', { priced, total: items.length })}</p>
+                    ) : null}
                 </div>
                 <p className="shrink-0 text-sm text-ink-2">{t('leftCount', { count: items.length })}</p>
               </div>

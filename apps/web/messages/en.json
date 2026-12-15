@@ -610,7 +610,8 @@
       {
         "h": "Cookies and browser storage",
         "p": [
-          "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it."
+          "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it.",
+          "Guest shopping lists stay in this browser until you clear them or sign in, when we move them into your account. Pending changes to saved lists stay on this device until synchronized, even if you sign out. Anyone with a shared link can view the list until you stop sharing it or delete it."
         ]
       },
       {
@@ -1110,6 +1111,21 @@
     "defaultListName": "Shopping list",
     "newListName": "Shopping list {number}",
     "newList": "New shopping list",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Changes are pending. We’ll retry automatically.",
+    "retrySave": "Retry now",
+    "memoryOnly": "Keep this tab open until your changes are saved.",
+    "conflict": "“{name}” was edited elsewhere. Which changes should we keep?",
+    "keepMine": "Keep my edits",
+    "useServer": "Use saved version",
+    "mergeFull": "“{name}” would exceed 60 products. Remove some products or use the saved version.",
+    "undoRemoval": "Undo removal",
+    "duplicate": "Duplicate",
+    "copyName": "Copy of {name}",
+    "createFailed": "Could not create the list. Check your connection and the 20-list limit.",
+    "partialPrices": "Prices for {priced} of {total} products",
+    "pricesUnavailable": "Prices unavailable",
     "listName": "Shopping list name",
     "renameList": "Rename",
     "deleteList": "Delete",

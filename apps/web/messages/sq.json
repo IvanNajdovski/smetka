@@ -610,7 +610,8 @@
       {
         "h": "Cookies dhe memoria e shfletuesit",
         "p": [
-          "Faqja nuk vendos cookies. Nëse zgjidhni temë të çelët ose të errët, zgjedhja ruhet në memorien lokale të shfletuesit tuaj, në pajisjen tuaj, që faqja ta mbajë mend. Ajo nuk na dërgohet kurrë, dhe fshirja e të dhënave të faqes në shfletues e heq atë."
+          "Faqja nuk vendos cookies. Nëse zgjidhni temë të çelët ose të errët, zgjedhja ruhet në memorien lokale të shfletuesit tuaj, në pajisjen tuaj, që faqja ta mbajë mend. Ajo nuk na dërgohet kurrë, dhe fshirja e të dhënave të faqes në shfletues e heq atë.",
+          "Lista e blerjeve pa llogari mbetet në këtë shfletues derisa ta pastroni ose të hyni, kur e kalojmë në llogarinë tuaj. Ndryshimet në pritje ruhen në pajisje deri në sinkronizim, edhe kur dilni nga llogaria. Kushdo me lidhjen mund ta shohë listën derisa të ndaloni ndarjen ose ta fshini."
         ]
       },
       {
@@ -1110,6 +1111,21 @@
     "defaultListName": "Lista e blerjeve",
     "newListName": "Lista e blerjeve {number}",
     "newList": "Listë e re blerjesh",
+    "saving": "Po ruhet…",
+    "saved": "U ruajt",
+    "saveFailed": "Ndryshimet nuk u ruajtën. Do të provojmë përsëri.",
+    "retrySave": "Provo tani",
+    "memoryOnly": "Mbaje këtë skedë hapur derisa të ruhen ndryshimet.",
+    "conflict": "Lista “{name}” u ndryshua edhe diku tjetër. Cilat ndryshime të mbajmë?",
+    "keepMine": "Mbaj ndryshimet e mia",
+    "useServer": "Përdor versionin e ruajtur",
+    "mergeFull": "Lista “{name}” do të kishte mbi 60 produkte. Hiq disa ose përdor versionin e ruajtur.",
+    "undoRemoval": "Zhbëj heqjen",
+    "duplicate": "Dyfisho",
+    "copyName": "Kopje e {name}",
+    "createFailed": "Lista nuk u krijua. Kontrollo lidhjen dhe kufirin prej 20 listash.",
+    "partialPrices": "Çmime për {priced} nga {total} produkte",
+    "pricesUnavailable": "Çmimet nuk janë të disponueshme",
     "listName": "Emri i listës së blerjeve",
     "renameList": "Riemërto",
     "deleteList": "Fshi",

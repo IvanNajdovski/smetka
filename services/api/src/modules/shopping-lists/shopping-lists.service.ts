@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { and, desc, eq, sql } from 'drizzle-orm';
 
@@ -29,11 +29,7 @@ export class ShoppingListsService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   async list(userId: string): Promise<ISavedShoppingList[]> {
-    const rows = await this.db
-      .select()
-      .from(shoppingLists)
-      .where(eq(shoppingLists.userId, userId))
-      .orderBy(desc(shoppingLists.updatedAt));
+    const rows = await this.db.select().from(shoppingLists).where(eq(shoppingLists.userId, userId)).orderBy(desc(shoppingLists.updatedAt));
     return rows.map(toList);
   }
 
@@ -54,10 +50,27 @@ export class ShoppingListsService {
       .set({
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.items !== undefined ? { items: input.items } : {}),
-        updatedAt: new Date(),
+        // Clients receive milliseconds. Advance even on two writes in one clock tick.
+        updatedAt: sql`greatest(clock_timestamp(), ${shoppingLists.updatedAt} + interval '1 millisecond')`,
       })
-      .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
+      .where(
+        and(
+          eq(shoppingLists.id, id),
+          eq(shoppingLists.userId, userId),
+          // Older clients omit this field. New clients compare and write atomically.
+          input.expectedUpdatedAt
+            ? sql`date_trunc('milliseconds', ${shoppingLists.updatedAt}) = ${input.expectedUpdatedAt}::timestamptz`
+            : undefined,
+        ),
+      )
       .returning();
+    if (!row && input.expectedUpdatedAt) {
+      const [current] = await this.db
+        .select()
+        .from(shoppingLists)
+        .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)));
+      if (current) throw new ConflictException('List changed');
+    }
     if (!row) throw new NotFoundException('List not found');
     return toList(row);
   }
@@ -78,9 +91,7 @@ export class ShoppingListsService {
     const [row] = await this.db
       .update(shoppingLists)
       .set({
-        shareToken: isShared
-          ? sql`coalesce(${shoppingLists.shareToken}, ${randomBytes(16).toString('base64url')})`
-          : null,
+        shareToken: isShared ? sql`coalesce(${shoppingLists.shareToken}, ${randomBytes(16).toString('base64url')})` : null,
       })
       .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
       .returning();
@@ -108,13 +119,7 @@ export class ShoppingListsService {
       })
       .from(userProductStats)
       .innerJoin(goldProducts, eq(goldProducts.id, userProductStats.goldProductId))
-      .where(
-        and(
-          eq(userProductStats.userId, userId),
-          eq(userProductStats.muted, false),
-          eq(goldProducts.status, 'released'),
-        ),
-      )
+      .where(and(eq(userProductStats.userId, userId), eq(userProductStats.muted, false), eq(goldProducts.status, 'released')))
       .orderBy(sql`${userProductStats.lastPurchasedAt} desc nulls last`, desc(userProductStats.updatedAt))
       .limit(SHOPPING_LIST_MAX_LINES);
     const now = Date.now();

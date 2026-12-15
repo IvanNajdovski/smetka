@@ -33,6 +33,7 @@ export const createShoppingListSchema = z.object({
 // PATCH /shopping-lists/:id: a new name and/or every line (written whole)
 export const updateShoppingListSchema = z
   .object({
+    expectedUpdatedAt: z.string().datetime().optional(),
     name: z.string().trim().min(1).max(60).optional(),
     items: z.array(shoppingListLineSchema).max(SHOPPING_LIST_MAX_LINES).optional(),
   })

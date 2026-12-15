@@ -30,6 +30,11 @@ export interface IShoppingListSummary {
 }
 
 export interface IShoppingListContextValue {
+  saveState: import('./list-sync').SaveState;
+  retrySave: () => void;
+  conflictId?: string;
+  resolveConflict: (mine: boolean) => void;
+  undoRemoval?: () => void;
   items: IShoppingListItem[];
   /** signed in, with the lists loaded: lines are saved to the account */
   isSaved: boolean;
