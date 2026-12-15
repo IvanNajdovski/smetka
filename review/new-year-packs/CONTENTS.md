@@ -8,7 +8,7 @@ The NAS snapshot has 131 products in this category, including 89 released. Of th
 
 1. Open [remaining-70.csv](remaining-70.csv), sorted by evidence. Search the admin catalogue by the full product ID. The six-digit IDs in the older duplicate review are historical prefixes.
 2. Check [store-names.csv](store-names.csv) for the original spelling, year, seller and barcode. The 132 listings include multiple sellers for some products. A barcode on one listing does not verify the others.
-3. For ten of the 70 products, [candidate-items.csv](candidate-items.csv) has a breakdown to check against the pack. Filter by **both product_id and source_edition**. The 110 rows include competing editions and alternative matches. Never import the whole file.
+3. For eleven of the 70 products, [candidate-items.csv](candidate-items.csv) has a breakdown to check against the pack. Filter by **both product_id and source_edition**. The 119 rows include competing editions and alternative matches. Never import the whole file.
 4. Confirm each assortment against a local wrapper or a distributor specification. Check whether someone has already added contents using [check-coverage.sql](check-coverage.sql). Save quantities and the source URL. Only link an individual catalogue product when its flavour and size match. Leave uncertain links open.
 
 The files use UTF-8. Import barcodes as text. Unit amounts are per piece. A blank amount means unknown. Components use short English descriptions. Gifts and packaging are noted separately in the review notes. Liquids and solids have separate units.
@@ -20,10 +20,10 @@ The files use UTF-8. Import barcodes as text. Unit amounts are per piece. A blan
 | Strong | 2 | Check HiPP and Riegelein first. |
 | Candidate | 4 | Verify the local edition for Roshen 730 g, Žito 935 g and two Moja Kravica listings. |
 | Partial | 1 | Schogetten has a 5 × 100 g lead. Flavours are unknown. |
-| Conflict | 11 | Resolve differences in barcodes, weights, editions or product names. |
+| Conflict | 12 | Resolve differences in barcodes, weights, editions or product names. |
 | Check category | 1 | SPAR calls the Vincinni 460 g backpack Back to School. |
 | Identity only | 6 | The source identifies the product but omits its contents. |
-| Unresolved | 45 | No reliable itemization found. Use the recorded query and store names to request label photos. |
+| Unresolved | 44 | No reliable itemization found. Use the recorded query and store names to request label photos. |
 
 ### Two strongest leads
 
@@ -49,3 +49,11 @@ Three released Štark packs already have contents, but the snapshot lacks the fo
 | 243e1f40-1f27-4254-93ee-72c94769ede0 | Prima salted sticks 40 g | [Red 658 g](https://ananas.mk/proizvod/stark-novogodisno-paketce-crveno-658-g/7483774) |
 | 76758432-1ad4-4539-9790-c5cba5d23ee2 | Prima peanut sticks 100 g | [Green 856 g](https://ananas.mk/proizvod/stark-novogodisno-paketce-zeleno-856-g/7483780) |
 | 55ce97d6-d3b9-4a4d-9f9f-604a69feb04e | Prima salted sticks 95 g | [Yellow 1,046 g](https://ananas.mk/proizvod/stark-novogodisno-paketce-zolto-1046-g/7483778) |
+
+## Kraš 1,133 g follow-up
+
+The released Ramstore listing lacks a barcode and box type. Ramstore is the retailer. The catalogue now uses КРАШ Новогодишно Пакетче 1133г. The original store text remains in store-names.csv.
+
+[Reptil on Wolt](https://wolt.com/mk/mkd/skopje/venue/reptil-market-aerodrom/items/menucategory-2) labels a red box 1,133 g. Its listing data also uses code 022309, GTIN 3850102505944 and the [same front photo](https://imageproxy.wolt.com/assets/6b101bf6616e1047156a1c7f) for a 1,145 g box. [Paket.mk](https://www.paket.mk/product/kra-novogodishno-paketche-crvena-kutia-1145gr) gives that GTIN and nine items totaling 1,145 g, 12 g over the target.
+
+The nine candidate rows describe only the 1,145 g edition. Obtain a Ramstore back-label photo showing weight, barcode and assortment before linking components or merging the pending Type C red box.
