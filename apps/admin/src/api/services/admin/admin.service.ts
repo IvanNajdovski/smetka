@@ -26,6 +26,7 @@ import type {
   TUpdateChainInput,
   TUpdateManufacturerInput,
   TReviewQueueQueryInput,
+  TSetStoreHoursInput,
   TAllRunsQueryInput,
 } from '@smetka/validation';
 
@@ -193,6 +194,8 @@ export const resolveListingCheck = (silverProductId: string, body: TResolveListi
   apiClient.resolveListingCheck(silverProductId, body);
 
 export const listHeldGold = (query: TReviewQueueQueryInput) => apiClient.listHeldGold(query);
+export const listStoreHoursReview = (query: TReviewQueueQueryInput) => apiClient.listStoreHoursReview(query);
+export const setStoreHours = (storeId: string, body: TSetStoreHoursInput) => apiClient.setStoreHours(storeId, body);
 
 export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
 export const listCopyrightImages = (limit?: number, offset?: number) => apiClient.listCopyrightImages(limit, offset);
@@ -201,6 +204,7 @@ export const replaceGoldImage = (productId: string, imageId: string, file: File,
 export const flagGoldImage = (productId: string, imageId: string, body: TFlagGoldImageInput) =>
   apiClient.flagGoldImage(productId, imageId, body);
 export const listMissingImages = (query: TMissingImagesQueryInput) => apiClient.listMissingImages(query);
+export const listBrokenImages = (limit: number, offset: number) => apiClient.listBrokenImages(limit, offset);
 
 export const decideImageSuggestion = (id: string, body: TDecideImageSuggestionInput) =>
   apiClient.decideImageSuggestion(id, body);

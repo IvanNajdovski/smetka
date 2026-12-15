@@ -1,4 +1,14 @@
-import type { TAdminListQuery, TAdminSilverListQuery, TUpdateAdminGoldInput, TUpdateAdminSilverInput, TUpdateAdminUserInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TAdminSilverListQuery,
+  TUpdateAdminGoldInput,
+  TCreateGoldPackItemInput,
+  TUpdateGoldPackItemInput,
+  TUpdateAdminSilverInput,
+  TUpdateAdminUserInput,
+  TUpdateStoreStatusInput,
+  TUpdateStoreLocationInput,
+} from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -6,6 +16,9 @@ import { apiClient } from '@/api/api-client';
 // search, quick filters and pages, one contract for all five
 export const pageManufacturers = (query: Partial<TAdminListQuery>) => apiClient.pageManufacturers(query);
 export const pageChains = (query: Partial<TAdminListQuery>) => apiClient.pageChains(query);
+export const pageChainStores = (slug: string, query: Partial<TAdminListQuery>) => apiClient.pageChainStores(slug, query);
+export const setStoreLocation = (storeId: string, body: TUpdateStoreLocationInput) => apiClient.setStoreLocation(storeId, body);
+export const setStoreStatus = (storeId: string, body: TUpdateStoreStatusInput) => apiClient.setStoreStatus(storeId, body);
 export const pageBrands = (query: Partial<TAdminListQuery>) => apiClient.pageBrands(query);
 
 export const pageUsers = (query: Partial<TAdminListQuery>) => apiClient.pageUsers(query);
@@ -21,4 +34,8 @@ export const getGold = (id: string) => apiClient.getGold(id);
 export const updateGold = (id: string, body: TUpdateAdminGoldInput) => apiClient.updateGold(id, body);
 export const checkGoldLink = (goldId: string, silverId: string) => apiClient.checkGoldLink(goldId, silverId);
 export const linkGoldListing = (goldId: string, silverId: string) => apiClient.linkGoldListing(goldId, silverId);
+export const addGoldPackItem = (goldId: string, body: TCreateGoldPackItemInput) => apiClient.addGoldPackItem(goldId, body);
+export const updateGoldPackItem = (goldId: string, itemId: string, body: TUpdateGoldPackItemInput) =>
+  apiClient.updateGoldPackItem(goldId, itemId, body);
+export const deleteGoldPackItem = (goldId: string, itemId: string) => apiClient.deleteGoldPackItem(goldId, itemId);
 export const splitGoldListings = (goldId: string, silverIds: string[]) => apiClient.splitGoldListings(goldId, silverIds);

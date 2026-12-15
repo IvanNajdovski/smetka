@@ -128,6 +128,12 @@ export const ChainAdminCard = ({ chain, today }: IChainAdminCardProps) => {
           </div>
           <div className="text-xs text-slate">{chain.slug}</div>
         </div>
+        <Link
+          href={`/chains/${chain.slug}`}
+          className="ml-auto shrink-0 rounded-lg border border-line px-2.5 py-1 text-xs text-foreground hover:border-ink-2/40"
+        >
+          Stores & hours →
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

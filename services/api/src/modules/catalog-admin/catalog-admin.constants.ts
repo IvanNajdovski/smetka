@@ -53,3 +53,8 @@ export const manufacturerSearch = (term?: string): SQL | undefined =>
     (p) => sql`manufacturers.name_en ilike ${p}`,
     (p) => sql`exists (select 1 from manufacturer_translations t where t.manufacturer_id = manufacturers.id and t.name ilike ${p})`,
   ]);
+
+// a gold image (alias `i`) the public site can't show: a local `/uploads/...`
+// path that never reached R2, from an upload through an API without the
+// CLOUDFLARE_R2_* settings (To review > Broken photo)
+export const BROKEN_IMAGE_URL: SQL = sql`i.url like '/uploads/%'`;

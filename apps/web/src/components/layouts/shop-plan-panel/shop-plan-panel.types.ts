@@ -15,6 +15,18 @@ export interface IShopTripSummary {
   total: number;
   /** the one stop's chain; absent when the trip has several stops */
   storeName?: string;
+  /** every stop, in trip order: its chain (logos on the list's card) and
+   *  the products bought there (the list's per-store sections on a split trip) */
+  chains: {
+    storeId: string;
+    name: string;
+    /** the store's own name ("Веро 9"), for the section header */
+    storeName: string;
+    logoUrl?: string;
+    logoOnDark?: boolean;
+    productIds: string[];
+    subtotal: number;
+  }[];
 }
 
 export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];
@@ -22,5 +34,5 @@ export type TShopMaxKm = (typeof SHOP_MAX_KM_OPTIONS)[number];
 export type TShopLocation =
   | { status: 'idle' }
   | { status: 'locating' }
-  | { status: 'found'; lat: number; lng: number }
+  | { status: 'found'; lat: number; lng: number; /** 'pin': placed on the map by the visitor */ source: 'browser' | 'pin' }
   | { status: 'unavailable' };

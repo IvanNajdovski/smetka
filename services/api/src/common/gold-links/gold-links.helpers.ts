@@ -131,6 +131,11 @@ export async function mergeGold(db: TSqlRunner, keeperId: string, memberIds: str
     await db.execute(sql`update user_product_stats set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
     await db.execute(sql`update receipt_lines set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
     await db.execute(sql`update notification_log set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
+    // pack contents (0101): the member's own lines, and lines naming it as an item
+    await db.execute(sql`update gold_pack_items set pack_gold_product_id = ${keeperId} where pack_gold_product_id = ${memberId}`);
+    await db.execute(sql`
+      update gold_pack_items set item_gold_product_id = case when pack_gold_product_id = ${keeperId} then null else ${keeperId}::uuid end
+      where item_gold_product_id = ${memberId}`);
     await db.execute(sql`update gold_merge_candidates set keeper_gold_product_id = ${keeperId} where keeper_gold_product_id = ${memberId}`);
     await db.execute(sql`
       update gold_products k set status = 'released', release_blockers = null,

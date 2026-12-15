@@ -67,7 +67,8 @@ def run() -> None:
                 skipped += 1
                 continue
             try:
-                r = client.get(image_url)
+                # some brand sites refuse images requested without their own page as the referrer
+                r = client.get(image_url, headers={"Referer": str(httpx.URL(image_url).copy_with(path="/", query=None))})
                 r.raise_for_status()
                 ext = guess_extension(image_url, r.headers.get("content-type"))
                 (OUT_DIR / f"{image_id}{ext}").write_bytes(r.content)

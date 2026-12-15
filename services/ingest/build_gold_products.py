@@ -1512,6 +1512,13 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
                 (merge_id, keep_id),
             )
             cur.execute("update product_label_data set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
+            # pack contents (0101): the merged product's lines, and lines naming it as an item
+            cur.execute("update gold_pack_items set pack_gold_product_id = %s where pack_gold_product_id = %s", (keep_id, merge_id))
+            cur.execute(
+                """update gold_pack_items set item_gold_product_id = case when pack_gold_product_id = %s then null else %s::uuid end
+                   where item_gold_product_id = %s""",
+                (keep_id, keep_id, merge_id),
+            )
             move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
             # a released product stays live when merged into a pending one
             cur.execute(

@@ -16,7 +16,19 @@ Three processes from one build:
 - `dist/public` (`PublicModule`, `pnpm start:public`): what the deployed
   website needs: `landing`, `health`, `site-reports`' three POST routes,
   `auth` and `watchlist` (log in, saved products), `shop` (the shopping list's plan), `/uploads/`,
-  CORS for GET, POST and DELETE, no multipart. A module the public site
+  CORS for GET, POST and DELETE from `https://smetka.mk` and
+  `https://www.smetka.mk` only (`CORS_ORIGINS`, comma-separated, replaces
+  that list; `common/cors/cors.helpers.ts`), no multipart. To point a local
+  `next dev` at the live API, go through the site's own `/api` rewrite
+  (`API_INTERNAL_URL=https://smetka.mk/api`,
+  `NEXT_PUBLIC_API_URL=http://localhost:<port>/api`): a direct cross-origin
+  call from localhost is refused. Per-visitor limits (`common/traffic/`):
+  keyed on `cf-connecting-ip`, per minute: product routes 120, POST /shop/*
+  60, the rest 600; over it, 429 with `retry-after`. A request without that
+  header is the site's own server (SSR, sitemaps) and is never limited;
+  `/landing/sitemap` answers only it. Logs the busiest IPs hourly. Change a
+  limit in `TRAFFIC_GROUPS`, checking a real browsing session's calls first
+  (the home page alone makes ~20 listing calls). A module the public site
   needs goes into `public.module.ts` too; never admin. `receipts` is added
   only with `RECEIPTS_ENABLED=true` (the deploy sets it from the
   `NEXT_PUBLIC_RECEIPTS_ENABLED` variable).
@@ -590,6 +602,19 @@ The older array endpoints stay for the pickers.
   - brand and category are recomputed on both products;
   - the only listing can't be unlinked, or moved by a link (merge instead).
 
+  **Pack contents** (`gold_pack_items`, migration 0101): a gift or New Year
+  pack's lines as the seller printed them, each optionally linked to the
+  item's gold product. `POST /admin/gold/:id/pack-items {label, quantity?,
+  itemGoldProductId?, sourceUrl?}`, `PATCH .../pack-items/:itemId` (label,
+  quantity, `itemGoldProductId`; null unlinks) and `DELETE`; each returns the
+  detail, which carries `packItems` and `inPacks` (packs listing this
+  product). A pack can't hold itself. `mergeGold` moves both sides to the
+  keeper (an item merged into its own pack is unlinked). The public
+  `GET /landing/products/:id` carries `packContents` (lines, an item's
+  product only when released with a photo) and `inPacks`. It also carries `partBrands` (the linked parts' brands in full, contents order, for
+  the page's "About the brand" blocks), and list products (`loadBrands`) get `brands`, the same
+  parts' brands, which the web shows instead of `brand`.
+
   Every section has an `unreleased` filter (To review's New tabs): silver
   with its check pending or flagged; brands, makers and chains on no
   released gold product.
@@ -698,6 +723,23 @@ ingest, see the ingest scheduler) and `POST :id/ingest/stop`. Same shape
 as the brand endpoints. Chains have no cover image any more: the
 `chains.image_url` column is left over, nothing reads it.
 
+Stores (migration 0100): `GET :slug/stores` (the admin's `/chains/<slug>`,
+paged in SQL, filters differ / oneSource / noHours / closed) returns each
+store with its three weeks from `store_opening_hours` (`site`, `google`,
+`manual`) and its status; `PATCH stores/:storeId/status` sets
+`business_status` and `business_status_manual` (the Google scripts then
+leave it); `PATCH stores/:storeId/location` sets a person's pin (and
+optionally the street) as `geocode_source = 'manual'`, confidence 1, which
+the daily store upsert and the pin scripts keep. The admin parses what is
+pasted (coordinates, a place link's `!3d!4d`, `@lat,lng`) in the browser;
+a short maps.app.goo.gl link has no coordinates until opened. Both lists share `review-queue/store-hours.queries.ts`
+(`storeHoursCte`): the weeks as JSON and a `reason` (differ, google_only,
+site_only, no_hours, done = manual hours; null = chain and Google agree).
+The chains' synthetic stores (national/online/company) are left out.
+To review > Store hours (`GET/POST /admin/to-review/store-hours[/:storeId]`)
+lists the non-agreeing stores; the POST replaces a store's `manual` week
+(a day left out = unknown, no periods = closed, up to two periods).
+
 ### Quality review (`quality-review`, `/admin/review`)
 
 Spot-check samples instead of queues: `GET gold?mode=random|low_confidence|cross_chain|price_spread&chain=&limit=&offset=`,
@@ -771,6 +813,12 @@ Queues of decisions `services/ingest` left for a person, each with a count
   English names), most chains first, in the Images group shape with no
   suggestions, so the same card uploads and removes. `looseOnly` (default
   true) keeps unbranded ones; `counts.missingImages` counts those.
+- `GET /admin/catalog/image-suggestions/broken?limit=&offset=` (the Broken
+  photo tab): gold products with an image on a local `/uploads/...` path
+  (`BROKEN_IMAGE_URL`), which the public site can't show: an upload through
+  an API without the `CLOUDFLARE_R2_*` settings keeps the file on that
+  machine only. Same group shape and card as No photo (upload a new one,
+  Remove the broken one); `counts.brokenImages` counts products.
 - `GET listings` / `POST listings/:silverProductId {action: approve|split}`:
   gold products with listings `release_gold.py` flagged or hasn't checked,
   **one item per gold product** (`IListingCheckGroup`: `open` listings,
@@ -852,7 +900,13 @@ product is dropped. Plus the chain's flyers from its latest
 `fetch_flyers.py` run that haven't expired, by `position`, and the slide's
 `brands`: the chain's `CHAIN_BRANDS` brands (with a logo) with the most
 released gold it listed in the last 14 days (its own label counts, other
-chains' don't). `GET /landing/hero/chains` is the quick part (chains, flyers,
+chains' don't). Each slide also gets `priceLevel` (`priceLevels()`: the
+department price indexes weighted by products compared, 100+ compared,
+and every department, most compared first) and `priceMoves`
+(`priceMovesByChain()`: shelf prices, the regular price where on promotion,
+of released first-class gold that moved over 1% between the oldest and the
+newest of the chain's own kept `gold_chain_prices` days, 100+ products
+priced on both, with the department that changed most). `GET /landing/hero/chains` is the quick part (chains, flyers,
 day, all-brands `brands`; cheap queries) so the web draws the tabs before the
 slow highlights. No auth. Both are cached in memory for 10 minutes; a stale
 value is served while it rebuilds in the background, and the hero is built
@@ -992,7 +1046,7 @@ Department rows also carry `subcategories` (each with its product count,
 biggest first, from the same `cur` CTE) for the row's own chips.
 
 `GET /landing/chains/:slug` is the chain page: the enabled chain (404
-otherwise), its highlights and flyers taken from the cached hero slide (so
+otherwise), its highlights, flyers, `priceLevel` and `priceMoves` taken from the cached hero slide (so
 they match the home page; empty when the chain has no slide), and its
 stores (not `excluded_from_comparison`) with coordinates from
 `services/ingest`'s `geocode_stores.py`. `approximate` is
@@ -1075,9 +1129,20 @@ day's new listings, then every gold pass). Once every chain is in (after
 each `run_daily.py` and `poll_daily.py` it runs `day_complete.py`: exit 0 =
 today's run_daily finished and every probed chain was ingested; 17:00
 fallback) it refreshes the site's prices once (`chain_stats.py --day
-<today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`). Only
+<today>` + `fetch_flyers.py`, no run row, `prices_refresh.log`); a chain not
+in by then keeps its earlier prices, and a poll that brings in more parsed
+stores (`store_days`) after the refresh refreshes them again. Only
 `gold_runs` with source `scheduler` count as "gold ran tonight". Gold is
 outside the MK queue: it takes hours.
+- **Slow chains** (`SLOW_CHAINS`, Tinex: ~2,000 pages paced 20 s apart,
+  ~12.5 h): the 11:00 run takes `--except=tinex`, and a second 11:00 job,
+  `run_daily_slow` (`run_daily.py --no-silver tinex`, log
+  `run_daily_slow.log`), runs in a queue of its own beside the MK queue, then
+  refreshes prices. Catch-up checks each job on its own. "Ingest now" sends
+  Tinex to that queue too (a run row of its own when the request also names
+  other chains), so it never holds up the other chains or the polls. When
+  Tinex was in the 11:00 run, its one process held the MK queue all day:
+  the next 11:00 run was skipped and the polls waited behind it.
 - **Manual ingest** ("Ingest now" on the admin Chains page):
   `POST /admin/chains/:id/ingest` inserts an `ingest_runs` row with job
   `manual`, status `queued` and `requested_chains` (migration 0083; 409

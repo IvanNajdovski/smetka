@@ -327,6 +327,12 @@ export class CatalogAdminController {
     );
   }
 
+  // To review > Broken photo: images on a local path the public site can't show
+  @Get('image-suggestions/broken')
+  async listBrokenImages(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.listBrokenImages(Math.min(Number(limit) || 20, 100), Math.max(Number(offset) || 0, 0));
+  }
+
   // To review > No photo: loose goods with no image, for the admin to upload
   @Get('image-suggestions/missing')
   async listMissingImages(@Query(new ZodValidationPipe(missingImagesQuerySchema)) query: TMissingImagesQuery) {

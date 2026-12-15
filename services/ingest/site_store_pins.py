@@ -13,7 +13,7 @@ Spar: spar.mk/markets carries every store's pin (store_number, lat, lng,
 no street) in its Next.js payload; matched on the "M.<n>" of our names.
 
 A pin is applied (geocode_source = 'site', confidence 0.95) unless:
-  - the store's pin comes from the chain's feed (left alone);
+  - the store's pin comes from the chain's feed or a person (left alone);
   - it lies outside North Macedonia, or more than MAX_TOWN_KM from the other
     exact pins of the store's town;
   - another store of the chain has the same pin (one link copied to two pages).
@@ -340,6 +340,9 @@ def run(chain: str, apply: bool) -> None:
             e["rule"] = "shared_pin"
         elif e["source"] == "feed":
             e["rule"] = "feed_kept"
+        elif e["source"] == "manual":
+            # a person's pin from the admin
+            e["rule"] = "manual_kept"
         else:
             town = e["town"] or store_town(e.get("city"), e["name"], e.get("street"))
             others = [p for p in town_pins.get(town or "", []) if (p[0], p[1]) != (e["lat"], e["lng"])]

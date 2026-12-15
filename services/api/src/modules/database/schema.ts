@@ -15,6 +15,7 @@ import {
   primaryKey,
   smallint,
   text,
+  time,
   timestamp,
   unique,
   uniqueIndex,
@@ -225,6 +226,9 @@ export const stores = pgTable(
     // CLOSED_TEMPORARILY or CLOSED_PERMANENTLY, with when it was fetched
     businessStatus: varchar('business_status', { length: 24 }),
     businessStatusCheckedAt: timestamp('business_status_checked_at', { withTimezone: true }),
+    // set by a person on the admin's chain page: the Google scripts leave
+    // business_status alone (migration 0100)
+    businessStatusManual: boolean('business_status_manual').notNull().default(false),
     // a branch of a chain priced nationally (dm, Eurofarm): shown on the
     // chain page's map, matched by receipts, never given prices (those stay
     // on the chain's one synthetic store); migration 0071
@@ -244,6 +248,34 @@ export const stores = pgTable(
       table.externalId,
     ),
     uniqueIndex('stores_store_no_idx').on(table.storeNo),
+  ],
+);
+
+// Opening hours per store, weekday (ISO 1 Monday .. 7 Sunday) and source:
+// 'site' (the chain's own data), 'google' (Places regularOpeningHours) or
+// 'manual'. One row per opening period (a lunch break makes two); a closed
+// day is one row with opens/closes NULL; no row = unknown. Written by
+// services/ingest's store_hours.py (migration 0100).
+export const storeOpeningHours = pgTable(
+  'store_opening_hours',
+  {
+    storeId: uuid('store_id')
+      .notNull()
+      .references(() => stores.id, { onDelete: 'cascade' }),
+    source: varchar('source', { length: 16 }).notNull(),
+    weekday: smallint('weekday').notNull(),
+    period: smallint('period').notNull().default(0),
+    opens: time('opens'),
+    closes: time('closes'),
+    // the text the hours were read from
+    raw: text('raw'),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.storeId, table.source, table.weekday, table.period] }),
+    check('store_opening_hours_weekday_check', sql`${table.weekday} BETWEEN 1 AND 7`),
+    check('store_opening_hours_source_check', sql`${table.source} IN ('site', 'google', 'manual')`),
+    check('store_opening_hours_times_check', sql`(${table.opens} IS NULL) = (${table.closes} IS NULL)`),
   ],
 );
 
@@ -912,6 +944,38 @@ export const productLabelData = pgTable(
       .on(table.goldProductId, table.source)
       .where(sql`${table.goldProductId} is not null`),
     check('product_label_data_barcode_or_gold_check', sql`${table.barcode} is not null or ${table.goldProductId} is not null`),
+  ],
+);
+
+// what a pack holds (migration 0101): one row per contents line as the
+// seller printed it ("Milka Alpine 80 г"), linked to the item's gold product
+// once found. The rows go with the pack; a deleted item only clears the
+// link. A gold merge moves both sides to the keeper.
+export const goldPackItems = pgTable(
+  'gold_pack_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    packGoldProductId: uuid('pack_gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    itemGoldProductId: uuid('item_gold_product_id').references(() => goldProducts.id, { onDelete: 'set null' }),
+    label: varchar('label', { length: 200 }).notNull(),
+    quantity: smallint('quantity').notNull().default(1),
+    position: smallint('position').notNull().default(0),
+    // the page the contents were read from
+    sourceUrl: varchar('source_url', { length: 1024 }),
+    createdBy: uuid('created_by').references(() => appUsers.id),
+    ...createdAt,
+  },
+  (table) => [
+    index('gold_pack_items_pack_gold_product_id_idx').on(table.packGoldProductId, table.position),
+    index('gold_pack_items_item_gold_product_id_idx').on(table.itemGoldProductId),
+    index('gold_pack_items_created_by_idx').on(table.createdBy),
+    check('gold_pack_items_quantity_check', sql`${table.quantity} BETWEEN 1 AND 99`),
+    check(
+      'gold_pack_items_not_self_check',
+      sql`${table.itemGoldProductId} IS NULL OR ${table.itemGoldProductId} <> ${table.packGoldProductId}`,
+    ),
   ],
 );
 
@@ -1756,7 +1820,7 @@ export const ingestRuns = pgTable(
   'ingest_runs',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // poll_daily | run_daily | run_rs_daily | manual
+    // poll_daily | run_daily | run_daily_slow | run_rs_daily | manual
     job: varchar('job', { length: 32 }).notNull(),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),

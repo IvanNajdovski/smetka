@@ -28,6 +28,9 @@ const ConfirmModal = lazy(() =>
 const ImagePreviewModal = lazy(() =>
   import('@/components/modals/image-preview-modal/image-preview-modal.component').then((m) => ({ default: m.ImagePreviewModal })),
 );
+const ShopPinModal = lazy(() =>
+  import('@/components/modals/shop-pin-modal/shop-pin-modal.component').then((m) => ({ default: m.ShopPinModal })),
+);
 
 // the only place the open modal is rendered; each modal's code loads when
 // it is first opened
@@ -53,6 +56,8 @@ export const ModalRenderer = () => {
         return <ConfirmModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ImagePreview:
         return <ImagePreviewModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.ShopPin:
+        return <ShopPinModal config={current.config} onClose={onClose} />;
     }
   })();
 

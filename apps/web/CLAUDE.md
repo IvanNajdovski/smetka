@@ -27,7 +27,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `1.104`), so a server-rendered page would differ from the browser. The Albanian was written by Claude: have a native speaker
   review it.
 - **Links**: `Link`, `useRouter` and `usePathname` come from
-  `@/i18n/navigation` (they keep the locale), never `next/link`.
+  `@/i18n/navigation` (they keep the locale), never `next/link`. That `Link`
+  prefetches only on hover, touch or focus (`navigation/intent-link`); pass
+  `prefetch` to get Next.js's scroll-into-view prefetch for one link.
   `navigation/language-switcher` in the header swaps only the locale.
 - **Header nav**: wide screens (`md`+) show `navigation/chains-menu` (a Headless
   UI `Menu` of every chain plus "All chains", `/chains`), a Brands link
@@ -180,10 +182,28 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   or "Not in these stores", counted on each department accordion's header,
   and the lines show the picked tab's prices ("Today at X" as the total).
   All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
-  once by the list layout); `layouts/shop-plan-header` (place and
-  `navigation/shop-store-tabs`) sits above the list on every screen, so a
-  phone picks the store first, and `layouts/shop-plan-panel` (the trip) sits
-  beside the list on wide screens and under it on a phone.
+  once by the list layout). The page has two Headless UI tabs
+  (`ShoppingListTabEnum`): **List** (the lines to tick off, with the count
+  left) and **Where to buy** (`layouts/shop-plan-header`: place and
+  `navigation/shop-store-tabs`; then `layouts/shop-plan-panel`: the trip, map,
+  stops and what the picked store lacks; an amber count on the tab when it
+  lacks some). The plan is computed in the list layout either way, so the
+  List tab prices lines at the picked store and marks the missing ones; the
+  total card (the trip's chain logos from `tripSummary.chains`, its total,
+  what the store lacks, progress) has "Change store" / "Pick a store" for
+  the second tab, which ends with "Back to the list". The tab bar is sticky
+  while the list scrolls; the open tab is kept as `#where`
+  (`SHOPPING_LIST_WHERE_HASH`) so a reload mid-shopping stays put. The
+  Where to buy panel remounts on each visit, so the map sizes itself. The
+  panel's summary box (total, coverage, `cards/shop-plan-trip-bar`) shows
+  only for a split trip: a single store's total and coverage are on its
+  picked store tab already.
+  The plan covers the whole list, ticked lines too, so ticking one in a shop
+  never re-plans the rest onto other stores. A split trip (2+ stops) turns
+  the List tab from departments into one section per stop ("Buy at Vero",
+  its store, subtotal, count; `tripSummary.chains[].productIds`), what no
+  stop has last; its card's logos take turns with
+  `indicators/flip-logos`, the same component as the mix's store tab.
   The account tabs
   are Lists · Receipts · My products: `/lists` (`layouts/lists-page`) shows
   each saved list as `cards/shopping-list-summary-card` (every photo in
@@ -201,19 +221,21 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   − qty +, tap to tick off (ticked lines sink in their group, "Clear ticked"), and `lists/shop-product-search` behind "Add
   products". `useShopPlan` answers "where to buy" for the
   unticked lines (`POST /shop/plan`, quantities debounced 600 ms): the
-  visitor's location by default (asked when the panel opens, sent rounded
-  to 3 decimals), the remembered town (`smetka.shopTown`, `GET /shop/towns`)
-  meanwhile and when it's denied; picking a town over the location sets
-  `smetka.shopWhere = 'town'` and the location isn't asked again until
-  "Use my location". With the location, a 1 / 3 / 5 km switch (default 3,
+  start is the browser's location (asked when the panel opens, sent rounded
+  to 3 decimals) or a pin the visitor dropped (`modals/shop-pin-modal`, a
+  MapLibre map: tap, drag, "Use this pin"; kept in `smetka.shopPin` and
+  used over the location until "Use my location"). No town picker: with
+  neither, the panel asks for one. `layouts/shop-location-bar` holds the
+  two bare buttons and the km switch, at the end of the list's tab row
+  (in the shared list's header). With a start, a 1 / 3 / 5 km switch (default 3,
   `smetka.shopKm`) is sent as `maxKm`: no store beyond it is shown. The
   answer is a row of store tabs (ARIA tabs, swiped sideways): the cheapest
   single store ("Best"), then every other chain's store (`others`,
   most of the list first, then cheapest for the same products), each with
   its total, a found meter and a teal/amber "N den less/more for the same N"
-  badge (`compareStore`), and first of all a "Cheapest mix" tab, shown only when the
-  API's split saves at least 10% and 100 den against the cheapest store
-  (`savingSplit`). The picked tab is the trip: `cards/shop-plan-trip-bar`
+  badge (`compareTrips`), and first of all a "Cheapest mix" tab, shown only when the
+  API's split finds more products or saves at least 10% and 100 den against the cheapest store
+  (`bestSplit`). Chain tabs add stops for exclusive items (up to three stores total), with a switch to shop only at the selected chain. The picked tab is the trip: `cards/shop-plan-trip-bar`
   (in the answer card) draws it as one bar split per stop by item count,
   with a chip per store (count, subtotal) and a savings pill. Stops render as
   `cards/shop-plan-store-card`s (quantities shown as "2 ×") with the
@@ -276,7 +298,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
   `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
-- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the logo panel with the flyers under it; paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
+- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
   steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
   `GET /landing/hero` then fills two highlight rows, skeletons until then;
   each highlight row is its own Embla row of `product-card`s, with "View
@@ -296,7 +318,8 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the next page loading at the row's end; under the brands and "Show more", all brands, top 30 by products, on the tilted `band` ribbon, from `GET /landing/hero/chains`), then
   `layouts/home-about` and `layouts/app-teaser`. Every page ends with
   `layouts/site-footer` (chains from `GET /landing/hero/chains`, home
-  sections, contact, language). Nested carousels pass
+  sections, contact with the Facebook and Instagram links from
+  `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
@@ -378,10 +401,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Chain page**: `/chains/[slug]` (`layouts/chain-page`, opened from the
   hero's logo, the department page's heading and the product page's price
   rows; product cards don't link chains, the card is already a link): the
-  chain with website, store count and flyers, its hero highlights
+  chain with website and store count, the same `chain-price-panel` as its
+  hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, then everything it
-  sells on the compare list. **Server-rendered**: `page.tsx` fetches
+  `maps/store-map` beside a list with a town filter, everything it
+  sells on the compare list, and its brands. Its flyers sit in the header
+  under the buttons as `lists/flyer-link-list` rows (small cover, name,
+  dates; 2 columns from sm), `#flyers`, where the hero's flyer link lands. **Server-rendered**: `page.tsx` fetches
   `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
   `API_URL` overrides the base on the server), passes it as react-query
   `initialData`, sets `generateMetadata` and revalidates hourly. Anything a
@@ -440,7 +466,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
   release 1; under the best price, every chain's price, cheapest first
   (the cheapest a tinted, teal-bordered card, the others with "+N den"
-  against it); then the brand and maker; an `unconfirmed`
+  against it); for a pack, `lists/pack-contents-list` ("What's in the
+  pack", each line linked to its product when it has a page; on an item,
+  "Also in these packs"); then the brand and maker (a set or pack: one "About the brand" block per
+  part brand, `partBrands`; its title line and its cards name those brands too, joined by "+",
+  falling back to its own brand when no part is linked); an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
   "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
   `secondClass` offer is treated the same way with a "2nd class" chip, and
@@ -480,8 +510,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `/brands`) have titles and descriptions in the page's language (`metaTitle`
   / `metaDescription` / `categoryMeta*` messages) and print a
   `BreadcrumbList` plus an `ItemList` of the pages they link to
-  (`breadcrumbJsonLd()`, `itemListJsonLd()`). The sitemap also lists every
-  department and subcategory page. A brand with no products is `noindex`.
+  (`breadcrumbJsonLd()`, `itemListJsonLd()`). A brand with no products is `noindex`.
   A product that 404s asks `getProductRedirect()` and answers with a 308 to
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
@@ -490,10 +519,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (one file until 50,000 URLs, then split with `generateSitemaps()` and list
   each part in `robots.ts`); company pages and chain pages have files of
   their own, `app/sitemap_manufacturers.xml/route.ts` and
-  `app/sitemap_chains.xml/route.ts` (route handlers writing the XML by hand:
+  `app/sitemap_chains.xml/route.ts`, and so do the department and
+  subcategory pages, `app/sitemap_categories.xml/route.ts` from the
+  product rows (route handlers writing the XML by hand:
   Next's `sitemap.ts` convention can't take those names), from the same
   endpoint's `companies` and `chains`, all listed in `robots.ts`. The chains
-  file has one `<url>` per chain and language (mk, en, sq), each with all
+  and categories files have one `<url>` per page and language (mk, en, sq), each with all
   three hreflang alternates and mk as `x-default`;
   `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`

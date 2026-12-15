@@ -37,6 +37,15 @@ describe('JPEG XL uploads', () => {
     expect(detectImageMimeType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'image/svg+xml')).toBe('image/svg+xml');
   });
 
+  it('recognises an SVG sent with no type or a generic one (kras.hr Ki-Ki and Bajadera logos, 2026-12-15)', () => {
+    const svg = Buffer.from('<svg width="430" height="203" viewBox="0 0 430 203" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>');
+    const declared = Buffer.from('\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generator: Illustrator -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x">\n<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+    expect(detectImageMimeType(svg, '')).toBe('image/svg+xml');
+    expect(detectImageMimeType(svg, 'application/octet-stream')).toBe('image/svg+xml');
+    expect(detectImageMimeType(declared, 'text/xml')).toBe('image/svg+xml');
+    expect(detectImageMimeType(Buffer.from('<html><svg></svg></html>'), '')).toBe('');
+  });
+
   it('decodes to RGBA pixels', async () => {
     const image = await decodeJxlToRgba(await readFile(FIXTURE));
     expect([image.width, image.height, image.data.length]).toEqual([600, 400, 600 * 400 * 4]);

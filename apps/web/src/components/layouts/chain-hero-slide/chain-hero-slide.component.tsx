@@ -14,7 +14,7 @@ import { BrandRibbon } from '@/components/lists/brand-ribbon/brand-ribbon.compon
 import { ChainNewProducts } from '@/components/lists/chain-new-products/chain-new-products.component';
 import { ChainHighlightList } from '@/components/lists/chain-highlight-list/chain-highlight-list.component';
 import { highlightText } from '@/components/lists/chain-highlight-list/chain-highlight-list.helpers';
-import { FlyerList } from '@/components/lists/flyer-list/flyer-list.component';
+import { ChainPricePanel } from '@/components/layouts/chain-price-panel/chain-price-panel.component';
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
 
 import type { IChainHeroSlideProps } from './chain-hero-slide.types';
@@ -23,8 +23,9 @@ import type { IChainHeroSlideProps } from './chain-hero-slide.types';
 // colour (chains.brand_color, as --chain; the theme's teal when unset) tints
 // the card and draws the accent bar, the logo and name lead, the slide's top
 // claim is the big number with buttons to its deals and the chain page, and
-// its logo sits on its colour in its own panel (wide screens), the current
-// flyers on their own row under it. A paid place (heroPosition 1-3) says "Promoted". Below: the lead
+// beside it a panel on its colour with its price level against the other
+// chains and this week's shelf price moves (ChainPricePanel), the current
+// flyers a link at its foot. A paid place (heroPosition 1-3) says "Promoted". Below: the lead
 // claim's products, the other highlight rows, then the brands sold there.
 export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChainHeroSlideProps) => {
   const t = useTranslations('ChainHero');
@@ -36,12 +37,13 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
     ? highlightText(lead, th, localName({ mk: lead.departmentName, en: lead.departmentNameEn, sq: lead.departmentNameSq }))
     : undefined;
   const dealsHref = lead ? `/chains/${chain.slug}/${lead.departmentId}` : `/chains/${chain.slug}`;
+  const hasPrices = Boolean(details?.priceLevel || details?.priceMoves);
   const accent = { '--chain': chain.brandColor ?? 'var(--color-teal)' } as CSSProperties;
 
   return (
     <article
       style={accent}
-      className="relative isolate overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
+      className="relative isolate overflow-hidden border-y border-line sm:rounded-card sm:border-x bg-[color-mix(in_oklab,var(--chain)_7%,var(--color-background))]"
     >
       <div aria-hidden className="h-1.5 bg-(--chain)" />
 
@@ -106,10 +108,10 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             <p className="text-lg text-ink-2">{t('fallbackLead', { chain: chain.name })}</p>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Link
               href={dealsHref}
-              className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              className={`inline-flex items-center justify-center gap-1 rounded-control bg-ink px-2 py-2.5 text-[13px] font-medium whitespace-nowrap text-paper sm:gap-1.5 sm:px-4 sm:text-sm ${lead ? '' : 'col-span-2'} transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal`}
             >
               {lead ? t('viewDeals') : t('viewChain', { chain: chain.name })}
               <ArrowRightIcon aria-hidden className="size-4" />
@@ -117,7 +119,7 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
             {lead ? (
               <Link
                 href={`/chains/${chain.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                className="inline-flex items-center justify-center gap-1 rounded-control border border-line bg-surface px-2 py-2.5 text-[13px] font-medium whitespace-nowrap text-foreground sm:gap-1.5 sm:px-4 sm:text-sm transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
               >
                 <BuildingStorefrontIcon aria-hidden className="size-4 text-ink-2" />
                 {t('storesAndOffers')}
@@ -128,37 +130,52 @@ export const ChainHeroSlide = ({ slide, details, loadingDetails, eager }: IChain
 
         <div
           className={`relative min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface ${
-            flyers?.length ? 'flex' : 'hidden lg:flex'
+            hasPrices || loadingDetails || flyers?.length ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          {/* one box on the chain's colour. With flyers, the flyers fill it,
-              large and centred from lg (the logo is already beside the name); a
-              phone sees them in a row. Without flyers it shows the logo, from lg
-              only (on a phone the logo sits beside the name). */}
-          <div aria-hidden className="absolute inset-0 bg-(--chain)/15" />
-          <div aria-hidden className={`relative hidden min-h-64 flex-1 items-center justify-center ${flyers?.length ? '' : 'lg:flex'}`}>
-            {chain.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-              <img
-                src={resolveAssetUrl(chain.logoUrl)}
-                alt=""
-                loading={eager ? 'eager' : 'lazy'}
-                className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
-              />
-            ) : null}
-          </div>
-          {flyers?.length ? (
-            <div className="relative px-4 pt-3 pb-2 lg:flex lg:min-h-64 lg:flex-1 lg:flex-col lg:justify-center lg:p-6">
-              <p className="text-xs font-medium tracking-wide text-ink-2 uppercase lg:sr-only">{t('flyers')}</p>
-              <FlyerList flyers={flyers} chainName={chain.name} large />
+          {/* one box on the chain's colour: its price level and this week's
+              price moves, with the flyers as a link under them. Before the
+              numbers load, a placeholder; a chain with no numbers shows its
+              logo (from lg; on a phone the logo sits beside the name). */}
+          <div aria-hidden className="absolute inset-0 bg-(--chain)/10" />
+          {loadingDetails && !details ? (
+            <div className="relative flex flex-col gap-3 p-5 sm:p-6">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-9 w-56 max-w-full" />
+              <Skeleton className="h-3 w-48" />
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-3 w-full" />
+              ))}
             </div>
-          ) : null}
+          ) : hasPrices ? (
+            <ChainPricePanel
+              chainSlug={chain.slug}
+              priceLevel={details?.priceLevel}
+              priceMoves={details?.priceMoves}
+              flyers={flyers}
+            />
+          ) : (
+            <>
+              <div aria-hidden className="relative hidden min-h-64 flex-1 items-center justify-center lg:flex">
+                {chain.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
+                  <img
+                    src={resolveAssetUrl(chain.logoUrl)}
+                    alt=""
+                    loading={eager ? 'eager' : 'lazy'}
+                    className={`h-28 w-56 rounded-card p-5 ${logoPlateClass(chain.logoOnDark)} object-contain shadow-lg shadow-ink/10`}
+                  />
+                ) : null}
+              </div>
+              {flyers?.length ? <ChainPricePanel chainSlug={chain.slug} flyers={flyers} /> : null}
+            </>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-t border-line px-5 py-6 sm:px-8">
+      <div className="flex flex-col gap-6 border-t border-line px-5 py-6 max-sm:[--product-row-margin:-1.25rem] sm:px-8">
         {loadingDetails ? (
-          <div className="-ml-3 flex overflow-hidden">
+          <div className="-ml-3 flex overflow-hidden max-sm:-mr-5 max-sm:-ml-8">
             {Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="shrink-0 basis-[88%] pl-3 sm:basis-1/3 lg:basis-1/4">
                 <Skeleton className="h-40 rounded-card sm:h-80" />

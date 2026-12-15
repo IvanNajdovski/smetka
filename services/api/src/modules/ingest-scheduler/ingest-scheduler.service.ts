@@ -35,6 +35,10 @@ const GOLD_DAILY_SOURCE = 'scheduler';
 // data/logs/freshness_trial.md)
 const FRESHNESS_TRIAL_UNTIL = '2026-11-16';
 const TIME_ZONE = 'Europe/Skopje';
+// chains whose archive takes most of the day (Tinex: ~2,000 pages paced 20 s
+// apart, ~12.5 h): their own job (run_daily_slow) in their own queue, so the
+// 11:00 run, the polls and "Ingest now" never wait for them
+const SLOW_CHAINS = ['tinex'];
 // "Stop ingest": SIGTERM to the script's process group, SIGKILL if it is
 // still there after this long
 const STOP_GRACE_MS = 30_000;
@@ -62,7 +66,9 @@ const STOP_GRACE_MS = 30_000;
  * Manual ingests (the admin's "Ingest now"): the API queues an ingest_runs
  * row (job 'manual', status 'queued', requested_chains); a cron here claims
  * queued rows every minute and runs run_daily.py --no-silver for those
- * chains in the MK queue, then refreshes prices.
+ * chains in the MK queue, then refreshes prices. SLOW_CHAINS (Tinex, ~12.5 h)
+ * run in a queue of their own, at 11:00 as job run_daily_slow and on request,
+ * so they never hold up the other chains.
  *
  * Each run gets an ingest_runs or gold_runs row (the admin Runs page): opened
  * here, its id passed to the script as SMETKA_INGEST_RUN_ID or
@@ -100,6 +106,7 @@ export class IngestSchedulerService implements OnModuleInit {
   private readonly catchUpEnabled: boolean;
   private readonly alertWebhookUrl: string | undefined;
   private dailyRunning = false;
+  private slowDailyRunning = false;
   private pollRunning = false;
   private rsDailyRunning = false;
   private goldRunning = false;
@@ -112,10 +119,16 @@ export class IngestSchedulerService implements OnModuleInit {
   // the Skopje day the site's prices were last refreshed for (in memory: a
   // restart refreshes once more, which is harmless)
   private pricesDay: string | undefined;
+  // stores with a parsed list for pricesDay when its refresh ran: a chain
+  // whose poll lands later (after the 17:00 fallback) refreshes them again
+  private pricesStores = 0;
   // run_daily.py and poll_daily.py both parse MK days and end with
   // new_listings.py's silver step; run them one after the other, never
   // side by side
   private mkQueue: Promise<void> = Promise.resolve();
+  // SLOW_CHAINS' runs, one after the other but beside the MK queue (other
+  // chains, other stores: their parses don't touch each other's rows)
+  private slowQueue: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly config: ConfigService,
@@ -164,7 +177,7 @@ export class IngestSchedulerService implements OnModuleInit {
           job: 'run_daily',
           // a catch-up leaves chains already parsed today alone: re-parsing
           // them is the slow rebuild path and kept the NAS's CPU full for hours
-          args: catchUp ? ['--no-silver', '--missing-only'] : ['--no-silver'],
+          args: [...(catchUp ? ['--no-silver', '--missing-only'] : ['--no-silver']), `--except=${SLOW_CHAINS.join(',')}`],
         }),
       );
     } finally {
@@ -173,10 +186,34 @@ export class IngestSchedulerService implements OnModuleInit {
     if (this.inFreshnessTrial()) {
       await this.runPlainScript('freshness_trial.py', ['compare'], 'freshness_trial.log');
     }
-    // whatever the import's exit code (a site down mustn't hold prices back).
-    // Tinex's ~10 h archive ends after the 17:00 fallback: refresh again then
+    // whatever the import's exit code (a site down mustn't hold prices back)
     if (this.pricesDay === this.skopjeNow().day) await this.refreshPrices('run_daily.py ended after the refresh');
     else await this.refreshPricesIfDayComplete('run_daily.py ended');
+  }
+
+  // 11:00 too, beside runDaily: SLOW_CHAINS in their own queue. Prices are
+  // refreshed when they end (after the 17:00 fallback on most days)
+  @Cron('0 11 * * *', { name: 'ingest-run-daily-slow', timeZone: TIME_ZONE })
+  async runSlowDaily(catchUp = false): Promise<void> {
+    if (!this.enabled) return;
+    if (this.slowDailyRunning) {
+      this.logger.warn(`run_daily.py ${SLOW_CHAINS.join(' ')} already queued or running — skipping this trigger`);
+      return;
+    }
+    this.slowDailyRunning = true;
+    try {
+      await this.inSlowQueue(() =>
+        this.runScript('run_daily.py', 'run_daily_slow.log', {
+          run: 'ingest',
+          job: 'run_daily_slow',
+          args: [...(catchUp ? ['--no-silver', '--missing-only'] : ['--no-silver']), ...SLOW_CHAINS],
+        }),
+      );
+    } finally {
+      this.slowDailyRunning = false;
+    }
+    if (this.pricesDay === this.skopjeNow().day) await this.refreshPrices(`run_daily.py ${SLOW_CHAINS.join(' ')} ended after the refresh`);
+    else await this.refreshPricesIfDayComplete(`run_daily.py ${SLOW_CHAINS.join(' ')} ended`);
   }
 
   // 10:05, during the trial only: the biggest Viola/Stokomak/Zito store's
@@ -233,12 +270,29 @@ export class IngestSchedulerService implements OnModuleInit {
     } finally {
       this.pollRunning = false;
     }
+    if (this.enabled && this.pricesDay === this.skopjeNow().day) {
+      // the day's refresh ran before this chain was in; until now it showed its earlier prices
+      if ((await this.parsedStores(this.pricesDay)) > this.pricesStores) await this.refreshPrices('a chain came in after the refresh');
+      return;
+    }
     await this.refreshPricesIfDayComplete('every chain is in');
+  }
+
+  // stores with a parsed price list for the day (store_days)
+  private async parsedStores(day: string): Promise<number> {
+    const [row] = await this.db.execute<{ n: number }>(sql`select count(*)::int as n from store_days where day = ${day}::date`);
+    return row?.n ?? 0;
   }
 
   private inMkQueue(job: () => Promise<void>): Promise<void> {
     const run = this.mkQueue.then(job);
     this.mkQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private inSlowQueue(job: () => Promise<void>): Promise<void> {
+    const run = this.slowQueue.then(job);
+    this.slowQueue = run.catch(() => undefined);
     return run;
   }
 
@@ -287,7 +341,9 @@ export class IngestSchedulerService implements OnModuleInit {
     const { day } = this.skopjeNow();
     try {
       this.logger.log(`refreshing the site's prices for ${day}: ${why}`);
+      const stores = await this.parsedStores(day).catch(() => 0);
       await this.runPlainScript('chain_stats.py', ['--day', day], 'prices_refresh.log');
+      this.pricesStores = stores;
       await this.runPlainScript('fetch_flyers.py', [], 'prices_refresh.log');
       this.pricesDay = day;
       // the day's push notifications, once today's prices are in (one per
@@ -375,7 +431,21 @@ export class IngestSchedulerService implements OnModuleInit {
           .orderBy(ingestRuns.startedAt)
           .limit(1);
         if (!next) break;
-        const chainSlugs = (next.chains ?? []).filter((c) => /^[a-z0-9_]+$/.test(c));
+        const requested = (next.chains ?? []).filter((c) => /^[a-z0-9_]+$/.test(c));
+        // SLOW_CHAINS go to their own queue (a run row of their own when the
+        // request also names other chains), not waited for here
+        const slow = requested.filter((c) => SLOW_CHAINS.includes(c));
+        const chainSlugs = requested.filter((c) => !SLOW_CHAINS.includes(c));
+        if (slow.length && !chainSlugs.length) {
+          const claimed = await this.db
+            .update(ingestRuns)
+            .set({ status: 'running', startedAt: new Date(), logFile: 'data/logs/manual_ingest.log' })
+            .where(and(eq(ingestRuns.id, next.id), eq(ingestRuns.status, 'queued')))
+            .returning({ id: ingestRuns.id });
+          if (claimed.length) void this.runSlowManual(slow, next.id);
+          continue;
+        }
+        if (slow.length) void this.runSlowManual(slow);
         let ran = false;
         // it stays 'queued' while an 11:00 run or a poll holds the MK queue,
         // and is claimed only when its turn comes (Stop ingest may take it
@@ -408,6 +478,20 @@ export class IngestSchedulerService implements OnModuleInit {
       this.logger.warn(`manual ingest queue failed: ${(err as Error).message}`);
     } finally {
       this.manualRunning = false;
+    }
+  }
+
+  // a manual ingest of SLOW_CHAINS in their queue; runId: the request's own
+  // row, when it named only them
+  private async runSlowManual(chains: string[], runId?: string): Promise<void> {
+    try {
+      this.logger.log(`manual ingest (own queue): ${chains.join(', ')}`);
+      await this.inSlowQueue(() =>
+        this.runScript('run_daily.py', 'manual_ingest.log', { run: 'ingest', job: 'manual', args: ['--no-silver', ...chains], runId }),
+      );
+      if (this.pricesDay === this.skopjeNow().day) await this.refreshPrices(`manual ingest of ${chains.join(', ')}`);
+    } catch (err) {
+      this.logger.warn(`manual ingest of ${chains.join(', ')} failed: ${(err as Error).message}`);
     }
   }
 
@@ -474,6 +558,10 @@ export class IngestSchedulerService implements OnModuleInit {
   private async catchUp(): Promise<void> {
     try {
       const now = this.skopjeNow();
+      if (now.minutes >= 11 * 60 && (await this.needsRun('ingest', 'run_daily_slow', now.dayStart))) {
+        this.logger.warn(`catch-up: no finished run_daily_slow today — starting run_daily.py ${SLOW_CHAINS.join(' ')}`);
+        void this.runSlowDaily(true);
+      }
       if (now.minutes >= 11 * 60 && (await this.needsRun('ingest', 'run_daily', now.dayStart))) {
         // gold follows when it ends
         this.logger.warn('catch-up: no finished run_daily today — starting run_daily.py for the chains missing today');

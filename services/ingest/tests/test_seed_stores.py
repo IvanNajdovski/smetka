@@ -55,3 +55,17 @@ def test_daily_reseed_keeps_a_street_filled_in_for_a_label_only_store(conn, seed
     assert conn.execute("select address from stores where chain_id = %s", (chain,)).fetchone()[0] == "Fshati Batincë"
     upsert_stores(conn, chain, [row | {"address": "ул. Нова 1"}])  # a real address from the chain wins
     assert conn.execute("select address from stores where chain_id = %s", (chain,)).fetchone()[0] == "ул. Нова 1"
+
+
+def test_daily_reseed_keeps_a_location_a_person_set(conn, seed):
+    """A pin and street moved by hand in the admin (geocode_source 'manual')
+    survive the chain's feed, coordinates included (KAM's roster has them)."""
+    chain = seed.chain("kam")
+    row = {"external_id": "7", "name": "КАМ 7", "address": "ул. Стара 1", "city": "Скопје", "lat": 42.0, "lng": 21.5}
+    upsert_stores(conn, chain, [row])
+    conn.execute("""update stores set lat = 41.977132, lng = 21.443735, geocode_source = 'manual',
+                    geocode_confidence = 1, address = 'ул. Нова 2' where chain_id = %s""", (chain,))
+    upsert_stores(conn, chain, [row])
+    lat, lng, conf = _store(conn, chain)
+    assert (float(lat), float(lng), float(conf)) == (41.977132, 21.443735, 1.0)
+    assert conn.execute("select geocode_source, address from stores where chain_id = %s", (chain,)).fetchone() == ("manual", "ул. Нова 2")

@@ -160,20 +160,62 @@ group by 2
 """
 
 
-def fill_gold_chain_prices(cur, day: dt.date) -> int:
+# A chain whose list for the day isn't parsed yet (Tinex's ~12 h download, a
+# chain still downloading at the 17:00 fallback, a failed parse) would have no
+# rows that day and show on the site with no prices. It keeps its latest
+# earlier day's rows instead, at most this many days old, until its list lands
+# and the next refresh replaces them.
+CARRY_DAYS = 3
+
+# the enabled chains with no gold_chain_prices of their own on the day, and
+# their latest earlier day within CARRY_DAYS
+CARRY_FROM_SQL = """
+select t.chain_id, max(t.day) from gold_chain_prices t join chains c on c.id = t.chain_id and c.enabled
+where t.day < %(day)s::date and t.day >= %(day)s::date - %(carry)s
+  and not exists (select 1 from gold_chain_prices x where x.day = %(day)s::date and x.chain_id = t.chain_id)
+group by 1
+"""
+
+
+def carry_forward(cur, day: dt.date, carried: dict, table: str, columns: str) -> None:
+    """Copy each carried chain's rows of `table` from its earlier day to `day`
+    (`carried`: chain id -> that day)."""
+    for chain_id, from_day in carried.items():
+        cur.execute(f"""delete from {table} where day = %s and chain_id = %s""", (day, chain_id))
+        cur.execute(f"""insert into {table} (day, chain_id, {columns})
+                        select %s, chain_id, {columns} from {table}
+                        where chain_id = %s and day = %s""", (day, chain_id, from_day))
+
+
+def fill_gold_chain_prices(cur, day: dt.date) -> tuple[int, dict]:
     """Replace the day's gold_chain_prices and chain_day_stores and drop days
-    older than a week; returns how many gold_chain_prices rows."""
+    older than a week; a chain not parsed that day keeps its latest earlier
+    rows (`carry_forward`). Returns how many gold_chain_prices rows, and the
+    carried chains (chain id -> the day their rows came from)."""
     cur.execute('delete from gold_chain_prices where day = %s or day < %s::date - %s',
                 (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
     cur.execute(GOLD_CHAIN_PRICES_SQL, {'day': day})
     n = cur.rowcount
+    cur.execute(CARRY_FROM_SQL, {'day': day, 'carry': CARRY_DAYS})
+    carried = dict(cur.fetchall())
+    carry_forward(cur, day, carried, 'gold_chain_prices',
+                  'gold_product_id, second_class, price, regular, stores, price_low, price_high, grade')
+    if carried:
+        cur.execute('select count(*) from gold_chain_prices where day = %s and chain_id = any(%s)',
+                    (day, list(carried)))
+        n += cur.fetchone()[0]
+        cur.execute('select id, slug from chains where id = any(%s)', (list(carried),))
+        slugs = dict(cur.fetchall())
+        print(f'{day}: not parsed yet, kept earlier prices: '
+              + ', '.join(f'{slugs[c]} ({d})' for c, d in sorted(carried.items(), key=lambda x: slugs[x[0]])))
     cur.execute('delete from chain_day_stores where day = %s or day < %s::date - %s',
                 (day, day, GOLD_CHAIN_PRICES_KEEP_DAYS))
     cur.execute(CHAIN_DAY_STORES_SQL, {'day': day})
+    carry_forward(cur, day, carried, 'chain_day_stores', 'stores')
     # fresh statistics: without them the API's window queries over this table
     # get nested-loop plans that run for minutes
     cur.execute('analyze gold_chain_prices')
-    return n
+    return n, carried
 
 
 def flag_unconfirmed(cur, day: dt.date) -> int:
@@ -191,12 +233,14 @@ def flag_unconfirmed(cur, day: dt.date) -> int:
 
 def run(day: dt.date, prices_only: bool = False) -> int:
     with db.connect() as conn, conn.cursor() as cur:
-        prices = fill_gold_chain_prices(cur, day)
+        prices, carried = fill_gold_chain_prices(cur, day)
         print(f'{day}: {prices} gold chain price(s)')
         if prices_only:
             conn.commit()
             return prices
         unconfirmed = flag_unconfirmed(cur, day)
+        carry_forward(cur, day, carried, 'unconfirmed_prices',
+                      'gold_product_id, price, market_price, stores, stores_30d')
         print(f'{day}: {unconfirmed} unconfirmed chain price(s)')
         out = [str(i) for i in out_of_scope_main_ids(cur)]
         cur.execute(SQL, {'day': day, 'out': out, 'spread': MAX_SPREAD})
@@ -209,6 +253,8 @@ def run(day: dt.date, prices_only: bool = False) -> int:
             [(day, chain, dept, n, promos, disc, compared,
               round(idx, 3) if idx is not None and compared >= MIN_OVERLAP else None)
              for chain, dept, n, promos, disc, compared, idx in rows])
+        carry_forward(cur, day, carried, 'chain_department_stats',
+                      'department_id, products, promos, max_discount_pct, products_compared, price_index')
         conn.commit()
         with_index = sum(1 for r in rows if r[6] is not None and r[5] >= MIN_OVERLAP)
         print(f'{day}: {len(rows)} chain/department rows, {with_index} with a price index')

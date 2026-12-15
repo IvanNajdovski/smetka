@@ -120,6 +120,10 @@ build_gold_products.py   -> gold_products   one row per real product across chai
   for that day's new listings (`new_listings.py`), gold `sync`, then `multi-chain-merge` only
   if sync finished, then `split_gold_variants.py`
   and `split_bad_gold_groups.py`, a gold-brand sync from members,
+  `fill-english`, `fix_name_sizes.py --apply` (the stored size appended to
+  gold names that print none, never "1 count" or loose 1 kg; spirits' ages
+  written "N Години" / "N Year Old" on gold and silver; each apply logs a
+  `_revert.json` in `data/logs/`),
   `flag_gold_sizes.py --apply` (gold names that state a different size
   than the size columns -> `gold_size_reviews`, the `/admin/to-review`
   Sizes tab; a reading is `suggested` only when the readings share a unit
@@ -297,6 +301,14 @@ live before assuming it matches anything here.
   keeps a week. A relink, silver check or gold category change shows on the
   site after the next fill; `chain_stats.py --prices-only [--day]` refills
   only this table (about a minute).
+- **A chain not parsed yet keeps its earlier prices**: a chain with no
+  rows of its own on the day (Tinex's ~12 h download, a chain still
+  downloading at the 17:00 fallback, a failed parse) gets its latest
+  earlier day's `gold_chain_prices`, `chain_day_stores`,
+  `unconfirmed_prices` and `chain_department_stats` copied to the day
+  (`carry_forward`, at most `CARRY_DAYS` = 3 days old; enabled chains only),
+  so the site never shows it priceless. The next refresh after its list
+  lands replaces them (`tests/test_chain_stats_carry.py`).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
   lists into `chain_flyers` (`position` = the page's order, 0 = main) and
   `data/uploads/flyers/<chain>/` (PDF + page-1 cover, or a cover + viewer
@@ -314,8 +326,12 @@ live before assuming it matches anything here.
 
 **Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
 `stores.geocode_source` says where a pin came from (migration 0070):
-`feed` (KAM's roster), `nominatim`, `osm`, `google` or `site` (the chain's
-own store pages, `site_store_pins.py`).
+`feed` (KAM's roster), `nominatim`, `osm`, `google`, `site` (the chain's
+own store pages, `site_store_pins.py`) or `manual` (a person, on the
+admin's chain page). A `manual` pin and its street are kept by
+`seed_stores.py`'s daily upsert (even against feed coordinates), and
+`site_store_pins.py` / `google_store_locations.py` skip it
+(`tests/test_seed_stores.py`).
 - `geocode_stores.py` (dry run, `--apply`, `--chain`): stores without `lat`
   through OSM's Nominatim (1 request a second, generic User-Agent with no
   contact, answers cached in `data/cache/geocode/`, log
@@ -355,6 +371,28 @@ own store pages, `site_store_pins.py`).
   by stores at different addresses goes to review
   (`data/logs/google_store_review_<ts>.tsv`). The key's daily cap is small
   (~100 searches): it stops on a 429 and a rerun continues from the cache.
+  Places picked by hand from that review are written at confidence 0.9
+  (the site treats anything lower as approximate: no map pin, no
+  distance); 4 hand picks that share a pin with a store at another address
+  stay at 0.85 until checked (Ramstore Север, Охрид Експрес, Тетово 3, Spar
+  M.1 Штип).
+- `store_hours.py --chain X` (dry run, `--apply`, `--no-google`): opening
+  hours into `store_opening_hours` (migration 0100), the chain's own
+  (`site`, a reader per chain in `SITE_SOURCES`: KAM's roster
+  WorkingHours = Mon-Sat, SundayWorkingHours = Sunday) beside Google's
+  (`regularOpeningHours`: Place Details for stores with a place id, else
+  google_store_locations' search and matching; cached in
+  `data/cache/google_places_hours/`, a pricier Places field, so ask before
+  a chain's first run). Report `data/logs/store_hours_<chain>_<ts>.md`:
+  agree / differ (which days) / one source. A person's week (`manual`, from
+  the admin) wins on the site, day by day: a day one source doesn't name
+  comes from the next (Ramstore names no Sunday on 29 stores; Google's
+  fills it), and "differ" compares only days both name. Done: KAM
+  (2026-12-10: 65 agree, 3 differ, 17 Google ambiguous), Ramstore
+  (2026-12-11: 25 agree, 7 differ, 4 ambiguous; Вардар and Хоме 2 look
+  swapped between the chain and Google). `stores.business_status_manual` = a person set the
+  status on the admin chain page; this script and
+  `google_store_locations.py` leave such a status alone.
 - `site_store_pins.py --chain kipper|spar|zegin|zito` (dry run, `--apply`):
   pins and street addresses from a chain's own site, on demand only.
   - Kipper: each kipper.mk store page has Град/Адреса/Општина and a Google
@@ -1148,6 +1186,17 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   images, applied only when accepted.
 - `match_brand_website_images.py` crawls brands' own sites (JSON-LD
   products). It needed per-site work for most brands; search scales better.
+- **Every image search collects label data too** (user rule, 2026-12-15):
+  the page a photo comes from often prints the barcode, nutrition and
+  ingredients. Scrape them in the same pass (empty when absent), save them
+  with the source URL in `data/brand-catalogs/`, and load them: barcodes
+  into `gold_product_barcodes`, the label into `product_label_data` (by
+  barcode, or `gold_product_id` when the page has none; source named after
+  the site). Report them beside the photos.
+- **Save all research in `data/brand-catalogs/`** (user rule): catalogs
+  (PDF + text), product lists with sizes and URLs, image URLs, cut-out
+  photos and maker evidence, with a section in its README, in the same
+  turn they're found. Check there before researching a brand again.
 
 ## Python gotchas seen here
 

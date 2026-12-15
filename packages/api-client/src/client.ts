@@ -51,6 +51,8 @@ import type {
   IReviewQueueCounts,
   ISizeReview,
   IHeldGold,
+  IStoreHoursReviewItem,
+  IChainStoreAdmin,
   IGoldImageSuggestionGroup,
   IImageSuggestionDecision,
   IBrandImageSuggestionGroup,
@@ -110,6 +112,9 @@ import type {
   TResolveEnglishNameInput,
   TResolveProductNameInput,
   TResolveSizeReviewInput,
+  TSetStoreHoursInput,
+  TUpdateStoreStatusInput,
+  TUpdateStoreLocationInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TMissingImagesQueryInput,
@@ -140,6 +145,8 @@ import type {
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
+  TCreateGoldPackItemInput,
+  TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
   TPipelineRunsQueryInput,
   TAllRunsQueryInput,
@@ -1135,8 +1142,23 @@ export class ApiClient {
     return this.get(`/admin/to-review/held-gold?${this.queueQuery(query)}`);
   }
 
+  /** To review > Store hours; filterCounts counts stores per reason */
+  listStoreHoursReview(query: TReviewQueueQueryInput = {}): Promise<IAdminPage<IStoreHoursReviewItem>> {
+    return this.get(`/admin/to-review/store-hours?${this.queueQuery(query)}`);
+  }
+
+  /** a person's week for one store (replaces its manual hours) */
+  setStoreHours(storeId: string, body: TSetStoreHoursInput): Promise<{ storeId: string; days: number }> {
+    return this.post(`/admin/to-review/store-hours/${storeId}`, body);
+  }
+
   listImageSuggestions(limit?: number, offset?: number): Promise<IPage<IGoldImageSuggestionGroup>> {
     return this.get(`/admin/catalog/image-suggestions?${this.page(limit, offset)}`);
+  }
+
+  /** To review > Broken photo: gold images on a local path the site can't show */
+  listBrokenImages(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
+    return this.get(`/admin/catalog/image-suggestions/broken?limit=${limit}&offset=${offset}`);
   }
 
   listMissingImages(query: TMissingImagesQueryInput = {}): Promise<IPage<IGoldImageSuggestionGroup>> {
@@ -1240,6 +1262,21 @@ export class ApiClient {
 
   // --- admin data lists (search, quick filters, pages) ---
 
+  /** the chain page: its stores with hours and status */
+  pageChainStores(slug: string, query: Partial<TAdminListQuery>): Promise<IAdminPage<IChainStoreAdmin>> {
+    return this.get(`/admin/chains/${slug}/stores${toQuery(query)}`);
+  }
+
+  /** a person sets a store open / temporarily / permanently closed */
+  setStoreStatus(storeId: string, body: TUpdateStoreStatusInput): Promise<{ storeId: string; businessStatus: string }> {
+    return this.patch(`/admin/chains/stores/${storeId}/status`, body);
+  }
+
+  /** a person moves a store's pin (and may fix its street) */
+  setStoreLocation(storeId: string, body: TUpdateStoreLocationInput): Promise<{ storeId: string; lat: number; lng: number }> {
+    return this.patch(`/admin/chains/stores/${storeId}/location`, body);
+  }
+
   pageChains(query: Partial<TAdminListQuery>): Promise<IAdminPage<IChain>> {
     return this.get(`/admin/chains/page${toQuery(query)}`);
   }
@@ -1287,6 +1324,19 @@ export class ApiClient {
   /** the listing leaves for a gold product of its own; returns its id */
   unlinkGoldListing(goldId: string, silverId: string): Promise<{ goldProductId: string }> {
     return this.delete(`/admin/gold/${goldId}/members/${silverId}`);
+  }
+
+  /** Pack contents: each call returns the pack's whole detail */
+  addGoldPackItem(goldId: string, body: TCreateGoldPackItemInput): Promise<IAdminGoldDetail> {
+    return this.post(`/admin/gold/${goldId}/pack-items`, body);
+  }
+
+  updateGoldPackItem(goldId: string, itemId: string, body: TUpdateGoldPackItemInput): Promise<IAdminGoldDetail> {
+    return this.patch(`/admin/gold/${goldId}/pack-items/${itemId}`, body);
+  }
+
+  deleteGoldPackItem(goldId: string, itemId: string): Promise<IAdminGoldDetail> {
+    return this.delete(`/admin/gold/${goldId}/pack-items/${itemId}`);
   }
 
   /** several listings leave together for one new gold product */

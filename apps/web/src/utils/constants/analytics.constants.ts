@@ -30,6 +30,8 @@ export enum AnalyticsEventEnum {
   AppNotify = 'app-notify',
   /** the footer's contact email */
   ContactEmail = 'contact-email',
+  /** a footer social link: { network: facebook | instagram } */
+  Social = 'social',
   /** a product put on the shopping list: { from: card | product | search } */
   AddToList = 'add-to-list',
   /** the list's "where to buy" answered: { area: nearby | town, items } (a count) */

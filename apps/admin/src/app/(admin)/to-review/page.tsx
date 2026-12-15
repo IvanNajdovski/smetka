@@ -13,12 +13,14 @@ import {
   useListingChecksQuery,
   useCopyrightImagesQuery,
   useMissingImagesQuery,
+  useBrokenImagesQuery,
   useProductNameReviewsQuery,
   useReviewQueueCountsQuery,
   useSilverReviewSampleQuery,
   useSizeReviewsQuery,
   useDuplicatesQuery,
   useAuditFindingsQuery,
+  useStoreHoursReviewQuery,
 } from '@/api/queries/admin/admin.queries';
 import type { IQueueFilters } from '@/api/queries/admin/admin.queries';
 
@@ -27,6 +29,7 @@ import {
   ChainAdminFilterEnum,
   ManufacturerAdminFilterEnum,
   SilverReviewModeEnum,
+  StoreHoursReasonEnum,
 } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
@@ -41,6 +44,8 @@ import { ProductNameCard } from '@/components/cards/product-name-card/product-na
 import { AuditFindingCard } from '@/components/cards/audit-finding-card/audit-finding-card.component';
 import { auditKindLabel } from '@/components/cards/audit-finding-card/audit-finding-card.helpers';
 import { DuplicatePairCard } from '@/components/cards/duplicate-pair-card/duplicate-pair-card.component';
+import { StoreHoursCard } from '@/components/cards/store-hours-card/store-hours-card.component';
+import { STORE_HOURS_REASON_LABELS } from '@/components/cards/store-hours-card/store-hours-card.constants';
 import { SizeReviewCard } from '@/components/cards/size-review-card/size-review-card.component';
 import { SilverReviewCard } from '@/components/cards/silver-review-card/silver-review-card.component';
 import { FilterChip, Skeleton } from '@smetka/ui';
@@ -112,11 +117,13 @@ const ToReviewContent = () => {
     looseOnly,
     tab === 'missingImages',
   );
+  const brokenImagesQuery = useBrokenImagesQuery(pageOf('brokenImages'), QUEUE_PAGE_SIZE, tab === 'brokenImages');
   const copyrightQuery = useCopyrightImagesQuery(pageOf('copyrightImages'), QUEUE_PAGE_SIZE, tab === 'copyrightImages');
   const conflictsQuery = useCategoryConflictsQuery(pageOf('categories'), QUEUE_PAGE_SIZE);
   const sizesQuery = useSizeReviewsQuery(pageOf('sizes'), QUEUE_PAGE_SIZE);
   const productNamesQuery = useProductNameReviewsQuery(pageOf('names'), QUEUE_PAGE_SIZE, filtersOf('names'), tab === 'names');
   const namesQuery = useEnglishNameReviewsQuery(pageOf('englishNames'), QUEUE_PAGE_SIZE, filtersOf('englishNames'), tab === 'englishNames');
+  const storeHoursQuery = useStoreHoursReviewQuery(pageOf('storeHours'), QUEUE_PAGE_SIZE, filtersOf('storeHours'), tab === 'storeHours');
   const brandsQuery = useSilverReviewSampleQuery(
     SilverReviewModeEnum.UndeterminedBrand,
     pageOf('brands'),
@@ -155,6 +162,7 @@ const ToReviewContent = () => {
   );
   // cards stay after an upload: a product can take several photos
   const missingGroups = missingImagesQuery.data?.items ?? [];
+  const brokenGroups = brokenImagesQuery.data?.items ?? [];
   const copyrightGroups = useMemo(
     () => (copyrightQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [copyrightQuery.data, done],
@@ -177,6 +185,10 @@ const ToReviewContent = () => {
     () => (brandDoubtsQuery.data?.items ?? []).filter((s) => !done.has(s.id)),
     [brandDoubtsQuery.data, done],
   );
+  const storeHours = useMemo(
+    () => (storeHoursQuery.data?.items ?? []).filter((s) => !done.has(s.storeId)),
+    [storeHoursQuery.data, done],
+  );
   const isNewTab = NEW_TABS.some((t) => t.tab === tab);
   const queueTab = (isNewTab ? 'listings' : tab) as TQueueTab;
   const activeQuery = {
@@ -186,6 +198,7 @@ const ToReviewContent = () => {
     heldGold: heldGoldQuery,
     images: imagesQuery,
     missingImages: missingImagesQuery,
+    brokenImages: brokenImagesQuery,
     copyrightImages: copyrightQuery,
     categories: conflictsQuery,
     sizes: sizesQuery,
@@ -194,6 +207,7 @@ const ToReviewContent = () => {
     brands: brandsQuery,
     brandDoubts: brandDoubtsQuery,
     brandImages: brandImagesQuery,
+    storeHours: storeHoursQuery,
   }[queueTab];
   const activeHint = [...QUEUE_TABS, ...NEW_TABS].find((t) => t.tab === tab)?.hint;
   const tabLabel = (t: TReviewTab) => [...QUEUE_TABS, ...NEW_TABS].find((q) => q.tab === t)?.label ?? t;
@@ -204,6 +218,7 @@ const ToReviewContent = () => {
     heldGold: heldGold.length,
     images: imageGroups.length,
     missingImages: missingGroups.length,
+    brokenImages: brokenGroups.length,
     copyrightImages: copyrightGroups.length,
     categories: conflicts.length,
     sizes: sizes.length,
@@ -212,6 +227,7 @@ const ToReviewContent = () => {
     brands: brandRows.length,
     brandDoubts: brandDoubtRows.length,
     brandImages: brandImageGroups.length,
+    storeHours: storeHours.length,
   }[queueTab];
 
   const activeTotal = activeQuery.data?.total;
@@ -225,8 +241,15 @@ const ToReviewContent = () => {
         ? heldGoldQuery.data?.filterCounts
         : queueTab === 'audit'
           ? auditQuery.data?.filterCounts
-          : undefined;
-  const chipLabel = queueTab === 'audit' ? auditKindLabel : blockerLabel;
+          : queueTab === 'storeHours'
+            ? storeHoursQuery.data?.filterCounts
+            : undefined;
+  const chipLabel =
+    queueTab === 'audit'
+      ? auditKindLabel
+      : queueTab === 'storeHours'
+        ? (key: string) => STORE_HOURS_REASON_LABELS[key as StoreHoursReasonEnum] ?? key
+        : blockerLabel;
 
   const settle = (id: string) => setDone((prev) => new Set(prev).add(id));
   const goToPage = list.setPage;
@@ -259,10 +282,10 @@ const ToReviewContent = () => {
       </div>
 
       <div className="mb-6 space-y-3">
-        <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <div className="flex flex-col gap-3">
           {REVIEW_GROUPS.map((g) => (
-            <div key={g.label} className="flex flex-col gap-1.5" role="group" aria-label={g.label}>
-              <span className="text-xs font-medium uppercase tracking-wide text-slate">{g.label}</span>
+            <div key={g.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-4" role="group" aria-label={g.label}>
+              <span className="text-xs font-medium uppercase tracking-wide text-slate sm:w-28 sm:shrink-0 sm:pt-2">{g.label}</span>
               <div className="flex flex-wrap gap-2">
                 {g.tabs.map((t) => (
                   <button key={t} type="button" className={pillClass(tab === t)} onClick={() => pickTab(t)}>
@@ -390,6 +413,12 @@ const ToReviewContent = () => {
             <ImageSuggestionCard key={g.goldProductId} item={g} onResolved={settle} />
           ))}
         </div>
+      ) : tab === 'brokenImages' ? (
+        <div className="space-y-4">
+          {brokenGroups.map((g) => (
+            <ImageSuggestionCard key={g.goldProductId} item={g} onResolved={settle} />
+          ))}
+        </div>
       ) : tab === 'copyrightImages' ? (
         <div className="space-y-4">
           {copyrightGroups.map((g) => (
@@ -418,6 +447,12 @@ const ToReviewContent = () => {
         <div className="space-y-4">
           {auditFindings.map((f) => (
             <AuditFindingCard key={f.id} finding={f} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'storeHours' ? (
+        <div className="space-y-3">
+          {storeHours.map((s) => (
+            <StoreHoursCard key={s.storeId} item={s} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'sizes' ? (

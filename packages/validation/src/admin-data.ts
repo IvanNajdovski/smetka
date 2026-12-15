@@ -63,6 +63,25 @@ export const linkGoldListingSchema = z.object({
 });
 export type TLinkGoldListingInput = z.infer<typeof linkGoldListingSchema>;
 
+/** Gold > Pack contents: add a line (label as printed), optionally linked */
+export const createGoldPackItemSchema = z.object({
+  label: z.string().trim().min(1).max(200),
+  quantity: z.number().int().min(1).max(99).default(1),
+  itemGoldProductId: z.string().uuid().nullable().optional(),
+  sourceUrl: z.string().url().max(1024).nullable().optional(),
+});
+export type TCreateGoldPackItemInput = z.infer<typeof createGoldPackItemSchema>;
+
+/** Gold > Pack contents: change a line; itemGoldProductId null unlinks it */
+export const updateGoldPackItemSchema = z
+  .object({
+    label: z.string().trim().min(1).max(200).optional(),
+    quantity: z.number().int().min(1).max(99).optional(),
+    itemGoldProductId: z.string().uuid().nullable().optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to change');
+export type TUpdateGoldPackItemInput = z.infer<typeof updateGoldPackItemSchema>;
+
 /** Gold > Split: the listings that leave together for one new product */
 export const splitGoldListingsSchema = z.object({
   silverProductIds: z.array(z.string().uuid()).min(1).max(200),

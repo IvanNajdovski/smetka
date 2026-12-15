@@ -82,7 +82,14 @@ def parse(blob: bytes) -> tuple[list[dict], int]:
     продажно поттикнување), this platform's availability column (5) isn't
     flagged as unreliable elsewhere in this file, so trusted as-is."""
     payload = json.loads(blob)
-    html = payload.get("data", {}).get("html", "")
+    # A page can come back as an error reply ({"success": false, "data":
+    # "<message>"}, or a bare string) instead of the rows; Zurmarket's
+    # 2026-12-11 run failed the whole chain-day on one. Skip that page.
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, dict):
+        print(f"ceni_zur: page without rows skipped: {blob[:200]!r}")
+        return [], 0
+    html = data.get("html", "")
     if not html:
         return [], 0
 

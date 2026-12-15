@@ -50,7 +50,7 @@ kind-by-kind to what each app actually ends up needing):
   receipt; `app-teaser`: the coming app on the dark brand band;
   `shopping-list`: the `/list` page, its lines grouped by department in
   accordions (one line is `cards/shopping-list-line`); `shop-plan-header`: its "Where to buy" place
-  and store tabs, above the list; `shop-plan-panel`: the picked tab's trip
+  and store tabs, in the list page's Where to buy tab; `shop-plan-panel`: the picked tab's trip
   (both fed by `hooks/use-shop-plan`); `cards/shop-plan-trip-bar`: the answer's bar and
   store chips;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
@@ -118,7 +118,10 @@ kind-by-kind to what each app actually ends up needing):
   OpenFreeMap tiles, a chain's stores as pins, `next/dynamic` without SSR;
   `shop-route-map`: the shopping list plan's stops in visiting order with a dashed
   straight line from the user's start).
-- `components/navigation/` — the site's menus (web `chains-menu`, the
+- `components/navigation/` — links themselves (web `intent-link`: the
+  site's `Link`, exported as `Link` from `@/i18n/navigation`; prefetches a
+  page only on hover, touch or focus, not when it scrolls into view), the
+  site's menus (web `chains-menu`, the
   header's Chains dropdown, and `mobile-nav`, the hamburger panel on narrow
   screens, both fed by `hooks/use-nav-chains`), moving between pages of a list (web
   `pagination`: "Showing 31–60 of 412", Previous / numbers / Next; takes a

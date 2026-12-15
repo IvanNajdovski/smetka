@@ -32,12 +32,14 @@ import type {
   IChainPage,
   ISitemapEntries,
   IProductPage,
+  IProductPackRef,
   IProductRedirect,
   TLandingDeal,
   ILandingBrandsPage,
   ILandingDepartmentRef,
   IProductSimilarOptions,
   TSimilarBy,
+  ILandingPriceMoves,
 } from '@smetka/shared-types';
 import type {
   TLandingProductRowsQuery,
@@ -65,6 +67,9 @@ import {
   BRAND_DIRECTORY_PRODUCTS, BRAND_ROW_SIZE, BRAND_ROWS_PARALLEL,
   BRAND_SHOWCASE_SIZE,
   HERO_CACHE_MS,
+  PRICE_LEVEL_MIN_COMPARED,
+  PRICE_MOVE_MIN_SHARE,
+  PRICE_MOVES_MIN_COMPARED,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
@@ -82,6 +87,8 @@ import {
   interleaveDeals,
   matchesSearch,
   pickHighlights,
+  priceLevels,
+  priceMovesByChain,
   posnoOf,
   productsKey,
   sizeLabelOf,
@@ -127,6 +134,11 @@ const wordMatch = (word: string, text: SQL, atStart = false): SQL => {
  *  its own category ("qumësht" finds the milk; never a whole department).
  *  Long words also match a near spelling. */
 const searchFilter = (q?: string) => {
+  // UPC-A is also reported as EAN-13 with a leading zero on iOS.
+  if (q && /^(?:\d{8}|\d{12,14})$/.test(q)) {
+    const alternate = q.length === 12 ? '0' + q : /^0\d{12}$/.test(q) ? q.slice(1) : q;
+    return sql`and g.id in (select gold_product_id from gold_product_barcodes where barcode in (${q}, ${alternate}))`;
+  }
   const words = searchWords(q);
   if (!words.length) return sql``;
   // one id list per word, each part through its own index, rather than an
@@ -300,6 +312,30 @@ const similarBy = (by: TSimilarBy, baseOrder: SQL): { where: SQL; order: SQL } =
       return { where: sql`true`, order: baseOrder };
   }
 };
+
+/** a pack line's product (or a pack), with its brand; none when the row has no public product */
+type TPackRow = {
+  id: string | null;
+  name: string | null;
+  name_en: string | null;
+  image_url: string | null;
+  brand_id: string | null;
+  brand_name: string | null;
+  brand_name_en: string | null;
+  brand_logo_url: string | null;
+};
+const toPackRef = (r: TPackRow): IProductPackRef | undefined =>
+  r.id
+    ? {
+        id: r.id,
+        name: r.name!,
+        nameEn: r.name_en ?? undefined,
+        imageUrl: r.image_url ?? undefined,
+        brand: r.brand_id
+          ? { id: r.brand_id, name: r.brand_name!, nameEn: r.brand_name_en ?? undefined, logoUrl: r.brand_logo_url ?? undefined }
+          : undefined,
+      }
+    : undefined;
 
 @Injectable()
 export class LandingService implements OnApplicationBootstrap {
@@ -624,7 +660,7 @@ export class LandingService implements OnApplicationBootstrap {
     const items = rows.map((r) => compareProduct(r, chains, chain?.id));
     const ids = items.map((p) => p.goldProductId);
     const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
-    attachBrands(attachImages(items, images), brands);
+    attachBrands(attachImages(items, images), brands.own, brands.parts, brands.counts);
     // a page past the end has no rows to carry the total
     const total = rows.length
       ? Number(rows[0].total)
@@ -734,26 +770,49 @@ export class LandingService implements OnApplicationBootstrap {
   }
 
   /** each product's brand, for the cards */
-  private async loadBrands(goldIds: string[]): Promise<Map<string, ILandingBrandRef>> {
-    const out = new Map<string, ILandingBrandRef>();
-    if (!goldIds.length) return out;
-    const rows = await this.db.execute<{
-      gid: string;
-      id: string;
-      name: string;
-      name_en: string | null;
-      logo_url: string | null;
-    }>(sql`
-      select g.id as gid, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
-      from gold_products g join brands b on b.id = g.brand_id
-      where g.id in (${sql.join(
-        [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
-        sql`, `,
-      )})`);
-    for (const r of rows) {
-      out.set(r.gid, { id: r.id, name: r.name, nameEn: r.name_en ?? undefined, logoUrl: r.logo_url ?? undefined });
+  /** each product's own brand, and for a set or pack the brands of its linked parts (the product
+   *  page's rule: a part counts once released with a photo; contents order, each brand once) */
+  private async loadBrands(
+    goldIds: string[],
+  ): Promise<{ own: Map<string, ILandingBrandRef>; parts: Map<string, ILandingBrandRef[]>; counts: Map<string, number> }> {
+    const own = new Map<string, ILandingBrandRef>();
+    const parts = new Map<string, ILandingBrandRef[]>();
+    const counts = new Map<string, number>();
+    if (!goldIds.length) return { own, parts, counts };
+    const ids = sql.join(
+      [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
+      sql`, `,
+    );
+    type TBrandRow = { gid: string; id: string; name: string; name_en: string | null; logo_url: string | null };
+    const toRef = (r: TBrandRow): ILandingBrandRef => ({
+      id: r.id,
+      name: r.name,
+      nameEn: r.name_en ?? undefined,
+      logoUrl: r.logo_url ?? undefined,
+    });
+    const [rows, partRows] = await Promise.all([
+      this.db.execute<TBrandRow>(sql`
+        select g.id as gid, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+        from gold_products g join brands b on b.id = g.brand_id
+        where g.id in (${ids})`),
+      // Keep every line for the item count, even when the brand or product is unavailable.
+      this.db.execute<{ gid: string; quantity: number; id: string | null; name: string | null; name_en: string | null; logo_url: string | null }>(sql`
+        select i.pack_gold_product_id as gid, i.quantity, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
+        from gold_pack_items i
+        left join gold_products p on p.id = i.item_gold_product_id and p.status = 'released' and p.image_url is not null
+        left join brands b on b.id = p.brand_id
+        where i.pack_gold_product_id in (${ids})
+        order by i.pack_gold_product_id, i.position, i.created_at`),
+    ]);
+    for (const r of rows) own.set(r.gid, toRef(r));
+    for (const r of partRows) {
+      counts.set(r.gid, (counts.get(r.gid) ?? 0) + r.quantity);
+      if (!r.id || !r.name) continue;
+      const list = parts.get(r.gid) ?? [];
+      if (!list.some((b) => b.id === r.id)) list.push(toRef({ ...r, id: r.id, name: r.name }));
+      parts.set(r.gid, list);
     }
-    return out;
+    return { own, parts, counts };
   }
 
   /** gold_product_images for these products, in display order */
@@ -925,7 +984,7 @@ export class LandingService implements OnApplicationBootstrap {
         offers: [],
       };
       deal.offers = dealChainFirst(deal, offers.get(r.gid) ?? []);
-      attachBrands(attachImages([deal], images), brands);
+      attachBrands(attachImages([deal], images), brands.own, brands.parts, brands.counts);
       dept.deals.push(deal);
     }
     const order = (nameEn: string) => (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn);
@@ -1056,13 +1115,13 @@ export class LandingService implements OnApplicationBootstrap {
           where s.day = ${day}`)
       : [];
     const priceDay = day ? await this.priceDay() : undefined;
-    const [products, chainBrands, brands] = await Promise.all([
+    const [products, chainBrands, brands, moves] = await Promise.all([
       priceDay ? this.departmentProducts(priceDay) : Promise.resolve(new Map<string, IDepartmentProducts>()),
       this.chainBrands(),
       this.ribbonBrands(),
+      this.priceMoves(),
     ]);
-    const highlights = pickHighlights(
-      [...stats].map(
+    const statRows = [...stats].map(
         (r): IDepartmentStatRow => ({
           chainId: r.chain_id,
           departmentId: r.department_id,
@@ -1074,10 +1133,9 @@ export class LandingService implements OnApplicationBootstrap {
           productsCompared: Number(r.products_compared),
           priceIndex: r.price_index === null ? null : Number(r.price_index),
         }),
-      ),
-      products,
-      heroIds,
-    );
+      );
+    const highlights = pickHighlights(statRows, products, heroIds);
+    const levels = priceLevels(statRows, PRICE_LEVEL_MIN_COMPARED);
     return {
       day,
       slides: slides.map(
@@ -1085,10 +1143,69 @@ export class LandingService implements OnApplicationBootstrap {
           ...s,
           highlights: highlights.get(s.chain.id) ?? [],
           brands: chainBrands.get(s.chain.id) ?? [],
+          priceLevel: levels.get(s.chain.id),
+          priceMoves: moves.get(s.chain.id),
         }),
       ),
       brands,
     };
+  }
+
+  /** per chain, its shelf prices that moved between the oldest and the newest
+   *  of its kept gold_chain_prices days (a week): the regular price where on
+   *  promotion (promotions are the deals section's), released gold, first
+   *  class only. Each chain on its own days, so a chain that arrives late
+   *  isn't compared with a missing day. */
+  private async priceMoves(): Promise<Map<string, ILandingPriceMoves>> {
+    const rows = await this.db.execute<{
+      chain_id: string;
+      since: string;
+      day: string;
+      dept: string;
+      name: string;
+      name_en: string;
+      name_sq: string | null;
+      compared: number;
+      down: number;
+      up: number;
+    }>(sql`
+      with span as (
+        select chain_id, min(day) as d0, max(day) as d1 from gold_chain_prices group by chain_id
+      ),
+      p as (
+        select s.chain_id, s.d0, s.d1, coalesce(c.parent_id, c.id) as dept,
+               coalesce(b.regular, b.price) as new_price, coalesce(a.regular, a.price) as old_price
+        from span s
+        join chains ch on ch.id = s.chain_id and ch.enabled
+        join gold_chain_prices a on a.chain_id = s.chain_id and a.day = s.d0 and not a.second_class
+        join gold_chain_prices b on b.chain_id = s.chain_id and b.day = s.d1 and not b.second_class
+          and b.gold_product_id = a.gold_product_id
+        join gold_products g on g.id = a.gold_product_id and g.status = 'released'
+        join categories c on c.id = g.category_id
+        where s.d1 > s.d0
+      )
+      select p.chain_id, p.d0::text as since, p.d1::text as day, p.dept, d.name, d.name_en,
+             (select t.name from category_translations t where t.category_id = d.id and t.locale = 'sq') as name_sq,
+             count(*)::int as compared,
+             (count(*) filter (where new_price < old_price * (1 - ${PRICE_MOVE_MIN_SHARE}::float8)))::int as down,
+             (count(*) filter (where new_price > old_price * (1 + ${PRICE_MOVE_MIN_SHARE}::float8)))::int as up
+      from p join categories d on d.id = p.dept
+      group by p.chain_id, p.d0, p.d1, p.dept, d.id`);
+    return priceMovesByChain(
+      rows.map((r) => ({
+        chainId: r.chain_id,
+        since: r.since,
+        day: r.day,
+        departmentId: r.dept,
+        name: r.name,
+        nameEn: r.name_en,
+        nameSq: r.name_sq ?? undefined,
+        compared: Number(r.compared),
+        down: Number(r.down),
+        up: Number(r.up),
+      })),
+      PRICE_MOVES_MIN_COMPARED,
+    );
   }
 
   /** the brands with the most released gold (with an image), with a logo and
@@ -1505,7 +1622,7 @@ export class LandingService implements OnApplicationBootstrap {
         discountPct: r.list === 'promo' && regularPrice ? Math.round(100 * (1 - price / regularPrice)) : undefined,
         marketPrice: r.m === null ? undefined : Number(r.m),
       };
-      attachBrands(attachImages([product], images), brands);
+      attachBrands(attachImages([product], images), brands.own, brands.parts, brands.counts);
       if (r.list === 'promo') entry.promos.push(product);
       else if (r.list === 'saver') entry.savers.push(product);
       else if (r.list === 'cheapest') {
@@ -1798,7 +1915,7 @@ export class LandingService implements OnApplicationBootstrap {
         regularPrice: r.promo ? regular : undefined,
         discountPct: r.promo && regular ? Math.round(100 * (1 - price / regular)) : undefined,
       };
-      attachBrands(attachImages([product], images), brands);
+      attachBrands(attachImages([product], images), brands.own, brands.parts, brands.counts);
       const list = products.get(r.chain_id) ?? [];
       list.push(product);
       products.set(r.chain_id, list);
@@ -1845,6 +1962,8 @@ export class LandingService implements OnApplicationBootstrap {
       day: hero.day,
       highlights: slide?.highlights ?? [],
       flyers: slide?.flyers ?? [],
+      priceLevel: slide?.priceLevel,
+      priceMoves: slide?.priceMoves,
       stores,
       cities: storeCities(stores),
     };
@@ -2042,8 +2161,9 @@ export class LandingService implements OnApplicationBootstrap {
       dep_name: string | null;
       dep_name_en: string | null;
       dep_name_sq: string | null;
+      set_kind: string | null;
     }>(sql`
-      select g.id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url, g.brand_id,
+      select g.id, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url, g.brand_id, g.set_kind,
              g.size_value, g.size_unit, g.package_size,
              c.id as cat_id, c.name as cat_name, c.name_en as cat_name_en,
              (select t.name from category_translations t where t.category_id = c.id and t.locale = 'sq') as cat_name_sq,
@@ -2055,7 +2175,7 @@ export class LandingService implements OnApplicationBootstrap {
       where g.id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
     if (!g) throw new NotFoundException('Product not found');
 
-    const [images, brand, priced, dietRows, labelRows] = await Promise.all([
+    const [images, brand, priced, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
       this.loadImages([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
@@ -2084,8 +2204,37 @@ export class LandingService implements OnApplicationBootstrap {
           from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
           where b.gold_product_id = ${id}::uuid
         ) r order by rank`),
+      // pack contents (0101): an item links only when it has a public page
+      this.db.execute<TPackRow & { label: string; quantity: number; unit_price: number | null }>(sql`
+        select i.label, i.quantity, p.id, p.canonical_name as name, p.canonical_name_en as name_en, p.image_url,
+               b.id as brand_id, b.canonical_name as brand_name, b.canonical_name_en as brand_name_en, b.logo_url as brand_logo_url,
+               (select round(min(cp.price)::numeric, 2)::float8
+                from gold_chain_prices cp
+                join chains ch on ch.id = cp.chain_id and ch.enabled
+                where cp.gold_product_id = p.id and cp.day = (select max(day) from gold_chain_prices)
+                  and not cp.second_class and cp.price > 0
+                  and not exists (
+                    select 1 from unconfirmed_prices u
+                    where u.day = cp.day and u.chain_id = cp.chain_id and u.gold_product_id = cp.gold_product_id
+                  )) as unit_price
+        from gold_pack_items i
+        left join gold_products p on p.id = i.item_gold_product_id and p.status = 'released' and p.image_url is not null
+        left join brands b on b.id = p.brand_id
+        where i.pack_gold_product_id = ${id}::uuid order by i.position, i.created_at`),
+      this.db.execute<TPackRow>(sql`
+        select distinct p.id, p.canonical_name as name, p.canonical_name_en as name_en, p.image_url,
+               b.id as brand_id, b.canonical_name as brand_name, b.canonical_name_en as brand_name_en, b.logo_url as brand_logo_url
+        from gold_pack_items i join gold_products p on p.id = i.pack_gold_product_id
+        left join brands b on b.id = p.brand_id
+        where i.item_gold_product_id = ${id}::uuid and p.status = 'released' and p.image_url is not null
+        order by p.canonical_name limit 12`),
     ]);
     const item = priced.items[0];
+    // a set's or pack's parts' brands in full, for one "About the brand" block each
+    const partBrandIds = [...new Set(packRows.map((r) => r.brand_id).filter((b): b is string => Boolean(b)))];
+    const partBrands = (
+      await Promise.all(partBrandIds.map((b) => (b === g.brand_id ? Promise.resolve(brand) : this.loadCatalogBrand(b))))
+    ).filter((b): b is ICatalogBrand => Boolean(b));
     // a Macedonian list before one in another language (vincinni.com's is English)
     const withIngredients = labelRows.find((r) => r.ingredients && r.lang === 'mk') ?? labelRows.find((r) => r.ingredients);
     const withNutrition = labelRows.find((r) => r.nutrition && Object.values(r.nutrition).some((v) => v !== null));
@@ -2154,6 +2303,17 @@ export class LandingService implements OnApplicationBootstrap {
           }
         : undefined,
       dataCredit: usesOff ? 'Open Food Facts (ODbL)' : undefined,
+      partBrands: partBrands.length ? partBrands : undefined,
+      packContents: packRows.length
+        ? [...packRows].map((r) => ({
+            label: r.label,
+            quantity: r.quantity,
+            product: toPackRef(r),
+            unitPrice: r.unit_price ?? undefined,
+          }))
+        : undefined,
+      setKind: g.set_kind === 'gift' || g.set_kind === 'bundle' ? g.set_kind : undefined,
+      inPacks: inPackRows.length ? [...inPackRows].map((r) => toPackRef(r)!) : undefined,
     };
   }
 

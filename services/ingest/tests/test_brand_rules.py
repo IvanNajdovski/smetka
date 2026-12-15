@@ -70,3 +70,65 @@ def test_freshmatic_line(raw):
 ])
 def test_air_wick_stays(raw):
     assert rule_target("Air Wick", raw) == "Air Wick"
+
+
+# 2026-12-10 brand review: each rule on the listings that prompted it
+@pytest.mark.parametrize("brand, raw, target", [
+    # Osogovski: Jogo Merkur's own dairy brand, and Yogo's cheeses
+    ("Jogo Merkur", "KAШKAVAL KRAVJI OSOGOV.VAKUM JOGO MER", "Osogovski"),
+    ("Jogo Merkur", "KAШKAVAL OVЧI EKSKLUZIV JOGO MERKUR", "Osogovski"),
+    ("Yogo", "СИРЕЊЕ ЈОГО ОВЧО ЕКСКЛУЗИВ КАНТИЧКА 850ГР", "Osogovski"),
+    ("Mediterraneo", "КАШКАВАЛ МЕШАН МЕДИТЕРАНО", "Osogovski"),
+    # Podravka's lines
+    ("Podravka", "3+1 ПОДРАВКА ПУДИНГ ВАНИЛА 37ГР", "Dolcela"),
+    ("Podravka", "PRAШOK ZA PECIVO 12GR 6/1  PODRAVKA", "Dolcela"),
+    ("Podravka", "PRELIV ZA TORTA 13GR PODRAVKA", "Dolcela"),
+    ("Podravka", "(КРАТОК РОК) НУДЛИ ПОДРАВКА ФИНИ-МИНИ СИМПЛИ ГОВЕДСКИ 355ГР", "Fini-Mini"),
+    ("Podravka", "MAKARONI TALIANETA 160GR KARBONARA PODRA", "Talianetta"),
+    ("Podravka", "TUNA VO MASL.MASLO 160G PODRAVKA", "Eva"),
+    # ... but not its Lino and Čokolino cereals (vanilla, protein)
+    ("Podravka", "ЛИНО ВАНИЛИНО 200 ГР.ПОДРАВКА", "Podravka"),
+    ("Podravka", "ЧОКОЛИНО ПОДРАВКА ПРОТЕИН 330ГР", "Podravka"),
+    ("Podravka", "HRANA ЧOKOLINO PROTEIN 350GR PODRAVKA", "Podravka"),
+    # Nescafé capsules are Dolce Gusto
+    ("Nescafé", "*НЕСКАФЕ ДОЛЧЕ ГУСТО КОРТАДО 16Х6.3Г", "Dolce Gusto"),
+    ("Nescafé", "NESKAFE DOLCE GUSTO CORTADO ESPRESSO 30S", "Dolce Gusto"),
+    # "жилет" is any razor: other makers' razors
+    ("Gillette", "БИК ЖИЛЕТ 3 СЕНЗИТИВ 12/1", "Bic"),
+    ("Gillette", "BRIЧ SUPERMAKS M 3noжa AT160", "Super Max"),
+    ("Gillette", "БРИЧ ОНЕ БЛЕЈД ЕЛЕКТРИЧЕН ЗА МАЖИ 360 ЖИЛЕТ 5 ВО 1", "OneBlade"),
+    # "ханзапласт" is any plaster
+    ("Hansaplast", "DOCTOR'S EKONOMIC hanzaplast 6x25", "Doctor's"),
+    ("Hansaplast", "DOCTOR S PELIKAN hanzaplast x10", "Doctor's"),
+    ("Hansaplast", "HANZAPLAST HEPI KIDS A20 7407", "Hepi Flast"),
+    # Violeta's diapers are Double Care, its laundry capsules Vesh
+    ("Violeta", "GRATIS VIOLETA 4 DABL CARE AIR DRY", "Double Care"),
+    ("Violeta", "VIOLETA DK AIR DRY PELENI 7-18/60 + подарок", "Double Care"),
+    ("Violeta", "KAPSULI ZA ALIШTA VIOLETA 42/1 KOLOR", "Vesh"),
+    # "КИМ" is also caraway: the spice makers' packets
+    ("Kim", "КИМ 10 ГР.МАКС", "Max (food)"),
+    ("Kim", "КИМ РАЈСКА ГРАДИНА 20Г", "Rajska Gradina"),
+    ("Kim", "КИМ КОТАНИ 28 ГР", "Kotányi"),
+])
+def test_brand_review_rules(brand, raw, target):
+    assert rule_target(brand, raw) == target
+
+
+@pytest.mark.parametrize("brand, raw", [
+    ("Hansaplast", "ХАНЗАПЛАСТ"),
+    ("Hansaplast", "ДЕТСКИ ХАНЗАПЛАСТ 20/1"),
+    ("Hansaplast", "ХАНЗАПЛАСТ 100/1 ТП110-5"),
+    ("Hansaplast", "ХАНЗАПЛАСТ 100пар"),
+    ("Kinder", "DOMAT KINDER REFUS"),
+    ("Kim", "КИМ 10ГР"),
+])
+def test_brand_review_generic_words_get_no_brand(brand, raw):
+    assert rule_target(brand, raw) is None
+
+
+def test_bare_hansaplast_rule_is_fast_on_long_numbers():
+    # the earlier nested-repeat form backtracked: 7.5 s on 24 digits
+    import time
+    start = time.perf_counter()
+    rule_target("Hansaplast", "ХАНЗАПЛАСТ " + "1" * 60 + " X")
+    assert time.perf_counter() - start < 0.5

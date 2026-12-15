@@ -1,0 +1,55 @@
+import { Logger } from '@nestjs/common';
+import type { FastifyInstance } from 'fastify';
+
+import { clientIp, INTERNAL_ONLY, pathOf, TrafficCounter } from './traffic.helpers.js';
+
+const logger = new Logger('Traffic');
+const REPORT_EVERY_MS = 60 * 60_000;
+
+// see traffic.helpers.ts. Logs one line per IP and group the first time it
+// goes over its limit in a minute, and every hour the busiest IPs:
+// `docker logs smetka-api | grep Traffic` on the NAS.
+export const registerTraffic = (fastify: FastifyInstance, counter = new TrafficCounter(), reportEveryMs = REPORT_EVERY_MS) => {
+  const warned = new Set<string>();
+  let warnedMinute = 0;
+
+  fastify.addHook('onRequest', async (request, reply) => {
+    const ip = clientIp(request.headers);
+    if (!ip) return; // the site's own server
+    const p = pathOf(request.url);
+    if (INTERNAL_ONLY.some((re) => re.test(p))) {
+      return reply.code(404).send({ statusCode: 404, message: 'Not Found' });
+    }
+    if (request.method === 'OPTIONS') return;
+
+    const userAgent = String(request.headers['user-agent'] ?? '').slice(0, 120);
+    const decision = counter.hit(ip, p, request.method, userAgent);
+    if (decision.allowed) return;
+
+    const minute = Math.floor(Date.now() / 60_000);
+    if (minute !== warnedMinute) {
+      warnedMinute = minute;
+      warned.clear();
+    }
+    const key = `${ip} ${decision.group}`;
+    if (!warned.has(key)) {
+      warned.add(key);
+      logger.warn(`limit: ${ip} over the ${decision.group} limit (${request.method} ${p}) ua="${userAgent}"`);
+    }
+    return reply
+      .code(429)
+      .header('retry-after', String(decision.retryAfterSeconds))
+      .send({ statusCode: 429, message: 'Too Many Requests' });
+  });
+
+  const timer = setInterval(() => {
+    const r = counter.report();
+    if (!r.requests) return;
+    const lines = r.busiest.map(
+      (s) => `  ${s.ip} ${s.requests} req${s.blocked ? `, ${s.blocked} blocked` : ''} ${JSON.stringify(s.groups)} ua="${s.userAgent}"`,
+    );
+    logger.log(`last hour: ${r.requests} requests from ${r.ips} IPs, ${r.blocked} blocked; busiest:\n${lines.join('\n')}`);
+  }, reportEveryMs);
+  timer.unref();
+  fastify.addHook('onClose', async () => clearInterval(timer));
+};

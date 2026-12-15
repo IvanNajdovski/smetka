@@ -103,6 +103,7 @@ To update `cloudflared`, change its image version in `synology/tunnel/docker-com
 - The R2 bucket's `r2.dev` URL is **disabled**; only `img.smetka.mk` serves images.
 - **Rate limiting rule**: `img.smetka.mk` and `smetka.mk/api/*`, 300 requests per 10 s per IP, then blocked for 10 s. One home-page visit makes about 80-130 requests.
 - A **billing budget alert** emails at $1 of spend.
+- **The API's own limits and log** (`services/api/src/common/traffic/`): per visitor IP per minute, product routes 120, shopping plans and routes 60, the rest 600, then 429. Who uses it most, hourly: `docker logs smetka-api 2>&1 | grep Traffic`. An IP in there with thousands of product requests and a non-browser user agent is a scraper: block it in Cloudflare (Security → WAF → Tools → IP Access Rules). HTML pages are rendered server-side, so a scraper reading pages instead of `/api` passes neither these limits nor the Cloudflare rule.
 - **Bot Fight Mode is on. Turn it off before the mobile app calls the API**: the free plan can't exempt a path, and it would challenge the app's requests.
 
 ## Changing the site

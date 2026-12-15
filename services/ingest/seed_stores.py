@@ -51,7 +51,10 @@ def upsert_stores(conn, chain_id: str, stores: list[dict]) -> int:
                 -- most chains send the label as the address: keep a street
                 -- site_store_pins.py or a person filled in (a real feed
                 -- address, one that differs from the name, still wins)
-                address = case when (coalesce(excluded.address, '') = '' or excluded.address = excluded.name)
+                -- a location a person set in the admin (geocode_source
+                -- 'manual') keeps its street and pin
+                address = case when stores.geocode_source = 'manual' then stores.address
+                               when (coalesce(excluded.address, '') = '' or excluded.address = excluded.name)
                                     and coalesce(stores.address, '') <> '' and stores.address <> stores.name
                                then stores.address else excluded.address end,
                 -- most chains publish no town (empty, or the label again):
@@ -64,13 +67,15 @@ def upsert_stores(conn, chain_id: str, stores: list[dict]) -> int:
                         then stores.city else excluded.city end,
                 -- a chain's feed rarely has coordinates: keep the ones
                 -- geocode_stores.py found instead of wiping them every day
-                lat = coalesce(excluded.lat, stores.lat),
-                lng = coalesce(excluded.lng, stores.lng),
-                geocode_confidence = case when excluded.lat is null
+                lat = case when stores.geocode_source = 'manual' then stores.lat
+                    else coalesce(excluded.lat, stores.lat) end,
+                lng = case when stores.geocode_source = 'manual' then stores.lng
+                    else coalesce(excluded.lng, stores.lng) end,
+                geocode_confidence = case when excluded.lat is null or stores.geocode_source = 'manual'
                     then stores.geocode_confidence end,
-                geocode_source = case when excluded.lat is null
+                geocode_source = case when excluded.lat is null or stores.geocode_source = 'manual'
                     then stores.geocode_source else 'feed' end,
-                google_place_id = case when excluded.lat is null
+                google_place_id = case when excluded.lat is null or stores.geocode_source = 'manual'
                     then stores.google_place_id end
             """,
             (
