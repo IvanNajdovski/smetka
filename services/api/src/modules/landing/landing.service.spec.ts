@@ -124,6 +124,20 @@ describe('LandingService.products with companyId', () => {
   });
 });
 
+describe('LandingService.products barcode lookup', () => {
+  it.each(['12345678', '123456789012', '0123456789012', '12345678901234'])('uses exact codes for %s', async (q) => {
+    const { db, queries } = createFakeDb([[{ day: '2026-12-03' }], []]);
+    await new LandingService(db).products({ page: 0, pageSize: 24, q });
+    expect(queries[1]).toContain('from gold_product_barcodes where barcode in');
+    expect(queries[1]).not.toContain(q);
+  });
+  it('keeps name searches for ordinary quantities', async () => {
+    const { db, queries } = createFakeDb([[{ day: '2026-12-03' }], []]);
+    await new LandingService(db).products({ page: 0, pageSize: 24, q: 'milk 1000' });
+    expect(queries[1]).not.toContain('from gold_product_barcodes');
+  });
+});
+
 describe('LandingService.productPage pack prices', () => {
   it('keeps prices per unit and preserves linked and unlinked rows without a price', async () => {
     const { db } = createFakeDb([

@@ -1186,6 +1186,13 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   images, applied only when accepted.
 - `match_brand_website_images.py` crawls brands' own sites (JSON-LD
   products). It needed per-site work for most brands; search scales better.
+- **Every image search collects label data too** (user rule, 2026-12-15):
+  the page a photo comes from often prints the barcode, nutrition and
+  ingredients. Scrape them in the same pass (empty when absent), save them
+  with the source URL in `data/brand-catalogs/`, and load them: barcodes
+  into `gold_product_barcodes`, the label into `product_label_data` (by
+  barcode, or `gold_product_id` when the page has none; source named after
+  the site). Report them beside the photos.
 - **Save all research in `data/brand-catalogs/`** (user rule): catalogs
   (PDF + text), product lists with sizes and URLs, image URLs, cut-out
   photos and maker evidence, with a section in its README, in the same

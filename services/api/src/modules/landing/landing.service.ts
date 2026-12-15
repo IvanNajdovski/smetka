@@ -134,6 +134,11 @@ const wordMatch = (word: string, text: SQL, atStart = false): SQL => {
  *  its own category ("qumësht" finds the milk; never a whole department).
  *  Long words also match a near spelling. */
 const searchFilter = (q?: string) => {
+  // UPC-A is also reported as EAN-13 with a leading zero on iOS.
+  if (q && /^(?:\d{8}|\d{12,14})$/.test(q)) {
+    const alternate = q.length === 12 ? '0' + q : /^0\d{12}$/.test(q) ? q.slice(1) : q;
+    return sql`and g.id in (select gold_product_id from gold_product_barcodes where barcode in (${q}, ${alternate}))`;
+  }
   const words = searchWords(q);
   if (!words.length) return sql``;
   // one id list per word, each part through its own index, rather than an
