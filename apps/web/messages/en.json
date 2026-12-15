@@ -334,6 +334,9 @@
     "badgeSaverTitle": "{pct}% under the average price across chains"
   },
   "ProductPage": {
+    "packContents": "What's in the pack",
+    "packCount": "{count, plural, one {{count} item} other {{count} items}}",
+    "inPacks": "Also in these packs",
     "unavailable": "This product isn't available.",
     "breadcrumb": "Breadcrumb",
     "home": "Home",

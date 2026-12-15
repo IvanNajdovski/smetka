@@ -2121,7 +2121,7 @@ export class LandingService implements OnApplicationBootstrap {
       where g.id = ${id}::uuid and g.status = 'released' and g.image_url is not null`);
     if (!g) throw new NotFoundException('Product not found');
 
-    const [images, brand, priced, dietRows, labelRows] = await Promise.all([
+    const [images, brand, priced, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
       this.loadImages([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
@@ -2150,6 +2150,17 @@ export class LandingService implements OnApplicationBootstrap {
           from gold_product_barcodes b join product_data pd on pd.barcode = b.barcode
           where b.gold_product_id = ${id}::uuid
         ) r order by rank`),
+      // pack contents (0101): an item links only when it has a public page
+      this.db.execute<{ label: string; quantity: number; id: string | null; name: string | null; name_en: string | null; image_url: string | null }>(sql`
+        select i.label, i.quantity, p.id, p.canonical_name as name, p.canonical_name_en as name_en, p.image_url
+        from gold_pack_items i
+        left join gold_products p on p.id = i.item_gold_product_id and p.status = 'released' and p.image_url is not null
+        where i.pack_gold_product_id = ${id}::uuid order by i.position, i.created_at`),
+      this.db.execute<{ id: string; name: string; name_en: string | null; image_url: string }>(sql`
+        select distinct p.id, p.canonical_name as name, p.canonical_name_en as name_en, p.image_url
+        from gold_pack_items i join gold_products p on p.id = i.pack_gold_product_id
+        where i.item_gold_product_id = ${id}::uuid and p.status = 'released' and p.image_url is not null
+        order by p.canonical_name limit 12`),
     ]);
     const item = priced.items[0];
     // a Macedonian list before one in another language (vincinni.com's is English)
@@ -2220,6 +2231,16 @@ export class LandingService implements OnApplicationBootstrap {
           }
         : undefined,
       dataCredit: usesOff ? 'Open Food Facts (ODbL)' : undefined,
+      packContents: packRows.length
+        ? [...packRows].map((r) => ({
+            label: r.label,
+            quantity: r.quantity,
+            product: r.id ? { id: r.id, name: r.name!, nameEn: r.name_en ?? undefined, imageUrl: r.image_url ?? undefined } : undefined,
+          }))
+        : undefined,
+      inPacks: inPackRows.length
+        ? [...inPackRows].map((r) => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, imageUrl: r.image_url }))
+        : undefined,
     };
   }
 

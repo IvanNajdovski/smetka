@@ -197,6 +197,26 @@ export interface IAdminGoldDetail extends IAdminGoldRow {
   barcodes: string[];
   images: IGoldProductImage[];
   members: IAdminGoldMember[];
+  /** what this pack holds, in order (empty for a plain product) */
+  packItems: IAdminGoldPackItem[];
+  /** the packs that list this product among their contents */
+  inPacks: IAdminGoldPackRef[];
+}
+
+/** one contents line of a pack, as the seller printed it, and the product it is */
+export interface IAdminGoldPackItem {
+  id: string;
+  label: string;
+  quantity: number;
+  position: number;
+  sourceUrl?: string;
+  item?: IAdminGoldPackRef;
+}
+
+export interface IAdminGoldPackRef {
+  id: string;
+  canonicalName: string;
+  imageUrl?: string;
 }
 
 /** what a link would change, shown before saving */

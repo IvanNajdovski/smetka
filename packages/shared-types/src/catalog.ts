@@ -200,6 +200,24 @@ export interface IProductPage {
   nutrition?: IProductNutrition;
   /** shown under the data when any of it came from Open Food Facts (ODbL) */
   dataCredit?: string;
+  /** a gift or New Year pack's contents, in the seller's order (gold_pack_items) */
+  packContents?: IProductPackItem[];
+  /** the packs that hold this product */
+  inPacks?: IProductPackRef[];
+}
+
+/** one contents line of a pack; `product` only when that product has a public page */
+export interface IProductPackItem {
+  label: string;
+  quantity: number;
+  product?: IProductPackRef;
+}
+
+export interface IProductPackRef {
+  id: string;
+  name: string;
+  nameEn?: string;
+  imageUrl?: string;
 }
 
 /** every public page, for the web's sitemap.xml */

@@ -1,12 +1,20 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 
-import { adminListQuerySchema, linkGoldListingSchema,
+import { adminListQuerySchema, createGoldPackItemSchema, linkGoldListingSchema, updateGoldPackItemSchema,
   splitGoldListingsSchema,
   type TSplitGoldListingsInput, updateAdminGoldSchema } from '@smetka/validation';
-import type { TAdminListQuery, TLinkGoldListingInput, TUpdateAdminGoldInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TCreateGoldPackItemInput,
+  TLinkGoldListingInput,
+  TUpdateAdminGoldInput,
+  TUpdateGoldPackItemInput,
+} from '@smetka/validation';
+
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 
 import { AdminGuard } from '../../common/guards/admin.guard.js';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { JwtAuthGuard, type IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { GoldAdminService } from './gold-admin.service.js';
 
@@ -49,5 +57,29 @@ export class GoldAdminController {
   @Delete(':id/members/:silverId')
   unlink(@Param('id', ParseUUIDPipe) id: string, @Param('silverId', ParseUUIDPipe) silverId: string) {
     return this.gold.unlink(id, silverId);
+  }
+
+  // Pack contents (gold_pack_items): each returns the pack's detail
+  @Post(':id/pack-items')
+  addPackItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(createGoldPackItemSchema)) body: TCreateGoldPackItemInput,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    return this.gold.addPackItem(id, body, user.sub);
+  }
+
+  @Patch(':id/pack-items/:itemId')
+  updatePackItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body(new ZodValidationPipe(updateGoldPackItemSchema)) body: TUpdateGoldPackItemInput,
+  ) {
+    return this.gold.updatePackItem(id, itemId, body);
+  }
+
+  @Delete(':id/pack-items/:itemId')
+  deletePackItem(@Param('id', ParseUUIDPipe) id: string, @Param('itemId', ParseUUIDPipe) itemId: string) {
+    return this.gold.deletePackItem(id, itemId);
   }
 }

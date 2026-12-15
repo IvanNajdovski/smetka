@@ -132,6 +132,8 @@ import type {
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
+  TCreateGoldPackItemInput,
+  TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
   TPipelineRunsQueryInput,
   TAllRunsQueryInput,
@@ -1174,6 +1176,19 @@ export class ApiClient {
   /** the listing leaves for a gold product of its own; returns its id */
   unlinkGoldListing(goldId: string, silverId: string): Promise<{ goldProductId: string }> {
     return this.delete(`/admin/gold/${goldId}/members/${silverId}`);
+  }
+
+  /** Pack contents: each call returns the pack's whole detail */
+  addGoldPackItem(goldId: string, body: TCreateGoldPackItemInput): Promise<IAdminGoldDetail> {
+    return this.post(`/admin/gold/${goldId}/pack-items`, body);
+  }
+
+  updateGoldPackItem(goldId: string, itemId: string, body: TUpdateGoldPackItemInput): Promise<IAdminGoldDetail> {
+    return this.patch(`/admin/gold/${goldId}/pack-items/${itemId}`, body);
+  }
+
+  deleteGoldPackItem(goldId: string, itemId: string): Promise<IAdminGoldDetail> {
+    return this.delete(`/admin/gold/${goldId}/pack-items/${itemId}`);
   }
 
   /** several listings leave together for one new gold product */

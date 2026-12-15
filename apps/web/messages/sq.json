@@ -334,6 +334,9 @@
     "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
   "ProductPage": {
+    "packContents": "Çfarë ka në pako",
+    "packCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "inPacks": "Gjendet edhe në këto pako",
     "unavailable": "Ky produkt nuk është i disponueshëm.",
     "breadcrumb": "Navigimi",
     "home": "Ballina",

@@ -2,6 +2,8 @@ import type {
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
+  TCreateGoldPackItemInput,
+  TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
@@ -27,4 +29,8 @@ export const getGold = (id: string) => apiClient.getGold(id);
 export const updateGold = (id: string, body: TUpdateAdminGoldInput) => apiClient.updateGold(id, body);
 export const checkGoldLink = (goldId: string, silverId: string) => apiClient.checkGoldLink(goldId, silverId);
 export const linkGoldListing = (goldId: string, silverId: string) => apiClient.linkGoldListing(goldId, silverId);
+export const addGoldPackItem = (goldId: string, body: TCreateGoldPackItemInput) => apiClient.addGoldPackItem(goldId, body);
+export const updateGoldPackItem = (goldId: string, itemId: string, body: TUpdateGoldPackItemInput) =>
+  apiClient.updateGoldPackItem(goldId, itemId, body);
+export const deleteGoldPackItem = (goldId: string, itemId: string) => apiClient.deleteGoldPackItem(goldId, itemId);
 export const splitGoldListings = (goldId: string, silverIds: string[]) => apiClient.splitGoldListings(goldId, silverIds);

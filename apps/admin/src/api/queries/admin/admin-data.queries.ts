@@ -4,6 +4,8 @@ import type {
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
+  TCreateGoldPackItemInput,
+  TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
@@ -120,6 +122,32 @@ export const useSplitGoldListingsMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ goldId, silverIds }: { goldId: string; silverIds: string[] }) => adminDataService.splitGoldListings(goldId, silverIds),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+/** Pack contents: add, change (link/unlink) or remove a line; every call returns the pack */
+export const useAddGoldPackItemMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldId, body }: { goldId: string; body: TCreateGoldPackItemInput }) => adminDataService.addGoldPackItem(goldId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+export const useUpdateGoldPackItemMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldId, itemId, body }: { goldId: string; itemId: string; body: TUpdateGoldPackItemInput }) =>
+      adminDataService.updateGoldPackItem(goldId, itemId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+export const useDeleteGoldPackItemMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ goldId, itemId }: { goldId: string; itemId: string }) => adminDataService.deleteGoldPackItem(goldId, itemId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
   });
 };

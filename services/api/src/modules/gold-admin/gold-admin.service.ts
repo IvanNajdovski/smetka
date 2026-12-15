@@ -6,6 +6,8 @@ import type {
   GoldStatusEnum,
   IAdminGoldDetail,
   IAdminGoldMember,
+  IAdminGoldPackItem,
+  IAdminGoldPackRef,
   IAdminGoldRow,
   IAdminLinkCheck,
   IAdminPage,
@@ -13,7 +15,12 @@ import type {
   SetKindEnum,
   SilverCheckStatusEnum,
 } from '@smetka/shared-types';
-import type { TAdminListQuery, TUpdateAdminGoldInput } from '@smetka/validation';
+import type {
+  TAdminListQuery,
+  TCreateGoldPackItemInput,
+  TUpdateAdminGoldInput,
+  TUpdateGoldPackItemInput,
+} from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { filterCountColumns, nameSearch, parseFilterKeys, splitCounts, whereAll } from '../../common/search/admin-search.helpers.js';
@@ -44,6 +51,11 @@ type TGoldRow = {
 
 const num = (v: string | number | null | undefined) => (v == null ? undefined : Number(v));
 const opt = <T>(v: T | null | undefined) => v ?? undefined;
+const toPackRef = (r: { id: string; canonical_name: string; image_url: string | null }): IAdminGoldPackRef => ({
+  id: r.id,
+  canonicalName: r.canonical_name,
+  imageUrl: opt(r.image_url),
+});
 
 const toGoldRow = (r: TGoldRow): IAdminGoldRow => ({
   id: r.id,
@@ -140,7 +152,7 @@ export class GoldAdminService {
       select ${SELECT}, g.variant, g.sale_type::text sale_type, g.bonus_value::text bonus_value, g.set_kind, g.barcode
       ${FROM} where g.id = ${id}`);
     if (!row) throw new NotFoundException('Gold product not found');
-    const [barcodes, images, members] = await Promise.all([
+    const [barcodes, images, members, packItems, inPacks] = await Promise.all([
       this.db.execute<{ barcode: string }>(sql`
         select barcode from gold_product_barcodes where gold_product_id = ${id} order by barcode`),
       this.db.execute<{
@@ -154,6 +166,11 @@ export class GoldAdminService {
         select id, url, position, source, source_url, replace_reason from gold_product_images
         where gold_product_id = ${id} order by position, created_at`),
       this.members(id),
+      this.packItems(id),
+      this.db.execute<{ id: string; canonical_name: string; image_url: string | null }>(sql`
+        select distinct p.id, p.canonical_name, p.image_url from gold_pack_items i
+        join gold_products p on p.id = i.pack_gold_product_id
+        where i.item_gold_product_id = ${id} order by p.canonical_name`),
     ]);
     const codes = new Set([...barcodes].map((b) => b.barcode));
     if (row.barcode) codes.add(row.barcode);
@@ -173,7 +190,74 @@ export class GoldAdminService {
         replaceReason: opt(i.replace_reason),
       })),
       members,
+      packItems,
+      inPacks: [...inPacks].map(toPackRef),
     };
+  }
+
+  private async packItems(packId: string): Promise<IAdminGoldPackItem[]> {
+    const rows = await this.db.execute<{
+      id: string;
+      label: string;
+      quantity: number;
+      position: number;
+      source_url: string | null;
+      item_id: string | null;
+      item_name: string | null;
+      item_image_url: string | null;
+    }>(sql`
+      select i.id, i.label, i.quantity, i.position, i.source_url,
+        g.id item_id, g.canonical_name item_name, g.image_url item_image_url
+      from gold_pack_items i left join gold_products g on g.id = i.item_gold_product_id
+      where i.pack_gold_product_id = ${packId} order by i.position, i.created_at`);
+    return [...rows].map((r) => ({
+      id: r.id,
+      label: r.label,
+      quantity: r.quantity,
+      position: r.position,
+      sourceUrl: opt(r.source_url),
+      item: r.item_id ? toPackRef({ id: r.item_id, canonical_name: r.item_name!, image_url: r.item_image_url }) : undefined,
+    }));
+  }
+
+  /** Pack contents: a new line goes last */
+  async addPackItem(packId: string, body: TCreateGoldPackItemInput, userId: string): Promise<IAdminGoldDetail> {
+    await this.assertPackItemTarget(packId, body.itemGoldProductId);
+    await this.db.execute(sql`
+      insert into gold_pack_items (pack_gold_product_id, item_gold_product_id, label, quantity, position, source_url, created_by)
+      select ${packId}, ${body.itemGoldProductId ?? null}, ${body.label}, ${body.quantity}, coalesce(max(position) + 1, 0),
+        ${body.sourceUrl ?? null}, ${userId}
+      from gold_pack_items where pack_gold_product_id = ${packId}`);
+    return this.get(packId);
+  }
+
+  async updatePackItem(packId: string, itemId: string, body: TUpdateGoldPackItemInput): Promise<IAdminGoldDetail> {
+    if (body.itemGoldProductId) await this.assertPackItemTarget(packId, body.itemGoldProductId);
+    const sets: SQL[] = [];
+    if (body.label !== undefined) sets.push(sql`label = ${body.label}`);
+    if (body.quantity !== undefined) sets.push(sql`quantity = ${body.quantity}`);
+    if (body.itemGoldProductId !== undefined) sets.push(sql`item_gold_product_id = ${body.itemGoldProductId}`);
+    const done = await this.db.execute(sql`
+      update gold_pack_items set ${sql.join(sets, sql`, `)}
+      where id = ${itemId} and pack_gold_product_id = ${packId} returning id`);
+    if (!done.length) throw new NotFoundException('Pack line not found');
+    return this.get(packId);
+  }
+
+  async deletePackItem(packId: string, itemId: string): Promise<IAdminGoldDetail> {
+    const done = await this.db.execute(sql`
+      delete from gold_pack_items where id = ${itemId} and pack_gold_product_id = ${packId} returning id`);
+    if (!done.length) throw new NotFoundException('Pack line not found');
+    return this.get(packId);
+  }
+
+  private async assertPackItemTarget(packId: string, itemId: string | null | undefined): Promise<void> {
+    const [pack] = await this.db.execute(sql`select 1 from gold_products where id = ${packId}`);
+    if (!pack) throw new NotFoundException('Gold product not found');
+    if (!itemId) return;
+    if (itemId === packId) throw new BadRequestException('A pack cannot hold itself');
+    const [item] = await this.db.execute(sql`select 1 from gold_products where id = ${itemId}`);
+    if (!item) throw new BadRequestException('The linked product was not found');
   }
 
   private async members(goldProductId: string): Promise<IAdminGoldMember[]> {

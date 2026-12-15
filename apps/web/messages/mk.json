@@ -334,6 +334,9 @@
     "badgeSaverTitle": "{pct}% поевтино од просечната цена во маркетите"
   },
   "ProductPage": {
+    "packContents": "Што има во пакетчето",
+    "packCount": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "inPacks": "Го има и во овие пакетчиња",
     "unavailable": "Овој производ не е достапен.",
     "breadcrumb": "Патека",
     "home": "Почетна",
