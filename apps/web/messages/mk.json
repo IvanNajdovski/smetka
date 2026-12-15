@@ -322,6 +322,8 @@
     "description": "Денешните цени и акции на намирници во маркетите во Северна Македонија, од нивните ценовници."
   },
   "ProductCard": {
+    "itemsInside": "{count, plural, one {{count} производ} other {{count} производи}}",
+    "viewContents": "Види што има во {name} ({count, plural, one {{count} производ} other {{count} производи}})",
     "pricesLabel": "Цена во секој маркет, прво најевтината",
     "unconfirmedTitle": "Само во {stores} од {total} продавници што го имаа овој месец",
     "unconfirmed": "{stores}/{total} продавници",
@@ -334,9 +336,16 @@
     "badgeSaverTitle": "{pct}% поевтино од просечната цена во маркетите"
   },
   "ProductPage": {
+    "setContents": "Што има во сетот",
+    "setCount": "{count, plural, one {{count} производ} other {{count} производи}}",
     "packContents": "Што има во пакетчето",
     "packCount": "{count, plural, one {{count} производ} other {{count} производи}}",
-    "inPacks": "Го има и во овие пакетчиња",
+    "packTotal": "Вкупно ако се купат одделно",
+    "packSubtotal": "Меѓузбир ({priced} од {count} со цена)",
+    "packPriceBasis": "За секој производ ја земаме најниската потврдена цена. Цените може да се од различни маркети.",
+    "packNoPrice": "Нема достапна цена",
+    "packNoPrices": "Нема достапни поединечни цени.",
+    "inPacks": "Го има и во овие пакетчиња и сетови",
     "unavailable": "Овој производ не е достапен.",
     "breadcrumb": "Патека",
     "home": "Почетна",

@@ -452,7 +452,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (the cheapest a tinted, teal-bordered card, the others with "+N den"
   against it); for a pack, `lists/pack-contents-list` ("What's in the
   pack", each line linked to its product when it has a page; on an item,
-  "Also in these packs"); then the brand and maker; an `unconfirmed`
+  "Also in these packs"); then the brand and maker (a set or pack: one "About the brand" block per
+  part brand, `partBrands`; its title line and its cards name those brands too, joined by "+",
+  falling back to its own brand when no part is linked); an `unconfirmed`
   offer comes last, greyed, with its store counts, and never gets
   "Cheapest" or into the JSON-LD; cards show it as "4/10 stores"; a
   `secondClass` offer is treated the same way with a "2nd class" chip, and

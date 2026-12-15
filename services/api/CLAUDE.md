@@ -566,7 +566,9 @@ The older array endpoints stay for the pickers.
   product). A pack can't hold itself. `mergeGold` moves both sides to the
   keeper (an item merged into its own pack is unlinked). The public
   `GET /landing/products/:id` carries `packContents` (lines, an item's
-  product only when released with a photo) and `inPacks`.
+  product only when released with a photo) and `inPacks`. It also carries `partBrands` (the linked parts' brands in full, contents order, for
+  the page's "About the brand" blocks), and list products (`loadBrands`) get `brands`, the same
+  parts' brands, which the web shows instead of `brand`.
 
   Every section has an `unreleased` filter (To review's New tabs): silver
   with its check pending or flagged; brands, makers and chains on no
