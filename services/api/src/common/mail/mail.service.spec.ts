@@ -28,6 +28,15 @@ describe('sendWithFallback', () => {
 });
 
 describe('smtpSettings', () => {
+  it('uses the verified account sender and routes replies to the monitored inbox', () => {
+    expect(smtpSettings({})).toMatchObject({
+      from: 'Сметка <accounts@mail.smetka.mk>',
+      replyTo: 'contact@smetka.mk',
+    });
+    expect(smtpSettings({ MAIL_FROM: 'sender@example.com', MAIL_REPLY_TO: 'help@example.com' }))
+      .toMatchObject({ from: 'sender@example.com', replyTo: 'help@example.com' });
+  });
+
   it('reads the fallback only alongside a primary', () => {
     const both = smtpSettings({ SMTP_HOST: 'smtp.resend.com', SMTP_PORT: '465', SMTP_FALLBACK_HOST: 'smtp-relay.brevo.com' });
     expect(both.primary).toMatchObject({ host: 'smtp.resend.com', port: 465 });

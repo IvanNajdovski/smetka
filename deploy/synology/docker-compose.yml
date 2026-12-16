@@ -87,7 +87,8 @@ services:
       SMTP_PORT: "${SMTP_PORT:-587}"
       SMTP_USER: "${SMTP_USER:-}"
       SMTP_PASS: "${SMTP_PASS:-}"
-      MAIL_FROM: "${MAIL_FROM:-Сметка <no-reply@smetka.mk>}"
+      MAIL_REPLY_TO: "${MAIL_REPLY_TO:-contact@smetka.mk}"
+      MAIL_FROM: "${MAIL_FROM:-Сметка <accounts@mail.smetka.mk>}"
       # a second SMTP provider for messages the first refuses (e.g. Brevo
       # behind Resend's free 100 a day); unset = no fallback
       SMTP_FALLBACK_HOST: "${SMTP_FALLBACK_HOST:-}"
