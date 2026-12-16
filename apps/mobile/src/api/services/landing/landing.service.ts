@@ -1,8 +1,4 @@
-import type {
-  TLandingBrandDirectoryQuery,
-  TLandingDealsQuery,
-  TLandingProductsQuery,
-} from '@smetka/validation';
+import type { TLandingBrandDirectoryQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -11,7 +7,8 @@ export const getProducts = (query: Partial<TLandingProductsQuery>) => apiClient.
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 
 /** every department, or with `departmentId` its subcategories (each with a few products) */
-export const getProductRows = (departmentId?: string) => apiClient.getLandingProductRows(departmentId ? { departmentId } : {});
+export const getProductRows = (departmentId?: string) =>
+  apiClient.getLandingProductRows(departmentId ? { departmentId } : {});
 
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
 
@@ -27,3 +24,6 @@ export const getBrandPage = (id: string) => apiClient.getBrandPage(id);
 export const getChainDirectory = () => apiClient.getChainDirectory();
 
 export const getChainPage = (slug: string) => apiClient.getChainPage(slug);
+
+export const getCheaper = (id: string) => apiClient.getLandingSimilarProducts(id, { by: 'cheaper', pageSize: 6 });
+export const getHighlights = () => apiClient.getLandingHero();

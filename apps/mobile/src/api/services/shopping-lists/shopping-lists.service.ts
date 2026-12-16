@@ -10,3 +10,5 @@ export const updateShoppingList = (id: string, input: TUpdateShoppingListInput) 
   apiClient.updateShoppingList(id, input);
 
 export const deleteShoppingList = (id: string) => apiClient.deleteShoppingList(id);
+
+export const shareShoppingList = (id: string, enabled: boolean) => apiClient.shareShoppingList(id, enabled);

@@ -6,22 +6,18 @@ import { useTranslations } from 'use-intl';
 
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
-import { useAuth } from '@/context/auth/useAuth.hook';
-import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { APP_TABS, SCAN_BUTTON_POSITION } from './app-tab-bar.constants';
 
 // Custom tab bar instead of the default one: the default takes raw color
 // values (tabBarActiveTintColor etc.), this one uses the theme tokens. Scan
-// is a button in the middle, not a tab: it opens the capture flow as a
-// full-screen modal, or sign-in first when there's no account. While
-// receipts are off (RECEIPTS_ENABLED) there's no Scan button, only the tabs.
+// is a button in the middle, not a tab: it opens the public product
+// scanner (/scan), which also offers a receipt while RECEIPTS_ENABLED.
 export const AppTabBar = ({ state, navigation }: BottomTabBarProps) => {
-  const { isAuthenticated } = useAuth();
   const insets = useSafeAreaInsets();
   const t = useTranslations('Tabs');
 
-  const handleScan = () => router.push(isAuthenticated ? '/capture' : '/login');
+  const handleScan = () => router.push('/scan');
 
   const renderTab = (route: (typeof state.routes)[number], index: number) => {
     const tab = APP_TABS[route.name];
@@ -49,20 +45,21 @@ export const AppTabBar = ({ state, navigation }: BottomTabBarProps) => {
   };
 
   return (
-    <View style={{ paddingBottom: insets.bottom }} className="flex-row items-end border-t border-line bg-background px-2">
+    <View
+      style={{ paddingBottom: insets.bottom }}
+      className="flex-row items-end border-t border-line bg-background px-2"
+    >
       {state.routes.slice(0, SCAN_BUTTON_POSITION).map((route, index) => renderTab(route, index))}
-      {RECEIPTS_ENABLED ? (
-        <View className="flex-1 items-center pb-2 pt-1.5">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('scanLabel')}
-            onPress={handleScan}
-            className="h-12 w-14 items-center justify-center rounded-control bg-ink active:bg-ink-hover"
-          >
-            <AppIcon name={AppIconEnum.Camera} token="paper" size={26} />
-          </Pressable>
-        </View>
-      ) : null}
+      <View className="flex-1 items-center pb-2 pt-1.5">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('scanLabel')}
+          onPress={handleScan}
+          className="h-12 w-14 items-center justify-center rounded-control bg-ink active:bg-ink-hover"
+        >
+          <AppIcon name={AppIconEnum.Camera} token="paper" size={26} />
+        </Pressable>
+      </View>
       {state.routes.slice(SCAN_BUTTON_POSITION).map((route, index) => renderTab(route, index + SCAN_BUTTON_POSITION))}
     </View>
   );

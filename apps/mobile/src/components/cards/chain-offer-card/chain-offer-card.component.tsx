@@ -3,7 +3,8 @@ import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { formatDenars } from '@/utils/helpers/format.helpers';
+import { unitCost } from '@/utils/helpers/shopping.helpers';
+import { formatDenars, formatSize } from '@/utils/helpers/format.helpers';
 
 import type { IChainOfferCardProps } from './chain-offer-card.types';
 
@@ -11,6 +12,7 @@ import type { IChainOfferCardProps } from './chain-offer-card.types';
 // list it, how far its stores' prices spread, and (opened) the stores
 export const ChainOfferCard = ({
   offer,
+  size,
   isCheapest,
   stores,
   isStoresOpen,
@@ -21,6 +23,7 @@ export const ChainOfferCard = ({
   const { locale } = useLocale();
   const t = useTranslations();
 
+  const unit = unitCost(offer.price, size);
   const isPromo = offer.regularPrice !== undefined && offer.regularPrice > offer.price;
   const isAside = Boolean(offer.unconfirmed || offer.secondClass);
 
@@ -61,6 +64,11 @@ export const ChainOfferCard = ({
           <Text className={`text-base font-semibold ${isPromo ? 'text-teal' : 'text-foreground'}`}>
             {formatDenars(offer.price, locale)}
           </Text>
+          {unit ? (
+            <Text className="text-xs text-slate">
+              {formatDenars(unit.price, locale)} / {formatSize({ value: 1, unit: unit.unit, packageSize: 1 }, locale)}
+            </Text>
+          ) : null}
           {isPromo && offer.regularPrice !== undefined ? (
             <Text className="text-xs text-slate line-through">{formatDenars(offer.regularPrice, locale)}</Text>
           ) : null}

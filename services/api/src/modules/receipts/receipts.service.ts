@@ -939,10 +939,12 @@ export class ReceiptsService {
 
     const name = sql<string>`coalesce(${goldProducts.canonicalName}, ${receiptLines.rawString})`;
     const lineSpend = sql<string>`sum(${receiptLines.lineTotal})`;
+    const purchaseDay = sql`to_char(${receipts.purchasedAt} at time zone ${sql.raw(`'${RECEIPT_TIME_ZONE}'`)}, 'YYYY-MM-DD')`;
     const topProducts = await this.db
       .select({
         goldProductId: receiptLines.goldProductId,
         name,
+        purchaseDays: sql<string[]>`(array_agg(distinct ${purchaseDay} order by ${purchaseDay} desc))[1:5]`,
         total: lineSpend,
         qty: sql<string>`sum(${receiptLines.qty})`,
         lineCount: sql<number>`count(*)::int`,
@@ -969,6 +971,7 @@ export class ReceiptsService {
         total: Number(p.total),
         qty: Number(p.qty),
         lineCount: Number(p.lineCount),
+        purchaseDays: p.goldProductId ? p.purchaseDays : undefined,
       })),
     };
   }

@@ -107,6 +107,10 @@ cd services/ingest && uv sync && uv run pytest -q
   (source URL and quote). Check the folder before researching a brand
   again. Facts from the descriptions pass also go in
   `data/logs/descriptions_unconfirmed.md`.
+- **An image search also collects label data.** Whatever page a product
+  photo comes from, take the barcode, nutrition and ingredients it shows
+  too (empty fields when absent), save them with the source URL and load
+  them (`gold_product_barcodes`, `product_label_data`).
 
 ## Working efficiently (token budget)
 

@@ -10,7 +10,7 @@ import type { ICameraPermissionGateProps } from './camera-permission-gate.types'
 // Renders children only once camera access is granted. If the user said no
 // for good (canAskAgain false), the OS won't show the prompt again, so point
 // them at Settings instead.
-export const CameraPermissionGate = ({ children }: ICameraPermissionGateProps) => {
+export const CameraPermissionGate = ({ children, explanation }: ICameraPermissionGateProps) => {
   const [permission, requestPermission] = useCameraPermissions();
   const t = useTranslations('Capture');
 
@@ -25,7 +25,7 @@ export const CameraPermissionGate = ({ children }: ICameraPermissionGateProps) =
   return (
     <View className="flex-1 items-center justify-center gap-4 px-8">
       <Text className="text-center text-lg font-medium text-foreground">{t('cameraTitle')}</Text>
-      <Text className="text-center text-base text-slate">{t('cameraText')}</Text>
+      <Text className="text-center text-base text-slate">{explanation ?? t('cameraText')}</Text>
       {permission.canAskAgain ? (
         <ActionButton label={t('allowCamera')} onPress={() => void requestPermission()} />
       ) : (

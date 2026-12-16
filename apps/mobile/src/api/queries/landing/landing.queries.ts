@@ -34,7 +34,12 @@ export const useProductCategoriesQuery = (departmentId?: string, enabled = true)
   useQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'categories', departmentId ?? 'all'],
     queryFn: () => landingService.getProductRows(departmentId),
-    select: (data) => data.rows.map((row) => ({ ...row.category, total: row.total })),
+    select: (data) =>
+      data.rows.map((row) => ({
+        ...row.category,
+        total: row.total,
+        photo: row.items.find((item) => item.imageUrl)?.imageUrl,
+      })),
     staleTime: HOUR_MS,
     enabled,
   });
@@ -58,7 +63,6 @@ export const useListProductsQuery = (ids: string[]) =>
     enabled: ids.length > 0,
     placeholderData: keepPreviousData,
   });
-
 
 /** today's deal departments and total (prices change once a day) */
 export const useDealsQuery = () =>
@@ -92,3 +96,8 @@ export const useChainDirectoryQuery = () =>
 
 export const useChainPageQuery = (slug: string) =>
   useQuery({ queryKey: ['chains', slug], queryFn: () => landingService.getChainPage(slug) });
+
+export const useCheaperQuery = (id: string) =>
+  useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });
+export const useHighlightsQuery = () =>
+  useQuery({ queryKey: ['chain-highlights'], queryFn: landingService.getHighlights, staleTime: HOUR_MS });

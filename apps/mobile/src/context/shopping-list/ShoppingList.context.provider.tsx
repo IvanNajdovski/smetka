@@ -7,6 +7,7 @@ import {
   createShoppingList,
   deleteShoppingList,
   getShoppingLists,
+  shareShoppingList,
   updateShoppingList,
 } from '@/api/services/shopping-lists/shopping-lists.service';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -15,7 +16,11 @@ import { SHOPPING_LIST_CURRENT_STORAGE_KEY, SHOPPING_LIST_STORAGE_KEY } from '@/
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { ShoppingListContext } from './ShoppingList.context';
-import { SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE, SHOPPING_LIST_SAVE_DELAY_MS } from './ShoppingList.context.constants';
+import {
+  SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE,
+  SHOPPING_LIST_MAX_ITEMS,
+  SHOPPING_LIST_SAVE_DELAY_MS,
+} from './ShoppingList.context.constants';
 import {
   addItem,
   localizeListName,
@@ -109,7 +114,9 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const remove = useCallback((id: string) => update((c) => removeItem(c, id)), [update]);
   const toggle = useCallback(
     (product: TShoppingListProduct) =>
-      update((c) => (c.some((item) => item.id === product.id) ? removeItem(c, product.id) : addItem(c, product, Date.now()))),
+      update((c) =>
+        c.some((item) => item.id === product.id) ? removeItem(c, product.id) : addItem(c, product, Date.now()),
+      ),
     [update],
   );
   const setQty = useCallback((id: string, qty: number) => update((c) => setItemQty(c, id, qty)), [update]);
@@ -222,6 +229,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         id: list.id,
         name: localizeListName(list.name, defaultName, (number) => t('newListName', { number })),
         count: list.items.length,
+        shareToken: list.shareToken,
       })),
     [saved, defaultName, t],
   );
@@ -236,6 +244,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         retryLoad,
         lists,
         currentListId: isSaved ? currentListId : undefined,
+        setShared: async (id, enabled) => {
+          const { shareToken } = await shareShoppingList(id, enabled);
+          setSaved((current) => current?.map((list) => (list.id === id ? { ...list, shareToken } : list)));
+        },
         switchList,
         createList,
         renameList,
@@ -244,6 +256,13 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         add,
         remove,
         toggle,
+        addMany: (lines) =>
+          update((current) =>
+            [...current, ...lines.filter((line) => !current.some((item) => item.id === line.id))].slice(
+              0,
+              SHOPPING_LIST_MAX_ITEMS,
+            ),
+          ),
         setQty,
         toggleChecked,
         clear,

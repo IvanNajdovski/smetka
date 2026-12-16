@@ -171,6 +171,8 @@ export interface IMonthlySpending {
 
 /** A product ranked by what the user spent on it, `ok` receipts only. Lines that didn't resolve to a gold product are grouped by their raw receipt text instead, so `goldProductId` is absent for those. */
 export interface ITopProductSpending {
+  /** Up to five most recent distinct purchase days in Skopje, newest first. */
+  purchaseDays?: string[];
   goldProductId?: string;
   name: string;
   total: number;

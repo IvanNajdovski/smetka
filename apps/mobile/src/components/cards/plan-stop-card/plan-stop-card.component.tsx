@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
@@ -10,6 +11,9 @@ import type { IPlanStopCardProps } from './plan-stop-card.types';
 
 // One store of a "where to buy" plan: chain, address, distance, what to buy there
 export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
+  const { items, toggleChecked } = useShoppingList();
+  const today = useTranslations('Today');
+  const checked = new Set(items.filter((i) => i.checked).map((i) => i.id));
   const { locale } = useLocale();
   const t = useTranslations('Plan');
 
@@ -23,16 +27,49 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
             {store.name}
           </Text>
           <Text className="text-xs text-slate">
-            {[store.address, store.town, store.distanceKm !== undefined ? t('away', { km: store.distanceKm.toFixed(1) }) : undefined]
+            {[
+              store.address,
+              store.town,
+              store.distanceKm !== undefined ? t('away', { km: store.distanceKm.toFixed(1) }) : undefined,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </Text>
         </View>
         <Text className="text-base font-semibold text-foreground">{formatDenars(store.subtotal, locale)}</Text>
       </View>
+      {store.lat != null && store.lng != null ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() =>
+            void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`).catch(
+              () => Alert.alert(today('mapError')),
+            )
+          }
+          className="py-2"
+        >
+          <Text className="font-medium text-teal">{today('directions')} ↗</Text>
+        </Pressable>
+      ) : null}
       {store.items.map((item) => (
-        <View key={item.goldProductId} className="flex-row justify-between gap-3">
-          <Text numberOfLines={1} className="flex-1 text-sm text-foreground">
+        <Pressable
+          key={item.goldProductId}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: checked.has(item.goldProductId) }}
+          onPress={() => toggleChecked(item.goldProductId)}
+          className="min-h-12 flex-row items-center justify-between gap-3 border-t border-line py-2"
+        >
+          <View className="h-7 w-7 items-center justify-center rounded-lg border border-teal">
+            {checked.has(item.goldProductId) ? <Text className="text-teal">✓</Text> : null}
+          </View>
+          <Text
+            numberOfLines={2}
+            className={
+              checked.has(item.goldProductId)
+                ? 'flex-1 text-sm text-slate line-through'
+                : 'flex-1 text-sm text-foreground'
+            }
+          >
             {(item.quantity ?? 1) > 1 ? `${item.quantity} × ` : ''}
             {localName(locale, { mk: item.name, en: item.nameEn })}
           </Text>
@@ -43,7 +80,7 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
               {formatDenars(item.price * (item.quantity ?? 1), locale)}
             </Text>
           ) : null}
-        </View>
+        </Pressable>
       ))}
     </View>
   );

@@ -1,3 +1,8 @@
+import { ChainRail } from '@/components/discovery/discovery';
+import { useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
+import { MonthCompareCard } from '@/components/cards/month-compare-card/month-compare-card.component';
+import { compareMonths } from '@/utils/helpers/home.helpers';
+import { WorthToday } from '@/components/discovery/worth-today';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -22,8 +27,11 @@ const MeScreen = () => {
   const t = useTranslations('Me');
   const tList = useTranslations('List');
 
+  // receipts off: no spending request, so the receipt cards below stay empty
+  const { data } = useSpendingQuery(isAuthenticated && RECEIPTS_ENABLED);
+  const today = useTranslations('Today');
   const links = [
-    { label: t('followed'), onPress: () => router.push('/followed') },
+    { label: today('alerts'), onPress: () => router.push('/followed') },
     ...(RECEIPTS_ENABLED
       ? [
           { label: t('receipts'), onPress: () => router.push('/receipts') },
@@ -62,6 +70,8 @@ const MeScreen = () => {
             <Text className="text-sm text-slate">{t('signedInAs', { email: user?.email ?? '' })}</Text>
             {listsSummary}
             <Text className="text-sm text-slate">{t('listsHint')}</Text>
+            {data?.months.length ? <MonthCompareCard comparison={compareMonths(data.months, new Date())} /> : null}
+            <WorthToday worth={data?.worthToday} />
             <View className="rounded-card border border-line">
               {links.map((link, index) => (
                 <Pressable
@@ -88,13 +98,18 @@ const MeScreen = () => {
           </View>
         )}
 
+        <ChainRail edit />
         <AppSettings />
 
         {isAuthenticated ? (
-          <ActionButton label={t('signOut')} variant="secondary" onPress={() => {
+          <ActionButton
+            label={t('signOut')}
+            variant="secondary"
+            onPress={() => {
               // this account stops getting notifications on this phone
               void forgetAccount().finally(() => void signOut());
-            }} />
+            }}
+          />
         ) : null}
       </ScrollView>
     </ScreenShell>
