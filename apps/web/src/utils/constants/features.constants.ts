@@ -10,9 +10,9 @@ export const PRODUCT_LABEL_ENABLED = false;
 export const ACCOUNTS_ENABLED = process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === 'true';
 
 // Sign up (needs accounts too): off unless NEXT_PUBLIC_SIGNUP_ENABLED=true.
-// While off, /signup 404s, nothing links to it and the header has no Log in
-// button (existing accounts open /login directly); the API refuses
-// registration unless AUTH_SIGNUP_ENABLED=true.
+// While off, /signup 404s and nothing links to it; the header's guest menu
+// still offers Log in for existing accounts. The API refuses registration
+// unless AUTH_SIGNUP_ENABLED=true.
 export const SIGNUP_ENABLED = ACCOUNTS_ENABLED && process.env.NEXT_PUBLIC_SIGNUP_ENABLED === 'true';
 
 // Receipt scanning (Scan receipt, the Receipts pages): off unless

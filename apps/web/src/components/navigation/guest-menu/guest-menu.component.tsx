@@ -6,6 +6,7 @@ import { UserIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
+import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import type { IGuestMenuProps } from './guest-menu.types';
@@ -13,10 +14,10 @@ import type { IGuestMenuProps } from './guest-menu.types';
 const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
-// the header's account button while logged out (only while sign-up is on):
+// the header's account button while logged out (whenever accounts are on):
 // the same round avatar spot as UserMenu, with a person icon; the popup says
-// what an account adds, then Log in and Sign up. Keeps the header to one
-// button instead of two.
+// what an account adds, then Log in, and Sign up once sign-up is open
+// (SIGNUP_ENABLED). Keeps the header to one button instead of two.
 export const GuestMenu = ({ returnTo }: IGuestMenuProps) => {
   const t = useTranslations('Header');
   return (
@@ -40,12 +41,14 @@ export const GuestMenu = ({ returnTo }: IGuestMenuProps) => {
             {t('logIn')}
           </Link>
         </MenuItem>
-        <MenuItem>
-          <Link href={authHref('/signup', returnTo)} className={ITEM_CLASS}>
-            <UserPlusIcon aria-hidden className="size-4 text-slate" />
-            {t('signUp')}
-          </Link>
-        </MenuItem>
+        {SIGNUP_ENABLED ? (
+          <MenuItem>
+            <Link href={authHref('/signup', returnTo)} className={ITEM_CLASS}>
+              <UserPlusIcon aria-hidden className="size-4 text-slate" />
+              {t('signUp')}
+            </Link>
+          </MenuItem>
+        ) : null}
       </MenuItems>
     </Menu>
   );
