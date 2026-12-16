@@ -1,4 +1,6 @@
 import type { ISavedShoppingList as List } from '@smetka/shared-types';
+import { apiClient } from '@/api/api-client';
+import { followListMerges } from './list-merges';
 import { ApiError } from '@smetka/api-client';
 import { getShoppingLists, updateShoppingList } from '@/api/services/shopping-lists/shopping-lists.service';
 import { LocalStorageService as storage } from '@/utils/services/local-storage.services';
@@ -227,6 +229,19 @@ export class ListSync {
         if (!remote) {
           this.drop(job);
           continue;
+        }
+        // A catalogue merge can look like a concurrent deletion. Rebase both
+        // sides before comparing edits so replay cannot add the old qty twice.
+        const missing = job.before.items.filter((row) => !remote.items.some((r) => r.id === row.id));
+        if (missing.length) {
+          const moves = await apiClient.listProducts(missing.map((row) => row.id));
+          if (!this.active) return;
+          if (this.jobs[0] !== job) continue;
+          if (moves.length) {
+            job.before.items = followListMerges(job.before.items, moves);
+            job.after.items = followListMerges(job.after.items, moves);
+            storage.set(job.key, JSON.stringify(job));
+          }
         }
         const merged = mergeEdit(remote, job);
         if (merged.conflict) {

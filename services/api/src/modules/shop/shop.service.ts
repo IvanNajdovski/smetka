@@ -26,6 +26,16 @@ const CLOSED_STATUSES = ['CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY'];
 export class ShopService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
+  // Guests send only IDs. Never follow listing redirects, which include splits.
+  async listProducts(ids: string[]) {
+    return this.db.execute<{ original: string; id: string; name: string; nameEn: string | null; imageUrl: string | null }>(sql`
+      select m.original_id as original, g.id, g.canonical_name as name,
+             g.canonical_name_en as "nameEn", case when length(g.image_url) <= 512 then g.image_url end as "imageUrl"
+      from list_product_merges m join gold_products g on g.id = m.current_id
+      where g.status = 'released' and m.original_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
+    `);
+  }
+
   /** towns with stores to shop at, most stores first ("Shop now" without a location) */
   async towns(): Promise<IShopTown[]> {
     const rows = await this.db.execute<{ town: string; stores: number }>(sql`

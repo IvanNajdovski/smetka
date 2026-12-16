@@ -11,6 +11,8 @@ import {
   shareShoppingList,
   getShoppingLists,
 } from '@/api/services/shopping-lists/shopping-lists.service';
+import { apiClient } from '@/api/api-client';
+import { followListMerges } from './list-merges';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 
@@ -67,6 +69,34 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
+
+  const guestIds = guestItems.map((item) => item.id).join(',');
+  // Also refresh browser-only lists after returning from offline use.
+  useEffect(() => {
+    if (accessToken || !guestIds) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const moves = await apiClient.listProducts(guestIds.split(','));
+        if (!active || guest.current.map((item) => item.id).join(',') !== guestIds || !moves.length) return;
+        const next = followListMerges(guest.current, moves);
+        if (next === guest.current) return;
+        guest.current = next;
+        setGuestItems(next);
+        LocalStorageService.set(SHOPPING_LIST_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Offline or older API. The original snapshots remain usable.
+      }
+    };
+    void refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [accessToken, guestIds]);
 
   const flush = useCallback(() => sync.current?.flush(), []);
   const resolveConflict = useCallback((mine: boolean) => sync.current?.resolve(mine), []);

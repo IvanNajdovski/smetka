@@ -508,6 +508,10 @@ export class ApiClient {
     return this.get('/watchlist/ids');
   }
 
+  listProducts(ids: string[]): Promise<{ original: string; id: string; name: string; nameEn: string | null; imageUrl: string | null }[]> {
+    return this.post('/shop/list-products', ids);
+  }
+
   /** the shopping list (products and quantities) split over 1, 2 and 3 nearby stores (or a town's); public */
   shopPlan(input: TShopPlanInput): Promise<IShopPlanResult> {
     return this.post('/shop/plan', input);

@@ -57,17 +57,19 @@ export const ShoppingListLine = ({
         <ProductPhotoButton
           imageUrl={item.imageUrl}
           name={name}
-          productId={item.id}
+          productId={price === undefined ? undefined : item.id}
           isDimmed={isUnavailable}
           className="size-10 sm:size-11"
         />
         <span className="min-w-0 flex-1">
-          <Link
-            href={`/products/${item.id}`}
-            className={`line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${item.checked ? 'line-through' : ''}`}
-          >
-            {name}
-          </Link>
+          {price === undefined ? <span className="line-clamp-2 text-sm text-foreground">{name}</span> : (
+            <Link
+              href={`/products/${item.id}`}
+              className={`line-clamp-2 rounded-control text-sm text-foreground hover:text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${item.checked ? 'line-through' : ''}`}
+            >
+              {name}
+            </Link>
+          )}
           {isUnavailable ? (
             <UnavailableBadge className="mt-0.5" />
           ) : (

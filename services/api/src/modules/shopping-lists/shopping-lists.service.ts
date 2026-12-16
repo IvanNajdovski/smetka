@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 
 import type { ISavedShoppingList, ISharedShoppingList, IShoppingListLine } from '@smetka/shared-types';
 import { SHOPPING_LISTS_MAX, SHOPPING_LIST_MAX_LINES, SHOPPING_LIST_SHARE_TOKEN_PATTERN } from '@smetka/validation';
@@ -12,6 +12,13 @@ import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { goldProducts, shoppingLists, userProductStats } from '../database/schema.js';
 
 type TListRow = typeof shoppingLists.$inferSelect;
+
+// An import can commit concurrently with a merge, after the merge scanned
+// saved rows. Resolve again on read so even that list follows the keeper.
+const listColumns = {
+  ...getTableColumns(shoppingLists),
+  items: sql<IShoppingListLine[]>`resolve_list_items(${shoppingLists.items})`.as('items'),
+};
 
 const toList = (row: TListRow): ISavedShoppingList => ({
   id: row.id,
@@ -29,7 +36,7 @@ export class ShoppingListsService {
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
   async list(userId: string): Promise<ISavedShoppingList[]> {
-    const rows = await this.db.select().from(shoppingLists).where(eq(shoppingLists.userId, userId)).orderBy(desc(shoppingLists.updatedAt));
+    const rows = await this.db.select(listColumns).from(shoppingLists).where(eq(shoppingLists.userId, userId)).orderBy(desc(shoppingLists.updatedAt));
     return rows.map(toList);
   }
 
@@ -40,7 +47,7 @@ export class ShoppingListsService {
       .where(eq(shoppingLists.userId, userId));
     if (count >= SHOPPING_LISTS_MAX) throw new BadRequestException(`At most ${SHOPPING_LISTS_MAX} lists`);
     const items = input.fromFavourites ? await this.favourites(userId) : (input.items ?? []);
-    const [row] = await this.db.insert(shoppingLists).values({ userId, name: input.name, items }).returning();
+    const [row] = await this.db.insert(shoppingLists).values({ userId, name: input.name, items }).returning(listColumns);
     return toList(row);
   }
 
@@ -63,7 +70,7 @@ export class ShoppingListsService {
             : undefined,
         ),
       )
-      .returning();
+      .returning(listColumns);
     if (!row && input.expectedUpdatedAt) {
       const [current] = await this.db
         .select()
@@ -94,7 +101,7 @@ export class ShoppingListsService {
         shareToken: isShared ? sql`coalesce(${shoppingLists.shareToken}, ${randomBytes(16).toString('base64url')})` : null,
       })
       .where(and(eq(shoppingLists.id, id), eq(shoppingLists.userId, userId)))
-      .returning();
+      .returning(listColumns);
     if (!row) throw new NotFoundException('List not found');
     return toList(row);
   }
@@ -102,7 +109,7 @@ export class ShoppingListsService {
   /** a list opened from its share link, for anyone: the name and lines only */
   async shared(token: string): Promise<ISharedShoppingList> {
     if (!SHOPPING_LIST_SHARE_TOKEN_PATTERN.test(token)) throw new NotFoundException('List not found');
-    const [row] = await this.db.select().from(shoppingLists).where(eq(shoppingLists.shareToken, token));
+    const [row] = await this.db.select(listColumns).from(shoppingLists).where(eq(shoppingLists.shareToken, token));
     if (!row) throw new NotFoundException('List not found');
     return { name: row.name, items: (row.items as IShoppingListLine[]) ?? [], updatedAt: row.updatedAt.toISOString() };
   }

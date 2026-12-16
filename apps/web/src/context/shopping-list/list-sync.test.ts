@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
+import { followListMerges } from './list-merges';
 import { mergeEdit } from './list-merge';
 import { ListSync, type SaveState } from './list-sync';
 import { estimatePrices } from '../../api/services/shop/list-prices';
@@ -198,4 +199,23 @@ test('a missing price is excluded from coverage, while priced quantities are mul
     ),
     { subtotal: 75, priced: 1 },
   );
+});
+
+const moves = [{ original: 'milk', id: 'keeper', name: 'Fresh milk', nameEn: null, imageUrl: null }];
+
+test('guest merges preserve order, totals and outstanding ticks, and refresh the snapshot', () => {
+  const other = { ...milk, id: 'other' };
+  const result = followListMerges([{ ...milk, checked: true, imageUrl: 'old' }, other, { ...milk, id: 'keeper', qty: 3 }], moves);
+  assert.deepEqual(result, [{ ...milk, name: 'Fresh milk', id: 'keeper', qty: 4, imageUrl: undefined, nameEn: undefined }, other]);
+  assert.equal(followListMerges(result, moves), result);
+  const full = [milk, { ...milk, id: 'keeper', qty: 99 }];
+  assert.equal(followListMerges(full, moves), full);
+});
+
+test('a stale edit changes the keeper quantity without adding the original twice', () => {
+  const before = { ...list, items: followListMerges(list.items, moves) };
+  const after = { ...list, items: followListMerges(edit.after.items, moves) };
+  const result = mergeEdit(before, { id: list.id, before, after });
+  assert.equal(result.conflict, false);
+  assert.deepEqual(result.items.map(({ id, qty }) => [id, qty]), [['keeper', 2]]);
 });

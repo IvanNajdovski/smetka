@@ -1527,6 +1527,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
                    from gold_products m where k.id = %s and m.id = %s and m.status = 'released' and k.status <> 'released'""",
                 (keep_id, merge_id),
             )
+            cur.execute("select record_list_product_merge(%s, %s)", (merge_id, keep_id))
             cur.execute("delete from gold_products where id = %s", (merge_id,))
         n += 1
     if n:

@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Post, Req, UseInterceptors } from '@nestjs/common';
+import { z } from 'zod';
 import type { FastifyRequest } from 'fastify';
 
 import { shopPlanSchema, shopRouteSchema } from '@smetka/validation';
@@ -24,6 +25,12 @@ export class ShopController {
     private readonly shopService: ShopService,
     private readonly shopRouteService: ShopRouteService,
   ) {}
+
+  @Post('list-products')
+  @HttpCode(200)
+  async listProducts(@Body(new ZodValidationPipe(z.array(z.string().uuid()).min(1).max(60))) ids: string[]) {
+    return this.shopService.listProducts(ids);
+  }
 
   @Post('plan')
   @HttpCode(200)
