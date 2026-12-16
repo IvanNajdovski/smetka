@@ -6,6 +6,7 @@ import { ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
 
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
+import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
 
@@ -19,13 +20,14 @@ import type { IShoppingListSummaryCardProps } from './shopping-list-summary-card
 // a row that moves on arrows (ticked ones faded), how many are left with
 // a progress bar once some are ticked, today's estimate at the lowest prices
 // and Delete (red, asks first); the card opens the list
-export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, onDelete }: IShoppingListSummaryCardProps) => {
+export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady, onDuplicate, onDelete }: IShoppingListSummaryCardProps) => {
   const t = useTranslations('Account');
+  const tl = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
   const photos = list.items.filter((i) => i.imageUrl);
   const left = list.items.filter((i) => !i.checked);
-  const estimate = left.reduce((sum, i) => sum + (priceOf.get(i.id) ?? 0) * i.qty, 0);
+  const { priced, subtotal: estimate } = estimatePrices(left, priceOf);
   const updated = formatDay(new Date(list.updatedAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Skopje' }), locale);
 
   const done = list.items.length - left.length;
@@ -49,7 +51,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, onDelete }: 
               <p className="mt-0.5 text-xs text-slate">{t('listUpdated', { date: updated })}</p>
             </div>
             {isCurrent ? (
-              <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
+              <span className="shrink-0 rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
             ) : null}
             <ChevronRightIcon aria-hidden className="size-5 shrink-0 text-slate group-hover:text-teal" />
           </div>
@@ -98,13 +100,15 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, onDelete }: 
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
         <span className="text-sm">
-          {estimate > 0 ? (
+          {pricesReady && estimate > 0 ? (
             <>
               <span className="text-base font-semibold text-foreground tabular-nums">{formatDenars(estimate, locale)}</span>
-              <span className="text-xs text-slate"> · {t('listEstimate')}</span>
+              {priced === left.length && <span className="text-xs text-slate"> · {t('listEstimate')}</span>}
             </>
           ) : null}
+          {pricesReady && priced < left.length && <span className="block text-xs text-slate">{tl('partialPrices', {priced, total:left.length})}</span>}
         </span>
+        <button type="button" className="ml-auto px-2 py-1 text-xs font-medium text-teal" onClick={onDuplicate}>{tl('duplicate')}</button>
         <button
           type="button"
           onClick={onDelete}

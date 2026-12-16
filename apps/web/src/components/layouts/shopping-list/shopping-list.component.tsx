@@ -8,6 +8,8 @@ import { ClipboardDocumentListIcon, ShoppingCartIcon } from '@heroicons/react/24
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
+import { authHref } from '@/utils/helpers/return-to.helpers';
+import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
@@ -15,12 +17,14 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
+import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.component';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
@@ -36,7 +40,8 @@ import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-p
 // lines sink within their group and grey out), then where to buy what's
 // left. Two tabs: List (the lines to tick off in the store) and Where to
 // buy (the store picker, the trip with its map and directions, and what the
-// picked store doesn't have). Signed out it's one list kept in the browser; signed in, one of the
+// picked store doesn't have). Signed out it's one list kept in the browser (it
+// can't be shared); signed in, one of the
 // account's lists (picked on /lists, linked above the name). A section or the whole list clears in
 // two taps. Signed in, each list has its own page (/list/<id>): its name as
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
@@ -52,13 +57,15 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const listExists = !listId || lists.some((l) => l.id === listId);
   const current = lists.find((l) => l.id === currentListId);
 
-  // signed in only: a logged-out visitor goes to the login page (like the
-  // account pages), and nothing renders until the session is known
+  // logged out it's the one list kept in the browser (no lists page, no
+  // share, rename or delete); /list/<id> is an account's list, so a logged-out
+  // visitor goes to /list. Nothing renders until the session is known, so a
+  // signed-in user never sees the browser's list flash first.
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
   const isResolvingAuth = !isAuthHydrated || (Boolean(accessToken) && isUserLoading);
   useEffect(() => {
-    if (!isResolvingAuth && !isAuthenticated) router.replace('/login');
-  }, [isResolvingAuth, isAuthenticated, router]);
+    if (!isResolvingAuth && !isAuthenticated && listId) router.replace('/list');
+  }, [isResolvingAuth, isAuthenticated, listId, router]);
 
   // signed in: /list opens the current list's page; /list/<id> opens that list
   useEffect(() => {
@@ -182,9 +189,11 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const priceOf = (id: string) => (trip && id in trip.prices ? trip.prices[id] : lowestOf.get(id));
   const isAtStore = (id: string) => Boolean(trip && id in trip.prices);
   // the trip's total, or every line at its lowest price
-  const estimate = trip ? trip.total : items.reduce((sum, i) => sum + (lowestOf.get(i.id) ?? 0) * i.qty, 0);
+  const lowestEstimate = estimatePrices(items, lowestOf);
+  const priced = trip ? items.filter(item => typeof trip.prices[item.id] === 'number').length : lowestEstimate.priced;
+  const estimate = trip ? trip.total : lowestEstimate.subtotal;
 
-  if (isResolvingAuth || !isAuthenticated) {
+  if (isResolvingAuth || (!isAuthenticated && listId)) {
     return (
       <section className="mx-auto w-full max-w-4xl px-4 pt-4 pb-16 sm:px-6">
         <Skeleton className="h-96 rounded-card" />
@@ -243,7 +252,25 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </span>
         ) : null}
       </div>
-      {!isSaved ? <p className="mt-1 text-sm text-slate">{t('intro')}</p> : null}
+      <ListStatus />
+      {!isSaved ? (
+        <p className="mt-1 text-sm text-slate">
+          {t('intro')}
+          {/* logged out: one list on this device; an account keeps several and shares them */}
+          {SIGNUP_ENABLED && !isAuthenticated ? (
+            <>
+              {' '}
+              {t.rich('guestHint', {
+                login: (chunks) => (
+                  <Link href={authHref('/login', '/list')} className="font-medium text-teal hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} className="mt-6" /> : null}
 
       {isSaved && !listExists ? (
@@ -333,6 +360,10 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                   <p className="mt-0.5 text-2xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
                     {estimate > 0 ? formatDenars(estimate, locale) : '—'}
                   </p>
+                  {!trip && prices.isError ? <p className="text-xs text-danger">{t('pricesUnavailable')}</p> :
+                    priced < items.length && (trip || prices.isSuccess) ? (
+                      <p className="text-xs text-slate">{t('partialPrices', { priced, total: items.length })}</p>
+                    ) : null}
                 </div>
                 {left.length > 0 ? (
                   <button

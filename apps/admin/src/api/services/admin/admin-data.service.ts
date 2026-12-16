@@ -5,6 +5,7 @@ import type {
   TCreateGoldPackItemInput,
   TUpdateGoldPackItemInput,
   TUpdateAdminSilverInput,
+  TUpdateAdminUserInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
 } from '@smetka/validation';
@@ -19,6 +20,10 @@ export const pageChainStores = (slug: string, query: Partial<TAdminListQuery>) =
 export const setStoreLocation = (storeId: string, body: TUpdateStoreLocationInput) => apiClient.setStoreLocation(storeId, body);
 export const setStoreStatus = (storeId: string, body: TUpdateStoreStatusInput) => apiClient.setStoreStatus(storeId, body);
 export const pageBrands = (query: Partial<TAdminListQuery>) => apiClient.pageBrands(query);
+
+export const pageUsers = (query: Partial<TAdminListQuery>) => apiClient.pageUsers(query);
+export const updateUser = (id: string, body: TUpdateAdminUserInput) => apiClient.updateUser(id, body);
+export const deleteUser = (id: string) => apiClient.deleteUser(id);
 
 export const pageSilver = (query: Partial<TAdminSilverListQuery>) => apiClient.pageSilver(query);
 export const getSilver = (id: string) => apiClient.getSilver(id);

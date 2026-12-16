@@ -6,16 +6,16 @@ import { FormBanner, FormField } from '@smetka/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 import { useLoginMutation } from '@/api/queries/auth/auth.queries';
 import { SubmitButton } from '@/components/buttons/submit-button/submit-button.component';
 import { PasswordRevealButton } from '@/components/buttons/password-reveal-button/password-reveal-button.component';
 
-export const LoginForm = () => {
+export const LoginForm = ({ returnTo = '/' }: { returnTo?: string }) => {
   const t = useTranslations('Auth');
-  const { setAccessToken } = useAuth();
+  const { setSession } = useAuth();
   const loginMutation = useLoginMutation();
   const router = useRouter();
 
@@ -27,13 +27,21 @@ export const LoginForm = () => {
     schema: loginSchema,
     mutateAsync: loginMutation.mutateAsync,
     genericErrorMessage: t('genericError'),
-    onSuccess: (accessToken) => {
-      setAccessToken(accessToken);
-      router.push('/');
+    onSuccess: (tokens) => {
+      setSession(tokens);
+      router.push(returnTo);
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
         setFormError(t('invalidCredentials'));
+        return true;
+      }
+      if (error instanceof ApiError && error.status === 403) {
+        setFormError(t('accountDisabled'));
+        return true;
+      }
+      if (error instanceof ApiError && error.status === 429) {
+        setFormError(t('tooManyAttempts'));
         return true;
       }
       return false;
@@ -71,6 +79,12 @@ export const LoginForm = () => {
         required
         trailing={<PasswordRevealButton shown={isPasswordShown} onToggle={() => setIsPasswordShown((v) => !v)} />}
       />
+      <Link
+        href="/forgot-password"
+        className="-mt-2 self-end text-sm text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+      >
+        {t('forgotLink')}
+      </Link>
 
       <div className="mt-2">
         <SubmitButton label={t('loginSubmit')} loadingLabel={t('loginLoading')} loading={loginMutation.isPending} />

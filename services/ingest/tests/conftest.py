@@ -20,7 +20,7 @@ from db import SYSTEM_USER_IDS
 load_dotenv()
 
 TABLES = [
-    "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
+    "shopping_lists", "chains", "stores", "categories", "manufacturers", "brands", "brand_aliases",
     "silver_products", "silver_products_staging", "gold_products", "gold_product_images", "silver_products_gold_product",
     "raw_products", "prices", "price_stores", "store_days",
     "ingest_runs", "ingest_run_chains", "silver_runs", "gold_runs", "gold_audit_findings",
@@ -58,6 +58,9 @@ def conn():
         silver_product_id uuid, price numeric(10,2), regular_price numeric(10,2),
         unit_price numeric(10,2), is_promo boolean)""")
     c.execute(f"set search_path = {schema}, public")
+    # Keep the mapping FK and the list trigger in the scratch schema.
+    # LIKE INCLUDING ALL copies neither foreign keys nor triggers.
+    c.execute(_MIGRATION_0046.with_name("0102_list_product_merges.sql").read_text())
     c.execute(f"create view {schema}.{PRICE_VIEW_SQL.strip()}")
     c.commit()
     try:

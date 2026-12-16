@@ -141,6 +141,7 @@ export async function mergeGold(db: TSqlRunner, keeperId: string, memberIds: str
       update gold_products k set status = 'released', release_blockers = null,
         released_at = coalesce(k.released_at, m.released_at, now())
       from gold_products m where k.id = ${keeperId} and m.id = ${memberId} and m.status = 'released' and k.status <> 'released'`);
+    await db.execute(sql`select record_list_product_merge(${memberId}, ${keeperId})`);
     await db.execute(sql`delete from gold_products where id = ${memberId}`);
     merged += 1;
   }

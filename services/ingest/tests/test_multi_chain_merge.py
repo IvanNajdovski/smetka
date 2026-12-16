@@ -76,9 +76,16 @@ def test_two_partial_groups_merge_into_four_chain_product(conn, world):
 def test_single_chain_product_joins_a_larger_group_and_biggest_is_kept(conn, world):
     big = world.product({"vero": BRILIJANT, "ramstore": BRILIJANT})
     small = world.product({"kam": BRILIJANT})
+    conn.execute("update gold_products set status = 'released' where id = %s", (small,))
+    item = dict(id=small, name=BRILIJANT, qty=2, checked=True, addedAt=1)
+    conn.execute("insert into shopping_lists(user_id, name, items) values (gen_random_uuid(), 'test', %s)",
+                 (json.dumps([item]),))
     # the model named the single-chain product as keeper; the 2-chain one still wins
     assert apply_multi_chain_merge(conn, small, [big]) == 1
     assert world.exists(big) and not world.exists(small) and world.members(big) == 3
+    saved = conn.execute("select items from shopping_lists").fetchone()[0]
+    assert [line["id"] for line in saved] == [big]
+    assert saved[0]["checked"] and saved[0]["qty"] == 2
 
 
 def test_overlapping_chain_sets_are_never_grouped_or_sent(conn, world):

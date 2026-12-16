@@ -14,7 +14,7 @@ import { FormBanner, FormField } from '@smetka/ui';
 import { LOGIN_GENERIC_ERROR_MESSAGE, LOGIN_INVALID_CREDENTIALS_MESSAGE } from './login-form.constants';
 
 export const LoginForm = () => {
-  const { setAccessToken } = useAuth();
+  const { setSession } = useAuth();
   const loginMutation = useLoginMutation();
   const router = useRouter();
 
@@ -25,8 +25,8 @@ export const LoginForm = () => {
     schema: loginSchema,
     mutateAsync: loginMutation.mutateAsync,
     genericErrorMessage: LOGIN_GENERIC_ERROR_MESSAGE,
-    onSuccess: (accessToken) => {
-      setAccessToken(accessToken);
+    onSuccess: (tokens) => {
+      setSession(tokens);
       router.push('/');
     },
     onError: (error) => {

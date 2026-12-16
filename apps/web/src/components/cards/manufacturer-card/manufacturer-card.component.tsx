@@ -76,7 +76,7 @@ export const ManufacturerCard = ({
               <li key={b.id}>
                 <Link
                   href={`/brands/${b.id}`}
-                  className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2 hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  className="inline-flex rounded-chip border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2 hover:border-teal hover:text-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                 >
                   {localName({ mk: b.name, en: b.nameEn })}
                 </Link>

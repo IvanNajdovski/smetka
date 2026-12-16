@@ -13,7 +13,7 @@ import type { IAdminShellProps } from './admin-shell.types';
 // and not Header (the public-site nav). A sidebar on wide screens; on
 // narrow ones it becomes a top bar with the same links in a scrolling row.
 export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
-  const { user, clearAccessToken } = useAuth();
+  const { user, signOut } = useAuth();
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -52,7 +52,7 @@ export const AdminShell = ({ title, children, wide }: IAdminShellProps) => {
           <a href={SITE_URL} className="text-slate hover:text-foreground">
             ← Public site
           </a>
-          <button type="button" onClick={clearAccessToken} className="text-left text-slate hover:text-foreground">
+          <button type="button" onClick={signOut} className="text-left text-slate hover:text-foreground">
             Log out{user ? ` (${user.email})` : ''}
           </button>
         </div>

@@ -10,18 +10,15 @@ import {
   deleteShoppingList,
   shareShoppingList,
   getShoppingLists,
-  updateShoppingList,
 } from '@/api/services/shopping-lists/shopping-lists.service';
+import { apiClient } from '@/api/api-client';
+import { followListMerges } from './list-merges';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 
+import { ListSync, type SaveState } from './list-sync';
 import { ShoppingListContext } from './ShoppingList.context';
-import {
-  SHOPPING_LIST_CURRENT_KEY,
-  SHOPPING_LIST_MAX_ITEMS,
-  SHOPPING_LIST_SAVE_DELAY_MS,
-  SHOPPING_LIST_STORAGE_KEY,
-} from './ShoppingList.context.constants';
+import { SHOPPING_LIST_CURRENT_KEY, SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_STORAGE_KEY } from './ShoppingList.context.constants';
 import { clampQty, localizeListName, parseShoppingList } from './ShoppingList.context.helpers';
 import type {
   IShoppingListContextValue,
@@ -40,7 +37,7 @@ type TChange = (current: IShoppingListItem[]) => IShoppingListItem[];
 // (or, with nothing there, starts "My list" from the user's favourites).
 export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) => {
   const t = useTranslations('ShoppingList');
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, accessToken } = useAuth();
   const userId = isAuthenticated ? user?.id : undefined;
 
   const [guestItems, setGuestItems] = useState<IShoppingListItem[]>([]);
@@ -51,111 +48,158 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   // a failed load shows an error with Retry; each retry bumps the attempt
   const [isLoadFailed, setIsLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const pending = useRef(new Map<string, IShoppingListItem[]>());
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // the user whose lists are loaded (or loading): loads once per sign-in,
-  // even when React runs the effect twice
-  const loadedFor = useRef<string | undefined>(undefined);
+  const sync = useRef<ListSync | undefined>(undefined);
+  const guest = useRef<IShoppingListItem[]>([]);
+  const [owner, setOwner] = useState<string>();
+  const [saveState, setSaveState] = useState<SaveState>('saved');
+  const [conflictId, setConflictId] = useState<string>();
+  const [undo, setUndo] = useState<{ scope: string; removed: IShoppingListItem[] }>();
+  const defaultName = t('defaultListName');
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser's saved list once, after hydration
-    setGuestItems(parseShoppingList(LocalStorageService.get(SHOPPING_LIST_STORAGE_KEY)));
+    guest.current = parseShoppingList(LocalStorageService.get(SHOPPING_LIST_STORAGE_KEY));
+    setGuestItems(guest.current);
     setIsHydrated(true);
     const onStorage = (e: StorageEvent) => {
-      if (e.key === SHOPPING_LIST_STORAGE_KEY) setGuestItems(parseShoppingList(e.newValue ?? undefined));
+      if (e.key === SHOPPING_LIST_STORAGE_KEY) {
+        guest.current = parseShoppingList(e.newValue ?? undefined);
+        setGuestItems(guest.current);
+      }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // writes every list edited since the last save
-  const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    const writes = [...pending.current];
-    pending.current.clear();
-    for (const [id, items] of writes) void updateShoppingList(id, { items }).catch(() => undefined);
-  }, []);
-
-  // signed in: load the account's lists (moving the browser's list in first)
+  const guestIds = guestItems.map((item) => item.id).join(',');
+  // Also refresh browser-only lists after returning from offline use.
   useEffect(() => {
-    if (!userId || !isHydrated) {
-      loadedFor.current = undefined;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- signed out: back to the browser's list
-      setSaved(undefined);
-      return;
-    }
-    if (loadedFor.current === userId) return;
-    loadedFor.current = userId;
-    (async () => {
+    if (accessToken || !guestIds) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const moves = await apiClient.listProducts(guestIds.split(','));
+        if (!active || guest.current.map((item) => item.id).join(',') !== guestIds || !moves.length) return;
+        const next = followListMerges(guest.current, moves);
+        if (next === guest.current) return;
+        guest.current = next;
+        setGuestItems(next);
+        LocalStorageService.set(SHOPPING_LIST_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Offline or older API. The original snapshots remain usable.
+      }
+    };
+    void refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [accessToken, guestIds]);
+
+  const flush = useCallback(() => sync.current?.flush(), []);
+  const resolveConflict = useCallback((mine: boolean) => sync.current?.resolve(mine), []);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!userId || !isHydrated || !active) return;
       let lists = await getShoppingLists();
+      if (!active) return;
       const local = parseShoppingList(LocalStorageService.get(SHOPPING_LIST_STORAGE_KEY));
       if (local.length > 0) {
-        lists = [await createShoppingList({ name: t('defaultListName'), items: local }), ...lists];
+        const moved = await createShoppingList({ name: defaultName, items: local });
+        if (!active) return;
+        lists = [moved, ...lists];
         LocalStorageService.delete(SHOPPING_LIST_STORAGE_KEY);
+        guest.current = [];
         setGuestItems([]);
-      } else if (lists.length === 0) {
-        lists = [await createShoppingList({ name: t('defaultListName'), fromFavourites: true })];
+      } else if (!lists.length) {
+        lists = [await createShoppingList({ name: defaultName, fromFavourites: true })];
       }
-      if (loadedFor.current !== userId) return;
+      if (!active) return;
       const remembered = LocalStorageService.get(SHOPPING_LIST_CURRENT_KEY);
-      setSaved(lists.map((l) => ({ ...l, items: parseShoppingList(JSON.stringify(l.items)) })));
+      setIsLoadFailed(false);
+      setOwner(userId);
       setCurrentListId(lists.some((l) => l.id === remembered) ? remembered : lists[0]?.id);
-    })().catch(() => {
-      // Retry (retryLoad) loads again
-      loadedFor.current = undefined;
-      setIsLoadFailed(true);
+      sync.current = new ListSync(userId, lists, (rows, state, issue) => {
+        setSaved(rows);
+        setSaveState(state);
+        setConflictId(issue);
+        setCurrentListId((id) => (rows.some((row) => row.id === id) ? id : rows[0]?.id));
+      });
+    };
+    // Serialize first login across tabs so only one imports the browser list.
+    const run = async () => {
+      if (!isHydrated) return;
+      if (!userId) {
+        setIsLoadFailed(false);
+        setOwner(undefined);
+        setSaved(undefined);
+        setCurrentListId(undefined);
+        return;
+      }
+      if (navigator.locks) await navigator.locks.request('smetka.list.import', load);
+      else await load();
+    };
+    void run().catch(() => {
+      if (active) setIsLoadFailed(true);
     });
-  }, [userId, isHydrated, t, loadAttempt]);
+    return () => {
+      active = false;
+      sync.current?.dispose();
+      sync.current = undefined;
+    };
+  }, [userId, isHydrated, loadAttempt, defaultName]);
 
   const retryLoad = useCallback(() => {
     setIsLoadFailed(false);
     setLoadAttempt((n) => n + 1);
   }, []);
 
-  // nothing unsaved is lost when the tab is hidden or closed
-  useEffect(() => {
-    const onHide = () => document.visibilityState === 'hidden' && flush();
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      document.removeEventListener('visibilitychange', onHide);
-      flush();
-    };
-  }, [flush]);
-
-  const isSaved = saved !== undefined && currentListId !== undefined;
+  const isSaved = !!userId && userId === owner && saved !== undefined && currentListId !== undefined;
+  const ready = isHydrated && (!accessToken || isSaved);
   const items = useMemo(
-    () => (isSaved ? (saved.find((l) => l.id === currentListId)?.items ?? []) : guestItems),
-    [isSaved, saved, currentListId, guestItems],
+    () => (isSaved ? (saved.find((l) => l.id === currentListId)?.items ?? []) : accessToken ? [] : guestItems),
+    [isSaved, saved, currentListId, guestItems, accessToken],
   );
+  const scope = isSaved ? userId + '/' + currentListId : 'guest';
+  useEffect(() => {
+    if (!undo) return;
+    const timeout = setTimeout(() => setUndo(undefined), 8000);
+    return () => clearTimeout(timeout);
+  }, [undo]);
 
-  // every change goes through here: state and storage (or the server) together
   const update = useCallback(
     (change: TChange) => {
-      if (isSaved) {
-        const id = currentListId;
-        setSaved((lists) =>
-          lists?.map((l) => {
-            if (l.id !== id) return l;
-            const next = change(l.items);
-            if (next === l.items) return l;
-            pending.current.set(id, next);
-            clearTimeout(timer.current);
-            timer.current = setTimeout(flush, SHOPPING_LIST_SAVE_DELAY_MS);
-            return { ...l, items: next, updatedAt: new Date().toISOString() };
-          }),
-        );
-        return;
-      }
-      setGuestItems((current) => {
-        const next = change(current);
-        if (next === current) return current;
+      if (!ready) return;
+      const current = isSaved ? sync.current?.get(currentListId)?.items : guest.current;
+      if (!current) return;
+      const next = change(current);
+      if (next === current) return;
+      const removed = current.filter((row) => !next.some((other) => other.id === row.id));
+      if (removed.length) setUndo({ scope, removed });
+      if (isSaved) sync.current?.edit(currentListId, { items: next });
+      else {
+        guest.current = next;
+        setGuestItems(next);
         if (next.length === 0) LocalStorageService.delete(SHOPPING_LIST_STORAGE_KEY);
         else LocalStorageService.set(SHOPPING_LIST_STORAGE_KEY, JSON.stringify(next));
-        return next;
-      });
+      }
     },
-    [isSaved, currentListId, flush],
+    [ready, isSaved, currentListId, scope],
   );
+
+  const undoRemoval = useCallback(() => {
+    if (!undo || undo.scope !== scope) return;
+    update((current) =>
+      [...current, ...undo.removed.filter((row) => !current.some((i) => i.id === row.id))]
+        .slice(0, SHOPPING_LIST_MAX_ITEMS)
+        .sort((a, b) => a.addedAt - b.addedAt),
+    );
+    setUndo(undefined);
+  }, [scope, undo, update]);
 
   const add = useCallback(
     (product: TShoppingListProduct) =>
@@ -217,8 +261,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const createList = useCallback(
     async (name: string, fromFavourites: boolean) => {
       flush();
+      const store = sync.current;
       const list = await createShoppingList({ name, fromFavourites });
-      setSaved((lists) => [{ ...list, items: parseShoppingList(JSON.stringify(list.items)) }, ...(lists ?? [])]);
+      if (!store || store !== sync.current) throw new Error('Account changed');
+      store.upsert(list);
       setCurrentListId(list.id);
       LocalStorageService.set(SHOPPING_LIST_CURRENT_KEY, list.id);
       return list.id;
@@ -230,25 +276,28 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       const id = currentListId;
       const trimmed = name.trim().slice(0, 60);
       if (!id || !trimmed) return;
-      setSaved((lists) => lists?.map((l) => (l.id === id ? { ...l, name: trimmed } : l)));
-      void updateShoppingList(id, { name: trimmed }).catch(() => undefined);
+      sync.current?.edit(id, { name: trimmed });
     },
     [currentListId],
   );
   const setShared = useCallback(async (id: string, isShared: boolean) => {
+    const store = sync.current;
     const list = await shareShoppingList(id, isShared);
-    setSaved((lists) => lists?.map((l) => (l.id === id ? { ...l, shareToken: list.shareToken } : l)));
+    if (!store || store !== sync.current) throw new Error('Account changed');
+    store.upsert(list);
     return list.shareToken;
   }, []);
   const importList = useCallback(
     async (name: string, lines: IShoppingListItem[]) => {
       flush();
       const now = Date.now();
+      const store = sync.current;
       const list = await createShoppingList({
         name: name.trim().slice(0, 60),
         items: lines.map((l, i) => ({ ...l, checked: false, addedAt: now + i })),
       });
-      setSaved((lists) => [{ ...list, items: parseShoppingList(JSON.stringify(list.items)) }, ...(lists ?? [])]);
+      if (!store || store !== sync.current) throw new Error('Account changed');
+      store.upsert(list);
       setCurrentListId(list.id);
       LocalStorageService.set(SHOPPING_LIST_CURRENT_KEY, list.id);
       return list.id;
@@ -256,29 +305,43 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [flush],
   );
   // the open list, or another (the Lists page's cards)
-  const deleteList = useCallback(async (listId?: string) => {
-    const id = listId ?? currentListId;
-    if (!id || !saved) return undefined;
-    pending.current.delete(id);
-    await deleteShoppingList(id);
-    let rest = saved.filter((l) => l.id !== id);
-    if (rest.length === 0) rest = [await createShoppingList({ name: t('defaultListName') })];
-    setSaved(rest);
-    const open = id === currentListId ? rest[0].id : currentListId;
-    setCurrentListId(open);
-    if (open) LocalStorageService.set(SHOPPING_LIST_CURRENT_KEY, open);
-    return open;
-  }, [currentListId, saved, t]);
+  const deleteList = useCallback(
+    async (listId?: string) => {
+      const id = listId ?? currentListId;
+      if (!id || !saved) return undefined;
+      const store = sync.current;
+      if (!store) return undefined;
+      await deleteShoppingList(id);
+      if (sync.current !== store) return undefined;
+      let rest = store.remove(id);
+      if (rest.length === 0) {
+        const list = await createShoppingList({ name: defaultName });
+        if (sync.current !== store) return undefined;
+        store.upsert(list);
+        rest = [list];
+      }
+      const open = id === currentListId ? rest[0].id : currentListId;
+      setCurrentListId(open);
+      if (open) LocalStorageService.set(SHOPPING_LIST_CURRENT_KEY, open);
+      return open;
+    },
+    [currentListId, saved, defaultName],
+  );
 
   const value = useMemo<IShoppingListContextValue>(() => {
     const ids = new Set(items.map((i) => i.id));
     return {
       items,
-      isHydrated,
+      isHydrated: ready,
+      saveState: isSaved ? saveState : 'saved',
+      retrySave: flush,
+      resolveConflict,
+      conflictId,
+      undoRemoval: ready && undo?.scope === scope ? undoRemoval : undefined,
       isSaved,
-      isLoadFailed,
+      isLoadFailed: !!userId && isLoadFailed,
       retryLoad,
-      lists: (saved ?? []).map((l) => ({
+      lists: (isSaved ? saved : []).map((l) => ({
         id: l.id,
         name: localizeListName(l.name, t('defaultListName'), (number) => t('newListName', { number })),
         count: l.items.length,
@@ -306,7 +369,15 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     };
   }, [
     items,
-    isHydrated,
+    userId,
+    ready,
+    saveState,
+    flush,
+    resolveConflict,
+    conflictId,
+    undo,
+    scope,
+    undoRemoval,
     isSaved,
     isLoadFailed,
     retryLoad,

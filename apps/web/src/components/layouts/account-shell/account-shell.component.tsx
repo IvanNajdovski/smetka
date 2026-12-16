@@ -8,6 +8,8 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
+import { authHref } from '@/utils/helpers/return-to.helpers';
+
 import { ACCOUNT_TABS } from './account-shell.constants';
 import type { IAccountShellProps } from './account-shell.types';
 
@@ -23,8 +25,8 @@ export const AccountShell = ({ title, icon, description, actions, back, children
   const isResolvingAuth = !isHydrated || (Boolean(accessToken) && isUserLoading);
 
   useEffect(() => {
-    if (!isResolvingAuth && !isAuthenticated) router.push('/login');
-  }, [isResolvingAuth, isAuthenticated, router]);
+    if (!isResolvingAuth && !isAuthenticated) router.push(authHref('/login', pathname));
+  }, [isResolvingAuth, isAuthenticated, router, pathname]);
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">

@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
-import { ArrowRightStartOnRectangleIcon, CameraIcon, ClipboardDocumentListIcon, DocumentTextIcon, HeartIcon } from '@heroicons/react/20/solid';
+import { ArrowRightStartOnRectangleIcon, CameraIcon, ClipboardDocumentListIcon, Cog6ToothIcon, DocumentTextIcon, HeartIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
@@ -72,6 +72,12 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
         </>
       ) : null}
       <MenuSeparator className="my-1 h-px bg-line" />
+      <MenuItem>
+        <Link href="/account" className={ITEM_CLASS}>
+          <Cog6ToothIcon aria-hidden className="size-4 text-slate" />
+          {t('settings')}
+        </Link>
+      </MenuItem>
       <MenuItem>
         <button type="button" onClick={onLogout} className={ITEM_CLASS}>
           <ArrowRightStartOnRectangleIcon aria-hidden className="size-4 text-slate" />

@@ -4,4 +4,6 @@ export interface IDebouncedSearchInputProps extends Omit<ISearchInputProps, 'val
   /** gets the trimmed text once typing pauses for `delayMs` */
   onSearch: (value: string) => void;
   delayMs: number;
+  /** the text it starts with (a search from the address); change `key` to reset */
+  initialValue?: string;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeftIcon } from '@heroicons/react/16/solid';
 import type { ILandingDepartmentRef } from '@smetka/shared-types';
@@ -20,6 +20,7 @@ import { ProductCategoryRows } from '@/components/lists/product-category-rows/pr
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
+import { UrlQuerySync } from '@/components/navigation/url-query-sync/url-query-sync.component';
 import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
 import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
 
@@ -40,6 +41,30 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const locale = useLocale() as TLocale;
   const pathname = usePathname();
   const [debounced, setDebounced] = useState('');
+  // the search is kept in the address (?q=…), so the header's search can
+  // land here and a search can be shared. A ?q= that changes from outside
+  // (the header, Back) resets the box; the box's own changes only rewrite
+  // the address.
+  const [urlQ, setUrlQ] = useState('');
+  const debouncedRef = useRef(debounced);
+  useEffect(() => {
+    debouncedRef.current = debounced;
+  }, [debounced]);
+  const isUrlRead = useRef(false);
+  const onUrlQ = useCallback((value: string) => {
+    isUrlRead.current = true;
+    if (value === debouncedRef.current) return;
+    setUrlQ(value);
+    setDebounced(value);
+  }, []);
+  useEffect(() => {
+    if (!isUrlRead.current) return;
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get('q') ?? '') === debounced) return;
+    if (debounced) url.searchParams.set('q', debounced);
+    else url.searchParams.delete('q');
+    window.history.replaceState(window.history.state, '', url);
+  }, [debounced]);
   const [view, setView] = useState(ProductViewModeEnum.Categories);
   // the toggle flips at once; the heavier list catches up
   const shownView = useDeferredValue(view);
@@ -120,7 +145,10 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
       <p className="mt-1 text-slate">{current ? t('categorySubtitle', { count: current.total }) : t('subtitle')}</p>
 
       <div className="mt-6 flex items-center gap-3">
-        <DebouncedSearchInput onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
+        <Suspense fallback={null}>
+          <UrlQuerySync param="q" onChange={onUrlQ} />
+        </Suspense>
+        <DebouncedSearchInput key={urlQ} initialValue={urlQ} onSearch={setDebounced} delayMs={SEARCH_DEBOUNCE_MS} label={t('searchLabel')} placeholder={t('searchPlaceholder')} className="min-w-0 max-w-md flex-1" />
         <ViewModeToggle value={view} onChange={switchView} />
       </div>
 

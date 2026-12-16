@@ -71,11 +71,11 @@ export const MobileNav = () => {
               </ul>
             </DisclosurePanel>
           </Disclosure>
-          <CloseButton as={Link} href="/brands" className={MOBILE_NAV_ROW_CLASS}>
-            {t('brands')}
-          </CloseButton>
           <CloseButton as={Link} href="/companies" className={MOBILE_NAV_ROW_CLASS}>
             {t('companies')}
+          </CloseButton>
+          <CloseButton as={Link} href="/brands" className={MOBILE_NAV_ROW_CLASS}>
+            {t('brands')}
           </CloseButton>
           <CloseButton as={Link} href="/products" className={MOBILE_NAV_ROW_CLASS}>
             {t('products')}

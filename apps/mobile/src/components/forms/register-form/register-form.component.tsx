@@ -13,7 +13,7 @@ import { useFormSubmit } from '@/hooks/use-form-submit/use-form-submit.hook';
 
 
 export const RegisterForm = () => {
-  const { setAccessToken } = useAuth();
+  const { setSession } = useAuth();
   const t = useTranslations('Auth');
   const registerMutation = useRegisterMutation();
 
@@ -24,7 +24,7 @@ export const RegisterForm = () => {
     schema: registerSchema,
     mutateAsync: registerMutation.mutateAsync,
     genericErrorMessage: t('genericError'),
-    onSuccess: (accessToken) => setAccessToken(accessToken),
+    onSuccess: (tokens) => setSession(tokens),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         setFormError(t('emailTaken'));

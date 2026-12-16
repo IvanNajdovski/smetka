@@ -15,9 +15,10 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShoppingListSummaryCard } from '@/components/cards/shopping-list-summary-card/shopping-list-summary-card.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
+import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 
-import { LISTS_PAGE_PRICED_MAX } from './lists-page.constants';
+import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.context.types';
 
 // /lists: every saved shopping list as a card (photos, name, count, today's
 // estimate); a card opens it on /list to add, remove and shop (the list page
@@ -27,13 +28,13 @@ export const ListsPage = () => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
   const router = useRouter();
-  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, deleteList } = useShoppingList();
+  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } = useShoppingList();
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
-  // every list's products, priced once (capped like the API)
+  const [failed, setFailed] = useState(false);
   const ids = useMemo(
-    () => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))].slice(0, LISTS_PAGE_PRICED_MAX),
+    () => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))],
     [lists],
   );
   const prices = useListProductsQuery(ids);
@@ -43,15 +44,18 @@ export const ListsPage = () => {
   );
 
   // a new list is named first (a suggested name, ready to type over), then opens
-  const create = (fromFavourites: boolean) =>
+  const create = (fromFavourites: boolean, source?: IShoppingListSummary) =>
     openModal(ModalTypeEnum.RenameList, {
-      name: tl('newListName', { number: lists.length + 1 }),
+      name: source ? tl('copyName', { name: source.name }).slice(0, 60) : tl('newListName', { number: lists.length + 1 }),
       isNew: true,
       onSave: async (name: string) => {
         setIsBusy(true);
+        setFailed(false);
         try {
-          const id = await createList(name, fromFavourites);
+          const id = source ? await importList(name, source.items) : await createList(name, fromFavourites);
           router.push(`/list/${id}`);
+        } catch {
+          setFailed(true);
         } finally {
           setIsBusy(false);
         }
@@ -100,6 +104,9 @@ export const ListsPage = () => {
 
   return (
     <AccountShell title={t('lists')} description={t('listsIntro')} actions={newListMenu}>
+      <ListStatus />
+      {failed && <p role="alert" className="text-danger">{tl('createFailed')}</p>}
+      {prices.isError && <p role="alert" className="text-danger">{tl('pricesUnavailable')}</p>}
       {isLoadFailed ? (
         <ListsLoadFailed onRetry={retryLoad} />
       ) : !isSaved ? (
@@ -116,6 +123,8 @@ export const ListsPage = () => {
                 list={list}
                 priceOf={priceOf}
                 isCurrent={list.id === currentListId}
+                onDuplicate={() => create(false, list)}
+                pricesReady={prices.isSuccess && !prices.isPlaceholderData}
                 onDelete={() =>
                   openModal(ModalTypeEnum.Confirm, {
                     title: tl('deleteTitle'),

@@ -6,5 +6,7 @@ export interface IShoppingListSummaryCardProps {
   priceOf: Map<string, number | undefined>;
   isCurrent: boolean;
   /** asks first (the confirm dialog) */
+  pricesReady: boolean;
+  onDuplicate: () => void;
   onDelete: () => void;
 }

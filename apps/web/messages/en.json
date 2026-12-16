@@ -231,7 +231,15 @@
     "products": "Products",
     "logIn": "Log in",
     "signUp": "Sign up",
-    "companies": "Companies"
+    "companies": "Companies",
+    "accountMenu": "Account",
+    "accountHint": "Log in to keep several shopping lists, share them and follow products.",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search products…",
+    "searchClose": "Close search",
+    "searchNoMatch": "No products match “{q}”.",
+    "searchFrom": "from {amount}",
+    "searchAll": "All {count, plural, one {# result} other {# results}} for “{q}”"
   },
   "Highlight": {
     "viewAll": "View all",
@@ -289,6 +297,10 @@
       "promotions": {
         "title": "Promotions worth it",
         "body": "This week's deals from every chain, each shown at the chain where it's cheapest today."
+      },
+      "list": {
+        "title": "Your list, priced",
+        "body": "Add products to a shopping list, then see which store near you has them for the least, or the cheapest mix of stores. No account needed; with one, keep several lists and share them."
       },
       "stores": {
         "title": "Find the stores",
@@ -426,6 +438,7 @@
     "rights": "© {year} Сметка",
     "language": "Language",
     "disclaimer": "No cookies, no accounts. Prices are the chains' own; the shelf price in the store is what counts.",
+    "disclaimerWithAccounts": "No cookies. Prices are the chains' own; the shelf price in the store is what counts.",
     "privacy": "Privacy",
     "terms": "Terms of use",
     "legal": "Legal",
@@ -539,7 +552,7 @@
   },
   "Privacy": {
     "title": "Privacy policy",
-    "description": "What Сметка collects, why, how long it keeps it and your rights. No accounts, no cookies, no ads.",
+    "description": "What Сметка collects, why, how long it keeps it and your rights. No cookies, no ads.",
     "intro": "Сметка (smetka.mk) compares prices from the price lists that chains and pharmacies in North Macedonia publish every day. You can use it without an account and without telling us anything about yourself. This page explains the little personal data the site does handle.",
     "sections": [
       {
@@ -554,7 +567,17 @@
           "- No accounts and no sign-up.",
           "- No cookies, no advertising and no tracking across sites.",
           "- We never sell personal data or share it for advertising."
-        ]
+        ],
+        "without": "accounts"
+      },
+      {
+        "h": "In short",
+        "p": [
+          "- You can compare prices and keep one shopping list without an account. Sign in to save multiple lists or share them.",
+          "- No cookies, no advertising and no tracking across sites.",
+          "- We never sell personal data or share it for advertising."
+        ],
+        "with": "accounts"
       },
       {
         "h": "What we handle and why",
@@ -568,6 +591,17 @@
         ]
       },
       {
+        "h": "If you create an account",
+        "p": [
+          "- What we store: your email address, your password as a one-way hash (never the password itself), when the account was created and last logged in, and what you save: shopping lists, followed products and, if you scan them, receipts with their lines, store and time.",
+          "- Why: to give you the account features you asked for (contract). Account emails (confirming your address, resetting your password) are sent through an email delivery service, which receives your address and the message.",
+          "- How long: until you delete the account. You can delete it at any time in Account settings, which removes the account and everything in it at once; a deleted account can't be restored.",
+          "- On your device: logging in saves a login code in your browser's local storage (not a cookie) so you stay logged in; logging out removes it.",
+          "- Your copy: Account settings has \"Download my data\", a file with everything stored for your account."
+        ],
+        "with": "accounts"
+      },
+      {
         "h": "Legal basis",
         "p": [
           "We process this data because it is needed to run and protect the site (legitimate interest), to answer requests you send us, or with your consent where you give it (for example, asking to be told when the app is out). You can withdraw consent at any time."
@@ -576,7 +610,8 @@
       {
         "h": "Cookies and browser storage",
         "p": [
-          "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it."
+          "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it.",
+          "Guest shopping lists stay in this browser until you clear them or sign in, when we move them into your account. Pending changes to saved lists stay on this device until synchronized, even if you sign out. Anyone with a shared link can view the list until you stop sharing it or delete it."
         ]
       },
       {
@@ -596,7 +631,7 @@
       {
         "h": "Changes",
         "p": [
-          "If we change what we collect, for example when the app or accounts arrive, we will update this page and its date before the change takes effect."
+          "If we change what we collect, we will update this page and its date before the change takes effect."
         ]
       }
     ]
@@ -875,9 +910,9 @@
     "tabLogin": "Log in",
     "tabSignup": "Sign up",
     "loginTitle": "Welcome back",
-    "loginSubtitle": "Log in to see your saved products and where they cost least.",
+    "loginSubtitle": "Log in to see your shopping lists, saved products and where they cost least.",
     "signupTitle": "Create your account",
-    "signupSubtitle": "Free. Save the products you buy and find the cheapest stores for your list.",
+    "signupSubtitle": "Free. Keep several shopping lists, share them, and find the cheapest stores for them.",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
     "password": "Password",
@@ -900,15 +935,40 @@
     "panelTitle": "Your shopping list, priced at every store.",
     "panelFooter": "Prices from 15 chains and pharmacies, updated every day",
     "feature": {
+      "lists": {
+        "title": "Several lists, shared",
+        "text": "A list for each shop or occasion, on any device. Share one with your family, with today’s prices."
+      },
       "save": {
         "title": "Save what you buy",
-        "text": "Your products in one list, ready for every trip."
+        "text": "Your products in one place, ready for any list."
       },
       "promo": {
         "title": "Catch the promotions",
         "text": "See when the products you saved are on offer."
       }
-    }
+    },
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Forgot your password?",
+    "forgotSubtitle": "Enter your account's email and we'll send you a link to choose a new password.",
+    "forgotSubmit": "Send the link",
+    "forgotLoading": "Sending…",
+    "forgotSent": "If {email} has an account, a link to choose a new password is on its way. It works for 1 hour. Check your spam folder too.",
+    "backToLogin": "Back to log in",
+    "resetTitle": "Choose a new password",
+    "resetSubtitle": "You'll be logged out on every device, then you can log in with the new password.",
+    "newPassword": "New password",
+    "resetSubmit": "Save the new password",
+    "resetLoading": "Saving…",
+    "resetDone": "Your password is changed. Log in with the new one.",
+    "linkExpired": "This link has expired or was already used.",
+    "askNewLink": "Ask for a new one",
+    "verifyTitle": "Confirm your email",
+    "verifySubtitle": "One moment while we check the link.",
+    "verifyDone": "Your email is confirmed. Thank you.",
+    "verifyFailed": "This link has expired or was already used. You can send a new one from Account settings.",
+    "accountDisabled": "This account is disabled. Write to contact@smetka.mk if you think this is a mistake.",
+    "tooManyAttempts": "Too many tries. Wait a few minutes and try again."
   },
   "Account": {
     "tabsLabel": "Account",
@@ -990,12 +1050,14 @@
     "usuallyCheaperCount": "{count, plural, one {# product is usually cheaper elsewhere} other {# products are usually cheaper elsewhere}}",
     "usuallyCheaperHint": "Over the last 8 weeks, another market sold them for less in most weeks. They’re marked below.",
     "lineUsuallyCheaperHint": "Cheaper there in {weeks} of {total} weeks, by {amount} on average",
-    "lineUsuallyCheaperAt": "Usually cheaper at:"
+    "lineUsuallyCheaperAt": "Usually cheaper at:",
+    "settings": "Account settings"
   },
   "ShoppingList": {
     "title": "List",
     "metaTitle": "Shopping list",
     "intro": "Add products, then see where they cost least near you. Saved on this device.",
+    "guestHint": "<login>Log in</login> to keep several lists and share them.",
     "add": "Add to list",
     "onList": "On your list",
     "addNamed": "Add {name} to the list",
@@ -1049,6 +1111,21 @@
     "defaultListName": "Shopping list",
     "newListName": "Shopping list {number}",
     "newList": "New shopping list",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "Changes are pending. We’ll retry automatically.",
+    "retrySave": "Retry now",
+    "memoryOnly": "Keep this tab open until your changes are saved.",
+    "conflict": "“{name}” was edited elsewhere. Which changes should we keep?",
+    "keepMine": "Keep my edits",
+    "useServer": "Use saved version",
+    "mergeFull": "“{name}” would exceed 60 products. Remove some products or use the saved version.",
+    "undoRemoval": "Undo removal",
+    "duplicate": "Duplicate",
+    "copyName": "Copy of {name}",
+    "createFailed": "Could not create the list. Check your connection and the 20-list limit.",
+    "partialPrices": "Prices for {priced} of {total} products",
+    "pricesUnavailable": "Prices unavailable",
     "listName": "Shopping list name",
     "renameList": "Rename",
     "deleteList": "Delete",
@@ -1175,5 +1252,40 @@
     "label": "Show products",
     "byCategory": "By category",
     "all": "All"
+  },
+  "AccountSettings": {
+    "title": "Account settings",
+    "intro": "Your email, password and data.",
+    "emailTitle": "Email",
+    "emailConfirmed": "Confirmed",
+    "emailNotConfirmed": "Not confirmed",
+    "resendConfirm": "Send the confirm link again",
+    "confirmSent": "Sent. Open the link in the email to confirm your address.",
+    "confirmFailed": "Couldn't send it now. Try again in a few minutes.",
+    "passwordTitle": "Password",
+    "passwordText": "You'll stay logged in here and be logged out everywhere else.",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "saving": "Saving…",
+    "passwordChanged": "Password changed. Other devices are logged out.",
+    "wrongPassword": "That password isn't right.",
+    "dataTitle": "Your data",
+    "dataText": "Download everything stored for your account (lists, followed products, receipts) as one file.",
+    "dataTextNoReceipts": "Download everything stored for your account (shopping lists, followed products) as one file.",
+    "download": "Download my data",
+    "downloadFailed": "Couldn't prepare the file. Try again in a moment.",
+    "deleteTitle": "Delete account",
+    "deleteText": "Deletes your account and everything in it: lists, followed products and receipts. This can't be undone.",
+    "deleteTextNoReceipts": "Deletes your account and everything in it: shopping lists and followed products. This can't be undone.",
+    "confirmWithPassword": "Your password, to confirm",
+    "deleteAccount": "Delete my account",
+    "deleteConfirm": "Tap again to delete for good",
+    "changeEmailTitle": "Change email",
+    "changeEmailText": "We'll send a link to the new address. Your account switches to it once you open the link.",
+    "newEmail": "New email",
+    "changeEmail": "Send the link",
+    "emailChangeSent": "Sent to {email}. Open the link there to switch your account to it.",
+    "emailInUse": "Another account already uses that email.",
+    "emailSame": "That is already your email."
   }
 }
