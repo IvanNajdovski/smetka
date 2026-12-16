@@ -157,6 +157,12 @@ build_gold_products.py   -> gold_products   one row per real product across chai
 - **parse.py isolates chains**: a chain whose parse throws is rolled back,
   the others go on, and `run()` exits non-zero at the end naming it.
   poll_daily then leaves that chain un-done so the next poll retries it.
+  A single store file that isn't a price list at all (an empty body or an
+  error page where JSON was expected) makes its parser raise
+  `parsers.UnreadableStoreFile`: that store is skipped for the day and not
+  counted as read (its spans carry on instead of ending), and the chain
+  parses on; only when every store file is unreadable does the chain fail.
+  Kipper raises it (one bad answer failed its whole day on 2026-12-16).
 - **Silver**: new listings get silver at the end of each MK ingest
   (`new_listings.py`, above). Bulk silver for a whole chain is by hand
   (`silver-for-chain` skill); it spends LLM quota.

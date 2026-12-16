@@ -32,6 +32,7 @@ from pathlib import Path
 import db
 import run_log
 from price_store import write_chain_day
+from parsers import UnreadableStoreFile
 from parsers import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 
 ROOT = Path("../../data/archive")
@@ -156,6 +157,7 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser,
     # list was read but a listing wasn't on it ends that listing's span
     parsed_stores: set[str] = set()
     skipped_stores = set()
+    unreadable_stores: list[str] = []
     total_unavailable = 0
 
     # files that belong to no store (dm's text index) are context for a
@@ -179,11 +181,17 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser,
             continue
 
         blob = load_blob(f["sha256"])
+        try:
+            if previous is not None:
+                rows, unavailable = with_context(blob, f["label"], load_extra, previous)
+            else:
+                rows, unavailable = with_context(blob, f["label"], load_extra) if with_context else parser(blob)
+        except UnreadableStoreFile as e:
+            # not counted as read: its spans carry on rather than end
+            unreadable_stores.append(external_id)
+            print(f"{chain_slug}: store {external_id} file unreadable, skipped ({e})")
+            continue
         parsed_stores.add(store_id)
-        if previous is not None:
-            rows, unavailable = with_context(blob, f["label"], load_extra, previous)
-        else:
-            rows, unavailable = with_context(blob, f["label"], load_extra) if with_context else parser(blob)
         total_unavailable += unavailable
         for row in rows:
             row = fix_zero_price(row)
@@ -195,6 +203,9 @@ def read_chain_day(conn, chain_slug: str, entry: dict, parser,
                                            "is_promo", "promo_start", "promo_end", "in_stock", "description",
                                            "barcode", "chain_sku")},
             }
+    if unreadable_stores and not parsed_stores:
+        # nothing usable at all: fail the chain so the next poll retries it
+        raise RuntimeError(f"{chain_slug}: every store file unreadable ({len(unreadable_stores)})")
     return chain_id, batch, parsed_stores, skipped_stores, total_unavailable
 
 
