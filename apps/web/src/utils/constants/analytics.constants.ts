@@ -36,7 +36,28 @@ export enum AnalyticsEventEnum {
   AddToList = 'add-to-list',
   /** the list's "where to buy" answered: { area: nearby | town, items } (a count) */
   ListPlan = 'list-plan',
+  /** a store tab picked in "where to buy": { tab: mix | cheapest | other } */
+  PlanTab = 'plan-tab',
+  /** the Log in or Sign up page shown: { page: login | signup } (the page views themselves are dropped) */
+  AuthPage = 'auth-page',
+  /** a successful log in (never who) */
+  Login = 'login',
+  /** an account created (never who) */
+  Signup = 'signup',
+  /** an email address confirmed from its link */
+  EmailConfirmed = 'email-confirmed',
+  /** the browser's list moved into the account at first log in: { items } (a count) */
+  ListImport = 'list-import',
+  /** a saved list created: { from: empty | favourites | copy } (copy: duplicated or copied from a shared link) */
+  ListCreate = 'list-create',
+  /** a list's share link turned on or off: { on } */
+  ListShare = 'list-share',
+  /** a saved list deleted */
+  ListDelete = 'list-delete',
+  /** a shared list opened from its link */
+  SharedListOpen = 'shared-list-open',
 }
 
-// page views Umami drops (account pages carry nothing worth counting)
+// page views Umami drops (account pages carry nothing worth counting; the
+// Log in and Sign up pages are counted by the auth-page event instead)
 export const UNTRACKED_PATHS = /^\/(?:(?:en|sq)\/)?(?:login|signup|my-products|receipts)(?:\/|$)/;

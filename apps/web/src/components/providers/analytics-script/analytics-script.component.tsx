@@ -1,11 +1,8 @@
 import Script from 'next/script';
 
-import { UMAMI_DOMAINS, UMAMI_URL, UMAMI_WEBSITE_ID, UNTRACKED_PATHS } from '@/utils/constants/analytics.constants';
+import { UMAMI_DOMAINS, UMAMI_URL, UMAMI_WEBSITE_ID } from '@/utils/constants/analytics.constants';
 
-// Umami's before-send hook: drops account pages and strips query strings
-// from every URL it reports (data-exclude-search does the page views; this
-// covers events and referrers on our own pages too)
-const BEFORE_SEND = `window.smetkaBeforeSend=function(type,payload){var u=payload&&payload.url||'';if(${UNTRACKED_PATHS}.test(u.split('?')[0]))return false;return payload;};`;
+import { BEFORE_SEND } from './analytics-script.helpers';
 
 // The Umami tag: page views (client-side navigation included) and the
 // events in AnalyticsEventEnum. No cookies, nothing in browser storage.

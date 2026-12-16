@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DocumentDuplicateIcon, LinkSlashIcon } from '@heroicons/react/20/solid';
 import { FormBanner, Skeleton } from '@smetka/ui';
@@ -16,6 +16,8 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { estimatePrices } from '@/api/services/shop/list-prices';
 import { formatDenars } from '@/utils/helpers/price.helpers';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
@@ -92,6 +94,12 @@ export const SharedList = ({ token }: ISharedListProps) => {
       setIsCopying(false);
     }
   };
+
+  // once per link opened (the token itself never goes to Umami)
+  const hasList = !!shared.data;
+  useEffect(() => {
+    if (hasList) AnalyticsServices.track(AnalyticsEventEnum.SharedListOpen);
+  }, [hasList, token]);
 
   if (shared.isLoading) {
     return (
