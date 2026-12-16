@@ -27,7 +27,6 @@ const ShopPlanScreen = () => {
   const [place, setPlace] = useState<TPlace>();
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<LocationResultEnum>();
-  const [maxStores, setMaxStores] = useState(1);
   const [savedTown, setSavedTown] = useState<string>();
 
   const townsQuery = useShopTownsQuery(!place);
@@ -61,7 +60,7 @@ const ShopPlanScreen = () => {
     void StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY).then((town) => setSavedTown(town ?? undefined));
   }, []);
 
-  if (lines.length === 0) {
+  if (lines.length === 0 && !planMutation.data) {
     return (
       <View className="flex-1 bg-background px-5 py-6">
         <Text className="text-base text-slate">{t('emptyList')}</Text>
@@ -96,7 +95,7 @@ const ShopPlanScreen = () => {
               </View>
             ) : null}
             {planMutation.data ? (
-              <ShopPlanResult result={planMutation.data} maxStores={maxStores} onMaxStores={setMaxStores} locale={locale} total={lines.length} />
+              <ShopPlanResult result={planMutation.data} locale={locale} total={planMutation.data.products.length} />
             ) : null}
           </>
         )}

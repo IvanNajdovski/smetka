@@ -128,8 +128,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `expo-router` itself is deprecated in 57.
 - **Receipts are hidden for now** (`utils/constants/features.constants.ts`
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
-  build time). While off: no Scan button, the receipts / spending / capture
-  routes don't exist (their `Stack.Protected` guard includes the flag), Me
+  build time). While off: the scanner (`/scan`) has no receipt option, the
+  receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
   has no Receipts or Spending, and Home leads with the shopping list. The
   account is pitched on lists: login and register show
   `lists/account-benefit-list` (several lists, the same lists on smetka.mk
@@ -139,7 +139,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   list" while it's empty (signed out with sign-in for several lists).
 - **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
-  route: it opens `/capture`, or `/login` when signed out. Icons are
+  tab, shown whether or not receipts are on: it opens `/scan`, a public
+  barcode scanner that looks the product up, with "scan a receipt" on top
+  while `RECEIPTS_ENABLED` (`/capture`, or `/login` when signed out). Icons are
   `icons/app-icon` (Heroicons outline paths copied from apps/web's package).
 - **Accounts are optional.** The tabs are open to everyone; receipts,
   spending and capture sit in `Stack.Protected guard={isAuthenticated}`,

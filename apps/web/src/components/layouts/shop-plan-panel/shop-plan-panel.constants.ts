@@ -7,10 +7,6 @@ export const SHOP_MAX_KM_DEFAULT = 3;
 export const SHOP_MAX_KM_STORAGE_KEY = 'smetka.shopKm';
 // a position up to 10 minutes old is fine; give up after 10 seconds
 export const GEOLOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 };
-// a 2-3 store split is offered only when it saves both this share of the
-// one-store total and this many denars (or finds products one store lacks)
-export const SPLIT_MIN_SHARE = 0.1;
-export const SPLIT_MIN_DENARS = 100;
 // quantity taps settle before a new plan is asked for
 export const PLAN_DEBOUNCE_MS = 600;
 

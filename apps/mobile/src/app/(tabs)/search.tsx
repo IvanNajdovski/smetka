@@ -1,9 +1,18 @@
+import { useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
+import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
+import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { useProductCategoriesQuery, useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import {
+  useListProductsQuery,
+  useProductCategoriesQuery,
+  useProductsInfiniteQuery,
+} from '@/api/queries/landing/landing.queries';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
@@ -30,12 +39,13 @@ const SearchScreen = () => {
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : '';
   const isListing = q.length > 0 || departmentId !== undefined;
 
+  const recent = useQuery<string[]>({ queryKey: ['recent-products'], enabled: false, gcTime: Infinity });
+  const ids = recent.data ?? [];
+  const previous = useListProductsQuery(ids);
+  const wide = useProductsInfiniteQuery({}, !isListing);
   const departmentsQuery = useProductCategoriesQuery();
   const subcategoriesQuery = useProductCategoriesQuery(departmentId, departmentId !== undefined);
-  const searchQuery = useProductsInfiniteQuery(
-    { q: q || undefined, departmentId, categoryId },
-    isListing,
-  );
+  const searchQuery = useProductsInfiniteQuery({ q: q || undefined, departmentId, categoryId }, isListing);
   const products = useMemo(() => searchQuery.data?.pages.flatMap((page) => page.items) ?? [], [searchQuery.data]);
   const total = searchQuery.data?.pages[0]?.total ?? 0;
 
@@ -50,12 +60,20 @@ const SearchScreen = () => {
   };
 
   return (
-    <ScreenShell title={t('Search.title')} edges={['top']}>
+    <ScreenShell
+      headerRight={
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/scan')}>
+          <Text className="font-medium text-teal">{t('Tabs.scan')}</Text>
+        </Pressable>
+      }
+      title={t('Search.title')}
+      edges={['top']}
+    >
       <View className="gap-3 pb-2">
         <View className="px-5">
           <SearchInput label={t('Search.label')} value={search} onChange={setSearch} />
         </View>
-        {departmentsQuery.data?.length ? (
+        {isListing && departmentsQuery.data?.length ? (
           <FilterChips
             label={t('Search.departments')}
             options={chipOptions(departmentsQuery.data)}
@@ -89,15 +107,85 @@ const SearchScreen = () => {
           dismissKeyboardOnScroll
         />
       ) : (
-        <View className="px-5">
-          <Text className="py-2 text-sm text-slate">{t('Search.hint')}</Text>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-8 pt-2">
+          {ids.length && previous.data?.items.length ? (
+            <>
+              <Text className="text-xl font-semibold text-foreground">{t('Today.recent')}</Text>
+              <ScrollView
+                horizontal
+                className="-mx-5"
+                contentContainerClassName="gap-3 px-5"
+                showsHorizontalScrollIndicator={false}
+              >
+                {ids.map((id) => {
+                  const item = previous.data.items.find((p) => p.goldProductId === id);
+                  return item ? <DealTileCard key={id} deal={item} /> : null;
+                })}
+              </ScrollView>
+            </>
+          ) : null}
+          <ChainRail />
+          <Text className="text-xl font-semibold text-foreground">{t('Search.departments')}</Text>
+          <View className="flex-row flex-wrap justify-between gap-y-3">
+            {departmentsQuery.data?.map((c) => (
+              <Pressable
+                key={c.id}
+                accessibilityRole="button"
+                className="w-[48%] flex-row items-center gap-2 rounded-xl bg-surface p-3"
+                onPress={() => handleDepartment(c.id)}
+              >
+                {c.photo ? (
+                  <Image
+                    source={{ uri: c.photo }}
+                    style={{ width: 42, height: 48, borderRadius: 6 }}
+                    contentFit="contain"
+                  />
+                ) : null}
+                <View className="flex-1">
+                  <Text className="font-semibold text-foreground">
+                    {localName(locale, { mk: c.name, en: c.nameEn, sq: c.nameSq })}
+                  </Text>
+                  <Text className="text-xs text-slate">{c.total}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+          {wide.data?.pages[0]?.items.length ? (
+            <>
+              <Text className="text-xl font-semibold text-foreground">{t('Today.wide')}</Text>
+              <ScrollView
+                horizontal
+                className="-mx-5"
+                contentContainerClassName="gap-3 px-5"
+                showsHorizontalScrollIndicator={false}
+              >
+                {wide.data.pages[0].items.slice(0, 8).map((item) => (
+                  <DealTileCard key={item.goldProductId} deal={item} />
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+          <DealsCarousel />
+          <PriceMoves />
           <Text accessibilityRole="header" className="pt-4 text-lg font-semibold text-foreground">
             {t('Browse.title')}
           </Text>
-          <BrowseLinkButton title={t('Browse.deals')} text={t('Browse.dealsText')} onPress={() => router.push('/deals')} />
-          <BrowseLinkButton title={t('Browse.brands')} text={t('Browse.brandsText')} onPress={() => router.push('/brands')} />
-          <BrowseLinkButton title={t('Browse.chains')} text={t('Browse.chainsText')} onPress={() => router.push('/chains')} />
-        </View>
+          <BrowseLinkButton
+            title={t('Browse.deals')}
+            text={t('Browse.dealsText')}
+            onPress={() => router.push('/deals')}
+          />
+          <BrowseLinkButton
+            title={t('Browse.brands')}
+            text={t('Browse.brandsText')}
+            onPress={() => router.push('/brands')}
+          />
+          <BrowseLinkButton
+            title={t('Browse.chains')}
+            text={t('Browse.chainsText')}
+            onPress={() => router.push('/chains')}
+          />
+        </ScrollView>
       )}
     </ScreenShell>
   );

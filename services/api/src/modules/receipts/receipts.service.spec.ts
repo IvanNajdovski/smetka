@@ -200,7 +200,7 @@ describe('ReceiptsService.spending', () => {
     const { db } = createFakeDb([
       [{ month: '2026-09', total: '1234.50', receiptCount: 3 }],
       [
-        { goldProductId: 'gold-1', name: 'Milk 1L', total: '300.00', qty: '5.000', lineCount: 5 },
+        { goldProductId: 'gold-1', name: 'Milk 1L', purchaseDays: ['2026-09-08', '2026-09-01'], total: '300.00', qty: '5.000', lineCount: 5 },
         { goldProductId: null, name: 'SAPUN ZA PRAVEWE BAL', total: '79.00', qty: '1.000', lineCount: 1 },
       ],
     ]);
@@ -210,7 +210,7 @@ describe('ReceiptsService.spending', () => {
     expect(summary).toEqual({
       months: [{ month: '2026-09', total: 1234.5, receiptCount: 3 }],
       topProducts: [
-        { goldProductId: 'gold-1', name: 'Milk 1L', total: 300, qty: 5, lineCount: 5 },
+        { goldProductId: 'gold-1', name: 'Milk 1L', purchaseDays: ['2026-09-08', '2026-09-01'], total: 300, qty: 5, lineCount: 5 },
         { goldProductId: undefined, name: 'SAPUN ZA PRAVEWE BAL', total: 79, qty: 1, lineCount: 1 },
       ],
     });

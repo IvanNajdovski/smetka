@@ -23,7 +23,8 @@ import {
   SHOP_MAX_KM_STORAGE_KEY,
   SHOP_PIN_STORAGE_KEY,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { bestSplit, chainPlans, compareTrips, roundCoordinate, sharedBasketStore, shareOut } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
+import { compareTrips, shareOut, shopOptions } from '@smetka/api-client';
+import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
 // The shopping list's "Where to buy", shared by the store tabs at the top of
@@ -77,17 +78,8 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             products,
           ),
         };
-  const cheapest = result?.plans[0]?.stores[0];
-  const others = (result?.others ?? []).filter((s) => s.offers.length > 0 && s.chain.id !== cheapest?.chain.id);
-  const stores = cheapest ? [cheapest, ...others] : [];
-  const options = chainPlans(stores, products);
-  const primary = sharedBasketStore(stores, products) ?? cheapest;
-  const single = primary && primary !== cheapest
-    ? { maxStores: 1, ...shareOut([primary], products) }
-    : result?.plans[0];
-  const mix = result && single ? bestSplit(result.plans, single) : undefined;
+  const { cheapest, others, options, primary, mix, addsProducts } = shopOptions(result);
   const viewed = tabId && tabId !== MIX_TAB ? others.find((s) => s.storeId === tabId) : undefined;
-  const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
   const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && addsProducts));
   const anchor = mixSelected ? primary : viewed ?? cheapest;
   const option = anchor && options.get(anchor.storeId);

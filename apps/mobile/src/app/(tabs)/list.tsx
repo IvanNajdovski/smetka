@@ -1,6 +1,12 @@
+import { ListSharing } from '@/components/discovery/list-sharing';
+import { StorageServices } from '@/utils/services/storage.services';
+import { useLocale } from '@/context/locale/useLocale.hook';
+import { listEstimate } from '@/utils/helpers/shopping.helpers';
+import { formatDenars } from '@/utils/helpers/format.helpers';
+import { localName } from '@/utils/helpers/locale-name.helpers';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { useMemo, useState, useEffect } from 'react';
+import { FlatList, Pressable, Share, Text, TextInput, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
@@ -20,6 +26,22 @@ const ListScreen = () => {
   const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, clear } = useShoppingList();
   const t = useTranslations('List');
 
+  const today = useTranslations('Today');
+  const { locale } = useLocale();
+  const [budgets, setBudgets] = useState<Record<string, string>>({});
+  const key = currentListId ?? 'local';
+  const budget = budgets[key] ?? '';
+  const storageKey = 'list.budget.' + key;
+  useEffect(() => {
+    let active = true;
+    void StorageServices.get<string>(storageKey).then((value) => {
+      if (active && typeof value === 'string' && /^\d{1,7}$/.test(value))
+        setBudgets((prev) => ({ ...prev, [key]: prev[key] ?? value }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [key, storageKey]);
   const [isListsOpen, setIsListsOpen] = useState(false);
 
   const ids = useMemo(() => items.map((item) => item.id), [items]);
@@ -32,6 +54,8 @@ const ListScreen = () => {
   if (!isHydrated) return <ScreenLoader />;
 
   const isPriced = pricesQuery.isSuccess && !pricesQuery.isPlaceholderData;
+  const { done, total, basket, missing } = listEstimate(items, priceById);
+  const balance = Number(budget) - basket;
   const title = (isSaved && lists.find((list) => list.id === currentListId)?.name) || t('title');
 
   return (
@@ -58,7 +82,7 @@ const ListScreen = () => {
         </View>
       ) : null}
       <FlatList
-        data={items}
+        data={[...items].sort((a, b) => Number(a.checked) - Number(b.checked))}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ListLineCard item={item} price={priceById.get(item.id)} isUnpriced={isPriced && !priceById.has(item.id)} />
@@ -67,13 +91,82 @@ const ListScreen = () => {
         ListHeaderComponent={
           items.length > 0 ? (
             <View className="gap-3 pb-2">
-              <ActionButton label={t('whereToBuy')} onPress={() => router.push('/shop-plan')} />
+              <View className="gap-3 rounded-2xl bg-surface p-4">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-lg font-semibold text-foreground">
+                    {today('progress', { done, total: items.length })}
+                  </Text>
+                  {done < items.length ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      hitSlop={8}
+                      onPress={() =>
+                        void Share.share({
+                          message: [
+                            title,
+                            ...items
+                              .filter((i) => !i.checked)
+                              .map((i) => i.qty + ' × ' + localName(locale, { mk: i.name, en: i.nameEn })),
+                          ].join('\n'),
+                        }).catch(() => undefined)
+                      }
+                    >
+                      <Text className="font-medium text-teal">{today('share')}</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+                <View className="h-2 overflow-hidden rounded-full bg-line">
+                  <View className="h-2 bg-teal" style={{ width: `${(100 * done) / items.length}%` }} />
+                </View>
+                {isPriced ? (
+                  <>
+                    <Text className="text-sm text-slate">{today('basket')}</Text>
+                    <Text className="text-2xl font-semibold text-foreground">
+                      {formatDenars(basket, locale)} / {formatDenars(total, locale)}
+                    </Text>
+                    {missing ? (
+                      <Text className="text-sm text-amber">{today('excluded', { count: missing })}</Text>
+                    ) : null}
+                    <View className="flex-row items-center gap-3">
+                      <Text className="flex-1 text-sm text-slate">{today('budget')}</Text>
+                      <TextInput
+                        accessibilityLabel={today('budget')}
+                        keyboardType="number-pad"
+                        placeholder="—"
+                        value={budget}
+                        maxLength={7}
+                        className="w-28 rounded-xl border border-line p-3 text-right text-foreground"
+                        onChangeText={(text) => {
+                          const value = text.replace(/[^0-9]/g, '');
+                          setBudgets((prev) => ({ ...prev, [key]: value }));
+                          void StorageServices.set(storageKey, value);
+                        }}
+                      />
+                    </View>
+                    {budget ? (
+                      <Text className={balance < 0 ? 'text-danger' : 'text-teal'}>
+                        {today(balance < 0 ? 'over' : 'left', { amount: formatDenars(Math.abs(balance), locale) })}
+                      </Text>
+                    ) : null}
+                  </>
+                ) : null}
+              </View>
+              {done < items.length ? (
+                <ActionButton label={t('whereToBuy')} onPress={() => router.push('/shop-plan')} />
+              ) : null}
               <View className="flex-row items-center justify-between gap-3">
                 <Text className="flex-1 text-sm text-slate">
                   {t('count', { count: items.length })} · {isSaved ? t('savedToAccount') : t('savedOnPhone')}
                 </Text>
                 <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
               </View>
+            </View>
+          ) : null
+        }
+        ListFooterComponent={
+          isSaved ? (
+            <View className="pt-5">
+              <ListSharing key={currentListId} />
             </View>
           ) : null
         }

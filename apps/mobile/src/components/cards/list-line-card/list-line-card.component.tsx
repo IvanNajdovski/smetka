@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { PanResponder, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
@@ -17,17 +17,26 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
   const { setQty, toggleChecked, remove } = useShoppingList();
   const t = useTranslations('List');
 
+  const swipe = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 22 && Math.abs(g.dx) > 2 * Math.abs(g.dy),
+    onPanResponderRelease: (_, g) => {
+      if (Math.abs(g.dx) > 72 && Math.abs(g.dx) > 2 * Math.abs(g.dy)) toggleChecked(item.id);
+    },
+  });
   const name = localName(locale, { mk: item.name, en: item.nameEn });
 
   return (
-    <View className={`flex-row items-center gap-3 border-b border-line py-3 ${item.checked ? 'opacity-50' : ''}`}>
+    <View
+      {...swipe.panHandlers}
+      className={`flex-row items-center gap-3 border-b border-line py-3 ${item.checked ? 'opacity-50' : ''}`}
+    >
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={item.checked ? t('uncheck') : t('check')}
         accessibilityState={{ checked: item.checked }}
         onPress={() => toggleChecked(item.id)}
         hitSlop={8}
-        className={`h-6 w-6 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
+        className={`h-8 w-8 items-center justify-center rounded-control border ${item.checked ? 'border-teal bg-teal-soft' : 'border-ink-2'}`}
       >
         {item.checked ? <Text className="text-sm text-teal">✓</Text> : null}
       </Pressable>
@@ -47,7 +56,9 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
             <Text className="text-xs font-medium text-amber">{t('notToday')}</Text>
           </View>
         ) : price !== undefined ? (
-          <Text className="text-sm text-slate">{t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}</Text>
+          <Text className="text-sm text-slate">
+            {t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}
+          </Text>
         ) : null}
         <View className="flex-row items-center gap-3">
           <Pressable

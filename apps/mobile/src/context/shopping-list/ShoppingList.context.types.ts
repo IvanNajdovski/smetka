@@ -23,6 +23,7 @@ export interface IShoppingListSummary {
   /** default names in the app's language */
   name: string;
   count: number;
+  shareToken?: string;
 }
 
 export interface IShoppingListContextValue {
@@ -38,6 +39,7 @@ export interface IShoppingListContextValue {
   /** the account's lists (empty signed out), last changed first */
   lists: IShoppingListSummary[];
   currentListId?: string;
+  setShared: (id: string, enabled: boolean) => Promise<void>;
   switchList: (id: string) => void;
   /** a new list, empty or from the user's favourites, opened at once */
   createList: (name: string, fromFavourites: boolean) => Promise<void>;
@@ -45,6 +47,7 @@ export interface IShoppingListContextValue {
   /** deletes the open list; the next opens (a new empty one if none is left) */
   deleteList: () => Promise<void>;
   has: (id: string) => boolean;
+  addMany: (items: IShoppingListItem[]) => void;
   add: (product: TShoppingListProduct) => void;
   remove: (id: string) => void;
   /** add when not on the list, else take it off */

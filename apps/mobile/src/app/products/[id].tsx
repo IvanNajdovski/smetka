@@ -1,10 +1,12 @@
+import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
-import { useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
+import { useCheaperQuery, useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
 import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
@@ -22,6 +24,7 @@ const ProductScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { locale } = useLocale();
   const t = useTranslations();
+  const cheaper = useCheaperQuery(id);
   const productQuery = useProductPageQuery(id);
 
   const [openChainId, setOpenChainId] = useState<string>();
@@ -29,6 +32,13 @@ const ProductScreen = () => {
   const storesQuery = useProductStoresQuery(id, Boolean(openChainId));
 
   const product = productQuery.data;
+  const cache = useQueryClient();
+  useEffect(() => {
+    if (product)
+      cache.setQueryData<string[]>(['recent-products'], (ids = []) =>
+        [id, ...ids.filter((value) => value !== id)].slice(0, 8),
+      );
+  }, [cache, id, product]);
 
   if (productQuery.isLoading) return <ScreenLoader />;
 
@@ -71,7 +81,12 @@ const ProductScreen = () => {
         <View className="gap-3">
           <ListButton
             variant="full"
-            product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
+            product={{
+              id: product.goldProductId,
+              name: product.name,
+              nameEn: product.nameEn,
+              imageUrl: product.imageUrls[0],
+            }}
           />
           <FollowButton goldProductId={product.goldProductId} />
         </View>
@@ -89,6 +104,7 @@ const ProductScreen = () => {
               const isOpen = openChainId === key;
               return (
                 <ChainOfferCard
+                  size={product.size}
                   key={key}
                   offer={offer}
                   isCheapest={offer === firstConfirmed && product.offers.length > 1}
@@ -132,6 +148,16 @@ const ProductScreen = () => {
             <Text className="text-xs text-slate">{t('ProductPage.source', { credit: product.dataCredit })}</Text>
           ) : null}
         </View>
+        {cheaper.data?.items.length ? (
+          <View className="gap-3">
+            <Text className="text-lg font-semibold text-foreground">{t('Today.alternatives')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
+              {cheaper.data.items.map((item) => (
+                <DealTileCard key={item.goldProductId} deal={item} />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

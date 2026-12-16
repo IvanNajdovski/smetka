@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import type { IShopPlan } from '@smetka/shared-types';
+import { test } from 'vitest';
+import { ShopPlanAreaEnum, type IShopPlan } from '@smetka/shared-types';
 
-import { bestSplit, chainPlans, compareTrips, sharedBasketStore, shareOut } from './shop-plan-panel.helpers';
+import { bestSplit, chainPlans, compareTrips, sharedBasketStore, shareOut, shopOptions } from './shop-options';
 
 const plan = (ids: string[], total: number, missing: string[] = []): IShopPlan => ({
   maxStores: ids.length,
@@ -31,8 +31,12 @@ test('with the same basket the mix still needs both savings thresholds', () => {
 test('SPAR only keeps eight shared products and leaves two Stokomak exclusives on the list', () => {
   const products = Array.from({ length: 10 }, (_, i) => ({ goldProductId: String(i), name: String(i) }));
   const store = (storeId: string, count: number, price: number) => ({
-    storeId, name: storeId, chain: { id: storeId, name: storeId, slug: storeId },
-    subtotal: count * price, foundCount: count, items: products.slice(0, count),
+    storeId,
+    name: storeId,
+    chain: { id: storeId, name: storeId, slug: storeId },
+    subtotal: count * price,
+    foundCount: count,
+    items: products.slice(0, count),
     offers: products.slice(0, count).map(({ goldProductId }) => ({ goldProductId, price })),
   });
   const spar = store('SPAR', 8, 10);
@@ -42,7 +46,19 @@ test('SPAR only keeps eight shared products and leaves two Stokomak exclusives o
   const only = { maxStores: 1, ...shareOut([primary], products) };
   const both = { maxStores: 2, ...shareOut([spar, stokomak], products) };
   assert.deepEqual(bestSplit([only, both], only), { plan: both });
-  assert.deepEqual(both.stores.map((s) => s.items.length), [8, 2]);
+  assert.deepEqual(
+    both.stores.map((s) => s.items.length),
+    [8, 2],
+  );
+  const answer = shopOptions({
+    area: ShopPlanAreaEnum.Town,
+    products,
+    plans: [{ maxStores: 1, ...shareOut([stokomak], products) }, both],
+    others: [spar],
+  });
+  assert.equal(answer.recommended, both);
+  assert.equal(answer.primary, spar);
+  assert.deepEqual(answer.single, only);
   assert.equal(both.total, 102);
   assert.equal(only.total, 80);
   assert.deepEqual(only.missing, products.slice(8));
@@ -51,8 +67,12 @@ test('SPAR only keeps eight shared products and leaves two Stokomak exclusives o
 test('each chain keeps its shared items and adds up to two exclusive stops', () => {
   const products = ['milk', 'bread', 'coffee', 'tea'].map((name) => ({ goldProductId: name, name }));
   const store = (id: string, prices: Record<string, number>) => ({
-    storeId: id, name: id, chain: { id, name: id, slug: id },
-    subtotal: 0, foundCount: Object.keys(prices).length, items: [],
+    storeId: id,
+    name: id,
+    chain: { id, name: id, slug: id },
+    subtotal: 0,
+    foundCount: Object.keys(prices).length,
+    items: [],
     offers: Object.entries(prices).map(([goldProductId, price]) => ({ goldProductId, price })),
   });
   const spar = store('SPAR', { milk: 10, bread: 20 });
@@ -61,8 +81,14 @@ test('each chain keeps its shared items and adds up to two exclusive stops', () 
   const kam = store('KAM', { tea: 40 });
   const options = chainPlans([spar, vero, stokomak, kam], products);
   const trip = options.get('Vero')!;
-  assert.deepEqual(trip.stores.map((s) => s.storeId), ['Vero', 'Stokomak', 'KAM']);
-  assert.deepEqual(trip.stores.map((s) => s.subtotal), [33, 30, 40]);
+  assert.deepEqual(
+    trip.stores.map((s) => s.storeId),
+    ['Vero', 'Stokomak', 'KAM'],
+  );
+  assert.deepEqual(
+    trip.stores.map((s) => s.subtotal),
+    [33, 30, 40],
+  );
   assert.equal(trip.total, 103);
   assert.deepEqual(compareTrips(trip, options.get('SPAR')!), { found: 4, shared: 4, diff: 3 });
   assert.equal(options.get('SPAR')!.total, 100);

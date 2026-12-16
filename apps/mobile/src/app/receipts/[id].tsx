@@ -1,3 +1,6 @@
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { receiptAdditions } from '@/utils/helpers/shopping.helpers';
+import { WorthToday } from '@/components/discovery/worth-today';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlatList, Text, View } from 'react-native';
@@ -21,6 +24,8 @@ const ReceiptDetailScreen = () => {
   const receiptQuery = useReceiptQuery(id);
   const deleteMutation = useDeleteReceiptMutation();
 
+  const list = useShoppingList();
+  const today = useTranslations('Today');
   const receipt = receiptQuery.data;
 
   if (receiptQuery.isLoading) {
@@ -35,6 +40,7 @@ const ReceiptDetailScreen = () => {
     );
   }
 
+  const additions = receiptAdditions(receipt.lines, list.items);
   const isOk = receipt.parseStatus === ReceiptParseStatusEnum.Ok;
 
   // a wrong scan: the receipt and its lines go, and spending is rebuilt
@@ -67,10 +73,22 @@ const ReceiptDetailScreen = () => {
                   {isOk ? t('total') : t('printedTotal')}
                 </Text>
                 <Text className="text-3xl font-semibold text-foreground">{formatDenars(receipt.total, locale)}</Text>
-                <Text className="text-xs text-slate">{t('vatIncluded', { amount: formatDenars(receipt.vatTotal, locale) })}</Text>
+                <Text className="text-xs text-slate">
+                  {t('vatIncluded', { amount: formatDenars(receipt.vatTotal, locale) })}
+                </Text>
               </View>
               <ParseStatusBadge status={receipt.parseStatus} />
             </View>
+            {isOk ? <WorthToday worth={receipt.worthToday} /> : null}
+            {isOk && list.isSaved && additions.length ? (
+              <ActionButton
+                label={today('restore', { count: additions.length })}
+                onPress={() => {
+                  list.addMany(additions);
+                  router.navigate('/list');
+                }}
+              />
+            ) : null}
             {deleteMutation.isError ? <FormBanner tone="error">{t('deleteFailed')}</FormBanner> : null}
             {!isOk ? (
               <View className="gap-3">
