@@ -75,8 +75,10 @@ ask for its numbers.
   - `data-host-url`
   - `data-domains="smetka.mk"` (counts only on the real domain)
   - `data-exclude-search="true"`
-  - `data-before-send`: a small global function that drops `/admin` and
-    `/login` / `/sign-up` page views
+  - `data-before-send` (`analytics-script.helpers.ts`, tested): drops the
+    account pages' page views (`UNTRACKED_PATHS`) but not events sent from
+    them, and masks `/list/shared/<token>` and `/list/<id>` in URLs and
+    referrers
 - **Events:**
   - `utils/services/analytics.services.ts` (`AnalyticsServices.track(name,
     data?)`) is a no-op when Umami isn't loaded, so blockers or dev don't
@@ -88,7 +90,12 @@ ask for its numbers.
   - `follow-button`
   - the `product-card` links
   - the chain page's website and flyer links
-  - `use-form-submit` success for login and sign-up
+  - log in, sign up and email confirmed (`auth.queries.ts`), the Log in /
+    Sign up page shown (`auth-shell`)
+  - saved lists: created, shared or unshared, deleted, the browser list
+    imported at first log in (`ShoppingList.context.provider.tsx`), a shared
+    link opened (`shared-list`)
+  - Where to buy: answered (`list-plan`) and the store tab picked (`plan-tab`)
   - `theme-toggle-button`
 - **Docs:** `apps/web/CLAUDE.md` gets the settings, the no-PII rule, and
   "add new events to the enum, never free text".

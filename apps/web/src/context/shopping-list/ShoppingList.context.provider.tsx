@@ -14,6 +14,8 @@ import {
 import { apiClient } from '@/api/api-client';
 import { followListMerges } from './list-merges';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import { ListSync, type SaveState } from './list-sync';
@@ -112,6 +114,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         const moved = await createShoppingList({ name: defaultName, items: local });
         if (!active) return;
         lists = [moved, ...lists];
+        AnalyticsServices.track(AnalyticsEventEnum.ListImport, { items: local.length });
         LocalStorageService.delete(SHOPPING_LIST_STORAGE_KEY);
         guest.current = [];
         setGuestItems([]);
@@ -263,6 +266,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       flush();
       const store = sync.current;
       const list = await createShoppingList({ name, fromFavourites });
+      AnalyticsServices.track(AnalyticsEventEnum.ListCreate, { from: fromFavourites ? 'favourites' : 'empty' });
       if (!store || store !== sync.current) throw new Error('Account changed');
       store.upsert(list);
       setCurrentListId(list.id);
@@ -283,6 +287,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const setShared = useCallback(async (id: string, isShared: boolean) => {
     const store = sync.current;
     const list = await shareShoppingList(id, isShared);
+    AnalyticsServices.track(AnalyticsEventEnum.ListShare, { on: isShared });
     if (!store || store !== sync.current) throw new Error('Account changed');
     store.upsert(list);
     return list.shareToken;
@@ -296,6 +301,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         name: name.trim().slice(0, 60),
         items: lines.map((l, i) => ({ ...l, checked: false, addedAt: now + i })),
       });
+      AnalyticsServices.track(AnalyticsEventEnum.ListCreate, { from: 'copy' });
       if (!store || store !== sync.current) throw new Error('Account changed');
       store.upsert(list);
       setCurrentListId(list.id);
@@ -312,6 +318,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       const store = sync.current;
       if (!store) return undefined;
       await deleteShoppingList(id);
+      AnalyticsServices.track(AnalyticsEventEnum.ListDelete);
       if (sync.current !== store) return undefined;
       let rest = store.remove(id);
       if (rest.length === 0) {

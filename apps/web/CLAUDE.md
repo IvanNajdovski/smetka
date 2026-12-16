@@ -67,7 +67,13 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   only when `NEXT_PUBLIC_UMAMI_URL` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` are
   set (baked in at build; `NEXT_PUBLIC_UMAMI_DOMAINS=smetka.mk` in
   production). Query strings and hashes are excluded; login, sign-up and My
-  products page views are dropped (`UNTRACKED_PATHS`). Events are named in
+  products page views are dropped (`UNTRACKED_PATHS`, in the before-send
+  hook `analytics-script.helpers.ts`, tested), but events sent from those
+  pages still go (`auth-page` counts their visits), and a shared list's
+  token and a saved list's id are masked in URLs and referrers. Accounts
+  and lists send `login`, `signup`, `email-confirmed`, `list-import`,
+  `list-create`, `list-share`, `list-delete`, `shared-list-open`; Where to
+  buy sends `list-plan` and `plan-tab`. Events are named in
   `AnalyticsEventEnum` (`analytics.constants.ts`) and sent with
   `AnalyticsServices.track()` (a no-op without Umami), or with Umami's
   `data-umami-event` attributes on plain external `<a>` links. Searches go

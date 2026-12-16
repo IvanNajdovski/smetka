@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { HeartIcon, QueueListIcon, TagIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
@@ -8,7 +9,9 @@ import { AppLogo } from '@smetka/ui';
 import { Link } from '@/i18n/navigation';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
 import { LanguageSwitcher } from '@/components/navigation/language-switcher/language-switcher.component';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { authHref } from '@/utils/helpers/return-to.helpers';
 
 import type { IAuthShellProps } from './auth-shell.types';
@@ -26,6 +29,11 @@ const FEATURES = [
 export const AuthShell = ({ mode, returnTo, children }: IAuthShellProps) => {
   const t = useTranslations('Auth');
   const showTabs = SIGNUP_ENABLED && (mode === 'login' || mode === 'signup');
+
+  // counted here: Umami drops these pages' own page views (UNTRACKED_PATHS)
+  useEffect(() => {
+    if (mode === 'login' || mode === 'signup') AnalyticsServices.track(AnalyticsEventEnum.AuthPage, { page: mode });
+  }, [mode]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">

@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import * as authService from '@/api/services/auth/auth.service';
+import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
+import { AnalyticsServices } from '@/utils/services/analytics.services';
 
 const ME_QUERY_KEY = ['me'];
 
-export const useLoginMutation = () => useMutation({ mutationFn: authService.login });
+export const useLoginMutation = () =>
+  useMutation({ mutationFn: authService.login, onSuccess: () => AnalyticsServices.track(AnalyticsEventEnum.Login) });
 
-export const useRegisterMutation = () => useMutation({ mutationFn: authService.register });
+export const useRegisterMutation = () =>
+  useMutation({ mutationFn: authService.register, onSuccess: () => AnalyticsServices.track(AnalyticsEventEnum.Signup) });
 
 export const useMeQuery = (enabled: boolean) =>
   useQuery({ queryKey: ME_QUERY_KEY, queryFn: authService.getMe, enabled });
@@ -19,7 +23,10 @@ export const useVerifyEmailMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: authService.verifyEmail,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY }),
+    onSuccess: () => {
+      AnalyticsServices.track(AnalyticsEventEnum.EmailConfirmed);
+      return queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+    },
   });
 };
 

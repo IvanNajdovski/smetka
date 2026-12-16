@@ -254,6 +254,11 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
   };
 
   const selectTab = (id: string) => {
+    if (id !== tabId) {
+      AnalyticsServices.track(AnalyticsEventEnum.PlanTab, {
+        tab: id === MIX_TAB ? 'mix' : id === cheapest?.storeId ? 'cheapest' : 'other',
+      });
+    }
     setOnlyStore(false);
     setTabId(id);
     setClosestChains([]);
