@@ -29,7 +29,8 @@ export const smtpSettings = (env: NodeJS.ProcessEnv = process.env) => ({
   fallback: env.SMTP_HOST
     ? server(env.SMTP_FALLBACK_HOST, env.SMTP_FALLBACK_PORT, env.SMTP_FALLBACK_USER, env.SMTP_FALLBACK_PASS)
     : undefined,
-  from: env.MAIL_FROM || 'Сметка <no-reply@smetka.mk>',
+  replyTo: env.MAIL_REPLY_TO || 'contact@smetka.mk',
+  from: env.MAIL_FROM || 'Сметка <accounts@mail.smetka.mk>',
 });
 
 const transportFor = (s: ISmtpServer): Transporter =>
@@ -65,7 +66,7 @@ export class MailService {
       }
       return;
     }
-    await sendWithFallback(this.transport, this.fallback, { from: this.settings.from, ...message }, (error) =>
+    await sendWithFallback(this.transport, this.fallback, { ...message, from: this.settings.from, replyTo: this.settings.replyTo }, (error) =>
       this.logger.warn(`"${message.subject}" refused by ${this.settings.primary?.host} (${errorText(error)}); trying ${this.settings.fallback?.host}`),
     );
   }
@@ -78,7 +79,7 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 export const sendWithFallback = async (
   primary: Pick<Transporter, 'sendMail'>,
   fallback: Pick<Transporter, 'sendMail'> | null,
-  mail: IMailMessage & { from: string },
+  mail: IMailMessage & { from: string; replyTo?: string },
   onFallback: (error: unknown) => void,
 ): Promise<void> => {
   try {
