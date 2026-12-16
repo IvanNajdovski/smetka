@@ -7,7 +7,7 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { Link, usePathname } from '@/i18n/navigation';
 
 import { useAuth } from '@/context/auth/useAuth.hook';
-import { ACCOUNTS_ENABLED, SIGNUP_ENABLED } from '@/utils/constants/features.constants';
+import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { ListLinkButton } from '@/components/buttons/list-link-button/list-link-button.component';
 import { ThemeToggleButton } from '@/components/buttons/theme-toggle-button/theme-toggle-button.component';
@@ -84,7 +84,7 @@ export const Header = () => {
             // Scan receipt lives in the account menu
             <UserMenu email={user.email} onLogout={signOut} />
           ) : null
-        ) : !SIGNUP_ENABLED ? null : (
+        ) : (
           <GuestMenu returnTo={pathname} />
         )}
         <MobileNav />
