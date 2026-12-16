@@ -48,7 +48,7 @@ export const LegalPage = ({ namespace }: ILegalPageProps) => {
         </Link>
       </nav>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
-      <p className="mt-2 text-sm text-slate">{tl('updated', { date: formatDay(LEGAL_UPDATED, locale) })}</p>
+      <p className="mt-2 text-sm text-slate">{tl('updated', { date: formatDay(LEGAL_UPDATED[namespace], locale) })}</p>
       <p className="mt-6 text-base leading-7 text-ink-2">{fill(t('intro'), operator)}</p>
 
       {sections.map((s, i) => {
