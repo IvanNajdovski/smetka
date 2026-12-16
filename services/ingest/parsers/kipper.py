@@ -27,6 +27,8 @@ Field mapping (source -> ours), confirmed live:
 """
 
 import json
+
+from parsers import UnreadableStoreFile
 from datetime import date
 
 
@@ -62,7 +64,12 @@ def parse(response_body: bytes) -> tuple[list[dict], int]:
     does mean "in stock," this is exactly the intended policy; if this
     chain's feed simply never emits a non-"D" row at all, this filter is a
     no-op and unavailable_count stays 0."""
-    payload = json.loads(response_body)
+    try:
+        payload = json.loads(response_body)
+    except ValueError as e:  # an empty body or an HTML error page (2026-12-16)
+        raise UnreadableStoreFile(f"not JSON: {response_body[:80]!r}") from e
+    if not isinstance(payload, dict):
+        raise UnreadableStoreFile(f"not a DataTables answer: {response_body[:80]!r}")
     rows = []
     unavailable = 0
     for item in payload.get("data", []):
