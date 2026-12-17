@@ -147,7 +147,7 @@ export function PriceRule({ id, name }: { id: string; name: string }) {
                 ))}
               </div>
               <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:px-6 sm:py-5">
-                <div className={'grid items-start gap-4 ' + (availability && prices ? 'md:grid-cols-2' : '')}>
+                <div className="grid grid-cols-1 gap-4">
                   {!availability && !prices && (
                     <p role="status" className="py-3 text-center text-slate">
                       {t('chooseType')}
