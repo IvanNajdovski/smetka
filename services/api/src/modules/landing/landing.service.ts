@@ -106,7 +106,7 @@ import {
 
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
 import { COLLECTION_BY_SLUG } from './collections.constants.js';
-import { collectionGoldIds } from './collections.queries.js';
+import { collectionGoldIds, collectionLeadOf } from './collections.queries.js';
 
 // the manufacturer card lists this many of the company's brands (one more
 // than it shows, so the brand the page is about can be left out)
@@ -512,10 +512,14 @@ export class LandingService implements OnApplicationBootstrap {
       chain = { id: row.id, slug: row.slug, name: row.name, logoUrl: row.logo_url ?? undefined };
     }
     let collectionIds: SQL | undefined;
+    // a collection's own kind of product first (New Year packs before the
+    // chocolate boxes and wine it also holds), then the usual order
+    let collectionLead: SQL | undefined;
     if (query.collection) {
       const collection = COLLECTION_BY_SLUG.get(query.collection);
       if (!collection) throw new NotFoundException('Collection not found');
       collectionIds = collectionGoldIds(collection, await this.hasCollectionCorrections());
+      if (collection.lead) collectionLead = collectionLeadOf(collection.lead);
     }
     const day = await this.priceDay();
     if (!day) return { day, department, chain, items: [], total: 0, page, pageSize };
@@ -541,7 +545,9 @@ export class LandingService implements OnApplicationBootstrap {
           ? sql`array_position(${freshArray}, gid), name, gid`
           : query.preferDepartmentId
             ? sql`preferred desc, ${baseOrder}`
-            : baseOrder;
+            : collectionLead
+              ? sql`lead desc, ${baseOrder}`
+              : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -616,6 +622,7 @@ export class LandingService implements OnApplicationBootstrap {
       ranked as (
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
                (g.status = 'released' and g.image_url is not null) as listed,
+               ${collectionLead ?? sql`false`} as lead,
                ${
                  similar
                    ? sql`${SIMILAR_UNIT_KEY} as unit_key,

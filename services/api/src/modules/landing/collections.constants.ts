@@ -27,6 +27,10 @@ export interface ICollectionDefinition {
    * The admin's corrections (collection_products) add to it and take out.
    */
   rule: string;
+  /** what the collection is named for, shown first (its tile's photos too):
+   *  a condition over `g` and `c` like `rule`. Without it the usual order
+   *  (promotions, widely sold) */
+  lead?: string;
 }
 
 const CHRISTMAS_FAST: ICollectionText = { mk: 'Божиќен пост', en: 'Christmas fast', sq: 'Agjërimi i Krishtlindjes' };
@@ -121,6 +125,7 @@ export const COLLECTIONS: ICollectionDefinition[] = [
     header: true,
     rule: `c.name_en in ('New Year gift packs', 'Seasonal sweets and chocolates', 'Sparkling wine & champagne', 'Bonbonniere')
       or (g.canonical_name ~* '(новогод|божиќ|дедо мраз)' and d.name_en = 'Sweets & Desserts')`,
+    lead: `c.name_en = 'New Year gift packs' or g.canonical_name ~* 'новогод'`,
   },
   {
     slug: CollectionSlugEnum.Valentine,
@@ -147,6 +152,7 @@ export const COLLECTIONS: ICollectionDefinition[] = [
     seasons: [{ kind: 'easter', from: -14, to: 1 }],
     header: true,
     rule: `c.name_en in ('Egg dyes', 'Eggs', 'Lamb & other meat') or g.canonical_name ~* '(велигд|козунак)'`,
+    lead: `c.name_en = 'Egg dyes' or g.canonical_name ~* 'велигд'`,
   },
   {
     slug: CollectionSlugEnum.Halloween,

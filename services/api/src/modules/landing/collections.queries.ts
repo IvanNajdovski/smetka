@@ -27,3 +27,9 @@ export const collectionGoldIds = (collection: ICollectionDefinition, withOverrid
 
 /** only the rule's picks, for the admin's "by rule" column */
 export const collectionRuleIds = (collection: ICollectionDefinition): SQL => collectionGoldIds(collection, false);
+
+/** a collection's `lead` condition for one product row `g` of the compare
+ *  list (true sorts it first) */
+export const collectionLeadOf = (lead: string): SQL => sql`coalesce((
+  select (${sql.raw(lead)}) from categories c join categories d on d.id = coalesce(c.parent_id, c.id)
+  where c.id = g.category_id), false)`;
