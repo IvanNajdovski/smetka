@@ -131,6 +131,10 @@ export async function mergeGold(db: TSqlRunner, keeperId: string, memberIds: str
     await db.execute(sql`update user_product_stats set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
     await db.execute(sql`update receipt_lines set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
     await db.execute(sql`update notification_log set gold_product_id = ${keeperId} where gold_product_id = ${memberId}`);
+    // seasonal-collection corrections (0106), unless the keeper has its own
+    await db.execute(sql`
+      update collection_products f set gold_product_id = ${keeperId} where f.gold_product_id = ${memberId}
+      and not exists (select 1 from collection_products k where k.gold_product_id = ${keeperId} and k.collection_slug = f.collection_slug)`);
     // pack contents (0101): the member's own lines, and lines naming it as an item
     await db.execute(sql`update gold_pack_items set pack_gold_product_id = ${keeperId} where pack_gold_product_id = ${memberId}`);
     await db.execute(sql`

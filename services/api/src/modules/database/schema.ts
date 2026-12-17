@@ -2134,3 +2134,17 @@ export const browserSubscriptions = pgTable('browser_subscriptions', {
   auth: text('auth').notNull(),
   locale: text('locale').notNull(),
 }, (t) => [index('browser_subscriptions_by_user').on(t.userId)]);
+
+// seasonal collections: the admin's corrections to a collection's rules
+// (landing/collections.constants.ts), a product added or taken out (0106)
+export const collectionProducts = pgTable('collection_products', {
+  collectionSlug: varchar('collection_slug', { length: 40 }).notNull(),
+  goldProductId: uuid('gold_product_id').notNull().references(() => goldProducts.id, { onDelete: 'cascade' }),
+  included: boolean('included').notNull(),
+  createdBy: uuid('created_by').references(() => appUsers.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  primaryKey({ columns: [t.collectionSlug, t.goldProductId] }),
+  index('collection_products_by_gold').on(t.goldProductId),
+  index('collection_products_by_creator').on(t.createdBy),
+]);

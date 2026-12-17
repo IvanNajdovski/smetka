@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { CollectionSlugEnum } from '@smetka/shared-types';
 
 import { serverApiClient } from '@/api/server-api-client';
 import { routing } from '@/i18n/routing';
@@ -34,6 +35,9 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry('/chains', 'daily', 0.7), // each chain's page: /sitemap_chains.xml
     entry('/brands', 'weekly', 0.6), // each brand's page: /sitemap_brands.xml
     entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
+    entry('/collections', 'weekly', 0.6),
+    // every seasonal collection, in season or not: its page is there all year
+    ...Object.values(CollectionSlugEnum).map((slug) => entry(`/collections/${slug}`, 'daily', 0.6)),
     entry('/privacy', 'weekly', 0.2),
     entry('/terms', 'weekly', 0.2),
   ];

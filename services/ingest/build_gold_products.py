@@ -57,6 +57,21 @@ from llm_match import (
 _last_openrouter_plain_call = 0.0
 
 
+def move_collection_products(cur, merge_id, keep_id) -> None:
+    """A merged product's seasonal-collection corrections (0106) move to the
+    keeper, unless the keeper has its own for that collection (rows cascade
+    on delete). Skipped while the table doesn't exist yet."""
+    cur.execute("select to_regclass('public.collection_products') is not null")
+    if not cur.fetchone()[0]:
+        return
+    cur.execute(
+        """update collection_products f set gold_product_id = %s where f.gold_product_id = %s
+           and not exists (select 1 from collection_products k
+                           where k.gold_product_id = %s and k.collection_slug = f.collection_slug)""",
+        (keep_id, merge_id, keep_id),
+    )
+
+
 def call_openrouter_plain(prompt: str, system_prompt: str) -> str:
     global _last_openrouter_plain_call
     wait = OPENROUTER_MIN_INTERVAL_SEC - (time.monotonic() - _last_openrouter_plain_call)
@@ -1520,6 +1535,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
                 (keep_id, keep_id, merge_id),
             )
             move_gold_images(cur, merge_id, keep_id)  # images too (gold_product_images cascades on delete)
+            move_collection_products(cur, merge_id, keep_id)
             # a released product stays live when merged into a pending one
             cur.execute(
                 """update gold_products k set status = 'released', release_blockers = null,

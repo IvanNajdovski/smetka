@@ -1,5 +1,9 @@
 import type {
   IPage,
+  ICollectionList,
+  ICollectionPage,
+  IAdminCollection,
+  IAdminCollectionProduct,
   IReportPage,
   ReportStatusEnum,
   IBrandPage,
@@ -110,6 +114,7 @@ import type {
   TChangeEmailInput,
   TDeleteAccountInput,
   TUpdateAdminUserInput,
+  TAdminCollectionProductsQuery,
   TRegisterInput,
   TResolveAuditFindingInput,
   TResolveBrandInput,
@@ -378,6 +383,16 @@ export class ApiClient {
   /** public: the /products page's rows, every department or one's subcategories */
   getLandingProductRows(query: Partial<TLandingProductRowsQuery> = {}): Promise<ILandingProductRows> {
     return this.get(`/landing/products/rows${toQuery(query)}`);
+  }
+
+  /** public: the seasonal collections, the ones in season first */
+  getCollections(): Promise<ICollectionList> {
+    return this.get('/landing/collections');
+  }
+
+  /** public: one collection's header and department chips (products: getLandingProducts({ collection })) */
+  getCollectionPage(slug: string): Promise<ICollectionPage> {
+    return this.get(`/landing/collections/${slug}`);
   }
 
   /** public: the /chains page, every chain with its stores */
@@ -1260,6 +1275,26 @@ export class ApiClient {
   /** role, or disable / enable (disabling signs the user out) */
   updateUser(userId: string, body: TUpdateAdminUserInput): Promise<IAdminUser> {
     return this.patch(`/admin/users/${userId}`, body);
+  }
+
+  /** Admin > Collections: every seasonal collection, with its corrections' counts */
+  listAdminCollections(): Promise<IAdminCollection[]> {
+    return this.get('/admin/collections');
+  }
+
+  /** one collection's products: what it shows, added, taken out, or any product (to add) */
+  pageAdminCollectionProducts(slug: string, query: Partial<TAdminCollectionProductsQuery>): Promise<IAdminPage<IAdminCollectionProduct>> {
+    return this.get(`/admin/collections/${slug}/products${toQuery(query)}`);
+  }
+
+  /** add a product to a collection (true) or take it out (false) */
+  setCollectionProduct(slug: string, goldProductId: string, included: boolean): Promise<IAdminCollectionProduct> {
+    return this.post(`/admin/collections/${slug}/products/${goldProductId}`, { included });
+  }
+
+  /** drop a correction: the collection's rule decides again */
+  clearCollectionProduct(slug: string, goldProductId: string): Promise<void> {
+    return this.delete(`/admin/collections/${slug}/products/${goldProductId}`);
   }
 
   /** deletes a user-role account and everything it holds */

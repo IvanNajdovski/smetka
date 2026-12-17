@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
+  TAdminCollectionProductsQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -175,5 +176,31 @@ export const useDeleteGoldPackItemMutation = () => {
   return useMutation({
     mutationFn: ({ goldId, itemId }: { goldId: string; itemId: string }) => adminDataService.deleteGoldPackItem(goldId, itemId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_DATA_QUERY_KEY }),
+  });
+};
+
+const COLLECTIONS_KEY = [...ADMIN_DATA_QUERY_KEY, 'collections'];
+
+/** Collections: every seasonal collection with its counts and corrections */
+export const useAdminCollectionsQuery = () =>
+  useQuery({ queryKey: COLLECTIONS_KEY, queryFn: adminDataService.listCollections });
+
+/** one collection's products (in it, added, taken out, or any to add), paged in SQL */
+export const useCollectionProductsQuery = (slug: string, query: Partial<TAdminCollectionProductsQuery>) =>
+  useQuery({
+    queryKey: [...COLLECTIONS_KEY, slug, query],
+    queryFn: () => adminDataService.pageCollectionProducts(slug, query),
+    placeholderData: keepPreviousData,
+  });
+
+/** add a product to a collection (included true), take it out (false), or drop the correction (null) */
+export const useCollectionProductMutation = (slug: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ goldProductId, included }: { goldProductId: string; included: boolean | null }): Promise<void> => {
+      if (included === null) await adminDataService.clearCollectionProduct(slug, goldProductId);
+      else await adminDataService.setCollectionProduct(slug, goldProductId, included);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: COLLECTIONS_KEY }),
   });
 };

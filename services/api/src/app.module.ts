@@ -9,6 +9,7 @@ import { QualityReviewModule } from './modules/quality-review/quality-review.mod
 import { SiteReportsWithAdminModule } from './modules/site-reports/site-reports.module.js';
 import { ChainsAdminModule } from './modules/chains-admin/chains-admin.module.js';
 import { UsersAdminModule } from './modules/users-admin/users-admin.module.js';
+import { CollectionsAdminModule } from './modules/collections-admin/collections-admin.module.js';
 import { PipelineRunsAdminModule } from './modules/pipeline-runs-admin/pipeline-runs-admin.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { GoldAuditModule } from './modules/gold-audit/gold-audit.module.js';
@@ -46,6 +47,7 @@ import { GoldAdminModule } from './modules/gold-admin/gold-admin.module.js';
     ReviewQueueModule,
     ChainsAdminModule,
     UsersAdminModule,
+    CollectionsAdminModule,
     PipelineRunsAdminModule,
   ],
 })

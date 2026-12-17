@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { IBrandPage, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
+import type { IBrandPage, ICollectionList, ICollectionPage, ICompanyPage, IChainDirectory, IChainPage, ILandingBrandDirectory, ILandingProductRows, ILandingProductsPage, IProductPage, TSimilarBy } from '@smetka/shared-types';
 
 import * as landingService from '@/api/services/landing/landing.service';
 import * as watchlistService from '@/api/services/watchlist/watchlist.service';
@@ -22,6 +22,22 @@ export const useLandingHeroChainsQuery = (enabled = true) =>
     queryKey: LANDING_HERO_CHAINS_QUERY_KEY,
     enabled,
     queryFn: landingService.getLandingHeroChains,
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const COLLECTIONS_QUERY_KEY = ['landing', 'collections'];
+
+// the seasonal collections (the home strip, the header link, /collections);
+// the API caches them for 10 minutes. The home page renders them on the server
+export const useCollectionsQuery = (initialData?: ICollectionList) =>
+  useQuery({ queryKey: COLLECTIONS_QUERY_KEY, queryFn: landingService.getCollections, initialData, staleTime: 10 * 60 * 1000 });
+
+// one collection's header and department chips; the server renders it with `initialData`
+export const useCollectionPageQuery = (slug: string, initialData?: ICollectionPage) =>
+  useQuery({
+    queryKey: [...COLLECTIONS_QUERY_KEY, slug],
+    queryFn: () => landingService.getCollectionPage(slug),
+    initialData,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -77,6 +93,8 @@ export const useLandingProductsInfiniteQuery = ({
   sort?: 'price' | 'price_desc';
   /** only new products (first listed in the last 30 days), newest first */
   fresh?: boolean;
+  /** one seasonal collection's products (its slug) */
+  collection?: string;
   followed?: boolean;
   enabled?: boolean;
   /** a server-rendered first page for exactly this filter */
@@ -97,6 +115,7 @@ export const useLandingProductsInfiniteQuery = ({
       filter.q ?? '',
       filter.sort ?? '',
       filter.fresh ? 'new' : '',
+      filter.collection ?? '',
     ],
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) => {

@@ -1,13 +1,14 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
 import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingCompanyDealsQuerySchema,
-  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema } from '@smetka/validation';
+  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema, collectionSlugParamSchema } from '@smetka/validation';
 import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingCompanyDealsQuery,
   TLandingCompanyDirectoryQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
 import { LogoToneInterceptor } from '../../common/logo-tone/logo-tone.interceptor.js';
+import { CollectionsService } from './collections.service.js';
 import { LandingService } from './landing.service.js';
 
 /** public: the web home page's hero, deals and product comparison (no auth) */
@@ -15,7 +16,24 @@ import { LandingService } from './landing.service.js';
 @UseInterceptors(LogoToneInterceptor)
 @Controller('landing')
 export class LandingController {
-  constructor(private readonly landingService: LandingService) {}
+  constructor(
+    private readonly landingService: LandingService,
+    private readonly collectionsService: CollectionsService,
+  ) {}
+
+  /** the seasonal collections: in season first, each with today's count,
+   *  lowest price and a few photos (the home strip, the header, /collections) */
+  @Get('collections')
+  async collections() {
+    return this.collectionsService.list();
+  }
+
+  /** one collection's page header and department chips; its products are
+   *  GET products?collection=<slug> */
+  @Get('collections/:slug')
+  async collection(@Param('slug', new ZodValidationPipe(collectionSlugParamSchema)) slug: string) {
+    return this.collectionsService.page(slug);
+  }
 
   @Get('hero')
   async hero() {

@@ -17,6 +17,7 @@ export const ADMIN_NAV_GROUPS: IAdminNavGroup[] = [
       { href: '/brands', label: 'Brands' },
       { href: '/silver', label: 'Silver' },
       { href: '/gold', label: 'Gold' },
+      { href: '/collections', label: 'Collections' },
     ],
   },
   {

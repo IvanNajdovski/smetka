@@ -1387,5 +1387,29 @@
     "emailChangeSent": "Sent to {email}. Open the link there to switch your account to it.",
     "emailInUse": "Another account already uses that email.",
     "emailSame": "That is already your email."
+  },
+  "Collections": {
+    "title": "Seasonal collections",
+    "inSeason": "In season",
+    "allCollections": "All collections",
+    "later": "Later in the year",
+    "intro": "Products for the holidays and the fasts through the year, with the prices at every chain.",
+    "until": "until {day}",
+    "backOn": "back on {day}",
+    "fromPrice": "from {price}",
+    "products": "{count, plural, one {{countText} product} other {{countText} products}}",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "related": "Also in season",
+    "dietNote": "Picked from each product's ingredients. Where they aren't known, the product isn't listed.",
+    "offSeason": "This collection is out of season. It comes back on {day}; the products and prices are today's.",
+    "listLabel": "Products in {name}",
+    "empty": "No products in this collection today.",
+    "departmentsLabel": "Departments",
+    "all": "All",
+    "metaTitle": "Seasonal collections: holiday and fasting food",
+    "metaDescription": "Fasting food, fish, New Year gift packs, wine for St Tryphon and more, with the prices at every chain in North Macedonia.",
+    "pageMetaTitle": "{name}: prices at every chain",
+    "pageMetaDescription": "{tagline}. {count, plural, one {{countText} product} other {{countText} products}} compared at every chain in North Macedonia."
   }
 }

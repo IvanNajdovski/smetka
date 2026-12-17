@@ -10,6 +10,8 @@ import { useNavChains } from '@/hooks/use-nav-chains/use-nav-chains.hook';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
+import { SeasonLink } from '@/components/navigation/season-link/season-link.component';
+
 import { MOBILE_NAV_ROW_CLASS } from './mobile-nav.constants';
 
 
@@ -80,6 +82,7 @@ export const MobileNav = () => {
           <CloseButton as={Link} href="/products" className={MOBILE_NAV_ROW_CLASS}>
             {t('products')}
           </CloseButton>
+          <SeasonLink asCloseButton className={`${MOBILE_NAV_ROW_CLASS} text-teal`} />
         </nav>
       </PopoverPanel>
     </Popover>

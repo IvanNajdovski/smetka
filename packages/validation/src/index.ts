@@ -5,6 +5,7 @@ export * from './catalog';
 export * from './chain';
 export * from './review-queue';
 export * from './landing';
+export * from './collection';
 export * from './admin-data';
 export * from './pipeline-runs';
 export * from './report';

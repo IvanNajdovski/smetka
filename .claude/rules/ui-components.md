@@ -97,7 +97,7 @@ kind-by-kind to what each app actually ends up needing):
   `app-logo-*` keyframes in `theme.css`, the coming-soon page's loop, still under reduce motion; the same
   drawing is `app/icon.svg`, the favicon, and the mobile icons in
   `apps/mobile/assets/`; `leaf-icon` for plant-based diet badges, which
-  heroicons lacks).
+  heroicons lacks; `collection-icon`, one line drawing per seasonal collection).
 
 - `components/lists/` — a list that loads and acts on its own data inside
   another component (mobile and web `receipt-line-suggestions`, web
