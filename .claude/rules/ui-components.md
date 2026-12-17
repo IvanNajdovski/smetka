@@ -58,6 +58,8 @@ kind-by-kind to what each app actually ends up needing):
   `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
   a receipt priced today; `buttons/confirm-button`:
   a destructive action in two taps;
+  `lazy-section`: draws its children only near the screen or on its
+  `#hash`, the home page's lower sections (`home-lazy-sections`);
   `site-footer`: every page's footer, rendered after `<main>` like the
   header before it; `account-shell`: the account pages' tabs, title and
   logged-out guard)
