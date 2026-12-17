@@ -1,5 +1,6 @@
 'use client';
 
+import { NotificationBell } from '../notifications/notifications';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
@@ -34,11 +35,11 @@ export const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
-    <header className="relative flex items-center justify-between gap-4 border-b border-ink-2/10 px-4 py-4 sm:px-10 sm:py-5">
+    <header className="relative flex items-center justify-between gap-1 sm:gap-4 border-b border-ink-2/10 px-4 py-4 sm:px-10 sm:py-5">
       <div className="flex min-w-0 items-center gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-ink-2">
           <AppLogo animated className="h-7 w-auto" />
-          <span className="font-brand text-xl font-semibold">Сметка</span>
+          <span className={`font-brand text-xl font-semibold ${isAuthenticated ? 'hidden min-[414px]:inline' : ''}`}>Сметка</span>
           <span className="ml-1 hidden border-l border-line pl-3 text-sm text-slate 2xl:inline">{t('slogan')}</span>
         </Link>
         <nav aria-label={t('menu')} className="hidden items-center gap-1 md:flex">
@@ -63,7 +64,7 @@ export const Header = () => {
           </Link>
         </nav>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0 min-[380px]:gap-1">
         <HeaderSearch className="mr-1 hidden w-52 lg:block xl:w-72" />
         <button
           type="button"
@@ -76,6 +77,7 @@ export const Header = () => {
         </button>
         <LanguageSwitcher />
         <ThemeToggleButton />
+        {ACCOUNTS_ENABLED && isAuthenticated && user && <NotificationBell key={user.id} />}
         <ListLinkButton />
         {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (
           <Skeleton className="size-9 rounded-full" />

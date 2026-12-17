@@ -25,6 +25,11 @@ export class SessionServices {
   }
 
   static clear(): void {
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.getRegistration("/").then(async reg => {
+        if (reg?.active?.scriptURL.endsWith("/notifications-sw.js")) await (await reg.pushManager.getSubscription())?.unsubscribe();
+      }).catch(() => undefined);
+    }
     LocalStorageService.delete(ACCESS_TOKEN_STORAGE_KEY);
     LocalStorageService.delete(REFRESH_TOKEN_STORAGE_KEY);
     notify();

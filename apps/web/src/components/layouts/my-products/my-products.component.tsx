@@ -1,5 +1,6 @@
 'use client';
 
+import { PriceRule } from './price-rule';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useMutationState } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -181,6 +182,7 @@ export const MyProducts = () => {
                 <BellIcon aria-hidden className="size-4" />
                 {isOn ? t('notifyOn') : t('notifyOff')}
               </button>
+              {isOn && <PriceRule id={product.goldProductId} name={name} />}
               <button
                 type="button"
                 aria-label={t('removeFavLabel', { name })}

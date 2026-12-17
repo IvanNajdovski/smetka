@@ -64,7 +64,9 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         ? { lat: location.lat, lng: location.lng, maxKm, items: sentItems }
         : undefined;
   const planQuery = useShopPlanQuery(input);
-  const result = input ? planQuery.data : undefined;
+  const [storeLimit, setStoreLimit] = useState(3);
+  const raw = input ? planQuery.data : undefined;
+  const result = raw && { ...raw, plans: raw.plans.filter(p => p.maxStores <= storeLimit) };
 
   const products = result?.products ?? [];
   // the cards' Closest toggles applied to an API plan
@@ -79,6 +81,11 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
           ),
         };
   const { cheapest, others, options, primary, mix, addsProducts } = shopOptions(result);
+  for (const [id, choice] of options) {
+    if (choice.stores.length > storeLimit) {
+      options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
+    }
+  }
   const viewed = tabId && tabId !== MIX_TAB ? others.find((s) => s.storeId === tabId) : undefined;
   const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && addsProducts));
   const anchor = mixSelected ? primary : viewed ?? cheapest;
@@ -336,6 +343,12 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
 
   return {
     input, result, planQuery, products, productCount,
+    storeLimit, changeStoreLimit: (limit: number) => {
+      setStoreLimit(limit);
+      setTabId(null);
+      setClosestChains([]);
+      setOnlyStore(false);
+    },
     location, isNearby, maxKm, start,
     locateMe, placePin, pickKm, isPin,
     tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly,

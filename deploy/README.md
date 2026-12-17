@@ -137,3 +137,11 @@ docker run --rm --network host -e PORT=3093 -e API_URL=http://localhost:3091 sme
 To update the runner, change its image version in `synology/runner/docker-compose.yml` and redeploy the `smetka-runner` stack in Portainer. GitHub stops accepting runners that fall too far behind.
 
 `deploy/coming-soon/` is no longer deployed; delete it once the site is live.
+
+### Web notification center
+
+Apply 0103_savings.sql, 0104_availability_alerts.sql and 0105_web_notifications.sql in order before deploying this branch. The web build needs accounts enabled. The worker writes the inbox after price refreshes with WEB_NOTIFICATIONS_ENABLED=true. Mobile Expo delivery keeps its own PUSH_ENABLED flag.
+
+The inbox works without browser credentials. To enable browser delivery, generate one stable key pair from services/api with `pnpm exec web-push generate-vapid-keys`. Set VAPID_PUBLIC_KEY as a deployment variable and VAPID_PRIVATE_KEY as a worker secret. Keep the private key out of the web build and public API. The optional VAPID_SUBJECT defaults to https://smetka.mk. Use HTTPS or localhost. A key change requires browsers to subscribe again.
+
+For a smoke test, open /notifications while signed in, select Settings and enable alerts on that device. After a matching price refresh, check the unread count, open the product or list, and confirm the badge clears. PUSH_DRY_RUN=true skips external delivery but still records inbox rows. Reprocessing the same day skips existing events, including dry-run entries.

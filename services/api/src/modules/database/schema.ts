@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   AnyPgColumn,
+  bigint,
   boolean,
   char,
   check,
@@ -1703,6 +1704,7 @@ export const shoppingLists = pgTable(
   'shopping_lists',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    weeklySavings: boolean('weekly_savings').notNull().default(false),
     userId: uuid('user_id')
       .notNull()
       .references(() => appUsers.id, { onDelete: 'cascade' }),
@@ -1737,6 +1739,11 @@ export const userProductStats = pgTable(
     muted: boolean('muted').notNull().default(false),
     // the bell on My products (0089): may we notify about this product
     notify: boolean('notify').notNull().default(true),
+    availabilityAlert: jsonb('availability_alert').$type<{ chain: string; stores: string[]; only: boolean }>(),
+    alertTarget: integer('alert_target'),
+    alertChain: uuid('alert_chain').references(() => chains.id),
+    alertStore: uuid('alert_store').references(() => stores.id),
+    alertWeekly: boolean('alert_weekly').notNull().default(false),
     // unlike most tables here, this one is genuinely re-mutated (recomputed
     // after every receipt) — updatedAt has real value for spotting a stats
     // row that stopped recomputing
@@ -2096,3 +2103,34 @@ export const goldProductRedirects = pgTable(
   },
   (t) => [index('gold_product_redirects_new_idx').on(t.newGoldProductId)],
 );
+
+
+export const webNotifications = pgTable('web_notifications', {
+  id: bigint('id', { mode: 'bigint' }).primaryKey().generatedAlwaysAsIdentity(),
+  userId: uuid('user_id').notNull().references(() => appUsers.id, { onDelete: 'cascade' }),
+  day: date('day').notNull(),
+  kind: text('kind').notNull(),
+  target: text('target').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  readAt: timestamp('read_at', { withTimezone: true }),
+}, (t) => [
+  unique().on(t.userId, t.day, t.kind, t.target),
+  index('web_notifications_by_user').on(t.userId, t.id.desc()),
+  index('web_notifications_unread').on(t.userId).where(sql`${t.readAt} is null`),
+]);
+
+export const notificationPreferences = pgTable('notification_preferences', {
+  userId: uuid('user_id').primaryKey().references(() => appUsers.id, { onDelete: 'cascade' }),
+  locale: text('locale').notNull(),
+  muted: jsonb('muted').$type<string[]>().notNull().default([]),
+  browserMuted: jsonb('browser_muted').$type<string[]>().notNull().default([]),
+});
+
+export const browserSubscriptions = pgTable('browser_subscriptions', {
+  endpoint: text('endpoint').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => appUsers.id, { onDelete: 'cascade' }),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  locale: text('locale').notNull(),
+}, (t) => [index('browser_subscriptions_by_user').on(t.userId)]);

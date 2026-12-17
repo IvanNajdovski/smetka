@@ -60,4 +60,4 @@ export enum AnalyticsEventEnum {
 
 // page views Umami drops (account pages carry nothing worth counting; the
 // Log in and Sign up pages are counted by the auth-page event instead)
-export const UNTRACKED_PATHS = /^\/(?:(?:en|sq)\/)?(?:login|signup|my-products|receipts)(?:\/|$)/;
+export const UNTRACKED_PATHS = /^\/(?:(?:en|sq)\/)?(?:login|signup|my-products|notifications|receipts)(?:\/|$)/;
