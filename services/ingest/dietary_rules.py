@@ -22,7 +22,7 @@ RULE_PREFIXES = ('category_rule:', 'name_rule:')
 
 # single-ingredient fresh produce: nothing animal, no oil, no EU-14 allergen
 FRESH_PRODUCE = {
-    'Apples', 'Apricot', 'Aromatic Herbs', 'Arugula', 'Bananas', 'Beetroot', 'Carrot', 'Cherry',
+    'Apples', 'Apricot', 'Berries', 'Grapes', 'Aromatic Herbs', 'Arugula', 'Bananas', 'Beetroot', 'Carrot', 'Cherry',
     'Cucumber', 'Eggplant', 'Exotic fruit', 'Fresh figs', 'Fresh fruit', 'Fresh pepper',
     'Fresh tomatoes', 'Fresh vegetables', 'Hot Peppers', 'Kiwi', 'Leeks', 'Lemon',
     'Lettuce & salad greens', 'Mandarin', 'Mushrooms', 'Onion', 'Oranges', 'Other fruit',
@@ -30,7 +30,7 @@ FRESH_PRODUCE = {
 }
 # plant foods: no meat, fish, dairy or egg; oil and allergens unknown
 PLANT = {
-    'Cabbage leaf', 'Dried vegetables', 'Canned Beetroot', 'Canned Gherkins', 'Canned Hot Peppers',
+    'Cabbage leaf', 'Sauerkraut & cabbage leaves', 'Dried vegetables', 'Canned Beetroot', 'Canned Gherkins', 'Canned Hot Peppers',
     'Canned Mushrooms', 'Canned Peppers', 'Canned Vegetables - Peas', 'Canned fruit & compote',
     'Frozen Fruit', 'Frozen Vegetables', 'Pickles', 'Fruit Puree', 'Juices & nectars',
     'Carbonated Juice', 'Syrups', 'Iced teas', 'Vegan Food', 'Plant-based Milk',
@@ -58,7 +58,7 @@ DAIRY_OTHER = {'Fruit Yogurt', 'Milk drinks', 'Whipping cream', 'Cream cheese & 
 FISH = {'Fish', 'Salmon', 'Tuna', 'Canned Fish'}
 SEAFOOD = {'Seafood', 'Frozen fish & seafood'}
 WINE = {'Red wine', 'Rosé wine', 'Sparkling wine & champagne', 'White Wine', 'Wine'}
-SPIRITS = {'Brandy', 'Gin', 'Ouzo', 'Rakija', 'Rum', 'Tequila', 'Vodka', 'Whisky'}
+SPIRITS = {'Brandy', 'Gin', 'Ouzo', 'Ouzo & Mastika', 'Rakija', 'Rum', 'Tequila', 'Vodka', 'Whisky'}
 OTHER_ALCOHOL = {'Aperitifs & bitters', 'Cocktails', 'Liqueur', 'Cider'}
 
 # not пршут: beef пршута exists. Not 'Свинг' (Swing, a brand line)
@@ -68,6 +68,19 @@ FLAVOUR_OF_RE = re.compile(r'вкус|flavou?r', re.I)
 MEAT_RE = re.compile(r'шунк|салам(?!ур)|сланин|бекон|месо|пилешк|говед|јунешк|телешк|мисирк|\bham\b|meat|chicken', re.I)
 PROCESSED_RE = re.compile(r'маринир|маринад|полнет|ролат|панир|ќебап|кебап|колбас|кобас|сувомеснат|'
                           r'пушен|печен|сос|зачин|наполитан|виршл|плескав|marinat|smoked|breaded', re.I)
+# a plant category's product whose name says it holds an animal ingredient
+# (peppers stuffed with cheese or tuna, "grill mix" patties filed under frozen
+# vegetables): that field is yes, not no. Plant-based products name what they
+# imitate (растителен кашкавал), so their own categories are left out.
+PLANT_BASED = {'Vegan Food', 'Plant-based cheeses', 'Plant-based Milk'}
+NAME_DAIRY_RE = re.compile(r'сирењ|урда|кашкавал|павлак|кајмак|во крема|крем сирење|млечн|моцарел|'
+                           r'гауда|пармез|фета|јогурт|\bcheese|cream\b', re.I)
+NAME_MEAT_RE = re.compile(r'грил смес|ќебап|кебап|плескав|пљеск|шунк|салам(?!ур)|сланин|бекон|месо|'
+                          r'пилешк|говед|јунешк|телешк|мисирк|\bham\b|meat|chicken', re.I)
+NAME_FISH_RE = re.compile(r'туна|риба|рибн|лосос|сардин|скуш|инќун|аншоа|\btuna|anchov', re.I)
+NAME_EGG_RE = re.compile(r'јајц|јајчен|\begg', re.I)
+NAME_ANIMAL = (('contains_dairy', NAME_DAIRY_RE), ('contains_meat', NAME_MEAT_RE),
+               ('contains_fish', NAME_FISH_RE), ('contains_egg', NAME_EGG_RE))
 NO_MEAT_NAME_RE = re.compile(r'туна|риб|tuna|fish|зеленч|vegan|веган|соја|soy|растител|plant', re.I)
 NON_ALCOHOLIC_RE = re.compile(r'безалкох|без алкохол|non[- ]?alcoholic|alcohol[- ]free|\b0[.,]0\b', re.I)
 GLUTEN_FREE_RE = re.compile(r'без глутен|gluten[- ]free', re.I)
@@ -93,7 +106,20 @@ def rule_facts(main: str | None, sub: str | None, name: str, name_en: str = '') 
         _set(out, r, **no_animal, contains_oil=False, contains_alcohol=False, is_vegan=True, is_vegetarian=True)
         _set(out, r, allergens=['celery'] if CELERY_RE.search(text) else [], allergens_complete=True)
     elif sub in PLANT:
-        _set(out, 'category_rule:plant', **no_animal)
+        facts = dict(no_animal)
+        named = set()
+        if sub not in PLANT_BASED:
+            for field, rx in NAME_ANIMAL:
+                if rx.search(text) and not FLAVOUR_OF_RE.search(text):
+                    named.add(field)
+                elif rx.search(text):  # 'со вкус на сирење': a flavouring, unknown
+                    facts.pop(field)
+        _set(out, 'category_rule:plant', **{k: v for k, v in facts.items() if k not in named})
+        for field in named:
+            _set(out, 'name_rule:animal', **{field: True})
+        if 'contains_meat' in named:
+            facts.pop('contains_pork', None)
+            out.pop('contains_pork', None)
         if sub == 'Hummus':
             _set(out, 'category_rule:plant', allergens=['sesame'])
     elif sub == 'Water':
@@ -103,7 +129,8 @@ def rule_facts(main: str | None, sub: str | None, name: str, name_en: str = '') 
             _set(out, r, is_vegan=True, is_vegetarian=True)
             _set(out, r, contains_oil=False, allergens=[], allergens_complete=True)
     elif sub in NO_MEAT:
-        _set(out, 'category_rule:no_meat', contains_meat=False, contains_pork=False)
+        if not NAME_MEAT_RE.search(text):
+            _set(out, 'category_rule:no_meat', contains_meat=False, contains_pork=False)
     elif sub in PORK_MEAT:
         _set(out, 'category_rule:pork_meat', contains_meat=True, contains_pork=True)
     elif sub in RAW_NON_PORK:
@@ -177,6 +204,14 @@ def merge(existing: dict | None, facts: dict) -> dict | None:
     cur = dict(existing or {})
     sources = dict(cur.get('sources') or {})
     changed = {}
+    # a rule's "no" the rules no longer give (the product changed category or
+    # name) is unknown again: a Felix pouch once filed as fresh produce kept
+    # "no meat". A "yes" stays: it's still the likelier answer
+    for field, old_src in list(sources.items()):
+        if old_src.startswith(RULE_PREFIXES) and field not in facts and cur.get(field) is False \
+                and field in FIELDS:
+            changed[field] = None
+            del sources[field]
     for field, (value, src) in facts.items():
         old_src = sources.get(field)
         if old_src and not old_src.startswith(RULE_PREFIXES):
@@ -210,7 +245,7 @@ def main() -> None:
             if main_en is None:  # a top-level category: no subcategory rule applies
                 main_en, sub_en = sub_en, None
             facts = rule_facts(main_en, sub_en, name, name_en)
-            if not facts:
+            if not facts and gid not in existing:
                 continue
             for _, src in facts.values():
                 by_rule[src] += 1

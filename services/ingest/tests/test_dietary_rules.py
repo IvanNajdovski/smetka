@@ -72,3 +72,33 @@ def test_pork_name_false_hits(main, sub, name, field, expected):
 def test_vegan(main, sub, name, vegan, vegetarian):
     f = rule_facts(main, sub, name)
     assert (val(f, 'is_vegan'), val(f, 'is_vegetarian')) == (vegan, vegetarian)
+
+
+# real released products (2026-12-17): a plant category's rule said "no dairy"
+# for peppers stuffed with cheese, which put them in the Posno collection
+@pytest.mark.parametrize('main,sub,name,field,expected', [
+    ('Frozen & Canned Food', 'Canned Peppers', 'ГРИН ДЕЛИ Шери Пиперчиња Со Урда 280г', 'contains_dairy', True),
+    ('Frozen & Canned Food', 'Canned Peppers', 'ГРИН ДЕЛИ Шери Пиперчиња Со Урда 280г', 'contains_meat', False),
+    ('Frozen & Canned Food', 'Canned Peppers', 'МАЕСТРО Пиперка Во Павлака 670гр', 'contains_dairy', True),
+    ('Frozen & Canned Food', 'Canned Peppers', 'ГРИН ДЕЛИ Пиперка Во Крема 700гр', 'contains_dairy', True),
+    ('Frozen & Canned Food', 'Canned Peppers', 'ГРИН ДЕЛИ Шери Пиперчиња Со Туна 280гр', 'contains_fish', True),
+    ('Frozen & Canned Food', 'Canned Peppers', 'ГРИН ДЕЛИ Шери Пиперчиња Со Туна 280гр', 'contains_dairy', False),
+    ('Frozen & Canned Food', 'Frozen Vegetables', 'РАНЧО Замрзната Валчеста Грил Смеса 20ком', 'contains_meat', True),
+    ('Frozen & Canned Food', 'Frozen Vegetables', 'РАНЧО Замрзната Валчеста Грил Смеса 20ком', 'contains_pork', None),
+    ('Frozen & Canned Food', 'Frozen Vegetables', 'Грашок Замрзнат 450г', 'contains_meat', False),
+    # plant-based products name what they imitate
+    ('Dairy Products', 'Plant-based cheeses', 'ВИОТРОС Растителен Кашкавал Тост Слајс 500г', 'contains_dairy', False),
+    ('Other', 'Vegan Food', 'ВЕРДИНО Сендвич Салама Слајс 80г', 'contains_meat', False),
+])
+def test_plant_names_with_animal_ingredients(main, sub, name, field, expected):
+    assert val(rule_facts(main, sub, name), field) == expected
+
+
+def test_merge_clears_rule_noes_no_rule_gives():
+    existing = {'contains_meat': False, 'contains_dairy': False, 'contains_fish': True,
+                'sources': {'contains_meat': 'category_rule:fresh_produce', 'contains_dairy': 'gs1_mk',
+                            'contains_fish': 'category_rule:fish'}}
+    out = merge(existing, {})
+    assert out['contains_meat'] is None and 'contains_meat' not in out['sources']
+    assert 'contains_dairy' not in out and out['sources']['contains_dairy'] == 'gs1_mk'
+    assert 'contains_fish' not in out  # a stale yes stays
