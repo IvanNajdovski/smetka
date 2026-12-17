@@ -312,7 +312,15 @@
     "openPdf": "Hape PDF-në",
     "failed": "Fletushka nuk u ngarkua këtu. Hapeni vetë PDF-në ose shikojeni në faqen e zinxhirit.",
     "metaTitle": "Fletushka e {chain}: {label} · Сметка",
-    "metaDescription": "Fletushka e kësaj jave e {chain}, faqe pas faqeje."
+    "metaDescription": "Fletushka e kësaj jave e {chain}, faqe pas faqeje.",
+    "viewer": "Shikuesi i fletushkës {label} të {chain}",
+    "pages": "Faqet {from}–{to} nga {count}",
+    "previous": "Faqja e mëparshme",
+    "next": "Faqja tjetër",
+    "fullscreen": "Ekran i plotë",
+    "exitFullscreen": "Dil nga ekrani i plotë",
+    "thumbnails": "Të gjitha faqet",
+    "goToPage": "Shko te faqja {page}"
   },
   "Follow": {
     "stop": "Hiq nga të ruajturat: {name}",
