@@ -9,7 +9,7 @@ import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { ARROW_CLASS, SCROLL_EDGE_PX, SCROLL_STEP_SHARE, TILE_CLASS } from './chain-tabs.constants';
-import type { IChainTab, IChainTabsProgress, IChainTabsProps } from './chain-tabs.types';
+import type { IChainTab, IChainTabsProps } from './chain-tabs.types';
 
 // the chain's logo on its plate (light, or dark for a light-ink logo), or its name
 const TileFace = ({ tab }: { tab: IChainTab }) =>
@@ -20,32 +20,12 @@ const TileFace = ({ tab }: { tab: IChainTab }) =>
     <span className="truncate text-xs font-semibold text-ink">{tab.label}</span>
   );
 
-// the autoplay countdown: a teal bar along the tile's bottom edge that fills
-// until the carousel moves on, and holds while it's paused (hover, focus)
-const ProgressBar = ({ progress }: { progress?: IChainTabsProgress }) => {
-  if (!progress) return <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-teal" />;
-  const from = Math.min(1, Math.max(0, 1 - progress.remainingMs / progress.intervalMs));
-  return (
-    <span
-      key={progress.key}
-      aria-hidden
-      className="absolute inset-x-0 bottom-0 h-1 origin-left bg-teal"
-      style={{
-        transform: `scaleX(${from})`,
-        animation: `tab-progress ${progress.remainingMs}ms linear forwards`,
-        animationPlayState: progress.running ? 'running' : 'paused',
-        ['--tab-progress-from' as string]: String(from),
-      }}
-    />
-  );
-};
-
 // the hero's chain picker, under the slider: every chain as a logo tile
-// (greyed until picked; the picked one carries the autoplay countdown) on a
+// (greyed until picked; the picked one underlined in teal) on a
 // row that scrolls sideways, with an arrow at each end (disabled at that
 // end) and the picked tile kept in view. The tiles are WAI-ARIA tabs with
 // arrow keys (roving tabindex).
-export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress, label }: IChainTabsProps) => {
+export const ChainTabs = ({ tabs, selectedIndex, onSelect, label }: IChainTabsProps) => {
   const t = useTranslations('ChainTabs');
   const listRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -131,7 +111,7 @@ export const ChainTabs = ({ tabs, selectedIndex, onSelect, progress, label }: IC
               }`}
             >
               <TileFace tab={tab} />
-              {selected ? <ProgressBar progress={progress} /> : null}
+              {selected ? <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-teal" /> : null}
             </button>
           );
         })}

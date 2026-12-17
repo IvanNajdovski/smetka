@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
 
 import { useLandingHeroChainsQuery, useLandingHeroQuery } from '@/api/queries/landing/landing.queries';
 import { ownDragOnly } from '@/utils/helpers/carousel.helpers';
@@ -13,9 +12,6 @@ import { Skeleton } from '@smetka/ui';
 import { ChainHeroSlide } from '@/components/layouts/chain-hero-slide/chain-hero-slide.component';
 import { ChainTabs } from '@/components/navigation/chain-tabs/chain-tabs.component';
 import { RequestChainButton } from '@/components/buttons/request-chain-button/request-chain-button.component';
-import type { IChainTabsProgress } from '@/components/navigation/chain-tabs/chain-tabs.types';
-
-import { AUTOPLAY_INTERVAL_MS } from './chain-hero.constants';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
@@ -26,9 +22,10 @@ const subscribeReducedMotion = (onChange: () => void) => {
 };
 
 // the home page hero: one slide per chain on an Embla carousel (loops,
-// swipes), picked by the chain tiles under it and moving on by itself until
-// the visitor hovers or focuses inside it; reduced motion turns autoplay off
-// and tab changes jump. Each slide is a chain-hero-slide. Loads in two
+// swipes), picked by the chain tiles under it. It never moves on by itself
+// (user rule): slides differ in height, so an automatic turn pushed the
+// sections below while someone was reading them. Reduced motion makes tab
+// changes jump. Each slide is a chain-hero-slide. Loads in two
 // steps: GET /landing/hero/chains (fast) draws the tiles and each slide's
 // top (logo, name, photo, flyers); GET /landing/hero then fills the lead
 // claim, the highlight rows and the chain's brands. Paid places 1-3
@@ -39,23 +36,9 @@ export const ChainHero = () => {
   const { data: chains, isLoading } = useLandingHeroChainsQuery();
   const { data: hero, isLoading: heroLoading } = useLandingHeroQuery();
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
-  const plugins = useMemo(
-    () => [
-      Autoplay({
-        delay: AUTOPLAY_INTERVAL_MS,
-        active: !reducedMotion,
-        stopOnInteraction: false,
-        stopOnMouseEnter: true,
-        stopOnFocusIn: true,
-      }),
-    ],
-    [reducedMotion],
-  );
-  const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly }, plugins);
+  const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly });
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [progress, setProgress] = useState<IChainTabsProgress | undefined>(undefined);
-  // slides drawn in full: the shown one, its neighbours (the next swipe or
-  // autoplay step) and any shown before. The rest stay empty frames: each
+  // slides drawn in full: the shown one, its neighbours (the next swipe) and any shown before. The rest stay empty frames: each
   // slide is a few thousand nodes and its own requests, and drawing every
   // chain at once blocked the main thread for seconds (Lighthouse, 2026-12-17)
   const [drawn, setDrawn] = useState<ReadonlySet<number>>(() => new Set([0]));
@@ -77,21 +60,6 @@ export const ChainHero = () => {
   );
 
   const select = useCallback((index: number) => emblaApi?.scrollTo(index, reducedMotion), [emblaApi, reducedMotion]);
-
-  // the selected tile's countdown follows the autoplay timer: it restarts
-  // when the timer is set and holds while autoplay is paused
-  useEffect(() => {
-    if (!emblaApi || reducedMotion) return;
-    const onTimerSet = () => {
-      const remainingMs = emblaApi.plugins().autoplay?.timeUntilNext() ?? AUTOPLAY_INTERVAL_MS;
-      setProgress((prev) => ({ key: (prev?.key ?? 0) + 1, remainingMs, intervalMs: AUTOPLAY_INTERVAL_MS, running: true }));
-    };
-    const onTimerStopped = () => setProgress((prev) => (prev ? { ...prev, running: false } : prev));
-    emblaApi.on('autoplay:timerset', onTimerSet).on('autoplay:timerstopped', onTimerStopped);
-    return () => {
-      emblaApi.off('autoplay:timerset', onTimerSet).off('autoplay:timerstopped', onTimerStopped);
-    };
-  }, [emblaApi, reducedMotion]);
 
   // the row takes the shown slide's height, not the tallest chain's, so a
   // short slide leaves no gap above the chain tiles. Watched with a
@@ -214,7 +182,7 @@ export const ChainHero = () => {
       </div>
 
       <div className="mt-6 px-4 sm:px-0">
-        <ChainTabs tabs={tabs} selectedIndex={selectedIndex} onSelect={select} progress={reducedMotion ? undefined : progress} />
+        <ChainTabs tabs={tabs} selectedIndex={selectedIndex} onSelect={select} />
         <div className="mt-3 flex justify-end">
           <RequestChainButton />
         </div>
