@@ -312,7 +312,15 @@
     "openPdf": "Open the PDF",
     "failed": "The flyer didn't load here. Open the PDF itself, or see it on the chain's site.",
     "metaTitle": "{chain} flyer: {label} · Сметка",
-    "metaDescription": "This week's {chain} flyer, page by page."
+    "metaDescription": "This week's {chain} flyer, page by page.",
+    "viewer": "{chain} flyer {label}, page viewer",
+    "pages": "Pages {from}–{to} of {count}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "thumbnails": "All pages",
+    "goToPage": "Go to page {page}"
   },
   "Follow": {
     "stop": "Remove {name} from saved products",

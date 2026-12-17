@@ -5,27 +5,24 @@ import type { RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { Skeleton } from '@smetka/ui';
 
-import {
-  FLYER_PAGE_CURRENT_MARGIN,
-  FLYER_PAGE_DRAW_MARGIN,
-  FLYER_PAGE_MAX_CANVAS_PIXELS,
-  FLYER_PAGE_MAX_PIXEL_RATIO,
-} from './flyer-pdf-page.constants';
+import { FLYER_PAGE_DRAW_MARGIN, FLYER_PAGE_MAX_CANVAS_PIXELS, FLYER_PAGE_MAX_PIXEL_RATIO } from './flyer-pdf-page.constants';
 import type { IFlyerPdfPageProps } from './flyer-pdf-page.types';
 
-// One page of the flyer viewer: a box of the page's own shape, so the list
-// has its full height before anything is drawn, and a canvas pdf.js draws
-// into only while the page is near the screen (redrawn sharp on zoom).
-export const FlyerPdfPage = ({ doc, pageNumber, width, aspect, label, onCurrent }: IFlyerPdfPageProps) => {
+// One PDF page on paper, drawn by pdf.js into a canvas sized to its box
+// (sharp on high-density screens, redrawn when the box changes, as on zoom).
+// The flipbook's open spread draws at once (`isEager`); thumbnails draw only
+// near the screen and empty their canvas when far off. Until drawn, a
+// skeleton holds the page's place.
+export const FlyerPdfPage = ({ doc, pageNumber, width, height, label, isEager = false, className = '' }: IFlyerPdfPageProps) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isNear, setIsNear] = useState(false);
   const [isDrawn, setIsDrawn] = useState(false);
-  const height = Math.round(width * aspect);
+  const shouldDraw = isEager || isNear;
 
   useEffect(() => {
     const box = boxRef.current;
-    if (!box) return undefined;
+    if (!box || isEager) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsNear(entry.isIntersecting);
@@ -36,25 +33,12 @@ export const FlyerPdfPage = ({ doc, pageNumber, width, aspect, label, onCurrent 
     );
     observer.observe(box);
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!box) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) onCurrent(pageNumber);
-      },
-      { rootMargin: FLYER_PAGE_CURRENT_MARGIN },
-    );
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [onCurrent, pageNumber]);
+  }, [isEager]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !width) return undefined;
-    if (!isNear) {
+    if (!canvas || !width || !height) return undefined;
+    if (!shouldDraw) {
       // free the pixels of a page far off screen
       canvas.width = 0;
       canvas.height = 0;
@@ -67,7 +51,8 @@ export const FlyerPdfPage = ({ doc, pageNumber, width, aspect, label, onCurrent 
       if (isCancelled) return;
       const natural = page.getViewport({ scale: 1 });
       const ratio = Math.min(window.devicePixelRatio || 1, FLYER_PAGE_MAX_PIXEL_RATIO);
-      let scale = (width * ratio) / natural.width;
+      // fit the page into the box, keeping its shape
+      let scale = (Math.min(width / natural.width, height / natural.height) || 1) * ratio;
       const pixels = natural.width * natural.height * scale * scale;
       if (pixels > FLYER_PAGE_MAX_CANVAS_PIXELS) scale *= Math.sqrt(FLYER_PAGE_MAX_CANVAS_PIXELS / pixels);
       const viewport = page.getViewport({ scale });
@@ -90,14 +75,15 @@ export const FlyerPdfPage = ({ doc, pageNumber, width, aspect, label, onCurrent 
       isCancelled = true;
       task?.cancel();
     };
-  }, [doc, pageNumber, width, isNear]);
+  }, [doc, pageNumber, width, height, shouldDraw]);
 
   return (
     <div
       ref={boxRef}
-      role="img"
+      role={label ? 'img' : undefined}
       aria-label={label}
-      className="relative mx-auto overflow-hidden rounded-card border border-line bg-photo shadow-sm"
+      aria-hidden={label ? undefined : true}
+      className={`relative shrink-0 overflow-hidden bg-paper ${className}`}
       style={{ width, height }}
     >
       {isDrawn ? null : <Skeleton className="absolute inset-0 rounded-none" />}

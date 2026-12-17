@@ -465,17 +465,22 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   A row opens the flyer in the site's viewer, `/chains/<slug>/flyers/<id>`
   (`layouts/flyer-viewer`, `noindex`; the flyer comes from the chain
   page's data, so an expired one 404s), or the chain's own flipbook in a
-  new tab when we hold no PDF (Ramstore). The viewer is pdf.js
+  new tab when we hold no PDF. The viewer is pdf.js
   (`pdfjs-dist`, legacy build, imported only there; its worker is copied
   to `public/pdfjs/` by `scripts/copy-pdfjs-worker.mjs` on dev and build,
   with its image decoders in `wasm-<version>/`, the `wasmUrl`: without
   openjpeg, JPEG 2000 pages such as Ramstore's catalog draw white):
-  pages one under the other (`layouts/flyer-pdf-page`, drawn only near the
-  screen and emptied when far off), a sticky bar with the page count,
-  zoom 100-300% (pages then scroll sideways in their column), download
-  and the chain's page. It reads the PDF through
+  a flipbook on a dark stage, fitted to the window: the cover alone, then
+  two pages side by side when the stage is wide (760 px+) and landscape,
+  else one page. Flip with the side arrows, a swipe, the arrow keys or the
+  thumbnail strip; double-click or the bar zooms 100-300% (the stage then
+  scrolls); full screen; the page is kept in the address (`#page-5`). The
+  open spread and the next one draw at once (`layouts/flyer-pdf-page`
+  `isEager`), thumbnails only near the screen. pdf.js reads the PDF in 1 MB
+  ranges (`disableAutoFetch`), so a 28 MB catalog's first page shows after
+  ~2 MB. It reads it through
   `app/flyer-files/[chain]/[file]` (R2's `flyers/` only, hash names only,
-  cached a year), so the R2 bucket needs no CORS rule. **Server-rendered**: `page.tsx` fetches
+  byte ranges passed through, cached a year), so the R2 bucket needs no CORS rule. **Server-rendered**: `page.tsx` fetches
   `GET /landing/chains/:slug` with `api/server-api-client.ts` (no session;
   `API_URL` overrides the base on the server), passes it as react-query
   `initialData`, sets `generateMetadata` and revalidates hourly. Anything a

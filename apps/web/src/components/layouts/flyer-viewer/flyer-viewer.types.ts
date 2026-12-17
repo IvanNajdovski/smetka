@@ -16,3 +16,8 @@ export interface IFlyerViewerProps {
   /** the chain's own page for the flyer */
   viewerUrl: string;
 }
+
+export interface IStageSize {
+  width: number;
+  height: number;
+}
