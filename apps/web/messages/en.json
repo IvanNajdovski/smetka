@@ -1,5 +1,29 @@
 {
   "Notifications": {
+    "enabled": "On for this browser",
+    "disabled": "Off for this browser",
+    "unavailable": "Unavailable on this device",
+    "receiving": "Choose which alerts should also pop up on this device.",
+    "inboxTitle": "In your Smetka inbox",
+    "automatic": "Saves automatically",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "alsoBrowser": "Also notify this browser",
+    "inboxFirst": "Turn on this alert in Smetka first",
+    "availableInfo": "When a product appears on the price list at a store you selected.",
+    "cheaperInfo": "When a favourite gets cheaper or reaches your target price.",
+    "promotionInfo": "When a new promotion starts for a favourite or a product on your list.",
+    "weeklyInfo": "On Mondays when a list you follow costs less than last week.",
+    "productSettings": "Choose products, stores and target prices",
+    "listSettings": "Choose shopping lists to follow",
+    "openProduct": "View product",
+    "openList": "View shopping list",
+    "newTab": "Opens in a new tab",
+    "allTypes": "All types",
+    "noMatches": "No alerts match these filters",
+    "reset": "Clear filters",
+    "read": "Read",
+    "manage": "Manage notifications",
     "title": "Notifications",
     "all": "All",
     "unread": "Unread",
@@ -33,6 +57,8 @@
     "hint": "Browser alerts come from your inbox. Turning off an inbox category stops both for future alerts. Mobile app settings stay the same."
   },
   "Savings": {
+    "entire": "Entire chain",
+    "specific": "Selected stores",
     "available": "Alert when listed",
     "feed": "Daily price lists show new listings, not live stock. Each selected branch is checked separately.",
     "choose": "Choose a chain",
@@ -1041,6 +1067,7 @@
     "tooManyAttempts": "Too many tries. Wait a few minutes and try again."
   },
   "Account": {
+    "notifications": "Notifications",
     "tabsLabel": "Account",
     "menuFor": "Account menu for {email}",
     "signedInAs": "Signed in as",

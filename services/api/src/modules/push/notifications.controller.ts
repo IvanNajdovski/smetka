@@ -10,10 +10,11 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
 const cursor = z.string().regex(/^[1-9]\d{0,17}$/);
-const page = z.object({ before: cursor.optional() });
+const category = z.enum(['available', 'cheaper', 'promotion', 'weekly']);
+const page = z.object({ before: cursor.optional(), kind: category.optional(), unread: z.literal('1').optional() });
 const read = z.union([z.object({ id: cursor }).strict(), z.object({ through: cursor }).strict()]);
 const locale = z.enum(['mk', 'en', 'sq']);
-const categories = z.array(z.enum(['available', 'cheaper', 'promotion', 'weekly'])).max(4);
+const categories = z.array(category).max(4);
 const preferences = z.object({ locale, muted: categories, browserMuted: categories }).strict();
 
 // Send only to known browser push providers. Never use a user-provided arbitrary URL.
@@ -39,6 +40,8 @@ export class NotificationsController {
       select id::text as id, day::text as day, kind,target,title,body,read_at is not null as read
       from web_notifications n where user_id=${user.sub}
       ${query.before ? sql`and n.id<${query.before}::bigint` : sql``}
+      ${query.kind ? sql`and n.kind=${query.kind}` : sql``}
+      ${query.unread ? sql`and read_at is null` : sql``}
       order by n.id desc limit 31
     `);
     const [counts] = await this.db.execute(sql`select count(*)::int as unread from web_notifications

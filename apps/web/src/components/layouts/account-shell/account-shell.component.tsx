@@ -30,7 +30,7 @@ export const AccountShell = ({ title, icon, description, actions, back, children
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <nav aria-label={t('tabsLabel')} className="flex gap-1 border-b border-line">
+      <nav aria-label={t('tabsLabel')} className="flex flex-wrap gap-1 border-b border-line">
         {ACCOUNT_TABS.map((tab) => {
           const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (

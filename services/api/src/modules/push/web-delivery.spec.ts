@@ -84,12 +84,14 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       expect(send).toHaveBeenCalledTimes(1);
       const first = await api.list(owner, {});
       expect(first.unread).toBe(2);
+      expect((await api.list(owner, { kind: 'weekly' })).items).toMatchObject([{ target: '/list/' + id }]);
       expect(first.items.map((i) => i.target).sort()).toEqual(['/list/' + id, '/products/' + other]);
       expect((await api.list(stranger, {})).items).toHaveLength(0);
       const through = String(first.items[0].id);
       await api.mark(stranger, { through });
       expect((await api.list(owner, {})).unread).toBe(2);
       await api.mark(owner, { id: through });
+      expect((await api.list(owner, { unread: '1' })).items).toHaveLength(1);
       expect((await api.list(owner, {})).unread).toBe(1);
       await api.update(owner, { locale: 'mk', muted: ['weekly'], browserMuted: ['available'] });
       await publish('2026-12-21');

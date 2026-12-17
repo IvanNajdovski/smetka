@@ -1,5 +1,29 @@
 {
   "Notifications": {
+    "enabled": "Aktive në këtë shfletues",
+    "disabled": "Joaktive në këtë shfletues",
+    "unavailable": "Nuk ofrohet në këtë pajisje",
+    "receiving": "Zgjidh cilat njoftime të shfaqen edhe në këtë pajisje.",
+    "inboxTitle": "Njoftimet në Сметка",
+    "automatic": "Ruhet automatikisht",
+    "saving": "Po ruhet…",
+    "saved": "U ruajt",
+    "alsoBrowser": "Njoftomë edhe në shfletues",
+    "inboxFirst": "Fillimisht aktivizo njoftimin në Сметка",
+    "availableInfo": "Kur një produkt shfaqet në listën e çmimeve të dyqanit të zgjedhur.",
+    "cheaperInfo": "Kur çmimi i një produkti të preferuar bie ose arrin çmimin e synuar.",
+    "promotionInfo": "Kur nis një ofertë për një produkt të preferuar ose nga lista jote.",
+    "weeklyInfo": "Të hënën, kur lista që ndjek kushton më pak se javën e kaluar.",
+    "productSettings": "Zgjidh produktet, dyqanet dhe çmimet",
+    "listSettings": "Zgjidh listat për t’i ndjekur",
+    "openProduct": "Shiko produktin",
+    "openList": "Shiko listën",
+    "newTab": "Hapet në skedë të re",
+    "allTypes": "Të gjitha llojet",
+    "noMatches": "Nuk ka njoftime për këta filtra",
+    "reset": "Pastro filtrat",
+    "read": "Lexuar",
+    "manage": "Menaxho njoftimet",
     "title": "Njoftimet",
     "all": "Të gjitha",
     "unread": "Të palexuara",
@@ -33,6 +57,8 @@
     "hint": "Shfletuesi shfaq njoftimet nga Сметка. Çaktivizimi i një lloji në Сметка ndalon edhe njoftimet e ardhshme në shfletues. Cilësimet e aplikacionit mbeten të njëjta."
   },
   "Savings": {
+    "entire": "I gjithë rrjeti",
+    "specific": "Dyqane të zgjedhura",
     "available": "Njoftomë kur të shfaqet",
     "feed": "Çdo dyqan kontrollohet veçmas. Shfaqja në listën ditore të çmimeve nuk garanton stok.",
     "choose": "Zgjidh rrjetin",
@@ -1041,6 +1067,7 @@
     "tooManyAttempts": "Shumë përpjekje. Prisni disa minuta dhe provoni përsëri."
   },
   "Account": {
+    "notifications": "Njoftimet",
     "tabsLabel": "Llogaria",
     "menuFor": "Menyja për {email}",
     "signedInAs": "Jeni identifikuar si",

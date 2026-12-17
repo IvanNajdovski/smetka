@@ -2,13 +2,14 @@
 
 import { Link } from '@/i18n/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems, MenuSeparator } from '@headlessui/react';
-import { ArrowRightStartOnRectangleIcon, CameraIcon, ClipboardDocumentListIcon, Cog6ToothIcon, DocumentTextIcon, HeartIcon } from '@heroicons/react/20/solid';
+import { BellIcon, ArrowRightStartOnRectangleIcon, CameraIcon, ClipboardDocumentListIcon, Cog6ToothIcon, DocumentTextIcon, HeartIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
 
+import { useUnreadCount } from '@/components/layouts/notifications/use-inbox';
 import { avatarInitial } from './user-menu.helpers';
 import type { IUserMenuProps } from './user-menu.types';
 
@@ -22,14 +23,18 @@ const ITEM_CLASS =
 // handles focus, arrow keys and Escape.
 export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
   const t = useTranslations('Account');
+  const unread = useUnreadCount();
+  const tn = useTranslations('Notifications');
+  const count = unread > 99 ? '99+' : unread;
   const { openModal } = useModal();
   return (
   <Menu>
     <MenuButton
-      aria-label={t('menuFor', { email })}
-      className="flex size-9 items-center justify-center rounded-full bg-teal text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
+      aria-label={t('menuFor', { email }) + (unread ? ' · '+tn('count',{n:unread}) : '')}
+      className="relative flex size-9 items-center justify-center rounded-full bg-teal text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
     >
       {avatarInitial(email)}
+      {unread > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-background">{count}</span>}
     </MenuButton>
     <MenuItems
       anchor="bottom end"
@@ -53,6 +58,13 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
         <Link href="/my-products" className={ITEM_CLASS}>
           <HeartIcon aria-hidden className="size-4 text-slate" />
           {t('myProducts')}
+        </Link>
+      </MenuItem>
+      <MenuItem>
+        <Link href="/notifications" className={ITEM_CLASS}>
+          <BellIcon aria-hidden className="size-4 text-slate" />
+          {tn('title')}
+          {unread > 0 && <span className="ml-auto rounded-full bg-teal-soft px-2 text-xs font-bold leading-5 text-teal">{count}</span>}
         </Link>
       </MenuItem>
       {RECEIPTS_ENABLED ? (

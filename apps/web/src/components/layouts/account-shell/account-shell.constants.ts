@@ -8,5 +8,6 @@ export const ACCOUNT_TABS: IAccountTab[] = [
   { href: '/lists', labelKey: 'lists' },
   ...(RECEIPTS_ENABLED ? [{ href: '/receipts', labelKey: 'receipts' } as const] : []),
   { href: '/my-products', labelKey: 'myProducts' },
+  { href: '/notifications', labelKey: 'notifications' },
   { href: '/account', labelKey: 'settings' },
 ];
