@@ -83,6 +83,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
 - **Seasonal collections** (`/collections`, `/collections/<slug>`): the
   API decides what's in season and which products belong
   (`services/api` CLAUDE.md). The home page renders `layouts/season-strip`
+  (one sideways row, three in view on large screens, arrows beside the title)
   under the hero (its query is in the page's dehydrated state; nothing in
   season, nothing shown), the header adds `navigation/season-link` (desktop
   nav and mobile menu) for the first collection in season with `header`,
