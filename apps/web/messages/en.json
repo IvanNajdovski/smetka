@@ -63,7 +63,7 @@
     "trigger": "Price change",
     "entire": "Entire chain",
     "specific": "Selected stores",
-    "available": "Alert when listed",
+    "available": "Alert me when available",
     "feed": "Daily price lists show new listings, not live stock. Each selected branch is checked separately.",
     "choose": "Choose a chain",
     "scope": "Where to check",
