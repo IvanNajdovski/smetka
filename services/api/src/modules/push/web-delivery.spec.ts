@@ -7,7 +7,7 @@ import webpush from 'web-push';
 import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { NotificationsController } from './notifications.controller.js';
-import { endpointSchema } from './push-endpoint.js';
+import { browserPushEndpointSchema as endpointSchema } from '@smetka/validation';
 import { deliverWeb } from './web-delivery.js';
 import { PushItemKindEnum } from '@smetka/shared-types';
 

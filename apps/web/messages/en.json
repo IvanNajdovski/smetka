@@ -74,7 +74,6 @@
     "selected": "Selected branches: {count}",
     "only": "Availability only · pause price alerts",
     "prices": "Price alerts",
-
     "branches": "Chain price or choose a branch",
     "alerts": "Alert",
     "mobile": "Manage browser alerts from the notification bell.",
@@ -90,7 +89,7 @@
     "error": "Couldn’t update alerts. Try again.",
     "retry": "Reload weekly comparison",
     "summary": "This list vs 7 days ago",
-    "missing": "Missing prices today: {now}. A week ago: {before}.",
+    "missing": "Missing prices on the latest price day: {now}. A week before: {before}.",
     "basis": "Lowest prices across chains for all items, including checked ones. Nearby store totals may differ.",
     "same": "No change",
     "less": "{amount} less",
@@ -697,6 +696,7 @@
           "- Why: to give you the account features you asked for (contract). Account emails (confirming your address, resetting your password) are sent through an email delivery service, which receives your address and the message.",
           "- How long: until you delete the account. You can delete it at any time in Account settings, which removes the account and everything in it at once; a deleted account can't be restored.",
           "- On your device: logging in saves a login code in your browser's local storage (not a cookie) so you stay logged in; logging out removes it.",
+          "- Alerts: your inbox keeps the alerts made for you (about products, stores and lists), whether you have read them, and your alert settings, until you delete the account. If you turn on browser notifications, we store this browser's push address and keys; the notifications travel through your browser maker's push service (Google, Mozilla, Apple or Microsoft), which receives the address and the encrypted message. Turning them off deletes the subscription; after you sign out, this browser stops receiving them.",
           "- Your copy: Account settings has \"Download my data\", a file with everything stored for your account."
         ],
         "with": "accounts"
@@ -711,7 +711,8 @@
         "h": "Cookies and browser storage",
         "p": [
           "The site sets no cookies. If you choose a light or dark theme, that choice is saved in your browser's local storage on your device so the site remembers it. It is never sent to us, and clearing the site's data in your browser removes it.",
-          "Guest shopping lists stay in this browser until you clear them or sign in, when we move them into your account. Pending changes to saved lists stay on this device until synchronized, even if you sign out. Anyone with a shared link can view the list until you stop sharing it or delete it."
+          "Guest shopping lists stay in this browser until you clear them or sign in, when we move them into your account. Pending changes to saved lists stay on this device until synchronized, even if you sign out. Anyone with a shared link can view the list until you stop sharing it or delete it.",
+          "If you turn on browser notifications, your browser keeps a small notification script (a service worker) and its push subscription for this site; turning notifications off removes the subscription."
         ]
       },
       {
@@ -719,6 +720,7 @@
         "p": [
           "- Cloudflare, Inc.: delivers the site, protects it from attacks and stores product images. Cloudflare may process data outside North Macedonia, under the safeguards the law requires.",
           "- OpenFreeMap: map images on the store maps.",
+          "- Your browser maker's push service (Google, Mozilla, Apple or Microsoft): only if you have an account and turn on browser notifications.",
           "We give no data to the chains, brands or anyone else, except where the law requires it."
         ]
       },

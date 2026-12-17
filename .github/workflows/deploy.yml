@@ -139,11 +139,13 @@ jobs:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
       AUTH_SIGNUP_ENABLED: ${{ vars.AUTH_SIGNUP_ENABLED }}
-      # account emails (reset password, confirm email) over SMTP; none sent while SMTP_HOST is empty
+      # the web inbox and browser push (off unless WEB_NOTIFICATIONS_ENABLED=true;
+      # no browser pop-ups until the VAPID keys are set)
       WEB_NOTIFICATIONS_ENABLED: ${{ vars.WEB_NOTIFICATIONS_ENABLED }}
       VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+      # account emails (reset password, confirm email) over SMTP; none sent while SMTP_HOST is empty
       SMTP_HOST: ${{ vars.SMTP_HOST }}
       SMTP_PORT: ${{ vars.SMTP_PORT }}
       SMTP_USER: ${{ secrets.SMTP_USER }}

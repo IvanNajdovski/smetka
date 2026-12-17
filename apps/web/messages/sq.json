@@ -74,7 +74,6 @@
     "selected": "Dyqane të zgjedhura: {count}",
     "only": "Vetëm disponueshmëri · ndal njoftimet për çmimet",
     "prices": "Njoftime për çmimet",
-
     "branches": "Çmimi i rrjetit ose zgjidh një dyqan",
     "alerts": "Njoftim",
     "mobile": "Menaxho njoftimet e shfletuesit te zilja.",
@@ -90,7 +89,7 @@
     "error": "Gabim me njoftimet. Provo përsëri.",
     "retry": "Ringarko krahasimin javor",
     "summary": "Lista krahasuar me 7 ditë më parë",
-    "missing": "Çmime që mungojnë sot: {now}. Para një jave: {before}.",
+    "missing": "Çmime që mungojnë në ditën e fundit me çmime: {now}. Një javë më parë: {before}.",
     "basis": "Çmimet më të ulëta në të gjitha rrjetet për tërë listën, përfshirë produktet e shënuara. Çmimet pranë jush mund të ndryshojnë.",
     "same": "Pa ndryshim",
     "less": "{amount} më pak",
@@ -697,6 +696,7 @@
           "- Pse: për t'ju dhënë mundësitë e llogarisë që kërkuat (kontratë). Emailet e llogarisë (konfirmimi i adresës, fjalëkalimi i ri) dërgohen përmes një shërbimi dërgimi emailesh, i cili merr adresën tuaj dhe mesazhin.",
           "- Sa gjatë: derisa ta fshini llogarinë. Mund ta fshini kurdo te Cilësimet e llogarisë, gjë që e heq llogarinë dhe gjithçka në të menjëherë; një llogari e fshirë nuk mund të kthehet.",
           "- Në pajisjen tuaj: hyrja ruan një kod hyrjeje në memorien lokale të shfletuesit (jo cookie) që të mbeteni të kyçur; dalja e fshin.",
+          "- Njoftimet: në kutinë e njoftimeve ruajmë njoftimet e krijuara për ju (për produkte, dyqane dhe lista), nëse i keni lexuar dhe cilësimet tuaja të njoftimeve, derisa ta fshini llogarinë. Nëse aktivizoni njoftimet në shfletues, ruajmë adresën dhe çelësat e njoftimeve të këtij shfletuesi; njoftimet dërgohen përmes shërbimit të njoftimeve të prodhuesit të shfletuesit (Google, Mozilla, Apple ose Microsoft), i cili merr adresën dhe mesazhin e enkriptuar. Kur i çaktivizoni, abonimi fshihet; pasi të dilni nga llogaria, ky shfletues nuk i merr më.",
           "- Kopja juaj: te Cilësimet e llogarisë ka \"Shkarko të dhënat e mia\", një skedar me gjithçka që ruhet për llogarinë tuaj."
         ],
         "with": "accounts"
@@ -711,7 +711,8 @@
         "h": "Cookies dhe memoria e shfletuesit",
         "p": [
           "Faqja nuk vendos cookies. Nëse zgjidhni temë të çelët ose të errët, zgjedhja ruhet në memorien lokale të shfletuesit tuaj, në pajisjen tuaj, që faqja ta mbajë mend. Ajo nuk na dërgohet kurrë, dhe fshirja e të dhënave të faqes në shfletues e heq atë.",
-          "Lista e blerjeve pa llogari mbetet në këtë shfletues derisa ta pastroni ose të hyni, kur e kalojmë në llogarinë tuaj. Ndryshimet në pritje ruhen në pajisje deri në sinkronizim, edhe kur dilni nga llogaria. Kushdo me lidhjen mund ta shohë listën derisa të ndaloni ndarjen ose ta fshini."
+          "Lista e blerjeve pa llogari mbetet në këtë shfletues derisa ta pastroni ose të hyni, kur e kalojmë në llogarinë tuaj. Ndryshimet në pritje ruhen në pajisje deri në sinkronizim, edhe kur dilni nga llogaria. Kushdo me lidhjen mund ta shohë listën derisa të ndaloni ndarjen ose ta fshini.",
+          "Nëse aktivizoni njoftimet në shfletues, shfletuesi ruan një skript të vogël njoftimesh (service worker) dhe abonimin për këtë faqe; kur i çaktivizoni njoftimet, abonimi fshihet."
         ]
       },
       {
@@ -719,6 +720,7 @@
         "p": [
           "- Cloudflare, Inc.: e shpërndan faqen, e mbron nga sulmet dhe ruan imazhet e produkteve. Cloudflare mund të përpunojë të dhëna jashtë Maqedonisë së Veriut, me masat mbrojtëse që kërkon ligji.",
           "- OpenFreeMap: imazhet në hartat e dyqaneve.",
+          "- Shërbimi i njoftimeve i prodhuesit të shfletuesit tuaj (Google, Mozilla, Apple ose Microsoft): vetëm nëse keni llogari dhe aktivizoni njoftimet në shfletues.",
           "Nuk u japim të dhëna rrjeteve, markave apo kujtdo tjetër, përveç kur e kërkon ligji."
         ]
       },

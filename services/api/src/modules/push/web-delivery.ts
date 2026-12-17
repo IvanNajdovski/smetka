@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 import webpush from 'web-push';
 import { PushItemKindEnum } from '@smetka/shared-types';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
-import { endpointSchema } from './push-endpoint.js';
+import { browserPushEndpointSchema } from '@smetka/validation';
 import type { TPushLocale } from './push.constants.js';
 import { composePush, pickPushItems, pushName, withWeeklySavings } from './push.helpers.js';
 import type { IPushCandidate } from './push.helpers.js';
@@ -73,7 +73,7 @@ export async function deliverWeb(
       { mk: '', en: ' more', sq: ' të tjera' }[locale]
     : '';
   for (const sub of subscriptions) {
-    if (!endpointSchema.safeParse(sub.endpoint).success) continue;
+    if (!browserPushEndpointSchema.safeParse(sub.endpoint).success) continue;
     const url = (sub.locale === 'mk' ? '' : '/' + sub.locale) + target;
     try {
       await webpush.sendNotification(

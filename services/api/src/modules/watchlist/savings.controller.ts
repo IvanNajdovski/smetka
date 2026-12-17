@@ -10,32 +10,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
-import { z } from 'zod';
+import { productAlertRuleSchema, weeklySavingsSchema } from '@smetka/validation';
+import type { TProductAlertRuleInput, TWeeklySavingsInput } from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { basketPrices } from './savings.js';
-
-const rule = z
-  .object({
-    target: z.number().int().min(0).max(10000000).nullable(),
-    store: z.string().uuid().nullable().optional(),
-    chain: z.string().uuid().nullable(),
-    weekly: z.boolean(),
-    availability: z
-      .object({
-        chain: z.string().uuid(),
-        stores: z.array(z.string().uuid()).max(500),
-        only: z.boolean(),
-      })
-      .strict()
-      .nullable()
-      .optional(),
-  })
-  .strict();
-const subscription = z.object({ weekly: z.boolean() }).strict();
 
 @Controller('savings')
 @UseGuards(JwtAuthGuard)
@@ -68,7 +50,7 @@ export class SavingsController {
   async save(
     @CurrentUser() user: IAuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(rule)) body: z.infer<typeof rule>,
+    @Body(new ZodValidationPipe(productAlertRuleSchema)) body: TProductAlertRuleInput,
   ) {
     const chain = body.target === null ? null : body.chain;
     const store = chain ? (body.store ?? null) : null;
@@ -99,18 +81,23 @@ export class SavingsController {
 
   @Get('lists/:id')
   async summary(@CurrentUser() user: IAuthenticatedUser, @Param('id', ParseUUIDPipe) listId: string) {
-    const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Skopje' }).format(new Date());
+    // the latest day with prices, not the calendar day: today's prices only
+    // land with the afternoon refresh, so until then every line was "missing"
+    const [latest] = await this.db.execute<{ day: string | null }>(
+      sql`select max(day)::text as day from gold_chain_prices`,
+    );
+    const day = latest?.day ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Skopje' }).format(new Date());
     const [row] = await basketPrices(this.db, day, { userId: user.sub, listId });
     if (!row) throw new NotFoundException();
-    const { weekly, current, previous, missing, prior_missing, lines } = row;
-    return { day, weekly, current, previous, missing, prior_missing, lines: lines ?? [] };
+    const { weekly, current, previous, missing, prior_missing: priorMissing, lines } = row;
+    return { day, weekly, current, previous, missing, priorMissing, lines: lines ?? [] };
   }
 
   @Patch('lists/:id')
   async subscribe(
     @CurrentUser() user: IAuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(subscription)) body: z.infer<typeof subscription>,
+    @Body(new ZodValidationPipe(weeklySavingsSchema)) body: TWeeklySavingsInput,
   ) {
     const rows = await this.db.execute(sql`
       update shopping_lists set weekly_savings=${body.weekly} where user_id=${user.sub} and id=${id} returning id

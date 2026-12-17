@@ -1,29 +1,26 @@
 import { Body, Controller, Get, Inject, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sql } from 'drizzle-orm';
-import { endpointSchema } from './push-endpoint.js';
-import { z } from 'zod';
+import {
+  browserEndpointSchema,
+  browserSubscriptionSchema,
+  markNotificationsReadSchema,
+  notificationPageQuerySchema,
+  notificationPreferencesSchema,
+} from '@smetka/validation';
+import type {
+  TBrowserEndpointInput,
+  TBrowserSubscriptionInput,
+  TMarkNotificationsReadInput,
+  TNotificationPageQuery,
+  TNotificationPreferencesInput,
+} from '@smetka/validation';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 
-const cursor = z.string().regex(/^[1-9]\d{0,17}$/);
-const category = z.enum(['available', 'cheaper', 'promotion', 'weekly']);
-const page = z.object({ before: cursor.optional(), kind: category.optional(), unread: z.literal('1').optional() });
-const read = z.union([z.object({ id: cursor }).strict(), z.object({ through: cursor }).strict()]);
-const locale = z.enum(['mk', 'en', 'sq']);
-const categories = z.array(category).max(4);
-const preferences = z.object({ locale, muted: categories, browserMuted: categories }).strict();
-
-// Send only to known browser push providers. Never use a user-provided arbitrary URL.
-const subscribe = z.object({
-  endpoint: endpointSchema,
-  locale,
-  keys: z.object({ p256dh: z.string().regex(/^[\w-]{87}$/), auth: z.string().regex(/^[\w-]{22}$/) }),
-});
-const unsubscribe = z.object({ endpoint: endpointSchema });
 type User = IAuthenticatedUser;
 
 @Controller('notifications')
@@ -35,7 +32,7 @@ export class NotificationsController {
   ) {}
 
   @Get()
-  async list(@CurrentUser() user: User, @Query(new ZodValidationPipe(page)) query: z.infer<typeof page>) {
+  async list(@CurrentUser() user: User, @Query(new ZodValidationPipe(notificationPageQuerySchema)) query: TNotificationPageQuery) {
     const rows = await this.db.execute(sql`
       select id::text as id, day::text as day, kind,target,title,body,read_at is not null as read
       from web_notifications n where user_id=${user.sub}
@@ -50,7 +47,7 @@ export class NotificationsController {
   }
 
   @Patch('read')
-  async mark(@CurrentUser() user: User, @Body(new ZodValidationPipe(read)) body: z.infer<typeof read>) {
+  async mark(@CurrentUser() user: User, @Body(new ZodValidationPipe(markNotificationsReadSchema)) body: TMarkNotificationsReadInput) {
     await this.db.execute(sql`update web_notifications set read_at=now() where user_id=${user.sub}
       and read_at is null and ${'id' in body ? sql`id=${body.id}::bigint` : sql`id<=${body.through}::bigint`}`);
     return { ok: true };
@@ -71,7 +68,7 @@ export class NotificationsController {
   @Patch('preferences')
   async update(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(preferences)) body: z.infer<typeof preferences>,
+    @Body(new ZodValidationPipe(notificationPreferencesSchema)) body: TNotificationPreferencesInput,
   ) {
     await this.db.execute(sql`insert into notification_preferences(user_id,locale,muted,browser_muted)
       values(${user.sub},${body.locale},${JSON.stringify(body.muted)}::jsonb,${JSON.stringify(body.browserMuted)}::jsonb)
@@ -82,7 +79,7 @@ export class NotificationsController {
   @Post('subscribe')
   async subscribe(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(subscribe)) body: z.infer<typeof subscribe>,
+    @Body(new ZodValidationPipe(browserSubscriptionSchema)) body: TBrowserSubscriptionInput,
   ) {
     await this.db.execute(sql`insert into browser_subscriptions(user_id,endpoint,p256dh,auth,locale)
       values(${user.sub},${body.endpoint},${body.keys.p256dh},${body.keys.auth},${body.locale})
@@ -93,7 +90,7 @@ export class NotificationsController {
   @Post('status')
   async status(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(unsubscribe)) body: z.infer<typeof unsubscribe>,
+    @Body(new ZodValidationPipe(browserEndpointSchema)) body: TBrowserEndpointInput,
   ) {
     const rows = await this.db.execute(
       sql`select 1 from browser_subscriptions where user_id=${user.sub} and endpoint=${body.endpoint}`,
@@ -104,7 +101,7 @@ export class NotificationsController {
   @Post('unsubscribe')
   async unsubscribe(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(unsubscribe)) body: z.infer<typeof unsubscribe>,
+    @Body(new ZodValidationPipe(browserEndpointSchema)) body: TBrowserEndpointInput,
   ) {
     await this.db.execute(
       sql`delete from browser_subscriptions where user_id=${user.sub} and endpoint=${body.endpoint}`,

@@ -81,9 +81,10 @@ services:
       JWT_SECRET: "${JWT_SECRET:?set the JWT_SECRET secret}"
       JWT_EXPIRATION: "15m"
       AUTH_SIGNUP_ENABLED: "${AUTH_SIGNUP_ENABLED:-false}"
+      # browser push: the public key the site subscribes with (GET /notifications/preferences)
+      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
       # account emails (reset password, confirm email) through any SMTP
       # provider; nothing is sent while SMTP_HOST is empty. Links open smetka.mk.
-      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-587}"
       SMTP_USER: "${SMTP_USER:-}"
@@ -153,7 +154,9 @@ services:
     # `cpu_shares`: Synology's kernel has no CFS quota and Docker refuses them.
     command: ["nice", "-n", "15", "node", "dist/worker"]
     environment:
-      WEB_NOTIFICATIONS_ENABLED: "${WEB_NOTIFICATIONS_ENABLED:-true}"
+      # the web inbox run: off by default, so a deploy before migrations
+      # 0103-0105 can't break the daily notification run
+      WEB_NOTIFICATIONS_ENABLED: "${WEB_NOTIFICATIONS_ENABLED:-false}"
       VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
       VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
       VAPID_SUBJECT: "${VAPID_SUBJECT:-https://smetka.mk}"

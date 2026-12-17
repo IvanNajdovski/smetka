@@ -1,6 +1,6 @@
 'use client';
 
-import { NotificationBell } from '../notifications/notifications';
+import { NotificationBellButton } from '@/components/buttons/notification-bell-button/notification-bell-button.component';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
@@ -77,7 +77,7 @@ export const Header = () => {
         </button>
         <LanguageSwitcher />
         <ThemeToggleButton />
-        {ACCOUNTS_ENABLED && isAuthenticated && user && <NotificationBell key={user.id} />}
+        {ACCOUNTS_ENABLED && isAuthenticated && user && <NotificationBellButton key={user.id} />}
         <ListLinkButton />
         {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (
           <Skeleton className="size-9 rounded-full" />
