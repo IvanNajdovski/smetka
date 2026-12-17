@@ -1,4 +1,5 @@
 import type {
+  TAdminCollectionProductsQuery,
   TAdminListQuery,
   TAdminSilverListQuery,
   TUpdateAdminGoldInput,
@@ -39,3 +40,13 @@ export const updateGoldPackItem = (goldId: string, itemId: string, body: TUpdate
   apiClient.updateGoldPackItem(goldId, itemId, body);
 export const deleteGoldPackItem = (goldId: string, itemId: string) => apiClient.deleteGoldPackItem(goldId, itemId);
 export const splitGoldListings = (goldId: string, silverIds: string[]) => apiClient.splitGoldListings(goldId, silverIds);
+
+export const listCollections = () => apiClient.listAdminCollections();
+
+export const pageCollectionProducts = (slug: string, query: Partial<TAdminCollectionProductsQuery>) =>
+  apiClient.pageAdminCollectionProducts(slug, query);
+
+export const setCollectionProduct = (slug: string, goldProductId: string, included: boolean) =>
+  apiClient.setCollectionProduct(slug, goldProductId, included);
+
+export const clearCollectionProduct = (slug: string, goldProductId: string) => apiClient.clearCollectionProduct(slug, goldProductId);

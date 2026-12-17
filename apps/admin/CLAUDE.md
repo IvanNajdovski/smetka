@@ -34,6 +34,15 @@ same as `apps/web`.
   `components/providers`, `forms/login-form`, the session and local-storage
   services. Change both copies if the auth or API wiring changes.
 
+## Collections
+
+`/collections`: the seasonal collections as cards (season, today's count,
+corrections, links to the products and the public page);
+`/collections/<slug>` lists one's products (`lists/collection-product-admin-list`)
+with Add / Take out / Undo per row and quick filters Added, Taken out and
+Any product (search one to add). The rules are in `services/api`; this
+only records corrections (migration 0106 must be applied).
+
 ## Admin data sections
 
 Manufacturers, Chains, Brands, Silver and Gold are each a list component

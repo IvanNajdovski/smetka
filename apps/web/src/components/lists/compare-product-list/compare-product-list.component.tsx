@@ -23,6 +23,7 @@ export const CompareProductList = ({
   brandId,
   companyId,
   categoryId,
+  collection,
   followed,
   emptyText,
   label,
@@ -38,11 +39,11 @@ export const CompareProductList = ({
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : undefined;
   const gridOn = !rowsView || !showRows || Boolean(q);
   const { data, isLoading, isError, isPlaceholderData, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, q, followed, enabled: gridOn });
+    useLandingProductsInfiniteQuery({ departmentId, chain, brandId, companyId, categoryId, collection, q, followed, enabled: gridOn });
 
   const products = useMemo(() => (data?.pages ?? []).flatMap((p) => p.items), [data]);
   const total = data?.pages[0]?.total ?? 0;
-  useTrackSearch(q, followed ? 'my-products' : chain ? 'chain' : brandId ? 'brand' : companyId ? 'company' : 'list', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
+  useTrackSearch(q, followed ? 'my-products' : chain ? 'chain' : brandId ? 'brand' : companyId ? 'company' : collection ? 'collection' : 'list', data?.pages[0]?.total, !isFetching && !isPlaceholderData);
 
   return (
     <>

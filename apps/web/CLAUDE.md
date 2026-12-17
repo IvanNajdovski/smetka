@@ -80,6 +80,21 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   through `useTrackSearch` (where + result count). Never send typed text,
   contacts, emails or ids of people; a new event is added to the enum and
   to the privacy text if it records anything new.
+- **Seasonal collections** (`/collections`, `/collections/<slug>`): the
+  API decides what's in season and which products belong
+  (`services/api` CLAUDE.md). The home page renders `layouts/season-strip`
+  under the hero (its query is in the page's dehydrated state; nothing in
+  season, nothing shown), the header adds `navigation/season-link` (desktop
+  nav and mobile menu) for the first collection in season with `header`,
+  and each collection page is `layouts/collection-page`: name, season,
+  description, related collections, then `CompareProductList` with
+  `collection` and department chips. Names and descriptions come from the
+  API in mk/en/sq (`localName`); UI text is the `Collections` namespace.
+  A collection is linked only in its season (user rule): out of season, or
+  with no products today, it's off the strip, the header and
+  `/collections`, but its page still answers with today's products and
+  "back on …", and `/sitemap_collections.xml` keeps it at priority 0.3
+  (in season 0.6, `lastmod` = the season's first day).
 - **Privacy policy and terms**: `/privacy` and `/terms` (`layouts/legal-page`),
   texts in the `Privacy` / `Terms` namespaces as section arrays (`t.raw`;
   `{operator}` and `{email}` are filled in, a "- " paragraph is a list

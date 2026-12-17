@@ -34,6 +34,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry('/chains', 'daily', 0.7), // each chain's page: /sitemap_chains.xml
     entry('/brands', 'weekly', 0.6), // each brand's page: /sitemap_brands.xml
     entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
+    // /collections and the collections in season: /sitemap_collections.xml
     entry('/privacy', 'weekly', 0.2),
     entry('/terms', 'weekly', 0.2),
   ];

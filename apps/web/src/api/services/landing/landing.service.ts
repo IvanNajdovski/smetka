@@ -35,3 +35,7 @@ export const getProductStores = (id: string) => apiClient.getProductStores(id);
 
 export const getSimilarProducts = (id: string, query: Partial<TLandingSimilarQuery>) => apiClient.getLandingSimilarProducts(id, query);
 export const getSimilarOptions = (id: string) => apiClient.getLandingSimilarOptions(id);
+
+export const getCollections = () => apiClient.getCollections();
+
+export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(slug);

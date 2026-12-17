@@ -105,6 +105,8 @@ import {
 } from './landing.helpers.js';
 
 import type { ICompareOfferRow, IDepartmentProducts, IDepartmentStatRow, TStoreRow, INewProducts } from './landing.helpers.js';
+import { COLLECTION_BY_SLUG } from './collections.constants.js';
+import { collectionGoldIds, collectionLeadOf } from './collections.queries.js';
 
 // the manufacturer card lists this many of the company's brands (one more
 // than it shows, so the brand the page is about can be left out)
@@ -358,6 +360,7 @@ export class LandingService implements OnApplicationBootstrap {
   /** product list pages without a search (home, department, chain, brand,
    *  category), keyed by the query; the oldest are dropped past the cap */
   private productSlots = new Map<string, ICacheSlot<ILandingProductsPage>>();
+  private collectionTable?: Promise<boolean>;
   private newProductsSlot: ICacheSlot<INewProducts> = {};
   private similarSlots = new Map<string, ICacheSlot<unknown>>();
 
@@ -383,6 +386,7 @@ export class LandingService implements OnApplicationBootstrap {
     if (query.q?.trim()) return this.products(query);
     const key = JSON.stringify([
       query.departmentId, query.chain, query.brandId, query.companyId, query.categoryId, query.preferDepartmentId, query.sort, query.fresh, query.page, query.pageSize,
+      query.collection,
     ]);
     let slot = this.productSlots.get(key);
     if (!slot) {
@@ -507,6 +511,16 @@ export class LandingService implements OnApplicationBootstrap {
       if (!row) throw new NotFoundException('Chain not found');
       chain = { id: row.id, slug: row.slug, name: row.name, logoUrl: row.logo_url ?? undefined };
     }
+    let collectionIds: SQL | undefined;
+    // a collection's own kind of product first (New Year packs before the
+    // chocolate boxes and wine it also holds), then the usual order
+    let collectionLead: SQL | undefined;
+    if (query.collection) {
+      const collection = COLLECTION_BY_SLUG.get(query.collection);
+      if (!collection) throw new NotFoundException('Collection not found');
+      collectionIds = collectionGoldIds(collection, await this.hasCollectionCorrections());
+      if (collection.lead) collectionLead = collectionLeadOf(collection.lead);
+    }
     const day = await this.priceDay();
     if (!day) return { day, department, chain, items: [], total: 0, page, pageSize };
     // "New": the ids, newest first (an empty list is an empty page)
@@ -531,7 +545,9 @@ export class LandingService implements OnApplicationBootstrap {
           ? sql`array_position(${freshArray}, gid), name, gid`
           : query.preferDepartmentId
             ? sql`preferred desc, ${baseOrder}`
-            : baseOrder;
+            : collectionLead
+              ? sql`lead desc, ${baseOrder}`
+              : baseOrder;
     const rows = await this.db.execute<{
       gid: string;
       name: string;
@@ -561,6 +577,7 @@ export class LandingService implements OnApplicationBootstrap {
           ${query.brandId ? sql`and g.brand_id = ${query.brandId}::uuid` : sql``}
           ${query.companyId ? sql`and g.brand_id in ${companyBrandIds(query.companyId)}` : sql``}
           ${query.categoryId ? sql`and g.category_id = ${query.categoryId}::uuid` : sql``}
+          ${collectionIds ? sql`and g.id in ${collectionIds}` : sql``}
           ${onlyGoldId ? sql`and g.id = ${onlyGoldId}::uuid` : sql``}
           ${freshArray ? sql`and g.id = any(${freshArray})` : sql``}
           ${similar ? sql`and g.category_id = (select category_id from gold_products where id = ${similar.id}::uuid)` : sql``}
@@ -605,6 +622,7 @@ export class LandingService implements OnApplicationBootstrap {
       ranked as (
         select prod.*, g.canonical_name as name, g.canonical_name_en as name_en, g.image_url,
                (g.status = 'released' and g.image_url is not null) as listed,
+               ${collectionLead ?? sql`false`} as lead,
                ${
                  similar
                    ? sql`${SIMILAR_UNIT_KEY} as unit_key,
@@ -763,6 +781,30 @@ export class LandingService implements OnApplicationBootstrap {
       sql`select max(day)::text as day from gold_chain_prices`,
     );
     return row?.day ?? undefined;
+  }
+
+  /** collection_products (migration 0106) exists: until it's applied the
+   *  collections show their rules' products only. */
+  hasCollectionCorrections(): Promise<boolean> {
+    this.collectionTable ??= this.db
+      .execute<{ ok: boolean }>(sql`select to_regclass('public.collection_products') is not null as ok`)
+      .then(([row]) => {
+        // asked again until it exists, so applying 0106 needs no restart
+        if (!row?.ok) this.collectionTable = undefined;
+        return Boolean(row?.ok);
+      })
+      .catch((e: unknown) => {
+        this.collectionTable = undefined;
+        throw e;
+      });
+    return this.collectionTable;
+  }
+
+  /** drops the cached pages of one collection's products (an admin correction) */
+  forgetCollection(slug: string): void {
+    for (const key of this.productSlots.keys()) {
+      if (key.endsWith(`,${JSON.stringify(slug)}]`)) this.productSlots.delete(key);
+    }
   }
 
   private async countAfterEnd(query: TLandingProductsQuery): Promise<number> {

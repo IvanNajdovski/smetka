@@ -1107,6 +1107,41 @@ released gold with an image (`productPage()`'s filter), the brands that have
 one, the companies whose page has one (`companies`), and the enabled chains'
 slugs; cached for an hour.
 
+### Seasonal collections (`landing/collections.*`, `collections-admin`)
+
+`GET /landing/collections` lists every collection (`collections.constants.ts`:
+Posno, Fish for the fast, New Year packs, St Tryphon and Valentine's,
+8 March, Ramadan and Bajram, Easter, Barbecue (1 May and summer), Summer,
+School snacks, Winter preserves, Halloween, Cold season; every month has
+at least one), in season first, each with its current or next season
+(`collections.helpers.ts` `seasonOf()`: fixed civil dates, days from
+Orthodox Easter, the Apostles' fast, or listed ISO dates; the four fasts are
+the Macedonian church's, already in civil dates; Ramadan and Kurban Bajram
+are listed per year to 2030 in `ISLAMIC_FEASTS`: extend it), today's public product
+count, lowest confirmed first-class price and three photos; cached 10
+minutes. `GET /landing/collections/:slug` adds its department counts and the
+other collections in season. Products are the compare list's:
+`GET /landing/products?collection=<slug>` (cache key includes it).
+- A collection's `rule` is SQL over `g`, `c`, `d`, `dd` (gold, category,
+  department, diet facts), written in the constants, never user input.
+  Posno takes only products whose meat, dairy and egg facts are all known
+  false (or the maker calls them посно), outside non-food, drinks, meat and
+  fish, and drops names that say cheese, meat, fish or eggs unless they
+  also say plant/posno: the diet facts called peppers stuffed with cheese
+  dairy-free.
+- **Corrections** (`collection_products`, migration 0106: slug, gold id,
+  `included`): the admin's additions and removals on top of the rule.
+  Until the table exists the rules alone apply (`hasCollectionCorrections()`
+  asks again until it does), and the admin's writes answer 503. Both gold
+  merges move a member's rows to the keeper (`mergeGold`,
+  `build_gold_products.py`'s `move_collection_products`).
+- Admin (`/admin/collections`, local API): `GET` (each with added/removed
+  counts), `GET :slug/products?view=in|added|removed|all&search&limit&offset`,
+  `POST :slug/products/:goldId {included}` (a correction that agrees with
+  the rule is deleted instead), `DELETE :slug/products/:goldId`. A change
+  drops this process's cached collection pages; the NAS's public API catches
+  up within 10 minutes.
+
 ### Site reports (`site-reports`, public + `/admin/reports`)
 
 "Report a problem" on the public product and brand pages, table

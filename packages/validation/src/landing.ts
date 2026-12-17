@@ -32,6 +32,11 @@ export const landingProductsQuerySchema = z.object({
   fresh: z
     .union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')])
     .optional(),
+  /** one seasonal collection's products (its slug) */
+  collection: z
+    .string()
+    .regex(/^[a-z0-9-]{1,40}$/)
+    .optional(),
   page: z.coerce.number().int().min(0).max(1000).default(0),
   pageSize: z.coerce.number().int().min(1).max(60).default(24),
 });

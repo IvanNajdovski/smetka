@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { jsonLdText, localeAlternates, siteJsonLd } from "@/utils/helpers/seo.helpers";
 import { serverApiClient } from "@/api/server-api-client";
-import { LANDING_HERO_CHAINS_QUERY_KEY, LANDING_HERO_QUERY_KEY } from "@/api/queries/landing/landing.queries";
+import { COLLECTIONS_QUERY_KEY, LANDING_HERO_CHAINS_QUERY_KEY, LANDING_HERO_QUERY_KEY } from "@/api/queries/landing/landing.queries";
 
 import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
 import { HomeLazySections } from "@/components/layouts/home-lazy-sections/home-lazy-sections.component";
+import { SeasonStrip } from "@/components/layouts/season-strip/season-strip.component";
 import { Header } from "@/components/layouts/header/header.component";
 import { HomeAbout } from "@/components/layouts/home-about/home-about.component";
 import { AppTeaser } from "@/components/layouts/app-teaser/app-teaser.component";
@@ -24,9 +25,15 @@ export const dynamic = "force-dynamic";
 // same chains query. An API that's down leaves the client to fetch, as before.
 const heroState = async () => {
   const queryClient = new QueryClient();
-  const [chains, hero] = await Promise.allSettled([serverApiClient.getLandingHeroChains(), serverApiClient.getLandingHero()]);
+  const [chains, hero, collections] = await Promise.allSettled([
+    serverApiClient.getLandingHeroChains(),
+    serverApiClient.getLandingHero(),
+    serverApiClient.getCollections(),
+  ]);
   if (chains.status === "fulfilled") queryClient.setQueryData(LANDING_HERO_CHAINS_QUERY_KEY, chains.value);
   if (hero.status === "fulfilled") queryClient.setQueryData(LANDING_HERO_QUERY_KEY, hero.value);
+  // the "In season" strip under the hero and the header's seasonal link
+  if (collections.status === "fulfilled") queryClient.setQueryData(COLLECTIONS_QUERY_KEY, collections.value);
   return dehydrate(queryClient);
 };
 
@@ -50,6 +57,7 @@ const LandingPage = async ({ params }: PageProps<"/[locale]">) => {
         {/* who publishes the site and its product search, for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(siteJsonLd(locale as TLocale, t("description"))) }} />
         <ChainHero />
+        <SeasonStrip />
         <HomeLazySections />
         <HomeAbout />
         <AppTeaser />

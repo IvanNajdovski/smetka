@@ -18,6 +18,7 @@ import { LanguageSwitcher } from '@/components/navigation/language-switcher/lang
 import { HeaderSearch } from '@/components/navigation/header-search/header-search.component';
 import { GuestMenu } from '@/components/navigation/guest-menu/guest-menu.component';
 import { UserMenu } from '@/components/navigation/user-menu/user-menu.component';
+import { SeasonLink } from '@/components/navigation/season-link/season-link.component';
 
 export const Header = () => {
   const t = useTranslations('Header');
@@ -61,6 +62,7 @@ export const Header = () => {
           >
             {t('products')}
           </Link>
+          <SeasonLink className="rounded-control bg-teal-soft px-3 py-2 text-sm font-semibold text-teal transition-colors hover:bg-teal-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal" />
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-1">
