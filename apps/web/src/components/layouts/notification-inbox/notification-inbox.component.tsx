@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdjustmentsHorizontalIcon, ArrowTopRightOnSquareIcon, BellIcon, CheckIcon, InboxIcon } from '@heroicons/react/24/outline';
+import { AdjustmentsHorizontalIcon, BellIcon, CheckIcon, InboxIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import { useMarkNotificationsReadMutation, useNotificationFeedQuery } from '@/api/queries/notifications/notifications.queries';
@@ -11,12 +11,11 @@ import { Link } from '@/i18n/navigation';
 import { NOTIFICATION_KINDS, NOTIFICATION_KIND_KEYS } from '@/utils/constants/notifications.constants';
 
 import { INBOX_BUTTON_CLASS, NOTIFICATION_KIND_ACCENTS, NOTIFICATION_KIND_ICONS } from './notification-inbox.constants';
-import type { INotificationInboxProps, TInboxView, TNotificationFilter } from './notification-inbox.types';
+import type { TInboxView, TNotificationFilter } from './notification-inbox.types';
 
 // the notification inbox: All / Unread, a type filter (a side list on wide
-// pages, a select otherwise), the entries grouped by type, and Settings;
-// `isPanel` is the header's slide-out version
-export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) => {
+// pages, a select otherwise), the entries grouped by type, and Settings
+export const NotificationInbox = () => {
   const t = useTranslations('Notifications');
   const [view, setView] = useState<TInboxView>('all');
   const [kind, setKind] = useState<TNotificationFilter>('all');
@@ -33,9 +32,9 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
     if (view === 'settings') setView('all');
   };
 
-  const markAllButton = (size: string) =>
+  const markAllButton =
     unread > 0 && latest ? (
-      <button type="button" className={`${INBOX_BUTTON_CLASS} gap-1 ${size} font-medium`} disabled={mark.isPending} onClick={() => mark.mutate({ through: latest })}>
+      <button type="button" className={`${INBOX_BUTTON_CLASS} gap-1 text-sm font-medium`} disabled={mark.isPending} onClick={() => mark.mutate({ through: latest })}>
         <CheckIcon aria-hidden className="size-4" />
         {t('markAll')}
       </button>
@@ -54,9 +53,8 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
   );
 
   return (
-    <div className={isPanel ? 'flex min-h-0 flex-1 flex-col' : 'grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]'}>
-      {!isPanel ? (
-        <aside className="hidden rounded-card border border-line bg-surface p-3 lg:block">
+    <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="hidden rounded-card border border-line bg-surface p-3 lg:block">
           <h2 className="px-3 py-2 text-xs font-semibold tracking-wider text-slate uppercase">{t('type')}</h2>
           {(['all', ...NOTIFICATION_KINDS] as const).map((key) => {
             const Icon = key === 'all' ? InboxIcon : NOTIFICATION_KIND_ICONS[key];
@@ -75,9 +73,8 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
           })}
           <div className="mt-3 border-t border-line pt-2">{settingsButton}</div>
         </aside>
-      ) : null}
-      <div className={isPanel ? 'flex min-h-0 flex-1 flex-col' : 'min-w-0'}>
-        <div className={`flex flex-wrap items-center justify-between gap-2 ${isPanel ? 'border-b border-line bg-surface px-4 py-3' : 'mb-4'}`}>
+      <div className="min-w-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex rounded-full border border-line bg-surface p-1">
             {(['all', 'unread'] as const).map((tab) => (
               <button
@@ -92,17 +89,17 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
               </button>
             ))}
           </div>
-          <div className={isPanel ? '' : 'lg:hidden'}>{settingsButton}</div>
-          {!isPanel && view !== 'settings' ? markAllButton('text-sm') : null}
+          <div className="lg:hidden">{settingsButton}</div>
+          {view !== 'settings' ? markAllButton : null}
         </div>
-        <div className={isPanel ? 'min-h-0 flex-1 overflow-y-auto bg-background px-4 pb-5' : 'min-w-0'} key={`${view}-${kind}`}>
+        <div className="min-w-0" key={`${view}-${kind}`}>
           {view === 'settings' ? (
             <div className="mt-4">
-              <NotificationPreferences isPanel={isPanel} />
+              <NotificationPreferences />
             </div>
           ) : (
             <>
-              <div className={isPanel ? 'flex flex-wrap items-center justify-between gap-1 pt-4' : 'mb-4 lg:hidden'}>
+              <div className="mb-4 lg:hidden">
                 <select
                   aria-label={t('type')}
                   value={kind}
@@ -116,7 +113,6 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
                     </option>
                   ))}
                 </select>
-                {isPanel ? markAllButton('text-xs') : null}
               </div>
               {feed.isPending ? (
                 <p role="status" className="p-5">
@@ -154,19 +150,19 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
                       {t('reset')}
                     </button>
                   ) : (
-                    <Link className={`${INBOX_BUTTON_CLASS} mt-2 text-sm`} href="/my-products" target={isPanel ? '_blank' : undefined} rel="noopener">
+                    <Link className={`${INBOX_BUTTON_CLASS} mt-2 text-sm`} href="/my-products">
                       {t('products')}
                     </Link>
                   )}
                 </div>
               ) : null}
-              <div className={`grid items-start gap-4 ${isPanel ? 'mt-4' : 'sm:grid-cols-2'}`}>
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 {NOTIFICATION_KINDS.map((category) => {
                   const items = rows.filter((row) => row.kind === category);
                   if (!items.length) return null;
                   const Icon = NOTIFICATION_KIND_ICONS[category];
                   const label = t(NOTIFICATION_KIND_KEYS[category].label);
-                  const isWide = !isPanel && (kind !== 'all' || rows.every((row) => row.kind === category));
+                  const isWide = kind !== 'all' || rows.every((row) => row.kind === category);
                   return (
                     <section
                       key={category}
@@ -184,7 +180,6 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
                           <NotificationCard
                             key={item.id}
                             notification={item}
-                            isPanel={isPanel}
                             isPending={mark.isPending}
                             onRead={() => mark.mutate({ id: item.id })}
                           />
@@ -208,18 +203,6 @@ export const NotificationInbox = ({ isPanel = false }: INotificationInboxProps) 
           )}
         </div>
       </div>
-      {isPanel ? (
-        <Link
-          href="/notifications"
-          target="_blank"
-          rel="noopener"
-          className="flex shrink-0 items-center justify-center gap-2 border-t border-line bg-surface p-4 text-sm font-semibold text-teal hover:bg-teal-soft"
-        >
-          {t('seeAll')}
-          <span className="sr-only">{t('newTab')}</span>
-          <ArrowTopRightOnSquareIcon aria-hidden className="size-4" />
-        </Link>
-      ) : null}
     </div>
   );
 };

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRightIcon, ArrowTopRightOnSquareIcon, CheckIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { NotificationKindEnum } from '@smetka/shared-types';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -13,7 +13,7 @@ import type { INotificationCardProps } from './notification-card.types';
 
 // one inbox entry: day, title and text; tapping it unfolds "View product" /
 // "View shopping list" and "Mark as read"
-export const NotificationCard = ({ notification, isPanel, isPending, onRead }: INotificationCardProps) => {
+export const NotificationCard = ({ notification, isPending, onRead }: INotificationCardProps) => {
   const t = useTranslations('Notifications');
   const locale = useLocale();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -65,22 +65,13 @@ export const NotificationCard = ({ notification, isPanel, isPending, onRead }: I
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pb-4 text-xs sm:px-4">
           <Link
             href={target}
-            target={isPanel ? '_blank' : undefined}
-            rel="noopener"
             onClick={() => {
               if (!read) onRead();
             }}
             className="inline-flex items-center gap-1.5 rounded-control bg-teal px-3 py-2 font-medium text-paper"
           >
             {kind === NotificationKindEnum.Weekly ? t('openList') : t('openProduct')}
-            {isPanel ? (
-              <>
-                <ArrowTopRightOnSquareIcon aria-hidden className="size-4" />
-                <span className="sr-only">{t('newTab')}</span>
-              </>
-            ) : (
-              <ArrowRightIcon aria-hidden className="size-4" />
-            )}
+            <ArrowRightIcon aria-hidden className="size-4" />
           </Link>
           {!read ? (
             <button type="button" disabled={isPending} className="flex items-center gap-1 py-2 font-medium text-teal hover:underline" onClick={onRead}>
