@@ -6,9 +6,8 @@ import { jsonLdText, localeAlternates, siteJsonLd } from "@/utils/helpers/seo.he
 import { serverApiClient } from "@/api/server-api-client";
 import { LANDING_HERO_CHAINS_QUERY_KEY, LANDING_HERO_QUERY_KEY } from "@/api/queries/landing/landing.queries";
 
-import { BrandSpotlight } from "@/components/layouts/brand-spotlight/brand-spotlight.component";
 import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
-import { ProductsSection } from "@/components/layouts/products-section/products-section.component";
+import { HomeLazySections } from "@/components/layouts/home-lazy-sections/home-lazy-sections.component";
 import { Header } from "@/components/layouts/header/header.component";
 import { HomeAbout } from "@/components/layouts/home-about/home-about.component";
 import { AppTeaser } from "@/components/layouts/app-teaser/app-teaser.component";
@@ -51,8 +50,7 @@ const LandingPage = async ({ params }: PageProps<"/[locale]">) => {
         {/* who publishes the site and its product search, for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(siteJsonLd(locale as TLocale, t("description"))) }} />
         <ChainHero />
-        <ProductsSection />
-        <BrandSpotlight />
+        <HomeLazySections />
         <HomeAbout />
         <AppTeaser />
       </main>
