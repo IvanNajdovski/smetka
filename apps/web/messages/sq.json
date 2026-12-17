@@ -1392,17 +1392,14 @@
     "title": "Koleksione sezonale",
     "inSeason": "Në sezon",
     "allCollections": "Të gjitha koleksionet",
-    "later": "Më vonë gjatë vitit",
-    "intro": "Produkte për festat dhe agjërimet gjatë vitit, me çmimet në çdo market.",
+    "intro": "Produkte për festat dhe agjërimet që janë tani, me çmimet në çdo market.",
     "until": "deri më {day}",
-    "backOn": "rikthehet më {day}",
     "fromPrice": "nga {price}",
     "products": "{count, plural, one {{countText} produkt} other {{countText} produkte}}",
     "home": "Ballina",
     "breadcrumb": "Gjurmët",
     "related": "Gjithashtu në sezon",
     "dietNote": "Zgjedhur sipas përbërësve të produktit. Kur ata nuk dihen, produkti nuk renditet.",
-    "offSeason": "Ky koleksion është jashtë sezonit. Rikthehet më {day}; produktet dhe çmimet janë të sotme.",
     "listLabel": "Produktet në {name}",
     "empty": "Sot nuk ka produkte në këtë koleksion.",
     "departmentsLabel": "Repartet",
@@ -1410,6 +1407,7 @@
     "metaTitle": "Koleksione sezonale: ushqim për festa dhe agjërim",
     "metaDescription": "Ushqim agjërimi, peshk, pako për Vitin e Ri, verë për Shën Trifonin dhe më shumë, me çmimet në çdo market në Maqedoninë e Veriut.",
     "pageMetaTitle": "{name}: çmimet në çdo market",
-    "pageMetaDescription": "{tagline}. {count, plural, one {{countText} produkt} other {{countText} produkte}} të krahasuara në çdo market në Maqedoninë e Veriut."
+    "pageMetaDescription": "{tagline}. {count, plural, one {{countText} produkt} other {{countText} produkte}} të krahasuara në çdo market në Maqedoninë e Veriut.",
+    "noneInSeason": "Tani nuk ka asnjë koleksion në sezon. Koleksionet shfaqen këtu për festat dhe agjërimet."
   }
 }

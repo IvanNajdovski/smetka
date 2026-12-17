@@ -1,5 +1,4 @@
 import type { MetadataRoute } from 'next';
-import { CollectionSlugEnum } from '@smetka/shared-types';
 
 import { serverApiClient } from '@/api/server-api-client';
 import { routing } from '@/i18n/routing';
@@ -36,16 +35,19 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry('/brands', 'weekly', 0.6), // each brand's page: /sitemap_brands.xml
     entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
     entry('/collections', 'weekly', 0.6),
-    // every seasonal collection, in season or not: its page is there all year
-    ...Object.values(CollectionSlugEnum).map((slug) => entry(`/collections/${slug}`, 'daily', 0.6)),
     entry('/privacy', 'weekly', 0.2),
     entry('/terms', 'weekly', 0.2),
   ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product pages
-  const { products, productImages } = await serverApiClient.getSitemapEntries();
+  const [{ products, productImages }, collections] = await Promise.all([
+    serverApiClient.getSitemapEntries(),
+    serverApiClient.getCollections(),
+  ]);
   return [
     ...home,
+    // the collections in season: out of season their pages are 404s
+    ...collections.items.filter((c) => c.active && c.total > 0).map((c) => entry(`/collections/${c.slug}`, 'daily', 0.6)),
     ...products.map((id) => {
       const image = productImages?.[id];
       return entry(`/products/${id}`, 'daily', 0.6, image ? [resolveAssetUrl(image)] : undefined);

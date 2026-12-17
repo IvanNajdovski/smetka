@@ -23,10 +23,14 @@ export const revalidate = 3600;
 
 const SLUGS = new Set<string>(Object.values(CollectionSlugEnum));
 
-// an unknown slug is a 404; an API that's down throws, so it isn't cached as one
+// an unknown slug, or a collection out of season (or empty today), is a 404:
+// a collection shows only during its season. An API that's down throws, so
+// it isn't cached as one
 const loadCollection = cache(async (slug: string) => {
   if (!SLUGS.has(slug)) notFound();
-  return serverApiClient.getCollectionPage(slug);
+  const page = await serverApiClient.getCollectionPage(slug);
+  if (!page.collection.active || page.collection.total === 0) notFound();
+  return page;
 });
 
 export const generateMetadata = async ({ params }: ICollectionRoutePageProps): Promise<Metadata> => {

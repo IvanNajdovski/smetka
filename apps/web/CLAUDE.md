@@ -90,7 +90,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   description, related collections, then `CompareProductList` with
   `collection` and department chips. Names and descriptions come from the
   API in mk/en/sq (`localName`); UI text is the `Collections` namespace.
-  The sitemap lists every collection all year.
+  A collection shows only in its season (user rule): out of season, or
+  with no products today, it's off the strip, the header, `/collections`
+  and the sitemap, and its page is a 404.
 - **Privacy policy and terms**: `/privacy` and `/terms` (`layouts/legal-page`),
   texts in the `Privacy` / `Terms` namespaces as section arrays (`t.raw`;
   `{operator}` and `{email}` are filled in, a "- " paragraph is a list

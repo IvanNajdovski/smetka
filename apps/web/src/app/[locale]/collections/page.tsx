@@ -42,7 +42,9 @@ const CollectionsRoutePage = async ({ params }: ICollectionsRoutePageProps) => {
     itemListJsonLd(
       locale,
       t('title'),
-      list.items.map((c) => ({ name: localName(locale as TLocale, c.name), path: `/collections/${c.slug}` })),
+      list.items
+        .filter((c) => c.active && c.total > 0)
+        .map((c) => ({ name: localName(locale as TLocale, c.name), path: `/collections/${c.slug}` })),
     ),
   ];
   return (

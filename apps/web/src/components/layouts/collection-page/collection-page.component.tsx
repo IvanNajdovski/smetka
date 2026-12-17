@@ -15,7 +15,8 @@ import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-ch
 import { DIET_RULE_COLLECTIONS } from './collection-page.constants';
 import type { ICollectionPageProps } from './collection-page.types';
 
-// /collections/<slug>: the collection's name, season and what it holds,
+// /collections/<slug> (in season only: the route 404s otherwise): the
+// collection's name, season and what it holds,
 // the other collections in season, then its products as the compare
 // list's cards (every chain's price), with department chips and a search
 export const CollectionPage = ({ slug, initialPage }: ICollectionPageProps) => {
@@ -33,11 +34,9 @@ export const CollectionPage = ({ slug, initialPage }: ICollectionPageProps) => {
     [page.departments, localName],
   );
 
-  const seasonLine = collection.active
-    ? [collection.season ? localName(collection.season) : undefined, collection.endsOn ? t('until', { day: formatLongDay(collection.endsOn, locale) }) : undefined]
-        .filter(Boolean)
-        .join(' · ')
-    : undefined;
+  const seasonLine = [collection.season ? localName(collection.season) : undefined, collection.endsOn ? t('until', { day: formatLongDay(collection.endsOn, locale) }) : undefined]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
@@ -66,11 +65,6 @@ export const CollectionPage = ({ slug, initialPage }: ICollectionPageProps) => {
           </div>
           <p className="mt-4 leading-relaxed text-ink-2">{localName(collection.description)}</p>
           {DIET_RULE_COLLECTIONS.has(collection.slug) ? <p className="mt-2 text-sm text-slate">{t('dietNote')}</p> : null}
-          {!collection.active && collection.startsOn ? (
-            <p className="mt-3 rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink-2">
-              {t('offSeason', { day: formatLongDay(collection.startsOn, locale) })}
-            </p>
-          ) : null}
         </div>
 
         {page.related.length ? (

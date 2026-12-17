@@ -13,20 +13,14 @@ import { CollectionIcon } from '@/components/icons/collection-icon/collection-ic
 import type { ICollectionCardProps } from './collection-card.types';
 
 // one seasonal collection as a tile: three of its products' photos, its icon,
-// name and one line, then how many products, until when (or when it's back)
-// and the lowest price today. The whole tile links to the collection
+// name and one line, then how many products, until when and the lowest
+// price today. The whole tile links to the collection
 export const CollectionCard = ({ collection }: ICollectionCardProps) => {
   const t = useTranslations('Collections');
   const locale = useLocale();
   const localName = useLocalName();
   const name = localName(collection.name);
-  const when = collection.active
-    ? collection.endsOn
-      ? t('until', { day: formatShortDay(collection.endsOn, locale) })
-      : undefined
-    : collection.startsOn
-      ? t('backOn', { day: formatShortDay(collection.startsOn, locale) })
-      : undefined;
+  const when = collection.endsOn ? t('until', { day: formatShortDay(collection.endsOn, locale) }) : undefined;
 
   return (
     <Link
