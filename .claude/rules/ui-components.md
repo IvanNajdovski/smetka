@@ -134,8 +134,8 @@ kind-by-kind to what each app actually ends up needing):
   between views (web `chain-tabs`: the home hero's picker under the slider (and, with
   `label`, the brand section's), every chain as a
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
-  arrow buttons, the selected tile carrying the autoplay countdown bar
-  (`tab-progress` keyframes in `globals.css`); `shop-store-tabs`: the
+  arrow buttons, the selected tile underlined in teal; the hero never
+  turns by itself (user rule: an automatic turn moved the content below); `shop-store-tabs`: the
   shopping list's stores as ARIA tabs, each with its total, found meter and
   price badge, on a sideways-scrolling row; the mix tab's stop logos take
   turns in one logo's room, flipping in (`logo-flip` in `globals.css`), still
@@ -146,9 +146,10 @@ kind-by-kind to what each app actually ends up needing):
   category/department filter on the home page uses it, `allLabel` adds the
   "All" chip), and the language (web `language-switcher`: the current code, МК/SQ/EN, opening
   a Headless UI `Menu` of the three languages named in themselves).
-- Carousels use Embla (`embla-carousel-react` + `embla-carousel-autoplay`,
-  web `layouts/chain-hero`, which adds `embla-carousel-auto-height` so the
-  row is as tall as the shown slide, not the tallest chain's); don't hand-roll transforms and swipe handlers.
+- Carousels use Embla (`embla-carousel-react`; web `layouts/chain-hero`
+  sizes its row to the shown slide with a ResizeObserver, and has no
+  autoplay: slides differ in height, so turning by itself moved the page
+  under the reader); don't hand-roll transforms and swipe handlers.
 - `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
   a product's or brand's report form, a bottom sheet on phones;
   `request-chain-modal`: a shopper's or owner's chain request;

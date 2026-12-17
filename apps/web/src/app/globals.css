@@ -15,11 +15,3 @@
 }
 
 /* the hero's chain tabs: the autoplay countdown fills the selected tile's bar */
-@keyframes tab-progress {
-  from {
-    transform: scaleX(var(--tab-progress-from, 0));
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
