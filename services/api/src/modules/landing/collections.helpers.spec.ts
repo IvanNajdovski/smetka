@@ -64,4 +64,11 @@ describe('seasonOf', () => {
     expect(seasonOf(ny, '2027-01-14').active).toMatchObject({ from: '2026-12-01', to: '2027-01-14' });
     expect(seasonOf(ny, '2027-01-15').active).toBeUndefined();
   });
+
+  it('takes dated windows in the year they start', () => {
+    const rule = { kind: 'dates' as const, from: '2027-02-05', to: '2027-03-11' };
+    expect(seasonWindows(rule, 2027)).toEqual([{ from: '2027-02-05', to: '2027-03-11', name: undefined }]);
+    expect(seasonWindows(rule, 2026)).toEqual([]);
+    expect(seasonOf([rule], '2027-03-01').active?.to).toBe('2027-03-11');
+  });
 });

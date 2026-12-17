@@ -10,7 +10,9 @@ export type TSeasonRule =
   | { kind: 'fixed'; from: [number, number]; to: [number, number]; name?: ICollectionText }
   | { kind: 'easter'; from: number; to: number; name?: ICollectionText }
   /** the Apostles' fast: the Monday after All Saints' Sunday (Easter + 57) to 11 July; some years it has no days */
-  | { kind: 'apostles'; name?: ICollectionText };
+  | { kind: 'apostles'; name?: ICollectionText }
+  /** one window on given ISO dates (feasts on the lunar Islamic calendar) */
+  | { kind: 'dates'; from: string; to: string; name?: ICollectionText };
 
 export interface ICollectionDefinition {
   slug: CollectionSlugEnum;
@@ -82,6 +84,27 @@ const POSNO_RULE = `d.name_en not in (${list(NOT_FASTING_FOOD)})
         and dd.contains_fish is not true)
        or (g.canonical_name ~* 'посн' and coalesce(dd.contains_meat, false) = false
            and coalesce(dd.contains_dairy, false) = false and coalesce(dd.contains_egg, false) = false))`;
+
+const RAMADAN: ICollectionText = { mk: 'Рамазан', en: 'Ramadan', sq: 'Ramazani' };
+const KURBAN: ICollectionText = { mk: 'Курбан Бајрам', en: 'Eid al-Adha', sq: 'Kurban Bajrami' };
+/**
+ * Ramadan (from 3 days before its first day to 2 days after Ramazan Bajram)
+ * and Kurban Bajram (5 days before to 2 after), on the astronomical Umm
+ * al-Qura dates; the Islamic Community of North Macedonia may announce them
+ * a day apart. Lunar, so listed per year: add the next years before 2031.
+ */
+const ISLAMIC_FEASTS: TSeasonRule[] = [
+  ['2026-02-15', '2026-03-22', RAMADAN],
+  ['2026-05-22', '2026-05-29', KURBAN],
+  ['2027-02-05', '2027-03-11', RAMADAN],
+  ['2027-05-11', '2027-05-18', KURBAN],
+  ['2028-01-25', '2028-02-29', RAMADAN],
+  ['2028-04-30', '2028-05-07', KURBAN],
+  ['2029-01-13', '2029-02-16', RAMADAN],
+  ['2029-04-19', '2029-04-26', KURBAN],
+  ['2030-01-02', '2030-02-06', RAMADAN],
+  ['2030-04-08', '2030-04-15', KURBAN],
+].map(([from, to, name]) => ({ kind: 'dates' as const, from: from as string, to: to as string, name: name as ICollectionText }));
 
 const FISH_CATEGORIES = ['Fish', 'Seafood', 'Salmon', 'Tuna', 'Canned Fish', 'Frozen fish & seafood'];
 
@@ -183,6 +206,101 @@ export const COLLECTIONS: ICollectionDefinition[] = [
       or (g.canonical_name ~* '(конзерванс|салицил|зимниц)' and d.name_en in ('Spices & Condiments', 'Frozen & Canned Food'))`,
   },
 ];
+
+COLLECTIONS.push(
+  {
+    slug: CollectionSlugEnum.WomensDay,
+    name: { mk: 'Осми март', en: '8 March', sq: '8 Marsi' },
+    tagline: { mk: 'Козметика, парфеми и бонбониери', en: 'Cosmetics, perfume and chocolate boxes', sq: 'Kozmetikë, parfume dhe bombonierë' },
+    description: {
+      mk: 'Подароци за Денот на жената: козметички сетови, парфеми, бонбониери и чоколадни бонбони.',
+      en: 'Gifts for Women’s Day: cosmetic sets, perfume, chocolate boxes and chocolates.',
+      sq: 'Dhurata për Ditën e Gruas: sete kozmetike, parfume, bombonierë dhe çokollata.',
+    },
+    seasons: [{ kind: 'fixed', from: [3, 1], to: [3, 8] }],
+    header: true,
+    rule: `c.name_en in (${list(['Cosmetic Sets', "Women's Perfume", 'Perfumes & eau de toilette', 'Bonbonniere', 'Chocolate candies'])})`,
+    lead: `c.name_en in (${list(['Cosmetic Sets', "Women's Perfume"])})`,
+  },
+  {
+    slug: CollectionSlugEnum.Ramadan,
+    name: { mk: 'Рамазан и Бајрам', en: 'Ramadan and Bajram', sq: 'Ramazani dhe Bajrami' },
+    tagline: { mk: 'Урми, баклава, локум и алва', en: 'Dates, baklava, Turkish delight and halva', sq: 'Hurma, bakllava, llokume dhe hallvë' },
+    description: {
+      mk: 'За ифтарот и бајрамската трпеза: урми, баклава и тулумби, локум, алва и кори за баклава.',
+      en: 'For iftar and the Bajram table: dates, baklava and tulumba, Turkish delight, halva and pastry sheets for baklava.',
+      sq: 'Për iftarin dhe tryezën e Bajramit: hurma, bakllava dhe tullumba, llokume, hallvë dhe petë për bakllava.',
+    },
+    seasons: ISLAMIC_FEASTS,
+    header: true,
+    rule: `c.name_en in ('Traditional Sweets', 'Turkish Delight and Jelly Candies', 'Halva')
+      or (c.name_en = 'Dried fruits' and g.canonical_name ~* '\\m(урм|датул)')
+      or (c.name_en = 'Pastry sheets & dough' and g.canonical_name ~* '(баклав|кадаиф)')`,
+    lead: `g.canonical_name ~* '\\m(урм|датул|баклав|локум|ратлук)' and c.name_en <> 'Cereal & protein bars'`,
+  },
+  {
+    slug: CollectionSlugEnum.Barbecue,
+    name: { mk: 'Скара', en: 'Barbecue', sq: 'Skarë' },
+    tagline: { mk: 'Ќебапи, плескавици, колбаси и пиво', en: 'Kebabs, burgers, sausages and beer', sq: 'Qebapë, pleskavica, salsiçe dhe birrë' },
+    description: {
+      mk: 'За Први мај и летните скари: ќебапи и плескавици, мелено месо, колбаси, пилешки крилца, кечап, сенф и пиво.',
+      en: 'For 1 May and summer barbecues: kebabs and burgers, minced meat, sausages, chicken wings, ketchup, mustard and beer.',
+      sq: 'Për 1 Majin dhe skarat e verës: qebapë dhe pleskavica, mish i grirë, salsiçe, krahë pule, keçap, mustardë dhe birrë.',
+    },
+    seasons: [
+      { kind: 'fixed', from: [4, 25], to: [5, 3], name: { mk: 'Први мај', en: '1 May', sq: '1 Maji' } },
+      { kind: 'fixed', from: [6, 1], to: [8, 31], name: { mk: 'Лето', en: 'Summer', sq: 'Vera' } },
+    ],
+    header: true,
+    rule: `c.name_en in (${list(['Pljeskavicas and Kebabs', 'Minced meat', 'Sausages', 'Chicken Legs and Wings', 'Pork Meat', 'Ketchup', 'Mustard', 'Beer'])})
+      or (g.canonical_name ~* '(за скара|за роштил|ќебап|кебап|плескав)' and d.name_en in ('Meat', 'Frozen & Canned Food'))`,
+    lead: `c.name_en = 'Pljeskavicas and Kebabs' or (g.canonical_name ~* '(за скара|ќебап|кебап|плескав)' and d.name_en in ('Meat', 'Frozen & Canned Food'))`,
+  },
+  {
+    slug: CollectionSlugEnum.Summer,
+    name: { mk: 'Лето', en: 'Summer', sq: 'Vera' },
+    tagline: { mk: 'Сладолед, крема за сонце и ладен чај', en: 'Ice cream, sun cream and iced tea', sq: 'Akullore, krem dielli dhe çaj i ftohtë' },
+    description: {
+      mk: 'За жешките денови и одморот: сладолед, заштита од сонце, ладен чај и средства против комарци.',
+      en: 'For hot days and the holidays: ice cream, sun protection, iced tea and mosquito repellent.',
+      sq: 'Për ditët e nxehta dhe pushimet: akullore, mbrojtje nga dielli, çaj i ftohtë dhe mjete kundër mushkonjave.',
+    },
+    seasons: [{ kind: 'fixed', from: [6, 15], to: [8, 31] }],
+    header: false,
+    rule: `c.name_en in ('Ice Cream', 'Sun care', 'Iced teas', 'Insecticides & mosquito protection')`,
+    lead: `c.name_en = 'Ice Cream'`,
+  },
+  {
+    slug: CollectionSlugEnum.School,
+    name: { mk: 'Ужина за школо', en: 'School snacks', sq: 'Ushqim për shkollë' },
+    tagline: { mk: 'Кроасани, вафли, чоколадни крем и плочки', en: 'Croissants, wafers, spreads and bars', sq: 'Kroasantë, vafera, krem çokollate dhe bare' },
+    description: {
+      mk: 'За првиот училишен ден и ужината: кроасани и пецива, вафли, чоколадни крем, чоколади и житни плочки.',
+      en: 'For the first school day and the lunchbox: croissants and pastries, wafers, chocolate spreads, chocolate bars and cereal bars.',
+      sq: 'Për ditën e parë të shkollës dhe drekën: kroasantë dhe pasta, vafera, krem çokollate, çokollata dhe bare drithërash.',
+    },
+    seasons: [{ kind: 'fixed', from: [8, 25], to: [9, 15] }],
+    header: false,
+    rule: `c.name_en in (${list(['Croissant', 'Pastries, rolls & doughnuts', 'Wafers', 'Chocolate bars', 'Chocolate & hazelnut spreads', 'Cereal & protein bars'])})`,
+    lead: `c.name_en = 'Croissant'`,
+  },
+  {
+    slug: CollectionSlugEnum.ColdSeason,
+    name: { mk: 'Сезона на настинки', en: 'Cold season', sq: 'Sezoni i ftohjeve' },
+    tagline: { mk: 'Сирупи, чаеви, мед и витамини', en: 'Syrups, teas, honey and vitamins', sq: 'Shurupe, çajra, mjaltë dhe vitamina' },
+    description: {
+      mk: 'За зимските месеци: сирупи и пастили за грло, билни чаеви, мед и витамин Ц, цинк и додатоци за имунитет.',
+      en: 'For the winter months: cough syrups and throat lozenges, herbal teas, honey, and vitamin C, zinc and immune supplements.',
+      sq: 'Për muajt e dimrit: shurupe kolle dhe pastiliet e fytit, çajra bimorë, mjaltë, vitaminë C, zink dhe suplemente për imunitetin.',
+    },
+    seasons: [{ kind: 'fixed', from: [11, 1], to: [3, 15] }],
+    header: false,
+    rule: `c.name_en in ('Cough syrups & throat lozenges', 'Honey')
+      or (c.name_en = 'Vitamins & supplements' and g.canonical_name ~* '(витамин ц|vitamin c|цинк|zinc|ехинац|echinac|витамин д|d3|имун|imun|пропол)')
+      or (c.name_en = 'Tea' and g.canonical_name ~* '(камилиц|нане|липа|планинск|ѓумбир|лимон|мед|шипинк|зимск|мајчина душица|жалфиј)')`,
+    lead: `c.name_en = 'Cough syrups & throat lozenges'`,
+  },
+);
 
 export const COLLECTION_BY_SLUG = new Map(COLLECTIONS.map((c) => [c.slug as string, c]));
 

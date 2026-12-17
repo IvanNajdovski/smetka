@@ -35,6 +35,9 @@ export const seasonWindows = (rule: TSeasonRule, year: number): ISeasonWindow[] 
     const to = utc(wraps ? year + 1 : year, rule.to[0], rule.to[1]);
     return [{ from: iso(from), to: iso(to), name: rule.name }];
   }
+  if (rule.kind === 'dates') {
+    return rule.from.startsWith(String(year)) ? [{ from: rule.from, to: rule.to, name: rule.name }] : [];
+  }
   const easter = orthodoxEaster(year);
   if (rule.kind === 'easter') {
     return [{ from: iso(addDays(easter, rule.from)), to: iso(addDays(easter, rule.to)), name: rule.name }];

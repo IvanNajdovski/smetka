@@ -1111,10 +1111,13 @@ slugs; cached for an hour.
 
 `GET /landing/collections` lists every collection (`collections.constants.ts`:
 Posno, Fish for the fast, New Year packs, St Tryphon and Valentine's,
-Easter, Halloween, Winter preserves), in season first, each with its
-current or next season (`collections.helpers.ts` `seasonOf()`: fixed civil
-dates, days from Orthodox Easter, or the Apostles' fast; the four fasts are
-the Macedonian church's, already in civil dates), today's public product
+8 March, Ramadan and Bajram, Easter, Barbecue (1 May and summer), Summer,
+School snacks, Winter preserves, Halloween, Cold season; every month has
+at least one), in season first, each with its current or next season
+(`collections.helpers.ts` `seasonOf()`: fixed civil dates, days from
+Orthodox Easter, the Apostles' fast, or listed ISO dates; the four fasts are
+the Macedonian church's, already in civil dates; Ramadan and Kurban Bajram
+are listed per year to 2030 in `ISLAMIC_FEASTS`: extend it), today's public product
 count, lowest confirmed first-class price and three photos; cached 10
 minutes. `GET /landing/collections/:slug` adds its department counts and the
 other collections in season. Products are the compare list's:

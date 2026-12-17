@@ -8,6 +8,12 @@ export enum CollectionSlugEnum {
   Easter = 'easter',
   Halloween = 'halloween',
   Preserves = 'preserves',
+  WomensDay = 'womens-day',
+  Ramadan = 'ramadan',
+  Barbecue = 'bbq',
+  Summer = 'summer',
+  School = 'school',
+  ColdSeason = 'cold-season',
 }
 
 /** a text in the site's three languages */
