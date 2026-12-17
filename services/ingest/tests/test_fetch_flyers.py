@@ -53,3 +53,48 @@ def test_date_ranges_chains_print():
     assert fetch_flyers.date_range('letok 16 - 22.11.2026') == (d(2026, 11, 16), d(2026, 11, 22))
     assert fetch_flyers.date_range('19.11-22.11.2026') == (d(2026, 11, 19), d(2026, 11, 22))
     assert fetch_flyers.date_range('Рамсторама 350') == (None, None)
+
+
+
+def _jpx_pdf(colour: str, size=(200, 300)) -> bytes:
+    """A one-page PDF whose page is a JPEG 2000 image (as Ramstore's catalog)."""
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new('RGB', size, colour).save(buf, 'JPEG2000')
+    jp2 = buf.getvalue()
+    w, h = size
+    content = f'q {w} 0 0 {h} 0 0 cm /Im0 Do Q'.encode()
+    objs = [
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {w} {h}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'.encode(),
+        f'<< /Type /XObject /Subtype /Image /Width {w} /Height {h} /Filter /JPXDecode /Length {len(jp2)} >>\nstream\n'.encode() + jp2 + b'\nendstream',
+        f'<< /Length {len(content)} >>\nstream\n'.encode() + content + b'\nendstream',
+    ]
+    out = bytearray(b'%PDF-1.7\n')
+    offsets = []
+    for n, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f'{n} 0 obj\n'.encode() + body + b'\nendobj\n'
+    xref = len(out)
+    out += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode()
+    out += b''.join(f'{o:010d} 00000 n \n'.encode() for o in offsets)
+    out += f'trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode()
+    return bytes(out)
+
+
+def test_light_pdf_keeps_a_plain_pdf():
+    plain = fetch_flyers.pages_to_pdf([_page('red')])
+    assert fetch_flyers.light_pdf(plain) is plain
+
+
+def test_light_pdf_redraws_jpeg2000_pages_as_jpeg():
+    import pypdfium2 as pdfium
+    heavy = _jpx_pdf('blue')
+    assert b'/JPXDecode' in heavy
+    light = fetch_flyers.light_pdf(heavy)
+    assert b'/JPXDecode' not in light and b'/DCTDecode' in light
+    doc = pdfium.PdfDocument(light)
+    r, g, b = doc[0].render(scale=0.5).to_pil().convert('RGB').getpixel((10, 10))
+    assert b > 200 and r < 40 and g < 40

@@ -328,6 +328,10 @@ live before assuming it matches anything here.
   `"source"`; fliphtml5 only mirrors it and encrypts its page list, so we
   don't use it), image posts (Аларм / Каса акција, Свеж свет) become a
   PDF of their images, dates from the post title.
+  A PDF holding JPEG 2000 or JBIG2 images (Ramstore's catalog, Stokomak)
+  is redrawn as JPEG pages (`light_pdf`, pypdfium2): pdf.js decodes those
+  codecs in slow wasm and 60 such pages froze the browser. The R2 file is
+  named by the hash of what's uploaded, the row by the chain's file.
   Covers of PDFs without one are drawn with pypdfium2 (the NAS image has
   no poppler: `pdftoppm` failed Vero and Stokomak every night from
   2026-12-01 until this changed). A flipbook row is keyed by its cover's

@@ -302,6 +302,33 @@ def pages_to_pdf(pages: list[bytes]) -> bytes:
     return buf.getvalue()
 
 
+# image codecs browsers decode slowly in pdf.js's wasm (Ramstore's catalog: 60
+# JPEG 2000 pages froze the viewer), so such a PDF is redrawn as JPEG pages
+HEAVY_PDF_FILTERS = (b'/JPXDecode', b'/JBIG2Decode')
+LIGHT_PAGE_DPI_SCALE = 2.0  # pdfium scale (72 dpi x 2); capped by PAGE_MAX_SIDE
+
+
+def light_pdf(pdf: bytes) -> bytes:
+    """The PDF as is, or redrawn as one JPEG per page (pages_to_pdf) when it
+    holds JPEG 2000 or JBIG2 images. Its text and vectors become pixels,
+    which a flyer page already mostly is."""
+    if not any(f in pdf for f in HEAVY_PDF_FILTERS):
+        return pdf
+    doc = pdfium.PdfDocument(pdf)
+    try:
+        pages = []
+        for i in range(min(len(doc), MAX_PAGES)):
+            page = doc[i]
+            scale = min(LIGHT_PAGE_DPI_SCALE, PAGE_MAX_SIDE / max(page.get_width(), page.get_height()))
+            img = page.render(scale=scale).to_pil().convert('RGB')
+            buf = io.BytesIO()
+            img.save(buf, 'JPEG', quality=85)
+            pages.append(buf.getvalue())
+    finally:
+        doc.close()
+    return pages_to_pdf(pages)
+
+
 def _on_r2(url: str | None) -> bool:
     base = image_store.public_base()
     return bool(url and base and url.startswith(f'{base}/flyers/'))
@@ -338,7 +365,11 @@ def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt
     if pdf_url is None and pdf is None and flipbook:
         pdf = pages_to_pdf(_page_images(http, f))
     if pdf_url is None and pdf is not None:
-        pdf_url = image_store.store_flyer_file(f'{key}.pdf', pdf, 'application/pdf')
+        pdf = light_pdf(pdf)
+        # named by what's uploaded (a redrawn PDF differs from the chain's), so
+        # a changed file never hides behind the old name's year-long cache
+        pdf_key = f'flyers/{slug}/{hashlib.sha256(pdf).hexdigest()[:16]}'
+        pdf_url = image_store.store_flyer_file(f'{pdf_key}.pdf', pdf, 'application/pdf')
 
     cover_url = have_cover if _on_r2(have_cover) else None
     if cover_url is None:

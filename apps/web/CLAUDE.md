@@ -476,7 +476,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   thumbnail strip; double-click or the bar zooms 100-300% (the stage then
   scrolls); full screen; the page is kept in the address (`#page-5`). The
   open spread and the next one draw at once (`layouts/flyer-pdf-page`
-  `isEager`), thumbnails only near the screen. pdf.js reads the PDF in 1 MB
+  `isEager`), thumbnails only near the screen and one at a time
+  (`inThumbQueue`); each page's decoded images are released after drawing
+  (`page.cleanup()`: pdf.js otherwise keeps ~20 MB a page). pdf.js reads the PDF in 1 MB
   ranges (`disableAutoFetch`), so a 28 MB catalog's first page shows after
   ~2 MB. It reads it through
   `app/flyer-files/[chain]/[file]` (R2's `flyers/` only, hash names only,

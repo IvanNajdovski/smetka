@@ -6,12 +6,14 @@ import type { RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { Skeleton } from '@smetka/ui';
 
 import { FLYER_PAGE_DRAW_MARGIN, FLYER_PAGE_MAX_CANVAS_PIXELS, FLYER_PAGE_MAX_PIXEL_RATIO } from './flyer-pdf-page.constants';
+import { inThumbQueue } from './flyer-pdf-page.helpers';
 import type { IFlyerPdfPageProps } from './flyer-pdf-page.types';
 
 // One PDF page on paper, drawn by pdf.js into a canvas sized to its box
 // (sharp on high-density screens, redrawn when the box changes, as on zoom).
 // The flipbook's open spread draws at once (`isEager`); thumbnails draw only
-// near the screen and empty their canvas when far off. Until drawn, a
+// near the screen, one at a time, and empty their canvas when far off. After
+// drawing, the page's decoded images are released (`page.cleanup()`). Until drawn, a
 // skeleton holds the page's place.
 export const FlyerPdfPage = ({ doc, pageNumber, width, height, label, isEager = false, className = '' }: IFlyerPdfPageProps) => {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -66,16 +68,19 @@ export const FlyerPdfPage = ({ doc, pageNumber, width, height, label, isEager = 
       canvas.width = offscreen.width;
       canvas.height = offscreen.height;
       canvas.getContext('2d')?.drawImage(offscreen, 0, 0);
+      offscreen.width = 0;
+      // drop the page's decoded images (pdf.js keeps them, ~20 MB a page)
+      page.cleanup();
       setIsDrawn(true);
     };
-    draw().catch(() => {
+    (isEager ? draw() : inThumbQueue(() => (isCancelled ? Promise.resolve() : draw()))).catch(() => {
       // a cancelled render rejects; anything else leaves the skeleton
     });
     return () => {
       isCancelled = true;
       task?.cancel();
     };
-  }, [doc, pageNumber, width, height, shouldDraw]);
+  }, [doc, pageNumber, width, height, shouldDraw, isEager]);
 
   return (
     <div
