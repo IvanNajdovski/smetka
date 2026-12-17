@@ -57,6 +57,10 @@
     "hint": "Browser alerts come from your inbox. Turning off an inbox category stops both for future alerts. Mobile app settings stay the same."
   },
   "Savings": {
+    "targetAmount": "Target price (MKD)",
+    "chooseType": "Select at least one alert type.",
+    "priceCondition": "When to notify you",
+    "trigger": "Price change",
     "entire": "Entire chain",
     "specific": "Selected stores",
     "available": "Alert when listed",

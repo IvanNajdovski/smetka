@@ -57,6 +57,10 @@
     "hint": "Shfletuesi shfaq njoftimet nga Сметка. Çaktivizimi i një lloji në Сметка ndalon edhe njoftimet e ardhshme në shfletues. Cilësimet e aplikacionit mbeten të njëjta."
   },
   "Savings": {
+    "targetAmount": "Çmimi i synuar (den.)",
+    "chooseType": "Zgjidh të paktën një lloj njoftimi.",
+    "priceCondition": "Kur të njoftohesh",
+    "trigger": "Ndryshimi i çmimit",
     "entire": "I gjithë rrjeti",
     "specific": "Dyqane të zgjedhura",
     "available": "Njoftomë kur të shfaqet",
