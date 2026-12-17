@@ -1087,12 +1087,14 @@ export class LandingService implements OnApplicationBootstrap {
         valid_from: string | null;
         valid_to: string | null;
       }>(sql`
-        -- the flyers seen in the chain's latest fetch that haven't expired
+        -- the flyers seen in the chain's latest fetch that haven't expired;
+        -- one whose files fetch_flyers.py deleted (replaced) has neither URL
         select f.id, f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
                f.valid_from::text as valid_from, f.valid_to::text as valid_to
         from chain_flyers f join chains ch on ch.id = f.chain_id and ch.enabled
         where f.last_seen = (select max(l.last_seen) from chain_flyers l where l.chain_id = f.chain_id)
           and (f.valid_to is null or f.valid_to >= current_date)
+          and (f.pdf_url is not null or f.cover_url is not null)
         order by f.chain_id, f.position, f.first_seen desc`);
       const flyersByChain = new Map<string, IChainFlyer[]>();
       for (const f of flyers) {

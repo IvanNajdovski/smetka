@@ -323,8 +323,11 @@ live before assuming it matches anything here.
   as is; a flipbook whose page images are public becomes a PDF of them
   (`pages_to_pdf`, pages at most 2200 px): KAM's issuu pages
   (`image.isu.pub/<doc>/jpg/page_N.jpg`, walked until a 403) and Zito's
-  Real3D page list. Ramstore's fliphtml5 hides its page list in an
-  obfuscated config, so it keeps a cover and a link to its own viewer.
+  Real3D page list. Ramstore reads every promotion its /akcii/ page lists
+  (its post cards): the catalog's post carries the PDF itself (dflip
+  `"source"`; fliphtml5 only mirrors it and encrypts its page list, so we
+  don't use it), image posts (Аларм / Каса акција, Свеж свет) become a
+  PDF of their images, dates from the post title.
   Covers of PDFs without one are drawn with pypdfium2 (the NAS image has
   no poppler: `pdftoppm` failed Vero and Stokomak every night from
   2026-12-01 until this changed). A flipbook row is keyed by its cover's
@@ -335,14 +338,15 @@ live before assuming it matches anything here.
   flyer JSON in spar.mk/catalog: the national catalog first, then town
   catalogs; the same name can be listed twice with different files, first
   wins), KAM (issuu embed on letok.nspx -> og:image and the issuu doc id),
-  Ramstore (fliphtml5 link on /akcii/ -> `files/shot.jpg`), Zito (Real3D
+  Ramstore (the post cards on /akcii/), Zito (Real3D
   links on the homepage, "флаер" first; links with dd-mm-dd-mm dates only
   while they cover today, old club offers stay linked for months). A
   finder that finds nothing fails that chain only and the script exits 1.
   A flyer no longer valid loses its files (user rule, `retire()`): once
-  its `valid_to` has passed, or its chain's fetch succeeded that day
-  without it (replaced), its PDF and cover are deleted from R2 and the
-  row's URLs cleared (the row stays). Pre-R2 files under
+  its `valid_to` has passed, or its chain's latest successful fetch
+  didn't list it (replaced), its PDF and cover are deleted from R2 and the
+  row's URLs cleared (the row stays; the API skips a flyer with neither
+  URL). Pre-R2 files under
   `data/uploads/flyers/` are deleted the same way, and `sweep_disk()`
   empties that folder once no row points into it (the NAS's copy goes on
   its first run with this code).

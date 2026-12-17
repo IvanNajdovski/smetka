@@ -43,3 +43,13 @@ def test_no_pages_is_an_error_not_an_empty_pdf():
     except ValueError:
         return
     raise AssertionError('expected ValueError')
+
+
+def test_date_ranges_chains_print():
+    import datetime as dt
+    d = dt.date
+    assert fetch_flyers.date_range('АЛАРМ АКЦИЈА 14.12.2026 – 20.12.2026') == (d(2026, 12, 14), d(2026, 12, 20))
+    assert fetch_flyers.date_range('КАСА АКЦИЈА 17.12.2026-20.12.2026') == (d(2026, 12, 17), d(2026, 12, 20))
+    assert fetch_flyers.date_range('letok 16 - 22.11.2026') == (d(2026, 11, 16), d(2026, 11, 22))
+    assert fetch_flyers.date_range('19.11-22.11.2026') == (d(2026, 11, 19), d(2026, 11, 22))
+    assert fetch_flyers.date_range('Рамсторама 350') == (None, None)

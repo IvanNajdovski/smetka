@@ -9,9 +9,9 @@ flyers/<chain>/<hash>.pdf plus a page-1 cover, flyers/<chain>/<hash>-cover.webp;
 the site shows the PDF in its own viewer. A chain's PDF is copied as is.
 Flipbooks whose page images are public become a PDF of those pages (KAM's
 issuu pages image.isu.pub/<doc>/jpg/page_N.jpg, walked until one is
-missing; Zito's Real3D page list). Ramstore's fliphtml5 hides its page
-list in an obfuscated config, so it keeps only its cover and a link to the
-chain's own viewer. A flyer seen again only moves last_seen (and gets its
+missing; Zito's Real3D page list). Ramstore's promotions are posts on
+/akcii/: the catalog's post carries its PDF (dflip), the others are images
+that become a PDF. A flyer seen again only moves last_seen (and gets its
 R2 copy if it had none). Every finder was checked live on 2026-12-17; a
 site change makes that chain's finder return nothing (reported, the others
 go on).
@@ -71,10 +71,19 @@ class Found:
 
 
 DATE_RANGE_RE = re.compile(r'(\d{1,2})(?:\.(\d{1,2}))?\.?\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})')
+FULL_DATE_RANGE_RE = re.compile(r'(\d{1,2})\.(\d{1,2})\.(\d{4})\.?\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})')
 
 
 def date_range(text: str | None) -> tuple[dt.date | None, dt.date | None]:
-    """'16 - 22.11.2026' or '19.11-22.11.2026' -> (from, to)."""
+    """'16 - 22.11.2026', '19.11-22.11.2026' or '14.12.2026 – 20.12.2026'
+    -> (from, to)."""
+    full = FULL_DATE_RANGE_RE.search(text or '')
+    if full:
+        d1, m1, y1, d2, m2, y2 = map(int, full.groups())
+        try:
+            return dt.date(y1, m1, d1), dt.date(y2, m2, d2)
+        except ValueError:
+            return None, None
     m = DATE_RANGE_RE.search(text or '')
     if not m:
         return None, None
@@ -161,12 +170,35 @@ def find_kam(http: httpx.Client) -> list[Found]:
 
 
 def find_ramstore(http: httpx.Client) -> list[Found]:
+    """Every promotion /akcii/ lists (its "Повеќе" cards, in the page's
+    order). A post with a dflip book carries the PDF itself ("Рамсторама",
+    also mirrored on fliphtml5, which we don't use); a post of images
+    ("Аларм акции", "Каса акција", "Свеж свет") becomes a PDF of them. Dates
+    come from the title ("АЛАРМ АКЦИЈА 14.12.2026 – 20.12.2026")."""
     t = _get(http, 'https://ramstore.com.mk/akcii/')
-    m = re.search(r'https://online\.fliphtml5\.com/(\w+)/(\w+)/', t)
-    if not m:
-        return []
-    viewer = m.group(0)
-    return [Found(viewer, 'Каталог', cover_url=f'{viewer}files/shot.jpg')]
+    posts = list(dict.fromkeys(re.findall(
+        r'<figure>\s*<a href="(https://ramstore\.com\.mk/[^"#?]+/)"', t)))
+    out = []
+    for post in posts:
+        p = _get(http, post)
+        title_m = re.search(r'<h1 class="entry-title">(.*?)</h1>', p, re.S)
+        title = html.unescape(re.sub(r'<[^>]+>', '', title_m.group(1))).strip() if title_m else None
+        content = re.search(r'<div class="entry-content">(.*?)</article>', p, re.S)
+        body = content.group(1) if content else ''
+        start, end = date_range(title)
+        shown = re.sub(r'\s*[-–]?\s*\d{1,2}\.\d{1,2}\.\d{4}\.?\s*[-–]\s*\d{1,2}\.\d{1,2}\.\d{4}\.?', '', title or '').strip()
+        pdf = re.search(r'"source":"(https:[^"]+?\.pdf)"', body)
+        if pdf:
+            out.append(Found(post, shown or title, pdf_url=pdf.group(1).replace('\\/', '/'),
+                             valid_from=start, valid_to=end))
+            continue
+        pages = [u for u in re.findall(r'<img[^>]+src="(https://ramstore\.com\.mk/wp-content/uploads/[^"]+)"', body)]
+        # WordPress names resized copies "-300x180.jpg": the page shows the original
+        pages = list(dict.fromkeys(re.sub(r'-\d+x\d+(\.\w+)$', r'\1', u) for u in pages))
+        if pages:
+            out.append(Found(post, shown or title, cover_url=pages[0], page_urls=pages,
+                             valid_from=start, valid_to=end))
+    return out
 
 
 def find_zito(http: httpx.Client) -> list[Found]:
@@ -275,7 +307,8 @@ def _on_r2(url: str | None) -> bool:
     return bool(url and base and url.startswith(f'{base}/flyers/'))
 
 
-def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt.date, position: int) -> str:
+def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt.date,
+          position: int) -> tuple[str, str]:
     """Archives one flyer on R2 and upserts its row. The row's key is the
     hash of the chain's PDF, or for a flipbook of its cover (as before R2, so
     rows stay the same flyer); a flyer already on R2 isn't sent again."""
@@ -327,10 +360,11 @@ def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt
              cover_url = coalesce(excluded.cover_url, chain_flyers.cover_url),
              valid_from = coalesce(excluded.valid_from, chain_flyers.valid_from),
              valid_to = coalesce(excluded.valid_to, chain_flyers.valid_to)
-           returning (xmax = 0)""",
+           returning (xmax = 0), id::text""",
         (chain_id, f.title, f.viewer_url, f.pdf_url or f.cover_url, pdf_url, cover_url, digest,
          f.valid_from, f.valid_to, today, today, position))
-    return 'new' if cur.fetchone()[0] else 'seen'
+    is_new, flyer_id = cur.fetchone()
+    return ('new' if is_new else 'seen'), flyer_id
 
 
 def _delete_file(url: str) -> None:
@@ -340,15 +374,16 @@ def _delete_file(url: str) -> None:
         image_store.delete_flyer_file(url)
 
 
-def retire(cur, today: dt.date, chain_ids: list[str]) -> int:
+def retire(cur, today: dt.date, chain_ids: list[str], kept_ids: list[str]) -> int:
     """Deletes the files of flyers no longer valid: expired at any chain, or
-    not seen today at a chain whose fetch succeeded today (chain_ids), and
-    clears their URLs. Returns how many flyers it cleared."""
+    missing from this run's fetch of a chain that succeeded (chain_ids;
+    kept_ids are the flyers it found), and clears their URLs. Returns how
+    many flyers it cleared."""
     cur.execute(
         """select id, pdf_url, cover_url from chain_flyers
            where (pdf_url is not null or cover_url is not null)
-             and (valid_to < %s or (chain_id = any(%s::uuid[]) and last_seen < %s))""",
-        (today, chain_ids, today))
+             and (valid_to < %s or (chain_id = any(%s::uuid[]) and id <> all(%s::uuid[])))""",
+        (today, chain_ids, kept_ids))
     rows = cur.fetchall()
     for flyer_id, pdf_url, cover_url in rows:
         for url in (pdf_url, cover_url):
@@ -381,6 +416,7 @@ def main() -> int:
     today = dt.date.today()
     failed = []
     fetched: list[str] = []
+    kept: list[str] = []
     with db.connect() as conn, conn.cursor() as cur, \
             httpx.Client(headers=UA, timeout=60, follow_redirects=True) as http:
         cur.execute('select slug, id::text from chains where slug = any(%s)', (slugs,))
@@ -398,7 +434,8 @@ def main() -> int:
                 if not found:
                     raise ValueError('every flyer on the page has expired')
                 for position, f in enumerate(found):
-                    state = store(http, cur, ids[slug], slug, f, today, position)
+                    state, flyer_id = store(http, cur, ids[slug], slug, f, today, position)
+                    kept.append(flyer_id)
                     print(f'{slug}: {state} {f.title!r} {f.valid_from or ""}..{f.valid_to or ""}', flush=True)
                 conn.commit()
                 fetched.append(ids[slug])
@@ -407,7 +444,7 @@ def main() -> int:
                 failed.append(slug)
                 print(f'{slug}: FAILED {e}', flush=True)
         # after the fetches, so a flyer re-listed today is never deleted
-        cleared = retire(cur, today, fetched)
+        cleared = retire(cur, today, fetched, kept)
         conn.commit()
         swept = sweep_disk(cur)
         print(f'retired {cleared} flyer(s) no longer valid; {swept} old file(s) removed from disk', flush=True)
