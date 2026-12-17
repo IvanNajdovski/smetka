@@ -54,6 +54,11 @@ export const ChainHero = () => {
   const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly }, plugins);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [progress, setProgress] = useState<IChainTabsProgress | undefined>(undefined);
+  // slides drawn in full: the shown one, its neighbours (the next swipe or
+  // autoplay step) and any shown before. The rest stay empty frames: each
+  // slide is a few thousand nodes and its own requests, and drawing every
+  // chain at once blocked the main thread for seconds (Lighthouse, 2026-12-17)
+  const [drawn, setDrawn] = useState<ReadonlySet<number>>(() => new Set([0]));
 
   // an API without /landing/hero/chains: the full hero carries the chains too
   const slides = useMemo(() => chains?.slides ?? hero?.slides ?? [], [chains, hero]);
@@ -119,7 +124,18 @@ export const ChainHero = () => {
   // Embla owns the position; the tabs and the inert panels follow it
   useEffect(() => {
     if (!emblaApi) return;
-    const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap());
+    const onSelect = () => {
+      const index = emblaApi.selectedScrollSnap();
+      const count = emblaApi.slideNodes().length;
+      setSelectedIndex(index);
+      setDrawn((prev) => {
+        const near = [index, (index + 1) % count, (index - 1 + count) % count];
+        return near.every((i) => prev.has(i)) ? prev : new Set([...prev, ...near]);
+      });
+    };
+    // at once too: Embla sends no 'select' on init, and a neighbour drawn
+    // only as it slides in shifted the page (CLS 0.9)
+    onSelect();
     emblaApi.on('select', onSelect).on('reInit', onSelect);
     return () => {
       emblaApi.off('select', onSelect).off('reInit', onSelect);
@@ -183,12 +199,14 @@ export const ChainHero = () => {
                 inert={!isActive}
                 className="min-w-0 shrink-0 grow-0 basis-full pl-4 sm:pl-0 sm:pr-6"
               >
-                <ChainHeroSlide
-                  slide={slide}
-                  details={details.get(slide.chain.id)}
-                  loadingDetails={heroLoading}
-                  eager={index === 0}
-                />
+                {drawn.has(index) ? (
+                  <ChainHeroSlide
+                    slide={slide}
+                    details={details.get(slide.chain.id)}
+                    loadingDetails={heroLoading}
+                    eager={index === 0}
+                  />
+                ) : null}
               </div>
             );
           })}

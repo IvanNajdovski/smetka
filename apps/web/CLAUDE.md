@@ -304,9 +304,17 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (`/receipts`: `cards/receipt-summary-card`s, "Load more") and
   `receipt-page` (`/receipts/[id]`: `lists/receipt-line-list`, Delete with
   a confirm step), `auth-shell` (log in / sign up, `mode` prop: the form card with Log in / Sign up tabs, language and theme, back to the site; on `lg`+ a panel in the inverse colors (`bg-foreground`/`text-background`) with what an account gives; texts in the `Auth` namespace; the show-password eye is `buttons/password-reveal-button`, passed as `FormField`'s `trailing`).
-- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; loaded in two
-  steps: `GET /landing/hero/chains` draws tabs, logo and flyers at once,
-  `GET /landing/hero` then fills two highlight rows, skeletons until then;
+- **Home page**: `chain-hero` (Embla, one `layouts/chain-hero-slide` per chain: the chain's own colour (`brandColor`, else teal) as accent bar and tint, logo + name + store/product counts, the lead highlight as the big claim with "See the deals" and "Stores and flyers", the right-hand panel `layouts/chain-price-panel` (price level against the other chains with 4 department bars and a toggle for the rest, teal cheaper / amber dearer, full at ±12%; this week's shelf price moves; the flyers as one "Flyers (n)" link to `/chains/<slug>#flyers`; chains with neither number show the logo there); paid places 1-3 (`chains.hero_position`, set on the admin Chains card) come first labelled "Promoted", the rest in a new random order on every load; the home `page.tsx`
+  fetches `GET /landing/hero/chains` and `GET /landing/hero` on the server
+  per request (`force-dynamic`: a cached page would freeze one order) and
+  hands them to react-query through `HydrationBoundary`, so the hero
+  arrives drawn (an API that's down leaves the client to fetch: tabs, logo
+  and flyers first, then two highlight rows, skeletons until then). Only
+  the shown slide, its neighbours and slides already shown are drawn; the
+  rest are empty frames (every slide at once was ~22k DOM nodes and
+  seconds of blocked main thread). Everything the hero prints is now
+  server-rendered, so no `Intl`, `#` or `{n, number}` in it: counts go
+  through `formatCount()` as `{countText}`, dates through `date.helpers`;
   each highlight row is its own Embla row of `product-card`s, with "View
   all" under the claim; under them the chain's own brands on an `inline`
   `brand-ribbon`), then `layouts/products-section` (two tabs, Promotions and
@@ -521,16 +529,16 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   the product it was merged into, if there is one. Only the home page sets
   the `/` canonical; the layout sets none, so 404 and `noindex` pages send
   no canonical. `app/sitemap.ts` lists
-  home, the index pages, products and brands from `GET /landing/sitemap`
+  home, the index pages and products from `GET /landing/sitemap`
   (one file until 50,000 URLs, then split with `generateSitemaps()` and list
-  each part in `robots.ts`); company pages and chain pages have files of
-  their own, `app/sitemap_manufacturers.xml/route.ts` and
-  `app/sitemap_chains.xml/route.ts`, and so do the department and
+  each part in `robots.ts`); company, chain and brand pages have files of
+  their own, `app/sitemap_manufacturers.xml/route.ts`,
+  `app/sitemap_chains.xml/route.ts` and `app/sitemap_brands.xml/route.ts`, and so do the department and
   subcategory pages, `app/sitemap_categories.xml/route.ts` from the
   product rows (route handlers writing the XML by hand:
   Next's `sitemap.ts` convention can't take those names), from the same
-  endpoint's `companies` and `chains`, all listed in `robots.ts`. The chains
-  and categories files have one `<url>` per page and language (mk, en, sq), each with all
+  endpoint's `companies`, `chains` and `brands`, all listed in `robots.ts`. The chains,
+  brands and categories files have one `<url>` per page and language (mk, en, sq), each with all
   three hreflang alternates and mk as `x-default`;
   `app/robots.ts` keeps out login, sign-up, My
   products and the raw `/api/`. Canonical and sitemap URLs use `NEXT_PUBLIC_SITE_URL`

@@ -8,6 +8,19 @@ const MONTHS: Record<TLocale, string[]> = {
   sq: ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'korr', 'gush', 'sht', 'tet', 'nën', 'dhj'],
 };
 
+const MONTHS_LONG: Record<TLocale, string[]> = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  mk: ['јануари', 'февруари', 'март', 'април', 'мај', 'јуни', 'јули', 'август', 'септември', 'октомври', 'ноември', 'декември'],
+  sq: ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'],
+};
+
+/** "2 December" / "2 декември" / "2 dhjetor" (no year; the date part of an ISO string, as UTC) */
+export const formatLongDay = (iso: string, locale: string): string => {
+  const [, month, day] = iso.slice(0, 10).split('-').map(Number);
+  const months = MONTHS_LONG[(locale in MONTHS_LONG ? locale : 'mk') as TLocale];
+  return `${day} ${months[month - 1]}`;
+};
+
 /** "19 Nov 2026" / "19 ное 2026" / "19 nën 2026" */
 export const formatDay = (iso: string, locale: string): string => {
   const [year, month, day] = iso.split('-').map(Number);

@@ -1,9 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { formatCount } from '@/utils/helpers/price.helpers';
 import { HighlightProductList } from '@/components/lists/highlight-product-list/highlight-product-list.component';
 
 import type { IChainNewProductsProps } from './chain-new-products.types';
@@ -14,6 +15,7 @@ import type { IChainNewProductsProps } from './chain-new-products.types';
 // the next page at its end); nothing shows while it has none
 export const ChainNewProducts = ({ chainSlug, chainName, enabled = true, className = '' }: IChainNewProductsProps) => {
   const t = useTranslations('Highlight');
+  const locale = useLocale();
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useLandingProductsInfiniteQuery({
     chain: chainSlug,
     fresh: true,
@@ -28,7 +30,7 @@ export const ChainNewProducts = ({ chainSlug, chainName, enabled = true, classNa
       <div className="flex min-w-0 shrink-0 flex-col gap-1 md:w-56 md:pt-4">
         <div className="flex flex-col gap-1 border-l-2 border-amber pl-4">
           <p className="text-xs font-medium tracking-wide text-slate uppercase">{t('newAt', { chain: chainName })}</p>
-          <p className="text-2xl font-semibold text-foreground">{t('newCount', { count: total })}</p>
+          <p className="text-2xl font-semibold text-foreground">{t('newCount', { count: total, countText: formatCount(total, locale) })}</p>
           <p className="text-xs text-slate">{t('newDetail')}</p>
         </div>
       </div>

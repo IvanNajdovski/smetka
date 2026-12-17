@@ -70,15 +70,15 @@
     "priceBelow": "{pct}% below the market",
     "priceAbove": "{pct}% above the market",
     "priceEven": "At the market price",
-    "priceCompared": "Across {count, plural, one {# product} other {# products}} also sold at other chains",
+    "priceCompared": "Across {count, plural, one {{countText} product} other {{countText} products}} also sold at other chains",
     "priceMoves": "How have prices changed?",
     "priceMovesSince": "Compared with {since}",
     "priceMovesInfo": "How do we compare prices?",
     "priceMovesExplanation": "We count changes greater than 1%. For products on sale, we use the regular price when available.",
-    "pricesDown": "{count, plural, one {# product got cheaper} other {# products got cheaper}}",
-    "pricesUp": "{count, plural, one {# product got more expensive} other {# products got more expensive}}",
+    "pricesDown": "{count, plural, one {{countText} product got cheaper} other {{countText} products got cheaper}}",
+    "pricesUp": "{count, plural, one {{countText} product got more expensive} other {{countText} products got more expensive}}",
     "pricesMostIn": "Most changes in {department}",
-    "pricesSteady": "No changes across {count, plural, one {# product} other {# products}}",
+    "pricesSteady": "No changes across {count, plural, one {{countText} product} other {{countText} products}}",
     "flyersLink": "{count, plural, one {Flyer} other {Flyers (#)}}",
     "priceAll": "{count, plural, one {# more department} other {# more departments}}",
     "priceFewer": "Show fewer"
@@ -284,7 +284,7 @@
       "detail": "on its price list today"
     },
     "newAt": "New at {chain}",
-    "newCount": "{count, plural, one {# product} other {# products}}",
+    "newCount": "{count, plural, one {{countText} product} other {{countText} products}}",
     "newDetail": "first listed in the last 30 days"
   },
   "Home": {

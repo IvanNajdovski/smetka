@@ -19,6 +19,10 @@ const formatAmount = (value: number, locale: string): string => {
   return fraction ? `${grouped}${f.decimal}${fraction}` : grouped;
 };
 
+/** a count grouped by hand ("2.631" / "2,631"): ICU's # and {n, number} go
+ *  through Intl and print differently in Node and Chrome for mk/sq */
+export const formatCount = (value: number, locale = 'mk'): string => formatAmount(value, locale);
+
 export const formatDenars = (value: number, locale = 'mk'): string =>
   `${formatAmount(value, locale)} ${(DENAR_FORMAT[locale] ?? DENAR_FORMAT.mk).unit}`;
 

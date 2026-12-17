@@ -70,15 +70,15 @@
     "priceBelow": "{pct}% под пазарот",
     "priceAbove": "{pct}% над пазарот",
     "priceEven": "На ниво на пазарот",
-    "priceCompared": "Според {count, plural, one {# производ} other {# производи}} што ги има и во други маркети",
+    "priceCompared": "Според {count, plural, one {{countText} производ} other {{countText} производи}} што ги има и во други маркети",
     "priceMoves": "Како се променија цените?",
     "priceMovesSince": "Во споредба со {since}",
     "priceMovesInfo": "Како ги споредуваме цените?",
     "priceMovesExplanation": "Ги броиме промените поголеми од 1%. За производите на акција ја користиме редовната цена кога е достапна.",
-    "pricesDown": "{count, plural, one {# производ поевтини} other {# производи поевтинија}}",
-    "pricesUp": "{count, plural, one {# производ поскапе} other {# производи поскапеа}}",
+    "pricesDown": "{count, plural, one {{countText} производ поевтини} other {{countText} производи поевтинија}}",
+    "pricesUp": "{count, plural, one {{countText} производ поскапе} other {{countText} производи поскапеа}}",
     "pricesMostIn": "Најмногу промени во {department}",
-    "pricesSteady": "Без промени кај {count, plural, one {# производ} other {# производи}}",
+    "pricesSteady": "Без промени кај {count, plural, one {{countText} производ} other {{countText} производи}}",
     "flyersLink": "{count, plural, one {Флаер} other {Флаери (#)}}",
     "priceAll": "Уште {count, plural, one {# оддел} other {# оддели}}",
     "priceFewer": "Прикажи помалку"
@@ -284,7 +284,7 @@
       "detail": "на неговиот ценовник денес"
     },
     "newAt": "Ново во {chain}",
-    "newCount": "{count, plural, one {# производ} other {# производи}}",
+    "newCount": "{count, plural, one {{countText} производ} other {{countText} производи}}",
     "newDetail": "првпат во понудата во последните 30 дена"
   },
   "Home": {

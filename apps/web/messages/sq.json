@@ -70,15 +70,15 @@
     "priceBelow": "{pct}% nën tregun",
     "priceAbove": "{pct}% mbi tregun",
     "priceEven": "Në nivelin e tregut",
-    "priceCompared": "Sipas {count, plural, one {# produkti} other {# produkteve}} që shiten edhe në zinxhirë të tjerë",
+    "priceCompared": "Sipas {count, plural, one {{countText} produkti} other {{countText} produkteve}} që shiten edhe në zinxhirë të tjerë",
     "priceMoves": "Si kanë ndryshuar çmimet?",
     "priceMovesSince": "Krahasuar me {since}",
     "priceMovesInfo": "Si i krahasojmë çmimet?",
     "priceMovesExplanation": "Numërojmë ndryshimet mbi 1%. Për produktet në ofertë përdorim çmimin e rregullt kur është i disponueshëm.",
-    "pricesDown": "{count, plural, one {# produkt u lirua} other {# produkte u liruan}}",
-    "pricesUp": "{count, plural, one {# produkt u shtrenjtua} other {# produkte u shtrenjtuan}}",
+    "pricesDown": "{count, plural, one {{countText} produkt u lirua} other {{countText} produkte u liruan}}",
+    "pricesUp": "{count, plural, one {{countText} produkt u shtrenjtua} other {{countText} produkte u shtrenjtuan}}",
     "pricesMostIn": "Më shumë ndryshime te {department}",
-    "pricesSteady": "Pa ndryshime te {count, plural, one {# produkt} other {# produkte}}",
+    "pricesSteady": "Pa ndryshime te {count, plural, one {{countText} produkt} other {{countText} produkte}}",
     "flyersLink": "{count, plural, one {Fletëpalosje} other {Fletëpalosje (#)}}",
     "priceAll": "{count, plural, one {Edhe # repart} other {Edhe # reparte}}",
     "priceFewer": "Shfaq më pak"
@@ -284,7 +284,7 @@
       "detail": "në listën e tij të çmimeve sot"
     },
     "newAt": "Të reja te {chain}",
-    "newCount": "{count, plural, one {# produkt} other {# produkte}}",
+    "newCount": "{count, plural, one {{countText} produkt} other {{countText} produkte}}",
     "newDetail": "në ofertë për herë të parë në 30 ditët e fundit"
   },
   "Home": {
