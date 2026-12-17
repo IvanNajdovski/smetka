@@ -15,7 +15,7 @@ import { Link } from '@/i18n/navigation';
 
 import { FlyerPdfPage } from '@/components/layouts/flyer-pdf-page/flyer-pdf-page.component';
 
-import { FLYER_PAGE_MAX_WIDTH, FLYER_ZOOM_STEPS, TOOLBAR_BUTTON_CLASS, flyerWorkerUrl } from './flyer-viewer.constants';
+import { FLYER_PAGE_MAX_WIDTH, FLYER_ZOOM_STEPS, TOOLBAR_BUTTON_CLASS, flyerWasmUrl, flyerWorkerUrl } from './flyer-viewer.constants';
 import { FlyerViewerStatusEnum, type IFlyerViewerProps } from './flyer-viewer.types';
 
 // A chain's flyer on our own page (/chains/<slug>/flyers/<id>): its pages one
@@ -47,7 +47,7 @@ export const FlyerViewer = ({ pdfSrc, label, validity, chainName, chainSlug, vie
       if (isCancelled) return;
       pdfjs.GlobalWorkerOptions.workerSrc = flyerWorkerUrl(pdfjs.version);
       // one plain download (Cloudflare caches the whole .pdf), no range requests
-      task = pdfjs.getDocument({ url: pdfSrc, disableRange: true });
+      task = pdfjs.getDocument({ url: pdfSrc, disableRange: true, wasmUrl: flyerWasmUrl(pdfjs.version) });
       const loaded = await task.promise;
       const shapes = await Promise.all(
         Array.from({ length: loaded.numPages }, async (_, i) => {

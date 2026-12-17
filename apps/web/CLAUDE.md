@@ -467,7 +467,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   page's data, so an expired one 404s), or the chain's own flipbook in a
   new tab when we hold no PDF (Ramstore). The viewer is pdf.js
   (`pdfjs-dist`, legacy build, imported only there; its worker is copied
-  to `public/pdfjs/` by `scripts/copy-pdfjs-worker.mjs` on dev and build):
+  to `public/pdfjs/` by `scripts/copy-pdfjs-worker.mjs` on dev and build,
+  with its image decoders in `wasm-<version>/`, the `wasmUrl`: without
+  openjpeg, JPEG 2000 pages such as Ramstore's catalog draw white):
   pages one under the other (`layouts/flyer-pdf-page`, drawn only near the
   screen and emptied when far off), a sticky bar with the page count,
   zoom 100-300% (pages then scroll sideways in their column), download
