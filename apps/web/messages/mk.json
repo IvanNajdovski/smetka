@@ -300,6 +300,20 @@
     "validRange": "Важи {from}–{to}",
     "validUntil": "Важи до {to}"
   },
+  "FlyerViewer": {
+    "back": "{chain}: продавници и летоци",
+    "title": "Леток од {chain}: {label}",
+    "pageOf": "Страна {page} од {count}",
+    "loading": "Се вчитува летокот…",
+    "zoomIn": "Зголеми",
+    "zoomOut": "Намали",
+    "download": "Преземи PDF",
+    "original": "Отвори на страницата на {chain}",
+    "openPdf": "Отвори го PDF-от",
+    "failed": "Летокот не се вчита овде. Отворете го самиот PDF или погледнете го на страницата на синџирот.",
+    "metaTitle": "Леток од {chain}: {label} · Сметка",
+    "metaDescription": "Летокот на {chain} за оваа недела, страна по страна."
+  },
   "Follow": {
     "stop": "Отстрани од зачуваните: {name}",
     "start": "Зачувај: {name}",

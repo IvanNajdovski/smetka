@@ -317,18 +317,29 @@ live before assuming it matches anything here.
   lands replaces them (`tests/test_chain_stats_carry.py`).
 - `fetch_flyers.py [chain...]` archives every current flyer each hero chain
   lists into `chain_flyers` (`position` = the page's order, 0 = main) and
-  `data/uploads/flyers/<chain>/` (PDF + page-1 cover, or a cover + viewer
-  link for flipbooks). Expired ones are skipped. One finder per chain,
-  checked live 2026-11-20: Vero (dflip `source=` on /letoci/), Stokomak
-  (`pdfUrl` on /letok/; first only: the page keeps last week's PDF up and
-  the PDFs carry no dates), Spar (the flyer JSON in spar.mk/catalog: the
-  national catalog first, then town catalogs; the same name can be listed
-  twice with different files, first wins), KAM (issuu embed on letok.nspx
-  -> og:image), Ramstore (fliphtml5 link on /akcii/ -> `files/shot.jpg`),
-  Zito (Real3D links on the homepage, "флаер" first; links with dd-mm-dd-mm
-  dates only while they cover today, old club offers stay linked for
-  months). A finder that finds nothing fails that chain only and the
-  script exits 1. Flyer files aren't sent to R2 yet.
+  R2: `flyers/<chain>/<hash>.pdf` plus a page-1 `-cover.webp`
+  (`image_store.store_flyer_file`; the row holds the img.smetka.mk URLs,
+  and the site shows the PDF in its own viewer). A chain's PDF is copied
+  as is; a flipbook whose page images are public becomes a PDF of them
+  (`pages_to_pdf`, pages at most 2200 px): KAM's issuu pages
+  (`image.isu.pub/<doc>/jpg/page_N.jpg`, walked until a 403) and Zito's
+  Real3D page list. Ramstore's fliphtml5 hides its page list in an
+  obfuscated config, so it keeps a cover and a link to its own viewer.
+  Covers of PDFs without one are drawn with pypdfium2 (the NAS image has
+  no poppler: `pdftoppm` failed Vero and Stokomak every night from
+  2026-12-01 until this changed). A flipbook row is keyed by its cover's
+  hash, as before R2; a flyer already on R2 isn't sent again. Expired ones
+  are skipped. One finder per chain, checked live 2026-12-17: Vero (dflip
+  `source=` on /letoci/), Stokomak (`pdfUrl` on /letok/; first only: the
+  page keeps last week's PDF up and the PDFs carry no dates), Spar (the
+  flyer JSON in spar.mk/catalog: the national catalog first, then town
+  catalogs; the same name can be listed twice with different files, first
+  wins), KAM (issuu embed on letok.nspx -> og:image and the issuu doc id),
+  Ramstore (fliphtml5 link on /akcii/ -> `files/shot.jpg`), Zito (Real3D
+  links on the homepage, "флаер" first; links with dd-mm-dd-mm dates only
+  while they cover today, old club offers stay linked for months). A
+  finder that finds nothing fails that chain only and the script exits 1.
+  Rows from before R2 still hold `/uploads/flyers/...` paths (expired).
 
 **Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
 `stores.geocode_source` says where a pin came from (migration 0070):

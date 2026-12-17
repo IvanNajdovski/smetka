@@ -300,6 +300,20 @@
     "validRange": "E vlefshme {from}–{to}",
     "validUntil": "E vlefshme deri {to}"
   },
+  "FlyerViewer": {
+    "back": "{chain}: dyqanet dhe fletushkat",
+    "title": "Fletushka e {chain}: {label}",
+    "pageOf": "Faqja {page} nga {count}",
+    "loading": "Po ngarkohet fletushka…",
+    "zoomIn": "Zmadho",
+    "zoomOut": "Zvogëlo",
+    "download": "Shkarko PDF-në",
+    "original": "Hape në faqen e {chain}",
+    "openPdf": "Hape PDF-në",
+    "failed": "Fletushka nuk u ngarkua këtu. Hapeni vetë PDF-në ose shikojeni në faqen e zinxhirit.",
+    "metaTitle": "Fletushka e {chain}: {label} · Сметка",
+    "metaDescription": "Fletushka e kësaj jave e {chain}, faqe pas faqeje."
+  },
   "Follow": {
     "stop": "Hiq nga të ruajturat: {name}",
     "start": "Ruaj: {name}",

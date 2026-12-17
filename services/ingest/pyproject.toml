@@ -19,6 +19,7 @@ dependencies = [
     "duckdb>=2.0.0",
     "boto3>=1.44.0",
     "cryptography>=50.0.1",
+    "pypdfium2>=5.13.0",
 ]
 
 [tool.uv]

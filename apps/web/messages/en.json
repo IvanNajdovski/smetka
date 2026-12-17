@@ -300,6 +300,20 @@
     "validRange": "Valid {from}–{to}",
     "validUntil": "Valid until {to}"
   },
+  "FlyerViewer": {
+    "back": "{chain}: stores and flyers",
+    "title": "{chain} flyer: {label}",
+    "pageOf": "Page {page} of {count}",
+    "loading": "Loading the flyer…",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "download": "Download the PDF",
+    "original": "Open on {chain}'s site",
+    "openPdf": "Open the PDF",
+    "failed": "The flyer didn't load here. Open the PDF itself, or see it on the chain's site.",
+    "metaTitle": "{chain} flyer: {label} · Сметка",
+    "metaDescription": "This week's {chain} flyer, page by page."
+  },
   "Follow": {
     "stop": "Remove {name} from saved products",
     "start": "Save {name}",
