@@ -2,6 +2,7 @@ import type { IAuthTokens } from '@smetka/shared-types';
 
 import { ACCESS_TOKEN_STORAGE_KEY, REFRESH_TOKEN_STORAGE_KEY } from '@/utils/constants/session.constants';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
+import { NOTIFICATIONS_SERVICE_WORKER } from '@/utils/constants/notifications.constants';
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -25,6 +26,19 @@ export class SessionServices {
   }
 
   static clear(): void {
+    // signed out, this browser stops receiving browser push (the API drops
+    // the saved row on the next failed send); inline, not BrowserPushServices,
+    // which reaches the API client and so back here
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker
+        .getRegistration('/')
+        .then(async (registration) => {
+          if (registration?.active?.scriptURL.endsWith(NOTIFICATIONS_SERVICE_WORKER)) {
+            await (await registration.pushManager.getSubscription())?.unsubscribe();
+          }
+        })
+        .catch(() => undefined);
+    }
     LocalStorageService.delete(ACCESS_TOKEN_STORAGE_KEY);
     LocalStorageService.delete(REFRESH_TOKEN_STORAGE_KEY);
     notify();

@@ -33,6 +33,7 @@ import { SHOPPING_LIST_WHERE_HASH } from './shopping-list.constants';
 import { ShoppingListTabEnum } from './shopping-list.types';
 import type { IShoppingListProps } from './shopping-list.types';
 import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-product-search.component';
+import { WeeklySavingsCard } from '@/components/cards/weekly-savings-card/weekly-savings-card.component';
 
 // The shopping list (/list): what's on it, by department in accordions,
 // with the price at the store picked in "Where to buy" (today's lowest
@@ -47,10 +48,11 @@ import { ShopProductSearch } from '@/components/lists/shop-product-search/shop-p
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
 // the open one.
 export const ShoppingList = ({ listId }: IShoppingListProps) => {
+  const ts = useTranslations('Savings');
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
   const localName = useLocalName();
-  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, switchList, renameList, deleteList, clearChecked, clear, removeMany, rememberDepartments } =
+  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, switchList, renameList, deleteList, repeatList, clearChecked, clear, removeMany, rememberDepartments } =
     useShoppingList();
   const router = useRouter();
   const { openModal } = useModal();
@@ -337,6 +339,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           <TabPanels className="mt-3">
             <TabPanel className="focus-visible:outline-none">
           <div className="flex flex-col gap-3">
+            {checkedCount > 0 && <button type="button" onClick={repeatList} className="self-start rounded-control bg-teal-soft px-3 py-2 text-sm font-medium text-teal">{ts('repeat')}</button>}
+            {isSaved && currentListId && <WeeklySavingsCard key={currentListId} listId={currentListId} items={items} />}
             {/* where you're shopping: the picked trip's store(s), its total, how far along */}
             <div className="rounded-card border border-line bg-surface p-4">
               <div className="flex items-center gap-3">

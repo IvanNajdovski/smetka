@@ -502,7 +502,38 @@ Settings:
   enforces push security.
 - `DeviceNotRegistered` clears the token.
 
-Not built: Expo receipts (the second delivery check), and a weekly summary.
+Not built: Expo receipts (the second delivery check).
+
+### Alerts, weekly savings and the web inbox (migrations 0103-0105)
+
+Product alert rules live on `user_product_stats` (`alert_target`: null
+the standard rules, 0 any drop, else a price; `alert_chain`/`alert_store`;
+`alert_weekly`: Monday against the Monday before; `availability_alert`:
+`{chain, stores, only}`, a product newly on a chain's or picked stores'
+price lists, from `price_stores`/`store_days`, never read as stock).
+`/savings` (`SavingsController`, signed in): `GET rules`, `GET
+stores/:chain`, `PATCH rules/:id`, `GET lists/:id` (the list priced on the
+latest `gold_chain_prices` day and 7 days before, lowest price anywhere,
+every line; a missing price leaves that total null) and `PATCH lists/:id
+{weekly}` (`shopping_lists.weekly_savings`). Schemas are in
+`@smetka/validation` (`notification.ts`).
+
+The web inbox: `PushSenderService` also writes `web_notifications` (one row
+per user, day, kind and target; kinds `available`, `cheaper`, `promotion`,
+`weekly`) for every user, not only those with an Expo token, when
+`WEB_NOTIFICATIONS_ENABLED=true` (off by default; turn it on only after
+0103-0105 are applied), and sends one browser pop-up per run through
+`web-push` to each saved `browser_subscriptions` row of that user
+(VAPID keys `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`; none
+set means inbox only). Kinds the user muted (`notification_preferences`)
+are skipped, `browser_muted` ones stay out of the pop-up only. A 404/410
+from the push service deletes the subscription. Only the browsers' own
+push services are accepted as endpoints (`browserPushEndpointSchema`).
+`/notifications` (`NotificationsController`, signed in): `GET` (30 a
+page, `before`, `kind`, `unread=1`), `PATCH read` (`{id}` or
+`{through}`), `GET`/`PATCH preferences`, `POST subscribe`, `status`,
+`unsubscribe`. Weekly savings (Mondays) go to both the inbox and, with
+`PUSH_ENABLED`, the app's daily push.
 
 ### Shopping lists (`shopping-lists`, signed in)
 

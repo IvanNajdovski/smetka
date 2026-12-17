@@ -25,6 +25,7 @@ import { ProductListSkeleton } from '@/components/indicators/product-list-skelet
 import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
 import { ViewModeToggle } from '@/components/navigation/view-mode-toggle/view-mode-toggle.component';
 import { ProductViewModeEnum } from '@/components/navigation/view-mode-toggle/view-mode-toggle.constants';
+import { ProductAlertsButton } from '@/components/buttons/product-alerts-button/product-alerts-button.component';
 
 import { UNDO_SHOWN_MS } from './my-products.constants';
 import type { ILandingProductRow } from '@smetka/shared-types';
@@ -181,6 +182,7 @@ export const MyProducts = () => {
                 <BellIcon aria-hidden className="size-4" />
                 {isOn ? t('notifyOn') : t('notifyOff')}
               </button>
+              {isOn && <ProductAlertsButton goldProductId={product.goldProductId} name={name} />}
               <button
                 type="button"
                 aria-label={t('removeFavLabel', { name })}

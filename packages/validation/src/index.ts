@@ -12,3 +12,4 @@ export * from './shop-plan';
 export * from './shopping-list';
 export * from './push';
 export * from './gold-audit';
+export * from './notification';

@@ -252,6 +252,26 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   shortest straight-line order (`routeOrder`); the cards follow the shown
   order. "Route in Google Maps" links every stop with no `origin`, so our
   location never goes in a URL. The page is `noindex`.
+- **Notifications** (signed in, accounts on): the header's
+  `buttons/notification-bell-button` opens `modals/notifications-panel-modal`
+  (the inbox sliding in from the right); the user menu shows the unread
+  count and links `/notifications` (`layouts/notifications-page`, out of
+  robots and analytics). Both draw `layouts/notification-inbox` (All /
+  Unread, a type filter, entries grouped by kind as
+  `cards/notification-card`, "Mark all as read", and Settings:
+  `layouts/notification-preferences`, which turns this browser's push on
+  or off and mutes kinds in the inbox or the pop-up only). Browser push
+  is `utils/services/browser-push.services.ts` (`BrowserPushServices`) and
+  `public/notifications-sw.js`, which only shows messages and opens our own
+  product, list or notifications paths; sign-out unsubscribes the browser
+  (`session.services.ts`). My products' cards with the bell on get
+  "Alert" (`buttons/product-alerts-button` → `modals/product-alerts-modal`
+  → `forms/product-alerts-form`: newly listed at a chain or chosen stores,
+  and the price condition). A saved list shows `cards/weekly-savings-card`
+  (priced on the latest price day against a week before, and the Monday
+  alert). Data through `api/queries/notifications` and `api/queries/savings`.
+  The privacy text names the browser makers' push services as recipients;
+  keep it in step.
 - **Receipt scanning in the browser**: `modals/receipt-scan-modal` (header's
   `buttons/scan-receipt-button`, the user menu, Receipts) reads the photo
   on the device with `utils/services/receipt-ocr.services.ts`: `zxing-wasm`

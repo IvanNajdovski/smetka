@@ -68,6 +68,7 @@ export interface IShoppingListContextValue {
   toggle: (product: TShoppingListProduct) => void;
   setQty: (id: string, qty: number) => void;
   toggleChecked: (id: string) => void;
+  repeatList: () => void;
   clearChecked: () => void;
   /** keeps each line's department as the API last gave it */
   rememberDepartments: (byId: Map<string, ILandingDepartmentRef>) => void;

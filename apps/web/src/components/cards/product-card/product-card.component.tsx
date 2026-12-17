@@ -224,7 +224,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
         )}
       </div>
       {footer ? (
-        <div className="col-span-2 mt-3 flex items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
+        <div className="col-span-2 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
           {footer}
         </div>
       ) : null}

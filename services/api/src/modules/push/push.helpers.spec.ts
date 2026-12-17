@@ -73,3 +73,26 @@ describe('composePush', () => {
     expect(push).toMatchObject({ body: 'Cucumber −18% te Kipper dhe 1 tjetër', url: '/list' });
   });
 });
+
+it('includes a localized chain price without inventing a branch', () => {
+  const item = candidate({ kind: PushItemKindEnum.Available, price: 199.5 });
+  expect(composePush([item], 'mk')).toMatchObject({
+    title: 'Краставица · 199,5 ден',
+    body: 'Kipper · Достапно',
+  });
+});
+
+it('puts the product and store price first in a branch alert', () => {
+  const item = candidate({
+    kind: PushItemKindEnum.Available,
+    name: 'МАРЛЕНКА Бомбици Со Мед 235гр',
+    chainName: 'Stokomak',
+    price: 199,
+    branches: [{ id: '2', label: 'КИСЕЛА ВОДА 2', price: 199 }],
+  });
+  expect(composePush([item], 'mk')).toMatchObject({
+    title: item.name + ' · 199 ден',
+    body: 'Stokomak, Кисела Вода 2 · Достапно',
+    url: '/products/g1',
+  });
+});

@@ -89,6 +89,11 @@ import type {
   IAdminPage,
   IAdminSilverDetail,
   IAdminSilverRow,
+  IWebNotificationPage,
+  INotificationPreferences,
+  IProductAlertRules,
+  IAlertStore,
+  IWeeklySavings,
 } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
@@ -155,6 +160,11 @@ import type {
   TCreateProductReportInput,
   TListReportsQueryInput,
   TPushTokenInput,
+  TNotificationPageQuery,
+  TMarkNotificationsReadInput,
+  TNotificationPreferencesInput,
+  TBrowserSubscriptionInput,
+  TProductAlertRuleInput,
 } from '@smetka/validation';
 
 type TMaybePromise<T> = T | Promise<T>;
@@ -554,6 +564,61 @@ export class ApiClient {
   /** a list opened from its share link (no account needed) */
   getSharedShoppingList(token: string): Promise<ISharedShoppingList> {
     return this.get(`/shopping-lists/shared/${encodeURIComponent(token)}`);
+  }
+
+  /** the signed-in user's inbox, 30 at a time, newest first */
+  getNotifications(query: TNotificationPageQuery = {}): Promise<IWebNotificationPage> {
+    const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null) as [string, string][]);
+    return this.get(`/notifications${params.size ? `?${params.toString()}` : ''}`);
+  }
+
+  markNotificationsRead(input: TMarkNotificationsReadInput): Promise<{ ok: true }> {
+    return this.patch('/notifications/read', input);
+  }
+
+  getNotificationPreferences(): Promise<INotificationPreferences> {
+    return this.get('/notifications/preferences');
+  }
+
+  updateNotificationPreferences(input: TNotificationPreferencesInput): Promise<{ ok: true }> {
+    return this.patch('/notifications/preferences', input);
+  }
+
+  /** saves this browser's push subscription for the user */
+  subscribeBrowserPush(input: TBrowserSubscriptionInput): Promise<{ ok: true }> {
+    return this.post('/notifications/subscribe', input);
+  }
+
+  /** whether this browser's subscription is saved for the user */
+  getBrowserPushStatus(endpoint: string): Promise<{ enabled: boolean }> {
+    return this.post('/notifications/status', { endpoint });
+  }
+
+  unsubscribeBrowserPush(endpoint: string): Promise<{ ok: true }> {
+    return this.post('/notifications/unsubscribe', { endpoint });
+  }
+
+  /** the user's product alert rules and the chains to choose from */
+  getProductAlertRules(): Promise<IProductAlertRules> {
+    return this.get('/savings/rules');
+  }
+
+  /** a chain's open stores, for a product alert */
+  getAlertStores(chainId: string): Promise<IAlertStore[]> {
+    return this.get(`/savings/stores/${chainId}`);
+  }
+
+  updateProductAlertRule(goldProductId: string, input: TProductAlertRuleInput): Promise<{ ok: true }> {
+    return this.patch(`/savings/rules/${goldProductId}`, input);
+  }
+
+  /** a saved list priced on the latest price day and a week before */
+  getWeeklySavings(listId: string): Promise<IWeeklySavings> {
+    return this.get(`/savings/lists/${listId}`);
+  }
+
+  setWeeklySavings(listId: string, weekly: boolean): Promise<{ weekly: boolean }> {
+    return this.patch(`/savings/lists/${listId}`, { weekly });
   }
 
   /** adds a gold product to the user's watchlist (a heart on a product card) */

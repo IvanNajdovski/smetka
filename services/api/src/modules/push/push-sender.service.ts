@@ -20,19 +20,22 @@ import {
   PUSH_LOG_FILE,
 } from './push.constants.js';
 import type { TPushLocale } from './push.constants.js';
-import { composePush, pickPushItems } from './push.helpers.js';
+import { deliverWeb } from './web-delivery.js';
+import { basketPrices } from '../watchlist/savings.js';
+import { composePush, pickPushItems, withWeeklySavings } from './push.helpers.js';
 import type { IComposedPush, IPushCandidate } from './push.helpers.js';
 
 type TCandidateRow = {
   user_id: string;
   locale: string;
-  token: string;
+  token: string | null;
   kind: PushItemKindEnum;
   gold_product_id: string;
   name: string;
   name_en: string | null;
   chain_id: string;
   chain_name: string;
+  branches?: IPushCandidate['branches'];
   price: number;
   previous_price: number | null;
   regular_price: number | null;
@@ -77,8 +80,12 @@ export class PushSenderService {
     @Inject('DRIZZLE_DB') private readonly db: TDrizzleDB,
   ) {}
 
+  private get webEnabled(): boolean {
+    return this.config.get<string>('WEB_NOTIFICATIONS_ENABLED') === 'true';
+  }
+
   get isEnabled(): boolean {
-    return this.config.get<string>('PUSH_ENABLED') === 'true';
+    return this.webEnabled || this.config.get<string>('PUSH_ENABLED') === 'true';
   }
 
   private get isDryRun(): boolean {
@@ -103,8 +110,8 @@ export class PushSenderService {
   }
 
   private async run(day: string): Promise<IPushRunResult> {
-    const rows = await this.findCandidates(day);
-    const byUser = new Map<string, { locale: TPushLocale; token: string; candidates: IPushCandidate[] }>();
+    const rows = [...await this.findCandidates(day), ...await this.newListings(day)];
+    const byUser = new Map<string, { locale: TPushLocale; token: string | null; candidates: IPushCandidate[] }>();
     for (const row of rows) {
       const user = byUser.get(row.user_id) ?? {
         locale: (['mk', 'en', 'sq'].includes(row.locale) ? row.locale : 'mk') as TPushLocale,
@@ -119,6 +126,7 @@ export class PushSenderService {
         nameEn: row.name_en,
         chainId: row.chain_id,
         chainName: row.chain_name,
+        branches: row.branches,
         price: Number(row.price),
         previousPrice: row.previous_price == null ? null : Number(row.previous_price),
         regularPrice: row.regular_price == null ? null : Number(row.regular_price),
@@ -126,11 +134,37 @@ export class PushSenderService {
       byUser.set(row.user_id, user);
     }
 
+    const weekly = new Map<string, number>();
+    const lists = new Map<string, { id:string; saved:number }[]>();
+    if (new Date(day).getUTCDay() === 1) {
+      for (const row of await basketPrices(this.db, day, undefined, this.webEnabled)) {
+        if (row.previous == null || row.current == null) continue;
+        const saved = Math.round((row.previous - row.current) * 100) / 100;
+        if (saved > 0) lists.set(row.user_id,[...(lists.get(row.user_id)??[]),{id:row.id,saved}]);
+        if (saved <= (weekly.get(row.user_id) ?? 0)) continue;
+        weekly.set(row.user_id, saved);
+        if (!byUser.has(row.user_id)) byUser.set(row.user_id, {
+          locale: row.locale === 'en' || row.locale === 'sq' ? row.locale : 'mk',
+          token: row.token, candidates: [],
+        });
+      }
+    }
+
     // claim each user's day first: a second run the same day finds it taken
     const claimed: { id: string; userId: string; token: string; push: IComposedPush }[] = [];
     let skipped = 0;
     for (const [userId, user] of byUser) {
-      const push = composePush(pickPushItems(user.candidates), user.locale);
+      if (this.webEnabled) {
+        try {
+          await deliverWeb(this.db, this.config, day, userId, user.locale, user.candidates, lists.get(userId) ?? []);
+        } catch {
+          this.logger.error('Web inbox update failed. Retry the daily run.');
+        }
+      }
+      if (!user.token || this.config.get('PUSH_ENABLED') !== 'true') continue;
+      const deals = user.candidates.length ? composePush(pickPushItems(user.candidates), user.locale) : undefined;
+      const savings = weekly.get(userId);
+      const push = savings ? withWeeklySavings(deals, savings, user.locale) : deals!;
       const [row] = await this.db
         .insert(pushNotifications)
         .values({ userId, day, title: push.title, body: push.body, items: push.items, url: push.url, locale: user.locale })
@@ -229,7 +263,7 @@ export class PushSenderService {
       with prev_day as (select max(day) as d from gold_chain_prices where day < ${day}::date),
       users as (
         select id, coalesce(push_locale, 'mk') as locale, push_token as token
-        from app_users where push_token is not null
+        from app_users where (push_token is not null or ${this.webEnabled})
       ),
       my_chains as (
         select distinct r.user_id, r.chain_id from receipts r
@@ -263,7 +297,50 @@ export class PushSenderService {
       followed as (
         select ups.user_id, ups.gold_product_id from user_product_stats ups
         join users u on u.id = ups.user_id
-        where not ups.muted and ups.notify
+        where not ups.muted and ups.notify and not coalesce((ups.availability_alert->>'only')::boolean,false)
+          and ups.alert_target is null
+      ),
+      rules as (
+        select ups.*, ${day}::date as today,
+          ${day}::date-(case when ups.alert_weekly then 7 else 1 end) as baseline
+        from user_product_stats ups join users u on u.id=ups.user_id
+        join gold_products gp on gp.id=ups.gold_product_id and gp.status='released'
+        where not ups.muted and ups.notify and not coalesce((ups.availability_alert->>'only')::boolean,false)
+          and ups.alert_target is not null
+          and (not ups.alert_weekly or extract(isodow from ${day}::date)=1)
+      ),
+      offers as (
+        select f.user_id,f.gold_product_id,g.day,g.chain_id,g.price
+        from rules f join gold_chain_prices g on g.gold_product_id=f.gold_product_id
+          and g.day in (f.today,f.baseline) and not g.second_class
+        where f.alert_store is null and (f.alert_chain is null or g.chain_id=f.alert_chain)
+        union all
+        select f.user_id,f.gold_product_id,d.day,st.chain_id,p.price::float8
+        from rules f join stores st on st.id=f.alert_store and st.chain_id=f.alert_chain
+        cross join lateral (values (f.today),(f.baseline)) d(day)
+        join silver_products_gold_product l on l.gold_product_id=f.gold_product_id
+        join silver_products s on s.id=l.silver_product_id and s.check_status in ('legacy','checked')
+        join raw_products r on r.silver_product_id=s.id and not r.second_class
+        join prices p on p.raw_product_id=r.id and p.price>0.2
+        join price_stores ps on ps.price_id=p.id and ps.store_no=st.store_no
+          and d.day between ps.first_seen and ps.last_seen
+        where not st.locator_only and not st.excluded_from_comparison
+          and coalesce(st.business_status,'') not in ('CLOSED_PERMANENTLY','CLOSED_TEMPORARILY')
+      ),
+      best as (
+        select distinct on (o.user_id,o.gold_product_id,o.day) o.*
+        from offers o join chains c on c.id=o.chain_id and c.enabled
+        where not exists (select 1 from unconfirmed_prices x
+          where x.day=o.day and x.chain_id=o.chain_id and x.gold_product_id=o.gold_product_id)
+        order by o.user_id,o.gold_product_id,o.day,o.price,o.chain_id
+      ),
+      custom as (
+        select t.user_id,t.gold_product_id,t.chain_id,t.price,p.price as previous_price
+        from rules f
+        join best t on t.user_id=f.user_id and t.gold_product_id=f.gold_product_id and t.day=f.today
+        join best p on p.user_id=f.user_id and p.gold_product_id=f.gold_product_id and p.day=f.baseline
+        where (f.alert_target=0 and t.price<p.price)
+           or (t.price<=f.alert_target and p.price>f.alert_target)
       ),
       listed as (
         select distinct x.user_id, x.gold_product_id from (
@@ -276,6 +353,9 @@ export class PushSenderService {
         ) x where x.gold_product_id is not null
       ),
       reasons as (
+        select user_id, ${PushItemKindEnum.Cheaper}::text as kind, gold_product_id, chain_id,
+          price, previous_price, null::float8 as regular_price from custom
+        union all
         select f.user_id, ${PushItemKindEnum.Cheaper}::text as kind, f.gold_product_id,
                (select t.chain_id from today t
                 where t.gold_product_id = f.gold_product_id and t.price = bt.price
@@ -306,6 +386,62 @@ export class PushSenderService {
       join gold_products gp on gp.id = r.gold_product_id
       join chains c on c.id = r.chain_id
       where (select d from prev_day) is not null
+    `);
+    return [...rows];
+  }
+
+  // Compare with the last feed for EACH branch. A skipped file must not
+  // masquerade as an absence. An empty selection means chain-level changes.
+  private async newListings(day: string): Promise<TCandidateRow[]> {
+    const rows = await this.db.execute<TCandidateRow>(sql`
+      with watched as (
+        select ups.user_id, ups.gold_product_id, u.push_token as token, u.push_locale as locale,
+          c.id as chain_id, c.name as chain_name, ups.availability_alert->'stores' as branches,
+          gp.canonical_name as name, gp.canonical_name_en as name_en
+        from user_product_stats ups
+        join app_users u on u.id=ups.user_id and (u.push_token is not null or ${this.webEnabled})
+        join gold_products gp on gp.id=ups.gold_product_id and gp.status='released'
+        join chains c on c.id=(ups.availability_alert->>'chain')::uuid and c.enabled
+        where ups.availability_alert is not null and ups.notify and not ups.muted
+          and not exists (select 1 from unconfirmed_prices x where x.day=${day}::date
+            and x.chain_id=c.id and x.gold_product_id=ups.gold_product_id)
+      ), branch_prices as (
+        select w.user_id,w.gold_product_id,st.id,concat_ws(' · ',nullif(st.name,''),nullif(nullif(st.address,''),st.name)) as label,
+          min(p.price) filter(where ${day}::date between ps.first_seen and ps.last_seen) as price
+        from watched w
+        cross join lateral jsonb_array_elements_text(w.branches) branch
+        join stores st on st.id=branch.value::uuid and st.chain_id=w.chain_id
+        join store_days sd on sd.store_no=st.store_no and sd.day=${day}::date
+        cross join lateral (select max(day) as last_day from store_days
+          where store_no=st.store_no and day<sd.day) prior
+        join silver_products_gold_product l on l.gold_product_id=w.gold_product_id
+        join silver_products s on s.id=l.silver_product_id and s.check_status in ('legacy','checked')
+        join raw_products r on r.silver_product_id=s.id and not r.second_class
+        join prices p on p.raw_product_id=r.id and p.price>0.2
+        join price_stores ps on ps.price_id=p.id and ps.store_no=st.store_no
+          and (sd.day between ps.first_seen and ps.last_seen or prior.last_day between ps.first_seen and ps.last_seen)
+        where not st.locator_only and not st.excluded_from_comparison
+          and coalesce(st.business_status,'') not in ('CLOSED_PERMANENTLY','CLOSED_TEMPORARILY')
+        group by w.user_id,w.gold_product_id,st.id
+        having not bool_or(coalesce(prior.last_day between ps.first_seen and ps.last_seen,false))
+      ), changes as (
+        select user_id,gold_product_id,min(price) as price,
+          jsonb_agg(jsonb_build_object('id',id,'label',label,'price',price) order by price,label) as branches
+        from branch_prices where price is not null group by user_id,gold_product_id
+        union all
+        select w.user_id,w.gold_product_id,g.price,null
+        from watched w join gold_chain_prices g on g.chain_id=w.chain_id and g.gold_product_id=w.gold_product_id
+          and g.day=${day}::date and not g.second_class and g.price>0.2
+        where w.branches='[]'::jsonb and not exists (
+          select 1 from gold_chain_prices old where old.chain_id=w.chain_id
+            and old.gold_product_id=w.gold_product_id and not old.second_class
+            and old.day=(select max(day) from chain_day_stores where chain_id=w.chain_id and day<g.day and stores>0)
+        )
+      )
+      select w.user_id,w.gold_product_id,w.name,w.name_en,w.token,w.locale,w.chain_id,
+        w.chain_name,ch.price,ch.branches,
+        ${PushItemKindEnum.Available}::text as kind,null as previous_price,null as regular_price
+      from changes ch join watched w using(user_id,gold_product_id)
     `);
     return [...rows];
   }

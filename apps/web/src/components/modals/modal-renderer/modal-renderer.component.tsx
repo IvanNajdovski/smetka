@@ -32,6 +32,13 @@ const ShopPinModal = lazy(() =>
   import('@/components/modals/shop-pin-modal/shop-pin-modal.component').then((m) => ({ default: m.ShopPinModal })),
 );
 
+const NotificationsPanelModal = lazy(() =>
+  import('@/components/modals/notifications-panel-modal/notifications-panel-modal.component').then((m) => ({ default: m.NotificationsPanelModal })),
+);
+const ProductAlertsModal = lazy(() =>
+  import('@/components/modals/product-alerts-modal/product-alerts-modal.component').then((m) => ({ default: m.ProductAlertsModal })),
+);
+
 // the only place the open modal is rendered; each modal's code loads when
 // it is first opened
 export const ModalRenderer = () => {
@@ -58,6 +65,10 @@ export const ModalRenderer = () => {
         return <ImagePreviewModal config={current.config} onClose={onClose} />;
       case ModalTypeEnum.ShopPin:
         return <ShopPinModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.NotificationsPanel:
+        return <NotificationsPanelModal config={current.config} onClose={onClose} />;
+      case ModalTypeEnum.ProductAlerts:
+        return <ProductAlertsModal config={current.config} onClose={onClose} />;
     }
   })();
 

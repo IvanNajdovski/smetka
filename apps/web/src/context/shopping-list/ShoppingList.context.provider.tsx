@@ -240,6 +240,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     (id: string) => update((current) => current.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i))),
     [update],
   );
+  const repeatList = useCallback(() => update((current) => current.map(i => ({ ...i, checked: false }))), [update]);
   const clearChecked = useCallback(() => update((current) => current.filter((i) => !i.checked)), [update]);
   const clear = useCallback(() => update(() => []), [update]);
   // nothing new: the same array, so nothing re-renders or is saved
@@ -370,6 +371,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       toggle,
       setQty,
       toggleChecked,
+      repeatList,
       clearChecked,
       clear,
       rememberDepartments,
@@ -402,6 +404,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     toggle,
     setQty,
     toggleChecked,
+    repeatList,
     clearChecked,
     clear,
     rememberDepartments,

@@ -1,5 +1,6 @@
 /** why a product is in a push notification */
 export enum PushItemKindEnum {
+  Available = 'available',
   /** a followed product's lowest price dropped since the day before */
   Cheaper = 'cheaper',
   /** a followed product went on promotion today */
@@ -12,6 +13,7 @@ export enum PushItemKindEnum {
 export interface IPushNotificationItem {
   goldProductId: string;
   chainId: string;
+  storeIds?: string[];
   kind: PushItemKindEnum;
   price: number;
   /** the lowest price the day before (cheaper) */
