@@ -1408,6 +1408,7 @@
     "metaDescription": "Fasting food, fish, New Year gift packs, wine for St Tryphon and more, with the prices at every chain in North Macedonia.",
     "pageMetaTitle": "{name}: prices at every chain",
     "pageMetaDescription": "{tagline}. {count, plural, one {{countText} product} other {{countText} products}} compared at every chain in North Macedonia.",
-    "noneInSeason": "Nothing is in season right now. Collections appear here for the holidays and the fasts."
+    "noneInSeason": "Nothing is in season right now. Collections appear here for the holidays and the fasts.",
+    "offSeason": "This collection is out of season. It comes back on {day}; the products and prices are today’s."
   }
 }

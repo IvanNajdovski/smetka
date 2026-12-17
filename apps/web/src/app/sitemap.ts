@@ -34,20 +34,15 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry('/chains', 'daily', 0.7), // each chain's page: /sitemap_chains.xml
     entry('/brands', 'weekly', 0.6), // each brand's page: /sitemap_brands.xml
     entry('/companies', 'weekly', 0.5), // each company's page: /sitemap_manufacturers.xml
-    entry('/collections', 'weekly', 0.6),
+    // /collections and the collections in season: /sitemap_collections.xml
     entry('/privacy', 'weekly', 0.2),
     entry('/terms', 'weekly', 0.2),
   ];
   // no fallback: with the API down the file fails and Google retries later,
   // rather than reading a sitemap without the product pages
-  const [{ products, productImages }, collections] = await Promise.all([
-    serverApiClient.getSitemapEntries(),
-    serverApiClient.getCollections(),
-  ]);
+  const { products, productImages } = await serverApiClient.getSitemapEntries();
   return [
     ...home,
-    // the collections in season: out of season their pages are 404s
-    ...collections.items.filter((c) => c.active && c.total > 0).map((c) => entry(`/collections/${c.slug}`, 'daily', 0.6)),
     ...products.map((id) => {
       const image = productImages?.[id];
       return entry(`/products/${id}`, 'daily', 0.6, image ? [resolveAssetUrl(image)] : undefined);
