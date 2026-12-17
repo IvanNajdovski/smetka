@@ -8,13 +8,13 @@ export const LANDING_PRODUCTS_PAGE_SIZE = 12;
 /** the home brand section shows two brands, then two more per click */
 const LANDING_BRANDS_PAGE_SIZE = 2;
 
-const LANDING_HERO_QUERY_KEY = ['landing', 'hero'];
+export const LANDING_HERO_QUERY_KEY = ['landing', 'hero'];
 
 // the API caches this for 10 minutes and the stats change once a day
 export const useLandingHeroQuery = () =>
   useQuery({ queryKey: LANDING_HERO_QUERY_KEY, queryFn: landingService.getLandingHero, staleTime: 10 * 60 * 1000 });
 
-const LANDING_HERO_CHAINS_QUERY_KEY = ['landing', 'hero', 'chains'];
+export const LANDING_HERO_CHAINS_QUERY_KEY = ['landing', 'hero', 'chains'];
 
 // the hero's quick part (tabs, logos, flyers, all brands): shown before the highlights arrive
 export const useLandingHeroChainsQuery = (enabled = true) =>

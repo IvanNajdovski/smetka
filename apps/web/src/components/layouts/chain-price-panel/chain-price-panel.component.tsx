@@ -6,6 +6,8 @@ import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronDownIcon, Informatio
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
+import { formatLongDay } from '@/utils/helpers/date.helpers';
+import { formatCount } from '@/utils/helpers/price.helpers';
 
 import { PRICE_BAR_FULL_PCT, PRICE_LEVEL_EVEN_PCT, PRICE_LEVEL_VISIBLE_DEPARTMENTS } from './chain-price-panel.constants';
 import type { IChainPricePanelProps } from './chain-price-panel.types';
@@ -41,7 +43,7 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
           <p className="mt-1 text-3xl font-semibold tracking-tight text-foreground">
             {even ? t('priceEven') : overall < 0 ? t('priceBelow', { pct: -overall }) : t('priceAbove', { pct: overall })}
           </p>
-          <p className="mt-0.5 text-sm text-ink-2">{t('priceCompared', { count: priceLevel.productsCompared })}</p>
+          <p className="mt-0.5 text-sm text-ink-2">{t('priceCompared', { count: priceLevel.productsCompared, countText: formatCount(priceLevel.productsCompared, locale) })}</p>
 
           <ul id={`price-departments-${chainSlug}`} className="mt-4 flex flex-col gap-3 sm:gap-2">
             {departments.map((d) => {
@@ -103,9 +105,9 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
           </div>
           <p className="text-sm text-ink-2">
             {t('priceMovesSince', {
-              since: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
-                new Date(priceMoves.since),
-              ),
+              // by hand: Intl prints mk/sq differently in Node and Chrome,
+              // and the hero is server-rendered (React error #418)
+              since: formatLongDay(priceMoves.since, locale),
             })}
           </p>
           <p id={`price-info-${chainSlug}`} hidden={!showInfo} className="mt-2 text-sm text-ink-2">
@@ -116,11 +118,11 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
               <p className="mt-1.5 flex flex-col gap-1 text-base font-medium text-foreground">
                 <span className="inline-flex items-center gap-1">
                   <ArrowDownIcon aria-hidden className="size-4 text-teal" />
-                  {t('pricesDown', { count: priceMoves.down })}
+                  {t('pricesDown', { count: priceMoves.down, countText: formatCount(priceMoves.down, locale) })}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <ArrowUpIcon aria-hidden className="size-4 text-amber" />
-                  {t('pricesUp', { count: priceMoves.up })}
+                  {t('pricesUp', { count: priceMoves.up, countText: formatCount(priceMoves.up, locale) })}
                 </span>
               </p>
               {priceMoves.topDepartment ? (
@@ -136,7 +138,7 @@ export const ChainPricePanel = ({ chainSlug, priceLevel, priceMoves, flyers }: I
               ) : null}
             </>
           ) : (
-            <p className="mt-1.5 text-base text-ink-2">{t('pricesSteady', { count: priceMoves.compared })}</p>
+            <p className="mt-1.5 text-base text-ink-2">{t('pricesSteady', { count: priceMoves.compared, countText: formatCount(priceMoves.compared, locale) })}</p>
           )}
         </section>
       ) : null}
