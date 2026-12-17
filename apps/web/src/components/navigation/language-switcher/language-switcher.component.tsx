@@ -25,7 +25,8 @@ export const LanguageSwitcher = () => {
   return (
     <Menu>
       <MenuButton
-        aria-label={`${t('language')}: ${current.name}`}
+        // the name starts with the visible code (МК), as voice control users say what they see
+        aria-label={`${current.short} · ${t('language')}: ${current.name}`}
         className="flex items-center gap-0.5 rounded-control px-2 py-2 text-xs font-medium text-slate transition-colors hover:bg-ink-2/5 hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:text-ink-2"
       >
         {current.short}

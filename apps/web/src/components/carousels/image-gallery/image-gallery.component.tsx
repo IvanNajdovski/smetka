@@ -48,7 +48,16 @@ export const ImageGallery = ({ images, alt, href, onOpen, full = false, classNam
   // click that ends a drag, so a swipe doesn't open the page
   const linked = (img: ReactNode, i: number) =>
     href ? (
-      <Link href={href} onClick={onOpen} draggable={false} tabIndex={i === 0 ? undefined : -1} className="block h-full">
+      <Link
+        href={href}
+        onClick={onOpen}
+        draggable={false}
+        tabIndex={i === 0 ? undefined : -1}
+        // the later photos have an empty alt (a screen reader hears the name
+        // once), so their links carry the name themselves
+        aria-label={i === 0 ? undefined : alt}
+        className="block h-full"
+      >
         {img}
       </Link>
     ) : (
@@ -120,7 +129,9 @@ export const ImageGallery = ({ images, alt, href, onOpen, full = false, classNam
         <ChevronRightIcon aria-hidden className="size-4" />
       </button>
 
-      {/* each dot sits in a 14x22 px button, so a finger can hit it */}
+      {/* from sm each dot is a 24x24 px button (the smallest tap target);
+          a phone's card photo is too narrow for those (88 px), so there the
+          dots only show where you are and a swipe moves the photos */}
       <div className="absolute inset-x-0 bottom-0 flex justify-center dark:bottom-2">
         {images.map((url, i) => (
           <button
@@ -129,11 +140,16 @@ export const ImageGallery = ({ images, alt, href, onOpen, full = false, classNam
             aria-label={t('show', { n: i + 1 })}
             aria-current={i === selectedIndex}
             onClick={(e) => scrollTo(e, i)}
-            className="px-1 py-2"
+            className="hidden size-6 items-center justify-center sm:flex"
           >
             <span aria-hidden className={`block size-1.5 rounded-full transition-colors ${i === selectedIndex ? 'bg-ink' : 'bg-ink/30'}`} />
           </button>
         ))}
+        <span aria-hidden className="flex gap-1 py-2 sm:hidden">
+          {images.map((url, i) => (
+            <span key={url} className={`block size-1.5 rounded-full transition-colors ${i === selectedIndex ? 'bg-ink' : 'bg-ink/30'}`} />
+          ))}
+        </span>
       </div>
     </div>
   );

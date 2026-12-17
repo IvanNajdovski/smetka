@@ -334,7 +334,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   rest are empty frames (every slide at once was ~22k DOM nodes and
   seconds of blocked main thread). Everything the hero prints is now
   server-rendered, so no `Intl`, `#` or `{n, number}` in it: counts go
-  through `formatCount()` as `{countText}`, dates through `date.helpers`;
+  through `formatCount()` as `{countText}`, dates through `date.helpers`.
+  `products-section` and `brand-spotlight` come in through
+  `layouts/home-lazy-sections`: `next/dynamic` (`ssr: false`) inside
+  `layouts/lazy-section`, drawn only when 800 px from the screen or when
+  the address's hash names them (the footer's links), then scrolled to;
+  a new lower home section goes the same way;
   each highlight row is its own Embla row of `product-card`s, with "View
   all" under the claim; under them the chain's own brands on an `inline`
   `brand-ribbon`), then `layouts/products-section` (two tabs, Promotions and
