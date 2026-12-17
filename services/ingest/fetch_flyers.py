@@ -16,6 +16,13 @@ R2 copy if it had none). Every finder was checked live on 2026-12-17; a
 site change makes that chain's finder return nothing (reported, the others
 go on).
 
+A flyer that is no longer valid loses its files (user rule): once its
+valid_to has passed, or its chain's fetch succeeded today without it (the
+chain replaced it), its PDF and cover are deleted from R2 and the row's
+URLs cleared; the row stays as a record of what ran when. Files from before
+R2 (/uploads/flyers/ on the NAS disk) are deleted the same way, and the
+folder is emptied once no row points into it.
+
     uv run fetch_flyers.py [chain ...]      # default: FINDERS' chains
 """
 
@@ -30,6 +37,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import unquote, urljoin
 
 import httpx
@@ -38,6 +46,8 @@ from PIL import Image
 
 import db
 import image_store
+
+UPLOADS = Path(__file__).resolve().parents[2] / 'data' / 'uploads'
 
 MAX_PDF_BYTES = 80 * 1024 * 1024
 MAX_PAGE_BYTES = 15 * 1024 * 1024
@@ -323,6 +333,46 @@ def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt
     return 'new' if cur.fetchone()[0] else 'seen'
 
 
+def _delete_file(url: str) -> None:
+    if url.startswith('/uploads/flyers/'):
+        (UPLOADS / url.removeprefix('/uploads/')).unlink(missing_ok=True)
+    elif _on_r2(url):
+        image_store.delete_flyer_file(url)
+
+
+def retire(cur, today: dt.date, chain_ids: list[str]) -> int:
+    """Deletes the files of flyers no longer valid: expired at any chain, or
+    not seen today at a chain whose fetch succeeded today (chain_ids), and
+    clears their URLs. Returns how many flyers it cleared."""
+    cur.execute(
+        """select id, pdf_url, cover_url from chain_flyers
+           where (pdf_url is not null or cover_url is not null)
+             and (valid_to < %s or (chain_id = any(%s::uuid[]) and last_seen < %s))""",
+        (today, chain_ids, today))
+    rows = cur.fetchall()
+    for flyer_id, pdf_url, cover_url in rows:
+        for url in (pdf_url, cover_url):
+            if url:
+                _delete_file(url)
+        cur.execute('update chain_flyers set pdf_url = null, cover_url = null where id = %s', (flyer_id,))
+    return len(rows)
+
+
+def sweep_disk(cur) -> int:
+    """Pre-R2 flyer files on this machine's disk: once no row points at
+    /uploads/flyers/ any more, every file left there is deleted."""
+    folder = UPLOADS / 'flyers'
+    cur.execute("select count(*) from chain_flyers where pdf_url like '/uploads/flyers/%%' or cover_url like '/uploads/flyers/%%'")
+    if cur.fetchone()[0] or not folder.is_dir():
+        return 0
+    files = [f for f in folder.rglob('*') if f.is_file()]
+    for f in files:
+        f.unlink()
+    for d in sorted((d for d in folder.rglob('*') if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+        d.rmdir()
+    return len(files)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('chains', nargs='*')
@@ -330,6 +380,7 @@ def main() -> int:
     slugs = args.chains or list(FINDERS)
     today = dt.date.today()
     failed = []
+    fetched: list[str] = []
     with db.connect() as conn, conn.cursor() as cur, \
             httpx.Client(headers=UA, timeout=60, follow_redirects=True) as http:
         cur.execute('select slug, id::text from chains where slug = any(%s)', (slugs,))
@@ -350,10 +401,16 @@ def main() -> int:
                     state = store(http, cur, ids[slug], slug, f, today, position)
                     print(f'{slug}: {state} {f.title!r} {f.valid_from or ""}..{f.valid_to or ""}', flush=True)
                 conn.commit()
+                fetched.append(ids[slug])
             except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
                 conn.rollback()
                 failed.append(slug)
                 print(f'{slug}: FAILED {e}', flush=True)
+        # after the fetches, so a flyer re-listed today is never deleted
+        cleared = retire(cur, today, fetched)
+        conn.commit()
+        swept = sweep_disk(cur)
+        print(f'retired {cleared} flyer(s) no longer valid; {swept} old file(s) removed from disk', flush=True)
     if failed:
         print(f'failed: {", ".join(failed)}')
     return 1 if failed else 0

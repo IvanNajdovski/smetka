@@ -339,7 +339,13 @@ live before assuming it matches anything here.
   links on the homepage, "флаер" first; links with dd-mm-dd-mm dates only
   while they cover today, old club offers stay linked for months). A
   finder that finds nothing fails that chain only and the script exits 1.
-  Rows from before R2 still hold `/uploads/flyers/...` paths (expired).
+  A flyer no longer valid loses its files (user rule, `retire()`): once
+  its `valid_to` has passed, or its chain's fetch succeeded that day
+  without it (replaced), its PDF and cover are deleted from R2 and the
+  row's URLs cleared (the row stays). Pre-R2 files under
+  `data/uploads/flyers/` are deleted the same way, and `sweep_disk()`
+  empties that folder once no row points into it (the NAS's copy goes on
+  its first run with this code).
 
 **Store locations** (on demand only, user decision 2026-11-24: never in a cron job or the ingest worker): the web chain page's map.
 `stores.geocode_source` says where a pin came from (migration 0070):

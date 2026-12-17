@@ -122,6 +122,15 @@ def store_flyer_file(key: str, body: bytes, content_type: str) -> str:
     return f"{public_base()}/{key}"
 
 
+def delete_flyer_file(url: str) -> None:
+    """Deletes a flyer's PDF or cover from R2 (an expired or replaced
+    flyer); only URLs under our flyers/ folder."""
+    prefix = f"{public_base()}/flyers/"
+    if not public_base() or not url.startswith(prefix):
+        raise ValueError(f"not an R2 flyer URL: {url}")
+    _client().delete_object(Bucket=os.environ["CLOUDFLARE_R2_BUCKET_NAME"], Key=url[len(public_base()) + 1:])
+
+
 def stage_review(file_name: str, body: bytes) -> str:
     """Copies a suggestion's file to R2 as review/<file name> (unchanged)
     and returns its URL. Never saved in an image column; the admin moves it
