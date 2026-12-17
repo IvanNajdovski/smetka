@@ -252,11 +252,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   shortest straight-line order (`routeOrder`); the cards follow the shown
   order. "Route in Google Maps" links every stop with no `origin`, so our
   location never goes in a URL. The page is `noindex`.
-- **Notifications** (signed in, accounts on): the header's
-  `buttons/notification-bell-button` opens `modals/notifications-panel-modal`
-  (the inbox sliding in from the right); the user menu shows the unread
-  count and links `/notifications` (`layouts/notifications-page`, out of
-  robots and analytics). Both draw `layouts/notification-inbox` (All /
+- **Notifications** (signed in, accounts on): no bell in the header (the
+  user asked to drop it, 2026-12-17); the user menu's avatar carries the
+  unread count and links `/notifications` (`layouts/notifications-page`,
+  out of robots and analytics), which draws `layouts/notification-inbox` (All /
   Unread, a type filter, entries grouped by kind as
   `cards/notification-card`, "Mark all as read", and Settings:
   `layouts/notification-preferences`, which turns this browser's push on

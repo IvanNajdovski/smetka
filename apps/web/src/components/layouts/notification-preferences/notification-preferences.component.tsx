@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightIcon, ArrowTopRightOnSquareIcon, BellAlertIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, BellAlertIcon } from '@heroicons/react/24/outline';
 import type { INotificationPreferences, NotificationKindEnum } from '@smetka/shared-types';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -16,11 +16,9 @@ import { Link } from '@/i18n/navigation';
 import type { TLocale } from '@/i18n/routing';
 import { BrowserPushStateEnum, NOTIFICATION_KINDS, NOTIFICATION_KIND_KEYS } from '@/utils/constants/notifications.constants';
 
-import type { INotificationPreferencesProps } from './notification-preferences.types';
-
 // the inbox's settings: this browser's push on or off, each kind in the
 // inbox (and, with push on, as a pop-up too), links to the product and list settings
-export const NotificationPreferences = ({ isPanel }: INotificationPreferencesProps) => {
+export const NotificationPreferences = () => {
   const t = useTranslations('Notifications');
   const locale = useLocale() as TLocale;
   const preferences = useNotificationPreferencesQuery();
@@ -86,7 +84,7 @@ export const NotificationPreferences = ({ isPanel }: INotificationPreferencesPro
             {t('error')}
           </p>
         ) : null}
-        <div className={`grid gap-3 ${isPanel ? '' : 'md:grid-cols-2'}`}>
+        <div className="grid gap-3 md:grid-cols-2">
           {NOTIFICATION_KINDS.map((kind) => {
             const Icon = NOTIFICATION_KIND_ICONS[kind];
             const keys = NOTIFICATION_KIND_KEYS[kind];
@@ -129,12 +127,10 @@ export const NotificationPreferences = ({ isPanel }: INotificationPreferencesPro
           <Link
             key={path}
             href={path}
-            target={isPanel ? '_blank' : undefined}
-            rel="noopener"
             className="flex items-center justify-between gap-2 py-4 text-sm font-medium text-teal hover:underline"
           >
             {t(path === '/lists' ? 'listSettings' : 'productSettings')}
-            {isPanel ? <ArrowTopRightOnSquareIcon aria-hidden className="size-4 shrink-0" /> : <ArrowRightIcon aria-hidden className="size-4 shrink-0" />}
+            <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
           </Link>
         ))}
       </nav>
