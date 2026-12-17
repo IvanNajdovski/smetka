@@ -1078,6 +1078,7 @@ export class LandingService implements OnApplicationBootstrap {
       const size = new Map(sizes.map((r) => [r.chain_id, Number(r.products)]));
 
       const flyers = await this.db.execute<{
+        id: string;
         chain_id: string;
         title: string | null;
         viewer_url: string;
@@ -1087,7 +1088,7 @@ export class LandingService implements OnApplicationBootstrap {
         valid_to: string | null;
       }>(sql`
         -- the flyers seen in the chain's latest fetch that haven't expired
-        select f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
+        select f.id, f.chain_id, f.title, f.viewer_url, f.pdf_url, f.cover_url,
                f.valid_from::text as valid_from, f.valid_to::text as valid_to
         from chain_flyers f join chains ch on ch.id = f.chain_id and ch.enabled
         where f.last_seen = (select max(l.last_seen) from chain_flyers l where l.chain_id = f.chain_id)
@@ -1098,6 +1099,7 @@ export class LandingService implements OnApplicationBootstrap {
         const list = flyersByChain.get(f.chain_id) ?? [];
         flyersByChain.set(f.chain_id, list);
         list.push({
+          id: f.id,
           title: f.title ?? undefined,
           viewerUrl: f.viewer_url,
           pdfUrl: f.pdf_url ?? undefined,

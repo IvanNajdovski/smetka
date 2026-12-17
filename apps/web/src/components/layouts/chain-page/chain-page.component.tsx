@@ -164,7 +164,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                   <h2 id="flyers-heading" className="mb-2.5 text-xs font-medium tracking-wide text-slate uppercase">
                     {t('flyersTitle', { chain: chain.name })}
                   </h2>
-                  <FlyerLinkList flyers={data.flyers} chainName={chain.name} />
+                  <FlyerLinkList flyers={data.flyers} chainName={chain.name} chainSlug={chainSlug} />
                 </section>
               ) : null}
             </div>

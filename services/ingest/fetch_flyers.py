@@ -4,12 +4,24 @@ keeps the page's order (0 = the main one, e.g. Spar's national catalog
 before its town catalogs); expired ones (valid_to before today, or a Zito
 link whose dates don't cover today) are skipped.
 
-PDFs are copied to data/uploads/flyers/<chain>/<hash>.pdf with a cover
-rendered from page 1; flipbooks without a file (KAM on issuu, Ramstore on
-fliphtml5, Zito's Real3D pages) get their cover image and a link to the
-chain's own viewer. A flyer seen again only moves last_seen. Every finder
-was checked live on 2026-11-20; a site change makes that chain's finder
-return nothing (reported, the others go on).
+Every flyer goes to R2 (image_store.store_flyer_file) as
+flyers/<chain>/<hash>.pdf plus a page-1 cover, flyers/<chain>/<hash>-cover.webp;
+the site shows the PDF in its own viewer. A chain's PDF is copied as is.
+Flipbooks whose page images are public become a PDF of those pages (KAM's
+issuu pages image.isu.pub/<doc>/jpg/page_N.jpg, walked until one is
+missing; Zito's Real3D page list). Ramstore's fliphtml5 hides its page
+list in an obfuscated config, so it keeps only its cover and a link to the
+chain's own viewer. A flyer seen again only moves last_seen (and gets its
+R2 copy if it had none). Every finder was checked live on 2026-12-17; a
+site change makes that chain's finder return nothing (reported, the others
+go on).
+
+A flyer that is no longer valid loses its files (user rule): once its
+valid_to has passed, or its chain's fetch succeeded today without it (the
+chain replaced it), its PDF and cover are deleted from R2 and the row's
+URLs cleared; the row stays as a record of what ran when. Files from before
+R2 (/uploads/flyers/ on the NAS disk) are deleted the same way, and the
+folder is emptied once no row points into it.
 
     uv run fetch_flyers.py [chain ...]      # default: FINDERS' chains
 """
@@ -23,21 +35,24 @@ import html
 import io
 import json
 import re
-import subprocess
 import sys
-import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote, urljoin
 
 import httpx
+import pypdfium2 as pdfium
 from PIL import Image
 
 import db
+import image_store
 
-ROOT = Path(__file__).resolve().parents[2]
-UPLOADS = ROOT / 'data' / 'uploads'
+UPLOADS = Path(__file__).resolve().parents[2] / 'data' / 'uploads'
+
 MAX_PDF_BYTES = 80 * 1024 * 1024
+MAX_PAGE_BYTES = 15 * 1024 * 1024
+MAX_PAGES = 120
+PAGE_MAX_SIDE = 2200  # a flipbook page in the PDF we build: readable zoomed in, ~0.5 MB
 COVER_WIDTH = 720
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'}
 
@@ -50,6 +65,9 @@ class Found:
     cover_url: str | None = None
     valid_from: dt.date | None = None
     valid_to: dt.date | None = None
+    # a flipbook's page images, in order, or a pattern with {n} walked from 1
+    page_urls: list[str] = field(default_factory=list)
+    page_pattern: str | None = None
 
 
 DATE_RANGE_RE = re.compile(r'(\d{1,2})(?:\.(\d{1,2}))?\.?\s*[-–]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})')
@@ -136,7 +154,10 @@ def find_kam(http: httpx.Client) -> list[Found]:
     name = html.unescape(title.group(1)) if title else doc
     start, end = date_range(name)
     shown = f'Леток {start:%d.%m}–{end:%d.%m.%Y}' if start and end else 'Леток'
-    return [Found(viewer, shown, cover_url=cover.group(1) if cover else None, valid_from=start, valid_to=end)]
+    doc_id = re.search(r'image\.isu\.pub/([\w-]+)/jpg/page_1', p)
+    pattern = f'https://image.isu.pub/{doc_id.group(1)}/jpg/page_{{n}}.jpg' if doc_id else None
+    return [Found(viewer, shown, cover_url=cover.group(1) if cover else None, valid_from=start, valid_to=end,
+                  page_pattern=pattern)]
 
 
 def find_ramstore(http: httpx.Client) -> list[Found]:
@@ -164,7 +185,7 @@ def find_zito(http: httpx.Client) -> list[Found]:
         pages = [u.replace('\\/', '/') for u in re.findall(r'"src":"(https:[^"]+?\.(?:png|jpe?g|webp))"', t)]
         if pages:
             title = 'Флаер понуда' if 'флаер' in name.lower() else name.replace('-', ' ').capitalize()
-            out.append(Found(link, title, cover_url=pages[0]))
+            out.append(Found(link, title, cover_url=pages[0], page_urls=list(dict.fromkeys(pages))))
     return out
 
 
@@ -186,12 +207,13 @@ FINDERS = {
 }
 
 
-def _webp(img: Image.Image, dest: Path) -> None:
+def _cover_webp(img: Image.Image) -> bytes:
     img = img.convert('RGB')
     if img.width > COVER_WIDTH:
         img = img.resize((COVER_WIDTH, round(img.height * COVER_WIDTH / img.width)), Image.LANCZOS)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    img.save(dest, 'WEBP', quality=82)
+    buf = io.BytesIO()
+    img.save(buf, 'WEBP', quality=82)
+    return buf.getvalue()
 
 
 def _download(http: httpx.Client, url: str, limit: int) -> bytes:
@@ -205,45 +227,95 @@ def _download(http: httpx.Client, url: str, limit: int) -> bytes:
     return bytes(buf)
 
 
-def _pdf_cover(pdf: Path, dest: Path) -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(['pdftoppm', '-f', '1', '-l', '1', '-r', '90', '-png', str(pdf), f'{tmp}/c'],
-                       check=True, timeout=120, capture_output=True)
-        page = next(Path(tmp).glob('c*.png'))
-        with Image.open(page) as img:
-            _webp(img, dest)
+def pdf_cover(pdf: bytes) -> bytes:
+    """Page 1 of a PDF as the cover (pypdfium2, which pdfplumber already
+    brings: the NAS image has no poppler, so pdftoppm failed there)."""
+    doc = pdfium.PdfDocument(pdf)
+    try:
+        page = doc[0]
+        img = page.render(scale=COVER_WIDTH / page.get_width()).to_pil()
+        return _cover_webp(img)
+    finally:
+        doc.close()
+
+
+def _page_images(http: httpx.Client, f: Found) -> list[bytes]:
+    """A flipbook's pages: the listed URLs, or the pattern walked from page 1
+    until a page is missing (issuu answers 403 past the end)."""
+    if f.page_urls:
+        return [_download(http, u, MAX_PAGE_BYTES) for u in f.page_urls[:MAX_PAGES]]
+    pages: list[bytes] = []
+    for n in range(1, MAX_PAGES + 1):
+        try:
+            pages.append(_download(http, f.page_pattern.format(n=n), MAX_PAGE_BYTES))
+        except httpx.HTTPStatusError as e:
+            if n > 1 and e.response.status_code in (403, 404):
+                break
+            raise
+    return pages
+
+
+def pages_to_pdf(pages: list[bytes]) -> bytes:
+    """One PDF page per image (JPEG inside, longest side PAGE_MAX_SIDE)."""
+    images = []
+    for body in pages:
+        with Image.open(io.BytesIO(body)) as im:
+            im = im.convert('RGB')
+            im.thumbnail((PAGE_MAX_SIDE, PAGE_MAX_SIDE), Image.LANCZOS)
+            images.append(im)
+    if not images:
+        raise ValueError('the flipbook has no pages')
+    buf = io.BytesIO()
+    images[0].save(buf, 'PDF', save_all=True, append_images=images[1:], resolution=150, quality=80)
+    return buf.getvalue()
+
+
+def _on_r2(url: str | None) -> bool:
+    base = image_store.public_base()
+    return bool(url and base and url.startswith(f'{base}/flyers/'))
 
 
 def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt.date, position: int) -> str:
-    folder = UPLOADS / 'flyers' / slug
-    pdf_rel = cover_rel = None
+    """Archives one flyer on R2 and upserts its row. The row's key is the
+    hash of the chain's PDF, or for a flipbook of its cover (as before R2, so
+    rows stay the same flyer); a flyer already on R2 isn't sent again."""
+    pdf: bytes | None = None
+    cover: bytes | None = None
     if f.pdf_url:
-        data = _download(http, f.pdf_url, MAX_PDF_BYTES)
-        if not data.startswith(b'%PDF'):
+        pdf = _download(http, f.pdf_url, MAX_PDF_BYTES)
+        if not pdf.startswith(b'%PDF'):
             raise ValueError(f'{f.pdf_url}: not a PDF')
-        digest = hashlib.sha256(data).hexdigest()
-        pdf_path = folder / f'{digest[:16]}.pdf'
-        cover_path = folder / f'{digest[:16]}-cover.webp'
-        if not pdf_path.exists():
-            folder.mkdir(parents=True, exist_ok=True)
-            pdf_path.write_bytes(data)
-        if not cover_path.exists():
-            if f.cover_url:
-                with Image.open(io.BytesIO(_download(http, f.cover_url, 20 * 1024 * 1024))) as img:
-                    _webp(img, cover_path)
-            else:
-                _pdf_cover(pdf_path, cover_path)
-        pdf_rel = f'/uploads/flyers/{slug}/{pdf_path.name}'
+        digest = hashlib.sha256(pdf).hexdigest()
     elif f.cover_url:
-        data = _download(http, f.cover_url, 30 * 1024 * 1024)
-        digest = hashlib.sha256(data).hexdigest()
-        cover_path = folder / f'{digest[:16]}-cover.webp'
-        if not cover_path.exists():
-            with Image.open(io.BytesIO(data)) as img:
-                _webp(img, cover_path)
+        cover_src = _download(http, f.cover_url, 30 * 1024 * 1024)
+        digest = hashlib.sha256(cover_src).hexdigest()
+        with Image.open(io.BytesIO(cover_src)) as img:
+            cover = _cover_webp(img)
     else:
         raise ValueError('neither a PDF nor a cover')
-    cover_rel = f'/uploads/flyers/{slug}/{cover_path.name}'
+
+    cur.execute('select pdf_url, cover_url from chain_flyers where chain_id = %s and content_hash = %s',
+                (chain_id, digest))
+    row = cur.fetchone()
+    have_pdf, have_cover = (row or (None, None))
+    flipbook = bool(f.page_urls or f.page_pattern)
+    key = f'flyers/{slug}/{digest[:16]}'
+
+    pdf_url = have_pdf if _on_r2(have_pdf) else None
+    if pdf_url is None and pdf is None and flipbook:
+        pdf = pages_to_pdf(_page_images(http, f))
+    if pdf_url is None and pdf is not None:
+        pdf_url = image_store.store_flyer_file(f'{key}.pdf', pdf, 'application/pdf')
+
+    cover_url = have_cover if _on_r2(have_cover) else None
+    if cover_url is None:
+        if cover is None and f.cover_url:
+            with Image.open(io.BytesIO(_download(http, f.cover_url, 20 * 1024 * 1024))) as img:
+                cover = _cover_webp(img)
+        if cover is None:
+            cover = pdf_cover(pdf)
+        cover_url = image_store.store_flyer_file(f'{key}-cover.webp', cover, 'image/webp')
+
     cur.execute(
         """insert into chain_flyers (chain_id, title, viewer_url, source_url, pdf_url, cover_url,
                content_hash, valid_from, valid_to, first_seen, last_seen, position)
@@ -251,12 +323,54 @@ def store(http: httpx.Client, cur, chain_id: str, slug: str, f: Found, today: dt
            on conflict (chain_id, content_hash) do update set last_seen = excluded.last_seen,
              position = excluded.position,
              title = excluded.title, viewer_url = excluded.viewer_url,
+             pdf_url = coalesce(excluded.pdf_url, chain_flyers.pdf_url),
+             cover_url = coalesce(excluded.cover_url, chain_flyers.cover_url),
              valid_from = coalesce(excluded.valid_from, chain_flyers.valid_from),
              valid_to = coalesce(excluded.valid_to, chain_flyers.valid_to)
            returning (xmax = 0)""",
-        (chain_id, f.title, f.viewer_url, f.pdf_url or f.cover_url, pdf_rel, cover_rel, digest,
+        (chain_id, f.title, f.viewer_url, f.pdf_url or f.cover_url, pdf_url, cover_url, digest,
          f.valid_from, f.valid_to, today, today, position))
     return 'new' if cur.fetchone()[0] else 'seen'
+
+
+def _delete_file(url: str) -> None:
+    if url.startswith('/uploads/flyers/'):
+        (UPLOADS / url.removeprefix('/uploads/')).unlink(missing_ok=True)
+    elif _on_r2(url):
+        image_store.delete_flyer_file(url)
+
+
+def retire(cur, today: dt.date, chain_ids: list[str]) -> int:
+    """Deletes the files of flyers no longer valid: expired at any chain, or
+    not seen today at a chain whose fetch succeeded today (chain_ids), and
+    clears their URLs. Returns how many flyers it cleared."""
+    cur.execute(
+        """select id, pdf_url, cover_url from chain_flyers
+           where (pdf_url is not null or cover_url is not null)
+             and (valid_to < %s or (chain_id = any(%s::uuid[]) and last_seen < %s))""",
+        (today, chain_ids, today))
+    rows = cur.fetchall()
+    for flyer_id, pdf_url, cover_url in rows:
+        for url in (pdf_url, cover_url):
+            if url:
+                _delete_file(url)
+        cur.execute('update chain_flyers set pdf_url = null, cover_url = null where id = %s', (flyer_id,))
+    return len(rows)
+
+
+def sweep_disk(cur) -> int:
+    """Pre-R2 flyer files on this machine's disk: once no row points at
+    /uploads/flyers/ any more, every file left there is deleted."""
+    folder = UPLOADS / 'flyers'
+    cur.execute("select count(*) from chain_flyers where pdf_url like '/uploads/flyers/%%' or cover_url like '/uploads/flyers/%%'")
+    if cur.fetchone()[0] or not folder.is_dir():
+        return 0
+    files = [f for f in folder.rglob('*') if f.is_file()]
+    for f in files:
+        f.unlink()
+    for d in sorted((d for d in folder.rglob('*') if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+        d.rmdir()
+    return len(files)
 
 
 def main() -> int:
@@ -266,6 +380,7 @@ def main() -> int:
     slugs = args.chains or list(FINDERS)
     today = dt.date.today()
     failed = []
+    fetched: list[str] = []
     with db.connect() as conn, conn.cursor() as cur, \
             httpx.Client(headers=UA, timeout=60, follow_redirects=True) as http:
         cur.execute('select slug, id::text from chains where slug = any(%s)', (slugs,))
@@ -286,10 +401,16 @@ def main() -> int:
                     state = store(http, cur, ids[slug], slug, f, today, position)
                     print(f'{slug}: {state} {f.title!r} {f.valid_from or ""}..{f.valid_to or ""}', flush=True)
                 conn.commit()
-            except (httpx.HTTPError, ValueError, OSError, subprocess.SubprocessError) as e:
+                fetched.append(ids[slug])
+            except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
                 conn.rollback()
                 failed.append(slug)
                 print(f'{slug}: FAILED {e}', flush=True)
+        # after the fetches, so a flyer re-listed today is never deleted
+        cleared = retire(cur, today, fetched)
+        conn.commit()
+        swept = sweep_disk(cur)
+        print(f'retired {cleared} flyer(s) no longer valid; {swept} old file(s) removed from disk', flush=True)
     if failed:
         print(f'failed: {", ".join(failed)}')
     return 1 if failed else 0

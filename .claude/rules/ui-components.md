@@ -62,6 +62,8 @@ kind-by-kind to what each app actually ends up needing):
   `#hash`, the home page's lower sections (`home-lazy-sections`);
   `notification-inbox`, `notification-preferences`, `notifications-page`:
   the notification inbox, its settings and `/notifications`;
+  `flyer-viewer`: a chain flyer's PDF in pdf.js, one
+  `flyer-pdf-page` per page;
   `site-footer`: every page's footer, rendered after `<main>` like the
   header before it; `account-shell`: the account pages' tabs, title and
   logged-out guard)

@@ -82,10 +82,14 @@ export interface ILandingBrandRef {
 
 /** a chain's current flyer, archived by services/ingest's fetch_flyers.py */
 export interface IChainFlyer {
+  /** chain_flyers.id: the site's viewer is /chains/<slug>/flyers/<id> */
+  id: string;
   title?: string;
   /** the chain's own page for the flyer */
   viewerUrl: string;
-  /** our archived copy, when the chain publishes a PDF (relative /uploads path) */
+  /** our archived PDF on R2 (the chain's, or one built from its flipbook pages);
+   *  absent when only the chain's own viewer has it (Ramstore). Older rows
+   *  hold a relative /uploads path. */
   pdfUrl?: string;
   coverUrl?: string;
   validFrom?: string;

@@ -42,3 +42,5 @@ next-env.d.ts
 
 # zxing-wasm reader, copied from node_modules by scripts/copy-zxing-wasm.mjs
 /public/zxing/
+# pdf.js worker for the flyer viewer, copied by scripts/copy-pdfjs-worker.mjs
+/public/pdfjs/
