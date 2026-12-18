@@ -80,7 +80,7 @@ function Editor({ close }: { close: () => void }) {
                       press={() => c.toggleLine(i.id)}
                     />
                   </View>
-                  <ProductActions goldProductId={i.id} name={i.name} />
+                  <ProductActions details={i} goldProductId={i.id} name={i.name} />
                 </View>
               ))}
               <Text className="font-semibold text-foreground">{t('destination')}</Text>
@@ -116,7 +116,7 @@ function Editor({ close }: { close: () => void }) {
               {c.rows.map((r) => (
                 <View key={r.id} className="flex-row items-center gap-3">
                   <Text className="flex-1 text-foreground">{r.name}</Text>
-                  <ProductActions goldProductId={r.id} name={r.name} />
+                  <ProductActions details={r} goldProductId={r.id} name={r.name} />
                   <TextInput
                     accessibilityLabel={r.name}
                     keyboardType="number-pad"

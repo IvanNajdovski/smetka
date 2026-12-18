@@ -46,7 +46,7 @@ export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardP
             <span className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
               {localName({ mk: item.name, en: item.nameEn })}
             </span>
-            <ProductActions goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
+            <ProductActions details={item} goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
           </li>
         ))}
       </DisclosurePanel>

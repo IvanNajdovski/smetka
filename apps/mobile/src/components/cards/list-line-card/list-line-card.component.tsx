@@ -81,7 +81,7 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
           >
             <Text className="text-base text-foreground">+</Text>
           </Pressable>
-          <ProductActions goldProductId={item.id} name={name} />
+          <ProductActions details={item} goldProductId={item.id} name={name} />
           <Pressable accessibilityRole="button" onPress={() => remove(item.id)} hitSlop={6}>
             <Text className="text-sm text-slate">{t('remove')}</Text>
           </Pressable>

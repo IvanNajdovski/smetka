@@ -134,7 +134,7 @@ export const DealSpotlight = () => {
         <Text numberOfLines={1} className="flex-1 font-medium text-foreground">
           {deal.chain.name}
         </Text>
-        <ProductActions goldProductId={deal.goldProductId} name={name} />
+        <ProductActions details={deal} goldProductId={deal.goldProductId} name={name} />
         <ListButton
           product={{ id: deal.goldProductId, name: deal.name, nameEn: deal.nameEn, imageUrl: deal.imageUrl }}
         />
@@ -164,7 +164,7 @@ export const Restock = ({ products }: { products: ITopProductSpending[] }) => {
             <Text className="text-base font-medium text-foreground">{product.name}</Text>
             <Text className="text-sm text-slate">{t('interval', { days: product.days })}</Text>
           </View>
-          <ProductActions goldProductId={product.id} name={product.name} />
+          <ProductActions details={product} goldProductId={product.id} name={product.name} />
           <ListButton product={{ id: product.id, name: product.name }} />
         </View>
       ))}

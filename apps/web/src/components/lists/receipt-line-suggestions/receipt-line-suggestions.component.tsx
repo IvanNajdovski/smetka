@@ -102,7 +102,13 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
                   {!canPick ? <span>{t('notInCatalog')}</span> : null}
                 </p>
               </div>
-              {s.goldProductId && <ProductActions goldProductId={s.goldProductId} name={name} />}
+              {s.goldProductId && (
+                <ProductActions
+                  details={{ name: s.productName, nameEn: s.productNameEn, imageUrl: s.productImageUrl }}
+                  goldProductId={s.goldProductId}
+                  name={name}
+                />
+              )}
               <button
                 type="button"
                 disabled={!canPick || match.isPending}

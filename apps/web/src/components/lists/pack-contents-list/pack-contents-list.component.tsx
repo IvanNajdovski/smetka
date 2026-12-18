@@ -54,7 +54,7 @@ export const PackContentsList = ({ items, setKind, inPacks, sectionClassName, la
           {nameOf(p)}
         </Link>
       </span>
-      <ProductActions goldProductId={p.id} name={nameOf(p)} />
+      <ProductActions details={p} goldProductId={p.id} name={nameOf(p)} />
     </>
   );
 

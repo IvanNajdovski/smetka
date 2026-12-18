@@ -23,7 +23,9 @@ export const TopProductCard = ({ product, rank }: ITopProductCardProps) => {
         </Text>
       </View>
       <Text className="text-base font-medium text-foreground">{formatDenars(product.total, locale)}</Text>
-      {product.goldProductId && <ProductActions goldProductId={product.goldProductId} name={product.name} />}
+      {product.goldProductId && (
+        <ProductActions details={product} goldProductId={product.goldProductId} name={product.name} />
+      )}
     </View>
   );
 };

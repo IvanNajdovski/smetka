@@ -65,7 +65,7 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
             imageUrl: product.imageUrl,
           }}
         />
-        <ProductActions goldProductId={product.goldProductId} name={name} />
+        <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
       </View>
     </View>
   );

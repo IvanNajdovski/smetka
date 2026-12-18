@@ -2,7 +2,12 @@
 
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { BellIcon, BellSlashIcon, HeartIcon, EllipsisHorizontalIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as SavedIcon } from '@heroicons/react/24/solid';
+import {
+  ShoppingCartIcon,
+  CheckIcon,
+  BellIcon as ActiveBellIcon,
+  HeartIcon as SavedIcon,
+} from '@heroicons/react/24/solid';
 import { useTranslations } from 'next-intl';
 import {
   useSetNotifyMutation,
@@ -11,6 +16,7 @@ import {
   useWatchlistQuietQuery,
 } from '@/api/queries/watchlist/watchlist.queries';
 import { ProductAlertsButton } from '@/components/buttons/product-alerts-button/product-alerts-button.component';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 import type { IProductActionsProps } from './product-actions.types';
@@ -20,21 +26,46 @@ export const ProductActions = (props: IProductActionsProps) => {
   return ACCOUNTS_ENABLED && isAuthenticated ? <SignedInActions {...props} /> : null;
 };
 
-const SignedInActions = ({ goldProductId, name, inline }: IProductActionsProps) => {
+const SignedInActions = ({ goldProductId, name, inline, details }: IProductActionsProps) => {
   const t = useTranslations('ProductActions');
+  const { has, toggle, isSaved } = useShoppingList();
+  const inBasket = isSaved && has(goldProductId);
+  const basketLabel = t(inBasket ? 'basketRemove' : 'basketAdd');
+  const toggleBasket = () =>
+    toggle({ id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl });
   const ids = useWatchlistIdsQuery(true);
   const saved = ids.data?.includes(goldProductId) ?? false;
   const quiet = useWatchlistQuietQuery(saved);
   const follow = useToggleFollowMutation();
   const notify = useSetNotifyMutation();
-  const enabled = saved && !!quiet.data && !quiet.data.includes(goldProductId);
+  const enabled =
+    saved &&
+    (follow.isPending && follow.variables.follow
+      ? follow.variables.notify === true
+      : !!quiet.data && !quiet.data.includes(goldProductId));
+  const status = [t('actions', { name }), saved && t('favourite'), inBasket && t('inBasket'), enabled && t('alertsOn')]
+    .filter(Boolean)
+    .join(' · ');
   const busy = follow.isPending || notify.isPending;
   const Heart = saved ? SavedIcon : HeartIcon;
   const Bell = enabled ? BellIcon : BellSlashIcon;
   const label = t(saved ? 'remove' : 'add');
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
+  const badge = 'pointer-events-none absolute grid size-4 place-items-center rounded-full bg-surface text-teal';
   const actions = (
     <>
+      {!inline && (
+        <button
+          type="button"
+          aria-pressed={inBasket}
+          disabled={!isSaved}
+          onClick={toggleBasket}
+          className="flex min-h-10 w-full items-center gap-2 rounded-control p-2 hover:bg-teal-soft disabled:opacity-50"
+        >
+          <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
+          {basketLabel}
+        </button>
+      )}
       <button
         type="button"
         disabled={busy || !ids.data}
@@ -76,12 +107,26 @@ const SignedInActions = ({ goldProductId, name, inline }: IProductActionsProps) 
     <Popover className="shrink-0">
       <PopoverButton
         type="button"
-        aria-label={t('actions', { name })}
-        title={t('actions', { name })}
-        className="relative flex size-9 items-center justify-center rounded-full border border-line bg-surface text-foreground shadow-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+        aria-label={status}
+        title={status}
+        className="relative flex size-10 items-center justify-center rounded-full border border-line bg-surface text-foreground shadow-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
       >
         <EllipsisHorizontalIcon aria-hidden className="size-5" />
-        {saved && <SavedIcon aria-hidden className="absolute -right-0.5 -top-0.5 size-3.5 text-teal" />}
+        {inBasket && (
+          <span aria-hidden className={badge + ' -left-0.5 -top-0.5'}>
+            <CheckIcon className="size-3.5" stroke="currentColor" strokeWidth={1.5} />
+          </span>
+        )}
+        {saved && (
+          <span aria-hidden className={badge + ' -right-0.5 -top-0.5'}>
+            <SavedIcon className="size-3.5" />
+          </span>
+        )}
+        {enabled && (
+          <span aria-hidden className={badge + ' -bottom-1 left-1/2 -translate-x-1/2'}>
+            <ActiveBellIcon className="size-3.5" />
+          </span>
+        )}
       </PopoverButton>
       <PopoverPanel
         anchor={{ to: 'bottom end', gap: 6, padding: 10 }}

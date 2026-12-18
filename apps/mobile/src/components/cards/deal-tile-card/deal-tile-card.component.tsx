@@ -54,7 +54,7 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
         </View>
       </Pressable>
       <View className="absolute top-1 right-1">
-        <ProductActions goldProductId={deal.goldProductId} name={name} />
+        <ProductActions details={deal} goldProductId={deal.goldProductId} name={name} />
       </View>
       <View className="mx-2.5 mt-2 flex-row items-center justify-between gap-2 border-t border-line pb-2.5 pt-2">
         <View className="flex-1">

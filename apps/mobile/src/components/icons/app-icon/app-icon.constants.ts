@@ -3,6 +3,9 @@ import { AppIconEnum } from './app-icon.types';
 // Heroicons 24/outline path data (the set apps/web uses), copied from
 // @heroicons/react so both apps draw the same icons; *Solid ones are filled
 export const APP_ICON_PATHS: Record<AppIconEnum, string[]> = {
+  [AppIconEnum.Check]: ['M4 12l5 5L20 6'],
+  [AppIconEnum.Basket]: ['M3 9h18l-2 11H5L3 9ZM7 9l4-6m6 6-4-6M9 13v3m6-3v3'],
+  [AppIconEnum.More]: ['M4 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 1 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z'],
   [AppIconEnum.Tag]: ['M3 3h9l9 9-9 9-9-9Z','M8 7a1 1 0 1 1 0 2 1 1 0 1 1 0-2Z'],
   [AppIconEnum.Pin]: ['M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z','M12 6a3 3 0 1 1 0 6 3 3 0 1 1 0-6Z'],
   [AppIconEnum.Map]: ['M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15'],
@@ -36,4 +39,4 @@ export const APP_ICON_PATHS: Record<AppIconEnum, string[]> = {
 };
 
 /** Heroicons 24/solid paths: filled, not stroked */
-export const SOLID_ICONS = new Set<AppIconEnum>([AppIconEnum.HeartSolid]);
+export const SOLID_ICONS = new Set<AppIconEnum>([AppIconEnum.HeartSolid, AppIconEnum.More]);

@@ -83,6 +83,7 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
             ) : null}
           </Pressable>
           <ProductActions
+            details={item}
             goldProductId={item.goldProductId}
             name={localName(locale, { mk: item.name, en: item.nameEn })}
           />

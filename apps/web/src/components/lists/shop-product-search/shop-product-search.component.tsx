@@ -230,7 +230,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
                       </span>
                     </span>
                   </button>
-                  <ProductActions goldProductId={p.goldProductId} name={name} />
+                  <ProductActions details={p} goldProductId={p.goldProductId} name={name} />
                   <ListButton product={product} name={name} from="search" tone="plain" className="shrink-0" />
                 </li>
               );

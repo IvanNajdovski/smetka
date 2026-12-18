@@ -155,6 +155,7 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
                 {localName(locale, { mk: item.name, en: item.nameEn })}
               </Text>
               <ProductActions
+                details={item}
                 goldProductId={item.goldProductId}
                 name={localName(locale, { mk: item.name, en: item.nameEn })}
               />

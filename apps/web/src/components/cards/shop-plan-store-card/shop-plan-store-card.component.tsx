@@ -196,7 +196,7 @@ export const ShopPlanStoreCard = ({
                   </Link>
                 )}
               </div>
-              <ProductActions goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
+              <ProductActions details={item} goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
             </li>
           ))}
         </ul>

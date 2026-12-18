@@ -92,7 +92,7 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
                   ) : null}
                 </Link>
                 <div className="absolute top-1 right-1">
-                  <ProductActions goldProductId={p.goldProductId} name={productName} />
+                  <ProductActions details={p} goldProductId={p.goldProductId} name={productName} />
                 </div>
               </li>
             );
