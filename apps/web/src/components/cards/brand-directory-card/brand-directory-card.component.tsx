@@ -68,10 +68,11 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
           {products.map((p) => {
             const productName = localName({ mk: p.name, en: p.nameEn });
             return (
-              <li key={p.goldProductId} className="relative min-w-0">
+              <li key={p.goldProductId} className="relative flex min-w-0 flex-col">
+                <ProductActions cardHeader details={p} goldProductId={p.goldProductId} name={productName} />
                 <Link
                   href={`/products/${p.goldProductId}`}
-                  className="group flex h-full flex-col gap-1.5 rounded-control p-1 focus-visible:outline-2 focus-visible:outline-teal"
+                  className="group flex flex-1 flex-col gap-1.5 rounded-control p-1 focus-visible:outline-2 focus-visible:outline-teal"
                 >
                   <span className="flex aspect-square items-center justify-center overflow-hidden rounded-control bg-photo">
                     {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
@@ -91,9 +92,6 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
                     </span>
                   ) : null}
                 </Link>
-                <div className="absolute top-1 right-1">
-                  <ProductActions details={p} goldProductId={p.goldProductId} name={productName} />
-                </div>
               </li>
             );
           })}

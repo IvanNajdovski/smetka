@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -15,14 +15,20 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { usePush } from '@/context/push/usePush.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ goldProductId, name, details }: IProductActionsProps) => {
+export const ProductActions = ({ children, goldProductId, name, details }: IProductActionsProps) => {
   const auth = useAuth();
   const signedIn = auth.isAuthenticated;
   const [open, setOpen] = useState(false);
+  const [hint, setHint] = useState<string>();
+  useEffect(() => {
+    if (!hint) return;
+    const timer = setTimeout(() => setHint(undefined), 2500);
+    return () => clearTimeout(timer);
+  }, [hint]);
   const t = useTranslations('ProductActions');
   const common = useTranslations('Common');
   const { askOnce } = usePush();
-  const { has, toggle, isSaved, isHydrated } = useShoppingList();
+  const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
   const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
   const onList = ready && has(goldProductId);
   const listLabel = t(onList ? 'listRemove' : 'listAdd');
@@ -38,9 +44,14 @@ export const ProductActions = ({ goldProductId, name, details }: IProductActions
     (follow.isPending && follow.variables.follow
       ? follow.variables.notify === true
       : !!quiet.data && !quiet.data.includes(goldProductId));
-  const status = [t('actions', { name }), saved && t('favourite'), onList && t('onList'), enabled && t('alertsOn')]
-    .filter(Boolean)
-    .join(' · ');
+  const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
+  const indicators = [
+    { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: AppIconEnum.Check },
+    { key: 'favourite', active: saved, label: t('favourite'), icon: AppIconEnum.HeartSolid },
+    { key: 'notifications', active: enabled, label: t('alertsOn'), icon: AppIconEnum.Bell },
+  ].filter(({ active }) => active);
+  const status = [t('actions', { name }), ...indicators.map(({ label }) => label)].join(' · ');
+
   const busy = follow.isPending || notify.isPending;
   const label = t(saved ? 'remove' : 'add');
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
@@ -51,7 +62,6 @@ export const ProductActions = ({ goldProductId, name, details }: IProductActions
     if (saved) notify.mutate({ goldProductId, notify: !enabled }, { onSuccess });
     else follow.mutate({ goldProductId, follow: true, notify: true }, { onSuccess });
   };
-  const badge = 'absolute h-4 w-4 items-center justify-center rounded-full bg-surface';
   const actions = (
     <View className="gap-2">
       <Pressable
@@ -105,32 +115,21 @@ export const ProductActions = ({ goldProductId, name, details }: IProductActions
       )}
     </View>
   );
-  return (
-    <>
+  const tooltip = indicators.find((entry) => entry.key === hint)?.label;
+  const menu = (
+    <View className={children ? 'absolute right-1 top-1 z-10' : 'shrink-0'}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status}
         accessibilityState={{ expanded: open }}
         hitSlop={3}
-        onPress={() => setOpen(true)}
-        className="h-10 w-10 items-center justify-center rounded-full border border-line bg-surface"
+        onPress={() => {
+          setHint(undefined);
+          setOpen(true);
+        }}
+        className="h-10 w-10 items-center justify-center rounded-full active:bg-teal-soft"
       >
         <AppIcon name={AppIconEnum.More} token="foreground" size={20} />
-        {onList && (
-          <View pointerEvents="none" className={badge + ' -left-0.5 -top-0.5'}>
-            <AppIcon name={AppIconEnum.Check} token="teal" size={14} />
-          </View>
-        )}
-        {saved && (
-          <View pointerEvents="none" className={badge + ' -right-0.5 -top-0.5'}>
-            <AppIcon name={AppIconEnum.HeartSolid} token="teal" size={14} />
-          </View>
-        )}
-        {enabled && (
-          <View pointerEvents="none" className={badge + ' -bottom-1 left-1/2 -ml-2'}>
-            <AppIcon name={AppIconEnum.Bell} token="teal" size={14} />
-          </View>
-        )}
       </Pressable>
       {open && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setOpen(false)}>
@@ -154,6 +153,40 @@ export const ProductActions = ({ goldProductId, name, details }: IProductActions
           </View>
         </Modal>
       )}
-    </>
+    </View>
+  );
+  if (!children) return menu;
+  return (
+    <View>
+      {indicators.length > 0 && (
+        <View className="z-20 flex-row items-center justify-end pr-3">
+          {indicators.map(({ key, label, icon }) => (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              className="h-6 w-6 items-center justify-center"
+              onHoverIn={() => setHint(key)}
+              onHoverOut={() => setHint(undefined)}
+              onPress={() => setHint((current) => (current === key ? undefined : key))}
+            >
+              <AppIcon name={icon} token="teal" size={16} />
+            </Pressable>
+          ))}
+          {tooltip && (
+            <View
+              pointerEvents="none"
+              className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
+            >
+              <Text className="text-xs font-medium text-paper">{tooltip}</Text>
+            </View>
+          )}
+        </View>
+      )}
+      <View>
+        {children}
+        {menu}
+      </View>
+    </View>
   );
 };

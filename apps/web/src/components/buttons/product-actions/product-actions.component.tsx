@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { BellIcon, BellSlashIcon, HeartIcon, EllipsisHorizontalIcon } from '@heroicons/react/24/outline';
 import {
@@ -23,11 +24,12 @@ import { AnalyticsServices } from '@/utils/services/analytics.services';
 import { ACCOUNTS_ENABLED } from '@/utils/constants/features.constants';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ goldProductId, name, details, from }: IProductActionsProps) => {
+export const ProductActions = ({ cardHeader, goldProductId, name, details, from }: IProductActionsProps) => {
+  const [hint, setHint] = useState<string>();
   const auth = useAuth();
   const signedIn = ACCOUNTS_ENABLED && auth.isAuthenticated;
   const t = useTranslations('ProductActions');
-  const { has, toggle, isSaved, isHydrated } = useShoppingList();
+  const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
   const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
   const onList = ready && has(goldProductId);
   const listLabel = t(onList ? 'listRemove' : 'listAdd');
@@ -45,15 +47,19 @@ export const ProductActions = ({ goldProductId, name, details, from }: IProductA
     (follow.isPending && follow.variables.follow
       ? follow.variables.notify === true
       : !!quiet.data && !quiet.data.includes(goldProductId));
-  const status = [t('actions', { name }), saved && t('favourite'), onList && t('onList'), enabled && t('alertsOn')]
-    .filter(Boolean)
-    .join(' · ');
+  const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
+  const indicators = [
+    { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: CheckIcon },
+    { key: 'favourite', active: saved, label: t('favourite'), icon: SavedIcon },
+    { key: 'notifications', active: enabled, label: t('alertsOn'), icon: ActiveBellIcon },
+  ].filter(({ active }) => active);
+  const status = [t('actions', { name }), ...indicators.map(({ label }) => label)].join(' · ');
+
   const busy = follow.isPending || notify.isPending;
   const Heart = saved ? SavedIcon : HeartIcon;
   const Bell = enabled ? BellIcon : BellSlashIcon;
   const label = t(saved ? 'remove' : 'add');
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
-  const badge = 'pointer-events-none absolute grid size-4 place-items-center rounded-full bg-surface text-teal';
   const actions = (
     <>
       <button
@@ -107,29 +113,44 @@ export const ProductActions = ({ goldProductId, name, details, from }: IProductA
     </>
   );
   return (
-    <Popover className="shrink-0">
+    <Popover className={cardHeader ? 'relative z-10 shrink-0' : 'shrink-0'}>
+      {cardHeader && indicators.length > 0 && (
+        <div data-product-status="" className="relative flex items-center justify-end pr-3 text-teal">
+          {indicators.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={label}
+              className="flex size-6 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-teal"
+              onMouseEnter={() => setHint(key)}
+              onMouseLeave={() => setHint(undefined)}
+              onFocus={() => setHint(key)}
+              onBlur={() => setHint(undefined)}
+              onClick={() => setHint(key)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setHint(undefined);
+              }}
+            >
+              <Icon aria-hidden className="size-4" />
+              {hint === key && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute right-0 top-full z-20 w-max max-w-full rounded-lg bg-ink px-2.5 py-1.5 text-left text-xs font-medium text-paper shadow-lg [overflow-wrap:anywhere]"
+                >
+                  {label}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <PopoverButton
         type="button"
         aria-label={status}
         title={status}
-        className="relative flex size-10 items-center justify-center rounded-full border border-line bg-surface text-foreground shadow-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal ${cardHeader ? 'absolute right-1 top-full mt-1 sm:right-1.5' : ''}`}
       >
         <EllipsisHorizontalIcon aria-hidden className="size-5" />
-        {onList && (
-          <span aria-hidden className={badge + ' -left-0.5 -top-0.5'}>
-            <CheckIcon className="size-3.5" stroke="currentColor" strokeWidth={1.5} />
-          </span>
-        )}
-        {saved && (
-          <span aria-hidden className={badge + ' -right-0.5 -top-0.5'}>
-            <SavedIcon className="size-3.5" />
-          </span>
-        )}
-        {enabled && (
-          <span aria-hidden className={badge + ' -bottom-1 left-1/2 -translate-x-1/2'}>
-            <ActiveBellIcon className="size-3.5" />
-          </span>
-        )}
       </PopoverButton>
       <PopoverPanel
         data-product-menu=""

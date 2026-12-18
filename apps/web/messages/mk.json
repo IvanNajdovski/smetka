@@ -1,9 +1,10 @@
 {
   "ProductActions": {
+    "addedTo": "Додадено во {list}",
     "listAdd": "Додај во листа",
     "listRemove": "Отстрани од листата",
     "onList": "Во листата",
-    "favourite": "Омилено",
+    "favourite": "Додадено во омилени",
     "alertsOn": "Вклучени известувања",
     "actions": "Дејства за {name}",
     "add": "Додај во омилени",

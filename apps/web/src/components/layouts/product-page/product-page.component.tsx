@@ -98,15 +98,16 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
       </nav>
 
       <div className="mt-4 grid items-start gap-8 md:grid-cols-2">
-        <div className="relative overflow-hidden rounded-card border border-line md:sticky md:top-6">
-          <ImageGallery images={data.imageUrls} alt={name} full />
-          <div className="absolute top-3 right-3 z-10">
-            <ProductActions
-              from="product"
-              goldProductId={data.goldProductId}
-              name={name}
-              details={{ name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}
-            />
+        <div className="md:sticky md:top-6">
+          <ProductActions
+            cardHeader
+            from="product"
+            goldProductId={data.goldProductId}
+            name={name}
+            details={{ name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}
+          />
+          <div className="overflow-hidden rounded-card border border-line">
+            <ImageGallery images={data.imageUrls} alt={name} full />
           </div>
         </div>
 

@@ -63,7 +63,15 @@ const ProductScreen = () => {
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <ScrollView contentContainerClassName="gap-6 px-5 py-4">
-        <ImageGallery imageUrls={product.imageUrls} name={name} productId={product.goldProductId} />
+        <View>
+          <ProductActions
+            details={{ name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
+            goldProductId={product.goldProductId}
+            name={name}
+          >
+            <ImageGallery imageUrls={product.imageUrls} name={name} productId={product.goldProductId} />
+          </ProductActions>
+        </View>
 
         <View className="gap-2">
           {brand ? <Text className="text-sm font-medium uppercase tracking-wide text-teal">{brand}</Text> : null}
@@ -71,11 +79,6 @@ const ProductScreen = () => {
             <Text accessibilityRole="header" className="flex-1 text-2xl font-semibold text-foreground">
               {name}
             </Text>
-            <ProductActions
-              goldProductId={product.goldProductId}
-              name={name}
-              details={{ name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
-            />
           </View>
           <Text className="text-sm text-slate">{[size, category].filter(Boolean).join(' · ')}</Text>
           {product.marketPrice !== undefined ? (
@@ -84,7 +87,6 @@ const ProductScreen = () => {
             </Text>
           ) : null}
         </View>
-
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
