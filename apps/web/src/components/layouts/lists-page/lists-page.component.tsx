@@ -1,5 +1,6 @@
 'use client';
 
+import { Combine } from '@/components/lists/list-book/combine';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -22,21 +23,34 @@ import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.
 
 // /lists: every saved shopping list as a card (photos, name, count, today's
 // estimate); a card opens it on /list to add, remove and shop (the list page
-// has no switcher: you come back here for another list); a new list starts
+// also has a switcher); a new list starts
 // empty or from the favourites, named first
+const filters = ['active', 'pinned', 'shopping', 'history', 'archived', 'all'] as const;
+const matches = (l: IShoppingListSummary, key: string) =>
+  key === 'all' ||
+  (key === 'pinned'
+    ? l.pinned && !l.archived
+    : key === 'history'
+      ? l.archived && l.tripSources
+      : key === 'archived'
+        ? l.archived && !l.tripSources
+        : key === 'shopping'
+          ? l.tripSources && !l.archived
+          : !l.archived);
 export const ListsPage = () => {
+  const labels = useTranslations('Organizer');
+  const [filter, setFilter] = useState<(typeof filters)[number]>('active');
+  const [search, setSearch] = useState('');
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
   const router = useRouter();
-  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } = useShoppingList();
+  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
+    useShoppingList();
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
   const [failed, setFailed] = useState(false);
-  const ids = useMemo(
-    () => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))],
-    [lists],
-  );
+  const ids = useMemo(() => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))], [lists]);
   const prices = useListProductsQuery(ids);
   const priceOf = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
@@ -46,13 +60,26 @@ export const ListsPage = () => {
   // a new list is named first (a suggested name, ready to type over), then opens
   const create = (fromFavourites: boolean, source?: IShoppingListSummary) =>
     openModal(ModalTypeEnum.RenameList, {
-      name: source ? tl('copyName', { name: source.name }).slice(0, 60) : tl('newListName', { number: lists.length + 1 }),
+      name: source
+        ? tl('copyName', { name: source.name }).slice(0, 60)
+        : tl('newListName', { number: lists.length + 1 }),
       isNew: true,
-      onSave: async (name: string) => {
+      preferences: source
+        ? {
+            icon: source.icon,
+            accent: source.accent,
+            budget: source.budget,
+            forKids: source.forKids,
+            preferredChainId: source.preferredChainId,
+          }
+        : undefined,
+      onSave: async (name, preferences) => {
         setIsBusy(true);
         setFailed(false);
         try {
-          const id = source ? await importList(name, source.items) : await createList(name, fromFavourites);
+          const id = source
+            ? await importList(name, source.items, preferences)
+            : await createList(name, fromFavourites, preferences);
           router.push(`/list/${id}`);
         } catch {
           setFailed(true);
@@ -105,8 +132,48 @@ export const ListsPage = () => {
   return (
     <AccountShell title={t('lists')} description={t('listsIntro')} actions={newListMenu}>
       <ListStatus />
-      {failed && <p role="alert" className="text-danger">{tl('createFailed')}</p>}
-      {prices.isError && <p role="alert" className="text-danger">{tl('pricesUnavailable')}</p>}
+      {isSaved && (
+        <div className="mb-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              className="min-w-0 flex-1 rounded-card border border-line bg-surface p-2 text-sm"
+              type="search"
+              aria-label={labels('search')}
+              placeholder={labels('search')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Combine />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {filters.map((key) => (
+              <button
+                type="button"
+                key={key}
+                disabled={key !== 'all' && !lists.some((l) => matches(l, key))}
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+                className={
+                  'rounded-control px-3 py-2 text-sm font-medium disabled:opacity-50 ' +
+                  (filter === key ? 'bg-foreground text-background' : 'bg-surface text-slate')
+                }
+              >
+                {labels(key)} · {lists.filter((l) => matches(l, key)).length}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {failed && (
+        <p role="alert" className="text-danger">
+          {tl('createFailed')}
+        </p>
+      )}
+      {prices.isError && (
+        <p role="alert" className="text-danger">
+          {tl('pricesUnavailable')}
+        </p>
+      )}
       {isLoadFailed ? (
         <ListsLoadFailed onRetry={retryLoad} />
       ) : !isSaved ? (
@@ -115,29 +182,36 @@ export const ListsPage = () => {
             <Skeleton key={i} className="h-64 rounded-card" />
           ))}
         </div>
+      ) : !lists.some((l) => matches(l, filter)) ? (
+        <button type="button" className="text-sm text-teal" onClick={() => setFilter('all')}>
+          {labels('all')} →
+        </button>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lists.map((list) => (
-            <li key={list.id} className="flex">
-              <ShoppingListSummaryCard
-                list={list}
-                priceOf={priceOf}
-                isCurrent={list.id === currentListId}
-                onDuplicate={() => create(false, list)}
-                pricesReady={prices.isSuccess && !prices.isPlaceholderData}
-                onDelete={() =>
-                  openModal(ModalTypeEnum.Confirm, {
-                    title: tl('deleteTitle'),
-                    text: tl('deleteText', { name: list.name }),
-                    confirmLabel: tl('deleteList'),
-                    cancelLabel: tl('cancel'),
-                    isDanger: true,
-                    onConfirm: () => deleteList(list.id),
-                  })
-                }
-              />
-            </li>
-          ))}
+          {lists
+            .filter((l) => matches(l, filter) && l.name.toLowerCase().includes(search.trim().toLowerCase()))
+            .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+            .map((list) => (
+              <li key={list.id} className="flex">
+                <ShoppingListSummaryCard
+                  list={list}
+                  priceOf={priceOf}
+                  isCurrent={list.id === currentListId}
+                  onDuplicate={() => create(false, list)}
+                  pricesReady={prices.isSuccess && !prices.isPlaceholderData}
+                  onDelete={() =>
+                    openModal(ModalTypeEnum.Confirm, {
+                      title: tl('deleteTitle'),
+                      text: tl('deleteText', { name: list.name }),
+                      confirmLabel: tl('deleteList'),
+                      cancelLabel: tl('cancel'),
+                      isDanger: true,
+                      onConfirm: () => deleteList(list.id),
+                    })
+                  }
+                />
+              </li>
+            ))}
         </ul>
       )}
     </AccountShell>

@@ -9,6 +9,7 @@ import type { IShopPlacePickerProps } from './shop-place-picker.types';
 
 // "Where to buy"'s first step: the user's location (asked only on tap) or a town
 export const ShopPlacePicker = ({
+  hideIntro,
   towns,
   savedTown,
   isTownsLoading,
@@ -25,7 +26,7 @@ export const ShopPlacePicker = ({
 
   return (
     <View className="gap-4">
-      <Text className="text-base text-foreground">{t('intro')}</Text>
+      {!hideIntro && <Text className="text-base text-foreground">{t('intro')}</Text>}
       <ActionButton label={t('useLocation')} loading={isLocating} loadingLabel={t('locating')} onPress={onUseLocation} />
       {locationError ? (
         <FormBanner tone="warning">

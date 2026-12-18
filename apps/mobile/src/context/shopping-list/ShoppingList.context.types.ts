@@ -1,4 +1,4 @@
-import type { ILandingDepartmentRef } from '@smetka/shared-types';
+import type { IListPreferences, ILandingDepartmentRef } from '@smetka/shared-types';
 import type { ReactNode } from 'react';
 
 /** one line of the shopping list (apps/web's shape); name and photo are kept
@@ -18,11 +18,14 @@ export interface IShoppingListItem {
 export type TShoppingListProduct = Pick<IShoppingListItem, 'id' | 'name' | 'nameEn' | 'imageUrl'>;
 
 /** one of a signed-in user's lists, as the switcher shows it */
-export interface IShoppingListSummary {
+export interface IShoppingListSummary extends IListPreferences {
   id: string;
   /** default names in the app's language */
   name: string;
+  tripSources?: import('@smetka/shared-types').ITripSource[];
   count: number;
+  items: IShoppingListItem[];
+  remaining: number;
   shareToken?: string;
 }
 
@@ -40,10 +43,11 @@ export interface IShoppingListContextValue {
   lists: IShoppingListSummary[];
   currentListId?: string;
   setShared: (id: string, enabled: boolean) => Promise<void>;
+  organize: (input: import('@smetka/validation').TOrganizeListsInput) => Promise<string>;
   switchList: (id: string) => void;
   /** a new list, empty or from the user's favourites, opened at once */
-  createList: (name: string, fromFavourites: boolean) => Promise<void>;
-  renameList: (name: string) => void;
+  createList: (name: string, fromFavourites: boolean, preferences?: IListPreferences) => Promise<void>;
+  renameList: (name: string, preferences?: IListPreferences) => Promise<void>;
   /** deletes the open list; the next opens (a new empty one if none is left) */
   deleteList: () => Promise<void>;
   has: (id: string) => boolean;

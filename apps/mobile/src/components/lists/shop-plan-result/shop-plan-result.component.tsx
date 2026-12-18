@@ -5,21 +5,23 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { PlanStopCard } from '@/components/cards/plan-stop-card/plan-stop-card.component';
+import { ShoppingRoute } from '@/components/maps/shopping-route.component';
 import { SegmentedControl } from '@/components/inputs/segmented-control/segmented-control.component';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopPlanResultProps } from './shop-plan-result.types';
 
-export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) => {
+export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResultProps) => {
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
-  const { items } = useShoppingList();
+  const { items, lists, currentListId } = useShoppingList();
+  const preferredId=lists.find(l=>l.id===currentListId)?.preferredChainId;
+  const labels=useTranslations('ListBook');
   const [mode, setMode] = useState<'chain' | 'count'>('chain');
   const [maxStores, setMaxStores] = useState(1);
   const [selected, setSelected] = useState<string>();
-  const [only, setOnly] = useState(false);
+  const [only, setOnly] = useState<boolean>();
   const { mix, primary, stores, options, cheapest, addsProducts } = useMemo(() => shopOptions(result), [result]);
   const choices = [
     ...(mix && primary ? [{ id: 'mix', title: t('mix'), store: primary, trip: mix.plan, canLimit: addsProducts }] : []),
@@ -28,9 +30,10 @@ export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) 
       return { id: store.storeId, title: store.chain.name, store, trip, canLimit: trip.stores.length > 1 };
     }),
   ];
-  const defaultId = addsProducts ? 'mix' : cheapest?.storeId;
+  const preferred=stores.find(s=>s.chain.id===preferredId);
+  const defaultId = preferred?.storeId ?? (addsProducts ? 'mix' : cheapest?.storeId);
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
-  const limited = only && choice?.canLimit;
+  const limited = (only ?? !!preferred) && choice?.canLimit;
   const plan =
     mode === 'count'
       ? (result.plans.find((p) => p.maxStores === maxStores) ?? result.plans[0])
@@ -45,6 +48,12 @@ export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) 
     .filter((i) => checked.has(i.goldProductId))
     .reduce((sum, i) => sum + (i.price ?? 0) * (i.quantity ?? 1), 0);
   const found = total - plan.missing.length;
+  const single = result.plans.find((p) => p.maxStores === 1);
+  const sameBasket =
+    single &&
+    single.missing.length === plan.missing.length &&
+    single.missing.every((item) => plan.missing.some((other) => other.goldProductId === item.goldProductId));
+  const savings = sameBasket && plan.stores.length > 1 ? single.total - plan.total : undefined;
 
   return (
     <View className="gap-4">
@@ -53,6 +62,7 @@ export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) 
           ? t('nearby', { km: result.radiusKm ?? 0 })
           : t('inTown', { town: result.town ?? '' })}
       </Text>
+      {preferredId&&!preferred&&<Text className="text-sm text-slate">{labels('unavailable')}</Text>}
       <SegmentedControl
         label={t('title')}
         options={[
@@ -110,7 +120,7 @@ export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) 
               </Text>
               <Switch
                 accessibilityLabel={t('shopOnlyAt', { store: choice.store.chain.name })}
-                value={only}
+                value={!!limited}
                 onValueChange={setOnly}
               />
             </View>
@@ -127,9 +137,14 @@ export const ShopPlanResult = ({ result, locale, total }: IShopPlanResultProps) 
       <Text className="rounded-xl bg-teal-soft p-3 text-base font-medium text-foreground">
         {today('tripBasket')} · {formatDenars(basket, locale)}
       </Text>
-      {plan.stores.map((store, i) => (
-        <PlanStopCard key={store.storeId} store={store} stop={plan.stores.length > 1 ? i + 1 : undefined} />
-      ))}
+      <ShoppingRoute
+        start={start}
+        stores={plan.stores}
+        alternatives={stores}
+        locale={locale}
+        total={plan.total}
+        savings={savings}
+      />
       {plan.missing.length > 0 ? (
         <View className="gap-1 rounded-card border border-amber p-4">
           <Text className="text-sm font-medium text-amber">{t('missing')}</Text>

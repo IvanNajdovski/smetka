@@ -9,7 +9,7 @@ import { mergeEdit, type Edit, type ListContent } from './list-merge';
 
 export type SaveState = 'saved' | 'saving' | 'retry' | 'conflict' | 'full' | 'memory';
 type Job = Edit & { key: string };
-const content = ({ name, items }: ListContent) => ({ name, items });
+const content = ({ name, items, forKids, preferredChainId, icon, accent, budget, pinned, archived }: ListContent) => ({ name, items, forKids, preferredChainId, icon, accent, budget, pinned, archived });
 
 // One immutable storage key per outstanding write. Tabs never replace each other's
 // drafts. Stored data excludes share links and is scoped to the signed-in user.
@@ -92,8 +92,7 @@ export class ListSync {
       let current = list;
       for (const job of this.jobs) {
         if (job.id !== list.id) continue;
-        const { name, items } = mergeEdit(current, job);
-        current = { ...current, name, items };
+        current = { ...current, ...content(mergeEdit(current, job)) };
       }
       return current;
     });
@@ -141,6 +140,13 @@ export class ListSync {
     this.jobs.push(job);
     this.render();
     this.schedule(SHOPPING_LIST_SAVE_DELAY_MS);
+  }
+
+  applyOrganizer(rows: List[]) {
+    this.server=[...rows,...this.server.filter(l=>!rows.some(row=>row.id===l.id))];
+    this.revision++;
+    this.render();
+    this.notify();
   }
 
   upsert(list: List) {

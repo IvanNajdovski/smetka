@@ -1,5 +1,7 @@
 'use client';
 
+import {listAccent} from '@smetka/api-client';
+import {ListLabel} from '@/components/lists/list-book/list-book';
 import { useLocale, useTranslations } from 'next-intl';
 import { ShoppingBagIcon } from '@heroicons/react/24/outline';
 import { ChevronRightIcon, TrashIcon } from '@heroicons/react/20/solid';
@@ -33,7 +35,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
   const done = list.items.length - left.length;
 
   return (
-    <article
+    <article style={{borderTopColor:listAccent(list),borderTopWidth:4}}
       className={`group flex flex-col overflow-hidden rounded-card border bg-surface transition-shadow hover:shadow-lg hover:shadow-ink/5 ${
         isCurrent ? 'border-teal ring-1 ring-teal/30' : 'border-line'
       }`}
@@ -47,6 +49,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
         >
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
+              <ListLabel list={list}/>
               <h2 className="truncate text-base font-semibold text-foreground group-hover:text-teal">{list.name}</h2>
               <p className="mt-0.5 text-xs text-slate">{t('listUpdated', { date: updated })}</p>
             </div>
@@ -98,6 +101,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           ) : null}
         </Link>
       </div>
+      {list.budget?<p className="px-4 pb-2 text-sm text-slate">{formatDenars(estimate,locale)} / {formatDenars(list.budget,locale)}</p>:null}
       <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
         <span className="text-sm">
           {pricesReady && estimate > 0 ? (

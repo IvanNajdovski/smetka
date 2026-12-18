@@ -95,7 +95,12 @@ const ShopPlanScreen = () => {
               </View>
             ) : null}
             {planMutation.data ? (
-              <ShopPlanResult result={planMutation.data} locale={locale} total={planMutation.data.products.length} />
+              <ShopPlanResult
+                start={'lat' in place ? place : undefined}
+                result={planMutation.data}
+                locale={locale}
+                total={planMutation.data.products.length}
+              />
             ) : null}
           </>
         )}

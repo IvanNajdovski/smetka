@@ -1,4 +1,8 @@
 export enum AppIconEnum {
+  Tag = 'tag',
+  Pin = 'pin',
+  Map = 'map',
+  Store = 'store',
   Home = 'home',
   Search = 'search',
   Camera = 'camera',

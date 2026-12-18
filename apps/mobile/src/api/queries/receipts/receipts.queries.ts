@@ -7,8 +7,9 @@ const RECEIPTS_PAGE_SIZE = 20;
 export const RECEIPTS_QUERY_KEY = ['receipts'];
 export const SPENDING_QUERY_KEY = ['spending'];
 
-export const useReceiptsInfiniteQuery = () =>
+export const useReceiptsInfiniteQuery = (enabled=true) =>
   useInfiniteQuery({
+    enabled,
     queryKey: RECEIPTS_QUERY_KEY,
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>

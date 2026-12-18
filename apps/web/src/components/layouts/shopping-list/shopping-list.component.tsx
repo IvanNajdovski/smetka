@@ -1,5 +1,7 @@
 'use client';
 
+import {Combine,TripSummary} from '@/components/lists/list-book/combine';
+import { ListRail } from '@/components/lists/list-book/list-book';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel, Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
@@ -48,6 +50,7 @@ import { WeeklySavingsCard } from '@/components/cards/weekly-savings-card/weekly
 // the title, Rename (a dialog) and Delete (red, asks first); /list goes to
 // the open one.
 export const ShoppingList = ({ listId }: IShoppingListProps) => {
+  const labels=useTranslations('ListBook');
   const ts = useTranslations('Savings');
   const t = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -77,7 +80,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   }, [isSaved, currentListId, listId, listExists, router, switchList]);
   const isSwitching = isSaved && !!listId && listExists && listId !== currentListId;
 
-  const rename = () => current && openModal(ModalTypeEnum.RenameList, { name: current.name, onSave: renameList });
+  const rename = () => current && openModal(ModalTypeEnum.RenameList, { name: current.name, preferences:current, onSave: renameList });
   const share = () => current && openModal(ModalTypeEnum.ShareList, { listId: current.id });
   const remove = () =>
     current &&
@@ -117,6 +120,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const shop = useShopPlan(
     items.map((i) => ({ id: i.id, qty: i.qty })),
     items.length > 0 && isHydrated && !isSwitching,
+    current?.preferredChainId,
   );
   // the picked tab's trip: its prices and what it can't buy
   const trip = shop.tripSummary;
@@ -254,6 +258,8 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
           </span>
         ) : null}
       </div>
+      {isSaved && <><ListRail/>{current?.tripSources?<TripSummary/>:<Combine/>}</>}
+      {shop.result && current?.preferredChainId && !shop.preferred && <p className="text-sm text-slate">{labels('unavailable')}</p>}
       <ListStatus />
       {!isSaved ? (
         <p className="mt-1 text-sm text-slate">

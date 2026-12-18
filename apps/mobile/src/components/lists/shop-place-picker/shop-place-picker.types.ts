@@ -3,6 +3,7 @@ import type { IShopTown } from '@smetka/shared-types';
 import type { LocationResultEnum } from '@/utils/services/location.services';
 
 export interface IShopPlacePickerProps {
+  hideIntro?: boolean;
   towns?: IShopTown[];
   savedTown?: string;
   isTownsLoading: boolean;

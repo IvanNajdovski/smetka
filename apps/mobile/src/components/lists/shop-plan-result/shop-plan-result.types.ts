@@ -4,4 +4,5 @@ export interface IShopPlanResultProps {
   result: IShopPlanResult;
   locale: string;
   total: number;
+  start?: { lat: number; lng: number };
 }

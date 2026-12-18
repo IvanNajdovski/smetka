@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
 
-import { createShoppingListSchema, updateShoppingListSchema } from '@smetka/validation';
+import { organizeListsSchema, type TOrganizeListsInput, createShoppingListSchema, updateShoppingListSchema } from '@smetka/validation';
 import type { TCreateShoppingListInput, TUpdateShoppingListInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
@@ -38,6 +38,11 @@ export class ShoppingListsController {
     @Body(new ZodValidationPipe(createShoppingListSchema)) body: TCreateShoppingListInput,
   ) {
     return this.shoppingListsService.create(user.sub, body);
+  }
+
+  @Post('organize')
+  organize(@CurrentUser() user: IAuthenticatedUser, @Body(new ZodValidationPipe(organizeListsSchema)) body: TOrganizeListsInput) {
+    return this.shoppingListsService.organize(user.sub, body);
   }
 
   @Patch(':id')

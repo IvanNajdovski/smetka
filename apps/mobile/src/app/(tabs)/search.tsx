@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
@@ -39,7 +39,7 @@ const SearchScreen = () => {
   const q = debounced.length >= MIN_SEARCH_LENGTH ? debounced : '';
   const isListing = q.length > 0 || departmentId !== undefined;
 
-  const recent = useQuery<string[]>({ queryKey: ['recent-products'], enabled: false, gcTime: Infinity });
+  const recent = useQuery<string[]>({ queryKey: ['recent-products'], queryFn: skipToken, gcTime: Infinity });
   const ids = recent.data ?? [];
   const previous = useListProductsQuery(ids);
   const wide = useProductsInfiniteQuery({}, !isListing);

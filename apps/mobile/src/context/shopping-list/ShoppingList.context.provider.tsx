@@ -1,4 +1,5 @@
-import type { ISavedShoppingList } from '@smetka/shared-types';
+import { apiClient as listApi } from '@/api/api-client';
+import type { IListPreferences, ISavedShoppingList } from '@smetka/shared-types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -57,7 +58,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const [currentListId, setCurrentListId] = useState<string>();
   const [isLoadFailed, setIsLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const saving = useRef(new Map<string, Promise<void>>());
   const pending = useRef(new Map<string, IShoppingListItem[]>());
+  // Skip a foreground refresh while a local edit is pending or unsaved.
+  const unsaved = useRef(new Map<string, IShoppingListItem[]>());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // the user whose lists are loaded (or loading): once per sign-in
   const loadedFor = useRef<string | undefined>(undefined);
@@ -71,7 +75,20 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     clearTimeout(timer.current);
     const writes = [...pending.current];
     pending.current.clear();
-    for (const [id, items] of writes) void updateShoppingList(id, { items }).catch(() => undefined);
+    for (const [id, items] of writes) {
+      unsaved.current.set(id, items);
+      const previous = saving.current.get(id) ?? Promise.resolve();
+      const write = previous
+        .then(() => updateShoppingList(id, { items }))
+        .then(() => {
+          if (unsaved.current.get(id) === items) unsaved.current.delete(id);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (saving.current.get(id) === write) saving.current.delete(id);
+        });
+      saving.current.set(id, write);
+    }
   }, []);
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
@@ -139,9 +156,9 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   );
 
   const createList = useCallback(
-    async (name: string, fromFavourites: boolean) => {
+    async (name: string, fromFavourites: boolean, preferences?: IListPreferences) => {
       flush();
-      const list = toSavedList(await createShoppingList({ name, fromFavourites }));
+      const list = toSavedList(await createShoppingList({ name, fromFavourites, ...preferences }));
       setSaved((lists) => [list, ...(lists ?? [])]);
       setCurrentListId(list.id);
       rememberCurrent(list.id);
@@ -150,12 +167,12 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   );
 
   const renameList = useCallback(
-    (name: string) => {
+    async (name: string, preferences?: IListPreferences) => {
       const id = currentListId;
       const trimmed = name.trim().slice(0, 60);
       if (!id || !trimmed) return;
-      setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, name: trimmed } : list)));
-      void updateShoppingList(id, { name: trimmed }).catch(() => undefined);
+      await updateShoppingList(id, { name: trimmed, ...preferences });
+      setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, name: trimmed, ...preferences } : list)));
     },
     [currentListId],
   );
@@ -164,6 +181,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     const id = currentListId;
     if (!id || !saved) return;
     pending.current.delete(id);
+    unsaved.current.delete(id);
     await deleteShoppingList(id);
     let rest = saved.filter((list) => list.id !== id);
     if (rest.length === 0) rest = [toSavedList(await createShoppingList({ name: newListName }))];
@@ -183,6 +201,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   useEffect(() => {
     if (!userId || !isHydrated) {
       loadedFor.current = undefined;
+      unsaved.current.clear();
       // eslint-disable-next-line react-hooks/set-state-in-effect -- signed out: back to the phone's list (as apps/web)
       setSaved(undefined);
       setCurrentListId(undefined);
@@ -212,7 +231,33 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, isHydrated, loadAttempt]);
 
-  // nothing unsaved is lost when the app goes to the background
+  // Pick up lists created or edited on the website when returning to the app.
+  // Cancel the read if the user switches lists, edits locally or signs out.
+  useEffect(() => {
+    if (!isSaved || !userId) return;
+    let active = true;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || pending.current.size || unsaved.current.size) return;
+      void getShoppingLists()
+        .then((rows) => {
+          if (!active || !rows.length || pending.current.size || unsaved.current.size || loadedFor.current !== userId)
+            return;
+          const next = rows.map(toSavedList);
+          setSaved(next);
+          if (!next.some((row) => row.id === currentListId)) {
+            setCurrentListId(next[0].id);
+            rememberCurrent(next[0].id);
+          }
+        })
+        .catch(() => undefined);
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [currentListId, isSaved, saved, userId]);
+
+  // Flush pending writes on background and unmount.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') flush();
@@ -228,7 +273,17 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       (saved ?? []).map((list) => ({
         id: list.id,
         name: localizeListName(list.name, defaultName, (number) => t('newListName', { number })),
+        icon: list.icon,
+        accent: list.accent,
+        budget: list.budget,
+        pinned: list.pinned,
+        archived: list.archived,
+        tripSources: list.tripSources,
+        items: list.items,
+        forKids: list.forKids,
+        preferredChainId: list.preferredChainId,
         count: list.items.length,
+        remaining: list.items.filter((line) => !line.checked).length,
         shareToken: list.shareToken,
       })),
     [saved, defaultName, t],
@@ -247,6 +302,20 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         setShared: async (id, enabled) => {
           const { shareToken } = await shareShoppingList(id, enabled);
           setSaved((current) => current?.map((list) => (list.id === id ? { ...list, shareToken } : list)));
+        },
+        organize: async (input) => {
+          for (const [id, lines] of unsaved.current) {
+            if (!saving.current.has(id) && !pending.current.has(id)) pending.current.set(id, lines);
+          }
+          flush();
+          await Promise.all(saving.current.values());
+          if (loadedFor.current !== userId) throw new Error('Account changed');
+          if (pending.current.size || unsaved.current.size) throw new Error('Saving');
+          const changed = (await listApi.organizeLists(input)).map(toSavedList);
+          if (loadedFor.current !== userId) throw new Error('Account changed');
+          setSaved((old) => [...changed, ...(old ?? []).filter((l) => !changed.some((row) => row.id === l.id))]);
+          switchList(changed[0].id);
+          return changed[0].id;
         },
         switchList,
         createList,

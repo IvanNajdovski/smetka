@@ -20,7 +20,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 const FAVOURITES = 'discovery.chains';
-export const ChainRail = ({ edit = false }: { edit?: boolean }) => {
+export const ChainRail = ({ edit = false,local=[] }: { edit?: boolean;local?:string[] }) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
   const [favourites, setFavourites] = useState<string[]>([]);
@@ -37,13 +37,14 @@ export const ChainRail = ({ edit = false }: { edit?: boolean }) => {
   );
   const chains = (data?.chains ?? [])
     .map((row) => row.chain)
-    .sort((a, b) => Number(favourites.includes(b.id)) - Number(favourites.includes(a.id)));
+    .filter(chain=>!local.length||local.includes(chain.id))
+    .sort((a, b) => Number(favourites.includes(b.id)) - Number(favourites.includes(a.id)) || local.indexOf(a.id)-local.indexOf(b.id));
   if (!chains.length) return null;
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
         <Text className="flex-1 text-xl font-semibold text-foreground">
-          {t(edit ? 'Today.favourites' : 'Browse.chains')}
+          {t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby':'Browse.chains')}
         </Text>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/chains')}>
           <Text className="text-sm font-medium text-teal">{t('Home.seeAll')}</Text>
@@ -73,7 +74,7 @@ export const ChainRail = ({ edit = false }: { edit?: boolean }) => {
                 setFavourites(next);
                 void StorageServices.set(FAVOURITES, next);
               }}
-              className={`w-28 items-center gap-2 rounded-xl border py-3 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+              className={`w-28 items-center gap-2 rounded-[14px] border py-3 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
             >
               <ChainLogo chain={chain} size={32} />
               <Text numberOfLines={1} className="px-1 text-xs font-medium text-foreground">

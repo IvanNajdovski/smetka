@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Animated, Pressable, Text, useAnimatedValue } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -12,6 +12,12 @@ export const ListButton = ({ product, variant = 'icon' }: IListButtonProps) => {
   const t = useTranslations('ListButton');
 
   const isOnList = has(product.id);
+  const scale = useAnimatedValue(1);
+  const toggleItem = () => {
+    toggle(product);
+    scale.setValue(0.76);
+    Animated.spring(scale, { toValue: 1, speed: 26, bounciness: 5, useNativeDriver: true }).start();
+  };
 
   if (variant === 'full') {
     return (
@@ -33,11 +39,13 @@ export const ListButton = ({ product, variant = 'icon' }: IListButtonProps) => {
       accessibilityRole="button"
       accessibilityLabel={isOnList ? t('remove') : t('add')}
       accessibilityState={{ selected: isOnList }}
-      onPress={() => toggle(product)}
+      onPress={toggleItem}
       hitSlop={6}
-      className={`h-10 w-10 items-center justify-center rounded-control border ${isOnList ? 'border-teal' : 'border-line active:bg-surface'}`}
+      className={`h-10 w-10 items-center justify-center rounded-full border ${isOnList ? 'border-teal bg-teal-soft' : 'border-line active:bg-surface'}`}
     >
-      <Text className={`text-xl ${isOnList ? 'text-teal' : 'text-foreground'}`}>{isOnList ? '✓' : '+'}</Text>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Text className={`text-xl ${isOnList ? 'text-teal' : 'text-foreground'}`}>{isOnList ? '✓' : '+'}</Text>
+      </Animated.View>
     </Pressable>
   );
 };
