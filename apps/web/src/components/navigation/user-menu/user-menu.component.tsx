@@ -16,7 +16,7 @@ import type { IUserMenuProps } from './user-menu.types';
 const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
-// the header's account button: a round avatar with the email's first letter;
+// the header's account button: a avatar with the email's first letter;
 // the popup shows who is signed in, then My products, and (when
 // receipts are on) Receipts and Scan receipt
 // and Log out (the admin tools are their own app, apps/admin). Headless UI
@@ -31,7 +31,7 @@ export const UserMenu = ({ email, onLogout }: IUserMenuProps) => {
   <Menu>
     <MenuButton
       aria-label={t('menuFor', { email }) + (unread ? ' · '+tn('count',{n:unread}) : '')}
-      className="relative flex size-9 items-center justify-center rounded-full bg-teal text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
+      className="relative flex size-9 items-center justify-center rounded-lg bg-teal text-sm font-semibold text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
     >
       {avatarInitial(email)}
       {unread > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-bold leading-5 text-paper ring-2 ring-background">{count}</span>}

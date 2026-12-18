@@ -15,7 +15,7 @@ import type { IScrollRowProps } from './scroll-row.types';
 // any single line of items that moves sideways on its arrows (and on swipe
 // or trackpad), like the category and town chips: an arrow shows only at an
 // end with more past it, over a fade into the background
-export const ScrollRow = ({ children, label, fadeClass = 'from-surface', className = '' }: IScrollRowProps) => {
+export const ScrollRow = ({ children, label, currentPath, fadeClass = 'from-surface', className = '' }: IScrollRowProps) => {
   const t = useTranslations('FilterChipRow');
   const listRef = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -27,6 +27,13 @@ export const ScrollRow = ({ children, label, fadeClass = 'from-surface', classNa
     const right = list.scrollLeft + list.clientWidth < list.scrollWidth - CHIP_SCROLL_EDGE_PX;
     setCanScroll((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
   };
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!currentPath || !list) return;
+    const active = list.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [currentPath]);
 
   const scrollBy = (direction: 1 | -1) => {
     const list = listRef.current;
@@ -44,7 +51,7 @@ export const ScrollRow = ({ children, label, fadeClass = 'from-surface', classNa
 
   return (
     <div className={`relative ${className}`}>
-      <div ref={listRef} onScroll={updateArrows} className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={listRef} onScroll={updateArrows} className="relative scroll-px-12 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ul aria-label={label} className="flex w-max gap-2">
           {children}
         </ul>

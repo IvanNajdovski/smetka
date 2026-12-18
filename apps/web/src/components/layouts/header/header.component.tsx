@@ -80,7 +80,7 @@ export const Header = () => {
         <ThemeToggleButton />
         <ListLinkButton />
         {!ACCOUNTS_ENABLED ? null : isResolvingAuth ? (
-          <Skeleton className="size-9 rounded-full" />
+          <Skeleton className="size-9 rounded-lg" />
         ) : isAuthenticated ? (
           user ? (
             // Scan receipt lives in the account menu

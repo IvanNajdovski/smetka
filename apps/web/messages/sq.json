@@ -113,6 +113,7 @@
     "choose": "Zgjidh dyqanin"
   },
   "Notifications": {
+    "types": "Llojet",
     "enabled": "Aktive në këtë shfletues",
     "disabled": "Joaktive në këtë shfletues",
     "unavailable": "Nuk ofrohet në këtë pajisje",
