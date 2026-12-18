@@ -39,7 +39,11 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
         <View className="items-end gap-2">
           <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
           {line.goldProductId && (
-            <ProductActions goldProductId={line.goldProductId} name={line.productName ?? line.rawString} />
+            <ProductActions
+              details={{ name: line.productName, nameEn: line.productNameEn, imageUrl: line.productImageUrl }}
+              goldProductId={line.goldProductId}
+              name={line.productName ?? line.rawString}
+            />
           )}
           {onToggleSelected && line.goldProductId ? (
             <Pressable

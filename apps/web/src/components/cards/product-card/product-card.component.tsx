@@ -120,7 +120,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
           `sm` up over the photo's corner (the same spot: the photo is on top) */}
       {!footer && (
         <div className="absolute top-12 right-2 z-10 sm:right-3">
-          <ProductActions goldProductId={product.goldProductId} name={name} />
+          <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
         </div>
       )}
       {showListButton ? (

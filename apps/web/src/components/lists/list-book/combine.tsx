@@ -78,7 +78,7 @@ function Editor({ close }: { close: () => void }) {
                         />
                         {item.name} × {item.qty}
                       </label>
-                      <ProductActions goldProductId={item.id} name={item.name} />
+                      <ProductActions details={item} goldProductId={item.id} name={item.name} />
                     </div>
                   ))}
                 </fieldset>
@@ -132,7 +132,7 @@ function Editor({ close }: { close: () => void }) {
                         onChange={(e) => c.quantity(row.id, Number(e.target.value))}
                       />
                     </label>
-                    <ProductActions goldProductId={row.id} name={row.name} />
+                    <ProductActions details={row} goldProductId={row.id} name={row.name} />
                   </div>
                 ))}
               </div>

@@ -92,7 +92,7 @@ export const ShoppingListLine = ({
           ) : null}
         </span>
       </div>
-      <ProductActions goldProductId={item.id} name={name} />
+      <ProductActions details={item} goldProductId={item.id} name={name} />
       {isReadOnly ? (
         <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{t('qtyTimes', { qty: item.qty })}</span>
       ) : item.checked ? (

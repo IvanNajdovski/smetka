@@ -58,6 +58,11 @@ export const ReceiptLineSuggestions = ({ receiptId, lineId, onMatched }: IReceip
           </Pressable>
           {suggestion.goldProductId && (
             <ProductActions
+              details={{
+                name: suggestion.productName,
+                nameEn: suggestion.productNameEn,
+                imageUrl: suggestion.productImageUrl,
+              }}
               goldProductId={suggestion.goldProductId}
               name={suggestion.productName ?? suggestion.rawString}
             />
