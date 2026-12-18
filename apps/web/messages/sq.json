@@ -112,6 +112,9 @@
     "save": "Ruaj ndryshimet",
     "choose": "Zgjidh dyqanin"
   },
+  "MultiSelect": {
+    "more": "+{count} të tjera"
+  },
   "Notifications": {
     "types": "Llojet",
     "enabled": "Aktive në këtë shfletues",

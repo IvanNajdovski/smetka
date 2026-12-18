@@ -33,7 +33,7 @@ export const AccountSettings = () => {
   const download = useDownloadAccountDataMutation();
 
   return (
-    <AccountShell title={t('title')} description={t('intro')}>
+    <AccountShell title={t('title')}>
       <div className="flex max-w-2xl flex-col gap-6">
         <Section title={t('emailTitle')}>
           <p className="text-sm text-foreground">

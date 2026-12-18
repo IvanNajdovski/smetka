@@ -130,7 +130,7 @@ export const ListsPage = () => {
   );
 
   return (
-    <AccountShell title={t('lists')} description={t('listsIntro')} actions={newListMenu}>
+    <AccountShell title={t('lists')} actions={newListMenu}>
       <ListStatus />
       {isSaved && (
         <div className="mb-5 space-y-4">

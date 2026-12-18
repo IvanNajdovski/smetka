@@ -112,6 +112,9 @@
     "save": "Save changes",
     "choose": "Choose a store"
   },
+  "MultiSelect": {
+    "more": "+{count} more"
+  },
   "Notifications": {
     "types": "Types",
     "enabled": "On for this browser",

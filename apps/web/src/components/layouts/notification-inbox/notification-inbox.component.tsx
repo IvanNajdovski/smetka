@@ -1,13 +1,10 @@
 'use client';
 
+import type { NotificationKindEnum } from '@smetka/shared-types';
+import { AlertSwitch } from '@/components/inputs/alert-switch/alert-switch.component';
+import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { useState } from 'react';
-import {
-  AdjustmentsHorizontalIcon,
-  BellIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+import { AdjustmentsHorizontalIcon, BellIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -20,24 +17,19 @@ import { Link } from '@/i18n/navigation';
 import { NOTIFICATION_KINDS, NOTIFICATION_KIND_KEYS } from '@/utils/constants/notifications.constants';
 
 import { INBOX_BUTTON_CLASS, NOTIFICATION_KIND_ACCENTS, NOTIFICATION_KIND_ICONS } from './notification-inbox.constants';
-import type { TInboxView, TNotificationFilter } from './notification-inbox.types';
 
 export const NotificationInbox = () => {
   const t = useTranslations('Notifications');
-  const [view, setView] = useState<TInboxView>('all');
-  const [kind, setKind] = useState<TNotificationFilter>('all');
-  const feed = useNotificationFeedQuery(kind, view === 'unread');
+  const [settings, setSettings] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [kinds, setKinds] = useState<NotificationKindEnum[]>([]);
+  const feed = useNotificationFeedQuery(kinds, unreadOnly);
   const all = useNotificationFeedQuery();
   const mark = useMarkNotificationsReadMutation();
 
   const unread = all.data?.pages[0]?.unread ?? 0;
   const latest = all.data?.pages[0]?.items[0]?.id;
   const rows = feed.data?.pages.flatMap((page) => page.items) ?? [];
-
-  const selectType = (next: TNotificationFilter) => {
-    setKind(next);
-    if (view === 'settings') setView('all');
-  };
 
   const markAllButton =
     unread > 0 && latest ? (
@@ -52,72 +44,49 @@ export const NotificationInbox = () => {
       </button>
     ) : null;
 
-  const settingsButton = (
-    <button
-      type="button"
-      aria-pressed={view === 'settings'}
-      onClick={() => setView(view === 'settings' ? 'all' : 'settings')}
-      className={`${INBOX_BUTTON_CLASS} gap-2 text-sm font-medium ${view === 'settings' ? 'bg-teal-soft' : ''}`}
-    >
-      <AdjustmentsHorizontalIcon aria-hidden className="size-5" />
-      {t('settings')}
-    </button>
-  );
-
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex w-full items-stretch whitespace-nowrap rounded-md border border-line bg-surface p-1 text-xs font-medium sm:w-auto sm:text-sm">
-          {(['all', 'unread'] as const).map((tab) => (
-            <button
-              type="button"
-              key={tab}
-              aria-pressed={view === tab}
-              onClick={() => setView(tab)}
-              className="min-h-10 flex-1 rounded-sm px-1 sm:px-3 text-slate aria-pressed:bg-teal aria-pressed:text-paper"
-            >
-              {t(tab)}
-              {tab === 'unread' && unread > 0 ? (
-                <span className="ml-1.5 text-xs tabular-nums">{unread > 99 ? '99+' : unread}</span>
-              ) : null}
-            </button>
-          ))}
-          <label
-            className={`relative flex flex-1 items-center justify-center gap-1 rounded-sm px-1 focus-within:ring-2 focus-within:ring-teal sm:px-3 ${kind !== 'all' && view !== 'settings' ? 'bg-teal-soft text-teal' : 'text-slate'}`}
-          >
-            {t('types')}
-            <ChevronDownIcon aria-hidden className="size-4" />
-            <select
-              aria-label={t('type')}
-              value={kind}
-              onChange={(e) => selectType(e.target.value as TNotificationFilter)}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            >
-              <option value="all">{t('allTypes')}</option>
-              {NOTIFICATION_KINDS.map((key) => (
-                <option key={key} value={key}>
-                  {t(NOTIFICATION_KIND_KEYS[key].label)}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 text-xs sm:text-sm">
+          <span className={!unreadOnly ? 'font-semibold' : 'text-slate'}>{t('all')}</span>
+          <AlertSwitch
+            label={t('unread')}
+            checked={unreadOnly}
+            onChange={(checked) => {
+              setUnreadOnly(checked);
+              setSettings(false);
+            }}
+          />
+          <span className={unreadOnly ? 'font-semibold' : 'text-slate'}>
+            {t('unread')}
+            {unread > 0 && ` (${unread > 99 ? '99+' : unread})`}
+          </span>
         </div>
-        {settingsButton}
-        {view !== 'settings' ? markAllButton : null}
-      </div>
-      {kind !== 'all' && view !== 'settings' && (
+        <div className="order-last w-full sm:order-none sm:w-auto">
+          <MultiSelect
+            label={t('types')}
+            allLabel={t('allTypes')}
+            options={NOTIFICATION_KINDS.map((value) => ({ value, label: t(NOTIFICATION_KIND_KEYS[value].label) }))}
+            value={kinds}
+            onChange={(next) => {
+              setKinds(next);
+              setSettings(false);
+            }}
+          />
+        </div>
         <button
           type="button"
-          onClick={() => selectType('all')}
-          aria-label={t('allTypes')}
-          className="mb-4 inline-flex items-center gap-2 rounded-control bg-teal-soft px-3 py-2 text-sm text-teal"
+          aria-pressed={settings}
+          onClick={() => setSettings(!settings)}
+          className={`${INBOX_BUTTON_CLASS} ml-auto gap-2 text-sm font-medium aria-pressed:bg-teal-soft`}
         >
-          {t(NOTIFICATION_KIND_KEYS[kind].label)}
-          <XMarkIcon className="size-4" aria-hidden />
+          <AdjustmentsHorizontalIcon aria-hidden className="size-5" />
+          <span className="max-[360px]:sr-only">{t('settings')}</span>
         </button>
-      )}
-      <div className="min-w-0" key={`${view}-${kind}`}>
-        {view === 'settings' ? (
+      </div>
+      {!settings && markAllButton && <div className="mb-2 flex justify-end">{markAllButton}</div>}
+      <div className="min-w-0" key={`${unreadOnly}-${kinds.join(',')}`}>
+        {settings ? (
           <div className="mt-4">
             <NotificationPreferences />
           </div>
@@ -146,16 +115,14 @@ export const NotificationInbox = () => {
             {feed.isSuccess && !rows.length ? (
               <div className="mt-4 rounded-card border border-line bg-surface px-6 py-12 text-center">
                 <BellIcon aria-hidden className="mx-auto mb-3 size-8 text-teal" />
-                <p className="font-semibold">
-                  {t(kind !== 'all' ? 'noMatches' : view === 'unread' ? 'caughtUp' : 'empty')}
-                </p>
-                {kind !== 'all' || view === 'unread' ? (
+                <p className="font-semibold">{t(kinds.length > 0 ? 'noMatches' : unreadOnly ? 'caughtUp' : 'empty')}</p>
+                {kinds.length > 0 || unreadOnly ? (
                   <button
                     type="button"
                     className={`${INBOX_BUTTON_CLASS} mt-2 text-sm`}
                     onClick={() => {
-                      setKind('all');
-                      setView('all');
+                      setKinds([]);
+                      setUnreadOnly(false);
                     }}
                   >
                     {t('reset')}
@@ -173,7 +140,7 @@ export const NotificationInbox = () => {
                 if (!items.length) return null;
                 const Icon = NOTIFICATION_KIND_ICONS[category];
                 const label = t(NOTIFICATION_KIND_KEYS[category].label);
-                const isWide = kind !== 'all' || rows.every((row) => row.kind === category);
+                const isWide = rows.every((row) => row.kind === category);
                 return (
                   <section
                     key={category}
