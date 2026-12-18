@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { router } from 'expo-router';
 import { PanResponder, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -60,7 +61,7 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
             {t('cheapestToday', { price: formatDenars(price * item.qty, locale) })}
           </Text>
         ) : null}
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row flex-wrap items-center gap-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={item.qty > 1 ? t('decrease') : t('remove')}
@@ -80,7 +81,7 @@ export const ListLineCard = ({ item, price, isUnpriced }: IListLineCardProps) =>
           >
             <Text className="text-base text-foreground">+</Text>
           </Pressable>
-          <View className="flex-1" />
+          <ProductActions goldProductId={item.id} name={name} />
           <Pressable accessibilityRole="button" onPress={() => remove(item.id)} hitSlop={6}>
             <Text className="text-sm text-slate">{t('remove')}</Text>
           </Pressable>

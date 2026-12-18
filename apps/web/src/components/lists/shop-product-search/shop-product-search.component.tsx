@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Select } from '@headlessui/react';
@@ -229,6 +230,7 @@ export const ShopProductSearch = ({ onDone, initialDepartmentId }: IShopProductS
                       </span>
                     </span>
                   </button>
+                  <ProductActions goldProductId={p.goldProductId} name={name} />
                   <ListButton product={product} name={name} from="search" tone="plain" className="shrink-0" />
                 </li>
               );

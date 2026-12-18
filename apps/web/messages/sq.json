@@ -1,4 +1,13 @@
 {
+  "ProductActions": {
+    "actions": "Veprime për {name}",
+    "add": "Shto te të preferuarat",
+    "remove": "Hiq nga të preferuarat",
+    "both": "Ruaj dhe aktivizo njoftimet",
+    "enable": "Aktivizo njoftimet",
+    "disable": "Çaktivizo njoftimet",
+    "error": "Ndryshimi dështoi. Provo përsëri."
+  },
   "Organizer": {
     "appearance": "Pamja",
     "less": "Shfaq më pak",
@@ -1198,8 +1207,8 @@
     "receipts": "Faturat",
     "scanReceipt": "Skano faturën",
     "logOut": "Dil",
-    "myProductsIntro": "Produktet tuaja të ruajtura, me çmimin e sotëm në çdo market. Prekni zemrën te një produkt për ta shtuar ose hequr.",
-    "myProductsEmpty": "Ende asgjë këtu. Prekni zemrën te një produkt për ta ruajtur.",
+    "myProductsIntro": "Produktet tuaja të ruajtura, me çmimin e sotëm në çdo market. Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
+    "myProductsEmpty": "Ende asgjë këtu. Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
     "lookingForMore": "Kërkoni më shumë?",
     "browseAll": "Shfletoni të gjitha produktet",
     "removed": "U hoq nga Produktet e mia.",

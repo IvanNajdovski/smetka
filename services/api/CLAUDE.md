@@ -405,7 +405,9 @@ carry the gold product's `productNameEn` and `productImageUrl`.
 No table of its own: the watchlist is a user's `userProductStats` rows with
 `muted = false`, filled by receipt uploads and by the web's product-card
 heart: `POST /watchlist/:productId` follows (upserts a 0-purchase row, or
-unmutes; a later receipt fills the counts in), `GET /watchlist/products` pages them like
+unmutes an existing row). Optional JSON `{ notify: boolean }` sets the bell
+in the same write. Omitting it preserves the preference on existing rows
+and uses the database default on insert. `GET /watchlist/products` pages them like
 `/landing/products` (LandingService.products with `followedBy`: only
 released gold with a photo and a price today shows), `GET /watchlist/ids` lists the
 followed ids. `DELETE /watchlist/:productId` mutes, `POST .../restore`

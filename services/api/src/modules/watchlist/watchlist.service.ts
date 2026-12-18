@@ -89,15 +89,17 @@ export class WatchlistService {
    * (a later receipt fills the counts in, see ReceiptsService), or an
    * existing muted row unmuted.
    */
-  async follow(userId: string, goldProductId: string) {
+  async follow(userId: string, goldProductId: string, notify?: boolean) {
+    // A plain follow (including Undo) preserves an existing notification preference.
+    const preference = notify === undefined ? {} : { notify };
     const [gold] = await this.db.select({ id: goldProducts.id }).from(goldProducts).where(eq(goldProducts.id, goldProductId));
     if (!gold) throw new NotFoundException('Gold product not found');
     const [row] = await this.db
       .insert(userProductStats)
-      .values({ userId, goldProductId, muted: false })
+      .values({ userId, goldProductId, muted: false, ...preference })
       .onConflictDoUpdate({
         target: [userProductStats.userId, userProductStats.goldProductId],
-        set: { muted: false, updatedAt: new Date() },
+        set: { muted: false, ...preference, updatedAt: new Date() },
       })
       .returning({ goldProductId: userProductStats.goldProductId, muted: userProductStats.muted });
     return row;

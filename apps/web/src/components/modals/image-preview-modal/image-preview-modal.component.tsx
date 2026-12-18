@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { ArrowRightIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
@@ -16,7 +17,10 @@ export const ImagePreviewModal = ({ config, onClose }: IImagePreviewModalProps) 
 
   return (
     <Dialog open onClose={onClose} className="relative z-50">
-      <DialogBackdrop transition className="fixed inset-0 bg-ink/60 transition-opacity duration-200 data-closed:opacity-0" />
+      <DialogBackdrop
+        transition
+        className="fixed inset-0 bg-ink/60 transition-opacity duration-200 data-closed:opacity-0"
+      />
       <div className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
         <DialogPanel
           transition
@@ -53,6 +57,7 @@ export const ImagePreviewModal = ({ config, onClose }: IImagePreviewModalProps) 
               className="max-h-[70dvh] w-auto max-w-full object-contain mix-blend-multiply"
             />
           </div>
+          {config.productId && <ProductActions goldProductId={config.productId} name={config.title} inline />}
           {config.productId ? (
             <div className="border-t border-line p-3 text-right">
               <Link

@@ -642,8 +642,8 @@ export class ApiClient {
   }
 
   /** adds a gold product to the user's watchlist (a heart on a product card) */
-  followProduct(goldProductId: string): Promise<{ goldProductId: string; muted: boolean }> {
-    return this.post(`/watchlist/${goldProductId}`);
+  followProduct(goldProductId: string, notify?: boolean): Promise<{ goldProductId: string; muted: boolean }> {
+    return this.post(`/watchlist/${goldProductId}`, { notify });
   }
 
   /** followed products whose notifications are off */

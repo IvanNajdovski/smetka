@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Modal, Pressable, Text, View } from 'react-native';
@@ -30,6 +31,11 @@ export const ImagePreviewModal = ({ isOpen, onClose, imageUrl, title, productId 
         <View className="mx-5 flex-1 overflow-hidden rounded-card bg-photo">
           <Image source={{ uri: imageUrl }} style={{ flex: 1 }} contentFit="contain" accessibilityLabel={title} />
         </View>
+        {isOpen && productId && (
+          <View className="p-3">
+            <ProductActions goldProductId={productId} name={title} inline />
+          </View>
+        )}
         {productId ? (
           <Pressable accessibilityRole="link" onPress={handleOpenProduct} className="items-center px-5 py-4">
             <Text className="text-base text-teal">{t('Photo.openProduct')}</Text>

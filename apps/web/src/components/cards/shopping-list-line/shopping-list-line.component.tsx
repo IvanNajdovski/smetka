@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
 import { CheckIcon, MinusIcon, NoSymbolIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 
@@ -91,6 +92,7 @@ export const ShoppingListLine = ({
           ) : null}
         </span>
       </div>
+      <ProductActions goldProductId={item.id} name={name} />
       {isReadOnly ? (
         <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{t('qtyTimes', { qty: item.qty })}</span>
       ) : item.checked ? (

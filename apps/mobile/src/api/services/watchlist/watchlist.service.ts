@@ -8,7 +8,7 @@ export const getWatchlistQuietIds = () => apiClient.getWatchlistQuietIds();
 
 export const getWatchlistProducts = (query: Partial<TLandingProductsQuery>) => apiClient.getWatchlistProducts(query);
 
-export const followProduct = (goldProductId: string) => apiClient.followProduct(goldProductId);
+export const followProduct = (goldProductId: string, notify?: boolean) => apiClient.followProduct(goldProductId, notify);
 
 export const unfollowProduct = (goldProductId: string) => apiClient.unfollowProduct(goldProductId);
 

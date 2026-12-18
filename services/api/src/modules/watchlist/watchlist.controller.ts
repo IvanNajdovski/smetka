@@ -69,8 +69,12 @@ export class WatchlistController {
 
   /** follow a product from a card (no purchase needed) */
   @Post(':productId')
-  async follow(@CurrentUser() user: IAuthenticatedUser, @Param('productId', ParseUUIDPipe) productId: string) {
-    return this.watchlistService.follow(user.sub, productId);
+  async follow(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @Body(new ZodValidationPipe(watchlistNotifySchema.partial().nullish())) input?: Partial<TWatchlistNotifyInput>,
+  ) {
+    return this.watchlistService.follow(user.sub, productId, input?.notify);
   }
 
   @Delete(':productId')

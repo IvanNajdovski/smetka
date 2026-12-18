@@ -197,7 +197,10 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   (the user found both distracting); only the scan dialog still warns. List cards' "N other chains"
   opens the same panel in a Popover. My products' cards take a `footer`
   (`ProductCard` → `ProductGrid` → `CompareProductList` `cardFooter`): the
-  bell (notify) and Remove. A product with no price at any chain today
+  signed-in `ProductActions` heart and bell. Other cards use a three-dot
+  popover. The heart saves quietly and the bell can save with alerts on.
+  Active alerts link to the detailed rule editor.
+  A product with no price at any chain today
   gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
   lines and list lines (from `useListProductsQuery`: missing = unpriced).
   Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)

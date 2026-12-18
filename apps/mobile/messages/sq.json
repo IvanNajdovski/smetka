@@ -1,4 +1,13 @@
 {
+  "ProductActions": {
+    "actions": "Veprime për {name}",
+    "add": "Shto te të preferuarat",
+    "remove": "Hiq nga të preferuarat",
+    "both": "Ruaj dhe aktivizo njoftimet",
+    "enable": "Aktivizo njoftimet",
+    "disable": "Çaktivizo njoftimet",
+    "error": "Ndryshimi dështoi. Provo përsëri."
+  },
   "Organizer": {
     "appearance": "Pamja",
     "less": "Shfaq më pak",
@@ -602,7 +611,7 @@
   },
   "Followed": {
     "title": "Produktet e mia",
-    "empty": "Ndiqni produkte nga faqja e tyre për t’i parë çmimet këtu.",
+    "empty": "Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
     "loadError": "Produktet tuaja nuk u ngarkuan."
   },
   "Town": {

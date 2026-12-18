@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useLocale, useTranslations } from 'next-intl';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
@@ -117,6 +118,11 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
     <article className="group relative grid h-full grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
       {/* "Add to list": on a phone in the card's corner beside the name, from
           `sm` up over the photo's corner (the same spot: the photo is on top) */}
+      {!footer && (
+        <div className="absolute top-12 right-2 z-10 sm:right-3">
+          <ProductActions goldProductId={product.goldProductId} name={name} />
+        </div>
+      )}
       {showListButton ? (
         <ListButton
           product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
@@ -211,7 +217,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
             ) : null}
           </div>
         ) : (
-          <div className="col-start-2 mt-2 flex flex-col gap-1 sm:mt-auto">
+          <div className="col-start-2 mt-2 flex flex-col gap-1 max-sm:pr-8 sm:mt-auto">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
               {product.regularPrice ? (

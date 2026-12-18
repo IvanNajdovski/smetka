@@ -4,7 +4,7 @@ import { apiClient } from '@/api/api-client';
 
 export const getWatchlistIds = () => apiClient.getWatchlistIds();
 
-export const followProduct = (goldProductId: string) => apiClient.followProduct(goldProductId);
+export const followProduct = (goldProductId: string, notify?: boolean) => apiClient.followProduct(goldProductId, notify);
 
 export const getWatchlistQuietIds = () => apiClient.getWatchlistQuietIds();
 

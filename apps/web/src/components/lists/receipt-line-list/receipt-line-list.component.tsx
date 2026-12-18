@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTrendingDownIcon, CheckCircleIcon, ExclamationTriangleIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid';
@@ -191,6 +192,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                       ) : null}
                     </div>
                   </div>
+                  {line.goldProductId && <ProductActions goldProductId={line.goldProductId} name={name} />}
                   {selection ? (
                     <button
                       type="button"

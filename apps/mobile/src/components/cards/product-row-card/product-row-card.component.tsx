@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -15,7 +16,7 @@ import type { IProductRowCardProps } from './product-row-card.types';
 // full size, the name opens the product page, Add to list is its own
 // button. The price is the cheapest chain's (its logo under it); a
 // promotion's badge sits on the photo, as on apps/web's product card.
-export const ProductRowCard = ({ product, actions }: IProductRowCardProps) => {
+export const ProductRowCard = ({ product }: IProductRowCardProps) => {
   const { locale } = useLocale();
   const t = useTranslations('ProductRow');
 
@@ -57,9 +58,14 @@ export const ProductRowCard = ({ product, actions }: IProductRowCardProps) => {
       </View>
       <View className="gap-2">
         <ListButton
-          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
+          product={{
+            id: product.goldProductId,
+            name: product.name,
+            nameEn: product.nameEn,
+            imageUrl: product.imageUrl,
+          }}
         />
-        {actions}
+        <ProductActions goldProductId={product.goldProductId} name={name} />
       </View>
     </View>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel, Field, Label, Switch } from '@headlessui/react';
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, MapPinIcon } from '@heroicons/react/20/solid';
@@ -70,11 +71,12 @@ export const ShopPlanStoreCard = ({
           <span className="block text-sm font-semibold tabular-nums text-foreground">
             {formatDenars(store.subtotal, locale)}
           </span>
-          <span className="block text-xs text-slate">
-            {t('items', { count: store.items.length })}
-          </span>
+          <span className="block text-xs text-slate">{t('items', { count: store.items.length })}</span>
         </span>
-        <ChevronDownIcon aria-hidden className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180" />
+        <ChevronDownIcon
+          aria-hidden
+          className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180"
+        />
       </DisclosureButton>
       {/* the chain's nearest store instead, with what it costs */}
       <Field className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3 py-2 text-xs">
@@ -122,67 +124,82 @@ export const ShopPlanStoreCard = ({
             {t('hasOf', { found: String(store.foundCount), total: String(productCount) })}
           </span>
         </p>
-      <ul className="divide-y divide-line">
-        {store.items.map((item) => (
-          <li key={item.goldProductId}>
-            {item.released === false ? (
-              // not on the site yet: no product page to open
-              <div className="flex items-center gap-3 px-3 py-2">
-              <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+        <ul className="divide-y divide-line">
+          {store.items.map((item) => (
+            <li key={item.goldProductId} className="flex items-center">
+              <div className="min-w-0 flex-1">
+                {item.released === false ? (
+                  // not on the site yet: no product page to open
+                  <div className="flex items-center gap-3 px-3 py-2">
+                    <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
+                      {item.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={resolveThumbUrl(item.imageUrl)}
+                          alt=""
+                          className="size-full object-contain mix-blend-multiply"
+                        />
+                      ) : (
+                        <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
+                      )}
+                    </div>
+                    <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
+                      {localName({ mk: item.name, en: item.nameEn })}
+                    </p>
+                    <div className="shrink-0 text-right text-sm">
+                      {item.regularPrice ? (
+                        <span className="mr-1.5 text-xs text-slate line-through">
+                          {formatDenars(item.regularPrice, locale)}
+                        </span>
+                      ) : null}
+                      {item.quantity && item.quantity > 1 ? (
+                        <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
+                      ) : null}
+                      <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
+                        {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
+                      </span>
+                    </div>
+                  </div>
                 ) : (
-                  <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
+                  <Link
+                    href={`/products/${item.goldProductId}`}
+                    className="flex items-center gap-3 px-3 py-2 hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
+                  >
+                    <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
+                      {item.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={resolveThumbUrl(item.imageUrl)}
+                          alt=""
+                          className="size-full object-contain mix-blend-multiply"
+                        />
+                      ) : (
+                        <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
+                      )}
+                    </div>
+                    <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
+                      {localName({ mk: item.name, en: item.nameEn })}
+                    </p>
+                    <div className="shrink-0 text-right text-sm">
+                      {item.regularPrice ? (
+                        <span className="mr-1.5 text-xs text-slate line-through">
+                          {formatDenars(item.regularPrice, locale)}
+                        </span>
+                      ) : null}
+                      {item.quantity && item.quantity > 1 ? (
+                        <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
+                      ) : null}
+                      <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
+                        {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
+                      </span>
+                    </div>
+                  </Link>
                 )}
               </div>
-              <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
-                {localName({ mk: item.name, en: item.nameEn })}
-              </p>
-              <div className="shrink-0 text-right text-sm">
-                {item.regularPrice ? (
-                  <span className="mr-1.5 text-xs text-slate line-through">{formatDenars(item.regularPrice, locale)}</span>
-                ) : null}
-                {item.quantity && item.quantity > 1 ? (
-                  <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
-                ) : null}
-                <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
-                  {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
-                </span>
-              </div>
-              </div>
-            ) : (
-              <Link
-                href={`/products/${item.goldProductId}`}
-                className="flex items-center gap-3 px-3 py-2 hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
-              >
-              <div className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
-                ) : (
-                  <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
-                )}
-              </div>
-              <p className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
-                {localName({ mk: item.name, en: item.nameEn })}
-              </p>
-              <div className="shrink-0 text-right text-sm">
-                {item.regularPrice ? (
-                  <span className="mr-1.5 text-xs text-slate line-through">{formatDenars(item.regularPrice, locale)}</span>
-                ) : null}
-                {item.quantity && item.quantity > 1 ? (
-                  <span className="mr-1 text-xs text-slate tabular-nums">{item.quantity} ×</span>
-                ) : null}
-                <span className={item.regularPrice ? 'font-medium text-teal' : 'text-foreground'}>
-                  {item.price !== undefined ? formatDenars(item.price, locale) : '—'}
-                </span>
-              </div>
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
+              <ProductActions goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
+            </li>
+          ))}
+        </ul>
       </DisclosurePanel>
     </Disclosure>
   );

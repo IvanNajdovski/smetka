@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { PhotoIcon } from '@heroicons/react/24/outline';
@@ -22,7 +23,10 @@ export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardP
         <span className="text-sm font-medium text-foreground">
           {t('notAt', { stores: storeCount, count: items.length })}
         </span>
-        <ChevronDownIcon aria-hidden className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180" />
+        <ChevronDownIcon
+          aria-hidden
+          className="size-5 shrink-0 text-slate transition-transform group-data-open:rotate-180"
+        />
       </DisclosureButton>
       <DisclosurePanel as="ul" className="divide-y divide-line border-t border-line">
         {items.map((item) => (
@@ -30,7 +34,11 @@ export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardP
             <span className="size-9 shrink-0 overflow-hidden rounded-control bg-photo">
               {item.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={resolveThumbUrl(item.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+                <img
+                  src={resolveThumbUrl(item.imageUrl)}
+                  alt=""
+                  className="size-full object-contain mix-blend-multiply"
+                />
               ) : (
                 <PhotoIcon aria-hidden className="size-full p-2 text-slate" />
               )}
@@ -38,6 +46,7 @@ export const ShopPlanMissingCard = ({ items, storeCount }: IShopPlanMissingCardP
             <span className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
               {localName({ mk: item.name, en: item.nameEn })}
             </span>
+            <ProductActions goldProductId={item.goldProductId} name={localName({ mk: item.name, en: item.nameEn })} />
           </li>
         ))}
       </DisclosurePanel>

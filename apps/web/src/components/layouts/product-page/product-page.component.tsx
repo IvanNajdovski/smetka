@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -108,6 +109,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
         </div>
 
         <div className="flex flex-col gap-5">
+          <ProductActions goldProductId={data.goldProductId} name={name} inline />
           <div>
             {brands.length ? (
               <div className="flex flex-wrap items-center gap-1.5">

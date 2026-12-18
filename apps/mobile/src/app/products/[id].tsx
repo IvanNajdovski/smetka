@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
@@ -7,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useCheaperQuery, useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
-import { FollowButton } from '@/components/buttons/follow-button/follow-button.component';
+
 import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
@@ -88,7 +89,7 @@ const ProductScreen = () => {
               imageUrl: product.imageUrls[0],
             }}
           />
-          <FollowButton goldProductId={product.goldProductId} />
+          <ProductActions goldProductId={product.goldProductId} name={name} inline />
         </View>
 
         <View className="gap-1">

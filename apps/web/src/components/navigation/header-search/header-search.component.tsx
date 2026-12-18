@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useRef, useState } from 'react';
 import type { FocusEvent, FormEvent, KeyboardEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -11,7 +12,10 @@ import { useLandingProductsInfiniteQuery } from '@/api/queries/landing/landing.q
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { useTrackSearch } from '@/hooks/use-track-search/use-track-search.hook';
-import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
+import {
+  MIN_SEARCH_LENGTH,
+  SEARCH_DEBOUNCE_MS,
+} from '@/components/lists/compare-product-list/compare-product-list.constants';
 import { resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -110,16 +114,20 @@ export const HeaderSearch = ({ autoFocus = false, onNavigate, className = '' }: 
                 {items.map((p) => {
                   const name = localName({ mk: p.name, en: p.nameEn });
                   return (
-                    <li key={p.goldProductId}>
+                    <li key={p.goldProductId} className="flex items-center">
                       <Link
                         href={`/products/${p.goldProductId}`}
                         onClick={done}
-                        className="flex items-center gap-3 rounded-control p-2 hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-teal"
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-control p-2 hover:bg-background focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-teal"
                       >
                         <span className="size-10 shrink-0 overflow-hidden rounded-control bg-photo">
                           {p.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={resolveThumbUrl(p.imageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+                            <img
+                              src={resolveThumbUrl(p.imageUrl)}
+                              alt=""
+                              className="size-full object-contain mix-blend-multiply"
+                            />
                           ) : null}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -130,6 +138,7 @@ export const HeaderSearch = ({ autoFocus = false, onNavigate, className = '' }: 
                           </span>
                         </span>
                       </Link>
+                      <ProductActions goldProductId={p.goldProductId} name={name} inline />
                     </li>
                   );
                 })}

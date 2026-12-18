@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
 
 import type { IProductPackRef } from '@smetka/shared-types';
@@ -53,6 +54,7 @@ export const PackContentsList = ({ items, setKind, inPacks, sectionClassName, la
           {nameOf(p)}
         </Link>
       </span>
+      <ProductActions goldProductId={p.id} name={nameOf(p)} />
     </>
   );
 
