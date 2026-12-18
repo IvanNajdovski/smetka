@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
@@ -61,9 +62,7 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
     return (
       <div className="flex flex-col gap-2">
         {searchBox}
-        <p className="text-sm text-slate">
-          {isSearch ? t('noSearchMatch', { q: search }) : t('noSuggestions')}
-        </p>
+        <p className="text-sm text-slate">{isSearch ? t('noSearchMatch', { q: search }) : t('noSuggestions')}</p>
       </div>
     );
   }
@@ -72,7 +71,9 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
     <div className={`flex flex-col gap-2 ${isFetching ? 'opacity-70' : ''}`}>
       {searchBox}
       <p className="text-xs font-medium text-slate">{isSearch ? t('resultsFor', { q: search }) : t('suggestions')}</p>
-      {match.isError ? <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(match.error, t('pickFailed'))}</FormBanner> : null}
+      {match.isError ? (
+        <FormBanner tone="error">{ErrorHelpers.getApiErrorMessage(match.error, t('pickFailed'))}</FormBanner>
+      ) : null}
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line">
         {data.map((s) => {
           const name = s.productName ? localName({ mk: s.productName, en: s.productNameEn }) : s.rawString;
@@ -82,7 +83,11 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
               <div className="size-11 shrink-0 overflow-hidden rounded-control bg-photo">
                 {s.productImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={resolveThumbUrl(s.productImageUrl)} alt="" className="size-full object-contain mix-blend-multiply" />
+                  <img
+                    src={resolveThumbUrl(s.productImageUrl)}
+                    alt=""
+                    className="size-full object-contain mix-blend-multiply"
+                  />
                 ) : null}
               </div>
               <div className="min-w-0 flex-1">
@@ -90,11 +95,14 @@ export const ReceiptLineSuggestions = ({ receiptId, line }: IReceiptLineSuggesti
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate">
                   {s.latestPrice != null ? <span>{formatDenars(s.latestPrice, locale)}</span> : null}
                   {s.priceMatches ? (
-                    <span className="rounded-chip bg-teal-soft px-1.5 py-0.5 font-medium text-teal">{t('samePrice')}</span>
+                    <span className="rounded-chip bg-teal-soft px-1.5 py-0.5 font-medium text-teal">
+                      {t('samePrice')}
+                    </span>
                   ) : null}
                   {!canPick ? <span>{t('notInCatalog')}</span> : null}
                 </p>
               </div>
+              {s.goldProductId && <ProductActions goldProductId={s.goldProductId} name={name} />}
               <button
                 type="button"
                 disabled={!canPick || match.isPending}

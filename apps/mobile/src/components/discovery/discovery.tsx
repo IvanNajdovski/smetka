@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import type { ITopProductSpending } from '@smetka/shared-types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { restockInterval } from '@/utils/helpers/shopping.helpers';
@@ -20,7 +21,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 const FAVOURITES = 'discovery.chains';
-export const ChainRail = ({ edit = false,local=[] }: { edit?: boolean;local?:string[] }) => {
+export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?: string[] }) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
   const [favourites, setFavourites] = useState<string[]>([]);
@@ -37,14 +38,18 @@ export const ChainRail = ({ edit = false,local=[] }: { edit?: boolean;local?:str
   );
   const chains = (data?.chains ?? [])
     .map((row) => row.chain)
-    .filter(chain=>!local.length||local.includes(chain.id))
-    .sort((a, b) => Number(favourites.includes(b.id)) - Number(favourites.includes(a.id)) || local.indexOf(a.id)-local.indexOf(b.id));
+    .filter((chain) => !local.length || local.includes(chain.id))
+    .sort(
+      (a, b) =>
+        Number(favourites.includes(b.id)) - Number(favourites.includes(a.id)) ||
+        local.indexOf(a.id) - local.indexOf(b.id),
+    );
   if (!chains.length) return null;
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
         <Text className="flex-1 text-xl font-semibold text-foreground">
-          {t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby':'Browse.chains')}
+          {t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby' : 'Browse.chains')}
         </Text>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/chains')}>
           <Text className="text-sm font-medium text-teal">{t('Home.seeAll')}</Text>
@@ -129,6 +134,7 @@ export const DealSpotlight = () => {
         <Text numberOfLines={1} className="flex-1 font-medium text-foreground">
           {deal.chain.name}
         </Text>
+        <ProductActions goldProductId={deal.goldProductId} name={name} />
         <ListButton
           product={{ id: deal.goldProductId, name: deal.name, nameEn: deal.nameEn, imageUrl: deal.imageUrl }}
         />
@@ -158,6 +164,7 @@ export const Restock = ({ products }: { products: ITopProductSpending[] }) => {
             <Text className="text-base font-medium text-foreground">{product.name}</Text>
             <Text className="text-sm text-slate">{t('interval', { days: product.days })}</Text>
           </View>
+          <ProductActions goldProductId={product.id} name={product.name} />
           <ListButton product={{ id: product.id, name: product.name }} />
         </View>
       ))}

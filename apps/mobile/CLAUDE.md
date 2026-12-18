@@ -228,12 +228,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   never a translated message: a key that isn't loaded yet would be saved as
   its path. Default names show in the app's language (`localizeListName`).
   Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
-- **Follow** (`buttons/follow-button`, product page): the site's heart;
-  signed out it opens sign-in. `api/queries/watchlist` ports the site's
-  optimistic follow and bell mutations (`['watchlist', 'ids' | 'quiet' |
-  'products']`). My products (`/followed`) lists them with
-  `buttons/notify-bell-button` passed to each row through `ProductList`'s
-  `renderActions`.
+- **Product actions** (`buttons/product-actions`) are signed-in only.
+  Product pages use inline buttons. Compact rows and tiles open a sheet
+  from the three-dot button. The heart saves with alerts off. The bell
+  can save and enable alerts together or change an existing preference.
+  Search and My products share the watchlist queries and optimistic updates.
 - **Where to buy** (`shop-plan`): unbought lines only. Location is asked
   only when the user taps "Use my location" (`expo-location`, foreground
   only, `utils/services/location.services.ts`): a last known position under
@@ -262,8 +261,7 @@ and `utils/services/push.services.ts` (`expo-notifications`, a native
 module that needs a new development build).
 
 When the app asks for permission:
-- the first follow (`FollowButton`) or turning a bell on
-  (`NotifyBellButton`): `askOnce()`, which asks once;
+- `ProductActions` calls `askOnce()` after successfully enabling alerts.
 - Me > Settings > Notifications (`layouts/notification-settings`, signed
   in): On asks too.
 

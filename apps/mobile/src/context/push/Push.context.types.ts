@@ -15,7 +15,7 @@ export interface IPushContextValue {
   problem?: Exclude<PushTokenResultEnum, PushTokenResultEnum.Ok>;
   isBusy: boolean;
   setOn: (on: boolean) => Promise<void>;
-  /** the first follow or bell: asks once; a no is remembered (Me can still turn it on) */
+  /** enabling product alerts: asks once; a no is remembered (Me can still turn it on) */
   askOnce: () => Promise<void>;
   /** before sign-out: this account gets no more notifications; the phone keeps its choice */
   forgetAccount: () => Promise<void>;

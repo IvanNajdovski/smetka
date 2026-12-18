@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -37,6 +38,9 @@ export const ReceiptLineCard = ({ line, receiptId, canMatch, isSelected, onToggl
         </View>
         <View className="items-end gap-2">
           <Text className="text-base font-medium text-foreground">{formatDenars(line.lineTotal, locale)}</Text>
+          {line.goldProductId && (
+            <ProductActions goldProductId={line.goldProductId} name={line.productName ?? line.rawString} />
+          )}
           {onToggleSelected && line.goldProductId ? (
             <Pressable
               accessibilityRole="checkbox"

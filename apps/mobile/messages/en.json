@@ -1,4 +1,13 @@
 {
+  "ProductActions": {
+    "actions": "Actions for {name}",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "both": "Save and turn on alerts",
+    "enable": "Turn on alerts",
+    "disable": "Turn off alerts",
+    "error": "Couldn’t update this product. Try again."
+  },
   "Organizer": {
     "appearance": "Appearance",
     "less": "Show fewer",
@@ -602,7 +611,7 @@
   },
   "Followed": {
     "title": "My products",
-    "empty": "Follow products from their page to see their prices here.",
+    "empty": "Use the three-dot menu on a product to save it or change alerts.",
     "loadError": "Couldn't load your products."
   },
   "Town": {

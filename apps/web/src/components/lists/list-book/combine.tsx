@@ -1,4 +1,5 @@
 'use client';
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { useTranslations } from 'next-intl';
@@ -68,14 +69,17 @@ function Editor({ close }: { close: () => void }) {
                 <fieldset>
                   <legend className="mb-1 text-sm font-semibold">{t('select')}</legend>
                   {c.source?.items.map((item) => (
-                    <label key={item.id} className="flex gap-2 border-b border-line py-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={c.selected.includes(item.id)}
-                        onChange={() => c.toggleLine(item.id)}
-                      />
-                      {item.name} × {item.qty}
-                    </label>
+                    <div key={item.id} className="flex items-center gap-2 border-b border-line py-2 text-sm">
+                      <label className="flex flex-1 gap-2">
+                        <input
+                          type="checkbox"
+                          checked={c.selected.includes(item.id)}
+                          onChange={() => c.toggleLine(item.id)}
+                        />
+                        {item.name} × {item.qty}
+                      </label>
+                      <ProductActions goldProductId={item.id} name={item.name} />
+                    </div>
                   ))}
                 </fieldset>
                 <label className="block text-sm">
@@ -113,20 +117,23 @@ function Editor({ close }: { close: () => void }) {
                   </button>
                 </div>
                 {c.rows.map((row) => (
-                  <label
+                  <div
                     key={row.id}
                     className="flex items-center justify-between gap-3 border-b border-line py-2 text-sm"
                   >
-                    {row.name}
-                    <input
-                      type="number"
-                      min={1}
-                      max={99}
-                      className="w-16 rounded-control border border-line bg-background p-1"
-                      value={c.quantities[row.id] ?? row.qty}
-                      onChange={(e) => c.quantity(row.id, Number(e.target.value))}
-                    />
-                  </label>
+                    <label className="flex flex-1 items-center justify-between gap-2">
+                      {row.name}
+                      <input
+                        type="number"
+                        min={1}
+                        max={99}
+                        className="w-16 rounded-control border border-line bg-background p-1"
+                        value={c.quantities[row.id] ?? row.qty}
+                        onChange={(e) => c.quantity(row.id, Number(e.target.value))}
+                      />
+                    </label>
+                    <ProductActions goldProductId={row.id} name={row.name} />
+                  </div>
                 ))}
               </div>
             )}

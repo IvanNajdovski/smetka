@@ -43,8 +43,15 @@ export const useWatchlistProductsInfiniteQuery = () =>
 export const useToggleFollowMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ goldProductId, follow }: { goldProductId: string; follow: boolean }) =>
-      follow ? watchlistService.followProduct(goldProductId) : watchlistService.unfollowProduct(goldProductId),
+    mutationFn: ({ goldProductId, follow, notify }: { goldProductId: string; follow: boolean; notify?: boolean }) =>
+      follow ? watchlistService.followProduct(goldProductId, notify) : watchlistService.unfollowProduct(goldProductId),
+    onSuccess: async (_data, { goldProductId, follow, notify }) => {
+      if (!follow || notify === undefined) return;
+      await queryClient.cancelQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
+      queryClient.setQueryData<string[]>(WATCHLIST_QUIET_QUERY_KEY, (ids) =>
+        ids && (notify ? ids.filter((id) => id !== goldProductId) : [...new Set([...ids, goldProductId])]),
+      );
+    },
     onMutate: async ({ goldProductId, follow }) => {
       await queryClient.cancelQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       const previous = queryClient.getQueryData<string[]>(WATCHLIST_IDS_QUERY_KEY);
@@ -55,6 +62,7 @@ export const useToggleFollowMutation = () => {
     },
     onError: (_error, _vars, context) => queryClient.setQueryData(WATCHLIST_IDS_QUERY_KEY, context?.previous),
     onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WATCHLIST_PRODUCTS_QUERY_KEY });
     },
@@ -99,6 +107,7 @@ export const useFollowManyMutation = () => {
       );
     },
     onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: WATCHLIST_QUIET_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WATCHLIST_IDS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: WATCHLIST_PRODUCTS_QUERY_KEY });
     },

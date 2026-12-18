@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRightIcon } from '@heroicons/react/16/solid';
 
@@ -21,7 +22,9 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
   const name = localName({ mk: brand.name, en: brand.nameEn });
   // an API from before the products were added sends none
   const products = brand.products ?? [];
-  const maker = brand.manufacturer ? localName({ mk: brand.manufacturer.name, en: brand.manufacturer.nameEn }) : undefined;
+  const maker = brand.manufacturer
+    ? localName({ mk: brand.manufacturer.name, en: brand.manufacturer.nameEn })
+    : undefined;
   const facts = [
     t('products', { count: brand.productCount }),
     brand.chainCount ? t('chains', { count: brand.chainCount }) : null,
@@ -37,7 +40,12 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
         >
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-            <img src={resolveAssetUrl(brand.logoUrl)} alt="" className="max-h-full max-w-full object-contain" loading="lazy" />
+            <img
+              src={resolveAssetUrl(brand.logoUrl)}
+              alt=""
+              className="max-h-full max-w-full object-contain"
+              loading="lazy"
+            />
           ) : (
             <span aria-hidden className="text-2xl font-semibold text-ink">
               {name.charAt(0)}
@@ -60,27 +68,42 @@ export const BrandDirectoryCard = ({ brand }: IBrandDirectoryCardProps) => {
           {products.map((p) => {
             const productName = localName({ mk: p.name, en: p.nameEn });
             return (
-              <li key={p.goldProductId} className="min-w-0">
+              <li key={p.goldProductId} className="relative min-w-0">
                 <Link
                   href={`/products/${p.goldProductId}`}
                   className="group flex h-full flex-col gap-1.5 rounded-control p-1 focus-visible:outline-2 focus-visible:outline-teal"
                 >
                   <span className="flex aspect-square items-center justify-center overflow-hidden rounded-control bg-photo">
                     {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
-                    <img src={resolveAssetUrl(p.imageUrl)} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" loading="lazy" />
+                    <img
+                      src={resolveAssetUrl(p.imageUrl)}
+                      alt=""
+                      className="max-h-full max-w-full object-contain mix-blend-multiply"
+                      loading="lazy"
+                    />
                   </span>
-                  <span className="line-clamp-2 text-xs leading-4 text-foreground group-hover:underline">{productName}</span>
+                  <span className="line-clamp-2 text-xs leading-4 text-foreground group-hover:underline">
+                    {productName}
+                  </span>
                   {p.minPrice !== undefined ? (
-                    <span className="mt-auto text-xs font-semibold text-foreground">{t('from', { price: formatDenars(p.minPrice, locale) })}</span>
+                    <span className="mt-auto text-xs font-semibold text-foreground">
+                      {t('from', { price: formatDenars(p.minPrice, locale) })}
+                    </span>
                   ) : null}
                 </Link>
+                <div className="absolute top-1 right-1">
+                  <ProductActions goldProductId={p.goldProductId} name={productName} />
+                </div>
               </li>
             );
           })}
         </ul>
       ) : null}
 
-      <Link href={`/brands/${brand.id}`} className="mt-auto inline-flex items-center gap-1 self-start py-1 text-sm font-medium text-teal hover:underline">
+      <Link
+        href={`/brands/${brand.id}`}
+        className="mt-auto inline-flex items-center gap-1 self-start py-1 text-sm font-medium text-teal hover:underline"
+      >
         {t('allProducts', { brand: name })}
         <ArrowRightIcon aria-hidden className="size-4" />
       </Link>

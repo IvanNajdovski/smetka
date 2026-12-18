@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useState } from 'react';
 import { Modal, Alert, Pressable, ScrollView, View, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,12 +72,16 @@ function Editor({ close }: { close: () => void }) {
             <>
               <Text className="font-semibold text-foreground">{t('select')}</Text>
               {c.source?.items.map((i) => (
-                <Choice
-                  key={i.id}
-                  label={i.name + ' × ' + i.qty}
-                  active={c.selected.includes(i.id)}
-                  press={() => c.toggleLine(i.id)}
-                />
+                <View key={i.id} className="flex-row items-center gap-2">
+                  <View className="flex-1">
+                    <Choice
+                      label={i.name + ' × ' + i.qty}
+                      active={c.selected.includes(i.id)}
+                      press={() => c.toggleLine(i.id)}
+                    />
+                  </View>
+                  <ProductActions goldProductId={i.id} name={i.name} />
+                </View>
               ))}
               <Text className="font-semibold text-foreground">{t('destination')}</Text>
               <Choice label={t('newList')} active={!c.destination} press={() => c.setDestination(undefined)} />
@@ -111,6 +116,7 @@ function Editor({ close }: { close: () => void }) {
               {c.rows.map((r) => (
                 <View key={r.id} className="flex-row items-center gap-3">
                   <Text className="flex-1 text-foreground">{r.name}</Text>
+                  <ProductActions goldProductId={r.id} name={r.name} />
                   <TextInput
                     accessibilityLabel={r.name}
                     keyboardType="number-pad"

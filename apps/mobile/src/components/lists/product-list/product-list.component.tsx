@@ -17,7 +17,6 @@ export const ProductList = ({
   isFetchingNextPage,
   fetchNextPage,
   header,
-  renderActions,
   dismissKeyboardOnScroll,
 }: IProductListProps) => {
   const handleEndReached = () => {
@@ -30,7 +29,7 @@ export const ProductList = ({
       keyExtractor={(product) => product.goldProductId}
       renderItem={({ item }) => (
         <View className="px-5">
-          <ProductRowCard product={item} actions={renderActions?.(item)} />
+          <ProductRowCard product={item} />
         </View>
       )}
       contentContainerClassName="flex-grow pb-6"

@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import { shopOptions, shareOut } from '@smetka/api-client';
@@ -16,8 +17,8 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
   const { items, lists, currentListId } = useShoppingList();
-  const preferredId=lists.find(l=>l.id===currentListId)?.preferredChainId;
-  const labels=useTranslations('ListBook');
+  const preferredId = lists.find((l) => l.id === currentListId)?.preferredChainId;
+  const labels = useTranslations('ListBook');
   const [mode, setMode] = useState<'chain' | 'count'>('chain');
   const [maxStores, setMaxStores] = useState(1);
   const [selected, setSelected] = useState<string>();
@@ -30,7 +31,7 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
       return { id: store.storeId, title: store.chain.name, store, trip, canLimit: trip.stores.length > 1 };
     }),
   ];
-  const preferred=stores.find(s=>s.chain.id===preferredId);
+  const preferred = stores.find((s) => s.chain.id === preferredId);
   const defaultId = preferred?.storeId ?? (addsProducts ? 'mix' : cheapest?.storeId);
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
   const limited = (only ?? !!preferred) && choice?.canLimit;
@@ -62,7 +63,7 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
           ? t('nearby', { km: result.radiusKm ?? 0 })
           : t('inTown', { town: result.town ?? '' })}
       </Text>
-      {preferredId&&!preferred&&<Text className="text-sm text-slate">{labels('unavailable')}</Text>}
+      {preferredId && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
       <SegmentedControl
         label={t('title')}
         options={[
@@ -149,9 +150,15 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
         <View className="gap-1 rounded-card border border-amber p-4">
           <Text className="text-sm font-medium text-amber">{t('missing')}</Text>
           {plan.missing.map((item) => (
-            <Text key={item.goldProductId} className="text-sm text-foreground">
-              {localName(locale, { mk: item.name, en: item.nameEn })}
-            </Text>
+            <View key={item.goldProductId} className="flex-row items-center gap-2">
+              <Text className="flex-1 text-sm text-foreground">
+                {localName(locale, { mk: item.name, en: item.nameEn })}
+              </Text>
+              <ProductActions
+                goldProductId={item.goldProductId}
+                name={localName(locale, { mk: item.name, en: item.nameEn })}
+              />
+            </View>
           ))}
         </View>
       ) : null}

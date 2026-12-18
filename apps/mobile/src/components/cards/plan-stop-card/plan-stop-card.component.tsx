@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
@@ -52,35 +53,40 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
         </Pressable>
       ) : null}
       {store.items.map((item) => (
-        <Pressable
-          key={item.goldProductId}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: checked.has(item.goldProductId) }}
-          onPress={() => toggleChecked(item.goldProductId)}
-          className="min-h-12 flex-row items-center justify-between gap-3 border-t border-line py-2"
-        >
-          <View className="h-7 w-7 items-center justify-center rounded-lg border border-teal">
-            {checked.has(item.goldProductId) ? <Text className="text-teal">✓</Text> : null}
-          </View>
-          <Text
-            numberOfLines={2}
-            className={
-              checked.has(item.goldProductId)
-                ? 'flex-1 text-sm text-slate line-through'
-                : 'flex-1 text-sm text-foreground'
-            }
+        <View key={item.goldProductId} className="flex-row items-center gap-2 border-t border-line">
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: checked.has(item.goldProductId) }}
+            onPress={() => toggleChecked(item.goldProductId)}
+            className="min-h-12 flex-1 flex-row items-center justify-between gap-3 py-2"
           >
-            {(item.quantity ?? 1) > 1 ? `${item.quantity} × ` : ''}
-            {localName(locale, { mk: item.name, en: item.nameEn })}
-          </Text>
-          {item.price !== undefined ? (
+            <View className="h-7 w-7 items-center justify-center rounded-lg border border-teal">
+              {checked.has(item.goldProductId) ? <Text className="text-teal">✓</Text> : null}
+            </View>
             <Text
-              className={`text-sm ${item.regularPrice !== undefined && item.regularPrice > item.price ? 'text-teal' : 'text-foreground'}`}
+              numberOfLines={2}
+              className={
+                checked.has(item.goldProductId)
+                  ? 'flex-1 text-sm text-slate line-through'
+                  : 'flex-1 text-sm text-foreground'
+              }
             >
-              {formatDenars(item.price * (item.quantity ?? 1), locale)}
+              {(item.quantity ?? 1) > 1 ? `${item.quantity} × ` : ''}
+              {localName(locale, { mk: item.name, en: item.nameEn })}
             </Text>
-          ) : null}
-        </Pressable>
+            {item.price !== undefined ? (
+              <Text
+                className={`text-sm ${item.regularPrice !== undefined && item.regularPrice > item.price ? 'text-teal' : 'text-foreground'}`}
+              >
+                {formatDenars(item.price * (item.quantity ?? 1), locale)}
+              </Text>
+            ) : null}
+          </Pressable>
+          <ProductActions
+            goldProductId={item.goldProductId}
+            name={localName(locale, { mk: item.name, en: item.nameEn })}
+          />
+        </View>
       ))}
     </View>
   );

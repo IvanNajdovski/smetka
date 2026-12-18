@@ -1,4 +1,13 @@
 {
+  "ProductActions": {
+    "actions": "Actions for {name}",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "both": "Save and turn on alerts",
+    "enable": "Turn on alerts",
+    "disable": "Turn off alerts",
+    "error": "Couldn’t update this product. Try again."
+  },
   "Organizer": {
     "appearance": "Appearance",
     "less": "Show fewer",
@@ -1198,8 +1207,8 @@
     "receipts": "Receipts",
     "scanReceipt": "Scan receipt",
     "logOut": "Log out",
-    "myProductsIntro": "Your saved products, with today's price at every chain. Tap the heart on any product to add or remove it.",
-    "myProductsEmpty": "Nothing here yet. Tap the heart on a product to save it.",
+    "myProductsIntro": "Your saved products, with today's price at every chain. Use the three-dot menu on a product to save it or change alerts.",
+    "myProductsEmpty": "Nothing here yet. Use the three-dot menu on a product to save it or change alerts.",
     "lookingForMore": "Looking for more?",
     "browseAll": "Browse all products",
     "removed": "Removed from My products.",

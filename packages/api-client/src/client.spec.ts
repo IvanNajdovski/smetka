@@ -48,6 +48,11 @@ describe('ApiClient receipt methods', () => {
     expect(headers['Content-Type']).toBe('application/json');
   });
 
+  it.each([true, false])('saves a favourite with notify=%s in one request', async (notify) => {
+    await client.followProduct('gold-1', notify);
+    expect(JSON.parse(lastCall().init.body as string)).toEqual({ notify });
+  });
+
   it('listReceipts sends limit/offset only when given', async () => {
     await client.listReceipts();
     expect(lastCall().url).toBe(`${BASE_URL}/receipts`);

@@ -1,3 +1,4 @@
+import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
@@ -52,6 +53,9 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
           </Text>
         </View>
       </Pressable>
+      <View className="absolute top-1 right-1">
+        <ProductActions goldProductId={deal.goldProductId} name={name} />
+      </View>
       <View className="mx-2.5 mt-2 flex-row items-center justify-between gap-2 border-t border-line pb-2.5 pt-2">
         <View className="flex-1">
           <Text className="text-lg font-bold text-foreground">{formatDenars(deal.price, locale)}</Text>

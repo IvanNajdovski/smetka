@@ -91,6 +91,7 @@ const ListScreen = () => {
       ) : null}
       {isSaved && <View className="px-5 pb-3"><ListBook/></View>}
       <FlatList
+        className="flex-1"
         data={[...items].sort((a, b) => Number(a.checked) - Number(b.checked))}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
@@ -181,8 +182,8 @@ const ListScreen = () => {
           ) : null
         }
         ListEmptyComponent={
-          <View className="gap-4 py-6">
-            <Text className="text-base text-slate">{t('empty')}</Text>
+          <View style={{ flexGrow: 1 }} className="w-full justify-center gap-4 py-6">
+            <Text className="text-center text-base text-slate">{t('empty')}</Text>
             <ActionButton label={t('findProducts')} variant="secondary" onPress={() => router.navigate('/search')} />
           </View>
         }
