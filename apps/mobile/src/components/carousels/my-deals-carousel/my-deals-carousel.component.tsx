@@ -13,17 +13,21 @@ import { MY_DEALS_COUNT } from './my-deals-carousel.constants';
 // Home's "Deals on my products": promotions today on products the user
 // bought or follows, at the chains their receipts come from (the latest
 // page of receipts). Renders nothing when there are none.
-export const MyDealsCarousel = () => {
+export const MyDealsCarousel = ({ withReceipts = true }: { withReceipts?: boolean }) => {
   const t = useTranslations('Home');
-  const receiptsQuery = useReceiptsInfiniteQuery();
+  const receiptsQuery = useReceiptsInfiniteQuery(withReceipts);
   const promotionsQuery = useWatchlistPromotionsQuery(true);
 
   const deals = useMemo(() => {
     const chainNames = new Set(
-      (receiptsQuery.data?.pages[0]?.items ?? []).map((receipt) => receipt.chainName).filter((n): n is string => Boolean(n)),
+      (receiptsQuery.data?.pages[0]?.items ?? [])
+        .map((receipt) => receipt.chainName)
+        .filter((n): n is string => Boolean(n)),
     );
-    return pickMyDeals(promotionsQuery.data?.items ?? [], chainNames, MY_DEALS_COUNT);
-  }, [receiptsQuery.data, promotionsQuery.data]);
+    const products = promotionsQuery.data?.items ?? [];
+    if (!withReceipts) for (const p of products) for (const offer of p.offers) chainNames.add(offer.chain.name);
+    return pickMyDeals(products, chainNames, MY_DEALS_COUNT);
+  }, [receiptsQuery.data, promotionsQuery.data, withReceipts]);
 
   if (deals.length === 0) return null;
 

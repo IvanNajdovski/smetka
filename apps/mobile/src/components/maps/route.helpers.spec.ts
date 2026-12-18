@@ -1,0 +1,27 @@
+import { describe, it, expect } from 'vitest';
+import { directions, project, viewport } from './route.helpers';
+
+const a = { lat: 41.99, lng: 21.42 };
+const b = { lat: 42.01, lng: 21.45 };
+const c = { lat: 41.95, lng: 21.4 };
+
+describe('shopping route', () => {
+  it('keeps all waypoints in visiting order before the destination', () => {
+    const url = new URL(directions([c, a, b])!);
+    expect(url.searchParams.get('waypoints')).toBe('41.95,21.4|41.99,21.42');
+    expect(url.searchParams.get('destination')).toBe('42.01,21.45');
+    expect(url.searchParams.get('dir_action')).toBe('navigate');
+  });
+  it('handles one or no pinned stores', () => {
+    expect(directions([])).toBeUndefined();
+    expect(directions([b])).not.toContain('waypoints');
+    expect(viewport([a], 350, 400).z).toBe(16);
+  });
+  it('fits the whole path with padding in portrait', () => {
+    const { x, y, z } = viewport([a, b, c], 320, 440);
+    for (const p of [a, b, c]) {
+      expect(Math.abs(project(p).x - x) * 256 * 2 ** z).toBeLessThanOrEqual(120);
+      expect(Math.abs(project(p).y - y) * 256 * 2 ** z).toBeLessThanOrEqual(170);
+    }
+  });
+});

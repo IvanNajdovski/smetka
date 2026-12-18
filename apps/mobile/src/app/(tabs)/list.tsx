@@ -1,3 +1,5 @@
+import { useAuth } from '@/context/auth/useAuth.hook';
+import { ListBook } from '@/components/lists/list-book/list-book';
 import { ListSharing } from '@/components/discovery/list-sharing';
 import { StorageServices } from '@/utils/services/storage.services';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -25,12 +27,14 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 const ListScreen = () => {
   const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, clear } = useShoppingList();
   const t = useTranslations('List');
+  const home = useTranslations('Home');
+  const { isAuthenticated } = useAuth();
 
   const today = useTranslations('Today');
   const { locale } = useLocale();
   const [budgets, setBudgets] = useState<Record<string, string>>({});
   const key = currentListId ?? 'local';
-  const budget = budgets[key] ?? '';
+  const savedBudget=lists.find(l=>l.id===currentListId)?.budget; const budget=savedBudget?String(savedBudget):budgets[key]??'';
   const storageKey = 'list.budget.' + key;
   useEffect(() => {
     let active = true;
@@ -72,6 +76,10 @@ const ListScreen = () => {
           >
             <Text className="text-sm font-medium text-foreground">{t('lists')}</Text>
           </Pressable>
+        ) : !isAuthenticated ? (
+          <Pressable accessibilityRole="link" accessibilityLabel={home('listSignIn')} onPress={() => router.push('/login')} hitSlop={8}>
+            <Text className="font-medium text-teal">＋ {t('lists')}</Text>
+          </Pressable>
         ) : undefined
       }
     >
@@ -81,6 +89,7 @@ const ListScreen = () => {
           <ActionButton label={t('retry')} variant="secondary" onPress={retryLoad} />
         </View>
       ) : null}
+      {isSaved && <View className="px-5 pb-3"><ListBook/></View>}
       <FlatList
         data={[...items].sort((a, b) => Number(a.checked) - Number(b.checked))}
         keyExtractor={(item) => item.id}
@@ -131,6 +140,7 @@ const ListScreen = () => {
                       <Text className="flex-1 text-sm text-slate">{today('budget')}</Text>
                       <TextInput
                         accessibilityLabel={today('budget')}
+                        editable={!savedBudget}
                         keyboardType="number-pad"
                         placeholder="—"
                         value={budget}
@@ -177,7 +187,7 @@ const ListScreen = () => {
           </View>
         }
       />
-      {isSaved ? <ShoppingListsModal isOpen={isListsOpen} onClose={() => setIsListsOpen(false)} /> : null}
+      {isSaved && isListsOpen ? <ShoppingListsModal isOpen onClose={() => setIsListsOpen(false)} /> : null}
     </ScreenShell>
   );
 };

@@ -1,7 +1,7 @@
 import type { ISavedShoppingList, IShoppingListLine } from '@smetka/shared-types';
 import { SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
 
-export type ListContent = Pick<ISavedShoppingList, 'name' | 'items'>;
+export type ListContent = Pick<ISavedShoppingList, 'name' | 'items' | 'forKids' | 'preferredChainId' | 'icon' | 'accent' | 'budget' | 'pinned' | 'archived'>;
 export interface Edit {
   id: string;
   before: ListContent;
@@ -50,5 +50,12 @@ export function mergeEdit(server: ListContent, { before, after }: Edit) {
     rows.set(id, mine);
   }
   const items = [...rows.values()];
-  return { name, items, conflict: conflict || items.length > SHOPPING_LIST_MAX_ITEMS };
+  const forKids = choose(before.forKids, after.forKids, server.forKids);
+  const preferredChainId = choose(before.preferredChainId, after.preferredChainId, server.preferredChainId);
+  const settings: Partial<ListContent> = {};
+  for(const key of ['icon','accent','budget','pinned','archived'] as const){
+    const value=choose(before[key],after[key],server[key]);
+    if(value!==undefined)Object.assign(settings,{[key]:value});
+  }
+  return { name, items, ...settings, ...(forKids !== undefined ? { forKids } : {}), ...(preferredChainId !== undefined ? { preferredChainId } : {}), conflict: conflict || items.length > SHOPPING_LIST_MAX_ITEMS };
 }

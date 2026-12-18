@@ -1,0 +1,208 @@
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Polyline } from 'react-native-svg';
+import { useTranslations } from 'use-intl';
+import { useUnstableNativeVariable } from 'nativewind';
+import { ThemeEnum } from '@/context/theme/Theme.context.types';
+import { useTheme } from '@/context/theme/useTheme.hook';
+import { project, viewport, type Point } from './route.helpers';
+
+interface MapProps {
+  stops: Point[];
+  start?: Point;
+  path?: [number, number][];
+  nearby: Point[];
+  preview?: boolean;
+  connect?: boolean;
+}
+const tile = 256;
+// OSM requires app identification and tile reuse. React Native's Android
+// Image loader sends no-store by default, so keep this on expo-image.
+const headers = { 'User-Agent': `Smetka/1.0.0 (${Platform.OS === 'android' ? 'Android' : 'iOS'}; mk.smetka.app)` };
+
+// Apply the color matrix once to the visible basemap. Keep the route,
+// markers and attribution outside it so their theme colors stay exact.
+const tileStyles = StyleSheet.create({
+  light: { filter: Platform.OS === 'android' ? [{ saturate: 0.32 }, { brightness: 1.025 }] : undefined },
+  dark: { filter: Platform.OS === 'android' ? [{ saturate: 0.13 }, { invert: 0.96 }] : [{ brightness: 0.46 }] },
+});
+
+export function RouteMap(props: MapProps) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  return (
+    <View className="flex-1 overflow-hidden bg-teal-soft" onLayout={(e) => setSize(e.nativeEvent.layout)}>
+      {size.width > 100 && size.height > 110 && (
+        <Canvas {...props} {...size} key={size.width + '-' + size.height + '-' + props.path?.length} />
+      )}
+    </View>
+  );
+}
+
+function Canvas({
+  stops,
+  start,
+  path,
+  nearby,
+  width,
+  height,
+  preview,
+  connect = true,
+}: MapProps & { width: number; height: number }) {
+  const t = useTranslations('Route');
+  const { theme } = useTheme();
+  const dark = theme === ThemeEnum.Dark;
+  const teal = useUnstableNativeVariable('--teal') ?? (dark ? '#34c39a' : '#0c6b5a');
+  const surface = useUnstableNativeVariable('--surface') ?? (dark ? '#1a201c' : '#ffffff');
+  const line = path?.length ? path.map(([lng, lat]) => ({ lng, lat })) : [...(start ? [start] : []), ...stops];
+  const fit = viewport([...line, ...stops, ...(start ? [start] : [])], width, height);
+  const [view, setView] = useState(fit);
+  const [drag, setDrag] = useState<{ x: number; y: number }>();
+  const [failed, setFailed] = useState(false);
+  const scale = tile * 2 ** view.z;
+  const left = view.x * scale - width / 2,
+    top = view.y * scale - height / 2;
+  const pixel = (point: Point) => {
+    const p = project(point);
+    return { left: p.x * scale - left, top: p.y * scale - top };
+  };
+  const tiles = [];
+  for (let x = Math.floor(left / tile); x * tile < left + width; x++) {
+    for (let y = Math.floor(top / tile); y * tile < top + height; y++) {
+      const key = view.z + '/' + x + '/' + y;
+      tiles.push(
+        <Image
+          key={key}
+          source={{ uri: 'https://tile.openstreetmap.org/' + key + '.png', headers }}
+          onError={() => setFailed(true)}
+          cachePolicy="memory-disk"
+          style={{ position: 'absolute', width: tile, height: tile, left: x * tile - left, top: y * tile - top }}
+        />,
+      );
+    }
+  }
+  const points = line
+    .map((p) => {
+      const pos = pixel(p);
+      return pos.left + ',' + pos.top;
+    })
+    .join(' ');
+  return (
+    <View style={{ flex: 1 }}>
+      <View
+        style={{ flex: 1 }}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={({ nativeEvent: e }) => setDrag({ x: view.x + e.pageX / scale, y: view.y + e.pageY / scale })}
+        onResponderMove={({ nativeEvent: e }) => {
+          if (drag) setView({ ...view, x: drag.x - e.pageX / scale, y: drag.y - e.pageY / scale });
+        }}
+      >
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, tileStyles[theme]]}>
+          {tiles}
+        </View>
+        <View pointerEvents="none" className="absolute inset-0 bg-teal-soft" style={{ opacity: dark ? 0.32 : 0.19 }} />
+        {connect && line.length > 1 && (
+          <Svg width={width} height={height} style={{ position: 'absolute' }}>
+            <Polyline points={points} fill="none" stroke={surface} strokeWidth={8} strokeLinejoin="round" />
+            <Polyline
+              points={points}
+              fill="none"
+              stroke={teal}
+              strokeWidth={4.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={path?.length ? undefined : '7 5'}
+            />
+          </Svg>
+        )}
+        {nearby.map((p, i) => (
+          <View
+            key={i}
+            className="bg-slate border-surface"
+            style={{
+              position: 'absolute',
+              ...pixel(p),
+              marginLeft: -6,
+              marginTop: -6,
+              width: 12,
+              height: 12,
+              borderRadius: 6,
+              borderWidth: 2,
+            }}
+          />
+        ))}
+        {start && (
+          <>
+            <View
+              pointerEvents="none"
+              className="absolute h-10 w-10 rounded-full bg-teal"
+              style={{ ...pixel(start), marginLeft: -20, marginTop: -20, opacity: 0.25 }}
+            />
+            <View
+              accessible
+              accessibilityLabel={t('you')}
+              className="bg-foreground border-surface"
+              style={{
+                position: 'absolute',
+                ...pixel(start),
+                marginLeft: -10,
+                marginTop: -10,
+                width: 20,
+                height: 20,
+                borderRadius: 10,
+                borderWidth: 3,
+              }}
+            />
+          </>
+        )}
+        {stops.map((p, i) => (
+          <View
+            key={i}
+            className="bg-teal border-surface"
+            style={{
+              position: 'absolute',
+              ...pixel(p),
+              marginLeft: -16,
+              marginTop: -16,
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              borderWidth: 2,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Text className="font-bold text-surface">{i + 1}</Text>
+          </View>
+        ))}
+      </View>
+      {!preview && (
+        <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
+          {[1, -1, 0].map((d) => (
+            <Pressable
+              key={d}
+              accessibilityRole="button"
+              accessibilityLabel={t(d === 1 ? 'in' : d === -1 ? 'out' : 'fit')}
+              className="h-11 w-11 items-center justify-center active:bg-teal-soft"
+              onPress={() => {
+                setFailed(false);
+                setView(d ? { ...view, z: Math.max(6, Math.min(18, view.z + d)) } : fit);
+              }}
+            >
+              <Text className="text-xl font-medium text-teal">{d === 1 ? '+' : d === -1 ? '−' : '◎'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {failed && (
+        <Text className="absolute bottom-7 left-1 bg-background p-1 text-xs text-foreground">{t('tiles')}</Text>
+      )}
+      <Text
+        className="absolute bottom-0 right-0 bg-background px-1 text-xs text-slate"
+        onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')}
+      >
+        © OpenStreetMap contributors
+      </Text>
+    </View>
+  );
+}

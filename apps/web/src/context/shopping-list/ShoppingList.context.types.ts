@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { ILandingDepartmentRef } from '@smetka/shared-types';
+import type { IListPreferences, ILandingDepartmentRef } from '@smetka/shared-types';
 
 /** one line of the shopping list; name and photo are kept from when it was
  *  added, so the line still shows when the product has no price today */
@@ -19,9 +19,10 @@ export interface IShoppingListItem {
 export type TShoppingListProduct = Pick<IShoppingListItem, 'id' | 'name' | 'nameEn' | 'imageUrl'>;
 
 /** a signed-in user's list, as the switcher shows it */
-export interface IShoppingListSummary {
+export interface IShoppingListSummary extends IListPreferences {
   id: string;
   name: string;
+  tripSources?: import('@smetka/shared-types').ITripSource[];
   count: number;
   items: IShoppingListItem[];
   updatedAt: string;
@@ -44,15 +45,16 @@ export interface IShoppingListContextValue {
   /** the account's lists (empty when signed out) and the open one */
   lists: IShoppingListSummary[];
   currentListId?: string;
+  organize: (input: import('@smetka/validation').TOrganizeListsInput) => Promise<string>;
   switchList: (id: string) => void;
   /** a new list, empty or started from the user's favourites, opened at once */
   /** resolves to the new list's id (now open) */
-  createList: (name: string, fromFavourites: boolean) => Promise<string>;
-  renameList: (name: string) => void;
+  createList: (name: string, fromFavourites: boolean, preferences?: IListPreferences) => Promise<string>;
+  renameList: (name: string, preferences?: IListPreferences) => void;
   /** a saved list's read-only share link on or off; resolves to its code (undefined when off) */
   setShared: (id: string, isShared: boolean) => Promise<string | undefined>;
   /** a new list holding these lines (a shared list's copy); resolves to its id, now open */
-  importList: (name: string, items: IShoppingListItem[]) => Promise<string>;
+  importList: (name: string, items: IShoppingListItem[], preferences?: IListPreferences) => Promise<string>;
   /** deletes a list (the open one by default; then the next opens, a new
    *  empty one if none is left) */
   /** resolves to the list now open */

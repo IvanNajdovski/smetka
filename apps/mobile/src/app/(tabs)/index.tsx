@@ -1,14 +1,24 @@
-import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { ListBook } from '@/components/lists/list-book/list-book';
+import { router, useFocusEffect } from 'expo-router';
+import { useMemo, useState, useCallback } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useCostOverTimeQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
-import { ChainRail, DealSpotlight, Restock } from '@/components/discovery/discovery';
-import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
-import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
-import { useLocale } from '@/context/locale/useLocale.hook';
+import { ChainRail, Restock } from '@/components/discovery/discovery';
+import { shopOptions,shareOut } from '@smetka/api-client';
+import { useShopPlanQuery } from '@/api/queries/shop/shop.queries';
+import { useChainDirectoryQuery, useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { HomeHeader, Shortcuts } from '@/components/home/home-header';
+import { HomeLocation } from '@/components/home/home-location';
+import { HomeMap } from '@/components/home/home-map';
+import { localStores, type Place } from '@/components/home/home-place';
+import { pinned } from '@/components/maps/route.helpers';
+import { StorageServices } from '@/utils/services/storage.services';
+import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
+import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
+import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { HomeListCard } from '@/components/cards/home-list-card/home-list-card.component';
 import { MonthCompareCard } from '@/components/cards/month-compare-card/month-compare-card.component';
@@ -20,15 +30,9 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflation } from '@/utils/helpers/home.helpers';
 
-// Home: today's date and greeting, the barcode scanner and search, the open
-// shopping list while it has unbought lines, the promotions and the chains.
-// Signed in with receipts: deals on my products, restock, this month vs the
-// last and personal inflation. While receipts are off (RECEIPTS_ENABLED) an
-// empty list gets an invitation to start one (signed out, with sign-in for
-// several lists) instead of the receipt invitation.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
-  const { items } = useShoppingList();
+  const { items,lists,currentListId } = useShoppingList();
   const t = useTranslations();
   const spendingQuery = useSpendingQuery(isAuthenticated && RECEIPTS_ENABLED);
 
@@ -38,47 +42,92 @@ const HomeScreen = () => {
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
 
-  const { locale } = useLocale();
-  const hasTrip = items.some((item) => !item.checked);
-  const now = new Date();
+  const [hour, setHour] = useState(new Date().getHours());
+  const [place, setPlace] = useState<Place>();
+  const [open, setOpen] = useState(false);
 
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setHour(new Date().getHours());
+      void (async () => {
+        const town = await StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY);
+        if (!active) return;
+        if (town) {
+          setPlace({ town });
+          return;
+        }
+        const pos = await LocationServices.getPositionIfAllowed();
+        if (active) setPlace(pos.status === LocationResultEnum.Ok ? { lat: pos.lat, lng: pos.lng } : undefined);
+      })();
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+  const remaining = items.filter((i) => !i.checked);
+  const directory = useChainDirectoryQuery();
+  const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
+  const wide = useProductsInfiniteQuery({}, !items.length);
+  const plan = useShopPlanQuery(
+    place && remaining.length ? { ...place, items: remaining.map(({ id, qty }) => ({ id, qty })) } : undefined,
+  );
+  const { recommended, mix,stores } = useMemo(() => shopOptions(plan.data), [plan.data]);
+  const preferredId=lists.find(l=>l.id===currentListId)?.preferredChainId;
+  const preferred=stores.find(s=>s.chain.id===preferredId);
+  const best=preferred && plan.data ? {maxStores:1,...shareOut([preferred],plan.data.products)} : recommended;
+  const trip = best?.stores.filter(pinned) ?? [];
+  const hasRoute = trip.length > 0 && trip.length === best?.stores.length;
+  // A town has no origin for distance ranking. Show a cross-section of chains.
+  const townPins = local.filter((s, i) => local.findIndex((p) => p.chain.id === s.chain.id) === i);
+  const pins = hasRoute ? trip : (place && 'town' in place ? townPins : local).slice(0, 5);
+  const start = place && 'lat' in place ? place : undefined;
+  const town = place && 'town' in place ? place.town : start ? t('Route.you') : undefined;
+  const showMap = () => setOpen(true);
   return (
     <ScreenShell edges={['top']}>
-      <ScrollView contentContainerClassName="gap-8 px-5 pb-8 pt-6">
-        <View className="gap-4">
-          <View className="flex-row items-center justify-between">
-            <View className="flex-1 gap-1">
-              <Text className="text-sm font-medium uppercase tracking-wide text-teal">
-                {now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
-              </Text>
-              <Text className="text-3xl font-semibold text-foreground">
-                {t(now.getHours() < 12 ? 'Today.morning' : now.getHours() < 18 ? 'Today.day' : 'Today.evening')}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={t('Today.barcode')}
-              onPress={() => router.push('/scan')}
-              className="rounded-full bg-teal-soft p-3"
-            >
-              <AppIcon name={AppIconEnum.Camera} size={26} token="teal" />
-            </Pressable>
-          </View>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.navigate('/search')}
-            className="flex-row items-center gap-3 rounded-xl border border-line bg-surface p-4"
-          >
-            <AppIcon name={AppIconEnum.Search} size={22} token="slate" />
-            <Text className="flex-1 text-base text-slate">{t('Search.label')}</Text>
-          </Pressable>
-        </View>
-        {hasTrip ? <HomeListCard /> : null}
-        <DealSpotlight />
-        {hasReceipts ? <MyDealsCarousel /> : null}
-        {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
-        <ChainRail />
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-4">
+        <HomeHeader town={town} hour={hour} />
+        <ListBook/>
+        <HomeListCard best={best} mix={preferred?undefined:mix} />
+        <Shortcuts onMap={showMap} />
+        {isAuthenticated ? <MyDealsCarousel withReceipts={hasReceipts} /> : null}
         <DealsCarousel />
+        {hasReceipts ? <Restock products={spendingQuery.data?.topProducts ?? []} /> : null}
+        <ChainRail local={local.map((s) => s.chain.id)} />
+        {pins.length > 0 && (
+          <HomeMap
+            pins={pins}
+            start={start}
+            trip={hasRoute}
+            open={open}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
+          />
+        )}
+        {open && !pins.length && (
+          <HomeLocation
+            place={place}
+            onChoose={setPlace}
+            onClose={() => setOpen(false)}
+            loading={directory.isLoading || plan.isLoading}
+          />
+        )}
+        {!items.length && wide.data?.pages[0]?.items.length ? (
+          <View className="gap-3">
+            <Text className="text-xl font-semibold text-foreground">{t('Today.wide')}</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="-mx-5"
+              contentContainerClassName="gap-3 px-5"
+            >
+              {wide.data.pages[0].items.slice(0, 8).map((deal) => (
+                <DealTileCard key={deal.goldProductId} deal={deal} />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
         {hasReceipts ? (
           <>
             <Pressable
@@ -93,19 +142,8 @@ const HomeScreen = () => {
             {showsInflation && inflation.length > 0 ? <PersonalInflationCard points={inflation} /> : null}
           </>
         ) : !RECEIPTS_ENABLED ? (
-          items.length === 0 ? (
-            <View className="gap-4 rounded-card border border-line p-5">
-              <View className="gap-2">
-                <Text className="text-xl font-semibold text-foreground">{t('Home.listTitle')}</Text>
-                <Text className="text-base text-slate">
-                  {isAuthenticated ? t('Home.listTextAccount') : t('Home.listTextPhone')}
-                </Text>
-              </View>
-              <ActionButton label={t('Home.listAction')} onPress={() => router.navigate('/search')} />
-              {!isAuthenticated ? (
-                <ActionButton label={t('Home.listSignIn')} variant="secondary" onPress={() => router.push('/login')} />
-              ) : null}
-            </View>
+          !isAuthenticated && !items.length ? (
+            <ActionButton label={t('Home.listSignIn')} variant="secondary" onPress={() => router.push('/login')} />
           ) : null
         ) : !isAuthenticated || spendingQuery.isSuccess ? (
           <View className="gap-4 rounded-card border border-line p-5">
@@ -119,7 +157,6 @@ const HomeScreen = () => {
             />
           </View>
         ) : null}
-        {items.length > 0 && !hasTrip ? <HomeListCard /> : null}
       </ScrollView>
     </ScreenShell>
   );

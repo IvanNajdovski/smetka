@@ -1704,6 +1704,14 @@ export const shoppingLists = pgTable(
   'shopping_lists',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    icon: varchar('icon', { length: 32 }),
+    accent: varchar('accent', { length: 7 }),
+    budget: integer('budget'),
+    pinned: boolean('pinned').notNull().default(false),
+    archived: boolean('archived').notNull().default(false),
+    tripSources: jsonb('trip_sources').$type<import('@smetka/shared-types').ITripSource[]>(),
+    forKids: boolean('for_kids').notNull().default(false),
+    preferredChainId: uuid('preferred_chain_id').references(() => chains.id, { onDelete: 'set null' }),
     weeklySavings: boolean('weekly_savings').notNull().default(false),
     userId: uuid('user_id')
       .notNull()

@@ -140,6 +140,7 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TShopPlanInput,
+  TOrganizeListsInput,
   TCreateShoppingListInput,
   TUpdateShoppingListInput,
   TShopRouteInput,
@@ -558,6 +559,10 @@ export class ApiClient {
   }
 
   /** a new saved list: given lines, or the user's favourites (fromFavourites) */
+  organizeLists(input: TOrganizeListsInput): Promise<ISavedShoppingList[]> {
+    return this.post('/shopping-lists/organize', input);
+  }
+
   createShoppingList(input: TCreateShoppingListInput): Promise<ISavedShoppingList> {
     return this.post('/shopping-lists', input);
   }

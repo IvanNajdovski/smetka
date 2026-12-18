@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { ILandingDepartmentRef, ISavedShoppingList } from '@smetka/shared-types';
+import type { IListPreferences, ILandingDepartmentRef, ISavedShoppingList } from '@smetka/shared-types';
 
 import {
   createShoppingList,
@@ -20,7 +20,11 @@ import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import { ListSync, type SaveState } from './list-sync';
 import { ShoppingListContext } from './ShoppingList.context';
-import { SHOPPING_LIST_CURRENT_KEY, SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_STORAGE_KEY } from './ShoppingList.context.constants';
+import {
+  SHOPPING_LIST_CURRENT_KEY,
+  SHOPPING_LIST_MAX_ITEMS,
+  SHOPPING_LIST_STORAGE_KEY,
+} from './ShoppingList.context.constants';
 import { clampQty, localizeListName, parseShoppingList } from './ShoppingList.context.helpers';
 import type {
   IShoppingListContextValue,
@@ -233,14 +237,15 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [update],
   );
   const setQty = useCallback(
-    (id: string, qty: number) => update((current) => current.map((i) => (i.id === id ? { ...i, qty: clampQty(qty) } : i))),
+    (id: string, qty: number) =>
+      update((current) => current.map((i) => (i.id === id ? { ...i, qty: clampQty(qty) } : i))),
     [update],
   );
   const toggleChecked = useCallback(
     (id: string) => update((current) => current.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i))),
     [update],
   );
-  const repeatList = useCallback(() => update((current) => current.map(i => ({ ...i, checked: false }))), [update]);
+  const repeatList = useCallback(() => update((current) => current.map((i) => ({ ...i, checked: false }))), [update]);
   const clearChecked = useCallback(() => update((current) => current.filter((i) => !i.checked)), [update]);
   const clear = useCallback(() => update(() => []), [update]);
   // nothing new: the same array, so nothing re-renders or is saved
@@ -263,10 +268,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [flush],
   );
   const createList = useCallback(
-    async (name: string, fromFavourites: boolean) => {
+    async (name: string, fromFavourites: boolean, preferences?: IListPreferences) => {
       flush();
       const store = sync.current;
-      const list = await createShoppingList({ name, fromFavourites });
+      const list = await createShoppingList({ name, fromFavourites, ...preferences });
       AnalyticsServices.track(AnalyticsEventEnum.ListCreate, { from: fromFavourites ? 'favourites' : 'empty' });
       if (!store || store !== sync.current) throw new Error('Account changed');
       store.upsert(list);
@@ -277,11 +282,11 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [flush],
   );
   const renameList = useCallback(
-    (name: string) => {
+    (name: string, preferences?: IListPreferences) => {
       const id = currentListId;
       const trimmed = name.trim().slice(0, 60);
       if (!id || !trimmed) return;
-      sync.current?.edit(id, { name: trimmed });
+      sync.current?.edit(id, { name: trimmed, ...preferences });
     },
     [currentListId],
   );
@@ -294,12 +299,13 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     return list.shareToken;
   }, []);
   const importList = useCallback(
-    async (name: string, lines: IShoppingListItem[]) => {
+    async (name: string, lines: IShoppingListItem[], preferences?: IListPreferences) => {
       flush();
       const now = Date.now();
       const store = sync.current;
       const list = await createShoppingList({
         name: name.trim().slice(0, 60),
+        ...preferences,
         items: lines.map((l, i) => ({ ...l, checked: false, addedAt: now + i })),
       });
       AnalyticsServices.track(AnalyticsEventEnum.ListCreate, { from: 'copy' });
@@ -352,12 +358,28 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       lists: (isSaved ? saved : []).map((l) => ({
         id: l.id,
         name: localizeListName(l.name, t('defaultListName'), (number) => t('newListName', { number })),
+        icon: l.icon,
+        accent: l.accent,
+        budget: l.budget,
+        pinned: l.pinned,
+        archived: l.archived,
+        tripSources: l.tripSources,
+        forKids: l.forKids,
+        preferredChainId: l.preferredChainId,
         count: l.items.length,
         items: l.items,
         updatedAt: l.updatedAt,
         ...(l.shareToken ? { shareToken: l.shareToken } : {}),
       })),
       currentListId: isSaved ? currentListId : undefined,
+      organize: async (input) => {
+        const store = sync.current;
+        if (!store || saveState !== 'saved') throw new Error('Saving');
+        const changed = await apiClient.organizeLists(input);
+        if (store !== sync.current) throw new Error('Account changed');
+        store.applyOrganizer(changed);
+        return changed[0].id;
+      },
       switchList,
       createList,
       renameList,

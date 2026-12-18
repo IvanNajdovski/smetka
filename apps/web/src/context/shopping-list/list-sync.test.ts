@@ -219,3 +219,14 @@ test('a stale edit changes the keeper quantity without adding the original twice
   assert.equal(result.conflict, false);
   assert.deepEqual(result.items.map(({ id, qty }) => [id, qty]), [['keeper', 2]]);
 });
+
+test('list settings survive concurrent grocery edits and a store can be cleared', () => {
+  const remote = { ...list, forKids: true, preferredChainId: 'store-b' };
+  const merged = mergeEdit(remote, edit);
+  assert.equal(merged.forKids, true);
+  assert.equal(merged.preferredChainId, 'store-b');
+  assert.equal(merged.items[0].qty, 2);
+  const unset = { id: list.id, before: remote, after: { ...remote, preferredChainId: null } };
+  assert.equal(mergeEdit(remote, unset).preferredChainId, null);
+  assert.equal(mergeEdit({ ...remote, preferredChainId: 'store-c' }, unset).conflict, true);
+});

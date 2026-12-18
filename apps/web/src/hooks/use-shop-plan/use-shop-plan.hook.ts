@@ -33,7 +33,7 @@ import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/l
 // single store, every other chain's store, the cheapest mix when it adds products or saves
 // real money) and the picked tab's trip, route and stops. Nothing is asked
 // for (location included) until `enabled`: there's something to buy.
-export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean) => {
+export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean, preferredChainId?: string|null) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
@@ -86,12 +86,14 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
     }
   }
-  const viewed = tabId && tabId !== MIX_TAB ? others.find((s) => s.storeId === tabId) : undefined;
-  const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && addsProducts));
+  const preferred=[cheapest,...others].find(s=>s&&s.chain.id===preferredChainId);
+  const activeTab=tabId??preferred?.storeId;
+  const viewed = activeTab && activeTab !== MIX_TAB ? others.find((s) => s.storeId === activeTab) : undefined;
+  const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && !preferred && addsProducts));
   const anchor = mixSelected ? primary : viewed ?? cheapest;
   const option = anchor && options.get(anchor.storeId);
   const canShopOnly = mixSelected ? addsProducts : (option?.stores.length ?? 0) > 1;
-  const showOnly = onlyStore && canShopOnly;
+  const showOnly = (tabId === null && preferred ? true : onlyStore) && canShopOnly;
   const isMix = mixSelected && !showOnly;
   const plan: IShopPlan | undefined = isMix
     ? mix.plan
@@ -100,6 +102,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       : option;
   const trip = withClosest(plan);
   const toggleOnly = (only: boolean) => {
+    if(tabId === null && preferred) setTabId(preferred.storeId);
     setOnlyStore(only);
     setClosestChains([]);
   };
@@ -342,7 +345,7 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
 
 
   return {
-    input, result, planQuery, products, productCount,
+    input, result, preferred, planQuery, products, productCount,
     storeLimit, changeStoreLimit: (limit: number) => {
       setStoreLimit(limit);
       setTabId(null);

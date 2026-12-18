@@ -24,7 +24,18 @@ export const shoppingListLineSchema = z.object({
 
 // POST /shopping-lists: a new list, with lines given (a list moved from the
 // browser) or, with fromFavourites, the user's followed products
+const preferences = {
+  icon: z.string().trim().min(1).max(32).nullable().optional(),
+  accent: z.string().regex(/^#[a-fA-F0-9]{6}$/).nullable().optional(),
+  budget: z.number().int().min(1).max(9999999).nullable().optional(),
+  pinned: z.boolean().optional(),
+  archived: z.boolean().optional(),
+  forKids: z.boolean().optional(),
+  preferredChainId: z.string().uuid().nullable().optional(),
+};
+
 export const createShoppingListSchema = z.object({
+  ...preferences,
   name: z.string().trim().min(1).max(60),
   items: z.array(shoppingListLineSchema).max(SHOPPING_LIST_MAX_LINES).optional(),
   fromFavourites: z.boolean().optional(),
@@ -33,11 +44,12 @@ export const createShoppingListSchema = z.object({
 // PATCH /shopping-lists/:id: a new name and/or every line (written whole)
 export const updateShoppingListSchema = z
   .object({
+    ...preferences,
     expectedUpdatedAt: z.string().datetime().optional(),
     name: z.string().trim().min(1).max(60).optional(),
     items: z.array(shoppingListLineSchema).max(SHOPPING_LIST_MAX_LINES).optional(),
   })
-  .refine((v) => v.name !== undefined || v.items !== undefined, { message: 'Nothing to change' });
+  .refine((v) => Object.entries(v).some(([key, value]) => key !== 'expectedUpdatedAt' && value !== undefined), { message: 'Nothing to change' });
 
 export type TShoppingListLineInput = z.infer<typeof shoppingListLineSchema>;
 export type TCreateShoppingListInput = z.infer<typeof createShoppingListSchema>;
@@ -45,3 +57,21 @@ export type TUpdateShoppingListInput = z.infer<typeof updateShoppingListSchema>;
 
 /** a share link's code: 22 url-safe characters (16 random bytes) */
 export const SHOPPING_LIST_SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+
+export const organizeListsSchema = z.object({
+  mode: z.enum(['trip','merge','copy','move','finish']),
+  name: z.string().trim().min(1).max(60).optional(),
+  sources: z.array(z.object({
+    id: z.string().uuid(),
+    lines: z.array(shoppingListLineSchema.pick({id:true,qty:true,checked:true,addedAt:true})).max(SHOPPING_LIST_MAX_LINES),
+  })).min(1).max(SHOPPING_LISTS_MAX),
+  selected: z.array(z.string().uuid()).min(1).max(SHOPPING_LIST_MAX_LINES).optional(),
+  quantities: z.record(z.string().uuid(), z.number().int().min(1).max(99)).optional(),
+  archiveSources: z.boolean().optional(),
+  destination: z.string().uuid().optional(),
+}).refine(v=>new Set(v.sources.map(s=>s.id)).size===v.sources.length)
+  .refine(v=>v.mode==='finish' || !!v.name || !!v.destination)
+  .refine(v=>v.mode==='trip'||v.mode==='merge'||v.sources.length===1)
+  .refine(v=>v.mode!=='move'&&v.mode!=='copy'||!!v.selected)
+  .refine(v=>!v.destination||((v.mode==='copy'||v.mode==='move')&&v.destination!==v.sources[0].id));
+export type TOrganizeListsInput=z.infer<typeof organizeListsSchema>;

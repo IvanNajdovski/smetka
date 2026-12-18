@@ -1,4 +1,4 @@
-import type { TShopPlanInput } from '@smetka/validation';
+import type { TShopPlanInput, TShopRouteInput } from '@smetka/validation';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import * as shopService from '@/api/services/shop/shop.service';
@@ -15,5 +15,14 @@ export const useShopPlanQuery = (input: TShopPlanInput | undefined) =>
     queryKey: ['shop', 'plan', input],
     queryFn: () => shopService.getShopPlan(input as TShopPlanInput),
     enabled: Boolean(input && input.items.length > 0),
+    staleTime: 10 * 60 * 1000,
+  });
+
+export const useShopRouteQuery = (input: TShopRouteInput | undefined) =>
+  useQuery({
+    queryKey: ['shop', 'route', input],
+    queryFn: () => shopService.getShopRoute(input!),
+    enabled: !!input,
+    retry: false,
     staleTime: 10 * 60 * 1000,
   });

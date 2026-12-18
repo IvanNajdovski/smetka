@@ -16,7 +16,24 @@ export interface IShoppingListLine {
 }
 
 /** a signed-in user's saved list */
-export interface ISavedShoppingList {
+export interface ITripSource {
+  id: string;
+  name: string;
+  lines: Pick<IShoppingListLine, 'id' | 'qty' | 'addedAt'>[];
+}
+
+export interface IListPreferences {
+  icon?: string | null;
+  accent?: string | null;
+  budget?: number | null;
+  pinned?: boolean;
+  archived?: boolean;
+  forKids?: boolean;
+  preferredChainId?: string | null;
+}
+
+export interface ISavedShoppingList extends IListPreferences {
+  tripSources?: ITripSource[];
   id: string;
   name: string;
   items: IShoppingListLine[];
