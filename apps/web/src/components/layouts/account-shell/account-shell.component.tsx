@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 import { useTranslations } from 'next-intl';
 
+import { ScrollRow } from '@/components/carousels/scroll-row/scroll-row.component';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
@@ -30,22 +31,25 @@ export const AccountShell = ({ title, icon, description, actions, back, children
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-      <nav aria-label={t('tabsLabel')} className="flex flex-wrap gap-1 border-b border-line">
-        {ACCOUNT_TABS.map((tab) => {
-          const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal ${
-                isCurrent ? 'border-teal text-foreground' : 'border-transparent text-slate hover:text-foreground'
-              }`}
-            >
-              {t(tab.labelKey)}
-            </Link>
-          );
-        })}
+      <nav aria-label={t('tabsLabel')} className="border-b border-line">
+        <ScrollRow label={t('tabsLabel')} currentPath={pathname} fadeClass="from-background">
+          {ACCOUNT_TABS.map((tab) => {
+            const isCurrent = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+            return (
+              <li key={tab.href}>
+                <Link
+                  href={tab.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`block whitespace-nowrap border-b-2 focus-visible:-outline-offset-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-teal ${
+                    isCurrent ? 'border-teal text-foreground' : 'border-transparent text-slate hover:text-foreground'
+                  }`}
+                >
+                  {t(tab.labelKey)}
+                </Link>
+              </li>
+            );
+          })}
+        </ScrollRow>
       </nav>
       {back ? (
         <Link href={back.href} className="mt-5 inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">

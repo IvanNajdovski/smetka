@@ -15,7 +15,7 @@ const ITEM_CLASS =
   'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-sm text-foreground data-focus:bg-teal-soft data-focus:text-teal';
 
 // the header's account button while logged out (whenever accounts are on):
-// the same round avatar spot as UserMenu, with a person icon; the popup says
+// the same avatar spot as UserMenu, with a person icon; the popup says
 // what an account adds, then Log in, and Sign up once sign-up is open
 // (SIGNUP_ENABLED). Keeps the header to one button instead of two.
 export const GuestMenu = ({ returnTo }: IGuestMenuProps) => {
@@ -24,7 +24,7 @@ export const GuestMenu = ({ returnTo }: IGuestMenuProps) => {
     <Menu>
       <MenuButton
         aria-label={t('accountMenu')}
-        className="flex size-9 items-center justify-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-ink-2/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
+        className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-2 transition-colors hover:border-ink-2/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:ring-2 data-open:ring-teal/30"
       >
         <UserIcon aria-hidden className="size-5" />
       </MenuButton>

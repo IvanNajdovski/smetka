@@ -113,6 +113,7 @@
     "choose": "Choose a store"
   },
   "Notifications": {
+    "types": "Types",
     "enabled": "On for this browser",
     "disabled": "Off for this browser",
     "unavailable": "Unavailable on this device",

@@ -7,5 +7,6 @@ export interface IScrollRowProps {
   label: string;
   /** the colour the edges fade into (a Tailwind `from-*` class) */
   fadeClass?: string;
+  currentPath?: string;
   className?: string;
 }
