@@ -148,16 +148,18 @@ export const ProductActions = ({ cardHeader, goldProductId, name, details, from 
         type="button"
         aria-label={status}
         title={status}
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal ${cardHeader ? 'absolute right-1 top-full mt-1 sm:right-1.5' : ''}`}
+        className={`flex size-10 shrink-0 items-center justify-center rounded-none border-0 text-foreground outline-none hover:bg-teal-soft data-focus:outline-2 data-focus:outline-teal ${cardHeader ? 'absolute right-1 top-full mt-1 sm:right-1.5' : ''}`}
       >
         <EllipsisHorizontalIcon aria-hidden className="size-5" />
       </PopoverButton>
       <PopoverPanel
         data-product-menu=""
         anchor={{ to: 'bottom end', gap: 6, padding: 10 }}
-        className="z-[80] w-64 max-w-[90vw] space-y-1 rounded-card border border-line bg-surface p-3 text-left text-sm text-foreground shadow-xl"
+        className="z-[80] w-72 max-w-[calc(100vw-1.5rem)] space-y-1 rounded-card border border-line bg-surface p-3 text-left text-sm text-foreground shadow-xl [&>button]:text-left [&>button]:whitespace-nowrap"
       >
-        <p className="line-clamp-2 border-b border-line pb-2 font-semibold">{name}</p>
+        <p title={name} className="truncate border-b border-line pb-2 font-semibold">
+          {name}
+        </p>
         {actions}
       </PopoverPanel>
     </Popover>

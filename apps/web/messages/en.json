@@ -9,9 +9,9 @@
     "actions": "Actions for {name}",
     "add": "Add to favourites",
     "remove": "Remove from favourites",
-    "both": "Save and turn on alerts",
-    "enable": "Turn on alerts",
-    "disable": "Turn off alerts",
+    "both": "Save & notify",
+    "enable": "Enable alerts",
+    "disable": "Disable alerts",
     "error": "Couldn’t update this product. Try again."
   },
   "Organizer": {

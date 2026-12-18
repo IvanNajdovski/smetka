@@ -72,7 +72,14 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
         className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
       >
         <AppIcon name={AppIconEnum.Basket} token="teal" size={20} />
-        <Text className="shrink text-sm font-medium text-foreground">{listLabel}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          className="shrink text-sm font-medium text-foreground"
+        >
+          {listLabel}
+        </Text>
       </Pressable>
       {signedIn && (
         <>
@@ -89,7 +96,14 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
               token={saved ? 'teal' : 'foreground'}
               size={20}
             />
-            <Text className="shrink text-sm font-medium text-foreground">{label}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              className="shrink text-sm font-medium text-foreground"
+            >
+              {label}
+            </Text>
           </Pressable>
           <Pressable
             accessibilityRole="switch"
@@ -104,7 +118,14 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
               token={enabled ? 'teal' : 'foreground'}
               size={20}
             />
-            <Text className="shrink text-sm font-medium text-foreground">{bellLabel}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              className="shrink text-sm font-medium text-foreground"
+            >
+              {bellLabel}
+            </Text>
           </Pressable>
           {(follow.isError || notify.isError || ids.isError || (saved && quiet.isError)) && (
             <Text accessibilityRole="alert" className="text-danger">
@@ -127,7 +148,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
           setHint(undefined);
           setOpen(true);
         }}
-        className="h-10 w-10 items-center justify-center rounded-full active:bg-teal-soft"
+        className="h-10 w-10 items-center justify-center active:bg-teal-soft"
       >
         <AppIcon name={AppIconEnum.More} token="foreground" size={20} />
       </Pressable>
@@ -139,7 +160,7 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
               <View className="flex-row items-center gap-4">
                 <Text
                   accessibilityRole="header"
-                  numberOfLines={2}
+                  numberOfLines={1}
                   className="flex-1 text-lg font-semibold text-foreground"
                 >
                   {name}
