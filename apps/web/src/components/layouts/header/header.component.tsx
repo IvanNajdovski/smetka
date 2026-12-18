@@ -36,10 +36,10 @@ export const Header = () => {
 
   return (
     <header className="relative flex items-center justify-between gap-4 border-b border-ink-2/10 px-4 py-4 sm:px-10 sm:py-5">
-      <div className="flex min-w-0 items-center gap-6">
+      <div className="@container flex min-w-0 flex-1 items-center gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 text-ink-2">
           <AppLogo animated className="h-7 w-auto" />
-          <span className="font-brand text-xl font-semibold">Сметка</span>
+          <span className="sr-only font-brand text-xl font-semibold @[6.25rem]:not-sr-only">Сметка</span>
           <span className="ml-1 hidden border-l border-line pl-3 text-sm text-slate 2xl:inline">{t('slogan')}</span>
         </Link>
         <nav aria-label={t('menu')} className="hidden items-center gap-1 md:flex">

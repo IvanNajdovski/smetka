@@ -4,7 +4,7 @@ import type { NotificationKindEnum } from '@smetka/shared-types';
 import { AlertSwitch } from '@/components/inputs/alert-switch/alert-switch.component';
 import { MultiSelect } from '@/components/inputs/multi-select/multi-select.component';
 import { useState } from 'react';
-import { AdjustmentsHorizontalIcon, BellIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon, BellIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -35,20 +35,21 @@ export const NotificationInbox = () => {
     unread > 0 && latest ? (
       <button
         type="button"
-        className={`${INBOX_BUTTON_CLASS} gap-1 text-sm font-medium`}
+        title={t('markAll')}
+        className={`${INBOX_BUTTON_CLASS} min-h-10 min-w-10 gap-2 text-sm font-medium`}
         disabled={mark.isPending}
         onClick={() => mark.mutate({ through: latest })}
       >
-        <CheckIcon aria-hidden className="size-4" />
-        {t('markAll')}
+        <CheckCircleIcon aria-hidden className="size-5" />
+        <span className="sr-only lg:not-sr-only">{t('markAll')}</span>
       </button>
     ) : null;
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 text-xs sm:text-sm">
-          <span className={!unreadOnly ? 'font-semibold' : 'text-slate'}>{t('all')}</span>
+      <div className="mb-4 flex items-center gap-2 whitespace-nowrap sm:gap-4">
+        <div className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2 sm:text-sm">
+          <span className="hidden sm:inline">{t('all')}</span>
           <AlertSwitch
             label={t('unread')}
             checked={unreadOnly}
@@ -59,10 +60,10 @@ export const NotificationInbox = () => {
           />
           <span className={unreadOnly ? 'font-semibold' : 'text-slate'}>
             {t('unread')}
-            {unread > 0 && ` (${unread > 99 ? '99+' : unread})`}
+            {unread > 0 && <span className="hidden md:inline">{` (${unread > 99 ? '99+' : unread})`}</span>}
           </span>
         </div>
-        <div className="order-last w-full sm:order-none sm:w-auto">
+        <div className="min-w-0 flex-1 sm:max-w-64">
           <MultiSelect
             label={t('types')}
             allLabel={t('allTypes')}
@@ -74,17 +75,20 @@ export const NotificationInbox = () => {
             }}
           />
         </div>
-        <button
-          type="button"
-          aria-pressed={settings}
-          onClick={() => setSettings(!settings)}
-          className={`${INBOX_BUTTON_CLASS} ml-auto gap-2 text-sm font-medium aria-pressed:bg-teal-soft`}
-        >
-          <AdjustmentsHorizontalIcon aria-hidden className="size-5" />
-          <span className="max-[360px]:sr-only">{t('settings')}</span>
-        </button>
+        <div className="ml-auto flex shrink-0 items-center sm:gap-2">
+          {!settings && markAllButton}
+          <button
+            type="button"
+            title={t('settings')}
+            aria-pressed={settings}
+            onClick={() => setSettings(!settings)}
+            className={`${INBOX_BUTTON_CLASS} min-h-10 min-w-10 gap-2 text-sm font-medium aria-pressed:bg-teal-soft`}
+          >
+            <Cog6ToothIcon aria-hidden className="size-5" />
+            <span className="sr-only md:not-sr-only">{t('settings')}</span>
+          </button>
+        </div>
       </div>
-      {!settings && markAllButton && <div className="mb-2 flex justify-end">{markAllButton}</div>}
       <div className="min-w-0" key={`${unreadOnly}-${kinds.join(',')}`}>
         {settings ? (
           <div className="mt-4">
