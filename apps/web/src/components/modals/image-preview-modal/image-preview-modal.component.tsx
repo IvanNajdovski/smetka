@@ -57,7 +57,7 @@ export const ImagePreviewModal = ({ config, onClose }: IImagePreviewModalProps) 
               className="max-h-[70dvh] w-auto max-w-full object-contain mix-blend-multiply"
             />
           </div>
-          {config.productId && <ProductActions goldProductId={config.productId} name={config.title} inline />}
+          {config.productId && <ProductActions goldProductId={config.productId} name={config.title} details={{imageUrl:config.imageUrl}} />}
           {config.productId ? (
             <div className="border-t border-line p-3 text-right">
               <Link

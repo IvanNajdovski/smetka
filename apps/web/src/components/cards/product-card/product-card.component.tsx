@@ -15,7 +15,6 @@ import { ChevronDownIcon, ChevronRightIcon, CubeIcon } from '@heroicons/react/20
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
@@ -29,7 +28,7 @@ import { productBadge } from './product-card.helpers';
 import type { IProductCardProps } from './product-card.types';
 
 // a product on the home page: its photos (a swipeable gallery when there
-// are several), an optional heart for logged-in users, the discount badge,
+// are several), an product actions menu, the discount badge,
 // the brand (logo and name, to its page) and the name (photos and name open
 // the product page). With offers (deals): one row per chain, cheapest first,
 // the first three, and "View more" opens every chain in a panel over the
@@ -40,7 +39,7 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, showListButton = true, footer }: IProductCardProps) => {
+export const ProductCard = ({ product, offers, footer }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
@@ -116,22 +115,9 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
 
   return (
     <article className="group relative grid h-full grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
-      {/* "Add to list": on a phone in the card's corner beside the name, from
-          `sm` up over the photo's corner (the same spot: the photo is on top) */}
-      {!footer && (
-        <div className="absolute top-12 right-2 z-10 sm:right-3">
-          <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
-        </div>
-      )}
-      {showListButton ? (
-        <ListButton
-          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
-          name={name}
-          from="card"
-          tone="card"
-          className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3"
-        />
-      ) : null}
+      <div className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3">
+        <ProductActions from="card" details={product} goldProductId={product.goldProductId} name={name} />
+      </div>
       <div className="relative row-span-2 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
         <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
         {badge ? (
@@ -150,7 +136,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
       </div>
 
       <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
-        <div className={`col-start-2 flex h-5 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showListButton ? 'max-sm:pr-8' : ''}`}>
+        <div className={`col-start-2 flex h-5 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden max-sm:pr-10`}>
           {productHref && product.packItemCount ? (
             <Link
               href={`${productHref}#pack-contents`}
@@ -180,7 +166,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
             </Link>
           ) : null}
         </div>
-        <h3 className={`col-start-2 max-sm:self-start ${showListButton ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
+        <h3 className={`col-start-2 max-sm:self-start max-sm:pr-10 text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
           {/* the whole two-line block is the link: a 40px tap target */}
           {productHref ? (
             <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
@@ -217,7 +203,7 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
             ) : null}
           </div>
         ) : (
-          <div className="col-start-2 mt-2 flex flex-col gap-1 max-sm:pr-8 sm:mt-auto">
+          <div className="col-start-2 mt-2 flex flex-col gap-1 sm:mt-auto">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
               {product.regularPrice ? (

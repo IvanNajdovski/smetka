@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -57,14 +56,6 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
         </View>
       </View>
       <View className="gap-2">
-        <ListButton
-          product={{
-            id: product.goldProductId,
-            name: product.name,
-            nameEn: product.nameEn,
-            imageUrl: product.imageUrl,
-          }}
-        />
         <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
       </View>
     </View>

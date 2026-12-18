@@ -195,10 +195,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `cheaperAt`) get a teal chip on the card, a callout on the page and, on
   the line, a chip per cheaper chain (logo, name, saving), listed first. No "cheapest mix" and no total-mismatch flag on cards or the page
   (the user found both distracting); only the scan dialog still warns. List cards' "N other chains"
-  opens the same panel in a Popover. My products' cards take a `footer`
-  (`ProductCard` → `ProductGrid` → `CompareProductList` `cardFooter`): the
-  signed-in `ProductActions` heart and bell. Other cards use a three-dot
-  popover. The heart saves quietly and the bell can save with alerts on.
+  opens the same panel in a Popover. The `ProductActions` three-dot
+  menu toggles list membership for everyone. Signed-in shoppers can also
+  manage favourites and alerts.
   Active alerts link to the detailed rule editor.
   A product with no price at any chain today
   gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
@@ -236,9 +235,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   count and progress bar, today's estimate, red Delete) and opens it on `/list`; Receipts' cards
   carry a red Remove (confirm modal) and `cards/receipt-worth-today`, with the whole
   history's version on top (`worthToday` from the API).
-  `buttons/list-button` ("Add to list": a + that turns into a tick) sits on
-  every product card, the product page, the list's search rows and a
-  scanned receipt's lines; `buttons/list-link-button` in the header shows
+  `buttons/list-link-button` in the header shows
   the count left. `layouts/shopping-list`: the lines grouped by department
   in Headless UI `Disclosure` accordions (department from
   `GET /landing/products?ids=`, kept on the list item so groups show at
@@ -380,7 +377,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
   `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
-  `list-button` ("Add to list", everyone, every card),
+  `product-actions` menu,
   name, then either one row per chain (deals, `offers`: 3, then "View more"
   opens every chain in a Headless UI popover, so the grid row doesn't
   stretch) or the price and the market average (hero: the slide's chain, not

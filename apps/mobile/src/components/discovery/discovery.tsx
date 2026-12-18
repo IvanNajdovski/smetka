@@ -13,7 +13,6 @@ import {
   useDealsInfiniteQuery,
   useHighlightsQuery,
 } from '@/api/queries/landing/landing.queries';
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -135,9 +134,6 @@ export const DealSpotlight = () => {
           {deal.chain.name}
         </Text>
         <ProductActions details={deal} goldProductId={deal.goldProductId} name={name} />
-        <ListButton
-          product={{ id: deal.goldProductId, name: deal.name, nameEn: deal.nameEn, imageUrl: deal.imageUrl }}
-        />
       </View>
     </View>
   );
@@ -165,7 +161,6 @@ export const Restock = ({ products }: { products: ITopProductSpending[] }) => {
             <Text className="text-sm text-slate">{t('interval', { days: product.days })}</Text>
           </View>
           <ProductActions details={product} goldProductId={product.id} name={product.name} />
-          <ListButton product={{ id: product.id, name: product.name }} />
         </View>
       ))}
     </View>

@@ -228,9 +228,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   never a translated message: a key that isn't loaded yet would be saved as
   its path. Default names show in the app's language (`localizeListName`).
   Pure edits are in `ShoppingList.context.helpers.ts` (unit-tested).
-- **Product actions** (`buttons/product-actions`) are signed-in only.
-  Product pages use inline buttons. Compact rows and tiles open a sheet
-  from the three-dot button. The heart saves with alerts off. The bell
+- **Product actions** (`buttons/product-actions`) open a sheet from the three-dot button.
+  Guests can add and remove products on their local list. Signed-in users
+  also have favourites and alerts. The heart saves with alerts off. The bell
   can save and enable alerts together or change an existing preference.
   Search and My products share the watchlist queries and optimistic updates.
 - **Where to buy** (`shop-plan`): unbought lines only. Location is asked

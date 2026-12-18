@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -63,9 +62,6 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
             <Text className="text-xs text-slate line-through">{formatDenars(deal.regularPrice, locale)}</Text>
           ) : null}
         </View>
-        <ListButton
-          product={{ id: deal.goldProductId, name: deal.name, nameEn: deal.nameEn, imageUrl: deal.imageUrl }}
-        />
       </View>
     </View>
   );

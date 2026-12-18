@@ -9,7 +9,6 @@ import { useTranslations } from 'use-intl';
 
 import { useCheaperQuery, useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
@@ -68,9 +67,16 @@ const ProductScreen = () => {
 
         <View className="gap-2">
           {brand ? <Text className="text-sm font-medium uppercase tracking-wide text-teal">{brand}</Text> : null}
-          <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
-            {name}
-          </Text>
+          <View className="flex-row items-center gap-3">
+            <Text accessibilityRole="header" className="flex-1 text-2xl font-semibold text-foreground">
+              {name}
+            </Text>
+            <ProductActions
+              goldProductId={product.goldProductId}
+              name={name}
+              details={{ name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
+            />
+          </View>
           <Text className="text-sm text-slate">{[size, category].filter(Boolean).join(' · ')}</Text>
           {product.marketPrice !== undefined ? (
             <Text className="text-sm text-slate">
@@ -79,18 +85,6 @@ const ProductScreen = () => {
           ) : null}
         </View>
 
-        <View className="gap-3">
-          <ListButton
-            variant="full"
-            product={{
-              id: product.goldProductId,
-              name: product.name,
-              nameEn: product.nameEn,
-              imageUrl: product.imageUrls[0],
-            }}
-          />
-          <ProductActions goldProductId={product.goldProductId} name={name} inline />
-        </View>
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">

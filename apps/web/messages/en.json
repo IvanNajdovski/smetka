@@ -1,8 +1,8 @@
 {
   "ProductActions": {
-    "basketAdd": "Add to basket",
-    "basketRemove": "Remove from basket",
-    "inBasket": "In basket",
+    "listAdd": "Add to list",
+    "listRemove": "Remove from list",
+    "onList": "On the list",
     "favourite": "Favourite",
     "alertsOn": "Alerts on",
     "actions": "Actions for {name}",
