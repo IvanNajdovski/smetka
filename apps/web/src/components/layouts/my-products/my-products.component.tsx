@@ -83,7 +83,7 @@ export const MyProducts = () => {
   }, [undo]);
 
   return (
-    <AccountShell title={t('myProducts')} description={t('myProductsIntro')}>
+    <AccountShell title={t('myProducts')}>
       <CompareProductList
         followed
         departmentId={departmentId}

@@ -27,10 +27,7 @@ export const ReceiptsPage = () => {
   const receipts = data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <AccountShell
-      title={t('receipts')}
-      description={tr('listIntro')}
-    >
+    <AccountShell title={t('receipts')}>
       {isLoading ? (
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (

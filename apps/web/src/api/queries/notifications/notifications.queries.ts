@@ -11,8 +11,8 @@ import { BrowserPushServices } from '@/utils/services/browser-push.services';
 // keyed by user, so a second account in the same tab never sees the first's
 const notificationsKey = (userId: string | undefined) => ['notifications', userId];
 
-// the inbox, 30 at a time; `kind` 'all' and `unreadOnly` false is the full feed
-export const useNotificationFeedQuery = (kind: NotificationKindEnum | 'all' = 'all', unreadOnly = false) => {
+export const useNotificationFeedQuery = (kinds: readonly NotificationKindEnum[] = [], unreadOnly = false) => {
+  const kind = [...kinds].sort().join(',');
   const { user, isAuthenticated } = useAuth();
   return useInfiniteQuery({
     queryKey: [...notificationsKey(user?.id), 'feed', kind, unreadOnly],
@@ -21,7 +21,7 @@ export const useNotificationFeedQuery = (kind: NotificationKindEnum | 'all' = 'a
     queryFn: ({ pageParam }) => {
       const query: TNotificationPageQuery = {};
       if (pageParam) query.before = pageParam;
-      if (kind !== 'all') query.kind = kind;
+      if (kind) query.kind = kind;
       if (unreadOnly) query.unread = '1';
       return notificationsService.getNotifications(query);
     },

@@ -112,6 +112,9 @@
     "save": "Зачувај промени",
     "choose": "Избери маркет"
   },
+  "MultiSelect": {
+    "more": "+ уште {count}"
+  },
   "Notifications": {
     "types": "Видови",
     "enabled": "Вклучено во овој прелистувач",

@@ -7,7 +7,11 @@ const cursor = z.string().regex(/^[1-9]\d{0,17}$/);
 // GET /notifications
 export const notificationPageQuerySchema = z.object({
   before: cursor.optional(),
-  kind: kind.optional(),
+  // A single type or a comma-separated selection, validated before querying.
+  kind: z.string().max(64).refine((value) => {
+    const types = value.split(',');
+    return types.length <= kind.options.length && types.every((type) => kind.safeParse(type).success);
+  }).optional(),
   unread: z.literal('1').optional(),
 });
 export type TNotificationPageQuery = z.infer<typeof notificationPageQuerySchema>;

@@ -37,7 +37,7 @@ export class NotificationsController {
       select id::text as id, day::text as day, kind,target,title,body,read_at is not null as read
       from web_notifications n where user_id=${user.sub}
       ${query.before ? sql`and n.id<${query.before}::bigint` : sql``}
-      ${query.kind ? sql`and n.kind=${query.kind}` : sql``}
+      ${query.kind ? sql`and n.kind in (${sql.join(query.kind.split(',').map((type) => sql`${type}`), sql`, `)})` : sql``}
       ${query.unread ? sql`and read_at is null` : sql``}
       order by n.id desc limit 31
     `);
