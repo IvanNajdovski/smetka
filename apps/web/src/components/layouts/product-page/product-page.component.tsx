@@ -13,7 +13,6 @@ import { useProductPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ReportProblemButton } from '@/components/buttons/report-problem-button/report-problem-button.component';
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
@@ -99,17 +98,20 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
       </nav>
 
       <div className="mt-4 grid items-start gap-8 md:grid-cols-2">
-        <div className="relative overflow-hidden rounded-card border border-line md:sticky md:top-6">
-          <ImageGallery images={data.imageUrls} alt={name} full />
-          <ListButton
-            product={{ id: data.goldProductId, name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}
-            name={name}
+        <div className="md:sticky md:top-6">
+          <ProductActions
+            cardHeader
             from="product"
-            className="absolute top-3 right-3 z-10" />
+            goldProductId={data.goldProductId}
+            name={name}
+            details={{ name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}
+          />
+          <div className="overflow-hidden rounded-card border border-line">
+            <ImageGallery images={data.imageUrls} alt={name} full />
+          </div>
         </div>
 
         <div className="flex flex-col gap-5">
-          <ProductActions goldProductId={data.goldProductId} name={name} inline />
           <div>
             {brands.length ? (
               <div className="flex flex-wrap items-center gap-1.5">

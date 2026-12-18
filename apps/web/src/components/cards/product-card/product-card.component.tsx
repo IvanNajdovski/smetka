@@ -15,7 +15,6 @@ import { ChevronDownIcon, ChevronRightIcon, CubeIcon } from '@heroicons/react/20
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
@@ -29,7 +28,7 @@ import { productBadge } from './product-card.helpers';
 import type { IProductCardProps } from './product-card.types';
 
 // a product on the home page: its photos (a swipeable gallery when there
-// are several), an optional heart for logged-in users, the discount badge,
+// are several), an product actions menu, the discount badge,
 // the brand (logo and name, to its page) and the name (photos and name open
 // the product page). With offers (deals): one row per chain, cheapest first,
 // the first three, and "View more" opens every chain in a panel over the
@@ -40,7 +39,7 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, showListButton = true, footer }: IProductCardProps) => {
+export const ProductCard = ({ product, offers, footer }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
@@ -115,125 +114,112 @@ export const ProductCard = ({ product, offers, showListButton = true, footer }: 
   );
 
   return (
-    <article className="group relative grid h-full grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
-      {/* "Add to list": on a phone in the card's corner beside the name, from
-          `sm` up over the photo's corner (the same spot: the photo is on top) */}
-      {!footer && (
-        <div className="absolute top-12 right-2 z-10 sm:right-3">
-          <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
-        </div>
-      )}
-      {showListButton ? (
-        <ListButton
-          product={{ id: product.goldProductId, name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrl }}
-          name={name}
-          from="card"
-          tone="card"
-          className="absolute top-2 right-2 z-10 sm:top-3 sm:right-3"
-        />
-      ) : null}
-      <div className="relative row-span-2 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
-        <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
-        {badge ? (
-          <span
-            title={t(badge.tone === 'promo' ? 'badgePromoTitle' : 'badgeSaverTitle', { pct: badge.pct })}
-            className={`absolute top-3 left-3 rounded-chip px-2 py-0.5 text-xs font-semibold max-sm:top-1 max-sm:left-1 max-sm:px-1.5 max-sm:text-[11px] ${
-              badge.tone === 'promo' ? 'bg-amber text-ink' : 'bg-teal text-paper'
-            }`}
-          >
-            −{badge.pct}%
-            {/* what the number is: a promotion, or under the market average;
-                the word is left out on a phone's small photo (the title keeps it) */}
-            <span className="font-medium max-sm:sr-only"> {t(badge.tone === 'promo' ? 'badgePromo' : 'badgeSaver')}</span>
-          </span>
-        ) : null}
-      </div>
-
-      <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
-        <div className={`col-start-2 flex h-5 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden ${showListButton ? 'max-sm:pr-8' : ''}`}>
-          {productHref && product.packItemCount ? (
-            <Link
-              href={`${productHref}#pack-contents`}
-              onClick={trackOpen}
-              aria-label={t('viewContents', { name, count: product.packItemCount })}
-              className="inline-flex min-w-0 items-center gap-1 rounded-chip bg-teal-soft px-2 py-1 font-semibold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+    <div className="flex h-full min-w-0 flex-col">
+      <ProductActions cardHeader from="card" details={product} goldProductId={product.goldProductId} name={name} />
+      <article className="group relative grid flex-1 grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
+        <div className="relative row-span-2 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
+          <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
+          {badge ? (
+            <span
+              title={t(badge.tone === 'promo' ? 'badgePromoTitle' : 'badgeSaverTitle', { pct: badge.pct })}
+              className={`absolute top-3 left-3 rounded-chip px-2 py-0.5 text-xs font-semibold max-sm:top-1 max-sm:left-1 max-sm:px-1.5 max-sm:text-[11px] ${
+                badge.tone === 'promo' ? 'bg-amber text-ink' : 'bg-teal text-paper'
+              }`}
             >
-              <CubeIcon aria-hidden className="size-3.5 shrink-0" />
-              <span className="truncate">{t('itemsInside', { count: product.packItemCount })}</span>
-              <ChevronRightIcon aria-hidden className="size-3 shrink-0" />
-            </Link>
-          ) : brand ? (
-            <Link
-              href={`/brands/${brand.id}`}
-              className="-my-1 flex min-w-0 items-center gap-1.5 py-1 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              {brand.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- external and API-served images
-                <img
-                  src={resolveAssetUrl(brand.logoUrl)}
-                  alt=""
-                  loading="lazy"
-                  className={`size-4 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(brand.logoOnDark)}`}
-                />
-              ) : null}
-              <span className="truncate">{localName({ mk: brand.name, en: brand.nameEn })}</span>
-            </Link>
+              −{badge.pct}%
+              {/* what the number is: a promotion, or under the market average;
+                  the word is left out on a phone's small photo (the title keeps it) */}
+              <span className="font-medium max-sm:sr-only"> {t(badge.tone === 'promo' ? 'badgePromo' : 'badgeSaver')}</span>
+            </span>
           ) : null}
         </div>
-        <h3 className={`col-start-2 max-sm:self-start ${showListButton ? 'max-sm:pr-7' : ''} text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
-          {/* the whole two-line block is the link: a 40px tap target */}
-          {productHref ? (
-            <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
-              {name}
-            </Link>
-          ) : (
-            <span className="line-clamp-3 sm:line-clamp-2 sm:min-h-10">{name}</span>
-          )}
-        </h3>
 
-        {rows.length ? (
-          <div className="col-span-2 mt-3 flex flex-col border-t border-line pt-2 sm:mt-auto sm:pt-2">
-            <ul aria-label={t('pricesLabel')} className="@container flex flex-col divide-y divide-line">
-              {shownRows.map(offerRow)}
-            </ul>
-            {hiddenRows > 0 ? (
-              <Popover className="-mb-1">
-                <PopoverButton className="inline-flex w-fit items-center gap-1 py-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:underline">
-                  {t('viewMore', { count: hiddenRows })}
-                  <ChevronDownIcon aria-hidden className="size-4 transition-transform in-data-open:rotate-180" />
-                </PopoverButton>
-                <PopoverPanel
-                  anchor={{ to: 'bottom start', gap: 6, padding: 16 }}
-                  className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-3 shadow-xl shadow-ink/15"
-                >
-                  <p className="mb-2 line-clamp-1 text-xs font-medium text-slate" title={name}>
-                    {t('allChains', { count: rows.length })} · {name}
-                  </p>
-                  <ul aria-label={t('pricesLabel')} className="@container flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
-                    {rows.map(offerRow)}
-                  </ul>
-                </PopoverPanel>
-              </Popover>
+        <div className="contents sm:flex sm:flex-1 sm:flex-col sm:gap-1.5 sm:px-3 sm:pt-2.5 sm:pb-3">
+          <div className={`col-start-2 flex h-5 min-w-0 items-center text-xs font-medium text-slate max-sm:mb-1 max-sm:self-end max-sm:empty:hidden max-sm:pr-10`}>
+            {productHref && product.packItemCount ? (
+              <Link
+                href={`${productHref}#pack-contents`}
+                onClick={trackOpen}
+                aria-label={t('viewContents', { name, count: product.packItemCount })}
+                className="inline-flex min-w-0 items-center gap-1 rounded-chip bg-teal-soft px-2 py-1 font-semibold text-teal hover:underline focus-visible:outline-2 focus-visible:outline-teal"
+              >
+                <CubeIcon aria-hidden className="size-3.5 shrink-0" />
+                <span className="truncate">{t('itemsInside', { count: product.packItemCount })}</span>
+                <ChevronRightIcon aria-hidden className="size-3 shrink-0" />
+              </Link>
+            ) : brand ? (
+              <Link
+                href={`/brands/${brand.id}`}
+                className="-my-1 flex min-w-0 items-center gap-1.5 py-1 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+              >
+                {brand.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- external and API-served images
+                  <img
+                    src={resolveAssetUrl(brand.logoUrl)}
+                    alt=""
+                    loading="lazy"
+                    className={`size-4 shrink-0 rounded-sm object-contain p-px ${logoPlateClass(brand.logoOnDark)}`}
+                  />
+                ) : null}
+                <span className="truncate">{localName({ mk: brand.name, en: brand.nameEn })}</span>
+              </Link>
             ) : null}
           </div>
-        ) : (
-          <div className="col-start-2 mt-2 flex flex-col gap-1 max-sm:pr-8 sm:mt-auto">
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
-              {product.regularPrice ? (
-                <span className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</span>
-              ) : product.marketPrice ? (
-                <span className="text-xs text-slate">{t('average', { price: formatDenars(product.marketPrice, locale) })}</span>
+          <h3 className={`col-start-2 max-sm:self-start max-sm:pr-10 text-sm leading-5 font-medium text-foreground sm:min-h-10`} title={name}>
+            {/* the whole two-line block is the link: a 40px tap target */}
+            {productHref ? (
+              <Link href={productHref} onClick={trackOpen} className="line-clamp-3 hover:text-teal sm:line-clamp-2 sm:min-h-10 focus-visible:outline-2 focus-visible:outline-teal">
+                {name}
+              </Link>
+            ) : (
+              <span className="line-clamp-3 sm:line-clamp-2 sm:min-h-10">{name}</span>
+            )}
+          </h3>
+
+          {rows.length ? (
+            <div className="col-span-2 mt-3 flex flex-col border-t border-line pt-2 sm:mt-auto sm:pt-2">
+              <ul aria-label={t('pricesLabel')} className="@container flex flex-col divide-y divide-line">
+                {shownRows.map(offerRow)}
+              </ul>
+              {hiddenRows > 0 ? (
+                <Popover className="-mb-1">
+                  <PopoverButton className="inline-flex w-fit items-center gap-1 py-1 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal data-open:underline">
+                    {t('viewMore', { count: hiddenRows })}
+                    <ChevronDownIcon aria-hidden className="size-4 transition-transform in-data-open:rotate-180" />
+                  </PopoverButton>
+                  <PopoverPanel
+                    anchor={{ to: 'bottom start', gap: 6, padding: 16 }}
+                    className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-3 shadow-xl shadow-ink/15"
+                  >
+                    <p className="mb-2 line-clamp-1 text-xs font-medium text-slate" title={name}>
+                      {t('allChains', { count: rows.length })} · {name}
+                    </p>
+                    <ul aria-label={t('pricesLabel')} className="@container flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
+                      {rows.map(offerRow)}
+                    </ul>
+                  </PopoverPanel>
+                </Popover>
               ) : null}
-            </p>
-          </div>
-        )}
-      </div>
-      {footer ? (
-        <div className="col-span-2 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
-          {footer}
+            </div>
+          ) : (
+            <div className="col-start-2 mt-2 flex flex-col gap-1 sm:mt-auto">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</span>
+                {product.regularPrice ? (
+                  <span className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</span>
+                ) : product.marketPrice ? (
+                  <span className="text-xs text-slate">{t('average', { price: formatDenars(product.marketPrice, locale) })}</span>
+                ) : null}
+              </p>
+            </div>
+          )}
         </div>
-      ) : null}
-    </article>
+        {footer ? (
+          <div className="col-span-2 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 sm:mt-0 sm:px-3 sm:py-2">
+            {footer}
+          </div>
+        ) : null}
+      </article>
+    </div>
   );
 };

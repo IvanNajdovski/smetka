@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import type { TShoppingListProduct } from '@/context/shopping-list/ShoppingList.context.types';
 
 export interface IProductActionsProps {
+  /** Show status icons outside the card above its menu. */
+  children?: ReactNode;
   goldProductId: string;
   name: string;
-  inline?: boolean;
   /** Original catalog fields to retain when adding from a translated view. */
   details?: Partial<Omit<TShoppingListProduct, 'id'>>;
 }

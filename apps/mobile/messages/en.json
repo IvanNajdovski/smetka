@@ -1,10 +1,11 @@
 {
   "ProductActions": {
-    "basketAdd": "Add to basket",
-    "basketRemove": "Remove from basket",
-    "inBasket": "In basket",
-    "favourite": "Favourite",
-    "alertsOn": "Alerts on",
+    "addedTo": "Added to {list}",
+    "listAdd": "Add to list",
+    "listRemove": "Remove from list",
+    "onList": "On the list",
+    "favourite": "Added as favourite",
+    "alertsOn": "Notifications enabled",
     "actions": "Actions for {name}",
     "add": "Add to favourites",
     "remove": "Remove from favourites",

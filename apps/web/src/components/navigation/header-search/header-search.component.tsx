@@ -59,6 +59,8 @@ export const HeaderSearch = ({ autoFocus = false, onNavigate, className = '' }: 
   };
   // closes once focus leaves the field and its dropdown
   const onBlur = (e: FocusEvent<HTMLFormElement>) => {
+    // The anchored product popover is rendered in a portal outside this form.
+    if (e.relatedTarget instanceof Element && e.relatedTarget.closest('[data-product-menu]')) return;
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsOpen(false);
   };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -138,7 +140,7 @@ export const HeaderSearch = ({ autoFocus = false, onNavigate, className = '' }: 
                           </span>
                         </span>
                       </Link>
-                      <ProductActions goldProductId={p.goldProductId} name={name} inline />
+                      <ProductActions goldProductId={p.goldProductId} name={name} details={p} />
                     </li>
                   );
                 })}

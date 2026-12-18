@@ -3,7 +3,6 @@
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useMutationState } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ArrowLeftIcon } from '@heroicons/react/16/solid';
 
 import { Link } from '@/i18n/navigation';
@@ -29,12 +28,8 @@ import type { ILandingProductRow } from '@smetka/shared-types';
 
 import type { TToggleFollowVariables } from './my-products.types';
 
-// "My products" (the account menu): the products the user follows (the heart
-// on a card), each with today's price at every chain, searchable. The heart
-// unfollows, and "Undo" follows it again for a few seconds. Under each card:
-// the bell (notifications on or off for that product) and Remove. Department
-// and subcategory chips (like /products) filter them; "By category" shows a
-// row per department (or, with one picked, per subcategory) instead.
+// Product cards share the three-dot menu with search. Removing a favourite
+// here also offers Undo for a few seconds.
 export const MyProducts = () => {
   const t = useTranslations('Account');
   const tp = useTranslations('ProductsPage');
@@ -159,13 +154,6 @@ export const MyProducts = () => {
         }
         label={t('myProducts')}
         emptyText={t('myProductsEmpty')}
-        cardFooter={(product) => (
-          <ProductActions
-            inline
-            goldProductId={product.goldProductId}
-            name={localName({ mk: product.name, en: product.nameEn })}
-          />
-        )}
       />
       <p className="mt-6 text-sm text-slate">
         {t('lookingForMore')}{' '}

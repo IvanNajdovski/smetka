@@ -1,9 +1,10 @@
 {
   "ProductActions": {
-    "basketAdd": "Додај во кошничка",
-    "basketRemove": "Отстрани од кошничка",
-    "inBasket": "Во кошничка",
-    "favourite": "Омилено",
+    "addedTo": "Додадено во {list}",
+    "listAdd": "Додај во листа",
+    "listRemove": "Отстрани од листата",
+    "onList": "Во листата",
+    "favourite": "Додадено во омилени",
     "alertsOn": "Вклучени известувања",
     "actions": "Дејства за {name}",
     "add": "Додај во омилени",

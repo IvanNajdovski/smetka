@@ -12,7 +12,6 @@ import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { UnavailableBadge } from '@/components/indicators/unavailable-badge/unavailable-badge.component';
@@ -193,7 +192,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                     </div>
                   </div>
                   {line.goldProductId && (
-                    <ProductActions
+                    <ProductActions from="receipt"
                       details={{ name: line.productName, nameEn: line.productNameEn, imageUrl: line.productImageUrl }}
                       goldProductId={line.goldProductId}
                       name={name}
@@ -215,18 +214,7 @@ export const ReceiptLineList = ({ receipt, openUnmatched = false, selection }: I
                         <HeartIcon aria-hidden className="size-5 text-slate" />
                       )}
                     </button>
-                  ) : (
-                    <ListButton
-                      product={{
-                        id: line.goldProductId as string,
-                        name: line.productName ?? name,
-                        nameEn: line.productNameEn,
-                        imageUrl: line.productImageUrl,
-                      }}
-                      name={name}
-                      from="receipt"
-                      tone="plain" className="shrink-0" />
-                  )}
+                  ) : null}
                 </li>
               );
             })}

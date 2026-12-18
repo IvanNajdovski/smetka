@@ -33,7 +33,7 @@ export const ImagePreviewModal = ({ isOpen, onClose, imageUrl, title, productId 
         </View>
         {isOpen && productId && (
           <View className="p-3">
-            <ProductActions goldProductId={productId} name={title} inline />
+            <ProductActions goldProductId={productId} name={title} details={{imageUrl}} />
           </View>
         )}
         {productId ? (

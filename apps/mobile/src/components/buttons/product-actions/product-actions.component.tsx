@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -15,23 +15,27 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { usePush } from '@/context/push/usePush.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = (props: IProductActionsProps) => {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <SignedInActions {...props} /> : null;
-};
-
-const SignedInActions = ({ goldProductId, name, inline, details }: IProductActionsProps) => {
+export const ProductActions = ({ children, goldProductId, name, details }: IProductActionsProps) => {
+  const auth = useAuth();
+  const signedIn = auth.isAuthenticated;
   const [open, setOpen] = useState(false);
+  const [hint, setHint] = useState<string>();
+  useEffect(() => {
+    if (!hint) return;
+    const timer = setTimeout(() => setHint(undefined), 2500);
+    return () => clearTimeout(timer);
+  }, [hint]);
   const t = useTranslations('ProductActions');
   const common = useTranslations('Common');
   const { askOnce } = usePush();
-  const { has, toggle, isSaved } = useShoppingList();
-  const inBasket = isSaved && has(goldProductId);
-  const basketLabel = t(inBasket ? 'basketRemove' : 'basketAdd');
-  const toggleBasket = () =>
+  const { has, toggle, isSaved, isHydrated, lists, currentListId } = useShoppingList();
+  const ready = auth.isHydrated && isHydrated && (auth.accessToken ? signedIn && isSaved : !isSaved);
+  const onList = ready && has(goldProductId);
+  const listLabel = t(onList ? 'listRemove' : 'listAdd');
+  const toggleList = () =>
     toggle({ id: goldProductId, name: details?.name ?? name, nameEn: details?.nameEn, imageUrl: details?.imageUrl });
-  const ids = useWatchlistIdsQuery(true);
-  const saved = ids.data?.includes(goldProductId) ?? false;
+  const ids = useWatchlistIdsQuery(signedIn);
+  const saved = signedIn && !!ids.data?.includes(goldProductId);
   const quiet = useWatchlistQuietQuery(saved);
   const follow = useToggleFollowMutation();
   const notify = useSetNotifyMutation();
@@ -40,9 +44,14 @@ const SignedInActions = ({ goldProductId, name, inline, details }: IProductActio
     (follow.isPending && follow.variables.follow
       ? follow.variables.notify === true
       : !!quiet.data && !quiet.data.includes(goldProductId));
-  const status = [t('actions', { name }), saved && t('favourite'), inBasket && t('inBasket'), enabled && t('alertsOn')]
-    .filter(Boolean)
-    .join(' · ');
+  const list = onList ? lists.find((entry) => entry.id === currentListId)?.name : undefined;
+  const indicators = [
+    { key: 'list', active: onList, label: list ? t('addedTo', { list }) : t('onList'), icon: AppIconEnum.Check },
+    { key: 'favourite', active: saved, label: t('favourite'), icon: AppIconEnum.HeartSolid },
+    { key: 'notifications', active: enabled, label: t('alertsOn'), icon: AppIconEnum.Bell },
+  ].filter(({ active }) => active);
+  const status = [t('actions', { name }), ...indicators.map(({ label }) => label)].join(' · ');
+
   const busy = follow.isPending || notify.isPending;
   const label = t(saved ? 'remove' : 'add');
   const bellLabel = t(!saved ? 'both' : enabled ? 'disable' : 'enable');
@@ -53,87 +62,74 @@ const SignedInActions = ({ goldProductId, name, inline, details }: IProductActio
     if (saved) notify.mutate({ goldProductId, notify: !enabled }, { onSuccess });
     else follow.mutate({ goldProductId, follow: true, notify: true }, { onSuccess });
   };
-  const badge = 'absolute h-4 w-4 items-center justify-center rounded-full bg-surface';
   const actions = (
     <View className="gap-2">
-      <View className={inline ? 'flex-row items-center gap-2' : 'gap-2'}>
-        {!inline && (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: onList, disabled: !ready }}
+        disabled={!ready}
+        onPress={toggleList}
+        className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
+      >
+        <AppIcon name={AppIconEnum.Basket} token="teal" size={20} />
+        <Text className="shrink text-sm font-medium text-foreground">{listLabel}</Text>
+      </Pressable>
+      {signedIn && (
+        <>
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ selected: inBasket, disabled: !isSaved }}
-            disabled={!isSaved}
-            onPress={toggleBasket}
+            accessibilityLabel={label + ' · ' + name}
+            accessibilityState={{ selected: saved }}
+            disabled={busy || !ids.data}
+            onPress={() => follow.mutate({ goldProductId, follow: !saved, notify: false })}
             className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
           >
-            <AppIcon name={AppIconEnum.Basket} token="teal" size={20} />
-            <Text className="shrink text-sm font-medium text-foreground">{basketLabel}</Text>
+            <AppIcon
+              name={saved ? AppIconEnum.HeartSolid : AppIconEnum.Heart}
+              token={saved ? 'teal' : 'foreground'}
+              size={20}
+            />
+            <Text className="shrink text-sm font-medium text-foreground">{label}</Text>
           </Pressable>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label + ' · ' + name}
-          accessibilityState={{ selected: saved }}
-          disabled={busy || !ids.data}
-          onPress={() => follow.mutate({ goldProductId, follow: !saved, notify: false })}
-          className={`min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3 ${inline ? 'flex-1 justify-center' : ''}`}
-        >
-          <AppIcon
-            name={saved ? AppIconEnum.HeartSolid : AppIconEnum.Heart}
-            token={saved ? 'teal' : 'foreground'}
-            size={20}
-          />
-          <Text className="shrink text-sm font-medium text-foreground">{label}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityLabel={bellLabel + ' · ' + name}
-          accessibilityState={{ checked: enabled }}
-          disabled={busy || !ids.data || (saved && !quiet.data)}
-          onPress={toggleAlerts}
-          className={`min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3 ${inline ? 'flex-1 justify-center' : ''}`}
-        >
-          <AppIcon
-            name={enabled ? AppIconEnum.Bell : AppIconEnum.BellSlash}
-            token={enabled ? 'teal' : 'foreground'}
-            size={20}
-          />
-          <Text className="shrink text-sm font-medium text-foreground">{bellLabel}</Text>
-        </Pressable>
-      </View>
-      {(follow.isError || notify.isError || ids.isError || (saved && quiet.isError)) && (
-        <Text accessibilityRole="alert" className="text-danger">
-          {t('error')}
-        </Text>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel={bellLabel + ' · ' + name}
+            accessibilityState={{ checked: enabled }}
+            disabled={busy || !ids.data || (saved && !quiet.data)}
+            onPress={toggleAlerts}
+            className="min-h-12 flex-row items-center gap-2 rounded-xl border border-line px-3 py-3"
+          >
+            <AppIcon
+              name={enabled ? AppIconEnum.Bell : AppIconEnum.BellSlash}
+              token={enabled ? 'teal' : 'foreground'}
+              size={20}
+            />
+            <Text className="shrink text-sm font-medium text-foreground">{bellLabel}</Text>
+          </Pressable>
+          {(follow.isError || notify.isError || ids.isError || (saved && quiet.isError)) && (
+            <Text accessibilityRole="alert" className="text-danger">
+              {t('error')}
+            </Text>
+          )}
+        </>
       )}
     </View>
   );
-  if (inline) return actions;
-  return (
-    <>
+  const tooltip = indicators.find((entry) => entry.key === hint)?.label;
+  const menu = (
+    <View className={children ? 'absolute right-1 top-1 z-10' : 'shrink-0'}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status}
         accessibilityState={{ expanded: open }}
         hitSlop={3}
-        onPress={() => setOpen(true)}
-        className="h-10 w-10 items-center justify-center rounded-full border border-line bg-surface"
+        onPress={() => {
+          setHint(undefined);
+          setOpen(true);
+        }}
+        className="h-10 w-10 items-center justify-center rounded-full active:bg-teal-soft"
       >
         <AppIcon name={AppIconEnum.More} token="foreground" size={20} />
-        {inBasket && (
-          <View pointerEvents="none" className={badge + ' -left-0.5 -top-0.5'}>
-            <AppIcon name={AppIconEnum.Check} token="teal" size={14} />
-          </View>
-        )}
-        {saved && (
-          <View pointerEvents="none" className={badge + ' -right-0.5 -top-0.5'}>
-            <AppIcon name={AppIconEnum.HeartSolid} token="teal" size={14} />
-          </View>
-        )}
-        {enabled && (
-          <View pointerEvents="none" className={badge + ' -bottom-1 left-1/2 -ml-2'}>
-            <AppIcon name={AppIconEnum.Bell} token="teal" size={14} />
-          </View>
-        )}
       </Pressable>
       {open && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setOpen(false)}>
@@ -157,6 +153,40 @@ const SignedInActions = ({ goldProductId, name, inline, details }: IProductActio
           </View>
         </Modal>
       )}
-    </>
+    </View>
+  );
+  if (!children) return menu;
+  return (
+    <View>
+      {indicators.length > 0 && (
+        <View className="z-20 flex-row items-center justify-end pr-3">
+          {indicators.map(({ key, label, icon }) => (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              className="h-6 w-6 items-center justify-center"
+              onHoverIn={() => setHint(key)}
+              onHoverOut={() => setHint(undefined)}
+              onPress={() => setHint((current) => (current === key ? undefined : key))}
+            >
+              <AppIcon name={icon} token="teal" size={16} />
+            </Pressable>
+          ))}
+          {tooltip && (
+            <View
+              pointerEvents="none"
+              className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
+            >
+              <Text className="text-xs font-medium text-paper">{tooltip}</Text>
+            </View>
+          )}
+        </View>
+      )}
+      <View>
+        {children}
+        {menu}
+      </View>
+    </View>
   );
 };

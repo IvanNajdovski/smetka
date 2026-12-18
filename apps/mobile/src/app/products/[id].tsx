@@ -9,7 +9,6 @@ import { useTranslations } from 'use-intl';
 
 import { useCheaperQuery, useProductPageQuery, useProductStoresQuery } from '@/api/queries/landing/landing.queries';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ChainOfferCard } from '@/components/cards/chain-offer-card/chain-offer-card.component';
 import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery.component';
 import { DietBadges } from '@/components/indicators/diet-badges/diet-badges.component';
@@ -64,32 +63,29 @@ const ProductScreen = () => {
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <ScrollView contentContainerClassName="gap-6 px-5 py-4">
-        <ImageGallery imageUrls={product.imageUrls} name={name} productId={product.goldProductId} />
+        <View>
+          <ProductActions
+            details={{ name: product.name, nameEn: product.nameEn, imageUrl: product.imageUrls[0] }}
+            goldProductId={product.goldProductId}
+            name={name}
+          >
+            <ImageGallery imageUrls={product.imageUrls} name={name} productId={product.goldProductId} />
+          </ProductActions>
+        </View>
 
         <View className="gap-2">
           {brand ? <Text className="text-sm font-medium uppercase tracking-wide text-teal">{brand}</Text> : null}
-          <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
-            {name}
-          </Text>
+          <View className="flex-row items-center gap-3">
+            <Text accessibilityRole="header" className="flex-1 text-2xl font-semibold text-foreground">
+              {name}
+            </Text>
+          </View>
           <Text className="text-sm text-slate">{[size, category].filter(Boolean).join(' · ')}</Text>
           {product.marketPrice !== undefined ? (
             <Text className="text-sm text-slate">
               {t('ProductPage.average', { price: formatDenars(product.marketPrice, locale) })}
             </Text>
           ) : null}
-        </View>
-
-        <View className="gap-3">
-          <ListButton
-            variant="full"
-            product={{
-              id: product.goldProductId,
-              name: product.name,
-              nameEn: product.nameEn,
-              imageUrl: product.imageUrls[0],
-            }}
-          />
-          <ProductActions goldProductId={product.goldProductId} name={name} inline />
         </View>
 
         <View className="gap-1">

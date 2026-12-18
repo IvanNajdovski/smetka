@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ListButton } from '@/components/buttons/list-button/list-button.component';
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -24,49 +23,42 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
   const isPromo = product.regularPrice !== undefined && product.regularPrice > product.price;
 
   return (
-    <View className="flex-row items-center gap-3 border-b border-line py-3.5">
-      <View>
-        <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} size={72} />
-        {isPromo && product.discountPct ? (
-          <View pointerEvents="none" className="absolute left-1 top-1 rounded-chip bg-amber px-1">
-            <Text className="text-xs font-semibold text-ink">{t('off', { pct: product.discountPct })}</Text>
+    <View className="border-b border-line">
+      <ProductActions details={product} goldProductId={product.goldProductId} name={name}>
+        <View className="flex-row items-center gap-3 py-3.5 pr-12">
+          <View>
+            <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.goldProductId} size={72} />
+            {isPromo && product.discountPct ? (
+              <View pointerEvents="none" className="absolute left-1 top-1 rounded-chip bg-amber px-1">
+                <Text className="text-xs font-semibold text-ink">{t('off', { pct: product.discountPct })}</Text>
+              </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
-      <View className="flex-1 gap-1">
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push({ pathname: '/products/[id]', params: { id: product.goldProductId } })}
-          hitSlop={4}
-        >
-          <Text numberOfLines={2} className="text-[15px] font-medium leading-5 text-foreground">
-            {name}
-          </Text>
-        </Pressable>
-        <View className="flex-row flex-wrap items-baseline gap-x-2">
-          <Text className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</Text>
-          {isPromo && product.regularPrice !== undefined ? (
-            <Text className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</Text>
-          ) : null}
+          <View className="flex-1 gap-1">
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push({ pathname: '/products/[id]', params: { id: product.goldProductId } })}
+              hitSlop={4}
+            >
+              <Text numberOfLines={2} className="text-[15px] font-medium leading-5 text-foreground">
+                {name}
+              </Text>
+            </Pressable>
+            <View className="flex-row flex-wrap items-baseline gap-x-2">
+              <Text className="text-base font-semibold text-foreground">{formatDenars(product.price, locale)}</Text>
+              {isPromo && product.regularPrice !== undefined ? (
+                <Text className="text-xs text-slate line-through">{formatDenars(product.regularPrice, locale)}</Text>
+              ) : null}
+            </View>
+            <View className="flex-row items-center gap-2">
+              <ChainLogo chain={product.chain} size={18} />
+              {product.chainsSelling > 1 ? (
+                <Text className="text-xs text-slate">{t('chains', { count: product.chainsSelling })}</Text>
+              ) : null}
+            </View>
+          </View>
         </View>
-        <View className="flex-row items-center gap-2">
-          <ChainLogo chain={product.chain} size={18} />
-          {product.chainsSelling > 1 ? (
-            <Text className="text-xs text-slate">{t('chains', { count: product.chainsSelling })}</Text>
-          ) : null}
-        </View>
-      </View>
-      <View className="gap-2">
-        <ListButton
-          product={{
-            id: product.goldProductId,
-            name: product.name,
-            nameEn: product.nameEn,
-            imageUrl: product.imageUrl,
-          }}
-        />
-        <ProductActions details={product} goldProductId={product.goldProductId} name={name} />
-      </View>
+      </ProductActions>
     </View>
   );
 };

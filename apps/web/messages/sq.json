@@ -1,9 +1,10 @@
 {
   "ProductActions": {
-    "basketAdd": "Shto në shportë",
-    "basketRemove": "Hiq nga shporta",
-    "inBasket": "Në shportë",
-    "favourite": "I preferuar",
+    "addedTo": "Shtuar te {list}",
+    "listAdd": "Shto në listë",
+    "listRemove": "Hiq nga lista",
+    "onList": "Në listë",
+    "favourite": "Shtuar te të preferuarat",
     "alertsOn": "Njoftimet aktive",
     "actions": "Veprime për {name}",
     "add": "Shto te të preferuarat",
