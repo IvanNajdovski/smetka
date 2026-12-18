@@ -36,7 +36,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
 
   return (
     <article style={{borderTopColor:listAccent(list),borderTopWidth:4}}
-      className={`group flex flex-col overflow-hidden rounded-card border bg-surface transition-shadow hover:shadow-lg hover:shadow-ink/5 ${
+      className={`group flex min-w-0 flex-1 flex-col overflow-hidden rounded-card border bg-surface transition-shadow hover:shadow-lg hover:shadow-ink/5 ${
         isCurrent ? 'border-teal ring-1 ring-teal/30' : 'border-line'
       }`}
     >
@@ -60,10 +60,14 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           </div>
         </Link>
         {list.items.length === 0 ? (
-          <div className="flex h-16 items-center justify-center gap-2 rounded-control border border-dashed border-line text-sm text-slate">
+          <Link
+            href={`/list/${list.id}`}
+            tabIndex={-1}
+            className="flex min-h-16 flex-1 items-center justify-center gap-2 rounded-control border border-dashed border-line text-sm text-slate hover:border-teal hover:bg-teal-soft hover:text-teal"
+          >
             <ShoppingBagIcon aria-hidden className="size-5" />
             {t('listEmpty')}
-          </div>
+          </Link>
         ) : photos.length > 0 ? (
           <ScrollRow label={photos.map((i) => localName({ mk: i.name, en: i.nameEn })).join(', ')}>
             {photos.map((item) => (
@@ -81,8 +85,8 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
             ))}
           </ScrollRow>
         ) : null}
-        <Link href={`/list/${list.id}`} tabIndex={-1} className="block">
-          {list.items.length > 0 ? (
+        {list.items.length > 0 ? (
+          <Link href={`/list/${list.id}`} tabIndex={-1} className="mt-auto block">
             <div>
               <p className="flex items-baseline justify-between text-sm">
                 <span className="text-ink-2">
@@ -98,11 +102,11 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
                 </div>
               ) : null}
             </div>
-          ) : null}
-        </Link>
+          </Link>
+        ) : null}
       </div>
       {list.budget?<p className="px-4 pb-2 text-sm text-slate">{formatDenars(estimate,locale)} / {formatDenars(list.budget,locale)}</p>:null}
-      <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
         <span className="text-sm">
           {pricesReady && estimate > 0 ? (
             <>

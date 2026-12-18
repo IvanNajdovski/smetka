@@ -192,7 +192,7 @@ export const ListsPage = () => {
             .filter((l) => matches(l, filter) && l.name.toLowerCase().includes(search.trim().toLowerCase()))
             .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
             .map((list) => (
-              <li key={list.id} className="flex">
+              <li key={list.id} className="flex min-w-0">
                 <ShoppingListSummaryCard
                   list={list}
                   priceOf={priceOf}
