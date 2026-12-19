@@ -38,7 +38,7 @@ from pathlib import Path
 
 import httpx
 
-from adapters import amaro, atanasovski, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
+from adapters import amaro, atanasovski, coslovemetics, dim, dm_mk, eurofarm, kam, kipper, montenegro, ramstore, spar, stokomak, tinex, viola, vero, zegin, zito, zurmarket
 import run_log
 
 ROOT = Path(os.environ.get("ARCHIVE_ROOT", "../../data/archive"))
@@ -138,6 +138,9 @@ CHAINS = {
     # user's own explicit decision to build it this way. 24 pages, 2,344
     # real products, confirmed live 2026-09-18.
     "eurofarm": eurofarm.discover,
+    # Coslovemetics (K-beauty, 4 Skopje shops, one list): the WooCommerce Store API
+    # for prices plus the legal /cenovnik/ pages, ~70 requests (adapters/coslovemetics.py)
+    "coslovemetics": coslovemetics.discover,
     # dm.mk (German drugstore chain) — a Publitas image-only flipbook,
     # OCR-parsed locally (pytesseract, no LLM) rather than through a
     # normal machine-readable format — see parsers/dm_mk.py's module
