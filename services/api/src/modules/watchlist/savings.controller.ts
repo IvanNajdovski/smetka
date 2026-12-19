@@ -30,14 +30,23 @@ export class SavingsController {
       select gold_product_id as id, alert_target as target, alert_chain as chain, alert_store as store, alert_weekly as weekly, availability_alert as availability
       from user_product_stats where user_id=${user.sub} and not muted and (alert_target is not null or availability_alert is not null)
     `);
-    const chains = await this.db.execute(sql`select id,name from chains where enabled order by name`);
+    const chains = await this.db.execute(sql`
+      select c.id,c.name,coalesce(jsonb_object_agg(b.town,b.total) filter (where b.town is not null),'{}') as towns
+      from chains c left join (
+        select chain_id,nullif(trim(town),'') as town,count(*)::int as total from stores
+        where not locator_only and not excluded_from_comparison
+          and coalesce(business_status,'') not in ('CLOSED_PERMANENTLY','CLOSED_TEMPORARILY')
+        group by chain_id,nullif(trim(town),'')
+      ) b on b.chain_id=c.id
+      where c.enabled group by c.id,c.name order by c.name
+    `);
     return { rules: [...rules], chains: [...chains] };
   }
 
   @Get('stores/:chain')
   async stores(@Param('chain', ParseUUIDPipe) chain: string) {
     const rows = await this.db.execute(sql`
-      select s.id, concat_ws(' · ',s.town,s.name,nullif(s.address,s.name)) as name
+      select s.id, nullif(trim(s.town),'') as town, concat_ws(' · ',s.town,s.name,nullif(s.address,s.name)) as name
       from stores s join chains c on c.id=s.chain_id and c.enabled
       where s.chain_id=${chain} and not s.locator_only and not s.excluded_from_comparison
         and coalesce(s.business_status,'') not in ('CLOSED_PERMANENTLY','CLOSED_TEMPORARILY')

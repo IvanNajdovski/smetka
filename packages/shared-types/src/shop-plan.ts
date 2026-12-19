@@ -78,6 +78,9 @@ export interface IShopPlanResult {
 }
 
 export interface IShopTown {
+  /** Median store coordinates for estimating the town on the device. */
+  lat?: number | null;
+  lng?: number | null;
   town: string;
   stores: number;
 }

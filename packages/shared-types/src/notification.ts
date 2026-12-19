@@ -64,11 +64,12 @@ export interface IProductAlertRule {
 /** GET /savings/rules: every product with a rule, and the chains to pick */
 export interface IProductAlertRules {
   rules: (IProductAlertRule & { id: string })[];
-  chains: { id: string; name: string }[];
+  chains: { id: string; name: string; towns: Record<string, number> }[];
 }
 
 /** GET /savings/stores/:chain */
 export interface IAlertStore {
+  town: string | null;
   id: string;
   /** town · name · address */
   name: string;
