@@ -33,6 +33,25 @@ jobs:
   node:
     name: Node (build, lint, typecheck, test)
     runs-on: ubuntu-latest
+    # A few services/api specs need a real Postgres (temp tables only); they
+    # skip without SAVINGS_TEST_SOCKET, so a skip here means setup broke.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: smetka
+          POSTGRES_PASSWORD: smetka
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smetka"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SAVINGS_TEST_SOCKET: localhost
+      PGUSER: smetka
+      PGPASSWORD: smetka
     steps:
       - uses: actions/checkout@v4
       # pnpm version comes from "packageManager" in the root package.json
@@ -45,8 +64,6 @@ jobs:
       - run: pnpm build
       - run: pnpm run lint
       - run: pnpm run typecheck
-      # services/api's specs mock the database, so no Postgres service here.
-      # Add one (as in the python job) when a spec needs a real connection.
       - run: pnpm run test
 
   python:

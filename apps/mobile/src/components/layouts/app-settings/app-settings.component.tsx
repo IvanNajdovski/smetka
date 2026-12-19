@@ -22,6 +22,11 @@ export const AppSettings = () => {
   const { town, favourites, busy, error, update } = useUserSettings();
   const canImport = isAuthenticated && !busy && !error && !town && !favourites.length;
   const { data: phone } = usePhoneSettings(canImport);
+  // Favourites and town go in two saves, so a town that no longer has stores can't block the favourites.
+  const importPhone = ({ town: phoneTown, favoriteChainIds }: { town: string | null; favoriteChainIds: string[] }) => {
+    if (favoriteChainIds.length) update({ favoriteChainIds });
+    if (phoneTown) update({ town: phoneTown });
+  };
 
   const themeChoice = !isUserChoice
     ? ThemeChoiceEnum.System
@@ -74,7 +79,7 @@ export const AppSettings = () => {
       </Pressable>
       {error ? <Text className="text-danger">{t('settingsError')}</Text> : null}
       {canImport && phone && (phone.town || phone.favoriteChainIds.length > 0) ? (
-        <Pressable accessibilityRole="button" onPress={() => update(phone)} className="py-2">
+        <Pressable accessibilityRole="button" onPress={() => importPhone(phone)} className="py-2">
           <Text className="font-medium text-teal">{t('importPhone')}</Text>
         </Pressable>
       ) : null}

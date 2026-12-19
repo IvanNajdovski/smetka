@@ -43,7 +43,10 @@ export function useUserSettings() {
       if (enabled) void refetch({ cancelRefetch: false });
     }, [enabled, refetch]),
   );
+  // One save at a time, in order: a second pick made while the first is saving waits for it, so the
+  // last answer (the one written to the cache) is always the latest choice.
   const save = useMutation({
+    scope: { id: 'user-settings' },
     mutationFn: async (input: TUserSettingsPatch) => {
       if (user) return apiClient.updateUserSettings(input);
       if (input.town === null) await StorageServices.delete(SHOP_TOWN_STORAGE_KEY);
@@ -61,7 +64,8 @@ export function useUserSettings() {
     town: enabled ? (query.data?.town ?? undefined) : undefined,
     favourites: enabled ? (query.data?.favoriteChainIds ?? []) : [],
     busy: !enabled || query.isLoading || save.isPending,
-    ready: enabled && !save.isPending,
+    /** whether a save goes to the right place (the account once signed in, else the phone) */
+    ready: enabled,
     error: query.isError,
     update: save.mutate,
   };

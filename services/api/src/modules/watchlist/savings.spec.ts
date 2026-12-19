@@ -104,7 +104,15 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       expect(await settings.update(user, { favoriteChainIds: [id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
       expect(await settings.get({ ...user, sub: other })).toEqual({ town: null, favoriteChainIds: [] });
       await expect(settings.update(user, { town: 'Unknown' })).rejects.toThrow();
-      await expect(settings.update(user, { favoriteChainIds: [id, id] })).rejects.toThrow();
+      // repeats collapse and unknown or disabled chains are dropped instead of refusing the save
+      const gone = '33333333-3333-4333-8333-333333333333';
+      expect(await settings.update(user, { favoriteChainIds: [id, gone, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
+      expect(await settings.update(user, { favoriteChainIds: [other, id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [other, id] });
+      await pg`update chains set enabled=false where id=${other}`;
+      expect(await settings.get(user)).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
+      expect(await settings.update(user, { town: 'Ohrid' })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
+      await pg`update chains set enabled=true where id=${other}`;
+      await settings.update(user, { favoriteChainIds: [id] });
       expect(await settings.update(user, { town: null })).toEqual({ town: null, favoriteChainIds: [id] });
       expect(await settings.update(user, { favoriteChainIds: [] })).toEqual({ town: null, favoriteChainIds: [] });
       await pg`insert into store_days values (1,'2026-12-13'),(1,${day}),(2,'2026-12-12'),(2,${day})`;
