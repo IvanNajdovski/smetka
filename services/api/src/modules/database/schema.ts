@@ -845,6 +845,11 @@ export const goldProductImages = pgTable(
     foundForSilverProductId: uuid('found_for_silver_product_id').references(() => silverProducts.id, {
       onDelete: 'set null',
     }),
+    // what the pack shows, as a review read it (brand, product, variant, size).
+    // Migration 0111.
+    shows: varchar('shows', { length: 300 }),
+    // another size of the same pack: kept, flagged for an exact-size photo
+    sizeDiffers: boolean('size_differs').notNull().default(false),
     createdBy: uuid('created_by').references(() => appUsers.id),
     ...createdAt,
   },
