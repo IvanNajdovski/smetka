@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 
 import { Skeleton } from '@smetka/ui';
@@ -21,7 +22,11 @@ export const ChainDirectoryPage = ({ initialData }: IChainDirectoryPageProps) =>
   const [search, setSearch] = useState('');
 
   const q = search.trim();
-  const chains = useMemo(() => filterChains(data?.chains ?? [], q), [data, q]);
+  const { settings } = useUserSettings();
+  const favorites = settings.data?.favoriteChainIds;
+  const chains = useMemo(() => filterChains(data?.chains ?? [], q).sort((a, b) =>
+    Number(!!favorites?.includes(b.item.chain.id)) - Number(!!favorites?.includes(a.item.chain.id))
+  ), [data, q, favorites]);
   const storeTotal = useMemo(() => (data?.chains ?? []).reduce((n, c) => n + c.stores.length, 0), [data]);
 
   return (

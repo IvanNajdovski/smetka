@@ -29,3 +29,10 @@ export const shopRouteSchema = z.object({
 });
 
 export type TShopRouteInput = z.infer<typeof shopRouteSchema>;
+
+export const userSettingsPatchSchema = z.object({
+  town: z.string().trim().min(1).max(60).nullable().optional(),
+  favoriteChainIds: z.array(z.string().uuid()).max(500).optional(),
+}).strict().refine((input) => input.town !== undefined || input.favoriteChainIds !== undefined);
+
+export type TUserSettingsPatch = z.infer<typeof userSettingsPatchSchema>;

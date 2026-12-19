@@ -6,6 +6,7 @@ import { expect, it } from 'vitest';
 import type { IAuthenticatedUser } from '../../common/guards/jwt-auth.guard.js';
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { PushSenderService } from '../push/push-sender.service.js';
+import { UserSettingsController } from './user-settings.controller.js';
 import { SavingsController } from './savings.controller.js';
 import { basketPrices } from './savings.js';
 
@@ -96,6 +97,16 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       await pg`update stores set town=case when id=${id} then ' Ohrid ' else 'Bitola' end`;
       expect((await controller.rules(user)).chains).toContainEqual({ id, name: 'Stokomak', towns: { Ohrid: 1, Bitola: 1 } });
       expect(await controller.stores(id)).toContainEqual(expect.objectContaining({ id, town: 'Ohrid' }));
+      await pg.unsafe((await readFile('drizzle/0109_user_settings.sql', 'utf8')).replace('CREATE TABLE', 'CREATE TEMP TABLE'));
+      const settings = new UserSettingsController(db);
+      expect(await settings.get(user)).toEqual({ town: null, favoriteChainIds: [] });
+      await settings.update(user, { town: 'Ohrid' });
+      expect(await settings.update(user, { favoriteChainIds: [id] })).toEqual({ town: 'Ohrid', favoriteChainIds: [id] });
+      expect(await settings.get({ ...user, sub: other })).toEqual({ town: null, favoriteChainIds: [] });
+      await expect(settings.update(user, { town: 'Unknown' })).rejects.toThrow();
+      await expect(settings.update(user, { favoriteChainIds: [id, id] })).rejects.toThrow();
+      expect(await settings.update(user, { town: null })).toEqual({ town: null, favoriteChainIds: [id] });
+      expect(await settings.update(user, { favoriteChainIds: [] })).toEqual({ town: null, favoriteChainIds: [] });
       await pg`insert into store_days values (1,'2026-12-13'),(1,${day}),(2,'2026-12-12'),(2,${day})`;
       await pg`insert into price_stores values (2,2,${day},${day})`;
       const watch = (stores: string[], chain = id) =>

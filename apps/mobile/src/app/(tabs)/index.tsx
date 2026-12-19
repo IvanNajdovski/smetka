@@ -1,3 +1,4 @@
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ListBook } from '@/components/lists/list-book/list-book';
 import { router, useFocusEffect } from 'expo-router';
 import { useMemo, useState, useCallback } from 'react';
@@ -15,9 +16,7 @@ import { HomeLocation } from '@/components/home/home-location';
 import { HomeMap } from '@/components/home/home-map';
 import { localStores, type Place } from '@/components/home/home-place';
 import { pinned } from '@/components/maps/route.helpers';
-import { StorageServices } from '@/utils/services/storage.services';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
-import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { HomeListCard } from '@/components/cards/home-list-card/home-list-card.component';
@@ -42,6 +41,7 @@ const HomeScreen = () => {
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
 
+  const { town: savedTown, busy: loadingSettings } = useUserSettings();
   const [hour, setHour] = useState(new Date().getHours());
   const [place, setPlace] = useState<Place>();
   const [open, setOpen] = useState(false);
@@ -51,10 +51,9 @@ const HomeScreen = () => {
       let active = true;
       setHour(new Date().getHours());
       void (async () => {
-        const town = await StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY);
-        if (!active) return;
-        if (town) {
-          setPlace({ town });
+        if (loadingSettings) return;
+        if (savedTown) {
+          setPlace({ town: savedTown });
           return;
         }
         const pos = await LocationServices.getPositionIfAllowed();
@@ -63,7 +62,7 @@ const HomeScreen = () => {
       return () => {
         active = false;
       };
-    }, []),
+    }, [savedTown, loadingSettings]),
   );
   const remaining = items.filter((i) => !i.checked);
   const directory = useChainDirectoryQuery();

@@ -1,3 +1,4 @@
+import { UserSettingsController } from './user-settings.controller.js';
 import { SavingsController } from './savings.controller.js';
 import { Module } from '@nestjs/common';
 
@@ -8,7 +9,7 @@ import { WatchlistService } from './watchlist.service.js';
 
 @Module({
   imports: [LandingModule],
-  controllers: [WatchlistController, SavingsController],
+  controllers: [WatchlistController, SavingsController, UserSettingsController],
   providers: [WatchlistService],
 })
 export class WatchlistModule {}

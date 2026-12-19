@@ -2156,3 +2156,9 @@ export const collectionProducts = pgTable('collection_products', {
   index('collection_products_by_gold').on(t.goldProductId),
   index('collection_products_by_creator').on(t.createdBy),
 ]);
+
+export const userSettings = pgTable('user_settings', {
+  userId: uuid('user_id').primaryKey().references(() => appUsers.id, { onDelete: 'cascade' }),
+  town: text('town'),
+  favoriteChainIds: jsonb('favorite_chain_ids').$type<string[]>().notNull().default([]),
+});

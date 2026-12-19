@@ -1,13 +1,11 @@
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
-import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
-import { StorageServices } from '@/utils/services/storage.services';
 
 // Me > Town: the town "Where to buy" uses when location is off (the same
 // saved pick the plan screen remembers)
@@ -15,17 +13,10 @@ const TownScreen = () => {
   const t = useTranslations();
   const townsQuery = useShopTownsQuery(true);
 
-  const [town, setTown] = useState<string>();
-
+  const { town, update, busy } = useUserSettings();
   const handlePick = (next?: string) => {
-    if (next) void StorageServices.set(SHOP_TOWN_STORAGE_KEY, next);
-    else void StorageServices.delete(SHOP_TOWN_STORAGE_KEY);
-    router.back();
+    if (!busy) update({ town: next ?? null }, { onSuccess: () => router.back() });
   };
-
-  useEffect(() => {
-    void StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY).then((saved) => setTown(saved ?? undefined));
-  }, []);
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">

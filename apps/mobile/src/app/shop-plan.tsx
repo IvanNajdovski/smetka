@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
@@ -10,9 +11,7 @@ import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place
 import { ShopPlanResult } from '@/components/lists/shop-plan-result/shop-plan-result.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
-import { StorageServices } from '@/utils/services/storage.services';
 
 type TPlace = { lat: number; lng: number } | { town: string };
 
@@ -27,7 +26,7 @@ const ShopPlanScreen = () => {
   const [place, setPlace] = useState<TPlace>();
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<LocationResultEnum>();
-  const [savedTown, setSavedTown] = useState<string>();
+  const { town: savedTown, update, ready } = useUserSettings();
 
   const townsQuery = useShopTownsQuery(!place);
   const lines = items.filter((item) => !item.checked);
@@ -47,7 +46,7 @@ const ShopPlanScreen = () => {
   };
 
   const handlePickTown = (town: { town: string }) => {
-    void StorageServices.set(SHOP_TOWN_STORAGE_KEY, town.town);
+    if (ready) update({ town: town.town });
     requestPlan({ town: town.town });
   };
 
@@ -55,10 +54,6 @@ const ShopPlanScreen = () => {
     planMutation.reset();
     setPlace(undefined);
   };
-
-  useEffect(() => {
-    void StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY).then((town) => setSavedTown(town ?? undefined));
-  }, []);
 
   if (lines.length === 0 && !planMutation.data) {
     return (

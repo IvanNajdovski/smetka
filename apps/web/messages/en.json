@@ -1497,6 +1497,12 @@
     "all": "All"
   },
   "AccountSettings": {
+    "shopping": "Shopping preferences",
+    "shoppingHint": "Your town and favorite markets are shared across web and mobile. Favorites appear first.",
+    "town": "Town",
+    "automatic": "Use current location when available",
+    "favorites": "Favorite markets",
+    "settingsError": "Could not sync settings. Please try again.",
     "title": "Account settings",
     "intro": "Your email, password and data.",
     "emailTitle": "Email",

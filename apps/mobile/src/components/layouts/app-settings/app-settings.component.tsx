@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { usePhoneSettings, useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -10,20 +10,18 @@ import { APP_LOCALES } from '@/context/locale/Locale.context.constants';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
-import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
-import { StorageServices } from '@/utils/services/storage.services';
 
 import { LANGUAGE_NAMES, ThemeChoiceEnum } from './app-settings.constants';
 
-// Me > Settings: language, theme, notifications (signed in) and town, saved on the phone. The town is
-// the one "Where to buy" falls back to (picked on /town).
 export const AppSettings = () => {
   const { isAuthenticated } = useAuth();
   const { locale, setLocale } = useLocale();
   const { theme, isUserChoice, setTheme, resetTheme } = useTheme();
   const t = useTranslations('Me');
 
-  const [town, setTown] = useState<string>();
+  const { town, favourites, busy, error, update } = useUserSettings();
+  const canImport = isAuthenticated && !busy && !error && !town && !favourites.length;
+  const { data: phone } = usePhoneSettings(canImport);
 
   const themeChoice = !isUserChoice
     ? ThemeChoiceEnum.System
@@ -35,13 +33,6 @@ export const AppSettings = () => {
     if (choice === ThemeChoiceEnum.System) resetTheme();
     else setTheme(choice === ThemeChoiceEnum.Dark ? ThemeEnum.Dark : ThemeEnum.Light);
   };
-
-  // read again whenever Me shows (the town screen or the plan may change it)
-  useFocusEffect(
-    useCallback(() => {
-      void StorageServices.get<string>(SHOP_TOWN_STORAGE_KEY).then((saved) => setTown(saved ?? undefined));
-    }, []),
-  );
 
   return (
     <View className="gap-4">
@@ -81,6 +72,12 @@ export const AppSettings = () => {
           {town ?? t('townNone')} ›
         </Text>
       </Pressable>
+      {error ? <Text className="text-danger">{t('settingsError')}</Text> : null}
+      {canImport && phone && (phone.town || phone.favoriteChainIds.length > 0) ? (
+        <Pressable accessibilityRole="button" onPress={() => update(phone)} className="py-2">
+          <Text className="font-medium text-teal">{t('importPhone')}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 };
