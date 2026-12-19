@@ -107,6 +107,7 @@ export class ReviewQueueService {
       broken_images: number;
       store_hours: number;
       copyright_images: number;
+      image_checks: number;
       brand_images: number;
       brand_doubts: number;
       duplicates: number;
@@ -129,6 +130,7 @@ export class ReviewQueueService {
          where g.brand_id is null
            and not exists (select 1 from gold_product_images i where i.gold_product_id = g.id)) missing_images,
         (select count(*)::int from gold_product_images where replace_reason is not null) copyright_images,
+        (select count(*)::int from gold_image_checks where status = 'pending' and gold_image_id is not null) image_checks,
         (select count(distinct i.gold_product_id)::int from gold_product_images i where ${BROKEN_IMAGE_URL}) broken_images,
         (with ${STORE_HOURS_CTE} select count(*)::int from store_hours where ${STORE_HOURS_OPEN}) store_hours,
         (select count(distinct brand_id)::int from brand_image_suggestions where status = 'pending') brand_images,
@@ -154,6 +156,7 @@ export class ReviewQueueService {
       brokenImages: row.broken_images,
       storeHours: row.store_hours,
       copyrightImages: row.copyright_images,
+      imageChecks: row.image_checks,
       brandImages: row.brand_images,
       brandDoubts: row.brand_doubts,
       duplicates: row.duplicates,

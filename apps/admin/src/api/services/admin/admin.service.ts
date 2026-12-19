@@ -9,6 +9,7 @@ import type {
   TResolveAuditFindingInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideImageCheckInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TFlagGoldImageInput,
@@ -199,6 +200,8 @@ export const setStoreHours = (storeId: string, body: TSetStoreHoursInput) => api
 
 export const listImageSuggestions = (limit?: number, offset?: number) => apiClient.listImageSuggestions(limit, offset);
 export const listCopyrightImages = (limit?: number, offset?: number) => apiClient.listCopyrightImages(limit, offset);
+export const listImageChecks = (limit?: number, offset?: number) => apiClient.listImageChecks(limit, offset);
+export const decideImageCheck = (id: string, body: TDecideImageCheckInput) => apiClient.decideImageCheck(id, body);
 export const replaceGoldImage = (productId: string, imageId: string, file: File, sourceUrl?: string) =>
   apiClient.replaceGoldImage(productId, imageId, file, sourceUrl);
 export const flagGoldImage = (productId: string, imageId: string, body: TFlagGoldImageInput) =>

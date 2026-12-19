@@ -58,6 +58,8 @@ import type {
   IHeldGold,
   IStoreHoursReviewItem,
   IChainStoreAdmin,
+  IGoldImageCheck,
+  IGoldImageCheckDecision,
   IGoldImageSuggestionGroup,
   IImageSuggestionDecision,
   IBrandImageSuggestionGroup,
@@ -126,6 +128,7 @@ import type {
   TSetStoreHoursInput,
   TUpdateStoreStatusInput,
   TUpdateStoreLocationInput,
+  TDecideImageCheckInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TMissingImagesQueryInput,
@@ -948,6 +951,14 @@ export class ApiClient {
 
   listCopyrightImages(limit = 20, offset = 0): Promise<IPage<IGoldImageSuggestionGroup>> {
     return this.get(`/admin/catalog/image-flags?limit=${limit}&offset=${offset}`);
+  }
+
+  listImageChecks(limit = 20, offset = 0): Promise<IPage<IGoldImageCheck>> {
+    return this.get(`/admin/catalog/image-checks?limit=${limit}&offset=${offset}`);
+  }
+
+  decideImageCheck(id: string, body: TDecideImageCheckInput): Promise<IGoldImageCheckDecision> {
+    return this.post(`/admin/catalog/image-checks/${id}`, body);
   }
 
   addGoldImageUrl(productId: string, body: TAddGoldImageInput): Promise<IGoldProductWithMembers> {

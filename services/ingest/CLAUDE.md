@@ -1211,6 +1211,15 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   `review/` and queues
   `gold_image_suggestions` rows for the admin's To review > Images tab,
   which uploads an image only when it is accepted.
+- **Which listing a photo was found for** (migration 0110):
+  `gold_product_images.found_for_silver_product_id` (and the same column on
+  suggestions) names the listing a search used when it wasn't the gold name:
+  `chain_site_images.py` sets it, `suggest_gold_images.py` takes it as a
+  fifth TSV column, `add_gold_image(found_for=)`. A wrong merge lets a search
+  find one member's photo for the whole product; when the split comes, a
+  trigger queues such photos on To review > Photo checks (also photos added
+  while a listing of another brand family was there). Set it whenever a
+  search is for one listing.
 - Brand logos and images you aren't sure of (an old logo, a sub-brand's,
   too small) go to `suggest_brand_images.py TSV` (brand id, kind, file or
   URL, source page, note) or its `queue_brand_image()`: To review > Brand

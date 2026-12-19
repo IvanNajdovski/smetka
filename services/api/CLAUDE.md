@@ -832,6 +832,20 @@ Queues of decisions `services/ingest` left for a person, each with a count
   `DELETE`). Its "Upload instead" sends the admin's own file through the
   normal gold image upload and then rejects that suggestion; "Upload
   images" uploads one or more files and touches no suggestion.
+- `GET /admin/catalog/image-checks` / `POST .../image-checks/:id {action: keep|remove|move}`
+  (catalog-admin, the Photo checks tab; migration 0110): photos that may
+  belong to a listing that left their product. The trigger
+  `queue_image_checks_on_listing_leave()` on `silver_products_gold_product`
+  (after a re-point or a delete, so every split, unlink and move from
+  Python or this API) queues the old product's photos that were found for
+  that listing (`found_for_silver_product_id`, on images and suggestions,
+  carried over on accept), or were added while it was there and its brand
+  family differs from the product's (an unbranded listing never). It runs
+  once the statement has finished and skips a product left with no
+  listings, so merges queue nothing. Move puts the image on the listing's
+  product now (dropping it there if that product already shows the file),
+  Remove deletes it like the image `DELETE`; both close the image's other
+  checks. `counts.imageChecks` counts pending ones with an image.
 - `GET /admin/catalog/brand-image-suggestions` / `POST .../brand-image-suggestions/:id {accept}`
   (catalog-admin, the Brand images tab; migration 0073): logos and brand
   images a search wasn't sure of (`brand_image_suggestions`, kind

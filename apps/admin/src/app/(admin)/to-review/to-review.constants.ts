@@ -2,7 +2,7 @@ import { StoreHoursReasonEnum } from '@smetka/shared-types';
 import type { TMissingImageDepartment } from '@smetka/validation';
 import { AUDIT_KIND_LABELS } from '@/components/cards/audit-finding-card/audit-finding-card.constants';
 
-export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages' | 'storeHours';
+export type TQueueTab = 'listings' | 'duplicates' | 'audit' | 'heldGold' | 'images' | 'missingImages' | 'brokenImages' | 'copyrightImages' | 'imageChecks' | 'categories' | 'sizes' | 'names' | 'englishNames' | 'brands' | 'brandDoubts' | 'brandImages' | 'storeHours';
 
 /** a Data section's list, filtered to what isn't on the site yet */
 export type TNewTab = 'newBrands' | 'newManufacturers' | 'newChains';
@@ -29,7 +29,7 @@ export const NEW_TABS: { tab: TNewTab; label: string; hint: string }[] = [
 
 /** the page's tabs, grouped by what they review */
 export const REVIEW_GROUPS: { label: string; tabs: TReviewTab[] }[] = [
-  { label: 'Gold', tabs: ['duplicates', 'audit', 'heldGold', 'images', 'missingImages', 'brokenImages', 'copyrightImages', 'categories', 'sizes'] },
+  { label: 'Gold', tabs: ['duplicates', 'audit', 'heldGold', 'images', 'missingImages', 'brokenImages', 'copyrightImages', 'imageChecks', 'categories', 'sizes'] },
   { label: 'Silver', tabs: ['listings', 'names', 'englishNames', 'brands', 'brandDoubts'] },
   { label: 'Brands', tabs: ['brandImages', 'newBrands'] },
   { label: 'Manufacturers', tabs: ['newManufacturers'] },
@@ -71,6 +71,11 @@ export const QUEUE_TABS: { tab: TQueueTab; label: string; hint: string }[] = [
     tab: 'missingImages',
     label: 'No photo',
     hint: 'Meat, fruit & vegetables and fish with no image yet, most widely sold first. "Loose only" keeps the unbranded ones (counter meat, produce, fresh fish); turn it off to see packaged products too. Upload one or more photos per product; a card stays until you refresh, so you can add several.',
+  },
+  {
+    tab: 'imageChecks',
+    label: 'Photo checks',
+    hint: 'A listing left a gold product (a split, unlink or move) and this photo may be that listing’s: it was found for it, or added while it was there with another brand. Keep it if it shows the product it is on, Move it to the product the listing is on now, or Remove it.',
   },
   {
     tab: 'brokenImages',

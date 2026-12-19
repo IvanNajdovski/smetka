@@ -840,6 +840,11 @@ export const goldProductImages = pgTable(
     sourceUrl: varchar('source_url', { length: 1024 }),
     // staged for replacing (copyright doubt, watermark): To review > Copyright
     replaceReason: varchar('replace_reason', { length: 255 }),
+    // the listing the photo was found for (chain-site photo, a search for one
+    // listing); null when the search used the gold name. Migration 0110.
+    foundForSilverProductId: uuid('found_for_silver_product_id').references(() => silverProducts.id, {
+      onDelete: 'set null',
+    }),
     createdBy: uuid('created_by').references(() => appUsers.id),
     ...createdAt,
   },
@@ -850,6 +855,46 @@ export const goldProductImages = pgTable(
       .where(sql`${table.replaceReason} is not null`),
     index('gold_product_images_gold_product_id_idx').on(table.goldProductId),
     index('gold_product_images_created_by_idx').on(table.createdBy),
+    index('gold_product_images_found_for_idx')
+      .on(table.foundForSilverProductId)
+      .where(sql`${table.foundForSilverProductId} is not null`),
+  ],
+);
+
+// To review > Photo checks (migration 0110): a listing left a gold product
+// that keeps other listings (split, unlink, move; never a merge), and a photo
+// on that product may be the listing's: found for it, or added while it was
+// there with another brand. Queued by the trigger
+// queue_image_checks_on_listing_leave() on silver_products_gold_product, so
+// Python and API paths alike. Rows stay as the record of what was decided.
+export const goldImageChecks = pgTable(
+  'gold_image_checks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // null once the image is gone
+    goldImageId: uuid('gold_image_id').references(() => goldProductImages.id, { onDelete: 'set null' }),
+    imageUrl: varchar('image_url', { length: 512 }).notNull(),
+    goldProductId: uuid('gold_product_id')
+      .notNull()
+      .references(() => goldProducts.id, { onDelete: 'cascade' }),
+    // the listing that left; where it is now is read live
+    silverProductId: uuid('silver_product_id').references(() => silverProducts.id, { onDelete: 'set null' }),
+    // found_for_listing | brand_left
+    reason: varchar('reason', { length: 30 }).notNull(),
+    // pending | kept | removed | moved
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    decidedBy: uuid('decided_by').references(() => appUsers.id),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    ...createdAt,
+  },
+  (table) => [
+    unique('gold_image_checks_image_listing_unique').on(table.goldImageId, table.silverProductId),
+    index('gold_image_checks_pending_idx')
+      .on(table.createdAt)
+      .where(sql`${table.status} = 'pending'`),
+    index('gold_image_checks_gold_product_id_idx').on(table.goldProductId),
+    index('gold_image_checks_silver_product_id_idx').on(table.silverProductId),
+    index('gold_image_checks_decided_by_idx').on(table.decidedBy),
   ],
 );
 
@@ -872,9 +917,16 @@ export const goldImageSuggestions = pgTable(
     status: varchar('status', { length: 20 }).notNull().default('pending'),
     decidedBy: uuid('decided_by').references(() => appUsers.id),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
+    // carried onto the image when accepted (migration 0110)
+    foundForSilverProductId: uuid('found_for_silver_product_id').references(() => silverProducts.id, {
+      onDelete: 'set null',
+    }),
     ...createdAt,
   },
   (table) => [
+    index('gold_image_suggestions_found_for_idx')
+      .on(table.foundForSilverProductId)
+      .where(sql`${table.foundForSilverProductId} is not null`),
     unique('gold_image_suggestions_gold_product_id_source_url_unique').on(table.goldProductId, table.sourceUrl),
     index('gold_image_suggestions_gold_product_id_idx').on(table.goldProductId),
     index('gold_image_suggestions_status_idx').on(table.status),

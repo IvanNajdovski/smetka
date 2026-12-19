@@ -3,7 +3,10 @@
 Queue images a person should confirm before they become product images.
 
 Reads a review TSV in match_gold_images.py's format (gold id, name, image
-URL, note), downloads each image into data/uploads/suggestions/ (what the
+URL, note), plus an optional fifth column: the silver id of the listing the
+photo was found for (a search on one chain's listing, not the gold name), so
+a later split of that listing queues the photo on To review > Photo checks.
+Downloads each image into data/uploads/suggestions/ (what the
 local admin reads), copies it to R2 as review/<file> (image_store.py; never
 an image column's value) and adds a pending gold_image_suggestions row. The
 admin decides on /admin/to-review, Images tab: accepting stores the file as
@@ -61,6 +64,7 @@ def add(path: str) -> None:
     with db.connect() as conn, httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
         for gid, _name, url, *rest in rows:
             note = (rest[0] if rest else "")[:255] or None
+            found_for = (rest[1].strip() if len(rest) > 1 else "") or None
             dup = conn.execute(
                 "select 1 from gold_image_suggestions where gold_product_id = %s and source_url = %s", (gid, url)
             ).fetchone()
@@ -77,8 +81,9 @@ def add(path: str) -> None:
             (SUGGESTION_DIR / name).write_bytes(body)
             image_store.stage_review(name, body)
             conn.execute(
-                "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note) values (%s, %s, %s, %s)",
-                (gid, name, url, note),
+                "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id)"
+                " values (%s, %s, %s, %s, %s)",
+                (gid, name, url, note, found_for),
             )
             conn.commit()
             added += 1
@@ -87,5 +92,5 @@ def add(path: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("tsv", help="gold id, name, image URL, note (tab-separated)")
+    parser.add_argument("tsv", help="gold id, name, image URL, note[, found-for silver id] (tab-separated)")
     add(parser.parse_args().tsv)

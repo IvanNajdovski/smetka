@@ -10,6 +10,7 @@ import type {
   TResolveAuditFindingInput,
   TCreateBrandInput,
   TCreateManufacturerInput,
+  TDecideImageCheckInput,
   TDecideImageSuggestionInput,
   TDecideBrandImageSuggestionInput,
   TFlagGoldImageInput,
@@ -642,6 +643,28 @@ export const useCopyrightImagesQuery = (page: number, pageSize: number, enabled:
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+// To review > Photo checks: photos that may belong to a listing that left their product
+export const useImageChecksQuery = (page: number, pageSize: number, enabled: boolean) =>
+  useQuery({
+    queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'imageChecks', page],
+    queryFn: () => adminService.listImageChecks(pageSize, page * pageSize),
+    placeholderData: keepPreviousData,
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+
+export const useDecideImageCheckMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: TDecideImageCheckInput }) => adminService.decideImageCheck(id, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'counts'] });
+      invalidateCatalog(queryClient);
+    },
+  });
+};
 
 // a staged image's replacement, its flag, or its removal moves the tab's count
 const invalidateAfterImageFix = (queryClient: ReturnType<typeof useQueryClient>) => {
