@@ -160,7 +160,7 @@ class Block:
 # Chains whose silver rows sync() leaves out of gold until a person has
 # checked them (user rule). Remove a slug once its silver is reviewed. The
 # merge passes only see gold products, so holding sync holds the chain.
-GOLD_HOLD_CHAINS: frozenset[str] = frozenset()
+GOLD_HOLD_CHAINS: frozenset[str] = frozenset({"coslovemetics"})  # archive-only (user, 2026-12-19)
 
 
 def unmatched_silver_products(conn, like: str | None = None, limit: int | None = None,

@@ -4,7 +4,7 @@ keeps its own _num and each gets its own table."""
 
 import pytest
 
-from parsers import atanasovski, ceni_zur, dm_mk, kam, stokomak
+from parsers import atanasovski, ceni_zur, coslovemetics, dm_mk, kam, stokomak
 import parse_hr
 
 
@@ -169,3 +169,14 @@ def test_placeholder_price_keeps_unit_doses(raw, expected):
     price = 0.02 if expected else 0.10
     row = fix_zero_price({"raw_string": raw, "price": price, "regular_price": None})
     assert (row["price"] if row else None) == expected
+
+
+@pytest.mark.parametrize("amount, minor_unit, expected", [
+    ("1511", 0, 1511.0),     # WooCommerce Store API: minor units, MKD has none (Coslovemetics, 2026-12-19)
+    ("151100", 2, 1511.0),   # the same shop with cents switched on
+    ("0", 0, 0.0),           # empty drafts ("Производ"), skipped by the parser
+    ("", 0, None),
+    (None, 0, None),
+])
+def test_woocommerce_store_api_num(amount, minor_unit, expected):
+    assert coslovemetics._num(amount, minor_unit) == expected
