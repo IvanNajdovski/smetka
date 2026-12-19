@@ -30,6 +30,8 @@ export interface IReviewQueueCounts {
   storeHours: number;
   /** product images staged for replacing (copyright doubt, watermark) */
   copyrightImages: number;
+  /** photos that may belong to a listing that left their product (gold_image_checks pending) */
+  imageChecks: number;
   /** brand_image_suggestions still pending, counted per brand */
   brandImages: number;
   /** silver rows whose brand looks wrong (brand_review set) */
@@ -257,6 +259,40 @@ export interface IImageSuggestionDecision {
   id: string;
   status: 'accepted' | 'rejected';
   images: IGoldProductImage[];
+}
+
+/** To review > Photo checks: why a photo was queued (migration 0110) */
+export type TGoldImageCheckReason = 'found_for_listing' | 'brand_left';
+
+/** a gold product's side of a photo check: the product the photo sits on,
+ *  or the one the listing that left belongs to now */
+export interface IGoldImageCheckProduct {
+  id: string;
+  name: string;
+  nameEn: string | null;
+  brandName: string | null;
+  /** the raw listing names, to tell the variant and size */
+  listings: string[];
+  images: IGoldProductImage[];
+}
+
+/** To review > Photo checks: a listing left a gold product (split, unlink,
+ *  move) and this photo of the product may be the listing's */
+export interface IGoldImageCheck {
+  id: string;
+  reason: TGoldImageCheckReason;
+  createdAt: string;
+  image: IGoldProductImage;
+  product: IGoldImageCheckProduct;
+  listing: { silverProductId: string; chain: string; rawString: string; brandName: string | null };
+  /** the listing's gold product now; null while it has none (the night's sync gives it one) */
+  listingProduct: IGoldImageCheckProduct | null;
+}
+
+/** POST /admin/catalog/image-checks/:id */
+export interface IGoldImageCheckDecision {
+  id: string;
+  status: 'kept' | 'removed' | 'moved';
 }
 
 /** a logo or brand image a search found, waiting for a person; `fileUrl`

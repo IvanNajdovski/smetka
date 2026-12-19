@@ -54,6 +54,13 @@ export const decideImageSuggestionSchema = z.object({
 });
 export type TDecideImageSuggestionInput = z.input<typeof decideImageSuggestionSchema>;
 
+// To review > Photo checks: keep the photo where it is, remove it, or move it
+// to the product the listing that left belongs to now
+export const decideImageCheckSchema = z.object({
+  action: z.enum(['keep', 'remove', 'move']),
+});
+export type TDecideImageCheckInput = z.input<typeof decideImageCheckSchema>;
+
 // To review > Brand images: accept a suggested logo/image (it replaces the
 // brand's current one) or reject it
 export const decideBrandImageSuggestionSchema = z.object({

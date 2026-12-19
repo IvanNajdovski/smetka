@@ -10,7 +10,10 @@ import type {
   IBrandProduct,
   ICategoryTreeNode,
   IGoldCategorySuggestion,
+  IGoldImageCheck,
+  IGoldImageCheckProduct,
   IGoldImageSuggestionGroup,
+  TGoldImageCheckReason,
   IGoldProduct,
   IGoldProductImage,
   IGoldProductPage,
@@ -434,7 +437,7 @@ export class CatalogAdminService {
    *  follows the first image, as services/ingest/gold_images.py keeps it. */
   async addGoldImage(
     goldProductId: string,
-    image: { url: string; source: string; sourceUrl?: string; primary?: boolean },
+    image: { url: string; source: string; sourceUrl?: string; primary?: boolean; foundForSilverProductId?: string | null },
     actorId: string,
   ): Promise<IGoldProductWithMembers> {
     await this.getGoldProduct(goldProductId);
@@ -449,6 +452,7 @@ export class CatalogAdminService {
           url: image.url,
           source: image.source,
           sourceUrl: image.sourceUrl ?? null,
+          foundForSilverProductId: image.foundForSilverProductId ?? null,
           createdBy: actorId,
           position: sql`coalesce((select max(${goldProductImages.position}) + 1 from ${goldProductImages}
                           where ${goldProductImages.goldProductId} = ${goldProductId}), 0)`,
@@ -505,6 +509,179 @@ export class CatalogAdminService {
       return removed.url;
     });
     return { product: await this.getGoldProduct(goldProductId), url };
+  }
+
+  /** To review > Photo checks: photos that may belong to a listing that
+   *  left their product (gold_image_checks, queued by a trigger on every
+   *  split, unlink and move), newest first, with both products' images. */
+  async listImageChecks(limit = 20, offset = 0): Promise<IPage<IGoldImageCheck>> {
+    const rows = await this.db.execute<{
+      total_count: number;
+      id: string;
+      reason: TGoldImageCheckReason;
+      created_at: string | Date;
+      image_id: string;
+      gold_product_id: string;
+      silver_product_id: string | null;
+      raw_string: string | null;
+      chain_name: string | null;
+      listing_brand: string | null;
+      listing_gold_id: string | null;
+    }>(sql`
+      select count(*) over ()::int total_count, k.id, k.reason, k.created_at, k.gold_image_id image_id,
+             k.gold_product_id, k.silver_product_id, s.raw_string, ch.name chain_name, sb.canonical_name listing_brand,
+             (select l.gold_product_id from silver_products_gold_product l
+               where l.silver_product_id = k.silver_product_id) listing_gold_id
+      from gold_image_checks k
+      join gold_product_images i on i.id = k.gold_image_id
+      left join silver_products s on s.id = k.silver_product_id
+      left join chains ch on ch.id = s.chain_id
+      left join brands sb on sb.id = s.brand_id
+      where k.status = 'pending'
+      order by k.created_at desc, k.id
+      limit ${limit} offset ${offset}`);
+    const ids = [...new Set(rows.flatMap((r) => [r.gold_product_id, r.listing_gold_id]).filter((x): x is string => !!x))];
+    const products = await this.imageCheckProducts(ids);
+    const items: IGoldImageCheck[] = [];
+    for (const r of rows) {
+      const product = products.get(r.gold_product_id);
+      const image = product?.images.find((i) => i.id === r.image_id);
+      if (!product || !image) continue;
+      const listingProduct = r.listing_gold_id && r.listing_gold_id !== r.gold_product_id ? products.get(r.listing_gold_id) : undefined;
+      items.push({
+        id: r.id,
+        reason: r.reason,
+        createdAt: new Date(r.created_at).toISOString(),
+        image,
+        product,
+        listing: {
+          silverProductId: r.silver_product_id ?? '',
+          chain: r.chain_name ?? '',
+          rawString: r.raw_string ?? '(listing deleted)',
+          brandName: r.listing_brand,
+        },
+        listingProduct: listingProduct ?? null,
+      });
+    }
+    return { items, total: await pageTotal(rows, offset, () => this.listImageChecks(1, 0)) };
+  }
+
+  private async imageCheckProducts(ids: string[]): Promise<Map<string, IGoldImageCheckProduct>> {
+    const out = new Map<string, IGoldImageCheckProduct>();
+    if (ids.length === 0) return out;
+    const idList = sql.join(
+      ids.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    );
+    const rows = await this.db.execute<{
+      id: string;
+      name: string;
+      name_en: string | null;
+      brand_name: string | null;
+      listings: string[];
+    }>(sql`
+      select g.id, g.canonical_name name, g.canonical_name_en name_en, b.canonical_name brand_name,
+             coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product l
+                join silver_products s on s.id = l.silver_product_id where l.gold_product_id = g.id), '{}') listings
+      from gold_products g left join brands b on b.id = g.brand_id
+      where g.id in (${idList})`);
+    const images = await this.db
+      .select()
+      .from(goldProductImages)
+      .where(inArray(goldProductImages.goldProductId, ids))
+      .orderBy(asc(goldProductImages.position), asc(goldProductImages.createdAt));
+    for (const r of rows) {
+      out.set(r.id, {
+        id: r.id,
+        name: r.name,
+        nameEn: r.name_en,
+        brandName: r.brand_name,
+        listings: r.listings,
+        images: images
+          .filter((i) => i.goldProductId === r.id)
+          .map((i) => ({
+            id: i.id,
+            url: i.url,
+            position: i.position,
+            source: i.source,
+            sourceUrl: i.sourceUrl ?? undefined,
+            replaceReason: i.replaceReason ?? undefined,
+          })),
+      });
+    }
+    return out;
+  }
+
+  /** Settles a photo check. `remove` deletes the image row and returns its
+   *  URL for the controller to drop the file (unless another row uses it);
+   *  `move` puts the image on the listing's product now (dropping it when
+   *  that product already shows the same file) and closes the image's other
+   *  pending checks. */
+  async decideImageCheck(
+    id: string,
+    action: 'keep' | 'remove' | 'move',
+    actorId: string,
+  ): Promise<{ status: 'kept' | 'removed' | 'moved'; removedUrl?: string }> {
+    const rows = await this.db.execute<{
+      gold_image_id: string;
+      gold_product_id: string;
+      url: string;
+      listing_gold_id: string | null;
+    }>(sql`
+      select k.gold_image_id, k.gold_product_id, i.url,
+             (select l.gold_product_id from silver_products_gold_product l
+               where l.silver_product_id = k.silver_product_id) listing_gold_id
+      from gold_image_checks k join gold_product_images i on i.id = k.gold_image_id
+      where k.id = ${id} and k.status = 'pending'`);
+    const check = rows[0];
+    if (!check) {
+      throw new NotFoundException('Pending photo check not found');
+    }
+    const decide = (tx: Pick<TDrizzleDB, 'execute'>, status: string, whereImage: boolean) =>
+      tx.execute(sql`
+        update gold_image_checks set status = ${status}, decided_by = ${actorId}, decided_at = now()
+        where ${whereImage ? sql`gold_image_id = ${check.gold_image_id} and status = 'pending'` : sql`id = ${id}`}`);
+    if (action === 'keep') {
+      await decide(this.db, 'kept', false);
+      return { status: 'kept' };
+    }
+    if (action === 'remove') {
+      // the image row goes; its checks keep their record (gold_image_id set null)
+      await decide(this.db, 'removed', true);
+      const { url } = await this.deleteGoldImage(check.gold_product_id, check.gold_image_id);
+      return { status: 'removed', removedUrl: url };
+    }
+    const target = check.listing_gold_id;
+    if (!target) {
+      throw new BadRequestException('The listing has no gold product yet; the night run gives it one');
+    }
+    if (target === check.gold_product_id) {
+      throw new BadRequestException('The listing is back on this product');
+    }
+    await this.db.transaction(async (tx) => {
+      await tx.execute(sql`select 1 from gold_products where id in (${check.gold_product_id}, ${target}) order by id for update`);
+      await decide(tx, 'moved', true);
+      const [dup] = await tx.execute<{ id: string }>(
+        sql`select id from gold_product_images where gold_product_id = ${target} and url = ${check.url}`,
+      );
+      if (dup) {
+        await tx.execute(sql`delete from gold_product_images where id = ${check.gold_image_id}`);
+      } else {
+        await tx.execute(sql`
+          update gold_product_images set gold_product_id = ${target},
+            position = coalesce((select max(position) + 1 from gold_product_images where gold_product_id = ${target}), 0)
+          where id = ${check.gold_image_id}`);
+      }
+      for (const goldId of [check.gold_product_id, target]) {
+        await tx.execute(sql`
+          with ordered as (
+            select id, row_number() over (order by position, created_at) - 1 pos
+            from gold_product_images where gold_product_id = ${goldId})
+          update gold_product_images i set position = o.pos from ordered o where o.id = i.id`);
+        await this.syncPrimaryImage(tx, goldId);
+      }
+    });
+    return { status: 'moved' };
   }
 
   /** To review > Images: gold products with pending suggestions, most

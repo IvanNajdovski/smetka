@@ -12,6 +12,7 @@ import {
   useImageSuggestionsQuery,
   useListingChecksQuery,
   useCopyrightImagesQuery,
+  useImageChecksQuery,
   useMissingImagesQuery,
   useBrokenImagesQuery,
   useProductNameReviewsQuery,
@@ -37,6 +38,7 @@ import { BrandImageSuggestionCard } from '@/components/cards/brand-image-suggest
 import { CategoryConflictCard } from '@/components/cards/category-conflict-card/category-conflict-card.component';
 import { HeldGoldCard } from '@/components/cards/held-gold-card/held-gold-card.component';
 import { CopyrightImageCard } from '@/components/cards/copyright-image-card/copyright-image-card.component';
+import { ImageCheckCard } from '@/components/cards/image-check-card/image-check-card.component';
 import { ImageSuggestionCard } from '@/components/cards/image-suggestion-card/image-suggestion-card.component';
 import { ListingCheckCard } from '@/components/cards/listing-check-card/listing-check-card.component';
 import { EnglishNameCard } from '@/components/cards/english-name-card/english-name-card.component';
@@ -119,6 +121,7 @@ const ToReviewContent = () => {
   );
   const brokenImagesQuery = useBrokenImagesQuery(pageOf('brokenImages'), QUEUE_PAGE_SIZE, tab === 'brokenImages');
   const copyrightQuery = useCopyrightImagesQuery(pageOf('copyrightImages'), QUEUE_PAGE_SIZE, tab === 'copyrightImages');
+  const imageChecksQuery = useImageChecksQuery(pageOf('imageChecks'), QUEUE_PAGE_SIZE, tab === 'imageChecks');
   const conflictsQuery = useCategoryConflictsQuery(pageOf('categories'), QUEUE_PAGE_SIZE);
   const sizesQuery = useSizeReviewsQuery(pageOf('sizes'), QUEUE_PAGE_SIZE);
   const productNamesQuery = useProductNameReviewsQuery(pageOf('names'), QUEUE_PAGE_SIZE, filtersOf('names'), tab === 'names');
@@ -167,6 +170,10 @@ const ToReviewContent = () => {
     () => (copyrightQuery.data?.items ?? []).filter((g) => !done.has(g.goldProductId)),
     [copyrightQuery.data, done],
   );
+  const imageChecks = useMemo(
+    () => (imageChecksQuery.data?.items ?? []).filter((c) => !done.has(c.id)),
+    [imageChecksQuery.data, done],
+  );
   const conflicts = useMemo(
     () => (conflictsQuery.data?.items ?? []).filter((c) => !done.has(c.goldProductId)),
     [conflictsQuery.data, done],
@@ -200,6 +207,7 @@ const ToReviewContent = () => {
     missingImages: missingImagesQuery,
     brokenImages: brokenImagesQuery,
     copyrightImages: copyrightQuery,
+    imageChecks: imageChecksQuery,
     categories: conflictsQuery,
     sizes: sizesQuery,
     names: productNamesQuery,
@@ -220,6 +228,7 @@ const ToReviewContent = () => {
     missingImages: missingGroups.length,
     brokenImages: brokenGroups.length,
     copyrightImages: copyrightGroups.length,
+    imageChecks: imageChecks.length,
     categories: conflicts.length,
     sizes: sizes.length,
     names: productNames.length,
@@ -423,6 +432,12 @@ const ToReviewContent = () => {
         <div className="space-y-4">
           {copyrightGroups.map((g) => (
             <CopyrightImageCard key={g.goldProductId} item={g} onResolved={settle} />
+          ))}
+        </div>
+      ) : tab === 'imageChecks' ? (
+        <div className="space-y-4">
+          {imageChecks.map((c) => (
+            <ImageCheckCard key={c.id} item={c} onResolved={settle} />
           ))}
         </div>
       ) : tab === 'brandImages' ? (

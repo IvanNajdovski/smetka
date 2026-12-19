@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { BadRequestException, NotFoundException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import type { FastifyRequest } from 'fastify';
-import type { IBrandImageSuggestionDecision, IImageSuggestionDecision } from '@smetka/shared-types';
+import type { IBrandImageSuggestionDecision, IGoldImageCheckDecision, IImageSuggestionDecision } from '@smetka/shared-types';
 import { adminListQuerySchema, type TAdminListQuery } from '@smetka/validation';
 
 import {
@@ -16,6 +16,7 @@ import {
   createBrandSchema,
   createManufacturerSchema,
   decideBrandImageSuggestionSchema,
+  decideImageCheckSchema,
   decideImageSuggestionSchema,
   mergeBrandsSchema,
   mergeProductsSchema,
@@ -35,6 +36,7 @@ import type {
   TCreateBrandInput,
   TCreateManufacturerInput,
   TDecideBrandImageSuggestionInput,
+  TDecideImageCheckInput,
   TDecideImageSuggestionInput,
   TFlagGoldImageInput,
   TMergeBrandsInput,
@@ -394,6 +396,7 @@ export class CatalogAdminController {
           source: 'search',
           sourceUrl: suggestion.sourceUrl,
           primary: body.primary,
+          foundForSilverProductId: suggestion.foundForSilverProductId,
         },
         user.sub,
       );
@@ -407,6 +410,27 @@ export class CatalogAdminController {
       images: await this.catalogAdminService.goldImages(suggestion.goldProductId),
     };
     return decision;
+  }
+
+  // To review > Photo checks: photos that may belong to a listing that left
+  // their product (queued by a trigger on every split, unlink and move)
+  @Get('image-checks')
+  async listImageChecks(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+    return this.catalogAdminService.listImageChecks(
+      Math.min(Math.max(Number(limit) || 20, 1), 100),
+      Math.max(Number(offset) || 0, 0),
+    );
+  }
+
+  @Post('image-checks/:id')
+  async decideImageCheck(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(decideImageCheckSchema)) body: TDecideImageCheckInput,
+    @CurrentUser() user: IAuthenticatedUser,
+  ): Promise<IGoldImageCheckDecision> {
+    const { status, removedUrl } = await this.catalogAdminService.decideImageCheck(id, body.action, user.sub);
+    if (removedUrl) await this.deleteUploadedFile(removedUrl);
+    return { id, status };
   }
 
   @Patch('products/:id/images/order')

@@ -191,7 +191,8 @@ def candidates(
                   where b.id = g.brand_id and (b.canonical_name ilike %(brand)s or b.canonical_name_en ilike %(brand)s
                                                or m.name ilike %(brand)s)))
             and (%(since)s::int is null or g.created_at > now() - make_interval(days => %(since)s::int)))
-        select distinct on (gold.chains, gold.id) gold.id::text, gold.canonical_name, r.raw_string
+        select distinct on (gold.chains, gold.id) gold.id::text, gold.canonical_name, r.raw_string,
+               l.silver_product_id::text
         from gold
         join silver_products_gold_product l on l.gold_product_id = gold.id
         join raw_products r on r.silver_product_id = l.silver_product_id
@@ -225,7 +226,7 @@ def run_chain(
     cache = load_cache(chain.slug)
     fresh = (date.today() - timedelta(days=MISS_DAYS)).isoformat()
     queued = missed = cached = 0
-    for gid, gold_name, raw in rows:
+    for gid, gold_name, raw, silver_id in rows:
         hit = cache.get(raw)
         if hit and not hit.get("image") and hit.get("checked", "") > fresh:
             cached += 1
@@ -274,8 +275,10 @@ def run_chain(
         (SUGGESTION_DIR / name).write_bytes(body)
         image_store.stage_review(name, body)
         conn.execute(
-            "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note) values (%s, %s, %s, %s)",
-            (gid, name, image_url, note),
+            # found for this listing: a later split carries the photo to its product (migration 0110)
+            "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id)"
+            " values (%s, %s, %s, %s, %s)",
+            (gid, name, image_url, note, silver_id),
         )
         conn.commit()
         queued += 1
