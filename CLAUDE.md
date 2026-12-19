@@ -158,7 +158,10 @@ Per `docs/SCAFFOLD.md` §8.
 changes that only touch `review/`, `docs/`, `data/`, `.claude/` or `*.md`;
 the repo is private, so Actions minutes are capped monthly):
 - **node**: `pnpm install --frozen-lockfile`, `build`, `lint`, `typecheck`,
-  `test` (Node 22). API specs mock the database.
+  `test` (Node 22). API specs mock the database, except the few that
+  skip without `SAVINGS_TEST_SOCKET` (temp tables on the job's Postgres;
+  locally: `SAVINGS_TEST_SOCKET=localhost PGPORT=5433 PGUSER=smetka
+  PGPASSWORD=smetka`).
 - **python**: `uv sync --frozen` + `uv run pytest` in `services/ingest`, with
   a Postgres service and `services/api/drizzle/*.sql` applied. DB-backed
   tests skip locally without `DATABASE_URL`; in CI a skip means setup broke.

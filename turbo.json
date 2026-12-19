@@ -22,7 +22,8 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["SAVINGS_TEST_SOCKET", "PGHOST", "PGPORT", "PGUSER", "PGPASSWORD"]
     },
     "typecheck": {
       "dependsOn": ["^build"]
