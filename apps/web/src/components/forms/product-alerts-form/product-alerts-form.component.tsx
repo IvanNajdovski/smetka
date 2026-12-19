@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useAlertStoresQuery, useUpdateProductAlertRuleMutation } from '@/api/queries/savings/savings.queries';
 import { AlertSwitch } from '@/components/inputs/alert-switch/alert-switch.component';
 
+import { useLocalTown } from './use-local-town';
 import { priceModeOf, toRuleInput } from './product-alerts-form.helpers';
 import type { IProductAlertsFormProps, TPriceMode } from './product-alerts-form.types';
 
@@ -28,14 +29,39 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
   const [chain, setChain] = useState(rule?.chain ?? '');
   const [store, setStore] = useState(rule?.store ?? '');
   const [isWeekly, setIsWeekly] = useState(rule?.weekly ?? false);
-  const locations = useAlertStoresQuery(market, isAvailability && isSpecific);
+  const locations = useAlertStoresQuery(market, isAvailability);
   const stores = useAlertStoresQuery(chain, isPrices && mode !== 'default');
   const save = useUpdateProductAlertRuleMutation(goldProductId);
 
+  // Existing alerts must keep their saved scope even when opened from another city.
+  const [chosenTown, setTown] = useState<string | undefined>(rule?.availability ? '' : undefined);
+  const localTown = useLocalTown(isAvailability && chosenTown === undefined);
+  const locating = chosenTown === undefined && localTown === undefined;
+  const town = chosenTown ?? localTown ?? '';
+  const counts = new Map<string, number>();
+  for (const c of chains) {
+    for (const [name, count] of Object.entries(c.towns ?? {})) {
+      counts.set(name, (counts.get(name) ?? 0) + count);
+    }
+  }
+  const towns = [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b, 'mk'));
+  const markets = chains
+    .map((c) => ({
+      ...c,
+      count: town ? (c.towns?.[town] ?? 0) : Object.values(c.towns ?? {}).reduce((sum, n) => sum + n, 0),
+    }))
+    .filter((c) => !town || c.count)
+    .sort((a, b) => b.count - a.count);
+  const totals = chains.find((c) => c.id === market)?.towns;
+  const visible = locations.data
+    ?.filter((s) => !town || s.town === town)
+    .sort((a, b) => (totals?.[b.town ?? ''] ?? 0) - (totals?.[a.town ?? ''] ?? 0));
   const query = search.trim().toLowerCase();
+  // An empty store list means nationwide. Never submit it while local stores load.
+  const selected = isSpecific ? branches : town ? (visible?.map((s) => s.id) ?? []) : [];
   const isBranchesInvalid =
     isAvailability &&
-    (!market || (isSpecific && (!branches.length || !locations.data || branches.some((id) => !locations.data?.some((s) => s.id === id)))));
+    (!market || ((isSpecific || !!town) && (!selected.length || selected.some((id) => !visible?.some((s) => s.id === id)))));
   const isDisabled =
     (!isAvailability && !isPrices) || isBranchesInvalid || save.isPending || (isPrices && mode !== 'default' && !!chain && !stores.data);
 
@@ -44,10 +70,10 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
       className="flex min-h-0 flex-1 flex-col text-sm [&_input]:accent-teal"
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate(
-          toRuleInput({ isAvailability, isPrices, market, isSpecific, branches, mode, target, chain, store, isWeekly }, rule),
-          { onSuccess: onSaved },
-        );
+        if (isDisabled) return;
+        save.mutate(toRuleInput({ isAvailability, isPrices, market, branches: selected, mode, target, chain, store, isWeekly }, rule), {
+          onSuccess: onSaved,
+        });
       }}
     >
       {save.isError ? (
@@ -82,21 +108,52 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
               <legend className="sr-only">{t('scope')}</legend>
               <h3 className="font-semibold">{t('scope')}</h3>
               <label className="text-xs font-medium text-slate">
+                {t('alertTown')}
+                <select
+                  className={SELECT_CLASS}
+                  value={locating ? '__pending' : town}
+                  onChange={(e) => {
+                    setTown(e.target.value);
+                    setMarket('');
+                    setBranches([]);
+                    setSearch('');
+                    setIsSpecific(false);
+                  }}
+                >
+                  {locating ? (
+                    <option disabled value="__pending">
+                      {t('locatingTown')}
+                    </option>
+                  ) : null}
+                  <option value="">{t('allTowns')}</option>
+                  {localTown && !counts.has(localTown) ? <option value={localTown}>{localTown} (0)</option> : null}
+                  {towns.map(([name, count]) => (
+                    <option key={name} value={name}>
+                      {name} ({count})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!markets.length ? <p>{t('none')}</p> : null}
+              <label className="text-xs font-medium text-slate">
                 {t('choose')}
                 <select
                   className={SELECT_CLASS}
                   required
+                  disabled={locating}
                   value={market}
                   onChange={(e) => {
                     setMarket(e.target.value);
                     setBranches([]);
                     setSearch('');
+                    setTown(town);
+                    setIsSpecific(false);
                   }}
                 >
                   <option value="">{t('choose')}</option>
-                  {chains.map((c) => (
+                  {markets.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {c.name} ({c.count})
                     </option>
                   ))}
                 </select>
@@ -112,10 +169,12 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
                         className="rounded-control p-2 text-xs font-medium text-slate aria-pressed:bg-teal aria-pressed:text-paper"
                         onClick={() => setIsSpecific(value === 'specific')}
                       >
-                        {t(value)}
+                        {value === 'entire' && town ? t('allLocal', { town }) : t(value)}
                       </button>
                     ))}
                   </div>
+                  {locations.isError && (isSpecific || town) ? <p role="alert">{t('error')}</p> : null}
+                  {visible && !visible.length && (isSpecific || town) ? <p>{t('none')}</p> : null}
                   {isSpecific ? (
                     <>
                       <input
@@ -124,21 +183,24 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
                         aria-label={t('find')}
                         placeholder={t('find')}
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => {
+                          setSearch(e.target.value);
+                        }}
                       />
                       <div className="max-h-40 overflow-y-auto">
-                        {locations.isError ? <p role="alert">{t('error')}</p> : null}
-                        {locations.data?.length === 0 ? <p>{t('none')}</p> : null}
-                        {locations.data
+                        {visible
                           ?.filter((s) => s.name.toLowerCase().includes(query))
                           .map((s) => (
-                            <label key={s.id} className="flex cursor-pointer items-center gap-2 rounded-control p-2 has-checked:bg-teal-soft">
+                            <label
+                              key={s.id}
+                              className="flex cursor-pointer items-center gap-2 rounded-control p-2 has-checked:bg-teal-soft"
+                            >
                               <input
                                 type="checkbox"
                                 checked={branches.includes(s.id)}
-                                onChange={(e) =>
-                                  setBranches(e.target.checked ? [...branches, s.id] : branches.filter((b) => b !== s.id))
-                                }
+                                onChange={(e) => {
+                                  setBranches(e.target.checked ? [...branches, s.id] : branches.filter((b) => b !== s.id));
+                                }}
                               />
                               {s.name}
                             </label>
@@ -214,7 +276,11 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
                   ) : null}
                   <label className="block text-xs font-medium">
                     {t('period')}
-                    <select className={SELECT_CLASS} value={isWeekly ? 'weekly' : 'daily'} onChange={(e) => setIsWeekly(e.target.value === 'weekly')}>
+                    <select
+                      className={SELECT_CLASS}
+                      value={isWeekly ? 'weekly' : 'daily'}
+                      onChange={(e) => setIsWeekly(e.target.value === 'weekly')}
+                    >
                       <option value="daily">{t('daily')}</option>
                       <option value="weekly">{t('weekly')}</option>
                     </select>
@@ -229,7 +295,11 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
         <button type="button" className="rounded-control px-3 py-2 text-slate hover:bg-background" onClick={onCancel}>
           {t('cancel')}
         </button>
-        <button type="submit" disabled={isDisabled} className="rounded-control bg-teal px-6 py-2 font-medium text-paper disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={isDisabled}
+          className="rounded-control bg-teal px-6 py-2 font-medium text-paper disabled:opacity-50"
+        >
           {t('save')}
         </button>
       </div>

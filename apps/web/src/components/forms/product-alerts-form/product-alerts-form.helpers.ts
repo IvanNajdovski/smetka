@@ -10,7 +10,6 @@ interface IAlertFormValues {
   isAvailability: boolean;
   isPrices: boolean;
   market: string;
-  isSpecific: boolean;
   branches: string[];
   mode: TPriceMode;
   target: string;
@@ -23,7 +22,7 @@ interface IAlertFormValues {
 // rule is kept as it was
 export const toRuleInput = (values: IAlertFormValues, rule: IProductAlertRule | undefined): TProductAlertRuleInput => ({
   availability: values.isAvailability
-    ? { chain: values.market, stores: values.isSpecific ? values.branches : [], only: !values.isPrices }
+    ? { chain: values.market, stores: values.branches, only: !values.isPrices }
     : null,
   target: !values.isPrices ? (rule?.target ?? null) : values.mode === 'default' ? null : values.mode === 'drop' ? 0 : Number(values.target),
   store: !values.isPrices ? (rule?.store ?? null) : values.store || null,

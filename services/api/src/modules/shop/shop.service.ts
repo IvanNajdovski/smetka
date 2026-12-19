@@ -38,15 +38,17 @@ export class ShopService {
 
   /** towns with stores to shop at, most stores first ("Shop now" without a location) */
   async towns(): Promise<IShopTown[]> {
-    const rows = await this.db.execute<{ town: string; stores: number }>(sql`
-      select st.town, count(*)::int as stores
+    const rows = await this.db.execute<{ town: string; stores: number; lat: number | null; lng: number | null }>(sql`
+      select st.town, count(*)::int as stores,
+             percentile_cont(0.5) within group (order by st.lat) as lat,
+             percentile_cont(0.5) within group (order by st.lng) as lng
       from stores st
       join chains ch on ch.id = st.chain_id and ch.enabled
       where st.town is not null and not st.excluded_from_comparison
         and coalesce(st.business_status, '') not in (${sql.join(CLOSED_STATUSES.map((c) => sql`${c}`), sql`, `)})
       group by st.town
       order by count(*) desc, st.town`);
-    return Array.from(rows).map((r) => ({ town: r.town, stores: Number(r.stores) }));
+    return Array.from(rows);
   }
 
   /**
