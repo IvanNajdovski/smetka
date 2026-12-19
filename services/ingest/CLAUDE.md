@@ -1203,8 +1203,10 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   --apply-review TSV` writes the images checked by eye (only to products
   with none; `--extra` adds to products that have some), no cap on the
   count; `--min-chains N` limits a search to the widely sold. An extra
-  image must be the same product (variant, size, pack design) from another
-  angle, never a similar one; no watermarks (zegin.com.mk), shop badges
+  image must be the same product (variant, pack format) from another
+  angle, never a similar one. Another size of the same pack is fine (a
+  50 g Toblerone for the 100 g bar; user rule): keep it and flag it, so
+  an exact-size photo can replace it later; no watermarks (zegin.com.mk), shop badges
   (bigshop.mk) or other markets' packs. Images you aren't sure of go to
   `suggest_gold_images.py TSV`: it downloads them to
   `data/uploads/suggestions/` (rasters of 200 px or more), copies them to R2
@@ -1220,6 +1222,14 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   trigger queues such photos on To review > Photo checks (also photos added
   while a listing of another brand family was there). Set it whenever a
   search is for one listing.
+- **Photo labels** (migration 0111): `gold_product_images.shows` is what the
+  pack shows (brand, product, variant, size as printed), written by a photo
+  review; `size_differs` marks another size of the same pack, kept (user
+  rule) until an exact-size photo replaces it (the admin shows "other size").
+  `apply_photo_review.py FILE... [--apply]` applies the `review-photos`
+  branch's decisions: wrong photos removed (only while still on the
+  product), labels and size flags written, unsure and note lines listed
+  for the owner.
 - Brand logos and images you aren't sure of (an old logo, a sub-brand's,
   too small) go to `suggest_brand_images.py TSV` (brand id, kind, file or
   URL, source page, note) or its `queue_brand_image()`: To review > Brand

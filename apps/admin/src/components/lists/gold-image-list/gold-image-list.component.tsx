@@ -91,10 +91,19 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
                 {/* eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader */}
                 <img
                   src={resolveThumbUrl(image.url)}
-                  alt=""
+                  alt={image.shows ?? ''}
+                  title={image.shows}
                   className={`h-24 w-24 rounded-lg border object-contain ${index === 0 ? 'border-teal' : 'border-line'}`}
                 />
               </button>
+              {image.sizeDiffers ? (
+                <span
+                  className="mt-1 inline-block rounded-chip border border-amber px-1 text-amber"
+                  title={`Another size of the same pack${image.shows ? `: ${image.shows}` : ''}. Replace when an exact-size photo turns up.`}
+                >
+                  other size
+                </span>
+              ) : null}
               <div className="mt-1 flex items-center justify-between gap-1">
                 {image.sourceUrl ? (
                   <a

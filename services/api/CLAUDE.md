@@ -736,6 +736,9 @@ tells them apart.
   the hydrated product, which carries `images`. `gold_products.image_url`
   is always the first image's URL (null when none): every write re-syncs
   it, here and in `services/ingest/gold_images.py`; never write it alone.
+  Each image row also carries `shows` (what the pack shows, from a photo
+  review) and `sizeDiffers` (another size of the same pack, kept and badged
+  "other size" in the admin; migration 0111).
 
 - **Logo plates** (`logo_on_dark` on brands, chains and manufacturers,
   migration 0069): a logo in light ink on transparency (Nescafé, Stokomak)
