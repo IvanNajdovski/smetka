@@ -12,6 +12,8 @@ import { ChangePasswordForm } from '@/components/forms/change-password-form/chan
 import { DeleteAccountForm } from '@/components/forms/delete-account-form/delete-account-form.component';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 
+import { ShoppingSettings } from './shopping-settings';
+
 const Section = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
   <section className="rounded-card border border-line bg-surface p-5 sm:p-6">
     <h2 className="text-lg font-semibold text-foreground">{title}</h2>
@@ -35,6 +37,9 @@ export const AccountSettings = () => {
   return (
     <AccountShell title={t('title')}>
       <div className="flex max-w-2xl flex-col gap-6">
+        <Section title={t('shopping')} text={t('shoppingHint')}>
+          <ShoppingSettings />
+        </Section>
         <Section title={t('emailTitle')}>
           <p className="text-sm text-foreground">
             {user?.email}{' '}

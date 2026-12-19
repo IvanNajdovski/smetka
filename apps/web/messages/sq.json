@@ -1497,6 +1497,12 @@
     "all": "Të gjitha"
   },
   "AccountSettings": {
+    "shopping": "Preferencat e blerjeve",
+    "shoppingHint": "Qyteti dhe marketet e preferuara sinkronizohen në ueb dhe në aplikacion. Të preferuarat shfaqen të parat.",
+    "town": "Qyteti",
+    "automatic": "Përdor vendndodhjen aktuale kur është e disponueshme",
+    "favorites": "Marketet e preferuara",
+    "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
     "title": "Cilësimet e llogarisë",
     "intro": "Emaili, fjalëkalimi dhe të dhënat tuaja.",
     "emailTitle": "Emaili",

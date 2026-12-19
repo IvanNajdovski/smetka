@@ -40,6 +40,7 @@ import type {
   ICostOverTime,
   IShopRouteResult,
   IShopTown,
+  IUserSettings,
   IReceiptPage,
   IReceiptLineSuggestion,
   IReceiptLineWithProduct,
@@ -140,6 +141,7 @@ import type {
   TUpdateManufacturerInput,
   TMatchReceiptLineInput,
   TShopPlanInput,
+  TUserSettingsPatch,
   TOrganizeListsInput,
   TCreateShoppingListInput,
   TUpdateShoppingListInput,
@@ -546,6 +548,14 @@ export class ApiClient {
   /** a car route through a plan's stops in the quickest order (empty when routing is off) */
   shopRoute(input: TShopRouteInput): Promise<IShopRouteResult> {
     return this.post('/shop/route', input);
+  }
+
+  getUserSettings(): Promise<IUserSettings> {
+    return this.get('/user-settings');
+  }
+
+  updateUserSettings(input: TUserSettingsPatch): Promise<IUserSettings> {
+    return this.patch('/user-settings', input);
   }
 
   /** towns with stores, most stores first: the list's "where to buy" without a location */

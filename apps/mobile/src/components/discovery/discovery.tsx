@@ -1,10 +1,10 @@
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import type { ITopProductSpending } from '@smetka/shared-types';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { restockInterval } from '@/utils/helpers/shopping.helpers';
 import { Image } from 'expo-image';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
@@ -17,24 +17,11 @@ import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.compone
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
-import { StorageServices } from '@/utils/services/storage.services';
 
-const FAVOURITES = 'discovery.chains';
 export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?: string[] }) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
-  const [favourites, setFavourites] = useState<string[]>([]);
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void StorageServices.get<string[]>(FAVOURITES).then((ids) => {
-        if (active && Array.isArray(ids)) setFavourites(ids);
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
-  );
+  const { favourites, busy, error, update } = useUserSettings();
   const chains = (data?.chains ?? [])
     .map((row) => row.chain)
     .filter((chain) => !local.length || local.includes(chain.id))
@@ -54,7 +41,7 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
           <Text className="text-sm font-medium text-teal">{t('Home.seeAll')}</Text>
         </Pressable>
       </View>
-      {edit ? <Text className="text-sm text-slate">{t('Today.pin')}</Text> : null}
+      {edit ? <Text className="text-sm text-slate">{error ? t('Me.settingsError') : t('Today.pin')}</Text> : null}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -67,6 +54,7 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
             <Pressable
               key={chain.id}
               accessibilityRole={edit ? 'checkbox' : 'link'}
+              disabled={edit && (busy || error)}
               accessibilityLabel={chain.name}
               accessibilityState={edit ? { checked: pinned } : undefined}
               onPress={() => {
@@ -75,8 +63,7 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
                   return;
                 }
                 const next = pinned ? favourites.filter((id) => id !== chain.id) : [...favourites, chain.id];
-                setFavourites(next);
-                void StorageServices.set(FAVOURITES, next);
+                update({ favoriteChainIds: next });
               }}
               className={`w-28 items-center gap-2 rounded-[14px] border py-3 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
             >

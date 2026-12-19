@@ -1,4 +1,4 @@
-import type { IProductAlertRule } from '@smetka/shared-types';
+import type { IProductAlertRule, IProductAlertRules } from '@smetka/shared-types';
 import type { TProductAlertRuleInput } from '@smetka/validation';
 
 import type { TPriceMode } from './product-alerts-form.types';
@@ -29,3 +29,12 @@ export const toRuleInput = (values: IAlertFormValues, rule: IProductAlertRule | 
   chain: !values.isPrices ? (rule?.chain ?? null) : values.chain || null,
   weekly: !values.isPrices ? (rule?.weekly ?? false) : values.isWeekly,
 });
+
+export const availabilityMarkets = (chains: IProductAlertRules['chains'], town: string, favorites: string[]) =>
+  chains
+    .map((c) => ({
+      ...c,
+      count: town ? (c.towns?.[town] ?? 0) : Object.values(c.towns ?? {}).reduce((sum, n) => sum + n, 0),
+    }))
+    .filter((c) => !town || c.count)
+    .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)) || b.count - a.count);

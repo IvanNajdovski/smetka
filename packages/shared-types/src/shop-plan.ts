@@ -99,3 +99,8 @@ export interface IShopRouteResult {
   /** none when routing is off or unavailable: draw straight lines */
   route?: IShopRoute;
 }
+
+export interface IUserSettings {
+  town: string | null;
+  favoriteChainIds: string[];
+}

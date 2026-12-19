@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { ArrowTrendingDownIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useAlertStoresQuery, useUpdateProductAlertRuleMutation } from '@/api/queries/savings/savings.queries';
 import { AlertSwitch } from '@/components/inputs/alert-switch/alert-switch.component';
 
 import { useLocalTown } from './use-local-town';
-import { priceModeOf, toRuleInput } from './product-alerts-form.helpers';
+import { availabilityMarkets, priceModeOf, toRuleInput } from './product-alerts-form.helpers';
 import type { IProductAlertsFormProps, TPriceMode } from './product-alerts-form.types';
 
 const SELECT_CLASS = 'mt-1 w-full rounded-control border border-line bg-surface p-2 text-sm text-foreground';
@@ -35,7 +36,11 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
 
   // Existing alerts must keep their saved scope even when opened from another city.
   const [chosenTown, setTown] = useState<string | undefined>(rule?.availability ? '' : undefined);
-  const localTown = useLocalTown(isAvailability && chosenTown === undefined);
+  const { settings } = useUserSettings();
+  const savedTown = settings.data?.town;
+  const favorites = settings.data?.favoriteChainIds ?? [];
+  const detected = useLocalTown(isAvailability && chosenTown === undefined && !settings.isLoading && !savedTown);
+  const localTown = settings.isLoading ? undefined : savedTown ?? detected;
   const locating = chosenTown === undefined && localTown === undefined;
   const town = chosenTown ?? localTown ?? '';
   const counts = new Map<string, number>();
@@ -45,13 +50,7 @@ export const ProductAlertsForm = ({ goldProductId, rule, chains, onSaved, onCanc
     }
   }
   const towns = [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b, 'mk'));
-  const markets = chains
-    .map((c) => ({
-      ...c,
-      count: town ? (c.towns?.[town] ?? 0) : Object.values(c.towns ?? {}).reduce((sum, n) => sum + n, 0),
-    }))
-    .filter((c) => !town || c.count)
-    .sort((a, b) => b.count - a.count);
+  const markets = availabilityMarkets(chains, town, favorites);
   const totals = chains.find((c) => c.id === market)?.towns;
   const visible = locations.data
     ?.filter((s) => !town || s.town === town)

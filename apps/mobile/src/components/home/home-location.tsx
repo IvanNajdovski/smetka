@@ -1,3 +1,4 @@
+import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -5,8 +6,6 @@ import { useTranslations } from 'use-intl';
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place-picker.component';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
-import { SHOP_TOWN_STORAGE_KEY } from '@/utils/constants/storage.constants';
-import { StorageServices } from '@/utils/services/storage.services';
 import type { Place } from './home-place';
 
 interface Props {
@@ -17,6 +16,7 @@ interface Props {
 }
 export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
   const t = useTranslations();
+  const { update, ready } = useUserSettings();
   const towns = useShopTownsQuery(true);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<LocationResultEnum>();
@@ -28,7 +28,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
       setError(result.status);
       return;
     }
-    void StorageServices.delete(SHOP_TOWN_STORAGE_KEY);
+    if (ready) update({ town: null });
     onChoose({ lat: result.lat, lng: result.lng });
   };
   return (
@@ -56,7 +56,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
               locationError={error}
               onUseLocation={locate}
               onPickTown={({ town }) => {
-                void StorageServices.set(SHOP_TOWN_STORAGE_KEY, town);
+                if (ready) update({ town });
                 onChoose({ town });
               }}
             />
