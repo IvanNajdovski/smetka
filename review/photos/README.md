@@ -44,10 +44,16 @@ Do **one batch per session**: the one named in your task. For each product:
 3. Compare. When unsure what a pack or a text means, search the web (the
    brand's site, a shop page, a barcode lookup).
 4. Decide per photo:
-   - `ok`: it shows this product (a small weight change of the same pack,
-     70 g vs 65 g, is fine; an older pack design of the same product is fine);
-   - `wrong`: it shows another product: another brand, variant or size, a
-     different product type, a gift set vs a plain pack. If it matches one of
+   - `ok`: it shows this product. **A different size of the same pack is
+     `ok`** (Toblerone 50 g for the 100 g bar, a 400 ml bottle for 330 ml):
+     the photo still shows the product. Add `"size_differs": true` and the
+     size you see in `shows`. An older pack design of the same product is
+     fine too;
+   - `wrong`: it shows another product: another brand or variant (flavour,
+     scent, colour, shade, diaper size, 48h vs 72h line), a different pack
+     type (can vs bottle, tin vs bag, single sachet vs multipack, squeeze
+     bottle vs jar), a different product type, a gift set vs a plain pack.
+     Never for size alone. If it matches one of
      the listings (the merge is wrong) put that listing in `belongs_to`;
    - `unsure`: can't tell, say why.
 5. If the product's listings themselves look like two products, say so in
@@ -60,6 +66,7 @@ photo** in the batch, plus at most one `note` line per product:
 
 ```jsonl
 {"type":"photo","gold_id":"…","image_id":"…","verdict":"ok","shows":"Nivea Men Deep deodorant spray 150 ml"}
+{"type":"photo","gold_id":"…","image_id":"…","verdict":"ok","size_differs":true,"shows":"Toblerone white chocolate 50 g"}
 {"type":"photo","gold_id":"…","image_id":"…","verdict":"wrong","shows":"Milka Oreo 100 g bar","belongs_to":"<silver id>","why":"product is the 300 g bar, photo is 100 g"}
 {"type":"photo","gold_id":"…","image_id":"…","verdict":"unsure","shows":"red bottle, label unreadable","why":"too small to read the variant"}
 {"type":"note","gold_id":"…","why":"Vero's listing is the 1.5 l bottle, the others 0.5 l: looks like a wrong merge"}
@@ -85,8 +92,8 @@ again: other sessions push other batches.)
 
 ## Rules
 
-- A wrong photo is worse than none: when the pack's variant or size differs
-  from every listing, it's `wrong`.
+- A wrong photo is worse than none: when the pack's variant differs from
+  every listing, it's `wrong`. Size alone never makes it wrong (`size_differs`).
 - Same product, other words is fine: Latin vs Cyrillic, word order, promo
   words ("АКЦИЈА", "-20%").
 - A pack from another country's market is fine if it's the same product.
