@@ -1,3 +1,4 @@
+import fastify from 'fastify';
 import { readFile } from 'node:fs/promises';
 import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -104,6 +105,16 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
       await publish('2026-12-28');
       expect(await api.status(owner, { endpoint })).toEqual({ enabled: false });
       expect(JSON.parse(send.mock.calls[1][1] as string).url).toBe('/en/products/' + other);
+      await pg`insert into web_notifications(user_id,day,kind,target,title,body)
+        select ${id}, current_date, 'weekly', i::text, 'a', 'b' from generate_series(1,31) i`;
+      const missed = await api.missed(owner, through);
+      expect(missed.more).toBe(true);
+      expect(missed.items).toHaveLength(30);
+      expect(Number(missed.items[0].id)).toBeGreaterThan(Number(through));
+      const next = await api.missed(owner, String(missed.items[29].id));
+      expect(next.more).toBe(false);
+      expect(next.items.at(-1)?.target).toBe("31");
+      expect((await api.missed(stranger, "0")).items).toEqual([]);
     } finally {
       send.mockRestore();
       await pg`rollback`;
@@ -112,3 +123,29 @@ it.skipIf(!process.env.SAVINGS_TEST_SOCKET)(
   },
   60000,
 );
+
+it.skipIf(!process.env.SAVINGS_TEST_SOCKET)('streams only committed changes for the signed-in account', async () => {
+  const pg = postgres({ host: process.env.SAVINGS_TEST_SOCKET, database: 'postgres', max: 1 });
+  const api = new NotificationsController(drizzle(pg) as TDrizzleDB, new ConfigService());
+  const app = fastify();
+  const owner = { sub: '11111111-1111-4111-8111-111111111111' } as IAuthenticatedUser;
+  app.get('/', (_, reply) => api.stream(owner, reply));
+  const controller = new AbortController();
+  try {
+    const url = await app.listen({ host: '127.0.0.1', port: 0 });
+    const response = await fetch(url, { signal: controller.signal });
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    expect((await reader.read()).value).toBe('data: ready\n\n');
+    await pg`select pg_notify('inbox_changed', '22222222-2222-4222-8222-222222222222')`;
+    await pg`select pg_notify('inbox_changed', ${owner.sub})`;
+    await pg`select pg_notify('inbox_changed', ${owner.sub})`;
+    let frames = '';
+    while (frames.split('changed').length < 3) frames += (await reader.read()).value;
+    expect(frames).toBe('data: changed\n\ndata: changed\n\n');
+  } finally {
+    controller.abort();
+    await app.close();
+    await pg.end();
+  }
+});

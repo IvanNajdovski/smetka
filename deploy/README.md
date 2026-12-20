@@ -140,8 +140,16 @@ To update the runner, change its image version in `synology/runner/docker-compos
 
 ### Web notification center
 
-Apply 0103_savings.sql, 0104_availability_alerts.sql and 0105_web_notifications.sql in order before deploying this branch. The web build needs accounts enabled. The worker writes the inbox after price refreshes only once the WEB_NOTIFICATIONS_ENABLED variable is set to true (the compose default is false, so a deploy before the migrations cannot break the daily notification run). Mobile Expo delivery keeps its own PUSH_ENABLED flag.
+Apply 0103_savings.sql, 0104_availability_alerts.sql and 0105_web_notifications.sql in order before deploying this branch. The web build needs accounts enabled. The worker writes inbox entries after price refreshes by default. Set WEB_NOTIFICATIONS_ENABLED=false to disable this. Mobile Expo delivery keeps its own PUSH_ENABLED flag.
 
 The inbox works without browser credentials. To enable browser delivery, generate one stable key pair from services/api with `pnpm exec web-push generate-vapid-keys`. Set VAPID_PUBLIC_KEY as a deployment variable and VAPID_PRIVATE_KEY as a worker secret. Keep the private key out of the web build and public API. The optional VAPID_SUBJECT defaults to https://smetka.mk. Use HTTPS or localhost. A key change requires browsers to subscribe again.
 
 For a smoke test, open /notifications while signed in, select Settings and enable alerts on that device. After a matching price refresh, check the unread count, open the product or list, and confirm the badge clears. PUSH_DRY_RUN=true skips external delivery but still records inbox rows. Reprocessing the same day skips existing events, including dry-run entries.
+
+### Live web inbox
+
+Deploy the API and the price worker together. Keep WEB_NOTIFICATIONS_ENABLED=true on the worker to generate inbox entries. The API needs a PostgreSQL connection that supports session-level LISTEN on the same database as the worker. If using a transaction pooler, give the API a direct or session-pooled connection. No additional migration is needed after 0105 for SSE.
+
+Forward GET /notifications/stream with its Authorization header, disable response buffering, and allow idle periods longer than the 20-second heartbeat. The authenticated stream sends a ready event on connection or database listener recovery and a changed event for inbox writes and read updates. Each event is a single SSE data line. Clients reconnect when the access token expires or after five minutes to revalidate the session.
+
+GET /notifications/missed?after=123 returns the signed-in user's next 30 entries in ascending ID order, excluding 123, plus more and the total unread count. Use after=0 to start from the beginning. While more is true, pass the last returned item's ID as after. The web inbox uses this check on connection and reloads the latest filtered pages when it detects a gap.

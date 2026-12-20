@@ -523,8 +523,8 @@ every line; a missing price leaves that total null) and `PATCH lists/:id
 The web inbox: `PushSenderService` also writes `web_notifications` (one row
 per user, day, kind and target; kinds `available`, `cheaper`, `promotion`,
 `weekly`) for every user, not only those with an Expo token, when
-`WEB_NOTIFICATIONS_ENABLED=true` (off by default; turn it on only after
-0103-0105 are applied), and sends one browser pop-up per run through
+`WEB_NOTIFICATIONS_ENABLED=true` (enabled by default in Compose after
+applying migrations 0103-0105), and sends one browser pop-up per run through
 `web-push` to each saved `browser_subscriptions` row of that user
 (VAPID keys `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`; none
 set means inbox only). Kinds the user muted (`notification_preferences`)

@@ -154,9 +154,8 @@ services:
     # `cpu_shares`: Synology's kernel has no CFS quota and Docker refuses them.
     command: ["nice", "-n", "15", "node", "dist/worker"]
     environment:
-      # the web inbox run: off by default, so a deploy before migrations
-      # 0103-0105 can't break the daily notification run
-      WEB_NOTIFICATIONS_ENABLED: "${WEB_NOTIFICATIONS_ENABLED:-false}"
+      # Apply migrations 0103-0105 before starting the worker.
+      WEB_NOTIFICATIONS_ENABLED: "${WEB_NOTIFICATIONS_ENABLED:-true}"
       VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
       VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
       VAPID_SUBJECT: "${VAPID_SUBJECT:-https://smetka.mk}"

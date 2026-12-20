@@ -54,10 +54,11 @@ export async function deliverWeb(
   const enabled = events.filter((e) => !prefs?.muted.includes(e.kind));
   if (!enabled.length) return;
   const inserted = await db.execute<Event & { id: string }>(sql`
-    insert into web_notifications(user_id,day,kind,target,title,body)
+    with inserted as (insert into web_notifications(user_id,day,kind,target,title,body)
     select ${userId},${day},kind,target,title,body
     from jsonb_to_recordset(${JSON.stringify(enabled)}::jsonb) as e(kind text,target text,title text,body text)
-    on conflict(user_id,day,kind,target) do nothing returning id::text,kind,target,title,body`);
+    on conflict(user_id,day,kind,target) do nothing returning id::text,kind,target,title,body,user_id)
+    select id,kind,target,title,body,pg_notify('inbox_changed',user_id::text) from inserted`);
   const alerts = inserted.filter((e) => !prefs?.browser_muted.includes(e.kind));
   const publicKey = config.get<string>('VAPID_PUBLIC_KEY');
   const privateKey = config.get<string>('VAPID_PRIVATE_KEY');

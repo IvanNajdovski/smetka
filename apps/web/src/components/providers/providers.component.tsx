@@ -1,6 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { NotificationStream } from '@/api/queries/notifications/notifications.queries';
 import { useState } from 'react';
 
 import { AuthProvider } from '@/context/auth/Auth.context.provider';
@@ -18,6 +19,7 @@ export const Providers = ({ children }: IProvidersProps) => {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
+          <NotificationStream />
           <ShoppingListProvider>
             <ModalProvider>
               {children}

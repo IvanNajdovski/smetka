@@ -18,6 +18,7 @@ export interface IAuthenticatedUser {
   sub: string;
   email: string;
   role: UserRoleEnum;
+  exp?: number;
   tv?: number;
   sid?: string;
 }
