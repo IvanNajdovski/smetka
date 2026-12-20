@@ -9,10 +9,7 @@ site shows.
 
 Photos go wrong mostly through merges: when two products were wrongly put
 together, a photo search could find the *other* product's photo, and it
-stayed after the split. The products here are the riskiest kind left: **one
-chain lists them under two or more names**, which is how a wrong merge
-looks. (213 riskier photos were already checked by hand; about 3% were
-wrong.)
+stayed after the split. Judge every photo on its own; most are right.
 
 **Your job: for every photo in your batch, say whether it shows this
 product, and write down what the pack shows.**
