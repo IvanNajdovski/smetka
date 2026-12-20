@@ -16,9 +16,6 @@ export const NOTIFICATION_KIND_KEYS = {
   [NotificationKindEnum.Weekly]: { label: 'weekly', info: 'weeklyInfo' },
 } as const;
 
-/** the inbox refetches this often while open (the worker writes once a day) */
-export const NOTIFICATIONS_REFETCH_MS = 60 * 1000;
-
 /** the service worker that shows browser push messages (public/) */
 export const NOTIFICATIONS_SERVICE_WORKER = '/notifications-sw.js';
 

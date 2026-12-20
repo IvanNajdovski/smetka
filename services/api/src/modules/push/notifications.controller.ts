@@ -1,4 +1,9 @@
-import { Body, Controller, Get, Inject, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import type { FastifyReply } from 'fastify';
+import type postgres from 'postgres';
+import { z } from 'zod';
+import { Body, Controller, Get, Inject, Patch, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sql } from 'drizzle-orm';
 import {
@@ -31,15 +36,66 @@ export class NotificationsController {
     private readonly config: ConfigService,
   ) {}
 
+  private readonly changes = new EventEmitter().setMaxListeners(0);
+  private listening?: Promise<unknown>;
+
+  @Get('stream')
+  async stream(@CurrentUser() user: User, @Res() reply: FastifyReply) {
+    // One PostgreSQL listener per API process, shared by all tabs.
+    const client = (this.db as TDrizzleDB & { $client: postgres.Sql }).$client;
+    this.listening ??= client.listen('inbox_changed',
+      (id) => this.changes.emit(id),
+      () => this.changes.emit('resync'),
+    ).catch((error) => {
+      this.listening = undefined;
+      throw error;
+    });
+    await this.listening;
+    if (reply.raw.destroyed) return;
+    const body = new PassThrough();
+    const write = (frame: string) => {
+      if (!body.writableEnded && !body.write(frame)) body.end();
+    };
+    const changed = () => write('data: changed\n\n');
+    const ready = () => write('data: ready\n\n');
+    this.changes.on(user.sub, changed);
+    this.changes.on('resync', ready);
+    const heartbeat = setInterval(() => write(': heartbeat\n\n'), 20000);
+    // Recheck the session periodically and never outlive the signed token.
+    const expiry = (user.exp ?? Infinity) * 1000 - Date.now();
+    const timeout = setTimeout(() => body.end(), Math.min(expiry, 300000));
+    reply.raw.once('close', () => {
+      clearInterval(heartbeat);
+      clearTimeout(timeout);
+      this.changes.off(user.sub, changed);
+      this.changes.off('resync', ready);
+      body.destroy();
+    });
+    ready();
+    return reply.type('text/event-stream').header('Cache-Control', 'private, no-store, no-transform')
+      .header('X-Accel-Buffering', 'no').send(body);
+  }
+
+  @Get('missed')
+  async missed(@CurrentUser() user: User,
+    @Query('after', new ZodValidationPipe(z.string().regex(/^(0|[1-9]\d{0,17})$/))) after: string) {
+    return this.page(user, {}, after);
+  }
+
   @Get()
   async list(@CurrentUser() user: User, @Query(new ZodValidationPipe(notificationPageQuerySchema)) query: TNotificationPageQuery) {
+    return this.page(user, query);
+  }
+
+  private async page(user: User, query: TNotificationPageQuery, after?: string) {
     const rows = await this.db.execute(sql`
       select id::text as id, day::text as day, kind,target,title,body,read_at is not null as read
       from web_notifications n where user_id=${user.sub}
+      ${after ? sql`and n.id>${after}::bigint` : sql``}
       ${query.before ? sql`and n.id<${query.before}::bigint` : sql``}
       ${query.kind ? sql`and n.kind in (${sql.join(query.kind.split(',').map((type) => sql`${type}`), sql`, `)})` : sql``}
       ${query.unread ? sql`and read_at is null` : sql``}
-      order by n.id desc limit 31
+      order by n.id ${after ? sql`asc` : sql`desc`} limit 31
     `);
     const [counts] = await this.db.execute(sql`select count(*)::int as unread from web_notifications
       where user_id=${user.sub} and read_at is null`);
@@ -48,8 +104,9 @@ export class NotificationsController {
 
   @Patch('read')
   async mark(@CurrentUser() user: User, @Body(new ZodValidationPipe(markNotificationsReadSchema)) body: TMarkNotificationsReadInput) {
-    await this.db.execute(sql`update web_notifications set read_at=now() where user_id=${user.sub}
-      and read_at is null and ${'id' in body ? sql`id=${body.id}::bigint` : sql`id<=${body.through}::bigint`}`);
+    await this.db.execute(sql`with changed as (update web_notifications set read_at=now() where user_id=${user.sub}
+      and read_at is null and ${'id' in body ? sql`id=${body.id}::bigint` : sql`id<=${body.through}::bigint`} returning user_id)
+      select pg_notify('inbox_changed', user_id::text) from changed limit 1`);
     return { ok: true };
   }
 

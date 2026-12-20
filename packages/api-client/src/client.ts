@@ -605,6 +605,18 @@ export class ApiClient {
     return this.get(`/notifications${params.size ? `?${params.toString()}` : ''}`);
   }
 
+  getMissedNotifications(after: string): Promise<IWebNotificationPage> {
+    return this.get(`/notifications/missed?after=${encodeURIComponent(after)}`);
+  }
+
+  // Native EventSource cannot attach the access token or refresh it on 401.
+  openNotificationStream(signal: AbortSignal): Promise<Response> {
+    return this.send('/notifications/stream', (token) => ({
+      signal,
+      headers: { Accept: 'text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    }));
+  }
+
   markNotificationsRead(input: TMarkNotificationsReadInput): Promise<{ ok: true }> {
     return this.patch('/notifications/read', input);
   }
