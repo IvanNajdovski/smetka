@@ -57,6 +57,10 @@ export interface IGoldProductImage {
   sourceUrl?: string;
   /** set when the image is staged for replacing (To review > Copyright) */
   replaceReason?: string;
+  /** what the pack shows, as a review read it (brand, product, variant, size) */
+  shows?: string;
+  /** another size of the same pack: kept, but an exact-size photo should replace it */
+  sizeDiffers?: boolean;
 }
 
 /** one silver_products row linked to a gold product — the relation

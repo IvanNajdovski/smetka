@@ -117,13 +117,17 @@ export interface IListProductsParams {
 // price," see IGoldProductWithMembers's own docstring.
 /** a json_build_object image row as the API type (nulls become absent) */
 
-const toImage = (i: IGoldProductImage & { sourceUrl?: string | null; replaceReason?: string | null }): IGoldProductImage => ({
+const toImage = (
+  i: IGoldProductImage & { sourceUrl?: string | null; replaceReason?: string | null; shows?: string | null },
+): IGoldProductImage => ({
   id: i.id,
   url: i.url,
   position: i.position,
   source: i.source,
   sourceUrl: i.sourceUrl ?? undefined,
   replaceReason: i.replaceReason ?? undefined,
+  shows: i.shows ?? undefined,
+  sizeDiffers: i.sizeDiffers || undefined,
 });
 
 @Injectable()
@@ -382,6 +386,8 @@ export class CatalogAdminService {
         source: img.source,
         sourceUrl: img.sourceUrl ?? undefined,
         replaceReason: img.replaceReason ?? undefined,
+        shows: img.shows ?? undefined,
+        sizeDiffers: img.sizeDiffers || undefined,
       });
       imagesByGoldProduct.set(img.goldProductId, list);
     }
@@ -606,6 +612,8 @@ export class CatalogAdminService {
             source: i.source,
             sourceUrl: i.sourceUrl ?? undefined,
             replaceReason: i.replaceReason ?? undefined,
+            shows: i.shows ?? undefined,
+            sizeDiffers: i.sizeDiffers || undefined,
           })),
       });
     }
@@ -709,7 +717,8 @@ export class CatalogAdminService {
                 join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
              coalesce((select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position,
                                                          'source', i.source, 'sourceUrl', i.source_url,
-                                                         'replaceReason', i.replace_reason)
+                                                         'replaceReason', i.replace_reason,
+                                                         'shows', i.shows, 'sizeDiffers', i.size_differs)
                                        order by i.position, i.created_at)
                        from gold_product_images i where i.gold_product_id = g.id), '[]') current_images,
              p.suggestions
@@ -755,7 +764,8 @@ export class CatalogAdminService {
                 join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
              coalesce((select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position,
                                                          'source', i.source, 'sourceUrl', i.source_url,
-                                                         'replaceReason', i.replace_reason)
+                                                         'replaceReason', i.replace_reason,
+                                                         'shows', i.shows, 'sizeDiffers', i.size_differs)
                                        order by i.position, i.created_at)
                        from gold_product_images i where i.gold_product_id = g.id), '[]') current_images
       from gold_products g
@@ -832,6 +842,8 @@ export class CatalogAdminService {
       source: i.source,
       sourceUrl: i.sourceUrl ?? undefined,
       replaceReason: i.replaceReason ?? undefined,
+      shows: i.shows ?? undefined,
+      sizeDiffers: i.sizeDiffers || undefined,
     }));
   }
 
@@ -845,7 +857,7 @@ export class CatalogAdminService {
       gold_name_en: string | null;
       chain_count: number;
       listings: string[];
-      current_images: (IGoldProductImage & { sourceUrl: string | null; replaceReason: string | null })[];
+      current_images: (IGoldProductImage & { sourceUrl: string | null; replaceReason: string | null; shows: string | null })[];
       total_count: number;
     }>(sql`
       with staged as (select distinct gold_product_id from gold_product_images where replace_reason is not null)
@@ -855,7 +867,8 @@ export class CatalogAdminService {
              coalesce((select array_agg(distinct s.raw_string) from silver_products_gold_product sg
                 join silver_products s on s.id = sg.silver_product_id where sg.gold_product_id = g.id), '{}') listings,
              (select json_agg(json_build_object('id', i.id, 'url', i.url, 'position', i.position, 'source', i.source,
-                                                'sourceUrl', i.source_url, 'replaceReason', i.replace_reason)
+                                                'sourceUrl', i.source_url, 'replaceReason', i.replace_reason,
+                                                         'shows', i.shows, 'sizeDiffers', i.size_differs)
                               order by i.position, i.created_at)
                 from gold_product_images i where i.gold_product_id = g.id) current_images
       from staged st join gold_products g on g.id = st.gold_product_id
