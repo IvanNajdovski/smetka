@@ -1229,7 +1229,16 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
   `apply_photo_review.py FILE... [--apply]` applies the `review-photos`
   branch's decisions: wrong photos removed (only while still on the
   product), labels and size flags written, unsure and note lines listed
-  for the owner.
+  for the owner. A label is also written when a photo comes in (migration
+  0112): `chain_site_images.py` stores the shop page's product title,
+  `suggest_gold_images.py` takes it as a sixth TSV column,
+  `add_gold_image(shows=)`, and an accepted suggestion carries it over. Such
+  labels are unreviewed (`shows_reviewed` false); an `ok` from the photo
+  review, or a label typed on an admin upload, makes them reviewed, and only
+  reviewed labels are the product page's alt text. Monthly:
+  `export_photo_review.py <review-photos worktree>/review/photos/cases
+  [--since DAY]` exports the unreviewed photos not yet exported as the next
+  batches; push them to the `review-photos` branch for the other account.
 - Brand logos and images you aren't sure of (an old logo, a sub-brand's,
   too small) go to `suggest_brand_images.py TSV` (brand id, kind, file or
   URL, source page, note) or its `queue_brand_image()`: To review > Brand

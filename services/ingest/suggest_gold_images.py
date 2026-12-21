@@ -65,6 +65,7 @@ def add(path: str) -> None:
         for gid, _name, url, *rest in rows:
             note = (rest[0] if rest else "")[:255] or None
             found_for = (rest[1].strip() if len(rest) > 1 else "") or None
+            shows = (rest[2].strip() if len(rest) > 2 else "")[:300] or None
             dup = conn.execute(
                 "select 1 from gold_image_suggestions where gold_product_id = %s and source_url = %s", (gid, url)
             ).fetchone()
@@ -81,9 +82,9 @@ def add(path: str) -> None:
             (SUGGESTION_DIR / name).write_bytes(body)
             image_store.stage_review(name, body)
             conn.execute(
-                "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id)"
-                " values (%s, %s, %s, %s, %s)",
-                (gid, name, url, note, found_for),
+                "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id, shows)"
+                " values (%s, %s, %s, %s, %s, %s)",
+                (gid, name, url, note, found_for, shows),
             )
             conn.commit()
             added += 1
@@ -92,5 +93,5 @@ def add(path: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("tsv", help="gold id, name, image URL, note[, found-for silver id] (tab-separated)")
+    parser.add_argument("tsv", help="gold id, name, image URL, note[, found-for silver id[, what the photo shows: the source page's product title]] (tab-separated)")
     add(parser.parse_args().tsv)

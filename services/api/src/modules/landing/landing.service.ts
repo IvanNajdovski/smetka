@@ -860,9 +860,17 @@ export class LandingService implements OnApplicationBootstrap {
   /** gold_product_images for these products, in display order */
   private async loadImages(goldIds: string[]): Promise<Map<string, string[]>> {
     const out = new Map<string, string[]>();
+    for (const [gid, list] of await this.loadImageRows(goldIds)) out.set(gid, list.map((r) => r.url));
+    return out;
+  }
+
+  /** the same images with what each one shows (`shows`, only once a review
+   *  or the uploader confirmed it; else null), for the product page's alt texts */
+  private async loadImageRows(goldIds: string[]): Promise<Map<string, { url: string; shows: string | null }[]>> {
+    const out = new Map<string, { url: string; shows: string | null }[]>();
     if (!goldIds.length) return out;
-    const rows = await this.db.execute<{ gid: string; url: string }>(sql`
-      select gold_product_id as gid, url from gold_product_images
+    const rows = await this.db.execute<{ gid: string; url: string; shows: string | null }>(sql`
+      select gold_product_id as gid, url, case when shows_reviewed then shows end as shows from gold_product_images
       where gold_product_id in (${sql.join(
         [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
         sql`, `,
@@ -870,7 +878,7 @@ export class LandingService implements OnApplicationBootstrap {
       order by gold_product_id, position, created_at`);
     for (const r of rows) {
       const list = out.get(r.gid) ?? [];
-      list.push(r.url);
+      list.push({ url: r.url, shows: r.shows });
       out.set(r.gid, list);
     }
     return out;
@@ -2222,7 +2230,7 @@ export class LandingService implements OnApplicationBootstrap {
     if (!g) throw new NotFoundException('Product not found');
 
     const [images, brand, priced, dietRows, labelRows, packRows, inPackRows] = await Promise.all([
-      this.loadImages([id]),
+      this.loadImageRows([id]),
       g.brand_id ? this.loadCatalogBrand(g.brand_id) : Promise.resolve(undefined),
       this.products({ page: 0, pageSize: 1 }, undefined, id),
       this.db.execute<Record<string, unknown>>(sql`select * from gold_product_dietary where gold_product_id = ${id}::uuid`),
@@ -2294,7 +2302,8 @@ export class LandingService implements OnApplicationBootstrap {
       goldProductId: g.id,
       name: g.name,
       nameEn: g.name_en ?? undefined,
-      imageUrls: images.get(id)?.length ? images.get(id)! : [g.image_url],
+      imageUrls: images.get(id)?.length ? images.get(id)!.map((i) => i.url) : [g.image_url],
+      imageAlts: images.get(id)?.length ? images.get(id)!.map((i) => i.shows) : [null],
       sizeLabel: sizeLabelOf(g.size_value === null ? null : Number(g.size_value), g.size_unit, g.package_size),
       size:
         g.size_value !== null && g.size_unit && Number(g.size_value) > 0

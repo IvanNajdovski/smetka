@@ -107,7 +107,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
             details={{ name: data.name, nameEn: data.nameEn, imageUrl: data.imageUrls[0] }}
           />
           <div className="overflow-hidden rounded-card border border-line">
-            <ImageGallery images={data.imageUrls} alt={name} full />
+            <ImageGallery images={data.imageUrls} alts={data.imageAlts} alt={name} full />
           </div>
         </div>
 

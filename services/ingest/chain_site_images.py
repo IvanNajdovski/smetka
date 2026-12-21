@@ -276,9 +276,10 @@ def run_chain(
         image_store.stage_review(name, body)
         conn.execute(
             # found for this listing: a later split carries the photo to its product (migration 0110)
-            "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id)"
-            " values (%s, %s, %s, %s, %s)",
-            (gid, name, image_url, note, silver_id),
+            # the page's product title is the photo's label, unreviewed (migration 0112)
+            "insert into gold_image_suggestions (gold_product_id, file_name, source_url, note, found_for_silver_product_id, shows)"
+            " values (%s, %s, %s, %s, %s, left(nullif(trim(%s), ''), 300))",
+            (gid, name, image_url, note, silver_id, shown),
         )
         conn.commit()
         queued += 1

@@ -26,13 +26,15 @@ def sync_primary(cur, gold_product_id: str) -> None:
 
 def add_gold_image(conn, gold_product_id: str, url: str, source: str,
                    source_url: str | None = None, primary: bool = False,
-                   found_for: str | None = None) -> bool:
+                   found_for: str | None = None, shows: str | None = None) -> bool:
     """Append an image (or move it to the front with `primary`); returns
     False when the product already had that image (it's then only moved) or
     an outside URL couldn't be fetched as an image (nothing is written).
     `found_for`: the silver id of the listing the photo was found for, when
     the search used one listing rather than the gold name (migration 0110:
-    a split of that listing then queues the photo on To review > Photo checks)."""
+    a split of that listing then queues the photo on To review > Photo checks).
+    `shows`: the found page's product title, kept as the photo's label but
+    unreviewed (migration 0112) until a photo review confirms it."""
     if not image_store.is_own_url(url):
         with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True) as client:
             got = image_store.fetch_image(client, url)
@@ -44,11 +46,11 @@ def add_gold_image(conn, gold_product_id: str, url: str, source: str,
     with conn.cursor() as cur:
         cur.execute(
             """insert into gold_product_images (gold_product_id, url, position, source, source_url,
-                                               found_for_silver_product_id)
+                                               found_for_silver_product_id, shows)
                values (%s, %s, coalesce((select max(position) + 1 from gold_product_images
-                                         where gold_product_id = %s), 0), %s, %s, %s)
+                                         where gold_product_id = %s), 0), %s, %s, %s, left(nullif(trim(%s), ''), 300))
                on conflict (gold_product_id, url) do nothing returning id""",
-            (gold_product_id, url, gold_product_id, source, source_url, found_for))
+            (gold_product_id, url, gold_product_id, source, source_url, found_for, shows))
         added = cur.fetchone() is not None
         if primary:
             set_primary(cur, gold_product_id, url)

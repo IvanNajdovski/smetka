@@ -183,6 +183,10 @@ export interface IProductPage {
   name: string;
   nameEn?: string;
   imageUrls: string[];
+  /** what each image shows (from a photo review), same order as
+   *  `imageUrls`; null when unlabelled. The page's alt text for photos
+   *  after the first */
+  imageAlts?: (string | null)[];
   /** e.g. "500 g", "6 x 1.5 l" (English units; the web formats `size` per locale) */
   sizeLabel?: string;
   /** size_value per item, its unit (g, ml, count...) and the pack count */

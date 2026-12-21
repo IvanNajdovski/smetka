@@ -845,9 +845,12 @@ export const goldProductImages = pgTable(
     foundForSilverProductId: uuid('found_for_silver_product_id').references(() => silverProducts.id, {
       onDelete: 'set null',
     }),
-    // what the pack shows, as a review read it (brand, product, variant, size).
-    // Migration 0111.
+    // what the pack shows (brand, product, variant, size): a photo review's
+    // reading, or the found page's product title until one (migration 0111)
     shows: varchar('shows', { length: 300 }),
+    // a review or the uploader confirmed `shows`; only those are alt text,
+    // the rest wait for the next photo-review export (migration 0112)
+    showsReviewed: boolean('shows_reviewed').notNull().default(false),
     // another size of the same pack: kept, flagged for an exact-size photo
     sizeDiffers: boolean('size_differs').notNull().default(false),
     createdBy: uuid('created_by').references(() => appUsers.id),
@@ -926,6 +929,9 @@ export const goldImageSuggestions = pgTable(
     foundForSilverProductId: uuid('found_for_silver_product_id').references(() => silverProducts.id, {
       onDelete: 'set null',
     }),
+    // the product title of the page it was found on; the image's unreviewed
+    // `shows` once accepted (migration 0112)
+    shows: varchar('shows', { length: 300 }),
     ...createdAt,
   },
   (table) => [

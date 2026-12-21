@@ -736,9 +736,14 @@ tells them apart.
   the hydrated product, which carries `images`. `gold_products.image_url`
   is always the first image's URL (null when none): every write re-syncs
   it, here and in `services/ingest/gold_images.py`; never write it alone.
-  Each image row also carries `shows` (what the pack shows, from a photo
-  review) and `sizeDiffers` (another size of the same pack, kept and badged
-  "other size" in the admin; migration 0111).
+  Each image row also carries `shows` (what the pack shows) and
+  `sizeDiffers` (another size of the same pack, kept and badged "other
+  size" in the admin; migration 0111). `shows_reviewed` (0112) says a photo
+  review or the uploader confirmed the label: the upload takes an optional
+  `shows` field (counted as reviewed), an accepted suggestion carries the
+  found page's title (unreviewed). `GET /landing/products/:id` returns
+  `imageAlts` (reviewed labels only, else null), the web's alt text for
+  photos after the first; the first keeps the product name.
 
 - **Logo plates** (`logo_on_dark` on brands, chains and manufacturers,
   migration 0069): a logo in light ink on transparency (Nescafé, Stokomak)

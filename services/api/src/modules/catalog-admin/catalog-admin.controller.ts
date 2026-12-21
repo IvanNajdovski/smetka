@@ -216,8 +216,9 @@ export class CatalogAdminController {
     @Req() req: FastifyRequest,
     @CurrentUser() user: IAuthenticatedUser,
   ) {
-    const { url, sourceUrl } = await this.storeUploadedProductImage(id, req);
-    return this.catalogAdminService.addGoldImage(id, { url, source: 'upload', sourceUrl }, user.sub);
+    const { url, sourceUrl, shows } = await this.storeUploadedProductImage(id, req);
+    // a label typed by the person uploading counts as reviewed
+    return this.catalogAdminService.addGoldImage(id, { url, source: 'upload', sourceUrl, shows, showsReviewed: true }, user.sub);
   }
 
   // To review > Copyright: a new file takes the staged image's place
@@ -258,8 +259,8 @@ export class CatalogAdminController {
     );
   }
 
-  /** Reads a multipart product photo (optional `sourceUrl` field sent
-   *  before the file), stores it as webp + thumb and copies it to R2. */
+  /** Reads a multipart product photo (optional `sourceUrl` and `shows`
+   *  fields sent before the file), stores it as webp + thumb and copies it to R2. */
   private async storeUploadedProductImage(goldProductId: string, req: FastifyRequest) {
     const file = await req.file();
     if (!file) {
@@ -271,6 +272,9 @@ export class CatalogAdminController {
     if (parsedSource && !parsedSource.success) {
       throw new BadRequestException(`Invalid source link: ${parsedSource.error.issues[0]?.message ?? 'not a URL'}`);
     }
+    const showsField = file.fields.shows;
+    const shows =
+      showsField && !Array.isArray(showsField) && showsField.type === 'field' ? String(showsField.value).trim().slice(0, 300) : '';
     // raster only: a product photo is never a vector
     const buffer = await file.toBuffer();
     const mimetype = detectImageMimeType(buffer, file.mimetype);
@@ -285,7 +289,7 @@ export class CatalogAdminController {
       PRODUCT_THUMB_DIMENSION_PX,
     );
     const onR2 = await mirrorToR2('products', PRODUCT_UPLOADS_DIR, stored.files);
-    return { url: uploadedImageUrl('products', stored.filename, onR2), sourceUrl: parsedSource?.data };
+    return { url: uploadedImageUrl('products', stored.filename, onR2), sourceUrl: parsedSource?.data, shows: shows || undefined };
   }
 
   /** An uploaded file goes with its last row (a URL added from elsewhere is
@@ -397,6 +401,8 @@ export class CatalogAdminController {
           sourceUrl: suggestion.sourceUrl,
           primary: body.primary,
           foundForSilverProductId: suggestion.foundForSilverProductId,
+          // the found page's title: unreviewed until the next photo review
+          shows: suggestion.shows,
         },
         user.sub,
       );
