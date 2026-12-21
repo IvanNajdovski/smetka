@@ -52,19 +52,30 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 - Use a compact header such as **Where to buy · 17 products from 2 lists**.
   A back action returns to the basket with selections and edits intact.
-- Recommend the plan that covers the most products. When a single store
-  matches that coverage, start with the cheapest such store. Compare
-  savings only for the same products and quantities. A split qualifies
-  for automatic recommendation if it saves at least 10% and 100 den
-  and the extra travel is modest.
-- Proposed starting rule for equal baskets: keep the single store selected
-  if the split adds more than 2 km or the distance cannot be compared.
-  Validate this threshold with trip data. Compare both trips from the same
-  starting point using the same distance method. Label estimates and show
-  **Distance unknown** when reliable coordinates are missing.
-- Show a worthwhile alternative in one tappable line, such as **Add Vero
-  · save 200 den · 7.5 km farther**. If the split is selected, offer the
-  single store with its price and distance instead.
+- Start from the single store that covers the most products, the cheapest
+  among those that tie. A split replaces it as the recommendation only
+  when it is worth the extra stop:
+  - **Same products**: it saves at least 10% and 100 den for the same
+    products and quantities.
+  - **More products**: it finds products the single store lacks.
+  - Either way, the extra travel is modest.
+- The travel rule is the same for both kinds of split, so one rare product
+  never forces a far second stop on its own. Proposed starting rule: keep
+  the single store selected if the split adds more than 2 km or the
+  distance cannot be compared. Validate the threshold with trip data.
+- Distances are straight lines from the starting point to each store (as
+  the plan API computes them today), not road distances: write them as
+  estimates (**about 7.5 km farther**), compare both trips from the same
+  starting point with the same method, and show **Distance unknown** when
+  a store has no reliable pin. Searching by town gives no distances, so
+  there a split is never recommended on its own; it stays one tap away.
+- Show the alternative in one tappable line:
+  - same products: **Add Vero · save 200 den · about 7.5 km farther**;
+  - more products: the single store shows **covers 16 of 17**, and the line
+    names what the split adds: **Add Vero for the formula · about 7.5 km
+    farther**.
+  If the split is selected, offer the single store with its price,
+  coverage and distance instead.
 - The other plans move behind **Other options**; the 1/2/3-store tabs go.
 - The map sits inside the answer, collapsed (**Show route**), not as a step.
 - Plain words for prices:
@@ -88,8 +99,10 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   desktop). **Apply** saves and refreshes; closing it discards the edits.
 - Keep **Budget** in the same preferences sheet. Leave it unset by default.
   When set, show **Estimated 1,240 / 2,000 den** on the plan and **In basket
-  740 / 2,000 den** while shopping. Flag missing prices and allow shoppers
-  to exceed the budget without a prompt. Clearing it hides the indicator.
+  740 / 2,000 den** while shopping. A missing price makes the estimate low,
+  so the budget line carries the coverage too: **Estimated 1,240 / 2,000
+  den · 15 of 17 priced**. Allow shoppers to exceed the budget without a
+  prompt. Clearing it hides the indicator.
 - When nothing matches, say so and offer the two fixes in place: **Show
   stores up to 10 km** and **Include all markets**. The basket stays.
 
@@ -117,9 +130,23 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   as bought, leave unticked items on their source lists and remove the trip
   from Continue shopping. Show **Done · estimated 1,240 den** for collected
   items and offer **Scan receipt** with the receipt total shown separately.
+- A mis-tap must be recoverable without a dialog: show **Trip finished ·
+  Undo** for a few seconds. Undo restores the trip exactly as it was (ticks,
+  current stop, Continue shopping) and un-ticks the lines the finish ticked
+  on the source lists. Write the finish only when the toast closes, or
+  reverse it on Undo; either way history ends with no entry for an undone
+  finish.
 - Leaving without finishing keeps the trip available for 24 hours of
   inactivity. Then apply the same completion rules. Manual completion and
-  timeout must never create duplicate history entries.
+  timeout must never create duplicate history entries (the API's finish
+  already refuses a trip that is archived).
+- How the timeout runs:
+  - signed in: finish stale trips lazily whenever the shopper's lists load
+    (no scheduled job needed), and in a nightly sweep so history is right
+    for shoppers who don't come back;
+  - signed out: the trip lives on the device, so it can only close the next
+    time the app or site opens; apply the rules then, with the trip's own
+    last-activity time.
 - Trip history (signed in): date, stores, estimate and, when scanned, the
   receipt total.
 
@@ -144,8 +171,10 @@ a need (for example, many trips with three stops).
 
 1. With a saved location, reach the first stop in **2 taps** (Shop, Go).
    With no saved location and GPS permission already granted, allow one
-   extra tap for current location. All markets start included. No market
-   picker interrupts either path.
+   extra tap for current location. With permission not yet granted, the
+   browser's or system's own permission prompt is one more step on top;
+   picking a town instead needs none. All markets start included. No market
+   picker interrupts any path.
 2. Shop two lists that both hold the same milk, scan an extra carton, then
    remove one list: the quantity drops by that list's amount, the scanned
    carton stays, both saved lists are unchanged.
@@ -170,6 +199,17 @@ a need (for example, many trips with three stops).
    stop and 8 of 17 collected. Moving to the next stop keeps that count.
 10. Finish with 8 of 17 collected. The nine unchecked items remain on their
     lists. Continue shopping disappears immediately and exactly one history
-    entry exists after 24 hours for a signed-in shopper.
+    entry exists after 24 hours for a signed-in shopper. Finish again and
+    tap Undo: the trip is back with its ticks and stop, the source lists
+    are as before, and no history entry was added.
 11. Set a 2,000 den budget, verify the plan estimate and running basket
     amount, then clear it. The indicator disappears from both screens.
+12. A single store covers 16 of 17 at 0.5 km; adding Vero, 8 km away,
+    covers the 17th. Keep the single store selected with **covers 16 of
+    17** and the line **Add Vero for the formula · about 7.5 km farther**.
+    At 1.5 km total for the split, recommend it.
+13. Plan by town with no location: no split is recommended automatically,
+    distances read **Distance unknown**, and the split is still one tap
+    away under its line.
+14. Set a budget with 2 of 17 products unpriced: the indicator reads
+    **15 of 17 priced** beside the estimate.
