@@ -50,10 +50,21 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 ### 2. One answer
 
-- Show one recommended plan: the cheapest single store that covers the list,
-  unless a split covers more products or saves at least 10% and 100 den.
-- Under it, one line when a split is worth it, for example **Split with
-  Vero: save 240 den**. Tapping it switches the answer.
+- Use a compact header such as **Where to buy · 17 products from 2 lists**.
+  A back action returns to the basket with selections and edits intact.
+- Recommend the plan that covers the most products. When a single store
+  matches that coverage, start with the cheapest such store. Compare
+  savings only for the same products and quantities. A split qualifies
+  for automatic recommendation if it saves at least 10% and 100 den
+  and the extra travel is modest.
+- Proposed starting rule for equal baskets: keep the single store selected
+  if the split adds more than 2 km or the distance cannot be compared.
+  Validate this threshold with trip data. Compare both trips from the same
+  starting point using the same distance method. Label estimates and show
+  **Distance unknown** when reliable coordinates are missing.
+- Show a worthwhile alternative in one tappable line, such as **Add Vero
+  · save 200 den · 7.5 km farther**. If the split is selected, offer the
+  single store with its price and distance instead.
 - The other plans move behind **Other options**; the 1/2/3-store tabs go.
 - The map sits inside the answer, collapsed (**Show route**), not as a step.
 - Plain words for prices:
@@ -67,20 +78,27 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 ### 3. Ask once, remember
 
-- First visit: **Where do you shop?** (current location or a town; no GPS
-  needed). Then **Which markets do you go to?** (all ticked by default).
-  Both are saved: in the account when signed in, in the browser otherwise.
+- Ask only for location when none is saved. Offer current location or a
+  town without GPS. Include all markets by default and skip the market
+  picker. Remember location and later market edits in the account when
+  signed in, locally on the device otherwise.
 - After that the location bar is one line, **Karpoš · 3 km · 6 markets**,
   and opens only when tapped: current location, saved places, pin, distance,
   markets, all in one sheet (a bottom sheet on mobile, a side panel on
   desktop). **Apply** saves and refreshes; closing it discards the edits.
+- Keep **Budget** in the same preferences sheet. Leave it unset by default.
+  When set, show **Estimated 1,240 / 2,000 den** on the plan and **In basket
+  740 / 2,000 den** while shopping. Flag missing prices and allow shoppers
+  to exceed the budget without a prompt. Clearing it hides the indicator.
 - When nothing matches, say so and offer the two fixes in place: **Show
   stores up to 10 km** and **Include all markets**. The basket stays.
 
 ### 4. In the store: one screen per stop, ticks only
 
 - Go opens the first stop: its lines grouped by department, large tick
-  targets, each line's price. A small running total is the only other number.
+  targets and each line's price. Show **KAM · Market 1 of 2** above
+  **8 of 17 collected** for the whole trip. Omit the stop count for a
+  single market. Show the running estimate, including the budget if set.
 - More than one stop: a **Next: Vero** button (or swipe). Unticked lines come
   along to the next stop when that store has them, with no "carry forward?"
   dialog; lines no stop has stay in a short **Not found** group at the end.
@@ -92,18 +110,22 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 ### 5. Done without a dialog
 
-- When every line is ticked: **Done · 1,240 den**, saved to the trip history,
-  with an optional **Scan receipt** (receipt totals shown apart from the
-  estimate).
-- Left with lines unticked, the trip stays under Continue shopping for a day,
-  then closes quietly: ticked lines count as bought, the rest stay on their
-  lists.
+- Offer **Finish shopping** at any stop, even with unticked items. Keep it
+  secondary while another stop remains and primary at the last stop.
+  Show how many items will stay on the lists beside the action.
+- Finish immediately without a confirmation dialog. Count only ticked lines
+  as bought, leave unticked items on their source lists and remove the trip
+  from Continue shopping. Show **Done · estimated 1,240 den** for collected
+  items and offer **Scan receipt** with the receipt total shown separately.
+- Leaving without finishing keeps the trip available for 24 hours of
+  inactivity. Then apply the same completion rules. Manual completion and
+  timeout must never create duplicate history entries.
 - Trip history (signed in): date, stores, estimate and, when scanned, the
   receipt total.
 
 ## Not in the main path
 
-Budget, the step indicator (Prepare → Compare → Shop), a separate map step
+The step indicator (Prepare → Compare → Shop), a separate map step
 and a per-market "finish this market" dialog are left out: each adds a
 decision or a screen most trips don't need. Revisit them only if usage shows
 a need (for example, many trips with three stops).
@@ -112,7 +134,7 @@ a need (for example, many trips with three stops).
 
 1. Shop button, one answer, Continue shopping (sections 1-2): mostly
    reorganising what exists.
-2. Ask once (section 3) with market include/exclude and the empty-result
+2. Ask once (section 3) with optional budget, market selection and the empty-result
    fixes.
 3. Done and trip history (section 5); the receipt link once receipt scanning
    reads every chain (Spar and Tinex codes still fail).
@@ -120,8 +142,10 @@ a need (for example, many trips with three stops).
 
 ## Acceptance checks
 
-1. From a saved list, reach the in-store screen in **3 taps** (Shop, Go, and
-   one location answer on a first visit; 2 after that).
+1. With a saved location, reach the first stop in **2 taps** (Shop, Go).
+   With no saved location and GPS permission already granted, allow one
+   extra tap for current location. All markets start included. No market
+   picker interrupts either path.
 2. Shop two lists that both hold the same milk, scan an extra carton, then
    remove one list: the quantity drops by that list's amount, the scanned
    carton stays, both saved lists are unchanged.
@@ -137,3 +161,15 @@ a need (for example, many trips with three stops).
 7. Two-stop trip: an unticked line the first store lacks appears at the
    second without a prompt; finishing ticks the bought lines on the source
    lists and adds one trip to history.
+8. Compare a single store at 1,850 den and 0.5 km with an identical split
+   basket at 1,650 den and 8 km. Keep the single store selected and show
+   the 200 den saving and 7.5 km extra distance. At 1.5 km total for the
+   split, recommend it. With unknown distance, keep the single store.
+9. Start with 17 products from two lists. Verify the plan header, then tick
+   eight items at the first of two stops. The header shows the current
+   stop and 8 of 17 collected. Moving to the next stop keeps that count.
+10. Finish with 8 of 17 collected. The nine unchecked items remain on their
+    lists. Continue shopping disappears immediately and exactly one history
+    entry exists after 24 hours for a signed-in shopper.
+11. Set a 2,000 den budget, verify the plan estimate and running basket
+    amount, then clear it. The indicator disappears from both screens.
