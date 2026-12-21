@@ -52,7 +52,7 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 
 - Use a compact header such as **Where to buy · 17 products from 2 lists**.
   A back action returns to the basket with selections and edits intact.
-- Start from the single store that covers the most products, the cheapest
+- By default, start from the single store that covers the most products, the cheapest
   among those that tie. A split replaces it as the recommendation only
   when it is worth the extra stop:
   - **Same products**: it saves at least 10% and 100 den for the same
@@ -63,12 +63,17 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   never forces a far second stop on its own. Proposed starting rule: keep
   the single store selected if the split adds more than 2 km or the
   distance cannot be compared. Validate the threshold with trip data.
-- Distances are straight lines from the starting point to each store (as
-  the plan API computes them today), not road distances: write them as
-  estimates (**about 7.5 km farther**), compare both trips from the same
-  starting point with the same method, and show **Distance unknown** when
-  a store has no reliable pin. Searching by town gives no distances, so
-  there a split is never recommended on its own; it stays one tap away.
+- Compare the full trip from the same starting point through every stop,
+  ending at the last store. Use driving distances from `POST /watchlist/shop-route`
+  when both plans have complete routes. Subtract the single-store trip
+  distance from the split trip distance before rounding for display.
+- If either route fails, estimate both trips by adding straight-line legs
+  in visiting order, including travel between stores. Label the difference
+  **about 2 km farther (straight-line estimate)**. Never mix distance methods.
+  With no starting point or a missing stop pin, show **Distance unknown**
+  and leave the split available for manual selection. A town alone does
+  not supply a starting point. Keep a shopper's explicit selection if a
+  route arrives late.
 - Show the alternative in one tappable line:
   - same products: **Add Vero · save 200 den · about 7.5 km farther**;
   - more products: the single store shows **covers 16 of 17**, and the line
@@ -97,6 +102,19 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   and opens only when tapped: current location, saved places, pin, distance,
   markets, all in one sheet (a bottom sheet on mobile, a side panel on
   desktop). **Apply** saves and refreshes; closing it discards the edits.
+- Put **Shopping preference** inside the sheet. Default to **Balanced**
+  (section 2). Never require a choice before shopping. Apply and remember
+  changes like location edits. Changing preference leaves market exclusions,
+  the distance filter and the basket intact.
+  - **Cheapest basket** picks the lowest total for identical coverage and
+    quantities, even for smaller savings. Keep the 2 km split limit.
+  - **Closest market** picks the nearest single store among those covering
+    the most products. If distances cannot be compared, use the cheapest
+    of those stores and explain that distance is unknown.
+  - **Fewest stops** chooses the fewest stores that achieve the best
+    coverage within the travel limit, breaking ties by price.
+  - For every preference, show partial coverage, keep alternatives accessible
+    and never claim savings across different baskets.
 - Keep **Budget** in the same preferences sheet. Leave it unset by default.
   When set, show **Estimated 1,240 / 2,000 den** on the plan and **In basket
   740 / 2,000 den** while shopping. A missing price makes the estimate low,
@@ -140,13 +158,15 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   inactivity. Then apply the same completion rules. Manual completion and
   timeout must never create duplicate history entries (the API's finish
   already refuses a trip that is archived).
-- How the timeout runs:
-  - signed in: finish stale trips lazily whenever the shopper's lists load
-    (no scheduled job needed), and in a nightly sweep so history is right
-    for shoppers who don't come back;
-  - signed out: the trip lives on the device, so it can only close the next
-    time the app or site opens; apply the rules then, with the trip's own
-    last-activity time.
+- Check for expiry when loading trips, lists or history, including on
+  app resume. No scheduled sweep. For signed-in shoppers the server checks
+  before returning results. For guests the device checks local storage.
+  An absent shopper's trip is finalized on the next load, with the effective
+  finish time set to 24 hours after the last activity.
+- Only shopper actions such as changing quantities, ticking a line or
+  moving stops reset the timer. Reading or refreshing does not. Recheck
+  the active state and last activity atomically before closing a trip so
+  another device's recent edits or manual finish take precedence.
 - Trip history (signed in): date, stores, estimate and, when scanned, the
   receipt total.
 
@@ -161,8 +181,8 @@ a need (for example, many trips with three stops).
 
 1. Shop button, one answer, Continue shopping (sections 1-2): mostly
    reorganising what exists.
-2. Ask once (section 3) with optional budget, market selection and the empty-result
-   fixes.
+2. Ask once (section 3) with saved shopping preferences, budget, market
+   selection and empty-result fixes.
 3. Done and trip history (section 5); the receipt link once receipt scanning
    reads every chain (Spar and Tinex codes still fail).
 4. Per-stop screens (section 4), after checking how many trips use 2+ stores.
@@ -199,13 +219,14 @@ a need (for example, many trips with three stops).
    stop and 8 of 17 collected. Moving to the next stop keeps that count.
 10. Finish with 8 of 17 collected. The nine unchecked items remain on their
     lists. Continue shopping disappears immediately and exactly one history
-    entry exists after 24 hours for a signed-in shopper. Finish again and
+    entry exists on the next load after 24 hours. In a separate trip, finish and
     tap Undo: the trip is back with its ticks and stop, the source lists
     are as before, and no history entry was added.
 11. Set a 2,000 den budget, verify the plan estimate and running basket
     amount, then clear it. The indicator disappears from both screens.
-12. A single store covers 16 of 17 at 0.5 km; adding Vero, 8 km away,
-    covers the 17th. Keep the single store selected with **covers 16 of
+12. A single store covers 16 of 17 at 0.5 km; adding Vero brings
+    the full trip to 8 km and covers the 17th.
+    Keep the single store selected with **covers 16 of
     17** and the line **Add Vero for the formula · about 7.5 km farther**.
     At 1.5 km total for the split, recommend it.
 13. Plan by town with no location: no split is recommended automatically,
@@ -213,3 +234,17 @@ a need (for example, many trips with three stops).
     away under its line.
 14. Set a budget with 2 of 17 products unpriced: the indicator reads
     **15 of 17 priced** beside the estimate.
+15. Two stores sit 1.5 km from home in opposite directions. With routing
+    offline, the split estimate is 4.5 km, adding 3 km. Keep the single
+    store. If only one route succeeds, still estimate both the same way.
+16. For identical baskets at 1,850 and 1,650 den, a split adds 1 km by
+    straight lines but 3 km by road. With both routes available, use the
+    road difference and keep the single store.
+17. A nearby store costs 1,050 den, a farther one 1,000 den and a split
+    960 den for the same basket. The split adds 1 km. Balanced and Fewest
+    stops choose the 1,000 den store, Closest market picks the nearby one
+    and Cheapest basket picks the split. Verify Apply survives reopening
+    and dismissing an edit keeps the previous preference.
+18. For both guests and signed-in shoppers, refresh after 23 hours and
+    reopen after 25 hours. Close the trip once as of hour 24. Repeat with
+    a product tick at hour 23 and verify the trip stays active at hour 25.
