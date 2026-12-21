@@ -1,0 +1,31 @@
+shop,home_loaded,catalog_rows,additional_pages,note,items_tested_for_field,distinct_codes,already_gold,raw_silver_only,unseen
+paket.mk,True,0,100,Explicit barcode,100,88,26,4,58
+ananas.mk,True,0,4,"Image filenames only, excluded",0,0,0,0,0
+www.zegin.com.mk,True,0,4,No confirmed code in sample,0,0,0,0,0
+e-eurofarmapteka.mk,True,0,1,No confirmed code in sample,0,0,0,0,0
+viola.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+vero.com.mk,True,14,4,No confirmed code in sample,0,0,0,0,0
+ramstore.com.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+spar.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+marketonline.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+amaro.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+24apteka.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+www.polin.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+www.annifarm.com.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+aptekameri.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+primalek.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+aptekahedera.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+margo.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+kosa.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+cosmotinex.com.mk,False,0,0,Connection failed,0,0,0,0,0
+www.aptekamarket.mk,True,0,28,EAN,27,26,2,1,23
+shop.schatze.mk,True,0,3,No confirmed code in sample,0,0,0,0,0
+e-horeca.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+pazarluk.mk,True,0,4,No confirmed code in sample,0,0,0,0,0
+bellina.mk,True,100,28,Explicit barcode,28,28,0,0,28
+organic.mk,True,0,27,Structured GTIN13,27,8,0,0,8
+dobrazemja.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+domato.mk,True,0,4,No confirmed code in sample,0,0,0,0,0
+organskisvet.mk,True,100,4,No confirmed code in sample,0,0,0,0,0
+www.dm.mk,True,0,0,"Landing page only, inconclusive",0,0,0,0,0
+coslovemetics.mk,True,100,4,"GTIN-like SKU, archive only",100,79,0,76,3
