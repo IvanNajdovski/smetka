@@ -1,6 +1,8 @@
 # Barcodes and product data — plan
 
-Status: planned (2026-10-19). Tables built 2026-10-21 (migration 0044):
+See the [December coverage audit](barcode-audit-2026-12-21/README.md) for current sync rules and outstanding reviews.
+
+Original plan (2026-10-19). Tables built 2026-10-21 (migration 0044):
 `gold_product_barcodes` (several barcodes per gold product, one product per
 barcode) and `product_data` (per barcode and source).
 Barcodes: Montenegro prints one on ~97% of its listings; they land in
@@ -29,7 +31,7 @@ module's `CLAUDE.md`.
 2. Store product data (nutrition, processing level, allergens, image) per
    barcode, to show users the **quality of their basket**, not only its cost.
 
-## Where we start
+## Historical baseline (2026-10-19)
 
 - No MK chain publishes barcodes. `silver_products.barcode`,
   `silver_products_staging.barcode` and `gold_products.barcode` exist but are
@@ -41,7 +43,7 @@ module's `CLAUDE.md`.
 - Much of the MK assortment is regional brands also sold in RS/HR (Štark,
   Bambi, Podravka, Argeta, Vitaminka, Bimilk, Atlantic, Nestlé, P&G…) and dm's
   own lines (Balea, alverde, ebelin, Profissimo, Dontodent, Mivolis, trend !t
-  up) are identical across countries.
+  up) may overlap across countries. Confirm the local GTIN before assigning it.
 
 ## What barcodes give us
 
