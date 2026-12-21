@@ -64,16 +64,22 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   the single store selected if the split adds more than 2 km or the
   distance cannot be compared. Validate the threshold with trip data.
 - Compare the full trip from the same starting point through every stop,
-  ending at the last store. Use driving distances from `POST /watchlist/shop-route`
-  when both plans have complete routes. Subtract the single-store trip
-  distance from the split trip distance before rounding for display.
-- If either route fails, estimate both trips by adding straight-line legs
-  in visiting order, including travel between stores. Label the difference
-  **about 2 km farther (straight-line estimate)**. Never mix distance methods.
-  With no starting point or a missing stop pin, show **Distance unknown**
-  and leave the split available for manual selection. A town alone does
-  not supply a starting point. Keep a shopper's explicit selection if a
-  route arrives late.
+  ending at the last store. `POST /shop/plan` works the distances out
+  itself and returns them with the plans, so the answer arrives once and
+  never flips when a route comes in late: it asks our OSRM (the same
+  service as `POST /shop/route`, `OSRM_URL`) for the single-store trip and
+  each candidate split, with a short timeout. Subtract the single-store
+  trip distance from the split trip distance before rounding for display.
+- Visiting order: OSRM fixes the starting point first and then picks the
+  quickest order of the stops. The straight-line estimate does the same:
+  it tries every order (at most 3 stops, so at most 6) and keeps the
+  shortest, so the two methods differ only in road against straight line.
+- If either route fails, estimate both trips that way, by straight-line
+  legs including travel between stores. Label the difference **about 2 km
+  farther (straight-line estimate)**. Never mix distance methods. With no
+  starting point or a missing stop pin, show **Distance unknown** and leave
+  the split available for manual selection. A town alone does not supply a
+  starting point.
 - Show the alternative in one tappable line:
   - same products: **Add Vero · save 200 den · about 7.5 km farther**;
   - more products: the single store shows **covers 16 of 17**, and the line
@@ -103,7 +109,9 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   markets, all in one sheet (a bottom sheet on mobile, a side panel on
   desktop). **Apply** saves and refreshes; closing it discards the edits.
 - Put **Shopping preference** inside the sheet. Default to **Balanced**
-  (section 2). Never require a choice before shopping. Apply and remember
+  (section 2); the other two are **Cheapest basket** and **Closest
+  market**. (A fourth, "fewest stops", was dropped: Balanced already
+  prefers one store, so the two almost always agreed.) Never require a choice before shopping. Apply and remember
   changes like location edits. Changing preference leaves market exclusions,
   the distance filter and the basket intact.
   - **Cheapest basket** picks the lowest total for identical coverage and
@@ -111,8 +119,6 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   - **Closest market** picks the nearest single store among those covering
     the most products. If distances cannot be compared, use the cheapest
     of those stores and explain that distance is unknown.
-  - **Fewest stops** chooses the fewest stores that achieve the best
-    coverage within the travel limit, breaking ties by price.
   - For every preference, show partial coverage, keep alternatives accessible
     and never claim savings across different baskets.
 - Keep **Budget** in the same preferences sheet. Leave it unset by default.
@@ -241,8 +247,8 @@ a need (for example, many trips with three stops).
     straight lines but 3 km by road. With both routes available, use the
     road difference and keep the single store.
 17. A nearby store costs 1,050 den, a farther one 1,000 den and a split
-    960 den for the same basket. The split adds 1 km. Balanced and Fewest
-    stops choose the 1,000 den store, Closest market picks the nearby one
+    960 den for the same basket. The split adds 1 km. Balanced chooses the
+    1,000 den store, Closest market picks the nearby one
     and Cheapest basket picks the split. Verify Apply survives reopening
     and dismissing an edit keeps the previous preference.
 18. For both guests and signed-in shoppers, refresh after 23 hours and
