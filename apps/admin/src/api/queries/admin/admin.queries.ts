@@ -86,8 +86,8 @@ const invalidateCatalog = (queryClient: ReturnType<typeof useQueryClient>) => {
 export const useUploadGoldImageMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ productId, file, sourceUrl }: { productId: string; file: File; sourceUrl?: string }) =>
-      adminService.uploadGoldImage(productId, file, sourceUrl),
+    mutationFn: ({ productId, file, sourceUrl, shows }: { productId: string; file: File; sourceUrl?: string; shows?: string }) =>
+      adminService.uploadGoldImage(productId, file, sourceUrl, shows),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...REVIEW_QUEUE_QUERY_KEY, 'duplicates'] });
       queryClient.invalidateQueries({ queryKey: CATALOG_PRODUCTS_QUERY_KEY });

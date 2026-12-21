@@ -6,7 +6,8 @@
 - unsure lines and note lines are listed for the owner.
 - every kept photo gets its `shows` label (gold_product_images.shows) and, for
   another size of the same pack (kept, user rule), size_differs = true, so an
-  exact-size photo can replace it (migration 0111). Labels are also appended
+  exact-size photo can replace it (migration 0111). An ok verdict marks the
+  label reviewed (shows_reviewed, migration 0112: the site's alt text). Labels are also appended
   to data/logs/photo_labels.jsonl.
 Dry run unless --apply."""
 import json, sys, uuid
@@ -64,8 +65,11 @@ print(len(flagged), 'photos flagged: another size of the same pack')
 if APPLY:
     for x in labels:
         if x['verdict'] != 'wrong':
-            c.execute("update gold_product_images set shows=left(%s, 300), size_differs = size_differs or %s where id=%s",
-                      (x['shows'], x['size_differs'] and x['verdict'] == 'ok', x['image_id']))
+            # an ok verdict confirms the label (the site's alt text, migration 0112);
+            # an unsure one keeps it unreviewed for the next export
+            c.execute("""update gold_product_images set shows = coalesce(left(%s, 300), shows),
+                                size_differs = size_differs or %s, shows_reviewed = shows_reviewed or %s where id=%s""",
+                      (x['shows'], x['size_differs'] and x['verdict'] == 'ok', x['verdict'] == 'ok' and bool(x['shows']), x['image_id']))
     c.commit()
 if APPLY:
     with open(ROOT / 'data/logs/photo_labels.jsonl', 'a') as out:

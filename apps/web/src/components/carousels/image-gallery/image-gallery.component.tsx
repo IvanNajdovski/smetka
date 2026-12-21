@@ -27,7 +27,7 @@ const ARROW_CLASS =
 // draggable, or the browser's image drag would win), with dots at the
 // bottom and arrows that show on hover (the card is the hover group). Works inside other carousels: a drag here moves only
 // this one.
-export const ImageGallery = ({ images, alt, href, onOpen, full = false, className = '' }: IImageGalleryProps) => {
+export const ImageGallery = ({ images, alt, alts, href, onOpen, full = false, className = '' }: IImageGalleryProps) => {
   const t = useTranslations('Gallery');
   const [viewportRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: ownDragOnly });
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -114,7 +114,7 @@ export const ImageGallery = ({ images, alt, href, onOpen, full = false, classNam
             >
               {linked(
                 // eslint-disable-next-line @next/next/no-img-element -- external and API-served images, no next/image loader
-                <img src={src(url)} alt={i === 0 ? alt : ''} loading="lazy" draggable={false} className={IMAGE_CLASS} />,
+                <img src={src(url)} alt={i === 0 ? alt : (alts?.[i] ?? '')} loading="lazy" draggable={false} className={IMAGE_CLASS} />,
                 i,
               )}
             </div>

@@ -54,8 +54,8 @@ export const listCatalogProducts = (params: {
 export const searchUnmatched = (params: { chainId?: string; search?: string; limit?: number }) =>
   apiClient.searchUnmatched(params);
 
-export const uploadGoldImage = (productId: string, file: File, sourceUrl?: string) =>
-  apiClient.uploadGoldImage(productId, file, sourceUrl);
+export const uploadGoldImage = (productId: string, file: File, sourceUrl?: string, shows?: string) =>
+  apiClient.uploadGoldImage(productId, file, sourceUrl, shows);
 
 export const addGoldImageUrl = (productId: string, body: TAddGoldImageInput) =>
   apiClient.addGoldImageUrl(productId, body);

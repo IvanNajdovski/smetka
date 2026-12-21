@@ -443,7 +443,16 @@ export class CatalogAdminService {
    *  follows the first image, as services/ingest/gold_images.py keeps it. */
   async addGoldImage(
     goldProductId: string,
-    image: { url: string; source: string; sourceUrl?: string; primary?: boolean; foundForSilverProductId?: string | null },
+    image: {
+      url: string;
+      source: string;
+      sourceUrl?: string;
+      primary?: boolean;
+      foundForSilverProductId?: string | null;
+      /** what the photo shows; `showsReviewed` when a person wrote it */
+      shows?: string | null;
+      showsReviewed?: boolean;
+    },
     actorId: string,
   ): Promise<IGoldProductWithMembers> {
     await this.getGoldProduct(goldProductId);
@@ -459,6 +468,8 @@ export class CatalogAdminService {
           source: image.source,
           sourceUrl: image.sourceUrl ?? null,
           foundForSilverProductId: image.foundForSilverProductId ?? null,
+          shows: image.shows?.trim().slice(0, 300) || null,
+          showsReviewed: Boolean(image.shows?.trim() && image.showsReviewed),
           createdBy: actorId,
           position: sql`coalesce((select max(${goldProductImages.position}) + 1 from ${goldProductImages}
                           where ${goldProductImages.goldProductId} = ${goldProductId}), 0)`,

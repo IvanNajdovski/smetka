@@ -36,6 +36,7 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
   const [url, setUrl] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [sourceInput, setSourceInput] = useState('');
+  const [showsInput, setShowsInput] = useState('');
   // a removal asks once more: the first ✕ arms it, the second removes
   const [removingId, setRemovingId] = useState<string | null>(null);
 
@@ -63,7 +64,15 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
   const upload = (files: FileList | null) => {
     const sourceUrl = toSourceUrl(sourceInput);
     for (const file of Array.from(files ?? [])) {
-      uploadMutation.mutate({ productId, file, sourceUrl }, { onSuccess: () => setSourceInput('') });
+      uploadMutation.mutate(
+        { productId, file, sourceUrl, shows: showsInput.trim() || undefined },
+        {
+          onSuccess: () => {
+            setSourceInput('');
+            setShowsInput('');
+          },
+        },
+      );
     }
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -227,6 +236,16 @@ export const GoldImageList = ({ productId, images }: IGoldImageListProps) => {
           aria-label="Source page of the next upload"
         />
         {!sourceValid ? <p className="mt-1 text-xs text-danger">Use a full http(s) link, or leave it empty.</p> : null}
+      </div>
+
+      <div className="mt-1.5">
+        <BaseInput
+          value={showsInput}
+          onChange={(e) => setShowsInput(e.target.value)}
+          maxLength={300}
+          placeholder="What the photo shows (optional), e.g. Milka Oreo bonbons 86 g, back label"
+          aria-label="What the next upload shows"
+        />
       </div>
 
       <div className="mt-1.5 flex gap-3 text-xs">

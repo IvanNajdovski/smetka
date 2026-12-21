@@ -922,11 +922,13 @@ export class ApiClient {
   }
 
   // same multipart-bypass reasoning as uploadBrandAsset below.
-  // sourceUrl: the page the file came from; sent before the file, since the
-  // API reads the fields that arrive ahead of it
-  async uploadGoldImage(productId: string, file: File, sourceUrl?: string): Promise<IGoldProductWithMembers> {
+  // sourceUrl: the page the file came from; shows: what the photo shows (the
+  // product page's alt text, counted as reviewed). Both are sent before the
+  // file, since the API reads the fields that arrive ahead of it
+  async uploadGoldImage(productId: string, file: File, sourceUrl?: string, shows?: string): Promise<IGoldProductWithMembers> {
     const form = new FormData();
     if (sourceUrl) form.append('sourceUrl', sourceUrl);
+    if (shows) form.append('shows', shows);
     form.append('file', file);
     const res = await this.send(`/admin/catalog/products/${productId}/images`, (token) => ({
       method: 'POST',
