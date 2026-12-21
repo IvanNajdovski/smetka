@@ -1,59 +1,139 @@
 # Shopping in Smetka
 
-Proposed flow for mobile and web. Keep existing features and organize them around one shopping trip.
+How a shopping trip should feel on mobile and web, and what to change from
+today's flow to get there. The rule for every change: **fewer decisions**.
+Each choice is made once, has a good default, or isn't on the way to the
+store at all.
 
-**Prepare → Compare → Shop**
+The main path from a list:
 
-Show the current step and completed steps throughout the trip. Keep one primary action at the bottom of each screen, clear of the keyboard and the last list item. Let shoppers revisit completed steps without losing their work.
+**Shop → the answer → Go → tick items → Done**
 
-## 1. Prepare the basket
+With two or more lists there is one extra screen (pick the lists). Everything
+else (distance, pin, chains, other plans, list management) stays reachable
+but off the path.
 
-Start from **Start shopping** or resume with **Continue shopping · 7 of 17 collected**.
+## What exists today
 
-- Select one or several saved lists, create a list, or start with individual products. Show item counts beside each list.
-- Keep search and barcode scanning available alongside list selection. Extra products belong to this trip by default.
-- Combine identical products and sum their quantities. Keep different sizes and variants separate. Show which lists contributed to a combined quantity so the shopper can correct overlaps.
-- Show the combined basket with quantity controls and removal. Deselecting a list removes only its contribution. Preserve manually added products and leave the original lists unchanged.
-- Put budget, sharing and list management under **More**.
+Built, on web and mobile; this plan reorganises it rather than replacing it.
 
-Enable **Compare markets** once the basket contains at least one product.
+- **Lists**: "Add to list" on every product; signed out, one list in the
+  browser; signed in, named lists with rename, delete and sharing.
+- **Combine** (`list-book/combine`, `prepareTrip` in `@smetka/api-client`):
+  builds a trip list from several lists, summing equal products, with
+  quantities editable (or the highest taken). Source lists stay unchanged;
+  finishing a trip ticks the bought lines on them and archives the trip.
+  Also merge, copy and move modes.
+- **Where to buy** (the list's second tab, `/shop/plan`): 1-, 2- and 3-store
+  plans as store tabs, ranked by how many products they cover, then price,
+  then fewer stores, then distance. Each store's own prices (price spans),
+  exact pins only for distance, a location bar (town, current location, pin)
+  with distance choices, a trip bar, a route map, a Closest toggle and a card
+  for what no store in the plan has.
+- **In store**: lines ticked off by department (ticked lines sink and grey
+  out); ticking never re-plans the trip; a reload stays on Where to buy.
 
-## 2. Compare markets
+## Changes
 
-Show the location summary, selected markets and shopping options first. Reuse saved preferences. If location access is unavailable and no location is saved, offer manual place search without requiring GPS.
+### 1. "Shop" is the first tap
 
-| Visible control | Opens in one tap |
-| --- | --- |
-| Location row, for example **Karpoš, Skopje · 3 km**, with a settings icon | Location options, map pin and radius controls |
-| Market logos, overflow count and **Edit** | Market selection with include and exclude controls |
-| **View map** | Store locations and a route preview for the selected option |
+- Every list has one **Shop this list** button that opens the answer
+  directly. No preparation step for one list.
+- **Shop several lists** opens the list picker: tick the lists, see the
+  combined lines with summed quantities, edit a quantity on its line, go.
+  Removing a list removes only its lines; products added by hand stay.
+- Merge, copy and move leave the shopping path and live in list management.
+  The "sum or highest quantity" choice goes: quantities are summed and edited
+  on the line.
+- An unfinished trip shows as **Continue shopping · 7 of 17** on the home
+  screen and the lists page.
 
-Use a bottom sheet on mobile and a popover or side panel on desktop. Make the entire location row tappable. Inside, offer current location, saved places, a draggable map pin and a radius control with the distance shown in kilometres. Keep less common filters under **More options**.
+### 2. One answer
 
-**Apply** saves preferences, refreshes results and updates the visible summary. Dismissing the panel discards pending edits. Include **Reset defaults**. If no stores match, offer to change the radius or markets while keeping the basket intact.
+- Show one recommended plan: the cheapest single store that covers the list,
+  unless a split covers more products or saves at least 10% and 100 den.
+- Under it, one line when a split is worth it, for example **Split with
+  Vero: save 240 den**. Tapping it switches the answer.
+- The other plans move behind **Other options**; the 1/2/3-store tabs go.
+- The map sits inside the answer, collapsed (**Show route**), not as a step.
+- Plain words for prices:
+  - **No price at Ramstore** for a product a store's list doesn't carry.
+    Never "unavailable" or "out of stock": we can't know that (Vero's "Не" is
+    wrong, KAM drops products it's out of without a flag).
+  - A plan that doesn't cover everything says so beside its total:
+    **1,240 den · covers 15 of 17**. Never rank a partial basket as the
+    cheapest complete option, never count an unpriced item as free.
+  - Savings in denars, not percentages.
 
-Present one-, two- and three-market options when available. Show market names, estimated total, priced item count, distance where known and savings against a comparable single-market basket. Flag missing prices separately from confirmed unavailability. Never count an unpriced item as free or rank a partial basket as the cheapest complete option. Let shoppers review alternatives before accepting substitutions.
+### 3. Ask once, remember
 
-**Start shopping** opens the selected plan at the first market.
+- First visit: **Where do you shop?** (current location or a town; no GPS
+  needed). Then **Which markets do you go to?** (all ticked by default).
+  Both are saved: in the account when signed in, in the browser otherwise.
+- After that the location bar is one line, **Karpoš · 3 km · 6 markets**,
+  and opens only when tapped: current location, saved places, pin, distance,
+  markets, all in one sheet (a bottom sheet on mobile, a side panel on
+  desktop). **Apply** saves and refreshes; closing it discards the edits.
+- When nothing matches, say so and offer the two fixes in place: **Show
+  stores up to 10 km** and **Include all markets**. The basket stays.
 
-## 3. Shop in store
+### 4. In the store: one screen per stop, ticks only
 
-- Show the current market, its position in the route and the number of items collected. Group the checklist by department within each market.
-- Let shoppers check and uncheck items, change quantities and add products. Update the collected subtotal, remaining estimate and estimated trip total immediately. Clearly flag unknown prices.
-- Keep replacements, unavailable items, price corrections and route details within reach through item actions or **More**.
-- **Finish this market** offers to carry unresolved items forward or leave them unpurchased. Preserve checked items when advancing to the next market.
-- At the last stop, **Finish shopping** records the trip in history. Offer an optional receipt scan and distinguish receipt totals from estimates.
+- Go opens the first stop: its lines grouped by department, large tick
+  targets, each line's price. A small running total is the only other number.
+- More than one stop: a **Next: Vero** button (or swipe). Unticked lines come
+  along to the next stop when that store has them, with no "carry forward?"
+  dialog; lines no stop has stay in a short **Not found** group at the end.
+- Item actions stay on a long press or a line menu: quantity, swap for
+  another size or brand, remove. Adding a product (search or barcode) works
+  in the store too.
+- Ticking never re-plans. Changing the basket or the location re-plans only
+  what isn't ticked, and shows any changed stop before switching.
 
-## Session and recovery
+### 5. Done without a dialog
 
-A shopping session holds the selected list contributions, extra products, quantity edits, preferences, chosen plan, current stop and item progress. Save after each change. Support local sessions for signed-out shoppers. Keep reusable lists independent of trip progress.
+- When every line is ticked: **Done · 1,240 den**, saved to the trip history,
+  with an optional **Scan receipt** (receipt totals shown apart from the
+  estimate).
+- Left with lines unticked, the trip stays under Continue shopping for a day,
+  then closes quietly: ticked lines count as bought, the rest stay on their
+  lists.
+- Trip history (signed in): date, stores, estimate and, when scanned, the
+  receipt total.
 
-When the basket or market preferences change, refresh the plan for remaining items and preserve collected products and their recorded prices. Show any changed stops before the shopper accepts a revised route.
+## Not in the main path
+
+Budget, the step indicator (Prepare → Compare → Shop), a separate map step
+and a per-market "finish this market" dialog are left out: each adds a
+decision or a screen most trips don't need. Revisit them only if usage shows
+a need (for example, many trips with three stops).
+
+## Order of work
+
+1. Shop button, one answer, Continue shopping (sections 1-2): mostly
+   reorganising what exists.
+2. Ask once (section 3) with market include/exclude and the empty-result
+   fixes.
+3. Done and trip history (section 5); the receipt link once receipt scanning
+   reads every chain (Spar and Tinex codes still fail).
+4. Per-stop screens (section 4), after checking how many trips use 2+ stores.
 
 ## Acceptance checks
 
-1. Select two lists containing the same milk, scan an extra carton, then remove one list. Verify the remaining quantity and confirm both saved lists are unchanged.
-2. Complete a trip with saved preferences without opening settings. Repeat with GPS denied and a manually chosen location.
-3. Open the location row once and verify both pin and radius controls are available. Cancel an edit, then apply one and verify the summary and results update only on apply.
-4. Compare a complete basket with a lower partial total. Verify missing prices are visible and no misleading savings appear.
-5. Check off products, close and reopen the app, revisit Compare and finish a two-market trip. Verify progress survives, unresolved items are accounted for and history contains one completed trip.
+1. From a saved list, reach the in-store screen in **3 taps** (Shop, Go, and
+   one location answer on a first visit; 2 after that).
+2. Shop two lists that both hold the same milk, scan an extra carton, then
+   remove one list: the quantity drops by that list's amount, the scanned
+   carton stays, both saved lists are unchanged.
+3. A complete basket at 1,400 den beside a partial one at 1,100 den: the
+   answer is the complete one, the partial shows **covers 15 of 17**, and no
+   savings line claims 300 den.
+4. Deny location: the town picker works and the trip completes without GPS.
+   Open the location sheet, change the distance and close it: nothing
+   changes; change it and Apply: the answer refreshes.
+5. Exclude Ramstore: no plan uses it, and the next visit remembers.
+6. Tick 5 of 17 lines, close the app, reopen: **Continue shopping · 5 of
+   17**, the same stops, the ticks kept.
+7. Two-stop trip: an unticked line the first store lacks appears at the
+   second without a prompt; finishing ticks the bought lines on the source
+   lists and adds one trip to history.
