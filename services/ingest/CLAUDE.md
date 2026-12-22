@@ -849,7 +849,14 @@ and `build_catalog.build_canonical_name()`.
   and a diaper brand beside a weight class ("PAM.1 ... 2-5 kg /50") a diaper
   count. A "400Л" shower gel or "200Л" fairy lights get no size,
   since a wrong size is worse than none (`_implausible()`). A NULL size defeats the gold size guard, so a
-  parse gap shows up as bad gold merges.
+  parse gap shows up as bad gold merges. On nail polish, lipstick, hair
+  dye and eye pencils a leading-zero number or one after БР./BR. before ГР
+  is a shade ("LAK ZA NOKTI 04 GR", "BR.60 GR"), not grams
+  (`_SHADE_NUMBER_RE`). Viola's "(x1)" / "(x1 lenta)" is one piece out of
+  a box, priced per sachet, ampoule or strip ("TYLOL HOT granuli (x1) /12"
+  at 30 den vs 350 for the box): size 1 piece (`_SINGLE_PIECE_RE`), so the
+  size guard keeps it out of the box's gold product; such products are
+  named "... (1)".
 - **Multipacks and last-resort readings.** "МУЛТИПАК 6/1 240 ГР" and Halej's
   "240ГР 8/1" print the pack total (6 x 40 g), like bread and tea. When
   nothing else parses (`_fallback_size()`): a number with a lone П is pieces
@@ -974,6 +981,18 @@ Every merge goes through deterministic guards, whatever the model said:
   72% needing the split (334 yes, 127 no, 64 unclear), so don't run it with
   `--apply` unreviewed; `recheck_merges(only=...)` applies just a reviewed
   plan, and never moves a manual link out).
+- **Price** (`price_guard.py`, from the 2026-12-22 reviews): a listing
+  with no brand joins a branded product only at a price within 30% of a
+  branded listing's, or when both print the same model code (3+ digits
+  that aren't a size); and two unbranded non-food listings at different
+  chains (`NONFOOD_DEPARTMENTS`) don't share a product when their prices are
+  more than 1.6x apart without a shared code. Food keeps no unbranded price
+  rule: second class, a "-50%" sticker or a butcher's price is the same
+  product priced differently. Prices are each listing's latest regular
+  price (`latest_prices()` for sync's listings, ~10 s for 67k; `_PRICE_SQL`
+  per member, ~10 ms a row); unknown or 5 den and less never
+  conflict. `compatible_groups()` applies it in sync, `_fits_existing()`
+  in sync's joins and every gold merge.
 - **Manual links are anchors**: `source = 'manual'` is a person's link, a
   reviewed fix, or one its barcode confirms. `split_bad_gold_groups.py` never
   unlinks one, `split_gold_variants.py` skips a product whose same-chain

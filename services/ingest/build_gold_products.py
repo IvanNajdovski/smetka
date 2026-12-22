@@ -37,6 +37,7 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.distance import OSA
 
 import db
+import price_guard
 import variant_guard
 from brand_logos import cyrillic_to_latin
 from categorize import out_of_scope_main_ids
@@ -140,6 +141,27 @@ class SilverItem:
     brand_id: str | None
     brand_raw: str | None
     sale_type: str
+    # the listing's latest regular price, for price_guard (None = unknown)
+    price: float | None = None
+
+
+def latest_prices(conn, silver_ids: list[str]) -> dict[str, float]:
+    """Each listing's latest regular price, for price_guard, in one query
+    (~10 s for 67k listings; _PRICE_SQL per row would take ~11 min)."""
+    if not silver_ids:
+        return {}
+    rows = conn.execute(
+        """select distinct on (r.silver_product_id) r.silver_product_id::text, coalesce(pp.regular_price, pp.price)
+           from raw_products r join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
+           where r.silver_product_id = any(%s::uuid[])
+           order by r.silver_product_id, ps.last_seen desc""", (silver_ids,)).fetchall()
+    return {sid: float(p) for sid, p in rows if p is not None}
+
+
+# latest regular price of silver row `s`, for a product's few members; ~10 ms a row
+_PRICE_SQL = """(select coalesce(pp.regular_price, pp.price) from raw_products r
+    join prices pp on pp.raw_product_id = r.id join price_stores ps on ps.price_id = pp.id
+    where r.silver_product_id = {s}.id order by ps.last_seen desc limit 1)"""
 
 
 @dataclass
@@ -201,6 +223,7 @@ def unmatched_silver_products(conn, like: str | None = None, limit: int | None =
     with conn.cursor() as cur:
         cur.execute(sql, params)
         rows = cur.fetchall()
+    prices = latest_prices(conn, [r[0] for r in rows])
     return [
         SilverItem(
             id=r[0],
@@ -214,6 +237,7 @@ def unmatched_silver_products(conn, like: str | None = None, limit: int | None =
             brand_id=r[8],
             brand_raw=r[9],
             sale_type=r[10],
+            price=prices.get(r[0]),
         )
         for r in rows
     ]
@@ -618,10 +642,37 @@ def _split_lines(items: list["SilverItem"]) -> list[list["SilverItem"]]:
 _DEPARTMENT: dict[str, str] = {}
 
 
+_NONFOOD_DEPARTMENTS: set[str] = set()
+
+
 def load_departments(conn) -> None:
     _DEPARTMENT.clear()
     for cid, dept in conn.execute("select id::text, coalesce(parent_id, id)::text from categories"):
         _DEPARTMENT[cid] = dept
+    _NONFOOD_DEPARTMENTS.clear()
+    _NONFOOD_DEPARTMENTS.update(r[0] for r in conn.execute(
+        "select id::text from categories where parent_id is null and name = any(%s)",
+        (list(price_guard.NONFOOD_DEPARTMENTS),)))
+
+
+def _nonfood(items) -> bool:
+    """All of `items` sit in a non-food department (price_guard)."""
+    depts = {_department(i.category_id) for i in items if i.category_id}
+    return bool(depts) and depts <= _NONFOOD_DEPARTMENTS
+
+
+def _price_misfits(branded: list[SilverItem], unbranded: list[SilverItem]) -> list[SilverItem]:
+    """The unbranded listings price_guard keeps out of the branded ones' product."""
+    pairs = [(b.price, b.raw_string) for b in branded]
+    return [u for u in unbranded if price_guard.unbranded_misfit(u.price, u.raw_string, pairs)]
+
+
+def _split_unbranded_by_price(items: list[SilverItem]) -> list[list[SilverItem]]:
+    """An unbranded non-food group, split where two chains' prices are far
+    apart (price_guard.split_unbranded); anything else as it is."""
+    if any(i.brand_id for i in items) or not _nonfood(items):
+        return [items]
+    return price_guard.split_unbranded(items, lambda i: i.price, lambda i: i.raw_string, lambda i: i.chain_id)
 
 
 def _department(category_id: str | None) -> str | None:
@@ -910,10 +961,14 @@ def compatible_groups(items: list[SilverItem]) -> list[list[SilverItem]]:
         unbranded = by_brand.pop(None, [])
         branded = list(by_brand.values())
         if len(branded) == 1:
-            branded[0].extend(unbranded)
+            # only at a price near the brand's, or with its model code (price_guard)
+            misfits = _price_misfits(branded[0], unbranded)
+            branded[0].extend(i for i in unbranded if i not in misfits)
+            if misfits:
+                branded.append(misfits)
         elif unbranded:
             branded.append(unbranded)
-        for group in branded:
+        for group in (part for g in branded for part in _split_unbranded_by_price(g)):
             for set_ok in _split_sets(group):
                 for same_chain_ok in _split_same_chain(set_ok):
                     groups.extend(_split_cross_chain(same_chain_ok))
@@ -953,6 +1008,22 @@ def _split_same_chain(items: list[SilverItem]) -> list[list[SilverItem]]:
     return groups
 
 
+def _price_conflict(members: list[SilverItem], items: list[SilverItem]) -> bool:
+    """price_guard between a product's rows and the rows joining it: an
+    unbranded row against the branded ones, and two unbranded non-food rows
+    of different chains. Rows a merge brings along keep their own pairs."""
+    branded_m = [m for m in members if m.brand_id]
+    branded_i = [i for i in items if i.brand_id]
+    if branded_m and _price_misfits(branded_m, [i for i in items if not i.brand_id]):
+        return True
+    if branded_i and _price_misfits(branded_i, [m for m in members if not m.brand_id]):
+        return True
+    if branded_m or branded_i or not _nonfood([*members, *items]):
+        return False
+    return any(m.chain_id != i.chain_id and price_guard.nonfood_misfit((m.price, m.raw_string), (i.price, i.raw_string))
+               for m in members for i in items)
+
+
 def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     """Can `items` join existing gold product `gold_id` under the same rules
     as compatible_groups()?"""
@@ -975,14 +1046,15 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
     with conn.cursor() as cur:
         cur.execute(
             """select s.unit_type, s.package_size, s.size_value, s.size_unit, s.brand_id::text,
-                      s.chain_id::text, s.raw_string, s.category_id::text
+                      s.chain_id::text, s.raw_string, s.category_id::text, """ + _PRICE_SQL.format(s="s") + """
                from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
                where l.gold_product_id = %s""",
             (gold_id,),
         )
         members = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id=cat or "", unit_type=ut, size_value=sv,
-                              size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="")
-                   for ut, ps, sv, su, b, ch, raw, cat in cur.fetchall()]
+                              size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="",
+                              price=float(pr) if pr is not None else None)
+                   for ut, ps, sv, su, b, ch, raw, cat, pr in cur.fetchall()]
     # a chain already in the product only joins again with the same listing
     if any(m.chain_id == i.chain_id and not _same_listing(m.raw_string, i.raw_string) for m in members for i in items):
         return False
@@ -1002,6 +1074,8 @@ def _fits_existing(conn, gold_id: str, items: list[SilverItem]) -> bool:
         load_departments(conn)
     depts = {_department(i.category_id) for i in (*members, *items) if i.category_id}
     if len(depts) > 1:
+        return False
+    if _price_conflict(members, items):
         return False
     # learned brand lines, and a listing naming no line joining a product
     # whose listings do (variant_guard.line_conflict / names_no_line)
@@ -1158,6 +1232,7 @@ def sync(provider: str, like: str | None = None, limit: int | None = None, dry_r
         if not dry_run and (n := drop_foreign_store_brands(conn)):
             print(f"cleared a store brand from {n} other-chain listing(s)")
         load_brand_families(conn)
+        load_departments(conn)  # price_guard needs the non-food departments
         items = unmatched_silver_products(conn, like, limit, chains)
         print(f"{len(items)} silver_products row(s) with a category, not yet gold-matched"
               + (f" ({', '.join(chains)})" if chains else ""))
@@ -1499,14 +1574,16 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             # same guard as sync (2026-10-01): the merged-in product's rows
             # must fit the keeper — size, brand family, one listing per chain
             cur.execute(
-                """select s.chain_id::text, s.raw_string, s.unit_type, s.size_value, s.size_unit, s.package_size, s.brand_id::text
+                """select s.chain_id::text, s.raw_string, s.unit_type, s.size_value, s.size_unit, s.package_size, s.brand_id::text,
+                          s.category_id::text, """ + _PRICE_SQL.format(s="s") + """
                    from silver_products_gold_product l join silver_products s on s.id = l.silver_product_id
                    where l.gold_product_id = %s""",
                 (merge_id,),
             )
-            incoming = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id="", unit_type=ut, size_value=sv,
-                                   size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="")
-                        for ch, raw, ut, sv, su, ps, b in cur.fetchall()]
+            incoming = [SilverItem(id="", chain_id=ch, raw_string=raw, category_id=cat or "", unit_type=ut, size_value=sv,
+                                   size_unit=su, package_size=ps, brand_id=b, brand_raw=None, sale_type="",
+                                   price=float(pr) if pr is not None else None)
+                        for ch, raw, ut, sv, su, ps, b, cat, pr in cur.fetchall()]
             if not _fits_existing(conn, keep_id, incoming):
                 print(f"  refusing merge {merge_id} -> {keep_id}: size/brand/variant differ")
                 continue
