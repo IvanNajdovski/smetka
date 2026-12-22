@@ -1,11 +1,11 @@
 'use client';
 
-import { Combine } from '@/components/lists/list-book/combine';
+import { CombineDialog } from '@/components/lists/list-book/combine';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { HeartIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
+import { ArrowsRightLeftIcon, HeartIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
@@ -17,7 +17,10 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ShoppingListSummaryCard } from '@/components/cards/shopping-list-summary-card/shopping-list-summary-card.component';
 import { AccountShell } from '@/components/layouts/account-shell/account-shell.component';
 
+import { SearchInput } from '@/components/inputs/search-input/search-input.component';
+import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
+import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 
 import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.context.types';
@@ -39,14 +42,21 @@ export const ListsPage = () => {
   const router = useRouter();
   const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
     useShoppingList();
-  const torg = useTranslations('Organizer');
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
+  const [isCombining, setIsCombining] = useState(false);
   const [failed, setFailed] = useState(false);
   const ids = useMemo(() => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))], [lists]);
   const query = search.trim().toLowerCase();
   const shown = lists.filter((l) => matches(l, filter) && l.name.toLowerCase().includes(query));
+  // Pinned and Archived show once a list is in them; with neither, Active and
+  // All are the same lists, so there is nothing to filter
+  const chips = filters
+    .map((id) => ({ id, label: labels(id), count: lists.filter((l) => matches(l, id)).length }))
+    .filter((chip) => chip.count > 0 || chip.id === filter);
+  const hasFilters = filter !== 'active' || lists.some((l) => l.pinned || l.archived);
+  const activeLists = lists.filter((l) => !l.archived);
   const prices = useListProductsQuery(ids);
   const priceOf = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
@@ -86,13 +96,13 @@ export const ListsPage = () => {
     });
 
   const newListMenu = (
-    <Menu as="div" className="relative">
+    <Menu as="div" className="relative shrink-0">
       <MenuButton
         disabled={isBusy || !isSaved}
-        className="inline-flex items-center gap-1.5 rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        className="inline-flex items-center gap-1.5 rounded-control bg-teal px-3 py-2 text-sm sm:px-4 font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
       >
         <PlusIcon aria-hidden className="size-4" />
-        {tl('newList')}
+        {labels('newList')}
       </MenuButton>
       <MenuItems
         anchor="bottom end"
@@ -125,48 +135,58 @@ export const ListsPage = () => {
     </Menu>
   );
 
+  const actions = (
+    <div className="flex max-w-full min-w-0 items-center gap-2">
+      {newListMenu}
+      {/* several lists are picked on /shop's first step; one row always:
+          no icon on a phone, and the label truncates when it's still too long */}
+      {isSaved && activeLists.length > 1 ? (
+        <Link
+          href="/shop"
+          className="inline-flex min-w-0 items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          <ShoppingCartIcon aria-hidden className="size-4 shrink-0 text-teal max-sm:hidden" />
+          <span className="truncate">{labels('shopSeveral')}</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+
   return (
-    <AccountShell title={t('lists')} actions={newListMenu}>
-      <ListStatus />
+    <AccountShell title={t('lists')} actions={actions}>
+      <ListStatus isSaveStateHidden />
       <ContinueShopping className="mb-4" />
       {isSaved && (
-        <div className="mb-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              className="min-w-0 flex-1 rounded-card border border-line bg-surface p-2 text-sm"
-              type="search"
-              aria-label={labels('search')}
+        <div className="mb-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <SearchInput
+              className="min-w-0 flex-1"
+              label={labels('search')}
               placeholder={labels('search')}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
             />
-            {/* several lists are picked on /shop's first step */}
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-1.5 rounded-control bg-foreground px-4 py-2 text-sm font-semibold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            >
-              <ShoppingCartIcon aria-hidden className="size-4" />
-              {torg('shopSeveral')}
-            </Link>
-            <Combine />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {filters.map((key) => (
+            <SaveStatusIcon />
+            {activeLists.length > 0 ? (
               <button
                 type="button"
-                key={key}
-                disabled={key !== 'all' && !lists.some((l) => matches(l, key))}
-                aria-pressed={filter === key}
-                onClick={() => setFilter(key)}
-                className={
-                  'rounded-control px-3 py-2 text-sm font-medium disabled:opacity-50 ' +
-                  (filter === key ? 'bg-foreground text-background' : 'bg-surface text-slate')
-                }
+                title={labels('organize')}
+                onClick={() => setIsCombining(true)}
+                className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line bg-surface text-sm font-medium text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal sm:px-3"
               >
-                {labels(key)} · {lists.filter((l) => matches(l, key)).length}
+                <ArrowsRightLeftIcon aria-hidden className="size-5" />
+                <span className="max-sm:sr-only">{labels('organize')}</span>
               </button>
-            ))}
+            ) : null}
           </div>
+          {hasFilters ? (
+            <FilterChipRow
+              label={t('lists')}
+              options={chips}
+              value={filter}
+              onChange={(id) => setFilter((id as (typeof filters)[number]) ?? 'active')}
+            />
+          ) : null}
         </div>
       )}
       {failed && (
@@ -222,6 +242,7 @@ export const ListsPage = () => {
             ))}
         </ul>
       )}
+      {isCombining && <CombineDialog close={() => setIsCombining(false)} />}
     </AccountShell>
   );
 };

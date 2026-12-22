@@ -76,7 +76,7 @@ kind-by-kind to what each app actually ends up needing):
 - `components/indicators/` — loaders, skeletons, and other status/progress
   indicators (web `save-status-icon`: whether the account's lists are
   saved, one icon (tick, turning arrows, a warning that retries), beside
-  `/shop`'s location line; `diet-badges`: the product page's known diet facts as
+  `/shop`'s location line and `/lists`' search; `diet-badges`: the product page's known diet facts as
   token-colored badges; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)
