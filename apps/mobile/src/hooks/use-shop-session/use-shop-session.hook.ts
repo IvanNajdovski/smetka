@@ -288,6 +288,22 @@ export const useShopSession = (): IShopSession => {
     }
   };
 
+  // drops this shopping and leaves the lists alone. A guest's lines are their
+  // one list: only the ticks go, and what was left out comes back
+  const canCancel = mode === 'trip' || items.length > 0;
+  const cancel = async () => {
+    if (mode === 'trip') return discard();
+    if (mode === 'draft') return setDraft({ ...EMPTY_SHOP_DRAFT });
+    items.filter((i) => i.checked).forEach((i) => list.toggleChecked(i.id));
+    guestRemoved.forEach((i) => {
+      list.add(i);
+      if (i.qty !== 1) list.setQty(i.id, i.qty);
+    });
+    setGuestRemoved([]);
+    setGuestBudget(null);
+    void StorageServices.delete(SHOP_GUEST_BUDGET_STORAGE_KEY);
+  };
+
   const saveAsList = (name: string) => importList(name, items);
 
   // the draft, per account, read once the account is known and kept on change
@@ -343,7 +359,8 @@ export const useShopSession = (): IShopSession => {
     canUndoFinish: Boolean(finished),
     forgetFinish: () => setFinished(undefined),
     startOver,
-    discard,
+    canCancel,
+    cancel,
     saveAsList,
     has: (id: string) => items.some((i) => i.id === id),
   };

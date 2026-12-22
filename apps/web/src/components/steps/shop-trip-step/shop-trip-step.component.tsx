@@ -21,7 +21,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // stop of the picked trip, with its store and subtotal; what no stop has
 // last), ticked off as they go in the basket (a ticked one sinks and greys).
 // Finish: signed in, what was bought is ticked on the lists it came from.
-export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onSaveAsList }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onCancel, onSaveAsList }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const tl = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -139,7 +139,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
           <div role="alert" className="flex flex-wrap items-center gap-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
             <span className="min-w-0 flex-1">{t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}</span>
             {session.mode === 'trip' ? (
-              <ConfirmButton className="text-xs" onConfirm={() => void session.discard().then(onFinished)} confirmLabel={t('endAnywayConfirm')}>
+              <ConfirmButton className="text-xs" onConfirm={onCancel} confirmLabel={t('endAnywayConfirm')}>
                 {t('endAnyway')}
               </ConfirmButton>
             ) : null}

@@ -12,6 +12,7 @@ import { AccountError } from '@/components/indicators/account-error/account-erro
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
+import { EndShoppingCard } from '@/components/cards/end-shopping-card/end-shopping-card.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { SaveListModal } from '@/components/modals/save-list-modal/save-list-modal.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
@@ -70,6 +71,8 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const [step, setStep] = useState<ShopStepEnum>();
   const [notice, setNotice] = useState<string>();
   const [error, setError] = useState<string>();
+  // Cancel was tapped: "End this shopping?" shows
+  const [isEndAsked, setIsEndAsked] = useState(false);
   // a list's "Shop now" while a trip on other lists is under way
   const [pendingList, setPendingList] = useState<string>();
   const [isSaveOpen, setIsSaveOpen] = useState(false);
@@ -165,10 +168,23 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     else setIsFinishFailed(true);
   };
   const onFinished = () => {
+    setIsEndAsked(false);
     setIsFinishFailed(false);
     // the next trip starts from the suggestion again
     pick(undefined);
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
+    go(ShopStepEnum.Products);
+  };
+  const askEnd = () => {
+    setIsEndAsked(true);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+  const cancelTrip = async () => {
+    await session.cancel();
+    setIsEndAsked(false);
+    setIsFinishFailed(false);
+    pick(undefined);
+    setNotice(t('cancelledTrip'));
     go(ShopStepEnum.Products);
   };
 
@@ -240,7 +256,22 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
-        <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1">
+            <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
+          </View>
+          {session.canCancel && !isEndAsked ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={askEnd}
+              className="active:opacity-60"
+            >
+              <Text className="text-sm font-medium text-slate">{t('cancelTrip')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {isEndAsked && session.canCancel ? <EndShoppingCard onEnd={cancelTrip} onKeep={() => setIsEndAsked(false)} /> : null}
         {session.mode === 'guest' && !isAuthenticated ? (
           <Pressable accessibilityRole="link" onPress={() => router.push('/login')}>
             <Text className="text-sm text-slate">
@@ -262,7 +293,12 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
 
         <Stepper
           current={open}
-          onSelect={(index) => (index === ShopStepEnum.Shopping && !canShop ? void startShopping() : go(index))}
+          onSelect={(index) => {
+          // what was said about the last trip, unless it still offers Undo
+          if (!session.canUndoFinish) setNotice(undefined);
+          if (index === ShopStepEnum.Shopping && !canShop) void startShopping();
+          else go(index);
+        }}
           steps={[
             { label: t('stepProducts'), isDone: open > ShopStepEnum.Products },
             { label: t('stepWhere'), isDone: open > ShopStepEnum.Where, isDisabled: session.items.length === 0 },
@@ -321,7 +357,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             priceOf={priceOf}
             isPriced={isPriced}
             isFinishFailed={isFinishFailed}
-            onFinished={onFinished}
+            onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
             onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         )}

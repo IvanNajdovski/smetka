@@ -9,7 +9,7 @@ export interface IShopTripStepProps {
   isPriced: boolean;
   /** Finish was refused: offer "End the trip anyway" */
   isFinishFailed: boolean;
-  /** the trip is over (finished or ended) */
-  onFinished: () => void;
+  /** signed in: end the trip without ticking anything on the lists */
+  onCancel: () => void;
   onSaveAsList?: () => void;
 }

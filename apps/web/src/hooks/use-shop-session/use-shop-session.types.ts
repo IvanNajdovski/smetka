@@ -55,8 +55,10 @@ export interface IShopSession {
   /** Undo's time is up */
   forgetFinish: () => void;
   startOver: () => Promise<void>;
-  /** signed in: ends the trip without ticking anything on its lists */
-  discard: () => Promise<void>;
+  /** there is something to cancel */
+  canCancel: boolean;
+  /** ends this shopping on any step, with nothing ticked on the lists; rejects when the trip couldn't be deleted */
+  cancel: () => Promise<void>;
   /** signed in: the products as a new list; resolves to its id */
   saveAsList: (name: string) => Promise<string>;
   has: (id: string) => boolean;

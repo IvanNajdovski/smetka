@@ -3,6 +3,7 @@ import { AppIconEnum } from './app-icon.types';
 // Heroicons 24/outline path data (the set apps/web uses), copied from
 // @heroicons/react so both apps draw the same icons; *Solid ones are filled
 export const APP_ICON_PATHS: Record<AppIconEnum, string[]> = {
+  [AppIconEnum.Close]: ['M6 18 18 6M6 6l12 12'],
   [AppIconEnum.ChevronDown]: ['m19.5 8.25-7.5 7.5-7.5-7.5'],
   [AppIconEnum.Check]: ['M4 12l5 5L20 6'],
   [AppIconEnum.Basket]: ['M3 9h18l-2 11H5L3 9ZM7 9l4-6m6 6-4-6M9 13v3m6-3v3'],

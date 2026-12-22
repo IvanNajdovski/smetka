@@ -46,7 +46,7 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   The "sum or highest quantity" choice goes: quantities are summed and edited
   on the line.
 - An unfinished trip shows as **Continue shopping · 7 of 17** on the home
-  screen and the lists page.
+  screen and the lists page. Its ✕ ends the trip, once confirmed.
 
 ### 2. One answer
 
@@ -167,6 +167,10 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   on the source lists. Write the finish only when the toast closes, or
   reverse it on Undo; either way history ends with no entry for an undone
   finish.
+- **Cancel** sits at the top of every step (the owner's ask on
+  2026-12-22). It asks **End this shopping?** in place, as the banner's ✕
+  does; then the trip or draft goes, with nothing ticked on its lists. A
+  guest keeps their one list and only loses the ticks.
 - Leaving without finishing keeps the trip available for 24 hours of
   inactivity. Then apply the same completion rules. Manual completion and
   timeout must never create duplicate history entries (the API's finish

@@ -17,7 +17,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // products by stop (one section per store of the trip, with its subtotal;
 // what no stop has last), ticked off as they go in the basket. Finish is
 // the screen's action bar; a refused one shows here with "End the trip anyway".
-export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onFinished, onSaveAsList }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onCancel, onSaveAsList }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const today = useTranslations('Today');
   const { locale } = useLocale();
@@ -116,7 +116,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
             <ConfirmButton
               label={t('endAnyway')}
               confirmLabel={t('endAnywayConfirm')}
-              onConfirm={() => void session.discard().then(onFinished)}
+              onConfirm={onCancel}
             />
           ) : null}
         </View>
