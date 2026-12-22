@@ -69,7 +69,7 @@ export const ProductCategoryRow = ({ row, hrefOf, onViewAll, subcategoryId, onSu
       ) : picked && sub.isError && !items.length ? (
         <ProductsLoadFailed onRetry={() => void sub.refetch()} />
       ) : (
-        <HighlightProductList products={items} showOffers />
+        <HighlightProductList products={items} showOffers currentCategoryId={picked?.category.id ?? row.category.id} />
       )}
     </section>
   );

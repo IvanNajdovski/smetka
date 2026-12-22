@@ -63,6 +63,9 @@ export interface ILandingProduct {
   marketPrice?: number;
   /** the gold product's brand (its own spelling; `nameEn` when it has one) */
   brand?: ILandingBrandRef;
+  /** its subcategory, only when it has no brand (loose fruit, meat): the card
+   *  names it on the brand's line. A display fallback, never a brand */
+  category?: ILandingCategoryRef;
   /** Total quantity across all listed contents, including items without a linked product. */
   packItemCount?: number;
   /** Linked parts' brands in contents order, once each. */
@@ -269,6 +272,11 @@ export interface ILandingDepartmentRef {
   name: string;
   nameEn?: string;
   nameSq?: string;
+}
+
+/** a subcategory with the department it's in (both make its page's URL) */
+export interface ILandingCategoryRef extends ILandingDepartmentRef {
+  department: ILandingDepartmentRef;
 }
 
 /** GET /landing/brands: one page of the home brand section (brands with a

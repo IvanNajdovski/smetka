@@ -207,6 +207,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             isFetchingNextPage={list.isFetchingNextPage}
             onLoadMore={() => list.fetchNextPage()}
             emptyText={q ? t('noMatch', { q }) : t('empty')}
+            currentCategoryId={categoryId}
           />
         ) : rowsQuery.isError && !rows.length ? (
           <ProductsLoadFailed onRetry={() => void rowsQuery.refetch()} />

@@ -18,7 +18,7 @@ const ARROW_CLASS =
 // products, the brand section's): drag or use the arrows (shown only when
 // there's more that way); a drag here never moves an outer carousel.
 // `onEndReached` fires at the end of the row, to load the next page.
-export const HighlightProductList = ({ products, showOffers = false, onEndReached }: IHighlightProductListProps) => {
+export const HighlightProductList = ({ products, showOffers = false, currentCategoryId, onEndReached }: IHighlightProductListProps) => {
   const t = useTranslations('Carousel');
   const [viewportRef, emblaApi] = useEmblaCarousel({ align: 'start', dragFree: true, containScroll: 'trimSnaps', watchDrag: ownDragOnly });
   const onEndRef = useRef(onEndReached);
@@ -54,6 +54,7 @@ export const HighlightProductList = ({ products, showOffers = false, onEndReache
             <li key={product.goldProductId} className="grid min-w-0 shrink-0 grow-0 basis-[88%] pl-3 sm:basis-1/3 lg:basis-1/4">
               <ProductCard
                 product={product}
+                currentCategoryId={currentCategoryId}
                 offers={showOffers && 'offers' in product ? product.offers : undefined}
               />
             </li>

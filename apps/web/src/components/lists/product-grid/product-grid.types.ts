@@ -23,6 +23,8 @@ export interface IProductGridProps {
   onLoadMore: () => void;
   /** shown when nothing is listed */
   emptyText: string;
+  /** the subcategory the list is narrowed to (cards don't repeat it) */
+  currentCategoryId?: string;
   /** actions under each card (My products) */
   cardFooter?: (product: ILandingCompareProduct) => ReactNode;
 }

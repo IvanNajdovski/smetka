@@ -1074,7 +1074,8 @@ and the chain's own price (unless it's all the chain has).
 
 Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
-`attachBrands()`). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
+`attachBrands()`), or, only without a brand, its subcategory with its
+department (`category`: a display fallback, never store it as a brand). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
 is the compare list (`ids=a,b,…`, up to 300: only those, uncached, each with its `department`: the shopping list's lines and groups): every comparable product that day (priced like the
 deals, any department) with every chain's price, paged (24 by default, 60
 max). The query reads every current store price (seconds), so
