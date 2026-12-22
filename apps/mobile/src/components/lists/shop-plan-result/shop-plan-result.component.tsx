@@ -107,11 +107,26 @@ export const ShopPlanResult = ({
 
   return (
     <View className="gap-4">
-      <Text className="text-sm text-slate">
-        {result.area === ShopPlanAreaEnum.Nearby
-          ? t('nearby', { km: result.radiusKm ?? 0 })
-          : t('inTown', { town: result.town ?? '' })}
-      </Text>
+      <View className="-mb-2 flex-row items-center justify-between gap-3">
+        <Text className="shrink text-sm text-slate">
+          {result.area === ShopPlanAreaEnum.Nearby
+            ? t('nearby', { km: result.radiusKm ?? 0 })
+            : t('inTown', { town: result.town ?? '' })}
+        </Text>
+        {choices.length > 1 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showOptions }}
+            hitSlop={10}
+            onPress={toggleOptions}
+            className="shrink-0 active:opacity-60"
+          >
+            <Text className="text-sm font-medium text-teal">
+              {showOptions ? t('hideOptions') : `${t('otherOptions')} (${choices.length - shown.length})`}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       {preferredChainIds.length > 0 && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
         <>
           <ScrollView horizontal contentContainerClassName="gap-2 pb-2" showsHorizontalScrollIndicator={false}>
@@ -159,18 +174,6 @@ export const ShopPlanResult = ({
           {altText ? (
             <Pressable accessibilityRole="button" onPress={pickAlternative} className="py-1">
               <Text className="text-base font-medium text-teal">{altText} →</Text>
-            </Pressable>
-          ) : null}
-          {choices.length > 1 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showOptions }}
-              onPress={toggleOptions}
-              className="py-1"
-            >
-              <Text className="text-sm text-slate underline">
-                {showOptions ? t('hideOptions') : `${t('otherOptions')} (${choices.length - shown.length})`}
-              </Text>
             </Pressable>
           ) : null}
         </>

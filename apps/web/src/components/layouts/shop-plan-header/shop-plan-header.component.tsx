@@ -20,8 +20,8 @@ import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 // The top of the shopping list: "Where to buy", where (layouts/shop-location-bar,
 // unless the page shows it elsewhere), every choice as a store tab with the
 // answer (docs/shopping-flow.md, section 2) picked, and the one line under
-// them (the split it passed over, or back to one store). "Hide options"
-// leaves the picked one alone, and stays that way on this device. Picking one prices the list
+// them (the split it passed over, or back to one store). "Hide options", over
+// them on the right, leaves the picked one alone, and stays that way on this device. Picking one prices the list
 // under it there; the trip (map, stops) follows the list
 // (layouts/shop-plan-panel). On top so a phone sees the answer first.
 const FIX =
@@ -42,6 +42,16 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
         {/* where: near the visitor (their location or pin), or a town; in the
             list it sits in the tab row instead */}
         {showLocation ? <ShopLocationBar shop={shop} /> : null}
+        {plan && trip && plan.stores.length > 0 && tabs.length > chosen.length ? (
+          <button
+            type="button"
+            aria-expanded={showOptions}
+            onClick={toggleOptions}
+            className="ml-auto rounded-control px-2 py-1 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+          >
+            {showOptions ? tl('hideOptions') : `${tl('otherOptions')} (${tabs.length - chosen.length})`}
+          </button>
+        ) : null}
       </div>
 
       {planQuery.isError ? <FormBanner tone="error">{t('error')}</FormBanner> : null}
@@ -94,16 +104,6 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
             >
               <span>{alternativeLine.text}</span>
               <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
-            </button>
-          ) : null}
-          {tabs.length > chosen.length ? (
-            <button
-              type="button"
-              aria-expanded={showOptions}
-              onClick={toggleOptions}
-              className="mt-2 block text-sm text-ink-2 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-teal"
-            >
-              {showOptions ? tl('hideOptions') : `${tl('otherOptions')} (${tabs.length - chosen.length})`}
             </button>
           ) : null}
           {shop.canShopOnly && anchor ? (
