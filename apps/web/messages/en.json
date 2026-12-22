@@ -591,6 +591,11 @@
     "title": "Сметка — shopping, made easier",
     "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
   },
+  "PriceVerdict": {
+    "lowest": "Lowest in {days} days",
+    "good": "Good price",
+    "high": "Higher than usual"
+  },
   "ProductCard": {
     "itemsInside": "{count, plural, one {{count} item inside} other {{count} items inside}}",
     "viewContents": "View contents of {name} ({count, plural, one {{count} item} other {{count} items}})",
@@ -1657,6 +1662,7 @@
     "budgetPlaceholder": "No budget",
     "budgetShort": "Budget {amount}",
     "budgetLeft": "{amount} under budget",
+    "budgetLeftPartial": "{amount} left for {count, plural, one {# product} other {# products}} without a price",
     "budgetOver": "{amount} over budget",
     "settingsError": "Couldn't save your chains. Try again.",
     "shopFrom": "Shop from",
@@ -1695,6 +1701,13 @@
     "finishHintTrip": "Ticks what you bought on the lists it came from.",
     "finishFailed": "Couldn't finish. Try again.",
     "finishFailedTrip": "Couldn't finish: a list changed while you were shopping, so its ticks can't be matched.",
+    "cancelTrip": "Cancel",
+    "endQuestion": "End this shopping?",
+    "endHint": "The ticks from this shopping are lost. Your lists stay as they were.",
+    "endYes": "End shopping",
+    "endNo": "Keep shopping",
+    "cancelledTrip": "Shopping cancelled. Your lists are as they were.",
+    "cancelFailed": "Couldn't cancel. Try again.",
     "endAnyway": "End the trip anyway",
     "endAnywayConfirm": "Tap again: nothing is ticked on the lists",
     "finished": "Done. The products you ticked are off.",

@@ -22,6 +22,7 @@ import { LocalStorageService } from '@/utils/services/local-storage.services';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
 import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
+import { EndShoppingCard } from '@/components/cards/end-shopping-card/end-shopping-card.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
 import { ShopProductsStep } from '@/components/steps/shop-products-step/shop-products-step.component';
@@ -70,6 +71,8 @@ export const ShopPage = () => {
   const [step, setStep] = useState<ShopStepEnum | undefined>(undefined);
   const [notice, setNotice] = useState<string>();
   const [error, setError] = useState<string>();
+  // Cancel was tapped: "End this shopping?" shows
+  const [isEndAsked, setIsEndAsked] = useState(false);
   // a list's "Shop now" while another trip is under way
   const [pendingList, setPendingList] = useState<string>();
 
@@ -141,7 +144,15 @@ export const ShopPage = () => {
     } else setError(t('finishFailed'));
   };
   const onFinished = () => {
+    setIsEndAsked(false);
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
+    go(ShopStepEnum.Products);
+  };
+
+  const cancelTrip = async () => {
+    await session.cancel();
+    setIsEndAsked(false);
+    setNotice(t('cancelledTrip'));
     go(ShopStepEnum.Products);
   };
 
@@ -227,6 +238,16 @@ export const ShopPage = () => {
           <div className="flex min-w-0 items-center gap-1">
             <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} className="border border-line bg-surface" />
             <SaveStatusIcon />
+            {session.canCancel && !isEndAsked ? (
+              <button
+                type="button"
+                disabled={session.isBusy}
+                onClick={() => setIsEndAsked(true)}
+                className="shrink-0 rounded-control px-2 py-1 text-sm font-medium text-slate hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal disabled:opacity-50"
+              >
+                {t('cancelTrip')}
+              </button>
+            ) : null}
           </div>
         </div>
         {session.mode === 'guest' && SIGNUP_ENABLED && !isAuthenticated ? (
@@ -241,6 +262,7 @@ export const ShopPage = () => {
           </p>
         ) : null}
       </div>
+      {isEndAsked && session.canCancel ? <EndShoppingCard onEnd={cancelTrip} onKeep={() => setIsEndAsked(false)} /> : null}
       <ListStatus isSaveStateHidden />
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} /> : null}
 
@@ -248,7 +270,12 @@ export const ShopPage = () => {
       <Stepper
         label={t('stepsLabel')}
         current={open}
-        onSelect={(index) => (index === ShopStepEnum.Shopping && !canShop ? void startShopping() : go(index))}
+        onSelect={(index) => {
+          // what was said about the last trip, unless it still offers Undo
+          if (!session.canUndoFinish) setNotice(undefined);
+          if (index === ShopStepEnum.Shopping && !canShop) void startShopping();
+          else go(index);
+        }}
         steps={[
           { label: t('stepProducts'), isDone: open > ShopStepEnum.Products },
           { label: t('stepWhere'), isDone: open > ShopStepEnum.Where, isDisabled: session.items.length === 0 },
@@ -319,6 +346,7 @@ export const ShopPage = () => {
           priceOf={priceOf}
           isPriceLoading={prices.isLoading}
           onFinished={onFinished}
+          onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
           onSaveAsList={session.mode === 'guest' ? undefined : saveAsList}
         />
       )}

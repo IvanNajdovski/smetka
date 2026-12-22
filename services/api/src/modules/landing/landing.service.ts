@@ -34,6 +34,9 @@ import type {
   ISitemapEntries,
   IProductPage,
   IProductPackRef,
+  IProductPriceCheck,
+  IProductPriceCheckResult,
+  IProductPriceChecks,
   IProductRedirect,
   TLandingDeal,
   ILandingBrandsPage,
@@ -71,6 +74,9 @@ import {
   PRICE_LEVEL_MIN_COMPARED,
   PRICE_MOVE_MIN_SHARE,
   PRICE_MOVES_MIN_COMPARED,
+  PRICE_CHECK_CACHE_MAX,
+  PRICE_CHECK_CACHE_MS,
+  PRICE_CHECK_DAYS,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
@@ -91,6 +97,7 @@ import {
   pickHighlights,
   priceLevels,
   priceMovesByChain,
+  priceCheckOf,
   posnoOf,
   productsKey,
   sizeLabelOf,
@@ -365,6 +372,8 @@ export class LandingService implements OnApplicationBootstrap {
   private collectionTable?: Promise<boolean>;
   private newProductsSlot: ICacheSlot<INewProducts> = {};
   private similarSlots = new Map<string, ICacheSlot<unknown>>();
+  /** "Is this a good price?" per product, no answer included */
+  private priceChecks = new Map<string, { day: string; at: number; check?: IProductPriceCheck }>();
 
   constructor(@Inject('DRIZZLE_DB') private readonly db: TDrizzleDB) {}
 
@@ -2215,6 +2224,102 @@ export class LandingService implements OnApplicationBootstrap {
     const list = [...chains.values()].sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name));
     // a national list's one "store" isn't a store to show
     return { day, chains: list.map((c) => (c.oneList ? { ...c, stores: [] } : c)) };
+  }
+
+  /** "Is this a good price?" on the product page */
+  async productPriceCheck(id: string): Promise<IProductPriceCheckResult> {
+    const check = (await this.productPriceChecks([id])).checks[id];
+    return check ? { check } : {};
+  }
+
+  /**
+   * The same answer for the products on screen, by id; one without an answer
+   * is left out. Each answer is kept in memory for an hour.
+   */
+  async productPriceChecks(ids: string[]): Promise<IProductPriceChecks> {
+    const day = await this.priceDay();
+    if (!day) return { checks: {} };
+    const now = Date.now();
+    const known = (id: string) => {
+      const kept = this.priceChecks.get(id);
+      return kept && kept.day === day && now - kept.at < PRICE_CHECK_CACHE_MS ? kept : undefined;
+    };
+    const wanted = [...new Set(ids)];
+    const found = new Map(wanted.flatMap((id) => (known(id) ? [[id, known(id)?.check] as const] : [])));
+    const missing = wanted.filter((id) => !found.has(id));
+    if (missing.length > 0) {
+      const asked = await this.computePriceChecks(day, missing);
+      for (const id of missing) {
+        const check = asked.get(id);
+        found.set(id, check);
+        // the oldest go first
+        this.priceChecks.delete(id);
+        this.priceChecks.set(id, { day, at: now, check });
+      }
+      for (const id of this.priceChecks.keys()) {
+        if (this.priceChecks.size <= PRICE_CHECK_CACHE_MAX) break;
+        this.priceChecks.delete(id);
+      }
+    }
+    return { checks: Object.fromEntries([...found].flatMap(([id, check]) => (check ? [[id, check]] : []))) };
+  }
+
+  /**
+   * Today's cheapest offer (gold_chain_prices, so it is the page's) against
+   * each chain's median on the days before it, from the price_stores spans
+   * (gold_chain_prices keeps a week) by the same rules.
+   */
+  private async computePriceChecks(day: string, ids: string[]): Promise<Map<string, IProductPriceCheck>> {
+    const rows = await this.db.execute<{ gold_id: string; chain_id: string; day: string; price: number }>(sql`
+      with product as (
+        select g.id, coalesce(d.name_en = 'Fruit & Vegetables', false) as produce
+        from gold_products g
+        left join categories c on c.id = g.category_id
+        left join categories d on d.id = coalesce(c.parent_id, c.id)
+        where g.id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)}) and g.status = 'released'
+      ),
+      days as (
+        select (${day}::date - n)::date as day from generate_series(1, ${PRICE_CHECK_DAYS - 1}::int) n
+      ),
+      priced as (
+        select product.id as gold_id, cp.chain_id, cp.day, cp.price
+        from gold_chain_prices cp join product on product.id = cp.gold_product_id
+        where cp.day = ${day}::date and not cp.second_class and cp.price > 0
+        union all
+        select product.id, r.chain_id, days.day, percentile_cont(0.5) within group (order by p.price::float8)
+        from product
+        join silver_products_gold_product l on l.gold_product_id = product.id
+        join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
+        join raw_products r on r.silver_product_id = s.id and not (r.second_class and product.produce)
+        join prices p on p.raw_product_id = r.id and p.price > 0.2
+        join price_stores ps on ps.price_id = p.id
+        join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+        join days on days.day between ps.first_seen and ps.last_seen
+        group by 1, 2, 3
+      )
+      select x.gold_id, x.chain_id, x.day::text as day, x.price::float8 as price
+      from priced x
+      join chains ch on ch.id = x.chain_id and ch.enabled
+      where not exists (
+        select 1 from unconfirmed_prices u
+        where u.day = x.day and u.chain_id = x.chain_id and u.gold_product_id = x.gold_id
+      )`);
+    const byProduct = new Map<string, { chainId: string; day: string; price: number }[]>();
+    for (const r of rows) {
+      const of = byProduct.get(r.gold_id) ?? [];
+      of.push({ chainId: r.chain_id, day: r.day, price: Number(r.price) });
+      byProduct.set(r.gold_id, of);
+    }
+    return new Map(
+      [...byProduct].flatMap(([id, all]) => {
+        const check = priceCheckOf(
+          day,
+          all.filter((r) => r.day === day),
+          all.filter((r) => r.day !== day),
+        );
+        return check ? [[id, check] as const] : [];
+      }),
+    );
   }
 
   /** where a merged-away product's page went: follows gold_product_redirects

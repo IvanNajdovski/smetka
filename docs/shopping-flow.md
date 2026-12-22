@@ -46,7 +46,7 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   The "sum or highest quantity" choice goes: quantities are summed and edited
   on the line.
 - An unfinished trip shows as **Continue shopping · 7 of 17** on the home
-  screen and the lists page.
+  screen and the lists page. Its ✕ ends the trip, once confirmed.
 
 ### 2. One answer
 
@@ -87,8 +87,11 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
     farther**.
   If the split is selected, offer the single store with its price,
   coverage and distance instead.
-- The other plans move behind **Other options**; the 1/2/3-store tabs go.
-- The map sits inside the answer, collapsed (**Show route**), not as a step.
+- Every other plan shows beside the answer; **Hide options** leaves the
+  answer alone and is remembered on the device (the owner's call on
+  2026-12-22: nothing hidden for the user to find). The 1/2/3-store tabs go.
+- The map sits open inside the answer, not as a step; **Hide route** folds
+  it and is remembered too.
 - Plain words for prices:
   - **No price at Ramstore** for a product a store's list doesn't carry.
     Never "unavailable" or "out of stock": we can't know that (Vero's "Не" is
@@ -129,7 +132,8 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   When set, show **Estimated 1,240 / 2,000 den** on the plan and **In basket
   740 / 2,000 den** while shopping. A missing price makes the estimate low,
   so the budget line carries the coverage too: **Estimated 1,240 / 2,000
-  den · 15 of 17 priced**. Allow shoppers to exceed the budget without a
+  den · 15 of 17 priced**, and what's left is **300 den left for 2 products
+  without a price**, never "under budget". Allow shoppers to exceed the budget without a
   prompt. Clearing it hides the indicator.
 - When nothing matches, say so and offer the two fixes in place: **Show
   stores up to 10 km** and **Include all markets**. The basket stays.
@@ -164,6 +168,10 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   on the source lists. Write the finish only when the toast closes, or
   reverse it on Undo; either way history ends with no entry for an undone
   finish.
+- **Cancel** sits at the top of every step (the owner's ask on
+  2026-12-22). It asks **End this shopping?** in place, as the banner's ✕
+  does; then the trip or draft goes, with nothing ticked on its lists. A
+  guest keeps their one list and only loses the ticks.
 - Leaving without finishing keeps the trip available for 24 hours of
   inactivity. Then apply the same completion rules. Manual completion and
   timeout must never create duplicate history entries (the API's finish

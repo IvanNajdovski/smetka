@@ -2,16 +2,26 @@ import type { IChainDirectory } from '@smetka/shared-types';
 import type { Point } from '@/components/maps/route.helpers';
 
 export type Place = Point | { town: string };
+/** how far "nearby" reaches, from the shopper or from the middle of their town */
+export const NEARBY_KM = 50;
+
+const middle = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+// every store with an exact pin around the place, nearest first
 export function localStores(directory: IChainDirectory | undefined, place?: Place) {
   if (!place) return [];
-  const rows = (directory?.chains ?? []).flatMap(({ chain, stores }) =>
-    stores.flatMap((store) => {
-      if (store.approximate || store.lat == null || store.lng == null) return [];
-      if ('town' in place && store.city?.trim().toLowerCase() !== place.town.trim().toLowerCase()) return [];
-      const distance = 'lat' in place ? Math.hypot((store.lat - place.lat) * 111, (store.lng - place.lng) * 83) : 0;
-      if (distance > 30) return [];
-      return [{ chain, lat: store.lat, lng: store.lng, name: store.name, address: store.address, distance }];
-    }),
+  const pins = (directory?.chains ?? []).flatMap(({ chain, stores }) =>
+    stores.flatMap(({ id, name, address, city, lat, lng, approximate }) =>
+      approximate || lat == null || lng == null ? [] : [{ id, chain, name, address, city, lat, lng }],
+    ),
   );
-  return rows.sort((a, b) => a.distance - b.distance);
+  const isInTown = (city?: string) => 'town' in place && city?.trim().toLowerCase() === place.town.trim().toLowerCase();
+  const own = pins.filter((pin) => isInTown(pin.city));
+  if ('town' in place && !own.length) return [];
+  const centre = 'lat' in place ? place : { lat: middle(own.map((s) => s.lat)), lng: middle(own.map((s) => s.lng)) };
+  return pins
+    .map((pin) => ({ ...pin, distance: Math.hypot((pin.lat - centre.lat) * 111, (pin.lng - centre.lng) * 83) }))
+    .filter((pin) => isInTown(pin.city) || pin.distance <= NEARBY_KM)
+    .sort((a, b) => a.distance - b.distance);
 }
+export type HomeStore = ReturnType<typeof localStores>[number];

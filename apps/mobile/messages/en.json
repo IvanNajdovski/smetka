@@ -134,7 +134,7 @@
     "scan": "Scan",
     "scanLabel": "Scan a receipt · Compare by barcode",
     "list": "List",
-    "me": "Me"
+    "me": "More"
   },
   "Today": {
     "saving": "Today the same products cost {amount} less at {store} than at {own}.",
@@ -152,10 +152,6 @@
     "shareStop": "Stop sharing",
     "shareFailed": "That didn’t work. Try again.",
     "cancel": "Cancel",
-    "saving": "Save {amount} by splitting this trip",
-    "morning": "Good morning",
-    "day": "Good afternoon",
-    "evening": "Good evening",
     "spotlight": "Deal of the day",
     "favourites": "Favourite stores",
     "pin": "Tap a market to show it first.",
@@ -164,8 +160,6 @@
     "aim": "Point the camera at the barcode on the package.",
     "receipt": "Scan a receipt",
     "rescan": "Scan another product",
-    "buyAgain": "Buy again",
-    "fromReceipt": "Open a receipt to add its products to your list.",
     "restore": "Add matched products ({count})",
     "worth": "What it would cost today",
     "paid": "You paid",
@@ -182,20 +176,13 @@
     "mapError": "Could not open the map."
   },
   "Dashboard": {
+    "km": "{km} km",
     "noPins": "No exact store locations here. Choose another area.",
-    "start": "Shop smarter",
-    "intro": "Add products and compare prices across stores.",
-    "create": "Create a list",
     "map": "Map",
     "favourites": "Favourites",
     "deals": "Deals",
     "nearby": "Nearby stores",
-    "pick": "Choose town",
-    "done": "All items in the basket",
-    "remaining": "Still to buy",
-    "save": "Save {amount} at {count} stores",
-    "open": "Open list",
-    "route": "Your route"
+    "pick": "Choose town"
   },
   "Home": {
     "greeting": "Know what your groceries actually cost.",
@@ -204,7 +191,7 @@
     "scanAction": "Scan a receipt",
     "signInAction": "Sign in to scan receipts",
     "dealsTitle": "Today's promotions",
-    "seeAll": "See all",
+    "seeAll": "View all",
     "myDealsTitle": "Deals on my products",
     "myProducts": "My products",
     "monthTitle": "Spent in {month}",
@@ -214,17 +201,16 @@
     "vsLastMonthSame": "same as last month ({amount})",
     "cheapestNearby": "Cheapest store for it nearby, {km} km",
     "cheapestInTown": "Cheapest store for it in {town}",
-    "missingCount": "{count, plural, one {# product not there} other {# products not there}}",
     "inflationTitle": "My inflation",
     "inflationText": "Your basket from your receipts, same products at the same chains, at today’s prices against then.",
     "inflationPeriod": "vs {months} months ago",
     "listTitle": "Start a shopping list",
     "listTextPhone": "Add products from Search, then see which store near you has them for the least. Your list is saved on this phone.",
     "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too.",
-    "listAction": "Find products",
     "listSignIn": "Sign in to keep several lists"
   },
   "List": {
+    "saving": "Saving…",
     "title": "Shopping list",
     "empty": "Your list is empty. Add products from Search.",
     "findProducts": "Find products",
@@ -267,10 +253,21 @@
     "open": "Open",
     "continueShopping": "Continue shopping · {done} of {total}"
   },
+  "AccountSettings": {
+    "deleteTitle": "Delete account",
+    "deleteText": "Deletes your account and everything in it: lists, followed products and receipts. This can't be undone.",
+    "deleteTextNoReceipts": "Deletes your account and everything in it: shopping lists and followed products. This can't be undone.",
+    "confirmWithPassword": "Your password, to confirm",
+    "wrongPassword": "That password isn't right.",
+    "deleteAccount": "Delete my account",
+    "deleteConfirm": "Tap again to delete for good",
+    "adminDelete": "Admin accounts can only be removed by another admin."
+  },
   "Me": {
+    "deleteAccount": "Delete account",
     "notificationsNotSaved": "This choice couldn't be saved on the phone and may change back when the app restarts. Tap to try again.",
     "accountError": "Couldn't load your account. You're still signed in.",
-    "title": "Me",
+    "title": "More",
     "signedInAs": "Signed in as {email}",
     "signedOutTitle": "Your account",
     "signedOutText": "Sign in to keep your receipts, see your spending and follow products. Browsing and the shopping list work without an account.",
@@ -496,7 +493,42 @@
     "source": "Source: {credit}",
     "noLabel": "No ingredient data for this product yet."
   },
+  "HomeLists": {
+    "myList": "My list",
+    "emptyTitle": "What are we buying today?",
+    "emptyText": "Make a list and see where it’s cheapest, and what two or three markets would save.",
+    "start": "Start a list",
+    "title": "My lists",
+    "open": "Open lists",
+    "toBuy": "{count, plural, one {# product to buy} other {# products to buy}}",
+    "markets": "{count, plural, one {# market} other {# markets}}",
+    "save": "Save {amount}",
+    "adds": "{count, plural, one {# more product} other {# more products}}",
+    "shop": "Shop this list",
+    "moreOptions": "More options",
+    "needPlace": "Choose where you shop to see which markets are cheapest for this list.",
+    "pickPlace": "Choose town"
+  },
+  "Offline": {
+    "pricesToday": "No internet. These prices are from today at {time}.",
+    "pricesSince": "No internet. These prices are from {date} at {time}.",
+    "none": "No internet.",
+    "today": "No internet. Last online today at {time}, prices may have changed.",
+    "since": "No internet. Last online {date} at {time}, prices may have changed."
+  },
+  "PriceCheck": {
+    "cardLowest": "Lowest in {days} days",
+    "lowest": "Lowest recorded price in {days} days",
+    "good": "Good price",
+    "usual": "Usual price",
+    "high": "Higher than usual",
+    "usualIs": "Today's cheapest. The usual lowest price over {days} days is {price}.",
+    "same": "The lowest recorded price hasn't changed in {days} days.",
+    "rangeLow": "lowest {price}",
+    "rangeHigh": "highest {price}"
+  },
   "Search": {
+    "filtersError": "The filters didn't load.",
     "title": "Search",
     "label": "Search products",
     "hint": "Type at least 2 letters: a product or brand, in Cyrillic or Latin. Or pick a category.",
@@ -552,7 +584,8 @@
     "out": "Zoom out",
     "fit": "Fit route",
     "tiles": "Some map tiles are unavailable",
-    "showRoute": "Show route"
+    "showRoute": "Show route",
+    "hideRoute": "Hide route"
   },
   "Plan": {
     "title": "Where to buy",
@@ -682,6 +715,11 @@
     "notifyOff": "Notifications off for {name}"
   },
   "Followed": {
+    "pricesError": "Couldn't load today's prices.",
+    "emptyGuest": "Use the three-dot menu on a product to save it here.",
+    "guestHint": "Saved on this phone. Log in to hear when they get cheaper.",
+    "logIn": "Log in",
+    "unpriced": "No price today",
     "title": "My products",
     "empty": "Use the three-dot menu on a product to save it or change alerts.",
     "loadError": "Couldn't load your products."
@@ -691,7 +729,8 @@
     "loadError": "Couldn't load the towns.",
     "settingsError": "Couldn't load your settings, so a town can't be saved yet.",
     "none": "No towns to choose from yet.",
-    "clear": "Clear saved location"
+    "clear": "Clear saved location",
+    "clearHint": "Home then uses your phone's location, if you allow it."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
@@ -723,6 +762,8 @@
     "sheetDone": "Done"
   },
   "Shop": {
+    "headerLink": "Shopping",
+    "headerLinkCount": "Shopping, {count, plural, one {{count} product} other {{count} products}} to buy",
     "title": "Shopping",
     "guestHint": "Log in to shop from your saved lists.",
     "stepsLabel": "Shopping steps",
@@ -741,6 +782,7 @@
     "budgetPlaceholder": "No budget",
     "budgetShort": "Budget {amount}",
     "budgetLeft": "{amount} under budget",
+    "budgetLeftPartial": "{amount} left for {count, plural, one {# product} other {# products}} without a price",
     "budgetOver": "{amount} over budget",
     "settingsError": "Couldn't save your chains. Try again.",
     "shopFrom": "Shop from",
@@ -779,6 +821,13 @@
     "finishHintTrip": "Ticks what you bought on the lists it came from.",
     "finishFailed": "Couldn't finish. Try again.",
     "finishFailedTrip": "Couldn't finish: a list changed while you were shopping, so its ticks can't be matched.",
+    "cancelTrip": "Cancel",
+    "endQuestion": "End this shopping?",
+    "endHint": "The ticks from this shopping are lost. Your lists stay as they were.",
+    "endYes": "End shopping",
+    "endNo": "Keep shopping",
+    "cancelledTrip": "Shopping cancelled. Your lists are as they were.",
+    "cancelFailed": "Couldn't cancel. Try again.",
     "endAnyway": "End the trip anyway",
     "endAnywayConfirm": "Tap again: nothing is ticked on the lists",
     "finished": "Done. The products you ticked are off.",

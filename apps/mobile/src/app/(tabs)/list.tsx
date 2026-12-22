@@ -23,12 +23,25 @@ import { ContinueShopping } from '@/components/lists/continue-shopping/continue-
 import { ShopScreen } from '@/components/layouts/shop-screen/shop-screen.component';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
+/** a failed save has its own notice above the list */
+const SAVE_STATE_TEXT = { saved: 'savedToAccount', saving: 'saving', failed: undefined } as const;
+
 // The List tab. Signed in: the account's lists (switch, rename, new, delete
 // in the Lists sheet), today's lowest price per line and "Shop now", which
 // opens Shopping with this list. Signed out there are no lists: the tab is
 // Shopping itself (the phone's one session).
 const ListScreen = () => {
-  const { items: lines, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, clear } = useShoppingList();
+  const {
+    items: lines,
+    isHydrated,
+    isSaved,
+    isLoadFailed,
+    retryLoad,
+    lists,
+    currentListId,
+    clear,
+    openSaveState,
+  } = useShoppingList();
   const t = useTranslations('List');
   const home = useTranslations('Home');
   const { isAuthenticated } = useAuth();
@@ -49,8 +62,8 @@ const ListScreen = () => {
   if (!isHydrated) return <ScreenLoader />;
   if (!isAuthenticated)
     return (
-      <ScreenShell title={shopT('title')} edges={['top']}>
-        <ShopScreen onListApplied={() => undefined} />
+      <ScreenShell title={shopT('title')} edges={['top']} hasOwnNotice>
+        <ShopScreen onLinkApplied={() => undefined} />
       </ScreenShell>
     );
 
@@ -74,7 +87,12 @@ const ListScreen = () => {
             <Text className="text-sm font-medium text-foreground">{t('lists')}</Text>
           </Pressable>
         ) : !isAuthenticated ? (
-          <Pressable accessibilityRole="link" accessibilityLabel={home('listSignIn')} onPress={() => router.push('/login')} hitSlop={8}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={home('listSignIn')}
+            onPress={() => router.push('/login')}
+            hitSlop={8}
+          >
             <Text className="font-medium text-teal">＋ {t('lists')}</Text>
           </Pressable>
         ) : undefined
@@ -85,6 +103,11 @@ const ListScreen = () => {
           <FormBanner tone="error">{t('loadError')}</FormBanner>
           <ActionButton label={t('retry')} variant="secondary" onPress={retryLoad} />
         </View>
+      ) : null}
+      {isSaved && openSaveState === 'failed' ? (
+        <Text accessibilityRole="alert" className="mx-5 mb-3 rounded-control bg-amber-soft p-3 text-sm text-foreground">
+          {shopT('notSaved')}
+        </Text>
       ) : null}
       {isSaved && (
         <View className="gap-3 px-5 pb-3">
@@ -151,12 +174,19 @@ const ListScreen = () => {
               {done < items.length && !currentList?.archived ? (
                 <ActionButton
                   label={shopT('shopNow')}
-                  onPress={() => router.push(currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')}
+                  onPress={() =>
+                    router.push(currentListId ? { pathname: '/shop', params: { list: currentListId } } : '/shop')
+                  }
                 />
               ) : null}
               <View className="flex-row items-center justify-between gap-3">
                 <Text className="flex-1 text-sm text-slate">
-                  {t('count', { count: items.length })} · {isSaved ? t('savedToAccount') : t('savedOnPhone')}
+                  {[
+                    t('count', { count: items.length }),
+                    !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState]),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Text>
                 <ConfirmButton label={t('clear')} confirmLabel={t('clearConfirm')} onConfirm={clear} />
               </View>

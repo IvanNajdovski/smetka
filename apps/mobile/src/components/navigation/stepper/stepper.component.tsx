@@ -19,9 +19,9 @@ export const Stepper = ({ steps, current, onSelect }: IStepperProps) => (
           className={`flex-1 items-center gap-1 border-b-2 pb-2 ${isOpen ? 'border-teal' : 'border-line'} ${step.isDisabled ? 'opacity-40' : ''}`}
         >
           <View
-            className={`h-6 w-6 items-center justify-center rounded-full ${isOpen ? 'bg-foreground' : step.isDone ? 'bg-teal-soft' : 'border border-line'}`}
+            className={`h-6 w-6 items-center justify-center rounded-full ${isOpen ? 'bg-teal' : step.isDone ? 'bg-teal-soft' : 'border border-line'}`}
           >
-            <Text className={`text-xs font-semibold ${isOpen ? 'text-background' : step.isDone ? 'text-teal' : 'text-slate'}`}>
+            <Text className={`text-xs font-semibold ${isOpen ? 'text-surface' : step.isDone ? 'text-teal' : 'text-slate'}`}>
               {step.isDone ? '✓' : index + 1}
             </Text>
           </View>

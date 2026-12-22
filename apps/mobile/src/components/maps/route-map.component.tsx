@@ -13,8 +13,9 @@ interface MapProps {
   start?: Point;
   path?: [number, number][];
   nearby: Point[];
-  preview?: boolean;
   connect?: boolean;
+  /** a picture of the map: no dragging, no zoom buttons */
+  still?: boolean;
 }
 const tile = 256;
 // OSM requires app identification and tile reuse. React Native's Android
@@ -46,8 +47,8 @@ function Canvas({
   nearby,
   width,
   height,
-  preview,
   connect = true,
+  still = false,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
   const { theme } = useTheme();
@@ -81,6 +82,10 @@ function Canvas({
       );
     }
   }
+  // only the ones in view: there can be hundreds, redrawn on every move
+  const dots = nearby
+    .map(pixel)
+    .filter((pos) => pos.left > -6 && pos.left < width + 6 && pos.top > -6 && pos.top < height + 6);
   const points = line
     .map((p) => {
       const pos = pixel(p);
@@ -91,7 +96,7 @@ function Canvas({
     <View style={{ flex: 1 }}>
       <View
         style={{ flex: 1 }}
-        onStartShouldSetResponder={() => true}
+        onStartShouldSetResponder={() => !still}
         onResponderGrant={({ nativeEvent: e }) => setDrag({ x: view.x + e.pageX / scale, y: view.y + e.pageY / scale })}
         onResponderMove={({ nativeEvent: e }) => {
           if (drag) setView({ ...view, x: drag.x - e.pageX / scale, y: drag.y - e.pageY / scale });
@@ -115,13 +120,13 @@ function Canvas({
             />
           </Svg>
         )}
-        {nearby.map((p, i) => (
+        {dots.map((pos, i) => (
           <View
             key={i}
             className="bg-slate border-surface"
             style={{
               position: 'absolute',
-              ...pixel(p),
+              ...pos,
               marginLeft: -6,
               marginTop: -6,
               width: 12,
@@ -176,7 +181,7 @@ function Canvas({
           </View>
         ))}
       </View>
-      {!preview && (
+      {still ? null : (
         <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
           {[1, -1, 0].map((d) => (
             <Pressable

@@ -75,11 +75,19 @@ export const useProductStoresQuery = (id: string, enabled: boolean) =>
     enabled,
   });
 
-/** today's prices for the shopping list's lines (up to 300 ids, one request) */
+/** today's lowest price against the last 30 days; the page does without it */
+export const useProductPriceCheckQuery = (id: string) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id, 'price-check'],
+    queryFn: () => landingService.getProductPriceCheck(id),
+    staleTime: HOUR_MS,
+  });
+
+/** today's prices for the shopping list's lines */
 export const useListProductsQuery = (ids: string[]) =>
   useQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'list', [...ids].sort().join(',')],
-    queryFn: () => landingService.getProducts({ ids: ids.join(','), pageSize: 60 }),
+    queryFn: () => landingService.getListProducts(ids),
     enabled: ids.length > 0,
     placeholderData: keepPreviousData,
   });
@@ -130,3 +138,13 @@ export const useCheaperQuery = (id: string) =>
   useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });
 export const useHighlightsQuery = () =>
   useQuery({ queryKey: ['chain-highlights'], queryFn: landingService.getHighlights, staleTime: HOUR_MS });
+
+/** whether a card's price is unusual for the last 30 days: `cardVerdict` picks
+ *  what to say. The card does without it, so one try is enough */
+export const usePriceCheckQuery = (id: string) =>
+  useQuery({
+    queryKey: ['price-check', id],
+    queryFn: () => landingService.loadPriceCheck(id),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });

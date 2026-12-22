@@ -67,14 +67,14 @@ export const ShopPlanStoreCard = ({
         >
           {store.chain.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={resolveThumbUrl(store.chain.logoUrl)} alt="" className="max-h-7 max-w-8 object-contain" />
+            <img src={resolveThumbUrl(store.chain.logoUrl)} alt={store.chain.name} className="max-h-7 max-w-8 object-contain" />
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-foreground">
-            {store.chain.name}
-            <span className="font-normal text-slate"> · {store.name}</span>
-          </span>
+          {/* the logo says which chain; the name only when it adds to it */}
+          {!store.chain.logoUrl || store.name !== store.chain.name ? (
+            <span className="block truncate text-sm font-semibold text-foreground">{store.name}</span>
+          ) : null}
           <span className="block truncate text-xs text-slate">{address}</span>
         </span>
         <span className="shrink-0 text-right">

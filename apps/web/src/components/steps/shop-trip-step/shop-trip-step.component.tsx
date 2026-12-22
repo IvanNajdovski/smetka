@@ -10,7 +10,6 @@ import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-butto
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
-import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { useOnline } from '@/hooks/use-online/use-online.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -21,7 +20,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // stop of the picked trip, with its store and subtotal; what no stop has
 // last), ticked off as they go in the basket (a ticked one sinks and greys).
 // Finish: signed in, what was bought is ticked on the lists it came from.
-export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onSaveAsList }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinished, onCancel, onSaveAsList }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const tl = useTranslations('ShoppingList');
   const locale = useLocale();
@@ -67,7 +66,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
             </p>
             {spent > 0 ? <p className="text-xs text-slate">{t('inBasket', { amount: formatDenars(spent, locale) })}</p> : null}
           </div>
-          {total !== undefined ? <BudgetNote total={total} budget={session.budget} /> : null}
+          {total !== undefined ? <BudgetNote total={total} budget={session.budget} unpriced={trip?.missingIds.length ?? 0} /> : null}
         </div>
         <div className="mt-3 flex items-center gap-3">
           <div
@@ -89,9 +88,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
         return (
           <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
             <DisclosureButton className="group flex w-full items-center gap-3 rounded-card px-3 py-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-4">
-              {group.chain ? (
-                <ChainMark logoUrl={group.chain.logoUrl} logoOnDark={group.chain.logoOnDark} name={group.chain.name} size="sm" />
-              ) : group.key === 'elsewhere' ? (
+              {group.key === 'elsewhere' ? (
                 <NoSymbolIcon aria-hidden className="size-5 shrink-0 text-amber" />
               ) : null}
               <span className="min-w-0 flex-1">
@@ -139,7 +136,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
           <div role="alert" className="flex flex-wrap items-center gap-2 rounded-control bg-danger-soft px-3 py-2 text-sm text-foreground">
             <span className="min-w-0 flex-1">{t(session.mode === 'trip' ? 'finishFailedTrip' : 'finishFailed')}</span>
             {session.mode === 'trip' ? (
-              <ConfirmButton className="text-xs" onConfirm={() => void session.discard().then(onFinished)} confirmLabel={t('endAnywayConfirm')}>
+              <ConfirmButton className="text-xs" onConfirm={onCancel} confirmLabel={t('endAnywayConfirm')}>
                 {t('endAnyway')}
               </ConfirmButton>
             ) : null}

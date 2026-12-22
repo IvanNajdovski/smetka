@@ -15,4 +15,6 @@ export interface IShopRecommendationCardProps {
 export interface IBudgetNoteProps {
   total: number;
   budget: number | null;
+  /** products the total leaves out: no price on this trip */
+  unpriced: number;
 }

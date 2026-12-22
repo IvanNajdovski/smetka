@@ -1,8 +1,21 @@
+import { priceCheckLoader } from '@smetka/api-client';
 import type { TLandingBrandDirectoryQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
+import { inBatches } from '@/utils/helpers/batch.helpers';
 
 export const getProducts = (query: Partial<TLandingProductsQuery>) => apiClient.getLandingProducts(query);
+
+/** one request answers at most this many, however many ids it has */
+const LIST_PAGE_SIZE = 60;
+
+/** today's prices for these products, in as many requests as it takes */
+export const getListProducts = async (ids: string[]) => {
+  const pages = await Promise.all(
+    inBatches(ids, LIST_PAGE_SIZE).map((part) => getProducts({ ids: part.join(','), pageSize: LIST_PAGE_SIZE })),
+  );
+  return { items: pages.flatMap((page) => page.items) };
+};
 
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 
@@ -14,6 +27,8 @@ export const getProductRows = (departmentId?: string) =>
   apiClient.getLandingProductRows(departmentId ? { departmentId } : {});
 
 export const getProductStores = (id: string) => apiClient.getProductStores(id);
+
+export const getProductPriceCheck = (id: string) => apiClient.getProductPriceCheck(id);
 
 export const getDeals = () => apiClient.getLandingDeals();
 
@@ -35,3 +50,6 @@ export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(s
 
 export const getCheaper = (id: string) => apiClient.getLandingSimilarProducts(id, { by: 'cheaper', pageSize: 6 });
 export const getHighlights = () => apiClient.getLandingHero();
+
+/** one card's price check; cards that appear together share a request */
+export const loadPriceCheck = priceCheckLoader((ids) => apiClient.getProductPriceChecks(ids));

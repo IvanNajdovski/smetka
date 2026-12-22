@@ -16,12 +16,17 @@ import {
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { moveGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
-import { SHOPPING_LIST_CURRENT_STORAGE_KEY, SHOPPING_LIST_STORAGE_KEY } from '@/utils/constants/storage.constants';
+import {
+  SHOPPING_LIST_CURRENT_STORAGE_KEY,
+  SHOPPING_LIST_STORAGE_KEY,
+  SHOPPING_LISTS_COPY_STORAGE_KEY,
+} from '@/utils/constants/storage.constants';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { ShoppingListContext } from './ShoppingList.context';
 import {
+  SHOPPING_LIST_COPY_DELAY_MS,
   SHOPPING_LIST_DEFAULT_NAME_BY_LOCALE,
   SHOPPING_LIST_MAX_ITEMS,
   SHOPPING_LIST_RETRY_MS,
@@ -97,6 +102,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const unsavedKey = useRef<string | undefined>(undefined);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [saveState, setSaveState] = useState<TListSaveState>('saved');
+  // the lists with edits not on the account yet; the others are saved
+  const [unsent, setUnsent] = useState<ReadonlyMap<string, TListSaveState>>(new Map());
 
   // shown for any list still named a default; created lists get the stored name
   const defaultName = t('defaultListName');
@@ -121,6 +128,22 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       else await StorageServices.delete(key);
     });
   }, []);
+
+  // the account's lists as the server last had them, kept on the phone so
+  // they open without a connection; unsent edits are in persistUnsaved's
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const keepCopy = useCallback(() => {
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => {
+      const owner = loadedFor.current;
+      if (!owner || !rows.current) return;
+      const lists = rows.current.map((list) => ({ ...list, ...server.current.get(list.id) }));
+      void StorageServices.set(SHOPPING_LISTS_COPY_STORAGE_KEY, { userId: owner, lists });
+    }, SHOPPING_LIST_COPY_DELAY_MS);
+  }, []);
+  useEffect(() => {
+    if (saved) keepCopy();
+  }, [saved, keepCopy]);
 
   /** the server's lines of a list; false when a newer answer came first */
   const learn = useCallback((row: IServerLines & { id: string }) => {
@@ -154,6 +177,14 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [learn, changeSaved, persistUnsaved],
   );
 
+  // which lists wait, from what's edited, being sent and left over
+  const noteUnsent = useCallback(() => {
+    const next = new Map<string, TListSaveState>();
+    for (const id of unsaved.current.keys()) next.set(id, 'failed');
+    for (const id of [...pending.current.keys(), ...saving.current.keys()]) next.set(id, 'saving');
+    setUnsent((was) => (was.size === next.size && [...next].every(([id, state]) => was.get(id) === state) ? was : next));
+  }, []);
+
   // writes every list edited since the last save; `requeue` sends the
   // unsaved ones again (a retry). A failed write is retried every 15 s.
   const flush = useCallback(
@@ -163,11 +194,19 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (requeue === true)
         for (const [id, items] of unsaved.current)
           if (!saving.current.has(id) && !pending.current.has(id)) pending.current.set(id, items);
+      // once nothing is being written: what failed, whichever list was saved
+      // since, is tried again
+      const settle = () => {
+        noteUnsent();
+        if (saving.current.size) return;
+        setSaveState(unsaved.current.size ? 'failed' : 'saved');
+        clearTimeout(retryTimer.current);
+        if (unsaved.current.size) retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
+      };
       const writes = [...pending.current];
       pending.current.clear();
       if (writes.length === 0) {
-        // the last ones may have turned out to be on the server already
-        if (saving.current.size === 0 && unsaved.current.size === 0) setSaveState('saved');
+        settle();
         return;
       }
       setSaveState('saving');
@@ -188,6 +227,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             if (session.current !== owner) return;
             if (unsaved.current.get(id) === items) unsaved.current.delete(id);
             learn(toSavedList(row));
+            keepCopy();
           })
           .catch(async (error: unknown) => {
             if (session.current !== owner) return;
@@ -198,25 +238,24 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             }
             throw error;
           })
-          .catch(() => {
-            if (session.current !== owner) return;
-            clearTimeout(retryTimer.current);
-            retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
-          })
+          // still in `unsaved`: settle tries it again
+          .catch(() => undefined)
           .finally(() => {
             if (saving.current.get(id) === write) saving.current.delete(id);
             if (session.current !== owner) return;
             persistUnsaved();
             if (pending.current.size) {
+              noteUnsent();
               clearTimeout(timer.current);
               timer.current = setTimeout(flushNow, SHOPPING_LIST_SAVE_DELAY_MS);
-            } else if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
+            } else settle();
           });
         saving.current.set(id, write);
       }
+      noteUnsent();
       persistUnsaved();
     },
-    [persistUnsaved, learn, acceptRow],
+    [persistUnsaved, noteUnsent, learn, acceptRow, keepCopy],
   );
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
@@ -238,12 +277,14 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
           const next = change(list.items);
           if (next === list.items) return list;
           pending.current.set(id, next);
+          // at once, not when the save goes out
+          noteUnsent();
           clearTimeout(timer.current);
           timer.current = setTimeout(flush, SHOPPING_LIST_SAVE_DELAY_MS);
           return { ...list, items: next, updatedAt: new Date().toISOString() };
         }),
       ),
-    [flush, changeSaved],
+    [flush, changeSaved, noteUnsent],
   );
 
   // every change goes through here: state and the phone (or the account) together
@@ -390,6 +431,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       // only now: after a failed delete its edits are still to be sent
       pending.current.delete(id);
       unsaved.current.delete(id);
+      noteUnsent();
       persistUnsaved();
       if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
       changeSaved((lists) => lists?.filter((list) => list.id !== id));
@@ -397,7 +439,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       setCurrentListId(next);
       rememberCurrent(next);
     },
-    [currentListId, newListName, learn, changeSaved, persistUnsaved],
+    [noteUnsent, currentListId, newListName, learn, changeSaved, persistUnsaved],
   );
 
   // the phone's list, read once
@@ -420,6 +462,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const leaveAccount = useCallback(() => {
     clearTimeout(timer.current);
     clearTimeout(retryTimer.current);
+    clearTimeout(copyTimer.current);
     // edits not sent yet wait on the phone for this account's next sign-in
     for (const [id, lines] of pending.current) unsaved.current.set(id, lines);
     persistUnsaved();
@@ -427,12 +470,53 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     for (const map of [pending, unsaved, saving, server, budgetEdits]) map.current.clear();
     // back to the phone's list (as apps/web)
     setSaveState('saved');
+    noteUnsent();
     setIsLoadFailed(false);
     changeSaved(() => undefined);
     setCurrentListId(undefined);
-  }, [persistUnsaved, changeSaved]);
+  }, [persistUnsaved, noteUnsent, changeSaved]);
 
-  // signed in: load the account's lists, moving the phone's list in first
+  // the account's answer while the phone's copy is already on screen: unsent
+  // edits are replayed on it. `known`: the lists there when it was asked, so
+  // one made or deleted meanwhile stays so
+  const adoptLists = useCallback(
+    (answer: ISavedList[], known: Set<string>) => {
+      const mine = new Map((rows.current ?? []).map((list) => [list.id, list]));
+      const next = answer
+        .filter((list) => mine.has(list.id) || !known.has(list.id))
+        .map((list) => {
+          const own = mine.get(list.id);
+          const base = server.current.get(list.id)?.items ?? list.items;
+          if (!learn(list)) return own ?? list;
+          if (!own || !(pending.current.has(list.id) || unsaved.current.has(list.id))) return list;
+          const items = mergeLines(list.items, base, own.items);
+          pending.current.delete(list.id);
+          unsaved.current.delete(list.id);
+          if (!isSameLines(items, list.items)) {
+            pending.current.set(list.id, items);
+            unsaved.current.set(list.id, items);
+          }
+          return { ...list, items };
+        });
+      const isThere = new Set(next.map((list) => list.id));
+      for (const id of known) {
+        if (isThere.has(id)) continue;
+        pending.current.delete(id);
+        unsaved.current.delete(id);
+      }
+      const made = [...mine.values()].filter((list) => !known.has(list.id) && !isThere.has(list.id));
+      const lists = [...made, ...next];
+      changeSaved(() => lists);
+      const plain = lists.filter((list) => !list.tripSources);
+      setCurrentListId((id) => (plain.some((list) => list.id === id) ? id : plain[0]?.id));
+      persistUnsaved();
+      flush(true);
+    },
+    [learn, changeSaved, persistUnsaved, flush],
+  );
+
+  // signed in: load the account's lists, moving the phone's list in first.
+  // What the phone kept of them shows until they come.
   useEffect(() => {
     if (!userId || !isHydrated) return;
     if (loadedFor.current === userId) return;
@@ -440,7 +524,35 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     // set when the account signs out: the rest of the load would write into
     // whichever account is signed in by then
     let isStale = false;
-    (async () => {
+    let again: ReturnType<typeof setTimeout> | undefined;
+    // edits the account didn't get before the app closed
+    const key = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
+
+    const show = async (loaded: ISavedList[], isCopy: boolean) => {
+      const remembered = await StorageServices.get<string>(SHOPPING_LIST_CURRENT_STORAGE_KEY);
+      if (isStale) return;
+      // a sign-out just before may still be writing them
+      await storing.current;
+      if (isStale) return;
+      const edits = await StorageServices.get<unknown>(key);
+      if (isStale) return;
+      // an edit of a list the copy hasn't got would be lost: the account's lists have it
+      if (isCopy && Object.keys(edits ?? {}).some((id) => !loaded.some((list) => list.id === id))) return;
+      const back = restoreUnsaved(loaded, edits);
+      // only once they're read: a sign-out before that would clear them
+      unsavedKey.current = key;
+      loaded.forEach(learn);
+      for (const [id, lines] of back.restored) pending.current.set(id, lines);
+      // a trip is never the open list: the Shopping screen shows it
+      const plain = back.lists.filter((list) => !list.tripSources);
+      changeSaved(() => back.lists);
+      if (back.restored.size) flush();
+      else void StorageServices.delete(key);
+      setCurrentListId(plain.some((list) => list.id === remembered) ? (remembered ?? undefined) : plain[0]?.id);
+    };
+
+    const load = async () => {
+      const known = new Set(rows.current?.map((list) => list.id));
       let lists = (await getShoppingLists()).map(toSavedList);
       if (isStale) return;
       await moveFavourites(userId, () => isStale);
@@ -455,34 +567,34 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         lists = [toSavedList(await createShoppingList({ name: newListName, fromFavourites: true })), ...lists];
       }
       if (isStale) return;
-      const remembered = await StorageServices.get<string>(SHOPPING_LIST_CURRENT_STORAGE_KEY);
+      if (rows.current) adoptLists(lists, known);
+      else await show(lists, false);
+    };
+
+    const attempt = (): Promise<void> =>
+      load().catch(() => {
+        if (isStale) return;
+        if (rows.current) {
+          again = setTimeout(() => void attempt(), SHOPPING_LIST_RETRY_MS);
+          return;
+        }
+        loadedFor.current = undefined;
+        setIsLoadFailed(true);
+      });
+
+    void (async () => {
+      const copy = await StorageServices.get<{ userId: string; lists: ISavedShoppingList[] }>(
+        SHOPPING_LISTS_COPY_STORAGE_KEY,
+      );
       if (isStale) return;
-      // edits the account didn't get before the app closed, put back
-      const key = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
-      // a sign-out just before may still be writing them
-      await storing.current;
-      if (isStale) return;
-      const back = restoreUnsaved(lists, await StorageServices.get<unknown>(key));
-      if (isStale) return;
-      // only once they're read: a sign-out before that would clear them
-      unsavedKey.current = key;
-      lists.forEach(learn);
-      lists = back.lists;
-      for (const [id, lines] of back.restored) pending.current.set(id, lines);
-      // a trip is never the open list: the Shopping screen shows it
-      const plain = lists.filter((list) => !list.tripSources);
-      changeSaved(() => lists);
-      if (back.restored.size) flush();
-      else void StorageServices.delete(key);
-      setCurrentListId(plain.some((list) => list.id === remembered) ? (remembered ?? undefined) : plain[0]?.id);
-    })().catch(() => {
-      if (isStale) return;
-      loadedFor.current = undefined;
-      setIsLoadFailed(true);
-    });
+      if (copy?.userId === userId && copy.lists.some((list) => !list.tripSources))
+        await show(copy.lists.map(toSavedList), true);
+      if (!isStale) await attempt();
+    })();
     // signed out, or another account at once: nothing of this one stays
     return () => {
       isStale = true;
+      clearTimeout(again);
       session.current += 1;
       loadedFor.current = undefined;
       leaveAccount();
@@ -576,6 +688,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         lists,
         trip: isSaved ? trip : undefined,
         saveState,
+        openSaveState: (currentListId && unsent.get(currentListId)) || 'saved',
         editList,
         importList,
         clearChecked,

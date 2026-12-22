@@ -54,6 +54,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
               towns={towns.data}
               isTownsLoading={towns.isLoading}
               hasTownsError={towns.isError}
+              onRetryTowns={() => void towns.refetch()}
               isLocating={locating}
               locationError={error}
               onUseLocation={locate}

@@ -2,6 +2,7 @@ import { skipToken, useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ChainRail, PriceMoves } from '@/components/discovery/discovery';
 import { DealsCarousel } from '@/components/carousels/deals-carousel/deals-carousel.component';
+import { SeasonCarousel } from '@/components/carousels/season-carousel/season-carousel.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -15,8 +16,10 @@ import {
 } from '@/api/queries/landing/landing.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse-link-button.component';
+import { ResultCount } from '@/components/indicators/result-count/result-count.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { FiltersError } from '@/components/indicators/filters-error/filters-error.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
@@ -82,6 +85,8 @@ const SearchScreen = () => {
             value={departmentId}
             onChange={handleDepartment}
           />
+        ) : isListing && departmentsQuery.isError && !searchQuery.isError ? (
+          <FiltersError onRetry={() => void departmentsQuery.refetch()} />
         ) : null}
         {departmentId && subcategoriesQuery.data?.length ? (
           <FilterChips
@@ -91,15 +96,18 @@ const SearchScreen = () => {
             onChange={setCategoryId}
             isSmall
           />
+        ) : departmentId && subcategoriesQuery.isError && !searchQuery.isError ? (
+          <FiltersError onRetry={() => void subcategoriesQuery.refetch()} />
         ) : null}
-        {isListing && searchQuery.isSuccess && !searchQuery.isPlaceholderData ? (
-          <Text className="px-5 text-sm text-slate">{t('Search.results', { total })}</Text>
+        {isListing && searchQuery.isSuccess ? (
+          <ResultCount isLoading={searchQuery.isPlaceholderData} text={t('Search.results', { total })} />
         ) : null}
       </View>
       {isListing ? (
         <ProductList
           products={products}
-          isLoading={searchQuery.isLoading}
+          // the last search found nothing: not yet known of this one
+          isLoading={searchQuery.isLoading || (searchQuery.isPlaceholderData && products.length === 0)}
           isError={searchQuery.isError}
           errorText={t('Search.loadError')}
           retry={{ label: t('Search.retry'), onPress: () => void searchQuery.refetch() }}
@@ -117,7 +125,7 @@ const SearchScreen = () => {
               <Text className="text-xl font-semibold text-foreground">{t('Today.recent')}</Text>
               <ScrollView
                 horizontal
-                className="-mx-5"
+                className="-mx-5 -mt-3"
                 contentContainerClassName="gap-3 px-5"
                 showsHorizontalScrollIndicator={false}
               >
@@ -170,7 +178,7 @@ const SearchScreen = () => {
               <Text className="text-xl font-semibold text-foreground">{t('Today.wide')}</Text>
               <ScrollView
                 horizontal
-                className="-mx-5"
+                className="-mx-5 -mt-3"
                 contentContainerClassName="gap-3 px-5"
                 showsHorizontalScrollIndicator={false}
               >
@@ -180,6 +188,7 @@ const SearchScreen = () => {
               </ScrollView>
             </>
           ) : null}
+          <SeasonCarousel />
           <DealsCarousel />
           <PriceMoves />
           <Text accessibilityRole="header" className="pt-4 text-lg font-semibold text-foreground">

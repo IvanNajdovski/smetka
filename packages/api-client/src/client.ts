@@ -13,6 +13,8 @@ import type {
   ISitemapEntries,
   IProductPage,
   IProductRedirect,
+  IProductPriceCheckResult,
+  IProductPriceChecks,
   IProductStoreAvailability,
   IAppUser,
   IAuthTokens,
@@ -200,6 +202,8 @@ export interface IApiClientOptions {
   /** with a store, a 401 on a signed-in request trades the refresh token for
    *  a new pair once (shared by requests that fail together) and retries */
   tokenStore?: IAuthTokenStore;
+  /** gives up (AbortError) on a read not answered in this time; left out: never */
+  readTimeoutMs?: number;
 }
 
 /** routes whose 401 means wrong credentials, not an expired access token */
@@ -236,13 +240,30 @@ export class ApiClient {
   }
 
   /** one request, and on a 401 with an access token sent: a refresh and one retry */
-  private async send(path: string, build: (token: string | undefined) => RequestInit): Promise<Response> {
+  private async send(
+    path: string,
+    build: (token: string | undefined) => RequestInit,
+    isRead = false,
+  ): Promise<Response> {
     const token = await this.accessToken();
-    const res = await fetch(`${this.options.baseUrl}${path}`, build(token));
+    const res = await this.fetchOnce(path, build(token), isRead);
     if (res.status !== 401 || !token || !this.options.tokenStore || NO_REFRESH_PATHS.includes(path)) return res;
     const fresh = await this.refreshTokens(token);
     // another account signed in meanwhile: never repeat this one's request as theirs
-    return fresh && accountOf(fresh) === accountOf(token) ? fetch(`${this.options.baseUrl}${path}`, build(fresh)) : res;
+    return fresh && accountOf(fresh) === accountOf(token) ? this.fetchOnce(path, build(fresh), isRead) : res;
+  }
+
+  /** only a read is given up on: repeating it changes nothing */
+  private async fetchOnce(path: string, init: RequestInit, isRead: boolean): Promise<Response> {
+    const { baseUrl, readTimeoutMs } = this.options;
+    if (!readTimeoutMs || !isRead) return fetch(`${baseUrl}${path}`, init);
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), readTimeoutMs);
+    try {
+      return await fetch(`${baseUrl}${path}`, { ...init, signal: giveUp.signal });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** a new access token from the stored refresh token, or undefined when the session is over */
@@ -289,8 +310,8 @@ export class ApiClient {
     return undefined;
   }
 
-  private async request<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await this.send(path, (token) => ({
+  private async request<T>(path: string, init?: RequestInit, isRead = init?.method === 'GET'): Promise<T> {
+    const build = (token: string | undefined) => ({
       ...init,
       headers: {
         // only set for a real body — Fastify's JSON body parser rejects an
@@ -303,7 +324,8 @@ export class ApiClient {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init?.headers,
       },
-    }));
+    });
+    const res = await this.send(path, build, isRead);
 
     if (!res.ok) {
       const body = await res.json().catch(() => undefined);
@@ -329,6 +351,11 @@ export class ApiClient {
       method: 'POST',
       body: JSON.stringify(body ?? {}),
     });
+  }
+
+  /** a POST that only asks (its question is too long for a URL): given up on like a GET */
+  private ask<T>(path: string, body: unknown): Promise<T> {
+    return this.request<T>(path, { method: 'POST', body: JSON.stringify(body) }, true);
   }
 
   patch<T>(path: string, body?: unknown): Promise<T> {
@@ -513,6 +540,16 @@ export class ApiClient {
     return this.get(`/landing/products/${encodeURIComponent(id)}/similar/options`);
   }
 
+  /** public: today's lowest price against the product's last 30 days */
+  getProductPriceCheck(id: string): Promise<IProductPriceCheckResult> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/price-check`);
+  }
+
+  /** public: the same for up to PRICE_CHECKS_MAX_IDS products */
+  getProductPriceChecks(ids: string[]): Promise<IProductPriceChecks> {
+    return this.get(`/landing/products/price-checks?ids=${ids.join(',')}`);
+  }
+
   /** public: every store listing a product today, per chain (the product page's store availability) */
   getProductStores(id: string): Promise<IProductStoreAvailability> {
     return this.get(`/landing/products/${encodeURIComponent(id)}/stores`);
@@ -573,12 +610,12 @@ export class ApiClient {
 
   /** the shopping list (products and quantities) split over 1, 2 and 3 nearby stores (or a town's); public */
   shopPlan(input: TShopPlanInput): Promise<IShopPlanResult> {
-    return this.post('/shop/plan', input);
+    return this.ask('/shop/plan', input);
   }
 
   /** a car route through a plan's stops in the quickest order (empty when routing is off) */
   shopRoute(input: TShopRouteInput): Promise<IShopRouteResult> {
-    return this.post('/shop/route', input);
+    return this.ask('/shop/route', input);
   }
 
   getUserSettings(): Promise<IUserSettings> {

@@ -12,3 +12,11 @@ export const SHOPPING_LIST_CURRENT_STORAGE_KEY = 'smetka.list.current';
 export const PUSH_STORAGE_KEY = 'smetka.push';
 /** accounts the server may send this phone notifications for (Push.context.registrations.ts) */
 export const PUSH_REGISTRATIONS_STORAGE_KEY = 'smetka.push.registrations';
+/** true once the user hides the other options of Where to shop */
+export const SHOP_OPTIONS_HIDDEN_STORAGE_KEY = 'smetka.shop.optionsHidden';
+/** true once the user hides the route map of Where to shop */
+export const SHOP_ROUTE_HIDDEN_STORAGE_KEY = 'smetka.shop.routeHidden';
+/** what the app last loaded (OfflineCacheServices) */
+export const OFFLINE_CACHE_STORAGE_KEY = 'smetka.offline.cache';
+/** the account's lists as the server last had them, and whose they are */
+export const SHOPPING_LISTS_COPY_STORAGE_KEY = 'smetka.lists.copy';

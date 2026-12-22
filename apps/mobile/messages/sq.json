@@ -134,7 +134,7 @@
     "scan": "Skano",
     "scanLabel": "Skano faturën · Krahaso me barkod",
     "list": "Lista",
-    "me": "Profili"
+    "me": "Më shumë"
   },
   "Today": {
     "saving": "Sot të njëjtat produkte kushtojnë {amount} më pak te {store} sesa te {own}.",
@@ -152,10 +152,6 @@
     "shareStop": "Ndalo ndarjen",
     "shareFailed": "Nuk funksionoi. Provoni përsëri.",
     "cancel": "Anulo",
-    "saving": "Kurse {amount} me këtë kombinim",
-    "morning": "Mirëmëngjes",
-    "day": "Mirëdita",
-    "evening": "Mirëmbrëma",
     "spotlight": "Oferta e ditës",
     "favourites": "Dyqanet e preferuara",
     "pin": "Prekni një market që të shfaqet i pari.",
@@ -164,8 +160,6 @@
     "aim": "Drejtojeni kamerën te barkodi në paketim.",
     "receipt": "Skano faturën",
     "rescan": "Skano produkt tjetër",
-    "buyAgain": "Bli përsëri",
-    "fromReceipt": "Hapni një faturë për të shtuar produktet në listë.",
     "restore": "Shto produktet e identifikuara ({count})",
     "worth": "Sa do të kushtonte sot",
     "paid": "Keni paguar",
@@ -182,20 +176,13 @@
     "mapError": "Harta nuk mund të hapet."
   },
   "Dashboard": {
+    "km": "{km} km",
     "noPins": "Nuk ka vendndodhje të sakta të dyqaneve këtu. Zgjidh një zonë tjetër.",
-    "start": "Bli më zgjuar",
-    "intro": "Shto produkte dhe krahaso çmimet në dyqane.",
-    "create": "Krijo listë",
     "map": "Harta",
     "favourites": "Të preferuara",
     "deals": "Oferta",
     "nearby": "Dyqane afër",
-    "pick": "Zgjidh qytetin",
-    "done": "Gjithçka në shportë",
-    "remaining": "Për të blerë",
-    "save": "Kurse {amount} në {count} dyqane",
-    "open": "Hap listën",
-    "route": "Itinerari yt"
+    "pick": "Zgjidh qytetin"
   },
   "Home": {
     "greeting": "Dini sa kushton vërtet pazari juaj.",
@@ -214,17 +201,16 @@
     "vsLastMonthSame": "njësoj si muajin e kaluar ({amount})",
     "cheapestNearby": "Dyqani më i lirë për të afër jush, {km} km",
     "cheapestInTown": "Dyqani më i lirë për të në {town}",
-    "missingCount": "{count, plural, one {# produkt mungon} other {# produkte mungojnë}}",
     "inflationTitle": "Inflacioni im",
     "inflationText": "Shporta juaj nga faturat, të njëjtat produkte në të njëjtat zinxhirë, me çmimet e sotme kundrejt atëherë.",
     "inflationPeriod": "kundrejt {months} muajve më parë",
     "listTitle": "Filloni një listë blerjesh",
     "listTextPhone": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Lista ruhet në këtë telefon.",
     "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk.",
-    "listAction": "Gjej produkte",
     "listSignIn": "Hyni për të mbajtur disa lista"
   },
   "List": {
+    "saving": "Duke ruajtur…",
     "title": "Lista e blerjeve",
     "empty": "Lista është bosh. Shtoni produkte nga Kërko.",
     "findProducts": "Gjej produkte",
@@ -267,10 +253,21 @@
     "open": "Hap",
     "continueShopping": "Vazhdo blerjet · {done} nga {total}"
   },
+  "AccountSettings": {
+    "deleteTitle": "Fshirja e llogarisë",
+    "deleteText": "Fshin llogarinë dhe gjithçka në të: lista, produkte të ndjekura dhe fatura. Nuk mund të kthehet.",
+    "deleteTextNoReceipts": "Fshin llogarinë dhe gjithçka në të: lista blerjesh dhe produkte të ndjekura. Nuk mund të kthehet.",
+    "confirmWithPassword": "Fjalëkalimi juaj, për konfirmim",
+    "wrongPassword": "Fjalëkalimi nuk është i saktë.",
+    "deleteAccount": "Fshij llogarinë time",
+    "deleteConfirm": "Prekni përsëri për ta fshirë përgjithmonë",
+    "adminDelete": "Llogaritë e administratorëve mund t'i heqë vetëm një administrator tjetër."
+  },
   "Me": {
+    "deleteAccount": "Fshirja e llogarisë",
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",
-    "title": "Profili",
+    "title": "Më shumë",
     "signedInAs": "Keni hyrë si {email}",
     "signedOutTitle": "Llogaria juaj",
     "signedOutText": "Hyni për të ruajtur faturat, për të parë shpenzimet dhe për të ndjekur produkte. Shfletimi dhe lista e blerjeve punojnë edhe pa llogari.",
@@ -496,7 +493,42 @@
     "source": "Burimi: {credit}",
     "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti."
   },
+  "HomeLists": {
+    "myList": "Lista ime",
+    "emptyTitle": "Çfarë blejmë sot?",
+    "emptyText": "Bëni një listë dhe shihni ku është më lirë, dhe sa kurseni me dy ose tre markete.",
+    "start": "Nis një listë",
+    "title": "Listat e mia",
+    "open": "Hap listat",
+    "toBuy": "{count, plural, one {# produkt për të blerë} other {# produkte për të blerë}}",
+    "markets": "{count, plural, one {# market} other {# markete}}",
+    "save": "Kurse {amount}",
+    "adds": "{count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
+    "shop": "Bli sipas listës",
+    "moreOptions": "Më shumë opsione",
+    "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
+    "pickPlace": "Zgjidh qytetin"
+  },
+  "Offline": {
+    "pricesToday": "Nuk ka internet. Këto çmime janë nga sot në {time}.",
+    "pricesSince": "Nuk ka internet. Këto çmime janë nga {date} në {time}.",
+    "none": "Nuk ka internet.",
+    "today": "Nuk ka internet. Ngarkuar për herë të fundit sot në {time}, çmimet mund të kenë ndryshuar.",
+    "since": "Nuk ka internet. Ngarkuar për herë të fundit më {date} në {time}, çmimet mund të kenë ndryshuar."
+  },
+  "PriceCheck": {
+    "cardLowest": "Më e ulëta në {days} ditë",
+    "lowest": "Çmimi më i ulët i regjistruar në {days} ditë",
+    "good": "Çmim i mirë",
+    "usual": "Çmim i zakonshëm",
+    "high": "Më i lartë se zakonisht",
+    "usualIs": "Më i liri sot. Çmimi më i ulët i zakonshëm në {days} ditë është {price}.",
+    "same": "Çmimi më i ulët i regjistruar nuk ka ndryshuar prej {days} ditësh.",
+    "rangeLow": "më i ulëti {price}",
+    "rangeHigh": "më i larti {price}"
+  },
   "Search": {
+    "filtersError": "Filtrat nuk u ngarkuan.",
     "title": "Kërko",
     "label": "Kërko produkte",
     "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht. Ose zgjidhni një kategori.",
@@ -552,7 +584,8 @@
     "out": "Zvogëlo",
     "fit": "Shfaq itinerarin",
     "tiles": "Disa pjesë të hartës nuk u ngarkuan",
-    "showRoute": "Shfaq rrugën"
+    "showRoute": "Shfaq rrugën",
+    "hideRoute": "Fshih rrugën"
   },
   "Plan": {
     "title": "Ku të blej",
@@ -682,6 +715,11 @@
     "notifyOff": "Njoftimet janë fikur për {name}"
   },
   "Followed": {
+    "pricesError": "Çmimet e sotme nuk u ngarkuan.",
+    "emptyGuest": "Përdorni menynë me tri pika te produkti për ta ruajtur këtu.",
+    "guestHint": "Të ruajtura në këtë telefon. Hyni për të mësuar kur ulet çmimi.",
+    "logIn": "Hyr",
+    "unpriced": "Pa çmim sot",
     "title": "Produktet e mia",
     "empty": "Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
     "loadError": "Produktet tuaja nuk u ngarkuan."
@@ -691,7 +729,8 @@
     "loadError": "Qytetet nuk u ngarkuan.",
     "settingsError": "Cilësimet tuaja nuk u ngarkuan, ndaj qyteti ende nuk mund të ruhet.",
     "none": "Ende pa qytete për të zgjedhur.",
-    "clear": "Fshi vendndodhjen e ruajtur"
+    "clear": "Fshi vendndodhjen e ruajtur",
+    "clearHint": "Kreu pastaj përdor vendndodhjen e telefonit, nëse e lejoni."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
@@ -723,6 +762,8 @@
     "sheetDone": "Gati"
   },
   "Shop": {
+    "headerLink": "Blerja",
+    "headerLinkCount": "Blerja, {count, plural, one {{count} produkt} other {{count} produkte}} për të blerë",
     "title": "Blerja",
     "guestHint": "Hyr për të blerë nga listat e ruajtura.",
     "stepsLabel": "Hapat e blerjes",
@@ -741,6 +782,7 @@
     "budgetPlaceholder": "Pa buxhet",
     "budgetShort": "Buxheti {amount}",
     "budgetLeft": "{amount} nën buxhet",
+    "budgetLeftPartial": "{amount} mbeten për {count, plural, one {# produkt} other {# produkte}} pa çmim",
     "budgetOver": "{amount} mbi buxhet",
     "settingsError": "Zinxhirët nuk u ruajtën. Provoni përsëri.",
     "shopFrom": "Blej nga",
@@ -779,6 +821,13 @@
     "finishHintTrip": "Shënon të blerat në listat nga erdhën.",
     "finishFailed": "Nuk u përfundua. Provoni përsëri.",
     "finishFailedTrip": "Nuk u përfundua: një listë ndryshoi gjatë blerjes, prandaj shenjat nuk përputhen.",
+    "cancelTrip": "Anulo",
+    "endQuestion": "Ta mbyllim këtë blerje?",
+    "endHint": "Shenjat e kësaj blerjeje humbasin. Listat mbeten siç ishin.",
+    "endYes": "Mbylle blerjen",
+    "endNo": "Vazhdo blerjen",
+    "cancelledTrip": "Blerja u anulua. Listat mbetën siç ishin.",
+    "cancelFailed": "Nuk u anulua dot. Provoni përsëri.",
     "endAnyway": "Përfundoje gjithsesi",
     "endAnywayConfirm": "Prekni përsëri: asgjë nuk shënohet në lista",
     "finished": "U krye. Produktet e shënuara u hoqën.",

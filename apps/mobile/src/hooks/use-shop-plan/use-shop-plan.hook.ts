@@ -1,14 +1,16 @@
 import { shopReason } from '@smetka/api-client';
 import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
-import { useShopPlanQuery } from '@/api/queries/shop/shop.queries';
+import { SHOP_PLAN_QUERY_KEY, useShopPlanQuery } from '@/api/queries/shop/shop.queries';
+import { useConnection } from '@/context/connection/useConnection.hook';
 import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
-import { recommendedPlan } from './use-shop-plan.helpers';
+import { lastPlanFor, recommendedPlan } from './use-shop-plan.helpers';
 
 // "Where to buy" for the Shopping screen (apps/web's useShopPlan): the saved
 // place and prefs (the account's when signed in, else the phone's), and
@@ -59,14 +61,26 @@ export const useShopPlan = (
   }, [enabled, place, current.maxKm, current.excludedChainIds, linesKey]);
   const query = useShopPlanQuery(input);
   const preference = current.preference ?? ShopPreferenceEnum.Balanced;
+  // no answer: the last plan that still fits
+  const client = useQueryClient();
+  const { isOffline } = useConnection();
+  const needsKept = !query.data && (isOffline || query.failureCount > 0);
+  const kept = useMemo(
+    () =>
+      needsKept && input
+        ? lastPlanFor(client.getQueryCache().findAll({ queryKey: SHOP_PLAN_QUERY_KEY }), input)
+        : undefined,
+    [client, needsKept, input],
+  );
+  const result = query.data ?? kept?.result;
   const recommended = useMemo(
-    () => (query.data ? recommendedPlan(query.data, preference, preferredChainIds) : undefined),
-    [query.data, preference, preferredChainIds],
+    () => (result ? recommendedPlan(result, preference, preferredChainIds) : undefined),
+    [result, preference, preferredChainIds],
   );
   // why the suggested trip is the one (one line on the suggestion card)
   const reason = useMemo(
-    () => (query.data ? shopReason(query.data, preference, preferredChainIds) : undefined),
-    [query.data, preference, preferredChainIds],
+    () => (result ? shopReason(result, preference, preferredChainIds) : undefined),
+    [result, preference, preferredChainIds],
   );
 
   return {
@@ -76,9 +90,12 @@ export const useShopPlan = (
     isLoaded: isSettled && !needsQuiet,
     /** saves what changes at once (the sheet has no Apply) */
     savePrefs,
-    result: query.data,
-    isLoading: query.isFetching && !query.data,
-    isError: query.isError,
+    result,
+    /** when it was answered (ms) */
+    answeredAt: query.data ? query.dataUpdatedAt : kept?.at,
+    // offline there's nothing to wait for
+    isLoading: query.isFetching && !result && !isOffline,
+    isError: (query.isError || (isOffline && Boolean(input))) && !result,
     retry: () => void query.refetch(),
     recommended,
     reason,

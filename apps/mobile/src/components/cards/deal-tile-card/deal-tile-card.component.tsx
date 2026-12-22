@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
@@ -21,7 +22,7 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
   return (
     <View style={{ width: DEAL_TILE_WIDTH }}>
       <ProductActions details={deal} goldProductId={deal.goldProductId} name={name}>
-        <View className="overflow-hidden rounded-[16px] border border-line bg-surface">
+        <View className="overflow-hidden rounded-card border border-line bg-surface">
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={name}
@@ -38,13 +39,12 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
                 </View>
               )}
               {deal.discountPct ? (
-                <View className="absolute left-1.5 top-1.5 rounded-full bg-amber px-1.5 py-0.5">
+                <View className="absolute left-2 top-2 rounded-chip bg-amber px-1.5 py-0.5">
                   <Text className="text-xs font-semibold text-ink">{t('off', { pct: deal.discountPct })}</Text>
                 </View>
               ) : null}
             </View>
-            <View className="px-3 pt-2 gap-1">
-              <ChainLogo chain={deal.chain} size={18} />
+            <View className="px-3 pt-2.5">
               <Text
                 numberOfLines={2}
                 style={{ height: DEAL_TILE_NAME_HEIGHT }}
@@ -52,14 +52,20 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
               >
                 {name}
               </Text>
+              {/* its line is kept, so the card doesn't grow when it arrives */}
+              <View className="mt-1 h-4 flex-row">
+                <PriceVerdict productId={deal.goldProductId} price={deal.price} />
+              </View>
             </View>
           </Pressable>
-          <View className="mx-2.5 mt-2 flex-row items-center justify-between gap-2 border-t border-line pb-2.5 pt-2">
-            <View className="flex-1">
-              <Text className="text-lg font-bold text-foreground">{formatDenars(deal.price, locale)}</Text>
+          {/* the site's price row: whose price, then the price with the old one over it */}
+          <View className="mx-3 mt-1.5 h-14 flex-row items-center justify-between gap-2 border-t border-line">
+            <ChainLogo chain={deal.chain} size={20} />
+            <View className="items-end">
               {deal.regularPrice !== undefined && deal.regularPrice > deal.price ? (
                 <Text className="text-xs text-slate line-through">{formatDenars(deal.regularPrice, locale)}</Text>
               ) : null}
+              <Text className="text-base font-semibold text-foreground">{formatDenars(deal.price, locale)}</Text>
             </View>
           </View>
         </View>

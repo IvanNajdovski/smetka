@@ -7,11 +7,13 @@ import { withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
+import { EndShoppingCard } from '@/components/cards/end-shopping-card/end-shopping-card.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { SaveListModal } from '@/components/modals/save-list-modal/save-list-modal.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
@@ -39,7 +41,7 @@ import { ShopStepEnum, type IShopScreenProps } from './shop-screen.types';
 // trip's budget. Not a list: no rename, share or delete; signed in, "Save
 // as list" keeps the products as a new one. A trip under way opens on
 // Shopping; a list's "Shop now" opens step 1 with that list alone.
-export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
+export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenProps) => {
   const t = useTranslations('Shop');
   const listT = useTranslations('List');
   const { isAuthenticated, isUserFailed } = useAuth();
@@ -70,6 +72,8 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const [step, setStep] = useState<ShopStepEnum>();
   const [notice, setNotice] = useState<string>();
   const [error, setError] = useState<string>();
+  // Cancel was tapped: "End this shopping?" shows
+  const [isEndAsked, setIsEndAsked] = useState(false);
   // a list's "Shop now" while a trip on other lists is under way
   const [pendingList, setPendingList] = useState<string>();
   const [isSaveOpen, setIsSaveOpen] = useState(false);
@@ -165,10 +169,23 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     else setIsFinishFailed(true);
   };
   const onFinished = () => {
+    setIsEndAsked(false);
     setIsFinishFailed(false);
     // the next trip starts from the suggestion again
     pick(undefined);
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
+    go(ShopStepEnum.Products);
+  };
+  const askEnd = () => {
+    setIsEndAsked(true);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+  const cancelTrip = async () => {
+    await session.cancel();
+    setIsEndAsked(false);
+    setIsFinishFailed(false);
+    pick(undefined);
+    setNotice(t('cancelledTrip'));
     go(ShopStepEnum.Products);
   };
 
@@ -214,20 +231,22 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     setStep(canShop && session.mode === 'trip' ? ShopStepEnum.Shopping : ShopStepEnum.Products);
   }, [session.isReady, session.mode, canShop, step]);
 
-  // a list's "Shop now": that list alone, on the first step; a trip on other
+  // a list's "Shop now": that list alone, on the first step or on Where
+  // to shop; a trip on other
   // lists is never dropped silently (its added products and ticks would go)
   useEffect(() => {
-    if (!session.isReady || !listId) return;
-    onListApplied();
+    if (!session.isReady || (!listId && !opensWhere)) return;
+    onLinkApplied();
     /* eslint-disable react-hooks/set-state-in-effect */
-    setStep(ShopStepEnum.Products);
+    setStep(opensWhere ? ShopStepEnum.Where : ShopStepEnum.Products);
+    if (!listId) return;
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
       if (session.sources.length === 1 && session.sources[0].id === listId) return;
       setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [session.isReady, listId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.isReady, listId, opensWhere]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isUserFailed)
     return (
@@ -239,8 +258,24 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
+      <OfflineNotice pricesAt={shop.answeredAt} />
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
-        <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1">
+            <ShopLocationBar shop={shop} budget={session.budget} onBudget={session.setBudget} />
+          </View>
+          {session.canCancel && !isEndAsked ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={askEnd}
+              className="active:opacity-60"
+            >
+              <Text className="text-sm font-medium text-slate">{t('cancelTrip')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {isEndAsked && session.canCancel ? <EndShoppingCard onEnd={cancelTrip} onKeep={() => setIsEndAsked(false)} /> : null}
         {session.mode === 'guest' && !isAuthenticated ? (
           <Pressable accessibilityRole="link" onPress={() => router.push('/login')}>
             <Text className="text-sm text-slate">
@@ -262,7 +297,12 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
 
         <Stepper
           current={open}
-          onSelect={(index) => (index === ShopStepEnum.Shopping && !canShop ? void startShopping() : go(index))}
+          onSelect={(index) => {
+          // what was said about the last trip, unless it still offers Undo
+          if (!session.canUndoFinish) setNotice(undefined);
+          if (index === ShopStepEnum.Shopping && !canShop) void startShopping();
+          else go(index);
+        }}
           steps={[
             { label: t('stepProducts'), isDone: open > ShopStepEnum.Products },
             { label: t('stepWhere'), isDone: open > ShopStepEnum.Where, isDisabled: session.items.length === 0 },
@@ -321,7 +361,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             priceOf={priceOf}
             isPriced={isPriced}
             isFinishFailed={isFinishFailed}
-            onFinished={onFinished}
+            onCancel={() => void cancelTrip().catch(() => setError(t('cancelFailed')))}
             onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         )}

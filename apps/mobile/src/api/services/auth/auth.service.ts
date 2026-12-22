@@ -1,4 +1,4 @@
-import type { TLoginInput, TRegisterInput } from '@smetka/validation';
+import type { TDeleteAccountInput, TLoginInput, TRegisterInput } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
 
@@ -10,5 +10,8 @@ export const register = async (input: TRegisterInput) => {
   await apiClient.register(input);
   return login({ email: input.email, password: input.password });
 };
+
+/** the account and everything in it, for good; the password again */
+export const deleteAccount = (input: TDeleteAccountInput) => apiClient.deleteAccount(input);
 
 export const getMe = () => apiClient.getMe();

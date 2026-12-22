@@ -25,7 +25,7 @@ export const ShopWhereStep = ({ shop, budget, onStart, startLabel, isStartDisabl
       <ShopPlanHeader shop={shop} showTitle={false} showLocation={false} />
       {trip && budget ? (
         <div className="-mt-3 flex justify-end">
-          <BudgetNote total={trip.total} budget={budget} />
+          <BudgetNote total={trip.total} budget={budget} unpriced={trip.missingIds.length} />
         </div>
       ) : null}
       <ShopPlanPanel shop={shop} />

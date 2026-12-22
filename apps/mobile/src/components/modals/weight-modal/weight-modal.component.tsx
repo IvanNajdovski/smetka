@@ -27,7 +27,7 @@ export const WeightModal = ({ qty, name, onChange, onClose }: IWeightModalProps)
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <Pressable accessible={false} onPress={onClose} className="flex-1 bg-black/40" />
-        <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-3xl bg-background p-5">
+        <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-card bg-background p-5">
           <Text numberOfLines={2} className="text-lg font-semibold text-foreground">
             {name}
           </Text>

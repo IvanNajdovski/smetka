@@ -6,12 +6,22 @@ import type { IShopReason } from '@smetka/api-client';
 
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-/** a total against the trip's budget: what's left (teal) or how much over (danger) */
-export const BudgetNote = ({ total, budget }: { total: number; budget: number | null }) => {
+interface IBudgetNoteProps {
+  total: number;
+  budget: number | null;
+  /** products the total leaves out: no price on this trip */
+  unpriced: number;
+}
+
+/** a total against the trip's budget: what's left (teal) or how much over (danger).
+ *  With products unpriced, what's left isn't spare: it has to cover them */
+export const BudgetNote = ({ total, budget, unpriced }: IBudgetNoteProps) => {
   const t = useTranslations('Shop');
   const locale = useLocale();
   if (!budget) return null;
   const diff = Math.round((budget - total) * 100) / 100;
+  if (diff >= 0 && unpriced > 0)
+    return <p className="text-xs text-slate">{t('budgetLeftPartial', { amount: formatDenars(diff, locale), count: unpriced })}</p>;
   return diff >= 0 ? (
     <p className="text-xs whitespace-nowrap text-teal">{t('budgetLeft', { amount: formatDenars(diff, locale) })}</p>
   ) : (

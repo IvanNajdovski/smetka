@@ -1,5 +1,8 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useUnstableNativeVariable } from 'nativewind';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -8,27 +11,47 @@ import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
 
+const HEADER_TITLE = { fontFamily: 'Geist', fontWeight: '600', fontSize: 18 } as const;
+
 // The tabs are open to everyone (accounts are optional). Stack.Protected
 // removes the guarded routes entirely when the guard is false, and
 // expo-router moves to the first available screen, so signing in/out needs
-// no manual navigation: sign-in closes its modal, sign-out leaves a
+// no manual navigation: sign-in closes its modal, back on the screen it was
+// opened from, sign-out leaves a
 // receipts screen. Receipts, spending and capture also need RECEIPTS_ENABLED.
 export const RootNavigator = () => {
   const { accessToken, isAuthenticated, isHydrated, isUserLoading } = useAuth();
   const { theme } = useTheme();
   const t = useTranslations();
+  const background = useUnstableNativeVariable('--background');
+  const foreground = useUnstableNativeVariable('--foreground');
+  const line = useUnstableNativeVariable('--line');
 
-  if (!isHydrated || (accessToken && isUserLoading)) {
-    return <ScreenLoader />;
-  }
+  const isAccountLoading = Boolean(accessToken) && isUserLoading;
+  const [isOpened, setIsOpened] = useState(false);
+  if (isHydrated && !isAccountLoading && !isOpened) setIsOpened(true);
+  // only before the first screen: after a sign-in the stack stays, under the
+  // loader, or the screen it was started from would be forgotten
+  if (!isOpened) return <ScreenLoader />;
 
-  // react-navigation's own light/dark palettes only theme the native chrome
-  // (stack headers, the card behind a screen during transitions); every
-  // screen paints its own bg-background, so app colors still come from
-  // global.css's tokens
+  // react-navigation only themes the native chrome (stack headers, the card
+  // behind a screen during transitions). It takes raw colors, so global.css's
+  // are read here: the header is the page's color with a hairline, as the site's
+  const base = theme === ThemeEnum.Dark ? DarkTheme : DefaultTheme;
+  const chrome = {
+    ...base,
+    colors: {
+      ...base.colors,
+      ...(background ? { background: String(background), card: String(background) } : {}),
+      ...(foreground ? { text: String(foreground), primary: String(foreground) } : {}),
+      ...(line ? { border: String(line) } : {}),
+    },
+  };
   return (
-    <NavigationThemeProvider value={theme === ThemeEnum.Dark ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal' }}>
+    <NavigationThemeProvider value={chrome}>
+      <Stack
+        screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal', headerTitleStyle: HEADER_TITLE }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="products/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="scan" options={{ headerShown: true, title: t('Tabs.scan') }} />
@@ -40,8 +63,12 @@ export const RootNavigator = () => {
         <Stack.Screen name="chains/[slug]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="collections/[slug]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="town" options={{ headerShown: true, title: t('Town.title') }} />
+        <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
         <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
+          <Stack.Screen
+            name="delete-account"
+            options={{ headerShown: true, title: t('AccountSettings.deleteTitle') }}
+          />
         </Stack.Protected>
         {/* receipts are hidden for now (RECEIPTS_ENABLED): their routes don't exist while off */}
         <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
@@ -50,11 +77,16 @@ export const RootNavigator = () => {
           <Stack.Screen name="spending" options={{ headerShown: true, title: t('Spending.title') }} />
           <Stack.Screen name="capture" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         </Stack.Protected>
-        <Stack.Protected guard={!isAuthenticated}>
+        <Stack.Protected guard={!isAuthenticated && !isAccountLoading}>
           <Stack.Screen name="login" options={{ presentation: 'modal' }} />
           <Stack.Screen name="register" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
+      {isAccountLoading ? (
+        <View className="absolute inset-0">
+          <ScreenLoader />
+        </View>
+      ) : null}
       <StatusBar style={theme === ThemeEnum.Dark ? 'light' : 'dark'} />
     </NavigationThemeProvider>
   );

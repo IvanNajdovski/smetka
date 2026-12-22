@@ -6,6 +6,8 @@ import { useTranslations } from 'use-intl';
 import { useShopRouteQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { PlanStopCard } from '@/components/cards/plan-stop-card/plan-stop-card.component';
+import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-default.hook';
+import { SHOP_ROUTE_HIDDEN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { RouteMap } from './route-map.component';
 import { directions, pinned, type Point } from './route.helpers';
@@ -20,6 +22,7 @@ interface Props {
 }
 export function ShoppingRoute({ start, stores, alternatives, total, savings, locale }: Props) {
   const [open, setOpen] = useState(false);
+  const { isShown, toggle } = useShownByDefault(SHOP_ROUTE_HIDDEN_STORAGE_KEY);
   const t = useTranslations('Route');
   const today = useTranslations('Today');
   const pins = stores.filter(pinned);
@@ -33,6 +36,8 @@ export function ShoppingRoute({ start, stores, alternatives, total, savings, loc
   const route = query.data?.route;
   const ordered = route ? route.order.map((i) => pins[i]) : pins;
   const url = directions(ordered);
+  // the map fits itself once, so another trip gets a new one
+  const mapKey = [start?.lat, start?.lng, ...ordered.map((s) => s.storeId)].join('|');
   const info = route
     ? t(start ? 'drive' : 'between', { km: route.distanceKm, min: route.durationMin })
     : query.isFetching
@@ -44,7 +49,32 @@ export function ShoppingRoute({ start, stores, alternatives, total, savings, loc
   const saved = savings && savings > 0 ? t('saved', { amount: formatDenars(savings, locale) }) : null;
   return (
     <>
-      {url && <ActionButton label={t('showRoute')} variant="secondary" onPress={() => setOpen(true)} />}
+      {url ? (
+        <View className="gap-2">
+          {isShown ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('map')}
+              onPress={() => setOpen(true)}
+              className="h-56 overflow-hidden rounded-card border border-line active:opacity-80"
+            >
+              {/* still, so a thumb on it scrolls the page; a tap opens the full map */}
+              <View pointerEvents="none" className="flex-1">
+                <RouteMap key={mapKey} still start={start} stops={ordered} path={route?.path} nearby={nearby} />
+              </View>
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isShown }}
+            hitSlop={8}
+            onPress={toggle}
+            className="self-start py-1"
+          >
+            <Text className="text-sm text-slate underline">{t(isShown ? 'hideRoute' : 'showRoute')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {info && <Text className="font-semibold text-foreground">{info}</Text>}
       {saved && <Text className="font-medium text-teal">{saved}</Text>}
       {note && <Text className="text-sm text-slate">{note}</Text>}

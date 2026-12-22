@@ -8,6 +8,7 @@ export interface IShopPlacePickerProps {
   savedTown?: string;
   isTownsLoading: boolean;
   hasTownsError: boolean;
+  onRetryTowns: () => void;
   isLocating: boolean;
   locationError?: LocationResultEnum;
   onUseLocation: () => void;

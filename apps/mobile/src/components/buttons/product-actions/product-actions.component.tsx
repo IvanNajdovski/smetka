@@ -17,7 +17,7 @@ import { usePush } from '@/context/push/usePush.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import type { IProductActionsProps } from './product-actions.types';
 
-export const ProductActions = ({ children, goldProductId, name, details }: IProductActionsProps) => {
+export const ProductActions = ({ children, marks = 'above', goldProductId, name, details }: IProductActionsProps) => {
   const auth = useAuth();
   const signedIn = auth.isAuthenticated;
   const [open, setOpen] = useState(false);
@@ -196,13 +196,14 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
         }}
         className="h-10 w-10 items-center justify-center active:bg-teal-soft"
       >
-        <AppIcon name={AppIconEnum.More} token="foreground" size={20} />
+        {/* on a tile it sits on the photo, whose plate stays light in dark mode */}
+        <AppIcon name={AppIconEnum.More} token={children && marks === 'above' ? 'ink' : 'foreground'} size={20} />
       </Pressable>
       {open && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setOpen(false)}>
           <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}>
             <Pressable accessible={false} className="flex-1" onPress={() => setOpen(false)} />
-            <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-3xl bg-surface p-5">
+            <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-card bg-surface p-5">
               <View className="flex-row items-center gap-4">
                 <Text
                   accessibilityRole="header"
@@ -225,31 +226,31 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   if (!children) return menu;
   return (
     <View>
-      {indicators.length > 0 && (
-        <View className="z-20 flex-row items-center justify-end pr-3">
-          {indicators.map(({ key, label, icon }) => (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              className="h-6 w-6 items-center justify-center"
-              onHoverIn={() => setHint(key)}
-              onHoverOut={() => setHint(undefined)}
-              onPress={() => setHint((current) => (current === key ? undefined : key))}
-            >
-              <AppIcon name={icon} token="teal" size={16} />
-            </Pressable>
-          ))}
-          {tooltip && (
-            <View
-              pointerEvents="none"
-              className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
-            >
-              <Text className="text-xs font-medium text-paper">{tooltip}</Text>
-            </View>
-          )}
-        </View>
-      )}
+      <View
+        className={`z-20 h-6 flex-row items-center justify-end ${marks === 'above' ? 'pr-3' : 'absolute bottom-2 right-1'}`}
+      >
+        {indicators.map(({ key, label, icon }) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            className="h-6 w-6 items-center justify-center"
+            onHoverIn={() => setHint(key)}
+            onHoverOut={() => setHint(undefined)}
+            onPress={() => setHint((current) => (current === key ? undefined : key))}
+          >
+            <AppIcon name={icon} token="teal" size={16} />
+          </Pressable>
+        ))}
+        {tooltip && (
+          <View
+            pointerEvents="none"
+            className={`absolute right-0 z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5 ${marks === 'above' ? 'top-full' : 'bottom-full'}`}
+          >
+            <Text className="text-xs font-medium text-paper">{tooltip}</Text>
+          </View>
+        )}
+      </View>
       <View>
         {children}
         {menu}

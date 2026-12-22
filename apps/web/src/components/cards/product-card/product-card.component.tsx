@@ -20,6 +20,7 @@ import { ImageGallery } from '@/components/carousels/image-gallery/image-gallery
 import { logoPlateClass } from '@/utils/helpers/logo.helpers';
 
 import { PriceRange } from '@/components/indicators/price-range/price-range.component';
+import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { ProduceGrade } from '@/components/indicators/produce-grade/produce-grade.component';
 import { StoreAvailability } from '@/components/indicators/store-availability/store-availability.component';
 import { ProduceGradeEnum } from '@smetka/shared-types';
@@ -121,8 +122,8 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
   return (
     <div className="flex h-full min-w-0 flex-col">
       <ProductActions cardHeader from="card" details={product} goldProductId={product.goldProductId} name={name} />
-      <article className="group relative grid flex-1 grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
-        <div className="relative row-span-2 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
+      <article className="group relative grid flex-1 grid-cols-[5.5rem_minmax(0,1fr)] grid-rows-[auto_auto_1fr] content-start gap-x-3 overflow-hidden rounded-card border border-line bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-ink/10 sm:flex sm:flex-col sm:gap-0 sm:p-0">
+        <div className="relative row-span-3 self-start overflow-hidden sm:self-stretch rounded-control sm:rounded-none">
           <ImageGallery images={images} alt={name} href={productHref} onOpen={trackOpen} />
           {badge ? (
             <span
@@ -187,6 +188,10 @@ export const ProductCard = ({ product, offers, currentCategoryId, footer }: IPro
               <span className="line-clamp-3 sm:line-clamp-2 sm:min-h-10">{name}</span>
             )}
           </h3>
+          {/* its line is kept, so the card doesn't grow when it arrives */}
+          <div className="col-start-2 flex h-4 min-w-0 items-center max-sm:mt-1">
+            <PriceVerdict productId={product.goldProductId} price={rows.find((o) => !isAsideOffer(o))?.price ?? product.price} />
+          </div>
 
           {rows.length ? (
             <div className="col-span-2 mt-3 flex flex-col border-t border-line pt-2 sm:mt-auto sm:pt-2">

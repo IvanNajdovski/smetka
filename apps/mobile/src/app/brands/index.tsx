@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useBrandDirectoryInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { BrandRowCard } from '@/components/cards/brand-row-card/brand-row-card.component';
 import { RowSkeleton } from '@/components/indicators/row-skeleton/row-skeleton.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
@@ -14,6 +15,7 @@ import { SEARCH_DEBOUNCE_MS } from '@/utils/constants/search.constants';
 // Every brand with products, the most products first, with a name search
 const BrandsScreen = () => {
   const t = useTranslations('BrandDirectory');
+  const ts = useTranslations('Search');
 
   const [search, setSearch] = useState('');
 
@@ -24,7 +26,9 @@ const BrandsScreen = () => {
   const total = brandsQuery.isPlaceholderData ? undefined : brandsQuery.data?.pages[0]?.total;
 
   const handleEndReached = () => {
-    if (brandsQuery.hasNextPage && !brandsQuery.isFetchingNextPage) void brandsQuery.fetchNextPage();
+    // after a failure only the button tries again (as in ProductList)
+    if (brandsQuery.hasNextPage && !brandsQuery.isFetchingNextPage && !brandsQuery.isFetchNextPageError)
+      void brandsQuery.fetchNextPage();
   };
 
   return (
@@ -43,12 +47,22 @@ const BrandsScreen = () => {
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
         ListFooterComponent={
-          brandsQuery.isFetchingNextPage ? <ActivityIndicator className="py-6 text-teal" /> : null
+          brandsQuery.isFetchingNextPage ? (
+            <ActivityIndicator className="py-6 text-teal" />
+          ) : brandsQuery.isFetchNextPageError ? (
+            <View className="gap-3 py-4">
+              <FormBanner tone="error">{t('unavailable')}</FormBanner>
+              <ActionButton variant="secondary" label={ts('retry')} onPress={() => void brandsQuery.fetchNextPage()} />
+            </View>
+          ) : null
         }
         ListEmptyComponent={
           brandsQuery.isError ? (
-            <FormBanner tone="error">{t('unavailable')}</FormBanner>
-          ) : brandsQuery.isLoading ? (
+            <View className="gap-3 py-4">
+              <FormBanner tone="error">{t('unavailable')}</FormBanner>
+              <ActionButton variant="secondary" label={ts('retry')} onPress={() => void brandsQuery.refetch()} />
+            </View>
+          ) : brandsQuery.isLoading || brandsQuery.isPlaceholderData ? (
             <RowSkeleton photoSize={48} />
           ) : (
             <Text className="py-6 text-base text-slate">{q ? t('noMatch', { q }) : t('empty')}</Text>

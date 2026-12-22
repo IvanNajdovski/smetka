@@ -14,11 +14,19 @@ import {
   useHighlightsQuery,
 } from '@/api/queries/landing/landing.queries';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
-export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?: string[] }) => {
+interface IChainRailProps {
+  edit?: boolean;
+  /** the chains nearby, nearest first */
+  local?: string[];
+  /** what a tap does; left out: the chain's page */
+  onSelect?: (chainId: string) => void;
+}
+export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProps) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
   const { favourites, busy, error, update } = useUserSettings();
@@ -33,14 +41,10 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
   if (!chains.length) return null;
   return (
     <View className="gap-3">
-      <View className="flex-row items-center justify-between">
-        <Text className="flex-1 text-xl font-semibold text-foreground">
-          {t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby' : 'Browse.chains')}
-        </Text>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/chains')}>
-          <Text className="text-sm font-medium text-teal">{t('Home.seeAll')}</Text>
-        </Pressable>
-      </View>
+      <SectionHeader
+        title={t(edit ? 'Today.favourites' : local.length ? 'Dashboard.nearby' : 'Browse.chains')}
+        action={{ label: t('Home.seeAll'), onPress: () => router.push('/chains') }}
+      />
       {edit ? <Text className="text-sm text-slate">{error ? t('Me.settingsError') : t('Today.pin')}</Text> : null}
       <ScrollView
         horizontal
@@ -53,11 +57,15 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
           return (
             <Pressable
               key={chain.id}
-              accessibilityRole={edit ? 'checkbox' : 'link'}
+              accessibilityRole={edit ? 'checkbox' : onSelect ? 'button' : 'link'}
               disabled={edit && (busy || error)}
               accessibilityLabel={chain.name}
               accessibilityState={edit ? { checked: pinned } : undefined}
               onPress={() => {
+                if (!edit && onSelect) {
+                  onSelect(chain.id);
+                  return;
+                }
                 if (!edit) {
                   router.push({ pathname: '/chains/[slug]', params: { slug: chain.slug } });
                   return;
@@ -65,13 +73,11 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
                 const next = pinned ? favourites.filter((id) => id !== chain.id) : [...favourites, chain.id];
                 update({ favoriteChainIds: next });
               }}
-              className={`w-28 items-center gap-2 rounded-[14px] border py-3 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+              className={`w-28 items-center rounded-card border py-4 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
             >
-              <ChainLogo chain={chain} size={32} />
-              <Text numberOfLines={1} className="px-1 text-xs font-medium text-foreground">
-                {pinned ? '★ ' : ''}
-                {chain.name}
-              </Text>
+              {/* the logo says who it is: no name under it */}
+              <ChainLogo chain={chain} size={40} />
+              {pinned ? <Text className="absolute right-1.5 top-0.5 text-xs text-teal">★</Text> : null}
             </Pressable>
           );
         })}
@@ -110,7 +116,7 @@ export const DealSpotlight = () => {
           ) : (
             <ChainLogo chain={deal.chain} size={42} />
           )}
-          <View className="absolute -right-2 -top-2 rotate-6 rounded-full bg-amber px-3 py-2">
+          <View className="absolute -right-2 -top-2 rounded-chip bg-amber px-3 py-2">
             <Text className="text-lg font-bold text-ink">−{deal.discountPct}%</Text>
           </View>
         </View>

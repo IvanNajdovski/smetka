@@ -1,6 +1,10 @@
+import type { IShopPlanResult } from '@smetka/shared-types';
+import { QueryClient, dehydrate, hydrate } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
-import { basketSpent, type TShopTrip } from './use-shop-plan.helpers';
+import { isKeptOffline, pickKept } from '@/utils/helpers/offline-cache.helpers';
+
+import { basketSpent, lastPlanFor, type TShopTrip } from './use-shop-plan.helpers';
 
 describe('basketSpent', () => {
   const items = [
@@ -18,5 +22,49 @@ describe('basketSpent', () => {
 
   it('works with no trip', () => {
     expect(basketSpent(items, undefined, (id) => lowest[id])).toBe(2 * 40 + 30);
+  });
+});
+
+describe('lastPlanFor', () => {
+  const milk = { id: 'milk', qty: 1 };
+  const eggs = { id: 'eggs', qty: 2 };
+  const skopje = { lat: 41.996, lng: 21.431, items: [milk, eggs] };
+  const plan = (name: string) => ({ day: name }) as IShopPlanResult;
+  const asked = (input: object, name: string, dataUpdatedAt: number) => ({
+    queryKey: ['shop', 'plan', input],
+    state: { data: plan(name), dataUpdatedAt },
+  });
+
+  it('finds the latest plan for the same lines, whatever the order', () => {
+    const loaded = [asked(skopje, 'new', 2), asked({ ...skopje, items: [eggs, milk] }, 'old', 1)];
+    expect(lastPlanFor(loaded, skopje)).toEqual({ result: plan('new'), at: 2 });
+    expect(lastPlanFor([...loaded].reverse(), skopje)?.at).toBe(2);
+  });
+
+  it.each([
+    ['another town', { ...skopje, lat: 41.117, lng: 20.801 }],
+    ['a named town', { town: 'Охрид', items: skopje.items }],
+    ['another distance', { ...skopje, maxKm: 3 as const }],
+    ['a market left out since', { ...skopje, excludeChainIds: ['kam'] }],
+    ['another amount', { ...skopje, items: [milk, { ...eggs, qty: 3 }] }],
+  ])('is no answer for %s', (_name, input) => {
+    expect(lastPlanFor([asked(skopje, 'skopje', 1)], input)).toBeUndefined();
+  });
+
+  it('takes the phone moving a little for the same place', () => {
+    expect(lastPlanFor([asked(skopje, 'skopje', 1)], { ...skopje, lat: 41.999 })?.at).toBe(1);
+  });
+
+  it('is the latest after a restart too', () => {
+    const now = Date.now();
+    const before = new QueryClient();
+    before.setQueryData(['shop', 'plan', skopje], plan('old'), { updatedAt: now - 5000 });
+    before.setQueryData(['shop', 'plan', { ...skopje, lat: 41.997 }], plan('new'), { updatedAt: now });
+    const after = new QueryClient();
+    const kept = pickKept(dehydrate(before, { shouldDehydrateQuery: isKeptOffline }).queries, now);
+    hydrate(after, JSON.parse(JSON.stringify({ mutations: [], queries: kept })));
+    const cache = after.getQueryCache().findAll({ queryKey: ['shop', 'plan'] });
+    expect(cache).toHaveLength(2);
+    expect(lastPlanFor(cache, { ...skopje, lat: 41.998 })?.at).toBe(now);
   });
 });

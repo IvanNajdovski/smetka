@@ -591,6 +591,11 @@
     "title": "Сметка — pazari, më i lehtë",
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
+  "PriceVerdict": {
+    "lowest": "Më e ulëta në {days} ditë",
+    "good": "Çmim i mirë",
+    "high": "Më i lartë se zakonisht"
+  },
   "ProductCard": {
     "itemsInside": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "viewContents": "Shiko përmbajtjen e {name} ({count, plural, one {{count} produkt} other {{count} produkte}})",
@@ -1657,6 +1662,7 @@
     "budgetPlaceholder": "Pa buxhet",
     "budgetShort": "Buxheti {amount}",
     "budgetLeft": "{amount} nën buxhet",
+    "budgetLeftPartial": "{amount} mbeten për {count, plural, one {# produkt} other {# produkte}} pa çmim",
     "budgetOver": "{amount} mbi buxhet",
     "settingsError": "Zinxhirët nuk u ruajtën. Provoni përsëri.",
     "shopFrom": "Blej nga",
@@ -1695,6 +1701,13 @@
     "finishHintTrip": "Shënon të blerat në listat nga erdhën.",
     "finishFailed": "Nuk u përfundua. Provoni përsëri.",
     "finishFailedTrip": "Nuk u përfundua: një listë ndryshoi gjatë blerjes, prandaj shenjat nuk përputhen.",
+    "cancelTrip": "Anulo",
+    "endQuestion": "Ta mbyllim këtë blerje?",
+    "endHint": "Shenjat e kësaj blerjeje humbasin. Listat mbeten siç ishin.",
+    "endYes": "Mbylle blerjen",
+    "endNo": "Vazhdo blerjen",
+    "cancelledTrip": "Blerja u anulua. Listat mbetën siç ishin.",
+    "cancelFailed": "Nuk u anulua dot. Provoni përsëri.",
     "endAnyway": "Përfundoje gjithsesi",
     "endAnywayConfirm": "Prekni përsëri: asgjë nuk shënohet në lista",
     "finished": "U krye. Produktet e shënuara u hoqën.",

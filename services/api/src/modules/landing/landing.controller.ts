@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
 import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingCompanyDealsQuerySchema,
-  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema, collectionSlugParamSchema } from '@smetka/validation';
+  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema, collectionSlugParamSchema, productPriceChecksQuerySchema } from '@smetka/validation';
 import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingCompanyDealsQuery,
-  TLandingCompanyDirectoryQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
+  TLandingCompanyDirectoryQuery, TLandingProductsQuery, TProductPriceChecksQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -68,10 +68,23 @@ export class LandingController {
     return this.landingService.productRows(query);
   }
 
+  /** "Is this a good price?" for the cards on screen
+   *  (declared before products/:id, which would take "price-checks" for an id) */
+  @Get('products/price-checks')
+  async productPriceChecks(@Query(new ZodValidationPipe(productPriceChecksQuerySchema)) query: TProductPriceChecksQuery) {
+    return this.landingService.productPriceChecks(query.ids);
+  }
+
   /** the product page's store availability: every store listing it today */
   @Get('products/:id/stores')
   async productStores(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
     return this.landingService.productStores(id);
+  }
+
+  /** the product page's "Is this a good price?" */
+  @Get('products/:id/price-check')
+  async productPriceCheck(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productPriceCheck(id);
   }
 
   /** the product page's "Similar by" chips: each option's count */

@@ -8,5 +8,7 @@ export const useLoginMutation = () => useMutation({ mutationFn: authService.logi
 
 export const useRegisterMutation = () => useMutation({ mutationFn: authService.register });
 
+export const useDeleteAccountMutation = () => useMutation({ mutationFn: authService.deleteAccount });
+
 export const useMeQuery = (enabled: boolean) =>
   useQuery({ queryKey: ME_QUERY_KEY, queryFn: authService.getMe, enabled, retry: false });

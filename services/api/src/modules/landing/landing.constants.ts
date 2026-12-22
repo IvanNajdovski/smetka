@@ -92,3 +92,15 @@ export const PRICE_LEVEL_MIN_COMPARED = 100;
 export const PRICE_MOVE_MIN_SHARE = 0.01;
 /** the week's price moves need this many products priced on both days */
 export const PRICE_MOVES_MIN_COMPARED = 100;
+
+/** "Is this a good price?" looks at this many days, today included */
+export const PRICE_CHECK_DAYS = 30;
+/** a chain counts only with a price on this many of them (its archive has
+ *  days missing), or a chain just added would make a "lowest" */
+export const PRICE_CHECK_MIN_DAYS = 24;
+/** within this share of the usual price it's the usual price */
+export const PRICE_CHECK_MIN_SHARE = 0.03;
+/** products whose answer is kept in memory */
+export const PRICE_CHECK_CACHE_MAX = 20_000;
+/** and for how long: a day's prices are filled in once or twice */
+export const PRICE_CHECK_CACHE_MS = 60 * 60 * 1000;

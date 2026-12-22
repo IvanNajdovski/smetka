@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowTopRightOnSquareIcon, MapIcon } from '@heroicons/react/20/solid';
 
@@ -13,7 +12,9 @@ import { ShopPlanTripBar } from '@/components/cards/shop-plan-trip-bar/shop-plan
 import { ShopRouteMap } from '@/components/maps/shop-route-map/shop-route-map.component';
 import { routeUrl } from '@/components/maps/shop-route-map/shop-route-map.helpers';
 
-import { STORE_TAB_PANEL_ID } from './shop-plan-panel.constants';
+import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-default.hook';
+
+import { SHOP_ROUTE_STORAGE_KEY, STORE_TAB_PANEL_ID } from './shop-plan-panel.constants';
 import type { IShopPlanPanelProps } from './shop-plan-panel.types';
 
 // The picked store tab's trip (the tabs are at the top of the list,
@@ -25,8 +26,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
   const { result, plan, trip, savedNote, covered, productCount, stops, start, route, routeLine, offMapNote } = shop;
-  // the map sits in the answer folded (docs/shopping-flow.md, section 2)
-  const [showMap, setShowMap] = useState(false);
+  const { isShown: showMap, toggle: toggleMap } = useShownByDefault(SHOP_ROUTE_STORAGE_KEY);
   if (!result || !plan || !trip || plan.stores.length === 0) return null;
 
   return (
@@ -64,7 +64,7 @@ export const ShopPlanPanel = ({ shop }: IShopPlanPanelProps) => {
           <button
             type="button"
             aria-expanded={showMap}
-            onClick={() => setShowMap((v) => !v)}
+            onClick={toggleMap}
             className="inline-flex items-center gap-1 rounded-control px-2 py-1 font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
           >
             <MapIcon aria-hidden className="size-4" />

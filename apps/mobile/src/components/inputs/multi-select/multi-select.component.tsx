@@ -57,7 +57,7 @@ export const MultiSelect = ({ label, options, value, onChange, allLabel }: IMult
       {isOpen ? (
         <Modal transparent visible animationType="slide" onRequestClose={() => setIsOpen(false)}>
           <Pressable accessible={false} onPress={() => setIsOpen(false)} className="flex-1 bg-black/40" />
-          <SafeAreaView edges={['bottom']} className="max-h-[75%] rounded-t-3xl bg-background">
+          <SafeAreaView edges={['bottom']} className="max-h-[75%] rounded-t-card bg-background">
             <View className="flex-row items-center justify-between border-b border-line px-5 py-4">
               <Text className="text-lg font-semibold text-foreground">{label}</Text>
               <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setIsOpen(false)}>

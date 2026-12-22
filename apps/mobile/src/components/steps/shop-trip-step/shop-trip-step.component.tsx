@@ -6,7 +6,6 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
-import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { basketSpent, groupByStop } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -17,7 +16,7 @@ import type { IShopTripStepProps } from './shop-trip-step.types';
 // products by stop (one section per store of the trip, with its subtotal;
 // what no stop has last), ticked off as they go in the basket. Finish is
 // the screen's action bar; a refused one shows here with "End the trip anyway".
-export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onFinished, onSaveAsList }: IShopTripStepProps) => {
+export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed, onCancel, onSaveAsList }: IShopTripStepProps) => {
   const t = useTranslations('Shop');
   const today = useTranslations('Today');
   const { locale } = useLocale();
@@ -53,7 +52,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
               <Text className="text-xs text-slate">{t('inBasket', { amount: formatDenars(spent, locale) })}</Text>
             ) : null}
           </View>
-          {trip ? <BudgetNote total={trip.total} budget={session.budget} /> : null}
+          {trip ? <BudgetNote total={trip.total} budget={session.budget} unpriced={trip.missing.length} /> : null}
         </View>
         <View className="h-2 overflow-hidden rounded-full bg-line">
           <View className="h-2 bg-teal" style={{ width: `${(100 * done) / session.items.length}%` }} />
@@ -73,7 +72,6 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
               onPress={() => setClosed((c) => (isOpen ? [...c, group.key] : c.filter((k) => k !== group.key)))}
               className="min-h-14 flex-row items-center gap-3 px-3 py-2"
             >
-              {store ? <ChainLogo chain={store.chain} size={24} /> : null}
               <View className="flex-1">
                 <Text numberOfLines={1} className={`font-semibold ${group.key === 'elsewhere' ? 'text-amber' : 'text-foreground'}`}>
                   {store ? t('buyAt', { store: store.chain.name }) : group.key === 'elsewhere' ? t('notAtStops') : t('allProducts')}
@@ -116,7 +114,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
             <ConfirmButton
               label={t('endAnyway')}
               confirmLabel={t('endAnywayConfirm')}
-              onConfirm={() => void session.discard().then(onFinished)}
+              onConfirm={onCancel}
             />
           ) : null}
         </View>

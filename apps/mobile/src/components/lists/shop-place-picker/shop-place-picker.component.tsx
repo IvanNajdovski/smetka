@@ -14,6 +14,7 @@ export const ShopPlacePicker = ({
   savedTown,
   isTownsLoading,
   hasTownsError,
+  onRetryTowns,
   isLocating,
   locationError,
   onUseLocation,
@@ -35,7 +36,12 @@ export const ShopPlacePicker = ({
       ) : null}
       <Text className="pt-2 text-sm font-medium text-foreground">{t('orTown')}</Text>
       {isTownsLoading ? <ActivityIndicator className="self-start text-teal" /> : null}
-      {hasTownsError ? <FormBanner tone="error">{t('townsLoadError')}</FormBanner> : null}
+      {hasTownsError ? (
+        <>
+          <FormBanner tone="error">{t('townsLoadError')}</FormBanner>
+          <ActionButton variant="secondary" label={t('tryAgain')} onPress={onRetryTowns} />
+        </>
+      ) : null}
       {towns && towns.length === 0 ? <Text className="text-sm text-slate">{t('noTowns')}</Text> : null}
       <View className="gap-0">
         {sorted.map((town) => (

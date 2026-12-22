@@ -19,13 +19,7 @@ import type { IShopRecommendationCardProps } from './shop-recommendation-card.ty
 // trip we'd suggest (the one answer of "Where to shop"), its total against
 // the budget, Start shopping and Other options. With no place saved yet, it
 // asks for the location first (a town when that can't be had).
-export const ShopRecommendationCard = ({
-  shop,
-  budget,
-  total,
-  onOptions,
-  onPick,
-}: IShopRecommendationCardProps) => {
+export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
   const plan = useTranslations('Plan');
   const prefsT = useTranslations('ShopPrefs');
@@ -62,6 +56,7 @@ export const ShopRecommendationCard = ({
             towns={locationError ? towns.data : undefined}
             isTownsLoading={towns.isLoading && !!locationError}
             hasTownsError={towns.isError}
+            onRetryTowns={() => void towns.refetch()}
             isLocating={isLocating}
             locationError={locationError}
             onUseLocation={() => void locate()}
@@ -81,11 +76,9 @@ export const ShopRecommendationCard = ({
             <View key={store.storeId} className="flex-row items-center gap-2">
               <ChainLogo chain={store.chain} size={24} />
               <View className="flex-1">
-                <Text numberOfLines={1} className="font-semibold text-foreground">
-                  {store.chain.name}
-                </Text>
+                {/* the logo says which chain; only the store's own name adds to it */}
                 {store.name !== store.chain.name ? (
-                  <Text numberOfLines={1} className="text-xs text-slate">
+                  <Text numberOfLines={1} className="text-base font-medium text-foreground">
                     {store.name}
                   </Text>
                 ) : null}
@@ -98,11 +91,9 @@ export const ShopRecommendationCard = ({
           <View className="flex-row items-end justify-between gap-3">
             <View>
               <Text className="text-2xl font-semibold text-foreground">{formatDenars(trip.total, locale)}</Text>
-              <Text className="text-xs text-slate">
-                {t('foundOf', { found: total - trip.missing.length, total })}
-              </Text>
+              <Text className="text-xs text-slate">{t('foundOf', { found: total - trip.missing.length, total })}</Text>
             </View>
-            <BudgetNote total={trip.total} budget={budget} />
+            <BudgetNote total={trip.total} budget={budget} unpriced={trip.missing.length} />
           </View>
           <ReasonNote reason={shop.reason} />
           {altText && altChoice ? (

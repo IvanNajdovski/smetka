@@ -1065,6 +1065,19 @@ market median and the chain list's "under the market" group.
 {stores, of}` from `gold_chain_prices.stores` and `chain_day_stores`
 (migration 0081; `withAvailability()`), left out for a chain with one
 national list (`of` 1) and for rows filled before 0081.
+`GET /landing/products/:id/price-check` ("Is this a good price?") sets
+today's cheapest offer against the last 30 days: each chain's daily median
+from the `price_stores` spans, the lowest across chains per day, then
+lowest/good/usual/high against the median day (3% either way,
+`priceCheckOf()`). Only chains priced on 24+ of the days count; `{}` when
+the cheapest today isn't one of them.
+`GET /landing/products/price-checks?ids=` answers the same for the cards on
+screen (up to 60, `{checks: {id: …}}`, none = left out). It reads
+`price_stores`, so each product's answer is kept in memory for an hour
+(`PRICE_CHECK_CACHE_*`). Clients ask through `priceCheckLoader`
+(`packages/api-client`), which joins cards that appear together, and
+`cardVerdict` says something only for an unusual price that is the
+product's lowest today.
 `GET /landing/products/:id/stores` lists, per chain (cheapest first), the
 stores listing the product that day with their price, read from
 `price_stores` for that one product (same listing rules as

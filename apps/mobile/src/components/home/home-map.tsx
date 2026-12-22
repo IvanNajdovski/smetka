@@ -1,120 +1,113 @@
 import { router } from 'expo-router';
-import { Alert, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, FlatList, Linking, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
-import { useShopRouteQuery } from '@/api/queries/shop/shop.queries';
+
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { RouteMap } from '@/components/maps/route-map.component';
 import { directions, type Point } from '@/components/maps/route.helpers';
-import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 
-export type HomePin = Point & { name: string; address?: string };
+import type { HomeStore } from './home-place';
+
+/** the nearest stores are numbered and set the first view; the rest are dots */
+const NUMBERED = 10;
+
 interface Props {
-  pins: HomePin[];
+  /** nearest first */
+  stores: HomeStore[];
   start?: Point;
-  trip: boolean;
-  open: boolean;
-  onOpen: () => void;
+  /** the market it opens on; left out: all of them */
+  chainId?: string;
   onClose: () => void;
 }
-export function HomeMap({ pins, start, trip, open, onOpen, onClose }: Props) {
+// Home's map, full screen: the stores nearby, all of them or one market's
+export function HomeMap({ stores, start, chainId: openedOn, onClose }: Props) {
   const t = useTranslations();
-  const query = useShopRouteQuery(
-    trip && (start || pins.length > 1) ? { start, stops: pins.map(({ lat, lng }) => ({ lat, lng })) } : undefined,
-  );
-  const route = query.data?.route;
-  const ordered = route ? route.order.map((i) => pins[i]) : pins;
-  const summary = route
-    ? t(start ? 'Route.drive' : 'Route.between', { min: route.durationMin, km: route.distanceKm })
-    : trip && (start || pins.length > 1)
-      ? t(query.isFetching ? 'Route.loading' : 'Route.fallback')
-      : undefined;
-  const title = t(trip ? 'Dashboard.route' : start ? 'Dashboard.nearby' : 'Browse.chains');
-  const launch = (points: Point[]) => {
-    const url = directions(points);
+  const [chainId, setChainId] = useState(openedOn);
+  const chains = [...new Map(stores.map(({ chain }) => [chain.id, chain])).values()];
+  const shown = chainId ? stores.filter(({ chain }) => chain.id === chainId) : stores;
+  const launch = (store: HomeStore) => {
+    const url = directions([store]);
     if (url) void Linking.openURL(url).catch(() => Alert.alert(t('Today.mapError')));
   };
-  const map = (
-    <RouteMap
-      key={ordered.map((p) => p.lat + ',' + p.lng).join(';')}
-      stops={ordered}
-      start={start}
-      path={route?.path}
-      connect={trip}
-      nearby={[]}
-    />
-  );
   return (
-    <>
-      <Pressable accessibilityRole="button" onPress={onOpen} className="gap-3">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xl font-semibold text-foreground">{title}</Text>
-          <Text className="font-medium text-teal">{t('Dashboard.map')} ↗</Text>
-        </View>
-        <View pointerEvents="none" className="h-48 overflow-hidden rounded-[16px] border border-line">
+    <Modal visible onRequestClose={onClose} animationType="slide">
+      <SafeAreaProvider>
+        <SafeAreaView className="flex-1 bg-background">
+          <View className="flex-row items-center justify-between px-5 py-4">
+            <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
+              {t('Dashboard.nearby')}
+            </Text>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={onClose}>
+              <Text className="text-teal">{t('Common.close')}</Text>
+            </Pressable>
+          </View>
+          <View className="pb-3">
+            <FilterChips
+              label={t('Browse.chains')}
+              options={[{ label: t('Search.all') }, ...chains.map(({ id, name }) => ({ value: id, label: name }))]}
+              value={chainId}
+              onChange={setChainId}
+            />
+          </View>
           <RouteMap
-            key={ordered.map((p) => p.lat + ',' + p.lng).join(';')}
-            stops={ordered}
+            key={chainId ?? 'all'}
+            stops={shown.slice(0, NUMBERED)}
+            nearby={shown.slice(NUMBERED)}
             start={start}
-            path={route?.path}
-            connect={trip}
-            preview
-            nearby={[]}
+            connect={false}
           />
-        </View>
-        {summary && <Text className="text-sm font-semibold text-teal">{summary}</Text>}
-      </Pressable>
-      {open && (
-        <Modal visible onRequestClose={onClose} animationType="slide">
-          <SafeAreaProvider>
-            <SafeAreaView className="flex-1 bg-background">
-              <View className="flex-row items-center justify-between px-4 py-4">
-                <Text className="text-lg font-semibold text-foreground">{title}</Text>
-                <Pressable accessibilityRole="button" hitSlop={10} onPress={onClose}>
-                  <Text className="text-teal">{t('Common.close')}</Text>
-                </Pressable>
-              </View>
-              {map}
-              {summary && <Text className="px-4 pt-2 font-semibold text-teal">{summary}</Text>}
-              <ScrollView style={{ maxHeight: '35%' }} contentContainerClassName="px-4">
-                {ordered.map((s, i) => (
-                  <Pressable
-                    key={i}
-                    accessibilityRole="link"
-                    onPress={() => launch([s])}
-                    className="flex-row items-center gap-3 border-b border-line py-3"
-                  >
+          <FlatList
+            key={`list-${chainId ?? 'all'}`}
+            data={shown}
+            keyExtractor={({ id }) => id}
+            style={{ maxHeight: '40%' }}
+            contentContainerClassName="px-5"
+            renderItem={({ item, index }) => (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => launch(item)}
+                className="flex-row items-center gap-3 border-b border-line py-3 active:opacity-70"
+              >
+                <View className="w-7 items-center">
+                  {index < NUMBERED ? (
                     <View className="h-7 w-7 items-center justify-center rounded-full bg-teal">
-                      <Text className="font-bold text-surface">{i + 1}</Text>
+                      <Text className="font-bold text-surface">{index + 1}</Text>
                     </View>
-                    <View className="flex-1">
-                      <Text className="font-medium text-foreground">{s.name}</Text>
-                      {s.address && <Text className="text-xs text-slate">{s.address}</Text>}
-                    </View>
-                    <Text className="text-sm text-teal">{t('Today.directions')} ↗</Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-              <View className="p-4">
-                {trip ? (
-                  <ActionButton
-                    label={t('Route.navigate')}
-                    disabled={query.isFetching}
-                    onPress={() => launch(ordered)}
-                  />
-                ) : (
-                  <ActionButton
-                    label={t('Dashboard.pick')}
-                    onPress={() => {
-                      onClose();
-                      router.push('/town');
-                    }}
-                  />
-                )}
-              </View>
-            </SafeAreaView>
-          </SafeAreaProvider>
-        </Modal>
-      )}
-    </>
+                  ) : (
+                    <View className="h-3 w-3 rounded-full bg-slate" />
+                  )}
+                </View>
+                <View className="flex-1">
+                  <Text className="font-medium text-foreground">{item.name}</Text>
+                  <Text className="text-xs text-slate">
+                    {[
+                      item.chain.name,
+                      item.address || item.city,
+                      start && t('Dashboard.km', { km: Math.round(item.distance * 10) / 10 }),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                </View>
+                <Text className="text-sm text-teal">{t('Today.directions')} ↗</Text>
+              </Pressable>
+            )}
+          />
+          <View className="p-4">
+            <ActionButton
+              label={t('Dashboard.pick')}
+              variant="secondary"
+              onPress={() => {
+                onClose();
+                router.push('/town');
+              }}
+            />
+          </View>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </Modal>
   );
 }

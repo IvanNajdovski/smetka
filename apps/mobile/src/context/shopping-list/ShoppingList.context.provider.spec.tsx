@@ -207,6 +207,70 @@ describe('ShoppingListProvider', () => {
     expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
   });
 
+  describe('opened without a connection', () => {
+    const openedOnce = async () => {
+      await open();
+      await wait(1000);
+      server.state.isOffline = true;
+      await restart();
+    };
+
+    it('shows the lists it had, and they load once there is one', async () => {
+      await openedOnce();
+      expect(shown()).toEqual(['milk']);
+      expect(value.isLoadFailed).toBe(false);
+      await onWeb('A', ['milk', 'eggs']);
+      server.state.lists.ana.push(list('A2', ['tea']));
+      server.state.isOffline = false;
+      await wait(16_000);
+      expect(shown()).toEqual(['milk', 'eggs']);
+      expect(value.lists.map((l) => l.id)).toEqual(['A', 'A2']);
+    });
+
+    it('keeps edits through another restart and merges them with the web', async () => {
+      await openedOnce();
+      await edit('bread');
+      await wait(700);
+      await restart();
+      expect(shown()).toEqual(['milk', 'bread']);
+      await onWeb('A', ['milk', 'eggs']);
+      server.state.isOffline = false;
+      await wait(32_000);
+      expect(onServer('ana', 'A')).toEqual(['milk', 'eggs', 'bread']);
+      expect(shown()).toEqual(['milk', 'eggs', 'bread']);
+      expect(value.saveState).toBe('saved');
+    });
+
+    it('drops a list deleted elsewhere, and opens another', async () => {
+      server.state.lists.ana.push(list('A2', ['tea']));
+      await openedOnce();
+      server.state.lists.ana.shift();
+      server.state.isOffline = false;
+      await wait(16_000);
+      expect(value.lists.map((l) => l.id)).toEqual(['A2']);
+      expect(shown()).toEqual(['tea']);
+    });
+
+    it("never shows another account's lists", async () => {
+      await openedOnce();
+      await signIn('bo');
+      expect(value.lists).toEqual([]);
+      expect(value.isLoadFailed).toBe(true);
+    });
+  });
+
+  it('a list made while the account answers stays', async () => {
+    await open();
+    await wait(1000);
+    const answer = hold('get');
+    await restart();
+    expect(shown()).toEqual(['milk']);
+    await act(() => value.createList('Party', false));
+    await answer();
+    expect(value.lists.map((l) => l.id)).toEqual(['new1', 'A']);
+    expect(value.currentListId).toBe('new1');
+  });
+
   it("another device's edit and an unsaved one both survive a restart", async () => {
     await open();
     server.state.isOffline = true;
@@ -275,6 +339,45 @@ describe('ShoppingListProvider', () => {
     await wait(16_000);
     expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
     expect(value.saveState).toBe('saved');
+  });
+
+  it.each(['saving another list', 'switching lists'])("%s doesn't stop a failed save's retry", async (action) => {
+    server.state.lists.ana.push(list('A2'));
+    await open();
+    server.state.failing.add('save');
+    await edit('bread');
+    await wait(700);
+    expect(value.saveState).toBe('failed');
+    server.state.failing.delete('save');
+    if (action === 'switching lists') await act(async () => value.switchList('A2'));
+    else {
+      await act(async () => value.editList('A2', { items: [line('tea')] }));
+      await wait(700);
+      expect(onServer('ana', 'A2')).toEqual(['tea']);
+    }
+    expect(onServer('ana', 'A')).toEqual(['milk']);
+    await wait(16_000);
+    expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
+    expect(value.saveState).toBe('saved');
+  });
+
+  it('says of the open list alone whether it is saved, from the first tap', async () => {
+    server.state.lists.ana.push(list('A2'));
+    await open();
+    expect(value.openSaveState).toBe('saved');
+    server.state.failing.add('save');
+    await edit('bread');
+    expect(value.openSaveState).toBe('saving');
+    await wait(700);
+    expect(value.openSaveState).toBe('failed');
+    await act(async () => value.switchList('A2'));
+    expect(value.openSaveState).toBe('saved');
+    expect(value.saveState).toBe('failed');
+    await act(async () => value.switchList('A'));
+    expect(value.openSaveState).toBe('failed');
+    server.state.failing.delete('save');
+    await wait(16_000);
+    expect(value.openSaveState).toBe('saved');
   });
 
   it("the last list stays when its replacement can't be created", async () => {

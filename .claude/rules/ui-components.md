@@ -338,11 +338,13 @@ markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
-(custom tab bar: Home · Search · Scan button · List · Me),
+(custom tab bar: Home · Search · Scan button · List · More),
 `camera-permission-gate`, `app-settings` (Me's language and theme)
 and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,
-colored by a theme token read with `useUnstableNativeVariable`);
+colored by a theme token read with `useUnstableNativeVariable`), and
+`icons/app-logo` the receipt mark beside "Сметка";
+`layouts/section-header` is a section's title with its "View all →";
 `components/inputs/segmented-control` is one choice out of a few. Imports
 use the `@/` alias, same as `apps/web`.
 `components/modals/` holds full-screen React Native `Modal`s
@@ -352,14 +354,17 @@ undone (no system dialogs); `components/carousels/image-gallery` is the
 product page's swipeable photos; `components/lists/` holds a screen's
 larger sections (`product-list`, `chain-store-list`, `shop-place-picker`,
 `shop-plan-result`). `inputs/filter-chips` is a sideways row of chips, one
-picked (`bg-foreground`/`text-background`), `isSmall` for a second,
+picked (`bg-teal-soft`, teal border and text), `isSmall` for a second,
 narrower row (Search's subcategories); `buttons/browse-link-button` a
 row that opens a browse screen; `indicators/brand-logo` the square brand
 logo on its plate.
 `indicators/chain-logo` puts a chain's logo on its `logo-plate`.
-`carousels/season-carousel` is Home's "In season" row of
-`cards/collection-tile-card`s, hidden when nothing is in season.
+`carousels/season-carousel` is Home's and Search's "In season" row of
+`cards/collection-tile-card`s, hidden when nothing is in season; a tile
+whose photos fail shows `icons/collection-icon`, the site's drawing.
+`indicators/result-count` is a list's "N products", a small spinner while a
+search is refined.
 Home's personal pieces: `carousels/my-deals-carousel`,
-`cards/month-compare-card`, `cards/home-list-card`,
+`cards/month-compare-card`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a
 scanned receipt's "3 / 10".

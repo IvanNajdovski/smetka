@@ -1,5 +1,8 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { PriceCheckCard } from '@/components/cards/price-check-card/price-check-card.component';
+import { isCheckOf } from '@smetka/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -10,6 +13,7 @@ import { useTranslations } from 'use-intl';
 import {
   useCheaperQuery,
   useProductPageQuery,
+  useProductPriceCheckQuery,
   useProductRedirectQuery,
   useProductStoresQuery,
 } from '@/api/queries/landing/landing.queries';
@@ -33,6 +37,7 @@ const ProductScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
   const cheaper = useCheaperQuery(id);
+  const priceCheck = useProductPriceCheckQuery(id).data?.check;
   const productQuery = useProductPageQuery(id);
 
   const [openChainId, setOpenChainId] = useState<string>();
@@ -85,6 +90,7 @@ const ProductScreen = () => {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
+      <OfflineNotice pricesAt={productQuery.dataUpdatedAt} />
       <ScrollView contentContainerClassName="gap-6 px-5 py-4">
         <View>
           <ProductActions
@@ -118,6 +124,8 @@ const ProductScreen = () => {
             </Text>
           ) : null}
         </View>
+
+        {isCheckOf(priceCheck, firstConfirmed?.price) ? <PriceCheckCard check={priceCheck} /> : null}
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
@@ -181,7 +189,7 @@ const ProductScreen = () => {
         {cheaper.data?.items.length ? (
           <View className="gap-3">
             <Text className="text-lg font-semibold text-foreground">{t('Today.alternatives')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mt-3" contentContainerClassName="gap-3">
               {cheaper.data.items.map((item) => (
                 <DealTileCard key={item.goldProductId} deal={item} />
               ))}

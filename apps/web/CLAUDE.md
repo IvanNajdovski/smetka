@@ -252,11 +252,12 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   everything, or has the most), the other way to shop in one line (the
   Where step's `alternativeLine`; a tap picks it and opens Where), and
   Other options. **2 Where to shop** (`steps/shop-where-step`):
-  `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
+  `ShopPlanHeader`, every store and the split as tabs with the one answer
+  from `shopOptions` picked, one line
   for the alternative (`alternativeLine`: the split it passed over, or one
-  store back) and every other store behind "Other options"
+  store back) and "Hide options", kept in `smetka.shop.options`
   (`navigation/shop-store-tabs`; the picked one kept in `smetka.shop.tab`),
-  then `ShopPlanPanel` (the map folded behind "Show route", stops, what the
+  then `ShopPlanPanel` (the map, until "Hide route", kept in `smetka.shop.route`; stops, what the
   picked store lacks: "No price at …", never "not sold"). **3 Shopping**
   (`steps/shop-trip-step`): the products by stop (`groupByStop`: one
   section per chain with its store and subtotal, what no stop has last),
@@ -560,6 +561,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   first open) with a Google Maps "See directions" link
   (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
   else chain, store and town).
+- `indicators/price-verdict` on `product-card`: "Lowest in 30 days", "Good
+  price" or "Higher than usual", nothing for a usual price (`cardVerdict` in
+  `packages/api-client`). It loads after the card, on a line kept for it.
 - **Price spread and grade**: under a chain's price, beside the pie,
   `indicators/price-range` shows 1-3 amber bars when its stores' prices
   differ (`offer.priceRange`; Headless UI popover "49–89 ден", via

@@ -51,7 +51,10 @@ export interface IShoppingListContextValue {
   /** signed in: the trip under way (a list row with tripSources, kept off
    *  `lists`; the Shopping screen shows it), the newest unfinished one */
   trip?: IShoppingListSummary;
+  /** of all the lists together (a trip starts only once all are saved) */
   saveState: TListSaveState;
+  /** of the open list alone, 'saving' from the moment it's edited */
+  openSaveState: TListSaveState;
   /** writes lines or the budget of any of the account's lists (the trip too) */
   editList: (id: string, patch: { items?: IShoppingListItem[]; budget?: number | null }) => void;
   /** a new list holding these lines (not opened); resolves to its id */

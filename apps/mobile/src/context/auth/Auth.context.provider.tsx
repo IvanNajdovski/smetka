@@ -1,10 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { IAuthTokens } from '@smetka/shared-types';
 
 import { apiClient } from '@/api/api-client';
 import { ME_QUERY_KEY, useMeQuery } from '@/api/queries/auth/auth.queries';
+import { OfflineCacheServices } from '@/utils/services/offline-cache.services';
 import { SessionServices } from '@/utils/services/session.services';
 
 import { AuthContext } from './Auth.context';
@@ -22,6 +23,8 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const [accessToken, setAccessTokenState] = useState<string>();
   const [isHydrated, setIsHydrated] = useState(false);
 
+  // until what the phone kept is back, a signed-in user would look signed out
+  const isRestoring = useIsRestoring();
   const meQuery = useMeQuery(Boolean(accessToken));
 
   // accessToken and user must be both available or both not — a token with
@@ -60,8 +63,11 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
       void SessionServices.loadAccessToken().then((token) => {
         if (isCancelled) return;
         // signed out (here, or a refused refresh): drop the previous user's
-        // cached receipts and spending
-        if (previous && !token) queryClient.clear();
+        // cached receipts and spending, the phone's copies too
+        if (previous && !token) {
+          queryClient.clear();
+          void OfflineCacheServices.forget();
+        }
         previous = token;
         setAccessTokenState(token);
       });
@@ -94,7 +100,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         isUserRetrying: isUserFailed && meQuery.isFetching,
         retryUser,
         isAuthenticated,
-        isHydrated,
+        isHydrated: isHydrated && !isRestoring,
       }}
     >
       {children}

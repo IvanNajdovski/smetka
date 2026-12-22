@@ -46,7 +46,8 @@ app only runs as a **development build** (`expo-dev-client` is installed):
    a native module or changing `app.json` plugins.
 
 Plain HTTP to a LAN API works in debug builds. A release build would need
-HTTPS (Android blocks cleartext, iOS ATS) — there is no deployed API yet.
+HTTPS (Android blocks cleartext, iOS ATS): `https://smetka.mk/api`.
+iPhone only for now (`supportsTablet: false`): the screens are made for phones.
 
 **Verified on the Android emulator** (API 37, Pixel 7 image): the Gradle
 build passes as is (~5 min cold), sign-in, receipts, spending and the
@@ -101,15 +102,16 @@ Local setup gotchas (macOS):
 src/
   app/                 Expo Router routes (file-based)
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
-    (tabs)/            Home (index) · Search · List · Me, custom tab bar
+    (tabs)/            Home (index) · Search · List · More (`me`), custom tab bar
     products/[id].tsx  the product page, native header, open to all
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
-    collections/[slug].tsx  one seasonal collection (no directory: Home shows them all)
-    followed.tsx       My products (signed in): followed products, each with its bell
+    collections/[slug].tsx  one seasonal collection (no directory: Search shows them all)
+    followed.tsx       My products: followed products, each with its bell; signed out, the phone's favourites (lists/guest-favourites)
     town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
+    delete-account.tsx the account and all in it, password again; signed in only, from the end of More
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal
@@ -132,14 +134,13 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
   build time). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
-  has no Receipts or Spending, and Home leads with the shopping list. The
+  has no Receipts or Spending, and Home shows none of their cards. The
   account is pitched on lists: login and register show
   `lists/account-benefit-list` (several lists, the same lists on smetka.mk
   and shared from there, followed products), Me opens with the lists at a
   glance (count and the open list; signed out, the phone's one list and
-  what an account adds), and Home shows the list card, or "Start a shopping
-  list" while it's empty (signed out with sign-in for several lists).
-- **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
+  what an account adds).
+- **Tabs: Home · Search · [Scan] · List · More** (route `me`, "Me" below) (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   tab, shown whether or not receipts are on: it opens `/scan`, a public
   barcode scanner that looks the product up, with "scan a receipt" on top
@@ -149,7 +150,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   spending and capture sit in `Stack.Protected guard={isAuthenticated}`,
   login/register (modals) in `guard={!isAuthenticated}`. Signing in/out
   flips the guards and the router moves to the first allowed screen, so
-  forms never navigate by hand (sign-in closes its modal). A loader shows
+  forms never navigate by hand (sign-in closes its modal, back on the screen it was opened from). A loader shows
   until the token has been read from secure storage and `/auth/me` has
   answered.
 - **expo-router's `Link` drops NativeWind's `className`** (it rendered
@@ -189,7 +190,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`, `['collections']`,
   `['collections', slug]`. Deals, collections and the chain directory stay fresh for an hour (prices change once a day).
-- **Product page** (`products/[id]`): a merged product (404) opens the one
+- **Product page** (`products/[id]`): `cards/price-check-card` says whether
+  today's lowest price is good for the last 30 days (absent when the API has
+  no answer or doesn't know the route yet); a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed and
   second-class offers don't open stores: the API lists the regular price's.
@@ -208,43 +211,88 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
-  Home shows the first 12 promotions (`carousels/deals-carousel`).
-- **Home** (`(tabs)/index`) adapts. Signed in with saved receipts, in the
-  brief's order:
+- **Home** (`(tabs)/index`) is kept short: town, search and
+  the way to Shopping (`buttons/shop-button`, the site header's cart with
+  its count), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
+  of promotions, the collections in season (nothing out of season) and the
+  markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
+  Deals, Map, Favourites and Chains are on More (`layouts/more-links`).
+  Every section's title is `layouts/section-header` (title, "View all →").
+  The parts:
+  - Never `flex-1` on a card in a sideways row: the phone gives it a zero
+    flex basis that beats its width, so it vanishes; the browser hides that.
+  - `lists/home-lists`: a card per list with products to buy, side by side
+    (`cards/home-list-card`): its one best trip (`bestMarkets`, on
+    `shopOptions`' one-store trip): another market only when it finds more
+    products or saves 50 den more. A saving is only shown for the same
+    products; otherwise how many more are found. The card is low (the
+    user's layout): markets and names left, price and saving right, no
+    logos or photos; "More options" opens `/shop?step=where`. Each
+    card asks `/shop/plan` itself. No lists: "What are we buying today?".
+    The section stays during a trip, and says so when the lists don't load.
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the
     phone (`pickMyDeals`). Chains are matched by name, since receipt
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
-  - `cards/month-compare-card`: this month against the last
-    (`compareMonths`), kept neutral in colour.
-  - `cards/home-list-card`: the open list and its cheapest single store
-    (`useShopPlanQuery`, the 1-store plan). It uses the saved shopping
-    place, else the phone's position only if location was allowed before
-    (`getPositionIfAllowed`, never asks), else it offers Where to buy.
+    With none, today's promotions (`carousels/deals-carousel`) take the row.
+  - `home/home-map`: the stores nearby, full screen, from More's Map
+    (all) or a market in the row (`ChainRail`'s `onSelect`: that market's
+    only); chips change the filter. `localStores` (`home/home-place.ts`)
+    takes exact pins within `NEARBY_KM` of the position, or of the middle
+    of the picked town's stores, nearest first. The nearest ten are
+    numbered and set the first view, the rest are dots. With no pins,
+    `home/home-location` asks for a place.
+  - The place is the saved shopping place, else the phone's position only
+    if location was allowed before (`getPositionIfAllowed`, never asks).
     There is one saved place, `shop.place`: a place picked on Home is
     saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
     never as `town` alone, which a saved place would override.
+  - Tiles keep a strip above the card for the list, heart and bell marks
+    (`buttons/product-actions`), empty or not, so cards in a row stay level;
+    product rows show them in their bottom right corner (`marks="corner"`).
+  - While promotions load, `indicators/tile-skeleton` holds their place.
+  - `cards/month-compare-card`: this month against the last
+    (`compareMonths`), kept neutral in colour.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
     `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
     showing only the periods the series reaches; nothing shows while no
     line matched.
-  - Today's promotions after these.
-
-  New or signed out, Home shows the scan invitation, the promotions, the
-  list card and Brands/Chains. The sums are in
+  With saved receipts the restock card, the month and inflation come last;
+  with receipts on and none saved, the scan invitation. The sums are in
   `utils/helpers/home.helpers.ts` (unit-tested).
-- **Seasonal collections**: Home's `carousels/season-carousel` ("In season",
-  after the promotions) shows every collection the API calls active with
-  products, and nothing otherwise; `/collections/[slug]` is its page (search,
-  department chips, the others in season as one row). Dates, names and
+- **Seasonal collections**: Home's and Search's `carousels/season-carousel` ("In
+  season", before the promotions) shows every collection the API calls active with
+  products, and nothing otherwise; `/collections/[slug]` is its page (a search
+  and department chips that stay above the list, the description on two
+  lines until tapped, the others in season after the last product). Dates, names and
   products come from the API (`services/api` CLAUDE.md, Seasonal
   collections). The Posno page must keep `dietNote`.
 - **A chain page's products** come from `/landing/products?chain=<slug>`,
   so each row's price is that chain's own; its stores open on demand,
   narrowed by town chips.
+- **Without a connection** the app opens on what it last loaded.
+  `OfflineCacheServices` keeps React Query's answers in AsyncStorage
+  (`PersistQueryClientProvider`); `utils/helpers/offline-cache.helpers.ts`
+  picks them: the account's, the shopping plan, then the latest prices up to
+  3 days old, at most 700k characters (Android can't read back over 2 MB).
+  No receipts, searches or long lists. A new query that should open offline
+  needs its root key there; a changed answer shape needs a new `buster`. The
+  lists aren't in React Query: the provider keeps a copy
+  (`smetka.lists.copy`), shows it at once and merges the account's answer in
+  (`adoptLists`), trying again every 15 s. Sign-out deletes both.
+  `context/connection` tells offline from the requests themselves (no
+  network module), refetches every 15 s, and `indicators/offline-notice`
+  says so (`ScreenShell`, Shopping, product page). GETs and
+  the shopping plan give up after 20 s. With no answer, `useShopPlan` falls
+  back to the latest plan for the same lines, place (within 1 km), distance
+  and markets (`lastPlanFor`), never one from elsewhere; Shopping and the
+  product page say when their own prices are from. Starting a trip, searching and scanning still need the API.
+- **Price labels on cards** (`indicators/price-verdict`): "Lowest in 30
+  days", "Good price", "Higher than usual"; nothing for a usual price. They
+  arrive after the card, so they sit where it already has the room.
 - **Shopping list** (`context/shopping-list`, apps/web's context). Signed
   out: on the phone, the site's line shape (`{id, qty, checked, name,
   nameEn, imageUrl, addedAt}`) under `smetka.list.v1`, at most 60 lines
@@ -260,7 +308,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   put back after a restart only if the list hasn't changed on the server
   since (`restoreUnsaved`, tested), else the server wins. `saveState`
   (saved / saving / failed) holds Shopping's Start and Finish, with a
-  "Not saved yet" line. The context keeps trips off `lists` and exposes the newest
+  "Not saved yet" line; it's of all the lists together, `openSaveState` (the
+  List tab's line) of the open one alone. The context keeps trips off `lists` and exposes the newest
   unfinished one as `trip`; `editList` writes any list's lines or budget
   (the trip's), `importList` makes a new list without opening it. The first
   sign-in also follows the phone's favourites (below) and forgets them; ones
@@ -349,8 +398,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `ReasonNote` from `shopReason`, and the other way to shop in one line,
   `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s
   helpers, which a tap picks before opening Where). **2 Where to shop**
-  (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
-  alternative, Other options, the route, what the stores lack), which opens
+  (`steps/shop-where-step`): `lists/shop-plan-result` (every option with
+  the answer first and picked, until "Hide options", which the phone
+  remembers; the alternative; the route's still map, a tap opening the full
+  one, with its own remembered "Hide route"; what the stores lack), which opens
   on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):
   the lines by stop (`groupByStop`), ticked off, total against the budget,
   Finish. Location is asked only on "Use my location" (`expo-location`,
@@ -362,11 +413,18 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `formatSize`: the site's fallbacks (sq → en → mk).
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
-  (`components/layouts/app-tab-bar`), and the native headers (receipts,
-  spending) are themed by React Navigation's `DefaultTheme`/`DarkTheme`,
-  switched on `context/theme` in `root-navigator`. The user picks System /
+  (`components/layouts/app-tab-bar`). The native headers do take them:
+  `root-navigator` reads `--background`, `--foreground` and `--line` from
+  `global.css`, so a header is the page's color with a hairline. The user picks System /
   Light / Dark in Me (`layouts/app-settings`); see
   `.claude/rules/theming.md` for the mechanism.
+- **Fonts** are the site's: Geist (400-700) and PT Mono, bundled by
+  `app.json`'s `expo-font` plugin from `@expo-google-fonts/*`, so a change
+  there needs a new build (`expo prebuild`), not a reload. React Native has
+  no inherited font: `tailwind.config.js` adds Geist to every `text-<size>`
+  and `text-<color>` class, so a `Text` needs at least one of them.
+  `font-brand` (PT Mono) is the "Сметка" wordmark only, beside
+  `icons/app-logo`.
 - **Preferences** (theme, language, the signed-out shopping list, the last town) go
   through `utils/services/storage.services.ts` (AsyncStorage, never throws);
   keys in `utils/constants/storage.constants.ts`. Secrets never go there.
