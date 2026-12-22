@@ -28,6 +28,7 @@ import {
   SHOPPING_LIST_UNSAVED_STORAGE_PREFIX,
 } from './ShoppingList.context.constants';
 import {
+  acknowledgeUnsaved,
   addItem,
   localizeListName,
   parseStoredItems,
@@ -78,6 +79,13 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // the user whose lists are loaded (or loading): once per sign-in
   const loadedFor = useRef<string | undefined>(undefined);
+  // one number per sign-in, so an answer for an earlier one is told apart,
+  // the same account's included
+  const session = useRef(0);
+  // each account's updates still unanswered, kept over a sign-out
+  const inFlight = useRef(new Map<string, Set<Promise<unknown>>>());
+  // reads and writes of the unsaved edits, in order
+  const storing = useRef<Promise<unknown>>(Promise.resolve());
   // each list's updatedAt on the server as last seen: an unsaved edit kept
   // on the phone is put back after a restart only on that version
   const serverStamp = useRef(new Map<string, string>());
@@ -100,8 +108,37 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       const base = serverStamp.current.get(id);
       return base ? [[id, { items, base }] as const] : [];
     });
-    if (entries.length) void StorageServices.set(key, Object.fromEntries(entries));
-    else void StorageServices.delete(key);
+    storing.current = storing.current.then(async () => {
+      if (entries.length) await StorageServices.set(key, Object.fromEntries(entries));
+      else await StorageServices.delete(key);
+    });
+  }, []);
+
+  // every update of a list. Answered after a sign-out, it still moves the
+  // version of that account's edits kept on the phone: they were made on top
+  // of it, and would look like a conflict at the next sign-in
+  const sendUpdate = useCallback((id: string, patch: Parameters<typeof updateShoppingList>[1], lines?: IShoppingListItem[]) => {
+    const account = loadedFor.current;
+    const owner = session.current;
+    const request = updateShoppingList(id, patch).then(async (row) => {
+      if (account && session.current !== owner) {
+        const key = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + account;
+        storing.current = storing.current.then(async () => {
+          const next = acknowledgeUnsaved(await StorageServices.get<unknown>(key), row, lines);
+          if (Object.keys(next).length) await StorageServices.set(key, next);
+          else await StorageServices.delete(key);
+        });
+        await storing.current;
+      }
+      return row;
+    });
+    if (account) {
+      const requests = inFlight.current.get(account) ?? new Set();
+      inFlight.current.set(account, requests.add(request));
+      const forget = () => void requests.delete(request);
+      request.then(forget, forget);
+    }
+    return request;
   }, []);
 
   // every answer that carries a list goes through here: an edit kept on the
@@ -118,7 +155,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   // newer ones, so the new version never hides another device's edit
   const acceptRow = useCallback(
     (row: ISavedShoppingList) => {
+      const known = serverStamp.current.get(row.id);
       stamp(row);
+      // an answer overtaken by a newer save's: its lines are the old ones
+      if (known && row.updatedAt < known) return;
       if (pending.current.has(row.id) || unsaved.current.has(row.id)) return;
       const { items: lines } = toSavedList(row);
       setSaved((lists) => lists?.map((list) => (list.id === row.id ? { ...list, items: lines } : list)));
@@ -139,29 +179,29 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       pending.current.clear();
       if (writes.length === 0) return;
       setSaveState('saving');
-      const owner = loadedFor.current;
+      const owner = session.current;
       for (const [id, items] of writes) {
         unsaved.current.set(id, items);
         const previous = saving.current.get(id) ?? Promise.resolve();
         const write = previous
           .then(() => {
             // queued behind another write when the account signed out
-            if (loadedFor.current !== owner) throw new Error('Account changed');
-            return updateShoppingList(id, { items });
+            if (session.current !== owner) throw new Error('Account changed');
+            return sendUpdate(id, { items }, items);
           })
           .then((row) => {
-            if (loadedFor.current !== owner) return;
+            if (session.current !== owner) return;
             if (unsaved.current.get(id) === items) unsaved.current.delete(id);
             stamp(row);
           })
           .catch(() => {
-            if (loadedFor.current !== owner) return;
+            if (session.current !== owner) return;
             clearTimeout(retryTimer.current);
             retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
           })
           .finally(() => {
             if (saving.current.get(id) === write) saving.current.delete(id);
-            if (loadedFor.current !== owner) return;
+            if (session.current !== owner) return;
             persistUnsaved();
             if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
           });
@@ -169,7 +209,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       }
       persistUnsaved();
     },
-    [persistUnsaved, stamp],
+    [persistUnsaved, stamp, sendUpdate],
   );
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
@@ -235,25 +275,25 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (lines) writeList(id, () => lines);
       if (budget !== undefined) {
         setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget } : list)));
-        const owner = loadedFor.current;
+        const owner = session.current;
         void saveLatest({
           running: budgetEdits.current,
           id,
           value: budget,
           confirmed: saved?.find((list) => list.id === id)?.budget ?? null,
           write: async (value) => {
-            const row = await updateShoppingList(id, { budget: value });
-            if (loadedFor.current === owner) acceptRow(row);
+            const row = await sendUpdate(id, { budget: value });
+            if (session.current === owner) acceptRow(row);
           },
           onFailed: (confirmed) => {
             setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, budget: confirmed } : list)));
             Alert.alert(t('budgetNotSaved'));
           },
-          isActive: () => loadedFor.current === owner,
+          isActive: () => session.current === owner,
         });
       }
     },
-    [writeList, saved, acceptRow, t],
+    [writeList, saved, acceptRow, sendUpdate, t],
   );
 
   const importList = useCallback(async (name: string, lines: IShoppingListItem[]) => {
@@ -295,26 +335,26 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       const id = currentListId;
       const trimmed = name.trim().slice(0, 60);
       if (!id || !trimmed) return;
-      const owner = loadedFor.current;
-      const row = await updateShoppingList(id, { name: trimmed, ...preferences });
-      if (loadedFor.current !== owner) return;
+      const owner = session.current;
+      const row = await sendUpdate(id, { name: trimmed, ...preferences });
+      if (session.current !== owner) return;
       acceptRow(row);
       setSaved((lists) => lists?.map((list) => (list.id === id ? { ...list, name: trimmed, ...preferences } : list)));
     },
-    [currentListId, acceptRow],
+    [currentListId, acceptRow, sendUpdate],
   );
 
   const deleteList = useCallback(
     async (target?: string) => {
       const id = target ?? currentListId;
       if (!id || !saved) return;
-      const owner = loadedFor.current;
+      const owner = session.current;
       let next = saved.find((list) => list.id !== id && !list.tripSources)?.id;
       if (!next) {
         // the last list: its replacement comes first, so a failure at either
         // step leaves a list on the account to open
         const replacement = toSavedList(await createShoppingList({ name: newListName }));
-        if (loadedFor.current !== owner) return;
+        if (session.current !== owner) return;
         stamp(replacement);
         setSaved((lists) => [replacement, ...(lists ?? [])]);
         next = replacement.id;
@@ -323,7 +363,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         // already gone (another device, or an answer that got lost)
         if (!ErrorHelpers.isMissing(error)) throw error;
       });
-      if (loadedFor.current !== owner) return;
+      if (session.current !== owner) return;
       // only now: after a failed delete its edits are still to be sent
       pending.current.delete(id);
       unsaved.current.delete(id);
@@ -382,6 +422,10 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     // whichever account is signed in by then
     let isStale = false;
     (async () => {
+      // this account's updates from before a sign-out, answered first: they
+      // settle which version its unsaved edits stand on
+      await Promise.allSettled(inFlight.current.get(userId) ?? []);
+      if (isStale) return;
       let lists = (await getShoppingLists()).map(toSavedList);
       if (isStale) return;
       await moveFavourites(userId, () => isStale);
@@ -400,6 +444,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (isStale) return;
       // edits the account didn't get before the app closed, put back
       const key = SHOPPING_LIST_UNSAVED_STORAGE_PREFIX + userId;
+      await storing.current;
       const back = restoreUnsaved(lists, await StorageServices.get<unknown>(key));
       if (isStale) return;
       // only once they're read: a sign-out before that would clear them
@@ -420,6 +465,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     });
     return () => {
       isStale = true;
+      session.current += 1;
       loadedFor.current = undefined;
     };
     // newListName follows the language; a language change doesn't reload

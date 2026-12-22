@@ -20,7 +20,7 @@ pnpm ios         # expo run:ios — prebuild + Xcode build + install (macOS + Xc
 pnpm prebuild    # expo prebuild — regenerate ios/ and android/ from app.json
 pnpm lint        # eslint (eslint-config-expo, flat config)
 pnpm typecheck   # tsc --noEmit
-pnpm test        # vitest — pure helpers only, see Tests below
+pnpm test        # vitest — pure helpers and the list provider, see Tests below
 ```
 
 `packages/*` are consumed as built CommonJS (root `CLAUDE.md`), and
@@ -270,7 +270,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   against the version it was made on), every step after an `await` checks
   the same account is still signed in, a list's unsent edits go only once
   its delete succeeded, and a trip budget that can't be saved goes back to
-  the last saved one with an alert (`ShoppingList.context.sync.ts`). The
+  the last saved one with an alert (`ShoppingList.context.sync.ts`). Updates
+  go through `sendUpdate`: one answered after a sign-out still moves the
+  version of that account's stored edits, and its next load waits for it.
+  `ShoppingList.context.provider.spec.tsx` runs the provider against a fake
+  server (late and lost answers, sign-outs); add a case when fixing one. The
   List tab (signed in) shows Continue shopping, the lists (`ListBook`, "Shop
   several lists" opens Shopping, Combine merges, copies or moves; no trip
   mode), the open list's lines and "Shop now" (`/shop?list=<id>`); lists have
@@ -514,7 +518,7 @@ needs two photos isn't supported yet (one photo per receipt).
 
 ## Tests
 
-`vitest` runs `src/**/*.spec.ts` in plain Node: pure helpers and the
+`vitest` runs `src/**/*.spec.{ts,tsx}` in plain Node: pure helpers and the
 capture reducer only, nothing that imports `react-native`. There's no
 component/screen test setup (`jest-expo` + React Native Testing Library
 would be the next step if one is needed).

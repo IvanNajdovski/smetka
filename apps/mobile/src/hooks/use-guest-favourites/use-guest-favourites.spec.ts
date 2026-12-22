@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const store = vi.hoisted(() => new Map<string, unknown>());
+const disk = vi.hoisted(() => ({ isFull: false }));
 vi.mock('@/utils/services/storage.services', () => ({
   StorageServices: {
     get: async (key: string) => store.get(key),
-    set: async (key: string, value: unknown) => void store.set(key, value),
+    set: async (key: string, value: unknown) => {
+      if (disk.isFull) return false;
+      store.set(key, value);
+      return true;
+    },
     delete: async (key: string) => void store.delete(key),
   },
 }));
@@ -19,6 +24,7 @@ describe('moveGuestFavourites', () => {
 
   beforeEach(async () => {
     store.clear();
+    disk.isFull = false;
     store.set(GUEST, [milk, bread]);
     vi.resetModules(); // the hook keeps the favourites in memory
     ({ moveGuestFavourites: move } = await import('./use-guest-favourites.hook'));
@@ -44,6 +50,16 @@ describe('moveGuestFavourites', () => {
     const retry = vi.fn().mockResolvedValue(undefined);
     expect(await move('a', retry, active)).toBe(1);
     expect(retry.mock.calls).toEqual([['bread']]);
+    expect(store.size).toBe(0);
+  });
+
+  it('keeps the guest copy when the account copy cannot be written', async () => {
+    disk.isFull = true; // writes fail, deletes still work
+    expect(await move('a', vi.fn().mockRejectedValue(new Error('offline')), active)).toBe(0);
+    expect(store.get(GUEST)).toEqual([milk, bread]);
+
+    const retry = vi.fn().mockResolvedValue(undefined);
+    expect(await move('a', retry, active)).toBe(2);
     expect(store.size).toBe(0);
   });
 

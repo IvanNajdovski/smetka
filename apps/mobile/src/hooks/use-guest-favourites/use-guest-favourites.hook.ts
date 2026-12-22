@@ -42,7 +42,8 @@ const write = (next: TShoppingListProduct[]) => {
 /** Follows the phone's favourites on the account just signed in to; resolves
  *  to how many were. They become that account's at once: one that fails is
  *  kept under its id for the next call, so it's neither lost nor given to
- *  the next account. `isStale` turns true when the account signs out. */
+ *  the next account. When the phone can't store that copy, the guest one
+ *  stays until every follow got through. `isStale` turns true when the account signs out. */
 export const moveGuestFavourites = async (
   userId: string,
   follow: (id: string) => Promise<unknown>,
@@ -54,19 +55,20 @@ export const moveGuestFavourites = async (
   if (isStale()) return 0;
   const all = [...new Map([...unmoved, ...guest].map((p) => [p.id, p])).values()];
   if (all.length === 0) return 0;
-  if (guest.length > 0) {
-    await StorageServices.set(key, all);
-    if (isStale()) return 0;
-    write([]);
-  }
+  const isKept = guest.length === 0 || (await StorageServices.set(key, all));
+  if (isStale()) return 0;
+  if (guest.length > 0 && isKept) write([]);
   const results = await Promise.allSettled(all.map((p) => follow(p.id)));
   const failed = all.filter((_, i) => {
     const result = results[i];
     // a product that's gone can't be followed later either
     return result.status === 'rejected' && !ErrorHelpers.isMissing(result.reason);
   });
-  if (failed.length > 0) await StorageServices.set(key, failed);
-  else await StorageServices.delete(key);
+  // a write that fails here leaves the longer copy: following twice is harmless
+  if (failed.length === 0) await StorageServices.delete(key);
+  else if (isKept) await StorageServices.set(key, failed);
+  // signed out meanwhile: the guest list may have been edited since
+  if (!isKept && !isStale()) write(failed);
   return results.filter((result) => result.status === 'fulfilled').length;
 };
 

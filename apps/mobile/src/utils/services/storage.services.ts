@@ -17,11 +17,14 @@ export class StorageServices {
     }
   }
 
-  static async set<T>(key: string, value: T): Promise<void> {
+  /** false when it couldn't be written (a full or unavailable store): a
+   *  preference is just lost, a move must keep its old copy */
+  static async set<T>(key: string, value: T): Promise<boolean> {
     try {
       await AsyncStorage.setItem(key, JSON.stringify(value));
+      return true;
     } catch {
-      // a full or unavailable store loses the preference, nothing else
+      return false;
     }
   }
 

@@ -58,6 +58,23 @@ export const localizeListName = (
  *  the list's server `updatedAt` they were made on */
 export type TUnsavedLists = Record<string, { items: IShoppingListItem[]; base: string }>;
 
+/** `stored` after the account's own write of a list was answered too late
+ *  (signed out meanwhile): an edit made on top of that write now stands on
+ *  its version, one that is that write is done. An edit another device made
+ *  later has a newer version still, so it wins as before. */
+export const acknowledgeUnsaved = (
+  stored: unknown,
+  row: { id: string; updatedAt: string },
+  sent?: IShoppingListItem[],
+): TUnsavedLists => {
+  const edits = { ...(stored && typeof stored === 'object' ? (stored as TUnsavedLists) : {}) };
+  const edit = edits[row.id];
+  if (!edit || edit.base >= row.updatedAt) return edits;
+  if (sent && JSON.stringify(sent) === JSON.stringify(edit.items)) delete edits[row.id];
+  else edits[row.id] = { ...edit, base: row.updatedAt };
+  return edits;
+};
+
 /** the account's lists with the phone's unsaved edits put back, only where
  *  the list hasn't changed on the server since (else the server wins: the
  *  website or another phone edited it meanwhile) */
