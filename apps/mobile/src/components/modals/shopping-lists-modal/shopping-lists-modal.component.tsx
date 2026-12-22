@@ -38,6 +38,14 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
   const [fromFavourites, setFromFavourites] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const shown = lists.filter(
+    (l) =>
+      l.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (filter === 'all' ||
+        (filter === 'active' && !l.archived) ||
+        (filter === 'archived' && l.archived) ||
+        (filter === 'pinned' && l.pinned)),
+  );
   const editing = mode === 'edit';
   const save = async () => {
     const trimmed = name.trim();
@@ -90,15 +98,10 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
                   <Choice key={f} label={o(f)} active={filter === f} press={() => setFilter(f)} />
                 ))}
               </ScrollView>
-              {lists
-                .filter(
-                  (l) =>
-                    l.name.toLowerCase().includes(search.trim().toLowerCase()) &&
-                    (filter === 'all' ||
-                      (filter === 'active' && !l.archived) ||
-                      (filter === 'archived' && l.archived) ||
-                      (filter === 'pinned' && l.pinned)),
-                )
+              {shown.length === 0 && search.trim() ? (
+                <Text className="py-6 text-center text-sm text-slate">{o('noMatch', { search: search.trim() })}</Text>
+              ) : null}
+              {shown
                 .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
                 .map((l) => {
                   const selected = l.id === currentListId;
