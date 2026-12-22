@@ -757,12 +757,13 @@ export class LandingService implements OnApplicationBootstrap {
   }
 
   /** each product's department (the category's parent, or the category
-   *  itself when it is a main one): the shopping list's groups */
+   *  itself when it is a main one) and whether it's sold by weight: the
+   *  shopping list's groups and quantities */
   private async withDepartments(pending: Promise<ILandingProductsPage>): Promise<ILandingProductsPage> {
     const page = await pending;
     if (page.items.length === 0) return page;
-    const rows = await this.db.execute<{ gid: string; id: string; name: string; name_en: string | null; name_sq: string | null }>(sql`
-      select g.id as gid, d.id, d.name, d.name_en, t.name as name_sq
+    const rows = await this.db.execute<{ gid: string; id: string; name: string; name_en: string | null; name_sq: string | null; by_weight: boolean }>(sql`
+      select g.id as gid, g.sold_by_weight as by_weight, d.id, d.name, d.name_en, t.name as name_sq
       from gold_products g
       join categories c on c.id = g.category_id
       join categories d on d.id = coalesce(c.parent_id, c.id)
@@ -771,7 +772,15 @@ export class LandingService implements OnApplicationBootstrap {
     const byGold = new Map(
       Array.from(rows).map((r) => [r.gid, { id: r.id, name: r.name, nameEn: r.name_en ?? undefined, nameSq: r.name_sq ?? undefined }]),
     );
-    return { ...page, items: page.items.map((p) => ({ ...p, department: byGold.get(p.goldProductId) })) };
+    const byWeight = new Set(Array.from(rows).filter((r) => r.by_weight).map((r) => r.gid));
+    return {
+      ...page,
+      items: page.items.map((p) => ({
+        ...p,
+        department: byGold.get(p.goldProductId),
+        ...(byWeight.has(p.goldProductId) ? { byWeight: true } : {}),
+      })),
+    };
   }
 
   /** the total for a page past the end: page 0 of the same filter */

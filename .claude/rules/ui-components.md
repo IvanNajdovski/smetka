@@ -37,7 +37,8 @@ kind-by-kind to what each app actually ends up needing):
   "+" that uploads the files clicked or dropped on it)
 - `components/inputs/` — form fields, banners, switches, and other small
   form-building-block atoms (web `search-input`: a search box with a
-  magnifier; the caller debounces; admin `asset-picker`: an image preview
+  magnifier; the caller debounces; `weight-picker`: a list line's weight,
+  quick picks or exact grams; admin `asset-picker`: an image preview
   plus "Add/Change", on light and dark tiles for logos, used by the brand
   and manufacturer cards)
 - `components/layouts/` — shells and structural/decorative wrappers that
@@ -332,6 +333,8 @@ owns the step and the hooks, `steps/shop-products-step`,
 `layouts/shop-action-bar` (under the ScrollView) holds each step's one
 action, `lists/shop-product-search` adds products, `inputs/multi-select` picks the
 markets and `modals/save-list-modal` names "Save as list".
+`modals/weight-modal` picks the weight of a list line sold by the kg (web
+`inputs/weight-picker`).
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`

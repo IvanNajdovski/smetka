@@ -1,5 +1,7 @@
 import type { IShoppingListLine, IListPreferences } from '@smetka/shared-types';
-import type { TOrganizeListsInput } from '@smetka/validation';
+import { LINE_QTY_MAX, LINE_QTY_MIN, type TOrganizeListsInput } from '@smetka/validation';
+
+import { roundQty } from './quantity';
 
 export const accents = ['#0c8069', '#3476c0', '#8b5fc4', '#d35b83', '#d18024', '#af5746', '#617946', '#627185'];
 export const templates = [
@@ -40,7 +42,7 @@ export function combineLines(lists: Source[], selected?: string[]) {
     for (const item of list.items) {
       if (selected ? !selected.includes(item.id) : item.checked) continue;
       const previous = lines.get(item.id);
-      lines.set(item.id, { ...item, qty: (previous?.qty ?? 0) + item.qty, checked: false });
+      lines.set(item.id, { ...item, qty: roundQty((previous?.qty ?? 0) + item.qty), checked: false });
     }
   return [...lines.values()];
 }
@@ -60,7 +62,7 @@ export function prepareTrip(
   const invalid =
     !rows.length ||
     rows.length > 60 ||
-    rows.some((r) => (quantities[r.id] ?? r.qty) > 99 || (quantities[r.id] ?? r.qty) < 1);
+    rows.some((r) => (quantities[r.id] ?? r.qty) > LINE_QTY_MAX || (quantities[r.id] ?? r.qty) < LINE_QTY_MIN);
   const input: TOrganizeListsInput = {
     mode,
     sources: sources.map(snapshot),

@@ -93,6 +93,9 @@ flock 9
   uv run python bonus_values.py --apply
   uv run python set_values.py --apply
 
+  echo "=== sold by weight $(date -Is)"
+  uv run python sold_by_weight.py --apply || echo "sold by weight failed (non-fatal)"
+
   # sizes a gold name and its size columns disagree on, for /admin/to-review
   echo "=== size flags $(date -Is)"
   uv run python flag_gold_sizes.py --apply

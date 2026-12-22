@@ -31,6 +31,7 @@ describe('shopping list edits', () => {
     const items = addItem([], milk, 0);
     expect(setItemQty(items, 'a', 3)[0].qty).toBe(3);
     expect(setItemQty(items, 'a', 500)[0].qty).toBe(99);
+    expect(setItemQty(items, 'a', 0.3)[0].qty).toBe(0.3);
     expect(setItemQty(items, 'a', 0)).toEqual([]);
   });
 

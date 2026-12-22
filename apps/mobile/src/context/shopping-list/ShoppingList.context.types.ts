@@ -6,7 +6,10 @@ import type { ReactNode } from 'react';
  *  price today */
 export interface IShoppingListItem {
   id: string;
+  /** pieces, or kilograms when the product is sold by weight */
   qty: number;
+  /** set by the server, or learnt from today's products (withByWeight) */
+  byWeight?: boolean;
   checked: boolean;
   name: string;
   nameEn?: string;

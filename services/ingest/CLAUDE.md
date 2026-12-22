@@ -1030,6 +1030,13 @@ Every merge goes through deterministic guards, whatever the model said:
   it, so KAM's unit-less produce meets the others while an unbranded candle
   still meets a branded sizeless one; the multi-chain prompt tells the model
   these spellings are one product.
+- **Sold by weight** (`gold_products.sold_by_weight`, `sold_by_weight.py`,
+  daily before `flag_gold_sizes.py`; dry run writes
+  `data/logs/sold_by_weight.csv`): what the shopping list counts in kg. A
+  1 kg size isn't enough (flour): a listing must read as loose ("РЕФУС", a
+  "КГ" with no number, "1КГ (Р)"), or the product be `raw_bulk` with "1КГ".
+  Any packed or per-piece listing keeps it in pieces; "(Р)" alone proves
+  nothing ("ПАРЧЕ (Р)").
 - **`split_bad_gold_groups.py` must follow the merge rules**: it compares
   departments (not subcategories), and a listing with no size never splits
   a group (a gap, not a conflict: `size_keys()`; beside 1 kg it counts as

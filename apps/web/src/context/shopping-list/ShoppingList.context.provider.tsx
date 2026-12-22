@@ -12,6 +12,7 @@ import {
   shareShoppingList,
   getShoppingLists,
 } from '@/api/services/shopping-lists/shopping-lists.service';
+import { clampQty } from '@smetka/api-client';
 import { apiClient } from '@/api/api-client';
 import { followListMerges } from './list-merges';
 import { clearGuestFavourites, readGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
@@ -27,7 +28,7 @@ import {
   SHOPPING_LIST_MAX_ITEMS,
   SHOPPING_LIST_STORAGE_KEY,
 } from './ShoppingList.context.constants';
-import { clampQty, localizeListName, parseShoppingList } from './ShoppingList.context.helpers';
+import { localizeListName, parseShoppingList } from './ShoppingList.context.helpers';
 import type {
   IShoppingListContextValue,
   IShoppingListItem,

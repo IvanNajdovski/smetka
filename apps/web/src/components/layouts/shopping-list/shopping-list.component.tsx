@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { ArrowLeftIcon, ArrowRightIcon, ShareIcon, CheckIcon, ChevronDownIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/20/solid';
 import { ClipboardDocumentListIcon, ShoppingCartIcon } from '@heroicons/react/24/outline';
+import { withByWeight } from '@smetka/api-client';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
@@ -39,12 +40,13 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const tshop = useTranslations('Shop');
   const locale = useLocale();
   const localName = useLocalName();
-  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, trip, currentListId, switchList, renameList, deleteList, repeatList, clearChecked, clear, removeMany, rememberDepartments } =
+  const { items: lines, isHydrated, isSaved, isLoadFailed, retryLoad, lists, trip, currentListId, switchList, renameList, deleteList, repeatList, clearChecked, clear, removeMany, rememberDepartments } =
     useShoppingList();
   const router = useRouter();
   const { openModal } = useModal();
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
-  const prices = useListProductsQuery(items.map((i) => i.id));
+  const prices = useListProductsQuery(lines.map((i) => i.id));
+  const items = useMemo(() => withByWeight(lines, prices.data?.items), [lines, prices.data]);
 
   const [isAdding, setIsAdding] = useState(false);
 

@@ -6,7 +6,10 @@ import type { IListPreferences, ILandingDepartmentRef } from '@smetka/shared-typ
  *  added, so the line still shows when the product has no price today */
 export interface IShoppingListItem {
   id: string;
+  /** pieces, or kilograms when the product is sold by weight */
   qty: number;
+  /** set by the server, or learnt from today's products (withByWeight) */
+  byWeight?: boolean;
   checked: boolean;
   name: string;
   nameEn?: string;

@@ -734,6 +734,9 @@ export const goldProducts = pgTable(
     // brandId are denormalized onto silverProducts rather than left as a
     // join-only fact.
     saleType: saleTypeEnum('sale_type').notNull().default(SaleTypeEnum.Undetermined),
+    // priced per kg, so a shopping list counts it in kilograms; filled daily
+    // by services/ingest/sold_by_weight.py (sale_type is too coarse for it)
+    soldByWeight: boolean('sold_by_weight').notNull().default(false),
     canonicalName: varchar('canonical_name', { length: 400 }).notNull(),
     canonicalNameEn: varchar('canonical_name_en', { length: 400 }),
     barcode: varchar('barcode', { length: 20 }).unique(),

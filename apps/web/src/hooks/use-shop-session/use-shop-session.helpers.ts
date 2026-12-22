@@ -1,3 +1,5 @@
+import { LINE_QTY_MAX, LINE_QTY_MIN } from '@smetka/validation';
+
 import { parseShoppingList } from '@/context/shopping-list/ShoppingList.context.helpers';
 
 import type { IShopDraft } from './use-shop-session.types';
@@ -12,7 +14,7 @@ export const parseShopDraft = (raw: string | undefined): IShopDraft | undefined 
     const value = JSON.parse(raw) as Partial<IShopDraft>;
     const qty = Object.fromEntries(
       Object.entries(value.qty && typeof value.qty === 'object' ? value.qty : {}).filter(
-        ([, n]) => Number.isInteger(n) && n >= 1 && n <= 99,
+        ([, n]) => typeof n === 'number' && n >= LINE_QTY_MIN && n <= LINE_QTY_MAX,
       ),
     );
     return {

@@ -1,6 +1,5 @@
 /** apps/web keeps at most 60 lines in the browser; the same here */
 export const SHOPPING_LIST_MAX_ITEMS = 60;
-export const SHOPPING_LIST_MAX_QTY = 99;
 /** edits to an account's list are written whole this long after the last one (as on web) */
 export const SHOPPING_LIST_SAVE_DELAY_MS = 600;
 /** a failed save is tried again this often (no network module: offline is

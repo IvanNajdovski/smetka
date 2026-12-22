@@ -1,4 +1,4 @@
-import { combineLines, finishTicks, snapshot } from '@smetka/api-client';
+import { clampQty, combineLines, finishTicks, snapshot } from '@smetka/api-client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -13,7 +13,7 @@ import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { EMPTY_SHOP_DRAFT, SHOP_DRAFT_STORAGE_PREFIX, SHOP_GUEST_BUDGET_STORAGE_KEY } from './use-shop-session.constants';
-import { clampQty, parseShopDraft } from './use-shop-session.helpers';
+import { parseShopDraft } from './use-shop-session.helpers';
 import type { IShopDraft, IShopSession, IShopSessionSource } from './use-shop-session.types';
 
 // What the Shopping screen shops for, behind one interface whoever the
@@ -139,14 +139,14 @@ export const useShopSession = (): IShopSession => {
     if (mode === 'guest') {
       setGuestRemoved((r) => r.filter((i) => i.id !== id));
       list.add(item);
-      if (item.qty > 1) list.setQty(id, item.qty);
+      if (item.qty !== 1) list.setQty(id, item.qty);
     } else if (mode === 'trip') changeTrip((current) => [...current, { ...item, checked: false }]);
     else setDraft((d) => ({ ...d, excluded: d.excluded.filter((x) => x !== id) }));
   };
 
   const setQty = (id: string, qty: number) => {
     // − at one takes the product off this trip, as on the list
-    if (qty < 1) return remove(id);
+    if (qty <= 0) return remove(id);
     if (mode === 'guest') list.setQty(id, qty);
     else if (mode === 'trip')
       changeTrip((current) => current.map((i) => (i.id === id ? { ...i, qty: clampQty(qty) } : i)));

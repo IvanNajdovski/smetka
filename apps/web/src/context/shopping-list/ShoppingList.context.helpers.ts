@@ -1,5 +1,7 @@
+import { clampQty } from '@smetka/api-client';
+
 import type { IShoppingListItem } from './ShoppingList.context.types';
-import { SHOPPING_LIST_DEFAULT_NAMES, SHOPPING_LIST_MAX_ITEMS, SHOPPING_LIST_MAX_QTY } from './ShoppingList.context.constants';
+import { SHOPPING_LIST_DEFAULT_NAMES, SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -23,6 +25,7 @@ export const parseShoppingList = (raw: string | undefined): IShoppingListItem[] 
         nameEn: typeof r.nameEn === 'string' ? r.nameEn : undefined,
         imageUrl: typeof r.imageUrl === 'string' ? r.imageUrl : undefined,
         qty: clampQty(Number(r.qty)),
+        ...(r.byWeight === true ? { byWeight: true } : {}),
         checked: r.checked === true,
         addedAt: typeof r.addedAt === 'number' ? r.addedAt : 0,
         department: parseDepartment(r.department),
@@ -45,9 +48,6 @@ const parseDepartment = (value: unknown): IShoppingListItem['department'] => {
     nameSq: typeof d.nameSq === 'string' ? d.nameSq : undefined,
   };
 };
-
-export const clampQty = (qty: number): number =>
-  Number.isFinite(qty) ? Math.min(SHOPPING_LIST_MAX_QTY, Math.max(1, Math.round(qty))) : 1;
 
 // a list's name for display: an untouched default name ("Листа за купување
 // 2") in the page's language, any name the user typed as it is

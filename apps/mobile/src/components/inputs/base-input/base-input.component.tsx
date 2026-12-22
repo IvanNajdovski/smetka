@@ -3,8 +3,8 @@ import { TextInput } from 'react-native';
 import type { IBaseInputProps } from './base-input.types';
 
 // Base* layer of the Base*/Form* split (.claude/rules/ui-components.md):
-// a styled core TextInput, no label/error handling. No placeholder — Form*
-// always renders a visible label instead.
+// a styled core TextInput, no label/error handling. Form* always renders
+// a visible label; a placeholder is only an example or the current value.
 export const BaseInput = ({ hasError = false, ...props }: IBaseInputProps) => {
   return (
     <TextInput

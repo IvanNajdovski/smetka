@@ -557,6 +557,12 @@ fills it from the user's un-muted `user_product_stats`, released gold only,
 at most 60), `PATCH /:id` (name and/or every line, written whole),
 `DELETE /:id`. Lines are one jsonb array in the web's list shape
 (`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+A line's `qty` is whole pieces, or kilograms (0.01-99, to the gram:
+`lineQtySchema`) when its product is sold by weight
+(`gold_products.sold_by_weight`, migration 0115, filled by
+`services/ingest/sold_by_weight.py`; prices of those are per kg).
+`byWeight` on a line comes only from the database: `resolve_list_items()`
+sets it on every write and read, and one sent by a client is dropped.
 Trips (`trip_sources`, the website's /shop): `POST
 /shopping-lists/organize` mode `trip` makes a list row holding the picked
 lists' lines to buy (summed per product, `quantities` applied) minus
@@ -592,7 +598,7 @@ Guests can't start trips, so there is no device-side expiry.
 
 The website's shopping list lives in the visitor's browser; this module
 answers where to buy it. No account. `POST /shop/plan` (`{ lat, lng } | {
-town }` plus `items: [{ id, qty }]`, 1-300, qty 1-99; rate limited in memory
+town }` plus `items: [{ id, qty }]`, 1-300, qty 0.01-99; rate limited in memory
 per sender, 30 per 10 min, and site-wide, 1,500, `shop.constants.ts`) and
 `GET /shop/towns`:
 the sent released products split over 1, 2 and 3 stores, never two of one
@@ -1076,7 +1082,7 @@ Every landing product carries `imageUrls` (`gold_product_images` by
 position, `attachImages()`) and its `brand` (name, English name, logo;
 `attachBrands()`), or, only without a brand, its subcategory with its
 department (`category`: a display fallback, never store it as a brand). `GET /landing/products?departmentId=&chain=&q=&page=&pageSize=`
-is the compare list (`ids=a,b,…`, up to 300: only those, uncached, each with its `department`: the shopping list's lines and groups): every comparable product that day (priced like the
+is the compare list (`ids=a,b,…`, up to 300: only those, uncached, each with its `department` and `byWeight`: the shopping list's lines and groups): every comparable product that day (priced like the
 deals, any department) with every chain's price, paged (24 by default, 60
 max). The query reads every current store price (seconds), so
 the controller goes through `cachedProducts()`: a page without `q` is
