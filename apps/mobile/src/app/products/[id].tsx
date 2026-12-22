@@ -2,6 +2,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { PriceCheckCard } from '@/components/cards/price-check-card/price-check-card.component';
+import { isCheckOf } from '@smetka/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -124,7 +125,7 @@ const ProductScreen = () => {
           ) : null}
         </View>
 
-        {priceCheck ? <PriceCheckCard check={priceCheck} /> : null}
+        {isCheckOf(priceCheck, firstConfirmed?.price) ? <PriceCheckCard check={priceCheck} /> : null}
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">

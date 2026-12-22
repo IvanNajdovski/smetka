@@ -4,6 +4,8 @@ import { useTranslations } from 'use-intl';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 
+import { SEARCH_MAX_LENGTH } from '@/utils/constants/search.constants';
+
 import type { ISearchInputProps } from './search-input.types';
 
 // apps/web's search-input: a box with a magnifier and the label as its placeholder; the caller debounces
@@ -17,6 +19,7 @@ export const SearchInput = ({ label, value, onChange, autoFocus }: ISearchInputP
         accessibilityLabel={label}
         placeholder={label}
         value={value}
+        maxLength={SEARCH_MAX_LENGTH}
         onChangeText={onChange}
         autoFocus={autoFocus}
         autoCorrect={false}

@@ -83,11 +83,11 @@ export const useProductPriceCheckQuery = (id: string) =>
     staleTime: HOUR_MS,
   });
 
-/** today's prices for the shopping list's lines (up to 300 ids, one request) */
+/** today's prices for the shopping list's lines */
 export const useListProductsQuery = (ids: string[]) =>
   useQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'list', [...ids].sort().join(',')],
-    queryFn: () => landingService.getProducts({ ids: ids.join(','), pageSize: 60 }),
+    queryFn: () => landingService.getListProducts(ids),
     enabled: ids.length > 0,
     placeholderData: keepPreviousData,
   });

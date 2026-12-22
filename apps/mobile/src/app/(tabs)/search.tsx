@@ -19,6 +19,7 @@ import { BrowseLinkButton } from '@/components/buttons/browse-link-button/browse
 import { ResultCount } from '@/components/indicators/result-count/result-count.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { FiltersError } from '@/components/indicators/filters-error/filters-error.component';
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { ScreenShell } from '@/components/layouts/screen-shell/screen-shell.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
@@ -84,6 +85,8 @@ const SearchScreen = () => {
             value={departmentId}
             onChange={handleDepartment}
           />
+        ) : isListing && departmentsQuery.isError && !searchQuery.isError ? (
+          <FiltersError onRetry={() => void departmentsQuery.refetch()} />
         ) : null}
         {departmentId && subcategoriesQuery.data?.length ? (
           <FilterChips

@@ -210,6 +210,7 @@
     "listSignIn": "Hyni për të mbajtur disa lista"
   },
   "List": {
+    "saving": "Duke ruajtur…",
     "title": "Lista e blerjeve",
     "empty": "Lista është bosh. Shtoni produkte nga Kërko.",
     "findProducts": "Gjej produkte",
@@ -516,6 +517,7 @@
     "rangeHigh": "më i larti {price}"
   },
   "Search": {
+    "filtersError": "Filtrat nuk u ngarkuan.",
     "title": "Kërko",
     "label": "Kërko produkte",
     "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht. Ose zgjidhni një kategori.",
@@ -702,6 +704,10 @@
     "notifyOff": "Njoftimet janë fikur për {name}"
   },
   "Followed": {
+    "emptyGuest": "Përdorni menynë me tri pika te produkti për ta ruajtur këtu.",
+    "guestHint": "Të ruajtura në këtë telefon. Hyni për të mësuar kur ulet çmimi.",
+    "logIn": "Hyr",
+    "unpriced": "Pa çmim sot",
     "title": "Produktet e mia",
     "empty": "Përdorni menynë me tri pika te produkti për ta ruajtur ose për të ndryshuar njoftimet.",
     "loadError": "Produktet tuaja nuk u ngarkuan."

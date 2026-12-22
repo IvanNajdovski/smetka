@@ -210,6 +210,7 @@
     "listSignIn": "Sign in to keep several lists"
   },
   "List": {
+    "saving": "Saving…",
     "title": "Shopping list",
     "empty": "Your list is empty. Add products from Search.",
     "findProducts": "Find products",
@@ -516,6 +517,7 @@
     "rangeHigh": "highest {price}"
   },
   "Search": {
+    "filtersError": "The filters didn't load.",
     "title": "Search",
     "label": "Search products",
     "hint": "Type at least 2 letters: a product or brand, in Cyrillic or Latin. Or pick a category.",
@@ -702,6 +704,10 @@
     "notifyOff": "Notifications off for {name}"
   },
   "Followed": {
+    "emptyGuest": "Use the three-dot menu on a product to save it here.",
+    "guestHint": "Saved on this phone. Log in to hear when they get cheaper.",
+    "logIn": "Log in",
+    "unpriced": "No price today",
     "title": "My products",
     "empty": "Use the three-dot menu on a product to save it or change alerts.",
     "loadError": "Couldn't load your products."

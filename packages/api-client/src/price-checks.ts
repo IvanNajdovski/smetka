@@ -38,6 +38,17 @@ export function priceCheckLoader(fetchChecks: (ids: string[]) => Promise<IProduc
 }
 
 /**
+ * Whether the check is about this price. The two are loaded apart: a check
+ * from before a price change says nothing about the new one.
+ */
+export function isCheckOf(
+  check: IProductPriceCheck | null | undefined,
+  price: number | undefined,
+): check is IProductPriceCheck {
+  return !!check && price !== undefined && Math.round(check.price * 100) === Math.round(price * 100);
+}
+
+/**
  * What a card says about its price: only an unusual one, and only when the
  * card's price is the product's lowest today (a promotion at a dearer chain
  * isn't "the lowest in 30 days").
@@ -46,6 +57,5 @@ export function cardVerdict(
   check: IProductPriceCheck | null | undefined,
   price: number,
 ): Exclude<PriceVerdictEnum, PriceVerdictEnum.Usual> | undefined {
-  if (!check || check.verdict === PriceVerdictEnum.Usual) return undefined;
-  return Math.round(check.price * 100) === Math.round(price * 100) ? check.verdict : undefined;
+  return isCheckOf(check, price) && check.verdict !== PriceVerdictEnum.Usual ? check.verdict : undefined;
 }

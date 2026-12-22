@@ -1,7 +1,7 @@
 import { PriceVerdictEnum, type IProductPriceCheck } from '@smetka/shared-types';
 import { describe, expect, it, vi } from 'vitest';
 
-import { cardVerdict, priceCheckLoader } from './price-checks';
+import { cardVerdict, isCheckOf, priceCheckLoader } from './price-checks';
 
 const check = (verdict: PriceVerdictEnum, price = 70): IProductPriceCheck => ({
   day: '2026-12-22', days: 30, price, low: 70, high: 90, usual: 80, verdict,
@@ -40,5 +40,16 @@ describe('cardVerdict', () => {
     ['nothing without an answer', null, 70, undefined],
   ])('says %s', (_name, given, price, expected) => {
     expect(cardVerdict(given, price)).toBe(expected);
+  });
+});
+
+describe('isCheckOf', () => {
+  it.each([
+    ['its price', check(PriceVerdictEnum.Usual), 70, true],
+    ['a price changed since', check(PriceVerdictEnum.Lowest), 75, false],
+    ['no confirmed price', check(PriceVerdictEnum.Lowest), undefined, false],
+    ['no answer', null, 70, false],
+  ])('for %s', (_name, given, price, expected) => {
+    expect(isCheckOf(given, price)).toBe(expected);
   });
 });

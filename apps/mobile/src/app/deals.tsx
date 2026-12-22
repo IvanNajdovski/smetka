@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useDealsInfiniteQuery, useDealsQuery } from '@/api/queries/landing/landing.queries';
+import { FiltersError } from '@/components/indicators/filters-error/filters-error.component';
 import { FilterChips } from '@/components/inputs/filter-chips/filter-chips.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
@@ -52,6 +53,8 @@ const DealsScreen = () => {
                   })),
                 ]}
               />
+            ) : dealsQuery.isError && !pagesQuery.isError ? (
+              <FiltersError onRetry={() => void dealsQuery.refetch()} />
             ) : null}
             {total !== undefined ? <Text className="px-5 text-sm text-slate">{t('count', { count: total })}</Text> : null}
           </View>

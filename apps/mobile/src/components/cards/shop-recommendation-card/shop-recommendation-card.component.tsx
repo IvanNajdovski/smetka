@@ -56,6 +56,7 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
             towns={locationError ? towns.data : undefined}
             isTownsLoading={towns.isLoading && !!locationError}
             hasTownsError={towns.isError}
+            onRetryTowns={() => void towns.refetch()}
             isLocating={isLocating}
             locationError={locationError}
             onUseLocation={() => void locate()}

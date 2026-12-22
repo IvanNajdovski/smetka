@@ -5,11 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useChainPageQuery, useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { ChainStoreList } from '@/components/lists/chain-store-list/chain-store-list.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 // A chain: logo, stores (opened on demand, by town), and everything it
 // prices today, promotions first
@@ -30,8 +32,11 @@ const ChainScreen = () => {
 
   if (!page) {
     return (
-      <View className="flex-1 bg-background px-5 py-6">
+      <View className="flex-1 gap-3 bg-background px-5 py-6">
         <FormBanner tone="error">{t('unavailable')}</FormBanner>
+        {ErrorHelpers.isMissing(chainQuery.error) ? null : (
+          <ActionButton variant="secondary" label={ts('retry')} onPress={() => void chainQuery.refetch()} />
+        )}
       </View>
     );
   }

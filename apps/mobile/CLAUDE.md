@@ -107,7 +107,7 @@ src/
     deals.tsx          today's promotions, department chips
     brands/, chains/   index (directory) and [id] / [slug] (one brand / chain)
     collections/[slug].tsx  one seasonal collection (no directory: Search shows them all)
-    followed.tsx       My products (signed in): followed products, each with its bell
+    followed.tsx       My products: followed products, each with its bell; signed out, the phone's favourites (lists/guest-favourites)
     town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
     receipts/          index (list) and [id] (detail), native header
@@ -148,7 +148,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   spending and capture sit in `Stack.Protected guard={isAuthenticated}`,
   login/register (modals) in `guard={!isAuthenticated}`. Signing in/out
   flips the guards and the router moves to the first allowed screen, so
-  forms never navigate by hand (sign-in closes its modal). A loader shows
+  forms never navigate by hand (sign-in closes its modal, back on the screen it was opened from). A loader shows
   until the token has been read from secure storage and `/auth/me` has
   answered.
 - **expo-router's `Link` drops NativeWind's `className`** (it rendered

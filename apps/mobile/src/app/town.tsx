@@ -34,7 +34,16 @@ const TownScreen = () => {
         ListHeaderComponent={
           <>
             <Text className="py-2 text-sm text-slate">{t('Me.townHint')}</Text>
-            {townsQuery.isError ? <FormBanner tone="error">{t('Town.loadError')}</FormBanner> : null}
+            {townsQuery.isError ? (
+              <View className="gap-3 pb-3">
+                <FormBanner tone="error">{t('Town.loadError')}</FormBanner>
+                <ActionButton
+                  variant="secondary"
+                  label={t('Search.retry')}
+                  onPress={() => void townsQuery.refetch()}
+                />
+              </View>
+            ) : null}
             {error && !loaded ? (
               <View className="gap-3 pb-3">
                 <FormBanner tone="error">{t('Town.settingsError')}</FormBanner>

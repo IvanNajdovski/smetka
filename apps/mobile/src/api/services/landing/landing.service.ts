@@ -2,8 +2,20 @@ import { priceCheckLoader } from '@smetka/api-client';
 import type { TLandingBrandDirectoryQuery, TLandingDealsQuery, TLandingProductsQuery } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
+import { inBatches } from '@/utils/helpers/batch.helpers';
 
 export const getProducts = (query: Partial<TLandingProductsQuery>) => apiClient.getLandingProducts(query);
+
+/** one request answers at most this many, however many ids it has */
+const LIST_PAGE_SIZE = 60;
+
+/** today's prices for these products, in as many requests as it takes */
+export const getListProducts = async (ids: string[]) => {
+  const pages = await Promise.all(
+    inBatches(ids, LIST_PAGE_SIZE).map((part) => getProducts({ ids: part.join(','), pageSize: LIST_PAGE_SIZE })),
+  );
+  return { items: pages.flatMap((page) => page.items) };
+};
 
 export const getProductPage = (id: string) => apiClient.getProductPage(id);
 

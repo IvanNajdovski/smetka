@@ -7,22 +7,16 @@ import { NearbyMap } from '@/components/home/nearby-map';
 import { useNearbyStores } from '@/components/home/use-nearby-stores';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
-import { useAuth } from '@/context/auth/useAuth.hook';
 
 // More's first block: Deals, Map, Favourites and Chains
 export const MoreLinks = () => {
   const t = useTranslations();
-  const { isAuthenticated } = useAuth();
   const nearby = useNearbyStores();
   const [isMapOpen, setIsMapOpen] = useState(false);
   const links = [
     { icon: AppIconEnum.Tag, label: t('Dashboard.deals'), go: () => router.push('/deals') },
     { icon: AppIconEnum.Map, label: t('Dashboard.map'), go: () => setIsMapOpen(true) },
-    {
-      icon: AppIconEnum.Heart,
-      label: t('Dashboard.favourites'),
-      go: () => router.push(isAuthenticated ? '/followed' : '/login'),
-    },
+    { icon: AppIconEnum.Heart, label: t('Dashboard.favourites'), go: () => router.push('/followed') },
     { icon: AppIconEnum.Store, label: t('Browse.chains'), go: () => router.push('/chains') },
   ];
 
