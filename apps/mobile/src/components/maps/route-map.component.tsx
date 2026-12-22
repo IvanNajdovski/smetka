@@ -14,6 +14,8 @@ interface MapProps {
   path?: [number, number][];
   nearby: Point[];
   connect?: boolean;
+  /** a picture of the map: no dragging, no zoom buttons */
+  still?: boolean;
 }
 const tile = 256;
 // OSM requires app identification and tile reuse. React Native's Android
@@ -46,6 +48,7 @@ function Canvas({
   width,
   height,
   connect = true,
+  still = false,
 }: MapProps & { width: number; height: number }) {
   const t = useTranslations('Route');
   const { theme } = useTheme();
@@ -93,7 +96,7 @@ function Canvas({
     <View style={{ flex: 1 }}>
       <View
         style={{ flex: 1 }}
-        onStartShouldSetResponder={() => true}
+        onStartShouldSetResponder={() => !still}
         onResponderGrant={({ nativeEvent: e }) => setDrag({ x: view.x + e.pageX / scale, y: view.y + e.pageY / scale })}
         onResponderMove={({ nativeEvent: e }) => {
           if (drag) setView({ ...view, x: drag.x - e.pageX / scale, y: drag.y - e.pageY / scale });
@@ -178,22 +181,24 @@ function Canvas({
           </View>
         ))}
       </View>
-      <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
-        {[1, -1, 0].map((d) => (
-          <Pressable
-            key={d}
-            accessibilityRole="button"
-            accessibilityLabel={t(d === 1 ? 'in' : d === -1 ? 'out' : 'fit')}
-            className="h-11 w-11 items-center justify-center active:bg-teal-soft"
-            onPress={() => {
-              setFailed(false);
-              setView(d ? { ...view, z: Math.max(6, Math.min(18, view.z + d)) } : fit);
-            }}
-          >
-            <Text className="text-xl font-medium text-teal">{d === 1 ? '+' : d === -1 ? '−' : '◎'}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {still ? null : (
+        <View className="absolute right-3 top-3 overflow-hidden rounded-card border border-line bg-surface shadow-sm">
+          {[1, -1, 0].map((d) => (
+            <Pressable
+              key={d}
+              accessibilityRole="button"
+              accessibilityLabel={t(d === 1 ? 'in' : d === -1 ? 'out' : 'fit')}
+              className="h-11 w-11 items-center justify-center active:bg-teal-soft"
+              onPress={() => {
+                setFailed(false);
+                setView(d ? { ...view, z: Math.max(6, Math.min(18, view.z + d)) } : fit);
+              }}
+            >
+              <Text className="text-xl font-medium text-teal">{d === 1 ? '+' : d === -1 ? '−' : '◎'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {failed && (
         <Text className="absolute bottom-7 left-1 bg-background p-1 text-xs text-foreground">{t('tiles')}</Text>
       )}

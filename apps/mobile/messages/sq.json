@@ -562,7 +562,8 @@
     "out": "Zvogëlo",
     "fit": "Shfaq itinerarin",
     "tiles": "Disa pjesë të hartës nuk u ngarkuan",
-    "showRoute": "Shfaq rrugën"
+    "showRoute": "Shfaq rrugën",
+    "hideRoute": "Fshih rrugën"
   },
   "Plan": {
     "title": "Ku të blej",

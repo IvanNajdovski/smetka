@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Field, Label, Switch } from '@headlessui/react';
 import { ArrowRightIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
@@ -14,7 +13,7 @@ import {
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { ShopStoreTabs } from '@/components/navigation/shop-store-tabs/shop-store-tabs.component';
 
-import { LocalStorageService } from '@/utils/services/local-storage.services';
+import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-default.hook';
 
 import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 
@@ -33,13 +32,7 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
   const tl = useTranslations('ShoppingList');
   const tp = useTranslations('ShopPrefs');
   const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor, alternativeLine } = shop;
-  // only read once there's a plan, so never in the server's HTML
-  const [showOptions, setShowOptions] = useState(() => LocalStorageService.get(SHOP_OPTIONS_STORAGE_KEY) !== 'hidden');
-  const toggleOptions = () => {
-    if (showOptions) LocalStorageService.set(SHOP_OPTIONS_STORAGE_KEY, 'hidden');
-    else LocalStorageService.delete(SHOP_OPTIONS_STORAGE_KEY);
-    setShowOptions(!showOptions);
-  };
+  const { isShown: showOptions, toggle: toggleOptions } = useShownByDefault(SHOP_OPTIONS_STORAGE_KEY);
   const chosen = tabs.filter((tab) => tab.id === selectedTab);
 
   return (

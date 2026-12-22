@@ -372,7 +372,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   helpers, which a tap picks before opening Where). **2 Where to shop**
   (`steps/shop-where-step`): `lists/shop-plan-result` (every option with
   the answer first and picked, until "Hide options", which the phone
-  remembers; the alternative, the route, what the stores lack), which opens
+  remembers; the alternative; the route's still map, a tap opening the full
+  one, with its own remembered "Hide route"; what the stores lack), which opens
   on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):
   the lines by stop (`groupByStop`), ticked off, total against the budget,
   Finish. Location is asked only on "Use my location" (`expo-location`,

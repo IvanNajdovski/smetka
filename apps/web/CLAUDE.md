@@ -257,7 +257,7 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   for the alternative (`alternativeLine`: the split it passed over, or one
   store back) and "Hide options", kept in `smetka.shop.options`
   (`navigation/shop-store-tabs`; the picked one kept in `smetka.shop.tab`),
-  then `ShopPlanPanel` (the map folded behind "Show route", stops, what the
+  then `ShopPlanPanel` (the map, until "Hide route", kept in `smetka.shop.route`; stops, what the
   picked store lacks: "No price at …", never "not sold"). **3 Shopping**
   (`steps/shop-trip-step`): the products by stop (`groupByStop`: one
   section per chain with its store and subtotal, what no stop has last),

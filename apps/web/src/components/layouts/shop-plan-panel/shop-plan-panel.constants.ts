@@ -3,6 +3,8 @@ export const SHOP_PREFS_STORAGE_KEY = 'smetka.shopPrefs';
 // before IShopPrefs: a placed pin ("lat,lng") and the distance; read once into it
 /** 'hidden' once the visitor hides the other options of Where to shop */
 export const SHOP_OPTIONS_STORAGE_KEY = 'smetka.shop.options';
+/** 'hidden' once the visitor hides the route map there */
+export const SHOP_ROUTE_STORAGE_KEY = 'smetka.shop.route';
 export const SHOP_PIN_STORAGE_KEY = 'smetka.shopPin';
 export const SHOP_MAX_KM_STORAGE_KEY = 'smetka.shopKm';
 // with a location: how far the stores may be (km); 10 is the empty answer's fix

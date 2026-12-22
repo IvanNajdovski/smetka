@@ -90,7 +90,8 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
 - Every other plan shows beside the answer; **Hide options** leaves the
   answer alone and is remembered on the device (the owner's call on
   2026-12-22: nothing hidden for the user to find). The 1/2/3-store tabs go.
-- The map sits inside the answer, collapsed (**Show route**), not as a step.
+- The map sits open inside the answer, not as a step; **Hide route** folds
+  it and is remembered too.
 - Plain words for prices:
   - **No price at Ramstore** for a product a store's list doesn't carry.
     Never "unavailable" or "out of stock": we can't know that (Vero's "Не" is

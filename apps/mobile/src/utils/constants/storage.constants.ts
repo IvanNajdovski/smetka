@@ -14,3 +14,5 @@ export const PUSH_STORAGE_KEY = 'smetka.push';
 export const PUSH_REGISTRATIONS_STORAGE_KEY = 'smetka.push.registrations';
 /** true once the user hides the other options of Where to shop */
 export const SHOP_OPTIONS_HIDDEN_STORAGE_KEY = 'smetka.shop.optionsHidden';
+/** true once the user hides the route map of Where to shop */
+export const SHOP_ROUTE_HIDDEN_STORAGE_KEY = 'smetka.shop.routeHidden';

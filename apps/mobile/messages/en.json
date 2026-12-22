@@ -562,7 +562,8 @@
     "out": "Zoom out",
     "fit": "Fit route",
     "tiles": "Some map tiles are unavailable",
-    "showRoute": "Show route"
+    "showRoute": "Show route",
+    "hideRoute": "Hide route"
   },
   "Plan": {
     "title": "Where to buy",

@@ -1,16 +1,16 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import { shopOptions, shareOut } from '@smetka/api-client';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ShoppingRoute } from '@/components/maps/shopping-route.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { useShownByDefault } from '@/hooks/use-shown-by-default/use-shown-by-default.hook';
 import { SHOP_OPTIONS_HIDDEN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
-import { StorageServices } from '@/utils/services/storage.services';
 
 import { alternativeChoice, alternativeText } from './shop-plan-result.helpers';
 import type { IShopPlanResultProps } from './shop-plan-result.types';
@@ -35,17 +35,7 @@ export const ShopPlanResult = ({
   // the option picked before (kept on the phone), else the one answer
   const [selected, setSelected] = useState<string | undefined>(picked?.id);
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
-  // every option shows until the user hides them, which the phone remembers
-  const [showOptions, setShowOptions] = useState(true);
-  useEffect(() => {
-    void StorageServices.get<boolean>(SHOP_OPTIONS_HIDDEN_STORAGE_KEY).then((isHidden) => {
-      if (isHidden) setShowOptions(false);
-    });
-  }, []);
-  const toggleOptions = () => {
-    void StorageServices.set(SHOP_OPTIONS_HIDDEN_STORAGE_KEY, showOptions);
-    setShowOptions(!showOptions);
-  };
+  const { isShown: showOptions, toggle: toggleOptions } = useShownByDefault(SHOP_OPTIONS_HIDDEN_STORAGE_KEY);
   const opts = useMemo(() => shopOptions(result, preference), [result, preference]);
   const { mix, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
   const choices = [
