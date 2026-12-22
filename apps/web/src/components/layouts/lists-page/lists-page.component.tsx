@@ -1,6 +1,7 @@
 'use client';
 
 import { Combine } from '@/components/lists/list-book/combine';
+import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -132,6 +133,7 @@ export const ListsPage = () => {
   return (
     <AccountShell title={t('lists')} actions={newListMenu}>
       <ListStatus />
+      <ContinueShopping className="mb-4" />
       {isSaved && (
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -144,6 +146,7 @@ export const ListsPage = () => {
               onChange={(e) => setSearch(e.target.value)}
             />
             <Combine />
+            <Combine kind="manage" />
           </div>
           <div className="flex flex-wrap gap-2">
             {filters.map((key) => (

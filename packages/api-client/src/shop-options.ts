@@ -1,9 +1,13 @@
-import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore } from '@smetka/shared-types';
+import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopPlanTrip } from '@smetka/shared-types';
 
 // a 2-3 store split is offered only when it saves both this share of the
 // one-store total and this many denars (or finds products one store lacks)
 const SPLIT_MIN_SHARE = 0.1;
 const SPLIT_MIN_DENARS = 100;
+// ...and becomes the answer on its own only when its whole trip adds at most
+// this much travel to the one-store trip, both measured the same way
+// (docs/shopping-flow.md, section 2; to validate with trip data)
+export const SPLIT_MAX_EXTRA_KM = 2;
 
 // the trip's stores with the products shared out again: each chosen product
 // at the cheapest of these stores that lists it (the nearer one on a tie),
@@ -123,7 +127,34 @@ export const compareTrips = (other: IShopPlan, chosen: IShopPlan) => {
   return { found: items.length, shared, diff: Math.round(diff * 100) / 100 };
 };
 
-/** One representative branch per chain, plus the recommended split if it adds coverage or savings. */
+/** a split's extra travel against one store, when both trips were measured the same way */
+export const extraTravel = (split: IShopPlan | undefined, single: IShopPlanTrip | undefined) => {
+  const trip = split?.trip;
+  if (!trip || !single || trip.method !== single.method) return undefined;
+  return { km: Math.round((trip.km - single.km) * 10) / 10, method: trip.method };
+};
+
+/** the one line under the answer (docs/shopping-flow.md, section 2) */
+export interface IShopAlternative {
+  /** save: the same products for less; more: finds products the answer lacks; single: back to one store */
+  kind: 'save' | 'more' | 'single';
+  plan: IShopPlan;
+  /** denars saved on the same products (save) */
+  saved?: number;
+  /** the products the split adds (more) */
+  adds?: IShopPlanItem[];
+  /** the alternative's extra travel against the answer (negative: shorter); none when unknown */
+  extraKm?: number;
+  method?: IShopPlanTrip['method'];
+}
+
+/**
+ * One representative branch per chain, plus the worthwhile split (more
+ * products, or 10% and 100 den on the same ones). Balanced: the split is the
+ * answer only when its trip adds at most SPLIT_MAX_EXTRA_KM; otherwise the
+ * one store is, and the split is the line under it (`alternative`). With no
+ * measured trips (a town, no pin) a split is never chosen on its own.
+ */
 export const shopOptions = (result: IShopPlanResult | undefined) => {
   const products = result?.products ?? [];
   const cheapest = result?.plans[0]?.stores[0];
@@ -135,6 +166,37 @@ export const shopOptions = (result: IShopPlanResult | undefined) => {
     primary && primary !== cheapest ? { maxStores: 1, ...shareOut([primary], products) } : result?.plans[0];
   const mix = result && single ? bestSplit(result.plans, single) : undefined;
   const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
-  const recommended = addsProducts ? mix?.plan : cheapest && options.get(cheapest.storeId);
-  return { cheapest, others, stores, options, primary, single, mix, addsProducts, recommended };
+  const singleTrip = primary === cheapest ? (result?.plans[0]?.trip ?? cheapest?.trip) : primary?.trip;
+  const travel = extraTravel(mix?.plan, singleTrip);
+  const mixRecommended = !!(mix && travel && travel.km <= SPLIT_MAX_EXTRA_KM);
+  const recommended = mixRecommended ? mix?.plan : single;
+  let alternative: IShopAlternative | undefined;
+  if (mix && single && mixRecommended) {
+    alternative = { kind: 'single', plan: single, extraKm: travel && -travel.km, method: travel?.method };
+  } else if (mix && single) {
+    const have = new Set(single.stores.flatMap((st) => st.items.map((i) => i.goldProductId)));
+    alternative = {
+      kind: addsProducts ? 'more' : 'save',
+      plan: mix.plan,
+      saved: addsProducts ? undefined : mix.saved,
+      adds: addsProducts
+        ? mix.plan.stores.flatMap((st) => st.items).filter((i) => !have.has(i.goldProductId))
+        : undefined,
+      extraKm: travel?.km,
+      method: travel?.method,
+    };
+  }
+  return {
+    cheapest,
+    others,
+    stores,
+    options,
+    primary,
+    single,
+    mix,
+    addsProducts,
+    mixRecommended,
+    recommended,
+    alternative,
+  };
 };

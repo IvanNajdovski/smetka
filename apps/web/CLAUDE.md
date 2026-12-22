@@ -203,13 +203,17 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   gets `indicators/unavailable-badge` ("Not sold today", amber) on receipt
   lines and list lines (from `useListProductsQuery`: missing = unpriced).
   Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)
-  or "Not in these stores", counted on each department accordion's header,
+  or "No price at these stores" (never "not sold": we can't know), counted on each department accordion's header,
   and the lines show the picked tab's prices ("Today at X" as the total).
   All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
   once by the list layout). The page has two Headless UI tabs
   (`ShoppingListTabEnum`): **List** (the lines to tick off, with the count
-  left) and **Where to buy** (`layouts/shop-plan-header`: place and
-  `navigation/shop-store-tabs`; then `layouts/shop-plan-panel`: the trip, map,
+  left) and **Where to buy** (a "Where to buy · 12 products" header with a
+  back arrow; `layouts/shop-plan-header`: the one answer from
+  `shopOptions` as a single card, one tappable line under it for the
+  alternative (`alternativeLine`: the split it passed over, or one store
+  back) and every other store behind "Other options"
+  (`navigation/shop-store-tabs`); then `layouts/shop-plan-panel`: the trip, the map folded behind "Show route",
   stops and what the picked store lacks; an amber count on the tab when it
   lacks some). The plan is computed in the list layout either way, so the
   List tab prices lines at the picked store and marks the missing ones; the

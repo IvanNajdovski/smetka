@@ -381,7 +381,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                     onClick={() => pickTab(ShoppingListTabEnum.WhereToBuy, true)}
                     className="shrink-0 rounded-control border border-line px-2.5 py-1.5 text-xs font-medium text-teal hover:bg-teal-soft sm:px-3 sm:text-sm focus-visible:outline-2 focus-visible:outline-teal"
                   >
-                    {trip ? t('changeStore') : t('pickStore')}
+                    {trip ? t('changeStore') : t('shopThisList')}
                   </button>
                 ) : null}
               </div>
@@ -556,6 +556,26 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
             <TabPanel className="focus-visible:outline-none">
               {left.length > 0 ? (
                 <div className="flex flex-col gap-6">
+                  {/* what's being shopped, and back to the list with everything kept */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => pickTab(ShoppingListTabEnum.Items, true)}
+                      aria-label={t('backToList')}
+                      className="rounded-control p-1.5 text-slate hover:bg-background focus-visible:outline-2 focus-visible:outline-teal"
+                    >
+                      <ArrowLeftIcon aria-hidden className="size-5" />
+                    </button>
+                    <h2 className="text-lg font-semibold tracking-tight">
+                      {t('whereToBuy')}
+                      <span className="font-normal text-slate">
+                        {' · '}
+                        {current?.tripSources && current.tripSources.length > 1
+                          ? t('whereToBuyFromLists', { count: left.length, lists: String(current.tripSources.length) })
+                          : t('whereToBuyCount', { count: left.length })}
+                      </span>
+                    </h2>
+                  </div>
                   <ShopPlanHeader shop={shop} showTitle={false} showLocation={false} />
                   <ShopPlanPanel shop={shop} />
                   {/* picked a store on a phone: straight back to ticking off */}

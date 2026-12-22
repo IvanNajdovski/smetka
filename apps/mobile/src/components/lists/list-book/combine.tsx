@@ -7,7 +7,8 @@ import { useTranslations } from 'use-intl';
 import { listIcon, snapshot } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
-import { modes, useCombine } from './use-combine';
+import { modesFor, useCombine } from './use-combine';
+import type { TCombineKind } from './use-combine';
 
 export function Choice({ label, active, press }: { label: string; active?: boolean; press: () => void }) {
   return (
@@ -26,14 +27,15 @@ export function Choice({ label, active, press }: { label: string; active?: boole
     </Pressable>
   );
 }
-function Editor({ close }: { close: () => void }) {
+function Editor({ close, kind }: { close: () => void; kind: TCombineKind }) {
   const t = useTranslations('Organizer');
   const common = useTranslations('Common');
   const router = useRouter();
   const c = useCombine(t('shopping'), () => {
     close();
     router.navigate('/list');
-  });
+  }, kind);
+  const modes = modesFor(kind);
   return (
     <Modal
       visible
@@ -44,7 +46,9 @@ function Editor({ close }: { close: () => void }) {
     >
       <SafeAreaView className="flex-1 bg-background p-5">
         <View className="mb-4 flex-row items-center justify-between">
-          <Text className="text-lg font-semibold text-foreground">{t('choose')}</Text>
+          <Text className="text-lg font-semibold text-foreground">
+            {kind === 'shop' ? t('shopSeveral') : t('organize')}
+          </Text>
           <Pressable onPress={close} disabled={c.busy}>
             <Text className="text-teal">{common('close')}</Text>
           </Pressable>
@@ -54,11 +58,13 @@ function Editor({ close }: { close: () => void }) {
           keyboardShouldPersistTaps="handled"
           contentContainerClassName="gap-3 pb-6"
         >
+          {modes.length > 1 && (
           <View className="flex-row flex-wrap gap-2">
             {modes.map((mode) => (
               <Choice key={mode} label={t(mode)} active={c.mode === mode} press={() => c.changeMode(mode)} />
             ))}
           </View>
+          )}
           <Text className="font-semibold text-foreground">{t('source')}</Text>
           {c.available.map((l) => (
             <Choice
@@ -109,10 +115,6 @@ function Editor({ close }: { close: () => void }) {
           {!c.split && c.rows.length > 0 && (
             <>
               <Text className="font-semibold text-foreground">{t('quantities')}</Text>
-              <View className="flex-row gap-2">
-                <Choice label={t('sum')} press={c.sum} />
-                <Choice label={t('highest')} press={c.highest} />
-              </View>
               {c.rows.map((r) => (
                 <View key={r.id} className="flex-row items-center gap-3">
                   <Text className="flex-1 text-foreground">{r.name}</Text>
@@ -137,7 +139,7 @@ function Editor({ close }: { close: () => void }) {
           <Text className="text-danger">{t('error')}</Text>
         )}
         <ActionButton
-          label={t(c.mode) + ' · ' + c.rows.length}
+          label={c.mode === 'trip' ? t('shopGo', { count: c.rows.length }) : t(c.mode) + ' · ' + c.rows.length}
           disabled={c.disabled}
           loading={c.busy}
           onPress={() => void c.save()}
@@ -146,7 +148,9 @@ function Editor({ close }: { close: () => void }) {
     </Modal>
   );
 }
-export function Combine() {
+// kind 'shop': "Shop several lists" (pick lists, check the summed lines,
+// go), plus the running trip's Finish; 'manage': merge, copy or move
+export function Combine({ kind = 'shop' }: { kind?: TCombineKind }) {
   const { lists, currentListId, organize } = useShoppingList();
   const current = lists.find((l) => l.id === currentListId);
   const [open, setOpen] = useState(false);
@@ -154,7 +158,7 @@ export function Combine() {
   const common = useTranslations('Common');
   return (
     <>
-      {current?.tripSources && (
+      {kind === 'shop' && current?.tripSources && (
         <>
           <Text className="text-slate">{current.tripSources.map((s) => s.name).join(' + ')}</Text>
           {!current.archived && (
@@ -177,9 +181,9 @@ export function Combine() {
         </>
       )}
       <Pressable className="py-2" onPress={() => setOpen(true)}>
-        <Text className="font-semibold text-teal">⇄ {t('choose')}</Text>
+        <Text className="font-semibold text-teal">{kind === 'shop' ? t('shopSeveral') : `⇄ ${t('organize')}`}</Text>
       </Pressable>
-      {open && <Editor close={() => setOpen(false)} />}
+      {open && <Editor kind={kind} close={() => setOpen(false)} />}
     </>
   );
 }

@@ -9,6 +9,7 @@ import { useCostOverTimeQuery, useSpendingQuery } from '@/api/queries/receipts/r
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainRail, Restock } from '@/components/discovery/discovery';
 import { shopOptions,shareOut } from '@smetka/api-client';
+import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { useShopPlanQuery } from '@/api/queries/shop/shop.queries';
 import { useChainDirectoryQuery, useProductsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { HomeHeader, Shortcuts } from '@/components/home/home-header';
@@ -71,7 +72,7 @@ const HomeScreen = () => {
   const plan = useShopPlanQuery(
     place && remaining.length ? { ...place, items: remaining.map(({ id, qty }) => ({ id, qty })) } : undefined,
   );
-  const { recommended, mix,stores } = useMemo(() => shopOptions(plan.data), [plan.data]);
+  const { recommended, mix, mixRecommended, stores } = useMemo(() => shopOptions(plan.data), [plan.data]);
   const preferredId=lists.find(l=>l.id===currentListId)?.preferredChainId;
   const preferred=stores.find(s=>s.chain.id===preferredId);
   const best=preferred && plan.data ? {maxStores:1,...shareOut([preferred],plan.data.products)} : recommended;
@@ -87,8 +88,9 @@ const HomeScreen = () => {
     <ScreenShell edges={['top']}>
       <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-4">
         <HomeHeader town={town} hour={hour} />
+        <ContinueShopping />
         <ListBook/>
-        <HomeListCard best={best} mix={preferred?undefined:mix} />
+        <HomeListCard best={best} mix={preferred || mixRecommended ? undefined : mix} />
         <Shortcuts onMap={showMap} />
         {isAuthenticated ? <MyDealsCarousel withReceipts={hasReceipts} /> : null}
         <DealsCarousel />

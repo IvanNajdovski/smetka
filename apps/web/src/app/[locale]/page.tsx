@@ -7,6 +7,7 @@ import { serverApiClient } from "@/api/server-api-client";
 import { COLLECTIONS_QUERY_KEY, LANDING_HERO_CHAINS_QUERY_KEY, LANDING_HERO_QUERY_KEY } from "@/api/queries/landing/landing.queries";
 
 import { ChainHero } from "@/components/layouts/chain-hero/chain-hero.component";
+import { ContinueShopping } from "@/components/lists/continue-shopping/continue-shopping.component";
 import { HomeLazySections } from "@/components/layouts/home-lazy-sections/home-lazy-sections.component";
 import { SeasonStrip } from "@/components/layouts/season-strip/season-strip.component";
 import { Header } from "@/components/layouts/header/header.component";
@@ -56,6 +57,9 @@ const LandingPage = async ({ params }: PageProps<"/[locale]">) => {
       <main className="flex-1">
         {/* who publishes the site and its product search, for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(siteJsonLd(locale as TLocale, t("description"))) }} />
+        <div className="mx-auto w-full max-w-6xl px-4 pt-4 empty:hidden sm:px-6">
+          <ContinueShopping />
+        </div>
         <ChainHero />
         <SeasonStrip />
         <HomeLazySections />

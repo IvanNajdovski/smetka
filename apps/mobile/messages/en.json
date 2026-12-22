@@ -90,7 +90,10 @@
       "travel": "Water, canned food, supplies",
       "office": "Coffee, paper, pens",
       "baby": "Diapers, wipes, baby food"
-    }
+    },
+    "shopSeveral": "Shop several lists",
+    "organize": "Merge, copy or move",
+    "shopGo": "Shop · {count}"
   },
   "ListBook": {
     "title": "My lists",
@@ -245,7 +248,9 @@
     "deleteList": "Delete list",
     "deleteConfirm": "Tap again to delete",
     "listCount": "{count, plural, one {{count} product} other {{count} products}}",
-    "open": "Open"
+    "open": "Open",
+    "continueShopping": "Continue shopping · {done} of {total}",
+    "shopThisList": "Shop this list"
   },
   "Me": {
     "title": "Me",
@@ -521,7 +526,8 @@
     "in": "Zoom in",
     "out": "Zoom out",
     "fit": "Fit route",
-    "tiles": "Some map tiles are unavailable"
+    "tiles": "Some map tiles are unavailable",
+    "showRoute": "Show route"
   },
   "Plan": {
     "title": "Where to buy",
@@ -545,11 +551,24 @@
     "shopOnlyAt": "Shop only at {store}",
     "storesTab": "{count, plural, one {1 store} other {{count} stores}}",
     "total": "Total",
-    "found": "{found} of {total} products",
-    "missing": "Not in these stores",
+    "found": "covers {found} of {total} products",
+    "missing": "No price at these stores",
     "away": "{km} km away",
     "emptyList": "Add products to your list first.",
-    "noStores": "No stores with these products here. Change the place and try again."
+    "noStores": "No stores with these products here. Change the place and try again.",
+    "altSave": "Add {store} · save {amount}",
+    "altMore": "Add {store} for {count, plural, one {# more product} other {# more products}}",
+    "altMoreOne": "Add {store} for {product}",
+    "altSingle": "Only {store} · {amount} more",
+    "altSingleFewer": "Only {store} · {found} of {total} products",
+    "altFarther": "about {km} km farther",
+    "altShorter": "about {km} km shorter",
+    "altStraight": "straight-line estimate",
+    "altUnknown": "distance unknown",
+    "otherOptions": "Other options",
+    "hideOptions": "Hide options",
+    "header": "{count, plural, one {# product} other {# products}}",
+    "headerFromLists": "{count, plural, one {# product} other {# products}} from {lists} lists"
   },
   "Deals": {
     "all": "All",

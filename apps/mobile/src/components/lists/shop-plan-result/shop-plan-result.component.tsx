@@ -7,7 +7,6 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ShoppingRoute } from '@/components/maps/shopping-route.component';
-import { SegmentedControl } from '@/components/inputs/segmented-control/segmented-control.component';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
@@ -19,11 +18,13 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
   const { items, lists, currentListId } = useShoppingList();
   const preferredId = lists.find((l) => l.id === currentListId)?.preferredChainId;
   const labels = useTranslations('ListBook');
-  const [mode, setMode] = useState<'chain' | 'count'>('chain');
-  const [maxStores, setMaxStores] = useState(1);
   const [selected, setSelected] = useState<string>();
   const [only, setOnly] = useState<boolean>();
-  const { mix, primary, stores, options, cheapest, addsProducts } = useMemo(() => shopOptions(result), [result]);
+  const [showOptions, setShowOptions] = useState(false);
+  const { mix, primary, stores, options, addsProducts, mixRecommended, alternative, single: one } = useMemo(
+    () => shopOptions(result),
+    [result],
+  );
   const choices = [
     ...(mix && primary ? [{ id: 'mix', title: t('mix'), store: primary, trip: mix.plan, canLimit: addsProducts }] : []),
     ...stores.map((store) => {
@@ -32,16 +33,51 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
     }),
   ];
   const preferred = stores.find((s) => s.chain.id === preferredId);
-  const defaultId = preferred?.storeId ?? (addsProducts ? 'mix' : cheapest?.storeId);
+  // the one answer (docs/shopping-flow.md, section 2): the split only when
+  // shopOptions' travel rule picks it, else one store with all of the list
+  const defaultId = preferred?.storeId ?? (mixRecommended ? 'mix' : primary?.storeId);
+  const isDefault = selected === undefined;
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
-  const limited = (only ?? !!preferred) && choice?.canLimit;
-  const plan =
-    mode === 'count'
-      ? (result.plans.find((p) => p.maxStores === maxStores) ?? result.plans[0])
-      : limited && choice
-        ? shareOut([choice.store], result.products)
-        : choice?.trip;
+  const limited = (only ?? (isDefault && choice?.id !== 'mix')) && choice?.canLimit;
+  const plan = limited && choice ? shareOut([choice.store], result.products) : choice?.trip;
   if (!plan || plan.stores.length === 0) return <Text className="text-base text-slate">{t('noStores')}</Text>;
+
+  // the one line under the answer, while it is the recommended one
+  const km = (v: number) => Math.abs(v).toLocaleString(locale, { maximumFractionDigits: 1 });
+  const travel =
+    alternative?.extraKm === undefined
+      ? t('altUnknown')
+      : `${alternative.extraKm >= 0 ? t('altFarther', { km: km(alternative.extraKm) }) : t('altShorter', { km: km(alternative.extraKm) })}${
+          alternative.method === 'straight' ? ` (${t('altStraight')})` : ''
+        }`;
+  const splitStore = alternative?.plan.stores.find((st) => st.chain.id !== primary?.chain.id)?.chain.name ?? '';
+  const added = alternative?.adds ?? [];
+  const altText =
+    isDefault && !preferred && alternative && primary
+      ? [
+          alternative.kind === 'single'
+            ? addsProducts && one
+              ? t('altSingleFewer', { store: primary.chain.name, found: total - one.missing.length, total })
+              : t('altSingle', { store: primary.chain.name, amount: formatDenars(mix?.saved ?? 0, locale) })
+            : alternative.kind === 'more'
+              ? added.length === 1
+                ? t('altMoreOne', { store: splitStore, product: localName(locale, { mk: added[0].name, en: added[0].nameEn }) })
+                : t('altMore', { store: splitStore, count: added.length })
+              : t('altSave', { store: splitStore, amount: formatDenars(alternative.saved ?? 0, locale) }),
+          travel,
+        ].join(' · ')
+      : undefined;
+  const pickAlternative = () => {
+    if (!alternative || !primary) return;
+    if (alternative.kind === 'single') {
+      setSelected(primary.storeId);
+      setOnly(true);
+    } else {
+      setSelected('mix');
+      setOnly(false);
+    }
+  };
+  const shown = showOptions ? choices : choices.filter((c) => c.id === choice?.id);
 
   const checked = new Set(items.filter((i) => i.checked).map((i) => i.id));
   const basket = plan.stores
@@ -64,29 +100,9 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
           : t('inTown', { town: result.town ?? '' })}
       </Text>
       {preferredId && !preferred && <Text className="text-sm text-slate">{labels('unavailable')}</Text>}
-      <SegmentedControl
-        label={t('title')}
-        options={[
-          { value: 'chain', label: t('byChain') },
-          { value: 'count', label: t('byCount') },
-        ]}
-        value={mode}
-        onChange={setMode}
-      />
-      {mode === 'count' ? (
-        <SegmentedControl
-          label={t('title')}
-          options={result.plans.map((p) => ({
-            value: String(p.maxStores),
-            label: t('storesTab', { count: p.maxStores }),
-          }))}
-          value={String(maxStores)}
-          onChange={(value) => setMaxStores(Number(value))}
-        />
-      ) : (
         <>
           <ScrollView horizontal contentContainerClassName="gap-2 pb-2" showsHorizontalScrollIndicator={false}>
-            {choices.map((option) => {
+            {shown.map((option) => {
               const active = option.id === choice?.id;
               const trip = active ? plan : option.trip;
               return (
@@ -126,8 +142,24 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
               />
             </View>
           ) : null}
+          {altText && !showOptions ? (
+            <Pressable accessibilityRole="button" onPress={pickAlternative} className="py-1">
+              <Text className="text-base font-medium text-teal">{altText} →</Text>
+            </Pressable>
+          ) : null}
+          {choices.length > shown.length || showOptions ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showOptions }}
+              onPress={() => setShowOptions((v) => !v)}
+              className="py-1"
+            >
+              <Text className="text-sm text-slate underline">
+                {showOptions ? t('hideOptions') : `${t('otherOptions')} (${choices.length - shown.length})`}
+              </Text>
+            </Pressable>
+          ) : null}
         </>
-      )}
       <View className="flex-row items-end justify-between">
         <View>
           <Text className="text-sm text-slate">{t('total')}</Text>

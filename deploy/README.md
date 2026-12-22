@@ -122,7 +122,7 @@ Merge to `master`. The workflow builds both images in a few minutes and the `dep
 - `NEXT_PUBLIC_*` values are baked into the web image at build: change the variable, then run the workflow.
 - The sitemap built into the image is empty (no API during the build); it fills on the first revalidation, within an hour of a deploy.
 
-**When accounts launch (car routes for Shop now):** the full API's `POST /watchlist/shop-route` needs OSRM. Copy the `osrm` service from the root `docker-compose.yml` into `synology/docker-compose.yml`, with the volume `"${SMETKA_DATA_DIR}/data/osrm:/data"` and no published port; set `OSRM_URL: "http://osrm:5000"` on the API that serves accounts; and add `osrm` to the deploy job's `services`. It needs about 300 MB of RAM and refreshes its map data on its own every 30 days. Without it, the map draws straight lines.
+**When accounts launch (car routes for Shop now):** the API's `POST /shop/route` (and the distances `POST /shop/plan` compares) needs OSRM. Copy the `osrm` service from the root `docker-compose.yml` into `synology/docker-compose.yml`, with the volume `"${SMETKA_DATA_DIR}/data/osrm:/data"` and no published port; set `OSRM_URL: "http://osrm:5000"` on the API that serves accounts; and add `osrm` to the deploy job's `services`. It needs about 300 MB of RAM and refreshes its map data on its own every 30 days. Without it, the map draws straight lines.
 
 If the NAS is off when a deploy runs, the job waits in the queue (up to a day) and runs once the runner is back; after that, use **Run workflow**.
 
