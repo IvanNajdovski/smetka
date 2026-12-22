@@ -58,6 +58,7 @@ Type: body text is Geist. The "Сметка" wordmark (header, auth and admin
 shells) is PT Mono, `font-brand` (user, 2026-11-24: a fiscal-printer feel
 with real Cyrillic; typewriter fonts like Courier Prime or Special Elite
 have no Cyrillic). It has one weight, so never put `font-semibold` on it.
+The mobile app bundles both fonts (`apps/mobile/CLAUDE.md`, Fonts).
 
 ## The rule
 
@@ -127,9 +128,8 @@ pattern this version doesn't use).
 - **Props that take a raw color** (`tabBarActiveTintColor`,
   `headerTintColor`, `placeholderTextColor`, `RefreshControl`'s
   `tintColor`, ...) can't use the tokens. Avoid them: the tab bar is a
-  custom component styled with classes, native stack headers get React
-  Navigation's own `DefaultTheme`/`DarkTheme` (switched on `context/theme` in `layouts/root-navigator`), and inputs use labels
-  instead of placeholders. `ActivityIndicator` is fine —
+  custom component styled with classes, and native stack headers get the
+  tokens read with `useUnstableNativeVariable` (`layouts/root-navigator`). `ActivityIndicator` is fine —
   NativeWind maps `text-*` onto its `color` prop.
 - `app.json` has `userInterfaceStyle: "automatic"` (it was `"light"`,
   which pinned the app to light mode and made the dark tokens dead code),

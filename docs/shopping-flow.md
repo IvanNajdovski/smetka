@@ -87,7 +87,9 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
     farther**.
   If the split is selected, offer the single store with its price,
   coverage and distance instead.
-- The other plans move behind **Other options**; the 1/2/3-store tabs go.
+- Every other plan shows beside the answer; **Hide options** leaves the
+  answer alone and is remembered on the device (the owner's call on
+  2026-12-22: nothing hidden for the user to find). The 1/2/3-store tabs go.
 - The map sits inside the answer, collapsed (**Show route**), not as a step.
 - Plain words for prices:
   - **No price at Ramstore** for a product a store's list doesn't carry.

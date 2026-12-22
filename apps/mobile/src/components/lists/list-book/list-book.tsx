@@ -45,7 +45,7 @@ export function ListBook() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: current }}
                 onPress={() => switchList(list.id)}
-                className={`w-40 gap-1 rounded-[14px] border p-3 ${current ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+                className={`w-40 gap-1 rounded-card border p-3 ${current ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
               >
                 <View className="flex-row items-center gap-1">
                   <Text numberOfLines={1} className="flex-1 font-semibold text-foreground">

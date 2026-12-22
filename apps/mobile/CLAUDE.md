@@ -215,6 +215,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (Deals, Map, Favourites, Chains), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
+  Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
   - `lists/home-lists`: a card per list with products to buy, side by side
     (`cards/home-list-card`): its one best trip (`bestMarkets`, on
@@ -369,8 +370,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `ReasonNote` from `shopReason`, and the other way to shop in one line,
   `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s
   helpers, which a tap picks before opening Where). **2 Where to shop**
-  (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
-  alternative, Other options, the route, what the stores lack), which opens
+  (`steps/shop-where-step`): `lists/shop-plan-result` (every option with
+  the answer first and picked, until "Hide options", which the phone
+  remembers; the alternative, the route, what the stores lack), which opens
   on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):
   the lines by stop (`groupByStop`), ticked off, total against the budget,
   Finish. Location is asked only on "Use my location" (`expo-location`,
@@ -382,11 +384,18 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `formatSize`: the site's fallbacks (sq → en → mk).
 - **Theming:** NativeWind classes with the shared tokens only. Navigation
   chrome that takes raw colors is avoided: the tab bar is custom
-  (`components/layouts/app-tab-bar`), and the native headers (receipts,
-  spending) are themed by React Navigation's `DefaultTheme`/`DarkTheme`,
-  switched on `context/theme` in `root-navigator`. The user picks System /
+  (`components/layouts/app-tab-bar`). The native headers do take them:
+  `root-navigator` reads `--background`, `--foreground` and `--line` from
+  `global.css`, so a header is the page's color with a hairline. The user picks System /
   Light / Dark in Me (`layouts/app-settings`); see
   `.claude/rules/theming.md` for the mechanism.
+- **Fonts** are the site's: Geist (400-700) and PT Mono, bundled by
+  `app.json`'s `expo-font` plugin from `@expo-google-fonts/*`, so a change
+  there needs a new build (`expo prebuild`), not a reload. React Native has
+  no inherited font: `tailwind.config.js` adds Geist to every `text-<size>`
+  and `text-<color>` class, so a `Text` needs at least one of them.
+  `font-brand` (PT Mono) is the "Сметка" wordmark only, beside
+  `icons/app-logo`.
 - **Preferences** (theme, language, the signed-out shopping list, the last town) go
   through `utils/services/storage.services.ts` (AsyncStorage, never throws);
   keys in `utils/constants/storage.constants.ts`. Secrets never go there.

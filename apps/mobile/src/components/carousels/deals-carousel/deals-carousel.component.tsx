@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useDealsInfiniteQuery } from '@/api/queries/landing/landing.queries';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 import { TileSkeleton } from '@/components/indicators/tile-skeleton/tile-skeleton.component';
 
 const HOME_DEALS_COUNT = 12;
 
 // Home's "Today's promotions": a sideways row of the first deals and
-// "See all"; renders nothing when there are none or they fail to load
+// "View all"; renders nothing when there are none or they fail to load
 export const DealsCarousel = () => {
   const t = useTranslations('Home');
   const dealsQuery = useDealsInfiniteQuery(undefined, HOME_DEALS_COUNT);
@@ -21,13 +22,8 @@ export const DealsCarousel = () => {
 
   return (
     <View className="-mx-5 gap-3">
-      <View className="flex-row items-baseline justify-between px-5">
-        <Text accessibilityRole="header" className="text-xl font-semibold text-foreground">
-          {t('dealsTitle')}
-        </Text>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/deals')} hitSlop={8}>
-          <Text className="text-sm font-medium text-teal">{t('seeAll')}</Text>
-        </Pressable>
+      <View className="px-5">
+        <SectionHeader title={t('dealsTitle')} action={{ label: t('seeAll'), onPress: () => router.push('/deals') }} />
       </View>
       <FlatList
         data={deals}

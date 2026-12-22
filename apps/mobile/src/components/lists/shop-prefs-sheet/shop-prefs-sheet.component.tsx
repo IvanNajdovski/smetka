@@ -54,7 +54,7 @@ export const ShopPrefsSheet = ({ prefs, onChange, budget, onBudget, onClose }: I
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable accessibilityLabel={t('sheetDone')} onPress={onClose} className="flex-1 bg-black/40" />
-      <SafeAreaView edges={['bottom']} className="max-h-[85%] rounded-t-3xl bg-background">
+      <SafeAreaView edges={['bottom']} className="max-h-[85%] rounded-t-card bg-background">
         <Text className="border-b border-line px-5 py-4 text-lg font-semibold text-foreground">{t('sheetTitle')}</Text>
         <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
           <View className="gap-2">

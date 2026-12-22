@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useUnstableNativeVariable } from 'nativewind';
 import { useTranslations } from 'use-intl';
 
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -7,6 +8,8 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { RECEIPTS_ENABLED } from '@/utils/constants/features.constants';
 import { ThemeEnum } from '@/context/theme/Theme.context.types';
 import { useTheme } from '@/context/theme/useTheme.hook';
+
+const HEADER_TITLE = { fontFamily: 'Geist', fontWeight: '600', fontSize: 18 } as const;
 
 // The tabs are open to everyone (accounts are optional). Stack.Protected
 // removes the guarded routes entirely when the guard is false, and
@@ -17,18 +20,32 @@ export const RootNavigator = () => {
   const { accessToken, isAuthenticated, isHydrated, isUserLoading } = useAuth();
   const { theme } = useTheme();
   const t = useTranslations();
+  const background = useUnstableNativeVariable('--background');
+  const foreground = useUnstableNativeVariable('--foreground');
+  const line = useUnstableNativeVariable('--line');
 
   if (!isHydrated || (accessToken && isUserLoading)) {
     return <ScreenLoader />;
   }
 
-  // react-navigation's own light/dark palettes only theme the native chrome
-  // (stack headers, the card behind a screen during transitions); every
-  // screen paints its own bg-background, so app colors still come from
-  // global.css's tokens
+  // react-navigation only themes the native chrome (stack headers, the card
+  // behind a screen during transitions). It takes raw colors, so global.css's
+  // are read here: the header is the page's color with a hairline, as the site's
+  const base = theme === ThemeEnum.Dark ? DarkTheme : DefaultTheme;
+  const chrome = {
+    ...base,
+    colors: {
+      ...base.colors,
+      ...(background ? { background: String(background), card: String(background) } : {}),
+      ...(foreground ? { text: String(foreground), primary: String(foreground) } : {}),
+      ...(line ? { border: String(line) } : {}),
+    },
+  };
   return (
-    <NavigationThemeProvider value={theme === ThemeEnum.Dark ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal' }}>
+    <NavigationThemeProvider value={chrome}>
+      <Stack
+        screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal', headerTitleStyle: HEADER_TITLE }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="products/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="scan" options={{ headerShown: true, title: t('Tabs.scan') }} />

@@ -8,7 +8,7 @@ export const ScreenShell = ({ title, headerRight, edges = ['top', 'bottom'], chi
     <SafeAreaView edges={edges} className="flex-1 bg-background">
       {title ? (
         <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
-          <Text accessibilityRole="header" className="text-2xl font-semibold text-foreground">
+          <Text accessibilityRole="header" className="text-2xl font-semibold tracking-tight text-foreground">
             {title}
           </Text>
           {headerRight}

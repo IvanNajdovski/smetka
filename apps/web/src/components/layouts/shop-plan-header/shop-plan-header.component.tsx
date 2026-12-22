@@ -6,17 +6,23 @@ import { ArrowRightIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 import { FormBanner, Skeleton } from '@smetka/ui';
 
-import { SHOP_MAX_KM_OPTIONS, STORE_TAB_PANEL_ID } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
+import {
+  SHOP_MAX_KM_OPTIONS,
+  SHOP_OPTIONS_STORAGE_KEY,
+  STORE_TAB_PANEL_ID,
+} from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { ShopStoreTabs } from '@/components/navigation/shop-store-tabs/shop-store-tabs.component';
+
+import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 
 // The top of the shopping list: "Where to buy", where (layouts/shop-location-bar,
-// unless the page shows it elsewhere) and the one answer (docs/shopping-flow.md,
-// section 2): the picked store or split as one card, the one line under it
-// (the split it passed over, or back to one store) and every other choice
-// behind "Other options" (the store tabs). Picking one prices the list
+// unless the page shows it elsewhere), every choice as a store tab with the
+// answer (docs/shopping-flow.md, section 2) picked, and the one line under
+// them (the split it passed over, or back to one store). "Hide options"
+// leaves the picked one alone, and stays that way on this device. Picking one prices the list
 // under it there; the trip (map, stops) follows the list
 // (layouts/shop-plan-panel). On top so a phone sees the answer first.
 const FIX =
@@ -27,7 +33,13 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
   const tl = useTranslations('ShoppingList');
   const tp = useTranslations('ShopPrefs');
   const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor, alternativeLine } = shop;
-  const [showOptions, setShowOptions] = useState(false);
+  // only read once there's a plan, so never in the server's HTML
+  const [showOptions, setShowOptions] = useState(() => LocalStorageService.get(SHOP_OPTIONS_STORAGE_KEY) !== 'hidden');
+  const toggleOptions = () => {
+    if (showOptions) LocalStorageService.set(SHOP_OPTIONS_STORAGE_KEY, 'hidden');
+    else LocalStorageService.delete(SHOP_OPTIONS_STORAGE_KEY);
+    setShowOptions(!showOptions);
+  };
   const chosen = tabs.filter((tab) => tab.id === selectedTab);
 
   return (
@@ -81,7 +93,7 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
           {shop.distanceUnknown && shop.selectedTab === shop.primaryId ? (
             <p className="mt-1 text-xs text-slate">{tp('closestUnknown')}</p>
           ) : null}
-          {alternativeLine && !showOptions ? (
+          {alternativeLine ? (
             <button
               type="button"
               onClick={alternativeLine.pick}
@@ -95,7 +107,7 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
             <button
               type="button"
               aria-expanded={showOptions}
-              onClick={() => setShowOptions((v) => !v)}
+              onClick={toggleOptions}
               className="mt-2 block text-sm text-ink-2 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-teal"
             >
               {showOptions ? tl('hideOptions') : `${tl('otherOptions')} (${tabs.length - chosen.length})`}

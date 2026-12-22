@@ -110,7 +110,7 @@ export const ShoppingListsModal = ({ isOpen, onClose, startNew }: IShoppingLists
                     <View
                       key={l.id}
                       style={{ borderLeftWidth: 5, borderLeftColor: listAccent(l) }}
-                      className={`rounded-[14px] border p-4 ${selected ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+                      className={`rounded-card border p-4 ${selected ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
                     >
                       <Pressable
                         accessibilityRole="radio"

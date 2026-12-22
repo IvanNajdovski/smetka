@@ -13,7 +13,7 @@ export const ChainLogo = ({ chain, size = 24 }: IChainLogoProps) => {
     <View
       accessibilityLabel={chain.name}
       style={{ height: size, width: size * 2 }}
-      className={`items-center justify-center overflow-hidden rounded-chip px-1 ${plate}`}
+      className={`items-center justify-center overflow-hidden rounded-chip border border-line px-1 ${plate}`}
     >
       {chain.logoUrl ? (
         <Image source={{ uri: chain.logoUrl }} style={{ width: '100%', height: '100%' }} contentFit="contain" />

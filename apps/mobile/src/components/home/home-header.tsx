@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
+import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
 import { ShopButton } from '@/components/buttons/shop-button/shop-button.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -11,7 +12,12 @@ export function HomeHeader({ town }: { town?: string }) {
   return (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text accessibilityRole="header" className="text-xl font-bold tracking-tight text-teal">{t('Common.brand')}</Text>
+        <View className="flex-row items-center gap-2">
+          <AppLogo height={28} />
+          <Text accessibilityRole="header" className="font-brand text-xl text-foreground">
+            {t('Common.brand')}
+          </Text>
+        </View>
         <View className="shrink flex-row items-center gap-4 pl-4">
           <Pressable
             className="shrink flex-row items-center gap-1"
@@ -21,13 +27,14 @@ export function HomeHeader({ town }: { town?: string }) {
           >
             <AppIcon name={Icon.Pin} token="teal" size={16} />
             <Text numberOfLines={1} className="shrink text-sm font-medium text-teal">
-              {town || t('Dashboard.pick')} ⌄
+              {town || t('Dashboard.pick')}
             </Text>
+            <AppIcon name={Icon.ChevronDown} token="teal" size={14} />
           </Pressable>
           <ShopButton />
         </View>
       </View>
-      <View className="flex-row items-center rounded-[14px] border border-line bg-surface">
+      <View className="flex-row items-center rounded-card border border-line bg-surface">
         <Pressable
           accessibilityRole="link"
           onPress={() => router.navigate('/search')}
@@ -71,7 +78,7 @@ export function Shortcuts({ onMap }: { onMap: () => void }) {
           onPress={a.go}
           className="flex-1 items-center gap-1.5 active:opacity-60"
         >
-          <View className="h-12 w-12 items-center justify-center rounded-[16px] border border-line bg-surface">
+          <View className="h-12 w-12 items-center justify-center rounded-card border border-line bg-surface">
             <AppIcon name={a.icon} size={24} token="teal" />
           </View>
           <Text className="text-center text-xs font-medium text-foreground">{a.label}</Text>

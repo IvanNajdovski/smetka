@@ -1,14 +1,16 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { ShopPlanAreaEnum } from '@smetka/shared-types';
 import { shopOptions, shareOut } from '@smetka/api-client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ShoppingRoute } from '@/components/maps/shopping-route.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
+import { SHOP_OPTIONS_HIDDEN_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
+import { StorageServices } from '@/utils/services/storage.services';
 
 import { alternativeChoice, alternativeText } from './shop-plan-result.helpers';
 import type { IShopPlanResultProps } from './shop-plan-result.types';
@@ -33,7 +35,17 @@ export const ShopPlanResult = ({
   // the option picked before (kept on the phone), else the one answer
   const [selected, setSelected] = useState<string | undefined>(picked?.id);
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
-  const [showOptions, setShowOptions] = useState(false);
+  // every option shows until the user hides them, which the phone remembers
+  const [showOptions, setShowOptions] = useState(true);
+  useEffect(() => {
+    void StorageServices.get<boolean>(SHOP_OPTIONS_HIDDEN_STORAGE_KEY).then((isHidden) => {
+      if (isHidden) setShowOptions(false);
+    });
+  }, []);
+  const toggleOptions = () => {
+    void StorageServices.set(SHOP_OPTIONS_HIDDEN_STORAGE_KEY, showOptions);
+    setShowOptions(!showOptions);
+  };
   const opts = useMemo(() => shopOptions(result, preference), [result, preference]);
   const { mix, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
   const choices = [
@@ -47,6 +59,11 @@ export const ShopPlanResult = ({
   // the one answer (docs/shopping-flow.md, section 2): the split only when
   // shopOptions' travel rule picks it, else one store with all of the list
   const defaultId = preferred?.storeId ?? (mixRecommended ? 'mix' : primary?.storeId);
+  // the answer (or the kept pick) opens first in the row; a later pick
+  // doesn't move the cards
+  const [openedOn] = useState(picked?.id);
+  const leadId = choices.some((c) => c.id === openedOn) ? openedOn : defaultId;
+  const ordered = [...choices.filter((c) => c.id === leadId), ...choices.filter((c) => c.id !== leadId)];
   const isDefault = selected === undefined;
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
   const limited = (only ?? (isDefault && choice?.id !== 'mix')) && choice?.canLimit;
@@ -83,7 +100,7 @@ export const ShopPlanResult = ({
     const next = alternativeChoice(opts);
     if (next) pick(next.id, next.only);
   };
-  const shown = showOptions ? choices : choices.filter((c) => c.id === choice?.id);
+  const shown = showOptions ? ordered : choices.filter((c) => c.id === choice?.id);
 
   const checked = new Set(items.filter((i) => i.checked).map((i) => i.id));
   const basket = plan.stores
@@ -119,7 +136,7 @@ export const ShopPlanResult = ({
                   onPress={() => {
                     pick(option.id, false);
                   }}
-                  className={`w-48 gap-1 rounded-card border p-3 ${active ? 'border-teal bg-surface' : 'border-line'}`}
+                  className={`w-48 gap-1 rounded-card border p-3 ${active ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
                 >
                   <Text className="font-semibold text-foreground">
                     {active && limited ? option.store.chain.name : option.title}
@@ -149,16 +166,16 @@ export const ShopPlanResult = ({
           ) : null}
           {budgetLine ? <Text className="text-sm text-foreground">{budgetLine}</Text> : null}
           {distanceUnknown && isDefault ? <Text className="text-xs text-slate">{tp('closestUnknown')}</Text> : null}
-          {altText && !showOptions ? (
+          {altText ? (
             <Pressable accessibilityRole="button" onPress={pickAlternative} className="py-1">
               <Text className="text-base font-medium text-teal">{altText} →</Text>
             </Pressable>
           ) : null}
-          {choices.length > shown.length || showOptions ? (
+          {choices.length > 1 ? (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: showOptions }}
-              onPress={() => setShowOptions((v) => !v)}
+              onPress={toggleOptions}
               className="py-1"
             >
               <Text className="text-sm text-slate underline">

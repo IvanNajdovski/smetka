@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // 'class': the app's own theme choice (context/theme) sets NativeWind's
@@ -28,6 +30,8 @@ module.exports = {
         'amber-soft': 'var(--amber-soft)',
         'danger-soft': 'var(--danger-soft)',
       },
+      // the Сметка wordmark only, as on the site (one weight: no font-semibold)
+      fontFamily: { brand: ['PT Mono'] },
       // the same edgy corners as apps/web's globals.css (--radius-card,
       // --radius-control, --radius-chip); rounded-full only for circles.
       // Tailwind's own lg/xl/2xl are pulled in too.
@@ -41,5 +45,17 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // React Native has no inherited font, so every text size and text color
+    // class sets the site's (app.json bundles Geist 400-700 as one family;
+    // font-medium, -semibold and -bold pick the weight). As components, so
+    // font-brand still wins.
+    plugin(({ matchComponents, theme }) => {
+      const colors = Object.entries(theme('colors')).filter(([, value]) => typeof value === 'string');
+      matchComponents(
+        { text: () => ({ fontFamily: 'Geist' }) },
+        { values: { ...theme('fontSize'), ...Object.fromEntries(colors) }, type: ['lookup'] },
+      );
+    }),
+  ],
 };

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useReceiptsInfiniteQuery } from '@/api/queries/receipts/receipts.queries';
 import { useWatchlistPromotionsQuery } from '@/api/queries/watchlist/watchlist.queries';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 import { TileSkeleton } from '@/components/indicators/tile-skeleton/tile-skeleton.component';
 import { pickMyDeals } from '@/utils/helpers/home.helpers';
 
@@ -36,13 +37,11 @@ export const MyDealsCarousel = ({ withReceipts = true, fallback = null }: { with
 
   return (
     <View className="-mx-5 gap-3">
-      <View className="flex-row items-baseline justify-between px-5">
-        <Text accessibilityRole="header" className="text-xl font-semibold text-foreground">
-          {t('myDealsTitle')}
-        </Text>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/followed')} hitSlop={8}>
-          <Text className="text-sm font-medium text-teal">{t('myProducts')}</Text>
-        </Pressable>
+      <View className="px-5">
+        <SectionHeader
+          title={t('myDealsTitle')}
+          action={{ label: t('myProducts'), onPress: () => router.push('/followed') }}
+        />
       </View>
       <FlatList
         data={deals}

@@ -1,11 +1,12 @@
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useCollectionsQuery } from '@/api/queries/landing/landing.queries';
 import { CollectionTileCard } from '@/components/cards/collection-tile-card/collection-tile-card.component';
+import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 
 // Home's and Search's "In season": the collections in season today that have products, in
-// a sideways row (all of them, so there's no "See all"); renders nothing when
+// a sideways row (all of them, so there's no "View all"); renders nothing when
 // there are none or they fail to load
 export const SeasonCarousel = () => {
   const t = useTranslations('Collections');
@@ -17,9 +18,9 @@ export const SeasonCarousel = () => {
 
   return (
     <View className="-mx-5 gap-3">
-      <Text accessibilityRole="header" className="px-5 text-xl font-semibold text-foreground">
-        {t('inSeason')}
-      </Text>
+      <View className="px-5">
+        <SectionHeader title={t('inSeason')} />
+      </View>
       <FlatList
         data={active}
         keyExtractor={(collection) => collection.slug}

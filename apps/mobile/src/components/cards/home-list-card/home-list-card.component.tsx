@@ -62,16 +62,20 @@ export const HomeListCard = ({ name, items, listId, width }: IProps) => {
                 <ChainLogo key={s.storeId} chain={s.chain} size={22} />
               ))}
               <View className="flex-1" />
-              <Text className="font-semibold text-foreground">{formatDenars(best.plan.total, locale)}</Text>
+              <Text className="text-lg font-semibold text-foreground">{formatDenars(best.plan.total, locale)}</Text>
             </View>
             <Text className="font-medium text-foreground">{best.plan.stores.map((s) => s.chain.name).join(' + ')}</Text>
-            <View className="flex-row flex-wrap items-center gap-x-2">
+            <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1 pt-1">
               {best.saved ? (
-                <Text className="text-sm font-semibold text-teal">
-                  {t('save', { amount: formatDenars(best.saved, locale) })}
-                </Text>
+                <View className="rounded-chip bg-teal-soft px-2 py-0.5">
+                  <Text className="text-sm font-semibold text-teal">
+                    {t('save', { amount: formatDenars(best.saved, locale) })}
+                  </Text>
+                </View>
               ) : best.adds ? (
-                <Text className="text-sm font-semibold text-teal">{t('adds', { count: best.adds })}</Text>
+                <View className="rounded-chip bg-teal-soft px-2 py-0.5">
+                  <Text className="text-sm font-semibold text-teal">{t('adds', { count: best.adds })}</Text>
+                </View>
               ) : null}
               <Text className="text-sm text-slate">
                 {[
@@ -88,7 +92,9 @@ export const HomeListCard = ({ name, items, listId, width }: IProps) => {
               </Text>
             </View>
           </View>
-          <Text className="mt-auto pt-1 text-sm font-medium text-teal">{t('shop')} →</Text>
+          <View className="mt-auto border-t border-line pt-3">
+            <Text className="text-sm font-medium text-teal">{t('shop')} →</Text>
+          </View>
         </Pressable>
       ) : (
         <Text className="p-4 text-base text-slate">{plan('noStores')}</Text>

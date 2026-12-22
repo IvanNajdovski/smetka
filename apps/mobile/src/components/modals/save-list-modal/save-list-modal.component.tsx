@@ -28,7 +28,7 @@ export const SaveListModal = ({ name: initial, onSave, onClose }: ISaveListModal
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable accessible={false} onPress={onClose} className="flex-1 bg-black/40" />
-      <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-3xl bg-background p-5">
+      <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-card bg-background p-5">
         <FormField label={list('renameLabel')} value={name} onChange={(v) => setName(v.slice(0, 60))} />
         <View className="flex-row gap-3">
           <View className="flex-1">

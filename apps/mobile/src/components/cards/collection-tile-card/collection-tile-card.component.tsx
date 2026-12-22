@@ -30,11 +30,11 @@ export const CollectionTileCard = ({ collection }: ICollectionTileCardProps) => 
       accessibilityRole="link"
       onPress={() => router.push({ pathname: '/collections/[slug]', params: { slug: collection.slug } })}
       style={{ width: COLLECTION_TILE_WIDTH }}
-      className="overflow-hidden rounded-[16px] border border-line bg-surface active:opacity-70"
+      className="overflow-hidden rounded-card border border-line bg-surface active:opacity-70"
     >
       <View
         style={{ height: COLLECTION_TILE_PHOTO_HEIGHT }}
-        className={`flex-row justify-center gap-2 p-3 ${photos.length ? 'bg-photo' : 'items-center bg-teal-soft'}`}
+        className={`flex-row justify-center gap-2 border-b-4 border-teal p-3 ${photos.length ? 'bg-photo' : 'items-center bg-teal-soft'}`}
       >
         {photos.length ? (
           photos.map((uri) => (

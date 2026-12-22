@@ -21,7 +21,7 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
   return (
     <View style={{ width: DEAL_TILE_WIDTH }}>
       <ProductActions details={deal} goldProductId={deal.goldProductId} name={name}>
-        <View className="overflow-hidden rounded-[16px] border border-line bg-surface">
+        <View className="overflow-hidden rounded-card border border-line bg-surface">
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={name}
@@ -38,13 +38,12 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
                 </View>
               )}
               {deal.discountPct ? (
-                <View className="absolute left-1.5 top-1.5 rounded-full bg-amber px-1.5 py-0.5">
+                <View className="absolute left-2 top-2 rounded-chip bg-amber px-1.5 py-0.5">
                   <Text className="text-xs font-semibold text-ink">{t('off', { pct: deal.discountPct })}</Text>
                 </View>
               ) : null}
             </View>
-            <View className="px-3 pt-2 gap-1">
-              <ChainLogo chain={deal.chain} size={18} />
+            <View className="px-3 pt-2.5">
               <Text
                 numberOfLines={2}
                 style={{ height: DEAL_TILE_NAME_HEIGHT }}
@@ -54,12 +53,14 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
               </Text>
             </View>
           </Pressable>
-          <View className="mx-2.5 mt-2 flex-row items-center justify-between gap-2 border-t border-line pb-2.5 pt-2">
-            <View className="flex-1">
-              <Text className="text-lg font-bold text-foreground">{formatDenars(deal.price, locale)}</Text>
+          {/* the site's price row: whose price, then the price with the old one over it */}
+          <View className="mx-3 mt-2 h-14 flex-row items-center justify-between gap-2 border-t border-line">
+            <ChainLogo chain={deal.chain} size={20} />
+            <View className="items-end">
               {deal.regularPrice !== undefined && deal.regularPrice > deal.price ? (
                 <Text className="text-xs text-slate line-through">{formatDenars(deal.regularPrice, locale)}</Text>
               ) : null}
+              <Text className="text-base font-semibold text-foreground">{formatDenars(deal.price, locale)}</Text>
             </View>
           </View>
         </View>

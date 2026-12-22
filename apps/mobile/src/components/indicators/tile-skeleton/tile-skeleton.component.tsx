@@ -15,12 +15,12 @@ export const TileSkeleton = () => {
           <View
             key={i}
             style={{ width: DEAL_TILE_WIDTH }}
-            className="shrink-0 overflow-hidden rounded-[16px] border border-line bg-surface"
+            className="shrink-0 overflow-hidden rounded-card border border-line bg-surface"
           >
             <View style={{ height: DEAL_TILE_WIDTH - 22 }} className="bg-line" />
-            <View className="gap-2 p-3">
-              <View style={{ height: DEAL_TILE_NAME_HEIGHT }} className="mt-4 rounded-chip bg-line" />
-              <View className="mb-1 mt-3 h-10 w-1/2 rounded-chip bg-line" />
+            <View className="px-3 pt-2.5">
+              <View style={{ height: DEAL_TILE_NAME_HEIGHT }} className="rounded-chip bg-line" />
+              <View className="my-3 h-8 rounded-chip bg-line" />
             </View>
           </View>
         ))}

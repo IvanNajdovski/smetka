@@ -203,7 +203,7 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
         <Modal transparent animationType="fade" visible onRequestClose={() => setOpen(false)}>
           <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}>
             <Pressable accessible={false} className="flex-1" onPress={() => setOpen(false)} />
-            <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-3xl bg-surface p-5">
+            <SafeAreaView edges={['bottom']} className="gap-4 rounded-t-card bg-surface p-5">
               <View className="flex-row items-center gap-4">
                 <Text
                   accessibilityRole="header"

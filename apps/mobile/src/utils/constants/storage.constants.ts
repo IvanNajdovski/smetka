@@ -12,3 +12,5 @@ export const SHOPPING_LIST_CURRENT_STORAGE_KEY = 'smetka.list.current';
 export const PUSH_STORAGE_KEY = 'smetka.push';
 /** accounts the server may send this phone notifications for (Push.context.registrations.ts) */
 export const PUSH_REGISTRATIONS_STORAGE_KEY = 'smetka.push.registrations';
+/** true once the user hides the other options of Where to shop */
+export const SHOP_OPTIONS_HIDDEN_STORAGE_KEY = 'smetka.shop.optionsHidden';
