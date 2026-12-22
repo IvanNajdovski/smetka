@@ -98,7 +98,8 @@
     "finishStays": "{count, plural, =0 {Everything is ticked} one {# item stays on your lists} other {# items stay on your lists}}",
     "finished": "Trip finished",
     "finishedEstimate": "Done · estimated {amount}",
-    "undo": "Undo"
+    "undo": "Undo",
+    "noMatch": "No list matches \"{search}\"."
   },
   "ListBook": {
     "title": "My lists",

@@ -98,7 +98,8 @@
     "finishStays": "{count, plural, =0 {Gjithçka është shënuar} one {# produkt mbetet në listat} other {# produkte mbeten në listat}}",
     "finished": "Blerja përfundoi",
     "finishedEstimate": "Gati · vlerësim {amount}",
-    "undo": "Zhbëj"
+    "undo": "Zhbëj",
+    "noMatch": "Asnjë listë nuk përputhet me \"{search}\"."
   },
   "ListBook": {
     "title": "Listat e mia",

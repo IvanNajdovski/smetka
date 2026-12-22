@@ -45,6 +45,8 @@ export const ListsPage = () => {
 
   const [failed, setFailed] = useState(false);
   const ids = useMemo(() => [...new Set(lists.flatMap((l) => l.items.map((i) => i.id)))], [lists]);
+  const query = search.trim().toLowerCase();
+  const shown = lists.filter((l) => matches(l, filter) && l.name.toLowerCase().includes(query));
   const prices = useListProductsQuery(ids);
   const priceOf = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
@@ -189,10 +191,13 @@ export const ListsPage = () => {
         <button type="button" className="text-sm text-teal" onClick={() => setFilter('all')}>
           {labels('all')} →
         </button>
+      ) : shown.length === 0 ? (
+        <p role="status" className="rounded-card border border-dashed border-line px-4 py-8 text-center text-sm text-slate">
+          {labels('noMatch', { search: search.trim() })}
+        </p>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lists
-            .filter((l) => matches(l, filter) && l.name.toLowerCase().includes(search.trim().toLowerCase()))
+          {shown
             .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
             .map((list) => (
               <li key={list.id} className="flex min-w-0">

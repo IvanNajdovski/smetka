@@ -116,7 +116,8 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           ) : null}
           {pricesReady && priced < left.length && <span className="block text-xs text-slate">{tl('partialPrices', {priced, total:left.length})}</span>}
         </span>
-        {left.length > 0 ? (
+        {/* archived lists aren't shopped from (Shopping leaves them out) */}
+        {left.length > 0 && !list.archived ? (
           <Link
             href={`/shop?list=${list.id}`}
             className="ml-auto inline-flex items-center gap-1 rounded-control bg-teal px-2.5 py-1 text-xs font-medium text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
@@ -125,7 +126,7 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
             {ts('shopNow')}
           </Link>
         ) : null}
-        <button type="button" className={`${left.length > 0 ? '' : 'ml-auto '}px-2 py-1 text-xs font-medium text-teal`} onClick={onDuplicate}>{tl('duplicate')}</button>
+        <button type="button" className={`${left.length > 0 && !list.archived ? '' : 'ml-auto '}px-2 py-1 text-xs font-medium text-teal`} onClick={onDuplicate}>{tl('duplicate')}</button>
         <button
           type="button"
           onClick={onDelete}
