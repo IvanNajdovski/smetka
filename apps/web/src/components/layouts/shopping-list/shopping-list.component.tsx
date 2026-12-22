@@ -53,6 +53,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const labels=useTranslations('ListBook');
   const ts = useTranslations('Savings');
   const t = useTranslations('ShoppingList');
+  const tp = useTranslations('ShopPrefs');
   const locale = useLocale();
   const localName = useLocalName();
   const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, currentListId, switchList, renameList, deleteList, repeatList, clearChecked, clear, removeMany, rememberDepartments } =
@@ -121,6 +122,7 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
     items.map((i) => ({ id: i.id, qty: i.qty })),
     items.length > 0 && isHydrated && !isSwitching,
     current?.preferredChainId,
+    current?.budget,
   );
   // the picked tab's trip: its prices and what it can't buy
   const trip = shop.tripSummary;
@@ -198,6 +200,10 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
   const lowestEstimate = estimatePrices(items, lowestOf);
   const priced = trip ? items.filter(item => typeof trip.prices[item.id] === 'number').length : lowestEstimate.priced;
   const estimate = trip ? trip.total : lowestEstimate.subtotal;
+  // ticked lines at the trip's prices, against the list's budget while shopping
+  const inBasket = trip
+    ? items.filter((i) => i.checked).reduce((sum, i) => sum + (trip.prices[i.id] ?? 0) * i.qty, 0)
+    : 0;
 
   if (isResolvingAuth || (!isAuthenticated && listId)) {
     return (
@@ -406,6 +412,11 @@ export const ShoppingList = ({ listId }: IShoppingListProps) => {
                   {t('progressDone', { done: checkedCount, total: items.length })}
                 </span>
               </div>
+              {current?.budget && trip ? (
+                <p className={`mt-2 text-xs tabular-nums ${inBasket > current.budget ? 'text-amber' : 'text-slate'}`}>
+                  {tp('budgetBasket', { basket: formatDenars(inBasket, locale), budget: formatDenars(current.budget, locale) })}
+                </p>
+              ) : null}
             </div>
             {isAdding ? (
               <div className="rounded-card border border-line bg-surface p-4">

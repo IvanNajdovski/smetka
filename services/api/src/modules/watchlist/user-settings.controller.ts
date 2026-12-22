@@ -24,10 +24,10 @@ export class UserSettingsController {
   @Get()
   async get(@CurrentUser() user: IAuthenticatedUser) {
     const [row] = await this.db.execute(sql`
-      select town, ${enabledChains(sql`favorite_chain_ids`)} as "favoriteChainIds"
+      select town, ${enabledChains(sql`favorite_chain_ids`)} as "favoriteChainIds", shop_prefs as shop
       from user_settings where user_id=${user.sub}
     `);
-    return row ?? { town: null, favoriteChainIds: [] };
+    return row ?? { town: null, favoriteChainIds: [], shop: {} };
   }
 
   @Patch()
@@ -36,22 +36,24 @@ export class UserSettingsController {
     @Body(new ZodValidationPipe(userSettingsPatchSchema)) input: TUserSettingsPatch,
   ) {
     const ids = JSON.stringify(input.favoriteChainIds ?? []);
+    const shop = JSON.stringify(input.shop ?? {});
     const town = input.town ?? null;
     // Only replace submitted fields so a town change cannot overwrite favorites from another device.
     // A town must have a store of an enabled chain; unknown favourites are dropped, not refused.
     const [row] = await this.db.execute(sql`
       with saved as (
-        insert into user_settings(user_id,town,favorite_chain_ids)
-        select ${user.sub},${town},${enabledChains(sql`${ids}::jsonb`)}
+        insert into user_settings(user_id,town,favorite_chain_ids,shop_prefs)
+        select ${user.sub},${town},${enabledChains(sql`${ids}::jsonb`)},${shop}::jsonb
         where ${town}::text is null or exists (select 1 from stores s join chains c on c.id=s.chain_id
           where c.enabled and trim(s.town)=${town})
         on conflict(user_id) do update set
           town=case when ${input.town !== undefined} then excluded.town else user_settings.town end,
           favorite_chain_ids=case when ${input.favoriteChainIds !== undefined} then excluded.favorite_chain_ids
-            else user_settings.favorite_chain_ids end
-        returning town, favorite_chain_ids
+            else user_settings.favorite_chain_ids end,
+          shop_prefs=case when ${input.shop !== undefined} then excluded.shop_prefs else user_settings.shop_prefs end
+        returning town, favorite_chain_ids, shop_prefs
       )
-      select town, ${enabledChains(sql`favorite_chain_ids`)} as "favoriteChainIds" from saved
+      select town, ${enabledChains(sql`favorite_chain_ids`)} as "favoriteChainIds", shop_prefs as shop from saved
     `);
     if (!row) throw new BadRequestException();
     return row;

@@ -2224,4 +2224,6 @@ export const userSettings = pgTable('user_settings', {
   userId: uuid('user_id').primaryKey().references(() => appUsers.id, { onDelete: 'cascade' }),
   town: text('town'),
   favoriteChainIds: jsonb('favorite_chain_ids').$type<string[]>().notNull().default([]),
+  // where and how they shop (IShopPrefs, migration 0113)
+  shopPrefs: jsonb('shop_prefs').$type<Record<string, unknown>>().notNull().default({}),
 });

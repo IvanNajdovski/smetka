@@ -1,3 +1,4 @@
+import { ShopPreferenceEnum } from '@smetka/shared-types';
 import type { IShopPlan, IShopPlanItem, IShopPlanResult, IShopPlanStore, IShopPlanTrip } from '@smetka/shared-types';
 
 // a 2-3 store split is offered only when it saves both this share of the
@@ -95,6 +96,48 @@ export const sharedBasketStore = (stores: IShopPlanStore[], products: IShopPlanI
   return best;
 };
 
+// Cheapest basket: any split within the travel limit that finds more, or
+// the same products for less, however little (docs/shopping-flow.md, section 3)
+const cheapestSplit = (
+  plans: IShopPlan[],
+  base: IShopPlan,
+  baseTrip: IShopPlanTrip | undefined,
+): { plan: IShopPlan; saved?: number } | undefined => {
+  const missing = new Set(base.missing.map((item) => item.goldProductId));
+  const [best] = plans
+    .filter((plan) => plan.stores.length > base.stores.length && plan.missing.length <= base.missing.length)
+    .filter((plan) => plan.missing.length < base.missing.length || plan.total < base.total)
+    // the same products: never a saving across different baskets
+    .filter((plan) => plan.missing.length < base.missing.length || plan.missing.every((i) => missing.has(i.goldProductId)))
+    .filter((plan) => {
+      const travel = extraTravel(plan, baseTrip);
+      return travel !== undefined && travel.km <= SPLIT_MAX_EXTRA_KM;
+    })
+    .sort((a, b) => a.missing.length - b.missing.length || a.total - b.total || a.stores.length - b.stores.length);
+  if (!best) return undefined;
+  return best.missing.length < base.missing.length
+    ? { plan: best }
+    : { plan: best, saved: Math.round((base.total - best.total) * 100) / 100 };
+};
+
+// Closest market: the nearest store among those listing the most of the
+// list; with no distances, the cheapest of them (`distanceUnknown`)
+const closestStore = (stores: IShopPlanStore[], products: IShopPlanItem[]) => {
+  const wanted = new Set(products.map((p) => p.goldProductId));
+  const count = (s: IShopPlanStore) => s.offers.filter((o) => wanted.has(o.goldProductId)).length;
+  const most = Math.max(0, ...stores.map(count));
+  const top = stores.filter((s) => count(s) === most);
+  const measured = top.filter((s) => s.trip);
+  if (measured.length > 0) {
+    const [near] = measured.sort((a, b) => (a.trip as IShopPlanTrip).km - (b.trip as IShopPlanTrip).km);
+    return { store: near, distanceUnknown: false };
+  }
+  const [cheap] = top
+    .map((s) => ({ s, total: shareOut([s], products).total }))
+    .sort((a, b) => a.total - b.total);
+  return cheap ? { store: cheap.s, distanceUnknown: true } : undefined;
+};
+
 // Prefer a more complete basket, then the lower total, then fewer stops.
 export const bestSplit = (plans: IShopPlan[], base: IShopPlan): { plan: IShopPlan; saved?: number } | undefined => {
   const [best] = plans
@@ -154,21 +197,34 @@ export interface IShopAlternative {
  * answer only when its trip adds at most SPLIT_MAX_EXTRA_KM; otherwise the
  * one store is, and the split is the line under it (`alternative`). With no
  * measured trips (a town, no pin) a split is never chosen on its own.
+ * Cheapest basket: any split within the travel limit that saves anything
+ * (or finds more). Closest market: the nearest store among those with the
+ * most products (`primary`), never a split.
  */
-export const shopOptions = (result: IShopPlanResult | undefined) => {
+export const shopOptions = (
+  result: IShopPlanResult | undefined,
+  preference: ShopPreferenceEnum = ShopPreferenceEnum.Balanced,
+) => {
   const products = result?.products ?? [];
   const cheapest = result?.plans[0]?.stores[0];
   const others = (result?.others ?? []).filter((s) => s.offers.length > 0 && s.chain.id !== cheapest?.chain.id);
   const stores = cheapest ? [cheapest, ...others] : [];
   const options = chainPlans(stores, products);
-  const primary = sharedBasketStore(stores, products) ?? cheapest;
+  const closest = preference === ShopPreferenceEnum.Closest ? closestStore(stores, products) : undefined;
+  const primary = closest?.store ?? sharedBasketStore(stores, products) ?? cheapest;
   const single =
     primary && primary !== cheapest ? { maxStores: 1, ...shareOut([primary], products) } : result?.plans[0];
-  const mix = result && single ? bestSplit(result.plans, single) : undefined;
-  const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
   const singleTrip = primary === cheapest ? (result?.plans[0]?.trip ?? cheapest?.trip) : primary?.trip;
+  const mix =
+    !result || !single
+      ? undefined
+      : preference === ShopPreferenceEnum.Cheapest
+        ? (cheapestSplit(result.plans, single, singleTrip) ?? bestSplit(result.plans, single))
+        : bestSplit(result.plans, single);
+  const addsProducts = !!(mix && single && mix.plan.missing.length < single.missing.length);
   const travel = extraTravel(mix?.plan, singleTrip);
-  const mixRecommended = !!(mix && travel && travel.km <= SPLIT_MAX_EXTRA_KM);
+  const mixRecommended =
+    preference !== ShopPreferenceEnum.Closest && !!(mix && travel && travel.km <= SPLIT_MAX_EXTRA_KM);
   const recommended = mixRecommended ? mix?.plan : single;
   let alternative: IShopAlternative | undefined;
   if (mix && single && mixRecommended) {
@@ -198,5 +254,7 @@ export const shopOptions = (result: IShopPlanResult | undefined) => {
     mixRecommended,
     recommended,
     alternative,
+    /** Closest market with no distances to compare: the cheapest of the fullest stores, say so */
+    distanceUnknown: closest?.distanceUnknown ?? false,
   };
 };

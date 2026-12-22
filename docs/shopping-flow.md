@@ -188,7 +188,8 @@ a need (for example, many trips with three stops).
 1. Shop button, one answer, Continue shopping (sections 1-2): mostly
    reorganising what exists. **Built** (web and mobile).
 2. Ask once (section 3) with saved shopping preferences, budget, market
-   selection and empty-result fixes.
+   selection and empty-result fixes. **Built** (web and mobile; saved
+   places beyond one are not).
 3. Done and trip history (section 5); the receipt link once receipt scanning
    reads every chain (Spar and Tinex codes still fail).
 4. Per-stop screens (section 4), after checking how many trips use 2+ stores.

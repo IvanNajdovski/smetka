@@ -580,6 +580,10 @@ quantity can change which store wins).
   it, and the chain then dropped out of every plan. One-list chains (dm, Eurofarm: `chain_day_stores.stores
   <= 1`) price their `locator_only` stores from the list store; other
   chains use listed stores only. Google-closed and excluded stores are out.
+- `excludeChainIds`: markets the shopper left out (their saved
+  `IShopPrefs`) never enter a plan. Signed-in shoppers keep those prefs in
+  `user_settings.shop_prefs` (migration 0113; `GET/PATCH /user-settings`
+  `shop`, replaced whole); guests on the device.
 - Nearby (the web rounds to ~100 m; POST keeps it out of URLs and logs):
   only exact pins (`geocode_confidence >= 0.9` or none) get a distance;
   most Nominatim pins (0.30) are a town's centre or the wrong town, so a

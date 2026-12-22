@@ -42,7 +42,10 @@ const HomeScreen = () => {
   const costQuery = useCostOverTimeQuery(showsInflation);
   const inflation = useMemo(() => personalInflation(costQuery.data?.weeks ?? []), [costQuery.data]);
 
-  const { town: savedTown, busy: loadingSettings } = useUserSettings();
+  const { town: savedTown, busy: loadingSettings, shop } = useUserSettings();
+  const savedPlace = shop.place;
+  // re-run the place lookup only when the saved place itself changes
+  const savedPlaceKey = JSON.stringify(savedPlace ?? null);
   const [hour, setHour] = useState(new Date().getHours());
   const [place, setPlace] = useState<Place>();
   const [open, setOpen] = useState(false);
@@ -53,6 +56,11 @@ const HomeScreen = () => {
       setHour(new Date().getHours());
       void (async () => {
         if (loadingSettings) return;
+        // the saved shopping place first (docs/shopping-flow.md, section 3)
+        if (savedPlace) {
+          setPlace('town' in savedPlace ? { town: savedPlace.town } : { lat: savedPlace.lat, lng: savedPlace.lng });
+          return;
+        }
         if (savedTown) {
           setPlace({ town: savedTown });
           return;
@@ -63,16 +71,26 @@ const HomeScreen = () => {
       return () => {
         active = false;
       };
-    }, [savedTown, loadingSettings]),
+    }, [savedTown, loadingSettings, savedPlaceKey]), // eslint-disable-line react-hooks/exhaustive-deps
   );
   const remaining = items.filter((i) => !i.checked);
   const directory = useChainDirectoryQuery();
   const local = useMemo(() => localStores(directory.data, place), [directory.data, place]);
   const wide = useProductsInfiniteQuery({}, !items.length);
   const plan = useShopPlanQuery(
-    place && remaining.length ? { ...place, items: remaining.map(({ id, qty }) => ({ id, qty })) } : undefined,
+    place && remaining.length
+      ? {
+          ...place,
+          ...('lat' in place && shop.maxKm ? { maxKm: shop.maxKm } : {}),
+          ...(shop.excludedChainIds?.length ? { excludeChainIds: shop.excludedChainIds } : {}),
+          items: remaining.map(({ id, qty }) => ({ id, qty })),
+        }
+      : undefined,
   );
-  const { recommended, mix, mixRecommended, stores } = useMemo(() => shopOptions(plan.data), [plan.data]);
+  const { recommended, mix, mixRecommended, stores } = useMemo(
+    () => shopOptions(plan.data, shop.preference),
+    [plan.data, shop.preference],
+  );
   const preferredId=lists.find(l=>l.id===currentListId)?.preferredChainId;
   const preferred=stores.find(s=>s.chain.id===preferredId);
   const best=preferred && plan.data ? {maxStores:1,...shareOut([preferred],plan.data.products)} : recommended;

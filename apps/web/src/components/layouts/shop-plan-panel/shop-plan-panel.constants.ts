@@ -1,10 +1,11 @@
-// a pin the visitor placed on the map ("lat,lng", rounded), used over the
-// browser's location until they ask for that again
+// a guest's saved place, distance, markets and preference (IShopPrefs, JSON)
+export const SHOP_PREFS_STORAGE_KEY = 'smetka.shopPrefs';
+// before IShopPrefs: a placed pin ("lat,lng") and the distance; read once into it
 export const SHOP_PIN_STORAGE_KEY = 'smetka.shopPin';
-// with the location: how far the stores may be (km), remembered per browser
-export const SHOP_MAX_KM_OPTIONS = [1, 3, 5] as const;
-export const SHOP_MAX_KM_DEFAULT = 3;
 export const SHOP_MAX_KM_STORAGE_KEY = 'smetka.shopKm';
+// with a location: how far the stores may be (km); 10 is the empty answer's fix
+export const SHOP_MAX_KM_OPTIONS = [1, 3, 5, 10] as const;
+export const SHOP_MAX_KM_DEFAULT = 3;
 // a position up to 10 minutes old is fine; give up after 10 seconds
 export const GEOLOCATION_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 };
 // quantity taps settle before a new plan is asked for

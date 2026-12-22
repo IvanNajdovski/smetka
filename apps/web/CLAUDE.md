@@ -205,6 +205,15 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   Lines the "Where to buy" trip can't buy get "Not at {store}" (one stop)
   or "No price at these stores" (never "not sold": we can't know), counted on each department accordion's header,
   and the lines show the picked tab's prices ("Today at X" as the total).
+  Where and how they shop is `hooks/use-shop-prefs` (`IShopPrefs`: place,
+  distance, markets left out, Balanced / Cheapest basket / Closest market;
+  the account's when signed in, else `smetka.shopPrefs` in the browser,
+  which takes over the old `smetka.shopPin`/`smetka.shopKm` once). The
+  browser's location is asked for only while no place is saved. The tab
+  row shows it as one line (`layouts/shop-location-bar`, "Скопје · 3 km ·
+  16 markets") that opens `modals/shop-prefs-sheet` (a draft: Apply saves,
+  closing drops it; the list's budget is edited there too). An empty
+  answer offers "Show stores up to 10 km" and "Include all markets".
   All of "Where to buy" lives in `hooks/use-shop-plan` (`useShopPlan`, called
   once by the list layout). The page has two Headless UI tabs
   (`ShoppingListTabEnum`): **List** (the lines to tick off, with the count
