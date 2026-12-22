@@ -9,6 +9,7 @@ import { useUserSettings } from '@/api/queries/user-settings/user-settings.queri
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
+import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { SaveListModal } from '@/components/modals/save-list-modal/save-list-modal.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
@@ -16,11 +17,13 @@ import { ShopProductsStep } from '@/components/steps/shop-products-step/shop-pro
 import { ShopTripStep } from '@/components/steps/shop-trip-step/shop-trip-step.component';
 import { ShopWhereStep } from '@/components/steps/shop-where-step/shop-where-step.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
+import { useLocale } from '@/context/locale/useLocale.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
-import { planForChoice, type IShopChoice } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+import { basketSpent, planForChoice, type IShopChoice } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { useShopSession } from '@/hooks/use-shop-session/use-shop-session.hook';
+import { formatDenars } from '@/utils/helpers/format.helpers';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { SHOP_CHOICE_STORAGE_KEY, SHOP_UNDO_MS } from './shop-screen.constants';
@@ -38,6 +41,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const t = useTranslations('Shop');
   const listT = useTranslations('List');
   const { isAuthenticated } = useAuth();
+  const { locale } = useLocale();
   const { isLoadFailed, retryLoad, lists, saveState } = useShoppingList();
   const navigation = useNavigation();
   const session = useShopSession();
@@ -64,6 +68,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   // a list's "Shop now" while a trip on other lists is under way
   const [pendingList, setPendingList] = useState<string>();
   const [isSaveOpen, setIsSaveOpen] = useState(false);
+  const [isFinishFailed, setIsFinishFailed] = useState(false);
   // the store picked on "Where to shop", kept on the phone: a refreshed
   // answer gives the same store's trip, never falls back to the suggestion
   const [picked, setPicked] = useState<IShopChoice>();
@@ -85,6 +90,33 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   );
   const trip = pickedTrip ?? shop.recommended;
   const pendingName = lists.find((l) => l.id === pendingList)?.name ?? '';
+  const done = session.items.filter((i) => i.checked).length;
+  // signed in, Finish writes to the account: not while edits wait to be sent
+  const isUnsaved = session.mode !== 'guest' && saveState === 'failed';
+  const products = t('itemsTitle', { count: session.items.length });
+  const found = trip ? session.items.length - trip.missing.length : 0;
+  // the step's one action, always under the content
+  const bar =
+    session.items.length === 0
+      ? undefined
+      : open === ShopStepEnum.Shopping
+        ? {
+            summary: `${t('basketCount', { done, total: session.items.length })} · ${formatDenars(basketSpent(session.items, trip, priceOf), locale)}`,
+            detail: isUnsaved ? t('finishOffline') : t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint'),
+            actionLabel: t('finish'),
+            isDisabled: session.isBusy || session.isSaving || done === 0,
+          }
+        : {
+            summary:
+              open === ShopStepEnum.Where && trip
+                ? `${trip.stores.map((s) => s.chain.name).join(' + ')} · ${formatDenars(trip.total, locale)}`
+                : trip
+                  ? `${products} · ${formatDenars(trip.total, locale)}`
+                  : products,
+            detail: trip ? t('foundOf', { found, total: session.items.length }) : undefined,
+            actionLabel: startLabel,
+            isDisabled: isStartDisabled,
+          };
 
   const pick = (choice: IShopChoice | undefined) => {
     setPicked(choice);
@@ -122,7 +154,13 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
       go(ShopStepEnum.Shopping);
     } else setError(t('finishFailed'));
   };
+  const finish = async () => {
+    setIsFinishFailed(false);
+    if (await session.finish()) onFinished();
+    else setIsFinishFailed(true);
+  };
   const onFinished = () => {
+    setIsFinishFailed(false);
     // the next trip starts from the suggestion again
     pick(undefined);
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
@@ -253,10 +291,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             priceOf={priceOf}
             isPriced={isPriced}
             favourites={session.mode === 'guest' ? favourites : []}
-            onStart={() => void startShopping()}
             onOptions={() => go(ShopStepEnum.Where)}
-            startLabel={startLabel}
-            isStartDisabled={isStartDisabled}
             onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         ) : open === ShopStepEnum.Where ? (
@@ -266,10 +301,6 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             preferredChainIds={preferredChainIds}
             picked={picked}
             onPick={pick}
-            onBack={() => go(ShopStepEnum.Products)}
-            onStart={() => void startShopping()}
-            startLabel={startLabel}
-            isStartDisabled={isStartDisabled}
           />
         ) : (
           <ShopTripStep
@@ -277,11 +308,19 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             trip={trip}
             priceOf={priceOf}
             isPriced={isPriced}
+            isFinishFailed={isFinishFailed}
             onFinished={onFinished}
             onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         )}
       </ScrollView>
+      {bar ? (
+        <ShopActionBar
+          {...bar}
+          isLoading={session.isBusy}
+          onAction={() => void (open === ShopStepEnum.Shopping ? finish() : startShopping())}
+        />
+      ) : null}
       {isSaveOpen ? (
         <SaveListModal name={t('savedListName')} onSave={saveAsList} onClose={() => setIsSaveOpen(false)} />
       ) : null}

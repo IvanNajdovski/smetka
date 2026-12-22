@@ -5,10 +5,8 @@ export interface IShopRecommendationCardProps {
   budget: number | null;
   /** how many products the trip has */
   total: number;
-  onStart: () => void;
+  /** to "Where to shop" (Start shopping is the screen's action bar) */
   onOptions: () => void;
-  startLabel: string;
-  isStartDisabled: boolean;
 }
 
 export interface IBudgetNoteProps {

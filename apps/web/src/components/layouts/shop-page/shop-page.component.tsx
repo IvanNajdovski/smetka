@@ -304,7 +304,6 @@ export const ShopPage = () => {
         <ShopWhereStep
           shop={shop}
           budget={session.budget}
-          onBack={() => go(ShopStepEnum.Products)}
           onStart={() => void startShopping()}
           startLabel={startLabel}
           isStartDisabled={isStartDisabled}

@@ -10,8 +10,4 @@ export interface IShopWhereStepProps {
   picked?: IShopChoice;
   /** a store picked here: the trip the Shopping step groups by */
   onPick: (choice: IShopChoice) => void;
-  onBack: () => void;
-  onStart: () => void;
-  startLabel: string;
-  isStartDisabled: boolean;
 }

@@ -9,6 +9,7 @@ import { ShoppingCartIcon } from '@heroicons/react/24/outline';
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
+import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { useOnline } from '@/hooks/use-online/use-online.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
@@ -155,20 +156,16 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
               {t('saveAsList')}
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={() => void finish()}
-            disabled={session.isBusy || session.isSaving || isOffline || done === 0}
-            className="inline-flex items-center gap-1.5 rounded-control bg-teal px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            <CheckIcon aria-hidden className="size-4" />
-            {session.isSaving ? tl('saving') : t('finish')}
-          </button>
         </div>
-        <p className="text-right text-xs text-slate">
-          {isOffline ? t('finishOffline') : t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}
-        </p>
       </div>
+      <ShopActionBar
+        summary={`${t('basketCount', { done, total: session.items.length })} · ${formatDenars(spent, locale)}`}
+        detail={isOffline ? t('finishOffline') : t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}
+        actionLabel={session.isSaving ? tl('saving') : t('finish')}
+        onAction={() => void finish()}
+        isDisabled={session.isBusy || session.isSaving || isOffline || done === 0}
+        icon={<CheckIcon aria-hidden className="size-4" />}
+      />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightIcon, MapIcon } from '@heroicons/react/20/solid';
+import { MapIcon } from '@heroicons/react/20/solid';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@smetka/ui';
 
@@ -14,9 +14,9 @@ import type { IShopRecommendationCardProps } from './shop-recommendation-card.ty
 
 // The end of /shop's first step: the one trip we'd suggest (the preferred
 // chains' best store when some are picked, else the plan's own pick), its
-// total, how much of the list it has and the budget, with "Start shopping"
-// straight to the third step and "Other options" for the second.
-export const ShopRecommendationCard = ({ shop, budget, onStart, onOptions, isStartDisabled, startLabel }: IShopRecommendationCardProps) => {
+// total, how much of the list it has and the budget, and "Other options"
+// for the second step (Start shopping is the step's action bar).
+export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
   const locale = useLocale();
   const trip = shop.tripSummary;
@@ -58,17 +58,8 @@ export const ShopRecommendationCard = ({ shop, budget, onStart, onOptions, isSta
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={onStart}
-          disabled={isStartDisabled}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-control bg-teal px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          {startLabel}
-          <ArrowRightIcon aria-hidden className="size-4" />
-        </button>
-        <button
-          type="button"
           onClick={onOptions}
-          className="inline-flex items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
         >
           <MapIcon aria-hidden className="size-4" />
           {t('otherOptions')}
