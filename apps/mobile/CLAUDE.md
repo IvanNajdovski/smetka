@@ -101,7 +101,7 @@ Local setup gotchas (macOS):
 src/
   app/                 Expo Router routes (file-based)
     _layout.tsx        Intl polyfills + global.css + Providers + RootNavigator
-    (tabs)/            Home (index) · Search · List · Me, custom tab bar
+    (tabs)/            Home (index) · Search · List · More (`me`), custom tab bar
     products/[id].tsx  the product page, native header, open to all
     shop.tsx           Shopping: one trip in three steps, native header ("Shopping")
     deals.tsx          today's promotions, department chips
@@ -138,7 +138,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   and shared from there, followed products), Me opens with the lists at a
   glance (count and the open list; signed out, the phone's one list and
   what an account adds).
-- **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
+- **Tabs: Home · Search · [Scan] · List · More** (route `me`, "Me" below) (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   tab, shown whether or not receipts are on: it opens `/scan`, a public
   barcode scanner that looks the product up, with "scan a receipt" on top
@@ -211,12 +211,14 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`/deals`), Brands, Chains.
 - **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
-  its count), the trip under way (`continue-shopping`), four shortcuts
-  (Deals, Map, Favourites, Chains), the lists (`lists/home-lists`), one row
+  its count), the trip under way (`continue-shopping`), the lists (`lists/home-lists`), one row
   of promotions, the collections in season (nothing out of season) and the
   markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
+  Deals, Map, Favourites and Chains are on More (`layouts/more-links`).
   Every section's title is `layouts/section-header` (title, "View all →").
   The parts:
+  - Never `flex-1` on a card in a sideways row: the phone gives it a zero
+    flex basis that beats its width, so it vanishes; the browser hides that.
   - `lists/home-lists`: a card per list with products to buy, side by side
     (`cards/home-list-card`): its one best trip (`bestMarkets`, on
     `shopOptions`' one-store trip): another market only when it finds more
@@ -231,7 +233,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
-  - `home/home-map`: the stores nearby, full screen, from the Map shortcut
+  - `home/home-map`: the stores nearby, full screen, from More's Map
     (all) or a market in the row (`ChainRail`'s `onSelect`: that market's
     only); chips change the filter. `localStores` (`home/home-place.ts`)
     takes exact pins within `NEARBY_KM` of the position, or of the middle

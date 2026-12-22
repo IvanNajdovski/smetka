@@ -5,7 +5,6 @@ import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppLogo } from '@/components/icons/app-logo/app-logo.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
 import { ShopButton } from '@/components/buttons/shop-button/shop-button.component';
-import { useAuth } from '@/context/auth/useAuth.hook';
 
 export function HomeHeader({ town }: { town?: string }) {
   const t = useTranslations();
@@ -52,38 +51,6 @@ export function HomeHeader({ town }: { town?: string }) {
           <AppIcon name={Icon.Camera} size={24} token="teal" />
         </Pressable>
       </View>
-    </View>
-  );
-}
-
-export function Shortcuts({ onMap }: { onMap: () => void }) {
-  const t = useTranslations();
-  const { isAuthenticated } = useAuth();
-  const actions = [
-    { icon: Icon.Tag, label: t('Dashboard.deals'), go: () => router.push('/deals') },
-    { icon: Icon.Map, label: t('Dashboard.map'), go: onMap },
-    {
-      icon: Icon.Heart,
-      label: t('Dashboard.favourites'),
-      go: () => router.push(isAuthenticated ? '/followed' : '/login'),
-    },
-    { icon: Icon.Store, label: t('Browse.chains'), go: () => router.push('/chains') },
-  ];
-  return (
-    <View className="flex-row">
-      {actions.map((a) => (
-        <Pressable
-          key={a.icon}
-          accessibilityRole="button"
-          onPress={a.go}
-          className="flex-1 items-center gap-1.5 active:opacity-60"
-        >
-          <View className="h-12 w-12 items-center justify-center rounded-card border border-line bg-surface">
-            <AppIcon name={a.icon} size={24} token="teal" />
-          </View>
-          <Text className="text-center text-xs font-medium text-foreground">{a.label}</Text>
-        </Pressable>
-      ))}
     </View>
   );
 }

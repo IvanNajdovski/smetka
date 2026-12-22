@@ -338,7 +338,7 @@ markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
 (the `Stack.Protected` guards and the native-header theme), `app-tab-bar`
-(custom tab bar: Home · Search · Scan button · List · Me),
+(custom tab bar: Home · Search · Scan button · List · More),
 `camera-permission-gate`, `app-settings` (Me's language and theme)
 and `notification-settings` (Me's notifications switch, signed in).
 `components/icons/app-icon` draws the tab icons (Heroicons outline paths,

@@ -5,8 +5,8 @@ export const APP_TABS: Record<string, { icon: AppIconEnum; labelKey: 'home' | 's
   index: { icon: AppIconEnum.Home, labelKey: 'home' },
   search: { icon: AppIconEnum.Search, labelKey: 'search' },
   list: { icon: AppIconEnum.List, labelKey: 'list' },
-  me: { icon: AppIconEnum.User, labelKey: 'me' },
+  me: { icon: AppIconEnum.More, labelKey: 'me' },
 };
 
-/** the Scan button sits after this many tabs: Home · Search · Scan · List · Me */
+/** the Scan button sits after this many tabs: Home · Search · Scan · List · More */
 export const SCAN_BUTTON_POSITION = 2;

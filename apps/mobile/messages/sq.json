@@ -134,7 +134,7 @@
     "scan": "Skano",
     "scanLabel": "Skano faturën · Krahaso me barkod",
     "list": "Lista",
-    "me": "Profili"
+    "me": "Më shumë"
   },
   "Today": {
     "saving": "Sot të njëjtat produkte kushtojnë {amount} më pak te {store} sesa te {own}.",
@@ -255,7 +255,7 @@
   "Me": {
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",
-    "title": "Profili",
+    "title": "Më shumë",
     "signedInAs": "Keni hyrë si {email}",
     "signedOutTitle": "Llogaria juaj",
     "signedOutText": "Hyni për të ruajtur faturat, për të parë shpenzimet dhe për të ndjekur produkte. Shfletimi dhe lista e blerjeve punojnë edhe pa llogari.",
