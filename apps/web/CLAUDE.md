@@ -162,9 +162,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   now"; Duplicate and Delete in its "⋯" menu); "New list" (empty or from the
   favourites) asks for the name first (`modals/rename-list-modal` `isNew`).
   `/lists` shows Continue shopping while a trip is under way, "Shop several
-  lists" (from two active lists; to `/shop`, where lists are picked) and, in
-  the "⋯" beside the search, Combine (`lists/list-book/combine`: merge, copy,
-  move; no trip mode). Pinned and Archived chips show only with lists in them.
+  lists" (from two active lists; to `/shop`, where lists are picked) and,
+  beside the search, `indicators/save-status-icon` and the button that opens
+  Combine (`lists/list-book/combine`: merge, copy, move; no trip mode). Pinned and Archived chips show only with lists in them.
   An archived list has no "Shop now" anywhere, since `/shop` leaves it out.
   A list's page `/list/<id>` (`layouts/shopping-list`; `/list` goes to the
   open one, logged out and a trip's id go to `/shop`): "← My lists", the name,

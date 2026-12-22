@@ -5,7 +5,7 @@ import { ContinueShopping } from '@/components/lists/continue-shopping/continue-
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { EllipsisHorizontalIcon, HeartIcon, PlusIcon, ShoppingCartIcon, Square2StackIcon } from '@heroicons/react/20/solid';
+import { HeartIcon, PlusIcon, ShoppingCartIcon, Square2StackIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 
 import { Link, useRouter } from '@/i18n/navigation';
@@ -20,6 +20,7 @@ import { AccountShell } from '@/components/layouts/account-shell/account-shell.c
 import { SearchInput } from '@/components/inputs/search-input/search-input.component';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
+import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 
 import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.context.types';
@@ -98,7 +99,7 @@ export const ListsPage = () => {
     <Menu as="div" className="relative">
       <MenuButton
         disabled={isBusy || !isSaved}
-        className="inline-flex items-center gap-1.5 rounded-control bg-teal px-4 py-2 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        className="inline-flex items-center gap-1.5 rounded-control bg-teal px-3 py-2 text-sm sm:px-4 font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
       >
         <PlusIcon aria-hidden className="size-4" />
         {labels('newList')}
@@ -137,13 +138,14 @@ export const ListsPage = () => {
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
       {newListMenu}
-      {/* several lists are picked on /shop's first step */}
+      {/* several lists are picked on /shop's first step; no icon on a phone,
+          so both buttons fit one row at 360px in Macedonian */}
       {isSaved && activeLists.length > 1 ? (
         <Link
           href="/shop"
           className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
-          <ShoppingCartIcon aria-hidden className="size-4 text-teal" />
+          <ShoppingCartIcon aria-hidden className="size-4 text-teal max-sm:hidden" />
           {labels('shopSeveral')}
         </Link>
       ) : null}
@@ -152,7 +154,7 @@ export const ListsPage = () => {
 
   return (
     <AccountShell title={t('lists')} actions={actions}>
-      <ListStatus />
+      <ListStatus isSaveStateHidden />
       <ContinueShopping className="mb-4" />
       {isSaved && (
         <div className="mb-5 space-y-3">
@@ -164,30 +166,17 @@ export const ListsPage = () => {
               value={search}
               onChange={setSearch}
             />
+            <SaveStatusIcon />
             {activeLists.length > 0 ? (
-              <Menu as="div" className="shrink-0">
-                <MenuButton
-                  aria-label={labels('choose')}
-                  className="inline-flex size-10 items-center justify-center rounded-control border border-line bg-surface text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal"
-                >
-                  <EllipsisHorizontalIcon aria-hidden className="size-5" />
-                </MenuButton>
-                <MenuItems
-                  anchor="bottom end"
-                  className="z-30 mt-1 rounded-card border border-line bg-surface p-1 shadow-lg focus:outline-none"
-                >
-                  <MenuItem>
-                    <button
-                      type="button"
-                      onClick={() => setIsCombining(true)}
-                      className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm text-foreground data-focus:bg-background"
-                    >
-                      <Square2StackIcon aria-hidden className="size-4 text-slate" />
-                      {labels('organize')}
-                    </button>
-                  </MenuItem>
-                </MenuItems>
-              </Menu>
+              <button
+                type="button"
+                title={labels('organize')}
+                onClick={() => setIsCombining(true)}
+                className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line bg-surface text-sm font-medium text-slate hover:text-foreground focus-visible:outline-2 focus-visible:outline-teal sm:px-3"
+              >
+                <Square2StackIcon aria-hidden className="size-5" />
+                <span className="max-sm:sr-only">{labels('organize')}</span>
+              </button>
             ) : null}
           </div>
           {hasFilters ? (

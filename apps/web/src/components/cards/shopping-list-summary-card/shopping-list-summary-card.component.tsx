@@ -55,21 +55,17 @@ export const ShoppingListSummaryCard = ({ list, priceOf, isCurrent, pricesReady,
           >
             <ListIcon list={list} />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <h2 className="truncate text-base font-semibold text-foreground group-hover:text-teal">
-                  {list.pinned ? (
-                    <>
-                      <span aria-hidden>★ </span>
-                      <span className="sr-only">{to('pinned')}: </span>
-                    </>
-                  ) : null}
-                  {list.name}
-                </h2>
-                {isCurrent ? (
-                  <span className="shrink-0 rounded-chip bg-teal-soft px-2 py-0.5 text-xs font-medium text-teal">{t('listOpen')}</span>
+              <h2 className="truncate text-base font-semibold text-foreground group-hover:text-teal">
+                {list.pinned ? (
+                  <>
+                    <span aria-hidden>★ </span>
+                    <span className="sr-only">{to('pinned')}: </span>
+                  </>
                 ) : null}
-              </div>
+                {list.name}
+              </h2>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-slate">
+                {isCurrent ? <span className="font-medium text-teal">{t('listOpen')}</span> : null}
                 {list.archived ? <span>{to('archived')}</span> : null}
                 {list.items.length > 0 ? (
                   <span className="text-ink-2">
