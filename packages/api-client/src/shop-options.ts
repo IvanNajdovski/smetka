@@ -258,3 +258,36 @@ export const shopOptions = (
     distanceUnknown: closest?.distanceUnknown ?? false,
   };
 };
+
+/** why the suggested trip is the one (docs/shopping-flow.md, section 2):
+ *  - preferred: one of the shopper's chains
+ *  - split: two or more stops, worth it (`saved` den on the same products,
+ *    or `adds` products one store lacks) for `extraKm` more (unknown: none)
+ *  - closest: Closest market's pick
+ *  - complete: one store with everything, the cheapest such
+ *  - fullest: one store, the cheapest of those with the most products */
+export interface IShopReason {
+  kind: 'preferred' | 'split' | 'closest' | 'complete' | 'fullest';
+  saved?: number;
+  adds?: number;
+  extraKm?: number;
+}
+
+export const shopReason = (
+  result: IShopPlanResult | undefined,
+  preference: ShopPreferenceEnum = ShopPreferenceEnum.Balanced,
+  preferredChainIds: readonly string[] = [],
+): IShopReason | undefined => {
+  const { stores, mix, single, mixRecommended, addsProducts, alternative, recommended } = shopOptions(result, preference);
+  if (!recommended) return undefined;
+  if (stores.some((s) => preferredChainIds.includes(s.chain.id))) return { kind: 'preferred' };
+  if (mixRecommended && mix && single) {
+    // when the split is the answer, the line under it is the one store, its travel negated
+    const extraKm = alternative?.extraKm === undefined ? undefined : Math.abs(alternative.extraKm);
+    return addsProducts
+      ? { kind: 'split', adds: single.missing.length - mix.plan.missing.length, extraKm }
+      : { kind: 'split', saved: mix.saved, extraKm };
+  }
+  if (preference === ShopPreferenceEnum.Closest) return { kind: 'closest' };
+  return { kind: recommended.missing.length === 0 ? 'complete' : 'fullest' };
+};

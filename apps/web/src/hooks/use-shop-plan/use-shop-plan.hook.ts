@@ -20,7 +20,7 @@ import {
   PLAN_DEBOUNCE_MS,
   SHOP_MAX_KM_DEFAULT,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
-import { compareTrips, shareOut, shopOptions } from '@smetka/api-client';
+import { compareTrips, shareOut, shopOptions, shopReason } from '@smetka/api-client';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
 import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/layouts/shop-plan-panel/shop-plan-panel.types';
 
@@ -292,6 +292,8 @@ export const useShopPlan = (
         ]
       : [];
   const selectedTab = isMix ? MIX_TAB : (anchor?.storeId ?? '');
+  // why the shown trip is the suggested one; none once the shopper picks
+  const reason = isDefault ? shopReason(result, preference, preferredChainIds) : undefined;
 
   // the one line under the answer, while the answer is the recommended one:
   // the split it passed over (or, when the split is the answer, one store)
@@ -442,7 +444,7 @@ export const useShopPlan = (
     location, isNearby, maxKm, start, town, prefs, preference, applyPrefs, pickTown, emptyFixes,
     distanceUnknown, budgetLine, primaryId: primary?.storeId,
     locateMe, placePin, pickKm, isPin,
-    tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine,
+    tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine, reason,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,
     stops, route, routeLine, offMapNote, planStoreOf, closestNote, closestChains, toggleClosest,
   };

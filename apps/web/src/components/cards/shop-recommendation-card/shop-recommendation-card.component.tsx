@@ -9,12 +9,13 @@ import { FlipLogos } from '@/components/indicators/flip-logos/flip-logos.compone
 import { ShopLocationBar } from '@/components/layouts/shop-location-bar/shop-location-bar.component';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
-import { BudgetNote } from './shop-recommendation-card.helpers';
+import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
 import type { IShopRecommendationCardProps } from './shop-recommendation-card.types';
 
 // The end of /shop's first step: the one trip we'd suggest (the preferred
 // chains' best store when some are picked, else the plan's own pick), its
-// total, how much of the list it has and the budget, and "Other options"
+// total, how much of the list it has, why it's the one (`shopReason`), the
+// budget, the other way to shop in one line, and "Other options"
 // for the second step (Start shopping is the step's action bar).
 export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
@@ -46,6 +47,7 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
             <p className="truncate text-sm font-semibold text-foreground">{trip.chains.map((c) => c.name).join(' + ')}</p>
             {trip.chains.length === 1 ? <p className="truncate text-xs text-slate">{trip.chains[0].storeName}</p> : null}
             <p className="text-xs text-slate">{t('foundOf', { found: shop.covered, total: shop.productCount })}</p>
+            <ReasonNote reason={shop.reason} />
           </div>
           <div className="shrink-0 text-right">
             <p className="text-xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
@@ -55,6 +57,19 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
           </div>
         </div>
       )}
+      {shop.alternativeLine ? (
+        // the other way to shop, in one line: picks it and opens "Where to shop"
+        <button
+          type="button"
+          onClick={() => {
+            shop.alternativeLine?.pick();
+            onOptions();
+          }}
+          className="mt-3 block w-full border-t border-line pt-2 text-left text-xs text-ink-2 hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+        >
+          {shop.alternativeLine.text} →
+        </button>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"

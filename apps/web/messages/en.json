@@ -1659,7 +1659,14 @@
     "done": "Done",
     "undo": "Undo",
     "finishOffline": "You're offline. Your ticks are kept; finish once you're back online.",
-    "basketCount": "{done} of {total} in the basket"
+    "basketCount": "{done} of {total} in the basket",
+    "reasonPreferred": "Your preferred chain",
+    "reasonSplitSave": "Saves {amount} with a second stop",
+    "reasonSplitMore": "{count, plural, one {Finds {count} more product} other {Finds {count} more products}} with a second stop",
+    "reasonKm": "{km} km farther",
+    "reasonClosest": "The closest store with most of your products",
+    "reasonComplete": "Has everything, the lowest price in one stop",
+    "reasonFullest": "Has the most of your products, at the lowest price"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",

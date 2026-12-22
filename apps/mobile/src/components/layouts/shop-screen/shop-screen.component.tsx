@@ -292,6 +292,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             isPriced={isPriced}
             favourites={session.mode === 'guest' ? favourites : []}
             onOptions={() => go(ShopStepEnum.Where)}
+            onPick={pick}
             onSaveAsList={session.mode === 'guest' ? undefined : () => setIsSaveOpen(true)}
           />
         ) : open === ShopStepEnum.Where ? (

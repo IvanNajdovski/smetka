@@ -2,6 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import type { IShopReason } from '@smetka/api-client';
+
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
 /** a total against the trip's budget: what's left (teal) or how much over (danger) */
@@ -15,4 +17,25 @@ export const BudgetNote = ({ total, budget }: { total: number; budget: number | 
   ) : (
     <p className="text-xs font-medium whitespace-nowrap text-danger">{t('budgetOver', { amount: formatDenars(-diff, locale) })}</p>
   );
+};
+
+/** why the suggested trip is the one, in one line (`shopReason`); km by hand, no Intl */
+export const ReasonNote = ({ reason }: { reason?: IShopReason }) => {
+  const t = useTranslations('Shop');
+  const locale = useLocale();
+  if (!reason) return null;
+  const km = (v: number) => {
+    const r = String(Math.round(v * 10) / 10);
+    return locale === 'en' ? r : r.replace('.', ',');
+  };
+  const text =
+    reason.kind === 'split'
+      ? [
+          reason.adds ? t('reasonSplitMore', { count: reason.adds }) : t('reasonSplitSave', { amount: formatDenars(reason.saved ?? 0, locale) }),
+          reason.extraKm !== undefined && reason.extraKm > 0 ? t('reasonKm', { km: km(reason.extraKm) }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : t(reason.kind === 'preferred' ? 'reasonPreferred' : reason.kind === 'closest' ? 'reasonClosest' : reason.kind === 'complete' ? 'reasonComplete' : 'reasonFullest');
+  return <p className="text-xs font-medium text-teal">{text}</p>;
 };
