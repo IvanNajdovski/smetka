@@ -98,6 +98,11 @@ cd services/ingest && uv sync && uv run pytest -q
   accessibility label. Before adding an element, check what beside it
   already says it, and drop one. Exceptions: the tab bar, and a list whose
   rows are the chains themselves (logo beside the name).
+- **Meaningful branch names (user, 2026-12-22).** Always name a branch after
+  its work, as `<area>/<what-changes>` in a few lowercase words
+  (`mobile/delete-account`, `ingest/gold-barcode-coverage`), never a random
+  or generated name (`claude/dreamy-gates-gojecx`). If a session was given
+  such a branch, propose a proper name before the first push.
 - **Costly data runs are write → confirm → snapshot.** After any ingest,
   silver/gold matching pass or other slow or quota-burning run: query the
   row counts you expect (an exit code isn't proof, and neither is "the docs
