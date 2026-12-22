@@ -200,6 +200,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     deletes it and picks again); Finish (mode `finish`) ticks what was
     bought on its lists, and when a list changed meanwhile and that is
     refused, "End the trip anyway" deletes it.
+  A list's "Shop now" (`/shop?list=<id>`) always opens step 1 with only
+  that list (nothing left out or added); a trip on other lists is replaced
+  at once while nothing on it is ticked, else a banner asks first.
   Saving shows as `indicators/save-status-icon` beside the settings, not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
   Beside the title, `ShopSettingsSummary` shows what's set in one line and

@@ -82,7 +82,7 @@ export const ShopPage = () => {
       plan.selectTab(id);
     },
   };
-  const pendingName = session.sources.find((s) => s.id === pendingList)?.name;
+  const pendingName = lists.find((l) => l.id === pendingList)?.name;
 
   const go = (next: ShopStepEnum) => {
     setStep(next);
@@ -146,11 +146,20 @@ export const ShopPage = () => {
     params.delete(SHOP_LIST_PARAM);
     const query = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+    // always the first step; a trip under way on other lists is replaced at
+    // once while nothing is ticked, else asked first (its ticks would go)
     /* eslint-disable react-hooks/set-state-in-effect */
-    if (session.mode === 'draft') {
-      session.pickOnly(listId);
-      setStep(ShopStepEnum.Products);
-    } else if (session.mode === 'trip' && !session.sources.some((s) => s.id === listId)) setPendingList(listId);
+    setStep(ShopStepEnum.Products);
+    if (session.mode === 'draft') session.pickOnly(listId);
+    else if (session.mode === 'trip') {
+      const isSameList = session.sources.length === 1 && session.sources[0].id === listId;
+      if (isSameList) return;
+      if (session.items.some((i) => i.checked)) setPendingList(listId);
+      else
+        void session.startOver().then(() => {
+          session.pickOnly(listId);
+        });
+    }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [session.isReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
