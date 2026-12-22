@@ -649,7 +649,7 @@
     "title": "Qyteti",
     "loadError": "Qytetet nuk u ngarkuan.",
     "none": "Ende pa qytete për të zgjedhur.",
-    "clear": "Pa qytet"
+    "clear": "Fshi vendndodhjen e ruajtur"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

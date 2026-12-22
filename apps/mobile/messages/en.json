@@ -649,7 +649,7 @@
     "title": "Town",
     "loadError": "Couldn't load the towns.",
     "none": "No towns to choose from yet.",
-    "clear": "No town"
+    "clear": "Clear saved location"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",

@@ -33,7 +33,8 @@ const TownScreen = () => {
           <>
             <Text className="py-2 text-sm text-slate">{t('Me.townHint')}</Text>
             {townsQuery.isError ? <FormBanner tone="error">{t('Town.loadError')}</FormBanner> : null}
-            {town ? (
+            {/* a saved GPS location too: it stays where it was taken until cleared */}
+            {place ? (
               <Pressable accessibilityRole="button" onPress={() => handlePick()} className="border-b border-line py-3">
                 <Text className="text-base text-slate">{t('Town.clear')}</Text>
               </Pressable>
