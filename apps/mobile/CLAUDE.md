@@ -199,9 +199,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   - `cards/month-compare-card`: this month against the last
     (`compareMonths`), kept neutral in colour.
   - `cards/home-list-card`: the open list and its cheapest single store
-    (`useShopPlanQuery`, the 1-store plan). It uses the phone's position
-    only if location was allowed before (`getPositionIfAllowed`, never
-    asks), else the saved town, else it offers Where to buy.
+    (`useShopPlanQuery`, the 1-store plan). It uses the saved shopping
+    place, else the phone's position only if location was allowed before
+    (`getPositionIfAllowed`, never asks), else it offers Where to buy.
+    There is one saved place, `shop.place`: a place picked on Home is
+    saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
+    never as `town` alone, which a saved place would override.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
     `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,
@@ -253,7 +256,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   Search and My products share the watchlist queries and optimistic updates.
 - **Shopping** (`/shop`, `layouts/shop-screen`; apps/web's `/shop`, same
   steps and wording, the `Shop` messages copied from the site): one trip in
-  three steps on `navigation/stepper`. Title "Shopping", never a list name:
+  three steps on `navigation/stepper`, each with one action in
+  `layouts/shop-action-bar` under the scrolling content (the screen owns
+  Start shopping and Finish; "3 of 8 in the basket · 240 den" from
+  `basketSpent`, tested). Title "Shopping", never a list name:
   no rename, share or delete. A trip under way opens on Shopping; a list's
   "Shop now" (`?list=<id>`) opens step 1 with that list alone (a trip on
   other lists is never replaced silently: a banner asks first). Back (the
@@ -285,7 +291,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   be had** (denied, failed, timed out, outside North Macedonia); there is no
   Me > Town. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
-  still counts. `hooks/use-shop-plan` asks `POST /shop/plan` for every
+  still counts. With none saved, Shopping plans from the quiet position
+  like Home, for that visit only (`withoutQuietPlace` keeps it out of
+  saves). `hooks/use-shop-plan` asks `POST /shop/plan` for every
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's
@@ -294,7 +302,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`lists/shop-product-search`, + / ✓), the lines (`cards/list-line-card`
   with the session's `actions`, no tick), "Left out" to put back, "Save as
   list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
-  (asks for the location first when none is saved). **2 Where to shop**
+  (asks for the location first when none is saved; says why with
+  `ReasonNote` from `shopReason`, and the other way to shop in one line,
+  `alternativeText`/`alternativeChoice` from `lists/shop-plan-result`'s
+  helpers, which a tap picks before opening Where). **2 Where to shop**
   (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
   alternative, Other options, the route, what the stores lack), which opens
   on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):

@@ -209,8 +209,9 @@ picker.
 ## Acceptance checks
 
 1. With a saved location, reach the first stop in **2 taps** (Shop, Go).
-   With no saved location and GPS permission already granted, allow one
-   extra tap for current location. With permission not yet granted, the
+   With no saved location and GPS permission already granted, the app uses
+   the current position without asking (for that visit, not saved); the
+   website allows one extra tap for it. With permission not yet granted, the
    browser's or system's own permission prompt is one more step on top;
    picking a town instead needs none. All markets start included. No market
    picker interrupts any path.

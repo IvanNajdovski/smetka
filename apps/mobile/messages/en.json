@@ -277,7 +277,7 @@
     "townNone": "Not set",
     "importPhone": "Copy this phone’s town and favorite markets to my account",
     "settingsError": "Could not sync settings. Please try again.",
-    "townHint": "Used for \"Where to buy\" when location is off.",
+    "townHint": "\"Where to buy\" looks for stores in this town.",
     "notifications": "Notifications",
     "notificationsOn": "On",
     "notificationsOff": "Off",
@@ -649,7 +649,7 @@
     "title": "Town",
     "loadError": "Couldn't load the towns.",
     "none": "No towns to choose from yet.",
-    "clear": "No town"
+    "clear": "Clear saved location"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
@@ -759,6 +759,15 @@
     "notAtStops": "Not at these stores",
     "estimateLabel": "Today, at the lowest prices",
     "finishOffline": "No connection: your ticks are kept on this phone. Finish once you're back online.",
-    "notSaved": "Not saved yet (no connection?). Your changes are kept on this phone and sent when it's back."
+    "notSaved": "Not saved yet (no connection?). Your changes are kept on this phone and sent when it's back.",
+    "basketCount": "{done} of {total} in the basket",
+    "reasonPreferred": "Your preferred chain",
+    "reasonSplitSave": "Saves {amount} with a second stop",
+    "reasonSplitMore": "{count, plural, one {Finds {count} more product} other {Finds {count} more products}} with a second stop",
+    "reasonKm": "{km} km farther",
+    "reasonClosest": "The closest store with most of your products",
+    "reasonComplete": "Has everything, the lowest price in one stop",
+    "reasonFullest": "Has the most of your products, at the lowest price",
+    "reasonKmShorter": "{km} km shorter"
   }
 }

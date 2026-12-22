@@ -1,16 +1,18 @@
-import { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { shopOptions } from '@smetka/api-client';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useShopTownsQuery } from '@/api/queries/shop/shop.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { alternativeChoice, alternativeText } from '@/components/lists/shop-plan-result/shop-plan-result.helpers';
 import { ShopPlacePicker } from '@/components/lists/shop-place-picker/shop-place-picker.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { LocationResultEnum, LocationServices } from '@/utils/services/location.services';
 
-import { BudgetNote } from './shop-recommendation-card.helpers';
+import { BudgetNote, ReasonNote } from './shop-recommendation-card.helpers';
 import type { IShopRecommendationCardProps } from './shop-recommendation-card.types';
 
 // Shopping's first step ends here (apps/web's shop-recommendation-card): the
@@ -21,10 +23,8 @@ export const ShopRecommendationCard = ({
   shop,
   budget,
   total,
-  onStart,
   onOptions,
-  startLabel,
-  isStartDisabled,
+  onPick,
 }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
   const plan = useTranslations('Plan');
@@ -34,6 +34,10 @@ export const ShopRecommendationCard = ({
   const [locationError, setLocationError] = useState<LocationResultEnum>();
   const towns = useShopTownsQuery(!!locationError);
   const trip = shop.recommended;
+  const opts = useMemo(() => shopOptions(shop.result, shop.preference), [shop.result, shop.preference]);
+  // the other way to shop, in one line (not when a preferred chain decided)
+  const altText = shop.reason?.kind === 'preferred' ? undefined : alternativeText(opts, total, locale, plan);
+  const altChoice = alternativeChoice(opts);
 
   const locate = async () => {
     setIsLocating(true);
@@ -44,8 +48,6 @@ export const ShopRecommendationCard = ({
       shop.savePrefs({ ...shop.prefs, place: { lat: result.lat, lng: result.lng, label: 'gps' } });
     else setLocationError(result.status);
   };
-
-  const start = <ActionButton label={startLabel} disabled={isStartDisabled} onPress={onStart} />;
 
   return (
     <View className="gap-3 rounded-card border border-teal bg-surface p-4">
@@ -65,7 +67,6 @@ export const ShopRecommendationCard = ({
             onUseLocation={() => void locate()}
             onPickTown={(town) => shop.savePrefs({ ...shop.prefs, place: { town: town.town } })}
           />
-          {start}
         </>
       ) : shop.isLoading ? (
         <ActivityIndicator className="py-4 text-teal" />
@@ -103,7 +104,19 @@ export const ShopRecommendationCard = ({
             </View>
             <BudgetNote total={trip.total} budget={budget} />
           </View>
-          {start}
+          <ReasonNote reason={shop.reason} />
+          {altText && altChoice ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={() => {
+                onPick(altChoice);
+                onOptions();
+              }}
+            >
+              <Text className="border-t border-line pt-2 text-sm text-ink-2">{altText} →</Text>
+            </Pressable>
+          ) : null}
           <ActionButton label={t('otherOptions')} variant="secondary" onPress={onOptions} />
         </>
       ) : (
@@ -115,7 +128,6 @@ export const ShopRecommendationCard = ({
           {shop.fixes.allMarkets ? (
             <ActionButton label={prefsT('fixAllMarkets')} variant="secondary" onPress={shop.fixes.allMarkets} />
           ) : null}
-          {start}
         </>
       )}
     </View>

@@ -23,10 +23,8 @@ export const ShopProductsStep = ({
   priceOf,
   isPriced,
   favourites,
-  onStart,
   onOptions,
-  startLabel,
-  isStartDisabled,
+  onPick,
   onSaveAsList,
 }: IShopProductsStepProps) => {
   const t = useTranslations('Shop');
@@ -172,10 +170,8 @@ export const ShopProductsStep = ({
           shop={shop}
           budget={session.budget}
           total={session.items.length}
-          onStart={onStart}
           onOptions={onOptions}
-          startLabel={startLabel}
-          isStartDisabled={isStartDisabled}
+          onPick={onPick}
         />
       ) : null}
     </View>
