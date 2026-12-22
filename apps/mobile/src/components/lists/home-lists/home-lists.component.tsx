@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { FlatList, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { HomeListCard } from '@/components/cards/home-list-card/home-list-card.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
+import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 import { SectionHeader } from '@/components/layouts/section-header/section-header.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -15,15 +16,30 @@ const SCREEN_PADDING = 20;
 const NEXT_CARD_PEEK = 32;
 
 // Home's lists side by side, the ones with products to buy; with none, the
-// way to start one. Nothing during a trip (Continue shopping stands there
-// then), or while the account's lists aren't known.
+// way to start one. They stay during a trip (Shopping asks before it
+// replaces one). Lists that couldn't be loaded say so, with a way to retry.
 export const HomeLists = () => {
-  const { items, isHydrated, isSaved, lists, trip } = useShoppingList();
+  const { items, isHydrated, isSaved, isLoadFailed, retryLoad, lists, trip } = useShoppingList();
   const { isAuthenticated } = useAuth();
   const t = useTranslations('HomeLists');
+  const list = useTranslations('List');
   const { width } = useWindowDimensions();
 
-  if (!isHydrated || (isAuthenticated && !isSaved) || trip?.items.length) return null;
+  if (!isHydrated) return null;
+  if (isAuthenticated && !isSaved)
+    return (
+      <View className="gap-3">
+        <SectionHeader title={t('title')} />
+        {isLoadFailed ? (
+          <>
+            <FormBanner tone="error">{list('loadError')}</FormBanner>
+            <ActionButton label={list('retry')} variant="secondary" onPress={retryLoad} />
+          </>
+        ) : (
+          <ActivityIndicator className="py-8 text-teal" />
+        )}
+      </View>
+    );
 
   const cards = (
     isSaved
@@ -34,7 +50,7 @@ export const HomeLists = () => {
     .filter((l) => l.items.length > 0);
 
   if (cards.length === 0)
-    return (
+    return trip?.items.length ? null : (
       <View className="gap-3 rounded-card border border-line bg-surface p-4">
         <View className="flex-row items-center gap-3">
           <View className="flex-1 gap-1">

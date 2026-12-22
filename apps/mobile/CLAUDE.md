@@ -223,6 +223,7 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     products or saves 50 den more. A saving is only shown for the same
     products; otherwise how many more are found. Each
     card asks `/shop/plan` itself. No lists: "What are we buying today?".
+    The section stays during a trip, and says so when the lists don't load.
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the
