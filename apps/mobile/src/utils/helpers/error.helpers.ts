@@ -19,4 +19,9 @@ export class ErrorHelpers {
   static isUnauthorized(error: unknown): boolean {
     return error instanceof ApiError && error.status === 401;
   }
+
+  /** the API says it doesn't exist (404, or an id it can't read): trying again won't help */
+  static isMissing(error: unknown): boolean {
+    return error instanceof ApiError && (error.status === 404 || error.status === 400);
+  }
 }

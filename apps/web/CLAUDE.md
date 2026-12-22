@@ -578,7 +578,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `indicators/diet-badges`, ingredients, allergens, additives, nutrition and
   the Open Food Facts credit when the API sends `dataCredit`, all hidden
   while `PRODUCT_LABEL_ENABLED` (`features.constants.ts`) is false, as in
-  release 1; under the best price, every chain's price, cheapest first
+  release 1; the best price says at how many of the chain's stores it is when
+  not all, and with only unconfirmed or second-class prices it's never called
+  cheapest; under the best price, every chain's price, cheapest first
   (the cheapest a tinted, teal-bordered card, the others with "+N den"
   against it); for a pack, `lists/pack-contents-list` ("What's in the
   pack", each line linked to its product when it has a page; on an item,

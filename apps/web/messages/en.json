@@ -600,6 +600,9 @@
     "badgeSaverTitle": "{pct}% under the average price across chains"
   },
   "ProductPage": {
+    "loadError": "Couldn't load this product. Check your connection and try again.",
+    "retry": "Try again",
+    "atStores": "at {stores} of {of} stores",
     "setContents": "What's in the set",
     "setCount": "{count, plural, one {{count} product} other {{count} products}}",
     "packContents": "What's in the pack",

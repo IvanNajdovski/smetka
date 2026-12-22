@@ -2,13 +2,13 @@
 
 import { useDeferredValue, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ApiError } from '@smetka/api-client';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid';
 
 import { useBrandPageQuery, useBrandProductRowsQuery } from '@/api/queries/landing/landing.queries';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveAssetUrl, resolveThumbUrl } from '@/utils/helpers/asset-url.helpers';
 
 import { ManufacturerCard } from '@/components/cards/manufacturer-card/manufacturer-card.component';
@@ -38,7 +38,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const { data, isLoading, error, refetch } = useBrandPageQuery(brandId, initialData);
 
   // gone, or only not loaded (then it can be tried again)
-  const isMissing = error instanceof ApiError && [400, 404].includes(error.status);
+  const isMissing = ErrorHelpers.isMissing(error);
 
   const [categoryId, setCategoryId] = useState<string | undefined>();
   // a department row's "View all" (By category): that department's products in the grid

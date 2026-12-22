@@ -1,4 +1,3 @@
-import { ApiError } from '@smetka/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -20,6 +19,7 @@ import { ProductList } from '@/components/lists/product-list/product-list.compon
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/utils/constants/search.constants';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 // A brand: logo, maker, counts, a search (only when its products don't fit
@@ -50,7 +50,7 @@ const BrandScreen = () => {
   if (brandQuery.isLoading) return <ScreenLoader />;
 
   if (!page) {
-    const isMissing = brandQuery.error instanceof ApiError && [400, 404].includes(brandQuery.error.status);
+    const isMissing = ErrorHelpers.isMissing(brandQuery.error);
     return (
       <View className="flex-1 gap-3 bg-background px-5 py-6">
         <FormBanner tone="error">{t(isMissing ? 'unavailable' : 'loadError')}</FormBanner>

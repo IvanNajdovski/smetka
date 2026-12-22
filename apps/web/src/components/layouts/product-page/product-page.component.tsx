@@ -1,7 +1,7 @@
 'use client';
 
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
+import { cheapestOffer, isAsideOffer, offerKey } from '@/utils/helpers/offer.helpers';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
@@ -10,6 +10,7 @@ import { formatDay } from '@/utils/helpers/date.helpers';
 import { ArrowLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid';
 
 import { useProductPageQuery } from '@/api/queries/landing/landing.queries';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -45,7 +46,7 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
   const ta = useTranslations('Allergens');
   const locale = useLocale();
   const localName = useLocalName();
-  const { data, isLoading, isError } = useProductPageQuery(goldProductId, initialData);
+  const { data, isLoading, error, refetch } = useProductPageQuery(goldProductId, initialData);
   // an allergen the Allergens namespace doesn't know shows as the API's key
   const allergen = (key: string) =>
     ta.has(key as Parameters<typeof ta>[0]) ? ta(key as Parameters<typeof ta>[0]) : key.replace(/_/g, ' ');
@@ -58,10 +59,23 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
       </section>
     );
   }
-  if (isError || !data) {
+  // a failed refresh keeps the product that's already here
+  if (!data) {
+    const isMissing = ErrorHelpers.isMissing(error);
     return (
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
-        <p className="text-slate">{t('unavailable')}</p>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-slate">{t(isMissing ? 'unavailable' : 'loadError')}</p>
+          {isMissing ? null : (
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            >
+              {t('retry')}
+            </button>
+          )}
+        </div>
       </section>
     );
   }
@@ -72,7 +86,9 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
   const brands = setBrands(data);
   // "About the brand": one block per brand of a set's or pack's parts, else the product's own
   const aboutBrands = data.partBrands?.length ? data.partBrands : brand ? [brand] : [];
-  const best = data.offers.find((o) => !isAsideOffer(o)) ?? data.offers[0];
+  const best = cheapestOffer(data.offers);
+  // only unconfirmed or second-class prices: the first, said to be one, never "Cheapest at"
+  const asideOnly = best ? undefined : data.offers[0];
   const d = data.dietary;
   const hasLabel = Boolean(data.ingredients || d?.allergens || d?.allergenTraces || d?.additives || data.nutrition);
 
@@ -152,7 +168,19 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
               ) : null}
               <p className="w-full text-sm text-slate">
                 {t.rich('cheapestAt', { chain: best.chain.name, b: (chunks) => <span className="font-medium text-ink-2">{chunks}</span> })}
+                {best.availability && best.availability.stores < best.availability.of ? ` · ${t('atStores', best.availability)}` : ''}
                 {data.marketPrice && data.offers.length > 1 ? ` · ${t('average', { price: formatDenars(data.marketPrice, locale) })}` : ''}
+              </p>
+            </div>
+          ) : asideOnly ? (
+            <div>
+              <p className="text-3xl font-semibold text-slate">{formatDenars(asideOnly.price, locale)}</p>
+              <p className="mt-1 text-sm text-slate">
+                <span className="font-medium text-ink-2">{asideOnly.chain.name}</span>
+                {' · '}
+                {asideOnly.unconfirmed
+                  ? t('unconfirmed', { stores: asideOnly.unconfirmed.stores, total: asideOnly.unconfirmed.stores30d })
+                  : t('secondClass')}
               </p>
             </div>
           ) : (
@@ -221,7 +249,8 @@ export const ProductPage = ({ goldProductId, initialData }: IProductPageProps) =
                         {o.availability && !o.unconfirmed ? (
                           <StoreAvailability
                             availability={o.availability}
-                            stores={{ goldProductId: data.goldProductId, chain: o.chain }}
+                            // the API lists the regular product's stores: not this row's
+                            stores={o.secondClass ? undefined : { goldProductId: data.goldProductId, chain: o.chain }}
                             withLabel
                             className="mt-0.5"
                           />
