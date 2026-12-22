@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -10,6 +10,7 @@ import { ArrowDownIcon, ArrowLeftIcon, ArrowTopRightOnSquareIcon, MapPinIcon } f
 import { useChainPageQuery } from '@/api/queries/landing/landing.queries';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDay } from '@/utils/helpers/date.helpers';
+import { directionsUrl } from '@/utils/helpers/maps.helpers';
 
 import { Skeleton } from '@smetka/ui';
 import { FilterChipRow } from '@/components/navigation/filter-chip-row/filter-chip-row.component';
@@ -30,30 +31,42 @@ const StoreMap = dynamic(() => import('@/components/maps/store-map/store-map.com
 });
 
 // /chains/[slug]: a header in the chain's own colour (logo, name, store /
-// town / product counts, buttons to the deals, the map and its website; the
+// town / product counts, buttons to its products, this week, the map and its website; the
 // price panel on its colour on the right, as on its home slide; its flyers
 // under the buttons and the website link), its home
 // hero highlights, its stores on a map beside a list (a town filter; a store
-// in the list flies the map there, a pin picks its store in the list), then
+// in the list flies the map there, a pin picks its store in the list, each
+// with directions), then
 // everything it sells on the compare list and its brands. The flyers'
 // #flyers is where the home slide's flyer link lands.
 export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   const t = useTranslations('ChainPage');
   const tc = useTranslations('ChainHero');
-  const tp = useTranslations('ProductPage');
   const locale = useLocale();
-  const { data, isLoading, isError } = useChainPageQuery(chainSlug, initialData);
+  const { data, isLoading, isFetching, refetch } = useChainPageQuery(chainSlug, initialData);
+  const listRef = useRef<HTMLUListElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<string | undefined>();
   const [selectedId, setSelectedId] = useState<string | undefined>();
-  const listRef = useRef<HTMLUListElement>(null);
 
   const stores = useMemo(() => (data?.stores ?? []).filter((s) => !city || s.city === city), [data, city]);
 
+  const pickCity = (next: string | undefined) => {
+    setCity(next);
+    setSelectedId(undefined);
+  };
   // a pin picked a store: bring it into view in the list
-  useEffect(() => {
-    if (!selectedId) return;
-    listRef.current?.querySelector(`[data-store="${selectedId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [selectedId]);
+  const pickFromMap = (id: string) => {
+    setSelectedId(id);
+    listRef.current?.querySelector(`[data-store="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  // its popup was closed; a click on another pin has already picked that one
+  const dismissStore = (id: string) => setSelectedId((current) => (current === id ? undefined : current));
+  // the list picked a store: on a phone the map above it may be off screen
+  const pickFromList = (id: string) => {
+    setSelectedId(id);
+    mapRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
 
   if (isLoading) {
     return (
@@ -63,16 +76,33 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
       </section>
     );
   }
-  if (isError || !data) {
+  // a failed refresh keeps what's loaded: only no data at all is an error
+  if (!data) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6">
         <p className="text-slate">{t('unavailable')}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={isFetching}
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60"
+          >
+            {t('retry')}
+          </button>
+          <Link
+            href="/chains"
+            className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          >
+            {t('allChains')}
+          </Link>
+        </div>
       </section>
     );
   }
 
   const { chain } = data;
-  const pinnedCount = data.stores.filter((s) => s.lat !== undefined).length;
+  const hasPins = stores.some((s) => s.lat !== undefined && s.lng !== undefined);
   // the chain's own colour (chains.brand_color) tints the header, as on the home hero
   const hasPrices = Boolean(data.priceLevel || data.priceMoves);
   const accent = { '--chain': chain.brandColor ?? 'var(--color-teal)' } as CSSProperties;
@@ -85,9 +115,9 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
   return (
     <>
       <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 max-sm:[--product-row-margin:-1rem] sm:px-6">
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
+        <Link href="/chains" className="inline-flex items-center gap-1 text-sm text-slate hover:text-foreground">
           <ArrowLeftIcon aria-hidden className="size-4" />
-          {tp('home')}
+          {t('allChains')}
         </Link>
 
         <header
@@ -127,18 +157,26 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                 </dl>
               ) : null}
 
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <a
-                  href="#this-week"
-                  className="inline-flex items-center gap-1.5 rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  href="#products"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-control bg-ink px-2 py-2.5 text-[13px] sm:px-4 sm:text-sm font-medium text-paper transition-colors hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                 >
-                  {t('viewDeals')}
+                  {t('viewProducts')}
                   <ArrowDownIcon aria-hidden className="size-4" />
                 </a>
+                {data.highlights.length ? (
+                  <a
+                    href="#this-week"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-2 py-2.5 text-[13px] sm:px-4 sm:text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  >
+                    {t('viewThisWeek')}
+                  </a>
+                ) : null}
                 {data.stores.length ? (
                   <a
                     href="#stores-heading"
-                    className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-2 py-2.5 text-[13px] sm:px-4 sm:text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
                     <MapPinIcon aria-hidden className="size-4 text-ink-2" />
                     {t('findStore')}
@@ -151,7 +189,7 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                     data-umami-event-chain={chain.slug}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-control border border-line bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-2 py-2.5 text-[13px] sm:px-4 sm:text-sm font-medium text-foreground transition-colors hover:border-ink-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                   >
                     {t('website')}
                     <ArrowTopRightOnSquareIcon aria-hidden className="size-3.5 text-ink-2" />
@@ -219,13 +257,15 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                 allLabel={t('all')}
                 options={data.cities.map((c) => ({ id: c.city, label: c.city, count: c.count }))}
                 value={city}
-                onChange={setCity}
+                onChange={pickCity}
                 className="mb-4"
               />
             ) : null}
             <div className="grid gap-4 lg:h-112 lg:grid-cols-[minmax(0,1fr)_20rem]">
-              {pinnedCount ? (
-                <StoreMap stores={stores} selectedId={selectedId} onSelect={setSelectedId} />
+              {hasPins ? (
+                <div ref={mapRef} className="min-w-0 scroll-mt-20">
+                  <StoreMap stores={stores} selectedId={selectedId} onSelect={pickFromMap} onDismiss={dismissStore} />
+                </div>
               ) : (
                 <p className="flex h-40 items-center justify-center rounded-card border border-line text-sm text-slate lg:h-full">
                   {t('mapSoon')}
@@ -233,15 +273,17 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
               )}
               <ul ref={listRef} aria-label={t('storeListLabel', { chain: chain.name })} className="max-h-96 divide-y divide-line overflow-y-auto rounded-card border border-line bg-surface lg:max-h-none">
                 {stores.map((s) => {
-                  const onMap = s.lat !== undefined;
+                  const onMap = s.lat !== undefined && s.lng !== undefined;
+                  // a chain and store name alone could lead anywhere
+                  const canFind = (onMap && !s.approximate) || Boolean(s.address || s.city);
                   return (
-                    <li key={s.id} data-store={s.id}>
+                    <li key={s.id} data-store={s.id} className={`flex items-start ${selectedId === s.id ? 'bg-teal-soft' : ''}`}>
                       <button
                         type="button"
                         disabled={!onMap}
                         aria-pressed={selectedId === s.id}
-                        onClick={() => setSelectedId(s.id)}
-                        className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-teal-soft/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal disabled:cursor-default disabled:hover:bg-transparent aria-pressed:bg-teal-soft"
+                        onClick={() => pickFromList(s.id)}
+                        className="flex min-w-0 flex-1 items-start gap-3 py-3 pr-2 pl-4 text-left transition-colors hover:bg-teal-soft/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal disabled:cursor-default disabled:hover:bg-transparent"
                       >
                         <MapPinIcon aria-hidden className={`mt-0.5 size-4 shrink-0 ${onMap ? 'text-teal' : 'text-line'}`} />
                         <span className="min-w-0">
@@ -253,6 +295,18 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
                           {!onMap ? <span className="block text-xs text-slate">{t('notOnMap')}</span> : null}
                         </span>
                       </button>
+                      {canFind ? (
+                        <a
+                          href={directionsUrl({ ...s, chainName: chain.name })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={t('directionsTo', { store: s.name })}
+                          className="inline-flex shrink-0 items-center gap-1 py-3.5 pr-4 pl-2 text-xs font-medium text-teal hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
+                        >
+                          {t('directions')}
+                          <ArrowTopRightOnSquareIcon aria-hidden className="size-3" />
+                        </a>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -261,7 +315,9 @@ export const ChainPage = ({ chainSlug, initialData }: IChainPageProps) => {
           </section>
         ) : null}
 
-        <h2 className="mt-14 mb-4 text-xl font-semibold tracking-tight">{t('everything', { chain: chain.name })}</h2>
+        <h2 id="products" className="mt-14 mb-4 scroll-mt-20 text-xl font-semibold tracking-tight">
+          {t('products', { chain: chain.name })}
+        </h2>
         <CompareProductList chain={chain.slug} label={t('products', { chain: chain.name })} emptyText={t('empty', { chain: chain.name })} />
       </section>
 

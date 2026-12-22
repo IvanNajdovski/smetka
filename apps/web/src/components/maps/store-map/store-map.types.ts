@@ -7,4 +7,6 @@ export interface IStoreMapProps {
   selectedId?: string;
   /** a pin was clicked */
   onSelect: (storeId: string) => void;
+  /** the reader closed this store's popup (a click elsewhere on the map) */
+  onDismiss: (storeId: string) => void;
 }
