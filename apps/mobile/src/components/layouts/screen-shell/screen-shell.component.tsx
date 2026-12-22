@@ -5,10 +5,10 @@ import { OfflineNotice } from '@/components/indicators/offline-notice/offline-no
 
 import type { IScreenShellProps } from './screen-shell.types';
 
-export const ScreenShell = ({ title, headerRight, edges = ['top', 'bottom'], children }: IScreenShellProps) => {
+export const ScreenShell = ({ title, headerRight, edges = ['top', 'bottom'], hasOwnNotice, children }: IScreenShellProps) => {
   return (
     <SafeAreaView edges={edges} className="flex-1 bg-background">
-      <OfflineNotice />
+      {hasOwnNotice ? null : <OfflineNotice />}
       {title ? (
         <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
           <Text accessibilityRole="header" className="text-2xl font-semibold tracking-tight text-foreground">

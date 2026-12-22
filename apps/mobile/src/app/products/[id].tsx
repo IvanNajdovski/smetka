@@ -89,7 +89,7 @@ const ProductScreen = () => {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
-      <OfflineNotice />
+      <OfflineNotice pricesAt={productQuery.dataUpdatedAt} />
       <ScrollView contentContainerClassName="gap-6 px-5 py-4">
         <View>
           <ProductActions

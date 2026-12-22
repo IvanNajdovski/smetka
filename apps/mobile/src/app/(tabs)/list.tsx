@@ -49,7 +49,7 @@ const ListScreen = () => {
   if (!isHydrated) return <ScreenLoader />;
   if (!isAuthenticated)
     return (
-      <ScreenShell title={shopT('title')} edges={['top']}>
+      <ScreenShell title={shopT('title')} edges={['top']} hasOwnNotice>
         <ShopScreen onLinkApplied={() => undefined} />
       </ScreenShell>
     );

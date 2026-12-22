@@ -283,9 +283,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   (`adoptLists`), trying again every 15 s. Sign-out deletes both.
   `context/connection` tells offline from the requests themselves (no
   network module), refetches every 15 s, and `indicators/offline-notice`
-  says so (`ScreenShell`, Shopping, product page). GETs give up after 20 s.
-  With no answer, `useShopPlan` falls back to the last plan for the same
-  lines. Starting a trip, searching and scanning still need the API.
+  says so (`ScreenShell`, Shopping, product page). GETs and
+  the shopping plan give up after 20 s. With no answer, `useShopPlan` falls
+  back to the latest plan for the same lines, place (within 1 km), distance
+  and markets (`lastPlanFor`), never one from elsewhere; Shopping and the
+  product page say when their own prices are from. Starting a trip, searching and scanning still need the API.
 - **Price labels on cards** (`indicators/price-verdict`): "Lowest in 30
   days", "Good price", "Higher than usual"; nothing for a usual price. They
   arrive after the card, so they sit where it already has the room.

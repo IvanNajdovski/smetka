@@ -1,25 +1,54 @@
 import { shareOut, shopOptions } from '@smetka/api-client';
+import type { TShopPlanInput } from '@smetka/validation';
 import type { QueryKey } from '@tanstack/react-query';
 import type { IShopPlan, IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
 
 /** a trip as the steps show it: its stops, what they lack, its total */
 export type TShopTrip = Pick<IShopPlan, 'stores' | 'missing' | 'total'>;
 
-interface IPlanLine {
-  id: string;
-  qty?: number;
+/** a plan asked for in the last days: its query key ends with what was asked */
+interface IAskedPlan {
+  queryKey: QueryKey;
+  state: { data?: unknown; dataUpdatedAt: number };
 }
 
-/** of the plans loaded before (query key and answer), the newest for these
- *  same lines, whatever the place or settings asked with */
-export const lastPlanFor = (
-  loaded: readonly (readonly [QueryKey, IShopPlanResult | undefined])[],
-  lines: readonly IPlanLine[],
-): IShopPlanResult | undefined => {
-  const same = (items: readonly IPlanLine[] = []) =>
-    items.map(({ id, qty }) => `${id}:${qty ?? 1}`).sort().join();
-  const wanted = same(lines);
-  return loaded.findLast(([key, plan]) => plan && same((key.at(-1) as { items?: IPlanLine[] } | undefined)?.items) === wanted)?.[1];
+export interface IKeptPlan {
+  result: IShopPlanResult;
+  /** when it was answered (ms) */
+  at: number;
+}
+
+/** the phone's position is never twice the same: this close is the same place */
+const SAME_PLACE_KM = 1;
+
+const isSamePlace = (a: TShopPlanInput, b: TShopPlanInput) => {
+  if (a.lat === undefined || a.lng === undefined || b.lat === undefined || b.lng === undefined)
+    return a.town !== undefined && a.town === b.town;
+  // a degree in North Macedonia: 111 km north, 83 km east
+  return Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 83) <= SAME_PLACE_KM;
+};
+
+const linesOf = ({ items }: TShopPlanInput) => items.map(({ id, qty }) => `${id}:${qty}`).sort().join();
+const chainsOf = ({ excludeChainIds = [] }: TShopPlanInput) => [...excludeChainIds].sort().join();
+
+/** of the plans loaded before, the latest that still answers this: the same
+ *  lines, place, distance and markets. One made in another town is no answer */
+export const lastPlanFor = (asked: readonly IAskedPlan[], input: TShopPlanInput): IKeptPlan | undefined => {
+  const [latest] = asked
+    .filter(({ queryKey, state }) => {
+      const was = queryKey.at(-1) as TShopPlanInput | undefined;
+      return (
+        state.data !== undefined &&
+        Array.isArray(was?.items) &&
+        linesOf(was) === linesOf(input) &&
+        isSamePlace(was, input) &&
+        was.maxKm === input.maxKm &&
+        chainsOf(was) === chainsOf(input)
+      );
+    })
+    // the order in the cache says nothing: a restart turns it around
+    .sort((x, y) => y.state.dataUpdatedAt - x.state.dataUpdatedAt);
+  return latest && { result: latest.state.data as IShopPlanResult, at: latest.state.dataUpdatedAt };
 };
 
 /** the one answer (docs/shopping-flow.md, section 2), as the "Where to shop"

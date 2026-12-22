@@ -234,13 +234,13 @@ describe('ApiClient session refresh', () => {
   });
 });
 
-describe('ApiClient getTimeoutMs', () => {
+describe('ApiClient readTimeoutMs', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
-  it('gives up on a GET with no answer, never on a POST', async () => {
+  it('gives up on a read with no answer, the shopping plan included, never on a write', async () => {
     vi.useFakeTimers();
     const signals: (AbortSignal | null | undefined)[] = [];
     vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
@@ -249,11 +249,14 @@ describe('ApiClient getTimeoutMs', () => {
         init.signal?.addEventListener('abort', () => reject(new DOMException('gave up', 'AbortError')));
       });
     });
-    const client = new ApiClient({ baseUrl: BASE_URL, getTimeoutMs: 1000 });
+    const client = new ApiClient({ baseUrl: BASE_URL, readTimeoutMs: 1000 });
     const get = expect(client.get('/x')).rejects.toMatchObject({ name: 'AbortError' });
+    const plan = expect(
+      client.shopPlan({ town: 'Скопје', items: [{ id: 'milk', qty: 1 }] }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
     void client.post('/x');
     await vi.advanceTimersByTimeAsync(1000);
-    await get;
-    expect(signals[1]).toBeUndefined();
+    await Promise.all([get, plan]);
+    expect(signals.map(Boolean)).toEqual([true, true, false]);
   });
 });

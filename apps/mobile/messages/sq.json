@@ -498,18 +498,20 @@
     "pickPlace": "Zgjidh qytetin"
   },
   "Offline": {
+    "pricesToday": "Nuk ka internet. Këto çmime janë nga sot në {time}.",
+    "pricesSince": "Nuk ka internet. Këto çmime janë nga {date} në {time}.",
     "none": "Nuk ka internet.",
     "today": "Nuk ka internet. Ngarkuar për herë të fundit sot në {time}, çmimet mund të kenë ndryshuar.",
     "since": "Nuk ka internet. Ngarkuar për herë të fundit më {date} në {time}, çmimet mund të kenë ndryshuar."
   },
   "PriceCheck": {
     "cardLowest": "Më e ulëta në {days} ditë",
-    "lowest": "Çmimi më i ulët në {days} ditë",
+    "lowest": "Çmimi më i ulët i regjistruar në {days} ditë",
     "good": "Çmim i mirë",
     "usual": "Çmim i zakonshëm",
     "high": "Më i lartë se zakonisht",
     "usualIs": "Më i liri sot. Çmimi më i ulët i zakonshëm në {days} ditë është {price}.",
-    "same": "I njëjti çmim më i ulët prej {days} ditësh.",
+    "same": "Çmimi më i ulët i regjistruar nuk ka ndryshuar prej {days} ditësh.",
     "rangeLow": "më i ulëti {price}",
     "rangeHigh": "më i larti {price}"
   },

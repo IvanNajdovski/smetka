@@ -258,7 +258,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
-      <OfflineNotice />
+      <OfflineNotice pricesAt={shop.answeredAt} />
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center gap-3">
           <View className="flex-1">

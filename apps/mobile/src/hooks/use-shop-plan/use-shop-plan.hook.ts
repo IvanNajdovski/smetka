@@ -1,9 +1,10 @@
 import { shopReason } from '@smetka/api-client';
-import { ShopPreferenceEnum, type IShopPlanResult, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
+import { ShopPreferenceEnum, type IShopPrefs, type TShopPlace } from '@smetka/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SHOP_PLAN_QUERY_KEY, useShopPlanQuery } from '@/api/queries/shop/shop.queries';
+import { useConnection } from '@/context/connection/useConnection.hook';
 import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
@@ -60,17 +61,18 @@ export const useShopPlan = (
   }, [enabled, place, current.maxKm, current.excludedChainIds, linesKey]);
   const query = useShopPlanQuery(input);
   const preference = current.preference ?? ShopPreferenceEnum.Balanced;
-  // no answer: the last plan for the same lines, wherever the phone was then
+  // no answer: the last plan that still fits
   const client = useQueryClient();
-  const hasFailed = query.failureCount > 0 && !query.data;
+  const { isOffline } = useConnection();
+  const needsKept = !query.data && (isOffline || query.failureCount > 0);
   const kept = useMemo(
     () =>
-      hasFailed && input
-        ? lastPlanFor(client.getQueriesData<IShopPlanResult>({ queryKey: SHOP_PLAN_QUERY_KEY }), input.items)
+      needsKept && input
+        ? lastPlanFor(client.getQueryCache().findAll({ queryKey: SHOP_PLAN_QUERY_KEY }), input)
         : undefined,
-    [client, hasFailed, input],
+    [client, needsKept, input],
   );
-  const result = query.data ?? kept;
+  const result = query.data ?? kept?.result;
   const recommended = useMemo(
     () => (result ? recommendedPlan(result, preference, preferredChainIds) : undefined),
     [result, preference, preferredChainIds],
@@ -89,8 +91,11 @@ export const useShopPlan = (
     /** saves what changes at once (the sheet has no Apply) */
     savePrefs,
     result,
-    isLoading: query.isFetching && !result,
-    isError: query.isError && !result,
+    /** when it was answered (ms) */
+    answeredAt: query.data ? query.dataUpdatedAt : kept?.at,
+    // offline there's nothing to wait for
+    isLoading: query.isFetching && !result && !isOffline,
+    isError: (query.isError || (isOffline && Boolean(input))) && !result,
     retry: () => void query.refetch(),
     recommended,
     reason,

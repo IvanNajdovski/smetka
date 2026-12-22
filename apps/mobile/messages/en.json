@@ -498,18 +498,20 @@
     "pickPlace": "Choose town"
   },
   "Offline": {
+    "pricesToday": "No internet. These prices are from today at {time}.",
+    "pricesSince": "No internet. These prices are from {date} at {time}.",
     "none": "No internet.",
     "today": "No internet. Last online today at {time}, prices may have changed.",
     "since": "No internet. Last online {date} at {time}, prices may have changed."
   },
   "PriceCheck": {
     "cardLowest": "Lowest in {days} days",
-    "lowest": "Lowest price in {days} days",
+    "lowest": "Lowest recorded price in {days} days",
     "good": "Good price",
     "usual": "Usual price",
     "high": "Higher than usual",
     "usualIs": "Today's cheapest. The usual lowest price over {days} days is {price}.",
-    "same": "The same lowest price for {days} days.",
+    "same": "The lowest recorded price hasn't changed in {days} days.",
     "rangeLow": "lowest {price}",
     "rangeHigh": "highest {price}"
   },
