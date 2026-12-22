@@ -16,6 +16,7 @@ import { categoryPath, categorySlug, parseCategoryPath } from '@/utils/helpers/c
 import { DebouncedSearchInput } from '@/components/inputs/debounced-search-input/debounced-search-input.component';
 import { ProductListSkeleton } from '@/components/indicators/product-list-skeleton/product-list-skeleton.component';
 import { ProductListSkeletonVariantEnum } from '@/components/indicators/product-list-skeleton/product-list-skeleton.constants';
+import { ProductsLoadFailed } from '@/components/indicators/products-load-failed/products-load-failed.component';
 import { ProductCategoryRows } from '@/components/lists/product-category-rows/product-category-rows.component';
 import { ProductGrid } from '@/components/lists/product-grid/product-grid.component';
 import { MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from '@/components/lists/compare-product-list/compare-product-list.constants';
@@ -104,7 +105,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
   const toOption = (r: { category: ILandingDepartmentRef; total: number }) => ({
     id: r.category.id,
     label: localName({ mk: r.category.name, en: r.category.nameEn, sq: r.category.nameSq }),
-    count: r.total,
+    // a department's whole total, not the search's matches
+    count: q ? undefined : r.total,
   });
   const departmentOptions = (departments.data?.rows ?? []).map(toOption);
   const subcategoryOptions = subcategoryRows.map(toOption);
@@ -115,7 +117,9 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
 
   const href = (dept?: ILandingDepartmentRef, sub?: ILandingDepartmentRef) =>
     getPathname({ locale, href: categoryPath(dept, sub) });
-  const go = (path: string) => window.history.pushState(null, '', path);
+  // the search goes along: an address without ?q= would clear it (UrlQuerySync)
+  const go = (path: string) =>
+    window.history.pushState(null, '', debounced ? `${path}?${new URLSearchParams({ q: debounced })}` : path);
   const departmentById = (id: string) => departments.data?.rows.find((r) => r.category.id === id)?.category;
   const subcategoryById = (id: string) => subcategoryRows.find((r) => r.category.id === id)?.category;
 
@@ -156,13 +160,13 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
         <ViewModeToggle value={view} onChange={switchView} />
       </div>
 
-      {/* "All": the department chips filter the grid; "By category": the rows
-          are the departments, so only an opened one gets chips (its
-          subcategories) and a way back */}
-      {view === ProductViewModeEnum.All && departmentOptions.length ? (
+      {/* "All", or a search: the department chips filter the grid; "By
+          category": the rows are the departments, so only an opened one gets
+          chips (its subcategories) and a way back */}
+      {(view === ProductViewModeEnum.All || q) && departmentOptions.length ? (
         <FilterChipRow label={t('departmentsLabel')} allLabel={t('all')} options={departmentOptions} value={departmentId} onChange={pickDepartment} className="mt-4" />
       ) : null}
-      {view === ProductViewModeEnum.Categories && departmentId ? (
+      {view === ProductViewModeEnum.Categories && departmentId && !q ? (
         <button
           type="button"
           onClick={() => pickDepartment(undefined)}
@@ -205,7 +209,7 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             emptyText={q ? t('noMatch', { q }) : t('empty')}
           />
         ) : rowsQuery.isError && !rows.length ? (
-          <p className="text-slate">{t('unavailable')}</p>
+          <ProductsLoadFailed onRetry={() => void rowsQuery.refetch()} />
         ) : (
           <ProductCategoryRows
             rows={rows}

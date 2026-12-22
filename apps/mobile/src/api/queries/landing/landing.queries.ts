@@ -1,9 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
-import type { TLandingProductsQuery } from '@smetka/validation';
-
 import * as landingService from '@/api/services/landing/landing.service';
 import { ErrorHelpers } from '@/utils/helpers/error.helpers';
+import { canKeepPreviousProducts, type TProductFilter } from '@/utils/helpers/product-filter.helpers';
 
 export const PRODUCTS_PAGE_SIZE = 24;
 
@@ -19,10 +18,7 @@ const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =
 
 /** products a page at a time: a search (`q`, already debounced), a
  *  department's or subcategory's, a brand's (`brandId`) or a chain's (`chain` slug) */
-export const useProductsInfiniteQuery = (
-  filter: Pick<Partial<TLandingProductsQuery>, 'q' | 'brandId' | 'departmentId' | 'categoryId' | 'chain'>,
-  enabled = true,
-) =>
+export const useProductsInfiniteQuery = (filter: TProductFilter, enabled = true) =>
   useInfiniteQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, 'page', filter],
     initialPageParam: 0,
@@ -30,7 +26,9 @@ export const useProductsInfiniteQuery = (
       landingService.getProducts({ ...filter, page: pageParam, pageSize: PRODUCTS_PAGE_SIZE }),
     getNextPageParam: nextPage,
     enabled,
-    placeholderData: keepPreviousData,
+    // a new category starts from the loader, never the last one's products
+    placeholderData: (previous, previousQuery) =>
+      canKeepPreviousProducts(previousQuery?.queryKey[2] as TProductFilter | undefined, filter) ? previous : undefined,
   });
 
 /** Search's chips: the departments, or with `departmentId` its subcategories */

@@ -491,6 +491,8 @@
     "hint": "Shkruani të paktën 2 shkronja: një produkt ose markë, në cirilicë ose latinisht. Ose zgjidhni një kategori.",
     "noResults": "Asnjë produkt për \"{q}\".",
     "loadError": "Kërkimi dështoi. Kontrolloni lidhjen dhe provoni sërish.",
+    "departmentsError": "Kategoritë nuk u ngarkuan.",
+    "retry": "Provo sërish",
     "results": "{total, plural, one {{total} produkt} other {{total} produkte}}",
     "all": "Të gjitha",
     "departments": "Kategoritë",

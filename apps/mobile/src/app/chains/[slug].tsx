@@ -16,6 +16,7 @@ import { ProductList } from '@/components/lists/product-list/product-list.compon
 const ChainScreen = () => {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const t = useTranslations('ChainPage');
+  const ts = useTranslations('Search');
   const chainQuery = useChainPageQuery(slug);
   const productsQuery = useProductsInfiniteQuery({ chain: slug });
 
@@ -44,6 +45,8 @@ const ChainScreen = () => {
         isLoading={productsQuery.isLoading}
         isError={productsQuery.isError}
         errorText={t('unavailable')}
+        retry={{ label: ts('retry'), onPress: () => void productsQuery.refetch() }}
+        isNextPageError={productsQuery.isFetchNextPageError}
         hasNextPage={productsQuery.hasNextPage}
         isFetchingNextPage={productsQuery.isFetchingNextPage}
         fetchNextPage={() => void productsQuery.fetchNextPage()}

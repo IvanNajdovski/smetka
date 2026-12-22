@@ -14,6 +14,7 @@ import { localName } from '@/utils/helpers/locale-name.helpers';
 const DealsScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations('Deals');
+  const ts = useTranslations('Search');
   const dealsQuery = useDealsQuery();
 
   const [departmentId, setDepartmentId] = useState<string>();
@@ -30,6 +31,8 @@ const DealsScreen = () => {
         isLoading={pagesQuery.isLoading}
         isError={pagesQuery.isError}
         errorText={t('loadError')}
+        retry={{ label: ts('retry'), onPress: () => void pagesQuery.refetch() }}
+        isNextPageError={pagesQuery.isFetchNextPageError}
         emptyText={t('empty.promotions')}
         hasNextPage={pagesQuery.hasNextPage}
         isFetchingNextPage={pagesQuery.isFetchingNextPage}
