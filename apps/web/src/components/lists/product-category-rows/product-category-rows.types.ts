@@ -3,6 +3,8 @@ import type { ILandingDepartmentRef, ILandingProductRow } from '@smetka/shared-t
 export interface IProductCategoryRowsProps {
   rows: ILandingProductRow[];
   isLoading: boolean;
+  /** the request failed: says so instead of `emptyText` */
+  isError?: boolean;
   /** the rows are departments (with chip rows): the loading placeholder draws chips; default true */
   withChips?: boolean;
   /** the previous rows stay up while the next ones load */

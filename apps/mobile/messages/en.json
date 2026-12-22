@@ -619,7 +619,11 @@
     "similar": "Similar brands",
     "statProducts": "Products",
     "statChains": "Chains",
-    "unavailable": "This brand isn't available."
+    "unavailable": "This brand isn't available.",
+    "loadError": "Couldn't load this brand. Check your connection and try again.",
+    "productsError": "Couldn't load the products. Check your connection and try again.",
+    "retry": "Try again",
+    "search": "Search {brand} products"
   },
   "ChainPage": {
     "stores": "{count, plural, one {{count} store} other {{count} stores}}",

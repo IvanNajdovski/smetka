@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ApiError } from '@smetka/api-client';
 
 import { Link } from '@/i18n/navigation';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
@@ -34,7 +35,10 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
   const t = useTranslations('BrandPage');
   const tp = useTranslations('ProductPage');
   const localName = useLocalName();
-  const { data, isLoading, isError } = useBrandPageQuery(brandId, initialData);
+  const { data, isLoading, error, refetch } = useBrandPageQuery(brandId, initialData);
+
+  // gone, or only not loaded (then it can be tried again)
+  const isMissing = error instanceof ApiError && [400, 404].includes(error.status);
 
   const [categoryId, setCategoryId] = useState<string | undefined>();
   // a department row's "View all" (By category): that department's products in the grid
@@ -84,8 +88,19 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
 
         {isLoading ? (
           <Skeleton className="mt-4 h-56 rounded-card" />
-        ) : isError || !data || !brand ? (
-          <p className="mt-6 text-slate">{t('unavailable')}</p>
+        ) : !data || !brand ? (
+          <div className="mt-6 flex flex-col items-start gap-3">
+            <p className="text-slate">{t(isMissing ? 'unavailable' : 'loadError')}</p>
+            {isMissing ? null : (
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="rounded-chip border border-line bg-surface px-5 py-2 text-sm font-medium text-teal transition-colors hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              >
+                {t('retry')}
+              </button>
+            )}
+          </div>
         ) : (
           <>
             <header className="relative isolate mt-4 overflow-hidden rounded-card border border-line bg-[color-mix(in_oklab,var(--color-teal)_6%,var(--color-background))]">
@@ -228,6 +243,7 @@ export const BrandPage = ({ brandId, initialData }: IBrandPageProps) => {
                   <ProductCategoryRows
                     rows={rows.data?.rows ?? []}
                     isLoading={rows.isLoading}
+                    isError={rows.isError}
                     emptyText={t('empty', { brand: name })}
                     hrefOf={(c, sub) => `#${(sub ?? c).id}`}
                     onViewAll={(category, sub) => (sub ? pickCategory(sub.id) : setDepartmentId(category.id))}

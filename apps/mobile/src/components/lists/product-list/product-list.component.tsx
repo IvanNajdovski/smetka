@@ -1,5 +1,6 @@
 import { ActivityIndicator, FlatList, Keyboard, Text, View } from 'react-native';
 
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ProductRowCard } from '@/components/cards/product-row-card/product-row-card.component';
 import { FormBanner } from '@/components/inputs/form-banner/form-banner.component';
 
@@ -12,15 +13,20 @@ export const ProductList = ({
   isLoading,
   isError,
   errorText,
+  retry,
   emptyText,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
+  isNextPageError = false,
   header,
+  footer,
   dismissKeyboardOnScroll,
 }: IProductListProps) => {
   const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+    // after a failure only the button tries again: the footer's new height
+    // counts as reaching the end once more, and would retry forever
+    if (hasNextPage && !isFetchingNextPage && !isNextPageError) fetchNextPage();
   };
 
   return (
@@ -38,11 +44,23 @@ export const ProductList = ({
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.5}
       ListHeaderComponent={header}
-      ListFooterComponent={isFetchingNextPage || isLoading ? <ActivityIndicator className="py-6 text-teal" /> : null}
+      ListFooterComponent={
+        isFetchingNextPage || isLoading ? (
+          <ActivityIndicator className="py-6 text-teal" />
+        ) : isNextPageError ? (
+          <View className="gap-3 px-5 py-4">
+            <FormBanner tone="error">{errorText}</FormBanner>
+            {retry ? <ActionButton variant="secondary" label={retry.label} onPress={fetchNextPage} /> : null}
+          </View>
+        ) : hasNextPage ? null : (
+          footer
+        )
+      }
       ListEmptyComponent={
         isError ? (
-          <View className="px-5 py-4">
+          <View className="gap-3 px-5 py-4">
             <FormBanner tone="error">{errorText}</FormBanner>
+            {retry ? <ActionButton variant="secondary" label={retry.label} onPress={retry.onPress} /> : null}
           </View>
         ) : !isLoading && emptyText ? (
           <Text className="px-5 py-6 text-base text-slate">{emptyText}</Text>

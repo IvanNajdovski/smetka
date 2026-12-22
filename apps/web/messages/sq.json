@@ -257,7 +257,9 @@
     "statChains": "Markete",
     "statCategories": "Kategori",
     "comparePrices": "Krahaso çmimet",
-    "showcase": "Produkte të njohura të {brand}"
+    "showcase": "Produkte të njohura të {brand}",
+    "loadError": "Marka nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo përsëri"
   },
   "Brands": {
     "onSmetka": "Markat në Сметка",
