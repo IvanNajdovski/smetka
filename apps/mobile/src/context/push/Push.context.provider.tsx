@@ -1,8 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
-import { clearPushToken, setPushToken } from '@/api/services/push/push.service';
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { PUSH_STORAGE_KEY } from '@/utils/constants/storage.constants';
@@ -10,6 +10,7 @@ import { PushServices, PushTokenResultEnum } from '@/utils/services/push.service
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { PushContext } from './Push.context';
+import { registerPush, releasePush } from './Push.context.registrations';
 import { PushSettingEnum } from './Push.context.types';
 import type { IPushContextValue, IPushProviderProps } from './Push.context.types';
 
@@ -19,11 +20,19 @@ import type { IPushContextValue, IPushProviderProps } from './Push.context.types
 // and language change, since a token can change. A tap opens the
 // notification's `url` (a product, the list or My products).
 export const PushProvider = ({ children }: IPushProviderProps) => {
-  const { isAuthenticated } = useAuth();
+  const { accessToken, user, isHydrated } = useAuth();
   const { locale } = useLocale();
   const lastResponse = Notifications.useLastNotificationResponse();
+  // a token whose profile hasn't loaded says nothing yet about who is signed in
+  const isAccountKnown = isHydrated && (!accessToken || !!user);
+  const userId = accessToken ? user?.id : undefined;
 
   const handledResponseRef = useRef<string>(undefined);
+  // the latest choice, account and language, for steps that waited meanwhile
+  const choice = useRef<PushSettingEnum>(undefined);
+  const account = useRef<string>(undefined);
+  const language = useRef(locale);
+  const attempt = useRef(0);
 
   const [setting, setSetting] = useState<PushSettingEnum>();
   const [isLoaded, setIsLoaded] = useState(false);
@@ -31,66 +40,92 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   const [isBusy, setIsBusy] = useState(false);
 
   const save = useCallback((next: PushSettingEnum) => {
+    choice.current = next;
     setSetting(next);
     void StorageServices.set(PUSH_STORAGE_KEY, next);
   }, []);
 
-  /** the token to the server; asks for permission only when `ask` */
-  const register = useCallback(
-    async (ask: boolean): Promise<boolean> => {
-      const result = await PushServices.getToken(ask);
-      if (result.status !== PushTokenResultEnum.Ok) {
-        setProblem(result.status);
-        return false;
-      }
-      await setPushToken({ token: result.token, locale });
-      setProblem(undefined);
-      return true;
-    },
-    [locale],
+  const release = useCallback(
+    () => releasePush(() => (choice.current === PushSettingEnum.On ? account.current : undefined)),
+    [],
   );
+
+  /** the token to the server; asks for permission only when `ask` */
+  const register = useCallback(async (ask: boolean): Promise<boolean> => {
+    const owner = account.current;
+    const isWanted = () => !!owner && account.current === owner && choice.current === PushSettingEnum.On;
+    if (!owner || !isWanted()) return false;
+    const result = await PushServices.getToken(ask);
+    if (!isWanted()) return false;
+    if (result.status !== PushTokenResultEnum.Ok) {
+      setProblem(result.status);
+      return false;
+    }
+    if (!(await registerPush(owner, { token: result.token, locale: language.current }, isWanted))) return false;
+    setProblem(undefined);
+    return true;
+  }, []);
 
   const setOn = useCallback(
     async (on: boolean) => {
-      setIsBusy(true);
-      try {
-        if (on) {
-          save((await register(true)) ? PushSettingEnum.On : PushSettingEnum.Off);
-        } else {
-          save(PushSettingEnum.Off);
-          setProblem(undefined);
-          await clearPushToken().catch(() => undefined);
-        }
-      } catch {
+      const mine = ++attempt.current;
+      if (!on) {
         save(PushSettingEnum.Off);
-      } finally {
+        setProblem(undefined);
         setIsBusy(false);
+        // what fails is tried again (below); the switch doesn't wait for it
+        void release();
+        return;
       }
+      const owner = account.current;
+      if (!owner) return;
+      const previous = choice.current;
+      choice.current = PushSettingEnum.On;
+      setIsBusy(true);
+      const isRegistered = await register(true).catch(() => false);
+      if (attempt.current !== mine) return;
+      setIsBusy(false);
+      // signed out meanwhile: no answer about the choice
+      if (account.current !== owner) choice.current = previous;
+      else save(isRegistered ? PushSettingEnum.On : PushSettingEnum.Off);
+      // the server may have done it even when the answer got lost
+      if (!isRegistered) void release();
     },
-    [register, save],
+    [register, release, save],
   );
 
   const askOnce = useCallback(async () => {
-    if (isLoaded && setting === undefined && isAuthenticated) await setOn(true);
-  }, [isLoaded, setting, isAuthenticated, setOn]);
-
-  const forgetAccount = useCallback(async () => {
-    await clearPushToken().catch(() => undefined);
-  }, []);
+    if (isLoaded && setting === undefined && userId) await setOn(true);
+  }, [isLoaded, setting, userId, setOn]);
 
   useEffect(() => {
     void StorageServices.get<PushSettingEnum>(PUSH_STORAGE_KEY).then((saved) => {
+      choice.current = saved ?? undefined;
       setSetting(saved ?? undefined);
       setIsLoaded(true);
     });
   }, []);
 
-  // quietly, never asking: on launch, sign-in and a language change
+  // on launch, sign-in, sign-out and a language change: an account that left
+  // is taken off this phone, the one here registered (quietly, never asking)
   useEffect(() => {
+    account.current = userId;
+    language.current = locale;
+    if (!isLoaded || !isAccountKnown) return;
+    void release();
     // register sets state only after its awaits, never synchronously
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (isAuthenticated && setting === PushSettingEnum.On) void register(false).catch(() => undefined);
-  }, [isAuthenticated, setting, register]);
+    void register(false).catch(() => undefined);
+  }, [isLoaded, isAccountKnown, userId, locale, release, register]);
+
+  // removals that failed, again each time the app comes back
+  useEffect(() => {
+    if (!isLoaded || !isAccountKnown) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void release();
+    });
+    return () => subscription.remove();
+  }, [isLoaded, isAccountKnown, release]);
 
   // a tap on a notification (also the one that opened the app)
   useEffect(() => {
@@ -102,8 +137,8 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   }, [lastResponse]);
 
   const value = useMemo<IPushContextValue>(
-    () => ({ isOn: setting === PushSettingEnum.On, problem, isBusy, setOn, askOnce, forgetAccount }),
-    [setting, problem, isBusy, setOn, askOnce, forgetAccount],
+    () => ({ isOn: setting === PushSettingEnum.On, problem, isBusy, setOn, askOnce }),
+    [setting, problem, isBusy, setOn, askOnce],
   );
 
   return <PushContext.Provider value={value}>{children}</PushContext.Provider>;

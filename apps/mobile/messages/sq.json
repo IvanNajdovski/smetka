@@ -1,5 +1,7 @@
 {
   "ProductActions": {
+    "loadError": "Të preferuarat dhe njoftimet nuk u ngarkuan.",
+    "retry": "Provo sërish",
     "addedTo": "Shtuar te {list}",
     "listAdd": "Shto në listë",
     "listRemove": "Hiq nga lista",
@@ -266,6 +268,7 @@
     "continueShopping": "Vazhdo blerjet · {done} nga {total}"
   },
   "Me": {
+    "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",
     "title": "Profili",
     "signedInAs": "Keni hyrë si {email}",
     "signedOutTitle": "Llogaria juaj",

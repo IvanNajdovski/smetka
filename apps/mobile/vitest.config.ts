@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Unit tests run in plain Node: pure helpers, and the shopping list provider
+// Unit tests run in plain Node: pure helpers, and providers and hooks
 // with react-native and the API mocked. Screens/components need a device or a
 // dev build; see CLAUDE.md.
 export default defineConfig({

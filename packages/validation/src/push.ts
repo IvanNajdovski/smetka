@@ -10,3 +10,11 @@ export const pushTokenSchema = z.object({
   locale: z.enum(['mk', 'en', 'sq']),
 });
 export type TPushTokenInput = z.infer<typeof pushTokenSchema>;
+
+// POST /push/token/remove: this phone gets no more of this account's
+// notifications. Without signing in: having the token is the proof
+export const removePushTokenSchema = z.object({
+  token: pushTokenSchema.shape.token,
+  userId: z.string().uuid(),
+});
+export type TRemovePushTokenInput = z.infer<typeof removePushTokenSchema>;

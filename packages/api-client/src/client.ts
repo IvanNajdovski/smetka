@@ -171,6 +171,7 @@ import type {
   TCreateProductReportInput,
   TListReportsQueryInput,
   TPushTokenInput,
+  TRemovePushTokenInput,
   TNotificationPageQuery,
   TMarkNotificationsReadInput,
   TNotificationPreferencesInput,
@@ -330,9 +331,10 @@ export class ApiClient {
     return this.post('/push/token', input);
   }
 
-  /** no more push notifications for this account (notifications off, or sign-out) */
-  clearPushToken(): Promise<void> {
-    return this.delete('/push/token');
+  /** no more push notifications for this account on this phone; works signed out,
+   *  and leaves another account's or phone's registration alone */
+  removePushToken(input: TRemovePushTokenInput): Promise<void> {
+    return this.post('/push/token/remove', input);
   }
 
   health(): Promise<{ status: string }> {

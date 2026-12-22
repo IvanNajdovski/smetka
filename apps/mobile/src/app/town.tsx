@@ -18,11 +18,11 @@ const TownScreen = () => {
   const { town: savedTown, shop, loaded, update, busy, error, retry } = useUserSettings();
   const place = savedShopPlace(shop, savedTown);
   const town = place && 'town' in place ? place.town : undefined;
-  // before the settings load, saving would wipe the other shopping prefs
+  // not before the settings load: which town is picked isn't known yet
   const isDisabled = busy || !loaded;
   const handlePick = (next?: string) => {
     if (isDisabled) return;
-    update(shopPlacePatch(shop, next ? { town: next } : undefined), { onSuccess: () => router.back() });
+    update(shopPlacePatch(next ? { town: next } : undefined), { onSuccess: () => router.back() });
   };
 
   return (

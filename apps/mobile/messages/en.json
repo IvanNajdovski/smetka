@@ -1,5 +1,7 @@
 {
   "ProductActions": {
+    "loadError": "Couldn't load your favourites and alerts.",
+    "retry": "Try again",
     "addedTo": "Added to {list}",
     "listAdd": "Add to list",
     "listRemove": "Remove from list",
@@ -266,6 +268,7 @@
     "continueShopping": "Continue shopping · {done} of {total}"
   },
   "Me": {
+    "accountError": "Couldn't load your account. You're still signed in.",
     "title": "Me",
     "signedInAs": "Signed in as {email}",
     "signedOutTitle": "Your account",

@@ -331,8 +331,11 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   Me > Town. The place and prefs are `useUserSettings`' `shop` (the
   account's, else `smetka.shop.prefs`); a town saved before prefs existed
   still counts. With none saved, Shopping plans from the quiet position
-  like Home, for that visit only (`withoutQuietPlace` keeps it out of
-  saves). `hooks/use-shop-plan` asks `POST /shop/plan` for every
+  like Home, for that visit only. `useUserSettings().update({ shop })`
+  takes only the prefs that change and puts them on the saved ones (read
+  first if they haven't loaded), since the API replaces `shop` whole;
+  `hooks/use-shop-prefs` shows a change while it's being saved, and the
+  saved ones again after. `hooks/use-shop-plan` asks `POST /shop/plan` for every
   line, ticked ones too (quantities settle 600 ms; the lines are debounced
   as one string, never a fresh array, or it would re-render forever), and
   `recommendedPlan` picks the one answer (a preferred chain: the account's
@@ -380,8 +383,14 @@ When the app asks for permission:
 
 It never asks at launch. While notifications are on and someone is signed
 in, the token and the app's language go to `POST /push/token` on launch,
-on sign-in and on a language change. Sign-out clears the token on the
-server first; the phone keeps its choice. A tap opens the notification's
+on sign-in and on a language change. The accounts it was registered for
+are kept in `smetka.push.registrations` (`Push.context.registrations.ts`)
+until `POST /push/token/remove` confirms they're off: after Off or a
+sign-out, again on each launch and return to the app. That call needs no
+sign-in and names the account, so sign-out never waits for it and it can't
+touch the next account. Requests go one at a time, and a registration
+checks the choice and account again when its turn comes. The phone keeps
+its choice on sign-out. A tap opens the notification's
 `data.url`. Android uses the `default` channel.
 
 **Needs the owner's accounts:** an EAS project id (`expo.extra.eas.projectId`
@@ -520,7 +529,8 @@ needs two photos isn't supported yet (one photo per receipt).
 ## Tests
 
 `vitest` runs `src/**/*.spec.{ts,tsx}` in plain Node: pure helpers, the
-capture reducer and the shopping list provider (`react-native` mocked,
+capture reducer, and the shopping list, push and auth providers and
+`use-shop-prefs` (`react-native` mocked,
 `react-test-renderer`). There's no
 component/screen test setup (`jest-expo` + React Native Testing Library
 would be the next step if one is needed).

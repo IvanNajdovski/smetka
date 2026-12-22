@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, HttpCode, Post, UseGuards } from '@nestjs/common';
 
-import { pushTokenSchema } from '@smetka/validation';
-import type { TPushTokenInput } from '@smetka/validation';
+import { pushTokenSchema, removePushTokenSchema } from '@smetka/validation';
+import type { TPushTokenInput, TRemovePushTokenInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -11,11 +11,11 @@ import { PushService } from './push.service.js';
 
 /** The app's push token (docs/tasks/mobile-app.md, step 6). The daily sender runs in the worker. */
 @Controller('push')
-@UseGuards(JwtAuthGuard)
 export class PushController {
   constructor(private readonly pushService: PushService) {}
 
   @Post('token')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(204)
   async setToken(
     @CurrentUser() user: IAuthenticatedUser,
@@ -24,7 +24,17 @@ export class PushController {
     await this.pushService.setToken(user.sub, body);
   }
 
+  /** no guard: a phone signed out (or offline when it was) still gets its
+   *  registration removed; it proves itself with the token */
+  @Post('token/remove')
+  @HttpCode(204)
+  async removeToken(@Body(new ZodValidationPipe(removePushTokenSchema)) body: TRemovePushTokenInput) {
+    await this.pushService.removeToken(body);
+  }
+
+  /** app builds from before token/remove */
   @Delete('token')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(204)
   async clearToken(@CurrentUser() user: IAuthenticatedUser) {
     await this.pushService.clearToken(user.sub);

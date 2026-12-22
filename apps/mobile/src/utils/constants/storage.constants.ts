@@ -10,3 +10,5 @@ export const SHOP_PREFS_STORAGE_KEY = 'smetka.shop.prefs';
 /** the account's list that is open (apps/web's smetka.list.current) */
 export const SHOPPING_LIST_CURRENT_STORAGE_KEY = 'smetka.list.current';
 export const PUSH_STORAGE_KEY = 'smetka.push';
+/** accounts the server may send this phone notifications for (Push.context.registrations.ts) */
+export const PUSH_REGISTRATIONS_STORAGE_KEY = 'smetka.push.registrations';

@@ -1,5 +1,7 @@
 {
   "ProductActions": {
+    "loadError": "Омилените и известувањата не се вчитаа.",
+    "retry": "Обиди се повторно",
     "addedTo": "Додадено во {list}",
     "listAdd": "Додај во листа",
     "listRemove": "Отстрани од листата",
@@ -266,6 +268,7 @@
     "continueShopping": "Продолжи со пазарувањето · {done} од {total}"
   },
   "Me": {
+    "accountError": "Сметката не се вчита. Сè уште си најавен/а.",
     "title": "Профил",
     "signedInAs": "Најавени сте како {email}",
     "signedOutTitle": "Вашата сметка",

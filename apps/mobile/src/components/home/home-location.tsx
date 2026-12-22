@@ -17,9 +17,8 @@ interface Props {
 }
 export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
   const t = useTranslations();
-  // saved as the one shopping place; not before the settings load, or the
-  // other shopping prefs would be wiped
-  const { update, shop, loaded } = useUserSettings();
+  // saved as the one shopping place
+  const { update, ready } = useUserSettings();
   const towns = useShopTownsQuery(true);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<LocationResultEnum>();
@@ -31,7 +30,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
       setError(result.status);
       return;
     }
-    if (loaded) update(shopPlacePatch(shop, { lat: result.lat, lng: result.lng, label: 'gps' }));
+    if (ready) update(shopPlacePatch({ lat: result.lat, lng: result.lng, label: 'gps' }));
     onChoose({ lat: result.lat, lng: result.lng });
   };
   return (
@@ -59,7 +58,7 @@ export function HomeLocation({ place, loading, onChoose, onClose }: Props) {
               locationError={error}
               onUseLocation={locate}
               onPickTown={({ town }) => {
-                if (loaded) update(shopPlacePatch(shop, { town }));
+                if (ready) update(shopPlacePatch({ town }));
                 onChoose({ town });
               }}
             />

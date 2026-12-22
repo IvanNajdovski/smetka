@@ -45,7 +45,7 @@ export const ShopRecommendationCard = ({
     const result = await LocationServices.getCurrentPosition();
     setIsLocating(false);
     if (result.status === LocationResultEnum.Ok)
-      shop.savePrefs({ ...shop.prefs, place: { lat: result.lat, lng: result.lng, label: 'gps' } });
+      shop.savePrefs({ place: { lat: result.lat, lng: result.lng, label: 'gps' } });
     else setLocationError(result.status);
   };
 
@@ -65,7 +65,7 @@ export const ShopRecommendationCard = ({
             isLocating={isLocating}
             locationError={locationError}
             onUseLocation={() => void locate()}
-            onPickTown={(town) => shop.savePrefs({ ...shop.prefs, place: { town: town.town } })}
+            onPickTown={(town) => shop.savePrefs({ place: { town: town.town } })}
           />
         </>
       ) : shop.isLoading ? (

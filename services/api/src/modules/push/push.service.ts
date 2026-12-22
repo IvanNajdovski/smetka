@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
-import type { TPushTokenInput } from '@smetka/validation';
+import type { TPushTokenInput, TRemovePushTokenInput } from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { appUsers } from '../database/schema.js';
@@ -20,6 +20,15 @@ export class PushService {
         .set({ pushToken: input.token, pushLocale: input.locale })
         .where(eq(appUsers.id, userId));
     });
+  }
+
+  /** only while the account still has this very token: a late removal never
+   *  silences the account's other phone or the phone's next account */
+  async removeToken({ token, userId }: TRemovePushTokenInput): Promise<void> {
+    await this.db
+      .update(appUsers)
+      .set({ pushToken: null })
+      .where(and(eq(appUsers.id, userId), eq(appUsers.pushToken, token)));
   }
 
   async clearToken(userId: string): Promise<void> {

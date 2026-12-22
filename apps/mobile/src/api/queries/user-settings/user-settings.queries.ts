@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
-import type { IShopPrefs } from '@smetka/shared-types';
+import type { IShopPrefs, IUserSettings } from '@smetka/shared-types';
 import type { TUserSettingsPatch } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
@@ -26,17 +26,24 @@ export const usePhoneSettings = (enabled: boolean) =>
     enabled,
   });
 
+interface ISettingsChange {
+  owner: string;
+  patch: TUserSettingsPatch;
+}
+
 export function useUserSettings() {
   const { user: currentUser, isHydrated, accessToken } = useAuth();
   const user = accessToken ? currentUser : undefined;
   const client = useQueryClient();
   const t = useTranslations();
-  const key = ['user-settings', user?.id ?? 'guest'];
+  const owner = user?.id ?? 'guest';
+  const key = ['user-settings', owner];
   const enabled = isHydrated && (!accessToken || !!user);
+  const read = () => (user ? apiClient.getUserSettings() : guestSettings());
   const query = useQuery({
     queryKey: key,
     enabled,
-    queryFn: () => (user ? apiClient.getUserSettings() : guestSettings()),
+    queryFn: read,
     staleTime: 15000,
   });
   const { refetch } = query;
@@ -46,10 +53,16 @@ export function useUserSettings() {
     }, [enabled, refetch]),
   );
   // One save at a time, in order: a second pick made while the first is saving waits for it, so the
-  // last answer (the one written to the cache) is always the latest choice.
+  // last answer (the one written to the cache) is always the latest choice. `shop` holds only the
+  // prefs that change (undefined clears one): the API replaces them whole, so they're put on the
+  // saved ones when it's their turn, read first when they haven't loaded.
   const save = useMutation({
     scope: { id: 'user-settings' },
-    mutationFn: async (input: TUserSettingsPatch) => {
+    mutationFn: async ({ patch, ...from }: ISettingsChange) => {
+      // another account signed in while it waited
+      if (from.owner !== owner) throw new Error('Account changed');
+      const saved = patch.shop && (client.getQueryData<IUserSettings>(key) ?? (await read()));
+      const input = saved ? { ...patch, shop: { ...saved.shop, ...patch.shop } } : patch;
       if (user) return apiClient.updateUserSettings(input);
       if (input.town === null) await StorageServices.delete(SHOP_TOWN_STORAGE_KEY);
       else if (input.town) await StorageServices.set(SHOP_TOWN_STORAGE_KEY, input.town);
@@ -57,12 +70,17 @@ export function useUserSettings() {
       if (input.shop) await StorageServices.set(SHOP_PREFS_STORAGE_KEY, input.shop);
       return guestSettings();
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data, from) => {
+      if (from.owner !== owner) return;
       await client.cancelQueries({ queryKey: key });
       client.setQueryData(key, data);
     },
-    onError: () => Alert.alert(t('Me.settingsError')),
+    onError: (_error, from) => {
+      if (from.owner === owner) Alert.alert(t('Me.settingsError'));
+    },
   });
+  const update = (patch: TUserSettingsPatch, options?: { onSuccess?: () => void; onSettled?: () => void }) =>
+    save.mutate({ owner, patch }, options);
   return {
     town: enabled ? (query.data?.town ?? undefined) : undefined,
     favourites: enabled ? (query.data?.favoriteChainIds ?? []) : [],
@@ -76,6 +94,8 @@ export function useUserSettings() {
     error: query.isError,
     /** reads the settings again after `error` */
     retry: () => void refetch(),
-    update: save.mutate,
+    update,
+    /** whose settings these are */
+    owner,
   };
 }
