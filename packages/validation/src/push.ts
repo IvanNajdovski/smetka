@@ -11,6 +11,14 @@ export const pushTokenSchema = z.object({
 });
 export type TPushTokenInput = z.infer<typeof pushTokenSchema>;
 
+// POST /push/token/renew: the app started; keeps a registration that is still
+// there up to date, never makes one (previousToken: the phone's token when
+// it registered, if that changed)
+export const renewPushTokenSchema = pushTokenSchema.extend({
+  previousToken: pushTokenSchema.shape.token.optional(),
+});
+export type TRenewPushTokenInput = z.infer<typeof renewPushTokenSchema>;
+
 // POST /push/token/remove: this phone gets no more of this account's
 // notifications. Without signing in: having the token is the proof
 export const removePushTokenSchema = z.object({

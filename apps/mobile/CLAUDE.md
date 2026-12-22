@@ -383,8 +383,12 @@ When the app asks for permission:
   in): On asks too.
 
 It never asks at launch. While notifications are on and someone is signed
-in, the token and the app's language go to `POST /push/token` on launch,
-on sign-in and on a language change. The accounts it was registered for
+in, the token and the app's language go to `POST /push/token` on sign-in,
+and to `POST /push/token/renew` on launch and on a language change. A
+renewal never makes a registration: when the server no longer has this
+phone for the account (turned off, or another phone took over; it keeps one
+phone per account), the choice becomes Off. One never confirmed is marked
+`isPending` and registered again instead. The accounts it was registered for
 are kept in `smetka.push.registrations` (`Push.context.registrations.ts`)
 until `POST /push/token/remove` confirms they're off: after Off or a
 sign-out, again on each launch and return to the app. That call needs no

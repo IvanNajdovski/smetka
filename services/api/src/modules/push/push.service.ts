@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 
-import type { TPushTokenInput, TRemovePushTokenInput } from '@smetka/validation';
+import type { TPushTokenInput, TRemovePushTokenInput, TRenewPushTokenInput } from '@smetka/validation';
 
 import type { TDrizzleDB } from '../database/drizzle.provider.js';
 import { appUsers } from '../database/schema.js';
@@ -19,6 +19,25 @@ export class PushService {
         .update(appUsers)
         .set({ pushToken: input.token, pushLocale: input.locale })
         .where(eq(appUsers.id, userId));
+    });
+  }
+
+  /** false, and nothing changed, unless this phone is the one the account has */
+  async renewToken(userId: string, { token, locale, previousToken }: TRenewPushTokenInput): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const renewed = await tx
+        .update(appUsers)
+        .set({ pushToken: token, pushLocale: locale })
+        .where(
+          and(eq(appUsers.id, userId), inArray(appUsers.pushToken, previousToken ? [token, previousToken] : [token])),
+        )
+        .returning({ id: appUsers.id });
+      if (renewed.length === 0) return false;
+      await tx
+        .update(appUsers)
+        .set({ pushToken: null })
+        .where(and(eq(appUsers.pushToken, token), ne(appUsers.id, userId)));
+      return true;
     });
   }
 

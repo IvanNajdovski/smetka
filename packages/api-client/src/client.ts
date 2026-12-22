@@ -101,6 +101,7 @@ import type {
   IProductAlertRules,
   IAlertStore,
   IWeeklySavings,
+  IPushRenewal,
 } from '@smetka/shared-types';
 import type {
   TAttachAliasInput,
@@ -172,6 +173,7 @@ import type {
   TListReportsQueryInput,
   TPushTokenInput,
   TRemovePushTokenInput,
+  TRenewPushTokenInput,
   TNotificationPageQuery,
   TMarkNotificationsReadInput,
   TNotificationPreferencesInput,
@@ -342,6 +344,11 @@ export class ApiClient {
   /** the signed-in phone's Expo push token and notification language; replaces an earlier one */
   setPushToken(input: TPushTokenInput): Promise<void> {
     return this.post('/push/token', input);
+  }
+
+  /** at launch: updates this phone's registration if it's still there, never makes one */
+  renewPushToken(input: TRenewPushTokenInput): Promise<IPushRenewal> {
+    return this.post('/push/token/renew', input);
   }
 
   /** no more push notifications for this account on this phone; works signed out,

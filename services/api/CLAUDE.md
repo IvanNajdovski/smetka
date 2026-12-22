@@ -475,7 +475,11 @@ overwritten and keep them until rescanned.
 
 `POST /push/token {token, locale}` stores the app's Expo push token in
 `app_users.push_token` and the language to write in, `push_locale`. A
-token moves to the account that registered it last. `POST
+token moves to the account that registered it last. The app sends that only
+when notifications are turned on or someone signs in; on launch it sends
+`POST /push/token/renew {token, locale, previousToken?}`, which updates a
+registration that's still there and answers `{registered}`, so an old
+"on" kept on a phone can't undo an Off. `POST
 /push/token/remove {token, userId}` clears it when notifications are turned
 off or the user signs out, only while that account still has that token. It
 takes no sign-in (the token is the proof), so the app can retry it later.

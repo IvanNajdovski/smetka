@@ -21,3 +21,8 @@ export interface IPushNotificationItem {
   /** the price before the promotion (promotions) */
   regularPrice?: number;
 }
+
+/** POST /push/token/renew: false when notifications were turned off, or moved to another phone */
+export interface IPushRenewal {
+  registered: boolean;
+}

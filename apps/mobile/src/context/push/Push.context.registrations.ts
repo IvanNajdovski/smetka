@@ -1,6 +1,6 @@
 import type { TPushTokenInput } from '@smetka/validation';
 
-import { removePushToken, setPushToken } from '@/api/services/push/push.service';
+import { removePushToken, renewPushToken, setPushToken } from '@/api/services/push/push.service';
 import { PUSH_REGISTRATIONS_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { StorageServices } from '@/utils/services/storage.services';
 
@@ -19,29 +19,61 @@ const inTurn = <T>(step: () => Promise<T>): Promise<T> => {
 interface IPushRegistration {
   userId: string;
   token?: string;
+  /** asked for, not confirmed yet */
+  isPending?: boolean;
 }
 
 const read = () => StorageServices.get<IPushRegistration[]>(PUSH_REGISTRATIONS_STORAGE_KEY);
 // an empty list is kept too: none at all means an app from before the list
 const write = (next: IPushRegistration[]) => StorageServices.set(PUSH_REGISTRATIONS_STORAGE_KEY, next);
 
-/** false when `isWanted` no longer holds, asked right before the request
- *  too (it goes out as whoever is signed in then); rejects when the
- *  request fails, or the phone can't store that it was made */
-export const registerPush = (userId: string, input: TPushTokenInput, isWanted: () => boolean): Promise<boolean> =>
+export enum PushRegisterResultEnum {
+  Registered = 'registered',
+  /** the server no longer has this phone for the account: turned off, or another phone took over */
+  Gone = 'gone',
+  /** `isWanted` no longer holds */
+  Unwanted = 'unwanted',
+}
+
+interface IRegisterOptions {
+  userId: string;
+  input: TPushTokenInput;
+  /** asked again right before the request: it goes out as whoever is signed in then */
+  isWanted: () => boolean;
+  /** turned on or signed in just now. Else the app only started, and an On
+   *  kept on the phone may be out of date: only renewed */
+  isNew: boolean;
+}
+
+/** rejects when the request fails, or the phone can't store that it was made */
+export const registerPush = ({ userId, input, isWanted, isNew }: IRegisterOptions): Promise<PushRegisterResultEnum> =>
   inTurn(async () => {
-    if (!isWanted()) return false;
-    const entry = { userId, token: input.token };
+    if (!isWanted()) return PushRegisterResultEnum.Unwanted;
+    const known = (await read()) ?? [];
+    const mine = known.filter((r) => r.userId === userId);
+    // one that was never confirmed is asked for again, not renewed
+    const isPending = isNew || mine.some((r) => r.isPending);
+    const entry: IPushRegistration = { userId, token: input.token };
     // one of this account's under another token stays until this one is in
-    const others = ((await read()) ?? []).filter((r) => r.userId !== userId || r.token !== input.token);
+    const others = known.filter((r) => r.userId !== userId || r.token !== input.token);
     // before asking: the answer may be lost, and a registration the phone
     // doesn't know of could never be taken off
-    if (!(await write([...others, entry]))) throw new Error('Registration not stored');
-    if (!isWanted()) return false;
-    await setPushToken(input);
+    const isNoted = !isPending && others.length < known.length;
+    if (!isNoted && !(await write([...others, isPending ? { ...entry, isPending } : entry])))
+      throw new Error('Registration not stored');
+    if (!isWanted()) return PushRegisterResultEnum.Unwanted;
+    if (isPending) await setPushToken(input);
+    else {
+      const previousToken = mine.find((r) => r.token && r.token !== input.token)?.token;
+      const { registered } = await renewPushToken({ ...input, previousToken });
+      if (!registered) {
+        await write(known.filter((r) => r.userId !== userId));
+        return PushRegisterResultEnum.Gone;
+      }
+    }
     // the server has a token on one account, and one token per account
     await write([...others.filter((r) => r.userId !== userId && r.token !== input.token), entry]);
-    return true;
+    return PushRegisterResultEnum.Registered;
   });
 
 interface IReleaseOptions {
@@ -63,9 +95,13 @@ export const releasePush = async ({ keep, legacy, findToken }: IReleaseOptions):
       const known = stored ?? (legacyId ? [{ userId: legacyId }] : []);
       const kept = keep();
       const left: IPushRegistration[] = [];
-      for (const { userId, token = found } of known) {
-        const isGone =
-          userId !== kept && !!token && (await removePushToken({ userId, token }).then(() => true, () => false));
+      for (const entry of known) {
+        const { userId, token = found } = entry;
+        if (userId === kept) {
+          left.push(entry);
+          continue;
+        }
+        const isGone = !!token && (await removePushToken({ userId, token }).then(() => true, () => false));
         if (!isGone) left.push({ userId, token });
       }
       if (known.length && (!stored || JSON.stringify(left) !== JSON.stringify(stored))) await write(left);

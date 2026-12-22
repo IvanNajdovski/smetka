@@ -11,14 +11,14 @@ import { SessionServices } from '@/utils/services/session.services';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { PushContext } from './Push.context';
-import { registerPush, releasePush } from './Push.context.registrations';
+import { PushRegisterResultEnum, registerPush, releasePush } from './Push.context.registrations';
 import { PushSettingEnum } from './Push.context.types';
 import type { IPushContextValue, IPushProviderProps } from './Push.context.types';
 
 // Push on the phone (docs/tasks/mobile-app.md, step 6): the choice is saved
-// on the phone; while it is on and someone is signed in, the token (and the
-// language to write in) goes to POST /push/token on every launch, sign-in
-// and language change, since a token can change. A tap opens the
+// on the phone. Turning it on, or signing in with it on, registers the token
+// (and the language to write in); a launch or a language change only renews
+// that, since the server's answer counts over an old choice on the phone. A tap opens the
 // notification's `url` (a product, the list or My products).
 export const PushProvider = ({ children }: IPushProviderProps) => {
   const { accessToken, user, isHydrated } = useAuth();
@@ -36,6 +36,8 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   // for a phone whose app chose before it kept its registrations: who it may be registered for
   const hadChoice = useRef(false);
   const lastAccount = useRef<string>(undefined);
+  // who was signed in (no one: undefined) when last known; unset until then
+  const seen = useRef<{ userId?: string }>(undefined);
   const session = useRef<number>(undefined);
   const attempt = useRef(0);
   // the choice still to be written on the phone, and the writes so far, in order
@@ -86,8 +88,10 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
     [],
   );
 
-  /** the token to the server; asks for permission only when `ask` */
-  const register = useCallback(async (ask: boolean): Promise<boolean> => {
+  /** the token to the server; asks for permission only when `ask`. Unless
+   *  `isNew`, one the server no longer has turns the choice Off */
+  const register = useCallback(async ({ ask, isNew }: { ask: boolean; isNew: boolean }): Promise<boolean> => {
+    const started = attempt.current;
     const owner = account.current;
     const startedIn = session.current;
     // the live session too: it changes before this provider hears of it
@@ -103,10 +107,14 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
       setProblem(result.status);
       return false;
     }
-    if (!(await registerPush(owner, { token: result.token, locale: language.current }, isWanted))) return false;
+    const input = { token: result.token, locale: language.current };
+    const outcome = await registerPush({ userId: owner, input, isWanted, isNew });
+    // not when it was switched meanwhile
+    if (outcome === PushRegisterResultEnum.Gone && isWanted() && attempt.current === started) save(PushSettingEnum.Off);
+    if (outcome !== PushRegisterResultEnum.Registered) return false;
     setProblem(undefined);
     return true;
-  }, []);
+  }, [save]);
 
   const setOn = useCallback(
     async (on: boolean) => {
@@ -124,7 +132,7 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
       const previous = choice.current;
       choice.current = PushSettingEnum.On;
       setIsBusy(true);
-      const isRegistered = await register(true).catch(() => false);
+      const isRegistered = await register({ ask: true, isNew: true }).catch(() => false);
       if (attempt.current !== mine) return;
       setIsBusy(false);
       // signed out meanwhile: no answer about the choice
@@ -150,17 +158,18 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   }, []);
 
   // on launch, sign-in, sign-out and a language change: an account that left
-  // is taken off this phone, the one here registered (quietly, never asking)
+  // is taken off this phone, the one here registered when it just signed in, else
+  // renewed (quietly, never asking)
   useEffect(() => {
     account.current = userId;
     session.current = SessionServices.currentSession();
     if (userId) lastAccount.current = userId;
     language.current = locale;
     if (!isLoaded || !isAccountKnown) return;
+    const isSignIn = !!seen.current && seen.current.userId !== userId;
+    seen.current = { userId };
     void release();
-    // register sets state only after its awaits, never synchronously
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void register(false).catch(() => undefined);
+    void register({ ask: false, isNew: isSignIn }).catch(() => undefined);
   }, [isLoaded, isAccountKnown, userId, locale, release, register]);
 
   // removals and a choice's write that failed, again each time the app comes back

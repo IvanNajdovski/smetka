@@ -23,7 +23,8 @@ const phone = vi.hoisted(() => ({
   heldWrite: undefined as Promise<void> | undefined,
 }));
 const server = vi.hoisted(() => ({
-  registered: new Set<string>(),
+  /** each account's phone token */
+  registered: new Map<string, string>(),
   isOffline: false,
   /** the next call's answer (or its failure) waits for this */
   held: undefined as Promise<void> | undefined,
@@ -71,21 +72,29 @@ vi.mock('@/utils/services/storage.services', () => ({
   },
 }));
 vi.mock('@/api/services/push/push.service', () => {
-  const call = async (name: string, run: () => void) => {
+  const call = async <T,>(name: string, run: () => T): Promise<T> => {
     server.log.push(name);
     const wait = server.held;
     server.held = undefined;
     await wait;
     if (server.isOffline) throw new Error('offline');
-    run();
+    return run();
+  };
+  const put = (user: string, token: string) => {
+    server.registered.forEach((other, id) => other === token && server.registered.delete(id));
+    server.registered.set(user, token);
   };
   return {
-    setPushToken: () =>
-      call('set', () => {
-        server.registered.clear();
-        server.registered.add(phone.user as string);
+    setPushToken: ({ token }: { token: string }) => call('set', () => put(phone.user as string, token)),
+    renewPushToken: ({ token, previousToken }: { token: string; previousToken?: string }) =>
+      call('renew', () => {
+        const user = phone.user as string;
+        const registered = [token, previousToken].includes(server.registered.get(user) ?? 'none');
+        if (registered) put(user, token);
+        return { registered };
       }),
-    removePushToken: ({ userId }: { userId: string }) => call(`remove ${userId}`, () => server.registered.delete(userId)),
+    removePushToken: ({ userId, token }: { userId: string; token: string }) =>
+      call(`remove ${userId}`, () => void (server.registered.get(userId) === token && server.registered.delete(userId))),
   };
 });
 
@@ -123,7 +132,13 @@ describe('PushProvider', () => {
     await act(async () => app?.update(tree()));
     await settle();
   };
-  const registered = () => [...server.registered];
+  const registered = () => [...server.registered.keys()];
+  /** signs in with notifications on, which registers; `start` alone is a launch */
+  const arrive = async () => {
+    phone.user = undefined;
+    await start();
+    await signIn('ana');
+  };
 
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -144,7 +159,7 @@ describe('PushProvider', () => {
   });
 
   it.each(['a restart', 'coming back to the app'])('a removal that failed is done after %s', async (when) => {
-    await start();
+    await arrive();
     expect(registered()).toEqual(['ana']);
     server.isOffline = true;
     await act(() => push.setOn(false));
@@ -164,7 +179,7 @@ describe('PushProvider', () => {
   };
 
   it.each(['Off', 'a sign-out'])('an app updated from before the list is still taken off by %s', async (how) => {
-    server.registered.add('ana');
+    server.registered.set('ana', TOKEN);
     phone.getToken = async () => ({ status: 'unavailable' });
     await start();
     if (how === 'Off') await act(() => push.setOn(false));
@@ -181,7 +196,7 @@ describe('PushProvider', () => {
   });
 
   it('an update with Off saved takes off what the old app could not', async () => {
-    server.registered.add('ana');
+    server.registered.set('ana', TOKEN);
     phone.store.set('smetka.push', 'off');
     await start();
     expect(registered()).toEqual([]);
@@ -189,10 +204,10 @@ describe('PushProvider', () => {
 
   it.each(['Off', 'a sign-out'])('nothing is registered that the phone could not note, so %s leaves none', async (how) => {
     phone.isStoreFull = true;
-    await start();
+    await arrive();
     expect(server.log).not.toContain('set');
     // registered before by the old app, though
-    server.registered.add('ana');
+    server.registered.set('ana', TOKEN);
     phone.isStoreFull = false;
     if (how === 'Off') await act(() => push.setOn(false));
     else await signIn(undefined);
@@ -204,7 +219,7 @@ describe('PushProvider', () => {
     let written = () => undefined as void;
     phone.store.set('smetka.push.registrations', []);
     phone.heldWrite = new Promise((resolve) => (written = () => resolve()));
-    await start();
+    await arrive();
     expect(phone.heldWrite).toBeUndefined();
     phone.getToken = async () => ({ status: 'unavailable' });
     await signIn(undefined);
@@ -221,7 +236,7 @@ describe('PushProvider', () => {
     let written = () => undefined as void;
     phone.heldWrite = new Promise((resolve) => (written = () => resolve()));
     phone.store.set('smetka.push.registrations', []);
-    await start();
+    await arrive();
     phone.session += 1;
     phone.user = 'bo';
     written();
@@ -232,16 +247,18 @@ describe('PushProvider', () => {
   it('a new phone token noted but never sent keeps the old registration removable', async () => {
     const old = { userId: 'ana', token: 'ExponentPushToken[old]' };
     phone.store.set('smetka.push.registrations', [old]);
+    server.registered.set('ana', old.token);
     server.isOffline = true;
     await start();
     expect(phone.store.get('smetka.push.registrations')).toEqual([old, { userId: 'ana', token: TOKEN }]);
     server.isOffline = false;
     await restart();
     expect(phone.store.get('smetka.push.registrations')).toEqual([{ userId: 'ana', token: TOKEN }]);
+    expect(server.registered.get('ana')).toBe(TOKEN);
   });
 
   it('Off that could not be written stays off after a restart', async () => {
-    await start();
+    await arrive();
     phone.isStoreFull = true;
     await act(() => push.setOn(false));
     await settle();
@@ -253,7 +270,7 @@ describe('PushProvider', () => {
   });
 
   it.each(['a tap', 'coming back to the app'])('says when Off could not be stored at all, and stores it after %s', async (how) => {
-    await start();
+    await arrive();
     phone.isStoreFull = true;
     phone.isStoreLocked = true;
     await act(() => push.setOn(false));
@@ -270,9 +287,84 @@ describe('PushProvider', () => {
     expect(registered()).toEqual([]);
   });
 
+  it('Off the phone could not store at all holds after a restart, also with a full store', async () => {
+    await arrive();
+    phone.isStoreFull = true;
+    phone.isStoreLocked = true;
+    await act(() => push.setOn(false));
+    await settle();
+    expect(phone.store.get('smetka.push')).toBe('on');
+    await restart();
+    expect(push.isOn).toBe(false);
+    expect(registered()).toEqual([]);
+    phone.isStoreFull = false;
+    phone.isStoreLocked = false;
+    await restart();
+    expect(push.isOn).toBe(false);
+    expect(phone.store.get('smetka.push')).toBe('off');
+    expect(registered()).toEqual([]);
+  });
+
+  it('a launch renews what is there and leaves it on', async () => {
+    await arrive();
+    server.log = [];
+    await restart();
+    expect(server.log).toEqual(['renew']);
+    expect(push.isOn).toBe(true);
+    expect(registered()).toEqual(['ana']);
+  });
+
+  it('another phone that took over turns this one off, and stays registered', async () => {
+    await arrive();
+    server.registered.set('ana', 'ExponentPushToken[other]');
+    await restart();
+    expect(push.isOn).toBe(false);
+    expect(server.registered.get('ana')).toBe('ExponentPushToken[other]');
+  });
+
+  it('a launch that cannot reach the server changes nothing', async () => {
+    await arrive();
+    server.isOffline = true;
+    await restart();
+    expect(push.isOn).toBe(true);
+    server.isOffline = false;
+    await restart();
+    expect(push.isOn).toBe(true);
+    expect(registered()).toEqual(['ana']);
+  });
+
+  it('a sign-in whose registration failed is registered at the next launch', async () => {
+    phone.user = undefined;
+    await start();
+    server.isOffline = true;
+    await signIn('ana');
+    expect(registered()).toEqual([]);
+    server.isOffline = false;
+    await restart();
+    expect(push.isOn).toBe(true);
+    expect(registered()).toEqual(['ana']);
+  });
+
+  it('switched off and on during a slow renewal ends on', async () => {
+    await arrive();
+    server.registered.clear();
+    const answer = hold();
+    await restart();
+    let done: Promise<void> | undefined;
+    await act(async () => {
+      await push.setOn(false);
+      done = push.setOn(true);
+    });
+    answer();
+    await act(async () => done);
+    await settle();
+    expect(push.isOn).toBe(true);
+    expect(registered()).toEqual(['ana']);
+  });
+
   it('a full store after the server registered it loses nothing', async () => {
     const answer = hold();
-    await start();
+    await arrive();
     phone.isStoreFull = true;
     answer();
     await settle();
@@ -286,7 +378,7 @@ describe('PushProvider', () => {
   it('a phone token that comes after Off is never registered', async () => {
     let answer = () => undefined as void;
     phone.getToken = () => new Promise((resolve) => (answer = () => resolve({ status: 'ok', token: TOKEN })));
-    await start();
+    await arrive();
     await act(() => push.setOn(false));
     await settle();
     answer();
@@ -297,7 +389,7 @@ describe('PushProvider', () => {
 
   it('Off during a slow registration still wins', async () => {
     const answer = hold();
-    await start();
+    await arrive();
     expect(server.log).toEqual(['set']);
     await act(() => push.setOn(false));
     answer();
@@ -307,7 +399,7 @@ describe('PushProvider', () => {
   });
 
   it('signing out takes the account off without holding anything up, also offline', async () => {
-    await start();
+    await arrive();
     server.isOffline = true;
     await signIn(undefined);
     expect(registered()).toEqual(['ana']);
@@ -317,7 +409,7 @@ describe('PushProvider', () => {
   });
 
   it("the last account's late removal leaves the next one registered", async () => {
-    await start();
+    await arrive();
     const answer = hold();
     await signIn(undefined);
     await signIn('bo');
@@ -328,7 +420,7 @@ describe('PushProvider', () => {
   });
 
   it("an account whose profile didn't load keeps its notifications", async () => {
-    await start();
+    await arrive();
     phone.isProfileMissing = true;
     await restart();
     expect(registered()).toEqual(['ana']);

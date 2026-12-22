@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, HttpCode, Post, UseGuards } from '@nestjs/common';
 
-import { pushTokenSchema, removePushTokenSchema } from '@smetka/validation';
-import type { TPushTokenInput, TRemovePushTokenInput } from '@smetka/validation';
+import type { IPushRenewal } from '@smetka/shared-types';
+import { pushTokenSchema, removePushTokenSchema, renewPushTokenSchema } from '@smetka/validation';
+import type { TPushTokenInput, TRemovePushTokenInput, TRenewPushTokenInput } from '@smetka/validation';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -22,6 +23,17 @@ export class PushController {
     @Body(new ZodValidationPipe(pushTokenSchema)) body: TPushTokenInput,
   ) {
     await this.pushService.setToken(user.sub, body);
+  }
+
+  /** at launch: an old "on" kept on the phone can't undo an Off */
+  @Post('token/renew')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async renewToken(
+    @CurrentUser() user: IAuthenticatedUser,
+    @Body(new ZodValidationPipe(renewPushTokenSchema)) body: TRenewPushTokenInput,
+  ): Promise<IPushRenewal> {
+    return { registered: await this.pushService.renewToken(user.sub, body) };
   }
 
   /** no guard: a phone signed out (or offline when it was) still gets its
