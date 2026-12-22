@@ -341,6 +341,26 @@ describe('ShoppingListProvider', () => {
     expect(value.saveState).toBe('saved');
   });
 
+  it.each(['saving another list', 'switching lists'])("%s doesn't stop a failed save's retry", async (action) => {
+    server.state.lists.ana.push(list('A2'));
+    await open();
+    server.state.failing.add('save');
+    await edit('bread');
+    await wait(700);
+    expect(value.saveState).toBe('failed');
+    server.state.failing.delete('save');
+    if (action === 'switching lists') await act(async () => value.switchList('A2'));
+    else {
+      await act(async () => value.editList('A2', { items: [line('tea')] }));
+      await wait(700);
+      expect(onServer('ana', 'A2')).toEqual(['tea']);
+    }
+    expect(onServer('ana', 'A')).toEqual(['milk']);
+    await wait(16_000);
+    expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
+    expect(value.saveState).toBe('saved');
+  });
+
   it("the last list stays when its replacement can't be created", async () => {
     await open();
     server.state.failing.add('create');

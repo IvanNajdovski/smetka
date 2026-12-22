@@ -49,11 +49,11 @@ export const ShopRecommendationCard = ({ shop, budget, onOptions }: IShopRecomme
             <p className="text-xs text-slate">{t('foundOf', { found: shop.covered, total: shop.productCount })}</p>
             <ReasonNote reason={shop.reason} />
           </div>
-          <div className="shrink-0 text-right">
+          <div className="max-w-[45%] shrink-0 text-right">
             <p className="text-xl font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums">
               {formatDenars(trip.total, locale)}
             </p>
-            <BudgetNote total={trip.total} budget={budget} />
+            <BudgetNote total={trip.total} budget={budget} unpriced={trip.missingIds.length} />
           </div>
         </div>
       )}

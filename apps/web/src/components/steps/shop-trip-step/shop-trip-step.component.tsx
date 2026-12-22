@@ -66,7 +66,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
             </p>
             {spent > 0 ? <p className="text-xs text-slate">{t('inBasket', { amount: formatDenars(spent, locale) })}</p> : null}
           </div>
-          {total !== undefined ? <BudgetNote total={total} budget={session.budget} /> : null}
+          {total !== undefined ? <BudgetNote total={total} budget={session.budget} unpriced={trip?.missingIds.length ?? 0} /> : null}
         </div>
         <div className="mt-3 flex items-center gap-3">
           <div

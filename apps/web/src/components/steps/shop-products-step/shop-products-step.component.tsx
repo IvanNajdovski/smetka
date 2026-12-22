@@ -204,7 +204,7 @@ export const ShopProductsStep = ({
                 ? `${t('itemsTitle', { count: session.items.length })} · ${formatDenars(total, locale)}`
                 : t('itemsTitle', { count: session.items.length })
             }
-            detail={total !== undefined && session.budget ? <BudgetNote total={total} budget={session.budget} /> : undefined}
+            detail={total !== undefined && session.budget ? <BudgetNote total={total} budget={session.budget} unpriced={shop.tripSummary?.missingIds.length ?? 0} /> : undefined}
             actionLabel={startLabel}
             onAction={onStart}
             isDisabled={isStartDisabled}

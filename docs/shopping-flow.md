@@ -132,7 +132,8 @@ Built, on web and mobile; this plan reorganises it rather than replacing it.
   When set, show **Estimated 1,240 / 2,000 den** on the plan and **In basket
   740 / 2,000 den** while shopping. A missing price makes the estimate low,
   so the budget line carries the coverage too: **Estimated 1,240 / 2,000
-  den · 15 of 17 priced**. Allow shoppers to exceed the budget without a
+  den · 15 of 17 priced**, and what's left is **300 den left for 2 products
+  without a price**, never "under budget". Allow shoppers to exceed the budget without a
   prompt. Clearing it hides the indicator.
 - When nothing matches, say so and offer the two fixes in place: **Show
   stores up to 10 km** and **Include all markets**. The basket stays.

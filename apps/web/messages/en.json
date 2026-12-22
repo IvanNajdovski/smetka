@@ -1662,6 +1662,7 @@
     "budgetPlaceholder": "No budget",
     "budgetShort": "Budget {amount}",
     "budgetLeft": "{amount} under budget",
+    "budgetLeftPartial": "{amount} left for {count, plural, one {# product} other {# products}} without a price",
     "budgetOver": "{amount} over budget",
     "settingsError": "Couldn't save your chains. Try again.",
     "shopFrom": "Shop from",

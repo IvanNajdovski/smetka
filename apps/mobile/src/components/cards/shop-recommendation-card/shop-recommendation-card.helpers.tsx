@@ -7,12 +7,19 @@ import { formatDenars } from '@/utils/helpers/format.helpers';
 
 import type { IBudgetNoteProps } from './shop-recommendation-card.types';
 
-/** "120 ден under budget" (teal) or "40 ден over budget" (danger); nothing without a budget */
-export const BudgetNote = ({ total, budget }: IBudgetNoteProps) => {
+/** "120 ден under budget" (teal) or "40 ден over budget" (danger); nothing without a budget.
+ *  With products unpriced, what's left isn't spare: it has to cover them */
+export const BudgetNote = ({ total, budget, unpriced }: IBudgetNoteProps) => {
   const t = useTranslations('Shop');
   const { locale } = useLocale();
   if (!budget) return null;
   const left = budget - total;
+  if (left >= 0 && unpriced > 0)
+    return (
+      <Text className="shrink text-right text-sm text-slate">
+        {t('budgetLeftPartial', { amount: formatDenars(left, locale), count: unpriced })}
+      </Text>
+    );
   return (
     <Text className={`text-sm font-medium ${left < 0 ? 'text-danger' : 'text-teal'}`}>
       {t(left < 0 ? 'budgetOver' : 'budgetLeft', { amount: formatDenars(Math.abs(left), locale) })}

@@ -1662,6 +1662,7 @@
     "budgetPlaceholder": "Без буџет",
     "budgetShort": "Буџет {amount}",
     "budgetLeft": "{amount} под буџетот",
+    "budgetLeftPartial": "{amount} остануваат за {count, plural, one {# производ} other {# производи}} без цена",
     "budgetOver": "{amount} над буџетот",
     "settingsError": "Синџирите не се зачуваа. Обидете се повторно.",
     "shopFrom": "Купувам од",

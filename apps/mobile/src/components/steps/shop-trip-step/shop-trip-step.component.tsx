@@ -52,7 +52,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
               <Text className="text-xs text-slate">{t('inBasket', { amount: formatDenars(spent, locale) })}</Text>
             ) : null}
           </View>
-          {trip ? <BudgetNote total={trip.total} budget={session.budget} /> : null}
+          {trip ? <BudgetNote total={trip.total} budget={session.budget} unpriced={trip.missing.length} /> : null}
         </View>
         <View className="h-2 overflow-hidden rounded-full bg-line">
           <View className="h-2 bg-teal" style={{ width: `${(100 * done) / session.items.length}%` }} />

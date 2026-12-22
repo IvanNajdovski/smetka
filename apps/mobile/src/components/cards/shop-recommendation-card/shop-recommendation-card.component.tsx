@@ -92,7 +92,7 @@ export const ShopRecommendationCard = ({ shop, budget, total, onOptions, onPick 
               <Text className="text-2xl font-semibold text-foreground">{formatDenars(trip.total, locale)}</Text>
               <Text className="text-xs text-slate">{t('foundOf', { found: total - trip.missing.length, total })}</Text>
             </View>
-            <BudgetNote total={trip.total} budget={budget} />
+            <BudgetNote total={trip.total} budget={budget} unpriced={trip.missing.length} />
           </View>
           <ReasonNote reason={shop.reason} />
           {altText && altChoice ? (

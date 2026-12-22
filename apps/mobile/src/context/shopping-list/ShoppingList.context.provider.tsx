@@ -184,11 +184,18 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       if (requeue === true)
         for (const [id, items] of unsaved.current)
           if (!saving.current.has(id) && !pending.current.has(id)) pending.current.set(id, items);
+      // once nothing is being written: what failed, whichever list was saved
+      // since, is tried again
+      const settle = () => {
+        if (saving.current.size) return;
+        setSaveState(unsaved.current.size ? 'failed' : 'saved');
+        clearTimeout(retryTimer.current);
+        if (unsaved.current.size) retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
+      };
       const writes = [...pending.current];
       pending.current.clear();
       if (writes.length === 0) {
-        // the last ones may have turned out to be on the server already
-        if (saving.current.size === 0 && unsaved.current.size === 0) setSaveState('saved');
+        settle();
         return;
       }
       setSaveState('saving');
@@ -220,11 +227,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             }
             throw error;
           })
-          .catch(() => {
-            if (session.current !== owner) return;
-            clearTimeout(retryTimer.current);
-            retryTimer.current = setTimeout(() => flushNow(true), SHOPPING_LIST_RETRY_MS);
-          })
+          // still in `unsaved`: settle tries it again
+          .catch(() => undefined)
           .finally(() => {
             if (saving.current.get(id) === write) saving.current.delete(id);
             if (session.current !== owner) return;
@@ -232,7 +236,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             if (pending.current.size) {
               clearTimeout(timer.current);
               timer.current = setTimeout(flushNow, SHOPPING_LIST_SAVE_DELAY_MS);
-            } else if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
+            } else settle();
           });
         saving.current.set(id, write);
       }
