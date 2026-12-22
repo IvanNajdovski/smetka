@@ -196,7 +196,8 @@ export const ProductActions = ({ children, marks = 'above', goldProductId, name,
         }}
         className="h-10 w-10 items-center justify-center active:bg-teal-soft"
       >
-        <AppIcon name={AppIconEnum.More} token="foreground" size={20} />
+        {/* on a tile it sits on the photo, whose plate stays light in dark mode */}
+        <AppIcon name={AppIconEnum.More} token={children && marks === 'above' ? 'ink' : 'foreground'} size={20} />
       </Pressable>
       {open && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setOpen(false)}>

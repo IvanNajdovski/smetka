@@ -20,7 +20,7 @@ export enum AppIconEnum {
 }
 
 /** a theme token from global.css (light/dark), never a raw color */
-export type TAppIconToken = 'foreground' | 'slate' | 'teal' | 'paper';
+export type TAppIconToken = 'foreground' | 'ink' | 'slate' | 'teal' | 'paper';
 
 export interface IAppIconProps {
   name: AppIconEnum;
