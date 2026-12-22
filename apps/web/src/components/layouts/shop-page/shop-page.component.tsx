@@ -18,6 +18,7 @@ import { authHref } from '@/utils/helpers/return-to.helpers';
 import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import { ListStatus } from '@/components/indicators/list-status/list-status.component';
+import { SaveStatusIcon } from '@/components/indicators/save-status-icon/save-status-icon.component';
 import { ListsLoadFailed } from '@/components/indicators/lists-load-failed/lists-load-failed.component';
 import { ShopSettingsPanel, ShopSettingsSummary } from '@/components/layouts/shop-settings-panel/shop-settings-panel.component';
 import { Stepper } from '@/components/navigation/stepper/stepper.component';
@@ -175,7 +176,10 @@ export const ShopPage = () => {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
-          <ShopSettingsSummary shop={shop} chains={chains} budget={session.budget} onOpen={() => setIsSettingsOpen(true)} />
+          <div className="flex min-w-0 items-center gap-1">
+            <ShopSettingsSummary shop={shop} chains={chains} budget={session.budget} onOpen={() => setIsSettingsOpen(true)} />
+            <SaveStatusIcon />
+          </div>
         </div>
         {session.mode === 'guest' && SIGNUP_ENABLED && !isAuthenticated ? (
           <p className="mt-1 text-sm text-slate">
@@ -189,7 +193,7 @@ export const ShopPage = () => {
           </p>
         ) : null}
       </div>
-      <ListStatus />
+      <ListStatus isSaveStateHidden />
       {isLoadFailed ? <ListsLoadFailed onRetry={retryLoad} /> : null}
 
       <ShopSettingsPanel

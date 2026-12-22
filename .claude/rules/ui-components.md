@@ -73,7 +73,9 @@ kind-by-kind to what each app actually ends up needing):
 - `components/forms/` — full composed forms (one per user-facing form; web
   `product-alerts-form`: a followed product's alert settings)
 - `components/indicators/` — loaders, skeletons, and other status/progress
-  indicators (web `diet-badges`: the product page's known diet facts as
+  indicators (web `save-status-icon`: whether the account's lists are
+  saved, one icon (tick, turning arrows, a warning that retries), beside
+  `/shop`'s settings; `diet-badges`: the product page's known diet facts as
   token-colored badges; admin `ingest-status-legend`: what every ingest
   status means, on the Runs board and the Chains page, from the same `hint`s
   the badges show as tooltips)

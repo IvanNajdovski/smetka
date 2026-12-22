@@ -3,18 +3,22 @@
 import { useTranslations } from 'next-intl';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-export const ListStatus = () => {
+import type { IListStatusProps } from './list-status.types';
+
+// isSaveStateHidden: the page shows saving as `indicators/save-status-icon`;
+// only conflicts and undo stay here
+export const ListStatus = ({ isSaveStateHidden = false }: IListStatusProps) => {
   const t = useTranslations('ShoppingList');
   const { isSaved, saveState, retrySave, undoRemoval, lists, conflictId, resolveConflict } = useShoppingList();
   const conflict = lists.find((list) => list.id === conflictId);
   const action = 'rounded-control px-2 py-1 font-semibold text-teal underline underline-offset-2';
-  if (!isSaved && !undoRemoval) return null;
+  if (isSaveStateHidden ? !conflict && !undoRemoval : !isSaved && !undoRemoval) return null;
   return (
     <div role="status" className="my-2 flex flex-wrap items-center gap-1 text-sm text-slate">
-      {isSaved && saveState === 'saved' && <span>{t('saved')}</span>}
-      {saveState === 'saving' && <span>{t('saving')}</span>}
-      {saveState === 'memory' && <span>{t('memoryOnly')}</span>}
-      {saveState === 'retry' && (
+      {!isSaveStateHidden && isSaved && saveState === 'saved' && <span>{t('saved')}</span>}
+      {!isSaveStateHidden && saveState === 'saving' && <span>{t('saving')}</span>}
+      {!isSaveStateHidden && saveState === 'memory' && <span>{t('memoryOnly')}</span>}
+      {!isSaveStateHidden && saveState === 'retry' && (
         <>
           <span className="text-danger">{t('saveFailed')}</span>
           <button type="button" className={action} onClick={retrySave}>
