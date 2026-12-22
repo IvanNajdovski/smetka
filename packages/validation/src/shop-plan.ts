@@ -9,7 +9,9 @@ export const shopPlanSchema = z
     town: z.string().trim().min(1).max(60).optional(),
     // with a location: only stores with an exact pin this close (km);
     // left out, the search widens on its own up to 30 km
-    maxKm: z.union([z.literal(1), z.literal(3), z.literal(5)]).optional(),
+    maxKm: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(10)]).optional(),
+    // markets the shopper left out: no plan uses them
+    excludeChainIds: z.array(z.string().uuid()).max(50).optional(),
     items: z
       .array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(99) }))
       .min(1)
@@ -30,9 +32,26 @@ export const shopRouteSchema = z.object({
 
 export type TShopRouteInput = z.infer<typeof shopRouteSchema>;
 
+// IShopPrefs: replaced whole on save
+export const shopPrefsSchema = z
+  .object({
+    place: z
+      .union([
+        z.object({ lat: point.shape.lat, lng: point.shape.lng, label: z.string().trim().max(80).optional() }).strict(),
+        z.object({ town: z.string().trim().min(1).max(60) }).strict(),
+      ])
+      .optional(),
+    maxKm: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(10)]).optional(),
+    excludedChainIds: z.array(z.string().uuid()).max(50).optional(),
+    preference: z.enum(['balanced', 'cheapest', 'closest']).optional(),
+  })
+  .strict();
+export type TShopPrefsInput = z.infer<typeof shopPrefsSchema>;
+
 export const userSettingsPatchSchema = z.object({
   town: z.string().trim().min(1).max(60).nullable().optional(),
   favoriteChainIds: z.array(z.string().uuid()).max(500).optional(),
-}).strict().refine((input) => input.town !== undefined || input.favoriteChainIds !== undefined);
+  shop: shopPrefsSchema.optional(),
+}).strict().refine((input) => input.town !== undefined || input.favoriteChainIds !== undefined || input.shop !== undefined);
 
 export type TUserSettingsPatch = z.infer<typeof userSettingsPatchSchema>;

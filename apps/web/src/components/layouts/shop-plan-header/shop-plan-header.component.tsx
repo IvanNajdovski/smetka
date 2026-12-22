@@ -19,9 +19,13 @@ import type { IShopPlanHeaderProps } from './shop-plan-header.types';
 // behind "Other options" (the store tabs). Picking one prices the list
 // under it there; the trip (map, stops) follows the list
 // (layouts/shop-plan-panel). On top so a phone sees the answer first.
+const FIX =
+  'rounded-control border border-teal px-3 py-1.5 text-sm font-medium text-teal hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal';
+
 export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: IShopPlanHeaderProps) => {
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
+  const tp = useTranslations('ShopPrefs');
   const { input, result, planQuery, isNearby, maxKm, trip, plan, tabs, selectedTab, anchor, alternativeLine } = shop;
   const [showOptions, setShowOptions] = useState(false);
   const chosen = tabs.filter((tab) => tab.id === selectedTab);
@@ -45,11 +49,26 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
           <Skeleton className="h-32 w-44 shrink-0 rounded-card" />
         </div>
       ) : !plan || !trip || plan.stores.length === 0 ? (
-        <p className="text-sm text-slate">
-          {isNearby && maxKm < SHOP_MAX_KM_OPTIONS[SHOP_MAX_KM_OPTIONS.length - 1]
-            ? tl('noStoresWithin', { km: String(maxKm) })
-            : t('noStores')}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-slate">
+            {isNearby && maxKm < SHOP_MAX_KM_OPTIONS[SHOP_MAX_KM_OPTIONS.length - 1]
+              ? tl('noStoresWithin', { km: String(maxKm) })
+              : t('noStores')}
+          </p>
+          {/* the two fixes, in place; the basket stays */}
+          <div className="flex flex-wrap gap-2">
+            {shop.emptyFixes.widen ? (
+              <button type="button" onClick={shop.emptyFixes.widen} className={FIX}>
+                {tp('fixWiden')}
+              </button>
+            ) : null}
+            {shop.emptyFixes.allMarkets ? (
+              <button type="button" onClick={shop.emptyFixes.allMarkets} className={FIX}>
+                {tp('fixAllMarkets')}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : (
         <div className={`transition-opacity ${planQuery.isFetching ? 'opacity-60' : ''}`}>
           <ShopStoreTabs
@@ -58,6 +77,10 @@ export const ShopPlanHeader = ({ shop, showTitle = true, showLocation = true }: 
             onSelect={shop.selectTab}
             panelId={STORE_TAB_PANEL_ID}
           />
+          {shop.budgetLine ? <p className="mt-1 text-sm text-ink-2 tabular-nums">{shop.budgetLine}</p> : null}
+          {shop.distanceUnknown && shop.selectedTab === shop.primaryId ? (
+            <p className="mt-1 text-xs text-slate">{tp('closestUnknown')}</p>
+          ) : null}
           {alternativeLine && !showOptions ? (
             <button
               type="button"

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type IShopPlan, type IShopPlanStore } from '@smetka/shared-types';
+import { ShopPreferenceEnum, type IShopPlan, type IShopPlanStore, type IShopPrefs } from '@smetka/shared-types';
 import type { TShopPlanInput } from '@smetka/validation';
 
 import { useShopPlanQuery, useShopRouteQuery } from '@/api/queries/shop/shop.queries';
@@ -10,18 +10,15 @@ import { useDebounce } from '@/hooks/use-debounce/use-debounce.hook';
 import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 import { AnalyticsServices } from '@/utils/services/analytics.services';
-import { LocalStorageService } from '@/utils/services/local-storage.services';
 
 import { isPinned, routeKm, routeOrder } from '@/components/maps/shop-route-map/shop-route-map.helpers';
 import type { IShopStoreTab } from '@/components/navigation/shop-store-tabs/shop-store-tabs.types';
+import { useShopPrefs } from '@/hooks/use-shop-prefs/use-shop-prefs.hook';
 import {
   GEOLOCATION_OPTIONS,
   MIX_TAB,
   PLAN_DEBOUNCE_MS,
   SHOP_MAX_KM_DEFAULT,
-  SHOP_MAX_KM_OPTIONS,
-  SHOP_MAX_KM_STORAGE_KEY,
-  SHOP_PIN_STORAGE_KEY,
 } from '@/components/layouts/shop-plan-panel/shop-plan-panel.constants';
 import { compareTrips, shareOut, shopOptions } from '@smetka/api-client';
 import { roundCoordinate } from '@/components/layouts/shop-plan-panel/shop-plan-panel.helpers';
@@ -33,14 +30,35 @@ import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/l
 // single store, every other chain's store, the cheapest mix when it adds products or saves
 // real money) and the picked tab's trip, route and stops. Nothing is asked
 // for (location included) until `enabled`: there's something to buy.
-export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean, preferredChainId?: string|null) => {
+export const useShopPlan = (
+  items: { id: string; qty: number }[],
+  enabled: boolean,
+  preferredChainId?: string | null,
+  budget?: number | null,
+) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
+  const tp = useTranslations('ShopPrefs');
 
   const hasStarted = useRef(false);
-  const [location, setLocation] = useState<TShopLocation>({ status: 'idle' });
-  const [maxKm, setMaxKm] = useState<TShopMaxKm>(SHOP_MAX_KM_DEFAULT);
+  // where and how: the saved prefs (asked for once, docs/shopping-flow.md
+  // section 3); `locating` is only the browser's answer in flight
+  const { prefs, ready: prefsReady, update: savePrefs } = useShopPrefs();
+  const [locating, setLocating] = useState<'idle' | 'locating' | 'unavailable'>('idle');
+  const place = prefs.place;
+  const location: TShopLocation =
+    locating === 'locating'
+      ? { status: 'locating' }
+      : place && 'lat' in place
+        ? { status: 'found', lat: place.lat, lng: place.lng, source: place.label === 'gps' ? 'browser' : 'pin' }
+        : locating === 'unavailable'
+          ? { status: 'unavailable' }
+          : { status: 'idle' };
+  const town = place && 'town' in place ? place.town : undefined;
+  const maxKm: TShopMaxKm = prefs.maxKm ?? SHOP_MAX_KM_DEFAULT;
+  const excluded = prefs.excludedChainIds ?? [];
+  const preference = prefs.preference ?? ShopPreferenceEnum.Balanced;
   // null follows the recommended trip until the shopper picks a tab.
   const [tabId, setTabId] = useState<string | null>(null);
   const [onlyStore, setOnlyStore] = useState(false);
@@ -57,12 +75,15 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
         return { id, qty: Number(qty) };
       })
     : [];
+  const exclude = excluded.length ? { excludeChainIds: excluded } : {};
   const input: TShopPlanInput | undefined =
     sentItems.length === 0
       ? undefined
       : isNearby
-        ? { lat: location.lat, lng: location.lng, maxKm, items: sentItems }
-        : undefined;
+        ? { lat: location.lat, lng: location.lng, maxKm, items: sentItems, ...exclude }
+        : town
+          ? { town, items: sentItems, ...exclude }
+          : undefined;
   const planQuery = useShopPlanQuery(input);
   const [storeLimit, setStoreLimit] = useState(3);
   const raw = input ? planQuery.data : undefined;
@@ -80,7 +101,8 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
             products,
           ),
         };
-  const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single } = shopOptions(result);
+  const { cheapest, others, options, primary, mix, addsProducts, mixRecommended, alternative, single, distanceUnknown } =
+    shopOptions(result, preference);
   for (const [id, choice] of options) {
     if (choice.stores.length > storeLimit) {
       options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
@@ -320,64 +342,55 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
     setClosestChains([]);
   };
 
-  const locate = () => {
+  // saved prefs replaced whole (the sheet's Apply, a pin, a fix): the
+  // answer starts again from the recommended trip
+  const applyPrefs = (next: IShopPrefs) => {
+    resetView();
+    savePrefs(next);
+  };
+
+  // the browser's location, saved as the place (rounded, ~100 m)
+  const locate = (base: IShopPrefs = prefs) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocation({ status: 'unavailable' });
+      setLocating('unavailable');
       return;
     }
-    setLocation({ status: 'locating' });
+    setLocating('locating');
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        resetView();
-        setLocation({
-          status: 'found',
-          lat: roundCoordinate(position.coords.latitude),
-          lng: roundCoordinate(position.coords.longitude),
-          source: 'browser',
+        setLocating('idle');
+        applyPrefs({
+          ...base,
+          place: { lat: roundCoordinate(position.coords.latitude), lng: roundCoordinate(position.coords.longitude), label: 'gps' },
         });
       },
-      () => setLocation({ status: 'unavailable' }),
+      () => setLocating('unavailable'),
       GEOLOCATION_OPTIONS,
     );
   };
 
-  const locateMe = () => {
-    LocalStorageService.delete(SHOP_PIN_STORAGE_KEY);
-    locate();
-  };
+  const locateMe = () => locate();
 
-  // a pin placed on the map: used, and remembered, over the browser's location
-  const placePin = (lat: number, lng: number) => {
-    resetView();
-    const at = { lat: roundCoordinate(lat), lng: roundCoordinate(lng) };
-    setLocation({ status: 'found', ...at, source: 'pin' });
-    LocalStorageService.set(SHOP_PIN_STORAGE_KEY, `${at.lat},${at.lng}`);
-  };
+  // a pin placed on the map: saved over the browser's location
+  const placePin = (lat: number, lng: number) =>
+    applyPrefs({ ...prefs, place: { lat: roundCoordinate(lat), lng: roundCoordinate(lng) } });
+
+  const pickTown = (name: string) => applyPrefs({ ...prefs, place: { town: name } });
 
   const toggleClosest = (chainId: string) =>
     setClosestChains((ids) => (ids.includes(chainId) ? ids.filter((x) => x !== chainId) : [...ids, chainId]));
 
-  const pickKm = (km: TShopMaxKm) => {
-    resetView();
-    setMaxKm(km);
-    LocalStorageService.set(SHOP_MAX_KM_STORAGE_KEY, String(km));
-  };
+  const pickKm = (km: TShopMaxKm) => applyPrefs({ ...prefs, maxKm: km });
 
   useEffect(() => {
-    // once there's something to buy: the visitor's pin if they placed one,
-    // else the browser's location
-    if (!enabled || hasStarted.current) return;
+    // once there's something to buy and the prefs are known: ask for the
+    // browser's location only when no place is saved
+    if (!enabled || !prefsReady || hasStarted.current) return;
     hasStarted.current = true;
-    // remembered browser values, once
-    /* eslint-disable react-hooks/set-state-in-effect */
-    const savedKm = Number(LocalStorageService.get(SHOP_MAX_KM_STORAGE_KEY));
-    const km = SHOP_MAX_KM_OPTIONS.find((o) => o === savedKm);
-    if (km) setMaxKm(km);
-    /* eslint-enable react-hooks/set-state-in-effect */
-    const [lat, lng] = (LocalStorageService.get(SHOP_PIN_STORAGE_KEY) ?? '').split(',').map(Number);
-    if (Number.isFinite(lat) && Number.isFinite(lng) && lat && lng) setLocation({ status: 'found', lat, lng, source: 'pin' });
-    else locate();
-  }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    // the browser answers later; the 'locating' state is what it waits on
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!prefs.place) locate();
+  }, [enabled, prefsReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // counted once per answer, without products or place
   const answeredKey = result ? `${result.area}|${result.day}|${productCount}` : undefined;
@@ -389,6 +402,24 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
 
   const isPin = location.status === 'found' && location.source === 'pin';
 
+  // a budget set on the list: the shown trip's estimate against it, with how
+  // much of the list is priced (a missing price makes the estimate low)
+  const budgetLine =
+    budget && trip
+      ? [
+          tp('budgetPlan', { estimate: formatDenars(trip.total, locale), budget: formatDenars(budget, locale) }),
+          trip.missing.length > 0 ? tp('budgetPriced', { priced: String(covered), total: String(productCount) }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : undefined;
+
+  // nothing matched: the two fixes, offered in place (the basket stays)
+  const emptyFixes = {
+    widen: isNearby && maxKm < 10 ? () => applyPrefs({ ...prefs, maxKm: 10 }) : undefined,
+    allMarkets: excluded.length > 0 ? () => applyPrefs({ ...prefs, excludedChainIds: [] }) : undefined,
+  };
+
 
   return {
     input, result, preferred, planQuery, products, productCount,
@@ -398,7 +429,8 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       setClosestChains([]);
       setOnlyStore(false);
     },
-    location, isNearby, maxKm, start,
+    location, isNearby, maxKm, start, town, prefs, preference, applyPrefs, pickTown, emptyFixes,
+    distanceUnknown, budgetLine, primaryId: primary?.storeId,
     locateMe, placePin, pickKm, isPin,
     tabs, selectedTab, selectTab, canShopOnly, anchor, showOnly, toggleOnly, alternativeLine,
     trip, plan, viewed, isMix, cheapest, covered, savedNote, tripSummary,

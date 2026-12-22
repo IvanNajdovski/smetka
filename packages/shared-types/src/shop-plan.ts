@@ -117,4 +117,30 @@ export interface IShopRouteResult {
 export interface IUserSettings {
   town: string | null;
   favoriteChainIds: string[];
+  /** where and how they shop; {} until something is saved */
+  shop: IShopPrefs;
+}
+
+/** how the one answer is picked (docs/shopping-flow.md, section 3) */
+export enum ShopPreferenceEnum {
+  /** one store unless a split finds more or saves enough within 2 km */
+  Balanced = 'balanced',
+  /** the lowest total for the most products, splits within 2 km */
+  Cheapest = 'cheapest',
+  /** the nearest store among those with the most products */
+  Closest = 'closest',
+}
+
+/** the saved place: a rounded location (with a label to show) or a town */
+export type TShopPlace = { lat: number; lng: number; label?: string } | { town: string };
+
+/** where and how a shopper shops: the account's when signed in, else the device's */
+export interface IShopPrefs {
+  place?: TShopPlace;
+  /** only stores this close (km); left out: the search widens on its own */
+  maxKm?: 1 | 3 | 5 | 10;
+  /** markets left out of every plan */
+  excludedChainIds?: string[];
+  /** left out: Balanced */
+  preference?: ShopPreferenceEnum;
 }

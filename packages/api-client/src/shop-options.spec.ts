@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { ShopPlanAreaEnum, type IShopPlan } from '@smetka/shared-types';
+import { ShopPlanAreaEnum, ShopPreferenceEnum, type IShopPlan } from '@smetka/shared-types';
 
 import { bestSplit, chainPlans, compareTrips, extraTravel, sharedBasketStore, shareOut, shopOptions } from './shop-options';
 
@@ -152,4 +152,44 @@ test('a split for one missing product obeys the same travel rule', () => {
 test('road and straight-line trips are never compared', () => {
   assert.equal(extraTravel({ trip: road(3) } as never, { km: 1, method: 'straight' }), undefined);
   assert.deepEqual(extraTravel({ trip: road(3) } as never, road(1)), { km: 2, method: 'road' });
+});
+
+// acceptance check 17: the three preferences on one basket
+test('Balanced, Cheapest basket and Closest market each pick their own answer', () => {
+  const near = store('Near', { milk: 525, bread: 525 }, road(0.5));
+  const far = store('Far', { milk: 500, bread: 500 }, road(2));
+  const other = store('Other', { milk: 460, bread: 600 });
+  const one = { maxStores: 1, ...shareOut([far], basket), trip: road(2) };
+  const two = { maxStores: 2, ...shareOut([far, other], basket), trip: road(3) };
+  assert.equal(one.total, 1000);
+  assert.equal(two.total, 960);
+  const result = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [near, other] };
+  const balanced = shopOptions(result, ShopPreferenceEnum.Balanced);
+  assert.equal(balanced.recommended, one);
+  const cheapest = shopOptions(result, ShopPreferenceEnum.Cheapest);
+  assert.equal(cheapest.mixRecommended, true);
+  assert.equal(cheapest.recommended, two);
+  assert.equal(cheapest.mix?.saved, 40);
+  const closest = shopOptions(result, ShopPreferenceEnum.Closest);
+  assert.equal(closest.primary, near);
+  assert.equal(closest.mixRecommended, false);
+  assert.equal(closest.recommended?.total, 1050);
+  assert.equal(closest.distanceUnknown, false);
+});
+
+test('Cheapest basket keeps the 2 km limit, and Closest market without distances takes the cheapest', () => {
+  const far = store('Far', { milk: 500, bread: 500 }, road(2));
+  const other = store('Other', { milk: 460, bread: 600 });
+  const one = { maxStores: 1, ...shareOut([far], basket), trip: road(2) };
+  const two = { maxStores: 2, ...shareOut([far, other], basket), trip: road(5) };
+  const result = { area: ShopPlanAreaEnum.Nearby, products: basket, plans: [one, two], others: [other] };
+  assert.equal(shopOptions(result, ShopPreferenceEnum.Cheapest).recommended, one);
+  const town = store('Town', { milk: 520, bread: 520 });
+  const unpinned = store('Cheap', { milk: 490, bread: 490 });
+  const flat = shopOptions(
+    { area: ShopPlanAreaEnum.Town, products: basket, plans: [{ maxStores: 1, ...shareOut([unpinned], basket) }], others: [town] },
+    ShopPreferenceEnum.Closest,
+  );
+  assert.equal(flat.primary?.storeId, 'Cheap');
+  assert.equal(flat.distanceUnknown, true);
 });

@@ -126,7 +126,11 @@ export class ShopService {
       where not st.locator_only`);
     for (const r of allListStores) listStoreOf.set(r.chain_id, r.id);
 
-    const shoppable = stores.filter((s) => (s.one_list ? s.locator_only : !s.locator_only));
+    // markets the shopper left out never enter a plan
+    const excluded = new Set(input.excludeChainIds ?? []);
+    const shoppable = stores.filter(
+      (s) => !excluded.has(s.chain_id) && (s.one_list ? s.locator_only : !s.locator_only),
+    );
     // Nearby: only exact pins give a distance (most Nominatim pins are a
     // town's centre, some in the wrong town); a store without one counts
     // when it's in the user's town, the town of the nearest exact pin

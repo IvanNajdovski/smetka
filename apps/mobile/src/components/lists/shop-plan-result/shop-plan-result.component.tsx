@@ -7,12 +7,14 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ShoppingRoute } from '@/components/maps/shopping-route.component';
+import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 import type { IShopPlanResultProps } from './shop-plan-result.types';
 
-export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResultProps) => {
+export const ShopPlanResult = ({ result, locale, total, start, preference, budget, fixes }: IShopPlanResultProps) => {
+  const tp = useTranslations('ShopPrefs');
   const t = useTranslations('Plan');
   const today = useTranslations('Today');
   const { items, lists, currentListId } = useShoppingList();
@@ -21,10 +23,8 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
   const [selected, setSelected] = useState<string>();
   const [only, setOnly] = useState<boolean>();
   const [showOptions, setShowOptions] = useState(false);
-  const { mix, primary, stores, options, addsProducts, mixRecommended, alternative, single: one } = useMemo(
-    () => shopOptions(result),
-    [result],
-  );
+  const { mix, primary, stores, options, addsProducts, mixRecommended, alternative, single: one, distanceUnknown } =
+    useMemo(() => shopOptions(result, preference), [result, preference]);
   const choices = [
     ...(mix && primary ? [{ id: 'mix', title: t('mix'), store: primary, trip: mix.plan, canLimit: addsProducts }] : []),
     ...stores.map((store) => {
@@ -40,7 +40,25 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
   const choice = choices.find((c) => c.id === selected) ?? choices.find((c) => c.id === defaultId);
   const limited = (only ?? (isDefault && choice?.id !== 'mix')) && choice?.canLimit;
   const plan = limited && choice ? shareOut([choice.store], result.products) : choice?.trip;
-  if (!plan || plan.stores.length === 0) return <Text className="text-base text-slate">{t('noStores')}</Text>;
+  if (!plan || plan.stores.length === 0)
+    return (
+      <View className="gap-3">
+        <Text className="text-base text-slate">{t('noStores')}</Text>
+        {fixes?.widen ? <ActionButton label={tp('fixWiden')} variant="secondary" onPress={fixes.widen} /> : null}
+        {fixes?.allMarkets ? (
+          <ActionButton label={tp('fixAllMarkets')} variant="secondary" onPress={fixes.allMarkets} />
+        ) : null}
+      </View>
+    );
+  const covered = total - plan.missing.length;
+  const budgetLine = budget
+    ? [
+        tp('budgetPlan', { estimate: formatDenars(plan.total, locale), budget: formatDenars(budget, locale) }),
+        covered < total ? tp('budgetPriced', { priced: covered, total }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined;
 
   // the one line under the answer, while it is the recommended one
   const km = (v: number) => Math.abs(v).toLocaleString(locale, { maximumFractionDigits: 1 });
@@ -142,6 +160,8 @@ export const ShopPlanResult = ({ result, locale, total, start }: IShopPlanResult
               />
             </View>
           ) : null}
+          {budgetLine ? <Text className="text-sm text-foreground">{budgetLine}</Text> : null}
+          {distanceUnknown && isDefault ? <Text className="text-xs text-slate">{tp('closestUnknown')}</Text> : null}
           {altText && !showOptions ? (
             <Pressable accessibilityRole="button" onPress={pickAlternative} className="py-1">
               <Text className="text-base font-medium text-teal">{altText} →</Text>
