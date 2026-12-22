@@ -546,6 +546,16 @@ fills it from the user's un-muted `user_product_stats`, released gold only,
 at most 60), `PATCH /:id` (name and/or every line, written whole),
 `DELETE /:id`. Lines are one jsonb array in the web's list shape
 (`IShoppingListLine`, `shoppingListLineSchema`); at most 20 lists a user.
+Trips (`trip_sources`, the website's /shop): `POST
+/shopping-lists/organize` mode `trip` makes a list row holding the picked
+lists' lines to buy (summed per product, `quantities` applied) minus
+`excluded`, plus `extras` (products no list has; a trip may have no lists
+at all), with its `budget` and a snapshot of every source line (so left-out
+products can be put back). Mode `finish` ticks what was bought on the
+source lists, refusing (409) when a source line changed since, and archives
+the trip. Only unfinished trips count toward the 20-trip limit. The website
+shows only the newest unfinished trip and never lists trips; the app still
+lists them with their history.
 Read-only sharing (migration 0095, `share_token`): `POST /:id/share` turns
 the link on (keeps the code while it's on) and `DELETE /:id/share` turns it
 off, so turning it on again makes a new code and old links stay dead.

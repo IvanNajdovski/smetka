@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { prepareTrip } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-export const modes = ['trip', 'merge', 'copy', 'move'] as const;
+// shopping several lists together is /shop's first step, not a mode here
+export const modes = ['merge', 'copy', 'move'] as const;
 type Mode = (typeof modes)[number];
 const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 export function useCombine(initialName: string, onSaved: (id: string) => void) {
   const { lists, currentListId, organize } = useShoppingList();
   const available = lists.filter((l) => !l.archived && !l.tripSources);
-  const [mode, setMode] = useState<Mode>('trip');
+  const [mode, setMode] = useState<Mode>('merge');
   const [ids, setIds] = useState<string[]>([
     available.find((l) => l.id === currentListId)?.id ?? available[0]?.id ?? '',
   ]);

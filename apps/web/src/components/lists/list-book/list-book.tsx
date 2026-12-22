@@ -180,41 +180,29 @@ export function ListSettings({
           </div>
         </div>
       </details>
-      <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3">
-        <label className="block text-sm font-medium">
-          {t('market')}
-          <select
-            className="mt-2 block h-12 w-full rounded-xl border border-line bg-surface p-3 text-foreground"
-            value={value.preferredChainId ?? ''}
-            onChange={(e) =>
-              onChange({ ...value, preferredChainId: e.target.value || null }, e.target.selectedOptions[0]?.text)
-            }
-          >
-            <option disabled={requireMarket} value="">
-              {t(requireMarket ? 'choose' : 'any')}
+      {/* the budget is set per trip, on /shop */}
+      <label className="block text-sm font-medium">
+        {t('market')}
+        <select
+          className="mt-2 block h-12 w-full rounded-xl border border-line bg-surface p-3 text-foreground"
+          value={value.preferredChainId ?? ''}
+          onChange={(e) =>
+            onChange({ ...value, preferredChainId: e.target.value || null }, e.target.selectedOptions[0]?.text)
+          }
+        >
+          <option disabled={requireMarket} value="">
+            {t(requireMarket ? 'choose' : 'any')}
+          </option>
+          {value.preferredChainId && !data?.chains.some((r) => r.chain.id === value.preferredChainId) && (
+            <option value={value.preferredChainId}>{t('market')}</option>
+          )}
+          {data?.chains.map(({ chain }) => (
+            <option key={chain.id} value={chain.id}>
+              {chain.name}
             </option>
-            {value.preferredChainId && !data?.chains.some((r) => r.chain.id === value.preferredChainId) && (
-              <option value={value.preferredChainId}>{t('market')}</option>
-            )}
-            {data?.chains.map(({ chain }) => (
-              <option key={chain.id} value={chain.id}>
-                {chain.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="min-w-0 text-sm font-medium">
-          {o('budget')}
-          <input
-            type="number"
-            min={1}
-            max={9999999}
-            className="mt-2 block h-12 w-full rounded-xl border border-line bg-surface p-3"
-            value={value.budget ?? ''}
-            onChange={(e) => onChange({ ...value, budget: e.target.value ? Number(e.target.value) : null })}
-          />
-        </label>
-      </div>
+          ))}
+        </select>
+      </label>
       <p className="text-xs text-slate">{t('hint')}</p>
       <div className="flex flex-wrap gap-4">
         {(['pinned', 'archived'] as const)

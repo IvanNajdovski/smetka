@@ -15,4 +15,12 @@ export interface IShoppingListLineProps {
   showUnavailable?: boolean;
   /** a shared list someone else owns: no tick, no − qty +, the quantity as "× 2" */
   isReadOnly?: boolean;
+  /** /shop's handlers, in place of the open list's */
+  actions?: {
+    setQty: (id: string, qty: number) => void;
+    toggleChecked: (id: string) => void;
+    remove: (id: string) => void;
+  };
+  /** no tick box (choosing products, not shopping yet) */
+  isTickHidden?: boolean;
 }

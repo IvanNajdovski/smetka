@@ -45,6 +45,14 @@ export interface IShoppingListContextValue {
   /** the account's lists (empty when signed out) and the open one */
   lists: IShoppingListSummary[];
   currentListId?: string;
+  /** signed in: the trip under way (a list row with tripSources, kept off
+   *  `lists`; /shop shows it) */
+  trip?: import('@smetka/shared-types').ISavedShoppingList;
+  /** writes lines or settings of any of the account's lists (the trip too) */
+  editList: (
+    id: string,
+    change: Partial<Pick<import('@smetka/shared-types').ISavedShoppingList, 'items' | 'budget' | 'preferredChainId'>>,
+  ) => void;
   organize: (input: import('@smetka/validation').TOrganizeListsInput) => Promise<string>;
   switchList: (id: string) => void;
   /** a new list, empty or started from the user's favourites, opened at once */

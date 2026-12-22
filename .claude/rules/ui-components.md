@@ -48,11 +48,14 @@ kind-by-kind to what each app actually ends up needing):
   brand of the home brand section, summary card plus products row;
   `home-about`: the home page's pitch beside its features printed as a
   receipt; `app-teaser`: the coming app on the dark brand band;
-  `shopping-list`: the `/list` page, its lines grouped by department in
-  accordions (one line is `cards/shopping-list-line`); `shop-plan-header`: its "Where to buy" place
-  and store tabs, in the list page's Where to buy tab; `shop-plan-panel`: the picked tab's trip
-  (both fed by `hooks/use-shop-plan`); `cards/shop-plan-trip-bar`: the answer's bar and
-  store chips;
+  `shopping-list`: a saved list's `/list/<id>` page, its lines grouped by department in
+  accordions (one line is `cards/shopping-list-line`) with "Shop now";
+  `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
+  `steps/shop-*-step`, fed by `hooks/use-shop-session` and `hooks/use-shop-plan`);
+  `shop-settings-panel`: its start, chains and budget in a panel from the right, opened by `ShopSettingsSummary` beside the title; `shop-plan-header`: the "Where to shop" step's
+  store tabs; `shop-plan-panel`: the picked tab's trip;
+  `cards/shop-plan-trip-bar`: the answer's bar and store chips;
+  `cards/shop-recommendation-card`: the first step's suggested trip;
   `modals/confirm-modal`: yes/no for anything irreversible (red when deleting);
   `modals/rename-list-modal`; `modals/share-list-modal`: a list's read-only link on or off, sent or copied; `shared-list`: the `/list/shared/<token>` page; `charts/cost-over-time-chart`: receipts over time;
   `cards/shopping-list-summary-card`: a saved list on `/lists`; `cards/receipt-worth-today`:
@@ -137,7 +140,9 @@ kind-by-kind to what each app actually ends up needing):
   `label`, the brand section's), every chain as a
   logo tile (ARIA tabs with arrow keys) on a row that scrolls between two
   arrow buttons, the selected tile underlined in teal; the hero never
-  turns by itself (user rule: an automatic turn moved the content below); `shop-store-tabs`: the
+  turns by itself (user rule: an automatic turn moved the content below); `stepper`: a
+  multi-step flow's numbered steps in one row, done ones ticked, later
+  ones disabled until reachable; `shop-store-tabs`: the
   shopping list's stores as ARIA tabs, each with its total, found meter and
   price badge, on a sideways-scrolling row; the mix tab's stop logos take
   turns in one logo's room, flipping in (`logo-flip` in `globals.css`), still
@@ -152,6 +157,10 @@ kind-by-kind to what each app actually ends up needing):
   sizes its row to the shown slide with a ResizeObserver, and has no
   autoplay: slides differ in height, so turning by itself moved the page
   under the reader); don't hand-roll transforms and swipe handlers.
+- `components/steps/` — one step of a multi-step flow, driven by its page's
+  state (web `shop-products-step`, `shop-where-step`, `shop-trip-step`, the
+  three steps of `/shop`; mobile's are below). The page owns the step and the
+  shared hooks; a step only renders and calls back.
 - `components/modals/` — Headless UI `Dialog`s (web `report-problem-modal`:
   a product's or brand's report form, a bottom sheet on phones;
   `request-chain-modal`: a shopper's or owner's chain request;

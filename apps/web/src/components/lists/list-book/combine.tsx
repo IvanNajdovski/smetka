@@ -3,7 +3,7 @@ import { ProductActions } from '@/components/buttons/product-actions/product-act
 import { useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { useTranslations } from 'next-intl';
-import { listIcon, snapshot } from '@smetka/api-client';
+import { listIcon } from '@smetka/api-client';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useRouter } from '@/i18n/navigation';
 import { modes, useCombine } from './use-combine';
@@ -137,7 +137,6 @@ function Editor({ close }: { close: () => void }) {
                 ))}
               </div>
             )}
-            {c.mode === 'trip' && <p className="text-sm text-slate">{t('hint')}</p>}
             {c.mode === 'merge' && (
               <label className="flex gap-2">
                 <input type="checkbox" checked={c.archive} onChange={(e) => c.setArchive(e.target.checked)} />
@@ -177,37 +176,5 @@ export function Combine() {
       </button>
       {open && <Editor close={() => setOpen(false)} />}
     </>
-  );
-}
-export function TripSummary() {
-  const { lists, currentListId, organize, saveState } = useShoppingList();
-  const current = lists.find((l) => l.id === currentListId);
-  const [error, setError] = useState(false);
-  const t = useTranslations('Organizer');
-  const router = useRouter();
-  if (!current?.tripSources) return null;
-  return (
-    <section className="my-3 space-y-2 rounded-card bg-teal-soft p-4">
-      <h2 className="font-semibold">{t(current.archived ? 'history' : 'shopping')}</h2>
-      <p className="text-sm">{current.tripSources.map((s) => s.name).join(' + ')}</p>
-      {!current.archived && (
-        <button
-          className={chip}
-          disabled={saveState !== 'saved'}
-          onClick={async () => {
-            if (!window.confirm(t('checked'))) return;
-            try {
-              await organize({ mode: 'finish', sources: [snapshot(current)] });
-              router.push('/lists');
-            } catch {
-              setError(true);
-            }
-          }}
-        >
-          {t('finish')}
-        </button>
-      )}
-      {error && <p role="alert">{t('error')}</p>}
-    </section>
   );
 }

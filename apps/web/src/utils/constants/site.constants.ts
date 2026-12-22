@@ -15,7 +15,7 @@ export const SITE_CONTACT_EMAIL = 'contact@smetka.mk';
 /** our own social profiles: the footer's links and the Organization's sameAs */
 export const SITE_FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597266784534';
 export const SITE_INSTAGRAM_URL = 'https://www.instagram.com/smetka.mk/';
-export const LEGAL_UPDATED = { Privacy: '2026-12-17', Terms: '2026-11-27' } as const;
+export const LEGAL_UPDATED = { Privacy: '2026-12-22', Terms: '2026-11-27' } as const;
 
 /** the default social share card (1200x630: logo, name and slogan), served
  *  from public/; the layout's Open Graph image */

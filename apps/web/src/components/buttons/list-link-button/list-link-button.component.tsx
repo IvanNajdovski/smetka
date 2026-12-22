@@ -6,21 +6,22 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 
-// the header's way to the shopping list (logged out too: the browser's one
-// list): a cart button with how many products are left to buy. It fills teal
-// while the list has products (and on the list itself); on phones it's the
-// cart with the count on it.
+// the header's way to /shop: a cart button with how many products are left
+// to buy (logged out, the browser's session; signed in, the trip under way).
+// It fills teal while there's something to buy (and on /shop itself); on
+// phones it's the cart with the count on it.
 export const ListLinkButton = () => {
-  const t = useTranslations('ShoppingList');
+  const t = useTranslations('Shop');
   const pathname = usePathname();
-  const { items, isHydrated } = useShoppingList();
-  const left = isHydrated ? items.filter((i) => !i.checked).length : 0;
-  const isHere = pathname === '/list' || pathname.startsWith('/list/');
+  const { items, isHydrated, isSaved, trip } = useShoppingList();
+  const lines = isSaved ? (trip?.items ?? []) : items;
+  const left = isHydrated ? lines.filter((i) => !i.checked).length : 0;
+  const isHere = pathname === '/shop';
   const isFilled = left > 0 || isHere;
 
   return (
     <Link
-      href="/list"
+      href="/shop"
       aria-label={left > 0 ? t('headerLinkCount', { count: left }) : t('headerLink')}
       aria-current={isHere ? 'page' : undefined}
       className={`relative inline-flex h-9 items-center gap-2 rounded-control border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${

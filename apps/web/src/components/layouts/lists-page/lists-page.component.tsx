@@ -4,10 +4,10 @@ import { Combine } from '@/components/lists/list-book/combine';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { HeartIcon, PlusIcon } from '@heroicons/react/20/solid';
+import { HeartIcon, PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
 import { Skeleton } from '@smetka/ui';
 
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useListProductsQuery } from '@/api/queries/shop/shop.queries';
 import { useModal } from '@/context/modal/useModal.hook';
 import { ModalTypeEnum } from '@/context/modal/Modal.context.types';
@@ -25,18 +25,10 @@ import type { IShoppingListSummary } from '@/context/shopping-list/ShoppingList.
 // estimate); a card opens it on /list to add, remove and shop (the list page
 // also has a switcher); a new list starts
 // empty or from the favourites, named first
-const filters = ['active', 'pinned', 'shopping', 'history', 'archived', 'all'] as const;
+// trips aren't lists: /shop shows the one under way (`trip`), never here
+const filters = ['active', 'pinned', 'archived', 'all'] as const;
 const matches = (l: IShoppingListSummary, key: string) =>
-  key === 'all' ||
-  (key === 'pinned'
-    ? l.pinned && !l.archived
-    : key === 'history'
-      ? l.archived && l.tripSources
-      : key === 'archived'
-        ? l.archived && !l.tripSources
-        : key === 'shopping'
-          ? l.tripSources && !l.archived
-          : !l.archived);
+  key === 'all' || (key === 'pinned' ? l.pinned && !l.archived : key === 'archived' ? l.archived : !l.archived);
 export const ListsPage = () => {
   const labels = useTranslations('Organizer');
   const [filter, setFilter] = useState<(typeof filters)[number]>('active');
@@ -44,8 +36,9 @@ export const ListsPage = () => {
   const t = useTranslations('Account');
   const tl = useTranslations('ShoppingList');
   const router = useRouter();
-  const { lists, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
+  const { lists, trip, currentListId, isSaved, isLoadFailed, retryLoad, createList, importList, deleteList } =
     useShoppingList();
+  const tshop = useTranslations('Shop');
   const { openModal } = useModal();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -132,6 +125,18 @@ export const ListsPage = () => {
   return (
     <AccountShell title={t('lists')} actions={newListMenu}>
       <ListStatus />
+      {trip ? (
+        <Link
+          href="/shop"
+          className="mb-4 flex items-center gap-3 rounded-card border border-teal/40 bg-teal-soft/50 px-4 py-3 text-sm hover:bg-teal-soft focus-visible:outline-2 focus-visible:outline-teal"
+        >
+          <ShoppingCartIcon aria-hidden className="size-5 shrink-0 text-teal" />
+          <span className="min-w-0 flex-1 text-foreground">
+            {tshop('tripUnderWay', { left: trip.items.filter((i) => !i.checked).length })}
+          </span>
+          <span className="shrink-0 font-medium text-teal">{tshop('continueShopping')} →</span>
+        </Link>
+      ) : null}
       {isSaved && (
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center gap-3">

@@ -33,7 +33,9 @@ import type { IShopTripSummary, TShopLocation, TShopMaxKm } from '@/components/l
 // single store, every other chain's store, the cheapest mix when it adds products or saves
 // real money) and the picked tab's trip, route and stops. Nothing is asked
 // for (location included) until `enabled`: there's something to buy.
-export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean, preferredChainId?: string|null) => {
+// `preferredChainIds`: the shopper's chains (none = no preference); the
+// recommended trip is then the preferred store with most of the list, cheapest first.
+export const useShopPlan = (items: { id: string; qty: number }[], enabled: boolean, preferredChainIds: readonly string[] = []) => {
   const locale = useLocale();
   const t = useTranslations('ShopPlan');
   const tl = useTranslations('ShoppingList');
@@ -86,7 +88,14 @@ export const useShopPlan = (items: { id: string; qty: number }[], enabled: boole
       options.set(id, { maxStores: storeLimit, ...shareOut(choice.stores.slice(0, storeLimit), products) });
     }
   }
-  const preferred=[cheapest,...others].find(s=>s&&s.chain.id===preferredChainId);
+  const preferred = [cheapest, ...others]
+    .filter((s): s is IShopPlanStore => Boolean(s && preferredChainIds.includes(s.chain.id)))
+    .map((store) => ({ store, choice: options.get(store.storeId) }))
+    .sort(
+      (a, b) =>
+        (a.choice?.missing.length ?? Infinity) - (b.choice?.missing.length ?? Infinity) ||
+        (a.choice?.total ?? Infinity) - (b.choice?.total ?? Infinity),
+    )[0]?.store;
   const activeTab=tabId??preferred?.storeId;
   const viewed = activeTab && activeTab !== MIX_TAB ? others.find((s) => s.storeId === activeTab) : undefined;
   const mixSelected = mix !== undefined && (tabId === MIX_TAB || (tabId === null && !preferred && addsProducts));
