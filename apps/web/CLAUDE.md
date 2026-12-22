@@ -191,7 +191,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   with nothing to buy) shows Products instead; a trip under way opens on
   Shopping. Offline (`hooks/use-online`), the save icon is a crossed-out
   signal (edits wait in the browser, `ListSync` sends them on `online`), and
-  signed in, Start shopping and Finish wait for the connection. Title "Shopping", never a list name: no rename, share or delete.
+  signed in, Start shopping and Finish wait for the connection. Each step
+  ends in `layouts/shop-action-bar`, stuck to the screen's bottom: where the
+  step stands and its one action ("8 products · 883 den" + Start shopping,
+  the picked stores + Start, "3 of 8 in the basket · 240 den" + Finish);
+  the steps have no other Start or Finish button. Title "Shopping", never a list name: no rename, share or delete.
   Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
   - logged out: the browser session above; the favourites are the guest's
     own, kept in this browser (`hooks/use-guest-favourites`,
@@ -237,7 +241,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   rename modal); then `cards/shop-recommendation-card`: the trip we'd
   suggest (`useShopPlan`'s `preferredChainIds`: the settings' chains, else
   the picked lists' preferred stores; the preferred store with most of the
-  list, cheapest first), its total against the budget, Start shopping and
+  list, cheapest first), its total against the budget, why it's the one
+  (`ReasonNote` from `@smetka/api-client`'s `shopReason`: preferred chain,
+  the split's saving or extra products with its extra km, closest, has
+  everything, or has the most), the other way to shop in one line (the
+  Where step's `alternativeLine`; a tap picks it and opens Where), and
   Other options. **2 Where to shop** (`steps/shop-where-step`):
   `ShopPlanHeader`, the one answer from `shopOptions` as a card, one line
   for the alternative (`alternativeLine`: the split it passed over, or one

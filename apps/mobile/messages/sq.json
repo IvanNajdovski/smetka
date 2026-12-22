@@ -279,7 +279,7 @@
     "townNone": "I pacaktuar",
     "importPhone": "Kopjo qytetin dhe marketet e preferuara nga telefoni në llogarinë time",
     "settingsError": "Cilësimet nuk u sinkronizuan. Provoni përsëri.",
-    "townHint": "Përdoret për „Ku të blej“ kur vendndodhja është e fikur.",
+    "townHint": "„Ku të blej“ kërkon dyqane në këtë qytet.",
     "notifications": "Njoftimet",
     "notificationsOn": "Aktive",
     "notificationsOff": "Joaktive",
@@ -656,7 +656,7 @@
     "title": "Qyteti",
     "loadError": "Qytetet nuk u ngarkuan.",
     "none": "Ende pa qytete për të zgjedhur.",
-    "clear": "Pa qytet"
+    "clear": "Fshi vendndodhjen e ruajtur"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",
@@ -766,6 +766,15 @@
     "notAtStops": "Nuk gjenden në këto dyqane",
     "estimateLabel": "Sot, me çmimet më të ulëta",
     "finishOffline": "Pa lidhje: shenjat ruhen në telefon. Përfundoni kur të ktheheni në internet.",
-    "notSaved": "Ende e paruajtur (pa lidhje?). Ndryshimet ruhen në telefon dhe dërgohen kur të kthehet."
+    "notSaved": "Ende e paruajtur (pa lidhje?). Ndryshimet ruhen në telefon dhe dërgohen kur të kthehet.",
+    "basketCount": "{done} nga {total} në shportë",
+    "reasonPreferred": "Zinxhiri juaj i preferuar",
+    "reasonSplitSave": "Kurseni {amount} me një dyqan tjetër",
+    "reasonSplitMore": "{count, plural, one {Gjen edhe {count} produkt} other {Gjen edhe {count} produkte}} me një dyqan tjetër",
+    "reasonKm": "{km} km më larg",
+    "reasonClosest": "Dyqani më i afërt me shumicën e produkteve tuaja",
+    "reasonComplete": "Ka gjithçka, çmimi më i ulët në një dyqan",
+    "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët",
+    "reasonKmShorter": "{km} km më shkurt"
   }
 }

@@ -10,6 +10,7 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
+import { alternativeChoice, alternativeText } from './shop-plan-result.helpers';
 import type { IShopPlanResultProps } from './shop-plan-result.types';
 
 export const ShopPlanResult = ({
@@ -33,8 +34,8 @@ export const ShopPlanResult = ({
   const [selected, setSelected] = useState<string | undefined>(picked?.id);
   const [only, setOnly] = useState<boolean | undefined>(picked?.only);
   const [showOptions, setShowOptions] = useState(false);
-  const { mix, primary, stores, options, addsProducts, mixRecommended, alternative, single: one, distanceUnknown } =
-    useMemo(() => shopOptions(result, preference), [result, preference]);
+  const opts = useMemo(() => shopOptions(result, preference), [result, preference]);
+  const { mix, primary, stores, options, addsProducts, mixRecommended, distanceUnknown } = opts;
   const choices = [
     ...(mix && primary ? [{ id: 'mix', title: t('mix'), store: primary, trip: mix.plan, canLimit: addsProducts }] : []),
     ...stores.map((store) => {
@@ -71,30 +72,7 @@ export const ShopPlanResult = ({
     : undefined;
 
   // the one line under the answer, while it is the recommended one
-  const km = (v: number) => Math.abs(v).toLocaleString(locale, { maximumFractionDigits: 1 });
-  const travel =
-    alternative?.extraKm === undefined
-      ? t('altUnknown')
-      : `${alternative.extraKm >= 0 ? t('altFarther', { km: km(alternative.extraKm) }) : t('altShorter', { km: km(alternative.extraKm) })}${
-          alternative.method === 'straight' ? ` (${t('altStraight')})` : ''
-        }`;
-  const splitStore = alternative?.plan.stores.find((st) => st.chain.id !== primary?.chain.id)?.chain.name ?? '';
-  const added = alternative?.adds ?? [];
-  const altText =
-    isDefault && !preferred && alternative && primary
-      ? [
-          alternative.kind === 'single'
-            ? addsProducts && one
-              ? t('altSingleFewer', { store: primary.chain.name, found: total - one.missing.length, total })
-              : t('altSingle', { store: primary.chain.name, amount: formatDenars(mix?.saved ?? 0, locale) })
-            : alternative.kind === 'more'
-              ? added.length === 1
-                ? t('altMoreOne', { store: splitStore, product: localName(locale, { mk: added[0].name, en: added[0].nameEn }) })
-                : t('altMore', { store: splitStore, count: added.length })
-              : t('altSave', { store: splitStore, amount: formatDenars(alternative.saved ?? 0, locale) }),
-          travel,
-        ].join(' · ')
-      : undefined;
+  const altText = isDefault && !preferred ? alternativeText(opts, total, locale, t) : undefined;
   // a pick is the trip the Shopping step groups by
   const pick = (id: string, isOnly: boolean) => {
     setSelected(id);
@@ -102,12 +80,8 @@ export const ShopPlanResult = ({
     onPick?.({ id, only: isOnly });
   };
   const pickAlternative = () => {
-    if (!alternative || !primary) return;
-    if (alternative.kind === 'single') {
-      pick(primary.storeId, true);
-    } else {
-      pick('mix', false);
-    }
+    const next = alternativeChoice(opts);
+    if (next) pick(next.id, next.only);
   };
   const shown = showOptions ? choices : choices.filter((c) => c.id === choice?.id);
 
