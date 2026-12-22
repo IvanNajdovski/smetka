@@ -496,8 +496,11 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   chain with website and store count, the same `chain-price-panel` as its
   hero slide (no flyer link), its hero highlights
   (`lists/chain-highlight-list`, shared with the hero), its stores on
-  `maps/store-map` beside a list with a town filter, everything it
-  sells on the compare list, and its brands. Its flyers sit in the header
+  `maps/store-map` beside a list with a town filter and a directions
+  link per store, its products (`#products`, the header's first button)
+  on the compare list, and its brands. The price panel's departments open
+  `/chains/[slug]/[departmentId]`. Stores stay above the products: the
+  product grid grows with "Load more" and would bury them. Its flyers sit in the header
   under the buttons as `lists/flyer-link-list` rows (small cover, name,
   dates; 2 columns from sm), `#flyers`, where the hero's flyer link lands.
   A row opens the flyer in the site's viewer, `/chains/<slug>/flyers/<id>`
