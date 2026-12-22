@@ -102,6 +102,8 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
   const unsavedKey = useRef<string | undefined>(undefined);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [saveState, setSaveState] = useState<TListSaveState>('saved');
+  // the lists with edits not on the account yet; the others are saved
+  const [unsent, setUnsent] = useState<ReadonlyMap<string, TListSaveState>>(new Map());
 
   // shown for any list still named a default; created lists get the stored name
   const defaultName = t('defaultListName');
@@ -175,6 +177,14 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     [learn, changeSaved, persistUnsaved],
   );
 
+  // which lists wait, from what's edited, being sent and left over
+  const noteUnsent = useCallback(() => {
+    const next = new Map<string, TListSaveState>();
+    for (const id of unsaved.current.keys()) next.set(id, 'failed');
+    for (const id of [...pending.current.keys(), ...saving.current.keys()]) next.set(id, 'saving');
+    setUnsent((was) => (was.size === next.size && [...next].every(([id, state]) => was.get(id) === state) ? was : next));
+  }, []);
+
   // writes every list edited since the last save; `requeue` sends the
   // unsaved ones again (a retry). A failed write is retried every 15 s.
   const flush = useCallback(
@@ -187,6 +197,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       // once nothing is being written: what failed, whichever list was saved
       // since, is tried again
       const settle = () => {
+        noteUnsent();
         if (saving.current.size) return;
         setSaveState(unsaved.current.size ? 'failed' : 'saved');
         clearTimeout(retryTimer.current);
@@ -234,15 +245,17 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
             if (session.current !== owner) return;
             persistUnsaved();
             if (pending.current.size) {
+              noteUnsent();
               clearTimeout(timer.current);
               timer.current = setTimeout(flushNow, SHOPPING_LIST_SAVE_DELAY_MS);
             } else settle();
           });
         saving.current.set(id, write);
       }
+      noteUnsent();
       persistUnsaved();
     },
-    [persistUnsaved, learn, acceptRow, keepCopy],
+    [persistUnsaved, noteUnsent, learn, acceptRow, keepCopy],
   );
 
   const rememberCurrent = (id: string) => void StorageServices.set(SHOPPING_LIST_CURRENT_STORAGE_KEY, id);
@@ -264,12 +277,14 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
           const next = change(list.items);
           if (next === list.items) return list;
           pending.current.set(id, next);
+          // at once, not when the save goes out
+          noteUnsent();
           clearTimeout(timer.current);
           timer.current = setTimeout(flush, SHOPPING_LIST_SAVE_DELAY_MS);
           return { ...list, items: next, updatedAt: new Date().toISOString() };
         }),
       ),
-    [flush, changeSaved],
+    [flush, changeSaved, noteUnsent],
   );
 
   // every change goes through here: state and the phone (or the account) together
@@ -416,6 +431,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       // only now: after a failed delete its edits are still to be sent
       pending.current.delete(id);
       unsaved.current.delete(id);
+      noteUnsent();
       persistUnsaved();
       if (saving.current.size === 0) setSaveState(unsaved.current.size ? 'failed' : 'saved');
       changeSaved((lists) => lists?.filter((list) => list.id !== id));
@@ -423,7 +439,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
       setCurrentListId(next);
       rememberCurrent(next);
     },
-    [currentListId, newListName, learn, changeSaved, persistUnsaved],
+    [noteUnsent, currentListId, newListName, learn, changeSaved, persistUnsaved],
   );
 
   // the phone's list, read once
@@ -454,10 +470,11 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
     for (const map of [pending, unsaved, saving, server, budgetEdits]) map.current.clear();
     // back to the phone's list (as apps/web)
     setSaveState('saved');
+    noteUnsent();
     setIsLoadFailed(false);
     changeSaved(() => undefined);
     setCurrentListId(undefined);
-  }, [persistUnsaved, changeSaved]);
+  }, [persistUnsaved, noteUnsent, changeSaved]);
 
   // the account's answer while the phone's copy is already on screen: unsent
   // edits are replayed on it. `known`: the lists there when it was asked, so
@@ -671,6 +688,7 @@ export const ShoppingListProvider = ({ children }: IShoppingListProviderProps) =
         lists,
         trip: isSaved ? trip : undefined,
         saveState,
+        openSaveState: (currentListId && unsent.get(currentListId)) || 'saved',
         editList,
         importList,
         clearChecked,

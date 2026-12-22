@@ -306,7 +306,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   put back after a restart only if the list hasn't changed on the server
   since (`restoreUnsaved`, tested), else the server wins. `saveState`
   (saved / saving / failed) holds Shopping's Start and Finish, with a
-  "Not saved yet" line. The context keeps trips off `lists` and exposes the newest
+  "Not saved yet" line; it's of all the lists together, `openSaveState` (the
+  List tab's line) of the open one alone. The context keeps trips off `lists` and exposes the newest
   unfinished one as `trip`; `editList` writes any list's lines or budget
   (the trip's), `importList` makes a new list without opening it. The first
   sign-in also follows the phone's favourites (below) and forgets them; ones

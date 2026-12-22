@@ -40,7 +40,7 @@ const ListScreen = () => {
     lists,
     currentListId,
     clear,
-    saveState,
+    openSaveState,
   } = useShoppingList();
   const t = useTranslations('List');
   const home = useTranslations('Home');
@@ -104,7 +104,7 @@ const ListScreen = () => {
           <ActionButton label={t('retry')} variant="secondary" onPress={retryLoad} />
         </View>
       ) : null}
-      {isSaved && saveState === 'failed' ? (
+      {isSaved && openSaveState === 'failed' ? (
         <Text accessibilityRole="alert" className="mx-5 mb-3 rounded-control bg-amber-soft p-3 text-sm text-foreground">
           {shopT('notSaved')}
         </Text>
@@ -183,7 +183,7 @@ const ListScreen = () => {
                 <Text className="flex-1 text-sm text-slate">
                   {[
                     t('count', { count: items.length }),
-                    !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[saveState] && t(SAVE_STATE_TEXT[saveState]),
+                    !isSaved ? t('savedOnPhone') : SAVE_STATE_TEXT[openSaveState] && t(SAVE_STATE_TEXT[openSaveState]),
                   ]
                     .filter(Boolean)
                     .join(' · ')}

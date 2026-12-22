@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { useWatchlistProductsInfiniteQuery } from '@/api/queries/watchlist/watchlist.queries';
+import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { GuestFavourites } from '@/components/lists/guest-favourites/guest-favourites.component';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
@@ -31,12 +33,21 @@ const AccountFavourites = () => {
   );
 };
 
-// My products: the account's, or signed out the phone's
+// My products: the account's, or signed out the phone's. An account that
+// didn't load is neither
 const FollowedScreen = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isUserFailed } = useAuth();
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
-      {isAuthenticated ? <AccountFavourites /> : <GuestFavourites />}
+      {isAuthenticated ? (
+        <AccountFavourites />
+      ) : isUserFailed ? (
+        <View className="px-5 py-6">
+          <AccountError />
+        </View>
+      ) : (
+        <GuestFavourites />
+      )}
     </SafeAreaView>
   );
 };

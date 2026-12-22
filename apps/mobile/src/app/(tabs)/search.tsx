@@ -96,6 +96,8 @@ const SearchScreen = () => {
             onChange={setCategoryId}
             isSmall
           />
+        ) : departmentId && subcategoriesQuery.isError && !searchQuery.isError ? (
+          <FiltersError onRetry={() => void subcategoriesQuery.refetch()} />
         ) : null}
         {isListing && searchQuery.isSuccess ? (
           <ResultCount isLoading={searchQuery.isPlaceholderData} text={t('Search.results', { total })} />

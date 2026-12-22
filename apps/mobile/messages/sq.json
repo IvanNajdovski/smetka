@@ -704,6 +704,7 @@
     "notifyOff": "Njoftimet janë fikur për {name}"
   },
   "Followed": {
+    "pricesError": "Çmimet e sotme nuk u ngarkuan.",
     "emptyGuest": "Përdorni menynë me tri pika te produkti për ta ruajtur këtu.",
     "guestHint": "Të ruajtura në këtë telefon. Hyni për të mësuar kur ulet çmimi.",
     "logIn": "Hyr",

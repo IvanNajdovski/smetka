@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
+import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum } from '@/components/icons/app-icon/app-icon.types';
 import { ProductList } from '@/components/lists/product-list/product-list.component';
@@ -12,7 +13,8 @@ import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favou
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
 // My products, signed out: the favourites kept on the phone, the last added
-// first; the ones nobody prices today by name, so they can be removed too
+// first. One without a price (nobody sells it today, or the prices didn't
+// load) still shows, as the phone has it
 export const GuestFavourites = () => {
   const t = useTranslations('Followed');
   const ts = useTranslations('Search');
@@ -27,14 +29,14 @@ export const GuestFavourites = () => {
   const priced = new Map(productsQuery.data?.items.map((item) => [item.goldProductId, item]));
   const products = newest.flatMap(({ id }) => priced.get(id) ?? []);
   const isAnswered = productsQuery.isSuccess && !productsQuery.isPlaceholderData;
-  const unpriced = isAnswered ? newest.filter(({ id }) => !priced.has(id)) : [];
+  const unpriced = newest.filter(({ id }) => !priced.has(id));
 
   return (
     <ProductList
       products={products}
-      isLoading={productsQuery.isLoading}
+      isLoading={false}
       isError={productsQuery.isError}
-      errorText={t('loadError')}
+      errorText={t('pricesError')}
       retry={{ label: ts('retry'), onPress: () => void productsQuery.refetch() }}
       emptyText={favourites.length === 0 ? t('emptyGuest') : undefined}
       hasNextPage={false}
@@ -49,25 +51,37 @@ export const GuestFavourites = () => {
       }
       footer={
         unpriced.length > 0 ? (
-          <View className="px-5 pt-6">
-            <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">
-              {t('unpriced')}
-            </Text>
-            {unpriced.map((product) => (
-              <View key={product.id} className="flex-row items-center gap-3 border-b border-line py-3">
-                <Text className="flex-1 text-base text-foreground">
-                  {localName(locale, { mk: product.name, en: product.nameEn })}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${actions('remove')}: ${product.name}`}
-                  hitSlop={12}
-                  onPress={() => void toggle(product)}
-                >
-                  <AppIcon name={AppIconEnum.HeartSolid} token="teal" size={20} />
-                </Pressable>
-              </View>
-            ))}
+          <View className="px-5">
+            {isAnswered ? (
+              <Text accessibilityRole="header" className="pt-6 text-lg font-semibold text-foreground">
+                {t('unpriced')}
+              </Text>
+            ) : null}
+            {unpriced.map((product) => {
+              const name = localName(locale, { mk: product.name, en: product.nameEn });
+              return (
+                <View key={product.id} className="flex-row items-center gap-3 border-b border-line py-3.5">
+                  <ProductPhotoButton imageUrl={product.imageUrl} name={name} productId={product.id} size={72} />
+                  <Pressable
+                    accessibilityRole="link"
+                    className="flex-1"
+                    onPress={() => router.push({ pathname: '/products/[id]', params: { id: product.id } })}
+                  >
+                    <Text numberOfLines={2} className="text-[15px] font-medium leading-5 text-foreground">
+                      {name}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${actions('remove')}: ${name}`}
+                    hitSlop={12}
+                    onPress={() => void toggle(product)}
+                  >
+                    <AppIcon name={AppIconEnum.HeartSolid} token="teal" size={20} />
+                  </Pressable>
+                </View>
+              );
+            })}
           </View>
         ) : undefined
       }

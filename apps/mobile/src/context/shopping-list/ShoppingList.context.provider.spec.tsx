@@ -361,6 +361,25 @@ describe('ShoppingListProvider', () => {
     expect(value.saveState).toBe('saved');
   });
 
+  it('says of the open list alone whether it is saved, from the first tap', async () => {
+    server.state.lists.ana.push(list('A2'));
+    await open();
+    expect(value.openSaveState).toBe('saved');
+    server.state.failing.add('save');
+    await edit('bread');
+    expect(value.openSaveState).toBe('saving');
+    await wait(700);
+    expect(value.openSaveState).toBe('failed');
+    await act(async () => value.switchList('A2'));
+    expect(value.openSaveState).toBe('saved');
+    expect(value.saveState).toBe('failed');
+    await act(async () => value.switchList('A'));
+    expect(value.openSaveState).toBe('failed');
+    server.state.failing.delete('save');
+    await wait(16_000);
+    expect(value.openSaveState).toBe('saved');
+  });
+
   it("the last list stays when its replacement can't be created", async () => {
     await open();
     server.state.failing.add('create');

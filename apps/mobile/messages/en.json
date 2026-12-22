@@ -704,6 +704,7 @@
     "notifyOff": "Notifications off for {name}"
   },
   "Followed": {
+    "pricesError": "Couldn't load today's prices.",
     "emptyGuest": "Use the three-dot menu on a product to save it here.",
     "guestHint": "Saved on this phone. Log in to hear when they get cheaper.",
     "logIn": "Log in",
