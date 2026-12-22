@@ -7,6 +7,8 @@ export interface IProductCardProps {
    *  OFFERS_SHOWN then "View more". Without offers the card shows the
    *  product's own price (the hero: the slide's chain, not named). */
   offers?: ILandingOffer[];
+  /** the subcategory the list already names: not repeated on a card without a brand */
+  currentCategoryId?: string;
   /** a row of actions under the card (My products: the bell and Remove) */
   footer?: ReactNode;
 }

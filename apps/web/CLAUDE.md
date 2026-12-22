@@ -417,7 +417,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `site.constants.ts` (also the Organization JSON-LD `sameAs`), language). Nested carousels pass
   `ownDragOnly` (`utils/helpers/carousel.helpers.ts`) as `watchDrag` and mark
   their viewport `data-carousel`, so a drag moves only the innermost one.
-  `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name, a
+  `product-card` follows the hotels_airbnb StayCard: `image-gallery`, the brand (logo, name) over the name
+  (without one its subcategory, plain text linking to the category page; left out where the list
+  already names it, `currentCategoryId`, or the product has the same name), a
   `product-actions` menu,
   name, then either one row per chain (deals, `offers`: 3, then "View more"
   opens every chain in a Headless UI popover, so the grid row doesn't

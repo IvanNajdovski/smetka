@@ -11,6 +11,7 @@ import type {
   ILandingBrandDirectory,
   ILandingBrandRows,
   ILandingBrandRef,
+  ILandingCategoryRef,
   ILandingChainRef,
   ILandingDeals,
   ILandingDealsPage,
@@ -81,6 +82,7 @@ import {
   LANDING_PRODUCTS_WARM_PAGE_SIZE, PRODUCT_CACHE_MAX_ENTRIES, NEW_PRODUCT_DAYS, NEW_PRODUCT_CHAIN_TRUST_DAYS } from './landing.constants.js';
 import {
   attachBrands,
+  type IProductBrands,
   attachImages,
   compareProduct,
   dealChainFirst,
@@ -678,7 +680,7 @@ export class LandingService implements OnApplicationBootstrap {
     const items = rows.map((r) => compareProduct(r, chains, chain?.id));
     const ids = items.map((p) => p.goldProductId);
     const [images, brands] = await Promise.all([this.loadImages(ids), this.loadBrands(ids)]);
-    attachBrands(attachImages(items, images), brands.own, brands.parts, brands.counts);
+    attachBrands(attachImages(items, images), brands);
     // a page past the end has no rows to carry the total
     const total = rows.length
       ? Number(rows[0].total)
@@ -811,16 +813,16 @@ export class LandingService implements OnApplicationBootstrap {
     return (await this.products({ ...query, page: 0, pageSize: 1 })).total;
   }
 
-  /** each product's brand, for the cards */
-  /** each product's own brand, and for a set or pack the brands of its linked parts (the product
+  /** each product's own brand (without one, its subcategory), and for a set or pack the brands of its linked parts (the product
    *  page's rule: a part counts once released with a photo; contents order, each brand once) */
   private async loadBrands(
     goldIds: string[],
-  ): Promise<{ own: Map<string, ILandingBrandRef>; parts: Map<string, ILandingBrandRef[]>; counts: Map<string, number> }> {
+  ): Promise<IProductBrands> {
     const own = new Map<string, ILandingBrandRef>();
     const parts = new Map<string, ILandingBrandRef[]>();
     const counts = new Map<string, number>();
-    if (!goldIds.length) return { own, parts, counts };
+    const categories = new Map<string, ILandingCategoryRef>();
+    if (!goldIds.length) return { own, parts, counts, categories };
     const ids = sql.join(
       [...new Set(goldIds)].map((id) => sql`${id}::uuid`),
       sql`, `,
@@ -832,7 +834,7 @@ export class LandingService implements OnApplicationBootstrap {
       nameEn: r.name_en ?? undefined,
       logoUrl: r.logo_url ?? undefined,
     });
-    const [rows, partRows] = await Promise.all([
+    const [rows, partRows, categoryRows] = await Promise.all([
       this.db.execute<TBrandRow>(sql`
         select g.id as gid, b.id, b.canonical_name as name, b.canonical_name_en as name_en, b.logo_url
         from gold_products g join brands b on b.id = g.brand_id
@@ -845,7 +847,35 @@ export class LandingService implements OnApplicationBootstrap {
         left join brands b on b.id = p.brand_id
         where i.pack_gold_product_id in (${ids})
         order by i.pack_gold_product_id, i.position, i.created_at`),
+      this.db.execute<{
+        gid: string;
+        id: string;
+        name: string;
+        name_en: string | null;
+        name_sq: string | null;
+        dep_id: string;
+        dep_name: string;
+        dep_name_en: string | null;
+        dep_name_sq: string | null;
+      }>(sql`
+        select g.id as gid, c.id, c.name, c.name_en, ct.name as name_sq,
+               d.id as dep_id, d.name as dep_name, d.name_en as dep_name_en, dt.name as dep_name_sq
+        from gold_products g
+        join categories c on c.id = g.category_id
+        join categories d on d.id = c.parent_id
+        left join category_translations ct on ct.category_id = c.id and ct.locale = 'sq'
+        left join category_translations dt on dt.category_id = d.id and dt.locale = 'sq'
+        where g.brand_id is null and g.id in (${ids})`),
     ]);
+    for (const r of categoryRows) {
+      categories.set(r.gid, {
+        id: r.id,
+        name: r.name,
+        nameEn: r.name_en ?? undefined,
+        nameSq: r.name_sq ?? undefined,
+        department: { id: r.dep_id, name: r.dep_name, nameEn: r.dep_name_en ?? undefined, nameSq: r.dep_name_sq ?? undefined },
+      });
+    }
     for (const r of rows) own.set(r.gid, toRef(r));
     for (const r of partRows) {
       counts.set(r.gid, (counts.get(r.gid) ?? 0) + r.quantity);
@@ -854,7 +884,7 @@ export class LandingService implements OnApplicationBootstrap {
       if (!list.some((b) => b.id === r.id)) list.push(toRef({ ...r, id: r.id, name: r.name }));
       parts.set(r.gid, list);
     }
-    return { own, parts, counts };
+    return { own, parts, counts, categories };
   }
 
   /** gold_product_images for these products, in display order */
@@ -1034,7 +1064,7 @@ export class LandingService implements OnApplicationBootstrap {
         offers: [],
       };
       deal.offers = dealChainFirst(deal, offers.get(r.gid) ?? []);
-      attachBrands(attachImages([deal], images), brands.own, brands.parts, brands.counts);
+      attachBrands(attachImages([deal], images), brands);
       dept.deals.push(deal);
     }
     const order = (nameEn: string) => (HIGHLIGHT_DEPARTMENTS_EN as readonly string[]).indexOf(nameEn);
@@ -1676,7 +1706,7 @@ export class LandingService implements OnApplicationBootstrap {
         discountPct: r.list === 'promo' && regularPrice ? Math.round(100 * (1 - price / regularPrice)) : undefined,
         marketPrice: r.m === null ? undefined : Number(r.m),
       };
-      attachBrands(attachImages([product], images), brands.own, brands.parts, brands.counts);
+      attachBrands(attachImages([product], images), brands);
       if (r.list === 'promo') entry.promos.push(product);
       else if (r.list === 'saver') entry.savers.push(product);
       else if (r.list === 'cheapest') {
@@ -1969,7 +1999,7 @@ export class LandingService implements OnApplicationBootstrap {
         regularPrice: r.promo ? regular : undefined,
         discountPct: r.promo && regular ? Math.round(100 * (1 - price / regular)) : undefined,
       };
-      attachBrands(attachImages([product], images), brands.own, brands.parts, brands.counts);
+      attachBrands(attachImages([product], images), brands);
       const list = products.get(r.chain_id) ?? [];
       list.push(product);
       products.set(r.chain_id, list);

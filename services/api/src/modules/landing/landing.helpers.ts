@@ -4,6 +4,7 @@ import { searchSkeleton, searchWords } from '../../common/search/search-skeleton
 import type {
   IChainStore,
   ILandingBrandRef,
+  ILandingCategoryRef,
   ILandingChainRef,
   ILandingCompareProduct,
   ILandingHighlight,
@@ -285,20 +286,30 @@ export const attachImages = <T extends ILandingProduct>(products: T[], images: M
   return products;
 };
 
-/** gives each product its brand (`brands` maps gold id -> brand) and, for a set or pack, its parts'
- *  brands (`parts`: gold id -> the linked parts' brands, in contents order) */
+/** what a card's brand line shows, each by gold id */
+export interface IProductBrands {
+  own: Map<string, ILandingBrandRef>;
+  /** a set's or pack's linked parts' brands, in contents order */
+  parts?: Map<string, ILandingBrandRef[]>;
+  /** a pack's total item count */
+  counts?: Map<string, number>;
+  /** the subcategory of a product without a brand */
+  categories?: Map<string, ILandingCategoryRef>;
+}
+
+/** gives each product its brand, else its subcategory, and, for a set or pack, its parts' brands */
 export const attachBrands = <T extends ILandingProduct>(
   products: T[],
-  brands: Map<string, ILandingBrandRef>,
-  parts: Map<string, ILandingBrandRef[]> = new Map(),
-  counts: Map<string, number> = new Map(),
+  { own, parts, counts, categories }: IProductBrands,
 ): T[] => {
   for (const p of products) {
-    const brand = brands.get(p.goldProductId);
+    const brand = own.get(p.goldProductId);
+    const category = categories?.get(p.goldProductId);
     if (brand) p.brand = brand;
-    const count = counts.get(p.goldProductId);
+    else if (category) p.category = category;
+    const count = counts?.get(p.goldProductId);
     if (count) p.packItemCount = count;
-    const partBrands = parts.get(p.goldProductId);
+    const partBrands = parts?.get(p.goldProductId);
     if (partBrands?.length) p.brands = partBrands;
   }
   return products;

@@ -12,6 +12,7 @@ import { AnalyticsEventEnum } from '@/utils/constants/analytics.constants';
 import { useLocalName } from '@/hooks/use-local-name/use-local-name.hook';
 import { ChevronDownIcon, ChevronRightIcon, CubeIcon } from '@heroicons/react/20/solid';
 
+import { categoryPath } from '@/utils/helpers/category-path.helpers';
 import { resolveAssetUrl } from '@/utils/helpers/asset-url.helpers';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -24,12 +25,12 @@ import { StoreAvailability } from '@/components/indicators/store-availability/st
 import { ProduceGradeEnum } from '@smetka/shared-types';
 
 import { OFFERS_SHOWN } from './product-card.constants';
-import { productBadge } from './product-card.helpers';
+import { productBadge, repeatsCategory } from './product-card.helpers';
 import type { IProductCardProps } from './product-card.types';
 
 // a product on the home page: its photos (a swipeable gallery when there
 // are several), an product actions menu, the discount badge,
-// the brand (logo and name, to its page) and the name (photos and name open
+// the brand (logo and name, to its page; without one the subcategory) and the name (photos and name open
 // the product page). With offers (deals): one row per chain, cheapest first,
 // the first three, and "View more" opens every chain in a panel over the
 // page (expanding in place stretched every card in the row). Without (the hero): the
@@ -39,13 +40,17 @@ import type { IProductCardProps } from './product-card.types';
 // and name beside it, then the price rows across the whole card, so chain
 // names and prices fit on one line; from `sm` up it stands upright. The
 // body is `display: contents` on a phone so its parts join that grid.
-export const ProductCard = ({ product, offers, footer }: IProductCardProps) => {
+export const ProductCard = ({ product, offers, currentCategoryId, footer }: IProductCardProps) => {
   const t = useTranslations('ProductCard');
   const locale = useLocale();
   const localName = useLocalName();
 
   const name = localName({ mk: product.name, en: product.nameEn });
   const brand = product.brand;
+  // no brand (loose fruit, meat): its subcategory, plain text so it never reads as a maker
+  const category = product.category;
+  const categoryName = category && localName({ mk: category.name, en: category.nameEn, sq: category.nameSq });
+  const categoryShown = categoryName && !repeatsCategory({ category, categoryName, name, currentCategoryId });
   const badge = productBadge(product);
   const images = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : [];
   const rows = offers ?? [];
@@ -162,6 +167,13 @@ export const ProductCard = ({ product, offers, footer }: IProductCardProps) => {
                   />
                 ) : null}
                 <span className="truncate">{localName({ mk: brand.name, en: brand.nameEn })}</span>
+              </Link>
+            ) : category && categoryShown ? (
+              <Link
+                href={categoryPath(category.department, category)}
+                className="-my-1 min-w-0 truncate py-1 font-normal hover:text-teal focus-visible:outline-2 focus-visible:outline-teal"
+              >
+                {categoryName}
               </Link>
             ) : null}
           </div>

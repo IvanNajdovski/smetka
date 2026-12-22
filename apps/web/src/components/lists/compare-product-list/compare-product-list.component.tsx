@@ -74,6 +74,7 @@ export const CompareProductList = ({
             isFetchingNextPage={isFetchingNextPage}
             onLoadMore={() => fetchNextPage()}
             emptyText={q ? t('noMatch', { q }) : (emptyText ?? t('empty'))}
+            currentCategoryId={categoryId}
             cardFooter={cardFooter}
           />
       ) : (
