@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { PlusIcon, ShoppingCartIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
-import { receiptAdditions } from '@smetka/api-client';
+import { hasWeighedLines, receiptAdditions } from '@smetka/api-client';
 
 import { Link, useRouter } from '@/i18n/navigation';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
@@ -96,6 +96,9 @@ export const ReceiptListButton = ({ receipt, newListName, children }: IReceiptLi
                   </MenuItem>
                 );
               })}
+            {hasWeighedLines(receipt.lines) ? (
+              <p className="border-t border-line px-3 py-2 text-xs text-slate">{t('weighedLeftOut')}</p>
+            ) : null}
           </MenuItems>
         </Menu>
         {children}

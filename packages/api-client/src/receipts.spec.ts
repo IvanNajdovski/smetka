@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
-import type { IReceiptChainToday, IReceiptWorthToday } from '@smetka/shared-types';
+import type { IReceiptChainToday, IReceiptLineWithProduct, IReceiptWorthToday } from '@smetka/shared-types';
 
-import { bestReceiptSaving, groupReceiptsByMonth, receiptChainsToday, ReceiptTotalKindEnum, receiptTotalKind } from './receipts';
+import { bestReceiptSaving, groupReceiptsByMonth, hasWeighedLines, receiptChainsToday, ReceiptTotalKindEnum, receiptTotalKind } from './receipts';
 
 describe('receiptTotalKind', () => {
   it('never calls a sum of the lines "paid"', () => {
@@ -42,6 +42,14 @@ describe('receiptChainsToday', () => {
     const worth = { day: '', paid: 1245, atChain: 1245, atChainLines: 0, cheapest: 0, cheapestLines: 9, matchedLines: 10, chains: [{ ...chain, saving: 0, compared: 0 }] };
     expect(receiptChainsToday(worth)).toMatchObject({ base: 1245, isAgainstPaid: true, chains: [{ total: 1125 }] });
     expect(bestReceiptSaving(worth)).toBeUndefined();
+  });
+});
+
+describe('hasWeighedLines', () => {
+  it('counts only matched lines sold by weight', () => {
+    const line = (goldProductId: string | undefined, qty: number) => ({ goldProductId, qty }) as IReceiptLineWithProduct;
+    expect(hasWeighedLines([line('milk', 2), line('bananas', 0.574)])).toBe(true);
+    expect(hasWeighedLines([line('milk', 2), line(undefined, 0.574)])).toBe(false);
   });
 });
 

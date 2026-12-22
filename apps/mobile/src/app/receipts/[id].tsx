@@ -1,5 +1,5 @@
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
-import { receiptAdditions, ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
+import { hasWeighedLines, receiptAdditions, ReceiptTotalKindEnum, receiptTotalKind } from '@smetka/api-client';
 import { WorthToday } from '@/components/discovery/worth-today';
 import { ReceiptParseStatusEnum } from '@smetka/shared-types';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -84,13 +84,18 @@ const ReceiptDetailScreen = () => {
             </View>
             {isOk ? <WorthToday worth={receipt.worthToday} chainName={receipt.chainName} /> : null}
             {isOk && list.isSaved && additions.length ? (
-              <ActionButton
-                label={today('restore', { count: additions.length })}
-                onPress={() => {
-                  list.addMany(additions);
-                  router.navigate('/list');
-                }}
-              />
+              <View className="gap-1.5">
+                <ActionButton
+                  label={today('restore', { count: additions.length })}
+                  onPress={() => {
+                    list.addMany(additions);
+                    router.navigate('/list');
+                  }}
+                />
+                {hasWeighedLines(receipt.lines) ? (
+                  <Text className="text-xs text-slate">{t('weighedLeftOut')}</Text>
+                ) : null}
+              </View>
             ) : null}
             {deleteMutation.isError ? <FormBanner tone="error">{t('deleteFailed')}</FormBanner> : null}
             {!isOk ? (

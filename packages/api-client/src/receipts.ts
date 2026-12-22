@@ -72,6 +72,10 @@ export const groupReceiptsByMonth = <T>(receipts: T[], monthOf: (receipt: T) => 
   return [...groups].map(([month, data]) => ({ month, data }));
 };
 
+/** Whether receiptAdditions leaves some matched lines out for being weighed, so the screen can say so. */
+export const hasWeighedLines = (lines: IReceiptLineWithProduct[]): boolean =>
+  lines.some((line) => Boolean(line.goldProductId) && !Number.isInteger(line.qty));
+
 /**
  * A receipt's matched products a list doesn't have yet, to buy again. Only
  * whole quantities fit a list line, so weighed goods are left out; lines

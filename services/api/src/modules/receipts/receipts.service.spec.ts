@@ -440,7 +440,7 @@ describe('ReceiptsService.resolveLine', () => {
 describe('ReceiptsService.matchLine', () => {
   const OLD = '55555555-5555-4555-8555-555555555555';
   const NEW = '66666666-6666-4666-8666-666666666666';
-  const owned = { id: RECEIPT_ID, storeId: null, chainId: 'chain-1', purchasedAt: new Date('2026-09-30T10:00:00.000Z'), parseStatus: ReceiptParseStatusEnum.Ok, saved: true };
+  const owned = { id: RECEIPT_ID, storeId: null, chainId: 'chain-1', purchasedAt: new Date('2026-09-30T10:00:00.000Z'), parseStatus: ReceiptParseStatusEnum.Ok, saved: true, createdAt: new Date('2026-09-30T10:05:00.000Z') };
   const silver = { id: 'silver-2', chainId: 'chain-1', chainSku: null };
   const run = async (previous: string, picked: string, left: unknown[]) => {
     const { db, calls } = createFakeDb([[owned], [lineRow({ goldProductId: previous })], [silver], [{ goldProductId: picked, name: 'Млеко', nameEn: null, imageUrl: null }]]);
@@ -448,7 +448,7 @@ describe('ReceiptsService.matchLine', () => {
     const inner = service as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
     inner.withDatabasePrice = async (line) => line;
     const counted: unknown[] = [];
-    inner.recomputeStats = async (_user, lines) => void counted.push((lines as { goldProductId: string }[])[0].goldProductId);
+    inner.recomputeStats = async (_db, _user, lines) => void counted.push((lines as { goldProductId: string }[])[0].goldProductId);
     // the queue is spent by now but for the line's update: feed the replay
     const select = db.select.bind(db);
     let selects = 0;

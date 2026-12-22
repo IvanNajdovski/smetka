@@ -1500,6 +1500,7 @@
     "newListFromReceipt": "New list",
     "listGets": "{count, plural, one {# product} other {# products}}",
     "listHasAll": "nothing to add",
+    "weighedLeftOut": "Items sold by weight aren’t added.",
     "addedToList": "{count, plural, one {# product} other {# products}} added to {list}.",
     "openList": "Open the list",
     "addToListFailed": "The list couldn’t be created. Try again.",

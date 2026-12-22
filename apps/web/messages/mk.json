@@ -1500,6 +1500,7 @@
     "newListFromReceipt": "Нова листа",
     "listGets": "{count, plural, one {# производ} other {# производи}}",
     "listHasAll": "нема што да се додаде",
+    "weighedLeftOut": "Производите на мерење не се додаваат.",
     "addedToList": "{count, plural, one {# производ е додаден} other {# производи се додадени}} во {list}.",
     "openList": "Отвори ја листата",
     "addToListFailed": "Листата не можеше да се создаде. Обидете се повторно.",

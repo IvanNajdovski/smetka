@@ -343,6 +343,7 @@
     "estimatedTotal": "Estimated total",
     "unknownTotal": "Total not read",
     "changeProduct": "Change product",
+    "weighedLeftOut": "Items sold by weight aren’t added.",
     "monthReceipts": "{count, plural, one {{count} receipt} other {{count} receipts}}",
     "vatIncluded": "incl. VAT {amount}",
     "notCountedBanner": "This receipt didn't pass the total check, so it isn't counted in your spending. Scan it again to replace it.",

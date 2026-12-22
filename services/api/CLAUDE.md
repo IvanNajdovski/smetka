@@ -392,12 +392,16 @@ carry the gold product's `productNameEn` and `productImageUrl`.
   flavours (Stobi Antigona, Nimm2) can only be told apart this way.
 - `DELETE /receipts/:id` removes the receipt and its lines. If it counted
   (saved and `ok`), `rebuildStats()` starts its products' `userProductStats`
-  over and replays the user's other `ok` receipts; the rows keep their mute
-  and alerts, and a product no receipt holds any more loses its row, also
-  one followed by hand. A draft never touches the stats.
+  over and replays the user's other `ok` receipts, in the same transaction.
+  Rows keep their mute and alerts. A product no receipt holds any more loses
+  its row only if that row is newer than the receipt and has no alert or
+  mute: an older one was followed by hand (nothing records a follow as
+  such, so one made between the scan and a later match still goes). A draft
+  never touches the stats.
 - `POST .../match` on an already matched line changes its product ("Change
-  product") and moves the purchase with the same `rebuildStats()`. It
-  doesn't unlearn a code the old listing already has.
+  product") and moves the purchase with the same `rebuildStats()`, both or
+  neither. It doesn't unlearn a code the old listing already has.
+  `receipts-stats.spec.ts` runs both against Postgres (`SAVINGS_TEST_SOCKET`).
 - Responses go through `receipt-mappers.helpers.ts` (numerics to numbers,
   ISO timestamps). `spending` is declared before `:id`.
 - `receipt_lines` has no position column, so `GET /receipts/:id` doesn't
@@ -441,8 +445,9 @@ priced weekly at the median of that chain's `price_stores` spans
 at all at either end are dropped).
 A listed or single receipt also gets `chains`: the receipt at every other
 chain today (lines it lacks at what was paid), only chains carrying at
-least half the matched lines, cheapest first; `saving`/`compared` cover only
-the lines both that chain and the receipt's own price today (today against
+least half the matched products, cheapest first (all these counts are of
+different products, one printed twice counts once); `saving`/`compared` cover only
+the products both that chain and the receipt's own price today (today against
 today, what the apps show). `GET /receipts/:id` carries
 `worthToday` too, and the ok-status filter applies only to the all-receipts
 figure (one receipt shows even when total_mismatch).

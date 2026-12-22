@@ -1500,6 +1500,7 @@
     "newListFromReceipt": "Listë e re",
     "listGets": "{count, plural, one {# produkt} other {# produkte}}",
     "listHasAll": "asgjë për të shtuar",
+    "weighedLeftOut": "Produktet me peshë nuk shtohen.",
     "addedToList": "{count, plural, one {# produkt u shtua} other {# produkte u shtuan}} te {list}.",
     "openList": "Hap listën",
     "addToListFailed": "Lista nuk u krijua. Provoni përsëri.",

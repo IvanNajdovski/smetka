@@ -343,6 +343,7 @@
     "estimatedTotal": "Totali i vlerësuar",
     "unknownTotal": "Totali nuk u lexua",
     "changeProduct": "Ndrysho produktin",
+    "weighedLeftOut": "Produktet me peshë nuk shtohen.",
     "monthReceipts": "{count, plural, one {{count} faturë} other {{count} fatura}}",
     "vatIncluded": "me TVSH {amount}",
     "notCountedBanner": "Kjo faturë nuk e kaloi kontrollin e totalit, prandaj nuk llogaritet te shpenzimet. Skanojeni sërish për ta zëvendësuar.",

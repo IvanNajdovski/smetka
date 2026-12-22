@@ -1,0 +1,130 @@
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { IReceiptWorthToday } from '@smetka/shared-types';
+
+import type { TDrizzleDB } from '../database/drizzle.provider.js';
+import { ReceiptsService } from './receipts.service.js';
+
+const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
+const [USER, RECEIPT, LINE, MILK, YOGURT, BREAD, SILVER, KAM, VERO] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id);
+const SCHEMA = `receipts_test_${process.pid}`;
+
+// The stats of a changed or removed purchase, and what "today" counts, on a
+// real Postgres in a throwaway schema (SAVINGS_TEST_SOCKET, see the root
+// CLAUDE.md).
+describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('receipt stats in Postgres', () => {
+  let pg: ReturnType<typeof postgres>;
+  let service: ReceiptsService;
+
+  beforeAll(async () => {
+    pg = postgres({ host: process.env.SAVINGS_TEST_SOCKET, database: 'postgres', max: 1, onnotice: () => undefined });
+    service = new ReceiptsService(drizzle(pg) as TDrizzleDB);
+    // the archive's price isn't what's tested
+    (service as unknown as { withDatabasePrice: unknown }).withDatabasePrice = async (line: unknown) => line;
+    await pg.unsafe(`
+      create schema ${SCHEMA};
+      set search_path = ${SCHEMA};
+      create table stores(id uuid primary key);
+      create table receipts(id uuid primary key, user_id uuid, store_id uuid, chain_id uuid, purchased_at timestamptz,
+        total numeric(10,2), parse_status text, saved boolean, created_at timestamptz);
+      create table receipt_lines(id uuid primary key default gen_random_uuid(), receipt_id uuid, chain_sku text, raw_string text,
+        qty numeric(10,3), unit_price numeric(10,2), line_total numeric(10,2), listed_price numeric(10,2),
+        vat_class text default 'A', gold_product_id uuid);
+      create table silver_products(id uuid primary key, chain_id uuid, chain_sku text);
+      create table silver_products_gold_product(silver_product_id uuid, gold_product_id uuid);
+      create table gold_products(id uuid primary key, canonical_name text, canonical_name_en text, image_url text);
+      create table chains(id uuid primary key, name text, slug text, logo_url text, logo_on_dark boolean default false);
+      create table gold_chain_prices(day date, gold_product_id uuid, chain_id uuid, price numeric, second_class boolean default false);
+      create table user_product_stats(user_id uuid, gold_product_id uuid check (gold_product_id <> '${BREAD}'),
+        purchase_count int not null default 0, avg_interval_days numeric(8,2), last_purchased_at timestamptz,
+        avg_price_paid numeric(10,2), muted boolean not null default false, notify boolean not null default true,
+        availability_alert jsonb, alert_target int, alert_chain uuid, alert_store uuid, alert_weekly boolean not null default false,
+        created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+        primary key (user_id, gold_product_id));
+      insert into gold_products(id, canonical_name) values ('${MILK}','Млеко'),('${YOGURT}','Јогурт'),('${BREAD}','Леб');
+      insert into silver_products values ('${SILVER}','${KAM}',null);
+      insert into chains(id,name,slug) values ('${KAM}','КАМ','kam'),('${VERO}','Веро','vero');`);
+  });
+
+  afterAll(async () => {
+    await pg.unsafe(`drop schema if exists ${SCHEMA} cascade`);
+    await pg.end();
+  });
+
+  // one saved receipt from yesterday, its line matched to milk
+  beforeEach(async () => {
+    await pg.unsafe(`
+      delete from user_product_stats; delete from receipt_lines; delete from receipts; delete from gold_chain_prices;
+      insert into receipts values ('${RECEIPT}','${USER}',null,'${KAM}',now() - interval '2 days',70,'ok',true,now() - interval '1 day');
+      insert into receipt_lines(id,receipt_id,raw_string,qty,unit_price,line_total,gold_product_id)
+        values ('${LINE}','${RECEIPT}','МЛЕКО',1,70,70,'${MILK}');`);
+  });
+
+  const milkRow = (made: string, columns = '', values = '') =>
+    pg.unsafe(`insert into user_product_stats(user_id,gold_product_id,purchase_count,avg_price_paid,created_at${columns})
+      values ('${USER}','${MILK}',1,70,now() - interval '${made}'${values})`);
+  const pick = async (product: string) => {
+    await pg.unsafe(`delete from silver_products_gold_product;
+      insert into silver_products_gold_product values ('${SILVER}','${product}')`);
+    return service.matchLine(USER, RECEIPT, LINE, { silverProductId: SILVER });
+  };
+  const stats = async () =>
+    Object.fromEntries(
+      (await pg.unsafe('select * from user_product_stats')).map((r) => [r.gold_product_id as string, r]),
+    );
+
+  it('moves the purchase, and drops a row only the receipt made', async () => {
+    await milkRow('1 hour');
+    await pick(YOGURT);
+    const rows = await stats();
+    expect(Object.keys(rows)).toEqual([YOGURT]);
+    expect(rows[YOGURT]).toMatchObject({ purchase_count: 1, avg_price_paid: '70.00' });
+  });
+
+  it('keeps a product followed before the receipt, with its bell', async () => {
+    await milkRow('3 days', ',notify', ',false');
+    await pick(YOGURT);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 0, avg_price_paid: null, notify: false });
+  });
+
+  it('keeps a product with an alert set on it', async () => {
+    await milkRow('1 hour', ',alert_target', ',50');
+    await pick(YOGURT);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 0, alert_target: 50 });
+  });
+
+  it('keeps a followed product when its receipt is removed', async () => {
+    await milkRow('3 days');
+    await service.remove(USER, RECEIPT);
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 0 });
+    expect(await pg.unsafe('select 1 from receipts')).toHaveLength(0);
+  });
+
+  it('changes neither the line nor the stats when the rebuild fails', async () => {
+    await milkRow('1 hour');
+    // the stats table refuses bread, halfway through the rebuild
+    await expect(pick(BREAD)).rejects.toThrow();
+    expect((await stats())[MILK]).toMatchObject({ purchase_count: 1, avg_price_paid: '70.00' });
+    const [line] = await pg.unsafe('select gold_product_id from receipt_lines');
+    expect(line.gold_product_id).toBe(MILK);
+  });
+
+  it("counts a product printed three times once, and all of it in the saving", async () => {
+    await pg.unsafe(`
+      insert into receipt_lines(receipt_id,raw_string,qty,unit_price,line_total,gold_product_id) values
+        ('${RECEIPT}','МЛЕКО',1,70,70,'${MILK}'),('${RECEIPT}','МЛЕКО',1,70,70,'${MILK}'),('${RECEIPT}','ЛЕБ',1,40,40,'${BREAD}');
+      insert into gold_chain_prices(day,gold_product_id,chain_id,price) values
+        (current_date,'${MILK}','${KAM}',72),(current_date,'${MILK}','${VERO}',62),(current_date,'${BREAD}','${KAM}',40);`);
+    const { byReceipt } = await (
+      service as unknown as {
+        worthToday: (user: string, receipts: string[]) => Promise<{ byReceipt: Map<string, IReceiptWorthToday> }>;
+      }
+    ).worthToday(USER, [RECEIPT]);
+    expect(byReceipt.get(RECEIPT)).toMatchObject({
+      matchedLines: 2,
+      atChainLines: 2,
+      chains: [{ name: 'Веро', found: 1, compared: 1, saving: 30 }],
+    });
+  });
+});

@@ -343,6 +343,7 @@
     "estimatedTotal": "Проценет износ",
     "unknownTotal": "Износот не е прочитан",
     "changeProduct": "Смени производ",
+    "weighedLeftOut": "Производите на мерење не се додаваат.",
     "monthReceipts": "{count, plural, one {{count} сметка} other {{count} сметки}}",
     "vatIncluded": "со ДДВ {amount}",
     "notCountedBanner": "Оваа сметка не ја помина проверката на вкупниот износ, па не е вброена во трошоците. Скенирајте ја повторно за да ја замените.",
