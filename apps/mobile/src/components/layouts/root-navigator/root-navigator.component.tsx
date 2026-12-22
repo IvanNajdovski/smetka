@@ -64,6 +64,12 @@ export const RootNavigator = () => {
         <Stack.Screen name="collections/[slug]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="town" options={{ headerShown: true, title: t('Town.title') }} />
         <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />
+        <Stack.Protected guard={isAuthenticated}>
+          <Stack.Screen
+            name="delete-account"
+            options={{ headerShown: true, title: t('AccountSettings.deleteTitle') }}
+          />
+        </Stack.Protected>
         {/* receipts are hidden for now (RECEIPTS_ENABLED): their routes don't exist while off */}
         <Stack.Protected guard={isAuthenticated && RECEIPTS_ENABLED}>
           <Stack.Screen name="receipts/index" options={{ headerShown: true, title: t('Receipts.title') }} />

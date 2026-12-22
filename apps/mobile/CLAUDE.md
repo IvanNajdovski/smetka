@@ -46,7 +46,8 @@ app only runs as a **development build** (`expo-dev-client` is installed):
    a native module or changing `app.json` plugins.
 
 Plain HTTP to a LAN API works in debug builds. A release build would need
-HTTPS (Android blocks cleartext, iOS ATS) — there is no deployed API yet.
+HTTPS (Android blocks cleartext, iOS ATS): `https://smetka.mk/api`.
+iPhone only for now (`supportsTablet: false`): the screens are made for phones.
 
 **Verified on the Android emulator** (API 37, Pixel 7 image): the Gradle
 build passes as is (~5 min cold), sign-in, receipts, spending and the
@@ -110,6 +111,7 @@ src/
     followed.tsx       My products: followed products, each with its bell; signed out, the phone's favourites (lists/guest-favourites)
     town.tsx           Home's place picker (header and route map); not in Me
     login.tsx, register.tsx   modals, signed out only
+    delete-account.tsx the account and all in it, password again; signed in only, from the end of More
     receipts/          index (list) and [id] (detail), native header
     spending.tsx       native header
     capture.tsx        the capture flow, full-screen modal

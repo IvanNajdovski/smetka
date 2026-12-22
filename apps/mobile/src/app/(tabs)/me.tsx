@@ -107,6 +107,16 @@ const MeScreen = () => {
         {isAuthenticated || isUserFailed ? (
           <ActionButton label={t('signOut')} variant="secondary" onPress={() => void signOut()} />
         ) : null}
+        {isAuthenticated ? (
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={8}
+            onPress={() => router.push('/delete-account')}
+            className="-mt-3 self-center py-2"
+          >
+            <Text className="text-sm text-slate">{t('deleteAccount')}</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </ScreenShell>
   );

@@ -253,7 +253,18 @@
     "open": "Hap",
     "continueShopping": "Vazhdo blerjet · {done} nga {total}"
   },
+  "AccountSettings": {
+    "deleteTitle": "Fshirja e llogarisë",
+    "deleteText": "Fshin llogarinë dhe gjithçka në të: lista, produkte të ndjekura dhe fatura. Nuk mund të kthehet.",
+    "deleteTextNoReceipts": "Fshin llogarinë dhe gjithçka në të: lista blerjesh dhe produkte të ndjekura. Nuk mund të kthehet.",
+    "confirmWithPassword": "Fjalëkalimi juaj, për konfirmim",
+    "wrongPassword": "Fjalëkalimi nuk është i saktë.",
+    "deleteAccount": "Fshij llogarinë time",
+    "deleteConfirm": "Prekni përsëri për ta fshirë përgjithmonë",
+    "adminDelete": "Llogaritë e administratorëve mund t'i heqë vetëm një administrator tjetër."
+  },
   "Me": {
+    "deleteAccount": "Fshirja e llogarisë",
     "notificationsNotSaved": "Zgjedhja nuk u ruajt në telefon dhe mund të kthehet kur të rihapet aplikacioni. Prek për të provuar sërish.",
     "accountError": "Llogaria nuk u ngarkua. Je ende i kyçur.",
     "title": "Më shumë",
