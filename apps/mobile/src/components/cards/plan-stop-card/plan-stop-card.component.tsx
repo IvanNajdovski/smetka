@@ -22,12 +22,13 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
   return (
     <View className="gap-2 rounded-card border border-line p-4">
       <View className="flex-row items-center gap-3">
+        {stop ? <Text className="text-base font-medium text-foreground">{stop}.</Text> : null}
         <ChainLogo chain={store.chain} size={28} />
         <View className="flex-1">
-          <Text className="text-base font-medium text-foreground">
-            {stop ? `${stop}. ` : ''}
-            {store.name}
-          </Text>
+          {/* the logo says which chain; the name only when it adds to it */}
+          {store.name !== store.chain.name ? (
+            <Text className="text-base font-medium text-foreground">{store.name}</Text>
+          ) : null}
           <Text className="text-xs text-slate">
             {[
               store.address,
@@ -38,7 +39,10 @@ export const PlanStopCard = ({ store, stop }: IPlanStopCardProps) => {
               .join(' · ')}
           </Text>
         </View>
-        <Text className="text-base font-semibold text-foreground">{formatDenars(store.subtotal, locale)}</Text>
+        {/* a single stop's sum is the trip's total, already on the option */}
+        {stop ? (
+          <Text className="text-base font-semibold text-foreground">{formatDenars(store.subtotal, locale)}</Text>
+        ) : null}
       </View>
       {store.lat != null && store.lng != null ? (
         <Pressable

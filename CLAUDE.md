@@ -90,6 +90,14 @@ cd services/ingest && uv sync && uv run pytest -q
   aliases start with `T`.
 - **UI**: `.claude/rules/ui-components.md` and `.claude/rules/theming.md`
   (load automatically when you open `apps/web` or `apps/mobile` files).
+- **Say each thing once (user, 2026-12-22), web and mobile.** Never put an
+  icon or logo and text that say the same thing over or under each other: a
+  chain is its logo or its name, not both, and a store's name isn't
+  repeated when it equals the chain's. The same goes for a figure, link or
+  title already on that card or screen. Icon-only things keep an
+  accessibility label. Before adding an element, check what beside it
+  already says it, and drop one. Exceptions: the tab bar, and a list whose
+  rows are the chains themselves (logo beside the name).
 - **Costly data runs are write → confirm → snapshot.** After any ingest,
   silver/gold matching pass or other slow or quota-burning run: query the
   row counts you expect (an exit code isn't proof, and neither is "the docs

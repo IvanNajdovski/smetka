@@ -73,13 +73,11 @@ export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProp
                 const next = pinned ? favourites.filter((id) => id !== chain.id) : [...favourites, chain.id];
                 update({ favoriteChainIds: next });
               }}
-              className={`w-28 items-center gap-2 rounded-card border py-3 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
+              className={`w-28 items-center rounded-card border py-4 ${pinned ? 'border-teal bg-teal-soft' : 'border-line bg-surface'}`}
             >
-              <ChainLogo chain={chain} size={32} />
-              <Text numberOfLines={1} className="px-1 text-xs font-medium text-foreground">
-                {pinned ? '★ ' : ''}
-                {chain.name}
-              </Text>
+              {/* the logo says who it is: no name under it */}
+              <ChainLogo chain={chain} size={40} />
+              {pinned ? <Text className="absolute right-1.5 top-0.5 text-xs text-teal">★</Text> : null}
             </Pressable>
           );
         })}

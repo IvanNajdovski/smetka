@@ -5,8 +5,10 @@ export enum ShopStepEnum {
 }
 
 export interface IShopScreenProps {
-  /** a list's "Shop now": step 1 with that list alone */
+  /** a list's "Shop now": that list alone */
   listId?: string;
-  /** called once `listId` has been applied */
-  onListApplied: () => void;
+  /** open on Where to shop instead of the first step */
+  opensWhere?: boolean;
+  /** called once `listId` and `opensWhere` have been applied */
+  onLinkApplied: () => void;
 }

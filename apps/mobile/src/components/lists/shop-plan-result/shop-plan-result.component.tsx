@@ -97,7 +97,6 @@ export const ShopPlanResult = ({
     .flatMap((s) => s.items)
     .filter((i) => checked.has(i.goldProductId))
     .reduce((sum, i) => sum + (i.price ?? 0) * (i.quantity ?? 1), 0);
-  const found = total - plan.missing.length;
   const single = result.plans.find((p) => p.maxStores === 1);
   const sameBasket =
     single &&
@@ -146,9 +145,12 @@ export const ShopPlanResult = ({
                   <Text className="font-semibold text-foreground">
                     {active && limited ? option.store.chain.name : option.title}
                   </Text>
-                  <Text className="text-xs text-slate">
-                    {trip.stores.length === 1 ? trip.stores[0].name : trip.stores.map((s) => s.chain.name).join(' + ')}
-                  </Text>
+                  {/* the store's own name, unless it only repeats the chain's */}
+                  {trip.stores.length > 1 || trip.stores[0]?.name !== option.store.chain.name ? (
+                    <Text className="text-xs text-slate">
+                      {trip.stores.length === 1 ? trip.stores[0].name : trip.stores.map((s) => s.chain.name).join(' / ')}
+                    </Text>
+                  ) : null}
                   <Text className="text-lg font-semibold text-foreground">{formatDenars(trip.total, locale)}</Text>
                   <Text className="text-xs text-slate">
                     {t('found', { found: total - trip.missing.length, total })}
@@ -177,13 +179,6 @@ export const ShopPlanResult = ({
             </Pressable>
           ) : null}
         </>
-      <View className="flex-row items-end justify-between">
-        <View>
-          <Text className="text-sm text-slate">{t('total')}</Text>
-          <Text className="text-2xl font-semibold text-foreground">{formatDenars(plan.total, locale)}</Text>
-        </View>
-        <Text className="text-sm text-slate">{t('found', { found, total })}</Text>
-      </View>
       <Text className="rounded-xl bg-teal-soft p-3 text-base font-medium text-foreground">
         {today('tripBasket')} · {formatDenars(basket, locale)}
       </Text>

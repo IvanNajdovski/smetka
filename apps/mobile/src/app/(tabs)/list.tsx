@@ -50,7 +50,7 @@ const ListScreen = () => {
   if (!isAuthenticated)
     return (
       <ScreenShell title={shopT('title')} edges={['top']}>
-        <ShopScreen onListApplied={() => undefined} />
+        <ShopScreen onLinkApplied={() => undefined} />
       </ScreenShell>
     );
 

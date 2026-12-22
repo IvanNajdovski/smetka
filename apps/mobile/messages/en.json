@@ -493,6 +493,7 @@
     "save": "Save {amount}",
     "adds": "{count, plural, one {# more product} other {# more products}}",
     "shop": "Shop this list",
+    "moreOptions": "More options",
     "needPlace": "Choose where you shop to see which markets are cheapest for this list.",
     "pickPlace": "Choose town"
   },

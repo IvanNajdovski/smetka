@@ -10,7 +10,6 @@ import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-butto
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ShoppingListLine } from '@/components/cards/shopping-list-line/shopping-list-line.component';
 import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
-import { ChainMark } from '@/components/indicators/chain-mark/chain-mark.component';
 import { useOnline } from '@/hooks/use-online/use-online.hook';
 import { formatDenars } from '@/utils/helpers/price.helpers';
 
@@ -89,9 +88,7 @@ export const ShopTripStep = ({ session, shop, priceOf, isPriceLoading, onFinishe
         return (
           <Disclosure key={group.key} as="section" defaultOpen className="rounded-card border border-line bg-surface">
             <DisclosureButton className="group flex w-full items-center gap-3 rounded-card px-3 py-3 text-left hover:bg-background focus-visible:outline-2 focus-visible:outline-teal sm:px-4">
-              {group.chain ? (
-                <ChainMark logoUrl={group.chain.logoUrl} logoOnDark={group.chain.logoOnDark} name={group.chain.name} size="sm" />
-              ) : group.key === 'elsewhere' ? (
+              {group.key === 'elsewhere' ? (
                 <NoSymbolIcon aria-hidden className="size-5 shrink-0 text-amber" />
               ) : null}
               <span className="min-w-0 flex-1">

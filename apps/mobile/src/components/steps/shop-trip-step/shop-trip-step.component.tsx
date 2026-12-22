@@ -6,7 +6,6 @@ import { ActionButton } from '@/components/buttons/action-button/action-button.c
 import { ConfirmButton } from '@/components/buttons/confirm-button/confirm-button.component';
 import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.component';
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
-import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { basketSpent, groupByStop } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { formatDenars } from '@/utils/helpers/format.helpers';
@@ -73,7 +72,6 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, isFinishFailed,
               onPress={() => setClosed((c) => (isOpen ? [...c, group.key] : c.filter((k) => k !== group.key)))}
               className="min-h-14 flex-row items-center gap-3 px-3 py-2"
             >
-              {store ? <ChainLogo chain={store.chain} size={24} /> : null}
               <View className="flex-1">
                 <Text numberOfLines={1} className={`font-semibold ${group.key === 'elsewhere' ? 'text-amber' : 'text-foreground'}`}>
                   {store ? t('buyAt', { store: store.chain.name }) : group.key === 'elsewhere' ? t('notAtStops') : t('allProducts')}

@@ -36,6 +36,7 @@
 - [ ] `packages/*` changes rebuilt (`pnpm build`) before testing consumers
 
 ### UI (`apps/web` / `apps/admin` / `apps/mobile`)
+- [ ] Each thing is said once: no logo or icon with text repeating it, no figure or link shown twice
 - [ ] Components follow `.claude/rules/ui-components.md` (kind folders, `const` arrows, named exports, hook order); it and `theming.md` load when you open `apps/web` or `apps/mobile` files
 - [ ] Colors use semantic tokens only, with light **and** dark values (`.claude/rules/theming.md`)
 - [ ] `apps/mobile`: no `/opacity` modifiers on tokens, no raw color props

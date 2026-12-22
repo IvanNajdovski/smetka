@@ -493,6 +493,7 @@
     "save": "Kurse {amount}",
     "adds": "{count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
     "shop": "Bli sipas listës",
+    "moreOptions": "Më shumë opsione",
     "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
     "pickPlace": "Zgjidh qytetin"
   },

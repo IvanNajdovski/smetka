@@ -223,7 +223,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     (`cards/home-list-card`): its one best trip (`bestMarkets`, on
     `shopOptions`' one-store trip): another market only when it finds more
     products or saves 50 den more. A saving is only shown for the same
-    products; otherwise how many more are found. Each
+    products; otherwise how many more are found. The card is low (the
+    user's layout): markets and names left, price and saving right, no
+    logos or photos; "More options" opens `/shop?step=where`. Each
     card asks `/shop/plan` itself. No lists: "What are we buying today?".
     The section stays during a trip, and says so when the lists don't load.
   - `carousels/my-deals-carousel`: promotions on followed or bought

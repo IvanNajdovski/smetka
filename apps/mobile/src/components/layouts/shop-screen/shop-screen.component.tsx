@@ -40,7 +40,7 @@ import { ShopStepEnum, type IShopScreenProps } from './shop-screen.types';
 // trip's budget. Not a list: no rename, share or delete; signed in, "Save
 // as list" keeps the products as a new one. A trip under way opens on
 // Shopping; a list's "Shop now" opens step 1 with that list alone.
-export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
+export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenProps) => {
   const t = useTranslations('Shop');
   const listT = useTranslations('List');
   const { isAuthenticated, isUserFailed } = useAuth();
@@ -230,20 +230,22 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     setStep(canShop && session.mode === 'trip' ? ShopStepEnum.Shopping : ShopStepEnum.Products);
   }, [session.isReady, session.mode, canShop, step]);
 
-  // a list's "Shop now": that list alone, on the first step; a trip on other
+  // a list's "Shop now": that list alone, on the first step or on Where
+  // to shop; a trip on other
   // lists is never dropped silently (its added products and ticks would go)
   useEffect(() => {
-    if (!session.isReady || !listId) return;
-    onListApplied();
+    if (!session.isReady || (!listId && !opensWhere)) return;
+    onLinkApplied();
     /* eslint-disable react-hooks/set-state-in-effect */
-    setStep(ShopStepEnum.Products);
+    setStep(opensWhere ? ShopStepEnum.Where : ShopStepEnum.Products);
+    if (!listId) return;
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
       if (session.sources.length === 1 && session.sources[0].id === listId) return;
       setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [session.isReady, listId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.isReady, listId, opensWhere]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isUserFailed)
     return (
