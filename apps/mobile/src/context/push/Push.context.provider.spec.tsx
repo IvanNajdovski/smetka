@@ -17,6 +17,10 @@ const phone = vi.hoisted(() => ({
   onActive: new Set<(state: string) => void>(),
   getToken: async (): Promise<unknown> => undefined,
   isStoreFull: false,
+  isStoreLocked: false,
+  session: 0,
+  /** the next write waits for this */
+  heldWrite: undefined as Promise<void> | undefined,
 }));
 const server = vi.hoisted(() => ({
   registered: new Set<string>(),
@@ -48,11 +52,22 @@ vi.mock('@/utils/services/push.services', () => ({
   PushTokenResultEnum: { Ok: 'ok', Denied: 'denied' },
   PushServices: { getToken: () => phone.getToken() },
 }));
+vi.mock('@/utils/services/session.services', () => ({
+  SessionServices: { currentSession: () => phone.session },
+}));
 vi.mock('@/utils/services/storage.services', () => ({
   StorageServices: {
     get: async (key: string) => phone.store.get(key),
-    set: async (key: string, value: unknown) => !phone.isStoreFull && !!phone.store.set(key, value),
-    delete: async (key: string) => void phone.store.delete(key),
+    set: async (key: string, value: unknown) => {
+      const wait = phone.heldWrite;
+      phone.heldWrite = undefined;
+      await wait;
+      return !phone.isStoreFull && !!phone.store.set(key, value);
+    },
+    delete: async (key: string) => {
+      if (!phone.isStoreLocked) phone.store.delete(key);
+      return !phone.isStoreLocked;
+    },
   },
 }));
 vi.mock('@/api/services/push/push.service', () => {
@@ -104,6 +119,7 @@ describe('PushProvider', () => {
   };
   const signIn = async (user: string | undefined) => {
     phone.user = user;
+    phone.session += 1;
     await act(async () => app?.update(tree()));
     await settle();
   };
@@ -114,6 +130,8 @@ describe('PushProvider', () => {
     phone.user = 'ana';
     phone.isProfileMissing = false;
     phone.isStoreFull = false;
+    phone.isStoreLocked = false;
+    phone.heldWrite = undefined;
     phone.store = new Map<string, unknown>([['smetka.push', 'on']]);
     phone.getToken = async () => ({ status: 'ok', token: TOKEN });
     server.registered.clear();
@@ -179,6 +197,76 @@ describe('PushProvider', () => {
     if (how === 'Off') await act(() => push.setOn(false));
     else await signIn(undefined);
     await settle();
+    expect(registered()).toEqual([]);
+  });
+
+  it('a slow write before the request never registers the next account', async () => {
+    let written = () => undefined as void;
+    phone.store.set('smetka.push.registrations', []);
+    phone.heldWrite = new Promise((resolve) => (written = () => resolve()));
+    await start();
+    expect(phone.heldWrite).toBeUndefined();
+    phone.getToken = async () => ({ status: 'unavailable' });
+    await signIn(undefined);
+    await signIn('bo');
+    written();
+    await settle();
+    expect(server.log).not.toContain('set');
+    await act(() => push.setOn(false));
+    await settle();
+    expect(registered()).toEqual([]);
+  });
+
+  it('nor when the switch is newer than the last render', async () => {
+    let written = () => undefined as void;
+    phone.heldWrite = new Promise((resolve) => (written = () => resolve()));
+    phone.store.set('smetka.push.registrations', []);
+    await start();
+    phone.session += 1;
+    phone.user = 'bo';
+    written();
+    await settle();
+    expect(server.log).not.toContain('set');
+  });
+
+  it('a new phone token noted but never sent keeps the old registration removable', async () => {
+    const old = { userId: 'ana', token: 'ExponentPushToken[old]' };
+    phone.store.set('smetka.push.registrations', [old]);
+    server.isOffline = true;
+    await start();
+    expect(phone.store.get('smetka.push.registrations')).toEqual([old, { userId: 'ana', token: TOKEN }]);
+    server.isOffline = false;
+    await restart();
+    expect(phone.store.get('smetka.push.registrations')).toEqual([{ userId: 'ana', token: TOKEN }]);
+  });
+
+  it('Off that could not be written stays off after a restart', async () => {
+    await start();
+    phone.isStoreFull = true;
+    await act(() => push.setOn(false));
+    await settle();
+    expect(push.isNotSaved).toBe(false);
+    phone.isStoreFull = false;
+    await restart();
+    expect(push.isOn).toBe(false);
+    expect(registered()).toEqual([]);
+  });
+
+  it.each(['a tap', 'coming back to the app'])('says when Off could not be stored at all, and stores it after %s', async (how) => {
+    await start();
+    phone.isStoreFull = true;
+    phone.isStoreLocked = true;
+    await act(() => push.setOn(false));
+    await settle();
+    expect(push).toMatchObject({ isOn: false, isNotSaved: true });
+    phone.isStoreFull = false;
+    phone.isStoreLocked = false;
+    if (how === 'a tap') await act(async () => push.retrySave());
+    else await back();
+    await settle();
+    expect(push.isNotSaved).toBe(false);
+    await restart();
+    expect(push.isOn).toBe(false);
     expect(registered()).toEqual([]);
   });
 

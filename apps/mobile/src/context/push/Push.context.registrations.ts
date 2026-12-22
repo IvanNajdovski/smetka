@@ -25,19 +25,22 @@ const read = () => StorageServices.get<IPushRegistration[]>(PUSH_REGISTRATIONS_S
 // an empty list is kept too: none at all means an app from before the list
 const write = (next: IPushRegistration[]) => StorageServices.set(PUSH_REGISTRATIONS_STORAGE_KEY, next);
 
-/** false when `isWanted` no longer holds once it's this one's turn; rejects
- *  when the request fails, or the phone can't store that it was made */
+/** false when `isWanted` no longer holds, asked right before the request
+ *  too (it goes out as whoever is signed in then); rejects when the
+ *  request fails, or the phone can't store that it was made */
 export const registerPush = (userId: string, input: TPushTokenInput, isWanted: () => boolean): Promise<boolean> =>
   inTurn(async () => {
     if (!isWanted()) return false;
     const entry = { userId, token: input.token };
-    const others = ((await read()) ?? []).filter((r) => r.userId !== userId);
+    // one of this account's under another token stays until this one is in
+    const others = ((await read()) ?? []).filter((r) => r.userId !== userId || r.token !== input.token);
     // before asking: the answer may be lost, and a registration the phone
     // doesn't know of could never be taken off
     if (!(await write([...others, entry]))) throw new Error('Registration not stored');
+    if (!isWanted()) return false;
     await setPushToken(input);
-    // the server has a token on one account only
-    await write([...others.filter((r) => r.token !== input.token), entry]);
+    // the server has a token on one account, and one token per account
+    await write([...others.filter((r) => r.userId !== userId && r.token !== input.token), entry]);
     return true;
   });
 

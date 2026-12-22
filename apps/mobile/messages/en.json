@@ -268,6 +268,7 @@
     "continueShopping": "Continue shopping · {done} of {total}"
   },
   "Me": {
+    "notificationsNotSaved": "This choice couldn't be saved on the phone and may change back when the app restarts. Tap to try again.",
     "accountError": "Couldn't load your account. You're still signed in.",
     "title": "Me",
     "signedInAs": "Signed in as {email}",

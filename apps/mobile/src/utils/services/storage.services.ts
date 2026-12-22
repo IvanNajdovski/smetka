@@ -28,11 +28,13 @@ export class StorageServices {
     }
   }
 
-  static async delete(key: string): Promise<void> {
+  /** false when it couldn't be removed */
+  static async delete(key: string): Promise<boolean> {
     try {
       await AsyncStorage.removeItem(key);
+      return true;
     } catch {
-      // see set()
+      return false;
     }
   }
 }

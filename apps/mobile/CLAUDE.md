@@ -390,7 +390,9 @@ until `POST /push/token/remove` confirms they're off: after Off or a
 sign-out, again on each launch and return to the app. That call needs no
 sign-in and names the account, so sign-out never waits for it and it can't
 touch the next account. Requests go one at a time, and a registration
-checks the choice and account again when its turn comes. Nothing is
+checks the choice, account and live session when its turn comes and right
+before the request. An Off that can't be written removes the saved On; if
+that fails too, Me says so with a retry. Nothing is
 registered that the phone couldn't note there. No list at all means an app
 from before it: the signed-in account goes on it without a token, which is
 looked up when it has to be removed. The phone keeps

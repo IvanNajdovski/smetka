@@ -7,6 +7,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { PUSH_STORAGE_KEY } from '@/utils/constants/storage.constants';
 import { PushServices, PushTokenResultEnum } from '@/utils/services/push.services';
+import { SessionServices } from '@/utils/services/session.services';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { PushContext } from './Push.context';
@@ -35,18 +36,42 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   // for a phone whose app chose before it kept its registrations: who it may be registered for
   const hadChoice = useRef(false);
   const lastAccount = useRef<string>(undefined);
+  const session = useRef<number>(undefined);
   const attempt = useRef(0);
+  // the choice still to be written on the phone, and the writes so far, in order
+  const unwritten = useRef<PushSettingEnum>(undefined);
+  const writing = useRef<Promise<unknown>>(Promise.resolve());
 
   const [setting, setSetting] = useState<PushSettingEnum>();
   const [isLoaded, setIsLoaded] = useState(false);
   const [problem, setProblem] = useState<IPushContextValue['problem']>();
   const [isBusy, setIsBusy] = useState(false);
+  const [isNotSaved, setIsNotSaved] = useState(false);
 
-  const save = useCallback((next: PushSettingEnum) => {
-    choice.current = next;
-    setSetting(next);
-    void StorageServices.set(PUSH_STORAGE_KEY, next);
+  // an Off that can't be written takes the saved On away, or the next launch
+  // would turn notifications on again; one that can't do either is said in Me
+  const writeChoice = useCallback(() => {
+    writing.current = writing.current.then(async () => {
+      const next = unwritten.current;
+      if (!next) return;
+      const isWritten = await StorageServices.set(PUSH_STORAGE_KEY, next);
+      const isSafe = isWritten || (next === PushSettingEnum.Off && (await StorageServices.delete(PUSH_STORAGE_KEY)));
+      // chosen again meanwhile: that one's write follows
+      if (unwritten.current !== next) return;
+      if (isWritten) unwritten.current = undefined;
+      setIsNotSaved(!isSafe);
+    });
   }, []);
+
+  const save = useCallback(
+    (next: PushSettingEnum) => {
+      choice.current = next;
+      unwritten.current = next;
+      setSetting(next);
+      writeChoice();
+    },
+    [writeChoice],
+  );
 
   const release = useCallback(
     () =>
@@ -64,7 +89,13 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   /** the token to the server; asks for permission only when `ask` */
   const register = useCallback(async (ask: boolean): Promise<boolean> => {
     const owner = account.current;
-    const isWanted = () => !!owner && account.current === owner && choice.current === PushSettingEnum.On;
+    const startedIn = session.current;
+    // the live session too: it changes before this provider hears of it
+    const isWanted = () =>
+      !!owner &&
+      account.current === owner &&
+      SessionServices.currentSession() === startedIn &&
+      choice.current === PushSettingEnum.On;
     if (!owner || !isWanted()) return false;
     const result = await PushServices.getToken(ask);
     if (!isWanted()) return false;
@@ -122,6 +153,7 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   // is taken off this phone, the one here registered (quietly, never asking)
   useEffect(() => {
     account.current = userId;
+    session.current = SessionServices.currentSession();
     if (userId) lastAccount.current = userId;
     language.current = locale;
     if (!isLoaded || !isAccountKnown) return;
@@ -131,14 +163,16 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
     void register(false).catch(() => undefined);
   }, [isLoaded, isAccountKnown, userId, locale, release, register]);
 
-  // removals that failed, again each time the app comes back
+  // removals and a choice's write that failed, again each time the app comes back
   useEffect(() => {
     if (!isLoaded || !isAccountKnown) return;
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void release();
+      if (state !== 'active') return;
+      writeChoice();
+      void release();
     });
     return () => subscription.remove();
-  }, [isLoaded, isAccountKnown, release]);
+  }, [isLoaded, isAccountKnown, release, writeChoice]);
 
   // a tap on a notification (also the one that opened the app)
   useEffect(() => {
@@ -150,8 +184,8 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   }, [lastResponse]);
 
   const value = useMemo<IPushContextValue>(
-    () => ({ isOn: setting === PushSettingEnum.On, problem, isBusy, setOn, askOnce }),
-    [setting, problem, isBusy, setOn, askOnce],
+    () => ({ isOn: setting === PushSettingEnum.On, problem, isBusy, isNotSaved, retrySave: writeChoice, setOn, askOnce }),
+    [setting, problem, isBusy, isNotSaved, writeChoice, setOn, askOnce],
   );
 
   return <PushContext.Provider value={value}>{children}</PushContext.Provider>;

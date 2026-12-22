@@ -14,6 +14,9 @@ export interface IPushContextValue {
   /** why turning on didn't work: not allowed, refused in the phone's settings, or this build can't push */
   problem?: Exclude<PushTokenResultEnum, PushTokenResultEnum.Ok>;
   isBusy: boolean;
+  /** the phone couldn't store the choice: the next launch may go back on it */
+  isNotSaved: boolean;
+  retrySave: () => void;
   setOn: (on: boolean) => Promise<void>;
   /** enabling product alerts: asks once; a no is remembered (Me can still turn it on) */
   askOnce: () => Promise<void>;
