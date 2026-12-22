@@ -72,3 +72,29 @@ export function prepareTrip(
   };
   return { rows, input, invalid: invalid || (!destination && !name.trim()) };
 }
+
+/**
+ * What finishing a trip will tick on each source list (the API's finish
+ * rules, docs/shopping-flow.md section 5): the trip's ticked lines that the
+ * list still has, unchanged and unticked. Kept for the finish's Undo
+ * (`mode: 'reopen'`), which unticks exactly these.
+ */
+export const finishTicks = (
+  trip: Source & { tripSources?: { id: string; lines: { id: string; qty: number; addedAt: number }[] }[] },
+  lists: Source[],
+): Record<string, string[]> => {
+  const bought = new Set(trip.items.filter((i) => i.checked).map((i) => i.id));
+  const ticks: Record<string, string[]> = {};
+  for (const source of trip.tripSources ?? []) {
+    const list = lists.find((l) => l.id === source.id);
+    if (!list) continue;
+    const ids = list.items
+      .filter((item) => {
+        const original = source.lines.find((l) => l.id === item.id);
+        return original && bought.has(item.id) && !item.checked && original.addedAt === item.addedAt && original.qty === item.qty;
+      })
+      .map((item) => item.id);
+    if (ids.length) ticks[list.id] = ids;
+  }
+  return ticks;
+};

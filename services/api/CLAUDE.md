@@ -554,6 +554,19 @@ account (its own controller, without the guard) and returns only the name,
 lines and `updatedAt` (`ISharedShoppingList`), never the owner; a malformed
 or unknown code is a 404.
 
+Trips (`trip_sources` set) are finished through `POST /shopping-lists/organize`
+(docs/shopping-flow.md section 5): `finish` ticks the trip's ticked lines on
+the lists they came from and archives the trip (history); `reopen` is its
+Undo, with `ticked` (per list, the lines the finish ticked:
+`finishTicks()` in `@smetka/api-client`, worked out before finishing),
+which unticks only those and makes the trip active again. A trip left 24 h
+(`TRIP_EXPIRY_HOURS`) is finished the same way when the user's lists next
+load (`expireTrips`, no sweep), dated 24 h after its last edit; a source
+line changed since the trip began is left as it is instead of refusing.
+Rows are locked and re-read first, so another device's edit or finish wins.
+Guests can't start trips, so there is no device-side expiry.
+`shopping-lists.spec.ts` runs this against Postgres (`SAVINGS_TEST_SOCKET`).
+
 ### Shop (`shop`, public)
 
 The website's shopping list lives in the visitor's browser; this module

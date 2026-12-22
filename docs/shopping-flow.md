@@ -191,7 +191,9 @@ a need (for example, many trips with three stops).
    selection and empty-result fixes. **Built** (web and mobile; saved
    places beyond one are not).
 3. Done and trip history (section 5); the receipt link once receipt scanning
-   reads every chain (Spar and Tinex codes still fail).
+   reads every chain (Spar and Tinex codes still fail). **Built** (web and
+   mobile): Finish without a dialog, Undo, 24-hour expiry. Not yet: the
+   history entry's stores, estimate and receipt total, Scan receipt.
 4. Per-stop screens (section 4), after checking how many trips use 2+ stores.
 
 ## Acceptance checks

@@ -93,7 +93,12 @@
     },
     "shopSeveral": "Пазарувај повеќе листи",
     "organize": "Спои, копирај или премести",
-    "shopGo": "Пазарувај · {count}"
+    "shopGo": "Пазарувај · {count}",
+    "finishShopping": "Заврши со пазарувањето",
+    "finishStays": "{count, plural, =0 {Сè е означено} one {# производ останува на листите} other {# производи остануваат на листите}}",
+    "finished": "Пазарувањето е завршено",
+    "finishedEstimate": "Готово · проценка {amount}",
+    "undo": "Врати"
   },
   "ListBook": {
     "title": "Мои листи",

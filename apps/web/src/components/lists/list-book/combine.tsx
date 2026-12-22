@@ -1,9 +1,10 @@
 'use client';
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { useTranslations } from 'next-intl';
-import { listIcon, snapshot } from '@smetka/api-client';
+import { useLocale, useTranslations } from 'next-intl';
+import { finishTicks, listIcon, snapshot } from '@smetka/api-client';
+import { formatDenars } from '@/utils/helpers/price.helpers';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useRouter } from '@/i18n/navigation';
 import { modesFor, useCombine } from './use-combine';
@@ -177,34 +178,74 @@ export function Combine({ kind = 'shop' }: { kind?: TCombineKind }) {
     </>
   );
 }
-export function TripSummary() {
+// how long "Trip finished · Undo" stays (the finish is already written; Undo reverses it)
+const UNDO_MS = 8000;
+
+// the running trip: where its lines came from, and Finish shopping, with
+// no dialog (docs/shopping-flow.md section 5): ticked lines count as bought
+// on their lists, the rest stay, and "Trip finished · Undo" puts it all back
+export function TripSummary({ estimate }: { estimate?: number }) {
   const { lists, currentListId, organize, saveState } = useShoppingList();
   const current = lists.find((l) => l.id === currentListId);
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [undo, setUndo] = useState<{ ticked: Record<string, string[]>; timer: ReturnType<typeof setTimeout> }>();
   const t = useTranslations('Organizer');
+  const locale = useLocale();
   const router = useRouter();
+  useEffect(() => () => clearTimeout(undo?.timer), [undo]);
   if (!current?.tripSources) return null;
+  const left = current.items.filter((i) => !i.checked).length;
+
+  const finish = async () => {
+    setBusy(true);
+    setError(false);
+    const ticked = finishTicks(current, lists);
+    try {
+      await organize({ mode: 'finish', sources: [snapshot(current)] });
+      setUndo({ ticked, timer: setTimeout(() => router.push('/lists'), UNDO_MS) });
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reopen = async () => {
+    if (!undo) return;
+    clearTimeout(undo.timer);
+    setBusy(true);
+    try {
+      await organize({ mode: 'reopen', sources: [snapshot(current)], ticked: undo.ticked });
+      setUndo(undefined);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <section className="my-3 space-y-2 rounded-card bg-teal-soft p-4">
       <h2 className="font-semibold">{t(current.archived ? 'history' : 'shopping')}</h2>
       <p className="text-sm">{current.tripSources.map((s) => s.name).join(' + ')}</p>
-      {!current.archived && (
-        <button
-          className={chip}
-          disabled={saveState !== 'saved'}
-          onClick={async () => {
-            if (!window.confirm(t('checked'))) return;
-            try {
-              await organize({ mode: 'finish', sources: [snapshot(current)] });
-              router.push('/lists');
-            } catch {
-              setError(true);
-            }
-          }}
-        >
-          {t('finish')}
-        </button>
-      )}
+      {undo ? (
+        <div role="status" className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium">
+            {t('finished')}
+            {estimate ? ` · ${t('finishedEstimate', { amount: formatDenars(estimate, locale) })}` : ''}
+          </span>
+          <button type="button" className={chip} disabled={busy} onClick={() => void reopen()}>
+            {t('undo')}
+          </button>
+        </div>
+      ) : !current.archived ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <button className={chip} disabled={busy || saveState !== 'saved'} onClick={() => void finish()}>
+            {t('finishShopping')}
+          </button>
+          <span className="text-sm text-slate">{t('finishStays', { count: left })}</span>
+        </div>
+      ) : null}
       {error && <p role="alert">{t('error')}</p>}
     </section>
   );
