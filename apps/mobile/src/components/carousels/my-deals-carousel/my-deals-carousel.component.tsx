@@ -49,6 +49,7 @@ export const MyDealsCarousel = ({ withReceipts = true, fallback = null }: { with
         renderItem={({ item }) => <DealTileCard deal={item} />}
         horizontal
         showsHorizontalScrollIndicator={false}
+        className="-mt-3"
         contentContainerClassName="gap-3 px-5"
       />
     </View>

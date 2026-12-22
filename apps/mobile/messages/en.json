@@ -177,20 +177,13 @@
     "mapError": "Could not open the map."
   },
   "Dashboard": {
+    "km": "{km} km",
     "noPins": "No exact store locations here. Choose another area.",
-    "start": "Shop smarter",
-    "intro": "Add products and compare prices across stores.",
-    "create": "Create a list",
     "map": "Map",
     "favourites": "Favourites",
     "deals": "Deals",
     "nearby": "Nearby stores",
-    "pick": "Choose town",
-    "done": "All items in the basket",
-    "remaining": "Still to buy",
-    "save": "Save {amount} at {count} stores",
-    "open": "Open list",
-    "route": "Your route"
+    "pick": "Choose town"
   },
   "Home": {
     "greeting": "Know what your groceries actually cost.",
@@ -209,14 +202,12 @@
     "vsLastMonthSame": "same as last month ({amount})",
     "cheapestNearby": "Cheapest store for it nearby, {km} km",
     "cheapestInTown": "Cheapest store for it in {town}",
-    "missingCount": "{count, plural, one {# product not there} other {# products not there}}",
     "inflationTitle": "My inflation",
     "inflationText": "Your basket from your receipts, same products at the same chains, at today’s prices against then.",
     "inflationPeriod": "vs {months} months ago",
     "listTitle": "Start a shopping list",
     "listTextPhone": "Add products from Search, then see which store near you has them for the least. Your list is saved on this phone.",
     "listTextAccount": "Add products from Search, then see which store near you has them for the least. Your lists are saved to your account, and they are on smetka.mk too.",
-    "listAction": "Find products",
     "listSignIn": "Sign in to keep several lists"
   },
   "List": {
@@ -718,6 +709,8 @@
     "sheetDone": "Done"
   },
   "Shop": {
+    "headerLink": "Shopping",
+    "headerLinkCount": "Shopping, {count, plural, one {{count} product} other {{count} products}} to buy",
     "title": "Shopping",
     "guestHint": "Log in to shop from your saved lists.",
     "stepsLabel": "Shopping steps",

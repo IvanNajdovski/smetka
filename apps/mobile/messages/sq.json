@@ -177,20 +177,13 @@
     "mapError": "Harta nuk mund të hapet."
   },
   "Dashboard": {
+    "km": "{km} km",
     "noPins": "Nuk ka vendndodhje të sakta të dyqaneve këtu. Zgjidh një zonë tjetër.",
-    "start": "Bli më zgjuar",
-    "intro": "Shto produkte dhe krahaso çmimet në dyqane.",
-    "create": "Krijo listë",
     "map": "Harta",
     "favourites": "Të preferuara",
     "deals": "Oferta",
     "nearby": "Dyqane afër",
-    "pick": "Zgjidh qytetin",
-    "done": "Gjithçka në shportë",
-    "remaining": "Për të blerë",
-    "save": "Kurse {amount} në {count} dyqane",
-    "open": "Hap listën",
-    "route": "Itinerari yt"
+    "pick": "Zgjidh qytetin"
   },
   "Home": {
     "greeting": "Dini sa kushton vërtet pazari juaj.",
@@ -209,14 +202,12 @@
     "vsLastMonthSame": "njësoj si muajin e kaluar ({amount})",
     "cheapestNearby": "Dyqani më i lirë për të afër jush, {km} km",
     "cheapestInTown": "Dyqani më i lirë për të në {town}",
-    "missingCount": "{count, plural, one {# produkt mungon} other {# produkte mungojnë}}",
     "inflationTitle": "Inflacioni im",
     "inflationText": "Shporta juaj nga faturat, të njëjtat produkte në të njëjtat zinxhirë, me çmimet e sotme kundrejt atëherë.",
     "inflationPeriod": "kundrejt {months} muajve më parë",
     "listTitle": "Filloni një listë blerjesh",
     "listTextPhone": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Lista ruhet në këtë telefon.",
     "listTextAccount": "Shtoni produkte nga Kërko, pastaj shihni cili dyqan afër jush i ka më lirë. Listat ruhen në llogarinë tuaj dhe janë edhe në smetka.mk.",
-    "listAction": "Gjej produkte",
     "listSignIn": "Hyni për të mbajtur disa lista"
   },
   "List": {
@@ -718,6 +709,8 @@
     "sheetDone": "Gati"
   },
   "Shop": {
+    "headerLink": "Blerja",
+    "headerLinkCount": "Blerja, {count, plural, one {{count} produkt} other {{count} produkte}} për të blerë",
     "title": "Blerja",
     "guestHint": "Hyr për të blerë nga listat e ruajtura.",
     "stepsLabel": "Hapat e blerjes",

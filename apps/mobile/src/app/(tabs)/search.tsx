@@ -118,7 +118,7 @@ const SearchScreen = () => {
               <Text className="text-xl font-semibold text-foreground">{t('Today.recent')}</Text>
               <ScrollView
                 horizontal
-                className="-mx-5"
+                className="-mx-5 -mt-3"
                 contentContainerClassName="gap-3 px-5"
                 showsHorizontalScrollIndicator={false}
               >
@@ -171,7 +171,7 @@ const SearchScreen = () => {
               <Text className="text-xl font-semibold text-foreground">{t('Today.wide')}</Text>
               <ScrollView
                 horizontal
-                className="-mx-5"
+                className="-mx-5 -mt-3"
                 contentContainerClassName="gap-3 px-5"
                 showsHorizontalScrollIndicator={false}
               >

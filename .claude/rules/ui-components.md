@@ -360,6 +360,6 @@ logo on its plate.
 `carousels/season-carousel` is Home's "In season" row of
 `cards/collection-tile-card`s, hidden when nothing is in season.
 Home's personal pieces: `carousels/my-deals-carousel`,
-`cards/month-compare-card`, `cards/home-list-card`,
+`cards/month-compare-card`,
 `cards/personal-inflation-card`; `indicators/matching-progress` is a
 scanned receipt's "3 / 10".

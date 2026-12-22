@@ -1,6 +1,7 @@
 export enum AppIconEnum {
   Check = 'check',
   Basket = 'basket',
+  Cart = 'cart',
   More = 'more',
   Tag = 'tag',
   Pin = 'pin',

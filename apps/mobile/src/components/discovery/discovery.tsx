@@ -18,7 +18,14 @@ import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
 
-export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?: string[] }) => {
+interface IChainRailProps {
+  edit?: boolean;
+  /** the chains nearby, nearest first */
+  local?: string[];
+  /** what a tap does; left out: the chain's page */
+  onSelect?: (chainId: string) => void;
+}
+export const ChainRail = ({ edit = false, local = [], onSelect }: IChainRailProps) => {
   const t = useTranslations();
   const { data } = useChainDirectoryQuery();
   const { favourites, busy, error, update } = useUserSettings();
@@ -53,11 +60,15 @@ export const ChainRail = ({ edit = false, local = [] }: { edit?: boolean; local?
           return (
             <Pressable
               key={chain.id}
-              accessibilityRole={edit ? 'checkbox' : 'link'}
+              accessibilityRole={edit ? 'checkbox' : onSelect ? 'button' : 'link'}
               disabled={edit && (busy || error)}
               accessibilityLabel={chain.name}
               accessibilityState={edit ? { checked: pinned } : undefined}
               onPress={() => {
+                if (!edit && onSelect) {
+                  onSelect(chain.id);
+                  return;
+                }
                 if (!edit) {
                   router.push({ pathname: '/chains/[slug]', params: { slug: chain.slug } });
                   return;

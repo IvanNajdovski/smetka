@@ -132,13 +132,12 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `RECEIPTS_ENABLED`, on only with `EXPO_PUBLIC_RECEIPTS_ENABLED=true` at
   build time). While off: the scanner (`/scan`) has no receipt option, the
   receipts / spending / capture routes don't exist (their `Stack.Protected` guard includes the flag), Me
-  has no Receipts or Spending, and Home leads with the shopping list. The
+  has no Receipts or Spending, and Home shows none of their cards. The
   account is pitched on lists: login and register show
   `lists/account-benefit-list` (several lists, the same lists on smetka.mk
   and shared from there, followed products), Me opens with the lists at a
   glance (count and the open list; signed out, the phone's one list and
-  what an account adds), and Home shows the list card, or "Start a shopping
-  list" while it's empty (signed out with sign-in for several lists).
+  what an account adds).
 - **Tabs: Home · Search · [Scan] · List · Me** (`docs/tasks/mobile-app.md`).
   Scan is a button drawn by `layouts/app-tab-bar` between the tabs, not a
   tab, shown whether or not receipts are on: it opens `/scan`, a public
@@ -208,12 +207,13 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   A department resets the subcategory; the typed text narrows within
   both. With nothing typed or picked it shows Browse: Promotions
   (`/deals`), Brands, Chains.
-- **Home** (`(tabs)/index`) is kept to about one screen: town and search,
-  the open list (`home-list-card`; a trip under way shows
-  `continue-shopping` instead), four shortcuts (Deals, Map, Favourites,
-  Chains), and one row of promotions. Managing lists (`list-book`) is on
-  List; chains, departments, collections and price moves are on Search. Add
-  something here only by taking something out. The parts:
+- **Home** (`(tabs)/index`) is kept to about one screen: town, search and
+  the way to Shopping (`buttons/shop-button`, the site header's cart with
+  its count), the trip under way (`continue-shopping`), four shortcuts
+  (Deals, Map, Favourites, Chains), one row of promotions and the markets
+  nearby. No list card: lists are on List, and departments, collections and
+  price moves on Search. Add something here only by taking something out.
+  The parts:
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the
@@ -221,17 +221,22 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
     summaries carry `chainName`, not an id. It needs no server route; a
     user with very many promotions would see only those in the first 60.
     With none, today's promotions (`carousels/deals-carousel`) take the row.
-  - `home/home-map`: the Map shortcut, full screen (`home/home-location`
-    while there are no pins to show).
-  - `cards/month-compare-card`: this month against the last
-    (`compareMonths`), kept neutral in colour.
-  - `cards/home-list-card`: the open list and its cheapest single store
-    (`useShopPlanQuery`, the 1-store plan). It uses the saved shopping
-    place, else the phone's position only if location was allowed before
-    (`getPositionIfAllowed`, never asks), else it offers Where to buy.
+  - `home/home-map`: the stores nearby, full screen, from the Map shortcut
+    (all) or a market in the row (`ChainRail`'s `onSelect`: that market's
+    only); chips change the filter. `localStores` (`home/home-place.ts`)
+    takes exact pins within `NEARBY_KM` of the position, or of the middle
+    of the picked town's stores, nearest first. The nearest ten are
+    numbered and set the first view, the rest are dots. With no pins,
+    `home/home-location` asks for a place.
+  - The place is the saved shopping place, else the phone's position only
+    if location was allowed before (`getPositionIfAllowed`, never asks).
     There is one saved place, `shop.place`: a place picked on Home is
     saved with `shopPlacePatch` (`utils/helpers/shop-place.helpers.ts`),
     never as `town` alone, which a saved place would override.
+  - Tiles keep a strip above the card for the list, heart and bell marks
+    (`buttons/product-actions`), empty or not, so cards in a row stay level.
+  - `cards/month-compare-card`: this month against the last
+    (`compareMonths`), kept neutral in colour.
   - `cards/personal-inflation-card`: once receipts span 3 calendar months
     (`monthsOfReceipts`). It compares the latest week of
     `/receipts/cost-over-time?weeks=53` with 13, 26 and 52 weeks before,

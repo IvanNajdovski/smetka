@@ -225,31 +225,30 @@ export const ProductActions = ({ children, goldProductId, name, details }: IProd
   if (!children) return menu;
   return (
     <View>
-      {indicators.length > 0 && (
-        <View className="z-20 flex-row items-center justify-end pr-3">
-          {indicators.map(({ key, label, icon }) => (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              className="h-6 w-6 items-center justify-center"
-              onHoverIn={() => setHint(key)}
-              onHoverOut={() => setHint(undefined)}
-              onPress={() => setHint((current) => (current === key ? undefined : key))}
-            >
-              <AppIcon name={icon} token="teal" size={16} />
-            </Pressable>
-          ))}
-          {tooltip && (
-            <View
-              pointerEvents="none"
-              className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
-            >
-              <Text className="text-xs font-medium text-paper">{tooltip}</Text>
-            </View>
-          )}
-        </View>
-      )}
+      {/* always there, so a marked card stays level with the ones beside it */}
+      <View className="z-20 h-6 flex-row items-center justify-end pr-3">
+        {indicators.map(({ key, label, icon }) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            className="h-6 w-6 items-center justify-center"
+            onHoverIn={() => setHint(key)}
+            onHoverOut={() => setHint(undefined)}
+            onPress={() => setHint((current) => (current === key ? undefined : key))}
+          >
+            <AppIcon name={icon} token="teal" size={16} />
+          </Pressable>
+        ))}
+        {tooltip && (
+          <View
+            pointerEvents="none"
+            className="absolute right-0 top-full z-30 max-w-full rounded-lg bg-ink px-2.5 py-1.5"
+          >
+            <Text className="text-xs font-medium text-paper">{tooltip}</Text>
+          </View>
+        )}
+      </View>
       <View>
         {children}
         {menu}

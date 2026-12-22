@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { AppIcon } from '@/components/icons/app-icon/app-icon.component';
 import { AppIconEnum as Icon } from '@/components/icons/app-icon/app-icon.types';
+import { ShopButton } from '@/components/buttons/shop-button/shop-button.component';
 import { useAuth } from '@/context/auth/useAuth.hook';
 
 export function HomeHeader({ town }: { town?: string }) {
@@ -11,18 +12,20 @@ export function HomeHeader({ town }: { town?: string }) {
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
         <Text accessibilityRole="header" className="text-xl font-bold tracking-tight text-teal">{t('Common.brand')}</Text>
-        <Pressable
-          className="flex-row items-center gap-1"
-          style={{ maxWidth: '65%' }}
-          hitSlop={10}
-          accessibilityRole="link"
-          onPress={() => router.push('/town')}
-        >
-          <AppIcon name={Icon.Pin} token="teal" size={16} />
-          <Text numberOfLines={1} className="shrink text-sm font-medium text-teal">
-            {town || t('Dashboard.pick')} ⌄
-          </Text>
-        </Pressable>
+        <View className="shrink flex-row items-center gap-4 pl-4">
+          <Pressable
+            className="shrink flex-row items-center gap-1"
+            hitSlop={10}
+            accessibilityRole="link"
+            onPress={() => router.push('/town')}
+          >
+            <AppIcon name={Icon.Pin} token="teal" size={16} />
+            <Text numberOfLines={1} className="shrink text-sm font-medium text-teal">
+              {town || t('Dashboard.pick')} ⌄
+            </Text>
+          </Pressable>
+          <ShopButton />
+        </View>
       </View>
       <View className="flex-row items-center rounded-[14px] border border-line bg-surface">
         <Pressable

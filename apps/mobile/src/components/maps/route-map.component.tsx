@@ -79,6 +79,10 @@ function Canvas({
       );
     }
   }
+  // only the ones in view: there can be hundreds, redrawn on every move
+  const dots = nearby
+    .map(pixel)
+    .filter((pos) => pos.left > -6 && pos.left < width + 6 && pos.top > -6 && pos.top < height + 6);
   const points = line
     .map((p) => {
       const pos = pixel(p);
@@ -113,13 +117,13 @@ function Canvas({
             />
           </Svg>
         )}
-        {nearby.map((p, i) => (
+        {dots.map((pos, i) => (
           <View
             key={i}
             className="bg-slate border-surface"
             style={{
               position: 'absolute',
-              ...pixel(p),
+              ...pos,
               marginLeft: -6,
               marginTop: -6,
               width: 12,

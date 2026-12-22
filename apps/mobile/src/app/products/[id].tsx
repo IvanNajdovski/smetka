@@ -181,7 +181,7 @@ const ProductScreen = () => {
         {cheaper.data?.items.length ? (
           <View className="gap-3">
             <Text className="text-lg font-semibold text-foreground">{t('Today.alternatives')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mt-3" contentContainerClassName="gap-3">
               {cheaper.data.items.map((item) => (
                 <DealTileCard key={item.goldProductId} deal={item} />
               ))}
