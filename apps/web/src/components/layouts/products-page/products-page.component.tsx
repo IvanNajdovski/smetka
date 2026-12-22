@@ -191,6 +191,8 @@ export const ProductsPage = ({ initialRows, initialDepartmentRows, initialGrid }
             label={t('gridLabel')}
             isLoading={list.isLoading}
             isError={list.isError}
+            isLoadMoreError={list.isFetchNextPageError}
+            onRetry={() => void list.refetch()}
             isStale={list.isPlaceholderData}
             total={list.data?.pages[0]?.total ?? 0}
             hasNextPage={list.hasNextPage}
