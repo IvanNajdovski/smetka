@@ -183,8 +183,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   `modals/confirm-modal` (never browser `confirm()`).
 - **Shopping** (`/shop`, `layouts/shop-page`, `noindex`): one trip in three
   steps on `navigation/stepper`, the step in the hash (`#where`,
-  `#shopping`) so a reload in the store stays put; a trip under way opens on
-  Shopping. Title "Shopping", never a list name: no rename, share or delete.
+  `#shopping`) so a reload in the store stays put; each step change is a
+  history entry (`pushState`, read back on `popstate`), so Back goes a step
+  back before leaving; a trip under way opens on Shopping. Title "Shopping", never a list name: no rename, share or delete.
   Everything it shops for is `hooks/use-shop-session` (`useShopSession`):
   - logged out: the browser session above; the favourites are the guest's
     own, kept in this browser (`hooks/use-guest-favourites`,
@@ -206,8 +207,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
     (the API's `TRIP_EXPIRY_HOURS`). `lists/continue-shopping` ("Continue
     shopping · 7 of 17", home and `/lists`) opens `/shop`.
   A list's "Shop now" (`/shop?list=<id>`) always opens step 1 with only
-  that list (nothing left out or added); a trip on other lists is replaced
-  at once while nothing on it is ticked, else a banner asks first.
+  that list (nothing left out or added); a trip on other lists is never
+  replaced silently: a banner asks first (its added products, quantities
+  and ticks would go).
   Saving shows as `indicators/save-status-icon` beside the settings, not
   as `ListStatus`'s "Saved" line (that keeps only conflicts and undo there).
   Beside the title, `layouts/shop-location-bar` sums up where and how we

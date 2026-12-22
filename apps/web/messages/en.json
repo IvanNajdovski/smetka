@@ -1647,7 +1647,7 @@
     "endAnywayConfirm": "Tap again: nothing is ticked on the lists",
     "finished": "Done. The products you ticked are off.",
     "finishedTrip": "Done. What you bought is ticked on your lists.",
-    "pendingList": "You've ticked products on this trip. Start over with \"{name}\"? The ticks won't be kept.",
+    "pendingList": "You're shopping from other lists. Start over with \"{name}\"? This trip's changes and ticks won't be kept.",
     "pendingSwitch": "Start over",
     "pendingKeep": "Keep shopping",
     "tripName": "Shopping",

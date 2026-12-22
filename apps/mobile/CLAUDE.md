@@ -249,8 +249,13 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   three steps on `navigation/stepper`. Title "Shopping", never a list name:
   no rename, share or delete. A trip under way opens on Shopping; a list's
   "Shop now" (`?list=<id>`) opens step 1 with that list alone (a trip on
-  other lists is replaced at once while nothing is ticked, else a banner
-  asks first). Everything it shops for is `hooks/use-shop-session`
+  other lists is never replaced silently: a banner asks first). Back (the
+  phone's button, the header arrow) goes a step back before leaving:
+  `BackHandler` plus `beforeRemove`, only while the screen is focused (the
+  List tab hosts it for guests). The store picked on "Where to shop" is kept
+  as `{id, only}` (`smetka.shop.choice`, cleared on Finish) and the trip is
+  re-derived from each answer (`planForChoice`), so a refreshed plan keeps
+  it; a store gone from the answer falls back to the suggestion. Everything it shops for is `hooks/use-shop-session`
   (`useShopSession`, apps/web's):
   - signed out: the phone's one session (`smetka.list.v1`), with the
     guest's favourites kept on the phone (`hooks/use-guest-favourites`,
@@ -284,8 +289,8 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   list" (`modals/save-list-modal`), then `cards/shop-recommendation-card`
   (asks for the location first when none is saved). **2 Where to shop**
   (`steps/shop-where-step`): `lists/shop-plan-result` (the answer, its
-  alternative, Other options, the route, what the stores lack), which
-  reports the trip shown (`onPlan`). **3 Shopping** (`steps/shop-trip-step`):
+  alternative, Other options, the route, what the stores lack), which opens
+  on the kept pick (`picked`) and reports a new one (`onPick`). **3 Shopping** (`steps/shop-trip-step`):
   the lines by stop (`groupByStop`), ticked off, total against the budget,
   Finish. Location is asked only on "Use my location" (`expo-location`,
   foreground only, `utils/services/location.services.ts`): a last known

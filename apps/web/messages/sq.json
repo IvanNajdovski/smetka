@@ -1647,7 +1647,7 @@
     "endAnywayConfirm": "Prekni përsëri: asgjë nuk shënohet në lista",
     "finished": "U krye. Produktet e shënuara u hoqën.",
     "finishedTrip": "U krye. Të blerat janë shënuar në listat tuaja.",
-    "pendingList": "Keni shënuar produkte në këtë blerje. Të fillojmë nga e para me \"{name}\"? Shenjat nuk do të ruhen.",
+    "pendingList": "Po blini nga lista të tjera. Të fillojmë nga e para me \"{name}\"? Ndryshimet dhe shenjat e kësaj blerjeje nuk do të ruhen.",
     "pendingSwitch": "Fillo nga e para",
     "pendingKeep": "Vazhdo blerjen",
     "tripName": "Blerja",

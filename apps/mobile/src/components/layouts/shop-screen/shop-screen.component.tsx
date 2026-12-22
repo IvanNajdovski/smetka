@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -18,11 +18,12 @@ import { ShopWhereStep } from '@/components/steps/shop-where-step/shop-where-ste
 import { useAuth } from '@/context/auth/useAuth.hook';
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
-import type { TShopTrip } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+import { planForChoice, type IShopChoice } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
 import { useShopSession } from '@/hooks/use-shop-session/use-shop-session.hook';
+import { StorageServices } from '@/utils/services/storage.services';
 
-import { SHOP_UNDO_MS } from './shop-screen.constants';
+import { SHOP_CHOICE_STORAGE_KEY, SHOP_UNDO_MS } from './shop-screen.constants';
 import { ShopStepEnum, type IShopScreenProps } from './shop-screen.types';
 
 // Shopping (apps/web's /shop): one trip in three steps. 1 Products: what to
@@ -38,6 +39,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const listT = useTranslations('List');
   const { isAuthenticated } = useAuth();
   const { isLoadFailed, retryLoad, lists } = useShoppingList();
+  const navigation = useNavigation();
   const session = useShopSession();
   const settings = useUserSettings();
   const { favourites } = useGuestFavourites();
@@ -59,11 +61,12 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const [step, setStep] = useState<ShopStepEnum>();
   const [notice, setNotice] = useState<string>();
   const [error, setError] = useState<string>();
-  // a list's "Shop now" while a trip with ticks is under way
+  // a list's "Shop now" while a trip on other lists is under way
   const [pendingList, setPendingList] = useState<string>();
   const [isSaveOpen, setIsSaveOpen] = useState(false);
-  // the trip picked on "Where to shop", for the answer it was picked from
-  const [picked, setPicked] = useState<{ trip: TShopTrip; for: unknown }>();
+  // the store picked on "Where to shop", kept on the phone: a refreshed
+  // answer gives the same store's trip, never falls back to the suggestion
+  const [picked, setPicked] = useState<IShopChoice>();
 
   const lowest = useMemo(
     () => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])),
@@ -76,9 +79,18 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   const isUnderWay = session.mode === 'trip' || (session.mode === 'guest' && session.items.some((i) => i.checked));
   const startLabel = isUnderWay ? t('continueShopping') : t('startShopping');
   const isStartDisabled = session.isBusy || session.items.length === 0;
-  const trip = picked && picked.for === shop.result ? picked.trip : shop.recommended;
+  const pickedTrip = useMemo(
+    () => (picked && shop.result ? planForChoice(shop.result, shop.preference, picked) : undefined),
+    [picked, shop.result, shop.preference],
+  );
+  const trip = pickedTrip ?? shop.recommended;
   const pendingName = lists.find((l) => l.id === pendingList)?.name ?? '';
 
+  const pick = (choice: IShopChoice | undefined) => {
+    setPicked(choice);
+    if (choice) void StorageServices.set(SHOP_CHOICE_STORAGE_KEY, choice);
+    else void StorageServices.delete(SHOP_CHOICE_STORAGE_KEY);
+  };
   const go = (next: ShopStepEnum) => {
     setStep(next);
     setError(undefined);
@@ -111,9 +123,39 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     } else setError(t('finishFailed'));
   };
   const onFinished = () => {
+    // the next trip starts from the suggestion again
+    pick(undefined);
     setNotice(t(session.mode === 'trip' ? 'finishedTrip' : 'finished'));
     go(ShopStepEnum.Products);
   };
+
+  // Back (the phone's button, the header's arrow or swipe) goes a step back
+  // before it leaves; only while this screen is showing
+  useFocusEffect(
+    useCallback(() => {
+      if (open === ShopStepEnum.Products) return;
+      const back = () => {
+        go(open - 1);
+        return true;
+      };
+      const hardware = BackHandler.addEventListener('hardwareBackPress', back);
+      const leave = navigation.addListener('beforeRemove', (event) => {
+        event.preventDefault();
+        back();
+      });
+      return () => {
+        hardware.remove();
+        leave();
+      };
+    }, [open, navigation]),
+  );
+
+  // the store picked before, read once
+  useEffect(() => {
+    void StorageServices.get<IShopChoice>(SHOP_CHOICE_STORAGE_KEY).then((saved) => {
+      if (saved && typeof saved.id === 'string') setPicked({ id: saved.id, only: saved.only === true });
+    });
+  }, []);
 
   // Undo stays a few seconds, then the finish is final
   useEffect(() => {
@@ -130,7 +172,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
   }, [session.isReady, session.mode, canShop, step]);
 
   // a list's "Shop now": that list alone, on the first step; a trip on other
-  // lists is replaced at once while nothing is ticked, else asked first
+  // lists is never dropped silently (its added products and ticks would go)
   useEffect(() => {
     if (!session.isReady || !listId) return;
     onListApplied();
@@ -139,8 +181,7 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
       if (session.sources.length === 1 && session.sources[0].id === listId) return;
-      if (session.items.some((i) => i.checked)) setPendingList(listId);
-      else void session.startOver().then(() => session.pickOnly(listId));
+      setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [session.isReady, listId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -218,7 +259,8 @@ export const ShopScreen = ({ listId, onListApplied }: IShopScreenProps) => {
             session={session}
             shop={shop}
             preferredChainIds={preferredChainIds}
-            onPlan={(plan) => setPicked({ trip: plan, for: shop.result })}
+            picked={picked}
+            onPick={pick}
             onBack={() => go(ShopStepEnum.Products)}
             onStart={() => void startShopping()}
             startLabel={startLabel}

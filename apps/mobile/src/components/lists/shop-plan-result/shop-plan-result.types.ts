@@ -1,6 +1,6 @@
 import type { IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
 
-import type { TShopTrip } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
+import type { IShopChoice } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 
 export interface IShopPlanResultProps {
   result: IShopPlanResult;
@@ -17,6 +17,8 @@ export interface IShopPlanResultProps {
   items: { id: string; checked: boolean }[];
   /** chains to suggest first (the account's favourite chains, else the lists' stores) */
   preferredChainIds?: readonly string[];
-  /** the trip shown, each time it changes */
-  onPlan?: (plan: TShopTrip) => void;
+  /** the option picked before, opened instead of the one answer */
+  picked?: IShopChoice;
+  /** a store picked here */
+  onPick?: (choice: IShopChoice) => void;
 }

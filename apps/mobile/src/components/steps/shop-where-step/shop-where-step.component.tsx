@@ -9,13 +9,14 @@ import type { IShopWhereStepProps } from './shop-where-step.types';
 
 // Shopping's second step (apps/web's shop-where-step): the one answer, its
 // alternative and every other store, the route and what the stores lack
-// (`ShopPlanResult`); the store picked here is the trip the Shopping step
-// groups by.
+// (`ShopPlanResult`); the store picked here is kept on the phone and is the
+// trip the Shopping step groups by.
 export const ShopWhereStep = ({
   session,
   shop,
   preferredChainIds,
-  onPlan,
+  picked,
+  onPick,
   onBack,
   onStart,
   startLabel,
@@ -48,7 +49,8 @@ export const ShopWhereStep = ({
           fixes={shop.fixes}
           items={session.items}
           preferredChainIds={preferredChainIds}
-          onPlan={onPlan}
+          picked={picked}
+          onPick={onPick}
         />
       ) : null}
       <View className="flex-row gap-3">

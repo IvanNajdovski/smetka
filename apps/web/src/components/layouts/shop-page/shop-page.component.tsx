@@ -85,11 +85,14 @@ export const ShopPage = () => {
   };
   const pendingName = lists.find((l) => l.id === pendingList)?.name;
 
+  // each step is a history entry, so Back goes a step back before leaving
   const go = (next: ShopStepEnum) => {
-    setStep(next);
     setError(undefined);
-    const { pathname, search } = window.location;
-    window.history.replaceState(window.history.state, '', SHOP_STEP_HASHES[next] || `${pathname}${search}`);
+    if (next !== open) {
+      const { pathname, search } = window.location;
+      window.history.pushState(window.history.state, '', SHOP_STEP_HASHES[next] || `${pathname}${search}`);
+    }
+    setStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const startShopping = async () => {
@@ -151,6 +154,18 @@ export const ShopPage = () => {
     );
   }, [session.isReady, session.mode, session.items.length, canShop, step]);
 
+  // Back and Forward: the step from the address
+  useEffect(() => {
+    const onPop = () => {
+      const hash = window.location.hash;
+      const found = Object.entries(SHOP_STEP_HASHES).find(([, h]) => h && h === hash)?.[0];
+      setStep(found !== undefined ? (Number(found) as ShopStepEnum) : ShopStepEnum.Products);
+      setError(undefined);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   // ?list=<id> (a list's "Shop now"): that list alone, on the first step
   useEffect(() => {
     if (!session.isReady) return;
@@ -160,19 +175,15 @@ export const ShopPage = () => {
     params.delete(SHOP_LIST_PARAM);
     const query = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
-    // always the first step; a trip under way on other lists is replaced at
-    // once while nothing is ticked, else asked first (its ticks would go)
+    // always the first step; a trip under way on other lists is never
+    // dropped silently: its added products, quantities and ticks would go
     /* eslint-disable react-hooks/set-state-in-effect */
     setStep(ShopStepEnum.Products);
     if (session.mode === 'draft') session.pickOnly(listId);
     else if (session.mode === 'trip') {
       const isSameList = session.sources.length === 1 && session.sources[0].id === listId;
       if (isSameList) return;
-      if (session.items.some((i) => i.checked)) setPendingList(listId);
-      else
-        void session.startOver().then(() => {
-          session.pickOnly(listId);
-        });
+      setPendingList(listId);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [session.isReady]); // eslint-disable-line react-hooks/exhaustive-deps

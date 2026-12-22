@@ -21,6 +21,31 @@ export const recommendedPlan = (
   return !trip || trip.stores.length > 1 ? shareOut([store], result.products) : trip;
 };
 
+/** a store picked on "Where to shop": a store's id or 'mix', and whether
+ *  only that chain (a chain tab can add stops for what it lacks) */
+export interface IShopChoice {
+  id: string;
+  only?: boolean;
+}
+
+/** the trip a picked option gives on this answer (ShopPlanResult's rules);
+ *  undefined when the store isn't in it any more */
+export const planForChoice = (
+  result: IShopPlanResult,
+  preference: ShopPreferenceEnum | undefined,
+  choice: IShopChoice,
+): TShopTrip | undefined => {
+  const { mix, primary, stores, options, addsProducts } = shopOptions(result, preference);
+  if (choice.id === 'mix') {
+    if (!mix || !primary) return undefined;
+    return choice.only && addsProducts ? shareOut([primary], result.products) : mix.plan;
+  }
+  const store = stores.find((s) => s.storeId === choice.id);
+  const trip = store && options.get(store.storeId);
+  if (!store || !trip) return undefined;
+  return choice.only && trip.stores.length > 1 ? shareOut([store], result.products) : trip;
+};
+
 /** the products by the trip's stops, in visiting order, and what no stop has
  *  last; with no trip yet, one group of everything (apps/web's groupByStop) */
 export const groupByStop = <T extends { id: string; checked: boolean; addedAt: number }>(
