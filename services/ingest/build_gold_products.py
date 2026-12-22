@@ -1520,6 +1520,7 @@ def apply_gold_merge(conn, keep_id: str, merge_ids: list[str]) -> int:
             )
             # barcodes follow their product (gold_product_barcodes, 2026-11-05)
             cur.execute("update gold_product_barcodes set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
+            cur.execute("update barcode_sightings set gold_product_id = %s where gold_product_id = %s", (keep_id, merge_id))
             # label data named by product (0098), unless the keeper has that source's
             cur.execute(
                 """delete from product_label_data f where f.gold_product_id = %s and exists (

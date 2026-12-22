@@ -987,6 +987,25 @@ Every merge goes through deterministic guards, whatever the model said:
   after their listing (the FK cascades as a backstop). Montenegro reuses a
   barcode across sizes and variants, so a shared barcode still has to pass
   the size and variant guards.
+- **Barcode sightings** (`barcode_sightings`, migration 0114;
+  `barcode_sightings.py`): every code we find, with its source, page,
+  what the source printed and the product it seemed to be. Evidence, not
+  truth: `gold_product_barcodes` stays the confirmed list. Anything that
+  finds a code calls `record()` (chain feeds, shop and maker pages, GS1,
+  labels, RS/HR matches, image reads, search indexes), unsure ones
+  included, with a confidence (0.95+ only when the script or a person
+  checked name, variant and size). A review's "not this product" is
+  `rejected` and sticks; `refresh()` derives the rest (confirmed / conflict
+  / lead; `gtin14` is the zero-padded code, so "59099611" and
+  "0000059099611" are one). `promote [--apply]` copies a code into
+  `gold_product_barcodes` only when nobody owns it, its live sightings name
+  one released product, the checksum is valid, it isn't a restricted prefix
+  (02, 04, 05, 20-29; EAN-8 0/2), no local source prints another size, and
+  one Macedonian source is at 0.95+ or two agree at 0.8+. RS/HR matches,
+  image reads and search indexes never promote on their own. Gold merges
+  move sightings with the barcodes; listings' sightings follow their
+  listing on each `refresh`. Not scheduled yet: `backfill` (dry run,
+  `--apply`, `--audit DIR` for PR #249's CSVs) filled it once.
 - **Loose goods** ("1КГ", "КГ", "REFUS" or no unit): `_size_keys()` counts an
   unbranded product with no size as 1 kg when a real 1 kg listing is beside
   it, so KAM's unit-less produce meets the others while an unbranded candle
@@ -1248,8 +1267,9 @@ from its images are in `data/brand-catalogs/vincinni_*.json`.
 - **Every image search collects label data too** (user rule, 2026-12-15):
   the page a photo comes from often prints the barcode, nutrition and
   ingredients. Scrape them in the same pass (empty when absent), save them
-  with the source URL in `data/brand-catalogs/`, and load them: barcodes
-  into `gold_product_barcodes`, the label into `product_label_data` (by
+  with the source URL in `data/brand-catalogs/`, and load them: every
+  code into `barcode_sightings` (`barcode_sightings.record()`), confirmed
+  ones into `gold_product_barcodes`, the label into `product_label_data` (by
   barcode, or `gold_product_id` when the page has none; source named after
   the site). Report them beside the photos.
 - **Save all research in `data/brand-catalogs/`** (user rule): catalogs
