@@ -323,8 +323,8 @@ export const useShopSession = (): IShopSession => {
     mode,
     isReady,
     isBusy,
-    // the context writes pending edits before starting or finishing
-    isSaving: false,
+    // edits the account hasn't got yet: Start and Finish wait for them
+    isSaving: mode !== 'guest' && list.saveState !== 'saved',
     items,
     removed,
     sources,

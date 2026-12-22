@@ -8,6 +8,7 @@ import { ListLineCard } from '@/components/cards/list-line-card/list-line-card.c
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
+import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
 import { groupByStop } from '@/hooks/use-shop-plan/use-shop-plan.helpers';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 
@@ -21,6 +22,7 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
   const t = useTranslations('Shop');
   const today = useTranslations('Today');
   const { locale } = useLocale();
+  const { saveState } = useShoppingList();
   const [failed, setFailed] = useState(false);
   const [closed, setClosed] = useState<string[]>([]);
 
@@ -32,6 +34,8 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
   const done = session.items.filter((i) => i.checked).length;
   const priceFor = (id: string) => storePrice.get(id) ?? priceOf(id);
   const spent = session.items.filter((i) => i.checked).reduce((sum, i) => sum + (priceFor(i.id) ?? 0) * i.qty, 0);
+  // signed in, Finish writes to the account: not while edits wait to be sent
+  const isOffline = session.mode !== 'guest' && saveState === 'failed';
   const actions = { setQty: session.setQty, toggleChecked: session.toggleChecked, remove: session.remove };
 
   const finish = async () => {
@@ -131,12 +135,12 @@ export const ShopTripStep = ({ session, trip, priceOf, isPriced, onFinished, onS
       {onSaveAsList ? <ActionButton label={t('saveAsList')} variant="secondary" onPress={onSaveAsList} /> : null}
       <ActionButton
         label={t('finish')}
-        disabled={session.isBusy || done === 0}
+        disabled={session.isBusy || session.isSaving || done === 0}
         loading={session.isBusy}
         onPress={() => void finish()}
       />
       <Text className="text-center text-xs text-slate">
-        {t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}
+        {isOffline ? t('finishOffline') : t(session.mode === 'trip' ? 'finishHintTrip' : 'finishHint')}
       </Text>
     </View>
   );

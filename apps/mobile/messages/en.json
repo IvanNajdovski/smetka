@@ -757,6 +757,8 @@
     "where": "Where to shop",
     "buyAt": "Buy at {store}",
     "notAtStops": "Not at these stores",
-    "estimateLabel": "Today, at the lowest prices"
+    "estimateLabel": "Today, at the lowest prices",
+    "finishOffline": "No connection: your ticks are kept on this phone. Finish once you're back online.",
+    "notSaved": "Not saved yet (no connection?). Your changes are kept on this phone and sent when it's back."
   }
 }

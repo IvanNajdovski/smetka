@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SHOPPING_LIST_MAX_ITEMS } from './ShoppingList.context.constants';
 import {
+  restoreUnsaved,
   addItem,
   localizeListName,
   parseStoredItems,
@@ -53,5 +54,29 @@ describe('localizeListName', () => {
     expect(show('Lista e blerjeve 3')).toBe('Shopping list 3');
     expect(show('Викенд')).toBe('Викенд');
     expect(show('Листа за купување за викенд')).toBe('Листа за купување за викенд');
+  });
+});
+
+describe('restoreUnsaved', () => {
+  const line = { id: 'a', name: 'Млеко', qty: 2, checked: true, addedAt: 1 };
+  const lists = [
+    { id: 'l1', updatedAt: 't1', items: [] },
+    { id: 'l2', updatedAt: 't2-new', items: [] },
+  ];
+
+  it('puts edits back on lists unchanged on the server, and only those', () => {
+    const { lists: next, restored } = restoreUnsaved(lists, {
+      l1: { items: [line], base: 't1' },
+      l2: { items: [line], base: 't2-old' },
+      gone: { items: [line], base: 'x' },
+    });
+    expect(next[0].items).toEqual([line]);
+    expect(next[1].items).toEqual([]);
+    expect([...restored.keys()]).toEqual(['l1']);
+  });
+
+  it('ignores nothing or junk', () => {
+    expect(restoreUnsaved(lists, null).restored.size).toBe(0);
+    expect(restoreUnsaved(lists, 'x').lists).toBe(lists);
   });
 });

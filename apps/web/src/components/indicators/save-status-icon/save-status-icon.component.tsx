@@ -1,20 +1,31 @@
 'use client';
 
-import { ArrowPathIcon, CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/react/20/solid';
+import { ArrowPathIcon, CheckCircleIcon, ExclamationTriangleIcon, SignalSlashIcon } from '@heroicons/react/20/solid';
 import { useTranslations } from 'next-intl';
 
 import { useShoppingList } from '@/context/shopping-list/useShoppingList.hook';
+import { useOnline } from '@/hooks/use-online/use-online.hook';
 
 import type { ISaveStatusIconProps } from './save-status-icon.types';
 
 // Whether the account's lists are saved, as one icon (signed in only):
 // a tick when saved, turning arrows while saving, a warning that retries
-// when saving failed. The name is in the tooltip and for screen readers.
+// when saving failed, and offline a crossed-out signal: edits wait in this
+// browser and are sent once it's back online. The name is in the tooltip and for screen readers.
 export const SaveStatusIcon = ({ className = '' }: ISaveStatusIconProps) => {
   const t = useTranslations('ShoppingList');
   const { isSaved, saveState, retrySave } = useShoppingList();
+  const isOnline = useOnline();
   if (!isSaved) return null;
   const box = `flex size-10 shrink-0 items-center justify-center rounded-control ${className}`;
+  if (!isOnline) {
+    return (
+      <span role="status" title={t('offline')} className={`${box} text-amber`}>
+        <SignalSlashIcon aria-hidden className="size-5" />
+        <span className="sr-only">{t('offline')}</span>
+      </span>
+    );
+  }
   if (saveState === 'retry') {
     return (
       <button

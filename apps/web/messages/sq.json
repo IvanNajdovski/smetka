@@ -1455,7 +1455,8 @@
     "whereToBuyCount": "{count, plural, one {# produkt} other {# produkte}}",
     "whereToBuyFromLists": "{count, plural, one {# produkt} other {# produkte}} nga {lists} lista",
     "showRoute": "Shfaq rrugën",
-    "hideRoute": "Fshih rrugën"
+    "hideRoute": "Fshih rrugën",
+    "offline": "Pa internet. Ndryshimet ruhen në këtë shfletues dhe do të ruhen kur të ktheheni në internet."
   },
   "Receipts": {
     "listIntro": "Çdo faturë që skanuat, me produktet që njohëm.",
@@ -1656,7 +1657,8 @@
     "shopNow": "Bli tani",
     "close": "Mbyll",
     "done": "Gati",
-    "undo": "Zhbëj"
+    "undo": "Zhbëj",
+    "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

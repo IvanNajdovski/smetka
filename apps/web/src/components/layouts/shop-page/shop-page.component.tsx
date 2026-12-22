@@ -11,6 +11,7 @@ import { useAuth } from '@/context/auth/useAuth.hook';
 import { useGuestFavourites } from '@/hooks/use-guest-favourites/use-guest-favourites.hook';
 import { useShopChains } from '@/hooks/use-shop-chains/use-shop-chains.hook';
 import { useShopPlan } from '@/hooks/use-shop-plan/use-shop-plan.hook';
+import { useOnline } from '@/hooks/use-online/use-online.hook';
 import { useShopSession } from '@/hooks/use-shop-session/use-shop-session.hook';
 import { Link } from '@/i18n/navigation';
 import { SIGNUP_ENABLED } from '@/utils/constants/features.constants';
@@ -46,6 +47,7 @@ export const ShopPage = () => {
   const { isHydrated: isAuthHydrated, isUserLoading, isAuthenticated, accessToken } = useAuth();
   const { isLoadFailed, retryLoad, lists } = useShoppingList();
   const session = useShopSession();
+  const isOnline = useOnline();
   const chains = useShopChains();
   const { favourites } = useGuestFavourites();
   const prices = useListProductsQuery(session.items.map((i) => i.id));
@@ -71,10 +73,18 @@ export const ShopPage = () => {
   const lowestOf = useMemo(() => new Map((prices.data?.items ?? []).map((p) => [p.goldProductId, p.price])), [prices.data]);
   const priceOf = (id: string) => lowestOf.get(id);
   const canShop = session.mode === 'trip' || (session.mode === 'guest' && session.items.length > 0);
-  const open = step ?? ShopStepEnum.Products;
+  const wanted = step ?? ShopStepEnum.Products;
+  // a step that isn't open (any more) shows the first: Back after Finish
+  // must not reopen a finished trip's Shopping step
+  const open =
+    (wanted === ShopStepEnum.Shopping && !canShop) || (wanted === ShopStepEnum.Where && session.items.length === 0)
+      ? ShopStepEnum.Products
+      : wanted;
   const isUnderWay = session.mode === 'trip' || (session.mode === 'guest' && session.items.some((i) => i.checked));
   const startLabel = isUnderWay ? t('continueShopping') : t('startShopping');
-  const isStartDisabled = session.isBusy || session.isSaving || session.items.length === 0;
+  // signed in, starting makes the account's trip: it needs the connection
+  const isStartDisabled =
+    session.isBusy || session.isSaving || session.items.length === 0 || (session.mode === 'draft' && !isOnline);
   // picking a store tab is remembered, so a reload in the store keeps it
   const shop = {
     ...plan,

@@ -1455,7 +1455,8 @@
     "whereToBuyCount": "{count, plural, one {# product} other {# products}}",
     "whereToBuyFromLists": "{count, plural, one {# product} other {# products}} from {lists} lists",
     "showRoute": "Show route",
-    "hideRoute": "Hide route"
+    "hideRoute": "Hide route",
+    "offline": "Offline. Your changes are kept in this browser and saved when you're back online."
   },
   "Receipts": {
     "listIntro": "Every receipt you scanned, with what we matched on it.",
@@ -1656,7 +1657,8 @@
     "shopNow": "Shop now",
     "close": "Close",
     "done": "Done",
-    "undo": "Undo"
+    "undo": "Undo",
+    "finishOffline": "You're offline. Your ticks are kept; finish once you're back online."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
