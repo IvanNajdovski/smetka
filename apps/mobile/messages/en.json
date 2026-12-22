@@ -497,7 +497,13 @@
     "needPlace": "Choose where you shop to see which markets are cheapest for this list.",
     "pickPlace": "Choose town"
   },
+  "Offline": {
+    "none": "No internet.",
+    "today": "No internet. Last online today at {time}, prices may have changed.",
+    "since": "No internet. Last online {date} at {time}, prices may have changed."
+  },
   "PriceCheck": {
+    "cardLowest": "Lowest in {days} days",
     "lowest": "Lowest price in {days} days",
     "good": "Good price",
     "usual": "Usual price",

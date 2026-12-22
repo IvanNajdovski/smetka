@@ -306,3 +306,13 @@ export const useSimilarProductsInfiniteQuery = (id: string, by: TSimilarBy) =>
     getNextPageParam: (last) => ((last.page + 1) * last.pageSize < last.total ? last.page + 1 : undefined),
     staleTime: 10 * 60 * 1000,
   });
+
+/** whether a card's price is unusual for the last 30 days: `cardVerdict` picks
+ *  what to say. The card does without it, so one try is enough */
+export const usePriceCheckQuery = (id: string) =>
+  useQuery({
+    queryKey: ['price-check', id],
+    queryFn: () => landingService.loadPriceCheck(id),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });

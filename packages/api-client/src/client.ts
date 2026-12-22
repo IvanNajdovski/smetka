@@ -14,6 +14,7 @@ import type {
   IProductPage,
   IProductRedirect,
   IProductPriceCheckResult,
+  IProductPriceChecks,
   IProductStoreAvailability,
   IAppUser,
   IAuthTokens,
@@ -201,6 +202,8 @@ export interface IApiClientOptions {
   /** with a store, a 401 on a signed-in request trades the refresh token for
    *  a new pair once (shared by requests that fail together) and retries */
   tokenStore?: IAuthTokenStore;
+  /** gives up (AbortError) on a GET not answered in this time; left out: never */
+  getTimeoutMs?: number;
 }
 
 /** routes whose 401 means wrong credentials, not an expired access token */
@@ -239,11 +242,24 @@ export class ApiClient {
   /** one request, and on a 401 with an access token sent: a refresh and one retry */
   private async send(path: string, build: (token: string | undefined) => RequestInit): Promise<Response> {
     const token = await this.accessToken();
-    const res = await fetch(`${this.options.baseUrl}${path}`, build(token));
+    const res = await this.fetchOnce(path, build(token));
     if (res.status !== 401 || !token || !this.options.tokenStore || NO_REFRESH_PATHS.includes(path)) return res;
     const fresh = await this.refreshTokens(token);
     // another account signed in meanwhile: never repeat this one's request as theirs
-    return fresh && accountOf(fresh) === accountOf(token) ? fetch(`${this.options.baseUrl}${path}`, build(fresh)) : res;
+    return fresh && accountOf(fresh) === accountOf(token) ? this.fetchOnce(path, build(fresh)) : res;
+  }
+
+  /** only a GET is given up on: repeating it changes nothing */
+  private async fetchOnce(path: string, init: RequestInit): Promise<Response> {
+    const { baseUrl, getTimeoutMs } = this.options;
+    if (!getTimeoutMs || init.method !== 'GET' || init.signal) return fetch(`${baseUrl}${path}`, init);
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), getTimeoutMs);
+    try {
+      return await fetch(`${baseUrl}${path}`, { ...init, signal: giveUp.signal });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** a new access token from the stored refresh token, or undefined when the session is over */
@@ -517,6 +533,11 @@ export class ApiClient {
   /** public: today's lowest price against the product's last 30 days */
   getProductPriceCheck(id: string): Promise<IProductPriceCheckResult> {
     return this.get(`/landing/products/${encodeURIComponent(id)}/price-check`);
+  }
+
+  /** public: the same for up to PRICE_CHECKS_MAX_IDS products */
+  getProductPriceChecks(ids: string[]): Promise<IProductPriceChecks> {
+    return this.get(`/landing/products/price-checks?ids=${ids.join(',')}`);
   }
 
   /** public: every store listing a product today, per chain (the product page's store availability) */

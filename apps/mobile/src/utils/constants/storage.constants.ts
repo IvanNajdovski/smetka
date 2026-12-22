@@ -16,3 +16,7 @@ export const PUSH_REGISTRATIONS_STORAGE_KEY = 'smetka.push.registrations';
 export const SHOP_OPTIONS_HIDDEN_STORAGE_KEY = 'smetka.shop.optionsHidden';
 /** true once the user hides the route map of Where to shop */
 export const SHOP_ROUTE_HIDDEN_STORAGE_KEY = 'smetka.shop.routeHidden';
+/** what the app last loaded (OfflineCacheServices) */
+export const OFFLINE_CACHE_STORAGE_KEY = 'smetka.offline.cache';
+/** the account's lists as the server last had them, and whose they are */
+export const SHOPPING_LISTS_COPY_STORAGE_KEY = 'smetka.lists.copy';

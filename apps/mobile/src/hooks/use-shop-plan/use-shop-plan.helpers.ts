@@ -1,8 +1,26 @@
 import { shareOut, shopOptions } from '@smetka/api-client';
+import type { QueryKey } from '@tanstack/react-query';
 import type { IShopPlan, IShopPlanResult, ShopPreferenceEnum } from '@smetka/shared-types';
 
 /** a trip as the steps show it: its stops, what they lack, its total */
 export type TShopTrip = Pick<IShopPlan, 'stores' | 'missing' | 'total'>;
+
+interface IPlanLine {
+  id: string;
+  qty?: number;
+}
+
+/** of the plans loaded before (query key and answer), the newest for these
+ *  same lines, whatever the place or settings asked with */
+export const lastPlanFor = (
+  loaded: readonly (readonly [QueryKey, IShopPlanResult | undefined])[],
+  lines: readonly IPlanLine[],
+): IShopPlanResult | undefined => {
+  const same = (items: readonly IPlanLine[] = []) =>
+    items.map(({ id, qty }) => `${id}:${qty ?? 1}`).sort().join();
+  const wanted = same(lines);
+  return loaded.findLast(([key, plan]) => plan && same((key.at(-1) as { items?: IPlanLine[] } | undefined)?.items) === wanted)?.[1];
+};
 
 /** the one answer (docs/shopping-flow.md, section 2), as the "Where to shop"
  *  step opens on it: a preferred chain's store with all it has, else the

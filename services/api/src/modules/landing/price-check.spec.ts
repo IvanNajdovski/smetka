@@ -50,7 +50,7 @@ describe('priceCheckOf', () => {
 });
 
 const id = (n: number) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`;
-const [MILK, SILVER, RAW, KAM, VERO, SILVER2, RAW2] = [1, 2, 3, 4, 5, 6, 7].map(id);
+const [MILK, SILVER, RAW, KAM, VERO, SILVER2, RAW2, BREAD, RAW3] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id);
 const SCHEMA = `price_check_test_${process.pid}`;
 
 // The query on a real Postgres in a throwaway schema (SAVINGS_TEST_SOCKET,
@@ -61,7 +61,6 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
 
   beforeAll(async () => {
     pg = postgres({ host: process.env.SAVINGS_TEST_SOCKET, database: 'postgres', max: 1, onnotice: () => undefined });
-    service = new LandingService(drizzle(pg) as TDrizzleDB);
     await pg.unsafe(`
       create schema ${SCHEMA};
       set search_path = ${SCHEMA};
@@ -90,7 +89,11 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
   });
 
   // KAM: 80 for a long time at three stores, one at 100 now and then; 70 today
+  // answers are kept in memory, so changed prices need a new service
+  const start = () => (service = new LandingService(drizzle(pg) as TDrizzleDB));
+
   beforeEach(async () => {
+    start();
     await pg.unsafe(`
       delete from prices; delete from price_stores; delete from gold_chain_prices; delete from unconfirmed_prices;
       insert into prices values (1,'${RAW}',80),(2,'${RAW}',100),(3,'${RAW}',70),(4,'${RAW}',10),(5,'${RAW2}',40);
@@ -106,12 +109,32 @@ describe.skipIf(!process.env.SAVINGS_TEST_SOCKET)('productPriceCheck in Postgres
     });
   });
 
+  it('answers for several at once, leaves out one it knows nothing about, and keeps the answers', async () => {
+    // bread is its own listing at Vero (its silver row's id is its own)
+    await pg.unsafe(`
+      insert into gold_products values ('${BREAD}','released',null);
+      insert into silver_products values ('${BREAD}','checked');
+      insert into silver_products_gold_product values ('${BREAD}','${BREAD}');
+      insert into raw_products values ('${RAW3}','${VERO}','${BREAD}');
+      insert into prices values (6,'${RAW3}',40);
+      insert into price_stores values (6,2,'2026-01-01','${back(1)}');
+      insert into gold_chain_prices values ('${DAY}','${VERO}','${BREAD}',false,48);`);
+    const unknown = '00000000-0000-4000-8000-000000000000';
+    const { checks } = await service.productPriceChecks([MILK, BREAD, unknown, MILK]);
+    expect(Object.keys(checks).sort()).toEqual([MILK, BREAD].sort());
+    expect(checks[MILK]).toMatchObject({ price: 70, usual: 80, verdict: PriceVerdictEnum.Lowest });
+    expect(checks[BREAD]).toMatchObject({ price: 48, usual: 40, verdict: PriceVerdictEnum.High });
+    await pg.unsafe('delete from prices');
+    expect(await service.productPriceChecks([MILK, BREAD])).toEqual({ checks });
+  });
+
   it('leaves out prices the comparisons do not trust', async () => {
     await pg.unsafe(`
       insert into gold_chain_prices values ('${DAY}','${VERO}','${MILK}',false,40);
       insert into unconfirmed_prices values ('${DAY}','${VERO}','${MILK}');`);
     expect((await service.productPriceCheck(MILK)).check).toMatchObject({ price: 70 });
     await pg.unsafe('delete from unconfirmed_prices');
+    start();
     // trusted, but Vero has no month of prices
     expect(await service.productPriceCheck(MILK)).toEqual({});
   });

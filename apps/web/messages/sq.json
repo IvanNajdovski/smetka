@@ -591,6 +591,11 @@
     "title": "Сметка — pazari, më i lehtë",
     "description": "Çmimet dhe aksionet e sotme të ushqimeve në marketet e Maqedonisë së Veriut, nga listat e tyre të çmimeve."
   },
+  "PriceVerdict": {
+    "lowest": "Më e ulëta në {days} ditë",
+    "good": "Çmim i mirë",
+    "high": "Më i lartë se zakonisht"
+  },
   "ProductCard": {
     "itemsInside": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "viewContents": "Shiko përmbajtjen e {name} ({count, plural, one {{count} produkt} other {{count} produkte}})",

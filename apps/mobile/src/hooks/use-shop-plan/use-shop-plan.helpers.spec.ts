@@ -1,6 +1,7 @@
+import type { IShopPlanResult } from '@smetka/shared-types';
 import { describe, expect, it } from 'vitest';
 
-import { basketSpent, type TShopTrip } from './use-shop-plan.helpers';
+import { basketSpent, lastPlanFor, type TShopTrip } from './use-shop-plan.helpers';
 
 describe('basketSpent', () => {
   const items = [
@@ -18,5 +19,23 @@ describe('basketSpent', () => {
 
   it('works with no trip', () => {
     expect(basketSpent(items, undefined, (id) => lowest[id])).toBe(2 * 40 + 30);
+  });
+});
+
+describe('lastPlanFor', () => {
+  const plan = (town: string) => ({ town }) as IShopPlanResult;
+  const asked = (lat: number, ...items: { id: string; qty: number }[]) => ['shop', 'plan', { lat, items }];
+  const milk = { id: 'milk', qty: 1 };
+  const eggs = { id: 'eggs', qty: 2 };
+
+  it('finds the newest plan for the same lines, wherever it was asked from', () => {
+    const loaded = [
+      [asked(1, milk, eggs), plan('old')],
+      [asked(2, eggs, milk), plan('new')],
+      [asked(3, milk), plan('other lines')],
+      [asked(4, milk, eggs), undefined],
+    ] as const;
+    expect(lastPlanFor(loaded, [milk, eggs])?.town).toBe('new');
+    expect(lastPlanFor(loaded, [milk, { ...eggs, qty: 3 }])).toBeUndefined();
   });
 });

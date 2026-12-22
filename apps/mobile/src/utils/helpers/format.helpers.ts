@@ -35,6 +35,12 @@ export const formatDate = (iso: string): string => {
   return `${dd}.${mm}.${date.getFullYear()}`;
 };
 
+/** ISO timestamp -> "09:05", in the device's time zone. */
+export const formatClock = (iso: string): string => {
+  const date = new Date(iso);
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+};
+
 /** message keys (the Receipts namespace) for what a receipt's total is */
 export const TOTAL_LABEL_KEYS = {
   [ReceiptTotalKindEnum.Paid]: 'total',

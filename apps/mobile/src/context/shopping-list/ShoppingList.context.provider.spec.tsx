@@ -207,6 +207,70 @@ describe('ShoppingListProvider', () => {
     expect(onServer('ana', 'A')).toEqual(['milk', 'bread']);
   });
 
+  describe('opened without a connection', () => {
+    const openedOnce = async () => {
+      await open();
+      await wait(1000);
+      server.state.isOffline = true;
+      await restart();
+    };
+
+    it('shows the lists it had, and they load once there is one', async () => {
+      await openedOnce();
+      expect(shown()).toEqual(['milk']);
+      expect(value.isLoadFailed).toBe(false);
+      await onWeb('A', ['milk', 'eggs']);
+      server.state.lists.ana.push(list('A2', ['tea']));
+      server.state.isOffline = false;
+      await wait(16_000);
+      expect(shown()).toEqual(['milk', 'eggs']);
+      expect(value.lists.map((l) => l.id)).toEqual(['A', 'A2']);
+    });
+
+    it('keeps edits through another restart and merges them with the web', async () => {
+      await openedOnce();
+      await edit('bread');
+      await wait(700);
+      await restart();
+      expect(shown()).toEqual(['milk', 'bread']);
+      await onWeb('A', ['milk', 'eggs']);
+      server.state.isOffline = false;
+      await wait(32_000);
+      expect(onServer('ana', 'A')).toEqual(['milk', 'eggs', 'bread']);
+      expect(shown()).toEqual(['milk', 'eggs', 'bread']);
+      expect(value.saveState).toBe('saved');
+    });
+
+    it('drops a list deleted elsewhere, and opens another', async () => {
+      server.state.lists.ana.push(list('A2', ['tea']));
+      await openedOnce();
+      server.state.lists.ana.shift();
+      server.state.isOffline = false;
+      await wait(16_000);
+      expect(value.lists.map((l) => l.id)).toEqual(['A2']);
+      expect(shown()).toEqual(['tea']);
+    });
+
+    it("never shows another account's lists", async () => {
+      await openedOnce();
+      await signIn('bo');
+      expect(value.lists).toEqual([]);
+      expect(value.isLoadFailed).toBe(true);
+    });
+  });
+
+  it('a list made while the account answers stays', async () => {
+    await open();
+    await wait(1000);
+    const answer = hold('get');
+    await restart();
+    expect(shown()).toEqual(['milk']);
+    await act(() => value.createList('Party', false));
+    await answer();
+    expect(value.lists.map((l) => l.id)).toEqual(['new1', 'A']);
+    expect(value.currentListId).toBe('new1');
+  });
+
   it("another device's edit and an unsaved one both survive a restart", async () => {
     await open();
     server.state.isOffline = true;

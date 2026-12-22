@@ -1,9 +1,9 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
 import { landingProductRowsQuerySchema, landingBrandDirectoryQuerySchema, landingBrandsQuerySchema, landingChainSlugParamSchema, landingDealsQuerySchema, landingCompanyDealsQuerySchema,
-  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema, collectionSlugParamSchema } from '@smetka/validation';
+  landingCompanyDirectoryQuerySchema, landingIdParamSchema, landingProductsQuerySchema, landingSimilarQuerySchema, collectionSlugParamSchema, productPriceChecksQuerySchema } from '@smetka/validation';
 import type { TLandingProductRowsQuery, TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingDealsQuery, TLandingCompanyDealsQuery,
-  TLandingCompanyDirectoryQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
+  TLandingCompanyDirectoryQuery, TLandingProductsQuery, TProductPriceChecksQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 
@@ -66,6 +66,13 @@ export class LandingController {
   @Get('products/rows')
   async productRows(@Query(new ZodValidationPipe(landingProductRowsQuerySchema)) query: TLandingProductRowsQuery) {
     return this.landingService.productRows(query);
+  }
+
+  /** "Is this a good price?" for the cards on screen
+   *  (declared before products/:id, which would take "price-checks" for an id) */
+  @Get('products/price-checks')
+  async productPriceChecks(@Query(new ZodValidationPipe(productPriceChecksQuerySchema)) query: TProductPriceChecksQuery) {
+    return this.landingService.productPriceChecks(query.ids);
   }
 
   /** the product page's store availability: every store listing it today */

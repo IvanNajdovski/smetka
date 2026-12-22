@@ -478,3 +478,8 @@ export interface IProductPriceCheck {
 export interface IProductPriceCheckResult {
   check?: IProductPriceCheck;
 }
+
+/** the cards' price checks by product id; one with no answer is left out */
+export interface IProductPriceChecks {
+  checks: Record<string, IProductPriceCheck>;
+}

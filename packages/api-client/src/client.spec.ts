@@ -233,3 +233,27 @@ describe('ApiClient session refresh', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ApiClient getTimeoutMs', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('gives up on a GET with no answer, never on a POST', async () => {
+    vi.useFakeTimers();
+    const signals: (AbortSignal | null | undefined)[] = [];
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
+      signals.push(init.signal);
+      return new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new DOMException('gave up', 'AbortError')));
+      });
+    });
+    const client = new ApiClient({ baseUrl: BASE_URL, getTimeoutMs: 1000 });
+    const get = expect(client.get('/x')).rejects.toMatchObject({ name: 'AbortError' });
+    void client.post('/x');
+    await vi.advanceTimersByTimeAsync(1000);
+    await get;
+    expect(signals[1]).toBeUndefined();
+  });
+});

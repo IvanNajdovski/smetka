@@ -561,6 +561,9 @@ v4; the theme is `@smetka/ui/theme.css`, imported by `src/app/globals.css`; colo
   first open) with a Google Maps "See directions" link
   (`utils/helpers/maps.helpers.ts`: coordinates only when not approximate,
   else chain, store and town).
+- `indicators/price-verdict` on `product-card`: "Lowest in 30 days", "Good
+  price" or "Higher than usual", nothing for a usual price (`cardVerdict` in
+  `packages/api-client`). It loads after the card, on a line kept for it.
 - **Price spread and grade**: under a chain's price, beside the pie,
   `indicators/price-range` shows 1-3 amber bars when its stores' prices
   differ (`offer.priceRange`; Headless UI popover "49–89 ден", via

@@ -5,6 +5,8 @@ export const SHOPPING_LIST_SAVE_DELAY_MS = 600;
 /** a failed save is tried again this often (no network module: offline is
  *  a write that fails), and whenever the app comes back to the foreground */
 export const SHOPPING_LIST_RETRY_MS = 15_000;
+/** the lists are copied to the phone this long after they last changed */
+export const SHOPPING_LIST_COPY_DELAY_MS = 500;
 /** + the user's id: edits the account hasn't got yet (TUnsavedLists) */
 export const SHOPPING_LIST_UNSAVED_STORAGE_PREFIX = 'smetka.list.unsaved.';
 /** the name a list is created with, per language: stored data, so never

@@ -497,7 +497,13 @@
     "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
     "pickPlace": "Zgjidh qytetin"
   },
+  "Offline": {
+    "none": "Nuk ka internet.",
+    "today": "Nuk ka internet. Ngarkuar për herë të fundit sot në {time}, çmimet mund të kenë ndryshuar.",
+    "since": "Nuk ka internet. Ngarkuar për herë të fundit më {date} në {time}, çmimet mund të kenë ndryshuar."
+  },
   "PriceCheck": {
+    "cardLowest": "Më e ulëta në {days} ditë",
     "lowest": "Çmimi më i ulët në {days} ditë",
     "good": "Çmim i mirë",
     "usual": "Çmim i zakonshëm",

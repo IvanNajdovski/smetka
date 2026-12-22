@@ -1071,6 +1071,13 @@ from the `price_stores` spans, the lowest across chains per day, then
 lowest/good/usual/high against the median day (3% either way,
 `priceCheckOf()`). Only chains priced on 24+ of the days count; `{}` when
 the cheapest today isn't one of them.
+`GET /landing/products/price-checks?ids=` answers the same for the cards on
+screen (up to 60, `{checks: {id: …}}`, none = left out). It reads
+`price_stores`, so each product's answer is kept in memory for an hour
+(`PRICE_CHECK_CACHE_*`). Clients ask through `priceCheckLoader`
+(`packages/api-client`), which joins cards that appear together, and
+`cardVerdict` says something only for an unusual price that is the
+product's lowest today.
 `GET /landing/products/:id/stores` lists, per chain (cheapest first), the
 stores listing the product that day with their price, read from
 `price_stores` for that one product (same listing rules as

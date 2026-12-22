@@ -7,6 +7,7 @@ import { withByWeight } from '@smetka/api-client';
 
 import { useListProductsQuery } from '@/api/queries/landing/landing.queries';
 import { useUserSettings } from '@/api/queries/user-settings/user-settings.queries';
+import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { AccountError } from '@/components/indicators/account-error/account-error.component';
 import { ScreenLoader } from '@/components/indicators/screen-loader/screen-loader.component';
@@ -257,6 +258,7 @@ export const ShopScreen = ({ listId, opensWhere, onLinkApplied }: IShopScreenPro
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
+      <OfflineNotice />
       <ScrollView ref={scroll} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center gap-3">
           <View className="flex-1">

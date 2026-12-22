@@ -591,6 +591,11 @@
     "title": "Сметка — пазарувањето, полесно",
     "description": "Денешните цени и акции на намирници во маркетите во Северна Македонија, од нивните ценовници."
   },
+  "PriceVerdict": {
+    "lowest": "Најниска во {days} дена",
+    "good": "Добра цена",
+    "high": "Повисока од вообичаено"
+  },
   "ProductCard": {
     "itemsInside": "{count, plural, one {{count} производ} other {{count} производи}}",
     "viewContents": "Види што има во {name} ({count, plural, one {{count} производ} other {{count} производи}})",

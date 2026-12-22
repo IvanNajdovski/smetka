@@ -138,3 +138,13 @@ export const useCheaperQuery = (id: string) =>
   useQuery({ queryKey: ['cheaper', id], queryFn: () => landingService.getCheaper(id), staleTime: HOUR_MS });
 export const useHighlightsQuery = () =>
   useQuery({ queryKey: ['chain-highlights'], queryFn: landingService.getHighlights, staleTime: HOUR_MS });
+
+/** whether a card's price is unusual for the last 30 days: `cardVerdict` picks
+ *  what to say. The card does without it, so one try is enough */
+export const usePriceCheckQuery = (id: string) =>
+  useQuery({
+    queryKey: ['price-check', id],
+    queryFn: () => landingService.loadPriceCheck(id),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });

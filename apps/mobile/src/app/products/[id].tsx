@@ -1,4 +1,5 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
+import { OfflineNotice } from '@/components/indicators/offline-notice/offline-notice.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
 import { PriceCheckCard } from '@/components/cards/price-check-card/price-check-card.component';
 import { useQueryClient } from '@tanstack/react-query';
@@ -88,6 +89,7 @@ const ProductScreen = () => {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
+      <OfflineNotice />
       <ScrollView contentContainerClassName="gap-6 px-5 py-4">
         <View>
           <ProductActions

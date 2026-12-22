@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
@@ -51,10 +52,14 @@ export const DealTileCard = ({ deal }: IDealTileCardProps) => {
               >
                 {name}
               </Text>
+              {/* its line is kept, so the card doesn't grow when it arrives */}
+              <View className="mt-1 h-4 flex-row">
+                <PriceVerdict productId={deal.goldProductId} price={deal.price} />
+              </View>
             </View>
           </Pressable>
           {/* the site's price row: whose price, then the price with the old one over it */}
-          <View className="mx-3 mt-2 h-14 flex-row items-center justify-between gap-2 border-t border-line">
+          <View className="mx-3 mt-1.5 h-14 flex-row items-center justify-between gap-2 border-t border-line">
             <ChainLogo chain={deal.chain} size={20} />
             <View className="items-end">
               {deal.regularPrice !== undefined && deal.regularPrice > deal.price ? (

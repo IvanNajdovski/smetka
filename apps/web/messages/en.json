@@ -591,6 +591,11 @@
     "title": "Сметка — shopping, made easier",
     "description": "Today's grocery prices and promotions at the chains in North Macedonia, from their own price lists."
   },
+  "PriceVerdict": {
+    "lowest": "Lowest in {days} days",
+    "good": "Good price",
+    "high": "Higher than usual"
+  },
   "ProductCard": {
     "itemsInside": "{count, plural, one {{count} item inside} other {{count} items inside}}",
     "viewContents": "View contents of {name} ({count, plural, one {{count} item} other {{count} items}})",

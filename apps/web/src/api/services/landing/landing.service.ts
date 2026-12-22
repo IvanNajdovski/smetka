@@ -1,3 +1,4 @@
+import { priceCheckLoader } from '@smetka/api-client';
 import type { TLandingBrandDirectoryQuery, TLandingBrandsQuery, TLandingCompanyDealsQuery, TLandingCompanyDirectoryQuery, TLandingDealsQuery, TLandingProductsQuery, TLandingSimilarQuery } from '@smetka/validation';
 
 import { apiClient } from '@/api/api-client';
@@ -39,3 +40,6 @@ export const getSimilarOptions = (id: string) => apiClient.getLandingSimilarOpti
 export const getCollections = () => apiClient.getCollections();
 
 export const getCollectionPage = (slug: string) => apiClient.getCollectionPage(slug);
+
+/** one card's price check; cards that appear together share a request */
+export const loadPriceCheck = priceCheckLoader((ids) => apiClient.getProductPriceChecks(ids));

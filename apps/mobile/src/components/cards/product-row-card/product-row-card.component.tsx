@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { ProductPhotoButton } from '@/components/buttons/product-photo-button/product-photo-button.component';
 import { ChainLogo } from '@/components/indicators/chain-logo/chain-logo.component';
+import { PriceVerdict } from '@/components/indicators/price-verdict/price-verdict.component';
 import { useLocale } from '@/context/locale/useLocale.hook';
 import { formatDenars } from '@/utils/helpers/format.helpers';
 import { localName } from '@/utils/helpers/locale-name.helpers';
@@ -55,6 +56,7 @@ export const ProductRowCard = ({ product }: IProductRowCardProps) => {
               {product.chainsSelling > 1 ? (
                 <Text className="text-xs text-slate">{t('chains', { count: product.chainsSelling })}</Text>
               ) : null}
+              <PriceVerdict productId={product.goldProductId} price={product.price} />
             </View>
           </View>
         </View>

@@ -118,6 +118,18 @@ export type TLandingBrandDirectoryQuery = z.infer<typeof landingBrandDirectoryQu
 
 export const landingIdParamSchema = z.string().uuid();
 
+/** products a GET /landing/products/price-checks answers for at most */
+export const PRICE_CHECKS_MAX_IDS = 60;
+// GET /landing/products/price-checks — comma separated ids
+export const productPriceChecksQuerySchema = z.object({
+  ids: z
+    .string()
+    .max(PRICE_CHECKS_MAX_IDS * 37)
+    .transform((v) => v.toLowerCase().split(','))
+    .pipe(z.array(z.string().uuid()).min(1).max(PRICE_CHECKS_MAX_IDS)),
+});
+export type TProductPriceChecksQuery = z.infer<typeof productPriceChecksQuerySchema>;
+
 // GET /landing/products/:id/similar — the product page's "Similar by" row:
 // the other products in its subcategory, narrowed by one option (keep in
 // step with shared-types' TSimilarBy)

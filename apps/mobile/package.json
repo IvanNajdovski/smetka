@@ -24,6 +24,7 @@
     "@smetka/shared-types": "workspace:*",
     "@smetka/validation": "workspace:*",
     "@tanstack/react-query": "^5.102.8",
+    "@tanstack/react-query-persist-client": "5.102.8",
     "expo": "~57.0.18",
     "expo-camera": "~57.0.6",
     "expo-constants": "~57.0.16",

@@ -271,6 +271,24 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **A chain page's products** come from `/landing/products?chain=<slug>`,
   so each row's price is that chain's own; its stores open on demand,
   narrowed by town chips.
+- **Without a connection** the app opens on what it last loaded.
+  `OfflineCacheServices` keeps React Query's answers in AsyncStorage
+  (`PersistQueryClientProvider`); `utils/helpers/offline-cache.helpers.ts`
+  picks them: the account's, the shopping plan, then the latest prices up to
+  3 days old, at most 700k characters (Android can't read back over 2 MB).
+  No receipts, searches or long lists. A new query that should open offline
+  needs its root key there; a changed answer shape needs a new `buster`. The
+  lists aren't in React Query: the provider keeps a copy
+  (`smetka.lists.copy`), shows it at once and merges the account's answer in
+  (`adoptLists`), trying again every 15 s. Sign-out deletes both.
+  `context/connection` tells offline from the requests themselves (no
+  network module), refetches every 15 s, and `indicators/offline-notice`
+  says so (`ScreenShell`, Shopping, product page). GETs give up after 20 s.
+  With no answer, `useShopPlan` falls back to the last plan for the same
+  lines. Starting a trip, searching and scanning still need the API.
+- **Price labels on cards** (`indicators/price-verdict`): "Lowest in 30
+  days", "Good price", "Higher than usual"; nothing for a usual price. They
+  arrive after the card, so they sit where it already has the room.
 - **Shopping list** (`context/shopping-list`, apps/web's context). Signed
   out: on the phone, the site's line shape (`{id, qty, checked, name,
   nameEn, imageUrl, addedAt}`) under `smetka.list.v1`, at most 60 lines
