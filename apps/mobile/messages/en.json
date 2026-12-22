@@ -584,6 +584,22 @@
     "header": "{count, plural, one {# product} other {# products}}",
     "headerFromLists": "{count, plural, one {# product} other {# products}} from {lists} lists"
   },
+  "Collections": {
+    "inSeason": "In season",
+    "until": "until {day}",
+    "fromPrice": "from {price}",
+    "products": "{count, plural, one {{count} product} other {{count} products}}",
+    "related": "Also in season",
+    "dietNote": "Picked from each product's ingredients. Where they aren't known, the product isn't listed.",
+    "empty": "No products in this collection today.",
+    "departmentsLabel": "Departments",
+    "all": "All",
+    "offSeason": "This collection is out of season. It comes back on {day}; the products and prices are today’s.",
+    "loadError": "Couldn't load this collection. Check your connection and try again.",
+    "retry": "Try again",
+    "searchLabel": "Search this collection",
+    "noMatch": "Nothing in this collection matches \"{q}\"."
+  },
   "Deals": {
     "all": "All",
     "filterLabel": "Filter deals by department",

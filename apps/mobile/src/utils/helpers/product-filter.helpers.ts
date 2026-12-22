@@ -2,7 +2,7 @@ import type { TLandingProductsQuery } from '@smetka/validation';
 
 export type TProductFilter = Pick<
   Partial<TLandingProductsQuery>,
-  'q' | 'brandId' | 'departmentId' | 'categoryId' | 'chain'
+  'q' | 'brandId' | 'departmentId' | 'categoryId' | 'chain' | 'collection'
 >;
 
 /** whether the last results may stay up while the next ones load: only while
@@ -13,4 +13,5 @@ export const canKeepPreviousProducts = (previous: TProductFilter | undefined, ne
   previous?.brandId === next.brandId &&
   previous?.departmentId === next.departmentId &&
   previous?.categoryId === next.categoryId &&
-  previous?.chain === next.chain;
+  previous?.chain === next.chain &&
+  previous?.collection === next.collection;

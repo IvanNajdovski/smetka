@@ -1624,6 +1624,7 @@
     "pageMetaTitle": "{name}: çmimet në çdo market",
     "pageMetaDescription": "{tagline}. {count, plural, one {{countText} produkt} other {{countText} produkte}} të krahasuara në çdo market në Maqedoninë e Veriut.",
     "noneInSeason": "Tani nuk ka asnjë koleksion në sezon. Koleksionet shfaqen këtu për festat dhe agjërimet.",
+    "unavailable": "Koleksionet nuk u ngarkuan. Provoni përsëri pas pak.",
     "offSeason": "Ky koleksion është jashtë sezonit. Rikthehet më {day}; produktet dhe çmimet janë të sotme."
   },
   "Shop": {

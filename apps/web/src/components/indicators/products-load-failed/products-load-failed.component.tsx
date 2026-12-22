@@ -4,14 +4,14 @@ import { useTranslations } from 'next-intl';
 
 import type { IProductsLoadFailedProps } from './products-load-failed.types';
 
-// a category's products didn't load: say so and offer another try, instead
-// of an empty row
-export const ProductsLoadFailed = ({ onRetry }: IProductsLoadFailedProps) => {
+// products (or what `text` names) didn't load: say so and offer another
+// try, instead of an empty row
+export const ProductsLoadFailed = ({ onRetry, text }: IProductsLoadFailedProps) => {
   const t = useTranslations('ProductsPage');
   const tc = useTranslations('Common');
   return (
     <div role="alert" className="flex flex-col items-start gap-1">
-      <p className="text-slate">{t('unavailable')}</p>
+      <p className="text-slate">{text ?? t('unavailable')}</p>
       <button
         type="button"
         onClick={onRetry}

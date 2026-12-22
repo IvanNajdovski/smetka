@@ -38,6 +38,7 @@ export const RootNavigator = () => {
         <Stack.Screen name="brands/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="chains/index" options={{ headerShown: true, title: t('Browse.chains') }} />
         <Stack.Screen name="chains/[slug]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="collections/[slug]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="town" options={{ headerShown: true, title: t('Town.title') }} />
         <Stack.Protected guard={isAuthenticated}>
           <Stack.Screen name="followed" options={{ headerShown: true, title: t('Followed.title') }} />

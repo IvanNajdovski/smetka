@@ -584,6 +584,22 @@
     "header": "{count, plural, one {# produkt} other {# produkte}}",
     "headerFromLists": "{count, plural, one {# produkt} other {# produkte}} nga {lists} lista"
   },
+  "Collections": {
+    "inSeason": "Në sezon",
+    "until": "deri më {day}",
+    "fromPrice": "nga {price}",
+    "products": "{count, plural, one {{count} produkt} other {{count} produkte}}",
+    "related": "Gjithashtu në sezon",
+    "dietNote": "Zgjedhur sipas përbërësve të produktit. Kur ata nuk dihen, produkti nuk renditet.",
+    "empty": "Sot nuk ka produkte në këtë koleksion.",
+    "departmentsLabel": "Repartet",
+    "all": "Të gjitha",
+    "offSeason": "Ky koleksion është jashtë sezonit. Rikthehet më {day}; produktet dhe çmimet janë të sotme.",
+    "loadError": "Koleksioni nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo sërish",
+    "searchLabel": "Kërko në koleksion",
+    "noMatch": "Asnjë produkt për \"{q}\" në këtë koleksion."
+  },
   "Deals": {
     "all": "Të gjitha",
     "filterLabel": "Filtro aksionet sipas repartit",
