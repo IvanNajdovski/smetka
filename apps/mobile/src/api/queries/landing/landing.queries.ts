@@ -75,6 +75,14 @@ export const useProductStoresQuery = (id: string, enabled: boolean) =>
     enabled,
   });
 
+/** today's lowest price against the last 30 days; the page does without it */
+export const useProductPriceCheckQuery = (id: string) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id, 'price-check'],
+    queryFn: () => landingService.getProductPriceCheck(id),
+    staleTime: HOUR_MS,
+  });
+
 /** today's prices for the shopping list's lines (up to 300 ids, one request) */
 export const useListProductsQuery = (ids: string[]) =>
   useQuery({

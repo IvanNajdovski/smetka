@@ -87,7 +87,8 @@ const CollectionScreen = () => {
       </View>
       <ProductList
         products={products}
-        isLoading={productsQuery.isLoading}
+        // the last search found nothing: not yet known of this one
+        isLoading={productsQuery.isLoading || (productsQuery.isPlaceholderData && products.length === 0)}
         isError={productsQuery.isError}
         errorText={t('loadError')}
         retry={{ label: t('retry'), onPress: () => void productsQuery.refetch() }}

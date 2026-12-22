@@ -152,7 +152,6 @@
     "shareStop": "Ndalo ndarjen",
     "shareFailed": "Nuk funksionoi. Provoni përsëri.",
     "cancel": "Anulo",
-    "saving": "Kurse {amount} me këtë kombinim",
     "spotlight": "Oferta e ditës",
     "favourites": "Dyqanet e preferuara",
     "pin": "Prekni një market që të shfaqet i pari.",
@@ -482,6 +481,32 @@
     "source": "Burimi: {credit}",
     "noLabel": "Ende nuk ka të dhëna për përbërësit e këtij produkti."
   },
+  "HomeLists": {
+    "myList": "Lista ime",
+    "emptyTitle": "Çfarë blejmë sot?",
+    "emptyText": "Bëni një listë dhe shihni ku është më lirë, dhe sa kurseni me dy ose tre markete.",
+    "start": "Nis një listë",
+    "title": "Listat e mia",
+    "open": "Hap listat",
+    "toBuy": "{count, plural, one {# produkt për të blerë} other {# produkte për të blerë}}",
+    "markets": "{count, plural, one {# market} other {# markete}}",
+    "save": "Kurse {amount}",
+    "adds": "{count, plural, one {# produkt më shumë} other {# produkte më shumë}}",
+    "noSplit": "Më shumë markete sot nuk do të kursenin asgjë.",
+    "shop": "Bli sipas listës",
+    "needPlace": "Zgjidhni ku blini për të parë cilat markete janë më të lira për listën.",
+    "pickPlace": "Zgjidh qytetin"
+  },
+  "PriceCheck": {
+    "lowest": "Çmimi më i ulët në {days} ditë",
+    "good": "Çmim i mirë",
+    "usual": "Çmim i zakonshëm",
+    "high": "Më i lartë se zakonisht",
+    "usualIs": "Më i liri sot. Çmimi më i ulët i zakonshëm në {days} ditë është {price}.",
+    "same": "I njëjti çmim më i ulët prej {days} ditësh.",
+    "rangeLow": "më i ulëti {price}",
+    "rangeHigh": "më i larti {price}"
+  },
   "Search": {
     "title": "Kërko",
     "label": "Kërko produkte",
@@ -677,7 +702,8 @@
     "loadError": "Qytetet nuk u ngarkuan.",
     "settingsError": "Cilësimet tuaja nuk u ngarkuan, ndaj qyteti ende nuk mund të ruhet.",
     "none": "Ende pa qytete për të zgjedhur.",
-    "clear": "Fshi vendndodhjen e ruajtur"
+    "clear": "Fshi vendndodhjen e ruajtur",
+    "clearHint": "Kreu pastaj përdor vendndodhjen e telefonit, nëse e lejoni."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

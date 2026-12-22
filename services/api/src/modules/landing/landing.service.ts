@@ -34,6 +34,7 @@ import type {
   ISitemapEntries,
   IProductPage,
   IProductPackRef,
+  IProductPriceCheckResult,
   IProductRedirect,
   TLandingDeal,
   ILandingBrandsPage,
@@ -71,6 +72,7 @@ import {
   PRICE_LEVEL_MIN_COMPARED,
   PRICE_MOVE_MIN_SHARE,
   PRICE_MOVES_MIN_COMPARED,
+  PRICE_CHECK_DAYS,
   HERO_CHAIN_SLUGS,
   COUNT_FACT_DEPARTMENTS_EN,
   HIGHLIGHT_DEPARTMENTS_EN,
@@ -91,6 +93,7 @@ import {
   pickHighlights,
   priceLevels,
   priceMovesByChain,
+  priceCheckOf,
   posnoOf,
   productsKey,
   sizeLabelOf,
@@ -2215,6 +2218,57 @@ export class LandingService implements OnApplicationBootstrap {
     const list = [...chains.values()].sort((a, b) => cheapest(a) - cheapest(b) || a.chain.name.localeCompare(b.chain.name));
     // a national list's one "store" isn't a store to show
     return { day, chains: list.map((c) => (c.oneList ? { ...c, stores: [] } : c)) };
+  }
+
+  /**
+   * "Is this a good price?": today's cheapest offer (gold_chain_prices, so it
+   * is the page's) against each chain's median on the days before it, from
+   * the price_stores spans (gold_chain_prices keeps a week) by the same rules.
+   */
+  async productPriceCheck(id: string): Promise<IProductPriceCheckResult> {
+    const day = await this.priceDay();
+    if (!day) return {};
+    const rows = await this.db.execute<{ chain_id: string; day: string; price: number }>(sql`
+      with product as (
+        select g.id, coalesce(d.name_en = 'Fruit & Vegetables', false) as produce
+        from gold_products g
+        left join categories c on c.id = g.category_id
+        left join categories d on d.id = coalesce(c.parent_id, c.id)
+        where g.id = ${id}::uuid and g.status = 'released'
+      ),
+      days as (
+        select (${day}::date - n)::date as day from generate_series(1, ${PRICE_CHECK_DAYS - 1}::int) n
+      ),
+      priced as (
+        select cp.chain_id, cp.day, cp.price
+        from gold_chain_prices cp join product on product.id = cp.gold_product_id
+        where cp.day = ${day}::date and not cp.second_class and cp.price > 0
+        union all
+        select r.chain_id, days.day, percentile_cont(0.5) within group (order by p.price::float8)
+        from product
+        join silver_products_gold_product l on l.gold_product_id = product.id
+        join silver_products s on s.id = l.silver_product_id and s.check_status in ('legacy', 'checked')
+        join raw_products r on r.silver_product_id = s.id and not (r.second_class and product.produce)
+        join prices p on p.raw_product_id = r.id and p.price > 0.2
+        join price_stores ps on ps.price_id = p.id
+        join stores st on st.store_no = ps.store_no and not st.excluded_from_comparison
+        join days on days.day between ps.first_seen and ps.last_seen
+        group by 1, 2
+      )
+      select x.chain_id, x.day::text as day, x.price::float8 as price
+      from priced x
+      join chains ch on ch.id = x.chain_id and ch.enabled
+      where not exists (
+        select 1 from unconfirmed_prices u
+        where u.day = x.day and u.chain_id = x.chain_id and u.gold_product_id = ${id}::uuid
+      )`);
+    const all = [...rows].map((r) => ({ chainId: r.chain_id, day: r.day, price: Number(r.price) }));
+    const check = priceCheckOf(
+      day,
+      all.filter((r) => r.day === day),
+      all.filter((r) => r.day !== day),
+    );
+    return check ? { check } : {};
   }
 
   /** where a merged-away product's page went: follows gold_product_redirects

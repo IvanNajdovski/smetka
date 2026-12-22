@@ -74,6 +74,12 @@ export class LandingController {
     return this.landingService.productStores(id);
   }
 
+  /** the product page's "Is this a good price?" */
+  @Get('products/:id/price-check')
+  async productPriceCheck(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {
+    return this.landingService.productPriceCheck(id);
+  }
+
   /** the product page's "Similar by" chips: each option's count */
   @Get('products/:id/similar/options')
   async similarOptions(@Param('id', new ZodValidationPipe(landingIdParamSchema)) id: string) {

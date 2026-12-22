@@ -101,7 +101,8 @@ const SearchScreen = () => {
       {isListing ? (
         <ProductList
           products={products}
-          isLoading={searchQuery.isLoading}
+          // the last search found nothing: not yet known of this one
+          isLoading={searchQuery.isLoading || (searchQuery.isPlaceholderData && products.length === 0)}
           isError={searchQuery.isError}
           errorText={t('Search.loadError')}
           retry={{ label: t('Search.retry'), onPress: () => void searchQuery.refetch() }}

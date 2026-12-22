@@ -1,4 +1,4 @@
-import { LandingHighlightKindEnum, ProduceGradeEnum } from '@smetka/shared-types';
+import { LandingHighlightKindEnum, PriceVerdictEnum, ProduceGradeEnum } from '@smetka/shared-types';
 
 import { searchSkeleton, searchWords } from '../../common/search/search-skeleton.helpers.js';
 import type {
@@ -12,6 +12,7 @@ import type {
   ILandingPriceLevel,
   ILandingPriceMoves,
   ILandingProduct,
+  IProductPriceCheck,
   TLandingDeal,
   TPosno,
 } from '@smetka/shared-types';
@@ -27,6 +28,9 @@ import {
   MIN_PROMOS_FOR_CLAIM,
   PRODUCTS_PER_HIGHLIGHT,
   PRICE_RANGE_LEVELS,
+  PRICE_CHECK_DAYS,
+  PRICE_CHECK_MIN_DAYS,
+  PRICE_CHECK_MIN_SHARE,
 } from './landing.constants.js';
 
 export interface IDepartmentStatRow {
@@ -613,3 +617,42 @@ export const priceMovesByChain = (rows: IPriceMoveRow[], minCompared: number): M
   }
   return out;
 };
+
+/**
+ * Today's lowest price against the days before it. `today`: the page's
+ * offers that can be the cheapest; `history`: each chain's median on each
+ * earlier day. Chains without enough days are left out, and when the
+ * cheapest today is one of them there's no answer.
+ */
+export function priceCheckOf(
+  day: string,
+  today: { chainId: string; price: number }[],
+  history: { chainId: string; day: string; price: number }[],
+): IProductPriceCheck | undefined {
+  if (today.length === 0) return undefined;
+  const daysOf = new Map<string, number>();
+  for (const h of history) daysOf.set(h.chainId, (daysOf.get(h.chainId) ?? 0) + 1);
+  const isKnown = (chainId: string) => (daysOf.get(chainId) ?? 0) + 1 >= PRICE_CHECK_MIN_DAYS;
+
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const price = Math.min(...today.map((o) => cents(o.price)));
+  if (!today.some((o) => cents(o.price) === price && isKnown(o.chainId))) return undefined;
+
+  const byDay = new Map<string, number>([[day, price]]);
+  for (const h of history) {
+    if (isKnown(h.chainId)) byDay.set(h.day, Math.min(byDay.get(h.day) ?? Infinity, cents(h.price)));
+  }
+  const sorted = [...byDay.values()].sort((a, b) => a - b);
+  const mid = sorted.length / 2;
+  const usual = cents((sorted[Math.ceil(mid) - 1] + sorted[Math.floor(mid)]) / 2);
+  const low = sorted[0];
+  const isBelow = price <= usual * (1 - PRICE_CHECK_MIN_SHARE);
+  const verdict = isBelow
+    ? price === low
+      ? PriceVerdictEnum.Lowest
+      : PriceVerdictEnum.Good
+    : price >= usual * (1 + PRICE_CHECK_MIN_SHARE)
+      ? PriceVerdictEnum.High
+      : PriceVerdictEnum.Usual;
+  return { day, days: PRICE_CHECK_DAYS, price, low, high: sorted[sorted.length - 1], usual, verdict };
+}

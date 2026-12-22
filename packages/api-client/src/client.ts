@@ -13,6 +13,7 @@ import type {
   ISitemapEntries,
   IProductPage,
   IProductRedirect,
+  IProductPriceCheckResult,
   IProductStoreAvailability,
   IAppUser,
   IAuthTokens,
@@ -511,6 +512,11 @@ export class ApiClient {
   /** public: how many products each "Similar by" option finds (0 = no chip) */
   getLandingSimilarOptions(id: string): Promise<IProductSimilarOptions> {
     return this.get(`/landing/products/${encodeURIComponent(id)}/similar/options`);
+  }
+
+  /** public: today's lowest price against the product's last 30 days */
+  getProductPriceCheck(id: string): Promise<IProductPriceCheckResult> {
+    return this.get(`/landing/products/${encodeURIComponent(id)}/price-check`);
   }
 
   /** public: every store listing a product today, per chain (the product page's store availability) */

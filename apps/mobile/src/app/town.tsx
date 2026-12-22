@@ -51,6 +51,7 @@ const TownScreen = () => {
                 className={`border-b border-line py-3 ${isDisabled ? 'opacity-50' : ''}`}
               >
                 <Text className="text-base text-slate">{t('Town.clear')}</Text>
+                <Text className="text-sm text-slate">{t('Town.clearHint')}</Text>
               </Pressable>
             ) : null}
           </>

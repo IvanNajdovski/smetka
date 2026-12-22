@@ -450,3 +450,31 @@ export enum ProduceGradeEnum {
   Second = 2,
   Third = 3,
 }
+
+/** how a product's lowest price today compares with its last days */
+export enum PriceVerdictEnum {
+  /** the lowest of the days, and under the usual price */
+  Lowest = 'lowest',
+  Good = 'good',
+  Usual = 'usual',
+  High = 'high',
+}
+
+/** "Is this a good price?": the lowest price at any chain, day by day */
+export interface IProductPriceCheck {
+  day: string;
+  /** the days looked at, `day` included */
+  days: number;
+  /** today's lowest price, the same as the page's cheapest offer */
+  price: number;
+  low: number;
+  high: number;
+  /** the median day */
+  usual: number;
+  verdict: PriceVerdictEnum;
+}
+
+/** no `check` when there isn't enough price history to say */
+export interface IProductPriceCheckResult {
+  check?: IProductPriceCheck;
+}

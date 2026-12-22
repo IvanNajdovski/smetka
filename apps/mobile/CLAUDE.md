@@ -188,7 +188,9 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   `['deals', 'page', department, size]`, `['brands', 'directory', q]`,
   `['brands', id]`, `['chains']`, `['chains', slug]`, `['collections']`,
   `['collections', slug]`. Deals, collections and the chain directory stay fresh for an hour (prices change once a day).
-- **Product page** (`products/[id]`): a merged product (404) opens the one
+- **Product page** (`products/[id]`): `cards/price-check-card` says whether
+  today's lowest price is good for the last 30 days (absent when the API has
+  no answer or doesn't know the route yet); a merged product (404) opens the one
   it went to (`useProductRedirectQuery`), a gone one says so, any other
   failure offers "Try again" (`ErrorHelpers.isMissing`). Unconfirmed and
   second-class offers don't open stores: the API lists the regular price's.
@@ -210,10 +212,15 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
 - **Home** (`(tabs)/index`) is kept short: town, search and
   the way to Shopping (`buttons/shop-button`, the site header's cart with
   its count), the trip under way (`continue-shopping`), four shortcuts
-  (Deals, Map, Favourites, Chains), one row of promotions, the collections
-  in season (nothing out of season) and the markets nearby. No list card:
-  lists are on List, and departments and price moves on Search. Add something here only by taking something out.
+  (Deals, Map, Favourites, Chains), the lists (`lists/home-lists`), one row
+  of promotions, the collections in season (nothing out of season) and the
+  markets nearby. Departments and price moves are on Search. Add something here only by taking something out.
   The parts:
+  - `lists/home-lists`: a card per list with products to buy, side by side
+    (`cards/home-list-card`): one market, then the best two and three
+    (`marketsRows`, on `shopOptions`' one-store trip). A saving is only
+    shown for the same products; otherwise how many more are found. Each
+    card asks `/shop/plan` itself. No lists: "What are we buying today?".
   - `carousels/my-deals-carousel`: promotions on followed or bought
     products at chains the latest receipts come from. This is the first 60
     of `/watchlist/products`, which lists promotions first, filtered on the

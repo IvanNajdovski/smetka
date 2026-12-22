@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl';
 import { useCostOverTimeQuery, useSpendingQuery } from '@/api/queries/receipts/receipts.queries';
 import { ActionButton } from '@/components/buttons/action-button/action-button.component';
 import { ChainRail, Restock } from '@/components/discovery/discovery';
+import { HomeLists } from '@/components/lists/home-lists/home-lists.component';
 import { ContinueShopping } from '@/components/lists/continue-shopping/continue-shopping.component';
 import { useChainDirectoryQuery } from '@/api/queries/landing/landing.queries';
 import { HomeHeader, Shortcuts } from '@/components/home/home-header';
@@ -27,8 +28,8 @@ import { savedShopPlace } from '@/utils/helpers/shop-place.helpers';
 import { compareMonths, INFLATION_MIN_MONTHS, monthsOfReceipts, personalInflation } from '@/utils/helpers/home.helpers';
 
 // Kept short: Shopping in the header (and the trip under way), the
-// shortcuts, one row of promotions, what's in season, the markets nearby.
-// Lists are on List; departments and the rest are browsed on Search.
+// shortcuts, the lists at one, two and three markets, one row of promotions,
+// what's in season, the markets nearby. The rest is browsed on Search.
 const HomeScreen = () => {
   const { isAuthenticated } = useAuth();
   const { trip } = useShoppingList();
@@ -77,6 +78,7 @@ const HomeScreen = () => {
         <HomeHeader town={town} />
         {trip?.items.length ? <ContinueShopping /> : null}
         <Shortcuts onMap={() => setMap({})} />
+        <HomeLists />
         {isAuthenticated ? (
           <MyDealsCarousel withReceipts={hasReceipts} fallback={<DealsCarousel />} />
         ) : (

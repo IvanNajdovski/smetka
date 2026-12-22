@@ -1,5 +1,6 @@
 import { ProductActions } from '@/components/buttons/product-actions/product-actions.component';
 import { DealTileCard } from '@/components/cards/deal-tile-card/deal-tile-card.component';
+import { PriceCheckCard } from '@/components/cards/price-check-card/price-check-card.component';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { useTranslations } from 'use-intl';
 import {
   useCheaperQuery,
   useProductPageQuery,
+  useProductPriceCheckQuery,
   useProductRedirectQuery,
   useProductStoresQuery,
 } from '@/api/queries/landing/landing.queries';
@@ -33,6 +35,7 @@ const ProductScreen = () => {
   const { locale } = useLocale();
   const t = useTranslations();
   const cheaper = useCheaperQuery(id);
+  const priceCheck = useProductPriceCheckQuery(id).data?.check;
   const productQuery = useProductPageQuery(id);
 
   const [openChainId, setOpenChainId] = useState<string>();
@@ -118,6 +121,8 @@ const ProductScreen = () => {
             </Text>
           ) : null}
         </View>
+
+        {priceCheck ? <PriceCheckCard check={priceCheck} /> : null}
 
         <View className="gap-1">
           <Text accessibilityRole="header" className="text-lg font-semibold text-foreground">

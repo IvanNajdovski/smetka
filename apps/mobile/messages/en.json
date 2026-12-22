@@ -152,7 +152,6 @@
     "shareStop": "Stop sharing",
     "shareFailed": "That didn’t work. Try again.",
     "cancel": "Cancel",
-    "saving": "Save {amount} by splitting this trip",
     "spotlight": "Deal of the day",
     "favourites": "Favourite stores",
     "pin": "Tap a market to show it first.",
@@ -482,6 +481,32 @@
     "source": "Source: {credit}",
     "noLabel": "No ingredient data for this product yet."
   },
+  "HomeLists": {
+    "myList": "My list",
+    "emptyTitle": "What are we buying today?",
+    "emptyText": "Make a list and see where it’s cheapest, and what two or three markets would save.",
+    "start": "Start a list",
+    "title": "My lists",
+    "open": "Open lists",
+    "toBuy": "{count, plural, one {# product to buy} other {# products to buy}}",
+    "markets": "{count, plural, one {# market} other {# markets}}",
+    "save": "Save {amount}",
+    "adds": "{count, plural, one {# more product} other {# more products}}",
+    "noSplit": "Going to more markets wouldn't save anything today.",
+    "shop": "Shop this list",
+    "needPlace": "Choose where you shop to see which markets are cheapest for this list.",
+    "pickPlace": "Choose town"
+  },
+  "PriceCheck": {
+    "lowest": "Lowest price in {days} days",
+    "good": "Good price",
+    "usual": "Usual price",
+    "high": "Higher than usual",
+    "usualIs": "Today's cheapest. The usual lowest price over {days} days is {price}.",
+    "same": "The same lowest price for {days} days.",
+    "rangeLow": "lowest {price}",
+    "rangeHigh": "highest {price}"
+  },
   "Search": {
     "title": "Search",
     "label": "Search products",
@@ -677,7 +702,8 @@
     "loadError": "Couldn't load the towns.",
     "settingsError": "Couldn't load your settings, so a town can't be saved yet.",
     "none": "No towns to choose from yet.",
-    "clear": "Clear saved location"
+    "clear": "Clear saved location",
+    "clearHint": "Home then uses your phone's location, if you allow it."
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",
