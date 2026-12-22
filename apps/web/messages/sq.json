@@ -1666,7 +1666,8 @@
     "reasonKm": "{km} km më larg",
     "reasonClosest": "Dyqani më i afërt me shumicën e produkteve tuaja",
     "reasonComplete": "Ka gjithçka, çmimi më i ulët në një dyqan",
-    "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët"
+    "reasonFullest": "Ka më shumë nga produktet tuaja, me çmimin më të ulët",
+    "reasonKmShorter": "{km} km më shkurt"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

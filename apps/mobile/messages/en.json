@@ -767,6 +767,7 @@
     "reasonKm": "{km} km farther",
     "reasonClosest": "The closest store with most of your products",
     "reasonComplete": "Has everything, the lowest price in one stop",
-    "reasonFullest": "Has the most of your products, at the lowest price"
+    "reasonFullest": "Has the most of your products, at the lowest price",
+    "reasonKmShorter": "{km} km shorter"
   }
 }

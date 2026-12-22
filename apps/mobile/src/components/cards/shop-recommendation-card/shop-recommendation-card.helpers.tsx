@@ -35,7 +35,11 @@ export const ReasonNote = ({ reason }: { reason?: IShopReason }) => {
           reason.adds
             ? t('reasonSplitMore', { count: reason.adds })
             : t('reasonSplitSave', { amount: formatDenars(reason.saved ?? 0, locale) }),
-          reason.extraKm !== undefined && reason.extraKm > 0 ? t('reasonKm', { km: km(reason.extraKm) }) : null,
+          !reason.extraKm
+            ? null
+            : reason.extraKm > 0
+              ? t('reasonKm', { km: km(reason.extraKm) })
+              : t('reasonKmShorter', { km: km(-reason.extraKm) }),
         ]
           .filter(Boolean)
           .join(' · ')

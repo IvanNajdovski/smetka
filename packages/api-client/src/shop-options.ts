@@ -262,8 +262,10 @@ export const shopOptions = (
 /** why the suggested trip is the one (docs/shopping-flow.md, section 2):
  *  - preferred: one of the shopper's chains
  *  - split: two or more stops, worth it (`saved` den on the same products,
- *    or `adds` products one store lacks) for `extraKm` more (unknown: none)
- *  - closest: Closest market's pick
+ *    or `adds` products one store lacks); `extraKm` against one store,
+ *    negative when the split's trip is shorter, none when unknown
+ *  - closest: Closest market's pick (with distances known; without, the
+ *    pick is the cheapest of the fullest stores: fullest/complete)
  *  - complete: one store with everything, the cheapest such
  *  - fullest: one store, the cheapest of those with the most products */
 export interface IShopReason {
@@ -278,16 +280,20 @@ export const shopReason = (
   preference: ShopPreferenceEnum = ShopPreferenceEnum.Balanced,
   preferredChainIds: readonly string[] = [],
 ): IShopReason | undefined => {
-  const { stores, mix, single, mixRecommended, addsProducts, alternative, recommended } = shopOptions(result, preference);
+  const { stores, mix, single, mixRecommended, addsProducts, alternative, recommended, distanceUnknown } = shopOptions(
+    result,
+    preference,
+  );
   if (!recommended) return undefined;
   if (stores.some((s) => preferredChainIds.includes(s.chain.id))) return { kind: 'preferred' };
   if (mixRecommended && mix && single) {
-    // when the split is the answer, the line under it is the one store, its travel negated
-    const extraKm = alternative?.extraKm === undefined ? undefined : Math.abs(alternative.extraKm);
+    // when the split is the answer, the line under it is the one store, its
+    // travel negated: negate it back, keeping the sign (a split can be shorter)
+    const extraKm = alternative?.extraKm === undefined ? undefined : -alternative.extraKm || 0;
     return addsProducts
       ? { kind: 'split', adds: single.missing.length - mix.plan.missing.length, extraKm }
       : { kind: 'split', saved: mix.saved, extraKm };
   }
-  if (preference === ShopPreferenceEnum.Closest) return { kind: 'closest' };
+  if (preference === ShopPreferenceEnum.Closest && !distanceUnknown) return { kind: 'closest' };
   return { kind: recommended.missing.length === 0 ? 'complete' : 'fullest' };
 };
