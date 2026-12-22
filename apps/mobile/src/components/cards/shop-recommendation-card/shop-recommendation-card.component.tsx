@@ -21,10 +21,7 @@ export const ShopRecommendationCard = ({
   shop,
   budget,
   total,
-  onStart,
   onOptions,
-  startLabel,
-  isStartDisabled,
 }: IShopRecommendationCardProps) => {
   const t = useTranslations('Shop');
   const plan = useTranslations('Plan');
@@ -45,8 +42,6 @@ export const ShopRecommendationCard = ({
     else setLocationError(result.status);
   };
 
-  const start = <ActionButton label={startLabel} disabled={isStartDisabled} onPress={onStart} />;
-
   return (
     <View className="gap-3 rounded-card border border-teal bg-surface p-4">
       <Text className="text-xs font-semibold uppercase text-slate">{t('recommendation')}</Text>
@@ -65,7 +60,6 @@ export const ShopRecommendationCard = ({
             onUseLocation={() => void locate()}
             onPickTown={(town) => shop.savePrefs({ ...shop.prefs, place: { town: town.town } })}
           />
-          {start}
         </>
       ) : shop.isLoading ? (
         <ActivityIndicator className="py-4 text-teal" />
@@ -103,7 +97,6 @@ export const ShopRecommendationCard = ({
             </View>
             <BudgetNote total={trip.total} budget={budget} />
           </View>
-          {start}
           <ActionButton label={t('otherOptions')} variant="secondary" onPress={onOptions} />
         </>
       ) : (
@@ -115,7 +108,6 @@ export const ShopRecommendationCard = ({
           {shop.fixes.allMarkets ? (
             <ActionButton label={prefsT('fixAllMarkets')} variant="secondary" onPress={shop.fixes.allMarkets} />
           ) : null}
-          {start}
         </>
       )}
     </View>

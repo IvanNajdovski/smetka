@@ -1658,7 +1658,8 @@
     "close": "Close",
     "done": "Done",
     "undo": "Undo",
-    "finishOffline": "You're offline. Your ticks are kept; finish once you're back online."
+    "finishOffline": "You're offline. Your ticks are kept; finish once you're back online.",
+    "basketCount": "{done} of {total} in the basket"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markets}}",

@@ -11,10 +11,7 @@ export interface IShopProductsStepProps {
   isPriced: boolean;
   /** a guest's favourites on the phone, offered in one tap */
   favourites: TShoppingListProduct[];
-  onStart: () => void;
   onOptions: () => void;
-  startLabel: string;
-  isStartDisabled: boolean;
   /** signed in: the products as a new list */
   onSaveAsList?: () => void;
 }

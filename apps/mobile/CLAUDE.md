@@ -253,7 +253,10 @@ messages/              en.json, mk.json, sq.json (UI text, see Languages)
   Search and My products share the watchlist queries and optimistic updates.
 - **Shopping** (`/shop`, `layouts/shop-screen`; apps/web's `/shop`, same
   steps and wording, the `Shop` messages copied from the site): one trip in
-  three steps on `navigation/stepper`. Title "Shopping", never a list name:
+  three steps on `navigation/stepper`, each with one action in
+  `layouts/shop-action-bar` under the scrolling content (the screen owns
+  Start shopping and Finish; "3 of 8 in the basket · 240 den" from
+  `basketSpent`, tested). Title "Shopping", never a list name:
   no rename, share or delete. A trip under way opens on Shopping; a list's
   "Shop now" (`?list=<id>`) opens step 1 with that list alone (a trip on
   other lists is never replaced silently: a banner asks first). Back (the

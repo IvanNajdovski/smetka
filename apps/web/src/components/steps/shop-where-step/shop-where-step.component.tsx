@@ -1,19 +1,23 @@
 'use client';
 
-import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
-import { useTranslations } from 'next-intl';
+import { ArrowRightIcon } from '@heroicons/react/20/solid';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { BudgetNote } from '@/components/cards/shop-recommendation-card/shop-recommendation-card.helpers';
+import { ShopActionBar } from '@/components/layouts/shop-action-bar/shop-action-bar.component';
 import { ShopPlanHeader } from '@/components/layouts/shop-plan-header/shop-plan-header.component';
 import { ShopPlanPanel } from '@/components/layouts/shop-plan-panel/shop-plan-panel.component';
+
+import { formatDenars } from '@/utils/helpers/price.helpers';
 
 import type { IShopWhereStepProps } from './shop-where-step.types';
 
 // /shop's second step: every option (the cheapest store, the mix, each other
 // chain's store), the picked one's trip on the map with its route and stops,
-// then on to the shopping step. Where from is in the settings above.
-export const ShopWhereStep = ({ shop, budget, onBack, onStart, startLabel, isStartDisabled }: IShopWhereStepProps) => {
+// then on to the shopping step from the action bar. Where from is in the settings above.
+export const ShopWhereStep = ({ shop, budget, onStart, startLabel, isStartDisabled }: IShopWhereStepProps) => {
   const t = useTranslations('Shop');
+  const locale = useLocale();
   const trip = shop.tripSummary;
 
   return (
@@ -25,25 +29,14 @@ export const ShopWhereStep = ({ shop, budget, onBack, onStart, startLabel, isSta
         </div>
       ) : null}
       <ShopPlanPanel shop={shop} />
-      <div className="flex flex-wrap justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-control border border-line px-4 py-2.5 text-sm font-medium text-foreground hover:bg-background focus-visible:outline-2 focus-visible:outline-teal"
-        >
-          <ArrowLeftIcon aria-hidden className="size-4" />
-          {t('backToProducts')}
-        </button>
-        <button
-          type="button"
-          onClick={onStart}
-          disabled={isStartDisabled}
-          className="inline-flex items-center gap-1.5 rounded-control bg-teal px-5 py-2.5 text-sm font-medium text-paper hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          {startLabel}
-          <ArrowRightIcon aria-hidden className="size-4" />
-        </button>
-      </div>
+      <ShopActionBar
+        summary={trip ? `${trip.chains.map((c) => c.name).join(' + ')} · ${formatDenars(trip.total, locale)}` : '—'}
+        detail={trip ? t('foundOf', { found: shop.covered, total: shop.productCount }) : undefined}
+        actionLabel={startLabel}
+        onAction={onStart}
+        isDisabled={isStartDisabled || !trip}
+        icon={<ArrowRightIcon aria-hidden className="size-4" />}
+      />
     </div>
   );
 };

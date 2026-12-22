@@ -1658,7 +1658,8 @@
     "close": "Mbyll",
     "done": "Gati",
     "undo": "Zhbëj",
-    "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet."
+    "finishOffline": "Jeni pa internet. Shenjat ruhen; përfundoni kur të ktheheni në internet.",
+    "basketCount": "{done} nga {total} në shportë"
   },
   "ShopPrefs": {
     "placeLine": "{place} · {km} km · {markets, plural, one {# market} other {# markete}}",

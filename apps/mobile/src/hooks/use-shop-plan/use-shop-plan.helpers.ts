@@ -66,3 +66,14 @@ export const groupByStop = <T extends { id: string; checked: boolean; addedAt: n
     ...(elsewhere.length ? [{ key: 'elsewhere', store: undefined, items: elsewhere }] : []),
   ];
 };
+
+/** what the ticked lines cost: at the trip's store where it has them, else
+ *  the lowest price today (nothing known counts 0) */
+export const basketSpent = (
+  items: readonly { id: string; qty: number; checked: boolean }[],
+  trip: TShopTrip | undefined,
+  priceOf: (id: string) => number | undefined,
+) => {
+  const atStore = new Map(trip?.stores.flatMap((s) => s.items.map((i) => [i.goldProductId, i.price] as const)) ?? []);
+  return items.filter((i) => i.checked).reduce((sum, i) => sum + (atStore.get(i.id) ?? priceOf(i.id) ?? 0) * i.qty, 0);
+};

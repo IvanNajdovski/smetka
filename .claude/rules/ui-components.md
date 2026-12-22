@@ -52,6 +52,8 @@ kind-by-kind to what each app actually ends up needing):
   accordions (one line is `cards/shopping-list-line`) with "Shop now";
   `shop-page`: `/shop`, one trip in three steps (`navigation/stepper`,
   `steps/shop-*-step`, fed by `hooks/use-shop-session` and `hooks/use-shop-plan`);
+  `shop-action-bar`: `/shop`'s one action per step (Start shopping,
+  Finish) with a one-line summary, stuck to the screen's bottom;
   `shop-location-bar`: where and how we shop in one line, beside `/shop`'s title (and on the shared
   list), opening `modals/shop-prefs-sheet`; `shop-plan-header`: the "Where to shop" step's
   one answer, its alternative and the other stores; `shop-plan-panel`: the picked tab's trip;
@@ -327,7 +329,8 @@ owns the step and the hooks, `steps/shop-products-step`,
 `navigation/stepper` (a new kind here: the step row) switches them,
 `layouts/shop-location-bar` is the one-line summary opening
 `lists/shop-prefs-sheet`, `cards/shop-recommendation-card` closes step 1,
-`lists/shop-product-search` adds products, `inputs/multi-select` picks the
+`layouts/shop-action-bar` (under the ScrollView) holds each step's one
+action, `lists/shop-product-search` adds products, `inputs/multi-select` picks the
 markets and `modals/save-list-modal` names "Save as list".
 
 `components/layouts/` also holds the navigation pieces: `root-navigator`
