@@ -604,6 +604,9 @@
     "badgeSaverTitle": "{pct}% nën çmimin mesatar në markete"
   },
   "ProductPage": {
+    "loadError": "Ky produkt nuk u ngarkua. Kontrolloni lidhjen dhe provoni sërish.",
+    "retry": "Provo përsëri",
+    "atStores": "në {stores} nga {of} dyqane",
     "setContents": "Çfarë ka në set",
     "setCount": "{count, plural, one {{count} produkt} other {{count} produkte}}",
     "packContents": "Çfarë ka në pako",

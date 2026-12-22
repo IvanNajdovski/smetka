@@ -604,6 +604,9 @@
     "badgeSaverTitle": "{pct}% поевтино од просечната цена во маркетите"
   },
   "ProductPage": {
+    "loadError": "Производот не се вчита. Проверете ја врската и обидете се повторно.",
+    "retry": "Обиди се повторно",
+    "atStores": "во {stores} од {of} продавници",
     "setContents": "Што има во сетот",
     "setCount": "{count, plural, one {{count} производ} other {{count} производи}}",
     "packContents": "Што има во пакетчето",

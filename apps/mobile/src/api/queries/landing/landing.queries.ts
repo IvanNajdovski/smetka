@@ -3,12 +3,16 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import type { TLandingProductsQuery } from '@smetka/validation';
 
 import * as landingService from '@/api/services/landing/landing.service';
+import { ErrorHelpers } from '@/utils/helpers/error.helpers';
 
 export const PRODUCTS_PAGE_SIZE = 24;
 
 export const PRODUCTS_QUERY_KEY = ['products'];
 
 const HOUR_MS = 60 * 60 * 1000;
+
+// a 404 is an answer: asking again only delays it
+const retryUnlessMissing = (failures: number, error: Error) => failures < 3 && !ErrorHelpers.isMissing(error);
 
 const nextPage = (lastPage: { page: number; pageSize: number; total: number }) =>
   (lastPage.page + 1) * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined;
@@ -45,7 +49,20 @@ export const useProductCategoriesQuery = (departmentId?: string, enabled = true)
   });
 
 export const useProductPageQuery = (id: string) =>
-  useQuery({ queryKey: [...PRODUCTS_QUERY_KEY, id], queryFn: () => landingService.getProductPage(id) });
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id],
+    queryFn: () => landingService.getProductPage(id),
+    retry: retryUnlessMissing,
+  });
+
+/** where a missing product's page went, when it was merged into another */
+export const useProductRedirectQuery = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...PRODUCTS_QUERY_KEY, id, 'redirect'],
+    queryFn: () => landingService.getProductRedirect(id),
+    retry: retryUnlessMissing,
+    enabled,
+  });
 
 /** each chain's stores listing the product today; loaded when the user opens them */
 export const useProductStoresQuery = (id: string, enabled: boolean) =>
