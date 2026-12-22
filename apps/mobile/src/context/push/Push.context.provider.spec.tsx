@@ -25,6 +25,7 @@ const phone = vi.hoisted(() => ({
 const server = vi.hoisted(() => ({
   /** each account's phone token */
   registered: new Map<string, string>(),
+  attempts: new Set<string>(),
   isOffline: false,
   /** the next call's answer (or its failure) waits for this */
   held: undefined as Promise<void> | undefined,
@@ -84,15 +85,23 @@ vi.mock('@/api/services/push/push.service', () => {
     server.registered.forEach((other, id) => other === token && server.registered.delete(id));
     server.registered.set(user, token);
   };
+  const renew = (token: string, previousToken?: string) => {
+    const user = phone.user as string;
+    const registered = [token, previousToken].includes(server.registered.get(user) ?? 'none');
+    if (registered) put(user, token);
+    return { registered };
+  };
   return {
-    setPushToken: ({ token }: { token: string }) => call('set', () => put(phone.user as string, token)),
-    renewPushToken: ({ token, previousToken }: { token: string; previousToken?: string }) =>
-      call('renew', () => {
-        const user = phone.user as string;
-        const registered = [token, previousToken].includes(server.registered.get(user) ?? 'none');
-        if (registered) put(user, token);
-        return { registered };
+    setPushToken: ({ token, attemptId }: { token: string; attemptId: string }) =>
+      call('set', () => {
+        if (server.attempts.has(attemptId)) return renew(token);
+        server.attempts.add(attemptId);
+        put(phone.user as string, token);
+        return { registered: true };
       }),
+    renewPushToken: ({ token, previousToken }: { token: string; previousToken?: string }) =>
+      call('renew', () => renew(token, previousToken)),
+    withdrawPush: ({ attemptId }: { attemptId: string }) => call('withdraw', () => void server.attempts.add(attemptId)),
     removePushToken: ({ userId, token }: { userId: string; token: string }) =>
       call(`remove ${userId}`, () => void (server.registered.get(userId) === token && server.registered.delete(userId))),
   };
@@ -150,6 +159,7 @@ describe('PushProvider', () => {
     phone.store = new Map<string, unknown>([['smetka.push', 'on']]);
     phone.getToken = async () => ({ status: 'ok', token: TOKEN });
     server.registered.clear();
+    server.attempts.clear();
     server.isOffline = false;
     server.held = undefined;
     server.log = [];
@@ -343,6 +353,65 @@ describe('PushProvider', () => {
     await restart();
     expect(push.isOn).toBe(true);
     expect(registered()).toEqual(['ana']);
+  });
+
+  it.each(['registered', 'never reached the server'])(
+    'Off holds although the phone could not note it nor the confirmation (%s)',
+    async (how) => {
+      const answer = hold();
+      await arrive();
+      phone.isStoreFull = true;
+      phone.isStoreLocked = true;
+      server.isOffline = how !== 'registered';
+      answer();
+      await settle();
+      expect(registered()).toEqual(how === 'registered' ? ['ana'] : []);
+      server.isOffline = false;
+      await act(() => push.setOn(false));
+      await settle();
+      expect(registered()).toEqual([]);
+      phone.isStoreFull = false;
+      phone.isStoreLocked = false;
+      await restart();
+      expect(push.isOn).toBe(false);
+      expect(registered()).toEqual([]);
+      // and it can still be turned on
+      await act(() => push.setOn(true));
+      await settle();
+      expect(registered()).toEqual(['ana']);
+    },
+  );
+
+  it.each(['a restart', 'coming back to the app'])("a sign-in without the phone's token yet registers after %s", async (when) => {
+    const find = phone.getToken;
+    phone.getToken = async () => ({ status: 'unavailable' });
+    await arrive();
+    expect(push.isOn).toBe(true);
+    phone.getToken = find;
+    if (when === 'a restart') await restart();
+    else await back();
+    expect(push.isOn).toBe(true);
+    expect(registered()).toEqual(['ana']);
+    // once: after that it's only renewed
+    server.log = [];
+    await back();
+    expect(server.log).toEqual([]);
+  });
+
+  it.each(['Off', 'a sign-out'])("a sign-in without the phone's token yet is forgotten on %s", async (how) => {
+    const find = phone.getToken;
+    phone.getToken = async () => ({ status: 'unavailable' });
+    await arrive();
+    // the Off can't be stored either
+    phone.isStoreFull = phone.isStoreLocked = how === 'Off';
+    if (how === 'Off') await act(() => push.setOn(false));
+    else await signIn(undefined);
+    await settle();
+    phone.isStoreFull = phone.isStoreLocked = false;
+    phone.getToken = find;
+    await restart();
+    expect(registered()).toEqual([]);
+    if (how === 'Off') expect(push.isOn).toBe(false);
   });
 
   it('switched off and on during a slow renewal ends on', async () => {

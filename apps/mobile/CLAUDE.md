@@ -387,8 +387,10 @@ in, the token and the app's language go to `POST /push/token` on sign-in,
 and to `POST /push/token/renew` on launch and on a language change. A
 renewal never makes a registration: when the server no longer has this
 phone for the account (turned off, or another phone took over; it keeps one
-phone per account), the choice becomes Off. One never confirmed is marked
-`isPending` and registered again instead. The accounts it was registered for
+phone per account), the choice becomes Off. A sign-in or turning on has
+an `attemptId`, kept in the list until confirmed and repeated until then
+(also when the phone's token couldn't be had yet); the server takes each
+once, so an old one can't undo an Off. The accounts it was registered for
 are kept in `smetka.push.registrations` (`Push.context.registrations.ts`)
 until `POST /push/token/remove` confirms they're off: after Off or a
 sign-out, again on each launch and return to the app. That call needs no

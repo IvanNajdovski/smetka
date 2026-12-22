@@ -11,7 +11,7 @@ import { SessionServices } from '@/utils/services/session.services';
 import { StorageServices } from '@/utils/services/storage.services';
 
 import { PushContext } from './Push.context';
-import { PushRegisterResultEnum, registerPush, releasePush } from './Push.context.registrations';
+import { isPushPending, notePushIntent, PushRegisterResultEnum, registerPush, releasePush } from './Push.context.registrations';
 import { PushSettingEnum } from './Push.context.types';
 import type { IPushContextValue, IPushProviderProps } from './Push.context.types';
 
@@ -79,6 +79,7 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
     () =>
       releasePush({
         keep: () => (choice.current === PushSettingEnum.On ? account.current : undefined),
+        signedIn: () => account.current,
         legacy: () => (hadChoice.current ? lastAccount.current : undefined),
         findToken: async () => {
           const result = await PushServices.getToken(false);
@@ -89,8 +90,8 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
   );
 
   /** the token to the server; asks for permission only when `ask`. Unless
-   *  `isNew`, one the server no longer has turns the choice Off */
-  const register = useCallback(async ({ ask, isNew }: { ask: boolean; isNew: boolean }): Promise<boolean> => {
+   *  turned on (`isNew`) or signed in just now, one the server no longer has turns the choice Off */
+  const register = useCallback(async ({ ask, isNew, isSignIn }: { ask?: boolean; isNew?: boolean; isSignIn?: boolean }): Promise<boolean> => {
     const started = attempt.current;
     const owner = account.current;
     const startedIn = session.current;
@@ -101,14 +102,15 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
       SessionServices.currentSession() === startedIn &&
       choice.current === PushSettingEnum.On;
     if (!owner || !isWanted()) return false;
-    const result = await PushServices.getToken(ask);
+    if (isSignIn) await notePushIntent(owner, isWanted);
+    const result = await PushServices.getToken(!!ask);
     if (!isWanted()) return false;
     if (result.status !== PushTokenResultEnum.Ok) {
       setProblem(result.status);
       return false;
     }
     const input = { token: result.token, locale: language.current };
-    const outcome = await registerPush({ userId: owner, input, isWanted, isNew });
+    const outcome = await registerPush({ userId: owner, input, isWanted, isNew: !!isNew });
     // not when it was switched meanwhile
     if (outcome === PushRegisterResultEnum.Gone && isWanted() && attempt.current === started) save(PushSettingEnum.Off);
     if (outcome !== PushRegisterResultEnum.Registered) return false;
@@ -169,19 +171,22 @@ export const PushProvider = ({ children }: IPushProviderProps) => {
     const isSignIn = !!seen.current && seen.current.userId !== userId;
     seen.current = { userId };
     void release();
-    void register({ ask: false, isNew: isSignIn }).catch(() => undefined);
+    void register({ isSignIn }).catch(() => undefined);
   }, [isLoaded, isAccountKnown, userId, locale, release, register]);
 
-  // removals and a choice's write that failed, again each time the app comes back
+  // what failed or couldn't be asked for yet, again each time the app comes back
   useEffect(() => {
     if (!isLoaded || !isAccountKnown) return;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       writeChoice();
       void release();
+      void (async () => {
+        if (userId && (await isPushPending(userId))) await register({});
+      })().catch(() => undefined);
     });
     return () => subscription.remove();
-  }, [isLoaded, isAccountKnown, release, writeChoice]);
+  }, [isLoaded, isAccountKnown, userId, release, register, writeChoice]);
 
   // a tap on a notification (also the one that opened the app)
   useEffect(() => {
